@@ -8,6 +8,7 @@
 #include "World/Chunks/Chunk.h"
 #include "World/Core/World.h"
 #include "World/Math/FluidCellState.h"
+#include "World/Physics/FluidPermeabilityUtil.h"
 #include "World/Physics/FluidSpreadSystem.h"
 #include "World/Physics/MaterialReactionRules.h"
 
@@ -67,48 +68,6 @@ int EnqueueLocalFrontier(UWorld &world, glm::ivec3 pos, int budget)
   return enqueued;
 }
 
-void ScanColumn(UWorld &world, glm::ivec3 column_base, int max_enqueue,
-                int &enqueued)
-{
-  if (enqueued >= max_enqueue)
-  {
-    return;
-  }
-  const UBlockWorld &block_world = world.GetBlockWorld();
-  const UBlockRegistry &registry = world.GetBlockRegistry();
-  const UBlockDefinitionStorage *definitions = registry.GetDefinitions();
-  if (definitions == nullptr)
-  {
-    return;
-  }
-
-  for (int y = CHUNK_SIZE - 1; y >= 0; --y)
-  {
-    const glm::ivec3 pos = column_base + glm::ivec3(0, y, 0);
-    const BlockId id = block_world.GetBlock(pos);
-    if (id == BLOCK_AIR)
-    {
-      continue;
-    }
-    if (registry.IsLiquid(id))
-    {
-      const auto profile = world.GetPhysicsProfile();
-      if ((profile == PhysicsProfile::Advanced ||
-           (profile == PhysicsProfile::Standard && world.GetPhysicsFeatureFlags().EnableMaterialRules)) &&
-          UMaterialReactionRules::HasLiquidContact(block_world, registry, pos))
-      {
-        world.PublishBlockPhysicsEvent(pos);
-        ++enqueued;
-      }
-      if (!SuppressOceanSeed(world, *definitions, pos, id))
-        enqueued += EnqueueLocalFrontier(world, pos, max_enqueue - enqueued);
-    }
-    else if (UFluidSpreadSystem::CanReceiveFluid(block_world, *definitions, pos))
-      enqueued += TryEnqueueCell(world, pos) ? 1 : 0;
-    break;
-  }
-}
-
 } // namespace
 
 void EnqueueFluidFrontierAt(UWorld &world, glm::ivec3 block_pos)
@@ -119,24 +78,79 @@ void EnqueueFluidFrontierAt(UWorld &world, glm::ivec3 block_pos)
 void ScanChunkFluidFrontier(UWorld &world, glm::ivec3 chunk_coord,
                             int max_enqueue)
 {
-  const glm::ivec3 origin = chunk_coord * CHUNK_SIZE;
+  const auto &flags = world.GetPhysicsFeatureFlags();
+  const auto profile = world.GetPhysicsProfile();
+  const bool scan_flow = flags.EnableFluids && profile != PhysicsProfile::Primitive;
+  const bool scan_reactions = profile == PhysicsProfile::Advanced ||
+      (profile == PhysicsProfile::Standard && flags.EnableMaterialRules);
+  if (max_enqueue <= 0 || (!scan_flow && !scan_reactions))
+    return;
+
+  const auto &terrain = world.GetBlockWorld();
+  const auto &chunks = terrain.GetChunkManager();
+  const auto &registry = world.GetBlockRegistry();
+  const auto *definitions = registry.GetDefinitions();
+  const auto catalog = registry.GetDefinitionsCatalogSnapshot();
+  if (!definitions || !catalog)
+    return;
+
   int enqueued = 0;
-  for (int lz = 0; lz < CHUNK_SIZE && enqueued < max_enqueue; ++lz)
+  const auto scan = [&](glm::ivec3 section, glm::ivec3 begin, glm::ivec3 end)
   {
-    for (int lx = 0; lx < CHUNK_SIZE && enqueued < max_enqueue; ++lx)
-    {
-      ScanColumn(world, origin + glm::ivec3(lx, 0, lz), max_enqueue, enqueued);
-    }
-  }
-  for (int i = 0; i < CHUNK_SIZE && enqueued < max_enqueue; ++i)
+    const auto *chunk = chunks.GetChunk(section);
+    if (enqueued >= max_enqueue || !chunk || chunk->IsAirOnly())
+      return;
+    const auto y_bounds = terrain.GetVerticalProfile().SliceBounds(section.y, CHUNK_SIZE);
+    if (!y_bounds)
+      return;
+    const auto origin = section * CHUNK_SIZE;
+    begin.y = std::max(begin.y, y_bounds->first - origin.y);
+    end.y = std::min(end.y, y_bounds->second - origin.y + 1);
+    const auto &blocks = chunk->GetData();
+    for (int z = begin.z; z < end.z; ++z)
+      for (int y = end.y - 1; y >= begin.y; --y)
+        for (int x = begin.x; x < end.x; ++x)
+        {
+          if (enqueued >= max_enqueue)
+            return;
+          const glm::ivec3 local(x, y, z);
+          const BlockId id = blocks[UChunk::LocalIndex(local)];
+          if (id == BLOCK_AIR)
+            continue;
+          const auto found = catalog->ById.find(id);
+          if (found == catalog->ById.end())
+            continue;
+          const auto &def = found->second;
+          const auto pos = origin + local;
+          if (def.Physics.IsLiquid)
+          {
+            if (scan_reactions && UMaterialReactionRules::HasLiquidContact(terrain, registry, pos))
+            {
+              world.PublishBlockPhysicsEvent(pos);
+              ++enqueued;
+            }
+            if (scan_flow && !SuppressOceanSeed(world, *definitions, pos, id))
+              enqueued += EnqueueLocalFrontier(world, pos, max_enqueue - enqueued);
+          }
+          else if (scan_flow && (def.Physics.Floodable ||
+                   IsFluidPermeableFromDefinition(id, &def, false)))
+            enqueued += TryEnqueueCell(world, pos) ? 1 : 0;
+        }
+  };
+
+  // An arriving section can expose a resident liquid on any face. Use the
+  // facing layer of each neighbor before scanning the arriving volume itself.
+  for (const auto offset : kNeighbors)
   {
-    ScanColumn(world, origin + glm::ivec3(i, 0, -1), max_enqueue, enqueued);
-    ScanColumn(world, origin + glm::ivec3(i, 0, CHUNK_SIZE), max_enqueue,
-               enqueued);
-    ScanColumn(world, origin + glm::ivec3(-1, 0, i), max_enqueue, enqueued);
-    ScanColumn(world, origin + glm::ivec3(CHUNK_SIZE, 0, i), max_enqueue,
-               enqueued);
+    glm::ivec3 begin(0), end(CHUNK_SIZE);
+    for (int axis = 0; axis < 3; ++axis)
+      if (offset[axis] < 0)
+        begin[axis] = CHUNK_SIZE - 1;
+      else if (offset[axis] > 0)
+        end[axis] = 1;
+    scan(chunk_coord + offset, begin, end);
   }
+  scan(chunk_coord, glm::ivec3(0), glm::ivec3(CHUNK_SIZE));
 }
 
 } // namespace cutum

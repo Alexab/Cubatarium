@@ -1044,10 +1044,15 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         ~RestoreDeadline() { UFrameDeadline::Get() = saved; }
       } restore;
 
+      enum class Frontier { Flow, Contact, CoveredFlow, CoveredContact, Downward };
       bool all_resumed = true;
       for (const bool async : {false, true})
-      for (const bool material : {false, true})
+      for (const auto frontier : {Frontier::Flow, Frontier::Contact, Frontier::CoveredFlow,
+                                   Frontier::CoveredContact, Frontier::Downward})
       {
+        const bool material = frontier == Frontier::Contact || frontier == Frontier::CoveredContact;
+        const bool covered = frontier == Frontier::CoveredFlow || frontier == Frontier::CoveredContact;
+        const bool downward = frontier == Frontier::Downward;
         auto owner = std::make_unique<UWorld>(nullptr, nullptr);
         auto &world = *owner;
         auto defs = std::make_shared<UBlockDefinitionStorage>();
@@ -1069,7 +1074,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         ProceduralSettings procedural;
         procedural.Generator = ProceduralGenerator::Flat;
         procedural.MinHeight = -48;
-        procedural.MaxHeight = -33;
+        procedural.MaxHeight = downward ? -17 : -33;
         procedural.FillWater = false;
         procedural.AsyncChunkIo = async;
         procedural.AsyncChunkGeneration = false;
@@ -1089,8 +1094,10 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         flags.EnableMaterialRules = material;
         world.SetPhysicsFeatureFlags(flags);
 
-        const glm::ivec3 contact = material ? glm::ivec3(-1, -40, -1) : glm::ivec3(0, -40, 4);
-        const glm::ivec3 source = material ? glm::ivec3(0, -40, -1) : glm::ivec3(-1, -40, 4);
+        const glm::ivec3 contact = downward ? glm::ivec3(4, -33, 4) :
+            material ? glm::ivec3(-1, -40, -1) : glm::ivec3(0, -40, 4);
+        const glm::ivec3 source = downward ? contact + glm::ivec3(0, 1, 0) :
+            contact + glm::ivec3(material ? 1 : -1, 0, 0);
         const glm::ivec3 lava_pos(-1, -40, 0);
         const auto section = UChunkManager::WorldToChunk(contact);
         const glm::ivec3 column(section.x, 0, section.z);
@@ -1098,20 +1105,33 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         world.BlockWorld.SetBlock(source, 10);
         if (material)
           world.BlockWorld.SetBlock(lava_pos, 11);
-        else
+        else if (!downward)
           for (const auto offset : {glm::ivec3(-1, 0, 0), glm::ivec3(0, -1, 0),
                                     glm::ivec3(0, 0, -1), glm::ivec3(0, 0, 1)})
             world.BlockWorld.SetBlock(source + offset, 8);
+        if (covered)
+        {
+          world.BlockWorld.SetBlock(source + glm::ivec3(0, 1, 0), 8);
+          if (material)
+            world.BlockWorld.SetBlock(lava_pos + glm::ivec3(0, 1, 0), 8);
+        }
 
+        const char *shape = downward ? "vertical-" : covered ? "covered-" : "";
         const auto folder = root / (std::string("fluid-arrival-") + (async ? "async-" : "sync-") +
-                                    (material ? "material" : "flow"));
+                                    shape + (material ? "material" : "flow"));
         fs::create_directories(folder / "chunks");
         world.SetWorldFolderPath(folder.string());
         auto &streaming = *world.Streaming;
         streaming.InitStreamerCallbacks(world);
         auto &streamer = *streaming.GetStreamer();
         UChunk frame(section);
-        if (!material)
+        if (downward)
+        {
+          for (int z = 0; z < CHUNK_SIZE; ++z)
+            for (int x = 0; x < CHUNK_SIZE; ++x)
+              frame.SetBlockLocal({x, 0, z}, 8);
+        }
+        else if (!material)
           frame.SetBlockLocal(UChunkManager::WorldToLocal(contact - glm::ivec3(0, 1, 0)), 8);
         require(world.GetChunkStorage().SaveChunk(section, frame, folder.string(), *world.BlockRegistry),
                 "save the test receiver through the real disk format");
@@ -1150,17 +1170,22 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
             if (chunks.HasChunk(coord))
               mesh.RebuildChunkImmediate(world.BlockWorld, *world.BlockRegistry, coord);
           streaming.TickAsyncChunkSystems(world);
+          ++world.PhysicsTickCounter;
           world.BlockPhysicsService->TickBlockPhysics(world);
         }
         const bool changed = world.BlockWorld.GetBlock(contact) == expected;
         const bool retired = streaming.DeferredPhysicsSeedQueue.empty();
         const bool save_owner = world.ModifiedChunks.count(section) == 1;
         const bool no_new_columns = chunks.GetResidentTerrainColumnCount() == resident;
-        report["disk_fluid_frontier_wake"].push_back({{"async_io", async}, {"material", material},
-            {"accepted", async || ready}, {"cy", section.y}, {"seed_receipts", seeds},
+        const bool falling = world.BlockWorld.GetFluidState(contact).Falling != 0;
+        report[covered || downward ? "disk_fluid_shape_wake" : "disk_fluid_frontier_wake"].push_back({
+            {"async_io", async}, {"material", material}, {"covered", covered}, {"downward", downward},
+            {"accepted", async || ready}, {"cy", section.y},
+            {"source_cy", UChunkManager::WorldToChunk(source).y}, {"seed_receipts", seeds}, {"falling", falling},
             {"seed_retired", retired}, {"changed", changed}, {"save_owner", save_owner},
             {"no_new_columns", no_new_columns}});
-        all_resumed &= (async || ready) && seeds == 1 && retired && changed && save_owner && no_new_columns;
+        all_resumed &= (async || ready) && seeds == 1 && retired && changed && save_owner &&
+                       no_new_columns && (!downward || falling);
       }
       require(all_resumed, "ordinary disk arrival wakes flow and material contact without manual events");
     });

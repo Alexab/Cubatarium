@@ -11,8 +11,8 @@ class UWorld;
 // Enqueue fluid frontier cells around a block change (Luanti ReflowScan-style).
 void EnqueueFluidFrontierAt(UWorld &world, glm::ivec3 block_pos);
 
-// Scan chunk columns for active liquid/air boundaries and enqueue up to
-// max_enqueue.
+// Scan one resident section and the facing layers of its six neighbors.
+// Submit at most max_enqueue eligible fluid and material events.
 void ScanChunkFluidFrontier(UWorld &world, glm::ivec3 chunk_coord,
                             int max_enqueue);
 
