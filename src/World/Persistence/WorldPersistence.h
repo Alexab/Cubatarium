@@ -50,7 +50,6 @@ struct TerrainRelightQueueSizes
   size_t deferred_columns{0};
   size_t visible_reservations{0};
   size_t marker_entries{0};
-  size_t player_requests{0};
 };
 
 struct AsyncChunkIoTickMetrics
@@ -212,9 +211,6 @@ public:
   /// Promote all pending far-FIFO columns within focus radius (block keys).
   int PromoteNearTerrainColumnRelights(glm::ivec3 focus_ground,
                                        int radius_chunks);
-  void EnqueuePlayerRelight(const std::vector<glm::ivec3> &block_positions);
-  void DrainRelightQueues(UWorld &world, int max_player_jobs,
-                          int max_bg_columns);
   void DrainTerrainColumnRelights(UWorld &world, int max_columns);
   int GetPendingTerrainColumnRelightCount() const;
   TerrainRelightQueueSizes GetTerrainRelightQueueSizes() const;
@@ -225,7 +221,6 @@ public:
   int CancelTerrainColumnRelight(glm::ivec2 world_block_key);
   TerrainColumnRelightQueueInfo
   GetTerrainColumnRelightQueueInfo(glm::ivec2 world_block_key) const;
-  int GetPendingPlayerRelightCount() const;
   /// Drop farthest far-FIFO columns until size <= soft_cap (priority
   /// untouched).
   int TrimFarRelightFifoFarthest(glm::ivec3 focus_ground, int soft_cap,
@@ -396,12 +391,6 @@ private:
     std::chrono::steady_clock::time_point retryAfter{};
   };
   std::unordered_map<glm::ivec3, UnloadSaveReceipt, IVec3Hash> UnloadSaveReceipts;
-  struct PlayerRelightRequest
-  {
-    std::vector<glm::ivec3> block_positions;
-    int min_world_y{0};
-  };
-  std::deque<PlayerRelightRequest> PendingPlayerRelights;
   std::deque<glm::ivec2> PendingTerrainColumnRelights;
   std::deque<glm::ivec2> PendingTerrainColumnRelightsPriority;
   std::unordered_set<glm::ivec2, IVec2Hash> PendingTerrainColumnRelightKeys;

@@ -243,7 +243,7 @@ void UMovementDiagnosticsRecorder::SaveToFile(const UWorld &world,
         {"physics_visual_remesh_backlog", sample.physicsVisualRemeshBacklog},
         {"physics_collision_rebuild_backlog",
          sample.physicsCollisionRebuildBacklog},
-        {"pending_player_relights", sample.pendingPlayerRelights},
+        {"pending_player_relights", 0}, // Existing diagnostics schema.
         {"pending_bg_relights", sample.pendingBgRelights},
         {"async_relight_inflight", sample.asyncRelightInflight},
         {"relight_discarded_late", sample.relightDiscardedLate},
@@ -363,8 +363,6 @@ void UMovementDiagnosticsRecorder::Update(
       physicsTelemetry.VisualRemeshBacklog;
   world.MovementDiag.physicsCollisionRebuildBacklog =
       physicsTelemetry.CollisionRebuildBacklog;
-  world.MovementDiag.pendingPlayerRelights =
-      static_cast<int>(physicsTelemetry.PendingPlayerRelights);
   world.MovementDiag.pendingBgRelights =
       static_cast<int>(physicsTelemetry.PendingBackgroundRelights);
   world.MovementDiag.asyncRelightInflight =

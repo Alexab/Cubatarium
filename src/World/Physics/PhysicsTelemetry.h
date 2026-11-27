@@ -57,7 +57,6 @@ struct PhysicsTelemetry
   double FastRelightMs{0.0};
   double FullRelightMs{0.0};
   double EditToFirstMeshMs{0.0};
-  uint64_t PendingPlayerRelights{0};
   uint64_t PendingBackgroundRelights{0};
   uint64_t AsyncRelightInflight{0};
   uint64_t RelightDiscardedLate{0};

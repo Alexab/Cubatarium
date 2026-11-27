@@ -6938,15 +6938,15 @@ void UWorld::RecoverPendingLightWork(int max_admissions)
   }
 }
 
-void UWorld::DrainRelightQueuesBudget(int max_player_jobs, int max_bg_columns)
+void UWorld::DrainTerrainRelightQueueBudget(int max_columns)
 {
-  if (!Persistence || (max_player_jobs <= 0 && max_bg_columns <= 0))
+  if (!Persistence || max_columns <= 0)
   {
     return;
   }
   const auto t0 = std::chrono::high_resolution_clock::now();
-  RecoverPendingLightWork(std::min(2, max_bg_columns));
-  Persistence->DrainRelightQueues(*this, max_player_jobs, max_bg_columns);
+  RecoverPendingLightWork(std::min(2, max_columns));
+  Persistence->DrainTerrainColumnRelights(*this, max_columns);
   const double capture_ms = std::chrono::duration<double, std::milli>(
                                 std::chrono::high_resolution_clock::now() - t0)
                                 .count();
@@ -9390,21 +9390,10 @@ void UWorld::ApplyEditFastRelight(
       std::chrono::duration<double, std::milli>(t1 - t0).count();
 }
 
-void UWorld::ApplyEditLighting(const std::vector<glm::ivec3> &block_positions)
+void UWorld::UpdateEditRelightTelemetry()
 {
-  if (block_positions.empty())
-  {
-    return;
-  }
-  // Incremental RelightBlocksAroundEdit already updated local light. Async
-  // player-relight Clears the neighborhood and MarkRelit remeshed dig sites
-  // dark until later bands finished — dig→place temporary blackness
-  // (manual 092611). Do not enqueue Clear refinement after edit.
-  (void)block_positions;
   if (Persistence)
   {
-    PhysicsTelemetryData.PendingPlayerRelights =
-        static_cast<uint64_t>(Persistence->GetPendingPlayerRelightCount());
     PhysicsTelemetryData.PendingBackgroundRelights = static_cast<uint64_t>(
         Persistence->GetPendingTerrainColumnRelightCount());
   }
@@ -11218,8 +11207,6 @@ void UWorld::TickAsyncChunkSystems()
   }
   const int pending_bg =
       Persistence ? Persistence->GetPendingTerrainColumnRelightCount() : 0;
-  const int pending_player =
-      Persistence ? Persistence->GetPendingPlayerRelightCount() : 0;
   const int drain_budget_base =
       std::clamp(4 + (pending_bg + GetAsyncRelightInFlightCount()) / 4, 4, 16);
   const glm::ivec3 focus_ground =
@@ -11335,8 +11322,8 @@ void UWorld::TickAsyncChunkSystems()
         RelightApplyCapUnitMs(apply_unit_prev, light_unit_prev,
                               install_unit_prev));
   }
-  // Player edits and near first-light columns remesh immediately.
-  const bool priority_mesh = pending_player > 0 || near_pending_light ||
+  // Give near first-light columns priority in the apply stage.
+  const bool priority_mesh = near_pending_light ||
                              underfeet_pending_light ||
                              (MeshService && MeshService->GetDirtyCount() < 48);
   const auto relight_t0 = std::chrono::high_resolution_clock::now();
@@ -14519,7 +14506,7 @@ int UWorld::TickEnterFovLitPass(int capture_budget)
   {
     RepairEnterLitSnapshotFifoGhosts();
     RepairEnterLitSnapshotFullyDarkRemesh();
-    DrainRelightQueuesBudget(/*max_player_jobs=*/0, cap_budget);
+    DrainTerrainRelightQueueBudget(cap_budget);
     DrainAsyncRelightResults(apply_budget, /*priority_mesh=*/true,
                              /*enqueue_background_frontier=*/false);
     DrainAsyncRelightResults(apply_budget, /*priority_mesh=*/true,
@@ -14646,7 +14633,7 @@ int UWorld::TickEnterFovLitPass(int capture_budget)
     ++enqueued;
   }
 
-  DrainRelightQueuesBudget(/*max_player_jobs=*/0, cap_budget);
+  DrainTerrainRelightQueueBudget(cap_budget);
   DrainAsyncRelightResults(apply_budget, /*priority_mesh=*/true,
                            /*enqueue_background_frontier=*/false);
   DrainAsyncRelightResults(apply_budget, /*priority_mesh=*/true,
@@ -14894,8 +14881,7 @@ bool UWorld::IsEnterStreamingWarmupSettled() const
   {
     return false;
   }
-  if (Persistence && (Persistence->GetPendingPlayerRelightCount() > 0 ||
-                      Persistence->GetPendingTerrainColumnRelightCount() > 0))
+  if (Persistence && Persistence->GetPendingTerrainColumnRelightCount() > 0)
   {
     return false;
   }
@@ -15634,7 +15620,7 @@ bool UWorld::AddObject(const std::string type_id, const glm::vec3 &position)
       std::chrono::duration<double, std::milli>(
           std::chrono::high_resolution_clock::now() - edit_t0)
           .count();
-  ApplyEditLighting({blockPos});
+  UpdateEditRelightTelemetry();
   PlayerRelightMeshBurstFrames = 5;
   PublishBlockPhysicsEvent(blockPos);
   PublishNeighborPhysicsEvents(blockPos);
@@ -15717,7 +15703,7 @@ bool UWorld::PlaceObject(const std::string &prefab_name,
       MarkBlockChunkDirty(worldPos, /*sync_neighbor_chunks=*/true,
                           /*sync_light_ring=*/max_emission > 0);
     }
-    ApplyEditLighting(placed_blocks);
+    UpdateEditRelightTelemetry();
     if (max_emission > 0)
     {
       PhysicsTelemetryData.EditLightEmission =
@@ -15987,7 +15973,7 @@ bool UWorld::ReplaceBlockAt(glm::ivec3 pos, const std::string &type)
     return false;
   ApplyEditFastRelight({pos});
   MarkBlockChunkDirty(pos, true, true);
-  ApplyEditLighting({pos});
+  UpdateEditRelightTelemetry();
   PublishBlockPhysicsEvent(pos);
   PublishNeighborPhysicsEvents(pos);
   return true;
@@ -16037,7 +16023,7 @@ bool UWorld::DelBlockAt(glm::ivec3 blockPos)
       std::chrono::duration<double, std::milli>(
           std::chrono::high_resolution_clock::now() - edit_t0)
           .count();
-  ApplyEditLighting(mesh_touch_blocks);
+  UpdateEditRelightTelemetry();
   PlayerRelightMeshBurstFrames = 5;
   PublishBlockPhysicsEvent(blockPos);
   PublishNeighborPhysicsEvents(blockPos);

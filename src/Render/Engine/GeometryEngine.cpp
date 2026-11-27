@@ -8914,8 +8914,7 @@ void UGeometryEngine::RenderPerformanceText(int width_size, int height_size,
       std::to_string(md.populateCarveMs).substr(0, 4) + " p " +
       std::to_string(md.populatePostMs).substr(0, 4) + ")");
   streaming.Lines.push_back(
-      "Relight: p=" + std::to_string(md.pendingPlayerRelights) +
-      " bg=" + std::to_string(md.pendingBgRelights) +
+      "Relight: bg=" + std::to_string(md.pendingBgRelights) +
       " inflight=" + std::to_string(md.asyncRelightInflight) +
       " late=" + std::to_string(md.relightDiscardedLate));
   streaming.Lines.push_back(

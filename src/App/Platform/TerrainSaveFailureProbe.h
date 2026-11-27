@@ -1664,6 +1664,75 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
       {
         UFrameDeadline saved = UFrameDeadline::Get();
         ~RestoreDeadline() { UFrameDeadline::Get() = saved; }
+      } restore_deadline;
+      UFrameDeadline::Get().BeginFrame(5000);
+      UWorld world(nullptr, nullptr);
+      auto definitions = std::make_shared<UBlockDefinitionStorage>();
+      BlockDefinition stone, torch;
+      stone.Name = "stone";
+      stone.Physics = BlockPhysicsProfile::Solid();
+      torch.Name = "torch";
+      torch.Physics = BlockPhysicsProfile::Solid();
+      torch.Render.Style = BlockRenderStyle::Cross;
+      torch.Lighting.Emission = 14;
+      definitions->ReplaceAll({{8, stone}, {50, torch}}, {{"stone", 8}, {"torch", 50}});
+      world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+      world.BlockWorld.SetFluidDefinitions(definitions.get());
+      world.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+      auto settings = world.GetRenderSettings();
+      settings.Lighting = LightingMode::Full;
+      settings.AsyncMeshing = false;
+      world.SetRenderSettings(settings);
+      world.ProceduralTemplate.MinHeight = -48;
+      world.ProceduralTemplate.MaxHeight = 31;
+      world.BlockWorld.SetVerticalProfile({-48, 31, -40});
+      world.SetSpawnPoint({0, -40, 8});
+      const auto sample_light = [&](glm::ivec3 position)
+      {
+        const auto *chunk = world.BlockWorld.GetChunkManager().GetChunk(UChunkManager::WorldToChunk(position));
+        return chunk ? chunk->GetBlockLightLocal(UChunkManager::WorldToLocal(position)) : -1;
+      };
+      const auto jobs_before = world.NextAsyncRelightJobId;
+      int edits = 0;
+      bool expected_light = true, no_queued_work = true;
+      for (const int y : {-40, 24})
+      {
+        const glm::ivec3 source(-1, y, 8), receiver(0, y, 8);
+        world.BlockWorld.SetBlock({-1, y - 1, 8}, 8);
+        world.BlockWorld.SetBlock({0, y - 1, 8}, 8);
+        world.ProceduralTemplate.AsyncRelight = y > 0;
+        for (int repeat = 0; repeat < 8; ++repeat)
+        {
+          require(world.ReplaceBlockAt(source, "torch"), "normal edit API places a real emitter");
+          ++edits;
+          expected_light = expected_light && sample_light(source) == 14 && sample_light(receiver) == 13;
+          require(world.DelBlockAt(source), "normal break API removes the real emitter");
+          ++edits;
+          expected_light = expected_light && sample_light(receiver) == 0;
+          const auto queues = world.GetTerrainRelightQueueSizes();
+          no_queued_work = no_queued_work && queues.fifo_entries == 0 && queues.deferred_columns == 0 &&
+              world.NextAsyncRelightJobId == jobs_before;
+        }
+      }
+      report["relight_live_player_edits"] = {{"edits", edits}, {"immediate_cross_column_levels", expected_light},
+          {"no_queued_work", no_queued_work}, {"lower_y", -40}, {"upper_y", 24}};
+      require(edits == 32 && expected_light && no_queued_work,
+              "real player placement and break settle signed cross-column light inline");
+
+      world.ProceduralTemplate.AsyncRelight = false;
+      const glm::ivec3 lower(-1, -40, 8), upper(-1, 24, 8);
+      world.BlockWorld.SetBlock(lower, 50);
+      world.BlockWorld.SetBlock(upper, 50);
+      world.RelightPlayerEdit({lower, upper}, -48);
+      const bool diagnostic_relight = sample_light({0, -40, 8}) == 13 && sample_light({0, 24, 8}) == 13;
+      report["relight_player_diagnostic"] = {{"both_signed_slices_installed", diagnostic_relight}};
+      require(diagnostic_relight, "explicit visual QA relight still computes both signed slices");
+    });
+    RunTerrainProbePhase([&] {
+      struct RestoreDeadline
+      {
+        UFrameDeadline saved = UFrameDeadline::Get();
+        ~RestoreDeadline() { UFrameDeadline::Get() = saved; }
       } restore;
 
       enum class Frontier { Flow, Contact, CoveredFlow, CoveredContact, Downward, DenseFlow };
@@ -1824,7 +1893,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         for (int tick = 0; tick < (dense ? 200 : 16); ++tick)
         {
           UFrameDeadline::Get().BeginFrame(5000);
-          world.DrainRelightQueuesBudget(0, 8);
+          world.DrainTerrainRelightQueueBudget(8);
           auto &mesh = world.GetMeshService();
           for (const auto coord : {section, UChunkManager::WorldToChunk(source),
                                    UChunkManager::WorldToChunk(lava_pos)})
@@ -2020,7 +2089,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           }
           else
           {
-            world.DrainRelightQueuesBudget(0, 8);
+            world.DrainTerrainRelightQueueBudget(8);
             auto &mesh = world.GetMeshService();
             for (const auto section : {first, distant})
               if (chunks.HasChunk(section) &&
@@ -3228,18 +3297,16 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           old_fifo.EnqueueBoundaryDependencyRelight(replaced,0,0,-48,-33);
           old_fifo.NoteVisibleFirstMeshRelight({0,0},-48,-33);
           old_fifo.DeferFarRelightColumn({3,0},-48,-33,true,"q08_world_retirement");
-          old_fifo.EnqueuePlayerRelight({{8,-40,8}});
           require(old_fifo.IsTerrainColumnRelightQueued({0,0}) &&
-              old_fifo.GetTerrainColumnRelightQueueInfo({48,0}).deferred_far &&
-              old_fifo.GetPendingPlayerRelightCount()==1,"world retirement has actual queued/deferred/player work");
+              old_fifo.GetTerrainColumnRelightQueueInfo({48,0}).deferred_far,
+              "world retirement has actual queued and deferred work");
           require(replaced.TryAbandonTerrainForWorldReplace(), "retire idle relight world");
           const auto old_queue=old_fifo.GetTerrainColumnRelightQueueInfo({0,0});
           const bool relight_retired=old_fifo.GetPendingTerrainColumnRelightCount()==0 &&
-              old_fifo.GetPendingPlayerRelightCount()==0 && !old_queue.boundary_dependency &&
+              !old_queue.boundary_dependency &&
               !old_queue.y_band_defined && !old_fifo.GetTerrainColumnRelightQueueInfo({48,0}).deferred_far;
           report["relight_world_retirement"].push_back({{"gpu",gpu},{"retired",relight_retired},
-              {"queued",old_fifo.GetPendingTerrainColumnRelightCount()},
-              {"player",old_fifo.GetPendingPlayerRelightCount()}});
+              {"queued",old_fifo.GetPendingTerrainColumnRelightCount()}});
           require(relight_retired,"actual world replacement retires persistence relight owners");
           const bool retired=rc.GetCaptureStore().WorldEpoch()!=old_epoch &&
               rc.GetPendingGpuAppliesCount()==0 && rc.GetMeshCompletedSize()==0 &&
@@ -3365,54 +3432,6 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
             {"readmitted_without_ingress",readmitted},{"negative_and_positive_installed",installed()},
             {"pending",fifo.GetPendingTerrainColumnRelightCount()}};
         require(installed(),"deferred actual FIFO successor installs both signed light targets");
-      }
-      {
-        struct PlayerDeadlineRestore {
-          UFrameDeadline previous=UFrameDeadline::Get();
-          ~PlayerDeadlineRestore() { UFrameDeadline::Get()=previous; }
-        } restore;
-        UFrameDeadline::Get().BeginFrame(5000);
-        UWorld fifo_world(nullptr,nullptr);
-        fifo_world.SetSpawnPoint({8,-40,8});
-        fifo_world.ProceduralTemplate.MinHeight=-48;
-        fifo_world.ProceduralTemplate.MaxHeight=31;
-        fifo_world.ProceduralTemplate.AsyncRelight=false;
-        fifo_world.BlockWorld.SetVerticalProfile({-48,31,-40});
-        fifo_world.BlockRegistry=std::make_unique<UBlockRegistry>(nullptr,definitions);
-        fifo_world.BlockWorld.SetFluidDefinitions(definitions.get());
-        fifo_world.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3){return true;});
-        auto full_settings=settings;
-        full_settings.Lighting=LightingMode::Full;
-        full_settings.AsyncMeshing=false;
-        fifo_world.SetRenderSettings(full_settings);
-        fifo_world.BlockWorld.SetBlock({8,-40,8},8);
-        fifo_world.BlockWorld.SetBlock({8,24,8},8);
-        auto &fifo=*fifo_world.Persistence;
-        const std::vector<glm::ivec3> first{{8,-40,8},{8,24,8},{8,-40,8}};
-        const std::vector<glm::ivec3> second{{9,-40,8},{9,24,8}};
-        fifo.EnqueuePlayerRelight({});
-        fifo.EnqueuePlayerRelight(first);
-        fifo.EnqueuePlayerRelight(second);
-        require(fifo.GetPendingPlayerRelightCount()==2,"player FIFO retains separate full requests, empty ignored");
-        fifo_world.SetLightingRelightDeferred(true);
-        fifo_world.DrainRelightQueuesBudget(1,0);
-        const bool retained=fifo.GetPendingPlayerRelightCount()==2;
-        report["relight_player_band"]["deferred_retained"]=retained;
-        require(retained,"player lighting deferral must not consume unexecuted requests");
-        fifo_world.SetLightingRelightDeferred(false);
-        const auto catalog=fifo_world.BlockRegistry->GetDefinitionsCatalogSnapshot();
-        const auto installed=[&]() {
-          return fifo_world.BlockWorld.HasCompleteLightSamplingCalculation({0,-3,0},catalog) &&
-              fifo_world.BlockWorld.HasCompleteLightSamplingCalculation({0,1,0},catalog);
-        };
-        fifo_world.DrainRelightQueuesBudget(1,0);
-        const bool first_completed=fifo.GetPendingPlayerRelightCount()==1 && installed();
-        require(first_completed,"one player request preserves negative/positive positions through actual install");
-        fifo_world.DrainRelightQueuesBudget(1,0);
-        const bool complete=fifo.GetPendingPlayerRelightCount()==0 && installed();
-        report["relight_player_band"]={{"deferred_retained",retained},
-            {"first_request_installed_both",first_completed},{"all_requests_completed",complete}};
-        require(complete,"remaining player request completes without new ingress");
       }
       {
         struct BoundaryDeadlineRestore {
@@ -3876,7 +3895,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         int ticks=0;
         for(;ticks<16;++ticks) {
           UFrameDeadline::Get().BeginFrame(5000);
-          drain.DrainRelightQueuesBudget(0,8);
+          drain.DrainTerrainRelightQueueBudget(8);
           drain_mesh.RebuildChunkImmediate(drain.BlockWorld,*drain.BlockRegistry,{0,-3,0});
           streaming.TickAsyncChunkSystems(drain);
           seed_seen=seed_seen || drain.BlockPhysicsService->GetFluidQueueStats().Depth>0;

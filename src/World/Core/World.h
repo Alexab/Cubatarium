@@ -1070,7 +1070,6 @@ public:
     double physicsCollisionReadyWaitMs{0.0};
     uint64_t physicsVisualRemeshBacklog{0};
     uint64_t physicsCollisionRebuildBacklog{0};
-    int pendingPlayerRelights{0};
     int pendingBgRelights{0};
     int asyncRelightInflight{0};
     uint64_t relightDiscardedLate{0};
@@ -1630,7 +1629,7 @@ public:
                            int clear_pending_budget);
   /// Supplemental async relight FIFO drain (adds to RelightDrainMs). Used by
   /// MeshEmerge cold-hole same-tick promote→drain so SoftDefer can lift.
-  void DrainRelightQueuesBudget(int max_player_jobs, int max_bg_columns);
+  void DrainTerrainRelightQueueBudget(int max_columns);
   void RecoverPendingLightWork(int max_admissions);
   /// Idle sync relight for focus pending columns that already have preview
   /// mesh.
@@ -1757,7 +1756,7 @@ private:
   bool TryAddFluidObject(glm::ivec3 blockPos, BlockId liquidId);
   void ApplyBreakSiteFluidFlood(glm::ivec3 blockPos,
                                 std::vector<glm::ivec3> &mesh_touch_blocks);
-  void ApplyEditLighting(const std::vector<glm::ivec3> &block_positions);
+  void UpdateEditRelightTelemetry();
   void ApplyEditFastRelight(const std::vector<glm::ivec3> &block_positions);
   void EnqueueAsyncPlayerRelight(const std::vector<glm::ivec3> &block_positions,
                                  int min_world_y);

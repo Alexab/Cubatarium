@@ -4237,8 +4237,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
       if (pt.PendingLightFocus > 0 || pt.UnderfeetPendingLight != 0 ||
           pt.FocusVisualMissingMeshN > 0)
       {
-        world.DrainRelightQueuesBudget(/*max_player_jobs=*/0,
-                                       /*max_bg_columns=*/1);
+        world.DrainTerrainRelightQueueBudget(1);
       }
       // The early return skips the post-emerge telemetry sample, so policies
       // reading RelightFifoN/PendingLightN (ShouldEnqueueLatchSideRelight
@@ -4577,9 +4576,6 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
 
   auto finish_telemetry = [&]()
   {
-    world.PhysicsTelemetryData.PendingPlayerRelights = static_cast<uint64_t>(
-        world.Persistence ? world.Persistence->GetPendingPlayerRelightCount()
-                          : 0);
     world.PhysicsTelemetryData.PendingBackgroundRelights =
         static_cast<uint64_t>(pending_bg);
     world.PhysicsTelemetryData.AsyncRelightInflight =
@@ -4985,8 +4981,6 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
     io_telem.AsyncChunkIoApplyTimeBudgetHit +=
         io_metrics.apply_time_budget_hit ? 1 : 0;
   }
-  const int pending_player = world.Persistence->GetPendingPlayerRelightCount();
-  int player_budget = pending_player > 0 ? 2 : 0;
   const bool async_bg = procedural.AsyncRelight &&
                         !world.IsLightingRelightDeferred() &&
                         world.AllowsAsyncLighting();
@@ -5030,7 +5024,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
   // already-committed columns: meshes built at light=0 stay black forever.
   // Also never zero budget when underfeet still awaits first light — Promote
   // below requeues work after pending_bg was snapshotted as 0.
-  if (far_exhausted() && pending_player == 0 && !near_mesh_backlog &&
+  if (far_exhausted() && !near_mesh_backlog &&
       pending_bg == 0 && !underfeet_pending_light)
   {
     bg_budget = 0;
@@ -6094,7 +6088,6 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
       pending_light_focus_n > 0 && frame_ms <= kBadFrameMs)
   {
     bg_budget = std::max(bg_budget, 6);
-    player_budget = std::max(player_budget, 4);
   }
   // Phase 5.4.3 RelightMissTops: soft-cap DrainRelightQueues under sticky miss
   // while moving (cut far/bg first; enter boost above still wins).
@@ -6107,12 +6100,11 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
       !world.IsEnterLitGateActive() && !world.NeedsEnterGameMeshWarmup())
   {
     bg_budget = std::min(bg_budget, 1);
-    player_budget = std::min(std::max(player_budget, 1), 2);
   }
 
   {
     const auto relight_t0 = std::chrono::high_resolution_clock::now();
-    world.Persistence->DrainRelightQueues(world, player_budget, bg_budget);
+    world.Persistence->DrainTerrainColumnRelights(world, bg_budget);
     const double capture_ms =
         std::chrono::duration<double, std::milli>(
             std::chrono::high_resolution_clock::now() - relight_t0)

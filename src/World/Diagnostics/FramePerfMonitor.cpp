@@ -3489,7 +3489,7 @@ void WriteJsonl(Session &s, const FrameNumbers &n, const char *kind, bool flush)
       << ",\"deferred_columns\":" << n.terrain_relight_queues.deferred_columns
       << ",\"visible_reservations\":" << n.terrain_relight_queues.visible_reservations
       << ",\"marker_entries\":" << n.terrain_relight_queues.marker_entries
-      << ",\"player_requests\":" << n.terrain_relight_queues.player_requests << '}'
+      << ",\"player_requests\":0}" // Existing diagnostics schema.
       << ",\"greedy_vertices\":" << n.greedy_vertices
       << ",\"mesh_completed_n\":" << n.mesh_completed_n
       << ",\"mesh_completed_cap\":" << n.mesh_completed_cap

@@ -3897,11 +3897,18 @@
       "certificate": "S4_02_Q08_FIFO_TERRAIN_CERTIFICATE_2026_11_27.json",
       "scope": "The bounded FIFO selector preserves exact waiters with current interest or I/O while allowing ready peers. It retires unowned stale keys before any calculation. Arrival satisfies the same queued request and a demanded known AIR field still executes without resident terrain. The Full route records simultaneous counters during movement.",
       "remaining": "Establish a live storage cap for FIFO, edits, pending range sections and record-only state. Complete native route, post-stop readiness, visual, performance and memory checks and compose Full warmup, physics, disk index and registry."
+    },
+    {
+      "id": "S4.02.LIMIT.Q08.PLAYER_EDIT_QUEUE_STORAGE",
+      "status": "SCOPED_Q08_PLAYER_EDIT_QUEUE_STORAGE_ZERO_Q08_LIMITS_OPEN",
+      "certificate": "S4_02_Q08_PLAYER_EDITS_CERTIFICATE_2026_11_27.json",
+      "scope": "The historical test-only player FIFO is removed. The live placement and break paths settle adjacent block light synchronously across signed columns for 32 edits. The baseline and corrected sequence agree at both heights, and the visual QA relight still computes both signed slices. Retained player queue entries and coordinate vectors are zero.",
+      "remaining": "Bound live terrain FIFO and pending ranges, geometry-free records, and synchronous scratch for edits. Finish the original joined workload matrix."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Исполняемая очередь ждёт действующие входы и снимает устаревшие ключи до расчёта. Есть совместные отсчёты по колонкам и очередям на маршруте Full. Вывести верхний предел для FIFO, запросов от правок игрока, незакрытых диапазонов и записей без геометрии. Свести его с прогревом Full, физикой, дисковым индексом и реестром и завершить исходную матрицу проверок. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Правки игрока пересчитывают свет сразу, отдельная очередь копий координат удалена. Вывести верхний предел для исполняемой FIFO, включая приоритетную часть и перенос диапазонов при перегрузке. Учесть незакрытые диапазоны, записи без геометрии и временные расходы пересчёта правок, затем свести прогрев Full, физику, дисковый индекс и реестр. Завершить исходную матрицу проверок. Закрыто 23 из 42 пакетов."
 }

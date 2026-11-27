@@ -351,9 +351,10 @@
         {
           "id": "Q08-C1.PLAYER",
           "status": "REUSE",
-          "scope": "Actual isolated Full CPU UWorld profile[-48,31]; two separate full position requests crossing negative/positive sections, first has duplicate position. Empty request ignored. Deferral budget1 drain retains2; resume budget1 installs both requested target certificates and leaves1; next drain completes all without new ingress.",
-          "evidence": "build/desktop-msvc/s4-player-band-acceptance-20261121.json",
-          "coverage_note": "Player FIFO has no coalescing or cap; no invented coalescing claim. Registry-unavailable readiness guard source-confirmed, not independently injected. Direct current acceptance is synchronous Full CPU; S3 exact async spec/retry transport reused only where matching. Backend/framebuffer/full memory/fairness remain original scope. BOUNDARY/DRAW_GATE/FIRST_MESH Q08-C1 remain."
+          "scope": "Thirty-two real place and break operations in Full CPU at Y=-40 and Y=24 settle cross-column light inline. The test-only queue has been removed, and the explicit visual QA relight computes both signed slices.",
+          "evidence": "S4_02_Q08_PLAYER_EDITS_CERTIFICATE_2026_11_27.json",
+          "historical_fifo_evidence": "build/desktop-msvc/s4-player-band-acceptance-20261121.json",
+          "coverage_note": "Retained player queue storage is zero. The historical receipt covers the retired fixture-only queue. Synchronous scratch, shared worker storage, visual/backend parity and the complete workload retain their original scope."
         },
         {
           "id": "Q08-C1.BOUNDARY",
@@ -710,7 +711,8 @@
           "deferred_interest_evidence": "S4_02_Q08_DEFERRED_INTEREST_CERTIFICATE_2026_11_27.json",
           "marker_interest_evidence": "S4_02_Q08_MARKER_INTEREST_CERTIFICATE_2026_11_27.json",
           "fifo_terrain_evidence": "S4_02_Q08_FIFO_TERRAIN_CERTIFICATE_2026_11_27.json",
-          "partial_result": "Deferred and marker passes cover keys without column records. Bounded FIFO selection keeps waiting owners, captures ready data and demanded AIR, and retires stale unowned keys. Full moving samples record actual simultaneous owners. Analytic live caps and complete workload acceptance remain open."
+          "player_edit_queue_evidence": "S4_02_Q08_PLAYER_EDITS_CERTIFICATE_2026_11_27.json",
+          "partial_result": "Deferred and marker passes cover keys without column records. Bounded FIFO selection keeps waiters, captures ready data and demanded AIR, and retires stale keys. Full motion yields simultaneous storage samples. The retired player lane contributes zero retained storage. Analytic live terrain caps and complete workload acceptance remain open."
         },
         {
           "id": "LIMIT-C1.Q09",

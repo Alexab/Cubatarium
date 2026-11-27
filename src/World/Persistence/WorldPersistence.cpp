@@ -2518,24 +2518,7 @@ int UWorldPersistence::PromoteNearTerrainColumnRelights(glm::ivec3 focus_ground,
   return promoted;
 }
 
-void UWorldPersistence::EnqueuePlayerRelight(
-    const std::vector<glm::ivec3> &block_positions)
-{
-  if (block_positions.empty())
-  {
-    return;
-  }
-  int min_y = block_positions.front().y;
-  for (const glm::ivec3 &pos : block_positions)
-  {
-    min_y = std::min(min_y, pos.y);
-  }
-  min_y -= CHUNK_SIZE;
-  PendingPlayerRelights.push_back(PlayerRelightRequest{block_positions, min_y});
-}
-
-void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
-                                           int max_bg_columns)
+void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_columns)
 {
   auto &capture_telem = world.GetPhysicsTelemetryMutable();
   const bool audit_relight =
@@ -2639,20 +2622,6 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
     telem.RelightFifoOverflowDroppedTotal +=
         static_cast<uint64_t>(std::max(0, overflow));
   };
-  int drained_player = 0;
-  // RelightPlayerEdit cannot execute while lighting is deferred or the
-  // registry is unavailable. Retain the full request until its consumer can
-  // accept it; removing it first silently loses player edit lighting work.
-  while (!PendingPlayerRelights.empty() && drained_player < max_player_jobs &&
-         !world.IsLightingRelightDeferred() && world.BlockRegistry)
-  {
-    const PlayerRelightRequest request =
-        std::move(PendingPlayerRelights.front());
-    PendingPlayerRelights.pop_front();
-    world.RelightPlayerEdit(request.block_positions, request.min_world_y);
-    ++drained_player;
-  }
-
   if (max_bg_columns <= 0)
   {
     capture_telem.RelightCaptureStopReason = 2;
@@ -4108,12 +4077,6 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
   harvest_fifo_overflow();
 }
 
-void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world,
-                                                   int max_columns)
-{
-  DrainRelightQueues(world, 0, max_columns);
-}
-
 bool UWorldPersistence::HasTerrainRelightCaptureInput(const UWorld &world, glm::ivec2 column,
                                                       bool async_capture) const
 {
@@ -4149,7 +4112,7 @@ TerrainRelightQueueSizes UWorldPersistence::GetTerrainRelightQueueSizes() const
           PendingTerrainColumnRelightKeys.size(), DeferredFarRelightColumns.size(),
           DeferredVisibleDrawGateRelightYBands.size(), PendingTerrainColumnRelightYBands.size() +
               PendingVisibleDrawGateRelightYBands.size() + PendingVisibleFirstMeshRelightYBands.size() +
-              PendingBoundaryDependencyRelightKeys.size(), PendingPlayerRelights.size()};
+              PendingBoundaryDependencyRelightKeys.size()};
 }
 
 bool UWorldPersistence::IsTerrainColumnRelightQueued(
@@ -4446,7 +4409,6 @@ void UWorldPersistence::ClearPendingRelights(const char *reason)
                             std::to_string(entry.first.y) + ")");
     }
   }
-  PendingPlayerRelights.clear();
   PendingTerrainColumnRelights.clear();
   PendingTerrainColumnRelightsPriority.clear();
   PendingTerrainColumnRelightKeys.clear();
@@ -4465,11 +4427,6 @@ void UWorldPersistence::ClearPendingRelights(const char *reason)
   LastDeferredFarAgeServiceAttemptAt = {};
   LastDeferredFarAgeServiceWorldKey = {};
   LastDeferredFarAgeServiceWorldKeyValid = false;
-}
-
-int UWorldPersistence::GetPendingPlayerRelightCount() const
-{
-  return static_cast<int>(PendingPlayerRelights.size());
 }
 
 void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
