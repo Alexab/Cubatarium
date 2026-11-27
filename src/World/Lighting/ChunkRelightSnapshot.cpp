@@ -237,7 +237,7 @@ UChunkRelightSnapshot::CaptureImpl(const UBlockWorld &world,
           std::find(spec.light_sample_output_sections.begin(),
                     spec.light_sample_output_sections.end(),
                     target) != spec.light_sample_output_sections.end()) &&
-         world.CaptureInputStamp(target, false, true).missingEvidence ==
+         world.CaptureRelightInputStamp(target).missingEvidence ==
              MissingChunkEvidence::KnownAir))
       snapshot.WriteChunks.insert(target);
     for (int dx = -1; dx <= 1; ++dx)
@@ -254,7 +254,7 @@ UChunkRelightSnapshot::CaptureImpl(const UBlockWorld &world,
   std::unordered_map<glm::ivec3, int, IVec3Hash> bottoms;
   for (const auto c : ordered)
   {
-    snapshot.ReadSet.push_back(world.CaptureInputStamp(c, false, true));
+    snapshot.ReadSet.push_back(world.CaptureRelightInputStamp(c));
     const UChunk *chunk = world.GetChunkManager().GetChunk(c);
     const bool known = chunk || snapshot.ReadSet.back().missingEvidence ==
                                     MissingChunkEvidence::KnownAir;
@@ -288,7 +288,7 @@ UChunkRelightSnapshot::CaptureImpl(const UBlockWorld &world,
     std::sort(ordered.begin(), ordered.end(), CoordLess);
     for (const auto c : ordered)
     {
-      snapshot.ReadSet.push_back(world.CaptureInputStamp(c, false, true));
+      snapshot.ReadSet.push_back(world.CaptureRelightInputStamp(c));
       const UChunk *chunk = world.GetChunkManager().GetChunk(c);
       if (chunk || snapshot.ReadSet.back().missingEvidence ==
                        MissingChunkEvidence::KnownAir)

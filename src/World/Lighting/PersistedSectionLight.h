@@ -470,7 +470,7 @@ inline SectionLightRestoreResult RestoreSectionLight(
   // First reject unavailable inputs without hashing large resident sections.
   for (const auto &input : receipt.inputs)
   {
-    auto stamp = world.CaptureInputStamp(input.coord, false, true);
+    auto stamp = world.CaptureRelightInputStamp(input.coord);
     if (!stamp.incarnation &&
         stamp.missingEvidence != MissingChunkEvidence::KnownAir)
     {

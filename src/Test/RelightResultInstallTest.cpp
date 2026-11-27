@@ -1968,7 +1968,7 @@ void TestWorldOwnedLightCertificates()
   legacy.world_epoch = 7;
   legacy.incarnation = chunk->GetIncarnation();
   legacy.has_settled_light = true;
-  legacy.settled_content_rev = chunk->GetContentRevision();
+  legacy.settled_block_id_rev = chunk->GetBlockIdRevision();
   legacy.settled_light_rev = chunk->GetLightFieldRevision();
   Expect(LightSettlementMatchesCurrentCalculation(&legacy, chunk, 7, world,
                                                   catalog),
@@ -2230,7 +2230,7 @@ void TestLightInputMemoRetainsResidentWorkingSet()
     result.input_profile = world.GetVerticalProfile();
     result.input_context_captured = true;
     result.inputs_complete = true;
-    result.read_set.push_back(world.CaptureInputStamp(coord, false, true));
+    result.read_set.push_back(world.CaptureRelightInputStamp(coord));
     result.chunks.push_back({coord, manager.GetChunk(coord)->GetLightData()});
     Expect(world.RecordLightCalculation(result, catalog) == 1,
            "independent resident context is recorded for both domains");
@@ -2474,20 +2474,22 @@ void TestVersionedLightInputMemoInvalidatesImmediately()
   halo->SetBlockLocal({0, 0, 0}, 8);
   refresh();
   const auto before_fluid = manager.GetInputRevision();
+  const auto before_fluid_geometry = manager.GetGeometryInputRevision();
   const auto water = FluidCellState::Flowing(3).WithKind(FluidKind::Water);
   halo->SetFluidLocal({0, 0, 0}, water);
   Expect(manager.GetInputRevision() > before_fluid &&
-             !world.HasCompleteLightCalculation(root, catalog),
-         "direct fluid mutation alone invalidates geometry provenance");
-  refresh();
+             manager.GetGeometryInputRevision() == before_fluid_geometry &&
+             world.HasCompleteLightCalculation(root, catalog),
+         "direct fluid mutation advances full content and preserves block provenance");
   const auto fluid_noop = manager.GetInputRevision();
   halo->SetFluidLocal({0, 0, 0}, water);
   Expect(manager.GetInputRevision() == fluid_noop,
          "unchanged fluid state preserves memo input revision");
   halo->ClearFluidLocal({0, 0, 0});
   Expect(manager.GetInputRevision() > fluid_noop &&
-             !world.HasCompleteLightCalculation(root, catalog),
-         "clearing fluid alone invalidates current certificate");
+             manager.GetGeometryInputRevision() == before_fluid_geometry &&
+             world.HasCompleteLightCalculation(root, catalog),
+         "clearing packed fluid preserves a block-based certificate");
   refresh();
   const auto before_light = manager.GetInputRevision();
   const auto before_light_geometry = manager.GetGeometryInputRevision();

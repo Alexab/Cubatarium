@@ -9,6 +9,7 @@
 #include "World/Lighting/GpuFullLightingPipeline.h"
 #include "World/Lighting/LightUtil.h"
 #include "World/Lighting/PersistedSectionLight.h"
+#include "World/Lighting/RelightInputValidation.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -364,6 +365,83 @@ static void TestSyncContract(const std::string &mode)
         "single-section sync calculation never mutates read-only halo light");
 }
 
+static void TestFluidLightInputIdentity()
+{
+  using namespace cutum;
+  auto registry = MakeRegistry();
+  const auto catalog = registry->GetDefinitionsCatalogSnapshot();
+  const glm::ivec3 cell(-1, -38, 8), section(-1, -3, 0);
+  const WorldVerticalProfile profile(-48, -17, -40);
+  const auto populate = [&](UBlockWorld &world, uint8_t level)
+  {
+    world.SetVerticalProfile(profile);
+    world.SetLightingConfigurationIdentity(1);
+    world.SetFluidDefinitions(registry->GetDefinitions());
+    world.SetKnownAirColumnFloorQuery(
+        [](glm::ivec3) { return std::optional<int>(-3); },
+        [] { return UBlockWorld::KnownAirEvidenceVersion{}; });
+    world.SetBlock(cell, 9);
+    world.SetFluidState(cell, FluidCellState::Flowing(level).WithKind(FluidKind::Water));
+  };
+  UBlockWorld world;
+  populate(world, 4);
+  RelightBlocksAroundEdit(world, *registry, {cell});
+  const auto light = world.GetCurrentLightSamplingVolume(section);
+  const auto proof = world.GetRecordedLightInputContext(section, LightDomain::Sky);
+  const auto receipt = CaptureSectionLight(world, section, catalog);
+  const auto geometry = world.CaptureGeometryRenderInputs(section, catalog);
+  Expect(light && proof && receipt && geometry.valid, "initial signed water cell is certified");
+  RelightJobSpec spec;
+  spec.min_world_y = profile.MinY;
+  spec.max_world_y = profile.MaxY;
+  const auto pending = UChunkRelightSnapshot::CaptureSections(world, spec, {section}).Compute(*registry);
+  const auto light_clock = world.GetChunkManager().GetGeometryInputRevision();
+  const auto full_clock = world.GetChunkManager().GetInputRevision();
+  world.SetFluidState(cell, FluidCellState::Flowing(1).WithKind(FluidKind::Water));
+  Expect(world.GetChunkManager().GetGeometryInputRevision() == light_clock &&
+             world.GetChunkManager().GetInputRevision() != full_clock &&
+             !geometry.Matches(world.CaptureGeometryRenderInputs(section, catalog)),
+         "fluid changes advance full wet mesh identity while preserving block input");
+  Expect(ValidateRelightInputs(pending, world, catalog, true) == RelightInputValidation::Current,
+         "a pending block-input result stays current after a fluid-only mutation");
+  const auto stats = world.GetLightInputValidationStats();
+  RelightBlocksAroundEdit(world, *registry, {cell});
+  Expect(world.GetRecordedLightInputContext(section, LightDomain::Sky) == proof &&
+             world.GetCurrentLightSamplingVolume(section) == light &&
+             world.GetLightInputValidationStats().memo_hits > stats.memo_hits &&
+             world.GetLightInputValidationStats().epoch_resets == stats.epoch_resets,
+         "fluid-only edits reuse the proof, transport volume and cached validation");
+  const auto refreshed = CaptureSectionLight(world, section, catalog);
+  Expect(refreshed && refreshed->checksum == receipt->checksum, "fluid level preserves the disk receipt");
+
+  UBlockWorld restored;
+  populate(restored, 2);
+  Expect(RestoreSectionLight(restored, *receipt, catalog) == SectionLightRestoreResult::Restored &&
+             restored.GetFluidState(cell).Level == 2 &&
+             restored.HasCompleteLightSamplingCalculation(section, catalog),
+         "a disk receipt restores over a different packed fluid level");
+  auto full_content_result =
+      UChunkRelightSnapshot::CaptureSections(restored, spec, {section}).Compute(*registry);
+  for (auto &stamp : full_content_result.read_set)
+    stamp = restored.CaptureInputStamp(stamp.coord, false, true);
+  full_content_result.content_certificate.reset();
+  Expect(restored.RecordLightCalculation(full_content_result, catalog) == 1 &&
+             restored.HasCompleteLightCalculation(section, catalog),
+         "a legacy full-content result can be recorded");
+  restored.SetFluidState(cell, FluidCellState::Flowing(3).WithKind(FluidKind::Water));
+  Expect(!restored.HasCompleteLightCalculation(section, catalog),
+         "a full-content reader must still expire after fluid changes");
+
+  world.SetBlock(cell, 8);
+  Expect(ValidateRelightInputs(pending, world, catalog, true) == RelightInputValidation::ReadSet &&
+             !world.GetCurrentLightSamplingVolume(section),
+         "material replacement invalidates pending and installed light");
+  world.SetBlock(cell, 9);
+  Expect(ValidateRelightInputs(pending, world, catalog, true) == RelightInputValidation::ReadSet,
+         "returning to the old block ID does not revive a pending result");
+  std::cout << "fluid_light_input_identity: OK\n";
+}
+
 static void TestPersistedSectionLight()
 {
   using namespace cutum;
@@ -683,6 +761,8 @@ int main(int argc, char **argv)
       TestSixFaceMaterialAndRemovalContract();
     else
       TestSyncContract(argv[1]);
+    if (std::string(argv[1]) == "--edit-contract")
+      TestFluidLightInputIdentity();
     std::cout << "sync_light_contract_test: OK\n";
     return 0;
   }

@@ -49,6 +49,7 @@ public:
       const auto &b = stamps[n];
       if (a.coord != b.coord || a.incarnation != b.incarnation ||
           a.content != b.content || a.missingEvidence != b.missingEvidence ||
+          a.contentInput != b.contentInput ||
           a.readsContent != b.readsContent || a.readsLight != b.readsLight)
         return false;
     }

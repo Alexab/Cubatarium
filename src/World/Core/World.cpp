@@ -3112,7 +3112,7 @@ void UWorld::NoteChunkSliceLightCalculationSettled(glm::ivec3 chunk_coord)
   GetRenderDemandStore().NoteLightCalculationSettled(
       chunk_coord, MeshService->GetCache().GetCaptureStore().WorldEpoch(),
       chunk->GetIncarnation(), chunk->GetLightFieldRevision(),
-      chunk->GetContentRevision());
+      chunk->GetBlockIdRevision());
   MeshService->GetCache().NotifyGeometryLightReady(chunk_coord);
 }
 

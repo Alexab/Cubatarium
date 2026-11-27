@@ -1672,7 +1672,7 @@ TestDenseCutoutFallback(cutum::GpuGreedyEmitState &state,
                     chunk->GetIncarnation());
   demand.NoteLightCalculationSettled(
       coord, cache.GetCaptureStore().WorldEpoch(), chunk->GetIncarnation(),
-      chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+      chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
   const auto current =
       ChunkMeshCaptureAdmissionTestAccess::CaptureOwned(cache, world, coord);
   Expect(current.certifiedPaddedLight,
@@ -1795,7 +1795,7 @@ static void TestGpuPendingByteAdmission(
   cache.GetRenderDemandStore().NoteDemand(root, revision, chunk->GetLightFieldRevision(),
       0, 1.0, epoch, chunk->GetIncarnation());
   cache.GetRenderDemandStore().NoteLightCalculationSettled(root, epoch,
-      chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+      chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
   UAsyncMeshBuilder builder(1);
   builder.SetMesher(&backend);
   const auto deliver = [&]() {
@@ -1867,13 +1867,13 @@ static void TestGpuEnqueueQuotaLifetime(
   cache.GetRenderDemandStore().NoteDemand(root, initial_revision, chunk->GetLightFieldRevision(),
       0, 1.0, epoch, chunk->GetIncarnation());
   cache.GetRenderDemandStore().NoteLightCalculationSettled(root, epoch,
-      chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+      chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
   const auto prepare = [&]() {
     flat.FillAllLoadedChunks(world);
     cache.GetRenderDemandStore().NoteDemand(root, cache.GetChunkMeshRevision(root),
         chunk->GetLightFieldRevision(), 0, 1.0, epoch, chunk->GetIncarnation());
     cache.GetRenderDemandStore().NoteLightCalculationSettled(root, epoch,
-        chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+        chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
     Expect(ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(cache, world, root,
         cache.GetChunkMeshRevision(root)).has_value(), "quota fixture captures current input");
   };
@@ -1974,14 +1974,14 @@ static void TestGpuPendingCancellationLifetime(
   cache.GetRenderDemandStore().NoteDemand(root, initial_revision, chunk->GetLightFieldRevision(),
       0, 1.0, epoch, chunk->GetIncarnation());
   cache.GetRenderDemandStore().NoteLightCalculationSettled(root, epoch,
-      chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+      chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
   const auto prepare = [&]() {
     flat.FillAllLoadedChunks(world);
     const auto current_epoch = cache.GetCaptureStore().WorldEpoch();
     cache.GetRenderDemandStore().NoteDemand(root, cache.GetChunkMeshRevision(root),
         chunk->GetLightFieldRevision(), 0, 1.0, current_epoch, chunk->GetIncarnation());
     cache.GetRenderDemandStore().NoteLightCalculationSettled(root, current_epoch,
-        chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+        chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
     Expect(ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(cache, world, root,
         cache.GetChunkMeshRevision(root)).has_value(), "quota fixture captures current input");
   };
@@ -2128,7 +2128,7 @@ static void TestPackedLightArtifactOwnership(
         0, 1.0, cache.GetCaptureStore().WorldEpoch(), chunk->GetIncarnation());
     demand.NoteLightCalculationSettled(
         root, cache.GetCaptureStore().WorldEpoch(), chunk->GetIncarnation(),
-        chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+        chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
   };
   const auto flatten = [&]()
   { cache.UpdateVisibleInstances(Frustum{}, glm::mat4(1), glm::vec3(0)); };
@@ -3088,7 +3088,7 @@ static void TestEmptyPhysicalFluidPublication(
                           chunk->GetIncarnation());
         demand.NoteLightCalculationSettled(
             root, cache.GetCaptureStore().WorldEpoch(), chunk->GetIncarnation(),
-            chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+            chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
       };
       if (initially_calculated)
         install_actual_field();
@@ -3455,7 +3455,7 @@ static void TestUnknownGeometryDefersPhysicalBuild(
               chunk->GetIncarnation());
           cache.GetRenderDemandStore().NoteLightCalculationSettled(
               root, epoch, chunk->GetIncarnation(),
-              chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+              chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
           cache.ConsumeGpuApplyBacklog(world, registry, 8, 0, 0);
           Expect(
               mesher.BuildsFor(root) == 1 && cache.GetPublishCount(root) == 1 &&
@@ -3697,7 +3697,7 @@ TestScreenRayFirstPublication(cutum::UBlockRegistry &registry,
                     chunk->GetIncarnation());
   demand.NoteLightCalculationSettled(
       root, cache.GetCaptureStore().WorldEpoch(), chunk->GetIncarnation(),
-      chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+      chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
   auto paused_admission = admission;
   paused_admission.max_schedule = 0;
   paused_admission.first_mesh_schedule = 0;
@@ -3923,7 +3923,7 @@ static void TestCacheMeshRemovalLifetime(
         cache.GetRenderDemandStore().NoteDemand(root, revision, chunk->GetLightFieldRevision(),
             0, 1.0, epoch, chunk->GetIncarnation());
         cache.GetRenderDemandStore().NoteLightCalculationSettled(root, epoch,
-            chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+            chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
         Expect(ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(
                    cache, world, root, revision).has_value(),
                "cache eviction fixture captures exact target");
@@ -4006,7 +4006,7 @@ static void TestCacheMeshCancellationLifetime(
         cache.GetRenderDemandStore().NoteDemand(root, revision, chunk->GetLightFieldRevision(),
             0, 1.0, epoch, chunk->GetIncarnation());
         cache.GetRenderDemandStore().NoteLightCalculationSettled(root, epoch,
-            chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+            chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
         Expect(ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(
                    cache, world, root, revision).has_value(),
                "cache eviction fixture captures exact target");
@@ -4093,7 +4093,7 @@ static bool TestSameFrameDirtyCoalescing(
       cache.GetRenderDemandStore().NoteDemand(root, revision, chunk->GetLightFieldRevision(),
           0, 1.0, epoch, chunk->GetIncarnation());
       cache.GetRenderDemandStore().NoteLightCalculationSettled(root, epoch,
-          chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+          chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
       Expect(ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(
                  cache, world, root, revision).has_value(), "coalescing fixture captures current inputs");
       return cache.RebuildDirtyChunksWithStats(world, registry, 0, budget, false, 0).Scheduled;
@@ -4200,7 +4200,7 @@ static bool TestDeferredRemeshRetirement(
       cache.GetRenderDemandStore().NoteDemand(root, revision, chunk->GetLightFieldRevision(),
           0, 1.0, epoch, chunk->GetIncarnation());
       cache.GetRenderDemandStore().NoteLightCalculationSettled(root, epoch,
-          chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+          chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
       Expect(ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(
                  cache, world, root, revision).has_value(), "deferred fixture captures actual current inputs");
       const auto tick = cache.RebuildDirtyChunksWithStats(world, registry, 0, 8, false, 0);
@@ -4317,7 +4317,7 @@ static bool TestDeferredRemeshCapacity(
     cache.GetRenderDemandStore().NoteDemand(coord, request, chunk->GetLightFieldRevision(),
         0, 1.0, epoch, chunk->GetIncarnation());
     cache.GetRenderDemandStore().NoteLightCalculationSettled(coord, epoch,
-        chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+        chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
     Expect(ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(
                cache, world, coord, request).has_value(), "capacity edge captures actual current geometry");
     const auto tick = cache.RebuildDirtyChunksWithStats(world, registry, 0, 1, false, 0);
@@ -4362,7 +4362,7 @@ static void TestOldGpuNewGpuOwner(cutum::UBlockRegistry &registry,
       d.NoteDemand(root,cache.GetChunkMeshRevision(root),chunk->GetLightFieldRevision(),
           0,1.0,epoch,chunk->GetIncarnation());
       d.NoteLightCalculationSettled(root,epoch,chunk->GetIncarnation(),
-          chunk->GetLightFieldRevision(),chunk->GetContentRevision());
+          chunk->GetLightFieldRevision(),chunk->GetBlockIdRevision());
       return ChunkMeshCaptureAdmissionTestAccess::CaptureOwned(cache,world,root);
     };
     cache.MarkDirtyPriority(root);
@@ -4436,7 +4436,7 @@ static void TestOldGpuNewCpuOwner(cutum::UBlockRegistry &registry,
       auto &d=cache.GetRenderDemandStore();
       d.NoteDemand(root,revision,chunk->GetLightFieldRevision(),0,1.0,epoch,chunk->GetIncarnation());
       d.NoteLightCalculationSettled(root,epoch,chunk->GetIncarnation(),
-          chunk->GetLightFieldRevision(),chunk->GetContentRevision());
+          chunk->GetLightFieldRevision(),chunk->GetBlockIdRevision());
       return ChunkMeshCaptureAdmissionTestAccess::CaptureOwned(cache,world,root);
     };
     cache.MarkDirtyPriority(root);
@@ -4519,7 +4519,7 @@ static bool TestRetryReceiptAndRealRaa(
         cache.GetRenderDemandStore().NoteDemand(root, revision, chunk->GetLightFieldRevision(),
             0, 1.0, epoch, chunk->GetIncarnation());
         cache.GetRenderDemandStore().NoteLightCalculationSettled(root, epoch,
-            chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+            chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
         return ChunkMeshCaptureAdmissionTestAccess::CaptureOwned(cache, world, root);
       };
       cache.MarkDirtyPriority(root);
@@ -4695,7 +4695,7 @@ static bool TestCacheMeshAdmissionDebt(
     cache.GetRenderDemandStore().NoteDemand(root, revision, chunk->GetLightFieldRevision(),
         0, 1.0, epoch, chunk->GetIncarnation());
     cache.GetRenderDemandStore().NoteLightCalculationSettled(root, epoch,
-        chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+        chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
     Expect(ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(
                cache, world, root, revision).has_value(), "cache refusal fixture starts with valid capture");
     if (mode == 0) credits.SetWorkSlotCap(0);
@@ -4757,7 +4757,7 @@ static bool TestCaptureStoreDemandLifetime(
     cache.GetRenderDemandStore().NoteDemand(root, revision, chunk->GetLightFieldRevision(),
         0, 1.0, epoch, chunk->GetIncarnation());
     cache.GetRenderDemandStore().NoteLightCalculationSettled(root, epoch,
-        chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+        chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
     auto &store = cache.GetCaptureStore();
     const auto baseline = credits.SnapshotPendingBytes();
     bool boundary = false;
@@ -4793,7 +4793,7 @@ static bool TestCaptureStoreDemandLifetime(
         world.SetBlock({10, 8, 8}, kStone);
         flat.FillAllLoadedChunks(world);
         cache.GetRenderDemandStore().NoteLightCalculationSettled(root, epoch,
-            chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+            chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
         boundary = !store.TryGet(world, root, revision) &&
             store.StaleEntryEvictions() == evictions + 1;
       }
@@ -4860,7 +4860,7 @@ static void TestOutsideRadiusCpuMeshLifetime(
         cache.GetRenderDemandStore().NoteDemand(root, revision, chunk->GetLightFieldRevision(),
             0, 1.0, epoch, chunk->GetIncarnation());
         cache.GetRenderDemandStore().NoteLightCalculationSettled(root, epoch,
-            chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+            chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
         Expect(ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(
                    cache, world, root, revision).has_value(), "outside-radius captures exact target");
         const auto tick = cache.RebuildDirtyChunksWithStats(world, registry, 0, 1, false, 0);
@@ -5330,7 +5330,7 @@ static void TestCertifiedGeometrySurvivesInflightLight(
       if (settle)
         demand.NoteLightCalculationSettled(root, epoch, chunk->GetIncarnation(),
                                            chunk->GetLightFieldRevision(),
-                                           chunk->GetContentRevision());
+                                           chunk->GetBlockIdRevision());
     };
     cache.MarkDirtyPriority(root);
     calculate();
@@ -5455,7 +5455,7 @@ static void TestCertifiedGeometrySurvivesInflightLight(
         const auto *chunk = world.GetChunkManager().GetChunk(root);
         cache.GetRenderDemandStore().NoteLightCalculationSettled(
             root, cache.GetCaptureStore().WorldEpoch(), chunk->GetIncarnation(),
-            chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+            chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
       }
       reject_resource = false;
       cache.ConsumeGpuApplyBacklog(world, registry, 8, 0, 0);
@@ -5617,7 +5617,7 @@ static void TestPublishedLightRefreshLifecycle(
                           1.0, epoch, chunk->GetIncarnation());
         demand.NoteLightCalculationSettled(root, epoch, chunk->GetIncarnation(),
                                            chunk->GetLightFieldRevision(),
-                                           chunk->GetContentRevision());
+                                           chunk->GetBlockIdRevision());
         if (asynchronous)
           Expect(ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(
                      cache, world, root, revision)
@@ -6123,7 +6123,7 @@ static void TestGeometryWaitsForPhysicalLight(
                       chunk->GetIncarnation());
     demand.NoteLightCalculationSettled(root, epoch, chunk->GetIncarnation(),
                                        chunk->GetLightFieldRevision(),
-                                       chunk->GetContentRevision());
+                                       chunk->GetBlockIdRevision());
     if (synchronous)
       cache.DrainPendingGpuMeshes(world, registry, 8, 0);
     else
@@ -6271,7 +6271,7 @@ static void TestGeometryLightQueueCapacity(
                     chunk->GetIncarnation());
   demand.NoteLightCalculationSettled(last, epoch, chunk->GetIncarnation(),
                                      chunk->GetLightFieldRevision(),
-                                     chunk->GetContentRevision());
+                                     chunk->GetBlockIdRevision());
   for (int tick = 0; tick < 8; ++tick)
     cache.RebuildDirtyChunksWithStats(world, registry, 8, 0, false, 0);
   Expect(cache.GetPublishCount(last) == 1 && mesher.builds == 34 &&
@@ -6304,7 +6304,7 @@ static void TestGeometryLightQueueCapacity(
   demand.NoteLightCalculationSettled(notified, epoch,
                                      notified_chunk->GetIncarnation(),
                                      notified_chunk->GetLightFieldRevision(),
-                                     notified_chunk->GetContentRevision());
+                                     notified_chunk->GetBlockIdRevision());
   Expect(cache.NotifyGeometryLightReady(notified) &&
              cache.NotifyGeometryLightReady(notified),
          "field completion coalesces on one existing geometry owner");
@@ -6334,7 +6334,7 @@ static void TestGeometryLightQueueCapacity(
                     fair_chunk->GetIncarnation());
   demand.NoteLightCalculationSettled(fair, epoch, fair_chunk->GetIncarnation(),
                                      fair_chunk->GetLightFieldRevision(),
-                                     fair_chunk->GetContentRevision());
+                                     fair_chunk->GetBlockIdRevision());
   for (int tick = 0; tick < 64 && cache.GetPublishCount(fair) == 0; ++tick)
   {
     Expect(cache.NotifyGeometryLightReady(noisy),
@@ -6586,7 +6586,7 @@ static void TestGpuCapturePolicyTransitions(
     cache.GetRenderDemandStore().NoteDemand(root, revision, chunk->GetLightFieldRevision(),
         0, 1.0, epoch, chunk->GetIncarnation());
     cache.GetRenderDemandStore().NoteLightCalculationSettled(root, epoch,
-        chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+        chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
     Expect(ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(cache, world, root,
         revision).has_value(), "policy successor captures actual current input");
     const auto tick = cache.RebuildDirtyChunksWithStats(world, registry, 0, 8, false, 0);
@@ -6769,7 +6769,7 @@ static void TestPackedGeometryWaitsForPhysicalLight(
                       epoch, chunk->GetIncarnation());
     demand.NoteLightCalculationSettled(root, epoch, chunk->GetIncarnation(),
                                        chunk->GetLightFieldRevision(),
-                                       chunk->GetContentRevision());
+                                       chunk->GetBlockIdRevision());
     std::shared_ptr<SectionRenderLightBinding> blocker;
     if (lifecycle == 9)
     {
@@ -7067,7 +7067,7 @@ static void TestFirstComputedLightPublication(
     if (proof_case != ProofCase::Uncertified)
       demand.NoteLightCalculationSettled(root, epoch, chunk->GetIncarnation(),
                                          chunk->GetLightFieldRevision(),
-                                         chunk->GetContentRevision());
+                                         chunk->GetBlockIdRevision());
     Expect(demand.Find(root)->published_light_rev == 0,
            "fixture has no predecessor publication");
     Expect(ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(cache, world,
@@ -7266,7 +7266,7 @@ static void TestFirstComputedLightPublication(
                       chunk->GetIncarnation());
     demand.NoteLightCalculationSettled(root, epoch, chunk->GetIncarnation(),
                                        chunk->GetLightFieldRevision(),
-                                       chunk->GetContentRevision());
+                                       chunk->GetBlockIdRevision());
     reject_resource = true;
     const auto snapshot =
         ChunkMeshCaptureAdmissionTestAccess::CaptureOwned(cache, world, root);
@@ -7415,7 +7415,7 @@ static void TestFirstComputedLightPublication(
                                sync_epoch, chunk->GetIncarnation());
         sync_demand.NoteLightCalculationSettled(
             root, sync_epoch, chunk->GetIncarnation(),
-            chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+            chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
         sync_cache.MarkDirtyPriority(
             root, MeshRevisionBumpReason::PriorityRelitInstallRepair);
         sync_cache.RebuildDirtyChunksWithStats(world, registry, 100, 100, false,

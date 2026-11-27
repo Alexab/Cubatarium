@@ -114,6 +114,12 @@ enum class MissingChunkEvidence : uint8_t
   KnownAir,
 };
 
+enum class ChunkContentInput : uint8_t
+{
+  Full,
+  BlockIds,
+};
+
 struct ChunkInputStamp
 {
   glm::ivec3 coord{0};
@@ -132,22 +138,27 @@ struct ChunkInputStamp
   uint64_t lightIncarnation{0};
   std::array<uint64_t, 6> boundaryContent{};
   bool hasBoundaryContent{false};
+  ChunkContentInput contentInput{ChunkContentInput::Full};
   static ChunkInputStamp
   Capture(glm::ivec3 coord, const UChunk *chunk, bool reads_light = true,
           bool reads_content = true,
-          const SectionLightField *absent_field = nullptr)
+          const SectionLightField *absent_field = nullptr,
+          ChunkContentInput content_input = ChunkContentInput::Full)
   {
     const auto *field = chunk ? &chunk->GetSectionLightField() : absent_field;
     ChunkInputStamp stamp{coord,
                           chunk ? chunk->GetIncarnation() : 0,
-                          chunk ? chunk->GetContentRevision() : 0,
+                          chunk ? (content_input == ChunkContentInput::BlockIds
+                                       ? chunk->GetBlockIdRevision()
+                                       : chunk->GetContentRevision()) : 0,
                           field ? field->GetRevision() : 0,
                           reads_light,
                           reads_content};
     stamp.skyLight = field ? field->GetSkyRevision() : 0;
     stamp.blockLight = field ? field->GetBlockRevision() : 0;
     stamp.lightIncarnation = field ? field->GetIncarnation() : 0;
-    if (chunk)
+    stamp.contentInput = content_input;
+    if (chunk && content_input == ChunkContentInput::Full)
     {
       stamp.boundaryContent = chunk->GetBoundaryContentRevisions();
       stamp.hasBoundaryContent = true;
@@ -162,7 +173,7 @@ struct ChunkInputStamp
       return true;
     }
     const auto current =
-        Capture(coord, chunk, readsLight, readsContent, absent_field);
+        Capture(coord, chunk, readsLight, readsContent, absent_field, contentInput);
     return (!(readsContent || readsLight) ||
             incarnation == current.incarnation) &&
            (!readsContent || content == current.content) &&

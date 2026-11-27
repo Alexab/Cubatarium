@@ -1,0 +1,373 @@
+{
+  "schema": "cubatarium.s4.02.q08.fluid_light_input.v1",
+  "date": "2026-11-27",
+  "status": "SCOPED_Q08_BLOCK_ID_LIGHT_INPUT",
+  "scope": "Block-ID input for actual synchronous/asynchronous solver snapshots, section settlement and disk-light rebind. Full voxel/fluid mesh stamps and saved fluid state remain authoritative.",
+  "controls": [
+    "same-block packed fluid mutation leaves current light and memo unchanged",
+    "block ID change and ABA reject pending calculations",
+    "explicit full-content contexts still invalidate on packed fluid mutation",
+    "same disk-light receipt restores over a different packed fluid level",
+    "real signed physics fluid change publishes a current wet mesh and cold-reloads the exact state"
+  ],
+  "release_ctest_pass": [
+    "async_relight_lifecycle_test",
+    "catalog_relight_queue_owners_test",
+    "chunk_bulk_blocklight_test",
+    "chunk_input_stamp_test",
+    "chunk_lighting_propagation_test",
+    "chunk_render_demand_test",
+    "decor_mesh_integration_test",
+    "demanded_air_lifetime_test",
+    "falling_blocks_stability_test",
+    "fluid_chunk_io_test",
+    "fluid_sim_mesh_integration_test",
+    "fluid_spread_level_test",
+    "fluid_state_pack_test",
+    "gpu_relight_snapshot_driver_test",
+    "gpu_relight_snapshot_gl33_driver_test",
+    "light_calculation_certificate_test",
+    "light_edit-contract_test",
+    "light_six-faces_test",
+    "light_sparse-sky_test",
+    "light_sync-halo_test",
+    "light_sync-neighbor_test",
+    "light_sync-noop_test",
+    "light_sync-parity_test",
+    "light_unknown-boundary_test",
+    "material_reaction_rules_test",
+    "mesh_publish_contract_test",
+    "negative_height_storage_test",
+    "pending_light_coverage_test",
+    "physics_budget_guard_test",
+    "physics_integration_test",
+    "relight_install_planner_test",
+    "relight_result_install_test",
+    "section_light_field_ownership_test",
+    "section_light_geometry_test",
+    "section_light_job_order_test",
+    "section_skylight_frontier_test",
+    "world_vertical_profile_test"
+  ],
+  "profiles": {
+    "flat": {
+      "aggregate_status": "UNTESTED",
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "observation": "PASS",
+        "route": "UNTESTED",
+        "inspection": "UNTESTED",
+        "visual": "UNTESTED",
+        "fixture_opaque_depth": "UNTESTED",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "terrain_save_failure": "UNTESTED",
+        "save_error_ui": "UNTESTED"
+      },
+      "process_rc": 0,
+      "hang_killed": false,
+      "bot": {
+        "enabled": true,
+        "startup_observation": true,
+        "state": "complete",
+        "waypoints_visited": 0,
+        "plan_attempts": 0,
+        "plan_expansions": 0,
+        "inspection_capture_requested_n": 0,
+        "inspection_capture_queued_n": 0,
+        "reason": ""
+      },
+      "desktop_retirement": {
+        "status": "PASS",
+        "context_released": true,
+        "whole_runtime_complete": false
+      },
+      "fluid_level_control": {
+        "after_level": 1,
+        "before_level": 4,
+        "chunk_inline_bytes": 12440,
+        "cold_fluid_matches": true,
+        "light_reused": true,
+        "mesh_updated": true,
+        "same_block_id": true,
+        "save_owner": true,
+        "stamp_inline_bytes": 128
+      }
+    },
+    "frontier": {
+      "aggregate_status": "UNTESTED",
+      "component_status": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "process_rc": 0,
+      "hang_killed": false,
+      "bot": {
+        "enabled": true,
+        "startup_observation": false,
+        "state": "complete",
+        "waypoints_visited": 2,
+        "plan_attempts": 0,
+        "plan_expansions": 0,
+        "inspection_capture_requested_n": 24,
+        "inspection_capture_queued_n": 24,
+        "reason": ""
+      },
+      "desktop_retirement": {
+        "status": "PASS",
+        "context_released": true,
+        "whole_runtime_complete": false
+      },
+      "route": {
+        "status": "PASS",
+        "reason": "frontier_route_covered",
+        "displacement_chunks": 19,
+        "outside_initial_resident_samples": 955
+      },
+      "route_path": {
+        "schema": "engine-route-path-evidence.v1",
+        "status": "PASS",
+        "reason": "ordered_route_path_observed",
+        "scope": "ordered observed waypoints and cave containment; no current-EXE, visual, light or performance acceptance",
+        "waypoints": [
+          {
+            "waypoint": 0,
+            "time": 6.31054,
+            "position": [
+              21.533,
+              74.2187,
+              51.1984
+            ]
+          },
+          {
+            "waypoint": 1,
+            "time": 200.807,
+            "position": [
+              -281.97,
+              74.4187,
+              51.1984
+            ]
+          }
+        ],
+        "samples": 358,
+        "excursion_blocks": 303.50300000000004,
+        "cave_containment": false
+      },
+      "outside_initial_resident_samples": 955,
+      "first_paint": {
+        "certified_no_surface_sections": 470,
+        "columns": 81,
+        "domain": "configured-render-ring.v1",
+        "expected_columns": 81,
+        "expected_sections": 1944,
+        "focus": [
+          1,
+          4,
+          3
+        ],
+        "known_air_sections": 1203,
+        "light_unready_sections": 0,
+        "max_y": 319,
+        "min_y": -64,
+        "missing_data_columns": 0,
+        "phase": "first_world_paint",
+        "publication_unready_sections": 0,
+        "radius": 4,
+        "ready": true,
+        "render_distance_chunks": 4,
+        "render_pass_complete": true,
+        "resident_air_sections": 0,
+        "schema": "required-presentation-witness.v2",
+        "sections": 1944,
+        "surface_sections": 741,
+        "unknown_sections": 0,
+        "world_epoch": 4
+      }
+    }
+  },
+  "same_focus_column_observations": {
+    "columns": [
+      [
+        -18,
+        3
+      ],
+      [
+        -17,
+        3
+      ],
+      [
+        -16,
+        3
+      ],
+      [
+        -15,
+        3
+      ],
+      [
+        -14,
+        3
+      ],
+      [
+        -13,
+        3
+      ],
+      [
+        -12,
+        3
+      ],
+      [
+        -11,
+        3
+      ],
+      [
+        -10,
+        3
+      ],
+      [
+        -9,
+        3
+      ],
+      [
+        -8,
+        3
+      ],
+      [
+        -7,
+        3
+      ],
+      [
+        -6,
+        3
+      ],
+      [
+        -5,
+        3
+      ],
+      [
+        -4,
+        3
+      ],
+      [
+        -3,
+        3
+      ],
+      [
+        -2,
+        3
+      ],
+      [
+        -1,
+        3
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "previous": {
+      "moving_frames": 791,
+      "frameperf_samples": 616,
+      "wall_ms": {
+        "p50": 382.374,
+        "p95": 901.65,
+        "max": 1749.7
+      },
+      "physics_block_ms": {
+        "p50": 335.266,
+        "p95": 962.493,
+        "max": 1948.74
+      },
+      "sync_geometry_apply_total": 3884,
+      "sync_geometry_reuse_total": 5023,
+      "sync_geometry_applies_per_moving_frame": 4.9102,
+      "arrival_at_x_minus_128_seconds": 124.004
+    },
+    "current": {
+      "moving_frames": 794,
+      "frameperf_samples": 491,
+      "wall_ms": {
+        "p50": 272.98,
+        "p95": 616.336,
+        "max": 1223.27
+      },
+      "physics_block_ms": {
+        "p50": 210.039,
+        "p95": 523.97,
+        "max": 1045.57
+      },
+      "sync_geometry_apply_total": 1653,
+      "sync_geometry_reuse_total": 6734,
+      "sync_geometry_applies_per_moving_frame": 2.0819,
+      "arrival_at_x_minus_128_seconds": 89.5131
+    }
+  },
+  "remaining": "Compose selector, capture/result, retained light and GPU/CRT allocation and timing with other live world owners. Preserve the full native, visual, wet, backend, process-memory and deadline matrix. S4.02 stays open at 23 of 42 packages.",
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config_sha256_restored": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "source_sha256": "984bcfd5a4e7d241e23d3d5b2612be50d49660a56e3a8505aaa3f51fcee0ead5",
+  "exe_sha256": "1e3c0a61276c0b75515fe6a18a0d9b828643d6060146fec82ae37bc21ccab6b4",
+  "build_input_base_commit": "e6b205bf0d6d794a282e088784912703bf2bab22",
+  "artifacts_sha256": {
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-provenance.json": "74876edb1d40d985ccc35473e2315605838ed64d8fc31083190332c9d8a0374a",
+    "build/desktop-msvc/s4-q08-physics-batch-provenance.json": "17dca3dd192cc7227ce30a9ebe77547e42f12460008426120743c76e00762cd7",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-ctest.log": "1da0c20a40ffa58cdcc3750ac611f5317a93ab21ea19c1e645696fd775c356bb",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-edit-contract.log": "4e4466ee65989832e3b8843593771d0d856e7dec5f9c8a991ac71f6edda74b75",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-release.log": "f1d934c7645eb383facc0853be298fdb082c847a2c8c91b011055d8333f8dbea",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-test-build.log": "f643b9e06d6954cd4ade58a74685518b62e627bf1ec085c6ccbe70ba4905cad6",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-flat/route.json": "cd548eb7dcb23a8deef5ba99d618c6e128687d1af84c9f287a407c1bf89b9b85",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-flat/smoke-verdict.json": "07a663b50ad80ec04d5a350f4ccb9bcf0b77271d92b83aab71b09015f8105340",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-flat/flight_sim_report.json": "aa2cbcedfd1331097c44231fcb88713a2304df95707ca7fdedff311fbdb4e9be",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-flat/legacy-gates.json": "11e6433742d469c62806c4095cdd930afcb497a5ba7bef37b7237daf24f605db",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-flat/desktop-normal-shutdown.json": "d10a3cd2e45969203a7252c31c6cc809f55e0174778b763a11a2364d33e6c7a2",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-flat/bot-route.json": "aebb79e5e6c4ac84a1cc57c8f2cc43add38a6b6f9a91166bb204ec1237899be8",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-flat/diagnostic_bot.jsonl": "f13620dd7807dc7d98e6445f4f06053738bfced36fb3b206c58ed3ca56936f8a",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-flat/frame-watchdog.jsonl": "8cbdfb8fde26aa3f358575a9d547a95044f76a7c1dc53a0329054ae5ebce9131",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-flat.log": "973b9434703dbd34188c647136b2b6f8382d413d5e40a707c6fdf7ff01e959ee",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-flat/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-flat/terrain-save-probe/report.json": "c1b6e43811b83eeb7372baaffb73649b34532310f98370ecfc7f25d88b60c789",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-frontier/route.json": "34666aeb9fdf0591198389aa6836681e292a69e015c3c2b16747451e86bc8154",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-frontier/smoke-verdict.json": "c7b6121e01e33013ae458ef2b48bd6a9c2483ea6ef260751e564593eeecabb42",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-frontier/flight_sim_report.json": "d55f65a0a439a786ef5f0787bc8818809fd28fda015938632bbaeef48b9d35d2",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-frontier/legacy-gates.json": "76d138a0e5553f95c2a1db2baedf3dd9815172c425227949228beaca6498d7c2",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-frontier/desktop-normal-shutdown.json": "577c70468117a0ee7a75fb1eb5a1fa6beead8ab83682e806caa2190310e7d30f",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-frontier/bot-route.json": "6f9b17a3d1b9216ece59c90e91fb86960311fbe1fd38f0b6f2dac0e20bb731f5",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-frontier/diagnostic_bot.jsonl": "c784db28b65f8f79bed0df42d7ea0ed3eeb7abff52c8490cae0ec6ec705e03aa",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-frontier/frame-watchdog.jsonl": "d4fe206c55a02440bca886d210dbd543422c21ade7e43a2877f030336b3bf7a4",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-frontier.log": "26eee31c788ff6c52c049a32a52ef155343f1b3adf6854176f4c6752374ce53d",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-frontier-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-234710.11844": "c6358bf9af2b4eeadf5aeeb24ad036a8f3ed306f0e067ad6e0c35b101cb26003",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-234858.11844": "59b6fe70c076f3a62d7f3c667d8ced74778736bd3d4c0cc5b9f6fd19c13d175d",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-234910.11844": "f4995f0eec383b5fb2f546703f242519c3af77e0afa1131e376233bb9502e62f",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-234941.11844": "a83e2dc8bf193ca7b5f14322a07dedea7b2ade94dc30493b1b611bb5cac865df",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-235028.11844": "8bfc68bda472a18e97d5804a7ab5a67b139d1d73d339f90ff9551137ed5a74f2",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-235144.11844": "8671ac191856f7a3c2a42e2f3fd2d750cf1b1313a8d8a1d58bbad953a2fb1868",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-235232.11844": "a16c2c14d5358a3f6a30b33b24a8d69cbf774867640df6028fc3133027a9930f",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-frontier/logs/perf_20261127-234712_11844.jsonl": "827039a15b92557dc0b2e70a814fbfbb4d09f6579fc5be574f18e406ce599b3b",
+    "build/desktop-msvc/s4-q08-physics-batch-frontier/route.json": "1820516303673bd9ca66f586e5fc427226048ca2572ddcacd3d97bb0d54d80db",
+    "build/desktop-msvc/s4-q08-physics-batch-frontier/smoke-verdict.json": "b70c18f93a66aec7400842c73031a4fe9fd1d04c8dff9d7e7b403a5914226f2a",
+    "build/desktop-msvc/s4-q08-physics-batch-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-232441.21368": "a466bd8ad31b42295d5d3f2f89fb0140bc48b6d8ddcfdbb43bce584d5964c2cb",
+    "build/desktop-msvc/s4-q08-physics-batch-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-232629.21368": "4fbc10eee2475b55758da897c141b9e1c5033421abe93cfa9e8fd1c2b77d608d",
+    "build/desktop-msvc/s4-q08-physics-batch-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-232638.21368": "cb9855ddd118c42343055f9bca5ded7d62c6bdda9161f7302b3e10621bc76c15",
+    "build/desktop-msvc/s4-q08-physics-batch-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-232710.21368": "dcdd428e7e6b3fc0924053e3c8532a81c295780253dfb0538e65ed4b96baf400",
+    "build/desktop-msvc/s4-q08-physics-batch-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-232810.21368": "fb964fdb928eedca1047a677585db608fd1daff143373059fe8da8286e34c364",
+    "build/desktop-msvc/s4-q08-physics-batch-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-232941.21368": "d2c0edc31237bd1ccd4efe10eaed13b2651d9ff6c1d99f24c7189bd5fe0ac3e5",
+    "build/desktop-msvc/s4-q08-physics-batch-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-233132.21368": "ccc1d7df8baad7743ef2bc888d847d36b77c5dc251fbffa884bbe4ac52daa339",
+    "build/desktop-msvc/s4-q08-physics-batch-frontier/logs/perf_20261127-232443_21368.jsonl": "d67f560773b9233ce29782ec3a590ec4f022274514a1630cb3a87073dce51045",
+    "build/desktop-msvc/s4-q08-physics-batch-frontier/diagnostic_bot.jsonl": "55a915b570f46c6ba888b5cedd6cdbdee2cfc4a977e8dead7da4aa0602502fb5"
+  }
+}

@@ -86,7 +86,12 @@ public:
   bool IsKnownAbsentAirChunk(glm::ivec3 coord,
                              InputStampValidationBatch *batch = nullptr) const;
   ChunkInputStamp CaptureInputStamp(glm::ivec3 coord, bool reads_light = true,
-                                    bool reads_content = true) const;
+                                    bool reads_content = true,
+                                    ChunkContentInput content_input = ChunkContentInput::Full) const;
+  ChunkInputStamp CaptureRelightInputStamp(glm::ivec3 coord) const
+  {
+    return CaptureInputStamp(coord, false, true, ChunkContentInput::BlockIds);
+  }
   bool InputStampStillMatches(const ChunkInputStamp &stamp,
                               InputStampValidationBatch *batch = nullptr) const;
   bool InputStampLightDomainsStillMatch(

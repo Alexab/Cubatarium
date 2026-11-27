@@ -77,6 +77,7 @@ public:
   }
   uint64_t GetIncarnation() const { return Incarnation; }
   uint64_t GetContentRevision() const { return ContentRevision; }
+  uint64_t GetBlockIdRevision() const { return BlockIdRevision; }
   const std::array<uint64_t, 6> &GetBoundaryContentRevisions() const
   {
     return BoundaryContentRevisions;
@@ -173,6 +174,7 @@ private:
   inline static std::atomic<uint64_t> NextIncarnation{1};
   uint64_t Incarnation{NextIncarnation.fetch_add(1, std::memory_order_relaxed)};
   uint64_t ContentRevision{0};
+  uint64_t BlockIdRevision{0};
   // Runtime-only clocks for the six voxel/fluid boundary slabs (-X,+X,...).
   // Incarnation still protects replacement/reuse; own geometry uses full
   // content.

@@ -3373,7 +3373,7 @@ bool UChunkMeshCache::QueuePublishedLightRefresh(
     PendingStaleLightRemeshes_.erase(coord);
     demand.NoteLightCalculationSettled(coord, epoch, chunk->GetIncarnation(),
                                        chunk->GetLightFieldRevision(),
-                                       chunk->GetContentRevision());
+                                       chunk->GetBlockIdRevision());
     demand.NotePublishedRevs(coord, mesh.PublishRevs.geom_rev,
                              mesh.PublishRevs.light_rev);
     return true;
@@ -3548,7 +3548,7 @@ int UChunkMeshCache::DrainPublishedLightRefresh(const UBlockWorld &world,
                       ticket.world_epoch, chunk->GetIncarnation());
     demand.NoteLightCalculationSettled(
         coord, ticket.world_epoch, chunk->GetIncarnation(),
-        chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+        chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
     demand.NotePublishedRevs(coord, mesh.PublishRevs.geom_rev,
                              mesh.PublishRevs.light_rev);
     ++PublishedLightRefreshCount_;
@@ -13588,7 +13588,7 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
       if (world.HasCompleteLightSamplingCalculation(chunkCoord, sync_catalog))
         demand.NoteLightCalculationSettled(
             chunkCoord, sync_epoch, chunk->GetIncarnation(),
-            chunk->GetLightFieldRevision(), chunk->GetContentRevision());
+            chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
       ActiveMeshSourceRevision[chunkCoord] = sync_rev;
       ApplyMeshResult(world, registry, std::move(result));
       return;

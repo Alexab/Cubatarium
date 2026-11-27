@@ -2109,6 +2109,58 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
       require(filled == water_sources && reaction_first && retained_sections == sections.size() &&
                   current_meshes == sections.size(),
               "one block-physics tick preserves simulation order, save ownership and immediate light");
+
+      // The receiving cell is already water. One horizontal source changes
+      // only its stored flow level, including the mesh's negative-X seam.
+      flags.EnableMaterialRules = false;
+      world.SetPhysicsFeatureFlags(flags);
+      world.BlockPhysicsService->ClearFluidQueue();
+      const glm::ivec3 flow(-1, -38, 1), source(0, -38, 1), section(-1, -3, 0);
+      for (const auto pos : {flow, source})
+      {
+        terrain.SetBlock(pos + glm::ivec3(0, -1, 0), 8);
+        terrain.SetBlock(pos, 9);
+      }
+      terrain.SetFluidState(flow, FluidCellState::Flowing(4).WithKind(FluidKind::Water));
+      world.ApplyEditFastRelight({flow, source});
+      world.NoteChunkSliceLightCalculationSettled(section);
+      world.GetMeshService().RebuildChunkImmediate(terrain, *world.BlockRegistry, section);
+      const auto catalog = world.BlockRegistry->GetDefinitionsCatalogSnapshot();
+      const auto proof = terrain.GetRecordedLightInputContext(section, LightDomain::Sky);
+      const auto volume = terrain.GetCurrentLightSamplingVolume(section);
+      const auto old_mesh_inputs = terrain.CaptureGeometryRenderInputs(section, catalog);
+      const auto meshes = cache.GetPublishCount(section);
+      require(proof && volume && old_mesh_inputs.valid && meshes > 0,
+              "signed fluid-level control starts with current light and a real mesh");
+      world.ModifiedChunks.clear();
+      world.BlockPhysicsService->PublishFluid(flow);
+      world.BlockPhysicsService->TickBlockPhysics(world);
+      const auto state = terrain.GetFluidState(flow);
+      const bool light_reused = terrain.GetRecordedLightInputContext(section, LightDomain::Sky) == proof &&
+          terrain.GetCurrentLightSamplingVolume(section) == volume &&
+          world.HasCurrentChunkSliceLightSettlement(section);
+      const bool mesh_updated = !old_mesh_inputs.Matches(terrain.CaptureGeometryRenderInputs(section, catalog)) &&
+          cache.GetPublishCount(section) > meshes;
+      const bool save_owner = world.ModifiedChunks.count(section) == 1;
+      const auto folder = root / "fluid-level-light-reuse";
+      fs::create_directories(folder / "chunks");
+      require(world.GetChunkStorage().SaveTerrainColumn({-1, 0, 0}, terrain, folder.string(),
+                  *world.BlockRegistry, profile.MaxY, profile.MinY),
+              "save the changed fluid level with its column");
+      UBlockWorld cold;
+      cold.SetVerticalProfile(profile);
+      cold.SetFluidDefinitions(definitions.get());
+      const bool cold_fluid = world.GetChunkStorage().LoadTerrainColumn({-1, 0, 0}, cold,
+          folder.string(), *world.BlockRegistry, profile.MaxY, profile.MinY) > 0 &&
+          cold.GetBlock(flow) == 9 && PackFluidCellState(cold.GetFluidState(flow)) == PackFluidCellState(state);
+      report["physics_fluid_level_light_reuse"] = {
+          {"before_level", 4}, {"after_level", state.Level}, {"same_block_id", terrain.GetBlock(flow) == 9},
+          {"light_reused", light_reused}, {"mesh_updated", mesh_updated}, {"save_owner", save_owner},
+          {"cold_fluid_matches", cold_fluid}, {"chunk_inline_bytes", sizeof(UChunk)},
+          {"stamp_inline_bytes", sizeof(ChunkInputStamp)}};
+      require(state.Level == 1 && terrain.GetBlock(flow) == 9 && light_reused &&
+                  mesh_updated && save_owner && cold_fluid,
+              "a real fluid level change preserves light and updates mesh and saved bytes");
     });
     RunTerrainProbePhase([&] {
       struct RestoreDeadline
@@ -3660,7 +3712,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
             demand.NoteDemand(coord,rc.GetChunkMeshRevision(coord),chunk->GetLightFieldRevision(),
                 0,1.0,epoch,chunk->GetIncarnation());
             demand.NoteLightCalculationSettled(coord,epoch,chunk->GetIncarnation(),
-                chunk->GetLightFieldRevision(),chunk->GetContentRevision());
+                chunk->GetLightFieldRevision(),chunk->GetBlockIdRevision());
             require(WaitForProbeMeshCapture(rc,replaced.BlockWorld,*replaced.BlockRegistry,
                 coord,rc.GetChunkMeshRevision(coord)),"world replacement actual mesh capture");
             const auto tick=rc.RebuildDirtyChunksWithStats(replaced.BlockWorld,

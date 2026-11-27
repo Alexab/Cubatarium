@@ -176,9 +176,9 @@ public:
   {
     return InputRevision ? *InputRevision : 0;
   }
-  /// Physical calculations read voxel/fluid geometry, not their light output.
-  /// Residency/replacement changes both clocks; light-only writes change only
-  /// GetInputRevision(). Identity protects manager replacement as well as ABA.
+  /// Physical light snapshots read block IDs. Residency and block ID changes
+  /// advance both clocks. Packed fluid and light writes advance the general
+  /// clock used with full mesh/save input. Identity protects replacement.
   std::shared_ptr<const uint64_t> GetGeometryInputRevisionIdentity() const
   {
     return GeometryInputRevision;

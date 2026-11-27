@@ -43,7 +43,7 @@ struct SectionGeometryRenderInputs
     for (size_t n = 0; n < stamps.size(); ++n)
     {
       const auto &stamp = stamps[n];
-      if (!stamp.readsContent ||
+      if (!stamp.readsContent || stamp.contentInput != ChunkContentInput::Full ||
           (!stamp.incarnation &&
            stamp.missingEvidence != MissingChunkEvidence::KnownAir))
         return result;

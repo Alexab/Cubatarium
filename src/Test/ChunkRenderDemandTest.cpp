@@ -52,7 +52,7 @@ int main()
     {
       calculations.NoteLightCalculationSettled(
           chunk.GetCoord(), 7, chunk.GetIncarnation(),
-          chunk.GetLightFieldRevision(), chunk.GetContentRevision());
+          chunk.GetLightFieldRevision(), chunk.GetBlockIdRevision());
     };
     const auto current = [&]()
     {
@@ -70,7 +70,7 @@ int main()
     chunk.SetFluidLocal({2, 3, 4}, cutum::FluidCellState::Flowing(3));
     Expect(chunk.GetLightFieldRevision() == light_before_edit,
            "fluid edit also leaves light field untouched");
-    Expect(!current(), "fluid-only input edit invalidates light calculation");
+    Expect(current(), "fluid-only input edit keeps block-based light settlement current");
     settle();
     chunk.SetWeatherState(0.4f, 30.0);
     Expect(current(), "unrelated weather metadata preserves light calculation");

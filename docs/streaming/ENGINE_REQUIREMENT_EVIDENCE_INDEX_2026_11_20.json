@@ -3967,11 +3967,18 @@
       "certificate": "S4_02_Q08_PHYSICS_BATCH_CERTIFICATE_2026_11_27.json",
       "scope": "One real signed physics tick processes 16 downward fills and water/lava contact, retains four save owners and publishes four current immediate light revisions. Exact final light matches a fresh four-section calculation. The 35 visual edit records join into two source-column calls, one installation and one reuse. Same-world Full movement reaches X=-128 at 124.004 s versus 259.548 s and reaches the second inspection position. The renderer context retires after an incomplete inspection. The residual frame applies 16 solves with zero changed light sections.",
       "remaining": "Distinguish packed fluid-only changes from light input changes while preserving wet mesh and save identity, and close the second route inspection. Allocate per-phase bounds for the selector/capture/result overlap, retained outputs, GPU/CRT and neighboring domains. Keep the original native, visual, backend and performance matrix in scope."
+    },
+    {
+      "id": "S4.02.LIMIT.Q08.BLOCK_ID_LIGHT_INPUT",
+      "status": "SCOPED_Q08_BLOCK_ID_LIGHT_INPUT",
+      "certificate": "S4_02_Q08_FLUID_LIGHT_INPUT_CERTIFICATE_2026_11_27.json",
+      "scope": "Actual solver snapshots and section settlement track the block ID revision. A real signed water-level 4 to 1 change reuses the installed proof and padded light, publishes a wet mesh successor and cold-reloads the exact packed byte. Material replacement and ABA still reject captured light. Full World_261 now completes both inspections and normal shutdown without relocation, with 19 chunks traveled and 955 outside-footprint samples. Average logged synchronous solves per moving frame fall from 4.9102 to 2.0819 in common focus columns.",
+      "remaining": "Compose actual allocation and timing for the complete synchronous call, retained output, GPU/CRT and other world domains, and finish the original native, visual, wet, backend and process-memory matrix."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Физика объединяет пересчёт по колонкам после мутаций, до немедленных мешей. Длинный Full дошёл до второй точки и начал осмотр, приёмка осмотра остаётся открытой. В кадре 887 шестнадцать вычислений не изменили свет. Проверить, как изменения упакованного состояния жидкости при прежнем блоке инвалидируют доказательство у светового снимка. Отделить эти входы с тестом повторного использования актуального света, отказа устаревшему результату при настоящей смене материала, и сохранения wet-меша и данных жидкости. Затем повторить маршрут и свести выделения селектора, снимка, штампов, сертификатов, полей результата, фронтира и передачи GPU с остальными владельцами мира и процесса. Исходная матрица остаётся в полном объёме. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Для изменения уровня жидкости сохраняется актуальный свет при обновлении wet-меша и данных сохранения. Длинный Full World_261 завершил обе точки, осмотры и штатное завершение. Далее измерить запрошенные байты по фазам синхронного вызова, от селектора и снимка до штампов, сертификатов, результата, фронтира и передачи GPU. Проверить перекрытие временных выделений с удерживаемыми полями и свести результат с другими владельцами мира, ввода-вывода и процесса. Исходные visual/wet/cave, backend, performance, memory и native проверки остаются в полном объёме. Закрыто 23 из 42 пакетов."
 }

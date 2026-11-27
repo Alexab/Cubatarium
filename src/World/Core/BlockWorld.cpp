@@ -81,9 +81,12 @@ int UBlockWorld::RecordLightCalculation(
   // payload. All section/domain records share this immutable input context.
   auto context = std::make_shared<RelightComputeResult>();
   context->read_set = result.read_set;
-  context->retained_inputs_geometry_only = std::none_of(
+  context->retained_inputs_geometry_only = std::all_of(
       context->read_set.begin(), context->read_set.end(),
-      [](const ChunkInputStamp &stamp) { return stamp.readsLight; });
+      [](const ChunkInputStamp &stamp) {
+        return !stamp.readsLight &&
+               (!stamp.readsContent || stamp.contentInput == ChunkContentInput::BlockIds);
+      });
   context->input_catalog = result.input_catalog;
   context->input_profile = result.input_profile;
   context->input_lighting_configuration = result.input_lighting_configuration;
@@ -170,8 +173,8 @@ bool UBlockWorld::StoredLightInputsStillMatch(
     return false;
   // An arbitrary callback may change without touching voxel residency. It is
   // deliberately never cached unless its owner supplies a revision contract.
-  // Legacy contexts that explicitly read light take the full validation path;
-  // output field writes are irrelevant only to geometry-derived contexts.
+  // Contexts that read the broader mesh content or light use full validation.
+  // Only block-ID readers can reuse the material/residency revision here.
   if (!KnownAirEvidenceVersionQuery || !context->retained_inputs_geometry_only)
   {
     ++LightInputStats.dependency_validations;
@@ -494,13 +497,14 @@ bool UBlockWorld::IsKnownAbsentAirChunk(glm::ivec3 coord,
 
 ChunkInputStamp UBlockWorld::CaptureInputStamp(glm::ivec3 coord,
                                                bool reads_light,
-                                               bool reads_content) const
+                                               bool reads_content,
+                                               ChunkContentInput content_input) const
 {
   const UChunk *chunk = Chunks.GetChunk(coord);
   const auto field =
       reads_light && !chunk ? Chunks.GetSectionLightField(coord) : nullptr;
   auto stamp = ChunkInputStamp::Capture(coord, chunk, reads_light,
-                                        reads_content, field.get());
+                                        reads_content, field.get(), content_input);
   if (!chunk && (reads_light || reads_content))
     stamp.missingEvidence = IsKnownAbsentAirChunk(coord)
                                 ? MissingChunkEvidence::KnownAir

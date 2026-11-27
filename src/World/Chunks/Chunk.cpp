@@ -30,6 +30,7 @@ UChunk &UChunk::operator=(const UChunk &other)
   SurfaceWetness = other.SurfaceWetness;
   WeatherLastUpdateSec = other.WeatherLastUpdateSec;
   ContentRevision = other.ContentRevision;
+  BlockIdRevision = other.BlockIdRevision;
   BoundaryContentRevisions = other.BoundaryContentRevisions;
   Dirty = other.Dirty;
   NonAirCount = other.NonAirCount;
@@ -49,6 +50,7 @@ void UChunk::ResetForReuse(glm::ivec3 chunkCoord)
   SurfaceWetness = 0.0f;
   WeatherLastUpdateSec = 0.0;
   ContentRevision = 0;
+  BlockIdRevision = 0;
   BoundaryContentRevisions.fill(0);
   Incarnation = NextIncarnation.fetch_add(1, std::memory_order_relaxed);
   Dirty = true;
@@ -97,7 +99,6 @@ void UChunk::NoteContentMutation(glm::ivec3 local)
     if (local[axis] >= CHUNK_SIZE - kGeometryBoundaryDepth)
       ++BoundaryContentRevisions[2 * axis + 1];
   }
-  InputRevision.NoteGeometryMutation();
 }
 
 void UChunk::SetBlockLocal(glm::ivec3 local, BlockId Id)
@@ -115,6 +116,8 @@ void UChunk::SetBlockLocal(glm::ivec3 local, BlockId Id)
   }
   Data[idx] = Id;
   NoteContentMutation(local);
+  ++BlockIdRevision;
+  InputRevision.NoteGeometryMutation();
   if (prev == BLOCK_AIR && Id != BLOCK_AIR)
   {
     ++NonAirCount;
@@ -161,6 +164,7 @@ void UChunk::SetFluidLocal(glm::ivec3 local, FluidCellState state)
   {
     packed = next;
     NoteContentMutation(local);
+    InputRevision.NoteMutation();
   }
   Dirty = true;
 }
@@ -177,6 +181,7 @@ void UChunk::ClearFluidLocal(glm::ivec3 local)
   {
     packed = 0;
     NoteContentMutation(local);
+    InputRevision.NoteMutation();
   }
   Dirty = true;
 }
