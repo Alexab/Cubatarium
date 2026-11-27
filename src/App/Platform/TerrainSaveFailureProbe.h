@@ -2016,6 +2016,106 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         UFrameDeadline saved = UFrameDeadline::Get();
         ~RestoreDeadline() { UFrameDeadline::Get() = saved; }
       } restore;
+      UFrameDeadline::Get().BeginFrame(5000);
+      UWorld world(nullptr, nullptr);
+      auto definitions = std::make_shared<UBlockDefinitionStorage>();
+      BlockDefinition stone, water, lava;
+      stone.Name = "stone";
+      stone.Physics = BlockPhysicsProfile::Solid();
+      water.Name = "water";
+      water.Physics = BlockPhysicsProfile::FromPreset("water");
+      water.Physics.FluidSpreadPeriodTicks = 1;
+      lava.Name = "lava";
+      lava.Physics = BlockPhysicsProfile::FromPreset("lava");
+      water.Render.Style = lava.Render.Style = BlockRenderStyle::Fluid;
+      water.Render.Transparent = lava.Render.Transparent = true;
+      definitions->ReplaceAll({{8, stone}, {9, water}, {10, lava}},
+          {{"stone", 8}, {"water", 9}, {"lava", 10}});
+      world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+      auto &terrain = world.BlockWorld;
+      terrain.SetFluidDefinitions(definitions.get());
+      terrain.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+      const WorldVerticalProfile profile(-48, -17, -40);
+      terrain.SetVerticalProfile(profile);
+      world.ProceduralTemplate.MinHeight = profile.MinY;
+      world.ProceduralTemplate.MaxHeight = profile.MaxY;
+      world.ProceduralTemplate.FillWater = false;
+      world.MovementDiag.feetChunk = {0, -2, 0};
+      auto render = world.GetRenderSettings();
+      render.Lighting = LightingMode::Full;
+      render.LightingModeExplicit = true;
+      render.AsyncMeshing = false;
+      render.GpuPackedMeshing = false;
+      world.SetRenderSettings(render);
+      world.SetPhysicsProfile(PhysicsProfile::Standard);
+      PhysicsFeatureFlags flags;
+      flags.EnableFluids = true;
+      flags.LiquidShadowMode = false;
+      flags.EnableMaterialRules = true;
+      world.SetPhysicsFeatureFlags(flags);
+      constexpr int water_sources = 16;
+      const glm::ivec3 contact(-1, -33, 14), wet_neighbor(0, -33, 14);
+      terrain.SetBlock(contact, 10);
+      terrain.SetBlock(wet_neighbor, 9);
+      for (const int x : {-1, 0})
+        for (int z = 4; z < 12; ++z)
+        {
+          terrain.SetBlock({x, -34, z}, 8);
+          terrain.SetBlock({x, -32, z}, 9);
+          world.BlockPhysicsService->PublishFluid({x, -32, z});
+        }
+      world.PublishBlockPhysicsEvent(wet_neighbor);
+      world.BlockPhysicsService->PublishFluid(contact);
+      world.GetLightingPipeline().RelightAllLoadedChunks(terrain, *world.BlockRegistry);
+      const std::vector<glm::ivec3> sections{{-1,-3,0}, {-1,-2,0}, {0,-3,0}, {0,-2,0}};
+      auto &cache = world.GetMeshService().GetCache();
+      std::vector<uint64_t> previous_meshes;
+      for (const auto coord : sections)
+        previous_meshes.push_back(cache.GetPublishCount(coord));
+      world.ModifiedChunks.clear();
+      world.BlockPhysicsService->TickBlockPhysics(world);
+
+      RelightJobSpec spec;
+      spec.min_world_y = profile.MinY;
+      spec.max_world_y = profile.MaxY;
+      const auto expected =
+          UChunkRelightSnapshot::CaptureSections(terrain, spec, sections).Compute(*world.BlockRegistry);
+      require(expected.inputs_complete && expected.chunks.size() == sections.size(),
+              "fixture supplies the full signed lighting context");
+      size_t current_meshes = 0, retained_sections = 0;
+      for (size_t index = 0; index < sections.size(); ++index)
+      {
+        const auto coord = sections[index];
+        const auto *chunk = terrain.GetChunkManager().GetChunk(coord);
+        require(chunk && expected.chunks[index].coord == coord &&
+                    chunk->GetLightData() == expected.chunks[index].light_packed,
+                "block physics installs exact final light for each section");
+        current_meshes += cache.GetPublishCount(coord) > previous_meshes[index] &&
+                          cache.GetMeshedLightRevision(coord) == chunk->GetLightFieldRevision();
+        retained_sections += world.ModifiedChunks.count(coord);
+      }
+      int filled = 0;
+      for (const int x : {-1, 0})
+        for (int z = 4; z < 12; ++z)
+          filled += terrain.GetBlock({x, -33, z}) == 9 &&
+                    terrain.GetFluidState({x, -33, z}).Falling != 0;
+      const bool reaction_first = terrain.GetBlock(contact) == 8 &&
+          PackFluidCellState(terrain.GetFluidState(contact)) == 0 &&
+          terrain.GetBlock(wet_neighbor) == 9;
+      report["physics_tick_batched_relight"] = {
+          {"water_sources", water_sources}, {"downward_fills", filled},
+          {"material_before_fluid", reaction_first}, {"retained_sections", retained_sections},
+          {"current_immediate_meshes", current_meshes}};
+      require(filled == water_sources && reaction_first && retained_sections == sections.size() &&
+                  current_meshes == sections.size(),
+              "one block-physics tick preserves simulation order, save ownership and immediate light");
+    });
+    RunTerrainProbePhase([&] {
+      struct RestoreDeadline
+      {
+        UFrameDeadline saved = UFrameDeadline::Get();
+        ~RestoreDeadline() { UFrameDeadline::Get() = saved; }
+      } restore;
 
       enum class Frontier { Flow, Contact, CoveredFlow, CoveredContact, Downward, DenseFlow };
       bool all_resumed = true;

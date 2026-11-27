@@ -1,4 +1,6 @@
 #include "World/Physics/WorldBlockPhysicsService.h"
+#include "App/Platform/Log.h"
+#include "Core/Environment.h"
 #include "World/Core/World.h"
 #include "World/Math/GridMath.h"
 #include "World/Mesh/WorldMeshService.h"
@@ -6,6 +8,8 @@
 #include "World/Physics/PhysicsChunkDistance.h"
 #include <algorithm>
 #include <array>
+#include <map>
+#include <tuple>
 
 namespace cutum
 {
@@ -234,34 +238,9 @@ void UWorldBlockPhysicsService::WakeNearbyFluids(
   PublishFluid(center);
 }
 
-void UWorldBlockPhysicsService::ProcessFluidChange(
+void UWorldBlockPhysicsService::PublishFluidChange(
     UWorld &world, const FluidSpreadChange &change)
 {
-  // Water changes skylight attenuation even with zero emission. Install the
-  // new field before a near-player immediate mesh can sample the old light.
-  // Retain persistence first, independently of solver or visual admission.
-  world.ModifiedChunks.insert(UChunkManager::WorldToChunk(change.BlockPos));
-  world.ModifiedChunks.insert(UChunkManager::WorldToChunk(change.NeighborPos));
-  world.ApplyEditFastRelight({change.BlockPos, change.NeighborPos});
-  // Near the player: Immediate remesh so spread is visible without 3–5s SoftDefer
-  // / VisualRemesh starve. Far: keep budgeted physics remesh.
-  if (world.IsWithinLiquidUpdateRadius(change.BlockPos))
-  {
-    world.MarkBlockChunkDirty(change.BlockPos, /*sync_neighbor_chunks=*/true,
-                              /*sync_light_ring=*/false);
-    if (change.NeighborPos != change.BlockPos)
-    {
-      world.MarkBlockChunkDirty(change.NeighborPos,
-                                /*sync_neighbor_chunks=*/true,
-                                /*sync_light_ring=*/false);
-    }
-  }
-  else
-  {
-    world.MarkBlockChunkDirtyFromPhysics(change.BlockPos);
-    world.MarkBlockChunkDirtyFromPhysics(change.NeighborPos);
-  }
-
   world.ForceEnqueueFluidAt(change.BlockPos);
   world.ForceEnqueueFluidAt(change.NeighborPos);
   WakeFluidAdjacency(world, change.BlockPos);
@@ -278,6 +257,22 @@ void UWorldBlockPhysicsService::ProcessFluidChange(
 
 void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
 {
+  struct VisualEdit
+  {
+    glm::ivec3 position;
+    bool immediate;
+  };
+  std::vector<VisualEdit> visual_edits;
+  std::map<std::pair<int, int>, std::vector<glm::ivec3>> light_edits;
+  const auto note_edit = [&](glm::ivec3 pos, bool immediate, bool relight)
+  {
+    const auto section = UChunkManager::WorldToChunk(pos);
+    // Save obligations belong to the mutation, before any visual work.
+    world.ModifiedChunks.insert(section);
+    visual_edits.push_back({pos, immediate});
+    if (relight)
+      light_edits[{section.x, section.z}].push_back(pos);
+  };
   const auto process_reactions = [&](glm::ivec3 changed_pos)
   {
     if (!Flags.EnableMaterialRules)
@@ -288,9 +283,7 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
       if (!reaction.Applied)
         continue;
       const auto pos = reaction.BlockPos;
-      world.ModifiedChunks.insert(UChunkManager::WorldToChunk(pos));
-      world.ApplyEditFastRelight({pos});
-      world.MarkBlockChunkDirtyFromPhysics(pos);
+      note_edit(pos, /*immediate=*/false, /*relight=*/true);
       world.TryEnqueueFluidAt(pos);
       WakeFluidAdjacency(world, pos);
       world.PublishBlockPhysicsEvent(pos);
@@ -317,8 +310,8 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
         {
           --fallingBudget;
           const auto below = event.BlockPos + glm::ivec3(0, -1, 0);
-          world.MarkBlockChunkDirtyFromPhysics(event.BlockPos);
-          world.MarkBlockChunkDirtyFromPhysics(below);
+          note_edit(event.BlockPos, /*immediate=*/false, /*relight=*/false);
+          note_edit(below, /*immediate=*/false, /*relight=*/false);
           world.PublishBlockPhysicsEvent(below);
           world.PublishNeighborPhysicsEvents(below);
         }
@@ -368,12 +361,41 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
     }
     for (const FluidSpreadChange &change : stats.Changes)
     {
-      ProcessFluidChange(world, change);
+      const bool immediate = world.IsWithinLiquidUpdateRadius(change.BlockPos);
+      note_edit(change.BlockPos, immediate, /*relight=*/true);
+      if (change.NeighborPos != change.BlockPos)
+        note_edit(change.NeighborPos, immediate, /*relight=*/true);
+      PublishFluidChange(world, change);
       process_reactions(change.BlockPos);
       process_reactions(change.NeighborPos);
     }
   }
 
+  // Simulation and wake order are unchanged. Solve against the final terrain
+  // of this tick before any immediate mesh samples light. One source column
+  // per call keeps distant edits out of a shared dense transport domain.
+  for (auto &[column, positions] : light_edits)
+  {
+    std::sort(positions.begin(), positions.end(), [](const auto &a, const auto &b)
+    {
+      return std::tie(a.x, a.y, a.z) < std::tie(b.x, b.y, b.z);
+    });
+    positions.erase(std::unique(positions.begin(), positions.end()), positions.end());
+    world.ApplyEditFastRelight(positions);
+  }
+  for (const auto &edit : visual_edits)
+  {
+    if (edit.immediate)
+      world.MarkBlockChunkDirty(edit.position, /*sync_neighbor_chunks=*/true,
+                                /*sync_light_ring=*/false);
+    else
+      world.MarkBlockChunkDirtyFromPhysics(edit.position);
+  }
+  if (!visual_edits.empty() && IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
+  {
+    CubatariumLogInfo("RelightAudit", "physics_edit event=commit visual_edits=" +
+        std::to_string(visual_edits.size()) + " light_columns=" + std::to_string(light_edits.size()));
+  }
   world.UpdatePhysicsQueueStats(BlockQueue.GetStats(), FluidQueue.GetStats());
 }
 

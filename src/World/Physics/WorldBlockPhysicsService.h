@@ -71,7 +71,7 @@ private:
   void PublishBlockEvent(BlockUpdateEvent event);
   void DeferBlockEvent(const BlockUpdateEvent &event, bool falling_only = false);
   DeferredBlockEvent PopDeferredBlockEvent();
-  void ProcessFluidChange(UWorld &world, const FluidSpreadChange &change);
+  void PublishFluidChange(UWorld &world, const FluidSpreadChange &change);
 
   const UBlockWorld &Terrain;
   PhysicsFeatureFlags Flags;
