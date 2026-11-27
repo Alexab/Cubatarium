@@ -712,7 +712,8 @@
           "marker_interest_evidence": "S4_02_Q08_MARKER_INTEREST_CERTIFICATE_2026_11_27.json",
           "fifo_terrain_evidence": "S4_02_Q08_FIFO_TERRAIN_CERTIFICATE_2026_11_27.json",
           "player_edit_queue_evidence": "S4_02_Q08_PLAYER_EDITS_CERTIFICATE_2026_11_27.json",
-          "partial_result": "Deferred and marker passes cover keys without column records. Bounded FIFO selection keeps waiters, captures ready data and demanded AIR, and retires stale keys. Full motion yields simultaneous storage samples. The retired player lane contributes zero retained storage. Analytic live terrain caps and complete workload acceptance remain open."
+          "active_fifo_capacity_evidence": "S4_02_Q08_FIFO_CAPACITY_CERTIFICATE_2026_11_27.json",
+          "partial_result": "Deferred and marker passes cover keys without column records. Bounded FIFO selection keeps waiters, captures ready data and demanded AIR, and retires stale keys. The active FIFO has a shared 96-key maximum and the exact visible reserve holds up to eight targets. Displaced bands remain deferred and recover current proofs. Full motion yields simultaneous storage samples. The retired player lane contributes zero retained storage. Deferred and pending ranges, record-only columns, edit scratch and complete workload acceptance remain open."
         },
         {
           "id": "LIMIT-C1.Q09",

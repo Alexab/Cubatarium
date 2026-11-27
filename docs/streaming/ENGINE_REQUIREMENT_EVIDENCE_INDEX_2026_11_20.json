@@ -3904,11 +3904,18 @@
       "certificate": "S4_02_Q08_PLAYER_EDITS_CERTIFICATE_2026_11_27.json",
       "scope": "The historical test-only player FIFO is removed. The live placement and break paths settle adjacent block light synchronously across signed columns for 32 edits. The baseline and corrected sequence agree at both heights, and the visual QA relight still computes both signed slices. Retained player queue entries and coordinate vectors are zero.",
       "remaining": "Bound live terrain FIFO and pending ranges, geometry-free records, and synchronous scratch for edits. Finish the original joined workload matrix."
+    },
+    {
+      "id": "S4.02.LIMIT.Q08.ACTIVE_FIFO_CAPACITY",
+      "status": "SCOPED_Q08_ACTIVE_FIFO_BOUND_Q08_LIMITS_OPEN",
+      "certificate": "S4_02_Q08_FIFO_CAPACITY_CERTIFICATE_2026_11_27.json",
+      "scope": "Ordinary and priority admissions share a maximum of 96 keys per world. Up to eight exact visible reservations have separate storage. The isolated Full CPU control keeps all 112 incoming signed bands, handles a reserved target with the FIFO full and installs the displaced band from -48 through 31. The prior Release reaches 114 entries after the two visible submissions.",
+      "remaining": "Derive deferred and pending range limits, record-only column limits and synchronous edit scratch. Compose the Full warmup, physics, disk index and registry terms and complete the original workload matrix."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Правки игрока пересчитывают свет сразу, отдельная очередь копий координат удалена. Вывести верхний предел для исполняемой FIFO, включая приоритетную часть и перенос диапазонов при перегрузке. Учесть незакрытые диапазоны, записи без геометрии и временные расходы пересчёта правок, затем свести прогрев Full, физику, дисковый индекс и реестр. Завершить исходную матрицу проверок. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Общий предел исполняемой FIFO — 96 колонок, резерв видимых запросов — до восьми. Определить максимальное число незакрытых диапазонов и отложенных записей, в том числе колонок без геометрии. Проверить освобождение под нагрузкой, после завершения и при выгрузке. Учесть временную память синхронного света при правке. Затем свести прогрев Full, физику, дисковый индекс и реестр и завершить исходную матрицу проверок. Закрыто 23 из 42 пакетов."
 }

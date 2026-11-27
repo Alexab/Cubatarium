@@ -356,9 +356,13 @@ private:
   void PreserveRelightFifoVictimAsDeferred(glm::ivec2 world_block_key,
                                            bool priority,
                                            const char *reason = nullptr);
+  int EvictFarthestTerrainRelight(
+      glm::ivec3 focus_ground, int farther_than,
+      const std::vector<glm::ivec2> &protected_columns, const char *reason);
   bool PrioritizeNearestTerrainColumnRelight(UWorld &world,
                                              glm::ivec3 focus_ground,
-                                             int radius_chunks, int scan_cap);
+                                             int radius_chunks, int scan_cap,
+                                             bool async_capture);
   void ProcessColumnLightFlagSaveResults(
       double *queue_mutex_wait_ms = nullptr,
       double *queue_mutex_held_ms = nullptr,

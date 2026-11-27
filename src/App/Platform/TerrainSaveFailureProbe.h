@@ -1658,6 +1658,108 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
       report["relight_fifo_demanded_air"] = {{"known_air_without_terrain", demanded_cold_air},
           {"finished_and_retired", air_finished}};
       require(demanded_cold_air && air_finished, "demanded AIR without resident terrain remains executable");
+
+      fifo.ClearPendingRelights("fifo_total_capacity_control");
+      world.ProceduralTemplate.AsyncRelight = false;
+      constexpr int expected_limit = 96;
+      constexpr int request_count = 112;
+      const glm::ivec2 displaced(-120, -2), near_visible(0, 0), reserved_visible(1, 0);
+      const glm::ivec2 displaced_key = displaced * CHUNK_SIZE;
+      std::vector<glm::ivec2> requests{displaced};
+      world.BlockWorld.SetBlock({displaced_key.x + 8, -40, displaced_key.y + 8}, 8);
+      world.BlockWorld.SetBlock({displaced_key.x + 8, 24, displaced_key.y + 8}, 8);
+      fifo.EnqueueBoundaryDependencyRelight(world, displaced_key.x, displaced_key.y, -48, -33);
+      size_t peak_fifo_entries = 1;
+      bool keys_match = true, coalesced_at_limit = false;
+      const auto sample_fifo = [&]
+      {
+        const auto sizes = fifo.GetTerrainRelightQueueSizes();
+        peak_fifo_entries = std::max(peak_fifo_entries, sizes.fifo_entries);
+        keys_match = keys_match && sizes.fifo_entries == sizes.fifo_keys;
+      };
+      for (int i = 1; i < request_count; ++i)
+      {
+        const glm::ivec2 next(20 + i, -2);
+        requests.push_back(next);
+        fifo.TrimFarRelightFifoFarthest({next.x, 0, next.y}, request_count + 2);
+        fifo.EnqueueTerrainColumnRelight(next.x * CHUNK_SIZE, next.y * CHUNK_SIZE,
+                                         i % 3 != 1, -48, -33, "fifo_total_capacity");
+        sample_fifo();
+        if (i == expected_limit - 1)
+        {
+          fifo.EnqueueBoundaryDependencyRelight(world, displaced_key.x + 15, displaced_key.y + 15, 16, 31);
+          const auto merged_band = fifo.GetTerrainColumnRelightQueueInfo(displaced_key);
+          coalesced_at_limit = fifo.GetPendingTerrainColumnRelightCount() == expected_limit &&
+              merged_band.in_deque && merged_band.boundary_dependency &&
+              merged_band.min_world_y == -48 && merged_band.max_world_y == 31;
+          sample_fifo();
+        }
+      }
+      const bool most_recent_priority = fifo.IsTerrainColumnRelightQueued(requests.back() * CHUNK_SIZE);
+      uint8_t visible_outcome = 0, reserve_outcome = 0;
+      const bool visible_admitted = fifo.EnqueueVisibleDrawGateRelight(
+          near_visible.x * CHUNK_SIZE, near_visible.y * CHUNK_SIZE, -48, -33,
+          {0, 0, 0}, 1, {}, &visible_outcome, nullptr, "fifo_total_visible");
+      sample_fifo();
+      auto protected_columns = requests;
+      protected_columns.push_back(near_visible);
+      const bool reserve_admitted = fifo.EnqueueVisibleDrawGateRelight(
+          reserved_visible.x * CHUNK_SIZE, reserved_visible.y * CHUNK_SIZE, -48, -33,
+          {1, 0, 0}, 1, protected_columns, &reserve_outcome, nullptr, "fifo_total_reserve");
+      sample_fifo();
+      const auto deferred_reserve = fifo.GetTerrainColumnRelightQueueInfo(reserved_visible * CHUNK_SIZE);
+      const auto displaced_band = fifo.GetTerrainColumnRelightQueueInfo(displaced_key);
+      size_t deferred_requests = 0;
+      bool all_requests_owned = true;
+      for (const glm::ivec2 request : requests)
+      {
+        const auto owner = fifo.GetTerrainColumnRelightQueueInfo(request * CHUNK_SIZE);
+        all_requests_owned = all_requests_owned && (owner.in_deque != owner.deferred_far) &&
+            owner.y_band_defined && owner.min_world_y == -48 &&
+            owner.max_world_y == (request == displaced ? 31 : -33);
+        deferred_requests += owner.deferred_far ? 1 : 0;
+      }
+
+      world.SetSpawnPoint({reserved_visible.x * CHUNK_SIZE + 8, -40, 8});
+      world.BlockWorld.SetBlock({reserved_visible.x * CHUNK_SIZE + 8, -40, 8}, 8);
+      capture_once();
+      sample_fifo();
+      const bool reserve_executed = world.HasCurrentColumnLightCoverage(reserved_visible, -48, -33) &&
+          !fifo.GetTerrainColumnRelightQueueInfo(reserved_visible * CHUNK_SIZE).deferred_visible;
+
+      for (const glm::ivec2 request : requests)
+        if (request != displaced)
+          fifo.CancelTerrainColumnRelight(request * CHUNK_SIZE);
+      fifo.CancelTerrainColumnRelight(near_visible * CHUNK_SIZE);
+      fifo.CancelTerrainColumnRelight(reserved_visible * CHUNK_SIZE);
+      for (const int y : {-24, -8, 8})
+        world.BlockWorld.SetBlock({displaced_key.x + 8, y, displaced_key.y + 8}, 8);
+      world.SetSpawnPoint({displaced_key.x + 8, -40, displaced_key.y + 8});
+      fifo.TrimFarRelightFifoFarthest({displaced.x, 0, displaced.y}, expected_limit);
+      const int readmitted = fifo.AdmitDeferredFarRelightColumns(world, {displaced.x, 0, displaced.y}, 4);
+      const auto exact_successor = fifo.GetTerrainColumnRelightQueueInfo(displaced_key);
+      for (int pass = 0; pass < 8 && !world.HasCurrentColumnLightCoverage(displaced, -48, 31); ++pass)
+        capture_once();
+      const bool displaced_installed = world.HasCurrentColumnLightCoverage(displaced, -48, 31) &&
+          !fifo.IsTerrainColumnRelightQueued(displaced_key);
+      report["relight_fifo_total_capacity"] = {{"requests", request_count}, {"peak_fifo_entries", peak_fifo_entries},
+          {"keys_match", keys_match}, {"coalesced_at_limit", coalesced_at_limit},
+          {"most_recent_priority", most_recent_priority}, {"deferred_requests", deferred_requests},
+          {"all_requests_owned", all_requests_owned}, {"displaced_boundary_retained", displaced_band.boundary_dependency},
+          {"visible_outcome", visible_outcome}, {"reserve_outcome", reserve_outcome},
+          {"reserve_retained_outside_fifo", deferred_reserve.deferred_visible && !deferred_reserve.in_deque},
+          {"reserve_executed", reserve_executed}, {"displaced_readmitted", readmitted},
+          {"displaced_successor_exact", exact_successor.in_deque && !exact_successor.deferred_far &&
+              exact_successor.min_world_y == -48 && exact_successor.max_world_y == 31},
+          {"displaced_installed", displaced_installed}};
+      require(peak_fifo_entries == expected_limit && keys_match && coalesced_at_limit && most_recent_priority &&
+                  all_requests_owned && deferred_requests == request_count - expected_limit + 1 &&
+                  displaced_band.deferred_far && displaced_band.boundary_dependency &&
+                  visible_admitted && visible_outcome == 3 && reserve_admitted && reserve_outcome == 9 &&
+                  deferred_reserve.deferred_visible && !deferred_reserve.in_deque && reserve_executed &&
+                  readmitted == 1 && exact_successor.in_deque && !exact_successor.deferred_far &&
+                  exact_successor.min_world_y == -48 && exact_successor.max_world_y == 31 && displaced_installed,
+              "relight FIFO bounds both lanes, serves exact visible work and retains signed displaced work");
     });
     RunTerrainProbePhase([&] {
       struct RestoreDeadline

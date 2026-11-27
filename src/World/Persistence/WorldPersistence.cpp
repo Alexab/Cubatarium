@@ -81,6 +81,9 @@ namespace cutum
 namespace
 {
 
+// The shared FIFO holds at most the default runtime pressure budget, including
+// priority work. The visible reserve below owns up to eight additional targets.
+constexpr int kTerrainRelightFifoCapacity = 96;
 constexpr int kVisibleDrawGateRelightTargetLimit = 8;
 constexpr auto kDeferredFarRelightAgeServiceDelay =
     std::chrono::milliseconds(1500);
@@ -1109,6 +1112,12 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
   }
   // Phase 5.7R5: unified FIFO admit — new enqueues outside nh≤1 blocked under
   // BP. Already-keyed columns may still Promote (drain-owner / pin repair).
+  const bool is_pin = ShouldProtectRelightFifoPinKey(
+      ground_xz.x, ground_xz.y, RelightFifoPinValid, RelightFifoPinCx,
+      RelightFifoPinCz);
+  const bool force_priority =
+      priority || ShouldForcePinColumnPriority(is_pin, RelightEnqueueMissHoriz_,
+                                               RelightEnqueueWitnessHoldN_);
   if (PendingTerrainColumnRelightKeys.count(key) == 0)
   {
     const int fifo_n = static_cast<int>(PendingTerrainColumnRelightKeys.size());
@@ -1120,7 +1129,9 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
     }
     const bool fifo_backpressured =
         !ShouldAdmitRelightFifoEnqueue(fifo_n, horiz);
-    if (!visible_admission && fifo_backpressured)
+    const bool saturated_pin = is_pin && force_priority &&
+        fifo_n >= kTerrainRelightFifoCapacity;
+    if (!visible_admission && fifo_backpressured && !saturated_pin)
     {
       // A prior denial already retained this exact work in DeferredFar. While
       // the same pressure rule still blocks it, repeated producers must merge
@@ -1155,7 +1166,7 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
         return;
       }
     }
-    if (!visible_admission && fifo_backpressured)
+    if (!visible_admission && fifo_backpressured && !saturated_pin)
     {
       TraceDeniedRelightAdmission(ground_xz, min_y, max_y, world_context,
                                   producer, fifo_n, horiz, key, priority);
@@ -1168,6 +1179,22 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
       DeferFarRelightColumn(ground_xz, min_y, max_y, priority,
                             "fifo_admission_denied");
       return;
+    }
+    if (fifo_n >= kTerrainRelightFifoCapacity)
+    {
+      const bool can_replace = !visible_admission && force_priority &&
+          (is_pin || (RelightFifoTrimFocusValid && horiz <= 1));
+      if (!can_replace ||
+          EvictFarthestTerrainRelight(
+              {ground_xz.x, 0, ground_xz.y}, RelightFifoTrimProtectHoriz(),
+              {}, "fifo_capacity_replacement") < 0)
+      {
+        ClearColumnLightComplete(ground_xz, "relight_fifo_capacity");
+        DeferFarRelightColumn(ground_xz, min_y, max_y, force_priority,
+                              "fifo_capacity_deferred");
+        log_queue_request("fifo_capacity_deferred");
+        return;
+      }
     }
   }
   ClearColumnLightComplete(ground_xz, "relight_enqueued");
@@ -1193,13 +1220,6 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
     log_queue_request("coalesced");
     return;
   }
-  const int pin_cx = RelightFifoPinCx;
-  const int pin_cz = RelightFifoPinCz;
-  const bool is_pin = ShouldProtectRelightFifoPinKey(
-      ground_xz.x, ground_xz.y, RelightFifoPinValid, pin_cx, pin_cz);
-  const bool force_priority =
-      priority || ShouldForcePinColumnPriority(is_pin, RelightEnqueueMissHoriz_,
-                                               RelightEnqueueWitnessHoldN_);
   if (force_priority)
   {
     if (is_pin)
@@ -1230,7 +1250,7 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
       const int cx = FloorDiv(it->x, CHUNK_SIZE);
       const int cz = FloorDiv(it->y, CHUNK_SIZE);
       if (ShouldProtectRelightFifoTrimVictim(
-              cx, cz, RelightFifoPinValid, pin_cx, pin_cz,
+              cx, cz, RelightFifoPinValid, RelightFifoPinCx, RelightFifoPinCz,
               RelightFifoTrimFocusValid, RelightFifoTrimFocusCx,
               RelightFifoTrimFocusCz))
       {
@@ -1389,7 +1409,8 @@ bool UWorldPersistence::EnqueueVisibleRelight(
   }
 
   const int fifo_n = GetPendingTerrainColumnRelightCount();
-  if (ShouldAdmitRelightFifoEnqueue(fifo_n, horiz))
+  if (fifo_n < kTerrainRelightFifoCapacity &&
+      ShouldAdmitRelightFifoEnqueue(fifo_n, horiz))
   {
     // This branch has already admitted against the caller's current focus.
     // Bypass EnqueueTerrainColumnRelight's second pressure check, which uses
@@ -1410,38 +1431,9 @@ bool UWorldPersistence::EnqueueVisibleRelight(
     return admitted;
   }
 
-  // Keep total relight work bounded: replace one queued entry outside the
-  // current visible repair ring. The queue can be priority-heavy, so inspect
-  // both deques. Preserve the active miss pin; the wider focus trim halo is
-  // too broad here and can otherwise block every draw-gate repair.
-  std::deque<glm::ivec2> *victim_queue = nullptr;
-  auto victim_it = PendingTerrainColumnRelights.end();
-  int victim_horiz = horiz;
-  const auto find_farthest_unpinned_victim = [&](std::deque<glm::ivec2> &queue)
-  {
-    for (auto it = queue.begin(); it != queue.end(); ++it)
-    {
-      const int cx = FloorDiv(it->x, CHUNK_SIZE);
-      const int cz = FloorDiv(it->y, CHUNK_SIZE);
-      const int candidate_horiz = std::max(std::abs(cx - focus_ground.x),
-                                           std::abs(cz - focus_ground.z));
-      if (candidate_horiz <= victim_horiz ||
-          ShouldProtectRelightFifoPinKey(cx, cz, RelightFifoPinValid,
-                                         RelightFifoPinCx, RelightFifoPinCz) ||
-          std::find(protected_visible_columns.begin(),
-                    protected_visible_columns.end(),
-                    glm::ivec2(cx, cz)) != protected_visible_columns.end())
-      {
-        continue;
-      }
-      victim_queue = &queue;
-      victim_it = it;
-      victim_horiz = candidate_horiz;
-    }
-  };
-  find_farthest_unpinned_victim(PendingTerrainColumnRelights);
-  find_farthest_unpinned_victim(PendingTerrainColumnRelightsPriority);
-  if (!victim_queue)
+  const int victim_horiz = EvictFarthestTerrainRelight(
+      focus_ground, horiz, protected_visible_columns, "visible_exact_replacement");
+  if (victim_horiz < 0)
   {
     // Keep the existing shared-FIFO reserve first. If no safe victim exists,
     // retain a small number of exact draw-gate targets outside the shared FIFO;
@@ -1449,7 +1441,7 @@ bool UWorldPersistence::EnqueueVisibleRelight(
     // another item. This preserves visible work without growing/churning the
     // priority deque.
     constexpr int kVisibleRelightReserve = kVisibleDrawGateRelightTargetLimit;
-    if (ShouldAdmitRelightFifoEnqueue(
+    if (fifo_n < kTerrainRelightFifoCapacity && ShouldAdmitRelightFifoEnqueue(
             fifo_n, horiz, /*fifo_backpressure=*/16 + kVisibleRelightReserve))
     {
       EnqueueTerrainColumnRelightImpl(world_x, world_z, /*priority=*/true,
@@ -1459,6 +1451,7 @@ bool UWorldPersistence::EnqueueVisibleRelight(
       if (admitted)
       {
         prioritize_visible_repair();
+        clear_deferred_far();
       }
       if (outcome)
       {
@@ -1469,6 +1462,7 @@ bool UWorldPersistence::EnqueueVisibleRelight(
     if (DeferredVisibleDrawGateRelightYBands.size() <
         static_cast<size_t>(kVisibleRelightReserve))
     {
+      ClearColumnLightComplete(ground_xz, "visible_relight_reserved");
       DeferredVisibleDrawGateRelightYBands.emplace(key,
                                                    glm::ivec2(min_y, max_y));
       clear_deferred_far();
@@ -1515,6 +1509,7 @@ bool UWorldPersistence::EnqueueVisibleRelight(
                                           "visible_exact_replacement");
       DeferredVisibleDrawGateRelightYBands.erase(farthest_deferred);
       PendingVisibleDrawGateRelightYBands.erase(victim);
+      ClearColumnLightComplete(ground_xz, "visible_relight_reserved");
       DeferredVisibleDrawGateRelightYBands.emplace(key,
                                                    glm::ivec2(min_y, max_y));
       clear_deferred_far();
@@ -1535,14 +1530,6 @@ bool UWorldPersistence::EnqueueVisibleRelight(
   {
     *out_victim_horiz = victim_horiz;
   }
-  const glm::ivec2 victim = *victim_it;
-  PreserveRelightFifoVictimAsDeferred(
-      victim, victim_queue == &PendingTerrainColumnRelightsPriority,
-      "visible_exact_replacement");
-  victim_queue->erase(victim_it);
-  PendingTerrainColumnRelightKeys.erase(victim);
-  PendingTerrainColumnRelightYBands.erase(victim);
-  ++RelightFifoOverflowDroppedN;
   EnqueueTerrainColumnRelightImpl(world_x, world_z, /*priority=*/true, min_y,
                                   max_y, /*visible_admission=*/true, producer);
   const bool admitted = PendingTerrainColumnRelightKeys.count(key) != 0;
@@ -1556,6 +1543,49 @@ bool UWorldPersistence::EnqueueVisibleRelight(
     *outcome = admitted ? 3 : 4;
   }
   return admitted;
+}
+
+int UWorldPersistence::EvictFarthestTerrainRelight(
+    glm::ivec3 focus_ground, int farther_than,
+    const std::vector<glm::ivec2> &protected_columns, const char *reason)
+{
+  std::deque<glm::ivec2> *victim_queue = nullptr;
+  std::deque<glm::ivec2>::iterator victim;
+  int victim_horiz = farther_than;
+  const auto find_victim = [&](std::deque<glm::ivec2> &queue)
+  {
+    for (auto it = queue.begin(); it != queue.end(); ++it)
+    {
+      const glm::ivec2 column(FloorDiv(it->x, CHUNK_SIZE),
+                              FloorDiv(it->y, CHUNK_SIZE));
+      const int horiz = std::max(std::abs(column.x - focus_ground.x),
+                                 std::abs(column.y - focus_ground.z));
+      if (horiz <= victim_horiz ||
+          ShouldProtectRelightFifoPinKey(column.x, column.y, RelightFifoPinValid,
+                                        RelightFifoPinCx, RelightFifoPinCz) ||
+          std::find(protected_columns.begin(), protected_columns.end(), column) !=
+              protected_columns.end())
+      {
+        continue;
+      }
+      victim_queue = &queue;
+      victim = it;
+      victim_horiz = horiz;
+    }
+  };
+  find_victim(PendingTerrainColumnRelights);
+  find_victim(PendingTerrainColumnRelightsPriority);
+  if (!victim_queue)
+    return -1;
+
+  const glm::ivec2 key = *victim;
+  PreserveRelightFifoVictimAsDeferred(
+      key, victim_queue == &PendingTerrainColumnRelightsPriority, reason);
+  victim_queue->erase(victim);
+  PendingTerrainColumnRelightKeys.erase(key);
+  PendingTerrainColumnRelightYBands.erase(key);
+  ++RelightFifoOverflowDroppedN;
+  return victim_horiz;
 }
 
 bool UWorldPersistence::EnqueueVisibleDrawGateRelight(
@@ -2048,7 +2078,7 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
   }
   const int fifo_soft_cap = URuntimeTuning::Get().RelightFifoSoftCap;
   const int aged_service_fifo_limit =
-      fifo_soft_cap > 0 ? fifo_soft_cap * 3 / 4 : 0;
+      std::clamp(fifo_soft_cap, 0, kTerrainRelightFifoCapacity) * 3 / 4;
   const bool aged_service_interval_elapsed =
       LastDeferredFarAgeServiceAttemptAt ==
           std::chrono::steady_clock::time_point{} ||
@@ -2286,7 +2316,8 @@ bool UWorldPersistence::PrioritizeTerrainColumnRelight(
 }
 
 bool UWorldPersistence::PrioritizeNearestTerrainColumnRelight(
-    UWorld &world, glm::ivec3 focus_ground, int radius_chunks, int scan_cap)
+    UWorld &world, glm::ivec3 focus_ground, int radius_chunks, int scan_cap,
+    bool async_capture)
 {
   if (radius_chunks < 0 || scan_cap <= 0)
   {
@@ -2309,6 +2340,7 @@ bool UWorldPersistence::PrioritizeNearestTerrainColumnRelight(
   glm::ivec2 visible_target{};
   glm::ivec2 visible_band{};
   int visible_distance = radius_chunks + 1;
+  const bool fifo_full = GetPendingTerrainColumnRelightCount() >= kTerrainRelightFifoCapacity;
   std::vector<glm::ivec2> expired_visible;
   for (const auto &entry : DeferredVisibleDrawGateRelightYBands)
   {
@@ -2329,6 +2361,11 @@ bool UWorldPersistence::PrioritizeNearestTerrainColumnRelight(
       continue;
     }
     if (distance > service_radius || world.IsAsyncRelightColumnInFlight(column))
+    {
+      continue;
+    }
+    if (!already_queued && fifo_full &&
+        !HasTerrainRelightCaptureInput(world, column, async_capture))
     {
       continue;
     }
@@ -2420,25 +2457,41 @@ bool UWorldPersistence::PrioritizeNearestTerrainColumnRelight(
     if (visible_target_is_deferred &&
         PendingTerrainColumnRelightKeys.count(visible_target) == 0)
     {
-      EnqueueTerrainColumnRelightImpl(
-          visible_target.x, visible_target.y, /*priority=*/true, visible_band.x,
-          visible_band.y, /*visible_admission=*/true);
-      if (PendingTerrainColumnRelightKeys.count(visible_target) != 0)
+      // A ready reserved target gets a slot even when the shared queue is
+      // full. The displaced key keeps its band and retry age in DeferredFar.
+      if (!fifo_full || EvictFarthestTerrainRelight(focus_ground, -1, {},
+                                                   "visible_exact_replacement") >= 0)
       {
-        ClearDeferredFarRelightColumn(
-            glm::ivec2(FloorDiv(visible_target.x, CHUNK_SIZE),
-                       FloorDiv(visible_target.y, CHUNK_SIZE)),
-            "visible_target_admitted");
-      }
-      if (PendingVisibleFirstMeshRelightYBands.count(visible_target) == 0)
-      {
-        PendingVisibleDrawGateRelightYBands[visible_target] = visible_band;
+        const glm::ivec2 column(FloorDiv(visible_target.x, CHUNK_SIZE),
+                                FloorDiv(visible_target.y, CHUNK_SIZE));
+        glm::ivec2 queued_band = visible_band;
+        const auto deferred = DeferredFarRelightColumns.find(column);
+        if (deferred != DeferredFarRelightColumns.end() &&
+            deferred->second.y_band.y >= deferred->second.y_band.x)
+        {
+          queued_band.x = std::min(queued_band.x, deferred->second.y_band.x);
+          queued_band.y = std::max(queued_band.y, deferred->second.y_band.y);
+        }
+        EnqueueTerrainColumnRelightImpl(visible_target.x, visible_target.y,
+                                        /*priority=*/true, queued_band.x,
+                                        queued_band.y, /*visible_admission=*/true);
+        if (PendingTerrainColumnRelightKeys.count(visible_target) != 0)
+        {
+          ClearDeferredFarRelightColumn(column, "visible_target_admitted");
+          if (PendingVisibleFirstMeshRelightYBands.count(visible_target) == 0)
+          {
+            PendingVisibleDrawGateRelightYBands[visible_target] = visible_band;
+          }
+        }
       }
     }
-    const bool pin_in_flight =
-        RelightFifoPinValid && world.IsAsyncRelightColumnInFlight(glm::ivec2(
-                                   RelightFifoPinCx, RelightFifoPinCz));
-    return PrioritizeTerrainColumnRelight(visible_target, pin_in_flight);
+    if (PendingTerrainColumnRelightKeys.count(visible_target) != 0)
+    {
+      const bool pin_in_flight =
+          RelightFifoPinValid && world.IsAsyncRelightColumnInFlight(glm::ivec2(
+                                     RelightFifoPinCx, RelightFifoPinCz));
+      return PrioritizeTerrainColumnRelight(visible_target, pin_in_flight);
+    }
   }
 
   if (PendingTerrainColumnRelightsPriority.empty())
@@ -3560,7 +3613,7 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
       return false;
     }
     PrioritizeNearestTerrainColumnRelight(
-        world, focus_chunk, RelightMissPinMaxHoriz(), /*scan_cap=*/64);
+        world, focus_chunk, RelightMissPinMaxHoriz(), /*scan_cap=*/64, async_bg);
     bool dequeued_priority = false;
     const auto next_column = cutum::PopRelightColumn(
         PendingTerrainColumnRelightsPriority, PendingTerrainColumnRelights,
@@ -4030,24 +4083,19 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
       const bool depth_full = !ShouldAdmitRelightCapture(
           static_cast<int>(world.GetRelightCompletedSize()),
           world.GetAsyncRelightInFlightCount(), depth_cap);
-      if (depth_full)
+      if (depth_full && PendingTerrainColumnRelightKeys.count(col) == 0 &&
+          GetPendingTerrainColumnRelightCount() < kTerrainRelightFifoCapacity)
       {
         PendingTerrainColumnRelightYBands[col] =
             glm::ivec2(remainder_min, remainder_max);
-        if (PendingTerrainColumnRelightKeys.insert(col).second)
+        PendingTerrainColumnRelightKeys.insert(col);
+        if (remainder_priority)
         {
-          if (remainder_priority)
-          {
-            PendingTerrainColumnRelightsPriority.push_back(col);
-          }
-          else
-          {
-            PendingTerrainColumnRelights.push_back(col);
-          }
+          PendingTerrainColumnRelightsPriority.push_back(col);
         }
         else
         {
-          PromoteTerrainColumnRelight(col);
+          PendingTerrainColumnRelights.push_back(col);
         }
       }
       else
