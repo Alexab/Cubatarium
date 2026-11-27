@@ -3827,11 +3827,18 @@
       "certificate": "S4_02_Q01_TERRAIN_HANDOFF_CERTIFICATE_2026_11_27.json",
       "scope": "The native World_261 Flat and Full runs both leave cooperative loading with 109 resident XZ columns. On application handoff before the gameplay streaming update Flat has 109 and Full has 185 after GPU warmup. The recorded thresholds at handoff are 458 and 514. The diagnostic reads physical terrain owners, including geometry-free AIR, with separate geometry-column and section counters.",
       "remaining": "Bound the additional entry-warmup producers across supported profiles and compose the count with relight, record-only owners, disk index, registry and concurrent allocations under travel. The observed thresholds do not bound every producer. Block event eviction and full workload acceptance remain open."
+    },
+    {
+      "id": "S4.02.LIMIT.Q01.L2.BLOCK_QUEUE_PRESSURE",
+      "status": "SCOPED_Q01_L2_BLOCK_QUEUE_PRESSURE_PASS_Q01_L2_OPEN",
+      "certificate": "S4_02_Q01_BLOCK_QUEUE_PRESSURE_CERTIFICATE_2026_11_27.json",
+      "scope": "The Release controls prove non-destructive duplicate and soft refusal at capacity, preservation of the active backlog after setting zero or a lower positive capacity, and low-priority newest-peer selection at equal distance. An eligible replacement reuses its heap slot and key node with one victim scan and an in-place heap rebuild. The queue keeps its existing process order.",
+      "remaining": "Prove exact work continuation or owner retirement after a genuine displacement in the running world. Retain the additional startup warmup, relight, record-only, registry and disk-index limits and the original full workload matrix."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2 и LIMIT-C1.Q10. На World_261 замерены 109 колонок в Flat и 185 в Full на переходе к активному стримингу. Учесть дополнительные колонки от прогрева Full в расчёте пределов. Зафиксировать пределы очередей освещения, записей без геометрии, дискового индекса и реестра. Проверить вытеснение событий физики блоков. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L2 и LIMIT-C1.Q10. Проверить сохранение работы вытесненного события физики до обработки или выгрузки его секции. Учесть дополнительные колонки от прогрева Full в расчёте пределов. Зафиксировать пределы очередей освещения, записей без геометрии, дискового индекса и реестра. Закрыто 23 из 42 пакетов."
 }

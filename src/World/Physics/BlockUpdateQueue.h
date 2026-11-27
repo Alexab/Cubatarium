@@ -4,7 +4,6 @@
 #include "World/Physics/BlockUpdateEvent.h"
 #include "World/Physics/PhysicsProfile.h"
 #include <glm/glm.hpp>
-#include <queue>
 #include <unordered_set>
 #include <vector>
 
@@ -47,7 +46,7 @@ private:
     int z{0};
     BlockUpdateEventType type{BlockUpdateEventType::BlockChanged};
     uint64_t triggerTick{0};
-    bool operator==(const EventKey &other) const
+    bool operator==(const EventKey &other) const noexcept
     {
       return x == other.x && y == other.y && z == other.z &&
              type == other.type && triggerTick == other.triggerTick;
@@ -56,16 +55,15 @@ private:
 
   struct EventKeyHash
   {
-    size_t operator()(const EventKey &key) const;
+    size_t operator()(const EventKey &key) const noexcept;
   };
 
   EventKey BuildKey(const BlockUpdateEvent &event) const;
-  bool TryEvictOne();
+  void ReplaceLeastPreferred(const BlockUpdateEvent &event, const EventKey &key);
 
   PhysicsBudgets Budgets;
   glm::ivec3 FocusChunk{0};
-  std::priority_queue<BlockUpdateEvent, std::vector<BlockUpdateEvent>, EventOrder>
-      Queue;
+  std::vector<BlockUpdateEvent> Queue;
   std::unordered_set<EventKey, EventKeyHash> Keys;
   BlockUpdateQueueStats Stats;
 };

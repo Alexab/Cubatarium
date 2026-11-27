@@ -486,7 +486,10 @@
       "fluid_seed_lifecycle_remaining": "Promotion from an actively rendering near backlog is still governed by the existing idle policy. Whole-workload motion/render budgets, downstream block queue eviction, and streaming handoff residency, allocation ceilings, relight, record-only owners, disk index and registry remain open. Original S0-S6 acceptance stays at 23 of 42 packages.",
       "terrain_handoff_evidence": "S4_02_Q01_TERRAIN_HANDOFF_CERTIFICATE_2026_11_27.json",
       "terrain_handoff_scope": "Normal saved World_261 startup visits 121 spatial positions. Both profiles hold 109 physical columns at cooperative completion. Flat enters gameplay with 109. Full reaches 185 during application GPU warmup and enters gameplay with 185. The active gameplay admission thresholds sampled at the handoff are 458 and 514.",
-      "terrain_handoff_remaining": "Account for the additional warmup producer output in the supported startup domain. Compose that bound with the other physical terrain, relight, record-only, live disk index and registry owners under travel. The sampled thresholds and observed starting counts apply to these runs."
+      "terrain_handoff_remaining": "Account for the additional warmup producer output in the supported startup domain. Compose that bound with the other physical terrain, relight, record-only, live disk index and registry owners under travel. The sampled thresholds and observed starting counts apply to these runs.",
+      "block_queue_pressure_evidence": "S4_02_Q01_BLOCK_QUEUE_PRESSURE_CERTIFICATE_2026_11_27.json",
+      "block_queue_pressure_scope": "The five Release controls cover duplicate admission, soft refusal, same-distance priority and local age, zero capacity, and a smaller positive capacity with live backlog. Genuine admission at capacity replaces one event using the existing event slot and deduplication node. A linear victim scan and heap rebuild use the queue's backing in place.",
+      "block_queue_pressure_remaining": "Carry genuinely displaced work to an identifiable current-world owner and verify processing after pressure clears or retirement with the section. Keep the original producer allocation and workload acceptance open."
     },
     {
       "id": "Q01.L3",

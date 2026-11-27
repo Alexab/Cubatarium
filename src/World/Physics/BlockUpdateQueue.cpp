@@ -3,6 +3,7 @@
 #include "World/Physics/PhysicsQueuePurge.h"
 #include <algorithm>
 #include <tuple>
+#include <utility>
 
 namespace cutum
 {
@@ -19,12 +20,12 @@ bool UBlockUpdateQueue::EventOrder::operator()(const BlockUpdateEvent &lhs,
   return lk > rk;
 }
 
-size_t UBlockUpdateQueue::EventKeyHash::operator()(const EventKey &key) const
+size_t UBlockUpdateQueue::EventKeyHash::operator()(const EventKey &key) const noexcept
 {
   size_t hash = static_cast<size_t>(key.triggerTick);
-  hash ^= static_cast<size_t>(key.x * 73856093);
-  hash ^= static_cast<size_t>(key.y * 19349663);
-  hash ^= static_cast<size_t>(key.z * 83492791);
+  hash ^= static_cast<size_t>(key.x) * 73856093u;
+  hash ^= static_cast<size_t>(key.y) * 19349663u;
+  hash ^= static_cast<size_t>(key.z) * 83492791u;
   hash ^= static_cast<size_t>(key.type) * 2654435761u;
   return hash;
 }
@@ -36,84 +37,66 @@ UBlockUpdateQueue::BuildKey(const BlockUpdateEvent &event) const
                   event.TriggerTick};
 }
 
-bool UBlockUpdateQueue::TryEvictOne()
+void UBlockUpdateQueue::ReplaceLeastPreferred(const BlockUpdateEvent &event,
+                                             const EventKey &key)
 {
-  if (Queue.empty())
+  const auto rank = [&](const BlockUpdateEvent &queued)
   {
-    return false;
-  }
-  std::vector<BlockUpdateEvent> items;
-  items.reserve(Queue.size());
-  while (!Queue.empty())
-  {
-    items.push_back(Queue.top());
-    Queue.pop();
-  }
-  size_t evict_index = 0;
-  for (size_t i = 1; i < items.size(); ++i)
-  {
-    const BlockUpdateEvent &candidate = items[i];
-    const BlockUpdateEvent &worst = items[evict_index];
-    const int candidate_dist =
-        ChebyshevChunkDistance(candidate.ChunkCoord, FocusChunk);
-    const int worst_dist = ChebyshevChunkDistance(worst.ChunkCoord, FocusChunk);
-    if (candidate_dist > worst_dist)
-    {
-      evict_index = i;
-      continue;
-    }
-    if (candidate_dist < worst_dist)
-    {
-      continue;
-    }
-    if (static_cast<int>(candidate.Priority) < static_cast<int>(worst.Priority))
-    {
-      evict_index = i;
-      continue;
-    }
-    if (static_cast<int>(candidate.Priority) == static_cast<int>(worst.Priority) &&
-        candidate.LocalOrder > worst.LocalOrder)
-    {
-      evict_index = i;
-    }
-  }
-  Keys.erase(BuildKey(items[evict_index]));
-  items.erase(items.begin() + static_cast<std::ptrdiff_t>(evict_index));
-  for (const BlockUpdateEvent &event : items)
-  {
-    Queue.push(event);
-  }
+    return std::make_tuple(ChebyshevChunkDistance(queued.ChunkCoord, FocusChunk),
+                           queued.Priority, queued.LocalOrder);
+  };
+  const auto victim = std::max_element(
+      Queue.begin(), Queue.end(), [&](const auto &lhs, const auto &rhs)
+      { return rank(lhs) < rank(rhs); });
+  // The replacement uses the same heap slot and deduplication node.
+  auto node = Keys.extract(BuildKey(*victim));
+  node.value() = key;
+  Keys.insert(std::move(node));
+  *victim = event;
+  std::make_heap(Queue.begin(), Queue.end(), EventOrder{});
   ++Stats.Purged;
   WarnOncePhysicsQueuePurge("block_update");
-  return true;
 }
 
 bool UBlockUpdateQueue::Enqueue(const BlockUpdateEvent &event)
 {
-  while (Queue.size() >= static_cast<size_t>(Budgets.BlockQueueHardLimit))
+  const EventKey key = BuildKey(event);
+  if (Keys.find(key) != Keys.end())
   {
-    if (!TryEvictOne())
-    {
-      ++Stats.Dropped;
-      Stats.Depth = Queue.size();
-      return false;
-    }
+    return false;
+  }
+  const auto hard_limit = static_cast<size_t>(std::max(0, Budgets.BlockQueueHardLimit));
+  if (hard_limit == 0 || Queue.size() > hard_limit)
+  {
+    // Let the consumer drain accepted work if limits were lowered at runtime.
+    ++Stats.Dropped;
+    return false;
   }
   if (Queue.size() >= static_cast<size_t>(Budgets.BlockQueueSoftLimit) &&
       event.Priority == BlockUpdatePriority::Low)
   {
     ++Stats.Deferred;
-    Stats.Depth = Queue.size();
     return false;
   }
 
-  const EventKey key = BuildKey(event);
-  if (!Keys.insert(key).second)
+  if (Queue.size() == hard_limit)
   {
-    return false;
+    ReplaceLeastPreferred(event, key);
   }
-
-  Queue.push(event);
+  else
+  {
+    const auto key_it = Keys.insert(key).first;
+    try
+    {
+      Queue.push_back(event);
+    }
+    catch (...)
+    {
+      Keys.erase(key_it);
+      throw;
+    }
+    std::push_heap(Queue.begin(), Queue.end(), EventOrder{});
+  }
   ++Stats.Enqueued;
   Stats.Depth = Queue.size();
   return true;
@@ -127,9 +110,10 @@ std::vector<BlockUpdateEvent> UBlockUpdateQueue::PopBudgeted()
   out.reserve(budget);
   while (!Queue.empty() && out.size() < budget)
   {
-    out.push_back(Queue.top());
-    Keys.erase(BuildKey(Queue.top()));
-    Queue.pop();
+    std::pop_heap(Queue.begin(), Queue.end(), EventOrder{});
+    out.push_back(Queue.back());
+    Keys.erase(BuildKey(Queue.back()));
+    Queue.pop_back();
   }
   if (!Queue.empty())
   {
@@ -142,7 +126,7 @@ std::vector<BlockUpdateEvent> UBlockUpdateQueue::PopBudgeted()
 
 void UBlockUpdateQueue::Clear()
 {
-  Queue = {};
+  Queue = std::vector<BlockUpdateEvent>{};
   Keys.clear();
   Stats = BlockUpdateQueueStats{};
 }
