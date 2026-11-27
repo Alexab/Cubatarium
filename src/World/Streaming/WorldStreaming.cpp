@@ -778,10 +778,16 @@ auto UWorldStreaming::MakeStoredInitStreamerCallbacks0(UWorld &world)
         const int loaded = persistence.LoadTerrainColumn(
                                 coord, world.BlockWorld, *world.BlockRegistry,
                                 settings.MaxHeight, settings.MinHeight);
-        if (loaded > 0)
+        const int highest_disk_cy = loaded < 0 ? kNoChunkSliceOnDisk :
+            persistence.GetChunkStorage().GetHighestChunkSliceOnDisk(
+                world.GetWorldFolderPath(), coord);
+        // A validated all-air frame installs real terrain even when the
+        // geometry counter is zero. The disk index distinguishes it from a miss.
+        const bool found_terrain = highest_disk_cy >= FloorDiv(settings.MinHeight, CHUNK_SIZE);
+        if (found_terrain)
         {
           if (!IsTerrainChunkComplete(world.BlockWorld, coord,
-                                      settings.MaxHeight, kNoTerrainChunkSlice,
+                                      settings.MaxHeight, highest_disk_cy,
                                       settings.MinHeight))
           {
             persistence.PreserveIncompleteTerrainColumn(world.BlockWorld,
@@ -792,6 +798,7 @@ auto UWorldStreaming::MakeStoredInitStreamerCallbacks0(UWorld &world)
                     .count();
             return TerrainColumnRead::Deferred;
           }
+          QueueLoadedTerrainPhysics(world, coord, highest_disk_cy);
           persistence.TryEnqueueTerrainColumnRelight(
               world, coord.x * CHUNK_SIZE, coord.z * CHUNK_SIZE,
               /*priority=*/false, settings.MinHeight, /*max_y=*/-1);
@@ -800,9 +807,30 @@ auto UWorldStreaming::MakeStoredInitStreamerCallbacks0(UWorld &world)
             std::chrono::duration<double, std::milli>(
                 std::chrono::high_resolution_clock::now() - t0)
                 .count();
-        return loaded > 0 ? TerrainColumnRead::Loaded :
+        return found_terrain ? TerrainColumnRead::Loaded :
                loaded < 0 ? TerrainColumnRead::Deferred : TerrainColumnRead::Absent;
       };
+}
+
+void UWorldStreaming::QueueLoadedTerrainPhysics(UWorld &world, glm::ivec3 column,
+                                                 int highest_disk_cy)
+{
+  const auto profile = world.GetPhysicsProfile();
+  const auto &flags = world.GetPhysicsFeatureFlags();
+  if (profile == PhysicsProfile::Primitive ||
+      (profile == PhysicsProfile::Standard && !flags.EnableFluids &&
+       !flags.EnableMaterialRules && !flags.EnableFalling))
+    return;
+
+  const auto &settings = world.GetProceduralSettings();
+  const auto &chunks = world.GetBlockWorld().GetChunkManager();
+  const int top = std::min(highest_disk_cy, FloorDiv(settings.MaxHeight, CHUNK_SIZE));
+  for (int cy = FloorDiv(settings.MinHeight, CHUNK_SIZE); cy <= top; ++cy)
+  {
+    const glm::ivec3 section(column.x, cy, column.z);
+    if (chunks.HasLoadedTerrainSlice(section))
+      DeferredPhysicsSeedQueue.push_back(section);
+  }
 }
 
 auto UWorldStreaming::MakeStoredInitStreamerCallbacks1(UWorld &world)
@@ -4595,9 +4623,10 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
   {
     int near_done = 0;
     int far_done = 0;
-    // Holes/backlog: skip physics seed (was 4) — ScanChunkFluidFrontier stacks
-    // on hole frames; commits already enqueue light via FIFO.
-    const int near_physics_budget = near_mesh_backlog ? 0 : 2;
+    // During gameplay, keep one bounded near seed when mesh debt persists.
+    // Entry still gives first-paint work the entire budget under pressure.
+    const bool entering = world.IsEnterLitGateActive() || world.IsEnterSessionActive();
+    const int near_physics_budget = near_mesh_backlog ? (entering ? 0 : 1) : 2;
     const int far_physics_budget =
         (keep_prewarm_surplus && !near_mesh_backlog) ? 1 : 0;
     const int pending_seed = static_cast<int>(DeferredPhysicsSeedQueue.size());
@@ -4609,7 +4638,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
       // subset and let later frames continue the scan instead of spiking
       // phys_ms.
       const bool hot_frame = frame_ms > 16.0 || pending_seed > 32;
-      const bool cold_backlog = pending_seed > 96 || gen_backlog_total > 0;
+      const bool cold_backlog = near_mesh_backlog || pending_seed > 96 || gen_backlog_total > 0;
       if (hot_frame)
       {
         if (near_column)

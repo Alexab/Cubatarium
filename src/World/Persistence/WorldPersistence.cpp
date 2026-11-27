@@ -4501,6 +4501,10 @@ void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
     return;
   }
 
+  if (has_disk)
+    world.Streaming->QueueLoadedTerrainPhysics(world, ground_coord,
+                                               state.highest_cy_on_disk);
+
   if (has_disk || complete)
   {
     const glm::ivec3 focus_ground =

@@ -1038,6 +1038,133 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           {"unload_save_acknowledged", true}, {"fresh_disk_read", true}};
     });
     RunTerrainProbePhase([&] {
+      struct RestoreDeadline
+      {
+        UFrameDeadline saved = UFrameDeadline::Get();
+        ~RestoreDeadline() { UFrameDeadline::Get() = saved; }
+      } restore;
+
+      bool all_resumed = true;
+      for (const bool async : {false, true})
+      for (const bool material : {false, true})
+      {
+        auto owner = std::make_unique<UWorld>(nullptr, nullptr);
+        auto &world = *owner;
+        auto defs = std::make_shared<UBlockDefinitionStorage>();
+        BlockDefinition stone, water, lava;
+        stone.Name = "stone";
+        water.Name = "water";
+        lava.Name = "lava";
+        stone.Physics = BlockPhysicsProfile::Solid();
+        water.Physics = BlockPhysicsProfile::FromPreset("water");
+        lava.Physics = BlockPhysicsProfile::FromPreset("lava");
+        water.Render.Style = lava.Render.Style = BlockRenderStyle::Fluid;
+        water.Render.Transparent = lava.Render.Transparent = true;
+        defs->ReplaceAll({{8, stone}, {10, water}, {11, lava}},
+                         {{"stone", 8}, {"water", 10}, {"lava", 11}});
+        world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, defs);
+        world.BlockWorld.SetFluidDefinitions(defs.get());
+        world.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+        world.AllowProceduralFill = false;
+        ProceduralSettings procedural;
+        procedural.Generator = ProceduralGenerator::Flat;
+        procedural.MinHeight = -48;
+        procedural.MaxHeight = -33;
+        procedural.FillWater = false;
+        procedural.AsyncChunkIo = async;
+        procedural.AsyncChunkGeneration = false;
+        procedural.AsyncRelight = false;
+        world.SetProceduralSettings(procedural);
+        RenderSettings render;
+        render.Lighting = LightingMode::Flat;
+        render.LightingModeExplicit = true;
+        render.AsyncMeshing = false;
+        render.GpuPackedMeshing = false;
+        world.SetRenderSettings(render);
+        world.SetLastMovementFrameMs(1);
+        world.SetPhysicsProfile(PhysicsProfile::Standard);
+        PhysicsFeatureFlags flags;
+        flags.EnableFluids = !material;
+        flags.LiquidShadowMode = false;
+        flags.EnableMaterialRules = material;
+        world.SetPhysicsFeatureFlags(flags);
+
+        const glm::ivec3 contact = material ? glm::ivec3(-1, -40, -1) : glm::ivec3(0, -40, 4);
+        const glm::ivec3 source = material ? glm::ivec3(0, -40, -1) : glm::ivec3(-1, -40, 4);
+        const glm::ivec3 lava_pos(-1, -40, 0);
+        const auto section = UChunkManager::WorldToChunk(contact);
+        const glm::ivec3 column(section.x, 0, section.z);
+        world.SetSpawnPoint(BlockCenter(contact));
+        world.BlockWorld.SetBlock(source, 10);
+        if (material)
+          world.BlockWorld.SetBlock(lava_pos, 11);
+        else
+          for (const auto offset : {glm::ivec3(-1, 0, 0), glm::ivec3(0, -1, 0),
+                                    glm::ivec3(0, 0, -1), glm::ivec3(0, 0, 1)})
+            world.BlockWorld.SetBlock(source + offset, 8);
+
+        const auto folder = root / (std::string("fluid-arrival-") + (async ? "async-" : "sync-") +
+                                    (material ? "material" : "flow"));
+        fs::create_directories(folder / "chunks");
+        world.SetWorldFolderPath(folder.string());
+        auto &streaming = *world.Streaming;
+        streaming.InitStreamerCallbacks(world);
+        auto &streamer = *streaming.GetStreamer();
+        UChunk frame(section);
+        if (!material)
+          frame.SetBlockLocal(UChunkManager::WorldToLocal(contact - glm::ivec3(0, 1, 0)), 8);
+        require(world.GetChunkStorage().SaveChunk(section, frame, folder.string(), *world.BlockRegistry),
+                "save the test receiver through the real disk format");
+        require(world.BlockWorld.QueryBlock(contact).IsUnloaded() &&
+                    world.BlockPhysicsService->GetFluidQueueStats().Depth == 0,
+                "fluid frontier starts with no loaded receiver or scheduled fluid");
+
+        bool queued = false;
+        const bool ready = streamer.EnsureChunkLoaded(column, !async, &queued);
+        if (async)
+        {
+          require(!ready && queued && world.Persistence->IsTerrainColumnDiskLoadPending(column) &&
+                      streaming.DeferredPhysicsSeedQueue.empty(),
+                  "pending worker I/O must not deliver a physics arrival");
+          const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+          while (!world.Persistence->TickDrainAsyncChunkIo(world, 1))
+          {
+            require(std::chrono::steady_clock::now() < deadline, "fluid frontier disk read deadline");
+            std::this_thread::yield();
+          }
+        }
+        const auto &chunks = world.BlockWorld.GetChunkManager();
+        require(chunks.HasDecodedTerrainSlice(section) && world.BlockWorld.QueryBlock(contact).IsAir(),
+                "disk install provides the real receiver before physics");
+        const auto seeds = std::count(streaming.DeferredPhysicsSeedQueue.begin(),
+                                      streaming.DeferredPhysicsSeedQueue.end(), section);
+        const auto resident = chunks.GetResidentTerrainColumnCount();
+        const BlockId expected = material ? 8 : 10;
+        for (int tick = 0; tick < 16 && world.BlockWorld.GetBlock(contact) != expected; ++tick)
+        {
+          UFrameDeadline::Get().BeginFrame(5000);
+          world.DrainRelightQueuesBudget(0, 8);
+          auto &mesh = world.GetMeshService();
+          for (const auto coord : {section, UChunkManager::WorldToChunk(source),
+                                   UChunkManager::WorldToChunk(lava_pos)})
+            if (chunks.HasChunk(coord))
+              mesh.RebuildChunkImmediate(world.BlockWorld, *world.BlockRegistry, coord);
+          streaming.TickAsyncChunkSystems(world);
+          world.BlockPhysicsService->TickBlockPhysics(world);
+        }
+        const bool changed = world.BlockWorld.GetBlock(contact) == expected;
+        const bool retired = streaming.DeferredPhysicsSeedQueue.empty();
+        const bool save_owner = world.ModifiedChunks.count(section) == 1;
+        const bool no_new_columns = chunks.GetResidentTerrainColumnCount() == resident;
+        report["disk_fluid_frontier_wake"].push_back({{"async_io", async}, {"material", material},
+            {"accepted", async || ready}, {"cy", section.y}, {"seed_receipts", seeds},
+            {"seed_retired", retired}, {"changed", changed}, {"save_owner", save_owner},
+            {"no_new_columns", no_new_columns}});
+        all_resumed &= (async || ready) && seeds == 1 && retired && changed && save_owner && no_new_columns;
+      }
+      require(all_resumed, "ordinary disk arrival wakes flow and material contact without manual events");
+    });
+    RunTerrainProbePhase([&] {
       auto owner = std::make_unique<UWorld>(nullptr, nullptr);
       auto &world = *owner;
       auto definitions = std::make_shared<UBlockDefinitionStorage>();

@@ -9,6 +9,7 @@
 #include "World/Core/World.h"
 #include "World/Math/FluidCellState.h"
 #include "World/Physics/FluidSpreadSystem.h"
+#include "World/Physics/MaterialReactionRules.h"
 
 namespace cutum
 {
@@ -16,70 +17,54 @@ namespace cutum
 namespace
 {
 
-bool ShouldEnqueueFluidCell(const UBlockWorld &block_world,
-                            const UBlockRegistry &registry, glm::ivec3 pos,
-                            int min_world_y)
+constexpr std::array<glm::ivec3, 6> kNeighbors = {
+    glm::ivec3(0, 1, 0),  glm::ivec3(-1, 0, 0), glm::ivec3(1, 0, 0),
+    glm::ivec3(0, 0, -1), glm::ivec3(0, 0, 1),  glm::ivec3(0, -1, 0)};
+
+bool SuppressOceanSeed(const UWorld &world, const UBlockDefinitionStorage &defs,
+                       glm::ivec3 pos, BlockId id)
 {
-  const UBlockDefinitionStorage *definitions = registry.GetDefinitions();
-  if (definitions == nullptr)
-  {
+  const auto &settings = world.GetProceduralSettings();
+  if (!settings.FillWater || pos.y > settings.SeaLevel)
     return false;
-  }
-  const BlockId id = block_world.GetBlock(pos);
-  if (UFluidSpreadSystem::HasSpreadTarget(
-          block_world, *definitions, pos, min_world_y))
-  {
-    return true;
-  }
-  return false;
+  const auto *def = defs.GetById(id);
+  // Calm sea sources and low-level liquids below the sea use the seal path.
+  return def && def->Physics.IsLiquid &&
+         (def->Physics.FluidMaxLevel < 7 || world.GetBlockWorld().GetFluidState(pos).IsSource());
 }
 
-void TryEnqueueCell(UWorld &world, glm::ivec3 pos)
+bool TryEnqueueCell(UWorld &world, glm::ivec3 pos)
 {
+  if (!world.GetPhysicsFeatureFlags().EnableFluids)
+    return false;
   const UBlockRegistry &registry = world.GetBlockRegistry();
+  const auto &terrain = world.GetBlockWorld();
   const UBlockDefinitionStorage *definitions = registry.GetDefinitions();
-  if (definitions != nullptr && world.GetProceduralSettings().FillWater &&
-      pos.y <= world.GetProceduralSettings().SeaLevel)
+  const BlockId id = terrain.GetBlock(pos);
+  if (!definitions || SuppressOceanSeed(world, *definitions, pos, id) ||
+      !UFluidSpreadSystem::HasSpreadTarget(terrain, *definitions, pos,
+                                          world.GetProceduralSettings().MinHeight))
+    return false;
+
+  // Let the transform tick reschedule a liquid cell that is off-phase.
+  world.ForceEnqueueFluidAt(pos);
+  return true;
+}
+
+int EnqueueLocalFrontier(UWorld &world, glm::ivec3 pos, int budget)
+{
+  if (budget <= 0)
+    return 0;
+  int enqueued = TryEnqueueCell(world, pos) ? 1 : 0;
+  // Horizontal flow is computed by the receiving cell, even when the liquid
+  // source is already stable. Check both sides of that frontier.
+  for (const auto offset : kNeighbors)
   {
-    const BlockId id = world.GetBlockWorld().GetBlock(pos);
-    if (registry.IsLiquid(id))
-    {
-      if (const BlockDefinition *def = definitions->GetById(id))
-      {
-        if (def->Physics.IsLiquid && def->Physics.FluidMaxLevel < 7)
-        {
-          return;
-        }
-        // Calm ocean source water at/below sea level: skip frontier seed on
-        // terrain commit. Shore/cave flow still starts from edits / seal.
-        if (def->Physics.IsLiquid && def->Physics.FluidMaxLevel >= 7)
-        {
-          const FluidCellState state =
-              world.GetBlockWorld().GetFluidState(pos);
-          if (state.IsSource())
-          {
-            return;
-          }
-        }
-      }
-    }
+    if (enqueued == budget)
+      break;
+    enqueued += TryEnqueueCell(world, pos + offset) ? 1 : 0;
   }
-  if (ShouldEnqueueFluidCell(world.GetBlockWorld(), registry, pos,
-                             world.GetProceduralSettings().MinHeight))
-  {
-    // W6.4 (water audit E-5): frontier scans are one-shot (chunk commit /
-    // removal wake); an off-phase liquid cell must not be lost here — the
-    // spread-period phase belongs to the transform tick, not to discovery.
-    // The tick re-schedules throttled cells itself.
-    if (registry.IsLiquid(world.GetBlockWorld().GetBlock(pos)))
-    {
-      world.ForceEnqueueFluidAt(pos);
-    }
-    else
-    {
-      world.TryEnqueueFluidAt(pos);
-    }
-  }
+  return enqueued;
 }
 
 void ScanColumn(UWorld &world, glm::ivec3 column_base, int max_enqueue,
@@ -107,21 +92,19 @@ void ScanColumn(UWorld &world, glm::ivec3 column_base, int max_enqueue,
     }
     if (registry.IsLiquid(id))
     {
-      TryEnqueueCell(world, pos);
-      ++enqueued;
-      break;
-    }
-    if (UFluidSpreadSystem::CanReceiveFluid(block_world, *definitions, pos))
-    {
-      if (UFluidSpreadSystem::HasSpreadTarget(
-              block_world, *definitions, pos,
-              world.GetProceduralSettings().MinHeight))
+      const auto profile = world.GetPhysicsProfile();
+      if ((profile == PhysicsProfile::Advanced ||
+           (profile == PhysicsProfile::Standard && world.GetPhysicsFeatureFlags().EnableMaterialRules)) &&
+          UMaterialReactionRules::HasLiquidContact(block_world, registry, pos))
       {
-        TryEnqueueCell(world, pos);
+        world.PublishBlockPhysicsEvent(pos);
         ++enqueued;
       }
-      break;
+      if (!SuppressOceanSeed(world, *definitions, pos, id))
+        enqueued += EnqueueLocalFrontier(world, pos, max_enqueue - enqueued);
     }
+    else if (UFluidSpreadSystem::CanReceiveFluid(block_world, *definitions, pos))
+      enqueued += TryEnqueueCell(world, pos) ? 1 : 0;
     break;
   }
 }
@@ -130,14 +113,7 @@ void ScanColumn(UWorld &world, glm::ivec3 column_base, int max_enqueue,
 
 void EnqueueFluidFrontierAt(UWorld &world, glm::ivec3 block_pos)
 {
-  TryEnqueueCell(world, block_pos);
-  static constexpr std::array<glm::ivec3, 6> kDirs = {
-      glm::ivec3(0, 1, 0),  glm::ivec3(-1, 0, 0), glm::ivec3(1, 0, 0),
-      glm::ivec3(0, 0, -1), glm::ivec3(0, 0, 1),  glm::ivec3(0, -1, 0)};
-  for (const glm::ivec3 &offset : kDirs)
-  {
-    TryEnqueueCell(world, block_pos + offset);
-  }
+  EnqueueLocalFrontier(world, block_pos, 1 + static_cast<int>(kNeighbors.size()));
 }
 
 void ScanChunkFluidFrontier(UWorld &world, glm::ivec3 chunk_coord,

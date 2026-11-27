@@ -75,6 +75,8 @@ public:
 
   void TickAsyncChunkSystems(UWorld &world);
   void TickMeshEmerge(UWorld &world);
+  void QueueLoadedTerrainPhysics(UWorld &world, glm::ivec3 column,
+                                 int highest_disk_cy);
   void QuiesceBackgroundWork(UWorld &world,
                              std::chrono::milliseconds async_io_timeout =
                                  std::chrono::milliseconds(2000));

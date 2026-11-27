@@ -46,7 +46,7 @@ bool ClassifyLiquid(const UBlockRegistry &registry, BlockId id, bool &is_water,
 }
 
 /// Air cell between water and lava → stone (classic contact).
-bool TryWaterMeetsLavaAtAir(UBlockWorld &block_world,
+bool TryWaterMeetsLavaAtAir(const UBlockWorld &block_world,
                             const UBlockRegistry &registry,
                             glm::ivec3 contact_pos, MaterialReactionResult &out)
 {
@@ -84,7 +84,7 @@ bool TryWaterMeetsLavaAtAir(UBlockWorld &block_world,
 }
 
 /// Direct water|lava adjacency: solidify the lava cell (stops dual-front spread).
-bool TryWaterTouchesLava(UBlockWorld &block_world, const UBlockRegistry &registry,
+bool TryWaterTouchesLava(const UBlockWorld &block_world, const UBlockRegistry &registry,
                          glm::ivec3 water_pos, glm::ivec3 lava_pos,
                          MaterialReactionResult &out)
 {
@@ -143,6 +143,26 @@ bool TryFireSpread(UBlockWorld &block_world, const UBlockRegistry &registry,
 }
 
 } // namespace
+
+bool UMaterialReactionRules::HasLiquidContact(const UBlockWorld &block_world,
+                                              const UBlockRegistry &registry,
+                                              glm::ivec3 liquid_pos)
+{
+  bool water = false;
+  bool lava = false;
+  if (!ClassifyLiquid(registry, block_world.GetBlock(liquid_pos), water, lava))
+    return false;
+  for (const auto offset : kNeighborOffsets)
+  {
+    const auto other = liquid_pos + offset;
+    MaterialReactionResult candidate;
+    if (TryWaterTouchesLava(block_world, registry, water ? liquid_pos : other,
+                            lava ? liquid_pos : other, candidate) ||
+        TryWaterMeetsLavaAtAir(block_world, registry, other, candidate))
+      return true;
+  }
+  return false;
+}
 
 std::vector<MaterialReactionResult>
 UMaterialReactionRules::EvaluateNeighbors(UBlockWorld &block_world,
