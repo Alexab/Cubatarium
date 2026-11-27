@@ -3002,8 +3002,6 @@ void UWorld::RetirePendingLightBeforeMesh(glm::ivec2 ground_xz)
   const bool visual_state_changed = StickyRemeshAfterLight.erase(ground_xz) > 0 || retired;
   if (Persistence)
   {
-    Persistence->ClearDeferredFarRelightColumn(
-        ground_xz, "pending_light_before_mesh_cleared");
     Persistence->ClearVisibleFirstMeshRelightIfNotQueued(
         glm::ivec2(ground_xz.x * CHUNK_SIZE, ground_xz.y * CHUNK_SIZE));
   }

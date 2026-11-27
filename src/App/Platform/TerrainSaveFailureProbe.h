@@ -1529,6 +1529,71 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           {"cleared_at_world_replacement", replaced_deferred}};
       require(oldest_served && outer_retained && replaced_deferred,
               "deferred service honors local aging and retires the old world backlog");
+
+      world.SetSpawnPoint({8, -40, 8});
+      bool independent_bands_preserved = true;
+      for (const bool through_fifo : {false, true})
+      {
+        const glm::ivec2 separate(through_fifo ? 6 : -6, -3);
+        const glm::ivec2 exact_key = separate * CHUNK_SIZE;
+        const glm::ivec3 ground(separate.x, 0, separate.y);
+        world.BlockWorld.SetBlock({exact_key.x + 8, -40, exact_key.y + 8}, 8);
+        world.BlockWorld.SetBlock({exact_key.x + 8, 24, exact_key.y + 8}, 8);
+        fifo.TrimFarRelightFifoFarthest({0, 0, 0}, 96);
+        for (int cx = 40; cx < 56; ++cx)
+          fifo.EnqueueTerrainColumnRelight(cx * CHUNK_SIZE, 0, false, -48, -33, "independent_band_pressure");
+        fifo.EnqueueBoundaryDependencyRelight(world, exact_key.x, exact_key.y, 16, 31);
+        const auto deferred = fifo.GetTerrainColumnRelightQueueInfo(exact_key);
+        const bool older_distinct_band = deferred.deferred_far && !deferred.in_deque &&
+            deferred.boundary_dependency && deferred.min_world_y == 16 && deferred.max_world_y == 31;
+        for (int cx = 40; cx < 56; ++cx)
+          fifo.CancelTerrainColumnRelight({cx * CHUNK_SIZE, 0});
+
+        world.NotePendingLightBeforeMesh(ground, -48, -33, "independent_low_band");
+        const bool lower_pending = world.IsPendingLightBeforeMesh(separate);
+        if (through_fifo)
+        {
+          fifo.EnqueueTerrainColumnRelight(exact_key.x, exact_key.y, false, -48, -33, "independent_fifo_band");
+          for (int pass = 0; pass < 8 && !world.HasCurrentColumnLightCoverage(separate, -48, -33); ++pass)
+            capture_once();
+        }
+        else
+        {
+          world.GetLightingPipeline().RelightChunk(world.BlockWorld, *world.BlockRegistry,
+                                                   {separate.x, -3, separate.y}, true, true);
+        }
+        const bool lower_certified = world.HasCurrentColumnLightCoverage(separate, -48, -33);
+        const bool upper_still_unproven = !world.HasCurrentColumnLightCoverage(separate, 16, 31);
+        const bool lower_retired = world.ClearPendingLightBeforeMesh(separate) &&
+            !world.IsPendingLightBeforeMesh(separate) && world.PendingLightRepairScan.empty();
+        const auto retained = fifo.GetTerrainColumnRelightQueueInfo(exact_key);
+        const bool upper_preserved = retained.deferred_far && !retained.in_deque &&
+            retained.min_world_y == 16 && retained.max_world_y == 31;
+
+        const int resumed = fifo.AdmitDeferredFarRelightColumns(world, ground, 4);
+        const auto successor = fifo.GetTerrainColumnRelightQueueInfo(exact_key);
+        const bool successor_exact = resumed == 1 && successor.in_deque && !successor.deferred_far &&
+            successor.boundary_dependency && successor.min_world_y == 16 && successor.max_world_y == 31;
+        for (int pass = 0; pass < 8 && successor_exact && !world.HasCurrentColumnLightCoverage(separate, 16, 31); ++pass)
+          capture_once();
+        const bool upper_certified = world.HasCurrentColumnLightCoverage(separate, 16, 31);
+        world.ClearPendingLightBeforeMesh(separate);
+        const auto finished = fifo.GetTerrainColumnRelightQueueInfo(exact_key);
+        const bool owners_retired = !finished.keyed && !finished.deferred_far && !finished.boundary_dependency &&
+            !world.IsPendingLightBeforeMesh(separate) && world.PendingLightRepairScan.empty();
+        report["relight_independent_bands"].push_back({{"through_fifo", through_fifo},
+            {"upper_deferred_before_low", older_distinct_band}, {"lower_pending", lower_pending},
+            {"lower_certified", lower_certified}, {"lower_retired", lower_retired},
+            {"upper_still_unproven", upper_still_unproven}, {"upper_preserved", upper_preserved},
+            {"upper_boundary_retained", retained.boundary_dependency}, {"upper_successor_exact", successor_exact},
+            {"upper_certified", upper_certified}, {"owners_retired", owners_retired}});
+        independent_bands_preserved = independent_bands_preserved && older_distinct_band && lower_pending &&
+            lower_certified && upper_still_unproven && lower_retired && upper_preserved &&
+            retained.boundary_dependency && successor_exact && upper_certified && owners_retired;
+        fifo.CancelTerrainColumnRelight(exact_key);
+      }
+      require(independent_bands_preserved,
+              "finishing a lower light range preserves the independent upper boundary request");
     });
     RunTerrainProbePhase([&] {
       struct RestoreDeadline

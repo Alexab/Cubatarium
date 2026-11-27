@@ -1399,7 +1399,8 @@ public:
   void EnqueueVoidDarkColumnRelightNote(glm::ivec2 col_xz);
   /// Reconcile only physically proven sections; true when no work remains.
   bool ClearPendingLightBeforeMesh(glm::ivec2 ground_xz);
-  /// Explicit cancellation when the column is unloaded, never a completion.
+  /// Retire the mesh-gating range after settlement or column retirement.
+  /// Persistence owns cancellation of separately scheduled bands on unload.
   void RetirePendingLightBeforeMesh(glm::ivec2 ground_xz);
   /// Current geometry proof only. Does not attest physical-light readiness.
   bool HasCurrentNoSurfaceProof(glm::ivec3 coord) const;

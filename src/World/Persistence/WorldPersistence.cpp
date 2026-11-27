@@ -3541,6 +3541,14 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
     bool exact_first_mesh_band = false;
     const bool exact_boundary_dependency_band =
         PendingBoundaryDependencyRelightKeys.count(col) != 0;
+    const auto retire_boundary_capture = [&]()
+    {
+      // A different band's capture can leave the deferred exact request live.
+      if (exact_boundary_dependency_band &&
+          DeferredFarRelightColumns.count(ground_xz) == 0 &&
+          PendingTerrainColumnRelightKeys.count(col) == 0)
+        PendingBoundaryDependencyRelightKeys.erase(col);
+    };
     int retained_band_min = -1;
     int retained_band_max = -1;
     if (async_bg)
@@ -3665,7 +3673,7 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
         PendingTerrainColumnRelightKeys.erase(col);
         PendingVisibleDrawGateRelightYBands.erase(col);
         PendingVisibleFirstMeshRelightYBands.erase(col);
-        PendingBoundaryDependencyRelightKeys.erase(col);
+        retire_boundary_capture();
         DeferredVisibleDrawGateRelightYBands.erase(col);
         return skipped_inflight < std::max(8, max_bg_columns * 4);
       }
@@ -3887,19 +3895,12 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
           exact_draw_gate_band,
           exact_boundary_dependency_band ? "boundary_dependency"
                                          : "streaming_fifo");
-      if (exact_boundary_dependency_band)
-      {
-        PendingBoundaryDependencyRelightKeys.erase(col);
-      }
     }
     else
     {
       world.RelightTerrainColumn(col.x, col.y, relight_min, relight_max, false);
-      if (exact_boundary_dependency_band)
-      {
-        PendingBoundaryDependencyRelightKeys.erase(col);
-      }
     }
+    retire_boundary_capture();
     if (finalize_gate)
     {
       // Only unfinished light work can benefit from this short retry delay.
