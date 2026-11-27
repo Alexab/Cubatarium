@@ -149,6 +149,10 @@ public:
   {
     return ResidentColumnTerrainCounts.size();
   }
+  size_t GetResidentGeometryColumnCount() const
+  {
+    return ResidentColumnChunkCounts.size();
+  }
   bool HasResidentTerrainColumn(glm::ivec3 column) const
   {
     return ResidentColumnTerrainCounts.count({column.x, 0, column.z}) != 0;

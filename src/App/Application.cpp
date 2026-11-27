@@ -948,6 +948,8 @@ void UApplication::EnterGameAfterWorldChange()
   if (World)
   {
     World->SetEnterSessionPhase(EnterSessionPhase::Done);
+    // Capture the terrain baseline before the first gameplay stream update.
+    LogWorldLoadDiag("streaming_handoff", *World);
   }
   EnterInGameInputState();
 }

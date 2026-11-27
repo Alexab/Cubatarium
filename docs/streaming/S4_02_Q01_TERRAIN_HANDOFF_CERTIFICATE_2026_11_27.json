@@ -1,0 +1,233 @@
+{
+  "schema": "cubatarium.s4.02.q01.terrain_handoff.v1",
+  "date": "2026-11-27",
+  "status": "SCOPED_Q01_L2_TERRAIN_HANDOFF_PASS_Q01_L2_OPEN",
+  "scope": "Native Release startup on independent byte-identical copies of saved World_261. The normal load visited 121 spatial positions and owned 109 terrain columns at cooperative completion in both modes. Flat entered gameplay with 109 columns. Full reached 185 during application GPU warmup and entered gameplay with that count. The admission threshold sampled at the transition was 458 in Flat and 514 in Full.",
+  "measurement_boundary": "Application enters InGame and sets EnterSessionPhase::Done. The next statement records existing terrain before gameplay input and the first gameplay streaming update. The count is the distinct XZ terrain owner count including decoded geometry-free AIR. Geometry columns and allocated sections are separate counters. The legacy chunks field is zero when its full-world scan is skipped.",
+  "remaining": "Bound the additional enter-warmup terrain producers across supported load and generation profiles and compose the resident total with live relight and record-only owners, disk index and registry during travel. Check downstream block event eviction, concurrent allocations and the original workload matrix. The two observations and momentary admission thresholds do not establish a whole-world cap. S4.02 remains open at 23 of 42 packages.",
+  "source_world_unchanged": true,
+  "source": {
+    "application_handoff": "src/App/Application.cpp",
+    "load_and_handoff_counters": "src/World/Core/WorldLoadDiagnostics.cpp",
+    "physical_residency": "src/World/Chunks/ChunkManager.h",
+    "admission_threshold": "src/World/Chunks/ChunkStreamer.cpp"
+  },
+  "profiles": {
+    "flat": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "UNTESTED",
+      "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "spatial_load": {
+        "columns_visited": 121,
+        "columns_planned": 121,
+        "legacy_files_read": 0,
+        "generated_columns": 0,
+        "log": "build/desktop-msvc/s4-q01-terrain-handoff-flat/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-183517.22144",
+        "line": 261
+      },
+      "checkpoints": {
+        "metadata": {
+          "resident_terrain_columns": 0,
+          "resident_geometry_columns": 0,
+          "resident_sections": 0,
+          "log": "build/desktop-msvc/s4-q01-terrain-handoff-flat/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-183517.22144",
+          "line": 16
+        },
+        "spatial_chunks": {
+          "resident_terrain_columns": 0,
+          "resident_geometry_columns": 0,
+          "resident_sections": 0,
+          "log": "build/desktop-msvc/s4-q01-terrain-handoff-flat/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-183517.22144",
+          "line": 25
+        },
+        "relight_columns": {
+          "resident_terrain_columns": 109,
+          "resident_geometry_columns": 109,
+          "resident_sections": 981,
+          "log": "build/desktop-msvc/s4-q01-terrain-handoff-flat/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-183517.22144",
+          "line": 260
+        },
+        "prepare_view": {
+          "resident_terrain_columns": 109,
+          "resident_geometry_columns": 109,
+          "resident_sections": 981,
+          "log": "build/desktop-msvc/s4-q01-terrain-handoff-flat/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-183517.22144",
+          "line": 272
+        },
+        "done": {
+          "resident_terrain_columns": 109,
+          "resident_geometry_columns": 109,
+          "resident_sections": 981,
+          "log": "build/desktop-msvc/s4-q01-terrain-handoff-flat/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-183517.22144",
+          "line": 390
+        },
+        "enter_game_after_world_change": {
+          "resident_terrain_columns": 109,
+          "resident_geometry_columns": 109,
+          "resident_sections": 981,
+          "log": "build/desktop-msvc/s4-q01-terrain-handoff-flat/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-183517.22144",
+          "line": 396
+        },
+        "streaming_handoff": {
+          "resident_terrain_columns": 109,
+          "resident_geometry_columns": 109,
+          "resident_sections": 981,
+          "enter_session_active": 0,
+          "enter_lit_gate_active": 0,
+          "streaming_enabled": 1,
+          "terrain_column_admission_limit": 458,
+          "world_scan_skipped": 1,
+          "chunks": 0,
+          "log": "build/desktop-msvc/s4-q01-terrain-handoff-flat/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-183517.22144",
+          "line": 397
+        }
+      }
+    },
+    "full": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "UNTESTED",
+      "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "spatial_load": {
+        "columns_visited": 121,
+        "columns_planned": 121,
+        "legacy_files_read": 0,
+        "generated_columns": 0,
+        "log": "build/desktop-msvc/s4-q01-terrain-handoff-full/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-183618.10368",
+        "line": 479
+      },
+      "checkpoints": {
+        "metadata": {
+          "resident_terrain_columns": 0,
+          "resident_geometry_columns": 0,
+          "resident_sections": 0,
+          "log": "build/desktop-msvc/s4-q01-terrain-handoff-full/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-183618.10368",
+          "line": 16
+        },
+        "spatial_chunks": {
+          "resident_terrain_columns": 0,
+          "resident_geometry_columns": 0,
+          "resident_sections": 0,
+          "log": "build/desktop-msvc/s4-q01-terrain-handoff-full/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-183618.10368",
+          "line": 25
+        },
+        "relight_columns": {
+          "resident_terrain_columns": 109,
+          "resident_geometry_columns": 109,
+          "resident_sections": 981,
+          "log": "build/desktop-msvc/s4-q01-terrain-handoff-full/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-183618.10368",
+          "line": 478
+        },
+        "prepare_view": {
+          "resident_terrain_columns": 109,
+          "resident_geometry_columns": 109,
+          "resident_sections": 981,
+          "log": "build/desktop-msvc/s4-q01-terrain-handoff-full/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-183618.10368",
+          "line": 2264
+        },
+        "done": {
+          "resident_terrain_columns": 109,
+          "resident_geometry_columns": 109,
+          "resident_sections": 981,
+          "log": "build/desktop-msvc/s4-q01-terrain-handoff-full/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-183618.10368",
+          "line": 4165
+        },
+        "enter_game_after_world_change": {
+          "resident_terrain_columns": 185,
+          "resident_geometry_columns": 185,
+          "resident_sections": 1546,
+          "log": "build/desktop-msvc/s4-q01-terrain-handoff-full/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-183618.10368",
+          "line": 51531
+        },
+        "streaming_handoff": {
+          "resident_terrain_columns": 185,
+          "resident_geometry_columns": 185,
+          "resident_sections": 1546,
+          "enter_session_active": 0,
+          "enter_lit_gate_active": 0,
+          "streaming_enabled": 1,
+          "terrain_column_admission_limit": 514,
+          "world_scan_skipped": 1,
+          "chunks": 0,
+          "log": "build/desktop-msvc/s4-q01-terrain-handoff-full/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-183618.10368",
+          "line": 51532
+        },
+        "gpu_warmup_first_draw": {
+          "resident_terrain_columns": 125,
+          "resident_geometry_columns": 125,
+          "resident_sections": 1057,
+          "log": "build/desktop-msvc/s4-q01-terrain-handoff-full/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-183618.10368",
+          "line": 6206
+        },
+        "gpu_warmup_last_draw": {
+          "resident_terrain_columns": 185,
+          "resident_geometry_columns": 185,
+          "resident_sections": 1546,
+          "log": "build/desktop-msvc/s4-q01-terrain-handoff-full/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-183618.10368",
+          "line": 51523
+        }
+      }
+    }
+  },
+  "release_tests": [
+    "terrain_column_util_test",
+    "chunk_streamer_committed_column_test",
+    "negative_height_storage_test",
+    "known_air_terrain_slice_policy_test",
+    "decor_mesh_integration_test"
+  ],
+  "config_sha256_restored": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "build": {
+    "config": "Release",
+    "command": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "Cubatarium",
+      "--parallel",
+      "8"
+    ],
+    "git_sha": "386b6cdf91d1657556dd73d6d29b59f752125a3f",
+    "exe_sha256": "3edcc411dcf9ffec0a0f8ce49a134ac97f440b5dcc26c1cb568217dbf305ccac"
+  },
+  "source_sha256": "ee89549d68554e42b25ef76aa85adf4aeb5b6a7904b5fe770be53c27344a67aa",
+  "artifacts_sha256": {
+    "build/desktop-msvc/s4-q01-terrain-handoff-release.log": "de0a634abde4ce8fb806833b3c988af36b98b384e009c7f309cb9ab5e28addde",
+    "build/desktop-msvc/s4-q01-terrain-handoff-flat/route.json": "28d9a6e49228c058fe0aba8732e274edddfe886fc503526f094785f0fe64d3e0",
+    "build/desktop-msvc/s4-q01-terrain-handoff-flat/smoke-verdict.json": "4a2e726fde7c73cadae4e710049db31ccc358c7160bf9a4885780fcda1b45461",
+    "build/desktop-msvc/s4-q01-terrain-handoff-flat/flight_sim_report.json": "10a104894ae35e390693bd0ad8a73e05e55e7ea1787f85aa8e0264350b5935f5",
+    "build/desktop-msvc/s4-q01-terrain-handoff-flat/desktop-normal-shutdown.json": "669d8c7bce44489d142391a0ec6946807420791e5c69b3f8b1f043b39400690b",
+    "build/desktop-msvc/s4-q01-terrain-handoff-flat/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q01-terrain-handoff-flat/legacy-gates.json": "d6a8521f7df023e2cf5488ee8161e971a30aeac26ead3a2b64e6f02982318c92",
+    "build/desktop-msvc/s4-q01-terrain-handoff-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q01-terrain-handoff-flat.log": "5e5896fc8601dbaa66ea90e1ff108aa525e42f9dfd930ed169d16ec41f4d77d1",
+    "build/desktop-msvc/s4-q01-terrain-handoff-flat/terrain-save-probe/report.json": "ba8cf442c8c481836b201c889c20e733258f171fa0aff9188a05f6409d323530",
+    "build/desktop-msvc/s4-q01-terrain-handoff-flat/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-183517.22144": "9e0721f3c1817d4c3be020502ba462da3bb7ba88b2427612c28de07c6606d09f",
+    "build/desktop-msvc/s4-q01-terrain-handoff-full/route.json": "d85518028abcdc4c90ce27ec2d373a24c63a0643d8969e4abf8fc4543d8cfc44",
+    "build/desktop-msvc/s4-q01-terrain-handoff-full/smoke-verdict.json": "5942cf9081f12a948256b4b3680a30fed04caf17b48e45a8c2283c483efccf9b",
+    "build/desktop-msvc/s4-q01-terrain-handoff-full/flight_sim_report.json": "ce80b2bd86a77166a0a45b4c91b26c1acebae7ea67f14c3cc871f93c29d87355",
+    "build/desktop-msvc/s4-q01-terrain-handoff-full/desktop-normal-shutdown.json": "9586291b22e7fede1b5ce566563ab4194018482e0a735631c89f347c7cbdda1f",
+    "build/desktop-msvc/s4-q01-terrain-handoff-full/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q01-terrain-handoff-full/legacy-gates.json": "2561abc845cb7bf8ff7f7cddbedb9abc892ed952866a69546acf1551a9940d2d",
+    "build/desktop-msvc/s4-q01-terrain-handoff-full-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q01-terrain-handoff-full.log": "fd85b2d002cd6ae55502b28f5f8e94f330d952f20b33ccfac0458bd021edbedc",
+    "build/desktop-msvc/s4-q01-terrain-handoff-full/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261127-183618.10368": "0a4048082927918145641a51a65503fdd12f1cafd61157ad8742e426d468c753",
+    "build/desktop-msvc/s4-q01-terrain-handoff-ctest.log": "eaae4a7072fb6e0331fcb783fdd66cf473c18bfd6b7cf5e4b9f7e7b178a46c1b",
+    "build/desktop-msvc/s4-q01-terrain-handoff-test-build.log": "1cdd4ce906bc58b2807dcfc70718805b7edf3618ec99c904f417f72e03975beb",
+    "build/desktop-msvc/s4-q01-terrain-handoff-provenance.json": "86db700e88d07d91c4d5b959fd6e0f9b6dd1198c7bdd2066f6a6c25fa475c32d"
+  }
+}

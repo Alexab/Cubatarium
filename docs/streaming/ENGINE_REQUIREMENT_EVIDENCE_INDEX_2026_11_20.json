@@ -3820,11 +3820,18 @@
       "receipt": "build/desktop-msvc/s4-q01-fluid-lifecycle-acceptance.json",
       "scope": "A repeated terrain arrival coalesces into the started section record and runs the changed prefix after the original suffix. A read veto preserves the exact cursor. Successful unload removes it, then normal disk reload starts at zero under a new section incarnation. When the existing idle gate grants both lanes a budget, the production drain carries a deferred far turn across full queues and returns priority to near when far submits work or finishes. Both the normal and fixed-priority controls run the same bounded production drain with actual saved sections and actual block physics at the admission boundary.",
       "remaining": "Promotion from an actively rendering near backlog is still governed by the existing idle policy. Whole-workload motion/render budgets, downstream block queue eviction, and streaming handoff residency, allocation ceilings, relight, record-only owners, disk index and registry remain open. Original S0-S6 acceptance stays at 23 of 42 packages."
+    },
+    {
+      "id": "S4.02.LIMIT.Q01.L2.TERRAIN_HANDOFF",
+      "status": "SCOPED_Q01_L2_TERRAIN_HANDOFF_PASS_Q01_L2_OPEN",
+      "certificate": "S4_02_Q01_TERRAIN_HANDOFF_CERTIFICATE_2026_11_27.json",
+      "scope": "The native World_261 Flat and Full runs both leave cooperative loading with 109 resident XZ columns. On application handoff before the gameplay streaming update Flat has 109 and Full has 185 after GPU warmup. The recorded thresholds at handoff are 458 and 514. The diagnostic reads physical terrain owners, including geometry-free AIR, with separate geometry-column and section counters.",
+      "remaining": "Bound the additional entry-warmup producers across supported profiles and compose the count with relight, record-only owners, disk index, registry and concurrent allocations under travel. The observed thresholds do not bound every producer. Block event eviction and full workload acceptance remain open."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2 и LIMIT-C1.Q10. Замерить исходное число резидентных колонок на переходе к активному стримингу. Зафиксировать пределы очередей освещения, записей без геометрии, дискового индекса и реестра. Проверить вытеснение событий физики блоков. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L2 и LIMIT-C1.Q10. На World_261 замерены 109 колонок в Flat и 185 в Full на переходе к активному стримингу. Учесть дополнительные колонки от прогрева Full в расчёте пределов. Зафиксировать пределы очередей освещения, записей без геометрии, дискового индекса и реестра. Проверить вытеснение событий физики блоков. Закрыто 23 из 42 пакетов."
 }

@@ -6,6 +6,7 @@
 #include "World/Core/BlockWorld.h"
 #include "World/Core/World.h"
 #include "World/Mesh/WorldMeshService.h"
+#include "World/Streaming/WorldStreaming.h"
 
 #include <iostream>
 #include <sstream>
@@ -39,6 +40,7 @@ std::string FormatWorldLoadDiagLine(const std::string &phase, const UWorld &worl
                                     const std::optional<glm::vec3> &camera_pos)
 {
   const UWorldMeshService &mesh = world.GetMeshService();
+  const UChunkManager &chunks = world.GetBlockWorld().GetChunkManager();
   // Skip full-world scans on save/shutdown — CountNonAir (and even chunk
   // iteration under worker contention) can stall and look like a hang.
   const bool skip_world_scan =
@@ -46,7 +48,7 @@ std::string FormatWorldLoadDiagLine(const std::string &phase, const UWorld &worl
       phase == "save_chunks" || phase == "save_metadata" || phase == "done" ||
       phase == "init" || phase == "prepare_enter" || phase == "prepare_view" ||
       phase == "finalize_world" || phase == "mesh_warmup" ||
-      phase == "post_load_analysis";
+      phase == "post_load_analysis" || phase == "streaming_handoff";
   std::ostringstream out;
   out << "[WorldLoad] phase=" << phase
       << " chunks="
@@ -63,10 +65,25 @@ std::string FormatWorldLoadDiagLine(const std::string &phase, const UWorld &worl
                  mesh.GetCache().GetGreedyTransparentRefs().size()))
       << " greedy_vertices="
       << (skip_world_scan ? 0 : mesh.GetGreedyVertexCount())
-      << " flat_rebuild_ms=" << mesh.GetLastFlatRebuildMs();
+      << " flat_rebuild_ms=" << mesh.GetLastFlatRebuildMs()
+      << " resident_terrain_columns=" << chunks.GetResidentTerrainColumnCount()
+      << " resident_geometry_columns=" << chunks.GetResidentGeometryColumnCount()
+      << " resident_sections=" << chunks.GetResidentChunkCount();
   if (skip_world_scan)
   {
     out << " world_scan_skipped=1";
+  }
+  if (phase == "streaming_handoff")
+  {
+    out << " enter_session_active=" << world.IsEnterSessionActive()
+        << " enter_lit_gate_active=" << world.IsEnterLitGateActive()
+        << " streaming_enabled=" << world.IsStreamingEnabled();
+    const UWorldStreaming *streaming = world.GetStreamingService();
+    if (const auto *streamer = streaming ? streaming->GetStreamer() : nullptr)
+    {
+      out << " terrain_column_admission_limit="
+          << streamer->GetTerrainColumnAdmissionLimit();
+    }
   }
   if (camera_pos)
   {
