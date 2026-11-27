@@ -13,7 +13,9 @@
 #include <cstdlib>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <thread>
+#include <type_traits>
 
 namespace cutum
 {
@@ -34,6 +36,36 @@ struct RelightWorkSlotGuard
     if (held) UPipelineAdmission::Get().ReleaseWorkSlot();
   }
 };
+
+void ReleaseRelightSnapshot(std::optional<UChunkRelightSnapshot> &snapshot,
+                            const RelightComputeResult &result)
+{
+  static const bool trace =
+      IsEnvironmentFlagEnabledUncached("CUBATARIUM_ASYNC_RELIGHT_STORAGE_DIAGNOSTICS");
+  NameStorageEnvelope captured;
+  if (trace)
+  {
+    captured = snapshot->InspectBackingStorage();
+    CubatariumLogInfo("AsyncRelightStorage", "computed");
+  }
+  snapshot.reset();
+  if (!trace)
+    return;
+  CubatariumLogInfo("AsyncRelightStorage", "before publish");
+  StlSourceStorage output;
+  result.AddBackingStorage(output);
+  for (const auto &chunk : result.chunks)
+    if (chunk.padded_light)
+      output.SharedObject<SectionLightVolume>();
+  if (result.content_certificate)
+    result.content_certificate->AddStorage(output);
+  CubatariumLogInfo("AsyncRelightStorage",
+                   "job=" + std::to_string(result.job_id) +
+                       " epoch=" + std::to_string(result.submitEpoch) +
+                       " snapshot_bytes=" + std::to_string(captured.requested) +
+                       " result_bytes=" + std::to_string(output.bytes.requested) +
+                       " supported=" + std::to_string(captured.supported && output.bytes.supported));
+}
 } // namespace
 
 UAsyncRelightBuilder::UAsyncRelightBuilder(std::size_t thread_count)
@@ -77,22 +109,18 @@ void UAsyncRelightBuilder::Enqueue(UChunkRelightSnapshot snapshot,
     RetryObligations[job_id] = {submit_epoch, std::move(retry)};
   }
 
-  auto catalogKeep = registry.GetDefinitionsCatalogSnapshot();
-  snapshot.SetInputCatalog(catalogKeep);
+  snapshot.SetInputCatalog(registry.GetDefinitionsCatalogSnapshot());
 
-  if (!Pool.TryEnqueue([this, snapshot = std::move(snapshot), registryPtr = &registry,
-                catalogKeep = std::move(catalogKeep), job_id,
+  if (!Pool.TryEnqueue([this, snapshot = std::optional{std::move(snapshot)}, registryPtr = &registry,
+                job_id,
                 submit_epoch, work_slot = std::move(work_slot)]() mutable
                {
                  // Compute uses the pinned immutable material catalog throughout
                  // the flood; the registry is only a fallback for legacy callers.
-                 RelightComputeResult result = snapshot.Compute(*registryPtr);
+                 RelightComputeResult result = snapshot->Compute(*registryPtr);
                  result.job_id = job_id;
                  result.submitEpoch = submit_epoch;
-                 result.work_token = snapshot.GetWorkToken();
-                 result.work_token.world_epoch = submit_epoch;
-                 result.dependency_stamp = snapshot.GetDependencyStamp();
-                 result.input_catalog = std::move(catalogKeep);
+                 ReleaseRelightSnapshot(snapshot, result);
                  RelightComputeResult dropped;
                  if (Completed.PushDropOldest(std::move(result), &dropped))
                  {
@@ -203,13 +231,12 @@ AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueJob(
     RetryObligations[job_id] = {submit_epoch, spec};
   }
 
-  auto catalogKeep = registry.GetDefinitionsCatalogSnapshot();
-  snapshot.SetInputCatalog(catalogKeep);
+  snapshot.SetInputCatalog(registry.GetDefinitionsCatalogSnapshot());
 
   const auto submit_started = std::chrono::steady_clock::now();
   if (!Pool.TryEnqueue(
-      [this, snapshot = std::move(snapshot), registry = &registry,
-       catalogKeep = std::move(catalogKeep), job_id, submit_epoch,
+      [this, snapshot = std::optional{std::move(snapshot)}, registry = &registry,
+       job_id, submit_epoch,
        work_slot = std::move(work_slot), audit_relight, captured_full_n,
        captured_neighbor_light_n, captured_geometry_halo_n,
        captured_sky_context_n, sky_context_capture_ms]() mutable
@@ -221,11 +248,14 @@ AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueJob(
           CubatariumLogInfo("RelightAudit",
                             "worker_start job=" + std::to_string(job_id));
         }
-        RelightComputeResult result = snapshot.Compute(*registry);
+        RelightComputeResult result = snapshot->Compute(*registry);
         const double compute_ms =
             std::chrono::duration<double, std::milli>(
                 std::chrono::steady_clock::now() - compute_started)
                 .count();
+        result.job_id = job_id;
+        result.submitEpoch = submit_epoch;
+        ReleaseRelightSnapshot(snapshot, result);
         if (audit_relight)
         {
           CubatariumLogInfo(
@@ -271,12 +301,6 @@ AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueJob(
                 break;
             }
         }
-        result.job_id = job_id;
-        result.submitEpoch = submit_epoch;
-        result.work_token = snapshot.GetWorkToken();
-        result.work_token.world_epoch = submit_epoch;
-        result.dependency_stamp = snapshot.GetDependencyStamp();
-        result.input_catalog = std::move(catalogKeep);
         RelightComputeResult dropped;
         if (Completed.PushDropOldest(std::move(result), &dropped))
         {
@@ -320,18 +344,20 @@ UAsyncRelightBuilder::DrainCompleted(int max_per_frame)
   std::vector<RelightComputeResult> drained =
       Completed.DrainUpTo(static_cast<std::size_t>(max_per_frame));
   const uint64_t current_epoch = Epoch.load(std::memory_order_acquire);
-  std::vector<RelightComputeResult> accepted;
-  accepted.reserve(drained.size());
+  // The queue reserves this batch before removing any entry. Reuse it so a
+  // second allocation cannot lose delivery after the entries leave the ring.
+  static_assert(std::is_nothrow_move_assignable_v<RelightComputeResult>);
+  auto kept_end = drained.end();
   {
     std::lock_guard<std::mutex> lock(InFlightMutex);
-    for (RelightComputeResult &result : drained)
+    kept_end = std::remove_if(drained.begin(), drained.end(), [&](const RelightComputeResult &result)
     {
       if (result.submitEpoch != current_epoch)
       {
         DiscardedLate.fetch_add(1, std::memory_order_relaxed);
         // Cancel already transferred this obligation. A late completion must
         // neither duplicate it nor erase a successor reusing the same ID.
-        continue;
+        return true;
       }
       const auto submitted = InFlight.find(result.job_id);
       if (submitted != InFlight.end() && result.inputs_complete &&
@@ -345,10 +371,11 @@ UAsyncRelightBuilder::DrainCompleted(int max_per_frame)
       }
       InFlight.erase(result.job_id);
       RetryObligations.erase(result.job_id);
-      accepted.push_back(std::move(result));
-    }
+      return false;
+    });
   }
-  return accepted;
+  drained.erase(kept_end, drained.end());
+  return drained;
 }
 
 bool UAsyncRelightBuilder::HasPendingWork() const

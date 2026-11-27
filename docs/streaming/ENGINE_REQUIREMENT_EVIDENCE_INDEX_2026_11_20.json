@@ -3995,11 +3995,18 @@
       "certificate": "S4_02_Q08_RECYCLED_CHUNK_STORAGE_CERTIFICATE_2026_11_28.json",
       "scope": "Release controls reproduce retained fields in pooled geometry and surplus entries after a lowered cap. Geometry recycling detaches the old field and adapts the current field on readmission. Independent readers retain their bytes. The 4 to 1 to 0 to 1 limit control passes. In a signed case one retirement drops a 5040-byte field and 8016 padded bytes while other sections retain their shared proof. All 41 Release tests pass. Flat verifies the revised allocator graph and cold fluid reload. Full observes up to 53 pooled geometry objects and zero pooled fields in 11 samples across eight focus columns. The 19-chunk route, 24 inspection captures and normal shutdown pass.",
       "remaining": "Compose active and asynchronous relight, escaped resources, persistence and generation payloads and platform/driver allocator peaks. Preserve complete native, visual, wet, backend, performance and memory acceptance."
+    },
+    {
+      "id": "S4.02.LIMIT.Q08.ASYNC_RELIGHT_STORAGE",
+      "status": "SCOPED_Q08_ASYNC_RELIGHT_STORAGE",
+      "certificate": "S4_02_Q08_ASYNC_RELIGHT_STORAGE_CERTIFICATE_2026_11_28.json",
+      "scope": "Both async submission paths release 480480 bytes of signed fixture snapshot backing before result publication. The isolated controlled first allocation refusal preserves the ready batch and exact obligation. The former second allocation refusal loses delivery. The revised drain allocates one buffer, filters stale epochs in its own backing and delivers the current result after retry. Ordinary observed live allocations return to zero. All 42 Release tests pass, including decor and queue lifecycle. Full records 2236 publications, with sampled per-job maxima of 1753250 snapshot bytes and 183892 result bytes. Flat verifies fluid persistence. Full verifies both inspections, the 19-chunk route and normal retirement without relocation.",
+      "remaining": "Compose queued and running captures, worker scratch, completion ring resizing, returned batches and retry backing with persistent world, generation, I/O and platform memory. Preserve the original native, visual, wet, backend, performance and memory matrix."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Выгрузка сразу освобождает поля света без внешних владельцев, а лимит пула геометрии действует и при снижении. Для снимков, активных и переданных результатов ограничить пиковые ёмкости между выборками и связать их с одновременными байтами ввода-вывода, генерации и платформы. Исходная матрица visual/wet/cave, backend, performance, memory и native остаётся в полном объёме. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Оба асинхронных пути освобождают снимок до публикации, а выдача использует один буфер и сохраняет повторяемость при отказе выделения. Далее связать одновременные владения в очереди, у работников, в кольце, при изменении его ёмкости и у получателя с памятью мира, генерации, ввода-вывода и платформы. Исходная матрица visual/wet/cave, backend, performance, memory и native остаётся в полном объёме. Закрыто 23 из 42 пакетов."
 }

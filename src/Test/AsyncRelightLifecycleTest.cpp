@@ -1,6 +1,8 @@
 #include "World/Lighting/AsyncRelightBuilder.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
+#include "Core/Environment.h"
+#include "Test/OrdinaryNewObservation.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Lighting/RelightResultInstall.h"
 #include "World/Lighting/RelightInputValidation.h"
@@ -11,12 +13,19 @@
 #include <future>
 #include <iostream>
 #include <fstream>
+#include <string_view>
 
 namespace cutum
 {
 std::promise<void> *RunningEntered = nullptr;
 std::shared_future<void> RunningRelease;
 std::atomic<bool> RunningHookClaimed{false};
+struct PublicationStorageSamples
+{
+  size_t computed{}, before_publish{};
+  size_t computed_count{}, publish_count{};
+};
+PublicationStorageSamples *PublicationStorage = nullptr;
 // The seam controls scheduling only; cancellation and debt delivery are real.
 struct AsyncRelightLifecycleTestAccess
 {
@@ -35,8 +44,21 @@ struct AsyncRelightLifecycleTestAccess
     });
   }
 };
-void CubatariumLogInfo(const char *, const std::string &message)
+void CubatariumLogInfo(const char *tag, const std::string &message)
 {
+  if (PublicationStorage && std::string_view(tag) == "AsyncRelightStorage")
+  {
+    if (message == "computed")
+    {
+      PublicationStorage->computed = observation::Snapshot().live;
+      ++PublicationStorage->computed_count;
+    }
+    else if (message == "before publish")
+    {
+      PublicationStorage->before_publish = observation::Snapshot().live;
+      ++PublicationStorage->publish_count;
+    }
+  }
   if (RunningEntered && message == "worker_start job=9106" &&
       !RunningHookClaimed.exchange(true))
   {
@@ -63,6 +85,93 @@ bool SameRequest(const cutum::RelightJobSpec &a,
          a.known_air_output_sections == b.known_air_output_sections &&
          a.light_sample_output_sections == b.light_sample_output_sections;
 }
+
+bool TestPublicationStorage(bool precaptured)
+{
+  using namespace cutum;
+  using namespace std::chrono_literals;
+  auto definitions = std::make_shared<UBlockDefinitionStorage>();
+  BlockDefinition stone;
+  stone.Physics = BlockPhysicsProfile::Solid();
+  definitions->ReplaceAll({{8, stone}}, {{"stone", 8}});
+  UBlockRegistry registry(nullptr, definitions);
+  UBlockWorld world;
+  world.SetVerticalProfile({-48, 15, -32});
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  for (int x = -1; x <= 1; ++x)
+    for (int y = -3; y <= 0; ++y)
+      for (int z = -1; z <= 1; ++z)
+        world.SetBlock({x * CHUNK_SIZE + 3, y * CHUNK_SIZE + 3, z * CHUNK_SIZE + 3}, 8);
+  RelightJobSpec spec;
+  spec.job_id = precaptured ? 9301 : 9302;
+  spec.block_positions = {{4, -40, 4}};
+  spec.min_world_y = -48;
+  spec.max_world_y = 15;
+  spec.column_center_only = true;
+  const auto model = UChunkRelightSnapshot::Capture(world, spec).InspectBackingStorage();
+  auto owner = std::make_unique<UAsyncRelightBuilder>(1);
+  auto &builder = *owner;
+  PublicationStorageSamples storage;
+  size_t completed_bytes = 0, returned_bytes = 0, drain_attempts = 0;
+  bool ready = false, first_refused = false, preserved = false, second_refused = false;
+  bool returned_current = false;
+  {
+    observation::Scope measure;
+    {
+      PublicationStorage = &storage;
+      if (precaptured)
+        builder.Enqueue(UChunkRelightSnapshot::Capture(world, spec), registry);
+      else
+        builder.EnqueueJob(world, spec, registry);
+      builder.WaitIdle();
+      PublicationStorage = nullptr;
+      ready = builder.GetCompletedSize() == 1 && builder.HasInFlightJob(spec.job_id);
+      completed_bytes = observation::Snapshot().live;
+      {
+        std::lock_guard lock(observation::StateMutex);
+        observation::State.fail_after = observation::State.attempts;
+      }
+      try { (void)builder.DrainCompleted(1); }
+      catch (const std::bad_alloc &) { first_refused = true; }
+      preserved = builder.GetCompletedSize() == 1 && builder.HasInFlightJob(spec.job_id);
+      const auto attempts_before = observation::Snapshot().attempts;
+      {
+        std::lock_guard lock(observation::StateMutex);
+        observation::State.fail_after = attempts_before + 1;
+      }
+      std::vector<RelightComputeResult> result;
+      try { result = builder.DrainCompleted(1); }
+      catch (const std::bad_alloc &) { second_refused = true; }
+      drain_attempts = observation::Snapshot().attempts - attempts_before;
+      {
+        std::lock_guard lock(observation::StateMutex);
+        observation::State.fail_after = SIZE_MAX;
+      }
+      returned_bytes = observation::Snapshot().live;
+      returned_current = result.size() == 1 && SameRequest(result.front().retry_spec, spec) &&
+          result.front().work_token.generation == spec.job_id &&
+          result.front().submitEpoch == builder.SubmitEpoch() &&
+          result.front().content_certificate && result.front().chunks.size() == 4 &&
+          ValidateRelightInputs(result.front(), world, registry.GetDefinitionsCatalogSnapshot(), true) ==
+              RelightInputValidation::Current &&
+          !builder.HasPendingWork() && !builder.HasInFlightJob(spec.job_id);
+      builder.CancelPending();
+    }
+    owner.reset();
+  }
+  const size_t released = storage.computed - storage.before_publish;
+  const auto final = observation::Snapshot().live;
+  std::cout << "async_relight_storage path=" << (precaptured ? "precaptured" : "world")
+            << " model=" << model.requested << " computed=" << storage.computed
+            << " before_publish=" << storage.before_publish << " released=" << released
+            << " completed=" << completed_bytes << " returned=" << returned_bytes
+            << " first_preserved=" << (first_refused && preserved)
+            << " drain_attempts=" << drain_attempts << " second_refused=" << second_refused
+            << " returned_current=" << returned_current << " final_live=" << final << '\n';
+  return model.supported && ready && storage.computed_count == 1 && storage.publish_count == 1 &&
+         released == model.requested && model.requested > 0 && first_refused && preserved &&
+         drain_attempts == 1 && !second_refused && returned_current && final == 0;
+}
 }
 
 #include "Test/CatalogRelightQueueOwners.h"
@@ -72,6 +181,15 @@ int main(int argc,char **argv)
   using namespace cutum;
   using namespace std::chrono_literals;
   // Environment flags are process-constant and cached on first use.
+  if (argc == 2 && std::string_view(argv[1]) == "--storage")
+  {
+    _putenv_s("CUBATARIUM_RELIGHT_AUDIT", "0");
+    _putenv_s("CUBATARIUM_ASYNC_RELIGHT_STORAGE_DIAGNOSTICS", "1");
+    (void)IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT");
+    const bool captured = TestPublicationStorage(true);
+    const bool world = TestPublicationStorage(false);
+    return captured && world ? 0 : 1;
+  }
   _putenv_s("CUBATARIUM_RELIGHT_AUDIT", "1");
   if(argc==3 && std::string(argv[1])=="--catalog-queue-owners")return TestCatalogRelightQueueOwners(argv[2]);
   auto definitions = std::make_shared<UBlockDefinitionStorage>();

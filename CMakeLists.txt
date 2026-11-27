@@ -2150,6 +2150,9 @@ endif()
 add_test(NAME async_relight_lifecycle_test
     COMMAND $<TARGET_FILE:async_relight_lifecycle_test>)
 set_tests_properties(async_relight_lifecycle_test PROPERTIES TIMEOUT 20)
+add_test(NAME async_relight_storage_test
+    COMMAND $<TARGET_FILE:async_relight_lifecycle_test> --storage)
+set_tests_properties(async_relight_storage_test PROPERTIES LABELS "integration;lighting;memory" TIMEOUT 20)
 add_test(NAME catalog_relight_queue_owners_test
     COMMAND $<TARGET_FILE:async_relight_lifecycle_test> --catalog-queue-owners
         ${CMAKE_CURRENT_BINARY_DIR}/catalog-relight-queue-owners.json)
