@@ -87,6 +87,12 @@ constexpr auto kDeferredFarRelightAgeServiceDelay =
 constexpr auto kDeferredFarRelightAgeServiceInterval =
     std::chrono::milliseconds(250);
 
+glm::ivec2 RelightColumnOrigin(glm::ivec2 block_xz)
+{
+  return glm::ivec2(FloorDiv(block_xz.x, CHUNK_SIZE),
+                   FloorDiv(block_xz.y, CHUNK_SIZE)) * CHUNK_SIZE;
+}
+
 int ColumnTopBlockY(const UWorld &world, glm::ivec2 ground_xz, int max_y)
 {
   const glm::ivec3 ground(ground_xz.x, 0, ground_xz.y);
@@ -933,10 +939,10 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
     int world_x, int world_z, const bool priority, int min_y, int max_y,
     const bool visible_admission, const char *producer, UWorld *world_context)
 {
-  const glm::ivec2 key(world_x, world_z);
   // Block-space key → column xz for light_complete invalidation.
   const glm::ivec2 ground_xz(FloorDiv(world_x, CHUNK_SIZE),
                              FloorDiv(world_z, CHUNK_SIZE));
+  const glm::ivec2 key = ground_xz * CHUNK_SIZE;
   const bool audit_admission =
       IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT");
   const auto log_queue_request = [&](const char *outcome)
@@ -1232,9 +1238,9 @@ bool UWorldPersistence::EnqueueVisibleRelight(
   {
     *out_victim_horiz = -1;
   }
-  const glm::ivec2 key(world_x, world_z);
   const glm::ivec2 ground_xz(FloorDiv(world_x, CHUNK_SIZE),
                              FloorDiv(world_z, CHUNK_SIZE));
+  const glm::ivec2 key = ground_xz * CHUNK_SIZE;
   const int horiz = std::max(std::abs(ground_xz.x - focus_ground.x),
                              std::abs(ground_xz.y - focus_ground.z));
   if (max_horiz < 0 || horiz > max_horiz)
@@ -1533,7 +1539,7 @@ void UWorldPersistence::NoteVisibleFirstMeshRelight(glm::ivec2 world_block_key,
     return;
   }
   auto [it, inserted] = PendingVisibleFirstMeshRelightYBands.try_emplace(
-      world_block_key, glm::ivec2(min_y, max_y));
+      RelightColumnOrigin(world_block_key), glm::ivec2(min_y, max_y));
   if (!inserted)
   {
     it->second.x = std::min(it->second.x, min_y);
@@ -1546,6 +1552,7 @@ void UWorldPersistence::ClearVisibleFirstMeshRelightIfNotQueued(
 {
   const glm::ivec2 ground_xz(FloorDiv(world_block_key.x, CHUNK_SIZE),
                              FloorDiv(world_block_key.y, CHUNK_SIZE));
+  world_block_key = ground_xz * CHUNK_SIZE;
   if (PendingTerrainColumnRelightKeys.count(world_block_key) == 0 &&
       DeferredFarRelightColumns.count(ground_xz) == 0)
   {
@@ -2099,6 +2106,7 @@ void UWorldPersistence::PromoteTerrainColumnRelight(glm::ivec2 world_block_key)
   // is incorrectly treated as a different pinned target.
   const glm::ivec2 column(FloorDiv(world_block_key.x, CHUNK_SIZE),
                           FloorDiv(world_block_key.y, CHUNK_SIZE));
+  world_block_key = column * CHUNK_SIZE;
   if (RelightFifoPinValid &&
       column != glm::ivec2(RelightFifoPinCx, RelightFifoPinCz))
   {
@@ -2131,6 +2139,7 @@ void UWorldPersistence::PromoteTerrainColumnRelight(glm::ivec2 world_block_key)
 bool UWorldPersistence::PrioritizeTerrainColumnRelight(
     glm::ivec2 world_block_key, bool pin_in_flight)
 {
+  world_block_key = RelightColumnOrigin(world_block_key);
   if (PendingTerrainColumnRelightKeys.count(world_block_key) == 0)
   {
     return false;
@@ -3743,7 +3752,9 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
       if (finalize_gate)
       {
         const uint64_t epoch = world.GetStreamingFrameEpoch();
-        const auto fit = RelightLastFinalizeEpoch_.find(ground_xz);
+        const auto owner = world.PendingLightBeforeMesh.find(ground_xz);
+        const auto last_finalize_epoch = owner != world.PendingLightBeforeMesh.end()
+            ? owner->second.last_finalize_epoch : std::nullopt;
         const bool band_needs = ColumnSurfaceBandNeedsRelight(
             world, ground_xz, relight_min, relight_max);
         const auto &cap_telem = world.GetPhysicsTelemetry();
@@ -3763,17 +3774,12 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
           ++telem.RelightFinalizeDedupN;
         }
         else if (!exact_first_mesh_band &&
-                 fit != RelightLastFinalizeEpoch_.end() &&
-                 epoch >= fit->second && (epoch - fit->second) < 4 &&
-                 world.IsPendingLightBeforeMesh(ground_xz) && !band_needs &&
+                 last_finalize_epoch && epoch >= *last_finalize_epoch &&
+                 epoch - *last_finalize_epoch < 4 && !band_needs &&
                  !consume_finalize_carve)
         {
           finalize_gate = false;
           ++telem.RelightFinalizeDedupN;
-        }
-        else if (finalize_gate)
-        {
-          RelightLastFinalizeEpoch_[ground_xz] = epoch;
         }
       }
       telem.RelightCaptureFinalize = finalize_gate ? 1 : 0;
@@ -3892,6 +3898,13 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
         PendingBoundaryDependencyRelightKeys.erase(col);
       }
     }
+    if (finalize_gate)
+    {
+      // Only unfinished light work can benefit from this short retry delay.
+      const auto owner = world.PendingLightBeforeMesh.find(ground_xz);
+      if (owner != world.PendingLightBeforeMesh.end())
+        owner->second.last_finalize_epoch = world.GetStreamingFrameEpoch();
+    }
     // A sliced job owns only its captured band. Retain every unproved
     // remainder, including negative sections below the surface heuristic.
     if (has_remainder && world.HasCurrentColumnLightCoverage(
@@ -3995,7 +4008,7 @@ int UWorldPersistence::GetPendingTerrainColumnRelightCount() const
 bool UWorldPersistence::IsTerrainColumnRelightQueued(
     glm::ivec2 world_block_key) const
 {
-  return PendingTerrainColumnRelightKeys.count(world_block_key) != 0;
+  return PendingTerrainColumnRelightKeys.count(RelightColumnOrigin(world_block_key)) != 0;
 }
 
 int UWorldPersistence::CancelTerrainColumnRelight(glm::ivec2 world_block_key)
@@ -4028,7 +4041,15 @@ int UWorldPersistence::CancelTerrainColumnRelight(glm::ivec2 world_block_key)
   removed += PendingVisibleFirstMeshRelightYBands.erase(world_block_key);
   removed += DeferredVisibleDrawGateRelightYBands.erase(world_block_key);
   removed += PendingBoundaryDependencyRelightKeys.erase(world_block_key);
-  removed += RelightLastFinalizeEpoch_.erase(world_block_key);
+  if (WorldContext)
+  {
+    const auto owner = WorldContext->PendingLightBeforeMesh.find(ground_xz);
+    if (owner != WorldContext->PendingLightBeforeMesh.end() && owner->second.last_finalize_epoch)
+    {
+      owner->second.last_finalize_epoch.reset();
+      ++removed;
+    }
+  }
   if (DeferredFarRelightColumns.count(ground_xz) != 0)
   {
     ClearDeferredFarRelightColumn(ground_xz, "column_evicted");
@@ -4054,6 +4075,7 @@ UWorldPersistence::TerrainColumnRelightQueueInfo
 UWorldPersistence::GetTerrainColumnRelightQueueInfo(
     glm::ivec2 world_block_key) const
 {
+  world_block_key = RelightColumnOrigin(world_block_key);
   TerrainColumnRelightQueueInfo out{};
   out.keyed = PendingTerrainColumnRelightKeys.count(world_block_key) != 0;
   out.boundary_dependency =
@@ -4293,6 +4315,9 @@ void UWorldPersistence::ClearPendingRelights(const char *reason)
   DeferredVisibleDrawGateRelightYBands.clear();
   PendingBoundaryDependencyRelightKeys.clear();
   DeferredFarRelightColumns.clear();
+  if (WorldContext)
+    for (auto &entry : WorldContext->PendingLightBeforeMesh)
+      entry.second.last_finalize_epoch.reset();
   LastDeferredFarAgeServiceAttemptAt = {};
   LastDeferredFarAgeServiceWorldKey = {};
   LastDeferredFarAgeServiceWorldKeyValid = false;

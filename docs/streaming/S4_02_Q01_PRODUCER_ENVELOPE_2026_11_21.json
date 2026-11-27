@@ -495,7 +495,10 @@
       "block_displacement_remaining": "Verify falling checks, cold boundary and unload-veto ownership during pressure. Join section and active heap high-water, producer lifetime and full traversal cost with the remaining world bounds.",
       "block_boundaries_evidence": "S4_02_Q01_BLOCK_BOUNDARIES_CERTIFICATE_2026_11_27.json",
       "block_boundaries_scope": "One displaced falling check survives zero falling quota and moves sand across the Y=-2 to Y=-3 section boundary at resume. Both sections keep save ownership. One cold X face retains material work under a pending-save unload veto and runs outside the falling radius. The cold neighbor remains unloaded and the saved reaction survives a cold read. The retained record has one pending mask and one falling-only mask, each 5832 bits before container overhead.",
-      "block_boundaries_remaining": "Join event and record backing with the maximum live section domain, entry warmup, relight, record-only, disk index and registry. Test broader boundary owners and multi-section movement in the original workload matrix."
+      "block_boundaries_remaining": "Join event and record backing with the maximum live section domain, entry warmup, relight, record-only, disk index and registry. Test broader boundary owners and multi-section movement in the original workload matrix.",
+      "relight_column_owners_evidence": "S4_02_Q08_COLUMN_OWNERS_CERTIFICATE_2026_11_27.json",
+      "relight_column_owners_scope": "Block-space aliases share one FIFO key per terrain XZ column and accumulate the signed band. The last finalize timestamp lives inline on pending light coverage. Cancellation and scheduling reset clear the timestamp while preserving incomplete coverage. Completion and world replacement retire the relevant owners.",
+      "relight_column_owners_remaining": "Bound repair-scan entries and deferred relight owners under continuous ingress and retirement, then join their backing and record-only domains with the remaining producer and workload bounds."
     },
     {
       "id": "Q01.L3",

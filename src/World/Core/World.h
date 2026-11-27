@@ -1919,7 +1919,10 @@ private:
   bool IsEnterLitSnapshotColumnResolved(glm::ivec2 col_chunk_xz) const;
   /// True if column has any chunk in enter visibility cy-band.
   bool ColumnHasTerrainInEnterVisualBand(glm::ivec2 col_chunk_xz) const;
-  using PendingRelightMeshColumnRange = PendingLightCoverage;
+  struct PendingRelightMeshColumnRange : PendingLightCoverage
+  {
+    std::optional<uint64_t> last_finalize_epoch;
+  };
   struct GroundColumnHash
   {
     std::size_t operator()(const glm::ivec2 &v) const noexcept

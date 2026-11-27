@@ -1279,6 +1279,102 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
       {
         UFrameDeadline saved = UFrameDeadline::Get();
         ~RestoreDeadline() { UFrameDeadline::Get() = saved; }
+      } restore_deadline;
+      UWorld world(nullptr, nullptr);
+      auto definitions = std::make_shared<UBlockDefinitionStorage>();
+      BlockDefinition stone;
+      stone.Name = "stone";
+      stone.Physics = BlockPhysicsProfile::Solid();
+      definitions->ReplaceAll({{8, stone}}, {{"stone", 8}});
+      world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+      world.BlockWorld.SetFluidDefinitions(definitions.get());
+      world.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+      auto settings = world.GetRenderSettings();
+      settings.Lighting = LightingMode::Full;
+      settings.AsyncMeshing = false;
+      world.SetRenderSettings(settings);
+      world.ProceduralTemplate.MinHeight = -48;
+      world.ProceduralTemplate.MaxHeight = 31;
+      world.ProceduralTemplate.AsyncRelight = false;
+      world.BlockWorld.SetVerticalProfile({-48, 31, -40});
+      world.SetSpawnPoint({-24, -40, -40});
+      world.BlockWorld.SetBlock({-24, -40, -40}, 8);
+      world.BlockWorld.SetBlock({-24, 24, -40}, 8);
+      auto &fifo = *world.Persistence;
+
+      fifo.EnqueueTerrainColumnRelight(-32, -48, false, -48, -33, "column_origin", &world);
+      fifo.EnqueueTerrainColumnRelight(-17, -33, true, 16, 31, "column_local_edit", &world);
+      const bool promoted = fifo.PrioritizeTerrainColumnRelight({-18, -34});
+      const auto merged = fifo.GetTerrainColumnRelightQueueInfo({-31, -47});
+      const int alias_count = fifo.GetPendingTerrainColumnRelightCount();
+      const bool exact = promoted && merged.keyed && merged.priority && merged.y_band_defined &&
+          merged.min_world_y == -48 && merged.max_world_y == 31 && alias_count == 1;
+      fifo.CancelTerrainColumnRelight({-31, -47});
+      const int remaining = fifo.GetPendingTerrainColumnRelightCount();
+      fifo.ClearPendingRelights("control_reset_before_capture");
+
+      const glm::ivec2 column(-2, -3);
+      const auto catalog = world.BlockRegistry->GetDefinitionsCatalogSnapshot();
+      const auto installed = [&]
+      {
+        return world.BlockWorld.HasCompleteLightSamplingCalculation({-2, -3, -3}, catalog) &&
+            world.BlockWorld.HasCompleteLightSamplingCalculation({-2, 1, -3}, catalog);
+      };
+      const auto has_finalize_marker = [&]
+      {
+        const auto owner = world.PendingLightBeforeMesh.find(column);
+        return owner != world.PendingLightBeforeMesh.end() && owner->second.last_finalize_epoch.has_value();
+      };
+      const auto capture_once = [&]
+      {
+        world.AdvanceStreamingFrameEpoch();
+        UFrameDeadline::Get().BeginFrame(5000);
+        fifo.DrainTerrainColumnRelights(world, 1);
+      };
+      world.NotePendingLightBeforeMesh({-2, 0, -3}, -48, 31, "relight_owner_control");
+      fifo.EnqueueTerrainColumnRelight(-31, -47, false, -48, -33, "column_alias_low", &world);
+      fifo.EnqueueTerrainColumnRelight(-17, -33, true, 16, 31, "column_alias_high", &world);
+      fifo.EnqueueBoundaryDependencyRelight(world, -18, -34, -48, -33);
+      for (int pass = 0; pass < 8 && !installed(); ++pass)
+        capture_once();
+      const bool solved = installed();
+      const bool marker_owned = has_finalize_marker() && !world.ClearPendingLightBeforeMesh(column);
+      fifo.CancelTerrainColumnRelight({-31, -47});
+      const bool cancel_preserved_debt = !has_finalize_marker() && world.IsPendingLightBeforeMesh(column);
+      fifo.EnqueueBoundaryDependencyRelight(world, -32, -48, -48, 31);
+      capture_once();
+      const bool marked_again = has_finalize_marker();
+      fifo.ClearPendingRelights("control_reset_of_scheduling");
+      const bool reset_preserved_debt = marked_again && !has_finalize_marker() && world.IsPendingLightBeforeMesh(column);
+
+      for (int y : {-24, -8, 8})
+        world.BlockWorld.SetBlock({-24, y, -40}, 8);
+      fifo.EnqueueBoundaryDependencyRelight(world, -32, -48, -48, 31);
+      for (int pass = 0; pass < 8 && !world.HasCurrentColumnLightCoverage(column, -48, 31); ++pass)
+        capture_once();
+      const bool completed = world.HasCurrentColumnLightCoverage(column, -48, 31) &&
+          world.ClearPendingLightBeforeMesh(column) && !world.IsPendingLightBeforeMesh(column) && !has_finalize_marker();
+      world.BlockWorld.SetBlock({-8, -40, -40}, 8);
+      const glm::ivec2 before_replace(-1, -3);
+      world.NotePendingLightBeforeMesh({before_replace.x, 0, before_replace.y}, -48, -33, "before_replace");
+      const bool had_old_work = world.IsPendingLightBeforeMesh(before_replace);
+      const bool replaced = world.TryAbandonTerrainForWorldReplace();
+      const bool world_retired = had_old_work && replaced && world.PendingLightBeforeMesh.empty() &&
+          world.PendingLightRepairScan.empty() && world.PendingLightRepairScanKeys.empty();
+      report["relight_column_owner_bounds"] = {{"alias_count", alias_count}, {"promoted", promoted},
+          {"exact_union", exact}, {"remaining_after_cancel", remaining}, {"installed", solved},
+          {"marker_owned", marker_owned}, {"cancel_preserved_debt", cancel_preserved_debt},
+          {"reset_preserved_debt", reset_preserved_debt}, {"completed", completed},
+          {"world_retired", world_retired}};
+      require(exact && remaining == 0 && solved && marker_owned && cancel_preserved_debt &&
+                  reset_preserved_debt && completed && world_retired,
+              "column aliases share the signed band and completed relight leaves no scheduling history");
+    });
+    RunTerrainProbePhase([&] {
+      struct RestoreDeadline
+      {
+        UFrameDeadline saved = UFrameDeadline::Get();
+        ~RestoreDeadline() { UFrameDeadline::Get() = saved; }
       } restore;
 
       enum class Frontier { Flow, Contact, CoveredFlow, CoveredContact, Downward, DenseFlow };

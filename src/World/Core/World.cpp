@@ -11792,6 +11792,10 @@ bool UWorld::TryAbandonTerrainForWorldReplace()
   {
     Persistence->ClearPendingRelights("world_replacement");
   }
+  PendingLightBeforeMesh.clear();
+  PendingLightRepairScan.clear();
+  PendingLightRepairScanKeys.clear();
+  StickyRemeshAfterLight.clear();
   BlockWorld.Clear();
   if (MeshService)
   {

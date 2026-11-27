@@ -404,8 +404,6 @@ private:
   /// surface-band clamp until its exact Y band has been captured.
   std::unordered_set<glm::ivec2, IVec2Hash>
       PendingBoundaryDependencyRelightKeys;
-  /// FZ2.3-O2: last StreamingFrameEpoch when finalize_gate Capture submitted.
-  std::unordered_map<glm::ivec2, uint64_t, IVec2Hash> RelightLastFinalizeEpoch_;
   struct DeferredFarRelightEntry
   {
     glm::ivec2 y_band;
