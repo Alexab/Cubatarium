@@ -336,18 +336,27 @@ public:
 
   std::vector<T> DrainUpTo(std::size_t maxCount)
   {
+    return DrainUpTo(maxCount, [](std::size_t, const auto &) {});
+  }
+
+  // Prepare downstream storage against the exact FIFO prefix before it moves.
+  // The callback runs under Mutex and may not reenter the queue.
+  template<class Prepare>
+  std::vector<T> DrainUpTo(std::size_t maxCount, Prepare &&prepare)
+  {
     std::lock_guard<std::mutex> lock(Mutex);
-    std::vector<T> drained;
     if (maxCount == 0 || Count == 0)
     {
-      return drained;
+      return {};
     }
+    static_assert(std::is_nothrow_move_assignable_v<T>);
     const std::size_t take = std::min(maxCount, Count);
-    drained.reserve(take);
+    std::vector<T> drained(take);
+    const auto item_at = [this](std::size_t offset) -> T &
+    { return Items[(Head + offset) % Items.size()]; };
+    prepare(take, [&](std::size_t offset) -> const T & { return item_at(offset); });
     for (std::size_t i = 0; i < take; ++i)
-    {
-      drained.push_back(std::move(Items[(Head + i) % Items.size()]));
-    }
+      drained[i] = std::move(item_at(i));
     Head = (Head + take) % Items.size();
     Count -= take;
     if (Cap == 0 && Count == 0)

@@ -5044,6 +5044,96 @@ static void TestForgottenMeshJobLifetime(
   Expect(no_retired_retry, "forgotten cancelled or fully superseded jobs never resurrect executable debt");
 }
 
+static void TestMeshCompletedDrainStorage(
+    cutum::UBlockRegistry &registry,
+    const cutum::UBlockDefinitionStorage *definitions)
+{
+  using namespace cutum;
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  const glm::ivec3 first(2, 0, 0), second(3, 0, 0);
+  world.SetBlock(first * CHUNK_SIZE + glm::ivec3(8), kStone);
+  world.SetBlock(second * CHUNK_SIZE + glm::ivec3(8), kStone);
+  GatedPhysicalMesher mesher;
+  mesher.Release();
+
+  for (const bool stale_first : {false, true})
+  {
+    UAsyncMeshBuilder builder(1);
+    builder.SetMesher(&mesher);
+    builder.SetCompletedCapacity(2);
+    const auto submit = [&](glm::ivec3 coord, uint64_t revision) {
+      return builder.Enqueue(ChunkMeshSnapshot::Capture(world, coord, revision,
+          nullptr, nullptr, MeshLightInputs::PhysicalField), registry) &&
+          builder.WaitIdleFor(std::chrono::seconds(5));
+    };
+    Expect(submit(first, 810), "first physical result finishes before drain control");
+    if (stale_first)
+      MeshBuilderAdmissionTestAccess::AdvanceDeliveryEpoch(builder);
+    Expect(submit(second, 811), "second physical result finishes before drain control");
+    const auto before = builder.GetRetryStorageSnapshot();
+    std::vector<MeshBuildResult> delivered;
+    bool drained = false;
+    size_t refusals = 0;
+    for (; refusals < 32; ++refusals)
+    {
+      observation::Counts storage;
+      {
+        observation::Scope measure(refusals);
+        delivered = builder.DrainCompleted(2);
+        storage = observation::Snapshot();
+      }
+      drained = storage.refusals == 0;
+      if (drained)
+      {
+        std::cout << "mesh_drain_storage stale_first=" << stale_first
+                  << " refusals=" << refusals << " attempts=" << storage.attempts
+                  << " observed_peak=" << storage.peak << '\n';
+        break;
+      }
+      const auto after = builder.GetRetryStorageSnapshot();
+      const bool preserved = delivered.empty() && !storage.live &&
+          builder.GetCompletedSize() == 2 &&
+          builder.IsInFlight(first) && builder.IsInFlight(second) &&
+          after.discarded_count == 0 && after.overflow_count == 0 &&
+          after.discarded.live_bytes == before.discarded.live_bytes &&
+          builder.GetDiscardedLateCount() == 0;
+      std::cout << "mesh_drain_refusal stale_first=" << stale_first
+                << " prefix=" << refusals << " preserved=" << preserved << '\n';
+      Expect(preserved, "refused drain preserves both completed values and exact owners");
+    }
+    Expect(drained && refusals > 0 && delivered.size() == (stale_first ? 1u : 2u),
+           "mesh drain retries after allocation refusal and returns only current work");
+    Expect(delivered.back().coord == second && delivered.back().sourceRevision == 811 &&
+               !delivered.back().batches.empty() && !builder.IsInFlight(second),
+           "mesh drain delivers the newest distinct result with its original geometry");
+    Expect(!builder.IsInFlight(first) && builder.GetCompletedSize() == 0 &&
+               builder.GetDiscardedLateEpochCount() == (stale_first ? 1u : 0u) &&
+               builder.GetDiscardedLateJobMismatchCount() == 0,
+           "mesh drain retires both owners and records only the exact stale event");
+    const auto discarded = builder.TakeDiscardedCoords();
+    if (stale_first)
+    {
+      Expect(discarded.size() == 1 && discarded.front() == first,
+             "mesh drain returns the exact stale retry once");
+      delivered.clear();
+      Expect(submit(first, 812), "stale mesh retry reaches the physical worker");
+      delivered = builder.DrainCompleted(1);
+      Expect(delivered.size() == 1 && delivered.front().coord == first &&
+                 delivered.front().sourceRevision == 812 && !delivered.front().batches.empty(),
+             "stale mesh retry returns current physical geometry");
+    }
+    else
+      Expect(discarded.empty() && delivered.front().coord == first &&
+                 delivered.front().sourceRevision == 810 && !delivered.front().batches.empty(),
+             "mesh drain preserves FIFO for the fully current batch");
+    Expect(builder.TakeDiscardedCoords().empty() && builder.TakeOverflowCoords().empty(),
+           "mesh drain leaves no duplicate retry ownership");
+    std::cout << "mesh_drain_current_successor stale_first=" << stale_first << " PASS\n";
+  }
+}
+
 static void TestMeshSameKeySupersession(
     cutum::UBlockRegistry &registry,
     const cutum::UBlockDefinitionStorage *definitions)
@@ -9349,6 +9439,7 @@ int main(int argc, char **argv)
   TestNoDrawPhysicalResourceAdmission(registry, definitions.get());
   TestCachedPreviewAfterProofOnlyCompletion(registry, definitions.get());
   TestSelectiveMeshLeaseWorkerLifecycle(registry, definitions.get());
+  TestMeshCompletedDrainStorage(registry, definitions.get());
   TestMeshSameKeySupersession(registry, definitions.get());
   TestCancelledMeshRetryReceipts(registry, definitions.get());
   const bool same_frame_ok = TestSameFrameDirtyCoalescing(registry, definitions.get());

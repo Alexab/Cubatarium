@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <iterator>
 #include <memory>
+#include <new>
 #include <unordered_set>
 #include <mutex>
 #include <thread>
@@ -406,76 +407,89 @@ void UAsyncMeshBuilder::SetCompletedCapacity(std::size_t cap)
 
 std::vector<MeshBuildResult> UAsyncMeshBuilder::DrainCompleted(int maxPerFrame)
 {
-  const std::size_t take =
-      maxPerFrame <= 0 ? 0 : static_cast<std::size_t>(maxPerFrame);
-  std::vector<MeshBuildResult> drained = Completed.DrainUpTo(take);
-  const uint64_t current_epoch = Epoch.load(std::memory_order_acquire);
-  std::vector<MeshBuildResult> accepted;
-  accepted.reserve(drained.size());
+  if (maxPerFrame <= 0)
+    return {};
 
   struct TerminalEvent
   {
-    JobStageSpan span{};
-    JobTerminalReason reason{JobTerminalReason::None};
+    std::size_t offset;
+    JobTerminalReason reason;
   };
   std::vector<TerminalEvent> terminal_events;
-  terminal_events.reserve(drained.size());
-  std::vector<glm::ivec3> discarded_now;
-  discarded_now.reserve(drained.size());
+  std::vector<MeshBuildResult> drained;
   {
-    std::lock_guard<std::mutex> lock(InFlightMutex);
-    for (MeshBuildResult &result : drained)
+    std::lock_guard<std::mutex> owner_lock(InFlightMutex);
+    std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
+    const uint64_t current_epoch = Epoch.load(std::memory_order_acquire);
+    try
     {
-      if (result.submitEpoch != current_epoch)
-      {
-        DiscardedLate.fetch_add(1, std::memory_order_relaxed);
-        DiscardedLateEpoch.fetch_add(1, std::memory_order_relaxed);
-        const auto it = InFlight.find(result.coord);
-        const bool newer_owned =
-            it != InFlight.end() && it->second.id != result.jobId;
-        if (it != InFlight.end() && it->second.id == result.jobId)
-        {
-          InFlight.erase(it);
-        }
-        if (!newer_owned &&
-            (!result.RetryAllowed ||
-             result.RetryAllowed->load(std::memory_order_relaxed)))
-          discarded_now.push_back(result.coord);
-        terminal_events.push_back(
-            {result.stageTrace, JobTerminalReason::SubmissionEpochChanged});
-        continue;
-      }
-      const auto it = InFlight.find(result.coord);
-      if (it == InFlight.end() || it->second.id != result.jobId)
-      {
-        DiscardedLate.fetch_add(1, std::memory_order_relaxed);
-        DiscardedLateJobMismatch.fetch_add(1, std::memory_order_relaxed);
-        // A replacement already owns this obligation. Retiring its predecessor
-        // must not create a second executable request for the same coordinate.
-        if (it == InFlight.end() &&
-            (!result.RetryAllowed ||
-             result.RetryAllowed->load(std::memory_order_relaxed)))
-          discarded_now.push_back(result.coord);
-        terminal_events.push_back(
-            {result.stageTrace, JobTerminalReason::JobIdentityReplaced});
-        continue;
-      }
-      InFlight.erase(it);
-      accepted.push_back(std::move(result));
+      drained = Completed.DrainUpTo(static_cast<std::size_t>(maxPerFrame),
+          [&](std::size_t count, const auto &item_at) {
+            std::optional<decltype(DiscardedCoords)> staged;
+            for (std::size_t i = 0; i < count; ++i)
+            {
+              const auto &result = item_at(i);
+              const auto owner = InFlight.find(result.coord);
+              const bool matches =
+                  owner != InFlight.end() && owner->second.id == result.jobId;
+              const bool stale_epoch = result.submitEpoch != current_epoch;
+              if (matches && !stale_epoch)
+                continue;
+              terminal_events.push_back({i, stale_epoch
+                  ? JobTerminalReason::SubmissionEpochChanged
+                  : JobTerminalReason::JobIdentityReplaced});
+              // A newer owner or explicit retirement already took over.
+              if ((!matches && owner != InFlight.end()) ||
+                  (result.RetryAllowed &&
+                   !result.RetryAllowed->load(std::memory_order_relaxed)) ||
+                  DiscardedCoords.count(result.coord))
+                continue;
+              if (!staged)
+                staged.emplace(&DiscardedMemory);
+              staged->insert(result.coord);
+            }
+            if (staged)
+            {
+              DiscardedCoords.reserve(DiscardedCoords.size() + staged->size());
+              DiscardedCoords.merge(*staged);
+            }
+          });
     }
-    if (!discarded_now.empty())
+    catch (const std::bad_alloc &)
     {
-      // Transfer ownership before allowing another admission to reuse space.
-      std::lock_guard<std::mutex> dlock(DiscardedMutex);
-      DiscardedCoords.insert(discarded_now.begin(), discarded_now.end());
+      // Preparation did not consume the FIFO prefix. Try it on the next pass.
+      return {};
+    }
+    for (const auto &result : drained)
+    {
+      const auto owner = InFlight.find(result.coord);
+      if (owner != InFlight.end() && owner->second.id == result.jobId)
+        InFlight.erase(owner);
     }
   }
-  for (const TerminalEvent &event : terminal_events)
+  if (terminal_events.empty())
+    return drained;
+
+  std::size_t kept = 0;
+  auto event = terminal_events.begin();
+  for (std::size_t i = 0; i < drained.size(); ++i)
   {
-    UJobStageTrace::NoteTerminal(event.span, JobStage::Retired,
-                                 event.reason);
+    if (event != terminal_events.end() && event->offset == i)
+    {
+      DiscardedLate.fetch_add(1, std::memory_order_relaxed);
+      auto &counter = event->reason == JobTerminalReason::SubmissionEpochChanged
+          ? DiscardedLateEpoch : DiscardedLateJobMismatch;
+      counter.fetch_add(1, std::memory_order_relaxed);
+      UJobStageTrace::NoteTerminal(drained[i].stageTrace, JobStage::Retired, event->reason);
+      ++event;
+      continue;
+    }
+    if (kept != i)
+      drained[kept] = std::move(drained[i]);
+    ++kept;
   }
-  return accepted;
+  drained.erase(drained.begin() + kept, drained.end());
+  return drained;
 }
 
 bool UAsyncMeshBuilder::IsInFlight(glm::ivec3 coord) const
