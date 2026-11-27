@@ -1765,16 +1765,16 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
   static auto last_admission_audit = std::chrono::steady_clock::time_point{};
   static auto last_aged_service_detail_audit =
       std::chrono::steady_clock::time_point{};
-  if (DeferredFarRelightColumns.empty())
+  if (DeferredFarRelightColumns.empty() || pin_horiz < 0)
   {
-    world.GetPhysicsTelemetryMutable().RelightDeferredFarPendingN = 0;
+    world.GetPhysicsTelemetryMutable().RelightDeferredFarPendingN =
+        static_cast<int>(DeferredFarRelightColumns.size());
     return 0;
   }
   const size_t deferred_before = DeferredFarRelightColumns.size();
   const int fifo_before = GetPendingTerrainColumnRelightCount();
   int admitted = 0;
   int in_range = 0;
-  int outside_range = 0;
   int fifo_blocked = 0;
   int already_queued = 0;
   int already_inflight = 0;
@@ -1787,27 +1787,82 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
   glm::ivec2 nearest_coord{};
   bool have_aged_service_candidate = false;
   glm::ivec2 aged_service_coord{};
-  DeferredFarRelightEntry aged_service_entry{};
+  bool aged_service_priority = false;
   int aged_service_horiz = -1;
   auto oldest_aged_service_time = std::chrono::steady_clock::time_point::max();
   const auto admission_now = std::chrono::steady_clock::now();
-  std::vector<glm::ivec2> to_erase;
-  to_erase.reserve(DeferredFarRelightColumns.size());
-  std::vector<glm::ivec2> already_satisfied_to_erase;
-  for (const auto &kv : DeferredFarRelightColumns)
+  const auto distance_to_focus = [&](glm::ivec2 column)
   {
-    const glm::ivec2 ground_xz = kv.first;
-    const int horiz = std::max(std::abs(ground_xz.x - focus_ground.x),
-                               std::abs(ground_xz.y - focus_ground.z));
+    return std::max(std::abs(int64_t(column.x) - focus_ground.x),
+                    std::abs(int64_t(column.y) - focus_ground.z));
+  };
+  const uint64_t diameter = 2 * uint64_t(pin_horiz) + 1;
+  const uint64_t area = diameter * diameter;
+  std::vector<glm::ivec2> candidates;
+  candidates.reserve(static_cast<size_t>(std::min<uint64_t>(deferred_before, area)));
+  if (deferred_before <= area)
+  {
+    for (const auto &entry : DeferredFarRelightColumns)
+      if (distance_to_focus(entry.first) <= pin_horiz)
+        candidates.push_back(entry.first);
+  }
+  else
+  {
+    const auto lower = [pin_horiz](int axis)
+    {
+      return std::max<int64_t>(std::numeric_limits<int>::min(), int64_t(axis) - pin_horiz);
+    };
+    const auto upper = [pin_horiz](int axis)
+    {
+      return std::min<int64_t>(std::numeric_limits<int>::max(), int64_t(axis) + pin_horiz);
+    };
+    for (int64_t x = lower(focus_ground.x); x <= upper(focus_ground.x); ++x)
+      for (int64_t z = lower(focus_ground.z); z <= upper(focus_ground.z); ++z)
+      {
+        const glm::ivec2 column(static_cast<int>(x), static_cast<int>(z));
+        if (DeferredFarRelightColumns.count(column))
+          candidates.push_back(column);
+      }
+  }
+  const size_t outside_range = deferred_before - candidates.size();
+
+  const auto transfer_to_fifo = [&](glm::ivec2 column, DeferredFarRelightEntry entry)
+  {
+    const glm::ivec2 world_key = column * CHUNK_SIZE;
+    const glm::ivec2 band = entry.y_band;
+    const int dropped_before = RelightFifoOverflowDroppedN;
+    ++enqueue_attempts;
+    // Coalesce the deferred interval into a queued successor, even while an
+    // older job is running. Column identity alone does not establish coverage.
+    EnqueueTerrainColumnRelightImpl(world_key.x, world_key.y, entry.priority,
+                                    band.x, band.y, /*visible_admission=*/true);
+    if (!GetTerrainColumnRelightQueueInfo(world_key).in_deque)
+    {
+      ++enqueue_rejected;
+      enqueue_trimmed += RelightFifoOverflowDroppedN > dropped_before ? 1 : 0;
+      return false;
+    }
+    world.TryNotePendingLightBeforeMesh({column.x, 0, column.y}, band.x, band.y, __FUNCTION__);
+    // A later admission can displace this key back into deferred storage.
+    // Retire the transferred record now so the new deferral survives.
+    ClearDeferredFarRelightColumn(column, "deferred_far_admitted");
+    ++admitted;
+    return true;
+  };
+
+  // Admission can add a displaced FIFO key to the map. Walk the captured
+  // keys instead of advancing a map iterator across that mutation.
+  for (const glm::ivec2 ground_xz : candidates)
+  {
+    const auto found = DeferredFarRelightColumns.find(ground_xz);
+    if (found == DeferredFarRelightColumns.end())
+      continue;
+    const auto entry = found->second;
+    const int horiz = static_cast<int>(distance_to_focus(ground_xz));
     if (nearest_horiz < 0 || horiz < nearest_horiz)
     {
       nearest_horiz = horiz;
       nearest_coord = ground_xz;
-    }
-    if (horiz > pin_horiz)
-    {
-      ++outside_range;
-      continue;
     }
     ++in_range;
     // A different in-flight relight may have satisfied this deferred request
@@ -1815,25 +1870,26 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
     // deferred owner has not yet been revisited; the capture path would later
     // discard the same band as a no-op after it had occupied queue capacity.
     const int band_min =
-        std::max(world.ProceduralTemplate.MinHeight, kv.second.y_band.x);
+        std::max(world.ProceduralTemplate.MinHeight, entry.y_band.x);
     const int band_max =
-        std::max(band_min, kv.second.y_band.y >= band_min
-                               ? kv.second.y_band.y
+        std::max(band_min, entry.y_band.y >= band_min
+                               ? entry.y_band.y
                                : world.ProceduralTemplate.MaxHeight);
-    const glm::ivec3 ground(ground_xz.x, 0, ground_xz.y);
+    const glm::ivec2 world_key = ground_xz * CHUNK_SIZE;
+    const bool boundary_dependency = PendingBoundaryDependencyRelightKeys.count(world_key) != 0;
     const bool pending_light = world.IsPendingLightBeforeMesh(ground_xz);
-    const bool column_lit_ready = world.IsColumnLitReady(ground);
+    const bool column_lit_ready = !boundary_dependency && !pending_light &&
+        world.HasCurrentColumnLightCoverage(ground_xz, band_min, band_max);
     const bool band_needs_relight =
         !pending_light && column_lit_ready &&
         ColumnSurfaceBandHasUnsettledOrStaleDarkFace(world, ground_xz, band_min,
                                                      band_max);
-    if (PendingBoundaryDependencyRelightKeys.count(glm::ivec2(
-            ground_xz.x * CHUNK_SIZE, ground_xz.y * CHUNK_SIZE)) == 0 &&
+    if (!boundary_dependency &&
         ShouldSkipNoOpTerrainRelightEnqueue(pending_light, column_lit_ready,
                                             band_needs_relight))
     {
       ++world.GetPhysicsTelemetryMutable().RelightSkippedNoOpEnqueueN;
-      already_satisfied_to_erase.push_back(ground_xz);
+      ClearDeferredFarRelightColumn(ground_xz, "already_satisfied");
       if (audit_admission)
       {
         CubatariumLogInfo(
@@ -1841,8 +1897,8 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
             "deferred_far_skip coord=(" + std::to_string(ground_xz.x) + "," +
                 std::to_string(ground_xz.y) +
                 ") reason=already_satisfied band=" +
-                std::to_string(kv.second.y_band.x) + ":" +
-                std::to_string(kv.second.y_band.y) +
+                std::to_string(entry.y_band.x) + ":" +
+                std::to_string(entry.y_band.y) +
                 " pending=" + std::to_string(pending_light) +
                 " lit_ready=" + std::to_string(column_lit_ready) +
                 " band_needs=" + std::to_string(band_needs_relight));
@@ -1853,10 +1909,10 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
     // The wider deferral pin (currently four) is a service horizon, not the
     // FIFO's tighter nh<=1 pressure admission rule.
     const int fifo_n = GetPendingTerrainColumnRelightCount();
-    if (!ShouldAdmitRelightFifoEnqueue(fifo_n, horiz))
+    const bool queued_before = IsTerrainColumnRelightQueued(world_key);
+    if (!queued_before && !ShouldAdmitRelightFifoEnqueue(fifo_n, horiz))
     {
       ++fifo_blocked;
-      const auto &entry = kv.second;
       if (entry.first_deferred_at != std::chrono::steady_clock::time_point{} &&
           admission_now - entry.first_deferred_at >=
               kDeferredFarRelightAgeServiceDelay)
@@ -1866,7 +1922,7 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
         const bool same_age_but_better =
             have_aged_service_candidate &&
             entry.first_deferred_at == oldest_aged_service_time &&
-            (entry.priority != aged_service_entry.priority
+            (entry.priority != aged_service_priority
                  ? entry.priority
                  : (horiz < aged_service_horiz ||
                     (horiz == aged_service_horiz &&
@@ -1877,50 +1933,16 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
         {
           have_aged_service_candidate = true;
           aged_service_coord = ground_xz;
-          aged_service_entry = entry;
+          aged_service_priority = entry.priority;
           aged_service_horiz = horiz;
           oldest_aged_service_time = entry.first_deferred_at;
         }
       }
       continue;
     }
-    const glm::ivec2 band = kv.second.y_band;
-    const glm::ivec2 world_key(ground_xz.x * CHUNK_SIZE,
-                               ground_xz.y * CHUNK_SIZE);
-    const bool async_owned = world.IsAsyncRelightColumnInFlight(ground_xz);
-    const bool queued_before = IsTerrainColumnRelightQueued(world_key);
-    bool enqueue_caused_fifo_drop = false;
     already_queued += queued_before ? 1 : 0;
-    already_inflight += async_owned ? 1 : 0;
-    if (!async_owned && !queued_before)
-    {
-      ++enqueue_attempts;
-      // This entry already passed the live FIFO admission check above using
-      // focus_ground. Match EnqueueVisibleRelight: skip the second pressure
-      // check in EnqueueTerrainColumnRelightImpl, which recomputes distance
-      // against the independently stored trim focus and can reject this same
-      // work after the outer admission decision.
-      const int fifo_dropped_before = RelightFifoOverflowDroppedN;
-      EnqueueTerrainColumnRelightImpl(world_key.x, world_key.y,
-                                      kv.second.priority, band.x, band.y,
-                                      /*visible_admission=*/true);
-      enqueue_caused_fifo_drop =
-          RelightFifoOverflowDroppedN > fifo_dropped_before;
-    }
-    const bool accepted =
-        IsTerrainColumnRelightQueued(world_key) || async_owned;
-    if (!accepted)
-    {
-      ++enqueue_rejected;
-      enqueue_trimmed += enqueue_caused_fifo_drop ? 1 : 0;
-      // If the bounded FIFO does not retain the key, keep this deferred
-      // record and let a later admission pass retry it.
-      continue;
-    }
-    world.TryNotePendingLightBeforeMesh(glm::ivec3(ground_xz.x, 0, ground_xz.y),
-                                        band.x, band.y, __FUNCTION__);
-    to_erase.push_back(ground_xz);
-    ++admitted;
+    already_inflight += world.IsAsyncRelightColumnInFlight(ground_xz) ? 1 : 0;
+    transfer_to_fifo(ground_xz, entry);
   }
   const int fifo_soft_cap = URuntimeTuning::Get().RelightFifoSoftCap;
   const int aged_service_fifo_limit =
@@ -1954,27 +1976,15 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
         world.IsAsyncRelightColumnInFlight(aged_service_coord);
     const bool queued_before = IsTerrainColumnRelightQueued(world_key);
     const int aged_service_fifo_before = GetPendingTerrainColumnRelightCount();
-    if (!async_owned && !queued_before)
-    {
-      EnqueueTerrainColumnRelightImpl(
-          world_key.x, world_key.y, aged_service_entry.priority,
-          aged_service_entry.y_band.x, aged_service_entry.y_band.y,
-          /*visible_admission=*/true);
-    }
-    const bool accepted =
-        async_owned || IsTerrainColumnRelightQueued(world_key);
+    const auto found = DeferredFarRelightColumns.find(aged_service_coord);
+    const bool accepted = found != DeferredFarRelightColumns.end() &&
+        transfer_to_fifo(aged_service_coord, found->second);
     if (accepted)
     {
       const bool pin_in_flight =
           RelightFifoPinValid && world.IsAsyncRelightColumnInFlight(glm::ivec2(
                                      RelightFifoPinCx, RelightFifoPinCz));
       PrioritizeTerrainColumnRelight(world_key, pin_in_flight);
-      world.TryNotePendingLightBeforeMesh(
-          glm::ivec3(aged_service_coord.x, 0, aged_service_coord.y),
-          aged_service_entry.y_band.x, aged_service_entry.y_band.y,
-          __FUNCTION__);
-      to_erase.push_back(aged_service_coord);
-      ++admitted;
       ++aged_service_admitted;
       ++world.GetPhysicsTelemetryMutable().RelightDeferredFarAgeAdmitN;
       LastDeferredFarAgeServiceWorldKey = world_key;
@@ -1993,7 +2003,7 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
           pin_valid && world.IsAsyncRelightColumnInFlight(pin_coord);
       const auto age_ms =
           std::chrono::duration_cast<std::chrono::milliseconds>(
-              admission_now - aged_service_entry.first_deferred_at)
+              admission_now - oldest_aged_service_time)
               .count();
       CubatariumLogInfo(
           "RelightAudit",
@@ -2017,14 +2027,6 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
               std::to_string(pin_coord.x) + "," + std::to_string(pin_coord.y) +
               ") pin_inflight=" + (pin_in_flight ? "1" : "0"));
     }
-  }
-  for (const glm::ivec2 &key : to_erase)
-  {
-    ClearDeferredFarRelightColumn(key, "deferred_far_admitted");
-  }
-  for (const glm::ivec2 &key : already_satisfied_to_erase)
-  {
-    ClearDeferredFarRelightColumn(key, "already_satisfied");
   }
   auto &telem = world.GetPhysicsTelemetryMutable();
   telem.RelightDeferredFarPendingN =

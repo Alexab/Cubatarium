@@ -1235,6 +1235,10 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
                   IsTerrainChunkComplete(terrain, ground, settings.MaxHeight,
                                          kNoTerrainChunkSlice, settings.MinHeight),
               "save veto fixture starts from a complete column loaded through the streamer");
+      auto &column_io = *world.Persistence;
+      const glm::ivec2 cold_key(ground.x * CHUNK_SIZE, ground.z * CHUNK_SIZE);
+      column_io.DeferFarRelightColumn({ground.x, ground.z}, -48, -33, false, "save_veto_relight");
+      const bool light_before_unload = column_io.GetTerrainColumnRelightQueueInfo(cold_key).deferred_far;
       const auto incarnation = chunks.GetChunk(section)->GetIncarnation();
       world.PublishBlockPhysicsEvent(cold_cell);
       world.PublishBlockPhysicsEvent(filler);
@@ -1253,6 +1257,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
       const bool veto_retained = vetoes == 1 && chunks.HasChunk(section) &&
           chunks.GetChunk(section)->GetIncarnation() == incarnation &&
           physics.GetDeferredBlockSectionCount() == 1;
+      const bool light_held_at_veto = column_io.GetTerrainColumnRelightQueueInfo(cold_key).deferred_far;
       physics.TickBlockPhysics(world);
       physics.TickBlockPhysics(world);
       const bool reacted_while_vetoed = storage.IsColumnSavePending(ground) &&
@@ -1263,6 +1268,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         unload();
       const bool unloaded = !chunks.HasLoadedTerrainSlice(section) &&
           physics.GetDeferredBlockSectionCount() == 0;
+      const bool light_retired_at_unload = !column_io.GetTerrainColumnRelightQueueInfo(cold_key).deferred_far;
       UBlockWorld cold_read;
       cold_read.SetVerticalProfile(settings.GetVerticalProfile());
       const bool saved_reaction = storage.LoadChunk(section, cold_read, folder.string(), *world.BlockRegistry) > 0 &&
@@ -1270,9 +1276,13 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
       report["displaced_boundary_save_veto"] = {{"save_vetoes", vetoes}, {"owner_retained", veto_retained},
           {"reacted_while_vetoed", reacted_while_vetoed}, {"unloaded", unloaded},
           {"saved_reaction", saved_reaction}, {"owner_cx", section.x}, {"cold_cx", cold_section.x}};
+      report["relight_deferred_unload"] = {{"deferred_before_unload", light_before_unload},
+          {"held_at_save_veto", light_held_at_veto}, {"retired_at_unload", light_retired_at_unload}};
       require(falling_held && falling_pass > 0 && both_dirty && veto_retained && reacted_while_vetoed &&
                   unloaded && saved_reaction,
               "displaced physics respects falling quota and survives the save veto at a cold face");
+      require(light_before_unload && light_held_at_veto && light_retired_at_unload,
+              "deferred relight follows the loaded column through save veto and unload");
     });
     RunTerrainProbePhase([&] {
       struct RestoreDeadline
@@ -1422,6 +1432,103 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
                   first_pass_admitted && ready_completed && waiting_preserved &&
                   scan_after_completion == 1 && scan_after_all == 0 && scan_retired_proof,
               "repair scan visits only live ranges and serves new relight work after retirement churn");
+
+      struct RestoreFifoCap
+      {
+        int saved = URuntimeTuning::Get().RelightFifoSoftCap;
+        ~RestoreFifoCap() { URuntimeTuning::Get().RelightFifoSoftCap = saved; }
+      } restore_fifo_cap;
+      URuntimeTuning::Get().RelightFifoSoftCap = 96;
+      fifo.ClearPendingRelights("deferred_transfer_control");
+      fifo.TrimFarRelightFifoFarthest({0, 0, 0}, 96);
+      for (int cx = 40; cx < 56; ++cx)
+        fifo.EnqueueTerrainColumnRelight(cx * CHUNK_SIZE, 0, false, -48, -33, "deferred_transfer_pressure");
+
+      const glm::ivec2 column_key = column * CHUNK_SIZE;
+      for (int y : {-40, -24, -8, 8, 24})
+        world.BlockWorld.SetBlock({-24, y, -40}, 8);
+      fifo.EnqueueBoundaryDependencyRelight(world, column_key.x, column_key.y, -48, -33);
+      const int pressure_admissions = fifo.AdmitDeferredFarRelightColumns(world, {0, 0, 0}, 4);
+      const auto under_pressure = fifo.GetTerrainColumnRelightQueueInfo(column_key);
+      const bool held_under_pressure = pressure_admissions == 0 && under_pressure.deferred_far &&
+          !under_pressure.keyed && under_pressure.boundary_dependency && under_pressure.min_world_y == -48 &&
+          under_pressure.max_world_y == -33;
+      for (int cx = 40; cx < 56; ++cx)
+        fifo.CancelTerrainColumnRelight({cx * CHUNK_SIZE, 0});
+
+      fifo.EnqueueTerrainColumnRelight(column_key.x, column_key.y, false, 16, 31, "deferred_transfer_narrow");
+      const auto narrow = fifo.GetTerrainColumnRelightQueueInfo(column_key);
+      const bool had_narrow_successor = narrow.in_deque && narrow.deferred_far && narrow.min_world_y == 16 &&
+          narrow.max_world_y == 31;
+      fifo.AdmitDeferredFarRelightColumns(world, {0, 0, 0}, 4);
+      const auto merged_transfer = fifo.GetTerrainColumnRelightQueueInfo(column_key);
+      const bool transferred_exact = merged_transfer.in_deque && !merged_transfer.deferred_far &&
+          merged_transfer.boundary_dependency && merged_transfer.min_world_y == -48 && merged_transfer.max_world_y == 31;
+      for (int pass = 0; pass < 8 && !world.HasCurrentColumnLightCoverage(column, -48, 31); ++pass)
+        capture_once();
+      const bool installed_transfer = world.HasCurrentColumnLightCoverage(column, -48, 31);
+      world.ClearPendingLightBeforeMesh(column);
+      report["relight_deferred_transfer"] = {{"held_under_pressure", held_under_pressure},
+          {"had_narrow_successor", had_narrow_successor}, {"transferred_exact", transferred_exact},
+          {"installed_whole_band", installed_transfer}, {"queued_min_y", merged_transfer.min_world_y},
+          {"queued_max_y", merged_transfer.max_world_y}};
+
+      fifo.ClearPendingRelights("deferred_replacement_control");
+      URuntimeTuning::Get().RelightFifoSoftCap = 1;
+      fifo.TrimFarRelightFifoFarthest({100, 0, 100}, 1);
+      const glm::ivec2 first_peer(-5, -3), second_peer(-4, -3);
+      for (const auto key : {first_peer, second_peer})
+      {
+        world.BlockWorld.SetBlock({key.x * CHUNK_SIZE + 8, -40, key.y * CHUNK_SIZE + 8}, 8);
+        fifo.DeferFarRelightColumn(key, -48, -33, false, "deferred_replacement_peer");
+      }
+      fifo.AdmitDeferredFarRelightColumns(world, {-4, 0, -3}, 4);
+      const auto first = fifo.GetTerrainColumnRelightQueueInfo(first_peer * CHUNK_SIZE);
+      const auto second = fifo.GetTerrainColumnRelightQueueInfo(second_peer * CHUNK_SIZE);
+      const auto owns_band = [](const auto &entry)
+      {
+        return (entry.in_deque || entry.deferred_far) && entry.y_band_defined &&
+            entry.min_world_y == -48 && entry.max_world_y == -33;
+      };
+      const bool replacement_preserved = owns_band(first) && owns_band(second) &&
+          first.in_deque != second.in_deque && first.deferred_far != second.deferred_far;
+      report["relight_deferred_replacement"] = {{"both_bands_retained", replacement_preserved},
+          {"first_queued", first.in_deque}, {"first_deferred", first.deferred_far},
+          {"second_queued", second.in_deque}, {"second_deferred", second.deferred_far}};
+      require(held_under_pressure && had_narrow_successor && transferred_exact && installed_transfer && replacement_preserved,
+              "deferred relight transfers its exact band and retains work displaced during the same pass");
+
+      fifo.ClearPendingRelights("deferred_local_window_control");
+      URuntimeTuning::Get().RelightFifoSoftCap = 96;
+      fifo.TrimFarRelightFifoFarthest({0, 0, 0}, 96);
+      for (int cx = 40; cx < 56; ++cx)
+        fifo.EnqueueTerrainColumnRelight(cx * CHUNK_SIZE, 0, false, -48, -33, "deferred_local_window_pressure");
+      for (int cx = 96; cx < 192; ++cx)
+        fifo.DeferFarRelightColumn({cx, 0}, -48, -33, false, "deferred_outside_service_window");
+      const glm::ivec2 older(-2, 0), younger(3, 0);
+      const auto time = std::chrono::steady_clock::now();
+      for (const auto key : {older, younger})
+      {
+        world.BlockWorld.SetBlock({key.x * CHUNK_SIZE + 8, -40, 8}, 8);
+        fifo.DeferFarRelightColumn(key, -48, -33, false, "deferred_age_service_peers");
+      }
+      fifo.DeferredFarRelightColumns.at(older).first_deferred_at = time - std::chrono::seconds(4);
+      fifo.DeferredFarRelightColumns.at(younger).first_deferred_at = time - std::chrono::seconds(2);
+      const int aged_admissions = fifo.AdmitDeferredFarRelightColumns(world, {0, 0, 0}, 4);
+      const auto aged_entry = fifo.GetTerrainColumnRelightQueueInfo(older * CHUNK_SIZE);
+      const auto other_entry = fifo.GetTerrainColumnRelightQueueInfo(younger * CHUNK_SIZE);
+      const bool oldest_served = aged_admissions == 1 && aged_entry.in_deque &&
+          !aged_entry.deferred_far && aged_entry.priority && owns_band(aged_entry) &&
+          other_entry.deferred_far && !other_entry.in_deque && owns_band(other_entry);
+      bool outer_retained = fifo.DeferredFarRelightColumns.size() == 97;
+      for (int cx = 96; cx < 192; ++cx)
+        outer_retained = outer_retained && fifo.DeferredFarRelightColumns.count({cx, 0}) == 1;
+      const bool replaced_deferred = world.TryAbandonTerrainForWorldReplace() && fifo.DeferredFarRelightColumns.empty();
+      report["relight_deferred_service_window"] = {{"age_admissions", aged_admissions},
+          {"oldest_local_band_served", oldest_served}, {"outside_window_retained", outer_retained},
+          {"cleared_at_world_replacement", replaced_deferred}};
+      require(oldest_served && outer_retained && replaced_deferred,
+              "deferred service honors local aging and retires the old world backlog");
     });
     RunTerrainProbePhase([&] {
       struct RestoreDeadline

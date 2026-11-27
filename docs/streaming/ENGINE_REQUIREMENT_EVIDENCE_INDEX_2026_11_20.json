@@ -3862,11 +3862,18 @@
       "certificate": "S4_02_Q08_REPAIR_SCAN_CERTIFICATE_2026_11_27.json",
       "scope": "The scan keeps one live entry per pending range. In the 96-range retirement control one live range has one entry, compared with 97 on the previous Release build. The new ready signed band enters the real FIFO on the first pass, installs coverage through the Full CPU consumer and retires. A reissued waiting range remains last and explicit retirement leaves zero entries. A separate current-proof case retires in the scanner without repeating the solve. The visit ceiling is 32 with allocation-free rotation.",
       "remaining": "Bound deferred relight and record-only owners, then compose their backing with pending coverage, warmup, physics, the disk index and registry. The original movement and full workload matrix remain open."
+    },
+    {
+      "id": "S4.02.LIMIT.Q08.DEFERRED_TRANSFER",
+      "status": "SCOPED_Q08_DEFERRED_TRANSFER_AND_LOCAL_SERVICE_PASS_Q08_LIMITS_OPEN",
+      "certificate": "S4_02_Q08_DEFERRED_TRANSFER_CERTIFICATE_2026_11_27.json",
+      "scope": "Overload retains the deferred boundary band. An existing FIFO successor receives the full signed interval before ownership transfers. At FIFO cap one a later admission can displace an earlier successor and its fresh deferred record survives. The production radius-four candidate discovery uses at most 81 coordinate lookups or live map entries and reserves at most 81 keys. With 96 outside peers the oldest eligible local band receives aged service. A deferred owner follows the resident column through a save veto and retires on actual unload. World replacement clears the remaining backlog.",
+      "remaining": "Preserve a separate deferred band when an independent pending band completes. Join live deferred, FIFO, boundary and record-only owners with pending ranges, startup, physics, disk index, and registry. Complete the original workload matrix."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Очередь обхода теперь содержит по одной записи на живой диапазон освещения. Сопоставить отложенные колонки освещения с текущими владельцами, проверить возврат работы после отказа и удаление при выгрузке. Затем учесть записи без геометрии, прогрев Full, физику, дисковый индекс и реестр в общем пределе. Проверки движения и полной нагрузки остаются в исходном плане. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Повторный допуск отложенного освещения передаёт точный диапазон и сохраняет работу после вытеснения в том же проходе. Проверить сохранность отдельного отложенного диапазона после расчёта другой части колонки, затем свести лимиты живых отложенных запросов, маркеров границ и записей без геометрии. Учесть прогрев Full, физику, дисковый индекс и реестр в общем пределе. Проверки движения и полной нагрузки остаются в исходном плане. Закрыто 23 из 42 пакетов."
 }

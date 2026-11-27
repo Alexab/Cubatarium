@@ -501,7 +501,10 @@
       "relight_column_owners_remaining": "Bound repair-scan entries and deferred relight owners under continuous ingress and retirement, then join their backing and record-only domains with the remaining producer and workload bounds.",
       "relight_repair_scan_evidence": "S4_02_Q08_REPAIR_SCAN_CERTIFICATE_2026_11_27.json",
       "relight_repair_scan_scope": "Each pending light range owns one scan node until retirement. A scan visit rotates the node without allocation. After retiring 96 temporary ranges, one node remains for the surviving range. A newly ready range is admitted in one pass and actual light completion removes its node. A second proof installed through the lighting pipeline lets the scanner retire its own node with no new admission.",
-      "relight_repair_scan_remaining": "Bound live pending ranges and their section backing along with deferred relight and record-only owners. Compose these with startup, physics, index and registry backing. Verify the original movement and full workload matrix."
+      "relight_repair_scan_remaining": "Bound live pending ranges and their section backing along with deferred relight and record-only owners. Compose these with startup, physics, index and registry backing. Verify the original movement and full workload matrix.",
+      "relight_deferred_transfer_evidence": "S4_02_Q08_DEFERRED_TRANSFER_CERTIFICATE_2026_11_27.json",
+      "relight_deferred_transfer_scope": "Deferred work joins its full signed band to a queued successor before retirement. A same-pass FIFO victim receives a new deferred record that survives the pass. The production discovery window bounds candidate visits or coordinate lookups and scratch keys to 81, independent of the outside backlog. The actual unload path holds the owner at a save veto and retires it when terrain leaves. World replacement retires the old backlog.",
+      "relight_deferred_transfer_remaining": "Join per-column deferred storage with the maximum live owner domain, including record-only and boundary producers. Preserve independent unfinished ranges after settlement. Compose runtime backing with startup, physics, disk index and registry, then verify movement and the original workload matrix."
     },
     {
       "id": "Q01.L3",
