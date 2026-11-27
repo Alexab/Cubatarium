@@ -22,6 +22,14 @@ namespace cutum
 {
 namespace
 {
+void TraceRelightStoragePhase(const char *phase)
+{
+  static const bool enabled =
+      IsEnvironmentFlagEnabledUncached("CUBATARIUM_RELIGHT_STORAGE_DIAGNOSTICS");
+  if (enabled)
+    CubatariumLogInfo("RelightStorage", phase);
+}
+
 std::vector<glm::ivec3>
 RelightChunkCoords(UBlockWorld &world, UBlockRegistry &registry,
                    const std::vector<glm::ivec3> &coords,
@@ -38,6 +46,7 @@ RelightChunkCoords(UBlockWorld &world, UBlockRegistry &registry,
           coords, include_skylight, include_block_light,
           registry.GetDefinitionsCatalogSnapshot(), true))
   {
+    TraceRelightStoragePhase("reused");
     if (audit)
       CubatariumLogInfo(
           "RelightAudit",
@@ -53,11 +62,19 @@ RelightChunkCoords(UBlockWorld &world, UBlockRegistry &registry,
   spec.max_world_y = world.GetVerticalProfile().MaxY;
   spec.include_skylight = include_skylight;
   spec.include_block_light = include_block_light;
-  auto snapshot = UChunkRelightSnapshot::CaptureSections(world, spec, coords);
-  snapshot.SetInputCatalog(registry.GetDefinitionsCatalogSnapshot());
-  const auto captured_at = std::chrono::steady_clock::now();
-  const auto result = snapshot.Compute(registry, SyncRelightTransport);
-  const auto computed_at = std::chrono::steady_clock::now();
+  auto captured_at = capture_started;
+  auto computed_at = capture_started;
+  const auto result = [&] {
+    auto snapshot = UChunkRelightSnapshot::CaptureSections(world, spec, coords);
+    snapshot.SetInputCatalog(registry.GetDefinitionsCatalogSnapshot());
+    captured_at = std::chrono::steady_clock::now();
+    TraceRelightStoragePhase("captured");
+    auto computed = snapshot.Compute(registry, SyncRelightTransport);
+    computed_at = std::chrono::steady_clock::now();
+    TraceRelightStoragePhase("computed");
+    return computed;
+  }();
+  TraceRelightStoragePhase("snapshot freed");
   // Validate the complete batch before publishing any domain. Unknown inputs
   // remain a transient result, never a completion certificate.
   if (ValidateRelightInputs(result, world,
@@ -72,6 +89,7 @@ RelightChunkCoords(UBlockWorld &world, UBlockRegistry &registry,
         changed.push_back(data.coord);
   world.RecordLightCalculation(result,
                                registry.GetDefinitionsCatalogSnapshot());
+  TraceRelightStoragePhase("installed");
   if (audit)
     CubatariumLogInfo(
         "RelightAudit",
@@ -344,19 +362,18 @@ void RelightBlocksAroundLocal(UBlockWorld &world, UBlockRegistry &registry,
                               const std::vector<glm::ivec3> &block_positions,
                               bool clear_first)
 {
-  std::unordered_set<glm::ivec3, IVec3Hash> coords;
-  const size_t scans = CollectEditNeighborhoodChunkCoords(world, block_positions, coords);
-  if (IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
-  {
-    CubatariumLogInfo("RelightAudit", "sync_edit event=select input_positions=" +
-        std::to_string(block_positions.size()) + " column_scans=" +
-        std::to_string(scans) + " targets=" + std::to_string(coords.size()));
-  }
-  if (coords.empty())
-  {
-    return;
-  }
-  const std::vector<glm::ivec3> batch(coords.begin(), coords.end());
+  const auto batch = [&] {
+    std::unordered_set<glm::ivec3, IVec3Hash> coords;
+    const size_t scans = CollectEditNeighborhoodChunkCoords(world, block_positions, coords);
+    if (IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
+    {
+      CubatariumLogInfo("RelightAudit", "sync_edit event=select input_positions=" +
+          std::to_string(block_positions.size()) + " column_scans=" +
+          std::to_string(scans) + " targets=" + std::to_string(coords.size()));
+    }
+    return std::vector<glm::ivec3>(coords.begin(), coords.end());
+  }();
+  TraceRelightStoragePhase("selected");
   RelightChunkCoords(world, registry, batch, true, true, clear_first);
 }
 

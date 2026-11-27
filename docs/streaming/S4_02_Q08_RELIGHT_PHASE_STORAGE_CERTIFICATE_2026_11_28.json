@@ -1,0 +1,313 @@
+{
+  "schema": "cubatarium.s4.02.q08.relight_phase_storage.v1",
+  "date": "2026-11-28",
+  "status": "SCOPED_Q08_SYNCHRONOUS_RELIGHT_PHASE_STORAGE",
+  "scope": "Requested ordinary new bytes in isolated Release callers after fixture input setup, measured across selection, capture, computation, installation, reuse and diagnostic frontier. Device buffer bytes are logical OpenGL requests.",
+  "synchronous_edit": {
+    "phases": {
+      "selected": {
+        "live_bytes": 432,
+        "interval_peak_bytes": 2640
+      },
+      "captured": {
+        "live_bytes": 787897,
+        "interval_peak_bytes": 802416
+      },
+      "computed": {
+        "live_bytes": 1256190,
+        "interval_peak_bytes": 3837732
+      },
+      "snapshot_freed": {
+        "live_bytes": 468725,
+        "interval_peak_bytes": 1256190
+      },
+      "installed": {
+        "live_bytes": 771428,
+        "interval_peak_bytes": 771596
+      },
+      "reuse_select": {
+        "live_bytes": 320862,
+        "interval_peak_bytes": 771428
+      },
+      "reuse_validate": {
+        "live_bytes": 320862,
+        "interval_peak_bytes": 321238
+      }
+    },
+    "peak_requested_bytes": 3837732,
+    "snapshot_bytes_released_before_install": 787465,
+    "retained_after_edit": 320430,
+    "live_after_world_retirement": 0
+  },
+  "diagnostic_frontier": {
+    "outputs": 5,
+    "peak_requested_bytes": 823319,
+    "live_after_world_retirement": 0
+  },
+  "gpu_transport": {
+    "host_staging_payload_previous_overlap_by_inspection": "13 * cells",
+    "host_staging_payload_current_overlap_by_inspection": "max(8 * cells, 5 * cells)",
+    "observations": {
+      "gpu_relight_snapshot_driver_test": {
+        "cells": 65536,
+        "host_peak_requested_bytes": 524366,
+        "logical_device_buffer_bytes": 1048576,
+        "live_after_release": 0
+      },
+      "gpu_relight_snapshot_gl33_driver_test": {
+        "cells": 65536,
+        "host_peak_requested_bytes": 525614,
+        "logical_device_buffer_bytes": 1048576,
+        "live_after_release": 0
+      }
+    }
+  },
+  "release_ctest_pass": [
+    "async_relight_lifecycle_test",
+    "catalog_relight_queue_owners_test",
+    "chunk_bulk_blocklight_test",
+    "chunk_input_stamp_test",
+    "chunk_lighting_propagation_test",
+    "chunk_render_demand_test",
+    "decor_mesh_integration_test",
+    "demanded_air_lifetime_test",
+    "falling_blocks_stability_test",
+    "fluid_chunk_io_test",
+    "fluid_sim_mesh_integration_test",
+    "fluid_spread_level_test",
+    "fluid_state_pack_test",
+    "gpu_relight_snapshot_driver_test",
+    "gpu_relight_snapshot_gl33_driver_test",
+    "light_calculation_certificate_test",
+    "light_edit-contract_test",
+    "light_edit-memory_test",
+    "light_six-faces_test",
+    "light_sparse-sky_test",
+    "light_sync-halo_test",
+    "light_sync-neighbor_test",
+    "light_sync-noop_test",
+    "light_sync-parity_test",
+    "light_unknown-boundary_test",
+    "material_reaction_rules_test",
+    "mesh_publish_contract_test",
+    "negative_height_storage_test",
+    "pending_light_coverage_test",
+    "physics_budget_guard_test",
+    "physics_integration_test",
+    "relight_install_planner_test",
+    "relight_result_install_test",
+    "section_light_field_ownership_test",
+    "section_light_geometry_test",
+    "section_light_job_order_test",
+    "section_skylight_frontier_test",
+    "world_vertical_profile_test"
+  ],
+  "profiles": {
+    "flat": {
+      "aggregate_status": "UNTESTED",
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "observation": "PASS",
+        "route": "UNTESTED",
+        "inspection": "UNTESTED",
+        "visual": "UNTESTED",
+        "fixture_opaque_depth": "UNTESTED",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "terrain_save_failure": "UNTESTED",
+        "save_error_ui": "UNTESTED"
+      },
+      "process_rc": 0,
+      "hang_killed": false,
+      "bot": {
+        "enabled": true,
+        "startup_observation": true,
+        "state": "complete",
+        "waypoints_visited": 0,
+        "plan_attempts": 0,
+        "plan_expansions": 0,
+        "inspection_capture_requested_n": 0,
+        "inspection_capture_queued_n": 0,
+        "reason": ""
+      },
+      "desktop_retirement": {
+        "status": "PASS",
+        "context_released": true,
+        "whole_runtime_complete": false
+      },
+      "storage_phase_counts": {
+        "selected": 40,
+        "captured": 60,
+        "computed": 60,
+        "snapshot freed": 60,
+        "installed": 60,
+        "reused": 3
+      },
+      "fluid_level_control": {
+        "after_level": 1,
+        "before_level": 4,
+        "chunk_inline_bytes": 12440,
+        "cold_fluid_matches": true,
+        "light_reused": true,
+        "mesh_updated": true,
+        "same_block_id": true,
+        "save_owner": true,
+        "stamp_inline_bytes": 128
+      }
+    },
+    "frontier": {
+      "aggregate_status": "UNTESTED",
+      "component_status": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "process_rc": 0,
+      "hang_killed": false,
+      "bot": {
+        "enabled": true,
+        "startup_observation": false,
+        "state": "complete",
+        "waypoints_visited": 2,
+        "plan_attempts": 0,
+        "plan_expansions": 0,
+        "inspection_capture_requested_n": 24,
+        "inspection_capture_queued_n": 24,
+        "reason": ""
+      },
+      "desktop_retirement": {
+        "status": "PASS",
+        "context_released": true,
+        "whole_runtime_complete": false
+      },
+      "route": {
+        "status": "PASS",
+        "reason": "frontier_route_covered",
+        "displacement_chunks": 19,
+        "outside_initial_resident_samples": 688
+      },
+      "route_path": {
+        "schema": "engine-route-path-evidence.v1",
+        "status": "PASS",
+        "reason": "ordered_route_path_observed",
+        "scope": "ordered observed waypoints and cave containment; no current-EXE, visual, light or performance acceptance",
+        "waypoints": [
+          {
+            "waypoint": 0,
+            "time": 6.11375,
+            "position": [
+              21.533,
+              74.0187,
+              51.1984
+            ]
+          },
+          {
+            "waypoint": 1,
+            "time": 237.934,
+            "position": [
+              -282.235,
+              74.4187,
+              51.1984
+            ]
+          }
+        ],
+        "samples": 404,
+        "excursion_blocks": 303.76800000000003,
+        "cave_containment": false
+      },
+      "inspection": {
+        "status": "PASS",
+        "reason": "inspection_capture_coverage",
+        "requested": 24,
+        "queued": 24,
+        "verified": 24
+      },
+      "outside_initial_resident_samples": 688,
+      "first_paint": {
+        "certified_no_surface_sections": 470,
+        "columns": 81,
+        "domain": "configured-render-ring.v1",
+        "expected_columns": 81,
+        "expected_sections": 1944,
+        "focus": [
+          1,
+          4,
+          3
+        ],
+        "known_air_sections": 1203,
+        "light_unready_sections": 0,
+        "max_y": 319,
+        "min_y": -64,
+        "missing_data_columns": 0,
+        "phase": "first_world_paint",
+        "publication_unready_sections": 0,
+        "radius": 4,
+        "ready": true,
+        "render_distance_chunks": 4,
+        "render_pass_complete": true,
+        "resident_air_sections": 0,
+        "schema": "required-presentation-witness.v2",
+        "sections": 1944,
+        "surface_sections": 741,
+        "unknown_sections": 0,
+        "world_epoch": 4
+      }
+    }
+  },
+  "remaining": "Compose per-input and per-owner allocation and capacity bounds for the configured resident terrain, edits, frontier, retained proof and light outputs, dynamic geometry and other live world and persistence work. Include CRT, platform, driver/shared GPU and whole-process memory in the original native, visual, wet, backend, performance and memory acceptance. S4.02 stays open at 23 of 42 packages.",
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config_sha256_restored": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "source_sha256": "f74c521a605435ac3e054c1fe5999ea4f164ba13c673289a5f9a4931ac5b134a",
+  "exe_sha256": "6091a41acd757fa84d2430f81cba85d9b98ebbfa2ea36ee447f1dc9715b9e188",
+  "build_input_base_commit": "edb821c367a68da13c43e912db9d17d03021f52f",
+  "artifacts_sha256": {
+    "build/desktop-msvc/s4-q08-relight-memory-provenance.json": "a6772af72315d4327c263a6802a4d6a124b69292098bcf8cb286b1e3b446fe8e",
+    "build/desktop-msvc/s4-q08-relight-memory-release.log": "0abf845da3ab0f38d66bd6cc8b45ad2df18b9a7c04e8b67afacf1f930d03118c",
+    "build/desktop-msvc/s4-q08-relight-memory-test-build.log": "4b8ead56a2588aeba6c758d3dacc43a6c7385bac29e957a31ba7792150fab445",
+    "build/desktop-msvc/s4-q08-relight-memory-ctest.log": "3ab9c6856ce1bce3090f5642ba746c4eb504b94e884e26fbe78c917bd77aa296",
+    "build/desktop-msvc/s4-q08-relight-memory-edit-contract.log": "2d4e04b48b773e27f94e255353ab985152786b507c6967c7c980781952a81208",
+    "build/desktop-msvc/s4-q08-relight-memory-flat/route.json": "ff959d155bfb0fc6018aceb0bb7709980af48ae9620f72003db23b50752fb7d5",
+    "build/desktop-msvc/s4-q08-relight-memory-flat/smoke-verdict.json": "0285dbeaa5a56c542d78ee59e9fbc34145e9137455cbb8c5d87d2ef104b490a7",
+    "build/desktop-msvc/s4-q08-relight-memory-flat/flight_sim_report.json": "ee82544a2ef8067fb2411dafa6cc89ac92930decdfec828a23535a332a55dd54",
+    "build/desktop-msvc/s4-q08-relight-memory-flat/legacy-gates.json": "d17711b75cf98dc73619bb163670ef167a257cbbc05b26b5ae02a2b8b5d47b77",
+    "build/desktop-msvc/s4-q08-relight-memory-flat/desktop-normal-shutdown.json": "91f0923917af697342011044438c194a10ccb2df567a260a060213d65645460e",
+    "build/desktop-msvc/s4-q08-relight-memory-flat/bot-route.json": "aebb79e5e6c4ac84a1cc57c8f2cc43add38a6b6f9a91166bb204ec1237899be8",
+    "build/desktop-msvc/s4-q08-relight-memory-flat/diagnostic_bot.jsonl": "72994adf1f8221f45e0c964aac332e3896a3b02ada971077b407fcdc63d89511",
+    "build/desktop-msvc/s4-q08-relight-memory-flat/frame-watchdog.jsonl": "b34fb6ba7890efe9b74872dde2de27313b536d17d9e4724216c680264d644782",
+    "build/desktop-msvc/s4-q08-relight-memory-flat/runner.log": "b6fe3fb24b46a0dda0e168127a8c5fb8f35359baf968b0fba134dcad62e185b2",
+    "build/desktop-msvc/s4-q08-relight-memory-flat.log": "afefe22b630d6410457a585544e342cd269a9300a7842bec5945bdebd9350a57",
+    "build/desktop-msvc/s4-q08-relight-memory-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-relight-memory-flat/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-000310.13552": "147621d9db4bb54003119ef4b04d182dcc5decac612f6a40838fb21ddbcbe423",
+    "build/desktop-msvc/s4-q08-relight-memory-flat/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q08-relight-memory-flat/terrain-save-probe/report.json": "5881d5bbb9f096de3f395abbdc8e240a769286705942941f51e36bf8391ce361",
+    "build/desktop-msvc/s4-q08-relight-memory-frontier/route.json": "24f8649ce67bb3d5470deb3b20115bf3052ecbf4572175f7f0e1b42aa5ddca24",
+    "build/desktop-msvc/s4-q08-relight-memory-frontier/smoke-verdict.json": "62183ebdf6f1f20a65c8d5f1d192c693e28fd6636a750bef68d8810d51fbcb73",
+    "build/desktop-msvc/s4-q08-relight-memory-frontier/flight_sim_report.json": "f8962bf783901b71a641f49ab50f0e5815989ad8054508dc27fa77d0f15095df",
+    "build/desktop-msvc/s4-q08-relight-memory-frontier/legacy-gates.json": "07fac97724766e5b9305ca558ad18be7998e9e974c1d9ce8e4a99c3d434be17d",
+    "build/desktop-msvc/s4-q08-relight-memory-frontier/desktop-normal-shutdown.json": "bfad5ba9b39c02129477f9694e9d22ead7e42122bb0048a4493c6104901ac93e",
+    "build/desktop-msvc/s4-q08-relight-memory-frontier/bot-route.json": "6f9b17a3d1b9216ece59c90e91fb86960311fbe1fd38f0b6f2dac0e20bb731f5",
+    "build/desktop-msvc/s4-q08-relight-memory-frontier/diagnostic_bot.jsonl": "33c7d757caeceb5d30dcb55a56185292f93464a9c1f18b92e3e9beb09a27fda3",
+    "build/desktop-msvc/s4-q08-relight-memory-frontier/frame-watchdog.jsonl": "e9d6c872ebef0bb74c5312717a752b79c8cf0915c2463e94b791ff4cda65c45b",
+    "build/desktop-msvc/s4-q08-relight-memory-frontier/runner.log": "78092b0d7125b606c91bae65df80c0ed80926f8b289b5bef25aeb9f375b4f32b",
+    "build/desktop-msvc/s4-q08-relight-memory-frontier.log": "2e4e4b30b8f847bec14b429e3d196963aafeacf740e86c5f935cb2c39edc108a",
+    "build/desktop-msvc/s4-q08-relight-memory-frontier-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-relight-memory-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-000501.8732": "78c3584ed7aed811daf6615b55f69eb3d358ef7d06b7de083bacd06ed8f58529",
+    "build/desktop-msvc/s4-q08-relight-memory-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-000644.8732": "014ac78fb1b3c5f507c3de92d91b0c3ba3a30be51a49cb8ccc109bc33634d058",
+    "build/desktop-msvc/s4-q08-relight-memory-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-000653.8732": "37a0823b7b91e9852f8e159521e7843bb87d0d82e6ff915edad564d30a6a9c73",
+    "build/desktop-msvc/s4-q08-relight-memory-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-000726.8732": "dc1b189279a5942d641077707489b008dfd2e9809daaddb76cecaaea72ae8067",
+    "build/desktop-msvc/s4-q08-relight-memory-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-000824.8732": "564622d100c2572469c6447bef291ad52d2bc1a0e18af394997f238461861e50",
+    "build/desktop-msvc/s4-q08-relight-memory-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-000933.8732": "a4210b2d96913d51a091b512cdf65de157652bd1dc7e43df426405f83f3f2668",
+    "build/desktop-msvc/s4-q08-relight-memory-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-001100.8732": "4a5abb8e3cbf8a7f0c9f0254e5544595018620d6541941b31d3fa645609f34b0",
+    "build/desktop-msvc/s4-q08-fluid-light-reuse-frontier/route.json": "34666aeb9fdf0591198389aa6836681e292a69e015c3c2b16747451e86bc8154",
+    "build/desktop-msvc/s4-q08-relight-memory-frontier/logs/perf_20261128-000503_8732.jsonl": "26b428cd1b9a07d5aa3c6ad4baae0338d9b805d59b0534ae2b48358943fae17b"
+  }
+}

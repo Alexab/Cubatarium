@@ -8,6 +8,7 @@
 #include "World/Core/BlockWorld.h"
 #include "World/Diagnostics/JobStageTrace.h"
 #include "Render/GlIncludes.h"
+#include "Test/OrdinaryNewObservation.h"
 #include <GLFW/glfw3.h>
 #include <iostream>
 #include <stdexcept>
@@ -209,6 +210,37 @@ void Run(Fixture &fixture)
           "sparse over-budget bounding box falls back before allocation/dispatch");
   std::cout<<"snapshot_edges=field_only_air,partial_profile,dense_cap,backend_exception PASS\n";
 }
+
+void TestTransportHostScratch()
+{
+  LightTransportInput input;
+  input.width = 64;
+  input.height = 32;
+  input.depth = 32;
+  const size_t cells = size_t(input.width) * input.height * input.depth;
+  input.seeds.resize(cells, 0);
+  input.transmission.resize(cells, 1);
+  input.seeds[0] = 15;
+  std::vector<uint8_t> output;
+  GpuLightTransportWork work;
+  std::string reason;
+  size_t peak = 0;
+  {
+    observation::Scope measure;
+    Require(TryGpuTransportLight(input, output, work, reason),
+            "host allocation measurement uses actual compute transport");
+    peak = observation::Snapshot().peak;
+    Require(output.size() == cells && output[0] == 15 && output[1] == 14 &&
+                work.scratch_bytes == 16 * cells && work.dispatches == 15 && work.readbacks == 1,
+            "bounded host staging preserves exact output and GPU requests");
+    Require(peak >= 8 * cells && peak < 10 * cells && observation::Snapshot().live < 2 * cells,
+            "upload staging and readback do not overlap");
+  }
+  std::vector<uint8_t>().swap(output);
+  Require(observation::Snapshot().live == 0, "returned byte buffer retires");
+  std::cout << "gpu_transport_memory cells=" << cells << " host_peak=" << peak
+            << " gpu_buffer_bytes=" << work.scratch_bytes << " after_release=0\n";
+}
 }
 int main(int argc,char **argv)
 {
@@ -237,7 +269,7 @@ int main(int argc,char **argv)
   while(glGetError()!=GL_NO_ERROR) {}
   std::cout<<"GPU: "<<glGetString(GL_RENDERER)<<" GL: "<<glGetString(GL_VERSION)<<'\n';
   int result=0;
-  try { Run(fixture); PipelineOwner(true); Require(glGetError()==GL_NO_ERROR,"snapshot driver GL state clean"); }
+  try { Run(fixture); PipelineOwner(true); TestTransportHostScratch(); Require(glGetError()==GL_NO_ERROR,"snapshot driver GL state clean"); }
   catch(const std::exception &e) { std::cerr<<e.what()<<'\n'; result=1; }
   glfwDestroyWindow(window); glfwTerminate(); return result;
 }

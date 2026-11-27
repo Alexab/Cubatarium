@@ -115,17 +115,19 @@ void main() {
   glLinkProgram(resources.program);
   glGetProgramiv(resources.program, GL_LINK_STATUS, &ok);
   if (!ok) { reason = "compute_link"; return false; }
-  std::vector<uint32_t> seeds(input.seeds.begin(), input.seeds.end());
-  std::vector<uint32_t> material(input.transmission.begin(), input.transmission.end());
   glGenBuffers(4, resources.buffers.data());
   if (std::any_of(resources.buffers.begin(), resources.buffers.end(), [](GLuint name) { return name == 0; }))
   { reason = "compute_buffer_create"; return false; }
-  for (GLuint i = 0; i < 4; ++i)
   {
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, resources.buffers[i]);
-    glBufferData(GL_SHADER_STORAGE_BUFFER, bytes,
-        i == 1 ? material.data() : seeds.data(), GL_STREAM_DRAW);
-    if (glGetError() != GL_NO_ERROR) { reason = "compute_buffer_upload"; return false; }
+    const std::vector<uint32_t> seeds(input.seeds.begin(), input.seeds.end());
+    const std::vector<uint32_t> material(input.transmission.begin(), input.transmission.end());
+    for (GLuint i = 0; i < 4; ++i)
+    {
+      glBindBuffer(GL_SHADER_STORAGE_BUFFER, resources.buffers[i]);
+      glBufferData(GL_SHADER_STORAGE_BUFFER, bytes,
+          i == 1 ? material.data() : seeds.data(), GL_STREAM_DRAW);
+      if (glGetError() != GL_NO_ERROR) { reason = "compute_buffer_upload"; return false; }
+    }
   }
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, resources.buffers[0]);
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, resources.buffers[1]);

@@ -195,59 +195,61 @@ UChunkRelightSnapshot::CaptureImpl(const UBlockWorld &world,
   const int high_y = std::min(spec.max_world_y, snapshot.InputProfile.MaxY);
   if (high_y < low_y)
     return snapshot;
-  std::unordered_set<glm::ivec3, IVec3Hash> targets;
-  if (sections)
-  {
-    for (const auto c : *sections)
-      if (c.y >= FloorDiv(low_y, CHUNK_SIZE) &&
-          c.y <= FloorDiv(high_y, CHUNK_SIZE))
-        targets.insert(c);
-  }
-  else
-  {
-    for (const auto source : spec.block_positions)
-    {
-      const auto ground = UChunkManager::WorldToChunk(source);
-      const int radius = spec.column_center_only ? 0 : 1;
-      for (int dx = -radius; dx <= radius; ++dx)
-        for (int dz = -radius; dz <= radius; ++dz)
-          for (int cy = FloorDiv(low_y, CHUNK_SIZE);
-               cy <= FloorDiv(high_y, CHUNK_SIZE); ++cy)
-            targets.insert({ground.x + dx, cy, ground.z + dz});
-    }
-  }
   std::unordered_set<glm::ivec3, IVec3Hash> context;
-  if (!sections)
   {
-    for (const auto coord : spec.known_air_output_sections)
-      if (snapshot.InputProfile.SliceBounds(coord.y, CHUNK_SIZE) &&
-          !world.GetChunkManager().HasChunk(coord))
-        targets.insert(coord);
-    for (const auto coord : spec.light_sample_output_sections)
-      if (snapshot.InputProfile.SliceBounds(coord.y, CHUNK_SIZE))
-        targets.insert(coord);
-  }
-  for (const auto target : targets)
-  {
-    if (world.GetChunkManager().HasChunk(target) ||
-        (((sections && spec.include_known_air_outputs) ||
-          std::find(spec.known_air_output_sections.begin(),
-                    spec.known_air_output_sections.end(),
-                    target) != spec.known_air_output_sections.end() ||
-          std::find(spec.light_sample_output_sections.begin(),
-                    spec.light_sample_output_sections.end(),
-                    target) != spec.light_sample_output_sections.end()) &&
-         world.CaptureRelightInputStamp(target).missingEvidence ==
-             MissingChunkEvidence::KnownAir))
-      snapshot.WriteChunks.insert(target);
-    for (int dx = -1; dx <= 1; ++dx)
-      for (int dy = -1; dy <= 1; ++dy)
-        for (int dz = -1; dz <= 1; ++dz)
-        {
-          const auto c = target + glm::ivec3(dx, dy, dz);
-          if (snapshot.InputProfile.SliceBounds(c.y, CHUNK_SIZE))
-            context.insert(c);
-        }
+    std::unordered_set<glm::ivec3, IVec3Hash> targets;
+    if (sections)
+    {
+      for (const auto c : *sections)
+        if (c.y >= FloorDiv(low_y, CHUNK_SIZE) &&
+            c.y <= FloorDiv(high_y, CHUNK_SIZE))
+          targets.insert(c);
+    }
+    else
+    {
+      for (const auto source : spec.block_positions)
+      {
+        const auto ground = UChunkManager::WorldToChunk(source);
+        const int radius = spec.column_center_only ? 0 : 1;
+        for (int dx = -radius; dx <= radius; ++dx)
+          for (int dz = -radius; dz <= radius; ++dz)
+            for (int cy = FloorDiv(low_y, CHUNK_SIZE);
+                 cy <= FloorDiv(high_y, CHUNK_SIZE); ++cy)
+              targets.insert({ground.x + dx, cy, ground.z + dz});
+      }
+    }
+    if (!sections)
+    {
+      for (const auto coord : spec.known_air_output_sections)
+        if (snapshot.InputProfile.SliceBounds(coord.y, CHUNK_SIZE) &&
+            !world.GetChunkManager().HasChunk(coord))
+          targets.insert(coord);
+      for (const auto coord : spec.light_sample_output_sections)
+        if (snapshot.InputProfile.SliceBounds(coord.y, CHUNK_SIZE))
+          targets.insert(coord);
+    }
+    for (const auto target : targets)
+    {
+      if (world.GetChunkManager().HasChunk(target) ||
+          (((sections && spec.include_known_air_outputs) ||
+            std::find(spec.known_air_output_sections.begin(),
+                      spec.known_air_output_sections.end(),
+                      target) != spec.known_air_output_sections.end() ||
+            std::find(spec.light_sample_output_sections.begin(),
+                      spec.light_sample_output_sections.end(),
+                      target) != spec.light_sample_output_sections.end()) &&
+           world.CaptureRelightInputStamp(target).missingEvidence ==
+               MissingChunkEvidence::KnownAir))
+        snapshot.WriteChunks.insert(target);
+      for (int dx = -1; dx <= 1; ++dx)
+        for (int dy = -1; dy <= 1; ++dy)
+          for (int dz = -1; dz <= 1; ++dz)
+          {
+            const auto c = target + glm::ivec3(dx, dy, dz);
+            if (snapshot.InputProfile.SliceBounds(c.y, CHUNK_SIZE))
+              context.insert(c);
+          }
+    }
   }
   std::vector<glm::ivec3> ordered(context.begin(), context.end());
   std::sort(ordered.begin(), ordered.end(), CoordLess);
@@ -334,328 +336,335 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
       ++result.unknown_input_chunks;
   for (auto &entry : Light)
     entry.second.fill(0);
-  LightMaterials materials(result.input_catalog, registry);
-  if (Spec.include_skylight)
   {
-    // Carry all 256 incoming columns through each upper section once. Empty
-    // read-only sections cost one lookup, not 4096 per-cell world lookups.
-    std::unordered_map<glm::ivec3, int, IVec3Hash> bottoms;
-    for (const auto c : ComputeChunks)
+    LightMaterials materials(result.input_catalog, registry);
+    if (Spec.include_skylight)
     {
-      auto [it, inserted] = bottoms.emplace(glm::ivec3(c.x, 0, c.z), c.y);
-      if (!inserted)
-        it->second = std::min(it->second, c.y);
-    }
-    for (const auto &bottom : bottoms)
-    {
-      std::array<uint8_t, CHUNK_SIZE * CHUNK_SIZE> incoming;
-      incoming.fill(kMaxLightLevel);
-      for (int cy = InputProfile.MaxChunkY(CHUNK_SIZE); cy >= bottom.second;
-           --cy)
+      // Carry all 256 incoming columns through each upper section once. Empty
+      // read-only sections cost one lookup, not 4096 per-cell world lookups.
+      std::unordered_map<glm::ivec3, int, IVec3Hash> bottoms;
+      for (const auto c : ComputeChunks)
       {
-        const glm::ivec3 c(bottom.first.x, cy, bottom.first.z);
-        if (!IsKnownGeometry(c))
-          break; // unknown cannot act as clear sky
-        const auto *data = GeometryData(c);
-        const auto light = Light.find(c);
-        if (!data && light == Light.end())
-          continue;
-        const auto bounds = InputProfile.SliceBounds(cy, CHUNK_SIZE);
-        if (!bounds)
-          continue;
-        const int base_y = cy * CHUNK_SIZE;
-        for (int y = bounds->second - base_y; y >= bounds->first - base_y; --y)
-          for (int z = 0; z < CHUNK_SIZE; ++z)
-            for (int x = 0; x < CHUNK_SIZE; ++x)
-            {
-              auto &level = incoming[x + CHUNK_SIZE * z];
-              const auto index =
-                  static_cast<size_t>(UChunk::LocalIndex({x, y, z}));
-              const auto &info =
-                  materials.Get(data ? (*data)[index] : BLOCK_AIR);
-              if (!info.transparent)
-                level = 0;
-              if (light != Light.end())
-                light->second[index] = PackLight(level, 0);
-              if (info.liquid && level)
-                --level;
-            }
+        auto [it, inserted] = bottoms.emplace(glm::ivec3(c.x, 0, c.z), c.y);
+        if (!inserted)
+          it->second = std::min(it->second, c.y);
       }
-    }
-  }
-  if (Spec.include_block_light)
-    for (const auto c : ComputeChunks)
-      if (const auto *data = GeometryData(c))
-        for (int y = 0; y < CHUNK_SIZE; ++y)
-          for (int z = 0; z < CHUNK_SIZE; ++z)
-            for (int x = 0; x < CHUNK_SIZE; ++x)
-            {
-              if (!InputProfile.ContainsY(c.y * CHUNK_SIZE + y))
-                continue;
-              const auto &info =
-                  materials.Get((*data)[UChunk::LocalIndex({x, y, z})]);
-              if (info.emission)
-                WriteBlockLight(c * CHUNK_SIZE + glm::ivec3(x, y, z),
-                                info.emission);
-            }
-  bool gpu_complete = false;
-  if (gpu && !Light.empty())
-  {
-    result.transport = RelightComputeResult::Transport::CpuFallback;
-    auto low = Light.begin()->first, high = low;
-    for (const auto &entry : Light)
-    {
-      low = glm::min(low, entry.first);
-      high = glm::max(high, entry.first);
-    }
-    const uint64_t width = (int64_t(high.x) - low.x + 1) * CHUNK_SIZE;
-    const uint64_t height = (int64_t(high.y) - low.y + 1) * CHUNK_SIZE;
-    const uint64_t depth = (int64_t(high.z) - low.z + 1) * CHUNK_SIZE;
-    constexpr uint64_t max_cells = 1u << 20;
-    if (width > max_cells || height > max_cells || depth > max_cells ||
-        width * height > max_cells || width * height * depth > max_cells)
-      result.transport_fallback_reason = "snapshot_dense_domain_over_budget";
-    else
-    {
-      LightTransportInput input;
-      input.width = static_cast<uint32_t>(width);
-      input.height = static_cast<uint32_t>(height);
-      input.depth = static_cast<uint32_t>(depth);
-      input.seeds.resize(static_cast<size_t>(width * height * depth));
-      // Holes in the sparse compute topology and out-of-profile cells must not
-      // become transparent shortcuts in the bounding box.
-      input.transmission.resize(input.seeds.size(), 0);
-      const auto dense_index = [&](glm::ivec3 coord, int x, int y, int z)
+      for (const auto &bottom : bottoms)
       {
-        const auto offset = (coord - low) * CHUNK_SIZE;
-        return size_t(offset.x + x) + size_t(width) *
-            (size_t(offset.y + y) + size_t(height) * size_t(offset.z + z));
-      };
-      for (const auto &entry : Light)
-      {
-        const auto *geometry = GeometryData(entry.first);
-        for (int z = 0; z < CHUNK_SIZE; ++z)
-          for (int y = 0; y < CHUNK_SIZE; ++y)
-            if (InputProfile.ContainsY(entry.first.y * CHUNK_SIZE + y))
+        std::array<uint8_t, CHUNK_SIZE * CHUNK_SIZE> incoming;
+        incoming.fill(kMaxLightLevel);
+        for (int cy = InputProfile.MaxChunkY(CHUNK_SIZE); cy >= bottom.second;
+             --cy)
+        {
+          const glm::ivec3 c(bottom.first.x, cy, bottom.first.z);
+          if (!IsKnownGeometry(c))
+            break; // unknown cannot act as clear sky
+          const auto *data = GeometryData(c);
+          const auto light = Light.find(c);
+          if (!data && light == Light.end())
+            continue;
+          const auto bounds = InputProfile.SliceBounds(cy, CHUNK_SIZE);
+          if (!bounds)
+            continue;
+          const int base_y = cy * CHUNK_SIZE;
+          for (int y = bounds->second - base_y; y >= bounds->first - base_y; --y)
+            for (int z = 0; z < CHUNK_SIZE; ++z)
               for (int x = 0; x < CHUNK_SIZE; ++x)
               {
-                const auto local = UChunk::LocalIndex({x, y, z});
-                const auto index = dense_index(entry.first, x, y, z);
-                const auto &info = materials.Get(geometry ? (*geometry)[local] : BLOCK_AIR);
-                input.seeds[index] = entry.second[local];
-                input.transmission[index] = !info.transparent ? 0 : info.liquid ? 2 : 1;
+                auto &level = incoming[x + CHUNK_SIZE * z];
+                const auto index =
+                    static_cast<size_t>(UChunk::LocalIndex({x, y, z}));
+                const auto &info =
+                    materials.Get(data ? (*data)[index] : BLOCK_AIR);
+                if (!info.transparent)
+                  level = 0;
+                if (light != Light.end())
+                  light->second[index] = PackLight(level, 0);
+                if (info.liquid && level)
+                  --level;
               }
+        }
       }
-      std::vector<uint8_t> transported;
-      bool transported_ok = false;
-      try
+    }
+    if (Spec.include_block_light)
+      for (const auto c : ComputeChunks)
+        if (const auto *data = GeometryData(c))
+          for (int y = 0; y < CHUNK_SIZE; ++y)
+            for (int z = 0; z < CHUNK_SIZE; ++z)
+              for (int x = 0; x < CHUNK_SIZE; ++x)
+              {
+                if (!InputProfile.ContainsY(c.y * CHUNK_SIZE + y))
+                  continue;
+                const auto &info =
+                    materials.Get((*data)[UChunk::LocalIndex({x, y, z})]);
+                if (info.emission)
+                  WriteBlockLight(c * CHUNK_SIZE + glm::ivec3(x, y, z),
+                                  info.emission);
+              }
+    bool gpu_complete = false;
+    if (gpu && !Light.empty())
+    {
+      result.transport = RelightComputeResult::Transport::CpuFallback;
+      auto low = Light.begin()->first, high = low;
+      for (const auto &entry : Light)
       {
-        transported_ok = gpu(input, transported, result.transport_work,
-                             result.transport_fallback_reason);
+        low = glm::min(low, entry.first);
+        high = glm::max(high, entry.first);
       }
-      catch (const std::exception &)
+      const uint64_t width = (int64_t(high.x) - low.x + 1) * CHUNK_SIZE;
+      const uint64_t height = (int64_t(high.y) - low.y + 1) * CHUNK_SIZE;
+      const uint64_t depth = (int64_t(high.z) - low.z + 1) * CHUNK_SIZE;
+      constexpr uint64_t max_cells = 1u << 20;
+      if (width > max_cells || height > max_cells || depth > max_cells ||
+          width * height > max_cells || width * height * depth > max_cells)
+        result.transport_fallback_reason = "snapshot_dense_domain_over_budget";
+      else
       {
-        result.transport_fallback_reason = "gpu_transport_exception";
-      }
-      if (transported_ok &&
-          transported.size() == input.seeds.size() &&
-          result.transport_work.dispatches && result.transport_work.readbacks)
-      {
-        // Commit only a complete successful readback; partial/error output is
-        // discarded before touching the original CPU scratch seeds.
-        for (auto &entry : Light)
+        LightTransportInput input;
+        input.width = static_cast<uint32_t>(width);
+        input.height = static_cast<uint32_t>(height);
+        input.depth = static_cast<uint32_t>(depth);
+        input.seeds.resize(static_cast<size_t>(width * height * depth));
+        // Holes in the sparse compute topology and out-of-profile cells must not
+        // become transparent shortcuts in the bounding box.
+        input.transmission.resize(input.seeds.size(), 0);
+        const auto dense_index = [&](glm::ivec3 coord, int x, int y, int z)
+        {
+          const auto offset = (coord - low) * CHUNK_SIZE;
+          return size_t(offset.x + x) + size_t(width) *
+              (size_t(offset.y + y) + size_t(height) * size_t(offset.z + z));
+        };
+        for (const auto &entry : Light)
+        {
+          const auto *geometry = GeometryData(entry.first);
           for (int z = 0; z < CHUNK_SIZE; ++z)
             for (int y = 0; y < CHUNK_SIZE; ++y)
-              for (int x = 0; x < CHUNK_SIZE; ++x)
-                entry.second[UChunk::LocalIndex({x, y, z})] =
-                    transported[dense_index(entry.first, x, y, z)];
-        gpu_complete = true;
-        result.transport = RelightComputeResult::Transport::Gpu;
-        result.transport_fallback_reason.clear();
-      }
-      else if (result.transport_fallback_reason.empty())
-        result.transport_fallback_reason = "invalid_or_incomplete_gpu_readback";
-    }
-  }
-  // Resolve topology once per computation. The flood touches millions of
-  // neighbors in a tall band; world-coordinate hashes in that inner loop can
-  // otherwise dominate the bounded solver. No map is mutated below.
-  struct Tile
-  {
-    glm::ivec3 coord;
-    const Geometry *geometry;
-    LightData *light;
-    int min_local_y;
-    int max_local_y;
-    std::array<Tile *, 6> neighbors{};
-    bool saturated_sky{false};
-    uint8_t sky_seed_planes{0};
-  };
-  std::vector<Tile> tiles;
-  tiles.reserve(Light.size());
-  std::unordered_map<glm::ivec3, size_t, IVec3Hash> tile_indices;
-  for (auto &entry : Light)
-  {
-    const auto bounds = InputProfile.SliceBounds(entry.first.y, CHUNK_SIZE);
-    if (!bounds)
-      continue;
-    tile_indices.emplace(entry.first, tiles.size());
-    tiles.push_back({entry.first,
-                     GeometryData(entry.first),
-                     &entry.second,
-                     bounds->first - entry.first.y * CHUNK_SIZE,
-                     bounds->second - entry.first.y * CHUNK_SIZE,
-                     {}});
-  }
-  for (auto &tile : tiles)
-    for (size_t face = 0; face < 6; ++face)
-    {
-      const auto it = tile_indices.find(tile.coord + NEIGHBOR_OFFSETS[face]);
-      if (it != tile_indices.end())
-        tile.neighbors[face] = &tiles[it->second];
-    }
-  if (Spec.include_skylight)
-  {
-    for (auto &tile : tiles)
-      tile.saturated_sky =
-          std::all_of(tile.light->begin(), tile.light->end(), [](uint8_t packed)
-                      { return UnpackSky(packed) == kMaxLightLevel; });
-    for (auto &tile : tiles)
-      if (tile.saturated_sky)
-        for (size_t face = 0; face < 6; ++face)
-          if (tile.neighbors[face] && !tile.neighbors[face]->saturated_sky)
-          {
-            const auto d = NEIGHBOR_OFFSETS[face];
-            const int axis = d.x != 0 ? 0 : d.y != 0 ? 1 : 2;
-            tile.sky_seed_planes |=
-                static_cast<uint8_t>(1u << (axis * 2 + (d[axis] > 0 ? 1 : 0)));
-          }
-  }
-  const auto flood = [&](bool sky)
-  {
-    auto &work = sky ? result.sky_flood_work : result.block_flood_work;
-    // Each tile already owns CHUNK_VOLUME addressable light bytes, so a
-    // packed tile/local cell index fits in size_t.
-    std::array<std::vector<size_t>, kMaxLightLevel + 1> buckets;
-    size_t pending_nodes = 0;
-    size_t retained_slots = 0;
-    const auto enqueue = [&](const Tile *tile, int local, int level)
-    {
-      auto &bucket = buckets[level];
-      const size_t before = bucket.capacity();
-      bucket.push_back(static_cast<size_t>(tile - tiles.data()) * CHUNK_VOLUME + local);
-      work.peak_pending_nodes = std::max<uint64_t>(work.peak_pending_nodes, ++pending_nodes);
-      const size_t after = bucket.capacity();
-      if (after != before)
-      {
-        // During growth, the new allocation overlaps the old capacity.
-        work.peak_queue_requested_bytes = std::max<uint64_t>(
-            work.peak_queue_requested_bytes, (retained_slots + after) * sizeof(size_t));
-        retained_slots += after - before;
-      }
-    };
-    for (auto &tile : tiles)
-    {
-      work.saturated_tiles += sky && tile.saturated_sky;
-      for (int i = 0; i < CHUNK_VOLUME; ++i)
-      {
-        const auto packed = (*tile.light)[i];
-        const int level = sky ? UnpackSky(packed) : UnpackBlock(packed);
-        if (level > 1)
-        {
-          ++work.candidate_seeds;
-          // A maximum-light interior cannot improve another cell in this
-          // already saturated tile. Only faces adjoining a darker tile can
-          // initiate useful transport. Non-saturated tiles retain all seeds.
-          if (sky && tile.saturated_sky)
-          {
-            const auto planes = tile.sky_seed_planes;
-            if (planes == 0)
-              continue;
-            const int x = i % CHUNK_SIZE;
-            const int y = (i / CHUNK_SIZE) % CHUNK_SIZE;
-            const int z = i / (CHUNK_SIZE * CHUNK_SIZE);
-            if (!((x == 0 && (planes & 1u)) ||
-                  (x == CHUNK_SIZE - 1 && (planes & 2u)) ||
-                  (y == 0 && (planes & 4u)) ||
-                  (y == CHUNK_SIZE - 1 && (planes & 8u)) ||
-                  (z == 0 && (planes & 16u)) ||
-                  (z == CHUNK_SIZE - 1 && (planes & 32u))))
-              continue;
-          }
-          ++work.queued_seeds;
-          enqueue(&tile, i, level);
+              if (InputProfile.ContainsY(entry.first.y * CHUNK_SIZE + y))
+                for (int x = 0; x < CHUNK_SIZE; ++x)
+                {
+                  const auto local = UChunk::LocalIndex({x, y, z});
+                  const auto index = dense_index(entry.first, x, y, z);
+                  const auto &info = materials.Get(geometry ? (*geometry)[local] : BLOCK_AIR);
+                  input.seeds[index] = entry.second[local];
+                  input.transmission[index] = !info.transparent ? 0 : info.liquid ? 2 : 1;
+                }
         }
+        std::vector<uint8_t> transported;
+        bool transported_ok = false;
+        try
+        {
+          transported_ok = gpu(input, transported, result.transport_work,
+                               result.transport_fallback_reason);
+        }
+        catch (const std::exception &)
+        {
+          result.transport_fallback_reason = "gpu_transport_exception";
+        }
+        if (transported_ok &&
+            transported.size() == input.seeds.size() &&
+            result.transport_work.dispatches && result.transport_work.readbacks)
+        {
+          // Commit only a complete successful readback; partial/error output is
+          // discarded before touching the original CPU scratch seeds.
+          for (auto &entry : Light)
+            for (int z = 0; z < CHUNK_SIZE; ++z)
+              for (int y = 0; y < CHUNK_SIZE; ++y)
+                for (int x = 0; x < CHUNK_SIZE; ++x)
+                  entry.second[UChunk::LocalIndex({x, y, z})] =
+                      transported[dense_index(entry.first, x, y, z)];
+          gpu_complete = true;
+          result.transport = RelightComputeResult::Transport::Gpu;
+          result.transport_fallback_reason.clear();
+        }
+        else if (result.transport_fallback_reason.empty())
+          result.transport_fallback_reason = "invalid_or_incomplete_gpu_readback";
       }
     }
-    for (int level = kMaxLightLevel; level > 1; --level)
+    if (!gpu_complete)
     {
-      // Propagation only appends to lower levels. Release this level once
-      // consumed while preserving insertion order, including stale seeds.
-      std::vector<size_t> bucket;
-      bucket.swap(buckets[level]);
-      for (const auto cell : bucket)
+      // Resolve topology once per computation. The flood touches millions of
+      // neighbors in a tall band; world-coordinate hashes in that inner loop can
+      // otherwise dominate the bounded solver. No map is mutated below.
+      struct Tile
       {
-        --pending_nodes;
-        ++work.popped_nodes;
-        Tile *const source_tile = &tiles[cell / CHUNK_VOLUME];
-        const int source_index = static_cast<int>(cell % CHUNK_VOLUME);
-        const auto packed = (*source_tile->light)[source_index];
-        if ((sky ? UnpackSky(packed) : UnpackBlock(packed)) != level)
-          continue;
-        const glm::ivec3 local(source_index % CHUNK_SIZE,
-                               (source_index / CHUNK_SIZE) % CHUNK_SIZE,
-                               source_index / (CHUNK_SIZE * CHUNK_SIZE));
-        for (size_t face = 0; face < 6; ++face)
+        glm::ivec3 coord;
+        const Geometry *geometry;
+        LightData *light;
+        int min_local_y;
+        int max_local_y;
+        std::array<Tile *, 6> neighbors{};
+        bool saturated_sky{false};
+        uint8_t sky_seed_planes{0};
+      };
+      std::vector<Tile> tiles;
+      tiles.reserve(Light.size());
+      {
+        std::unordered_map<glm::ivec3, size_t, IVec3Hash> tile_indices;
+        for (auto &entry : Light)
         {
-          ++work.neighbor_visits;
-          auto next_local = local + NEIGHBOR_OFFSETS[face];
-          Tile *tile = source_tile;
-          if (!InChunkLocal(next_local))
+          const auto bounds = InputProfile.SliceBounds(entry.first.y, CHUNK_SIZE);
+          if (!bounds)
+            continue;
+          tile_indices.emplace(entry.first, tiles.size());
+          tiles.push_back({entry.first,
+                           GeometryData(entry.first),
+                           &entry.second,
+                           bounds->first - entry.first.y * CHUNK_SIZE,
+                           bounds->second - entry.first.y * CHUNK_SIZE,
+                           {}});
+        }
+        for (auto &tile : tiles)
+          for (size_t face = 0; face < 6; ++face)
           {
-            tile = tile->neighbors[face];
-            if (!tile)
-              continue;
-            for (int axis = 0; axis < 3; ++axis)
+            const auto it = tile_indices.find(tile.coord + NEIGHBOR_OFFSETS[face]);
+            if (it != tile_indices.end())
+              tile.neighbors[face] = &tiles[it->second];
+          }
+      }
+      if (Spec.include_skylight)
+      {
+        for (auto &tile : tiles)
+          tile.saturated_sky =
+              std::all_of(tile.light->begin(), tile.light->end(), [](uint8_t packed)
+                          { return UnpackSky(packed) == kMaxLightLevel; });
+        for (auto &tile : tiles)
+          if (tile.saturated_sky)
+            for (size_t face = 0; face < 6; ++face)
+              if (tile.neighbors[face] && !tile.neighbors[face]->saturated_sky)
+              {
+                const auto d = NEIGHBOR_OFFSETS[face];
+                const int axis = d.x != 0 ? 0 : d.y != 0 ? 1 : 2;
+                tile.sky_seed_planes |=
+                    static_cast<uint8_t>(1u << (axis * 2 + (d[axis] > 0 ? 1 : 0)));
+              }
+      }
+      const auto flood = [&](bool sky)
+      {
+        auto &work = sky ? result.sky_flood_work : result.block_flood_work;
+        // Each tile already owns CHUNK_VOLUME addressable light bytes, so a
+        // packed tile/local cell index fits in size_t.
+        std::array<std::vector<size_t>, kMaxLightLevel + 1> buckets;
+        size_t pending_nodes = 0;
+        size_t retained_slots = 0;
+        const auto enqueue = [&](const Tile *tile, int local, int level)
+        {
+          auto &bucket = buckets[level];
+          const size_t before = bucket.capacity();
+          bucket.push_back(static_cast<size_t>(tile - tiles.data()) * CHUNK_VOLUME + local);
+          work.peak_pending_nodes = std::max<uint64_t>(work.peak_pending_nodes, ++pending_nodes);
+          const size_t after = bucket.capacity();
+          if (after != before)
+          {
+            // During growth, the new allocation overlaps the old capacity.
+            work.peak_queue_requested_bytes = std::max<uint64_t>(
+                work.peak_queue_requested_bytes, (retained_slots + after) * sizeof(size_t));
+            retained_slots += after - before;
+          }
+        };
+        for (auto &tile : tiles)
+        {
+          work.saturated_tiles += sky && tile.saturated_sky;
+          for (int i = 0; i < CHUNK_VOLUME; ++i)
+          {
+            const auto packed = (*tile.light)[i];
+            const int level = sky ? UnpackSky(packed) : UnpackBlock(packed);
+            if (level > 1)
             {
-              if (next_local[axis] < 0)
-                next_local[axis] += CHUNK_SIZE;
-              else if (next_local[axis] >= CHUNK_SIZE)
-                next_local[axis] -= CHUNK_SIZE;
+              ++work.candidate_seeds;
+              // A maximum-light interior cannot improve another cell in this
+              // already saturated tile. Only faces adjoining a darker tile can
+              // initiate useful transport. Non-saturated tiles retain all seeds.
+              if (sky && tile.saturated_sky)
+              {
+                const auto planes = tile.sky_seed_planes;
+                if (planes == 0)
+                  continue;
+                const int x = i % CHUNK_SIZE;
+                const int y = (i / CHUNK_SIZE) % CHUNK_SIZE;
+                const int z = i / (CHUNK_SIZE * CHUNK_SIZE);
+                if (!((x == 0 && (planes & 1u)) ||
+                      (x == CHUNK_SIZE - 1 && (planes & 2u)) ||
+                      (y == 0 && (planes & 4u)) ||
+                      (y == CHUNK_SIZE - 1 && (planes & 8u)) ||
+                      (z == 0 && (planes & 16u)) ||
+                      (z == CHUNK_SIZE - 1 && (planes & 32u))))
+                  continue;
+              }
+              ++work.queued_seeds;
+              enqueue(&tile, i, level);
             }
           }
-          if (next_local.y < tile->min_local_y ||
-              next_local.y > tile->max_local_y)
-            continue;
-          const int index = UChunk::LocalIndex(next_local);
-          auto &target = (*tile->light)[index];
-          const int current = sky ? UnpackSky(target) : UnpackBlock(target);
-          if (current >= level - 1)
-            continue;
-          const auto &info = materials.Get(
-              tile->geometry ? (*tile->geometry)[index] : BLOCK_AIR);
-          if (!info.transparent)
-            continue;
-          const int next = level - (sky && info.liquid ? 2 : 1);
-          if (next <= current)
-            continue;
-          target = sky ? PackLight(next, UnpackBlock(target))
-                       : PackLight(UnpackSky(target), next);
-          ++work.propagated_cells;
-          if (next > 1)
-            enqueue(tile, index, next);
         }
-      }
-      retained_slots -= bucket.capacity();
+        for (int level = kMaxLightLevel; level > 1; --level)
+        {
+          // Propagation only appends to lower levels. Release this level once
+          // consumed while preserving insertion order, including stale seeds.
+          std::vector<size_t> bucket;
+          bucket.swap(buckets[level]);
+          for (const auto cell : bucket)
+          {
+            --pending_nodes;
+            ++work.popped_nodes;
+            Tile *const source_tile = &tiles[cell / CHUNK_VOLUME];
+            const int source_index = static_cast<int>(cell % CHUNK_VOLUME);
+            const auto packed = (*source_tile->light)[source_index];
+            if ((sky ? UnpackSky(packed) : UnpackBlock(packed)) != level)
+              continue;
+            const glm::ivec3 local(source_index % CHUNK_SIZE,
+                                   (source_index / CHUNK_SIZE) % CHUNK_SIZE,
+                                   source_index / (CHUNK_SIZE * CHUNK_SIZE));
+            for (size_t face = 0; face < 6; ++face)
+            {
+              ++work.neighbor_visits;
+              auto next_local = local + NEIGHBOR_OFFSETS[face];
+              Tile *tile = source_tile;
+              if (!InChunkLocal(next_local))
+              {
+                tile = tile->neighbors[face];
+                if (!tile)
+                  continue;
+                for (int axis = 0; axis < 3; ++axis)
+                {
+                  if (next_local[axis] < 0)
+                    next_local[axis] += CHUNK_SIZE;
+                  else if (next_local[axis] >= CHUNK_SIZE)
+                    next_local[axis] -= CHUNK_SIZE;
+                }
+              }
+              if (next_local.y < tile->min_local_y ||
+                  next_local.y > tile->max_local_y)
+                continue;
+              const int index = UChunk::LocalIndex(next_local);
+              auto &target = (*tile->light)[index];
+              const int current = sky ? UnpackSky(target) : UnpackBlock(target);
+              if (current >= level - 1)
+                continue;
+              const auto &info = materials.Get(
+                  tile->geometry ? (*tile->geometry)[index] : BLOCK_AIR);
+              if (!info.transparent)
+                continue;
+              const int next = level - (sky && info.liquid ? 2 : 1);
+              if (next <= current)
+                continue;
+              target = sky ? PackLight(next, UnpackBlock(target))
+                           : PackLight(UnpackSky(target), next);
+              ++work.propagated_cells;
+              if (next > 1)
+                enqueue(tile, index, next);
+            }
+          }
+          retained_slots -= bucket.capacity();
+        }
+      };
+      if (Spec.include_skylight)
+        flood(true);
+      if (Spec.include_block_light)
+        flood(false);
     }
-  };
-  if (!gpu_complete && Spec.include_skylight)
-    flood(true);
-  if (!gpu_complete && Spec.include_block_light)
-    flood(false);
-  result.inputs_complete = InputContextCaptured && !ReadSet.empty() &&
-                           result.unknown_input_chunks == 0 &&
-                           materials.Complete();
+    result.inputs_complete = InputContextCaptured && !ReadSet.empty() &&
+                             result.unknown_input_chunks == 0 &&
+                             materials.Complete();
+  }
   std::vector<glm::ivec3> targets(WriteChunks.begin(), WriteChunks.end());
   std::sort(targets.begin(), targets.end(), CoordLess);
   result.chunks.reserve(targets.size());

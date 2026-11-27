@@ -1,6 +1,8 @@
 #include "App/Platform/Log.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
+#include "Core/Environment.h"
+#include "Test/OrdinaryNewObservation.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Diagnostics/JobStageTrace.h"
@@ -22,7 +24,28 @@ namespace cutum
 {
 void SetTestSkylightSeedAvailable(bool available);
 uint64_t UJobStageTrace::GetStreamingFrameEpoch() { return 0; }
-void CubatariumLogInfo(const char *, const std::string &) {}
+struct RelightHeapSample
+{
+  std::string_view phase;
+  size_t live, peak;
+};
+std::array<RelightHeapSample, 20> RelightHeapSamples{};
+size_t RelightHeapSampleCount = 0;
+void CubatariumLogInfo(const char *tag, const std::string &phase)
+{
+  if (std::string_view(tag) != "RelightStorage")
+    return;
+  constexpr std::array<std::string_view, 6> phases{
+      "selected", "captured", "computed", "snapshot freed", "installed", "reused"};
+  const auto found = std::find(phases.begin(), phases.end(), phase);
+  std::lock_guard lock(observation::StateMutex);
+  if (!observation::State.active || RelightHeapSampleCount == RelightHeapSamples.size() ||
+      found == phases.end())
+    std::abort();
+  auto &sample = RelightHeapSamples[RelightHeapSampleCount++];
+  sample = {*found, observation::State.live, observation::State.peak};
+  observation::State.peak = observation::State.live;
+}
 } // namespace cutum
 
 static void Expect(bool cond, const char *message)
@@ -442,6 +465,101 @@ static void TestFluidLightInputIdentity()
   std::cout << "fluid_light_input_identity: OK\n";
 }
 
+static void TestSynchronousRelightMemory()
+{
+  using namespace cutum;
+#ifdef _WIN32
+  _putenv_s("CUBATARIUM_RELIGHT_STORAGE_DIAGNOSTICS", "1");
+  _putenv_s("CUBATARIUM_RELIGHT_AUDIT", "0");
+#else
+  setenv("CUBATARIUM_RELIGHT_STORAGE_DIAGNOSTICS", "1", 1);
+  setenv("CUBATARIUM_RELIGHT_AUDIT", "0", 1);
+#endif
+  (void)IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT");
+  auto registry = MakeRegistry();
+  const glm::ivec3 source(-1, -38, 8), receiver(0, -38, 8);
+  std::vector<glm::ivec3> positions(64, source);
+  positions.emplace_back(-1, 0, 8);
+  size_t retained = 0;
+  {
+    UBlockWorld world;
+    world.SetVerticalProfile({-48, 15, -32});
+    world.SetFluidDefinitions(registry->GetDefinitions());
+    world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+    for (int cx = -2; cx <= 0; ++cx)
+      for (int cy = -3; cy <= 0; ++cy)
+        for (int cz = -1; cz <= 1; ++cz)
+          world.SetBlock({cx * CHUNK_SIZE + 6, cy * CHUNK_SIZE + 2, cz * CHUNK_SIZE + 6}, 8);
+    world.SetBlock(source, 50);
+    observation::Scope measure;
+    RelightBlocksAroundEdit(world, *registry, positions);
+    retained = observation::Snapshot().live;
+    Expect(RelightHeapSampleCount == 5 && retained > 0 && BlockAt(world, receiver) == 13,
+           "measured synchronous edit publishes light in its signed neighboring section");
+    const auto context = world.GetRecordedLightInputContext({0, -3, 0}, LightDomain::Block);
+    Expect(bool(context), "synchronous edit retains validated installed input");
+    RelightBlocksAroundEdit(world, *registry, positions);
+    Expect(RelightHeapSampleCount == 7 &&
+               world.GetRecordedLightInputContext({0, -3, 0}, LightDomain::Block) == context &&
+               observation::Snapshot().live == retained,
+           "reuse keeps the retained context and retires validation scratch");
+  }
+  const auto &selected = RelightHeapSamples[0];
+  const auto &captured = RelightHeapSamples[1];
+  const auto &computed = RelightHeapSamples[2];
+  const auto &freed = RelightHeapSamples[3];
+  const auto &installed = RelightHeapSamples[4];
+  Expect(selected.phase == "selected" && captured.phase == "captured" &&
+             computed.phase == "computed" && freed.phase == "snapshot freed" &&
+             installed.phase == "installed" && RelightHeapSamples[5].phase == "selected" &&
+             RelightHeapSamples[6].phase == "reused",
+         "synchronous observation covers selection, capture, computation, retirement and publication");
+  Expect(selected.live < selected.peak && captured.live > selected.live &&
+             computed.live - freed.live == captured.live - selected.live,
+         "selector and snapshot backing retire at the expected phase boundaries");
+  Expect(installed.peak < computed.live && observation::Snapshot().live == 0,
+         "result install and final teardown release the measured owners");
+  constexpr std::array<const char *, 7> names{
+      "selected", "captured", "computed", "snapshot_freed", "installed", "reuse_select", "reuse_validate"};
+  for (size_t index = 0; index < names.size(); ++index)
+    std::cout << "sync_relight_memory phase=" << names[index] << " live=" << RelightHeapSamples[index].live
+              << " peak=" << RelightHeapSamples[index].peak << '\n';
+  std::cout << "sync_relight_memory retained=" << retained << " after_world_retirement=0\n";
+
+  RelightHeapSampleCount = 0;
+  size_t frontier_peak = 0, frontier_outputs = 0;
+  {
+    UBlockWorld world;
+    world.SetVerticalProfile({-48, -17, -32});
+    world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+    for (int cx = -2; cx <= 2; ++cx)
+      world.SetBlock({cx * CHUNK_SIZE + 8, -47, 8}, 8);
+    observation::Scope measure;
+    const auto outcome = RelightBlocksAroundAllEx(world, *registry, {source},
+        -48, -17, true, kRelightFrontierIterationsEdit);
+    frontier_outputs = outcome.relit_chunks.size();
+    frontier_peak = observation::Snapshot().peak;
+    size_t computed_rounds = 0;
+    for (size_t n = 0; n < RelightHeapSampleCount; ++n)
+    {
+      const auto &sample = RelightHeapSamples[n];
+      frontier_peak = std::max(frontier_peak, sample.peak);
+      if (sample.phase == "computed")
+      {
+        ++computed_rounds;
+        Expect(n + 1 < RelightHeapSampleCount && RelightHeapSamples[n + 1].phase == "snapshot freed" &&
+                   RelightHeapSamples[n + 1].live < sample.live,
+               "each frontier round releases its snapshot before publication");
+      }
+    }
+    Expect(frontier_outputs == 5 && computed_rounds >= 2,
+           "bounded frontier extends the actual selected write set");
+  }
+  Expect(observation::Snapshot().live == 0, "frontier scratch and retained fields retire");
+  std::cout << "sync_relight_frontier outputs=" << frontier_outputs << " peak=" << frontier_peak
+            << " after_world_retirement=0\n";
+}
+
 static void TestPersistedSectionLight()
 {
   using namespace cutum;
@@ -757,7 +875,9 @@ int main(int argc, char **argv)
 {
   if (argc == 2)
   {
-    if (std::string(argv[1]) == "--six-faces")
+    if (std::string(argv[1]) == "--edit-memory")
+      TestSynchronousRelightMemory();
+    else if (std::string(argv[1]) == "--six-faces")
       TestSixFaceMaterialAndRemovalContract();
     else
       TestSyncContract(argv[1]);
