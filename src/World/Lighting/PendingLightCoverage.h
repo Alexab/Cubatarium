@@ -1,9 +1,11 @@
 #pragma once
 
-#include "World/Chunks/Chunk.h"
-#include <algorithm>
-#include <set>
-#include <vector>
+#include "World/Chunks/ChunkDimensions.h"
+#include "World/Math/WorldVerticalProfile.h"
+#include <bitset>
+#include <cstddef>
+#include <cstdint>
+#include <stdexcept>
 
 namespace cutum
 {
@@ -12,49 +14,49 @@ namespace cutum
 class PendingLightCoverage
 {
 public:
-  // Envelope for legacy scheduling adapters; holes remain exact in Sections.
+  using SectionMask = uint32_t;
+
+  // Scheduling adapters use the envelope. The mask keeps gaps exact.
   int min_y{0};
   int max_y{0};
 
-  std::vector<int> Request(int first_y, int last_y)
+  SectionMask Request(int first_y, int last_y)
   {
     return RequestIf(first_y, last_y, [](int) { return true; });
   }
 
   template <typename NeedsWork>
-  std::vector<int> RequestIf(int first_y, int last_y, NeedsWork needs_work)
+  SectionMask RequestIf(int first_y, int last_y, NeedsWork needs_work)
   {
-    std::vector<int> added;
     if (last_y < first_y)
-      return added;
-    const int first = SectionY(first_y);
-    const int last = SectionY(last_y);
-    for (int cy = first;; ++cy)
+      return 0;
+    const int first = FloorDiv(first_y, CHUNK_SIZE);
+    const int last = FloorDiv(last_y, CHUNK_SIZE);
+    if (first < kFirstSection || last > kLastSection)
+      throw std::out_of_range("pending light range exceeds the supported world profile");
+
+    SectionMask added = 0;
+    for (int cy = first; cy <= last; ++cy)
     {
-      if (needs_work(cy) && Sections.insert(cy).second)
-        added.push_back(cy);
-      if (cy == last)
-        break;
+      const auto bit = SectionBit(cy);
+      if (!(Sections & bit) && needs_work(cy))
+        added |= bit;
     }
+    Sections |= added;
     UpdateEnvelope();
     return added;
   }
 
   template <typename CurrentProof> std::size_t Reconcile(CurrentProof proof)
   {
-    std::size_t completed = 0;
-    for (auto it = Sections.begin(); it != Sections.end();)
-    {
-      if (proof(*it))
-      {
-        it = Sections.erase(it);
-        ++completed;
-      }
-      else
-        ++it;
-    }
+    SectionMask completed = 0;
+    VisitPendingSections([&](int cy) {
+      if (proof(cy))
+        completed |= SectionBit(cy);
+    });
+    Sections &= ~completed;
     UpdateEnvelope();
-    return completed;
+    return CountSections(completed);
   }
 
   // Only exact, non-clippable queue work can own the entire remaining debt.
@@ -63,27 +65,60 @@ public:
     return !Empty() && exact && defined && first_y <= min_y && last_y >= max_y;
   }
 
-  bool Contains(int cy) const { return Sections.count(cy) != 0; }
-  bool Empty() const { return Sections.empty(); }
-  std::size_t Size() const { return Sections.size(); }
-  const std::set<int> &PendingSections() const { return Sections; }
+  bool Contains(int cy) const
+  {
+    return cy >= kFirstSection && cy <= kLastSection && (Sections & SectionBit(cy));
+  }
+  bool Empty() const { return Sections == 0; }
+  std::size_t Size() const { return CountSections(Sections); }
+
+  static std::size_t CountSections(SectionMask sections)
+  {
+    return std::bitset<kMaskBits>(sections).count();
+  }
+
+  template <typename Visit> static void VisitSections(SectionMask sections, Visit visit)
+  {
+    for (int cy = kFirstSection; sections != 0; ++cy, sections >>= 1)
+    {
+      if (sections & 1u)
+        visit(cy);
+    }
+  }
+
+  template <typename Visit> void VisitPendingSections(Visit visit) const
+  {
+    VisitSections(Sections, visit);
+  }
 
 private:
-  static int SectionY(int y)
+  // World creation and loading normalize heights to these inclusive bounds.
+  static_assert(kDefaultWorldMinY % CHUNK_SIZE == 0);
+  static constexpr int kFirstSection = kDefaultWorldMinY / CHUNK_SIZE;
+  static constexpr int kLastSection = kDefaultWorldMaxY / CHUNK_SIZE;
+  static constexpr int kMaskBits = 32;
+  static_assert(kLastSection - kFirstSection + 1 <= kMaskBits);
+
+  static SectionMask SectionBit(int cy)
   {
-    const int quotient = y / CHUNK_SIZE;
-    return quotient - (y % CHUNK_SIZE < 0 ? 1 : 0);
+    return SectionMask{1} << (cy - kFirstSection);
   }
   void UpdateEnvelope()
   {
-    if (Sections.empty())
+    if (Empty())
     {
       min_y = max_y = 0;
       return;
     }
-    min_y = *Sections.begin() * CHUNK_SIZE;
-    max_y = *Sections.rbegin() * CHUNK_SIZE + CHUNK_SIZE - 1;
+    int first = kFirstSection;
+    while (!Contains(first))
+      ++first;
+    int last = kLastSection;
+    while (!Contains(last))
+      --last;
+    min_y = first * CHUNK_SIZE;
+    max_y = (last + 1) * CHUNK_SIZE - 1;
   }
-  std::set<int> Sections;
+  SectionMask Sections{0};
 };
 } // namespace cutum

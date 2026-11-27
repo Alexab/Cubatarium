@@ -2685,7 +2685,7 @@ void UWorld::NotePendingLightBeforeMesh(glm::ivec3 ground, int min_y, int max_y,
   const glm::ivec2 key(ground.x, ground.z);
   const auto [range, inserted] = PendingLightBeforeMesh.try_emplace(key);
   auto &coverage = range->second;
-  std::vector<int> added;
+  PendingLightCoverage::SectionMask added = 0;
   try
   {
     added = coverage.RequestIf(min_y, max_y, [&](int cy)
@@ -2693,7 +2693,7 @@ void UWorld::NotePendingLightBeforeMesh(glm::ivec3 ground, int min_y, int max_y,
       return !HasCurrentColumnLightCoverage(key, cy * CHUNK_SIZE,
                                            cy * CHUNK_SIZE + CHUNK_SIZE - 1);
     });
-    if (inserted && !added.empty())
+    if (inserted && added)
       coverage.repair_scan_entry = PendingLightRepairScan.insert(PendingLightRepairScan.end(), key);
   }
   catch (...)
@@ -2704,7 +2704,7 @@ void UWorld::NotePendingLightBeforeMesh(glm::ivec3 ground, int min_y, int max_y,
   }
   // The initial visibility snapshot and scheduling throttles never own new
   // obligations. Even while an older job runs, expanded coverage stays here.
-  if (added.empty())
+  if (!added)
   {
     if (inserted)
       PendingLightBeforeMesh.erase(range);
@@ -2716,8 +2716,7 @@ void UWorld::NotePendingLightBeforeMesh(glm::ivec3 ground, int min_y, int max_y,
   record.visual_obligation = VisualObligation::LightRepair;
   if (record.visual_attempt_id == 0)
     record.visual_deadline_ms = 0;
-  for (int cy : added)
-  {
+  PendingLightCoverage::VisitSections(added, [&](int cy) {
     const glm::ivec3 coord(ground.x, cy, ground.z);
     if (MeshService && !HasCurrentChunkSliceLightSettlement(coord))
     {
@@ -2726,7 +2725,7 @@ void UWorld::NotePendingLightBeforeMesh(glm::ivec3 ground, int min_y, int max_y,
             coord, MeshService->GetCache().GetCaptureStore().WorldEpoch(),
             chunk->GetIncarnation());
     }
-  }
+  });
   NoteUnfinishedColumnDirty(key);
   if (Persistence)
     Persistence->SetColumnLightComplete(key, false, "new_light_coverage");
@@ -2738,7 +2737,8 @@ void UWorld::NotePendingLightBeforeMesh(glm::ivec3 ground, int min_y, int max_y,
             " column=(" + std::to_string(key.x) + "," + std::to_string(key.y) +
             ") band=" + std::to_string(coverage.min_y) + ":" +
             std::to_string(coverage.max_y) +
-            " added_sections=" + std::to_string(added.size()) +
+            " added_sections=" +
+            std::to_string(PendingLightCoverage::CountSections(added)) +
             " pending_sections=" + std::to_string(coverage.Size()));
 }
 
@@ -6916,8 +6916,7 @@ void UWorld::RecoverPendingLightWork(int max_admissions)
                                  queued.max_world_y))
       continue;
     std::vector<glm::ivec3> resident;
-    for (int cy : it->second.PendingSections())
-    {
+    it->second.VisitPendingSections([&](int cy) {
       const glm::ivec3 coord(column.x, cy, column.y);
       if (BlockWorld.GetChunkManager().HasChunk(coord) ||
           (MeshService &&
@@ -6926,7 +6925,7 @@ void UWorld::RecoverPendingLightWork(int max_admissions)
                StreamingFrameEpoch) &&
            BlockWorld.IsKnownAbsentAirChunk(coord)))
         resident.push_back(coord);
-    }
+    });
     if (resident.empty() || BlockWorld.LightCalculationsStillCurrent(
                                 resident, true, true, catalog, true))
       continue;

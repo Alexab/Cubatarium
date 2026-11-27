@@ -17,6 +17,7 @@
 #include <cstdlib>
 #include <deque>
 #include <iostream>
+#include <new>
 
 namespace
 {
@@ -2554,13 +2555,19 @@ void TestVersionedLightInputMemoInvalidatesImmediately()
 void TestPendingCoverageRequiresCurrentKnownProof()
 {
   using namespace cutum;
+  const auto sections = [](PendingLightCoverage::SectionMask mask)
+  {
+    std::vector<int> values;
+    PendingLightCoverage::VisitSections(mask, [&](int cy) { values.push_back(cy); });
+    return values;
+  };
   PendingLightCoverage sparse;
-  Expect(sparse.Request(-17, -17) == std::vector<int>{-2},
+  Expect(sections(sparse.Request(-17, -17)) == std::vector<int>{-2},
          "negative non-aligned note belongs to the lower signed section");
   sparse.Request(16, 16);
   Expect(!sparse.Contains(-1) && !sparse.Contains(0) && sparse.Size() == 2,
          "scheduling envelope does not invent obligations in its gaps");
-  Expect(sparse.Request(-17, -17).empty(), "duplicate coverage is idempotent");
+  Expect(sparse.Request(-17, -17) == 0, "duplicate coverage is idempotent");
   Expect(sparse.Reconcile([](int) { return false; }) == 0 && sparse.Size() == 2,
          "missing proof cannot retire any obligation");
 
@@ -2581,11 +2588,64 @@ void TestPendingCoverageRequiresCurrentKnownProof()
   {
     return incremental.RequestIf(min_y, max_y, [](int cy) { return cy != -2; });
   };
-  Expect(add_unknown(-32, -17).empty() && incremental.Empty(),
+  Expect(add_unknown(-32, -17) == 0 && incremental.Empty(),
          "a repeated demand does not reopen an already proved section");
-  Expect(add_unknown(-64, -1) == std::vector<int>({-4, -3, -1}) &&
+  Expect(sections(add_unknown(-64, -1)) == std::vector<int>({-4, -3, -1}) &&
              !incremental.Contains(-2),
          "new unknown debt stays exact around a proved interior section");
+
+  PendingLightCoverage interrupted;
+  interrupted.Request(-48, -33);
+  bool request_interrupted = false;
+  try
+  {
+    interrupted.RequestIf(16, 47, [](int cy)
+    {
+      if (cy == 2)
+        throw std::bad_alloc{};
+      return true;
+    });
+  }
+  catch (const std::bad_alloc &)
+  {
+    request_interrupted = true;
+  }
+  Expect(request_interrupted && interrupted.Size() == 1 &&
+             interrupted.min_y == -48 && interrupted.max_y == -33 &&
+             !interrupted.Contains(1),
+         "interrupted inspection leaves the previous exact range intact");
+  Expect(sections(interrupted.Request(16, 47)) == std::vector<int>({1, 2}),
+         "the exact retry includes both previously interrupted sections");
+  bool reconcile_interrupted = false;
+  try
+  {
+    interrupted.Reconcile([](int cy)
+    {
+      if (cy == 2)
+        throw std::bad_alloc{};
+      return true;
+    });
+  }
+  catch (const std::bad_alloc &)
+  {
+    reconcile_interrupted = true;
+  }
+  Expect(reconcile_interrupted && interrupted.Size() == 3 &&
+             interrupted.min_y == -48 && interrupted.max_y == 47,
+         "interrupted reconciliation keeps the previous range and all holes");
+  Expect(interrupted.Reconcile([](int cy) { return cy != 1; }) == 2 &&
+             interrupted.Contains(1) && interrupted.Size() == 1 &&
+             interrupted.min_y == 16 && interrupted.max_y == 31,
+         "the exact reconciliation retry preserves sections without proof");
+
+  PendingLightCoverage full_profile;
+  const auto all_sections = sections(full_profile.Request(kDefaultWorldMinY, kDefaultWorldMaxY));
+  Expect(all_sections.size() == 24 && all_sections.front() == -4 &&
+             all_sections.back() == 19 && full_profile.Size() == 24 &&
+             full_profile.min_y == kDefaultWorldMinY && full_profile.max_y == kDefaultWorldMaxY,
+         "full supported profile includes both signed end sections");
+  Expect(!full_profile.Contains(-5) && !full_profile.Contains(20),
+         "out-of-profile sections do not alias any pending section");
 
   auto definitions = std::make_shared<UBlockDefinitionStorage>();
   BlockDefinition stone;

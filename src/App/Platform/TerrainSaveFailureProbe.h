@@ -1762,6 +1762,76 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
               "relight FIFO bounds both lanes, serves exact visible work and retains signed displaced work");
     });
     RunTerrainProbePhase([&] {
+      UWorld world(nullptr, nullptr);
+      auto definitions = std::make_shared<UBlockDefinitionStorage>();
+      BlockDefinition stone;
+      stone.Name = "stone";
+      stone.Physics = BlockPhysicsProfile::Solid();
+      definitions->ReplaceAll({{8, stone}}, {{"stone", 8}});
+      world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+      world.BlockWorld.SetFluidDefinitions(definitions.get());
+      world.BlockWorld.SetVerticalProfile(world.ProceduralTemplate.GetVerticalProfile());
+      auto settings = world.GetRenderSettings();
+      settings.Lighting = LightingMode::Full;
+      settings.AsyncMeshing = false;
+      world.SetRenderSettings(settings);
+      world.SetSpawnPoint({8, -56, 8});
+      auto &records = world.GetColumnRecords();
+      const auto empty_records = records.GetAllocationSnapshot();
+      const glm::ivec2 resident(3, 3), held(3, 2);
+      const glm::ivec3 held_ground(held.x, 0, held.y);
+      world.GetChunkStorage().MarkColumnSavePending(held_ground);
+      world.BlockWorld.SetBlock({resident.x * CHUNK_SIZE + 8, -56,
+                                 resident.y * CHUNK_SIZE + 8}, 8);
+      for (int x = -4; x < 4; ++x)
+        for (int z = -4; z < 4; ++z)
+          world.NotePendingLightBeforeMesh({x, 0, z}, kDefaultWorldMinY,
+                                           kDefaultWorldMaxY, "pending_full_profile");
+      size_t owned_sections = 0;
+      bool exact_extents = true;
+      for (const auto &[column, range] : world.PendingLightBeforeMesh)
+      {
+        owned_sections += range.Size();
+        exact_extents = exact_extents && range.min_y == kDefaultWorldMinY &&
+            range.max_y == kDefaultWorldMaxY && range.Contains(-4) && range.Contains(19);
+      }
+      const auto initial_ranges = world.GetPendingLightBeforeMeshCount();
+      const auto initial_scan = world.PendingLightRepairScan.size();
+      const auto initial_records = records.Size();
+      const size_t occupied_terrain = world.BlockWorld.GetChunkManager().GetResidentTerrainColumnCount();
+      world.SetSpawnPoint({1048, -56, 1048});
+      UColumnFlowExecutor flow;
+      auto &streaming = *world.Streaming;
+      size_t peak_visits = 0;
+      for (int pass = 0; pass < 4; ++pass)
+      {
+        const auto retired = streaming.RetireUnownedColumnRecords(world, flow, {65, 0, 65}, 4, 64);
+        peak_visits = std::max(peak_visits, retired.visited);
+      }
+      const bool retained_owners = world.GetPendingLightBeforeMeshCount() == 2 &&
+          world.PendingLightRepairScan.size() == 2 && records.Size() == 2 &&
+          world.IsPendingLightBeforeMesh(resident) && world.IsPendingLightBeforeMesh(held);
+      world.GetChunkStorage().ClearColumnSavePending(held_ground);
+      for (int pass = 0; pass < 2; ++pass)
+        streaming.RetireUnownedColumnRecords(world, flow, {65, 0, 65}, 4, 32);
+      const bool released_owner = !world.IsPendingLightBeforeMesh(held) && !records.Find(held) &&
+          world.IsPendingLightBeforeMesh(resident) && world.PendingLightRepairScan.size() == 1;
+      const bool replaced = world.TryAbandonTerrainForWorldReplace() && records.Size() == 0 &&
+          world.GetPendingLightBeforeMeshCount() == 0 && world.PendingLightRepairScan.empty() &&
+          records.GetAllocationSnapshot().live_bytes == empty_records.live_bytes;
+      report["relight_pending_range_capacity"] = {{"ranges", initial_ranges},
+          {"scan_entries", initial_scan}, {"records", initial_records}, {"terrain_columns", occupied_terrain},
+          {"exact_extents", exact_extents}, {"pending_sections", owned_sections},
+          {"coverage_value_bytes", sizeof(PendingLightCoverage)},
+          {"range_value_bytes", sizeof(UWorld::PendingRelightMeshColumnRange)},
+          {"maximum_record_visits", peak_visits}, {"resident_and_save_hold_preserved", retained_owners},
+          {"released_save_hold_retired", released_owner}, {"world_replacement_retires_all", replaced}};
+      require(initial_ranges == 64 && initial_scan == 64 && initial_records == 64 && occupied_terrain == 1 &&
+                  exact_extents && owned_sections == 64 * 24 && sizeof(PendingLightCoverage) == 12 &&
+                  peak_visits == 32 && retained_owners && released_owner && replaced,
+              "full-profile light ranges keep exact section counts and retire with their terrain owners");
+    });
+    RunTerrainProbePhase([&] {
       struct RestoreDeadline
       {
         UFrameDeadline saved = UFrameDeadline::Get();

@@ -3911,11 +3911,18 @@
       "certificate": "S4_02_Q08_FIFO_CAPACITY_CERTIFICATE_2026_11_27.json",
       "scope": "Ordinary and priority admissions share a maximum of 96 keys per world. Up to eight exact visible reservations have separate storage. The isolated Full CPU control keeps all 112 incoming signed bands, handles a reserved target with the FIFO full and installs the displaced band from -48 through 31. The prior Release reaches 114 entries after the two visible submissions.",
       "remaining": "Derive deferred and pending range limits, record-only column limits and synchronous edit scratch. Compose the Full warmup, physics, disk index and registry terms and complete the original workload matrix."
+    },
+    {
+      "id": "S4.02.LIMIT.Q08.VERTICAL_PENDING_COVERAGE",
+      "status": "SCOPED_Q08_VERTICAL_PENDING_STORAGE_BOUND_HORIZONTAL_COUNTS_OPEN",
+      "certificate": "S4_02_Q08_PENDING_COVERAGE_CERTIFICATE_2026_11_27.json",
+      "scope": "The normalized world profile admits up to 24 exact signed pending sections per column. The mask and scheduling endpoints occupy 12 value bytes. The isolated measurement on 64 full-range values removes 51312 peak requested heap bytes. Interrupted request and reconciliation keep the prior exact coverage. The Full CPU terrain control verifies retirement of stale ranges and retention while the resident or save owner is live.",
+      "remaining": "Establish the horizontal cap for unresolved ranges, deferred keys and record-only columns. Repair the ineffective pending trim under pressure, account for synchronous edit scratch and compose the full workload matrix."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Общий предел исполняемой FIFO — 96 колонок, резерв видимых запросов — до восьми. Определить максимальное число незакрытых диапазонов и отложенных записей, в том числе колонок без геометрии. Проверить освобождение под нагрузкой, после завершения и при выгрузке. Учесть временную память синхронного света при правке. Затем свести прогрев Full, физику, дисковый индекс и реестр и завершить исходную матрицу проверок. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Общий предел FIFO — 96 колонок, отдельный резерв — до восьми, покрытие одного незавершённого диапазона — 24 секции. Заменить полный обход TrimPendingLightBeforeMesh на ограниченную сверку по текущим доказательствам секций. Сейчас условие LitReady исключает каждую колонку с незавершённым диапазоном. Проверить сохранение реально незавершённой работы и освобождение завершённой при перегрузке. Затем вывести пределы количества отложенных диапазонов и записей без геометрии, учесть память синхронной правки, свести прогрев Full, физику, дисковый индекс и реестр и завершить исходную матрицу. Закрыто 23 из 42 пакетов."
 }
