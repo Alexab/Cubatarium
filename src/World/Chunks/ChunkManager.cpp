@@ -121,6 +121,8 @@ void UChunkManager::Clear()
   ResidentColumnChunkCounts.clear();
   ResidentColumnTerrainCounts.clear();
   FreeList.clear();
+  if (OnTerrainRetired)
+    OnTerrainRetired(std::nullopt);
 }
 
 void UChunkManager::ForEachBlock(
@@ -478,6 +480,8 @@ void UChunkManager::NoteTerrainSliceRemoved(glm::ivec3 coord)
     else
       --found->second;
   }
+  if (OnTerrainRetired)
+    OnTerrainRetired(coord);
 }
 
 void UChunkManager::NoteDecodedTerrainSlice(glm::ivec3 coord)

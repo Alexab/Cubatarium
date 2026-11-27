@@ -11,6 +11,8 @@
 #include "World/Chunks/ChunkManager.h"
 
 #include <glm/glm.hpp>
+#include <bitset>
+#include <list>
 
 namespace cutum
 {
@@ -18,6 +20,7 @@ namespace cutum
 class UWorldBlockPhysicsService : public IUBlockPhysicsService
 {
 public:
+  explicit UWorldBlockPhysicsService(const UBlockWorld &terrain) : Terrain(terrain) {}
   void SetBudgets(const PhysicsBudgets &budgets);
   void SetFeatureFlags(const PhysicsFeatureFlags &flags);
 
@@ -33,6 +36,7 @@ public:
                         glm::ivec3 center, int radius_blocks);
 
   void TickBlockPhysics(UWorld &world) override;
+  void RetireBlockWork(std::optional<glm::ivec3> section);
   void ResetRuntimeState();
   void ClearFluidQueue();
   const BlockUpdateQueueStats &GetBlockQueueStats() const
@@ -43,14 +47,34 @@ public:
   {
     return FluidQueue.GetStats();
   }
+  size_t GetDeferredBlockSectionCount() const { return DeferredBlockSections.size(); }
 
 private:
+  static constexpr int DeferredSide = CHUNK_SIZE + 2;
+  static constexpr int DeferredVolume = DeferredSide * DeferredSide * DeferredSide;
+  struct DeferredBlockSection
+  {
+    glm::ivec3 Coord;
+    uint64_t Incarnation;
+    std::bitset<DeferredVolume> Cells;
+    size_t NextCell{0};
+  };
+
   static bool ShouldCheckFalling(const BlockUpdateEvent &event);
+  uint64_t GetTerrainIncarnation(glm::ivec3 section) const;
+  void PublishBlockEvent(BlockUpdateEvent event);
+  void DeferBlockEvent(const BlockUpdateEvent &event);
+  BlockUpdateEvent PopDeferredBlockEvent();
   void ProcessFluidChange(UWorld &world, const FluidSpreadChange &change);
 
+  const UBlockWorld &Terrain;
   PhysicsFeatureFlags Flags;
   PhysicsBudgets Budgets;
   UBlockUpdateQueue BlockQueue;
+  std::list<DeferredBlockSection> DeferredBlockSections;
+  std::unordered_map<glm::ivec3, std::list<DeferredBlockSection>::iterator, IVec3Hash>
+      DeferredBlockBySection;
+  bool GiveDeferredBlockTurn{false};
   UFluidUpdateSet FluidQueue;
   UFallingBlocksSystem FallingSystem;
   UFluidSpreadSystem FluidSystem;

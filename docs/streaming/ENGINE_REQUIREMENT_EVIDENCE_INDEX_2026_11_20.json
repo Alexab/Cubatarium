@@ -3834,11 +3834,18 @@
       "certificate": "S4_02_Q01_BLOCK_QUEUE_PRESSURE_CERTIFICATE_2026_11_27.json",
       "scope": "The Release controls prove non-destructive duplicate and soft refusal at capacity, preservation of the active backlog after setting zero or a lower positive capacity, and low-priority newest-peer selection at equal distance. An eligible replacement reuses its heap slot and key node with one victim scan and an in-place heap rebuild. The queue keeps its existing process order.",
       "remaining": "Prove exact work continuation or owner retirement after a genuine displacement in the running world. Retain the additional startup warmup, relight, record-only, registry and disk-index limits and the original full workload matrix."
+    },
+    {
+      "id": "S4.02.LIMIT.Q01.L2.BLOCK_DISPLACEMENT",
+      "status": "SCOPED_Q01_L2_DISPLACED_BLOCK_WORK_PASS_Q01_L2_OPEN",
+      "certificate": "S4_02_Q01_BLOCK_DISPLACEMENT_CERTIFICATE_2026_11_27.json",
+      "scope": "The live block consumer resumes a truly displaced material request on tick two at one active slot and one update per tick. A per-section cell mask retains work before replacement. Physical slice removal retires the old record, a fresh disk incarnation coalesces twelve requests at capacity zero and executes on resume, and world clear retires active and deferred work.",
+      "remaining": "Exercise falling, cross-section ownership and save veto under matched pressure. Compose deferred and active block allocation, warmup, relight, record-only, registry and disk-index terms and the full workload matrix."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2 и LIMIT-C1.Q10. Проверить сохранение работы вытесненного события физики до обработки или выгрузки его секции. Учесть дополнительные колонки от прогрева Full в расчёте пределов. Зафиксировать пределы очередей освещения, записей без геометрии, дискового индекса и реестра. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L2 и LIMIT-C1.Q10. Вытесненная реакция материалов проверена в запущенном движке. Проверить отложенное осыпание, события на границе секций и сохранение работы при отказе выгрузки. Учесть дополнительные колонки от прогрева Full, пределы очередей освещения, записей без геометрии, дискового индекса и реестра. Закрыто 23 из 42 пакетов."
 }

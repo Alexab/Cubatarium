@@ -489,7 +489,10 @@
       "terrain_handoff_remaining": "Account for the additional warmup producer output in the supported startup domain. Compose that bound with the other physical terrain, relight, record-only, live disk index and registry owners under travel. The sampled thresholds and observed starting counts apply to these runs.",
       "block_queue_pressure_evidence": "S4_02_Q01_BLOCK_QUEUE_PRESSURE_CERTIFICATE_2026_11_27.json",
       "block_queue_pressure_scope": "The five Release controls cover duplicate admission, soft refusal, same-distance priority and local age, zero capacity, and a smaller positive capacity with live backlog. Genuine admission at capacity replaces one event using the existing event slot and deduplication node. A linear victim scan and heap rebuild use the queue's backing in place.",
-      "block_queue_pressure_remaining": "Carry genuinely displaced work to an identifiable current-world owner and verify processing after pressure clears or retirement with the section. Keep the original producer allocation and workload acceptance open."
+      "block_queue_pressure_remaining": "Carry genuinely displaced work to an identifiable current-world owner and verify processing after pressure clears or retirement with the section. Keep the original producer allocation and workload acceptance open.",
+      "block_displacement_evidence": "S4_02_Q01_BLOCK_DISPLACEMENT_CERTIFICATE_2026_11_27.json",
+      "block_displacement_scope": "The pending cell state is retained before a genuine heap replacement or after initial capacity refusal. Each current loaded section owns at most one 5832-bit mask for its cells and one-face boundary requests. Active and deferred consumers share the frame budget. Removal retires the record and the incarnation gates active effects. Native material work resumes during saturation and survives a zero-capacity pause in a fresh incarnation.",
+      "block_displacement_remaining": "Verify falling checks, cold boundary and unload-veto ownership during pressure. Join section and active heap high-water, producer lifetime and full traversal cost with the remaining world bounds."
     },
     {
       "id": "Q01.L3",

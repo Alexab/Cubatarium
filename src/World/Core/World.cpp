@@ -16353,7 +16353,9 @@ void UWorld::SaveMovementDiagnostics(const std::string &file_name) const
 
 void UWorld::ConfigurePhysicsServices()
 {
-  BlockPhysicsService = std::make_unique<UWorldBlockPhysicsService>();
+  BlockPhysicsService = std::make_unique<UWorldBlockPhysicsService>(BlockWorld);
+  BlockWorld.GetChunkManager().OnTerrainRetired = [this](std::optional<glm::ivec3> section)
+  { BlockPhysicsService->RetireBlockWork(section); };
   MovementPhysicsService = std::make_unique<UWorldMovementPhysicsService>();
   BreakService = std::make_unique<UBlockBreakService>();
   ChunkDirtyService = std::make_unique<UWorldChunkDirtyService>();

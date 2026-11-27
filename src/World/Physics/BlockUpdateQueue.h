@@ -4,6 +4,7 @@
 #include "World/Physics/BlockUpdateEvent.h"
 #include "World/Physics/PhysicsProfile.h"
 #include <glm/glm.hpp>
+#include <functional>
 #include <unordered_set>
 #include <vector>
 
@@ -25,8 +26,12 @@ class UBlockUpdateQueue
 public:
   void SetBudgets(const PhysicsBudgets &budgets) { Budgets = budgets; }
   void SetFocusChunk(glm::ivec3 focus_chunk) { FocusChunk = focus_chunk; }
-  bool Enqueue(const BlockUpdateEvent &event);
-  std::vector<BlockUpdateEvent> PopBudgeted();
+  // The retention callback runs before displaced work leaves the heap.
+  // A duplicate is already represented in the queue.
+  using RetainPending = std::function<void(const BlockUpdateEvent &)>;
+  bool Enqueue(const BlockUpdateEvent &event,
+               const RetainPending &retain_pending = {});
+  std::vector<BlockUpdateEvent> PopBudgeted(size_t reserved = 0);
   void Clear();
 
   size_t Size() const { return Queue.size(); }
@@ -46,10 +51,12 @@ private:
     int z{0};
     BlockUpdateEventType type{BlockUpdateEventType::BlockChanged};
     uint64_t triggerTick{0};
+    uint64_t terrainIncarnation{0};
     bool operator==(const EventKey &other) const noexcept
     {
       return x == other.x && y == other.y && z == other.z &&
-             type == other.type && triggerTick == other.triggerTick;
+             type == other.type && triggerTick == other.triggerTick &&
+             terrainIncarnation == other.terrainIncarnation;
     }
   };
 
@@ -59,7 +66,8 @@ private:
   };
 
   EventKey BuildKey(const BlockUpdateEvent &event) const;
-  void ReplaceLeastPreferred(const BlockUpdateEvent &event, const EventKey &key);
+  void ReplaceLeastPreferred(const BlockUpdateEvent &event, const EventKey &key,
+                             const RetainPending &retain_pending);
 
   PhysicsBudgets Budgets;
   glm::ivec3 FocusChunk{0};

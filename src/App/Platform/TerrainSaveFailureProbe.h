@@ -1007,14 +1007,42 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
               "load a real decoded AIR slice using the one available terrain column");
       const CollisionVolume contact_volume{BlockCenter(contact), glm::vec3(0.25f)};
       require(!world.Collision.CheckBlockCollisionVolume(contact_volume), "contact is initially clear");
-      publish_water_change();
+
+      const PhysicsBudgets budgets;
+      auto pressure = budgets;
+      pressure.BlockEventsPerTickMax = 1;
+      pressure.BlockQueueHardLimit = 1;
+      world.SetPhysicsBudgets(pressure);
+      auto &physics = *world.BlockPhysicsService;
+      const glm::ivec3 unrelated(-15, 5, 15);
+      world.PublishBlockPhysicsEvent(water_pos);
+      world.PublishBlockPhysicsEvent(unrelated);
+      const auto &block_stats = physics.GetBlockQueueStats();
+      require(block_stats.Purged == 1 && block_stats.Depth == 1 &&
+                  physics.GetDeferredBlockSectionCount() == 1,
+              "a live material event is displaced under actual block queue pressure");
+      int completed_tick = 0;
+      for (int tick = 1; tick <= 8; ++tick)
+      {
+        physics.TickBlockPhysics(world);
+        if (world.BlockWorld.GetBlock(contact) == 8)
+        {
+          completed_tick = tick;
+          break;
+        }
+        world.PublishBlockPhysicsEvent(unrelated);
+      }
+      report["displaced_block_material"] = {{"purged", block_stats.Purged},
+          {"completed_tick", completed_tick}, {"pressure_limit", 1}};
+      require(completed_tick > 1,
+              "displaced material work resumes automatically under sustained block queue pressure");
+      world.SetPhysicsBudgets(budgets);
       require(world.BlockWorld.QueryBlock(contact).id == 8 && chunks.HasChunk(target) &&
                   !chunks.HasLoadedAirSlice(target) && chunks.GetResidentTerrainColumnCount() == limit &&
                   world.BlockWorld.QueryBlock(other).IsUnloaded() &&
                   world.ModifiedChunks.size() == 1 && world.ModifiedChunks.count(target) == 1,
-              "the next block event changes only the loaded contact and marks its owner for saving");
+              "the recovered event changes only the loaded contact and marks its owner for saving");
 
-      const PhysicsBudgets budgets;
       auto stopped_budgets = budgets;
       stopped_budgets.VisualRemeshPerTickMax = 0;
       stopped_budgets.CollisionRebuildPerTickMax = 0;
@@ -1043,6 +1071,51 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           {"new_columns_from_reaction", 0}, {"adjacent_save_obligations", 0},
           {"mesh_revision_advanced", true}, {"collision_rebuilt", true},
           {"unload_save_acknowledged", true}, {"fresh_disk_read", true}};
+
+      physics.ResetRuntimeState();
+      world.SetPhysicsBudgets(pressure);
+      world.BlockWorld.SetBlock(contact, BLOCK_AIR);
+      const auto source = UChunkManager::WorldToChunk(water_pos);
+      const auto source_incarnation = chunks.GetSectionLightField(source)->GetIncarnation();
+      require(storage.SaveChunk(source, *chunks.GetChunk(source), folder.string(), registry),
+              "save the material source for the retirement and reload control");
+      world.PublishBlockPhysicsEvent(water_pos);
+      world.PublishBlockPhysicsEvent(unrelated);
+      require(physics.GetDeferredBlockSectionCount() == 1, "old source owns one deferred record");
+      chunks.RemoveChunk(source);
+      const bool retired = physics.GetDeferredBlockSectionCount() == 0;
+      require(retired && storage.LoadChunk(source, world.BlockWorld, folder.string(), registry) == 1 &&
+                  chunks.GetSectionLightField(source)->GetIncarnation() != source_incarnation,
+              "actual terrain removal retires the old record before a fresh disk load");
+      physics.TickBlockPhysics(world);
+      physics.TickBlockPhysics(world);
+      const bool stale_ignored = world.BlockWorld.QueryBlock(contact).IsAir();
+
+      auto paused = pressure;
+      paused.BlockQueueHardLimit = 0;
+      paused.BlockEventsPerTickMax = 0;
+      world.SetPhysicsBudgets(paused);
+      for (int duplicate = 0; duplicate < 12; ++duplicate)
+        world.PublishBlockPhysicsEvent(water_pos);
+      physics.TickBlockPhysics(world);
+      const bool retained_once = physics.GetDeferredBlockSectionCount() == 1 &&
+          block_stats.Depth == 0 && world.BlockWorld.QueryBlock(contact).IsAir();
+      world.SetPhysicsBudgets(budgets);
+      physics.TickBlockPhysics(world);
+      const bool fresh_completed = world.BlockWorld.GetBlock(contact) == 8 &&
+          physics.GetDeferredBlockSectionCount() == 0;
+      require(stale_ignored && retained_once && fresh_completed,
+              "a fresh source coalesces while paused and runs after service resumes");
+
+      world.SetPhysicsBudgets(paused);
+      world.PublishBlockPhysicsEvent(water_pos);
+      require(physics.GetDeferredBlockSectionCount() == 1, "world reset fixture owns deferred work");
+      world.BlockWorld.Clear();
+      const bool world_retired = physics.GetDeferredBlockSectionCount() == 0 && block_stats.Depth == 0;
+      require(world_retired, "world terrain clear retires active and deferred block work");
+      report["displaced_block_lifecycle"] = {{"removed", retired}, {"stale_ignored", stale_ignored},
+          {"paused_coalesced", retained_once}, {"fresh_completed", fresh_completed},
+          {"world_retired", world_retired}};
     });
     RunTerrainProbePhase([&] {
       struct RestoreDeadline

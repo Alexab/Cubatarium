@@ -24,6 +24,8 @@ struct BlockUpdateEvent
   glm::ivec3 ChunkCoord{0};
   uint64_t TriggerTick{0};
   uint64_t LocalOrder{0};
+  glm::ivec3 TerrainOwner{0};
+  uint64_t TerrainIncarnation{0};
 };
 
 } // namespace cutum

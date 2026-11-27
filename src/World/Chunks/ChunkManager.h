@@ -138,6 +138,9 @@ public:
   /// arrives via SetBlock). Subscriber handles cross-thread sync; set once
   /// before async IO starts.
   std::function<void(glm::ivec3)> OnChunkBecameNonAir;
+  // A slice removal retires its terrain incarnation. An empty value retires
+  // the entire terrain domain without walking all individual slices.
+  std::function<void(std::optional<glm::ivec3>)> OnTerrainRetired;
   void RemoveChunk(glm::ivec3 chunk_coord);
   void ForEachChunk(const std::function<void(const UChunk &)> &fn) const;
   /// Iterate each geometry-resident horizontal column once (Y is always 0).

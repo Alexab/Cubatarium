@@ -63,18 +63,8 @@ void UWorldBlockPhysicsService::PublishBlockChanged(glm::ivec3 blockPos,
                                                     uint64_t triggerTick,
                                                     uint64_t localOrder)
 {
-  if (!Flags.EnableBlockEvents)
-  {
-    return;
-  }
-  BlockUpdateEvent ev;
-  ev.Type = BlockUpdateEventType::BlockChanged;
-  ev.Priority = BlockUpdatePriority::Normal;
-  ev.BlockPos = blockPos;
-  ev.ChunkCoord = chunkCoord;
-  ev.TriggerTick = triggerTick;
-  ev.LocalOrder = localOrder;
-  BlockQueue.Enqueue(ev);
+  PublishBlockEvent({BlockUpdateEventType::BlockChanged, BlockUpdatePriority::Normal,
+                     blockPos, chunkCoord, triggerTick, localOrder});
 }
 
 void UWorldBlockPhysicsService::PublishNeighborChanged(glm::ivec3 blockPos,
@@ -82,18 +72,8 @@ void UWorldBlockPhysicsService::PublishNeighborChanged(glm::ivec3 blockPos,
                                                        uint64_t triggerTick,
                                                        uint64_t localOrder)
 {
-  if (!Flags.EnableBlockEvents)
-  {
-    return;
-  }
-  BlockUpdateEvent ev;
-  ev.Type = BlockUpdateEventType::NeighborChanged;
-  ev.Priority = BlockUpdatePriority::High;
-  ev.BlockPos = blockPos;
-  ev.ChunkCoord = chunkCoord;
-  ev.TriggerTick = triggerTick;
-  ev.LocalOrder = localOrder;
-  BlockQueue.Enqueue(ev);
+  PublishBlockEvent({BlockUpdateEventType::NeighborChanged, BlockUpdatePriority::High,
+                     blockPos, chunkCoord, triggerTick, localOrder});
 }
 
 void UWorldBlockPhysicsService::PublishSupportLost(glm::ivec3 blockPos,
@@ -101,23 +81,119 @@ void UWorldBlockPhysicsService::PublishSupportLost(glm::ivec3 blockPos,
                                                    uint64_t triggerTick,
                                                    uint64_t localOrder)
 {
+  PublishBlockEvent({BlockUpdateEventType::SupportLost, BlockUpdatePriority::Critical,
+                     blockPos, chunkCoord, triggerTick, localOrder});
+}
+
+uint64_t UWorldBlockPhysicsService::GetTerrainIncarnation(glm::ivec3 section) const
+{
+  const auto &chunks = Terrain.GetChunkManager();
+  if (!chunks.HasLoadedTerrainSlice(section))
+    return 0;
+  const auto field = chunks.GetSectionLightField(section);
+  return field ? field->GetIncarnation() : 0;
+}
+
+void UWorldBlockPhysicsService::PublishBlockEvent(BlockUpdateEvent event)
+{
   if (!Flags.EnableBlockEvents)
+    return;
+  const auto bind_owner = [&](glm::ivec3 section)
   {
+    event.TerrainOwner = section;
+    event.TerrainIncarnation = GetTerrainIncarnation(section);
+    return event.TerrainIncarnation != 0;
+  };
+  if (!bind_owner(event.ChunkCoord))
+  {
+    // A changed cell just outside loaded terrain can still affect its known
+    // neighbor. Anchor that request on a loaded section within one face.
+    for (const auto &offset : kNeighborOffsets)
+    {
+      const auto neighbor = UChunkManager::WorldToChunk(event.BlockPos + offset);
+      if (neighbor != event.ChunkCoord && bind_owner(neighbor))
+        break;
+    }
+  }
+  if (event.TerrainIncarnation == 0)
+    return;
+  BlockQueue.Enqueue(event, [this](const BlockUpdateEvent &pending)
+  {
+    if (GetTerrainIncarnation(pending.TerrainOwner) == pending.TerrainIncarnation)
+      DeferBlockEvent(pending);
+  });
+}
+
+void UWorldBlockPhysicsService::DeferBlockEvent(const BlockUpdateEvent &event)
+{
+  auto [index, inserted] = DeferredBlockBySection.try_emplace(
+      event.TerrainOwner, DeferredBlockSections.end());
+  if (inserted)
+  {
+    try
+    {
+      index->second = DeferredBlockSections.insert(DeferredBlockSections.end(),
+          DeferredBlockSection{event.TerrainOwner, event.TerrainIncarnation, {}});
+    }
+    catch (...)
+    {
+      DeferredBlockBySection.erase(index);
+      throw;
+    }
+  }
+  // BlockChanged, NeighborChanged and SupportLost all request the same
+  // falling and material checks against the current world at this cell.
+  const auto local = event.BlockPos - event.TerrainOwner * CHUNK_SIZE + glm::ivec3(1);
+  index->second->Cells.set(local.x + DeferredSide * (local.y + DeferredSide * local.z));
+}
+
+BlockUpdateEvent UWorldBlockPhysicsService::PopDeferredBlockEvent()
+{
+  auto first = DeferredBlockSections.begin();
+  auto &work = *first;
+  size_t cell = work.NextCell;
+  while (!work.Cells.test(cell))
+    cell = (cell + 1) % DeferredVolume;
+  work.Cells.reset(cell);
+  work.NextCell = (cell + 1) % DeferredVolume;
+  const glm::ivec3 local(static_cast<int>(cell % DeferredSide),
+                         static_cast<int>((cell / DeferredSide) % DeferredSide),
+                         static_cast<int>(cell / (DeferredSide * DeferredSide)));
+  BlockUpdateEvent event;
+  event.BlockPos = work.Coord * CHUNK_SIZE + (local - glm::ivec3(1));
+  event.ChunkCoord = UChunkManager::WorldToChunk(event.BlockPos);
+  event.TerrainOwner = work.Coord;
+  event.TerrainIncarnation = work.Incarnation;
+  if (work.Cells.none())
+  {
+    DeferredBlockBySection.erase(work.Coord);
+    DeferredBlockSections.erase(first);
+  }
+  else
+    DeferredBlockSections.splice(DeferredBlockSections.end(), DeferredBlockSections, first);
+  return event;
+}
+
+void UWorldBlockPhysicsService::RetireBlockWork(std::optional<glm::ivec3> section)
+{
+  if (section)
+  {
+    if (const auto it = DeferredBlockBySection.find(*section); it != DeferredBlockBySection.end())
+    {
+      DeferredBlockSections.erase(it->second);
+      DeferredBlockBySection.erase(it);
+    }
     return;
   }
-  BlockUpdateEvent ev;
-  ev.Type = BlockUpdateEventType::SupportLost;
-  ev.Priority = BlockUpdatePriority::Critical;
-  ev.BlockPos = blockPos;
-  ev.ChunkCoord = chunkCoord;
-  ev.TriggerTick = triggerTick;
-  ev.LocalOrder = localOrder;
-  BlockQueue.Enqueue(ev);
+  BlockQueue.Clear();
+  DeferredBlockSections.clear();
+  decltype(DeferredBlockBySection){}.swap(DeferredBlockBySection);
+  GiveDeferredBlockTurn = false;
 }
 
 void UWorldBlockPhysicsService::ResetRuntimeState()
 {
-  BlockQueue.Clear();
+  RetireBlockWork(std::nullopt);
   FluidQueue.Clear();
   FluidQueue.SetBudgets(Budgets);
   BlockQueue.SetBudgets(Budgets);
@@ -216,19 +292,20 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
   BlockQueue.SetFocusChunk(focus_chunk);
 
   int fallingBudget = std::max(0, Budgets.FallingEventsPerTickMax);
-  const std::vector<BlockUpdateEvent> events = BlockQueue.PopBudgeted();
-  for (const BlockUpdateEvent &event : events)
+  const auto process_block_event = [&](const BlockUpdateEvent &event)
   {
+    if (GetTerrainIncarnation(event.TerrainOwner) != event.TerrainIncarnation)
+      return;
     if (!Flags.EnableFalling || fallingBudget <= 0 ||
         !ShouldCheckFalling(event))
     {
       process_reactions(event.BlockPos);
-      continue;
+      return;
     }
     if (ChebyshevChunkDistance(event.ChunkCoord, focus_chunk) >
         Budgets.FallingScanRadiusChunks)
     {
-      continue;
+      return;
     }
     const FallingBlocksStats stats = FallingSystem.Tick(world, event);
     world.AccumulateFallingStats(stats);
@@ -243,7 +320,23 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
       world.PublishNeighborPhysicsEvents(below);
     }
     process_reactions(event.BlockPos);
+  };
+
+  const size_t block_budget = static_cast<size_t>(std::max(0, Budgets.BlockEventsPerTickMax));
+  const auto deferred_sections = DeferredBlockSections.size();
+  const bool contended = BlockQueue.Size() > 0 && deferred_sections > 0;
+  const bool reserve_deferred = deferred_sections > 0 &&
+      (!contended || block_budget > 1 || GiveDeferredBlockTurn);
+  if (block_budget > 0)
+    GiveDeferredBlockTurn = contended && block_budget == 1 && !reserve_deferred;
+  const auto events = BlockQueue.PopBudgeted(reserve_deferred ? 1 : 0);
+  for (const auto &event : events)
+  {
+    process_block_event(event);
   }
+  const auto deferred_budget = std::min(deferred_sections, block_budget - events.size());
+  for (size_t i = 0; i < deferred_budget && !DeferredBlockSections.empty(); ++i)
+    process_block_event(PopDeferredBlockEvent());
 
   const UBlockDefinitionStorage *definitions =
       world.GetBlockRegistry().GetDefinitions();
