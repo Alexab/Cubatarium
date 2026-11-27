@@ -6134,27 +6134,46 @@ UWorldStreaming::RecordRetirementResult UWorldStreaming::RetireUnownedColumnReco
 {
   RecordRetirementResult result;
   flow.BindDecideWorld(&world);
-  std::vector<glm::ivec2> keys;
-  world.GetColumnRecords().CollectKeysAfter(RecordRetirementCursor,
-      std::min(budget, size_t{32}), keys);
-  result.visited = keys.size();
-  for (const auto column : keys)
+  auto &persistence = *world.Persistence;
+  const auto has_current_owner = [&](glm::ivec2 column)
   {
     const int64_t distance = std::max(
         std::abs(int64_t(column.x) - center.x),
         std::abs(int64_t(column.y) - center.z));
-    const glm::ivec3 ground(column.x,0,column.y);
-    if (distance <= std::max(0, retention_radius) ||
-        world.BlockWorld.GetChunkManager().HasResidentTerrainColumn(ground) ||
-        world.Persistence->HasTerrainColumnMetadataOwner(ground) ||
-        (ChunkScheduler && ChunkScheduler->IsPending(ground)) ||
-        world.IsAsyncRelightColumnInFlight(column))
-      continue;
-    // No data incarnation or future data/light writer owns this old-interest
-    // request. Queued admission intent is explicitly abandoned with interest.
+    const glm::ivec3 ground(column.x, 0, column.y);
+    return distance <= std::max(0, retention_radius) ||
+           world.BlockWorld.GetChunkManager().HasResidentTerrainColumn(ground) ||
+           (ChunkScheduler && ChunkScheduler->IsPending(ground)) ||
+           world.IsAsyncRelightColumnInFlight(column);
+  };
+  const auto retire_record = [&](glm::ivec2 column)
+  {
     flow.ForgetColumnWork(column);
     world.RetirePendingLightBeforeMesh(column);
     world.ClearColumnEmergeState(column);
+  };
+
+  // Deferred work can exist without a column record. Visit it independently
+  // and preserve current terrain, future writers, and another queued band.
+  const size_t visit_budget = std::min(budget, size_t{32});
+  std::vector<glm::ivec2> keys;
+  persistence.CollectDeferredFarRelightKeys(visit_budget, keys);
+  result.deferred_visited = keys.size();
+  for (const auto column : keys)
+  {
+    if (has_current_owner(column) || persistence.HasTerrainColumnIoOwner({column.x, 0, column.y}))
+      continue;
+    if (persistence.TryRetireDeferredFarRelightColumn(column))
+      retire_record(column);
+  }
+
+  world.GetColumnRecords().CollectKeysAfter(RecordRetirementCursor, visit_budget, keys);
+  result.visited = keys.size();
+  for (const auto column : keys)
+  {
+    if (has_current_owner(column) || persistence.HasTerrainColumnMetadataOwner({column.x, 0, column.y}))
+      continue;
+    retire_record(column);
     ++result.retired;
   }
   return result;

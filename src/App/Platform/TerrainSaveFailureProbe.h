@@ -5531,11 +5531,64 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
             {"async_light_active",test.IsAsyncRelightColumnInFlight({1302,0})}};
         require(stream.ChunkScheduler->IsPending({1301,0,0}) &&
             test.IsAsyncRelightColumnInFlight({1302,0}),"metadata owner guards are executable before retirement");
+        struct RestoreFifoCap
+        {
+          int saved = URuntimeTuning::Get().RelightFifoSoftCap;
+          ~RestoreFifoCap() { URuntimeTuning::Get().RelightFifoSoftCap = saved; }
+        } restore_fifo_cap;
+        URuntimeTuning::Get().RelightFifoSoftCap = 96;
+        p.TrimFarRelightFifoFarthest({0, 0, 0}, 96);
+        for (int x = 40; x < 56; ++x)
+          p.EnqueueTerrainColumnRelight(x * CHUNK_SIZE, 0, false, -48, -33, "deferred_interest_pressure");
+        constexpr int orphan_count = 96;
+        constexpr int orphan_first_x = -1700;
+        bool exact_orphans_created = true;
+        for (int i = 0; i < orphan_count; ++i)
+        {
+          const glm::ivec2 column(orphan_first_x + i, -3);
+          const glm::ivec2 key = column * CHUNK_SIZE;
+          p.EnqueueBoundaryDependencyRelight(test, key.x, key.y, -48, -33);
+          p.NoteVisibleFirstMeshRelight(key, -48, -33);
+          if (i % 2 == 0)
+            flow.SetColumnJobStage(test, column, ColumnJobStage::Meshing);
+          const auto info = p.GetTerrainColumnRelightQueueInfo(key);
+          exact_orphans_created = exact_orphans_created && info.deferred_far && !info.in_deque &&
+              info.boundary_dependency && info.min_world_y == -48 && info.max_world_y == -33 &&
+              (records.Find(column) != nullptr) == (i % 2 == 0);
+        }
+        for (int x = 40; x < 56; ++x)
+          p.CancelTerrainColumnRelight({x * CHUNK_SIZE, 0});
+        const std::array<int, 8> guarded_deferred{0, 1100, 1101, 1200, 1201, 1300, 1301, 1302};
+        for (const int x : guarded_deferred)
+          p.DeferFarRelightColumn({x, 0}, -48, -33, false, "deferred_interest_guard");
+        require(exact_orphans_created && p.DeferredFarRelightColumns.size() == orphan_count + guarded_deferred.size(),
+                "interest retirement control contains signed boundary requests with and without column records");
+
+        const auto zero_budget = stream.RetireUnownedColumnRecords(test, flow, {0, 0, 0}, 4, 0);
+        const bool zero_budget_preserved = zero_budget.deferred_visited == 0 && zero_budget.visited == 0 &&
+            p.DeferredFarRelightColumns.size() == orphan_count + guarded_deferred.size();
+        size_t most_deferred_retired = 0, most_deferred_visited = 0;
         size_t retired=0,max_visit=0;
         for(int n=0;n<8;++n) {
+          const auto previous_deferred = p.DeferredFarRelightColumns.size();
           const auto result=stream.RetireUnownedColumnRecords(test,flow,{0,0,0},4,10000);
           retired+=result.retired; max_visit=std::max(max_visit,result.visited);
+          most_deferred_visited = std::max(most_deferred_visited, result.deferred_visited);
+          most_deferred_retired = std::max(most_deferred_retired, previous_deferred - p.DeferredFarRelightColumns.size());
         }
+        size_t bare_deferred_left = 0, associated_records_left = 0, old_markers_left = 0;
+        for (int i = 0; i < orphan_count; ++i)
+        {
+          const glm::ivec2 column(orphan_first_x + i, -3);
+          const glm::ivec2 key = column * CHUNK_SIZE;
+          bare_deferred_left += p.DeferredFarRelightColumns.count(column);
+          associated_records_left += records.Find(column) != nullptr;
+          old_markers_left += p.PendingBoundaryDependencyRelightKeys.count(key) +
+              p.PendingVisibleFirstMeshRelightYBands.count(key);
+        }
+        size_t guarded_count = 0;
+        for (const int x : guarded_deferred)
+          guarded_count += p.DeferredFarRelightColumns.count({x, 0});
         bool orphans_gone=true,protected_kept=true;
         for(int n=0;n<100;++n) orphans_gone=orphans_gone && !records.Find({1000+n,0});
         for(const int x : {0,1100,1101,1200,1201,1300,1301,1302}) {
@@ -5551,6 +5604,28 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
             "metadata light owner releases its actual result");
         stream.ChunkScheduler->Cancel({1301,0,0});
         for(int n=0;n<4;++n) stream.RetireUnownedColumnRecords(test,flow,{0,0,0},4,32);
+        size_t released_deferred_left = 0;
+        for (const int x : {1200, 1201, 1300, 1301, 1302})
+          released_deferred_left += p.DeferredFarRelightColumns.count({x, 0});
+        const glm::ivec2 reentered(orphan_first_x, -3);
+        const glm::ivec2 reentered_key = reentered * CHUNK_SIZE;
+        test.BlockWorld.SetBlock({reentered_key.x + 8, -40, reentered_key.y + 8}, 8);
+        p.EnqueueBoundaryDependencyRelight(test, reentered_key.x, reentered_key.y, -48, -33);
+        const auto fresh_band = p.GetTerrainColumnRelightQueueInfo(reentered_key);
+        const bool reentered_exact = fresh_band.in_deque && !fresh_band.deferred_far &&
+            fresh_band.boundary_dependency && fresh_band.min_world_y == -48 && fresh_band.max_world_y == -33;
+        p.CancelTerrainColumnRelight(reentered_key);
+        report["relight_deferred_interest_retirement"] = {{"staged", orphan_count},
+            {"deferred_left", bare_deferred_left}, {"associated_records_left", associated_records_left},
+            {"markers_left", old_markers_left}, {"protected_deferred", guarded_count},
+            {"released_deferred_left", released_deferred_left}, {"max_retired_per_pass", most_deferred_retired},
+            {"max_visited_per_pass", most_deferred_visited}, {"zero_budget_preserved", zero_budget_preserved},
+            {"fresh_exact_reentry", reentered_exact}};
+        require(bare_deferred_left == 0 && associated_records_left == 0 && old_markers_left == 0 &&
+                    guarded_count == guarded_deferred.size() && released_deferred_left == 0 &&
+                    most_deferred_retired > 0 && most_deferred_retired <= most_deferred_visited &&
+                    most_deferred_visited <= 32 && zero_budget_preserved && reentered_exact,
+                "old-interest deferred relight releases unowned bands and preserves live terrain owners");
         bool released_gone=true;
         for(const int x : {1200,1201,1300,1301,1302}) released_gone=released_gone && !records.Find({x,0});
         auto &fresh=records.GetOrCreate({1000,0});

@@ -15,6 +15,7 @@
 #include <chrono>
 #include <deque>
 #include <glm/glm.hpp>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -184,6 +185,9 @@ public:
                                      const char *reason = nullptr);
   int AdmitDeferredFarRelightColumns(UWorld &world, glm::ivec3 focus_ground,
                                      int pin_horiz);
+  void CollectDeferredFarRelightKeys(size_t budget, std::vector<glm::ivec2> &keys);
+  /// Streaming calls this after the column leaves interest and its data and workers retire.
+  bool TryRetireDeferredFarRelightColumn(glm::ivec2 ground_xz);
   /// Move an already-queued world-block-key column from far to priority FIFO.
   void PromoteTerrainColumnRelight(glm::ivec2 world_block_key);
   /// Move one queued near-focus column to the priority head, preserving the
@@ -230,6 +234,7 @@ public:
                                                  glm::ivec3 center,
                                                  int radius_chunks);
   bool IsTerrainColumnDiskLoadPending(glm::ivec3 ground_coord) const;
+  bool HasTerrainColumnIoOwner(glm::ivec3 ground_coord) const;
   /// Indexed owner checks only; no FIFO position scans.
   bool HasTerrainColumnMetadataOwner(glm::ivec3 ground_coord) const;
 
@@ -410,8 +415,16 @@ private:
     bool priority{false};
     std::chrono::steady_clock::time_point first_deferred_at{};
   };
-  std::unordered_map<glm::ivec2, DeferredFarRelightEntry, IVec2Hash>
+  struct DeferredFarRelightColumnLess
+  {
+    bool operator()(glm::ivec2 lhs, glm::ivec2 rhs) const noexcept
+    {
+      return lhs.x == rhs.x ? lhs.y < rhs.y : lhs.x < rhs.x;
+    }
+  };
+  std::map<glm::ivec2, DeferredFarRelightEntry, DeferredFarRelightColumnLess>
       DeferredFarRelightColumns;
+  std::optional<glm::ivec2> DeferredFarRelightRetirementCursor;
   std::chrono::steady_clock::time_point LastDeferredFarAgeServiceAttemptAt{};
   glm::ivec2 LastDeferredFarAgeServiceWorldKey{};
   bool LastDeferredFarAgeServiceWorldKeyValid{false};

@@ -147,7 +147,12 @@ private:
   friend void RunTerrainSaveFailureProbe(UCore &core);
   friend struct StreamingSchedulerReinitProbe;
   friend struct CallbackRootSourceProbe;
-  struct RecordRetirementResult { size_t visited{0}; size_t retired{0}; };
+  struct RecordRetirementResult
+  {
+    size_t visited{0};
+    size_t retired{0};
+    size_t deferred_visited{0};
+  };
   RecordRetirementResult RetireUnownedColumnRecords(
       UWorld &world, UColumnFlowExecutor &flow, glm::ivec3 center,
       int retention_radius, size_t budget);

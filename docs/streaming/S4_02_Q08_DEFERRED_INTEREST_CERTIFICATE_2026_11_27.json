@@ -1,0 +1,138 @@
+{
+  "schema": "cubatarium.s4.02.q08.deferred_interest.v1",
+  "date": "2026-11-27",
+  "status": "SCOPED_Q08_DEFERRED_INTEREST_RETIREMENT_PASS_Q08_LIMITS_OPEN",
+  "scope": "The actual streaming retirement path clears 96 pressure-deferred signed boundary requests outside retention. Half have column records; all have boundary and first-mesh markers. The bounded pass clears the entries, related metadata and associated records, and preserves eight controls for current interest, resident geometry, resident decoded AIR without geometry, disk read and save plans, a FIFO key, pending generation, and an undelivered async relight result. Five distant records retire after the corresponding owner is released. The retired signed coordinate accepts a fresh exact request on new resident data.",
+  "allocation": "An ordered map stores one deferred entry per live column and one key cursor per persistence instance. There is no second retirement index or retained hash table capacity for the deferred domain. The pass snapshots at most 32 deferred keys and reuses that vector for at most 32 column-record keys. Lookups are ordered, and retirement uses indexed owner checks without traversing a FIFO. This provides a per-pass visit cap and a retirement rule for old interests. Combined live counts and frame costs need matched movement evidence.",
+  "negative_control": {
+    "base_release_exe_sha256": "d12c43c9b619802dbb5466d5e20bb5d7b341d6ddfbb2205c57860e2418a81c92",
+    "interest": {
+      "associated_records_left": 48,
+      "deferred_left": 96,
+      "fresh_exact_reentry": false,
+      "markers_left": 192,
+      "max_retired_per_pass": 0,
+      "protected_deferred": 8,
+      "released_deferred_left": 5,
+      "staged": 96
+    },
+    "scope": "Both builds stage the same signed backlog and active owner controls. The old pass leaves all 96 deferred entries, all 48 associated records, 192 markers, and the five entries whose guards have expired. The exact fresh request shares stale metadata. The corrected fixture additionally observes the visit bound and tests zero budget."
+  },
+  "guards": "The AIR control is decoded and applied through the terrain slice path. The generation request and undelivered lighting result use their real worker interfaces. Disk and FIFO key guards are exercised with controlled owner entries. The separate native unload and read/store receipts retain their original physical I/O coverage.",
+  "remaining": "Calculate and verify the joined live maxima for retained terrain and geometry-free records, FIFO and marker-only ownership, startup warmup, physics, disk index and registry. The original movement, visual, performance and memory matrix and the 23-of-42 package checkpoint remain open.",
+  "release_tests": [
+    "relight_install_planner_test",
+    "async_relight_lifecycle_test",
+    "catalog_relight_queue_owners_test",
+    "relight_result_install_test",
+    "pending_light_coverage_test",
+    "light_calculation_certificate_test",
+    "section_light_geometry_test",
+    "section_light_job_order_test",
+    "demanded_air_lifetime_test",
+    "section_skylight_frontier_test",
+    "decor_mesh_integration_test",
+    "negative_height_storage_test",
+    "section_light_field_ownership_test",
+    "miss_first_mesh_class_test",
+    "chunk_streamer_committed_column_test",
+    "column_flow_scheduler_test"
+  ],
+  "profiles": {
+    "flat": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "UNTESTED",
+      "relight_deferred_interest_retirement": {
+        "associated_records_left": 0,
+        "deferred_left": 0,
+        "fresh_exact_reentry": true,
+        "markers_left": 0,
+        "max_retired_per_pass": 32,
+        "max_visited_per_pass": 32,
+        "protected_deferred": 8,
+        "released_deferred_left": 0,
+        "staged": 96,
+        "zero_budget_preserved": true
+      },
+      "column_record_interest_retirement": {
+        "current_publication": true,
+        "fresh_intent": true,
+        "fresh_stage": true,
+        "max_visited": 32,
+        "orphans_gone": true,
+        "protected_owners_kept": true,
+        "released_owners_retired": true,
+        "retired": 100
+      },
+      "relight_deferred_unload": {
+        "deferred_before_unload": true,
+        "held_at_save_veto": true,
+        "retired_at_unload": true
+      }
+    },
+    "full": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "UNTESTED"
+    }
+  },
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config_sha256_restored": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "source_sha256": "7f36b706d270d86afe8a0984e6ad0772264138a15226db02ebf8111914730aa9",
+  "build": {
+    "config": "Release",
+    "command": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "Cubatarium",
+      "--parallel",
+      "8"
+    ],
+    "git_sha": "51502187a3f0ae9e23466d7ff9c98342abbaf9dd",
+    "exe_sha256": "095735e326fcac40772f05eaed49bf1216ab18e78bf94104fff6d61ef61a3a6b"
+  },
+  "artifacts_sha256": {
+    "build/desktop-msvc/s4-q08-deferred-interest-before-provenance.json": "86efdda45e8b0895c4257cc5292fd24aadd26a234ca7891e716cd4821366ce4f",
+    "build/desktop-msvc/s4-q08-deferred-interest-before-flat/route.json": "ff28e41a5564772a1dcbb36668af85b914c0aa4f3137cacadb6bb1d19f345cab",
+    "build/desktop-msvc/s4-q08-deferred-interest-before-flat/terrain-save-probe/report.json": "9435ddc4c0cb636919de11f6f6ed99b9e58108a5ad42ca56d30d5c57fc75642f",
+    "build/desktop-msvc/s4-q08-deferred-interest-before-build.log": "f087c58c22b2ba594d82d9578e8ccf3844ac2dce424fa300e5b6d5b721227766",
+    "build/desktop-msvc/s4-q08-deferred-interest-before-flat.log": "7cc4b23882e83f9e1e48931c848a68a6f97c0dac50044b04435b8c6411ae0328",
+    "build/desktop-msvc/s4-q08-deferred-interest-provenance.json": "8ece1d7a52b7792a601d0850cda33c77448ad13053db38b2a707cdaa72719a44",
+    "build/desktop-msvc/s4-q08-deferred-interest-release.log": "c6c8bded787d640b1a5bcd69a42250ce37778dd30100774dfcf29156c7801404",
+    "build/desktop-msvc/s4-q08-deferred-interest-test-build.log": "17216d955e37dee3995cb993612244c2e82945975b8745abb4ee0146282bc1a5",
+    "build/desktop-msvc/s4-q08-deferred-interest-ctest.log": "df7a493c7ed76e8f08e78fa0d6b367ca6db18d67c440d80c6643e786f67a3783",
+    "build/desktop-msvc/s4-q08-deferred-interest-before-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-deferred-interest-flat/route.json": "329ce3efa22cc454be2b97b8964fe91f7469a373165769c6e0fb349de3654c79",
+    "build/desktop-msvc/s4-q08-deferred-interest-flat/smoke-verdict.json": "bb0735f7b8ccd5dae041e25e695cc4dbd1a46e604f5de28f714b34a2e9f7a698",
+    "build/desktop-msvc/s4-q08-deferred-interest-flat/flight_sim_report.json": "5cb32d52b068cadd3aa2cd1c5b39f2e6fc2f324c2b5c1f679b5fe89da0710dea",
+    "build/desktop-msvc/s4-q08-deferred-interest-flat/desktop-normal-shutdown.json": "63add030b000b97fffdc7561d512cbcea8640b11aedade4574f274ceab841fc2",
+    "build/desktop-msvc/s4-q08-deferred-interest-flat/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q08-deferred-interest-flat/legacy-gates.json": "e357a80896481b55219a1d076716eae19e03b9c4e369fe35570998ea100ac290",
+    "build/desktop-msvc/s4-q08-deferred-interest-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-deferred-interest-flat.log": "a5ac0d49a701702c6bfe0522ac1d7069fb6e2c4d6cdc22af3e7a573780b818a0",
+    "build/desktop-msvc/s4-q08-deferred-interest-flat/terrain-save-probe/report.json": "3602cf7d0f04c3b274c0c0eb3fb4ea8ace3062043be7285fbf7ef94d61d2ab60",
+    "build/desktop-msvc/s4-q08-deferred-interest-full/route.json": "d3a45659c3041056298b9ec1ce5ab782a14cccfc97fb0bcc4526b275a17d6936",
+    "build/desktop-msvc/s4-q08-deferred-interest-full/smoke-verdict.json": "b9d59751d794bd30481e674397f183aa07cf068c6b174d9388e32b87dec790e7",
+    "build/desktop-msvc/s4-q08-deferred-interest-full/flight_sim_report.json": "bc298d5ba5c2e18cb86147c7c3fb90c1b7ba8178bd77b4419d58894fd57f636d",
+    "build/desktop-msvc/s4-q08-deferred-interest-full/desktop-normal-shutdown.json": "83c916a8b0f92269cf010ab3217820dfa208104cd64ad923ce406935c04eca93",
+    "build/desktop-msvc/s4-q08-deferred-interest-full/generation-shutdown.json": "4f07ea290b16e0cf3d2928ad9e5d5db1245535331db8439a56f1df544ebd2f60",
+    "build/desktop-msvc/s4-q08-deferred-interest-full/legacy-gates.json": "6b329933e2fd81b184ef69c5dfa3bedfcb0feb95a9e4320580917cbee374b87f",
+    "build/desktop-msvc/s4-q08-deferred-interest-full-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-deferred-interest-full.log": "bfa384ec15b74c085e7da35f2a9758112354853e83ba369524c5ca61b26a98f4"
+  }
+}

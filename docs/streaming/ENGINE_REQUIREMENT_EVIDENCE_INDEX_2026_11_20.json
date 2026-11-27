@@ -3876,11 +3876,18 @@
       "certificate": "S4_02_Q08_INDEPENDENT_BANDS_CERTIFICATE_2026_11_27.json",
       "scope": "Direct and FIFO lower-band Full CPU calculations both retire [-48,-33] only. The separate unproven [16,31] band keeps its deferred record and boundary marker. Deferred service transfers the upper exact interval into the FIFO with no new producer ingress. Current upper coverage then retires every relight owner for the case. Save veto and actual unload ownership remain verified.",
       "remaining": "Determine when deferred, boundary and geometry-free keys outside current interest retire once terrain and active I/O, generation and lighting owners are gone. Join their live maxima with pending sections, Full startup, physics, disk index and registry, then verify the original workload matrix."
+    },
+    {
+      "id": "S4.02.LIMIT.Q08.DEFERRED_INTEREST_RETIREMENT",
+      "status": "SCOPED_Q08_DEFERRED_INTEREST_RETIREMENT_PASS_Q08_LIMITS_OPEN",
+      "certificate": "S4_02_Q08_DEFERRED_INTEREST_CERTIFICATE_2026_11_27.json",
+      "scope": "The outside-interest scan collects up to 32 deferred keys independently of column records. The control clears 96 signed deferred boundary entries, 48 column records and 192 markers. Eight protected cases survive, including actual decoded terrain AIR and real generation and relight work. Five distant deferred entries retire after their guarding state ends. Zero budget does no retirement. The fresh signed reentry has one exact request.",
+      "remaining": "Prove maximum simultaneous terrain and record-only counts, including any boundary or FIFO metadata without a far-deferred entry. Join the startup, physics, disk index and registry domains and verify movement and the original full workload matrix."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Завершённый диапазон сохраняет отдельный отложенный диапазон той же колонки и его маркер точного расчёта. Проверить удаление отложенных записей за пределами области интереса, когда у колонки нет резидентных данных и активной загрузки, генерации или расчёта. Свести лимиты живых запросов, маркеров границ и записей без геометрии с прогревом Full, физикой, дисковым индексом и реестром. Проверки движения и полной нагрузки остаются в исходном плане. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Ограниченный обход снимает старые отложенные запросы за пределами области стриминга и сохраняет запросы с активными владельцами. Проверить отдельные маркеры границ и записи без геометрии, вывести совместный предел живых ключей с учётом резидентных данных, загрузки, сохранения, генерации и очереди освещения. Учесть прогрев Full, физику, дисковый индекс и реестр. Проверки движения и полной нагрузки остаются в исходном плане. Закрыто 23 из 42 пакетов."
 }
