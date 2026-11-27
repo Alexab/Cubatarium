@@ -6167,6 +6167,14 @@ UWorldStreaming::RecordRetirementResult UWorldStreaming::RetireUnownedColumnReco
       retire_record(column);
   }
 
+  persistence.CollectTerrainRelightMarkerKeys(visit_budget, keys);
+  result.marker_visited = keys.size();
+  for (const auto column : keys)
+  {
+    if (!has_current_owner(column) && !persistence.HasTerrainColumnIoOwner({column.x, 0, column.y}))
+      persistence.RetireTerrainRelightMarkers(column);
+  }
+
   world.GetColumnRecords().CollectKeysAfter(RecordRetirementCursor, visit_budget, keys);
   result.visited = keys.size();
   for (const auto column : keys)

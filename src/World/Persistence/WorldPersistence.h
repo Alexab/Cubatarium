@@ -11,6 +11,7 @@
 #include "World/IO/TerrainSliceLoad.h"
 #include "World/IO/ColumnSaveReceipt.h"
 #include "World/Lighting/SectionLightRestoreQueue.h"
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <deque>
@@ -18,6 +19,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -188,6 +190,9 @@ public:
   void CollectDeferredFarRelightKeys(size_t budget, std::vector<glm::ivec2> &keys);
   /// Streaming calls this after the column leaves interest and its data and workers retire.
   bool TryRetireDeferredFarRelightColumn(glm::ivec2 ground_xz);
+  void CollectTerrainRelightMarkerKeys(size_t budget, std::vector<glm::ivec2> &keys);
+  /// Remove bookkeeping for an out-of-interest column with no remaining work owner.
+  void RetireTerrainRelightMarkers(glm::ivec2 ground_xz);
   /// Move an already-queued world-block-key column from far to priority FIFO.
   void PromoteTerrainColumnRelight(glm::ivec2 world_block_key);
   /// Move one queued near-focus column to the priority head, preserving the
@@ -389,40 +394,41 @@ private:
   std::deque<glm::ivec2> PendingTerrainColumnRelights;
   std::deque<glm::ivec2> PendingTerrainColumnRelightsPriority;
   std::unordered_set<glm::ivec2, IVec2Hash> PendingTerrainColumnRelightKeys;
-  /// Optional Y band per pending column (min,max); missing => full
-  /// 0..MaxHeight.
-  std::unordered_map<glm::ivec2, glm::ivec2, IVec2Hash>
-      PendingTerrainColumnRelightYBands;
-  /// Exact renderer-rejected Y band, kept separately from a coalesced column
-  /// relight band so surface clamping cannot silently skip a visible slice.
-  std::unordered_map<glm::ivec2, glm::ivec2, IVec2Hash>
-      PendingVisibleDrawGateRelightYBands;
-  /// Exact visible FirstMesh debt; these bands must not be moved to the
-  /// surface slice while the corresponding missing-mesh demand is pending.
-  std::unordered_map<glm::ivec2, glm::ivec2, IVec2Hash>
-      PendingVisibleFirstMeshRelightYBands;
-  /// Bounded exact draw-gate targets kept outside the shared FIFO until the
-  /// capture dequeue can promote one directly to the head.
-  std::unordered_map<glm::ivec2, glm::ivec2, IVec2Hash>
-      DeferredVisibleDrawGateRelightYBands;
-  /// A queued boundary dependency must survive no-op admission checks and the
-  /// surface-band clamp until its exact Y band has been captured.
-  std::unordered_set<glm::ivec2, IVec2Hash>
-      PendingBoundaryDependencyRelightKeys;
-  struct DeferredFarRelightEntry
-  {
-    glm::ivec2 y_band;
-    bool priority{false};
-    std::chrono::steady_clock::time_point first_deferred_at{};
-  };
-  struct DeferredFarRelightColumnLess
+  struct RelightColumnLess
   {
     bool operator()(glm::ivec2 lhs, glm::ivec2 rhs) const noexcept
     {
       return lhs.x == rhs.x ? lhs.y < rhs.y : lhs.x < rhs.x;
     }
   };
-  std::map<glm::ivec2, DeferredFarRelightEntry, DeferredFarRelightColumnLess>
+  using RelightBands = std::map<glm::ivec2, glm::ivec2, RelightColumnLess>;
+  /// Optional Y band per pending column (min,max); missing => full
+  /// 0..MaxHeight.
+  RelightBands PendingTerrainColumnRelightYBands;
+  /// Exact renderer-rejected Y band, kept separately from a coalesced column
+  /// relight band so surface clamping cannot silently skip a visible slice.
+  RelightBands PendingVisibleDrawGateRelightYBands;
+  /// Exact visible FirstMesh debt; these bands must not be moved to the
+  /// surface slice while the corresponding missing-mesh demand is pending.
+  RelightBands PendingVisibleFirstMeshRelightYBands;
+  /// Bounded exact draw-gate targets kept outside the shared FIFO until the
+  /// capture dequeue can promote one directly to the head.
+  std::unordered_map<glm::ivec2, glm::ivec2, IVec2Hash>
+      DeferredVisibleDrawGateRelightYBands;
+  /// A queued boundary dependency must survive no-op admission checks and the
+  /// surface-band clamp until its exact Y band has been captured.
+  std::set<glm::ivec2, RelightColumnLess> PendingBoundaryDependencyRelightKeys;
+  std::array<std::optional<glm::ivec2>, 4> TerrainRelightMarkerRetirementCursors;
+  size_t NextTerrainRelightMarkerLane{0};
+  bool HasQueuedTerrainRelightOwner(glm::ivec2 world_key) const;
+  int EraseTerrainRelightMarkers(glm::ivec2 world_key);
+  struct DeferredFarRelightEntry
+  {
+    glm::ivec2 y_band;
+    bool priority{false};
+    std::chrono::steady_clock::time_point first_deferred_at{};
+  };
+  std::map<glm::ivec2, DeferredFarRelightEntry, RelightColumnLess>
       DeferredFarRelightColumns;
   std::optional<glm::ivec2> DeferredFarRelightRetirementCursor;
   std::chrono::steady_clock::time_point LastDeferredFarAgeServiceAttemptAt{};

@@ -103,6 +103,33 @@ std::optional<glm::ivec2> RelightBlockOrigin(glm::ivec2 column)
   return glm::ivec2(static_cast<int>(x), static_cast<int>(z));
 }
 
+glm::ivec2 RelightIndexKey(glm::ivec2 key) { return key; }
+
+template <typename Value>
+glm::ivec2 RelightIndexKey(const std::pair<const glm::ivec2, Value> &entry)
+{
+  return entry.first;
+}
+
+template <typename OrderedIndex>
+void AppendRelightRetirementKeys(const OrderedIndex &index, std::optional<glm::ivec2> &cursor,
+                                 size_t budget, std::vector<glm::ivec2> &keys, bool block_coordinates)
+{
+  const size_t count = std::min(budget, index.size());
+  if (count == 0)
+    return;
+  auto it = cursor ? index.upper_bound(*cursor) : index.begin();
+  for (size_t n = 0; n < count; ++n)
+  {
+    if (it == index.end())
+      it = index.begin();
+    const auto key = RelightIndexKey(*it++);
+    keys.push_back(block_coordinates
+        ? glm::ivec2(FloorDiv(key.x, CHUNK_SIZE), FloorDiv(key.y, CHUNK_SIZE)) : key);
+    cursor = key;
+  }
+}
+
 int ColumnTopBlockY(const UWorld &world, glm::ivec2 ground_xz, int max_y)
 {
   const glm::ivec3 ground(ground_xz.x, 0, ground_xz.y);
@@ -1563,7 +1590,7 @@ void UWorldPersistence::ClearVisibleFirstMeshRelightIfNotQueued(
   const glm::ivec2 ground_xz(FloorDiv(world_block_key.x, CHUNK_SIZE),
                              FloorDiv(world_block_key.y, CHUNK_SIZE));
   world_block_key = ground_xz * CHUNK_SIZE;
-  if (PendingTerrainColumnRelightKeys.count(world_block_key) == 0 &&
+  if (!HasQueuedTerrainRelightOwner(world_block_key) &&
       DeferredFarRelightColumns.count(ground_xz) == 0)
   {
     PendingVisibleFirstMeshRelightYBands.erase(world_block_key);
@@ -1705,18 +1732,50 @@ void UWorldPersistence::CollectDeferredFarRelightKeys(size_t budget,
                                                      std::vector<glm::ivec2> &keys)
 {
   keys.clear();
-  const size_t count = std::min(budget, DeferredFarRelightColumns.size());
-  const auto &cursor = DeferredFarRelightRetirementCursor;
-  auto it = cursor ? DeferredFarRelightColumns.upper_bound(*cursor)
-                   : DeferredFarRelightColumns.begin();
-  for (size_t n = 0; n < count; ++n)
+  AppendRelightRetirementKeys(DeferredFarRelightColumns, DeferredFarRelightRetirementCursor,
+                              budget, keys, /*block_coordinates=*/false);
+}
+
+void UWorldPersistence::CollectTerrainRelightMarkerKeys(size_t budget,
+                                                        std::vector<glm::ivec2> &keys)
+{
+  keys.clear();
+  const size_t lane_count = TerrainRelightMarkerRetirementCursors.size();
+  const size_t extra = budget % lane_count;
+  const auto collect = [&](const auto &index, size_t lane)
   {
-    if (it == DeferredFarRelightColumns.end())
-      it = DeferredFarRelightColumns.begin();
-    keys.push_back(it->first);
-    DeferredFarRelightRetirementCursor = it->first;
-    ++it;
-  }
+    const size_t turn = (lane + lane_count - NextTerrainRelightMarkerLane) % lane_count;
+    const size_t lane_budget = budget / lane_count + (turn < extra ? 1 : 0);
+    AppendRelightRetirementKeys(index, TerrainRelightMarkerRetirementCursors[lane],
+                                lane_budget, keys, /*block_coordinates=*/true);
+  };
+  collect(PendingTerrainColumnRelightYBands, 0);
+  collect(PendingVisibleDrawGateRelightYBands, 1);
+  collect(PendingVisibleFirstMeshRelightYBands, 2);
+  collect(PendingBoundaryDependencyRelightKeys, 3);
+  NextTerrainRelightMarkerLane = (NextTerrainRelightMarkerLane + extra) % lane_count;
+}
+
+bool UWorldPersistence::HasQueuedTerrainRelightOwner(glm::ivec2 world_key) const
+{
+  return PendingTerrainColumnRelightKeys.count(world_key) ||
+         DeferredVisibleDrawGateRelightYBands.count(world_key);
+}
+
+int UWorldPersistence::EraseTerrainRelightMarkers(glm::ivec2 world_key)
+{
+  const auto removed = PendingTerrainColumnRelightYBands.erase(world_key) +
+      PendingVisibleDrawGateRelightYBands.erase(world_key) +
+      PendingVisibleFirstMeshRelightYBands.erase(world_key) +
+      PendingBoundaryDependencyRelightKeys.erase(world_key);
+  return static_cast<int>(removed);
+}
+
+void UWorldPersistence::RetireTerrainRelightMarkers(glm::ivec2 ground_xz)
+{
+  const auto key = RelightBlockOrigin(ground_xz);
+  if (key && !HasQueuedTerrainRelightOwner(*key) && DeferredFarRelightColumns.count(ground_xz) == 0)
+    EraseTerrainRelightMarkers(*key);
 }
 
 bool UWorldPersistence::TryRetireDeferredFarRelightColumn(glm::ivec2 ground_xz)
@@ -1724,19 +1783,13 @@ bool UWorldPersistence::TryRetireDeferredFarRelightColumn(glm::ivec2 ground_xz)
   if (DeferredFarRelightColumns.count(ground_xz) == 0)
     return false;
   const auto world_key = RelightBlockOrigin(ground_xz);
-  if (world_key && (PendingTerrainColumnRelightKeys.count(*world_key) ||
-                    DeferredVisibleDrawGateRelightYBands.count(*world_key)))
+  if (world_key && HasQueuedTerrainRelightOwner(*world_key))
     return false;
 
   ClearColumnLightComplete(ground_xz, "deferred_relight_left_interest");
   ClearDeferredFarRelightColumn(ground_xz, "deferred_relight_left_interest");
   if (world_key)
-  {
-    PendingTerrainColumnRelightYBands.erase(*world_key);
-    PendingVisibleDrawGateRelightYBands.erase(*world_key);
-    PendingVisibleFirstMeshRelightYBands.erase(*world_key);
-    PendingBoundaryDependencyRelightKeys.erase(*world_key);
-  }
+    EraseTerrainRelightMarkers(*world_key);
   return true;
 }
 
@@ -3094,14 +3147,15 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
         {
           draw_gate_target_keys.push_back(draw_gate_target_key);
         }
-        auto [band_it, inserted] =
-            PendingVisibleDrawGateRelightYBands.try_emplace(
-                draw_gate_target_key,
-                glm::ivec2(target.min_world_y, target.max_world_y));
-        if (!inserted)
+        if (!target.settled_mesh_repair)
         {
-          band_it->second.x = std::min(band_it->second.x, target.min_world_y);
-          band_it->second.y = std::max(band_it->second.y, target.max_world_y);
+          auto [band_it, inserted] = PendingVisibleDrawGateRelightYBands.try_emplace(
+              draw_gate_target_key, glm::ivec2(target.min_world_y, target.max_world_y));
+          if (!inserted)
+          {
+            band_it->second.x = std::min(band_it->second.x, target.min_world_y);
+            band_it->second.y = std::max(band_it->second.y, target.max_world_y);
+          }
         }
       }
       if (UJobStageTrace::VisualBlackTraceEnabled())
@@ -4088,11 +4142,8 @@ int UWorldPersistence::CancelTerrainColumnRelight(glm::ivec2 world_block_key)
   remove_from_queue(PendingTerrainColumnRelightsPriority);
   remove_from_queue(PendingTerrainColumnRelights);
   removed += PendingTerrainColumnRelightKeys.erase(world_block_key);
-  removed += PendingTerrainColumnRelightYBands.erase(world_block_key);
-  removed += PendingVisibleDrawGateRelightYBands.erase(world_block_key);
-  removed += PendingVisibleFirstMeshRelightYBands.erase(world_block_key);
+  removed += EraseTerrainRelightMarkers(world_block_key);
   removed += DeferredVisibleDrawGateRelightYBands.erase(world_block_key);
-  removed += PendingBoundaryDependencyRelightKeys.erase(world_block_key);
   if (WorldContext)
   {
     const auto owner = WorldContext->PendingLightBeforeMesh.find(ground_xz);
@@ -4368,6 +4419,8 @@ void UWorldPersistence::ClearPendingRelights(const char *reason)
   PendingBoundaryDependencyRelightKeys.clear();
   DeferredFarRelightColumns.clear();
   DeferredFarRelightRetirementCursor.reset();
+  TerrainRelightMarkerRetirementCursors.fill(std::nullopt);
+  NextTerrainRelightMarkerLane = 0;
   if (WorldContext)
     for (auto &entry : WorldContext->PendingLightBeforeMesh)
       entry.second.last_finalize_epoch.reset();
@@ -6296,9 +6349,7 @@ bool UWorldPersistence::HasTerrainColumnMetadataOwner(glm::ivec3 ground) const
   if (HasTerrainColumnIoOwner(ground) || DeferredFarRelightColumns.count(column))
     return true;
   const auto key = RelightBlockOrigin(column);
-  return key && (PendingTerrainColumnRelightKeys.count(*key) ||
-                 PendingBoundaryDependencyRelightKeys.count(*key) ||
-                 DeferredVisibleDrawGateRelightYBands.count(*key));
+  return key && HasQueuedTerrainRelightOwner(*key);
 }
 
 int UWorldPersistence::LoadTerrainColumn(glm::ivec3 coord,

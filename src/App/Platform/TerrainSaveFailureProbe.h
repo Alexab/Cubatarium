@@ -5641,6 +5641,106 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         require(max_visit<=32 && orphans_gone && protected_kept && released_gone &&
             flow.Scheduler().LiveCount()==0 && fresh_intent && fresh_stage && current,
             "bounded interest retirement preserves live owners and fresh current reentry");
+
+        p.ClearPendingRelights("relight_marker_retirement_control");
+        const auto note_marker = [&](glm::ivec2 key, int kind)
+        {
+          switch (kind)
+          {
+            case 0: p.PendingTerrainColumnRelightYBands.emplace(key, glm::ivec2(-48, -33)); break;
+            case 1: p.PendingVisibleDrawGateRelightYBands.emplace(key, glm::ivec2(-48, -33)); break;
+            case 2: p.NoteVisibleFirstMeshRelight(key, -48, -33); break;
+            case 3: p.PendingBoundaryDependencyRelightKeys.insert(key); break;
+          }
+        };
+        const auto count_markers = [&](glm::ivec2 key)
+        {
+          return p.PendingTerrainColumnRelightYBands.count(key) +
+              p.PendingVisibleDrawGateRelightYBands.count(key) +
+              p.PendingVisibleFirstMeshRelightYBands.count(key) +
+              p.PendingBoundaryDependencyRelightKeys.count(key);
+        };
+        constexpr int marker_first_x = -2700;
+        constexpr int marker_count = 96;
+        for (int i = 0; i < marker_count; ++i)
+        {
+          const glm::ivec2 column(marker_first_x + i, 3);
+          note_marker(column * CHUNK_SIZE, i % 4);
+          if ((i / 4) % 2 == 0)
+            flow.SetColumnJobStage(test, column, ColumnJobStage::Meshing);
+        }
+        const std::array<int, 5> guarded_markers{0, 1100, 1101, 1500, 1501};
+        p.EnqueueTerrainColumnRelight(1500 * CHUNK_SIZE, 0, false, -48, -33, "marker_guard_fifo");
+        auto &storage = test.GetChunkStorage();
+        storage.MarkColumnSavePending({1501, 0, 0});
+        for (const int x : guarded_markers)
+          for (int kind = 0; kind < 4; ++kind)
+            note_marker({x * CHUNK_SIZE, 0}, kind);
+        const auto zero_marker_budget = stream.RetireUnownedColumnRecords(test, flow, {0, 0, 0}, 4, 0);
+        bool single_budget_rotated = zero_marker_budget.marker_visited == 0;
+        for (int kind = 0; kind < 4; ++kind)
+        {
+          const auto result = stream.RetireUnownedColumnRecords(test, flow, {0, 0, 0}, 4, 1);
+          single_budget_rotated = single_budget_rotated && result.marker_visited == 1 &&
+              count_markers(glm::ivec2(marker_first_x + kind, 3) * CHUNK_SIZE) == 0;
+        }
+        size_t max_markers_visited = 0;
+        for (int pass = 0; pass < 12; ++pass)
+        {
+          const auto result = stream.RetireUnownedColumnRecords(test, flow, {0, 0, 0}, 4, 10000);
+          max_markers_visited = std::max(max_markers_visited, result.marker_visited);
+        }
+        std::array<size_t, 4> marker_kinds_left{};
+        size_t marker_records_left = 0;
+        for (int i = 0; i < marker_count; ++i)
+        {
+          const glm::ivec2 column(marker_first_x + i, 3);
+          marker_kinds_left[i % 4] += count_markers(column * CHUNK_SIZE);
+          marker_records_left += records.Find(column) != nullptr;
+        }
+        size_t guarded_marker_count = 0;
+        for (const int x : guarded_markers)
+          guarded_marker_count += count_markers({x * CHUNK_SIZE, 0});
+        storage.ClearColumnSavePending({1501, 0, 0});
+        for (int pass = 0; pass < 4; ++pass)
+          stream.RetireUnownedColumnRecords(test, flow, {0, 0, 0}, 4, 32);
+        const auto released_markers_left = count_markers({1501 * CHUNK_SIZE, 0});
+        report["relight_marker_interest_retirement"] = {{"staged", marker_count},
+            {"marker_kinds_left", marker_kinds_left}, {"records_left", marker_records_left},
+            {"guarded_markers", guarded_marker_count}, {"released_markers_left", released_markers_left},
+            {"single_budget_rotated", single_budget_rotated}, {"max_visited_per_pass", max_markers_visited}};
+        require(marker_kinds_left == std::array<size_t, 4>{} && marker_records_left == 0 &&
+                    guarded_marker_count == 4 * guarded_markers.size() && released_markers_left == 0 &&
+                    single_budget_rotated && max_markers_visited > 0 && max_markers_visited <= 32,
+                "old-interest relight markers retire independently of deferred work and column records");
+
+        p.ClearPendingRelights("relight_visible_reserve_marker_control");
+        std::vector<glm::ivec2> reserved_blockers;
+        for (int x = 20; x < 44; ++x)
+        {
+          require(p.EnqueueVisibleDrawGateRelight(x * CHUNK_SIZE, 0, -48, -33, {x, 0, 0}, 0, {}),
+                  "visible reserve marker control fills the executable queue");
+          reserved_blockers.emplace_back(x, 0);
+        }
+        const glm::ivec2 visible_column(6, -3);
+        const glm::ivec2 visible_key = visible_column * CHUNK_SIZE;
+        uint8_t visible_outcome = 0;
+        const bool visible_reserved = p.EnqueueVisibleDrawGateRelight(visible_key.x, visible_key.y,
+            -48, -33, {0, 0, 0}, 8, reserved_blockers, &visible_outcome);
+        p.NoteVisibleFirstMeshRelight(visible_key, -48, -33);
+        p.ClearVisibleFirstMeshRelightIfNotQueued(visible_key);
+        for (int pass = 0; pass < 4; ++pass)
+          stream.RetireUnownedColumnRecords(test, flow, {0, 0, 0}, 4, 32);
+        const auto held_visible = p.GetTerrainColumnRelightQueueInfo(visible_key);
+        const bool kept_visible = visible_reserved && visible_outcome == 9 && held_visible.deferred_visible &&
+            !held_visible.in_deque && p.PendingVisibleFirstMeshRelightYBands.count(visible_key) == 1;
+        p.CancelTerrainColumnRelight(visible_key);
+        const bool retired_visible = !p.GetTerrainColumnRelightQueueInfo(visible_key).deferred_visible &&
+            count_markers(visible_key) == 0;
+        report["relight_visible_reserve_marker"] = {{"outcome", visible_outcome},
+            {"held_until_cancellation", kept_visible}, {"retired_on_cancellation", retired_visible}};
+        require(kept_visible && retired_visible,
+                "first mesh band remains owned by the visible reserve until cancellation");
         require(test.TryAbandonTerrainForWorldReplace(), "retire idle metadata world");
       });
       if(flow_only) report["cases"].push_back({{"kind","flow_signed_publication"},{"status","PASS"}});

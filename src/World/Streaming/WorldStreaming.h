@@ -152,6 +152,7 @@ private:
     size_t visited{0};
     size_t retired{0};
     size_t deferred_visited{0};
+    size_t marker_visited{0};
   };
   RecordRetirementResult RetireUnownedColumnRecords(
       UWorld &world, UColumnFlowExecutor &flow, glm::ivec3 center,
