@@ -6263,6 +6263,102 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
                     visits_peak == per_step && deferred_peak <= fixture_ceiling &&
                     pending_peak <= fixture_ceiling && record_peak <= fixture_ceiling && fully_retired,
                 "continuous column admissions preserve owner release and finite retirement turns");
+
+        constexpr int pressure_radius = 4, pressure_steps = 128, history_rows = 16;
+        const glm::ivec3 reading(0, 0, 35);
+        moving_storage.MarkColumnSavePending(save);
+        moving_persistence.PendingAsyncColumnLoadSlices.try_emplace(reading);
+        moving_stream.ChunkScheduler->RequestLoad(generation, 1, moving.ProceduralTemplate);
+        ++spec.job_id;
+        moving.AsyncRelight->EnqueueJob(moving.BlockWorld, spec, *moving.BlockRegistry);
+        require(moving.AsyncRelight->WaitIdleFor(std::chrono::seconds(5)) &&
+                    moving.AsyncRelight->GetCompletedSize() == 1,
+                "pressure fixture holds an actual relight completion");
+        moving.AsyncRelightColumnsInFlight[{relight.x, relight.z}] = spec.job_id;
+        const auto note_pressure_column = [&](glm::ivec2 column, int lane)
+        {
+          if (lane == 0)
+            moving_persistence.DeferFarRelightColumn(column, -48, -33, false, "column_history_pressure");
+          else if (lane == 1)
+            moving.NotePendingLightBeforeMesh({column.x, 0, column.y}, -48, -33, "column_history_pressure");
+          else
+            moving_persistence.NoteVisibleFirstMeshRelight(column * CHUNK_SIZE, -48, -33);
+        };
+        const std::array<glm::ivec3, 4> pressure_holds{save, reading, generation, relight};
+        for (const auto ground : pressure_holds)
+          for (int lane = 0; lane < 3; ++lane)
+            note_pressure_column({ground.x, ground.z}, lane);
+        for (int n = 0; n < history_rows * per_step; ++n)
+          for (int lane = 0; lane < 3; ++lane)
+            note_pressure_column({-200 - n, 128 * (lane + 1)}, lane);
+
+        size_t pressure_deferred_peak = 0, pressure_marker_peak = 0, pressure_record_peak = 0;
+        size_t first_deferred = 0, first_markers = 0, first_records = 0, pressure_visit_peak = 0;
+        size_t later_visit_peak = 0;
+        size_t deferred_limit_peak = 0, related_limit_peak = 0;
+        bool longer_holds_preserved = true, latest_pressure_preserved = true, within_envelope = true;
+        for (int x = 0; x < pressure_steps; ++x)
+        {
+          for (int z = 0; z < per_step; ++z)
+            for (int lane = 0; lane < 3; ++lane)
+              note_pressure_column({x, z == 0 ? lane : z + 128 * (lane + 1)}, lane);
+          const auto pass = moving_stream.RetireUnownedColumnRecords(
+              moving, moving_flow, {x, 0, 0}, pressure_radius, per_step, /*limit_history=*/true);
+          const auto queues = moving_persistence.GetTerrainRelightQueueSizes();
+          if (x == 0)
+          {
+            first_deferred = queues.deferred_columns;
+            first_markers = queues.marker_columns;
+            first_records = moving_records.Size();
+          }
+          pressure_deferred_peak = std::max(pressure_deferred_peak, queues.deferred_columns);
+          pressure_marker_peak = std::max(pressure_marker_peak, queues.marker_columns);
+          pressure_record_peak = std::max(pressure_record_peak, moving_records.Size());
+          const size_t max_lane_visits = std::max({pass.deferred_visited, pass.marker_visited, pass.visited});
+          pressure_visit_peak = std::max(pressure_visit_peak, max_lane_visits);
+          if (x != 0)
+            later_visit_peak = std::max(later_visit_peak, max_lane_visits);
+          deferred_limit_peak = std::max(deferred_limit_peak, pass.deferred_limit);
+          related_limit_peak = std::max(related_limit_peak, pass.related_limit);
+          within_envelope = within_envelope && queues.deferred_columns <= pass.deferred_limit &&
+              moving_records.Size() <= pass.related_limit && queues.marker_columns <= pass.related_limit &&
+              moving.GetPendingLightBeforeMeshCount() <= moving_records.Size();
+          for (const auto ground : pressure_holds)
+          {
+            const auto state = held_state(ground);
+            longer_holds_preserved = longer_holds_preserved &&
+                std::all_of(state.begin(), state.end(), [](bool kept) { return kept; }) &&
+                moving_persistence.RelightMarkers.Count({ground.x * CHUNK_SIZE, ground.z * CHUNK_SIZE}) == 1;
+          }
+          latest_pressure_preserved = latest_pressure_preserved &&
+              moving_persistence.GetTerrainColumnRelightQueueInfo({x * CHUNK_SIZE, 0}).deferred_far &&
+              moving.IsPendingLightBeforeMesh({x, 1}) &&
+              moving_persistence.RelightMarkers.Count({x * CHUNK_SIZE, 2 * CHUNK_SIZE}) == 1;
+        }
+        moving_storage.ClearColumnSavePending(save);
+        moving_persistence.PendingAsyncColumnLoadSlices.erase(reading);
+        moving_stream.ChunkScheduler->Cancel(generation);
+        require(moving.AsyncRelight->DrainCompleted(1).size() == 1, "release the pressure fixture relight completion");
+        moving.AsyncRelightColumnsInFlight.erase({relight.x, relight.z});
+        for (int x = pressure_steps; x < 2 * pressure_steps; ++x)
+          moving_stream.RetireUnownedColumnRecords(moving, moving_flow, {x, 0, 0}, pressure_radius, per_step);
+        const auto retired_queues = moving_persistence.GetTerrainRelightQueueSizes();
+        const bool pressure_fully_retired = retired_queues.deferred_columns == 0 &&
+            retired_queues.marker_columns == 0 && moving_records.Size() == 0 &&
+            moving.PendingLightRepairScan.empty();
+        report["column_history_pressure"] = {{"steps", pressure_steps}, {"per_step", per_step},
+            {"first_deferred", first_deferred}, {"first_markers", first_markers}, {"first_records", first_records},
+            {"deferred_peak", pressure_deferred_peak}, {"marker_peak", pressure_marker_peak},
+            {"record_peak", pressure_record_peak}, {"max_visited", pressure_visit_peak},
+            {"max_visited_after_first", later_visit_peak},
+            {"deferred_limit_peak", deferred_limit_peak}, {"related_limit_peak", related_limit_peak},
+            {"within_envelope", within_envelope},
+            {"holds_preserved", longer_holds_preserved}, {"latest_preserved", latest_pressure_preserved},
+            {"fully_retired", pressure_fully_retired}};
+        require(pressure_deferred_peak <= 128 && pressure_marker_peak <= 256 && pressure_record_peak <= 256 &&
+                    pressure_visit_peak > per_step && within_envelope &&
+                    longer_holds_preserved && latest_pressure_preserved && pressure_fully_retired,
+                "the retained-history envelope preserves long-lived owners when arrivals match the normal visits");
       });
       if(flow_only) report["cases"].push_back({{"kind","flow_signed_publication"},{"status","PASS"}});
       else if(face_only) report["cases"].push_back({{"kind","face_repair_lifecycle"},{"status","PASS"}});

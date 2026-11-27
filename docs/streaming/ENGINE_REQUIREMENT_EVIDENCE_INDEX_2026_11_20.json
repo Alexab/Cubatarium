@@ -3939,11 +3939,18 @@
       "certificate": "S4_02_Q08_MARKER_COLUMNS_CERTIFICATE_2026_11_27.json",
       "scope": "Four marker kinds share one record and up to 32 distinct column visits per retirement pass. Visible selection uses the bounded active FIFO and reservation keys. In 96 fixed-rate focus steps, the marker peak drops from 3076 to 332, or 83 distinct columns, within the modeled 97-column post-pass bound. The save hold releases during arrivals and the store returns to its sentinel allocation. FramePerf reports logical markers, distinct columns and requested allocator bytes.",
       "remaining": "Compose supported producer rates and simultaneous owner caps, covering deferred and pending ranges and geometry-free records under sustained traffic. Complete synchronous edit scratch and the original matrix."
+    },
+    {
+      "id": "S4.02.LIMIT.Q08.POST_PASS_HISTORY_BOUND",
+      "status": "SCOPED_Q08_POST_PASS_HISTORY_BOUND_FULL_WORKLOAD_OPEN",
+      "certificate": "S4_02_Q08_HISTORY_PRESSURE_CERTIFICATE_2026_11_27.json",
+      "scope": "Production retirement computes a bound from the current interest square, terrain, generation, read, save, relight, FIFO and reserve owners. Supplemental rotation restores the bound with one 32-key scratch batch and at most one visit per original lane key. The 128-step pressure control holds all four live owners throughout arrivals. It peaks at 117 deferred and 212 marker or world-record keys. The maximum lane visits are 448 during initial recovery and 64 after the first pass.",
+      "remaining": "Account for transient ingress and Full warmup, synchronous edit scratch, owner-source envelopes and deadline cost. Complete the original workload, visual and performance matrix."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Для колонки с маркерами есть одна запись, до четырёх меток и до 32 проверок разных колонок за проход. Вывести совместный предел числа ключей от рабочих источников по бюджету поступлений, области интереса и одновременно активным чтениям, сохранениям, генерации и пересчёту света. Проверить длительное удержание при поступлениях, в том числе когда скорость поступлений достигает бюджета очистки. Затем учесть память синхронной правки, свести прогрев Full, физику, дисковый индекс и реестр и завершить исходную матрицу. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. После очистки штатный проход ограничивает историю суммой текущей области интереса, активных владельцев и запаса в 32 ключа. При переполнении он продолжает обход блоками по 32. Измерить или вывести максимум новых записей между проходами, включая прогрев Full, и проверить стоимость дополнительных проверок в сценариях движения. Свести удержание при чтении, сохранении, генерации и пересчёте света, память синхронной правки, физику, дисковый индекс и реестр. Завершить исходную матрицу. Закрыто 23 из 42 пакетов."
 }

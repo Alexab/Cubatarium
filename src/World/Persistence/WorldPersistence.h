@@ -250,6 +250,7 @@ public:
                                                  int radius_chunks);
   bool IsTerrainColumnDiskLoadPending(glm::ivec3 ground_coord) const;
   bool HasTerrainColumnIoOwner(glm::ivec3 ground_coord) const;
+  size_t GetTerrainColumnIoOwnerCountUpperBound() const;
   /// Indexed owner checks only; no FIFO position scans.
   bool HasTerrainColumnMetadataOwner(glm::ivec3 ground_coord) const;
 

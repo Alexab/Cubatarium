@@ -156,10 +156,12 @@ private:
     size_t retired{0};
     size_t deferred_visited{0};
     size_t marker_visited{0};
+    size_t deferred_limit{0};
+    size_t related_limit{0};
   };
   RecordRetirementResult RetireUnownedColumnRecords(
       UWorld &world, UColumnFlowExecutor &flow, glm::ivec3 center,
-      int retention_radius, size_t budget);
+      int retention_radius, size_t budget, bool limit_history = false);
   RequiredLightScan RequiredLightInputs;
   void RecordGpuAllocationTelemetry(UWorld &world);
   bool PrepareChunkScheduler(UWorld &world);

@@ -6141,7 +6141,7 @@ bool UWorldStreaming::HasColumnWorkRetentionOwner(const UWorld &world, glm::ivec
 
 UWorldStreaming::RecordRetirementResult UWorldStreaming::RetireUnownedColumnRecords(
     UWorld &world, UColumnFlowExecutor &flow, glm::ivec3 center,
-    int retention_radius, size_t budget)
+    int retention_radius, size_t budget, bool limit_history)
 {
   RecordRetirementResult result;
   flow.BindDecideWorld(&world);
@@ -6157,37 +6157,75 @@ UWorldStreaming::RecordRetirementResult UWorldStreaming::RetireUnownedColumnReco
     world.ClearColumnEmergeState(column);
   };
 
-  // Deferred work can exist without a column record. Visit it independently
-  // and preserve current terrain, future writers, and another queued band.
   const size_t visit_budget = std::min(budget, size_t{32});
+  constexpr size_t unlimited = std::numeric_limits<size_t>::max();
+  const auto add_bounded = [unlimited](size_t base, size_t addition)
+  {
+    return base + std::min(addition, unlimited - base);
+  };
+  result.deferred_limit = unlimited;
+  if (limit_history)
+  {
+    const uint64_t side = 2 * uint64_t(std::max(0, retention_radius)) + 1;
+    const auto queues = persistence.GetTerrainRelightQueueSizes();
+    size_t owners = static_cast<size_t>(std::min<uint64_t>(side * side, unlimited));
+    // A conservative union bound. Each indexed owner can protect one key.
+    for (const auto count : {world.GetBlockWorld().GetChunkManager().GetResidentTerrainColumnCount(),
+                             ChunkScheduler ? ChunkScheduler->States.size() : size_t{0},
+                             world.AsyncRelightColumnsInFlight.size(),
+                             persistence.GetTerrainColumnIoOwnerCountUpperBound(),
+                             queues.fifo_keys, queues.visible_reservations})
+      owners = add_bounded(owners, count);
+    result.deferred_limit = add_bounded(owners, visit_budget);
+  }
+
+  // Each pass starts with the usual batch. Above the retention limit, continue
+  // in the same rotation with at most one visit per original key. Retiring a
+  // key cannot create an owner in the lane being visited.
   std::vector<glm::ivec2> keys;
-  persistence.CollectDeferredFarRelightKeys(visit_budget, keys);
-  result.deferred_visited = keys.size();
-  for (const auto column : keys)
+  const auto sweep = [&](auto count, auto collect, auto retire, size_t limit)
   {
-    if (has_current_owner(column))
-      continue;
-    if (persistence.TryRetireDeferredFarRelightColumn(column))
-      retire_record(column);
-  }
+    size_t remaining = count();
+    size_t visited = 0;
+    do
+    {
+      collect(std::min(visit_budget, remaining));
+      if (keys.empty())
+        break;
+      remaining -= keys.size();
+      visited += keys.size();
+      for (const auto column : keys)
+        if (!has_current_owner(column))
+          retire(column);
+    } while (remaining != 0 && count() > limit);
+    return visited;
+  };
 
-  persistence.CollectTerrainRelightMarkerKeys(visit_budget, keys);
-  result.marker_visited = keys.size();
-  for (const auto column : keys)
-  {
-    if (!has_current_owner(column))
-      persistence.RetireTerrainRelightMarkers(column);
-  }
+  // Deferred entries can protect marker and record keys, so bound them first.
+  const auto deferred_count = [&]() { return persistence.GetTerrainRelightQueueSizes().deferred_columns; };
+  result.deferred_visited = sweep(deferred_count,
+      [&](size_t count) { persistence.CollectDeferredFarRelightKeys(count, keys); },
+      [&](glm::ivec2 column) {
+        if (persistence.TryRetireDeferredFarRelightColumn(column))
+          retire_record(column);
+      }, result.deferred_limit);
+  result.related_limit = add_bounded(result.deferred_limit, deferred_count());
 
-  world.GetColumnRecords().CollectRetirementKeys(visit_budget, keys);
-  result.visited = keys.size();
-  for (const auto column : keys)
-  {
-    if (has_current_owner(column) || persistence.HasTerrainColumnMetadataOwner({column.x, 0, column.y}))
-      continue;
-    retire_record(column);
-    ++result.retired;
-  }
+  result.marker_visited = sweep([&]() { return persistence.GetTerrainRelightQueueSizes().marker_columns; },
+      [&](size_t count) { persistence.CollectTerrainRelightMarkerKeys(count, keys); },
+      [&](glm::ivec2 column) { persistence.RetireTerrainRelightMarkers(column); },
+      result.related_limit);
+
+  auto &records = world.GetColumnRecords();
+  result.visited = sweep([&]() { return records.Size(); },
+      [&](size_t count) { records.CollectRetirementKeys(count, keys); },
+      [&](glm::ivec2 column) {
+        if (!persistence.HasTerrainColumnMetadataOwner({column.x, 0, column.y}))
+        {
+          retire_record(column);
+          ++result.retired;
+        }
+      }, result.related_limit);
   return result;
 }
 
@@ -7774,7 +7812,7 @@ void UWorldStreaming::UpdateStreaming(
   const auto record_focus = UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
   const int record_radius = GetColumnWorkRetentionRadius(world, record_focus);
   RetireUnownedColumnRecords(world, GetColumnFlowExecutor(), record_focus,
-      record_radius, 32);
+      record_radius, 32, /*limit_history=*/true);
   if(ChunkScheduler)
     ChunkScheduler->RetireCommittedOutsideInterest(record_focus, record_radius,[&](glm::ivec3 ground) {
           return world.BlockWorld.GetChunkManager().HasResidentTerrainColumn(ground) ||

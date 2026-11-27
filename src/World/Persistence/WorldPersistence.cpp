@@ -6263,6 +6263,12 @@ bool UWorldPersistence::HasTerrainColumnIoOwner(glm::ivec3 ground) const
          (ChunkStorage && ChunkStorage->IsColumnSavePending(ground));
 }
 
+size_t UWorldPersistence::GetTerrainColumnIoOwnerCountUpperBound() const
+{
+  return PendingAsyncColumnLoadSlices.size() + PendingAsyncColumnSaveSlices.size() +
+         (ChunkStorage ? ChunkStorage->PendingSaveColumns.size() : 0);
+}
+
 bool UWorldPersistence::HasTerrainColumnMetadataOwner(glm::ivec3 ground) const
 {
   const glm::ivec2 column(ground.x, ground.z);
