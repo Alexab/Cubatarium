@@ -213,12 +213,12 @@ RetainedRelightStorage UBlockWorld::InspectRetainedRelightStorage() const
 #endif
     visit(*field);
   };
-  // A resident UChunk aliases the same field as LightFields. Recycled chunks
-  // have already left that map and can still own their padded storage.
+  // A resident UChunk aliases the same field as LightFields.
   for (const auto &entry : Chunks.LightFields)
     visit_owner(entry.second);
   for (const auto &chunk : Chunks.FreeList)
-    visit_owner(chunk->Light.field);
+    if (chunk->Light.field)
+      visit_owner(chunk->Light.field);
 
   memo.Hash(LightInputMemo.entries);
   memo.Text(LightInputMemo.folder);

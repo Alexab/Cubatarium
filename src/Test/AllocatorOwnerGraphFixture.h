@@ -21,14 +21,19 @@ inline nlohmann::json RunAllocatorOwnerGraphProbe(){
   } populator;
   UChunkGenerationRegistry tokens;UChunkLoadScheduler scheduler(populator,tokens);UBlockWorld world;
   auto &manager=world.GetChunkManager();manager.EnsureChunk({0,0,0});
+  std::weak_ptr<const SectionLightField> retired_field = manager.GetSectionLightField({0,0,0});
   manager.EnsureSectionLightField({1,0,0});manager.RemoveChunk({0,0,0});
+  const auto pooled_geometry = manager.GetFreeListSize();
+  require(pooled_geometry == 1 && retired_field.expired(),
+          "allocator graph keeps the recycled chunk and releases its light field");
+  retired_field.reset();
   AllocatorOwnerCensus queued(64),active(64),completed(64),applied(64);
   ProceduralSettings settings;settings.MaxHeight=16;const glm::ivec3 coord{3,0,0};
   require(scheduler.RequestLoad(coord,7,settings),"allocator graph queue input");
   queued.Manager(manager,nullptr,false,true);queued.Scheduler(scheduler);
   const auto initial=queued.Result(true);require(initial.supported,"allocator queued graph supported");
-  require(initial.blocks[idx(Kind::LightDefault)]==2 && initial.blocks[idx(Kind::SettingsValue)]==1,
-    "allocator graph includes AIR field,free-list field and shared settings once");
+  require(initial.blocks[idx(Kind::LightDefault)]==1 && initial.blocks[idx(Kind::SettingsValue)]==1,
+    "allocator graph includes the AIR field and shared settings once");
   require(scheduler.StartQueuedGenerationWorkers(1)==1,"allocator graph submitted");
   {std::unique_lock lock(populator.mutex);require(populator.cv.wait_for(lock,std::chrono::seconds(10),[&]{return populator.entered;}),"allocator graph worker entered");}
   active.Scheduler(scheduler);const bool active_rejected=!active.Result(true).supported;
@@ -71,7 +76,8 @@ inline nlohmann::json RunAllocatorOwnerGraphProbe(){
     {"completed_blocks",ready.blocks},{"applied_blocks",after.blocks},{"queued_additional",initial.additional_requests},
     {"completed_additional",ready.additional_requests},{"completed_covered",ready.covered_requests},{"applied_additional",after.additional_requests},
     {"active_worker_view_missing_rejected",active_rejected},{"aliases64_deduplicated",true},
-    {"free_list_and_air_fields",2},{"settings_owner_deduplicated",true},{"job_and_result_retired",true},
+    {"free_list_and_air_fields",1},{"pooled_geometry",pooled_geometry},{"pooled_field_retired",true},
+    {"settings_owner_deduplicated",true},{"job_and_result_retired",true},
     {"scratch_blocks",scratch_state.blocks},{"scratch_additional",scratch_state.additional_requests},
     {"scratch_covered",scratch_state.covered_requests},{"scratch_credit_unchanged_by_query",true},{"scratch_retired",true},
     {"moved_from_allocator_resource_counted",true},

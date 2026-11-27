@@ -7857,6 +7857,8 @@ void UWorldStreaming::UpdateStreaming(
         << " context_bytes=" << light.context_bytes << " certificate_bytes=" << light.certificate_bytes
         << " memo_bytes=" << light.memo_bytes
         << " resident_geometry=" << geometry << " recycled_geometry=" << recycled
+        << " recycle_cap=" << manager.GetMaxFreeListChunks()
+        << " recycled_light_fields=" << light.fields - manager.GetSectionLightFieldCount()
         << " geometry_bytes=" << (geometry + recycled) * sizeof(UChunk)
         << " chunk_manager_metadata_bytes=" << manager.GetMetadataAllocationSnapshot().live_bytes
         << " generation_reserved_bytes=" << (ChunkScheduler ? ChunkScheduler->BufferReservedBytes() : 0)

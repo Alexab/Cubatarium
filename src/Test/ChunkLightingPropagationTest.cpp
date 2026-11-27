@@ -539,11 +539,26 @@ static void TestSynchronousRelightMemory()
     }
     storage = world.InspectRetainedRelightStorage();
     if (StlSourceStorage::SupportedProfile())
+    {
       Expect(before.owned.supported && storage.owned.supported &&
                  storage.owned.requested - before.owned.requested == retained &&
                  storage.fields == 36 && storage.padded_volumes == 36 &&
                  storage.contexts == 1 && storage.certificates == 1 && storage.proof_slots == 72,
              "retained model counts one shared context and certificate across both domains");
+      auto &manager = world.GetChunkManager();
+      manager.RemoveChunk({0, -3, 0});
+      const auto retired = world.InspectRetainedRelightStorage();
+      const auto field_bytes = storage.field_bytes - retired.field_bytes;
+      const auto padded_bytes = storage.padded_bytes - retired.padded_bytes;
+      Expect(retired.owned.supported && manager.GetFreeListSize() == 1 &&
+                 retired.fields == 35 && retired.padded_volumes == 35 &&
+                 retired.proof_slots == 70 && retired.contexts == 1 && retired.certificates == 1 &&
+                 field_bytes > 0 && padded_bytes == retained - observation::Snapshot().live,
+             "recycling releases padded bytes while the other sections retain the shared context");
+      std::cout << "sync_relight_recycle fields=" << retired.fields
+                << " pooled=" << manager.GetFreeListSize()
+                << " field_released=" << field_bytes << " padded_released=" << padded_bytes << '\n';
+    }
   }
   const auto &selected = RelightHeapSamples[0];
   const auto &captured = RelightHeapSamples[1];

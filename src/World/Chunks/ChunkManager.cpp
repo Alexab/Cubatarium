@@ -396,6 +396,7 @@ void UChunkManager::RemoveChunk(glm::ivec3 chunkCoord)
   }
   if (chunk && FreeList.size() < MaxFreeListChunks)
   {
+    chunk->Light.field.reset();
     FreeList.push_back(std::move(chunk));
   }
 }
@@ -418,9 +419,10 @@ UChunk &UChunkManager::GetOrCreateChunk(glm::ivec3 chunkCoord)
   std::unique_ptr<UChunk> chunk;
   if (!FreeList.empty())
   {
+    auto field = MakeScopedShared<SectionLightField>();
     chunk = std::move(FreeList.back());
     FreeList.pop_back();
-    chunk->Light.field = MakeScopedShared<SectionLightField>();
+    chunk->Light.field = std::move(field);
     chunk->ResetForReuse(chunkCoord);
   }
   else

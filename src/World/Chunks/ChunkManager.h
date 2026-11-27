@@ -192,8 +192,14 @@ public:
   {
     return ResidentColumnChunkCounts.size();
   }
-  /// Cap recycled chunks retained after unload (0 = destroy immediately).
-  void SetMaxFreeListChunks(size_t cap) { MaxFreeListChunks = cap; }
+  /// Cap the geometry pool and release any surplus when the limit drops.
+  void SetMaxFreeListChunks(size_t cap)
+  {
+    MaxFreeListChunks = cap;
+    if (FreeList.size() > cap)
+      FreeList.resize(cap);
+  }
+  size_t GetMaxFreeListChunks() const { return MaxFreeListChunks; }
   size_t GetFreeListSize() const { return FreeList.size(); }
   // Owner-thread generation scratch hook; runs before a new resident chunk
   // and its light field are allocated. Ordinary worlds leave this empty.
@@ -251,6 +257,7 @@ private:
   ColumnMap<size_t> ResidentColumnChunkCounts{ColumnMap<size_t>::allocator_type{MetadataMemory}};
   ColumnMap<size_t> ResidentColumnTerrainCounts{ColumnMap<size_t>::allocator_type{MetadataMemory}};
   using RecycleList=std::vector<std::unique_ptr<UChunk>,USharedCountingAllocator<std::unique_ptr<UChunk>>>;
+  // Pooled chunks have no field. Attach a fresh field before reinitialization.
   RecycleList FreeList{RecycleList::allocator_type{MetadataMemory}};
   size_t MaxFreeListChunks{256};
   std::function<void()> BeforeChunkAllocation;

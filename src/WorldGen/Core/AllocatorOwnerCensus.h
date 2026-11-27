@@ -151,7 +151,6 @@ public:
     };
     for(const auto &entry:manager.LightFields)field(entry.second);
     for(const auto &entry:manager.Chunks)field(entry.second->Light.field);
-    for(const auto &chunk:manager.FreeList)if(chunk)field(chunk->Light.field);
   }
   void Scheduler(const UChunkLoadScheduler &scheduler){SchedulerImpl(scheduler,0,0);}
   void SchedulerWithReturned(const UChunkLoadScheduler &scheduler,const std::vector<UChunkLoadScheduler::PendingResult> &results,
