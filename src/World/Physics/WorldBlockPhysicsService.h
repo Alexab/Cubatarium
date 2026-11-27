@@ -57,14 +57,20 @@ private:
     glm::ivec3 Coord;
     uint64_t Incarnation;
     std::bitset<DeferredVolume> Cells;
+    std::bitset<DeferredVolume> FallingOnly;
     size_t NextCell{0};
+  };
+  struct DeferredBlockEvent
+  {
+    BlockUpdateEvent Event;
+    bool FallingOnly;
   };
 
   static bool ShouldCheckFalling(const BlockUpdateEvent &event);
   uint64_t GetTerrainIncarnation(glm::ivec3 section) const;
   void PublishBlockEvent(BlockUpdateEvent event);
-  void DeferBlockEvent(const BlockUpdateEvent &event);
-  BlockUpdateEvent PopDeferredBlockEvent();
+  void DeferBlockEvent(const BlockUpdateEvent &event, bool falling_only = false);
+  DeferredBlockEvent PopDeferredBlockEvent();
   void ProcessFluidChange(UWorld &world, const FluidSpreadChange &change);
 
   const UBlockWorld &Terrain;

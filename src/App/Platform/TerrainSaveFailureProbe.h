@@ -1122,6 +1122,163 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
       {
         UFrameDeadline saved = UFrameDeadline::Get();
         ~RestoreDeadline() { UFrameDeadline::Get() = saved; }
+      } restore_deadline;
+      UWorld world(nullptr, nullptr);
+      auto definitions = std::make_shared<UBlockDefinitionStorage>();
+      BlockDefinition stone, sand, water, lava;
+      stone.Name = "stone";
+      sand.Name = "sand";
+      water.Name = "water";
+      lava.Name = "lava";
+      stone.Physics = BlockPhysicsProfile::Solid();
+      sand.Physics = BlockPhysicsProfile::Solid();
+      sand.Physics.Falling = true;
+      water.Physics = BlockPhysicsProfile::FromPreset("water");
+      lava.Physics = BlockPhysicsProfile::FromPreset("lava");
+      definitions->ReplaceAll({{8, stone}, {9, sand}, {10, water}, {11, lava}},
+                              {{"stone", 8}, {"sand", 9}, {"water", 10}, {"lava", 11}});
+      world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+      world.BlockWorld.SetFluidDefinitions(definitions.get());
+      world.Collision.SetBlockRegistry(world.BlockRegistry.get());
+      world.SetPhysicsProfile(PhysicsProfile::Standard);
+      PhysicsFeatureFlags flags;
+      flags.EnableFalling = true;
+      flags.FallingShadowMode = false;
+      flags.EnableMaterialRules = true;
+      world.SetPhysicsFeatureFlags(flags);
+      ProceduralSettings settings;
+      settings.Generator = ProceduralGenerator::Flat;
+      settings.MinHeight = -64;
+      settings.MaxHeight = -1;
+      settings.FillWater = false;
+      settings.AsyncChunkIo = false;
+      settings.AsyncChunkGeneration = false;
+      settings.AsyncRelight = false;
+      world.SetProceduralSettings(settings);
+      const auto folder = root / "block-displacement-terrain-boundaries";
+      fs::create_directories(folder / "chunks");
+      world.SetWorldFolderPath(folder.string());
+      world.Streaming->InitStreamerCallbacks(world);
+      auto &streamer = *world.Streaming->GetStreamer();
+      streamer.SetKeepPrefetchMargin(0);
+      streamer.SetRenderDistance(1);
+      streamer.SetKeepRenderDistance(1);
+      streamer.SetRequiredDataDomain({0, 0, 0}, 0);
+      streamer.SetMaxLoadOpsPerFrame(4);
+      streamer.SetMaxUnloadOpsPerFrame(8);
+      world.MovementDiag.feetChunk = {0, -2, 0};
+      auto &physics = *world.BlockPhysicsService;
+      auto &terrain = world.BlockWorld;
+      auto &chunks = terrain.GetChunkManager();
+      auto &storage = world.GetChunkStorage();
+      const glm::ivec3 sand_cell(3, -32, 3), landing(3, -33, 3), filler(12, -40, 12);
+      terrain.SetBlock(sand_cell, 9);
+      terrain.SetBlock(landing + glm::ivec3(0, -1, 0), 8);
+      terrain.SetBlock(filler, 8);
+      PhysicsBudgets pressure;
+      pressure.BlockQueueHardLimit = 1;
+      pressure.BlockEventsPerTickMax = 1;
+      pressure.FallingEventsPerTickMax = 0;
+      world.SetPhysicsBudgets(pressure);
+      world.TrySeedFallingAt(sand_cell);
+      world.PublishBlockPhysicsEvent(filler);
+      require(physics.GetBlockQueueStats().Purged == 1 &&
+                  physics.GetDeferredBlockSectionCount() == 1 && terrain.QueryBlock(landing).IsAir(),
+              "signed falling fixture displaces an eligible support check");
+      physics.TickBlockPhysics(world);
+      world.PublishBlockPhysicsEvent(filler);
+      physics.TickBlockPhysics(world);
+      const bool falling_held = physics.GetDeferredBlockSectionCount() == 1 &&
+          terrain.GetBlock(sand_cell) == 9 && terrain.QueryBlock(landing).IsAir();
+      pressure.FallingEventsPerTickMax = 1;
+      world.SetPhysicsBudgets(pressure);
+      int falling_pass = 0;
+      for (int pass = 1; pass <= 6 && !falling_pass; ++pass)
+      {
+        physics.TickBlockPhysics(world);
+        if (terrain.GetBlock(landing) == 9)
+          falling_pass = pass;
+        else
+          world.PublishBlockPhysicsEvent(filler);
+      }
+      const auto upper = UChunkManager::WorldToChunk(sand_cell);
+      const auto lower = UChunkManager::WorldToChunk(landing);
+      const bool both_dirty = upper != lower && world.ModifiedChunks.size() == 2 &&
+          world.ModifiedChunks.count(upper) == 1 && world.ModifiedChunks.count(lower) == 1;
+      report["displaced_falling_boundary"] = {{"held_at_zero", falling_held},
+          {"passes_after_resume", falling_pass}, {"both_sections_dirty", both_dirty},
+          {"upper_cy", upper.y}, {"lower_cy", lower.y}};
+
+      physics.ResetRuntimeState();
+      world.ModifiedChunks.clear();
+      const glm::ivec3 cold_cell(-112, -40, 3), contact(-113, -40, 3);
+      const auto section = UChunkManager::WorldToChunk(contact);
+      const auto cold_section = UChunkManager::WorldToChunk(cold_cell);
+      const glm::ivec3 ground(section.x, 0, section.z);
+      for (int cy = -4; cy <= -1; ++cy)
+      {
+        const glm::ivec3 slice(section.x, cy, section.z);
+        UChunk frame(slice);
+        if (slice == section)
+        {
+          const auto water_cell = UChunkManager::WorldToLocal(contact + glm::ivec3(-1, 0, 0));
+          const auto lava_cell = UChunkManager::WorldToLocal(contact + glm::ivec3(0, 0, 1));
+          frame.SetBlockLocal(water_cell, 10);
+          frame.SetBlockLocal(lava_cell, 11);
+          frame.SetFluidLocal(water_cell, FluidCellState::Source().WithKind(FluidKind::Water));
+          frame.SetFluidLocal(lava_cell, FluidCellState::Source().WithKind(FluidKind::Lava));
+        }
+        require(storage.SaveChunk(slice, frame, folder.string(), *world.BlockRegistry),
+                "write every section of the boundary column in the normal save format");
+      }
+      require(streamer.EnsureChunkLoaded(ground, true) && chunks.HasChunk(section) &&
+                  IsTerrainChunkComplete(terrain, ground, settings.MaxHeight,
+                                         kNoTerrainChunkSlice, settings.MinHeight),
+              "save veto fixture starts from a complete column loaded through the streamer");
+      const auto incarnation = chunks.GetChunk(section)->GetIncarnation();
+      world.PublishBlockPhysicsEvent(cold_cell);
+      world.PublishBlockPhysicsEvent(filler);
+      require(physics.GetBlockQueueStats().Purged == 1 &&
+                  physics.GetDeferredBlockSectionCount() == 1 && terrain.QueryBlock(cold_cell).IsUnloaded(),
+              "deferred boundary check belongs to an adjacent loaded section");
+
+      const auto unload = [&]
+      {
+        UFrameDeadline::Get().BeginFrame(5000);
+        streamer.UnloadPass(filler, BlockCenter(filler), PlayerCapsule{});
+      };
+      storage.MarkColumnSavePending(ground);
+      unload();
+      const auto vetoes = streamer.GetLastFrameStats().unloadVetoesThisFrame;
+      const bool veto_retained = vetoes == 1 && chunks.HasChunk(section) &&
+          chunks.GetChunk(section)->GetIncarnation() == incarnation &&
+          physics.GetDeferredBlockSectionCount() == 1;
+      physics.TickBlockPhysics(world);
+      physics.TickBlockPhysics(world);
+      const bool reacted_while_vetoed = storage.IsColumnSavePending(ground) &&
+          terrain.GetBlock(contact) == 8 && world.ModifiedChunks.count(section) == 1 &&
+          !chunks.HasLoadedTerrainSlice(cold_section);
+      storage.ClearColumnSavePending(ground);
+      for (int pass = 0; pass < 4 && chunks.HasLoadedTerrainSlice(section); ++pass)
+        unload();
+      const bool unloaded = !chunks.HasLoadedTerrainSlice(section) &&
+          physics.GetDeferredBlockSectionCount() == 0;
+      UBlockWorld cold_read;
+      cold_read.SetVerticalProfile(settings.GetVerticalProfile());
+      const bool saved_reaction = storage.LoadChunk(section, cold_read, folder.string(), *world.BlockRegistry) > 0 &&
+          cold_read.GetBlock(contact) == 8 && world.ModifiedChunks.empty();
+      report["displaced_boundary_save_veto"] = {{"save_vetoes", vetoes}, {"owner_retained", veto_retained},
+          {"reacted_while_vetoed", reacted_while_vetoed}, {"unloaded", unloaded},
+          {"saved_reaction", saved_reaction}, {"owner_cx", section.x}, {"cold_cx", cold_section.x}};
+      require(falling_held && falling_pass > 0 && both_dirty && veto_retained && reacted_while_vetoed &&
+                  unloaded && saved_reaction,
+              "displaced physics respects falling quota and survives the save veto at a cold face");
+    });
+    RunTerrainProbePhase([&] {
+      struct RestoreDeadline
+      {
+        UFrameDeadline saved = UFrameDeadline::Get();
+        ~RestoreDeadline() { UFrameDeadline::Get() = saved; }
       } restore;
 
       enum class Frontier { Flow, Contact, CoveredFlow, CoveredContact, Downward, DenseFlow };

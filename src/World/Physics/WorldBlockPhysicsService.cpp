@@ -2,6 +2,7 @@
 #include "World/Core/World.h"
 #include "World/Math/GridMath.h"
 #include "World/Mesh/WorldMeshService.h"
+#include "World/Physics/FallingBlockRules.h"
 #include "World/Physics/PhysicsChunkDistance.h"
 #include <algorithm>
 #include <array>
@@ -124,7 +125,8 @@ void UWorldBlockPhysicsService::PublishBlockEvent(BlockUpdateEvent event)
   });
 }
 
-void UWorldBlockPhysicsService::DeferBlockEvent(const BlockUpdateEvent &event)
+void UWorldBlockPhysicsService::DeferBlockEvent(const BlockUpdateEvent &event,
+                                               bool falling_only)
 {
   auto [index, inserted] = DeferredBlockBySection.try_emplace(
       event.TerrainOwner, DeferredBlockSections.end());
@@ -133,7 +135,7 @@ void UWorldBlockPhysicsService::DeferBlockEvent(const BlockUpdateEvent &event)
     try
     {
       index->second = DeferredBlockSections.insert(DeferredBlockSections.end(),
-          DeferredBlockSection{event.TerrainOwner, event.TerrainIncarnation, {}});
+          DeferredBlockSection{event.TerrainOwner, event.TerrainIncarnation, {}, {}});
     }
     catch (...)
     {
@@ -141,20 +143,26 @@ void UWorldBlockPhysicsService::DeferBlockEvent(const BlockUpdateEvent &event)
       throw;
     }
   }
-  // BlockChanged, NeighborChanged and SupportLost all request the same
-  // falling and material checks against the current world at this cell.
   const auto local = event.BlockPos - event.TerrainOwner * CHUNK_SIZE + glm::ivec3(1);
-  index->second->Cells.set(local.x + DeferredSide * (local.y + DeferredSide * local.z));
+  const auto cell = static_cast<size_t>(local.x + DeferredSide * (local.y + DeferredSide * local.z));
+  auto &work = *index->second;
+  // A fresh block update also needs a material check, even when a falling-only
+  // retry for that cell already exists.
+  if (!work.Cells.test(cell) || !falling_only)
+    work.FallingOnly.set(cell, falling_only);
+  work.Cells.set(cell);
 }
 
-BlockUpdateEvent UWorldBlockPhysicsService::PopDeferredBlockEvent()
+UWorldBlockPhysicsService::DeferredBlockEvent UWorldBlockPhysicsService::PopDeferredBlockEvent()
 {
   auto first = DeferredBlockSections.begin();
   auto &work = *first;
   size_t cell = work.NextCell;
   while (!work.Cells.test(cell))
     cell = (cell + 1) % DeferredVolume;
+  const bool falling_only = work.FallingOnly.test(cell);
   work.Cells.reset(cell);
+  work.FallingOnly.reset(cell);
   work.NextCell = (cell + 1) % DeferredVolume;
   const glm::ivec3 local(static_cast<int>(cell % DeferredSide),
                          static_cast<int>((cell / DeferredSide) % DeferredSide),
@@ -171,7 +179,7 @@ BlockUpdateEvent UWorldBlockPhysicsService::PopDeferredBlockEvent()
   }
   else
     DeferredBlockSections.splice(DeferredBlockSections.end(), DeferredBlockSections, first);
-  return event;
+  return {event, falling_only};
 }
 
 void UWorldBlockPhysicsService::RetireBlockWork(std::optional<glm::ivec3> section)
@@ -290,36 +298,40 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
   };
   const glm::ivec3 focus_chunk = world.GetMovementDiagnostics().feetChunk;
   BlockQueue.SetFocusChunk(focus_chunk);
+  const UBlockDefinitionStorage *definitions = world.GetBlockRegistry().GetDefinitions();
 
   int fallingBudget = std::max(0, Budgets.FallingEventsPerTickMax);
-  const auto process_block_event = [&](const BlockUpdateEvent &event)
+  const auto process_block_event = [&](const BlockUpdateEvent &event, bool falling_only)
   {
     if (GetTerrainIncarnation(event.TerrainOwner) != event.TerrainIncarnation)
       return;
-    if (!Flags.EnableFalling || fallingBudget <= 0 ||
-        !ShouldCheckFalling(event))
+    if (Flags.EnableFalling && ShouldCheckFalling(event))
     {
+      const bool near = ChebyshevChunkDistance(event.ChunkCoord, focus_chunk) <=
+                        Budgets.FallingScanRadiusChunks;
+      if (near && fallingBudget > 0)
+      {
+        const FallingBlocksStats stats = FallingSystem.Tick(world, event);
+        world.AccumulateFallingStats(stats);
+        if (stats.Applied > 0)
+        {
+          --fallingBudget;
+          const auto below = event.BlockPos + glm::ivec3(0, -1, 0);
+          world.MarkBlockChunkDirtyFromPhysics(event.BlockPos);
+          world.MarkBlockChunkDirtyFromPhysics(below);
+          world.PublishBlockPhysicsEvent(below);
+          world.PublishNeighborPhysicsEvents(below);
+        }
+      }
+      else if (Budgets.FallingScanRadiusChunks >= 0 && !FallingSystem.ShadowMode &&
+               definitions && (falling_only || UFallingBlockRules::CanFall(
+                   *definitions, Terrain, event.BlockPos, world.GetProceduralSettings().MinHeight)))
+      {
+        DeferBlockEvent(event, true);
+      }
+    }
+    if (!falling_only)
       process_reactions(event.BlockPos);
-      return;
-    }
-    if (ChebyshevChunkDistance(event.ChunkCoord, focus_chunk) >
-        Budgets.FallingScanRadiusChunks)
-    {
-      return;
-    }
-    const FallingBlocksStats stats = FallingSystem.Tick(world, event);
-    world.AccumulateFallingStats(stats);
-    if (stats.Applied > 0)
-    {
-      --fallingBudget;
-      const glm::ivec3 below(event.BlockPos.x, event.BlockPos.y - 1,
-                             event.BlockPos.z);
-      world.MarkBlockChunkDirtyFromPhysics(event.BlockPos);
-      world.MarkBlockChunkDirtyFromPhysics(below);
-      world.PublishBlockPhysicsEvent(below);
-      world.PublishNeighborPhysicsEvents(below);
-    }
-    process_reactions(event.BlockPos);
   };
 
   const size_t block_budget = static_cast<size_t>(std::max(0, Budgets.BlockEventsPerTickMax));
@@ -332,14 +344,15 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
   const auto events = BlockQueue.PopBudgeted(reserve_deferred ? 1 : 0);
   for (const auto &event : events)
   {
-    process_block_event(event);
+    process_block_event(event, false);
   }
   const auto deferred_budget = std::min(deferred_sections, block_budget - events.size());
   for (size_t i = 0; i < deferred_budget && !DeferredBlockSections.empty(); ++i)
-    process_block_event(PopDeferredBlockEvent());
+  {
+    const auto work = PopDeferredBlockEvent();
+    process_block_event(work.Event, work.FallingOnly);
+  }
 
-  const UBlockDefinitionStorage *definitions =
-      world.GetBlockRegistry().GetDefinitions();
   const std::vector<glm::ivec3> fluid_events = FluidQueue.PopBudgeted();
   for (glm::ivec3 pos : fluid_events)
   {

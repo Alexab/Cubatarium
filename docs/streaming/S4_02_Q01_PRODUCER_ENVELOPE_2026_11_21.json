@@ -492,7 +492,10 @@
       "block_queue_pressure_remaining": "Carry genuinely displaced work to an identifiable current-world owner and verify processing after pressure clears or retirement with the section. Keep the original producer allocation and workload acceptance open.",
       "block_displacement_evidence": "S4_02_Q01_BLOCK_DISPLACEMENT_CERTIFICATE_2026_11_27.json",
       "block_displacement_scope": "The pending cell state is retained before a genuine heap replacement or after initial capacity refusal. Each current loaded section owns at most one 5832-bit mask for its cells and one-face boundary requests. Active and deferred consumers share the frame budget. Removal retires the record and the incarnation gates active effects. Native material work resumes during saturation and survives a zero-capacity pause in a fresh incarnation.",
-      "block_displacement_remaining": "Verify falling checks, cold boundary and unload-veto ownership during pressure. Join section and active heap high-water, producer lifetime and full traversal cost with the remaining world bounds."
+      "block_displacement_remaining": "Verify falling checks, cold boundary and unload-veto ownership during pressure. Join section and active heap high-water, producer lifetime and full traversal cost with the remaining world bounds.",
+      "block_boundaries_evidence": "S4_02_Q01_BLOCK_BOUNDARIES_CERTIFICATE_2026_11_27.json",
+      "block_boundaries_scope": "One displaced falling check survives zero falling quota and moves sand across the Y=-2 to Y=-3 section boundary at resume. Both sections keep save ownership. One cold X face retains material work under a pending-save unload veto and runs outside the falling radius. The cold neighbor remains unloaded and the saved reaction survives a cold read. The retained record has one pending mask and one falling-only mask, each 5832 bits before container overhead.",
+      "block_boundaries_remaining": "Join event and record backing with the maximum live section domain, entry warmup, relight, record-only, disk index and registry. Test broader boundary owners and multi-section movement in the original workload matrix."
     },
     {
       "id": "Q01.L3",
