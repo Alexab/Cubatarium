@@ -4,6 +4,7 @@
 #include "World/Streaming/ColumnDesiredStage.h"
 #include "World/Streaming/ColumnEmergeState.h"
 #include "World/Streaming/ColumnJobGraph.h"
+#include "World/Streaming/ColumnRetirementOrder.h"
 #include "World/Streaming/ColumnVisualState.h"
 #include "World/Streaming/ColumnFlowScheduler.h"
 #include "World/Streaming/VisualObligationPolicy.h"
@@ -156,7 +157,10 @@ public:
   }
   ColumnRecord &GetOrCreate(glm::ivec2 xz)
   {
-    return Records[PackColumnKey(xz)];
+    auto [it, inserted] = Records.try_emplace(PackColumnKey(xz));
+    if (inserted)
+      Retirement.Append(it->second.retirement, xz);
+    return it->second;
   }
 
   const ColumnRecord *Find(glm::ivec2 xz) const
@@ -323,14 +327,30 @@ public:
     }
   }
 
-  void Erase(glm::ivec2 xz) { Records.erase(PackColumnKey(xz)); }
+  void Erase(glm::ivec2 xz)
+  {
+    const auto it = Records.find(PackColumnKey(xz));
+    if (it == Records.end())
+      return;
+    Retirement.Forget(it->second.retirement);
+    Records.erase(it);
+  }
 
-  void Clear() { Records.clear(); InvalidateFlowIntents(); }
+  void Clear()
+  {
+    Retirement.Clear();
+    Records.clear();
+    InvalidateFlowIntents();
+  }
 
   size_t Size() const { return Records.size(); }
 
-  // Key cursor survives erasure/insertion; never retain a container iterator
-  // across world callbacks. One batch visits at most64 current records.
+  void CollectRetirementKeys(std::size_t budget, std::vector<glm::ivec2> &keys)
+  {
+    Retirement.Collect(std::min(budget, Records.size()), keys);
+  }
+
+  // Flow intent replay uses coordinate order and snapshots up to 64 keys.
   void CollectKeysAfter(std::optional<uint64_t> &after, size_t budget,
                         std::vector<glm::ivec2> &out) const
   {
@@ -358,16 +378,19 @@ public:
     {
       const int cx = static_cast<int>(static_cast<uint32_t>(kv.first >> 32));
       const int cz = static_cast<int>(static_cast<uint32_t>(kv.first));
-      fn(glm::ivec2(cx, cz), kv.second);
+      fn(glm::ivec2(cx, cz), static_cast<const ColumnRecord &>(kv.second));
     }
   }
 
 private:
-  // Ordered world records support bounded fair key traversal without an
-  // additional uncapped retry index or rehash-invalidated iterators.
+  struct StoredRecord : ColumnRecord
+  {
+    UColumnRetirementOrder::Link retirement;
+  };
   // Resource outlives the map and tracks every node/sentinel allocation.
   UAllocationCountingResource Memory;
-  std::pmr::map<uint64_t, ColumnRecord> Records;
+  std::pmr::map<uint64_t, StoredRecord> Records;
+  UColumnRetirementOrder Retirement;
   uint64_t FlowIntentGeneration{1};
 };
 

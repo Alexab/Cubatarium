@@ -116,7 +116,7 @@ glm::ivec2 RelightIndexKey(const std::pair<const glm::ivec2, Value> &entry)
 
 template <typename OrderedIndex>
 void AppendRelightRetirementKeys(const OrderedIndex &index, std::optional<glm::ivec2> &cursor,
-                                 size_t budget, std::vector<glm::ivec2> &keys, bool block_coordinates)
+                                 size_t budget, std::vector<glm::ivec2> &keys)
 {
   const size_t count = std::min(budget, index.size());
   if (count == 0)
@@ -127,8 +127,7 @@ void AppendRelightRetirementKeys(const OrderedIndex &index, std::optional<glm::i
     if (it == index.end())
       it = index.begin();
     const auto key = RelightIndexKey(*it++);
-    keys.push_back(block_coordinates
-        ? glm::ivec2(FloorDiv(key.x, CHUNK_SIZE), FloorDiv(key.y, CHUNK_SIZE)) : key);
+    keys.emplace_back(FloorDiv(key.x, CHUNK_SIZE), FloorDiv(key.y, CHUNK_SIZE));
     cursor = key;
   }
 }
@@ -1661,18 +1660,15 @@ void UWorldPersistence::DeferFarRelightColumn(glm::ivec2 ground_xz, int min_y,
                                               int max_y, bool priority,
                                               const char *reason)
 {
-  auto it = DeferredFarRelightColumns.find(ground_xz);
-  const bool inserted = it == DeferredFarRelightColumns.end();
+  auto [it, inserted] = DeferredFarRelightColumns.try_emplace(ground_xz);
   const glm::ivec2 old_band =
       inserted ? glm::ivec2(min_y, max_y) : it->second.y_band;
   const bool old_priority = inserted ? false : it->second.priority;
-  if (it == DeferredFarRelightColumns.end())
+  if (inserted)
   {
-    DeferredFarRelightEntry entry{};
-    entry.y_band = glm::ivec2(min_y, max_y);
-    entry.priority = priority;
-    entry.first_deferred_at = std::chrono::steady_clock::now();
-    it = DeferredFarRelightColumns.emplace(ground_xz, entry).first;
+    it->second.y_band = glm::ivec2(min_y, max_y);
+    it->second.first_deferred_at = std::chrono::steady_clock::now();
+    DeferredFarRelightRetirement.Append(it->second.retirement, ground_xz);
   }
   else if (max_y >= min_y)
   {
@@ -1755,15 +1751,14 @@ void UWorldPersistence::ClearDeferredFarRelightColumn(glm::ivec2 ground_xz,
             std::to_string(it->second.priority) + " deferred_far_n=" +
             std::to_string(DeferredFarRelightColumns.size()));
   }
+  DeferredFarRelightRetirement.Forget(it->second.retirement);
   DeferredFarRelightColumns.erase(it);
 }
 
 void UWorldPersistence::CollectDeferredFarRelightKeys(size_t budget,
                                                      std::vector<glm::ivec2> &keys)
 {
-  keys.clear();
-  AppendRelightRetirementKeys(DeferredFarRelightColumns, DeferredFarRelightRetirementCursor,
-                              budget, keys, /*block_coordinates=*/false);
+  DeferredFarRelightRetirement.Collect(std::min(budget, DeferredFarRelightColumns.size()), keys);
 }
 
 void UWorldPersistence::CollectTerrainRelightMarkerKeys(size_t budget,
@@ -1777,7 +1772,7 @@ void UWorldPersistence::CollectTerrainRelightMarkerKeys(size_t budget,
     const size_t turn = (lane + lane_count - NextTerrainRelightMarkerLane) % lane_count;
     const size_t lane_budget = budget / lane_count + (turn < extra ? 1 : 0);
     AppendRelightRetirementKeys(index, TerrainRelightMarkerRetirementCursors[lane],
-                                lane_budget, keys, /*block_coordinates=*/true);
+                                lane_budget, keys);
   };
   collect(PendingTerrainColumnRelightYBands, 0);
   collect(PendingVisibleDrawGateRelightYBands, 1);
@@ -1989,7 +1984,7 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
     const auto found = DeferredFarRelightColumns.find(ground_xz);
     if (found == DeferredFarRelightColumns.end())
       continue;
-    const auto entry = found->second;
+    const DeferredFarRelightEntry entry = found->second;
     const int horiz = static_cast<int>(distance_to_focus(ground_xz));
     if (nearest_horiz < 0 || horiz < nearest_horiz)
     {
@@ -4465,8 +4460,8 @@ void UWorldPersistence::ClearPendingRelights(const char *reason)
   PendingVisibleFirstMeshRelightYBands.clear();
   DeferredVisibleDrawGateRelightYBands.clear();
   PendingBoundaryDependencyRelightKeys.clear();
+  DeferredFarRelightRetirement.Clear();
   DeferredFarRelightColumns.clear();
-  DeferredFarRelightRetirementCursor.reset();
   TerrainRelightMarkerRetirementCursors.fill(std::nullopt);
   NextTerrainRelightMarkerLane = 0;
   if (WorldContext)

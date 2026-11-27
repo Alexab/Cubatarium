@@ -11,6 +11,7 @@
 #include "World/IO/TerrainSliceLoad.h"
 #include "World/IO/ColumnSaveReceipt.h"
 #include "World/Lighting/SectionLightRestoreQueue.h"
+#include "World/Streaming/ColumnRetirementOrder.h"
 #include <array>
 #include <atomic>
 #include <chrono>
@@ -434,9 +435,13 @@ private:
     bool priority{false};
     std::chrono::steady_clock::time_point first_deferred_at{};
   };
-  std::map<glm::ivec2, DeferredFarRelightEntry, RelightColumnLess>
+  struct StoredDeferredFarRelight : DeferredFarRelightEntry
+  {
+    UColumnRetirementOrder::Link retirement;
+  };
+  std::map<glm::ivec2, StoredDeferredFarRelight, RelightColumnLess>
       DeferredFarRelightColumns;
-  std::optional<glm::ivec2> DeferredFarRelightRetirementCursor;
+  UColumnRetirementOrder DeferredFarRelightRetirement;
   std::chrono::steady_clock::time_point LastDeferredFarAgeServiceAttemptAt{};
   glm::ivec2 LastDeferredFarAgeServiceWorldKey{};
   bool LastDeferredFarAgeServiceWorldKeyValid{false};

@@ -160,7 +160,6 @@ private:
   RecordRetirementResult RetireUnownedColumnRecords(
       UWorld &world, UColumnFlowExecutor &flow, glm::ivec3 center,
       int retention_radius, size_t budget);
-  std::optional<uint64_t> RecordRetirementCursor;
   RequiredLightScan RequiredLightInputs;
   void RecordGpuAllocationTelemetry(UWorld &world);
   bool PrepareChunkScheduler(UWorld &world);

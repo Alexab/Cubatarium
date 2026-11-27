@@ -3925,11 +3925,18 @@
       "certificate": "S4_02_Q08_PENDING_PRESSURE_CERTIFICATE_2026_11_27.json",
       "scope": "Both pressure callers share the regular pending-light rotation with a limit of 32 ranges and 768 section proof checks per call. The controlled signed proofs clear two completed columns and one proved section of a partial range. Stale proof and missing input keep their work. No additional relight dispatch is needed for this cleanup.",
       "remaining": "Derive the horizontal limits for pending ranges, deferred keys and geometry-free records under sustained ingress. Account for synchronous edit scratch and complete the combined workload matrix. The general scan and scheduling fairness acceptance remains S4.05."
+    },
+    {
+      "id": "S4.02.LIMIT.Q08.MOVING_RETIREMENT",
+      "status": "SCOPED_Q08_MOVING_RETIREMENT_PROGRESS_GENERAL_COUNTS_OPEN",
+      "certificate": "S4_02_Q08_MOVING_RETIREMENT_CERTIFICATE_2026_11_27.json",
+      "scope": "Deferred and column-record retirement use insertion-ordered rotation embedded in the map nodes. In 96 one-column focus steps with 32 new keys and 32 visits per lane per step, the observed peaks fall from 3075 to 1690. Save, generation and relight owners survive while held and their records retire 15 steps after release during continued ingress. The MSVC record-node request is 304 bytes.",
+      "remaining": "Derive the general horizontal envelope from supported producer rates and simultaneous live owner bounds. Marker-only history and the original workload matrix remain open."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Очистка под нагрузкой сверяет до 32 диапазонов за вызов по текущим доказательствам секций. Проверить рост числа незавершённых диапазонов, отложенных ключей и записей без геометрии при непрерывном смещении фокуса и удержании вводом-выводом, генерацией и пересчётом света. Вывести верхние пределы одновременного хранения и подтвердить освобождение после завершения этих работ. Учесть память синхронной правки, свести прогрев Full, физику, дисковый индекс и реестр и завершить исходную матрицу. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Отложенные диапазоны и записи колонок освобождаются по порядку ожидания при непрерывных поступлениях. Вывести число новых ключей от рабочих источников за кадр и совместить его с бюджетом очистки, областью интереса и пределами удержания сохранением, чтением, генерацией и светом. Проверить накопление при длительном удержании и отдельно покрыть записи только с маркерами. Затем учесть память синхронной правки, свести прогрев Full, физику, дисковый индекс и реестр и завершить исходную матрицу. Закрыто 23 из 42 пакетов."
 }

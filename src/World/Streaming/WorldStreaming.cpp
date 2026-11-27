@@ -6179,7 +6179,7 @@ UWorldStreaming::RecordRetirementResult UWorldStreaming::RetireUnownedColumnReco
       persistence.RetireTerrainRelightMarkers(column);
   }
 
-  world.GetColumnRecords().CollectKeysAfter(RecordRetirementCursor, visit_budget, keys);
+  world.GetColumnRecords().CollectRetirementKeys(visit_budget, keys);
   result.visited = keys.size();
   for (const auto column : keys)
   {
@@ -6203,7 +6203,6 @@ bool UWorldStreaming::TryRetireTerrainWorkForWorldReplace()
 
   ChunkGenerationWorldRetirementPending = false;
   SyncCoarseCacheGround = glm::ivec3(INT32_MAX, 0, INT32_MAX);
-  RecordRetirementCursor.reset();
   DeferredPhysicsSeedQueue.clear();
   DeferredPhysicsSeedBySection.clear();
   GiveFarPhysicsSeedTurn = false;

@@ -6085,6 +6085,108 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         require(kept_visible && retired_visible,
                 "first mesh band remains owned by the visible reserve until cancellation");
         require(test.TryAbandonTerrainForWorldReplace(), "retire idle metadata world");
+
+        auto moving_owner = std::make_unique<UWorld>(nullptr, nullptr);
+        auto &moving = *moving_owner;
+        moving.ProceduralTemplate.MinHeight = -48;
+        moving.ProceduralTemplate.MaxHeight = 31;
+        moving.BlockWorld.SetVerticalProfile(moving.ProceduralTemplate.GetVerticalProfile());
+        moving.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+        auto moving_render = moving.GetRenderSettings();
+        moving_render.Lighting = LightingMode::Full;
+        moving_render.AsyncMeshing = false;
+        moving.SetRenderSettings(moving_render);
+        UColumnFlowExecutor moving_flow;
+        auto &moving_stream = *moving.Streaming;
+        auto &moving_persistence = *moving.Persistence;
+        auto &moving_records = moving.GetColumnRecords();
+        const auto empty_record_bytes = moving_records.GetAllocationSnapshot().live_bytes;
+        constexpr int radius = 32, per_step = 32, steps = 96, release_at = 48;
+        constexpr std::array<glm::ivec3, 3> held_columns{{{0, 0, 32}, {0, 0, 33}, {0, 0, 34}}};
+        const auto save = held_columns[0], generation = held_columns[1], relight = held_columns[2];
+        auto &moving_storage = moving.GetChunkStorage();
+        moving_storage.MarkColumnSavePending(save);
+        moving_stream.ChunkScheduler = std::make_unique<UChunkLoadScheduler>(populator, moving_stream.ChunkGenTokens);
+        moving_stream.ChunkScheduler->RequestLoad(generation, 1, moving.ProceduralTemplate);
+        moving.AsyncRelight = std::make_unique<UAsyncRelightBuilder>(1);
+        RelightJobSpec spec;
+        spec.job_id = 1;
+        spec.block_positions = {{8, -40, relight.z * CHUNK_SIZE + 8}};
+        spec.min_world_y = -48;
+        spec.max_world_y = -33;
+        spec.column_center_only = true;
+        moving.AsyncRelight->EnqueueJob(moving.BlockWorld, spec, *moving.BlockRegistry);
+        require(moving.AsyncRelight->WaitIdleFor(std::chrono::seconds(5)) &&
+                    moving.AsyncRelight->GetCompletedSize() == 1,
+                "moving retirement fixture has a completed light result to hold");
+        moving.AsyncRelightColumnsInFlight[{relight.x, relight.z}] = spec.job_id;
+        for (const auto column : held_columns)
+        {
+          moving_persistence.DeferFarRelightColumn({column.x, column.z}, -48, -33, true, "moving_retirement_hold");
+          moving.NotePendingLightBeforeMesh(column, -48, -33, "moving_retirement_hold");
+        }
+        bool holds_preserved = true, newest_preserved = true;
+        int holds_retired_at = -1;
+        size_t deferred_peak = 0, pending_peak = 0, record_peak = 0, visits_peak = 0;
+        const auto held_state = [&](glm::ivec3 column)
+        {
+          const glm::ivec2 key(column.x, column.z);
+          return std::array<bool, 3>{moving_persistence.DeferredFarRelightColumns.count(key) != 0,
+              moving.IsPendingLightBeforeMesh(key), moving_records.Find(key) != nullptr};
+        };
+        for (int x = 0; x < steps; ++x)
+        {
+          moving.SetSpawnPoint({x * CHUNK_SIZE + 8, -40, 8});
+          if (x == release_at)
+          {
+            moving_storage.ClearColumnSavePending(save);
+            moving_stream.ChunkScheduler->Cancel(generation);
+            require(moving.AsyncRelight->DrainCompleted(1).size() == 1, "release the held light result");
+            moving.AsyncRelightColumnsInFlight.erase({relight.x, relight.z});
+          }
+          for (int z = 0; z < per_step; ++z)
+          {
+            moving_persistence.DeferFarRelightColumn({x, z - per_step}, -48, -33, false, "moving_retirement_ingress");
+            moving.NotePendingLightBeforeMesh({x, 0, z}, -48, -33, "moving_retirement_ingress");
+          }
+          const auto pass = moving_stream.RetireUnownedColumnRecords(moving, moving_flow, {x, 0, 0}, radius, per_step);
+          visits_peak = std::max({visits_peak, pass.visited, pass.deferred_visited});
+          deferred_peak = std::max(deferred_peak, moving_persistence.DeferredFarRelightColumns.size());
+          pending_peak = std::max(pending_peak, moving.GetPendingLightBeforeMeshCount());
+          record_peak = std::max(record_peak, moving_records.Size());
+          newest_preserved = newest_preserved && moving_persistence.DeferredFarRelightColumns.count({x, -per_step}) &&
+              moving.IsPendingLightBeforeMesh({x, per_step - 1}) && moving_records.Find({x, per_step - 1});
+          bool all_released = true;
+          for (const auto column : held_columns)
+          {
+            const auto state = held_state(column);
+            if (x < release_at)
+              holds_preserved = holds_preserved && std::all_of(state.begin(), state.end(), [](bool kept) { return kept; });
+            all_released = all_released && std::none_of(state.begin(), state.end(), [](bool kept) { return kept; });
+          }
+          if (x >= release_at && all_released && holds_retired_at < 0)
+            holds_retired_at = x;
+        }
+        const auto record_end_bytes = moving_records.GetAllocationSnapshot().live_bytes;
+        const auto record_end_count = moving_records.Size();
+        const auto bytes_per_record = (record_end_bytes - empty_record_bytes) / record_end_count;
+        for (int x = steps; x < steps + radius + 2 * steps; ++x)
+          moving_stream.RetireUnownedColumnRecords(moving, moving_flow, {x, 0, 0}, radius, per_step);
+        const bool fully_retired = moving_persistence.DeferredFarRelightColumns.empty() &&
+            moving_records.Size() == 0 && moving.PendingLightRepairScan.empty() &&
+            moving_records.GetAllocationSnapshot().live_bytes == empty_record_bytes;
+        const size_t fixture_ceiling = 2 * (radius + 1) * per_step + 2 * held_columns.size();
+        report["moving_column_work_retirement"] = {{"steps", steps}, {"new_per_lane_per_step", per_step},
+            {"radius", radius}, {"deferred_peak", deferred_peak}, {"pending_peak", pending_peak},
+            {"record_peak", record_peak}, {"record_node_requested_bytes", bytes_per_record},
+            {"fixture_ceiling", fixture_ceiling}, {"visits_peak", visits_peak},
+            {"holds_preserved", holds_preserved}, {"owners_released_at", release_at},
+            {"holds_retired_during_ingress_at", holds_retired_at},
+            {"newest_preserved", newest_preserved}, {"fully_retired", fully_retired}};
+        require(holds_preserved && newest_preserved && holds_retired_at >= release_at &&
+                    visits_peak == per_step && deferred_peak <= fixture_ceiling &&
+                    pending_peak <= fixture_ceiling && record_peak <= fixture_ceiling && fully_retired,
+                "continuous column admissions preserve owner release and finite retirement turns");
       });
       if(flow_only) report["cases"].push_back({{"kind","flow_signed_publication"},{"status","PASS"}});
       else if(face_only) report["cases"].push_back({{"kind","face_repair_lifecycle"},{"status","PASS"}});
