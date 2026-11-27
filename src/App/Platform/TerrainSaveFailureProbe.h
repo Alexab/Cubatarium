@@ -1594,6 +1594,70 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
       }
       require(independent_bands_preserved,
               "finishing a lower light range preserves the independent upper boundary request");
+
+      fifo.ClearPendingRelights("fifo_terrain_owner_control");
+      const glm::ivec2 missing(-1, 0), stale(-50, -50), held(50, 0), ready_column(2, 0);
+      const glm::ivec3 held_ground(held.x, 0, held.y);
+      world.GetChunkStorage().MarkColumnSavePending(held_ground);
+      world.BlockWorld.SetBlock({ready_column.x * CHUNK_SIZE + 8, -40, 8}, 8);
+      for (const auto column : {missing, stale, held, ready_column})
+        fifo.EnqueueBoundaryDependencyRelight(world, column.x * CHUNK_SIZE, column.y * CHUNK_SIZE, -48, -33);
+      for (int pass = 0; pass < 4; ++pass)
+        capture_once();
+      const auto retained_exact = [&](glm::ivec2 column)
+      {
+        const auto info = fifo.GetTerrainColumnRelightQueueInfo(column * CHUNK_SIZE);
+        return info.in_deque && info.boundary_dependency && info.min_world_y == -48 && info.max_world_y == -33 &&
+            !world.IsPendingLightBeforeMesh(column);
+      };
+      const auto retired_before_capture = [&](glm::ivec2 column)
+      {
+        const auto info = fifo.GetTerrainColumnRelightQueueInfo(column * CHUNK_SIZE);
+        return !info.keyed && !info.in_deque && !info.deferred_far && !info.boundary_dependency &&
+            !world.IsPendingLightBeforeMesh(column) && !world.GetColumnRecords().Find(column);
+      };
+      const bool missing_preserved = retained_exact(missing);
+      const bool stale_retired = retired_before_capture(stale);
+      const bool save_held = retained_exact(held);
+      const bool ready_column_completed = world.HasCurrentColumnLightCoverage(ready_column, -48, -33);
+      world.GetChunkStorage().ClearColumnSavePending(held_ground);
+      world.BlockWorld.SetBlock({missing.x * CHUNK_SIZE + 8, -40, 8}, 8);
+      for (int pass = 0; pass < 4; ++pass)
+        capture_once();
+      const bool held_retired = retired_before_capture(held);
+      const bool arrival_completed = world.HasCurrentColumnLightCoverage(missing, -48, -33) &&
+          !fifo.IsTerrainColumnRelightQueued(missing * CHUNK_SIZE);
+      report["relight_fifo_terrain_owners"] = {{"preserved_near_missing", missing_preserved},
+          {"retired_unowned_outside", stale_retired}, {"preserved_save_hold", save_held},
+          {"ready_completed", ready_column_completed}, {"retired_after_save_hold", held_retired},
+          {"exact_arrival_completed", arrival_completed}};
+      require(missing_preserved && stale_retired && save_held && ready_column_completed && held_retired && arrival_completed,
+              "relight FIFO waits for live terrain owners and retires stale keys before capture");
+
+      fifo.ClearPendingRelights("fifo_demanded_air_control");
+      world.ProceduralTemplate.AsyncRelight = true;
+      const glm::ivec3 air_section(0, -3, -2);
+      const glm::ivec2 air_key(air_section.x * CHUNK_SIZE, air_section.z * CHUNK_SIZE);
+      const auto air_epoch = world.MeshService->GetCache().GetCaptureStore().WorldEpoch();
+      world.GetRenderDemandStore().RequestLightSample(air_section, air_epoch, world.GetStreamingFrameEpoch(), 32);
+      const bool demanded_cold_air = world.BlockWorld.IsKnownAbsentAirChunk(air_section) &&
+          !world.BlockWorld.GetChunkManager().HasResidentTerrainColumn({air_section.x, 0, air_section.z});
+      fifo.EnqueueBoundaryDependencyRelight(world, air_key.x, air_key.y, -48, -33);
+      const auto air_catalog = world.BlockRegistry->GetDefinitionsCatalogSnapshot();
+      const auto air_jobs_before = world.NextAsyncRelightJobId;
+      for (int pass = 0; pass < 6 && !world.BlockWorld.HasCompleteLightSamplingCalculation(air_section, air_catalog); ++pass)
+      {
+        capture_once();
+        if (world.AsyncRelight)
+          require(world.AsyncRelight->WaitIdleFor(std::chrono::seconds(5)), "demanded AIR FIFO calculation finishes");
+        world.DrainAsyncRelightResults(4, false, false);
+      }
+      const bool air_finished = world.NextAsyncRelightJobId > air_jobs_before &&
+          world.BlockWorld.HasCompleteLightSamplingCalculation(air_section, air_catalog) &&
+          !fifo.IsTerrainColumnRelightQueued(air_key);
+      report["relight_fifo_demanded_air"] = {{"known_air_without_terrain", demanded_cold_air},
+          {"finished_and_retired", air_finished}};
+      require(demanded_cold_air && air_finished, "demanded AIR without resident terrain remains executable");
     });
     RunTerrainProbePhase([&] {
       struct RestoreDeadline

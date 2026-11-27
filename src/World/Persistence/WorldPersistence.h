@@ -43,6 +43,16 @@ class UBlockWorld;
 class UWorld;
 struct BlockDefinitionCatalog;
 
+struct TerrainRelightQueueSizes
+{
+  size_t fifo_entries{0};
+  size_t fifo_keys{0};
+  size_t deferred_columns{0};
+  size_t visible_reservations{0};
+  size_t marker_entries{0};
+  size_t player_requests{0};
+};
+
 struct AsyncChunkIoTickMetrics
 {
   double tick_wall_ms{0.0};
@@ -207,6 +217,7 @@ public:
                           int max_bg_columns);
   void DrainTerrainColumnRelights(UWorld &world, int max_columns);
   int GetPendingTerrainColumnRelightCount() const;
+  TerrainRelightQueueSizes GetTerrainRelightQueueSizes() const;
   bool IsTerrainColumnRelightQueued(glm::ivec2 world_block_key) const;
   /// Drop queued/deferred visual relight debt for a column being evicted.
   /// Callers must invalidate its disk-light-complete flag when this abandons
@@ -422,6 +433,8 @@ private:
   size_t NextTerrainRelightMarkerLane{0};
   bool HasQueuedTerrainRelightOwner(glm::ivec2 world_key) const;
   int EraseTerrainRelightMarkers(glm::ivec2 world_key);
+  int RetireTerrainRelightColumnState(glm::ivec2 world_block_key, const char *reason);
+  bool HasTerrainRelightCaptureInput(const UWorld &world, glm::ivec2 column, bool async_capture) const;
   struct DeferredFarRelightEntry
   {
     glm::ivec2 y_band;

@@ -513,7 +513,10 @@
       "relight_deferred_interest_remaining": "Derive joined live counts for resident and geometry-free owners and for any boundary or FIFO state outside the deferred domain. Measure the composed backing during movement and join it with Full warmup, physics, disk index and registry. Retain the original workload matrix.",
       "relight_marker_interest_evidence": "S4_02_Q08_MARKER_INTEREST_CERTIFICATE_2026_11_27.json",
       "relight_marker_interest_scope": "Marker maps keep ordered keyed nodes and one cursor each. Together they visit at most 32 keys per streaming pass and use the existing scratch vector. Unowned marker-only keys retire beyond the retention radius even without a column record. Current terrain, I/O, worker and queue owners preserve their markers.",
-      "relight_marker_interest_remaining": "Bound executable FIFO and record-only domains including keys without terrain, measure the same live ownership terms and frame costs during motion, and compose them with Full warmup, physics, disk index and registry. Retain the original workload matrix."
+      "relight_marker_interest_remaining": "Bound executable FIFO and record-only domains including keys without terrain, measure the same live ownership terms and frame costs during motion, and compose them with Full warmup, physics, disk index and registry. Retain the original workload matrix.",
+      "relight_fifo_terrain_evidence": "S4_02_Q08_FIFO_TERRAIN_CERTIFICATE_2026_11_27.json",
+      "relight_fifo_terrain_scope": "Select up to 64 keys in each existing lane. Known demanded AIR or resident terrain permits capture. Current ownership retains a missing-data waiter. Stale FIFO fronts retire with their markers without a second queue traversal. FramePerf reports the simultaneous current FIFO, record, marker and terrain counts in moving samples.",
+      "relight_fifo_terrain_remaining": "Derive numeric maxima for the full priority FIFO, coordinate-vector requests from player edits, pending range storage, and record-only ownership. Compose warmup, physics, disk index, registry and the full motion, visual, performance and memory workload."
     },
     {
       "id": "Q01.L3",

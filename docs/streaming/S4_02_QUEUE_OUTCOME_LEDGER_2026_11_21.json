@@ -709,7 +709,8 @@
           "required_result": "Deferred relight FIFO/maps and pending bands: live-column producer envelope, storage/release under pressure/quiesce/eviction.",
           "deferred_interest_evidence": "S4_02_Q08_DEFERRED_INTEREST_CERTIFICATE_2026_11_27.json",
           "marker_interest_evidence": "S4_02_Q08_MARKER_INTEREST_CERTIFICATE_2026_11_27.json",
-          "partial_result": "Separate deferred and marker retirement passes each examine up to 32 entries and cover keys without column records. Signed backlogs clear while terrain, I/O and executable owners retain their work. Maximum live FIFO and record counts, movement and total workload acceptance remain open."
+          "fifo_terrain_evidence": "S4_02_Q08_FIFO_TERRAIN_CERTIFICATE_2026_11_27.json",
+          "partial_result": "Deferred and marker passes cover keys without column records. Bounded FIFO selection keeps waiting owners, captures ready data and demanded AIR, and retires stale unowned keys. Full moving samples record actual simultaneous owners. Analytic live caps and complete workload acceptance remain open."
         },
         {
           "id": "LIMIT-C1.Q09",

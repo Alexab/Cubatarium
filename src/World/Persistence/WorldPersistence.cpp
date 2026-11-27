@@ -2673,6 +2673,8 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
                         world.AllowsAsyncLighting();
   const glm::ivec3 focus_chunk =
       UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
+  const int relight_retention_radius = world.Streaming
+      ? world.Streaming->GetColumnWorkRetentionRadius(world, focus_chunk) : 0;
   const glm::ivec3 focus_horiz(focus_chunk.x, 0, focus_chunk.z);
   const int focus_radius = world.GetStreamingFocusRadius();
   const int pending_light_focus_n =
@@ -3591,13 +3593,20 @@ void UWorldPersistence::DrainRelightQueues(UWorld &world, int max_player_jobs,
     PrioritizeNearestTerrainColumnRelight(
         world, focus_chunk, RelightMissPinMaxHoriz(), /*scan_cap=*/64);
     bool dequeued_priority = false;
-    const auto next_column = cutum::PopReadyRelightColumn(
+    const auto next_column = cutum::PopRelightColumn(
         PendingTerrainColumnRelightsPriority, PendingTerrainColumnRelights,
         [&](glm::ivec2 key)
         {
-          return !async_bg || !world.IsAsyncRelightColumnInFlight(
-                                  {FloorDiv(key.x, CHUNK_SIZE),
-                                   FloorDiv(key.y, CHUNK_SIZE)});
+          const glm::ivec2 column(FloorDiv(key.x, CHUNK_SIZE), FloorDiv(key.y, CHUNK_SIZE));
+          if (async_bg && world.IsAsyncRelightColumnInFlight(column))
+            return RelightQueueDecision::Wait;
+          if (HasTerrainRelightCaptureInput(world, column, async_bg))
+            return RelightQueueDecision::Capture;
+          if (!world.Streaming || world.Streaming->HasColumnWorkRetentionOwner(
+                                      world, column, focus_chunk, relight_retention_radius))
+            return RelightQueueDecision::Wait;
+          RetireTerrainRelightColumnState(key, "capture_outside_interest");
+          return RelightQueueDecision::Retire;
         },
         dequeued_priority);
     if (!next_column)
@@ -4105,10 +4114,42 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world,
   DrainRelightQueues(world, 0, max_columns);
 }
 
+bool UWorldPersistence::HasTerrainRelightCaptureInput(const UWorld &world, glm::ivec2 column,
+                                                      bool async_capture) const
+{
+  const auto &blocks = world.GetBlockWorld();
+  if (blocks.GetChunkManager().HasResidentTerrainColumn({column.x, 0, column.y}))
+    return true;
+  if (!async_capture || !world.MeshService)
+    return false;
+
+  // A geometry-free column can still produce a demanded physical AIR field.
+  const auto &demand = world.GetRenderDemandStore();
+  const auto epoch = world.MeshService->GetCache().GetCaptureStore().WorldEpoch();
+  const auto &profile = blocks.GetVerticalProfile();
+  for (int cy = profile.MinChunkY(CHUNK_SIZE); cy <= profile.MaxChunkY(CHUNK_SIZE); ++cy)
+  {
+    const glm::ivec3 coord(column.x, cy, column.y);
+    if (demand.HasLightSampleDemand(coord, epoch, world.GetStreamingFrameEpoch()) &&
+        blocks.IsKnownAbsentAirChunk(coord))
+      return true;
+  }
+  return false;
+}
+
 int UWorldPersistence::GetPendingTerrainColumnRelightCount() const
 {
   return static_cast<int>(PendingTerrainColumnRelights.size() +
                           PendingTerrainColumnRelightsPriority.size());
+}
+
+TerrainRelightQueueSizes UWorldPersistence::GetTerrainRelightQueueSizes() const
+{
+  return {PendingTerrainColumnRelights.size() + PendingTerrainColumnRelightsPriority.size(),
+          PendingTerrainColumnRelightKeys.size(), DeferredFarRelightColumns.size(),
+          DeferredVisibleDrawGateRelightYBands.size(), PendingTerrainColumnRelightYBands.size() +
+              PendingVisibleDrawGateRelightYBands.size() + PendingVisibleFirstMeshRelightYBands.size() +
+              PendingBoundaryDependencyRelightKeys.size(), PendingPlayerRelights.size()};
 }
 
 bool UWorldPersistence::IsTerrainColumnRelightQueued(
@@ -4117,31 +4158,11 @@ bool UWorldPersistence::IsTerrainColumnRelightQueued(
   return PendingTerrainColumnRelightKeys.count(RelightColumnOrigin(world_block_key)) != 0;
 }
 
-int UWorldPersistence::CancelTerrainColumnRelight(glm::ivec2 world_block_key)
+int UWorldPersistence::RetireTerrainRelightColumnState(glm::ivec2 world_block_key, const char *reason)
 {
   const glm::ivec2 ground_xz(FloorDiv(world_block_key.x, CHUNK_SIZE),
                              FloorDiv(world_block_key.y, CHUNK_SIZE));
-  world_block_key =
-      glm::ivec2(ground_xz.x * CHUNK_SIZE, ground_xz.y * CHUNK_SIZE);
-  int removed = 0;
-  const auto remove_from_queue = [&](std::deque<glm::ivec2> &queue)
-  {
-    for (auto it = queue.begin(); it != queue.end();)
-    {
-      if (it->x == world_block_key.x && it->y == world_block_key.y)
-      {
-        it = queue.erase(it);
-        ++removed;
-      }
-      else
-      {
-        ++it;
-      }
-    }
-  };
-  remove_from_queue(PendingTerrainColumnRelightsPriority);
-  remove_from_queue(PendingTerrainColumnRelights);
-  removed += PendingTerrainColumnRelightKeys.erase(world_block_key);
+  int removed = static_cast<int>(PendingTerrainColumnRelightKeys.erase(world_block_key));
   removed += EraseTerrainRelightMarkers(world_block_key);
   removed += DeferredVisibleDrawGateRelightYBands.erase(world_block_key);
   if (WorldContext)
@@ -4155,7 +4176,7 @@ int UWorldPersistence::CancelTerrainColumnRelight(glm::ivec2 world_block_key)
   }
   if (DeferredFarRelightColumns.count(ground_xz) != 0)
   {
-    ClearDeferredFarRelightColumn(ground_xz, "column_evicted");
+    ClearDeferredFarRelightColumn(ground_xz, reason);
     ++removed;
   }
   if (RelightFifoPinValid && RelightFifoPinCx == ground_xz.x &&
@@ -4164,8 +4185,25 @@ int UWorldPersistence::CancelTerrainColumnRelight(glm::ivec2 world_block_key)
     RelightFifoPinValid = false;
     ++removed;
   }
+  return removed;
+}
+
+int UWorldPersistence::CancelTerrainColumnRelight(glm::ivec2 world_block_key)
+{
+  world_block_key = RelightColumnOrigin(world_block_key);
+  const auto remove_from_queue = [&](std::deque<glm::ivec2> &queue)
+  {
+    const auto before = queue.size();
+    queue.erase(std::remove(queue.begin(), queue.end(), world_block_key), queue.end());
+    return static_cast<int>(before - queue.size());
+  };
+  const int priority_removed = remove_from_queue(PendingTerrainColumnRelightsPriority);
+  const int ordinary_removed = remove_from_queue(PendingTerrainColumnRelights);
+  const int removed = priority_removed + ordinary_removed +
+      RetireTerrainRelightColumnState(world_block_key, "column_evicted");
   if (removed > 0 && IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
   {
+    const glm::ivec2 ground_xz = world_block_key / CHUNK_SIZE;
     CubatariumLogInfo("RelightAudit",
                       "cancel relight column=(" + std::to_string(ground_xz.x) +
                           "," + std::to_string(ground_xz.y) +

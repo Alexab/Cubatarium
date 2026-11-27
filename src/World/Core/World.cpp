@@ -13430,6 +13430,11 @@ int UWorld::GetPendingTerrainRelightFifoCount() const
   return Persistence ? Persistence->GetPendingTerrainColumnRelightCount() : 0;
 }
 
+TerrainRelightQueueSizes UWorld::GetTerrainRelightQueueSizes() const
+{
+  return Persistence ? Persistence->GetTerrainRelightQueueSizes() : TerrainRelightQueueSizes{};
+}
+
 int UWorld::EnterLitGateLitRadiusChunks() const
 {
   return EnterVisualWarmupRadiusChunks();

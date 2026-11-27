@@ -53,6 +53,9 @@ public:
   RequiredLightScan &GetRequiredLightScan() { return RequiredLightInputs; }
   UChunkStreamer *GetStreamer() { return Streamer.get(); }
   const UChunkStreamer *GetStreamer() const { return Streamer.get(); }
+  int GetColumnWorkRetentionRadius(const UWorld &world, glm::ivec3 focus) const;
+  bool HasColumnWorkRetentionOwner(const UWorld &world, glm::ivec2 column,
+                                   glm::ivec3 focus, int radius) const;
   UChunkGenerationRegistry &GetChunkGenTokens() { return ChunkGenTokens; }
   const UChunkGenerationRegistry &GetChunkGenTokens() const
   {

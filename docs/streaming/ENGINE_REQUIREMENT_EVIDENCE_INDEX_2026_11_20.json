@@ -3890,11 +3890,18 @@
       "certificate": "S4_02_Q08_MARKER_INTEREST_CERTIFICATE_2026_11_27.json",
       "scope": "Four ordered marker lanes share a 32-key pass and existing scratch storage. The actual streaming path retires 96 marker-only keys and associated records, with or without a column record at entry. Five control columns retain 20 markers through retained interest, actual terrain, a real queued relight or a save hold. Four markers retire when the save hold ends. The real visible reserve independently retains first-mesh evidence until cancellation. Mesh-only repair no longer produces a relight band.",
       "remaining": "Determine active FIFO and record-only maximum counts and verify an actual moving workload, including costs of the marker selection path. Join the results with Full warmup, physics, disk index and registry and the complete original workload matrix."
+    },
+    {
+      "id": "S4.02.LIMIT.Q08.FIFO_TERRAIN_LIFETIME",
+      "status": "SCOPED_Q08_FIFO_TERRAIN_LIFETIME_PASS_MOTION_ROUTE_OPEN",
+      "certificate": "S4_02_Q08_FIFO_TERRAIN_CERTIFICATE_2026_11_27.json",
+      "scope": "The bounded FIFO selector preserves exact waiters with current interest or I/O while allowing ready peers. It retires unowned stale keys before any calculation. Arrival satisfies the same queued request and a demanded known AIR field still executes without resident terrain. The Full route records simultaneous counters during movement.",
+      "remaining": "Establish a live storage cap for FIFO, edits, pending range sections and record-only state. Complete native route, post-stop readiness, visual, performance and memory checks and compose Full warmup, physics, disk index and registry."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Отдельные маркеры освещения вне области стриминга удаляются после завершения связанной работы. Проверить время жизни исполняемой очереди освещения, включая ключи без резидентных данных. Снять совместный максимум живых ключей и записей колонок при движении, затем свести предел с прогревом Full, физикой, дисковым индексом и реестром. Полная матрица проверок остаётся в исходном плане. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Исполняемая очередь ждёт действующие входы и снимает устаревшие ключи до расчёта. Есть совместные отсчёты по колонкам и очередям на маршруте Full. Вывести верхний предел для FIFO, запросов от правок игрока, незакрытых диапазонов и записей без геометрии. Свести его с прогревом Full, физикой, дисковым индексом и реестром и завершить исходную матрицу проверок. Закрыто 23 из 42 пакетов."
 }

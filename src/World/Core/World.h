@@ -197,6 +197,7 @@ class UCamera;
 class UWorldMeshService;
 class UChunkStorageService;
 class UWorldPersistence;
+struct TerrainRelightQueueSizes;
 class UWorldStreaming;
 class UChunkEmergeCoordinator;
 class IUPhysicsScheduler;
@@ -1426,6 +1427,7 @@ public:
     return PendingLightBeforeMesh.size();
   }
   int GetPendingTerrainRelightFifoCount() const;
+  TerrainRelightQueueSizes GetTerrainRelightQueueSizes() const;
   /// Drop farthest PendingLight columns that already have mesh (not cold
   /// holes).
   int TrimPendingLightBeforeMesh(glm::ivec3 focus_ground_horiz, int soft_cap);

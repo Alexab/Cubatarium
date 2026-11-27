@@ -15,6 +15,7 @@
 #include "World/Lighting/GpuBlocklightFlood.h"
 #include "World/Lighting/GpuSkylightColumnSeed.h"
 #include "World/Mesh/Contracts/MeshPublishContract.h"
+#include "World/Persistence/WorldPersistence.h"
 #include "World/Physics/PhysicsTelemetry.h"
 #include "World/Streaming/StreamIngressPolicy.h"
 #include "World/Streaming/UnderfeetTelemetryPolicy.h"
@@ -1078,6 +1079,11 @@ struct FrameNumbers
   double rss_mb{0.0};
   double private_mb{0.0};
   int chunk_count{0};
+  size_t resident_terrain_columns{0};
+  size_t resident_geometry_columns{0};
+  size_t streaming_column_records{0};
+  size_t pending_light_ranges{0};
+  TerrainRelightQueueSizes terrain_relight_queues{};
   uint64_t greedy_vertices{0};
   int mesh_completed_n{0};
   int mesh_completed_cap{0};
@@ -2204,8 +2210,13 @@ FrameNumbers Compute(UWorld &world, double swap_wait_ms, double frame_wall_ms,
   }
   n.rss_mb = s.LastRssMb;
   n.private_mb = s.LastPrivateMb;
-  n.chunk_count = static_cast<int>(
-      world.GetBlockWorld().GetChunkManager().GetResidentChunkCount());
+  const auto &chunks = world.GetBlockWorld().GetChunkManager();
+  n.chunk_count = static_cast<int>(chunks.GetResidentChunkCount());
+  n.resident_terrain_columns = chunks.GetResidentTerrainColumnCount();
+  n.resident_geometry_columns = chunks.GetResidentGeometryColumnCount();
+  n.streaming_column_records = world.GetColumnRecords().Size();
+  n.pending_light_ranges = world.GetPendingLightBeforeMeshCount();
+  n.terrain_relight_queues = world.GetTerrainRelightQueueSizes();
   n.greedy_vertices = world.GetRenderInstanceCount();
   n.mesh_completed_n = phys.MeshCompletedN;
   n.mesh_completed_cap = phys.MeshCompletedCap;
@@ -3469,6 +3480,16 @@ void WriteJsonl(Session &s, const FrameNumbers &n, const char *kind, bool flush)
       << ",\"abort_drain_final\":" << n.abort_drain_final
       << ",\"rss_mb\":" << n.rss_mb << ",\"private_mb\":" << n.private_mb
       << ",\"chunk_count\":" << n.chunk_count
+      << ",\"relight_owner_counts\":{\"resident_terrain_columns\":" << n.resident_terrain_columns
+      << ",\"resident_geometry_columns\":" << n.resident_geometry_columns
+      << ",\"column_records\":" << n.streaming_column_records
+      << ",\"pending_light_ranges\":" << n.pending_light_ranges
+      << ",\"fifo_entries\":" << n.terrain_relight_queues.fifo_entries
+      << ",\"fifo_keys\":" << n.terrain_relight_queues.fifo_keys
+      << ",\"deferred_columns\":" << n.terrain_relight_queues.deferred_columns
+      << ",\"visible_reservations\":" << n.terrain_relight_queues.visible_reservations
+      << ",\"marker_entries\":" << n.terrain_relight_queues.marker_entries
+      << ",\"player_requests\":" << n.terrain_relight_queues.player_requests << '}'
       << ",\"greedy_vertices\":" << n.greedy_vertices
       << ",\"mesh_completed_n\":" << n.mesh_completed_n
       << ",\"mesh_completed_cap\":" << n.mesh_completed_cap

@@ -96,6 +96,20 @@ int main()
                                         from_priority, 2) == 8 &&
                from_priority,
            "rotation makes an unprobed priority tail executable next time");
+
+    priority = {-3, -2, -1};
+    ordinary = {7};
+    probes = 0;
+    const auto choose = [&](int key)
+    {
+      ++probes;
+      if (key == -3) return cutum::RelightQueueDecision::Retire;
+      if (key < 0) return cutum::RelightQueueDecision::Wait;
+      return cutum::RelightQueueDecision::Capture;
+    };
+    Expect(cutum::PopRelightColumn(priority, ordinary, choose, from_priority, 2) == 7 &&
+               !from_priority && probes == 3 && priority == std::deque<int>({-1, -2}),
+           "bounded selection retires stale work and rotates waiting owners while ordinary work executes");
   }
   std::vector<glm::ivec3> columns = {{-1, 0, 0}, {-2, 0, 0}, {-3, 1, 0},
                                      {-3, 0, 0}, {-3, 0, 0}, {-4, 0, 0},

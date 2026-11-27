@@ -6128,6 +6128,25 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
                         world.PhysicsTelemetryData.AsyncChunkSchedulerTickMs);
 }
 
+int UWorldStreaming::GetColumnWorkRetentionRadius(const UWorld &world, glm::ivec3 focus) const
+{
+  const int terrain_radius = Streamer ? Streamer->GetAsyncRequestRetentionRadius(focus) : 0;
+  return std::max(terrain_radius, world.GetRequiredPresentationRadius() + 1);
+}
+
+bool UWorldStreaming::HasColumnWorkRetentionOwner(const UWorld &world, glm::ivec2 column,
+                                                   glm::ivec3 focus, int radius) const
+{
+  const int64_t distance = std::max(std::abs(int64_t(column.x) - focus.x),
+                                    std::abs(int64_t(column.y) - focus.z));
+  const glm::ivec3 ground(column.x, 0, column.y);
+  return distance <= std::max(0, radius) ||
+         world.GetBlockWorld().GetChunkManager().HasResidentTerrainColumn(ground) ||
+         (ChunkScheduler && ChunkScheduler->IsPending(ground)) ||
+         world.IsAsyncRelightColumnInFlight(column) ||
+         world.Persistence->HasTerrainColumnIoOwner(ground);
+}
+
 UWorldStreaming::RecordRetirementResult UWorldStreaming::RetireUnownedColumnRecords(
     UWorld &world, UColumnFlowExecutor &flow, glm::ivec3 center,
     int retention_radius, size_t budget)
@@ -6137,14 +6156,7 @@ UWorldStreaming::RecordRetirementResult UWorldStreaming::RetireUnownedColumnReco
   auto &persistence = *world.Persistence;
   const auto has_current_owner = [&](glm::ivec2 column)
   {
-    const int64_t distance = std::max(
-        std::abs(int64_t(column.x) - center.x),
-        std::abs(int64_t(column.y) - center.z));
-    const glm::ivec3 ground(column.x, 0, column.y);
-    return distance <= std::max(0, retention_radius) ||
-           world.BlockWorld.GetChunkManager().HasResidentTerrainColumn(ground) ||
-           (ChunkScheduler && ChunkScheduler->IsPending(ground)) ||
-           world.IsAsyncRelightColumnInFlight(column);
+    return HasColumnWorkRetentionOwner(world, column, center, retention_radius);
   };
   const auto retire_record = [&](glm::ivec2 column)
   {
@@ -6161,7 +6173,7 @@ UWorldStreaming::RecordRetirementResult UWorldStreaming::RetireUnownedColumnReco
   result.deferred_visited = keys.size();
   for (const auto column : keys)
   {
-    if (has_current_owner(column) || persistence.HasTerrainColumnIoOwner({column.x, 0, column.y}))
+    if (has_current_owner(column))
       continue;
     if (persistence.TryRetireDeferredFarRelightColumn(column))
       retire_record(column);
@@ -6171,7 +6183,7 @@ UWorldStreaming::RecordRetirementResult UWorldStreaming::RetireUnownedColumnReco
   result.marker_visited = keys.size();
   for (const auto column : keys)
   {
-    if (!has_current_owner(column) && !persistence.HasTerrainColumnIoOwner({column.x, 0, column.y}))
+    if (!has_current_owner(column))
       persistence.RetireTerrainRelightMarkers(column);
   }
 
@@ -7775,13 +7787,11 @@ void UWorldStreaming::UpdateStreaming(
     // RefreshStreamingPressure.
   }
   const auto record_focus = UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
+  const int record_radius = GetColumnWorkRetentionRadius(world, record_focus);
   RetireUnownedColumnRecords(world, GetColumnFlowExecutor(), record_focus,
-      std::max(Streamer->GetAsyncRequestRetentionRadius(record_focus),
-               world.GetRequiredPresentationRadius() + 1), 32);
+      record_radius, 32);
   if(ChunkScheduler)
-    ChunkScheduler->RetireCommittedOutsideInterest(record_focus,
-        std::max(Streamer->GetAsyncRequestRetentionRadius(record_focus),
-                 world.GetRequiredPresentationRadius()+1),[&](glm::ivec3 ground) {
+    ChunkScheduler->RetireCommittedOutsideInterest(record_focus, record_radius,[&](glm::ivec3 ground) {
           return world.BlockWorld.GetChunkManager().HasResidentTerrainColumn(ground) ||
               world.Persistence->HasTerrainColumnMetadataOwner(ground) ||
               world.IsAsyncRelightColumnInFlight({ground.x,ground.z});
