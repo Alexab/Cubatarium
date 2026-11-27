@@ -177,6 +177,20 @@ UChunkRelightSnapshot::CaptureSections(const UBlockWorld &world,
   return CaptureImpl(world, spec, &sections);
 }
 
+NameStorageEnvelope UChunkRelightSnapshot::InspectBackingStorage() const noexcept
+{
+  StlSourceStorage out;
+  out.Hash(Blocks);
+  out.Hash(SkyContextBlocks);
+  out.Hash(Light);
+  out.Hash(WriteChunks);
+  out.Hash(ComputeChunks);
+  out.Hash(KnownGeometry);
+  out.VectorBacking(ReadSet);
+  Spec.AddBackingStorage(out);
+  return out.bytes;
+}
+
 UChunkRelightSnapshot
 UChunkRelightSnapshot::CaptureImpl(const UBlockWorld &world,
                                    const RelightJobSpec &spec,

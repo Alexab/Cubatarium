@@ -3,6 +3,7 @@
 
 #include "Render/Mesh/ChunkMeshSnapshot.h"
 #include "Render/Mesh/MeshCaptureToken.h"
+#include "Core/Memory/NameStorageSource.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Lighting/SceneLightSample.h"
 #include "World/Lighting/SectionRenderLightSnapshot.h"
@@ -23,6 +24,14 @@ class UBlockDefinitionStorage;
 class UChunkBuffer;
 struct RelightComputeResult;
 struct BlockDefinitionCatalog;
+
+struct RetainedRelightStorage
+{
+  NameStorageEnvelope owned;
+  size_t fields{}, padded_volumes{}, proof_slots{}, contexts{}, certificates{};
+  size_t memo_entries{}, memo_only_contexts{}, expired_contexts{};
+  size_t field_bytes{}, padded_bytes{}, context_bytes{}, certificate_bytes{}, memo_bytes{};
+};
 
 class UBlockWorld
 {
@@ -115,6 +124,9 @@ public:
   {
     return LightInputStats;
   }
+  // Owner-thread diagnostic of the canonical and recycled light fields and
+  // their proofs. Sample adjacent geometry, catalog and I/O owners separately.
+  RetainedRelightStorage InspectRetainedRelightStorage() const;
 
   /// Record only installed channels, after every write in a validated batch.
   /// Unknown input can support a reusable transient field, never completion.

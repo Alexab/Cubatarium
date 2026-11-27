@@ -1,5 +1,6 @@
 #pragma once
 #include "Blocks/BlockDefinitionStorage.h"
+#include "Core/Memory/StlSourceStorage.h"
 #include "World/Chunks/ChunkInputStamp.h"
 #include "World/Lighting/PersistedSectionLightTypes.h"
 #include "World/Lighting/SectionLightContentHash.h"
@@ -29,6 +30,16 @@ public:
   const std::vector<PersistedSectionLight::Input> &Inputs() const
   {
     return Contents;
+  }
+  void AddStorage(StlSourceStorage &out) const noexcept
+  {
+    out.Add(sizeof(*this)); // Created by new before creating its shared owner.
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+    out.Add(sizeof(std::_Ref_count<RelightContentCertificate>));
+#endif
+    out.VectorBacking(Stamps);
+    out.VectorBacking(Contents);
+    out.Hash(Outputs);
   }
   bool
   MatchesInputs(const std::vector<ChunkInputStamp> &stamps,

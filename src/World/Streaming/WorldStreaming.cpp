@@ -7836,6 +7836,34 @@ void UWorldStreaming::UpdateStreaming(
         << world.FormatColumnHistoryWindow();
     CubatariumLogInfo("ColumnHistory", out.str());
   }
+  const auto census_frame = world.GetStreamingFrameEpoch();
+  if ((census_frame <= 1 || census_frame % 128 == 0) &&
+      IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_CENSUS"))
+  {
+    const auto light = world.BlockWorld.InspectRetainedRelightStorage();
+    const auto &manager = world.BlockWorld.GetChunkManager();
+    const auto geometry = manager.GetResidentChunkCount();
+    const auto recycled = manager.GetFreeListSize();
+    std::ostringstream out;
+    out << "frame_epoch=" << census_frame
+        << " focus_x=" << record_focus.x << " focus_z=" << record_focus.z
+        << " supported=" << (light.owned.supported && !light.owned.overflow)
+        << " fields=" << light.fields << " padded=" << light.padded_volumes
+        << " proof_slots=" << light.proof_slots << " contexts=" << light.contexts
+        << " certificates=" << light.certificates << " memo_entries=" << light.memo_entries
+        << " memo_only=" << light.memo_only_contexts << " expired=" << light.expired_contexts
+        << " light_bytes=" << light.owned.requested
+        << " field_bytes=" << light.field_bytes << " padded_bytes=" << light.padded_bytes
+        << " context_bytes=" << light.context_bytes << " certificate_bytes=" << light.certificate_bytes
+        << " memo_bytes=" << light.memo_bytes
+        << " resident_geometry=" << geometry << " recycled_geometry=" << recycled
+        << " geometry_bytes=" << (geometry + recycled) * sizeof(UChunk)
+        << " chunk_manager_metadata_bytes=" << manager.GetMetadataAllocationSnapshot().live_bytes
+        << " generation_reserved_bytes=" << (ChunkScheduler ? ChunkScheduler->BufferReservedBytes() : 0)
+        << " generation_retained_results=" << (ChunkScheduler ? ChunkScheduler->GetRetainedGenerationResultCount() : 0)
+        << " terrain_io_owners=" << world.Persistence->GetTerrainColumnIoOwnerCountUpperBound();
+    CubatariumLogInfo("RelightCensus", out.str());
+  }
   world.ResetColumnHistoryWindows();
   if(ChunkScheduler)
     ChunkScheduler->RetireCommittedOutsideInterest(record_focus, record_radius,[&](glm::ivec3 ground) {

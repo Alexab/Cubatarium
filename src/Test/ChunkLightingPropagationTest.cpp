@@ -481,6 +481,7 @@ static void TestSynchronousRelightMemory()
   std::vector<glm::ivec3> positions(64, source);
   positions.emplace_back(-1, 0, 8);
   size_t retained = 0;
+  RetainedRelightStorage storage;
   {
     UBlockWorld world;
     world.SetVerticalProfile({-48, 15, -32});
@@ -491,18 +492,58 @@ static void TestSynchronousRelightMemory()
         for (int cz = -1; cz <= 1; ++cz)
           world.SetBlock({cx * CHUNK_SIZE + 6, cy * CHUNK_SIZE + 2, cz * CHUNK_SIZE + 6}, 8);
     world.SetBlock(source, 50);
-    observation::Scope measure;
-    RelightBlocksAroundEdit(world, *registry, positions);
-    retained = observation::Snapshot().live;
-    Expect(RelightHeapSampleCount == 5 && retained > 0 && BlockAt(world, receiver) == 13,
-           "measured synchronous edit publishes light in its signed neighboring section");
-    const auto context = world.GetRecordedLightInputContext({0, -3, 0}, LightDomain::Block);
-    Expect(bool(context), "synchronous edit retains validated installed input");
-    RelightBlocksAroundEdit(world, *registry, positions);
-    Expect(RelightHeapSampleCount == 7 &&
-               world.GetRecordedLightInputContext({0, -3, 0}, LightDomain::Block) == context &&
-               observation::Snapshot().live == retained,
-           "reuse keeps the retained context and retires validation scratch");
+    const auto before = world.InspectRetainedRelightStorage();
+    if (StlSourceStorage::SupportedProfile())
+    {
+      const std::vector<glm::ivec3> targets{{0, -3, 0}};
+      RelightJobSpec spec;
+      spec.min_world_y = -48;
+      spec.max_world_y = 15;
+      size_t capture_bytes = 0, result_bytes = 0;
+      {
+        observation::Scope measure;
+        auto snapshot = UChunkRelightSnapshot::CaptureSections(world, spec, targets);
+        const auto captured = snapshot.InspectBackingStorage();
+        capture_bytes = observation::Snapshot().live;
+        Expect(captured.supported && captured.requested == capture_bytes &&
+                   snapshot.GetCapturedFullChunks() > 0 && snapshot.GetCapturedSkyContextChunks() > 0,
+               "snapshot model matches ordinary requests for both geometry maps, stamps and light");
+        const auto result = snapshot.Compute(*registry);
+        result_bytes = observation::Snapshot().live - capture_bytes;
+        StlSourceStorage backing;
+        result.AddBackingStorage(backing);
+        Expect(result.content_certificate && result.chunks.size() == 1 &&
+                   result.chunks.front().padded_light,
+               "result contains padded output and its content certificate");
+        backing.SharedObject<SectionLightVolume>();
+        result.content_certificate->AddStorage(backing);
+        Expect(backing.bytes.supported && backing.bytes.requested == result_bytes,
+               "result model matches ordinary requests with output and certificate");
+      }
+      Expect(observation::Snapshot().live == 0, "direct capture and result retire completely");
+      std::cout << "sync_relight_backing capture=" << capture_bytes << " result=" << result_bytes << '\n';
+    }
+    {
+      observation::Scope measure;
+      RelightBlocksAroundEdit(world, *registry, positions);
+      retained = observation::Snapshot().live;
+      Expect(RelightHeapSampleCount == 5 && retained > 0 && BlockAt(world, receiver) == 13,
+             "measured synchronous edit publishes light in its signed neighboring section");
+      const auto context = world.GetRecordedLightInputContext({0, -3, 0}, LightDomain::Block);
+      Expect(bool(context), "synchronous edit retains validated installed input");
+      RelightBlocksAroundEdit(world, *registry, positions);
+      Expect(RelightHeapSampleCount == 7 &&
+                 world.GetRecordedLightInputContext({0, -3, 0}, LightDomain::Block) == context &&
+                 observation::Snapshot().live == retained,
+             "reuse keeps the retained context and retires validation scratch");
+    }
+    storage = world.InspectRetainedRelightStorage();
+    if (StlSourceStorage::SupportedProfile())
+      Expect(before.owned.supported && storage.owned.supported &&
+                 storage.owned.requested - before.owned.requested == retained &&
+                 storage.fields == 36 && storage.padded_volumes == 36 &&
+                 storage.contexts == 1 && storage.certificates == 1 && storage.proof_slots == 72,
+             "retained model counts one shared context and certificate across both domains");
   }
   const auto &selected = RelightHeapSamples[0];
   const auto &captured = RelightHeapSamples[1];
@@ -525,6 +566,9 @@ static void TestSynchronousRelightMemory()
     std::cout << "sync_relight_memory phase=" << names[index] << " live=" << RelightHeapSamples[index].live
               << " peak=" << RelightHeapSamples[index].peak << '\n';
   std::cout << "sync_relight_memory retained=" << retained << " after_world_retirement=0\n";
+  std::cout << "sync_relight_retained fields=" << storage.fields << " padded=" << storage.padded_volumes
+            << " proof_slots=" << storage.proof_slots << " contexts=" << storage.contexts
+            << " certificates=" << storage.certificates << " bytes=" << storage.owned.requested << '\n';
 
   RelightHeapSampleCount = 0;
   size_t frontier_peak = 0, frontier_outputs = 0;

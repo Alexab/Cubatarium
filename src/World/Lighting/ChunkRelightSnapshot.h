@@ -26,6 +26,12 @@ class UBlockWorld;
 
 struct RelightJobSpec
 {
+  void AddBackingStorage(StlSourceStorage &out) const noexcept
+  {
+    out.VectorBacking(block_positions);
+    out.VectorBacking(known_air_output_sections);
+    out.VectorBacking(light_sample_output_sections);
+  }
   std::vector<glm::ivec3> block_positions;
   int min_world_y{0};
   int max_world_y{319};
@@ -97,6 +103,14 @@ struct RelightFloodWork
 
 struct RelightComputeResult
 {
+  void AddBackingStorage(StlSourceStorage &out) const noexcept
+  {
+    out.Text(transport_fallback_reason);
+    out.VectorBacking(read_set);
+    retry_spec.AddBackingStorage(out);
+    out.VectorBacking(chunks);
+    out.VectorBacking(source_block_positions);
+  }
   enum class Transport { Cpu, Gpu, CpuFallback };
   Transport transport{Transport::Cpu};
   GpuLightTransportWork transport_work;
@@ -145,6 +159,9 @@ public:
   /// Failure leaves scratch seeds intact and runs the normal CPU flood.
   RelightComputeResult Compute(const UBlockRegistry &registry,
                               GpuLightTransportExecutor gpu = nullptr);
+  // Backing owned by this snapshot at the sampling point. Catalog payload is
+  // shared with other engine roots and counted by the catalog census.
+  NameStorageEnvelope InspectBackingStorage() const noexcept;
   void SetInputCatalog(std::shared_ptr<const BlockDefinitionCatalog> catalog)
   {
     InputCatalog = std::move(catalog);

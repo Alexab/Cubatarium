@@ -31,6 +31,16 @@ public:
   {
     Add(NameStorageBufferRequest(count, width, bytes));
   }
+  template<class Vector> void VectorBacking(const Vector &vector) noexcept
+  {
+    Buffer(vector.capacity(), sizeof(typename Vector::value_type));
+  }
+  template<class T> void SharedObject() noexcept
+  {
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+    Add(sizeof(std::_Ref_count_obj2<T>));
+#endif
+  }
 
   template<class String> void Text(const String &text) noexcept
   {
@@ -46,15 +56,13 @@ public:
     using Value = typename Table::value_type;
     static_assert(std::is_same_v<typename Table::allocator_type, std::allocator<Value>>);
     using Node = std::_List_node<Value, void *>;
-    static_assert(sizeof(Node) < 4096);
-    Add(sizeof(Node)); // sentinel
-    if (table.size() > SIZE_MAX / sizeof(Node))
-    {
-      bytes.overflow = true;
-      bytes.supported = false;
-    }
+    // Every node, including the sentinel, has its own allocator request.
+    const size_t node_request = NameStorageBufferRequest(1, sizeof(Node), bytes);
+    Add(node_request);
+    if (table.size() > SIZE_MAX / node_request)
+      Add(SIZE_MAX);
     else
-      Add(table.size() * sizeof(Node));
+      Add(table.size() * node_request);
     Buffer(table.bucket_count(), 2 * sizeof(void *));
 #else
     (void)table;

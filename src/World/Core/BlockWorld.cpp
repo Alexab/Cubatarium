@@ -1,5 +1,6 @@
 #include "World/Core/BlockWorld.h"
 #include "Blocks/BlockDefinitionStorage.h"
+#include "Core/Memory/RootStorageSource.h"
 #include "World/Chunks/ChunkBuffer.h"
 #include "World/Lighting/RelightInputValidation.h"
 #include "World/Math/FluidCellState.h"
@@ -162,6 +163,90 @@ int UBlockWorld::RecordLightCalculation(
     recorded += any;
   }
   return recorded;
+}
+
+RetainedRelightStorage UBlockWorld::InspectRetainedRelightStorage() const
+{
+  RetainedRelightStorage out;
+  StlSourceStorage total, contexts, certificates, memo, fields, padded;
+  std::unordered_set<const RelightComputeResult *> seen_contexts;
+  std::unordered_set<const RelightContentCertificate *> seen_certificates;
+  std::unordered_set<const SectionLightVolume *> seen_volumes;
+
+  const auto visit = [&](const SectionLightField &field)
+  {
+    ++out.fields;
+    if (field.PaddedLight && seen_volumes.insert(field.PaddedLight.get()).second)
+    {
+      ++out.padded_volumes;
+      padded.SharedObject<SectionLightVolume>();
+    }
+    for (const auto &proof : field.LightProofs)
+    {
+      if (!proof.input)
+        continue;
+      ++out.proof_slots;
+      if (!seen_contexts.insert(proof.input.get()).second)
+        continue;
+      ++out.contexts;
+      contexts.SharedObject<RelightComputeResult>();
+      proof.input->AddBackingStorage(contexts);
+      if (const auto &certificate = proof.input->content_certificate;
+          certificate && seen_certificates.insert(certificate.get()).second)
+      {
+        ++out.certificates;
+        certificate->AddStorage(certificates);
+      }
+    }
+  };
+  const auto visit_owner = [&](const auto &field)
+  {
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+    using Control = std::_Ref_count_obj2<SectionLightField>;
+    const auto words = RootOwnerWords(field);
+    const auto *owner = reinterpret_cast<const std::_Ref_count_base *>(words[1]);
+    if (owner && typeid(*owner) == typeid(Control) &&
+        std::addressof(static_cast<const Control *>(owner)->_Storage._Value) == field.get())
+      fields.Add(sizeof(Control));
+    else
+      fields.bytes.supported = false;
+#endif
+    visit(*field);
+  };
+  // A resident UChunk aliases the same field as LightFields. Recycled chunks
+  // have already left that map and can still own their padded storage.
+  for (const auto &entry : Chunks.LightFields)
+    visit_owner(entry.second);
+  for (const auto &chunk : Chunks.FreeList)
+    visit_owner(chunk->Light.field);
+
+  memo.Hash(LightInputMemo.entries);
+  memo.Text(LightInputMemo.folder);
+  out.memo_entries = LightInputMemo.entries.size();
+  for (const auto &[context, entry] : LightInputMemo.entries)
+  {
+    if (seen_contexts.count(context))
+      continue;
+    ++out.memo_only_contexts;
+    if (entry.input.expired())
+      ++out.expired_contexts;
+    // The memo holds a weak owner. A live payload reached only from this
+    // entry belongs to another owner. The coallocated shell remains here.
+    memo.SharedObject<RelightComputeResult>();
+  }
+  for (const auto *part : {&fields, &padded, &contexts, &certificates, &memo})
+  {
+    total.Add(part->bytes.requested);
+    total.bytes.supported &= part->bytes.supported;
+    total.bytes.overflow |= part->bytes.overflow;
+  }
+  out.owned = total.bytes;
+  out.field_bytes = fields.bytes.requested;
+  out.padded_bytes = padded.bytes.requested;
+  out.context_bytes = contexts.bytes.requested;
+  out.certificate_bytes = certificates.bytes.requested;
+  out.memo_bytes = memo.bytes.requested;
+  return out;
 }
 
 bool UBlockWorld::StoredLightInputsStillMatch(
