@@ -6,6 +6,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <list>
 #include <mutex>
 #include <unordered_map>
 #include <vector>
@@ -15,6 +16,7 @@ namespace cutum
 
 class UBlockRegistry;
 class UBlockWorld;
+class RelightRetryQueue;
 
 struct AsyncRelightEnqueueTimings
 {
@@ -61,6 +63,8 @@ public:
   /// Transfers exact retry obligations once, including jobs cancelled in queue.
   std::vector<RelightJobSpec> TakeDiscardedJobs();
   std::vector<RelightJobSpec> TakeOverflowJobs();
+  void TransferDiscardedJobs(RelightRetryQueue &destination);
+  void TransferOverflowJobs(RelightRetryQueue &destination);
   /// Source block positions from jobs discarded by CancelPending / late epoch.
   std::vector<glm::ivec3> TakeDiscardedSourcePositions();
   uint64_t GetDiscardedLateCount() const
@@ -89,8 +93,9 @@ public:
 
 private:
   friend struct AsyncRelightLifecycleTestAccess;
-  void NoteCompletedOverflow(RelightComputeResult &&dropped);
-  // Both owner and overflow mutexes must be held.
+  void RegisterJob(RelightJobSpec spec, uint64_t submit_epoch, int64_t submitted_ms);
+  void PublishResult(RelightComputeResult &&result);
+  // InFlightMutex protects both accepted and overflow retry nodes.
   void RecordOverflowLocked(const RelightComputeResult &dropped);
   void ReturnUnsubmittedJob(uint64_t job_id, uint64_t submit_epoch);
 
@@ -100,23 +105,23 @@ private:
   // Completed must outlive Pool (destroy order = reverse declaration).
   UCompletedJobQueue<RelightComputeResult> Completed;
   mutable std::mutex InFlightMutex;
-  /// job_id -> steady ms at submit (value doubles as the watchdog age source).
-  std::unordered_map<uint64_t, int64_t> InFlight;
-  struct RetryObligation
+  struct TrackedJob
   {
     uint64_t epoch;
-    RelightJobSpec spec;
+    int64_t submitted_ms;
+    std::list<RelightJobSpec>::iterator retry;
   };
-  /// Guarded by InFlightMutex; survives until delivery, cancel or overflow.
-  std::unordered_map<uint64_t, RetryObligation> RetryObligations;
+  // The exact retry exists from admission. Splicing allows the worker to
+  // retire a completed victim without asking the allocator for another owner.
+  std::list<RelightJobSpec> RetryObligations;
+  std::unordered_map<uint64_t, TrackedJob> InFlight;
+  std::list<RelightJobSpec> OverflowJobs;
   LightSampleDeliveryBudget SampleDeliveryBudget;
   std::atomic<uint64_t> NextJobId{1};
   std::atomic<uint64_t> Epoch{1};
   std::atomic<uint64_t> DiscardedLate{0};
   mutable std::mutex DiscardedSourcesMutex;
-  std::vector<RelightJobSpec> DiscardedJobs;
-  mutable std::mutex OverflowMutex;
-  std::vector<RelightJobSpec> OverflowJobs;
+  std::list<RelightJobSpec> DiscardedJobs;
   int LastCaptureFullN{0};
   int LastCaptureNeighborLightN{0};
   // Join before destroying any state captured by callbacks.

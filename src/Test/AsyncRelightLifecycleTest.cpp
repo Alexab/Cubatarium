@@ -9,11 +9,15 @@
 #include "World/Lighting/RelightRetryQueue.h"
 #include "Core/Jobs/PipelineAdmission.h"
 #include <chrono>
+#include <cstdio>
 #include <cstdlib>
+#include <exception>
 #include <future>
 #include <iostream>
 #include <fstream>
+#include <optional>
 #include <string_view>
+#include <thread>
 
 namespace cutum
 {
@@ -26,6 +30,7 @@ struct PublicationStorageSamples
   size_t computed_count{}, publish_count{};
 };
 PublicationStorageSamples *PublicationStorage = nullptr;
+std::optional<observation::Scope> *OverflowRefusal = nullptr;
 // The seam controls scheduling only; cancellation and debt delivery are real.
 struct AsyncRelightLifecycleTestAccess
 {
@@ -46,6 +51,15 @@ struct AsyncRelightLifecycleTestAccess
 };
 void CubatariumLogInfo(const char *tag, const std::string &message)
 {
+  if (OverflowRefusal && std::string_view(tag) == "AsyncRelightStorage" &&
+      message.compare(0, sizeof("job=9502 epoch=") - 1, "job=9502 epoch=") == 0)
+  {
+    std::set_terminate([] {
+      std::fputs("relight_worker_overflow unexpected termination during allocation refusal\n", stderr);
+      std::_Exit(17);
+    });
+    OverflowRefusal->emplace(0);
+  }
   if (PublicationStorage && std::string_view(tag) == "AsyncRelightStorage")
   {
     if (message == "computed")
@@ -237,7 +251,101 @@ bool TestWrappedRelightResize(size_t refusal)
   std::cout << "relight_resize_success retry=" << retry.size() << " kept=" << newest.size()
             << " exact=" << valid << " attempts=" << success.attempts
             << " observed_peak=" << success.peak << '\n';
-  return valid && success.attempts == 3;
+  return valid && success.attempts == 2;
+}
+
+bool TestRelightOverflowRefusal(bool precaptured, bool bounded)
+{
+  using namespace cutum;
+  using namespace std::chrono_literals;
+  auto definitions = std::make_shared<UBlockDefinitionStorage>();
+  UBlockRegistry registry(nullptr, definitions);
+  UBlockWorld world;
+  world.SetVerticalProfile({-48, -33, -48});
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  UAsyncRelightBuilder builder(1);
+  builder.SetCompletedCapacity(bounded ? 1 : 0);
+  RelightJobSpec first;
+  first.job_id = 9501;
+  first.block_positions = {{4, -40, 4}};
+  first.min_world_y = -48;
+  first.max_world_y = -33;
+  first.column_center_only = true;
+  first.include_known_air_outputs = true;
+  first.known_air_output_sections = {{0, -3, 0}};
+  auto second = first;
+  second.job_id = 9502;
+  second.block_positions = {{5, -40, 4}};
+  const auto submit = [&](const RelightJobSpec &spec) {
+    if (precaptured)
+      builder.Enqueue(UChunkRelightSnapshot::Capture(world, spec), registry);
+    else
+      builder.EnqueueJob(world, spec, registry);
+    return builder.WaitIdleFor(5s);
+  };
+  if (!submit(first) || builder.GetCompletedSize() != 1 || !builder.HasInFlightJob(first.job_id))
+    return false;
+
+  std::optional<observation::Scope> refusal;
+  OverflowRefusal = &refusal;
+  if (!submit(second))
+    builder.WaitIdle();
+  OverflowRefusal = nullptr;
+  const auto publication = observation::Snapshot();
+  const bool armed = refusal.has_value();
+  refusal.reset();
+  const auto &kept_spec = bounded ? second : first;
+  const auto &retry_spec = bounded ? first : second;
+  const size_t publish_refusals = bounded ? 0 : 1;
+  const bool published = armed && publication.attempts == publish_refusals &&
+      publication.refusals == publish_refusals && !builder.HasInFlightJob(retry_spec.job_id) &&
+      builder.HasInFlightJob(kept_spec.job_id) && builder.GetCompletedSize() == 1 &&
+      builder.GetCompletedDiscardedOverflow() == (bounded ? 1u : 0u);
+  const auto kept = builder.DrainCompleted(1);
+  if (!published || kept.size() != 1 || !SameRequest(kept.front().retry_spec, kept_spec) ||
+      !builder.HasPendingWork() || builder.GetInFlightCount() != 0)
+    return false;
+
+  observation::Counts transfer;
+  bool retry_retained = false;
+  {
+    observation::Scope fail(0);
+    retry_retained = builder.TakeOverflowJobs().empty() && builder.HasPendingWork();
+    transfer = observation::Snapshot();
+  }
+  // World cancellation and re-admission of a reused ID cannot consume the
+  // older overflow record before it is delivered to the retry consumer.
+  builder.CancelPending();
+  const auto cancelled = builder.TakeDiscardedJobs();
+  const bool submitted_again = submit(retry_spec);
+  RelightRetryQueue deferred;
+  observation::Counts handoff;
+  {
+    observation::Scope fail(0);
+    builder.TransferOverflowJobs(deferred);
+    handoff = observation::Snapshot();
+  }
+  const bool one_retry = deferred.Size() == 1;
+  bool exact_retry = false;
+  deferred.Drain(1, [&](const RelightJobSpec &retry) {
+    exact_retry = SameRequest(retry, retry_spec);
+    return true;
+  });
+  const auto successor = builder.DrainCompleted(1);
+  const bool exact = submitted_again && cancelled.empty() && one_retry && exact_retry &&
+      deferred.Empty() && successor.size() == 1 &&
+      SameRequest(successor.front().retry_spec, retry_spec) && successor.front().inputs_complete &&
+      ValidateRelightInputs(successor.front(), world,
+          registry.GetDefinitionsCatalogSnapshot(), true) == RelightInputValidation::Current &&
+      !successor.front().chunks.empty() && !builder.HasPendingWork();
+  std::cout << "relight_worker_overflow path=" << (precaptured ? "precaptured" : "world")
+            << " bounded=" << bounded << " armed=" << armed
+            << " publication_attempts=" << publication.attempts
+            << " publication_refusals=" << publication.refusals
+            << " transfer_refusals=" << transfer.refusals << " retry_retained=" << retry_retained
+            << " handoff_attempts=" << handoff.attempts << " exact=" << exact << '\n';
+  return exact && retry_retained && transfer.refusals == 1 && transfer.live == 0 &&
+      handoff.attempts == 0;
 }
 }
 
@@ -262,8 +370,16 @@ int main(int argc,char **argv)
     _putenv_s("CUBATARIUM_RELIGHT_AUDIT", "0");
     const bool ring = TestWrappedRelightResize(0);
     const bool evicted = TestWrappedRelightResize(1);
-    const bool retry = TestWrappedRelightResize(2);
-    return ring && evicted && retry ? 0 : 1;
+    return ring && evicted ? 0 : 1;
+  }
+  if (argc == 2 && std::string_view(argv[1]) == "--overflow-refusal")
+  {
+    _putenv_s("CUBATARIUM_RELIGHT_AUDIT", "0");
+    _putenv_s("CUBATARIUM_ASYNC_RELIGHT_STORAGE_DIAGNOSTICS", "1");
+    const bool captured = TestRelightOverflowRefusal(true, true);
+    const bool world = TestRelightOverflowRefusal(false, true);
+    const bool lossless = TestRelightOverflowRefusal(false, false);
+    return captured && world && lossless ? 0 : 1;
   }
   _putenv_s("CUBATARIUM_RELIGHT_AUDIT", "1");
   if(argc==3 && std::string(argv[1])=="--catalog-queue-owners")return TestCatalogRelightQueueOwners(argv[2]);
@@ -355,11 +471,23 @@ int main(int argc,char **argv)
   spec.job_id = 9103;
   builder.EnqueueJob(world, spec, registry);
   if (!builder.WaitIdleFor(5s) || builder.GetCompletedSize() != 1) return 2;
-  builder.CancelPending();
-  recovered = builder.TakeDiscardedJobs();
-  if (recovered.size() != 1 || !SameRequest(recovered.front(), spec) ||
+  observation::Counts cancel_handoff;
+  {
+    observation::Scope fail(0);
+    builder.CancelPending();
+    builder.TransferDiscardedJobs(deferred);
+    cancel_handoff = observation::Snapshot();
+  }
+  const bool one_cancelled = deferred.Size() == 1;
+  bool exact_cancelled = false;
+  deferred.Drain(1, [&](const RelightJobSpec &retry) {
+    exact_cancelled = SameRequest(retry, spec);
+    return true;
+  });
+  if (!one_cancelled || !exact_cancelled || !deferred.Empty() || cancel_handoff.attempts != 0 ||
       !builder.DrainCompleted(8).empty() ||
       !builder.TakeDiscardedJobs().empty()) return 1;
+  std::cout << "relight_cancel_handoff ready_retired=1 exact=1 allocation_attempts=0 PASS\n";
 
   builder.SetCompletedCapacity(1);
   spec.job_id = 9104;
@@ -376,41 +504,48 @@ int main(int argc,char **argv)
   recovered = builder.TakeDiscardedJobs();
   if (recovered.size() != 1 || !SameRequest(recovered.front(), second)) return 1;
 
-  // Pause the actual worker between dispatch and Compute using its audit hook.
-  // The successor deliberately reuses the ID across epochs (ABA control).
-  builder.SetCompletedCapacity(8);
+  // Pause the old worker while its same-ID successor fills the current ring.
+  UAsyncRelightBuilder overlapping(2);
+  overlapping.SetCompletedCapacity(1);
   std::promise<void> running_entered, running_release;
   auto running_started = running_entered.get_future();
   RunningEntered = &running_entered;
   RunningRelease = running_release.get_future().share();
   spec.job_id = 9106;
-  builder.EnqueueJob(world, spec, registry);
+  overlapping.EnqueueJob(world, spec, registry);
   if (running_started.wait_for(5s) != std::future_status::ready)
   {
     running_release.set_value();
-    builder.WaitIdleFor(5s);
+    overlapping.WaitIdleFor(5s);
     return 2;
   }
-  builder.CancelPending();
-  recovered = builder.TakeDiscardedJobs();
+  overlapping.CancelPending();
+  recovered = overlapping.TakeDiscardedJobs();
   const bool exact_running = recovered.size() == 1 &&
                              SameRequest(recovered.front(), spec);
   // The claimed audit hook does not block the successor.
-  builder.EnqueueJob(world, spec, registry);
+  overlapping.EnqueueJob(world, spec, registry);
+  const auto ready_deadline = std::chrono::steady_clock::now() + 5s;
+  while (overlapping.GetCompletedSize() == 0 && std::chrono::steady_clock::now() < ready_deadline)
+    std::this_thread::yield();
+  const bool successor_ready = overlapping.GetCompletedSize() == 1;
   running_release.set_value();
-  if (!builder.WaitIdleFor(5s)) return 2;
+  if (!overlapping.WaitIdleFor(5s)) return 2;
   RunningEntered = nullptr;
   RunningRelease = {};
-  const bool successor_tracked = builder.HasInFlightJob(spec.job_id);
-  results = builder.DrainCompleted(8);
-  if (!exact_running || !successor_tracked || results.size() != 1 ||
-      results.front().submitEpoch != builder.SubmitEpoch() ||
+  const bool successor_tracked = overlapping.HasInFlightJob(spec.job_id);
+  results = overlapping.DrainCompleted(8);
+  if (!exact_running || !successor_ready || !successor_tracked || results.size() != 1 ||
+      results.front().submitEpoch != overlapping.SubmitEpoch() ||
       !SameRequest(results.front().retry_spec, spec) ||
-      !builder.TakeDiscardedJobs().empty() || builder.HasPendingWork())
+      overlapping.GetCompletedDiscardedOverflow() != 0 || overlapping.GetDiscardedLateCount() != 1 ||
+      !overlapping.TakeDiscardedJobs().empty() || !overlapping.TakeOverflowJobs().empty() ||
+      overlapping.HasPendingWork())
   {
     std::cerr << "FAIL: late completion duplicated debt or retired successor\n";
     return 1;
   }
+  std::cout << "relight_late_publication ready_successor=1 stale_retired=1 overflow=0 PASS\n";
   deferred.Append({spec, second});
   deferred.Drain(1, [](const RelightJobSpec &) { return true; });
   if (deferred.Size() != 1) return 1;

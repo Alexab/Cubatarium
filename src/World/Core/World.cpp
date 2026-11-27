@@ -9714,8 +9714,8 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
   TraceRelightWatchdog();
   const auto t0 = std::chrono::high_resolution_clock::now();
   int applied = 0;
-  DeferredRelightRetries.Append(AsyncRelight->TakeOverflowJobs());
-  DeferredRelightRetries.Append(AsyncRelight->TakeDiscardedJobs());
+  AsyncRelight->TransferOverflowJobs(DeferredRelightRetries);
+  AsyncRelight->TransferDiscardedJobs(DeferredRelightRetries);
   if (!LightingPipeline || LightingPipeline->RequiresLitGate())
   {
     const int free_slots = std::max(
@@ -10779,7 +10779,7 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
   }
   PhysicsTelemetryData.RelightDiscardedLate =
       AsyncRelight->GetDiscardedLateCount();
-  DeferredRelightRetries.Append(AsyncRelight->TakeDiscardedJobs());
+  AsyncRelight->TransferDiscardedJobs(DeferredRelightRetries);
   return applied;
 }
 
@@ -11517,8 +11517,8 @@ void UWorld::CancelAsyncRelightWork()
   AsyncRelight->CancelPending();
   AsyncRelightColumnsInFlight.clear();
   // Preserve exact requests without starting workers during quiesce.
-  DeferredRelightRetries.Append(AsyncRelight->TakeDiscardedJobs());
-  DeferredRelightRetries.Append(AsyncRelight->TakeOverflowJobs());
+  AsyncRelight->TransferDiscardedJobs(DeferredRelightRetries);
+  AsyncRelight->TransferOverflowJobs(DeferredRelightRetries);
 }
 
 void UWorld::QuiesceBackgroundWork(

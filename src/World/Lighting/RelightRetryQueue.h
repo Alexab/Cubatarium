@@ -1,7 +1,7 @@
 #pragma once
 
 #include "World/Lighting/ChunkRelightSnapshot.h"
-#include <deque>
+#include <list>
 
 namespace cutum
 {
@@ -12,6 +12,10 @@ public:
   void Append(std::vector<RelightJobSpec> jobs)
   {
     for (auto &job : jobs) Jobs.push_back(std::move(job));
+  }
+  void Append(std::list<RelightJobSpec> &jobs) noexcept
+  {
+    Jobs.splice(Jobs.end(), jobs);
   }
   void Suspend() { Suspended = true; }
   void Resume() { Suspended = false; }
@@ -31,6 +35,6 @@ public:
   }
 private:
   bool Suspended{false};
-  std::deque<RelightJobSpec> Jobs;
+  std::list<RelightJobSpec> Jobs;
 };
 }

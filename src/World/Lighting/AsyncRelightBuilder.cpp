@@ -6,6 +6,7 @@
 #include "Core/Jobs/PipelineAdmission.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/RuntimeTuning.h"
+#include "World/Lighting/RelightRetryQueue.h"
 #include "World/Streaming/DependencyStampBuilder.h"
 #include "App/Platform/Log.h"
 #include <algorithm>
@@ -13,6 +14,7 @@
 #include <cstdlib>
 #include <memory>
 #include <mutex>
+#include <new>
 #include <optional>
 #include <thread>
 #include <type_traits>
@@ -66,6 +68,24 @@ void ReleaseRelightSnapshot(std::optional<UChunkRelightSnapshot> &snapshot,
                        " result_bytes=" + std::to_string(output.bytes.requested) +
                        " supported=" + std::to_string(captured.supported && output.bytes.supported));
 }
+
+std::vector<RelightJobSpec> TakeRetrySpecs(std::list<RelightJobSpec> &source)
+{
+  static_assert(std::is_nothrow_move_constructible_v<RelightJobSpec>);
+  std::vector<RelightJobSpec> out;
+  try
+  {
+    out.reserve(source.size());
+  }
+  catch (const std::bad_alloc &)
+  {
+    return {};
+  }
+  for (auto &spec : source)
+    out.push_back(std::move(spec));
+  source.clear();
+  return out;
+}
 } // namespace
 
 UAsyncRelightBuilder::UAsyncRelightBuilder(std::size_t thread_count)
@@ -100,14 +120,11 @@ void UAsyncRelightBuilder::Enqueue(UChunkRelightSnapshot snapshot,
   work_token.domain = WorkDomain::Relight;
   work_token.generation = job_id;
   snapshot.SetSubmitContext(work_token, snapshot.GetDependencyStamp());
-  {
-    std::lock_guard<std::mutex> lock(InFlightMutex);
-    InFlight[job_id] = std::chrono::duration_cast<std::chrono::milliseconds>(
-        std::chrono::steady_clock::now().time_since_epoch()).count();
-    auto retry = snapshot.GetJobSpec();
-    retry.job_id = job_id;
-    RetryObligations[job_id] = {submit_epoch, std::move(retry)};
-  }
+  auto retry = snapshot.GetJobSpec();
+  retry.job_id = job_id;
+  RegisterJob(std::move(retry), submit_epoch,
+      std::chrono::duration_cast<std::chrono::milliseconds>(
+          std::chrono::steady_clock::now().time_since_epoch()).count());
 
   snapshot.SetInputCatalog(registry.GetDefinitionsCatalogSnapshot());
 
@@ -121,11 +138,7 @@ void UAsyncRelightBuilder::Enqueue(UChunkRelightSnapshot snapshot,
                  result.job_id = job_id;
                  result.submitEpoch = submit_epoch;
                  ReleaseRelightSnapshot(snapshot, result);
-                 RelightComputeResult dropped;
-                 if (Completed.PushDropOldest(std::move(result), &dropped))
-                 {
-                   NoteCompletedOverflow(std::move(dropped));
-                 }
+                 PublishResult(std::move(result));
                }))
     ReturnUnsubmittedJob(job_id, submit_epoch);
 }
@@ -223,13 +236,9 @@ AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueJob(
             " draw_gate=" + std::to_string(spec.visible_draw_gate_repair));
   }
 
-  {
-    std::lock_guard<std::mutex> lock(InFlightMutex);
-    InFlight[job_id] = std::chrono::duration_cast<std::chrono::milliseconds>(
-                           capture_started.time_since_epoch())
-                           .count();
-    RetryObligations[job_id] = {submit_epoch, spec};
-  }
+  RegisterJob(std::move(spec), submit_epoch,
+      std::chrono::duration_cast<std::chrono::milliseconds>(
+          capture_started.time_since_epoch()).count());
 
   snapshot.SetInputCatalog(registry.GetDefinitionsCatalogSnapshot());
 
@@ -301,11 +310,7 @@ AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueJob(
                 break;
             }
         }
-        RelightComputeResult dropped;
-        if (Completed.PushDropOldest(std::move(result), &dropped))
-        {
-          NoteCompletedOverflow(std::move(dropped));
-        }
+        PublishResult(std::move(result));
       }))
     ReturnUnsubmittedJob(job_id, submit_epoch);
   const auto submit_complete = std::chrono::steady_clock::now();
@@ -320,16 +325,41 @@ AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueJob(
   return timings;
 }
 
+void UAsyncRelightBuilder::RegisterJob(RelightJobSpec spec, uint64_t submit_epoch,
+                                      int64_t submitted_ms)
+{
+  std::lock_guard<std::mutex> lock(InFlightMutex);
+  const uint64_t job_id = spec.job_id;
+  const auto existing = InFlight.find(job_id);
+  if (existing != InFlight.end())
+  {
+    *existing->second.retry = std::move(spec);
+    existing->second.epoch = submit_epoch;
+    existing->second.submitted_ms = submitted_ms;
+    return;
+  }
+  RetryObligations.push_back(std::move(spec));
+  const auto retry = std::prev(RetryObligations.end());
+  try
+  {
+    InFlight.emplace(job_id, TrackedJob{submit_epoch, submitted_ms, retry});
+  }
+  catch (...)
+  {
+    RetryObligations.erase(retry);
+    throw;
+  }
+}
+
 void UAsyncRelightBuilder::ReturnUnsubmittedJob(uint64_t job_id, uint64_t submit_epoch)
 {
   std::lock_guard<std::mutex> owner_lock(InFlightMutex);
-  const auto pending = RetryObligations.find(job_id);
-  if (pending == RetryObligations.end() || pending->second.epoch != submit_epoch)
+  const auto pending = InFlight.find(job_id);
+  if (pending == InFlight.end() || pending->second.epoch != submit_epoch)
     return; // Cancellation already transferred this exact submission.
   std::lock_guard<std::mutex> debt_lock(DiscardedSourcesMutex);
-  DiscardedJobs.push_back(std::move(pending->second.spec));
-  RetryObligations.erase(pending);
-  InFlight.erase(job_id);
+  DiscardedJobs.splice(DiscardedJobs.end(), RetryObligations, pending->second.retry);
+  InFlight.erase(pending);
 }
 
 std::vector<RelightComputeResult>
@@ -341,15 +371,15 @@ UAsyncRelightBuilder::DrainCompleted(int max_per_frame)
   {
     return {};
   }
-  std::vector<RelightComputeResult> drained =
-      Completed.DrainUpTo(static_cast<std::size_t>(max_per_frame));
-  const uint64_t current_epoch = Epoch.load(std::memory_order_acquire);
   // The queue reserves this batch before removing any entry. Reuse it so a
   // second allocation cannot lose delivery after the entries leave the ring.
   static_assert(std::is_nothrow_move_assignable_v<RelightComputeResult>);
-  auto kept_end = drained.end();
+  std::vector<RelightComputeResult> drained;
+  std::vector<RelightComputeResult>::iterator kept_end;
   {
     std::lock_guard<std::mutex> lock(InFlightMutex);
+    drained = Completed.DrainUpTo(static_cast<std::size_t>(max_per_frame));
+    const uint64_t current_epoch = Epoch.load(std::memory_order_acquire);
     kept_end = std::remove_if(drained.begin(), drained.end(), [&](const RelightComputeResult &result)
     {
       if (result.submitEpoch != current_epoch)
@@ -360,17 +390,17 @@ UAsyncRelightBuilder::DrainCompleted(int max_per_frame)
         return true;
       }
       const auto submitted = InFlight.find(result.job_id);
-      if (submitted != InFlight.end() && result.inputs_complete &&
-          !result.chunks.empty())
+      if (submitted != InFlight.end() && submitted->second.epoch == result.submitEpoch)
       {
-        const double now_ms =
-            std::chrono::duration<double, std::milli>(
-                std::chrono::steady_clock::now().time_since_epoch())
-                .count();
-        SampleDeliveryBudget.Observe(now_ms, now_ms - submitted->second);
+        if (result.inputs_complete && !result.chunks.empty())
+        {
+          const double now_ms = std::chrono::duration<double, std::milli>(
+              std::chrono::steady_clock::now().time_since_epoch()).count();
+          SampleDeliveryBudget.Observe(now_ms, now_ms - submitted->second.submitted_ms);
+        }
+        RetryObligations.erase(submitted->second.retry);
+        InFlight.erase(submitted);
       }
-      InFlight.erase(result.job_id);
-      RetryObligations.erase(result.job_id);
       return false;
     });
   }
@@ -385,13 +415,11 @@ bool UAsyncRelightBuilder::HasPendingWork() const
     return true;
   }
   std::lock_guard<std::mutex> lock(InFlightMutex);
-  if (!InFlight.empty()) return true;
+  if (!InFlight.empty() || !OverflowJobs.empty()) return true;
   // Admission refusal has no executable owner, but its undelivered exact
   // request must still prevent a false quiescent/readiness observation.
   std::lock_guard<std::mutex> discarded_lock(DiscardedSourcesMutex);
-  if (!DiscardedJobs.empty()) return true;
-  std::lock_guard<std::mutex> overflow_lock(OverflowMutex);
-  return !OverflowJobs.empty();
+  return !DiscardedJobs.empty();
 }
 
 double UAsyncRelightBuilder::GetLightSampleHorizonSeconds() const
@@ -426,7 +454,7 @@ double UAsyncRelightBuilder::GetOldestInFlightAgeMs() const
   int64_t oldest = now_ms;
   for (const auto &entry : InFlight)
   {
-    oldest = std::min(oldest, entry.second);
+    oldest = std::min(oldest, entry.second.submitted_ms);
   }
   return static_cast<double>(now_ms - oldest);
 }
@@ -440,25 +468,20 @@ bool UAsyncRelightBuilder::WaitIdleFor(const std::chrono::milliseconds timeout)
 
 void UAsyncRelightBuilder::CancelPending()
 {
+  std::lock_guard<std::mutex> lock(InFlightMutex);
   SampleDeliveryBudget.Reset();
   Epoch.fetch_add(1, std::memory_order_acq_rel);
   Pool.CancelPendingJobs();
   {
-    std::lock_guard<std::mutex> lock(InFlightMutex);
     std::lock_guard<std::mutex> src_lock(DiscardedSourcesMutex);
-    for (auto &entry : RetryObligations)
-      DiscardedJobs.push_back(std::move(entry.second.spec));
-    RetryObligations.clear();
+    DiscardedJobs.splice(DiscardedJobs.end(), RetryObligations);
     InFlight.clear();
   }
   const uint64_t current_epoch = Epoch.load(std::memory_order_acquire);
-  for (RelightComputeResult &result : Completed.DrainAll())
-  {
-    if (result.submitEpoch != current_epoch)
-    {
-      DiscardedLate.fetch_add(1, std::memory_order_relaxed);
-    }
-  }
+  const std::size_t removed = Completed.EraseIf([&](const RelightComputeResult &result) {
+    return result.submitEpoch != current_epoch;
+  });
+  DiscardedLate.fetch_add(removed, std::memory_order_relaxed);
 }
 
 std::vector<glm::ivec3> UAsyncRelightBuilder::TakeDiscardedSourcePositions()
@@ -472,39 +495,53 @@ std::vector<glm::ivec3> UAsyncRelightBuilder::TakeDiscardedSourcePositions()
 std::vector<RelightJobSpec> UAsyncRelightBuilder::TakeDiscardedJobs()
 {
   std::lock_guard<std::mutex> lock(DiscardedSourcesMutex);
-  std::vector<RelightJobSpec> out;
-  out.swap(DiscardedJobs);
-  return out;
+  return TakeRetrySpecs(DiscardedJobs);
 }
 
-void UAsyncRelightBuilder::NoteCompletedOverflow(RelightComputeResult &&dropped)
+void UAsyncRelightBuilder::PublishResult(RelightComputeResult &&result)
 {
+  static_assert(std::is_nothrow_move_constructible_v<RelightComputeResult>);
+  static_assert(std::is_nothrow_move_assignable_v<RelightComputeResult>);
+  RelightComputeResult dropped;
   std::lock_guard<std::mutex> lock(InFlightMutex);
-  std::lock_guard<std::mutex> olock(OverflowMutex);
-  RecordOverflowLocked(dropped);
+  if (result.submitEpoch != Epoch.load(std::memory_order_acquire))
+  {
+    // A cancelled result cannot displace an accepted result in a newer epoch.
+    DiscardedLate.fetch_add(1, std::memory_order_relaxed);
+    return;
+  }
+  bool overflow = false;
+  try
+  {
+    overflow = Completed.PushDropOldest(std::move(result), &dropped);
+  }
+  catch (const std::bad_alloc &)
+  {
+    // A lossless ring that cannot grow keeps its ready results. The incoming
+    // result still owns its admission record and can transfer it to retry.
+    RecordOverflowLocked(result);
+    return;
+  }
+  if (overflow)
+    RecordOverflowLocked(dropped);
 }
 
 void UAsyncRelightBuilder::SetCompletedCapacity(std::size_t cap)
 {
   std::lock_guard<std::mutex> lock(InFlightMutex);
-  std::lock_guard<std::mutex> olock(OverflowMutex);
-  const auto evicted = Completed.SetCapacity(cap, [&](std::size_t count, const auto &) {
-    if (count)
-      OverflowJobs.reserve(OverflowJobs.size() + count);
-  });
+  const auto evicted = Completed.SetCapacity(cap);
   for (const auto &dropped : evicted)
     RecordOverflowLocked(dropped);
 }
 
 void UAsyncRelightBuilder::RecordOverflowLocked(const RelightComputeResult &dropped)
 {
-  const auto found = RetryObligations.find(dropped.job_id);
-  if (found == RetryObligations.end() ||
+  const auto found = InFlight.find(dropped.job_id);
+  if (found == InFlight.end() ||
       found->second.epoch != dropped.submitEpoch)
     return; // Already transferred by cancel, or belongs to an older epoch.
-  OverflowJobs.push_back(std::move(found->second.spec));
-  RetryObligations.erase(found);
-  InFlight.erase(dropped.job_id);
+  OverflowJobs.splice(OverflowJobs.end(), RetryObligations, found->second.retry);
+  InFlight.erase(found);
 }
 
 std::vector<glm::ivec3> UAsyncRelightBuilder::TakeOverflowSourcePositions()
@@ -517,10 +554,20 @@ std::vector<glm::ivec3> UAsyncRelightBuilder::TakeOverflowSourcePositions()
 
 std::vector<RelightJobSpec> UAsyncRelightBuilder::TakeOverflowJobs()
 {
-  std::lock_guard<std::mutex> lock(OverflowMutex);
-  std::vector<RelightJobSpec> out;
-  out.swap(OverflowJobs);
-  return out;
+  std::lock_guard<std::mutex> lock(InFlightMutex);
+  return TakeRetrySpecs(OverflowJobs);
+}
+
+void UAsyncRelightBuilder::TransferDiscardedJobs(RelightRetryQueue &destination)
+{
+  std::lock_guard<std::mutex> lock(DiscardedSourcesMutex);
+  destination.Append(DiscardedJobs);
+}
+
+void UAsyncRelightBuilder::TransferOverflowJobs(RelightRetryQueue &destination)
+{
+  std::lock_guard<std::mutex> lock(InFlightMutex);
+  destination.Append(OverflowJobs);
 }
 
 } // namespace cutum
