@@ -158,6 +158,15 @@ private:
   bool InitChunkScheduler(UWorld &world);
   void RetryChunkSchedulerReplacement(UWorld &world);
   void QueueTerrainPhysicsSeed(glm::ivec3 section);
+  struct TerrainPhysicsSeedPass
+  {
+    int Sections;
+    ChunkPhysicsSeedBudgets Budgets;
+    std::chrono::high_resolution_clock::time_point Deadline;
+  };
+  void DrainTerrainPhysicsSeeds(UWorld &world, glm::ivec3 focus, int focus_radius,
+                                const TerrainPhysicsSeedPass &near_pass,
+                                const TerrainPhysicsSeedPass &far_pass);
   void PublishFluidSealMutations(UWorld &world,
                                  std::vector<glm::ivec3> changed_chunks,
                                  bool near_column);
@@ -179,6 +188,7 @@ private:
   std::list<DeferredPhysicsSeed> DeferredPhysicsSeedQueue;
   std::unordered_map<glm::ivec3, std::list<DeferredPhysicsSeed>::iterator, IVec3Hash>
       DeferredPhysicsSeedBySection;
+  bool GiveFarPhysicsSeedTurn{false};
   std::deque<glm::ivec3> DeferredShoreSealQueue;
   /// Dedupe for DeferredShoreSealQueue: without it, every commit's neighbor
   /// re-seal (W5.1) multiplies the queue by ~5 during bulk world load and

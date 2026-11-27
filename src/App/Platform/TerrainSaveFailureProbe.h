@@ -1287,6 +1287,271 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
               "fluid retry preserves the unserved suffix when its queue refills");
     });
     RunTerrainProbePhase([&] {
+      struct RestoreDeadline
+      {
+        UFrameDeadline saved = UFrameDeadline::Get();
+        ~RestoreDeadline() { UFrameDeadline::Get() = saved; }
+      } restore;
+
+      enum class SeedCase { Repeat, Unload, FixedOrder, Competing };
+      bool all_passed = true;
+      for (const auto mode : {SeedCase::Repeat, SeedCase::Unload, SeedCase::FixedOrder, SeedCase::Competing})
+      {
+        const bool fixed_order = mode == SeedCase::FixedOrder;
+        const bool competing = fixed_order || mode == SeedCase::Competing;
+        auto owner = std::make_unique<UWorld>(nullptr, nullptr);
+        auto &world = *owner;
+        auto defs = std::make_shared<UBlockDefinitionStorage>();
+        BlockDefinition stone, water;
+        stone.Name = "stone";
+        stone.Physics = BlockPhysicsProfile::Solid();
+        water.Name = "water";
+        water.Physics = BlockPhysicsProfile::FromPreset("water");
+        water.Render.Style = BlockRenderStyle::Fluid;
+        water.Render.Transparent = true;
+        defs->ReplaceAll({{8, stone}, {10, water}}, {{"stone", 8}, {"water", 10}});
+        world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, defs);
+        world.BlockWorld.SetFluidDefinitions(defs.get());
+        world.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+        world.AllowProceduralFill = false;
+        ProceduralSettings settings;
+        settings.Generator = ProceduralGenerator::Flat;
+        settings.MinHeight = -48;
+        settings.MaxHeight = -33;
+        settings.FillWater = false;
+        settings.AsyncChunkIo = false;
+        settings.AsyncChunkGeneration = false;
+        settings.AsyncRelight = false;
+        world.SetProceduralSettings(settings);
+        RenderSettings render;
+        render.Lighting = LightingMode::Flat;
+        render.LightingModeExplicit = true;
+        render.AsyncMeshing = false;
+        render.GpuPackedMeshing = false;
+        world.SetRenderSettings(render);
+        world.SetRenderDistanceChunks(1);
+        world.SetSpawnPoint(BlockCenter({8, -40, 8}));
+        world.SetLastMovementFrameMs(1);
+        world.SetPhysicsProfile(PhysicsProfile::Standard);
+        PhysicsFeatureFlags flags;
+        flags.EnableFluids = true;
+        flags.LiquidShadowMode = false;
+        world.SetPhysicsFeatureFlags(flags);
+        auto budgets = world.GetPhysicsBudgets();
+        budgets.LiquidQueueHardLimit = 1;
+        budgets.LiquidQueueSoftLimit = 1;
+        budgets.FluidBlocksPerTickMax = 1;
+        world.SetPhysicsBudgets(budgets);
+
+        const char *name = fixed_order ? "fixed-order" : competing ? "competing" :
+            mode == SeedCase::Repeat ? "repeat" : "unload";
+        const auto folder = root / (std::string("fluid-seed-") + name);
+        fs::create_directories(folder / "chunks");
+        world.SetWorldFolderPath(folder.string());
+        auto &streaming = *world.Streaming;
+        streaming.InitStreamerCallbacks(world);
+        auto &streamer = *streaming.GetStreamer();
+        streamer.SetKeepPrefetchMargin(0);
+        streamer.SetMaxLoadOpsPerFrame(4);
+        streamer.SetMaxUnloadOpsPerFrame(8);
+        auto &chunks = world.BlockWorld.GetChunkManager();
+        const glm::ivec3 first(0, -3, 0), second(2, -3, 0);
+        const glm::ivec3 distant(competing ? -4 : 64, -3, 0);
+        const glm::ivec3 early(7, 8, 1), late(7, 8, 13);
+        const glm::ivec3 step(1, 0, 0);
+        const auto world_cell = [](glm::ivec3 section, glm::ivec3 local)
+        { return section * CHUNK_SIZE + local; };
+        const auto pair = [&](UChunk &frame, glm::ivec3 emitter, bool enabled)
+        {
+          const auto receiver = emitter + step;
+          frame.SetBlockLocal(emitter, enabled ? 10 : 8);
+          if (enabled)
+            frame.SetFluidLocal(emitter, FluidCellState::Source().WithKind(FluidKind::Water));
+          frame.SetBlockLocal(emitter - step, 8);
+          frame.SetBlockLocal(receiver + step, 8);
+          for (const auto wall : {glm::ivec3(0, -1, 0), glm::ivec3(0, 1, 0),
+                                  glm::ivec3(0, 0, -1), glm::ivec3(0, 0, 1)})
+          {
+            frame.SetBlockLocal(emitter + wall, 8);
+            frame.SetBlockLocal(receiver + wall, 8);
+          }
+        };
+        const auto load = [&](const UChunk &frame)
+        {
+          const auto section = frame.GetCoord();
+          const glm::ivec3 ground(section.x, 0, section.z);
+          require(world.GetChunkStorage().SaveChunk(section, frame, folder.string(), *world.BlockRegistry) &&
+                      streamer.EnsureChunkLoaded(ground, true) && chunks.HasDecodedTerrainSlice(section),
+                  "load seed lifecycle fixture through normal disk admission");
+        };
+        const auto find_work = [&](glm::ivec3 section) -> const DeferredPhysicsSeed *
+        {
+          const auto it = streaming.DeferredPhysicsSeedBySection.find(section);
+          return it == streaming.DeferredPhysicsSeedBySection.end() ? nullptr : &*it->second;
+        };
+        const auto frame_tick = [&](bool run_physics)
+        {
+          UFrameDeadline::Get().BeginFrame(5000);
+          world.AdvanceStreamingFrameEpoch();
+          if (competing)
+          {
+            // Exercise the same work drain at the boundary after a healthy
+            // frame grants both lanes their section budgets.
+            if (fixed_order)
+              streaming.GiveFarPhysicsSeedTurn = false;
+            const auto deadline = std::chrono::high_resolution_clock::now() + std::chrono::seconds(1);
+            streaming.DrainTerrainPhysicsSeeds(world, first, world.GetStreamingFocusRadius(),
+                {2, {1, 8}, deadline}, {1, {1, 8}, deadline});
+          }
+          else
+          {
+            world.DrainRelightQueuesBudget(0, 8);
+            auto &mesh = world.GetMeshService();
+            for (const auto section : {first, distant})
+              if (chunks.HasChunk(section) &&
+                  (!mesh.HasDrawableGreedyMesh(section) || mesh.IsChunkMeshDirty(section)))
+                mesh.RebuildChunkImmediate(world.BlockWorld, *world.BlockRegistry, section);
+            streaming.TickAsyncChunkSystems(world);
+          }
+          if (run_physics)
+          {
+            ++world.PhysicsTickCounter;
+            world.BlockPhysicsService->TickBlockPhysics(world);
+            if (!competing)
+              world.ChunkDirtyService->DrainRebuildQueues(world);
+          }
+        };
+        const auto is_wet = [&](glm::ivec3 section, glm::ivec3 emitter)
+        { return world.BlockWorld.GetBlock(world_cell(section, emitter + step)) == 10; };
+
+        if (competing)
+        {
+          std::vector<glm::ivec3> local_emitters;
+          for (int z = 1; z <= 9; z += 2)
+            for (int y = 2; y <= 10; y += 2)
+              local_emitters.push_back({7, y, z});
+          for (const auto section : {first, second})
+          {
+            UChunk frame(section);
+            for (const auto emitter : local_emitters)
+              pair(frame, emitter, true);
+            load(frame);
+          }
+          UChunk far_frame(distant);
+          pair(far_frame, late, true);
+          load(far_frame);
+          int first_frame = 0, second_frame = 0, far_frame_done = 0, near_done = 0;
+          size_t peak_depth = 0;
+          bool far_scanned = false;
+          for (int tick = 1; tick <= 320; ++tick)
+          {
+            frame_tick(true);
+            if (const auto *far_work = find_work(distant))
+              far_scanned |= far_work->Frontier.Cell > 0;
+            peak_depth = std::max(peak_depth, world.BlockPhysicsService->GetFluidQueueStats().Depth);
+            if (first_frame == 0 && is_wet(first, local_emitters.front())) first_frame = tick;
+            if (second_frame == 0 && is_wet(second, local_emitters.front())) second_frame = tick;
+            if (far_frame_done == 0 && is_wet(distant, late)) far_frame_done = tick;
+            if (near_done == 0 && std::all_of(local_emitters.begin(), local_emitters.end(),
+                [&](glm::ivec3 emitter) { return is_wet(first, emitter) && is_wet(second, emitter); }))
+              near_done = tick;
+            if (near_done != 0 && far_frame_done != 0 && streaming.DeferredPhysicsSeedQueue.empty())
+              break;
+          }
+          const bool retired = streaming.DeferredPhysicsSeedQueue.empty() && streaming.DeferredPhysicsSeedBySection.empty();
+          const bool shared_progress = first_frame > 0 && second_frame > 0 && far_frame_done > 0 &&
+              near_done > std::max({first_frame, second_frame, far_frame_done});
+          const auto count_wet = [&](glm::ivec3 section)
+          {
+            return std::count_if(local_emitters.begin(), local_emitters.end(),
+                [&](glm::ivec3 emitter) { return is_wet(section, emitter); });
+          };
+          const auto result_key = fixed_order ? "fluid_seed_fixed_order_control" : "fluid_seed_competing_sections";
+          report[result_key] = {{"near_first_frame", first_frame},
+              {"near_second_frame", second_frame}, {"far_first_frame", far_frame_done},
+              {"near_done_frame", near_done}, {"peak_depth", peak_depth}, {"all_retired", retired},
+              {"far_scanned", far_scanned},
+              {"near_first_wet", count_wet(first)}, {"near_second_wet", count_wet(second)},
+              {"all_progress_before_near_completion", shared_progress}};
+          const bool expected_order = fixed_order ? far_frame_done > near_done : shared_progress;
+          all_passed &= expected_order && near_done > 0 && retired && peak_depth <= 1;
+          continue;
+        }
+
+        UChunk initial(first);
+        pair(initial, early, false);
+        pair(initial, late, true);
+        load(initial);
+        world.ForceEnqueueFluidAt({15, -48, 15});
+        for (int tick = 0; tick < 8 && find_work(first) && find_work(first)->Frontier.Cell == 0; ++tick)
+          frame_tick(false);
+        const auto *held_work = find_work(first);
+        require(held_work && held_work->Frontier.Cell > 0 && !is_wet(first, late),
+                "capacity control retains a genuinely started section scan");
+        const auto held = held_work->Frontier;
+        const auto same_cursor = [&](const DeferredPhysicsSeed *work)
+        { return work && work->Frontier.Cell == held.Cell && work->Frontier.Action == held.Action; };
+
+        if (mode == SeedCase::Repeat)
+        {
+          world.BlockWorld.SetBlock(world_cell(first, early), 10);
+          const glm::ivec3 ground(first.x, 0, first.z);
+          for (int request = 0; request < 12; ++request)
+            streaming.QueueLoadedTerrainPhysics(world, ground, first.y);
+          const auto *repeat = find_work(first);
+          const bool coalesced = repeat == held_work && same_cursor(repeat) && repeat->Rescan &&
+              streaming.DeferredPhysicsSeedQueue.size() == 1 && streaming.DeferredPhysicsSeedBySection.size() == 1;
+          bool late_before_early = false;
+          for (int tick = 0; tick < 28 && find_work(first); ++tick)
+          {
+            frame_tick(true);
+            late_before_early |= is_wet(first, late) && !is_wet(first, early);
+          }
+          const bool both_wet = is_wet(first, late) && is_wet(first, early);
+          const bool retired = streaming.DeferredPhysicsSeedQueue.empty() && streaming.DeferredPhysicsSeedBySection.empty();
+          report["fluid_seed_same_section_rescan"] = {{"coalesced", coalesced}, {"cursor", held.Cell},
+              {"late_before_early", late_before_early}, {"both_wet", both_wet}, {"retired", retired}};
+          all_passed &= coalesced && late_before_early && both_wet && retired;
+          continue;
+        }
+
+        UChunk kept(distant);
+        kept.SetBlockLocal({8, 0, 8}, 8);
+        load(kept);
+        const glm::ivec3 old_ground(first.x, 0, first.z);
+        const auto old_incarnation = chunks.GetChunk(first)->GetIncarnation();
+        const auto observer = world_cell(distant, {8, 8, 8});
+        const auto unload = [&]
+        {
+          UFrameDeadline::Get().BeginFrame(5000);
+          streamer.UnloadPass(observer, BlockCenter(observer), PlayerCapsule{});
+        };
+        chunks.MarkTerrainColumnReadUnresolved(old_ground);
+        unload();
+        const bool veto_kept_cursor = chunks.HasChunk(first) && same_cursor(find_work(first)) && find_work(distant);
+        require(streamer.EnsureChunkLoaded(old_ground, true) &&
+                    !chunks.HasUnresolvedTerrainColumnRead(old_ground) &&
+                    same_cursor(find_work(first)),
+                "normal disk retry clears the read veto and retains the pending cursor");
+        for (int pass = 0; pass < 8 && chunks.HasChunk(first); ++pass)
+          unload();
+        const bool unloaded = !chunks.HasChunk(first) && !find_work(first) && find_work(distant) &&
+            physics_seed_sections(streaming) == std::vector<glm::ivec3>{distant};
+        const bool reloaded = unloaded && streamer.EnsureChunkLoaded(old_ground, true) && chunks.GetChunk(first) &&
+            chunks.GetChunk(first)->GetIncarnation() != old_incarnation;
+        const auto *fresh = find_work(first);
+        const bool fresh_cursor = reloaded && fresh && fresh->Frontier.Cell == 0 && fresh->Frontier.Action == 0 && !fresh->Rescan;
+        for (int tick = 0; tick < 28 && find_work(first); ++tick)
+          frame_tick(true);
+        const bool fresh_drained = is_wet(first, late) && !find_work(first);
+        report["fluid_seed_unload_reload"] = {{"veto_kept_cursor", veto_kept_cursor},
+            {"old_cursor", held.Cell}, {"unloaded", unloaded}, {"fresh_cursor", fresh_cursor},
+            {"fresh_drained", fresh_drained}};
+        all_passed &= veto_kept_cursor && unloaded && fresh_cursor && fresh_drained;
+      }
+      require(all_passed, "fluid section scans retain, retire and fairly share actual streaming work");
+    });
+    RunTerrainProbePhase([&] {
       auto owner = std::make_unique<UWorld>(nullptr, nullptr);
       auto &world = *owner;
       auto definitions = std::make_shared<UBlockDefinitionStorage>();

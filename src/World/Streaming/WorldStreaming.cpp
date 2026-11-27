@@ -858,6 +858,76 @@ void UWorldStreaming::QueueTerrainPhysicsSeed(glm::ivec3 section)
   }
 }
 
+void UWorldStreaming::DrainTerrainPhysicsSeeds(UWorld &world, glm::ivec3 focus,
+                                                int focus_radius,
+                                                const TerrainPhysicsSeedPass &near_pass,
+                                                const TerrainPhysicsSeedPass &far_pass)
+{
+  if (!world.BlockPhysicsService)
+    return;
+  auto &physics = *world.BlockPhysicsService;
+  enum class SeedLaneResult { Unserved, Empty, Served, Deferred };
+  const auto serve = [&](bool near_lane, const TerrainPhysicsSeedPass &pass)
+  {
+    if (pass.Sections <= 0 || (pass.Budgets.MaxColumnsPerCommit <= 0 &&
+                              pass.Budgets.MaxLiquidEnqueuePerCommit <= 0))
+      return SeedLaneResult::Unserved;
+    int remaining = pass.Sections;
+    auto result = SeedLaneResult::Unserved;
+    const auto end_of_pass = DeferredPhysicsSeedQueue.size();
+    auto it = DeferredPhysicsSeedQueue.begin();
+    for (size_t visited = 0; visited < end_of_pass &&
+         it != DeferredPhysicsSeedQueue.end() && remaining > 0 &&
+         std::chrono::high_resolution_clock::now() < pass.Deadline; ++visited)
+    {
+      const auto work = it++;
+      const bool near_column = std::max(std::abs(work->Section.x - focus.x),
+                                        std::abs(work->Section.z - focus.z)) <= focus_radius;
+      if (near_column != near_lane)
+        continue;
+      if (result == SeedLaneResult::Unserved)
+        result = SeedLaneResult::Served;
+      --remaining;
+      if (SeedPhysicsOnChunkCommitted(world, physics, *work, pass.Budgets))
+      {
+        if (!work->Rescan)
+        {
+          DeferredPhysicsSeedBySection.erase(work->Section);
+          DeferredPhysicsSeedQueue.erase(work);
+          continue;
+        }
+        *work = DeferredPhysicsSeed{work->Section};
+      }
+      else
+        result = SeedLaneResult::Deferred;
+      DeferredPhysicsSeedQueue.splice(DeferredPhysicsSeedQueue.end(),
+                                       DeferredPhysicsSeedQueue, work);
+    }
+    return result == SeedLaneResult::Unserved && it == DeferredPhysicsSeedQueue.end()
+        ? SeedLaneResult::Empty : result;
+  };
+
+  if (GiveFarPhysicsSeedTurn && far_pass.Sections > 0)
+  {
+    // Carry the turn across full queues and deadlines. A far submission or
+    // completion offers the following turn to the near lane.
+    const auto fluid_events = physics.GetFluidQueueStats().Enqueued;
+    const auto block_events = physics.GetBlockQueueStats().Enqueued;
+    const auto far_result = serve(false, far_pass);
+    if (far_result == SeedLaneResult::Served || far_result == SeedLaneResult::Empty ||
+        physics.GetFluidQueueStats().Enqueued != fluid_events ||
+        physics.GetBlockQueueStats().Enqueued != block_events)
+      GiveFarPhysicsSeedTurn = false;
+    serve(true, near_pass);
+  }
+  else
+  {
+    serve(true, near_pass);
+    if (serve(false, far_pass) == SeedLaneResult::Deferred)
+      GiveFarPhysicsSeedTurn = true;
+  }
+}
+
 auto UWorldStreaming::MakeStoredInitStreamerCallbacks1(UWorld &world)
 {
   return [&world](glm::ivec3 coord)
@@ -4647,7 +4717,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
     world.PhysicsTelemetryData.GenBacklogTotal = gen_backlog_total;
   };
 
-  // Physics seed: near first (two-pass), then far only when idle.
+  // Physics seeds use both lanes, with far work restricted to idle windows.
   {
     // During gameplay, keep one bounded near seed when mesh debt persists.
     // Entry still gives first-paint work the entire budget under pressure.
@@ -4700,40 +4770,16 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
       return budgets;
     };
     const auto physics_t0 = std::chrono::high_resolution_clock::now();
-    const auto serve_seed_lane = [&](bool near_lane, int budget)
+    const auto deadline_at = [main_t0](double offset_ms)
     {
-      if (!world.BlockPhysicsService || budget <= 0)
-        return;
-      const auto seed_budgets = make_seed_budgets(near_lane);
-      if (seed_budgets.MaxColumnsPerCommit <= 0 &&
-          seed_budgets.MaxLiquidEnqueuePerCommit <= 0)
-        return;
-      const auto end_of_pass = DeferredPhysicsSeedQueue.size();
-      auto it = DeferredPhysicsSeedQueue.begin();
-      for (size_t visited = 0; visited < end_of_pass &&
-           it != DeferredPhysicsSeedQueue.end() && budget > 0 &&
-           !(near_lane ? near_exhausted() : far_exhausted()); ++visited)
-      {
-        const auto work = it++;
-        if (is_near_column(work->Section) != near_lane)
-          continue;
-        --budget;
-        if (SeedPhysicsOnChunkCommitted(world, *world.BlockPhysicsService, *work, seed_budgets))
-        {
-          if (!work->Rescan)
-          {
-            DeferredPhysicsSeedBySection.erase(work->Section);
-            DeferredPhysicsSeedQueue.erase(work);
-            continue;
-          }
-          *work = DeferredPhysicsSeed{work->Section};
-        }
-        DeferredPhysicsSeedQueue.splice(DeferredPhysicsSeedQueue.end(),
-                                         DeferredPhysicsSeedQueue, work);
-      }
+      return main_t0 + std::chrono::duration_cast<std::chrono::high_resolution_clock::duration>(
+          std::chrono::duration<double, std::milli>(offset_ms));
     };
-    serve_seed_lane(true, near_physics_budget);
-    serve_seed_lane(false, far_physics_budget);
+    const double far_seed_budget_ms = entering ? near_budget_ms + kFarStreamingBudgetMs :
+        std::min(stream_budget_ms, near_budget_ms + kFarStreamingBudgetMs);
+    DrainTerrainPhysicsSeeds(world, focus_horiz, focus_radius,
+        {near_physics_budget, make_seed_budgets(true), deadline_at(near_budget_ms)},
+        {far_physics_budget, make_seed_budgets(false), deadline_at(far_seed_budget_ms)});
     world.PhysicsTelemetryData.CommitPhysicsMs =
         std::chrono::duration<double, std::milli>(
             std::chrono::high_resolution_clock::now() - physics_t0)
@@ -6129,6 +6175,7 @@ bool UWorldStreaming::TryRetireTerrainWorkForWorldReplace()
   RecordRetirementCursor.reset();
   DeferredPhysicsSeedQueue.clear();
   DeferredPhysicsSeedBySection.clear();
+  GiveFarPhysicsSeedTurn = false;
   DeferredShoreSealQueue.clear();
   DeferredShoreSealQueued.clear();
   DeferredIntraChunkSealNeeded.clear();
