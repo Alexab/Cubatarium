@@ -50,7 +50,7 @@ bool TryWaterMeetsLavaAtAir(UBlockWorld &block_world,
                             const UBlockRegistry &registry,
                             glm::ivec3 contact_pos, MaterialReactionResult &out)
 {
-  if (!block_world.IsAir(contact_pos))
+  if (!block_world.QueryBlock(contact_pos).IsAir())
   {
     return false;
   }

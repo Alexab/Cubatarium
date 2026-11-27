@@ -107,7 +107,6 @@ void UWorldChunkDirtyService::DrainRebuildQueues(UWorld &world)
   VisualQueue.DrainBudgeted(
       [&](glm::ivec3 chunk_coord)
       {
-        world.ModifiedChunks.insert(chunk_coord);
         if (world.BlockRegistry)
           world.MeshService->MarkDirty(
               chunk_coord, MeshRevisionBumpReason::VisualRebuildQueue);

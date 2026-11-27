@@ -933,6 +933,114 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
       auto owner = std::make_unique<UWorld>(nullptr, nullptr);
       auto &world = *owner;
       auto definitions = std::make_shared<UBlockDefinitionStorage>();
+      BlockDefinition stone, water, lava;
+      stone.Name = "stone";
+      water.Name = "water";
+      lava.Name = "lava";
+      stone.Physics = BlockPhysicsProfile::Solid();
+      water.Physics = BlockPhysicsProfile::FromPreset("water");
+      lava.Physics = BlockPhysicsProfile::FromPreset("lava");
+      definitions->ReplaceAll({{8, stone}, {10, water}, {11, lava}},
+                              {{"stone", 8}, {"water", 10}, {"lava", 11}});
+      world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+      world.BlockWorld.SetFluidDefinitions(definitions.get());
+      world.Collision.SetBlockRegistry(world.BlockRegistry.get());
+      PhysicsFeatureFlags flags;
+      flags.EnableMaterialRules = true;
+      flags.EnableCollisionBroadphase = true;
+      world.SetPhysicsProfile(PhysicsProfile::Standard);
+      world.SetPhysicsFeatureFlags(flags);
+
+      ProceduralSettings settings;
+      settings.Generator = ProceduralGenerator::Flat;
+      settings.MinHeight = 0;
+      settings.MaxHeight = CHUNK_SIZE - 1;
+      settings.FillWater = false;
+      settings.AsyncChunkIo = false;
+      settings.AsyncChunkGeneration = false;
+      settings.AsyncRelight = false;
+      world.SetProceduralSettings(settings);
+      world.Streaming->InitStreamerCallbacks(world);
+      auto &streamer = *world.Streaming->GetStreamer();
+      streamer.SetKeepPrefetchMargin(0);
+      streamer.SetRenderDistance(1);
+      streamer.SetRequiredDataDomain({0, 0, 0}, 0);
+      const auto limit = streamer.GetTerrainColumnAdmissionLimit();
+      require(limit == 50, "material reaction fixture uses the configured terrain limit");
+
+      const auto folder = root / "physics-material-residency";
+      fs::create_directories(folder / "chunks");
+      world.SetWorldFolderPath(folder.string());
+      const glm::ivec3 water_pos(0, 5, -1), lava_pos(-1, 5, 0);
+      const glm::ivec3 contact(-1, 5, -1), other(0, 5, 0);
+      const auto target = UChunkManager::WorldToChunk(contact);
+      world.BlockWorld.SetBlock(water_pos, 10);
+      world.BlockWorld.SetBlock(lava_pos, 11);
+      auto &chunks = world.BlockWorld.GetChunkManager();
+      for (size_t i = 0; i < limit - 2; ++i)
+        chunks.EnsureChunk({100 + static_cast<int>(i), 0, 0});
+
+      const auto publish_water_change = [&] {
+        world.PublishBlockPhysicsEvent(water_pos);
+        world.BlockPhysicsService->TickBlockPhysics(world);
+      };
+      publish_water_change();
+      require(chunks.GetResidentTerrainColumnCount() == limit && world.ModifiedChunks.empty() &&
+                  world.BlockWorld.QueryBlock(contact).IsUnloaded() &&
+                  world.BlockWorld.QueryBlock(other).IsUnloaded(),
+              "a block event never creates either unloaded material contact at capacity");
+
+      chunks.RemoveChunk({100, 0, 0});
+      auto &storage = world.GetChunkStorage();
+      auto &registry = *world.BlockRegistry;
+      require(storage.SaveChunk(target, UChunk(target), folder.string(), registry) &&
+                  storage.LoadChunk(target, world.BlockWorld, folder.string(), registry) == 0 &&
+                  chunks.HasLoadedAirSlice(target) && !chunks.HasChunk(target) &&
+                  chunks.GetResidentTerrainColumnCount() == limit,
+              "load a real decoded AIR slice using the one available terrain column");
+      const CollisionVolume contact_volume{BlockCenter(contact), glm::vec3(0.25f)};
+      require(!world.Collision.CheckBlockCollisionVolume(contact_volume), "contact is initially clear");
+      publish_water_change();
+      require(world.BlockWorld.QueryBlock(contact).id == 8 && chunks.HasChunk(target) &&
+                  !chunks.HasLoadedAirSlice(target) && chunks.GetResidentTerrainColumnCount() == limit &&
+                  world.BlockWorld.QueryBlock(other).IsUnloaded() &&
+                  world.ModifiedChunks.size() == 1 && world.ModifiedChunks.count(target) == 1,
+              "the next block event changes only the loaded contact and marks its owner for saving");
+
+      const PhysicsBudgets budgets;
+      auto stopped_budgets = budgets;
+      stopped_budgets.VisualRemeshPerTickMax = 0;
+      stopped_budgets.CollisionRebuildPerTickMax = 0;
+      world.SetPhysicsBudgets(stopped_budgets);
+      world.ChunkDirtyService->DrainRebuildQueues(world);
+      const auto &telemetry = world.GetPhysicsTelemetry();
+      require(telemetry.VisualRemeshBacklog > 0 && telemetry.CollisionRebuildBacklog > 0,
+              "both rebuild queues retain the reaction until work can be served");
+      world.SetPhysicsBudgets(budgets);
+      const auto old_mesh_revision = world.MeshService->GetChunkMeshRevision(target);
+      world.ChunkDirtyService->DrainRebuildQueues(world);
+      require(world.MeshService->GetChunkMeshRevision(target) > old_mesh_revision &&
+                  telemetry.VisualRemeshBacklog == 0 && telemetry.CollisionRebuildBacklog == 0 &&
+                  world.Collision.CheckBlockCollisionVolume(contact_volume) &&
+                  world.ModifiedChunks.size() == 1 && world.ModifiedChunks.count(target) == 1,
+              "the reaction rebuilds mesh and collision without creating neighbor save obligations");
+      UBlockWorld reloaded;
+      reloaded.SetVerticalProfile(settings.GetVerticalProfile());
+      require(world.Persistence->TrySaveTerrainColumnForUnload(world, target) &&
+                  world.ModifiedChunks.empty() &&
+                  storage.LoadChunk(target, reloaded, folder.string(), registry) == 1 &&
+                  reloaded.GetBlock(contact) == 8,
+              "normal unload save acknowledges the reaction and a fresh read recovers the stone");
+      report["physics_material_residency"] = {{"status", "PASS"}, {"terrain_limit", limit},
+          {"cold_contacts_refused", 2}, {"decoded_air_materialized", true},
+          {"new_columns_from_reaction", 0}, {"adjacent_save_obligations", 0},
+          {"mesh_revision_advanced", true}, {"collision_rebuilt", true},
+          {"unload_save_acknowledged", true}, {"fresh_disk_read", true}};
+    });
+    RunTerrainProbePhase([&] {
+      auto owner = std::make_unique<UWorld>(nullptr, nullptr);
+      auto &world = *owner;
+      auto definitions = std::make_shared<UBlockDefinitionStorage>();
       BlockDefinition stone;
       stone.Name = "stone";
       stone.Physics = BlockPhysicsProfile::Solid();

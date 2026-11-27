@@ -190,35 +190,28 @@ void UWorldBlockPhysicsService::ProcessFluidChange(
   {
     world.PublishBlockPhysicsEvent(change.BlockPos);
   }
-
-  if (Flags.EnableMaterialRules)
-  {
-    auto apply_reactions =
-        [&](const std::vector<MaterialReactionResult> &reactions)
-    {
-      for (const MaterialReactionResult &reaction : reactions)
-      {
-        if (!reaction.Applied)
-        {
-          continue;
-        }
-        world.ModifiedChunks.insert(UChunkManager::WorldToChunk(reaction.BlockPos));
-        world.ApplyEditFastRelight({reaction.BlockPos});
-        world.MarkBlockChunkDirtyFromPhysics(reaction.BlockPos);
-        world.TryEnqueueFluidAt(reaction.BlockPos);
-        WakeFluidAdjacency(world, reaction.BlockPos);
-        world.PublishBlockPhysicsEvent(reaction.BlockPos);
-      }
-    };
-    apply_reactions(MaterialRules.EvaluateNeighbors(
-        world.GetBlockWorld(), world.GetBlockRegistry(), change.BlockPos));
-    apply_reactions(MaterialRules.EvaluateNeighbors(
-        world.GetBlockWorld(), world.GetBlockRegistry(), change.NeighborPos));
-  }
 }
 
 void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
 {
+  const auto process_reactions = [&](glm::ivec3 changed_pos)
+  {
+    if (!Flags.EnableMaterialRules)
+      return;
+    for (const auto &reaction : MaterialRules.EvaluateNeighbors(
+             world.GetBlockWorld(), world.GetBlockRegistry(), changed_pos))
+    {
+      if (!reaction.Applied)
+        continue;
+      const auto pos = reaction.BlockPos;
+      world.ModifiedChunks.insert(UChunkManager::WorldToChunk(pos));
+      world.ApplyEditFastRelight({pos});
+      world.MarkBlockChunkDirtyFromPhysics(pos);
+      world.TryEnqueueFluidAt(pos);
+      WakeFluidAdjacency(world, pos);
+      world.PublishBlockPhysicsEvent(pos);
+    }
+  };
   const glm::ivec3 focus_chunk = world.GetMovementDiagnostics().feetChunk;
   BlockQueue.SetFocusChunk(focus_chunk);
 
@@ -229,11 +222,7 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
     if (!Flags.EnableFalling || fallingBudget <= 0 ||
         !ShouldCheckFalling(event))
     {
-      if (Flags.EnableMaterialRules)
-      {
-        MaterialRules.EvaluateNeighbors(
-            world.GetBlockWorld(), world.GetBlockRegistry(), event.BlockPos);
-      }
+      process_reactions(event.BlockPos);
       continue;
     }
     if (ChebyshevChunkDistance(event.ChunkCoord, focus_chunk) >
@@ -253,11 +242,7 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
       world.PublishBlockPhysicsEvent(below);
       world.PublishNeighborPhysicsEvents(below);
     }
-    if (Flags.EnableMaterialRules)
-    {
-      MaterialRules.EvaluateNeighbors(world.GetBlockWorld(),
-                                      world.GetBlockRegistry(), event.BlockPos);
-    }
+    process_reactions(event.BlockPos);
   }
 
   const UBlockDefinitionStorage *definitions =
@@ -278,6 +263,8 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
     for (const FluidSpreadChange &change : stats.Changes)
     {
       ProcessFluidChange(world, change);
+      process_reactions(change.BlockPos);
+      process_reactions(change.NeighborPos);
     }
   }
 
