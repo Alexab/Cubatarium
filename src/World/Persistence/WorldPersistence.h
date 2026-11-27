@@ -218,6 +218,19 @@ public:
   void DrainTerrainColumnRelights(UWorld &world, int max_columns);
   int GetPendingTerrainColumnRelightCount() const;
   TerrainRelightQueueSizes GetTerrainRelightQueueSizes() const;
+  const ColumnHistoryWindow &GetDeferredHistoryWindow() const
+  {
+    return DeferredFarRelightRetirement.GetHistoryWindow();
+  }
+  const ColumnHistoryWindow &GetMarkerHistoryWindow() const
+  {
+    return RelightMarkers.GetHistoryWindow();
+  }
+  void ResetTerrainHistoryWindows()
+  {
+    DeferredFarRelightRetirement.ResetHistoryWindow(DeferredFarRelightColumns.size());
+    RelightMarkers.ResetHistoryWindow();
+  }
   bool IsTerrainColumnRelightQueued(glm::ivec2 world_block_key) const;
   /// Drop queued/deferred visual relight debt for a column being evicted.
   /// Callers must invalidate its disk-light-complete flag when this abandons

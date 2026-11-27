@@ -6284,6 +6284,36 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           else
             moving_persistence.NoteVisibleFirstMeshRelight(column * CHUNK_SIZE, -48, -33);
         };
+        const auto history_windows = [&]() {
+          return std::array<ColumnHistoryWindow, 4>{
+              moving_persistence.GetDeferredHistoryWindow(), moving.PendingLightHistoryWindow,
+              moving_persistence.GetMarkerHistoryWindow(), moving_records.GetHistoryWindow()};
+        };
+        const auto history_live = [&]() {
+          const auto queues = moving_persistence.GetTerrainRelightQueueSizes();
+          return std::array<size_t, 4>{queues.deferred_columns, moving.GetPendingLightBeforeMeshCount(),
+                                     queues.marker_columns, moving_records.Size()};
+        };
+        moving.ResetColumnHistoryWindows();
+        const glm::ivec2 transient(-199, 128);
+        for (int lane = 0; lane < 3; ++lane)
+        {
+          note_pressure_column(transient, lane);
+          note_pressure_column(transient, lane);
+        }
+        moving_persistence.ClearDeferredFarRelightColumn(transient, "column_history_transient");
+        moving.RetirePendingLightBeforeMesh(transient);
+        moving_persistence.RetireTerrainRelightMarkers(transient);
+        moving.ClearColumnEmergeState(transient);
+        const auto transient_windows = history_windows();
+        const auto transient_live = history_live();
+        for (size_t lane = 0; lane < transient_windows.size(); ++lane)
+        {
+          const auto &window = transient_windows[lane];
+          require(window.start == 0 && window.peak == 1 && window.admissions == 1 && transient_live[lane] == 0,
+                  "history windows count transient distinct keys and coalesce repeated requests");
+        }
+        moving.ResetColumnHistoryWindows();
         const std::array<glm::ivec3, 4> pressure_holds{save, reading, generation, relight};
         for (const auto ground : pressure_holds)
           for (int lane = 0; lane < 3; ++lane)
@@ -6296,21 +6326,45 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         size_t first_deferred = 0, first_markers = 0, first_records = 0, pressure_visit_peak = 0;
         size_t later_visit_peak = 0;
         size_t deferred_limit_peak = 0, related_limit_peak = 0;
+        std::array<size_t, 4> window_peaks{}, later_window_peaks{}, later_admission_peaks{};
+        double first_retirement_ms = 0.0, later_retirement_ms_peak = 0.0;
         bool longer_holds_preserved = true, latest_pressure_preserved = true, within_envelope = true;
         for (int x = 0; x < pressure_steps; ++x)
         {
           for (int z = 0; z < per_step; ++z)
             for (int lane = 0; lane < 3; ++lane)
               note_pressure_column({x, z == 0 ? lane : z + 128 * (lane + 1)}, lane);
+          const auto windows = history_windows();
+          const auto live = history_live();
+          for (size_t lane = 0; lane < windows.size(); ++lane)
+          {
+            const auto &window = windows[lane];
+            const size_t expected = x == 0 ? (history_rows + 1) * per_step + pressure_holds.size() : per_step;
+            within_envelope = within_envelope && window.admissions == expected &&
+                window.peak == live[lane] && window.peak == window.start + window.admissions;
+            window_peaks[lane] = std::max(window_peaks[lane], window.peak);
+            if (x != 0)
+            {
+              later_window_peaks[lane] = std::max(later_window_peaks[lane], window.peak);
+              later_admission_peaks[lane] = std::max(later_admission_peaks[lane], window.admissions);
+            }
+          }
+          const auto retirement_start = std::chrono::steady_clock::now();
           const auto pass = moving_stream.RetireUnownedColumnRecords(
               moving, moving_flow, {x, 0, 0}, pressure_radius, per_step, /*limit_history=*/true);
+          const auto retirement_ms = std::chrono::duration<double, std::milli>(
+              std::chrono::steady_clock::now() - retirement_start).count();
+          moving.ResetColumnHistoryWindows();
           const auto queues = moving_persistence.GetTerrainRelightQueueSizes();
           if (x == 0)
           {
             first_deferred = queues.deferred_columns;
             first_markers = queues.marker_columns;
             first_records = moving_records.Size();
+            first_retirement_ms = retirement_ms;
           }
+          else
+            later_retirement_ms_peak = std::max(later_retirement_ms_peak, retirement_ms);
           pressure_deferred_peak = std::max(pressure_deferred_peak, queues.deferred_columns);
           pressure_marker_peak = std::max(pressure_marker_peak, queues.marker_columns);
           pressure_record_peak = std::max(pressure_record_peak, moving_records.Size());
@@ -6351,6 +6405,13 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
             {"deferred_peak", pressure_deferred_peak}, {"marker_peak", pressure_marker_peak},
             {"record_peak", pressure_record_peak}, {"max_visited", pressure_visit_peak},
             {"max_visited_after_first", later_visit_peak},
+            {"window_lanes", {"deferred", "pending", "markers", "records"}},
+            {"window_peaks", window_peaks}, {"window_peaks_after_first", later_window_peaks},
+            {"window_admission_peaks_after_first", later_admission_peaks},
+            {"transient_distinct_key_per_lane", true}, {"first_retirement_ms", first_retirement_ms},
+            {"peak_retirement_ms_after_first", later_retirement_ms_peak},
+            {"record_store_inline_bytes", sizeof(UColumnRecordStore)},
+            {"marker_store_inline_bytes", sizeof(UTerrainRelightMarkers)},
             {"deferred_limit_peak", deferred_limit_peak}, {"related_limit_peak", related_limit_peak},
             {"within_envelope", within_envelope},
             {"holds_preserved", longer_holds_preserved}, {"latest_preserved", latest_pressure_preserved},

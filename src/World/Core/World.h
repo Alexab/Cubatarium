@@ -1427,6 +1427,8 @@ public:
   }
   int GetPendingTerrainRelightFifoCount() const;
   TerrainRelightQueueSizes GetTerrainRelightQueueSizes() const;
+  static bool IsColumnHistoryDiagnosticsEnabled();
+  std::string FormatColumnHistoryWindow() const;
   /// Retire proved ranges toward the soft cap with a bounded scan.
   int ReconcilePendingLightUnderPressure(int soft_cap);
   int TrimFarRelightFifoFarthest(glm::ivec3 focus_ground_horiz, int soft_cap);
@@ -1702,6 +1704,7 @@ private:
   friend struct WorldPopulationInvalidationCallback;
   friend void RunSaveErrorUiProbe(UApplication &application, UCore &core);
   friend class UWorldStreaming;
+  void ResetColumnHistoryWindows();
   friend class UWorldPersistence;
   friend class UChunkEmergeCoordinator;
   bool CheckRayIntersection(
@@ -1947,6 +1950,7 @@ private:
   int ReconcilePendingLightRanges(std::size_t target_count, int max_admissions);
   std::list<glm::ivec2> PendingLightRepairScan;
   PendingLightRanges PendingLightBeforeMesh;
+  ColumnHistoryWindow PendingLightHistoryWindow;
   /// Lit columns awaiting remesh after MarkRelit (GreedyMesh present, stale).
   std::unordered_set<glm::ivec2, GroundColumnHash> StickyRemeshAfterLight;
   /// Columns with an async terrain-column relight job in flight (chunk xz).

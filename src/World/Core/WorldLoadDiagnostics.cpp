@@ -100,6 +100,12 @@ void LogWorldLoadDiag(const std::string &phase, const UWorld &world,
 {
   const std::string line = FormatWorldLoadDiagLine(phase, world, camera_pos);
   CubatariumLogInfo("WorldLoad", line);
+  if (phase == "streaming_handoff" && UWorld::IsColumnHistoryDiagnosticsEnabled())
+  {
+    CubatariumLogInfo("ColumnHistory", "event=handoff frame_epoch=" +
+                      std::to_string(world.GetStreamingFrameEpoch()) +
+                      world.FormatColumnHistoryWindow());
+  }
   std::cerr << line << std::endl;
 }
 

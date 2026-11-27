@@ -114,6 +114,8 @@ public:
   }
   std::size_t MarkerCount() const { return Markers; }
   std::size_t ColumnCount() const { return Entries.size(); }
+  const ColumnHistoryWindow &GetHistoryWindow() const { return Retirement.GetHistoryWindow(); }
+  void ResetHistoryWindow() { Retirement.ResetHistoryWindow(Entries.size()); }
   UAllocationCountingResource::Snapshot GetAllocationSnapshot() const
   {
     return Memory.GetSnapshot();
@@ -155,7 +157,8 @@ private:
     auto [it, inserted] = Entries.try_emplace(key);
     if (inserted)
       Retirement.Append(it->second.retirement,
-                        {FloorDiv(key.x, CHUNK_SIZE), FloorDiv(key.y, CHUNK_SIZE)});
+                        {FloorDiv(key.x, CHUNK_SIZE), FloorDiv(key.y, CHUNK_SIZE)},
+                        Entries.size());
     return it->second;
   }
 

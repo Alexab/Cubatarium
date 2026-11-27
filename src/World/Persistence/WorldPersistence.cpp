@@ -1635,7 +1635,8 @@ void UWorldPersistence::DeferFarRelightColumn(glm::ivec2 ground_xz, int min_y,
   {
     it->second.y_band = glm::ivec2(min_y, max_y);
     it->second.first_deferred_at = std::chrono::steady_clock::now();
-    DeferredFarRelightRetirement.Append(it->second.retirement, ground_xz);
+    DeferredFarRelightRetirement.Append(it->second.retirement, ground_xz,
+                                       DeferredFarRelightColumns.size());
   }
   else if (max_y >= min_y)
   {

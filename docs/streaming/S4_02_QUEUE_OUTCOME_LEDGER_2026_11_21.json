@@ -658,7 +658,7 @@
         {
           "id": "LIMIT-C1.Q01",
           "status": "CHECK",
-          "required_result": "Scheduler1024/admission and world-owned projection lifetime PASS. With the current insertion-ordered retirement, the Release MSVC store uses 72 inline bytes and requests 304*(N+1) bytes for records and the sentinel. The general live world-record cardinality N remains open. Upstream OS and process footprint are part of S6.06. LIMIT remains CHECK.",
+          "required_result": "Scheduler1024/admission and world-owned projection lifetime PASS. With the current insertion-ordered retirement and admission counters, the Release MSVC store uses 96 inline bytes and requests 304*(N+1) bytes for records and the sentinel. The general live world-record cardinality N remains open. Upstream OS and process footprint are part of S6.06. LIMIT remains CHECK.",
           "record_retirement_order_evidence": "S4_02_Q08_MOVING_RETIREMENT_CERTIFICATE_2026_11_27.json",
           "partial_evidence": "build/desktop-msvc/s4-flow-storage-acceptance-20261121.json",
           "retirement_evidence": "build/desktop-msvc/s4-flow-forget-acceptance-20261121.json",
@@ -719,7 +719,8 @@
           "moving_retirement_evidence": "S4_02_Q08_MOVING_RETIREMENT_CERTIFICATE_2026_11_27.json",
           "marker_columns_evidence": "S4_02_Q08_MARKER_COLUMNS_CERTIFICATE_2026_11_27.json",
           "history_pressure_evidence": "S4_02_Q08_HISTORY_PRESSURE_CERTIFICATE_2026_11_27.json",
-          "partial_result": "Deferred and marker passes cover keys without column records. Bounded FIFO selection keeps waiters, captures ready data and demanded AIR, and retires stale keys. The active FIFO has a shared 96-key maximum and the exact visible reserve holds up to eight targets. A pending range stores its 24-section mask and endpoints in 12 value bytes and accepts or reconciles its section changes atomically. Pressure releases proved coverage through a 32-range rotation. Deferred bands, world records and grouped marker columns get insertion-ordered retirement visits during moving ingress. One marker column holds up to four tags and one 96-byte node. The production retirement limit composes active owners and restores the retained-history bound with 32-key scratch. Full motion yields simultaneous storage samples. The retired player lane contributes zero retained storage. Transient ingress including Full warmup, edit scratch, deadline cost and full workload acceptance remain open."
+          "history_windows_evidence": "S4_02_Q08_HISTORY_WINDOWS_CERTIFICATE_2026_11_27.json",
+          "partial_result": "Deferred and marker passes cover keys without column records. Bounded FIFO selection keeps waiters, captures ready data and demanded AIR, and retires stale keys. The active FIFO has a shared 96-key maximum and the exact visible reserve holds up to eight targets. A pending range stores its 24-section mask and endpoints in 12 value bytes and accepts or reconciles its section changes atomically. Pressure releases proved coverage through a 32-range rotation. Deferred bands, world records and grouped marker columns get insertion-ordered retirement visits during moving ingress. One marker column holds up to four tags and one 96-byte node. The production retirement limit composes active owners and restores the retained-history bound with 32-key scratch. Source counters report temporary admissions and peak live counts from reset through Full warmup and between normal passes. Motion evidence includes the full sweep time and per-lane checks. The retired player lane contributes zero retained storage. General admission ceilings, synchronous edit scratch, deadline acceptance and the full workload remain open."
         },
         {
           "id": "LIMIT-C1.Q09",

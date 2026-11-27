@@ -3945,12 +3945,19 @@
       "status": "SCOPED_Q08_POST_PASS_HISTORY_BOUND_FULL_WORKLOAD_OPEN",
       "certificate": "S4_02_Q08_HISTORY_PRESSURE_CERTIFICATE_2026_11_27.json",
       "scope": "Production retirement computes a bound from the current interest square, terrain, generation, read, save, relight, FIFO and reserve owners. Supplemental rotation restores the bound with one 32-key scratch batch and at most one visit per original lane key. The 128-step pressure control holds all four live owners throughout arrivals. It peaks at 117 deferred and 212 marker or world-record keys. The maximum lane visits are 448 during initial recovery and 64 after the first pass.",
-      "remaining": "Account for transient ingress and Full warmup, synchronous edit scratch, owner-source envelopes and deadline cost. Complete the original workload, visual and performance matrix."
+      "remaining": "The following history-window receipt measures ingress and duration on named profiles. Derive the general producer admission ceilings and compose synchronous edit scratch and other ownership domains. Complete the original workload, visual and performance matrix."
+    },
+    {
+      "id": "S4.02.LIMIT.Q08.HISTORY_WINDOWS",
+      "status": "SCOPED_Q08_ADMISSIONS_AND_TIMING_FULL_WORKLOAD_OPEN",
+      "certificate": "S4_02_Q08_HISTORY_WINDOWS_CERTIFICATE_2026_11_27.json",
+      "scope": "Counts successful node admissions and exact per-store live peaks, including nodes erased before sampling. Full startup peaks at 269 world records, 216 pending ranges, 78 deferred keys and 96 marker columns. The 224 measured moving passes in the short motor route take at most 0.063 ms per sweep with at most 32 checks per lane. The isolated pressure control verifies transient and duplicate requests and exercises up to 448 checks in a lane on backlog recovery and 64 thereafter.",
+      "remaining": "Derive supported producer-rate ceilings and compose synchronous edit scratch, I/O, physics, disk and process memory. The short route completes both waypoints but stays within the initial resident footprint. The original outer-ring route, frame deadline and complete size and performance acceptance remain open."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. После очистки штатный проход ограничивает историю суммой текущей области интереса, активных владельцев и запаса в 32 ключа. При переполнении он продолжает обход блоками по 32. Измерить или вывести максимум новых записей между проходами, включая прогрев Full, и проверить стоимость дополнительных проверок в сценариях движения. Свести удержание при чтении, сохранении, генерации и пересчёте света, память синхронной правки, физику, дисковый индекс и реестр. Завершить исходную матрицу. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Пики записей на прогреве Full и между проходами измерены, включая временные записи. Стоимость очистки измерена на коротком движении и в контроле с переполнением. Дальше вывести пределы поступления по рабочим источникам, начиная с размера входных пакетов и временной памяти синхронного пересчёта света после правки через RelightBlocksAroundEdit и RelightBlocksAroundAllEx. Проверить границы на реальных правках и свести перекрывающиеся владельцы чтения, записи, генерации, света, физики, дискового индекса и реестра. Для приёмки сохранить исходные маршруты за пределы первого загруженного кольца и всю матрицу. Закрыто 23 из 42 пакетов."
 }

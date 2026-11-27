@@ -2684,6 +2684,8 @@ void UWorld::NotePendingLightBeforeMesh(glm::ivec3 ground, int min_y, int max_y,
   ground.y = 0;
   const glm::ivec2 key(ground.x, ground.z);
   const auto [range, inserted] = PendingLightBeforeMesh.try_emplace(key);
+  if (inserted)
+    PendingLightHistoryWindow.NoteAdmission(PendingLightBeforeMesh.size());
   auto &coverage = range->second;
   PendingLightCoverage::SectionMask added = 0;
   try
@@ -11762,6 +11764,7 @@ bool UWorld::TryAbandonTerrainForWorldReplace()
   }
   GetRenderDemandStore().Clear();
   ColumnRecords.Clear();
+  ResetColumnHistoryWindows();
   decltype(ColumnEmergeStates){}.swap(ColumnEmergeStates);
   ColumnLightingTelemetryN = 0;
   ColumnMeshingTelemetryN = 0;
@@ -13382,6 +13385,40 @@ int UWorld::GetPendingTerrainRelightFifoCount() const
 TerrainRelightQueueSizes UWorld::GetTerrainRelightQueueSizes() const
 {
   return Persistence ? Persistence->GetTerrainRelightQueueSizes() : TerrainRelightQueueSizes{};
+}
+
+bool UWorld::IsColumnHistoryDiagnosticsEnabled()
+{
+  static const bool enabled = IsEnvironmentFlagEnabledUncached("CUBATARIUM_COLUMN_HISTORY_DIAGNOSTICS");
+  return enabled;
+}
+
+std::string UWorld::FormatColumnHistoryWindow() const
+{
+  std::ostringstream out;
+  const auto append = [&](const char *name, const ColumnHistoryWindow &window, size_t live)
+  {
+    out << ' ' << name << "_start=" << window.start
+        << ' ' << name << "_peak=" << window.peak
+        << ' ' << name << "_admissions=" << window.admissions
+        << ' ' << name << "_live=" << live;
+  };
+  append("records", ColumnRecords.GetHistoryWindow(), ColumnRecords.Size());
+  append("pending", PendingLightHistoryWindow, PendingLightBeforeMesh.size());
+  const auto queues = GetTerrainRelightQueueSizes();
+  append("deferred", Persistence ? Persistence->GetDeferredHistoryWindow() : ColumnHistoryWindow{},
+         queues.deferred_columns);
+  append("markers", Persistence ? Persistence->GetMarkerHistoryWindow() : ColumnHistoryWindow{},
+         queues.marker_columns);
+  return out.str();
+}
+
+void UWorld::ResetColumnHistoryWindows()
+{
+  ColumnRecords.ResetHistoryWindow();
+  PendingLightHistoryWindow.Reset(PendingLightBeforeMesh.size());
+  if (Persistence)
+    Persistence->ResetTerrainHistoryWindows();
 }
 
 int UWorld::EnterLitGateLitRadiusChunks() const

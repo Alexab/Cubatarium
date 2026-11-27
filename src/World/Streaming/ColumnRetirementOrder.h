@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <cassert>
 #include <cstddef>
 #include <glm/glm.hpp>
@@ -7,6 +8,23 @@
 
 namespace cutum
 {
+
+// Counts successful node insertions and the largest live size since the last
+// pass. An insertion still counts if its node is erased before that pass.
+struct ColumnHistoryWindow
+{
+  std::size_t start{0};
+  std::size_t peak{0};
+  std::size_t admissions{0};
+
+  void NoteAdmission(std::size_t live) noexcept
+  {
+    ++admissions;
+    peak = std::max(peak, live);
+  }
+
+  void Reset(std::size_t live) noexcept { *this = {live, live, 0}; }
+};
 
 class UColumnRetirementOrder
 {
@@ -29,7 +47,7 @@ public:
     Link *next{nullptr};
   };
 
-  void Append(Link &entry, glm::ivec2 column) noexcept
+  void Append(Link &entry, glm::ivec2 column, std::size_t live) noexcept
   {
     assert(!entry.next);
     entry.column = column;
@@ -38,7 +56,11 @@ public:
     entry.previous->next = &entry;
     entry.next->previous = &entry;
     Last = &entry;
+    History.NoteAdmission(live);
   }
+
+  const ColumnHistoryWindow &GetHistoryWindow() const noexcept { return History; }
+  void ResetHistoryWindow(std::size_t live) noexcept { History.Reset(live); }
 
   void Forget(Link &entry) noexcept
   {
@@ -76,6 +98,7 @@ public:
 
 private:
   Link *Last{nullptr};
+  ColumnHistoryWindow History;
 };
 
 } // namespace cutum

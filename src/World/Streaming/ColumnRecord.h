@@ -159,7 +159,7 @@ public:
   {
     auto [it, inserted] = Records.try_emplace(PackColumnKey(xz));
     if (inserted)
-      Retirement.Append(it->second.retirement, xz);
+      Retirement.Append(it->second.retirement, xz, Records.size());
     return it->second;
   }
 
@@ -344,6 +344,8 @@ public:
   }
 
   size_t Size() const { return Records.size(); }
+  const ColumnHistoryWindow &GetHistoryWindow() const { return Retirement.GetHistoryWindow(); }
+  void ResetHistoryWindow() { Retirement.ResetHistoryWindow(Records.size()); }
 
   void CollectRetirementKeys(std::size_t budget, std::vector<glm::ivec2> &keys)
   {

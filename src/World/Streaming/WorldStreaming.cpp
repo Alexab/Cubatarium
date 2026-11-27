@@ -72,6 +72,7 @@
 #include <cstdlib>
 #include <limits>
 #include <optional>
+#include <sstream>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -7811,8 +7812,31 @@ void UWorldStreaming::UpdateStreaming(
   }
   const auto record_focus = UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
   const int record_radius = GetColumnWorkRetentionRadius(world, record_focus);
-  RetireUnownedColumnRecords(world, GetColumnFlowExecutor(), record_focus,
+  const bool trace_history = UWorld::IsColumnHistoryDiagnosticsEnabled();
+  const auto before = trace_history ? world.GetTerrainRelightQueueSizes() : TerrainRelightQueueSizes{};
+  const size_t records_before = trace_history ? world.ColumnRecords.Size() : 0;
+  const size_t pending_before = trace_history ? world.GetPendingLightBeforeMeshCount() : 0;
+  using HistoryClock = std::chrono::steady_clock;
+  const auto retirement_start = trace_history ? HistoryClock::now() : HistoryClock::time_point{};
+  const auto retirement = RetireUnownedColumnRecords(world, GetColumnFlowExecutor(), record_focus,
       record_radius, 32, /*limit_history=*/true);
+  if (trace_history)
+  {
+    const auto elapsed = std::chrono::duration<double, std::milli>(HistoryClock::now() - retirement_start);
+    std::ostringstream out;
+    out << "event=retirement frame_epoch=" << world.GetStreamingFrameEpoch()
+        << " enter_active=" << world.IsEnterSessionActive()
+        << " movement_speed=" << world.GetLastMovementSpeed()
+        << " focus_x=" << record_focus.x << " focus_z=" << record_focus.z
+        << " records_before=" << records_before << " pending_before=" << pending_before
+        << " deferred_before=" << before.deferred_columns << " markers_before=" << before.marker_columns
+        << " deferred_limit=" << retirement.deferred_limit << " related_limit=" << retirement.related_limit
+        << " records_visited=" << retirement.visited << " deferred_visited=" << retirement.deferred_visited
+        << " markers_visited=" << retirement.marker_visited << " retirement_ms=" << elapsed.count()
+        << world.FormatColumnHistoryWindow();
+    CubatariumLogInfo("ColumnHistory", out.str());
+  }
+  world.ResetColumnHistoryWindows();
   if(ChunkScheduler)
     ChunkScheduler->RetireCommittedOutsideInterest(record_focus, record_radius,[&](glm::ivec3 ground) {
           return world.BlockWorld.GetChunkManager().HasResidentTerrainColumn(ground) ||
