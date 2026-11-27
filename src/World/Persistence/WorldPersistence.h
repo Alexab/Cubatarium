@@ -11,6 +11,7 @@
 #include "World/IO/TerrainSliceLoad.h"
 #include "World/IO/ColumnSaveReceipt.h"
 #include "World/Lighting/SectionLightRestoreQueue.h"
+#include "World/Persistence/TerrainRelightMarkers.h"
 #include "World/Streaming/ColumnRetirementOrder.h"
 #include <array>
 #include <atomic>
@@ -51,6 +52,8 @@ struct TerrainRelightQueueSizes
   size_t deferred_columns{0};
   size_t visible_reservations{0};
   size_t marker_entries{0};
+  size_t marker_columns{0};
+  size_t marker_requested_bytes{0};
 };
 
 struct AsyncChunkIoTickMetrics
@@ -399,32 +402,11 @@ private:
   std::deque<glm::ivec2> PendingTerrainColumnRelights;
   std::deque<glm::ivec2> PendingTerrainColumnRelightsPriority;
   std::unordered_set<glm::ivec2, IVec2Hash> PendingTerrainColumnRelightKeys;
-  struct RelightColumnLess
-  {
-    bool operator()(glm::ivec2 lhs, glm::ivec2 rhs) const noexcept
-    {
-      return lhs.x == rhs.x ? lhs.y < rhs.y : lhs.x < rhs.x;
-    }
-  };
-  using RelightBands = std::map<glm::ivec2, glm::ivec2, RelightColumnLess>;
-  /// Optional Y band per pending column (min,max); missing => full
-  /// 0..MaxHeight.
-  RelightBands PendingTerrainColumnRelightYBands;
-  /// Exact renderer-rejected Y band, kept separately from a coalesced column
-  /// relight band so surface clamping cannot silently skip a visible slice.
-  RelightBands PendingVisibleDrawGateRelightYBands;
-  /// Exact visible FirstMesh debt; these bands must not be moved to the
-  /// surface slice while the corresponding missing-mesh demand is pending.
-  RelightBands PendingVisibleFirstMeshRelightYBands;
+  UTerrainRelightMarkers RelightMarkers;
   /// Bounded exact draw-gate targets kept outside the shared FIFO until the
   /// capture dequeue can promote one directly to the head.
   std::unordered_map<glm::ivec2, glm::ivec2, IVec2Hash>
       DeferredVisibleDrawGateRelightYBands;
-  /// A queued boundary dependency must survive no-op admission checks and the
-  /// surface-band clamp until its exact Y band has been captured.
-  std::set<glm::ivec2, RelightColumnLess> PendingBoundaryDependencyRelightKeys;
-  std::array<std::optional<glm::ivec2>, 4> TerrainRelightMarkerRetirementCursors;
-  size_t NextTerrainRelightMarkerLane{0};
   bool HasQueuedTerrainRelightOwner(glm::ivec2 world_key) const;
   int EraseTerrainRelightMarkers(glm::ivec2 world_key);
   int RetireTerrainRelightColumnState(glm::ivec2 world_block_key, const char *reason);

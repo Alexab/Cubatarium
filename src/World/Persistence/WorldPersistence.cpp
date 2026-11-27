@@ -106,32 +106,6 @@ std::optional<glm::ivec2> RelightBlockOrigin(glm::ivec2 column)
   return glm::ivec2(static_cast<int>(x), static_cast<int>(z));
 }
 
-glm::ivec2 RelightIndexKey(glm::ivec2 key) { return key; }
-
-template <typename Value>
-glm::ivec2 RelightIndexKey(const std::pair<const glm::ivec2, Value> &entry)
-{
-  return entry.first;
-}
-
-template <typename OrderedIndex>
-void AppendRelightRetirementKeys(const OrderedIndex &index, std::optional<glm::ivec2> &cursor,
-                                 size_t budget, std::vector<glm::ivec2> &keys)
-{
-  const size_t count = std::min(budget, index.size());
-  if (count == 0)
-    return;
-  auto it = cursor ? index.upper_bound(*cursor) : index.begin();
-  for (size_t n = 0; n < count; ++n)
-  {
-    if (it == index.end())
-      it = index.begin();
-    const auto key = RelightIndexKey(*it++);
-    keys.emplace_back(FloorDiv(key.x, CHUNK_SIZE), FloorDiv(key.y, CHUNK_SIZE));
-    cursor = key;
-  }
-}
-
 int ColumnTopBlockY(const UWorld &world, glm::ivec2 ground_xz, int max_y)
 {
   const glm::ivec3 ground(ground_xz.x, 0, ground_xz.y);
@@ -823,7 +797,7 @@ void UWorldPersistence::EnqueueBoundaryDependencyRelight(UWorld &world,
                              FloorDiv(world_z, CHUNK_SIZE));
   const glm::ivec2 world_key(ground_xz.x * CHUNK_SIZE,
                              ground_xz.y * CHUNK_SIZE);
-  PendingBoundaryDependencyRelightKeys.insert(world_key);
+  RelightMarkers.MarkBoundary(world_key);
 
   const glm::ivec3 focus =
       UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
@@ -1017,9 +991,7 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
     const char *queue =
         priority_index >= 0 ? "priority" : (fifo_index >= 0 ? "fifo" : "none");
     const int queue_index = priority_index >= 0 ? priority_index : fifo_index;
-    const auto queued_band = PendingTerrainColumnRelightYBands.find(key);
-    const bool has_queued_band =
-        queued_band != PendingTerrainColumnRelightYBands.end();
+    const auto queued_band = RelightMarkers.FindBand(key, RelightBandKind::Queued);
     const bool pending_light =
         world_context && world_context->IsPendingLightBeforeMesh(ground_xz);
     const bool lit_ready =
@@ -1035,8 +1007,8 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
             std::to_string(key.x) + "," + std::to_string(key.y) +
             ") requested_band=" + std::to_string(min_y) + ":" +
             std::to_string(max_y) + " queued_band=" +
-            (has_queued_band ? std::to_string(queued_band->second.x) + ":" +
-                                   std::to_string(queued_band->second.y)
+            (queued_band ? std::to_string(queued_band->x) + ":" +
+                               std::to_string(queued_band->y)
                              : std::string("none")) +
             " priority=" + std::to_string(priority) +
             " visible=" + std::to_string(visible_admission) +
@@ -1053,7 +1025,7 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
   // queue is full. Otherwise normal-capacity producers can repeatedly capture
   // an already-lit column and create self-sustaining relight churn.
   if (!visible_admission && world_context &&
-      PendingBoundaryDependencyRelightKeys.count(key) == 0 &&
+      !RelightMarkers.HasBoundary(key) &&
       PendingTerrainColumnRelightKeys.count(key) == 0)
   {
     const int world_min_y = world_context->ProceduralTemplate.MinHeight;
@@ -1199,7 +1171,7 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
   ClearColumnLightComplete(ground_xz, "relight_enqueued");
   if (max_y >= min_y)
   {
-    auto &band = PendingTerrainColumnRelightYBands[key];
+    auto &band = RelightMarkers.EnsureBand(key, RelightBandKind::Queued, glm::ivec2{});
     if (PendingTerrainColumnRelightKeys.count(key) == 0)
     {
       band = glm::ivec2(min_y, max_y);
@@ -1269,7 +1241,7 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
                                         "soft_cap_overflow");
     PendingTerrainColumnRelights.erase(victim_it);
     PendingTerrainColumnRelightKeys.erase(victim);
-    PendingTerrainColumnRelightYBands.erase(victim);
+    RelightMarkers.EraseBand(victim, RelightBandKind::Queued);
     ++RelightFifoOverflowDroppedN;
   }
   log_queue_request("inserted");
@@ -1507,7 +1479,7 @@ bool UWorldPersistence::EnqueueVisibleRelight(
       PreserveRelightFifoVictimAsDeferred(victim, /*priority=*/true,
                                           "visible_exact_replacement");
       DeferredVisibleDrawGateRelightYBands.erase(farthest_deferred);
-      PendingVisibleDrawGateRelightYBands.erase(victim);
+      RelightMarkers.EraseBand(victim, RelightBandKind::DrawGate);
       ClearColumnLightComplete(ground_xz, "visible_relight_reserved");
       DeferredVisibleDrawGateRelightYBands.emplace(key,
                                                    glm::ivec2(min_y, max_y));
@@ -1582,7 +1554,7 @@ int UWorldPersistence::EvictFarthestTerrainRelight(
       key, victim_queue == &PendingTerrainColumnRelightsPriority, reason);
   victim_queue->erase(victim);
   PendingTerrainColumnRelightKeys.erase(key);
-  PendingTerrainColumnRelightYBands.erase(key);
+  RelightMarkers.EraseBand(key, RelightBandKind::Queued);
   ++RelightFifoOverflowDroppedN;
   return victim_horiz;
 }
@@ -1604,13 +1576,8 @@ void UWorldPersistence::NoteVisibleFirstMeshRelight(glm::ivec2 world_block_key,
   {
     return;
   }
-  auto [it, inserted] = PendingVisibleFirstMeshRelightYBands.try_emplace(
-      RelightColumnOrigin(world_block_key), glm::ivec2(min_y, max_y));
-  if (!inserted)
-  {
-    it->second.x = std::min(it->second.x, min_y);
-    it->second.y = std::max(it->second.y, max_y);
-  }
+  RelightMarkers.MergeBand(RelightColumnOrigin(world_block_key), RelightBandKind::FirstMesh,
+                           {min_y, max_y});
 }
 
 void UWorldPersistence::ClearVisibleFirstMeshRelightIfNotQueued(
@@ -1622,7 +1589,7 @@ void UWorldPersistence::ClearVisibleFirstMeshRelightIfNotQueued(
   if (!HasQueuedTerrainRelightOwner(world_block_key) &&
       DeferredFarRelightColumns.count(ground_xz) == 0)
   {
-    PendingVisibleFirstMeshRelightYBands.erase(world_block_key);
+    RelightMarkers.EraseBand(world_block_key, RelightBandKind::FirstMesh);
   }
 }
 
@@ -1764,21 +1731,7 @@ void UWorldPersistence::CollectDeferredFarRelightKeys(size_t budget,
 void UWorldPersistence::CollectTerrainRelightMarkerKeys(size_t budget,
                                                         std::vector<glm::ivec2> &keys)
 {
-  keys.clear();
-  const size_t lane_count = TerrainRelightMarkerRetirementCursors.size();
-  const size_t extra = budget % lane_count;
-  const auto collect = [&](const auto &index, size_t lane)
-  {
-    const size_t turn = (lane + lane_count - NextTerrainRelightMarkerLane) % lane_count;
-    const size_t lane_budget = budget / lane_count + (turn < extra ? 1 : 0);
-    AppendRelightRetirementKeys(index, TerrainRelightMarkerRetirementCursors[lane],
-                                lane_budget, keys);
-  };
-  collect(PendingTerrainColumnRelightYBands, 0);
-  collect(PendingVisibleDrawGateRelightYBands, 1);
-  collect(PendingVisibleFirstMeshRelightYBands, 2);
-  collect(PendingBoundaryDependencyRelightKeys, 3);
-  NextTerrainRelightMarkerLane = (NextTerrainRelightMarkerLane + extra) % lane_count;
+  RelightMarkers.CollectRetirementKeys(budget, keys);
 }
 
 bool UWorldPersistence::HasQueuedTerrainRelightOwner(glm::ivec2 world_key) const
@@ -1789,11 +1742,7 @@ bool UWorldPersistence::HasQueuedTerrainRelightOwner(glm::ivec2 world_key) const
 
 int UWorldPersistence::EraseTerrainRelightMarkers(glm::ivec2 world_key)
 {
-  const auto removed = PendingTerrainColumnRelightYBands.erase(world_key) +
-      PendingVisibleDrawGateRelightYBands.erase(world_key) +
-      PendingVisibleFirstMeshRelightYBands.erase(world_key) +
-      PendingBoundaryDependencyRelightKeys.erase(world_key);
-  return static_cast<int>(removed);
+  return static_cast<int>(RelightMarkers.EraseColumn(world_key));
 }
 
 void UWorldPersistence::RetireTerrainRelightMarkers(glm::ivec2 ground_xz)
@@ -1840,21 +1789,10 @@ void UWorldPersistence::PreserveRelightFifoVictimAsDeferred(
       max_y = std::max(max_y, band.y);
     }
   };
-  if (const auto it = PendingTerrainColumnRelightYBands.find(world_block_key);
-      it != PendingTerrainColumnRelightYBands.end())
+  for (const auto kind : {RelightBandKind::Queued, RelightBandKind::DrawGate, RelightBandKind::FirstMesh})
   {
-    merge_band(it->second);
-  }
-  if (const auto it = PendingVisibleDrawGateRelightYBands.find(world_block_key);
-      it != PendingVisibleDrawGateRelightYBands.end())
-  {
-    merge_band(it->second);
-  }
-  if (const auto it =
-          PendingVisibleFirstMeshRelightYBands.find(world_block_key);
-      it != PendingVisibleFirstMeshRelightYBands.end())
-  {
-    merge_band(it->second);
+    if (const auto band = RelightMarkers.FindBand(world_block_key, kind))
+      merge_band(*band);
   }
   // A bounded visible-side-lane victim has no shared-FIFO band entry.
   // Capture its exact interval before the producer erases the old owner.
@@ -2003,7 +1941,7 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
                                ? entry.y_band.y
                                : world.ProceduralTemplate.MaxHeight);
     const glm::ivec2 world_key = ground_xz * CHUNK_SIZE;
-    const bool boundary_dependency = PendingBoundaryDependencyRelightKeys.count(world_key) != 0;
+    const bool boundary_dependency = RelightMarkers.HasBoundary(world_key);
     const bool pending_light = world.IsPendingLightBeforeMesh(ground_xz);
     const bool column_lit_ready = !boundary_dependency && !pending_light &&
         world.HasCurrentColumnLightCoverage(ground_xz, band_min, band_max);
@@ -2320,7 +2258,7 @@ bool UWorldPersistence::PrioritizeNearestTerrainColumnRelight(
   }
   const auto target_service_radius = [&](glm::ivec2 world_key)
   {
-    return PendingVisibleFirstMeshRelightYBands.count(world_key) != 0
+    return RelightMarkers.FindBand(world_key, RelightBandKind::FirstMesh)
                ? std::max(radius_chunks,
                           kVisualStageFirstMeshRelightForwardHoriz)
                : radius_chunks;
@@ -2351,7 +2289,7 @@ bool UWorldPersistence::PrioritizeNearestTerrainColumnRelight(
     {
       DeferFarRelightColumn(column, entry.second.x, entry.second.y,
                             /*priority=*/true, "visible_gate_expired");
-      PendingVisibleDrawGateRelightYBands.erase(world_key);
+      RelightMarkers.EraseBand(world_key, RelightBandKind::DrawGate);
       expired_visible.push_back(world_key);
       continue;
     }
@@ -2381,15 +2319,12 @@ bool UWorldPersistence::PrioritizeNearestTerrainColumnRelight(
     DeferredVisibleDrawGateRelightYBands.erase(world_key);
   }
 
-  // A draw-gate rejection that was admitted to the shared FIFO keeps its
-  // exact Y-band in PendingVisibleDrawGateRelightYBands. Re-run that exact
-  // lane at dequeue time as well: generic nearest-column sorting below can
-  // otherwise replace the earlier admission pin with unrelated PendingLight
-  // work on every Capture iteration.
-  for (const auto &entry : PendingVisibleDrawGateRelightYBands)
+  // Visible repair for admitted columns can only select live FIFO keys.
+  // The separate reserve above supplies candidates still waiting for a slot.
+  for (const glm::ivec2 world_key : PendingTerrainColumnRelightKeys)
   {
-    const glm::ivec2 world_key = entry.first;
-    if (PendingTerrainColumnRelightKeys.count(world_key) == 0)
+    const auto visible_kind = RelightMarkers.VisibleKind(world_key);
+    if (!visible_kind)
     {
       continue;
     }
@@ -2397,7 +2332,9 @@ bool UWorldPersistence::PrioritizeNearestTerrainColumnRelight(
                             FloorDiv(world_key.y, CHUNK_SIZE));
     const int distance = std::max(std::abs(column.x - focus_ground.x),
                                   std::abs(column.y - focus_ground.z));
-    if (distance > target_service_radius(world_key) ||
+    const int service_radius = *visible_kind == RelightBandKind::FirstMesh
+        ? std::max(radius_chunks, kVisualStageFirstMeshRelightForwardHoriz) : radius_chunks;
+    if (distance > service_radius ||
         world.IsAsyncRelightColumnInFlight(column))
     {
       continue;
@@ -2410,39 +2347,6 @@ bool UWorldPersistence::PrioritizeNearestTerrainColumnRelight(
       have_visible_target = true;
       visible_target_is_deferred = false;
       visible_target = world_key;
-      visible_band = entry.second;
-      visible_distance = distance;
-    }
-  }
-
-  // FirstMesh relights can be reserved one column beyond the ordinary
-  // renderer-repair ring. Let those exact bands reach the front of the same
-  // bounded queue lane once they are inside that approach horizon.
-  for (const auto &entry : PendingVisibleFirstMeshRelightYBands)
-  {
-    const glm::ivec2 world_key = entry.first;
-    if (PendingTerrainColumnRelightKeys.count(world_key) == 0)
-    {
-      continue;
-    }
-    const glm::ivec2 column(FloorDiv(world_key.x, CHUNK_SIZE),
-                            FloorDiv(world_key.y, CHUNK_SIZE));
-    const int distance = std::max(std::abs(column.x - focus_ground.x),
-                                  std::abs(column.y - focus_ground.z));
-    if (distance > target_service_radius(world_key) ||
-        world.IsAsyncRelightColumnInFlight(column))
-    {
-      continue;
-    }
-    if (!have_visible_target || distance < visible_distance ||
-        (distance == visible_distance &&
-         (world_key.x < visible_target.x ||
-          (world_key.x == visible_target.x && world_key.y < visible_target.y))))
-    {
-      have_visible_target = true;
-      visible_target_is_deferred = false;
-      visible_target = world_key;
-      visible_band = entry.second;
       visible_distance = distance;
     }
   }
@@ -2473,9 +2377,9 @@ bool UWorldPersistence::PrioritizeNearestTerrainColumnRelight(
         if (PendingTerrainColumnRelightKeys.count(visible_target) != 0)
         {
           ClearDeferredFarRelightColumn(column, "visible_target_admitted");
-          if (PendingVisibleFirstMeshRelightYBands.count(visible_target) == 0)
+          if (!RelightMarkers.FindBand(visible_target, RelightBandKind::FirstMesh))
           {
-            PendingVisibleDrawGateRelightYBands[visible_target] = visible_band;
+            RelightMarkers.SetBand(visible_target, RelightBandKind::DrawGate, visible_band);
           }
         }
       }
@@ -2587,8 +2491,9 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
     int boundary_markers_in_fifo = 0;
     int boundary_markers_in_deferred = 0;
     int boundary_markers_without_owner = 0;
-    for (const glm::ivec2 &key : PendingBoundaryDependencyRelightKeys)
-    {
+    int boundary_markers = 0;
+    RelightMarkers.VisitBoundaryKeys([&](glm::ivec2 key) {
+      ++boundary_markers;
       const bool in_fifo = PendingTerrainColumnRelightKeys.count(key) != 0;
       const glm::ivec2 ground_xz(FloorDiv(key.x, CHUNK_SIZE),
                                  FloorDiv(key.y, CHUNK_SIZE));
@@ -2596,7 +2501,7 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
       boundary_markers_in_fifo += in_fifo ? 1 : 0;
       boundary_markers_in_deferred += in_deferred ? 1 : 0;
       boundary_markers_without_owner += (in_fifo || in_deferred) ? 0 : 1;
-    }
+    });
     CubatariumLogInfo(
         "RelightAudit",
         std::string("capture phase=") + phase + " drained=" +
@@ -2604,7 +2509,7 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
             " stop=" + std::to_string(capture_telem.RelightCaptureStopReason) +
             " fifo=" + std::to_string(GetPendingTerrainColumnRelightCount()) +
             " boundary_markers=" +
-            std::to_string(PendingBoundaryDependencyRelightKeys.size()) +
+            std::to_string(boundary_markers) +
             " boundary_in_fifo=" + std::to_string(boundary_markers_in_fifo) +
             " boundary_in_deferred=" +
             std::to_string(boundary_markers_in_deferred) +
@@ -3168,13 +3073,8 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
         }
         if (!target.settled_mesh_repair)
         {
-          auto [band_it, inserted] = PendingVisibleDrawGateRelightYBands.try_emplace(
-              draw_gate_target_key, glm::ivec2(target.min_world_y, target.max_world_y));
-          if (!inserted)
-          {
-            band_it->second.x = std::min(band_it->second.x, target.min_world_y);
-            band_it->second.y = std::max(band_it->second.y, target.max_world_y);
-          }
+          RelightMarkers.MergeBand(draw_gate_target_key, RelightBandKind::DrawGate,
+                                   {target.min_world_y, target.max_world_y});
         }
       }
       if (UJobStageTrace::VisualBlackTraceEnabled())
@@ -3647,17 +3547,16 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
     }
     int relight_min = world.ProceduralTemplate.MinHeight;
     int relight_max = max_y;
-    const auto band_it = PendingTerrainColumnRelightYBands.find(col);
-    bool queued_band_defined =
-        band_it != PendingTerrainColumnRelightYBands.end();
+    const auto band = RelightMarkers.FindBand(col, RelightBandKind::Queued);
+    const bool queued_band_defined = band.has_value();
     glm::ivec2 queued_band(world.ProceduralTemplate.MinHeight, max_y);
-    if (band_it != PendingTerrainColumnRelightYBands.end())
+    if (band)
     {
-      queued_band = band_it->second;
+      queued_band = *band;
       relight_min =
-          std::max(world.ProceduralTemplate.MinHeight, band_it->second.x);
-      relight_max = std::min(max_y, band_it->second.y);
-      PendingTerrainColumnRelightYBands.erase(band_it);
+          std::max(world.ProceduralTemplate.MinHeight, band->x);
+      relight_max = std::min(max_y, band->y);
+      RelightMarkers.EraseBand(col, RelightBandKind::Queued);
       if (relight_max < relight_min)
       {
         relight_min = world.ProceduralTemplate.MinHeight;
@@ -3669,31 +3568,28 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
     bool exact_draw_gate_band = false;
     bool exact_first_mesh_band = false;
     const bool exact_boundary_dependency_band =
-        PendingBoundaryDependencyRelightKeys.count(col) != 0;
+        RelightMarkers.HasBoundary(col);
     const auto retire_boundary_capture = [&]()
     {
       // A different band's capture can leave the deferred exact request live.
       if (exact_boundary_dependency_band &&
           DeferredFarRelightColumns.count(ground_xz) == 0 &&
           PendingTerrainColumnRelightKeys.count(col) == 0)
-        PendingBoundaryDependencyRelightKeys.erase(col);
+        RelightMarkers.EraseBoundary(col);
     };
     int retained_band_min = -1;
     int retained_band_max = -1;
     if (async_bg)
     {
-      const auto visible_band_it =
-          PendingVisibleDrawGateRelightYBands.find(col);
-      if (visible_band_it != PendingVisibleDrawGateRelightYBands.end())
+      if (const auto visible_band = RelightMarkers.FindBand(col, RelightBandKind::DrawGate))
       {
-        const glm::ivec2 visible_band = visible_band_it->second;
         const int exact_min =
-            std::max(world.ProceduralTemplate.MinHeight, visible_band.x);
-        const int exact_max = std::min(max_y, visible_band.y);
+            std::max(world.ProceduralTemplate.MinHeight, visible_band->x);
+        const int exact_max = std::min(max_y, visible_band->y);
         if (exact_max >= exact_min)
         {
           exact_draw_gate_band = true;
-          if (queued_band_defined && queued_band != visible_band)
+          if (queued_band_defined && queued_band != *visible_band)
           {
             retained_band_min =
                 std::max(world.ProceduralTemplate.MinHeight, queued_band.x);
@@ -3716,20 +3612,18 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
         }
         else
         {
-          PendingVisibleDrawGateRelightYBands.erase(visible_band_it);
+          RelightMarkers.EraseBand(col, RelightBandKind::DrawGate);
           DeferredVisibleDrawGateRelightYBands.erase(col);
         }
       }
     }
     if (!exact_draw_gate_band)
     {
-      const auto first_mesh_band_it =
-          PendingVisibleFirstMeshRelightYBands.find(col);
-      if (first_mesh_band_it != PendingVisibleFirstMeshRelightYBands.end())
+      if (const auto first_mesh_band = RelightMarkers.FindBand(col, RelightBandKind::FirstMesh))
       {
         const int exact_min = std::max(world.ProceduralTemplate.MinHeight,
-                                       first_mesh_band_it->second.x);
-        const int exact_max = std::min(max_y, first_mesh_band_it->second.y);
+                                       first_mesh_band->x);
+        const int exact_max = std::min(max_y, first_mesh_band->y);
         if (exact_max >= exact_min)
         {
           exact_first_mesh_band = true;
@@ -3749,7 +3643,7 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
         }
         else
         {
-          PendingVisibleFirstMeshRelightYBands.erase(first_mesh_band_it);
+          RelightMarkers.EraseBand(col, RelightBandKind::FirstMesh);
         }
       }
     }
@@ -3800,8 +3694,8 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
         world.ClearPendingLightBeforeMesh(ground_xz);
         ++telem.RelightFalseClearN;
         PendingTerrainColumnRelightKeys.erase(col);
-        PendingVisibleDrawGateRelightYBands.erase(col);
-        PendingVisibleFirstMeshRelightYBands.erase(col);
+        RelightMarkers.EraseBand(col, RelightBandKind::DrawGate);
+        RelightMarkers.EraseBand(col, RelightBandKind::FirstMesh);
         retire_boundary_capture();
         DeferredVisibleDrawGateRelightYBands.erase(col);
         return skipped_inflight < std::max(8, max_bg_columns * 4);
@@ -3936,14 +3830,12 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
       {
         if (has_remainder)
         {
-          PendingTerrainColumnRelightYBands[col] =
-              glm::ivec2(remainder_min, remainder_max);
+          RelightMarkers.SetBand(col, RelightBandKind::Queued, {remainder_min, remainder_max});
         }
         else if (relight_min > world.ProceduralTemplate.MinHeight ||
                  relight_max < max_y)
         {
-          PendingTerrainColumnRelightYBands[col] =
-              glm::ivec2(relight_min, relight_max);
+          RelightMarkers.SetBand(col, RelightBandKind::Queued, {relight_min, relight_max});
         }
         // ColdApply A5: do not push_back a second deque entry if already keyed.
         if (PendingTerrainColumnRelightKeys.insert(col).second)
@@ -3982,11 +3874,11 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
       // Keep the precise rejected slice attached while the request is merely
       // dequeued or requeued behind in-flight work. It is consumed only when
       // the corresponding relight job is actually submitted below.
-      PendingVisibleDrawGateRelightYBands.erase(col);
+      RelightMarkers.EraseBand(col, RelightBandKind::DrawGate);
     }
     if (exact_first_mesh_band)
     {
-      PendingVisibleFirstMeshRelightYBands.erase(col);
+      RelightMarkers.EraseBand(col, RelightBandKind::FirstMesh);
     }
     DeferredVisibleDrawGateRelightYBands.erase(col);
     PendingTerrainColumnRelightKeys.erase(col);
@@ -4044,7 +3936,7 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
       has_remainder = false;
     if (has_remainder)
     {
-      PendingBoundaryDependencyRelightKeys.insert(col);
+      RelightMarkers.MarkBoundary(col);
       // SoftDefer: remainder band must stay hot within focus, otherwise
       // finalize_pending_gate=true can be starved and PendingLight keeps
       // rising while mesh_async stays at 0.
@@ -4081,8 +3973,7 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
       if (depth_full && PendingTerrainColumnRelightKeys.count(col) == 0 &&
           GetPendingTerrainColumnRelightCount() < kTerrainRelightFifoCapacity)
       {
-        PendingTerrainColumnRelightYBands[col] =
-            glm::ivec2(remainder_min, remainder_max);
+        RelightMarkers.SetBand(col, RelightBandKind::Queued, {remainder_min, remainder_max});
         PendingTerrainColumnRelightKeys.insert(col);
         if (remainder_priority)
         {
@@ -4153,9 +4044,8 @@ TerrainRelightQueueSizes UWorldPersistence::GetTerrainRelightQueueSizes() const
 {
   return {PendingTerrainColumnRelights.size() + PendingTerrainColumnRelightsPriority.size(),
           PendingTerrainColumnRelightKeys.size(), DeferredFarRelightColumns.size(),
-          DeferredVisibleDrawGateRelightYBands.size(), PendingTerrainColumnRelightYBands.size() +
-              PendingVisibleDrawGateRelightYBands.size() + PendingVisibleFirstMeshRelightYBands.size() +
-              PendingBoundaryDependencyRelightKeys.size()};
+          DeferredVisibleDrawGateRelightYBands.size(), RelightMarkers.MarkerCount(),
+          RelightMarkers.ColumnCount(), RelightMarkers.GetAllocationSnapshot().live_bytes};
 }
 
 bool UWorldPersistence::IsTerrainColumnRelightQueued(
@@ -4225,8 +4115,7 @@ UWorldPersistence::GetTerrainColumnRelightQueueInfo(
   world_block_key = RelightColumnOrigin(world_block_key);
   TerrainColumnRelightQueueInfo out{};
   out.keyed = PendingTerrainColumnRelightKeys.count(world_block_key) != 0;
-  out.boundary_dependency =
-      PendingBoundaryDependencyRelightKeys.count(world_block_key) != 0;
+  out.boundary_dependency = RelightMarkers.HasBoundary(world_block_key);
   out.deferred_visible =
       DeferredVisibleDrawGateRelightYBands.count(world_block_key) != 0;
   const glm::ivec2 ground_xz(FloorDiv(world_block_key.x, CHUNK_SIZE),
@@ -4267,12 +4156,11 @@ UWorldPersistence::GetTerrainColumnRelightQueueInfo(
     }
   }
 
-  const auto band_it = PendingTerrainColumnRelightYBands.find(world_block_key);
-  if (band_it != PendingTerrainColumnRelightYBands.end())
+  if (const auto band = RelightMarkers.FindBand(world_block_key, RelightBandKind::Queued))
   {
     out.y_band_defined = true;
-    out.min_world_y = band_it->second.x;
-    out.max_world_y = band_it->second.y;
+    out.min_world_y = band->x;
+    out.max_world_y = band->y;
   }
   else if (const auto visible_it =
                DeferredVisibleDrawGateRelightYBands.find(world_block_key);
@@ -4282,13 +4170,12 @@ UWorldPersistence::GetTerrainColumnRelightQueueInfo(
     out.min_world_y = visible_it->second.x;
     out.max_world_y = visible_it->second.y;
   }
-  else if (const auto first_mesh_it =
-               PendingVisibleFirstMeshRelightYBands.find(world_block_key);
-           first_mesh_it != PendingVisibleFirstMeshRelightYBands.end())
+  else if (const auto first_mesh_band =
+               RelightMarkers.FindBand(world_block_key, RelightBandKind::FirstMesh))
   {
     out.y_band_defined = true;
-    out.min_world_y = first_mesh_it->second.x;
-    out.max_world_y = first_mesh_it->second.y;
+    out.min_world_y = first_mesh_band->x;
+    out.max_world_y = first_mesh_band->y;
   }
   return out;
 }
@@ -4401,7 +4288,7 @@ int UWorldPersistence::TrimFarRelightFifoFarthest(glm::ivec3 focus_ground,
       {
         PreserveRelightFifoVictimAsDeferred(key, priority, "farthest_trim");
         PendingTerrainColumnRelightKeys.erase(key);
-        PendingTerrainColumnRelightYBands.erase(key);
+        RelightMarkers.EraseBand(key, RelightBandKind::Queued);
       }
     }
     q.swap(kept);
@@ -4455,15 +4342,10 @@ void UWorldPersistence::ClearPendingRelights(const char *reason)
   PendingTerrainColumnRelights.clear();
   PendingTerrainColumnRelightsPriority.clear();
   PendingTerrainColumnRelightKeys.clear();
-  PendingTerrainColumnRelightYBands.clear();
-  PendingVisibleDrawGateRelightYBands.clear();
-  PendingVisibleFirstMeshRelightYBands.clear();
+  RelightMarkers.Clear();
   DeferredVisibleDrawGateRelightYBands.clear();
-  PendingBoundaryDependencyRelightKeys.clear();
   DeferredFarRelightRetirement.Clear();
   DeferredFarRelightColumns.clear();
-  TerrainRelightMarkerRetirementCursors.fill(std::nullopt);
-  NextTerrainRelightMarkerLane = 0;
   if (WorldContext)
     for (auto &entry : WorldContext->PendingLightBeforeMesh)
       entry.second.last_finalize_epoch.reset();

@@ -5926,8 +5926,8 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           const glm::ivec2 key = column * CHUNK_SIZE;
           bare_deferred_left += p.DeferredFarRelightColumns.count(column);
           associated_records_left += records.Find(column) != nullptr;
-          old_markers_left += p.PendingBoundaryDependencyRelightKeys.count(key) +
-              p.PendingVisibleFirstMeshRelightYBands.count(key);
+          old_markers_left += p.RelightMarkers.HasBoundary(key) +
+              p.RelightMarkers.FindBand(key, RelightBandKind::FirstMesh).has_value();
         }
         size_t guarded_count = 0;
         for (const int x : guarded_deferred)
@@ -5990,18 +5990,15 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         {
           switch (kind)
           {
-            case 0: p.PendingTerrainColumnRelightYBands.emplace(key, glm::ivec2(-48, -33)); break;
-            case 1: p.PendingVisibleDrawGateRelightYBands.emplace(key, glm::ivec2(-48, -33)); break;
+            case 0: p.RelightMarkers.EnsureBand(key, RelightBandKind::Queued, {-48, -33}); break;
+            case 1: p.RelightMarkers.EnsureBand(key, RelightBandKind::DrawGate, {-48, -33}); break;
             case 2: p.NoteVisibleFirstMeshRelight(key, -48, -33); break;
-            case 3: p.PendingBoundaryDependencyRelightKeys.insert(key); break;
+            case 3: p.RelightMarkers.MarkBoundary(key); break;
           }
         };
         const auto count_markers = [&](glm::ivec2 key)
         {
-          return p.PendingTerrainColumnRelightYBands.count(key) +
-              p.PendingVisibleDrawGateRelightYBands.count(key) +
-              p.PendingVisibleFirstMeshRelightYBands.count(key) +
-              p.PendingBoundaryDependencyRelightKeys.count(key);
+          return p.RelightMarkers.Count(key);
         };
         constexpr int marker_first_x = -2700;
         constexpr int marker_count = 96;
@@ -6076,7 +6073,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           stream.RetireUnownedColumnRecords(test, flow, {0, 0, 0}, 4, 32);
         const auto held_visible = p.GetTerrainColumnRelightQueueInfo(visible_key);
         const bool kept_visible = visible_reserved && visible_outcome == 9 && held_visible.deferred_visible &&
-            !held_visible.in_deque && p.PendingVisibleFirstMeshRelightYBands.count(visible_key) == 1;
+            !held_visible.in_deque && p.RelightMarkers.FindBand(visible_key, RelightBandKind::FirstMesh).has_value();
         p.CancelTerrainColumnRelight(visible_key);
         const bool retired_visible = !p.GetTerrainColumnRelightQueueInfo(visible_key).deferred_visible &&
             count_markers(visible_key) == 0;
@@ -6085,6 +6082,85 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         require(kept_visible && retired_visible,
                 "first mesh band remains owned by the visible reserve until cancellation");
         require(test.TryAbandonTerrainForWorldReplace(), "retire idle metadata world");
+
+        constexpr int marker_radius = 8, new_marker_columns = 8, marker_steps = 96, release_hold_at = 32;
+        constexpr int marker_visit_budget = 32, held_columns_count = 1;
+        // Choose a lag that covers the current rows, one held column, and
+        // the rows admitted while an expired column waits for its turn.
+        constexpr int current_columns = new_marker_columns * (marker_radius + 1) + held_columns_count;
+        constexpr int net_visits = marker_visit_budget - new_marker_columns;
+        constexpr int visit_lag = (current_columns + net_visits - 1) / net_visits;
+        constexpr int marker_column_limit = current_columns + new_marker_columns * (visit_lag - 1);
+        const glm::ivec3 marker_hold(0, 0, 8);
+        const glm::ivec2 marker_hold_key(0, marker_hold.z * CHUNK_SIZE);
+        const auto empty_marker_storage = p.RelightMarkers.GetAllocationSnapshot();
+        storage.MarkColumnSavePending(marker_hold);
+        for (int kind = 0; kind < 4; ++kind)
+          note_marker(marker_hold_key, kind);
+        size_t marker_peak = 0, first_marker_visits = 0, marker_visit_peak = 0;
+        size_t marker_columns_peak = 0, marker_after_pass_bytes = 0, marker_before_pass_bytes = 0;
+        int retired_hold_at = -1;
+        bool marker_hold_preserved = true, marker_latest_preserved = true;
+        for (int x = 0; x < marker_steps; ++x)
+        {
+          test.SetSpawnPoint({x * CHUNK_SIZE + 8, -40, 8});
+          if (x == release_hold_at)
+            storage.ClearColumnSavePending(marker_hold);
+          for (int z = 0; z < new_marker_columns; ++z)
+            for (int kind = 0; kind < 4; ++kind)
+              note_marker(glm::ivec2(x, z) * CHUNK_SIZE, kind);
+          marker_before_pass_bytes = std::max(marker_before_pass_bytes, p.GetTerrainRelightQueueSizes().marker_requested_bytes);
+          const auto pass = stream.RetireUnownedColumnRecords(test, flow, {x, 0, 0}, marker_radius, marker_visit_budget);
+          if (x == 0)
+            first_marker_visits = pass.marker_visited;
+          marker_visit_peak = std::max(marker_visit_peak, pass.marker_visited);
+          const auto queues = p.GetTerrainRelightQueueSizes();
+          marker_peak = std::max(marker_peak, queues.marker_entries);
+          marker_columns_peak = std::max(marker_columns_peak, queues.marker_columns);
+          marker_after_pass_bytes = std::max(marker_after_pass_bytes, queues.marker_requested_bytes);
+          const auto held = count_markers(marker_hold_key);
+          if (x < release_hold_at)
+            marker_hold_preserved = marker_hold_preserved && held == 4;
+          else if (held == 0 && retired_hold_at < 0)
+            retired_hold_at = x;
+          marker_latest_preserved = marker_latest_preserved &&
+              count_markers(glm::ivec2(x, new_marker_columns - 1) * CHUNK_SIZE) == 4;
+        }
+        for (int x = marker_steps; x < marker_steps + marker_radius + marker_steps; ++x)
+          stream.RetireUnownedColumnRecords(test, flow, {x, 0, 0}, marker_radius, 32);
+        const bool marker_only_retired = p.GetTerrainRelightQueueSizes().marker_entries == 0 &&
+            p.GetTerrainRelightQueueSizes().deferred_columns == 0 && records.Size() == 0;
+
+        for (int kind = 0; kind < 4; ++kind)
+          note_marker(marker_hold_key, kind);
+        p.ClearVisibleFirstMeshRelightIfNotQueued(marker_hold_key);
+        const bool removed_one_marker = count_markers(marker_hold_key) == 3 &&
+            p.GetTerrainColumnRelightQueueInfo(marker_hold_key).boundary_dependency;
+        const int removed_other_markers = p.CancelTerrainColumnRelight(marker_hold_key);
+        note_marker(marker_hold_key, 2);
+        const bool fresh_marker = count_markers(marker_hold_key) == 1;
+        require(test.TryAbandonTerrainForWorldReplace(), "retire the moving marker fixture world");
+        const bool retired_on_replacement = p.GetTerrainRelightQueueSizes().marker_entries == 0;
+        const auto final_marker_storage = p.RelightMarkers.GetAllocationSnapshot();
+        const bool marker_storage_released = final_marker_storage.live_bytes == empty_marker_storage.live_bytes &&
+            final_marker_storage.live_allocations == empty_marker_storage.live_allocations;
+        report["moving_marker_retirement"] = {{"steps", marker_steps}, {"columns_per_step", new_marker_columns},
+            {"radius", marker_radius}, {"markers_peak", marker_peak}, {"first_visits", first_marker_visits},
+            {"max_visited", marker_visit_peak}, {"save_hold_preserved", marker_hold_preserved},
+            {"save_hold_release_step", release_hold_at}, {"retired_during_ingress_at", retired_hold_at},
+            {"newest_preserved", marker_latest_preserved}, {"marker_only_retired", marker_only_retired},
+            {"removed_one_marker", removed_one_marker}, {"removed_other_markers", removed_other_markers},
+            {"fresh_marker", fresh_marker}, {"retired_on_replacement", retired_on_replacement},
+            {"columns_peak", marker_columns_peak}, {"column_limit", marker_column_limit}, {"visit_lag", visit_lag},
+            {"allocator_after_pass_peak", marker_after_pass_bytes}, {"allocator_before_pass_peak", marker_before_pass_bytes},
+            {"allocator_empty_bytes", empty_marker_storage.live_bytes},
+            {"allocator_released", marker_storage_released}, {"inline_bytes", sizeof(UTerrainRelightMarkers)}};
+        require(first_marker_visits == new_marker_columns + held_columns_count && marker_visit_peak <= marker_visit_budget &&
+                    marker_columns_peak <= marker_column_limit && marker_hold_preserved &&
+                    retired_hold_at >= release_hold_at && retired_hold_at < release_hold_at + visit_lag && marker_latest_preserved &&
+                    marker_only_retired && removed_one_marker && removed_other_markers == 3 && fresh_marker &&
+                    retired_on_replacement && marker_storage_released && marker_peak == 4 * marker_columns_peak,
+                "moving marker retirement visits distinct columns and preserves exact marker lifetimes");
 
         auto moving_owner = std::make_unique<UWorld>(nullptr, nullptr);
         auto &moving = *moving_owner;

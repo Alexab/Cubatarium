@@ -3932,11 +3932,18 @@
       "certificate": "S4_02_Q08_MOVING_RETIREMENT_CERTIFICATE_2026_11_27.json",
       "scope": "Deferred and column-record retirement use insertion-ordered rotation embedded in the map nodes. In 96 one-column focus steps with 32 new keys and 32 visits per lane per step, the observed peaks fall from 3075 to 1690. Save, generation and relight owners survive while held and their records retire 15 steps after release during continued ingress. The MSVC record-node request is 304 bytes.",
       "remaining": "Derive the general horizontal envelope from supported producer rates and simultaneous live owner bounds. Marker-only history and the original workload matrix remain open."
+    },
+    {
+      "id": "S4.02.LIMIT.Q08.MARKER_COLUMNS",
+      "status": "SCOPED_Q08_MARKER_COLUMN_ENVELOPE_GENERAL_COUNTS_OPEN",
+      "certificate": "S4_02_Q08_MARKER_COLUMNS_CERTIFICATE_2026_11_27.json",
+      "scope": "Four marker kinds share one record and up to 32 distinct column visits per retirement pass. Visible selection uses the bounded active FIFO and reservation keys. In 96 fixed-rate focus steps, the marker peak drops from 3076 to 332, or 83 distinct columns, within the modeled 97-column post-pass bound. The save hold releases during arrivals and the store returns to its sentinel allocation. FramePerf reports logical markers, distinct columns and requested allocator bytes.",
+      "remaining": "Compose supported producer rates and simultaneous owner caps, covering deferred and pending ranges and geometry-free records under sustained traffic. Complete synchronous edit scratch and the original matrix."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Отложенные диапазоны и записи колонок освобождаются по порядку ожидания при непрерывных поступлениях. Вывести число новых ключей от рабочих источников за кадр и совместить его с бюджетом очистки, областью интереса и пределами удержания сохранением, чтением, генерацией и светом. Проверить накопление при длительном удержании и отдельно покрыть записи только с маркерами. Затем учесть память синхронной правки, свести прогрев Full, физику, дисковый индекс и реестр и завершить исходную матрицу. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Для колонки с маркерами есть одна запись, до четырёх меток и до 32 проверок разных колонок за проход. Вывести совместный предел числа ключей от рабочих источников по бюджету поступлений, области интереса и одновременно активным чтениям, сохранениям, генерации и пересчёту света. Проверить длительное удержание при поступлениях, в том числе когда скорость поступлений достигает бюджета очистки. Затем учесть память синхронной правки, свести прогрев Full, физику, дисковый индекс и реестр и завершить исходную матрицу. Закрыто 23 из 42 пакетов."
 }
