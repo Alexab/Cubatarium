@@ -2683,25 +2683,33 @@ void UWorld::NotePendingLightBeforeMesh(glm::ivec3 ground, int min_y, int max_y,
     return;
   ground.y = 0;
   const glm::ivec2 key(ground.x, ground.z);
-  auto &coverage = PendingLightBeforeMesh[key];
-  const auto added = coverage.RequestIf(min_y, max_y,
-                                        [&](int cy)
-                                        {
-                                          return !HasCurrentColumnLightCoverage(
-                                              key, cy * CHUNK_SIZE,
-                                              cy * CHUNK_SIZE + CHUNK_SIZE - 1);
-                                        });
-  if (coverage.Empty())
+  const auto [range, inserted] = PendingLightBeforeMesh.try_emplace(key);
+  auto &coverage = range->second;
+  std::vector<int> added;
+  try
   {
-    PendingLightBeforeMesh.erase(key);
-    return;
+    added = coverage.RequestIf(min_y, max_y, [&](int cy)
+    {
+      return !HasCurrentColumnLightCoverage(key, cy * CHUNK_SIZE,
+                                           cy * CHUNK_SIZE + CHUNK_SIZE - 1);
+    });
+    if (inserted && !added.empty())
+      coverage.repair_scan_entry = PendingLightRepairScan.insert(PendingLightRepairScan.end(), key);
   }
-  if (PendingLightRepairScanKeys.insert(key).second)
-    PendingLightRepairScan.push_back(key);
+  catch (...)
+  {
+    if (inserted)
+      PendingLightBeforeMesh.erase(range);
+    throw;
+  }
   // The initial visibility snapshot and scheduling throttles never own new
   // obligations. Even while an older job runs, expanded coverage stays here.
   if (added.empty())
+  {
+    if (inserted)
+      PendingLightBeforeMesh.erase(range);
     return;
+  }
   SetColumnEmergeState(ground, ColumnEmergeState::Lighting);
   auto &record = ColumnRecords.GetOrCreate(key);
   record.legal_dark_settled = false;
@@ -2979,11 +2987,19 @@ bool UWorld::ClearPendingLightBeforeMesh(glm::ivec2 column)
   return true;
 }
 
+UWorld::PendingLightRanges::iterator UWorld::ErasePendingLightRange(PendingLightRanges::iterator range)
+{
+  PendingLightRepairScan.erase(range->second.repair_scan_entry);
+  return PendingLightBeforeMesh.erase(range);
+}
+
 void UWorld::RetirePendingLightBeforeMesh(glm::ivec2 ground_xz)
 {
-  bool visual_state_changed = PendingLightBeforeMesh.erase(ground_xz) > 0;
-  visual_state_changed =
-      StickyRemeshAfterLight.erase(ground_xz) > 0 || visual_state_changed;
+  const auto pending = PendingLightBeforeMesh.find(ground_xz);
+  const bool retired = pending != PendingLightBeforeMesh.end();
+  if (retired)
+    ErasePendingLightRange(pending);
+  const bool visual_state_changed = StickyRemeshAfterLight.erase(ground_xz) > 0 || retired;
   if (Persistence)
   {
     Persistence->ClearDeferredFarRelightColumn(
@@ -6880,16 +6896,13 @@ void UWorld::RecoverPendingLightWork(int max_admissions)
   // repeatedly dispatching the same lower-bound calculation.
   const auto visits = std::min<std::size_t>(32, PendingLightRepairScan.size());
   int admitted = 0;
-  for (std::size_t n = 0; n < visits; ++n)
+  for (std::size_t n = 0; n < visits && !PendingLightRepairScan.empty(); ++n)
   {
-    const auto column = PendingLightRepairScan.front();
-    PendingLightRepairScan.pop_front();
+    const auto entry = PendingLightRepairScan.begin();
+    const auto column = *entry;
+    PendingLightRepairScan.splice(PendingLightRepairScan.end(), PendingLightRepairScan, entry);
     if (ClearPendingLightBeforeMesh(column))
-    {
-      PendingLightRepairScanKeys.erase(column);
       continue;
-    }
-    PendingLightRepairScan.push_back(column);
     if (admitted >= max_admissions || IsAsyncRelightColumnInFlight(column))
       continue;
     const auto it = PendingLightBeforeMesh.find(column);
@@ -9117,7 +9130,7 @@ int UWorld::ClearPendingLightAfterMeshCommitted(int max_columns)
       ++it;
       continue;
     }
-    it = PendingLightBeforeMesh.erase(it);
+    it = ErasePendingLightRange(it);
     StickyRemeshAfterLight.erase(key);
     // A41: ClearPending must not write RenderReady — sole Ready = LitDrawable.
     SetColumnEmergeState(ground, ColumnEmergeState::LitReady);
@@ -11794,7 +11807,6 @@ bool UWorld::TryAbandonTerrainForWorldReplace()
   }
   PendingLightBeforeMesh.clear();
   PendingLightRepairScan.clear();
-  PendingLightRepairScanKeys.clear();
   StickyRemeshAfterLight.clear();
   BlockWorld.Clear();
   if (MeshService)
@@ -16787,7 +16799,6 @@ void UWorld::SetRenderSettings(const RenderSettings &settings)
         LightingPipeline->FillAllLoadedChunks(BlockWorld);
         PendingLightBeforeMesh.clear();
         PendingLightRepairScan.clear();
-        PendingLightRepairScanKeys.clear();
       }
       else if (BlockRegistry)
       {

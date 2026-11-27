@@ -3855,11 +3855,18 @@
       "certificate": "S4_02_Q08_COLUMN_OWNERS_CERTIFICATE_2026_11_27.json",
       "scope": "Both signed XZ aliases share an exact FIFO band and the consumer installs light at both ends. The inline finalize timestamp survives only with its unfinished coverage, resets on cancellation or scheduling reset, and retires on completion. World replacement clears pending light and its repair scan.",
       "remaining": "Bound the visit list by live pending owners during movement, then compose deferred relight, record-only and startup owners, disk index, registry and retained container backing under the original workload matrix."
+    },
+    {
+      "id": "S4.02.LIMIT.Q08.REPAIR_SCAN_OWNERS",
+      "status": "SCOPED_Q08_REPAIR_SCAN_OWNER_RETIREMENT_PASS_Q08_LIMITS_OPEN",
+      "certificate": "S4_02_Q08_REPAIR_SCAN_CERTIFICATE_2026_11_27.json",
+      "scope": "The scan keeps one live entry per pending range. In the 96-range retirement control one live range has one entry, compared with 97 on the previous Release build. The new ready signed band enters the real FIFO on the first pass, installs coverage through the Full CPU consumer and retires. A reissued waiting range remains last and explicit retirement leaves zero entries. A separate current-proof case retires in the scanner without repeating the solve. The visit ceiling is 32 with allocation-free rotation.",
+      "remaining": "Bound deferred relight and record-only owners, then compose their backing with pending coverage, warmup, physics, the disk index and registry. The original movement and full workload matrix remain open."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Ключ FIFO освещения привязан к колонке, отметка захвата привязана к незавершённому диапазону. Сопоставить очередь обхода незавершённого света с живыми диапазонами, затем свести отложенные колонки освещения и записи без геометрии. В общем пределе учесть прогрев Full, физику, дисковый индекс и реестр. Проверки движения и полной нагрузки остаются в исходном плане. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Очередь обхода теперь содержит по одной записи на живой диапазон освещения. Сопоставить отложенные колонки освещения с текущими владельцами, проверить возврат работы после отказа и удаление при выгрузке. Затем учесть записи без геометрии, прогрев Full, физику, дисковый индекс и реестр в общем пределе. Проверки движения и полной нагрузки остаются в исходном плане. Закрыто 23 из 42 пакетов."
 }

@@ -1360,7 +1360,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
       const bool had_old_work = world.IsPendingLightBeforeMesh(before_replace);
       const bool replaced = world.TryAbandonTerrainForWorldReplace();
       const bool world_retired = had_old_work && replaced && world.PendingLightBeforeMesh.empty() &&
-          world.PendingLightRepairScan.empty() && world.PendingLightRepairScanKeys.empty();
+          world.PendingLightRepairScan.empty();
       report["relight_column_owner_bounds"] = {{"alias_count", alias_count}, {"promoted", promoted},
           {"exact_union", exact}, {"remaining_after_cancel", remaining}, {"installed", solved},
           {"marker_owned", marker_owned}, {"cancel_preserved_debt", cancel_preserved_debt},
@@ -1369,6 +1369,59 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
       require(exact && remaining == 0 && solved && marker_owned && cancel_preserved_debt &&
                   reset_preserved_debt && completed && world_retired,
               "column aliases share the signed band and completed relight leaves no scheduling history");
+
+      const glm::ivec2 waiting(-1, -3);
+      world.NotePendingLightBeforeMesh({waiting.x, 0, waiting.y}, -48, -33, "waiting_without_terrain");
+      constexpr int retired_count = 96;
+      for (int i = 0; i < retired_count; ++i)
+      {
+        const glm::ivec2 retired(32 + i, -3);
+        world.NotePendingLightBeforeMesh({retired.x, 0, retired.y}, -48, -33, "repair_scan_retirement");
+        world.RetirePendingLightBeforeMesh(retired);
+        world.ClearColumnEmergeState(retired);
+      }
+      const auto scan_after_retirement = world.PendingLightRepairScan.size();
+      const auto live_after_retirement = world.GetPendingLightBeforeMeshCount();
+      world.BlockWorld.SetBlock({-24, -40, -40}, 8);
+      world.NotePendingLightBeforeMesh({column.x, 0, column.y}, -48, -33, "repair_scan_ready");
+      world.RetirePendingLightBeforeMesh(waiting);
+      world.NotePendingLightBeforeMesh({waiting.x, 0, waiting.y}, -48, -33, "repair_scan_reissued");
+      const auto scan_with_ready = world.PendingLightRepairScan.size();
+      const bool reissue_is_last = scan_with_ready == 2 &&
+          world.PendingLightRepairScan.front() == column && world.PendingLightRepairScan.back() == waiting;
+      world.RecoverPendingLightWork(1);
+      const auto ready = fifo.GetTerrainColumnRelightQueueInfo(column * CHUNK_SIZE);
+      const bool first_pass_admitted = ready.in_deque && ready.boundary_dependency &&
+          ready.y_band_defined && ready.min_world_y == -48 && ready.max_world_y == -33;
+      for (int pass = 0; pass < 4 && first_pass_admitted && world.IsPendingLightBeforeMesh(column); ++pass)
+        capture_once();
+      const bool ready_completed = world.HasCurrentColumnLightCoverage(column, -48, -33) &&
+          !world.IsPendingLightBeforeMesh(column);
+      const auto scan_after_completion = world.PendingLightRepairScan.size();
+      const bool waiting_preserved = world.IsPendingLightBeforeMesh(waiting);
+      world.RetirePendingLightBeforeMesh(waiting);
+      const auto scan_after_all = world.PendingLightRepairScan.size();
+
+      world.BlockWorld.SetBlock({-8, -40, -40}, 8);
+      world.NotePendingLightBeforeMesh({waiting.x, 0, waiting.y}, -48, -33, "repair_scan_proven");
+      const bool waits_for_reconcile = world.IsPendingLightBeforeMesh(waiting);
+      world.GetLightingPipeline().RelightColumnWithFrontier(world.BlockWorld, *world.BlockRegistry,
+          -16, -48, -48, -33, true, true, nullptr);
+      const bool proof_installed = world.HasCurrentColumnLightCoverage(waiting, -48, -33);
+      world.RecoverPendingLightWork(1);
+      const bool scan_retired_proof = waits_for_reconcile && proof_installed &&
+          !world.IsPendingLightBeforeMesh(waiting) && world.PendingLightRepairScan.empty() &&
+          !fifo.IsTerrainColumnRelightQueued(waiting * CHUNK_SIZE);
+      report["pending_light_scan_owners"] = {{"retired", retired_count}, {"live_after_retirement", live_after_retirement},
+          {"scan_after_retirement", scan_after_retirement}, {"scan_with_ready", scan_with_ready},
+          {"reissue_is_last", reissue_is_last}, {"first_pass_admitted", first_pass_admitted},
+          {"ready_completed", ready_completed}, {"waiting_preserved", waiting_preserved},
+          {"scan_after_completion", scan_after_completion}, {"scan_after_all", scan_after_all},
+          {"scan_retired_proof", scan_retired_proof}};
+      require(live_after_retirement == 1 && scan_after_retirement == 1 && reissue_is_last &&
+                  first_pass_admitted && ready_completed && waiting_preserved &&
+                  scan_after_completion == 1 && scan_after_all == 0 && scan_retired_proof,
+              "repair scan visits only live ranges and serves new relight work after retirement churn");
     });
     RunTerrainProbePhase([&] {
       struct RestoreDeadline

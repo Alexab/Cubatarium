@@ -498,7 +498,10 @@
       "block_boundaries_remaining": "Join event and record backing with the maximum live section domain, entry warmup, relight, record-only, disk index and registry. Test broader boundary owners and multi-section movement in the original workload matrix.",
       "relight_column_owners_evidence": "S4_02_Q08_COLUMN_OWNERS_CERTIFICATE_2026_11_27.json",
       "relight_column_owners_scope": "Block-space aliases share one FIFO key per terrain XZ column and accumulate the signed band. The last finalize timestamp lives inline on pending light coverage. Cancellation and scheduling reset clear the timestamp while preserving incomplete coverage. Completion and world replacement retire the relevant owners.",
-      "relight_column_owners_remaining": "Bound repair-scan entries and deferred relight owners under continuous ingress and retirement, then join their backing and record-only domains with the remaining producer and workload bounds."
+      "relight_column_owners_remaining": "Bound repair-scan entries and deferred relight owners under continuous ingress and retirement, then join their backing and record-only domains with the remaining producer and workload bounds.",
+      "relight_repair_scan_evidence": "S4_02_Q08_REPAIR_SCAN_CERTIFICATE_2026_11_27.json",
+      "relight_repair_scan_scope": "Each pending light range owns one scan node until retirement. A scan visit rotates the node without allocation. After retiring 96 temporary ranges, one node remains for the surviving range. A newly ready range is admitted in one pass and actual light completion removes its node. A second proof installed through the lighting pipeline lets the scanner retire its own node with no new admission.",
+      "relight_repair_scan_remaining": "Bound live pending ranges and their section backing along with deferred relight and record-only owners. Compose these with startup, physics, index and registry backing. Verify the original movement and full workload matrix."
     },
     {
       "id": "Q01.L3",

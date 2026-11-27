@@ -1,0 +1,134 @@
+{
+  "schema": "cubatarium.s4.02.q08.repair_scan.v1",
+  "date": "2026-11-27",
+  "status": "SCOPED_Q08_REPAIR_SCAN_OWNER_RETIREMENT_PASS_Q08_LIMITS_OPEN",
+  "scope": "The native control retires 96 pending ranges while one geometry-free range waits. A ready signed band [-48,-33] precedes a reissued waiting range and enters the FIFO in one repair pass. The Full CPU consumer installs current coverage and retires its scan node. Explicit retirement removes the last waiting node. A second case installs proof by calling the relight pipeline with a range still pending and verifies that the repair scan retires it without scheduling a duplicate solve. Previous queue alias and world replacement controls still pass.",
+  "allocation": "Each live pending range adds one scan list node and holds its iterator. There is no separate deduplication table. Retirement unlinks the node immediately and rotation within the scan makes no allocations. The frame visit ceiling remains 32. The cardinality and backing of the pending ranges themselves require composition with other live relight and world owners.",
+  "negative_control": {
+    "base_release_exe_sha256": "791477cf91d9de7ee7635fc4d7a1b521ce0c9f6f2c5fef996bdac844ee31e603",
+    "result": {
+      "first_pass_admitted": false,
+      "live_after_retirement": 1,
+      "ready_completed": false,
+      "reissue_is_last": false,
+      "retired": 96,
+      "scan_after_all": 67,
+      "scan_after_completion": 67,
+      "scan_after_retirement": 97,
+      "scan_with_ready": 98,
+      "waiting_preserved": true
+    },
+    "scope": "The baseline churn control reproduces stale keys and delayed service in the previous scan. The direct current-proof retirement case was added to the corrected fixture."
+  },
+  "remaining": "Bound deferred relight and record-only owners and compose their backing with the live FIFO, pending ranges, startup warmup, physics, the disk index and the registry. Retain the original movement, visual and memory workload matrix. Full scope remains open at 23 of 42 packages.",
+  "release_tests": [
+    "relight_install_planner_test",
+    "async_relight_lifecycle_test",
+    "catalog_relight_queue_owners_test",
+    "relight_result_install_test",
+    "pending_light_coverage_test",
+    "light_calculation_certificate_test",
+    "section_light_geometry_test",
+    "section_light_job_order_test",
+    "demanded_air_lifetime_test",
+    "section_skylight_frontier_test",
+    "decor_mesh_integration_test",
+    "negative_height_storage_test",
+    "section_light_field_ownership_test"
+  ],
+  "profiles": {
+    "flat": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "UNTESTED",
+      "relight_column_owner_bounds": {
+        "alias_count": 1,
+        "cancel_preserved_debt": true,
+        "completed": true,
+        "exact_union": true,
+        "installed": true,
+        "marker_owned": true,
+        "promoted": true,
+        "remaining_after_cancel": 0,
+        "reset_preserved_debt": true,
+        "world_retired": true
+      },
+      "pending_light_scan_owners": {
+        "first_pass_admitted": true,
+        "live_after_retirement": 1,
+        "ready_completed": true,
+        "reissue_is_last": true,
+        "retired": 96,
+        "scan_after_all": 0,
+        "scan_after_completion": 1,
+        "scan_after_retirement": 1,
+        "scan_retired_proof": true,
+        "scan_with_ready": 2,
+        "waiting_preserved": true
+      }
+    },
+    "full": {
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "aggregate_status": "UNTESTED"
+    }
+  },
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config_sha256_restored": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "source_sha256": "d3f15d95aaf4160aeb956bc42f5d96da49ac0025b81eb9e195e2379b483c7f65",
+  "build": {
+    "config": "Release",
+    "command": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "Cubatarium",
+      "--parallel",
+      "8"
+    ],
+    "git_sha": "22d237477ab54c31fe2def7612a2ba1ee3ddd8b9",
+    "exe_sha256": "746299e0e9973b1af402d526f0d8829533d6d6189ca197b8dc2c1ad2cac65db2"
+  },
+  "artifacts_sha256": {
+    "build/desktop-msvc/s4-q08-repair-scan-before-provenance.json": "d1796b73fe518594dbd97e8f2070d3c820b009a4938a86e517f01a3b6ae0ee6e",
+    "build/desktop-msvc/s4-q08-repair-scan-before-flat/route.json": "82bf5cc1cb4824f236ec5fe4fa2145c22ae56fe0c5f74f4ab46bf6416b5c8bba",
+    "build/desktop-msvc/s4-q08-repair-scan-before-flat/terrain-save-probe/report.json": "1f700336158cffc3e65709a84cc88c8ac118d3fd89baff9105f0f5407f5a1575",
+    "build/desktop-msvc/s4-q08-repair-scan-before-build.log": "0538e23fb7d2637c21ab7ef83f8a514f19a37c9d900f94baa8673912c30eb47d",
+    "build/desktop-msvc/s4-q08-repair-scan-before-flat.log": "cdaafa0f52aa96268bfbaf35f0dc90926045a2631dc3fac6d8085001c0996dae",
+    "build/desktop-msvc/s4-q08-repair-scan-provenance.json": "bda571f1f0ce1e0dfcdda844e964e085d22b6db12a08ed6a0f88394f54988e96",
+    "build/desktop-msvc/s4-q08-repair-scan-release.log": "77e933c70f105e0b7f033e329da02e112178540c2b5b87bec040e07c1d227e1f",
+    "build/desktop-msvc/s4-q08-repair-scan-test-build.log": "99a0115f72f9b1decd319d8757c63ba8f20028f39a5bc310b802be9c4f4a16e9",
+    "build/desktop-msvc/s4-q08-repair-scan-ctest.log": "cd8b34fc5ce33d36e53cba54c0a46b2212e766acc76d5e677dbda3a2c0afb4ae",
+    "build/desktop-msvc/s4-q08-repair-scan-before-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-repair-scan-flat/route.json": "f216cffd555c0e6b6eac37f51897126c632dc5d19be40ee61b0fa3710e8d4477",
+    "build/desktop-msvc/s4-q08-repair-scan-flat/smoke-verdict.json": "59bb8385ddf35eb3001c1cccd9289d6e88054229d3ad8f97fe2b1fdf22ad535e",
+    "build/desktop-msvc/s4-q08-repair-scan-flat/flight_sim_report.json": "75617714d8b606710309e87a7d91a3738ea8e6fdb5223119619a2102d62d5e61",
+    "build/desktop-msvc/s4-q08-repair-scan-flat/desktop-normal-shutdown.json": "aa1f9c3f381c20c9ec0977b0b4ced532c1e2368d8ebe6183c88228eab616938f",
+    "build/desktop-msvc/s4-q08-repair-scan-flat/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q08-repair-scan-flat/legacy-gates.json": "a445b16a597d90aea2d2f1a19117ec343aeed5ae312fdd7f3328b4a645f90d3e",
+    "build/desktop-msvc/s4-q08-repair-scan-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-repair-scan-flat.log": "a5829f225071ff17aa491eb4969b6c3a4d785c9e2c387cc6d84c8d9846410a0a",
+    "build/desktop-msvc/s4-q08-repair-scan-flat/terrain-save-probe/report.json": "cd798df34c695317a3d9a2032233e8b8c5e3d2e396d4dcd0698cbf422a1ec8d8",
+    "build/desktop-msvc/s4-q08-repair-scan-full/route.json": "43515866376433a9b790359520ccb33950108557d4861f46119950ef50267778",
+    "build/desktop-msvc/s4-q08-repair-scan-full/smoke-verdict.json": "31fe99da0e1a271b2cf4f41546a487df36b6c49e1ebcecd3e7085eaf082e8f88",
+    "build/desktop-msvc/s4-q08-repair-scan-full/flight_sim_report.json": "18cd63fd2a63946e661ba976f3891e7dec0f8b2ffa9032036cd78b3051356d14",
+    "build/desktop-msvc/s4-q08-repair-scan-full/desktop-normal-shutdown.json": "8d244b3379406f7153e87f7da9e98e2eac96e119fd353926cd49d98e63326c79",
+    "build/desktop-msvc/s4-q08-repair-scan-full/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q08-repair-scan-full/legacy-gates.json": "08afbc381140c3465ff9886fb2166a2c417c21f4affabaffd06eac3285abd1f7",
+    "build/desktop-msvc/s4-q08-repair-scan-full-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-repair-scan-full.log": "4fb30eb8817d9e153fb78e66151dbe86bb14ba8e9d2f9313b746622c9f88af4b"
+  }
+}

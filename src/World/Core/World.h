@@ -61,6 +61,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <limits>
+#include <list>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -1922,6 +1923,7 @@ private:
   struct PendingRelightMeshColumnRange : PendingLightCoverage
   {
     std::optional<uint64_t> last_finalize_epoch;
+    std::list<glm::ivec2>::iterator repair_scan_entry;
   };
   struct GroundColumnHash
   {
@@ -1938,11 +1940,11 @@ private:
   int EnterVisualWorkPeak{0};
   UEnterVisualGate EnterVisualGateCtrl;
   /// Near columns: light must apply before first mesh dirty.
-  std::unordered_map<glm::ivec2, PendingRelightMeshColumnRange,
-                     GroundColumnHash>
-      PendingLightBeforeMesh;
-  std::deque<glm::ivec2> PendingLightRepairScan;
-  std::unordered_set<glm::ivec2, GroundColumnHash> PendingLightRepairScanKeys;
+  using PendingLightRanges =
+      std::unordered_map<glm::ivec2, PendingRelightMeshColumnRange, GroundColumnHash>;
+  PendingLightRanges::iterator ErasePendingLightRange(PendingLightRanges::iterator range);
+  std::list<glm::ivec2> PendingLightRepairScan;
+  PendingLightRanges PendingLightBeforeMesh;
   /// Lit columns awaiting remesh after MarkRelit (GreedyMesh present, stale).
   std::unordered_set<glm::ivec2, GroundColumnHash> StickyRemeshAfterLight;
   /// Columns with an async terrain-column relight job in flight (chunk xz).
