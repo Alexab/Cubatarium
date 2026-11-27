@@ -28,6 +28,7 @@
 #include "World/Objects/ObjectUtil.h"
 #include "World/Persistence/WorldPersistence.h"
 #include "World/Physics/ChunkPhysicsSeed.h"
+#include "World/Physics/WorldBlockPhysicsService.h"
 #include "World/Raycast/BlockRaycast.h"
 #include "World/Streaming/AntiFlickerPolicy.h"
 #include "World/Streaming/ChunkEmergeCoordinator.h"
@@ -430,7 +431,7 @@ auto UWorldStreaming::MakeStoredInitChunkScheduler0(UWorld &world)
           for (int cy = FloorDiv(seed_min_y, CHUNK_SIZE);
                cy <= last_seed_cy; ++cy)
           {
-            DeferredPhysicsSeedQueue.push_back({coord.x, cy, coord.z});
+            QueueTerrainPhysicsSeed({coord.x, cy, coord.z});
           }
         }
         if (settings.FillWater)
@@ -829,7 +830,31 @@ void UWorldStreaming::QueueLoadedTerrainPhysics(UWorld &world, glm::ivec3 column
   {
     const glm::ivec3 section(column.x, cy, column.z);
     if (chunks.HasLoadedTerrainSlice(section))
-      DeferredPhysicsSeedQueue.push_back(section);
+      QueueTerrainPhysicsSeed(section);
+  }
+}
+
+void UWorldStreaming::QueueTerrainPhysicsSeed(glm::ivec3 section)
+{
+  auto [index, inserted] = DeferredPhysicsSeedBySection.try_emplace(
+      section, DeferredPhysicsSeedQueue.end());
+  if (!inserted)
+  {
+    auto &work = *index->second;
+    if (work.FallingSeeded || work.Frontier.Cell != 0 || work.Frontier.Action != 0)
+      work.Rescan = true;
+    return;
+  }
+
+  try
+  {
+    index->second = DeferredPhysicsSeedQueue.insert(
+        DeferredPhysicsSeedQueue.end(), DeferredPhysicsSeed{section});
+  }
+  catch (...)
+  {
+    DeferredPhysicsSeedBySection.erase(index);
+    throw;
   }
 }
 
@@ -1049,10 +1074,13 @@ auto UWorldStreaming::MakeStoredInitStreamerCallbacks4(UWorld &world)
         { return pending.x == ground.x && pending.z == ground.z; };
         const auto seed_count = DeferredPhysicsSeedQueue.size();
         const auto shore_count = DeferredShoreSealQueue.size();
-        DeferredPhysicsSeedQueue.erase(
-            std::remove_if(DeferredPhysicsSeedQueue.begin(),
-                           DeferredPhysicsSeedQueue.end(), same_column),
-            DeferredPhysicsSeedQueue.end());
+        DeferredPhysicsSeedQueue.remove_if([&](const DeferredPhysicsSeed &work)
+        {
+          if (!same_column(work.Section))
+            return false;
+          DeferredPhysicsSeedBySection.erase(work.Section);
+          return true;
+        });
         DeferredShoreSealQueue.erase(
             std::remove_if(DeferredShoreSealQueue.begin(),
                            DeferredShoreSealQueue.end(), same_column),
@@ -3986,7 +4014,7 @@ void UWorldStreaming::PublishFluidSealMutations(
     // once per XZ column before any best-effort visual admission.
     if (invalidated_fluid_columns.insert({changed_coord.x, changed_coord.z}).second)
       cache.InvalidateFluidSurfaceForChunk(changed_coord);
-    DeferredPhysicsSeedQueue.push_back(changed_coord);
+    QueueTerrainPhysicsSeed(changed_coord);
     if (const UChunk *chunk =
             world.BlockWorld.GetChunkManager().GetChunk(changed_coord))
       world.GetRenderDemandStore().InvalidateLightCalculationSettlement(
@@ -4621,8 +4649,6 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
 
   // Physics seed: near first (two-pass), then far only when idle.
   {
-    int near_done = 0;
-    int far_done = 0;
     // During gameplay, keep one bounded near seed when mesh debt persists.
     // Entry still gives first-paint work the entire budget under pressure.
     const bool entering = world.IsEnterLitGateActive() || world.IsEnterSessionActive();
@@ -4674,42 +4700,40 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
       return budgets;
     };
     const auto physics_t0 = std::chrono::high_resolution_clock::now();
-    for (auto it = DeferredPhysicsSeedQueue.begin();
-         it != DeferredPhysicsSeedQueue.end() &&
-         near_done < near_physics_budget && !near_exhausted();)
+    const auto serve_seed_lane = [&](bool near_lane, int budget)
     {
-      if (!is_near_column(*it))
-      {
-        ++it;
-        continue;
-      }
-      const glm::ivec3 coord = *it;
-      it = DeferredPhysicsSeedQueue.erase(it);
-      ChunkPhysicsSeedBudgets seed_budgets = make_seed_budgets(true);
-      SeedPhysicsOnChunkCommitted(world, coord, seed_budgets);
-      ++near_done;
-    }
-    for (auto it = DeferredPhysicsSeedQueue.begin();
-         it != DeferredPhysicsSeedQueue.end() &&
-         far_done < far_physics_budget && !far_exhausted();)
-    {
-      if (is_near_column(*it))
-      {
-        ++it;
-        continue;
-      }
-      const glm::ivec3 coord = *it;
-      it = DeferredPhysicsSeedQueue.erase(it);
-      ChunkPhysicsSeedBudgets seed_budgets = make_seed_budgets(false);
+      if (!world.BlockPhysicsService || budget <= 0)
+        return;
+      const auto seed_budgets = make_seed_budgets(near_lane);
       if (seed_budgets.MaxColumnsPerCommit <= 0 &&
           seed_budgets.MaxLiquidEnqueuePerCommit <= 0)
+        return;
+      const auto end_of_pass = DeferredPhysicsSeedQueue.size();
+      auto it = DeferredPhysicsSeedQueue.begin();
+      for (size_t visited = 0; visited < end_of_pass &&
+           it != DeferredPhysicsSeedQueue.end() && budget > 0 &&
+           !(near_lane ? near_exhausted() : far_exhausted()); ++visited)
       {
-        it = DeferredPhysicsSeedQueue.insert(it, coord);
-        break;
+        const auto work = it++;
+        if (is_near_column(work->Section) != near_lane)
+          continue;
+        --budget;
+        if (SeedPhysicsOnChunkCommitted(world, *world.BlockPhysicsService, *work, seed_budgets))
+        {
+          if (!work->Rescan)
+          {
+            DeferredPhysicsSeedBySection.erase(work->Section);
+            DeferredPhysicsSeedQueue.erase(work);
+            continue;
+          }
+          *work = DeferredPhysicsSeed{work->Section};
+        }
+        DeferredPhysicsSeedQueue.splice(DeferredPhysicsSeedQueue.end(),
+                                         DeferredPhysicsSeedQueue, work);
       }
-      SeedPhysicsOnChunkCommitted(world, coord, seed_budgets);
-      ++far_done;
-    }
+    };
+    serve_seed_lane(true, near_physics_budget);
+    serve_seed_lane(false, far_physics_budget);
     world.PhysicsTelemetryData.CommitPhysicsMs =
         std::chrono::duration<double, std::milli>(
             std::chrono::high_resolution_clock::now() - physics_t0)
@@ -6104,6 +6128,7 @@ bool UWorldStreaming::TryRetireTerrainWorkForWorldReplace()
   SyncCoarseCacheGround = glm::ivec3(INT32_MAX, 0, INT32_MAX);
   RecordRetirementCursor.reset();
   DeferredPhysicsSeedQueue.clear();
+  DeferredPhysicsSeedBySection.clear();
   DeferredShoreSealQueue.clear();
   DeferredShoreSealQueued.clear();
   DeferredIntraChunkSealNeeded.clear();

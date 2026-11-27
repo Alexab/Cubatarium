@@ -8,6 +8,7 @@
 #include "World/Chunks/ChunkStreamer.h"
 #include "World/Chunks/StreamingAltitudePolicy.h"
 #include "World/Math/GridMath.h"
+#include "World/Physics/ChunkPhysicsSeed.h"
 #include "World/Streaming/MemoryBudgetController.h"
 #include "World/Streaming/RequiredWorldDomain.h"
 #include "World/Streaming/StreamIngressPolicy.h"
@@ -18,9 +19,11 @@
 #include <climits>
 #include <cstdint>
 #include <deque>
+#include <list>
 #include <optional>
 #include <glm/glm.hpp>
 #include <memory>
+#include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
@@ -154,6 +157,7 @@ private:
   bool PrepareChunkScheduler(UWorld &world);
   bool InitChunkScheduler(UWorld &world);
   void RetryChunkSchedulerReplacement(UWorld &world);
+  void QueueTerrainPhysicsSeed(glm::ivec3 section);
   void PublishFluidSealMutations(UWorld &world,
                                  std::vector<glm::ivec3> changed_chunks,
                                  bool near_column);
@@ -172,7 +176,9 @@ private:
   bool StreamingEnabled{true};
   double FrameStreamingGenMs{0.0};
   double FrameStreamingIoMs{0.0};
-  std::deque<glm::ivec3> DeferredPhysicsSeedQueue;
+  std::list<DeferredPhysicsSeed> DeferredPhysicsSeedQueue;
+  std::unordered_map<glm::ivec3, std::list<DeferredPhysicsSeed>::iterator, IVec3Hash>
+      DeferredPhysicsSeedBySection;
   std::deque<glm::ivec3> DeferredShoreSealQueue;
   /// Dedupe for DeferredShoreSealQueue: without it, every commit's neighbor
   /// re-seal (W5.1) multiplies the queue by ~5 during bulk world load and

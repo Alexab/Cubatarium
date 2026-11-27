@@ -134,6 +134,13 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
       }
     return files;
   };
+  const auto physics_seed_sections = [](const UWorldStreaming &streaming)
+  {
+    std::vector<glm::ivec3> sections;
+    for (const auto &work : streaming.DeferredPhysicsSeedQueue)
+      sections.push_back(work.Section);
+    return sections;
+  };
   struct Progress final : IUProgressSink
   {
     Json phases = Json::array();
@@ -1044,15 +1051,18 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         ~RestoreDeadline() { UFrameDeadline::Get() = saved; }
       } restore;
 
-      enum class Frontier { Flow, Contact, CoveredFlow, CoveredContact, Downward };
+      enum class Frontier { Flow, Contact, CoveredFlow, CoveredContact, Downward, DenseFlow };
       bool all_resumed = true;
       for (const bool async : {false, true})
       for (const auto frontier : {Frontier::Flow, Frontier::Contact, Frontier::CoveredFlow,
-                                   Frontier::CoveredContact, Frontier::Downward})
+                                   Frontier::CoveredContact, Frontier::Downward, Frontier::DenseFlow})
       {
         const bool material = frontier == Frontier::Contact || frontier == Frontier::CoveredContact;
         const bool covered = frontier == Frontier::CoveredFlow || frontier == Frontier::CoveredContact;
         const bool downward = frontier == Frontier::Downward;
+        const bool dense = frontier == Frontier::DenseFlow;
+        if (dense && async)
+          continue;
         auto owner = std::make_unique<UWorld>(nullptr, nullptr);
         auto &world = *owner;
         auto defs = std::make_shared<UBlockDefinitionStorage>();
@@ -1086,15 +1096,24 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         render.AsyncMeshing = false;
         render.GpuPackedMeshing = false;
         world.SetRenderSettings(render);
-        world.SetLastMovementFrameMs(1);
+        world.SetLastMovementFrameMs(dense ? 20 : 1);
         world.SetPhysicsProfile(PhysicsProfile::Standard);
         PhysicsFeatureFlags flags;
         flags.EnableFluids = !material;
         flags.LiquidShadowMode = false;
         flags.EnableMaterialRules = material;
         world.SetPhysicsFeatureFlags(flags);
+        constexpr int queue_cap = 3;
+        if (dense)
+        {
+          auto budgets = world.GetPhysicsBudgets();
+          budgets.LiquidQueueHardLimit = queue_cap;
+          budgets.LiquidQueueSoftLimit = 1;
+          budgets.FluidBlocksPerTickMax = 2;
+          world.SetPhysicsBudgets(budgets);
+        }
 
-        const glm::ivec3 contact = downward ? glm::ivec3(4, -33, 4) :
+        const glm::ivec3 contact = dense ? glm::ivec3(0, -46, 13) : downward ? glm::ivec3(4, -33, 4) :
             material ? glm::ivec3(-1, -40, -1) : glm::ivec3(0, -40, 4);
         const glm::ivec3 source = downward ? contact + glm::ivec3(0, 1, 0) :
             contact + glm::ivec3(material ? 1 : -1, 0, 0);
@@ -1102,10 +1121,11 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         const auto section = UChunkManager::WorldToChunk(contact);
         const glm::ivec3 column(section.x, 0, section.z);
         world.SetSpawnPoint(BlockCenter(contact));
-        world.BlockWorld.SetBlock(source, 10);
+        if (!dense)
+          world.BlockWorld.SetBlock(source, 10);
         if (material)
           world.BlockWorld.SetBlock(lava_pos, 11);
-        else if (!downward)
+        else if (!downward && !dense)
           for (const auto offset : {glm::ivec3(-1, 0, 0), glm::ivec3(0, -1, 0),
                                     glm::ivec3(0, 0, -1), glm::ivec3(0, 0, 1)})
             world.BlockWorld.SetBlock(source + offset, 8);
@@ -1116,7 +1136,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
             world.BlockWorld.SetBlock(lava_pos + glm::ivec3(0, 1, 0), 8);
         }
 
-        const char *shape = downward ? "vertical-" : covered ? "covered-" : "";
+        const char *shape = dense ? "dense-" : downward ? "vertical-" : covered ? "covered-" : "";
         const auto folder = root / (std::string("fluid-arrival-") + (async ? "async-" : "sync-") +
                                     shape + (material ? "material" : "flow"));
         fs::create_directories(folder / "chunks");
@@ -1125,7 +1145,26 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         streaming.InitStreamerCallbacks(world);
         auto &streamer = *streaming.GetStreamer();
         UChunk frame(section);
-        if (downward)
+        std::vector<glm::ivec3> dense_receivers;
+        if (dense)
+        {
+          for (int z = 1; z <= 13; z += 2)
+            for (int y = -46; y <= -34; y += 2)
+            {
+              const glm::ivec3 receiver(0, y, z), emitter(-1, y, z);
+              dense_receivers.push_back(receiver);
+              world.BlockWorld.SetBlock(emitter, 10);
+              world.BlockWorld.SetBlock(emitter + glm::ivec3(-1, 0, 0), 8);
+              frame.SetBlockLocal(UChunkManager::WorldToLocal(receiver + glm::ivec3(1, 0, 0)), 8);
+              for (const auto wall : {glm::ivec3(0, -1, 0), glm::ivec3(0, 1, 0),
+                                      glm::ivec3(0, 0, -1), glm::ivec3(0, 0, 1)})
+              {
+                world.BlockWorld.SetBlock(emitter + wall, 8);
+                frame.SetBlockLocal(UChunkManager::WorldToLocal(receiver + wall), 8);
+              }
+            }
+        }
+        else if (downward)
         {
           for (int z = 0; z < CHUNK_SIZE; ++z)
             for (int x = 0; x < CHUNK_SIZE; ++x)
@@ -1156,28 +1195,61 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         const auto &chunks = world.BlockWorld.GetChunkManager();
         require(chunks.HasDecodedTerrainSlice(section) && world.BlockWorld.QueryBlock(contact).IsAir(),
                 "disk install provides the real receiver before physics");
-        const auto seeds = std::count(streaming.DeferredPhysicsSeedQueue.begin(),
-                                      streaming.DeferredPhysicsSeedQueue.end(), section);
+        const auto sections = physics_seed_sections(streaming);
+        const auto seeds = std::count(sections.begin(), sections.end(), section);
         const auto resident = chunks.GetResidentTerrainColumnCount();
         const BlockId expected = material ? 8 : 10;
-        for (int tick = 0; tick < 16 && world.BlockWorld.GetBlock(contact) != expected; ++tick)
+        if (dense)
+          for (int i = 0; i < queue_cap; ++i)
+            world.ForceEnqueueFluidAt({1, -46, 1 + 2 * i});
+        bool held_while_full = true;
+        uint64_t initial_drops = 0;
+        size_t peak_depth = 0;
+        int seed_frames = 0;
+        for (int tick = 0; tick < (dense ? 200 : 16); ++tick)
         {
           UFrameDeadline::Get().BeginFrame(5000);
           world.DrainRelightQueuesBudget(0, 8);
           auto &mesh = world.GetMeshService();
           for (const auto coord : {section, UChunkManager::WorldToChunk(source),
                                    UChunkManager::WorldToChunk(lava_pos)})
-            if (chunks.HasChunk(coord))
+            if ((!dense || tick == 0) && chunks.HasChunk(coord))
               mesh.RebuildChunkImmediate(world.BlockWorld, *world.BlockRegistry, coord);
           streaming.TickAsyncChunkSystems(world);
+          ++seed_frames;
+          if (dense && tick < 3)
+          {
+            held_while_full &= !streaming.DeferredPhysicsSeedQueue.empty();
+            initial_drops = world.BlockPhysicsService->GetFluidQueueStats().Dropped;
+            if (tick == 2 && (!held_while_full || initial_drops != 0))
+              break;
+            continue;
+          }
+          peak_depth = std::max(peak_depth, world.BlockPhysicsService->GetFluidQueueStats().Depth);
           ++world.PhysicsTickCounter;
           world.BlockPhysicsService->TickBlockPhysics(world);
+          if (world.BlockWorld.GetBlock(contact) == expected && streaming.DeferredPhysicsSeedQueue.empty())
+            break;
         }
         const bool changed = world.BlockWorld.GetBlock(contact) == expected;
         const bool retired = streaming.DeferredPhysicsSeedQueue.empty();
         const bool save_owner = world.ModifiedChunks.count(section) == 1;
         const bool no_new_columns = chunks.GetResidentTerrainColumnCount() == resident;
         const bool falling = world.BlockWorld.GetFluidState(contact).Falling != 0;
+        if (dense)
+        {
+          const auto reached = std::count_if(dense_receivers.begin(), dense_receivers.end(),
+              [&](glm::ivec3 cell) { return world.BlockWorld.GetBlock(cell) == expected; });
+          const bool complete = reached == static_cast<ptrdiff_t>(dense_receivers.size());
+          report["disk_fluid_seed_budget"] = {{"accepted", ready}, {"seed_receipts", seeds},
+              {"held_while_full", held_while_full}, {"initial_drops", initial_drops},
+              {"peak_depth", peak_depth}, {"queue_cap", queue_cap}, {"reached", reached},
+              {"receivers", dense_receivers.size()}, {"seed_frames", seed_frames}, {"seed_retired", retired},
+              {"save_owner", save_owner}, {"no_new_columns", no_new_columns}};
+          all_resumed &= ready && seeds == 1 && held_while_full && initial_drops == 0 &&
+                         peak_depth <= queue_cap && complete && retired && save_owner && no_new_columns;
+          continue;
+        }
         report[covered || downward ? "disk_fluid_shape_wake" : "disk_fluid_frontier_wake"].push_back({
             {"async_io", async}, {"material", material}, {"covered", covered}, {"downward", downward},
             {"accepted", async || ready}, {"cy", section.y},
@@ -1188,6 +1260,31 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
                        no_new_columns && (!downward || falling);
       }
       require(all_resumed, "ordinary disk arrival wakes flow and material contact without manual events");
+
+      UFluidUpdateSet retry;
+      PhysicsBudgets retry_budgets;
+      retry_budgets.LiquidQueueHardLimit = 3;
+      retry_budgets.LiquidQueueSoftLimit = 1;
+      retry_budgets.FluidBlocksPerTickMax = 2;
+      retry.SetBudgets(retry_budgets);
+      for (int x = 0; x < 9; ++x)
+        retry.Enqueue({x, -46, 0});
+      std::vector<glm::ivec3> processed;
+      size_t peak_retry_depth = retry.Size();
+      for (int tick = 0; tick < 10; ++tick)
+      {
+        const auto cells = retry.PopBudgeted();
+        processed.insert(processed.end(), cells.begin(), cells.end());
+        peak_retry_depth = std::max(peak_retry_depth, retry.Size());
+      }
+      bool ordered = processed.size() == 9;
+      for (size_t i = 0; i < processed.size(); ++i)
+        ordered &= processed[i] == glm::ivec3(static_cast<int>(i), -46, 0);
+      report["fluid_queue_retry_budget"] = {{"processed", processed.size()},
+          {"ordered", ordered}, {"peak_depth", peak_retry_depth}, {"drops", retry.GetStats().Dropped},
+          {"queue_empty", retry.Size() == 0}};
+      require(ordered && peak_retry_depth == 3 && retry.GetStats().Dropped == 6 && retry.Size() == 0,
+              "fluid retry preserves the unserved suffix when its queue refills");
     });
     RunTerrainProbePhase([&] {
       auto owner = std::make_unique<UWorld>(nullptr, nullptr);
@@ -2744,13 +2841,13 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           const glm::ivec3 seed(-1,-3,0),shore(-1,0,0);
           // Lifecycle adapter: install already-accepted pending owners directly.
           // Producer/dedupe/physical drain are separate Q11 obligations.
-          streaming.DeferredPhysicsSeedQueue.push_back(seed);
+          streaming.QueueTerrainPhysicsSeed(seed);
           streaming.DeferredShoreSealQueue.push_back(shore);
           streaming.DeferredShoreSealQueued.insert(shore);
           streaming.DeferredIntraChunkSealNeeded.insert(shore);
           if(replace) require(pending_world.TryAbandonTerrainForWorldReplace(), "retire idle seed world");
           else pending_world.QuiesceBackgroundWork(std::chrono::milliseconds(100));
-          const bool retained=streaming.DeferredPhysicsSeedQueue==std::deque<glm::ivec3>{seed} &&
+          const bool retained=physics_seed_sections(streaming)==std::vector<glm::ivec3>{seed} &&
               streaming.DeferredShoreSealQueue==std::deque<glm::ivec3>{shore} &&
               streaming.DeferredShoreSealQueued.size()==1 && streaming.DeferredShoreSealQueued.count(shore)==1 &&
               streaming.DeferredIntraChunkSealNeeded.size()==1 && streaming.DeferredIntraChunkSealNeeded.count(shore)==1;
@@ -2788,16 +2885,16 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         // consumer, not a replacement lambda. Q09 proves scheduler invocation.
         streaming.ChunkScheduler->MarkDirty({0,0,0},-40,-40,false);
         streaming.ChunkScheduler->MarkDirty({0,0,0},24,24,true);
-        const bool bands=streaming.DeferredPhysicsSeedQueue==
-            std::deque<glm::ivec3>{{0,-3,0},{0,1,0}};
+        const bool bands=physics_seed_sections(streaming)==
+            std::vector<glm::ivec3>{{0,-3,0},{0,1,0}};
         const bool shore=streaming.DeferredShoreSealQueue.size()==1 &&
             streaming.DeferredShoreSealQueued.count({0,0,0})==1 &&
             streaming.DeferredIntraChunkSealNeeded.count({0,0,0})==1;
         arrival.BlockPhysicsService->ClearFluidQueue();
-        while(!streaming.DeferredPhysicsSeedQueue.empty()) {
-          const auto seed=streaming.DeferredPhysicsSeedQueue.front();
-          streaming.DeferredPhysicsSeedQueue.pop_front();
-          SeedPhysicsOnChunkCommitted(arrival,seed,ChunkPhysicsSeedBudgets{});
+        for (auto work : streaming.DeferredPhysicsSeedQueue) {
+          require(SeedPhysicsOnChunkCommitted(arrival, *arrival.BlockPhysicsService, work,
+                                             ChunkPhysicsSeedBudgets{}),
+                  "both sparse generation bands complete in one slice");
         }
         const auto depth=arrival.BlockPhysicsService->GetFluidQueueStats().Depth;
         report["seed_arrival_bands"]={{"signed_sections",bands},{"shore_coalesced",shore},
@@ -2861,7 +2958,8 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           drain.BlockWorld.SetBlock({3*CHUNK_SIZE+8,-44,8},8);
           old_incarnation=drain.BlockWorld.GetChunkManager().GetChunk({0,-3,0})->GetIncarnation();
           auto &old_streaming=*drain.Streaming;
-          old_streaming.DeferredPhysicsSeedQueue={{0,-3,0},{3,-3,0}};
+          old_streaming.QueueTerrainPhysicsSeed({0,-3,0});
+          old_streaming.QueueTerrainPhysicsSeed({3,-3,0});
           old_streaming.DeferredShoreSealQueue={{0,0,0},{3,0,0}};
           old_streaming.DeferredShoreSealQueued={{0,0,0},{3,0,0}};
           old_streaming.DeferredIntraChunkSealNeeded={{0,0,0},{3,0,0}};
@@ -2890,7 +2988,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
                 "drain starts with actual warm pre-seal fluid map");
         // Accepted pending-owner adapter; actual producer boundaries are covered
         // by the three ingress receipts. Do not invoke seed/seal by hand here.
-        streaming.DeferredPhysicsSeedQueue.push_back({0,-3,0});
+        streaming.QueueTerrainPhysicsSeed({0,-3,0});
         streaming.DeferredShoreSealQueue.push_back({0,0,0});
         streaming.DeferredShoreSealQueued.insert({0,0,0});
         streaming.DeferredIntraChunkSealNeeded.insert({0,0,0});
@@ -2962,7 +3060,8 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           streaming.InitStreamerCallbacks(unloaded);
           streaming.Streamer->SetRenderDistance(3); streaming.Streamer->SetMaxLoadOpsPerFrame(4);
           streaming.Streamer->SetMaxUnloadOpsPerFrame(8);
-          streaming.DeferredPhysicsSeedQueue={old_seed,kept_seed};
+          streaming.QueueTerrainPhysicsSeed(old_seed);
+          streaming.QueueTerrainPhysicsSeed(kept_seed);
           streaming.DeferredShoreSealQueue={old,kept};
           streaming.DeferredShoreSealQueued={old,kept};
           streaming.DeferredIntraChunkSealNeeded={old,kept};
@@ -2980,11 +3079,11 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
               streaming.DeferredIntraChunkSealNeeded.count(kept)==1;
           bool accepted=false;
           if(veto) accepted=old_resident && kept_exact &&
-              streaming.DeferredPhysicsSeedQueue==std::deque<glm::ivec3>{old_seed,kept_seed} &&
+              physics_seed_sections(streaming)==std::vector<glm::ivec3>{old_seed,kept_seed} &&
               streaming.DeferredShoreSealQueue==std::deque<glm::ivec3>{old,kept} &&
               streaming.DeferredShoreSealQueued.count(old)==1 && streaming.DeferredIntraChunkSealNeeded.count(old)==1;
           else accepted=!old_resident && kept_exact &&
-              streaming.DeferredPhysicsSeedQueue==std::deque<glm::ivec3>{kept_seed} &&
+              physics_seed_sections(streaming)==std::vector<glm::ivec3>{kept_seed} &&
               streaming.DeferredShoreSealQueue==std::deque<glm::ivec3>{kept} &&
               streaming.DeferredShoreSealQueued.count(old)==0 && streaming.DeferredIntraChunkSealNeeded.count(old)==0;
           report["seed_seal_unload"].push_back({{"veto",veto},{"old_resident",old_resident},
@@ -2994,7 +3093,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
             unloaded.BlockWorld.SetBlock({8,-40,8},9);
             streaming.ChunkScheduler->MarkDirty(old,-40,-40,false);
             const bool fresh=unloaded.BlockWorld.GetChunkManager().GetChunk(old_seed)->GetIncarnation()!=incarnation &&
-                streaming.DeferredPhysicsSeedQueue==std::deque<glm::ivec3>{kept_seed,old_seed} &&
+                physics_seed_sections(streaming)==std::vector<glm::ivec3>{kept_seed,old_seed} &&
                 streaming.DeferredShoreSealQueue==std::deque<glm::ivec3>{kept,old} &&
                 streaming.DeferredShoreSealQueued.count(old)==1 && streaming.DeferredIntraChunkSealNeeded.count(old)==1;
             report["seed_seal_unload"].back()["fresh_reissue"]=fresh;

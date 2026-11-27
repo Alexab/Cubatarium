@@ -3804,11 +3804,19 @@
       "receipt": "build/desktop-msvc/s4-q01-fluid-shape-acceptance.json",
       "scope": "For an accepted terrain section, discover fluid candidates in its complete resident volume and on the facing layers of all six neighboring sections. Current stored blocks and a single catalog snapshot define eligibility. With 16-cube sections the maximum is 5632 block positions before the existing event admission budget. No additional persistent scan storage is introduced. Both regular disk routes resume covered horizontal flow, covered water and lava contact and downward flow from section -2 to -3. Each changed receiver is marked for saving, and resident column count is unchanged.",
       "remaining": "The native fixtures exercise sparse real seams and the supported signed height profile. At the per-section enqueue budget the current scanner still stops. Retain and resume dense frontier work and prove retirement and admission under sustained load. The cooperative startup loader, memory composition at streaming handoff, deferred relight, record-only owners, disk index and registry remain open. Complete the original S0-S6 acceptance matrix. Package count remains 23 of 42."
+    },
+    {
+      "id": "S4.02.LIMIT.Q01.L2.FLUID_SEED_CONTINUATION",
+      "status": "SCOPED_Q01_L2_FLUID_SEED_CONTINUATION_PASS_Q01_L2_OPEN",
+      "certificate": "S4_02_Q01_FLUID_SEED_CONTINUATION_CERTIFICATE_2026_11_27.json",
+      "receipt": "build/desktop-msvc/s4-q01-fluid-budget-acceptance.json",
+      "scope": "A section seed with a cell and action cursor retains ownership when a per-frame budget or an eligible physics queue slot is exhausted. Each section has one active entry. Later arrivals coalesce and can request a new pass, and incomplete entries move behind the other entries in the same lane. A disk section under pressure reaches all 49 independent receivers while the fluid queue admits at most three cells. Existing retry records keep their unserved suffix when the fluid queue refills. The exact nine-cell control drains in order through that cap.",
+      "remaining": "The evidence covers a near seed under controlled pressure and the existing sparse disk seams. Verify multiple concurrent near and far sections, changes during a scan, unload with a retained cursor, and downstream block queue eviction. Compose the streaming handoff and the live section key and queue allocation maxima with relight, record-only owners, the disk index and the registry. The original S0-S6 acceptance matrix stays open at 23 of 42 packages."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2 и LIMIT-C1.Q10. Проверить сохранение и продолжение обхода жидкостей после исчерпания лимита. Измерить резидентные колонки на переходе к стримингу и зафиксировать пределы очередей освещения, записей без геометрии, индекса и реестра. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L2 и LIMIT-C1.Q10. Проверить повторные заявки и уход секций со сохранённой позицией обхода. Замерить резидентные колонки на переходе к стримингу и учесть пределы индекса, реестра, очередей освещения и записей без геометрии. Закрыто 23 из 42 пакетов."
 }
