@@ -365,24 +365,43 @@ UAsyncMeshBuilder::EnqueueDetailed(ChunkMeshSnapshot snapshot,
 
 void UAsyncMeshBuilder::SetCompletedCapacity(std::size_t cap)
 {
-  for (auto &dropped : Completed.SetCapacity(cap))
+  std::vector<MeshBuildResult> evicted;
   {
+    std::lock_guard<std::mutex> owner_lock(InFlightMutex);
+    std::lock_guard<std::mutex> overflow_lock(OverflowMutex);
+    const auto needs_retry = [&](const MeshBuildResult &dropped) {
+      const auto it = InFlight.find(dropped.coord);
+      // A newer job with the same coordinate retains its own obligation.
+      return (!dropped.RetryAllowed ||
+              dropped.RetryAllowed->load(std::memory_order_relaxed)) &&
+             (it == InFlight.end() || it->second.id == dropped.jobId);
+    };
+    evicted = Completed.SetCapacity(cap, [&](std::size_t count, const auto &victim_at) {
+      std::optional<decltype(OverflowCoords)> staged;
+      for (std::size_t i = 0; i < count; ++i)
+      {
+        const auto &victim = victim_at(i);
+        if (!needs_retry(victim) || OverflowCoords.count(victim.coord))
+          continue;
+        if (!staged)
+          staged.emplace(&OverflowMemory);
+        staged->insert(victim.coord);
+      }
+      if (staged)
+      {
+        // Reserve buckets before transferring the already allocated nodes.
+        OverflowCoords.reserve(OverflowCoords.size() + staged->size());
+        OverflowCoords.merge(*staged);
+      }
+    });
+    for (const auto &dropped : evicted)
+      if (needs_retry(dropped))
+        InFlight.erase(dropped.coord);
+  }
+  for (const auto &dropped : evicted)
     UJobStageTrace::NoteTerminal(
         dropped.stageTrace, JobStage::Retired,
         JobTerminalReason::CompletedQueueCapacityReduced);
-    std::lock_guard<std::mutex> owner_lock(InFlightMutex);
-    const auto it = InFlight.find(dropped.coord);
-    // Shrinking the queue retires the victim, not a newer job with its key.
-    if ((!dropped.RetryAllowed ||
-         dropped.RetryAllowed->load(std::memory_order_relaxed)) &&
-        (it == InFlight.end() || it->second.id == dropped.jobId))
-    {
-      if (it != InFlight.end())
-        InFlight.erase(it);
-      std::lock_guard<std::mutex> overflow_lock(OverflowMutex);
-      OverflowCoords.insert(dropped.coord);
-    }
-  }
 }
 
 std::vector<MeshBuildResult> UAsyncMeshBuilder::DrainCompleted(int maxPerFrame)

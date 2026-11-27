@@ -4002,11 +4002,18 @@
       "certificate": "S4_02_Q08_ASYNC_RELIGHT_STORAGE_CERTIFICATE_2026_11_28.json",
       "scope": "Both async submission paths release 480480 bytes of signed fixture snapshot backing before result publication. The isolated controlled first allocation refusal preserves the ready batch and exact obligation. The former second allocation refusal loses delivery. The revised drain allocates one buffer, filters stale epochs in its own backing and delivers the current result after retry. Ordinary observed live allocations return to zero. All 42 Release tests pass, including decor and queue lifecycle. Full records 2236 publications, with sampled per-job maxima of 1753250 snapshot bytes and 183892 result bytes. Flat verifies fluid persistence. Full verifies both inspections, the 19-chunk route and normal retirement without relocation.",
       "remaining": "Compose queued and running captures, worker scratch, completion ring resizing, returned batches and retry backing with persistent world, generation, I/O and platform memory. Preserve the original native, visual, wet, backend, performance and memory matrix."
+    },
+    {
+      "id": "S4.02.LIMIT.Q08.COMPLETED_RESIZE",
+      "status": "SCOPED_Q08_COMPLETED_RESIZE",
+      "certificate": "S4_02_Q08_COMPLETED_RESIZE_CERTIFICATE_2026_11_28.json",
+      "scope": "Release controls reproduce lost ready owners on wrapped capacity reduction. Ring and exact victim storage and downstream retry storage are prepared before owned values move. Four owning-ring refusal cases, three relight refusal prefixes and nine mesh prefixes preserve metadata, owners and FIFO. Exact same-key and distinct retry controls pass. Relight retry peaks at 2512 newly requested bytes versus 3840, with three requests versus four. All 46 selected Release tests pass, including decor mesh integration. Flat verifies cold fluid persistence. Full verifies first paint, the 19-chunk route, 24 inspection captures and normal retirement without relocation.",
+      "remaining": "Account ordinary overflow and mesh drain, concurrent ring/worker/returned metadata and payloads, and join with retained world, generation, I/O and platform memory. Preserve original native, visual, wet, backend, performance and memory acceptance."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Оба асинхронных пути освобождают снимок до публикации, а выдача использует один буфер и сохраняет повторяемость при отказе выделения. Далее связать одновременные владения в очереди, у работников, в кольце, при изменении его ёмкости и у получателя с памятью мира, генерации, ввода-вывода и платформы. Исходная матрица visual/wet/cave, backend, performance, memory и native остаётся в полном объёме. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Изменение ёмкости очереди подготавливает новые слоты и данные для повтора до переноса владельцев. Далее учесть совместный пик активных снимков, результатов, очередей и данных для повтора с памятью генерации и ввода-вывода. Проверить границы выдачи мешей и штатного переполнения, затем свести расходы платформы с исходной матрицей visual/wet/cave, backend, performance, memory и native. Закрыто 23 из 42 пакетов."
 }

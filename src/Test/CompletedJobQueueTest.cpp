@@ -2,6 +2,7 @@
 #include "Test/OrdinaryNewObservation.h"
 
 #include <iostream>
+#include <memory>
 #include <string>
 
 namespace
@@ -18,10 +19,71 @@ void Expect(bool cond, const char *msg)
   }
 }
 
+bool CheckWrappedResize(std::size_t cap, std::size_t refusal)
+{
+  cutum::UCompletedJobQueue<std::unique_ptr<int>> queue;
+  queue.SetCapacity(5);
+  for (int value = 1; value <= 5; ++value)
+    queue.Push(std::make_unique<int>(value));
+  (void)queue.DrainUpTo(2);
+  queue.Push(std::make_unique<int>(6));
+  queue.Push(std::make_unique<int>(7));
+  const auto original = queue.GetStorageSnapshot();
+  bool refused = false;
+  observation::Counts failed;
+  {
+    observation::Scope measure(refusal);
+    try { (void)queue.SetCapacity(cap); }
+    catch (const std::bad_alloc &) { refused = true; }
+    failed = observation::Snapshot();
+  }
+  size_t visited = 0;
+  bool ordered = true;
+  queue.InspectValues([&](const auto &value) {
+    ordered &= value && *value == static_cast<int>(3 + visited);
+    ++visited;
+  });
+  const auto after_failure = queue.GetStorageSnapshot();
+  const bool preserved = refused && queue.Capacity() == 5 && after_failure.count == original.count &&
+      after_failure.slots == original.slots && ordered && visited == 5 && !queue.DiscardedOverflow();
+  std::cout << "queue_resize_refusal cap=" << cap << " prefix=" << refusal
+            << " preserved=" << preserved << " live=" << failed.live << '\n';
+  if (!preserved || failed.live)
+    return false;
+
+  std::vector<std::unique_ptr<int>> evicted;
+  observation::Counts success;
+  {
+    observation::Scope measure;
+    evicted = queue.SetCapacity(cap);
+    success = observation::Snapshot();
+  }
+  const size_t drop = cap == 2 ? 3 : 0;
+  const auto backing = queue.GetStorageSnapshot();
+  bool valid = backing.count == 5 - drop && backing.slots == (cap ? cap : 5) && queue.Capacity() == cap &&
+      evicted.size() == drop && queue.DiscardedOverflow() == drop;
+  for (size_t i = 0; i < evicted.size(); ++i)
+    valid &= evicted[i] && *evicted[i] == static_cast<int>(3 + i);
+  const auto kept = queue.DrainAll();
+  valid &= kept.size() == 5 - drop;
+  for (size_t i = 0; i < kept.size(); ++i)
+    valid &= kept[i] && *kept[i] == static_cast<int>(3 + drop + i);
+  std::cout << "queue_resize_success cap=" << cap << " slots=" << backing.slots
+            << " evicted=" << drop << " attempts=" << success.attempts
+            << " observed_peak=" << success.peak << '\n';
+  return valid && success.attempts == (drop ? 2 : 1);
+}
+
 } // namespace
 
 int main()
 {
+  const bool shrink_first = CheckWrappedResize(2, 0);
+  const bool shrink_second = CheckWrappedResize(2, 1);
+  const bool grow = CheckWrappedResize(8, 0);
+  const bool uncapped = CheckWrappedResize(0, 0);
+  Expect(shrink_first && shrink_second && grow && uncapped,
+         "wrapped resize preserves owners at each allocation refusal and transfers exact FIFO on retry");
   cutum::UCompletedJobQueue<int> reserved;
   reserved.ReserveStorage(8);
   const auto storage=reserved.GetStorageSnapshot();

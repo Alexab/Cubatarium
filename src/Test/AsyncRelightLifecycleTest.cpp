@@ -172,6 +172,73 @@ bool TestPublicationStorage(bool precaptured)
          released == model.requested && model.requested > 0 && first_refused && preserved &&
          drain_attempts == 1 && !second_refused && returned_current && final == 0;
 }
+
+bool TestWrappedRelightResize(size_t refusal)
+{
+  using namespace cutum;
+  using namespace std::chrono_literals;
+  auto definitions = std::make_shared<UBlockDefinitionStorage>();
+  UBlockRegistry registry(nullptr, definitions);
+  UBlockWorld world;
+  world.SetVerticalProfile({-48, -33, -48});
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  UAsyncRelightBuilder builder(1);
+  builder.SetCompletedCapacity(3);
+  std::array<RelightJobSpec, 4> specs;
+  const auto submit = [&](size_t offset) {
+    auto &spec = specs[offset];
+    spec.job_id = 9401 + offset;
+    spec.block_positions = {{4, -40, 4}};
+    spec.min_world_y = -48;
+    spec.max_world_y = -33;
+    spec.column_center_only = true;
+    spec.include_known_air_outputs = true;
+    spec.known_air_output_sections = {{0, -3, 0}};
+    builder.EnqueueJob(world, spec, registry);
+    return builder.WaitIdleFor(5s);
+  };
+  for (size_t i = 0; i < 3; ++i)
+    if (!submit(i))
+      return false;
+  const auto first = builder.DrainCompleted(1);
+  if (first.size() != 1 || first.front().job_id != specs[0].job_id || !submit(3))
+    return false;
+
+  bool refused = false;
+  observation::Counts failed;
+  {
+    observation::Scope measure(refusal);
+    try { builder.SetCompletedCapacity(1); }
+    catch (const std::bad_alloc &) { refused = true; }
+    failed = observation::Snapshot();
+  }
+  const bool preserved = refused && builder.GetCompletedCapacity() == 3 &&
+      builder.GetCompletedSize() == 3 && !builder.GetCompletedDiscardedOverflow() &&
+      builder.HasInFlightJob(specs[1].job_id) && builder.HasInFlightJob(specs[2].job_id) &&
+      builder.HasInFlightJob(specs[3].job_id) && builder.TakeOverflowJobs().empty();
+  std::cout << "relight_resize_refusal prefix=" << refusal << " preserved=" << preserved
+            << " live=" << failed.live << '\n';
+  if (!preserved || failed.live)
+    return false;
+
+  observation::Counts success;
+  {
+    observation::Scope measure;
+    builder.SetCompletedCapacity(1);
+    success = observation::Snapshot();
+  }
+  const auto retry = builder.TakeOverflowJobs();
+  const auto newest = builder.DrainCompleted(1);
+  const bool valid = builder.GetCompletedCapacity() == 1 &&
+      builder.GetCompletedDiscardedOverflow() == 2 && retry.size() == 2 &&
+      SameRequest(retry[0], specs[1]) && SameRequest(retry[1], specs[2]) &&
+      newest.size() == 1 && newest.front().job_id == specs[3].job_id &&
+      !builder.HasPendingWork() && builder.TakeOverflowJobs().empty();
+  std::cout << "relight_resize_success retry=" << retry.size() << " kept=" << newest.size()
+            << " exact=" << valid << " attempts=" << success.attempts
+            << " observed_peak=" << success.peak << '\n';
+  return valid && success.attempts == 3;
+}
 }
 
 #include "Test/CatalogRelightQueueOwners.h"
@@ -189,6 +256,14 @@ int main(int argc,char **argv)
     const bool captured = TestPublicationStorage(true);
     const bool world = TestPublicationStorage(false);
     return captured && world ? 0 : 1;
+  }
+  if (argc == 2 && std::string_view(argv[1]) == "--resize")
+  {
+    _putenv_s("CUBATARIUM_RELIGHT_AUDIT", "0");
+    const bool ring = TestWrappedRelightResize(0);
+    const bool evicted = TestWrappedRelightResize(1);
+    const bool retry = TestWrappedRelightResize(2);
+    return ring && evicted && retry ? 0 : 1;
   }
   _putenv_s("CUBATARIUM_RELIGHT_AUDIT", "1");
   if(argc==3 && std::string(argv[1])=="--catalog-queue-owners")return TestCatalogRelightQueueOwners(argv[2]);

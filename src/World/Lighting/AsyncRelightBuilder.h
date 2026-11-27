@@ -77,11 +77,7 @@ public:
   {
     return Completed.DiscardedOverflow();
   }
-  void SetCompletedCapacity(std::size_t cap)
-  {
-    for (auto &dropped : Completed.SetCapacity(cap))
-      NoteCompletedOverflow(std::move(dropped));
-  }
+  void SetCompletedCapacity(std::size_t cap);
   /// Source block positions from Completed overflow drops (re-enqueue relight).
   std::vector<glm::ivec3> TakeOverflowSourcePositions();
 
@@ -94,6 +90,8 @@ public:
 private:
   friend struct AsyncRelightLifecycleTestAccess;
   void NoteCompletedOverflow(RelightComputeResult &&dropped);
+  // Both owner and overflow mutexes must be held.
+  void RecordOverflowLocked(const RelightComputeResult &dropped);
   void ReturnUnsubmittedJob(uint64_t job_id, uint64_t submit_epoch);
 
   static constexpr int kPipelineSlotsPerWorker = 8;

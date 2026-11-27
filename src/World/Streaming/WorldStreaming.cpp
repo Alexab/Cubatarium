@@ -71,6 +71,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <limits>
+#include <new>
 #include <optional>
 #include <sstream>
 #include <string>
@@ -6639,6 +6640,11 @@ void UWorldStreaming::UpdateStreaming(
   }
   URuntimeTuning::LoadStreamingTuneFile("streaming_tune.json");
   URuntimeTuning::ApplyEnvOverrides();
+  // A memory-pressure resize can be retried after the current queue drains.
+  const auto resize_completed = [](auto &&resize) {
+    try { resize(); }
+    catch (const std::bad_alloc &) {}
+  };
   world.PhysicsTelemetryData.PrepRefreshHasMissingMs = 0.0;
   world.PhysicsTelemetryData.AltitudeSurfaceQueryMs = 0.0;
   // Explicit Completed caps from tune (stress / low-mem). slots=0 keeps
@@ -6650,7 +6656,7 @@ void UWorldStreaming::UpdateStreaming(
       const size_t want = static_cast<size_t>(tune.MeshCompletedSlots);
       if (meshService.GetMeshCompletedCapacity() != want)
       {
-        meshService.SetMeshCompletedCapacity(want);
+        resize_completed([&] { meshService.SetMeshCompletedCapacity(want); });
       }
     }
     if (tune.RelightCompletedSlots > 0)
@@ -6658,7 +6664,7 @@ void UWorldStreaming::UpdateStreaming(
       const size_t want = static_cast<size_t>(tune.RelightCompletedSlots);
       if (world.GetRelightCompletedCapacity() != want)
       {
-        world.SetRelightCompletedCapacity(want);
+        resize_completed([&] { world.SetRelightCompletedCapacity(want); });
       }
     }
   }
@@ -6994,9 +7000,12 @@ void UWorldStreaming::UpdateStreaming(
               (std::min)(kHardMaxSlots, (std::max)(cap + 1, (cap * 3) / 2));
           if (next > cap)
           {
-            meshService.SetMeshCompletedCapacity(next);
-            ++tune.BufferExpandEvents;
-            LastCompletedExpandFrame = StreamingFrameCounter;
+            resize_completed([&] { meshService.SetMeshCompletedCapacity(next); });
+            if (meshService.GetMeshCompletedCapacity() == next)
+            {
+              ++tune.BufferExpandEvents;
+              LastCompletedExpandFrame = StreamingFrameCounter;
+            }
           }
         }
         if (expand_ok && relight_delta >= kDiscardDeltaThreshold)
@@ -7010,9 +7019,12 @@ void UWorldStreaming::UpdateStreaming(
               (std::min)(kHardMaxSlots, (std::max)(cap + 1, (cap * 3) / 2));
           if (next > cap)
           {
-            world.SetRelightCompletedCapacity(next);
-            ++tune.BufferExpandEvents;
-            LastCompletedExpandFrame = StreamingFrameCounter;
+            resize_completed([&] { world.SetRelightCompletedCapacity(next); });
+            if (world.GetRelightCompletedCapacity() == next)
+            {
+              ++tune.BufferExpandEvents;
+              LastCompletedExpandFrame = StreamingFrameCounter;
+            }
           }
         }
         LastMeshCompletedDiscarded = mesh_disc;

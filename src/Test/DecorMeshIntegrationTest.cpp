@@ -37,6 +37,7 @@
 #include "WorldGen/Core/CatalogPublicationRoots.h"
 #include "WorldGen/Core/CatalogRuntimeDomain.h"
 #include "Test/CatalogQueueOwnersCommon.h"
+#include "Test/OrdinaryNewObservation.h"
 #include <nlohmann/json.hpp>
 #include <thread>
 
@@ -5124,7 +5125,34 @@ static void TestMeshSameKeySupersession(
   Expect(submit(victim, 903) && builder.WaitIdleFor(std::chrono::seconds(5)) &&
              submit(kept, 904) && builder.WaitIdleFor(std::chrono::seconds(5)),
          "distinct capacity victims complete in fixed order");
-  builder.SetCompletedCapacity(1);
+  size_t refusals = 0;
+  bool resized = false;
+  for (; refusals < 32; ++refusals)
+  {
+    observation::Counts storage;
+    {
+      observation::Scope measure(refusals);
+      try
+      {
+        builder.SetCompletedCapacity(1);
+        resized = true;
+      }
+      catch (const std::bad_alloc &) {}
+      storage = observation::Snapshot();
+    }
+    if (resized)
+    {
+      std::cout << "mesh_resize_storage refusals=" << refusals << " attempts=" << storage.attempts
+                << " observed_peak=" << storage.peak << '\n';
+      break;
+    }
+    Expect(!storage.live && builder.GetCompletedCapacity() == 2 &&
+               builder.GetCompletedSize() == 2 && builder.GetCompletedDiscardedOverflow() == 0 &&
+               builder.IsInFlight(victim) && builder.IsInFlight(kept) &&
+               builder.TakeOverflowCoords().empty(),
+           "refused mesh capacity and retry allocations preserve both completions and owners");
+  }
+  Expect(resized && refusals >= 3, "capacity reduction retries after every ring and retry allocation prefix");
   const auto retry = builder.TakeOverflowCoords();
   Expect(retry.size() == 1 && retry[0] == victim &&
              !builder.IsInFlight(victim) && builder.IsInFlight(kept),

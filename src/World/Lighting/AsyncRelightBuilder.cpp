@@ -480,11 +480,28 @@ std::vector<RelightJobSpec> UAsyncRelightBuilder::TakeDiscardedJobs()
 void UAsyncRelightBuilder::NoteCompletedOverflow(RelightComputeResult &&dropped)
 {
   std::lock_guard<std::mutex> lock(InFlightMutex);
+  std::lock_guard<std::mutex> olock(OverflowMutex);
+  RecordOverflowLocked(dropped);
+}
+
+void UAsyncRelightBuilder::SetCompletedCapacity(std::size_t cap)
+{
+  std::lock_guard<std::mutex> lock(InFlightMutex);
+  std::lock_guard<std::mutex> olock(OverflowMutex);
+  const auto evicted = Completed.SetCapacity(cap, [&](std::size_t count, const auto &) {
+    if (count)
+      OverflowJobs.reserve(OverflowJobs.size() + count);
+  });
+  for (const auto &dropped : evicted)
+    RecordOverflowLocked(dropped);
+}
+
+void UAsyncRelightBuilder::RecordOverflowLocked(const RelightComputeResult &dropped)
+{
   const auto found = RetryObligations.find(dropped.job_id);
   if (found == RetryObligations.end() ||
       found->second.epoch != dropped.submitEpoch)
     return; // Already transferred by cancel, or belongs to an older epoch.
-  std::lock_guard<std::mutex> olock(OverflowMutex);
   OverflowJobs.push_back(std::move(found->second.spec));
   RetryObligations.erase(found);
   InFlight.erase(dropped.job_id);

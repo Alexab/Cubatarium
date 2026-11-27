@@ -1,0 +1,431 @@
+{
+  "schema": "cubatarium.s4.02.q08.completed_resize.v1",
+  "date": "2026-11-28",
+  "status": "SCOPED_Q08_COMPLETED_RESIZE",
+  "scope": "Wrapped result queue shrink, growth and conversion to lossless mode. All slot and retry preparation precedes ownership transfer. Native workload preserves source geometry, fluid and completion behavior.",
+  "baseline": {
+    "ring_refusals": [
+      {
+        "cap": 2,
+        "prefix": 0,
+        "preserved": 1,
+        "live": 0
+      },
+      {
+        "cap": 2,
+        "prefix": 1,
+        "preserved": 0,
+        "live": 0
+      },
+      {
+        "cap": 8,
+        "prefix": 0,
+        "preserved": 1,
+        "live": 0
+      },
+      {
+        "cap": 0,
+        "prefix": 0,
+        "preserved": 1,
+        "live": 0
+      }
+    ],
+    "relight_refusals": [
+      {
+        "prefix": 0,
+        "preserved": 1,
+        "live": 0
+      },
+      {
+        "prefix": 1,
+        "preserved": 0,
+        "live": 0
+      },
+      {
+        "prefix": 2,
+        "preserved": 0,
+        "live": 0
+      }
+    ],
+    "ring_retry": [
+      {
+        "cap": 2,
+        "slots": 5,
+        "evicted": 3,
+        "attempts": 2,
+        "observed_peak": 64
+      },
+      {
+        "cap": 8,
+        "slots": 8,
+        "evicted": 0,
+        "attempts": 2,
+        "observed_peak": 104
+      },
+      {
+        "cap": 0,
+        "slots": 5,
+        "evicted": 0,
+        "attempts": 1,
+        "observed_peak": 40
+      }
+    ],
+    "relight_retry": [
+      {
+        "retry": 2,
+        "kept": 1,
+        "exact": 1,
+        "attempts": 4,
+        "observed_peak": 3840
+      }
+    ]
+  },
+  "ring_refusals": [
+    {
+      "cap": 2,
+      "prefix": 0,
+      "preserved": 1,
+      "live": 0
+    },
+    {
+      "cap": 2,
+      "prefix": 1,
+      "preserved": 1,
+      "live": 0
+    },
+    {
+      "cap": 8,
+      "prefix": 0,
+      "preserved": 1,
+      "live": 0
+    },
+    {
+      "cap": 0,
+      "prefix": 0,
+      "preserved": 1,
+      "live": 0
+    }
+  ],
+  "ring_retry": [
+    {
+      "cap": 2,
+      "slots": 2,
+      "evicted": 3,
+      "attempts": 2,
+      "observed_peak": 40
+    },
+    {
+      "cap": 2,
+      "slots": 2,
+      "evicted": 3,
+      "attempts": 2,
+      "observed_peak": 40
+    },
+    {
+      "cap": 8,
+      "slots": 8,
+      "evicted": 0,
+      "attempts": 1,
+      "observed_peak": 64
+    },
+    {
+      "cap": 0,
+      "slots": 5,
+      "evicted": 0,
+      "attempts": 1,
+      "observed_peak": 40
+    }
+  ],
+  "relight_refusals": [
+    {
+      "prefix": 0,
+      "preserved": 1,
+      "live": 0
+    },
+    {
+      "prefix": 1,
+      "preserved": 1,
+      "live": 0
+    },
+    {
+      "prefix": 2,
+      "preserved": 1,
+      "live": 0
+    }
+  ],
+  "relight_retry": [
+    {
+      "retry": 2,
+      "kept": 1,
+      "exact": 1,
+      "attempts": 3,
+      "observed_peak": 2512
+    },
+    {
+      "retry": 2,
+      "kept": 1,
+      "exact": 1,
+      "attempts": 3,
+      "observed_peak": 2512
+    },
+    {
+      "retry": 2,
+      "kept": 1,
+      "exact": 1,
+      "attempts": 3,
+      "observed_peak": 2512
+    }
+  ],
+  "mesh_resize": {
+    "refusals": 9,
+    "attempts": 9,
+    "observed_peak": 12750
+  },
+  "release_ctest_pass": [
+    "allocator_owner_census_test",
+    "allocator_owner_source_test",
+    "async_relight_lifecycle_test",
+    "async_relight_resize_test",
+    "async_relight_storage_test",
+    "catalog_relight_queue_owners_test",
+    "chunk_buffer_capture_test",
+    "chunk_bulk_blocklight_test",
+    "chunk_input_stamp_test",
+    "chunk_lighting_propagation_test",
+    "chunk_render_demand_test",
+    "completed_job_queue_test",
+    "decor_mesh_integration_test",
+    "demanded_air_lifetime_test",
+    "falling_blocks_stability_test",
+    "fluid_chunk_io_test",
+    "fluid_sim_mesh_integration_test",
+    "fluid_spread_level_test",
+    "fluid_state_pack_test",
+    "gpu_relight_snapshot_driver_test",
+    "gpu_relight_snapshot_gl33_driver_test",
+    "job_admission_lifetime_test",
+    "light_calculation_certificate_test",
+    "light_edit-contract_test",
+    "light_edit-memory_test",
+    "light_six-faces_test",
+    "light_sparse-sky_test",
+    "light_sync-halo_test",
+    "light_sync-neighbor_test",
+    "light_sync-noop_test",
+    "light_sync-parity_test",
+    "light_unknown-boundary_test",
+    "material_reaction_rules_test",
+    "mesh_publish_contract_test",
+    "negative_height_storage_test",
+    "pending_light_coverage_test",
+    "physics_budget_guard_test",
+    "physics_integration_test",
+    "ready_data_admission_test",
+    "relight_install_planner_test",
+    "relight_result_install_test",
+    "section_light_field_ownership_test",
+    "section_light_geometry_test",
+    "section_light_job_order_test",
+    "section_skylight_frontier_test",
+    "world_vertical_profile_test"
+  ],
+  "profiles": {
+    "flat": {
+      "aggregate_status": "UNTESTED",
+      "component_status": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "observation": "PASS",
+        "route": "UNTESTED",
+        "inspection": "UNTESTED",
+        "visual": "UNTESTED",
+        "fixture_opaque_depth": "UNTESTED",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "terrain_save_failure": "UNTESTED",
+        "save_error_ui": "UNTESTED"
+      },
+      "process_rc": 0,
+      "bot": {
+        "enabled": true,
+        "startup_observation": true,
+        "state": "complete",
+        "waypoints_visited": 0,
+        "plan_attempts": 0,
+        "plan_expansions": 0,
+        "inspection_capture_requested_n": 0,
+        "inspection_capture_queued_n": 0,
+        "reason": ""
+      },
+      "samples": 9,
+      "async_publications": 5,
+      "fluid_level_control": {
+        "after_level": 1,
+        "before_level": 4,
+        "chunk_inline_bytes": 12440,
+        "cold_fluid_matches": true,
+        "light_reused": true,
+        "mesh_updated": true,
+        "same_block_id": true,
+        "save_owner": true,
+        "stamp_inline_bytes": 128
+      }
+    },
+    "frontier": {
+      "aggregate_status": "UNTESTED",
+      "component_status": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "process_rc": 0,
+      "bot": {
+        "enabled": true,
+        "startup_observation": false,
+        "state": "complete",
+        "waypoints_visited": 2,
+        "plan_attempts": 0,
+        "plan_expansions": 0,
+        "inspection_capture_requested_n": 24,
+        "inspection_capture_queued_n": 24,
+        "reason": ""
+      },
+      "samples": 12,
+      "async_publications": 1779,
+      "route": {
+        "status": "PASS",
+        "reason": "frontier_route_covered",
+        "displacement_chunks": 19,
+        "outside_initial_resident_samples": 679
+      },
+      "inspection": {
+        "status": "PASS",
+        "reason": "inspection_capture_coverage",
+        "requested": 24,
+        "queued": 24,
+        "verified": 24
+      },
+      "first_paint": {
+        "certified_no_surface_sections": 470,
+        "columns": 81,
+        "domain": "configured-render-ring.v1",
+        "expected_columns": 81,
+        "expected_sections": 1944,
+        "focus": [
+          1,
+          4,
+          3
+        ],
+        "known_air_sections": 1203,
+        "light_unready_sections": 0,
+        "max_y": 319,
+        "min_y": -64,
+        "missing_data_columns": 0,
+        "phase": "first_world_paint",
+        "publication_unready_sections": 0,
+        "radius": 4,
+        "ready": true,
+        "render_distance_chunks": 4,
+        "render_pass_complete": true,
+        "resident_air_sections": 0,
+        "schema": "required-presentation-witness.v2",
+        "sections": 1944,
+        "surface_sections": 741,
+        "unknown_sections": 0,
+        "world_epoch": 4
+      },
+      "streaming_checkpoint": {
+        "frame_epoch": 1,
+        "focus_x": 1,
+        "focus_z": 3,
+        "supported": 1,
+        "fields": 1537,
+        "padded": 1212,
+        "proof_slots": 2385,
+        "contexts": 273,
+        "certificates": 184,
+        "memo_entries": 197,
+        "memo_only": 0,
+        "expired": 0,
+        "light_bytes": 30397622,
+        "field_bytes": 7746480,
+        "padded_bytes": 9715392,
+        "context_bytes": 7110183,
+        "certificate_bytes": 5804584,
+        "memo_bytes": 20983,
+        "resident_geometry": 1529,
+        "recycled_geometry": 0,
+        "recycle_cap": 512,
+        "recycled_light_fields": 0,
+        "geometry_bytes": 19020760,
+        "chunk_manager_metadata_bytes": 315616,
+        "generation_reserved_bytes": 0,
+        "generation_retained_results": 0,
+        "terrain_io_owners": 31
+      }
+    }
+  },
+  "first_flat_attempt": {
+    "status": "PASS",
+    "error": null,
+    "isolated_repeat": false
+  },
+  "remaining": "Compose stored and escaped payloads, retry and metadata high water, ordinary overflow and async worker memory with simultaneous generation, persistence and platform costs. Preserve all original native, visual, wet, backend, performance and memory gates. S4.02 stays open at 23 of 42 packages.",
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config_sha256_restored": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "source_sha256": "78d754cdc2da747efadcb6b7ae5a3fb6aedf77fd31166f330a1ce10be6fa7852",
+  "exe_sha256": "88c2e0bcf6b70cb6d3c40473d59793f39d9d96a47966f1e59e24931e60daa7ec",
+  "build_input_base_commit": "d4a45b2089adb693169e95833ad574a0e04eb0e0",
+  "artifacts_sha256": {
+    "build/desktop-msvc/s4-q08-completed-resize-provenance.json": "43b70f1d6b28743a80a12940883792569bf7c64ae3ab7ee47c098e3aa23c045e",
+    "build/desktop-msvc/s4-q08-completed-resize-release.log": "c07aae6d29802b1b59af79fe8962676ac38d0577c9113e907025def287e6314d",
+    "build/desktop-msvc/s4-q08-completed-resize-test-build.log": "185312ec8f5cb3e6fd68171b2d35d89a4a4e6f10b78affe793360f6c58e7c945",
+    "build/desktop-msvc/s4-q08-completed-resize-baseline-build.log": "1347d496ea8a2deedc188265e6aad874fddba9e906e3ae2c2778ae823a70a238",
+    "build/desktop-msvc/s4-q08-completed-resize-focused-build.log": "765871d6718a18d966caa2a7afa1c3751541711f42491ef74dbb824435ae6ce3",
+    "build/desktop-msvc/s4-q08-completed-resize-edit-contract.log": "b6365af879c4cab947adbd8ecd9b0e8632e5423eafa1519071023996088ac2ab",
+    "build/desktop-msvc/s4-q08-completed-resize-baseline-ctest.log": "2fa582d2e1cfec33b8633fd8c73442662b7b471af2e4debe0fafaef8577bc0e0",
+    "build/desktop-msvc/s4-q08-completed-resize-focused-ctest.log": "0e83fcf8edfb0e54c9aa0df2c40e7ec2e84e4a06c9d8d100b29cb52658433850",
+    "build/desktop-msvc/s4-q08-completed-resize-ctest.log": "aca415c51d1397295172f3923e65de1188ba4d958dda18acf73df8afb585a4e8",
+    "build/desktop-msvc/s4-q08-completed-resize-flat/terrain-save-probe/report.json": "9864534c58aacbfd171d605acd99388baa3d9276541d325a1b4601335f1836e3",
+    "build/desktop-msvc/s4-q08-completed-resize-flat/route.json": "2c49faf2812b55c4dc631486376bbed8251143813bcc56a32886099b47aba5b3",
+    "build/desktop-msvc/s4-q08-completed-resize-flat/smoke-verdict.json": "7684f0e2ec7fa4132d2a4e6b348ece24807ceef601011762cddf56750767a739",
+    "build/desktop-msvc/s4-q08-completed-resize-flat/flight_sim_report.json": "57d49f91916d03577af4e6a1c68be309c967cb4fb7a42982a6924fc2afd0a876",
+    "build/desktop-msvc/s4-q08-completed-resize-flat/legacy-gates.json": "2db7e9773a1e6232ffbb470df4e149b821a677a9c31d4aaa23d7a405553549de",
+    "build/desktop-msvc/s4-q08-completed-resize-flat/desktop-normal-shutdown.json": "5aaa70a93a8ba51b3af734da3709672f5e0879dc728ccd3690d01bbaff29d937",
+    "build/desktop-msvc/s4-q08-completed-resize-flat/bot-route.json": "aebb79e5e6c4ac84a1cc57c8f2cc43add38a6b6f9a91166bb204ec1237899be8",
+    "build/desktop-msvc/s4-q08-completed-resize-flat/diagnostic_bot.jsonl": "22cabdc5cdcaaef371cf2d83b09bf7186ec21b8a6ea5ca21393ddbb9ee4d6acd",
+    "build/desktop-msvc/s4-q08-completed-resize-flat/frame-watchdog.jsonl": "a2872be92e27d74170d3898092ddc7d4170a4fd87edb0dd29ae6fb354869c8e3",
+    "build/desktop-msvc/s4-q08-completed-resize-flat/runner.log": "be5e20ac9b291bed3821db3087377ea1cc0fb93cba0d450d863a0bb9a553cc9a",
+    "build/desktop-msvc/s4-q08-completed-resize-flat.log": "baa570c5a1cbbf5c20aa1568193b931812977c735a775cf84c8935726a140fd9",
+    "build/desktop-msvc/s4-q08-completed-resize-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-completed-resize-flat/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-012655.14688": "c6b951a34c038276062201561efb424e7013ce662dfecc1ff970be59ebe3ddcc",
+    "build/desktop-msvc/s4-q08-completed-resize-flat/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q08-completed-resize-frontier/route.json": "e42acb3d35af260ef7b48d15dedfb54f86da949d2d5706c00086365e2cd76cf1",
+    "build/desktop-msvc/s4-q08-completed-resize-frontier/smoke-verdict.json": "e48ef873be68a2397588df4f97e062c6bcdd75e04fd8c135044523939f56d083",
+    "build/desktop-msvc/s4-q08-completed-resize-frontier/flight_sim_report.json": "49ae27c65b4e9e639d3c86c9540d9669339f5ebedf240d4eb547878825205ec2",
+    "build/desktop-msvc/s4-q08-completed-resize-frontier/legacy-gates.json": "edecd109927bc9daf617e4650170f7d969fb42df10afef0772668263a651e84b",
+    "build/desktop-msvc/s4-q08-completed-resize-frontier/desktop-normal-shutdown.json": "02d9b2a832fe392d300b9ea0115dfbecd5bbd1485777bf05b3a498f2244bfca8",
+    "build/desktop-msvc/s4-q08-completed-resize-frontier/bot-route.json": "6f9b17a3d1b9216ece59c90e91fb86960311fbe1fd38f0b6f2dac0e20bb731f5",
+    "build/desktop-msvc/s4-q08-completed-resize-frontier/diagnostic_bot.jsonl": "dff5e5db72297f1195eb7053f0cd9d039c442c3de117f41263cce778c27ad965",
+    "build/desktop-msvc/s4-q08-completed-resize-frontier/frame-watchdog.jsonl": "14b67031ccac014fb4f1231afbdc5401c35ef58b09d335f137d8db58f55dd9a9",
+    "build/desktop-msvc/s4-q08-completed-resize-frontier/runner.log": "24171c5d7d9d8ab7a0c15d1275e0c462f34f9b02598ff7c6f1a149ab4a882c86",
+    "build/desktop-msvc/s4-q08-completed-resize-frontier.log": "6bbbdcf3ac5f38b520a0349c5073cc2a5a8dd6fdcd457d6b8c68328dfefd50d8",
+    "build/desktop-msvc/s4-q08-completed-resize-frontier-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q08-completed-resize-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-013042.9100": "d1c1d301317a86d3ba5d841b632317837c7fde5c785ce6de5ca25169aaa490e4",
+    "build/desktop-msvc/s4-q08-completed-resize-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-013225.9100": "b002e22e53806d12d1e250db533edc3d899cf7ce099f3b67ad59bbde9cf8a2d4",
+    "build/desktop-msvc/s4-q08-completed-resize-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-013233.9100": "0f0f66db56d55be2327a40a186b35edde811a79c35fa51eedcd0c92d00f2708c",
+    "build/desktop-msvc/s4-q08-completed-resize-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-013300.9100": "f62cf651a72f839f929e26fc12ef14b1063ff25cc8ac602367f3aa4f8d8a021d",
+    "build/desktop-msvc/s4-q08-completed-resize-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-013345.9100": "5c2db3e5907a537630d908a9cf4778caecbd2eba4facc5368232d1b5a97e185e",
+    "build/desktop-msvc/s4-q08-completed-resize-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-013444.9100": "de07244ba647933d1a4711218f1f30c2dfba920614a3792da46d65a5ea15dddd",
+    "build/desktop-msvc/s4-q08-completed-resize-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-013615.9100": "712fd9b861f42622defe5cd651087de41214ba634ae990d9ffa5ceda5628a92c",
+    "build/desktop-msvc/s4-q08-async-storage-frontier/route.json": "084a3fb8b29c150d968e4138815a508261522c633c800901840701cd8fd0a232"
+  }
+}

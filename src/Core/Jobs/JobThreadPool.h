@@ -163,47 +163,40 @@ public:
   // Return every evicted result so its owner can retire its token and retry.
   std::vector<T> SetCapacity(std::size_t cap)
   {
+    return SetCapacity(cap, [](std::size_t, const auto &) {});
+  }
+
+  // Prepare external retry storage against the exact victims before any queue
+  // value moves. The callback runs under Mutex and may not reenter the queue.
+  template<class Prepare>
+  std::vector<T> SetCapacity(std::size_t cap, Prepare &&prepare)
+  {
     std::lock_guard<std::mutex> lock(Mutex);
     if (cap == Cap)
     {
       return {};
     }
-    // Drain to linear vector, then rebuild ring at new capacity.
-    std::vector<T> kept;
-    std::vector<T> dropped;
-    kept.reserve(Count);
-    for (std::size_t i = 0; i < Count; ++i)
-    {
-      kept.push_back(std::move(Items[(Head + i) % Items.size()]));
-    }
+    static_assert(std::is_nothrow_move_assignable_v<T>);
+    const std::size_t keep_n = cap > 0 ? std::min(Count, cap) : Count;
+    const std::size_t drop_n = Count - keep_n;
+    std::vector<T> replacement(cap > 0 ? cap : keep_n);
+    std::vector<T> dropped(drop_n);
+    const auto item_at = [this](std::size_t offset) -> T &
+    { return Items[(Head + offset) % Items.size()]; };
+    prepare(drop_n, [&](std::size_t offset) -> const T & { return item_at(offset); });
+
+    // Default construction and external preparation above may allocate. Now
+    // transfer owners by assignment so even an allocating move constructor is
+    // outside the commit path.
+    for (std::size_t i = 0; i < drop_n; ++i)
+      dropped[i] = std::move(item_at(i));
+    for (std::size_t i = 0; i < keep_n; ++i)
+      replacement[i] = std::move(item_at(drop_n + i));
+    Items.swap(replacement);
     Cap = cap;
     Head = 0;
-    Count = 0;
-    Items.clear();
-    if (Cap > 0)
-    {
-      Items.resize(Cap);
-      const std::size_t keep_n =
-          (kept.size() > Cap) ? Cap : kept.size();
-      const std::size_t drop_n = kept.size() - keep_n;
-      dropped.reserve(drop_n);
-      for (std::size_t i = 0; i < drop_n; ++i)
-        dropped.push_back(std::move(kept[i]));
-      // Keep newest keep_n entries when shrinking.
-      for (std::size_t i = drop_n; i < kept.size(); ++i)
-      {
-        Items[Count++] = std::move(kept[i]);
-      }
-      if (drop_n > 0)
-      {
-        Discarded.fetch_add(drop_n, std::memory_order_relaxed);
-      }
-    }
-    else
-    {
-      Items = std::move(kept);
-      Count = Items.size();
-    }
+    Count = keep_n;
+    Discarded.fetch_add(drop_n, std::memory_order_relaxed);
     return dropped;
   }
 
