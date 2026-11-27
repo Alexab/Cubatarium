@@ -714,7 +714,8 @@
           "player_edit_queue_evidence": "S4_02_Q08_PLAYER_EDITS_CERTIFICATE_2026_11_27.json",
           "active_fifo_capacity_evidence": "S4_02_Q08_FIFO_CAPACITY_CERTIFICATE_2026_11_27.json",
           "pending_coverage_evidence": "S4_02_Q08_PENDING_COVERAGE_CERTIFICATE_2026_11_27.json",
-          "partial_result": "Deferred and marker passes cover keys without column records. Bounded FIFO selection keeps waiters, captures ready data and demanded AIR, and retires stale keys. The active FIFO has a shared 96-key maximum and the exact visible reserve holds up to eight targets. A pending range stores its 24-section mask and endpoints in 12 value bytes and accepts or reconciles its section changes atomically. Displaced bands remain deferred and recover current proofs. Full motion yields simultaneous storage samples. The retired player lane contributes zero retained storage. Horizontal pending and deferred cardinalities, record-only columns, edit scratch and complete workload acceptance remain open."
+          "pending_pressure_evidence": "S4_02_Q08_PENDING_PRESSURE_CERTIFICATE_2026_11_27.json",
+          "partial_result": "Deferred and marker passes cover keys without column records. Bounded FIFO selection keeps waiters, captures ready data and demanded AIR, and retires stale keys. The active FIFO has a shared 96-key maximum and the exact visible reserve holds up to eight targets. A pending range stores its 24-section mask and endpoints in 12 value bytes and accepts or reconciles its section changes atomically. Pressure now releases proved coverage through a 32-range rotation. Displaced bands remain deferred and recover current proofs. Full motion yields simultaneous storage samples. The retired player lane contributes zero retained storage. Horizontal pending and deferred cardinalities, record-only columns, edit scratch and complete workload acceptance remain open."
         },
         {
           "id": "LIMIT-C1.Q09",

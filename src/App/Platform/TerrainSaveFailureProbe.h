@@ -1832,6 +1832,94 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
               "full-profile light ranges keep exact section counts and retire with their terrain owners");
     });
     RunTerrainProbePhase([&] {
+      UWorld world(nullptr, nullptr);
+      auto definitions = std::make_shared<UBlockDefinitionStorage>();
+      BlockDefinition stone;
+      stone.Name = "stone";
+      stone.Physics = BlockPhysicsProfile::Solid();
+      definitions->ReplaceAll({{8, stone}}, {{"stone", 8}});
+      world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+      world.BlockWorld.SetFluidDefinitions(definitions.get());
+      world.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+      world.ProceduralTemplate.MinHeight = -48;
+      world.ProceduralTemplate.MaxHeight = 31;
+      world.BlockWorld.SetVerticalProfile(world.ProceduralTemplate.GetVerticalProfile());
+      auto render = world.GetRenderSettings();
+      render.Lighting = LightingMode::Full;
+      render.AsyncMeshing = false;
+      world.SetRenderSettings(render);
+      world.SetSpawnPoint({8, -40, 8});
+      const glm::ivec2 ready(-24, -9), partial(-20, 14), stale(16, -12), near_column(0, 0);
+      constexpr int initial_waiters = 32;
+      constexpr int added_waiters = 8;
+      const auto note_waiter = [&](int i)
+      {
+        world.NotePendingLightBeforeMesh({80 + i, 0, -3}, -48, -33, "pressure_waiter");
+      };
+      for (int i = 0; i < initial_waiters; ++i)
+        note_waiter(i);
+      for (const auto column : {ready, partial, stale, near_column})
+      {
+        const auto origin = column * CHUNK_SIZE;
+        world.BlockWorld.SetBlock({origin.x + 8, -40, origin.y + 8}, 8);
+        if (column == partial)
+        {
+          world.BlockWorld.SetBlock({origin.x + 8, 24, origin.y + 8}, 8);
+          world.NotePendingLightBeforeMesh({column.x, 0, column.y}, 16, 31, "pressure_reconcile_upper");
+        }
+        world.NotePendingLightBeforeMesh({column.x, 0, column.y}, -48, -33, "pressure_reconcile");
+        world.GetLightingPipeline().RelightChunk(world.BlockWorld, *world.BlockRegistry,
+                                                 {column.x, -3, column.y}, true, true);
+        world.MeshService->RebuildChunkImmediate(world.BlockWorld, *world.BlockRegistry,
+                                                 {column.x, -3, column.y});
+      }
+      const bool ready_mesh = world.MeshService->HasGreedyMesh({ready.x, -3, ready.y});
+      const bool ready_proof = world.HasCurrentColumnLightCoverage(ready, -48, -33);
+      const bool near_proof = world.HasCurrentColumnLightCoverage(near_column, -48, -33);
+      const bool stale_was_current = world.HasCurrentColumnLightCoverage(stale, -48, -33);
+      world.BlockWorld.SetBlock({stale.x * CHUNK_SIZE + 9, -40, stale.y * CHUNK_SIZE + 8}, 8);
+      const bool stale_proof = stale_was_current && !world.HasCurrentColumnLightCoverage(stale, -48, -33);
+      const auto starting_scan = world.PendingLightRepairScan.front();
+      const auto initial_count = world.GetPendingLightBeforeMeshCount();
+      const int disabled = world.ReconcilePendingLightUnderPressure(0);
+      const bool disabled_kept_cursor = world.PendingLightRepairScan.front() == starting_scan;
+      const int first = world.ReconcilePendingLightUnderPressure(1);
+      const bool rotated_32 = first == 0 && world.PendingLightRepairScan.front() == ready &&
+          world.GetPendingLightBeforeMeshCount() == initial_count;
+
+      for (int i = initial_waiters; i < initial_waiters + added_waiters; ++i)
+        note_waiter(i);
+      const size_t pressured_count = world.GetPendingLightBeforeMeshCount();
+      const int soft_cap = static_cast<int>(pressured_count - 2);
+      const int second = world.ReconcilePendingLightUnderPressure(soft_cap);
+      const bool reached_target = world.GetPendingLightBeforeMeshCount() == static_cast<size_t>(soft_cap) &&
+          !world.IsPendingLightBeforeMesh(ready) && !world.IsPendingLightBeforeMesh(near_column);
+      const auto remaining = world.PendingLightBeforeMesh.find(partial);
+      const bool exact_partial = remaining != world.PendingLightBeforeMesh.end() &&
+          remaining->second.min_y == 16 && remaining->second.max_y == 31 &&
+          remaining->second.Size() == 1 && remaining->second.Contains(1);
+      const bool kept_waiters = world.PendingLightRepairScan.size() == world.GetPendingLightBeforeMeshCount() &&
+          world.IsPendingLightBeforeMesh(stale) && world.IsPendingLightBeforeMesh({80, -3}) &&
+          world.IsPendingLightBeforeMesh({80 + initial_waiters + added_waiters - 1, -3});
+      const auto stopped_at = world.PendingLightRepairScan.front();
+      const int at_target = world.ReconcilePendingLightUnderPressure(soft_cap);
+      const bool no_revisit = world.PendingLightRepairScan.front() == stopped_at;
+      const auto queues = world.GetTerrainRelightQueueSizes();
+      const bool no_dispatch = queues.fifo_entries == 0 && queues.deferred_columns == 0 &&
+          world.GetAsyncRelightInFlightCount() == 0;
+      report["pending_light_pressure_reconcile"] = {{"ready_mesh", ready_mesh},
+          {"ready_proof", ready_proof}, {"near_proof", near_proof}, {"stale_proof", stale_proof},
+          {"initial_ranges", initial_count}, {"disabled_kept_cursor", disabled_kept_cursor},
+          {"first_cleared", first}, {"rotated_32", rotated_32}, {"added_waiters", added_waiters},
+          {"second_cleared", second}, {"target_ranges", soft_cap}, {"reached_target", reached_target},
+          {"exact_partial", exact_partial}, {"kept_waiters", kept_waiters}, {"no_revisit", no_revisit},
+          {"no_dispatch", no_dispatch}};
+      require(ready_mesh && ready_proof && near_proof && stale_proof && initial_count == 36 &&
+                  disabled == 0 && disabled_kept_cursor && rotated_32 && second == 2 && reached_target &&
+                  exact_partial && kept_waiters && at_target == 0 && no_revisit && no_dispatch,
+              "pending pressure reconciliation services exact proofs with bounded fair visits");
+    });
+    RunTerrainProbePhase([&] {
       struct RestoreDeadline
       {
         UFrameDeadline saved = UFrameDeadline::Get();

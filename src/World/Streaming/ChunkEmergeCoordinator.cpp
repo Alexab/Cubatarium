@@ -2221,10 +2221,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             visual_holes, world.GetPhysicsTelemetry().UnfinishedVisual,
             pending_focus_count))
     {
-      const int dropped = world.TrimPendingLightBeforeMesh(
-          focus_ground_horiz, mtune.PendingLightSoftCap);
-      phys.PendingLightDropped += static_cast<uint64_t>(std::max(0, dropped));
-      phys.PendingLightTrimEmergeN += std::max(0, dropped);
+      phys.PendingLightTrimEmergeN +=
+          world.ReconcilePendingLightUnderPressure(mtune.PendingLightSoftCap);
     }
     if (!world.IsEnterFovLitPassActive() && mtune.RelightFifoSoftCap > 0)
     {

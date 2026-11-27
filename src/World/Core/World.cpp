@@ -3023,63 +3023,12 @@ void UWorld::NoteVisibleFirstMeshRelightBand(glm::ivec2 chunk_xz, int min_y,
       max_y);
 }
 
-int UWorld::TrimPendingLightBeforeMesh(glm::ivec3 focus_ground_horiz,
-                                       int soft_cap)
+int UWorld::ReconcilePendingLightUnderPressure(int soft_cap)
 {
-  if (soft_cap <= 0 ||
-      static_cast<int>(PendingLightBeforeMesh.size()) <= soft_cap ||
-      !MeshService)
-  {
+  if (soft_cap <= 0 || !BlockRegistry || !RequiresLightingLitGate())
     return 0;
-  }
-  struct Cand
-  {
-    glm::ivec2 key{};
-    int dist{0};
-  };
-  std::vector<Cand> droppable;
-  droppable.reserve(PendingLightBeforeMesh.size());
-  for (const auto &entry : PendingLightBeforeMesh)
-  {
-    const glm::ivec2 &key = entry.first;
-    const int dist = std::max(std::abs(key.x - focus_ground_horiz.x),
-                              std::abs(key.y - focus_ground_horiz.z));
-    if (dist <= RelightFifoTrimProtectHoriz())
-    {
-      continue;
-    }
-    bool has_mesh = false;
-    const int max_cy = FloorDiv(ProceduralTemplate.MaxHeight, CHUNK_SIZE);
-    for (int cy = FloorDiv(ProceduralTemplate.MinHeight, CHUNK_SIZE);
-         cy <= max_cy; ++cy)
-    {
-      if (MeshService->HasGreedyMesh(glm::ivec3(key.x, cy, key.y)))
-      {
-        has_mesh = true;
-        break;
-      }
-    }
-    // Never erase cold holes (no mesh) — would leave permanent darkness.
-    // Also require LitReady (or later): Pending on Lighting/VoxelsReady stays.
-    if (!has_mesh || !IsColumnLitReady(glm::ivec3(key.x, 0, key.y)))
-    {
-      continue;
-    }
-    droppable.push_back(Cand{key, dist});
-  }
-  std::sort(droppable.begin(), droppable.end(),
-            [](const Cand &a, const Cand &b) { return a.dist > b.dist; });
-  int dropped = 0;
-  for (const Cand &c : droppable)
-  {
-    if (static_cast<int>(PendingLightBeforeMesh.size()) <= soft_cap)
-    {
-      break;
-    }
-    if (ClearPendingLightBeforeMesh(c.key))
-      ++dropped;
-  }
-  return dropped;
+  return ReconcilePendingLightRanges(static_cast<std::size_t>(soft_cap),
+                                     /*max_admissions=*/0);
 }
 
 int UWorld::TrimFarRelightFifoFarthest(glm::ivec3 focus_ground_horiz,
@@ -6888,19 +6837,32 @@ void UWorld::RecoverPendingLightWork(int max_admissions)
   if (!RequiresLightingLitGate() || !Persistence || !BlockRegistry ||
       LightingRelightDeferred || max_admissions <= 0)
     return;
-  const auto catalog = BlockRegistry->GetDefinitionsCatalogSnapshot();
+  ReconcilePendingLightRanges(/*target_count=*/0, max_admissions);
+}
+
+int UWorld::ReconcilePendingLightRanges(std::size_t target_count, int max_admissions)
+{
+  if (PendingLightRepairScan.size() <= target_count)
+    return 0;
+  const auto catalog = max_admissions > 0
+                           ? BlockRegistry->GetDefinitionsCatalogSnapshot()
+                           : nullptr;
   // Rotation is independent of distance and unordered-map order. Work that
   // loses a FIFO slot retains an owner here; unknown inputs wait without
   // repeatedly dispatching the same lower-bound calculation.
   const auto visits = std::min<std::size_t>(32, PendingLightRepairScan.size());
   int admitted = 0;
-  for (std::size_t n = 0; n < visits && !PendingLightRepairScan.empty(); ++n)
+  int reconciled = 0;
+  for (std::size_t n = 0; n < visits && PendingLightRepairScan.size() > target_count; ++n)
   {
     const auto entry = PendingLightRepairScan.begin();
     const auto column = *entry;
     PendingLightRepairScan.splice(PendingLightRepairScan.end(), PendingLightRepairScan, entry);
     if (ClearPendingLightBeforeMesh(column))
+    {
+      ++reconciled;
       continue;
+    }
     if (admitted >= max_admissions || IsAsyncRelightColumnInFlight(column))
       continue;
     const auto it = PendingLightBeforeMesh.find(column);
@@ -6935,6 +6897,7 @@ void UWorld::RecoverPendingLightWork(int max_admissions)
         *this, column.x * CHUNK_SIZE, column.y * CHUNK_SIZE, min_y, max_y);
     ++admitted;
   }
+  return reconciled;
 }
 
 void UWorld::DrainTerrainRelightQueueBudget(int max_columns)

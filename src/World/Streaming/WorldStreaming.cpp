@@ -6887,7 +6887,7 @@ void UWorldStreaming::UpdateStreaming(
             Streamer->GetVisualRenderDistance(), /*keep_horiz_lease=*/1);
       }
       // TD-ARCH-009: soft-cap Dirty/Pending under MemoryBudget pressure.
-      // Era42: never trim PendingLight while enter lit pass is draining.
+      // The enter lit pass reconciles its own pending coverage.
       if (!world.IsEnterFovLitPassActive() && sample.dirty_chunks > 400 &&
           sample.pending_light_focus > 8 &&
           ShouldTrimPendingLightUnderHoles(sample.visual_holes > 0,
@@ -6896,14 +6896,8 @@ void UWorldStreaming::UpdateStreaming(
       {
         const int soft =
             std::max(16, URuntimeTuning::Get().PendingLightSoftCap);
-        const int dropped = world.TrimPendingLightBeforeMesh(
-            glm::ivec3(world.PhysicsTelemetryData.FocusChunkX, 0,
-                       world.PhysicsTelemetryData.FocusChunkZ),
-            soft);
-        world.PhysicsTelemetryData.PendingLightDropped +=
-            static_cast<uint64_t>(std::max(0, dropped));
         world.PhysicsTelemetryData.PendingLightTrimMemoryN +=
-            std::max(0, dropped);
+            world.ReconcilePendingLightUnderPressure(soft);
       }
       // Free-list size tracks Keep footprint (MaxResidentChunks caps pool).
       {

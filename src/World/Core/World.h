@@ -1427,9 +1427,8 @@ public:
   }
   int GetPendingTerrainRelightFifoCount() const;
   TerrainRelightQueueSizes GetTerrainRelightQueueSizes() const;
-  /// Drop farthest PendingLight columns that already have mesh (not cold
-  /// holes).
-  int TrimPendingLightBeforeMesh(glm::ivec3 focus_ground_horiz, int soft_cap);
+  /// Retire proved ranges toward the soft cap with a bounded scan.
+  int ReconcilePendingLightUnderPressure(int soft_cap);
   int TrimFarRelightFifoFarthest(glm::ivec3 focus_ground_horiz, int soft_cap);
   int CountPendingLightBeforeMeshNear(glm::ivec3 focus_ground_horiz,
                                       int radius_chunks) const;
@@ -1945,6 +1944,7 @@ private:
   using PendingLightRanges =
       std::unordered_map<glm::ivec2, PendingRelightMeshColumnRange, GroundColumnHash>;
   PendingLightRanges::iterator ErasePendingLightRange(PendingLightRanges::iterator range);
+  int ReconcilePendingLightRanges(std::size_t target_count, int max_admissions);
   std::list<glm::ivec2> PendingLightRepairScan;
   PendingLightRanges PendingLightBeforeMesh;
   /// Lit columns awaiting remesh after MarkRelit (GreedyMesh present, stale).
