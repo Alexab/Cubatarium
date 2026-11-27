@@ -91,6 +91,8 @@ struct RelightFloodWork
   uint64_t neighbor_visits{0};
   uint64_t propagated_cells{0};
   uint64_t saturated_tiles{0};
+  uint64_t peak_pending_nodes{0};
+  uint64_t peak_queue_requested_bytes{0};
 };
 
 struct RelightComputeResult

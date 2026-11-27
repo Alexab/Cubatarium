@@ -293,13 +293,44 @@ static void TestSyncContract(const std::string &mode)
     Expect(SkyAt(world, {8, -40, 8}) == 0,
            "high roof edit darkens deep loaded section");
     world.SetBlock({8, 304, 8}, BLOCK_AIR);
-    RelightBlocksAroundEdit(world, *registry, {{8, 304, 8}});
+    std::vector<glm::ivec3> edits(256, {8, -40, 8});
+    edits.push_back({8, 304, 8});
+    RelightBlocksAroundEdit(world, *registry, edits);
     Expect(SkyAt(world, {8, -40, 8}) == 15,
            "opening high shaft relights deep section across proven empty gaps");
     const auto revision = target->GetLightFieldRevision();
     RelightBlocksAroundEdit(world, *registry, {{8, 304, 8}});
     Expect(revision == target->GetLightFieldRevision(),
            "no-op edit calculation keeps stable light identity");
+
+    for (int z = 0; z < CHUNK_SIZE; ++z)
+      for (int x = 0; x < CHUNK_SIZE; x += 2)
+        world.SetBlock({x, -40, z}, 50);
+    RelightJobSpec spec;
+    spec.min_world_y = world.GetVerticalProfile().MinY;
+    spec.max_world_y = world.GetVerticalProfile().MaxY;
+    const auto snapshot =
+        UChunkRelightSnapshot::CaptureSections(world, spec, {{0, -3, 0}})
+            .Compute(*registry);
+    Expect(snapshot.inputs_complete && snapshot.chunks.size() == 1,
+           "dense edit scratch is computed with the complete signed halo");
+    const auto &cells = snapshot.chunks.front().light_packed;
+    Expect(UnpackBlock(cells[UChunk::LocalIndex({8, 8, 8})]) == 14 &&
+               UnpackBlock(cells[UChunk::LocalIndex({9, 8, 8})]) == 13,
+           "compact flood keeps dense emission and adjacent propagation");
+    constexpr uint64_t max_cells = 27 * CHUNK_VOLUME;
+    for (const auto *work : {&snapshot.sky_flood_work, &snapshot.block_flood_work})
+    {
+      Expect(work->peak_pending_nodes > 0 && work->peak_pending_nodes <= 2 * max_cells &&
+                 work->popped_nodes - work->queued_seeds <= max_cells,
+             "each channel schedules at most one seed and one upgrade per voxel");
+      Expect(work->peak_queue_requested_bytes >= work->peak_pending_nodes * sizeof(size_t),
+             "queue peak includes every pending packed index");
+      std::cout << "edit_flood queued_seeds=" << work->queued_seeds
+                << " popped=" << work->popped_nodes
+                << " peak_pending=" << work->peak_pending_nodes
+                << " queue_peak_bytes=" << work->peak_queue_requested_bytes << '\n';
+    }
     return;
   }
   if (mode == "--sync-noop")

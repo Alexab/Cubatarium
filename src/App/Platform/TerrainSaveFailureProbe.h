@@ -1987,6 +1987,28 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
       const bool diagnostic_relight = sample_light({0, -40, 8}) == 13 && sample_light({0, 24, 8}) == 13;
       report["relight_player_diagnostic"] = {{"both_signed_slices_installed", diagnostic_relight}};
       require(diagnostic_relight, "explicit visual QA relight still computes both signed slices");
+
+      UObjectLibrary objects;
+      const auto object_dir = root / "bulk-relight-objects";
+      fs::create_directories(object_dir);
+      nlohmann::json blocks = nlohmann::json::array();
+      for (int z = 0; z < CHUNK_SIZE; ++z)
+        for (const int dy : {0, 1, 64, 65})
+          blocks.push_back({{"dx", 0}, {"dy", dy}, {"dz", z}, {"type", "torch"}});
+      std::ofstream(object_dir / "signed_relight.json") << nlohmann::json{{"blocks", blocks}};
+      objects.Load(object_dir.string(), *world.BlockRegistry);
+      world.ObjectLibrary = &objects;
+      const glm::ivec3 anchor(-1, -40, 16);
+      world.BlockWorld.SetBlock({0, -41, 24}, 8);
+      world.BlockWorld.SetBlock({0, 23, 24}, 8);
+      const bool placed = world.PlaceObject("signed_relight", anchor);
+      world.ObjectLibrary = nullptr;
+      const bool prefab_light = sample_light({-1, -40, 24}) == 14 &&
+          sample_light({0, -40, 24}) == 13 && sample_light({-1, 24, 24}) == 14 &&
+          sample_light({0, 24, 24}) == 13;
+      report["relight_signed_bulk_edit"] = {{"positions", blocks.size()},
+          {"placed", placed}, {"immediate_cross_column_levels", prefab_light}};
+      require(placed && prefab_light, "real bulk edit settles both signed slices before returning");
     });
     RunTerrainProbePhase([&] {
       struct RestoreDeadline

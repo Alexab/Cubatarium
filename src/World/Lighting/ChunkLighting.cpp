@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <chrono>
 #include <string>
+#include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
@@ -81,6 +82,10 @@ RelightChunkCoords(UBlockWorld &world, UBlockRegistry &registry,
             " include_block=" + std::to_string(include_block_light) +
             " inputs_complete=" + std::to_string(result.inputs_complete) +
             " unknown_inputs=" + std::to_string(result.unknown_input_chunks) +
+            " sky_queue_peak_bytes=" +
+            std::to_string(result.sky_flood_work.peak_queue_requested_bytes) +
+            " block_queue_peak_bytes=" +
+            std::to_string(result.block_flood_work.peak_queue_requested_bytes) +
             " transport=" +
             (result.transport == RelightComputeResult::Transport::Gpu ? "gpu" :
              result.transport == RelightComputeResult::Transport::CpuFallback ? "cpu_fallback" : "cpu") +
@@ -266,7 +271,7 @@ std::unordered_set<glm::ivec3, IVec3Hash> RelightChunkSetWithFrontier(
   return relit_set;
 }
 
-void CollectEditNeighborhoodChunkCoords(
+size_t CollectEditNeighborhoodChunkCoords(
     const UBlockWorld &world, const std::vector<glm::ivec3> &block_positions,
     std::unordered_set<glm::ivec3, IVec3Hash> &out)
 {
@@ -274,14 +279,45 @@ void CollectEditNeighborhoodChunkCoords(
   // lower loaded slice. Include its horizontal influence halo and all lower
   // geometry; do not rely on whichever neighboring light happens to be ready.
   const auto &profile = world.GetVerticalProfile();
-  for (const auto block_pos : block_positions)
+  const auto top_for = [&](int y)
   {
-    const int top_y = static_cast<int>(std::min<int64_t>(
-        profile.MaxY, static_cast<int64_t>(block_pos.y) + kMaxLightLevel));
-    if (top_y >= profile.MinY)
-      CollectColumnChunkCoords(world, block_pos.x, block_pos.z, profile.MinY,
-                               top_y, out);
+    return static_cast<int>(std::min<int64_t>(
+        profile.MaxY, static_cast<int64_t>(y) + kMaxLightLevel));
+  };
+  // Block and fluid edits normally supply one or two positions.
+  if (block_positions.size() <= 2)
+  {
+    size_t scans = 0;
+    for (const auto pos : block_positions)
+    {
+      const int top = top_for(pos.y);
+      if (top >= profile.MinY)
+      {
+        CollectColumnChunkCoords(world, pos.x, pos.z, profile.MinY, top, out);
+        ++scans;
+      }
+    }
+    return scans;
   }
+
+  // All edits in one source column scan the same horizontal halo from the
+  // world bottom. The highest requested endpoint covers their union.
+  std::unordered_map<glm::ivec3, int, IVec3Hash> column_tops;
+  for (const auto pos : block_positions)
+  {
+    const int top = top_for(pos.y);
+    if (top < profile.MinY)
+      continue;
+    auto column = UChunkManager::WorldToChunk(pos);
+    column.y = 0;
+    auto [it, inserted] = column_tops.try_emplace(column, top);
+    if (!inserted)
+      it->second = std::max(top, it->second);
+  }
+  for (const auto &[column, top] : column_tops)
+    CollectColumnChunkCoords(world, column.x * CHUNK_SIZE, column.z * CHUNK_SIZE,
+                             profile.MinY, top, out);
+  return column_tops.size();
 }
 
 } // namespace
@@ -309,7 +345,13 @@ void RelightBlocksAroundLocal(UBlockWorld &world, UBlockRegistry &registry,
                               bool clear_first)
 {
   std::unordered_set<glm::ivec3, IVec3Hash> coords;
-  CollectEditNeighborhoodChunkCoords(world, block_positions, coords);
+  const size_t scans = CollectEditNeighborhoodChunkCoords(world, block_positions, coords);
+  if (IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
+  {
+    CubatariumLogInfo("RelightAudit", "sync_edit event=select input_positions=" +
+        std::to_string(block_positions.size()) + " column_scans=" +
+        std::to_string(scans) + " targets=" + std::to_string(coords.size()));
+  }
   if (coords.empty())
   {
     return;

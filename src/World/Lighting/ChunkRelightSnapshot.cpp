@@ -5,7 +5,6 @@
 #include "World/Core/BlockWorld.h"
 #include <algorithm>
 #include <chrono>
-#include <deque>
 #include <exception>
 #include <limits>
 #include <tuple>
@@ -535,14 +534,26 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
   const auto flood = [&](bool sky)
   {
     auto &work = sky ? result.sky_flood_work : result.block_flood_work;
-    static_assert(CHUNK_VOLUME <=
-                  static_cast<int>(std::numeric_limits<uint16_t>::max()) + 1);
-    struct Node
+    // Each tile already owns CHUNK_VOLUME addressable light bytes, so a
+    // packed tile/local cell index fits in size_t.
+    std::array<std::vector<size_t>, kMaxLightLevel + 1> buckets;
+    size_t pending_nodes = 0;
+    size_t retained_slots = 0;
+    const auto enqueue = [&](const Tile *tile, int local, int level)
     {
-      Tile *tile;
-      uint16_t index;
+      auto &bucket = buckets[level];
+      const size_t before = bucket.capacity();
+      bucket.push_back(static_cast<size_t>(tile - tiles.data()) * CHUNK_VOLUME + local);
+      work.peak_pending_nodes = std::max<uint64_t>(work.peak_pending_nodes, ++pending_nodes);
+      const size_t after = bucket.capacity();
+      if (after != before)
+      {
+        // During growth, the new allocation overlaps the old capacity.
+        work.peak_queue_requested_bytes = std::max<uint64_t>(
+            work.peak_queue_requested_bytes, (retained_slots + after) * sizeof(size_t));
+        retained_slots += after - before;
+      }
     };
-    std::array<std::deque<Node>, kMaxLightLevel + 1> buckets;
     for (auto &tile : tiles)
     {
       work.saturated_tiles += sky && tile.saturated_sky;
@@ -573,27 +584,33 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
               continue;
           }
           ++work.queued_seeds;
-          buckets[level].push_back({&tile, static_cast<uint16_t>(i)});
+          enqueue(&tile, i, level);
         }
       }
     }
     for (int level = kMaxLightLevel; level > 1; --level)
-      while (!buckets[level].empty())
+    {
+      // Propagation only appends to lower levels. Release this level once
+      // consumed while preserving insertion order, including stale seeds.
+      std::vector<size_t> bucket;
+      bucket.swap(buckets[level]);
+      for (const auto cell : bucket)
       {
-        const auto node = buckets[level].front();
-        buckets[level].pop_front();
+        --pending_nodes;
         ++work.popped_nodes;
-        const auto packed = (*node.tile->light)[node.index];
+        Tile *const source_tile = &tiles[cell / CHUNK_VOLUME];
+        const int source_index = static_cast<int>(cell % CHUNK_VOLUME);
+        const auto packed = (*source_tile->light)[source_index];
         if ((sky ? UnpackSky(packed) : UnpackBlock(packed)) != level)
           continue;
-        const glm::ivec3 local(node.index % CHUNK_SIZE,
-                               (node.index / CHUNK_SIZE) % CHUNK_SIZE,
-                               node.index / (CHUNK_SIZE * CHUNK_SIZE));
+        const glm::ivec3 local(source_index % CHUNK_SIZE,
+                               (source_index / CHUNK_SIZE) % CHUNK_SIZE,
+                               source_index / (CHUNK_SIZE * CHUNK_SIZE));
         for (size_t face = 0; face < 6; ++face)
         {
           ++work.neighbor_visits;
           auto next_local = local + NEIGHBOR_OFFSETS[face];
-          Tile *tile = node.tile;
+          Tile *tile = source_tile;
           if (!InChunkLocal(next_local))
           {
             tile = tile->neighbors[face];
@@ -626,9 +643,11 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
                        : PackLight(UnpackSky(target), next);
           ++work.propagated_cells;
           if (next > 1)
-            buckets[next].push_back({tile, static_cast<uint16_t>(index)});
+            enqueue(tile, index, next);
         }
       }
+      retained_slots -= bucket.capacity();
+    }
   };
   if (!gpu_complete && Spec.include_skylight)
     flood(true);
@@ -639,6 +658,7 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
                            materials.Complete();
   std::vector<glm::ivec3> targets(WriteChunks.begin(), WriteChunks.end());
   std::sort(targets.begin(), targets.end(), CoordLess);
+  result.chunks.reserve(targets.size());
   for (const auto c : targets)
   {
     const auto it = Light.find(c);
