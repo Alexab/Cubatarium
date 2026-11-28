@@ -3878,6 +3878,13 @@
       "remaining": "Identify the external camera assignments and incomplete inspection receipts in Full. Verify the exact CPU and packed handoff when a dependency becomes ready and allocation remains refused. Retain synchronous input and pre-completion bounds, baked and legacy coverage, and the complete worker, platform, visual, performance and native criteria."
     },
     {
+      "id": "S4.02.LIMIT.Q01.L3.READY_FIELD_HANDOFF",
+      "status": "SCOPED_Q01_L3_READY_FIELD_HANDOFF",
+      "certificate": "S4_02_Q01_L3_READY_FIELD_HANDOFF_CERTIFICATE_2026_11_28.json",
+      "scope": "The Release controls preserve original CPU backing and packed staging generation and bytes through four actual allocation refusals per mode after a current field becomes ready. Recovery publishes the exact candidate, eviction refunds the result credit, and CPU eviction from the callback suppresses publication. All 18 selected checks pass. World_261 Flat and Full runtime, startup and normal shutdown pass. The Full route travels 19 chunks, records zero external camera assignments and confirms 24 captures.",
+      "remaining": "Retain deterministic camera attribution and the original movement and stationary gates. Verify remaining mesh and dependency handoffs, pre-completion and baked/legacy failure paths, and the full platform, performance, visual and native matrix."
+    },
+    {
       "id": "S4.02.LIMIT.Q01.L2.BLOCK_QUEUE_PRESSURE",
       "status": "SCOPED_Q01_L2_BLOCK_QUEUE_PRESSURE_PASS_Q01_L2_OPEN",
       "certificate": "S4_02_Q01_BLOCK_QUEUE_PRESSURE_CERTIFICATE_2026_11_27.json",
@@ -4162,5 +4169,5 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Повтор Full прошёл без внешних изменений позиции и подтвердил 24 снимка. Локализовать источник смещения камеры на первой остановке исходного прогона. Затем проверить передачу CPU- и packed-мешей из GeometryAwaitingLight после готовности освещения при продолжающемся отказе. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Передача CPU- и packed-мешей из GeometryAwaitingLight сохраняет исходный результат после четырёх отказов. Проверить перенос при опоре на существо в отдельном воспроизводимом сценарии полёта и сохранить прежние критерии маршрута. Продолжить проверку оставшихся переходов и ограничений S4.02. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов."
 }

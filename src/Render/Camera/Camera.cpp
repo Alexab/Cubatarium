@@ -133,9 +133,9 @@ glm::mat4 UCamera::GetMvpMatrix() const { return MvpMatrix; }
 
 glm::vec3 UCamera::GetPosition() const { return Position; }
 
-void UCamera::SetPosition(const glm::vec3 &value)
+void UCamera::SetPosition(const glm::vec3 &value, PositionAssignmentAudit::Origin origin)
 {
-  PositionAssignmentAudit_.NoteAssignment(Position, value);
+  PositionAssignmentAudit_.NoteAssignment(Position, value, origin);
   if(glm::distance(Position,value)>.5f)CameraSafe=false;
   Position = value;
   UpdatePose();

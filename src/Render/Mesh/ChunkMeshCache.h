@@ -1426,7 +1426,8 @@ private:
                              bool orphaned_retry = false);
   void ConsumeMeshOverflowRetries(const UBlockWorld &world);
   void ConsumeDiscardedMeshRetries(const UBlockWorld &world);
-  bool TryTransferMeshRetryToDirty(const UBlockWorld &world, glm::ivec3 coord);
+  bool TryTransferMeshRetryToDirty(const UBlockWorld &world, glm::ivec3 coord,
+                                   bool bump_revision = false);
   void CaptureDirtyRevisitSnapshot();
 
   struct ChunkGreedyMesh
@@ -1590,6 +1591,9 @@ private:
       bool *allocation_refused = nullptr);
   int DrainGeometryAwaitingLight(const UBlockWorld &world,
                                  UBlockRegistry &registry, int max_count);
+  struct GeometryAwaitingLight;
+  void ReleaseAwaitingLightStorage(const GeometryAwaitingLight &owner);
+  bool IsApplyingAwaitingLight(glm::ivec3 coord) const;
   void DropGeometryAwaitingLight(glm::ivec3 coord);
   void ClearGeometryAwaitingLight(JobTerminalReason reason);
   void EnsureAsyncBuilder();
@@ -1699,6 +1703,7 @@ private:
     size_t bytes{0};
     std::optional<GpuMeshProcessResult> gpu;
     bool lightReadyHint{false};
+    bool cancelled{false};
   };
   // Completed geometry retains its result credit and GPU staging key, if any,
   // until paired or retired.
@@ -1707,6 +1712,9 @@ private:
   static constexpr size_t kAwaitingLightMaxBytes = 32u * 1024u * 1024u;
   std::unordered_map<glm::ivec3, GeometryAwaitingLight, IVec3Hash>
       GeometryAwaitingLight_;
+  // A binding callback may cancel the active node or reenter a drain. Keep
+  // its references and queue charge valid until the outer attempt returns.
+  GeometryAwaitingLight *ApplyingAwaitingLight_{nullptr};
   // Reserve all queue positions before accepting the first candidate so a
   // still-waiting entry can rotate without allocating.
   std::vector<glm::ivec3> GeometryAwaitingLightQueue_;

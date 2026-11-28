@@ -212,7 +212,7 @@
       "done": "Каждый эффект проверен собственным эталоном; opaque depth не заменяет wet/transparent доказательства.",
       "parallel_checkpoint": {
         "branch": "codex/s6-independent-reference",
-        "commit": "605e93ffd",
+        "commit": "afca49071",
         "fixture_commit": "56c667036",
         "oracle_commit": "dfd6162d9",
         "evidence": "В отдельном рабочем дереве прошли 63 офлайн-проверки Python. Подготовлена сцена World_261 с двумя видимыми прозрачными слоями и третьим за непрозрачным полом. Проверены контрольные суммы секций, ресурс-пака и конфигурации.",
@@ -234,7 +234,20 @@
           "artifact": "build/parallel-s6-reference/build/desktop-msvc/s6-fixed-transparency-native-20261128-r2/scoped-transparency-replay-605e93ffd.json",
           "artifact_sha256": "b997188f60b1676c48ab7edf6a7da975c77d2755be74dd9edbbbbd462f9769a1"
         },
-        "remaining": "Проверить прозрачность в GPU Full, водную среду, туман и воздушный карман по независимым нативным эталонам. Проверить общее Release-дерево перед интеграцией."
+        "wet_near_checkpoint": {
+          "commit": "afca49071",
+          "fixture_commit": "23743e095",
+          "captured_release": "b4242a0a7",
+          "status": "PASS",
+          "scope": "Ближний подводный RGB в Flat с CPU-мешингом и OpenGL. Повторный анализ 136 кадров подтверждает затухание цвета в воде. Сухой отчёт на 210 кадров воспроизводится без расхождений.",
+          "offline_tests": 73,
+          "distinct_frames": 136,
+          "initial_native_verdict": "FAIL",
+          "initial_native_reason": "wet_near_opaque_geometry_or_atlas_mismatch",
+          "artifact": "build/parallel-s6-reference/build/desktop-msvc/s6-fixed-wet-near-native-20261128-r1/scoped-wet-near-replay-afca49071.json",
+          "artifact_sha256": "52ac922f944d8ba78b4c60dc7495e0d3b816c3cf8000babb55006d7aa67e02eb"
+        },
+        "remaining": "Проверить GPU Full, дальний подводный сценарий, атмосферный туман, воздушный карман и поверхность воды по независимым нативным эталонам. Проверить общее Release-дерево перед интеграцией."
       }
     },
     {
@@ -281,7 +294,7 @@
     }
   ],
   "progress_checkpoint": "S4.01 COMPLETE: actual section proof ownership, derived scheduling/completion, retained GPU versus current CPU/GPU/Flat publication and AIR/Cross retirement. Current Release Full20/20, Flat1/1, policy2/2 PASS. Parent S4 and full S0..S6 remain OPEN.",
-  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Повтор Full прошёл без внешних изменений позиции и подтвердил 24 снимка. Локализовать источник смещения камеры на первой остановке исходного прогона. Затем проверить передачу CPU- и packed-мешей из GeometryAwaitingLight после готовности освещения при продолжающемся отказе. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов.",
+  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Передача CPU- и packed-мешей из GeometryAwaitingLight сохраняет исходный результат после четырёх отказов. Проверить перенос при опоре на существо в отдельном воспроизводимом сценарии полёта и сохранить прежние критерии маршрута. Продолжить проверку оставшихся переходов и ограничений S4.02. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json"
 }

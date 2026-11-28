@@ -958,7 +958,7 @@ void UWorld::TickNpcCreatureIntents(float dt, bool tick_world_ai,
             [&](const glm::vec3 &eye, const glm::vec3 &delta)
             { return ResolveMovement(eye, delta, cap, skipId); });
         Collision.SetRiderMountId(0);
-        riderCamera->SetPosition(carried.eye);
+        riderCamera->SetPosition(carried.eye, PositionAssignmentAudit::Origin::RiderCarry);
         rider->SetBodyOrigin(carried.body);
         if (std::abs(yawDelta) > 1e-3f)
         {

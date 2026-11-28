@@ -24,5 +24,13 @@ int main()
     std::cerr << "position assignment audit missed a sub-block correction\n";
     return EXIT_FAILURE;
   }
+  using Origin = cutum::PositionAssignmentAudit::Origin;
+  audit.NoteAssignment(start, start, Origin::RiderCarry);
+  audit.NoteAssignment(start, start + glm::vec3(0.125f, 0.0f, 0.0f), Origin::RiderCarry);
+  if (audit.Count() != 4 || audit.RiderCarryCount() != 1)
+  {
+    std::cerr << "rider movement must contribute both to its own count and to the strict audit\n";
+    return EXIT_FAILURE;
+  }
   return EXIT_SUCCESS;
 }

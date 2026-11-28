@@ -1930,6 +1930,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
     }
     std::shared_ptr<UCamera> relocation_audit_camera;
     uint64_t relocation_audit_baseline = 0;
+    uint64_t rider_carry_audit_baseline = 0;
     std::unordered_set<uint64_t> initial_resident_columns;
     uint64_t outside_initial_resident_samples = 0;
     const auto column_key = [](glm::ivec3 coord)
@@ -2199,6 +2200,8 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                 relocation_audit_baseline =
                     relocation_audit_camera
                         ->GetExternalPositionAssignmentCount();
+                rider_carry_audit_baseline =
+                    relocation_audit_camera->GetRiderCarryPositionAssignmentCount();
               }
               ingame_started = now;
               excluded_before_ingame_sec = excluded_clock_gap_sec;
@@ -3135,6 +3138,12 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                       << ",\"forward\":" << action.forward
                       << ",\"up\":" << action.up << ",\"down\":" << action.down
                       << ",\"flying\":" << camera->GetFreeMove()
+                      << ",\"mount_support_id\":"
+                      << camera->GetLocomotionController().GetMountSupportId()
+                      << ",\"external_position_assignments\":"
+                      << camera->GetExternalPositionAssignmentCount()
+                      << ",\"rider_carry_position_assignments\":"
+                      << camera->GetRiderCarryPositionAssignmentCount()
                       << ",\"grounded\":"
                       << (observation.grounded ? "true" : "false")
                       << ",\"walking_ready\":"
@@ -3350,6 +3359,10 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                           ->GetExternalPositionAssignmentCount() -
                       relocation_audit_baseline)
                 : -1;
+        const int64_t rider_carry_assignments = relocation_audit_complete
+            ? static_cast<int64_t>(relocation_audit_camera->GetRiderCarryPositionAssignmentCount() -
+                                   rider_carry_audit_baseline)
+            : -1;
         const auto run_finished = std::chrono::steady_clock::now();
         const double wall_elapsed_sec =
             std::chrono::duration<double>(run_finished - started).count();
@@ -3461,6 +3474,8 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
             << ",\n"
             << "  \"diagnostic_relocations_after_start\": "
             << diagnostic_relocations << ",\n"
+            << "  \"rider_carry_assignments_after_start\": "
+            << rider_carry_assignments << ",\n"
             << "  \"initial_resident_column_count\": "
             << initial_resident_columns.size() << ",\n"
             << "  \"outside_initial_resident_samples\": "

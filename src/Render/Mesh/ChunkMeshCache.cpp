@@ -4143,7 +4143,7 @@ void UChunkMeshCache::MarkDirtyPriorityImpl(glm::ivec3 chunkCoord,
   // A completed result is a live owner even after the worker releases it.
   // Revalidate actual input identities in the bounded queue instead of
   // invalidating that owner on an untyped dirty/repair notification.
-  if (GeometryAwaitingLight_.count(chunkCoord) ||
+  if ((!orphaned_retry && GeometryAwaitingLight_.count(chunkCoord)) ||
       std::any_of(ReturnedMeshResults_.begin(), ReturnedMeshResults_.end(),
                   [&](const auto &result) { return result.coord == chunkCoord; }))
     return;
@@ -6712,6 +6712,7 @@ bool UChunkMeshCache::CommitGpuMeshResult(
     UJobStageTrace::NoteTerminal(span, JobStage::Retired, reason);
   };
   const auto slot_key = gpu_result.slotKey;
+  const bool awaiting_light = defer_delivery && IsApplyingAwaitingLight(coord);
   const auto release_candidate = [&]()
   {
     if (GpuPipeline)
@@ -6727,11 +6728,21 @@ bool UChunkMeshCache::CommitGpuMeshResult(
   };
   const auto mark_priority = [&]()
   {
+    if (awaiting_light)
+    {
+      *defer_delivery = !TryTransferMeshRetryToDirty(world, coord, true);
+      return;
+    }
     release_active();
     MarkDirtyPriority(coord);
   };
   const auto requeue_priority = [&](MeshRevisionBumpReason reason)
   {
+    if (awaiting_light)
+    {
+      *defer_delivery = !TryTransferMeshRetryToDirty(world, coord);
+      return;
+    }
     release_active();
     RequeueDirtyPriority(coord, reason);
   };
@@ -6739,7 +6750,7 @@ bool UChunkMeshCache::CommitGpuMeshResult(
   {
     if (defer_delivery)
     {
-      if (allocation_refused || !TryTransferMeshRetryToDirty(world, coord))
+      if (allocation_refused || awaiting_light || !TryTransferMeshRetryToDirty(world, coord))
       {
         *defer_delivery = true;
         return;
@@ -6845,6 +6856,8 @@ bool UChunkMeshCache::CommitGpuMeshResult(
   }
   const auto retain_candidate = [&](bool &allocation_refused)
   {
+    if (awaiting_light)
+      return false;
     auto &geometry = *physical_geometry;
     geometry.crossCenters = std::move(cross_centers);
     geometry.RenderLight = source_light;
@@ -7182,6 +7195,8 @@ bool UChunkMeshCache::CommitGpuMeshResult(
                                     capture_policy_generation, light_inputs))
   {
     release_candidate();
+    if (awaiting_light && !(cancelled && *cancelled))
+      release_active();
     note_terminal(JobTerminalReason::SubmissionEpochChanged);
     return false;
   }
@@ -7191,6 +7206,24 @@ bool UChunkMeshCache::CommitGpuMeshResult(
     if (!physical_geometry || !retain_candidate(allocation_refused))
       reject_waiting(allocation_refused);
     return false;
+  }
+  if (awaiting_light)
+  {
+    const auto active = ActiveMeshSourceRevision.find(coord);
+    if (active == ActiveMeshSourceRevision.end() || active->second != source_revision)
+    {
+      note_terminal(JobTerminalReason::JobIdentityReplaced);
+      return false;
+    }
+    const bool revision_current = MeshRevisions.Current(coord) == source_revision;
+    if (!revision_current || !physical_geometry ||
+        !IsCurrentPhysicalGeometry(world, registry, *physical_geometry))
+    {
+      *defer_delivery = !TryTransferMeshRetryToDirty(world, coord, revision_current);
+      if (!*defer_delivery)
+        note_terminal(JobTerminalReason::StaleGeometryInput);
+      return false;
+    }
   }
   if (GpuPipeline && gpu_result.slotIndex >= 0 &&
       !GpuPipeline->GetAllocator().OwnsStagingSlot(slot_key))
@@ -9206,18 +9239,33 @@ UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationStorage(
   return out;
 }
 
+bool UChunkMeshCache::IsApplyingAwaitingLight(glm::ivec3 coord) const
+{
+  return ApplyingAwaitingLight_ && ApplyingAwaitingLight_->result.coord == coord;
+}
+
+void UChunkMeshCache::ReleaseAwaitingLightStorage(const GeometryAwaitingLight &owner)
+{
+  if (GpuPipeline && owner.gpu)
+    GpuPipeline->GetAllocator().ReleaseStagingSlot(owner.gpu->slotKey);
+  GeometryAwaitingLightBytes_ -= owner.bytes;
+}
+
 void UChunkMeshCache::DropGeometryAwaitingLight(glm::ivec3 coord)
 {
   const auto found = GeometryAwaitingLight_.find(coord);
   if (found == GeometryAwaitingLight_.end())
     return;
+  if (&found->second == ApplyingAwaitingLight_)
+  {
+    found->second.cancelled = true;
+    return;
+  }
   if (found->second.result.jobId)
     UJobStageTrace::NoteTerminal(found->second.result.stageTrace,
                                  JobStage::Cancelled,
                                  JobTerminalReason::JobIdentityReplaced);
-  if (GpuPipeline && found->second.gpu)
-    GpuPipeline->GetAllocator().ReleaseStagingSlot(found->second.gpu->slotKey);
-  GeometryAwaitingLightBytes_ -= found->second.bytes;
+  ReleaseAwaitingLightStorage(found->second);
   GeometryAwaitingLight_.erase(found);
   const auto queued = std::find(GeometryAwaitingLightQueue_.begin(),
                                 GeometryAwaitingLightQueue_.end(), coord);
@@ -9227,17 +9275,22 @@ void UChunkMeshCache::DropGeometryAwaitingLight(glm::ivec3 coord)
 
 void UChunkMeshCache::ClearGeometryAwaitingLight(JobTerminalReason reason)
 {
-  for (const auto &entry : GeometryAwaitingLight_)
+  for (auto it = GeometryAwaitingLight_.begin(); it != GeometryAwaitingLight_.end();)
   {
-    if (entry.second.result.jobId)
-      UJobStageTrace::NoteTerminal(entry.second.result.stageTrace,
+    auto &owner = it->second;
+    if (&owner == ApplyingAwaitingLight_)
+    {
+      owner.cancelled = true;
+      ++it;
+      continue;
+    }
+    if (owner.result.jobId)
+      UJobStageTrace::NoteTerminal(owner.result.stageTrace,
                                    JobStage::Cancelled, reason);
-    if (GpuPipeline && entry.second.gpu)
-      GpuPipeline->GetAllocator().ReleaseStagingSlot(entry.second.gpu->slotKey);
+    ReleaseAwaitingLightStorage(owner);
+    it = GeometryAwaitingLight_.erase(it);
   }
-  GeometryAwaitingLight_.clear();
   GeometryAwaitingLightQueue_.clear();
-  GeometryAwaitingLightBytes_ = 0;
   GeometryAwaitingLightDrainPhase_ = 0;
 }
 
@@ -9329,6 +9382,8 @@ int UChunkMeshCache::DrainGeometryAwaitingLight(const UBlockWorld &world,
                                                 UBlockRegistry &registry,
                                                 int max_count)
 {
+  if (ApplyingAwaitingLight_)
+    return 0;
   const size_t count =
       std::min(GeometryAwaitingLightQueue_.size(),
                static_cast<size_t>(std::clamp(max_count, 0, 4)));
@@ -9351,100 +9406,112 @@ int UChunkMeshCache::DrainGeometryAwaitingLight(const UBlockWorld &world,
         (GeometryAwaitingLightDrainPhase_ + 1) % 4;
     const glm::ivec3 coord = *selected;
     GeometryAwaitingLightQueue_.erase(selected);
-    const auto found = GeometryAwaitingLight_.find(coord);
-    found->second.lightReadyHint = false;
-    auto &result = found->second.result;
-    if (!MeshCaptureOwnerStillCurrent(world, result.sourceWorldEpoch,
-                                      result.sourceCaptureGeneration,
-                                      result.lightInputs))
+    auto &owner = GeometryAwaitingLight_.at(coord);
+    owner.lightReadyHint = false;
+    auto &ready = owner.result;
+    const auto retry = [&]() { GeometryAwaitingLightQueue_.push_back(coord); };
+    const auto retire = [&]()
     {
-      if (result.jobId)
-        UJobStageTrace::NoteTerminal(result.stageTrace, JobStage::Retired,
-                                     JobTerminalReason::SubmissionEpochChanged);
-      if (GpuPipeline && found->second.gpu)
-        GpuPipeline->GetAllocator().ReleaseStagingSlot(
-            found->second.gpu->slotKey);
-      GeometryAwaitingLightBytes_ -= found->second.bytes;
-      GeometryAwaitingLight_.erase(found);
-      continue;
-    }
+      ReleaseAwaitingLightStorage(owner);
+      GeometryAwaitingLight_.erase(coord);
+    };
     const auto active = ActiveMeshSourceRevision.find(coord);
     const bool owned = active != ActiveMeshSourceRevision.end() &&
-                       active->second == result.sourceRevision;
-    const bool geometry_current =
-        IsCurrentPhysicalGeometry(world, registry, result);
-    const bool revision_current =
-        result.sourceRevision == MeshRevisions.Current(coord);
-    const bool slot_current =
-        !found->second.gpu ||
-        (GpuPipeline && GpuPipeline->GetAllocator().OwnsStagingSlot(
-                            found->second.gpu->slotKey));
-    if (!owned || !revision_current || !geometry_current || !slot_current)
-    {
-      const bool needs_new_geometry_revision =
-          owned && revision_current &&
-          result.sourceWorldEpoch == CaptureStore.WorldEpoch() &&
-          !geometry_current;
-      if (result.jobId)
-        UJobStageTrace::NoteTerminal(result.stageTrace, JobStage::Retired,
-                                     JobTerminalReason::StaleGeometryInput);
-      if (owned && result.sourceWorldEpoch == CaptureStore.WorldEpoch())
-        ActiveMeshSourceRevision.erase(active);
-      if (GpuPipeline && found->second.gpu)
-        GpuPipeline->GetAllocator().ReleaseStagingSlot(
-            found->second.gpu->slotKey);
-      GeometryAwaitingLightBytes_ -= found->second.bytes;
-      GeometryAwaitingLight_.erase(found);
-      if (world.GetChunkManager().HasChunk(coord))
-      {
-        if (needs_new_geometry_revision)
-          MarkDirtyPriority(coord,
-                            MeshRevisionBumpReason::PriorityDirtyEnqueued);
-        else
-          RequeueDirtyPriority(coord,
-                               MeshRevisionBumpReason::PriorityWorldCoreRepair);
-      }
-      continue;
-    }
-    auto light = world.CaptureRenderLightSnapshot(coord);
+                       active->second == ready.sourceRevision;
+    const bool capture_current = MeshCaptureOwnerStillCurrent(
+        world, ready.sourceWorldEpoch, ready.sourceCaptureGeneration, ready.lightInputs);
     const auto *chunk = world.GetChunkManager().GetChunk(coord);
-    const auto *demand = GetRenderDemandStore().Find(coord);
-    if (!light || !light->MatchesGeometry(result.GeometryInputs) ||
-        !LightSettlementMatchesCurrentCalculation(demand, chunk,
-                                                  CaptureStore.WorldEpoch(),
-                                                  world, result.InputCatalog))
+    const bool geometry_current = IsCurrentPhysicalGeometry(world, registry, ready);
+    const bool revision_current = ready.sourceRevision == MeshRevisions.Current(coord);
+    const bool slot_current = !owner.gpu ||
+        (GpuPipeline && GpuPipeline->GetAllocator().OwnsStagingSlot(owner.gpu->slotKey));
+    if (!capture_current || !owned || !revision_current || !geometry_current || !slot_current)
     {
-      GeometryAwaitingLightQueue_.push_back(coord);
+      const bool bump_revision = capture_current && owned && revision_current && !geometry_current;
+      // A newer active revision already owns its demand. Otherwise establish
+      // the current Dirty request before releasing the stale candidate.
+      if (chunk && (owned || active == ActiveMeshSourceRevision.end()))
+      {
+        if (!TryTransferMeshRetryToDirty(world, coord, bump_revision))
+        {
+          retry();
+          continue;
+        }
+        CaptureStore.Invalidate(coord);
+      }
+      else if (owned)
+        ActiveMeshSourceRevision.erase(active);
+      if (ready.jobId)
+        UJobStageTrace::NoteTerminal(ready.stageTrace, JobStage::Retired,
+            capture_current ? JobTerminalReason::StaleGeometryInput
+                            : JobTerminalReason::SubmissionEpochChanged);
+      retire();
       continue;
     }
-    result.RenderLight = std::move(light);
-    result.ProvisionalLightPreview = false;
-    result.IndependentPhysicalField = true;
-    GeometryAwaitingLightBytes_ -= found->second.bytes;
-    auto completed = GeometryAwaitingLight_.extract(found);
-    auto &ready = completed.mapped().result;
-    auto &gpu = completed.mapped().gpu;
-    const auto before = GetPublishCount(coord);
-    if (gpu)
+
+    std::optional<SectionRenderLightSnapshot> light;
+    bool settled = false;
+    try
     {
-      ActiveMeshSourceRevision.erase(coord);
-      gpu->provisionalLightPreview = false;
-      const bool committed = CommitGpuMeshResult(
-          world, registry, coord, ready.sourceRevision, std::move(*gpu),
-          std::move(ready.crossCenters), false, chunk->GetLightFieldRevision(),
-          true, ready.BoundaryOverlay, false, ready.stageTrace,
-          &ready.InputStamps, ready.GeometryInputs, ready.RenderLight,
-          ready.sourceWorldEpoch, std::move(ready.ResultCredit),
-          &ready.InputLightHaloSignatures, ready.lightInputs,
-          ready.sourceCaptureGeneration);
-      if (committed)
-      {
-        ++LastGpuFinishN;
-        NoteGpuPipelineProgress(coord);
-      }
+      light = world.CaptureRenderLightSnapshot(coord);
+      const auto *demand = GetRenderDemandStore().Find(coord);
+      settled = light && light->MatchesGeometry(ready.GeometryInputs) &&
+          LightSettlementMatchesCurrentCalculation(demand, chunk,
+              CaptureStore.WorldEpoch(), world, ready.InputCatalog);
     }
+    catch (const std::bad_alloc &)
+    {
+      retry();
+      continue;
+    }
+    if (!settled)
+    {
+      retry();
+      continue;
+    }
+
+    ready.RenderLight = std::move(light);
+    ready.ProvisionalLightPreview = false;
+    ready.IndependentPhysicalField = true;
+    const auto before = GetPublishCount(coord);
+    ApplyingAwaitingLight_ = &owner;
+    bool deferred = false;
+    try
+    {
+      if (owner.gpu)
+      {
+        owner.gpu->provisionalLightPreview = false;
+        const bool committed = CommitGpuMeshResult(
+            world, registry, coord, ready.sourceRevision, std::move(*owner.gpu),
+            std::move(ready.crossCenters), false, chunk->GetLightFieldRevision(),
+            true, ready.BoundaryOverlay, false, ready.stageTrace,
+            &ready.InputStamps, ready.GeometryInputs, ready.RenderLight,
+            ready.sourceWorldEpoch, std::move(ready.ResultCredit),
+            &ready.InputLightHaloSignatures, ready.lightInputs,
+            ready.sourceCaptureGeneration, &deferred, &owner.cancelled);
+        if (committed)
+        {
+          ++LastGpuFinishN;
+          NoteGpuPipelineProgress(coord);
+        }
+      }
+      else
+        ApplyMeshResult(world, registry, std::move(ready), &deferred);
+    }
+    catch (...)
+    {
+      ApplyingAwaitingLight_ = nullptr;
+      if (owner.cancelled)
+        retire();
+      else
+        retry();
+      throw;
+    }
+    ApplyingAwaitingLight_ = nullptr;
+    if (deferred && !owner.cancelled)
+      retry();
     else
-      ApplyMeshResult(world, registry, std::move(ready));
+      retire();
     published += GetPublishCount(coord) != before;
   }
   return published;
@@ -9454,6 +9521,8 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
                                       UBlockRegistry &registry,
                                       MeshBuildResult &&result, bool *defer_delivery)
 {
+  const bool awaiting_light = ApplyingAwaitingLight_ &&
+      &ApplyingAwaitingLight_->result == &result;
   auto [profile_sink, profile_sequence] = MeshApplyProfileOutput();
   UMeshApplyProfileRecorder apply_profile(
       profile_sink, profile_sequence, result.coord, result.sourceRevision,
@@ -9485,7 +9554,7 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
   };
   const auto defer_or_requeue_awaiting = [&](bool allocation_refused)
   {
-    if (allocation_refused || !TryTransferMeshRetryToDirty(world, result.coord))
+    if (allocation_refused || awaiting_light || !TryTransferMeshRetryToDirty(world, result.coord))
     {
       *defer_delivery = true;
       return;
@@ -9493,7 +9562,8 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
     CaptureStore.Invalidate(result.coord);
     note_terminal(JobTerminalReason::PublicationRejected);
   };
-  if (!MeshCaptureOwnerStillCurrent(world, result.sourceWorldEpoch,
+  if ((awaiting_light && ApplyingAwaitingLight_->cancelled) ||
+      !MeshCaptureOwnerStillCurrent(world, result.sourceWorldEpoch,
                                     result.sourceCaptureGeneration,
                                     result.lightInputs))
   {
@@ -10295,7 +10365,8 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
     *defer_delivery = true;
     return;
   }
-  if (!MeshCaptureOwnerStillCurrent(world, result.sourceWorldEpoch,
+  if ((awaiting_light && ApplyingAwaitingLight_->cancelled) ||
+      !MeshCaptureOwnerStillCurrent(world, result.sourceWorldEpoch,
                                     result.sourceCaptureGeneration,
                                     result.lightInputs))
   {
@@ -13948,7 +14019,8 @@ uint64_t UChunkMeshCache::GetMeshDiscardedLateJobMismatchCount() const
 }
 
 bool UChunkMeshCache::TryTransferMeshRetryToDirty(const UBlockWorld &world,
-                                                 glm::ivec3 coord)
+                                                 glm::ivec3 coord,
+                                                 bool bump_revision)
 {
   try
   {
@@ -13956,8 +14028,9 @@ bool UChunkMeshCache::TryTransferMeshRetryToDirty(const UBlockWorld &world,
     {
       // Keep orphan metadata until the existing request is restored. The
       // recovery path skips same-frame admission and active-job coalescing.
-      MarkDirtyPriorityImpl(coord, MeshRevisionBumpReason::PriorityWorldCoreRepair,
-                           /*bump_revision=*/false, /*orphaned_retry=*/true);
+      const auto reason = bump_revision ? MeshRevisionBumpReason::PriorityDirtyEnqueued
+                                        : MeshRevisionBumpReason::PriorityWorldCoreRepair;
+      MarkDirtyPriorityImpl(coord, reason, bump_revision, /*orphaned_retry=*/true);
       if (ActiveMeshSourceRevision.count(coord) && world.GetChunkManager().HasChunk(coord))
       {
         auto &demand = GetRenderDemandStore();

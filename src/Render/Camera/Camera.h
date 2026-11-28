@@ -58,10 +58,15 @@ public:
   bool ShouldHideLocalBody() const { return !IsIsometricProjection() && Perspective != CameraPerspective::FirstPerson && glm::distance(RenderPosition,Position)<.65f; }
   void ResolveRenderCamera(const UWorld &world, float dt);
   float GetCameraCollisionRadius() const;
-  void SetPosition(const glm::vec3 &value);
+  void SetPosition(const glm::vec3 &value,
+                   PositionAssignmentAudit::Origin origin = PositionAssignmentAudit::Origin::Other);
   uint64_t GetExternalPositionAssignmentCount() const
   {
     return PositionAssignmentAudit_.Count();
+  }
+  uint64_t GetRiderCarryPositionAssignmentCount() const
+  {
+    return PositionAssignmentAudit_.RiderCarryCount();
   }
   float GetYaw() const;
   float GetPitch() const;
