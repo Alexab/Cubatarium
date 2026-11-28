@@ -290,6 +290,18 @@ public:
     return PushUnlocked(std::move(item), dropped_out);
   }
 
+  // The owner can retire the exact victim before its slot is reused. The
+  // callback runs under Mutex and may not reenter this queue.
+  template<class BeforeDrop>
+  bool PushRetiringOldest(T &&item, BeforeDrop &&before_drop)
+  {
+    static_assert(std::is_nothrow_move_assignable_v<T>);
+    std::lock_guard<std::mutex> lock(Mutex);
+    if (Cap > 0 && Count == Cap)
+      before_drop(static_cast<const T &>(Items[Head]));
+    return PushUnlocked(std::move(item), nullptr);
+  }
+
   std::vector<T> DrainAll(double *mutex_wait_ms = nullptr,
                           double *mutex_held_ms = nullptr)
   {
@@ -675,6 +687,32 @@ private:
     {
       const std::size_t slot = (Head + Count) % Items.size();
       Items[slot] = std::move(item);
+      ++Count;
+      return false;
+    }
+    if constexpr (!std::is_nothrow_move_constructible_v<T>)
+    {
+      // Some STL payloads allocate during move construction. Prepare every
+      // destination slot before moving any ready owner out of the old ring.
+      static_assert(std::is_nothrow_move_assignable_v<T>);
+      if (Head == 0 && Items.size() < Items.capacity())
+      {
+        Items.emplace_back();
+        Items.back() = std::move(item);
+      }
+      else
+      {
+        const auto capacity = Items.capacity();
+        const auto growth = std::min(capacity / 2, Items.max_size() - capacity);
+        std::vector<T> replacement;
+        replacement.reserve(std::max(Count + 1, capacity + growth));
+        replacement.resize(Count + 1);
+        for (std::size_t i = 0; i < Count; ++i)
+          replacement[i] = std::move(Items[(Head + i) % Items.size()]);
+        replacement[Count] = std::move(item);
+        Items.swap(replacement);
+        Head = 0;
+      }
       ++Count;
       return false;
     }

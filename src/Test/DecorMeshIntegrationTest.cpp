@@ -42,9 +42,12 @@
 #include <thread>
 
 #include <algorithm>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <exception>
 #include <fstream>
+#include <functional>
 #include <future>
 #include <glm/gtc/matrix_transform.hpp>
 #include <iostream>
@@ -53,6 +56,7 @@
 #include <optional>
 #include <set>
 #include <sstream>
+#include <string_view>
 #include <tuple>
 #include <unordered_map>
 
@@ -3753,6 +3757,7 @@ TestScreenRayFirstPublication(cutum::UBlockRegistry &registry,
 class GatedPhysicalMesher final : public cutum::IUChunkMesher
 {
 public:
+  std::function<void()> after_build;
   std::atomic<unsigned> builds{0};
   std::atomic<bool> captured_physical{false};
   std::atomic<bool> timed_out{false};
@@ -3804,6 +3809,8 @@ public:
       timed_out = resume_future.wait_for(std::chrono::seconds(5)) !=
                   std::future_status::ready;
     }
+    if (after_build)
+      after_build();
     return quads;
   }
 
@@ -3814,6 +3821,98 @@ private:
   std::shared_future<void> resume_future;
   bool released{false};
 };
+
+static std::size_t TestMeshWorkerOverflow(
+    cutum::UBlockRegistry &registry, const cutum::UBlockDefinitionStorage *definitions,
+    std::size_t refusal, bool bounded, bool test_delivery)
+{
+  using namespace cutum;
+  using namespace std::chrono_literals;
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  const glm::ivec3 older(2, 0, 0), incoming(3, 0, 0);
+  world.SetBlock(older * CHUNK_SIZE + glm::ivec3(8), kStone);
+  world.SetBlock(incoming * CHUNK_SIZE + glm::ivec3(8), kStone);
+  GatedPhysicalMesher mesher;
+  mesher.Release();
+  auto &credits = UPipelineAdmission::Get();
+  const auto baseline_bytes = credits.ResultPendingBytes();
+  std::optional<observation::Scope> allocation;
+  UAsyncMeshBuilder builder(1);
+  builder.SetMesher(&mesher);
+  builder.SetCompletedCapacity(bounded ? 1 : 0);
+  const auto submit = [&](glm::ivec3 coord, uint64_t revision) {
+    return builder.Enqueue(ChunkMeshSnapshot::Capture(world, coord, revision,
+        nullptr, nullptr, MeshLightInputs::PhysicalField), registry) && builder.WaitIdleFor(5s);
+  };
+  Expect(submit(older, 821) && builder.GetCompletedSize() == 1, "initial physical mesh ready");
+  const auto one_result_bytes = credits.ResultPendingBytes();
+  Expect(one_result_bytes > baseline_bytes, "ready mesh owns result credit");
+  mesher.after_build = [&] {
+    std::set_terminate([] {
+      std::fputs("mesh_worker_overflow unexpected termination during allocation refusal\n", stderr);
+      std::_Exit(18);
+    });
+    allocation.emplace(refusal);
+  };
+  Expect(submit(incoming, 822), "incoming mesh worker reaches idle");
+  const auto measured = observation::Snapshot();
+  Expect(allocation.has_value(), "incoming mesh allocation interval was armed");
+  allocation.reset();
+  mesher.after_build = {};
+  std::cout << "mesh_worker_allocation_window requests=" << measured.attempts
+            << " refusals=" << measured.refusals << std::endl;
+  const bool failed = refusal != SIZE_MAX;
+  const bool both = !bounded && !failed;
+  const auto retained_coord = failed ? older : incoming;
+  const auto retry_coord = failed ? incoming : older;
+  Expect((measured.refusals != 0) == failed && builder.GetCompletedSize() == (both ? 2u : 1u) &&
+             ((both && credits.ResultPendingBytes() > one_result_bytes) ||
+              (!both && credits.ResultPendingBytes() == one_result_bytes)),
+         "mesh publication preserves ready values and exact result credits");
+  const auto retirement = builder.GetCompletedDiscardedOverflow();
+  Expect(retirement == (bounded && !failed ? 1u : 0u), "only physical eviction is counted as overflow");
+  {
+    const auto ready = builder.DrainCompleted(2);
+    Expect(ready.size() == (both ? 2u : 1u) && ready.back().coord == retained_coord &&
+             ready.back().sourceRevision == (failed ? 821u : 822u) && !ready.back().batches.empty() &&
+             (!both || (ready.front().coord == older && ready.front().sourceRevision == 821 &&
+                        !ready.front().batches.empty())),
+           "ready mesh contents survive publication or refusal in FIFO order");
+  }
+  Expect(credits.ResultPendingBytes() == baseline_bytes &&
+             (!test_delivery || both || !observation::Snapshot().live),
+         "delivered and retired meshes release their result backing and credits");
+  // The measured worker phase can leave a new retry table node on older builds.
+  // Test retrieval refusal on the current representation after ready values retire.
+  if (test_delivery && !both)
+  {
+    bool retained = false;
+    {
+      observation::Scope fail(0);
+      retained = builder.TakeOverflowCoords().empty() && builder.HasPendingWork();
+    }
+    Expect(retained, "refused retry delivery preserves the exact pending owner");
+  }
+  const auto retry = builder.TakeOverflowCoords();
+  Expect((both ? retry.empty() : retry.size() == 1 && retry.front() == retry_coord) &&
+             !builder.HasPendingWork(), "worker leaves one exact retry obligation");
+  if (!both)
+  {
+    Expect(submit(retry.front(), 823), "retry reaches actual mesh worker");
+    const auto successor = builder.DrainCompleted(1);
+    Expect(successor.size() == 1 && successor.front().coord == retry_coord &&
+               successor.front().sourceRevision == 823 && !successor.front().batches.empty(),
+           "retry produces current physical geometry");
+  }
+  Expect(credits.ResultPendingBytes() == baseline_bytes && builder.TakeOverflowCoords().empty(),
+         "retry and its credit retire exactly once");
+  std::cout << "mesh_worker_overflow bounded=" << bounded << " failed=" << failed
+            << " attempts=" << measured.attempts << " refusals=" << measured.refusals
+            << " credit_restored=1 exact=1 PASS\n";
+  return measured.attempts;
+}
 
 static void TestSelectiveMeshLeaseWorkerLifecycle(
     cutum::UBlockRegistry &registry,
@@ -5309,8 +5408,10 @@ static void TestMeshSameKeySupersession(
     const auto full_retry=limited.GetRetryStorageSnapshot();
     Expect(full_retry.overflow_count==UAsyncMeshBuilder::kMaxOwnedCoordinates &&
         full_retry.in_flight_count==0 && full_retry.discarded_count==0 &&
-        full_retry.overflow.live_bytes>empty_retry.overflow.live_bytes,
-        "retry allocator accounts actual full distinct coordinate set");
+        full_retry.jobs.live_allocations==empty_retry.jobs.live_allocations+
+            UAsyncMeshBuilder::kMaxOwnedCoordinates &&
+        full_retry.jobs.live_bytes>empty_retry.jobs.live_bytes,
+        "job allocator accounts one actual node per distinct retry");
     const glm::ivec3 refused(4000,0,0),released(2000,0,0);
     const auto snapshot_before=credits.SnapshotPendingBytes();
     const auto result_before=credits.ResultPendingBytes();
@@ -5334,15 +5435,15 @@ static void TestMeshSameKeySupersession(
         std::find(retained.begin(),retained.end(),refused)==retained.end() &&
         limited.TakeOverflowCoords().empty(),"all other admitted retry obligations transfer exactly once");
     const auto empty_again=limited.GetRetryStorageSnapshot();
-    Expect(empty_again.overflow.live_bytes==empty_retry.overflow.live_bytes &&
+    Expect(empty_again.jobs.live_allocations==empty_retry.jobs.live_allocations &&
         empty_again.discarded.live_bytes==empty_retry.discarded.live_bytes,
-        "retry transfer releases actual allocator nodes and buckets to baseline");
+        "retry transfer releases all job nodes while retaining reusable buckets");
     std::cout << "mesh_retry_capacity limit=" << UAsyncMeshBuilder::kMaxOwnedCoordinates
         << " retained=" << retained.size() << " current_successor=" << fresh.size() << " PASS\n";
-    std::cout << "mesh_retry_allocator empty=" << empty_retry.overflow.live_bytes
-        << " full=" << full_retry.overflow.live_bytes
-        << " peak=" << full_retry.overflow.peak_bytes
-        << " after=" << empty_again.overflow.live_bytes << '\n';
+    std::cout << "mesh_retry_allocator empty=" << empty_retry.jobs.live_bytes
+        << " full=" << full_retry.jobs.live_bytes
+        << " peak=" << full_retry.jobs.peak_bytes
+        << " after=" << empty_again.jobs.live_bytes << '\n';
     fresh.clear();
     bool mixed_admitted=true;
     for(size_t n=0;n<UAsyncMeshBuilder::kMaxOwnedCoordinates;++n) {
@@ -5369,9 +5470,9 @@ static void TestMeshSameKeySupersession(
     const auto mixed_discarded=limited.TakeDiscardedCoords();
     const auto mixed_empty=limited.GetRetryStorageSnapshot();
     Expect(mixed_overflow.size()==512 && mixed_discarded.size()==511 &&
-        mixed_empty.overflow.live_bytes==empty_retry.overflow.live_bytes &&
+        mixed_empty.jobs.live_allocations==empty_retry.jobs.live_allocations &&
         mixed_empty.discarded.live_bytes==empty_retry.discarded.live_bytes,
-        "mixed retry obligations transfer once and both allocators release to baseline");
+        "mixed retry obligations transfer once and all retry nodes release");
     std::cout << "mesh_retry_mixed_capacity overflow=" << mixed_overflow.size()
         << " discarded=" << mixed_discarded.size() << " PASS\n";
   }
@@ -9263,6 +9364,22 @@ int main(int argc, char **argv)
   const std::shared_ptr<cutum::UBlockDefinitionStorage> definitions =
       MakeDefinitions();
   cutum::UBlockRegistry registry(nullptr, definitions);
+
+  if (argc == 3 && std::string_view(argv[1]) == "--mesh-overflow-allocation")
+  {
+    TestMeshWorkerOverflow(registry, definitions.get(), std::stoull(argv[2]), true, false);
+    return 0;
+  }
+  if (argc == 2 && std::string_view(argv[1]) == "--mesh-overflow-refusal")
+  {
+    for (const bool bounded : {true, false})
+    {
+      const auto attempts = TestMeshWorkerOverflow(registry, definitions.get(), SIZE_MAX, bounded, true);
+      for (std::size_t i = 0; i < attempts; ++i)
+        TestMeshWorkerOverflow(registry, definitions.get(), i, bounded, true);
+    }
+    return 0;
+  }
 
   cutum::UBlockWorld world;
   world.SetFluidDefinitions(definitions.get());

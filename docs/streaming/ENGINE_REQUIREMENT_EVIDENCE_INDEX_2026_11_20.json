@@ -4023,11 +4023,18 @@
       "certificate": "S4_02_Q08_RELIGHT_OVERFLOW_CERTIFICATE_2026_11_28.json",
       "scope": "The old Release worker terminates on the allocation refusal while returning a bounded completion victim to retry. Both revised submission paths publish with zero allocation requests under the same control. A lossless-queue growth refusal keeps the ready result and transfers the incoming retry. Refusal in the vector retrieval API retains the exact request. Splices into the deferred world queue take zero allocation requests for overflow and cancellation, including after same-ID re-admission. Stale publication preserves the ready successor. Updated wrapped shrink uses two allocations and 2304 additional requested peak bytes. All 47 selected Release tests pass. Flat verifies real automatic AIR field installation after pressure. Full verifies first paint, the 19-chunk route without relocation, 24 captures and normal shutdown.",
       "remaining": "Complete ordinary mesh publication under allocation refusal and compose retained, executing, completed, returned and retry ownership with world, generation, I/O and platform memory. Preserve original native, visual, wet, backend, performance and memory acceptance."
+    },
+    {
+      "id": "S4.02.LIMIT.Q08.MESH_COMPLETED_OVERFLOW",
+      "status": "SCOPED_Q08_MESH_OVERFLOW",
+      "certificate": "S4_02_Q08_MESH_OVERFLOW_CERTIFICATE_2026_11_28.json",
+      "scope": "The old bounded worker terminates on the last of 25 observed requests. The completion uses its existing job record to hold an exact coordinate retry, with no allocation during eviction. All 22 bounded and 27 lossless allocation refusal points preserve the ready result, the exact retry and the previous live result credit. Five wrapped growth refusals preserve FIFO. Six resize refusals preserve ownership. The 1024-key control requests 81984 job-index bytes at capacity and keeps 16448 bucket and sentinel bytes after all nodes retire. All 48 selected Release tests pass. Flat verifies cold fluid persistence and automatic AIR light installation. Full verifies first paint, 19 chunks without relocation, 24 captures and normal shutdown.",
+      "remaining": "Validate the transfer to the Dirty consumer under allocation refusal and compose simultaneous retained, executing, completed, returned and retry ownership with world, generation, I/O and platform memory. Preserve original native, visual, wet, backend, performance and memory acceptance."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. При штатном переполнении пересчёт света переносит существующую запись о повторе без выделения памяти. Проверить отказ выделения при штатной публикации мешей, включая сохранность задачи на повтор и освобождение её кредита памяти. Затем учесть совместный пик активных снимков, результатов, очередей и данных для повтора с памятью генерации, ввода-вывода и платформы. Исходная матрица visual/wet/cave, backend, performance, memory и native сохраняется. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. При штатном переполнении меши и пересчёт света используют уже принятую запись о повторе. Проверить перенос задачи меша в Dirty при отказе выделения у потребителя. Затем составить совместный верхний предел активных снимков, результатов, очередей, данных для повтора, памяти генерации, ввода-вывода и платформы. Исходная матрица visual/wet/cave, backend, performance, memory и native сохраняется. Закрыто 23 из 42 пакетов."
 }

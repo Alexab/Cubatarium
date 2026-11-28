@@ -157,22 +157,20 @@ UAsyncMeshBuilder::EnqueueDetailed(ChunkMeshSnapshot snapshot,
   // previous owner without revoking that accepted job's retry permission.
   std::unique_lock<std::mutex> submission_lock(InFlightMutex);
   {
-    std::lock_guard<std::mutex> overflow_lock(OverflowMutex);
     std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
     // Existing keys may coalesce even at saturation. The sum conservatively
     // bounds the union (a key may occur in more than one store); new keys
     // require room before publishing any executable owner. Completion moves
     // an existing key into retry storage, never invents a new coordinate.
-    if (!InFlight.count(coord) && !OverflowCoords.count(coord) &&
-        !DiscardedCoords.count(coord) &&
-        InFlight.size() + OverflowCoords.size() + DiscardedCoords.size() >=
+    if (!TrackedJobs.count(coord) && !DiscardedCoords.count(coord) &&
+        TrackedJobs.size() + DiscardedCoords.size() >=
             kMaxOwnedCoordinates)
       return MeshEnqueueResult::RetryCapacityRejected;
   }
-  const auto previous_it = InFlight.find(coord);
-  const bool had_previous = previous_it != InFlight.end();
+  const auto previous_it = TrackedJobs.find(coord);
+  const bool had_previous = previous_it != TrackedJobs.end();
   const TrackedJob previous = had_previous ? previous_it->second : TrackedJob{};
-  InFlight[coord] = {jobId, retry_allowed};
+  TrackedJobs[coord] = {jobId, retry_allowed};
 
   if (!Pool.TryEnqueue(
           [this, snapshot = std::move(snapshot), registryPtr = &registry,
@@ -186,8 +184,8 @@ UAsyncMeshBuilder::EnqueueDetailed(ChunkMeshSnapshot snapshot,
         const auto obsolete_locked = [&]() {
           if (Epoch.load(std::memory_order_acquire) != submitEpoch)
             return JobTerminalReason::SubmissionEpochChanged;
-          const auto it = InFlight.find(job_coord);
-          return it == InFlight.end() || it->second.id != jobId
+          const auto it = TrackedJobs.find(job_coord);
+          return it == TrackedJobs.end() || it->second.id != jobId || it->second.overflow_retry
                      ? JobTerminalReason::JobIdentityReplaced
                      : JobTerminalReason::None;
         };
@@ -201,167 +199,173 @@ UAsyncMeshBuilder::EnqueueDetailed(ChunkMeshSnapshot snapshot,
           NoteObsoleteJob(job_coord, stage_trace, reason, retry_allowed);
           return true;
         };
-        if (reject_obsolete()) return;
-        const auto worker_started = std::chrono::steady_clock::now();
-        stage_trace.stage = JobStage::Started;
-        stage_trace.elapsed_ms = std::chrono::duration<double, std::milli>(
-                                     worker_started.time_since_epoch())
-                                     .count() -
-                                 stage_trace.created_ms;
-        UJobStageTrace::Note(stage_trace);
-        MeshBuildResult result;
-        result.coord = snapshot.coord;
-        result.sourceRevision = snapshot.sourceRevision;
-        result.sourceWorldEpoch = snapshot.sourceWorldEpoch;
-        result.sourceCaptureGeneration = snapshot.sourceCaptureGeneration;
-        result.lightInputs = snapshot.lightInputs;
-        result.jobId = jobId;
-        result.submitEpoch = submitEpoch;
-        result.RetryAllowed = retry_allowed;
-        result.InputStamps = snapshot.inputStamps;
-        result.InputLightHaloSignatures = snapshot.lightHaloSignatures;
-        result.CertifiedPaddedLight = snapshot.certifiedPaddedLight;
-        result.InputStampsValid = snapshot.inputStampsValid;
-        result.InputCatalog = catalogKeep;
-        result.GeometryInputs = snapshot.GeometryRenderInputs(catalogKeep);
-        result.RenderLight = snapshot.renderLight;
-        result.BoundaryOverlay = snapshot.boundaryOverlay;
-        result.ProvisionalLightPreview = snapshot.provisionalLightPreview;
-        const BlockDefinitionCatalog *pinned = catalogKeep.get();
-
-        auto *gpu_mesher = Mesher;
-        // Q4: WorkerCompute GPU-extract eligibility from pinned catalog.
-        const bool defer_gpu =
-            !force_cpu && gpu_mesher &&
-            gpu_mesher->CanDeferGpuExtract(snapshot, *registryPtr, pinned);
-        if (defer_gpu)
-        {
-          // GPF1: defer opaque-solid chunks to main-thread GPU emit.
-          result.GpuExtractPending = true;
-          result.PendingSnapshot =
-              std::make_unique<ChunkMeshSnapshot>(std::move(snapshot));
-          CollectCrossInstancesFromSnapshot(*result.PendingSnapshot, *registryPtr,
-                                            pinned, result.crossCenters);
-        }
-        else
-        {
-          std::unordered_map<BlockId, GreedyMeshBatch> byBlockId;
-          // Q4: WorkerCompute uses pinned catalog for faces/liquid/movement/cross
-          // and GPU-extract eligibility (above).
-          const auto quads =
-              !force_cpu && Mesher
-                  ? Mesher->BuildChunkMesh(snapshot, *registryPtr, pinned)
-                  : UGreedyMesher::BuildChunkMesh(snapshot, *registryPtr, pinned);
-          for (const GreedyQuad &q : quads)
+        const auto retry_result = [&]() {
           {
-            GreedyMeshBatch &batch = byBlockId[q.Id];
-            batch.blockId = q.Id;
-            batch.Transparent = CatalogIsTransparent(pinned, q.Id);
-            batch.AlphaCutout =
-                CatalogGetRenderStyle(pinned, q.Id) == BlockRenderStyle::Cutout;
-            const size_t base_vertex = batch.vertices.size();
-            AppendGreedyQuad(q, snapshot.coord, batch.vertices, batch.indices);
-            for (size_t i = base_vertex; i < batch.vertices.size(); ++i)
+            std::lock_guard<std::mutex> lock(InFlightMutex);
+            MarkOverflowRetryLocked(job_coord, jobId);
+          }
+          UJobStageTrace::NoteTerminal(stage_trace, JobStage::Retired,
+                                       JobTerminalReason::ResultMemoryBudgetRejected);
+        };
+        std::optional<JobStageSpan> evicted;
+        try
+        {
+          if (reject_obsolete()) return;
+          const auto worker_started = std::chrono::steady_clock::now();
+          stage_trace.stage = JobStage::Started;
+          stage_trace.elapsed_ms = std::chrono::duration<double, std::milli>(
+                                       worker_started.time_since_epoch())
+                                       .count() -
+                                   stage_trace.created_ms;
+          UJobStageTrace::Note(stage_trace);
+          MeshBuildResult result;
+          result.coord = snapshot.coord;
+          result.sourceRevision = snapshot.sourceRevision;
+          result.sourceWorldEpoch = snapshot.sourceWorldEpoch;
+          result.sourceCaptureGeneration = snapshot.sourceCaptureGeneration;
+          result.lightInputs = snapshot.lightInputs;
+          result.jobId = jobId;
+          result.submitEpoch = submitEpoch;
+          result.RetryAllowed = retry_allowed;
+          result.InputStamps = snapshot.inputStamps;
+          result.InputLightHaloSignatures = snapshot.lightHaloSignatures;
+          result.CertifiedPaddedLight = snapshot.certifiedPaddedLight;
+          result.InputStampsValid = snapshot.inputStampsValid;
+          result.InputCatalog = catalogKeep;
+          result.GeometryInputs = snapshot.GeometryRenderInputs(catalogKeep);
+          result.RenderLight = snapshot.renderLight;
+          result.BoundaryOverlay = snapshot.boundaryOverlay;
+          result.ProvisionalLightPreview = snapshot.provisionalLightPreview;
+          const BlockDefinitionCatalog *pinned = catalogKeep.get();
+
+          auto *gpu_mesher = Mesher;
+          // Q4: WorkerCompute GPU-extract eligibility from pinned catalog.
+          const bool defer_gpu =
+              !force_cpu && gpu_mesher &&
+              gpu_mesher->CanDeferGpuExtract(snapshot, *registryPtr, pinned);
+          if (defer_gpu)
+          {
+            // GPF1: defer opaque-solid chunks to main-thread GPU emit.
+            result.GpuExtractPending = true;
+            result.PendingSnapshot =
+                std::make_unique<ChunkMeshSnapshot>(std::move(snapshot));
+            CollectCrossInstancesFromSnapshot(*result.PendingSnapshot, *registryPtr,
+                                              pinned, result.crossCenters);
+          }
+          else
+          {
+            std::unordered_map<BlockId, GreedyMeshBatch> byBlockId;
+            // Q4: WorkerCompute uses pinned catalog for faces/liquid/movement/cross
+            // and GPU-extract eligibility (above).
+            const auto quads =
+                !force_cpu && Mesher
+                    ? Mesher->BuildChunkMesh(snapshot, *registryPtr, pinned)
+                    : UGreedyMesher::BuildChunkMesh(snapshot, *registryPtr, pinned);
+            for (const GreedyQuad &q : quads)
             {
-              ApplyVertexLight(batch.vertices[i], q.LightPacked);
-              if (result.ProvisionalLightPreview)
+              GreedyMeshBatch &batch = byBlockId[q.Id];
+              batch.blockId = q.Id;
+              batch.Transparent = CatalogIsTransparent(pinned, q.Id);
+              batch.AlphaCutout =
+                  CatalogGetRenderStyle(pinned, q.Id) == BlockRenderStyle::Cutout;
+              const size_t base_vertex = batch.vertices.size();
+              AppendGreedyQuad(q, snapshot.coord, batch.vertices, batch.indices);
+              for (size_t i = base_vertex; i < batch.vertices.size(); ++i)
               {
-                batch.vertices[i].lightPreview = 1.0f;
+                ApplyVertexLight(batch.vertices[i], q.LightPacked);
+                if (result.ProvisionalLightPreview)
+                {
+                  batch.vertices[i].lightPreview = 1.0f;
+                }
               }
             }
+            CollectCrossInstancesFromSnapshot(snapshot, *registryPtr, pinned,
+                                              result.crossCenters);
+            result.batches.reserve(byBlockId.size());
+            for (auto &entry : byBlockId)
+            {
+              entry.second.blockId = entry.first;
+              result.batches.push_back(std::move(entry.second));
+            }
           }
-          CollectCrossInstancesFromSnapshot(snapshot, *registryPtr, pinned,
-                                            result.crossCenters);
-          result.batches.reserve(byBlockId.size());
-          for (auto &entry : byBlockId)
+          stage_trace.stage = JobStage::Built;
+          stage_trace.stage_ms = std::chrono::duration<double, std::milli>(
+                                     std::chrono::steady_clock::now() -
+                                     worker_started)
+                                     .count();
+          stage_trace.elapsed_ms =
+              std::chrono::duration<double, std::milli>(
+                  std::chrono::steady_clock::now().time_since_epoch())
+                  .count() -
+              stage_trace.created_ms;
+          result.stageTrace = stage_trace;
+          UJobStageTrace::Note(stage_trace);
+          const std::size_t result_bytes = EstimateMeshResultBytes(result);
+          if (reject_obsolete()) return;
+          auto &pipe_adm = UPipelineAdmission::Get();
+          UPipelineCreditGuard credit(PipelineCreditKind::Result, result_bytes,
+                                     pipe_adm.TryAcquireResultBytes(result_bytes));
+          if (!credit.Held())
           {
-            entry.second.blockId = entry.first;
-            result.batches.push_back(std::move(entry.second));
+            retry_result();
+            return;
           }
-        }
-        stage_trace.stage = JobStage::Built;
-        stage_trace.stage_ms = std::chrono::duration<double, std::milli>(
-                                   std::chrono::steady_clock::now() -
-                                   worker_started)
-                                   .count();
-        stage_trace.elapsed_ms =
-            std::chrono::duration<double, std::milli>(
-                std::chrono::steady_clock::now().time_since_epoch())
-                .count() -
-            stage_trace.created_ms;
-        result.stageTrace = stage_trace;
-        UJobStageTrace::Note(stage_trace);
-        const std::size_t result_bytes = EstimateMeshResultBytes(result);
-        if (reject_obsolete()) return;
-        auto &pipe_adm = UPipelineAdmission::Get();
-        if (!pipe_adm.TryAcquireResultBytes(result_bytes))
-        {
-          UJobStageTrace::NoteTerminal(
-              result.stageTrace, JobStage::Retired,
-              JobTerminalReason::ResultMemoryBudgetRejected);
-          std::lock_guard<std::mutex> owner_lock(InFlightMutex);
-          const auto it = InFlight.find(result.coord);
-          if (retry_allowed->load(std::memory_order_relaxed) &&
-              (it == InFlight.end() || it->second.id == jobId))
-          {
-            if (it != InFlight.end())
-              InFlight.erase(it);
-            std::lock_guard<std::mutex> overflow_lock(OverflowMutex);
-            OverflowCoords.insert(result.coord);
-          }
-          return;
-        }
-        result.ResultCredit = std::make_unique<UPipelineCreditGuard>(
-            PipelineCreditKind::Result, result_bytes, true);
+          result.ResultCredit = std::make_unique<UPipelineCreditGuard>(std::move(credit));
 
-        MeshBuildResult dropped;
-        bool overflow = false;
-        JobTerminalReason obsolete;
-        {
-          // Cancel and completion publication share ownership locking. A late
-          // cancelled result cannot displace a protected completed job.
-          std::lock_guard<std::mutex> lock(InFlightMutex);
-          obsolete = obsolete_locked();
-          if (obsolete == JobTerminalReason::None)
-            overflow = Completed.PushDropOldest(std::move(result), &dropped);
-        }
-        if (obsolete != JobTerminalReason::None)
-        {
-          NoteObsoleteJob(job_coord, stage_trace, obsolete, retry_allowed);
-          return;
-        }
-        if (overflow)
-        {
-          UJobStageTrace::NoteTerminal(
-              dropped.stageTrace, JobStage::Retired,
-              JobTerminalReason::CompletedQueueOverflow);
-          std::lock_guard<std::mutex> owner_lock(InFlightMutex);
-          const auto it = InFlight.find(dropped.coord);
-          if ((!dropped.RetryAllowed ||
-         dropped.RetryAllowed->load(std::memory_order_relaxed)) &&
-        (it == InFlight.end() || it->second.id == dropped.jobId))
+          JobTerminalReason obsolete;
           {
-            if (it != InFlight.end())
-              InFlight.erase(it);
-            std::lock_guard<std::mutex> overflow_lock(OverflowMutex);
-            OverflowCoords.insert(dropped.coord);
+            // Cancel and completion publication share ownership locking. A late
+            // cancelled result cannot displace a protected completed job.
+            std::lock_guard<std::mutex> lock(InFlightMutex);
+            obsolete = obsolete_locked();
+            if (obsolete == JobTerminalReason::None)
+              Completed.PushRetiringOldest(std::move(result), [&](const MeshBuildResult &victim) {
+                MarkOverflowRetryLocked(victim.coord, victim.jobId);
+                evicted = victim.stageTrace;
+              });
+          }
+          if (obsolete != JobTerminalReason::None)
+          {
+            NoteObsoleteJob(job_coord, stage_trace, obsolete, retry_allowed);
+            return;
           }
         }
+        catch (const std::bad_alloc &)
+        {
+          retry_result();
+          return;
+        }
+        if (evicted)
+          UJobStageTrace::NoteTerminal(*evicted, JobStage::Retired,
+                                       JobTerminalReason::CompletedQueueOverflow);
           }, jobId))
   {
     if (had_previous)
-      InFlight[coord] = previous;
+      TrackedJobs[coord] = previous;
     else
-      InFlight.erase(coord);
+      TrackedJobs.erase(coord);
     submission_lock.unlock();
     UJobStageTrace::NoteTerminal(stage_trace, JobStage::Cancelled,
                                  JobTerminalReason::WorkerPoolRejected);
     return MeshEnqueueResult::WorkerPoolRejected;
   }
-  if (had_previous)
+  if (previous.overflow_retry)
+    --OverflowRetryCount;
+  if (previous.retry_allowed)
     previous.retry_allowed->store(false, std::memory_order_relaxed);
   submission_lock.unlock();
   return MeshEnqueueResult::Accepted;
+}
+
+void UAsyncMeshBuilder::MarkOverflowRetryLocked(glm::ivec3 coord, uint64_t id)
+{
+  const auto owner = TrackedJobs.find(coord);
+  if (owner == TrackedJobs.end() || owner->second.id != id || owner->second.overflow_retry)
+    return;
+  owner->second.retry_allowed->store(false, std::memory_order_relaxed);
+  owner->second.retry_allowed.reset();
+  owner->second.overflow_retry = true;
+  ++OverflowRetryCount;
 }
 
 void UAsyncMeshBuilder::SetCompletedCapacity(std::size_t cap)
@@ -369,35 +373,9 @@ void UAsyncMeshBuilder::SetCompletedCapacity(std::size_t cap)
   std::vector<MeshBuildResult> evicted;
   {
     std::lock_guard<std::mutex> owner_lock(InFlightMutex);
-    std::lock_guard<std::mutex> overflow_lock(OverflowMutex);
-    const auto needs_retry = [&](const MeshBuildResult &dropped) {
-      const auto it = InFlight.find(dropped.coord);
-      // A newer job with the same coordinate retains its own obligation.
-      return (!dropped.RetryAllowed ||
-              dropped.RetryAllowed->load(std::memory_order_relaxed)) &&
-             (it == InFlight.end() || it->second.id == dropped.jobId);
-    };
-    evicted = Completed.SetCapacity(cap, [&](std::size_t count, const auto &victim_at) {
-      std::optional<decltype(OverflowCoords)> staged;
-      for (std::size_t i = 0; i < count; ++i)
-      {
-        const auto &victim = victim_at(i);
-        if (!needs_retry(victim) || OverflowCoords.count(victim.coord))
-          continue;
-        if (!staged)
-          staged.emplace(&OverflowMemory);
-        staged->insert(victim.coord);
-      }
-      if (staged)
-      {
-        // Reserve buckets before transferring the already allocated nodes.
-        OverflowCoords.reserve(OverflowCoords.size() + staged->size());
-        OverflowCoords.merge(*staged);
-      }
-    });
+    evicted = Completed.SetCapacity(cap);
     for (const auto &dropped : evicted)
-      if (needs_retry(dropped))
-        InFlight.erase(dropped.coord);
+      MarkOverflowRetryLocked(dropped.coord, dropped.jobId);
   }
   for (const auto &dropped : evicted)
     UJobStageTrace::NoteTerminal(
@@ -429,9 +407,10 @@ std::vector<MeshBuildResult> UAsyncMeshBuilder::DrainCompleted(int maxPerFrame)
             for (std::size_t i = 0; i < count; ++i)
             {
               const auto &result = item_at(i);
-              const auto owner = InFlight.find(result.coord);
+              const auto owner = TrackedJobs.find(result.coord);
               const bool matches =
-                  owner != InFlight.end() && owner->second.id == result.jobId;
+                  owner != TrackedJobs.end() && owner->second.id == result.jobId &&
+                  !owner->second.overflow_retry;
               const bool stale_epoch = result.submitEpoch != current_epoch;
               if (matches && !stale_epoch)
                 continue;
@@ -439,7 +418,7 @@ std::vector<MeshBuildResult> UAsyncMeshBuilder::DrainCompleted(int maxPerFrame)
                   ? JobTerminalReason::SubmissionEpochChanged
                   : JobTerminalReason::JobIdentityReplaced});
               // A newer owner or explicit retirement already took over.
-              if ((!matches && owner != InFlight.end()) ||
+              if ((!matches && owner != TrackedJobs.end()) ||
                   (result.RetryAllowed &&
                    !result.RetryAllowed->load(std::memory_order_relaxed)) ||
                   DiscardedCoords.count(result.coord))
@@ -462,9 +441,10 @@ std::vector<MeshBuildResult> UAsyncMeshBuilder::DrainCompleted(int maxPerFrame)
     }
     for (const auto &result : drained)
     {
-      const auto owner = InFlight.find(result.coord);
-      if (owner != InFlight.end() && owner->second.id == result.jobId)
-        InFlight.erase(owner);
+      const auto owner = TrackedJobs.find(result.coord);
+      if (owner != TrackedJobs.end() && owner->second.id == result.jobId &&
+          !owner->second.overflow_retry)
+        TrackedJobs.erase(owner);
     }
   }
   if (terminal_events.empty())
@@ -495,7 +475,8 @@ std::vector<MeshBuildResult> UAsyncMeshBuilder::DrainCompleted(int maxPerFrame)
 bool UAsyncMeshBuilder::IsInFlight(glm::ivec3 coord) const
 {
   std::lock_guard<std::mutex> lock(InFlightMutex);
-  return InFlight.find(coord) != InFlight.end();
+  const auto owner = TrackedJobs.find(coord);
+  return owner != TrackedJobs.end() && !owner->second.overflow_retry;
 }
 
 int UAsyncMeshBuilder::GetInFlightCount() const
@@ -503,7 +484,7 @@ int UAsyncMeshBuilder::GetInFlightCount() const
   int tracked = 0;
   {
     std::lock_guard<std::mutex> lock(InFlightMutex);
-    tracked = static_cast<int>(InFlight.size());
+    tracked = static_cast<int>(TrackedJobs.size() - OverflowRetryCount);
   }
   // ForgetInflight erases tracking while the worker is still Active/Pending —
   // schedule must count real pool depth or Completed fills with vertex RAM.
@@ -519,7 +500,7 @@ bool UAsyncMeshBuilder::HasPendingWork() const
     return true;
   }
   std::lock_guard<std::mutex> lock(InFlightMutex);
-  return !InFlight.empty();
+  return !TrackedJobs.empty();
 }
 
 bool UAsyncMeshBuilder::HasInflightInHorizontalRadius(
@@ -543,8 +524,10 @@ bool UAsyncMeshBuilder::HasInflightInHorizontalRadius(
     return true;
   }
   std::lock_guard<std::mutex> lock(InFlightMutex);
-  for (const auto &kv : InFlight)
+  for (const auto &kv : TrackedJobs)
   {
+    if (kv.second.overflow_retry)
+      continue;
     const glm::ivec3 &coord = kv.first;
     const int horiz = std::max(std::abs(coord.x - center_ground_chunk.x),
                                std::abs(coord.z - center_ground_chunk.z));
@@ -588,9 +571,9 @@ bool UAsyncMeshBuilder::FindFirstUndrawableInflightInHorizontalBand(
     return true;
   }
   std::lock_guard<std::mutex> lock(InFlightMutex);
-  for (const auto &entry : InFlight)
+  for (const auto &entry : TrackedJobs)
   {
-    if (!blocks(entry.first))
+    if (entry.second.overflow_retry || !blocks(entry.first))
     {
       continue;
     }
@@ -615,11 +598,11 @@ void UAsyncMeshBuilder::CancelPending()
     Epoch.fetch_add(1, std::memory_order_acq_rel);
     // Cancellation retires these jobs. KeepDirty transfers their obligations
     // at the cache owner before calling us; late workers must not recreate them.
-    for (const auto &entry : InFlight)
-      entry.second.retry_allowed->store(false, std::memory_order_relaxed);
-    InFlight.clear();
-    std::lock_guard<std::mutex> overflow_lock(OverflowMutex);
-    OverflowCoords.clear();
+    for (const auto &entry : TrackedJobs)
+      if (entry.second.retry_allowed)
+        entry.second.retry_allowed->store(false, std::memory_order_relaxed);
+    TrackedJobs.clear();
+    OverflowRetryCount = 0;
     std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
     DiscardedCoords.clear();
   }
@@ -640,17 +623,18 @@ void UAsyncMeshBuilder::ForgetInflight(const glm::ivec3 coord)
   uint64_t retired_id = 0;
   {
     std::lock_guard<std::mutex> lock(InFlightMutex);
-    const auto current = InFlight.find(coord);
-    if (current != InFlight.end())
+    const auto current = TrackedJobs.find(coord);
+    if (current != TrackedJobs.end())
     {
-      retired_id = current->second.id;
-      current->second.retry_allowed->store(false, std::memory_order_relaxed);
-      InFlight.erase(current);
+      if (current->second.overflow_retry)
+        --OverflowRetryCount;
+      else
+      {
+        retired_id = current->second.id;
+        current->second.retry_allowed->store(false, std::memory_order_relaxed);
+      }
+      TrackedJobs.erase(current);
     }
-    // Overflow may have retired the job before its owner abandons the coord.
-    // Its already-produced retry must be retired even without an InFlight entry.
-    std::lock_guard<std::mutex> overflow_lock(OverflowMutex);
-    OverflowCoords.erase(coord);
     std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
     DiscardedCoords.erase(coord);
   }
@@ -676,9 +660,9 @@ void UAsyncMeshBuilder::NoteObsoleteJob(glm::ivec3 coord,
     DiscardedLateJobMismatch.fetch_add(1, std::memory_order_relaxed);
   {
     std::lock_guard<std::mutex> owner_lock(InFlightMutex);
-    const auto current = InFlight.find(coord);
+    const auto current = TrackedJobs.find(coord);
     if (retry_allowed->load(std::memory_order_relaxed) &&
-        (current == InFlight.end() || current->second.id == span.job_id))
+        (current == TrackedJobs.end() || current->second.id == span.job_id))
     {
       std::lock_guard<std::mutex> debt_lock(DiscardedMutex);
       DiscardedCoords.insert(coord);
@@ -694,19 +678,23 @@ void UAsyncMeshBuilder::CancelPendingOutsideHorizontalRadius(glm::ivec3 focus,
   std::unordered_set<uint64_t> protected_jobs;
   {
     std::lock_guard<std::mutex> lock(InFlightMutex);
-    for (auto it = InFlight.begin(); it != InFlight.end();)
+    for (auto it = TrackedJobs.begin(); it != TrackedJobs.end();)
     {
       const int horizontal = std::max(std::abs(it->first.x-focus.x),
                                        std::abs(it->first.z-focus.z));
       if (horizontal <= keep_radius)
       {
-        protected_jobs.insert(it->second.id);
+        if (!it->second.overflow_retry)
+          protected_jobs.insert(it->second.id);
         ++it;
       }
       else
       {
-        it->second.retry_allowed->store(false, std::memory_order_relaxed);
-        it = InFlight.erase(it);
+        if (it->second.overflow_retry)
+          --OverflowRetryCount;
+        else
+          it->second.retry_allowed->store(false, std::memory_order_relaxed);
+        it = TrackedJobs.erase(it);
       }
     }
     const auto outside = [&](glm::ivec3 coord) {
@@ -715,9 +703,6 @@ void UAsyncMeshBuilder::CancelPendingOutsideHorizontalRadius(glm::ivec3 focus,
     };
     // Already-produced retries have the same cancellation boundary as jobs.
     // Protected retries remain owned even when overflow retired their CPU job.
-    std::lock_guard<std::mutex> overflow_lock(OverflowMutex);
-    for (auto it = OverflowCoords.begin(); it != OverflowCoords.end();)
-      it = outside(*it) ? OverflowCoords.erase(it) : std::next(it);
     std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
     for (auto it = DiscardedCoords.begin(); it != DiscardedCoords.end();)
       it = outside(*it) ? DiscardedCoords.erase(it) : std::next(it);
@@ -733,11 +718,29 @@ void UAsyncMeshBuilder::CancelPendingOutsideHorizontalRadius(glm::ivec3 focus,
 
 std::vector<glm::ivec3> UAsyncMeshBuilder::TakeOverflowCoords()
 {
-  std::lock_guard<std::mutex> olock(OverflowMutex);
-  std::vector<glm::ivec3> out(OverflowCoords.begin(), OverflowCoords.end());
-  // Construct the transfer first: allocation failure must leave debt owned.
-  // Then release buckets as well as nodes, matching the old vector swap.
-  decltype(OverflowCoords){&OverflowMemory}.swap(OverflowCoords);
+  std::lock_guard<std::mutex> lock(InFlightMutex);
+  if (OverflowRetryCount == 0)
+    return {};
+  std::vector<glm::ivec3> out;
+  try
+  {
+    out.reserve(OverflowRetryCount);
+  }
+  catch (const std::bad_alloc &)
+  {
+    return {};
+  }
+  for (auto it = TrackedJobs.begin(); it != TrackedJobs.end();)
+  {
+    if (!it->second.overflow_retry)
+    {
+      ++it;
+      continue;
+    }
+    out.push_back(it->first);
+    it = TrackedJobs.erase(it);
+  }
+  OverflowRetryCount = 0;
   return out;
 }
 
@@ -752,10 +755,9 @@ std::vector<glm::ivec3> UAsyncMeshBuilder::TakeDiscardedCoords()
 UAsyncMeshBuilder::RetryStorageSnapshot UAsyncMeshBuilder::GetRetryStorageSnapshot() const
 {
   std::lock_guard<std::mutex> owner_lock(InFlightMutex);
-  std::lock_guard<std::mutex> overflow_lock(OverflowMutex);
   std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
-  return {OverflowCoords.size(), DiscardedCoords.size(), InFlight.size(),
-          OverflowMemory.GetSnapshot(), DiscardedMemory.GetSnapshot()};
+  return {OverflowRetryCount, DiscardedCoords.size(), TrackedJobs.size() - OverflowRetryCount,
+          JobMemory.GetSnapshot(), DiscardedMemory.GetSnapshot()};
 }
 
 } // namespace cutum

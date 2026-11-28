@@ -74,6 +74,57 @@ bool CheckWrappedResize(std::size_t cap, std::size_t refusal)
   return valid && success.attempts == (drop ? 2 : 1);
 }
 
+void CheckLosslessWrappedGrowth()
+{
+  struct AllocatingMove
+  {
+    AllocatingMove() = default;
+    explicit AllocatingMove(int n) : value(std::make_unique<int>(n)) {}
+    AllocatingMove(AllocatingMove &&other) : value(std::move(other.value)) {}
+    AllocatingMove &operator=(AllocatingMove &&) noexcept = default;
+    std::unique_ptr<int> value;
+    std::unique_ptr<int> shell{std::make_unique<int>(0)};
+  };
+
+  cutum::UCompletedJobQueue<AllocatingMove> queue;
+  queue.ReserveStorage(4);
+  const auto no_eviction = [](const AllocatingMove &) { Expect(false, "lossless ring cannot evict"); };
+  for (int n = 0; n < 3; ++n)
+    queue.PushRetiringOldest(AllocatingMove(n), no_eviction);
+  (void)queue.DrainUpTo(2);
+  for (int n = 3; n < 5; ++n)
+    queue.PushRetiringOldest(AllocatingMove(n), no_eviction);
+
+  AllocatingMove incoming(5);
+  std::size_t failures = 0;
+  for (; failures < 16; ++failures)
+  {
+    bool refused = false;
+    observation::Counts counts;
+    {
+      observation::Scope observe(failures);
+      try { queue.PushRetiringOldest(std::move(incoming), no_eviction); }
+      catch (const std::bad_alloc &) { refused = true; }
+      counts = observation::Snapshot();
+    }
+    if (!refused)
+      break;
+    int expected = 2;
+    queue.InspectValues([&](const auto &entry) {
+      Expect(entry.value && *entry.value == expected++, "refused wrapped growth retains value ownership and order");
+    });
+    Expect(expected == 5 && incoming.value && *incoming.value == 5 && !counts.live,
+           "refused wrapped growth leaves incoming and ready values intact");
+  }
+  const auto ready = queue.DrainUpTo(4);
+  Expect(failures > 0 && failures < 16 && ready.size() == 4 && !queue.DiscardedOverflow(),
+         "wrapped growth succeeds after all refused allocations");
+  for (std::size_t i = 0; i < ready.size(); ++i)
+    Expect(ready[i].value && *ready[i].value == static_cast<int>(i) + 2,
+           "wrapped growth publishes the exact FIFO");
+  std::cout << "queue_lossless_wrapped_growth refusals=" << failures << " exact=1 PASS\n";
+}
+
 } // namespace
 
 int main()
@@ -84,6 +135,7 @@ int main()
   const bool uncapped = CheckWrappedResize(0, 0);
   Expect(shrink_first && shrink_second && grow && uncapped,
          "wrapped resize preserves owners at each allocation refusal and transfers exact FIFO on retry");
+  CheckLosslessWrappedGrowth();
   cutum::UCompletedJobQueue<int> reserved;
   reserved.ReserveStorage(8);
   const auto storage=reserved.GetStorageSnapshot();

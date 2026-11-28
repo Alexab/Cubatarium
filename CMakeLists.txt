@@ -2594,6 +2594,9 @@ if(WIN32)
     target_link_libraries(decor_mesh_integration_test dbghelp)
     target_include_directories(decor_mesh_integration_test PRIVATE ${CUBATARIUM_GENERATED_DIR})
 endif()
+add_test(NAME mesh_worker_overflow_refusal_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --mesh-overflow-refusal)
+set_tests_properties(mesh_worker_overflow_refusal_test PROPERTIES LABELS "integration;streaming;memory" TIMEOUT 30)
 add_test(NAME catalog_publication_roots_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --catalog-publication-roots
         ${CMAKE_CURRENT_BINARY_DIR}/catalog-publication-roots-cpu.json)

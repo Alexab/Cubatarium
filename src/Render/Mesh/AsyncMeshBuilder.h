@@ -80,7 +80,7 @@ public:
   struct RetryStorageSnapshot
   {
     size_t overflow_count{0}, discarded_count{0}, in_flight_count{0};
-    UAllocationCountingResource::Snapshot overflow, discarded;
+    UAllocationCountingResource::Snapshot jobs, discarded;
   };
   RetryStorageSnapshot GetRetryStorageSnapshot() const;
   explicit UAsyncMeshBuilder(std::size_t thread_count = 0);
@@ -162,6 +162,7 @@ private:
   void NoteObsoleteJob(glm::ivec3 coord, const JobStageSpan &span,
                        JobTerminalReason reason,
                        const std::shared_ptr<std::atomic<bool>> &retry_allowed);
+  void MarkOverflowRetryLocked(glm::ivec3 coord, uint64_t id);
   std::shared_ptr<const UChunkRenderDemandStore> RenderDemandStore;
 
   static constexpr int kPipelineSlotsPerWorker = 6;
@@ -175,18 +176,16 @@ private:
   {
     uint64_t id{0};
     std::shared_ptr<std::atomic<bool>> retry_allowed;
+    bool overflow_retry{false};
   };
-  std::unordered_map<glm::ivec3, TrackedJob, IVec3Hash> InFlight;
+  UAllocationCountingResource JobMemory;
+  std::pmr::unordered_map<glm::ivec3, TrackedJob, IVec3Hash> TrackedJobs{&JobMemory};
+  std::size_t OverflowRetryCount{0};
   std::atomic<uint64_t> NextJobId{1};
   std::atomic<uint64_t> Epoch{1};
   std::atomic<uint64_t> DiscardedLate{0};
   std::atomic<uint64_t> DiscardedLateEpoch{0};
   std::atomic<uint64_t> DiscardedLateJobMismatch{0};
-  mutable std::mutex OverflowMutex;
-  // Each resource is serialized by its corresponding mutex, including reads.
-  UAllocationCountingResource OverflowMemory;
-  // One retry obligation per coordinate, independent of failed job history.
-  std::pmr::unordered_set<glm::ivec3, IVec3Hash> OverflowCoords{&OverflowMemory};
   mutable std::mutex DiscardedMutex;
   UAllocationCountingResource DiscardedMemory;
   std::pmr::unordered_set<glm::ivec3, IVec3Hash> DiscardedCoords{&DiscardedMemory};
