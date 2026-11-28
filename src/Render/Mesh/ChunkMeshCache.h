@@ -561,6 +561,7 @@ public:
                         light_outside_world;
     size_t published{}, awaiting{}, prior_with_awaiting{}, packed_prior_with_awaiting{};
     size_t returned{};
+    size_t pending_publication_notices{}, embedded_notice_bytes{};
     bool synchronous_delivery{};
     size_t packed_delivery_slot_bytes{};
     size_t awaiting_packed_slots{}, awaiting_packed_slot_bytes{};
@@ -1430,6 +1431,20 @@ private:
                                    bool bump_revision = false);
   void CaptureDirtyRevisitSnapshot();
 
+  enum class MeshNoticeStage : uint8_t { Coverage = 1, LitDrawable = 2, LitPending = 4 };
+  struct MeshPublicationNotice
+  {
+    MeshPublicationNotice *previous{nullptr};
+    MeshPublicationNotice *next{nullptr};
+    glm::ivec3 coord{0};
+    uint32_t publication{0};
+    uint64_t world_epoch{0};
+    uint64_t capture_generation{0};
+    uint64_t incarnation{0};
+    uint64_t sequence{0};
+    uint8_t stages{0};
+  };
+
   struct ChunkGreedyMesh
   {
     std::vector<GreedyMeshBatch> batches;
@@ -1467,6 +1482,7 @@ private:
     std::optional<SectionRenderLightSnapshot> RenderLight;
     std::shared_ptr<SectionRenderLightBinding> RenderLightBinding;
     uint32_t PublishCount{0};
+    MeshPublicationNotice PendingNotice;
     /// Center content revision baked into the live GPU packed slot (0 unknown).
     uint64_t GpuBoundContentRev{0};
   };
@@ -1572,6 +1588,15 @@ private:
                                   glm::ivec3 coord, bool immediate = false);
   void DrainBakedMeshFollowUp(const UBlockWorld &world);
   void DropBakedMeshFollowUp(glm::ivec3 first, int max_y);
+  uint64_t QueueMeshPublicationNotice(const UBlockWorld &world, glm::ivec3 coord,
+                                      bool had_mesh, bool is_drawable,
+                                      bool lit_drawable, bool lit_pending);
+  void DispatchMeshPublicationNotice(const UBlockWorld &world, glm::ivec3 coord,
+                                      uint64_t sequence, MeshNoticeStage stage);
+  void DrainMeshPublicationNotices(const UBlockWorld &world, int max_count);
+  void LinkMeshPublicationNotice(MeshPublicationNotice &notice);
+  void UnlinkMeshPublicationNotice(MeshPublicationNotice &notice);
+  void EraseGreedyChunk(glm::ivec3 coord);
   bool TryAdmitSynchronousMesh(const UChunk &chunk, bool immediate,
                                bool promote_priority = false);
   void AdmitDeferredSynchronousMeshes(const UBlockWorld &world, int budget);
@@ -1693,6 +1718,11 @@ private:
   void EnsurePendingGpuIndex() const;
   std::unordered_map<glm::ivec3, std::vector<FaceInstance>, IVec3Hash> Cache;
   std::unordered_map<glm::ivec3, ChunkGreedyMesh, IVec3Hash> GreedyCache;
+  MeshPublicationNotice *FirstMeshPublicationNotice_{nullptr};
+  MeshPublicationNotice *LastMeshPublicationNotice_{nullptr};
+  size_t MeshPublicationNoticeCount_{0};
+  uint64_t NextMeshPublicationNotice_{0};
+  bool DispatchingMeshPublicationNotice_{false};
   UChunkDirtySet Dirty;
   UChunk::MeshAdmissionLink DeferredSynchronousMeshes;
   struct BakedMeshFollowUp

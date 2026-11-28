@@ -193,6 +193,8 @@ void UWorldStreaming::LogWorldMemoryPhase(const UWorld &world, const char *phase
             {"prior_with_awaiting", mesh.prior_with_awaiting},
             {"packed_prior_with_awaiting", mesh.packed_prior_with_awaiting},
             {"published_cpu_bytes", mesh.published_cpu.requested},
+            {"pending_publication_notices", mesh.pending_publication_notices},
+            {"embedded_notice_bytes", mesh.embedded_notice_bytes},
             {"awaiting_cpu_bytes", mesh.awaiting_cpu.requested},
             {"returned_cpu_bytes", mesh.returned_cpu.requested}, {"returned_results", mesh.returned},
             {"synchronous_delivery", mesh.synchronous_delivery},

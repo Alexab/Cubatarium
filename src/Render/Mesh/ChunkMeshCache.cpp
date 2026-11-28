@@ -629,6 +629,9 @@ void UChunkMeshCache::MarkAllDirty()
   RemeshDeferredRing_.clear();
   RemeshDeferredSet_.clear();
   Cache.clear();
+  FirstMeshPublicationNotice_ = nullptr;
+  LastMeshPublicationNotice_ = nullptr;
+  MeshPublicationNoticeCount_ = 0;
   GreedyCache.clear();
   ReconcileKeys.clear();
   ReconcileCursor = 0;
@@ -689,7 +692,7 @@ void UChunkMeshCache::RebuildAll(UBlockWorld &world, UBlockRegistry &registry)
 
 bool UChunkMeshCache::HasPendingAsyncMeshWork() const
 {
-  if (!DeferredSynchronousMeshes.Empty() || BakedMeshFollowUp_ ||
+  if (!DeferredSynchronousMeshes.Empty() || BakedMeshFollowUp_ || FirstMeshPublicationNotice_ ||
       PendingKeepDirtyCancellation_ || CpuSettingsRetirementPending_ ||
       (PackedSettingsRetirementPending_ && GetPendingGpuAppliesCount() != 0) ||
       (GpuDelivery_ && GpuDelivery_->waiting) ||
@@ -707,6 +710,10 @@ bool UChunkMeshCache::HasPendingAsyncMeshWork() const
 bool UChunkMeshCache::HasAsyncInflightInHorizontalRadius(
     glm::ivec3 center_ground_chunk, int radius_chunks) const
 {
+  for (const auto *notice = FirstMeshPublicationNotice_; notice; notice = notice->next)
+    if (std::max(std::abs(notice->coord.x - center_ground_chunk.x),
+                 std::abs(notice->coord.z - center_ground_chunk.z)) <= radius_chunks)
+      return true;
   for (const auto &[coord, ticket] : PublishedLightRefreshPending_)
     if (std::max(std::abs(coord.x - center_ground_chunk.x),
                  std::abs(coord.z - center_ground_chunk.z)) <= radius_chunks)
@@ -1556,6 +1563,167 @@ bool UChunkMeshCache::DropQueuedPendingGpuApply(glm::ivec3 chunk_coord)
 void UChunkMeshCache::NoteGeometryDirty(glm::ivec3 chunk_coord)
 {
   GeometryDirtyChunks.insert(chunk_coord);
+}
+
+void UChunkMeshCache::LinkMeshPublicationNotice(MeshPublicationNotice &notice)
+{
+  notice.previous = LastMeshPublicationNotice_;
+  notice.next = nullptr;
+  if (LastMeshPublicationNotice_)
+    LastMeshPublicationNotice_->next = &notice;
+  else
+    FirstMeshPublicationNotice_ = &notice;
+  LastMeshPublicationNotice_ = &notice;
+  ++MeshPublicationNoticeCount_;
+}
+
+void UChunkMeshCache::UnlinkMeshPublicationNotice(MeshPublicationNotice &notice)
+{
+  if (notice.previous)
+    notice.previous->next = notice.next;
+  else
+    FirstMeshPublicationNotice_ = notice.next;
+  if (notice.next)
+    notice.next->previous = notice.previous;
+  else
+    LastMeshPublicationNotice_ = notice.previous;
+  notice.previous = nullptr;
+  notice.next = nullptr;
+  --MeshPublicationNoticeCount_;
+}
+
+void UChunkMeshCache::EraseGreedyChunk(glm::ivec3 coord)
+{
+  const auto mesh = GreedyCache.find(coord);
+  if (mesh == GreedyCache.end())
+    return;
+  if (mesh->second.PendingNotice.stages)
+    UnlinkMeshPublicationNotice(mesh->second.PendingNotice);
+  GreedyCache.erase(mesh);
+}
+
+uint64_t UChunkMeshCache::QueueMeshPublicationNotice(
+    const UBlockWorld &world, glm::ivec3 coord, bool had_mesh, bool is_drawable,
+    bool lit_drawable, bool lit_pending)
+{
+  auto &mesh = GreedyCache.at(coord);
+  auto &notice = mesh.PendingNotice;
+  const auto epoch = CaptureStore.WorldEpoch();
+  const auto capture_generation = CaptureStore.CapturePolicyGeneration();
+  const auto incarnation = ChunkIncarnationAt(world, coord);
+  constexpr auto coverage = static_cast<uint8_t>(MeshNoticeStage::Coverage);
+  const bool carry_coverage = is_drawable && (notice.stages & coverage) &&
+      notice.world_epoch == epoch && notice.capture_generation == capture_generation &&
+      notice.incarnation == incarnation && notice.publication + 1u == mesh.PublishCount;
+  if (notice.stages)
+    UnlinkMeshPublicationNotice(notice);
+  notice.stages = 0;
+  if (OnFirstDrawableCoverage &&
+      (carry_coverage || ShouldNotifyFirstDrawableCoverage(had_mesh, is_drawable)))
+    notice.stages |= coverage;
+  if (OnLitDrawableCommitted && lit_drawable)
+    notice.stages |= static_cast<uint8_t>(MeshNoticeStage::LitDrawable);
+  if (OnLitPendingNeeded && lit_pending)
+    notice.stages |= static_cast<uint8_t>(MeshNoticeStage::LitPending);
+  if (!notice.stages)
+    return 0;
+  notice.coord = coord;
+  notice.publication = mesh.PublishCount;
+  notice.world_epoch = epoch;
+  notice.capture_generation = capture_generation;
+  notice.incarnation = incarnation;
+  notice.sequence = ++NextMeshPublicationNotice_;
+  // The resident mesh owns the list node. Publication and retry need no
+  // additional allocation, and a refusal cannot consume a completed peer.
+  LinkMeshPublicationNotice(notice);
+  return notice.sequence;
+}
+
+void UChunkMeshCache::DispatchMeshPublicationNotice(
+    const UBlockWorld &world, glm::ivec3 coord, uint64_t sequence,
+    MeshNoticeStage stage)
+{
+  if (!sequence || DispatchingMeshPublicationNotice_)
+    return;
+  auto mesh = GreedyCache.find(coord);
+  if (mesh == GreedyCache.end())
+    return;
+  auto &notice = mesh->second.PendingNotice;
+  if (!notice.stages || notice.sequence != sequence)
+    return;
+  if (notice.publication != mesh->second.PublishCount ||
+      notice.world_epoch != CaptureStore.WorldEpoch() ||
+      notice.capture_generation != CaptureStore.CapturePolicyGeneration() ||
+      notice.incarnation != ChunkIncarnationAt(world, coord))
+  {
+    UnlinkMeshPublicationNotice(notice);
+    notice.stages = 0;
+    return;
+  }
+  const auto bit = static_cast<uint8_t>(stage);
+  if ((notice.stages & bit) == 0 || (notice.stages & (bit - 1)) != 0)
+    return;
+
+  DispatchingMeshPublicationNotice_ = true;
+  struct FinishDispatch
+  {
+    bool &dispatching;
+    ~FinishDispatch() { dispatching = false; }
+  } finish{DispatchingMeshPublicationNotice_};
+  try
+  {
+    switch (stage)
+    {
+    case MeshNoticeStage::Coverage:
+      if (OnFirstDrawableCoverage)
+        OnFirstDrawableCoverage(coord);
+      break;
+    case MeshNoticeStage::LitDrawable:
+      if (OnLitDrawableCommitted)
+        OnLitDrawableCommitted(coord);
+      break;
+    case MeshNoticeStage::LitPending:
+      if (OnLitPendingNeeded)
+        OnLitPendingNeeded(coord);
+      break;
+    }
+  }
+  catch (const std::bad_alloc &)
+  {
+    return;
+  }
+  // A callback can evict the mesh or enqueue a newer publication in its place.
+  mesh = GreedyCache.find(coord);
+  if (mesh != GreedyCache.end())
+  {
+    auto &current = mesh->second.PendingNotice;
+    if (current.stages && current.sequence == sequence)
+    {
+      current.stages &= static_cast<uint8_t>(~bit);
+      if (!current.stages)
+        UnlinkMeshPublicationNotice(current);
+    }
+  }
+}
+
+void UChunkMeshCache::DrainMeshPublicationNotices(const UBlockWorld &world,
+                                                  int max_count)
+{
+  if (DispatchingMeshPublicationNotice_)
+    return;
+  const auto available = std::min(MeshPublicationNoticeCount_,
+                                  static_cast<size_t>(std::clamp(max_count, 0, 4)));
+  for (size_t i = 0; i < available && FirstMeshPublicationNotice_; ++i)
+  {
+    auto &notice = *FirstMeshPublicationNotice_;
+    const auto coord = notice.coord;
+    const auto sequence = notice.sequence;
+    UnlinkMeshPublicationNotice(notice);
+    LinkMeshPublicationNotice(notice);
+    DispatchMeshPublicationNotice(world, coord, sequence, MeshNoticeStage::Coverage);
+    DispatchMeshPublicationNotice(world, coord, sequence, MeshNoticeStage::LitDrawable);
+    DispatchMeshPublicationNotice(world, coord, sequence, MeshNoticeStage::LitPending);
+  }
 }
 
 void UChunkMeshCache::AppendGreedyPassBatchRefs(
@@ -5624,7 +5792,7 @@ void UChunkMeshCache::RemoveChunk(glm::ivec3 chunkCoord)
     }
   }
   Cache.erase(chunkCoord);
-  GreedyCache.erase(chunkCoord);
+  EraseGreedyChunk(chunkCoord);
   NoteGeometryDirty(chunkCoord);
   const auto vIt = GreedyVertexCountByChunk.find(chunkCoord);
   if (vIt != GreedyVertexCountByChunk.end())
@@ -5685,7 +5853,7 @@ void UChunkMeshCache::RemoveColumn(glm::ivec3 ground_coord, int min_cy,
       GpuPipeline->FreeChunk(slice);
     }
     Cache.erase(slice);
-    GreedyCache.erase(slice);
+    EraseGreedyChunk(slice);
     NoteGeometryDirty(slice);
     const auto vIt = GreedyVertexCountByChunk.find(slice);
     if (vIt != GreedyVertexCountByChunk.end())
@@ -7596,21 +7764,17 @@ bool UChunkMeshCache::CommitGpuMeshResult(
   CrossBatchesDirty = true;
   GreedyBatchesDirty = true;
   // R06: first drawable coverage clears neighbor overlay — remesh seam peers.
-  if (!had_mesh && HasDrawableGreedyMesh(coord))
+  const bool is_drawable = HasDrawableGreedyMesh(coord);
+  const auto notice = QueueMeshPublicationNotice(
+      world, coord, had_mesh, is_drawable, gpu_result.hasLitDrawableFace,
+      !had_mesh && (defer_until_lit || !gpu_result.hasLitDrawableFace));
+  if (!had_mesh && is_drawable)
   {
     NoteFirstMeshCompletionTrace(coord, job_trace.job_id, job_trace.created_ms);
   }
-  if (ShouldNotifyFirstDrawableCoverage(had_mesh,
-                                        HasDrawableGreedyMesh(coord)) &&
-      OnFirstDrawableCoverage)
-  {
-    OnFirstDrawableCoverage(coord);
-  }
+  DispatchMeshPublicationNotice(world, coord, notice, MeshNoticeStage::Coverage);
   // Era49: lit GPU outcome clears StickyRemesh work-set (ready ≠ schedule).
-  if (gpu_result.hasLitDrawableFace && OnLitDrawableCommitted)
-  {
-    OnLitDrawableCommitted(coord);
-  }
+  DispatchMeshPublicationNotice(world, coord, notice, MeshNoticeStage::LitDrawable);
   // While enter worklist still draining, FullyDark+stale gets one Dirty.
   // After lit quiesce (remaining==0) stop the commit→Dirty pump — cruise heals.
   // A10 RelightReplace + S5: MarkRelit owns FullyDark Dirty — enter pump OFF.
@@ -7627,11 +7791,7 @@ bool UChunkMeshCache::CommitGpuMeshResult(
     }
   }
   // Era15 TD-050: Unlit FirstMesh publish → LitPending (not every dark remesh).
-  if (OnLitPendingNeeded && !had_mesh &&
-      (defer_until_lit || !gpu_result.hasLitDrawableFace))
-  {
-    OnLitPendingNeeded(coord);
-  }
+  DispatchMeshPublicationNotice(world, coord, notice, MeshNoticeStage::LitPending);
   if (RemeshAfterApply.erase(coord) > 0)
   {
     const bool gpu_pending = IsPendingGpuApply(coord);
@@ -7678,6 +7838,7 @@ int UChunkMeshCache::DrainPendingGpuMeshes(UBlockWorld &world,
   if (!ConfigureCapturePolicy(world))
     return 0;
   const auto start = std::chrono::steady_clock::now();
+  DrainMeshPublicationNotices(world, max_count);
   (void)DrainPublishedLightRefresh(world, registry, max_count);
   const int ready = DrainGeometryAwaitingLight(world, registry, max_count);
   const double elapsed = std::chrono::duration<double, std::milli>(
@@ -7702,6 +7863,7 @@ int UChunkMeshCache::ConsumeGpuApplyBacklog(UBlockWorld &world,
   // Emerge coordinator zeros telem once before the first Consume.
   LastGpuKickDeferReason_.clear();
   int done = 0;
+  DrainMeshPublicationNotices(world, max_drain);
   (void)DrainPublishedLightRefresh(world, registry, max_drain);
   MeshRebuildTickStats stats{};
   done += DrainGeometryAwaitingLight(world, registry, max_drain);
@@ -9568,6 +9730,9 @@ UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationStorage(
   out.synchronous_delivery_cpu = sync_delivery.bytes;
   out.packed_delivery_cpu = gpu_delivery.bytes;
   out.returned = ReturnedMeshResults_.size();
+  out.pending_publication_notices = MeshPublicationNoticeCount_;
+  // This backing is part of published.Hash(GreedyCache) above.
+  out.embedded_notice_bytes = GreedyCache.size() * sizeof(MeshPublicationNotice);
   out.synchronous_delivery = bool(SynchronousMeshDelivery_);
   out.light_outside_world = light.outside_world.bytes;
   out.light_references = light.references;
@@ -11122,29 +11287,22 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
   CrossBatchesDirty = true;
   GreedyBatchesDirty = true;
   apply_profile.Enter(UMeshApplyProfileRecorder::Phase::FirstCoverageCallback);
-  if (!had_mesh && HasDrawableGreedyMesh(result.coord))
+  const bool is_drawable = HasDrawableGreedyMesh(result.coord);
+  const auto notice = QueueMeshPublicationNotice(
+      world, result.coord, had_mesh, is_drawable, !new_dark,
+      !had_mesh && (defer_until_lit || new_dark));
+  if (!had_mesh && is_drawable)
   {
     NoteFirstMeshCompletionTrace(result.coord, result.jobId,
                                  result.stageTrace.created_ms);
   }
-  if (ShouldNotifyFirstDrawableCoverage(had_mesh,
-                                        HasDrawableGreedyMesh(result.coord)) &&
-      OnFirstDrawableCoverage)
-  {
-    OnFirstDrawableCoverage(result.coord);
-  }
+  DispatchMeshPublicationNotice(world, result.coord, notice, MeshNoticeStage::Coverage);
   // Era49: lit CPU mesh outcome clears StickyRemesh work-set.
   apply_profile.Enter(UMeshApplyProfileRecorder::Phase::LitDrawableCallback);
-  if (!new_dark && OnLitDrawableCommitted)
-  {
-    OnLitDrawableCommitted(result.coord);
-  }
+  DispatchMeshPublicationNotice(world, result.coord, notice, MeshNoticeStage::LitDrawable);
   // Era15 TD-050: Unlit FirstMesh CPU publish → LitPending.
   apply_profile.Enter(UMeshApplyProfileRecorder::Phase::LitPendingCallback);
-  if (OnLitPendingNeeded && !had_mesh && (defer_until_lit || new_dark))
-  {
-    OnLitPendingNeeded(result.coord);
-  }
+  DispatchMeshPublicationNotice(world, result.coord, notice, MeshNoticeStage::LitPending);
   apply_profile.Enter(UMeshApplyProfileRecorder::Phase::PostPublication);
   // Light/content changed while this build was Active — remesh once with a
   // fresh Capture (avoids MarkDirty mid-flight Dirty plateau).
@@ -11203,6 +11361,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
   if (!ConfigureCapturePolicy(world))
     return {};
   AdmitDeferredSynchronousMeshes(world, std::max(max_drain_per_frame, max_schedule_per_frame));
+  DrainMeshPublicationNotices(world, max_drain_per_frame);
   if (max_drain_per_frame > 0 || max_schedule_per_frame > 0)
     DrainBakedMeshFollowUp(world);
   const int synchronous_delivery_count = max_drain_per_frame > 0
@@ -14662,6 +14821,7 @@ void UChunkMeshCache::DrainAsyncMeshResults(UBlockWorld &world,
   if (!ConfigureCapturePolicy(world))
     return;
   AdmitDeferredSynchronousMeshes(world, max_per_frame);
+  DrainMeshPublicationNotices(world, max_per_frame);
   if (max_per_frame > 0)
     DrainBakedMeshFollowUp(world);
   if (max_per_frame > 0)
@@ -14969,7 +15129,7 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
   {
     Dirty.Erase(chunkCoord);
     Cache.erase(chunkCoord);
-    GreedyCache.erase(chunkCoord);
+    EraseGreedyChunk(chunkCoord);
     PendingMeshRevisionBump = true;
     InstancesDirty = true;
     GreedyBatchesDirty = true;
@@ -15485,7 +15645,7 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
     instances->second.swap(chunkInstances);
     if (GpuPipeline)
       GpuPipeline->FreeChunk(chunkCoord);
-    GreedyCache.erase(chunkCoord);
+    EraseGreedyChunk(chunkCoord);
     const auto oldIt = GreedyVertexCountByChunk.find(chunkCoord);
     if (oldIt != GreedyVertexCountByChunk.end())
     {
