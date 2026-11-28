@@ -10701,11 +10701,16 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
   }
   const bool retain_apply_owner =
       defer_delivery && completed_physical_geometry && !proven_no_draw;
-  if (!retain_apply_owner)
+  const bool new_cpu_drawable = std::any_of(
+      result.batches.begin(), result.batches.end(), [](const auto &batch)
+      { return !batch.vertices.empty() && !batch.indices.empty(); });
+  const bool retain_enter_repair_owner =
+      defer_delivery && EnterLitQuiesce && !new_cpu_drawable;
+  if (!retain_apply_owner && !retain_enter_repair_owner)
     ActiveMeshSourceRevision.erase(revisionIt);
   const auto release_apply_owner = [&]
   {
-    if (!retain_apply_owner)
+    if (!retain_apply_owner && !retain_enter_repair_owner)
       return;
     const auto owner = ActiveMeshSourceRevision.find(result.coord);
     if (owner != ActiveMeshSourceRevision.end() && owner->second == result.sourceRevision)
@@ -10752,10 +10757,7 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
       slice_demand->world_epoch == CaptureStore.WorldEpoch() &&
       slice_demand->incarnation == current_incarnation;
   apply_profile.Enter(UMeshApplyProfileRecorder::Phase::CandidateValidation);
-  const bool has_drawable_output = std::any_of(
-      result.batches.begin(), result.batches.end(), [](const auto &batch)
-      { return !batch.vertices.empty() && !batch.indices.empty(); });
-  if (!no_surface_checked && !has_drawable_output &&
+  if (!no_surface_checked && !new_cpu_drawable &&
       !HasCrossInstances(result.crossCenters) && result.sourceWorldEpoch != 0 &&
       result.sourceWorldEpoch == CaptureStore.WorldEpoch() &&
       GeometryMatchesSourceStamps(result.InputStampsValid ? &result.InputStamps
@@ -10836,7 +10838,7 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
   }
   catch (const std::bad_alloc &)
   {
-    if (!retain_apply_owner)
+    if (!retain_apply_owner && !retain_enter_repair_owner)
       throw;
     *defer_delivery = true;
     return;
@@ -10850,15 +10852,8 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
   const bool had_gpu_resident = chunkMesh.GpuResident && GpuPipeline;
   const bool had_gpu_drawable = had_gpu_resident && chunkMesh.GpuQuadCount > 0;
   size_t new_vertex_count = 0;
-  bool new_cpu_drawable = false;
   for (const GreedyMeshBatch &b : result.batches)
-  {
     new_vertex_count += b.vertices.size();
-    if (!b.vertices.empty() && !b.indices.empty())
-    {
-      new_cpu_drawable = true;
-    }
-  }
   // Era20 I-M3: SoftDefer/empty CPU must not FreeChunk a live GPU drawable.
   // Intentional occluded empty (no SoftDefer) still FreeChunks → 0-quad ready.
   if (ShouldKeepPriorGpuOnEmptyCpuReplace(had_gpu_drawable, new_cpu_drawable) &&
@@ -10916,10 +10911,37 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
     }
     else if (EnterLitQuiesce)
     {
+      if (retain_enter_repair_owner && had_mesh)
+      {
+        // The prior draw remains valid to present while this slice waits for
+        // lighting. A parked repair avoids rebuilding the same empty result.
+        try
+        {
+          RemeshAfterApply.insert(result.coord);
+        }
+        catch (const std::bad_alloc &)
+        {
+          *defer_delivery = true;
+          return;
+        }
+        SoftDeferHeld.erase(result.coord);
+        release_apply_owner();
+        LastApplyWasRetainedPrior_ = true;
+        note_terminal(JobTerminalReason::SoftDeferRetryRequired);
+        return;
+      }
+      if (retain_enter_repair_owner && !TryTransferMeshRetryToDirty(world, result.coord, true))
+      {
+        if (Dirty.Contains(result.coord))
+          CaptureStore.Invalidate(result.coord);
+        *defer_delivery = true;
+        return;
+      }
       SoftDeferHeld.erase(result.coord);
       RemeshAfterApply.erase(result.coord);
       release_apply_owner();
-      MarkDirtyPriority(result.coord);
+      if (!retain_enter_repair_owner)
+        MarkDirtyPriority(result.coord);
       note_terminal(JobTerminalReason::SoftDeferRetryRequired);
       return;
     }
@@ -11006,6 +11028,7 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
       defer_or_requeue_awaiting(allocation_refused);
       return;
     }
+    release_apply_owner();
     MarkDirtyPriority(result.coord);
     note_terminal(JobTerminalReason::PublicationRejected);
     return;
@@ -11603,13 +11626,16 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
   ScheduledThisFrame_.clear();
   // A source-revision reservation is metadata, not an executable owner. Do
   // this before draining completed CPU results: the builder still owns those
-  // results until DrainCompleted, and ApplyMeshResult then runs synchronously.
-  // This ordering never retires an accepted result waiting in the local drain.
+  // results until DrainCompleted. A refused delivery can then remain in the
+  // bounded returned batch, where the next ordinary tick retries it.
   for (auto it = ActiveMeshSourceRevision.begin();
        it != ActiveMeshSourceRevision.end();)
   {
     const glm::ivec3 coord = it->first;
     if ((AsyncBuilder && AsyncBuilder->OwnsJobOrRetry(coord)) ||
+        std::any_of(ReturnedMeshResults_.begin(), ReturnedMeshResults_.end(),
+                    [&](const auto &result)
+                    { return result.coord == coord && result.sourceRevision == it->second; }) ||
         (SynchronousMeshDelivery_ && SynchronousMeshDelivery_->coord == coord) ||
         IsPendingGpuApply(coord) || GpuExtractInFlight.count(coord) != 0 ||
         HasPendingCaptureWork(coord) || GeometryAwaitingLight_.count(coord))
@@ -11670,18 +11696,27 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         ++it;
         continue;
       }
-      // A rejected attempt may already have transferred the follow-up to Dirty.
-      // Keep that one current owner; do not carry RAA through its next publish.
-      if (Dirty.Contains(c))
-      {
-        it = RemeshAfterApply.erase(it);
-        continue;
-      }
       // ColPipe P2: !Drawable → FirstMeshQ; FullyDark only if stale field;
       // lit remesh → RemeshQ. True-dark FullyDark drops RAA without Dirty.
       try
       {
         const bool needs_first_mesh = !HasDrawableGreedyMesh(c);
+        const bool enter_drawable = !needs_first_mesh && EnterLitQuiesce &&
+            CaptureStore.LightInputsPolicy() == MeshLightInputs::Baked;
+        if (enter_drawable && ShouldDeferBakedMeshUntilLit(c))
+        {
+          ++it;
+          continue;
+        }
+        // A rejected attempt may already have transferred the follow-up to
+        // Dirty. Settle that one owner before its next publication.
+        if (Dirty.Contains(c))
+        {
+          if (enter_drawable)
+            (void)Dirty.PrioritizeRemesh(c);
+          it = RemeshAfterApply.erase(it);
+          continue;
+        }
         if (!needs_first_mesh && ChunkHasFullyDarkFace(c) &&
             (!ChunkHasStaleDarkFaces(c, world) || ShouldSkipSecondaryFullyDarkDirty(true)))
         {
@@ -11691,7 +11726,11 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         if (needs_first_mesh)
           Dirty.MarkDirtyPriority(c);
         else
+        {
+          if (enter_drawable)
+            (void)Dirty.PrioritizeRemesh(c);
           Dirty.MarkDirty(c);
+        }
       }
       catch (const std::bad_alloc &)
       {

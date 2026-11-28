@@ -7798,6 +7798,173 @@ static size_t TestOrphanFirstMeshRepair(
   return counts.attempts;
 }
 
+static size_t TestEnterRejectedCpuMeshRepair(
+    cutum::UBlockRegistry &registry,
+    const cutum::UBlockDefinitionStorage *definitions, size_t prefix,
+    bool original, bool with_follow_up, bool evict = false)
+{
+  using namespace cutum;
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetLightingConfigurationIdentity(static_cast<uint64_t>(LightingMode::Flat));
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  const glm::ivec3 coord(0), voxel(8);
+  world.SetBlock(voxel, kStone);
+  UFlatLightingPipeline flat;
+  GatedPhysicalMesher mesher;
+  mesher.Release();
+  UChunkMeshCache cache;
+  auto settings = MakeFrustumMeshSettings();
+  settings.AsyncMeshing = true;
+  settings.FrustumCulling = false;
+  settings.Lighting = LightingMode::Flat;
+  cache.SetRenderSettings(settings);
+  cache.SetMesherBackend(&mesher);
+  cache.SetMeshRebuildFocus(coord, 4, 1);
+  const auto prepare = [&]
+  {
+    flat.FillAllLoadedChunks(world);
+    const auto revision = cache.GetChunkMeshRevision(coord);
+    const auto *chunk = world.GetChunkManager().GetChunk(coord);
+    const auto epoch = cache.GetCaptureStore().WorldEpoch();
+    auto &demand = cache.GetRenderDemandStore();
+    demand.NoteDemand(coord, revision, chunk->GetLightFieldRevision(), 0, 1.0,
+                      epoch, chunk->GetIncarnation());
+    demand.NoteLightCalculationSettled(coord, epoch, chunk->GetIncarnation(),
+                                       chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
+    Expect(ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(cache, world, coord, revision)
+               .has_value(),
+           "enter-gated fixture captures the current inputs");
+  };
+  const auto schedule = [&]
+  {
+    prepare();
+    Expect(cache.RebuildDirtyChunksWithStats(world, registry, 0, 8, false, 0).Scheduled == 1 &&
+               cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)) &&
+               cache.GetMeshCompletedSize() == 1,
+           "enter-gated fixture finishes a real CPU build");
+  };
+  cache.MarkDirtyPriority(coord);
+  schedule();
+  cache.DrainAsyncMeshResults(world, registry, 8);
+  Expect(cache.HasDrawableGreedyMesh(coord) && cache.GetPublishCount(coord) == 1,
+         "enter-gated fixture keeps a drawable predecessor");
+
+  world.SetBlock(voxel, BLOCK_AIR);
+  cache.MarkDirtyPriority(coord);
+  schedule();
+  MeshWorkAdmission paused_schedule;
+  paused_schedule.enforce_schedule_lanes = true;
+  paused_schedule.max_schedule = 0;
+  cache.SetMeshWorkAdmission(paused_schedule);
+  cache.SetEnterLitQuiesce(true);
+  if (with_follow_up)
+    cache.RequestRemeshAfterApply(coord);
+  std::optional<observation::Scope> allocation;
+  int visits = 0;
+  cache.SetDeferMeshUntilLitFn([&](glm::ivec3 target)
+  {
+    Expect(target == coord, "allocation control reaches the gated mesh");
+    if (++visits == 1)
+      allocation.emplace(prefix);
+    return true;
+  });
+  bool threw = false;
+  try
+  {
+    cache.DrainAsyncMeshResults(world, registry, 8);
+  }
+  catch (const std::bad_alloc &)
+  {
+    threw = true;
+  }
+  const auto counts = observation::Snapshot();
+  allocation.reset();
+  Expect(visits > 0 && cache.HasDrawableGreedyMesh(coord) &&
+             cache.GetPublishCount(coord) == 1 && mesher.builds == 2,
+         "the gate keeps the real published predecessor");
+  if (original)
+  {
+    Expect(threw && counts.refusals && !cache.IsRemeshAfterApplyPending(coord) &&
+               !cache.IsChunkMeshDirty(coord) && !cache.HasInflightMeshBuild(coord) &&
+               !ChunkMeshCaptureAdmissionTestAccess::ReturnedCpuBatchSize(cache),
+           "original gate loses both the completion and the pending repair");
+    std::cout << "enter_cpu_repair_original threw=1 retained_completion=0 pending=0 dirty=0\n";
+    return counts.attempts;
+  }
+  Expect(!threw && (counts.refusals != 0) == (prefix != SIZE_MAX) &&
+             (cache.IsRemeshAfterApplyPending(coord) ||
+              (cache.HasInflightMeshBuild(coord) &&
+               ChunkMeshCaptureAdmissionTestAccess::ReturnedCpuBatchSize(cache) == 1)),
+         "either the original completion or the parked request owns the rejected repair");
+  cache.SetDeferMeshUntilLitFn([](glm::ivec3) { return true; });
+  if (evict)
+  {
+    cache.RemoveChunk(coord);
+    world.GetChunkManager().RemoveChunk(coord);
+  }
+  cache.RebuildDirtyChunksWithStats(world, registry, 8, 0, false, 0);
+  if (cache.IsRemeshAfterApplyPending(coord) == evict || cache.HasInflightMeshBuild(coord) ||
+      cache.IsChunkMeshDirty(coord) ||
+      ChunkMeshCaptureAdmissionTestAccess::ReturnedCpuBatchSize(cache))
+    std::cerr << "enter repair retry prefix=" << prefix << " follow_up=" << with_follow_up
+              << " evict=" << evict << " dirty=" << cache.IsChunkMeshDirty(coord)
+              << " active=" << cache.HasInflightMeshBuild(coord)
+              << " pending=" << cache.IsRemeshAfterApplyPending(coord)
+              << " returned=" << ChunkMeshCaptureAdmissionTestAccess::ReturnedCpuBatchSize(cache)
+              << '\n';
+  Expect(cache.IsRemeshAfterApplyPending(coord) == !evict && !cache.HasInflightMeshBuild(coord) &&
+             !cache.IsChunkMeshDirty(coord) &&
+             !ChunkMeshCaptureAdmissionTestAccess::ReturnedCpuBatchSize(cache),
+         "normal drain parks the repair or retires the evicted work");
+  if (!evict)
+  {
+    cache.SetMeshWorkAdmission({});
+    for (int tick = 0; tick < 3; ++tick)
+      Expect(cache.RebuildDirtyChunksWithStats(world, registry, 8, 8, false, 0).Scheduled == 0 &&
+                 cache.GetPublishCount(coord) == 1 && cache.IsRemeshAfterApplyPending(coord) &&
+                 mesher.builds == 2,
+             "the gate preserves the previous image without rebuilding the same empty result");
+    cache.SetMeshWorkAdmission(paused_schedule);
+    // The observer cannot start another epoch while a successfully counted
+    // node is still live. The cases with unobserved backing cover reopening.
+    if (counts.live == 0)
+    {
+      cache.SetDeferMeshUntilLitFn([&](glm::ivec3 target)
+      {
+        Expect(target == coord, "the reopening control reaches the parked section");
+        if (!allocation)
+          allocation.emplace(0);
+        return false;
+      });
+      cache.RebuildDirtyChunksWithStats(world, registry, 8, 0, false, 0);
+      const auto reopening = observation::Snapshot();
+      allocation.reset();
+      Expect(reopening.refusals == 1 && cache.IsRemeshAfterApplyPending(coord) &&
+                 !cache.IsChunkMeshDirty(coord) && cache.GetPublishCount(coord) == 1,
+             "refused admission after the gate opens keeps the parked repair");
+      if (prefix == SIZE_MAX)
+        std::cout << "enter_cpu_repair_reopening refusals=" << reopening.refusals << '\n';
+    }
+    cache.SetDeferMeshUntilLitFn({});
+    cache.RebuildDirtyChunksWithStats(world, registry, 8, 0, false, 0);
+    Expect(cache.IsChunkMeshDirty(coord) && !cache.IsRemeshAfterApplyPending(coord),
+           "opening the light gate transfers repair ownership without new ingress");
+    cache.SetEnterLitQuiesce(false);
+    cache.SetMeshWorkAdmission({});
+    schedule();
+    cache.DrainAsyncMeshResults(world, registry, 8);
+    Expect(cache.GetPublishCount(coord) == 2 && mesher.builds == 3 &&
+               !cache.HasDrawableGreedyMesh(coord) && !cache.HasPendingDirty() &&
+               cache.IsPublishedMeshCurrentForInputs(coord, world),
+           "normal scheduling publishes one current empty replacement");
+  }
+  if (prefix == SIZE_MAX)
+    std::cout << "enter_cpu_repair follow_up=" << with_follow_up
+              << " prefixes=" << counts.attempts << " peak=" << counts.peak << '\n';
+  return counts.attempts;
+}
+
 static size_t TestPublishedMeshRepairRefusal(
     cutum::UBlockRegistry &registry,
     const cutum::UBlockDefinitionStorage *definitions, size_t prefix, bool original = false)
@@ -12384,6 +12551,24 @@ int main(int argc, char **argv)
     for (size_t n = 0; n < prefixes; ++n)
       TestOrphanFirstMeshRepair(registry, definitions.get(), n);
     TestOrphanFirstMeshRepair(registry, definitions.get(), 0, false, true);
+    return 0;
+  }
+  if (argc == 2 && std::string_view(argv[1]) == "--enter-cpu-repair-baseline")
+  {
+    TestEnterRejectedCpuMeshRepair(registry, definitions.get(), 0, true, true);
+    return 0;
+  }
+  if (argc == 2 && std::string_view(argv[1]) == "--enter-cpu-repair")
+  {
+    for (bool follow_up : {false, true})
+    {
+      const auto prefixes = TestEnterRejectedCpuMeshRepair(
+          registry, definitions.get(), SIZE_MAX, false, follow_up);
+      for (size_t n = 0; n < prefixes; ++n)
+        TestEnterRejectedCpuMeshRepair(registry, definitions.get(), n, false, follow_up);
+    }
+    TestEnterRejectedCpuMeshRepair(registry, definitions.get(), 0, false, false, true);
+    TestEnterRejectedCpuMeshRepair(registry, definitions.get(), SIZE_MAX, false, true, true);
     return 0;
   }
   if (argc == 2 && std::string_view(argv[1]) == "--mesh-publication-notice-baseline")
