@@ -196,6 +196,16 @@ struct ChunkMeshCaptureAdmissionTestAccess
   {
     return cache.GeometryAwaitingLightQueue_.front();
   }
+  static const GreedyMeshVertex *SynchronousMeshVertices(const UChunkMeshCache &cache,
+                                                         glm::ivec3 coord)
+  {
+    if (cache.SynchronousMeshDelivery_ && cache.SynchronousMeshDelivery_->coord == coord)
+      return cache.SynchronousMeshDelivery_->batches.front().vertices.data();
+    const auto published = cache.GreedyCache.find(coord);
+    if (published != cache.GreedyCache.end() && !published->second.batches.empty())
+      return published->second.batches.front().vertices.data();
+    return nullptr;
+  }
   static std::optional<uint64_t>
   PublishedOriginalLight(const UChunkMeshCache &cache, glm::ivec3 coord)
   {
@@ -6896,6 +6906,110 @@ static void TestReturnedMeshAdmissionRefusal(
   }
 }
 
+static void TestSynchronousMeshDeliveryRefusal(
+    cutum::UBlockRegistry &registry,
+    const cutum::UBlockDefinitionStorage *definitions)
+{
+  using namespace cutum;
+  for (const bool evict : {false, true})
+  {
+    UBlockWorld world;
+    world.SetFluidDefinitions(definitions);
+    world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+    const glm::ivec3 coord(2, 0, -3);
+    world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(4), kStone);
+    RelightJobSpec spec;
+    spec.min_world_y = world.GetVerticalProfile().MinY;
+    spec.max_world_y = world.GetVerticalProfile().MaxY;
+    const auto field = UChunkRelightSnapshot::CaptureSections(world, spec, {coord}).Compute(registry);
+    Expect(field.inputs_complete && field.chunks.size() == 1,
+           "synchronous mesh fixture computes exact light");
+    world.GetChunkManager().ReplaceComputedSectionLightVolume(
+        coord, *field.chunks[0].padded_light, true, true);
+    Expect(world.RecordLightCalculation(field, registry.GetDefinitionsCatalogSnapshot()) == 1,
+           "synchronous mesh fixture installs the light certificate");
+
+    CountingPhysicalMesher mesher;
+    UChunkMeshCache cache;
+    auto settings = MakeFrustumMeshSettings();
+    settings.AsyncMeshing = false;
+    cache.SetRenderSettings(settings);
+    cache.SetMesherBackend(&mesher);
+    bool refuse = true;
+    int binding_attempts = 0;
+    std::optional<observation::Scope> observe;
+    cache.SetPrepareRenderLightFn(
+        [&](uint64_t epoch, const SectionGeometryRenderInputs &geometry,
+            const SectionRenderLightSnapshot &light)
+            -> std::shared_ptr<SectionRenderLightBinding>
+        {
+          if (refuse)
+          {
+            ++binding_attempts;
+            if (!observe)
+              observe.emplace(0);
+            return {};
+          }
+          return std::make_shared<TestRenderLightBinding>(epoch, geometry, light);
+        });
+    cache.SetMeshRebuildFocus(coord, 4, 1);
+    bool threw = false;
+    int delivery_attempts = 0;
+    size_t refusals = 0;
+    const GreedyMeshVertex *first_vertices = nullptr;
+    bool same_payload = true;
+    try
+    {
+      cache.RebuildChunkImmediate(world, registry, coord);
+      first_vertices = ChunkMeshCaptureAdmissionTestAccess::SynchronousMeshVertices(cache, coord);
+      for (++delivery_attempts; delivery_attempts < 4; ++delivery_attempts)
+      {
+        cache.DrainAsyncMeshResults(world, registry, 1);
+        same_payload &= first_vertices == ChunkMeshCaptureAdmissionTestAccess::SynchronousMeshVertices(cache, coord);
+      }
+    }
+    catch (const std::bad_alloc &)
+    {
+      threw = true;
+    }
+    if (observe)
+      refusals = observation::Snapshot().refusals;
+    observe.reset();
+    Expect(!threw, "synchronous mesh delivery must survive persistent allocation refusal");
+    const auto revision = cache.GetChunkMeshRevision(coord);
+    const auto storage = cache.InspectPublicationStorage({});
+    Expect(binding_attempts > 0 && delivery_attempts == 4 && refusals >= 4 &&
+               first_vertices && same_payload &&
+               storage.synchronous_delivery && storage.synchronous_delivery_cpu.requested > 0 &&
+               mesher.builds == 1 && cache.HasPendingAsyncMeshWork() &&
+               cache.HasInflightMeshBuild(coord) && cache.GetPublishCount(coord) == 0,
+           "synchronous mesh delivery keeps its original result for each retry");
+    if (evict)
+    {
+      cache.RemoveChunk(coord);
+      world.GetChunkManager().RemoveChunk(coord);
+      Expect(!cache.HasPendingAsyncMeshWork() && !cache.HasInflightMeshBuild(coord),
+             "eviction retires the held synchronous mesh");
+    }
+    refuse = false;
+    const auto tick = cache.RebuildDirtyChunksWithStats(world, registry, 1, 1);
+    const auto retired = cache.InspectPublicationStorage({});
+    Expect(cache.GetPublishCount(coord) == (evict ? 0u : 1u) &&
+               tick.Completed == (evict ? 0 : 1) &&
+               (evict || (cache.GetChunkMeshRevision(coord) == revision &&
+                          cache.GetGreedyVertexCount(coord) == 24 &&
+                          ChunkMeshCaptureAdmissionTestAccess::SynchronousMeshVertices(cache, coord) == first_vertices)) &&
+               mesher.builds == 1 && !cache.HasPendingAsyncMeshWork() &&
+               !retired.synchronous_delivery && retired.synchronous_delivery_cpu.requested == 0 &&
+               !cache.HasInflightMeshBuild(coord),
+           "recovery publishes the original synchronous geometry without rebuilding");
+    std::cout << "sync_mesh_delivery_refusal evict=" << evict
+              << " attempts=" << delivery_attempts << " refusals=" << refusals
+              << " builds=" << mesher.builds
+              << " retained_cpu=" << storage.synchronous_delivery_cpu.requested << '\n';
+  }
+}
+
 static void TestGeometryLightQueueCapacity(
     cutum::UBlockRegistry &registry,
     const cutum::UBlockDefinitionStorage *definitions)
@@ -10001,6 +10115,11 @@ int main(int argc, char **argv)
       MakeDefinitions();
   cutum::UBlockRegistry registry(nullptr, definitions);
 
+  if (argc == 2 && std::string_view(argv[1]) == "--sync-mesh-delivery-refusal")
+  {
+    TestSynchronousMeshDeliveryRefusal(registry, definitions.get());
+    return 0;
+  }
   if (argc == 3 && std::string_view(argv[1]) == "--mesh-overflow-allocation")
   {
     TestMeshWorkerOverflow(registry, definitions.get(), std::stoull(argv[2]), true, false);
@@ -10257,6 +10376,7 @@ int main(int argc, char **argv)
   TestGeometryWaitsForPhysicalLight(registry, definitions.get(), false, true);
   TestGeometryLightAdmissionRefusal(registry, definitions.get());
   TestReturnedMeshAdmissionRefusal(registry, definitions.get());
+  TestSynchronousMeshDeliveryRefusal(registry, definitions.get());
   TestGeometryLightQueueCapacity(registry, definitions.get());
   TestFirstComputedLightPublication(registry, definitions.get());
   TestCrossLightArtifactTransport(registry, definitions.get());

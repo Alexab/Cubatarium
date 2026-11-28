@@ -3871,6 +3871,13 @@
       "remaining": "Verify the synchronous mesh result and subsequent dependency handoffs under continuing refusal. Retain the original renderer, worker, platform, visual, performance and native coverage."
     },
     {
+      "id": "S4.02.LIMIT.Q01.L3.SYNCHRONOUS_DELIVERY_REFUSAL",
+      "status": "SCOPED_Q01_L3_SYNCHRONOUS_DELIVERY_REFUSAL_PASS_FULL_ROUTE_FAIL",
+      "certificate": "S4_02_Q01_L3_SYNCHRONOUS_DELIVERY_REFUSAL_CERTIFICATE_2026_11_28.json",
+      "scope": "The Release fixture preserves the same in-memory vertex backing through four owner-thread allocation refusals after one completed synchronous physical CPU build in each mode. Its pending delivery holds 7600 bytes. A regular tick publishes the exact geometry after recovery. Eviction retires the pending result with no publication. All 16 selected Release checks and the World_261 Flat gates pass. Full startup and normal shutdown pass. The Full route fails after 95 external camera position assignments. Inspection verifies 18 of 24 captures.",
+      "remaining": "Identify the external camera assignments and incomplete inspection receipts in Full. Verify the exact CPU and packed handoff when a dependency becomes ready and allocation remains refused. Retain synchronous input and pre-completion bounds, baked and legacy coverage, and the complete worker, platform, visual, performance and native criteria."
+    },
+    {
       "id": "S4.02.LIMIT.Q01.L2.BLOCK_QUEUE_PRESSURE",
       "status": "SCOPED_Q01_L2_BLOCK_QUEUE_PRESSURE_PASS_Q01_L2_OPEN",
       "certificate": "S4_02_Q01_BLOCK_QUEUE_PRESSURE_CERTIFICATE_2026_11_27.json",
@@ -4155,5 +4162,5 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый packed-меш сохраняет исходный слот и кредиты при повторном отказе, публикует исходные данные после восстановления и освобождает слот при выгрузке или смене эпохи мира. Следующий шаг — проверить синхронный результат при длительном отказе и передачу зависимостям. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Проверить воспроизводимость изменений позиции камеры в Full, локализовать их источник и восстановить покрытие снимков. Затем проверить передачу CPU- и packed-мешей из GeometryAwaitingLight после готовности освещения при продолжающемся отказе. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов."
 }

@@ -556,9 +556,11 @@ public:
   struct PublicationStorage
   {
     NameStorageEnvelope published_cpu, awaiting_cpu, returned_cpu,
-                        packed_delivery_cpu, light_outside_world;
+                        synchronous_delivery_cpu, packed_delivery_cpu,
+                        light_outside_world;
     size_t published{}, awaiting{}, prior_with_awaiting{}, packed_prior_with_awaiting{};
     size_t returned{};
+    bool synchronous_delivery{};
     size_t packed_delivery_slot_bytes{};
     size_t awaiting_packed_slots{}, awaiting_packed_slot_bytes{};
     size_t light_references{}, distinct_lights{}, world_shared_lights{};
@@ -589,6 +591,8 @@ public:
     for(const auto &batch:CrossBatches)out.CrossBatch(batch);
     for(const auto &entry:GeometryAwaitingLight_)out.MeshResult(entry.second.result);
     for(const auto &result:ReturnedMeshResults_)out.MeshResult(result);
+    if (SynchronousMeshDelivery_)
+      out.MeshResult(*SynchronousMeshDelivery_);
     for(const auto &pending:PendingGpuApplies){
       out.BlockCatalog(pending.inputCatalog);out.MeshSnapshot(pending.snapshot);
     }
@@ -1198,7 +1202,7 @@ public:
   {
     if (!fn)
     {
-      if (!ReturnedMeshResults_.empty())
+      if (!ReturnedMeshResults_.empty() || SynchronousMeshDelivery_)
         RequeueReturnedMeshResults();
       ClearPublishedLightRefresh(true);
       for (const auto &entry : GeometryAwaitingLight_)
@@ -1560,6 +1564,9 @@ private:
                               MeshRebuildTickStats &stats);
   void RebuildChunk(const UBlockWorld &world, UBlockRegistry &registry,
                     glm::ivec3 chunkCoord);
+  int DrainSynchronousMeshDelivery(const UBlockWorld &world,
+                                   UBlockRegistry &registry);
+  void ClearSynchronousMeshDelivery();
   void ApplyMeshResult(const UBlockWorld &world, UBlockRegistry &registry,
                        MeshBuildResult &&result, bool *defer_delivery = nullptr);
   int DrainMeshCompletions(const UBlockWorld &world, UBlockRegistry &registry,
@@ -1679,6 +1686,12 @@ private:
   // Work which has not reached the owner thread stays in the worker ring.
   static constexpr int kMeshDeliveryBatchSize = 32;
   std::vector<MeshBuildResult> ReturnedMeshResults_;
+  // Owner-thread rebuilds may finish while publication allocators refuse.
+  // One reserved result bounds synchronous output independently of workers.
+  std::unique_ptr<MeshBuildResult> SynchronousMeshDelivery_;
+  bool SynchronousMeshDeliveryRegistered_{false};
+  bool SynchronousMeshDeliveryApplying_{false};
+  bool SynchronousMeshDeliveryCancelled_{false};
   uint64_t MeshDeliveryReset_{0};
   struct GeometryAwaitingLight
   {

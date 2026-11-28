@@ -411,7 +411,8 @@ int UChunkMeshCache::SyncRebuildVisibleMissing(UBlockWorld &world,
                                                int max_sync, double max_ms)
 {
   ConfigureCapturePolicy(world);
-  if (!MeshFocusValid || max_sync <= 0 || !Render.GreedyMeshing)
+  if (!MeshFocusValid || max_sync <= 0 || !Render.GreedyMeshing ||
+      SynchronousMeshDelivery_)
   {
     return 0;
   }
@@ -459,7 +460,8 @@ int UChunkMeshCache::SyncRebuildVisibleMissing(UBlockWorld &world,
         {
           return;
         }
-        if (AsyncBuilder && AsyncBuilder->IsInFlight(coord))
+        if (IsGeometryAwaitingLight(coord) ||
+            (AsyncBuilder && AsyncBuilder->IsInFlight(coord)))
         {
           return;
         }
@@ -536,7 +538,7 @@ int UChunkMeshCache::SyncRebuildVisibleMissing(UBlockWorld &world,
   int rebuilt = 0;
   for (const Candidate &candidate : candidates)
   {
-    if (rebuilt >= max_sync || sync_budget_exhausted())
+    if (rebuilt >= max_sync || sync_budget_exhausted() || SynchronousMeshDelivery_)
     {
       break;
     }
@@ -550,7 +552,8 @@ int UChunkMeshCache::SyncRebuildVisibleMissing(UBlockWorld &world,
     }
     Dirty.Erase(candidate.coord);
     RebuildChunk(world, registry, candidate.coord);
-    ActiveMeshSourceRevision.erase(candidate.coord);
+    if (!SynchronousMeshDelivery_ && !IsGeometryAwaitingLight(candidate.coord))
+      ActiveMeshSourceRevision.erase(candidate.coord);
     GreedyBatchesDirty = true;
     ++rebuilt;
   }
@@ -594,7 +597,8 @@ void UChunkMeshCache::SetRenderSettings(const RenderSettings &settings)
   }
   if ((settings.AsyncMeshing != Render.AsyncMeshing ||
        settings.GreedyMeshing != Render.GreedyMeshing ||
-       settings.Lighting != Render.Lighting) && !ReturnedMeshResults_.empty())
+       settings.Lighting != Render.Lighting) &&
+      (!ReturnedMeshResults_.empty() || SynchronousMeshDelivery_))
     RequeueReturnedMeshResults();
   if (settings.GreedyMeshing != Render.GreedyMeshing ||
       settings.Lighting != Render.Lighting)
@@ -698,7 +702,8 @@ void UChunkMeshCache::RebuildAll(UBlockWorld &world, UBlockRegistry &registry)
 bool UChunkMeshCache::HasPendingAsyncMeshWork() const
 {
   if ((GpuDelivery_ && GpuDelivery_->waiting) ||
-      !ReturnedMeshResults_.empty() || !GeometryAwaitingLight_.empty() ||
+      !ReturnedMeshResults_.empty() || SynchronousMeshDelivery_ ||
+      !GeometryAwaitingLight_.empty() ||
       !PublishedLightRefreshPending_.empty())
     return true;
   if (!Render.AsyncMeshing || !Render.GreedyMeshing || !AsyncBuilder)
@@ -720,6 +725,13 @@ bool UChunkMeshCache::HasAsyncInflightInHorizontalRadius(
                  std::abs(entry.first.z - center_ground_chunk.z)) <=
         radius_chunks)
       return true;
+  if (SynchronousMeshDelivery_)
+  {
+    const auto coord = SynchronousMeshDelivery_->coord;
+    if (std::max(std::abs(coord.x - center_ground_chunk.x),
+                 std::abs(coord.z - center_ground_chunk.z)) <= radius_chunks)
+      return true;
+  }
   if (GpuDelivery_ && GpuDelivery_->waiting)
   {
     const auto coord = GpuDelivery_->pending.coord;
@@ -743,6 +755,19 @@ bool UChunkMeshCache::FindFirstUndrawableAsyncMeshInHorizontalBand(
     glm::ivec3 center_ground_chunk, int radius_chunks, int min_cy, int max_cy,
     glm::ivec3 &out_coord, bool &out_completed) const
 {
+  if (SynchronousMeshDelivery_)
+  {
+    const auto coord = SynchronousMeshDelivery_->coord;
+    const int distance = std::max(std::abs(coord.x - center_ground_chunk.x),
+                                  std::abs(coord.z - center_ground_chunk.z));
+    if (distance <= radius_chunks && coord.y >= min_cy && coord.y <= max_cy &&
+        !HasDrawableGreedyMesh(coord))
+    {
+      out_coord = coord;
+      out_completed = true;
+      return true;
+    }
+  }
   if (!Render.AsyncMeshing || !Render.GreedyMeshing || !AsyncBuilder)
   {
     return false;
@@ -881,6 +906,17 @@ void UChunkMeshCache::CancelAsyncInFlightKeepDirty(
   }
   for (const auto &coord : cancelled_geometry)
     DropGeometryAwaitingLight(coord);
+  if (SynchronousMeshDelivery_)
+  {
+    const auto coord = SynchronousMeshDelivery_->coord;
+    const int distance = std::max(std::abs(coord.x - focus_ground_chunk.x),
+                                  std::abs(coord.z - focus_ground_chunk.z));
+    if (distance > keep_horiz_lease)
+    {
+      Dirty.MarkDirtyPriority(coord);
+      ClearSynchronousMeshDelivery();
+    }
+  }
   ReturnedMeshResults_.erase(std::remove_if(ReturnedMeshResults_.begin(),
       ReturnedMeshResults_.end(), [&](const auto &result)
       {
@@ -964,12 +1000,22 @@ void UChunkMeshCache::CancelInFlightOutsideHorizontalRadius(
         !keep_stale_light_debt(coord, horiz, "physical_field"))
       outside.push_back(coord);
   }
+  if (SynchronousMeshDelivery_ && !SynchronousMeshDeliveryRegistered_)
+  {
+    const auto coord = SynchronousMeshDelivery_->coord;
+    const int distance = std::max(std::abs(coord.x - focus_ground_chunk.x),
+                                  std::abs(coord.z - focus_ground_chunk.z));
+    if (distance > keep_horiz_lease && distance > radius_chunks)
+      outside.push_back(coord);
+  }
   for (const glm::ivec3 &coord : outside)
   {
     if (PublishedLightRefreshPending_.count(coord))
       PendingStaleLightRemeshes_.insert(coord);
     DropPublishedLightRefresh(coord);
     DropGeometryAwaitingLight(coord);
+    if (SynchronousMeshDelivery_ && SynchronousMeshDelivery_->coord == coord)
+      Dirty.MarkDirtyPriority(coord);
     DropReturnedMeshResult(coord);
     DropGpuDelivery(coord);
     // Retire the exact CPU job too. Leaving it accepted after dropping Active
@@ -2098,6 +2144,7 @@ bool UChunkMeshCache::HasCpuMeshBuildInFlight(glm::ivec3 chunk_coord) const
 bool UChunkMeshCache::HasInflightMeshBuild(glm::ivec3 chunk_coord) const
 {
   return PublishedLightRefreshPending_.count(chunk_coord) ||
+         (SynchronousMeshDelivery_ && SynchronousMeshDelivery_->coord == chunk_coord) ||
          ActiveMeshSourceRevision.find(chunk_coord) !=
              ActiveMeshSourceRevision.end();
 }
@@ -8911,6 +8958,8 @@ void UChunkMeshCache::ConfigureCapturePolicy(const UBlockWorld &world)
     retry.insert(coord);
   for (const auto &[coord, state] : GeometryAwaitingLight_)
     retry.insert(coord);
+  if (SynchronousMeshDelivery_)
+    retry.insert(SynchronousMeshDelivery_->coord);
   for (auto &pending : PendingGpuApplies)
   {
     retry.insert(pending.coord);
@@ -9062,7 +9111,7 @@ UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationStorage(
     const std::unordered_set<const SectionLightVolume *> &world_volumes) const
 {
   PublicationStorage out;
-  StlSourceStorage published, awaiting, returned, gpu_delivery;
+  StlSourceStorage published, awaiting, returned, sync_delivery, gpu_delivery;
   published.Hash(GreedyCache);
   published.Hash(Cache);
   for (const auto &entry : Cache)
@@ -9119,6 +9168,12 @@ UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationStorage(
     if (result.ResultCredit)
       returned.Add(sizeof(UPipelineCreditGuard));
   }
+  if (SynchronousMeshDelivery_)
+  {
+    sync_delivery.Add(sizeof(MeshBuildResult));
+    AddMeshCpuBacking(sync_delivery, SynchronousMeshDelivery_->batches,
+                      SynchronousMeshDelivery_->crossCenters);
+  }
   if (GpuDelivery_)
   {
     const auto &pending = GpuDelivery_->pending;
@@ -9140,8 +9195,10 @@ UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationStorage(
   out.published_cpu = published.bytes;
   out.awaiting_cpu = awaiting.bytes;
   out.returned_cpu = returned.bytes;
+  out.synchronous_delivery_cpu = sync_delivery.bytes;
   out.packed_delivery_cpu = gpu_delivery.bytes;
   out.returned = ReturnedMeshResults_.size();
+  out.synchronous_delivery = bool(SynchronousMeshDelivery_);
   out.light_outside_world = light.outside_world.bytes;
   out.light_references = light.references;
   out.distinct_lights = light.seen.size();
@@ -10246,6 +10303,24 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
     note_terminal(JobTerminalReason::SubmissionEpochChanged);
     return;
   }
+  if (retain_apply_owner)
+  {
+    const auto active = ActiveMeshSourceRevision.find(result.coord);
+    if (active == ActiveMeshSourceRevision.end() ||
+        active->second != result.sourceRevision)
+    {
+      note_terminal(JobTerminalReason::JobIdentityReplaced);
+      return;
+    }
+    if (MeshRevisions.Current(result.coord) != result.sourceRevision ||
+        !IsCurrentPhysicalGeometry(world, registry, result))
+    {
+      *defer_delivery = !TryTransferMeshRetryToDirty(world, result.coord);
+      if (!*defer_delivery)
+        note_terminal(JobTerminalReason::StaleGeometryInput);
+      return;
+    }
+  }
   if (!light_prepared)
   {
     bool allocation_refused = false;
@@ -10701,6 +10776,8 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
     double max_sync_ms, bool skip_gpu_consume)
 {
   ConfigureCapturePolicy(world);
+  const int synchronous_delivery_count = max_drain_per_frame > 0
+      ? DrainSynchronousMeshDelivery(world, registry) : 0;
   Dirty.AdvanceScheduleFrame();
   const auto has_baked_geometry_debt = [&](glm::ivec3 coord) {
     const auto published = GreedyCache.find(coord);
@@ -10777,6 +10854,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
     return ms;
   };
   MeshRebuildTickStats stats;
+  stats.Completed = synchronous_delivery_count;
   LastMeshSnapshotDeferStats = {};
   FirstMeshCaptureReserveLeft = 0;
   LastMeshSnapshotFirstMeshRefreshDefersN_ = 0;
@@ -13753,6 +13831,8 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
     sync_candidates.push_back(*it);
   for (const auto &coord : sync_candidates)
   {
+    if (SynchronousMeshDelivery_)
+      break;
     Dirty.Erase(coord);
     if (IsGeometryAwaitingLight(coord))
       continue;
@@ -13931,8 +14011,88 @@ void UChunkMeshCache::ConsumeDiscardedMeshRetries(const UBlockWorld &world)
   }
 }
 
+void UChunkMeshCache::ClearSynchronousMeshDelivery()
+{
+  if (SynchronousMeshDeliveryApplying_)
+  {
+    SynchronousMeshDeliveryCancelled_ = true;
+    return;
+  }
+  SynchronousMeshDelivery_.reset();
+  SynchronousMeshDeliveryRegistered_ = false;
+  SynchronousMeshDeliveryCancelled_ = false;
+}
+
+int UChunkMeshCache::DrainSynchronousMeshDelivery(const UBlockWorld &world,
+                                                  UBlockRegistry &registry)
+{
+  if (!SynchronousMeshDelivery_ || SynchronousMeshDeliveryApplying_)
+    return 0;
+  auto &result = *SynchronousMeshDelivery_;
+  const auto coord = result.coord;
+  const auto *chunk = world.GetChunkManager().GetChunk(coord);
+  if (!chunk)
+  {
+    if (SynchronousMeshDeliveryRegistered_)
+      ActiveMeshSourceRevision.erase(coord);
+    ClearSynchronousMeshDelivery();
+    return 0;
+  }
+  if (!MeshCaptureOwnerStillCurrent(world, result.sourceWorldEpoch,
+                                    result.sourceCaptureGeneration,
+                                    result.lightInputs) ||
+      result.sourceRevision != MeshRevisions.Current(coord))
+  {
+    if (TryTransferMeshRetryToDirty(world, coord))
+      ClearSynchronousMeshDelivery();
+    return 0;
+  }
+  if (!SynchronousMeshDeliveryRegistered_)
+  {
+    try
+    {
+      auto &demand = GetRenderDemandStore();
+      demand.NoteDemand(coord, result.sourceRevision, chunk->GetLightFieldRevision(),
+                        0, 0.0, result.sourceWorldEpoch, chunk->GetIncarnation());
+      if (world.HasCompleteLightSamplingCalculation(coord, result.InputCatalog))
+        demand.NoteLightCalculationSettled(
+            coord, result.sourceWorldEpoch, chunk->GetIncarnation(),
+            chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
+      ActiveMeshSourceRevision.insert_or_assign(coord, result.sourceRevision);
+    }
+    catch (const std::bad_alloc &)
+    {
+      LastApplyWasRetainedPrior_ = true;
+      return 0;
+    }
+    SynchronousMeshDeliveryRegistered_ = true;
+  }
+  bool refused = false;
+  const auto before = GetPublishCount(coord);
+  SynchronousMeshDeliveryApplying_ = true;
+  try
+  {
+    ApplyMeshResult(world, registry, std::move(result), &refused);
+  }
+  catch (...)
+  {
+    SynchronousMeshDeliveryApplying_ = false;
+    if (SynchronousMeshDeliveryCancelled_)
+      ClearSynchronousMeshDelivery();
+    throw;
+  }
+  SynchronousMeshDeliveryApplying_ = false;
+  if (!refused || SynchronousMeshDeliveryCancelled_)
+    ClearSynchronousMeshDelivery();
+  else
+    LastApplyWasRetainedPrior_ = true;
+  return GetPublishCount(coord) != before;
+}
+
 void UChunkMeshCache::DropReturnedMeshResult(glm::ivec3 coord)
 {
+  if (SynchronousMeshDelivery_ && SynchronousMeshDelivery_->coord == coord)
+    ClearSynchronousMeshDelivery();
   ReturnedMeshResults_.erase(std::remove_if(ReturnedMeshResults_.begin(),
       ReturnedMeshResults_.end(), [&](const auto &result)
       {
@@ -13948,6 +14108,7 @@ void UChunkMeshCache::DropReturnedMeshResult(glm::ivec3 coord)
 void UChunkMeshCache::ClearReturnedMeshResults(JobTerminalReason reason)
 {
   ++MeshDeliveryReset_;
+  ClearSynchronousMeshDelivery();
   for (const auto &result : ReturnedMeshResults_)
     if (result.jobId)
       UJobStageTrace::NoteTerminal(result.stageTrace, JobStage::Cancelled, reason);
@@ -13956,6 +14117,12 @@ void UChunkMeshCache::ClearReturnedMeshResults(JobTerminalReason reason)
 
 void UChunkMeshCache::RequeueReturnedMeshResults()
 {
+  if (SynchronousMeshDelivery_)
+  {
+    const auto coord = SynchronousMeshDelivery_->coord;
+    Dirty.MarkDirtyPriority(coord);
+    ActiveMeshSourceRevision.erase(coord);
+  }
   for (const auto &result : ReturnedMeshResults_)
     Dirty.MarkDirtyPriority(result.coord);
   for (const auto &result : ReturnedMeshResults_)
@@ -14018,6 +14185,8 @@ void UChunkMeshCache::DrainAsyncMeshResults(UBlockWorld &world,
                                             int max_per_frame)
 {
   ConfigureCapturePolicy(world);
+  if (max_per_frame > 0)
+    DrainSynchronousMeshDelivery(world, registry);
   if (!Render.AsyncMeshing || !Render.GreedyMeshing || !AsyncBuilder)
   {
     return;
@@ -14048,6 +14217,15 @@ void UChunkMeshCache::RebuildChunkImmediate(const UBlockWorld &world,
                                             glm::ivec3 chunkCoord)
 {
   const auto t0 = std::chrono::high_resolution_clock::now();
+  if (SynchronousMeshDelivery_ &&
+      (SynchronousMeshDeliveryApplying_ || SynchronousMeshDelivery_->coord != chunkCoord))
+  {
+    // An explicit edit must invalidate even a same-coordinate delivery that
+    // is currently returning from a binding callback.
+    InvalidateInFlightMeshBuild(chunkCoord);
+    Dirty.MarkDirtyPriority(chunkCoord);
+    return;
+  }
   // Break flicker: late ApplyMeshResult of a pre-edit async snapshot must not
   // overwrite this Immediate mesh. Same revision invalidate as
   // MarkDirtyPriority.
@@ -14146,6 +14324,9 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
       LastApplyWasRetainedPrior_ = true;
       return;
     }
+    std::unique_ptr<MeshBuildResult> synchronous_result;
+    if (physical_publication)
+      synchronous_result = std::make_unique<MeshBuildResult>();
     const auto quads = MesherBackend && !CpuMeshRecovery.count(chunkCoord)
                            ? MesherBackend->BuildChunkMesh(sync_snap, registry,
                                                            sync_catalog.get())
@@ -14179,7 +14360,7 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
     }
     if (physical_publication)
     {
-      MeshBuildResult result;
+      auto &result = *synchronous_result;
       result.coord = chunkCoord;
       result.sourceRevision = sync_rev;
       result.sourceWorldEpoch = sync_epoch;
@@ -14197,17 +14378,8 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
       result.batches = std::move(new_batches);
       CollectCrossInstancesFromSnapshot(sync_snap, registry, sync_catalog.get(),
                                         result.crossCenters);
-      auto &demand = GetRenderDemandStore();
-      demand.NoteDemand(chunkCoord, sync_rev, chunk->GetLightFieldRevision(), 0,
-                        0.0, sync_epoch, chunk->GetIncarnation());
-      // A synchronous cache has its own publication epoch. Adopt settlement
-      // only from the world's actual current calculation certificate.
-      if (world.HasCompleteLightSamplingCalculation(chunkCoord, sync_catalog))
-        demand.NoteLightCalculationSettled(
-            chunkCoord, sync_epoch, chunk->GetIncarnation(),
-            chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
-      ActiveMeshSourceRevision[chunkCoord] = sync_rev;
-      ApplyMeshResult(world, registry, std::move(result));
+      SynchronousMeshDelivery_ = std::move(synchronous_result);
+      DrainSynchronousMeshDelivery(world, registry);
       return;
     }
     const bool defer_until_lit = ShouldDeferBakedMeshUntilLit(chunkCoord);
