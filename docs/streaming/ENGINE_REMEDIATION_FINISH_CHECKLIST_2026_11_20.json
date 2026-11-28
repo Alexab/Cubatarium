@@ -212,7 +212,7 @@
       "done": "Каждый эффект проверен собственным эталоном; opaque depth не заменяет wet/transparent доказательства.",
       "parallel_checkpoint": {
         "branch": "codex/s6-independent-reference",
-        "commit": "7545fd62b",
+        "commit": "f3c855d2f",
         "fixture_commit": "56c667036",
         "oracle_commit": "dfd6162d9",
         "evidence": "В отдельном рабочем дереве прошли 63 офлайн-проверки Python. Подготовлена сцена World_261 с двумя видимыми прозрачными слоями и третьим за непрозрачным полом. Проверены контрольные суммы секций, ресурс-пака и конфигурации.",
@@ -1026,6 +1026,50 @@
             "Same-paint post-water read framebuffer, read buffer, pixel pack and GL error receipt alongside the existing RGB sample. One intermediate after-west sample can distinguish source/store stage deviations.",
             "Any source arithmetic or texture-coordinate precision bound required to choose an independent acceptance tolerance. The observed one-byte maximum is an observation."
           ]
+        },
+        "surface_color_layers_r18_checkpoint": {
+          "commit": "f3c855d2f",
+          "native_release": "2f2d2076741b185a1ff5c3c82f79c965857057f7",
+          "status": "PASS_SCOPED_RGB8",
+          "scope": "Проверены чтение и запись одного пикселя на двух водных подачах. Побайтовое совпадение на промежуточном и финальном RGB8 во всех 17 кадрах с подтверждённой геометрией. Во всех 34 подачах наблюдался включённый GL_DITHER.",
+          "verified_paints": 17,
+          "dither_distribution": [
+            {
+              "west": true,
+              "top": true,
+              "frames": 17
+            }
+          ],
+          "negative_control_distinct_frames": {
+            "omit_west": 17,
+            "omit_top": 17,
+            "duplicate_top": 17
+          },
+          "older_two_fragment_model": "FAIL",
+          "general_flight_smoke": "FAIL",
+          "tolerance": null,
+          "separation_of_shader_source_and_storage": "UNTESTED",
+          "independent_final_acceptance": "UNTESTED",
+          "record": {
+            "path": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_COLOR_LAYERS_R18_2026_11_29.json",
+            "sha256": "85e2261cf237bceb27c5cec0c3e396e6f2e6fb39366a7662d3cf214102009cbd"
+          },
+          "geometry": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r18-color-layers/scoped-water-single-winding-r18.json",
+            "sha256": "78c3812830b9f491ed47cb0834210751806fc86ca416525521c89d616f59ad7f"
+          },
+          "color_layers": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r18-color-layers/scoped-water-color-layers-r18-verified.json",
+            "sha256": "369be6b7f1c9cf1211f8c851abb25e637cd8c010a243dd55f45e70eba2a10a5c"
+          },
+          "archived_initial_reducer_attempt": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r18-color-layers/scoped-water-color-layers-r18.json",
+            "sha256": "107623f47900ea01278671a61cecca40126c037edfb94da230a2a2e629ef67ea"
+          },
+          "archived_identity_only_reducer_attempt": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r18-color-layers/scoped-water-color-layers-r18-identity-only-reducer.json",
+            "sha256": "bb0406204284b527b03f74a3626c6fcc207b3411cdb4694c00a6ac6d166e83ad"
+          }
         },
         "remaining": "Проверить итоговый RGB самой водной поверхности по независимому эталону. Подтвердить отправку для MDI и GPU Full, GLES, исходный wet_far и трёхмерную длину пути в воде. Повторить карман, переход и прямую отправку на общем Release-дереве после интеграции."
       }
