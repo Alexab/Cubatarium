@@ -409,6 +409,7 @@ void UChunkManager::RemoveChunk(glm::ivec3 chunkCoord)
                       it->second->GetIncarnation(), this);
   NoteInputMutation();
   std::unique_ptr<UChunk> chunk = std::move(it->second);
+  chunk->MeshAdmission.Unlink();
   chunk->ClearLightCalculationProofs();
   Chunks.erase(it);
   NoteTerrainSliceRemoved(chunkCoord);

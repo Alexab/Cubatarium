@@ -21,6 +21,7 @@ UChunk &UChunk::operator=(const UChunk &other)
   if (this == &other)
     return *this;
   const bool managed = static_cast<bool>(InputRevision.clock);
+  MeshAdmission.Unlink();
   InputRevision.NoteGeometryMutation();
   if (!managed)
     Coord = other.Coord;
@@ -42,6 +43,7 @@ UChunk &UChunk::operator=(const UChunk &other)
 
 void UChunk::ResetForReuse(glm::ivec3 chunkCoord)
 {
+  MeshAdmission.Unlink();
   InputRevision.NoteGeometryMutation();
   *Light.field = SectionLightField{};
   Coord = chunkCoord;

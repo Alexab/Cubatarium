@@ -1,0 +1,294 @@
+{
+  "build": {
+    "path": "build/desktop-msvc/s4-cold-mesh-admission-verified/provenance.json",
+    "sha256": "8007e8902da8dddc997b45e089802fb341b0c93dafb5d759ef498c77737c4af3"
+  },
+  "completed_packages": 23,
+  "date": "2026-11-28",
+  "executable_sha256": "41e7cdbe81d5b1a774b439a9e44f1958b9d91cf95a037db9052f858a59375f12",
+  "fixed": {
+    "controls": {
+      "chunk_inline_bytes": 12472,
+      "linked": 4,
+      "published": 2,
+      "refusals": 12,
+      "requested_peak": 0,
+      "retired": 2
+    },
+    "fixture": {
+      "path": "build/desktop-msvc/s4-cold-mesh-admission-verified/fixture.log",
+      "sha256": "1b47c89859b645c1b84fb671d81f833bd46732a7212bef162ec6e2c6cb92f7f4"
+    },
+    "scope": "Cold stable-policy physical CPU rebuild. A resident link retains each exact coordinate repeatedly without backing allocation. The normal scheduler admits two surviving sections within its budget. Cache eviction and same-coordinate resident recycling retire the other two. Both cache and world destruction orders unlink the borrowed section.",
+    "source_composition": {
+      "added_inline_bytes_per_chunk": 32,
+      "current_inline_section_bytes": 12472,
+      "inline_cache_root_size": 32,
+      "link_count_bound": "At most one link per resident UChunk. Recycled and copied chunks hold the inline storage and start unlinked.",
+      "original_inline_section_bytes": 12440,
+      "pending_work_cost": "Each consumer visits up to its existing mesh budget and stops at the first refused admission. Coordinate queries outside a world lookup and explicit cache eviction can traverse the current links.",
+      "proof": [
+        {
+          "path": "build/desktop-msvc/s4-sync-build-refusal-verified-r4/flat/terrain-save-probe/report.json",
+          "sha256": "f40351a5e36381d9012de5a0b59b1db1d2cf33a9958f19d3f6cb0da6aaa9160c"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cold-mesh-admission-verified/flat/terrain-save-probe/report.json",
+          "sha256": "7633c674ce0dad054402da7aefaad85e4ec5d6fbcdc04d80ed9c7e8f5d75b00c"
+        }
+      ],
+      "runtime_consumers": [
+        "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+        "src/World/Core/World.cpp"
+      ]
+    },
+    "status": "PASS"
+  },
+  "native": {
+    "flat": {
+      "artifacts": [
+        {
+          "path": "build/desktop-msvc/s4-cold-mesh-admission-verified/flat/smoke-verdict.json",
+          "sha256": "9172a2d9cc9e4d3a87ffc25b177ed3e06784636f9380359e0a6e158fe5458e62"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cold-mesh-admission-verified/flat/scoped-profile.json",
+          "sha256": "a5e51d57697f839c35ec74b3aa76adf5bf25875970bcfd2199f8800033c6eb2f"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cold-mesh-admission-verified/flat/desktop-normal-shutdown.json",
+          "sha256": "ec8c8538cb756530b711fbe9fb5b6004a31bb9cb7dc58549e9105206e62ce400"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cold-mesh-admission-verified/flat/flight_sim_report.json",
+          "sha256": "b7181e9a0a2ae4f66ad962d521e18e41552e71888a826d6caefd220a2569fbb0"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cold-mesh-admission-verified/flat/terrain-save-probe/report.json",
+          "sha256": "7633c674ce0dad054402da7aefaad85e4ec5d6fbcdc04d80ed9c7e8f5d75b00c"
+        }
+      ],
+      "components": {
+        "build_provenance": "PASS",
+        "generation_shutdown": "PASS",
+        "normal_shutdown": "PASS",
+        "runtime": "PASS",
+        "startup": "PASS"
+      },
+      "other_required_components": {
+        "inspection": "UNTESTED",
+        "performance": "UNTESTED",
+        "route": "UNTESTED",
+        "save_error_ui": "UNTESTED",
+        "terrain_save_failure": "UNTESTED",
+        "visual": "UNTESTED"
+      },
+      "runtime_observations": {
+        "relocations_after_start": 0
+      },
+      "summary": {
+        "aggregate": "UNTESTED",
+        "checked": [
+          "runtime",
+          "build_provenance",
+          "startup",
+          "normal_shutdown",
+          "generation_shutdown"
+        ],
+        "config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+        "runner_exit": 2
+      }
+    },
+    "frontier": {
+      "artifacts": [
+        {
+          "path": "build/desktop-msvc/s4-cold-mesh-admission-verified/frontier/smoke-verdict.json",
+          "sha256": "285423d5ed3e1de01c2d4a0fa7c5cfb41c48aa8ac60e6c07e9bc30261fd3e9fa"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cold-mesh-admission-verified/frontier/scoped-profile.json",
+          "sha256": "58cf44f6e0fda8987c9d7bdd8a489ea97719114cac58fe77abac1eea8ae161ca"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cold-mesh-admission-verified/frontier/desktop-normal-shutdown.json",
+          "sha256": "3ce578afda3230b45b83830471d96ce4d68256d717a6ed5d2ea03c4c301fa5c1"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cold-mesh-admission-verified/frontier/flight_sim_report.json",
+          "sha256": "8610b054e5a80ee9a7843552de0a9442c28789be5f542e253e91de18f32e303b"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cold-mesh-admission-verified/frontier/diagnostic_bot.jsonl",
+          "sha256": "41d737857bf3e92b394fc2565d77a8bc832b495f21c7cb7f8f87840317a253c4"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cold-mesh-admission-verified/frontier/ordered-route-path-evidence.json",
+          "sha256": "a78f1c6175c0bdc382222cc87d8d5fa3db2a01b84c5aebf0379d63233da8ba93"
+        }
+      ],
+      "components": {
+        "build_provenance": "PASS",
+        "inspection": "PASS",
+        "normal_shutdown": "PASS",
+        "route": "PASS",
+        "route_path": "PASS",
+        "runtime": "PASS",
+        "startup": "PASS"
+      },
+      "other_required_components": {
+        "performance": "UNTESTED",
+        "visual": "UNTESTED"
+      },
+      "runtime_observations": {
+        "external_position_assignments_after_start": 0,
+        "relocations_after_start": 0,
+        "rider_carry_position_assignments_after_start": 0,
+        "route_trace_samples": 386
+      },
+      "summary": {
+        "aggregate": "UNTESTED",
+        "captures": 24,
+        "checked": [
+          "runtime",
+          "build_provenance",
+          "startup",
+          "normal_shutdown",
+          "route",
+          "inspection",
+          "route_path"
+        ],
+        "config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+        "route": 19,
+        "runner_exit": 2
+      }
+    },
+    "synchronous": {
+      "artifacts": [
+        {
+          "path": "build/desktop-msvc/s4-cold-mesh-admission-verified/synchronous/smoke-verdict.json",
+          "sha256": "2c07695a630b1f15c7bea4f095b2b4a78c1ad8b18c27aed4c16e4b37da5f0e83"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cold-mesh-admission-verified/synchronous/scoped-profile.json",
+          "sha256": "382f4015b927ad07b09cf530d90234b99452981b7074872e5b1c5b44d5cd0922"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cold-mesh-admission-verified/synchronous/desktop-normal-shutdown.json",
+          "sha256": "a561d84e5c67b44107d07e1d7a7f2110c1ed42889068494947c283c8037a7bb9"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cold-mesh-admission-verified/synchronous/flight_sim_report.json",
+          "sha256": "497d1391dd1f2d73ab43c9b4a93269b296dcc07bdbf7ce4a7209d426971e685d"
+        },
+        {
+          "path": "build/desktop-msvc/s4-cold-mesh-admission-verified/synchronous/movement_diagnostics.json",
+          "sha256": "ae12431e42c575e0dc93ceebf47d58dd08b4466c7620097d5c5cad8d8f43aa05"
+        }
+      ],
+      "components": {
+        "build_provenance": "PASS",
+        "normal_shutdown": "PASS",
+        "runtime": "PASS",
+        "startup": "PASS",
+        "synchronous_meshing": "PASS"
+      },
+      "other_required_components": {
+        "inspection": "UNTESTED",
+        "performance": "UNTESTED",
+        "route": "UNTESTED",
+        "visual": "UNTESTED"
+      },
+      "runtime_observations": {
+        "async_samples": 0,
+        "relocations_after_start": 0,
+        "synchronous_samples": 742
+      },
+      "summary": {
+        "aggregate": "UNTESTED",
+        "checked": [
+          "runtime",
+          "build_provenance",
+          "startup",
+          "normal_shutdown",
+          "synchronous_meshing"
+        ],
+        "config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+        "runner_exit": 2
+      }
+    }
+  },
+  "negative_control": {
+    "artifact": {
+      "path": "build/desktop-msvc/s4-cold-mesh-admission-baseline/fixture.log",
+      "sha256": "271bc7bc89b9804e8533b512badfba4032d52d711df795862a2f3f7b6ff4452d"
+    },
+    "command": [
+      "decor_mesh_integration_test.exe",
+      "--cold-sync-mesh-admission-refusal"
+    ],
+    "process_exit": 1,
+    "result": "The exception escapes before the first Dirty ticket can become the owner.",
+    "source": "a3161bbc7 engine with cold admission fixture",
+    "status": "FAIL"
+  },
+  "package_status": "OPEN",
+  "release_test_executable": {
+    "path": "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+    "sha256": "394b3b7ecd27ee15fd8d6b0e0a6cc3ee72b819375ba28ccf32863b25a1e8114f"
+  },
+  "remaining": [
+    "Capture policy change and remaining dependency transitions require their own allocation refusal controls.",
+    "Verify pre-completion, commit and retirement for baked and legacy rebuilds.",
+    "Finish the full independent visual, backend, performance, process-memory and native matrix."
+  ],
+  "schema": "s4.02.q01.l3.cold-synchronous-cpu-admission.v1",
+  "selected_release_test_logs": {
+    "cpu": {
+      "path": "build/desktop-msvc/s4-cold-mesh-admission-verified/cpu-ctest.log",
+      "sha256": "1ea5a8d1ec44003d7d69fe93502f8c1a71dec2f0ef8eadf51c5f2851d7181bbd"
+    },
+    "gl": {
+      "path": "build/desktop-msvc/s4-cold-mesh-admission-verified/gl-ctest.log",
+      "sha256": "b2854d00457aec854ad977b6f4087468333f3a9fe8d40f21e7d53cc2b9386692"
+    }
+  },
+  "selected_release_tests": {
+    "cpu": [
+      "position_assignment_audit_test",
+      "mesh_reconcile_snapshot_test",
+      "rider_carry_test",
+      "section_light_field_ownership_test",
+      "async_relight_lifecycle_test",
+      "mesh_worker_overflow_refusal_test",
+      "mesh_dirty_handoff_test",
+      "stale_mesh_dirty_handoff_test",
+      "catalog_publication_roots_test",
+      "catalog_mesh_queue_owners_test",
+      "allocator_owner_source_test",
+      "allocator_owner_census_test",
+      "movement_integration_test",
+      "completed_job_queue_test",
+      "fluid_chunk_io_test",
+      "normal_shutdown_test",
+      "decor_mesh_integration_test",
+      "relight_result_install_test",
+      "chunk_mesh_revision_test",
+      "terrain_mesh_dirty_seam_test",
+      "locomotion_state_derive_test",
+      "creature_movement_diag_test",
+      "movement_chunk_boundary_test",
+      "mesh_schedule_retry_test"
+    ],
+    "gl": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test"
+    ]
+  },
+  "source_base_sha": "a3161bbc7d9a7f37128f73704a6888af8eae831f",
+  "source_sha256": "bc1649e2016ba58d10127a84c509d1626b66159f915cd81df41e5f875698721b",
+  "status": "PASS",
+  "total_packages": 42,
+  "whole_runtime_memory_complete": false,
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75"
+}

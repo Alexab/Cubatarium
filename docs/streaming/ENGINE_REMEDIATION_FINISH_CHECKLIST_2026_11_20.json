@@ -212,7 +212,7 @@
       "done": "Каждый эффект проверен собственным эталоном; opaque depth не заменяет wet/transparent доказательства.",
       "parallel_checkpoint": {
         "branch": "codex/s6-independent-reference",
-        "commit": "a763c5181",
+        "commit": "1a84a340c",
         "fixture_commit": "56c667036",
         "oracle_commit": "dfd6162d9",
         "evidence": "В отдельном рабочем дереве прошли 63 офлайн-проверки Python. Подготовлена сцена World_261 с двумя видимыми прозрачными слоями и третьим за непрозрачным полом. Проверены контрольные суммы секций, ресурс-пака и конфигурации.",
@@ -293,7 +293,30 @@
             "integration and retest on current main"
           ]
         },
-        "remaining": "Проверить исходный wet_far, поверхность воды и GPU Full по независимым нативным эталонам. Подтвердить трёхмерную длину пути в воде и GLES. Повторить контроль кармана на общем Release-дереве после интеграции."
+        "surface_native_checkpoint": {
+          "commit": "c6cd861cc",
+          "native_release": "219ba871c1517fb7e8bc90f058ddcc2f483a00e6",
+          "transition": "PASS",
+          "verified_inspection_pngs": 57,
+          "wet_surface_rgb_change_frames": 23,
+          "dry_surface_unchanged_rgb_frames": 29,
+          "initial_floor_rgb_frames": 24,
+          "same_frame_fluid_submission": "UNTESTED",
+          "independent_surface_final_rgb": "UNTESTED",
+          "general_flight_smoke": "FAIL",
+          "artifact": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261128-r2/scoped-water-surface-native-r2-219ba871c.json",
+          "artifact_sha256": "9313f4b466a8b11c4d630dad3f2ab51b65bce641a37f8bc2f1b88425a6286e41",
+          "short_run_control": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261128-r1/scoped-water-surface-native-r1-219ba871c.json",
+          "short_run_control_sha256": "38689ecf5faa1eb691a9e9a103ca20a7d44b255d6db6d098b3b0e82da1706594"
+        },
+        "surface_gl_preflight": {
+          "commit": "1a84a340c",
+          "offline_tests": 11,
+          "native_status": "UNTESTED",
+          "artifact": "build/parallel-s6-reference/build/desktop-msvc/s6-fluid-pixel-submit-offline-20261128/pixel-bound-fluid-submission-1a84a340c.json",
+          "artifact_sha256": "941dc57ebd4867ae55769a2166b2ccf50904ba23b666f770b6e7270795be4e33"
+        },
+        "remaining": "Проверить отправку мокрой грани в том же GL-кадре и итоговый RGB самой поверхности по независимому эталону. Проверить исходный wet_far, GPU Full, GLES и трёхмерную длину пути в воде. Повторить карман и переход на общем Release-дереве после интеграции."
       }
     },
     {
@@ -340,7 +363,7 @@
     }
   ],
   "progress_checkpoint": "S4.01 COMPLETE: actual section proof ownership, derived scheduling/completion, retained GPU versus current CPU/GPU/Flat publication and AIR/Cross retirement. Current Release Full20/20, Flat1/1, policy2/2 PASS. Parent S4 and full S0..S6 remain OPEN.",
-  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Передача CPU- и packed-мешей из GeometryAwaitingLight сохраняет исходный результат после четырёх отказов. В управляемом полёте устранён перенос камеры опорой на существо, а ходьба сохраняет его. Принятая задача синхронного CPU-меша сохраняется до готовности результата при отказе выделения памяти. Проверить первый вход до появления записи Dirty, а также baked и legacy пути при отказе и оставшиеся ограничения S4.02. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов.",
+  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Передача CPU- и packed-мешей из GeometryAwaitingLight сохраняет исходный результат после четырёх отказов. В управляемом полёте устранён перенос камеры опорой на существо, а ходьба сохраняет его. Принятая задача синхронного CPU-меша сохраняется до готовности результата при отказе выделения памяти. Первичный запрос физического синхронного меша удерживается при отказе до появления записи Dirty. Проверить baked и legacy до и во время публикации, затем переходы политики захвата при отказе и остальные ограничения S4.02. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json"
 }

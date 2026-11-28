@@ -460,7 +460,8 @@ int UChunkMeshCache::SyncRebuildVisibleMissing(UBlockWorld &world,
         {
           return;
         }
-        if (IsGeometryAwaitingLight(coord) ||
+        if (chunk.MeshAdmission.owner == &DeferredSynchronousMeshes ||
+            IsGeometryAwaitingLight(coord) ||
             (AsyncBuilder && AsyncBuilder->IsInFlight(coord)))
         {
           return;
@@ -637,6 +638,7 @@ void UChunkMeshCache::MarkAllDirty()
   ClearPublishedLightRefresh(false);
   ClearReturnedMeshResults(JobTerminalReason::SubmissionEpochChanged);
   ClearGeometryAwaitingLight(JobTerminalReason::SubmissionEpochChanged);
+  DeferredSynchronousMeshes.Clear();
   Dirty.Clear();
   RemeshDeferredRing_.clear();
   RemeshDeferredSet_.clear();
@@ -701,7 +703,8 @@ void UChunkMeshCache::RebuildAll(UBlockWorld &world, UBlockRegistry &registry)
 
 bool UChunkMeshCache::HasPendingAsyncMeshWork() const
 {
-  if ((GpuDelivery_ && GpuDelivery_->waiting) ||
+  if (!DeferredSynchronousMeshes.Empty() ||
+      (GpuDelivery_ && GpuDelivery_->waiting) ||
       !ReturnedMeshResults_.empty() || SynchronousMeshDelivery_ ||
       !GeometryAwaitingLight_.empty() ||
       !PublishedLightRefreshPending_.empty())
@@ -835,6 +838,7 @@ void UChunkMeshCache::CancelAsyncMeshWork()
   ClearPublishedLightRefresh(false);
   ClearReturnedMeshResults(JobTerminalReason::SubmissionEpochChanged);
   ClearGeometryAwaitingLight(JobTerminalReason::SubmissionEpochChanged);
+  DeferredSynchronousMeshes.Clear();
   Dirty.Clear();
   ActiveMeshSourceRevision.clear();
   RemeshAfterApply.clear();
@@ -2095,7 +2099,13 @@ bool UChunkMeshCache::FindNearestDarkFaceNear(
 
 bool UChunkMeshCache::IsChunkMeshDirty(glm::ivec3 chunk_coord) const
 {
-  return Dirty.Contains(chunk_coord);
+  if (Dirty.Contains(chunk_coord))
+    return true;
+  const auto &root = DeferredSynchronousMeshes;
+  for (auto *link = root.next; link != &root; link = link->next)
+    if (link->chunk->GetCoord() == chunk_coord)
+      return true;
+  return false;
 }
 
 uint8_t UChunkMeshCache::GetDirtyQueueTrace(glm::ivec3 chunk_coord,
@@ -5393,6 +5403,7 @@ const UGpuMeshPipeline *UChunkMeshCache::GetGpuMeshPipeline() const
 
 void UChunkMeshCache::RemoveChunk(glm::ivec3 chunkCoord)
 {
+  DropDeferredSynchronousMeshes(chunkCoord, chunkCoord.y);
   DropPublishedLightRefresh(chunkCoord);
   DropGeometryAwaitingLight(chunkCoord);
   DropReturnedMeshResult(chunkCoord);
@@ -5462,6 +5473,7 @@ void UChunkMeshCache::RemoveColumn(glm::ivec3 ground_coord, int min_cy,
   {
     ground_coord.y = 0;
   }
+  DropDeferredSynchronousMeshes({ground_coord.x, min_cy, ground_coord.z}, max_cy);
   for (int cy = min_cy; cy <= max_cy; ++cy)
   {
     const glm::ivec3 slice(ground_coord.x, cy, ground_coord.z);
@@ -9571,6 +9583,16 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
     CaptureStore.Invalidate(result.coord);
     note_terminal(JobTerminalReason::PublicationRejected);
   };
+  if (!DeferredSynchronousMeshes.Empty())
+  {
+    const auto *chunk = world.GetChunkManager().GetChunk(result.coord);
+    if (chunk && chunk->MeshAdmission.owner == &DeferredSynchronousMeshes)
+    {
+      LastApplyWasRetainedPrior_ = true;
+      note_terminal(JobTerminalReason::SupersededByNewerRevision);
+      return;
+    }
+  }
   if ((awaiting_light && ApplyingAwaitingLight_->cancelled) ||
       !MeshCaptureOwnerStillCurrent(world, result.sourceWorldEpoch,
                                     result.sourceCaptureGeneration,
@@ -10856,6 +10878,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
     double max_sync_ms, bool skip_gpu_consume)
 {
   ConfigureCapturePolicy(world);
+  AdmitDeferredSynchronousMeshes(world, std::max(max_drain_per_frame, max_schedule_per_frame));
   const int synchronous_delivery_count = max_drain_per_frame > 0
       ? DrainSynchronousMeshDelivery(world, registry) : 0;
   Dirty.AdvanceScheduleFrame();
@@ -11852,6 +11875,12 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       const glm::ivec3 schedule_coord = *it;
       if (GeometryAwaitingLight_.count(schedule_coord))
         return std::next(it);
+      if (!DeferredSynchronousMeshes.Empty())
+      {
+        const auto *chunk = world.GetChunkManager().GetChunk(schedule_coord);
+        if (chunk && chunk->MeshAdmission.owner == &DeferredSynchronousMeshes)
+          return std::next(it);
+      }
       const bool trace_first_mesh =
           Dirty.IsFirstMesh(schedule_coord) && MeshFocusValid &&
           std::max(std::abs(schedule_coord.x - MeshFocusGroundChunk.x),
@@ -14294,6 +14323,7 @@ void UChunkMeshCache::DrainAsyncMeshResults(UBlockWorld &world,
                                             int max_per_frame)
 {
   ConfigureCapturePolicy(world);
+  AdmitDeferredSynchronousMeshes(world, max_per_frame);
   if (max_per_frame > 0)
     DrainSynchronousMeshDelivery(world, registry);
   if (!Render.AsyncMeshing || !Render.GreedyMeshing || !AsyncBuilder)
@@ -14331,7 +14361,11 @@ void UChunkMeshCache::RebuildChunkImmediate(const UBlockWorld &world,
   {
     // An explicit edit must invalidate even a same-coordinate delivery that
     // is currently returning from a binding callback.
-    Dirty.MarkDirtyPriority(chunkCoord);
+    if (const auto *chunk = world.GetChunkManager().GetChunk(chunkCoord))
+    {
+      if (!TryAdmitSynchronousMesh(*chunk, /*immediate=*/true, /*promote_priority=*/true))
+        return;
+    }
     InvalidateInFlightMeshBuild(chunkCoord);
     return;
   }
@@ -14379,14 +14413,97 @@ void UChunkMeshCache::RebuildChunkLegacy(
     }
   }
 }
+bool UChunkMeshCache::TryAdmitSynchronousMesh(const UChunk &chunk, bool immediate,
+                                            bool promote_priority)
+{
+  auto &link = chunk.MeshAdmission;
+  if (link.owner == &DeferredSynchronousMeshes)
+    return false;
+  const glm::ivec3 coord = chunk.GetCoord();
+  try
+  {
+    if (promote_priority || !Dirty.Contains(coord))
+      Dirty.MarkDirtyPriority(coord);
+    return true;
+  }
+  catch (const std::bad_alloc &)
+  {
+    if (Dirty.Contains(coord))
+      return true;
+    // Each live world has one renderer. Do not take an existing link away
+    // from a different cache using the same fixture world.
+    if (link.owner)
+      throw;
+    link.Append(DeferredSynchronousMeshes, chunk);
+    if (immediate)
+    {
+      try
+      {
+        // Retire any build with pre-edit inputs while the resident section
+        // keeps the replacement request.
+        InvalidateInFlightMeshBuild(coord);
+      }
+      catch (const std::bad_alloc &)
+      {
+        // A first source revision can be assigned after Dirty admits the work.
+      }
+    }
+    return false;
+  }
+}
+
+void UChunkMeshCache::AdmitDeferredSynchronousMeshes(const UBlockWorld &world, int budget)
+{
+  auto &root = DeferredSynchronousMeshes;
+  for (int n = 0; n < budget && !root.Empty(); ++n)
+  {
+    auto &link = *root.next;
+    const auto &chunk = *link.chunk;
+    const auto coord = chunk.GetCoord();
+    if (world.GetChunkManager().GetChunk(coord) != &chunk)
+    {
+      link.Unlink();
+      continue;
+    }
+    try
+    {
+      if (!Dirty.Contains(coord))
+        Dirty.MarkDirtyPriority(coord);
+    }
+    catch (const std::bad_alloc &)
+    {
+      link.Append(root, chunk);
+      break;
+    }
+    link.Unlink();
+  }
+}
+
+void UChunkMeshCache::DropDeferredSynchronousMeshes(glm::ivec3 first, int max_y)
+{
+  auto &root = DeferredSynchronousMeshes;
+  for (auto *link = root.next; link != &root;)
+  {
+    auto *next = link->next;
+    const auto coord = link->chunk->GetCoord();
+    if (coord.x == first.x && coord.z == first.z && first.y <= coord.y && coord.y <= max_y)
+      link->Unlink();
+    link = next;
+  }
+}
+
 bool UChunkMeshCache::TryRebuildSynchronousChunk(const UBlockWorld &world,
                                                UBlockRegistry &registry,
                                                glm::ivec3 coord, bool immediate)
 {
   ConfigureCapturePolicy(world);
   const bool physical = CaptureStore.LightInputsPolicy() == MeshLightInputs::PhysicalField;
-  if (physical && world.GetChunkManager().HasChunk(coord) && !Dirty.Contains(coord))
-    Dirty.MarkDirtyPriority(coord);
+  if (physical)
+  {
+    const auto *chunk = world.GetChunkManager().GetChunk(coord);
+    if (chunk && !TryAdmitSynchronousMesh(*chunk, immediate))
+      return false;
+  }
 
   try
   {

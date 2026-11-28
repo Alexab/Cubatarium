@@ -1565,6 +1565,10 @@ private:
                               MeshRebuildTickStats &stats);
   bool TryRebuildSynchronousChunk(const UBlockWorld &world, UBlockRegistry &registry,
                                   glm::ivec3 coord, bool immediate = false);
+  bool TryAdmitSynchronousMesh(const UChunk &chunk, bool immediate,
+                               bool promote_priority = false);
+  void AdmitDeferredSynchronousMeshes(const UBlockWorld &world, int budget);
+  void DropDeferredSynchronousMeshes(glm::ivec3 first, int max_y);
   void RebuildChunk(const UBlockWorld &world, UBlockRegistry &registry,
                     glm::ivec3 chunkCoord, bool physical_publication);
   int DrainSynchronousMeshDelivery(const UBlockWorld &world,
@@ -1669,6 +1673,7 @@ private:
   std::unordered_map<glm::ivec3, std::vector<FaceInstance>, IVec3Hash> Cache;
   std::unordered_map<glm::ivec3, ChunkGreedyMesh, IVec3Hash> GreedyCache;
   UChunkDirtySet Dirty;
+  UChunk::MeshAdmissionLink DeferredSynchronousMeshes;
   std::vector<FaceInstance> Instances;
   std::vector<GreedyBatchRef> GreedyOpaqueCutoutRefs;
   std::vector<GreedyBatchRef> GreedyTransparentRefs;

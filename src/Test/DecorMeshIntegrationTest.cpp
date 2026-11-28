@@ -7236,6 +7236,110 @@ static void TestSynchronousMeshBuildRefusal(
   }
 }
 
+static void TestColdSynchronousMeshAdmissionRefusal(
+    cutum::UBlockRegistry &registry,
+    const cutum::UBlockDefinitionStorage *definitions)
+{
+  using namespace cutum;
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  const std::array<glm::ivec3, 4> coords{{{2, 0, -3}, {6, 0, -3}, {10, 0, -3}, {14, 0, -3}}};
+  for (const auto coord : coords)
+  {
+    world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(4), kStone);
+    RelightJobSpec spec;
+    spec.min_world_y = world.GetVerticalProfile().MinY;
+    spec.max_world_y = world.GetVerticalProfile().MaxY;
+    const auto light = UChunkRelightSnapshot::CaptureSections(world, spec, {coord}).Compute(registry);
+    Expect(light.inputs_complete && light.chunks.size() == 1,
+           "cold admission fixture computes light for the resident section");
+    world.GetChunkManager().ReplaceComputedSectionLightVolume(coord, *light.chunks.front().padded_light, true, true);
+    Expect(world.RecordLightCalculation(light, registry.GetDefinitionsCatalogSnapshot()) == 1,
+           "cold admission fixture installs the light certificate");
+  }
+
+  CountingPhysicalMesher mesher;
+  auto settings = MakeFrustumMeshSettings();
+  settings.AsyncMeshing = false;
+  const auto configure = [&](UChunkMeshCache &target, UBlockWorld &terrain) {
+    target.SetRenderSettings(settings);
+    target.SetMesherBackend(&mesher);
+    target.SetPrepareRenderLightFn(
+        [](uint64_t epoch, const SectionGeometryRenderInputs &geometry,
+           const SectionRenderLightSnapshot &snapshot) {
+          return std::make_shared<TestRenderLightBinding>(epoch, geometry, snapshot);
+        });
+    target.DrainAsyncMeshResults(terrain, registry, 0);
+  };
+  UChunkMeshCache cache;
+  configure(cache, world);
+  Expect(cache.GetDirtyCount() == 0 && !cache.HasPendingDirty(),
+         "cold admission starts without a Dirty ticket");
+  observation::Counts requests;
+  {
+    const observation::Scope allocation(0);
+    for (const auto coord : coords)
+      cache.RebuildChunkImmediate(world, registry, coord);
+    cache.RebuildChunkImmediate(world, registry, coords.front());
+    for (int retry = 0; retry < 4; ++retry)
+      cache.DrainAsyncMeshResults(world, registry, 1);
+    requests = observation::Snapshot();
+  }
+  Expect(requests.refusals >= 8 && requests.live == 0 && requests.peak == 0 &&
+             cache.GetDirtyCount() == 0 && mesher.builds == 0,
+         "resident fallback accepts four cold sections without heap backing");
+  for (const auto coord : coords)
+    Expect(cache.IsChunkMeshDirty(coord) && cache.GetPublishCount(coord) == 0,
+           "each exact section remains pending during persistent refusal");
+
+  cache.RemoveColumn(coords[2], 0, 0);
+  const auto incarnation = world.GetChunkManager().GetChunk(coords[3])->GetIncarnation();
+  world.GetChunkManager().RemoveChunk(coords[3]);
+  world.SetBlock(coords[3] * CHUNK_SIZE + glm::ivec3(4), kStone);
+  Expect(world.GetChunkManager().GetChunk(coords[3])->GetIncarnation() != incarnation &&
+             !cache.IsChunkMeshDirty(coords[2]) && !cache.IsChunkMeshDirty(coords[3]),
+         "cache eviction and resident recycling retire the corresponding pending admission");
+
+  const auto first = cache.RebuildDirtyChunksWithStats(world, registry, 1, 1);
+  Expect(first.Completed == 1 && cache.GetPublishCount(coords[0]) == 1 &&
+             cache.GetPublishCount(coords[1]) == 0 && cache.HasPendingDirty(),
+         "the normal tick transfers and consumes only one admitted section per budget");
+  const auto second = cache.RebuildDirtyChunksWithStats(world, registry, 1, 1);
+  Expect(second.Completed == 1 && !cache.HasPendingDirty() && mesher.builds == 2 &&
+             cache.GetPublishCount(coords[0]) == 1 && cache.GetGreedyVertexCount(coords[0]) == 24 &&
+             cache.GetPublishCount(coords[1]) == 1 && cache.GetGreedyVertexCount(coords[1]) == 24 &&
+             cache.GetPublishCount(coords[2]) == 0 && cache.GetPublishCount(coords[3]) == 0,
+         "each retained section publishes once and the two retired sections never build");
+
+  // Either lifetime can end first. A borrowed link belongs to the live section
+  // and neither the world nor the cache owns the other object.
+  {
+    UChunkMeshCache temporary;
+    configure(temporary, world);
+    {
+      const observation::Scope allocation(0);
+      temporary.RebuildChunkImmediate(world, registry, coords[0]);
+    }
+    Expect(temporary.HasPendingDirty(), "the temporary cache owns an exact pending link");
+  }
+  UChunkMeshCache surviving;
+  {
+    UBlockWorld temporary;
+    temporary.SetBlock(coords[0] * CHUNK_SIZE + glm::ivec3(4), kStone);
+    configure(surviving, temporary);
+    {
+      const observation::Scope allocation(0);
+      surviving.RebuildChunkImmediate(temporary, registry, coords[0]);
+    }
+    Expect(surviving.HasPendingDirty(), "the temporary world owns the pending section");
+  }
+  Expect(!surviving.HasPendingDirty(), "world destruction unlinks its outstanding section");
+  std::cout << "cold_sync_admission refused=" << requests.refusals
+            << " requested_peak=" << requests.peak << " linked=4 published=" << mesher.builds
+            << " retired=2 chunk_inline_bytes=" << sizeof(UChunk) << '\n';
+}
+
 static void TestGeometryLightQueueCapacity(
     cutum::UBlockRegistry &registry,
     const cutum::UBlockDefinitionStorage *definitions)
@@ -10395,6 +10499,11 @@ int main(int argc, char **argv)
                                    argc == 3 ? std::optional<size_t>(std::stoull(argv[2])) : std::nullopt);
     return 0;
   }
+  if (argc == 2 && std::string_view(argv[1]) == "--cold-sync-mesh-admission-refusal")
+  {
+    TestColdSynchronousMeshAdmissionRefusal(registry, definitions.get());
+    return 0;
+  }
   if (argc == 3 && std::string_view(argv[1]) == "--mesh-overflow-allocation")
   {
     TestMeshWorkerOverflow(registry, definitions.get(), std::stoull(argv[2]), true, false);
@@ -10656,6 +10765,7 @@ int main(int argc, char **argv)
   TestReturnedMeshAdmissionRefusal(registry, definitions.get());
   TestSynchronousMeshDeliveryRefusal(registry, definitions.get());
   TestSynchronousMeshBuildRefusal(registry, definitions.get());
+  TestColdSynchronousMeshAdmissionRefusal(registry, definitions.get());
   TestGeometryLightQueueCapacity(registry, definitions.get());
   TestFirstComputedLightPublication(registry, definitions.get());
   TestCrossLightArtifactTransport(registry, definitions.get());

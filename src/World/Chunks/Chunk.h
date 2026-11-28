@@ -124,6 +124,51 @@ private:
   friend class AllocatorOwnerCensus;
   friend class UBlockWorld;
   friend class UChunkManager;
+  friend class UChunkMeshCache;
+
+  // Main-thread only. An allocation refusal can link this resident section to
+  // its mesh cache without creating a new ticket. Copies never copy a link.
+  struct MeshAdmissionLink
+  {
+    MeshAdmissionLink() = default;
+    MeshAdmissionLink(const MeshAdmissionLink &) noexcept {}
+    MeshAdmissionLink &operator=(const MeshAdmissionLink &) = delete;
+    ~MeshAdmissionLink() { Clear(); }
+
+    void Append(MeshAdmissionLink &root, const UChunk &section) noexcept
+    {
+      Unlink();
+      owner = &root;
+      chunk = &section;
+      next = &root;
+      prev = root.prev;
+      prev->next = this;
+      root.prev = this;
+    }
+    void Unlink() noexcept
+    {
+      if (!owner)
+        return;
+      prev->next = next;
+      next->prev = prev;
+      owner = nullptr;
+      chunk = nullptr;
+      prev = next = this;
+    }
+    void Clear() noexcept
+    {
+      Unlink();
+      while (next != this)
+        next->Unlink();
+    }
+    bool Empty() const noexcept { return next == this; }
+
+    MeshAdmissionLink *prev{this};
+    MeshAdmissionLink *next{this};
+    MeshAdmissionLink *owner{nullptr};
+    const UChunk *chunk{nullptr};
+  };
+  mutable MeshAdmissionLink MeshAdmission;
   /// Copies of voxel data do not acquire ownership of the source world's
   /// clock. Assignment preserves the destination binding and invalidates it.
   struct InputRevisionBinding
