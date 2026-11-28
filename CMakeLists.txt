@@ -2628,6 +2628,10 @@ add_test(NAME mesh_capture_allocation_refusal_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --capture-allocation-refusal)
 set_tests_properties(mesh_capture_allocation_refusal_test PROPERTIES
     LABELS "integration;streaming;memory" TIMEOUT 60)
+add_test(NAME mesh_worker_allocation_refusal_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --mesh-worker-allocation)
+set_tests_properties(mesh_worker_allocation_refusal_test PROPERTIES
+    LABELS "integration;streaming;memory" TIMEOUT 90)
 add_test(NAME published_light_refusal_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --published-light-refusal)
 set_tests_properties(published_light_refusal_test PROPERTIES

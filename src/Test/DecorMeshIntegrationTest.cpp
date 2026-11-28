@@ -208,6 +208,28 @@ struct ChunkMeshCaptureAdmissionTestAccess
     cache.ScheduledThisFrame_.clear();
     return true;
   }
+  static void GateOneCpuWorker(UChunkMeshCache &cache, catalog_queue_test::Gate &gate)
+  {
+    cache.AsyncBuilder = std::make_unique<UAsyncMeshBuilder>(1);
+    cache.AsyncBuilder->SetRenderDemandStore(cache.RenderDemandStore);
+    cache.EnsureAsyncBuilder();
+    MeshBuilderAdmissionTestAccess::BlockWorker(*cache.AsyncBuilder, gate);
+    gate.Wait();
+  }
+  static MeshEnqueueResult ScheduleCpu(UChunkMeshCache &cache,
+                                       ChunkMeshSnapshot snapshot,
+                                       UBlockRegistry &registry)
+  {
+    const auto coord = snapshot.coord;
+    const auto result = cache.TryScheduleCpuMesh(std::move(snapshot), registry, false);
+    if (result == MeshEnqueueResult::Accepted)
+      cache.Dirty.Erase(coord);
+    return result;
+  }
+  static bool HasFirstMeshWatch(const UChunkMeshCache &cache, glm::ivec3 coord)
+  {
+    return cache.FmDirtyGpuWatchAge_.count(coord) != 0;
+  }
   static void TrackSource(UChunkMeshCache &cache, glm::ivec3 coord,
                           uint64_t revision)
   {
@@ -5159,6 +5181,186 @@ static bool TestMeshAdmissionOwnerLifetime(
   }
   reset();
   return all;
+}
+
+static size_t TestMeshWorkerAllocationRefusal(
+    cutum::UBlockRegistry &registry,
+    const cutum::UBlockDefinitionStorage *definitions,
+    bool replace, size_t prefix, bool original = false)
+{
+  using namespace cutum;
+  const glm::ivec3 target(0), peer(3, 0, 0);
+  const auto predecessor = replace ? target : peer;
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  for (const auto coord : {target, peer})
+    world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(8), kStone);
+  auto &credits = UPipelineAdmission::Get();
+  const auto base_slots = credits.WorkSlotsInUse();
+  const auto base_bytes = credits.SnapshotPendingBytes();
+  const auto base_results = credits.ResultPendingBytes();
+  GatedPhysicalMesher mesher;
+  UAsyncMeshBuilder builder(1);
+  builder.SetMesher(&mesher);
+  const auto capture = [&](glm::ivec3 coord, uint64_t revision)
+  {
+    return ChunkMeshSnapshot::Capture(world, coord, revision, nullptr, nullptr,
+                                      MeshLightInputs::PhysicalField);
+  };
+  Expect(builder.EnqueueDetailed(capture(predecessor, 901), registry) ==
+             MeshEnqueueResult::Accepted && mesher.WaitEntered(),
+         "worker allocation fixture pins one real predecessor");
+  auto input = capture(target, 902);
+  auto outcome = MeshEnqueueResult::WorkerPoolRejected;
+  bool threw = false;
+  observation::Counts counts;
+  {
+    const observation::Scope observe(prefix);
+    try
+    {
+      outcome = builder.EnqueueDetailed(std::move(input), registry);
+    }
+    catch (const std::bad_alloc &)
+    {
+      threw = true;
+    }
+    counts = observation::Snapshot();
+  }
+  const auto held_slots = credits.WorkSlotsInUse() - base_slots;
+  const auto held_bytes = credits.SnapshotPendingBytes() - base_bytes;
+  const bool target_active = builder.IsInFlight(target);
+  mesher.Release();
+  Expect(builder.WaitIdleFor(std::chrono::seconds(5)) && !mesher.timed_out,
+         "worker fixture retires its gated tasks");
+  auto completed = builder.DrainCompleted(4);
+  const auto has_revision = [&](uint64_t revision)
+  {
+    return std::any_of(completed.begin(), completed.end(), [&](const auto &result)
+                       { return result.sourceRevision == revision; });
+  };
+  if (original)
+  {
+    Expect(threw && counts.refusals == 1, "initial allocation failure escapes submission");
+    if (prefix == 0)
+      Expect(held_slots == 2 && has_revision(901), "first failure leaks a work slot");
+    else if (prefix == 1)
+      Expect(held_bytes == 2 * sizeof(ChunkMeshSnapshot) && has_revision(901),
+             "second failure leaks a snapshot reservation");
+    else
+      Expect(!has_revision(901) && !has_revision(902) && target_active,
+             "failed closure construction replaces the live job without a successor");
+    std::cout << "mesh_worker_allocation_original prefix=" << prefix
+              << " threw=1 slots=" << held_slots << " snapshot_bytes=" << held_bytes
+              << " predecessor=" << has_revision(901) << '\n';
+    return counts.attempts;
+  }
+
+  const bool refused = prefix != SIZE_MAX;
+  Expect(!threw && outcome == (refused ? MeshEnqueueResult::AllocationRejected
+                                      : MeshEnqueueResult::Accepted) &&
+             (counts.refusals > 0) == refused && target_active == (!refused || replace) &&
+             held_slots == (refused ? 1u : 2u) &&
+             held_bytes == held_slots * sizeof(ChunkMeshSnapshot) &&
+             has_revision(901) == (refused || !replace) && has_revision(902) == !refused,
+         "failed admission preserves the predecessor or healthy admission installs its successor");
+  completed.clear();
+  Expect(credits.WorkSlotsInUse() == base_slots &&
+             credits.SnapshotPendingBytes() == base_bytes &&
+             credits.ResultPendingBytes() == base_results &&
+             !builder.IsInFlight(target),
+         "drained results release all admission backing");
+  if (!refused)
+  {
+    std::cout << "mesh_worker_allocation replace=" << replace
+              << " prefixes=" << counts.attempts << " peak=" << counts.peak << '\n';
+  }
+  return counts.attempts;
+}
+
+static size_t TestCacheWorkerAllocationRefusal(
+    cutum::UBlockRegistry &registry,
+    const cutum::UBlockDefinitionStorage *definitions, size_t prefix)
+{
+  using namespace cutum;
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetLightingConfigurationIdentity(static_cast<uint64_t>(LightingMode::Flat));
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  const glm::ivec3 root(0);
+  world.SetBlock({8, 8, 8}, kStone);
+  UFlatLightingPipeline flat;
+  flat.FillAllLoadedChunks(world);
+  GatedPhysicalMesher mesher;
+  mesher.Release();
+  catalog_queue_test::Gate gate;
+  UChunkMeshCache cache;
+  auto settings = MakeFrustumMeshSettings();
+  settings.AsyncMeshing = true;
+  settings.FrustumCulling = false;
+  settings.Lighting = LightingMode::Flat;
+  cache.SetRenderSettings(settings);
+  cache.SetMesherBackend(&mesher);
+  cache.SetMeshRebuildFocus(root, 4, 1);
+  cache.MarkDirtyPriority(root);
+  const auto revision = cache.GetChunkMeshRevision(root);
+  const auto age = cache.GetDirtyQueueAgeFrames(root);
+  const auto *chunk = world.GetChunkManager().GetChunk(root);
+  auto &capture = cache.GetCaptureStore();
+  auto &demand = cache.GetRenderDemandStore();
+  demand.NoteDemand(root, revision, chunk->GetLightFieldRevision(), 0, 1.0,
+                    capture.WorldEpoch(), chunk->GetIncarnation());
+  demand.NoteLightCalculationSettled(root, capture.WorldEpoch(), chunk->GetIncarnation(),
+                                     chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
+  auto input = ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(
+      cache, world, root, revision);
+  Expect(input.has_value(), "cache-to-worker fixture holds a real capture");
+  ChunkMeshCaptureAdmissionTestAccess::GateOneCpuWorker(cache, gate);
+  auto &credits = UPipelineAdmission::Get();
+  const auto slots = credits.WorkSlotsInUse();
+  const auto bytes = credits.SnapshotPendingBytes();
+  const auto results = credits.ResultPendingBytes();
+  auto submitted = MeshEnqueueResult::WorkerPoolRejected;
+  observation::Counts counts;
+  {
+    const observation::Scope observations(prefix);
+    submitted = ChunkMeshCaptureAdmissionTestAccess::ScheduleCpu(
+        cache, std::move(*input), registry);
+    counts = observation::Snapshot();
+  }
+  const bool refused = prefix != SIZE_MAX;
+  Expect(submitted == (refused ? MeshEnqueueResult::AllocationRejected
+                              : MeshEnqueueResult::Accepted) &&
+             (counts.refusals > 0) == refused &&
+             cache.IsChunkMeshDirty(root) == refused &&
+             cache.HasCpuMeshBuildInFlight(root) != refused &&
+             cache.GetInflightSourceRevision(root) == (refused ? 0 : revision) &&
+             cache.WasScheduledThisFrame(root) != refused &&
+             ChunkMeshCaptureAdmissionTestAccess::HasFirstMeshWatch(cache, root) != refused &&
+             credits.WorkSlotsInUse() == slots + (refused ? 0 : 1) &&
+             credits.SnapshotPendingBytes() == bytes + (refused ? 0 : sizeof(ChunkMeshSnapshot)) &&
+             credits.ResultPendingBytes() == results &&
+             capture.TryGet(world, root, revision) &&
+             (!refused || cache.GetDirtyQueueAgeFrames(root) == age),
+         "cache retains capture, original dirty lane and charges when worker handoff refuses");
+  gate.Release();
+  if (refused)
+    Expect(cache.RebuildDirtyChunksWithStats(world, registry, 0, 1, false, 0).Scheduled == 1,
+           "ordinary tick recovers the original request without new ingress");
+  Expect(cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)),
+         "the cache fixture drains its worker");
+  cache.DrainAsyncMeshResults(world, registry, 8);
+  Expect(cache.GetPublishCount(root) == 1 && cache.IsPublishedMeshCurrentForInputs(root, world) &&
+             mesher.builds == 1 && !cache.HasPendingDirty() &&
+             credits.WorkSlotsInUse() == slots && credits.SnapshotPendingBytes() == bytes &&
+             credits.ResultPendingBytes() == results,
+         "one current result publishes and releases the worker reservations");
+  if (!refused)
+  {
+    std::cout << "mesh_cache_worker_allocation prefixes=" << counts.attempts
+              << " peak=" << counts.peak << '\n';
+  }
+  return counts.attempts;
 }
 
 static bool TestCacheMeshAdmissionDebt(
@@ -11866,6 +12068,27 @@ int main(int argc, char **argv)
       MakeDefinitions();
   cutum::UBlockRegistry registry(nullptr, definitions);
 
+  if (argc == 3 && std::string_view(argv[1]) == "--mesh-worker-allocation-baseline")
+  {
+    const auto prefix = std::stoull(argv[2]);
+    TestMeshWorkerAllocationRefusal(registry, definitions.get(), true, prefix, true);
+    return 0;
+  }
+  if (argc == 2 && std::string_view(argv[1]) == "--mesh-worker-allocation")
+  {
+    for (const bool replace : {false, true})
+    {
+      const auto prefixes = TestMeshWorkerAllocationRefusal(
+          registry, definitions.get(), replace, SIZE_MAX);
+      for (size_t n = 0; n < prefixes; ++n)
+        TestMeshWorkerAllocationRefusal(registry, definitions.get(), replace, n);
+    }
+    const auto cache_prefixes = TestCacheWorkerAllocationRefusal(
+        registry, definitions.get(), SIZE_MAX);
+    for (size_t n = 0; n < cache_prefixes; ++n)
+      TestCacheWorkerAllocationRefusal(registry, definitions.get(), n);
+    return 0;
+  }
   if (argc == 2 && std::string_view(argv[1]) == "--capture-allocation-baseline")
   {
     TestSaturatedCaptureCommit(true);

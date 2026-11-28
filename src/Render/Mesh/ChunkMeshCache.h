@@ -1681,6 +1681,8 @@ private:
                                                       uint64_t source_revision);
   int RetryPendingCaptures(UBlockWorld &world, UBlockRegistry &registry,
                            int max_per_frame, int &scheduled);
+  MeshEnqueueResult TryScheduleCpuMesh(ChunkMeshSnapshot &&snapshot,
+                                       UBlockRegistry &registry, bool force_cpu);
   int ComputeCaptureRetryBudget(int max_schedule_per_frame,
                                 int scheduled_ok) const;
   bool ShouldDeferNewCaptureEnqueue(int first_mesh_cap) const;
@@ -2153,7 +2155,6 @@ private:
   int FmDirtyGpuWatchTimeoutDelta_{0};
   int LastGpuFinishWatchRimN_{0};
   WitnessSwapGrace WitnessSwapGrace_{};
-  void NoteFmDirtyGpuScheduled(glm::ivec3 coord);
   void AgeFmDirtyGpuWatchFrames();
   bool TryConsumeFmDirtyGpuWatch(glm::ivec3 coord);
   int LastFirstMeshScheduleEffectiveCap_{0};

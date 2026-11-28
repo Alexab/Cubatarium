@@ -103,27 +103,28 @@ bool UAsyncMeshBuilder::Enqueue(ChunkMeshSnapshot snapshot,
 MeshEnqueueResult
 UAsyncMeshBuilder::EnqueueDetailed(ChunkMeshSnapshot snapshot,
                                    UBlockRegistry &registry, bool force_cpu)
+try
 {
   const glm::ivec3 coord = snapshot.coord;
+  auto &admission = UPipelineAdmission::Get();
   // Audit R12: shared mesh/relight/gen concurrency envelope.
-  if (!UPipelineAdmission::Get().TryAcquireWorkSlot())
+  if (!admission.TryAcquireWorkSlot())
   {
     return MeshEnqueueResult::WorkSlotRejected;
   }
-  struct WorkSlotGuard
-  {
-    ~WorkSlotGuard() { UPipelineAdmission::Get().ReleaseWorkSlot(); }
-  };
-  auto work_slot = std::make_shared<WorkSlotGuard>();
+  auto release_slot = [](UPipelineAdmission *owner) noexcept { owner->ReleaseWorkSlot(); };
+  std::unique_ptr<UPipelineAdmission, decltype(release_slot)> reserved_slot(&admission, release_slot);
+  std::shared_ptr<UPipelineAdmission> work_slot(std::move(reserved_slot));
   // Q7: snapshot credit reserved before worker enqueue (JobAdmissionLifetimeTest).
-  if (!UPipelineAdmission::Get().TryAcquireSnapshotBytes(
-          sizeof(ChunkMeshSnapshot)))
+  if (!admission.TryAcquireSnapshotBytes(sizeof(ChunkMeshSnapshot)))
   {
     return MeshEnqueueResult::SnapshotBudgetRejected;
   }
   // std::function is copyable; the last queued/running closure owns the lease.
-  auto snapshot_credit = std::make_shared<UPipelineCreditGuard>(
+  UPipelineCreditGuard reserved_snapshot(
       PipelineCreditKind::Snapshot, sizeof(ChunkMeshSnapshot), true);
+  auto snapshot_credit =
+      std::make_shared<UPipelineCreditGuard>(std::move(reserved_snapshot));
   const uint64_t submitEpoch = Epoch.load(std::memory_order_acquire);
   const uint64_t jobId =
       NextJobId.fetch_add(1, std::memory_order_relaxed);
@@ -153,9 +154,8 @@ UAsyncMeshBuilder::EnqueueDetailed(ChunkMeshSnapshot snapshot,
   // Keep the definitions catalog alive for the whole job even if Reload swaps
   // Active mid-flight. Registry maps are separately mutex-protected.
   auto catalogKeep = registry.GetDefinitionsCatalogSnapshot();
-  // The queued closure may start immediately. Publish its tentative owner while
-  // holding the same lock through pool admission; a refusal restores the exact
-  // previous owner without revoking that accepted job's retry permission.
+  // The worker checks its identity under this lock. Reserve a map entry first,
+  // then publish the new identity only after the pool accepts its closure.
   std::unique_lock<std::mutex> submission_lock(InFlightMutex);
   {
     std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
@@ -168,13 +168,9 @@ UAsyncMeshBuilder::EnqueueDetailed(ChunkMeshSnapshot snapshot,
             kMaxOwnedCoordinates)
       return MeshEnqueueResult::RetryCapacityRejected;
   }
-  const auto previous_it = TrackedJobs.find(coord);
-  const bool had_previous = previous_it != TrackedJobs.end();
-  const TrackedJob previous = had_previous ? previous_it->second : TrackedJob{};
-  TrackedJobs[coord] = {jobId, retry_allowed};
+  const auto [owner, inserted] = TrackedJobs.try_emplace(coord);
 
-  if (!Pool.TryEnqueue(
-          [this, snapshot = std::move(snapshot), registryPtr = &registry,
+  auto run = [this, snapshot = std::move(snapshot), registryPtr = &registry,
            catalogKeep = std::move(catalogKeep), jobId, submitEpoch, force_cpu,
            stage_trace, retry_allowed,
            snapshot_credit = std::move(snapshot_credit),
@@ -339,27 +335,42 @@ UAsyncMeshBuilder::EnqueueDetailed(ChunkMeshSnapshot snapshot,
         if (evicted)
           UJobStageTrace::NoteTerminal(*evicted, JobStage::Retired,
                                        JobTerminalReason::CompletedQueueOverflow);
-          }, jobId))
+          };
+  bool queued = false;
+  try
   {
-    if (had_previous)
-      TrackedJobs[coord] = previous;
-    else
-      TrackedJobs.erase(coord);
+    queued = Pool.TryEnqueue(std::move(run), jobId);
+  }
+  catch (const std::bad_alloc &)
+  {
+    if (inserted)
+      TrackedJobs.erase(owner);
+    return MeshEnqueueResult::AllocationRejected;
+  }
+  if (!queued)
+  {
+    if (inserted)
+      TrackedJobs.erase(owner);
     submission_lock.unlock();
     UJobStageTrace::NoteTerminal(stage_trace, JobStage::Cancelled,
                                  JobTerminalReason::WorkerPoolRejected);
     return MeshEnqueueResult::WorkerPoolRejected;
   }
-  if (previous.overflow_retry)
+  if (owner->second.overflow_retry)
     --OverflowRetryCount;
-  if (previous.retry_allowed)
-    previous.retry_allowed->store(false, std::memory_order_relaxed);
+  if (owner->second.retry_allowed)
+    owner->second.retry_allowed->store(false, std::memory_order_relaxed);
+  owner->second = {jobId, retry_allowed};
   {
     std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
     DiscardedRetries.erase(coord);
   }
   submission_lock.unlock();
   return MeshEnqueueResult::Accepted;
+}
+catch (const std::bad_alloc &)
+{
+  return MeshEnqueueResult::AllocationRejected;
 }
 
 void UAsyncMeshBuilder::MarkOverflowRetryLocked(glm::ivec3 coord, uint64_t id)

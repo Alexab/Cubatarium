@@ -33,6 +33,7 @@ enum class MeshEnqueueResult : uint8_t
   SnapshotBudgetRejected,
   WorkerPoolRejected,
   RetryCapacityRejected,
+  AllocationRejected,
 };
 
 struct MeshBuildResult

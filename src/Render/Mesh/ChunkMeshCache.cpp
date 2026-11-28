@@ -6906,17 +6906,10 @@ int UChunkMeshCache::RetryPendingCaptures(UBlockWorld &world,
         std::chrono::duration<double, std::milli>(
             std::chrono::high_resolution_clock::now() - snap_t0)
             .count();
-    const uint64_t submitted_revision = snapshot.sourceRevision;
     const bool force_cpu = CpuMeshRecovery.count(snapshot.coord) != 0;
-    if (!AsyncBuilder->Enqueue(std::move(snapshot), registry, force_cpu))
+    if (TryScheduleCpuMesh(std::move(snapshot), registry, force_cpu) != MeshEnqueueResult::Accepted)
     {
       continue; // Keep Dirty and PendingCaptureReady for retry.
-    }
-    ActiveMeshSourceRevision[coord] = submitted_revision;
-    ScheduledThisFrame_.insert(coord);
-    if (Dirty.IsFirstMesh(coord))
-    {
-      NoteFmDirtyGpuScheduled(coord);
     }
     Dirty.Erase(coord);
     PendingCaptureReady_.erase(coord);
@@ -6927,9 +6920,47 @@ int UChunkMeshCache::RetryPendingCaptures(UBlockWorld &world,
   return retried;
 }
 
-void UChunkMeshCache::NoteFmDirtyGpuScheduled(glm::ivec3 coord)
+MeshEnqueueResult UChunkMeshCache::TryScheduleCpuMesh(
+    ChunkMeshSnapshot &&snapshot, UBlockRegistry &registry, bool force_cpu)
 {
-  FmDirtyGpuWatchAge_[coord] = 0;
+  const auto coord = snapshot.coord;
+  const auto revision = snapshot.sourceRevision;
+  bool new_active = false;
+  bool new_scheduled = false;
+  bool new_watch = false;
+  auto result = MeshEnqueueResult::AllocationRejected;
+  try
+  {
+    const auto active = ActiveMeshSourceRevision.try_emplace(coord, revision);
+    new_active = active.second;
+    new_scheduled = ScheduledThisFrame_.insert(coord).second;
+    auto watch = FmDirtyGpuWatchAge_.end();
+    if (Dirty.IsFirstMesh(coord))
+    {
+      const auto entry = FmDirtyGpuWatchAge_.try_emplace(coord, 0);
+      watch = entry.first;
+      new_watch = entry.second;
+    }
+    result = AsyncBuilder->EnqueueDetailed(std::move(snapshot), registry, force_cpu);
+    if (result == MeshEnqueueResult::Accepted)
+    {
+      active.first->second = revision;
+      if (watch != FmDirtyGpuWatchAge_.end())
+        watch->second = 0;
+      return result;
+    }
+  }
+  catch (const std::bad_alloc &)
+  {
+    // The caller still owns Dirty and the cached capture.
+  }
+  if (new_watch)
+    FmDirtyGpuWatchAge_.erase(coord);
+  if (new_scheduled)
+    ScheduledThisFrame_.erase(coord);
+  if (new_active)
+    ActiveMeshSourceRevision.erase(coord);
+  return result;
 }
 
 void UChunkMeshCache::AgeFmDirtyGpuWatchFrames()
@@ -12942,7 +12973,6 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
                 snapshot_acquire_ms * kSnapshotCostEmaAlpha,
             0.10, 8.0);
       }
-      const uint64_t submitted_revision = snapshot.sourceRevision;
       const bool force_cpu = CpuMeshRecovery.count(snapshot.coord) != 0;
       if (IsPublicationTraceChunk(snapshot.coord))
       {
@@ -12959,11 +12989,17 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
                 << UnknownGeometryInputMask(snapshot.inputStamps.data());
         CubatariumLogInfo("ChunkPublication", message.str());
       }
-      const MeshEnqueueResult enqueue_result = AsyncBuilder->EnqueueDetailed(
+      const MeshEnqueueResult enqueue_result = TryScheduleCpuMesh(
           std::move(snapshot), registry, force_cpu);
       if (enqueue_result != MeshEnqueueResult::Accepted)
       {
-        trace_visible_schedule(14, 0, static_cast<uint8_t>(enqueue_result));
+        try
+        {
+          trace_visible_schedule(14, 0, static_cast<uint8_t>(enqueue_result));
+        }
+        catch (const std::bad_alloc &)
+        {
+        }
         ++LastMeshDirtyScheduleSkipN;
         return std::next(it);
       }
@@ -12975,13 +13011,17 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       {
         ++focus_screen_ray_remesh_budget_reserve_used;
       }
-      ActiveMeshSourceRevision[*it] = submitted_revision;
-      trace_visible_schedule(
-          15, focus_first_mesh_budget_reserve_candidate ? 1u : 0u);
-      ScheduledThisFrame_.insert(*it);
+      try
+      {
+        trace_visible_schedule(
+            15, focus_first_mesh_budget_reserve_candidate ? 1u : 0u);
+      }
+      catch (const std::bad_alloc &)
+      {
+        // Optional tracing cannot interrupt the ownership transfer.
+      }
       if (Dirty.IsFirstMesh(*it))
       {
-        NoteFmDirtyGpuScheduled(*it);
         ++LastMeshDirtyScheduleOkFmN;
       }
       else
@@ -14008,17 +14048,14 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
               .count();
       const uint64_t submitted_revision = snapshot.sourceRevision;
       const bool force_cpu = CpuMeshRecovery.count(snapshot.coord) != 0;
-      if (!AsyncBuilder->Enqueue(std::move(snapshot), registry, force_cpu))
+      if (TryScheduleCpuMesh(std::move(snapshot), registry, force_cpu) != MeshEnqueueResult::Accepted)
       {
         ++LastMeshDirtyScheduleSkipN;
         ++it;
         continue;
       }
-      ActiveMeshSourceRevision[*it] = submitted_revision;
-      ScheduledThisFrame_.insert(*it);
       if (Dirty.IsFirstMesh(*it))
       {
-        NoteFmDirtyGpuScheduled(*it);
         ++LastMeshDirtyScheduleOkFmN;
         if (MeshFocusValid && UJobStageTrace::VisualBlackTraceEnabled())
         {
@@ -14037,7 +14074,13 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
               std::abs(it->y - MeshFocusGroundChunk.y);
           trace.mesh_dirty_queue_age_frames = Dirty.GetEnqueueAgeFrames(*it);
           trace.desired_geom_rev = submitted_revision;
-          UJobStageTrace::NoteVisualBlack(trace);
+          try
+          {
+            UJobStageTrace::NoteVisualBlack(trace);
+          }
+          catch (const std::bad_alloc &)
+          {
+          }
         }
       }
       it = Dirty.RemoveAt(it);
