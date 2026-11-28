@@ -131,6 +131,11 @@ struct MeshBuilderAdmissionTestAccess
 
 struct ChunkMeshCaptureAdmissionTestAccess
 {
+  static void SeedPublishedLightRepair(UChunkMeshCache &cache, glm::ivec3 coord)
+  {
+    cache.Dirty.MarkDirtyPriority(coord);
+  }
+
   static void SeedCaptureTransition(UChunkMeshCache &cache, glm::ivec3 pending,
                                     glm::ivec3 returned, glm::ivec3 dirty)
   {
@@ -6142,15 +6147,26 @@ static void TestNeighborBoundaryGeometryInputs(
       }
 }
 
-static void TestPublishedLightRefreshLifecycle(
+struct PublishedLightRefusalProbe
+{
+  size_t cutoff;
+  bool after_refresh;
+  bool baseline{false};
+  bool evict{false};
+  bool admission{false};
+};
+
+static size_t TestPublishedLightRefreshLifecycle(
     cutum::UBlockRegistry &registry,
-    const cutum::UBlockDefinitionStorage *definitions)
+    const cutum::UBlockDefinitionStorage *definitions,
+    std::optional<PublishedLightRefusalProbe> probe = std::nullopt)
 {
   using namespace cutum;
-  TestNeighborBoundaryGeometryInputs(registry, definitions);
+  if (!probe)
+    TestNeighborBoundaryGeometryInputs(registry, definitions);
   const glm::ivec3 root(0);
   for (bool asynchronous : {false, true})
-    for (int lifecycle = 0; lifecycle < 19; ++lifecycle)
+    for (int lifecycle = 0; lifecycle < (probe ? 1 : 19); ++lifecycle)
     {
       UBlockWorld world;
       world.SetFluidDefinitions(definitions);
@@ -6245,6 +6261,39 @@ static void TestPublishedLightRefreshLifecycle(
                      : lifecycle == 17 ? glm::ivec3(18, 8, 18)
                                        : glm::ivec3(16, 8, 16),
                      lifecycle == 17 ? kStone : kFire);
+      if (probe && probe->admission)
+      {
+        ChunkMeshCaptureAdmissionTestAccess::SeedPublishedLightRepair(cache, root);
+        bool accepted = false;
+        observation::Counts counts;
+        {
+          const observation::Scope allocation(probe->cutoff);
+          accepted = cache.RequestPublishedLightRefresh(world, registry, root);
+          counts = observation::Snapshot();
+        }
+        const bool refused = probe->cutoff != SIZE_MAX;
+        Expect(accepted != refused && (counts.refusals > 0) == refused,
+               "published light admission reports complete registration");
+        if (refused)
+        {
+          Expect(cache.IsChunkMeshDirty(root) && cache.GetDirtyCount() == 1 &&
+                     !cache.IsPublishedLightRefreshPending(root),
+                 "failed field admission preserves the prior Dirty owner");
+          Expect(cache.RequestPublishedLightRefresh(world, registry, root),
+                 "field admission can retry with capacity");
+        }
+        Expect(!cache.IsChunkMeshDirty(root) && cache.GetPublishedLightRefreshPendingCount() == 1,
+               "one field request takes ownership after successful registration");
+        calculate();
+        cache.ConsumeGpuApplyBacklog(world, registry, 1, 0, 0);
+        Expect(!cache.HasPendingDirty() && cache.GetPublishedLightRefreshCount() == 1 &&
+                   cache.GetPublishCount(root) == published,
+               "one field request refreshes the published artifact without rebuilding");
+        if (!refused)
+          std::cout << "published_light_admission attempts=" << counts.attempts
+                    << " requested_peak=" << counts.peak << " live_after=" << counts.live << '\n';
+        return counts.attempts;
+      }
       cache.MarkDirtyPriority(
           root, MeshRevisionBumpReason::PriorityRelitInstallRepair);
       cache.ConsumeGpuApplyBacklog(world, registry, 8, 0, 0);
@@ -6255,6 +6304,85 @@ static void TestPublishedLightRefreshLifecycle(
              "unready field update owns work without capturing or rebuilding "
              "geometry");
       calculate();
+      if (probe)
+      {
+        const auto change_geometry = [&]() { world.SetBlock({13, 8, 14}, kStone); };
+        std::optional<observation::Scope> allocation;
+        if (probe->after_refresh)
+        {
+          binding->on_refresh = [&]()
+          {
+            if (allocation)
+              return;
+            change_geometry();
+            allocation.emplace(probe->cutoff);
+          };
+        }
+        else
+        {
+          change_geometry();
+          allocation.emplace(probe->cutoff);
+        }
+        bool threw = false;
+        try
+        {
+          cache.ConsumeGpuApplyBacklog(world, registry, 1, 0, 0);
+          if (probe->cutoff == 0 && !probe->baseline)
+            for (int attempt = 0; attempt < 3; ++attempt)
+              cache.ConsumeGpuApplyBacklog(world, registry, 1, 0, 0);
+        }
+        catch (const std::bad_alloc &)
+        {
+          threw = true;
+        }
+        const auto counts = observation::Snapshot();
+        Expect(allocation.has_value(), "fixture reached the stale light-to-mesh transfer");
+        allocation.reset();
+        binding->on_refresh = {};
+        if (probe->baseline)
+        {
+          Expect(threw && counts.refusals > 0 && !cache.IsPublishedLightRefreshPending(root) &&
+                     !cache.IsChunkMeshDirty(root) && cache.GetPublishCount(root) == published,
+                 "original stale field drain loses the rebuild on the first allocation refusal");
+          cache.ConsumeGpuApplyBacklog(world, registry, 1, 0, 0);
+          Expect(!cache.HasPendingDirty(), "a regular drain cannot recover the lost rebuild");
+          std::cout << "published_light_original transfer_refusal=1 rebuild_lost=1\n";
+          return counts.attempts;
+        }
+        const bool refused = probe->cutoff != SIZE_MAX;
+        Expect(!threw && (counts.refusals > 0) == refused &&
+                   cache.GetPublishCount(root) == published && mesher.builds == 1 &&
+                   cache.GetMeshedLightRevision(root) == old_light,
+               "stale field transfer preserves the current geometry and light metadata");
+        if (refused)
+        {
+          Expect(cache.IsPublishedLightRefreshPending(root) && !cache.IsChunkMeshDirty(root) &&
+                     cache.GetChunkMeshRevision(root) == geometry_revision &&
+                     cache.GetPublishedLightRefreshPendingCount() == 1,
+                 "refusal retains exactly one original refresh request before Dirty admission");
+          if (probe->evict)
+          {
+            cache.RemoveChunk(root);
+            cache.ConsumeGpuApplyBacklog(world, registry, 1, 0, 0);
+            Expect(!cache.HasPendingDirty() && cache.GetGreedyCacheSize() == 0,
+                   "eviction retires a refused refresh before it can enqueue anything");
+            return counts.attempts;
+          }
+          cache.ConsumeGpuApplyBacklog(world, registry, 1, 0, 0);
+        }
+        Expect(!cache.IsPublishedLightRefreshPending(root) && cache.IsChunkMeshDirty(root) &&
+                   cache.GetDirtyCount() == 1 && cache.GetChunkMeshRevision(root) == geometry_revision + 1,
+               "ordinary drain hands the refresh to exactly one geometry rebuild");
+        calculate();
+        build();
+        Expect(mesher.builds == 2 && cache.GetPublishCount(root) == published + 1 &&
+                   !cache.HasPendingDirty() && cache.IsPublishedMeshCurrentForInputs(root, world),
+               "normal scheduling publishes the updated geometry once");
+        if (!refused)
+          std::cout << "published_light_refusal after_refresh=" << probe->after_refresh
+                    << " attempts=" << counts.attempts << " requested_peak=" << counts.peak << '\n';
+        return counts.attempts;
+      }
       if (lifecycle == 17)
         Expect(
             world.GetChunkManager().GetChunk(root)->GetLightFieldRevision() ==
@@ -6417,11 +6545,13 @@ static void TestPublishedLightRefreshLifecycle(
                "work retires");
       }
     }
+  return 0;
 }
 
 static void TestPublishedLightRefreshFairness(
     cutum::UBlockRegistry &registry,
-    const cutum::UBlockDefinitionStorage *definitions)
+    const cutum::UBlockDefinitionStorage *definitions,
+    bool allocation_refused = false)
 {
   using namespace cutum;
   for (bool cancel_batch : {false, true})
@@ -6494,8 +6624,28 @@ static void TestPublishedLightRefreshFairness(
         cache.GetPublishedRenderLightBinding(target));
     if (cancel_batch)
       binding->on_refresh = [&]() { cache.CancelAsyncMeshWork(); };
-    for (int round = 0; round < 3; ++round)
-      cache.ConsumeGpuApplyBacklog(world, registry, 4, 0, 0);
+    if (allocation_refused)
+    {
+      observation::Counts counts;
+      {
+        const observation::Scope allocation(0);
+        for (int round = 0; round < 2; ++round)
+          cache.ConsumeGpuApplyBacklog(world, registry, 4, 0, 0);
+        counts = observation::Snapshot();
+      }
+      Expect(cache.GetPublishedLightRefreshPendingCount() == coords.size() &&
+                 cache.GetPublishedLightRefreshCount() == 0 && counts.peak == 0,
+             "every ticket survives two bounded passes without allocation backing");
+      cache.ConsumeGpuApplyBacklog(world, registry, 1, 0, 0);
+      std::cout << "published_light_fairness cancel=" << cancel_batch
+                << " validation_refusals=" << counts.refusals << " requested_peak=" << counts.peak
+                << " ready_peer_first=1\n";
+    }
+    else
+    {
+      for (int round = 0; round < 3; ++round)
+        cache.ConsumeGpuApplyBacklog(world, registry, 4, 0, 0);
+    }
     Expect(mesher.builds == coords.size() && cache.GetPublishCount(target) == 1,
            "field queue pressure never schedules geometry work");
     if (cancel_batch)
@@ -7574,6 +7724,10 @@ static size_t TestCapturePolicyTransitionRefusal(cutum::UBlockRegistry &registry
            "transition retires the old worker result and keeps its replacement");
   cache.DrainAsyncMeshResults(world, registry, 0);
   Expect(cache.GetDirtyCount() == (with_worker ? 4 : 3), "same policy maintains a deduplicated backlog");
+  if (cutoff == SIZE_MAX)
+    std::cout << "capture_policy_storage toward_physical=" << toward_physical
+              << " worker=" << with_worker << " requested_peak=" << counts.peak
+              << " live_after=" << counts.live << '\n';
   return counts.attempts;
 }
 
@@ -10778,6 +10932,31 @@ int main(int argc, char **argv)
   const std::shared_ptr<cutum::UBlockDefinitionStorage> definitions =
       MakeDefinitions();
   cutum::UBlockRegistry registry(nullptr, definitions);
+
+  if (argc == 2 && std::string_view(argv[1]) == "--published-light-refusal-baseline")
+  {
+    TestPublishedLightRefreshLifecycle(registry, definitions.get(), PublishedLightRefusalProbe{0, false, true});
+    return 0;
+  }
+  if (argc == 2 && std::string_view(argv[1]) == "--published-light-refusal")
+  {
+    std::cout << std::unitbuf;
+    for (const bool after_refresh : {false, true})
+    {
+      const auto attempts = TestPublishedLightRefreshLifecycle(
+          registry, definitions.get(), PublishedLightRefusalProbe{SIZE_MAX, after_refresh});
+      for (size_t cutoff = 0; cutoff < attempts; ++cutoff)
+        TestPublishedLightRefreshLifecycle(registry, definitions.get(), PublishedLightRefusalProbe{cutoff, after_refresh});
+    }
+    TestPublishedLightRefreshLifecycle(registry, definitions.get(), PublishedLightRefusalProbe{0, false, false, true});
+    const auto admissions = TestPublishedLightRefreshLifecycle(
+        registry, definitions.get(), PublishedLightRefusalProbe{SIZE_MAX, false, false, false, true});
+    for (size_t cutoff = 0; cutoff < admissions; ++cutoff)
+      TestPublishedLightRefreshLifecycle(registry, definitions.get(),
+                                         PublishedLightRefusalProbe{cutoff, false, false, false, true});
+    TestPublishedLightRefreshFairness(registry, definitions.get(), true);
+    return 0;
+  }
 
   if (argc == 2 && std::string_view(argv[1]) == "--ready-field-refusal")
   {

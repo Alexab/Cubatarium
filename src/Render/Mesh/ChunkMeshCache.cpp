@@ -2161,9 +2161,13 @@ bool UChunkMeshCache::HasCpuMeshBuildInFlight(glm::ivec3 chunk_coord) const
 bool UChunkMeshCache::HasInflightMeshBuild(glm::ivec3 chunk_coord) const
 {
   return PublishedLightRefreshPending_.count(chunk_coord) ||
-         (SynchronousMeshDelivery_ && SynchronousMeshDelivery_->coord == chunk_coord) ||
-         ActiveMeshSourceRevision.find(chunk_coord) !=
-             ActiveMeshSourceRevision.end();
+         HasInflightGeometryBuild(chunk_coord);
+}
+
+bool UChunkMeshCache::HasInflightGeometryBuild(glm::ivec3 coord) const
+{
+  return (SynchronousMeshDelivery_ && SynchronousMeshDelivery_->coord == coord) ||
+         ActiveMeshSourceRevision.count(coord);
 }
 
 uint64_t
@@ -3455,6 +3459,7 @@ bool UChunkMeshCache::CanRefreshPublishedLight(
 bool UChunkMeshCache::QueuePublishedLightRefresh(
     const UBlockWorld &world, glm::ivec3 coord,
     const std::shared_ptr<const BlockDefinitionCatalog> &catalog)
+try
 {
   if (!CanRefreshPublishedLight(world, coord, catalog))
   {
@@ -3462,21 +3467,25 @@ bool UChunkMeshCache::QueuePublishedLightRefresh(
     return false;
   }
   const auto &mesh = GreedyCache.at(coord);
-  // Exact current geometry supersedes repair hints in these legacy queues.
-  // A real geometry change or a newer executable owner failed admission above.
-  Dirty.Erase(coord);
-  RemeshAfterApply.erase(coord);
+  const auto retire_repair_hints = [&]()
+  {
+    Dirty.Erase(coord);
+    RemeshAfterApply.erase(coord);
+  };
   const auto *chunk = world.GetChunkManager().GetChunk(coord);
   const auto epoch = CaptureStore.WorldEpoch();
   auto &demand = GetRenderDemandStore();
   demand.NoteDemand(coord, mesh.PublishRevs.geom_rev,
                     chunk->GetLightFieldRevision(), 0, 0.0, epoch,
                     chunk->GetIncarnation());
-  const auto pending = PublishedLightRefreshPending_.find(coord);
+  auto pending = PublishedLightRefreshPending_.find(coord);
   if (pending != PublishedLightRefreshPending_.end() &&
       pending->second.world_epoch == CaptureStore.WorldEpoch() &&
       pending->second.publication_count == mesh.PublishCount)
+  {
+    retire_repair_hints();
     return true;
+  }
   // A repair hint is not new executable work. Enter warmup repeatedly asks
   // about already-current sections; creating an owner here would keep the
   // required-presentation barrier closed indefinitely after actual readiness.
@@ -3510,15 +3519,39 @@ bool UChunkMeshCache::QueuePublishedLightRefresh(
                                        chunk->GetBlockIdRevision());
     demand.NotePublishedRevs(coord, mesh.PublishRevs.geom_rev,
                              mesh.PublishRevs.light_rev);
+    DropPublishedLightRefresh(coord);
+    retire_repair_hints();
     return true;
   }
-  DropPublishedLightRefresh(coord);
-  const PublishedLightRefreshTicket ticket{
-      CaptureStore.WorldEpoch(), mesh.PublishCount,
-      ++NextPublishedLightRefreshTicket_, true};
-  PublishedLightRefreshPending_.emplace(coord, ticket);
-  PublishedLightRefreshQueue_.push_back(coord);
+  auto &queue = PublishedLightRefreshQueue_;
+  if (pending == PublishedLightRefreshPending_.end())
+  {
+    const auto position = queue.insert(queue.end(), coord);
+    try
+    {
+      PublishedLightRefreshPending_.emplace(
+          coord, PublishedLightRefreshTicket{
+                     epoch, mesh.PublishCount, NextPublishedLightRefreshTicket_ + 1, position});
+    }
+    catch (...)
+    {
+      queue.erase(position);
+      throw;
+    }
+  }
+  else
+  {
+    const auto position = pending->second.position;
+    queue.splice(queue.end(), queue, position);
+    pending->second = {epoch, mesh.PublishCount, NextPublishedLightRefreshTicket_ + 1, position};
+  }
+  ++NextPublishedLightRefreshTicket_;
+  retire_repair_hints();
   return true;
+}
+catch (const std::bad_alloc &)
+{
+  return false;
 }
 
 bool UChunkMeshCache::RequestPublishedLightRefresh(
@@ -3538,12 +3571,11 @@ bool UChunkMeshCache::QueuePublishedLightHint(glm::ivec3 coord)
 
 void UChunkMeshCache::DropPublishedLightRefresh(glm::ivec3 coord)
 {
-  if (!PublishedLightRefreshPending_.erase(coord))
+  const auto pending = PublishedLightRefreshPending_.find(coord);
+  if (pending == PublishedLightRefreshPending_.end())
     return;
-  const auto found = std::find(PublishedLightRefreshQueue_.begin(),
-                               PublishedLightRefreshQueue_.end(), coord);
-  if (found != PublishedLightRefreshQueue_.end())
-    PublishedLightRefreshQueue_.erase(found);
+  PublishedLightRefreshQueue_.erase(pending->second.position);
+  PublishedLightRefreshPending_.erase(pending);
 }
 
 void UChunkMeshCache::ClearPublishedLightRefresh(bool keep_debt)
@@ -3559,37 +3591,53 @@ int UChunkMeshCache::DrainPublishedLightRefresh(const UBlockWorld &world,
                                                 UBlockRegistry &registry,
                                                 int max_count)
 {
+  if (DrainingPublishedLightRefresh_)
+    return 0;
+  auto &queue = PublishedLightRefreshQueue_;
   const size_t count =
-      std::min(PublishedLightRefreshQueue_.size(),
+      std::min(queue.size(),
                static_cast<size_t>(std::clamp(max_count, 0, 4)));
-  int refreshed = 0;
-  for (size_t n = 0; n < count && !PublishedLightRefreshQueue_.empty(); ++n)
+  if (count == 0)
+    return 0;
+  DrainingPublishedLightRefresh_ = true;
+  struct DrainGuard
   {
-    const glm::ivec3 coord = PublishedLightRefreshQueue_.front();
-    PublishedLightRefreshQueue_.pop_front();
+    bool &draining;
+    ~DrainGuard() { draining = false; }
+  };
+  const DrainGuard guard{DrainingPublishedLightRefresh_};
+
+  int refreshed = 0;
+  bool field_installed = false;
+  for (size_t n = 0; n < count && !queue.empty(); ++n)
+  try
+  {
+    field_installed = false;
+    const glm::ivec3 coord = queue.front();
     const auto ticket = PublishedLightRefreshPending_.at(coord);
-    PublishedLightRefreshPending_.at(coord).queued = false;
-    const auto restore = [&]()
-    {
-      const auto pending = PublishedLightRefreshPending_.find(coord);
-      if (pending != PublishedLightRefreshPending_.end() &&
-          pending->second.sequence == ticket.sequence &&
-          !pending->second.queued)
-      {
-        pending->second.queued = true;
-        PublishedLightRefreshQueue_.push_back(coord);
-      }
-    };
+    // Waiters retain their queue node and give the next peer a turn even
+    // when the allocator cannot admit a replacement geometry request.
+    queue.splice(queue.end(), queue, queue.begin());
     const auto retry_geometry = [&]()
     {
-      DropPublishedLightRefresh(coord);
-      if (world.GetChunkManager().HasChunk(coord) && !Dirty.Contains(coord) &&
-          !HasInflightMeshBuild(coord) && !IsPendingGpuApply(coord))
+      if (!world.GetChunkManager().HasChunk(coord) || Dirty.Contains(coord) ||
+          HasInflightGeometryBuild(coord) || IsPendingGpuApply(coord))
+      {
+        DropPublishedLightRefresh(coord);
+        return;
+      }
+      Dirty.MarkDirtyPriority(coord);
+      try
       {
         InvalidateInFlightMeshBuild(coord);
-        Dirty.MarkDirtyPriority(coord);
-        InvalidateVisibleList();
       }
+      catch (const std::bad_alloc &)
+      {
+        // Dirty owns the rebuild now. Force recapture if a revision or
+        // diagnostic allocation interrupted the retirement.
+        CaptureStore.Invalidate(coord);
+      }
+      InvalidateVisibleList();
     };
     const auto found = GreedyCache.find(coord);
     if (found == GreedyCache.end())
@@ -3613,7 +3661,6 @@ int UChunkMeshCache::DrainPublishedLightRefresh(const UBlockWorld &world,
     if (!light || !light->MatchesGeometry(found->second.RenderGeometryInputs) ||
         !world.HasCompleteLightSamplingCalculation(coord, catalog))
     {
-      restore();
       continue;
     }
     const auto geometry = found->second.RenderGeometryInputs;
@@ -3661,7 +3708,6 @@ int UChunkMeshCache::DrainPublishedLightRefresh(const UBlockWorld &world,
         latest->FieldIncarnation() != light->FieldIncarnation() ||
         latest->FieldRevision() != light->FieldRevision())
     {
-      restore();
       continue;
     }
     auto &mesh = current->second;
@@ -3674,6 +3720,7 @@ int UChunkMeshCache::DrainPublishedLightRefresh(const UBlockWorld &world,
     mesh.MeshedLightRevision = chunk->GetLightFieldRevision();
     mesh.PublishRevs.light_rev = mesh.MeshedLightRevision;
     mesh.ProvisionalLightPreview = false;
+    field_installed = true;
     DropPublishedLightRefresh(coord);
     PendingStaleLightRemeshes_.erase(coord);
     auto &demand = GetRenderDemandStore();
@@ -3701,6 +3748,14 @@ int UChunkMeshCache::DrainPublishedLightRefresh(const UBlockWorld &world,
     }
     if (changed && OnLitDrawableCommitted)
       OnLitDrawableCommitted(coord);
+  }
+  catch (const std::bad_alloc &)
+  {
+    // Post-publication notifications have their own delivery semantics.
+    if (field_installed)
+      throw;
+    // Any uncommitted ticket still has its queue node. Other peers keep
+    // their turns when validation or successor admission is out of memory.
   }
   return refreshed;
 }

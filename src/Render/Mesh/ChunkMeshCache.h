@@ -31,6 +31,7 @@
 #include <deque>
 #include <functional>
 #include <glm/glm.hpp>
+#include <list>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -1491,6 +1492,7 @@ private:
       const UBlockWorld &world, glm::ivec3 coord,
       const std::shared_ptr<const BlockDefinitionCatalog> &catalog);
   bool QueuePublishedLightHint(glm::ivec3 coord);
+  bool HasInflightGeometryBuild(glm::ivec3 coord) const;
   void DropPublishedLightRefresh(glm::ivec3 coord);
   void ClearPublishedLightRefresh(bool keep_debt);
   int DrainPublishedLightRefresh(const UBlockWorld &world,
@@ -2010,13 +2012,14 @@ private:
     uint64_t world_epoch{0};
     uint32_t publication_count{0};
     uint64_t sequence{0};
-    bool queued{true};
+    std::list<glm::ivec3>::iterator position;
   };
   /// At most one lightweight ticket per resident published geometry artifact.
   /// No voxel captures, mesh payloads, or staging allocations are retained.
   std::unordered_map<glm::ivec3, PublishedLightRefreshTicket, IVec3Hash>
       PublishedLightRefreshPending_;
-  std::deque<glm::ivec3> PublishedLightRefreshQueue_;
+  std::list<glm::ivec3> PublishedLightRefreshQueue_;
+  bool DrainingPublishedLightRefresh_{false};
   uint64_t PublishedLightRefreshCount_{0};
   uint64_t NextPublishedLightRefreshTicket_{0};
   int MeshDependencyQueuedSinceDrain_{0};
