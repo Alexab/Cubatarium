@@ -550,8 +550,8 @@ int UChunkMeshCache::SyncRebuildVisibleMissing(UBlockWorld &world,
     {
       continue;
     }
-    Dirty.Erase(candidate.coord);
-    RebuildChunk(world, registry, candidate.coord);
+    if (!TryRebuildSynchronousChunk(world, registry, candidate.coord))
+      break;
     if (!SynchronousMeshDelivery_ && !IsGeometryAwaitingLight(candidate.coord))
       ActiveMeshSourceRevision.erase(candidate.coord);
     GreedyBatchesDirty = true;
@@ -3736,7 +3736,16 @@ void UChunkMeshCache::ReconcilePublishedMeshInputs(const UBlockWorld &world,
   {
     return;
   }
-  RefreshMeshReconcileSnapshot(GreedyCache, ReconcileKeys, ReconcileCursor);
+  try
+  {
+    RefreshMeshReconcileSnapshot(GreedyCache, ReconcileKeys, ReconcileCursor);
+  }
+  catch (const std::bad_alloc &)
+  {
+    // The scan can resume after allocation recovers. The published entries and
+    // their current build and delivery owners remain in their original stores.
+    return;
+  }
   constexpr uint64_t kCooldownFrames = 240;
   const UChunkManager &chunks = world.GetChunkManager();
   for (int n = 0; n < max_checks && ReconcileCursor < ReconcileKeys.size();
@@ -11063,6 +11072,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
   {
     const glm::ivec3 coord = it->first;
     if ((AsyncBuilder && AsyncBuilder->OwnsJobOrRetry(coord)) ||
+        (SynchronousMeshDelivery_ && SynchronousMeshDelivery_->coord == coord) ||
         IsPendingGpuApply(coord) || GpuExtractInFlight.count(coord) != 0 ||
         HasPendingCaptureWork(coord) || GeometryAwaitingLight_.count(coord))
     {
@@ -11461,72 +11471,82 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         !skip_sort_vb_heal && !skip_sort_o4_throttle &&
         !skip_sort_schedule_healthy)
     {
-      // Precompute missing-mesh set once — SortByDistanceKey compares O(n log
-      // n) times; per-compare GreedyCache.find was burning wall during flight.
-      std::unordered_set<glm::ivec3, IVec3Hash> missing_set;
-      missing_set.reserve(Dirty.GetCount());
-      for (const glm::ivec3 &coord : Dirty)
+      try
       {
-        // Empty SoftDefer placeholders must sort as FirstMesh (missing), not
-        // remesh.
-        if (!HasDrawableGreedyMesh(coord))
+        // Precompute missing-mesh set once — SortByDistanceKey compares O(n log
+        // n) times; per-compare GreedyCache.find was burning wall during flight.
+        std::unordered_set<glm::ivec3, IVec3Hash> missing_set;
+        missing_set.reserve(Dirty.GetCount());
+        for (const glm::ivec3 &coord : Dirty)
         {
-          missing_set.insert(coord);
+          // Empty SoftDefer placeholders must sort as FirstMesh (missing), not
+          // remesh.
+          if (!HasDrawableGreedyMesh(coord))
+          {
+            missing_set.insert(coord);
+          }
         }
-      }
-      auto missing_mesh = [&missing_set](glm::ivec3 coord)
-      { return missing_set.find(coord) != missing_set.end(); };
-      if (MeshFocusValid)
-      {
-        // missing → effective horiz (forward bias) → preferred cy.
-        // Full sort on Dirty~174–278 still dominated dirty_tick (manual
-        // 130338); always partial_sort above 96 with a tighter front window.
-        constexpr size_t kPartialSortThreshold = 96;
-        constexpr size_t kMinSortFront = 48;
-        const size_t sort_front = std::max(
-            kMinSortFront,
-            static_cast<size_t>(std::max(8, max_schedule_per_frame) * 4 + 16));
-        size_t distance_sorted_fm_prefix = 0;
-        if (Dirty.GetCount() > kPartialSortThreshold)
+        auto missing_mesh = [&missing_set](glm::ivec3 coord)
+        { return missing_set.find(coord) != missing_set.end(); };
+        if (MeshFocusValid)
         {
-          Dirty.PartialSortByDistanceKey(
-              MeshFocusGroundChunk, MeshVerticalPreferredCy, MeshPreferLowerCy,
-              MeshVerticalPriorityValid, missing_mesh, sort_front,
-              MeshForwardBiasK, MeshForwardXz, MeshFocusRadiusChunks);
-          distance_sorted_fm_prefix =
-              std::min(sort_front, Dirty.GetFirstMeshCount());
+          // missing → effective horiz (forward bias) → preferred cy.
+          // Full sort on Dirty~174–278 still dominated dirty_tick (manual
+          // 130338); always partial_sort above 96 with a tighter front window.
+          constexpr size_t kPartialSortThreshold = 96;
+          constexpr size_t kMinSortFront = 48;
+          const size_t sort_front = std::max(
+              kMinSortFront,
+              static_cast<size_t>(std::max(8, max_schedule_per_frame) * 4 + 16));
+          size_t distance_sorted_fm_prefix = 0;
+          if (Dirty.GetCount() > kPartialSortThreshold)
+          {
+            Dirty.PartialSortByDistanceKey(
+                MeshFocusGroundChunk, MeshVerticalPreferredCy, MeshPreferLowerCy,
+                MeshVerticalPriorityValid, missing_mesh, sort_front,
+                MeshForwardBiasK, MeshForwardXz, MeshFocusRadiusChunks);
+            distance_sorted_fm_prefix =
+                std::min(sort_front, Dirty.GetFirstMeshCount());
+          }
+          else
+          {
+            Dirty.SortByDistanceKey(MeshFocusGroundChunk, MeshVerticalPreferredCy,
+                                    MeshPreferLowerCy, MeshVerticalPriorityValid,
+                                    missing_mesh, MeshForwardBiasK, MeshForwardXz,
+                                    MeshFocusRadiusChunks);
+            distance_sorted_fm_prefix = Dirty.GetFirstMeshCount();
+          }
+          Dirty.BoostForwardApproachFirstMesh(
+              MeshFocusGroundChunk, MeshForwardXz,
+              kVisualStageLitDrawableHoriz - 1,
+              kVisualStageFirstMeshRelightForwardHoriz,
+              /*max_vertical_delta=*/3, distance_sorted_fm_prefix,
+              MeshVerticalPreferredCy, MeshPreferLowerCy,
+              MeshVerticalPriorityValid, MeshForwardBiasK);
+          if (JustRelitFirstMeshValid_)
+          {
+            // Apply the one-sort relight boost after geometric ordering so the
+            // exact newly relit column remains first in its bounded neighborhood.
+            Dirty.BoostJustRelitNear(MeshFocusGroundChunk,
+                                     JustRelitFirstMeshColumn_,
+                                     kVisualStageFirstMeshRelightApproachHoriz);
+            // MarkRelit grants a one-sort boost to its exact primary column. A
+            // persistent flag would keep biasing later FirstMesh work after this
+            // bounded handoff has already been applied.
+            JustRelitFirstMeshValid_ = false;
+          }
         }
         else
         {
-          Dirty.SortByDistanceKey(MeshFocusGroundChunk, MeshVerticalPreferredCy,
-                                  MeshPreferLowerCy, MeshVerticalPriorityValid,
-                                  missing_mesh, MeshForwardBiasK, MeshForwardXz,
-                                  MeshFocusRadiusChunks);
-          distance_sorted_fm_prefix = Dirty.GetFirstMeshCount();
-        }
-        Dirty.BoostForwardApproachFirstMesh(
-            MeshFocusGroundChunk, MeshForwardXz,
-            kVisualStageLitDrawableHoriz - 1,
-            kVisualStageFirstMeshRelightForwardHoriz,
-            /*max_vertical_delta=*/3, distance_sorted_fm_prefix,
-            MeshVerticalPreferredCy, MeshPreferLowerCy,
-            MeshVerticalPriorityValid, MeshForwardBiasK);
-        if (JustRelitFirstMeshValid_)
-        {
-          // Apply the one-sort relight boost after geometric ordering so the
-          // exact newly relit column remains first in its bounded neighborhood.
-          Dirty.BoostJustRelitNear(MeshFocusGroundChunk,
-                                   JustRelitFirstMeshColumn_,
-                                   kVisualStageFirstMeshRelightApproachHoriz);
-          // MarkRelit grants a one-sort boost to its exact primary column. A
-          // persistent flag would keep biasing later FirstMesh work after this
-          // bounded handoff has already been applied.
-          JustRelitFirstMeshValid_ = false;
+          Dirty.PrioritizeChunksWithoutMesh(missing_mesh);
         }
       }
-      else
+      catch (const std::bad_alloc &)
       {
-        Dirty.PrioritizeChunksWithoutMesh(missing_mesh);
+        if (CaptureStore.LightInputsPolicy() != MeshLightInputs::PhysicalField)
+          throw;
+        // Ranking is optional when allocation is refused. Both lanes still
+        // own their requests and can be consumed in their current order.
       }
     }
     LastMeshDirtySortMs += take_seg_ms();
@@ -13893,22 +13913,38 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
   int rebuilt = 0;
   const int sync_budget =
       std::max(0, std::max(max_drain_per_frame, max_schedule_per_frame));
-  // Drain a bounded snapshot before invoking builders. A rejected publication
-  // may enqueue this same coordinate again; erasing afterwards would lose its
-  // retry, and retaining a unified-queue iterator across callbacks is unsafe.
+  // Copy only the selected prefix. Build and publication callbacks can modify
+  // either lane, so no lane iterator may survive selection.
   std::vector<glm::ivec3> sync_candidates;
-  for (auto it = Dirty.begin();
-       it != Dirty.end() && sync_candidates.size() < size_t(sync_budget); ++it)
-    sync_candidates.push_back(*it);
+  try
+  {
+    const size_t count = std::min(Dirty.GetCount(), size_t(sync_budget));
+    sync_candidates.reserve(count);
+    const auto append = [&](const std::vector<glm::ivec3> &lane) {
+      const size_t n = std::min(lane.size(), count - sync_candidates.size());
+      sync_candidates.insert(sync_candidates.end(), lane.begin(), lane.begin() + n);
+    };
+    append(Dirty.FirstMeshQueue());
+    append(Dirty.RemeshQueue());
+  }
+  catch (const std::bad_alloc &)
+  {
+    if (CaptureStore.LightInputsPolicy() != MeshLightInputs::PhysicalField)
+      throw;
+    sync_candidates.clear();
+  }
   for (const auto &coord : sync_candidates)
   {
     if (SynchronousMeshDelivery_)
       break;
-    Dirty.Erase(coord);
     if (IsGeometryAwaitingLight(coord))
+    {
+      Dirty.Erase(coord);
       continue;
+    }
     LastApplyWasRetainedPrior_ = false;
-    RebuildChunk(world, registry, coord);
+    if (!TryRebuildSynchronousChunk(world, registry, coord))
+      break;
     ClearSatisfiedScreenRayRepairPin(coord);
     ++rebuilt;
     ++stats.SyncRebuilt;
@@ -14295,16 +14331,12 @@ void UChunkMeshCache::RebuildChunkImmediate(const UBlockWorld &world,
   {
     // An explicit edit must invalidate even a same-coordinate delivery that
     // is currently returning from a binding callback.
-    InvalidateInFlightMeshBuild(chunkCoord);
     Dirty.MarkDirtyPriority(chunkCoord);
+    InvalidateInFlightMeshBuild(chunkCoord);
     return;
   }
-  // Break flicker: late ApplyMeshResult of a pre-edit async snapshot must not
-  // overwrite this Immediate mesh. Same revision invalidate as
-  // MarkDirtyPriority.
-  InvalidateInFlightMeshBuild(chunkCoord);
-  Dirty.Erase(chunkCoord);
-  RebuildChunk(world, registry, chunkCoord);
+  if (!TryRebuildSynchronousChunk(world, registry, chunkCoord, /*immediate=*/true))
+    return;
   InvalidateVisibleList();
   LastMeshImmediateMs += std::chrono::duration<double, std::milli>(
                              std::chrono::high_resolution_clock::now() - t0)
@@ -14347,14 +14379,45 @@ void UChunkMeshCache::RebuildChunkLegacy(
     }
   }
 }
-void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
-                                   UBlockRegistry &registry,
-                                   glm::ivec3 chunkCoord)
+bool UChunkMeshCache::TryRebuildSynchronousChunk(const UBlockWorld &world,
+                                               UBlockRegistry &registry,
+                                               glm::ivec3 coord, bool immediate)
 {
   ConfigureCapturePolicy(world);
+  const bool physical = CaptureStore.LightInputsPolicy() == MeshLightInputs::PhysicalField;
+  if (physical && world.GetChunkManager().HasChunk(coord) && !Dirty.Contains(coord))
+    Dirty.MarkDirtyPriority(coord);
+
+  try
+  {
+    // A completion built before an explicit edit must never overwrite it.
+    if (immediate)
+      InvalidateInFlightMeshBuild(coord);
+    if (!physical)
+      Dirty.Erase(coord);
+    RebuildChunk(world, registry, coord, physical);
+  }
+  catch (const std::bad_alloc &)
+  {
+    if (!physical || !Dirty.Contains(coord))
+      throw;
+    // The original lane, priority and age survive partial mesh construction.
+    // The normal scheduler retries without allocating a replacement ticket.
+    return false;
+  }
+  if (physical && SynchronousMeshDelivery_)
+    DrainSynchronousMeshDelivery(world, registry);
+  return true;
+}
+
+void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
+                                 UBlockRegistry &registry,
+                                 glm::ivec3 chunkCoord, bool physical_publication)
+{
   const UChunk *chunk = world.GetChunkManager().GetChunk(chunkCoord);
   if (!chunk)
   {
+    Dirty.Erase(chunkCoord);
     Cache.erase(chunkCoord);
     GreedyCache.erase(chunkCoord);
     PendingMeshRevisionBump = true;
@@ -14365,12 +14428,9 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
   }
   if (Render.GreedyMeshing)
   {
-    Cache.erase(chunkCoord);
+    if (!physical_publication)
+      Cache.erase(chunkCoord);
     std::unordered_map<BlockId, GreedyMeshBatch> byBlockId;
-    const bool physical_publication =
-        PrepareRenderLight && Render.Lighting == LightingMode::Full &&
-        world.GetLightingConfigurationIdentity() !=
-            static_cast<uint64_t>(LightingMode::Flat);
     if (physical_publication && (HasInflightMeshBuild(chunkCoord) ||
                                  MeshRevisions.Current(chunkCoord) == 0))
       InvalidateInFlightMeshBuild(chunkCoord);
@@ -14451,8 +14511,11 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
       result.batches = std::move(new_batches);
       CollectCrossInstancesFromSnapshot(sync_snap, registry, sync_catalog.get(),
                                         result.crossCenters);
+      // The completed result is ready to own delivery before the Dirty owner
+      // and any previous legacy backing are released.
       SynchronousMeshDelivery_ = std::move(synchronous_result);
-      DrainSynchronousMeshDelivery(world, registry);
+      Dirty.Erase(chunkCoord);
+      Cache.erase(chunkCoord);
       return;
     }
     const bool defer_until_lit = ShouldDeferBakedMeshUntilLit(chunkCoord);

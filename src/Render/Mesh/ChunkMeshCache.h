@@ -1563,8 +1563,10 @@ private:
   int ProcessPendingGpuMeshes(UBlockWorld &world, UBlockRegistry &registry,
                               int max_count, double budget_ms,
                               MeshRebuildTickStats &stats);
+  bool TryRebuildSynchronousChunk(const UBlockWorld &world, UBlockRegistry &registry,
+                                  glm::ivec3 coord, bool immediate = false);
   void RebuildChunk(const UBlockWorld &world, UBlockRegistry &registry,
-                    glm::ivec3 chunkCoord);
+                    glm::ivec3 chunkCoord, bool physical_publication);
   int DrainSynchronousMeshDelivery(const UBlockWorld &world,
                                    UBlockRegistry &registry);
   void ClearSynchronousMeshDelivery();
