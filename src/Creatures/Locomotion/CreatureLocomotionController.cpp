@@ -120,6 +120,7 @@ void UCreatureLocomotionController::SetMode(CreatureMovementMode mode)
   Mode = mode;
   if (mode == CreatureMovementMode::Flying)
   {
+    ClearMountSupport();
     LocomotionState = LocomotionState::Fly;
     StanceBlend = 0.0f;
     FeetAnchored = false;

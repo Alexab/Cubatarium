@@ -212,7 +212,7 @@
       "done": "Каждый эффект проверен собственным эталоном; opaque depth не заменяет wet/transparent доказательства.",
       "parallel_checkpoint": {
         "branch": "codex/s6-independent-reference",
-        "commit": "afca49071",
+        "commit": "5b4dd161d",
         "fixture_commit": "56c667036",
         "oracle_commit": "dfd6162d9",
         "evidence": "В отдельном рабочем дереве прошли 63 офлайн-проверки Python. Подготовлена сцена World_261 с двумя видимыми прозрачными слоями и третьим за непрозрачным полом. Проверены контрольные суммы секций, ресурс-пака и конфигурации.",
@@ -247,7 +247,28 @@
           "artifact": "build/parallel-s6-reference/build/desktop-msvc/s6-fixed-wet-near-native-20261128-r1/scoped-wet-near-replay-afca49071.json",
           "artifact_sha256": "52ac922f944d8ba78b4c60dc7495e0d3b816c3cf8000babb55006d7aa67e02eb"
         },
-        "remaining": "Проверить GPU Full, дальний подводный сценарий, атмосферный туман, воздушный карман и поверхность воды по независимым нативным эталонам. Проверить общее Release-дерево перед интеграцией."
+        "submerged_atmospheric_handoff": {
+          "commit": "be95e5a2d",
+          "captured_release": "0bde9bf94",
+          "status": "PASS",
+          "distinct_frames": 96,
+          "offline_tests": 77,
+          "scope": "Отдельная сцена Flat с CPU-мешингом и OpenGL. Совместное действие атмосферного и подводного тумана подтверждено на 96 кадрах. RGB до и после прозрачности совпал с независимым эталоном (63, 84, 144).",
+          "literal_wet_far": "UNTESTED. Нативный порог атмосферного тумана лежит дальше восьмиблочного луча исходного эталона. Под водой действующий профиль подставляет цвет воды в атмосферный вклад.",
+          "artifact": "build/parallel-s6-reference/build/desktop-msvc/s6-fixed-wet-handoff-native-20261128-r1/scoped-submerged-handoff-be95e5a2d.json",
+          "artifact_sha256": "fb30a909777d2fb6bef3d207aecd195bbf11f55f354974df212e5b5a0eab7b63"
+        },
+        "air_pocket_checkpoint": {
+          "commit": "5b4dd161d",
+          "status": "UNTESTED",
+          "offline_tests": 82,
+          "archived_pixel_rows": 2240,
+          "bracketed_pixels": 1600,
+          "scope": "Подготовлена офлайн-фикстура и строгая проверка RGB воздушного кармана. Архивный прогон подтверждает сухую камеру и воду вокруг неё. Поколоночный подводный туман был отключён во всех 2240 замерах из-за недействительного интервала жидкости.",
+          "artifact": "build/parallel-s6-reference/artifacts/s6-air-pocket-rgb-preflight-5b4dd161d/preflight.json",
+          "artifact_sha256": "13506591f1b6e848b564e742f1c2a9f4f22068efcfa6a2d07eb3be125ed602a7"
+        },
+        "remaining": "Проверить исходный wet_far на нативном профиле, RGB воздушного кармана, поверхность воды и GPU Full по независимым эталонам. Проверить общее Release-дерево перед интеграцией."
       }
     },
     {
@@ -294,7 +315,7 @@
     }
   ],
   "progress_checkpoint": "S4.01 COMPLETE: actual section proof ownership, derived scheduling/completion, retained GPU versus current CPU/GPU/Flat publication and AIR/Cross retirement. Current Release Full20/20, Flat1/1, policy2/2 PASS. Parent S4 and full S0..S6 remain OPEN.",
-  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Передача CPU- и packed-мешей из GeometryAwaitingLight сохраняет исходный результат после четырёх отказов. Проверить перенос при опоре на существо в отдельном воспроизводимом сценарии полёта и сохранить прежние критерии маршрута. Продолжить проверку оставшихся переходов и ограничений S4.02. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов.",
+  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Передача CPU- и packed-мешей из GeometryAwaitingLight сохраняет исходный результат после четырёх отказов. В управляемом полёте устранён перенос камеры опорой на существо, а ходьба сохраняет его. Проверить восстановление обязательства синхронного CPU-меша при отказе до построения результата, затем перейти к baked и legacy путям и оставшимся ограничениям S4.02. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json"
 }

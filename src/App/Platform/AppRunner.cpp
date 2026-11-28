@@ -4,6 +4,7 @@
 #include "App/Diagnostics/DiagnosticWorldActions.h"
 #include "App/Platform/CreatureQaCapture.h"
 #include "App/Platform/FlightSimHarness.h"
+#include "App/Platform/FlightMountSupportProbe.h"
 #include "App/Platform/FlightCaptureGpuCheckpoint.h"
 #include "App/Platform/FlightCaptureStorageReport.h"
 #include "App/Platform/SampleProfiler.h"
@@ -2149,6 +2150,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
     };
 
     UFlightAssetGallery gallery(world, gallery_pages);
+    FlightMountSupportProbe flight_mount_support;
 
     window.SetStopPredicate(
         [&]()
@@ -2442,6 +2444,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
             // locomotion facts to bin/qa_behavior.txt twice a second
             // (movement/animation regression check in the real frame loop).
             TickFlightCreatureBehavior(world, ingame_frames_seen);
+            flight_mount_support.Tick(*world, ingame_frames_seen);
             const double ingame_sec =
                 (std::max)(0.0,
                            std::chrono::duration<double>(now - ingame_started)
