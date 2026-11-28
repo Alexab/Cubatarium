@@ -639,6 +639,7 @@ void UChunkMeshCache::MarkAllDirty()
   ClearReturnedMeshResults(JobTerminalReason::SubmissionEpochChanged);
   ClearGeometryAwaitingLight(JobTerminalReason::SubmissionEpochChanged);
   DeferredSynchronousMeshes.Clear();
+  BakedMeshFollowUp_.reset();
   Dirty.Clear();
   RemeshDeferredRing_.clear();
   RemeshDeferredSet_.clear();
@@ -703,7 +704,7 @@ void UChunkMeshCache::RebuildAll(UBlockWorld &world, UBlockRegistry &registry)
 
 bool UChunkMeshCache::HasPendingAsyncMeshWork() const
 {
-  if (!DeferredSynchronousMeshes.Empty() ||
+  if (!DeferredSynchronousMeshes.Empty() || BakedMeshFollowUp_ ||
       (GpuDelivery_ && GpuDelivery_->waiting) ||
       !ReturnedMeshResults_.empty() || SynchronousMeshDelivery_ ||
       !GeometryAwaitingLight_.empty() ||
@@ -839,6 +840,7 @@ void UChunkMeshCache::CancelAsyncMeshWork()
   ClearReturnedMeshResults(JobTerminalReason::SubmissionEpochChanged);
   ClearGeometryAwaitingLight(JobTerminalReason::SubmissionEpochChanged);
   DeferredSynchronousMeshes.Clear();
+  BakedMeshFollowUp_.reset();
   Dirty.Clear();
   ActiveMeshSourceRevision.clear();
   RemeshAfterApply.clear();
@@ -1470,10 +1472,14 @@ bool UChunkMeshCache::PreferKickPendingGpuQueued(glm::ivec3 chunk_coord)
       {
         return true;
       }
-      PendingGpuApply pending = std::move(*it);
-      PendingGpuApplies.erase(it);
-      TouchPendingGpuIndex();
-      PendingGpuApplies.push_front(std::move(pending));
+      // Reserve the front before moving the original. A refused deque block
+      // or nested default allocation leaves the queued GPU ticket in place.
+      const auto offset = it - PendingGpuApplies.begin();
+      static_assert(std::is_nothrow_move_assignable_v<PendingGpuApply>);
+      PendingGpuApplies.emplace_front();
+      const auto old = PendingGpuApplies.begin() + offset + 1;
+      PendingGpuApplies.front() = std::move(*old);
+      PendingGpuApplies.erase(old);
       TouchPendingGpuIndex();
       return true;
     }
@@ -3116,12 +3122,13 @@ void UChunkMeshCache::AgeSoftDeferEmptyAvoidFrames()
   }
 }
 
-void UChunkMeshCache::MaybeMarkDirtyAfterSoftDeferEmptyAvoid(glm::ivec3 coord)
+void UChunkMeshCache::MaybeMarkDirtyAfterSoftDeferEmptyAvoid(glm::ivec3 coord,
+                                                           bool consuming_dirty)
 {
   const bool has_ticket =
       IsPendingGpuApply(coord) || HasInflightMeshBuild(coord) ||
       IsPendingGpuQueued(coord) || IsPendingGpuKickedOrDispatched(coord) ||
-      Dirty.Contains(coord);
+      (!consuming_dirty && Dirty.Contains(coord));
   int frames = 999;
   const auto it = SoftDeferEmptyAvoidFrames.find(coord);
   if (it != SoftDeferEmptyAvoidFrames.end())
@@ -3135,6 +3142,10 @@ void UChunkMeshCache::MaybeMarkDirtyAfterSoftDeferEmptyAvoid(glm::ivec3 coord)
   if (SoftDeferEmptyShouldMarkDirtyAfterAvoid(has_ticket, frames, 4, underfeet))
   {
     MarkDirtyPriority(coord);
+  }
+  else if (consuming_dirty)
+  {
+    Dirty.Erase(coord);
   }
 }
 
@@ -3699,10 +3710,7 @@ void UChunkMeshCache::RecordPublishedGeomStamps(
     std::optional<SectionRenderLightSnapshot> source_light,
     const SectionNoSurfaceProof *no_surface, uint64_t source_world_epoch)
 {
-  mesh.RenderGeometryInputs = {};
-  mesh.RenderLight.reset();
-  mesh.PublishedNoSurface.reset();
-  mesh.NoSurfaceWorldEpoch = 0;
+  SectionGeometryRenderInputs validated_geometry;
   if (stamps && geometry_inputs.valid)
   {
     std::array<ChunkInputStamp, 7> source;
@@ -3711,17 +3719,19 @@ void UChunkMeshCache::RecordPublishedGeomStamps(
         source[0].coord, geometry_inputs.world_geometry_identity,
         geometry_inputs.profile, geometry_inputs.catalog, source);
     if (geometry_inputs.Matches(expected))
-      mesh.RenderGeometryInputs = std::move(geometry_inputs);
+      validated_geometry = std::move(geometry_inputs);
   }
-  if (source_light && source_light->MatchesGeometry(mesh.RenderGeometryInputs))
-    mesh.RenderLight = std::move(source_light);
+  std::shared_ptr<const SectionNoSurfaceProof> proof;
   if (source_world_epoch && no_surface &&
-      no_surface->Matches(mesh.RenderGeometryInputs))
-  {
-    mesh.PublishedNoSurface =
-        std::make_shared<SectionNoSurfaceProof>(*no_surface);
-    mesh.NoSurfaceWorldEpoch = source_world_epoch;
-  }
+      no_surface->Matches(validated_geometry))
+    proof = std::make_shared<SectionNoSurfaceProof>(*no_surface);
+  if (source_light && !source_light->MatchesGeometry(validated_geometry))
+    source_light.reset();
+
+  mesh.RenderGeometryInputs = std::move(validated_geometry);
+  mesh.RenderLight = std::move(source_light);
+  mesh.NoSurfaceWorldEpoch = proof ? source_world_epoch : 0;
+  mesh.PublishedNoSurface = std::move(proof);
   ++mesh.PublishCount;
   if (!stamps)
   {
@@ -5404,6 +5414,7 @@ const UGpuMeshPipeline *UChunkMeshCache::GetGpuMeshPipeline() const
 void UChunkMeshCache::RemoveChunk(glm::ivec3 chunkCoord)
 {
   DropDeferredSynchronousMeshes(chunkCoord, chunkCoord.y);
+  DropBakedMeshFollowUp(chunkCoord, chunkCoord.y);
   DropPublishedLightRefresh(chunkCoord);
   DropGeometryAwaitingLight(chunkCoord);
   DropReturnedMeshResult(chunkCoord);
@@ -5474,6 +5485,7 @@ void UChunkMeshCache::RemoveColumn(glm::ivec3 ground_coord, int min_cy,
     ground_coord.y = 0;
   }
   DropDeferredSynchronousMeshes({ground_coord.x, min_cy, ground_coord.z}, max_cy);
+  DropBakedMeshFollowUp({ground_coord.x, min_cy, ground_coord.z}, max_cy);
   for (int cy = min_cy; cy <= max_cy; ++cy)
   {
     const glm::ivec3 slice(ground_coord.x, cy, ground_coord.z);
@@ -10879,6 +10891,8 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
 {
   ConfigureCapturePolicy(world);
   AdmitDeferredSynchronousMeshes(world, std::max(max_drain_per_frame, max_schedule_per_frame));
+  if (max_drain_per_frame > 0 || max_schedule_per_frame > 0)
+    DrainBakedMeshFollowUp(world);
   const int synchronous_delivery_count = max_drain_per_frame > 0
       ? DrainSynchronousMeshDelivery(world, registry) : 0;
   Dirty.AdvanceScheduleFrame();
@@ -11566,7 +11580,8 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       }
       catch (const std::bad_alloc &)
       {
-        if (CaptureStore.LightInputsPolicy() != MeshLightInputs::PhysicalField)
+        if (CaptureStore.LightInputsPolicy() != MeshLightInputs::PhysicalField &&
+            Render.AsyncMeshing && !force_sync)
           throw;
         // Ranking is optional when allocation is refused. Both lanes still
         // own their requests and can be consumed in their current order.
@@ -13958,8 +13973,6 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
   }
   catch (const std::bad_alloc &)
   {
-    if (CaptureStore.LightInputsPolicy() != MeshLightInputs::PhysicalField)
-      throw;
     sync_candidates.clear();
   }
   for (const auto &coord : sync_candidates)
@@ -14325,6 +14338,8 @@ void UChunkMeshCache::DrainAsyncMeshResults(UBlockWorld &world,
   ConfigureCapturePolicy(world);
   AdmitDeferredSynchronousMeshes(world, max_per_frame);
   if (max_per_frame > 0)
+    DrainBakedMeshFollowUp(world);
+  if (max_per_frame > 0)
     DrainSynchronousMeshDelivery(world, registry);
   if (!Render.AsyncMeshing || !Render.GreedyMeshing || !AsyncBuilder)
   {
@@ -14492,31 +14507,120 @@ void UChunkMeshCache::DropDeferredSynchronousMeshes(glm::ivec3 first, int max_y)
   }
 }
 
+void UChunkMeshCache::DropBakedMeshFollowUp(glm::ivec3 first, int max_y)
+{
+  if (BakedMeshFollowUp_)
+  {
+    const auto coord = BakedMeshFollowUp_->coord;
+    if (coord.x == first.x && coord.z == first.z && first.y <= coord.y && coord.y <= max_y)
+      BakedMeshFollowUp_.reset();
+  }
+}
+
+void UChunkMeshCache::DrainBakedMeshFollowUp(const UBlockWorld &world)
+{
+  if (!BakedMeshFollowUp_ || ApplyingBakedMeshFollowUp_)
+    return;
+  ApplyingBakedMeshFollowUp_ = true;
+  struct Finish { bool &applying; ~Finish() { applying = false; } } finish{ApplyingBakedMeshFollowUp_};
+  using Step = BakedMeshFollowUp::Step;
+  try
+  {
+    while (BakedMeshFollowUp_)
+    {
+      const auto pending = *BakedMeshFollowUp_;
+      const auto coord = pending.coord;
+      if (pending.world_epoch != CaptureStore.WorldEpoch() ||
+          pending.capture_generation != CaptureStore.CapturePolicyGeneration() ||
+          pending.incarnation != ChunkIncarnationAt(world, coord) ||
+          pending.publish_count != GetPublishCount(coord))
+      {
+        BakedMeshFollowUp_.reset();
+        return;
+      }
+      switch (pending.step)
+      {
+      case Step::FaceDebt:
+        NoteFaceDebtOverlayMask(coord, pending.missing_faces);
+        break;
+      case Step::Demand:
+        if (kChunkDemandShadow())
+        {
+          auto &demand = GetRenderDemandStore();
+          const auto revs = GetMeshPublishRevs(coord);
+          demand.BindIdentity(coord, pending.world_epoch, pending.incarnation);
+          const uint64_t attempt = DemandActiveAttemptId(demand, coord);
+          const uint64_t coverage = DemandCoverageGenToPublish(demand, coord);
+          demand.NoteInstallResult(coord, InstallResult::Published, revs.geom_rev,
+                                   revs.light_rev, attempt, coverage);
+          JobStageSpan span{};
+          span.cx = coord.x;
+          span.cy = coord.y;
+          span.cz = coord.z;
+          span.stage = JobStage::Published;
+          span.outcome = static_cast<uint8_t>(InstallResult::Published);
+          span.attempt_id = attempt;
+          span.published_rev = revs.geom_rev;
+          span.published_light_rev = revs.light_rev;
+          span.source_geom_rev = revs.geom_rev;
+          span.source_light_rev = revs.light_rev;
+          (void)StampChunkRenderDemandTrace(span, demand, coord);
+          UJobStageTrace::Note(span);
+        }
+        break;
+      case Step::Boundary:
+        NoteBoundaryOverlayPublished(coord, pending.missing_faces);
+        break;
+      case Step::PackedSuccessor:
+        if (pending.keep_packed)
+        {
+          const bool pending_gpu = IsPendingGpuApply(coord);
+          if (pending_gpu && pending.prefer_gpu)
+            PreferKickPendingGpuQueued(coord);
+          else if (!pending_gpu && !Dirty.Contains(coord) && !HasInflightMeshBuild(coord) &&
+                   RemeshAfterApply.count(coord) == 0)
+            MarkDirtyPriority(coord);
+        }
+        break;
+      case Step::LitPending:
+        if (pending.notify_lit && OnLitPendingNeeded)
+          OnLitPendingNeeded(coord);
+        BakedMeshFollowUp_.reset();
+        return;
+      }
+      if (BakedMeshFollowUp_)
+        BakedMeshFollowUp_->step = static_cast<Step>(static_cast<int>(pending.step) + 1);
+    }
+  }
+  catch (const std::bad_alloc &)
+  {
+    // The installed mesh owns its draw references. The normal drain retries
+    // only the pending notification for this exact publication.
+  }
+}
+
 bool UChunkMeshCache::TryRebuildSynchronousChunk(const UBlockWorld &world,
                                                UBlockRegistry &registry,
                                                glm::ivec3 coord, bool immediate)
 {
   ConfigureCapturePolicy(world);
   const bool physical = CaptureStore.LightInputsPolicy() == MeshLightInputs::PhysicalField;
-  if (physical)
-  {
-    const auto *chunk = world.GetChunkManager().GetChunk(coord);
-    if (chunk && !TryAdmitSynchronousMesh(*chunk, immediate))
-      return false;
-  }
+  const auto *chunk = world.GetChunkManager().GetChunk(coord);
+  if (chunk && !TryAdmitSynchronousMesh(*chunk, immediate))
+    return false;
 
   try
   {
     // A completion built before an explicit edit must never overwrite it.
     if (immediate)
       InvalidateInFlightMeshBuild(coord);
-    if (!physical)
-      Dirty.Erase(coord);
+    if (BakedMeshFollowUp_ || ApplyingBakedMeshFollowUp_)
+      return false;
     RebuildChunk(world, registry, coord, physical);
   }
   catch (const std::bad_alloc &)
   {
-    if (!physical || !Dirty.Contains(coord))
+    if (!Dirty.Contains(coord))
       throw;
     // The original lane, priority and age survive partial mesh construction.
     // The normal scheduler retries without allocating a replacement ticket.
@@ -14524,6 +14628,8 @@ bool UChunkMeshCache::TryRebuildSynchronousChunk(const UBlockWorld &world,
   }
   if (physical && SynchronousMeshDelivery_)
     DrainSynchronousMeshDelivery(world, registry);
+  if (BakedMeshFollowUp_)
+    DrainBakedMeshFollowUp(world);
   return true;
 }
 
@@ -14545,8 +14651,6 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
   }
   if (Render.GreedyMeshing)
   {
-    if (!physical_publication)
-      Cache.erase(chunkCoord);
     std::unordered_map<BlockId, GreedyMeshBatch> byBlockId;
     if (physical_publication && (HasInflightMeshBuild(chunkCoord) ||
                                  MeshRevisions.Current(chunkCoord) == 0))
@@ -14560,6 +14664,7 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
     const auto sync_catalog = registry.GetDefinitionsCatalogSnapshot();
     const auto sync_epoch = CaptureStore.WorldEpoch();
     const auto sync_capture_generation = CaptureStore.CapturePolicyGeneration();
+    const auto captured_inputs = world.GetChunkManager().GetInputRevision();
     ChunkMeshSnapshot sync_snap = ChunkMeshSnapshot::Capture(
         world, chunkCoord, sync_rev, CacheNeighborVisuallyDrawable, this,
         CaptureStore.LightInputsPolicy());
@@ -14682,6 +14787,7 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
                                    prior_lit_age) &&
         !settled_current_dark_candidate)
     {
+      bool requeue = false;
       // SoftDefer+had_mesh: wait MarkRelit (no Dirty thrash — manual 195432).
       if (ShouldRetainPriorLitOverUnlitCandidate(had_lit_mesh, had_live_lit_gpu,
                                                  true, prior_lit_age))
@@ -14694,25 +14800,28 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
         // Sysreset v3: expire → PublishedEmpty + FaceDebt, not dark Replace.
         ClearPriorLitHoldAge(chunkCoord);
         NoteFaceDebt(chunkCoord);
-        MarkDirtyPriority(chunkCoord);
+        requeue = true;
       }
       else
       {
         ClearPriorLitHoldAge(chunkCoord);
       }
-      if (ShouldMarkDirtyAfterDarkSoftDeferReject(/*remesh_after_apply=*/false,
-                                                  had_mesh))
-      {
+      if (requeue || ShouldMarkDirtyAfterDarkSoftDeferReject(/*remesh_after_apply=*/false,
+                                                             had_mesh))
         MarkDirtyPriority(chunkCoord);
-      }
+      else
+        Dirty.Erase(chunkCoord);
+      LastApplyWasRetainedPrior_ = true;
       return;
     }
     ClearPriorLitHoldAge(chunkCoord);
-    ChunkGreedyMesh &chunkMesh = GreedyCache[chunkCoord];
+    const auto prior_mesh = GreedyCache.find(chunkCoord);
+    const MeshPublishRevs prior_revs = prior_mesh != GreedyCache.end()
+        ? prior_mesh->second.PublishRevs : MeshPublishRevs{};
     // Era15 TD-ARCH-049: publish CPU batches before FreeChunk (MeshResidency).
-    const bool had_gpu_resident = chunkMesh.GpuResident && GpuPipeline;
-    const bool had_gpu_drawable =
-        had_gpu_resident && chunkMesh.GpuQuadCount > 0;
+    const bool had_gpu_resident = prior_mesh != GreedyCache.end() &&
+                                  prior_mesh->second.GpuResident && GpuPipeline;
+    const bool had_gpu_drawable = had_gpu_resident && prior_mesh->second.GpuQuadCount > 0;
     size_t new_vertex_count = 0;
     bool new_cpu_drawable = false;
     for (const GreedyMeshBatch &b : new_batches)
@@ -14738,6 +14847,8 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
           NoteSoftDeferEmptyPublishAvoided(chunkCoord);
           ++MeshReplaceHoleAvoided;
           NotePriorLitHold(chunkCoord);
+          Dirty.Erase(chunkCoord);
+          LastApplyWasRetainedPrior_ = true;
           return;
         }
         SoftDeferHeld.erase(chunkCoord);
@@ -14747,6 +14858,7 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
       {
         ++MeshReplaceHoleAvoided;
         MarkDirtyPriority(chunkCoord);
+        LastApplyWasRetainedPrior_ = true;
         return;
       }
     }
@@ -14763,6 +14875,8 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
           NoteSoftDeferEmptyPublishAvoided(chunkCoord);
           ++MeshReplaceHoleAvoided;
           NotePriorLitHold(chunkCoord);
+          Dirty.Erase(chunkCoord);
+          LastApplyWasRetainedPrior_ = true;
           return;
         }
         SoftDeferHeld.erase(chunkCoord);
@@ -14774,11 +14888,13 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
         SoftDeferHeld.erase(chunkCoord);
         RemeshAfterApply.erase(chunkCoord);
         MarkDirtyPriority(chunkCoord);
+        LastApplyWasRetainedPrior_ = true;
         return;
       }
       else
       {
         NoteSoftDeferEmptyPublishAvoided(chunkCoord);
+        GreedyCache.try_emplace(chunkCoord);
         HoldSoftDeferFirstMesh(chunkCoord);
         if (IsPendingGpuApply(chunkCoord) &&
             ShouldPreferKickPendingGpuAfterLitKeep(
@@ -14789,11 +14905,13 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
         if (had_gpu_resident)
         {
           ++MeshReplaceHoleAvoided;
-          MaybeMarkDirtyAfterSoftDeferEmptyAvoid(chunkCoord);
+          MaybeMarkDirtyAfterSoftDeferEmptyAvoid(chunkCoord, /*consuming_dirty=*/true);
+          LastApplyWasRetainedPrior_ = true;
           return;
         }
         // Era39: keep HasGreedy sticky — do not erase GreedyCache (flash).
-        MaybeMarkDirtyAfterSoftDeferEmptyAvoid(chunkCoord);
+        MaybeMarkDirtyAfterSoftDeferEmptyAvoid(chunkCoord, /*consuming_dirty=*/true);
+        LastApplyWasRetainedPrior_ = true;
         return;
       }
     }
@@ -14809,7 +14927,7 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
       PublicationEpochs draw{};
       draw.artifact_generation = sync_rev;
       PublicationEpochs live{};
-      live.artifact_generation = chunkMesh.PublishRevs.geom_rev;
+      live.artifact_generation = prior_revs.geom_rev;
       const PublicationValidation pub_v =
           ValidatePublicationCandidate(got, expected, draw, live);
       if (!PublicationCandidateAccepted(pub_v))
@@ -14823,8 +14941,8 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
                               ChunkIncarnationAt(world, chunkCoord));
           const uint64_t attempt_id = DemandActiveAttemptId(demand, chunkCoord);
           demand.NoteInstallResult(chunkCoord, InstallResult::RejectedRetryable,
-                                   chunkMesh.PublishRevs.geom_rev,
-                                   chunkMesh.PublishRevs.light_rev, attempt_id);
+                                   prior_revs.geom_rev,
+                                   prior_revs.light_rev, attempt_id);
           JobStageSpan span{};
           span.cx = chunkCoord.x;
           span.cy = chunkCoord.y;
@@ -14838,11 +14956,8 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
           UJobStageTrace::Note(span);
         }
         MarkDirtyPriority(chunkCoord);
+        LastApplyWasRetainedPrior_ = true;
         return;
-      }
-      if (chunkMesh.PublishRevs.geom_rev == 0)
-      {
-        ++PubAcceptFirstPublishN;
       }
     }
     const auto sync_geometry_inputs =
@@ -14866,73 +14981,32 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
             no_surface ? &*no_surface : nullptr))
     {
       MarkDirtyPriority(chunkCoord);
+      LastApplyWasRetainedPrior_ = true;
       return;
     }
-    for (auto &batch : new_batches)
-      batch.renderLightBinding = prepared_light;
-    chunkMesh.RenderLightBinding = std::move(prepared_light);
-    chunkMesh.batches = std::move(new_batches);
-    chunkMesh.CpuHasDarkFace = new_cpu_has_dark_face;
-    chunkMesh.CpuHasLitDrawableFace = new_cpu_has_lit_drawable_face;
-    chunkMesh.ProvisionalLightPreview = false;
+
+    // Preparing a binding can call back into the cache. Revalidate before
+    // touching any publication or an iterator into it.
+    const UChunk *current = world.GetChunkManager().GetChunk(chunkCoord);
+    if (BakedMeshFollowUp_ || ApplyingBakedMeshFollowUp_ || !current ||
+        current->GetIncarnation() != current_incarnation ||
+        MeshRevisions.Current(chunkCoord) != current_geom_rev ||
+        !MeshCaptureOwnerStillCurrent(world, sync_epoch, sync_capture_generation,
+                                      sync_snap.lightInputs) ||
+        sync_catalog != registry.GetDefinitionsCatalogSnapshot() ||
+        captured_inputs != world.GetChunkManager().GetInputRevision())
     {
+      LastApplyWasRetainedPrior_ = true;
+      return;
+    }
+    const auto light_revision = current->GetLightFieldRevision();
+    const uint64_t material_stamp = [&] {
       std::vector<uint16_t> ids;
-      ids.reserve(chunkMesh.batches.size());
-      for (const auto &b : chunkMesh.batches)
-      {
-        ids.push_back(static_cast<uint16_t>(b.blockId));
-      }
-      chunkMesh.PublishRevs.geom_rev = sync_rev;
-      chunkMesh.PublishRevs.light_rev = chunk->GetLightFieldRevision();
-      RecordPublishedGeomStamps(
-          chunkMesh,
-          sync_snap.inputStampsValid ? &sync_snap.inputStamps : nullptr,
-          sync_catalog == registry.GetDefinitionsCatalogSnapshot()
-              ? sync_snap.GeometryRenderInputs(sync_catalog)
-              : SectionGeometryRenderInputs{},
-          sync_snap.renderLight, no_surface ? &*no_surface : nullptr,
-          sync_snap.sourceWorldEpoch);
-      chunkMesh.PublishRevs.material_stamp =
-          MeshPublishMaterialStamp(ids.data(), ids.size());
-      chunkMesh.BoundaryOverlay = sync_snap.boundaryOverlay;
-      chunkMesh.MeshedLightRevision = chunk->GetLightFieldRevision();
-      chunkMesh.MeshedLightHaloSignatures = sync_snap.lightHaloSignatures;
-      chunkMesh.MeshedLightHaloSignaturesValid = sync_snap.inputStampsValid;
-    }
-    if (sync_snap.boundaryOverlay.active &&
-        sync_snap.boundaryOverlay.missingNeighborFaces != 0)
-    {
-      NoteFaceDebtOverlayMask(chunkCoord,
-                              sync_snap.boundaryOverlay.missingNeighborFaces);
-    }
-    if (kChunkDemandShadow())
-    {
-      UChunkRenderDemandStore &demand = GetRenderDemandStore();
-      demand.BindIdentity(chunkCoord, CaptureStore.WorldEpoch(),
-                          ChunkIncarnationAt(world, chunkCoord));
-      const uint64_t attempt_id = DemandActiveAttemptId(demand, chunkCoord);
-      const uint64_t cov_pub = DemandCoverageGenToPublish(demand, chunkCoord);
-      demand.NoteInstallResult(
-          chunkCoord, InstallResult::Published, chunkMesh.PublishRevs.geom_rev,
-          chunkMesh.PublishRevs.light_rev, attempt_id, cov_pub);
-      JobStageSpan span{};
-      span.cx = chunkCoord.x;
-      span.cy = chunkCoord.y;
-      span.cz = chunkCoord.z;
-      span.stage = JobStage::Published;
-      span.outcome = static_cast<uint8_t>(InstallResult::Published);
-      span.attempt_id = attempt_id;
-      span.published_rev = chunkMesh.PublishRevs.geom_rev;
-      span.published_light_rev = chunkMesh.PublishRevs.light_rev;
-      span.source_geom_rev = sync_rev;
-      span.source_light_rev = chunk->GetLightFieldRevision();
-      (void)StampChunkRenderDemandTrace(span, demand, chunkCoord);
-      UJobStageTrace::Note(span);
-    }
-    NoteBoundaryOverlayPublished(
-        chunkCoord, sync_snap.boundaryOverlay.active
-                        ? sync_snap.boundaryOverlay.missingNeighborFaces
-                        : 0);
+      ids.reserve(new_batches.size());
+      for (const auto &batch : new_batches)
+        ids.push_back(static_cast<uint16_t>(batch.blockId));
+      return MeshPublishMaterialStamp(ids.data(), ids.size());
+    }();
     const bool intentional_empty = new_vertex_count == 0 && !defer_until_lit &&
                                    SoftDeferHeld.count(chunkCoord) == 0;
     const bool underfeet_lease =
@@ -14959,7 +15033,7 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
     // drawable CPU result has no hole/flicker risk: show it now.
     const bool show_new_cpu_now =
         had_gpu_drawable && new_cpu_drawable && !new_dark && !defer_until_lit;
-    if (!show_new_cpu_now &&
+    const bool keep_packed = !show_new_cpu_now &&
         ShouldDeferFreeChunkUntilPackedReplace(had_gpu_drawable,
                                                new_cpu_drawable) &&
         (!intentional_empty ||
@@ -14968,39 +15042,60 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
          ShouldKeepPackedDrawUntilBind(had_gpu_drawable, gpu_keep_horiz,
                                        gpu_keep_ring, false) ||
          ShouldKeepLitPackedUntilBind(had_lit_mesh && had_gpu_drawable,
-                                      gpu_keep_horiz, gpu_keep_ring, false)))
+                                      gpu_keep_horiz, gpu_keep_ring, false));
+    // Reserve every publication index and proof before replacing any drawable.
+    const auto [vertex_count, added_count] = GreedyVertexCountByChunk.try_emplace(chunkCoord, 0);
+    auto mesh = GreedyCache.end();
+    bool added_mesh = false;
+    bool added_geometry_dirty = false;
+    try
+    {
+      if (!keep_packed)
+        added_geometry_dirty = GeometryDirtyChunks.insert(chunkCoord).second;
+      const auto entry = GreedyCache.try_emplace(chunkCoord);
+      mesh = entry.first;
+      added_mesh = entry.second;
+      RecordPublishedGeomStamps(
+          mesh->second, sync_snap.inputStampsValid ? &sync_snap.inputStamps : nullptr,
+          sync_geometry_inputs, sync_snap.renderLight, no_surface ? &*no_surface : nullptr,
+          sync_snap.sourceWorldEpoch);
+    }
+    catch (...)
+    {
+      if (added_mesh)
+        GreedyCache.erase(mesh);
+      if (added_geometry_dirty)
+        GeometryDirtyChunks.erase(chunkCoord);
+      if (added_count)
+        GreedyVertexCountByChunk.erase(vertex_count);
+      throw;
+    }
+
+    auto &chunkMesh = mesh->second;
+    if (prior_revs.geom_rev == 0)
+      ++PubAcceptFirstPublishN;
+    for (auto &batch : new_batches)
+      batch.renderLightBinding = prepared_light;
+    chunkMesh.RenderLightBinding = std::move(prepared_light);
+    chunkMesh.batches.swap(new_batches);
+    chunkMesh.crossCenters.swap(sync_cross_centers);
+    chunkMesh.CpuHasDarkFace = new_cpu_has_dark_face;
+    chunkMesh.CpuHasLitDrawableFace = new_cpu_has_lit_drawable_face;
+    chunkMesh.ProvisionalLightPreview = false;
+    chunkMesh.PublishRevs = {sync_rev, light_revision, material_stamp};
+    chunkMesh.BoundaryOverlay = sync_snap.boundaryOverlay;
+    chunkMesh.MeshedLightRevision = light_revision;
+    chunkMesh.MeshedLightHaloSignatures = sync_snap.lightHaloSignatures;
+    chunkMesh.MeshedLightHaloSignaturesValid = sync_snap.inputStampsValid;
+    GreedyVertexCountTotal -= vertex_count->second;
+    vertex_count->second = new_vertex_count;
+    GreedyVertexCountTotal += new_vertex_count;
+    Cache.erase(chunkCoord);
+    Dirty.Erase(chunkCoord);
+
+    if (keep_packed)
     {
       ++MeshReplaceHoleAvoided;
-      // Same live SSBO — do not ForceFlatRebuild / GreedyBatchesDirty (refs
-      // OK).
-      const auto oldItKeep = GreedyVertexCountByChunk.find(chunkCoord);
-      if (oldItKeep != GreedyVertexCountByChunk.end())
-      {
-        GreedyVertexCountTotal -= oldItKeep->second;
-      }
-      GreedyVertexCountByChunk[chunkCoord] = new_vertex_count;
-      GreedyVertexCountTotal += new_vertex_count;
-      chunkMesh.crossCenters = std::move(sync_cross_centers);
-      PendingMeshRevisionBump = true;
-      CrossBatchesDirty = true;
-      if (IsPendingGpuApply(chunkCoord) &&
-          ShouldPreferKickPendingGpuAfterLitKeep(
-              had_lit_mesh && had_gpu_drawable, new_dark))
-      {
-        PreferKickPendingGpuQueued(chunkCoord);
-      }
-      else if (!IsPendingGpuApply(chunkCoord) && !Dirty.Contains(chunkCoord) &&
-               !HasInflightMeshBuild(chunkCoord) &&
-               RemeshAfterApply.count(chunkCoord) == 0)
-      {
-        // The kept packed slot now shows outdated geometry: make sure a packed
-        // replacement is actually scheduled instead of waiting for one.
-        MarkDirtyPriority(chunkCoord);
-      }
-      if (OnLitPendingNeeded && !had_mesh && (defer_until_lit || new_dark))
-      {
-        OnLitPendingNeeded(chunkCoord);
-      }
       if (intentional_empty)
       {
         chunkMesh.GpuResident = true;
@@ -15008,54 +15103,61 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
         chunkMesh.GpuQuadCount = 0;
         chunkMesh.GpuRenderLightBinding.reset();
       }
-      return;
     }
-    if (had_gpu_resident)
+    else
     {
-      if (CpuReplaceFreeFirstWouldHole(had_gpu_drawable, new_cpu_drawable))
+      if (had_gpu_resident)
       {
-        ++MeshReplaceHoleAvoided;
+        if (CpuReplaceFreeFirstWouldHole(had_gpu_drawable, new_cpu_drawable))
+          ++MeshReplaceHoleAvoided;
+        if (had_gpu_drawable)
+          ++FreeChunkLiveN;
+        GpuPipeline->FreeChunk(chunkCoord);
       }
-      if (had_gpu_drawable)
-      {
-        ++FreeChunkLiveN;
-      }
-      GpuPipeline->FreeChunk(chunkCoord);
-    }
-    chunkMesh.GpuResident = false;
-    chunkMesh.GpuSlotIndex = -1;
-    chunkMesh.GpuQuadCount = 0;
-    chunkMesh.GpuRenderLightBinding.reset();
-    chunkMesh.GpuHasDarkFace = false;
-    chunkMesh.GpuHasLitDrawableFace = false;
-    chunkMesh.GpuBlockRanges.clear();
-    chunkMesh.GpuTransparent = false;
-    // Intentional empty (fully occluded solid): match GPU 0-quad ready so
-    // HasMissing cannot latch forever on CPU Immediate (miss_cy sticky).
-    // SoftDefer empty stays !ready (Era20 I-M3).
-    if (intentional_empty)
-    {
-      chunkMesh.GpuResident = true;
+      chunkMesh.GpuResident = intentional_empty;
       chunkMesh.GpuSlotIndex = -1;
       chunkMesh.GpuQuadCount = 0;
       chunkMesh.GpuRenderLightBinding.reset();
+      chunkMesh.GpuHasDarkFace = false;
+      chunkMesh.GpuHasLitDrawableFace = false;
+      chunkMesh.GpuBlockRanges.clear();
+      chunkMesh.GpuTransparent = false;
     }
-    const auto oldIt = GreedyVertexCountByChunk.find(chunkCoord);
-    if (oldIt != GreedyVertexCountByChunk.end())
+
+    BakedMeshFollowUp_.emplace(BakedMeshFollowUp{
+        chunkCoord, sync_epoch, sync_capture_generation, current_incarnation,
+        chunkMesh.PublishCount,
+        sync_snap.boundaryOverlay.active ? sync_snap.boundaryOverlay.missingNeighborFaces : uint8_t{0},
+        keep_packed, ShouldPreferKickPendingGpuAfterLitKeep(had_lit_mesh && had_gpu_drawable, new_dark),
+        !had_mesh && (defer_until_lit || new_dark)});
+    if (keep_packed)
     {
-      GreedyVertexCountTotal -= oldIt->second;
-    }
-    GreedyVertexCountByChunk[chunkCoord] = new_vertex_count;
-    GreedyVertexCountTotal += new_vertex_count;
-    chunkMesh.crossCenters = std::move(sync_cross_centers);
-    NoteGeometryDirty(chunkCoord);
-    if (OnLitPendingNeeded && !had_mesh && (defer_until_lit || new_dark))
-    {
-      OnLitPendingNeeded(chunkCoord);
+      PendingMeshRevisionBump = true;
+      CrossBatchesDirty = true;
+      return;
     }
   }
   else
   {
+    std::vector<FaceInstance> chunkInstances;
+    chunkInstances.reserve(512);
+    RebuildChunkLegacy(world, registry, chunkCoord, chunkInstances);
+    const bool added_geometry_dirty = GreedyCache.count(chunkCoord) &&
+                                      GeometryDirtyChunks.insert(chunkCoord).second;
+    auto instances = Cache.end();
+    try
+    {
+      instances = Cache.try_emplace(chunkCoord).first;
+    }
+    catch (...)
+    {
+      if (added_geometry_dirty)
+        GeometryDirtyChunks.erase(chunkCoord);
+      throw;
+    }
+    instances->second.swap(chunkInstances);
+    if (GpuPipeline)
+      GpuPipeline->FreeChunk(chunkCoord);
     GreedyCache.erase(chunkCoord);
     const auto oldIt = GreedyVertexCountByChunk.find(chunkCoord);
     if (oldIt != GreedyVertexCountByChunk.end())
@@ -15063,10 +15165,7 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
       GreedyVertexCountTotal -= oldIt->second;
       GreedyVertexCountByChunk.erase(oldIt);
     }
-    std::vector<FaceInstance> chunkInstances;
-    chunkInstances.reserve(512);
-    RebuildChunkLegacy(world, registry, chunkCoord, chunkInstances);
-    Cache[chunkCoord] = std::move(chunkInstances);
+    Dirty.Erase(chunkCoord);
   }
   PendingMeshRevisionBump = true;
   InstancesDirty = true;

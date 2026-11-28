@@ -219,6 +219,11 @@ struct ChunkMeshCaptureAdmissionTestAccess
       return published->second.batches.front().vertices.data();
     return nullptr;
   }
+  static size_t LegacyInstanceCount(const UChunkMeshCache &cache, glm::ivec3 coord)
+  {
+    const auto found = cache.Cache.find(coord);
+    return found != cache.Cache.end() ? found->second.size() : 0;
+  }
   static std::optional<uint64_t>
   PublishedOriginalLight(const UChunkMeshCache &cache, glm::ivec3 coord)
   {
@@ -7340,6 +7345,184 @@ static void TestColdSynchronousMeshAdmissionRefusal(
             << " retired=2 chunk_inline_bytes=" << sizeof(UChunk) << '\n';
 }
 
+static void TestSynchronousBakedAndLegacyRefusal(
+    cutum::UBlockRegistry &registry, bool baseline)
+{
+  using namespace cutum;
+  const auto exercise = [&](bool legacy, size_t prefix) {
+    UBlockWorld world;
+    world.SetLightingConfigurationIdentity(static_cast<uint64_t>(LightingMode::Flat));
+    world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+    const glm::ivec3 coord(2, 0, -3);
+    world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(4), kStone);
+    UChunkMeshCache cache;
+    auto settings = MakeFrustumMeshSettings();
+    settings.AsyncMeshing = false;
+    settings.Lighting = LightingMode::Flat;
+    cache.SetRenderSettings(settings);
+    cache.RebuildChunkImmediate(world, registry, coord);
+    const auto *previous = ChunkMeshCaptureAdmissionTestAccess::SynchronousMeshVertices(cache, coord);
+    Expect(previous && cache.GetGreedyVertexCount(coord) == 24 && cache.GetPublishCount(coord) == 1,
+           "baked fixture starts with a drawable prior mesh");
+    world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(8), kStone);
+    if (legacy)
+    {
+      settings.GreedyMeshing = false;
+      cache.SetRenderSettings(settings);
+    }
+    cache.MarkDirtyPriority(coord);
+    bool escaped = false;
+    observation::Counts requests;
+    {
+      const observation::Scope observe(prefix);
+      try
+      {
+        cache.RebuildChunkImmediate(world, registry, coord);
+      }
+      catch (const std::bad_alloc &)
+      {
+        escaped = true;
+      }
+      requests = observation::Snapshot();
+    }
+    const bool prior_intact =
+        ChunkMeshCaptureAdmissionTestAccess::SynchronousMeshVertices(cache, coord) == previous &&
+        cache.GetGreedyVertexCount(coord) == 24 && cache.GetPublishCount(coord) == 1;
+    if (baseline)
+      return std::tuple{requests, escaped, prior_intact};
+    Expect(!escaped, "baked and legacy synchronous rebuilds survive allocation refusal");
+    if (requests.refusals != 0)
+    {
+      Expect(prior_intact && cache.IsChunkMeshDirty(coord),
+             "a refused baked or legacy commit preserves the prior drawable and exact retry");
+      cache.RebuildDirtyChunksWithStats(world, registry, 1, 1);
+    }
+    Expect(!cache.IsChunkMeshDirty(coord) &&
+               (legacy ? !cache.HasGreedyMesh(coord) &&
+                             ChunkMeshCaptureAdmissionTestAccess::LegacyInstanceCount(cache, coord) == 2
+                       : cache.GetGreedyVertexCount(coord) == 48 && cache.GetPublishCount(coord) == 2),
+           "the normal tick publishes the edited representation after recovery");
+    return std::tuple{requests, escaped, prior_intact};
+  };
+  for (const bool legacy : {false, true})
+  {
+    const auto [ordinary, escaped, intact] = exercise(legacy, SIZE_MAX);
+    Expect(!escaped && ordinary.attempts > 0, "ordinary synchronous build allocates backing");
+    bool found_partial = false;
+    for (size_t prefix = 0; prefix < ordinary.attempts; ++prefix)
+    {
+      const auto [requests, refused, old] = exercise(legacy, prefix);
+      if (baseline && refused && !old)
+      {
+        std::cout << "sync_baked_legacy_baseline legacy=" << legacy << " prefix=" << prefix
+                  << " refusals=" << requests.refusals << " prior_intact=0\n";
+        found_partial = true;
+        break;
+      }
+    }
+    if (baseline)
+      Expect(found_partial, "control must expose the original partial publication");
+    else
+      std::cout << "sync_baked_legacy_refusal legacy=" << legacy
+                << " prefixes=" << ordinary.attempts << " requested_peak=" << ordinary.peak << '\n';
+  }
+}
+
+static void TestColdBakedAndLegacyAdmissionRefusal(cutum::UBlockRegistry &registry)
+{
+  using namespace cutum;
+  for (const bool legacy : {false, true})
+  {
+    UBlockWorld world;
+    world.SetLightingConfigurationIdentity(static_cast<uint64_t>(LightingMode::Flat));
+    const glm::ivec3 coord(2, 0, -3);
+    world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(4), kStone);
+    UChunkMeshCache cache;
+    auto settings = MakeFrustumMeshSettings();
+    settings.AsyncMeshing = false;
+    settings.GreedyMeshing = !legacy;
+    settings.Lighting = LightingMode::Flat;
+    cache.SetRenderSettings(settings);
+    observation::Counts requests;
+    {
+      const observation::Scope allocation(0);
+      cache.RebuildChunkImmediate(world, registry, coord);
+      requests = observation::Snapshot();
+    }
+    Expect(requests.refusals > 0 && requests.peak == 0 && cache.IsChunkMeshDirty(coord) &&
+               cache.GetDirtyCount() == 0 && !cache.HasGreedyMesh(coord) &&
+               ChunkMeshCaptureAdmissionTestAccess::LegacyInstanceCount(cache, coord) == 0,
+           "cold baked and legacy requests retain an exact resident admission without a partial mesh");
+    const auto tick = cache.RebuildDirtyChunksWithStats(world, registry, 1, 1);
+    Expect(tick.Completed == 1 && !cache.HasPendingDirty() &&
+               (legacy ? ChunkMeshCaptureAdmissionTestAccess::LegacyInstanceCount(cache, coord) == 1
+                       : cache.GetPublishCount(coord) == 1 && cache.GetGreedyVertexCount(coord) == 24),
+           "normal scheduling publishes each cold representation once");
+    std::cout << "sync_baked_legacy_cold legacy=" << legacy << " refusals=" << requests.refusals
+              << " requested_peak=" << requests.peak << '\n';
+  }
+}
+
+static void TestSynchronousBakedFollowUpRefusal(cutum::UBlockRegistry &registry)
+{
+  using namespace cutum;
+  for (const bool evict : {false, true})
+  {
+    UBlockWorld world;
+    world.SetLightingConfigurationIdentity(static_cast<uint64_t>(LightingMode::Flat));
+    const glm::ivec3 coord(2, 0, -3);
+    world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(4), kStone);
+    CountingPhysicalMesher mesher;
+    UChunkMeshCache cache;
+    auto settings = MakeFrustumMeshSettings();
+    settings.AsyncMeshing = false;
+    settings.Lighting = LightingMode::Flat;
+    cache.SetRenderSettings(settings);
+    cache.SetMesherBackend(&mesher);
+    cache.RebuildChunkImmediate(world, registry, coord);
+    world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(8), kStone);
+    cache.MarkDirtyPriority(coord);
+    int attempts = 0;
+    int delivered = 0;
+    bool refuse = true;
+    std::optional<observation::Scope> allocation;
+    cache.SetOnBoundaryOverlayPublishedFn([&](glm::ivec3 target, uint8_t) {
+      Expect(target == coord && cache.GetPublishCount(coord) == 2 &&
+                 cache.GetGreedyVertexCount(coord) == 48,
+             "baked follow-up observes the complete replacement");
+      ++attempts;
+      if (refuse)
+      {
+        if (!allocation)
+          allocation.emplace(0);
+        ::operator delete(::operator new(67));
+      }
+      ++delivered;
+    });
+    cache.RebuildChunkImmediate(world, registry, coord);
+    const auto *installed = ChunkMeshCaptureAdmissionTestAccess::SynchronousMeshVertices(cache, coord);
+    for (int attempt = 1; attempt < 4; ++attempt)
+      cache.DrainAsyncMeshResults(world, registry, 1);
+    const auto requests = observation::Snapshot();
+    allocation.reset();
+    Expect(installed && requests.refusals == 4 && attempts == 4 && delivered == 0 &&
+               cache.GetPublishCount(coord) == 2 && !cache.IsChunkMeshDirty(coord) &&
+               cache.HasPendingAsyncMeshWork() && mesher.BuildsFor(coord) == 2,
+           "persistent follow-up refusal keeps the installed mesh and no rebuild ticket");
+    if (evict)
+      cache.RemoveChunk(coord);
+    refuse = false;
+    cache.DrainAsyncMeshResults(world, registry, 1);
+    Expect(!cache.HasPendingAsyncMeshWork() && mesher.BuildsFor(coord) == 2 &&
+               delivered == (evict ? 0 : 1) &&
+               (evict || (cache.GetPublishCount(coord) == 2 &&
+                          ChunkMeshCaptureAdmissionTestAccess::SynchronousMeshVertices(cache, coord) == installed)),
+           "recovery delivers the original notification once and eviction retires it");
+    std::cout << "sync_baked_follow_up evict=" << evict << " refusals=" << requests.refusals
+              << " delivered=" << delivered << " builds=" << mesher.BuildsFor(coord) << '\n';
+  }
+}
+
 static void TestGeometryLightQueueCapacity(
     cutum::UBlockRegistry &registry,
     const cutum::UBlockDefinitionStorage *definitions)
@@ -10504,6 +10687,18 @@ int main(int argc, char **argv)
     TestColdSynchronousMeshAdmissionRefusal(registry, definitions.get());
     return 0;
   }
+  if (argc == 2 && (std::string_view(argv[1]) == "--synchronous-baked-legacy-refusal" ||
+                    std::string_view(argv[1]) == "--synchronous-baked-legacy-baseline"))
+  {
+    const bool baseline = std::string_view(argv[1]) == "--synchronous-baked-legacy-baseline";
+    TestSynchronousBakedAndLegacyRefusal(registry, baseline);
+    if (!baseline)
+    {
+      TestColdBakedAndLegacyAdmissionRefusal(registry);
+      TestSynchronousBakedFollowUpRefusal(registry);
+    }
+    return 0;
+  }
   if (argc == 3 && std::string_view(argv[1]) == "--mesh-overflow-allocation")
   {
     TestMeshWorkerOverflow(registry, definitions.get(), std::stoull(argv[2]), true, false);
@@ -10766,6 +10961,9 @@ int main(int argc, char **argv)
   TestSynchronousMeshDeliveryRefusal(registry, definitions.get());
   TestSynchronousMeshBuildRefusal(registry, definitions.get());
   TestColdSynchronousMeshAdmissionRefusal(registry, definitions.get());
+  TestSynchronousBakedAndLegacyRefusal(registry, /*baseline=*/false);
+  TestColdBakedAndLegacyAdmissionRefusal(registry);
+  TestSynchronousBakedFollowUpRefusal(registry);
   TestGeometryLightQueueCapacity(registry, definitions.get());
   TestFirstComputedLightPublication(registry, definitions.get());
   TestCrossLightArtifactTransport(registry, definitions.get());

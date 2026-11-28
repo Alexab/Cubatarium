@@ -1565,6 +1565,8 @@ private:
                               MeshRebuildTickStats &stats);
   bool TryRebuildSynchronousChunk(const UBlockWorld &world, UBlockRegistry &registry,
                                   glm::ivec3 coord, bool immediate = false);
+  void DrainBakedMeshFollowUp(const UBlockWorld &world);
+  void DropBakedMeshFollowUp(glm::ivec3 first, int max_y);
   bool TryAdmitSynchronousMesh(const UChunk &chunk, bool immediate,
                                bool promote_priority = false);
   void AdmitDeferredSynchronousMeshes(const UBlockWorld &world, int budget);
@@ -1674,6 +1676,22 @@ private:
   std::unordered_map<glm::ivec3, ChunkGreedyMesh, IVec3Hash> GreedyCache;
   UChunkDirtySet Dirty;
   UChunk::MeshAdmissionLink DeferredSynchronousMeshes;
+  struct BakedMeshFollowUp
+  {
+    enum class Step { FaceDebt, Demand, Boundary, PackedSuccessor, LitPending };
+    glm::ivec3 coord;
+    uint64_t world_epoch;
+    uint64_t capture_generation;
+    uint64_t incarnation;
+    uint32_t publish_count;
+    uint8_t missing_faces;
+    bool keep_packed;
+    bool prefer_gpu;
+    bool notify_lit;
+    Step step{Step::FaceDebt};
+  };
+  std::optional<BakedMeshFollowUp> BakedMeshFollowUp_;
+  bool ApplyingBakedMeshFollowUp_{false};
   std::vector<FaceInstance> Instances;
   std::vector<GreedyBatchRef> GreedyOpaqueCutoutRefs;
   std::vector<GreedyBatchRef> GreedyTransparentRefs;
@@ -1905,7 +1923,8 @@ private:
   /// Era39: frames since SoftDeferEmptyPublishAvoided (Dirty damp).
   std::unordered_map<glm::ivec3, int, IVec3Hash> SoftDeferEmptyAvoidFrames;
   void NoteSoftDeferEmptyPublishAvoided(glm::ivec3 coord);
-  void MaybeMarkDirtyAfterSoftDeferEmptyAvoid(glm::ivec3 coord);
+  void MaybeMarkDirtyAfterSoftDeferEmptyAvoid(glm::ivec3 coord,
+                                             bool consuming_dirty = false);
   void AgeSoftDeferEmptyAvoidFrames();
   IUChunkCull *CullBackend{nullptr};
   IUChunkMesher *MesherBackend{nullptr};
