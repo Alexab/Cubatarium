@@ -107,7 +107,7 @@ public:
   template<class Inspector> void InspectCompletedCatalogRoots(Inspector &out) const
   {Completed.InspectValues([&](const auto &result){out.MeshResult(result);});}
   bool IsInFlight(glm::ivec3 coord) const;
-  bool OwnsJobOrOverflowRetry(glm::ivec3 coord) const;
+  bool OwnsJobOrRetry(glm::ivec3 coord) const;
   int GetInFlightCount() const;
   int GetWorkerCount() const { return WorkerCount; }
   template<class Inspector> void InspectJobPools(Inspector &out) const
@@ -154,15 +154,18 @@ public:
     return Completed.DiscardedOverflow();
   }
   void SetCompletedCapacity(std::size_t cap);
-  struct OverflowRetry
+  struct RetryReceipt
   {
     glm::ivec3 coord;
     uint64_t job_id;
   };
   /// Keep each accepted retry until the consumer acknowledges its job ID.
-  std::vector<OverflowRetry> SnapshotOverflowRetries() const;
-  bool OwnsOverflowRetry(const OverflowRetry &retry) const;
-  void AcknowledgeOverflowRetry(const OverflowRetry &retry);
+  std::vector<RetryReceipt> SnapshotOverflowRetries() const;
+  bool OwnsOverflowRetry(const RetryReceipt &retry) const;
+  void AcknowledgeOverflowRetry(const RetryReceipt &retry);
+  std::vector<RetryReceipt> SnapshotDiscardedRetries() const;
+  bool OwnsDiscardedRetry(const RetryReceipt &retry) const;
+  void AcknowledgeDiscardedRetry(const RetryReceipt &retry);
   /// Coords whose Completed mesh was dropped by overflow; remesh via Dirty.
   std::vector<glm::ivec3> TakeOverflowCoords();
   /// Coords discarded for stale epoch / jobId mismatch; remesh via Dirty.
@@ -199,7 +202,7 @@ private:
   std::atomic<uint64_t> DiscardedLateJobMismatch{0};
   mutable std::mutex DiscardedMutex;
   UAllocationCountingResource DiscardedMemory;
-  std::pmr::unordered_set<glm::ivec3, IVec3Hash> DiscardedCoords{&DiscardedMemory};
+  std::pmr::unordered_map<glm::ivec3, uint64_t, IVec3Hash> DiscardedRetries{&DiscardedMemory};
   // Destroy first: callbacks access all the members above until workers join.
   UJobThreadPool Pool;
 };

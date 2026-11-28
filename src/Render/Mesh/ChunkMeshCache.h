@@ -1396,6 +1396,8 @@ private:
                              MeshRevisionBumpReason reason, bool bump_revision,
                              bool orphaned_retry = false);
   void ConsumeMeshOverflowRetries(const UBlockWorld &world);
+  void ConsumeDiscardedMeshRetries(const UBlockWorld &world);
+  bool TryTransferMeshRetryToDirty(const UBlockWorld &world, glm::ivec3 coord);
   void CaptureDirtyRevisitSnapshot();
 
   struct ChunkGreedyMesh

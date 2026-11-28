@@ -10368,7 +10368,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
        it != ActiveMeshSourceRevision.end();)
   {
     const glm::ivec3 coord = it->first;
-    if ((AsyncBuilder && AsyncBuilder->OwnsJobOrOverflowRetry(coord)) ||
+    if ((AsyncBuilder && AsyncBuilder->OwnsJobOrRetry(coord)) ||
         IsPendingGpuApply(coord) || GpuExtractInFlight.count(coord) != 0 ||
         HasPendingCaptureWork(coord) || GeometryAwaitingLight_.count(coord))
     {
@@ -10415,7 +10415,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
     {
       const glm::ivec3 c = *it;
       const bool owned = IsPendingGpuApply(c) ||
-                         (AsyncBuilder && AsyncBuilder->OwnsJobOrOverflowRetry(c)) ||
+                         (AsyncBuilder && AsyncBuilder->OwnsJobOrRetry(c)) ||
                          ActiveMeshSourceRevision.count(c) > 0;
       if (owned)
       {
@@ -10916,19 +10916,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       }
     }
     ConsumeMeshOverflowRetries(world);
-    for (const glm::ivec3 &coord : AsyncBuilder->TakeDiscardedCoords())
-    {
-      // Phase 5.7.1 / 5.7R2: orphan + FullyDark + aged SoftDeferHeld requeue.
-      const bool drawable = HasDrawableGreedyMesh(coord);
-      const bool soft_held = IsSoftDeferHeld(coord);
-      const bool dark_face = ChunkHasFullyDarkFace(coord);
-      const int soft_age = soft_held ? GetSoftDeferHeldAge(coord) : 0;
-      if (ShouldRequeueAfterMeshDiscard(drawable, soft_held, dark_face,
-                                        soft_age))
-      {
-        MarkDirtyPriority(coord);
-      }
-    }
+    ConsumeDiscardedMeshRetries(world);
     if (!skip_gpu_consume)
     {
       stats.Completed +=
@@ -13343,43 +13331,67 @@ uint64_t UChunkMeshCache::GetMeshDiscardedLateJobMismatchCount() const
   return AsyncBuilder->GetDiscardedLateJobMismatchCount();
 }
 
+bool UChunkMeshCache::TryTransferMeshRetryToDirty(const UBlockWorld &world,
+                                                 glm::ivec3 coord)
+{
+  try
+  {
+    if (!IsPendingGpuApply(coord) && GpuExtractInFlight.count(coord) == 0)
+    {
+      // Keep orphan metadata until the existing request is restored. The
+      // recovery path skips same-frame admission and active-job coalescing.
+      MarkDirtyPriorityImpl(coord, MeshRevisionBumpReason::PriorityWorldCoreRepair,
+                           /*bump_revision=*/false, /*orphaned_retry=*/true);
+      if (ActiveMeshSourceRevision.count(coord) && world.GetChunkManager().HasChunk(coord))
+      {
+        auto &demand = GetRenderDemandStore();
+        const auto *record = demand.Find(coord);
+        if (record && record->world_epoch == CaptureStore.WorldEpoch() &&
+            record->incarnation == ChunkIncarnationAt(world, coord))
+          demand.NoteInstallResult(coord, InstallResult::RejectedRetryable, 0, 0,
+                                   DemandActiveAttemptId(demand, coord));
+      }
+      ActiveMeshSourceRevision.erase(coord);
+      RemeshAfterApply.erase(coord);
+      ScheduledThisFrame_.erase(coord);
+    }
+    else
+      MarkDirtyPriority(coord);
+  }
+  catch (const std::bad_alloc &)
+  {
+    return false;
+  }
+  return true;
+}
+
 void UChunkMeshCache::ConsumeMeshOverflowRetries(const UBlockWorld &world)
 {
   for (const auto &retry : AsyncBuilder->SnapshotOverflowRetries())
   {
     if (!AsyncBuilder->OwnsOverflowRetry(retry))
       continue;
-    const auto coord = retry.coord;
-    try
-    {
-      if (!IsPendingGpuApply(coord) && GpuExtractInFlight.count(coord) == 0)
-      {
-        // Keep orphan metadata until the existing request is restored. The
-        // recovery path skips same-frame admission and active-job coalescing.
-        MarkDirtyPriorityImpl(coord, MeshRevisionBumpReason::PriorityWorldCoreRepair,
-                             /*bump_revision=*/false, /*orphaned_retry=*/true);
-        if (ActiveMeshSourceRevision.count(coord) && world.GetChunkManager().HasChunk(coord))
-        {
-          auto &demand = GetRenderDemandStore();
-          const auto *record = demand.Find(coord);
-          if (record && record->world_epoch == CaptureStore.WorldEpoch() &&
-              record->incarnation == ChunkIncarnationAt(world, coord))
-            demand.NoteInstallResult(coord, InstallResult::RejectedRetryable, 0, 0,
-                                     DemandActiveAttemptId(demand, coord));
-        }
-        ActiveMeshSourceRevision.erase(coord);
-        RemeshAfterApply.erase(coord);
-        ScheduledThisFrame_.erase(coord);
-      }
-      else
-        MarkDirtyPriority(coord);
-    }
-    catch (const std::bad_alloc &)
-    {
-      // This retry and later entries retain their original owner and job ID.
+    if (!TryTransferMeshRetryToDirty(world, retry.coord))
       break;
-    }
     AsyncBuilder->AcknowledgeOverflowRetry(retry);
+  }
+}
+
+void UChunkMeshCache::ConsumeDiscardedMeshRetries(const UBlockWorld &world)
+{
+  for (const auto &retry : AsyncBuilder->SnapshotDiscardedRetries())
+  {
+    if (!AsyncBuilder->OwnsDiscardedRetry(retry))
+      continue;
+    const auto coord = retry.coord;
+    const bool soft_held = IsSoftDeferHeld(coord);
+    const bool repair = ActiveMeshSourceRevision.count(coord) ||
+        ShouldRequeueAfterMeshDiscard(HasDrawableGreedyMesh(coord), soft_held,
+                                      ChunkHasFullyDarkFace(coord),
+                                      soft_held ? GetSoftDeferHeldAge(coord) : 0);
+    if (repair && !TryTransferMeshRetryToDirty(world, coord))
+      break;
+    AsyncBuilder->AcknowledgeDiscardedRetry(retry);
   }
 }
 
@@ -13393,18 +13405,7 @@ void UChunkMeshCache::DrainAsyncMeshResults(UBlockWorld &world,
     return;
   }
   ConsumeMeshOverflowRetries(world);
-  for (const glm::ivec3 &coord : AsyncBuilder->TakeDiscardedCoords())
-  {
-    // Phase 5.7.1 / 5.7R2: same gate as emerge TakeDiscarded.
-    const bool drawable = HasDrawableGreedyMesh(coord);
-    const bool soft_held = IsSoftDeferHeld(coord);
-    const bool dark_face = ChunkHasFullyDarkFace(coord);
-    const int soft_age = soft_held ? GetSoftDeferHeldAge(coord) : 0;
-    if (ShouldRequeueAfterMeshDiscard(drawable, soft_held, dark_face, soft_age))
-    {
-      MarkDirtyPriority(coord);
-    }
-  }
+  ConsumeDiscardedMeshRetries(world);
   // Q8: soft shared deadline on apply. Hole/deep keep applying (visual floor).
   const bool apply_critical =
       WorkAdmission.mode == MeshWorkAdmission::Mode::HoleDrain ||

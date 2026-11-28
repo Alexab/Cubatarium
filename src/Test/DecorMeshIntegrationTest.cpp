@@ -169,6 +169,14 @@ struct ChunkMeshCaptureAdmissionTestAccess
     const auto it = cache.ActiveMeshSourceRevision.find(coord);
     return it != cache.ActiveMeshSourceRevision.end() && it->second == revision;
   }
+  static void AdvanceDeliveryEpoch(UChunkMeshCache &cache)
+  {
+    MeshBuilderAdmissionTestAccess::AdvanceDeliveryEpoch(*cache.AsyncBuilder);
+  }
+  static bool SnapshotHasDiscardedRetry(const UChunkMeshCache &cache)
+  {
+    return !cache.AsyncBuilder->SnapshotDiscardedRetries().empty();
+  }
   static void Apply(UChunkMeshCache &cache, const UBlockWorld &world,
                     UBlockRegistry &registry, MeshBuildResult &&result)
   {
@@ -1090,6 +1098,109 @@ static std::size_t TestMeshDirtyHandoff(cutum::UBlockRegistry &registry,
   Expect(cache.GetGreedyVertexCount() > old_vertices && !cache.HasPendingDirty(),
          "retry handoff publishes the current mesh and releases its ticket");
   std::cout << "mesh_dirty_handoff_successor emerge=" << emerge << " failed=" << failed << " PASS\n";
+  return measured.attempts;
+}
+
+static std::size_t TestStaleMeshDirtyHandoff(
+    cutum::UBlockRegistry &registry,
+    const cutum::UBlockDefinitionStorage *definitions, bool emerge,
+    std::size_t refusal, std::size_t handoff_requests = SIZE_MAX)
+{
+  using namespace cutum;
+  using namespace std::chrono_literals;
+  UBlockWorld world;
+  const glm::ivec3 coord(-2, -3, -4);
+  world.SetFluidDefinitions(definitions);
+  world.SetLightingConfigurationIdentity(static_cast<uint64_t>(LightingMode::Flat));
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(1, 2, 3), kStone);
+  UFlatLightingPipeline flat;
+  flat.FillAllLoadedChunks(world);
+  const auto &chunk = *world.GetChunkManager().GetChunk(coord);
+  UChunkMeshCache cache;
+  auto settings = MakeFrustumMeshSettings();
+  settings.AsyncMeshing = true;
+  settings.FrustumCulling = false;
+  settings.Lighting = LightingMode::Flat;
+  cache.SetRenderSettings(settings);
+  cache.SetMeshRebuildFocus(coord, 4, 1);
+  cache.MarkDirtyPriority(coord);
+  const auto revision = cache.GetChunkMeshRevision(coord);
+  const auto epoch = cache.GetCaptureStore().WorldEpoch();
+  auto &demand = cache.GetRenderDemandStore();
+  demand.NoteDemand(coord, revision, chunk.GetLightFieldRevision(),
+                    0, 1.0, epoch, chunk.GetIncarnation());
+  demand.NoteLightCalculationSettled(coord, epoch, chunk.GetIncarnation(),
+                                    chunk.GetLightFieldRevision(), chunk.GetBlockIdRevision());
+  const auto schedule = [&] {
+    Expect(ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(cache, world, coord, revision).has_value(),
+           "stale mesh fixture captures actual current inputs");
+    return cache.RebuildDirtyChunksWithStats(world, registry, 0, 1, false, 0).Scheduled;
+  };
+  Expect(schedule() == 1 && cache.WaitForAsyncMeshIdleFor(5s) && cache.GetMeshCompletedSize() == 1,
+         "real first mesh reaches the completed queue");
+  ChunkMeshCaptureAdmissionTestAccess::AdvanceDeliveryEpoch(cache);
+  cache.DrainAsyncMeshResults(world, registry, 1);
+  Expect(cache.GetMeshCompletedSize() == 0 && cache.GetMeshDiscardedLateEpochCount() == 1 &&
+             cache.InspectAsyncMeshStorage().discarded_count == 1 &&
+             cache.HasPendingAsyncMeshWork() &&
+             cache.GetDirtyCount() == 0 && cache.GetGreedyVertexCount() == 0,
+         "stale first mesh retains one retry without publishing geometry");
+  const bool captured_under_refusal = [&] {
+    observation::Scope allocation(0);
+    return ChunkMeshCaptureAdmissionTestAccess::SnapshotHasDiscardedRetry(cache);
+  }();
+  Expect(!captured_under_refusal && cache.InspectAsyncMeshStorage().discarded_count == 1,
+         "receipt snapshot failure preserves the stale retry");
+
+  MeshWorkAdmission admission;
+  admission.dirty_admit_budget = 0;
+  cache.SetMeshWorkAdmission(admission);
+  const auto consume = [&] {
+    if (emerge)
+      cache.RebuildDirtyChunksWithStats(world, registry, 0, 0, false, 0);
+    else
+      cache.DrainAsyncMeshResults(world, registry, 0);
+  };
+  std::optional<observation::Scope> allocation;
+  cache.SetChunkResidentFn([&](glm::ivec3 queried) {
+    if (queried == coord && !allocation && cache.GetDirtyCount() == 0 &&
+        ChunkMeshCaptureAdmissionTestAccess::TracksSource(cache, coord, revision))
+      allocation.emplace(refusal);
+    return true;
+  });
+  bool threw = false;
+  try { consume(); }
+  catch (const std::bad_alloc &) { threw = true; }
+  const auto measured = observation::Snapshot();
+  const bool armed = allocation.has_value();
+  allocation.reset();
+  cache.SetChunkResidentFn({});
+  const bool refused = refusal != SIZE_MAX;
+  const bool handoff_failed = refused && refusal < handoff_requests;
+  const auto retries = cache.InspectAsyncMeshStorage().discarded_count;
+  const bool source = ChunkMeshCaptureAdmissionTestAccess::TracksSource(cache, coord, revision);
+  std::cout << "stale_mesh_dirty_handoff emerge=" << emerge << " armed=" << armed
+            << " attempts=" << measured.attempts
+            << " refusals=" << measured.refusals << " threw=" << threw << " retries=" << retries
+            << " source=" << source << " dirty=" << cache.GetDirtyCount() << std::endl;
+  Expect(armed && !threw && (measured.refusals != 0) == refused &&
+             retries == (handoff_failed ? 1u : 0u) && source == handoff_failed &&
+             cache.HasPendingAsyncMeshWork() == handoff_failed &&
+             cache.GetChunkMeshRevision(coord) == revision &&
+             cache.GetDirtyCount() == (handoff_failed ? 0u : 1u),
+         "stale first mesh remains owned through refusal until exactly one Dirty ticket commits");
+  if (handoff_failed)
+    consume();
+  Expect(cache.GetDirtyCount() == 1 && !cache.HasPendingAsyncMeshWork(),
+         "stale retry transfers to one current Dirty owner");
+  cache.SetMeshWorkAdmission(MeshWorkAdmission{});
+  Expect(schedule() == 1 && cache.WaitForAsyncMeshIdleFor(5s),
+         "stale mesh successor uses the actual worker");
+  cache.DrainAsyncMeshResults(world, registry, 8);
+  Expect(cache.GetPublishCount(coord) == 1 && cache.GetGreedyVertexCount() > 0 &&
+             cache.IsPublishedMeshCurrentForInputs(coord, world) && !cache.HasPendingDirty(),
+         "stale mesh retry publishes its current successor and retires");
   return measured.attempts;
 }
 
@@ -5360,20 +5471,33 @@ static void TestMeshCompletedDrainStorage(
                builder.GetDiscardedLateEpochCount() == (stale_first ? 1u : 0u) &&
                builder.GetDiscardedLateJobMismatchCount() == 0,
            "mesh drain retires both owners and records only the exact stale event");
-    const auto discarded = builder.TakeDiscardedCoords();
     if (stale_first)
     {
-      Expect(discarded.size() == 1 && discarded.front() == first,
+      const auto discarded = builder.SnapshotDiscardedRetries();
+      Expect(discarded.size() == 1 && discarded.front().coord == first &&
+                 builder.OwnsDiscardedRetry(discarded.front()),
+             "mesh drain exposes the exact stale retry without consuming it");
+      Expect(submit(first, 812) && !builder.OwnsDiscardedRetry(discarded.front()),
+             "successful same-key admission owns the previous retry");
+      MeshBuilderAdmissionTestAccess::AdvanceDeliveryEpoch(builder);
+      Expect(builder.DrainCompleted(1).empty(), "successor can leave its own stale retry");
+      const auto next_retry = builder.SnapshotDiscardedRetries();
+      builder.AcknowledgeDiscardedRetry(discarded.front());
+      Expect(next_retry.size() == 1 && next_retry.front().job_id != discarded.front().job_id &&
+                 builder.OwnsDiscardedRetry(next_retry.front()),
+             "old acknowledgement preserves the newer same-key retry");
+      const auto transferred = builder.TakeDiscardedCoords();
+      Expect(transferred.size() == 1 && transferred.front() == first,
              "mesh drain returns the exact stale retry once");
       delivered.clear();
-      Expect(submit(first, 812), "stale mesh retry reaches the physical worker");
+      Expect(submit(first, 813), "stale mesh retry reaches the physical worker");
       delivered = builder.DrainCompleted(1);
       Expect(delivered.size() == 1 && delivered.front().coord == first &&
-                 delivered.front().sourceRevision == 812 && !delivered.front().batches.empty(),
+                 delivered.front().sourceRevision == 813 && !delivered.front().batches.empty(),
              "stale mesh retry returns current physical geometry");
     }
     else
-      Expect(discarded.empty() && delivered.front().coord == first &&
+      Expect(builder.TakeDiscardedCoords().empty() && delivered.front().coord == first &&
                  delivered.front().sourceRevision == 810 && !delivered.front().batches.empty(),
              "mesh drain preserves FIFO for the fully current batch");
     Expect(builder.TakeDiscardedCoords().empty() && builder.TakeOverflowCoords().empty(),
@@ -5511,7 +5635,7 @@ static void TestMeshSameKeySupersession(
   // Repeated actual capacity loss must retain one coordinate obligation,
   // rather than one notification per historical job. Do not drain retries
   // between rounds; each successor is a new real physical mesh submission.
-  std::optional<UAsyncMeshBuilder::OverflowRetry> first_retry;
+  std::optional<UAsyncMeshBuilder::RetryReceipt> first_retry;
   for(int round=0;round<8;++round) {
     Expect(submit(victim,1000+round*2) && builder.WaitIdleFor(std::chrono::seconds(5)) &&
                submit(kept,1001+round*2) && builder.WaitIdleFor(std::chrono::seconds(5)),
@@ -9544,6 +9668,23 @@ int main(int argc, char **argv)
   if (argc == 3 && std::string_view(argv[1]) == "--mesh-dirty-handoff-one")
   {
     TestMeshDirtyHandoff(registry, false, std::stoull(argv[2]));
+    return 0;
+  }
+  if (argc == 3 && std::string_view(argv[1]) == "--stale-mesh-dirty-handoff-one")
+  {
+    TestStaleMeshDirtyHandoff(registry, definitions.get(), false, std::stoull(argv[2]));
+    return 0;
+  }
+  if (argc == 2 && std::string_view(argv[1]) == "--stale-mesh-dirty-handoff")
+  {
+    const auto drain_requests = TestStaleMeshDirtyHandoff(registry, definitions.get(), false, SIZE_MAX);
+    Expect(drain_requests > 0, "observe allocations during stale mesh handoff");
+    for (std::size_t i = 0; i < drain_requests; ++i)
+      TestStaleMeshDirtyHandoff(registry, definitions.get(), false, i);
+    const auto emerge_requests = TestStaleMeshDirtyHandoff(registry, definitions.get(), true, SIZE_MAX);
+    Expect(emerge_requests >= drain_requests, "emerge includes stale mesh handoff allocations");
+    for (std::size_t i = 0; i < emerge_requests; ++i)
+      TestStaleMeshDirtyHandoff(registry, definitions.get(), true, i, drain_requests);
     return 0;
   }
   if (argc == 2 && std::string_view(argv[1]) == "--mesh-dirty-handoff")

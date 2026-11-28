@@ -162,8 +162,8 @@ UAsyncMeshBuilder::EnqueueDetailed(ChunkMeshSnapshot snapshot,
     // bounds the union (a key may occur in more than one store); new keys
     // require room before publishing any executable owner. Completion moves
     // an existing key into retry storage, never invents a new coordinate.
-    if (!TrackedJobs.count(coord) && !DiscardedCoords.count(coord) &&
-        TrackedJobs.size() + DiscardedCoords.size() >=
+    if (!TrackedJobs.count(coord) && !DiscardedRetries.count(coord) &&
+        TrackedJobs.size() + DiscardedRetries.size() >=
             kMaxOwnedCoordinates)
       return MeshEnqueueResult::RetryCapacityRejected;
   }
@@ -353,6 +353,10 @@ UAsyncMeshBuilder::EnqueueDetailed(ChunkMeshSnapshot snapshot,
     --OverflowRetryCount;
   if (previous.retry_allowed)
     previous.retry_allowed->store(false, std::memory_order_relaxed);
+  {
+    std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
+    DiscardedRetries.erase(coord);
+  }
   submission_lock.unlock();
   return MeshEnqueueResult::Accepted;
 }
@@ -403,7 +407,7 @@ std::vector<MeshBuildResult> UAsyncMeshBuilder::DrainCompleted(int maxPerFrame)
     {
       drained = Completed.DrainUpTo(static_cast<std::size_t>(maxPerFrame),
           [&](std::size_t count, const auto &item_at) {
-            std::optional<decltype(DiscardedCoords)> staged;
+            std::optional<decltype(DiscardedRetries)> staged;
             for (std::size_t i = 0; i < count; ++i)
             {
               const auto &result = item_at(i);
@@ -421,16 +425,16 @@ std::vector<MeshBuildResult> UAsyncMeshBuilder::DrainCompleted(int maxPerFrame)
               if ((!matches && owner != TrackedJobs.end()) ||
                   (result.RetryAllowed &&
                    !result.RetryAllowed->load(std::memory_order_relaxed)) ||
-                  DiscardedCoords.count(result.coord))
+                  DiscardedRetries.count(result.coord))
                 continue;
               if (!staged)
                 staged.emplace(&DiscardedMemory);
-              staged->insert(result.coord);
+              staged->try_emplace(result.coord, result.jobId);
             }
             if (staged)
             {
-              DiscardedCoords.reserve(DiscardedCoords.size() + staged->size());
-              DiscardedCoords.merge(*staged);
+              DiscardedRetries.reserve(DiscardedRetries.size() + staged->size());
+              DiscardedRetries.merge(*staged);
             }
           });
     }
@@ -479,10 +483,13 @@ bool UAsyncMeshBuilder::IsInFlight(glm::ivec3 coord) const
   return owner != TrackedJobs.end() && !owner->second.overflow_retry;
 }
 
-bool UAsyncMeshBuilder::OwnsJobOrOverflowRetry(glm::ivec3 coord) const
+bool UAsyncMeshBuilder::OwnsJobOrRetry(glm::ivec3 coord) const
 {
-  std::lock_guard<std::mutex> lock(InFlightMutex);
-  return TrackedJobs.count(coord) != 0;
+  std::lock_guard<std::mutex> owner_lock(InFlightMutex);
+  if (TrackedJobs.count(coord))
+    return true;
+  std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
+  return DiscardedRetries.count(coord) != 0;
 }
 
 int UAsyncMeshBuilder::GetInFlightCount() const
@@ -505,8 +512,11 @@ bool UAsyncMeshBuilder::HasPendingWork() const
   {
     return true;
   }
-  std::lock_guard<std::mutex> lock(InFlightMutex);
-  return !TrackedJobs.empty();
+  std::lock_guard<std::mutex> owner_lock(InFlightMutex);
+  if (!TrackedJobs.empty())
+    return true;
+  std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
+  return !DiscardedRetries.empty();
 }
 
 bool UAsyncMeshBuilder::HasInflightInHorizontalRadius(
@@ -610,7 +620,7 @@ void UAsyncMeshBuilder::CancelPending()
     TrackedJobs.clear();
     OverflowRetryCount = 0;
     std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
-    DiscardedCoords.clear();
+    DiscardedRetries.clear();
   }
   Pool.CancelPendingJobs();
   const uint64_t current_epoch = Epoch.load(std::memory_order_acquire);
@@ -642,7 +652,7 @@ void UAsyncMeshBuilder::ForgetInflight(const glm::ivec3 coord)
       TrackedJobs.erase(current);
     }
     std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
-    DiscardedCoords.erase(coord);
+    DiscardedRetries.erase(coord);
   }
   if (retired_id == 0) return;
   Pool.CancelPendingJobsIf([&](uint64_t id) { return id == retired_id; });
@@ -671,7 +681,7 @@ void UAsyncMeshBuilder::NoteObsoleteJob(glm::ivec3 coord,
         (current == TrackedJobs.end() || current->second.id == span.job_id))
     {
       std::lock_guard<std::mutex> debt_lock(DiscardedMutex);
-      DiscardedCoords.insert(coord);
+      DiscardedRetries.try_emplace(coord, span.job_id);
     }
   }
   UJobStageTrace::NoteTerminal(span, JobStage::Retired, reason);
@@ -710,8 +720,8 @@ void UAsyncMeshBuilder::CancelPendingOutsideHorizontalRadius(glm::ivec3 focus,
     // Already-produced retries have the same cancellation boundary as jobs.
     // Protected retries remain owned even when overflow retired their CPU job.
     std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
-    for (auto it = DiscardedCoords.begin(); it != DiscardedCoords.end();)
-      it = outside(*it) ? DiscardedCoords.erase(it) : std::next(it);
+    for (auto it = DiscardedRetries.begin(); it != DiscardedRetries.end();)
+      it = outside(it->first) ? DiscardedRetries.erase(it) : std::next(it);
   }
   Pool.CancelPendingJobsIf([&](uint64_t id) { return !protected_jobs.count(id); });
   Completed.EraseIf([&](const MeshBuildResult &result) {
@@ -722,12 +732,12 @@ void UAsyncMeshBuilder::CancelPendingOutsideHorizontalRadius(glm::ivec3 focus,
   });
 }
 
-std::vector<UAsyncMeshBuilder::OverflowRetry> UAsyncMeshBuilder::SnapshotOverflowRetries() const
+std::vector<UAsyncMeshBuilder::RetryReceipt> UAsyncMeshBuilder::SnapshotOverflowRetries() const
 {
   std::lock_guard<std::mutex> lock(InFlightMutex);
   if (OverflowRetryCount == 0)
     return {};
-  std::vector<OverflowRetry> retries;
+  std::vector<RetryReceipt> retries;
   try
   {
     retries.reserve(OverflowRetryCount);
@@ -742,14 +752,14 @@ std::vector<UAsyncMeshBuilder::OverflowRetry> UAsyncMeshBuilder::SnapshotOverflo
   return retries;
 }
 
-bool UAsyncMeshBuilder::OwnsOverflowRetry(const OverflowRetry &retry) const
+bool UAsyncMeshBuilder::OwnsOverflowRetry(const RetryReceipt &retry) const
 {
   std::lock_guard<std::mutex> lock(InFlightMutex);
   const auto owner = TrackedJobs.find(retry.coord);
   return owner != TrackedJobs.end() && owner->second.overflow_retry && owner->second.id == retry.job_id;
 }
 
-void UAsyncMeshBuilder::AcknowledgeOverflowRetry(const OverflowRetry &retry)
+void UAsyncMeshBuilder::AcknowledgeOverflowRetry(const RetryReceipt &retry)
 {
   std::lock_guard<std::mutex> lock(InFlightMutex);
   const auto owner = TrackedJobs.find(retry.coord);
@@ -788,15 +798,50 @@ std::vector<glm::ivec3> UAsyncMeshBuilder::TakeOverflowCoords()
   return out;
 }
 
+std::vector<UAsyncMeshBuilder::RetryReceipt> UAsyncMeshBuilder::SnapshotDiscardedRetries() const
+{
+  std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
+  try
+  {
+    std::vector<RetryReceipt> retries;
+    retries.reserve(DiscardedRetries.size());
+    for (const auto &[coord, id] : DiscardedRetries)
+      retries.push_back({coord, id});
+    return retries;
+  }
+  catch (const std::bad_alloc &)
+  {
+    return {};
+  }
+}
+
+bool UAsyncMeshBuilder::OwnsDiscardedRetry(const RetryReceipt &retry) const
+{
+  std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
+  const auto owner = DiscardedRetries.find(retry.coord);
+  return owner != DiscardedRetries.end() && owner->second == retry.job_id;
+}
+
+void UAsyncMeshBuilder::AcknowledgeDiscardedRetry(const RetryReceipt &retry)
+{
+  std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
+  const auto owner = DiscardedRetries.find(retry.coord);
+  if (owner != DiscardedRetries.end() && owner->second == retry.job_id)
+    DiscardedRetries.erase(owner);
+}
+
 std::vector<glm::ivec3> UAsyncMeshBuilder::TakeDiscardedCoords()
 {
-  std::lock_guard<std::mutex> dlock(DiscardedMutex);
-  if (DiscardedCoords.empty())
+  std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
+  if (DiscardedRetries.empty())
     return {};
   try
   {
-    std::vector<glm::ivec3> out(DiscardedCoords.begin(), DiscardedCoords.end());
-    decltype(DiscardedCoords){&DiscardedMemory}.swap(DiscardedCoords);
+    std::vector<glm::ivec3> out;
+    out.reserve(DiscardedRetries.size());
+    for (const auto &entry : DiscardedRetries)
+      out.push_back(entry.first);
+    decltype(DiscardedRetries){&DiscardedMemory}.swap(DiscardedRetries);
     return out;
   }
   catch (const std::bad_alloc &)
@@ -810,7 +855,7 @@ UAsyncMeshBuilder::RetryStorageSnapshot UAsyncMeshBuilder::GetRetryStorageSnapsh
   std::lock_guard<std::mutex> owner_lock(InFlightMutex);
   std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
   const auto completed = Completed.GetStorageSnapshot();
-  return {OverflowRetryCount, DiscardedCoords.size(), TrackedJobs.size() - OverflowRetryCount,
+  return {OverflowRetryCount, DiscardedRetries.size(), TrackedJobs.size() - OverflowRetryCount,
           JobMemory.GetSnapshot(), DiscardedMemory.GetSnapshot(), completed.count, completed.slots};
 }
 
