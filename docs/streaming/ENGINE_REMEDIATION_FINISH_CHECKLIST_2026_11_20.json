@@ -212,7 +212,7 @@
       "done": "Каждый эффект проверен собственным эталоном; opaque depth не заменяет wet/transparent доказательства.",
       "parallel_checkpoint": {
         "branch": "codex/s6-independent-reference",
-        "commit": "6a245e2eb",
+        "commit": "93d6022fc",
         "fixture_commit": "56c667036",
         "oracle_commit": "dfd6162d9",
         "evidence": "В отдельном рабочем дереве прошли 63 офлайн-проверки Python. Подготовлена сцена World_261 с двумя видимыми прозрачными слоями и третьим за непрозрачным полом. Проверены контрольные суммы секций, ресурс-пака и конфигурации.",
@@ -364,6 +364,53 @@
             "independently bound opaque background"
           ]
         },
+        "surface_west_light_offline_checkpoint": {
+          "commit": "01995e7a1",
+          "archived_native_release": "fb19aec78",
+          "status": "PASS_OFFLINE",
+          "scope": "Интерполированный baked-свет западной грани из авторской геометрии и формулы шейдера в Windows Release Flat с CPU-мешем.",
+          "archived_center_frames": 9,
+          "tests": 15,
+          "native_independent_final_rgb": "UNTESTED",
+          "artifact": "build/parallel-s6-reference/build/desktop-msvc/s6-water-west-light-offline-20261128/preflight.json",
+          "artifact_sha256": "2b192afab03f48a281d2df73625df0ce7c2cf516aaa35faf1d7bd6ce903da06d",
+          "scope_record": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_WEST_LIGHT_OFFLINE_2026_11_28.json",
+          "scope_record_sha256": "a96611cc8dc9eaec757ac68d3a999c2a1974964fe6387969f1a85ba1580e059a",
+          "open": {
+            "west_gl_triangle_attributes_and_fragment_interpolants": "UNTESTED",
+            "accepted_fragment_multiplicity": "UNTESTED",
+            "independent_opaque_background": "UNTESTED",
+            "independent_surface_rgb": "UNTESTED",
+            "mdi_gpu_full_gles_parity": "UNTESTED",
+            "literal_wet_far": "UNTESTED"
+          }
+        },
+        "surface_opaque_background_offline_checkpoint": {
+          "commit": "93d6022fc",
+          "status": "PASS_OFFLINE",
+          "scope": "Первое непрозрачное пересечение по исходным секциям World_261. Архивные глубина и CPU-проекция совпали.",
+          "matched_frames": 9,
+          "unknown_without_neighbour_control_frames": 9,
+          "tests": 33,
+          "first_opaque_cell": [
+            15,
+            40,
+            52
+          ],
+          "artifact": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-opaque-offline-20261128/preflight.json",
+          "artifact_sha256": "482ba9ed12f09b3f61b33ab3529ac879bc63927937c710c9fcdece4ae734b306",
+          "scope_record": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_OPAQUE_BACKGROUND_OFFLINE_2026_11_28.json",
+          "scope_record_sha256": "f570ff40bbca53d87142c30fed952762c73e718e38f5381dcbe4d5cd22ef9816",
+          "open": {
+            "exact_opaque_gl_submission": "UNTESTED",
+            "independent_opaque_rgb": "UNTESTED",
+            "native_west_interpolated_light": "UNTESTED",
+            "accepted_water_fragment_multiplicity": "UNTESTED",
+            "independent_surface_rgb": "UNTESTED",
+            "mdi_gpu_full_gles_parity": "UNTESTED",
+            "literal_wet_far": "UNTESTED"
+          }
+        },
         "remaining": "Проверить итоговый RGB самой водной поверхности по независимому эталону. Подтвердить отправку для MDI и GPU Full, GLES, исходный wet_far и трёхмерную длину пути в воде. Повторить карман, переход и прямую отправку на общем Release-дереве после интеграции."
       }
     },
@@ -411,7 +458,7 @@
     }
   ],
   "progress_checkpoint": "S4.01 COMPLETE: actual section proof ownership, derived scheduling/completion, retained GPU versus current CPU/GPU/Flat publication and AIR/Cross retirement. Current Release Full20/20, Flat1/1, policy2/2 PASS. Parent S4 and full S0..S6 remain OPEN.",
-  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Передача CPU- и packed-мешей из GeometryAwaitingLight сохраняет исходный результат после четырёх отказов. В управляемом полёте устранён перенос камеры опорой на существо, а ходьба сохраняет его. Принятая задача синхронного CPU-меша сохраняется до готовности результата при отказе выделения памяти. Первичный запрос физического синхронного меша удерживается при отказе до появления записи Dirty. Синхронные baked и legacy сохраняют предыдущую геометрию до полной замены. Служебное уведомление повторяется отдельно после публикации. Переход между baked и физическим захватом сохраняет работу при отказе памяти в обоих направлениях. Дальше проверить переход от устаревшей световой привязки к пересборке и сохранность готовых GPU-результатов при смене настроек. Измерить совмещённый пик временных очередей для E11 и E12. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов.",
+  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Передача CPU- и packed-мешей из GeometryAwaitingLight сохраняет исходный результат после четырёх отказов. В управляемом полёте устранён перенос камеры опорой на существо, а ходьба сохраняет его. Принятая задача синхронного CPU-меша сохраняется до готовности результата при отказе выделения памяти. Первичный запрос физического синхронного меша удерживается при отказе до появления записи Dirty. Синхронные baked и legacy сохраняют предыдущую геометрию до полной замены. Служебное уведомление повторяется отдельно после публикации. Переход между baked и физическим захватом сохраняет работу при отказе памяти в обоих направлениях. Устаревшая световая привязка сохраняет заявку при отказе проверки или постановки пересборки. Измерен дополнительный пик выделений при смене политики в четырёх контролируемых сценариях. Дальше проверить перенос заявки при отмене с сохранением работы, готовые GPU-результаты при смене настроек и общий предел памяти E11 и E12. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json"
 }

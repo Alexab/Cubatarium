@@ -3885,6 +3885,13 @@
       "remaining": "Retain deterministic camera attribution and the original movement and stationary gates. Verify remaining mesh and dependency handoffs, pre-completion and baked/legacy failure paths, and the full platform, performance, visual and native matrix."
     },
     {
+      "id": "S4.02.Q01.L3.PUBLISHED_LIGHT_REFRESH",
+      "status": "SCOPED_REFRESH_AND_DIRTY_RECOVERY",
+      "certificate": "S4_02_Q01_L3_PUBLISHED_LIGHT_REFRESH_CERTIFICATE_2026_11_28.json",
+      "scope": "The original Windows Release loses a stale light refresh before its rebuild enters Dirty. The corrected cache retains work across 10 allocation prefixes before and after the field callback and during queue admission. In each fairness control, eight refused validations retain all nine requests and leave the ready peer next. Recovery publishes the rebuilt geometry once, and eviction retires the original ticket. All 29 selected Windows Release tests pass. World_261 verifies Flat and synchronous Full startup and shutdown. The Full route covers 19 chunks and validates 24 captures.",
+      "remaining": "Verify keep-dirty cancellation, settings changes and completed packed GPU owners under refusal. Verify post-publication notification recovery, and compose all production memory owners under E11 and E12. Complete the original visual, backend, process-memory, performance and native matrix."
+    },
+    {
       "id": "S4.02.Q01.L3.CAPTURE_POLICY_TRANSITION",
       "status": "SCOPED_CAPTURE_POLICY_RECOVERY",
       "certificate": "S4_02_Q01_L3_CAPTURE_POLICY_TRANSITION_CERTIFICATE_2026_11_28.json",
@@ -4204,5 +4211,5 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Передача CPU- и packed-мешей из GeometryAwaitingLight сохраняет исходный результат после четырёх отказов. В управляемом полёте устранён перенос камеры опорой на существо, а ходьба сохраняет его. Принятая задача синхронного CPU-меша сохраняется до готовности результата при отказе выделения памяти. Первичный запрос физического синхронного меша удерживается при отказе до появления записи Dirty. Синхронные baked и legacy сохраняют предыдущую геометрию до полной замены. Служебное уведомление повторяется отдельно после публикации. Переход между baked и физическим захватом сохраняет работу при отказе памяти в обоих направлениях. Дальше проверить переход от устаревшей световой привязки к пересборке и сохранность готовых GPU-результатов при смене настроек. Измерить совмещённый пик временных очередей для E11 и E12. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Передача CPU- и packed-мешей из GeometryAwaitingLight сохраняет исходный результат после четырёх отказов. В управляемом полёте устранён перенос камеры опорой на существо, а ходьба сохраняет его. Принятая задача синхронного CPU-меша сохраняется до готовности результата при отказе выделения памяти. Первичный запрос физического синхронного меша удерживается при отказе до появления записи Dirty. Синхронные baked и legacy сохраняют предыдущую геометрию до полной замены. Служебное уведомление повторяется отдельно после публикации. Переход между baked и физическим захватом сохраняет работу при отказе памяти в обоих направлениях. Устаревшая световая привязка сохраняет заявку при отказе проверки или постановки пересборки. Измерен дополнительный пик выделений при смене политики в четырёх контролируемых сценариях. Дальше проверить перенос заявки при отмене с сохранением работы, готовые GPU-результаты при смене настроек и общий предел памяти E11 и E12. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов."
 }
