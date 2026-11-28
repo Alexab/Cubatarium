@@ -7419,14 +7419,27 @@ bool UChunkMeshCache::CommitGpuMeshResult(
   {
     // A normal first publication has no certified predecessor to retain.
     // Never let stale-accept policy promote a formerly current capture after
-    // its inputs changed in flight. Keep the exact work obligation instead.
+    // its inputs changed in flight. The returned candidate owns its exact
+    // slot and credits until the current work obligation has a new owner.
+    if (defer_delivery)
+    {
+      if (!TryTransferMeshRetryToDirty(world, coord))
+      {
+        *defer_delivery = true;
+        return false;
+      }
+      CaptureStore.Invalidate(coord);
+    }
     if (GpuPipeline && gpu_result.slotIndex >= 0)
       release_candidate();
-    if (kChunkDemandShadow())
-      GetRenderDemandStore().NoteInstallResult(
-          coord, InstallResult::RejectedRetryable, 0, 0,
-          DemandActiveAttemptId(GetRenderDemandStore(), coord));
-    requeue_priority(MeshRevisionBumpReason::PriorityWorldCoreRepair);
+    if (!defer_delivery)
+    {
+      if (kChunkDemandShadow())
+        GetRenderDemandStore().NoteInstallResult(
+            coord, InstallResult::RejectedRetryable, 0, 0,
+            DemandActiveAttemptId(GetRenderDemandStore(), coord));
+      requeue_priority(MeshRevisionBumpReason::PriorityWorldCoreRepair);
+    }
     note_terminal(JobTerminalReason::PublicationRejected,
                   static_cast<uint8_t>(InstallResult::RejectedRetryable));
     return false;

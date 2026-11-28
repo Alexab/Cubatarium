@@ -409,6 +409,10 @@ struct ChunkMeshCaptureAdmissionTestAccess
   {
     return cache.GpuDelivery_ && cache.GpuDelivery_->waiting;
   }
+  static bool IsApplyingPackedDelivery(const UChunkMeshCache &cache)
+  {
+    return HasHeldPackedDelivery(cache) && cache.GpuDelivery_->applying;
+  }
   static UGpuMeshPipeline::GpuApplyTicket &KickOnly(UChunkMeshCache &cache,
                                                     UBlockRegistry &registry)
   {
@@ -9540,6 +9544,162 @@ static void TestGpuCapturePolicyTransitions(
   }
 }
 
+static size_t TestPackedFirstPublicationRejection(
+    cutum::UBlockRegistry &registry,
+    const cutum::UBlockDefinitionStorage *definitions,
+    size_t prefix, bool original = false, bool evict = false)
+{
+  using namespace cutum;
+  using Access = ChunkMeshCaptureAdmissionTestAccess;
+  const glm::ivec3 coord(-2, 0, 1);
+  auto &admission = UPipelineAdmission::Get();
+  const auto initial_gpu = admission.GpuPendingBytes();
+  const auto initial_result = admission.ResultPendingBytes();
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  world.SetLightingConfigurationIdentity(static_cast<uint64_t>(LightingMode::Flat));
+  world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(4), kStone);
+  UFlatLightingPipeline flat;
+  flat.FillAllLoadedChunks(world);
+  DeferredTestMesher backend;
+  UChunkMeshCache cache;
+  auto settings = MakeFrustumMeshSettings();
+  settings.AsyncMeshing = true;
+  settings.GpuPackedMeshing = true;
+  settings.FrustumCulling = false;
+  settings.Lighting = LightingMode::Flat;
+  cache.SetRenderSettings(settings);
+  cache.SetMesherBackend(&backend);
+  cache.SetMeshRebuildFocus(coord, 4, 1);
+  Access::InitPacked(cache);
+  auto &allocator = cache.GetGpuMeshPipeline()->GetAllocator();
+  const auto free_slots = allocator.GetFreeSlotCount();
+  auto &demand = cache.GetRenderDemandStore();
+  const auto *chunk = world.GetChunkManager().GetChunk(coord);
+  const auto epoch = cache.GetCaptureStore().WorldEpoch();
+  const auto incarnation = chunk->GetIncarnation();
+  const auto schedule = [&]
+  {
+    const auto revision = cache.GetChunkMeshRevision(coord);
+    demand.NoteDemand(coord, revision, chunk->GetLightFieldRevision(), 0, 1.0,
+                      epoch, incarnation);
+    demand.NoteLightCalculationSettled(coord, epoch, incarnation,
+                                       chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
+    Expect(Access::CaptureForSchedule(cache, world, coord, revision) &&
+               cache.RebuildDirtyChunksWithStats(world, registry, 0, 8, false, 0).Scheduled == 1 &&
+               cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)),
+           "packed rejection starts with an actual CPU handoff");
+    cache.DrainAsyncMeshResults(world, registry, 8);
+    Expect(cache.GetPendingGpuAppliesCount() == 1 &&
+               admission.GpuPendingBytes() > initial_gpu && admission.ResultPendingBytes() > initial_result,
+           "the packed candidate owns both byte reservations");
+    const auto &ticket = Access::KickOnly(cache, registry);
+    if (ticket.awaitingCounters)
+      Expect(Access::AdvancePackedToKicked(cache, registry),
+             "actual packed geometry reaches the staged slot");
+    glFinish();
+    return ticket.slotKey;
+  };
+  cache.MarkDirtyPriority(coord);
+  const auto revision = cache.GetChunkMeshRevision(coord);
+  const auto key = schedule();
+  const auto held_gpu = admission.GpuPendingBytes();
+  const auto held_result = admission.ResultPendingBytes();
+  const auto read_quads = [&]
+  {
+    std::array<uint64_t, 6> quads{};
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, allocator.GetQuadSsbo());
+    glGetBufferSubData(GL_SHADER_STORAGE_BUFFER,
+                       static_cast<GLintptr>(key.Index()) * allocator.kBytesPerSlot,
+                       sizeof(quads), quads.data());
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
+    return quads;
+  };
+  const auto quads = read_quads();
+  Expect(allocator.OwnsStagingSlot(key) &&
+             std::any_of(quads.begin(), quads.end(), [](uint64_t q) { return q != 0; }),
+         "first publication candidate has a live, nonempty driver slot");
+  demand.InvalidateLightCalculationSettlement(coord, epoch, incarnation);
+  std::optional<observation::Scope> allocation;
+  int visits = 0;
+  cache.SetDeferMeshUntilLitFn([&](glm::ivec3 target)
+  {
+    if (Access::IsApplyingPackedDelivery(cache))
+    {
+      Expect(target == coord, "allocation starts in the packed publication gate");
+      if (++visits == 1)
+        allocation.emplace(prefix);
+    }
+    return false;
+  });
+  bool threw = false;
+  try
+  {
+    Access::DrainPacked(cache, world, registry);
+  }
+  catch (const std::bad_alloc &)
+  {
+    threw = true;
+  }
+  const auto counts = observation::Snapshot();
+  allocation.reset();
+  cache.SetDeferMeshUntilLitFn({});
+  Expect(visits == 1 && cache.GetPublishCount(coord) == 0, "unsettled first draw is rejected");
+  if (original)
+  {
+    Expect(threw && counts.refusals && !allocator.OwnsStagingSlot(key) &&
+               !cache.IsChunkMeshDirty(coord) && !Access::TracksSource(cache, coord, revision),
+           "original apply retires the slot and active revision before acquiring Dirty");
+    std::cout << "packed_first_reject_original threw=1 staging=0 active=0 dirty=0\n";
+    return counts.attempts;
+  }
+  const bool refused = prefix != SIZE_MAX;
+  Expect(!threw && (counts.refusals != 0) == refused, "controlled rejection attempts are recoverable");
+  if (refused)
+    Expect(Access::HasHeldPackedDelivery(cache) && Access::TracksSource(cache, coord, revision) &&
+               allocator.OwnsStagingSlot(key) && read_quads() == quads &&
+               admission.GpuPendingBytes() == held_gpu && admission.ResultPendingBytes() == held_result,
+           "refused retry keeps the exact staging owner and both credits");
+  if (evict)
+  {
+    size_t repeats = 0;
+    {
+      const observation::Scope refuse_again(0);
+      Access::DrainPacked(cache, world, registry);
+      repeats = observation::Snapshot().refusals;
+    }
+    Expect(repeats == 1 && Access::HasHeldPackedDelivery(cache) &&
+               Access::TracksSource(cache, coord, revision) && allocator.OwnsStagingSlot(key) &&
+               read_quads() == quads && admission.GpuPendingBytes() == held_gpu &&
+               admission.ResultPendingBytes() == held_result,
+           "another driver drain preserves the same candidate during persistent refusal");
+    std::cout << "packed_first_reject_repeat refusals=" << repeats << '\n';
+    cache.RemoveChunk(coord);
+    world.GetChunkManager().RemoveChunk(coord);
+  }
+  Access::DrainPacked(cache, world, registry);
+  Expect(cache.IsChunkMeshDirty(coord) == !evict &&
+             !Access::HasHeldPackedDelivery(cache) && !Access::TracksSource(cache, coord, revision) &&
+             !allocator.OwnsStagingSlot(key) && allocator.GetFreeSlotCount() == free_slots &&
+             admission.GpuPendingBytes() == initial_gpu && admission.ResultPendingBytes() == initial_result,
+         "retry or eviction retires the slot and credits exactly once");
+  if (!evict)
+  {
+    Expect(cache.GetChunkMeshRevision(coord) == revision,
+           "the requeued first mesh uses the original requested revision");
+    schedule();
+    Access::DrainPacked(cache, world, registry);
+    Expect(cache.GetPublishCount(coord) == 1 && cache.IsPublishedMeshCurrentForInputs(coord, world) &&
+               cache.GetGpuMeshPipeline()->HasGpuMesh(coord) && !cache.HasPendingDirty() &&
+               admission.GpuPendingBytes() == initial_gpu && admission.ResultPendingBytes() == initial_result,
+           "normal scheduling publishes one certified packed successor");
+  }
+  if (prefix == SIZE_MAX)
+    std::cout << "packed_first_reject prefixes=" << counts.attempts << " peak=" << counts.peak << '\n';
+  return counts.attempts;
+}
+
 static void TestPackedDeliveryAllocationRefusal(
     cutum::UBlockRegistry &registry,
     const cutum::UBlockDefinitionStorage *definitions, bool await_field = false,
@@ -12798,10 +12958,13 @@ int main(int argc, char **argv)
   const bool packed_parked_repair =
       argc == 2 && (std::string_view(argv[1]) == "--packed-parked-repair-baseline" ||
                     std::string_view(argv[1]) == "--packed-parked-repair-driver");
+  const bool packed_first_reject =
+      argc == 2 && (std::string_view(argv[1]) == "--packed-first-reject-baseline" ||
+                    std::string_view(argv[1]) == "--packed-first-reject-driver");
   const bool packed_publication_driver = packed_boundary_driver ||
       (argc == 2 && std::string_view(argv[1]) == "--packed-publication-notice-driver");
   const bool packed_lifecycle_driver = packed_settings_baseline || packed_settings_driver ||
-      packed_publication_driver || packed_parked_repair ||
+      packed_publication_driver || packed_parked_repair || packed_first_reject ||
       (argc == 2 && std::string_view(argv[1]) == "--gpu-geometry-light-lifecycle-driver");
   const bool catalog_roots_driver=argc==3 && std::string(argv[1])=="--catalog-publication-roots-driver";
   const bool gpu_memory_driver = argc == 3 && std::string(argv[1]) == "--windows-gpu-memory";
@@ -12872,6 +13035,25 @@ int main(int argc, char **argv)
     }
     if (packed_lifecycle_driver)
     {
+      if (packed_first_reject)
+      {
+        const bool original = std::string_view(argv[1]) == "--packed-first-reject-baseline";
+        if (original)
+          TestPackedFirstPublicationRejection(registry, definitions.get(), 0, true);
+        else
+        {
+          const auto prefixes = TestPackedFirstPublicationRejection(
+              registry, definitions.get(), SIZE_MAX);
+          Expect(prefixes > 0, "the fresh retry admission needs backing storage");
+          for (size_t n = 0; n < prefixes; ++n)
+            TestPackedFirstPublicationRejection(registry, definitions.get(), n);
+          TestPackedFirstPublicationRejection(registry, definitions.get(), 0, false, true);
+        }
+        Expect(glGetError() == GL_NO_ERROR, "packed rejection leaves no GL errors");
+        glfwDestroyWindow(window);
+        glfwTerminate();
+        return 0;
+      }
       if (packed_parked_repair)
       {
         TestGpuEnqueueQuotaLifetime(registry, definitions.get(), argv[1]);
