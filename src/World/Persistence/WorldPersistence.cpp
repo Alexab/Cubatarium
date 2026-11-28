@@ -43,6 +43,7 @@
 #include "World/Streaming/NearFovWorkPriority.h"
 #include "World/Streaming/RelightCaptureQueue.h"
 #include "World/Streaming/RelightFifoPolicy.h"
+#include "World/Streaming/RequiredWorldDomain.h"
 #include "World/Streaming/SoftDeferEmptyPolicy.h"
 #include "World/Streaming/WorldColumnRequestId.h"
 #include <algorithm>
@@ -245,6 +246,16 @@ bool HasChunkDataFiles(const std::string &chunks_dir)
     }
   }
   return false;
+}
+
+bool CanPublishTerrainReadAtCapacity(const UWorld &world, glm::ivec3 ground)
+{
+  if (world.GetBlockWorld().GetChunkManager().HasResidentTerrainColumn(ground))
+    return true;
+  const auto *streaming = world.GetStreamingService();
+  const auto *streamer = streaming ? streaming->GetStreamer() : nullptr;
+  const auto *reserve = streamer ? streamer->GetEntryTerrainReserve() : nullptr;
+  return reserve && reserve->Contains(ground);
 }
 
 } // namespace
@@ -4765,7 +4776,7 @@ void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
 
 AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
     UWorld &world, std::size_t max_slice_applies_override, double max_apply_ms,
-    std::optional<std::size_t> terrain_limit)
+    std::optional<std::size_t> terrain_limit, const RequiredDataLease *entry_reserve)
 {
   const auto tick_started = std::chrono::steady_clock::now();
   AsyncChunkIoTickMetrics metrics;
@@ -4890,7 +4901,7 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
       if (!terrain_limit || chunks.GetResidentTerrainColumnCount() < *terrain_limit)
         return true;
       const glm::ivec3 ground(load.coord.x, 0, load.coord.z);
-      if (chunks.HasResidentTerrainColumn(ground))
+      if ((entry_reserve && entry_reserve->Contains(ground)) || chunks.HasResidentTerrainColumn(ground))
         return true;
       const auto pending = PendingAsyncColumnLoadSlices.find(ground);
       // Obsolete results can still release their credit at saturation.
@@ -5629,8 +5640,8 @@ void UWorldPersistence::SubmitTerrainColumnReads(UWorld &world, glm::ivec3 groun
   // Admission and the read-failure probe are both owned by this world thread.
   // Ready cold slices may all wait for a terrain slot. Keep the last read
   // credit for a column whose slices can publish at terrain capacity.
-  const bool resident = world.BlockWorld.GetChunkManager().HasResidentTerrainColumn(ground);
-  const auto read_limit = UAsyncChunkIO::kMaxOutstandingLoads - (resident ? 0u : 1u);
+  const auto read_limit = UAsyncChunkIO::kMaxOutstandingLoads -
+      (CanPublishTerrainReadAtCapacity(world, ground) ? 0u : 1u);
   while (AsyncChunkIo->GetOutstandingLoadCount() < read_limit)
   {
     auto next = state.read_order;
@@ -5732,9 +5743,8 @@ TerrainColumnRead UWorldPersistence::RequestAsyncTerrainColumnLoad(
                                      FloorDiv(world.ProceduralTemplate.MaxHeight, CHUNK_SIZE));
   if (state.highest_cy_on_disk < min_cy)
     return TerrainColumnRead::Absent;
-  // Reserve admission for a resident continuation at both owner limits.
-  const bool resident = world.BlockWorld.GetChunkManager().HasResidentTerrainColumn(ground_coord);
-  const auto reserved = resident ? 0u : 1u;
+  // Reserve admission for work that can publish at both owner limits.
+  const auto reserved = CanPublishTerrainReadAtCapacity(world, ground_coord) ? 0u : 1u;
   if (PendingAsyncColumnLoadSlices.size() >= kMaxPendingTerrainColumnLoads - reserved)
     return TerrainColumnRead::Deferred;
   const auto owner_limit = kMaxTerrainReadOwners - reserved;

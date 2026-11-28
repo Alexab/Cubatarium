@@ -2706,7 +2706,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
       const auto cell = [](glm::ivec3 ground, int cy) {
         return glm::ivec3(ground.x, cy, ground.z) * CHUNK_SIZE + glm::ivec3(1, 1, 1);
       };
-      const auto enqueue = [&](glm::ivec3 ground, uint64_t demand, bool install_base = false) {
+      const auto write_column = [&](glm::ivec3 ground) {
         for (int cy = -3; cy <= -2; ++cy)
         {
           const glm::ivec3 slice(ground.x, cy, ground.z);
@@ -2715,6 +2715,9 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           require(storage.SaveChunk(slice, chunk, folder.string(), *world.BlockRegistry),
                   "ready disk admission writes a real signed slice");
         }
+      };
+      const auto enqueue = [&](glm::ivec3 ground, uint64_t demand, bool install_base = false) {
+        write_column(ground);
         if (install_base)
         {
           const glm::ivec3 base(ground.x, -3, ground.z);
@@ -2769,6 +2772,175 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
       report["ready_disk_residency_admission"] = {{"status", "PASS"}, {"resident_limit", limit},
           {"held_load_credits", 2}, {"resident_slices_completed", true},
           {"same_demand_resumed", true}, {"unrestricted_count", limit + 1}};
+
+      struct EntryPopulator final : IUChunkPopulator
+      {
+        glm::ivec3 required{0}, spill{0};
+        ChunkPopulateResult Populate(const ChunkPopulateRequest &request) override
+        {
+          ChunkPopulateResult result;
+          result.coord = request.chunkCoord;
+          result.token = request.token;
+          const auto block = [](glm::ivec3 column) {
+            return glm::ivec3(column.x * CHUNK_SIZE + 1, -47, column.z * CHUNK_SIZE + 1);
+          };
+          result.buffer.SetBlock(block(result.coord), 8);
+          if (result.coord == required)
+            result.buffer.SetBlock(block(spill), 8);
+          return result;
+        }
+      };
+      // Keep the populator alive until the replacement scheduler has joined.
+      EntryPopulator populator;
+      auto &streaming = *world.Streaming;
+      struct RestoreScheduler
+      {
+        std::unique_ptr<UChunkLoadScheduler> &scheduler;
+        std::unique_ptr<UChunkLoadScheduler> previous;
+        ~RestoreScheduler() { scheduler = std::move(previous); }
+      } restore{streaming.ChunkScheduler, std::move(streaming.ChunkScheduler)};
+      streaming.ChunkScheduler = std::make_unique<UChunkLoadScheduler>(
+          populator, streaming.GetChunkGenTokens());
+      auto &scheduler = *streaming.ChunkScheduler;
+      const auto ready_generation = [&](glm::ivec3 ground, int priority) {
+        scheduler.RequestLoad(ground, priority, settings);
+        require(scheduler.StartQueuedGenerationWorkers(1) == 1,
+                "admit a real ready generation result before entry");
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+        while (!scheduler.GetCompletedReadyCount() && std::chrono::steady_clock::now() < deadline)
+          std::this_thread::yield();
+        require(scheduler.GetCompletedReadyCount() == 1,
+                "generation fixture holds one completed result");
+      };
+      world.SetRenderDistanceChunks(1);
+      const auto required_domain = RequiredWorldDomain::ForRenderDistance(
+          world.GetRequiredPresentationRadius(), world.RequiresLightingLitGate());
+      const auto focus = UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
+      streamer.SetRequiredDataDomain(focus, required_domain.data);
+      const auto warm_limit = streamer.GetTerrainColumnAdmissionLimit();
+      std::vector<glm::ivec3> retained_columns;
+      for (int i = 0; chunks.GetResidentTerrainColumnCount() < warm_limit + 2; ++i)
+      {
+        retained_columns.emplace_back(-200 - i, -3, 0);
+        world.BlockWorld.SetBlock(retained_columns.back() * CHUNK_SIZE + glm::ivec3(1), 8);
+      }
+      const glm::ivec3 old_unrestricted(40, 0, -1);
+      ready_generation(old_unrestricted, 0);
+      scheduler.Tick(world.BlockWorld, 1, 0);
+      const bool unrestricted = scheduler.IsCommitted(old_unrestricted) &&
+          chunks.GetResidentTerrainColumnCount() == warm_limit + 3;
+      require(unrestricted, "the previous unrestricted generation drain installs an optional column past the limit");
+
+      const glm::ivec3 cold_disk(focus.x, 0, focus.z + 1);
+      const glm::ivec3 optional_disk(focus.x + required_domain.data + 20, 0, focus.z);
+      const glm::ivec3 optional_ready(optional_disk.x + 1, 0, optional_disk.z);
+      const glm::ivec3 optional_requested(optional_disk.x + 2, 0, optional_disk.z);
+      populator.required = {focus.x, 0, focus.z - required_domain.data};
+      populator.spill = populator.required + glm::ivec3(0, 0, -1);
+      enqueue(optional_disk, 125005);
+      const auto held_disk = persistence.PendingAsyncColumnLoadSlices.at(optional_disk).cancellation;
+      std::vector<glm::ivec3> optional_plans;
+      for (size_t i = 1; i < UWorldPersistence::kMaxPendingTerrainColumnLoads - 1; ++i)
+      {
+        optional_plans.emplace_back(optional_disk.x + 5 + static_cast<int>(i), 0, optional_disk.z);
+        enqueue(optional_plans.back(), 125100 + i);
+      }
+      const auto optional_credits = 2 * (optional_plans.size() + 1);
+      require(io.WaitIdleFor(std::chrono::seconds(5)) && io.GetLoadResultQueueDepth() == optional_credits,
+              "the ordinary plan capacity holds real ready disk slices");
+      write_column(cold_disk);
+      const bool ordinary_plan_reserved =
+          persistence.RequestAsyncTerrainColumnLoad(world, cold_disk, 125006) == TerrainColumnRead::Deferred;
+      require(ordinary_plan_reserved, "an ordinary cold request cannot consume the final read plan");
+
+      // Fill the remaining ordinary read credits with obsolete, synthetic
+      // completions so the required request must use the final credit.
+      while (io.GetOutstandingLoadCount() < UAsyncChunkIO::kMaxOutstandingLoads - 1)
+      {
+        const auto n = io.GetOutstandingLoadCount();
+        const glm::ivec3 stale(-400 - static_cast<int>(n), -3, -9);
+        require(io.RequestLoad(stale, storage, *world.BlockRegistry, folder.string(),
+                              {{stale.x, 0, stale.z}, 1}, {}, 126000 + n),
+                "fill the last ordinary read credits");
+      }
+      ready_generation(optional_ready, -80);
+      scheduler.RequestLoad(optional_requested, -100, settings);
+      scheduler.RequestLoad(populator.required, 0, settings);
+      const auto ready_token = streaming.GetChunkGenTokens().Current(optional_ready).sequence;
+      const auto request_token = streaming.GetChunkGenTokens().Current(optional_requested).sequence;
+      const auto before_warmup = chunks.GetResidentTerrainColumnCount();
+      world.SetEnterSessionPhase(EnterSessionPhase::GpuWarmup);
+      require(streaming.RefreshTerrainAdmission(world) == warm_limit, "entry shares the normal threshold");
+      require(persistence.RequestAsyncTerrainColumnLoad(world, cold_disk, 125006) == TerrainColumnRead::Pending,
+              "required startup terrain can take the final plan");
+      const auto full_read_credit = io.GetOutstandingLoadCount();
+      require(full_read_credit == UAsyncChunkIO::kMaxOutstandingLoads,
+              "required startup terrain takes the reserved read credit immediately");
+      const auto tick_until = [&](auto settled) {
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+        while (!settled() && std::chrono::steady_clock::now() < deadline)
+        {
+          const auto threshold = streaming.RefreshTerrainAdmission(world);
+          const auto *entry = streamer.GetEntryTerrainReserve();
+          scheduler.Tick(world.BlockWorld, 3, 3, 0.0, false, threshold, entry);
+          persistence.TickAsyncChunkIo(world, 16, 200.0, threshold, entry);
+          std::this_thread::yield();
+        }
+        require(settled(), "await the required terrain owners through both production drains");
+      };
+      tick_until([&] {
+        return scheduler.IsCommitted(populator.required) &&
+            !persistence.IsTerrainColumnDiskLoadPending(cold_disk) &&
+            io.GetOutstandingLoadCount() == optional_credits;
+      });
+      const auto *reserve = streamer.GetEntryTerrainReserve();
+      const auto after_warmup = chunks.GetResidentTerrainColumnCount();
+      const bool required_complete = reserve && reserve->Contains(cold_disk) && reserve->Contains(populator.required) &&
+          !reserve->Contains(populator.spill) && !reserve->Contains(optional_disk) &&
+          world.BlockWorld.GetBlock(cell(cold_disk, -3)) == 8 &&
+          world.BlockWorld.GetBlock(cell(cold_disk, -2)) == 8 &&
+          world.BlockWorld.GetBlock(cell(populator.required, -3)) == 8 &&
+          world.BlockWorld.GetBlock(cell(populator.spill, -3)) == 8;
+      const bool optional_held = !chunks.HasResidentTerrainColumn(optional_disk) &&
+          !chunks.HasResidentTerrainColumn(optional_ready) && !chunks.HasResidentTerrainColumn(optional_requested) &&
+          scheduler.GetState(optional_ready) == ChunkLoadState::Ready &&
+          scheduler.GetState(optional_requested) == ChunkLoadState::Requested &&
+          io.GetOutstandingLoadCount() == optional_credits &&
+          persistence.PendingAsyncColumnLoadSlices.at(optional_disk).cancellation == held_disk;
+      require(required_complete && optional_held && after_warmup == before_warmup + 3 &&
+                  chunks.HasChunk(retained_columns.front()),
+              "warmup admits exact required work and the whole generated spill while preserving optional owners and resident data");
+
+      world.SetEnterSessionPhase(EnterSessionPhase::Done);
+      world.EnterLitGateActive = true;
+      const bool gate_only = streaming.RefreshTerrainAdmission(world) == warm_limit &&
+          streamer.GetEntryTerrainReserve() && streamer.GetEntryTerrainReserve()->Contains(cold_disk);
+      world.EnterLitGateActive = false;
+      require(gate_only, "first-paint repair retains required admission after the enter session ends");
+      for (const auto &column : optional_plans)
+        persistence.CancelAsyncTerrainColumnLoad(world, column);
+      while (chunks.GetResidentTerrainColumnCount() + 4 > warm_limit)
+      {
+        chunks.RemoveChunk(retained_columns.back());
+        retained_columns.pop_back();
+      }
+      tick_until([&] {
+        return scheduler.IsCommitted(optional_ready) && scheduler.IsCommitted(optional_requested) &&
+            !persistence.IsTerrainColumnDiskLoadPending(optional_disk);
+      });
+      const bool resumed = !streamer.GetEntryTerrainReserve() &&
+          streaming.GetChunkGenTokens().Current(optional_ready).sequence == ready_token &&
+          streaming.GetChunkGenTokens().Current(optional_requested).sequence == request_token &&
+          world.BlockWorld.GetBlock(cell(optional_disk, -2)) == 8 &&
+          chunks.GetResidentTerrainColumnCount() <= warm_limit && !io.GetOutstandingLoadCount();
+      require(resumed, "held optional reads and generation resume without a new identity after capacity returns");
+      report["entry_terrain_residency"] = {{"status", "PASS"}, {"normal_limit", warm_limit},
+          {"required_data_radius", required_domain.data}, {"normal_unrestricted_control", unrestricted},
+          {"before_warmup", before_warmup}, {"after_warmup", after_warmup},
+          {"required_disjoint_columns", after_warmup - before_warmup}, {"required_complete", required_complete},
+          {"whole_spill_preserved", true}, {"optional_held", optional_held}, {"same_owners_resumed", resumed},
+          {"gate_only_reserve", gate_only}, {"ordinary_plan_reserved", ordinary_plan_reserved},
+          {"required_read_credit_high_water", full_read_credit}, {"optional_loads_held", optional_credits}};
     });
     report["texture_atlas_construction"]=RunTextureAtlasConstructionProbe(root/"texture-atlas");
     const auto json_sources=GetCatalogJsonSourceSnapshot();

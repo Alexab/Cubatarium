@@ -11974,7 +11974,8 @@ void UWorld::MaintainRequiredWorldInputs(int data_budget,
   const auto focus = UChunkManager::WorldToChunk(GetPreferredLoadFocusBlock());
   const auto domain = RequiredWorldDomain::ForRenderDistance(
       GetRequiredPresentationRadius(), RequiresLightingLitGate());
-  streamer.SetRequiredDataDomain(focus, domain.data);
+  streamer.SetRequiredDataDomain(focus, domain.data,
+                                 IsEnterSessionActive() || IsEnterLitGateActive());
   const uint64_t sample_epoch =
       MeshService ? MeshService->GetCache().GetCaptureStore().WorldEpoch() : 0;
   const double sample_horizon =

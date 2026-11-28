@@ -4,6 +4,7 @@
 #include "App/Platform/Log.h"
 #include "Core/Jobs/JobThreadBudget.h"
 #include "Core/Jobs/PipelineAdmission.h"
+#include "World/Streaming/RequiredWorldDomain.h"
 #include "World/Streaming/WorldColumnRequestId.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
 #include "WorldGen/Core/CatalogThreadReads.h"
@@ -602,10 +603,12 @@ bool UChunkLoadScheduler::HasResultCapacity() const
 }
 
 bool UChunkLoadScheduler::CanStartWithFullTerrain(const PendingRequest &request,
-                                                  const UChunkManager &chunks)
+                                                  const UChunkManager &chunks,
+                                                  const RequiredDataLease *entryReserve)
 {
-  return chunks.HasResidentTerrainColumn(request.coord) &&
-         (!request.blockedColumn || chunks.HasResidentTerrainColumn(*request.blockedColumn));
+  return (entryReserve && entryReserve->Contains(request.coord)) ||
+         (chunks.HasResidentTerrainColumn(request.coord) &&
+          (!request.blockedColumn || chunks.HasResidentTerrainColumn(*request.blockedColumn)));
 }
 
 bool UChunkLoadScheduler::RequeueResult(const PendingResult &pending,
@@ -644,7 +647,8 @@ void UChunkLoadScheduler::Tick(UBlockWorld &world, int maxCommitsPerFrame,
                                int maxGenerationStartsPerFrame,
                                double maxApplyMsPerFrame,
                                bool allowBoundedReadyDrain,
-                               std::optional<std::size_t> terrainLimit)
+                               std::optional<std::size_t> terrainLimit,
+                               const RequiredDataLease *entryReserve)
 {
   LastTickApplyMs = 0.0;
   LastCommitsThisFrame = 0;
@@ -652,7 +656,8 @@ void UChunkLoadScheduler::Tick(UBlockWorld &world, int maxCommitsPerFrame,
   const auto terrain_full = [&] {
     return terrainLimit && chunks.GetResidentTerrainColumnCount() >= *terrainLimit;
   };
-  StartQueuedGenerationWorkers(maxGenerationStartsPerFrame, terrain_full() ? &chunks : nullptr);
+  StartQueuedGenerationWorkers(maxGenerationStartsPerFrame, terrain_full() ? &chunks : nullptr,
+                               entryReserve);
 
   std::vector<PendingResult> ready = Completed.DrainAll();
   TickBatchStorage.count=ready.size();
@@ -691,7 +696,7 @@ void UChunkLoadScheduler::Tick(UBlockWorld &world, int maxCommitsPerFrame,
   const bool needs_result_slot = terrain_full() && !HasResultCapacity() &&
       ready.size() == GetRetainedGenerationResultCount() &&
       std::any_of(Queue.begin(), Queue.end(), [&](const PendingRequest &request) {
-        return CanStartWithFullTerrain(request, chunks);
+        return CanStartWithFullTerrain(request, chunks, entryReserve);
       });
   PendingResult *held_result = nullptr;
   std::optional<glm::ivec3> held_column;
@@ -764,8 +769,9 @@ void UChunkLoadScheduler::Tick(UBlockWorld &world, int maxCommitsPerFrame,
       continue;
     }
     // Apply whole generation results. A single result starting below the
-    // threshold can cross it, but no later result can add columns while full.
-    if (terrain_full())
+    // threshold can cross it. At capacity a required entry source may still
+    // apply its whole footprint, including its cross-column feature writes.
+    if (terrain_full() && !(entryReserve && entryReserve->Contains(pending.result.coord)))
     {
       if (auto new_column = pending.result.buffer.FindNewTerrainColumn(chunks))
       {
@@ -896,7 +902,8 @@ void UChunkLoadScheduler::Tick(UBlockWorld &world, int maxCommitsPerFrame,
 }
 
 int UChunkLoadScheduler::StartQueuedGenerationWorkers(int maxStarts,
-                                                      const UChunkManager *fullTerrain)
+                                                      const UChunkManager *fullTerrain,
+                                                      const RequiredDataLease *entryReserve)
 {
   if(Queue.empty() && GetRetainedGenerationResultCount()==0 && BufferBudget->UsedBytes()==0)
     BufferSerialMode.store(false,std::memory_order_relaxed);
@@ -907,7 +914,7 @@ int UChunkLoadScheduler::StartQueuedGenerationWorkers(int maxStarts,
     if (fullTerrain)
     {
       next_it = std::find_if(next_it, Queue.end(), [&](const PendingRequest &request) {
-        return CanStartWithFullTerrain(request, *fullTerrain);
+        return CanStartWithFullTerrain(request, *fullTerrain, entryReserve);
       });
       if (next_it == Queue.end())
         break;

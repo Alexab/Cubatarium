@@ -401,7 +401,9 @@ bool UChunkStreamer::AdvanceTerrainColumnGeneration(glm::ivec3 chunkCoord,
       ++state.cursor;
       continue;
     }
-    if (!OnGenerateColumn(worldX, worldZ, chunks.GetResidentTerrainColumnCount() >= terrain_limit))
+    const bool full = chunks.GetResidentTerrainColumnCount() >= terrain_limit &&
+                      !(RequiredDataForEntry && RequiredData.Contains(chunkCoord));
+    if (!OnGenerateColumn(worldX, worldZ, full))
       break;
     ++state.cursor;
     generated = true;
@@ -490,7 +492,9 @@ bool UChunkStreamer::IsTerrainColumnAdmissionFull() const
 
 bool UChunkStreamer::CanAdmitTerrainColumn(glm::ivec3 ground) const
 {
-  return !IsTerrainColumnAdmissionFull() || World.GetChunkManager().HasResidentTerrainColumn(ground);
+  return !IsTerrainColumnAdmissionFull() ||
+         (RequiredDataForEntry && RequiredData.Contains(ground)) ||
+         World.GetChunkManager().HasResidentTerrainColumn(ground);
 }
 
 bool UChunkStreamer::EnsureChunkLoaded(glm::ivec3 chunkCoord, bool forceSync,

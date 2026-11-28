@@ -3836,6 +3836,13 @@
       "remaining": "Bound the additional entry-warmup producers across supported profiles and compose the count with relight, record-only owners, disk index, registry and concurrent allocations under travel. The observed thresholds do not bound every producer. Block event eviction and full workload acceptance remain open."
     },
     {
+      "id": "S4.02.LIMIT.Q01.L2.ENTRY_TERRAIN_ADMISSION",
+      "status": "SCOPED_Q01_L2_ENTRY_TERRAIN_ADMISSION",
+      "certificate": "S4_02_Q01_ENTRY_TERRAIN_ADMISSION_CERTIFICATE_2026_11_28.json",
+      "scope": "The world tick keeps ordinary cold terrain admission during entry and grants a reserve to the actual presentation data lease. The signed native control starts over its ordinary threshold, uses the last read plan and credit for a required column, installs a complete generated footprint and defers optional work with its original owners. First-paint repair retains the lease after the enter session ends. Both named app entry profiles reach first paint and the Full route completes.",
+      "remaining": "Bind the union of required footprints and generation extents to each supported entry profile. Join remaining current and predecessor world owners, save-veto and record-only terrain, registry, disk index and concurrent memory at matched phases. Preserve later mesh and dependency handoffs and full S0-S6 acceptance."
+    },
+    {
       "id": "S4.02.LIMIT.Q01.L2.BLOCK_QUEUE_PRESSURE",
       "status": "SCOPED_Q01_L2_BLOCK_QUEUE_PRESSURE_PASS_Q01_L2_OPEN",
       "certificate": "S4_02_Q01_BLOCK_QUEUE_PRESSURE_CERTIFICATE_2026_11_27.json",
@@ -4120,5 +4127,5 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Сведены фиксированные расходы нормализованного relight, CCHK-чтения и записи, снимков сохранения и колец I/O. В активной фазе проверены отдельный и общий пулы и два выданных пакета одного кредита. Следующий шаг — ограничить дополнительные колонки в стартовом прогреве, где TickAsyncChunkSystems пропускает обычный лимит. Затем свести для Q01.L2 поля и их доказательства, реестр, живой индекс, буферы JSON/receipts/flags и секции, удержанные до успешного сохранения, с Windows commit, стеками и GPU на согласованных фазах. Сохранить проверки последующих передач мешам и зависимостям и полную матрицу S0–S6. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Во время входа действуют обычный порог для дополнительных колонок и отдельный допуск по области зависимостей первого кадра. Доказан проход обязательной колонки через последний план и кредит чтения, сохранение соседних данных генерации и продолжение отложенных заявок с прежними владельцами. Следующий шаг — свести удержанных владельцев при окончании загрузки, перед первым кадром и в движении при ожидающих сохранениях. Добавить поля и их доказательства, реестр, живой индекс и оставшиеся буферы JSON/receipts/flags к фиксированным расходам relight и CCHK, затем сопоставить с Windows commit, стеками и GPU. Сохранить последующие передачи мешам и зависимостям и полную матрицу S0–S6. Закрыто 23 из 42 пакетов."
 }

@@ -44,6 +44,7 @@ class UBlockRegistry;
 class UBlockWorld;
 class UWorld;
 struct BlockDefinitionCatalog;
+struct RequiredDataLease;
 
 struct TerrainRelightQueueSizes
 {
@@ -155,7 +156,8 @@ public:
   AsyncChunkIoTickMetrics TickAsyncChunkIo(UWorld &world,
                                            std::size_t max_slice_applies = 0,
                                            double max_apply_ms = 0.0,
-                                           std::optional<std::size_t> terrain_limit = std::nullopt);
+                                           std::optional<std::size_t> terrain_limit = std::nullopt,
+                                           const RequiredDataLease *entry_reserve = nullptr);
   void FlushAsyncChunkIo(UWorld &world);
   bool TickDrainAsyncChunkIo(UWorld &world, int max_iterations);
   bool IsAsyncChunkIoQuiescent() const;

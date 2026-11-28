@@ -4137,13 +4137,28 @@ void UWorldStreaming::PublishFluidSealMutations(
   }
 }
 
+std::optional<std::size_t> UWorldStreaming::RefreshTerrainAdmission(UWorld &world)
+{
+  if (!Streamer)
+    return std::nullopt;
+  if (world.IsEnterSessionActive() || world.IsEnterLitGateActive())
+  {
+    const auto focus = UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
+    const auto domain = RequiredWorldDomain::ForRenderDistance(
+        world.GetRequiredPresentationRadius(), world.RequiresLightingLitGate());
+    Streamer->SetRequiredDataDomain(focus, domain.data, true);
+  }
+  else
+    Streamer->ClearEntryTerrainReserve();
+  return Streamer->GetTerrainColumnAdmissionLimit();
+}
+
 void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
 {
   CUBA_ZONE("TickAsyncChunkSystems");
   RetryChunkSchedulerReplacement(world);
-  std::optional<std::size_t> terrain_limit;
-  if (Streamer && !world.IsEnterSessionActive() && !world.IsEnterLitGateActive())
-    terrain_limit = Streamer->GetTerrainColumnAdmissionLimit();
+  const auto terrain_limit = RefreshTerrainAdmission(world);
+  const auto *entry_reserve = Streamer ? Streamer->GetEntryTerrainReserve() : nullptr;
   const auto main_t0 = std::chrono::high_resolution_clock::now();
   auto elapsed_main_ms = [&]()
   {
@@ -4565,7 +4580,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
     // snapshot here is stale by the time Completed.DrainAll() runs.
     const auto scheduler_t0 = std::chrono::high_resolution_clock::now();
     ChunkScheduler->Tick(world.BlockWorld, chunk_budget.MaxChunkCommits,
-                         chunk_budget.MaxLoadOps, 0.0, moving_any, terrain_limit);
+                         chunk_budget.MaxLoadOps, 0.0, moving_any, terrain_limit, entry_reserve);
     world.PhysicsTelemetryData.AsyncChunkSchedulerTickMs +=
         std::chrono::duration<double, std::milli>(
             std::chrono::high_resolution_clock::now() - scheduler_t0)
@@ -4885,11 +4900,11 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
       // is checked between slices, so a single costly apply can exceed it.
       io_metrics = world.Persistence->TickAsyncChunkIo(
           world, /*max_slice_applies_override=*/1, /*max_apply_ms=*/2.5,
-          terrain_limit);
+          terrain_limit, entry_reserve);
     }
     else
     {
-      io_metrics = world.Persistence->TickAsyncChunkIo(world, 0, 0.0, terrain_limit);
+      io_metrics = world.Persistence->TickAsyncChunkIo(world, 0, 0.0, terrain_limit, entry_reserve);
     }
     world.PhysicsTelemetryData.AsyncChunkIoDrainMs +=
         std::chrono::duration<double, std::milli>(
@@ -6734,7 +6749,8 @@ void UWorldStreaming::UpdateStreaming(
         UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
     const auto prior_domain = RequiredWorldDomain::ForRenderDistance(
         world.GetRequiredPresentationRadius(), world.RequiresLightingLitGate());
-    Streamer->SetRequiredDataDomain(required_focus, prior_domain.data);
+    Streamer->SetRequiredDataDomain(required_focus, prior_domain.data,
+                                    world.IsEnterSessionActive() || world.IsEnterLitGateActive());
     bool unload_pass_early = false;
     const bool terrain_admission_full = Streamer->IsTerrainColumnAdmissionFull();
     if (terrain_admission_full || (unload_mode >= kUnloadAmortizeUD && moving_for_unload))

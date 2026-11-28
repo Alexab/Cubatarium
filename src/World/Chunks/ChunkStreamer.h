@@ -162,10 +162,14 @@ public:
   int GetKeepRenderDistance() const { return KeepRenderDistance; }
   size_t GetTerrainColumnAdmissionLimit() const;
   bool IsTerrainColumnAdmissionFull() const;
-  void SetRequiredDataDomain(glm::ivec3 center, int radius)
+  void SetRequiredDataDomain(glm::ivec3 center, int radius, bool entry_reserve = false)
   {
     RequiredData = {glm::ivec3(center.x, 0, center.z), radius};
+    RequiredDataForEntry = entry_reserve;
   }
+  const RequiredDataLease *GetEntryTerrainReserve() const
+  { return RequiredDataForEntry ? &RequiredData : nullptr; }
+  void ClearEntryTerrainReserve() { RequiredDataForEntry = false; }
   int GetAsyncRequestRetentionRadius(glm::ivec3 origin) const
   {
     return RequiredData.RetentionRadiusAround(
@@ -288,6 +292,7 @@ private:
   int MinHeight;
   int MaxHeight;
   RequiredDataLease RequiredData;
+  bool RequiredDataForEntry{false};
   int VisualRenderDistance{4};
   int KeepRenderDistance{6};
   int KeepPrefetchMargin{2};

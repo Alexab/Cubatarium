@@ -3,6 +3,7 @@
 #include "World/Streaming/RequiredDataCoverage.h"
 #include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <glm/glm.hpp>
 #include <vector>
 
@@ -37,8 +38,8 @@ struct RequiredDataLease
 
   bool Contains(glm::ivec3 column) const
   {
-    return radius >= 0 && std::max(std::abs(column.x - center.x),
-                                   std::abs(column.z - center.z)) <= radius;
+    return radius >= 0 && std::max(std::abs(int64_t(column.x) - center.x),
+                                   std::abs(int64_t(column.z) - center.z)) <= radius;
   }
   int RetentionRadiusAround(glm::ivec3 origin, int ordinary_radius) const
   {

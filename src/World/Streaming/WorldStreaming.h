@@ -134,6 +134,7 @@ public:
   }
 
 private:
+  std::optional<std::size_t> RefreshTerrainAdmission(UWorld &world);
   auto MakeStoredInitChunkScheduler0(UWorld &world);
   auto MakeStoredInitStreamerCallbacks0(UWorld &world);
   auto MakeStoredInitStreamerCallbacks1(UWorld &world);

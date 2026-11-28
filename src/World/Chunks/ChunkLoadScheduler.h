@@ -23,6 +23,7 @@ namespace cutum
 class UBlockWorld;
 class UChunkMeshCache;
 class UCore;
+struct RequiredDataLease;
 
 enum class ChunkLoadState
 {
@@ -100,11 +101,13 @@ public:
             int maxGenerationStartsPerFrame = 4,
             double maxApplyMsPerFrame = 0.0,
             bool allowBoundedReadyDrain = false,
-            std::optional<std::size_t> terrainLimit = std::nullopt);
+            std::optional<std::size_t> terrainLimit = std::nullopt,
+            const RequiredDataLease *entryReserve = nullptr);
   /// Admit already-requested generation work without applying completed
   /// results. Used by bounded fallback paths that cannot run a full Tick.
   int StartQueuedGenerationWorkers(int maxStarts,
-                                   const UChunkManager *fullTerrain = nullptr);
+                                   const UChunkManager *fullTerrain = nullptr,
+                                   const RequiredDataLease *entryReserve = nullptr);
   int GetAvailableGenerationWorkerSlots() const;
   bool IsCommitted(glm::ivec3 coord) const;
   bool IsPending(glm::ivec3 coord) const;
@@ -208,7 +211,8 @@ private:
                       int generation_start_cap_per_frame);
   bool HasResultCapacity() const;
   static bool CanStartWithFullTerrain(const PendingRequest &request,
-                                      const UChunkManager &chunks);
+                                      const UChunkManager &chunks,
+                                      const RequiredDataLease *entryReserve);
   bool RequeueResult(const PendingResult &pending,
                      std::optional<glm::ivec3> blockedColumn);
   void EraseQueuedRequest(glm::ivec3 coord);

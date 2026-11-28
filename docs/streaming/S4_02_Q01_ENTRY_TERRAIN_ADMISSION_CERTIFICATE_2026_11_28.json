@@ -1,0 +1,255 @@
+{
+  "schema": "cubatarium.s4.02.q01.entry_terrain_admission.v1",
+  "date": "2026-11-28",
+  "status": "SCOPED_Q01_L2_ENTRY_TERRAIN_ADMISSION",
+  "scope": "The Windows Release world tick applies ordinary residency admission before and during entry. Required startup terrain uses the current presentation dependency footprint. Controlled signed disk and generation results exercise the production admission selector and drains over the normal threshold. Actual World_261 starts use the normal app entry lifecycle.",
+  "source_count_envelope": {
+    "optional_terrain": "For a fixed ordinary threshold T, an optional disk slice can take one remaining horizontal slot. Optional generation starts below T may apply one whole result including its cross-column footprint. Let G be the maximum installed columns of one eligible optional generated result or synchronous sample. No optional result starting at or above T can add a cold column.",
+    "required_terrain": "At capacity an entry-required source can install its complete result. Its new position is inside the current data lease for disk. For generation its entire write envelope is translated from the required source without dropping its neighboring writes. The synchronous and worker write projections can be different.",
+    "composition": "Start with the greater of the held cooperative predecessor terrain count and T - 1 + max(1,G). Add the distinct union of entry data leases expanded by the supported synchronous/worker generation write extents. The union covers changed centers if the session retargets. The result bounds these named producers when write extents are known. Other direct mutation or transition owners and arbitrary packs without a source write extent have separate terms.",
+    "read_progress": "Both admission and per-column slice submission reserve the final slot for a source that may publish at terrain capacity. A current required entry source qualifies alongside already resident columns. The Flat pressure fixture fills 31 ordinary read plans and 255 read credits before the required column takes the final plan and credit. The test keeps 62 optional slices as exact owners and uses obsolete inputs to occupy the remaining ordinary credits.",
+    "generation_write_extent_controls": [
+      {
+        "mode": "Flat",
+        "synchronous_columns_upper": 1,
+        "worker_columns_upper": 1
+      },
+      {
+        "mode": "LegacyHash",
+        "synchronous_columns_upper": 1,
+        "worker_columns_upper": 1
+      },
+      {
+        "mode": "Overworld",
+        "synchronous_columns_upper": 9,
+        "worker_columns_upper": 9
+      }
+    ],
+    "remaining": "Bind the qualified write extents and distinct resident/record/receipt owners to complete production profiles and world associations. Join the named Q08/Q10 working sets with these counts, registry and index, platform memory, and the subsequent mesh/dependency lifecycle. Preserve full visual, performance and native acceptance."
+  },
+  "release_ctest_pass": [
+    "async_io_storage_test",
+    "async_relight_lifecycle_test",
+    "chunk_streamer_committed_column_test",
+    "completed_job_queue_test",
+    "decor_mesh_integration_test",
+    "fluid_chunk_io_test",
+    "known_air_terrain_slice_policy_test",
+    "negative_height_storage_test",
+    "normal_shutdown_test",
+    "ready_data_admission_test",
+    "relight_result_install_test",
+    "required_data_coverage_test",
+    "section_light_field_ownership_test",
+    "terrain_column_util_test",
+    "terrain_mesh_dirty_seam_test"
+  ],
+  "profiles": {
+    "flat": {
+      "aggregate_status": "UNTESTED",
+      "components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "observation": "PASS",
+        "route": "UNTESTED",
+        "inspection": "UNTESTED",
+        "visual": "UNTESTED",
+        "fixture_opaque_depth": "UNTESTED",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS",
+        "generation_shutdown": "PASS",
+        "terrain_save_failure": "UNTESTED",
+        "save_error_ui": "UNTESTED"
+      },
+      "first_paint": {
+        "certified_no_surface_sections": 417,
+        "columns": 81,
+        "domain": "configured-render-ring.v1",
+        "expected_columns": 81,
+        "expected_sections": 1944,
+        "focus": [
+          1,
+          4,
+          3
+        ],
+        "known_air_sections": 1204,
+        "light_unready_sections": 0,
+        "max_y": 319,
+        "min_y": -64,
+        "missing_data_columns": 0,
+        "phase": "first_world_paint",
+        "publication_unready_sections": 0,
+        "radius": 4,
+        "ready": true,
+        "render_distance_chunks": 4,
+        "render_pass_complete": true,
+        "resident_air_sections": 0,
+        "schema": "required-presentation-witness.v2",
+        "sections": 1944,
+        "surface_sections": 740,
+        "unknown_sections": 0,
+        "world_epoch": 4
+      },
+      "cooperative_done": {
+        "resident_terrain_columns": 109,
+        "resident_geometry_columns": 109,
+        "resident_sections": 981
+      },
+      "streaming_handoff": {
+        "resident_terrain_columns": 109,
+        "resident_geometry_columns": 109,
+        "resident_sections": 981,
+        "terrain_column_admission_limit": 458,
+        "enter_session_active": 0,
+        "enter_lit_gate_active": 0
+      },
+      "entry_added_columns": 0,
+      "gpu_warmup_draws": 0,
+      "pressure": {
+        "after_warmup": 136,
+        "before_warmup": 133,
+        "gate_only_reserve": true,
+        "normal_limit": 130,
+        "normal_unrestricted_control": true,
+        "optional_held": true,
+        "optional_loads_held": 62,
+        "ordinary_plan_reserved": true,
+        "required_complete": true,
+        "required_data_radius": 4,
+        "required_disjoint_columns": 3,
+        "required_read_credit_high_water": 256,
+        "same_owners_resumed": true,
+        "status": "PASS",
+        "whole_spill_preserved": true
+      },
+      "ordinary_disk_control": {
+        "held_load_credits": 2,
+        "resident_limit": 50,
+        "resident_slices_completed": true,
+        "same_demand_resumed": true,
+        "status": "PASS",
+        "unrestricted_count": 51
+      }
+    },
+    "frontier": {
+      "aggregate_status": "UNTESTED",
+      "components": {
+        "runtime": "PASS",
+        "route": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED",
+        "inspection": "PASS",
+        "route_path": "PASS",
+        "build_provenance": "PASS",
+        "performance": "UNTESTED",
+        "normal_shutdown": "PASS"
+      },
+      "first_paint": {
+        "certified_no_surface_sections": 470,
+        "columns": 81,
+        "domain": "configured-render-ring.v1",
+        "expected_columns": 81,
+        "expected_sections": 1944,
+        "focus": [
+          1,
+          4,
+          3
+        ],
+        "known_air_sections": 1203,
+        "light_unready_sections": 0,
+        "max_y": 319,
+        "min_y": -64,
+        "missing_data_columns": 0,
+        "phase": "first_world_paint",
+        "publication_unready_sections": 0,
+        "radius": 4,
+        "ready": true,
+        "render_distance_chunks": 4,
+        "render_pass_complete": true,
+        "resident_air_sections": 0,
+        "schema": "required-presentation-witness.v2",
+        "sections": 1944,
+        "surface_sections": 741,
+        "unknown_sections": 0,
+        "world_epoch": 4
+      },
+      "cooperative_done": {
+        "resident_terrain_columns": 109,
+        "resident_geometry_columns": 109,
+        "resident_sections": 981
+      },
+      "streaming_handoff": {
+        "resident_terrain_columns": 185,
+        "resident_geometry_columns": 185,
+        "resident_sections": 1544,
+        "terrain_column_admission_limit": 514,
+        "enter_session_active": 0,
+        "enter_lit_gate_active": 0
+      },
+      "entry_added_columns": 76,
+      "gpu_warmup_draws": 70,
+      "route": {
+        "status": "PASS",
+        "reason": "frontier_route_covered",
+        "displacement_chunks": 19,
+        "outside_initial_resident_samples": 694
+      },
+      "inspection": {
+        "status": "PASS",
+        "reason": "inspection_capture_coverage",
+        "requested": 24,
+        "queued": 24,
+        "verified": 24
+      }
+    }
+  },
+  "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "config_sha256_restored": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "source_sha256": "6014b8dd4b4193873b54ff6aca946f952ba535e2268bd975e03ae28570a702c1",
+  "exe_sha256": "1b98ccb399e213ec6d03840abd0b070b1a286838756022bac33130a9320348dd",
+  "build_input_base_commit": "790aa425d25df9bc7248d43d109cc0e177af8b9d",
+  "artifacts_sha256": {
+    "build/desktop-msvc/s4-q01-entry-admission-final-provenance.json": "4b41c339a96072bdb7db307b3e1229ffb6ea632179a715af2a23dc0cb4926418",
+    "build/desktop-msvc/s4-q01-entry-admission-final-ctest.log": "756b58f682f3a4ec34179b276bf854ef1cfc0bc7241a412fc577840ff89f5820",
+    "build/desktop-msvc/s4-q01-entry-admission-final-release.log": "add19d4046051085398dea18b520fa37a499674049d79db0029d828c6f2621b8",
+    "build/desktop-msvc/s4-q01-entry-admission-final-test-build.log": "17090456c2f4c0d4e1c230347ec5c9cd24440311f783025a4162b2f88441632b",
+    "docs/streaming/S4_02_Q01_TERRAIN_HANDOFF_CERTIFICATE_2026_11_27.json": "6200270fb8dcd4042fbd72b8440ba3a1985036d7902d4802e8ac2bd9a8c6937d",
+    "docs/streaming/S4_02_Q01_RESIDENCY_ADMISSION_CERTIFICATE_2026_11_27.json": "685c2c5f7be9fdb53f34ae4b74b8fc74c4dc35b3e08b1481b427aff3bb805e81",
+    "docs/streaming/S4_02_Q01_COOPERATIVE_TERRAIN_BOUNDS_CERTIFICATE_2026_11_27.json": "74169c8659defc1e40ec4f13ed86cd4f10f1369b9511f10b6f62d4798346a561",
+    "build/desktop-msvc/s4-q01-entry-admission-final-flat/route.json": "5722ca01785b082d72b93e978b9991de28fef7f6a204378f0fc92c957caa94a8",
+    "build/desktop-msvc/s4-q01-entry-admission-final-flat/smoke-verdict.json": "e1b7d80ad9ce8299d7d1cbf1ebe639f67c8e7606e977dd1b8ea764e809cd53ac",
+    "build/desktop-msvc/s4-q01-entry-admission-final-flat/flight_sim_report.json": "21e7d9e9367c216a8ec051656cd5a0efe650a38f615d9ad7d470f05cc04b64cb",
+    "build/desktop-msvc/s4-q01-entry-admission-final-flat/legacy-gates.json": "c11ae079f23c22f1f1359f74fdf4612fafa4a7e97dd62f1b5fc6857506dfc727",
+    "build/desktop-msvc/s4-q01-entry-admission-final-flat/desktop-normal-shutdown.json": "8e7e0e7cd49c567861743c929cbfd50d2f430ae0f7a895b8ad55d6cfc3c040d9",
+    "build/desktop-msvc/s4-q01-entry-admission-final-flat-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q01-entry-admission-final-flat.log": "8f33ad18a730c7c640a66797a1bbb5346b4c4e1854d8a2265345aa1cb2d4788c",
+    "build/desktop-msvc/s4-q01-entry-admission-final-flat/bot-route.json": "aebb79e5e6c4ac84a1cc57c8f2cc43add38a6b6f9a91166bb204ec1237899be8",
+    "build/desktop-msvc/s4-q01-entry-admission-final-flat/diagnostic_bot.jsonl": "7154e33c65a02a53b0a9d34f71fd00638d2ee716c8fb299a0d0bc93a147a9fed",
+    "build/desktop-msvc/s4-q01-entry-admission-final-flat/frame-watchdog.jsonl": "b59c77f1d548502e5dc69f1bb23e0fde3d9ffc17ab6fdf4653a24bf7b4947ce0",
+    "build/desktop-msvc/s4-q01-entry-admission-final-flat/runner.log": "fa8aa80dfa5ec219bfe2c4dbd4513df4f569145e5b415b0e2aca6ce30e248ffd",
+    "build/desktop-msvc/s4-q01-entry-admission-final-flat/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-162240.17472": "12e34cc201bb4d09b08740b3705b0056d0c3c3a22c05264e8d67d6b42a19d58e",
+    "build/desktop-msvc/s4-q01-entry-admission-final-flat/generation-shutdown.json": "17287a9a716bc7e4398def3cc6953558d62b027cb518f86e456ad68e5a53d595",
+    "build/desktop-msvc/s4-q01-entry-admission-final-flat/terrain-save-probe/report.json": "ba8684df3a2235948b7382f02268ef2fe939702bcdbcfe1d7af1cbe8a7b15b48",
+    "build/desktop-msvc/s4-q01-entry-admission-final-frontier/route.json": "3d38419ba277cd2a22e05577505160a2fc3ade4dcbb37329ca9800a7e8f1cdd5",
+    "build/desktop-msvc/s4-q01-entry-admission-final-frontier/smoke-verdict.json": "cac6073ebb3f251b300047538ae277f0f34d8e3f7ac55f2772161b9b5e10e878",
+    "build/desktop-msvc/s4-q01-entry-admission-final-frontier/flight_sim_report.json": "213c3dfa94d5cda6866d8f7799aaab957f21d08e4f9656a151cc2a293ad5ab46",
+    "build/desktop-msvc/s4-q01-entry-admission-final-frontier/legacy-gates.json": "0d7c38885fec49805a330f710217e9c966a8fd6be2d2fec480a73dafc563b848",
+    "build/desktop-msvc/s4-q01-entry-admission-final-frontier/desktop-normal-shutdown.json": "5ac0c656af10fd48417ce294d43f38eadbd26448387cbe095ee99ff371f2d2c7",
+    "build/desktop-msvc/s4-q01-entry-admission-final-frontier-config.bin": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s4-q01-entry-admission-final-frontier.log": "4642b99907b15e996f3904659dd0b9591af1eb7444d3ef139408bf99111e3103",
+    "build/desktop-msvc/s4-q01-entry-admission-final-frontier/bot-route.json": "6f9b17a3d1b9216ece59c90e91fb86960311fbe1fd38f0b6f2dac0e20bb731f5",
+    "build/desktop-msvc/s4-q01-entry-admission-final-frontier/diagnostic_bot.jsonl": "a7c78b37562aff9d7dba042c86675115a75e3b15287f6248832fde33a56adbea",
+    "build/desktop-msvc/s4-q01-entry-admission-final-frontier/frame-watchdog.jsonl": "451a2d2464df0864b14b9db649d6ac4a9e21a4a34c3c5754535bafe5d07dd285",
+    "build/desktop-msvc/s4-q01-entry-admission-final-frontier/runner.log": "286036e86930723b94dc96cc6f89495ca7028be231e30afe0ef02cecd139b15f",
+    "build/desktop-msvc/s4-q01-entry-admission-final-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-162434.22124": "dae465d7040ae0f67ea57cd4027518dd1f082404f48f1c610957dbce9dd318b4",
+    "build/desktop-msvc/s4-q01-entry-admission-final-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-162617.22124": "0c26936f4256c86bbe297f810e56ca23df0845bb2688555e8c8b8db87ae6dafe",
+    "build/desktop-msvc/s4-q01-entry-admission-final-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-162625.22124": "1be588cea322ea97543a33ca22da9444a049f5f1c287cb9c06cfee41e2b7dd66",
+    "build/desktop-msvc/s4-q01-entry-admission-final-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-162633.22124": "8aef77d7ae7362df28caa0643df38a67e81d84051ecc672ff2f2dbc60cfcd8ba",
+    "build/desktop-msvc/s4-q01-entry-admission-final-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-162718.22124": "6afd4e36528bc7c852c94c79f94f951b474efe08b9a4fa5f1ee6482b025aabfa",
+    "build/desktop-msvc/s4-q01-entry-admission-final-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-162804.22124": "9389c500559c23ed0f5323bc325a8f3c9217708f281d3e11de74b40bf00adc8a",
+    "build/desktop-msvc/s4-q01-entry-admission-final-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-162904.22124": "ebbd23b48a2c5bad58c83f5367deb4f5c38226d852a4c7a6d3e4ea049d74c0d3",
+    "build/desktop-msvc/s4-q01-entry-admission-final-frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261128-163028.22124": "305d959ab062de64282dd9b6d39b0a49bcad6f949614c637a6b0a63e8d15d37d",
+    "build/desktop-msvc/s4-q10-active-codecs-final-frontier/route.json": "07dff2d7e76797321992430944f842460addaa261a477945513a290877f6bb07"
+  }
+}
