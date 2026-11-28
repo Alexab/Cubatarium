@@ -212,7 +212,7 @@
       "done": "Каждый эффект проверен собственным эталоном; opaque depth не заменяет wet/transparent доказательства.",
       "parallel_checkpoint": {
         "branch": "codex/s6-independent-reference",
-        "commit": "5f64e7eb1",
+        "commit": "479640fb3",
         "fixture_commit": "56c667036",
         "oracle_commit": "dfd6162d9",
         "evidence": "В отдельном рабочем дереве прошли 63 офлайн-проверки Python. Подготовлена сцена World_261 с двумя видимыми прозрачными слоями и третьим за непрозрачным полом. Проверены контрольные суммы секций, ресурс-пака и конфигурации.",
@@ -652,6 +652,65 @@
           },
           "native_fragment_count": "UNTESTED"
         },
+        "surface_fragment_count_r12_checkpoint": {
+          "commit": "dcdf77316",
+          "native_release": "c096fe3fed50e52ea5eaea10adc85e97669b36c7",
+          "status": "UNTESTED",
+          "scope": "Маршрут, снимки, водные материалы и независимый непрозрачный фон подтверждены. Счётчик не включился в штатном контексте OpenGL 3.3.",
+          "context": "3.3.0 Core Profile Context 22.20.27.09.230330",
+          "qualified_paints": 20,
+          "receipts": 0,
+          "waypoints": 5,
+          "strict_pngs_verified": 57,
+          "legacy_general_flight_smoke": "FAIL",
+          "artifact": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r12-fragment-count/scoped-water-fragment-count-r12.json",
+          "artifact_sha256": "fb5c90492043a826396c62f7db73a9f8fc9939a0dea4478e0d906bf4f1287549",
+          "scope_record": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_FRAGMENT_COUNT_R12_2026_11_29.json",
+          "scope_record_sha256": "5fb37fb2199f9641d0f1a915261d618efc6af5b9af5c934fe15c5a883e5cb729",
+          "open": {
+            "native_fragment_count_and_complete_submission_coverage": "UNTESTED",
+            "native_depth_stencil_single_sample_and_replay_restoration": "UNTESTED",
+            "accepted_primitive_identity": "UNTESTED",
+            "independent_final_surface_rgb": "UNTESTED"
+          }
+        },
+        "surface_fragment_count_r13_checkpoint": {
+          "commit": "084e93e86",
+          "native_release": "a20cb4e8f5668d5766f46c863e6f08e434677a5c",
+          "status": "FAIL",
+          "scope": "Штатный OpenGL 3.3 записал оба прохода. Проверка режима полигона остановила измерения до запуска запросов. Фактический счёт остаётся UNTESTED.",
+          "raw_paint_receipts": 32,
+          "raw_draw_receipts": 10688,
+          "color_phases": 64,
+          "qualified_paints": 19,
+          "query_counts_present": 0,
+          "waypoints": 5,
+          "strict_pngs_verified": 57,
+          "legacy_general_flight_smoke": "FAIL",
+          "artifact": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r13-fragment-count/scoped-water-fragment-count-r13.json",
+          "artifact_sha256": "9cfed7b050fde62f60f25a2bdc27525d684a43590eeafb55f4c107ea5290ed23",
+          "ledger": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r13-fragment-count/native-count-ledger-r13.json",
+            "sha256": "a0e383b376abf1a5e6996bd05dfa82841610661f459412eb5ae56d956c17a396"
+          },
+          "scope_record": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_FRAGMENT_COUNT_R13_2026_11_29.json",
+          "scope_record_sha256": "51db5dd627cb82da98a57f91efae4a25ffc7cf6de7fbf51b73ea0ba3f1184d2d",
+          "open": {
+            "native_query_result_and_actual_water_fragment_count": "UNTESTED",
+            "native_state_restoration_after_the_query": "UNTESTED",
+            "accepted_primitive_identity": "UNTESTED",
+            "independent_final_surface_rgb": "UNTESTED"
+          }
+        },
+        "surface_fragment_count_profile_fix_offline": {
+          "commit": "479640fb3",
+          "status": "PASS_OFFLINE",
+          "scope": "Проверяется режим полигона в выбранном OpenGL-профиле. Добавлена диагностика точной причины отказа.",
+          "python_tests_passed": 46,
+          "scope_record": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_FRAGMENT_COUNT_PRODUCER_2026_11_29.json",
+          "scope_record_sha256": "6b6e1da3039ddaa101f0424957c8a9f355216a102479a0d0c55035c3bdc2fbc3",
+          "native": "UNTESTED"
+        },
         "remaining": "Проверить итоговый RGB самой водной поверхности по независимому эталону. Подтвердить отправку для MDI и GPU Full, GLES, исходный wet_far и трёхмерную длину пути в воде. Повторить карман, переход и прямую отправку на общем Release-дереве после интеграции."
       }
     },
@@ -699,7 +758,7 @@
     }
   ],
   "progress_checkpoint": "S4.01 COMPLETE: actual section proof ownership, derived scheduling/completion, retained GPU versus current CPU/GPU/Flat publication and AIR/Cross retirement. Current Release Full20/20, Flat1/1, policy2/2 PASS. Parent S4 and full S0..S6 remain OPEN.",
-  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Передача CPU- и packed-мешей из GeometryAwaitingLight сохраняет исходный результат после четырёх отказов. В управляемом полёте устранён перенос камеры опорой на существо, а ходьба сохраняет его. Принятая задача синхронного CPU-меша сохраняется до готовности результата при отказе выделения памяти. Первичный запрос физического синхронного меша удерживается при отказе до появления записи Dirty. Синхронные baked и legacy сохраняют предыдущую геометрию до полной замены. Служебное уведомление повторяется отдельно после публикации. Переход между baked и физическим захватом сохраняет работу при отказе памяти в обоих направлениях. Устаревшая световая привязка сохраняет заявку при отказе проверки или постановки пересборки. Измерен дополнительный пик выделений при смене политики в четырёх контролируемых сценариях. Отмена светового обновления с сохранением работы и оба пути смены настроек удерживают заявку до появления записи в очереди ремонта света. Передача packed GPU при смене настроек удерживает слоты и резервы до допуска пересборки. Более новая CPU-задача сохраняет владение даже при той же ревизии. Готовые CPU-результаты и записи захвата сохраняются до передачи на пересборку при смене настроек и отмене. Уведомление после установки нового поля света повторяется по существующей заявке. Доставка уведомлений покрытия и готового света после публикации CPU- и packed-мешей переживает отказ. Дальше проверить уведомления границ, ожидания света, последующий ремонт и активные захваты. Затем свести владельцев и пиковые выделения по E11 и E12. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов.",
+  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Передача CPU- и packed-мешей из GeometryAwaitingLight сохраняет исходный результат после четырёх отказов. В управляемом полёте устранён перенос камеры опорой на существо, а ходьба сохраняет его. Принятая задача синхронного CPU-меша сохраняется до готовности результата при отказе выделения памяти. Первичный запрос физического синхронного меша удерживается при отказе до появления записи Dirty. Синхронные baked и legacy сохраняют предыдущую геометрию до полной замены. Служебное уведомление повторяется отдельно после публикации. Переход между baked и физическим захватом сохраняет работу при отказе памяти в обоих направлениях. Устаревшая световая привязка сохраняет заявку при отказе проверки или постановки пересборки. Измерен дополнительный пик выделений при смене политики в четырёх контролируемых сценариях. Отмена светового обновления с сохранением работы и оба пути смены настроек удерживают заявку до появления записи в очереди ремонта света. Передача packed GPU при смене настроек удерживает слоты и резервы до допуска пересборки. Более новая CPU-задача сохраняет владение даже при той же ревизии. Готовые CPU-результаты и записи захвата сохраняются до передачи на пересборку при смене настроек и отмене. Уведомление после установки нового поля света повторяется по существующей заявке. Доставка уведомлений покрытия и готового света после публикации CPU- и packed-мешей переживает отказ. Захват на главном потоке сохраняет заявку и возвращает резерв при отказе. Дальше проверить передачу снимка и резервов в CPU-сборщик, границы и последующий ремонт. Затем свести владельцев и пиковые выделения по E11 и E12. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json"
 }

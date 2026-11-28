@@ -1,0 +1,206 @@
+{
+  "build": {
+    "path": "build/desktop-msvc/s4-capture-allocation-fixed/provenance.json",
+    "sha256": "1a1b65a9062d2ce8425c1a82f908e9be69245435a50bfe18909d0add9feb6848"
+  },
+  "completed_packages": 23,
+  "date": "2026-11-29",
+  "executable_sha256": "9aca96d840c0b431b9d4da2232233f4312623564dcb608c20520f6abaae793ad",
+  "fixed": {
+    "controls": [
+      {
+        "allocation_prefixes": 2,
+        "path": "capture_and_store",
+        "requested_peak_bytes": 38775
+      },
+      {
+        "allocation_prefixes": 2,
+        "path": "prefetch",
+        "requested_peak_bytes": 38775
+      },
+      {
+        "allocation_prefixes": 2,
+        "path": "capture_for_scheduler",
+        "requested_peak_bytes": 38775
+      }
+    ],
+    "fixture": {
+      "path": "build/desktop-msvc/s4-capture-allocation-fixed/fixture.log",
+      "sha256": "12e6842c9c49e8cbd08048b5b19126b890b514d6526acb893240fbc6fd4b322e"
+    },
+    "saturated_replacement": {
+      "additional_heap_requests": 0,
+      "entries": 512,
+      "lru_evictions": 1,
+      "scope": "The replacement and predecessor are valid resident captures. A zero-allocation fixture reuses the oldest node under the hard entry limit."
+    },
+    "scope": "Ordinary allocations on the active main-thread capture paths with valid flat light inputs and an already charged peer capture. Normal scheduling publishes one current mesh without new Dirty ingress. Eviction releases both capture credits.",
+    "total_allocation_prefixes": 6
+  },
+  "fixed_commit": "d2bab5fb038b6904641d886e89f79a2b628247ea",
+  "native": {
+    "aggregate": "UNTESTED",
+    "artifacts": [
+      {
+        "path": "build/desktop-msvc/s4-capture-allocation-fixed/frontier/route.json",
+        "sha256": "1d3c12ed58a9fb03ccf95b5e4e5b0cbb4f316f502271af79c40e52e326cd3306"
+      },
+      {
+        "path": "build/desktop-msvc/s4-capture-allocation-fixed/frontier/scoped-profile.json",
+        "sha256": "c8fed69c8fb59409694a9278eb4698e90fc3274a585c52b840e1e0682208e8dc"
+      },
+      {
+        "path": "build/desktop-msvc/s4-capture-allocation-fixed/frontier/smoke-verdict.json",
+        "sha256": "cea680e15f84a7e6aed58844565ee7e228ccec85da1597ac14e2e57d304492d6"
+      },
+      {
+        "path": "build/desktop-msvc/s4-capture-allocation-fixed/frontier/desktop-normal-shutdown.json",
+        "sha256": "1dcd0a65bcd72c98ce1b77d09b7745619df15051bbd05ddabf2e94c58bf9a22b"
+      },
+      {
+        "path": "build/desktop-msvc/s4-capture-allocation-fixed/frontier/flight_sim_report.json",
+        "sha256": "9a93d0bd39c17aa3eeb5961e6ba0224d471d8a26fe6f555560575e9d04fc1f73"
+      },
+      {
+        "path": "build/desktop-msvc/s4-capture-allocation-fixed/frontier/diagnostic_bot.jsonl",
+        "sha256": "ed50eb5741777c82755f60cf71d3ba302dac35aa4fbad2901085024535cf5ccb"
+      },
+      {
+        "path": "build/desktop-msvc/s4-capture-allocation-fixed/frontier/ordered-route-path-evidence.json",
+        "sha256": "827da27f2d6a468c0fc9ebcfb0afabf6848ed2f8c3e1c227ff951d11a9b40373"
+      }
+    ],
+    "components": {
+      "build_provenance": "PASS",
+      "inspection": "PASS",
+      "normal_shutdown": "PASS",
+      "route": "PASS",
+      "route_path": "PASS",
+      "runtime": "PASS",
+      "startup": "PASS"
+    },
+    "config_restored_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "displacement_chunks": 19,
+    "position_assignments_after_start": 0,
+    "runner_exit": 2,
+    "scope": "Full frontier regression on the new executable.",
+    "verified_captures": 24,
+    "world_source": "World_261"
+  },
+  "negative_control": {
+    "allocation_exceptions_in_all_three_paths": true,
+    "artifact": {
+      "path": "build/desktop-msvc/s4-capture-allocation-baseline/fixture.log",
+      "sha256": "d8484121c20c65e4906bbb9d8efe5fa0542840b1b9dd395c0eb01186028876d4"
+    },
+    "command": [
+      "decor_mesh_integration_test.exe",
+      "--capture-allocation-baseline"
+    ],
+    "status": "ORIGINAL_CAPTURE_CREDIT_LEAK_AND_PREMATURE_CAPACITY_EVICTION"
+  },
+  "package_status": "OPEN",
+  "parallel_checkpoint": {
+    "branch": "codex/s6-independent-reference",
+    "commit": "dcdf77316f89c490406cf7d50a53e2a5f5887bdc",
+    "native_artifact": {
+      "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r12-fragment-count/scoped-water-fragment-count-r12.json",
+      "sha256": "fb5c90492043a826396c62f7db73a9f8fc9939a0dea4478e0d906bf4f1287549"
+    },
+    "profile_fix_offline": {
+      "commit": "479640fb3c79f0918eefd52b8afe2da2d562fced",
+      "native": "UNTESTED",
+      "python_tests_passed": 46,
+      "record": {
+        "path": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_FRAGMENT_COUNT_PRODUCER_2026_11_29.json",
+        "sha256": "6b6e1da3039ddaa101f0424957c8a9f355216a102479a0d0c55035c3bdc2fbc3"
+      }
+    },
+    "r13": {
+      "commit": "084e93e864cbbdb3a93a5e85b9c8433f7e0bf672",
+      "ledger": {
+        "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r13-fragment-count/native-count-ledger-r13.json",
+        "sha256": "a0e383b376abf1a5e6996bd05dfa82841610661f459412eb5ae56d956c17a396"
+      },
+      "native_artifact": {
+        "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r13-fragment-count/scoped-water-fragment-count-r13.json",
+        "sha256": "9cfed7b050fde62f60f25a2bdc27525d684a43590eeafb55f4c107ea5290ed23"
+      },
+      "record": {
+        "path": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_FRAGMENT_COUNT_R13_2026_11_29.json",
+        "sha256": "51db5dd627cb82da98a57f91efae4a25ffc7cf6de7fbf51b73ea0ba3f1184d2d"
+      },
+      "scope": "Both phases and all original submissions are recorded. The strict reducer fails because the raster guard rejects every query."
+    },
+    "record": {
+      "path": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_FRAGMENT_COUNT_R12_2026_11_29.json",
+      "sha256": "5fb37fb2199f9641d0f1a915261d618efc6af5b9af5c934fe15c5a883e5cb729"
+    },
+    "scope": "R12 preserves the route, opaque background and material gates. Fragment counts are UNTESTED in the GL 3.3 context."
+  },
+  "remaining": [
+    "Verify allocation rollback and previous-owner retention at the CPU worker admission boundary and optional capture-worker delivery.",
+    "Verify remaining publication boundary and follow-up repair paths. Compose source memory, overlapping owners and whole-process envelopes E11 and E12.",
+    "Complete the original native, backend, performance and visual acceptance matrix."
+  ],
+  "schema": "s4.02.q01.l3.capture-allocation.v1",
+  "selected_release_tests": {
+    "cpu": [
+      "position_assignment_audit_test",
+      "mesh_reconcile_snapshot_test",
+      "rider_carry_test",
+      "section_light_field_ownership_test",
+      "async_relight_lifecycle_test",
+      "mesh_worker_overflow_refusal_test",
+      "mesh_dirty_handoff_test",
+      "mesh_capture_policy_refusal_test",
+      "mesh_capture_allocation_refusal_test",
+      "published_light_refusal_test",
+      "published_light_cancel_refusal_test",
+      "published_light_notification_test",
+      "mesh_publication_notice_test",
+      "mesh_cpu_lifecycle_handoff_test",
+      "stale_mesh_dirty_handoff_test",
+      "catalog_publication_roots_test",
+      "catalog_mesh_queue_owners_test",
+      "allocator_owner_source_test",
+      "allocator_owner_census_test",
+      "movement_integration_test",
+      "completed_job_queue_test",
+      "fluid_chunk_io_test",
+      "normal_shutdown_test",
+      "capture_token_validation_test",
+      "decor_mesh_integration_test",
+      "relight_result_install_test",
+      "chunk_mesh_revision_test",
+      "terrain_mesh_dirty_seam_test",
+      "locomotion_state_derive_test",
+      "creature_movement_diag_test",
+      "capture_incremental_test",
+      "movement_chunk_boundary_test",
+      "mesh_schedule_retry_test"
+    ],
+    "gl": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test",
+      "gpu_packed_settings_handoff_driver_test",
+      "gpu_packed_publication_notice_driver_test"
+    ]
+  },
+  "selected_test_logs": {
+    "cpu": {
+      "path": "build/desktop-msvc/s4-capture-allocation-fixed/cpu-ctest.log",
+      "sha256": "ec2bed96f667b6602e9b56bd25fbad2606c88d85cd981f8f5f305dd335d5eaa1"
+    },
+    "gl": {
+      "path": "build/desktop-msvc/s4-capture-allocation-fixed/gl-ctest.log",
+      "sha256": "b0fcef991ab77768f5e733e1a3124c0b178ab65d2e0d73d8d348b32b3fef09a7"
+    }
+  },
+  "source_base_sha": "7e0312789",
+  "source_sha256": "bca3311c22199f1355dba7131c805770364173c01818ce7badcad92d5deaad65",
+  "status": "PASS",
+  "total_packages": 42,
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75"
+}
