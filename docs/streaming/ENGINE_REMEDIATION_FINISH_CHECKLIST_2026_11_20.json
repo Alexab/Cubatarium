@@ -212,7 +212,7 @@
       "done": "Каждый эффект проверен собственным эталоном; opaque depth не заменяет wet/transparent доказательства.",
       "parallel_checkpoint": {
         "branch": "codex/s6-independent-reference",
-        "commit": "1997b6967",
+        "commit": "1911817c3",
         "fixture_commit": "56c667036",
         "oracle_commit": "dfd6162d9",
         "evidence": "В отдельном рабочем дереве прошли 63 офлайн-проверки Python. Подготовлена сцена World_261 с двумя видимыми прозрачными слоями и третьим за непрозрачным полом. Проверены контрольные суммы секций, ресурс-пака и конфигурации.",
@@ -877,6 +877,67 @@
           "native_upward_receipts": 0,
           "native_upward_status": "UNTESTED",
           "original_above_two_fragment_model": "FAIL"
+        },
+        "surface_underwater_r16_checkpoint": {
+          "commit": "1911817c3",
+          "native_release": "214e1bfba374f0139f56e937a1b0f40bc133c41f",
+          "status": "PASS_SCOPED_NATIVE",
+          "scope": "Те же два треугольника верхней грани фактически участвуют в отрисовке снизу при выключенном отсечении граней. Проверены точные индексы, материал и состояние обоих проходов.",
+          "candidate_upward_paints": 614,
+          "verified_underwater_paints": 32,
+          "invalid_paints": 0,
+          "distribution": [
+            {
+              "behind_shell": [],
+              "shell_surface": [
+                15,
+                18
+              ],
+              "paints": 29
+            },
+            {
+              "behind_shell": [
+                15
+              ],
+              "shell_surface": [
+                18
+              ],
+              "paints": 2
+            },
+            {
+              "behind_shell": [
+                18
+              ],
+              "shell_surface": [
+                15
+              ],
+              "paints": 1
+            }
+          ],
+          "waypoints": 5,
+          "strict_pngs_verified": 57,
+          "native_relocations": 0,
+          "general_flight_smoke": "FAIL",
+          "original_above_two_fragment_model": "FAIL",
+          "full_above_admission": "UNTESTED",
+          "record": {
+            "path": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_UNDERWATER_TOP_R16_2026_11_29.json",
+            "sha256": "fe355f85b7771e516553dc4a4168af0ef2f2525904c7dd092724dea2a151f494"
+          },
+          "native_artifact": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r16-underwater-top/scoped-water-underwater-top-r16.json",
+            "sha256": "e0df44da7b7a4107c91f2cb897182b3dd42f56fcae1898de1682632c94612ad1"
+          },
+          "above_artifact": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r16-underwater-top/scoped-water-primitives-above-r16.json",
+            "sha256": "c0c8824aea93a4ce289d25c4b40b2da331c38161d5c4ea82dccf5698eedbf21e"
+          },
+          "open": {
+            "single_winding_production_and_replay": "UNTESTED",
+            "independent_final_surface_rgb": "UNTESTED",
+            "gpu_full_and_gles_parity": "UNTESTED",
+            "literal_wet_far": "UNTESTED"
+          }
         },
         "remaining": "Проверить итоговый RGB самой водной поверхности по независимому эталону. Подтвердить отправку для MDI и GPU Full, GLES, исходный wet_far и трёхмерную длину пути в воде. Повторить карман, переход и прямую отправку на общем Release-дереве после интеграции."
       }
