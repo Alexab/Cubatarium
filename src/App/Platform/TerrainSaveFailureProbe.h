@@ -5990,6 +5990,82 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
             "real world retains refused full relight and automatically installs AIR successor");
         require(test.TryAbandonTerrainForWorldReplace(), "retire idle relight retry world");
       });
+      if (flow_only) RunTerrainProbePhase([&] {
+        auto owner = std::make_unique<UWorld>(nullptr, nullptr);
+        auto &test = *owner;
+        test.SetSpawnPoint({-24, -40, -40});
+        test.ProceduralTemplate.MinHeight = -48;
+        test.ProceduralTemplate.MaxHeight = -1;
+        test.BlockWorld.SetVerticalProfile({-48, -1, -32});
+        test.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+        test.BlockWorld.SetFluidDefinitions(definitions.get());
+        test.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+        auto full = settings;
+        full.Lighting = LightingMode::Full;
+        test.SetRenderSettings(full);
+        for (int y : {-40, -24, -8})
+          test.BlockWorld.SetBlock({-24, y, -40}, 8);
+        const auto catalog = test.BlockRegistry->GetDefinitionsCatalogSnapshot();
+        const auto settled = [&](int cy) {
+          return test.BlockWorld.HasCompleteLightSamplingCalculation({-2, cy, -3}, catalog);
+        };
+        auto &credits = UPipelineAdmission::Get();
+        struct RestoreWorkLimit {
+          size_t cap;
+          ~RestoreWorkLimit() { UPipelineAdmission::Get().SetWorkSlotCap(cap); }
+        } restore{credits.ReadReservations().work_slot_limit};
+        credits.SetWorkSlotCap(0);
+        const auto first_id = test.NextAsyncRelightJobId;
+        size_t peak_retries = 0;
+        size_t peak_retry_bytes = 0;
+        bool never_computed = true;
+        for (int frame = 0; frame < 128; ++frame)
+        {
+          test.EnqueueAsyncTerrainColumnRelight(-24, -40, -48, -33, true, true,
+                                                false, false, "pressure_lower");
+          test.EnqueueAsyncTerrainColumnRelight(-24, -40, -48, -33, true, true,
+                                                false, false, "pressure_lower");
+          test.EnqueueAsyncTerrainColumnRelight(-24, -40, -16, -1, true, true,
+                                                true, true, "pressure_upper");
+          test.DrainAsyncRelightResults(1, false, false);
+          const auto builder = test.AsyncRelight->InspectStorage();
+          peak_retries = std::max(peak_retries, builder.retries + test.DeferredRelightRetries.Size());
+          peak_retry_bytes = std::max(peak_retry_bytes, builder.retry_storage.requested +
+                                                       test.DeferredRelightRetries.InspectStorage().requested);
+          never_computed &= test.AsyncRelight->GetQueuedJobCount() == 0 &&
+                            test.AsyncRelight->GetRunningJobCount() == 0 &&
+                            test.AsyncRelight->GetCompletedSize() == 0;
+        }
+        auto &proof = report["relight_repeated_pressure"];
+        proof = {{"frames", 128}, {"submissions", 384}, {"peak_retries", peak_retries},
+                 {"peak_retry_bytes", peak_retry_bytes},
+                 {"ids_issued", test.NextAsyncRelightJobId - first_id},
+                 {"never_computed", never_computed},
+                 {"remaining_blocked", test.DeferredRelightRetries.Size()}};
+        require(peak_retries == 2 && test.DeferredRelightRetries.Size() == 2 &&
+                    test.NextAsyncRelightJobId - first_id == 2 && never_computed,
+                "repeated pressure retains just two independent column requests without replay churn");
+
+        const auto publish_one = [&] {
+          credits.SetWorkSlotCap(1);
+          test.DrainAsyncRelightResults(1, false, false);
+          require(test.AsyncRelight->WaitIdleFor(std::chrono::seconds(5)),
+                  "released relight request completes");
+          credits.SetWorkSlotCap(0);
+          test.DrainAsyncRelightResults(1, false, false);
+        };
+        publish_one();
+        const bool lower_first = settled(-3) && !settled(-2) && !settled(-1) &&
+            test.DeferredRelightRetries.Size() == 1;
+        publish_one();
+        const bool upper_second = settled(-3) && !settled(-2) && settled(-1);
+        proof["lower_first"] = lower_first;
+        proof["upper_second"] = upper_second;
+        proof["remaining_retry"] = test.DeferredRelightRetries.Size();
+        require(lower_first && upper_second && !test.HasPendingAsyncRelightWork(),
+                "separate signed bands install in FIFO order without filling the gap");
+        require(test.TryAbandonTerrainForWorldReplace(), "retire repeated-pressure relight world");
+      });
       if(flow_only) RunTerrainProbePhase([&] {
         struct MetadataPopulator final : IUChunkPopulator {
           ChunkPopulateResult Populate(const ChunkPopulateRequest &request) override {

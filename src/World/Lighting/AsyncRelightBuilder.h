@@ -36,6 +36,11 @@ public:
   AsyncRelightEnqueueTimings EnqueueJob(const UBlockWorld &world,
                                         RelightJobSpec spec,
                                         const UBlockRegistry &registry);
+  /// A missing shared slot leaves the caller's deferred request in place.
+  /// Once a slot is acquired, the normal builder owns execution and retry.
+  bool SubmitDeferredJob(const UBlockWorld &world, const RelightJobSpec &request,
+                         uint64_t job_id, const UBlockRegistry &registry);
+  bool HasDeferredColumnRequest(const RelightJobSpec &request) const;
   std::vector<RelightComputeResult> DrainCompleted(int max_per_frame);
   template<class Inspector> void InspectCompletedCatalogRoots(Inspector &out) const
   {Completed.InspectValues([&](const auto &result){out.RelightResult(result);});}
@@ -102,6 +107,8 @@ public:
 private:
   friend struct AsyncRelightLifecycleTestAccess;
   struct WorkSlot;
+  AsyncRelightEnqueueTimings EnqueueWithSlot(const UBlockWorld &world,
+      RelightJobSpec spec, const UBlockRegistry &registry, std::shared_ptr<WorkSlot> work_slot);
   void RegisterJob(RelightJobSpec spec, uint64_t submit_epoch, int64_t submitted_ms);
   void PublishResult(RelightComputeResult &&result);
   // InFlightMutex protects both accepted and overflow retry nodes.

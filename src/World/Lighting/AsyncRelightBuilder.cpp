@@ -69,11 +69,25 @@ std::vector<RelightJobSpec> TakeRetrySpecs(std::list<RelightJobSpec> &source)
 struct UAsyncRelightBuilder::WorkSlot
 {
   explicit WorkSlot(UAsyncRelightBuilder &owner) : Owner(owner) {}
+  static std::shared_ptr<WorkSlot> TryAcquire(UAsyncRelightBuilder &owner)
+  {
+    auto &admission = UPipelineAdmission::Get();
+    if (!admission.TryAcquireWorkSlot())
+      return {};
+    try
+    {
+      return std::make_shared<WorkSlot>(owner);
+    }
+    catch (...)
+    {
+      admission.ReleaseWorkSlot();
+      throw;
+    }
+  }
   ~WorkSlot()
   {
     ReleaseCapture();
-    if (held)
-      UPipelineAdmission::Get().ReleaseWorkSlot();
+    UPipelineAdmission::Get().ReleaseWorkSlot();
   }
 
   void RetainCapture(UChunkRelightSnapshot &&capture)
@@ -156,7 +170,6 @@ struct UAsyncRelightBuilder::WorkSlot
   }
 
   UAsyncRelightBuilder &Owner;
-  bool held{UPipelineAdmission::Get().TryAcquireWorkSlot()};
   std::optional<UChunkRelightSnapshot> snapshot;
   NameStorageEnvelope backing;
 };
@@ -179,8 +192,8 @@ void UAsyncRelightBuilder::Enqueue(UChunkRelightSnapshot snapshot,
   const uint64_t job_id = snapshot.GetJobId() > 0
                               ? snapshot.GetJobId()
                               : NextJobId.fetch_add(1, std::memory_order_relaxed);
-  auto work_slot = std::make_shared<WorkSlot>(*this);
-  if (!work_slot->held)
+  auto work_slot = WorkSlot::TryAcquire(*this);
+  if (!work_slot)
   {
     auto retry = snapshot.GetJobSpec();
     retry.job_id = job_id;
@@ -220,6 +233,41 @@ AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueJob(
     const UBlockWorld &world, RelightJobSpec spec,
     const UBlockRegistry &registry)
 {
+  auto work_slot = WorkSlot::TryAcquire(*this);
+  if (work_slot)
+    return EnqueueWithSlot(world, std::move(spec), registry, std::move(work_slot));
+
+  if (!spec.job_id)
+    spec.job_id = NextJobId.fetch_add(1, std::memory_order_relaxed);
+  std::lock_guard<std::mutex> lock(DiscardedSourcesMutex);
+  DiscardedJobs.push_back(std::move(spec));
+  return {};
+}
+
+bool UAsyncRelightBuilder::SubmitDeferredJob(const UBlockWorld &world,
+    const RelightJobSpec &request, uint64_t job_id, const UBlockRegistry &registry)
+{
+  auto work_slot = WorkSlot::TryAcquire(*this);
+  if (!work_slot)
+    return false;
+  auto spec = request;
+  spec.job_id = job_id;
+  EnqueueWithSlot(world, std::move(spec), registry, std::move(work_slot));
+  return true;
+}
+
+bool UAsyncRelightBuilder::HasDeferredColumnRequest(const RelightJobSpec &request) const
+{
+  std::lock_guard<std::mutex> lock(InFlightMutex);
+  std::lock_guard<std::mutex> discarded_lock(DiscardedSourcesMutex);
+  return ContainsColumnRelightRequest(DiscardedJobs, request) ||
+         ContainsColumnRelightRequest(OverflowJobs, request);
+}
+
+AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueWithSlot(
+    const UBlockWorld &world, RelightJobSpec spec, const UBlockRegistry &registry,
+    std::shared_ptr<WorkSlot> work_slot)
+{
   AsyncRelightEnqueueTimings timings;
   const bool audit_relight =
       IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT");
@@ -229,16 +277,6 @@ AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueJob(
       spec.job_id > 0 ? spec.job_id
                       : NextJobId.fetch_add(1, std::memory_order_relaxed);
   spec.job_id = job_id;
-
-  // Refuse compute before allocating its captured payload. The normal World
-  // discarded-job consumer retains/replays the complete request specification.
-  auto work_slot = std::make_shared<WorkSlot>(*this);
-  if (!work_slot->held)
-  {
-    std::lock_guard<std::mutex> lock(DiscardedSourcesMutex);
-    DiscardedJobs.push_back(std::move(spec));
-    return timings;
-  }
 
   auto snapshot = [&] {
     const auto lock_wait_started = std::chrono::steady_clock::now();

@@ -699,6 +699,93 @@ bool TestPipelineStorageCheckpoint()
             << " work_slots=" << work_slots << '\n';
   return exact;
 }
+
+bool TestDeferredRelightPressure()
+{
+  using namespace cutum;
+  using namespace std::chrono_literals;
+  auto definitions = std::make_shared<UBlockDefinitionStorage>();
+  UBlockRegistry registry(nullptr, definitions);
+  UBlockWorld world;
+  world.SetVerticalProfile({-48, -1, -32});
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  UAsyncRelightBuilder builder(1);
+  RelightRetryQueue deferred;
+  RelightJobSpec spec;
+  spec.job_id = 9901;
+  spec.block_positions = {{-24, -40, -40}};
+  spec.min_world_y = -48;
+  spec.max_world_y = -33;
+  spec.column_center_only = true;
+  spec.known_air_output_sections = {{-2, -3, -3}};
+  spec.finalize_pending_gate = false;
+  auto &admission = UPipelineAdmission::Get();
+  struct RestoreLimit {
+    size_t cap;
+    ~RestoreLimit() { UPipelineAdmission::Get().SetWorkSlotCap(cap); }
+  } restore{admission.ReadReservations().work_slot_limit};
+  admission.SetWorkSlotCap(0);
+  builder.EnqueueJob(world, spec, registry);
+
+  auto same = spec;
+  same.job_id = 9902;
+  const bool builder_owns = builder.HasDeferredColumnRequest(same);
+  builder.TransferDiscardedJobs(deferred);
+  const bool world_owns = deferred.ContainsColumnRequest(same);
+  bool distinguishes = true;
+  for (int variant = 0; variant < 5; ++variant)
+  {
+    auto other = same;
+    switch (variant)
+    {
+      case 0: other.min_world_y += CHUNK_SIZE; other.max_world_y += CHUNK_SIZE; break;
+      case 1: other.include_block_light = false; break;
+      case 2: other.finalize_pending_gate = true; break;
+      case 3: other.light_sample_output_sections = {{-2, -1, -3}}; break;
+      case 4: other.visible_draw_gate_repair = true; break;
+    }
+    distinguishes &= !deferred.ContainsColumnRequest(other);
+  }
+
+  const auto initial = deferred.InspectStorage();
+  size_t calls = 0;
+  const auto attempt = [&](const RelightJobSpec &request) {
+    ++calls;
+    return builder.SubmitDeferredJob(world, request, same.job_id, registry);
+  };
+  observation::Counts blocked;
+  {
+    observation::Scope fail(0);
+    deferred.Drain(16, attempt);
+    blocked = observation::Snapshot();
+  }
+  const bool still_owned = calls == 1 && deferred.Size() == 1 &&
+      deferred.InspectStorage().requested == initial.requested &&
+      !builder.HasPendingWork() && admission.WorkSlotsInUse() == 0;
+  admission.SetWorkSlotCap(1);
+  bool allocation_refused = false;
+  {
+    observation::Scope fail(0);
+    try { deferred.Drain(1, attempt); }
+    catch (const std::bad_alloc &) { allocation_refused = true; }
+  }
+  const bool slot_returned = allocation_refused && deferred.Size() == 1 &&
+      admission.WorkSlotsInUse() == 0 && !builder.HasPendingWork();
+  deferred.Drain(1, attempt);
+  const bool idle = builder.WaitIdleFor(5s);
+  const auto returned = builder.DrainCompleted(1);
+  const bool delivered = idle && returned.size() == 1 &&
+      SameRequest(returned.front().retry_spec, same) && returned.front().chunks.size() == 1 &&
+      deferred.Empty() && !builder.HasPendingWork() && admission.WorkSlotsInUse() == 0;
+  const bool exact = builder_owns && world_owns && distinguishes && still_owned &&
+      blocked.attempts == 0 && slot_returned && delivered;
+  std::cout << "relight_retry_pressure exact=" << exact << " builder_owned=" << builder_owns
+            << " world_owned=" << world_owns << " shape_distinct=" << distinguishes
+            << " blocked_allocations=" << blocked.attempts
+            << " original_retained=" << still_owned << " refunded=" << slot_returned
+            << " delivered=" << delivered << " attempts=" << calls << '\n';
+  return exact;
+}
 }
 
 #include "Test/CatalogRelightQueueOwners.h"
@@ -710,6 +797,8 @@ int main(int argc,char **argv)
   // Environment flags are process-constant and cached on first use.
   if (argc == 2 && std::string_view(argv[1]) == "--capture-domain")
     return TestCaptureDomain() ? 0 : 1;
+  if (argc == 2 && std::string_view(argv[1]) == "--retry-pressure")
+    return TestDeferredRelightPressure() ? 0 : 1;
   if (argc == 2 && std::string_view(argv[1]) == "--compute-storage")
   {
     const bool cpu = TestComputeStorage(false);

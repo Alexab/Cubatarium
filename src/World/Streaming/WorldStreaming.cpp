@@ -7923,6 +7923,8 @@ void UWorldStreaming::UpdateStreaming(
         << " relight_capture_peak_count=" << relight.capture_peak_count
         << " relight_capture_peak_bytes=" << relight.capture_peak_bytes
         << " relight_completed_count=" << relight.completed
+        << " relight_completed_limit=" << world.GetRelightCompletedCapacity()
+        << " relight_result_slot_bytes=" << sizeof(RelightComputeResult)
         << " relight_completed_slots_bytes=" << relight.completed_slots.requested
         << " relight_completed_backing_bytes=" << relight.completed_backing.requested
         << " relight_builder_retry_count=" << relight.retries

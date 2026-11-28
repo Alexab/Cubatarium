@@ -9498,13 +9498,16 @@ void UWorld::EnqueueAsyncTerrainColumnRelight(
   spec.include_skylight = include_skylight;
   spec.include_block_light = include_block_light;
   spec.frontier_iterations = kRelightFrontierIterationsColumn;
-  spec.job_id = ++NextAsyncRelightJobId;
-  AsyncRelightColumnsInFlight[col] = spec.job_id;
   spec.finalize_pending_gate = finalize_pending_gate;
   spec.visible_draw_gate_repair = visible_draw_gate_repair;
   spec.column_center_only = true;
   spec.known_air_output_sections = std::move(air_outputs);
   spec.light_sample_output_sections = std::move(sample_outputs);
+  if (DeferredRelightRetries.ContainsColumnRequest(spec) ||
+      AsyncRelight->HasDeferredColumnRequest(spec))
+    return;
+  spec.job_id = ++NextAsyncRelightJobId;
+  AsyncRelightColumnsInFlight[col] = spec.job_id;
   if (IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
   {
     std::string sample_ys = "[";
@@ -9724,10 +9727,10 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
         static_cast<size_t>(std::max(0, std::min(max_per_frame, free_slots))),
         [&](const RelightJobSpec &original)
         {
-          auto retry = original;
-          const auto job_id = ++NextAsyncRelightJobId;
-          retry.job_id = job_id;
-          AsyncRelight->EnqueueJob(BlockWorld, std::move(retry), *BlockRegistry);
+          const auto job_id = NextAsyncRelightJobId + 1;
+          if (!AsyncRelight->SubmitDeferredJob(BlockWorld, original, job_id, *BlockRegistry))
+            return false;
+          NextAsyncRelightJobId = job_id;
           if (original.column_center_only && !original.block_positions.empty())
           {
             const auto center = UChunkManager::WorldToChunk(original.block_positions.front());
