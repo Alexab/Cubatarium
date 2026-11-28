@@ -860,38 +860,25 @@ void UChunkMeshCache::CancelAsyncInFlightKeepDirty()
 void UChunkMeshCache::CancelAsyncInFlightKeepDirty(
     glm::ivec3 focus_ground_chunk, int keep_horiz_lease)
 {
-  std::vector<glm::ivec3> field_cancelled;
-  for (const auto &[coord, ticket] : PublishedLightRefreshPending_)
-    if (keep_horiz_lease < 0 ||
-        std::max(std::abs(coord.x - focus_ground_chunk.x),
-                 std::abs(coord.z - focus_ground_chunk.z)) > keep_horiz_lease)
-      field_cancelled.push_back(coord);
-  for (const auto &coord : field_cancelled)
+  const auto outside_lease = [&](glm::ivec3 coord)
   {
-    DropPublishedLightRefresh(coord);
-    PendingStaleLightRemeshes_.insert(coord);
+    return keep_horiz_lease < 0 ||
+           std::max(std::abs(coord.x - focus_ground_chunk.x),
+                    std::abs(coord.z - focus_ground_chunk.z)) > keep_horiz_lease;
+  };
+  for (auto it = PublishedLightRefreshPending_.begin(); it != PublishedLightRefreshPending_.end();)
+  {
+    const auto coord = (it++)->first;
+    if (outside_lease(coord))
+      RetirePublishedLightRefreshToStaleLight(coord);
   }
   // Dirty is removed at schedule time — re-queue Active coords before drop so
   // "KeepDirty" is real (otherwise cancel orphans remesh debt).
   // Underfeet lease: keep Active tracking for horiz≤keep (no MarkDirty storm).
-  std::vector<std::pair<glm::ivec3, uint64_t>> keep_active;
-  if (keep_horiz_lease >= 0)
-  {
-    keep_active.reserve(8);
-  }
   for (const auto &entry : ActiveMeshSourceRevision)
   {
-    if (keep_horiz_lease >= 0)
-    {
-      const int horiz =
-          std::max(std::abs(entry.first.x - focus_ground_chunk.x),
-                   std::abs(entry.first.z - focus_ground_chunk.z));
-      if (horiz <= keep_horiz_lease)
-      {
-        keep_active.push_back(entry);
-        continue;
-      }
-    }
+    if (!outside_lease(entry.first))
+      continue;
     // KeepDirty returns accepted work to its executable queue. A drawable
     // predecessor cannot settle the cancelled request, and request revisions
     // cannot be ordered against geometry-input publication revisions.
@@ -937,12 +924,9 @@ void UChunkMeshCache::CancelAsyncInFlightKeepDirty(
         return true;
       }), ReturnedMeshResults_.end());
   CancelPendingGpuOutsideLease(focus_ground_chunk, keep_horiz_lease);
-  ActiveMeshSourceRevision.clear();
+  for (auto it = ActiveMeshSourceRevision.begin(); it != ActiveMeshSourceRevision.end();)
+    it = outside_lease(it->first) ? ActiveMeshSourceRevision.erase(it) : std::next(it);
   RemeshAfterApply.clear();
-  for (const auto &entry : keep_active)
-  {
-    ActiveMeshSourceRevision.insert(entry);
-  }
 }
 
 void UChunkMeshCache::CancelInFlightOutsideHorizontalRadius(
@@ -1017,9 +1001,7 @@ void UChunkMeshCache::CancelInFlightOutsideHorizontalRadius(
   }
   for (const glm::ivec3 &coord : outside)
   {
-    if (PublishedLightRefreshPending_.count(coord))
-      PendingStaleLightRemeshes_.insert(coord);
-    DropPublishedLightRefresh(coord);
+    RetirePublishedLightRefreshToStaleLight(coord);
     DropGeometryAwaitingLight(coord);
     if (SynchronousMeshDelivery_ && SynchronousMeshDelivery_->coord == coord)
       Dirty.MarkDirtyPriority(coord);
@@ -3461,6 +3443,10 @@ bool UChunkMeshCache::QueuePublishedLightRefresh(
     const std::shared_ptr<const BlockDefinitionCatalog> &catalog)
 try
 {
+  if (const auto pending = PublishedLightRefreshPending_.find(coord);
+      pending != PublishedLightRefreshPending_.end() &&
+      pending->second.retire_to_stale_light)
+    return false;
   if (!CanRefreshPublishedLight(world, coord, catalog))
   {
     DropPublishedLightRefresh(coord);
@@ -3531,7 +3517,7 @@ try
     {
       PublishedLightRefreshPending_.emplace(
           coord, PublishedLightRefreshTicket{
-                     epoch, mesh.PublishCount, NextPublishedLightRefreshTicket_ + 1, position});
+                     epoch, mesh.PublishCount, false, NextPublishedLightRefreshTicket_ + 1, position});
     }
     catch (...)
     {
@@ -3543,7 +3529,7 @@ try
   {
     const auto position = pending->second.position;
     queue.splice(queue.end(), queue, position);
-    pending->second = {epoch, mesh.PublishCount, NextPublishedLightRefreshTicket_ + 1, position};
+    pending->second = {epoch, mesh.PublishCount, false, NextPublishedLightRefreshTicket_ + 1, position};
   }
   ++NextPublishedLightRefreshTicket_;
   retire_repair_hints();
@@ -3578,11 +3564,32 @@ void UChunkMeshCache::DropPublishedLightRefresh(glm::ivec3 coord)
   PublishedLightRefreshPending_.erase(pending);
 }
 
+void UChunkMeshCache::RetirePublishedLightRefreshToStaleLight(glm::ivec3 coord)
+{
+  const auto pending = PublishedLightRefreshPending_.find(coord);
+  if (pending == PublishedLightRefreshPending_.end())
+    return;
+  pending->second.retire_to_stale_light = true;
+  try
+  {
+    PendingStaleLightRemeshes_.insert(coord);
+  }
+  catch (const std::bad_alloc &)
+  {
+    // The existing node retains both the cancellation and its successor.
+    return;
+  }
+  DropPublishedLightRefresh(coord);
+}
+
 void UChunkMeshCache::ClearPublishedLightRefresh(bool keep_debt)
 {
   if (keep_debt)
-    for (const auto &[coord, ticket] : PublishedLightRefreshPending_)
-      PendingStaleLightRemeshes_.insert(coord);
+  {
+    for (auto it = PublishedLightRefreshPending_.begin(); it != PublishedLightRefreshPending_.end();)
+      RetirePublishedLightRefreshToStaleLight((it++)->first);
+    return;
+  }
   PublishedLightRefreshPending_.clear();
   PublishedLightRefreshQueue_.clear();
 }
@@ -3650,6 +3657,15 @@ int UChunkMeshCache::DrainPublishedLightRefresh(const UBlockWorld &world,
       DropPublishedLightRefresh(coord);
       continue;
     }
+    if (ticket.retire_to_stale_light)
+    {
+      if (ticket.world_epoch == CaptureStore.WorldEpoch() &&
+          world.GetChunkManager().HasChunk(coord))
+        RetirePublishedLightRefreshToStaleLight(coord);
+      else
+        DropPublishedLightRefresh(coord);
+      continue;
+    }
     const auto catalog = registry.GetDefinitionsCatalogSnapshot();
     if (ticket.world_epoch != CaptureStore.WorldEpoch() ||
         !CanRefreshPublishedLight(world, coord, catalog))
@@ -3688,7 +3704,8 @@ int UChunkMeshCache::DrainPublishedLightRefresh(const UBlockWorld &world,
     const auto current = GreedyCache.find(coord);
     const auto pending = PublishedLightRefreshPending_.find(coord);
     if (pending == PublishedLightRefreshPending_.end() ||
-        pending->second.sequence != ticket.sequence)
+        pending->second.sequence != ticket.sequence ||
+        pending->second.retire_to_stale_light)
       continue;
     if (current == GreedyCache.end() ||
         current->second.PublishCount != ticket.publication_count)

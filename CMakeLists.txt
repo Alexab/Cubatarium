@@ -2628,6 +2628,10 @@ add_test(NAME published_light_refusal_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --published-light-refusal)
 set_tests_properties(published_light_refusal_test PROPERTIES
     LABELS "integration;streaming;memory" TIMEOUT 60)
+add_test(NAME published_light_cancel_refusal_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --published-light-cancel-refusal)
+set_tests_properties(published_light_cancel_refusal_test PROPERTIES
+    LABELS "integration;streaming;memory" TIMEOUT 60)
 add_test(NAME stale_mesh_dirty_handoff_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --stale-mesh-dirty-handoff)
 set_tests_properties(stale_mesh_dirty_handoff_test PROPERTIES LABELS "integration;streaming;memory" TIMEOUT 30)

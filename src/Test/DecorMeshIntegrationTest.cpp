@@ -6147,6 +6147,16 @@ static void TestNeighborBoundaryGeometryInputs(
       }
 }
 
+enum class PublishedLightRetirement
+{
+  None,
+  CancelAll,
+  OutsideLease,
+  RemoveBinding,
+  FlatSettings,
+  FromRefreshCallback,
+};
+
 struct PublishedLightRefusalProbe
 {
   size_t cutoff;
@@ -6154,6 +6164,7 @@ struct PublishedLightRefusalProbe
   bool baseline{false};
   bool evict{false};
   bool admission{false};
+  PublishedLightRetirement retirement{PublishedLightRetirement::None};
 };
 
 static size_t TestPublishedLightRefreshLifecycle(
@@ -6304,6 +6315,108 @@ static size_t TestPublishedLightRefreshLifecycle(
              "unready field update owns work without capturing or rebuilding "
              "geometry");
       calculate();
+      if (probe && probe->retirement != PublishedLightRetirement::None)
+      {
+        const auto mode = probe->retirement;
+        const auto retire = [&]()
+        {
+          switch (mode)
+          {
+          case PublishedLightRetirement::CancelAll:
+          case PublishedLightRetirement::FromRefreshCallback:
+            cache.CancelAsyncInFlightKeepDirty();
+            break;
+          case PublishedLightRetirement::OutsideLease:
+            cache.CancelAsyncInFlightKeepDirty({2, 0, 0}, 1);
+            break;
+          case PublishedLightRetirement::RemoveBinding:
+            cache.SetPrepareRenderLightFn({});
+            break;
+          case PublishedLightRetirement::FlatSettings:
+            settings.Lighting = LightingMode::Flat;
+            cache.SetRenderSettings(settings);
+            break;
+          case PublishedLightRetirement::None:
+            break;
+          }
+        };
+        if (mode == PublishedLightRetirement::OutsideLease)
+        {
+          observation::Counts inside;
+          {
+            const observation::Scope allocation(0);
+            cache.CancelAsyncInFlightKeepDirty(root, 0);
+            inside = observation::Snapshot();
+          }
+          Expect(inside.attempts == 0 && cache.IsPublishedLightRefreshPending(root),
+                 "keep-dirty cancellation does not touch the protected refresh");
+        }
+        bool threw = false;
+        observation::Counts counts;
+        std::optional<observation::Scope> allocation;
+        if (mode == PublishedLightRetirement::FromRefreshCallback)
+          binding->on_refresh = [&]()
+          {
+            allocation.emplace(probe->cutoff);
+            retire();
+          };
+        else
+          allocation.emplace(probe->cutoff);
+        try
+        {
+          if (mode == PublishedLightRetirement::FromRefreshCallback)
+            cache.ConsumeGpuApplyBacklog(world, registry, 1, 0, 0);
+          else
+            retire();
+        }
+        catch (const std::bad_alloc &)
+        {
+          threw = true;
+        }
+        counts = observation::Snapshot();
+        Expect(allocation.has_value(), "the retirement control reached its allocation window");
+        allocation.reset();
+        binding->on_refresh = {};
+        if (probe->baseline)
+        {
+          Expect(threw && counts.refusals > 0 && !cache.IsPublishedLightRefreshPending(root) &&
+                     !cache.HasPendingStaleLightRemesh(root) && !cache.IsChunkMeshDirty(root),
+                 "original cancellation drops the refresh before its successor allocation");
+          std::cout << "published_light_cancel_original refresh_lost=1 stale_debt_missing=1\n";
+          return counts.attempts;
+        }
+        const bool refused = probe->cutoff != SIZE_MAX;
+        Expect(!threw && (counts.refusals > 0) == refused &&
+                   cache.GetPublishedLightRefreshCount() == 0 &&
+                   cache.GetMeshedLightRevision(root) == old_light && cache.GetPublishCount(root) == published,
+               "retirement does not publish the old queued field");
+        if (refused)
+        {
+          Expect(cache.IsPublishedLightRefreshPending(root) &&
+                     !cache.HasPendingStaleLightRemesh(root) &&
+                     !cache.RequestPublishedLightRefresh(world, registry, root) &&
+                     cache.GetPublishedLightRefreshPendingCount() == 1,
+                 "a refused retirement keeps its one request and cannot be replaced by a fresh hint");
+          if (probe->evict)
+          {
+            cache.RemoveChunk(root);
+            cache.ConsumeGpuApplyBacklog(world, registry, 1, 0, 0);
+            Expect(!cache.HasPendingDirty() && !cache.HasPendingStaleLightRemesh(root),
+                   "eviction retires the deferred handoff without recreating work");
+            return counts.attempts;
+          }
+          cache.ConsumeGpuApplyBacklog(world, registry, 1, 0, 0);
+        }
+        Expect(!cache.IsPublishedLightRefreshPending(root) && cache.HasPendingStaleLightRemesh(root) &&
+                   cache.GetStaleLightRemeshBacklogN() == 1 && cache.GetPublishedLightRefreshCount() == 0,
+               "normal drain transfers precisely one repair without republishing a cancelled field");
+        cache.RemoveChunk(root);
+        Expect(!cache.HasPendingStaleLightRemesh(root), "eviction also retires the admitted repair");
+        if (!refused)
+          std::cout << "published_light_cancel mode=" << static_cast<int>(mode)
+                    << " attempts=" << counts.attempts << " requested_peak=" << counts.peak << '\n';
+        return counts.attempts;
+      }
       if (probe)
       {
         const auto change_geometry = [&]() { world.SetBlock({13, 8, 14}, kStone); };
@@ -10933,6 +11046,35 @@ int main(int argc, char **argv)
       MakeDefinitions();
   cutum::UBlockRegistry registry(nullptr, definitions);
 
+  if (argc == 2 && std::string_view(argv[1]) == "--published-light-cancel-baseline")
+  {
+    PublishedLightRefusalProbe probe{1, false, true};
+    probe.retirement = PublishedLightRetirement::CancelAll;
+    TestPublishedLightRefreshLifecycle(registry, definitions.get(), probe);
+    return 0;
+  }
+  if (argc == 2 && std::string_view(argv[1]) == "--published-light-cancel-refusal")
+  {
+    const auto exercise = [&](size_t cutoff, PublishedLightRetirement mode, bool evict = false)
+    {
+      PublishedLightRefusalProbe probe{cutoff, false};
+      probe.retirement = mode;
+      probe.evict = evict;
+      return TestPublishedLightRefreshLifecycle(registry, definitions.get(), probe);
+    };
+    for (const auto mode : {PublishedLightRetirement::CancelAll,
+                            PublishedLightRetirement::OutsideLease,
+                            PublishedLightRetirement::RemoveBinding,
+                            PublishedLightRetirement::FlatSettings,
+                            PublishedLightRetirement::FromRefreshCallback})
+    {
+      const auto attempts = exercise(SIZE_MAX, mode);
+      for (size_t cutoff = 0; cutoff < attempts; ++cutoff)
+        exercise(cutoff, mode);
+    }
+    exercise(0, PublishedLightRetirement::CancelAll, true);
+    return 0;
+  }
   if (argc == 2 && std::string_view(argv[1]) == "--published-light-refusal-baseline")
   {
     TestPublishedLightRefreshLifecycle(registry, definitions.get(), PublishedLightRefusalProbe{0, false, true});

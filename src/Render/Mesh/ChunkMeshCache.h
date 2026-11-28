@@ -1494,6 +1494,7 @@ private:
   bool QueuePublishedLightHint(glm::ivec3 coord);
   bool HasInflightGeometryBuild(glm::ivec3 coord) const;
   void DropPublishedLightRefresh(glm::ivec3 coord);
+  void RetirePublishedLightRefreshToStaleLight(glm::ivec3 coord);
   void ClearPublishedLightRefresh(bool keep_debt);
   int DrainPublishedLightRefresh(const UBlockWorld &world,
                                  UBlockRegistry &registry, int max_count);
@@ -2011,6 +2012,7 @@ private:
   {
     uint64_t world_epoch{0};
     uint32_t publication_count{0};
+    bool retire_to_stale_light{false};
     uint64_t sequence{0};
     std::list<glm::ivec3>::iterator position;
   };
