@@ -158,17 +158,13 @@ void UGpuMeshSlotAllocator::BindCommittedSlot(glm::ivec3 chunk_coord,
   }
   if (!Slots[static_cast<size_t>(slot_index)].allocated)
     return;
-  auto it = ChunkToSlot.find(chunk_coord);
-  if (it != ChunkToSlot.end())
+  // Reserve a new directory entry before marking the candidate live. For a
+  // replacement reuse the predecessor's directory node without allocating.
+  const auto [it, inserted] = ChunkToSlot.try_emplace(chunk_coord, slot_index);
+  if (!inserted && it->second != slot_index)
   {
-    if (it->second == slot_index)
-    {
-      Slots[static_cast<size_t>(slot_index)].ChunkCoord = chunk_coord;
-      Slots[static_cast<size_t>(slot_index)].still_live_draw = true;
-      return;
-    }
     const int old_idx = it->second;
-    ChunkToSlot.erase(it);
+    it->second = slot_index;
     Slots[static_cast<size_t>(old_idx)].still_live_draw = false;
     // A28: immediate free after unbind (defer API kept for staging rejects).
     FreeSlotByIndex(old_idx);
@@ -176,7 +172,6 @@ void UGpuMeshSlotAllocator::BindCommittedSlot(glm::ivec3 chunk_coord,
   GpuMeshSlot &slot = Slots[static_cast<size_t>(slot_index)];
   slot.ChunkCoord = chunk_coord;
   slot.still_live_draw = true;
-  ChunkToSlot[chunk_coord] = slot_index;
 }
 
 void UGpuMeshSlotAllocator::FreeSlot(glm::ivec3 chunk_coord)

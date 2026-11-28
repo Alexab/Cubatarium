@@ -7331,6 +7331,139 @@ static void TestGpuCapturePolicyTransitions(
   }
 }
 
+static void TestPackedDeliveryAllocationRefusal(
+    cutum::UBlockRegistry &registry,
+    const cutum::UBlockDefinitionStorage *definitions)
+{
+  using namespace cutum;
+  const glm::ivec3 coord(-2, 0, 1);
+  for (int mode = 0; mode != 3; ++mode)
+  {
+    const bool evict = mode == 1;
+    const bool stale = mode == 2;
+    auto &admission = UPipelineAdmission::Get();
+    const auto initial_gpu = admission.GpuPendingBytes();
+    const auto initial_result = admission.ResultPendingBytes();
+    UBlockWorld world;
+    world.SetFluidDefinitions(definitions);
+    world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+    world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(4), kStone);
+    DeferredTestMesher backend;
+    UChunkMeshCache cache;
+    auto settings = MakeFrustumMeshSettings();
+    settings.AsyncMeshing = true;
+    settings.GpuPackedMeshing = true;
+    settings.FrustumCulling = false;
+    cache.SetRenderSettings(settings);
+    cache.SetMesherBackend(&backend);
+    cache.SetMeshRebuildFocus(coord, 4, 1);
+    ChunkMeshCaptureAdmissionTestAccess::InitPacked(cache);
+    bool refuse = true;
+    int binding_visits = 0;
+    cache.SetPrepareRenderLightFn(
+        [&](uint64_t epoch, const SectionGeometryRenderInputs &geometry,
+            const SectionRenderLightSnapshot &light)
+            -> std::shared_ptr<SectionRenderLightBinding>
+        {
+          ++binding_visits;
+          if (refuse)
+          {
+            const std::lock_guard lock(observation::StateMutex);
+            observation::State.fail_after = observation::State.attempts;
+            return {};
+          }
+          return std::make_shared<TestRenderLightBinding>(epoch, geometry, light);
+        });
+    cache.MarkDirtyPriority(coord);
+    RelightJobSpec spec;
+    spec.min_world_y = world.GetVerticalProfile().MinY;
+    spec.max_world_y = world.GetVerticalProfile().MaxY;
+    const auto field = UChunkRelightSnapshot::CaptureSections(world, spec, {coord}).Compute(registry);
+    Expect(field.inputs_complete && field.chunks.size() == 1,
+           "packed delivery computes the actual field");
+    world.GetChunkManager().ReplaceComputedSectionLightVolume(
+        coord, *field.chunks[0].padded_light, true, true);
+    Expect(world.RecordLightCalculation(field, registry.GetDefinitionsCatalogSnapshot()) == 1,
+           "packed delivery installs the current field certificate");
+    const auto *chunk = world.GetChunkManager().GetChunk(coord);
+    const auto revision = cache.GetChunkMeshRevision(coord);
+    const auto epoch = cache.GetCaptureStore().WorldEpoch();
+    auto &demand = cache.GetRenderDemandStore();
+    demand.NoteDemand(coord, revision, chunk->GetLightFieldRevision(), 0, 1, epoch, chunk->GetIncarnation());
+    demand.NoteLightCalculationSettled(coord, epoch, chunk->GetIncarnation(),
+                                       chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
+    Expect(ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(cache, world, coord, revision).has_value() &&
+               cache.RebuildDirtyChunksWithStats(world, registry, 0, 1, false, 0).Scheduled == 1 &&
+               cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)),
+           "packed delivery starts with an actual accepted worker job");
+    cache.DrainAsyncMeshResults(world, registry, 8);
+    const auto held_gpu = admission.GpuPendingBytes();
+    const auto held_result = admission.ResultPendingBytes();
+    Expect(cache.GetPendingGpuAppliesCount() == 1 && held_gpu > initial_gpu && held_result > initial_result,
+           "packed delivery starts with both real admission credits");
+    const auto &ticket = ChunkMeshCaptureAdmissionTestAccess::KickOnly(cache, registry);
+    if (ticket.awaitingCounters)
+      Expect(ChunkMeshCaptureAdmissionTestAccess::AdvancePackedToKicked(cache, registry),
+             "packed delivery emits actual staged quads");
+    glFinish();
+    const auto key = ticket.slotKey;
+    auto &allocator = cache.GetGpuMeshPipeline()->GetAllocator();
+    const auto read_slot = [&]()
+    {
+      std::array<uint64_t, 6> values{};
+      glBindBuffer(GL_SHADER_STORAGE_BUFFER, allocator.GetQuadSsbo());
+      glGetBufferSubData(GL_SHADER_STORAGE_BUFFER,
+                         static_cast<GLintptr>(key.Index() * allocator.kBytesPerSlot),
+                         sizeof(values), values.data());
+      glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
+      return values;
+    };
+    const auto original_quads = read_slot();
+    bool threw = false;
+    size_t refusals = 0;
+    {
+      const observation::Scope allocation;
+      try
+      {
+        for (int attempt = 0; attempt < 4; ++attempt)
+          cache.DrainPendingGpuMeshes(world, registry, 8, -1.0);
+      }
+      catch (const std::bad_alloc &)
+      {
+        threw = true;
+      }
+      refusals = observation::Snapshot().refusals;
+    }
+    Expect(!threw, "packed GPU delivery must retain its result through persistent allocation refusal");
+    Expect(binding_visits > 0 && refusals >= 4 && cache.GetPendingGpuAppliesCount() == 1 &&
+               cache.GetGeometryAwaitingLightCount() == 0 && cache.HasInflightMeshBuild(coord) &&
+               cache.GetPublishCount(coord) == 0 && allocator.OwnsStagingSlot(key) &&
+               admission.GpuPendingBytes() == held_gpu && admission.ResultPendingBytes() == held_result &&
+               read_slot() == original_quads,
+           "packed GPU refusal preserves the emitted slot, request and both credits");
+    if (evict)
+    {
+      cache.RemoveChunk(coord);
+      Expect(cache.GetPendingGpuAppliesCount() == 0 && !allocator.OwnsStagingSlot(key),
+             "eviction releases the exact held packed slot immediately");
+    }
+    if (stale)
+      cache.GetCaptureStore().BumpWorldEpoch();
+    refuse = false;
+    cache.DrainPendingGpuMeshes(world, registry, 8, -1.0);
+    const auto *slot = allocator.GetSlot(coord);
+    const bool publish = !evict && !stale;
+    Expect(cache.GetPendingGpuAppliesCount() == 0 && !cache.HasInflightMeshBuild(coord) &&
+               admission.GpuPendingBytes() == initial_gpu && admission.ResultPendingBytes() == initial_result &&
+               cache.GetPublishCount(coord) == (publish ? 1u : 0u) &&
+               (publish ? slot && slot->generation == key.Generation() && read_slot() == original_quads : !slot) &&
+               (!stale || cache.IsChunkMeshDirty(coord)),
+           "packed GPU recovery adopts the original slot or retires the stale or evicted delivery");
+    std::cout << "packed_delivery_refusal evict=" << evict << " stale=" << stale
+              << " refusals=" << refusals << '\n';
+  }
+}
+
 static void TestPackedGeometryWaitsForPhysicalLight(
     cutum::UBlockRegistry &registry,
     const cutum::UBlockDefinitionStorage *definitions)
@@ -10011,6 +10144,7 @@ int main(int argc, char **argv)
       TestGpuReadbackOwnership();
       TestGpuTicketStorageReplacement(registry, definitions.get());
       TestGpuCapturePolicyTransitions(registry, definitions.get());
+      TestPackedDeliveryAllocationRefusal(registry, definitions.get());
       TestPackedGeometryWaitsForPhysicalLight(registry, definitions.get());
       Expect(glGetError() == GL_NO_ERROR, "packed lifecycle has no GL errors");
       glfwDestroyWindow(window);

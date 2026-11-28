@@ -582,6 +582,16 @@ void UChunkMeshCache::InvalidateVisibleList()
 }
 void UChunkMeshCache::SetRenderSettings(const RenderSettings &settings)
 {
+  if (GpuDelivery_ && GpuDelivery_->waiting &&
+      (settings.GpuPackedMeshing != Render.GpuPackedMeshing ||
+       settings.AsyncMeshing != Render.AsyncMeshing ||
+       settings.GreedyMeshing != Render.GreedyMeshing || settings.Lighting != Render.Lighting))
+  {
+    const auto coord = GpuDelivery_->pending.coord;
+    Dirty.MarkDirtyPriority(coord);
+    ActiveMeshSourceRevision.erase(coord);
+    DropGpuDelivery(coord);
+  }
   if ((settings.AsyncMeshing != Render.AsyncMeshing ||
        settings.GreedyMeshing != Render.GreedyMeshing ||
        settings.Lighting != Render.Lighting) && !ReturnedMeshResults_.empty())
@@ -687,7 +697,8 @@ void UChunkMeshCache::RebuildAll(UBlockWorld &world, UBlockRegistry &registry)
 
 bool UChunkMeshCache::HasPendingAsyncMeshWork() const
 {
-  if (!ReturnedMeshResults_.empty() || !GeometryAwaitingLight_.empty() ||
+  if ((GpuDelivery_ && GpuDelivery_->waiting) ||
+      !ReturnedMeshResults_.empty() || !GeometryAwaitingLight_.empty() ||
       !PublishedLightRefreshPending_.empty())
     return true;
   if (!Render.AsyncMeshing || !Render.GreedyMeshing || !AsyncBuilder)
@@ -709,6 +720,13 @@ bool UChunkMeshCache::HasAsyncInflightInHorizontalRadius(
                  std::abs(entry.first.z - center_ground_chunk.z)) <=
         radius_chunks)
       return true;
+  if (GpuDelivery_ && GpuDelivery_->waiting)
+  {
+    const auto coord = GpuDelivery_->pending.coord;
+    if (std::max(std::abs(coord.x - center_ground_chunk.x),
+                 std::abs(coord.z - center_ground_chunk.z)) <= radius_chunks)
+      return true;
+  }
   if (!Render.AsyncMeshing || !Render.GreedyMeshing || !AsyncBuilder)
   {
     return false;
@@ -953,6 +971,7 @@ void UChunkMeshCache::CancelInFlightOutsideHorizontalRadius(
     DropPublishedLightRefresh(coord);
     DropGeometryAwaitingLight(coord);
     DropReturnedMeshResult(coord);
+    DropGpuDelivery(coord);
     // Retire the exact CPU job too. Leaving it accepted after dropping Active
     // makes a late first mesh re-create dirty demand through NoActiveOwner.
     // Protected leases were excluded above; returning demand gets a fresh job.
@@ -1343,6 +1362,9 @@ bool UChunkMeshCache::IsGpuExtractInFlight(glm::ivec3 chunk_coord) const
 
 bool UChunkMeshCache::IsPendingGpuApply(glm::ivec3 chunk_coord) const
 {
+  if (GpuDelivery_ && GpuDelivery_->waiting && !GpuDelivery_->applying &&
+      GpuDelivery_->pending.coord == chunk_coord)
+    return true;
   EnsurePendingGpuIndex();
   return PendingGpuIndex.find(chunk_coord) != PendingGpuIndex.end();
 }
@@ -2582,6 +2604,7 @@ void UChunkMeshCache::InvalidateInFlightMeshBuild(glm::ivec3 chunk_coord)
   DropPublishedLightRefresh(chunk_coord);
   DropGeometryAwaitingLight(chunk_coord);
   DropReturnedMeshResult(chunk_coord);
+  DropGpuDelivery(chunk_coord);
   ActiveMeshSourceRevision.erase(chunk_coord);
   RemeshAfterApply.erase(chunk_coord);
   BumpChunkMeshRevision(chunk_coord,
@@ -5126,9 +5149,128 @@ void UChunkMeshCache::ReleasePendingGpuTicket(PendingGpuApply &pending)
   pending.ticket = {};
 }
 
+void UChunkMeshCache::ResetGpuDelivery()
+{
+  auto &delivery = *GpuDelivery_;
+  auto &pending = delivery.pending;
+  delivery.waiting = false;
+  delivery.cancelled = false;
+  pending.resultCredit.reset();
+  pending.gpuCredit.reset();
+  pending.inputCatalog.reset();
+  pending.snapshot.renderLight.reset();
+  pending.snapshot.worldGeometryIdentity.reset();
+  pending.crossCenters.clear();
+  pending.ticket = {};
+  delivery.result = {};
+}
+
+void UChunkMeshCache::DropGpuDelivery(glm::ivec3 coord)
+{
+  if (!GpuDelivery_ || !GpuDelivery_->waiting || GpuDelivery_->pending.coord != coord)
+    return;
+  auto &delivery = *GpuDelivery_;
+  if (delivery.applying)
+  {
+    delivery.cancelled = true;
+    return;
+  }
+  if (GpuPipeline)
+    GpuPipeline->GetAllocator().ReleaseStagingSlot(delivery.result.slotKey);
+  if (delivery.pending.stageTrace.job_id)
+    UJobStageTrace::NoteTerminal(delivery.pending.stageTrace, JobStage::Cancelled,
+                                 JobTerminalReason::JobIdentityReplaced);
+  ResetGpuDelivery();
+}
+
+bool UChunkMeshCache::PublishGpuDelivery(const UBlockWorld &world,
+                                        UBlockRegistry &registry, bool replay)
+{
+  auto &delivery = *GpuDelivery_;
+  auto &pending = delivery.pending;
+  const auto coord = pending.coord;
+  const auto &snapshot = pending.snapshot;
+  if (replay)
+  {
+    const auto active = ActiveMeshSourceRevision.find(coord);
+    if (active == ActiveMeshSourceRevision.end() || active->second != pending.sourceRevision)
+    {
+      DropGpuDelivery(coord);
+      return false;
+    }
+    if (!world.GetChunkManager().HasChunk(coord))
+    {
+      ActiveMeshSourceRevision.erase(active);
+      DropGpuDelivery(coord);
+      return false;
+    }
+    bool stale = false;
+    try
+    {
+      stale = !MeshCaptureOwnerStillCurrent(world, snapshot.sourceWorldEpoch,
+                                            snapshot.sourceCaptureGeneration, snapshot.lightInputs) ||
+          pending.sourceRevision != MeshRevisions.Current(coord) ||
+          pending.inputCatalog != registry.GetDefinitionsCatalogSnapshot() ||
+          (snapshot.lightInputs == MeshLightInputs::PhysicalField &&
+           !snapshot.InputsStillValid(world));
+    }
+    catch (const std::bad_alloc &)
+    {
+      return false;
+    }
+    if (stale)
+    {
+      delivery.applying = true;
+      const bool transferred = TryTransferMeshRetryToDirty(world, coord);
+      delivery.applying = false;
+      if (transferred)
+      {
+        CaptureStore.Invalidate(coord);
+        DropGpuDelivery(coord);
+      }
+      return false;
+    }
+  }
+  bool defer = false;
+  bool committed = false;
+  delivery.applying = true;
+  {
+    struct FinishApply { bool &flag; ~FinishApply() { flag = false; } } finish{delivery.applying};
+    committed = CommitGpuMeshResult(
+        world, registry, coord, pending.sourceRevision, std::move(delivery.result),
+        std::move(pending.crossCenters), pending.accepted_input_stale,
+        snapshot.inputStampsValid ? snapshot.inputStamps[0].light : 0ull,
+        snapshot.inputStampsValid, snapshot.boundaryOverlay, pending.accepted_geom_stale,
+        pending.stageTrace, snapshot.inputStampsValid ? &snapshot.inputStamps : nullptr,
+        snapshot.GeometryRenderInputs(pending.inputCatalog), snapshot.renderLight,
+        snapshot.sourceWorldEpoch, std::move(pending.resultCredit), &snapshot.lightHaloSignatures,
+        snapshot.lightInputs, snapshot.sourceCaptureGeneration, &defer, &delivery.cancelled);
+  }
+  if (defer && !delivery.cancelled)
+    return false;
+  if (!GeometryAwaitingLight_.count(coord))
+  {
+    const auto active = ActiveMeshSourceRevision.find(coord);
+    if (active != ActiveMeshSourceRevision.end() && active->second == pending.sourceRevision)
+      ActiveMeshSourceRevision.erase(active);
+  }
+  if (defer)
+    DropGpuDelivery(coord);
+  else
+    ResetGpuDelivery();
+  return committed;
+}
+
 void UChunkMeshCache::CancelPendingGpuOutsideLease(glm::ivec3 focus,
                                                    int keep_horiz_lease)
 {
+  if (GpuDelivery_ && GpuDelivery_->waiting)
+  {
+    const auto coord = GpuDelivery_->pending.coord;
+    const int distance = std::max(std::abs(coord.x - focus.x), std::abs(coord.z - focus.z));
+    if (keep_horiz_lease < 0 || distance > keep_horiz_lease)
+      DropGpuDelivery(coord);
+  }
   for (auto it = PendingGpuApplies.begin(); it != PendingGpuApplies.end();)
   {
     const int horiz = std::max(std::abs(it->coord.x - focus.x),
@@ -5198,6 +5340,7 @@ void UChunkMeshCache::RemoveChunk(glm::ivec3 chunkCoord)
   DropPublishedLightRefresh(chunkCoord);
   DropGeometryAwaitingLight(chunkCoord);
   DropReturnedMeshResult(chunkCoord);
+  DropGpuDelivery(chunkCoord);
   GetRenderDemandStore().RemoveGeometry(chunkCoord);
   CpuMeshRecovery.erase(chunkCoord);
   PendingStaleLightRemeshes_.erase(chunkCoord);
@@ -5269,6 +5412,7 @@ void UChunkMeshCache::RemoveColumn(glm::ivec3 ground_coord, int min_cy,
     DropPublishedLightRefresh(slice);
     DropGeometryAwaitingLight(slice);
     DropReturnedMeshResult(slice);
+    DropGpuDelivery(slice);
     GetRenderDemandStore().RemoveGeometry(slice);
     PendingStaleLightRemeshes_.erase(slice);
     PendingMeshDependencyInvalidations_.erase(slice);
@@ -6451,7 +6595,7 @@ bool UChunkMeshCache::TryConsumeFmDirtyGpuWatch(glm::ivec3 coord)
 bool UChunkMeshCache::CommitGpuMeshResult(
     const UBlockWorld &world, UBlockRegistry &registry, glm::ivec3 coord,
     uint64_t source_revision, GpuMeshProcessResult &&gpu_result,
-    std::unordered_map<BlockId, std::vector<CrossInstanceGpu>> cross_centers,
+    std::unordered_map<BlockId, std::vector<CrossInstanceGpu>> &&cross_centers,
     bool accepted_input_stale, uint64_t source_light_revision,
     bool has_source_light_revision, BoundaryOverlayState boundary_overlay,
     bool accepted_geom_stale, JobStageSpan job_trace,
@@ -6459,10 +6603,11 @@ bool UChunkMeshCache::CommitGpuMeshResult(
     SectionGeometryRenderInputs source_geometry,
     std::optional<SectionRenderLightSnapshot> source_light,
     uint64_t source_world_epoch,
-    std::unique_ptr<UPipelineCreditGuard> result_credit,
+    std::unique_ptr<UPipelineCreditGuard> &&result_credit,
     const std::array<uint64_t, kChunkMeshNeighborStampCount>
         *source_light_signatures,
-    MeshLightInputs light_inputs, uint64_t capture_policy_generation)
+    MeshLightInputs light_inputs, uint64_t capture_policy_generation,
+    bool *defer_delivery, const bool *cancelled)
 {
   (void)registry;
   (void)source_revision;
@@ -6525,6 +6670,44 @@ bool UChunkMeshCache::CommitGpuMeshResult(
     if (GpuPipeline)
       GpuPipeline->GetAllocator().ReleaseStagingSlot(slot_key);
   };
+  const auto release_active = [&]()
+  {
+    if (!defer_delivery)
+      return;
+    const auto active = ActiveMeshSourceRevision.find(coord);
+    if (active != ActiveMeshSourceRevision.end() && active->second == source_revision)
+      ActiveMeshSourceRevision.erase(active);
+  };
+  const auto mark_priority = [&]()
+  {
+    release_active();
+    MarkDirtyPriority(coord);
+  };
+  const auto requeue_priority = [&](MeshRevisionBumpReason reason)
+  {
+    release_active();
+    RequeueDirtyPriority(coord, reason);
+  };
+  const auto reject_waiting = [&](bool allocation_refused)
+  {
+    if (defer_delivery)
+    {
+      if (allocation_refused || !TryTransferMeshRetryToDirty(world, coord))
+      {
+        *defer_delivery = true;
+        return;
+      }
+      CaptureStore.Invalidate(coord);
+      release_candidate();
+    }
+    else
+    {
+      release_candidate();
+      mark_priority();
+    }
+    note_terminal(JobTerminalReason::PublicationRejected,
+                  static_cast<uint8_t>(InstallResult::RejectedRetryable));
+  };
   if (!MeshCaptureOwnerStillCurrent(world, source_world_epoch,
                                     capture_policy_generation, light_inputs))
   {
@@ -6537,8 +6720,7 @@ bool UChunkMeshCache::CommitGpuMeshResult(
        !GpuPipeline->GetAllocator().OwnsStagingSlot(slot_key)))
   {
     note_terminal(JobTerminalReason::GpuPipelineFailed);
-    RequeueDirtyPriority(coord,
-                         MeshRevisionBumpReason::PriorityWorldCoreRepair);
+    requeue_priority(MeshRevisionBumpReason::PriorityWorldCoreRepair);
     return false;
   }
   if (!world.GetChunkManager().HasChunk(coord))
@@ -6573,49 +6755,69 @@ bool UChunkMeshCache::CommitGpuMeshResult(
       source_chunk && slice_demand &&
       slice_demand->world_epoch == CaptureStore.WorldEpoch() &&
       slice_demand->incarnation == current_incarnation;
-  MeshBuildResult physical_geometry;
-  physical_geometry.coord = coord;
-  physical_geometry.sourceRevision = source_revision;
-  physical_geometry.sourceWorldEpoch = source_world_epoch;
-  physical_geometry.sourceCaptureGeneration = capture_policy_generation;
-  physical_geometry.lightInputs = light_inputs;
-  physical_geometry.jobId = job_trace.job_id;
-  physical_geometry.stageTrace = job_trace;
-  physical_geometry.InputStampsValid = source_stamps != nullptr;
-  if (source_stamps)
-    physical_geometry.InputStamps = *source_stamps;
-  if (source_light_signatures)
-    physical_geometry.InputLightHaloSignatures = *source_light_signatures;
-  physical_geometry.InputCatalog = source_geometry.catalog;
-  physical_geometry.GeometryInputs = source_geometry;
-  physical_geometry.BoundaryOverlay = boundary_overlay;
-  const bool independent_physical_geometry =
-      source_revision == MeshRevisions.Current(coord) &&
-      IsCurrentPhysicalGeometry(world, registry, physical_geometry);
-  const auto retain_candidate = [&]()
+  std::optional<MeshBuildResult> physical_geometry;
+  std::optional<SectionRenderLightSnapshot> current;
+  bool light_settled = false;
+  try
   {
-    physical_geometry.crossCenters = std::move(cross_centers);
-    physical_geometry.RenderLight = source_light;
-    physical_geometry.ProvisionalLightPreview =
-        gpu_result.provisionalLightPreview;
-    physical_geometry.ResultCredit = std::move(result_credit);
-    return RetainGeometryAwaitingLight(
-        world, registry, std::move(physical_geometry), std::move(gpu_result));
-  };
-  if (independent_physical_geometry && !verified_no_surface)
-  {
-    const auto current = world.CaptureRenderLightSnapshot(coord);
-    if (!current || !current->MatchesGeometry(source_geometry) ||
-        !LightSettlementMatchesCurrentCalculation(
-            slice_demand, source_chunk, CaptureStore.WorldEpoch(), world,
-            source_geometry.catalog))
+    if (PrepareRenderLight && Render.Lighting == LightingMode::Full &&
+        source_revision == MeshRevisions.Current(coord))
     {
-      if (!retain_candidate())
-      {
-        release_candidate();
-        MarkDirtyPriority(coord);
-        note_terminal(JobTerminalReason::PublicationRejected);
-      }
+      auto &geometry = physical_geometry.emplace();
+      geometry.coord = coord;
+      geometry.sourceRevision = source_revision;
+      geometry.sourceWorldEpoch = source_world_epoch;
+      geometry.sourceCaptureGeneration = capture_policy_generation;
+      geometry.lightInputs = light_inputs;
+      geometry.jobId = job_trace.job_id;
+      geometry.stageTrace = job_trace;
+      geometry.InputStampsValid = source_stamps != nullptr;
+      if (source_stamps)
+        geometry.InputStamps = *source_stamps;
+      if (source_light_signatures)
+        geometry.InputLightHaloSignatures = *source_light_signatures;
+      geometry.InputCatalog = source_geometry.catalog;
+      geometry.GeometryInputs = source_geometry;
+      geometry.BoundaryOverlay = boundary_overlay;
+      if (!IsCurrentPhysicalGeometry(world, registry, geometry))
+        physical_geometry.reset();
+    }
+    if (physical_geometry && !verified_no_surface)
+      current = world.CaptureRenderLightSnapshot(coord);
+    if (has_source_light_revision || current)
+      light_settled = LightSettlementMatchesCurrentCalculation(
+          slice_demand, source_chunk, CaptureStore.WorldEpoch(), world,
+          registry.GetDefinitionsCatalogSnapshot());
+  }
+  catch (const std::bad_alloc &)
+  {
+    if (!defer_delivery)
+      throw;
+    *defer_delivery = true;
+    return false;
+  }
+  const auto retain_candidate = [&](bool &allocation_refused)
+  {
+    auto &geometry = *physical_geometry;
+    geometry.crossCenters = std::move(cross_centers);
+    geometry.RenderLight = source_light;
+    geometry.ProvisionalLightPreview = gpu_result.provisionalLightPreview;
+    geometry.ResultCredit = std::move(result_credit);
+    if (RetainGeometryAwaitingLight(world, registry, std::move(geometry),
+                                    &gpu_result, &allocation_refused))
+      return true;
+    cross_centers = std::move(geometry.crossCenters);
+    result_credit = std::move(geometry.ResultCredit);
+    return false;
+  };
+  if (physical_geometry && !verified_no_surface)
+  {
+    if (!current || !current->MatchesGeometry(source_geometry) ||
+        !light_settled)
+    {
+      bool allocation_refused = false;
+      if (!retain_candidate(allocation_refused))
+        reject_waiting(allocation_refused);
       return false;
     }
     source_light = current;
@@ -6636,9 +6838,7 @@ bool UChunkMeshCache::CommitGpuMeshResult(
       has_source_light_revision &&
       MeshCandidateMatchesSettledDemand(
           !accepted_input_stale, demand_identity_current,
-          LightSettlementMatchesCurrentCalculation(
-              slice_demand, source_chunk, CaptureStore.WorldEpoch(), world,
-              registry.GetDefinitionsCatalogSnapshot()),
+          light_settled,
           source_revision, MeshRevisions.Current(coord),
           slice_demand ? slice_demand->desired_geom_rev : 0,
           source_light_revision,
@@ -6662,8 +6862,7 @@ bool UChunkMeshCache::CommitGpuMeshResult(
       GetRenderDemandStore().NoteInstallResult(
           coord, InstallResult::RejectedRetryable, 0, 0,
           DemandActiveAttemptId(GetRenderDemandStore(), coord));
-    RequeueDirtyPriority(coord,
-                         MeshRevisionBumpReason::PriorityWorldCoreRepair);
+    requeue_priority(MeshRevisionBumpReason::PriorityWorldCoreRepair);
     note_terminal(JobTerminalReason::PublicationRejected,
                   static_cast<uint8_t>(InstallResult::RejectedRetryable));
     return false;
@@ -6685,7 +6884,7 @@ bool UChunkMeshCache::CommitGpuMeshResult(
     // One light-fresh remesh (not silent D4 hold of dark stale bake).
     if (!Dirty.Contains(coord))
     {
-      MarkDirtyPriority(coord);
+      mark_priority();
     }
     else
     {
@@ -6798,7 +6997,7 @@ bool UChunkMeshCache::CommitGpuMeshResult(
     {
       ClearPriorLitHoldAge(coord);
       NoteFaceDebt(coord);
-      MarkDirtyPriority(coord);
+      mark_priority();
     }
     else
     {
@@ -6811,7 +7010,7 @@ bool UChunkMeshCache::CommitGpuMeshResult(
     }
     else if (ShouldMarkDirtyAfterDarkSoftDeferReject(remesh_after, had_mesh))
     {
-      MarkDirtyPriority(coord);
+      mark_priority();
     }
     if (kChunkDemandShadow())
     {
@@ -6880,7 +7079,7 @@ bool UChunkMeshCache::CommitGpuMeshResult(
       }
       note_terminal(JobTerminalReason::PublicationRejected,
                     static_cast<uint8_t>(InstallResult::RejectedRetryable));
-      MarkDirtyPriority(coord);
+      mark_priority();
       return false;
     }
     if (prior_geom == 0)
@@ -6916,11 +7115,23 @@ bool UChunkMeshCache::CommitGpuMeshResult(
     }
   }
   std::shared_ptr<SectionRenderLightBinding> prepared_light;
-  const bool light_prepared = TryPrepareRenderLight(
-      source_world_epoch, source_stamps, source_geometry, source_light,
-      gpu_result.provisionalLightPreview, prepared_light,
-      no_surface ? &*no_surface : nullptr);
-  if (!MeshCaptureOwnerStillCurrent(world, source_world_epoch,
+  bool light_prepared = false;
+  try
+  {
+    light_prepared = TryPrepareRenderLight(
+        source_world_epoch, source_stamps, source_geometry, source_light,
+        gpu_result.provisionalLightPreview, prepared_light,
+        no_surface ? &*no_surface : nullptr);
+  }
+  catch (const std::bad_alloc &)
+  {
+    if (!defer_delivery)
+      throw;
+    *defer_delivery = true;
+    return false;
+  }
+  if ((cancelled && *cancelled) ||
+      !MeshCaptureOwnerStillCurrent(world, source_world_epoch,
                                     capture_policy_generation, light_inputs))
   {
     release_candidate();
@@ -6929,24 +7140,34 @@ bool UChunkMeshCache::CommitGpuMeshResult(
   }
   if (!light_prepared)
   {
-    if (independent_physical_geometry && retain_candidate())
-      return false;
-    if (GpuPipeline && gpu_result.slotIndex >= 0)
-      release_candidate();
-    MarkDirtyPriority(coord);
-    note_terminal(JobTerminalReason::PublicationRejected,
-                  static_cast<uint8_t>(InstallResult::RejectedRetryable));
+    bool allocation_refused = false;
+    if (!physical_geometry || !retain_candidate(allocation_refused))
+      reject_waiting(allocation_refused);
     return false;
   }
   if (GpuPipeline && gpu_result.slotIndex >= 0 &&
       !GpuPipeline->GetAllocator().OwnsStagingSlot(slot_key))
   {
     note_terminal(JobTerminalReason::GpuPipelineFailed);
-    RequeueDirtyPriority(coord,
-                         MeshRevisionBumpReason::PriorityWorldCoreRepair);
+    requeue_priority(MeshRevisionBumpReason::PriorityWorldCoreRepair);
     return false;
   }
-  ChunkGreedyMesh &chunkMesh = GreedyCache[coord];
+  auto mesh = GreedyCache.end();
+  try
+  {
+    mesh = GreedyCache.try_emplace(coord).first;
+    if (GpuPipeline && gpu_result.quadCount != 0)
+      GpuPipeline->GetAllocator().BindCommittedSlot(coord, gpu_result.slotIndex);
+  }
+  catch (const std::bad_alloc &)
+  {
+    if (!defer_delivery)
+      throw;
+    *defer_delivery = true;
+    return false;
+  }
+  release_active();
+  ChunkGreedyMesh &chunkMesh = mesh->second;
   int resident_slot_index =
       gpu_result.quadCount > 0 ? gpu_result.slotIndex : -1;
   if (GpuPipeline)
@@ -6966,8 +7187,6 @@ bool UChunkMeshCache::CommitGpuMeshResult(
     }
     else
     {
-      // Publish staging over any prior live slot (Bind frees the old index).
-      alloc.BindCommittedSlot(coord, gpu_result.slotIndex);
       if (const GpuMeshSlot *slot = alloc.GetSlotByIndex(gpu_result.slotIndex))
       {
         // A27 S3: committed slot implies prior GPU work done.
@@ -7194,7 +7413,7 @@ int UChunkMeshCache::ConsumeGpuApplyBacklog(UBlockWorld &world,
     LastMeshAsyncDrainMs += std::chrono::duration<double, std::milli>(
         std::chrono::high_resolution_clock::now() - drain_t0).count();
   }
-  if (Render.GpuPackedMeshing && !PendingGpuApplies.empty() && gpu_max > 0)
+  if (Render.GpuPackedMeshing && GetPendingGpuAppliesCount() != 0 && gpu_max > 0)
   {
     const MeshWorkAdmission &adm = WorkAdmission;
     gpu_max = std::max(gpu_max, adm.gpu_apply_max);
@@ -7229,14 +7448,36 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
   ConfigureCapturePolicy(world);
   // Draining CPU/synchronous ready results needs no GL pipeline. In
   // particular, an empty GPU queue must also be safe without a GL context.
-  if (!Render.GpuPackedMeshing || PendingGpuApplies.empty() || max_count <= 0 ||
-      budget_ms == 0.0)
+  if (!Render.GpuPackedMeshing || GetPendingGpuAppliesCount() == 0 || max_count <= 0 ||
+      budget_ms == 0.0 || (GpuDelivery_ && GpuDelivery_->applying))
     return 0;
   EnsureGpuPipeline();
   UGpuMeshPipeline *pipeline = GpuPipeline.get();
   if (!pipeline || !pipeline->IsReady())
   {
     return 0;
+  }
+  static_assert(std::is_nothrow_move_assignable_v<PendingGpuApply>);
+  if (!GpuDelivery_)
+  {
+    try
+    {
+      GpuDelivery_ = std::make_unique<PackedGpuDelivery>();
+    }
+    catch (const std::bad_alloc &)
+    {
+      return 0;
+    }
+  }
+  if (GpuDelivery_->waiting)
+  {
+    const auto coord = GpuDelivery_->pending.coord;
+    if (!PublishGpuDelivery(world, registry, true))
+      return 0;
+    ++stats.Completed;
+    ++LastGpuFinishN;
+    NoteGpuPipelineProgress(coord);
+    return 1;
   }
   // budget_ms < 0 → unlimited; > 0 → elapsed cap.
   LastGpuKickDeferReason_.clear();
@@ -7790,32 +8031,26 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
       gpu_result.transparent = pending_ref.transparent;
       gpu_result.provisionalLightPreview =
           pending_ref.snapshot.provisionalLightPreview;
-      PendingGpuApply pending = std::move(pending_ref);
+      auto &pending = GpuDelivery_->pending;
+      pending = std::move(pending_ref);
       PendingGpuApplies.erase(PendingGpuApplies.begin() +
                               static_cast<std::ptrdiff_t>(i));
       TouchPendingGpuIndex();
-      if (!IsPendingGpuApply(pending.coord))
+      if (std::none_of(PendingGpuApplies.begin(), PendingGpuApplies.end(),
+                       [&](const auto &entry) { return entry.coord == pending.coord; }))
         GpuExtractInFlight.erase(pending.coord);
-      ActiveMeshSourceRevision.erase(pending.coord);
       const auto commit_profile_t0 = gpu_process_profile_sample
                                          ? GpuProfileClock::now()
                                          : GpuProfileClock::time_point{};
-      const bool committed = CommitGpuMeshResult(
-          world, registry, pending.coord, pending.sourceRevision,
-          std::move(gpu_result), std::move(pending.crossCenters),
-          pending.accepted_input_stale,
-          pending.snapshot.inputStampsValid
-              ? pending.snapshot.inputStamps[0].light
-              : 0ull,
-          pending.snapshot.inputStampsValid, pending.snapshot.boundaryOverlay,
-          pending.accepted_geom_stale, pending.stageTrace,
-          pending.snapshot.inputStampsValid ? &pending.snapshot.inputStamps
-                                            : nullptr,
-          pending.snapshot.GeometryRenderInputs(pending.inputCatalog),
-          pending.snapshot.renderLight, pending.snapshot.sourceWorldEpoch,
-          std::move(pending.resultCredit),
-          &pending.snapshot.lightHaloSignatures, pending.snapshot.lightInputs,
-          pending.snapshot.sourceCaptureGeneration);
+      GpuDelivery_->result = std::move(gpu_result);
+      GpuDelivery_->waiting = true;
+      const bool committed = PublishGpuDelivery(world, registry);
+      if (GpuDelivery_->waiting)
+      {
+        LastGpuKickN += kicked;
+        LastGpuFinishN += finished;
+        return processed;
+      }
       if (gpu_process_profile_sample)
       {
         gpu_profile_commit_ms += std::chrono::duration<double, std::milli>(
@@ -7932,16 +8167,19 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
     {
       NoteMeshJobStage(pending_ref.stageTrace, JobStage::GpuReady);
     }
-    PendingGpuApply pending = std::move(pending_ref);
+    auto &pending = GpuDelivery_->pending;
+    pending = std::move(pending_ref);
     PendingGpuApplies.erase(PendingGpuApplies.begin() +
                             static_cast<std::ptrdiff_t>(i));
     TouchPendingGpuIndex();
-    if (!IsPendingGpuApply(pending.coord))
+    if (std::none_of(PendingGpuApplies.begin(), PendingGpuApplies.end(),
+                     [&](const auto &entry) { return entry.coord == pending.coord; }))
       GpuExtractInFlight.erase(pending.coord);
     if (st == UGpuMeshPipeline::GpuFinishStatus::Failed)
     {
       ++gpu_profile_quad_failed_n;
       fail_ticket(pending, JobTerminalReason::GpuPipelineFailed);
+      ResetGpuDelivery();
       RequeueFailedGpuMesh(pending.coord);
       continue;
     }
@@ -7949,25 +8187,18 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
     gpu_result.transparent = pending.transparent;
     gpu_result.provisionalLightPreview =
         pending.snapshot.provisionalLightPreview;
-    ActiveMeshSourceRevision.erase(pending.coord);
     const auto commit_profile_t0 = gpu_process_profile_sample
                                        ? GpuProfileClock::now()
                                        : GpuProfileClock::time_point{};
-    const bool committed = CommitGpuMeshResult(
-        world, registry, pending.coord, pending.sourceRevision,
-        std::move(gpu_result), std::move(pending.crossCenters),
-        pending.accepted_input_stale,
-        pending.snapshot.inputStampsValid
-            ? pending.snapshot.inputStamps[0].light
-            : 0ull,
-        pending.snapshot.inputStampsValid, pending.snapshot.boundaryOverlay,
-        pending.accepted_geom_stale, pending.stageTrace,
-        pending.snapshot.inputStampsValid ? &pending.snapshot.inputStamps
-                                          : nullptr,
-        pending.snapshot.GeometryRenderInputs(pending.inputCatalog),
-        pending.snapshot.renderLight, pending.snapshot.sourceWorldEpoch,
-        std::move(pending.resultCredit), &pending.snapshot.lightHaloSignatures,
-        pending.snapshot.lightInputs, pending.snapshot.sourceCaptureGeneration);
+    GpuDelivery_->result = std::move(gpu_result);
+    GpuDelivery_->waiting = true;
+    const bool committed = PublishGpuDelivery(world, registry);
+    if (GpuDelivery_->waiting)
+    {
+      LastGpuKickN += kicked;
+      LastGpuFinishN += finished;
+      return processed;
+    }
     if (gpu_process_profile_sample)
     {
       gpu_profile_commit_ms += std::chrono::duration<double, std::milli>(
@@ -8430,15 +8661,18 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
       {
         NoteMeshJobStage(pending_ref.stageTrace, JobStage::GpuReady);
       }
-      PendingGpuApply pending = std::move(pending_ref);
+      auto &pending = GpuDelivery_->pending;
+      pending = std::move(pending_ref);
       PendingGpuApplies.erase(PendingGpuApplies.begin() +
                               static_cast<std::ptrdiff_t>(i));
       TouchPendingGpuIndex();
-      if (!IsPendingGpuApply(pending.coord))
+      if (std::none_of(PendingGpuApplies.begin(), PendingGpuApplies.end(),
+                       [&](const auto &entry) { return entry.coord == pending.coord; }))
         GpuExtractInFlight.erase(pending.coord);
       if (st == UGpuMeshPipeline::GpuFinishStatus::Failed)
       {
         fail_ticket(pending, JobTerminalReason::GpuPipelineFailed);
+        ResetGpuDelivery();
         RequeueFailedGpuMesh(pending.coord);
         continue;
       }
@@ -8446,26 +8680,18 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
       gpu_result.transparent = pending.transparent;
       gpu_result.provisionalLightPreview =
           pending.snapshot.provisionalLightPreview;
-      ActiveMeshSourceRevision.erase(pending.coord);
       const auto commit_profile_t0 = gpu_process_profile_sample
                                          ? GpuProfileClock::now()
                                          : GpuProfileClock::time_point{};
-      const bool committed = CommitGpuMeshResult(
-          world, registry, pending.coord, pending.sourceRevision,
-          std::move(gpu_result), std::move(pending.crossCenters),
-          pending.accepted_input_stale,
-          pending.snapshot.inputStampsValid
-              ? pending.snapshot.inputStamps[0].light
-              : 0ull,
-          pending.snapshot.inputStampsValid, pending.snapshot.boundaryOverlay,
-          pending.accepted_geom_stale, pending.stageTrace,
-          pending.snapshot.inputStampsValid ? &pending.snapshot.inputStamps
-                                            : nullptr,
-          pending.snapshot.GeometryRenderInputs(pending.inputCatalog),
-          pending.snapshot.renderLight, pending.snapshot.sourceWorldEpoch,
-          std::move(pending.resultCredit),
-          &pending.snapshot.lightHaloSignatures, pending.snapshot.lightInputs,
-          pending.snapshot.sourceCaptureGeneration);
+      GpuDelivery_->result = std::move(gpu_result);
+      GpuDelivery_->waiting = true;
+      const bool committed = PublishGpuDelivery(world, registry);
+      if (GpuDelivery_->waiting)
+      {
+        LastGpuKickN += kicked;
+        LastGpuFinishN += finished;
+        return processed;
+      }
       if (gpu_process_profile_sample)
       {
         gpu_profile_commit_ms += std::chrono::duration<double, std::milli>(
@@ -8700,6 +8926,8 @@ void UChunkMeshCache::ConfigureCapturePolicy(const UBlockWorld &world)
     CaptureWorker->CancelPending();
   ClearReturnedMeshResults(JobTerminalReason::SubmissionEpochChanged);
   ClearGeometryAwaitingLight(JobTerminalReason::SubmissionEpochChanged);
+  if (GpuDelivery_ && GpuDelivery_->waiting)
+    DropGpuDelivery(GpuDelivery_->pending.coord);
   PendingGpuApplies.clear();
   TouchPendingGpuIndex();
   GpuExtractInFlight.clear();
@@ -8834,7 +9062,7 @@ UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationStorage(
     const std::unordered_set<const SectionLightVolume *> &world_volumes) const
 {
   PublicationStorage out;
-  StlSourceStorage published, awaiting, returned;
+  StlSourceStorage published, awaiting, returned, gpu_delivery;
   published.Hash(GreedyCache);
   published.Hash(Cache);
   for (const auto &entry : Cache)
@@ -8891,11 +9119,28 @@ UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationStorage(
     if (result.ResultCredit)
       returned.Add(sizeof(UPipelineCreditGuard));
   }
+  if (GpuDelivery_)
+  {
+    const auto &pending = GpuDelivery_->pending;
+    gpu_delivery.Add(sizeof(PackedGpuDelivery));
+    gpu_delivery.Hash(pending.crossCenters);
+    for (const auto &entry : pending.crossCenters)
+      gpu_delivery.VectorBacking(entry.second);
+    gpu_delivery.VectorBacking(pending.ticket.blockPalette);
+    gpu_delivery.VectorBacking(GpuDelivery_->result.blockRanges);
+    if (pending.resultCredit)
+      gpu_delivery.Add(sizeof(UPipelineCreditGuard));
+    if (pending.gpuCredit)
+      gpu_delivery.Add(sizeof(UPipelineCreditGuard));
+    if (GpuDelivery_->waiting && GpuDelivery_->result.slotIndex >= 0)
+      out.packed_delivery_slot_bytes = UGpuMeshSlotAllocator::kBytesPerSlot;
+  }
   MeshPublicationLightStorage light{world_volumes};
   InspectCatalogRoots(light);
   out.published_cpu = published.bytes;
   out.awaiting_cpu = awaiting.bytes;
   out.returned_cpu = returned.bytes;
+  out.packed_delivery_cpu = gpu_delivery.bytes;
   out.returned = ReturnedMeshResults_.size();
   out.light_outside_world = light.outside_world.bytes;
   out.light_references = light.references;
@@ -8941,7 +9186,7 @@ void UChunkMeshCache::ClearGeometryAwaitingLight(JobTerminalReason reason)
 
 bool UChunkMeshCache::RetainGeometryAwaitingLight(
     const UBlockWorld &world, const UBlockRegistry &registry,
-    MeshBuildResult &&result, std::optional<GpuMeshProcessResult> gpu,
+    MeshBuildResult &&result, GpuMeshProcessResult *gpu,
     bool *allocation_refused)
 {
   if (result.GpuExtractPending || result.PendingSnapshot ||
@@ -8988,9 +9233,10 @@ bool UChunkMeshCache::RetainGeometryAwaitingLight(
   // Move-assign into the allocated node. Move construction of an STL hash
   // table may need a new sentinel on the pinned Windows implementation.
   static_assert(std::is_nothrow_move_assignable_v<MeshBuildResult>);
-  static_assert(std::is_nothrow_move_assignable_v<decltype(gpu)>);
+  static_assert(std::is_nothrow_move_constructible_v<GpuMeshProcessResult>);
   owner->second.result = std::move(result);
-  owner->second.gpu = std::move(gpu);
+  if (gpu)
+    owner->second.gpu.emplace(std::move(*gpu));
   owner->second.bytes = bytes;
   GeometryAwaitingLightQueue_.push_back(coord);
   GeometryAwaitingLightBytes_ += bytes;
@@ -9429,7 +9675,7 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
     {
       bool allocation_refused = false;
       if (RetainGeometryAwaitingLight(world, registry, std::move(result),
-                                      std::nullopt, &allocation_refused))
+                                      nullptr, &allocation_refused))
         return;
       if (defer_delivery)
       {
@@ -10004,7 +10250,7 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
   {
     bool allocation_refused = false;
     if (RetainGeometryAwaitingLight(world, registry, std::move(result),
-                                    std::nullopt, &allocation_refused))
+                                    nullptr, &allocation_refused))
       return;
     if (retain_apply_owner)
     {
@@ -11238,7 +11484,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
     LastMeshDirtyDrainMs += take_seg_ms();
 
     if (!skip_gpu_consume && Render.GpuPackedMeshing &&
-        !PendingGpuApplies.empty())
+        GetPendingGpuAppliesCount() != 0)
     {
       const MeshWorkAdmission &adm = WorkAdmission;
       const size_t pending_n = PendingGpuApplies.size();
@@ -13126,7 +13372,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       CrossBatchesDirty = true;
     }
     BumpMeshRevisionIfNeeded();
-    if (Render.GpuPackedMeshing && !PendingGpuApplies.empty())
+    if (Render.GpuPackedMeshing && GetPendingGpuAppliesCount() != 0)
     {
       const double tick_elapsed =
           std::chrono::duration<double, std::milli>(

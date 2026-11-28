@@ -3864,6 +3864,13 @@
       "remaining": "Verify the same refusal and ownership contract for synchronous and packed-GPU results and dependency handoffs. Preserve original renderer, worker, platform, visual, performance and native coverage."
     },
     {
+      "id": "S4.02.LIMIT.Q01.L3.PACKED_DELIVERY_REFUSAL",
+      "status": "SCOPED_Q01_L3_PACKED_DELIVERY_REFUSAL",
+      "certificate": "S4_02_Q01_L3_PACKED_DELIVERY_REFUSAL_CERTIFICATE_2026_11_28.json",
+      "scope": "The Release OpenGL control keeps the original staging slot, all six quad records and both credits through four owner-thread allocation refusals in each of three modes. Recovery publishes the same slot. Explicit eviction and world-epoch expiry release the exact original slot. The stale owner transfers current demand to Dirty. Sixteen selected Release checks and the required World_261 Flat and Full gates pass. Full traverses 19 chunks without relocation and verifies 24 captures.",
+      "remaining": "Verify the synchronous mesh result and subsequent dependency handoffs under continuing refusal. Retain the original renderer, worker, platform, visual, performance and native coverage."
+    },
+    {
       "id": "S4.02.LIMIT.Q01.L2.BLOCK_QUEUE_PRESSURE",
       "status": "SCOPED_Q01_L2_BLOCK_QUEUE_PRESSURE_PASS_Q01_L2_OPEN",
       "certificate": "S4_02_Q01_BLOCK_QUEUE_PRESSURE_CERTIFICATE_2026_11_27.json",
@@ -4148,5 +4155,5 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Отказ после получения асинхронного результата CPU сохраняет его и хвост порции. Проверены четыре повторных отказа, публикация прежнего результата и выгрузка с возвратом его кредита. Следующий шаг — проверить тот же контракт для синхронного и packed-GPU пути и последующей передачи зависимостям. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый packed-меш сохраняет исходный слот и кредиты при повторном отказе, публикует исходные данные после восстановления и освобождает слот при выгрузке или смене эпохи мира. Следующий шаг — проверить синхронный результат при длительном отказе и передачу зависимостям. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов."
 }

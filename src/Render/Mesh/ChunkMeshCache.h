@@ -516,7 +516,10 @@ public:
   {
     return SoftDeferEmptyPublishAvoided;
   }
-  size_t GetPendingGpuAppliesCount() const { return PendingGpuApplies.size(); }
+  size_t GetPendingGpuAppliesCount() const
+  {
+    return PendingGpuApplies.size() + (GpuDelivery_ && GpuDelivery_->waiting);
+  }
   size_t GetPendingGpuQueuedCount() const;
   size_t GetPendingGpuKickedCount() const;
   int GetLastGpuKickN() const { return LastGpuKickN; }
@@ -552,9 +555,11 @@ public:
   size_t GetGreedyCacheSize() const { return GreedyCache.size(); }
   struct PublicationStorage
   {
-    NameStorageEnvelope published_cpu, awaiting_cpu, returned_cpu, light_outside_world;
+    NameStorageEnvelope published_cpu, awaiting_cpu, returned_cpu,
+                        packed_delivery_cpu, light_outside_world;
     size_t published{}, awaiting{}, prior_with_awaiting{}, packed_prior_with_awaiting{};
     size_t returned{};
+    size_t packed_delivery_slot_bytes{};
     size_t awaiting_packed_slots{}, awaiting_packed_slot_bytes{};
     size_t light_references{}, distinct_lights{}, world_shared_lights{};
   };
@@ -586,6 +591,11 @@ public:
     for(const auto &result:ReturnedMeshResults_)out.MeshResult(result);
     for(const auto &pending:PendingGpuApplies){
       out.BlockCatalog(pending.inputCatalog);out.MeshSnapshot(pending.snapshot);
+    }
+    if (GpuDelivery_ && GpuDelivery_->waiting)
+    {
+      out.BlockCatalog(GpuDelivery_->pending.inputCatalog);
+      out.MeshSnapshot(GpuDelivery_->pending.snapshot);
     }
     CaptureStore.InspectCatalogRoots(out);
   }
@@ -1507,14 +1517,29 @@ private:
     bool accepted_geom_stale{false};
     UGpuMeshPipeline::GpuApplyTicket ticket{};
   };
+  struct PackedGpuDelivery
+  {
+    PendingGpuApply pending;
+    GpuMeshProcessResult result;
+    bool waiting{false};
+    bool applying{false};
+    bool cancelled{false};
+  };
+  // Reserve one reusable owner before collecting finished GPU work. It holds
+  // the existing job's credits and slot while publication is deferred.
+  std::unique_ptr<PackedGpuDelivery> GpuDelivery_;
   void EnsureGpuPipeline();
   void ReleasePendingGpuTicket(PendingGpuApply &pending);
+  void ResetGpuDelivery();
+  void DropGpuDelivery(glm::ivec3 coord);
+  bool PublishGpuDelivery(const UBlockWorld &world, UBlockRegistry &registry,
+                          bool replay = false);
   void CancelPendingGpuOutsideLease(glm::ivec3 focus, int keep_horiz_lease);
   void RequeueFailedGpuMesh(glm::ivec3 coord);
   bool CommitGpuMeshResult(
       const UBlockWorld &world, UBlockRegistry &registry, glm::ivec3 coord,
       uint64_t source_revision, GpuMeshProcessResult &&gpu_result,
-      std::unordered_map<BlockId, std::vector<CrossInstanceGpu>> cross_centers,
+      std::unordered_map<BlockId, std::vector<CrossInstanceGpu>> &&cross_centers,
       bool accepted_input_stale = false, uint64_t source_light_revision = 0,
       bool has_source_light_revision = false,
       BoundaryOverlayState boundary_overlay = {},
@@ -1524,11 +1549,12 @@ private:
       SectionGeometryRenderInputs source_geometry = {},
       std::optional<SectionRenderLightSnapshot> source_light = std::nullopt,
       uint64_t source_world_epoch = 0,
-      std::unique_ptr<UPipelineCreditGuard> result_credit = nullptr,
+      std::unique_ptr<UPipelineCreditGuard> &&result_credit = nullptr,
       const std::array<uint64_t, kChunkMeshNeighborStampCount>
           *source_light_signatures = nullptr,
       MeshLightInputs light_inputs = MeshLightInputs::Baked,
-      uint64_t capture_policy_generation = 0);
+      uint64_t capture_policy_generation = 0,
+      bool *defer_delivery = nullptr, const bool *cancelled = nullptr);
   int ProcessPendingGpuMeshes(UBlockWorld &world, UBlockRegistry &registry,
                               int max_count, double budget_ms,
                               MeshRebuildTickStats &stats);
@@ -1553,7 +1579,7 @@ private:
   bool RetainGeometryAwaitingLight(
       const UBlockWorld &world, const UBlockRegistry &registry,
       MeshBuildResult &&result,
-      std::optional<GpuMeshProcessResult> gpu = std::nullopt,
+      GpuMeshProcessResult *gpu = nullptr,
       bool *allocation_refused = nullptr);
   int DrainGeometryAwaitingLight(const UBlockWorld &world,
                                  UBlockRegistry &registry, int max_count);
