@@ -6202,6 +6202,14 @@ enum class PublishedLightRetirement
   FromRefreshCallback,
 };
 
+enum class PublishedLightNotification
+{
+  None,
+  Recover,
+  Evict,
+  Supersede,
+};
+
 struct PublishedLightRefusalProbe
 {
   size_t cutoff;
@@ -6210,6 +6218,7 @@ struct PublishedLightRefusalProbe
   bool evict{false};
   bool admission{false};
   PublishedLightRetirement retirement{PublishedLightRetirement::None};
+  PublishedLightNotification notification{PublishedLightNotification::None};
 };
 
 static size_t TestPublishedLightRefreshLifecycle(
@@ -6360,6 +6369,101 @@ static size_t TestPublishedLightRefreshLifecycle(
              "unready field update owns work without capturing or rebuilding "
              "geometry");
       calculate();
+      if (probe && probe->notification != PublishedLightNotification::None)
+      {
+        const auto current_light = cache.GetMeshedLightRevision(root);
+        const auto new_light = world.GetChunkManager().GetChunk(root)->GetLightFieldRevision();
+        Expect(current_light == old_light && new_light != old_light,
+               "notification fixture has a distinct ready light field");
+        int refreshes = 0;
+        binding->on_refresh = [&]() { ++refreshes; };
+        int attempts = 0;
+        int delivered = 0;
+        uint64_t delivered_light = 0;
+        size_t refusals = 0;
+        bool refuse = true;
+        cache.SetOnLitDrawableCommittedFn([&](glm::ivec3 coord)
+        {
+          Expect(coord == root && cache.GetPublishCount(root) == published &&
+                     cache.GetMeshedLightRevision(root) != old_light,
+                 "notification receives the installed field without publishing geometry");
+          ++attempts;
+          if (refuse)
+          {
+            const observation::Scope allocation(0);
+            try
+            {
+              ::operator delete(::operator new(67));
+            }
+            catch (const std::bad_alloc &)
+            {
+              refusals += observation::Snapshot().refusals;
+              throw;
+            }
+          }
+          ++delivered;
+          delivered_light = cache.GetMeshedLightRevision(root);
+        });
+        bool threw = false;
+        try
+        {
+          for (int tick = 0; tick < 4; ++tick)
+            cache.ConsumeGpuApplyBacklog(world, registry, 1, 0, 0);
+        }
+        catch (const std::bad_alloc &)
+        {
+          threw = true;
+        }
+        Expect(cache.GetPublishedLightRefreshCount() == 1 &&
+                   cache.GetMeshedLightRevision(root) == new_light &&
+                   cache.GetPublishedRenderLightBinding(root) == binding &&
+                   cache.GetPublishCount(root) == published && mesher.builds == 1 &&
+                   refreshes == 1 && delivered == 0 && !cache.IsChunkMeshDirty(root),
+               "notification refusal preserves installed field and geometry");
+        refuse = false;
+        if (probe->baseline)
+        {
+          Expect(threw && attempts == 1 && refusals == 1 &&
+                     !cache.IsPublishedLightRefreshPending(root),
+                 "original field publication abandons the failed notification");
+          cache.ConsumeGpuApplyBacklog(world, registry, 1, 0, 0);
+          Expect(delivered == 0, "original drain has no notification to retry");
+          std::cout << "published_light_notification_original threw=1 delivered=0 installed=1\n";
+          return refusals;
+        }
+        Expect(!threw && attempts == 4 && refusals == 4 &&
+                   cache.GetPublishedLightRefreshPendingCount() == 1,
+               "one pending notification survives each refusal without rewriting the field");
+        uint64_t expected_light = new_light;
+        const bool evict = probe->notification == PublishedLightNotification::Evict;
+        const bool supersede = probe->notification == PublishedLightNotification::Supersede;
+        if (evict)
+          cache.RemoveChunk(root);
+        if (supersede)
+        {
+          world.SetBlock({16, 8, 16}, 0);
+          calculate();
+          expected_light = world.GetChunkManager().GetChunk(root)->GetLightFieldRevision();
+          Expect(expected_light != new_light &&
+                     cache.RequestPublishedLightRefresh(world, registry, root),
+                 "a newer field coalesces into the same publication's ticket");
+        }
+        for (int tick = 0; tick < 3; ++tick)
+          cache.ConsumeGpuApplyBacklog(world, registry, 1, 0, 0);
+        Expect(!cache.HasPendingDirty() && mesher.builds == 1 &&
+                   cache.GetPublishedLightRefreshCount() == (supersede ? 2u : 1u) &&
+                   refreshes == (supersede ? 2 : 1) &&
+                   delivered == (evict ? 0 : 1) &&
+                   (evict || (delivered_light == expected_light &&
+                              cache.GetPublishCount(root) == published &&
+                              cache.GetPublishedRenderLightBinding(root) == binding)),
+               "ordinary drain delivers the current field once or retires the evicted notice");
+        binding->on_refresh = {};
+        std::cout << "published_light_notification mode=" << int(probe->notification)
+                  << " refusals=" << refusals << " refreshes=" << refreshes
+                  << " delivered=" << delivered << " builds=" << mesher.builds << '\n';
+        return refusals;
+      }
       if (probe && probe->retirement != PublishedLightRetirement::None)
       {
         const auto mode = probe->retirement;
@@ -11451,6 +11555,22 @@ int main(int argc, char **argv)
     PublishedLightRefusalProbe probe{1, false, true};
     probe.retirement = PublishedLightRetirement::CancelAll;
     TestPublishedLightRefreshLifecycle(registry, definitions.get(), probe);
+    return 0;
+  }
+  if (argc == 2 && (std::string_view(argv[1]) == "--published-light-notification" ||
+                   std::string_view(argv[1]) == "--published-light-notification-baseline"))
+  {
+    PublishedLightRefusalProbe probe{0, false};
+    probe.baseline = std::string_view(argv[1]) == "--published-light-notification-baseline";
+    for (const auto mode : {PublishedLightNotification::Recover,
+                            PublishedLightNotification::Evict,
+                            PublishedLightNotification::Supersede})
+    {
+      probe.notification = mode;
+      TestPublishedLightRefreshLifecycle(registry, definitions.get(), probe);
+      if (probe.baseline)
+        break;
+    }
     return 0;
   }
   if (argc == 2 && std::string_view(argv[1]) == "--published-light-cancel-refusal")

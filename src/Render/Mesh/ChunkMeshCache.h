@@ -1495,6 +1495,7 @@ private:
   void DropPublishedLightRefresh(glm::ivec3 coord);
   void RetirePublishedLightRefreshToStaleLight(glm::ivec3 coord);
   void ClearPublishedLightRefresh(bool keep_debt);
+  void FinishPublishedLightRefresh(const UBlockWorld &world, glm::ivec3 coord);
   int DrainPublishedLightRefresh(const UBlockWorld &world,
                                  UBlockRegistry &registry, int max_count);
   struct PendingGpuApply
@@ -2028,9 +2029,11 @@ private:
   std::unordered_set<glm::ivec3, IVec3Hash> PendingStaleLightRemeshes_;
   struct PublishedLightRefreshTicket
   {
+    enum class Stage : uint8_t { Refresh, Demand, Notify, RetireToStaleLight };
     uint64_t world_epoch{0};
     uint32_t publication_count{0};
-    bool retire_to_stale_light{false};
+    Stage stage{Stage::Refresh};
+    bool notify_lit{false};
     uint64_t sequence{0};
     std::list<glm::ivec3>::iterator position;
   };

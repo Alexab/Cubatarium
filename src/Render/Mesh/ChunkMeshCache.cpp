@@ -3494,9 +3494,10 @@ bool UChunkMeshCache::QueuePublishedLightRefresh(
     const std::shared_ptr<const BlockDefinitionCatalog> &catalog)
 try
 {
+  using Stage = PublishedLightRefreshTicket::Stage;
   if (const auto pending = PublishedLightRefreshPending_.find(coord);
       pending != PublishedLightRefreshPending_.end() &&
-      pending->second.retire_to_stale_light)
+      pending->second.stage == Stage::RetireToStaleLight)
     return false;
   if (!CanRefreshPublishedLight(world, coord, catalog))
   {
@@ -3568,7 +3569,8 @@ try
     {
       PublishedLightRefreshPending_.emplace(
           coord, PublishedLightRefreshTicket{
-                     epoch, mesh.PublishCount, false, NextPublishedLightRefreshTicket_ + 1, position});
+                     epoch, mesh.PublishCount, Stage::Refresh, false,
+                     NextPublishedLightRefreshTicket_ + 1, position});
     }
     catch (...)
     {
@@ -3580,7 +3582,8 @@ try
   {
     const auto position = pending->second.position;
     queue.splice(queue.end(), queue, position);
-    pending->second = {epoch, mesh.PublishCount, false, NextPublishedLightRefreshTicket_ + 1, position};
+    pending->second = {epoch, mesh.PublishCount, Stage::Refresh, false,
+                       NextPublishedLightRefreshTicket_ + 1, position};
   }
   ++NextPublishedLightRefreshTicket_;
   retire_repair_hints();
@@ -3620,7 +3623,7 @@ void UChunkMeshCache::RetirePublishedLightRefreshToStaleLight(glm::ivec3 coord)
   const auto pending = PublishedLightRefreshPending_.find(coord);
   if (pending == PublishedLightRefreshPending_.end())
     return;
-  pending->second.retire_to_stale_light = true;
+  pending->second.stage = PublishedLightRefreshTicket::Stage::RetireToStaleLight;
   try
   {
     PendingStaleLightRemeshes_.insert(coord);
@@ -3645,6 +3648,73 @@ void UChunkMeshCache::ClearPublishedLightRefresh(bool keep_debt)
   PublishedLightRefreshQueue_.clear();
 }
 
+void UChunkMeshCache::FinishPublishedLightRefresh(const UBlockWorld &world,
+                                                 glm::ivec3 coord)
+{
+  using Stage = PublishedLightRefreshTicket::Stage;
+  auto pending = PublishedLightRefreshPending_.find(coord);
+  const auto ticket = pending->second;
+  const auto &mesh = GreedyCache.at(coord);
+  const auto &chunks = world.GetChunkManager();
+  const auto *chunk = chunks.GetChunk(coord);
+  if (!chunk || chunk->GetIncarnation() != mesh.RenderGeometryInputs.stamps[0].incarnation ||
+      ticket.world_epoch != CaptureStore.WorldEpoch() || !mesh.RenderLight)
+  {
+    DropPublishedLightRefresh(coord);
+    return;
+  }
+  const auto geometry_revision = mesh.PublishRevs.geom_rev;
+  const auto light_revision = mesh.PublishRevs.light_rev;
+  const auto field_incarnation = mesh.RenderLight->FieldIncarnation();
+  const auto field_revision = mesh.RenderLight->FieldRevision();
+  const auto same_field = [&]()
+  {
+    const auto *live_chunk = chunks.GetChunk(coord);
+    const auto live_field = chunks.GetSectionLightField(coord);
+    return live_chunk && live_chunk->GetLightFieldRevision() == light_revision &&
+           live_field && live_field->GetIncarnation() == field_incarnation &&
+           live_field->GetRevision() == field_revision &&
+           MeshRevisions.Current(coord) == geometry_revision;
+  };
+  if (!same_field())
+  {
+    pending->second.stage = Stage::Refresh;
+    return;
+  }
+  if (ticket.stage == Stage::Demand)
+  {
+    auto &demand = GetRenderDemandStore();
+    demand.NoteDemand(coord, geometry_revision, light_revision, 0, 0.0,
+                      ticket.world_epoch, chunk->GetIncarnation());
+    demand.NoteLightCalculationSettled(coord, ticket.world_epoch, chunk->GetIncarnation(),
+                                      light_revision, chunk->GetBlockIdRevision());
+    demand.NotePublishedRevs(coord, geometry_revision, light_revision);
+    if (const auto &target = PublicationTraceChunk(); target && *target == coord)
+    {
+      std::ostringstream message;
+      message << "field_refresh coord=(" << coord.x << "," << coord.y << ","
+              << coord.z << ") source_epoch=" << ticket.world_epoch
+              << " geometry_publication=" << ticket.publication_count
+              << " geometry_revision=" << geometry_revision
+              << " field_incarnation=" << field_incarnation
+              << " field_revision=" << field_revision;
+      CubatariumLogInfo("ChunkPublication", message.str());
+    }
+    pending->second.stage = Stage::Notify;
+  }
+  if (ticket.notify_lit && OnLitDrawableCommitted)
+    OnLitDrawableCommitted(coord);
+  // The callback can retire the exact ticket or request a newer field.
+  pending = PublishedLightRefreshPending_.find(coord);
+  if (pending == PublishedLightRefreshPending_.end() ||
+      pending->second.sequence != ticket.sequence || pending->second.stage != Stage::Notify)
+    return;
+  if (same_field())
+    DropPublishedLightRefresh(coord);
+  else
+    pending->second.stage = Stage::Refresh;
+}
+
 int UChunkMeshCache::DrainPublishedLightRefresh(const UBlockWorld &world,
                                                 UBlockRegistry &registry,
                                                 int max_count)
@@ -3665,12 +3735,11 @@ int UChunkMeshCache::DrainPublishedLightRefresh(const UBlockWorld &world,
   };
   const DrainGuard guard{DrainingPublishedLightRefresh_};
 
+  using Stage = PublishedLightRefreshTicket::Stage;
   int refreshed = 0;
-  bool field_installed = false;
   for (size_t n = 0; n < count && !queue.empty(); ++n)
   try
   {
-    field_installed = false;
     const glm::ivec3 coord = queue.front();
     const auto ticket = PublishedLightRefreshPending_.at(coord);
     // Waiters retain their queue node and give the next peer a turn even
@@ -3708,13 +3777,18 @@ int UChunkMeshCache::DrainPublishedLightRefresh(const UBlockWorld &world,
       DropPublishedLightRefresh(coord);
       continue;
     }
-    if (ticket.retire_to_stale_light)
+    if (ticket.stage == Stage::RetireToStaleLight)
     {
       if (ticket.world_epoch == CaptureStore.WorldEpoch() &&
           world.GetChunkManager().HasChunk(coord))
         RetirePublishedLightRefreshToStaleLight(coord);
       else
         DropPublishedLightRefresh(coord);
+      continue;
+    }
+    if (ticket.stage != Stage::Refresh)
+    {
+      FinishPublishedLightRefresh(world, coord);
       continue;
     }
     const auto catalog = registry.GetDefinitionsCatalogSnapshot();
@@ -3756,7 +3830,7 @@ int UChunkMeshCache::DrainPublishedLightRefresh(const UBlockWorld &world,
     const auto pending = PublishedLightRefreshPending_.find(coord);
     if (pending == PublishedLightRefreshPending_.end() ||
         pending->second.sequence != ticket.sequence ||
-        pending->second.retire_to_stale_light)
+        pending->second.stage != Stage::Refresh)
       continue;
     if (current == GreedyCache.end() ||
         current->second.PublishCount != ticket.publication_count)
@@ -3788,42 +3862,16 @@ int UChunkMeshCache::DrainPublishedLightRefresh(const UBlockWorld &world,
     mesh.MeshedLightRevision = chunk->GetLightFieldRevision();
     mesh.PublishRevs.light_rev = mesh.MeshedLightRevision;
     mesh.ProvisionalLightPreview = false;
-    field_installed = true;
-    DropPublishedLightRefresh(coord);
+    pending->second.stage = Stage::Demand;
+    pending->second.notify_lit = changed;
     PendingStaleLightRemeshes_.erase(coord);
-    auto &demand = GetRenderDemandStore();
-    demand.NoteDemand(coord, mesh.PublishRevs.geom_rev,
-                      chunk->GetLightFieldRevision(), 0, 0.0,
-                      ticket.world_epoch, chunk->GetIncarnation());
-    demand.NoteLightCalculationSettled(
-        coord, ticket.world_epoch, chunk->GetIncarnation(),
-        chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
-    demand.NotePublishedRevs(coord, mesh.PublishRevs.geom_rev,
-                             mesh.PublishRevs.light_rev);
     ++PublishedLightRefreshCount_;
     ++refreshed;
-    if (const auto &target = PublicationTraceChunk();
-        target && *target == coord)
-    {
-      std::ostringstream message;
-      message << "field_refresh coord=(" << coord.x << "," << coord.y << ","
-              << coord.z << ") source_epoch=" << ticket.world_epoch
-              << " geometry_publication=" << ticket.publication_count
-              << " geometry_revision=" << mesh.PublishRevs.geom_rev
-              << " field_incarnation=" << light->FieldIncarnation()
-              << " field_revision=" << light->FieldRevision();
-      CubatariumLogInfo("ChunkPublication", message.str());
-    }
-    if (changed && OnLitDrawableCommitted)
-      OnLitDrawableCommitted(coord);
+    FinishPublishedLightRefresh(world, coord);
   }
   catch (const std::bad_alloc &)
   {
-    // Post-publication notifications have their own delivery semantics.
-    if (field_installed)
-      throw;
-    // Any uncommitted ticket still has its queue node. Other peers keep
-    // their turns when validation or successor admission is out of memory.
+    // The ticket keeps its current stage and yields the turn to other peers.
   }
   return refreshed;
 }
