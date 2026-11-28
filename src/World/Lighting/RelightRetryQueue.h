@@ -23,6 +23,14 @@ public:
   bool Empty() const { return Jobs.empty(); }
   bool IsSuspended() const { return Suspended; }
   size_t Size() const { return Jobs.size(); }
+  NameStorageEnvelope InspectStorage() const noexcept
+  {
+    StlSourceStorage storage;
+    storage.List(Jobs);
+    for (const auto &job : Jobs)
+      job.AddBackingStorage(storage);
+    return storage.bytes;
+  }
   template <typename Submit> void Drain(size_t limit, Submit submit)
   {
     if (Suspended) return;

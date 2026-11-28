@@ -44,6 +44,18 @@ public:
   {
     return WorkSlotsPending.load(std::memory_order_relaxed);
   }
+  struct ReservationSnapshot
+  {
+    size_t snapshot_bytes, result_bytes, gpu_pending_bytes, work_slots;
+    size_t snapshot_limit, result_limit, gpu_pending_limit, work_slot_limit;
+  };
+  // For owner-thread checkpoints. Used counts are independent atomic reads;
+  // caps are configured separately from running jobs.
+  ReservationSnapshot ReadReservations() const
+  {
+    return {SnapshotPendingBytes(), ResultPendingBytes(), GpuPendingBytes(), WorkSlotsInUse(),
+            SnapshotCap, ResultCap, GpuCap, WorkSlotCap};
+  }
 
 private:
   std::atomic<std::size_t> SnapshotPending{0};

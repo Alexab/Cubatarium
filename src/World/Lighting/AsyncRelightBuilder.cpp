@@ -30,43 +30,29 @@ std::size_t ResolveRelightWorkerCount(std::size_t thread_count)
 }
 
 std::mutex gRelightCaptureMutex;
-struct RelightWorkSlotGuard
-{
-  bool held{UPipelineAdmission::Get().TryAcquireWorkSlot()};
-  ~RelightWorkSlotGuard()
-  {
-    if (held) UPipelineAdmission::Get().ReleaseWorkSlot();
-  }
-};
 
-void ReleaseRelightSnapshot(std::optional<UChunkRelightSnapshot> &snapshot,
-                            const RelightComputeResult &result)
+bool TraceRelightStorage()
 {
-  static const bool trace =
+  static const bool enabled =
       IsEnvironmentFlagEnabledUncached("CUBATARIUM_ASYNC_RELIGHT_STORAGE_DIAGNOSTICS");
-  NameStorageEnvelope captured;
-  if (trace)
-  {
-    captured = snapshot->InspectBackingStorage();
-    CubatariumLogInfo("AsyncRelightStorage", "computed");
-  }
-  snapshot.reset();
-  if (!trace)
-    return;
-  CubatariumLogInfo("AsyncRelightStorage", "before publish");
-  StlSourceStorage output;
-  result.AddBackingStorage(output);
+  return enabled;
+}
+
+bool TrackRelightCaptureStorage()
+{
+  static const bool enabled = TraceRelightStorage() ||
+      IsEnvironmentFlagEnabledUncached("CUBATARIUM_RELIGHT_CENSUS");
+  return enabled;
+}
+
+void AddRelightResultBacking(StlSourceStorage &storage, const RelightComputeResult &result)
+{
+  result.AddBackingStorage(storage);
   for (const auto &chunk : result.chunks)
     if (chunk.padded_light)
-      output.SharedObject<SectionLightVolume>();
+      storage.SharedObject<SectionLightVolume>();
   if (result.content_certificate)
-    result.content_certificate->AddStorage(output);
-  CubatariumLogInfo("AsyncRelightStorage",
-                   "job=" + std::to_string(result.job_id) +
-                       " epoch=" + std::to_string(result.submitEpoch) +
-                       " snapshot_bytes=" + std::to_string(captured.requested) +
-                       " result_bytes=" + std::to_string(output.bytes.requested) +
-                       " supported=" + std::to_string(captured.supported && output.bytes.supported));
+    result.content_certificate->AddStorage(storage);
 }
 
 std::vector<RelightJobSpec> TakeRetrySpecs(std::list<RelightJobSpec> &source)
@@ -88,6 +74,79 @@ std::vector<RelightJobSpec> TakeRetrySpecs(std::list<RelightJobSpec> &source)
 }
 } // namespace
 
+// The pool's callable shares this owner. Cancellation of a queued callable
+// retires its snapshot before releasing the work slot or its byte sample.
+struct UAsyncRelightBuilder::WorkSlot
+{
+  explicit WorkSlot(UAsyncRelightBuilder &owner) : Owner(owner) {}
+  ~WorkSlot()
+  {
+    ReleaseCapture();
+    if (held)
+      UPipelineAdmission::Get().ReleaseWorkSlot();
+  }
+
+  void RetainCapture(UChunkRelightSnapshot &&capture)
+  {
+    snapshot.emplace(std::move(capture));
+    if (!TrackRelightCaptureStorage())
+      return;
+    backing = snapshot->InspectBackingStorage();
+    std::lock_guard<std::mutex> lock(Owner.CaptureStorageMutex);
+    if (backing.supported && backing.requested > SIZE_MAX - Owner.CaptureBytes)
+      backing.supported = false;
+    ++Owner.CaptureCount;
+    if (backing.supported)
+      Owner.CaptureBytes += backing.requested;
+    else
+      ++Owner.CaptureUnmodeled;
+    Owner.CapturePeakBytes = std::max(Owner.CapturePeakBytes, Owner.CaptureBytes);
+    Owner.CapturePeakCount = std::max(Owner.CapturePeakCount, Owner.CaptureCount);
+  }
+
+  void ReleaseCapture()
+  {
+    if (!snapshot)
+      return;
+    if (!TrackRelightCaptureStorage())
+    {
+      snapshot.reset();
+      return;
+    }
+    std::lock_guard<std::mutex> lock(Owner.CaptureStorageMutex);
+    snapshot.reset();
+    --Owner.CaptureCount;
+    if (backing.supported)
+      Owner.CaptureBytes -= backing.requested;
+    else
+      --Owner.CaptureUnmodeled;
+  }
+
+  void FinishCapture(const RelightComputeResult &result)
+  {
+    const bool trace = TraceRelightStorage();
+    if (trace)
+      CubatariumLogInfo("AsyncRelightStorage", "computed");
+    ReleaseCapture();
+    if (!trace)
+      return;
+    CubatariumLogInfo("AsyncRelightStorage", "before publish");
+    StlSourceStorage output;
+    AddRelightResultBacking(output, result);
+    CubatariumLogInfo("AsyncRelightStorage",
+                     "job=" + std::to_string(result.job_id) +
+                         " epoch=" + std::to_string(result.submitEpoch) +
+                         " snapshot_bytes=" + std::to_string(backing.requested) +
+                         " result_bytes=" + std::to_string(output.bytes.requested) +
+                         " supported=" + std::to_string(backing.supported && output.bytes.supported));
+  }
+
+  UAsyncRelightBuilder &Owner;
+  bool held{UPipelineAdmission::Get().TryAcquireWorkSlot()};
+  std::optional<UChunkRelightSnapshot> snapshot;
+  NameStorageEnvelope backing;
+};
+
 UAsyncRelightBuilder::UAsyncRelightBuilder(std::size_t thread_count)
     : WorkerCount(static_cast<int>(ResolveRelightWorkerCount(thread_count))),
       Pool(ResolveRelightWorkerCount(thread_count), "Relight")
@@ -106,7 +165,7 @@ void UAsyncRelightBuilder::Enqueue(UChunkRelightSnapshot snapshot,
   const uint64_t job_id = snapshot.GetJobId() > 0
                               ? snapshot.GetJobId()
                               : NextJobId.fetch_add(1, std::memory_order_relaxed);
-  auto work_slot = std::make_shared<RelightWorkSlotGuard>();
+  auto work_slot = std::make_shared<WorkSlot>(*this);
   if (!work_slot->held)
   {
     auto retry = snapshot.GetJobSpec();
@@ -122,22 +181,22 @@ void UAsyncRelightBuilder::Enqueue(UChunkRelightSnapshot snapshot,
   snapshot.SetSubmitContext(work_token, snapshot.GetDependencyStamp());
   auto retry = snapshot.GetJobSpec();
   retry.job_id = job_id;
+  snapshot.SetInputCatalog(registry.GetDefinitionsCatalogSnapshot());
+  work_slot->RetainCapture(std::move(snapshot));
   RegisterJob(std::move(retry), submit_epoch,
       std::chrono::duration_cast<std::chrono::milliseconds>(
           std::chrono::steady_clock::now().time_since_epoch()).count());
 
-  snapshot.SetInputCatalog(registry.GetDefinitionsCatalogSnapshot());
-
-  if (!Pool.TryEnqueue([this, snapshot = std::optional{std::move(snapshot)}, registryPtr = &registry,
+  if (!Pool.TryEnqueue([this, registryPtr = &registry,
                 job_id,
                 submit_epoch, work_slot = std::move(work_slot)]() mutable
                {
                  // Compute uses the pinned immutable material catalog throughout
                  // the flood; the registry is only a fallback for legacy callers.
-                 RelightComputeResult result = snapshot->Compute(*registryPtr);
+                 RelightComputeResult result = work_slot->snapshot->Compute(*registryPtr);
                  result.job_id = job_id;
                  result.submitEpoch = submit_epoch;
-                 ReleaseRelightSnapshot(snapshot, result);
+                 work_slot->FinishCapture(result);
                  PublishResult(std::move(result));
                }))
     ReturnUnsubmittedJob(job_id, submit_epoch);
@@ -159,7 +218,7 @@ AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueJob(
 
   // Refuse compute before allocating its captured payload. The normal World
   // discarded-job consumer retains/replays the complete request specification.
-  auto work_slot = std::make_shared<RelightWorkSlotGuard>();
+  auto work_slot = std::make_shared<WorkSlot>(*this);
   if (!work_slot->held)
   {
     std::lock_guard<std::mutex> lock(DiscardedSourcesMutex);
@@ -236,35 +295,34 @@ AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueJob(
             " draw_gate=" + std::to_string(spec.visible_draw_gate_repair));
   }
 
+  snapshot.SetInputCatalog(registry.GetDefinitionsCatalogSnapshot());
+  work_slot->RetainCapture(std::move(snapshot));
   RegisterJob(std::move(spec), submit_epoch,
       std::chrono::duration_cast<std::chrono::milliseconds>(
           capture_started.time_since_epoch()).count());
 
-  snapshot.SetInputCatalog(registry.GetDefinitionsCatalogSnapshot());
-
   const auto submit_started = std::chrono::steady_clock::now();
   if (!Pool.TryEnqueue(
-      [this, snapshot = std::optional{std::move(snapshot)}, registry = &registry,
+      [this, registry = &registry,
        job_id, submit_epoch,
        work_slot = std::move(work_slot), audit_relight, captured_full_n,
        captured_neighbor_light_n, captured_geometry_halo_n,
        captured_sky_context_n, sky_context_capture_ms]() mutable
       {
-        (void)work_slot;
         const auto compute_started = std::chrono::steady_clock::now();
         if (audit_relight)
         {
           CubatariumLogInfo("RelightAudit",
                             "worker_start job=" + std::to_string(job_id));
         }
-        RelightComputeResult result = snapshot->Compute(*registry);
+        RelightComputeResult result = work_slot->snapshot->Compute(*registry);
         const double compute_ms =
             std::chrono::duration<double, std::milli>(
                 std::chrono::steady_clock::now() - compute_started)
                 .count();
         result.job_id = job_id;
         result.submitEpoch = submit_epoch;
-        ReleaseRelightSnapshot(snapshot, result);
+        work_slot->FinishCapture(result);
         if (audit_relight)
         {
           CubatariumLogInfo(
@@ -406,6 +464,40 @@ UAsyncRelightBuilder::DrainCompleted(int max_per_frame)
   }
   drained.erase(kept_end, drained.end());
   return drained;
+}
+
+UAsyncRelightBuilder::StorageSnapshot UAsyncRelightBuilder::InspectStorage() const
+{
+  std::lock_guard<std::mutex> owner_lock(InFlightMutex);
+  std::lock_guard<std::mutex> discarded_lock(DiscardedSourcesMutex);
+  std::lock_guard<std::mutex> capture_lock(CaptureStorageMutex);
+  StorageSnapshot out;
+  out.captures = CaptureCount;
+  out.capture_backing = {CaptureBytes, TrackRelightCaptureStorage() && CaptureUnmodeled == 0, false};
+  out.capture_peak_bytes = CapturePeakBytes;
+  out.capture_peak_count = CapturePeakCount;
+  StlSourceStorage slots;
+  StlSourceStorage completed;
+  Completed.InspectStorage([&](size_t count) { slots.Buffer(count, sizeof(RelightComputeResult)); },
+                           [&](const RelightComputeResult &result) {
+                             ++out.completed;
+                             AddRelightResultBacking(completed, result);
+                           });
+  out.completed_slots = slots.bytes;
+  out.completed_backing = completed.bytes;
+  StlSourceStorage retries;
+  retries.Hash(InFlight);
+  const auto add_retries = [&](const std::list<RelightJobSpec> &jobs) {
+    out.retries += jobs.size();
+    retries.List(jobs);
+    for (const auto &job : jobs)
+      job.AddBackingStorage(retries);
+  };
+  add_retries(RetryObligations);
+  add_retries(DiscardedJobs);
+  add_retries(OverflowJobs);
+  out.retry_storage = retries.bytes;
+  return out;
 }
 
 bool UAsyncRelightBuilder::HasPendingWork() const

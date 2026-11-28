@@ -81,6 +81,7 @@ public:
   {
     size_t overflow_count{0}, discarded_count{0}, in_flight_count{0};
     UAllocationCountingResource::Snapshot jobs, discarded;
+    size_t completed_count{0}, completed_slots{0};
   };
   RetryStorageSnapshot GetRetryStorageSnapshot() const;
   explicit UAsyncMeshBuilder(std::size_t thread_count = 0);

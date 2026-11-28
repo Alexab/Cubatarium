@@ -427,6 +427,10 @@ public:
   int GetAsyncInFlightCount() const;
   size_t GetMeshCompletedSize() const;
   size_t GetMeshCompletedCapacity() const;
+  UAsyncMeshBuilder::RetryStorageSnapshot InspectAsyncMeshStorage() const
+  {
+    return AsyncBuilder ? AsyncBuilder->GetRetryStorageSnapshot() : UAsyncMeshBuilder::RetryStorageSnapshot{};
+  }
   uint64_t GetMeshCompletedDiscardedOverflow() const;
   void SetMeshCompletedCapacity(size_t cap);
   uint64_t GetMeshDiscardedLateCount() const;

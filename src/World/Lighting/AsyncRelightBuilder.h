@@ -91,8 +91,17 @@ public:
     return LastCaptureNeighborLightN;
   }
 
+  struct StorageSnapshot
+  {
+    NameStorageEnvelope capture_backing, completed_slots, completed_backing, retry_storage;
+    size_t captures{0}, capture_peak_bytes{0}, capture_peak_count{0};
+    size_t completed{0}, retries{0};
+  };
+  StorageSnapshot InspectStorage() const;
+
 private:
   friend struct AsyncRelightLifecycleTestAccess;
+  struct WorkSlot;
   void RegisterJob(RelightJobSpec spec, uint64_t submit_epoch, int64_t submitted_ms);
   void PublishResult(RelightComputeResult &&result);
   // InFlightMutex protects both accepted and overflow retry nodes.
@@ -122,6 +131,11 @@ private:
   std::atomic<uint64_t> DiscardedLate{0};
   mutable std::mutex DiscardedSourcesMutex;
   std::list<RelightJobSpec> DiscardedJobs;
+  // Counts captures from queue admission until their backing is destroyed.
+  // WorkSlot updates these only while storage diagnostics are enabled.
+  mutable std::mutex CaptureStorageMutex;
+  size_t CaptureCount{0}, CaptureBytes{0}, CaptureUnmodeled{0};
+  size_t CapturePeakBytes{0}, CapturePeakCount{0};
   int LastCaptureFullN{0};
   int LastCaptureNeighborLightN{0};
   // Join before destroying any state captured by callbacks.

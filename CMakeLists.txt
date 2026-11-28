@@ -2159,6 +2159,9 @@ set_tests_properties(async_relight_resize_test PROPERTIES LABELS "integration;li
 add_test(NAME async_relight_overflow_refusal_test
     COMMAND $<TARGET_FILE:async_relight_lifecycle_test> --overflow-refusal)
 set_tests_properties(async_relight_overflow_refusal_test PROPERTIES LABELS "integration;lighting;memory" TIMEOUT 20)
+add_test(NAME async_relight_pipeline_storage_test
+    COMMAND $<TARGET_FILE:async_relight_lifecycle_test> --pipeline-storage)
+set_tests_properties(async_relight_pipeline_storage_test PROPERTIES LABELS "integration;lighting;memory" TIMEOUT 20)
 add_test(NAME catalog_relight_queue_owners_test
     COMMAND $<TARGET_FILE:async_relight_lifecycle_test> --catalog-queue-owners
         ${CMAKE_CURRENT_BINARY_DIR}/catalog-relight-queue-owners.json)

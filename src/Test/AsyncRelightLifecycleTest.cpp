@@ -347,6 +347,89 @@ bool TestRelightOverflowRefusal(bool precaptured, bool bounded)
   return exact && retry_retained && transfer.refusals == 1 && transfer.live == 0 &&
       handoff.attempts == 0;
 }
+
+bool TestPipelineStorageCheckpoint()
+{
+  using namespace cutum;
+  using namespace std::chrono_literals;
+  auto definitions = std::make_shared<UBlockDefinitionStorage>();
+  UBlockRegistry registry(nullptr, definitions);
+  UBlockWorld world;
+  world.SetVerticalProfile({-48, -33, -48});
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  UAsyncRelightBuilder builder(1);
+  builder.SetCompletedCapacity(2);
+  RelightJobSpec spec;
+  spec.job_id = 9601;
+  spec.block_positions = {{4, -40, 4}};
+  spec.min_world_y = -48;
+  spec.max_world_y = -33;
+  spec.column_center_only = true;
+  spec.include_known_air_outputs = true;
+  spec.known_air_output_sections = {{0, -3, 0}};
+  builder.EnqueueJob(world, spec, registry);
+  if (!builder.WaitIdleFor(5s))
+    return false;
+  const auto ready = builder.InspectStorage();
+  if (ready.completed != 1 || ready.captures != 0 || ready.retries != 1 ||
+      ready.capture_backing.requested != 0 || ready.completed_backing.requested == 0)
+    return false;
+
+  auto captured_spec = spec;
+  captured_spec.job_id = 9602;
+  auto captured = UChunkRelightSnapshot::Capture(world, captured_spec);
+  const auto one_capture = captured.InspectBackingStorage();
+  spec.job_id = 9603;
+  RelightRetryQueue world_retries;
+  const auto empty_world = world_retries.InspectStorage();
+  std::promise<void> entered, release;
+  std::future<void> started = entered.get_future();
+  AsyncRelightLifecycleTestAccess::BlockWorker(builder, entered, release.get_future().share());
+  if (started.wait_for(5s) != std::future_status::ready)
+  {
+    release.set_value();
+    (void)builder.WaitIdleFor(5s);
+    return false;
+  }
+  builder.Enqueue(std::move(captured), registry);
+  builder.EnqueueJob(world, spec, registry);
+  UAsyncRelightBuilder::StorageSnapshot simultaneous;
+  observation::Counts allocations;
+  {
+    observation::Scope fail(0);
+    simultaneous = builder.InspectStorage();
+    allocations = observation::Snapshot();
+  }
+  const auto work_slots = UPipelineAdmission::Get().ReadReservations().work_slots;
+  builder.CancelPending();
+  const auto cancelled = builder.InspectStorage();
+  builder.TransferDiscardedJobs(world_retries);
+  const auto transferred = builder.InspectStorage();
+  const auto deferred = world_retries.InspectStorage();
+  release.set_value();
+  const bool idle = builder.WaitIdleFor(5s);
+  const auto joined_retry_before = cancelled.retry_storage.requested + empty_world.requested;
+  const auto joined_retry_after = transferred.retry_storage.requested + deferred.requested;
+  const bool exact = idle && !allocations.attempts && one_capture.supported && one_capture.requested > 0 &&
+      simultaneous.capture_backing.supported && simultaneous.completed_slots.supported &&
+      simultaneous.completed_backing.supported && simultaneous.retry_storage.supported && deferred.supported &&
+      simultaneous.captures == 2 && simultaneous.capture_backing.requested == 2 * one_capture.requested &&
+      simultaneous.capture_peak_count == 2 && simultaneous.capture_peak_bytes == simultaneous.capture_backing.requested &&
+      simultaneous.completed == 1 && simultaneous.completed_backing.requested == ready.completed_backing.requested &&
+      simultaneous.retries == 3 && work_slots == 2 && cancelled.captures == 0 &&
+      cancelled.capture_backing.requested == 0 && cancelled.completed == 0 && cancelled.retries == 3 &&
+      transferred.retries == 0 && world_retries.Size() == 3 && joined_retry_before == joined_retry_after &&
+      UPipelineAdmission::Get().ReadReservations().work_slots == 0;
+  std::cout << "relight_pipeline_storage exact=" << exact << " observations=" << allocations.attempts
+            << " captures=" << simultaneous.captures << " capture_bytes=" << simultaneous.capture_backing.requested
+            << " capture_peak=" << simultaneous.capture_peak_bytes << " completed=" << simultaneous.completed
+            << " completed_slots=" << simultaneous.completed_slots.requested
+            << " completed_bytes=" << simultaneous.completed_backing.requested << " retries=" << simultaneous.retries
+            << " retry_bytes=" << simultaneous.retry_storage.requested << " cancelled_capture=" << cancelled.capture_backing.requested
+            << " retry_join_before=" << joined_retry_before << " retry_join_after=" << joined_retry_after
+            << " work_slots=" << work_slots << '\n';
+  return exact;
+}
 }
 
 #include "Test/CatalogRelightQueueOwners.h"
@@ -380,6 +463,12 @@ int main(int argc,char **argv)
     const bool world = TestRelightOverflowRefusal(false, true);
     const bool lossless = TestRelightOverflowRefusal(false, false);
     return captured && world && lossless ? 0 : 1;
+  }
+  if (argc == 2 && std::string_view(argv[1]) == "--pipeline-storage")
+  {
+    _putenv_s("CUBATARIUM_RELIGHT_AUDIT", "0");
+    _putenv_s("CUBATARIUM_RELIGHT_CENSUS", "1");
+    return TestPipelineStorageCheckpoint() ? 0 : 1;
   }
   _putenv_s("CUBATARIUM_RELIGHT_AUDIT", "1");
   if(argc==3 && std::string(argv[1])=="--catalog-queue-owners")return TestCatalogRelightQueueOwners(argv[2]);

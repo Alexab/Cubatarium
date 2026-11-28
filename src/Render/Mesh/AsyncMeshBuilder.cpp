@@ -809,8 +809,9 @@ UAsyncMeshBuilder::RetryStorageSnapshot UAsyncMeshBuilder::GetRetryStorageSnapsh
 {
   std::lock_guard<std::mutex> owner_lock(InFlightMutex);
   std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
+  const auto completed = Completed.GetStorageSnapshot();
   return {OverflowRetryCount, DiscardedCoords.size(), TrackedJobs.size() - OverflowRetryCount,
-          JobMemory.GetSnapshot(), DiscardedMemory.GetSnapshot()};
+          JobMemory.GetSnapshot(), DiscardedMemory.GetSnapshot(), completed.count, completed.slots};
 }
 
 } // namespace cutum

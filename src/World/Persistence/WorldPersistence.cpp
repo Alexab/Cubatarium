@@ -6270,6 +6270,15 @@ size_t UWorldPersistence::GetTerrainColumnIoOwnerCountUpperBound() const
          (ChunkStorage ? ChunkStorage->PendingSaveColumns.size() : 0);
 }
 
+UWorldPersistence::IoAdmissionSnapshot UWorldPersistence::ReadIoAdmission() const
+{
+  if (!AsyncChunkIo)
+    return {};
+  return {AsyncChunkIo->GetOutstandingLoadCount(), AsyncChunkIo->GetOutstandingWriteCount(),
+          AsyncChunkIo->GetOutstandingFlagSaveCount(), UAsyncChunkIO::kMaxOutstandingLoads,
+          UAsyncChunkIO::kMaxOutstandingWrites, UAsyncChunkIO::kMaxOutstandingFlagSaves};
+}
+
 bool UWorldPersistence::HasTerrainColumnMetadataOwner(glm::ivec3 ground) const
 {
   const glm::ivec2 column(ground.x, ground.z);

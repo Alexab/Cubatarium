@@ -111,10 +111,11 @@ int main()
   check(admission.WorkSlotsInUse() == 0, "work slot released");
   check(admission.TryAcquireWorkSlot(), "work slot reacquire after release");
   admission.ReleaseWorkSlot();
-  // Audit16 S6 stress: fill snapshot+result+slots to cap; deny; cancel→0.
+  // Fill all three independent byte pools and the work slots together.
   {
     admission.SetSnapshotCap(128);
     admission.SetResultCap(64);
+    admission.SetGpuCap(256);
     admission.SetWorkSlotCap(4);
     check(admission.TryAcquireSnapshotBytes(128), "stress snapshot fill");
     check(!admission.TryAcquireSnapshotBytes(1), "stress snapshot deny at cap");
@@ -122,12 +123,23 @@ int main()
     check(admission.TryAcquireResultBytes(64), "stress result fill");
     check(!admission.TryAcquireResultBytes(1), "stress result deny at cap");
     check(admission.ResultPendingBytes() == 64, "stress result pending==cap");
+    const bool gpu_reserved = admission.TryAcquireGpuPendingBytes(256);
+    UPipelineCreditGuard gpu(PipelineCreditKind::Gpu, 256, gpu_reserved);
+    check(gpu_reserved && !admission.TryAcquireGpuPendingBytes(1), "stress GPU pending deny at cap");
     int slots = 0;
     while (admission.TryAcquireWorkSlot())
       ++slots;
     check(slots == 4, "stress work slots filled to cap");
     check(!admission.TryAcquireWorkSlot(), "stress work slot deny");
     check(admission.WorkSlotsInUse() == 4, "stress slots in use==cap");
+    const auto charged = admission.ReadReservations();
+    const auto charged_bytes = charged.snapshot_bytes + charged.result_bytes + charged.gpu_pending_bytes;
+    const auto limit_bytes = charged.snapshot_limit + charged.result_limit + charged.gpu_pending_limit;
+    check(charged_bytes == 448 && charged_bytes == limit_bytes &&
+              charged.work_slots == charged.work_slot_limit,
+          "all live reservation terms sum to their distinct byte limit");
+    std::cout << "pipeline_credit_composition charged=" << charged_bytes << " limit=" << limit_bytes
+              << " work_slots=" << charged.work_slots << '\n';
     // Dual-lane style: release one FM-like and one remesh-like credit cycle.
     admission.ReleaseWorkSlot();
     check(admission.TryAcquireWorkSlot(), "stress FM credit cycle");
@@ -141,6 +153,7 @@ int main()
     check(admission.ResultPendingBytes() == 0, "stress result credits→0");
     check(admission.WorkSlotsInUse() == 0, "stress work slots→0");
   }
+  check(admission.ReadReservations().gpu_pending_bytes == 0, "stress GPU pending credits→0");
   UCompletedJobQueue<int> completed;
   completed.SetCapacity(3);
   completed.Push(10);

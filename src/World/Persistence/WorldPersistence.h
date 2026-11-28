@@ -264,6 +264,12 @@ public:
   bool IsTerrainColumnDiskLoadPending(glm::ivec3 ground_coord) const;
   bool HasTerrainColumnIoOwner(glm::ivec3 ground_coord) const;
   size_t GetTerrainColumnIoOwnerCountUpperBound() const;
+  struct IoAdmissionSnapshot
+  {
+    size_t loads, writes, light_flags;
+    size_t load_limit, write_limit, light_flag_limit;
+  };
+  IoAdmissionSnapshot ReadIoAdmission() const;
   /// Indexed owner checks only; no FIFO position scans.
   bool HasTerrainColumnMetadataOwner(glm::ivec3 ground_coord) const;
 
