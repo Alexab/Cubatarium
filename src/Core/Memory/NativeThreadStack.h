@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Environment.h"
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -130,7 +131,8 @@ inline bool Enabled() noexcept
 #ifdef _WIN32
   static const bool enabled = [] {
     const char *directory = std::getenv("CUBA_CATALOG_RUNTIME_DOMAIN");
-    return directory && *directory;
+    return (directory && *directory) ||
+           IsEnvironmentFlagEnabledUncached("CUBATARIUM_WORLD_MEMORY_PHASES");
   }();
   return enabled;
 #else

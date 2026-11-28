@@ -340,6 +340,7 @@ void UWorldStreaming::SetStreamerMaxLoadOpsPerFrame(int value)
 
 void UWorldStreaming::PrepareEnterGameSession(UWorld &world)
 {
+  LoggedActiveSaveMemory = false;
   if (!world.BlockRegistry)
   {
     return;
@@ -6631,6 +6632,129 @@ void UWorldStreaming::RefreshStreamerSettings(
   Streamer->SetRingGateEnabled(settings.RingGateEnabled);
 }
 
+NameStorageEnvelope UWorldStreaming::AppendTerrainStorageCensus(
+    const UWorld &world, glm::ivec3 focus, std::ostream &out) const
+{
+  const auto census_frame = world.GetStreamingFrameEpoch();
+  const auto light = world.BlockWorld.InspectRetainedRelightStorage();
+  const auto &manager = world.BlockWorld.GetChunkManager();
+  const auto geometry = manager.GetResidentChunkCount();
+  const auto recycled = manager.GetFreeListSize();
+  const auto geometry_bytes = (geometry + recycled) * sizeof(UChunk);
+  const auto chunk_metadata = manager.GetMetadataAllocationSnapshot().live_bytes;
+  const auto relight = world.AsyncRelight ? world.AsyncRelight->InspectStorage() :
+                                            UAsyncRelightBuilder::StorageSnapshot{};
+  const auto world_retries = world.DeferredRelightRetries.InspectStorage();
+  const size_t returned_relight_count = world.ReturnedRelightResult.has_value();
+  StlSourceStorage returned_relight;
+  if (world.ReturnedRelightResult)
+    world.ReturnedRelightResult->AddOutputStorage(returned_relight);
+  const auto mesh = UPipelineAdmission::Get().ReadReservations();
+  const auto mesh_storage = world.MeshService ? world.MeshService->GetCache().InspectAsyncMeshStorage() :
+                                              UAsyncMeshBuilder::RetryStorageSnapshot{};
+  const auto column_record_bytes = world.ColumnRecords.GetAllocationSnapshot().live_bytes;
+  const auto io = world.Persistence->ReadIoAdmission();
+  const auto generation_metadata = ChunkScheduler ?
+      ChunkScheduler->GetMetadataStorageSnapshot().containers.live_bytes : 0;
+  const auto generation_controls = ChunkScheduler ?
+      ChunkScheduler->GetControlAllocationSnapshot().live_bytes : 0;
+
+  // Source-layout terms read at this checkpoint. Shared result payload may
+  // also belong to a world field. Charging both is conservative for these
+  // terms. Admission reservations and I/O counts are reported separately.
+  auto named = light.owned;
+  const auto add_storage = [&](const NameStorageEnvelope &term) {
+    named.supported &= term.supported;
+    named.overflow |= term.overflow;
+    NameStorageAdd(named, term.requested);
+  };
+  add_storage(world_retries);
+  add_storage(returned_relight.bytes);
+  if (world.AsyncRelight)
+  {
+    add_storage(relight.capture_backing);
+    add_storage(relight.completed_slots);
+    add_storage(relight.completed_backing);
+    add_storage(relight.retry_storage);
+  }
+  const auto mesh_slot_bytes = NameStorageBufferRequest(mesh_storage.completed_slots, sizeof(MeshBuildResult), named);
+  for (const auto term : {geometry_bytes, chunk_metadata, generation_metadata, generation_controls,
+                          column_record_bytes, mesh_slot_bytes, mesh_storage.jobs.live_bytes,
+                          mesh_storage.discarded.live_bytes})
+    NameStorageAdd(named, term);
+  NameStorageEnvelope charged{};
+  NameStorageEnvelope charge_limit{};
+  for (const auto term : {mesh.snapshot_bytes, mesh.result_bytes, mesh.gpu_pending_bytes})
+    NameStorageAdd(charged, term);
+  for (const auto term : {mesh.snapshot_limit, mesh.result_limit, mesh.gpu_pending_limit})
+    NameStorageAdd(charge_limit, term);
+  out << "frame_epoch=" << census_frame
+      << " focus_x=" << focus.x << " focus_z=" << focus.z
+      << " supported=" << (light.owned.supported && !light.owned.overflow)
+      << " fields=" << light.fields << " padded=" << light.padded_volumes
+      << " proof_slots=" << light.proof_slots << " contexts=" << light.contexts
+      << " certificates=" << light.certificates << " memo_entries=" << light.memo_entries
+      << " memo_only=" << light.memo_only_contexts << " expired=" << light.expired_contexts
+      << " light_bytes=" << light.owned.requested
+      << " field_bytes=" << light.field_bytes << " padded_bytes=" << light.padded_bytes
+      << " context_bytes=" << light.context_bytes << " certificate_bytes=" << light.certificate_bytes
+      << " memo_bytes=" << light.memo_bytes
+      << " resident_geometry=" << geometry << " recycled_geometry=" << recycled
+      << " recycle_cap=" << manager.GetMaxFreeListChunks()
+      << " recycled_light_fields=" << light.fields - manager.GetSectionLightFieldCount()
+      << " geometry_bytes=" << geometry_bytes
+      << " chunk_manager_metadata_bytes=" << chunk_metadata
+      << " column_record_bytes=" << column_record_bytes
+      << " relight_capture_count=" << relight.captures
+      << " relight_capture_bytes=" << relight.capture_backing.requested
+      << " relight_capture_peak_count=" << relight.capture_peak_count
+      << " relight_capture_peak_bytes=" << relight.capture_peak_bytes
+      << " relight_completed_count=" << relight.completed
+      << " relight_completed_limit=" << world.GetRelightCompletedCapacity()
+      << " relight_result_slot_bytes=" << sizeof(RelightComputeResult)
+      << " relight_completed_slots_bytes=" << relight.completed_slots.requested
+      << " relight_completed_backing_bytes=" << relight.completed_backing.requested
+      << " relight_builder_retry_count=" << relight.retries
+      << " relight_builder_retry_bytes=" << relight.retry_storage.requested
+      << " relight_world_retry_count=" << world.DeferredRelightRetries.Size()
+      << " relight_world_retry_bytes=" << world_retries.requested
+      << " relight_returned_count=" << returned_relight_count
+      << " relight_returned_bytes=" << returned_relight.bytes.requested
+      << " relight_outstanding_request_count=" << relight.retries + world.DeferredRelightRetries.Size() + returned_relight_count
+      << " relight_outstanding_request_limit=" << UWorld::kAsyncRelightRequestLimit
+      << " mesh_completed_count=" << mesh_storage.completed_count
+      << " mesh_completed_slots_bytes=" << mesh_slot_bytes
+      << " mesh_job_index_bytes=" << mesh_storage.jobs.live_bytes
+      << " mesh_discarded_index_bytes=" << mesh_storage.discarded.live_bytes
+      << " mesh_retry_count=" << mesh_storage.overflow_count + mesh_storage.discarded_count
+      << " mesh_snapshot_reserved_bytes=" << mesh.snapshot_bytes
+      << " mesh_result_reserved_bytes=" << mesh.result_bytes
+      << " gpu_pending_reserved_bytes=" << mesh.gpu_pending_bytes
+      << " snapshot_credit_limit_bytes=" << mesh.snapshot_limit
+      << " result_credit_limit_bytes=" << mesh.result_limit
+      << " gpu_pending_credit_limit_bytes=" << mesh.gpu_pending_limit
+      << " pipeline_work_slots=" << mesh.work_slots << " pipeline_work_slot_limit=" << mesh.work_slot_limit
+      << " pipeline_credit_bytes=" << charged.requested
+      << " pipeline_credit_limit_bytes=" << charge_limit.requested
+      << " pipeline_credit_sample_valid=" << (!charged.overflow && !charge_limit.overflow &&
+          mesh.snapshot_bytes <= mesh.snapshot_limit && mesh.result_bytes <= mesh.result_limit &&
+          mesh.gpu_pending_bytes <= mesh.gpu_pending_limit && mesh.work_slots <= mesh.work_slot_limit)
+      << " generation_metadata_bytes=" << generation_metadata
+      << " generation_control_bytes=" << generation_controls
+      << " generation_reserved_bytes=" << (ChunkScheduler ? ChunkScheduler->BufferReservedBytes() : 0)
+      << " generation_buffer_limit_bytes=" << (ChunkScheduler ? ChunkScheduler->BufferBudgetLimit() : 0)
+      << " generation_settings_reserved_bytes=" << (ChunkScheduler ? ChunkScheduler->SettingsPayloadBytes() : 0)
+      << " generation_settings_limit_bytes=" << (ChunkScheduler ? ChunkScheduler->SettingsPayloadLimit() : 0)
+      << " generation_retained_results=" << (ChunkScheduler ? ChunkScheduler->GetRetainedGenerationResultCount() : 0)
+      << " terrain_io_owners=" << world.Persistence->GetTerrainColumnIoOwnerCountUpperBound()
+      << " io_load_credits=" << io.loads << " io_load_credit_limit=" << io.load_limit
+      << " io_write_credits=" << io.writes << " io_write_credit_limit=" << io.write_limit
+      << " io_flag_save_credits=" << io.light_flags << " io_flag_save_credit_limit=" << io.light_flag_limit
+      << " streaming_named_supported=" << (named.supported && !named.overflow)
+      << " streaming_named_bytes=" << named.requested;
+  return named;
+}
+
 void UWorldStreaming::UpdateStreaming(
     UWorld &world, UWorldMeshService &meshService, const RenderSettings &render,
     int renderDistanceChunks, int &effectiveRenderDistance,
@@ -7890,126 +8014,26 @@ void UWorldStreaming::UpdateStreaming(
     CubatariumLogInfo("ColumnHistory", out.str());
   }
   const auto census_frame = world.GetStreamingFrameEpoch();
-  if ((census_frame <= 1 || census_frame % 128 == 0) &&
-      IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_CENSUS"))
+  const bool census_due = census_frame <= 1 || census_frame % 128 == 0;
+  const bool log_relight_census = census_due && IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_CENSUS");
+  const char *memory_phase = nullptr;
+  if (census_frame > 1 && !world.IsEnterSessionActive() &&
+      IsEnvironmentFlagEnabled("CUBATARIUM_WORLD_MEMORY_PHASES"))
   {
-    const auto light = world.BlockWorld.InspectRetainedRelightStorage();
-    const auto &manager = world.BlockWorld.GetChunkManager();
-    const auto geometry = manager.GetResidentChunkCount();
-    const auto recycled = manager.GetFreeListSize();
-    const auto geometry_bytes = (geometry + recycled) * sizeof(UChunk);
-    const auto chunk_metadata = manager.GetMetadataAllocationSnapshot().live_bytes;
-    const auto relight = world.AsyncRelight ? world.AsyncRelight->InspectStorage() :
-                                              UAsyncRelightBuilder::StorageSnapshot{};
-    const auto world_retries = world.DeferredRelightRetries.InspectStorage();
-    const size_t returned_relight_count = world.ReturnedRelightResult.has_value();
-    StlSourceStorage returned_relight;
-    if (world.ReturnedRelightResult)
-      world.ReturnedRelightResult->AddOutputStorage(returned_relight);
-    const auto mesh = UPipelineAdmission::Get().ReadReservations();
-    const auto mesh_storage = world.MeshService ? world.MeshService->GetCache().InspectAsyncMeshStorage() :
-                                                UAsyncMeshBuilder::RetryStorageSnapshot{};
-    const auto column_record_bytes = world.ColumnRecords.GetAllocationSnapshot().live_bytes;
-    const auto io = world.Persistence->ReadIoAdmission();
-    const auto generation_metadata = ChunkScheduler ?
-        ChunkScheduler->GetMetadataStorageSnapshot().containers.live_bytes : 0;
-    const auto generation_controls = ChunkScheduler ?
-        ChunkScheduler->GetControlAllocationSnapshot().live_bytes : 0;
-
-    // Source-layout terms read at this checkpoint. Shared result payload may
-    // also belong to a world field. Charging both is conservative for these
-    // terms. Admission reservations and I/O counts are reported separately.
-    auto named = light.owned;
-    const auto add_storage = [&](const NameStorageEnvelope &term) {
-      named.supported &= term.supported;
-      named.overflow |= term.overflow;
-      NameStorageAdd(named, term.requested);
-    };
-    add_storage(world_retries);
-    add_storage(returned_relight.bytes);
-    if (world.AsyncRelight)
+    if (!LoggedActiveSaveMemory && world.Persistence->ReadIoAdmission().writes)
     {
-      add_storage(relight.capture_backing);
-      add_storage(relight.completed_slots);
-      add_storage(relight.completed_backing);
-      add_storage(relight.retry_storage);
+      LoggedActiveSaveMemory = true;
+      memory_phase = "streaming_active_save";
     }
-    const auto mesh_slot_bytes = NameStorageBufferRequest(mesh_storage.completed_slots, sizeof(MeshBuildResult), named);
-    for (const auto term : {geometry_bytes, chunk_metadata, generation_metadata, generation_controls,
-                            column_record_bytes, mesh_slot_bytes, mesh_storage.jobs.live_bytes,
-                            mesh_storage.discarded.live_bytes})
-      NameStorageAdd(named, term);
-    NameStorageEnvelope charged{};
-    NameStorageEnvelope charge_limit{};
-    for (const auto term : {mesh.snapshot_bytes, mesh.result_bytes, mesh.gpu_pending_bytes})
-      NameStorageAdd(charged, term);
-    for (const auto term : {mesh.snapshot_limit, mesh.result_limit, mesh.gpu_pending_limit})
-      NameStorageAdd(charge_limit, term);
+    else if (census_due && world.GetLastMovementSpeed() > 0.01f)
+      memory_phase = "streaming_motion";
+  }
+  if (memory_phase)
+    LogWorldMemoryPhase(world, memory_phase, log_relight_census);
+  else if (log_relight_census)
+  {
     std::ostringstream out;
-    out << "frame_epoch=" << census_frame
-        << " focus_x=" << record_focus.x << " focus_z=" << record_focus.z
-        << " supported=" << (light.owned.supported && !light.owned.overflow)
-        << " fields=" << light.fields << " padded=" << light.padded_volumes
-        << " proof_slots=" << light.proof_slots << " contexts=" << light.contexts
-        << " certificates=" << light.certificates << " memo_entries=" << light.memo_entries
-        << " memo_only=" << light.memo_only_contexts << " expired=" << light.expired_contexts
-        << " light_bytes=" << light.owned.requested
-        << " field_bytes=" << light.field_bytes << " padded_bytes=" << light.padded_bytes
-        << " context_bytes=" << light.context_bytes << " certificate_bytes=" << light.certificate_bytes
-        << " memo_bytes=" << light.memo_bytes
-        << " resident_geometry=" << geometry << " recycled_geometry=" << recycled
-        << " recycle_cap=" << manager.GetMaxFreeListChunks()
-        << " recycled_light_fields=" << light.fields - manager.GetSectionLightFieldCount()
-        << " geometry_bytes=" << geometry_bytes
-        << " chunk_manager_metadata_bytes=" << chunk_metadata
-        << " column_record_bytes=" << column_record_bytes
-        << " relight_capture_count=" << relight.captures
-        << " relight_capture_bytes=" << relight.capture_backing.requested
-        << " relight_capture_peak_count=" << relight.capture_peak_count
-        << " relight_capture_peak_bytes=" << relight.capture_peak_bytes
-        << " relight_completed_count=" << relight.completed
-        << " relight_completed_limit=" << world.GetRelightCompletedCapacity()
-        << " relight_result_slot_bytes=" << sizeof(RelightComputeResult)
-        << " relight_completed_slots_bytes=" << relight.completed_slots.requested
-        << " relight_completed_backing_bytes=" << relight.completed_backing.requested
-        << " relight_builder_retry_count=" << relight.retries
-        << " relight_builder_retry_bytes=" << relight.retry_storage.requested
-        << " relight_world_retry_count=" << world.DeferredRelightRetries.Size()
-        << " relight_world_retry_bytes=" << world_retries.requested
-        << " relight_returned_count=" << returned_relight_count
-        << " relight_returned_bytes=" << returned_relight.bytes.requested
-        << " relight_outstanding_request_count=" << relight.retries + world.DeferredRelightRetries.Size() + returned_relight_count
-        << " relight_outstanding_request_limit=" << UWorld::kAsyncRelightRequestLimit
-        << " mesh_completed_count=" << mesh_storage.completed_count
-        << " mesh_completed_slots_bytes=" << mesh_slot_bytes
-        << " mesh_job_index_bytes=" << mesh_storage.jobs.live_bytes
-        << " mesh_discarded_index_bytes=" << mesh_storage.discarded.live_bytes
-        << " mesh_retry_count=" << mesh_storage.overflow_count + mesh_storage.discarded_count
-        << " mesh_snapshot_reserved_bytes=" << mesh.snapshot_bytes
-        << " mesh_result_reserved_bytes=" << mesh.result_bytes
-        << " gpu_pending_reserved_bytes=" << mesh.gpu_pending_bytes
-        << " snapshot_credit_limit_bytes=" << mesh.snapshot_limit
-        << " result_credit_limit_bytes=" << mesh.result_limit
-        << " gpu_pending_credit_limit_bytes=" << mesh.gpu_pending_limit
-        << " pipeline_work_slots=" << mesh.work_slots << " pipeline_work_slot_limit=" << mesh.work_slot_limit
-        << " pipeline_credit_bytes=" << charged.requested
-        << " pipeline_credit_limit_bytes=" << charge_limit.requested
-        << " pipeline_credit_sample_valid=" << (!charged.overflow && !charge_limit.overflow &&
-            mesh.snapshot_bytes <= mesh.snapshot_limit && mesh.result_bytes <= mesh.result_limit &&
-            mesh.gpu_pending_bytes <= mesh.gpu_pending_limit && mesh.work_slots <= mesh.work_slot_limit)
-        << " generation_metadata_bytes=" << generation_metadata
-        << " generation_control_bytes=" << generation_controls
-        << " generation_reserved_bytes=" << (ChunkScheduler ? ChunkScheduler->BufferReservedBytes() : 0)
-        << " generation_buffer_limit_bytes=" << (ChunkScheduler ? ChunkScheduler->BufferBudgetLimit() : 0)
-        << " generation_settings_reserved_bytes=" << (ChunkScheduler ? ChunkScheduler->SettingsPayloadBytes() : 0)
-        << " generation_settings_limit_bytes=" << (ChunkScheduler ? ChunkScheduler->SettingsPayloadLimit() : 0)
-        << " generation_retained_results=" << (ChunkScheduler ? ChunkScheduler->GetRetainedGenerationResultCount() : 0)
-        << " terrain_io_owners=" << world.Persistence->GetTerrainColumnIoOwnerCountUpperBound()
-        << " io_load_credits=" << io.loads << " io_load_credit_limit=" << io.load_limit
-        << " io_write_credits=" << io.writes << " io_write_credit_limit=" << io.write_limit
-        << " io_flag_save_credits=" << io.light_flags << " io_flag_save_credit_limit=" << io.light_flag_limit
-        << " streaming_named_supported=" << (named.supported && !named.overflow)
-        << " streaming_named_bytes=" << named.requested;
+    AppendTerrainStorageCensus(world, record_focus, out);
     CubatariumLogInfo("RelightCensus", out.str());
   }
   world.ResetColumnHistoryWindows();

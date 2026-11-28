@@ -3843,6 +3843,13 @@
       "remaining": "Bind the union of required footprints and generation extents to each supported entry profile. Join remaining current and predecessor world owners, save-veto and record-only terrain, registry, disk index and concurrent memory at matched phases. Preserve later mesh and dependency handoffs and full S0-S6 acceptance."
     },
     {
+      "id": "S4.02.LIMIT.Q01.E12_MATCHED_PHASE_MEMORY",
+      "status": "SCOPED_Q01_E12_MATCHED_PHASE_MEMORY",
+      "certificate": "S4_02_Q01_E12_MATCHED_MEMORY_PHASE_CERTIFICATE_2026_11_28.json",
+      "scope": "World_261 provides 3 Flat startup samples and 10 Full startup, motion and save samples. Independent checks reconcile the named engine subtotal, Windows commit and address space, registered stack pages and WDDM segment readings for the same process. A moving frame has 24 write credits and two resident save holds. Fifteen selected Release tests pass. Full travels 19 chunks without relocation, verifies 24 captures and shuts down normally.",
+      "remaining": "Bound the overlap of current and predecessor fields and mesh publications, live generation and mesh payloads, active and returned codec data, and service and allocator memory. Verify exact successor under pressure and subsequent mesh and dependency handoffs. Preserve the complete original S0-S6 acceptance matrix."
+    },
+    {
       "id": "S4.02.LIMIT.Q01.L2.BLOCK_QUEUE_PRESSURE",
       "status": "SCOPED_Q01_L2_BLOCK_QUEUE_PRESSURE_PASS_Q01_L2_OPEN",
       "certificate": "S4_02_Q01_BLOCK_QUEUE_PRESSURE_CERTIFICATE_2026_11_27.json",
@@ -4127,5 +4134,5 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Во время входа действуют обычный порог для дополнительных колонок и отдельный допуск по области зависимостей первого кадра. Доказан проход обязательной колонки через последний план и кредит чтения, сохранение соседних данных генерации и продолжение отложенных заявок с прежними владельцами. Следующий шаг — свести удержанных владельцев при окончании загрузки, перед первым кадром и в движении при ожидающих сохранениях. Добавить поля и их доказательства, реестр, живой индекс и оставшиеся буферы JSON/receipts/flags к фиксированным расходам relight и CCHK, затем сопоставить с Windows commit, стеками и GPU. Сохранить последующие передачи мешам и зависимостям и полную матрицу S0–S6. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. В Windows Release сведены однофазные наблюдения на старте, первом кадре и в движении с активным сохранением. Следующий шаг — учесть перекрытие текущих и предыдущих публикаций мешей и полей, живые буферы активных и уже возвращённых операций и оставшиеся расходы CRT, аллокаторов и служб. Довести численные пределы до проверок Q01.L3 с точным преемником после отказа и проверить передачи мешам и зависимостям. Сохраняются исходные критерии полной native, visual, performance и memory матрицы S0–S6. Закрыто 23 из 42 пакетов."
 }

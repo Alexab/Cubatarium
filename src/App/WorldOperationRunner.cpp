@@ -599,6 +599,7 @@ bool UWorldOperationRunner::Tick(IUProgressSink &sink, int chunkBudgetPerFrame)
     }
     if (Request.op == WorldRunnerOp::EnterGame)
     {
+      LogWorldMemoryPhase("cooperative_loaded", World);
       if (EnterVisualCapReached())
       {
         CurrentStage = Stage::EnterGameFinalize;

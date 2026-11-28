@@ -1,15 +1,23 @@
 #include "World/Core/WorldLoadDiagnostics.h"
 
 #include "App/Platform/Log.h"
+#include "App/Platform/WindowsMemoryCheckpoint.h"
+#include "Core/Environment.h"
+#include "Core/Memory/NativeThreadStack.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/World.h"
 #include "World/Mesh/WorldMeshService.h"
+#include "World/Persistence/WorldPersistence.h"
 #include "World/Streaming/WorldStreaming.h"
+#include "WorldGen/Core/CatalogConstructionComposition.h"
 
+#include <chrono>
 #include <iostream>
+#include <numeric>
 #include <sstream>
+#include <vector>
 
 namespace cutum
 {
@@ -95,6 +103,109 @@ std::string FormatWorldLoadDiagLine(const std::string &phase, const UWorld &worl
 
 } // namespace
 
+void UWorldStreaming::LogWorldMemoryPhase(const UWorld &world, const char *phase,
+                                         bool log_relight_census) const
+{
+  if (!IsEnvironmentFlagEnabled("CUBATARIUM_WORLD_MEMORY_PHASES") ||
+      !world.HasBlockRegistry() || !world.MeshService || !world.Persistence)
+    return;
+  try
+  {
+    const auto started = std::chrono::steady_clock::now();
+    const auto before = ReadWindowsProcessMemory(true);
+    const auto focus = UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
+    std::ostringstream engine_line;
+    const auto terrain = AppendTerrainStorageCensus(world, focus, engine_line);
+    UWorldPersistence::TerrainIoMemorySnapshot io;
+    constexpr size_t identity_capacity = 4096;
+    {
+      std::vector<AsyncIoStorageIdentity> identities(identity_capacity);
+      io = world.Persistence->InspectTerrainIoMemory(world.GetBlockWorld().GetChunkManager(),
+                                                     identities.data(), identities.size());
+    }
+    CatalogResourceRoots roots;
+    roots.registry = &world.GetBlockRegistry();
+    const auto catalog = MeasureCatalogStorage(nullptr, 0, nullptr, 0, {}, roots);
+    const auto registry = BoundRetainedCatalogRequests(catalog);
+    const auto slots = [](const auto &bytes) {
+      return std::accumulate(bytes.begin(), bytes.end(), size_t{0});
+    };
+    const auto &queues = io.queues;
+    NameStorageEnvelope queued{0, !queues.io || queues.retained_supported, queues.overflow};
+    for (const auto bytes : {queues.callable_bytes, queues.queued_backing, queues.completed_backing,
+                             queues.shared_bytes, queues.warmup_requested, slots(queues.pool_queue_bytes),
+                             slots(queues.completed_slots_bytes)})
+      NameStorageAdd(queued, bytes);
+    auto named = terrain;
+    named.supported &= queued.supported && io.index.supported &&
+                       io.flag_columns.supported && registry.supported;
+    named.overflow |= queued.overflow || io.flag_columns.overflow || registry.overflow;
+    for (const auto bytes : {queued.requested, io.index.requested, io.flag_columns.requested,
+                            registry.requested_heap_upper})
+      NameStorageAdd(named, bytes);
+
+    const auto stack_observation = InspectNativeThreadStacks();
+    size_t stack_sampled = 0, stack_reserved = 0, stack_committed = 0, stack_guard = 0;
+    for (const auto &stack : stack_observation.rows)
+    {
+      stack_sampled += stack.sampled;
+      stack_reserved += stack.reserved;
+      stack_committed += stack.committed;
+      stack_guard += stack.guard;
+    }
+    const auto platform = ReadWindowsMemoryCheckpoint();
+    const auto after = ReadWindowsProcessMemory(true);
+    const auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(
+        std::chrono::steady_clock::now() - started).count();
+
+    const auto engine = engine_line.str();
+    if (log_relight_census)
+      CubatariumLogInfo("RelightCensus", engine);
+    const nlohmann::json report{
+        {"schema", "world-memory-phase.v1"}, {"phase", phase},
+        {"process_id", platform.processId}, {"frame_epoch", world.GetStreamingFrameEpoch()},
+        {"world_epoch", world.MeshService->GetCache().GetCaptureStore().WorldEpoch()},
+        {"focus", {focus.x, focus.y, focus.z}}, {"movement_speed", world.GetLastMovementSpeed()},
+        {"resident_terrain_columns", world.GetBlockWorld().GetChunkManager().GetResidentTerrainColumnCount()},
+        {"streaming_census", engine}, {"sample_micros", elapsed},
+        {"named_source", {{"supported", named.supported && !named.overflow},
+            {"streaming_bytes", terrain.requested}, {"queued_and_ready_io_bytes", queued.requested},
+            {"disk_index_bytes", io.index.requested}, {"flag_table_bytes", io.flag_columns.requested},
+            {"registry_upper_bytes", registry.requested_heap_upper}, {"sum_bytes", named.requested}}},
+        {"io", {{"present", queues.io != 0}, {"retained_supported", queued.supported && !queued.overflow},
+            {"active_workers", queues.active}, {"active_storage_complete", queues.supported},
+            {"identity_capacity", identity_capacity}, {"scratch_exhausted", queues.scratch_exhausted},
+            {"shared_blocks", queues.shared_blocks}, {"shared_aliases", queues.shared_aliases},
+            {"callable_bytes", queues.callable_bytes}, {"queued_backing_bytes", queues.queued_backing},
+            {"completed_backing_bytes", queues.completed_backing}, {"shared_bytes", queues.shared_bytes},
+            {"warmup_bytes", queues.warmup_requested}, {"pool_slots_bytes", slots(queues.pool_queue_bytes)},
+            {"completion_slots_bytes", slots(queues.completed_slots_bytes)},
+            {"admitted_slots", queues.admitted_slots}, {"completed", queues.completed}, {"queued", queues.queued},
+            {"pending_read_columns", io.pending_reads}, {"pending_save_columns", io.pending_saves},
+            {"save_receipts", io.save_receipts}, {"resident_save_holds", io.resident_save_holds},
+            {"restore_sections", io.restore_sections}, {"restore_payload_bytes", io.restore_payload_bytes},
+            {"disk_index_columns", io.index.columns}, {"disk_index_slices", io.index.slices}}},
+        {"registered_stacks", {{"registered", stack_observation.registered}, {"sampled", stack_sampled},
+            {"matched_threads", stack_observation.matched}, {"process_threads", stack_observation.processThreads},
+            {"process_threads_observed", stack_observation.processThreadsObserved},
+            {"reserved_bytes", stack_reserved}, {"committed_bytes", stack_committed}, {"guard_bytes", stack_guard}}},
+        {"process_before", DescribeWindowsProcessCommit(before)}, {"process_after", DescribeWindowsProcessCommit(after)},
+        {"windows", DescribeWindowsMemoryCheckpoint(platform)},
+        {"gpu", DescribeWindowsGpuMemory(platform.driver)}};
+    CubatariumLogInfo("WorldMemoryPhase", report.dump());
+  }
+  catch (const std::exception &error)
+  {
+    CubatariumLogError("WorldMemoryPhase", error.what());
+  }
+}
+
+void LogWorldMemoryPhase(const char *phase, const UWorld &world)
+{
+  if (const auto *streaming = world.GetStreamingService())
+    streaming->LogWorldMemoryPhase(world, phase);
+}
+
 void LogWorldLoadDiag(const std::string &phase, const UWorld &world,
                       const std::optional<glm::vec3> &camera_pos)
 {
@@ -106,6 +217,8 @@ void LogWorldLoadDiag(const std::string &phase, const UWorld &world,
                       std::to_string(world.GetStreamingFrameEpoch()) +
                       world.FormatColumnHistoryWindow());
   }
+  if (phase == "streaming_handoff")
+    LogWorldMemoryPhase("streaming_handoff", world);
   std::cerr << line << std::endl;
 }
 

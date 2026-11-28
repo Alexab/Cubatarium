@@ -12488,6 +12488,7 @@ void UWorld::RecordFirstRenderedRequiredRing()
     row["unready_publications_limit"] = 128;
   }
   CubatariumLogInfo("FirstWorldFrameWitness", row.dump());
+  Streaming->LogWorldMemoryPhase(*this, "first_world_paint");
   CubatariumFlushLogs();
 }
 

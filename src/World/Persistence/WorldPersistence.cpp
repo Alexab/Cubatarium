@@ -6291,6 +6291,38 @@ UWorldPersistence::IoAdmissionSnapshot UWorldPersistence::ReadIoAdmission() cons
           UAsyncChunkIO::kMaxOutstandingWrites, UAsyncChunkIO::kMaxOutstandingFlagSaves};
 }
 
+UWorldPersistence::TerrainIoMemorySnapshot UWorldPersistence::InspectTerrainIoMemory(
+    const UChunkManager &chunks, AsyncIoStorageIdentity *scratch, size_t scratch_count) const
+{
+  TerrainIoMemorySnapshot out;
+  if (AsyncChunkIo)
+    out.queues = AsyncChunkIo->InspectRetainedIo(scratch, scratch_count);
+  out.pending_reads = PendingAsyncColumnLoadSlices.size();
+  out.pending_saves = PendingAsyncColumnSaveSlices.size();
+  out.save_receipts = UnloadSaveReceipts.size();
+  out.restore_sections = PendingSectionLightRestores.Size();
+  out.restore_payload_bytes = PendingSectionLightRestores.RetainedBytes();
+  StlSourceStorage flags;
+  flags.Hash(LightCompleteColumns);
+  out.flag_columns = flags.bytes;
+
+  for (const auto &entry : PendingAsyncColumnSaveSlices)
+    out.resident_save_holds += chunks.HasResidentTerrainColumn(entry.first);
+  if (ChunkStorage)
+  {
+    out.index = ChunkStorage->InspectDiskIndexStorage();
+    for (const auto &ground : ChunkStorage->PendingSaveColumns)
+      if (!PendingAsyncColumnSaveSlices.count(ground))
+        out.resident_save_holds += chunks.HasResidentTerrainColumn(ground);
+  }
+  for (const auto &entry : UnloadSaveReceipts)
+    if ((!entry.second.complete || !entry.second.success) &&
+        !PendingAsyncColumnSaveSlices.count(entry.first) &&
+        (!ChunkStorage || !ChunkStorage->PendingSaveColumns.count(entry.first)))
+      out.resident_save_holds += chunks.HasResidentTerrainColumn(entry.first);
+  return out;
+}
+
 bool UWorldPersistence::HasTerrainColumnMetadataOwner(glm::ivec3 ground) const
 {
   const glm::ivec2 column(ground.x, ground.z);

@@ -2,6 +2,7 @@
 #ifndef WORLDSTREAMING_H
 #define WORLDSTREAMING_H
 
+#include "Core/Memory/NameStorageSource.h"
 #include "World/Chunks/ChunkGenerationToken.h"
 #include "World/Chunks/ChunkLoadScheduler.h"
 #include "World/Chunks/ChunkManager.h"
@@ -19,6 +20,7 @@
 #include <climits>
 #include <cstdint>
 #include <deque>
+#include <iosfwd>
 #include <list>
 #include <optional>
 #include <glm/glm.hpp>
@@ -125,6 +127,8 @@ public:
 
   void WarmupSpawnAreaForEnterGame(UWorld &world);
   void PrepareEnterGameSession(UWorld &world);
+  void LogWorldMemoryPhase(const UWorld &world, const char *phase,
+                           bool log_relight_census = false) const;
 
   void MarkPersistedColumnsFromWorld();
 
@@ -134,7 +138,10 @@ public:
   }
 
 private:
+  NameStorageEnvelope AppendTerrainStorageCensus(const UWorld &world, glm::ivec3 focus,
+                                                 std::ostream &out) const;
   std::optional<std::size_t> RefreshTerrainAdmission(UWorld &world);
+  bool LoggedActiveSaveMemory{false};
   auto MakeStoredInitChunkScheduler0(UWorld &world);
   auto MakeStoredInitStreamerCallbacks0(UWorld &world);
   auto MakeStoredInitStreamerCallbacks1(UWorld &world);

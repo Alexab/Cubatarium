@@ -2,6 +2,7 @@
 #ifndef WORLDPERSISTENCE_H
 #define WORLDPERSISTENCE_H
 
+#include "Core/Memory/NameStorageSource.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/IO/AsyncChunkIO.h"
 #include "World/IO/ChunkStorageService.h"
@@ -272,6 +273,16 @@ public:
     size_t load_limit, write_limit, light_flag_limit;
   };
   IoAdmissionSnapshot ReadIoAdmission() const;
+  struct TerrainIoMemorySnapshot
+  {
+    AsyncIoStorage queues;
+    IoDiskIndexStorage index;
+    NameStorageEnvelope flag_columns;
+    size_t pending_reads{}, pending_saves{}, save_receipts{}, resident_save_holds{};
+    size_t restore_sections{}, restore_payload_bytes{};
+  };
+  TerrainIoMemorySnapshot InspectTerrainIoMemory(const UChunkManager &chunks,
+      AsyncIoStorageIdentity *scratch, size_t scratch_count) const;
   /// Indexed owner checks only; no FIFO position scans.
   bool HasTerrainColumnMetadataOwner(glm::ivec3 ground_coord) const;
 
