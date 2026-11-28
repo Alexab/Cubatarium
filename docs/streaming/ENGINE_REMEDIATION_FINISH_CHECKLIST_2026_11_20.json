@@ -212,7 +212,7 @@
       "done": "Каждый эффект проверен собственным эталоном; opaque depth не заменяет wet/transparent доказательства.",
       "parallel_checkpoint": {
         "branch": "codex/s6-independent-reference",
-        "commit": "93d6022fc",
+        "commit": "40819556f",
         "fixture_commit": "56c667036",
         "oracle_commit": "dfd6162d9",
         "evidence": "В отдельном рабочем дереве прошли 63 офлайн-проверки Python. Подготовлена сцена World_261 с двумя видимыми прозрачными слоями и третьим за непрозрачным полом. Проверены контрольные суммы секций, ресурс-пака и конфигурации.",
@@ -411,6 +411,46 @@
             "literal_wet_far": "UNTESTED"
           }
         },
+        "surface_opaque_draw_checkpoint": {
+          "commit": "40819556f",
+          "native_release": "d9f14e9c2a96bbcf4173ad240b97e27e543d4954",
+          "status": "PASS",
+          "scope": "Прямая непрозрачная отрисовка и запись глубины каменной грани в кадре по независимому лучу. Windows Release Flat с CPU-мешем.",
+          "same_frame_native_opaque_draws": 17,
+          "target_cell": [
+            15,
+            42,
+            52
+          ],
+          "dry_control_frames": 25,
+          "verified_pngs": 57,
+          "general_flight_smoke": "FAIL",
+          "opaque_blending_enabled": true,
+          "original_state_check": {
+            "status": "FAIL",
+            "artifact": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261128-r7-opaque-column/strict-original-state-gate-r7-d9f14e9c2.json",
+            "artifact_sha256": "a02e7bc367ae16921e323ecd966312e9f830df858d89550ca7b611383d8aee25"
+          },
+          "fixed_y_selector_control": {
+            "status": "UNTESTED",
+            "artifact": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261128-r6-opaque-direct/fixed-selector-negative-r6.json",
+            "artifact_sha256": "830452d3471b13d66913ed47136832e3f01b4e956fb0c0a33243274a73a6e2cf"
+          },
+          "artifact": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261128-r7-opaque-column/scoped-opaque-draw-r7-d9f14e9c2.json",
+          "artifact_sha256": "248f34920b35965a496928c614faf3483ab5814829fa957c2872571cefabe482",
+          "scope_record": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_OPAQUE_DRAW_2026_11_28.json",
+          "scope_record_sha256": "8260f496677a505f21dbdd1d95b179bc64ff6798d59f3ff52587194ca509f957",
+          "open": {
+            "literal_y40_draw": "UNTESTED",
+            "opaque_live_blend_equation_and_factors": "UNTESTED",
+            "actual_shader_interpolants_opaque_and_west": "UNTESTED",
+            "independent_opaque_rgb": "UNTESTED",
+            "accepted_water_fragment_multiplicity": "UNTESTED",
+            "independent_surface_rgb": "UNTESTED",
+            "mdi_gpu_full_gles_parity": "UNTESTED",
+            "literal_wet_far": "UNTESTED"
+          }
+        },
         "remaining": "Проверить итоговый RGB самой водной поверхности по независимому эталону. Подтвердить отправку для MDI и GPU Full, GLES, исходный wet_far и трёхмерную длину пути в воде. Повторить карман, переход и прямую отправку на общем Release-дереве после интеграции."
       }
     },
@@ -458,7 +498,7 @@
     }
   ],
   "progress_checkpoint": "S4.01 COMPLETE: actual section proof ownership, derived scheduling/completion, retained GPU versus current CPU/GPU/Flat publication and AIR/Cross retirement. Current Release Full20/20, Flat1/1, policy2/2 PASS. Parent S4 and full S0..S6 remain OPEN.",
-  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Передача CPU- и packed-мешей из GeometryAwaitingLight сохраняет исходный результат после четырёх отказов. В управляемом полёте устранён перенос камеры опорой на существо, а ходьба сохраняет его. Принятая задача синхронного CPU-меша сохраняется до готовности результата при отказе выделения памяти. Первичный запрос физического синхронного меша удерживается при отказе до появления записи Dirty. Синхронные baked и legacy сохраняют предыдущую геометрию до полной замены. Служебное уведомление повторяется отдельно после публикации. Переход между baked и физическим захватом сохраняет работу при отказе памяти в обоих направлениях. Устаревшая световая привязка сохраняет заявку при отказе проверки или постановки пересборки. Измерен дополнительный пик выделений при смене политики в четырёх контролируемых сценариях. Дальше проверить перенос заявки при отмене с сохранением работы, готовые GPU-результаты при смене настроек и общий предел памяти E11 и E12. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов.",
+  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Передача CPU- и packed-мешей из GeometryAwaitingLight сохраняет исходный результат после четырёх отказов. В управляемом полёте устранён перенос камеры опорой на существо, а ходьба сохраняет его. Принятая задача синхронного CPU-меша сохраняется до готовности результата при отказе выделения памяти. Первичный запрос физического синхронного меша удерживается при отказе до появления записи Dirty. Синхронные baked и legacy сохраняют предыдущую геометрию до полной замены. Служебное уведомление повторяется отдельно после публикации. Переход между baked и физическим захватом сохраняет работу при отказе памяти в обоих направлениях. Устаревшая световая привязка сохраняет заявку при отказе проверки или постановки пересборки. Измерен дополнительный пик выделений при смене политики в четырёх контролируемых сценариях. Отмена светового обновления с сохранением работы и оба пути смены настроек удерживают заявку до появления записи в очереди ремонта света. Дальше проверить результаты packed GPU, уже готовые либо находящиеся в очереди, при смене настроек. Общий предел памяти E11 и E12 остаётся открытым. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json"
 }
