@@ -212,7 +212,7 @@
       "done": "Каждый эффект проверен собственным эталоном; opaque depth не заменяет wet/transparent доказательства.",
       "parallel_checkpoint": {
         "branch": "codex/s6-independent-reference",
-        "commit": "01433a096",
+        "commit": "7194eccbe",
         "fixture_commit": "56c667036",
         "oracle_commit": "dfd6162d9",
         "evidence": "В отдельном рабочем дереве прошли 63 офлайн-проверки Python. Подготовлена сцена World_261 с двумя видимыми прозрачными слоями и третьим за непрозрачным полом. Проверены контрольные суммы секций, ресурс-пака и конфигурации.",
@@ -550,6 +550,61 @@
             "accepted_water_fragment_multiplicity": "UNTESTED"
           }
         },
+        "surface_cpu_map_r10_checkpoint": {
+          "commit": "ddc6e5f44",
+          "native_release": "01433a0960d1a4e4289d72f71120f41656429b35",
+          "status": "PASS_NATIVE_WET_MAP_AND_OPAQUE_SOURCE",
+          "scope": "Маршрут пройден целиком. Мокрая колонка вернула ожидаемый интервал в 23 строго связанных кадрах. Независимый расчёт цвета камня до записи в кадровый буфер прошёл.",
+          "waypoints": 5,
+          "strict_pngs_verified": 57,
+          "joined_frames": 23,
+          "dry_controls": 31,
+          "positive_wet_map_control": {
+            "status": "PASS",
+            "column": [
+              21,
+              52
+            ],
+            "expected_surface_fluid_index_bottom": [
+              48.5,
+              1,
+              36
+            ],
+            "all_permitted_nearest_samples_match_in_raw_frames": 38,
+            "all_permitted_nearest_samples_match_in_strict_joins": 23
+          },
+          "legacy_general_flight_smoke": "FAIL",
+          "artifact": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261128-r10-cpu-map/scoped-opaque-optics-r10-01433a096.json",
+          "artifact_sha256": "4b0ad6d3154ce0aa65d2e08d9d44bbb545d1649d2bed5fb2b1eaf1aa7b7b7d28",
+          "scope_record": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_CPU_MAP_R10_2026_11_28.json",
+          "scope_record_sha256": "cf5ef89922a18996724b8aba6eb18eb855bf48478121be7f81e3cbca3263451a",
+          "framebuffer_rgb_contract": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_OPAQUE_RGB_ACCEPTANCE_2026_11_28.json",
+          "framebuffer_rgb_contract_sha256": "d21acae062c292f0d61d6b49739c41f9c3b362f849d016ef78be0d20db7cb32b",
+          "open": {
+            "shader_measured_opaque_varyings": "UNTESTED",
+            "opaque_framebuffer_quantization_with_dither": "UNTESTED",
+            "independent_opaque_framebuffer_rgb": "UNTESTED",
+            "accepted_water_fragment_multiplicity": "UNTESTED",
+            "independent_surface_rgb": "UNTESTED",
+            "literal_y40_draw": "UNTESTED",
+            "literal_wet_far": "UNTESTED",
+            "mdi_gpu_full_gles_parity": "UNTESTED"
+          }
+        },
+        "surface_opaque_rgb_readback_preflight": {
+          "commit": "7194eccbe",
+          "status": "PASS_OFFLINE",
+          "scope": "Добавлено чтение RGBA8 сразу после отрисовки и сверка с тем же пикселем перед водой. Прошли 41 офлайн-проверка, включая отклонение кадров с ошибочной привязкой.",
+          "scope_record": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_OPAQUE_RGB_PREFLIGHT_2026_11_29.json",
+          "scope_record_sha256": "f385bfc957165a3cad806c26c971a348c65c7a71c1a2f6cb549419ce6daf504f",
+          "open": {
+            "canonical_windows_release_link": "UNTESTED",
+            "native_controlled_opaque_framebuffer_rgb": "UNTESTED",
+            "normal_dither_rgba8_store_allowance": "UNTESTED",
+            "water_fragment_multiplicity": "UNTESTED",
+            "independent_final_surface_rgb": "UNTESTED"
+          }
+        },
         "remaining": "Проверить итоговый RGB самой водной поверхности по независимому эталону. Подтвердить отправку для MDI и GPU Full, GLES, исходный wet_far и трёхмерную длину пути в воде. Повторить карман, переход и прямую отправку на общем Release-дереве после интеграции."
       }
     },
@@ -597,7 +652,7 @@
     }
   ],
   "progress_checkpoint": "S4.01 COMPLETE: actual section proof ownership, derived scheduling/completion, retained GPU versus current CPU/GPU/Flat publication and AIR/Cross retirement. Current Release Full20/20, Flat1/1, policy2/2 PASS. Parent S4 and full S0..S6 remain OPEN.",
-  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Передача CPU- и packed-мешей из GeometryAwaitingLight сохраняет исходный результат после четырёх отказов. В управляемом полёте устранён перенос камеры опорой на существо, а ходьба сохраняет его. Принятая задача синхронного CPU-меша сохраняется до готовности результата при отказе выделения памяти. Первичный запрос физического синхронного меша удерживается при отказе до появления записи Dirty. Синхронные baked и legacy сохраняют предыдущую геометрию до полной замены. Служебное уведомление повторяется отдельно после публикации. Переход между baked и физическим захватом сохраняет работу при отказе памяти в обоих направлениях. Устаревшая световая привязка сохраняет заявку при отказе проверки или постановки пересборки. Измерен дополнительный пик выделений при смене политики в четырёх контролируемых сценариях. Отмена светового обновления с сохранением работы и оба пути смены настроек удерживают заявку до появления записи в очереди ремонта света. Передача packed GPU при смене настроек удерживает слоты и резервы до допуска пересборки. Более новая CPU-задача сохраняет владение даже при той же ревизии. Готовые CPU-результаты и записи захвата сохраняются до передачи на пересборку при смене настроек и отмене. Дальше проверить оставшиеся пути доставки захвата и уведомления после публикации, затем свести владельцев и пиковые выделения по E11 и E12. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов.",
+  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Передача CPU- и packed-мешей из GeometryAwaitingLight сохраняет исходный результат после четырёх отказов. В управляемом полёте устранён перенос камеры опорой на существо, а ходьба сохраняет его. Принятая задача синхронного CPU-меша сохраняется до готовности результата при отказе выделения памяти. Первичный запрос физического синхронного меша удерживается при отказе до появления записи Dirty. Синхронные baked и legacy сохраняют предыдущую геометрию до полной замены. Служебное уведомление повторяется отдельно после публикации. Переход между baked и физическим захватом сохраняет работу при отказе памяти в обоих направлениях. Устаревшая световая привязка сохраняет заявку при отказе проверки или постановки пересборки. Измерен дополнительный пик выделений при смене политики в четырёх контролируемых сценариях. Отмена светового обновления с сохранением работы и оба пути смены настроек удерживают заявку до появления записи в очереди ремонта света. Передача packed GPU при смене настроек удерживает слоты и резервы до допуска пересборки. Более новая CPU-задача сохраняет владение даже при той же ревизии. Готовые CPU-результаты и записи захвата сохраняются до передачи на пересборку при смене настроек и отмене. Уведомление после установки нового поля света повторяется по существующей заявке. Дальше проверить активную доставку захватов и уведомления первичной CPU- и packed-публикации, затем свести владельцев и пиковые выделения по E11 и E12. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json"
 }
