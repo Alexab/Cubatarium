@@ -410,7 +410,8 @@ int UChunkMeshCache::SyncRebuildVisibleMissing(UBlockWorld &world,
                                                UBlockRegistry &registry,
                                                int max_sync, double max_ms)
 {
-  ConfigureCapturePolicy(world);
+  if (!ConfigureCapturePolicy(world))
+    return 0;
   if (!MeshFocusValid || max_sync <= 0 || !Render.GreedyMeshing ||
       SynchronousMeshDelivery_)
   {
@@ -2604,7 +2605,8 @@ void UChunkMeshCache::PrefetchMeshCapture(const UBlockWorld &world,
                                           glm::ivec3 chunk_coord,
                                           const UBlockRegistry *registry)
 {
-  ConfigureCapturePolicy(world);
+  if (!ConfigureCapturePolicy(world))
+    return;
   CaptureStore.SetNeighborVisualDrawableFn(CacheNeighborVisuallyDrawable, this);
   const uint64_t rev = MeshRevisions.Current(chunk_coord);
   if (CaptureStore.TryGet(world, chunk_coord, rev))
@@ -6254,7 +6256,6 @@ UChunkMeshCache::TryAcquireSnapshotForSchedule(const UBlockWorld &world,
                                                glm::ivec3 coord,
                                                uint64_t source_revision)
 {
-  ConfigureCapturePolicy(world);
   SnapshotAcquireResult out;
   const auto store_lookup_t0 = std::chrono::steady_clock::now();
   auto cached = CaptureStore.TryGet(world, coord, source_revision);
@@ -7481,7 +7482,8 @@ int UChunkMeshCache::DrainPendingGpuMeshes(UBlockWorld &world,
                                            UBlockRegistry &registry,
                                            int max_count, double budget_ms)
 {
-  ConfigureCapturePolicy(world);
+  if (!ConfigureCapturePolicy(world))
+    return 0;
   const auto start = std::chrono::steady_clock::now();
   (void)DrainPublishedLightRefresh(world, registry, max_count);
   const int ready = DrainGeometryAwaitingLight(world, registry, max_count);
@@ -7501,7 +7503,8 @@ int UChunkMeshCache::ConsumeGpuApplyBacklog(UBlockWorld &world,
                                             int max_drain, int gpu_max,
                                             double gpu_budget_ms)
 {
-  ConfigureCapturePolicy(world);
+  if (!ConfigureCapturePolicy(world))
+    return 0;
   // Sysreset v3: accumulate kick/finish across Consume calls in one frame.
   // Emerge coordinator zeros telem once before the first Consume.
   LastGpuKickDeferReason_.clear();
@@ -7558,7 +7561,8 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
                                              int max_count, double budget_ms,
                                              MeshRebuildTickStats &stats)
 {
-  ConfigureCapturePolicy(world);
+  if (!ConfigureCapturePolicy(world))
+    return 0;
   // Draining CPU/synchronous ready results needs no GL pipeline. In
   // particular, an empty GPU queue must also be safe without a GL context.
   if (!Render.GpuPackedMeshing || GetPendingGpuAppliesCount() == 0 || max_count <= 0 ||
@@ -9003,7 +9007,7 @@ bool UChunkMeshCache::NeedsPhysicalFieldInputColumn(glm::ivec3 column) const
   return false;
 }
 
-void UChunkMeshCache::ConfigureCapturePolicy(const UBlockWorld &world)
+bool UChunkMeshCache::ConfigureCapturePolicy(const UBlockWorld &world)
 {
   const auto policy = Render.GreedyMeshing && PrepareRenderLight &&
                               Render.Lighting == LightingMode::Full &&
@@ -9011,38 +9015,77 @@ void UChunkMeshCache::ConfigureCapturePolicy(const UBlockWorld &world)
                                   static_cast<uint64_t>(LightingMode::Flat)
                           ? MeshLightInputs::PhysicalField
                           : MeshLightInputs::Baked;
-  if (!CaptureStore.SetLightInputsPolicy(policy))
-    return;
-  std::unordered_set<glm::ivec3, IVec3Hash> retry;
-  for (const auto &[coord, mesh] : GreedyCache)
-    retry.insert(coord);
-  for (const auto &[coord, revision] : ActiveMeshSourceRevision)
-    retry.insert(coord);
-  for (const auto &[coord, state] : PendingCaptureSet_)
-    retry.insert(coord);
-  for (const auto &[coord, state] : PendingCaptureReady_)
-    retry.insert(coord);
-  for (const auto &[coord, state] : GeometryAwaitingLight_)
-    retry.insert(coord);
-  if (SynchronousMeshDelivery_)
-    retry.insert(SynchronousMeshDelivery_->coord);
-  for (auto &pending : PendingGpuApplies)
+  if (CaptureStore.LightInputsPolicy() == policy)
+    return true;
+
+  // Preserve the original lanes, age and deferred priority hints if preparing
+  // any replacement fails. Make a staging copy only if a lane must change.
+  std::optional<UChunkDirtySet> replacement;
+  const auto stage_retry = [&](glm::ivec3 coord)
   {
-    retry.insert(pending.coord);
-    ReleasePendingGpuTicket(pending);
+    if (!world.GetChunkManager().HasChunk(coord))
+      return;
+    const bool first_mesh = !HasDrawableGreedyMesh(coord);
+    const auto &staged = replacement ? *replacement : Dirty;
+    if (first_mesh ? staged.IsFirstMesh(coord) : staged.Contains(coord))
+      return;
+    if (!replacement)
+      replacement.emplace(Dirty);
+    if (first_mesh)
+      replacement->MarkDirtyPriority(coord);
+    else
+      replacement->MarkDirty(coord);
+  };
+  try
+  {
+    for (const auto &[coord, mesh] : GreedyCache)
+      stage_retry(coord);
+    for (const auto &[coord, revision] : ActiveMeshSourceRevision)
+      stage_retry(coord);
+    for (const auto &[coord, state] : PendingCaptureSet_)
+      stage_retry(coord);
+    for (const auto &[coord, state] : PendingCaptureReady_)
+      stage_retry(coord);
+    for (const auto &[coord, state] : GeometryAwaitingLight_)
+      stage_retry(coord);
+    for (const auto &[coord, state] : PublishedLightRefreshPending_)
+      stage_retry(coord);
+    for (const auto &result : ReturnedMeshResults_)
+      stage_retry(result.coord);
+    if (SynchronousMeshDelivery_)
+      stage_retry(SynchronousMeshDelivery_->coord);
+    if (GpuDelivery_ && GpuDelivery_->waiting)
+      stage_retry(GpuDelivery_->pending.coord);
+    for (const auto &pending : PendingGpuApplies)
+      stage_retry(pending.coord);
+    for (const auto &coord : GpuExtractInFlight)
+      stage_retry(coord);
+    for (const auto &coord : RemeshAfterApply)
+      stage_retry(coord);
+    for (const auto &coord : SoftDeferHeld)
+      stage_retry(coord);
+
+    // The builder reserves its completed drain before changing submission
+    // ownership. Workers cannot publish into the cancelled epoch afterward.
+    if (AsyncBuilder)
+      AsyncBuilder->CancelPending();
   }
-  for (const auto &coord : RemeshAfterApply)
-    retry.insert(coord);
-  for (const auto &coord : SoftDeferHeld)
-    retry.insert(coord);
-  if (AsyncBuilder)
-    AsyncBuilder->CancelPending();
+  catch (const std::bad_alloc &)
+  {
+    return false;
+  }
+  static_assert(std::is_nothrow_move_assignable_v<UChunkDirtySet>);
+  if (replacement)
+    Dirty = std::move(*replacement);
+  CaptureStore.SetLightInputsPolicy(policy);
   if (CaptureWorker)
     CaptureWorker->CancelPending();
   ClearReturnedMeshResults(JobTerminalReason::SubmissionEpochChanged);
   ClearGeometryAwaitingLight(JobTerminalReason::SubmissionEpochChanged);
   if (GpuDelivery_ && GpuDelivery_->waiting)
     DropGpuDelivery(GpuDelivery_->pending.coord);
+  for (auto &pending : PendingGpuApplies)
+    ReleasePendingGpuTicket(pending);
   PendingGpuApplies.clear();
   TouchPendingGpuIndex();
   GpuExtractInFlight.clear();
@@ -9052,14 +9095,7 @@ void UChunkMeshCache::ConfigureCapturePolicy(const UBlockWorld &world)
   PendingCaptureReady_.clear();
   SoftDeferHeld.clear();
   SoftDeferHeldAge.clear();
-  for (const auto &coord : retry)
-    if (world.GetChunkManager().HasChunk(coord))
-    {
-      if (HasDrawableGreedyMesh(coord))
-        Dirty.MarkDirty(coord);
-      else
-        Dirty.MarkDirtyPriority(coord);
-    }
+  return true;
 }
 
 bool UChunkMeshCache::ShouldDeferBakedMeshUntilLit(glm::ivec3 coord) const
@@ -10889,7 +10925,8 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
     int max_schedule_per_frame, bool force_sync, int max_sync_rebuild,
     double max_sync_ms, bool skip_gpu_consume)
 {
-  ConfigureCapturePolicy(world);
+  if (!ConfigureCapturePolicy(world))
+    return {};
   AdmitDeferredSynchronousMeshes(world, std::max(max_drain_per_frame, max_schedule_per_frame));
   if (max_drain_per_frame > 0 || max_schedule_per_frame > 0)
     DrainBakedMeshFollowUp(world);
@@ -14335,7 +14372,8 @@ void UChunkMeshCache::DrainAsyncMeshResults(UBlockWorld &world,
                                             UBlockRegistry &registry,
                                             int max_per_frame)
 {
-  ConfigureCapturePolicy(world);
+  if (!ConfigureCapturePolicy(world))
+    return;
   AdmitDeferredSynchronousMeshes(world, max_per_frame);
   if (max_per_frame > 0)
     DrainBakedMeshFollowUp(world);
@@ -14603,17 +14641,19 @@ bool UChunkMeshCache::TryRebuildSynchronousChunk(const UBlockWorld &world,
                                                UBlockRegistry &registry,
                                                glm::ivec3 coord, bool immediate)
 {
-  ConfigureCapturePolicy(world);
-  const bool physical = CaptureStore.LightInputsPolicy() == MeshLightInputs::PhysicalField;
   const auto *chunk = world.GetChunkManager().GetChunk(coord);
   if (chunk && !TryAdmitSynchronousMesh(*chunk, immediate))
     return false;
 
+  bool physical = false;
   try
   {
     // A completion built before an explicit edit must never overwrite it.
     if (immediate)
       InvalidateInFlightMeshBuild(coord);
+    if (!ConfigureCapturePolicy(world))
+      return false;
+    physical = CaptureStore.LightInputsPolicy() == MeshLightInputs::PhysicalField;
     if (BakedMeshFollowUp_ || ApplyingBakedMeshFollowUp_)
       return false;
     RebuildChunk(world, registry, coord, physical);

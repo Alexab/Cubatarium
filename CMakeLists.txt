@@ -2620,6 +2620,10 @@ set_tests_properties(mesh_worker_overflow_refusal_test PROPERTIES LABELS "integr
 add_test(NAME mesh_dirty_handoff_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --mesh-dirty-handoff)
 set_tests_properties(mesh_dirty_handoff_test PROPERTIES LABELS "integration;streaming;memory" TIMEOUT 30)
+add_test(NAME mesh_capture_policy_refusal_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --capture-policy-refusal)
+set_tests_properties(mesh_capture_policy_refusal_test PROPERTIES
+    LABELS "integration;streaming;memory" TIMEOUT 60)
 add_test(NAME stale_mesh_dirty_handoff_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --stale-mesh-dirty-handoff)
 set_tests_properties(stale_mesh_dirty_handoff_test PROPERTIES LABELS "integration;streaming;memory" TIMEOUT 30)

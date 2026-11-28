@@ -131,6 +131,33 @@ struct MeshBuilderAdmissionTestAccess
 
 struct ChunkMeshCaptureAdmissionTestAccess
 {
+  static void SeedCaptureTransition(UChunkMeshCache &cache, glm::ivec3 pending,
+                                    glm::ivec3 returned, glm::ivec3 dirty)
+  {
+    cache.PendingCaptureSet_.emplace(pending, UChunkMeshCache::PendingCaptureEntry{0, 3});
+    cache.ReturnedMeshResults_.emplace_back().coord = returned;
+    cache.Dirty.MarkDirtyPriority(dirty);
+    cache.Dirty.AdvanceScheduleFrame();
+  }
+
+  static bool RetainsCaptureTransition(const UChunkMeshCache &cache,
+                                       glm::ivec3 pending, glm::ivec3 returned,
+                                       glm::ivec3 dirty)
+  {
+    const auto found = cache.PendingCaptureSet_.find(pending);
+    return found != cache.PendingCaptureSet_.end() && found->second.age_frames == 3 &&
+           cache.ReturnedMeshResults_.size() == 1 &&
+           cache.ReturnedMeshResults_.front().coord == returned &&
+           cache.Dirty.GetCount() == 1 && cache.Dirty.IsFirstMesh(dirty) &&
+           cache.Dirty.GetEnqueueAgeFrames(dirty) == 1;
+  }
+
+  static size_t TransitionWorkerResults(UChunkMeshCache &cache)
+  {
+    return cache.AsyncBuilder->WaitIdleFor(std::chrono::seconds(5))
+               ? cache.AsyncBuilder->GetCompletedSize() : SIZE_MAX;
+  }
+
   static void ParkExistingRemesh(UChunkMeshCache &cache, glm::ivec3 coord)
   {
     if (cache.DeferRemeshCoord(coord))
@@ -7463,6 +7490,93 @@ static void TestColdBakedAndLegacyAdmissionRefusal(cutum::UBlockRegistry &regist
   }
 }
 
+static size_t TestCapturePolicyTransitionRefusal(cutum::UBlockRegistry &registry,
+                                                bool toward_physical, size_t cutoff,
+                                                bool baseline, bool with_worker = false)
+{
+  using namespace cutum;
+  const auto old_mode = toward_physical ? LightingMode::Flat : LightingMode::Full;
+  const auto new_mode = toward_physical ? LightingMode::Full : LightingMode::Flat;
+  const glm::ivec3 pending(0), returned(2, 0, 0), dirty(4, 0, 0), worker(6, 0, 0);
+  UBlockWorld world;
+  world.SetLightingConfigurationIdentity(static_cast<uint64_t>(old_mode));
+  for (const auto coord : {pending, returned, dirty, worker})
+    world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(4), kStone);
+  UChunkMeshCache cache;
+  auto settings = MakeFrustumMeshSettings();
+  settings.AsyncMeshing = false;
+  settings.Lighting = LightingMode::Full;
+  cache.SetRenderSettings(settings);
+  cache.SetPrepareRenderLightFn(
+      [](uint64_t, const SectionGeometryRenderInputs &, const SectionRenderLightSnapshot &)
+          -> std::shared_ptr<SectionRenderLightBinding> { return {}; });
+  const auto capture = ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(
+      cache, world, pending, cache.GetChunkMeshRevision(pending));
+  auto &store = cache.GetCaptureStore();
+  Expect(capture && store.Size() == 1, "transition starts with an old-policy capture");
+  ChunkMeshCaptureAdmissionTestAccess::SeedCaptureTransition(cache, pending, returned, dirty);
+  if (with_worker)
+  {
+    auto input = ChunkMeshCaptureAdmissionTestAccess::CaptureOwned(cache, world, worker);
+    Expect(ChunkMeshCaptureAdmissionTestAccess::AdmitCpuThenAdvanceReceiptFrame(
+               cache, std::move(input), registry) &&
+               ChunkMeshCaptureAdmissionTestAccess::TransitionWorkerResults(cache) == 1,
+           "a real old-policy result is pending in the worker completion queue");
+  }
+  const auto generation = store.CapturePolicyGeneration();
+  world.SetLightingConfigurationIdentity(static_cast<uint64_t>(new_mode));
+  bool threw = false;
+  observation::Counts counts;
+  {
+    const observation::Scope allocation(cutoff);
+    try
+    {
+      cache.DrainAsyncMeshResults(world, registry, 0);
+    }
+    catch (const std::bad_alloc &)
+    {
+      threw = true;
+    }
+    counts = observation::Snapshot();
+  }
+  if (baseline)
+  {
+    Expect(threw && counts.refusals > 0 && store.Size() == 0 &&
+               store.CapturePolicyGeneration() != generation &&
+               ChunkMeshCaptureAdmissionTestAccess::RetainsCaptureTransition(cache, pending, returned, dirty),
+           "baseline confirms policy and immutable capture changed before replacement admission");
+    cache.DrainAsyncMeshResults(world, registry, 0);
+    Expect(cache.GetDirtyCount() == 1,
+           "baseline accepts a repeated request without admitting the stranded transition");
+    std::cout << "capture_policy_transition_old_code policy_advanced=1 capture_lost=1 retry_missing=1\n";
+    return counts.attempts;
+  }
+  if (cutoff != SIZE_MAX)
+  {
+    Expect(!threw && counts.refusals > 0 && store.Size() == 1 &&
+               store.CapturePolicyGeneration() == generation &&
+               ChunkMeshCaptureAdmissionTestAccess::RetainsCaptureTransition(cache, pending, returned, dirty),
+           "allocation refusal preserves the capture generation and exact old owners");
+    if (with_worker)
+      Expect(ChunkMeshCaptureAdmissionTestAccess::TransitionWorkerResults(cache) == 1 &&
+                 ChunkMeshCaptureAdmissionTestAccess::TracksSource(cache, worker, cache.GetChunkMeshRevision(worker)),
+             "allocation refusal preserves the completed worker result and its active source");
+    cache.DrainAsyncMeshResults(world, registry, 0);
+  }
+  Expect(!threw && store.CapturePolicyGeneration() != generation && store.Size() == 0 &&
+             cache.GetPendingCaptureCount() == 0 && cache.GetDirtyCount() == (with_worker ? 4 : 3) &&
+             cache.IsChunkMeshDirty(pending) && cache.IsChunkMeshDirty(returned) &&
+             cache.IsChunkMeshDirty(dirty),
+         "normal drain transfers each old owner to the new policy once");
+  if (with_worker)
+    Expect(ChunkMeshCaptureAdmissionTestAccess::TransitionWorkerResults(cache) == 0 &&
+               cache.IsChunkMeshDirty(worker) && cache.GetPublishCount(worker) == 0,
+           "transition retires the old worker result and keeps its replacement");
+  cache.DrainAsyncMeshResults(world, registry, 0);
+  Expect(cache.GetDirtyCount() == (with_worker ? 4 : 3), "same policy maintains a deduplicated backlog");
+  return counts.attempts;
+}
+
 static void TestSynchronousBakedFollowUpRefusal(cutum::UBlockRegistry &registry)
 {
   using namespace cutum;
@@ -10685,6 +10799,24 @@ int main(int argc, char **argv)
   if (argc == 2 && std::string_view(argv[1]) == "--cold-sync-mesh-admission-refusal")
   {
     TestColdSynchronousMeshAdmissionRefusal(registry, definitions.get());
+    return 0;
+  }
+  if (argc == 2 && std::string_view(argv[1]) == "--capture-policy-refusal-baseline")
+  {
+    TestCapturePolicyTransitionRefusal(registry, true, 0, true);
+    return 0;
+  }
+  if (argc == 2 && std::string_view(argv[1]) == "--capture-policy-refusal")
+  {
+    for (const bool toward_physical : {false, true})
+    for (const bool with_worker : {false, true})
+    {
+      const auto allocations = TestCapturePolicyTransitionRefusal(registry, toward_physical, SIZE_MAX, false, with_worker);
+      for (size_t i = 0; i < allocations; ++i)
+        TestCapturePolicyTransitionRefusal(registry, toward_physical, i, false, with_worker);
+      std::cout << "capture_policy_transition toward_physical=" << toward_physical
+                << " worker=" << with_worker << " refusal_cutoffs=" << allocations << '\n';
+    }
     return 0;
   }
   if (argc == 2 && (std::string_view(argv[1]) == "--synchronous-baked-legacy-refusal" ||

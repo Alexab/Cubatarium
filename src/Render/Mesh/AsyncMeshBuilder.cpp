@@ -14,6 +14,7 @@
 #include "World/Streaming/ChunkRenderDemand.h"
 #include <algorithm>
 #include <iterator>
+#include <limits>
 #include <memory>
 #include <new>
 #include <unordered_set>
@@ -609,8 +610,13 @@ bool UAsyncMeshBuilder::WaitIdleFor(const std::chrono::milliseconds timeout)
 
 void UAsyncMeshBuilder::CancelPending()
 {
+  std::vector<MeshBuildResult> completed;
   {
     std::lock_guard<std::mutex> lock(InFlightMutex);
+    std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
+    // Workers publish under this lock. Prepare the entire drain before
+    // revoking any owner, so an allocation failure leaves cancellation pending.
+    completed = Completed.DrainUpTo(std::numeric_limits<std::size_t>::max());
     Epoch.fetch_add(1, std::memory_order_acq_rel);
     // Cancellation retires these jobs. KeepDirty transfers their obligations
     // at the cache owner before calling us; late workers must not recreate them.
@@ -619,12 +625,11 @@ void UAsyncMeshBuilder::CancelPending()
         entry.second.retry_allowed->store(false, std::memory_order_relaxed);
     TrackedJobs.clear();
     OverflowRetryCount = 0;
-    std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
     DiscardedRetries.clear();
   }
   Pool.CancelPendingJobs();
   const uint64_t current_epoch = Epoch.load(std::memory_order_acquire);
-  for (MeshBuildResult &result : Completed.DrainAll())
+  for (const MeshBuildResult &result : completed)
   {
     if (result.submitEpoch != current_epoch)
     {
