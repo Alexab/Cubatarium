@@ -275,11 +275,32 @@ UChunkManager::EnsureSectionLightField(glm::ivec3 coord)
   const auto found = LightFields.find(coord);
   if (found != LightFields.end()) return found->second;
   auto field = MakeScopedShared<SectionLightField>();
-  LightFields.emplace(coord, field);
-  if (!HasChunk(coord))
-    AbsentLightFieldScan.emplace_back(coord, field->GetIncarnation());
-  NoteLightInputMutation();
+  PublishNewSectionLightField(coord, field);
   return field;
+}
+
+void UChunkManager::PublishNewSectionLightField(
+    glm::ivec3 coord, const std::shared_ptr<SectionLightField> &field)
+{
+  std::shared_ptr<uint64_t> initial_revision;
+  if (!InputRevision)
+    initial_revision = std::make_shared<uint64_t>(0);
+  const bool absent = !HasChunk(coord);
+  if (absent)
+    AbsentLightFieldScan.emplace_back(coord, field->GetIncarnation());
+  try
+  {
+    LightFields.emplace(coord, field);
+  }
+  catch (...)
+  {
+    if (absent)
+      AbsentLightFieldScan.pop_back();
+    throw;
+  }
+  if (initial_revision)
+    InputRevision = std::move(initial_revision);
+  NoteLightInputMutation();
 }
 
 bool UChunkManager::ReplaceSectionLightData(
@@ -297,8 +318,16 @@ bool UChunkManager::ReplaceComputedSectionLightVolume(
 {
   if (!sky && !block)
     return false;
-  EnsureSectionLightField(coord);
-  if (!LightFields.at(coord)->ReplaceComputedVolume(volume, sky, block))
+  const auto existing = LightFields.find(coord);
+  if (existing == LightFields.end())
+  {
+    auto field = MakeScopedShared<SectionLightField>();
+    if (!field->ReplaceComputedVolume(volume, sky, block))
+      return false;
+    PublishNewSectionLightField(coord, field);
+    return true;
+  }
+  if (!existing->second->ReplaceComputedVolume(volume, sky, block))
     return false;
   NoteLightInputMutation();
   return true;
@@ -320,22 +349,25 @@ size_t UChunkManager::RetireAbsentSectionLightFields(
   for (size_t i = 0; i < visits; ++i)
   {
     const auto entry = AbsentLightFieldScan.front();
-    AbsentLightFieldScan.pop_front();
     const auto field = LightFields.find(entry.first);
     if (field == LightFields.end() ||
         field->second->GetIncarnation() != entry.second ||
         HasChunk(entry.first))
+    {
+      AbsentLightFieldScan.pop_front();
       continue;
+    }
     if (HasLoadedAirSlice(entry.first) || keep(entry.first))
       AbsentLightFieldScan.push_back(entry);
     else
     {
+      if (!retired)
+        NoteLightInputMutation();
       LightFields.erase(field);
       ++retired;
     }
+    AbsentLightFieldScan.pop_front();
   }
-  if (retired)
-    NoteLightInputMutation();
   return retired;
 }
 

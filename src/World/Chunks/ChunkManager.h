@@ -218,6 +218,8 @@ private:
       NoteInputMutation();
   }
   UChunk &GetOrCreateChunk(glm::ivec3 chunk_coord);
+  void PublishNewSectionLightField(glm::ivec3 coord,
+                                   const std::shared_ptr<SectionLightField> &field);
   void NoteTerrainSliceRemoved(glm::ivec3 coord);
   void NoteDecodedTerrainSlice(glm::ivec3 coord);
 

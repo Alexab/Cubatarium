@@ -370,6 +370,277 @@ bool TestComputeStorage(bool fallback)
   return exact;
 }
 
+struct AirFieldAdmissionObservation
+{
+  observation::Counts ordinary;
+  size_t metadata_attempts{0};
+  size_t metadata_peak{0};
+  size_t metadata_after{0};
+  bool refused{false};
+  bool unchanged{false};
+  bool installed{false};
+  bool retired{false};
+};
+
+AirFieldAdmissionObservation TestAirFieldAdmission(int existing, size_t ordinary_limit,
+                                                   size_t metadata_limit)
+{
+  using namespace cutum;
+  UBlockWorld world;
+  world.SetVerticalProfile({-48, -1, -32});
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  auto &manager = world.GetChunkManager();
+  const glm::ivec3 coord(-9, -3, 4);
+  for (int x = 0; x < existing; ++x)
+    manager.EnsureSectionLightField({x, -3, 4});
+
+  RelightChunkLightData data;
+  data.coord = coord;
+  data.light_packed.fill(0x25);
+  auto computed = std::make_shared<SectionLightVolume>();
+  computed->cells.fill(0x25);
+  data.padded_light = computed;
+  const auto input_revision = manager.GetInputRevision();
+  const auto geometry_revision = manager.GetGeometryInputRevision();
+  const auto metadata = manager.GetMetadataAllocationResource();
+  const size_t metadata_before = manager.GetMetadataAllocationSnapshot().live_bytes;
+  AirFieldAdmissionObservation out;
+  size_t live = metadata_before;
+  metadata->SetBeforeAllocationFn([&](size_t bytes) {
+    if (out.metadata_attempts++ >= metadata_limit)
+      throw std::bad_alloc{};
+    live += bytes;
+    out.metadata_peak = std::max(out.metadata_peak, live - metadata_before);
+  });
+  metadata->SetAfterDeallocationFn([&](size_t bytes) { live -= bytes; });
+  {
+    observation::Scope observe(ordinary_limit);
+    try { out.installed = InstallComputedLight(world, data, true, true); }
+    catch (const std::bad_alloc &) { out.refused = true; }
+    out.ordinary = observation::Snapshot();
+  }
+  metadata->SetBeforeAllocationFn({});
+  metadata->SetAfterDeallocationFn({});
+  out.metadata_after = manager.GetMetadataAllocationSnapshot().live_bytes - metadata_before;
+  out.unchanged = !manager.GetSectionLightField(coord) &&
+      manager.GetSectionLightFieldCount() == static_cast<size_t>(existing) &&
+      manager.GetInputRevision() == input_revision &&
+      manager.GetGeometryInputRevision() == geometry_revision;
+  if (out.refused)
+    out.installed = InstallComputedLight(world, data, true, true);
+  const auto field = manager.GetSectionLightField(coord);
+  out.installed &= field && field->GetPaddedData() && field->GetPaddedData()->cells == computed->cells &&
+      field->GetPaddedDomains() == 3 && !manager.HasChunk(coord) &&
+      manager.GetGeometryInputRevision() == geometry_revision;
+  out.retired = manager.RetireAbsentSectionLightFields(static_cast<size_t>(existing) + 1,
+      [&](glm::ivec3 key) { return key != coord; }) == 1 && !manager.GetSectionLightField(coord);
+  return out;
+}
+
+bool TestAirFieldScanRefusal()
+{
+  using namespace cutum;
+  UChunkManager manager;
+  const glm::ivec3 first(0, -3, 4);
+  for (int x = 0; x < 8; ++x)
+    manager.EnsureSectionLightField({x, -3, 4});
+  const auto before = manager.GetInputRevision();
+  const auto metadata = manager.GetMetadataAllocationResource();
+  size_t attempts = 0;
+  metadata->SetBeforeAllocationFn([&](size_t) { ++attempts; throw std::bad_alloc{}; });
+  bool refused = false;
+  glm::ivec3 visited(-1);
+  try
+  {
+    manager.RetireAbsentSectionLightFields(1, [&](glm::ivec3 key) { visited = key; return true; });
+  }
+  catch (const std::bad_alloc &) { refused = true; }
+  metadata->SetBeforeAllocationFn({});
+  const bool unchanged = manager.GetSectionLightFieldCount() == 8 && manager.GetInputRevision() == before;
+  glm::ivec3 retried(-1);
+  const bool recovered = manager.RetireAbsentSectionLightFields(1, [&](glm::ivec3 key) {
+    retried = key;
+    return false;
+  }) == 1 && !manager.GetSectionLightField(first);
+  const bool exact = refused && attempts == 1 && unchanged && recovered && visited == first && retried == first;
+  std::cout << "air_light_scan_refusal exact=" << exact << " attempts=" << attempts
+            << " first=" << visited.x << " retried=" << retried.x << '\n';
+
+  UChunkManager prefix;
+  const glm::ivec3 second(1, -3, 4);
+  prefix.EnsureSectionLightField(first);
+  prefix.EnsureSectionLightField(second);
+  const auto start = prefix.GetInputRevision();
+  bool later_refused = false;
+  try
+  {
+    prefix.RetireAbsentSectionLightFields(2, [&](glm::ivec3 key) {
+      if (key == second) throw std::bad_alloc{};
+      return false;
+    });
+  }
+  catch (const std::bad_alloc &) { later_refused = true; }
+  const bool prefix_committed = later_refused && prefix.GetInputRevision() > start &&
+      !prefix.GetSectionLightField(first) && prefix.GetSectionLightField(second) &&
+      prefix.RetireAbsentSectionLightFields(1, [](glm::ivec3) { return false; }) == 1;
+  std::cout << "air_light_scan_committed_prefix exact=" << prefix_committed << '\n';
+  return exact && prefix_committed;
+}
+
+bool TestAirLightProofTransition()
+{
+  using namespace cutum;
+  auto definitions = std::make_shared<UBlockDefinitionStorage>();
+  BlockDefinition torch;
+  torch.Render.Style = BlockRenderStyle::Cross;
+  torch.Lighting.Emission = 14;
+  definitions->ReplaceAll({{50, torch}}, {{"torch", 50}});
+  UBlockRegistry registry(nullptr, definitions);
+  const auto catalog = registry.GetDefinitionsCatalogSnapshot();
+  auto world = std::make_unique<UBlockWorld>();
+  world->SetVerticalProfile({-48, -33, -48});
+  world->SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  auto &manager = world->GetChunkManager();
+  const glm::ivec3 coord(0, -3, 0);
+  RelightJobSpec spec;
+  spec.block_positions = {{4, -40, 4}};
+  spec.min_world_y = -48;
+  spec.max_world_y = -33;
+  spec.column_center_only = true;
+  spec.known_air_output_sections = {coord};
+  const auto compute = [&] {
+    auto snapshot = UChunkRelightSnapshot::Capture(*world, spec);
+    snapshot.SetInputCatalog(catalog);
+    return snapshot.Compute(registry);
+  };
+  auto old_result = compute();
+  if (!old_result.inputs_complete || old_result.chunks.size() != 1 ||
+      !InstallComputedLight(*world, old_result.chunks.front(), true, true) ||
+      world->RecordLightCalculation(old_result, catalog) != 1)
+    return false;
+
+  auto field = manager.GetSectionLightField(coord);
+  auto old_volume = field->GetPaddedData();
+  auto old_context = world->GetRecordedLightInputContext(coord, LightDomain::Block);
+  if (!old_volume || !old_context || !old_context->content_certificate ||
+      !world->HasCompleteLightSamplingCalculation(coord, catalog))
+    return false;
+  bool proof_refusals = true;
+  for (size_t prefix = 0; prefix < 6; ++prefix)
+  {
+    bool refused = false;
+    observation::Counts counts;
+    {
+      observation::Scope observe(prefix);
+      try { world->RecordLightCalculation(old_result, catalog); }
+      catch (const std::bad_alloc &) { refused = true; }
+      counts = observation::Snapshot();
+    }
+    proof_refusals &= refused && counts.live == 0 &&
+        world->GetRecordedLightInputContext(coord, LightDomain::Block) == old_context &&
+        world->HasCompleteLightSamplingCalculation(coord, catalog);
+  }
+  old_result = {};
+
+  world->SetBlock({-1, -40, 4}, 50);
+  const auto result = compute();
+  if (!result.inputs_complete || !result.content_certificate || result.chunks.size() != 1 ||
+      !result.chunks.front().padded_light || result.chunks.front().padded_light->cells == old_volume->cells)
+    return false;
+  const auto revision_before = field->GetRevision();
+  const auto input_before = manager.GetInputRevision();
+  bool volume_refused = false;
+  {
+    observation::Scope observe(0);
+    try { InstallComputedLight(*world, result.chunks.front(), true, true); }
+    catch (const std::bad_alloc &) { volume_refused = true; }
+  }
+  const bool preserved = volume_refused && field->GetRevision() == revision_before &&
+      field->GetPaddedData() == old_volume && manager.GetInputRevision() == input_before &&
+      world->GetRecordedLightInputContext(coord, LightDomain::Block) == old_context;
+
+  StlSourceStorage previous, incoming, additional, validation;
+  previous.SharedObject<SectionLightField>();
+  previous.SharedObject<SectionLightVolume>();
+  previous.SharedObject<RelightComputeResult>();
+  old_context->AddBackingStorage(previous);
+  old_context->content_certificate->AddStorage(previous);
+  result.AddOutputStorage(incoming);
+  additional.SharedObject<SectionLightVolume>();
+  additional.SharedObject<RelightComputeResult>();
+  additional.Buffer(result.read_set.size(), sizeof(ChunkInputStamp));
+  {
+    const UBlockWorld::InputStampValidationBatch validation_batch;
+    validation.Hash(validation_batch.air_floors);
+  }
+  observation::Counts after_install, after_record;
+  bool installed = false;
+  int recorded = 0;
+  {
+    observation::Scope observe;
+    installed = InstallComputedLight(*world, result.chunks.front(), true, true);
+    after_install = observation::Snapshot();
+    recorded = world->RecordLightCalculation(result, catalog);
+    after_record = observation::Snapshot();
+  }
+  auto context = world->GetRecordedLightInputContext(coord, LightDomain::Block);
+  const bool replaced = installed && recorded == 1 && context && context != old_context &&
+      context->content_certificate == result.content_certificate && field->GetPaddedData() != old_volume &&
+      world->HasCompleteLightSamplingCalculation(coord, catalog);
+  context.reset();
+  old_context.reset();
+  old_volume.reset();
+  field.reset();
+  world.reset();
+  const auto retired = observation::Snapshot().live;
+  const bool exact = previous.bytes.supported && proof_refusals && preserved && replaced &&
+      after_install.attempts == 1 && after_record.attempts == 7 &&
+      after_record.live == additional.bytes.requested &&
+      after_record.peak == additional.bytes.requested + validation.bytes.requested && retired == 0;
+  std::cout << "air_light_proof_transition exact=" << exact << " proof_refusals=" << proof_refusals
+            << " volume_refusal=" << preserved << " replaced=" << replaced
+            << " previous=" << previous.bytes.requested << " incoming=" << incoming.bytes.requested
+            << " install_live=" << after_install.live << " extra_peak=" << after_record.peak
+            << " retained=" << after_record.live << " validation_scratch=" << validation.bytes.requested
+            << " attempts=" << after_record.attempts
+            << " overlap=" << previous.bytes.requested + incoming.bytes.requested + after_record.peak
+            << " retired=" << retired << '\n';
+  return exact;
+}
+
+bool TestAirFieldInstall()
+{
+  bool exact = true;
+  for (int existing : {0, 8})
+  {
+    const auto success = TestAirFieldAdmission(existing, SIZE_MAX, SIZE_MAX);
+    std::cout << "air_light_install existing=" << existing << " installed=" << success.installed
+              << " retired=" << success.retired << " ordinary_requests=" << success.ordinary.attempts
+              << " ordinary_peak=" << success.ordinary.peak << " ordinary_retained=" << success.ordinary.live
+              << " metadata_requests=" << success.metadata_attempts << " metadata_peak=" << success.metadata_peak
+              << " metadata_retained=" << success.metadata_after << '\n';
+    exact &= success.installed && success.retired && success.ordinary.attempts >= 2 && success.metadata_attempts > 0;
+    for (bool ordinary : {true, false})
+    {
+      const auto attempts = ordinary ? success.ordinary.attempts : success.metadata_attempts;
+      for (size_t prefix = 0; prefix < attempts; ++prefix)
+      {
+        const auto row = TestAirFieldAdmission(existing, ordinary ? prefix : SIZE_MAX,
+                                               ordinary ? SIZE_MAX : prefix);
+        const bool recovered = row.refused && row.unchanged && row.installed && row.retired;
+        exact &= recovered;
+        std::cout << "air_light_install_refusal existing=" << existing << " ordinary=" << ordinary
+                  << " prefix=" << prefix << " refused=" << row.refused << " unchanged=" << row.unchanged
+                  << " installed=" << row.installed << " retired=" << row.retired
+                  << " retained_metadata=" << row.metadata_after << '\n';
+      }
+    }
+  }
+  const bool scan = TestAirFieldScanRefusal();
+  const bool transition = TestAirLightProofTransition();
+  return scan && transition && exact;
+}
+
 bool TestPublicationStorage(bool precaptured)
 {
   using namespace cutum;
@@ -881,6 +1152,8 @@ int main(int argc,char **argv)
     return TestCaptureDomain() ? 0 : 1;
   if (argc == 2 && std::string_view(argv[1]) == "--retry-pressure")
     return TestDeferredRelightPressure() ? 0 : 1;
+  if (argc == 2 && std::string_view(argv[1]) == "--air-field-install")
+    return TestAirFieldInstall() ? 0 : 1;
   if (argc == 2 && std::string_view(argv[1]) == "--retry-retirement")
     return TestDeferredRelightRetirement() ? 0 : 1;
   if (argc == 2 && std::string_view(argv[1]) == "--compute-storage")
