@@ -128,6 +128,162 @@
     }
   ],
   "exe_sha256": "5f7a7c39c390e8826b2f8dc317d91159eeda4561ee6f0465d68221d38423af93",
+  "full_frontier_repeat": {
+    "artifact_sha256": {
+      "build/desktop-msvc/s4-sync-delivery-refusal-release-r2-frontier/bot-route.json": "6f9b17a3d1b9216ece59c90e91fb86960311fbe1fd38f0b6f2dac0e20bb731f5",
+      "build/desktop-msvc/s4-sync-delivery-refusal-release-r2-frontier/desktop-normal-shutdown.json": "70ca7b9b6b2d9d3eb1ad6e3ab37d3dae2ef4420f1d50bbb4c647fe0ce57423b1",
+      "build/desktop-msvc/s4-sync-delivery-refusal-release-r2-frontier/diagnostic_bot.jsonl": "26deb4f948000357429366ea768041db429356661749805da073c0817117d8b7",
+      "build/desktop-msvc/s4-sync-delivery-refusal-release-r2-frontier/flight_sim_report.json": "92e643e57cf3809e6df142ed8908f7eb42055ee15b6f09e4bf6b10c441b1ac90",
+      "build/desktop-msvc/s4-sync-delivery-refusal-release-r2-frontier/ordered-route-path-evidence.json": "61bf09ffe8928d2e6bbf4ce5d101a1a13ccc0c0b55214aeddd85816352ba6556",
+      "build/desktop-msvc/s4-sync-delivery-refusal-release-r2-frontier/route.json": "159a56b5e6bc6fb36ac022b2072932cc4f1b1c9eca73fb1579c256a6aaabd60b",
+      "build/desktop-msvc/s4-sync-delivery-refusal-release-r2-frontier/smoke-verdict.json": "c44ac8a9ed9441592e4ee3003e166690ffd4a9cd63306ab759ece6edb44e7b31"
+    },
+    "bot_terminal_state": "complete",
+    "components": {
+      "build_provenance": "PASS",
+      "inspection": "PASS",
+      "normal_shutdown": "PASS",
+      "performance": "UNTESTED",
+      "route": "PASS",
+      "route_path": "PASS",
+      "runtime": "PASS",
+      "startup": "PASS",
+      "visual": "UNTESTED"
+    },
+    "diagnostic_relocations_after_start": 0,
+    "first_run_inspection_rejections": {
+      "6": {
+        "anchor": [
+          21.533,
+          74.0174,
+          51.1984
+        ],
+        "position": [
+          20.8165,
+          74.2387,
+          50.2948
+        ],
+        "reason": "request changed relative to stationary anchor by 1.174240 blocks",
+        "time": 13.0848
+      },
+      "7": {
+        "anchor": [
+          21.533,
+          74.0174,
+          51.1984
+        ],
+        "position": [
+          20.2907,
+          74.3977,
+          48.9288
+        ],
+        "reason": "request changed relative to stationary anchor by 2.615152 blocks",
+        "time": 14.1773
+      },
+      "8": {
+        "anchor": [
+          21.533,
+          74.0174,
+          51.1984
+        ],
+        "position": [
+          21.1317,
+          74.1296,
+          48.1917
+        ],
+        "reason": "request changed relative to stationary anchor by 3.035437 blocks",
+        "time": 15.669
+      },
+      "9": {
+        "anchor": [
+          21.533,
+          74.0174,
+          51.1984
+        ],
+        "position": [
+          22.4775,
+          73.7006,
+          47.0125
+        ],
+        "reason": "request changed relative to stationary anchor by 4.302813 blocks",
+        "time": 17.3902
+      },
+      "10": {
+        "anchor": [
+          21.533,
+          74.0174,
+          51.1984
+        ],
+        "position": [
+          23.9432,
+          73.2333,
+          45.7281
+        ],
+        "reason": "request changed relative to stationary anchor by 6.028935 blocks",
+        "time": 18.4439
+      },
+      "11": {
+        "anchor": [
+          21.533,
+          74.0174,
+          51.1984
+        ],
+        "position": [
+          25.224,
+          72.825,
+          44.6058
+        ],
+        "reason": "request changed relative to stationary anchor by 7.649031 blocks",
+        "time": 19.6482
+      }
+    },
+    "inspection": {
+      "queued": 24,
+      "reason": "inspection_capture_coverage",
+      "requested": 24,
+      "status": "PASS",
+      "verified": 24
+    },
+    "notes": "An equivalent repeat began from the same checked binary, configuration, and prepared route. The first Full failure remains in the certificate and its cause is open.",
+    "outside_initial_resident_samples": 688,
+    "route": {
+      "displacement_chunks": 19,
+      "outside_initial_resident_samples": 688,
+      "reason": "frontier_route_covered",
+      "status": "PASS"
+    },
+    "route_path": {
+      "cave_containment": false,
+      "excursion_blocks": 303.75100000000003,
+      "reason": "ordered_route_path_observed",
+      "samples": 383,
+      "schema": "engine-route-path-evidence.v1",
+      "scope": "ordered observed waypoints and cave containment; no current-EXE, visual, light or performance acceptance",
+      "status": "PASS",
+      "waypoints": [
+        {
+          "position": [
+            21.533,
+            74.0208,
+            51.1984
+          ],
+          "time": 6.08952,
+          "waypoint": 0
+        },
+        {
+          "position": [
+            -282.218,
+            74.3908,
+            51.1984
+          ],
+          "time": 214.851,
+          "waypoint": 1
+        }
+      ]
+    },
+    "status": "UNTESTED",
+    "waypoints_visited": 2
+  },
   "full_frontier_route": "FAIL",
   "negative_controls": [
     "duplicate_world_volume_charge",
