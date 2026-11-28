@@ -3857,6 +3857,13 @@
       "remaining": "Keep a durable caller-side owner across continuing allocation refusal and verify the exact successor, mesh and dependency handoffs. Include renderer and worker-held copies, driver-retained allocations, generation, active and returned codec data, service and allocator costs. Preserve the original complete S0–S6 matrix."
     },
     {
+      "id": "S4.02.LIMIT.Q01.L3.RETURNED_MESH_REFUSAL",
+      "status": "SCOPED_Q01_L3_RETURNED_MESH_REFUSAL",
+      "certificate": "S4_02_Q01_L3_RETURNED_MESH_REFUSAL_CERTIFICATE_2026_11_28.json",
+      "scope": "Two physical CPU worker completions keep their original result credits through four persistent allocation refusals during owner-thread delivery. Same-source recovery publishes both results without recapture. Explicit eviction refunds the head and the original following result publishes. The returned FIFO prefix is bounded by 32 and is measured separately from the worker ring. Sixteen selected Release checks and the required Flat and Full gates pass. Full travels 19 chunks without relocation and verifies 24 captures.",
+      "remaining": "Verify the same refusal and ownership contract for synchronous and packed-GPU results and dependency handoffs. Preserve original renderer, worker, platform, visual, performance and native coverage."
+    },
+    {
       "id": "S4.02.LIMIT.Q01.L2.BLOCK_QUEUE_PRESSURE",
       "status": "SCOPED_Q01_L2_BLOCK_QUEUE_PRESSURE_PASS_Q01_L2_OPEN",
       "certificate": "S4_02_Q01_BLOCK_QUEUE_PRESSURE_CERTIFICATE_2026_11_27.json",
@@ -4141,5 +4148,5 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2, Q01.L3 и LIMIT-C1.Q02. Поля света и опубликованные и ожидающие меши учтены для живых владельцев mesh cache. Проверены отказ приёма готового меша и удержание предыдущей публикации до замены. Следующий шаг — сохранить готовый результат и точную заявку при длительном отказе повторного приёма на внешнем участке, а затем проверить устаревание и передачу мешам и зависимостям. Свести оставшиеся копии в рабочих потоках и рендер-бэкендах, данные активных и возвращённых операций и расходы платформы. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Отказ после получения асинхронного результата CPU сохраняет его и хвост порции. Проверены четыре повторных отказа, публикация прежнего результата и выгрузка с возвратом его кредита. Следующий шаг — проверить тот же контракт для синхронного и packed-GPU пути и последующей передачи зависимостям. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов."
 }

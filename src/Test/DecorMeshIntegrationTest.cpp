@@ -6787,6 +6787,115 @@ static void TestGeometryLightAdmissionRefusal(
   Expect(false, "the awaiting-field admission succeeds within the allocation prefixes");
 }
 
+static void TestReturnedMeshAdmissionRefusal(
+    cutum::UBlockRegistry &registry,
+    const cutum::UBlockDefinitionStorage *definitions)
+{
+  using namespace cutum;
+  for (const bool evict : {false, true})
+  {
+    UBlockWorld world;
+    world.SetFluidDefinitions(definitions);
+    world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+    const glm::ivec3 first(-3, 0, 2), second(2, 0, 2);
+    for (const auto coord : {first, second})
+      world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(4), kStone);
+    CountingPhysicalMesher mesher;
+    UChunkMeshCache cache;
+    auto settings = MakeFrustumMeshSettings();
+    settings.AsyncMeshing = true;
+    cache.SetRenderSettings(settings);
+    cache.SetMesherBackend(&mesher);
+    bool refuse = true;
+    int refusal_visits = 0;
+    cache.SetPrepareRenderLightFn(
+        [&](uint64_t epoch, const SectionGeometryRenderInputs &geometry,
+            const SectionRenderLightSnapshot &light)
+            -> std::shared_ptr<SectionRenderLightBinding>
+        {
+          if (refuse && geometry.coord == first)
+          {
+            ++refusal_visits;
+            const std::lock_guard lock(observation::StateMutex);
+            observation::State.fail_after = observation::State.attempts;
+            return {};
+          }
+          return std::make_shared<TestRenderLightBinding>(epoch, geometry, light);
+        });
+    for (const auto coord : {first, second})
+    {
+      cache.SetMeshRebuildFocus(coord, 4, 1);
+      cache.MarkDirtyPriority(coord);
+      RelightJobSpec spec;
+      spec.min_world_y = world.GetVerticalProfile().MinY;
+      spec.max_world_y = world.GetVerticalProfile().MaxY;
+      const auto field = UChunkRelightSnapshot::CaptureSections(world, spec, {coord}).Compute(registry);
+      Expect(field.inputs_complete && field.chunks.size() == 1,
+             "returned mesh fixture computes exact light");
+      world.GetChunkManager().ReplaceComputedSectionLightVolume(
+          coord, *field.chunks[0].padded_light, true, true);
+      Expect(world.RecordLightCalculation(field, registry.GetDefinitionsCatalogSnapshot()) == 1,
+             "returned mesh fixture installs the light certificate");
+      const auto *chunk = world.GetChunkManager().GetChunk(coord);
+      const auto revision = cache.GetChunkMeshRevision(coord);
+      const auto epoch = cache.GetCaptureStore().WorldEpoch();
+      auto &demand = cache.GetRenderDemandStore();
+      demand.NoteDemand(coord, revision, chunk->GetLightFieldRevision(), 0, 0.0,
+                        epoch, chunk->GetIncarnation());
+      demand.NoteLightCalculationSettled(coord, epoch, chunk->GetIncarnation(),
+                                         chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
+      auto snapshot = ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(cache, world, coord, revision);
+      Expect(snapshot && ChunkMeshCaptureAdmissionTestAccess::AdmitCpuThenAdvanceReceiptFrame(
+                 cache, std::move(*snapshot), registry) &&
+                 cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)),
+             "returned mesh fixture completes both real worker jobs in order");
+    }
+    const auto original = cache.GetChunkMeshRevision(first);
+    const auto credits = UPipelineAdmission::Get().ResultPendingBytes();
+    bool threw = false;
+    int delivery_attempts = 0;
+    size_t refusals = 0;
+    {
+      const observation::Scope observe;
+      try
+      {
+        for (; delivery_attempts < 4; ++delivery_attempts)
+          cache.DrainAsyncMeshResults(world, registry, 8);
+      }
+      catch (const std::bad_alloc &)
+      {
+        threw = true;
+      }
+      refusals = observation::Snapshot().refusals;
+    }
+    Expect(!threw, "returned mesh apply must retain its result through persistent allocation refusal");
+    Expect(refusal_visits > 0 && delivery_attempts == 4 && refusals >= 4 &&
+               cache.HasPendingAsyncMeshWork() &&
+               cache.GetGeometryAwaitingLightCount() == 0 &&
+               cache.HasInflightMeshBuild(first) && cache.HasInflightMeshBuild(second) &&
+               cache.GetPublishCount(first) == 0 && cache.GetPublishCount(second) == 0 &&
+               UPipelineAdmission::Get().ResultPendingBytes() == credits && mesher.builds == 2,
+           "refused head and following completion retain their original result credits");
+    if (evict)
+    {
+      cache.RemoveChunk(first);
+      world.GetChunkManager().RemoveChunk(first);
+      Expect(!cache.HasInflightMeshBuild(first) && UPipelineAdmission::Get().ResultPendingBytes() < credits,
+             "eviction retires the held head and refunds its result credit immediately");
+    }
+    refuse = false;
+    cache.DrainAsyncMeshResults(world, registry, 8);
+    Expect(cache.GetPublishCount(first) == (evict ? 0u : 1u) &&
+               cache.GetPublishCount(second) == 1 &&
+               (evict || cache.GetChunkMeshRevision(first) == original) && mesher.builds == 2 &&
+               !cache.HasInflightMeshBuild(first) && !cache.HasInflightMeshBuild(second) &&
+               !cache.HasPendingAsyncMeshWork(),
+           "recovery publishes the original current completions without rebuilding");
+    std::cout << "returned_mesh_refusal evict=" << evict << " attempts=" << delivery_attempts
+              << " refusals=" << refusals << " builds=" << mesher.builds << '\n';
+  }
+}
+
 static void TestGeometryLightQueueCapacity(
     cutum::UBlockRegistry &registry,
     const cutum::UBlockDefinitionStorage *definitions)
@@ -10013,6 +10122,7 @@ int main(int argc, char **argv)
                                     true, true);
   TestGeometryWaitsForPhysicalLight(registry, definitions.get(), false, true);
   TestGeometryLightAdmissionRefusal(registry, definitions.get());
+  TestReturnedMeshAdmissionRefusal(registry, definitions.get());
   TestGeometryLightQueueCapacity(registry, definitions.get());
   TestFirstComputedLightPublication(registry, definitions.get());
   TestCrossLightArtifactTransport(registry, definitions.get());

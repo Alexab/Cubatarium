@@ -552,8 +552,9 @@ public:
   size_t GetGreedyCacheSize() const { return GreedyCache.size(); }
   struct PublicationStorage
   {
-    NameStorageEnvelope published_cpu, awaiting_cpu, light_outside_world;
+    NameStorageEnvelope published_cpu, awaiting_cpu, returned_cpu, light_outside_world;
     size_t published{}, awaiting{}, prior_with_awaiting{}, packed_prior_with_awaiting{};
+    size_t returned{};
     size_t awaiting_packed_slots{}, awaiting_packed_slot_bytes{};
     size_t light_references{}, distinct_lights{}, world_shared_lights{};
   };
@@ -582,6 +583,7 @@ public:
     for(const auto &ref:GpuPackedTransparentRefs)out.DrawBatch(ref);
     for(const auto &batch:CrossBatches)out.CrossBatch(batch);
     for(const auto &entry:GeometryAwaitingLight_)out.MeshResult(entry.second.result);
+    for(const auto &result:ReturnedMeshResults_)out.MeshResult(result);
     for(const auto &pending:PendingGpuApplies){
       out.BlockCatalog(pending.inputCatalog);out.MeshSnapshot(pending.snapshot);
     }
@@ -1186,6 +1188,8 @@ public:
   {
     if (!fn)
     {
+      if (!ReturnedMeshResults_.empty())
+        RequeueReturnedMeshResults();
       ClearPublishedLightRefresh(true);
       for (const auto &entry : GeometryAwaitingLight_)
       {
@@ -1531,7 +1535,12 @@ private:
   void RebuildChunk(const UBlockWorld &world, UBlockRegistry &registry,
                     glm::ivec3 chunkCoord);
   void ApplyMeshResult(const UBlockWorld &world, UBlockRegistry &registry,
-                       MeshBuildResult &&result);
+                       MeshBuildResult &&result, bool *defer_delivery = nullptr);
+  int DrainMeshCompletions(const UBlockWorld &world, UBlockRegistry &registry,
+                           int max_count, int &completed);
+  void DropReturnedMeshResult(glm::ivec3 coord);
+  void ClearReturnedMeshResults(JobTerminalReason reason);
+  void RequeueReturnedMeshResults();
   bool MeshCaptureOwnerStillCurrent(const UBlockWorld &world,
                                     uint64_t world_epoch, uint64_t generation,
                                     MeshLightInputs policy) const;
@@ -1544,7 +1553,8 @@ private:
   bool RetainGeometryAwaitingLight(
       const UBlockWorld &world, const UBlockRegistry &registry,
       MeshBuildResult &&result,
-      std::optional<GpuMeshProcessResult> gpu = std::nullopt);
+      std::optional<GpuMeshProcessResult> gpu = std::nullopt,
+      bool *allocation_refused = nullptr);
   int DrainGeometryAwaitingLight(const UBlockWorld &world,
                                  UBlockRegistry &registry, int max_count);
   void DropGeometryAwaitingLight(glm::ivec3 coord);
@@ -1639,6 +1649,11 @@ private:
   int AltitudeFogThresholdBlocks{32};
   RenderSettings Render;
   std::unique_ptr<UAsyncMeshBuilder> AsyncBuilder;
+  // The delivery batch keeps its result credits through allocation refusal.
+  // Work which has not reached the owner thread stays in the worker ring.
+  static constexpr int kMeshDeliveryBatchSize = 32;
+  std::vector<MeshBuildResult> ReturnedMeshResults_;
+  uint64_t MeshDeliveryReset_{0};
   struct GeometryAwaitingLight
   {
     MeshBuildResult result;

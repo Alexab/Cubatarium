@@ -151,7 +151,8 @@ void UWorldStreaming::LogWorldMemoryPhase(const UWorld &world, const char *phase
                             registry.requested_heap_upper})
       NameStorageAdd(named, bytes);
     auto with_publications = named;
-    for (const auto part : {mesh.published_cpu, mesh.awaiting_cpu, mesh.light_outside_world})
+    for (const auto part : {mesh.published_cpu, mesh.awaiting_cpu, mesh.returned_cpu,
+                            mesh.light_outside_world})
     {
       with_publications.supported &= part.supported;
       with_publications.overflow |= part.overflow;
@@ -192,6 +193,7 @@ void UWorldStreaming::LogWorldMemoryPhase(const UWorld &world, const char *phase
             {"packed_prior_with_awaiting", mesh.packed_prior_with_awaiting},
             {"published_cpu_bytes", mesh.published_cpu.requested},
             {"awaiting_cpu_bytes", mesh.awaiting_cpu.requested},
+            {"returned_cpu_bytes", mesh.returned_cpu.requested}, {"returned_results", mesh.returned},
             {"awaiting_admission_charge_bytes", mesh_cache.GetGeometryAwaitingLightBytes()},
             {"awaiting_packed_slots", mesh.awaiting_packed_slots},
             {"awaiting_packed_slot_bytes", mesh.awaiting_packed_slot_bytes},

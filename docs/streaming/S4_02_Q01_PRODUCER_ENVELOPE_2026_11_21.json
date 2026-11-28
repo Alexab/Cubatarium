@@ -530,6 +530,9 @@
     {
       "id": "Q01.L3",
       "action": "Saturation and current successor acceptance",
+      "returned_mesh_refusal_evidence": "S4_02_Q01_L3_RETURNED_MESH_REFUSAL_CERTIFICATE_2026_11_28.json",
+      "returned_mesh_refusal_scope": "Two physical CPU worker completions keep their original result credits through four persistent allocation refusals during owner-thread delivery. Same-source recovery publishes both results without recapture. Explicit eviction refunds the head and the original following result publishes. The returned FIFO prefix is bounded by 32 and is measured separately from the worker ring. Sixteen selected Release checks and the required Flat and Full gates pass. Full travels 19 chunks without relocation and verifies 24 captures.",
+      "returned_mesh_refusal_remaining": "Verify the same refusal and ownership contract for synchronous and packed-GPU results and dependency handoffs. Preserve original renderer, worker, platform, visual, performance and native coverage.",
       "done_when": "At capacity, existing demand coalesces; refused new demand remains discoverable; release one owner and finish exact successor without manual ingress. Verify two signed slices, expiry, neighbour isolation and world retirement once on final source. Record source/EXE/config and retain overall UNTESTED.",
       "status": "OPEN",
       "partial_evidence": "build/desktop-msvc/s4-flow-cap-acceptance-20261121.json"
