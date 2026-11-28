@@ -3885,6 +3885,13 @@
       "remaining": "Retain deterministic camera attribution and the original movement and stationary gates. Verify remaining mesh and dependency handoffs, pre-completion and baked/legacy failure paths, and the full platform, performance, visual and native matrix."
     },
     {
+      "id": "S4.02.Q01.L3.CAPTURE_POLICY_TRANSITION",
+      "status": "SCOPED_CAPTURE_POLICY_RECOVERY",
+      "certificate": "S4_02_Q01_L3_CAPTURE_POLICY_TRANSITION_CERTIFICATE_2026_11_28.json",
+      "scope": "The original Windows Release switches policy before admitting its replacement. The corrected cache preserves policy, capture, queue lanes and pending CPU work across 134 allocation prefixes in both directions, including controls with actual completed worker jobs. The regular drain admits one rebuild per resident coordinate and retires the stale generation. All 28 selected Release checks pass. World_261 verifies Flat and synchronous Full startup and normal shutdown. The ordinary Full route traverses 19 chunks and checks 24 captures without diagnostic relocation.",
+      "remaining": "Inject allocation refusal at the GPU staging and lighting dependency transitions and the settings entry. Begin with the retry from DrainPublishedLightRefresh into Dirty. Measure peak overlap of live Dirty, staged Dirty and completed worker outputs within E11 and E12. Complete the original visual, backend, process-memory, performance and native matrix."
+    },
+    {
       "id": "S4.02.Q01.L3.SYNCHRONOUS_BAKED_LEGACY_PUBLICATION",
       "status": "SCOPED_SYNCHRONOUS_PUBLICATION_RECOVERY",
       "certificate": "S4_02_Q01_L3_BAKED_LEGACY_PUBLICATION_CERTIFICATE_2026_11_28.json",
@@ -4197,5 +4204,5 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Передача CPU- и packed-мешей из GeometryAwaitingLight сохраняет исходный результат после четырёх отказов. В управляемом полёте устранён перенос камеры опорой на существо, а ходьба сохраняет его. Принятая задача синхронного CPU-меша сохраняется до готовности результата при отказе выделения памяти. Первичный запрос физического синхронного меша удерживается при отказе до появления записи Dirty. Синхронные baked и legacy сохраняют предыдущую геометрию до полной замены. Служебное уведомление повторяется отдельно после публикации. Дальше проверить переключение политики захвата при отказе и оставшиеся переходы между владельцами S4.02. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Передача CPU- и packed-мешей из GeometryAwaitingLight сохраняет исходный результат после четырёх отказов. В управляемом полёте устранён перенос камеры опорой на существо, а ходьба сохраняет его. Принятая задача синхронного CPU-меша сохраняется до готовности результата при отказе выделения памяти. Первичный запрос физического синхронного меша удерживается при отказе до появления записи Dirty. Синхронные baked и legacy сохраняют предыдущую геометрию до полной замены. Служебное уведомление повторяется отдельно после публикации. Переход между baked и физическим захватом сохраняет работу при отказе памяти в обоих направлениях. Дальше проверить переход от устаревшей световой привязки к пересборке и сохранность готовых GPU-результатов при смене настроек. Измерить совмещённый пик временных очередей для E11 и E12. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов."
 }
