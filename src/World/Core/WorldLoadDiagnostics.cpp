@@ -115,7 +115,14 @@ void UWorldStreaming::LogWorldMemoryPhase(const UWorld &world, const char *phase
     const auto before = ReadWindowsProcessMemory(true);
     const auto focus = UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
     std::ostringstream engine_line;
-    const auto terrain = AppendTerrainStorageCensus(world, focus, engine_line);
+    NameStorageEnvelope terrain;
+    UChunkMeshCache::PublicationStorage mesh;
+    const auto &mesh_cache = world.MeshService->GetCache();
+    {
+      std::unordered_set<const SectionLightVolume *> world_volumes;
+      terrain = AppendTerrainStorageCensus(world, focus, engine_line, &world_volumes);
+      mesh = mesh_cache.InspectPublicationStorage(world_volumes);
+    }
     UWorldPersistence::TerrainIoMemorySnapshot io;
     constexpr size_t identity_capacity = 4096;
     {
@@ -143,6 +150,13 @@ void UWorldStreaming::LogWorldMemoryPhase(const UWorld &world, const char *phase
     for (const auto bytes : {queued.requested, io.index.requested, io.flag_columns.requested,
                             registry.requested_heap_upper})
       NameStorageAdd(named, bytes);
+    auto with_publications = named;
+    for (const auto part : {mesh.published_cpu, mesh.awaiting_cpu, mesh.light_outside_world})
+    {
+      with_publications.supported &= part.supported;
+      with_publications.overflow |= part.overflow;
+      NameStorageAdd(with_publications, part.requested);
+    }
 
     const auto stack_observation = InspectNativeThreadStacks();
     size_t stack_sampled = 0, stack_reserved = 0, stack_committed = 0, stack_guard = 0;
@@ -172,6 +186,19 @@ void UWorldStreaming::LogWorldMemoryPhase(const UWorld &world, const char *phase
             {"streaming_bytes", terrain.requested}, {"queued_and_ready_io_bytes", queued.requested},
             {"disk_index_bytes", io.index.requested}, {"flag_table_bytes", io.flag_columns.requested},
             {"registry_upper_bytes", registry.requested_heap_upper}, {"sum_bytes", named.requested}}},
+        {"mesh_publications", {{"supported", with_publications.supported && !with_publications.overflow},
+            {"published_sections", mesh.published}, {"awaiting_sections", mesh.awaiting},
+            {"prior_with_awaiting", mesh.prior_with_awaiting},
+            {"packed_prior_with_awaiting", mesh.packed_prior_with_awaiting},
+            {"published_cpu_bytes", mesh.published_cpu.requested},
+            {"awaiting_cpu_bytes", mesh.awaiting_cpu.requested},
+            {"awaiting_admission_charge_bytes", mesh_cache.GetGeometryAwaitingLightBytes()},
+            {"awaiting_packed_slots", mesh.awaiting_packed_slots},
+            {"awaiting_packed_slot_bytes", mesh.awaiting_packed_slot_bytes},
+            {"light_references", mesh.light_references}, {"distinct_lights", mesh.distinct_lights},
+            {"world_shared_lights", mesh.world_shared_lights},
+            {"light_outside_world_bytes", mesh.light_outside_world.requested},
+            {"named_with_publication_bytes", with_publications.requested}}},
         {"io", {{"present", queues.io != 0}, {"retained_supported", queued.supported && !queued.overflow},
             {"active_workers", queues.active}, {"active_storage_complete", queues.supported},
             {"identity_capacity", identity_capacity}, {"scratch_exhausted", queues.scratch_exhausted},

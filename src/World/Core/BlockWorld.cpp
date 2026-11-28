@@ -181,7 +181,8 @@ int UBlockWorld::PublishLightCalculation(
   return recorded;
 }
 
-RetainedRelightStorage UBlockWorld::InspectRetainedRelightStorage() const
+RetainedRelightStorage UBlockWorld::InspectRetainedRelightStorage(
+    std::unordered_set<const SectionLightVolume *> *padded_owners) const
 {
   RetainedRelightStorage out;
   StlSourceStorage total, contexts, certificates, memo, fields, padded;
@@ -262,6 +263,8 @@ RetainedRelightStorage UBlockWorld::InspectRetainedRelightStorage() const
   out.context_bytes = contexts.bytes.requested;
   out.certificate_bytes = certificates.bytes.requested;
   out.memo_bytes = memo.bytes.requested;
+  if (padded_owners)
+    padded_owners->swap(seen_volumes);
   return out;
 }
 

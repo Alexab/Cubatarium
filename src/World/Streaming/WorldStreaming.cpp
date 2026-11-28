@@ -6633,10 +6633,11 @@ void UWorldStreaming::RefreshStreamerSettings(
 }
 
 NameStorageEnvelope UWorldStreaming::AppendTerrainStorageCensus(
-    const UWorld &world, glm::ivec3 focus, std::ostream &out) const
+    const UWorld &world, glm::ivec3 focus, std::ostream &out,
+    std::unordered_set<const SectionLightVolume *> *padded_owners) const
 {
   const auto census_frame = world.GetStreamingFrameEpoch();
-  const auto light = world.BlockWorld.InspectRetainedRelightStorage();
+  const auto light = world.BlockWorld.InspectRetainedRelightStorage(padded_owners);
   const auto &manager = world.BlockWorld.GetChunkManager();
   const auto geometry = manager.GetResidentChunkCount();
   const auto recycled = manager.GetFreeListSize();

@@ -182,6 +182,12 @@ struct ChunkMeshCaptureAdmissionTestAccess
   {
     cache.ApplyMeshResult(world, registry, std::move(result));
   }
+
+  static bool RetainAwaitingLight(UChunkMeshCache &cache, const UBlockWorld &world,
+                                  const UBlockRegistry &registry, MeshBuildResult &result)
+  {
+    return cache.RetainGeometryAwaitingLight(world, registry, std::move(result));
+  }
   static glm::ivec3 AwaitingLightBack(const UChunkMeshCache &cache)
   {
     return cache.GeometryAwaitingLightQueue_.back();
@@ -2536,6 +2542,19 @@ static void TestPackedLightArtifactOwnership(
              original->ShaderWords() == original_words && original->IsLive(),
          "retained packed draw keeps its own field rather than CPU successor "
          "field");
+  std::unordered_set<const SectionLightVolume *> current_volumes;
+  world.InspectRetainedRelightStorage(&current_volumes);
+  const auto overlap = cache.InspectPublicationStorage(current_volumes);
+  Expect(overlap.prior_with_awaiting == 1 && overlap.packed_prior_with_awaiting == 1 &&
+             overlap.awaiting == 1 && overlap.awaiting_packed_slots == 0 &&
+             overlap.light_references > overlap.distinct_lights &&
+             overlap.distinct_lights > overlap.world_shared_lights &&
+             !current_volumes.count(original->LightSnapshot().Volume().get()),
+         "storage observes the packed predecessor, waiting CPU mesh and distinct old light");
+  if (overlap.light_outside_world.supported)
+    Expect(overlap.published_cpu.requested > 0 && overlap.awaiting_cpu.requested > 0 &&
+               overlap.light_outside_world.requested > 0,
+           "old light and both CPU backing groups contribute storage");
   original.reset();
   Expect(!weak_original.expired(),
          "live packed slot retains previous physical lease");
@@ -2550,6 +2569,17 @@ static void TestPackedLightArtifactOwnership(
              cache.GetPublishCount(root) == original_publication + 1,
          "ready zero-field CPU geometry retires packed predecessor without "
          "another build");
+  const auto retired_overlap = cache.InspectPublicationStorage(current_volumes);
+  Expect(retired_overlap.prior_with_awaiting == 0 &&
+             retired_overlap.packed_prior_with_awaiting == 0 &&
+             retired_overlap.awaiting == 0 &&
+             retired_overlap.distinct_lights == retired_overlap.world_shared_lights,
+         "publication retirement leaves only the current world volume");
+  std::cout << "mesh_publication_storage overlap=" << overlap.prior_with_awaiting
+            << " published_cpu=" << overlap.published_cpu.requested
+            << " awaiting_cpu=" << overlap.awaiting_cpu.requested
+            << " prior_light=" << overlap.light_outside_world.requested
+            << " retired_prior_light=" << retired_overlap.light_outside_world.requested << '\n';
   for (int x = -16; x < 32; ++x)
     for (int z = -16; z < 32; ++z)
       world.SetBlock({x, 31, z}, BLOCK_AIR);
@@ -6678,6 +6708,85 @@ static void TestGeometryWaitsForPhysicalLight(
   }
 }
 
+static void TestGeometryLightAdmissionRefusal(
+    cutum::UBlockRegistry &registry,
+    const cutum::UBlockDefinitionStorage *definitions)
+{
+  using namespace cutum;
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  const glm::ivec3 coord(-3, 0, 2);
+  world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(4), kStone);
+  size_t refusals = 0;
+  for (size_t prefix = 0; prefix != 16; ++prefix)
+  {
+    UChunkMeshCache cache;
+    cache.SetRenderSettings(MakeFrustumMeshSettings());
+    cache.SetPrepareRenderLightFn(
+        [](uint64_t epoch, const SectionGeometryRenderInputs &geometry,
+           const SectionRenderLightSnapshot &light)
+        { return std::make_shared<TestRenderLightBinding>(epoch, geometry, light); });
+    cache.MarkDirtyPriority(coord);
+    const auto snapshot = ChunkMeshCaptureAdmissionTestAccess::CaptureOwned(cache, world, coord);
+    MeshBuildResult result;
+    result.coord = coord;
+    result.sourceRevision = snapshot.sourceRevision;
+    result.sourceWorldEpoch = snapshot.sourceWorldEpoch;
+    result.sourceCaptureGeneration = snapshot.sourceCaptureGeneration;
+    result.lightInputs = snapshot.lightInputs;
+    result.InputStamps = snapshot.inputStamps;
+    result.InputStampsValid = snapshot.inputStampsValid;
+    result.InputCatalog = registry.GetDefinitionsCatalogSnapshot();
+    result.GeometryInputs = snapshot.GeometryRenderInputs(result.InputCatalog);
+    result.batches.emplace_back();
+    result.batches.front().vertices.reserve(8);
+    result.crossCenters[kStone].reserve(4);
+    const auto *vertices = result.batches.front().vertices.data();
+    bool retained = false;
+    bool threw = false;
+    {
+      const observation::Scope allocation(prefix);
+      try
+      {
+        retained = ChunkMeshCaptureAdmissionTestAccess::RetainAwaitingLight(
+            cache, world, registry, result);
+      }
+      catch (const std::bad_alloc &)
+      {
+        threw = true;
+      }
+    }
+    Expect(!threw, "awaiting-field admission must report allocation refusal to its caller");
+    if (!retained)
+    {
+      ++refusals;
+      Expect(observation::Snapshot().refusals > 0 &&
+                 cache.GetGeometryAwaitingLightCount() == 0 &&
+                 cache.GetGeometryAwaitingLightBytes() == 0 &&
+                 !cache.HasInflightMeshBuild(coord) && cache.IsChunkMeshDirty(coord) &&
+                 result.batches.front().vertices.data() == vertices,
+             "allocation refusal keeps the dirty obligation and exact candidate");
+      Expect(ChunkMeshCaptureAdmissionTestAccess::RetainAwaitingLight(cache, world, registry, result),
+             "the original candidate can be admitted after capacity returns");
+    }
+    Expect(cache.IsGeometryAwaitingLight(coord) && cache.GetGeometryAwaitingLightBytes() > 0 &&
+               ChunkMeshCaptureAdmissionTestAccess::AwaitingLightFront(cache) == coord &&
+               !cache.IsChunkMeshDirty(coord),
+           "admission installs the complete awaiting-field owner once");
+    cache.RemoveChunk(coord);
+    Expect(cache.GetGeometryAwaitingLightCount() == 0 && cache.GetGeometryAwaitingLightBytes() == 0,
+           "eviction returns the awaiting-field owner and byte charge");
+    if (retained)
+    {
+      Expect(refusals > 0, "the fixture reaches at least one refusal");
+      std::cout << "awaiting_light_admission_refusal prefixes=" << refusals << '\n';
+      return;
+    }
+  }
+  Expect(false, "the awaiting-field admission succeeds within the allocation prefixes");
+}
+
 static void TestGeometryLightQueueCapacity(
     cutum::UBlockRegistry &registry,
     const cutum::UBlockDefinitionStorage *definitions)
@@ -9903,6 +10012,7 @@ int main(int argc, char **argv)
   TestGeometryWaitsForPhysicalLight(registry, definitions.get(), false, false,
                                     true, true);
   TestGeometryWaitsForPhysicalLight(registry, definitions.get(), false, true);
+  TestGeometryLightAdmissionRefusal(registry, definitions.get());
   TestGeometryLightQueueCapacity(registry, definitions.get());
   TestFirstComputedLightPublication(registry, definitions.get());
   TestCrossLightArtifactTransport(registry, definitions.get());

@@ -5,6 +5,7 @@
 #include "Core/Environment.h"
 #include "Core/FrameDeadline.h"
 #include "Core/Jobs/PipelineAdmission.h"
+#include "Core/Memory/StlSourceStorage.h"
 #include "Render/Camera/Frustum.h"
 #include "Render/Engine/GreedyPassBatchRefs.h"
 #include "Render/GlIncludes.h"
@@ -54,6 +55,7 @@
 #include <sstream>
 #include <string>
 #include <tuple>
+#include <type_traits>
 #include <unordered_map>
 
 namespace cutum
@@ -8725,6 +8727,140 @@ bool UChunkMeshCache::IsCurrentPhysicalGeometry(
              result.coord, result.InputCatalog));
 }
 
+namespace
+{
+void AddMeshCpuBacking(
+    StlSourceStorage &storage, const std::vector<GreedyMeshBatch> &batches,
+    const std::unordered_map<BlockId, std::vector<CrossInstanceGpu>> &cross_centers)
+{
+  storage.VectorBacking(batches);
+  for (const auto &batch : batches)
+  {
+    storage.VectorBacking(batch.vertices);
+    storage.VectorBacking(batch.indices);
+  }
+  storage.Hash(cross_centers);
+  for (const auto &cross : cross_centers)
+    storage.VectorBacking(cross.second);
+}
+
+struct MeshPublicationLightStorage
+{
+  const std::unordered_set<const SectionLightVolume *> &world_volumes;
+  std::unordered_set<const SectionLightVolume *> seen;
+  StlSourceStorage outside_world;
+  size_t references{}, shared_with_world{};
+
+  void LightSnapshot(const SectionRenderLightSnapshot &snapshot)
+  {
+    const auto *volume = snapshot.Volume().get();
+    if (!volume)
+      return;
+    ++references;
+    if (!seen.insert(volume).second)
+      return;
+    if (world_volumes.count(volume))
+      ++shared_with_world;
+    else
+      outside_world.SharedObject<SectionLightVolume>();
+  }
+  void Binding(const std::shared_ptr<SectionRenderLightBinding> &binding)
+  {
+    if (binding)
+      LightSnapshot(binding->LightSnapshot());
+  }
+  void MeshSnapshot(const ChunkMeshSnapshot &snapshot)
+  {
+    if (snapshot.renderLight)
+      LightSnapshot(*snapshot.renderLight);
+  }
+  void MeshResult(const MeshBuildResult &result)
+  {
+    if (result.RenderLight)
+      LightSnapshot(*result.RenderLight);
+    if (result.PendingSnapshot)
+      MeshSnapshot(*result.PendingSnapshot);
+    for (const auto &batch : result.batches)
+      DrawBatch(batch);
+  }
+  template<class Batch> void DrawBatch(const Batch &batch)
+  {
+    Binding(batch.renderLightBinding);
+  }
+  void CrossBatch(const CrossInstanceBatch &batch)
+  {
+    for (const auto &range : batch.lightRanges)
+      Binding(range.binding);
+  }
+  void Geometry(const SectionGeometryRenderInputs &) {}
+  void BlockCatalog(const std::shared_ptr<const BlockDefinitionCatalog> &) {}
+  void NoSurface(const std::shared_ptr<const SectionNoSurfaceProof> &) {}
+};
+} // namespace
+
+UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationStorage(
+    const std::unordered_set<const SectionLightVolume *> &world_volumes) const
+{
+  PublicationStorage out;
+  StlSourceStorage published, awaiting;
+  published.Hash(GreedyCache);
+  published.Hash(Cache);
+  for (const auto &entry : Cache)
+    published.VectorBacking(entry.second);
+  for (const auto &[coord, mesh] : GreedyCache)
+  {
+    AddMeshCpuBacking(published, mesh.batches, mesh.crossCenters);
+    published.VectorBacking(mesh.GpuBlockRanges);
+    const bool drawable = mesh.GpuResident || !mesh.batches.empty() ||
+                          HasCrossInstances(mesh.crossCenters);
+    out.published += drawable;
+    if (drawable && GeometryAwaitingLight_.count(coord))
+    {
+      ++out.prior_with_awaiting;
+      out.packed_prior_with_awaiting += mesh.GpuResident;
+    }
+  }
+  published.VectorBacking(Instances);
+  published.VectorBacking(GreedyOpaqueCutoutRefs);
+  published.VectorBacking(GreedyTransparentRefs);
+  for (const auto *refs : {&GpuPackedOpaqueRefs, &GpuPackedTransparentRefs})
+  {
+    published.VectorBacking(*refs);
+    for (const auto &ref : *refs)
+      published.VectorBacking(ref.blockRanges);
+  }
+  published.VectorBacking(CrossBatches);
+  for (const auto &batch : CrossBatches)
+  {
+    published.VectorBacking(batch.instances);
+    published.VectorBacking(batch.lightRanges);
+  }
+
+  awaiting.Hash(GeometryAwaitingLight_);
+  awaiting.VectorBacking(GeometryAwaitingLightQueue_);
+  out.awaiting = GeometryAwaitingLight_.size();
+  for (const auto &entry : GeometryAwaitingLight_)
+  {
+    const auto &owner = entry.second;
+    AddMeshCpuBacking(awaiting, owner.result.batches, owner.result.crossCenters);
+    if (owner.gpu)
+    {
+      awaiting.VectorBacking(owner.gpu->blockRanges);
+      ++out.awaiting_packed_slots;
+    }
+  }
+  out.awaiting_packed_slot_bytes = out.awaiting_packed_slots * UGpuMeshSlotAllocator::kBytesPerSlot;
+  MeshPublicationLightStorage light{world_volumes};
+  InspectCatalogRoots(light);
+  out.published_cpu = published.bytes;
+  out.awaiting_cpu = awaiting.bytes;
+  out.light_outside_world = light.outside_world.bytes;
+  out.light_references = light.references;
+  out.distinct_lights = light.seen.size();
+  out.world_shared_lights = light.shared_with_world;
+  return out;
+}
+
 void UChunkMeshCache::DropGeometryAwaitingLight(glm::ivec3 coord)
 {
   const auto found = GeometryAwaitingLight_.find(coord);
@@ -8775,41 +8911,48 @@ bool UChunkMeshCache::RetainGeometryAwaitingLight(
   if (active != ActiveMeshSourceRevision.end() &&
       active->second != result.sourceRevision)
     return false;
-  size_t bytes = sizeof(GeometryAwaitingLight);
-  const auto add = [&](size_t count, size_t stride)
+  StlSourceStorage storage;
+  storage.Add(sizeof(GeometryAwaitingLight));
+  AddMeshCpuBacking(storage, result.batches, result.crossCenters);
+  if (gpu)
   {
-    if (count > (kAwaitingLightMaxBytes - bytes) / stride)
-      return false;
-    bytes += count * stride;
-    return true;
-  };
-  if (!add(result.batches.capacity(), sizeof(GreedyMeshBatch)))
-    return false;
-  for (const auto &batch : result.batches)
-    if (!add(batch.vertices.capacity(), sizeof(GreedyMeshVertex)) ||
-        !add(batch.indices.capacity(), sizeof(uint32_t)))
-      return false;
-  for (const auto &cross : result.crossCenters)
-    if (!add(cross.second.capacity(), sizeof(CrossInstanceGpu)))
-      return false;
-  if (gpu && (!add(gpu->blockRanges.capacity(), sizeof(GpuBlockDrawRange)) ||
-              !add(1, UGpuMeshSlotAllocator::kBytesPerSlot)))
-    return false;
-  if (GeometryAwaitingLight_.count(result.coord) ||
+    storage.VectorBacking(gpu->blockRanges);
+    storage.Add(UGpuMeshSlotAllocator::kBytesPerSlot);
+  }
+  const size_t bytes = storage.bytes.requested;
+  if (storage.bytes.overflow || GeometryAwaitingLight_.count(result.coord) ||
       GeometryAwaitingLight_.size() >= kAwaitingLightMaxCount ||
       bytes > kAwaitingLightMaxBytes - GeometryAwaitingLightBytes_)
     return false;
   const glm::ivec3 coord = result.coord;
-  ActiveMeshSourceRevision[coord] = result.sourceRevision;
-  Dirty.Erase(coord);
-  RemeshAfterApply.erase(coord);
-  if (result.jobId)
-    NoteMeshJobStage(result.stageTrace, JobStage::AwaitingLight);
-  GeometryAwaitingLight_.emplace(
-      coord, GeometryAwaitingLight{std::move(result), bytes, std::move(gpu)});
+  auto owner = GeometryAwaitingLight_.end();
+  try
+  {
+    GeometryAwaitingLightQueue_.reserve(kAwaitingLightMaxCount);
+    owner = GeometryAwaitingLight_.try_emplace(coord).first;
+    if (active == ActiveMeshSourceRevision.end())
+      ActiveMeshSourceRevision.try_emplace(coord, result.sourceRevision);
+  }
+  catch (const std::bad_alloc &)
+  {
+    if (owner != GeometryAwaitingLight_.end())
+      GeometryAwaitingLight_.erase(owner);
+    return false;
+  }
+  // Move-assign into the allocated node. Move construction of an STL hash
+  // table may need a new sentinel on the pinned Windows implementation.
+  static_assert(std::is_nothrow_move_assignable_v<MeshBuildResult>);
+  static_assert(std::is_nothrow_move_assignable_v<decltype(gpu)>);
+  owner->second.result = std::move(result);
+  owner->second.gpu = std::move(gpu);
+  owner->second.bytes = bytes;
   GeometryAwaitingLightQueue_.push_back(coord);
   GeometryAwaitingLightBytes_ += bytes;
+  Dirty.Erase(coord);
+  RemeshAfterApply.erase(coord);
   LastApplyWasRetainedPrior_ = true;
+  if (owner->second.result.jobId)
+    NoteMeshJobStage(owner->second.result.stageTrace, JobStage::AwaitingLight);
   return true;
 }
 
@@ -8928,10 +9071,10 @@ int UChunkMeshCache::DrainGeometryAwaitingLight(const UBlockWorld &world,
     result.RenderLight = std::move(light);
     result.ProvisionalLightPreview = false;
     result.IndependentPhysicalField = true;
-    MeshBuildResult ready = std::move(result);
-    auto gpu = std::move(found->second.gpu);
     GeometryAwaitingLightBytes_ -= found->second.bytes;
-    GeometryAwaitingLight_.erase(found);
+    auto completed = GeometryAwaitingLight_.extract(found);
+    auto &ready = completed.mapped().result;
+    auto &gpu = completed.mapped().gpu;
     const auto before = GetPublishCount(coord);
     if (gpu)
     {

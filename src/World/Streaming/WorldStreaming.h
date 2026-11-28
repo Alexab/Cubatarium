@@ -139,7 +139,8 @@ public:
 
 private:
   NameStorageEnvelope AppendTerrainStorageCensus(const UWorld &world, glm::ivec3 focus,
-                                                 std::ostream &out) const;
+      std::ostream &out,
+      std::unordered_set<const SectionLightVolume *> *padded_owners = nullptr) const;
   std::optional<std::size_t> RefreshTerrainAdmission(UWorld &world);
   bool LoggedActiveSaveMemory{false};
   auto MakeStoredInitChunkScheduler0(UWorld &world);

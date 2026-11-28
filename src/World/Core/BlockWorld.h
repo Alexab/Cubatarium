@@ -16,6 +16,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <unordered_set>
 
 namespace cutum
 {
@@ -127,7 +128,8 @@ public:
   }
   // Owner-thread diagnostic of the canonical and recycled light fields and
   // their proofs. Sample adjacent geometry, catalog and I/O owners separately.
-  RetainedRelightStorage InspectRetainedRelightStorage() const;
+  RetainedRelightStorage InspectRetainedRelightStorage(
+      std::unordered_set<const SectionLightVolume *> *padded_owners = nullptr) const;
 
   /// Record only installed channels, after every write in a validated batch.
   /// Unknown input can support a reusable transient field, never completion.

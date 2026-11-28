@@ -1,6 +1,7 @@
 #ifndef CHUNKMESHCACHE_H
 #define CHUNKMESHCACHE_H
 #include "App/Settings/RenderSettings.h"
+#include "Core/Memory/NameStorageSource.h"
 #include "Render/Camera/CullInputKey.h"
 #include "Render/Lighting/SectionRenderLightBinding.h"
 #include "Render/Mesh/AsyncMeshBuilder.h"
@@ -549,6 +550,16 @@ public:
   int DrainPendingGpuMeshes(UBlockWorld &world, UBlockRegistry &registry,
                             int max_count, double budget_ms);
   size_t GetGreedyCacheSize() const { return GreedyCache.size(); }
+  struct PublicationStorage
+  {
+    NameStorageEnvelope published_cpu, awaiting_cpu, light_outside_world;
+    size_t published{}, awaiting{}, prior_with_awaiting{}, packed_prior_with_awaiting{};
+    size_t awaiting_packed_slots{}, awaiting_packed_slot_bytes{};
+    size_t light_references{}, distinct_lights{}, world_shared_lights{};
+  };
+  // The caller owns a stable census of the world volumes from this phase.
+  PublicationStorage InspectPublicationStorage(
+      const std::unordered_set<const SectionLightVolume *> &world_volumes) const;
   template<class Inspector> void InspectJobPools(Inspector &out) const {
     if(AsyncBuilder)AsyncBuilder->InspectJobPools(out);
     if(CaptureWorker)CaptureWorker->InspectJobPools(out);
@@ -1642,7 +1653,9 @@ private:
   static constexpr size_t kAwaitingLightMaxBytes = 32u * 1024u * 1024u;
   std::unordered_map<glm::ivec3, GeometryAwaitingLight, IVec3Hash>
       GeometryAwaitingLight_;
-  std::deque<glm::ivec3> GeometryAwaitingLightQueue_;
+  // Reserve all queue positions before accepting the first candidate so a
+  // still-waiting entry can rotate without allocating.
+  std::vector<glm::ivec3> GeometryAwaitingLightQueue_;
   size_t GeometryAwaitingLightBytes_{0};
   uint8_t GeometryAwaitingLightDrainPhase_{0};
   std::unique_ptr<UGpuMeshPipeline> GpuPipeline;
