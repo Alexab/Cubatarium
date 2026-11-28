@@ -212,7 +212,7 @@
       "done": "Каждый эффект проверен собственным эталоном; opaque depth не заменяет wet/transparent доказательства.",
       "parallel_checkpoint": {
         "branch": "codex/s6-independent-reference",
-        "commit": "1911817c3",
+        "commit": "7545fd62b",
         "fixture_commit": "56c667036",
         "oracle_commit": "dfd6162d9",
         "evidence": "В отдельном рабочем дереве прошли 63 офлайн-проверки Python. Подготовлена сцена World_261 с двумя видимыми прозрачными слоями и третьим за непрозрачным полом. Проверены контрольные суммы секций, ресурс-пака и конфигурации.",
@@ -938,6 +938,94 @@
             "gpu_full_and_gles_parity": "UNTESTED",
             "literal_wet_far": "UNTESTED"
           }
+        },
+        "surface_single_winding_r17_checkpoint": {
+          "commit": "3383e2995",
+          "native_release": "7a5aa4fd229012d0c331f2e72632f158d713c221",
+          "status": "PASS_SCOPED_NATIVE",
+          "scope": "Windows Release Flat CPU/direct OpenGL. Верхняя грань обычной прозрачной воды с одним порядком индексов даёт один вклад сверху и снизу. Сверху также подтверждён один вклад западной стенки.",
+          "verified_above_paints": 17,
+          "verified_below_paints": 32,
+          "upward_candidates": 772,
+          "top_batch_index_count": 30,
+          "west_batch_index_count": 24,
+          "strict_pngs_verified": 57,
+          "native_relocations": 0,
+          "general_flight_smoke": "FAIL",
+          "original_archived_two_fragment_model": "FAIL",
+          "contract": {
+            "path": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_SINGLE_WINDING_R17_PREFLIGHT_2026_11_29.json",
+            "sha256": "4cb573257b63c899f6eedb6f0c10b13059e02fbaa7e0c9c25319317c05e5cfd1"
+          },
+          "record": {
+            "path": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_SINGLE_WINDING_R17_2026_11_29.json",
+            "sha256": "64ae1c356525feea31f61802d0f7b580e78d75b671b1a6761317880efb221930"
+          },
+          "native_artifact": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r17-single-winding/scoped-water-single-winding-r17.json",
+            "sha256": "ef7def1231a57fcb18871bc9c09f90dce2e34e62ed9201f99ba526d74c6880cc"
+          },
+          "open": {
+            "independent_final_surface_rgb": "UNTESTED",
+            "desktop_mdi_and_single_pass_parity": "UNTESTED",
+            "gpu_full_and_gles_parity": "UNTESTED",
+            "literal_wet_far": "UNTESTED"
+          }
+        },
+        "surface_conditional_rgb_r17_checkpoint": {
+          "commit": "7545fd62b",
+          "status": "SCOPED_OFFLINE",
+          "scope": "Условный двухслойный расчёт зафиксирован до чтения финального пикселя. Сверка использовала 17 кадров R17 с подтверждёнными обоими вкладами и непрозрачным фоном.",
+          "compared": 17,
+          "exact_matches": 10,
+          "exact_byte_comparison": "FAIL",
+          "max_observed_channel_delta": 1,
+          "observed_minus_expected_distribution": [
+            {
+              "delta": [
+                0,
+                -1,
+                0
+              ],
+              "count": 2
+            },
+            {
+              "delta": [
+                0,
+                0,
+                -1
+              ],
+              "count": 5
+            },
+            {
+              "delta": [
+                0,
+                0,
+                0
+              ],
+              "count": 10
+            }
+          ],
+          "accepted_tolerance": null,
+          "independent_final_rgb_acceptance": "UNTESTED",
+          "record": {
+            "path": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_CONDITIONAL_RGB_R17_2026_11_29.json",
+            "sha256": "66d995541f579e846671963425c6148032e5512185901c8827947009a9d9bae4"
+          },
+          "predicted": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r17-single-winding/scoped-water-rgb-r17-conditional-expected.json",
+            "sha256": "d0e711fb45114f94d0a85bdcf8f2ad046fe97a09d40148f6fb3ea62be8cf4037"
+          },
+          "observed": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r17-single-winding/scoped-water-rgb-r17-conditional-comparison.json",
+            "sha256": "ad27c3ee521be943b3ae44b33117ecbf137020f1794a882000631586de993702"
+          },
+          "open_inputs": [
+            "Direct live effective sky and fog controls for both indexed water draws. The clear Flat path supplies the conditional source values.",
+            "Effective water framebuffer dithering and normalized-byte storage. The exact opaque dither receipt applies to the stone draw.",
+            "Same-paint post-water read framebuffer, read buffer, pixel pack and GL error receipt alongside the existing RGB sample. One intermediate after-west sample can distinguish source/store stage deviations.",
+            "Any source arithmetic or texture-coordinate precision bound required to choose an independent acceptance tolerance. The observed one-byte maximum is an observation."
+          ]
         },
         "remaining": "Проверить итоговый RGB самой водной поверхности по независимому эталону. Подтвердить отправку для MDI и GPU Full, GLES, исходный wet_far и трёхмерную длину пути в воде. Повторить карман, переход и прямую отправку на общем Release-дереве после интеграции."
       }
