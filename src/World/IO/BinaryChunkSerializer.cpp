@@ -151,7 +151,6 @@ bool ReadI32(const std::vector<uint8_t> &bytes, size_t &offset, int32_t &value)
 
 SerializedChunk
 UBinaryChunkSerializer::Serialize(glm::ivec3 chunkCoord, const UChunk &chunk,
-                                  UBlockRegistry & /*registry*/,
                                   const IoCodecProbe *probe) const
 {
   SerializedChunk out;

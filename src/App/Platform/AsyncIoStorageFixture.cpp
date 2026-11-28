@@ -42,7 +42,8 @@ struct AsyncIoStorageProbe
     std::array<const AsyncIoWorkerSample *, 8> parked{};
     size_t used{}, parked_count{};
     std::atomic<bool> released{false}, timed_out{false};
-    bool pause{false}, pause_index{false}, overflow{false};
+    std::atomic<bool> first_save_waiting{false}, resume_first_save{false};
+    bool pause{false}, pause_index{false}, active_codecs{false}, overflow{false};
     std::atomic<bool> *cancel_on_decode{};
 
     static void Sample(void *context, const AsyncIoWorkerSample &sample) noexcept
@@ -50,11 +51,17 @@ struct AsyncIoStorageProbe
       auto &trace = *static_cast<WorkerTrace *>(context);
       if (trace.cancel_on_decode && sample.stage == AsyncIoWorkerStage::Decoded)
         trace.cancel_on_decode->store(true);
-      const bool park = trace.pause &&
+      bool park = trace.pause &&
           ((sample.kind == AsyncIoJobKind::Load && sample.stage == AsyncIoWorkerStage::Decoded) ||
            (sample.kind == AsyncIoJobKind::Flags && sample.stage == AsyncIoWorkerStage::Encoded) ||
            (trace.pause_index && sample.kind == AsyncIoJobKind::Warmup &&
             sample.stage == AsyncIoWorkerStage::Finished));
+      const bool hold_writer = trace.active_codecs && sample.stage == AsyncIoWorkerStage::Codec &&
+          sample.kind == AsyncIoJobKind::Save;
+      const bool first_save = hold_writer && !trace.first_save_waiting.load();
+      park |= trace.active_codecs && sample.stage == AsyncIoWorkerStage::Codec &&
+          (sample.kind == AsyncIoJobKind::Load || sample.kind == AsyncIoJobKind::Flags || hold_writer) &&
+          !first_save;
       {
         std::lock_guard lock(trace.mutex);
         if (trace.used == trace.records.size() ||
@@ -68,12 +75,16 @@ struct AsyncIoStorageProbe
         if (park)
           trace.parked[trace.parked_count++] = &record;
       }
-      if (!park)
+      if (first_save)
+        trace.first_save_waiting.store(true);
+      if (!park && !first_save)
         return;
       const auto deadline = Clock::now() + std::chrono::seconds(8);
-      while (!trace.released.load() && Clock::now() < deadline)
+      const auto can_continue = [&] { return trace.released.load() ||
+          (first_save && trace.resume_first_save.load()); };
+      while (!can_continue() && Clock::now() < deadline)
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
-      if (!trace.released.load())
+      if (!can_continue())
         trace.timed_out.store(true);
     }
 
@@ -678,7 +689,7 @@ struct AsyncIoStorageProbe
       std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
     std::array<AsyncIoStorageIdentity, 32> queue_shared{}, scratch{};
-    const auto queues = io.InspectRetainedIo(queue_shared.data(), queue_shared.size(), &phase, held);
+    const auto queues = io.InspectRetainedIo(queue_shared.data(), queue_shared.size(), &phase, &held, 1);
     const auto roots = io.InspectBorrowedIoRoots(phase, storage, registry);
     const auto join = [&](const AllocatorSourcePhase &source_phase, const auto &list, size_t count) {
       return JoinAsyncIoWorkers(source_phase, roots, queues, queue_shared.data(), queues.shared_blocks,
@@ -710,8 +721,8 @@ struct AsyncIoStorageProbe
       Require(foreign_io.RequestLoad(absent, storage, registry, folder, token, {}, 591),
               "produce a delivery with a different admission counter");
       const auto foreign_reads = foreign_io.DrainLoads();
-      const auto foreign = io.InspectRetainedIo(scratch.data(), scratch.size(), &phase,
-                                                {&foreign_reads, &held_saves, nullptr});
+      const AsyncIoReturnedBatches foreign_batches{&foreign_reads, &held_saves, nullptr};
+      const auto foreign = io.InspectRetainedIo(scratch.data(), scratch.size(), &phase, &foreign_batches, 1);
       Require(!foreign.retained_supported, "an I/O instance cannot claim a foreign delivery credit");
     }
 
@@ -783,8 +794,8 @@ struct AsyncIoStorageProbe
     AllocatorSourcePhase idle(NewRootStorageEpoch(), 0);
     // Empty vectors still have capacity. The sole live flag result owns its
     // credit even after every I/O worker has retired from the sampled phase.
-    const auto idle_sources = io.InspectRetainedIo(queue_shared.data(), queue_shared.size(), &idle,
-                                                   {&held_reads, &held_saves, &flags});
+    const AsyncIoReturnedBatches idle_batches{&held_reads, &held_saves, &flags};
+    const auto idle_sources = io.InspectRetainedIo(queue_shared.data(), queue_shared.size(), &idle, &idle_batches, 1);
     const auto idle_join = JoinAsyncIoWorkers(idle, io.InspectBorrowedIoRoots(idle, storage, registry),
         idle_sources, queue_shared.data(), idle_sources.shared_blocks, nullptr, 0, scratch.data(), scratch.size());
     Require(idle_join.supported && idle_join.admitted_slots == std::array<size_t, kAsyncIoCreditKinds>{0, 1, 1, 0} &&
@@ -806,6 +817,147 @@ struct AsyncIoStorageProbe
             {"registry_placeholder_roots", registry_storage.Objects(CatalogObjectKind::Placeholder)},
             {"combined_upper", composed.requested}, {"idle_delivery_slots", idle_join.returned_slots},
             {"missing_and_foreign_delivery_rejected", true}};
+  }
+
+  static nlohmann::json CheckActiveCodecs(const std::string &folder, const glm::ivec3 &read_coord,
+                                         const glm::ivec3 &save_column, UChunkStorageService &storage,
+                                         UBlockWorld &world, UBlockRegistry &registry, bool share_pool)
+  {
+    const bool dedicated_writer = !share_pool && UAsyncChunkIO::HasBackgroundIoBudget();
+    const auto reads = UAsyncChunkIO::LoadWorkerBudget() - !dedicated_writer;
+    const auto participants = reads + 2;
+    AllocatorSourcePhase phase(NewRootStorageEpoch(), participants);
+    WorkerTrace trace;
+    trace.active_codecs = true;
+    const AsyncIoWorkerProbe probe{phase, &trace, WorkerTrace::Sample};
+    UAsyncChunkIO io;
+    if (share_pool)
+      io.BackgroundIoPool.reset();
+    ReleaseWorkers release{phase, trace};
+    io.WorkerProbe = &probe;
+
+    world.SetBlock(save_column * CHUNK_SIZE + glm::ivec3(1, CHUNK_SIZE + 1, 1), 8);
+    const ChunkGenerationToken token{{read_coord.x, 0, read_coord.z}, 2};
+    const auto wait_for = [&](auto condition) {
+      const auto deadline = Clock::now() + std::chrono::seconds(5);
+      while (!condition())
+      {
+        Require(Clock::now() < deadline, "active codec rendezvous completes before deadline");
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+      }
+    };
+    const auto parked = [&](size_t count) {
+      std::lock_guard lock(trace.mutex);
+      return trace.parked_count == count;
+    };
+    for (size_t i = 0; i < reads; ++i)
+      Require(io.RequestLoad(read_coord, storage, registry, folder, token, {}, 720 + i),
+              "start a reader in each available terrain read slot");
+    // The remaining shared worker runs the column operations in order while
+    // real reads hold the other worker slots.
+    wait_for([&] { return parked(reads); });
+    auto credit = io.ReserveTerrainWrites(4);
+    Require(credit != nullptr, "reserve one credit for a real four-operation save batch");
+    io.QueueTerrainColumnSave(std::move(credit), save_column, 0, 1, 2, storage, folder, world,
+                              std::make_shared<PersistedColumnLight>(), 715);
+    Require(io.RequestSaveColumnLightFlags(folder, 730, {{read_coord.x, read_coord.z}}, "active-codecs"),
+            "start the separate light flag writer");
+    wait_for([&] { return trace.first_save_waiting.load(); });
+    const auto receipt = io.DrainSaves();
+    Require(receipt.size() == 1 && receipt.front().success && receipt.front().saveBatchId == 715 &&
+                receipt.front().operation == AsyncSaveOperation::LightReceipts,
+            "first drain transfers the real receipt acknowledgement");
+    trace.resume_first_save.store(true);
+    wait_for([&] { return parked(participants); });
+    const auto slice = io.DrainSaves();
+    Require(slice.size() == 1 && slice.front().success && slice.front().saveBatchId == 715 &&
+                slice.front().coord == save_column && slice.front().writeCredit == receipt.front().writeCredit,
+            "the second drain transfers a distinct acknowledgement with the same write credit");
+
+    std::array<AsyncIoStorageIdentity, 64> queue_shared{}, scratch{};
+    const auto roots = io.InspectBorrowedIoRoots(phase, storage, registry);
+    const auto join = [&](const AsyncIoReturnedBatches *returned, size_t count) {
+      const auto queues = io.InspectRetainedIo(queue_shared.data(), queue_shared.size(), &phase, returned, count);
+      return std::pair{
+          JoinAsyncIoWorkers(phase, roots, queues, queue_shared.data(), queues.shared_blocks,
+                             trace.parked.data(), participants, scratch.data(), scratch.size()),
+          queues.shared_aliases};
+    };
+    const std::array returned{AsyncIoReturnedBatches{nullptr, &receipt, nullptr},
+                              AsyncIoReturnedBatches{nullptr, &slice, nullptr}};
+    const auto [partial, partial_delivery_aliases] = join(returned.data(), 1);
+    const auto [joined, delivery_aliases] = join(returned.data(), returned.size());
+    const std::array repeated{returned.front(), returned.front()};
+    const bool duplicate_refused = !join(repeated.data(), repeated.size()).first.supported;
+    StlSourceStorage returned_slots, returned_backing;
+    for (const auto *delivery : {&receipt, &slice})
+    {
+      returned_slots.Buffer(delivery->capacity(), sizeof(AsyncChunkSaveRequest));
+      returned_backing.Text(delivery->front().worldFolder);
+      returned_backing.Text(delivery->front().error);
+    }
+    Require(partial.supported && joined.supported && duplicate_refused &&
+                partial.admitted_slots == joined.admitted_slots &&
+                joined.admitted_slots == std::array<size_t, kAsyncIoCreditKinds>{reads, 4, 1, 0} &&
+                joined.returned_slots == returned_slots.bytes.requested &&
+                joined.returned_backing == returned_backing.bytes.requested &&
+                joined.shared_blocks == partial.shared_blocks && joined.shared_bytes == partial.shared_bytes &&
+                joined.shared_aliases == partial.shared_aliases && delivery_aliases == partial_delivery_aliases + 1 &&
+                joined.returned_slots > partial.returned_slots && joined.returned_backing > partial.returned_backing,
+            "both actual delivery buffers are counted and their one write credit remains shared");
+
+    size_t input = 0, output = 0, scratch_bytes = 0, stack = 0, writers = 0, flag_writers = 0;
+    for (size_t i = 0; i < participants; ++i)
+    {
+      const auto &sample = *trace.parked[i];
+      const auto &codec = sample.codec;
+      input += codec.input_bytes;
+      output += codec.output_bytes;
+      scratch_bytes += codec.scratch_bytes;
+      stack += codec.stack_buffer_bytes;
+      if (sample.kind == AsyncIoJobKind::Load)
+        Require(codec.kind == IoCodecKind::BinaryRead && codec.input_bytes == sample.input_bytes &&
+                    codec.input_bytes > 0 && codec.output_bytes > 0,
+                "binary input storage is owned and counted by its load result");
+      else if (sample.kind == AsyncIoJobKind::Save)
+      {
+        ++writers;
+        Require(codec.kind == IoCodecKind::BinaryWrite && codec.output_bytes > 0,
+                "binary writer holds its live encoded buffer");
+      }
+      else if (sample.kind == AsyncIoJobKind::Flags)
+      {
+        ++flag_writers;
+        Require(codec.kind == IoCodecKind::FlagsWrite && codec.stack_buffer_bytes > 0,
+                "flag worker holds its live streaming row");
+      }
+    }
+    Require(writers == 1 && flag_writers == 1 && stack > 0 &&
+                joined.local_backing >= input + output + scratch_bytes,
+            "joined heap owns all live codec buffers once while stack is reported separately");
+    phase.Close();
+    trace.released.store(true);
+    Require(io.WaitIdleFor(std::chrono::seconds(6)) &&
+                io.WaitForColumnLightFlagsSaveIdleFor(std::chrono::seconds(6)) &&
+                !trace.timed_out.load(), "active codec work finishes without reaching a fixture deadline");
+    const auto later = io.DrainSaves();
+    Require(later.size() == 2 && std::all_of(later.begin(), later.end(), [&](const auto &ack) {
+      return ack.success && ack.saveBatchId == 715 && ack.writeCredit == receipt.front().writeCredit;
+    }), "all four operations finish with the exact shared save credit");
+    return {{"read_workers", reads}, {"participants", participants}, {"dedicated_writer", dedicated_writer},
+            {"write_workers", writers},
+            {"flag_workers", flag_writers}, {"codec_input_bytes", input}, {"codec_output_bytes", output},
+            {"codec_scratch_bytes", scratch_bytes}, {"codec_stack_bytes", stack},
+            {"joined_local_bytes", joined.local_backing}, {"admitted_slots", joined.admitted_slots},
+            {"single_returned_slots", partial.returned_slots}, {"single_returned_backing", partial.returned_backing},
+            {"returned_slots", joined.returned_slots}, {"returned_backing", joined.returned_backing},
+            {"shared_backing_bytes", joined.shared_bytes}, {"shared_aliases", joined.shared_aliases},
+            {"queue_and_delivery_shared_aliases", delivery_aliases},
+            {"queued_or_active_callable_bytes", joined.callable_bytes},
+            {"queued_or_active_capture_bytes", joined.captured_backing}, {"pool_slots_bytes", joined.queue_slots},
+            {"completion_slots_bytes", joined.completion_slots}, {"disk_index_bytes", joined.disk_index_requested},
+            {"joined_requested_bytes", joined.requested}, {"repeated_delivery_refused", duplicate_refused},
+            {"shared_credit_visible_in_partial", partial.supported}};
   }
 
   static nlohmann::json CheckJsonAndCancellation(const std::string &folder, UBlockWorld &world,
@@ -1495,6 +1647,8 @@ struct AsyncIoStorageProbe
             {"cancelled_pending_retired", true}, {"normal_shutdown_drained", true},
             {"worker_stages", worker_stages}, {"receipt_queue_capacity_refused", true},
             {"joined_execution", CheckJoinedExecution(folder, coord, storage, registry)},
+            {"active_codec_execution", CheckActiveCodecs(folder, coord, save_coord, storage, world, registry, false)},
+            {"active_codec_shared_pool", CheckActiveCodecs(folder, coord, save_coord, storage, world, registry, true)},
             {"load_credits", CheckLoadCredits(folder, coord, storage, registry)},
             {"index_warmup", CheckIndexWarmup(root / "index-warmup", registry)},
             {"disk_index_history", CheckDiskIndexHistory(root / "index-history")},

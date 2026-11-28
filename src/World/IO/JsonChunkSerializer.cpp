@@ -472,7 +472,6 @@ size_t UJsonChunkSerializer::MaxFrameBytes() noexcept
 
 SerializedChunk UJsonChunkSerializer::Serialize(glm::ivec3 chunkCoord,
                                                 const UChunk &chunk,
-                                                UBlockRegistry & /*registry*/,
                                                 const IoCodecProbe *probe) const
 {
   SerializedChunk out;

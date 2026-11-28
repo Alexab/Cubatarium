@@ -282,10 +282,9 @@ const IUChunkSerializer &UChunkStorageService::GetWriteSerializer() const
 
 SerializedChunk
 UChunkStorageService::SerializeChunk(glm::ivec3 chunkCoord, const UChunk &chunk,
-                                     UBlockRegistry &registry,
                                      const IoCodecProbe *probe) const
 {
-  return GetWriteSerializer().Serialize(chunkCoord, chunk, registry, probe);
+  return GetWriteSerializer().Serialize(chunkCoord, chunk, probe);
 }
 
 UChunkBuffer UChunkStorageService::DeserializeChunk(

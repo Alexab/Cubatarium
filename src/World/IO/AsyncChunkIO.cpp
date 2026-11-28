@@ -797,10 +797,9 @@ void UAsyncChunkIO::SaveJob::operator()()
     // Current CCHK4/JSON4 serialization writes numeric block IDs and
     // does not consult registry/catalog state. Do not retain a mutable
     // main-thread registry reference across a reload/world switch.
-    UBlockRegistry numeric_registry(nullptr);
     const SerializedChunk serialized = WithCodecProbe(owner->WorkerProbe && owner->WorkerProbe->phase.IsOpen(),
         [&](const IoCodecProbe *probe) {
-          return worker_storage.SerializeChunk(coord, *snapshot, numeric_registry, probe);
+          return worker_storage.SerializeChunk(coord, *snapshot, probe);
         }, [&](const IoCodecStorage &codec) noexcept {
           AsyncIoWorkerLocals locals(done);
           locals.codec = &codec;
@@ -1076,7 +1075,7 @@ struct AsyncIoStorageInspector
     Result.retained_supported = RootOwnerRepresentationSupported;
   }
 
-  AsyncIoStorage Inspect(const AsyncIoReturnedBatches &returned)
+  AsyncIoStorage Inspect(const AsyncIoReturnedBatches *returned, size_t returned_count)
   {
     const auto visit = [&](const auto &job) { Pending(job); };
     Owner.LoadPool.InspectPendingJobs(visit, [&](auto counts, size_t bytes) {
@@ -1091,9 +1090,25 @@ struct AsyncIoStorageInspector
       else
         FlagsAndResults(visit);
     });
-    Returned(0, returned.loads, [&](const auto &value) { LoadResult(value, Result.returned_backing); });
-    Returned(1, returned.saves, [&](const auto &value) { SaveResult(value, Result.returned_backing); });
-    Returned(2, returned.flags, [&](const auto &value) { FlagsResult(value, Result.returned_backing); });
+    if (!returned && returned_count)
+      Result.retained_supported = false;
+    for (size_t i = 0; returned && i < returned_count; ++i)
+    {
+      const auto &batch = returned[i];
+      const bool repeated = std::any_of(returned, returned + i, [&](const auto &earlier) {
+        return (batch.loads && batch.loads == earlier.loads) ||
+               (batch.saves && batch.saves == earlier.saves) ||
+               (batch.flags && batch.flags == earlier.flags);
+      });
+      if (repeated)
+      {
+        Result.retained_supported = false;
+        break;
+      }
+      Returned(0, batch.loads, [&](const auto &value) { LoadResult(value, Result.returned_backing); });
+      Returned(1, batch.saves, [&](const auto &value) { SaveResult(value, Result.returned_backing); });
+      Returned(2, batch.flags, [&](const auto &value) { FlagsResult(value, Result.returned_backing); });
+    }
     Result.supported = Result.retained_supported && Result.active == 0;
     return Result;
   }
@@ -1471,7 +1486,7 @@ private:
   {
     if (!batch)
       return;
-    Result.returned[index] = batch->size();
+    Add(Result.returned[index], batch->size());
     Buffer(Result.returned_slots_bytes[index], batch->capacity(), sizeof(T));
     for (const auto &value : *batch)
       visit(value);
@@ -1514,9 +1529,10 @@ private:
 AsyncIoStorage UAsyncChunkIO::InspectRetainedIo(AsyncIoStorageIdentity *scratch,
                                                size_t scratch_count,
                                                const AllocatorSourcePhase *phase,
-                                               const AsyncIoReturnedBatches &returned) const
+                                               const AsyncIoReturnedBatches *returned,
+                                               size_t returned_count) const
 {
-  auto result = AsyncIoStorageInspector(*this, scratch, scratch_count).Inspect(returned);
+  auto result = AsyncIoStorageInspector(*this, scratch, scratch_count).Inspect(returned, returned_count);
   if (phase && phase->IsOpen())
     result.epoch = phase->epoch;
   return result;

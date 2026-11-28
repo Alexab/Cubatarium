@@ -16,8 +16,8 @@ struct AsyncChunkLoadResult;
 struct AsyncChunkSaveRequest;
 struct AsyncColumnLightFlagsSaveResult;
 
-// Borrowed vectors on the submitting thread. The caller supplies the live
-// delivery buffers, including empty vectors whose capacity is still retained.
+// One delivery cohort borrowed from the submitting thread. Supply every live
+// cohort, including empty vectors whose capacity is still retained.
 struct AsyncIoReturnedBatches
 {
   const std::vector<AsyncChunkLoadResult> *loads{};

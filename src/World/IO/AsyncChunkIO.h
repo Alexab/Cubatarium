@@ -168,7 +168,8 @@ public:
   AsyncIoStorage InspectRetainedIo(AsyncIoStorageIdentity *scratch,
                                    size_t scratch_count,
                                    const AllocatorSourcePhase *phase = nullptr,
-                                   const AsyncIoReturnedBatches &returned = {}) const;
+                                   const AsyncIoReturnedBatches *returned = nullptr,
+                                   size_t returned_count = 0) const;
   AsyncIoRootBinding InspectBorrowedIoRoots(const AllocatorSourcePhase &phase,
                                            const UChunkStorageService &storage,
                                            const UBlockRegistry &registry) const;

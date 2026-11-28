@@ -128,8 +128,12 @@ public:
                         int minWorldY = 0);
 
   SerializedChunk SerializeChunk(glm::ivec3 chunkCoord, const UChunk &chunk,
-                                 UBlockRegistry &registry,
                                  const IoCodecProbe *probe = nullptr) const;
+  SerializedChunk SerializeChunk(glm::ivec3 chunkCoord, const UChunk &chunk,
+                                 UBlockRegistry &, const IoCodecProbe *probe = nullptr) const
+  {
+    return SerializeChunk(chunkCoord, chunk, probe);
+  }
   UChunkBuffer DeserializeChunk(const std::vector<uint8_t> &bytes,
                                 glm::ivec3 chunkCoord, ChunkDiskFormat format,
                                 UBlockRegistry &registry,
