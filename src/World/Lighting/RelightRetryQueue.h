@@ -20,6 +20,7 @@ inline bool ContainsColumnRelightRequest(const std::list<RelightJobSpec> &jobs,
             job.finalize_pending_gate == request.finalize_pending_gate &&
             job.visible_draw_gate_repair == request.visible_draw_gate_repair &&
             job.include_known_air_outputs == request.include_known_air_outputs &&
+            job.follows_terrain_column_lifetime == request.follows_terrain_column_lifetime &&
             job.frontier_iterations == request.frontier_iterations &&
             job.block_positions == request.block_positions &&
             job.known_air_output_sections == request.known_air_output_sections &&
@@ -31,6 +32,10 @@ inline bool ContainsColumnRelightRequest(const std::list<RelightJobSpec> &jobs,
 class RelightRetryQueue
 {
 public:
+  RelightRetryQueue() = default;
+  RelightRetryQueue(const RelightRetryQueue &) = delete;
+  RelightRetryQueue &operator=(const RelightRetryQueue &) = delete;
+
   void Append(std::vector<RelightJobSpec> jobs)
   {
     for (auto &job : jobs) Jobs.push_back(std::move(job));
@@ -41,7 +46,12 @@ public:
   }
   void Suspend() { Suspended = true; }
   void Resume() { Suspended = false; }
-  void Clear() { Jobs.clear(); }
+  void Clear()
+  {
+    NextToInspect = Jobs.end();
+    Uninspected = 0;
+    Jobs.clear();
+  }
   bool Empty() const { return Jobs.empty(); }
   bool IsSuspended() const { return Suspended; }
   size_t Size() const { return Jobs.size(); }
@@ -57,6 +67,37 @@ public:
       job.AddBackingStorage(storage);
     return storage.bytes;
   }
+  struct Retirement
+  {
+    size_t visited{0};
+    size_t retired{0};
+  };
+  template <typename Unowned> Retirement RetireTerrainColumns(size_t limit, Unowned unowned)
+  {
+    Retirement result;
+    if (Suspended || !limit || Jobs.empty()) return result;
+    // Finish the current pass over its original entries, even if jobs keep
+    // arriving. The inspection cursor never changes their submission order.
+    if (!Uninspected)
+    {
+      NextToInspect = Jobs.begin();
+      Uninspected = Jobs.size();
+    }
+    while (result.visited < limit && Uninspected)
+    {
+      const auto job = NextToInspect;
+      const bool retire = job->follows_terrain_column_lifetime && unowned(*job);
+      ++NextToInspect;
+      --Uninspected;
+      ++result.visited;
+      if (retire)
+      {
+        Jobs.erase(job);
+        ++result.retired;
+      }
+    }
+    return result;
+  }
   template <typename Submit> void Drain(size_t limit, Submit submit)
   {
     if (Suspended) return;
@@ -64,11 +105,18 @@ public:
     {
       // The callback may throw or reject admission; retain the original then.
       if (!submit(Jobs.front())) break;
+      if (Uninspected && NextToInspect == Jobs.begin())
+      {
+        ++NextToInspect;
+        --Uninspected;
+      }
       Jobs.pop_front();
     }
   }
 private:
   bool Suspended{false};
   std::list<RelightJobSpec> Jobs;
+  std::list<RelightJobSpec>::iterator NextToInspect{Jobs.end()};
+  size_t Uninspected{0};
 };
 }

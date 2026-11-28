@@ -6066,6 +6066,148 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
                 "separate signed bands install in FIFO order without filling the gap");
         require(test.TryAbandonTerrainForWorldReplace(), "retire repeated-pressure relight world");
       });
+      if (flow_only) RunTerrainProbePhase([&] {
+        UWorld test(nullptr, nullptr);
+        test.ProceduralTemplate.MinHeight = -48;
+        test.ProceduralTemplate.MaxHeight = -1;
+        test.BlockWorld.SetVerticalProfile(test.ProceduralTemplate.GetVerticalProfile());
+        test.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+        test.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+        auto full = settings;
+        full.Lighting = LightingMode::Full;
+        test.SetRenderSettings(full);
+
+        UColumnFlowExecutor flow;
+        auto &stream = *test.Streaming;
+        auto &retries = test.DeferredRelightRetries;
+        auto &credits = UPipelineAdmission::Get();
+        struct RestoreWorkLimit {
+          size_t cap;
+          ~RestoreWorkLimit() { UPipelineAdmission::Get().SetWorkSlotCap(cap); }
+        } restore{credits.ReadReservations().work_slot_limit};
+        credits.SetWorkSlotCap(0);
+
+        constexpr int first = -48, steps = 96, radius = 4, route_z = -3;
+        const glm::ivec3 resident(first, 0, route_z - 1);
+        const glm::ivec3 save(first, 0, route_z - 2);
+        const auto origin = [](glm::ivec3 column, int y) {
+          return glm::ivec3(column.x * CHUNK_SIZE + 8, y, column.z * CHUNK_SIZE + 8);
+        };
+        for (const int y : {-40, -24, -8})
+          test.BlockWorld.SetBlock(origin(resident, y), 8);
+        test.GetChunkStorage().MarkColumnSavePending(save);
+
+        const auto request = [&](glm::ivec3 column, bool upper) {
+          RelightJobSpec spec;
+          spec.min_world_y = upper ? -16 : -48;
+          spec.max_world_y = upper ? -1 : -33;
+          spec.column_center_only = true;
+          spec.follows_terrain_column_lifetime = true;
+          spec.frontier_iterations = kRelightFrontierIterationsColumn;
+          spec.finalize_pending_gate = upper;
+          spec.visible_draw_gate_repair = upper;
+          spec.block_positions = {origin(column, spec.min_world_y)};
+          return spec;
+        };
+        const auto enqueue = [&](glm::ivec3 column) {
+          for (const bool upper : {false, true})
+          {
+            const auto spec = request(column, upper);
+            const auto pos = spec.block_positions.front();
+            test.EnqueueAsyncTerrainColumnRelight(pos.x, pos.z, spec.min_world_y, spec.max_world_y,
+                true, true, spec.finalize_pending_gate, spec.visible_draw_gate_repair, "moving_retry_pressure");
+          }
+        };
+        const auto still_has = [&](glm::ivec3 column) {
+          return retries.ContainsColumnRequest(request(column, false)) &&
+                 retries.ContainsColumnRequest(request(column, true));
+        };
+        enqueue(resident);
+        enqueue(save);
+        size_t peak_retries = 0, peak_retry_bytes = 0;
+        size_t peak_visits = 0, retired = 0;
+        bool resident_preserved = true, saving_preserved = true, newest_preserved = true, never_computed = true;
+        int save_retired_at = -1;
+        for (int step = 0; step < steps; ++step)
+        {
+          const glm::ivec3 focus(first + step, 0, route_z);
+          test.SetSpawnPoint(origin(focus, -40));
+          if (step == steps / 2)
+            test.GetChunkStorage().ClearColumnSavePending(save);
+          enqueue(focus);
+          test.DrainAsyncRelightResults(1, false, false);
+          const auto pass = stream.RetireUnownedColumnRecords(test, flow, focus, radius, 32, true);
+          peak_visits = std::max(peak_visits, pass.retry_visited);
+          retired += pass.retry_retired;
+          peak_retries = std::max(peak_retries, retries.Size());
+          peak_retry_bytes = std::max(peak_retry_bytes, retries.InspectStorage().requested);
+          resident_preserved &= still_has(resident);
+          newest_preserved &= still_has(focus);
+          const bool saving = still_has(save);
+          if (step < steps / 2)
+            saving_preserved &= saving;
+          else if (!saving && save_retired_at < 0)
+            save_retired_at = step;
+          never_computed &= test.AsyncRelight->GetInFlightCount() == 0;
+        }
+        const glm::ivec3 past_end(first + steps + radius, 0, route_z);
+        test.SetSpawnPoint(origin(past_end, -40));
+        for (int pass = 0; pass < 4; ++pass)
+          retired += stream.RetireUnownedColumnRecords(test, flow, past_end, radius, 32, true).retry_retired;
+        constexpr size_t fixture_ceiling = 2 * (radius + 1) + 6;
+        auto &proof = report["relight_moving_retry_pressure"];
+        proof = {{"steps", steps}, {"radius", radius}, {"submissions", 2 * steps + 4},
+                 {"peak_retries", peak_retries}, {"peak_retry_bytes", peak_retry_bytes},
+                 {"fixture_ceiling", fixture_ceiling}, {"resident_preserved", resident_preserved},
+                 {"saving_preserved", saving_preserved}, {"newest_preserved", newest_preserved},
+                 {"save_released_at", steps / 2}, {"save_retired_at", save_retired_at},
+                 {"never_computed", never_computed}, {"remaining_after_route", retries.Size()},
+                 {"peak_visits", peak_visits}, {"retired", retired}};
+        require(resident_preserved && saving_preserved && newest_preserved && never_computed &&
+                    peak_retries <= fixture_ceiling && save_retired_at < steps / 2 + 4 &&
+                    save_retired_at >= steps / 2 && retries.Size() == 2 &&
+                    peak_visits <= 32 && retired == 2 * steps + 2,
+                "moving relight pressure retires only requests whose columns have no remaining owner");
+
+        const auto catalog = test.BlockRegistry->GetDefinitionsCatalogSnapshot();
+        const auto settled = [&](int y) {
+          return test.BlockWorld.HasCompleteLightSamplingCalculation({resident.x, y, resident.z}, catalog);
+        };
+        const auto publish_one = [&] {
+          credits.SetWorkSlotCap(1);
+          test.DrainAsyncRelightResults(1, false, false);
+          require(test.AsyncRelight->WaitIdleFor(std::chrono::seconds(5)), "retained moving relight completes");
+          credits.SetWorkSlotCap(0);
+          test.DrainAsyncRelightResults(1, false, false);
+        };
+        publish_one();
+        const bool lower_first = settled(-3) && !settled(-2) && !settled(-1) && retries.Size() == 1;
+        publish_one();
+        const bool upper_second = settled(-3) && !settled(-2) && settled(-1) && retries.Empty();
+        proof["lower_first"] = lower_first;
+        proof["upper_second"] = upper_second;
+        require(lower_first && upper_second && !test.HasPendingAsyncRelightWork(),
+                "retirement preserves FIFO order of surviving independent signed bands");
+
+        const glm::ivec3 sample(past_end.x + 2 * radius, -3, past_end.z);
+        const auto epoch = test.MeshService->GetCache().GetCaptureStore().WorldEpoch();
+        auto &demand = test.GetRenderDemandStore();
+        demand.RequestLightSample(sample, epoch, test.GetStreamingFrameEpoch(), 2);
+        const auto sample_pos = origin(sample, -48);
+        test.EnqueueAsyncTerrainColumnRelight(sample_pos.x, sample_pos.z, -48, -33,
+            true, true, true, true, "moving_retry_air_lease");
+        test.DrainAsyncRelightResults(1, false, false);
+        stream.RetireUnownedColumnRecords(test, flow, past_end, radius, 32, true);
+        const bool lease_preserved = retries.Size() == 1;
+        demand.Remove(sample);
+        stream.RetireUnownedColumnRecords(test, flow, past_end, radius, 32, true);
+        const bool released_lease_retired = retries.Empty();
+        proof["air_lease_preserved"] = lease_preserved;
+        proof["released_air_lease_retired"] = released_lease_retired;
+        require(lease_preserved && released_lease_retired,
+                "an independent AIR sample lease preserves its exact retry until released");
+        require(test.TryAbandonTerrainForWorldReplace(), "retire moving relight pressure world");
+      });
       if(flow_only) RunTerrainProbePhase([&] {
         struct MetadataPopulator final : IUChunkPopulator {
           ChunkPopulateResult Populate(const ChunkPopulateRequest &request) override {

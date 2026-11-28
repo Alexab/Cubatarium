@@ -9501,6 +9501,7 @@ void UWorld::EnqueueAsyncTerrainColumnRelight(
   spec.finalize_pending_gate = finalize_pending_gate;
   spec.visible_draw_gate_repair = visible_draw_gate_repair;
   spec.column_center_only = true;
+  spec.follows_terrain_column_lifetime = true;
   spec.known_air_output_sections = std::move(air_outputs);
   spec.light_sample_output_sections = std::move(sample_outputs);
   if (DeferredRelightRetries.ContainsColumnRequest(spec) ||

@@ -155,6 +155,8 @@ private:
     size_t visited{0};
     size_t retired{0};
     size_t deferred_visited{0};
+    size_t retry_visited{0};
+    size_t retry_retired{0};
     size_t marker_visited{0};
     size_t deferred_limit{0};
     size_t related_limit{0};

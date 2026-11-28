@@ -2171,6 +2171,9 @@ set_tests_properties(relight_compute_storage_test PROPERTIES LABELS "integration
 add_test(NAME relight_retry_pressure_test
     COMMAND $<TARGET_FILE:async_relight_lifecycle_test> --retry-pressure)
 set_tests_properties(relight_retry_pressure_test PROPERTIES LABELS "integration;lighting;memory" TIMEOUT 20)
+add_test(NAME relight_retry_retirement_test
+    COMMAND $<TARGET_FILE:async_relight_lifecycle_test> --retry-retirement)
+set_tests_properties(relight_retry_retirement_test PROPERTIES LABELS "integration;lighting;memory" TIMEOUT 20)
 add_test(NAME catalog_relight_queue_owners_test
     COMMAND $<TARGET_FILE:async_relight_lifecycle_test> --catalog-queue-owners
         ${CMAKE_CURRENT_BINARY_DIR}/catalog-relight-queue-owners.json)

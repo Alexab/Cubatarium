@@ -6214,6 +6214,27 @@ UWorldStreaming::RecordRetirementResult UWorldStreaming::RetireUnownedColumnReco
       }, result.deferred_limit);
   result.related_limit = add_bounded(result.deferred_limit, deferred_count());
 
+  const auto retries = world.DeferredRelightRetries.RetireTerrainColumns(visit_budget,
+      [&](const RelightJobSpec &job) {
+        if (job.block_positions.empty())
+          return false;
+        const auto ground = UChunkManager::WorldToChunk(job.block_positions.front());
+        if (has_current_owner({ground.x, ground.z}) ||
+            persistence.HasTerrainColumnMetadataOwner({ground.x, 0, ground.z}))
+          return false;
+        if (!world.MeshService)
+          return true;
+        const auto epoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+        const auto &demand = world.GetRenderDemandStore();
+        const auto has_sample = [&](glm::ivec3 section) {
+          return demand.HasLightSampleDemand(section, epoch, world.GetStreamingFrameEpoch());
+        };
+        return std::none_of(job.known_air_output_sections.begin(), job.known_air_output_sections.end(), has_sample) &&
+               std::none_of(job.light_sample_output_sections.begin(), job.light_sample_output_sections.end(), has_sample);
+      });
+  result.retry_visited = retries.visited;
+  result.retry_retired = retries.retired;
+
   result.marker_visited = sweep([&]() { return persistence.GetTerrainRelightQueueSizes().marker_columns; },
       [&](size_t count) { persistence.CollectTerrainRelightMarkerKeys(count, keys); },
       [&](glm::ivec2 column) { persistence.RetireTerrainRelightMarkers(column); },
@@ -7845,6 +7866,7 @@ void UWorldStreaming::UpdateStreaming(
         << " deferred_before=" << before.deferred_columns << " markers_before=" << before.marker_columns
         << " deferred_limit=" << retirement.deferred_limit << " related_limit=" << retirement.related_limit
         << " records_visited=" << retirement.visited << " deferred_visited=" << retirement.deferred_visited
+        << " retries_visited=" << retirement.retry_visited << " retries_retired=" << retirement.retry_retired
         << " markers_visited=" << retirement.marker_visited << " retirement_ms=" << elapsed.count()
         << world.FormatColumnHistoryWindow();
     CubatariumLogInfo("ColumnHistory", out.str());

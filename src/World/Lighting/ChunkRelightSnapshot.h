@@ -47,6 +47,9 @@ struct RelightJobSpec
   bool column_center_only{false};
   /// Explicit demand for AIR fields; does not allocate geometry.
   bool include_known_air_outputs{false};
+  /// Terrain ingress writes only its source column and follows its retention.
+  /// Explicit edit or preview requests keep their own lifetime.
+  bool follows_terrain_column_lifetime{false};
   /// Exact additional AIR consumers for column jobs, including outside the
   /// terrain Y-band. Other empty sections remain read-only; no intermediate
   /// resident section outside that band becomes an output.

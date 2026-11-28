@@ -96,6 +96,7 @@ bool SameRequest(const cutum::RelightJobSpec &a,
          a.visible_draw_gate_repair == b.visible_draw_gate_repair &&
          a.column_center_only == b.column_center_only &&
          a.include_known_air_outputs == b.include_known_air_outputs &&
+         a.follows_terrain_column_lifetime == b.follows_terrain_column_lifetime &&
          a.known_air_output_sections == b.known_air_output_sections &&
          a.light_sample_output_sections == b.light_sample_output_sections;
 }
@@ -719,6 +720,7 @@ bool TestDeferredRelightPressure()
   spec.column_center_only = true;
   spec.known_air_output_sections = {{-2, -3, -3}};
   spec.finalize_pending_gate = false;
+  spec.follows_terrain_column_lifetime = true;
   auto &admission = UPipelineAdmission::Get();
   struct RestoreLimit {
     size_t cap;
@@ -733,7 +735,7 @@ bool TestDeferredRelightPressure()
   builder.TransferDiscardedJobs(deferred);
   const bool world_owns = deferred.ContainsColumnRequest(same);
   bool distinguishes = true;
-  for (int variant = 0; variant < 5; ++variant)
+  for (int variant = 0; variant < 6; ++variant)
   {
     auto other = same;
     switch (variant)
@@ -743,6 +745,7 @@ bool TestDeferredRelightPressure()
       case 2: other.finalize_pending_gate = true; break;
       case 3: other.light_sample_output_sections = {{-2, -1, -3}}; break;
       case 4: other.visible_draw_gate_repair = true; break;
+      case 5: other.follows_terrain_column_lifetime = false; break;
     }
     distinguishes &= !deferred.ContainsColumnRequest(other);
   }
@@ -786,6 +789,80 @@ bool TestDeferredRelightPressure()
             << " delivered=" << delivered << " attempts=" << calls << '\n';
   return exact;
 }
+
+bool TestDeferredRelightRetirement()
+{
+  using namespace cutum;
+  RelightRetryQueue queue;
+  const auto terrain = [](uint64_t id) {
+    RelightJobSpec job;
+    job.job_id = id;
+    job.column_center_only = true;
+    job.block_positions = {{0, -48, 0}};
+    job.follows_terrain_column_lifetime = true;
+    return job;
+  };
+  RelightJobSpec explicit_air = terrain(4);
+  explicit_air.follows_terrain_column_lifetime = false;
+  explicit_air.known_air_output_sections = {{1, -3, 0}};
+  RelightJobSpec player;
+  player.job_id = 5;
+  player.block_positions = {{0, -48, 0}, {16, -48, 0}};
+  queue.Append({terrain(1), terrain(2), terrain(3), explicit_air, player});
+  queue.RetireTerrainColumns(1, [](const RelightJobSpec &) { return false; });
+  const auto unowned = [](const RelightJobSpec &job) { return job.job_id != 3; };
+
+  bool bounded = true;
+  size_t retired = 0, attempts = 0;
+  for (uint64_t id = 6; id <= 10; ++id)
+  {
+    std::list<RelightJobSpec> incoming{terrain(id)};
+    queue.Append(incoming);
+    observation::Scope fail(0);
+    const auto step = queue.RetireTerrainColumns(1, unowned);
+    bounded &= step.visited == 1;
+    retired += step.retired;
+    attempts += observation::Snapshot().attempts;
+  }
+  // Jobs 2 and 1 retire, even though jobs kept arriving after the first pass.
+  const bool old_revisited = retired == 2 && queue.Size() == 8;
+  queue.Suspend();
+  const auto suspended = queue.RetireTerrainColumns(8, unowned);
+  const bool held = suspended.visited == 0 && queue.Size() == 8;
+  queue.Resume();
+
+  uint64_t first = 0;
+  queue.Drain(1, [&](const RelightJobSpec &job) {
+    first = job.job_id;
+    return false;
+  });
+  const bool refused = first == 3 && queue.Size() == 8;
+  queue.Drain(1, [](const RelightJobSpec &) { return true; });
+  queue.Append({terrain(11)});
+  const auto tail = queue.RetireTerrainColumns(8, unowned);
+  const auto next = queue.RetireTerrainColumns(8, unowned);
+  const bool splice_and_drain = tail.visited == 7 && tail.retired == 5 &&
+      next.visited == 3 && next.retired == 1;
+  std::vector<uint64_t> survivors;
+  queue.Drain(8, [&](const RelightJobSpec &job) {
+    survivors.push_back(job.job_id);
+    return true;
+  });
+  const bool explicit_fifo = queue.Empty() && survivors == std::vector<uint64_t>{4, 5};
+
+  queue.Append({terrain(12), terrain(13)});
+  queue.RetireTerrainColumns(1, unowned);
+  queue.Clear();
+  queue.Append({terrain(14)});
+  const auto restarted = queue.RetireTerrainColumns(1, unowned);
+  const bool reset = restarted.visited == 1 && restarted.retired == 1 && queue.Empty();
+  std::cout << "relight_retry_retirement bounded=" << bounded << " old_revisited=" << old_revisited
+            << " allocations=" << attempts << " suspended=" << held << " refused=" << refused
+            << " splice_and_drain=" << splice_and_drain << " explicit_fifo=" << explicit_fifo
+            << " reset=" << reset << '\n';
+  return bounded && old_revisited && attempts == 0 && held && refused &&
+      splice_and_drain && explicit_fifo && reset;
+}
 }
 
 #include "Test/CatalogRelightQueueOwners.h"
@@ -799,6 +876,8 @@ int main(int argc,char **argv)
     return TestCaptureDomain() ? 0 : 1;
   if (argc == 2 && std::string_view(argv[1]) == "--retry-pressure")
     return TestDeferredRelightPressure() ? 0 : 1;
+  if (argc == 2 && std::string_view(argv[1]) == "--retry-retirement")
+    return TestDeferredRelightRetirement() ? 0 : 1;
   if (argc == 2 && std::string_view(argv[1]) == "--compute-storage")
   {
     const bool cpu = TestComputeStorage(false);
