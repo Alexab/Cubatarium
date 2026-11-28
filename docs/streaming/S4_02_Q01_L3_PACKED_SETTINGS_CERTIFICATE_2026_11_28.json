@@ -1,0 +1,314 @@
+{
+  "build": {
+    "path": "build/desktop-msvc/s4-packed-settings-verified/provenance.json",
+    "sha256": "bc88b3a97c9b4c111bcf1185a981377b7bb5631427e020060768f1396f6f5f32"
+  },
+  "completed_packages": 23,
+  "date": "2026-11-28",
+  "executable_sha256": "a87f1f94e0980392b5319f1bea7d844296a91731643f942549d2dbd73ae31130",
+  "fixed": {
+    "allocation_scope": "Additional ordinary allocation requests during the controlled settings handoff. Existing geometry, GPU resources and process backing are accounted separately.",
+    "capture_generation_preserved": true,
+    "controlled_phases": [
+      {
+        "additional_live_after_handoff": 1564,
+        "additional_requested_peak": 1564,
+        "phase": "queued",
+        "refusal_points": 22
+      },
+      {
+        "additional_live_after_handoff": 1564,
+        "additional_requested_peak": 1564,
+        "phase": "dispatched",
+        "refusal_points": 22
+      },
+      {
+        "additional_live_after_handoff": 1564,
+        "additional_requested_peak": 1564,
+        "phase": "kicked",
+        "refusal_points": 22
+      },
+      {
+        "additional_live_after_handoff": 1564,
+        "additional_requested_peak": 1564,
+        "phase": "held_delivery",
+        "refusal_points": 22
+      },
+      {
+        "additional_live_after_handoff": 1564,
+        "additional_requested_peak": 1564,
+        "phase": "awaiting_light",
+        "refusal_points": 22
+      },
+      {
+        "additional_live_after_handoff": 1564,
+        "additional_requested_peak": 1564,
+        "phase": "settings_callback",
+        "refusal_points": 22
+      }
+    ],
+    "deferred_and_held_eviction_checked": true,
+    "fixture": {
+      "path": "build/desktop-msvc/s4-packed-settings-verified/fixture.log",
+      "sha256": "bca328720bbb1f26ac549d37f5fa6fe20cbc459b1775137e6318b6b55131b3f1"
+    },
+    "independent_packed_only_setting": true,
+    "recovery": "The ordinary settings admission prepares one replacement per resident old packed owner. GPU slots and credits stay with their exact old result until admission, and the CPU scheduler publishes the replacement once.",
+    "refusal_points": 132,
+    "same_revision_newer_cpu_control_count": 6,
+    "status": "PASS"
+  },
+  "fixed_commit": "d63514ae3",
+  "native": {
+    "flat": {
+      "artifacts": [
+        {
+          "path": "build/desktop-msvc/s4-packed-settings-verified/flat/smoke-verdict.json",
+          "sha256": "a499b0ac19ac84ea706c2d5f3acaf97bd26d94092b27932bcfbc4edaae213b93"
+        },
+        {
+          "path": "build/desktop-msvc/s4-packed-settings-verified/flat/scoped-profile.json",
+          "sha256": "a5e51d57697f839c35ec74b3aa76adf5bf25875970bcfd2199f8800033c6eb2f"
+        },
+        {
+          "path": "build/desktop-msvc/s4-packed-settings-verified/flat/desktop-normal-shutdown.json",
+          "sha256": "4f67164536e436aee957801ce7be77ab7a8df26abdd17ce7f65bff9fde1461e4"
+        },
+        {
+          "path": "build/desktop-msvc/s4-packed-settings-verified/flat/flight_sim_report.json",
+          "sha256": "03a6a3f1b12a049d5dc1e7241f36173e1d81abcb911c7f215446e518505df224"
+        },
+        {
+          "path": "build/desktop-msvc/s4-packed-settings-verified/flat/terrain-save-probe/report.json",
+          "sha256": "f0c9f508cac44e1fde17c7574abc0d7cc7d8bf3400d2a74dabd6336a58c3a5e2"
+        }
+      ],
+      "components": {
+        "build_provenance": "PASS",
+        "generation_shutdown": "PASS",
+        "normal_shutdown": "PASS",
+        "runtime": "PASS",
+        "startup": "PASS"
+      },
+      "other_required_components": {
+        "inspection": "UNTESTED",
+        "performance": "UNTESTED",
+        "route": "UNTESTED",
+        "save_error_ui": "UNTESTED",
+        "terrain_save_failure": "UNTESTED",
+        "visual": "UNTESTED"
+      },
+      "runtime_observations": {
+        "relocations_after_start": 0
+      },
+      "summary": {
+        "aggregate": "UNTESTED",
+        "checked": [
+          "runtime",
+          "build_provenance",
+          "startup",
+          "normal_shutdown",
+          "generation_shutdown"
+        ],
+        "config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+        "runner_exit": 2
+      }
+    },
+    "frontier": {
+      "artifacts": [
+        {
+          "path": "build/desktop-msvc/s4-packed-settings-verified/frontier/smoke-verdict.json",
+          "sha256": "2291e42f51461013a95090cce50313ed706b582c481c0976f3ded5fe0bf39791"
+        },
+        {
+          "path": "build/desktop-msvc/s4-packed-settings-verified/frontier/scoped-profile.json",
+          "sha256": "58cf44f6e0fda8987c9d7bdd8a489ea97719114cac58fe77abac1eea8ae161ca"
+        },
+        {
+          "path": "build/desktop-msvc/s4-packed-settings-verified/frontier/desktop-normal-shutdown.json",
+          "sha256": "27b1e17314f7167a47acf63907a3f01e7935f5700fa8e42f4a8ad473bc0ffc3e"
+        },
+        {
+          "path": "build/desktop-msvc/s4-packed-settings-verified/frontier/flight_sim_report.json",
+          "sha256": "716563a1a20c3a7e0dcf5d3aea3b10ea89914529db3e7300ccc6b7a94ccb85ef"
+        },
+        {
+          "path": "build/desktop-msvc/s4-packed-settings-verified/frontier/diagnostic_bot.jsonl",
+          "sha256": "3c95ca8dc812c0ef9e90000825d0f5d1c53f57e176cf269f4f7df11a0378b39d"
+        },
+        {
+          "path": "build/desktop-msvc/s4-packed-settings-verified/frontier/ordered-route-path-evidence.json",
+          "sha256": "61a50e0445a8aa8d5450f6547252106c583601581860d4b48723e0392ce4f8e9"
+        }
+      ],
+      "components": {
+        "build_provenance": "PASS",
+        "inspection": "PASS",
+        "normal_shutdown": "PASS",
+        "route": "PASS",
+        "route_path": "PASS",
+        "runtime": "PASS",
+        "startup": "PASS"
+      },
+      "other_required_components": {
+        "performance": "UNTESTED",
+        "visual": "UNTESTED"
+      },
+      "runtime_observations": {
+        "external_position_assignments_after_start": 0,
+        "relocations_after_start": 0,
+        "rider_carry_position_assignments_after_start": 0,
+        "route_trace_samples": 370
+      },
+      "summary": {
+        "aggregate": "UNTESTED",
+        "captures": 24,
+        "checked": [
+          "runtime",
+          "build_provenance",
+          "startup",
+          "normal_shutdown",
+          "route",
+          "inspection",
+          "route_path"
+        ],
+        "config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+        "route": 19,
+        "runner_exit": 2
+      }
+    },
+    "synchronous": {
+      "artifacts": [
+        {
+          "path": "build/desktop-msvc/s4-packed-settings-verified/synchronous/smoke-verdict.json",
+          "sha256": "2343ecbe6f396fc0727d51ada5e6d1279498088ecdc38e0b0104dc04f1fecbc5"
+        },
+        {
+          "path": "build/desktop-msvc/s4-packed-settings-verified/synchronous/scoped-profile.json",
+          "sha256": "382f4015b927ad07b09cf530d90234b99452981b7074872e5b1c5b44d5cd0922"
+        },
+        {
+          "path": "build/desktop-msvc/s4-packed-settings-verified/synchronous/desktop-normal-shutdown.json",
+          "sha256": "42d51045a7c7e8a6f67dfbb83313d01b14f07210eae837852cd2668c808a2878"
+        },
+        {
+          "path": "build/desktop-msvc/s4-packed-settings-verified/synchronous/flight_sim_report.json",
+          "sha256": "23c257dae953db89ceabc84ac3054050b298af58ebb4e79c5442c246855d9c8c"
+        },
+        {
+          "path": "build/desktop-msvc/s4-packed-settings-verified/synchronous/movement_diagnostics.json",
+          "sha256": "fc31a6842138bb82ae08521858f643551d7906c84f9efcbdadfff3b3be3032e2"
+        }
+      ],
+      "components": {
+        "build_provenance": "PASS",
+        "normal_shutdown": "PASS",
+        "runtime": "PASS",
+        "startup": "PASS",
+        "synchronous_meshing": "PASS"
+      },
+      "other_required_components": {
+        "inspection": "UNTESTED",
+        "performance": "UNTESTED",
+        "route": "UNTESTED",
+        "visual": "UNTESTED"
+      },
+      "runtime_observations": {
+        "async_samples": 0,
+        "relocations_after_start": 0,
+        "synchronous_samples": 718
+      },
+      "summary": {
+        "aggregate": "UNTESTED",
+        "checked": [
+          "runtime",
+          "build_provenance",
+          "startup",
+          "normal_shutdown",
+          "synchronous_meshing"
+        ],
+        "config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+        "runner_exit": 2
+      }
+    }
+  },
+  "negative_control": {
+    "artifact": {
+      "path": "build/desktop-msvc/s4-packed-settings-baseline/fixture.log",
+      "sha256": "6fffe9dc45beb0810419bf5f1931559329ebcbd457c260a0dd5a3fe5783db19e"
+    },
+    "command": [
+      "decor_mesh_integration_baseline.exe",
+      "--packed-settings-baseline"
+    ],
+    "executable": {
+      "path": "build/desktop-msvc/s4-packed-settings-baseline/decor_mesh_integration_baseline.exe",
+      "sha256": "03b57b46d2ca505cd85a241dfd2213e06580463ea06dcb6720ebf69499f0fe89"
+    },
+    "source": "01834056e engine with controlled driver fixture",
+    "status": "PACKED_JOB_AND_TWO_CREDITS_STRANDED"
+  },
+  "package_status": "OPEN",
+  "release_test_executable": {
+    "path": "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+    "sha256": "9bcf3b3241350c5b36afe82107ffd186e23dd83feb5b91d512ba9b9e40d6ed95"
+  },
+  "remaining": [
+    "Verify remaining CPU returned, active and captured mesh ownership transfers and post-publication callbacks.",
+    "Compose production counts and bytes for all channels, transients, process and driver allocations under E11 and E12.",
+    "Complete the original backend, visual, performance and native matrix."
+  ],
+  "schema": "s4.02.q01.l3.packed-settings-handoff.v1",
+  "selected_release_tests": {
+    "cpu": [
+      "position_assignment_audit_test",
+      "mesh_reconcile_snapshot_test",
+      "rider_carry_test",
+      "section_light_field_ownership_test",
+      "async_relight_lifecycle_test",
+      "mesh_worker_overflow_refusal_test",
+      "mesh_dirty_handoff_test",
+      "mesh_capture_policy_refusal_test",
+      "published_light_refusal_test",
+      "published_light_cancel_refusal_test",
+      "stale_mesh_dirty_handoff_test",
+      "catalog_publication_roots_test",
+      "catalog_mesh_queue_owners_test",
+      "allocator_owner_source_test",
+      "allocator_owner_census_test",
+      "movement_integration_test",
+      "completed_job_queue_test",
+      "fluid_chunk_io_test",
+      "normal_shutdown_test",
+      "decor_mesh_integration_test",
+      "relight_result_install_test",
+      "chunk_mesh_revision_test",
+      "terrain_mesh_dirty_seam_test",
+      "locomotion_state_derive_test",
+      "creature_movement_diag_test",
+      "movement_chunk_boundary_test",
+      "mesh_schedule_retry_test"
+    ],
+    "gl": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test",
+      "gpu_packed_settings_handoff_driver_test"
+    ]
+  },
+  "selected_test_logs": {
+    "cpu": {
+      "path": "build/desktop-msvc/s4-packed-settings-verified/cpu-ctest.log",
+      "sha256": "425ed56f888d3ea85542f3ca44d7ecb4eaa0751e57fed649ad7ebdece729c9f2"
+    },
+    "gl": {
+      "path": "build/desktop-msvc/s4-packed-settings-verified/gl-ctest.log",
+      "sha256": "30524f29b8b6f305cd3e5ae7ab0b00be5a032a8bd5cf280f230ac7a8a8690d3c"
+    }
+  },
+  "source_base_sha": "01834056e6f7c1081a94907a0774ba7b5c298fee",
+  "source_sha256": "66445b7b28af8482691474b1146e40698a9347b03ef07254c612e0bb36756307",
+  "status": "PASS",
+  "total_packages": 42,
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75"
+}
