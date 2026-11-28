@@ -90,15 +90,18 @@ bool UMeshCaptureStore::TryAcquireSnapshotCredit()
   {
     return true;
   }
-  if (!EvictLeastRecentlyUsed(/*require_credit=*/true))
+  const auto oldest = FindLeastRecentlyUsed(/*require_credit=*/true);
+  if (oldest == Store_.end())
   {
     return false;
   }
+  Store_.erase(oldest);
   ++PressureEvictions_;
   return admission.TryAcquireSnapshotBytes(kEstimatedChunkSnapshotBytes);
 }
 
-bool UMeshCaptureStore::EvictLeastRecentlyUsed(const bool require_credit)
+UMeshCaptureStore::Entries::iterator
+UMeshCaptureStore::FindLeastRecentlyUsed(const bool require_credit)
 {
   auto oldest = Store_.end();
   for (auto it = Store_.begin(); it != Store_.end(); ++it)
@@ -113,12 +116,7 @@ bool UMeshCaptureStore::EvictLeastRecentlyUsed(const bool require_credit)
       oldest = it;
     }
   }
-  if (oldest == Store_.end())
-  {
-    return false;
-  }
-  Store_.erase(oldest);
-  return true;
+  return oldest;
 }
 
 bool UMeshCaptureStore::TryCommit(glm::ivec3 coord, uint64_t source_revision,
@@ -142,15 +140,6 @@ bool UMeshCaptureStore::TryCommit(glm::ivec3 coord, uint64_t source_revision,
   {
     return false;
   }
-  if (Store_.find(coord) == Store_.end() &&
-      Store_.size() >= kMaxRetainedEntries)
-  {
-    if (!EvictLeastRecentlyUsed(/*require_credit=*/false))
-    {
-      return false;
-    }
-    ++CapacityEvictions_;
-  }
   Entry entry;
   snapshot.sourceWorldEpoch = world_epoch;
   snapshot.sourceCaptureGeneration = CapturePolicyGeneration_;
@@ -162,8 +151,22 @@ bool UMeshCaptureStore::TryCommit(glm::ivec3 coord, uint64_t source_revision,
   }
   entry.data = std::move(snapshot);
   entry.credit = std::move(credit);
-  entry.last_access_sequence = NextAccessSequence_++;
-  Store_[coord] = std::move(entry);
+  entry.last_access_sequence = NextAccessSequence_;
+  if (auto found = Store_.find(coord); found != Store_.end())
+    found->second = std::move(entry);
+  else if (Store_.size() < kMaxRetainedEntries)
+    Store_.try_emplace(coord, std::move(entry));
+  else
+  {
+    // Reuse the oldest node at the same bucket load. The cache does not
+    // allocate a successor node or transiently exceed its entry limit.
+    auto node = Store_.extract(FindLeastRecentlyUsed(/*require_credit=*/false));
+    node.key() = coord;
+    node.mapped() = std::move(entry);
+    Store_.insert(std::move(node));
+    ++CapacityEvictions_;
+  }
+  ++NextAccessSequence_;
   return true;
 }
 
@@ -178,6 +181,7 @@ void UMeshCaptureStore::Commit(glm::ivec3 coord, uint64_t source_revision,
 std::optional<ChunkMeshSnapshot>
 UMeshCaptureStore::CaptureAndStore(const UBlockWorld &world, glm::ivec3 coord,
                                    uint64_t source_revision)
+try
 {
   // Q7/R2: reserve snapshot credit before Capture; fail ⇒ nullopt (not empty).
   // Audit R12: credit lives with Store_ entry until Invalidate/BumpWorldEpoch.
@@ -185,8 +189,8 @@ UMeshCaptureStore::CaptureAndStore(const UBlockWorld &world, glm::ivec3 coord,
   {
     return std::nullopt;
   }
-  auto credit = std::make_unique<UPipelineCreditGuard>(
-      PipelineCreditKind::Snapshot, kEstimatedChunkSnapshotBytes, true);
+  UPipelineCreditGuard credit(PipelineCreditKind::Snapshot,
+                              kEstimatedChunkSnapshotBytes, true);
   const uint64_t capture_epoch = WorldEpoch_;
   const uint64_t capture_generation = CapturePolicyGeneration_;
   ChunkMeshSnapshot snap = ChunkMeshSnapshot::Capture(
@@ -194,10 +198,15 @@ UMeshCaptureStore::CaptureAndStore(const UBlockWorld &world, glm::ivec3 coord,
       LightInputsPolicy_);
   snap.sourceWorldEpoch = capture_epoch;
   snap.sourceCaptureGeneration = capture_generation;
+  auto owned = std::make_unique<UPipelineCreditGuard>(std::move(credit));
   if (!TryCommit(coord, source_revision, capture_epoch, std::move(snap),
-                 nullptr, std::move(credit)))
+                 nullptr, std::move(owned)))
     return std::nullopt;
   return Store_.at(coord).data;
+}
+catch (const std::bad_alloc &)
+{
+  return std::nullopt;
 }
 
 std::optional<ChunkMeshSnapshot>

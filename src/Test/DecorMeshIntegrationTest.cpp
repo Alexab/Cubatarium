@@ -443,6 +443,11 @@ struct ChunkMeshCaptureAdmissionTestAccess
     cache.FirstMeshCaptureReserveLeft = 0;
     cache.LightRepairCaptureReserveLeft = 1;
   }
+  static void ReserveOneCapture(UChunkMeshCache &cache)
+  {
+    cache.FirstMeshCaptureReserveLeft = 0;
+    cache.CaptureRefreshBudgetLeft = 1;
+  }
   static bool Acquire(UChunkMeshCache &cache, const UBlockWorld &world,
                       UBlockRegistry &registry, glm::ivec3 coord)
   {
@@ -5307,6 +5312,183 @@ static bool TestCaptureStoreDemandLifetime(
     all = all && boundary && retained && current;
   }
   return all;
+}
+
+enum class CaptureAdmissionPath { Store, Prefetch, Schedule };
+
+static size_t TestCaptureAllocationRefusal(
+    cutum::UBlockRegistry &registry,
+    const cutum::UBlockDefinitionStorage *definitions,
+    CaptureAdmissionPath path, size_t prefix, bool baseline = false)
+{
+  using namespace cutum;
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetLightingConfigurationIdentity(static_cast<uint64_t>(LightingMode::Flat));
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  const glm::ivec3 root(0), peer(3, 0, 0);
+  for (const auto coord : {root, peer})
+    world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(8), kStone);
+  UFlatLightingPipeline flat;
+  flat.FillAllLoadedChunks(world);
+  GatedPhysicalMesher mesher;
+  mesher.Release();
+  UChunkMeshCache cache;
+  auto settings = MakeFrustumMeshSettings();
+  settings.AsyncMeshing = true;
+  settings.FrustumCulling = false;
+  settings.Lighting = LightingMode::Flat;
+  cache.SetRenderSettings(settings);
+  cache.SetMesherBackend(&mesher);
+  cache.SetMeshRebuildFocus(root, 4, 1);
+  cache.MarkDirtyPriority(root);
+  auto &store = cache.GetCaptureStore();
+  auto &credits = UPipelineAdmission::Get();
+  const size_t before = credits.SnapshotPendingBytes();
+  const auto revision = cache.GetChunkMeshRevision(root);
+  constexpr uint64_t peer_revision = 7;
+  Expect(ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(
+             cache, world, peer, peer_revision) &&
+             store.Size() == 1 && store.TryGet(world, peer, peer_revision) &&
+             credits.SnapshotPendingBytes() == before + kEstimatedChunkSnapshotBytes,
+         "a resident peer owns its original capture and snapshot credit");
+  const auto *chunk = world.GetChunkManager().GetChunk(root);
+  const auto epoch = store.WorldEpoch();
+  auto &demand = cache.GetRenderDemandStore();
+  demand.NoteDemand(root, revision, chunk->GetLightFieldRevision(), 0, 1.0,
+                    epoch, chunk->GetIncarnation());
+  demand.NoteLightCalculationSettled(root, epoch, chunk->GetIncarnation(),
+                                     chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
+  ChunkMeshCaptureAdmissionTestAccess::ReserveOneCapture(cache);
+  bool ready = false;
+  bool threw = false;
+  observation::Counts counts;
+  {
+    const observation::Scope allocation(prefix);
+    try
+    {
+      switch (path)
+      {
+      case CaptureAdmissionPath::Store:
+        ready = store.CaptureAndStore(world, root, revision).has_value();
+        break;
+      case CaptureAdmissionPath::Prefetch:
+        cache.PrefetchMeshCapture(world, root, &registry);
+        ready = store.Size() == 2;
+        break;
+      case CaptureAdmissionPath::Schedule:
+        ready = ChunkMeshCaptureAdmissionTestAccess::Acquire(cache, world, registry, root);
+        break;
+      }
+    }
+    catch (const std::bad_alloc &)
+    {
+      threw = true;
+    }
+    counts = observation::Snapshot();
+  }
+  const size_t held_credit = credits.SnapshotPendingBytes() - before;
+  if (baseline)
+  {
+    Expect(threw && counts.refusals == 1 && store.Size() == 1,
+           "the original capture refusal escapes its entry point");
+    const bool leaked = held_credit == 2 * kEstimatedChunkSnapshotBytes;
+    Expect(leaked == (path == CaptureAdmissionPath::Store),
+           "the original store leaks its new credit before constructing its guard");
+    std::cout << "capture_allocation_original path=" << int(path)
+              << " threw=1 leaked_credit=" << leaked << '\n';
+    return counts.attempts;
+  }
+  const bool refused = prefix != SIZE_MAX;
+  Expect(!threw && (counts.refusals > 0) == refused && ready != refused &&
+             store.Size() == (refused ? 1u : 2u) &&
+             held_credit == store.Size() * kEstimatedChunkSnapshotBytes &&
+             store.TryGet(world, peer, peer_revision) && cache.IsChunkMeshDirty(root) &&
+             cache.GetChunkMeshRevision(root) == revision,
+         "capture refusal keeps the exact Dirty request, peer capture and owned credits");
+
+  const auto tick = cache.RebuildDirtyChunksWithStats(world, registry, 0, 1, false, 0);
+  Expect(tick.Scheduled == 1 && cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)),
+         "ordinary scheduling consumes the retained request without new ingress");
+  cache.DrainAsyncMeshResults(world, registry, 8);
+  Expect(cache.GetPublishCount(root) == 1 && !cache.IsChunkMeshDirty(root) &&
+             cache.IsPublishedMeshCurrentForInputs(root, world) &&
+             !cache.HasInflightMeshBuild(root),
+         "capture recovery publishes one current mesh");
+  cache.RemoveChunk(root);
+  cache.RemoveChunk(peer);
+  Expect(store.Size() == 0 && credits.SnapshotPendingBytes() == before,
+         "capture eviction releases both actual credits");
+  if (!refused)
+  {
+    std::cout << "capture_allocation path=" << int(path) << " prefixes=" << counts.attempts
+              << " peak=" << counts.peak << '\n';
+  }
+  return counts.attempts;
+}
+
+static void TestSaturatedCaptureCommit(bool baseline = false)
+{
+  using namespace cutum;
+  UBlockWorld world;
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  UMeshCaptureStore store;
+  constexpr auto cap = UMeshCaptureStore::kMaxRetainedEntries;
+  constexpr uint64_t revision = 7;
+  for (size_t n = 0; n <= cap; ++n)
+    world.SetBlock({static_cast<int>(n) * CHUNK_SIZE + 8, 8, 8}, kStone);
+  for (size_t n = 0; n < cap; ++n)
+  {
+    const glm::ivec3 coord(static_cast<int>(n), 0, 0);
+    auto snapshot = ChunkMeshSnapshot::Capture(world, coord, revision);
+    Expect(store.TryCommit(coord, revision, store.WorldEpoch(), std::move(snapshot)),
+           "fill the real capture cache to its fixed limit");
+  }
+  const glm::ivec3 target(static_cast<int>(cap), 0, 0);
+  auto snapshot = ChunkMeshSnapshot::Capture(world, target, revision);
+  Expect(snapshot.InputsStillValid(world) &&
+             store.TryGet(world, glm::ivec3(0), revision),
+         "capacity control starts with current resident inputs");
+  // Inspecting the first record refreshes its age. The next oldest is the victim.
+  const glm::ivec3 victim(1, 0, 0);
+  bool accepted = false;
+  bool threw = false;
+  observation::Counts counts;
+  {
+    const observation::Scope refused(0);
+    try
+    {
+      accepted = store.TryCommit(target, revision, store.WorldEpoch(), std::move(snapshot));
+    }
+    catch (const std::bad_alloc &)
+    {
+      threw = true;
+    }
+    counts = observation::Snapshot();
+  }
+  if (baseline)
+  {
+    Expect(threw && !accepted && counts.refusals == 1 && store.Size() == cap - 1 &&
+               store.CapacityEvictions() == 1 && !store.TryGet(world, target, revision) &&
+               !store.TryGet(world, victim, revision),
+           "original insertion evicts a capture before a refused replacement can enter");
+    std::cout << "capture_saturated_original size=" << store.Size()
+              << " threw=1 evicted_before_insert=1\n";
+    return;
+  }
+  const bool target_current = store.TryGet(world, target, revision).has_value();
+  const bool victim_current = store.TryGet(world, victim, revision).has_value();
+  const bool full = !threw && accepted && counts.attempts == 0 && store.Size() == cap &&
+                    store.CapacityEvictions() == 1 && target_current && !victim_current;
+  if (!full)
+    std::cerr << "capture_saturated observed accepted=" << accepted << " threw=" << threw
+              << " attempts=" << counts.attempts << " size=" << store.Size()
+              << " capacity_evictions=" << store.CapacityEvictions()
+              << " target=" << target_current << " victim=" << victim_current << '\n';
+  Expect(full,
+         "replacement at capacity reuses the oldest node without a transient allocation");
+  std::cout << "capture_saturated_commit size=" << store.Size()
+            << " attempts=" << counts.attempts << " evictions=1\n";
 }
 
 static void TestOutsideRadiusCpuMeshLifetime(
@@ -11684,6 +11866,27 @@ int main(int argc, char **argv)
       MakeDefinitions();
   cutum::UBlockRegistry registry(nullptr, definitions);
 
+  if (argc == 2 && std::string_view(argv[1]) == "--capture-allocation-baseline")
+  {
+    TestSaturatedCaptureCommit(true);
+    // The store control intentionally observes an unreleased credit. Run it last.
+    for (const auto path : {CaptureAdmissionPath::Prefetch, CaptureAdmissionPath::Schedule,
+                            CaptureAdmissionPath::Store})
+      TestCaptureAllocationRefusal(registry, definitions.get(), path, 0, true);
+    return 0;
+  }
+  if (argc == 2 && std::string_view(argv[1]) == "--capture-allocation-refusal")
+  {
+    for (const auto path : {CaptureAdmissionPath::Store, CaptureAdmissionPath::Prefetch,
+                            CaptureAdmissionPath::Schedule})
+    {
+      const auto prefixes = TestCaptureAllocationRefusal(registry, definitions.get(), path, SIZE_MAX);
+      for (size_t n = 0; n < prefixes; ++n)
+        TestCaptureAllocationRefusal(registry, definitions.get(), path, n);
+    }
+    TestSaturatedCaptureCommit();
+    return 0;
+  }
   if (argc == 2 && std::string_view(argv[1]) == "--mesh-publication-notice-baseline")
   {
     TestReturnedMeshAdmissionRefusal(registry, definitions.get(), MeshPublicationProbe::Baseline);

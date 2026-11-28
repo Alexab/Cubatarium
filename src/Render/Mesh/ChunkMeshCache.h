@@ -71,6 +71,7 @@ struct MeshSnapshotDeferStats
   int PublicationRejected{0};
   int StoreCommitRejected{0};
   int MissingNeighborFaces{0};
+  int AllocationRefused{0};
 };
 
 struct FaceInstance
@@ -1666,6 +1667,7 @@ private:
     PublicationRejected,
     StoreCommitRejected,
     MissingNeighborFaces,
+    AllocationRefused,
   };
   struct SnapshotAcquireResult
   {

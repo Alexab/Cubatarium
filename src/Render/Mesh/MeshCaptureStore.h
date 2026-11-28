@@ -58,8 +58,7 @@ public:
               uint64_t world_epoch, ChunkMeshSnapshot snapshot,
               std::unique_ptr<UPipelineCreditGuard> credit = nullptr);
 
-  /// Capture + commit. Returns nullopt when snapshot admission credit is
-  /// exhausted (Q7/R2) — never a fake empty Ready snapshot.
+  /// Capture + commit. Returns nullopt when snapshot memory cannot be admitted.
   std::optional<ChunkMeshSnapshot> CaptureAndStore(const UBlockWorld &world,
                                                    glm::ivec3 coord,
                                                    uint64_t source_revision);
@@ -108,7 +107,8 @@ private:
     std::unique_ptr<UPipelineCreditGuard> credit;
     uint64_t last_access_sequence{0};
   };
-  bool EvictLeastRecentlyUsed(bool require_credit);
+  using Entries = std::unordered_map<glm::ivec3, Entry, IVec3Hash>;
+  Entries::iterator FindLeastRecentlyUsed(bool require_credit);
   uint64_t WorldEpoch_{1};
   MeshLightInputs LightInputsPolicy_{MeshLightInputs::Baked};
   uint64_t CapturePolicyGeneration_{1};
@@ -116,7 +116,7 @@ private:
   uint64_t StaleEntryEvictions_{0};
   uint64_t CapacityEvictions_{0};
   uint64_t PressureEvictions_{0};
-  std::unordered_map<glm::ivec3, Entry, IVec3Hash> Store_;
+  Entries Store_;
   ChunkMeshSnapshot::NeighborVisualDrawableFn NeighborDrawableFn_{nullptr};
   void *NeighborDrawableCtx_{nullptr};
   int LastStoreHitN_{0};

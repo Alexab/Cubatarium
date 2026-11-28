@@ -2809,6 +2809,7 @@ void UChunkMeshCache::PumpCaptureWorkerCommits(const UBlockWorld *world,
 void UChunkMeshCache::PrefetchMeshCapture(const UBlockWorld &world,
                                           glm::ivec3 chunk_coord,
                                           const UBlockRegistry *registry)
+try
 {
   if (!ConfigureCapturePolicy(world))
     return;
@@ -2862,6 +2863,10 @@ void UChunkMeshCache::PrefetchMeshCapture(const UBlockWorld &world,
     return;
   }
   (void)CaptureAndCommitOnMain(world, registry, chunk_coord, rev);
+}
+catch (const std::bad_alloc &)
+{
+  // Prefetch can be skipped. The normal mesh request can capture on demand.
 }
 
 void UChunkMeshCache::InvalidateMeshCapture(glm::ivec3 chunk_coord)
@@ -6608,6 +6613,7 @@ UChunkMeshCache::TryAcquireSnapshotForSchedule(const UBlockWorld &world,
                                                UBlockRegistry &registry,
                                                glm::ivec3 coord,
                                                uint64_t source_revision)
+try
 {
   SnapshotAcquireResult out;
   const auto store_lookup_t0 = std::chrono::steady_clock::now();
@@ -6656,6 +6662,8 @@ UChunkMeshCache::TryAcquireSnapshotForSchedule(const UBlockWorld &world,
           out.snapshot = std::move(*refreshed);
           return out;
         }
+        out.deferReason = SnapshotAcquireDeferReason::DependencyChanged;
+        return out;
       }
     }
     out.kind = SnapshotAcquireKind::Ready;
@@ -6803,6 +6811,12 @@ UChunkMeshCache::TryAcquireSnapshotForSchedule(const UBlockWorld &world,
   out.kind = SnapshotAcquireKind::Deferred;
   out.deferReason = defer_reason;
   return out;
+}
+catch (const std::bad_alloc &)
+{
+  // The scheduler still owns the request. The temporary capture credit
+  // unwinds with the attempted snapshot, and a later tick can retry.
+  return {SnapshotAcquireKind::Deferred, SnapshotAcquireDeferReason::AllocationRefused, {}};
 }
 
 int UChunkMeshCache::ComputeCaptureRetryBudget(int max_schedule_per_frame,
@@ -11471,6 +11485,9 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       break;
     case SnapshotAcquireDeferReason::MissingNeighborFaces:
       ++LastMeshSnapshotDeferStats.MissingNeighborFaces;
+      break;
+    case SnapshotAcquireDeferReason::AllocationRefused:
+      ++LastMeshSnapshotDeferStats.AllocationRefused;
       break;
     case SnapshotAcquireDeferReason::None:
       break;

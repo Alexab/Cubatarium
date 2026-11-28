@@ -2624,6 +2624,10 @@ add_test(NAME mesh_capture_policy_refusal_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --capture-policy-refusal)
 set_tests_properties(mesh_capture_policy_refusal_test PROPERTIES
     LABELS "integration;streaming;memory" TIMEOUT 60)
+add_test(NAME mesh_capture_allocation_refusal_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --capture-allocation-refusal)
+set_tests_properties(mesh_capture_allocation_refusal_test PROPERTIES
+    LABELS "integration;streaming;memory" TIMEOUT 60)
 add_test(NAME published_light_refusal_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --published-light-refusal)
 set_tests_properties(published_light_refusal_test PROPERTIES
