@@ -587,37 +587,18 @@ void UChunkMeshCache::InvalidateVisibleList()
 }
 void UChunkMeshCache::SetRenderSettings(const RenderSettings &settings)
 {
-  if (GpuDelivery_ && GpuDelivery_->waiting &&
-      (settings.GpuPackedMeshing != Render.GpuPackedMeshing ||
-       settings.AsyncMeshing != Render.AsyncMeshing ||
-       settings.GreedyMeshing != Render.GreedyMeshing || settings.Lighting != Render.Lighting))
-  {
-    const auto coord = GpuDelivery_->pending.coord;
-    Dirty.MarkDirtyPriority(coord);
-    ActiveMeshSourceRevision.erase(coord);
-    DropGpuDelivery(coord);
-  }
-  if ((settings.AsyncMeshing != Render.AsyncMeshing ||
-       settings.GreedyMeshing != Render.GreedyMeshing ||
-       settings.Lighting != Render.Lighting) &&
-      (!ReturnedMeshResults_.empty() || SynchronousMeshDelivery_))
-    RequeueReturnedMeshResults();
-  if (settings.GreedyMeshing != Render.GreedyMeshing ||
-      settings.Lighting != Render.Lighting)
-    ClearPublishedLightRefresh(true);
-  if ((settings.AsyncMeshing != Render.AsyncMeshing ||
-       settings.GreedyMeshing != Render.GreedyMeshing ||
-       settings.Lighting != Render.Lighting) &&
-      !GeometryAwaitingLight_.empty())
-  {
-    for (const auto &entry : GeometryAwaitingLight_)
-    {
-      ActiveMeshSourceRevision.erase(entry.first);
-      Dirty.MarkDirtyPriority(entry.first);
-    }
-    ClearGeometryAwaitingLight(JobTerminalReason::SubmissionEpochChanged);
-  }
   const bool meshPathChanged = settings.GreedyMeshing != Render.GreedyMeshing;
+  const bool lightingChanged = settings.Lighting != Render.Lighting;
+  const bool meshSettingsChanged = meshPathChanged || lightingChanged ||
+                                   settings.AsyncMeshing != Render.AsyncMeshing;
+  if (meshSettingsChanged && (!ReturnedMeshResults_.empty() || SynchronousMeshDelivery_))
+    RequeueReturnedMeshResults();
+  if (meshPathChanged || lightingChanged)
+    ClearPublishedLightRefresh(true);
+  if (meshSettingsChanged)
+    RequeueCpuGeometryAwaitingLight();
+  if (meshSettingsChanged || settings.GpuPackedMeshing != Render.GpuPackedMeshing)
+    RequestPackedSettingsRetirement();
   Render = settings;
   if (meshPathChanged)
   {
@@ -706,6 +687,7 @@ void UChunkMeshCache::RebuildAll(UBlockWorld &world, UBlockRegistry &registry)
 bool UChunkMeshCache::HasPendingAsyncMeshWork() const
 {
   if (!DeferredSynchronousMeshes.Empty() || BakedMeshFollowUp_ ||
+      (PackedSettingsRetirementPending_ && GetPendingGpuAppliesCount() != 0) ||
       (GpuDelivery_ && GpuDelivery_->waiting) ||
       !ReturnedMeshResults_.empty() || SynchronousMeshDelivery_ ||
       !GeometryAwaitingLight_.empty() ||
@@ -5280,6 +5262,14 @@ void UChunkMeshCache::DrainStaleLightRemeshDebt(UBlockWorld &world,
   }
 }
 
+void UChunkMeshCache::RequestPackedSettingsRetirement()
+{
+  PackedSettingsRetirementPending_ = PackedSettingsRetirementPending_ ||
+      GetPendingGpuAppliesCount() != 0 ||
+      std::any_of(GeometryAwaitingLight_.begin(), GeometryAwaitingLight_.end(),
+                  [](const auto &entry) { return entry.second.gpu.has_value(); });
+}
+
 void UChunkMeshCache::ReleasePendingGpuTicket(PendingGpuApply &pending)
 {
   // valid describes usable compute output, not ownership of the staging slot.
@@ -7296,6 +7286,13 @@ bool UChunkMeshCache::CommitGpuMeshResult(
     *defer_delivery = true;
     return false;
   }
+  if (defer_delivery && PackedSettingsRetirementPending_ && !(cancelled && *cancelled))
+  {
+    // A binding callback may change settings while this candidate owns its
+    // staging slot. Return it intact to the settings transfer.
+    *defer_delivery = true;
+    return false;
+  }
   if ((cancelled && *cancelled) ||
       !MeshCaptureOwnerStillCurrent(world, source_world_epoch,
                                     capture_policy_generation, light_inputs))
@@ -9087,8 +9084,12 @@ bool UChunkMeshCache::ConfigureCapturePolicy(const UBlockWorld &world)
                                   static_cast<uint64_t>(LightingMode::Flat)
                           ? MeshLightInputs::PhysicalField
                           : MeshLightInputs::Baked;
-  if (CaptureStore.LightInputsPolicy() == policy)
+  const bool capture_policy_changed = CaptureStore.LightInputsPolicy() != policy;
+  if (!capture_policy_changed && !PackedSettingsRetirementPending_)
     return true;
+  if ((GpuDelivery_ && GpuDelivery_->applying) ||
+      (ApplyingAwaitingLight_ && (capture_policy_changed || ApplyingAwaitingLight_->gpu)))
+    return false;
 
   // Preserve the original lanes, age and deferred priority hints if preparing
   // any replacement fails. Make a staging copy only if a lane must change.
@@ -9108,39 +9109,71 @@ bool UChunkMeshCache::ConfigureCapturePolicy(const UBlockWorld &world)
     else
       replacement->MarkDirty(coord);
   };
+  const auto has_other_mesh_owner = [&](glm::ivec3 coord, uint64_t revision)
+  {
+    const auto active = ActiveMeshSourceRevision.find(coord);
+    const auto awaiting = GeometryAwaitingLight_.find(coord);
+    return (active != ActiveMeshSourceRevision.end() && active->second != revision) ||
+           (awaiting != GeometryAwaitingLight_.end() && !awaiting->second.gpu) ||
+           (SynchronousMeshDelivery_ && SynchronousMeshDelivery_->coord == coord) ||
+           (AsyncBuilder && AsyncBuilder->OwnsJobOrRetry(coord)) ||
+           std::any_of(ReturnedMeshResults_.begin(), ReturnedMeshResults_.end(),
+                       [&](const auto &result) { return result.coord == coord; });
+  };
+  const auto visit_packed_sources = [&](const auto &visit)
+  {
+    if (GpuDelivery_ && GpuDelivery_->waiting)
+      visit(GpuDelivery_->pending.coord, GpuDelivery_->pending.sourceRevision);
+    for (const auto &pending : PendingGpuApplies)
+      visit(pending.coord, pending.sourceRevision);
+    for (const auto &[coord, owner] : GeometryAwaitingLight_)
+      if (owner.gpu)
+        visit(coord, owner.result.sourceRevision);
+  };
   try
   {
-    for (const auto &[coord, mesh] : GreedyCache)
-      stage_retry(coord);
-    for (const auto &[coord, revision] : ActiveMeshSourceRevision)
-      stage_retry(coord);
-    for (const auto &[coord, state] : PendingCaptureSet_)
-      stage_retry(coord);
-    for (const auto &[coord, state] : PendingCaptureReady_)
-      stage_retry(coord);
-    for (const auto &[coord, state] : GeometryAwaitingLight_)
-      stage_retry(coord);
-    for (const auto &[coord, state] : PublishedLightRefreshPending_)
-      stage_retry(coord);
-    for (const auto &result : ReturnedMeshResults_)
-      stage_retry(result.coord);
-    if (SynchronousMeshDelivery_)
-      stage_retry(SynchronousMeshDelivery_->coord);
-    if (GpuDelivery_ && GpuDelivery_->waiting)
-      stage_retry(GpuDelivery_->pending.coord);
-    for (const auto &pending : PendingGpuApplies)
-      stage_retry(pending.coord);
-    for (const auto &coord : GpuExtractInFlight)
-      stage_retry(coord);
-    for (const auto &coord : RemeshAfterApply)
-      stage_retry(coord);
-    for (const auto &coord : SoftDeferHeld)
-      stage_retry(coord);
+    if (capture_policy_changed)
+    {
+      for (const auto &[coord, mesh] : GreedyCache)
+        stage_retry(coord);
+      for (const auto &[coord, revision] : ActiveMeshSourceRevision)
+        stage_retry(coord);
+      for (const auto &[coord, state] : PendingCaptureSet_)
+        stage_retry(coord);
+      for (const auto &[coord, state] : PendingCaptureReady_)
+        stage_retry(coord);
+      for (const auto &[coord, state] : GeometryAwaitingLight_)
+        stage_retry(coord);
+      for (const auto &[coord, state] : PublishedLightRefreshPending_)
+        stage_retry(coord);
+      for (const auto &result : ReturnedMeshResults_)
+        stage_retry(result.coord);
+      if (SynchronousMeshDelivery_)
+        stage_retry(SynchronousMeshDelivery_->coord);
+      if (GpuDelivery_ && GpuDelivery_->waiting)
+        stage_retry(GpuDelivery_->pending.coord);
+      for (const auto &pending : PendingGpuApplies)
+        stage_retry(pending.coord);
+      for (const auto &coord : GpuExtractInFlight)
+        stage_retry(coord);
+      for (const auto &coord : RemeshAfterApply)
+        stage_retry(coord);
+      for (const auto &coord : SoftDeferHeld)
+        stage_retry(coord);
 
-    // The builder reserves its completed drain before changing submission
-    // ownership. Workers cannot publish into the cancelled epoch afterward.
-    if (AsyncBuilder)
-      AsyncBuilder->CancelPending();
+      // The builder reserves its completed drain before changing submission
+      // ownership. Workers cannot publish into the cancelled epoch afterward.
+      if (AsyncBuilder)
+        AsyncBuilder->CancelPending();
+    }
+    else
+    {
+      visit_packed_sources([&](glm::ivec3 coord, uint64_t revision)
+      {
+        if (!has_other_mesh_owner(coord, revision))
+          stage_retry(coord);
+      });
+    }
   }
   catch (const std::bad_alloc &)
   {
@@ -9149,6 +9182,28 @@ bool UChunkMeshCache::ConfigureCapturePolicy(const UBlockWorld &world)
   static_assert(std::is_nothrow_move_assignable_v<UChunkDirtySet>);
   if (replacement)
     Dirty = std::move(*replacement);
+  if (!capture_policy_changed)
+  {
+    visit_packed_sources([&](glm::ivec3 coord, uint64_t revision)
+    {
+      if (has_other_mesh_owner(coord, revision))
+        return;
+      ActiveMeshSourceRevision.erase(coord);
+      RemeshAfterApply.erase(coord);
+      ScheduledThisFrame_.erase(coord);
+      CaptureStore.Invalidate(coord);
+    });
+    for (auto it = GeometryAwaitingLight_.begin(); it != GeometryAwaitingLight_.end();)
+    {
+      const auto current = it++;
+      if (current->second.gpu)
+        DropGeometryAwaitingLight(current->first, JobTerminalReason::SubmissionEpochChanged);
+    }
+    CancelPendingGpuOutsideLease(glm::ivec3(0), -1);
+    GpuExtractInFlight.clear();
+    PackedSettingsRetirementPending_ = false;
+    return true;
+  }
   CaptureStore.SetLightInputsPolicy(policy);
   if (CaptureWorker)
     CaptureWorker->CancelPending();
@@ -9167,6 +9222,7 @@ bool UChunkMeshCache::ConfigureCapturePolicy(const UBlockWorld &world)
   PendingCaptureReady_.clear();
   SoftDeferHeld.clear();
   SoftDeferHeldAge.clear();
+  PackedSettingsRetirementPending_ = false;
   return true;
 }
 
@@ -9392,7 +9448,8 @@ void UChunkMeshCache::ReleaseAwaitingLightStorage(const GeometryAwaitingLight &o
   GeometryAwaitingLightBytes_ -= owner.bytes;
 }
 
-void UChunkMeshCache::DropGeometryAwaitingLight(glm::ivec3 coord)
+void UChunkMeshCache::DropGeometryAwaitingLight(glm::ivec3 coord,
+                                                 JobTerminalReason reason)
 {
   const auto found = GeometryAwaitingLight_.find(coord);
   if (found == GeometryAwaitingLight_.end())
@@ -9405,13 +9462,27 @@ void UChunkMeshCache::DropGeometryAwaitingLight(glm::ivec3 coord)
   if (found->second.result.jobId)
     UJobStageTrace::NoteTerminal(found->second.result.stageTrace,
                                  JobStage::Cancelled,
-                                 JobTerminalReason::JobIdentityReplaced);
+                                 reason);
   ReleaseAwaitingLightStorage(found->second);
   GeometryAwaitingLight_.erase(found);
   const auto queued = std::find(GeometryAwaitingLightQueue_.begin(),
                                 GeometryAwaitingLightQueue_.end(), coord);
   if (queued != GeometryAwaitingLightQueue_.end())
     GeometryAwaitingLightQueue_.erase(queued);
+}
+
+void UChunkMeshCache::RequeueCpuGeometryAwaitingLight()
+{
+  for (auto it = GeometryAwaitingLight_.begin(); it != GeometryAwaitingLight_.end();)
+  {
+    const auto current = it++;
+    if (current->second.gpu)
+      continue;
+    const auto coord = current->first;
+    Dirty.MarkDirtyPriority(coord);
+    ActiveMeshSourceRevision.erase(coord);
+    DropGeometryAwaitingLight(coord, JobTerminalReason::SubmissionEpochChanged);
+  }
 }
 
 void UChunkMeshCache::ClearGeometryAwaitingLight(JobTerminalReason reason)

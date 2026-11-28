@@ -365,6 +365,10 @@ struct ChunkMeshCaptureAdmissionTestAccess
   {
     return cache.GpuPipeline->GetAllocator().GetFreeSlotCount();
   }
+  static bool HasHeldPackedDelivery(const UChunkMeshCache &cache)
+  {
+    return cache.GpuDelivery_ && cache.GpuDelivery_->waiting;
+  }
   static UGpuMeshPipeline::GpuApplyTicket &KickOnly(UChunkMeshCache &cache,
                                                     UBlockRegistry &registry)
   {
@@ -1941,7 +1945,8 @@ public:
 static void TestOldGpuNewGpuOwner(cutum::UBlockRegistry &,
                                   const cutum::UBlockDefinitionStorage *);
 static void TestOldGpuNewCpuOwner(cutum::UBlockRegistry &,
-                                  const cutum::UBlockDefinitionStorage *);
+                                  const cutum::UBlockDefinitionStorage *,
+                                  bool settings_switch = false);
 
 static void
 TestDenseCutoutFallback(cutum::GpuGreedyEmitState &state,
@@ -4858,7 +4863,8 @@ static void TestOldGpuNewGpuOwner(cutum::UBlockRegistry &registry,
 }
 
 static void TestOldGpuNewCpuOwner(cutum::UBlockRegistry &registry,
-                                  const cutum::UBlockDefinitionStorage *definitions)
+                                  const cutum::UBlockDefinitionStorage *definitions,
+                                  bool settings_switch)
 {
   using namespace cutum;
   for (int phase=0; phase<3; ++phase)
@@ -4896,14 +4902,32 @@ static void TestOldGpuNewCpuOwner(cutum::UBlockRegistry &registry,
       if(phase==2) Expect(ChunkMeshCaptureAdmissionTestAccess::AdvancePackedToKicked(cache,registry),
           "mixed owner fixture reaches actual Kicked phase");
     }
+    const auto old_revision = cache.GetChunkMeshRevision(root);
     world.SetBlock({12,8,8},kStone);
-    cache.InvalidateInFlightMeshBuild(root);
+    if (!settings_switch)
+      cache.InvalidateInFlightMeshBuild(root);
     auto newer=capture();
+    Expect(!settings_switch || newer.sourceRevision == old_revision,
+           "settings control covers a distinct newer job sharing the revision");
     Expect(cache.GetCaptureStore().TryCommit(root,newer.sourceRevision,
         newer.sourceWorldEpoch,newer,nullptr),"mixed owner retains current capture");
     Expect(ChunkMeshCaptureAdmissionTestAccess::AdmitCpuThenAdvanceReceiptFrame(
         cache,newer,registry) && mesher.WaitEntered(),"actual newer CPU owner is held at barrier");
-    ChunkMeshCaptureAdmissionTestAccess::DrainPacked(cache,world,registry);
+    if (settings_switch)
+    {
+      observation::Counts requests;
+      {
+        const observation::Scope allocation(0);
+        settings.GpuPackedMeshing = false;
+        cache.SetRenderSettings(settings);
+        cache.DrainPendingGpuMeshes(world, registry, 0, -1.0);
+        requests = observation::Snapshot();
+      }
+      Expect(requests.attempts == 0 && ChunkMeshCaptureAdmissionTestAccess::FreePackedSlots(cache) == 2,
+             "newer CPU owner lets the obsolete packed result retire without admitting duplicate work");
+    }
+    else
+      ChunkMeshCaptureAdmissionTestAccess::DrainPacked(cache,world,registry);
     const bool preserved=cache.HasCpuMeshBuildInFlight(root) &&
         cache.GetInflightSourceRevision(root)==newer.sourceRevision &&
         cache.GetCaptureStore().TryGet(world,root,newer.sourceRevision).has_value() &&
@@ -4928,7 +4952,10 @@ static void TestOldGpuNewCpuOwner(cutum::UBlockRegistry &registry,
         !cache.HasPendingDirty() && !cache.IsRemeshAfterApplyPending(root) &&
         mesher.builds==(edit?2u:1u);
     std::cout<<"old_gpu_new_cpu phase="<<phase<<" edit="<<edit<<" preserved="<<preserved
-             <<" genuine="<<genuine<<" current="<<current<<'\n';
+             <<" genuine="<<genuine<<" current="<<current;
+    if (settings_switch)
+      std::cout << " settings_switch=1";
+    std::cout << '\n';
     Expect(preserved && genuine && current,"old GPU retirement preserves newer CPU and genuine follow-up");
   }
 }
@@ -8509,6 +8536,178 @@ static void TestPackedDeliveryAllocationRefusal(
   }
 }
 
+enum class PackedSettingsPhase { Queued, Dispatched, Kicked, Held, AwaitingLight, Applying };
+
+static size_t TestPackedSettingsHandoff(cutum::UBlockRegistry &registry,
+                                       const cutum::UBlockDefinitionStorage *definitions,
+                                       PackedSettingsPhase phase, size_t cutoff,
+                                       bool baseline = false, bool evict = false)
+{
+  using namespace cutum;
+  const glm::ivec3 coord(-2, 0, 1);
+  const bool awaiting = phase == PackedSettingsPhase::AwaitingLight;
+  const bool inside_callback = phase == PackedSettingsPhase::Applying;
+  auto &admission = UPipelineAdmission::Get();
+  const auto initial_gpu = admission.GpuPendingBytes();
+  const auto initial_result = admission.ResultPendingBytes();
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(4), kStone);
+  DeferredTestMesher backend;
+  UChunkMeshCache cache;
+  auto settings = MakeFrustumMeshSettings();
+  settings.AsyncMeshing = true;
+  settings.GpuPackedMeshing = true;
+  settings.FrustumCulling = false;
+  cache.SetRenderSettings(settings);
+  cache.SetMesherBackend(&backend);
+  cache.SetMeshRebuildFocus(coord, 4, 1);
+  ChunkMeshCaptureAdmissionTestAccess::InitPacked(cache);
+  std::optional<observation::Scope> hold_refusal;
+  bool prepare_held = phase == PackedSettingsPhase::Held;
+  bool switch_in_callback = inside_callback;
+  const auto switch_mode = [&]()
+  {
+    settings.GpuPackedMeshing = false;
+    cache.SetRenderSettings(settings);
+  };
+  cache.SetPrepareRenderLightFn(
+      [&](uint64_t epoch, const SectionGeometryRenderInputs &geometry,
+          const SectionRenderLightSnapshot &light) -> std::shared_ptr<SectionRenderLightBinding>
+      {
+        if (std::exchange(prepare_held, false))
+        {
+          hold_refusal.emplace(0);
+          return {};
+        }
+        auto binding = std::make_shared<TestRenderLightBinding>(epoch, geometry, light);
+        if (std::exchange(switch_in_callback, false))
+          switch_mode();
+        return binding;
+      });
+  cache.MarkDirtyPriority(coord);
+  const auto revision = cache.GetChunkMeshRevision(coord);
+  const auto epoch = cache.GetCaptureStore().WorldEpoch();
+  const auto *chunk = world.GetChunkManager().GetChunk(coord);
+  auto &demand = cache.GetRenderDemandStore();
+  const auto settle_light = [&]()
+  {
+    RelightJobSpec spec;
+    spec.min_world_y = world.GetVerticalProfile().MinY;
+    spec.max_world_y = world.GetVerticalProfile().MaxY;
+    const auto field = UChunkRelightSnapshot::CaptureSections(world, spec, {coord}).Compute(registry);
+    Expect(field.inputs_complete && field.chunks.size() == 1, "packed settings fixture computes the field");
+    world.GetChunkManager().ReplaceComputedSectionLightVolume(coord, *field.chunks[0].padded_light, true, true);
+    Expect(world.RecordLightCalculation(field, registry.GetDefinitionsCatalogSnapshot()) == 1,
+           "packed settings fixture installs a current field");
+    demand.NoteDemand(coord, revision, chunk->GetLightFieldRevision(), 0, 1, epoch, chunk->GetIncarnation());
+    demand.NoteLightCalculationSettled(coord, epoch, chunk->GetIncarnation(),
+                                       chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
+  };
+  if (!awaiting)
+    settle_light();
+  else
+    demand.NoteDemand(coord, revision, chunk->GetLightFieldRevision(), 0, 1, epoch, chunk->GetIncarnation());
+  const auto schedule = [&]()
+  {
+    return ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(
+               cache, world, coord, cache.GetChunkMeshRevision(coord)).has_value() &&
+           cache.RebuildDirtyChunksWithStats(world, registry, 0, 1, false, 0).Scheduled == 1 &&
+           cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5));
+  };
+  Expect(schedule(), "packed settings fixture starts from a real worker job");
+  cache.DrainAsyncMeshResults(world, registry, 8);
+  Expect(cache.GetPendingGpuAppliesCount() == 1 && !cache.IsChunkMeshDirty(coord) &&
+             admission.GpuPendingBytes() > initial_gpu && admission.ResultPendingBytes() > initial_result,
+         "packed settings fixture owns the queued GPU job and both credits");
+  auto &allocator = cache.GetGpuMeshPipeline()->GetAllocator();
+  GpuStagingSlotKey key;
+  if (phase != PackedSettingsPhase::Queued)
+  {
+    const auto &ticket = ChunkMeshCaptureAdmissionTestAccess::KickOnly(cache, registry);
+    Expect(ticket.awaitingCounters, "packed settings fixture observes dispatched counter state");
+    if (phase != PackedSettingsPhase::Dispatched)
+      Expect(ChunkMeshCaptureAdmissionTestAccess::AdvancePackedToKicked(cache, registry),
+             "packed settings fixture observes emitted and fenced state");
+    glFinish();
+    key = ticket.slotKey;
+    if (phase == PackedSettingsPhase::Held || awaiting || inside_callback)
+    {
+      cache.DrainPendingGpuMeshes(world, registry, 1, -1.0);
+      if (hold_refusal)
+      {
+        const auto held = observation::Snapshot();
+        hold_refusal.reset();
+        Expect(held.refusals > 0 && held.live == 0, "hold fixture refuses only the successor publication");
+      }
+      Expect(awaiting ? cache.IsGeometryAwaitingLight(coord)
+                      : ChunkMeshCaptureAdmissionTestAccess::HasHeldPackedDelivery(cache),
+             "packed settings fixture retains a completed staging slot");
+    }
+  }
+  const auto gpu_bytes = admission.GpuPendingBytes();
+  const auto result_bytes = admission.ResultPendingBytes();
+  const auto pending_count = cache.GetPendingGpuAppliesCount();
+  const auto awaiting_bytes = cache.GetGeometryAwaitingLightBytes();
+  const auto generation = cache.GetCaptureStore().CapturePolicyGeneration();
+  observation::Counts counts;
+  {
+    const observation::Scope allocation(cutoff);
+    if (!inside_callback)
+      switch_mode();
+    cache.DrainPendingGpuMeshes(world, registry, 0, -1.0);
+    cache.ConsumeGpuApplyBacklog(world, registry, 1, 0, -1.0);
+    counts = observation::Snapshot();
+  }
+  if (baseline)
+  {
+    Expect(!cache.GetRenderSettings().GpuPackedMeshing &&
+               cache.GetPendingGpuAppliesCount() == 1 && !cache.IsChunkMeshDirty(coord) &&
+               admission.GpuPendingBytes() == gpu_bytes && admission.ResultPendingBytes() == result_bytes,
+           "original code strands an accepted packed job and both credits after disabling packed mode");
+    std::cout << "packed_settings_original stranded_queue=1 retained_credits=2\n";
+    return counts.attempts;
+  }
+  Expect(!cache.GetRenderSettings().GpuPackedMeshing &&
+             cache.GetCaptureStore().CapturePolicyGeneration() == generation &&
+             cache.GetPublishCount(coord) == 0,
+         "packed mode switches without changing capture policy or publishing the old candidate");
+  if (cutoff != SIZE_MAX)
+  {
+    Expect(counts.refusals > 0 && cache.HasPendingDirty() && !cache.IsChunkMeshDirty(coord) &&
+               cache.GetPendingGpuAppliesCount() == pending_count &&
+               cache.GetGeometryAwaitingLightBytes() == awaiting_bytes &&
+               admission.GpuPendingBytes() == gpu_bytes && admission.ResultPendingBytes() == result_bytes &&
+               (phase == PackedSettingsPhase::Queued || allocator.OwnsStagingSlot(key)) &&
+               ChunkMeshCaptureAdmissionTestAccess::TracksSource(cache, coord, revision),
+           "refused packed settings transfer retains the exact slot, credits and source");
+    if (evict)
+      cache.RemoveChunk(coord);
+    cache.ConsumeGpuApplyBacklog(world, registry, 1, 0, -1.0);
+  }
+  Expect(cache.GetPendingGpuAppliesCount() == 0 && !cache.IsGeometryAwaitingLight(coord) &&
+             !cache.IsGpuExtractInFlight(coord) && !cache.HasInflightMeshBuild(coord) &&
+             allocator.GetFreeSlotCount() == 2 && admission.GpuPendingBytes() == initial_gpu &&
+             admission.ResultPendingBytes() == initial_result && cache.GetDirtyCount() == (evict ? 0u : 1u),
+         "ordinary drain releases packed resources only after establishing its replacement");
+  if (!evict)
+  {
+    if (awaiting)
+      settle_light();
+    Expect(schedule(), "the original request schedules an ordinary replacement");
+    cache.DrainAsyncMeshResults(world, registry, 8);
+    Expect(cache.GetPublishCount(coord) == 1 && !cache.HasLiveGpuDraw(coord) &&
+               cache.IsPublishedMeshCurrentForInputs(coord, world) && !cache.HasPendingDirty(),
+           "the replacement publishes once through the CPU path");
+  }
+  Expect(glGetError() == GL_NO_ERROR, "packed settings transfer leaves no GL error");
+  if (cutoff == SIZE_MAX)
+    std::cout << "packed_settings_storage phase=" << static_cast<int>(phase)
+              << " requested_peak=" << counts.peak << " live_after=" << counts.live << '\n';
+  return counts.attempts;
+}
+
 static void TestPackedGeometryWaitsForPhysicalLight(
     cutum::UBlockRegistry &registry,
     const cutum::UBlockDefinitionStorage *definitions)
@@ -11218,9 +11417,12 @@ int main(int argc, char **argv)
   const bool visibility_driver =
       gles_visibility_driver ||
       (argc == 2 && std::string(argv[1]) == "--face-visibility-driver");
-  const bool packed_lifecycle_driver =
-      argc == 2 &&
-      std::string(argv[1]) == "--gpu-geometry-light-lifecycle-driver";
+  const bool packed_settings_baseline =
+      argc == 2 && std::string_view(argv[1]) == "--packed-settings-baseline";
+  const bool packed_settings_driver =
+      argc == 2 && std::string_view(argv[1]) == "--packed-settings-handoff-driver";
+  const bool packed_lifecycle_driver = packed_settings_baseline || packed_settings_driver ||
+      (argc == 2 && std::string_view(argv[1]) == "--gpu-geometry-light-lifecycle-driver");
   const bool catalog_roots_driver=argc==3 && std::string(argv[1])=="--catalog-publication-roots-driver";
   const bool gpu_memory_driver = argc == 3 && std::string(argv[1]) == "--windows-gpu-memory";
   const bool terrain_buffers_driver = argc == 3 && std::string(argv[1]) == "--terrain-gpu-buffers";
@@ -11290,6 +11492,34 @@ int main(int argc, char **argv)
     }
     if (packed_lifecycle_driver)
     {
+      if (packed_settings_baseline)
+      {
+        TestPackedSettingsHandoff(registry, definitions.get(), PackedSettingsPhase::Queued, SIZE_MAX, true);
+        glfwDestroyWindow(window);
+        glfwTerminate();
+        return 0;
+      }
+      if (packed_settings_driver)
+      {
+        std::cout << std::unitbuf;
+        for (const auto phase : {PackedSettingsPhase::Queued, PackedSettingsPhase::Dispatched,
+                                 PackedSettingsPhase::Kicked, PackedSettingsPhase::Held,
+                                 PackedSettingsPhase::AwaitingLight, PackedSettingsPhase::Applying})
+        {
+          const auto cutoffs = TestPackedSettingsHandoff(registry, definitions.get(), phase, SIZE_MAX);
+          Expect(cutoffs > 0, "packed handoff requests successor backing");
+          for (size_t cutoff = 0; cutoff < cutoffs; ++cutoff)
+            TestPackedSettingsHandoff(registry, definitions.get(), phase, cutoff);
+          std::cout << "packed_settings_handoff phase=" << static_cast<int>(phase)
+                    << " refusal_cutoffs=" << cutoffs << '\n';
+        }
+        TestPackedSettingsHandoff(registry, definitions.get(), PackedSettingsPhase::Kicked, 0, false, true);
+        TestPackedSettingsHandoff(registry, definitions.get(), PackedSettingsPhase::Held, 0, false, true);
+        TestOldGpuNewCpuOwner(registry, definitions.get(), true);
+        glfwDestroyWindow(window);
+        glfwTerminate();
+        return 0;
+      }
       TestPhysicalGeometryCapture(registry, definitions.get(), true);
       TestGpuStagingSlotOwnership();
       TestGpuReadbackOwnership();

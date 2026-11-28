@@ -1206,12 +1206,9 @@ public:
       if (!ReturnedMeshResults_.empty() || SynchronousMeshDelivery_)
         RequeueReturnedMeshResults();
       ClearPublishedLightRefresh(true);
-      for (const auto &entry : GeometryAwaitingLight_)
-      {
-        ActiveMeshSourceRevision.erase(entry.first);
-        Dirty.MarkDirtyPriority(entry.first);
-      }
-      ClearGeometryAwaitingLight(JobTerminalReason::SubmissionEpochChanged);
+      RequeueCpuGeometryAwaitingLight();
+      if (PrepareRenderLight)
+        RequestPackedSettingsRetirement();
     }
     PrepareRenderLight = std::move(fn);
   }
@@ -1536,6 +1533,8 @@ private:
   // Reserve one reusable owner before collecting finished GPU work. It holds
   // the existing job's credits and slot while publication is deferred.
   std::unique_ptr<PackedGpuDelivery> GpuDelivery_;
+  bool PackedSettingsRetirementPending_{false};
+  void RequestPackedSettingsRetirement();
   void EnsureGpuPipeline();
   void ReleasePendingGpuTicket(PendingGpuApply &pending);
   void ResetGpuDelivery();
@@ -1605,8 +1604,10 @@ private:
   struct GeometryAwaitingLight;
   void ReleaseAwaitingLightStorage(const GeometryAwaitingLight &owner);
   bool IsApplyingAwaitingLight(glm::ivec3 coord) const;
-  void DropGeometryAwaitingLight(glm::ivec3 coord);
+  void DropGeometryAwaitingLight(
+      glm::ivec3 coord, JobTerminalReason reason = JobTerminalReason::JobIdentityReplaced);
   void ClearGeometryAwaitingLight(JobTerminalReason reason);
+  void RequeueCpuGeometryAwaitingLight();
   void EnsureAsyncBuilder();
   void EnsureCaptureWorker();
   enum class SnapshotAcquireKind : uint8_t
