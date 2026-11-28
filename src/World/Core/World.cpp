@@ -9409,7 +9409,7 @@ bool UWorld::HasAsyncRelightAdmissionRoom() const
 {
   if (!BlockRegistry)
     return false;
-  const size_t queued = DeferredRelightRetries.Size() +
+  const size_t queued = DeferredRelightRetries.Size() + ReturnedRelightResult.has_value() +
       (AsyncRelight ? AsyncRelight->GetOutstandingRequestCount() : 0);
   return queued < kAsyncRelightRequestLimit;
 }
@@ -9703,7 +9703,8 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
                                      bool enqueue_background_frontier)
 {
   if (!AsyncRelight || !BlockRegistry || ShutdownPrepared ||
-      DeferredRelightRetries.IsSuspended())
+      DeferredRelightRetries.IsSuspended() ||
+      (ReturnedRelightResult && LightingPipeline && !LightingPipeline->RequiresLitGate()))
   {
     return 0;
   }
@@ -9796,8 +9797,8 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
           ? (PhysicsTelemetryData.RelightApplyInstallMsPrev /
              static_cast<double>(PhysicsTelemetryData.RelightApplyNPrev))
           : 0.0;
-  const int ready_at_start =
-      AsyncRelight ? static_cast<int>(AsyncRelight->GetCompletedSize()) : 0;
+  const int ready_at_start = static_cast<int>(AsyncRelight->GetCompletedSize()) +
+      ReturnedRelightResult.has_value();
   const int fifo_soft_cap = URuntimeTuning::Get().RelightFifoSoftCap;
   const double cap_unit_raw = RelightApplyCapUnitMs(
       unit_ms_prev, light_unit_ms_prev, install_unit_ms_prev);
@@ -9875,16 +9876,26 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
       break;
     }
     const auto drain_t0 = std::chrono::high_resolution_clock::now();
-    std::vector<RelightComputeResult> batch =
-        AsyncRelight->DrainCompleted(/*max_per_frame=*/1);
+    if (!ReturnedRelightResult)
+    {
+      try
+      {
+        auto batch = AsyncRelight->DrainCompleted(/*max_per_frame=*/1);
+        if (batch.empty())
+          break;
+        static_assert(std::is_nothrow_move_constructible_v<RelightComputeResult>);
+        ReturnedRelightResult.emplace(std::move(batch.front()));
+      }
+      catch (const std::bad_alloc &)
+      {
+        // The ring allocates its return buffer before removing the head.
+        break;
+      }
+    }
     const auto merge_t0 = std::chrono::high_resolution_clock::now();
     PhysicsTelemetryData.RelightDrainCompletedMs +=
         std::chrono::duration<double, std::milli>(merge_t0 - drain_t0).count();
-    if (batch.empty())
-    {
-      break;
-    }
-    RelightComputeResult &result = batch.front();
+    const RelightComputeResult &result = *ReturnedRelightResult;
     ++examined; // Rejected work consumes drain budget as well.
     const auto validation_started = std::chrono::high_resolution_clock::now();
     bool reject_stale = false;
@@ -9897,13 +9908,18 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
     }
     if (!reject_stale)
     {
-      input_validation = ValidateRelightInputs(
-          result, BlockWorld,
-          BlockRegistry ? BlockRegistry->GetDefinitionsCatalogSnapshot()
-                        : nullptr,
-          /*require_known_inputs=*/false, &stale_input);
+      try
+      {
+        input_validation = ValidateRelightInputs(result, BlockWorld,
+            BlockRegistry->GetDefinitionsCatalogSnapshot(),
+            /*require_known_inputs=*/false, &stale_input);
+      }
+      catch (const std::bad_alloc &)
+      {
+        break;
+      }
       reject_stale =
-          !BlockRegistry || input_validation != RelightInputValidation::Current;
+          input_validation != RelightInputValidation::Current;
     }
     PhysicsTelemetryData.RelightApplyValidationMs +=
         std::chrono::duration<double, std::milli>(
@@ -9943,76 +9959,152 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
                           "retry job=" + std::to_string(result.job_id) + " " +
                               reason);
       }
-      // Preserve exact Y band / light domains / finalization semantics, not a
-      // generic terrain request. InFlight stays occupied by the replacement.
-      result.retry_spec.job_id = ++NextAsyncRelightJobId;
-      if (result.retry_spec.column_center_only &&
-          !result.retry_spec.block_positions.empty())
+      // Keep the original until the builder owns a successor with the same
+      // band, domains, target lists and finalization flags.
+      try
       {
-        const auto center = UChunkManager::WorldToChunk(
-            result.retry_spec.block_positions.front());
-        AsyncRelightColumnsInFlight[glm::ivec2(center.x, center.z)] =
-            result.retry_spec.job_id;
-      }
-      if (audit_relight)
-      {
-        std::string column = "unknown";
-        if (!result.retry_spec.block_positions.empty())
+        auto retry = result.retry_spec;
+        const auto successor = NextAsyncRelightJobId + 1;
+        retry.job_id = successor;
+        if (retry.column_center_only && !retry.block_positions.empty())
         {
-          const glm::ivec3 chunk = UChunkManager::WorldToChunk(
-              result.retry_spec.block_positions.front());
-          column = "(" + std::to_string(chunk.x) + "," +
-                   std::to_string(chunk.z) + ")";
+          const auto center = UChunkManager::WorldToChunk(retry.block_positions.front());
+          AsyncRelightColumnsInFlight[{center.x, center.z}] = successor;
         }
-        CubatariumLogInfo(
-            "RelightAudit",
-            "job_submit job=" + std::to_string(result.retry_spec.job_id) +
-                " column=" + column +
-                " band=" + std::to_string(result.retry_spec.min_world_y) + ":" +
-                std::to_string(result.retry_spec.max_world_y) +
-                " source=stale_retry sky=" +
-                std::to_string(result.retry_spec.include_skylight) + " block=" +
-                std::to_string(result.retry_spec.include_block_light) +
-                " finalize=" +
-                std::to_string(result.retry_spec.finalize_pending_gate) +
-                " visible=" +
-                std::to_string(result.retry_spec.visible_draw_gate_repair));
+        if (audit_relight)
+        {
+          std::string column = "unknown";
+          if (!retry.block_positions.empty())
+          {
+            const auto chunk = UChunkManager::WorldToChunk(retry.block_positions.front());
+            column = "(" + std::to_string(chunk.x) + "," + std::to_string(chunk.z) + ")";
+          }
+          CubatariumLogInfo(
+              "RelightAudit",
+              "job_submit job=" + std::to_string(successor) + " column=" + column +
+                  " band=" + std::to_string(retry.min_world_y) + ":" + std::to_string(retry.max_world_y) +
+                  " source=stale_retry sky=" + std::to_string(retry.include_skylight) +
+                  " block=" + std::to_string(retry.include_block_light) +
+                  " finalize=" + std::to_string(retry.finalize_pending_gate) +
+                  " visible=" + std::to_string(retry.visible_draw_gate_repair));
+        }
+        AccumulateRelightEnqueueTimings(PhysicsTelemetryData,
+            AsyncRelight->EnqueueJob(BlockWorld, std::move(retry), *BlockRegistry));
+        NextAsyncRelightJobId = successor;
       }
-      AccumulateRelightEnqueueTimings(
-          PhysicsTelemetryData,
-          AsyncRelight->EnqueueJob(BlockWorld, std::move(result.retry_spec),
-                                   *BlockRegistry));
+      catch (const std::bad_alloc &)
+      {
+        break;
+      }
+      ReturnedRelightResult.reset();
       continue;
     }
+    struct ApplyPreparation
+    {
+      LightChangeSet changes;
+      std::vector<glm::ivec3> stale_mesh, first_mesh;
+      std::unordered_map<glm::ivec2, glm::ivec2, GroundColumnHash> boundary_bands;
+      std::vector<std::shared_ptr<SectionLightVolume>> resident_volumes;
+      std::shared_ptr<const RelightComputeResult> proof;
+      int air_outputs{0};
+    };
+    std::optional<ApplyPreparation> prepared;
+    try
+    {
+      auto &work = prepared.emplace();
+      work.changes.changed_coords.reserve(result.chunks.size());
+      work.stale_mesh.reserve(result.chunks.size());
+      work.first_mesh.reserve(result.chunks.size());
+      std::unordered_set<glm::ivec3, IVec3Hash> computed_coords;
+      computed_coords.reserve(result.chunks.size());
+      for (const auto &computed : result.chunks)
+        computed_coords.insert(computed.coord);
+      auto &chunks = BlockWorld.GetChunkManager();
+      for (size_t index = 0; index < result.chunks.size(); ++index)
+      {
+        const auto &computed = result.chunks[index];
+        const auto *chunk = chunks.GetChunk(computed.coord);
+        if (!chunk)
+        {
+          ++work.air_outputs;
+          InstallComputedLight(BlockWorld, computed, result.include_skylight,
+                               result.include_block_light);
+          continue;
+        }
+        if (computed.padded_light)
+        {
+          if (!ComputedLightInteriorMatches(computed, result.include_skylight, result.include_block_light))
+            continue;
+          if (work.resident_volumes.empty())
+            work.resident_volumes.resize(result.chunks.size());
+          work.resident_volumes[index] = std::make_shared<SectionLightVolume>();
+        }
+        if (!Persistence)
+          continue;
+        // Geometry outside this result still needs boundary repair when a
+        // resident face changes. Prepare its map before taking the delta.
+        const uint8_t boundary_mask = ChangedLightBoundaryMask(chunk->GetLightData(),
+            computed.light_packed, result.include_skylight, result.include_block_light);
+        const std::array<glm::ivec3, 6> offsets = {
+            glm::ivec3(-1, 0, 0), glm::ivec3(1, 0, 0), glm::ivec3(0, 0, -1),
+            glm::ivec3(0, 0, 1), glm::ivec3(0, -1, 0), glm::ivec3(0, 1, 0)};
+        constexpr std::array<uint8_t, 6> face_bits = {
+            kHorizontalLightBoundaryXNegative, kHorizontalLightBoundaryXPositive,
+            kHorizontalLightBoundaryZNegative, kHorizontalLightBoundaryZPositive,
+            kVerticalLightBoundaryYNegative, kVerticalLightBoundaryYPositive};
+        for (size_t face = 0; face < offsets.size(); ++face)
+        {
+          if ((boundary_mask & face_bits[face]) == 0)
+            continue;
+          const auto neighbor = computed.coord + offsets[face];
+          if (computed_coords.count(neighbor) || !chunks.HasChunk(neighbor))
+            continue;
+          const auto band = BlockWorld.GetVerticalProfile().SliceBounds(neighbor.y, CHUNK_SIZE);
+          if (!band)
+            continue;
+          const auto [low, high] = *band;
+          const auto [entry, inserted] = work.boundary_bands.emplace(
+              glm::ivec2(neighbor.x, neighbor.z), glm::ivec2(low, high));
+          if (!inserted)
+          {
+            entry->second.x = std::min(entry->second.x, low);
+            entry->second.y = std::max(entry->second.y, high);
+          }
+        }
+      }
+      // The async snapshots read geometry. Resident field writes preserve
+      // those stamps, so prepare the context before changing their light.
+      work.proof = BlockWorld.PrepareLightCalculation(
+          result, BlockRegistry->GetDefinitionsCatalogSnapshot());
+    }
+    catch (const std::bad_alloc &)
+    {
+      // Computed AIR fields staged so far have no new proof. Keep the exact
+      // result and leave the resident light, mesh and neighbor deltas intact.
+      break;
+    }
+    if (!prepared->proof)
+      break; // Revalidate on the next turn if AIR evidence has changed.
+
+    auto &[light_changes, stale_mesh_coords, ownerless_first_mesh_coords,
+           boundary_dependency_bands, resident_volumes, proof_context, air_outputs] = *prepared;
+    struct EndRelightApply
+    {
+      bool &active;
+      ~EndRelightApply() { active = false; }
+    } end_apply{ApplyingReturnedRelight};
+    ApplyingReturnedRelight = true;
     ++applied;
-    LightChangeSet light_changes;
-    light_changes.changed_coords.reserve(result.chunks.size());
-    std::vector<glm::ivec3> stale_mesh_coords;
-    stale_mesh_coords.reserve(result.chunks.size());
-    std::vector<glm::ivec3> ownerless_first_mesh_coords;
-    ownerless_first_mesh_coords.reserve(result.chunks.size());
-    std::unordered_map<glm::ivec2, glm::ivec2, GroundColumnHash>
-        boundary_dependency_bands;
-    std::unordered_set<glm::ivec3, IVec3Hash> computed_chunk_coords;
-    computed_chunk_coords.reserve(result.chunks.size());
-    for (const auto &computed : result.chunks)
-      computed_chunk_coords.insert(computed.coord);
 
     int audit_unsatisfied_solid_n = 0;
     int audit_ownerless_solid_n = 0;
-    for (const RelightChunkLightData &chunk_data : result.chunks)
+    for (size_t index = 0; index < result.chunks.size(); ++index)
     {
+      const auto &chunk_data = result.chunks[index];
       ++PhysicsTelemetryData.RelightLightChunksN;
       if (UChunk *chunk =
               BlockWorld.GetChunkManager().GetChunk(chunk_data.coord))
       {
-        // Preserve the legacy neighbor repair handoff while lifecycle work
-        // migrates to exact geometry dependencies. The solver itself no longer
-        // borrows neighboring fields, and a partial Y band owns only its
-        // output.
-        const uint8_t boundary_dependency_mask = ChangedLightBoundaryMask(
-            chunk->GetLightData(), chunk_data.light_packed,
-            result.include_skylight, result.include_block_light);
         if (audit_relight)
         {
           const auto &before = chunk->GetLightData();
@@ -10133,50 +10225,13 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
                     (boundary_samples.empty() ? "none" : boundary_samples));
           }
         }
-        const bool installed =
-            InstallComputedLight(*chunk, chunk_data, result.include_skylight,
-                                 result.include_block_light);
-        if (installed && Persistence)
-        {
-          const std::array<glm::ivec3, 6> boundary_offsets = {
-              glm::ivec3(-1, 0, 0), glm::ivec3(1, 0, 0),  glm::ivec3(0, 0, -1),
-              glm::ivec3(0, 0, 1),  glm::ivec3(0, -1, 0), glm::ivec3(0, 1, 0)};
-          constexpr std::array<uint8_t, 6> boundary_face_bits = {
-              kHorizontalLightBoundaryXNegative,
-              kHorizontalLightBoundaryXPositive,
-              kHorizontalLightBoundaryZNegative,
-              kHorizontalLightBoundaryZPositive,
-              kVerticalLightBoundaryYNegative,
-              kVerticalLightBoundaryYPositive};
-          for (size_t face = 0; face < boundary_offsets.size(); ++face)
-          {
-            if ((boundary_dependency_mask & boundary_face_bits[face]) == 0)
-            {
-              continue;
-            }
-            const glm::ivec3 neighbor_coord =
-                chunk_data.coord + boundary_offsets[face];
-            if (computed_chunk_coords.count(neighbor_coord) ||
-                !BlockWorld.GetChunkManager().HasChunk(neighbor_coord))
-            {
-              continue;
-            }
-            const auto band = BlockWorld.GetVerticalProfile().SliceBounds(
-                neighbor_coord.y, CHUNK_SIZE);
-            if (!band)
-              continue;
-            const auto [band_min, band_max] = *band;
-            const glm::ivec2 neighbor_column(neighbor_coord.x,
-                                             neighbor_coord.z);
-            const auto [band_it, inserted] = boundary_dependency_bands.emplace(
-                neighbor_column, glm::ivec2(band_min, band_max));
-            if (!inserted)
-            {
-              band_it->second.x = std::min(band_it->second.x, band_min);
-              band_it->second.y = std::max(band_it->second.y, band_max);
-            }
-          }
-        }
+        const bool installed = chunk_data.padded_light
+            ? (!resident_volumes.empty() && resident_volumes[index] &&
+               chunk->ReplaceComputedLightVolume(*chunk_data.padded_light,
+                   result.include_skylight, result.include_block_light,
+                   std::move(resident_volumes[index])))
+            : InstallComputedLight(*chunk, chunk_data.light_packed,
+                                   result.include_skylight, result.include_block_light);
         if (installed)
         {
           light_changes.Add(chunk_data.coord);
@@ -10326,18 +10381,8 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
         }
       }
     }
-    // AIR consumers own light without a geometry chunk or a mesh handoff.
-    int air_outputs = 0;
-    for (const auto &data : result.chunks)
-      if (!BlockWorld.GetChunkManager().HasChunk(data.coord))
-      {
-        ++air_outputs;
-        InstallComputedLight(BlockWorld, data, result.include_skylight,
-                             result.include_block_light);
-      }
     // Record provenance only after every selected channel has been installed.
-    const int certificate_sections = BlockWorld.RecordLightCalculation(
-        result, BlockRegistry->GetDefinitionsCatalogSnapshot());
+    const int certificate_sections = BlockWorld.PublishLightCalculation(result, proof_context);
     int air_complete = 0;
     if (audit_relight && air_outputs)
       for (const auto &data : result.chunks)
@@ -10737,6 +10782,7 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
             ProceduralTemplate.MinHeight, /*max_y=*/-1);
       }
     }
+    ReturnedRelightResult.reset();
     const double elapsed_ms =
         std::chrono::duration<double, std::milli>(
             std::chrono::high_resolution_clock::now() - t0)
@@ -10809,7 +10855,7 @@ bool UWorld::HasPendingAsyncRelightWork() const
   // Flat mode does not wait for full-light obligations. Keep them deferred so
   // a later return to Full can recapture their exact AIR/sample targets.
   return ((!LightingPipeline || LightingPipeline->RequiresLitGate()) &&
-          !DeferredRelightRetries.Empty()) ||
+          (ReturnedRelightResult || !DeferredRelightRetries.Empty())) ||
          (AsyncRelight && AsyncRelight->HasPendingWork());
 }
 
@@ -10844,6 +10890,17 @@ void UWorld::SetRelightCompletedCapacity(size_t cap)
 
 bool UWorld::IsAsyncRelightColumnInFlight(glm::ivec2 ground_xz) const
 {
+  if (ReturnedRelightResult && !ApplyingReturnedRelight &&
+      (!LightingPipeline || LightingPipeline->RequiresLitGate()))
+  {
+    const auto &request = ReturnedRelightResult->retry_spec;
+    if (request.column_center_only && !request.block_positions.empty())
+    {
+      const auto center = UChunkManager::WorldToChunk(request.block_positions.front());
+      if (glm::ivec2(center.x, center.z) == ground_xz)
+        return true;
+    }
+  }
   const auto it = AsyncRelightColumnsInFlight.find(ground_xz);
   return it != AsyncRelightColumnsInFlight.end() && AsyncRelight &&
          AsyncRelight->HasInFlightJob(it->second);
@@ -11765,6 +11822,7 @@ bool UWorld::TryAbandonTerrainForWorldReplace()
   CancelAsyncRelightWork();
 
   // Outstanding requests belong to the retired world, not its replacement.
+  ReturnedRelightResult.reset();
   DeferredRelightRetries.Clear();
   if (Persistence)
   {

@@ -1618,6 +1618,7 @@ public:
     out.Registry(BlockRegistry.get());out.FeaturesValue(ResolvedObjectFeatures);
     out.MeshService(MeshService.get());out.Streaming(Streaming.get());out.Persistence(Persistence.get());
     out.Relight(AsyncRelight.get());out.Coop(CoopSession.get());
+    if (ReturnedRelightResult) out.RelightResult(*ReturnedRelightResult);
   }
   void AdvanceStreamingFrameEpoch() { ++StreamingFrameEpoch; }
   /// Split unfinished focus by movement/view forward (dot>=0 ahead, else
@@ -1862,6 +1863,8 @@ private:
   std::unique_ptr<UWorldPersistence> Persistence;
   std::unique_ptr<UAsyncRelightBuilder> AsyncRelight;
   RelightRetryQueue DeferredRelightRetries;
+  std::optional<RelightComputeResult> ReturnedRelightResult;
+  bool ApplyingReturnedRelight{false};
   std::unique_ptr<IULightingPipeline> LightingPipeline;
   uint64_t NextAsyncRelightJobId{1};
   bool StepUpEnabled{true};

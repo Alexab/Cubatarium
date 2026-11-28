@@ -195,9 +195,10 @@ bool UChunk::ReplaceLightData(const std::array<uint8_t, CHUNK_VOLUME> &data)
 }
 
 bool UChunk::ReplaceComputedLightVolume(const SectionLightVolume &volume,
-                                        bool sky, bool block)
+                                        bool sky, bool block,
+                                        std::shared_ptr<SectionLightVolume> replacement)
 {
-  if (!Light.field->ReplaceComputedVolume(volume, sky, block))
+  if (!Light.field->ReplaceComputedVolume(volume, sky, block, std::move(replacement)))
     return false;
   InputRevision.NoteMutation();
   return true;

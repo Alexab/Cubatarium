@@ -7884,6 +7884,10 @@ void UWorldStreaming::UpdateStreaming(
     const auto relight = world.AsyncRelight ? world.AsyncRelight->InspectStorage() :
                                               UAsyncRelightBuilder::StorageSnapshot{};
     const auto world_retries = world.DeferredRelightRetries.InspectStorage();
+    const size_t returned_relight_count = world.ReturnedRelightResult.has_value();
+    StlSourceStorage returned_relight;
+    if (world.ReturnedRelightResult)
+      world.ReturnedRelightResult->AddOutputStorage(returned_relight);
     const auto mesh = UPipelineAdmission::Get().ReadReservations();
     const auto mesh_storage = world.MeshService ? world.MeshService->GetCache().InspectAsyncMeshStorage() :
                                                 UAsyncMeshBuilder::RetryStorageSnapshot{};
@@ -7904,6 +7908,7 @@ void UWorldStreaming::UpdateStreaming(
       NameStorageAdd(named, term.requested);
     };
     add_storage(world_retries);
+    add_storage(returned_relight.bytes);
     if (world.AsyncRelight)
     {
       add_storage(relight.capture_backing);
@@ -7953,7 +7958,9 @@ void UWorldStreaming::UpdateStreaming(
         << " relight_builder_retry_bytes=" << relight.retry_storage.requested
         << " relight_world_retry_count=" << world.DeferredRelightRetries.Size()
         << " relight_world_retry_bytes=" << world_retries.requested
-        << " relight_outstanding_request_count=" << relight.retries + world.DeferredRelightRetries.Size()
+        << " relight_returned_count=" << returned_relight_count
+        << " relight_returned_bytes=" << returned_relight.bytes.requested
+        << " relight_outstanding_request_count=" << relight.retries + world.DeferredRelightRetries.Size() + returned_relight_count
         << " relight_outstanding_request_limit=" << UWorld::kAsyncRelightRequestLimit
         << " mesh_completed_count=" << mesh_storage.completed_count
         << " mesh_completed_slots_bytes=" << mesh_slot_bytes

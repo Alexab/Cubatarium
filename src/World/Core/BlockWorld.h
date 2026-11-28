@@ -35,6 +35,7 @@ struct RetainedRelightStorage
 
 class UBlockWorld
 {
+  friend class UWorld;
   friend struct WorldOwnedStorageInspector;
 public:
   // Known default scratch-world factory;does not cover arbitrary live worlds.
@@ -225,6 +226,11 @@ public:
       void *neighbor_drawable_ctx = nullptr) const;
 
 private:
+  std::shared_ptr<const RelightComputeResult> PrepareLightCalculation(
+      const RelightComputeResult &result,
+      const std::shared_ptr<const BlockDefinitionCatalog> &current_catalog);
+  int PublishLightCalculation(const RelightComputeResult &result,
+                              const std::shared_ptr<const RelightComputeResult> &context);
   bool StoredLightInputsStillMatch(
       const std::shared_ptr<const RelightComputeResult> &context,
       const std::shared_ptr<const BlockDefinitionCatalog> &catalog) const;

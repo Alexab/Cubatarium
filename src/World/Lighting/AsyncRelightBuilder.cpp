@@ -354,7 +354,7 @@ AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueWithSlot(
           capture_started.time_since_epoch()).count());
 
   const auto submit_started = std::chrono::steady_clock::now();
-  if (!Pool.TryEnqueue(
+  auto run =
       [this, registry = &registry,
        job_id, submit_epoch,
        work_slot = std::move(work_slot), audit_relight, captured_full_n,
@@ -421,7 +421,11 @@ AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueWithSlot(
             }
         }
         PublishResult(std::move(result));
-      }))
+      };
+  bool queued = false;
+  try { queued = Pool.TryEnqueue(std::move(run)); }
+  catch (const std::bad_alloc &) {} // Transfer the already registered request below.
+  if (!queued)
     ReturnUnsubmittedJob(job_id, submit_epoch);
   const auto submit_complete = std::chrono::steady_clock::now();
   timings.queue_submit_ms =

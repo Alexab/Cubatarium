@@ -5991,6 +5991,150 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         require(test.TryAbandonTerrainForWorldReplace(), "retire idle relight retry world");
       });
       if (flow_only) RunTerrainProbePhase([&] {
+        bool all_recovered = true;
+        for (const bool refuse_proof : {false, true})
+        {
+          auto owner = std::make_unique<UWorld>(nullptr, nullptr);
+          auto &test = *owner;
+          test.SetSpawnPoint({8, -40, 8});
+          test.ProceduralTemplate.MinHeight = -48;
+          test.ProceduralTemplate.MaxHeight = -17;
+          test.BlockWorld.SetVerticalProfile({-48, -17, -40});
+          test.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+          auto full = settings;
+          full.Lighting = LightingMode::Full;
+          test.SetRenderSettings(full);
+          const glm::ivec3 resident(0, -3, 0), air(0, -2, 0);
+          auto &manager = test.BlockWorld.GetChunkManager();
+          test.BlockWorld.SetBlock({8, -40, 8}, 8);
+          bool armed = false;
+          size_t refusals = 0;
+          test.BlockWorld.SetKnownOpenSkyAbsentQuery([&](glm::ivec3) {
+            if (armed && refuse_proof && manager.GetSectionLightField(air))
+            {
+              ++refusals;
+              throw std::bad_alloc{};
+            }
+            return true;
+          });
+          test.AsyncRelight = std::make_unique<UAsyncRelightBuilder>(1);
+          test.NextAsyncRelightJobId = 9820;
+          RelightJobSpec spec;
+          spec.job_id = test.NextAsyncRelightJobId;
+          spec.block_positions = {{8, -40, 8}};
+          spec.min_world_y = -48;
+          spec.max_world_y = -17;
+          spec.column_center_only = true;
+          spec.follows_terrain_column_lifetime = true;
+          spec.known_air_output_sections = {air};
+          spec.light_sample_output_sections = {air};
+          test.AsyncRelight->EnqueueJob(test.BlockWorld, spec, *test.BlockRegistry);
+          test.AsyncRelightColumnsInFlight[{0, 0}] = spec.job_id;
+          require(test.AsyncRelight->WaitIdleFor(std::chrono::seconds(5)) &&
+                      test.AsyncRelight->GetCompletedSize() == 1,
+                  "computed relight result reaches the actual ready ring");
+
+          const auto revision = manager.GetChunk(resident)->GetLightFieldRevision();
+          const auto allocator = manager.GetMetadataAllocationResource();
+          if (!refuse_proof)
+            allocator->SetBeforeAllocationFn([&](size_t) {
+              ++refusals;
+              throw std::bad_alloc{};
+            });
+          bool escaped = false;
+          armed = true;
+          int first_applied = -1;
+          try { first_applied = test.DrainAsyncRelightResults(1, false, false); }
+          catch (const std::bad_alloc &) { escaped = true; }
+          armed = false;
+          allocator->SetBeforeAllocationFn({});
+          const auto catalog = test.BlockRegistry->GetDefinitionsCatalogSnapshot();
+          const bool retained = test.HasPendingAsyncRelightWork();
+          const bool resident_untouched = manager.GetChunk(resident)->GetLightFieldRevision() == revision;
+          const bool unproved = !test.BlockWorld.HasCompleteLightSamplingCalculation(air, catalog);
+          const bool left_ring = test.AsyncRelight->GetCompletedSize() == 0;
+          const bool protected_column = test.IsAsyncRelightColumnInFlight({0, 0});
+          const auto &returned = test.ReturnedRelightResult;
+          const bool exact_returned = returned && returned->job_id == spec.job_id &&
+              returned->retry_spec.light_sample_output_sections == spec.light_sample_output_sections &&
+              returned->chunks.size() == 2 && !returned->read_set.empty();
+          StlSourceStorage retained_output;
+          if (returned) returned->AddOutputStorage(retained_output);
+          const glm::ivec3 later_air(2, -3, 0);
+          if (!refuse_proof)
+          {
+            auto later = spec;
+            later.job_id = ++test.NextAsyncRelightJobId;
+            later.block_positions = {{36, -40, 4}};
+            later.max_world_y = -33;
+            later.known_air_output_sections = {later_air};
+            later.light_sample_output_sections = {later_air};
+            test.AsyncRelight->EnqueueJob(test.BlockWorld, std::move(later), *test.BlockRegistry);
+            require(test.AsyncRelight->WaitIdleFor(std::chrono::seconds(5)) &&
+                        test.AsyncRelight->GetCompletedSize() == 1,
+                    "later result waits in the ring behind returned work");
+          }
+          const auto ids_before_retry = test.NextAsyncRelightJobId;
+          const int retried = test.DrainAsyncRelightResults(1, false, false);
+          const bool published = test.BlockWorld.HasCompleteLightSamplingCalculation(air, catalog) &&
+              test.BlockWorld.HasCompleteLightSamplingCalculation(resident, catalog);
+          const bool same_request = test.NextAsyncRelightJobId == ids_before_retry;
+          bool ordered = true;
+          if (!refuse_proof)
+          {
+            ordered = test.AsyncRelight->GetCompletedSize() == 1 &&
+                !test.BlockWorld.HasCompleteLightSamplingCalculation(later_air, catalog) &&
+                test.DrainAsyncRelightResults(1, false, false) == 1 &&
+                test.BlockWorld.HasCompleteLightSamplingCalculation(later_air, catalog);
+          }
+          const bool retired = !test.HasPendingAsyncRelightWork() && !test.IsAsyncRelightColumnInFlight({0, 0});
+          report["relight_apply_refusal"].push_back({{"proof", refuse_proof}, {"refusals", refusals},
+              {"escaped", escaped}, {"first_applied", first_applied}, {"left_ring", left_ring},
+              {"retained", retained}, {"resident_untouched", resident_untouched}, {"unproved", unproved},
+              {"protected_column", protected_column}, {"exact_returned", exact_returned},
+              {"returned_bytes", retained_output.bytes.requested}, {"ordered", ordered},
+              {"retried", retried}, {"published", published},
+              {"same_request", same_request}, {"retired", retired}});
+          all_recovered &= refusals == 1 && !escaped && first_applied == 0 && left_ring && retained &&
+              resident_untouched && unproved && protected_column && exact_returned &&
+              ordered && retried == 1 && published && same_request && retired;
+          if (refuse_proof)
+          {
+            const auto hold_ready = [&] {
+              spec.job_id = ++test.NextAsyncRelightJobId;
+              test.AsyncRelight->EnqueueJob(test.BlockWorld, spec, *test.BlockRegistry);
+              require(test.AsyncRelight->WaitIdleFor(std::chrono::seconds(5)) &&
+                          test.AsyncRelight->GetCompletedSize() == 1,
+                      "lifecycle result completes before the controlled refusal");
+              armed = true;
+              const int applied = test.DrainAsyncRelightResults(1, false, false);
+              armed = false;
+              return applied == 0 && returned && returned->job_id == spec.job_id;
+            };
+            const bool held_before_save = hold_ready();
+            test.QuiesceBackgroundWork(std::chrono::milliseconds(100));
+            const bool paused = test.DeferredRelightRetries.IsSuspended() && returned &&
+                returned->job_id == spec.job_id && test.DrainAsyncRelightResults(1, false, false) == 0;
+            test.ResumeAfterSessionSave();
+            const bool stale_recaptured = test.DrainAsyncRelightResults(1, false, false) == 0 &&
+                !returned && test.NextAsyncRelightJobId == spec.job_id + 1;
+            require(test.AsyncRelight->WaitIdleFor(std::chrono::seconds(5)), "resumed relight successor computes");
+            const bool resumed = test.DrainAsyncRelightResults(1, false, false) == 1 &&
+                test.BlockWorld.HasCompleteLightSamplingCalculation(air, catalog);
+            const bool held_before_replace = hold_ready();
+            const bool replaced = test.TryAbandonTerrainForWorldReplace() &&
+                !returned && !test.HasPendingAsyncRelightWork() && manager.GetSectionLightFieldCount() == 0;
+            report["relight_apply_refusal_lifecycle"] = {
+                {"held_before_save", held_before_save}, {"paused", paused}, {"stale_recaptured", stale_recaptured},
+                {"resumed", resumed}, {"held_before_replace", held_before_replace}, {"replaced", replaced}};
+            all_recovered &= held_before_save && paused && stale_recaptured && resumed && held_before_replace && replaced;
+          }
+          if (!refuse_proof)
+            require(test.TryAbandonTerrainForWorldReplace(), "retire the relight apply fixture world");
+        }
+        require(all_recovered, "a refused field or proof install retains the returned result for automatic apply");
+      });
+      if (flow_only) RunTerrainProbePhase([&] {
         auto owner = std::make_unique<UWorld>(nullptr, nullptr);
         auto &test = *owner;
         test.SetSpawnPoint({-24, -40, -40});

@@ -73,12 +73,13 @@ private:
   friend class UChunk;
   friend class UChunkManager;
   bool ReplaceComputedVolume(const SectionLightVolume &volume, bool sky,
-                             bool block)
+                             bool block, std::shared_ptr<SectionLightVolume> merged = {})
   {
     const uint8_t mask = (sky ? 0x0f : 0) | (block ? 0xf0 : 0);
     if (!mask)
       return false;
-    auto merged = std::make_shared<SectionLightVolume>();
+    if (!merged)
+      merged = std::make_shared<SectionLightVolume>();
     if (PaddedLight)
       *merged = *PaddedLight;
     bool sky_changed = sky && !(PaddedDomains & 1);

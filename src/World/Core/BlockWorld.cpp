@@ -73,9 +73,16 @@ int UBlockWorld::RecordLightCalculation(
     const RelightComputeResult &result,
     const std::shared_ptr<const BlockDefinitionCatalog> &current_catalog)
 {
+  return PublishLightCalculation(result, PrepareLightCalculation(result, current_catalog));
+}
+
+std::shared_ptr<const RelightComputeResult> UBlockWorld::PrepareLightCalculation(
+    const RelightComputeResult &result,
+    const std::shared_ptr<const BlockDefinitionCatalog> &current_catalog)
+{
   if (ValidateRelightInputs(result, *this, current_catalog) !=
       RelightInputValidation::Current)
-    return 0;
+    return {};
   if (!LightCalculationOwner)
     LightCalculationOwner = std::make_shared<const int>(0);
   // Retain provenance once per batch, never its output voxel arrays or retry
@@ -104,6 +111,15 @@ int UBlockWorld::RecordLightCalculation(
           result.input_lighting_configuration, result.input_catalog,
           result.include_skylight, result.include_block_light))
     context->content_certificate = result.content_certificate;
+  return context;
+}
+
+int UBlockWorld::PublishLightCalculation(
+    const RelightComputeResult &result,
+    const std::shared_ptr<const RelightComputeResult> &context)
+{
+  if (!context)
+    return 0;
   int recorded = 0;
   for (const auto &data : result.chunks)
   {
