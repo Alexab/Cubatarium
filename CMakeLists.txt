@@ -2652,6 +2652,10 @@ add_test(NAME mesh_boundary_repair_notice_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --mesh-boundary-and-repair)
 set_tests_properties(mesh_boundary_repair_notice_test PROPERTIES
     LABELS "integration;streaming;memory" TIMEOUT 90)
+add_test(NAME mesh_orphan_first_repair_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --orphan-first-repair)
+set_tests_properties(mesh_orphan_first_repair_test PROPERTIES
+    LABELS "integration;streaming;memory" TIMEOUT 60)
 add_test(NAME mesh_cpu_lifecycle_handoff_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --cpu-mesh-handoff)
 set_tests_properties(mesh_cpu_lifecycle_handoff_test PROPERTIES
@@ -2703,6 +2707,10 @@ if(NOT ANDROID AND NOT CUBATARIUM_GLES)
   add_test(NAME gpu_packed_boundary_notice_driver_test
       COMMAND $<TARGET_FILE:decor_mesh_integration_test> --packed-boundary-notice-driver)
   set_tests_properties(gpu_packed_boundary_notice_driver_test PROPERTIES
+      LABELS "gpu;integration;streaming;memory" SKIP_RETURN_CODE 77 TIMEOUT 90)
+  add_test(NAME gpu_packed_parked_repair_driver_test
+      COMMAND $<TARGET_FILE:decor_mesh_integration_test> --packed-parked-repair-driver)
+  set_tests_properties(gpu_packed_parked_repair_driver_test PROPERTIES
       LABELS "gpu;integration;streaming;memory" SKIP_RETURN_CODE 77 TIMEOUT 90)
   add_test(NAME cross_light_bindings_gles_driver_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --cross-light-gles-driver)

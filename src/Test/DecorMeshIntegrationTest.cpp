@@ -2217,10 +2217,11 @@ static void TestGpuPendingByteAdmission(
 
 static void TestGpuEnqueueQuotaLifetime(
     cutum::UBlockRegistry &registry,
-    const cutum::UBlockDefinitionStorage *definitions)
+    const cutum::UBlockDefinitionStorage *definitions,
+    const std::string_view repair_probe = {})
 {
   using namespace cutum;
-  for (int mode = 0; mode < 3; ++mode)
+  for (int mode = repair_probe.empty() ? 0 : 2; mode < 3; ++mode)
   {
   UBlockWorld world;
   world.SetFluidDefinitions(definitions);
@@ -2304,6 +2305,37 @@ static void TestGpuEnqueueQuotaLifetime(
   if (mode != 0)
   {
     // Real main tick promotes parked RAA; zero scheduling keeps this boundary observable.
+    if (!repair_probe.empty())
+    {
+      size_t refusals = 0;
+      bool threw = false;
+      {
+        const observation::Scope allocation(0);
+        try
+        {
+          cache.RebuildDirtyChunksWithStats(world, registry, 0, 0, false, 0);
+        }
+        catch (const std::bad_alloc &)
+        {
+          threw = true;
+        }
+        refusals = observation::Snapshot().refusals;
+      }
+      const bool pending = cache.IsRemeshAfterApplyPending(root);
+      const bool dirty = cache.IsChunkMeshDirty(root);
+      Expect(refusals > 0 && !dirty && cache.GetPublishCount(root) == predecessor &&
+                 cache.GetGpuMeshPipeline()->HasGpuMesh(root),
+             "refused repair keeps the previous real packed publication");
+      if (repair_probe == "--packed-parked-repair-baseline")
+      {
+        Expect(threw && !pending, "original sweep loses the parked packed repair");
+        std::cout << "packed_parked_repair_original threw=1 pending=0 dirty=0\n";
+        return;
+      }
+      Expect(!threw && pending && cache.GetChunkMeshRevision(root) == revision,
+             "refused repair does not consume the parked packed request");
+      std::cout << "packed_parked_repair refusals=" << refusals << " retained=1\n";
+    }
     cache.RebuildDirtyChunksWithStats(world, registry, 0, 0, false, 0);
     Expect(cache.IsChunkMeshDirty(root), "quota release exposes executable dirty successor");
     schedule();
@@ -7707,6 +7739,65 @@ static void TestGeometryLightAdmissionRefusal(
 
 enum class MeshPublicationProbe { None, Baseline, Recovery, Eviction };
 
+static size_t TestOrphanFirstMeshRepair(
+    cutum::UBlockRegistry &registry,
+    const cutum::UBlockDefinitionStorage *definitions, size_t prefix,
+    bool original = false, bool evict = false)
+{
+  using namespace cutum;
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  const glm::ivec3 coord(0);
+  world.SetBlock({8, 8, 8}, kStone);
+  UChunkMeshCache cache;
+  cache.SetRenderSettings(MakeFrustumMeshSettings());
+  cache.SetMeshRebuildFocus(coord, 4, 1);
+  cache.RebuildDirtyChunksWithStats(world, registry, 0, 0, false, 0);
+  cache.RequestRemeshAfterApply(coord);
+  const auto revision = cache.GetChunkMeshRevision(coord);
+  bool threw = false;
+  observation::Counts counts;
+  {
+    const observation::Scope allocation(prefix);
+    try
+    {
+      cache.RebuildDirtyChunksWithStats(world, registry, 0, 0, false, 0);
+    }
+    catch (const std::bad_alloc &)
+    {
+      threw = true;
+    }
+    counts = observation::Snapshot();
+  }
+  if (original)
+  {
+    Expect(threw && counts.refusals > 0 && !cache.IsRemeshAfterApplyPending(coord) &&
+               !cache.IsChunkMeshDirty(coord),
+           "original sweep loses the only first-mesh repair request");
+    std::cout << "orphan_first_mesh_repair_original threw=1 pending=0 dirty=0\n";
+    return counts.attempts;
+  }
+  Expect(!threw && cache.GetChunkMeshRevision(coord) == revision &&
+             (counts.refusals != 0) == (prefix != SIZE_MAX) &&
+             (cache.IsRemeshAfterApplyPending(coord) != cache.IsChunkMeshDirty(coord)),
+         "a single owner retains the first-mesh repair across backlog admission");
+  if (evict)
+  {
+    cache.RemoveChunk(coord);
+    world.GetChunkManager().RemoveChunk(coord);
+  }
+  cache.RebuildDirtyChunksWithStats(world, registry, 0, 0, false, 0);
+  Expect(!cache.IsRemeshAfterApplyPending(coord) &&
+             cache.IsChunkMeshDirty(coord) == !evict &&
+             cache.GetChunkMeshRevision(coord) == revision,
+         "ordinary tick transfers the repair unless its section is evicted");
+  if (prefix == SIZE_MAX)
+    std::cout << "orphan_first_mesh_repair prefixes=" << counts.attempts
+              << " peak=" << counts.peak << '\n';
+  return counts.attempts;
+}
+
 static size_t TestPublishedMeshRepairRefusal(
     cutum::UBlockRegistry &registry,
     const cutum::UBlockDefinitionStorage *definitions, size_t prefix, bool original = false)
@@ -12282,6 +12373,19 @@ int main(int argc, char **argv)
       TestPublishedMeshRepairRefusal(registry, definitions.get(), n);
     return 0;
   }
+  if (argc == 2 && std::string_view(argv[1]) == "--orphan-first-repair-baseline")
+  {
+    TestOrphanFirstMeshRepair(registry, definitions.get(), 0, true);
+    return 0;
+  }
+  if (argc == 2 && std::string_view(argv[1]) == "--orphan-first-repair")
+  {
+    const auto prefixes = TestOrphanFirstMeshRepair(registry, definitions.get(), SIZE_MAX);
+    for (size_t n = 0; n < prefixes; ++n)
+      TestOrphanFirstMeshRepair(registry, definitions.get(), n);
+    TestOrphanFirstMeshRepair(registry, definitions.get(), 0, false, true);
+    return 0;
+  }
   if (argc == 2 && std::string_view(argv[1]) == "--mesh-publication-notice-baseline")
   {
     TestReturnedMeshAdmissionRefusal(registry, definitions.get(), MeshPublicationProbe::Baseline);
@@ -12506,10 +12610,13 @@ int main(int argc, char **argv)
       argc == 2 && std::string_view(argv[1]) == "--packed-settings-handoff-driver";
   const bool packed_boundary_driver =
       argc == 2 && std::string_view(argv[1]) == "--packed-boundary-notice-driver";
+  const bool packed_parked_repair =
+      argc == 2 && (std::string_view(argv[1]) == "--packed-parked-repair-baseline" ||
+                    std::string_view(argv[1]) == "--packed-parked-repair-driver");
   const bool packed_publication_driver = packed_boundary_driver ||
       (argc == 2 && std::string_view(argv[1]) == "--packed-publication-notice-driver");
   const bool packed_lifecycle_driver = packed_settings_baseline || packed_settings_driver ||
-      packed_publication_driver ||
+      packed_publication_driver || packed_parked_repair ||
       (argc == 2 && std::string_view(argv[1]) == "--gpu-geometry-light-lifecycle-driver");
   const bool catalog_roots_driver=argc==3 && std::string(argv[1])=="--catalog-publication-roots-driver";
   const bool gpu_memory_driver = argc == 3 && std::string(argv[1]) == "--windows-gpu-memory";
@@ -12580,6 +12687,14 @@ int main(int argc, char **argv)
     }
     if (packed_lifecycle_driver)
     {
+      if (packed_parked_repair)
+      {
+        TestGpuEnqueueQuotaLifetime(registry, definitions.get(), argv[1]);
+        Expect(glGetError() == GL_NO_ERROR, "packed repair leaves no GL errors");
+        glfwDestroyWindow(window);
+        glfwTerminate();
+        return 0;
+      }
       if (packed_publication_driver)
       {
         for (const auto mode : {MeshPublicationProbe::Recovery, MeshPublicationProbe::Eviction})

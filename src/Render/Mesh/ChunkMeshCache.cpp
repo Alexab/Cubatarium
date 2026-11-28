@@ -11651,9 +11651,10 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
   // 123647).
   {
     constexpr int kOrphanRaaReconcile = 12;
+    int attempted = 0;
     int promoted = 0;
     for (auto it = RemeshAfterApply.begin();
-         it != RemeshAfterApply.end() && promoted < kOrphanRaaReconcile;)
+         it != RemeshAfterApply.end() && attempted < kOrphanRaaReconcile;)
     {
       const glm::ivec3 c = *it;
       const auto published = GreedyCache.find(c);
@@ -11669,36 +11670,41 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         ++it;
         continue;
       }
-      it = RemeshAfterApply.erase(it);
       // A rejected attempt may already have transferred the follow-up to Dirty.
       // Keep that one current owner; do not carry RAA through its next publish.
       if (Dirty.Contains(c))
+      {
+        it = RemeshAfterApply.erase(it);
         continue;
+      }
       // ColPipe P2: !Drawable → FirstMeshQ; FullyDark only if stale field;
       // lit remesh → RemeshQ. True-dark FullyDark drops RAA without Dirty.
-      if (!HasDrawableGreedyMesh(c))
+      try
       {
-        Dirty.MarkDirtyPriority(c);
-        ++RaaCommitMarkDirtyN;
-        ++promoted;
-      }
-      else if (ChunkHasFullyDarkFace(c))
-      {
-        if (ChunkHasStaleDarkFaces(c, world) &&
-            !ShouldSkipSecondaryFullyDarkDirty(true))
+        const bool needs_first_mesh = !HasDrawableGreedyMesh(c);
+        if (!needs_first_mesh && ChunkHasFullyDarkFace(c) &&
+            (!ChunkHasStaleDarkFaces(c, world) || ShouldSkipSecondaryFullyDarkDirty(true)))
         {
-          // RemeshQ — not Priority/FM (dual-Q + A10 RelightReplace).
-          Dirty.MarkDirty(c);
-          ++RaaCommitMarkDirtyN;
-          ++promoted;
+          it = RemeshAfterApply.erase(it);
+          continue;
         }
+        if (needs_first_mesh)
+          Dirty.MarkDirtyPriority(c);
+        else
+          Dirty.MarkDirty(c);
       }
-      else
+      catch (const std::bad_alloc &)
       {
-        Dirty.MarkDirty(c);
-        ++RaaCommitMarkDirtyN;
-        ++promoted;
+        // Dark-face classification and queue admission can allocate. Preserve
+        // the request until classification settles it or the queue owns it.
+        ++attempted;
+        ++it;
+        continue;
       }
+      ++attempted;
+      it = RemeshAfterApply.erase(it);
+      ++RaaCommitMarkDirtyN;
+      ++promoted;
     }
     if (promoted > 0)
     {
