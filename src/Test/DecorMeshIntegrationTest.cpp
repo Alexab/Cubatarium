@@ -1009,6 +1009,155 @@ TestOverflowRetryWithNoDirtyAdmission(cutum::UBlockRegistry &registry)
   Expect(!cache.HasPendingDirty(), "retry leaves no orphan demand");
 }
 
+static std::size_t TestMeshDirtyHandoff(cutum::UBlockRegistry &registry,
+                                        bool emerge, std::size_t refusal,
+                                        std::size_t handoff_requests = SIZE_MAX)
+{
+  using namespace cutum;
+  using namespace std::chrono_literals;
+  UBlockWorld world;
+  const glm::ivec3 coord(0, 0, 0);
+  world.SetBlock({1, 2, 3}, kStone);
+  UChunk &chunk = *world.GetChunkManager().GetChunk(coord);
+  for (int y = 0; y < CHUNK_SIZE; ++y)
+    for (int z = 0; z < CHUNK_SIZE; ++z)
+      for (int x = 0; x < CHUNK_SIZE; ++x)
+        chunk.SetLightLocal({x, y, z}, 15, 0);
+  UChunkMeshCache cache;
+  auto settings = MakeFrustumMeshSettings();
+  cache.SetRenderSettings(settings);
+  cache.RebuildAll(world, registry);
+  const auto old_vertices = cache.GetGreedyVertexCount();
+  Expect(old_vertices > 0, "retry handoff fixture publishes its predecessor");
+  settings.AsyncMeshing = true;
+  cache.SetRenderSettings(settings);
+  world.SetBlock({6, 2, 3}, kStone);
+  cache.MarkDirty(coord);
+  const auto revision = cache.GetChunkMeshRevision(coord);
+  UPipelineAdmission::Get().SetResultCap(0);
+  Expect(cache.RebuildDirtyChunksWithStats(world, registry, 0, 1).Scheduled == 1 &&
+             cache.WaitForAsyncMeshIdleFor(5s) && cache.GetMeshCompletedSize() == 0 &&
+             cache.GetDirtyCount() == 0 && cache.HasPendingAsyncMeshWork() &&
+             ChunkMeshCaptureAdmissionTestAccess::TracksSource(cache, coord, revision),
+         "real worker leaves one exact retry behind the visible predecessor");
+  UPipelineAdmission::Get().SetResultCap(128 * 1024 * 1024);
+  MeshWorkAdmission admission;
+  admission.dirty_admit_budget = 0;
+  cache.SetMeshWorkAdmission(admission);
+  const auto consume = [&] {
+    if (emerge)
+      cache.RebuildDirtyChunksWithStats(world, registry, 0, 0, false, 0);
+    else
+      cache.DrainAsyncMeshResults(world, registry, 0);
+  };
+  std::optional<observation::Scope> allocation;
+  cache.SetChunkResidentFn([&](glm::ivec3 queried) {
+    if (queried == coord && !allocation && cache.GetDirtyCount() == 0 &&
+        ChunkMeshCaptureAdmissionTestAccess::TracksSource(cache, coord, revision))
+      allocation.emplace(refusal);
+    return true;
+  });
+  bool threw = false;
+  try { consume(); }
+  catch (const std::bad_alloc &) { threw = true; }
+  const auto measured = observation::Snapshot();
+  const bool armed = allocation.has_value();
+  allocation.reset();
+  cache.SetChunkResidentFn({});
+  const bool failed = refusal != SIZE_MAX;
+  const bool handoff_failed = failed && refusal < handoff_requests;
+  const bool pending = cache.HasPendingAsyncMeshWork();
+  const bool source = ChunkMeshCaptureAdmissionTestAccess::TracksSource(cache, coord, revision);
+  std::cout << "mesh_dirty_handoff emerge=" << emerge << " failed=" << failed
+            << " armed=" << armed << " attempts=" << measured.attempts
+            << " refusals=" << measured.refusals << " threw=" << threw
+            << " retry=" << pending << " source=" << source
+            << " dirty=" << cache.GetDirtyCount() << std::endl;
+  Expect(armed && !threw && (measured.refusals != 0) == failed &&
+             pending == handoff_failed && source == handoff_failed &&
+             cache.GetDirtyCount() == (handoff_failed ? 0u : 1u) &&
+             cache.GetChunkMeshRevision(coord) == revision && cache.GetGreedyVertexCount() == old_vertices,
+         "allocation refusal preserves the retry and source revision until the Dirty ticket exists");
+  if (handoff_failed)
+    consume();
+  Expect(cache.GetDirtyCount() == 1 && !cache.HasPendingAsyncMeshWork(),
+         "retry admission commits exactly one Dirty ticket");
+  for (int tick = 0; tick < 12; ++tick)
+  {
+    cache.RebuildDirtyChunksWithStats(world, registry, 8, 8);
+    Expect(cache.WaitForAsyncMeshIdleFor(5s), "retry handoff successor reaches idle");
+  }
+  Expect(cache.GetGreedyVertexCount() > old_vertices && !cache.HasPendingDirty(),
+         "retry handoff publishes the current mesh and releases its ticket");
+  std::cout << "mesh_dirty_handoff_successor emerge=" << emerge << " failed=" << failed << " PASS\n";
+  return measured.attempts;
+}
+
+static void TestDirtyLaneAllocationRefusal()
+{
+  using namespace cutum;
+  const glm::ivec3 coord(-2, -3, -4), neighbor(-2, -2, -4);
+  for (const int transition : {0, 1, 2, 3})
+  {
+    const bool priority_lane = transition == 0 || transition == 2;
+    const bool had_ticket = transition >= 2;
+    const bool had_ray_remesh = transition == 1 || transition == 2;
+    std::size_t failures = 0;
+    for (; failures < 16; ++failures)
+    {
+      UChunkDirtySet dirty;
+      dirty.MarkDirty(neighbor);
+      if (transition == 2)
+        dirty.MarkDirty(coord);
+      if (transition == 3)
+      {
+        dirty.MarkDirtyPriority(coord);
+        Expect(dirty.PrioritizeScreenRayFirstMesh(coord), "pin existing first mesh for demotion");
+      }
+      if (had_ray_remesh)
+        Expect(dirty.PrioritizeScreenRayRemesh(coord), "pin existing or deferred remesh");
+      dirty.AdvanceScheduleFrame();
+      dirty.AdvanceScheduleFrame();
+      const auto enter = [&] {
+        if (priority_lane)
+          dirty.MarkDirtyPriority(coord);
+        else
+          dirty.MarkDirty(coord, transition == 3);
+      };
+      bool refused = false;
+      {
+        observation::Scope allocation(failures);
+        try { enter(); }
+        catch (const std::bad_alloc &) { refused = true; }
+      }
+      if (refused)
+      {
+        Expect(dirty.GetCount() == (had_ticket ? 2u : 1u) &&
+                   dirty.Contains(coord) == had_ticket &&
+                   dirty.IsFirstMesh(coord) == (transition == 3) &&
+                   dirty.IsScreenRayFirstMesh(coord) == (transition == 3) &&
+                   dirty.IsScreenRayRemesh(coord) == had_ray_remesh &&
+                   dirty.GetEnqueueAgeFrames(coord) == (had_ticket ? 2u : 0u) &&
+                   dirty.CountWithinHorizontalRadius(coord, 0) == (had_ticket ? 2 : 1),
+               "failed dirty lane insert preserves age, column count and repair pins");
+        enter();
+      }
+      Expect(dirty.GetCount() == 2 && dirty.Contains(coord) && dirty.Contains(neighbor) &&
+                 dirty.IsFirstMesh(coord) == priority_lane &&
+                 dirty.CountWithinHorizontalRadius(coord, 0) == 2 &&
+                 dirty.IsScreenRayRemesh(coord) == (transition == 1) &&
+                 !dirty.IsScreenRayFirstMesh(coord) &&
+                 dirty.GetEnqueueAgeFrames(coord) == (transition == 2 ? 2u : 0u),
+             "retry commits the exact lane and age once");
+      if (!refused)
+        break;
+    }
+    Expect(failures > 0 && failures < 16, "observe each dirty lane allocation prefix");
+    std::cout << "dirty_lane_allocation transition=" << transition << " refusals=" << failures
+              << " exact=1 PASS\n";
+  }
+}
+
 static void
 TestNoSurfaceGeometryProof(cutum::UBlockRegistry &registry,
                            const cutum::UBlockDefinitionStorage *definitions)
@@ -5362,6 +5511,7 @@ static void TestMeshSameKeySupersession(
   // Repeated actual capacity loss must retain one coordinate obligation,
   // rather than one notification per historical job. Do not drain retries
   // between rounds; each successor is a new real physical mesh submission.
+  std::optional<UAsyncMeshBuilder::OverflowRetry> first_retry;
   for(int round=0;round<8;++round) {
     Expect(submit(victim,1000+round*2) && builder.WaitIdleFor(std::chrono::seconds(5)) &&
                submit(kept,1001+round*2) && builder.WaitIdleFor(std::chrono::seconds(5)),
@@ -5369,6 +5519,17 @@ static void TestMeshSameKeySupersession(
     auto newest=builder.DrainCompleted(1);
     Expect(newest.size()==1 && newest[0].coord==kept,
            "repeated overflow preserves current distinct owner");
+    const auto retry = builder.SnapshotOverflowRetries();
+    Expect(retry.size() == 1 && retry.front().coord == victim,
+           "each overflow has one exact coordinate and job receipt");
+    if (!first_retry)
+      first_retry = retry.front();
+    else
+    {
+      builder.AcknowledgeOverflowRetry(*first_retry);
+      Expect(!builder.OwnsOverflowRetry(*first_retry) && builder.OwnsOverflowRetry(retry.front()),
+             "acknowledging a predecessor leaves the newer same-key retry owned");
+    }
   }
   const auto coalesced=builder.TakeOverflowCoords();
   Expect(coalesced.size()==1 && coalesced[0]==victim && builder.TakeOverflowCoords().empty(),
@@ -9378,6 +9539,23 @@ int main(int argc, char **argv)
       for (std::size_t i = 0; i < attempts; ++i)
         TestMeshWorkerOverflow(registry, definitions.get(), i, bounded, true);
     }
+    return 0;
+  }
+  if (argc == 3 && std::string_view(argv[1]) == "--mesh-dirty-handoff-one")
+  {
+    TestMeshDirtyHandoff(registry, false, std::stoull(argv[2]));
+    return 0;
+  }
+  if (argc == 2 && std::string_view(argv[1]) == "--mesh-dirty-handoff")
+  {
+    TestDirtyLaneAllocationRefusal();
+    const auto handoff_requests = TestMeshDirtyHandoff(registry, false, SIZE_MAX);
+    for (std::size_t i = 0; i < handoff_requests; ++i)
+      TestMeshDirtyHandoff(registry, false, i);
+    const auto emerge_requests = TestMeshDirtyHandoff(registry, true, SIZE_MAX);
+    Expect(emerge_requests > handoff_requests, "emerge observes the post-handoff revisit sample");
+    for (std::size_t i = 0; i < emerge_requests; ++i)
+      TestMeshDirtyHandoff(registry, true, i, handoff_requests);
     return 0;
   }
 

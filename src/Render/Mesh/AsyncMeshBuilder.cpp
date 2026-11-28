@@ -479,6 +479,12 @@ bool UAsyncMeshBuilder::IsInFlight(glm::ivec3 coord) const
   return owner != TrackedJobs.end() && !owner->second.overflow_retry;
 }
 
+bool UAsyncMeshBuilder::OwnsJobOrOverflowRetry(glm::ivec3 coord) const
+{
+  std::lock_guard<std::mutex> lock(InFlightMutex);
+  return TrackedJobs.count(coord) != 0;
+}
+
 int UAsyncMeshBuilder::GetInFlightCount() const
 {
   int tracked = 0;
@@ -716,6 +722,44 @@ void UAsyncMeshBuilder::CancelPendingOutsideHorizontalRadius(glm::ivec3 focus,
   });
 }
 
+std::vector<UAsyncMeshBuilder::OverflowRetry> UAsyncMeshBuilder::SnapshotOverflowRetries() const
+{
+  std::lock_guard<std::mutex> lock(InFlightMutex);
+  if (OverflowRetryCount == 0)
+    return {};
+  std::vector<OverflowRetry> retries;
+  try
+  {
+    retries.reserve(OverflowRetryCount);
+  }
+  catch (const std::bad_alloc &)
+  {
+    return {};
+  }
+  for (const auto &entry : TrackedJobs)
+    if (entry.second.overflow_retry)
+      retries.push_back({entry.first, entry.second.id});
+  return retries;
+}
+
+bool UAsyncMeshBuilder::OwnsOverflowRetry(const OverflowRetry &retry) const
+{
+  std::lock_guard<std::mutex> lock(InFlightMutex);
+  const auto owner = TrackedJobs.find(retry.coord);
+  return owner != TrackedJobs.end() && owner->second.overflow_retry && owner->second.id == retry.job_id;
+}
+
+void UAsyncMeshBuilder::AcknowledgeOverflowRetry(const OverflowRetry &retry)
+{
+  std::lock_guard<std::mutex> lock(InFlightMutex);
+  const auto owner = TrackedJobs.find(retry.coord);
+  if (owner != TrackedJobs.end() && owner->second.overflow_retry && owner->second.id == retry.job_id)
+  {
+    TrackedJobs.erase(owner);
+    --OverflowRetryCount;
+  }
+}
+
 std::vector<glm::ivec3> UAsyncMeshBuilder::TakeOverflowCoords()
 {
   std::lock_guard<std::mutex> lock(InFlightMutex);
@@ -747,9 +791,18 @@ std::vector<glm::ivec3> UAsyncMeshBuilder::TakeOverflowCoords()
 std::vector<glm::ivec3> UAsyncMeshBuilder::TakeDiscardedCoords()
 {
   std::lock_guard<std::mutex> dlock(DiscardedMutex);
-  std::vector<glm::ivec3> out(DiscardedCoords.begin(), DiscardedCoords.end());
-  decltype(DiscardedCoords){&DiscardedMemory}.swap(DiscardedCoords);
-  return out;
+  if (DiscardedCoords.empty())
+    return {};
+  try
+  {
+    std::vector<glm::ivec3> out(DiscardedCoords.begin(), DiscardedCoords.end());
+    decltype(DiscardedCoords){&DiscardedMemory}.swap(DiscardedCoords);
+    return out;
+  }
+  catch (const std::bad_alloc &)
+  {
+    return {};
+  }
 }
 
 UAsyncMeshBuilder::RetryStorageSnapshot UAsyncMeshBuilder::GetRetryStorageSnapshot() const

@@ -241,76 +241,105 @@ int UChunkDirtySet::CountWithinHorizontalRadius(glm::ivec3 center_chunk,
   return count;
 }
 
-void UChunkDirtySet::MarkDirty(glm::ivec3 coord)
+void UChunkDirtySet::MarkDirty(glm::ivec3 coord, bool demote_first_mesh)
 {
-  // Already FirstMesh debt — do not demote.
-  if (FirstMeshSet.count(coord) > 0)
-  {
-    return;
-  }
-  if (!RemeshSet.insert(coord).second)
+  const bool was_first_mesh = FirstMeshSet.count(coord) != 0;
+  if ((was_first_mesh && !demote_first_mesh) || RemeshSet.count(coord))
   {
     return;
   }
   const bool screen_ray_priority =
-      DeferredScreenRayRemeshSet.erase(coord) > 0;
-  const bool priority =
-      DeferredPriorityRemeshSet.erase(coord) > 0 || screen_ray_priority;
-  if (priority)
+      !was_first_mesh && DeferredScreenRayRemeshSet.count(coord) != 0;
+  const bool priority = !was_first_mesh &&
+      (DeferredPriorityRemeshSet.count(coord) != 0 || screen_ray_priority);
+  auto position = RemeshQ.end();
+  if (screen_ray_priority)
   {
-    PriorityRemeshSet.insert(coord);
-    if (screen_ray_priority)
-    {
-      ScreenRayRemeshSet.insert(coord);
-      const auto screen_ray_end = std::find_if(
-          RemeshQ.begin(), RemeshQ.end(), [&](glm::ivec3 queued)
-          { return ScreenRayRemeshSet.count(queued) == 0; });
-      RemeshQ.insert(screen_ray_end, coord);
-    }
-    else
-    {
-      const auto priority_end = std::find_if(
-          RemeshQ.begin(), RemeshQ.end(), [&](glm::ivec3 queued)
-          { return PriorityRemeshSet.count(queued) == 0; });
-      RemeshQ.insert(priority_end, coord);
-    }
+    position = std::find_if(RemeshQ.begin(), RemeshQ.end(), [&](glm::ivec3 queued)
+                           { return ScreenRayRemeshSet.count(queued) == 0; });
   }
-  else
+  else if (priority)
   {
-    RemeshQ.push_back(coord);
+    position = std::find_if(RemeshQ.begin(), RemeshQ.end(), [&](glm::ivec3 queued)
+                           { return PriorityRemeshSet.count(queued) == 0; });
   }
-  EnqueueFrameByCoord.emplace(coord, ScheduleFrame);
-  NoteColumnAdd(coord);
+  const auto queued = RemeshQ.insert(position, coord);
+  bool membership_added = false;
+  bool priority_added = false;
+  bool screen_ray_added = false;
+  bool age_added = false;
+  auto age = EnqueueFrameByCoord.end();
+  try
+  {
+    membership_added = RemeshSet.insert(coord).second;
+    priority_added = priority && PriorityRemeshSet.insert(coord).second;
+    screen_ray_added = screen_ray_priority && ScreenRayRemeshSet.insert(coord).second;
+    const auto entry = EnqueueFrameByCoord.try_emplace(coord, ScheduleFrame);
+    age = entry.first;
+    age_added = entry.second;
+    if (!was_first_mesh)
+      NoteColumnAdd(coord);
+  }
+  catch (...)
+  {
+    if (age_added) EnqueueFrameByCoord.erase(age);
+    if (screen_ray_added) ScreenRayRemeshSet.erase(coord);
+    if (priority_added) PriorityRemeshSet.erase(coord);
+    if (membership_added) RemeshSet.erase(coord);
+    RemeshQ.erase(queued);
+    throw;
+  }
+  if (was_first_mesh)
+  {
+    FirstMeshSet.erase(coord);
+    ScreenRayFirstMeshSet.erase(coord);
+    FirstMeshQ.erase(std::remove(FirstMeshQ.begin(), FirstMeshQ.end(), coord), FirstMeshQ.end());
+    age->second = ScheduleFrame;
+  }
+  DeferredPriorityRemeshSet.erase(coord);
+  DeferredScreenRayRemeshSet.erase(coord);
   InvalidateUnified();
 }
 
 void UChunkDirtySet::MarkDirtyPriority(glm::ivec3 coord)
 {
+  const bool was_remesh = RemeshSet.count(coord) != 0;
+  if (FirstMeshSet.count(coord))
+  {
+    const auto queued = std::find(FirstMeshQ.begin(), FirstMeshQ.end(), coord);
+    if (queued != FirstMeshQ.end())
+      std::rotate(FirstMeshQ.begin(), queued, std::next(queued));
+  }
+  else
+  {
+    FirstMeshQ.insert(FirstMeshQ.begin(), coord);
+    bool membership_added = false;
+    bool age_added = false;
+    try
+    {
+      membership_added = FirstMeshSet.insert(coord).second;
+      age_added = EnqueueFrameByCoord.try_emplace(coord, ScheduleFrame).second;
+      if (!was_remesh)
+        NoteColumnAdd(coord);
+    }
+    catch (...)
+    {
+      if (age_added) EnqueueFrameByCoord.erase(coord);
+      if (membership_added) FirstMeshSet.erase(coord);
+      FirstMeshQ.erase(FirstMeshQ.begin());
+      throw;
+    }
+  }
   DeferredPriorityRemeshSet.erase(coord);
   DeferredScreenRayRemeshSet.erase(coord);
-  const bool was_remesh = RemeshSet.erase(coord) > 0;
   PriorityRemeshSet.erase(coord);
   ScreenRayRemeshSet.erase(coord);
   if (was_remesh)
   {
+    RemeshSet.erase(coord);
     RemeshQ.erase(std::remove(RemeshQ.begin(), RemeshQ.end(), coord),
                   RemeshQ.end());
   }
-  if (FirstMeshSet.count(coord) > 0)
-  {
-    FirstMeshQ.erase(std::remove(FirstMeshQ.begin(), FirstMeshQ.end(), coord),
-                     FirstMeshQ.end());
-  }
-  else
-  {
-    FirstMeshSet.insert(coord);
-    if (!was_remesh)
-    {
-      NoteColumnAdd(coord);
-    }
-  }
-  EnqueueFrameByCoord.emplace(coord, ScheduleFrame);
-  FirstMeshQ.insert(FirstMeshQ.begin(), coord);
   InvalidateUnified();
 }
 

@@ -50,6 +50,7 @@
 #include <fstream>
 #include <glm/gtc/matrix_transform.hpp>
 #include <limits>
+#include <new>
 #include <sstream>
 #include <string>
 #include <tuple>
@@ -4026,7 +4027,8 @@ void UChunkMeshCache::RequeueDirtyPriority(glm::ivec3 chunkCoord,
 
 void UChunkMeshCache::MarkDirtyPriorityImpl(glm::ivec3 chunkCoord,
                                             MeshRevisionBumpReason reason,
-                                            bool bump_revision)
+                                            bool bump_revision,
+                                            bool orphaned_retry)
 {
   // A completed result is a live owner even after the worker releases it.
   // Revalidate actual input identities in the bounded queue instead of
@@ -4106,10 +4108,10 @@ void UChunkMeshCache::MarkDirtyPriorityImpl(glm::ivec3 chunkCoord,
   if (ShouldForceEnterHoleDirty(EnterLitQuiesce, EnterGpuQuiesceDrain) &&
       SoftDeferHeld.count(chunkCoord) > 0 && !HasDrawableGreedyMesh(chunkCoord))
   {
-    SoftDeferHeld.erase(chunkCoord);
-    RemeshAfterApply.erase(chunkCoord);
     const bool existed = Dirty.Contains(chunkCoord);
     Dirty.MarkDirtyPriority(chunkCoord);
+    SoftDeferHeld.erase(chunkCoord);
+    RemeshAfterApply.erase(chunkCoord);
     if (bump_revision && !existed)
     {
       BumpChunkMeshRevision(chunkCoord,
@@ -4127,9 +4129,9 @@ void UChunkMeshCache::MarkDirtyPriorityImpl(glm::ivec3 chunkCoord,
       !HasDrawableGreedyMesh(chunkCoord) &&
       SoftDeferHeld.count(chunkCoord) == 0)
   {
-    RemeshAfterApply.erase(chunkCoord);
     const bool existed = Dirty.Contains(chunkCoord);
     Dirty.MarkDirtyPriority(chunkCoord);
+    RemeshAfterApply.erase(chunkCoord);
     if (bump_revision && !existed)
     {
       BumpChunkMeshRevision(chunkCoord,
@@ -4140,7 +4142,7 @@ void UChunkMeshCache::MarkDirtyPriorityImpl(glm::ivec3 chunkCoord,
     CrossBatchesDirty = true;
     return;
   }
-  if (ScheduledThisFrame_.count(chunkCoord) > 0 &&
+  if (!orphaned_retry && ScheduledThisFrame_.count(chunkCoord) > 0 &&
       (HasInflightMeshBuild(chunkCoord) || HasCpuMeshBuildInFlight(chunkCoord) ||
        IsPendingGpuApply(chunkCoord) || IsGpuExtractInFlight(chunkCoord)))
   {
@@ -4149,7 +4151,7 @@ void UChunkMeshCache::MarkDirtyPriorityImpl(glm::ivec3 chunkCoord,
   }
   // FZ2.4-P0c / FZ2.7-P3: in-flight coalesce remesh; FirstMesh holes never
   // skip.
-  if (ActiveMeshSourceRevision.count(chunkCoord) > 0 && AsyncBuilder &&
+  if (!orphaned_retry && ActiveMeshSourceRevision.count(chunkCoord) > 0 && AsyncBuilder &&
       AsyncBuilder->IsInFlight(chunkCoord))
   {
     int horiz = 999;
@@ -4167,14 +4169,15 @@ void UChunkMeshCache::MarkDirtyPriorityImpl(glm::ivec3 chunkCoord,
     }
   }
   const bool was_soft_held = SoftDeferHeld.count(chunkCoord) > 0;
-  SoftDeferHeld.erase(chunkCoord);
+  if (!orphaned_retry)
+    SoftDeferHeld.erase(chunkCoord);
   int miss_horiz = 999;
   if (MeshFocusValid)
   {
     miss_horiz = std::max(std::abs(chunkCoord.x - MeshFocusGroundChunk.x),
                           std::abs(chunkCoord.z - MeshFocusGroundChunk.z));
   }
-  if (ActiveMeshSourceRevision.find(chunkCoord) !=
+  if (!orphaned_retry && ActiveMeshSourceRevision.find(chunkCoord) !=
       ActiveMeshSourceRevision.end())
   {
     // Hole (!Drawable): Active+RemeshAfterApply-only left miss sticky after
@@ -4265,11 +4268,7 @@ void UChunkMeshCache::MarkDirtyPriorityImpl(glm::ivec3 chunkCoord,
       if (ChunkHasFullyDarkFace(chunkCoord) && !EnterLitQuiesce)
       {
         const bool existed_dark = Dirty.Contains(chunkCoord);
-        if (Dirty.IsFirstMesh(chunkCoord))
-        {
-          Dirty.Erase(chunkCoord);
-        }
-        Dirty.MarkDirty(chunkCoord);
+        Dirty.MarkDirty(chunkCoord, /*demote_first_mesh=*/true);
         if (bump_revision && !existed_dark)
         {
           BumpChunkMeshRevision(
@@ -4305,12 +4304,10 @@ void UChunkMeshCache::MarkDirtyPriorityImpl(glm::ivec3 chunkCoord,
   }
   else
   {
-    if (Dirty.IsFirstMesh(chunkCoord))
-    {
-      Dirty.Erase(chunkCoord);
-    }
-    Dirty.MarkDirty(chunkCoord);
+    Dirty.MarkDirty(chunkCoord, /*demote_first_mesh=*/true);
   }
+  if (orphaned_retry)
+    SoftDeferHeld.erase(chunkCoord);
   if (bump_revision && !existed)
   {
     BumpChunkMeshRevision(chunkCoord, reason);
@@ -10371,7 +10368,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
        it != ActiveMeshSourceRevision.end();)
   {
     const glm::ivec3 coord = it->first;
-    if ((AsyncBuilder && AsyncBuilder->IsInFlight(coord)) ||
+    if ((AsyncBuilder && AsyncBuilder->OwnsJobOrOverflowRetry(coord)) ||
         IsPendingGpuApply(coord) || GpuExtractInFlight.count(coord) != 0 ||
         HasPendingCaptureWork(coord) || GeometryAwaitingLight_.count(coord))
     {
@@ -10418,7 +10415,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
     {
       const glm::ivec3 c = *it;
       const bool owned = IsPendingGpuApply(c) ||
-                         (AsyncBuilder && AsyncBuilder->IsInFlight(c)) ||
+                         (AsyncBuilder && AsyncBuilder->OwnsJobOrOverflowRetry(c)) ||
                          ActiveMeshSourceRevision.count(c) > 0;
       if (owned)
       {
@@ -10918,26 +10915,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         }
       }
     }
-    for (const glm::ivec3 &coord : AsyncBuilder->TakeOverflowCoords())
-    {
-      // The current CPU attempt covers this coordinate and owns its own retry.
-      // An older receipt is not evidence of another input mutation.
-      if (AsyncBuilder->IsInFlight(coord))
-        continue;
-      // This is already admitted demand, not a new edit. An exhausted ingress
-      // quota must not lose a replacement just because the old mesh is lit.
-      // Drop only orphan ownership; a newer CPU/GPU job still owns its result.
-      if (!AsyncBuilder->IsInFlight(coord) && !IsPendingGpuApply(coord) &&
-          GpuExtractInFlight.count(coord) == 0)
-      {
-        ActiveMeshSourceRevision.erase(coord);
-        RemeshAfterApply.erase(coord);
-        ScheduledThisFrame_.erase(coord);
-        RequeueDirtyPriority(coord, MeshRevisionBumpReason::PriorityWorldCoreRepair);
-      }
-      else
-        MarkDirtyPriority(coord);
-    }
+    ConsumeMeshOverflowRetries(world);
     for (const glm::ivec3 &coord : AsyncBuilder->TakeDiscardedCoords())
     {
       // Phase 5.7.1 / 5.7R2: orphan + FullyDark + aged SoftDeferHeld requeue.
@@ -12920,16 +12898,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         std::chrono::duration<double, std::milli>(
             std::chrono::high_resolution_clock::now() - dirty_tick_t0)
             .count();
-    PrevDirtyForRevisit.clear();
-    constexpr size_t kRevisitCap = 512;
-    for (const glm::ivec3 &coord : Dirty)
-    {
-      if (PrevDirtyForRevisit.size() >= kRevisitCap)
-      {
-        break;
-      }
-      PrevDirtyForRevisit.insert(coord);
-    }
+    CaptureDirtyRevisitSnapshot();
     LastMeshCaptureStoreHitN += CaptureStore.LastStoreHitN();
     LastMeshCaptureStoreMissN += CaptureStore.LastStoreMissN();
     CaptureStore.ResetStoreHitCounters();
@@ -13288,17 +13257,28 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       std::chrono::duration<double, std::milli>(
           std::chrono::high_resolution_clock::now() - dirty_tick_t0)
           .count();
-  PrevDirtyForRevisit.clear();
-  constexpr size_t kRevisitCapSync = 512;
-  for (const glm::ivec3 &coord : Dirty)
-  {
-    if (PrevDirtyForRevisit.size() >= kRevisitCapSync)
-    {
-      break;
-    }
-    PrevDirtyForRevisit.insert(coord);
-  }
+  CaptureDirtyRevisitSnapshot();
   return stats;
+}
+
+void UChunkMeshCache::CaptureDirtyRevisitSnapshot()
+{
+  PrevDirtyForRevisit.clear();
+  constexpr size_t kRevisitCap = 512;
+  try
+  {
+    for (const glm::ivec3 &coord : Dirty)
+    {
+      if (PrevDirtyForRevisit.size() >= kRevisitCap)
+        break;
+      PrevDirtyForRevisit.insert(coord);
+    }
+  }
+  catch (const std::bad_alloc &)
+  {
+    // Revisit statistics are optional. Discard an incomplete sample.
+    PrevDirtyForRevisit.clear();
+  }
 }
 
 int UChunkMeshCache::GetAsyncInFlightCount() const
@@ -13363,6 +13343,46 @@ uint64_t UChunkMeshCache::GetMeshDiscardedLateJobMismatchCount() const
   return AsyncBuilder->GetDiscardedLateJobMismatchCount();
 }
 
+void UChunkMeshCache::ConsumeMeshOverflowRetries(const UBlockWorld &world)
+{
+  for (const auto &retry : AsyncBuilder->SnapshotOverflowRetries())
+  {
+    if (!AsyncBuilder->OwnsOverflowRetry(retry))
+      continue;
+    const auto coord = retry.coord;
+    try
+    {
+      if (!IsPendingGpuApply(coord) && GpuExtractInFlight.count(coord) == 0)
+      {
+        // Keep orphan metadata until the existing request is restored. The
+        // recovery path skips same-frame admission and active-job coalescing.
+        MarkDirtyPriorityImpl(coord, MeshRevisionBumpReason::PriorityWorldCoreRepair,
+                             /*bump_revision=*/false, /*orphaned_retry=*/true);
+        if (ActiveMeshSourceRevision.count(coord) && world.GetChunkManager().HasChunk(coord))
+        {
+          auto &demand = GetRenderDemandStore();
+          const auto *record = demand.Find(coord);
+          if (record && record->world_epoch == CaptureStore.WorldEpoch() &&
+              record->incarnation == ChunkIncarnationAt(world, coord))
+            demand.NoteInstallResult(coord, InstallResult::RejectedRetryable, 0, 0,
+                                     DemandActiveAttemptId(demand, coord));
+        }
+        ActiveMeshSourceRevision.erase(coord);
+        RemeshAfterApply.erase(coord);
+        ScheduledThisFrame_.erase(coord);
+      }
+      else
+        MarkDirtyPriority(coord);
+    }
+    catch (const std::bad_alloc &)
+    {
+      // This retry and later entries retain their original owner and job ID.
+      break;
+    }
+    AsyncBuilder->AcknowledgeOverflowRetry(retry);
+  }
+}
+
 void UChunkMeshCache::DrainAsyncMeshResults(UBlockWorld &world,
                                             UBlockRegistry &registry,
                                             int max_per_frame)
@@ -13372,27 +13392,7 @@ void UChunkMeshCache::DrainAsyncMeshResults(UBlockWorld &world,
   {
     return;
   }
-  for (const glm::ivec3 &coord : AsyncBuilder->TakeOverflowCoords())
-  {
-    if (AsyncBuilder->IsInFlight(coord))
-      continue;
-    // The dropped completed job no longer owns this coordinate. Preserve a
-    // newer CPU/GPU owner, but retire orphan tracking before MarkDirtyPriority
-    // can mistake it for active work and park the retry in RemeshAfterApply.
-    if (!AsyncBuilder->IsInFlight(coord) && !IsPendingGpuApply(coord) &&
-        GpuExtractInFlight.count(coord) == 0)
-    {
-      ActiveMeshSourceRevision.erase(coord);
-      RemeshAfterApply.erase(coord);
-      // The failed attempt consumed the same-frame scheduling marker. Restore
-      // its existing request, without dropping it as duplicate ingress or
-      // advancing the geometry revision for an unchanged input.
-      ScheduledThisFrame_.erase(coord);
-      RequeueDirtyPriority(coord, MeshRevisionBumpReason::PriorityWorldCoreRepair);
-    }
-    else
-      MarkDirtyPriority(coord);
-  }
+  ConsumeMeshOverflowRetries(world);
   for (const glm::ivec3 &coord : AsyncBuilder->TakeDiscardedCoords())
   {
     // Phase 5.7.1 / 5.7R2: same gate as emerge TakeDiscarded.

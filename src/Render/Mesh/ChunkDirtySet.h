@@ -18,7 +18,7 @@ namespace cutum
 class UChunkDirtySet
 {
 public:
-  void MarkDirty(glm::ivec3 coord);
+  void MarkDirty(glm::ivec3 coord, bool demote_first_mesh = false);
   void MarkDirtyPriority(glm::ivec3 coord);
   /// Keep a visible repair ahead of generic remesh work, including when its
   /// current build owns the chunk and the follow-up Dirty ticket is deferred.

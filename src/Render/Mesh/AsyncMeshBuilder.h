@@ -106,6 +106,7 @@ public:
   template<class Inspector> void InspectCompletedCatalogRoots(Inspector &out) const
   {Completed.InspectValues([&](const auto &result){out.MeshResult(result);});}
   bool IsInFlight(glm::ivec3 coord) const;
+  bool OwnsJobOrOverflowRetry(glm::ivec3 coord) const;
   int GetInFlightCount() const;
   int GetWorkerCount() const { return WorkerCount; }
   template<class Inspector> void InspectJobPools(Inspector &out) const
@@ -152,6 +153,15 @@ public:
     return Completed.DiscardedOverflow();
   }
   void SetCompletedCapacity(std::size_t cap);
+  struct OverflowRetry
+  {
+    glm::ivec3 coord;
+    uint64_t job_id;
+  };
+  /// Keep each accepted retry until the consumer acknowledges its job ID.
+  std::vector<OverflowRetry> SnapshotOverflowRetries() const;
+  bool OwnsOverflowRetry(const OverflowRetry &retry) const;
+  void AcknowledgeOverflowRetry(const OverflowRetry &retry);
   /// Coords whose Completed mesh was dropped by overflow; remesh via Dirty.
   std::vector<glm::ivec3> TakeOverflowCoords();
   /// Coords discarded for stale epoch / jobId mismatch; remesh via Dirty.

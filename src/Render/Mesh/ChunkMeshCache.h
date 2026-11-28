@@ -1389,7 +1389,10 @@ private:
       std::make_shared<UChunkRenderDemandStore>();
 
   void MarkDirtyPriorityImpl(glm::ivec3 chunkCoord,
-                             MeshRevisionBumpReason reason, bool bump_revision);
+                             MeshRevisionBumpReason reason, bool bump_revision,
+                             bool orphaned_retry = false);
+  void ConsumeMeshOverflowRetries(const UBlockWorld &world);
+  void CaptureDirtyRevisitSnapshot();
 
   struct ChunkGreedyMesh
   {
