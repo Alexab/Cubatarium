@@ -1432,7 +1432,19 @@ private:
                                    bool bump_revision = false);
   void CaptureDirtyRevisitSnapshot();
 
-  enum class MeshNoticeStage : uint8_t { Coverage = 1, LitDrawable = 2, LitPending = 4 };
+  enum class MeshNoticeStage : uint8_t
+  {
+    GeometryDirty = 1, Boundary = 2, Coverage = 4, LitDrawable = 8,
+    LitPending = 16, Repair = 32
+  };
+  enum class MeshPublicationPath : uint8_t { Cpu, Packed, KeepPacked };
+  struct MeshPublicationEffects
+  {
+    MeshPublicationPath path;
+    uint8_t missing_faces;
+    bool refresh_after_stale{false};
+    bool prefer_kept_packed{false};
+  };
   struct MeshPublicationNotice
   {
     MeshPublicationNotice *previous{nullptr};
@@ -1444,6 +1456,7 @@ private:
     uint64_t incarnation{0};
     uint64_t sequence{0};
     uint8_t stages{0};
+    MeshPublicationEffects effects{};
   };
 
   struct ChunkGreedyMesh
@@ -1591,7 +1604,9 @@ private:
   void DropBakedMeshFollowUp(glm::ivec3 first, int max_y);
   uint64_t QueueMeshPublicationNotice(const UBlockWorld &world, glm::ivec3 coord,
                                       bool had_mesh, bool is_drawable,
-                                      bool lit_drawable, bool lit_pending);
+                                      bool lit_drawable, bool lit_pending,
+                                      MeshPublicationEffects effects);
+  void FinishMeshPublicationRepair(glm::ivec3 coord, MeshPublicationEffects effects);
   void DispatchMeshPublicationNotice(const UBlockWorld &world, glm::ivec3 coord,
                                       uint64_t sequence, MeshNoticeStage stage);
   void DrainMeshPublicationNotices(const UBlockWorld &world, int max_count);

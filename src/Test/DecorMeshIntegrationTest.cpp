@@ -7707,6 +7707,116 @@ static void TestGeometryLightAdmissionRefusal(
 
 enum class MeshPublicationProbe { None, Baseline, Recovery, Eviction };
 
+static size_t TestPublishedMeshRepairRefusal(
+    cutum::UBlockRegistry &registry,
+    const cutum::UBlockDefinitionStorage *definitions, size_t prefix, bool original = false)
+{
+  using namespace cutum;
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetLightingConfigurationIdentity(static_cast<uint64_t>(LightingMode::Flat));
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  const glm::ivec3 coord(0);
+  world.SetBlock({8, 8, 8}, kStone);
+  UFlatLightingPipeline flat;
+  flat.FillAllLoadedChunks(world);
+  GatedPhysicalMesher mesher;
+  mesher.Release();
+  UChunkMeshCache cache;
+  auto settings = MakeFrustumMeshSettings();
+  settings.AsyncMeshing = true;
+  settings.FrustumCulling = false;
+  settings.Lighting = LightingMode::Flat;
+  cache.SetRenderSettings(settings);
+  cache.SetMesherBackend(&mesher);
+  cache.SetMeshRebuildFocus(coord, 4, 1);
+  cache.MarkDirtyPriority(coord);
+  const auto old_revision = cache.GetChunkMeshRevision(coord);
+  const auto *chunk = world.GetChunkManager().GetChunk(coord);
+  auto &demand = cache.GetRenderDemandStore();
+  const auto epoch = cache.GetCaptureStore().WorldEpoch();
+  demand.NoteDemand(coord, old_revision, chunk->GetLightFieldRevision(), 0, 1.0,
+                    epoch, chunk->GetIncarnation());
+  demand.NoteLightCalculationSettled(coord, epoch, chunk->GetIncarnation(),
+                                     chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
+  Expect(ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(cache, world, coord, old_revision) &&
+             cache.RebuildDirtyChunksWithStats(world, registry, 0, 1, false, 0).Scheduled == 1 &&
+             cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)),
+         "follow-up fixture starts with a completed actual mesh");
+  cache.RequestRemeshAfterApply(coord);
+  std::optional<observation::Scope> allocation;
+  int notifications = 0;
+  cache.SetOnLitDrawableCommittedFn([&](glm::ivec3 target)
+  {
+    Expect(target == coord && cache.GetPublishCount(coord) == 1,
+           "allocation control starts after the completed mesh is installed");
+    ++notifications;
+    allocation.emplace(prefix);
+  });
+  bool threw = false;
+  try
+  {
+    cache.DrainAsyncMeshResults(world, registry, 8);
+  }
+  catch (const std::bad_alloc &)
+  {
+    threw = true;
+  }
+  const auto counts = observation::Snapshot();
+  allocation.reset();
+  cache.SetOnLitDrawableCommittedFn({});
+  Expect(notifications == 1 && cache.GetPublishCount(coord) == 1 && mesher.builds == 1,
+         "the follow-up does not change the installed predecessor");
+  if (original)
+  {
+    Expect(threw && counts.refusals == 1 && !cache.IsRemeshAfterApplyPending(coord) &&
+               !cache.IsChunkMeshDirty(coord),
+           "original repair drops its request before admitting the replacement");
+    std::cout << "mesh_repair_original threw=1 remesh_after_apply=0 dirty=0\n";
+    return counts.attempts;
+  }
+  Expect(!threw && (counts.refusals > 0) == (prefix != SIZE_MAX) &&
+             (cache.IsRemeshAfterApplyPending(coord) || cache.IsChunkMeshDirty(coord)),
+         "repair remains owned by the publication or the Dirty queue");
+  cache.DrainAsyncMeshResults(world, registry, 8);
+  Expect(!cache.IsRemeshAfterApplyPending(coord) && cache.IsChunkMeshDirty(coord),
+         "normal drain transfers the original follow-up once");
+  // A content change gives the retained request real replacement work. The
+  // fixture world is detached from edit callbacks, so only that request owns it.
+  world.SetBlock({9, 8, 8}, kStone);
+  flat.FillAllLoadedChunks(world);
+  Expect(!cache.IsPublishedMeshCurrentForInputs(coord, world),
+         "the retained request has different geometry to replace");
+  const auto next_revision = cache.GetChunkMeshRevision(coord);
+  Expect(ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(cache, world, coord, next_revision)
+             .has_value(),
+         "follow-up capture is available in the same test band as the first capture");
+  int scheduled = 0;
+  for (int tick = 0; tick < 4 && !scheduled; ++tick)
+    scheduled = cache.RebuildDirtyChunksWithStats(world, registry, 0, 8, false, 0).Scheduled;
+  if (scheduled != 1)
+  {
+    const auto &defer = cache.GetLastMeshSnapshotDeferStats();
+    std::cerr << "mesh repair schedule prefix=" << prefix << " next_revision=" << next_revision
+              << " dirty=" << cache.IsChunkMeshDirty(coord) << " scheduled=" << scheduled
+              << " skip=" << cache.GetLastMeshDirtyScheduleSkipN()
+              << " snapshot_skips=" << cache.GetLastMeshDirtyScheduleSkipSnapshotN()
+              << " band=" << defer.MissingCaptureBand << " refresh=" << defer.RefreshCountBudget
+              << " current=" << cache.IsPublishedMeshCurrentForInputs(coord, world) << '\n';
+  }
+  Expect(scheduled == 1 &&
+             cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)),
+         "ordinary scheduler builds the retained follow-up");
+  cache.DrainAsyncMeshResults(world, registry, 8);
+  Expect(!cache.HasPendingDirty() && cache.GetPublishCount(coord) == 2 &&
+             mesher.builds == 2 && cache.IsPublishedMeshCurrentForInputs(coord, world),
+         "follow-up produces exactly one current replacement");
+  if (prefix == SIZE_MAX)
+    std::cout << "mesh_repair_allocation prefixes=" << counts.attempts
+              << " peak=" << counts.peak << '\n';
+  return counts.attempts;
+}
+
 static void RefuseMeshNoticeAllocation(size_t &refusals)
 {
   const observation::Scope scope(0);
@@ -7724,7 +7834,8 @@ static void RefuseMeshNoticeAllocation(size_t &refusals)
 static void TestReturnedMeshAdmissionRefusal(
     cutum::UBlockRegistry &registry,
     const cutum::UBlockDefinitionStorage *definitions,
-    MeshPublicationProbe publication = MeshPublicationProbe::None)
+    MeshPublicationProbe publication = MeshPublicationProbe::None,
+    bool boundary = false)
 {
   using namespace cutum;
   for (const bool evict : {false, true})
@@ -7795,6 +7906,30 @@ static void TestReturnedMeshAdmissionRefusal(
       int second_coverage = 0;
       int first_lit = 0;
       int second_lit = 0;
+      int first_boundary = 0;
+      int second_boundary = 0;
+      const auto attempt = [&]()
+      {
+        ++attempts;
+        if (refuse_coverage)
+          RefuseMeshNoticeAllocation(refusals);
+      };
+      if (boundary)
+        cache.SetOnBoundaryOverlayPublishedFn([&](glm::ivec3 coord, uint8_t mask)
+        {
+          Expect(mask == 0 && cache.GetPublishCount(coord) == 1,
+                 "boundary callback sees the published section and its original mask");
+          if (coord == first)
+          {
+            attempt();
+            ++first_boundary;
+          }
+          else
+          {
+            Expect(coord == second, "boundary notification has a fixture coordinate");
+            ++second_boundary;
+          }
+        });
       cache.SetOnFirstDrawableCoverageFn([&](glm::ivec3 coord)
       {
         Expect(cache.GetPublishCount(coord) == 1 &&
@@ -7802,14 +7937,16 @@ static void TestReturnedMeshAdmissionRefusal(
                "coverage notification sees the installed mesh");
         if (coord == first)
         {
-          ++attempts;
-          if (refuse_coverage)
-            RefuseMeshNoticeAllocation(refusals);
+          if (!boundary)
+            attempt();
+          else
+            Expect(first_boundary == 1, "coverage follows the delivered boundary");
           ++first_coverage;
         }
         else
         {
           Expect(coord == second, "coverage notification has a fixture coordinate");
+          Expect(!boundary || second_boundary == 1, "peer coverage follows its boundary");
           ++second_coverage;
         }
       });
@@ -7839,7 +7976,8 @@ static void TestReturnedMeshAdmissionRefusal(
         cache.DrainAsyncMeshResults(world, registry, 8);
         Expect(first_coverage == 0 && first_lit == 0 && cache.GetPublishCount(second) == 0,
                "original drain cannot recover either delivery");
-        std::cout << "mesh_publication_original cpu_throw=1 installed=1 following_lost=1\n";
+        std::cout << (boundary ? "mesh_boundary_original" : "mesh_publication_original")
+                  << " cpu_throw=1 installed=1 following_lost=1\n";
         return;
       }
       const auto held = cache.InspectPublicationStorage({});
@@ -7847,6 +7985,7 @@ static void TestReturnedMeshAdmissionRefusal(
                  held.pending_publication_notices == 1 && held.embedded_notice_bytes > 0 &&
                  cache.GetPublishCount(first) == 1 && cache.GetPublishCount(second) == 1 &&
                  first_coverage == 0 && first_lit == 0 && second_coverage == 1 && second_lit == 1 &&
+                 (!boundary || (first_boundary == 0 && second_boundary == 1)) &&
                  mesher.builds == 2 && cache.HasPendingAsyncMeshWork(),
              "the refused notice yields to the next completed mesh without rebuilding either");
       const bool evict_notice = publication == MeshPublicationProbe::Eviction;
@@ -7865,9 +8004,11 @@ static void TestReturnedMeshAdmissionRefusal(
                  cache.GetPublishCount(first) == (evict_notice ? 0u : 1u) &&
                  cache.GetPublishCount(second) == 1 &&
                  first_coverage == (evict_notice ? 0 : 1) &&
+                 (!boundary || (first_boundary == first_coverage && second_boundary == 1)) &&
                  first_lit == first_coverage && second_coverage == 1 && second_lit == 1,
              "recovery delivers the ordered notices once and eviction retires them");
-      std::cout << "mesh_cpu_publication evict=" << evict_notice << " refusals=" << refusals
+      std::cout << (boundary ? "mesh_cpu_boundary" : "mesh_cpu_publication")
+                << " evict=" << evict_notice << " refusals=" << refusals
                 << " publications=" << cache.GetPublishCount(first) + cache.GetPublishCount(second)
                 << " coverage=" << first_coverage + second_coverage
                 << " resident_notice_bytes=" << held.embedded_notice_bytes << '\n';
@@ -9144,7 +9285,8 @@ static void TestGpuCapturePolicyTransitions(
 static void TestPackedDeliveryAllocationRefusal(
     cutum::UBlockRegistry &registry,
     const cutum::UBlockDefinitionStorage *definitions, bool await_field = false,
-    MeshPublicationProbe publication = MeshPublicationProbe::None)
+    MeshPublicationProbe publication = MeshPublicationProbe::None,
+    bool boundary = false)
 {
   using namespace cutum;
   const glm::ivec3 coord(-2, 0, 1);
@@ -9248,26 +9390,39 @@ static void TestPackedDeliveryAllocationRefusal(
       bool refuse_lit = true;
       int coverage = 0;
       int lit = 0;
+      int boundary_delivered = 0;
       size_t refusals = 0;
+      if (boundary)
+        cache.SetOnBoundaryOverlayPublishedFn([&](glm::ivec3 target, uint8_t mask)
+        {
+          Expect(target == coord && mask == 0 && cache.GetPublishCount(coord) == 1 &&
+                     allocator.GetSlot(coord) && allocator.GetSlot(coord)->generation == key.Generation(),
+                 "packed boundary uses the committed slot and its mask");
+          if (refuse_lit)
+            RefuseMeshNoticeAllocation(refusals);
+          ++boundary_delivered;
+        });
       cache.SetOnFirstDrawableCoverageFn([&](glm::ivec3 target)
       {
         Expect(target == coord && cache.GetPublishCount(coord) == 1 &&
                    allocator.GetSlot(coord) && allocator.GetSlot(coord)->generation == key.Generation(),
                "packed coverage uses the committed slot");
+        Expect(!boundary || boundary_delivered == 1, "packed coverage follows its boundary");
         ++coverage;
       });
       cache.SetOnLitDrawableCommittedFn([&](glm::ivec3 target)
       {
         Expect(target == coord && coverage == 1 && cache.GetPublishCount(coord) == 1,
                "packed lit notification follows the successful coverage");
-        if (refuse_lit)
+        if (!boundary && refuse_lit)
           RefuseMeshNoticeAllocation(refusals);
         ++lit;
       });
       for (int tick = 0; tick < 4; ++tick)
         cache.DrainPendingGpuMeshes(world, registry, 8, -1.0);
       const auto held = cache.InspectPublicationStorage({});
-      Expect(refusals == 4 && coverage == 1 && lit == 0 && read_slot() == original_quads &&
+      Expect(refusals == 4 && coverage == (boundary ? 0 : 1) && lit == 0 &&
+                 boundary_delivered == 0 && read_slot() == original_quads &&
                  held.pending_publication_notices == 1 && held.embedded_notice_bytes > 0 &&
                  cache.GetPublishCount(coord) == 1 && cache.GetPendingGpuAppliesCount() == 0 &&
                  cache.HasPendingAsyncMeshWork() && !cache.HasInflightMeshBuild(coord) &&
@@ -9280,11 +9435,13 @@ static void TestPackedDeliveryAllocationRefusal(
       for (int tick = 0; tick < 3; ++tick)
         cache.DrainPendingGpuMeshes(world, registry, 8, -1.0);
       const auto *slot = allocator.GetSlot(coord);
-      Expect(!cache.HasPendingAsyncMeshWork() && coverage == 1 && lit == (evict_notice ? 0 : 1) &&
+      Expect(!cache.HasPendingAsyncMeshWork() && coverage == (boundary && evict_notice ? 0 : 1) &&
+                 (!boundary || boundary_delivered == coverage) && lit == (evict_notice ? 0 : 1) &&
                  cache.GetPublishCount(coord) == (evict_notice ? 0u : 1u) &&
                  (evict_notice ? !slot : slot && slot->generation == key.Generation()),
              "packed lit delivery completes once or retires with the evicted slot");
-      std::cout << "mesh_packed_publication evict=" << evict_notice << " refusals=" << refusals
+      std::cout << (boundary ? "mesh_packed_boundary" : "mesh_packed_publication")
+                << " evict=" << evict_notice << " refusals=" << refusals
                 << " coverage=" << coverage << " lit=" << lit
                 << " resident_notice_bytes=" << held.embedded_notice_bytes << '\n';
       return;
@@ -12110,6 +12267,21 @@ int main(int argc, char **argv)
     TestSaturatedCaptureCommit();
     return 0;
   }
+  if (argc == 2 && std::string_view(argv[1]) == "--mesh-boundary-and-repair-baseline")
+  {
+    TestReturnedMeshAdmissionRefusal(registry, definitions.get(), MeshPublicationProbe::Baseline, true);
+    TestPublishedMeshRepairRefusal(registry, definitions.get(), 0, true);
+    return 0;
+  }
+  if (argc == 2 && std::string_view(argv[1]) == "--mesh-boundary-and-repair")
+  {
+    for (const auto mode : {MeshPublicationProbe::Recovery, MeshPublicationProbe::Eviction})
+      TestReturnedMeshAdmissionRefusal(registry, definitions.get(), mode, true);
+    const auto prefixes = TestPublishedMeshRepairRefusal(registry, definitions.get(), SIZE_MAX);
+    for (size_t n = 0; n < prefixes; ++n)
+      TestPublishedMeshRepairRefusal(registry, definitions.get(), n);
+    return 0;
+  }
   if (argc == 2 && std::string_view(argv[1]) == "--mesh-publication-notice-baseline")
   {
     TestReturnedMeshAdmissionRefusal(registry, definitions.get(), MeshPublicationProbe::Baseline);
@@ -12332,8 +12504,10 @@ int main(int argc, char **argv)
       argc == 2 && std::string_view(argv[1]) == "--packed-settings-baseline";
   const bool packed_settings_driver =
       argc == 2 && std::string_view(argv[1]) == "--packed-settings-handoff-driver";
-  const bool packed_publication_driver =
-      argc == 2 && std::string_view(argv[1]) == "--packed-publication-notice-driver";
+  const bool packed_boundary_driver =
+      argc == 2 && std::string_view(argv[1]) == "--packed-boundary-notice-driver";
+  const bool packed_publication_driver = packed_boundary_driver ||
+      (argc == 2 && std::string_view(argv[1]) == "--packed-publication-notice-driver");
   const bool packed_lifecycle_driver = packed_settings_baseline || packed_settings_driver ||
       packed_publication_driver ||
       (argc == 2 && std::string_view(argv[1]) == "--gpu-geometry-light-lifecycle-driver");
@@ -12409,7 +12583,8 @@ int main(int argc, char **argv)
       if (packed_publication_driver)
       {
         for (const auto mode : {MeshPublicationProbe::Recovery, MeshPublicationProbe::Eviction})
-          TestPackedDeliveryAllocationRefusal(registry, definitions.get(), false, mode);
+          TestPackedDeliveryAllocationRefusal(registry, definitions.get(), false, mode,
+                                               packed_boundary_driver);
         Expect(glGetError() == GL_NO_ERROR, "packed notification check has no GL errors");
         glfwDestroyWindow(window);
         glfwTerminate();

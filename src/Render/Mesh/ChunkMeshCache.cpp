@@ -1604,7 +1604,7 @@ void UChunkMeshCache::EraseGreedyChunk(glm::ivec3 coord)
 
 uint64_t UChunkMeshCache::QueueMeshPublicationNotice(
     const UBlockWorld &world, glm::ivec3 coord, bool had_mesh, bool is_drawable,
-    bool lit_drawable, bool lit_pending)
+    bool lit_drawable, bool lit_pending, MeshPublicationEffects effects)
 {
   auto &mesh = GreedyCache.at(coord);
   auto &notice = mesh.PendingNotice;
@@ -1618,6 +1618,10 @@ uint64_t UChunkMeshCache::QueueMeshPublicationNotice(
   if (notice.stages)
     UnlinkMeshPublicationNotice(notice);
   notice.stages = 0;
+  if (effects.path != MeshPublicationPath::KeepPacked)
+    notice.stages |= static_cast<uint8_t>(MeshNoticeStage::GeometryDirty);
+  if (OnBoundaryOverlayPublished)
+    notice.stages |= static_cast<uint8_t>(MeshNoticeStage::Boundary);
   if (OnFirstDrawableCoverage &&
       (carry_coverage || ShouldNotifyFirstDrawableCoverage(had_mesh, is_drawable)))
     notice.stages |= coverage;
@@ -1625,6 +1629,8 @@ uint64_t UChunkMeshCache::QueueMeshPublicationNotice(
     notice.stages |= static_cast<uint8_t>(MeshNoticeStage::LitDrawable);
   if (OnLitPendingNeeded && lit_pending)
     notice.stages |= static_cast<uint8_t>(MeshNoticeStage::LitPending);
+  if (notice.stages || RemeshAfterApply.count(coord) || effects.refresh_after_stale)
+    notice.stages |= static_cast<uint8_t>(MeshNoticeStage::Repair);
   if (!notice.stages)
     return 0;
   notice.coord = coord;
@@ -1633,10 +1639,64 @@ uint64_t UChunkMeshCache::QueueMeshPublicationNotice(
   notice.capture_generation = capture_generation;
   notice.incarnation = incarnation;
   notice.sequence = ++NextMeshPublicationNotice_;
+  notice.effects = effects;
   // The resident mesh owns the list node. Publication and retry need no
   // additional allocation, and a refusal cannot consume a completed peer.
   LinkMeshPublicationNotice(notice);
   return notice.sequence;
+}
+
+void UChunkMeshCache::FinishMeshPublicationRepair(glm::ivec3 coord,
+                                                   MeshPublicationEffects effects)
+{
+  if (RemeshAfterApply.count(coord))
+  {
+    const bool gpu_pending = IsPendingGpuApply(coord);
+    // A newer CPU result already owns the next completion. Its publication
+    // will consume modifications that arrived while it was being built.
+    if (gpu_pending || !ActiveMeshSourceRevision.count(coord))
+    {
+      const bool needs_first_mesh = !HasDrawableGreedyMesh(coord);
+      const bool packed = effects.path == MeshPublicationPath::Packed;
+      const bool fully_dark_drawable =
+          !needs_first_mesh && ChunkHasFullyDarkFace(coord) &&
+          (!packed || !ChunkHasLitDrawableFace(coord));
+      const bool enter_gate =
+          EnterGateBlocksRaaMarkDirty(EnterLitQuiesce, EnterGpuQuiesceDrain);
+      if (gpu_pending)
+      {
+        if (effects.path != MeshPublicationPath::KeepPacked || effects.prefer_kept_packed)
+          PreferKickPendingGpuQueued(coord);
+      }
+      else if (ShouldMarkDirtyAfterRemeshAfterApplyCommit(
+                   Dirty.Contains(coord), false, enter_gate, needs_first_mesh, fully_dark_drawable) &&
+               (!packed || !ShouldSkipSecondaryFullyDarkDirty(fully_dark_drawable)))
+      {
+        try
+        {
+          if (needs_first_mesh || (!packed && fully_dark_drawable))
+            MarkDirtyPriority(coord);
+          else
+            MarkDirty(coord);
+        }
+        catch (const std::bad_alloc &)
+        {
+          // If the queue owns the repair already, a failed revision or
+          // diagnostic update must still force a fresh capture.
+          if (Dirty.Contains(coord))
+            CaptureStore.Invalidate(coord);
+          throw;
+        }
+        ++RaaCommitMarkDirtyN;
+      }
+      RemeshAfterApply.erase(coord);
+    }
+  }
+  if (effects.refresh_after_stale && HasDrawableGreedyMesh(coord) && !Dirty.Contains(coord))
+  {
+    Dirty.MarkDirty(coord);
+    ++MeshApplyStaleAcceptedRefreshCount;
+  }
 }
 
 void UChunkMeshCache::DispatchMeshPublicationNotice(
@@ -1674,6 +1734,12 @@ void UChunkMeshCache::DispatchMeshPublicationNotice(
   {
     switch (stage)
     {
+    case MeshNoticeStage::GeometryDirty:
+      NoteGeometryDirty(coord);
+      break;
+    case MeshNoticeStage::Boundary:
+      NoteBoundaryOverlayPublished(coord, notice.effects.missing_faces);
+      break;
     case MeshNoticeStage::Coverage:
       if (OnFirstDrawableCoverage)
         OnFirstDrawableCoverage(coord);
@@ -1685,6 +1751,9 @@ void UChunkMeshCache::DispatchMeshPublicationNotice(
     case MeshNoticeStage::LitPending:
       if (OnLitPendingNeeded)
         OnLitPendingNeeded(coord);
+      break;
+    case MeshNoticeStage::Repair:
+      FinishMeshPublicationRepair(coord, notice.effects);
       break;
     }
   }
@@ -1720,9 +1789,12 @@ void UChunkMeshCache::DrainMeshPublicationNotices(const UBlockWorld &world,
     const auto sequence = notice.sequence;
     UnlinkMeshPublicationNotice(notice);
     LinkMeshPublicationNotice(notice);
+    DispatchMeshPublicationNotice(world, coord, sequence, MeshNoticeStage::GeometryDirty);
+    DispatchMeshPublicationNotice(world, coord, sequence, MeshNoticeStage::Boundary);
     DispatchMeshPublicationNotice(world, coord, sequence, MeshNoticeStage::Coverage);
     DispatchMeshPublicationNotice(world, coord, sequence, MeshNoticeStage::LitDrawable);
     DispatchMeshPublicationNotice(world, coord, sequence, MeshNoticeStage::LitPending);
+    DispatchMeshPublicationNotice(world, coord, sequence, MeshNoticeStage::Repair);
   }
 }
 
@@ -7800,19 +7872,19 @@ bool UChunkMeshCache::CommitGpuMeshResult(
       UJobStageTrace::Note(span);
     }
   }
-  NoteBoundaryOverlayPublished(
-      coord,
-      boundary_overlay.active ? boundary_overlay.missingNeighborFaces : 0);
-  NoteGeometryDirty(coord);
   PendingMeshRevisionBump = true;
   InstancesDirty = true;
   CrossBatchesDirty = true;
   GreedyBatchesDirty = true;
   // R06: first drawable coverage clears neighbor overlay — remesh seam peers.
   const bool is_drawable = HasDrawableGreedyMesh(coord);
+  const uint8_t missing_faces = boundary_overlay.active ? boundary_overlay.missingNeighborFaces : 0;
   const auto notice = QueueMeshPublicationNotice(
       world, coord, had_mesh, is_drawable, gpu_result.hasLitDrawableFace,
-      !had_mesh && (defer_until_lit || !gpu_result.hasLitDrawableFace));
+      !had_mesh && (defer_until_lit || !gpu_result.hasLitDrawableFace),
+      {MeshPublicationPath::Packed, missing_faces});
+  DispatchMeshPublicationNotice(world, coord, notice, MeshNoticeStage::GeometryDirty);
+  DispatchMeshPublicationNotice(world, coord, notice, MeshNoticeStage::Boundary);
   if (!had_mesh && is_drawable)
   {
     NoteFirstMeshCompletionTrace(coord, job_trace.job_id, job_trace.created_ms);
@@ -7837,40 +7909,7 @@ bool UChunkMeshCache::CommitGpuMeshResult(
   }
   // Era15 TD-050: Unlit FirstMesh publish → LitPending (not every dark remesh).
   DispatchMeshPublicationNotice(world, coord, notice, MeshNoticeStage::LitPending);
-  if (RemeshAfterApply.erase(coord) > 0)
-  {
-    const bool gpu_pending = IsPendingGpuApply(coord);
-    const bool enter_gate =
-        EnterGateBlocksRaaMarkDirty(EnterLitQuiesce, EnterGpuQuiesceDrain);
-    const bool needs_first_mesh = !HasDrawableGreedyMesh(coord);
-    const bool fully_dark_drawable = HasDrawableGreedyMesh(coord) &&
-                                     ChunkHasFullyDarkFace(coord) &&
-                                     !ChunkHasLitDrawableFace(coord);
-    if (gpu_pending)
-    {
-      PreferKickPendingGpuQueued(coord);
-    }
-    else if (ShouldMarkDirtyAfterRemeshAfterApplyCommit(
-                 Dirty.Contains(coord), gpu_pending, enter_gate,
-                 needs_first_mesh, fully_dark_drawable))
-    {
-      // dual-Q: missing → FirstMeshQ; FullyDark → RemeshQ. A10: skip secondary
-      // FullyDark Dirty when RelightReplace owner is ON (MarkRelit schedules).
-      if (ShouldSkipSecondaryFullyDarkDirty(fully_dark_drawable))
-      {
-      }
-      else if (needs_first_mesh)
-      {
-        MarkDirtyPriority(coord);
-        ++RaaCommitMarkDirtyN;
-      }
-      else
-      {
-        MarkDirty(coord);
-        ++RaaCommitMarkDirtyN;
-      }
-    }
-  }
+  DispatchMeshPublicationNotice(world, coord, notice, MeshNoticeStage::Repair);
   (void)source_revision;
   TryConsumeFmDirtyGpuWatch(coord);
   return true;
@@ -11170,10 +11209,9 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
       UJobStageTrace::Note(span);
     }
   }
-  NoteBoundaryOverlayPublished(result.coord,
-                               result.BoundaryOverlay.active
+  const uint8_t missing_faces = result.BoundaryOverlay.active
                                    ? result.BoundaryOverlay.missingNeighborFaces
-                                   : 0);
+                                   : 0;
   apply_profile.Enter(UMeshApplyProfileRecorder::Phase::GpuResidencyPolicy);
   // S4 fail-closed: hold prior MeshedLightRevision without source stamps.
   const bool intentional_empty = new_vertex_count == 0 && !defer_until_lit &&
@@ -11224,40 +11262,6 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
     {
       PreferKickPendingGpuQueued(result.coord);
     }
-    if (OnLitPendingNeeded && !had_mesh && (defer_until_lit || new_dark))
-    {
-      OnLitPendingNeeded(result.coord);
-    }
-    if (RemeshAfterApply.erase(result.coord) > 0)
-    {
-      const bool gpu_pending = IsPendingGpuApply(result.coord);
-      const bool enter_gate =
-          EnterGateBlocksRaaMarkDirty(EnterLitQuiesce, EnterGpuQuiesceDrain);
-      const bool needs_first_mesh = !HasDrawableGreedyMesh(result.coord);
-      const bool fully_dark_drawable = HasDrawableGreedyMesh(result.coord) &&
-                                       ChunkHasFullyDarkFace(result.coord);
-      if (gpu_pending && ShouldPreferKickPendingGpuAfterLitKeep(
-                             had_lit_mesh && had_gpu_drawable, new_dark))
-      {
-        PreferKickPendingGpuQueued(result.coord);
-      }
-      else if (!gpu_pending &&
-               ShouldMarkDirtyAfterRemeshAfterApplyCommit(
-                   Dirty.Contains(result.coord), gpu_pending, enter_gate,
-                   needs_first_mesh, fully_dark_drawable))
-      {
-        // Closeout C: lit remesh → RemeshQ; missing/FullyDark → FirstMeshQ.
-        if (needs_first_mesh || fully_dark_drawable)
-        {
-          MarkDirtyPriority(result.coord);
-        }
-        else
-        {
-          MarkDirty(result.coord);
-        }
-        ++RaaCommitMarkDirtyN;
-      }
-    }
     // I-R1 keep-until-bind: intentional empty CPU still satisfies column
     // (spawn ring) — publish 0-quad residency without FreeChunk.
     // SoT 100303: I3t hold requires HasDrawableGreedy — empty spoof alone
@@ -11269,6 +11273,15 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
       chunkMesh.GpuQuadCount = 0;
       chunkMesh.GpuRenderLightBinding.reset();
     }
+    const auto notice = QueueMeshPublicationNotice(
+        world, result.coord, true, HasDrawableGreedyMesh(result.coord), false,
+        !had_mesh && (defer_until_lit || new_dark),
+        {MeshPublicationPath::KeepPacked, missing_faces, false,
+         ShouldPreferKickPendingGpuAfterLitKeep(had_lit_mesh && had_gpu_drawable, new_dark)});
+    DispatchMeshPublicationNotice(world, result.coord, notice, MeshNoticeStage::Boundary);
+    DispatchMeshPublicationNotice(world, result.coord, notice, MeshNoticeStage::Coverage);
+    DispatchMeshPublicationNotice(world, result.coord, notice, MeshNoticeStage::LitPending);
+    DispatchMeshPublicationNotice(world, result.coord, notice, MeshNoticeStage::Repair);
     ClearSatisfiedScreenRayRepairPin(result.coord);
     return;
   }
@@ -11326,16 +11339,18 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
     chunkMesh.GpuRenderLightBinding.reset();
   }
   apply_profile.Enter(UMeshApplyProfileRecorder::Phase::PublicationBookkeeping);
-  NoteGeometryDirty(result.coord);
   PendingMeshRevisionBump = true;
   InstancesDirty = true;
   CrossBatchesDirty = true;
   GreedyBatchesDirty = true;
-  apply_profile.Enter(UMeshApplyProfileRecorder::Phase::FirstCoverageCallback);
   const bool is_drawable = HasDrawableGreedyMesh(result.coord);
   const auto notice = QueueMeshPublicationNotice(
       world, result.coord, had_mesh, is_drawable, !new_dark,
-      !had_mesh && (defer_until_lit || new_dark));
+      !had_mesh && (defer_until_lit || new_dark),
+      {MeshPublicationPath::Cpu, missing_faces, refresh_after_accept_stale});
+  DispatchMeshPublicationNotice(world, result.coord, notice, MeshNoticeStage::GeometryDirty);
+  DispatchMeshPublicationNotice(world, result.coord, notice, MeshNoticeStage::Boundary);
+  apply_profile.Enter(UMeshApplyProfileRecorder::Phase::FirstCoverageCallback);
   if (!had_mesh && is_drawable)
   {
     NoteFirstMeshCompletionTrace(result.coord, result.jobId,
@@ -11351,40 +11366,7 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
   apply_profile.Enter(UMeshApplyProfileRecorder::Phase::PostPublication);
   // Light/content changed while this build was Active — remesh once with a
   // fresh Capture (avoids MarkDirty mid-flight Dirty plateau).
-  if (RemeshAfterApply.erase(result.coord) > 0)
-  {
-    const bool gpu_pending = IsPendingGpuApply(result.coord);
-    const bool enter_gate =
-        EnterGateBlocksRaaMarkDirty(EnterLitQuiesce, EnterGpuQuiesceDrain);
-    const bool needs_first_mesh = !HasDrawableGreedyMesh(result.coord);
-    const bool fully_dark_drawable = HasDrawableGreedyMesh(result.coord) &&
-                                     ChunkHasFullyDarkFace(result.coord);
-    if (gpu_pending)
-    {
-      PreferKickPendingGpuQueued(result.coord);
-    }
-    else if (ShouldMarkDirtyAfterRemeshAfterApplyCommit(
-                 Dirty.Contains(result.coord), gpu_pending, enter_gate,
-                 needs_first_mesh, fully_dark_drawable))
-    {
-      if (needs_first_mesh || fully_dark_drawable)
-      {
-        MarkDirtyPriority(result.coord);
-      }
-      else
-      {
-        MarkDirty(result.coord);
-      }
-      ++RaaCommitMarkDirtyN;
-    }
-  }
-  // N04 H4: keep light/geom accept; queue ordinary Dirty refresh after commit.
-  if (refresh_after_accept_stale && HasDrawableGreedyMesh(result.coord) &&
-      !Dirty.Contains(result.coord))
-  {
-    Dirty.MarkDirty(result.coord);
-    ++MeshApplyStaleAcceptedRefreshCount;
-  }
+  DispatchMeshPublicationNotice(world, result.coord, notice, MeshNoticeStage::Repair);
   TryConsumeFmDirtyGpuWatch(result.coord);
   ClearSatisfiedScreenRayRepairPin(result.coord);
 }
@@ -11674,9 +11656,14 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
          it != RemeshAfterApply.end() && promoted < kOrphanRaaReconcile;)
     {
       const glm::ivec3 c = *it;
+      const auto published = GreedyCache.find(c);
+      const bool publication_owns_repair = published != GreedyCache.end() &&
+          (published->second.PendingNotice.stages &
+           static_cast<uint8_t>(MeshNoticeStage::Repair)) != 0;
       const bool owned = IsPendingGpuApply(c) ||
                          (AsyncBuilder && AsyncBuilder->OwnsJobOrRetry(c)) ||
-                         ActiveMeshSourceRevision.count(c) > 0;
+                         ActiveMeshSourceRevision.count(c) > 0 ||
+                         publication_owns_repair;
       if (owned)
       {
         ++it;
