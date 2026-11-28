@@ -45,6 +45,8 @@ public:
   template<class Inspector> void InspectCompletedCatalogRoots(Inspector &out) const
   {Completed.InspectValues([&](const auto &result){out.RelightResult(result);});}
   bool HasPendingWork() const;
+  /// Accepted, cancelled and overflowed requests each own one retry node.
+  std::size_t GetOutstandingRequestCount() const;
   int GetInFlightCount() const;
   bool HasInFlightJob(uint64_t job_id) const;
   /// Diagnostic watchdog input: age of the oldest in-flight submission

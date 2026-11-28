@@ -498,6 +498,7 @@ bool TestWrappedRelightResize(size_t refusal)
   }
   const bool preserved = refused && builder.GetCompletedCapacity() == 3 &&
       builder.GetCompletedSize() == 3 && !builder.GetCompletedDiscardedOverflow() &&
+      builder.GetOutstandingRequestCount() == 3 &&
       builder.HasInFlightJob(specs[1].job_id) && builder.HasInFlightJob(specs[2].job_id) &&
       builder.HasInFlightJob(specs[3].job_id) && builder.TakeOverflowJobs().empty();
   std::cout << "relight_resize_refusal prefix=" << refusal << " preserved=" << preserved
@@ -511,9 +512,12 @@ bool TestWrappedRelightResize(size_t refusal)
     builder.SetCompletedCapacity(1);
     success = observation::Snapshot();
   }
+  const auto after_resize = builder.GetOutstandingRequestCount();
   const auto retry = builder.TakeOverflowJobs();
+  const auto after_transfer = builder.GetOutstandingRequestCount();
   const auto newest = builder.DrainCompleted(1);
   const bool valid = builder.GetCompletedCapacity() == 1 &&
+      after_resize == 3 && after_transfer == 1 && builder.GetOutstandingRequestCount() == 0 &&
       builder.GetCompletedDiscardedOverflow() == 2 && retry.size() == 2 &&
       SameRequest(retry[0], specs[1]) && SameRequest(retry[1], specs[2]) &&
       newest.size() == 1 && newest.front().job_id == specs[3].job_id &&
@@ -570,10 +574,11 @@ bool TestRelightOverflowRefusal(bool precaptured, bool bounded)
   const bool published = armed && publication.attempts == publish_refusals &&
       publication.refusals == publish_refusals && !builder.HasInFlightJob(retry_spec.job_id) &&
       builder.HasInFlightJob(kept_spec.job_id) && builder.GetCompletedSize() == 1 &&
+      builder.GetOutstandingRequestCount() == 2 &&
       builder.GetCompletedDiscardedOverflow() == (bounded ? 1u : 0u);
   const auto kept = builder.DrainCompleted(1);
   if (!published || kept.size() != 1 || !SameRequest(kept.front().retry_spec, kept_spec) ||
-      !builder.HasPendingWork() || builder.GetInFlightCount() != 0)
+      !builder.HasPendingWork() || builder.GetInFlightCount() != 0 || builder.GetOutstandingRequestCount() != 1)
     return false;
 
   observation::Counts transfer;
@@ -595,7 +600,7 @@ bool TestRelightOverflowRefusal(bool precaptured, bool bounded)
     builder.TransferOverflowJobs(deferred);
     handoff = observation::Snapshot();
   }
-  const bool one_retry = deferred.Size() == 1;
+  const bool one_retry = deferred.Size() == 1 && builder.GetOutstandingRequestCount() == 1;
   bool exact_retry = false;
   deferred.Drain(1, [&](const RelightJobSpec &retry) {
     exact_retry = SameRequest(retry, retry_spec);

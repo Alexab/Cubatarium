@@ -7953,6 +7953,8 @@ void UWorldStreaming::UpdateStreaming(
         << " relight_builder_retry_bytes=" << relight.retry_storage.requested
         << " relight_world_retry_count=" << world.DeferredRelightRetries.Size()
         << " relight_world_retry_bytes=" << world_retries.requested
+        << " relight_outstanding_request_count=" << relight.retries + world.DeferredRelightRetries.Size()
+        << " relight_outstanding_request_limit=" << UWorld::kAsyncRelightRequestLimit
         << " mesh_completed_count=" << mesh_storage.completed_count
         << " mesh_completed_slots_bytes=" << mesh_slot_bytes
         << " mesh_job_index_bytes=" << mesh_storage.jobs.live_bytes

@@ -1739,7 +1739,10 @@ void UWorld::RelightPlayerEdit(const std::vector<glm::ivec3> &block_positions,
     MarkRelitChunksForMesh(outcome.relit_chunks, true, primary_grounds);
     return;
   }
-  if (ProceduralTemplate.AsyncRelight)
+  // Keep at most one chunk's worth of edit positions in one async request.
+  // The synchronous path below can finish the caller's whole batch.
+  if (ProceduralTemplate.AsyncRelight && HasAsyncRelightAdmissionRoom() &&
+      block_positions.size() <= CHUNK_VOLUME)
   {
     EnqueueAsyncPlayerRelight(block_positions, min_world_y);
     return;
@@ -9402,14 +9405,23 @@ void UWorld::EnqueueAsyncPlayerRelight(
       AsyncRelight->EnqueueJob(BlockWorld, std::move(spec), *BlockRegistry));
 }
 
-void UWorld::EnqueueAsyncTerrainColumnRelight(
+bool UWorld::HasAsyncRelightAdmissionRoom() const
+{
+  if (!BlockRegistry)
+    return false;
+  const size_t queued = DeferredRelightRetries.Size() +
+      (AsyncRelight ? AsyncRelight->GetOutstandingRequestCount() : 0);
+  return queued < kAsyncRelightRequestLimit;
+}
+
+bool UWorld::EnqueueAsyncTerrainColumnRelight(
     int world_x, int world_z, int min_y, int max_y, bool include_skylight,
     bool include_block_light, bool finalize_pending_gate,
     bool visible_draw_gate_repair, const char *audit_source)
 {
-  if (!BlockRegistry)
+  if (!HasAsyncRelightAdmissionRoom())
   {
-    return;
+    return false;
   }
   const glm::ivec3 chunk =
       UChunkManager::WorldToChunk(glm::ivec3(world_x, min_y, world_z));
@@ -9417,7 +9429,7 @@ void UWorld::EnqueueAsyncTerrainColumnRelight(
   NotePendingLightBeforeMesh(glm::ivec3(col.x, 0, col.y), min_y, max_y,
                              audit_source);
   if (IsAsyncRelightColumnInFlight(col))
-    return;
+    return true;
   std::vector<glm::ivec3> output_sections;
   std::vector<glm::ivec3> air_outputs;
   std::vector<glm::ivec3> sample_outputs;
@@ -9488,7 +9500,7 @@ void UWorld::EnqueueAsyncTerrainColumnRelight(
                                             std::to_string(col.y) +
                                             ") band=" + std::to_string(min_y) +
                                             ":" + std::to_string(max_y));
-    return;
+    return true;
   }
   EnsureAsyncRelightBuilder();
   RelightJobSpec spec;
@@ -9506,7 +9518,7 @@ void UWorld::EnqueueAsyncTerrainColumnRelight(
   spec.light_sample_output_sections = std::move(sample_outputs);
   if (DeferredRelightRetries.ContainsColumnRequest(spec) ||
       AsyncRelight->HasDeferredColumnRequest(spec))
-    return;
+    return true;
   spec.job_id = ++NextAsyncRelightJobId;
   AsyncRelightColumnsInFlight[col] = spec.job_id;
   if (IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
@@ -9543,27 +9555,24 @@ void UWorld::EnqueueAsyncTerrainColumnRelight(
       AsyncRelight->GetLastCaptureFullChunks();
   PhysicsTelemetryData.RelightCaptureNeighborLightN =
       AsyncRelight->GetLastCaptureNeighborLightChunks();
+  return true;
 }
 
-void UWorld::EnqueueAsyncChunkSkylightRelight(glm::ivec3 chunk_coord,
+bool UWorld::EnqueueAsyncChunkSkylightRelight(glm::ivec3 chunk_coord,
                                               int frontier_iterations)
 {
-  EnqueueAsyncChunkRelight(chunk_coord, true, false, frontier_iterations);
+  return EnqueueAsyncChunkRelight(chunk_coord, true, false, frontier_iterations);
 }
 
-void UWorld::EnqueueAsyncChunkRelight(glm::ivec3 chunk_coord,
+bool UWorld::EnqueueAsyncChunkRelight(glm::ivec3 chunk_coord,
                                       bool include_skylight,
                                       bool include_block_light,
                                       int frontier_iterations)
 {
-  if (!BlockRegistry)
-  {
-    return;
-  }
   if (!include_skylight && !include_block_light)
-  {
-    return;
-  }
+    return true;
+  if (!HasAsyncRelightAdmissionRoom())
+    return false;
   EnsureAsyncRelightBuilder();
   const glm::ivec3 origin = chunk_coord * CHUNK_SIZE;
   RelightJobSpec spec;
@@ -9578,6 +9587,7 @@ void UWorld::EnqueueAsyncChunkRelight(glm::ivec3 chunk_coord,
   AccumulateRelightEnqueueTimings(
       PhysicsTelemetryData,
       AsyncRelight->EnqueueJob(BlockWorld, std::move(spec), *BlockRegistry));
+  return true;
 }
 
 void UWorld::TraceRelightWatchdog()
@@ -12024,8 +12034,7 @@ void UWorld::MaintainRequiredWorldInputs(int data_budget,
                    static_cast<size_t>(
                        std::max(1, AsyncRelight->GetWorkerCount()) * 4)))
           {
-            ++sample_captures;
-            EnqueueAsyncTerrainColumnRelight(
+            sample_captures += EnqueueAsyncTerrainColumnRelight(
                 coord.x * CHUNK_SIZE, coord.z * CHUNK_SIZE,
                 coord.y * CHUNK_SIZE, coord.y * CHUNK_SIZE + CHUNK_SIZE - 1,
                 true, true, true, true, "light_sample_consumer");

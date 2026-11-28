@@ -566,6 +566,13 @@ bool UAsyncRelightBuilder::HasPendingWork() const
   return !DiscardedJobs.empty();
 }
 
+std::size_t UAsyncRelightBuilder::GetOutstandingRequestCount() const
+{
+  std::lock_guard<std::mutex> owner_lock(InFlightMutex);
+  std::lock_guard<std::mutex> discarded_lock(DiscardedSourcesMutex);
+  return RetryObligations.size() + OverflowJobs.size() + DiscardedJobs.size();
+}
+
 double UAsyncRelightBuilder::GetLightSampleHorizonSeconds() const
 {
   const double now_ms = std::chrono::duration<double, std::milli>(

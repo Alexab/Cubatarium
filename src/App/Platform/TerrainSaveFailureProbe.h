@@ -6208,6 +6208,124 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
                 "an independent AIR sample lease preserves its exact retry until released");
         require(test.TryAbandonTerrainForWorldReplace(), "retire moving relight pressure world");
       });
+      if (flow_only) RunTerrainProbePhase([&] {
+        UWorld test(nullptr, nullptr);
+        test.ProceduralTemplate.MinHeight = -48;
+        test.ProceduralTemplate.MaxHeight = -1;
+        test.ProceduralTemplate.AsyncRelight = true;
+        test.BlockWorld.SetVerticalProfile(test.ProceduralTemplate.GetVerticalProfile());
+        test.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+        test.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+        auto full = settings;
+        full.Lighting = LightingMode::Full;
+        test.SetRenderSettings(full);
+
+        constexpr auto limit = UWorld::kAsyncRelightRequestLimit;
+        constexpr int attempts = 128, transfer_at = 48;
+        const glm::ivec3 focus(-2, 0, -3);
+        const glm::ivec2 boundary(-1, -3), startup(-2, -2);
+        test.SetSpawnPoint({-24, -40, -40});
+        test.BlockWorld.SetBlock({-24, -40, -40}, 8);
+        test.BlockWorld.SetBlock({-8, -8, -40}, 8);
+        test.BlockWorld.SetBlock({-24, -24, -24}, 8);
+        auto &credits = UPipelineAdmission::Get();
+        struct RestoreWorkLimit {
+          size_t cap;
+          ~RestoreWorkLimit() { UPipelineAdmission::Get().SetWorkSlotCap(cap); }
+        } restore{credits.ReadReservations().work_slot_limit};
+        credits.SetWorkSlotCap(0);
+        const auto first_id = test.NextAsyncRelightJobId;
+        int refused = 0;
+        test.EnqueueAsyncTerrainColumnRelight(-24, -40, -48, -33, true, true,
+                                              false, false, "retry_capacity_first");
+        for (int i = 1; i < attempts; ++i)
+        {
+          if (i == transfer_at)
+            test.DrainAsyncRelightResults(1, false, false);
+          refused += !test.EnqueueAsyncTerrainColumnRelight((100 + i) * CHUNK_SIZE, -40, -48, -33,
+                                                true, true, false, false, "retry_capacity_pressure");
+        }
+        const auto builder = test.AsyncRelight->InspectStorage();
+        const size_t world_retries = test.DeferredRelightRetries.Size();
+        const size_t bytes = builder.retry_storage.requested + test.DeferredRelightRetries.InspectStorage().requested;
+        auto &fifo = *test.Persistence;
+        const auto boundary_key = boundary * CHUNK_SIZE;
+        fifo.EnqueueBoundaryDependencyRelight(test, boundary_key.x, boundary_key.y, -16, -1);
+        const auto capture = [&] {
+          test.AdvanceStreamingFrameEpoch();
+          UFrameDeadline::Get().BeginFrame(5000);
+          fifo.DrainTerrainColumnRelights(test, 1);
+        };
+        capture();
+        const auto held = fifo.GetTerrainColumnRelightQueueInfo(boundary_key);
+        const bool boundary_retained = held.in_deque && held.boundary_dependency &&
+            held.min_world_y == -16 && held.max_world_y == -1;
+        UWorldCooperativeSession cooperative;
+        cooperative.Relight.ColumnRelightQueue = {startup};
+        Progress progress;
+        cooperative.HandlePhaseRelightColumns(test, progress, 1);
+        const bool startup_retained = cooperative.Relight.ColumnRelightScheduledIndex == 0;
+        const bool section_refused = !test.EnqueueAsyncChunkRelight({startup.x, -2, startup.y}, true, true, 1);
+        const bool never_computed = test.AsyncRelight->GetInFlightCount() == 0;
+        auto &proof = report["relight_retry_admission_capacity"];
+        proof = {{"limit", limit}, {"attempts", attempts}, {"world_retries", world_retries},
+                 {"builder_retries", builder.retries}, {"requested_bytes", bytes},
+                 {"boundary_retained", boundary_retained}, {"startup_retained", startup_retained},
+                 {"refused", refused}, {"section_refused", section_refused},
+                 {"never_computed", never_computed}, {"ids_issued", test.NextAsyncRelightJobId - first_id}};
+        require(world_retries == transfer_at && builder.retries == limit - transfer_at &&
+                    test.NextAsyncRelightJobId - first_id == limit && boundary_retained &&
+                    startup_retained && never_computed && section_refused && refused == attempts - limit,
+                "relight admission leaves exact boundary and startup work with their producers at capacity");
+
+        const glm::ivec3 edit(-100 * CHUNK_SIZE + 8, -40, -40);
+        test.BlockWorld.SetBlock(edit, 8);
+        const auto catalog = test.BlockRegistry->GetDefinitionsCatalogSnapshot();
+        test.RelightPlayerEdit({edit}, -48);
+        const bool edit_completed = test.BlockWorld.HasCompleteLightSamplingCalculation(
+            UChunkManager::WorldToChunk(edit), catalog) && test.NextAsyncRelightJobId - first_id == limit;
+
+        const auto publish_one = [&] {
+          credits.SetWorkSlotCap(1);
+          test.DrainAsyncRelightResults(1, false, false);
+          require(test.AsyncRelight->WaitIdleFor(std::chrono::seconds(5)), "admitted relight completes");
+          credits.SetWorkSlotCap(0);
+          test.DrainAsyncRelightResults(1, false, false);
+        };
+        publish_one();
+        const bool first_installed = test.BlockWorld.HasCompleteLightSamplingCalculation({focus.x, -3, focus.z}, catalog);
+        const bool room_returned = test.HasAsyncRelightAdmissionRoom();
+        capture();
+        UColumnFlowExecutor flow;
+        for (int pass = 0; pass < 8; ++pass)
+          test.Streaming->RetireUnownedColumnRecords(test, flow, focus, 4, 32, true);
+        test.DrainAsyncRelightResults(1, false, false);
+        // A nearer first-mesh request may use the first freed slot.
+        for (int pass = 0; pass < 4 && fifo.GetTerrainColumnRelightQueueInfo(boundary_key).in_deque; ++pass)
+          capture();
+        const auto handoff = fifo.GetTerrainColumnRelightQueueInfo(boundary_key);
+        const bool boundary_admitted = !handoff.in_deque && !handoff.boundary_dependency;
+        cooperative.HandlePhaseRelightColumns(test, progress, 1);
+        const bool startup_admitted = cooperative.Relight.ColumnRelightScheduledIndex == 1;
+        for (int pass = 0; pass < 6 && test.HasPendingAsyncRelightWork(); ++pass)
+          publish_one();
+        const bool exact_installed = test.BlockWorld.HasCompleteLightSamplingCalculation({boundary.x, -1, boundary.y}, catalog);
+        const bool startup_installed = test.BlockWorld.GetLightCalculationState(
+            {startup.x, -2, startup.y}, LightDomain::Sky, catalog) == LightCalculationState::Complete;
+        const bool drained = !test.HasPendingAsyncRelightWork();
+        proof["first_installed"] = first_installed;
+        proof["room_returned"] = room_returned;
+        proof["boundary_admitted"] = boundary_admitted;
+        proof["boundary_installed"] = exact_installed;
+        proof["startup_admitted"] = startup_admitted;
+        proof["startup_installed"] = startup_installed;
+        proof["edit_completed_synchronously"] = edit_completed;
+        proof["drained"] = drained;
+        require(first_installed && room_returned && boundary_admitted && exact_installed && startup_admitted &&
+                    startup_installed && edit_completed && drained,
+                "after room returns both relight producers hand off and finish their retained requests");
+        require(test.TryAbandonTerrainForWorldReplace(), "retire relight capacity world");
+      });
       if(flow_only) RunTerrainProbePhase([&] {
         struct MetadataPopulator final : IUChunkPopulator {
           ChunkPopulateResult Populate(const ChunkPopulateRequest &request) override {

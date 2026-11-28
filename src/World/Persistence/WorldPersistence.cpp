@@ -3503,7 +3503,9 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
     }
     const int inflight_now = world.GetAsyncRelightInFlightCount();
     capture_telem.RelightCaptureInFlightN = inflight_now;
-    if (async_bg && inflight_now >= max_inflight)
+    // Keep the FIFO entry and its exact band until World can own it.
+    // Only the main thread admits new World requests.
+    if (async_bg && (inflight_now >= max_inflight || !world.HasAsyncRelightAdmissionRoom()))
     {
       capture_telem.RelightCaptureStopReason = 7;
       return false;

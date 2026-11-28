@@ -2174,12 +2174,14 @@ void UWorldCooperativeSession::HandlePhaseRelightColumns(UWorld &world,
            world.GetAsyncRelightInFlightCount() < max_inflight)
     {
       const glm::ivec2 &col =
-          Relight.ColumnRelightQueue[Relight.ColumnRelightScheduledIndex++];
-      world.EnqueueAsyncTerrainColumnRelight(
+          Relight.ColumnRelightQueue[Relight.ColumnRelightScheduledIndex];
+      if (!world.EnqueueAsyncTerrainColumnRelight(
           col.x * CHUNK_SIZE, col.y * CHUNK_SIZE, min_y, max_y,
           /*include_skylight=*/true, /*include_block_light=*/false,
           /*finalize_pending_gate=*/false,
-          /*visible_draw_gate_repair=*/false, "world_load");
+          /*visible_draw_gate_repair=*/false, "world_load"))
+        break;
+      ++Relight.ColumnRelightScheduledIndex;
       --schedule_batch;
     }
     Relight.ColumnRelightIndex = Relight.ColumnRelightScheduledIndex;
