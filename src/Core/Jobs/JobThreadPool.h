@@ -606,6 +606,40 @@ public:
 
   /// Remove queued results which no longer have a live owner. Preserves the
   /// relative order of retained entries and releases storage for erased ones.
+  // Prepare storage for every selected result before moving any queue value.
+  // The predicate is read-only and will be evaluated twice under the lock.
+  template <typename Pred> std::vector<T> ExtractIf(Pred &&pred)
+  {
+    static_assert(std::is_nothrow_move_assignable_v<T>);
+    static_assert(std::is_nothrow_invocable_r_v<bool, Pred &, const T &>);
+    std::lock_guard<std::mutex> lock(Mutex);
+    const auto item_at = [&](std::size_t offset) -> T &
+    { return Items[(Head + offset) % Items.size()]; };
+    std::size_t selected = 0;
+    for (std::size_t i = 0; i < Count; ++i)
+      selected += pred(std::as_const(item_at(i)));
+    if (selected == 0)
+      return {};
+    std::vector<T> extracted(selected);
+    std::size_t removed = 0;
+    for (std::size_t i = 0; i < Count; ++i)
+    {
+      auto &item = item_at(i);
+      if (pred(std::as_const(item)))
+        extracted[removed++] = std::move(item);
+      else if (removed)
+        item_at(i - removed) = std::move(item);
+    }
+    Count -= removed;
+    if (Count == 0)
+    {
+      Head = 0;
+      if (Cap == 0)
+        Items.clear();
+    }
+    return extracted;
+  }
+
   template <typename Pred> std::size_t EraseIf(Pred &&pred)
   {
     std::lock_guard<std::mutex> lock(Mutex);

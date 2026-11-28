@@ -1203,14 +1203,16 @@ public:
   {
     if (!fn)
     {
-      if (!ReturnedMeshResults_.empty() || SynchronousMeshDelivery_)
-        RequeueReturnedMeshResults();
       ClearPublishedLightRefresh(true);
-      RequeueCpuGeometryAwaitingLight();
       if (PrepareRenderLight)
+      {
+        RequestCpuSettingsRetirement();
         RequestPackedSettingsRetirement();
+      }
     }
     PrepareRenderLight = std::move(fn);
+    if (CpuSettingsRetirementPending_)
+      (void)TryRetireMeshWorkForSettings(nullptr);
   }
   std::shared_ptr<SectionRenderLightBinding>
   GetPublishedRenderLightBinding(glm::ivec3 coord) const
@@ -1584,11 +1586,24 @@ private:
                            int max_count, int &completed);
   void DropReturnedMeshResult(glm::ivec3 coord);
   void ClearReturnedMeshResults(JobTerminalReason reason);
-  void RequeueReturnedMeshResults();
+  void RequestCpuSettingsRetirement();
+  struct KeepDirtyCancellation
+  {
+    glm::ivec3 focus;
+    int radius;
+    bool Outside(glm::ivec3 coord) const;
+  };
+  bool TryCancelMeshWorkKeepingDirty(const KeepDirtyCancellation &request,
+                                     const UBlockWorld *world = nullptr);
+  void RetireCaptureRequests(const KeepDirtyCancellation &request);
+  bool MeshDeliveryIsApplying() const;
+  bool MeshPublicationHasPendingRetirement(glm::ivec3 coord) const;
   bool MeshCaptureOwnerStillCurrent(const UBlockWorld &world,
                                     uint64_t world_epoch, uint64_t generation,
                                     MeshLightInputs policy) const;
   bool ConfigureCapturePolicy(const UBlockWorld &world);
+  bool TryRetireMeshWorkForSettings(
+      const UBlockWorld *world, std::optional<MeshLightInputs> new_policy = std::nullopt);
   bool HasPhysicalNoSurfacePublication(glm::ivec3 coord) const;
   bool ShouldDeferBakedMeshUntilLit(glm::ivec3 coord) const;
   bool IsCurrentPhysicalGeometry(const UBlockWorld &world,
@@ -1607,7 +1622,6 @@ private:
   void DropGeometryAwaitingLight(
       glm::ivec3 coord, JobTerminalReason reason = JobTerminalReason::JobIdentityReplaced);
   void ClearGeometryAwaitingLight(JobTerminalReason reason);
-  void RequeueCpuGeometryAwaitingLight();
   void EnsureAsyncBuilder();
   void EnsureCaptureWorker();
   enum class SnapshotAcquireKind : uint8_t
@@ -1719,6 +1733,9 @@ private:
   // Work which has not reached the owner thread stays in the worker ring.
   static constexpr int kMeshDeliveryBatchSize = 32;
   std::vector<MeshBuildResult> ReturnedMeshResults_;
+  std::optional<KeepDirtyCancellation> PendingKeepDirtyCancellation_;
+  bool CpuSettingsRetirementPending_{false};
+  bool MeshCompletionBatchApplying_{false};
   // Owner-thread rebuilds may finish while publication allocators refuse.
   // One reserved result bounds synchronous output independently of workers.
   std::unique_ptr<MeshBuildResult> SynchronousMeshDelivery_;

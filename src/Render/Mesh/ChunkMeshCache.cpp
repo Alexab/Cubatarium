@@ -591,15 +591,15 @@ void UChunkMeshCache::SetRenderSettings(const RenderSettings &settings)
   const bool lightingChanged = settings.Lighting != Render.Lighting;
   const bool meshSettingsChanged = meshPathChanged || lightingChanged ||
                                    settings.AsyncMeshing != Render.AsyncMeshing;
-  if (meshSettingsChanged && (!ReturnedMeshResults_.empty() || SynchronousMeshDelivery_))
-    RequeueReturnedMeshResults();
+  if (meshSettingsChanged)
+    RequestCpuSettingsRetirement();
   if (meshPathChanged || lightingChanged)
     ClearPublishedLightRefresh(true);
-  if (meshSettingsChanged)
-    RequeueCpuGeometryAwaitingLight();
   if (meshSettingsChanged || settings.GpuPackedMeshing != Render.GpuPackedMeshing)
     RequestPackedSettingsRetirement();
   Render = settings;
+  if (CpuSettingsRetirementPending_)
+    (void)TryRetireMeshWorkForSettings(nullptr);
   if (meshPathChanged)
   {
     for (const auto &entry : Cache)
@@ -616,6 +616,9 @@ void UChunkMeshCache::SetRenderSettings(const RenderSettings &settings)
 }
 void UChunkMeshCache::MarkAllDirty()
 {
+  PendingKeepDirtyCancellation_.reset();
+  CpuSettingsRetirementPending_ = false;
+  PackedSettingsRetirementPending_ = false;
   CancelPendingGpuOutsideLease(glm::ivec3(0), -1);
   ClearPublishedLightRefresh(false);
   ClearReturnedMeshResults(JobTerminalReason::SubmissionEpochChanged);
@@ -687,6 +690,7 @@ void UChunkMeshCache::RebuildAll(UBlockWorld &world, UBlockRegistry &registry)
 bool UChunkMeshCache::HasPendingAsyncMeshWork() const
 {
   if (!DeferredSynchronousMeshes.Empty() || BakedMeshFollowUp_ ||
+      PendingKeepDirtyCancellation_ || CpuSettingsRetirementPending_ ||
       (PackedSettingsRetirementPending_ && GetPendingGpuAppliesCount() != 0) ||
       (GpuDelivery_ && GpuDelivery_->waiting) ||
       !ReturnedMeshResults_.empty() || SynchronousMeshDelivery_ ||
@@ -818,6 +822,10 @@ bool UChunkMeshCache::WaitForAsyncMeshIdleFor(
 
 void UChunkMeshCache::CancelAsyncMeshWork()
 {
+  PendingKeepDirtyCancellation_.reset();
+  CpuSettingsRetirementPending_ = false;
+  PackedSettingsRetirementPending_ = false;
+  RetireCaptureRequests({glm::ivec3(0), -1});
   CancelPendingGpuOutsideLease(glm::ivec3(0), -1);
   ClearPublishedLightRefresh(false);
   ClearReturnedMeshResults(JobTerminalReason::SubmissionEpochChanged);
@@ -839,76 +847,137 @@ void UChunkMeshCache::CancelAsyncInFlightKeepDirty()
   CancelAsyncInFlightKeepDirty(glm::ivec3(0), /*keep_horiz_lease=*/-1);
 }
 
+bool UChunkMeshCache::KeepDirtyCancellation::Outside(glm::ivec3 coord) const
+{
+  return radius < 0 ||
+         std::max(std::abs(coord.x - focus.x), std::abs(coord.z - focus.z)) > radius;
+}
+
+bool UChunkMeshCache::MeshDeliveryIsApplying() const
+{
+  return MeshCompletionBatchApplying_ || SynchronousMeshDeliveryApplying_ ||
+         ApplyingAwaitingLight_ || (GpuDelivery_ && GpuDelivery_->applying);
+}
+
+bool UChunkMeshCache::MeshPublicationHasPendingRetirement(glm::ivec3 coord) const
+{
+  return CpuSettingsRetirementPending_ ||
+         (PendingKeepDirtyCancellation_ && PendingKeepDirtyCancellation_->Outside(coord));
+}
+
+void UChunkMeshCache::RetireCaptureRequests(const KeepDirtyCancellation &request)
+{
+  if (CaptureWorker && request.radius < 0)
+    CaptureWorker->CancelPending();
+  for (auto it = PendingCaptureSet_.begin(); it != PendingCaptureSet_.end();)
+  {
+    const auto coord = it->first;
+    if (!request.Outside(coord))
+    {
+      ++it;
+      continue;
+    }
+    if (CaptureWorker && request.radius >= 0)
+      CaptureWorker->CancelCoord(coord);
+    CaptureStore.Invalidate(coord);
+    it = PendingCaptureSet_.erase(it);
+  }
+  for (auto it = PendingCaptureReady_.begin(); it != PendingCaptureReady_.end();)
+  {
+    if (request.Outside(it->first))
+    {
+      CaptureStore.Invalidate(it->first);
+      it = PendingCaptureReady_.erase(it);
+    }
+    else
+      ++it;
+  }
+}
+
 void UChunkMeshCache::CancelAsyncInFlightKeepDirty(
     glm::ivec3 focus_ground_chunk, int keep_horiz_lease)
 {
-  const auto outside_lease = [&](glm::ivec3 coord)
+  PendingKeepDirtyCancellation_ = KeepDirtyCancellation{focus_ground_chunk, keep_horiz_lease};
+  if (TryCancelMeshWorkKeepingDirty(*PendingKeepDirtyCancellation_))
+    PendingKeepDirtyCancellation_.reset();
+}
+
+bool UChunkMeshCache::TryCancelMeshWorkKeepingDirty(const KeepDirtyCancellation &request,
+                                                        const UBlockWorld *world)
+{
+  if (MeshDeliveryIsApplying())
+    return false;
+  // Every retired owner must have its repair ready before the builder revokes
+  // worker receipts. The old queues and Dirty lanes stay live on refusal.
+  std::optional<UChunkDirtySet> replacement;
+  const auto stage = [&](glm::ivec3 coord)
   {
-    return keep_horiz_lease < 0 ||
-           std::max(std::abs(coord.x - focus_ground_chunk.x),
-                    std::abs(coord.z - focus_ground_chunk.z)) > keep_horiz_lease;
+    if (!request.Outside(coord) || (world && !world->GetChunkManager().HasChunk(coord)))
+      return;
+    const auto &target = replacement ? *replacement : Dirty;
+    if (target.IsFirstMesh(coord))
+      return;
+    if (!replacement)
+      replacement.emplace(Dirty);
+    replacement->MarkDirtyPriority(coord);
   };
+  try
+  {
+    for (const auto &entry : ActiveMeshSourceRevision)
+      stage(entry.first);
+    for (const auto &entry : PendingCaptureSet_)
+      stage(entry.first);
+    for (const auto &entry : PendingCaptureReady_)
+      stage(entry.first);
+    for (const auto &entry : GeometryAwaitingLight_)
+      stage(entry.first);
+    for (const auto &result : ReturnedMeshResults_)
+      stage(result.coord);
+    if (SynchronousMeshDelivery_)
+      stage(SynchronousMeshDelivery_->coord);
+    for (const auto &entry : PendingGpuApplies)
+      stage(entry.coord);
+    if (GpuDelivery_ && GpuDelivery_->waiting)
+      stage(GpuDelivery_->pending.coord);
+    if (AsyncBuilder)
+      AsyncBuilder->CancelPendingOutsideHorizontalRadius(request.focus, request.radius);
+  }
+  catch (const std::bad_alloc &)
+  {
+    return false;
+  }
+  if (replacement)
+    Dirty = std::move(*replacement);
   for (auto it = PublishedLightRefreshPending_.begin(); it != PublishedLightRefreshPending_.end();)
   {
     const auto coord = (it++)->first;
-    if (outside_lease(coord))
+    if (request.Outside(coord))
       RetirePublishedLightRefreshToStaleLight(coord);
   }
-  // Dirty is removed at schedule time — re-queue Active coords before drop so
-  // "KeepDirty" is real (otherwise cancel orphans remesh debt).
-  // Underfeet lease: keep Active tracking for horiz≤keep (no MarkDirty storm).
-  for (const auto &entry : ActiveMeshSourceRevision)
+  RetireCaptureRequests(request);
+  for (auto it = GeometryAwaitingLight_.begin(); it != GeometryAwaitingLight_.end();)
   {
-    if (!outside_lease(entry.first))
-      continue;
-    // KeepDirty returns accepted work to its executable queue. A drawable
-    // predecessor cannot settle the cancelled request, and request revisions
-    // cannot be ordered against geometry-input publication revisions.
-    Dirty.MarkDirtyPriority(entry.first);
+    const auto coord = (it++)->first;
+    if (request.Outside(coord))
+      DropGeometryAwaitingLight(coord, JobTerminalReason::SubmissionEpochChanged);
   }
-  if (AsyncBuilder)
-    AsyncBuilder->CancelPendingOutsideHorizontalRadius(focus_ground_chunk,
-                                                       keep_horiz_lease);
-  // Builder InFlight was cleared; Active/RemeshAfterApply must follow or
-  // HasInflightMeshBuild stays true and RemeshAfterApply loops forever while
-  // async count (builder-only) looks drained.
-  std::vector<glm::ivec3> cancelled_geometry;
-  for (const auto &entry : GeometryAwaitingLight_)
-  {
-    const int horiz = std::max(std::abs(entry.first.x - focus_ground_chunk.x),
-                               std::abs(entry.first.z - focus_ground_chunk.z));
-    if (keep_horiz_lease < 0 || horiz > keep_horiz_lease)
-      cancelled_geometry.push_back(entry.first);
-  }
-  for (const auto &coord : cancelled_geometry)
-    DropGeometryAwaitingLight(coord);
-  if (SynchronousMeshDelivery_)
-  {
-    const auto coord = SynchronousMeshDelivery_->coord;
-    const int distance = std::max(std::abs(coord.x - focus_ground_chunk.x),
-                                  std::abs(coord.z - focus_ground_chunk.z));
-    if (distance > keep_horiz_lease)
-    {
-      Dirty.MarkDirtyPriority(coord);
-      ClearSynchronousMeshDelivery();
-    }
-  }
+  if (SynchronousMeshDelivery_ && request.Outside(SynchronousMeshDelivery_->coord))
+    ClearSynchronousMeshDelivery();
   ReturnedMeshResults_.erase(std::remove_if(ReturnedMeshResults_.begin(),
       ReturnedMeshResults_.end(), [&](const auto &result)
       {
-        const int distance = std::max(std::abs(result.coord.x - focus_ground_chunk.x),
-                                      std::abs(result.coord.z - focus_ground_chunk.z));
-        if (distance <= keep_horiz_lease)
+        if (!request.Outside(result.coord))
           return false;
         if (result.jobId)
           UJobStageTrace::NoteTerminal(result.stageTrace, JobStage::Cancelled,
                                        JobTerminalReason::SubmissionEpochChanged);
         return true;
       }), ReturnedMeshResults_.end());
-  CancelPendingGpuOutsideLease(focus_ground_chunk, keep_horiz_lease);
+  CancelPendingGpuOutsideLease(request.focus, request.radius);
   for (auto it = ActiveMeshSourceRevision.begin(); it != ActiveMeshSourceRevision.end();)
-    it = outside_lease(it->first) ? ActiveMeshSourceRevision.erase(it) : std::next(it);
+    it = request.Outside(it->first) ? ActiveMeshSourceRevision.erase(it) : std::next(it);
   RemeshAfterApply.clear();
+  return true;
 }
 
 void UChunkMeshCache::CancelInFlightOutsideHorizontalRadius(
@@ -5525,6 +5594,9 @@ void UChunkMeshCache::RemoveChunk(glm::ivec3 chunkCoord)
     AsyncBuilder->ForgetInflight(chunkCoord);
   MeshRevisions.Erase(chunkCoord);
   ActiveMeshSourceRevision.erase(chunkCoord);
+  if (PendingCaptureSet_.erase(chunkCoord) && CaptureWorker)
+    CaptureWorker->CancelCoord(chunkCoord);
+  PendingCaptureReady_.erase(chunkCoord);
   CaptureStore.Invalidate(chunkCoord);
   SoftDeferHeld.erase(chunkCoord);
   EnterTerminalHeld.erase(chunkCoord);
@@ -5581,6 +5653,9 @@ void UChunkMeshCache::RemoveColumn(glm::ivec3 ground_coord, int min_cy,
     ScheduledThisFrame_.erase(slice);
     MeshRevisions.Erase(slice);
     ActiveMeshSourceRevision.erase(slice);
+    if (PendingCaptureSet_.erase(slice) && CaptureWorker)
+      CaptureWorker->CancelCoord(slice);
+    PendingCaptureReady_.erase(slice);
     CaptureStore.Invalidate(slice);
     SoftDeferHeld.erase(slice);
     if (AsyncBuilder)
@@ -7286,7 +7361,8 @@ bool UChunkMeshCache::CommitGpuMeshResult(
     *defer_delivery = true;
     return false;
   }
-  if (defer_delivery && PackedSettingsRetirementPending_ && !(cancelled && *cancelled))
+  if (defer_delivery && !(cancelled && *cancelled) &&
+      (PackedSettingsRetirementPending_ || MeshPublicationHasPendingRetirement(coord)))
   {
     // A binding callback may change settings while this candidate owns its
     // staging slot. Return it intact to the settings transfer.
@@ -9078,17 +9154,31 @@ bool UChunkMeshCache::NeedsPhysicalFieldInputColumn(glm::ivec3 column) const
 
 bool UChunkMeshCache::ConfigureCapturePolicy(const UBlockWorld &world)
 {
+  if (PendingKeepDirtyCancellation_)
+  {
+    if (!TryCancelMeshWorkKeepingDirty(*PendingKeepDirtyCancellation_, &world))
+      return false;
+    PendingKeepDirtyCancellation_.reset();
+  }
   const auto policy = Render.GreedyMeshing && PrepareRenderLight &&
                               Render.Lighting == LightingMode::Full &&
                               world.GetLightingConfigurationIdentity() !=
                                   static_cast<uint64_t>(LightingMode::Flat)
                           ? MeshLightInputs::PhysicalField
                           : MeshLightInputs::Baked;
-  const bool capture_policy_changed = CaptureStore.LightInputsPolicy() != policy;
-  if (!capture_policy_changed && !PackedSettingsRetirementPending_)
+  return TryRetireMeshWorkForSettings(
+      &world, CaptureStore.LightInputsPolicy() != policy ? std::optional<MeshLightInputs>(policy)
+                                                        : std::nullopt);
+}
+
+bool UChunkMeshCache::TryRetireMeshWorkForSettings(
+    const UBlockWorld *world, std::optional<MeshLightInputs> new_policy)
+{
+  const bool capture_policy_changed = new_policy.has_value();
+  const bool reset_mesh_work = capture_policy_changed || CpuSettingsRetirementPending_;
+  if (!reset_mesh_work && !PackedSettingsRetirementPending_)
     return true;
-  if ((GpuDelivery_ && GpuDelivery_->applying) ||
-      (ApplyingAwaitingLight_ && (capture_policy_changed || ApplyingAwaitingLight_->gpu)))
+  if (MeshDeliveryIsApplying())
     return false;
 
   // Preserve the original lanes, age and deferred priority hints if preparing
@@ -9096,7 +9186,7 @@ bool UChunkMeshCache::ConfigureCapturePolicy(const UBlockWorld &world)
   std::optional<UChunkDirtySet> replacement;
   const auto stage_retry = [&](glm::ivec3 coord)
   {
-    if (!world.GetChunkManager().HasChunk(coord))
+    if (world && !world->GetChunkManager().HasChunk(coord))
       return;
     const bool first_mesh = !HasDrawableGreedyMesh(coord);
     const auto &staged = replacement ? *replacement : Dirty;
@@ -9132,10 +9222,15 @@ bool UChunkMeshCache::ConfigureCapturePolicy(const UBlockWorld &world)
   };
   try
   {
-    if (capture_policy_changed)
+    if (reset_mesh_work)
     {
-      for (const auto &[coord, mesh] : GreedyCache)
-        stage_retry(coord);
+      if (capture_policy_changed)
+      {
+        for (const auto &[coord, mesh] : GreedyCache)
+          stage_retry(coord);
+        for (const auto &[coord, state] : PublishedLightRefreshPending_)
+          stage_retry(coord);
+      }
       for (const auto &[coord, revision] : ActiveMeshSourceRevision)
         stage_retry(coord);
       for (const auto &[coord, state] : PendingCaptureSet_)
@@ -9143,8 +9238,6 @@ bool UChunkMeshCache::ConfigureCapturePolicy(const UBlockWorld &world)
       for (const auto &[coord, state] : PendingCaptureReady_)
         stage_retry(coord);
       for (const auto &[coord, state] : GeometryAwaitingLight_)
-        stage_retry(coord);
-      for (const auto &[coord, state] : PublishedLightRefreshPending_)
         stage_retry(coord);
       for (const auto &result : ReturnedMeshResults_)
         stage_retry(result.coord);
@@ -9182,7 +9275,7 @@ bool UChunkMeshCache::ConfigureCapturePolicy(const UBlockWorld &world)
   static_assert(std::is_nothrow_move_assignable_v<UChunkDirtySet>);
   if (replacement)
     Dirty = std::move(*replacement);
-  if (!capture_policy_changed)
+  if (!reset_mesh_work)
   {
     visit_packed_sources([&](glm::ivec3 coord, uint64_t revision)
     {
@@ -9204,9 +9297,9 @@ bool UChunkMeshCache::ConfigureCapturePolicy(const UBlockWorld &world)
     PackedSettingsRetirementPending_ = false;
     return true;
   }
-  CaptureStore.SetLightInputsPolicy(policy);
-  if (CaptureWorker)
-    CaptureWorker->CancelPending();
+  if (capture_policy_changed)
+    CaptureStore.SetLightInputsPolicy(*new_policy);
+  RetireCaptureRequests({glm::ivec3(0), -1});
   ClearReturnedMeshResults(JobTerminalReason::SubmissionEpochChanged);
   ClearGeometryAwaitingLight(JobTerminalReason::SubmissionEpochChanged);
   if (GpuDelivery_ && GpuDelivery_->waiting)
@@ -9218,10 +9311,9 @@ bool UChunkMeshCache::ConfigureCapturePolicy(const UBlockWorld &world)
   GpuExtractInFlight.clear();
   ActiveMeshSourceRevision.clear();
   RemeshAfterApply.clear();
-  PendingCaptureSet_.clear();
-  PendingCaptureReady_.clear();
   SoftDeferHeld.clear();
   SoftDeferHeldAge.clear();
+  CpuSettingsRetirementPending_ = false;
   PackedSettingsRetirementPending_ = false;
   return true;
 }
@@ -9469,20 +9561,6 @@ void UChunkMeshCache::DropGeometryAwaitingLight(glm::ivec3 coord,
                                 GeometryAwaitingLightQueue_.end(), coord);
   if (queued != GeometryAwaitingLightQueue_.end())
     GeometryAwaitingLightQueue_.erase(queued);
-}
-
-void UChunkMeshCache::RequeueCpuGeometryAwaitingLight()
-{
-  for (auto it = GeometryAwaitingLight_.begin(); it != GeometryAwaitingLight_.end();)
-  {
-    const auto current = it++;
-    if (current->second.gpu)
-      continue;
-    const auto coord = current->first;
-    Dirty.MarkDirtyPriority(coord);
-    ActiveMeshSourceRevision.erase(coord);
-    DropGeometryAwaitingLight(coord, JobTerminalReason::SubmissionEpochChanged);
-  }
 }
 
 void UChunkMeshCache::ClearGeometryAwaitingLight(JobTerminalReason reason)
@@ -10584,6 +10662,12 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
   {
     if (!retain_apply_owner)
       throw;
+    *defer_delivery = true;
+    return;
+  }
+  if (retain_apply_owner && !(awaiting_light && ApplyingAwaitingLight_->cancelled) &&
+      !SynchronousMeshDeliveryCancelled_ && MeshPublicationHasPendingRetirement(result.coord))
+  {
     *defer_delivery = true;
     return;
   }
@@ -14446,25 +14530,30 @@ void UChunkMeshCache::ClearReturnedMeshResults(JobTerminalReason reason)
   ReturnedMeshResults_.clear();
 }
 
-void UChunkMeshCache::RequeueReturnedMeshResults()
+void UChunkMeshCache::RequestCpuSettingsRetirement()
 {
-  if (SynchronousMeshDelivery_)
-  {
-    const auto coord = SynchronousMeshDelivery_->coord;
-    Dirty.MarkDirtyPriority(coord);
-    ActiveMeshSourceRevision.erase(coord);
-  }
-  for (const auto &result : ReturnedMeshResults_)
-    Dirty.MarkDirtyPriority(result.coord);
-  for (const auto &result : ReturnedMeshResults_)
-    ActiveMeshSourceRevision.erase(result.coord);
-  ClearReturnedMeshResults(JobTerminalReason::SubmissionEpochChanged);
+  CpuSettingsRetirementPending_ = CpuSettingsRetirementPending_ ||
+      MeshCompletionBatchApplying_ || SynchronousMeshDelivery_ ||
+      !ReturnedMeshResults_.empty() || !GeometryAwaitingLight_.empty() ||
+      !ActiveMeshSourceRevision.empty() ||
+      !PendingCaptureSet_.empty() || !PendingCaptureReady_.empty() ||
+      (AsyncBuilder && AsyncBuilder->HasPendingWork());
 }
 
 int UChunkMeshCache::DrainMeshCompletions(const UBlockWorld &world,
                                          UBlockRegistry &registry,
                                          int max_count, int &completed)
 {
+  if (MeshCompletionBatchApplying_)
+    return 0;
+  MeshCompletionBatchApplying_ = true;
+  struct BatchDeliveryGuard
+  {
+    bool &applying;
+    ~BatchDeliveryGuard() { applying = false; }
+  };
+  const BatchDeliveryGuard guard{MeshCompletionBatchApplying_};
+
   int consumed = 0;
   while (consumed < max_count)
   {
@@ -14500,6 +14589,11 @@ int UChunkMeshCache::DrainMeshCompletions(const UBlockWorld &world,
       }
       if (refused)
         break;
+      if (CpuSettingsRetirementPending_ || PendingKeepDirtyCancellation_)
+      {
+        ++next;
+        break;
+      }
     }
     if (next != batch.end())
     {
@@ -14507,6 +14601,8 @@ int UChunkMeshCache::DrainMeshCompletions(const UBlockWorld &world,
       ReturnedMeshResults_.swap(batch);
       break;
     }
+    if (CpuSettingsRetirementPending_ || PendingKeepDirtyCancellation_)
+      break;
   }
   return consumed;
 }

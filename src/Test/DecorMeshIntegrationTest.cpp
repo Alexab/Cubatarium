@@ -144,6 +144,24 @@ struct ChunkMeshCaptureAdmissionTestAccess
     cache.Dirty.MarkDirtyPriority(dirty);
     cache.Dirty.AdvanceScheduleFrame();
   }
+  static void ParkCompletedCpuBatch(UChunkMeshCache &cache)
+  {
+    cache.ReturnedMeshResults_ = cache.AsyncBuilder->DrainCompleted(8);
+  }
+
+  static size_t ReturnedCpuBatchSize(const UChunkMeshCache &cache)
+  {
+    return cache.ReturnedMeshResults_.size();
+  }
+
+  static void RecordCaptureReceipt(UChunkMeshCache &cache, glm::ivec3 coord,
+                                   uint64_t revision, bool ready)
+  {
+    if (ready)
+      cache.PendingCaptureReady_.emplace(coord, revision);
+    else
+      cache.PendingCaptureSet_.emplace(coord, UChunkMeshCache::PendingCaptureEntry{revision, 3});
+  }
 
   static bool RetainsCaptureTransition(const UChunkMeshCache &cache,
                                        glm::ivec3 pending, glm::ivec3 returned,
@@ -7308,6 +7326,170 @@ static void TestReturnedMeshAdmissionRefusal(
   }
 }
 
+enum class CpuMeshHandoff { Settings, CancelAll, CancelOutside, ApplySettings, ApplyCancel, LeaseBeforeDelivery };
+
+static size_t TestCpuMeshLifecycleHandoff(cutum::UBlockRegistry &registry,
+                                         const cutum::UBlockDefinitionStorage *definitions,
+                                         CpuMeshHandoff mode, size_t cutoff,
+                                         bool baseline = false, bool evict_after_refusal = false)
+{
+  using namespace cutum;
+  const glm::ivec3 first(0), second(2, 0, 0), pending_capture(4, 0, 0), ready_capture(6, 0, 0);
+  const bool worker_owns_results = mode == CpuMeshHandoff::LeaseBeforeDelivery;
+  const bool keep_first = mode == CpuMeshHandoff::CancelOutside || worker_owns_results;
+  const bool applying = mode == CpuMeshHandoff::ApplySettings || mode == CpuMeshHandoff::ApplyCancel;
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  for (const auto coord : {first, second, pending_capture, ready_capture})
+    world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(4), kStone);
+  CountingPhysicalMesher mesher;
+  UChunkMeshCache cache;
+  auto settings = MakeFrustumMeshSettings();
+  settings.AsyncMeshing = true;
+  cache.SetRenderSettings(settings);
+  cache.SetMesherBackend(&mesher);
+  cache.SetMeshRebuildFocus(first, 8, 1);
+  bool invoke_during_apply = applying;
+  const auto request = [&]()
+  {
+    if (mode == CpuMeshHandoff::Settings || mode == CpuMeshHandoff::ApplySettings)
+    {
+      settings.AsyncMeshing = false;
+      cache.SetRenderSettings(settings);
+    }
+    else if (keep_first)
+      cache.CancelAsyncInFlightKeepDirty(first, 0);
+    else
+      cache.CancelAsyncInFlightKeepDirty();
+  };
+  cache.SetPrepareRenderLightFn(
+      [&](uint64_t epoch, const SectionGeometryRenderInputs &geometry,
+          const SectionRenderLightSnapshot &light) -> std::shared_ptr<SectionRenderLightBinding>
+      {
+        auto binding = std::make_shared<TestRenderLightBinding>(epoch, geometry, light);
+        if (std::exchange(invoke_during_apply, false))
+          request();
+        return binding;
+      });
+  for (const auto coord : {first, second})
+  {
+    cache.MarkDirtyPriority(coord);
+    RelightJobSpec spec;
+    spec.min_world_y = world.GetVerticalProfile().MinY;
+    spec.max_world_y = world.GetVerticalProfile().MaxY;
+    const auto field = UChunkRelightSnapshot::CaptureSections(world, spec, {coord}).Compute(registry);
+    Expect(field.inputs_complete && field.chunks.size() == 1, "handoff fixture computes a complete field");
+    world.GetChunkManager().ReplaceComputedSectionLightVolume(coord, *field.chunks[0].padded_light, true, true);
+    Expect(world.RecordLightCalculation(field, registry.GetDefinitionsCatalogSnapshot()) == 1,
+           "handoff fixture installs the field certificate");
+    const auto *chunk = world.GetChunkManager().GetChunk(coord);
+    const auto epoch = cache.GetCaptureStore().WorldEpoch();
+    const auto revision = cache.GetChunkMeshRevision(coord);
+    auto &demand = cache.GetRenderDemandStore();
+    demand.NoteDemand(coord, revision, chunk->GetLightFieldRevision(), 0, 0, epoch, chunk->GetIncarnation());
+    demand.NoteLightCalculationSettled(coord, epoch, chunk->GetIncarnation(),
+                                       chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
+    auto snapshot = ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(cache, world, coord, revision);
+    Expect(snapshot && ChunkMeshCaptureAdmissionTestAccess::AdmitCpuThenAdvanceReceiptFrame(
+               cache, std::move(*snapshot), registry) &&
+               cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)), "real worker produces each CPU result");
+  }
+  for (const auto coord : {pending_capture, ready_capture})
+  {
+    const auto revision = cache.GetChunkMeshRevision(coord);
+    Expect(ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(cache, world, coord, revision).has_value(),
+           "capture receipt fixture retains an actual immutable snapshot");
+    ChunkMeshCaptureAdmissionTestAccess::RecordCaptureReceipt(cache, coord, revision, coord == ready_capture);
+  }
+  if (!applying && !worker_owns_results)
+    ChunkMeshCaptureAdmissionTestAccess::ParkCompletedCpuBatch(cache);
+  if (applying)
+    cache.DrainAsyncMeshResults(world, registry, 2);
+  if (baseline && applying)
+  {
+    Expect(cache.GetPublishCount(first) == 1 && cache.GetPublishCount(second) == 1,
+           "original in-flight batch publishes both old results across the settings change");
+    std::cout << "cpu_handoff_original callback_old_publications=2\n";
+    return 0;
+  }
+  const auto retained_results = [&]()
+  {
+    return worker_owns_results
+        ? ChunkMeshCaptureAdmissionTestAccess::TransitionWorkerResults(cache)
+        : ChunkMeshCaptureAdmissionTestAccess::ReturnedCpuBatchSize(cache);
+  };
+  const auto credits = UPipelineAdmission::Get().ResultPendingBytes();
+  Expect(credits > 0 && cache.GetPublishCount(first) == 0 && cache.GetPublishCount(second) == 0 &&
+             retained_results() == 2,
+         "two exact CPU results are retained at the settings or cancellation boundary");
+  bool threw = false;
+  observation::Counts counts;
+  {
+    const observation::Scope allocation(cutoff);
+    try
+    {
+      if (!applying)
+        request();
+      cache.DrainAsyncMeshResults(world, registry, 0);
+    }
+    catch (const std::bad_alloc &)
+    {
+      threw = true;
+    }
+    counts = observation::Snapshot();
+  }
+  if (baseline)
+  {
+    Expect(threw && counts.refusals > 0 && cache.GetRenderSettings().AsyncMeshing &&
+               ChunkMeshCaptureAdmissionTestAccess::ReturnedCpuBatchSize(cache) == 2,
+           "original settings throws before transferring the held result");
+    std::cout << "cpu_handoff_original settings_throws=1\n";
+    return 0;
+  }
+  Expect(!threw, "configuration and cancellation defer an allocation refusal");
+  if (cutoff != SIZE_MAX)
+  {
+    Expect(counts.refusals > 0 && cache.GetDirtyCount() == 0 &&
+               retained_results() == 2 &&
+               cache.HasPendingCaptureWork(pending_capture) && cache.HasPendingCaptureWork(ready_capture) &&
+               UPipelineAdmission::Get().ResultPendingBytes() == credits,
+           "each refusal preserves both CPU results, both capture receipts and their repair ownership");
+    if (evict_after_refusal)
+    {
+      cache.RemoveChunk(second);
+      cache.RemoveColumn(ready_capture, 0, 0);
+      world.GetChunkManager().RemoveChunk(second);
+      world.GetChunkManager().RemoveChunk(ready_capture);
+      Expect(!cache.HasPendingCaptureWork(ready_capture) && retained_results() == 1,
+             "eviction removes the old ready receipt and CPU result during a refused handoff");
+    }
+    cache.DrainAsyncMeshResults(world, registry, 0);
+  }
+  const auto expected_repairs = evict_after_refusal ? 2u : (keep_first ? 3u : 4u);
+  Expect(cache.GetDirtyCount() == expected_repairs &&
+             cache.IsChunkMeshDirty(second) == !evict_after_refusal &&
+             cache.IsChunkMeshDirty(pending_capture) &&
+             cache.IsChunkMeshDirty(ready_capture) == !evict_after_refusal &&
+             !cache.HasPendingCaptureWork(pending_capture) && !cache.HasPendingCaptureWork(ready_capture) &&
+             retained_results() == (keep_first ? 1u : 0u),
+         "one repair per retired owner is admitted and the leased CPU result remains intact");
+  if (keep_first)
+  {
+    Expect(!cache.IsChunkMeshDirty(first) && cache.HasInflightMeshBuild(first),
+           "lease preserves the original first result");
+    cache.DrainAsyncMeshResults(world, registry, 1);
+    Expect(cache.GetPublishCount(first) == 1, "retained leased result publishes through the normal path");
+  }
+  Expect(UPipelineAdmission::Get().ResultPendingBytes() == 0, "retirement returns all result credits");
+  if (cutoff == SIZE_MAX)
+    std::cout << "cpu_handoff mode=" << static_cast<int>(mode)
+              << " attempts=" << counts.attempts << " requested_peak=" << counts.peak << '\n';
+  if (evict_after_refusal)
+    std::cout << "cpu_handoff_eviction retired_cpu=1 retired_ready=1 queued_survivors=2\n";
+  return counts.attempts;
+}
+
 static void TestSynchronousMeshDeliveryRefusal(
     cutum::UBlockRegistry &registry,
     const cutum::UBlockDefinitionStorage *definitions)
@@ -11245,6 +11427,25 @@ int main(int argc, char **argv)
       MakeDefinitions();
   cutum::UBlockRegistry registry(nullptr, definitions);
 
+  if (argc == 2 && std::string_view(argv[1]) == "--cpu-mesh-handoff-baseline")
+  {
+    TestCpuMeshLifecycleHandoff(registry, definitions.get(), CpuMeshHandoff::Settings, 0, true);
+    TestCpuMeshLifecycleHandoff(registry, definitions.get(), CpuMeshHandoff::ApplySettings, SIZE_MAX, true);
+    return 0;
+  }
+  if (argc == 2 && std::string_view(argv[1]) == "--cpu-mesh-handoff")
+  {
+    for (const auto mode : {CpuMeshHandoff::Settings, CpuMeshHandoff::CancelAll,
+                            CpuMeshHandoff::CancelOutside, CpuMeshHandoff::ApplySettings,
+                            CpuMeshHandoff::ApplyCancel, CpuMeshHandoff::LeaseBeforeDelivery})
+    {
+      const auto attempts = TestCpuMeshLifecycleHandoff(registry, definitions.get(), mode, SIZE_MAX);
+      for (size_t n = 0; n < attempts; ++n)
+        TestCpuMeshLifecycleHandoff(registry, definitions.get(), mode, n);
+    }
+    TestCpuMeshLifecycleHandoff(registry, definitions.get(), CpuMeshHandoff::CancelAll, 0, false, true);
+    return 0;
+  }
   if (argc == 2 && std::string_view(argv[1]) == "--published-light-cancel-baseline")
   {
     PublishedLightRefusalProbe probe{1, false, true};

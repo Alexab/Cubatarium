@@ -697,16 +697,28 @@ void UAsyncMeshBuilder::CancelPendingOutsideHorizontalRadius(glm::ivec3 focus,
 {
   if (keep_radius < 0) { CancelPending(); return; }
   std::unordered_set<uint64_t> protected_jobs;
+  const auto outside = [&](glm::ivec3 coord)
+  {
+    return std::max(std::abs(coord.x - focus.x),
+                    std::abs(coord.z - focus.z)) > keep_radius;
+  };
+  const std::function<bool(uint64_t)> cancel_pool =
+      [&](uint64_t id) { return !protected_jobs.count(id); };
+  std::vector<MeshBuildResult> completed;
   {
     std::lock_guard<std::mutex> lock(InFlightMutex);
+    std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
+    for (const auto &[coord, job] : TrackedJobs)
+      if (!outside(coord) && !job.overflow_retry)
+        protected_jobs.insert(job.id);
+
+    completed = Completed.ExtractIf([&](const MeshBuildResult &result) noexcept
+    { return !protected_jobs.count(result.jobId); });
+
     for (auto it = TrackedJobs.begin(); it != TrackedJobs.end();)
     {
-      const int horizontal = std::max(std::abs(it->first.x-focus.x),
-                                       std::abs(it->first.z-focus.z));
-      if (horizontal <= keep_radius)
+      if (!outside(it->first))
       {
-        if (!it->second.overflow_retry)
-          protected_jobs.insert(it->second.id);
         ++it;
       }
       else
@@ -718,23 +730,15 @@ void UAsyncMeshBuilder::CancelPendingOutsideHorizontalRadius(glm::ivec3 focus,
         it = TrackedJobs.erase(it);
       }
     }
-    const auto outside = [&](glm::ivec3 coord) {
-      return std::max(std::abs(coord.x - focus.x),
-                      std::abs(coord.z - focus.z)) > keep_radius;
-    };
     // Already-produced retries have the same cancellation boundary as jobs.
     // Protected retries remain owned even when overflow retired their CPU job.
-    std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
     for (auto it = DiscardedRetries.begin(); it != DiscardedRetries.end();)
       it = outside(it->first) ? DiscardedRetries.erase(it) : std::next(it);
   }
-  Pool.CancelPendingJobsIf([&](uint64_t id) { return !protected_jobs.count(id); });
-  Completed.EraseIf([&](const MeshBuildResult &result) {
-    if (protected_jobs.count(result.jobId)) return false;
+  Pool.CancelPendingJobsIf(cancel_pool);
+  for (const auto &result : completed)
     UJobStageTrace::NoteTerminal(result.stageTrace, JobStage::Cancelled,
                                  JobTerminalReason::JobIdentityReplaced);
-    return true;
-  });
 }
 
 std::vector<UAsyncMeshBuilder::RetryReceipt> UAsyncMeshBuilder::SnapshotOverflowRetries() const
