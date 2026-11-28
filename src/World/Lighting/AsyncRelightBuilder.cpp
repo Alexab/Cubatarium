@@ -45,16 +45,6 @@ bool TrackRelightCaptureStorage()
   return enabled;
 }
 
-void AddRelightResultBacking(StlSourceStorage &storage, const RelightComputeResult &result)
-{
-  result.AddBackingStorage(storage);
-  for (const auto &chunk : result.chunks)
-    if (chunk.padded_light)
-      storage.SharedObject<SectionLightVolume>();
-  if (result.content_certificate)
-    result.content_certificate->AddStorage(storage);
-}
-
 std::vector<RelightJobSpec> TakeRetrySpecs(std::list<RelightJobSpec> &source)
 {
   static_assert(std::is_nothrow_move_constructible_v<RelightJobSpec>);
@@ -134,7 +124,7 @@ struct UAsyncRelightBuilder::WorkSlot
     ReleaseCapture();
     CubatariumLogInfo("AsyncRelightStorage", "before publish");
     StlSourceStorage output;
-    AddRelightResultBacking(output, result);
+    result.AddOutputStorage(output);
     const auto &spec = result.retry_spec;
     const auto &profile = result.input_profile;
     const int low = std::max(spec.min_world_y, profile.MinY);
@@ -157,7 +147,12 @@ struct UAsyncRelightBuilder::WorkSlot
                          " targets=" + std::to_string(domain.targets) +
                          " immediate_reads=" + std::to_string(domain.immediate_reads) +
                          " sky_reads=" + std::to_string(domain.sky_reads) +
-                         " stamp_slots=" + std::to_string(domain.stamp_capacity));
+                         " stamp_slots=" + std::to_string(domain.stamp_capacity) +
+                         " outputs=" + std::to_string(result.chunks.size()) +
+                         " output_slots=" + std::to_string(result.chunks.capacity()) +
+                         " certificate=" + std::to_string(bool(result.content_certificate)) +
+                         " sky_queue_bytes=" + std::to_string(result.sky_flood_work.peak_queue_requested_bytes) +
+                         " block_queue_bytes=" + std::to_string(result.block_flood_work.peak_queue_requested_bytes));
   }
 
   UAsyncRelightBuilder &Owner;
@@ -245,12 +240,11 @@ AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueJob(
     return timings;
   }
 
-  UChunkRelightSnapshot snapshot;
-  {
+  auto snapshot = [&] {
     const auto lock_wait_started = std::chrono::steady_clock::now();
     std::unique_lock<std::mutex> capture_lock(gRelightCaptureMutex);
     const auto lock_acquired = std::chrono::steady_clock::now();
-    snapshot = UChunkRelightSnapshot::Capture(world, spec);
+    auto captured = UChunkRelightSnapshot::Capture(world, spec);
     const auto snapshot_captured = std::chrono::steady_clock::now();
     timings.capture_lock_wait_ms =
         std::chrono::duration<double, std::milli>(lock_acquired -
@@ -260,7 +254,8 @@ AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueJob(
         std::chrono::duration<double, std::milli>(snapshot_captured -
                                                   lock_acquired)
             .count();
-  }
+    return captured;
+  }();
   LastCaptureFullN = snapshot.GetCapturedFullChunks();
   LastCaptureNeighborLightN = snapshot.GetCapturedNeighborLightChunks();
   WorkToken work_token;
@@ -500,7 +495,7 @@ UAsyncRelightBuilder::StorageSnapshot UAsyncRelightBuilder::InspectStorage() con
   Completed.InspectStorage([&](size_t count) { slots.Buffer(count, sizeof(RelightComputeResult)); },
                            [&](const RelightComputeResult &result) {
                              ++out.completed;
-                             AddRelightResultBacking(completed, result);
+                             result.AddOutputStorage(completed);
                            });
   out.completed_slots = slots.bytes;
   out.completed_backing = completed.bytes;

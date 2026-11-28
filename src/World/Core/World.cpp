@@ -9725,12 +9725,13 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
         [&](const RelightJobSpec &original)
         {
           auto retry = original;
-          retry.job_id = ++NextAsyncRelightJobId;
-          AsyncRelight->EnqueueJob(BlockWorld, retry, *BlockRegistry);
-          if (retry.column_center_only && !retry.block_positions.empty())
+          const auto job_id = ++NextAsyncRelightJobId;
+          retry.job_id = job_id;
+          AsyncRelight->EnqueueJob(BlockWorld, std::move(retry), *BlockRegistry);
+          if (original.column_center_only && !original.block_positions.empty())
           {
-            const auto center = UChunkManager::WorldToChunk(retry.block_positions.front());
-            AsyncRelightColumnsInFlight[{center.x, center.z}] = retry.job_id;
+            const auto center = UChunkManager::WorldToChunk(original.block_positions.front());
+            AsyncRelightColumnsInFlight[{center.x, center.z}] = job_id;
           }
           return true;
         });
@@ -10380,9 +10381,10 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
         std::chrono::duration<double, std::milli>(light_t1 - merge_t0).count();
     PhysicsTelemetryData.RelightMergeLightMs += merge_ms;
     PhysicsTelemetryData.RelightApplyLightMs += merge_ms;
+    const auto &sources = result.retry_spec.block_positions;
     std::vector<glm::ivec2> primary_grounds;
-    primary_grounds.reserve(result.source_block_positions.size());
-    for (const glm::ivec3 &pos : result.source_block_positions)
+    primary_grounds.reserve(sources.size());
+    for (const glm::ivec3 &pos : sources)
     {
       const glm::ivec3 chunk = UChunkManager::WorldToChunk(pos);
       primary_grounds.push_back(glm::ivec2(chunk.x, chunk.z));
@@ -10688,7 +10690,7 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
       CubatariumLogInfo(
           "RelightAudit",
           "apply job=" + std::to_string(result.job_id) + " source_count=" +
-              std::to_string(result.source_block_positions.size()) +
+              std::to_string(sources.size()) +
               " chunks=" + std::to_string(result.chunks.size()) + " changed=" +
               std::to_string(light_changes.changed_coords.size()) +
               " stale_mesh=" + std::to_string(stale_mesh_coords.size()) +
@@ -10714,7 +10716,7 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
     if (enqueue_background_frontier && result.frontier_unfinished &&
         Persistence && !defer_side_iter && !consume_mode)
     {
-      for (const glm::ivec3 &pos : result.source_block_positions)
+      for (const glm::ivec3 &pos : sources)
       {
         Persistence->TryEnqueueTerrainColumnRelight(
             *this, pos.x, pos.z, /*priority=*/false,

@@ -109,7 +109,17 @@ struct RelightComputeResult
     out.VectorBacking(read_set);
     retry_spec.AddBackingStorage(out);
     out.VectorBacking(chunks);
-    out.VectorBacking(source_block_positions);
+  }
+  // Per-result storage. The world census deduplicates shared pointees across
+  // its fields and uses AddBackingStorage for the container backing alone.
+  void AddOutputStorage(StlSourceStorage &out) const noexcept
+  {
+    AddBackingStorage(out);
+    for (const auto &chunk : chunks)
+      if (chunk.padded_light)
+        out.SharedObject<SectionLightVolume>();
+    if (content_certificate)
+      content_certificate->AddStorage(out);
   }
   enum class Transport { Cpu, Gpu, CpuFallback };
   Transport transport{Transport::Cpu};
@@ -137,7 +147,6 @@ struct RelightComputeResult
   bool visible_draw_gate_repair{false};
   bool include_skylight{true};
   bool include_block_light{true};
-  std::vector<glm::ivec3> source_block_positions;
   RelightFloodWork sky_flood_work;
   RelightFloodWork block_flood_work;
 };
@@ -153,6 +162,14 @@ public:
     size_t sky_reads;
     size_t stamp_capacity;
   };
+  struct ComputeStorageLayout
+  {
+    size_t materials;
+    size_t tile;
+    size_t column_node;
+    size_t index_node;
+  };
+  static ComputeStorageLayout GetComputeStorageLayout() noexcept;
 
   static UChunkRelightSnapshot Capture(const UBlockWorld &world,
                                        const RelightJobSpec &spec);

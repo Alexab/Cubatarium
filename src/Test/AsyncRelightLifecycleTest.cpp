@@ -230,6 +230,145 @@ bool TestCaptureDomain()
   return exact;
 }
 
+struct DenseInputSample
+{
+  size_t cells{0};
+  size_t bytes{0};
+};
+DenseInputSample DenseInput;
+
+bool ObserveDenseInput(const cutum::LightTransportInput &input,
+                       std::vector<uint8_t> &, cutum::GpuLightTransportWork &,
+                       std::string &)
+{
+  DenseInput = {input.seeds.size(), observation::Snapshot().live};
+  return false;
+}
+
+bool TestComputeStorage(bool fallback)
+{
+  using namespace cutum;
+  auto definitions = std::make_shared<UBlockDefinitionStorage>();
+  BlockDefinition stone, torch;
+  stone.Physics = BlockPhysicsProfile::Solid();
+  torch.Render.Style = BlockRenderStyle::Cross;
+  torch.Lighting.Emission = 14;
+  definitions->ReplaceAll({{8, stone}, {50, torch}}, {{"stone", 8}, {"torch", 50}});
+  UBlockRegistry registry(nullptr, definitions);
+  const auto catalog = registry.GetDefinitionsCatalogSnapshot();
+  auto world = std::make_unique<UBlockWorld>();
+  world->SetVerticalProfile({-48, 15, -32});
+  world->SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  for (int x = -1; x <= 1; ++x)
+    for (int y = -3; y <= 0; ++y)
+      for (int z = -1; z <= 1; ++z)
+        world->SetBlock(glm::ivec3(x, y, z) * CHUNK_SIZE + glm::ivec3(3), 8);
+  world->SetBlock({6, -40, 6}, 50);
+
+  RelightJobSpec spec;
+  spec.job_id = 9801;
+  spec.block_positions = {{1, -48, 1}, {1, -33, 1}};
+  spec.min_world_y = -48;
+  spec.max_world_y = 15;
+  spec.column_center_only = true;
+  auto snapshot = UChunkRelightSnapshot::Capture(*world, spec);
+  snapshot.SetInputCatalog(catalog);
+  const auto capture = snapshot.InspectBackingStorage();
+  const auto domain = snapshot.InspectCaptureDomain();
+  const size_t cells = domain.immediate_reads * CHUNK_VOLUME;
+
+  DenseInput = {};
+  observation::Counts computed, installed;
+  size_t result_bytes = 0, volume_bytes = 0, context_bytes = 0, certificate_bytes = 0;
+  size_t after_result = 0, retired = 0, queue_peak = 0;
+  bool current = false, settled = true, exact = false;
+  {
+    observation::Scope measure;
+    {
+      const auto result = snapshot.Compute(registry, fallback ? ObserveDenseInput : nullptr);
+      computed = observation::Snapshot();
+      queue_peak = std::max(result.sky_flood_work.peak_queue_requested_bytes,
+                            result.block_flood_work.peak_queue_requested_bytes);
+      StlSourceStorage output, volumes, context, certificate;
+      result.AddOutputStorage(output);
+      if (result.content_certificate)
+        result.content_certificate->AddStorage(certificate);
+      for (const auto &data : result.chunks)
+        if (data.padded_light)
+          volumes.SharedObject<SectionLightVolume>();
+      context.SharedObject<RelightComputeResult>();
+      context.VectorBacking(result.read_set);
+      result_bytes = output.bytes.requested;
+      volume_bytes = volumes.bytes.requested;
+      context_bytes = context.bytes.requested;
+      certificate_bytes = certificate.bytes.requested;
+
+      current = result.inputs_complete && result.chunks.size() == 4 &&
+          SameRequest(result.retry_spec, spec) && result.content_certificate &&
+          ValidateRelightInputs(result, *world, catalog, true) == RelightInputValidation::Current &&
+          result.transport == (fallback ? RelightComputeResult::Transport::CpuFallback : RelightComputeResult::Transport::Cpu);
+      {
+        std::lock_guard lock(observation::StateMutex);
+        observation::State.peak = observation::State.live;
+      }
+      for (const auto &data : result.chunks)
+        settled &= InstallComputedLight(*world, data, true, true);
+      settled &= world->RecordLightCalculation(result, catalog) == 4;
+      installed = observation::Snapshot();
+      const auto shared_context = world->GetRecordedLightInputContext({0, -3, 0}, LightDomain::Sky);
+      settled &= shared_context && shared_context->content_certificate == result.content_certificate;
+      for (const auto &data : result.chunks)
+      {
+        settled &= world->GetRecordedLightInputContext(data.coord, LightDomain::Block) == shared_context;
+        const auto field = world->GetChunkManager().GetSectionLightField(data.coord);
+        settled &= field && field->GetPaddedData() && data.padded_light &&
+                   field->GetPaddedData()->cells == data.padded_light->cells;
+      }
+      exact = output.bytes.supported && computed.live == result_bytes &&
+          installed.live == result_bytes + volume_bytes + context_bytes;
+    }
+    after_result = observation::Snapshot().live;
+    world.reset();
+    retired = observation::Snapshot().live;
+  }
+
+  StlSourceStorage dense_input;
+  const auto layout = UChunkRelightSnapshot::GetComputeStorageLayout();
+  dense_input.Add(layout.materials);
+  dense_input.Buffer(cells, sizeof(uint8_t));
+  dense_input.Buffer(cells, sizeof(uint8_t));
+  const bool dense_isolated = !fallback ||
+      (DenseInput.cells == cells && DenseInput.bytes == dense_input.bytes.requested);
+  exact &= capture.supported && current && settled && dense_isolated && queue_peak > 0 &&
+      after_result == certificate_bytes + volume_bytes + context_bytes && retired == 0;
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  if (!fallback)
+  {
+    using OutputValue = std::pair<const glm::ivec3, std::array<uint64_t, 2>>;
+    using OutputNode = std::_List_node<OutputValue, void *>;
+    std::cout << "relight_compute_layout materials=" << layout.materials << " tile=" << layout.tile
+              << " column_node=" << layout.column_node << " index_node=" << layout.index_node
+              << " chunk_result=" << sizeof(RelightChunkLightData)
+              << " padded=" << sizeof(std::_Ref_count_obj2<SectionLightVolume>)
+              << " context=" << sizeof(std::_Ref_count_obj2<RelightComputeResult>)
+              << " certificate=" << sizeof(RelightContentCertificate) + sizeof(std::_Ref_count<RelightContentCertificate>)
+              << " certificate_input=" << sizeof(PersistedSectionLight::Input)
+              << " certificate_output_node=" << sizeof(OutputNode) << '\n';
+  }
+#endif
+  std::cout << "relight_compute_storage fallback=" << fallback << " exact=" << exact
+            << " current=" << current << " settled=" << settled << " cells=" << cells
+            << " capture=" << capture.requested << " compute_peak=" << computed.peak
+            << " result=" << result_bytes << " result_observed=" << computed.live
+            << " queue_peak=" << queue_peak << " dense_bytes=" << DenseInput.bytes
+            << " dense_expected=" << dense_input.bytes.requested
+            << " install_peak=" << installed.peak << " install_live=" << installed.live
+            << " volumes=" << volume_bytes << " context=" << context_bytes
+            << " certificate=" << certificate_bytes << " after_result=" << after_result
+            << " retired=" << retired << '\n';
+  return exact;
+}
+
 bool TestPublicationStorage(bool precaptured)
 {
   using namespace cutum;
@@ -571,6 +710,12 @@ int main(int argc,char **argv)
   // Environment flags are process-constant and cached on first use.
   if (argc == 2 && std::string_view(argv[1]) == "--capture-domain")
     return TestCaptureDomain() ? 0 : 1;
+  if (argc == 2 && std::string_view(argv[1]) == "--compute-storage")
+  {
+    const bool cpu = TestComputeStorage(false);
+    const bool fallback = TestComputeStorage(true);
+    return cpu && fallback ? 0 : 1;
+  }
   if (argc == 2 && std::string_view(argv[1]) == "--storage")
   {
     _putenv_s("CUBATARIUM_RELIGHT_AUDIT", "0");

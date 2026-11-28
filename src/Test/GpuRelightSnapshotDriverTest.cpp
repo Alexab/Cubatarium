@@ -241,6 +241,39 @@ void TestTransportHostScratch()
   std::cout << "gpu_transport_memory cells=" << cells << " host_peak=" << peak
             << " gpu_buffer_bytes=" << work.scratch_bytes << " after_release=0\n";
 }
+
+void TestSnapshotHostScratch()
+{
+  Fixture fixture;
+  fixture.SetPhase(0);
+  auto snapshot = fixture.Capture();
+  const auto capture = snapshot.InspectBackingStorage();
+  const auto layout = UChunkRelightSnapshot::GetComputeStorageLayout();
+  size_t cells = 0;
+  size_t peak = 0;
+  size_t output = 0;
+  {
+    observation::Scope measure;
+    const auto gpu = snapshot.Compute(fixture.registry, TryGpuTransportLight);
+    const auto measured = observation::Snapshot();
+    StlSourceStorage storage;
+    gpu.AddOutputStorage(storage);
+    cells = gpu.transport_work.scratch_bytes / 16;
+    peak = measured.peak;
+    output = measured.live;
+    Require(gpu.transport == RelightComputeResult::Transport::Gpu && cells &&
+                gpu.inputs_complete && gpu.chunks.size() == fixture.targets.size(),
+            "measured snapshot consumes actual GPU staging and returns current light");
+    const size_t host_upper = layout.materials + 10 * cells + 8192 +
+                              6 * NameStorageAlignmentSlack(std::max<size_t>(cells, 4096));
+    Require(capture.supported && storage.bytes.supported &&
+                output == storage.bytes.requested && peak <= host_upper,
+            "actual GPU snapshot stays inside the simultaneous host requests");
+  }
+  Require(observation::Snapshot().live == 0, "whole GPU result retires");
+  std::cout << "gpu_snapshot_compute_memory cells=" << cells << " capture=" << capture.requested
+            << " compute_peak=" << peak << " result=" << output << " retired=0\n";
+}
 }
 int main(int argc,char **argv)
 {
@@ -269,7 +302,7 @@ int main(int argc,char **argv)
   while(glGetError()!=GL_NO_ERROR) {}
   std::cout<<"GPU: "<<glGetString(GL_RENDERER)<<" GL: "<<glGetString(GL_VERSION)<<'\n';
   int result=0;
-  try { Run(fixture); PipelineOwner(true); TestTransportHostScratch(); Require(glGetError()==GL_NO_ERROR,"snapshot driver GL state clean"); }
+  try { Run(fixture); PipelineOwner(true); TestTransportHostScratch(); TestSnapshotHostScratch(); Require(glGetError()==GL_NO_ERROR,"snapshot driver GL state clean"); }
   catch(const std::exception &e) { std::cerr<<e.what()<<'\n'; result=1; }
   glfwDestroyWindow(window); glfwTerminate(); return result;
 }
