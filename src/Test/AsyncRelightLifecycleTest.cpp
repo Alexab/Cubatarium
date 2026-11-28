@@ -4,6 +4,7 @@
 #include "Core/Environment.h"
 #include "Test/OrdinaryNewObservation.h"
 #include "World/Core/BlockWorld.h"
+#include "World/Core/RuntimeTuning.h"
 #include "World/Lighting/RelightResultInstall.h"
 #include "World/Lighting/RelightInputValidation.h"
 #include "World/Lighting/RelightRetryQueue.h"
@@ -728,7 +729,7 @@ bool TestPublicationStorage(bool precaptured)
          drain_attempts == 1 && !second_refused && returned_current && final == 0;
 }
 
-bool TestWrappedRelightResize(size_t refusal)
+bool TestWrappedRelightResize()
 {
   using namespace cutum;
   using namespace std::chrono_literals;
@@ -758,11 +759,13 @@ bool TestWrappedRelightResize(size_t refusal)
   const auto first = builder.DrainCompleted(1);
   if (first.size() != 1 || first.front().job_id != specs[0].job_id || !submit(3))
     return false;
+  StlSourceStorage first_before;
+  first.front().AddOutputStorage(first_before);
 
   bool refused = false;
   observation::Counts failed;
   {
-    observation::Scope measure(refusal);
+    observation::Scope measure(0);
     try { builder.SetCompletedCapacity(1); }
     catch (const std::bad_alloc &) { refused = true; }
     failed = observation::Snapshot();
@@ -772,7 +775,7 @@ bool TestWrappedRelightResize(size_t refusal)
       builder.GetOutstandingRequestCount() == 3 &&
       builder.HasInFlightJob(specs[1].job_id) && builder.HasInFlightJob(specs[2].job_id) &&
       builder.HasInFlightJob(specs[3].job_id) && builder.TakeOverflowJobs().empty();
-  std::cout << "relight_resize_refusal prefix=" << refusal << " preserved=" << preserved
+  std::cout << "relight_resize_refusal prefix=0 preserved=" << preserved
             << " live=" << failed.live << '\n';
   if (!preserved || failed.live)
     return false;
@@ -787,16 +790,40 @@ bool TestWrappedRelightResize(size_t refusal)
   const auto retry = builder.TakeOverflowJobs();
   const auto after_transfer = builder.GetOutstandingRequestCount();
   const auto newest = builder.DrainCompleted(1);
+  StlSourceStorage first_after;
+  first.front().AddOutputStorage(first_after);
   const bool valid = builder.GetCompletedCapacity() == 1 &&
       after_resize == 3 && after_transfer == 1 && builder.GetOutstandingRequestCount() == 0 &&
       builder.GetCompletedDiscardedOverflow() == 2 && retry.size() == 2 &&
       SameRequest(retry[0], specs[1]) && SameRequest(retry[1], specs[2]) &&
       newest.size() == 1 && newest.front().job_id == specs[3].job_id &&
+      first_before.bytes.requested > 0 && first_after.bytes.requested == first_before.bytes.requested &&
+      first.front().job_id == specs[0].job_id && SameRequest(first.front().retry_spec, specs[0]) &&
       !builder.HasPendingWork() && builder.TakeOverflowJobs().empty();
   std::cout << "relight_resize_success retry=" << retry.size() << " kept=" << newest.size()
             << " exact=" << valid << " attempts=" << success.attempts
-            << " observed_peak=" << success.peak << '\n';
-  return valid && success.attempts == 2;
+            << " observed_peak=" << success.peak << " returned_bytes=" << first_after.bytes.requested << '\n';
+  StlSourceStorage replacement;
+  replacement.Buffer(1, sizeof(RelightComputeResult));
+  return valid && success.attempts == 1 && success.peak == replacement.bytes.requested;
+}
+
+bool TestRelightCompletedCeiling()
+{
+  using namespace cutum;
+  auto &tune = URuntimeTuning::Get();
+  const auto old_slots = tune.RelightCompletedSlots;
+  tune.RelightCompletedSlots = 129;
+  UAsyncRelightBuilder builder(1);
+  tune.RelightCompletedSlots = old_slots;
+  const auto initial = builder.GetCompletedCapacity();
+  builder.SetCompletedCapacity(1);
+  builder.SetCompletedCapacity(129);
+  const auto resized = builder.GetCompletedCapacity();
+  const auto storage = builder.InspectStorage();
+  std::cout << "relight_resize_ceiling requested=129 initial=" << initial << " resized=" << resized
+            << " slot_bytes=" << storage.completed_slots.requested << '\n';
+  return initial == 128 && resized == initial && storage.completed == 0;
 }
 
 bool TestRelightOverflowRefusal(bool precaptured, bool bounded)
@@ -1174,9 +1201,9 @@ int main(int argc,char **argv)
   if (argc == 2 && std::string_view(argv[1]) == "--resize")
   {
     _putenv_s("CUBATARIUM_RELIGHT_AUDIT", "0");
-    const bool ring = TestWrappedRelightResize(0);
-    const bool evicted = TestWrappedRelightResize(1);
-    return ring && evicted ? 0 : 1;
+    const bool ring = TestWrappedRelightResize();
+    const bool ceiling = TestRelightCompletedCeiling();
+    return ring && ceiling ? 0 : 1;
   }
   if (argc == 2 && std::string_view(argv[1]) == "--overflow-refusal")
   {

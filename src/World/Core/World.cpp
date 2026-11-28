@@ -10884,7 +10884,8 @@ void UWorld::SetRelightCompletedCapacity(size_t cap)
   EnsureAsyncRelightBuilder();
   if (AsyncRelight)
   {
-    AsyncRelight->SetCompletedCapacity(cap);
+    const auto slots = cap > 0 ? cap : static_cast<size_t>(AsyncRelight->GetMaxPipelineDepth());
+    AsyncRelight->SetCompletedCapacity(slots);
   }
 }
 

@@ -6683,7 +6683,8 @@ void UWorldStreaming::UpdateStreaming(
     }
     if (tune.RelightCompletedSlots > 0)
     {
-      const size_t want = static_cast<size_t>(tune.RelightCompletedSlots);
+      const size_t want = (std::min)(UAsyncRelightBuilder::kMaxCompletedSlots,
+                                     static_cast<size_t>(tune.RelightCompletedSlots));
       if (world.GetRelightCompletedCapacity() != want)
       {
         resize_completed([&] { world.SetRelightCompletedCapacity(want); });
@@ -7038,7 +7039,8 @@ void UWorldStreaming::UpdateStreaming(
             cap = 32;
           }
           const size_t next =
-              (std::min)(kHardMaxSlots, (std::max)(cap + 1, (cap * 3) / 2));
+              (std::min)(UAsyncRelightBuilder::kMaxCompletedSlots,
+                         (std::max)(cap + 1, (cap * 3) / 2));
           if (next > cap)
           {
             resize_completed([&] { world.SetRelightCompletedCapacity(next); });

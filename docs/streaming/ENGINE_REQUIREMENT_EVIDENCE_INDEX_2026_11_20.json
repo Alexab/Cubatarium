@@ -4100,11 +4100,18 @@
       "certificate": "S4_02_Q08_RELIGHT_APPLY_REFUSAL_CERTIFICATE_2026_11_28.json",
       "scope": "World retains one drained result across allocation refusal during AIR field and proof preparation. The original native control drops both refused results and already changes resident light. The corrected control keeps the same 29867 requested payload bytes and protects the source column. Resident light remains unchanged and the new AIR output stays unproved until retry. The same job applies without recapture while current. A later ready result waits. Session save preserves the held value, epoch change recaptures the exact spec, and world replacement releases it. The live request limit remains 96 including the held value. All 58 selected Release tests pass. Full verifies first paint, 19 chunks without relocation, 24 captures and normal shutdown.",
       "remaining": "Compose simultaneous prepared resident and AIR volumes, validation and proof generations, ring resize, active I/O and platform memory. The subsequent mesh, visualization and dependency handoffs retain their existing lifecycle obligations. Preserve the original acceptance matrix."
+    },
+    {
+      "id": "S4.02.LIMIT.Q08.NORMALIZED_RELIGHT_PHASE_COMPOSITION",
+      "status": "SCOPED_Q08_NORMALIZED_RELIGHT_RING_AND_APPLY_PHASE_COMPOSITION",
+      "certificate": "S4_02_Q08_RELIGHT_PHASE_COMPOSITION_CERTIFICATE_2026_11_28.json",
+      "scope": "The relight ring reuses registered retry nodes on bounded overflow and shrink, performs one replacement request for a wrapped three-to-one shrink, and clamps positive capacities to 128 at construction and reconfiguration. The replacement refusal leaves all old queue values in order. Flat conserves four exact requests and preserves two fields, their proofs and the escaped result through resize and world replacement. The certificate joins the normalized worker, result and request owners with alternate drain, resize and preparation phases. Full checks the same domains alongside resident geometry, generation and I/O owner counts.",
+      "remaining": "Compose live field and proof generations and caller-owned storage with metadata growth, the world column-ID map, other result shapes, active I/O codec buffers, generation and platform memory. Verify subsequent mesh, invalidation, boundary publication and effect handoffs. Preserve the original acceptance matrix."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Мир удерживает один выданный результат при отказе подготовки AIR-поля или доказательства и повторяет его прежде следующих результатов. Release подтвердил повтор, паузу сохранения, пересчёт после смены эпохи и освобождение при замене мира. Следующий шаг — свести память подготовки нескольких полей и удерживаемых поколений с переходами ёмкости кольца, затем учесть активные I/O-буферы и память платформы. Сохранить критерии последующих передач мешам и зависимостям и исходную матрицу visual/wet/cave, backend, performance, memory и native. Закрыто 23 из 42 пакетов."
+  "next_action": "S4.02 Q01.L2, Q08 и LIMIT-C1.Q10. Граница живого кольца relight — 128 слотов. Сжатие возвращает точные запросы через существующие узлы повтора, без вектора вытесненных значений. Сведены фиксированные расходы для нормализованных задач relight; проверено совместное владение полями, доказательствами, готовой очередью и удержанным результатом. Следующий шаг — сопоставить активные кодеки чтения, записи и флагов с реальными пулами ввода-вывода, включить их буферы и разделяемые кредиты в сводный расчёт Q01.L2, затем связать его с памятью платформы. Сохранить проверки последующих передач мешам и зависимостям и полную матрицу S0–S6. Закрыто 23 из 42 пакетов."
 }

@@ -171,33 +171,24 @@ public:
   template<class Prepare>
   std::vector<T> SetCapacity(std::size_t cap, Prepare &&prepare)
   {
-    std::lock_guard<std::mutex> lock(Mutex);
-    if (cap == Cap)
-    {
-      return {};
-    }
-    static_assert(std::is_nothrow_move_assignable_v<T>);
-    const std::size_t keep_n = cap > 0 ? std::min(Count, cap) : Count;
-    const std::size_t drop_n = Count - keep_n;
-    std::vector<T> replacement(cap > 0 ? cap : keep_n);
-    std::vector<T> dropped(drop_n);
-    const auto item_at = [this](std::size_t offset) -> T &
-    { return Items[(Head + offset) % Items.size()]; };
-    prepare(drop_n, [&](std::size_t offset) -> const T & { return item_at(offset); });
-
-    // Default construction and external preparation above may allocate. Now
-    // transfer owners by assignment so even an allocating move constructor is
-    // outside the commit path.
-    for (std::size_t i = 0; i < drop_n; ++i)
-      dropped[i] = std::move(item_at(i));
-    for (std::size_t i = 0; i < keep_n; ++i)
-      replacement[i] = std::move(item_at(drop_n + i));
-    Items.swap(replacement);
-    Cap = cap;
-    Head = 0;
-    Count = keep_n;
-    Discarded.fetch_add(drop_n, std::memory_order_relaxed);
+    std::vector<T> dropped;
+    ResizeStorage(cap, [&](std::size_t count, const auto &victim_at) {
+      dropped = std::vector<T>(count);
+      prepare(count, victim_at);
+    }, [&](std::size_t index, T &value) noexcept {
+      dropped[index] = std::move(value);
+    });
     return dropped;
+  }
+
+  // Retire exact victims in queue order after replacement storage is ready.
+  // The callback cannot fail or reenter the queue and does not need a copy.
+  template<class Retire>
+  void SetCapacityRetiring(std::size_t cap, Retire &&retire)
+  {
+    static_assert(std::is_nothrow_invocable_v<Retire &, const T &>);
+    ResizeStorage(cap, [](std::size_t, const auto &) {},
+                  [&](std::size_t, const T &value) noexcept { retire(value); });
   }
 
   std::size_t Capacity() const
@@ -652,6 +643,34 @@ public:
   }
 
 private:
+  template<class Prepare, class Retire>
+  void ResizeStorage(std::size_t cap, Prepare &&prepare, Retire &&retire)
+  {
+    std::lock_guard<std::mutex> lock(Mutex);
+    if (cap == Cap)
+      return;
+    static_assert(std::is_nothrow_move_assignable_v<T>);
+    static_assert(std::is_nothrow_invocable_v<Retire &, std::size_t, T &>);
+    const std::size_t keep_n = cap > 0 ? std::min(Count, cap) : Count;
+    const std::size_t drop_n = Count - keep_n;
+    std::vector<T> replacement(cap > 0 ? cap : keep_n);
+    const auto item_at = [this](std::size_t offset) -> T &
+    { return Items[(Head + offset) % Items.size()]; };
+    prepare(drop_n, [&](std::size_t offset) -> const T & { return item_at(offset); });
+
+    // Preparation may allocate. The commit transfers existing owners through
+    // non-throwing callbacks and move assignment.
+    for (std::size_t i = 0; i < drop_n; ++i)
+      retire(i, item_at(i));
+    for (std::size_t i = 0; i < keep_n; ++i)
+      replacement[i] = std::move(item_at(drop_n + i));
+    Items.swap(replacement);
+    Cap = cap;
+    Head = 0;
+    Count = keep_n;
+    Discarded.fetch_add(drop_n, std::memory_order_relaxed);
+  }
+
   bool PushUnlocked(T &&item, T *dropped_out)
   {
     if (Cap > 0)

@@ -182,7 +182,7 @@ UAsyncRelightBuilder::UAsyncRelightBuilder(std::size_t thread_count)
   const std::size_t cap =
       slots > 0 ? static_cast<std::size_t>(slots)
                 : static_cast<std::size_t>(WorkerCount * kPipelineSlotsPerWorker);
-  Completed.SetCapacity(cap);
+  SetCompletedCapacity(cap);
 }
 
 void UAsyncRelightBuilder::Enqueue(UChunkRelightSnapshot snapshot,
@@ -657,7 +657,6 @@ void UAsyncRelightBuilder::PublishResult(RelightComputeResult &&result)
 {
   static_assert(std::is_nothrow_move_constructible_v<RelightComputeResult>);
   static_assert(std::is_nothrow_move_assignable_v<RelightComputeResult>);
-  RelightComputeResult dropped;
   std::lock_guard<std::mutex> lock(InFlightMutex);
   if (result.submitEpoch != Epoch.load(std::memory_order_acquire))
   {
@@ -665,31 +664,29 @@ void UAsyncRelightBuilder::PublishResult(RelightComputeResult &&result)
     DiscardedLate.fetch_add(1, std::memory_order_relaxed);
     return;
   }
-  bool overflow = false;
   try
   {
-    overflow = Completed.PushDropOldest(std::move(result), &dropped);
+    Completed.PushRetiringOldest(std::move(result), [this](const auto &dropped) noexcept {
+      RecordOverflowLocked(dropped);
+    });
   }
   catch (const std::bad_alloc &)
   {
     // A lossless ring that cannot grow keeps its ready results. The incoming
     // result still owns its admission record and can transfer it to retry.
     RecordOverflowLocked(result);
-    return;
   }
-  if (overflow)
-    RecordOverflowLocked(dropped);
 }
 
 void UAsyncRelightBuilder::SetCompletedCapacity(std::size_t cap)
 {
   std::lock_guard<std::mutex> lock(InFlightMutex);
-  const auto evicted = Completed.SetCapacity(cap);
-  for (const auto &dropped : evicted)
+  Completed.SetCapacityRetiring((std::min)(cap, kMaxCompletedSlots), [this](const auto &dropped) noexcept {
     RecordOverflowLocked(dropped);
+  });
 }
 
-void UAsyncRelightBuilder::RecordOverflowLocked(const RelightComputeResult &dropped)
+void UAsyncRelightBuilder::RecordOverflowLocked(const RelightComputeResult &dropped) noexcept
 {
   const auto found = InFlight.find(dropped.job_id);
   if (found == InFlight.end() ||

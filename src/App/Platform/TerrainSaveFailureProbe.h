@@ -55,6 +55,7 @@
 #include "App/Platform/StreamingSchedulerReinitProbe.h"
 #include "Test/Native/TextureAtlasConstructionProbe.h"
 #include "WorldGen/Core/CatalogJsonSource.h"
+#include <array>
 #include <filesystem>
 #include <atomic>
 #include <fstream>
@@ -6122,6 +6123,85 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
             const bool resumed = test.DrainAsyncRelightResults(1, false, false) == 1 &&
                 test.BlockWorld.HasCompleteLightSamplingCalculation(air, catalog);
             const bool held_before_replace = hold_ready();
+
+            test.SetRelightCompletedCapacity(129);
+            const auto ceiling = test.GetRelightCompletedCapacity();
+            test.SetRelightCompletedCapacity(0);
+            const auto automatic = test.GetRelightCompletedCapacity();
+            const auto default_capacity = static_cast<size_t>(test.AsyncRelight->GetMaxPipelineDepth());
+            test.SetRelightCompletedCapacity(3);
+            std::array<RelightJobSpec, 3> later;
+            for (size_t i = 0; i < later.size(); ++i)
+            {
+              const int x = 2 + static_cast<int>(i);
+              auto &request = later[i];
+              request = spec;
+              request.job_id = ++test.NextAsyncRelightJobId;
+              request.block_positions = {{16 * x + 4, -40, 4}};
+              request.max_world_y = -33;
+              request.known_air_output_sections = {{x, -3, 0}};
+              request.light_sample_output_sections = request.known_air_output_sections;
+              test.AsyncRelight->EnqueueJob(test.BlockWorld, request, *test.BlockRegistry);
+              require(test.AsyncRelight->WaitIdleFor(std::chrono::seconds(5)) &&
+                          test.GetRelightCompletedSize() == i + 1,
+                      "later relight finishes in ring order while world retains the returned head");
+            }
+
+            const auto world_before = test.BlockWorld.InspectRetainedRelightStorage();
+            const auto ring_before = test.AsyncRelight->InspectStorage();
+            const auto held_id = returned ? returned->job_id : 0;
+            StlSourceStorage held_before;
+            if (returned) returned->AddOutputStorage(held_before);
+            const auto *resident_proof = test.BlockWorld.GetRecordedLightInputContext(resident, LightDomain::Sky).get();
+            const auto *air_proof = test.BlockWorld.GetRecordedLightInputContext(air, LightDomain::Sky).get();
+            const auto discarded_before = test.GetRelightCompletedDiscardedOverflow();
+            const auto requests_before = test.AsyncRelight->GetOutstandingRequestCount() + returned.has_value();
+
+            test.SetRelightCompletedCapacity(1);
+            test.AsyncRelight->TransferOverflowJobs(test.DeferredRelightRetries);
+            const auto world_after = test.BlockWorld.InspectRetainedRelightStorage();
+            const auto ring_after = test.AsyncRelight->InspectStorage();
+            StlSourceStorage held_after;
+            if (returned) returned->AddOutputStorage(held_after);
+            const auto requests_after = test.AsyncRelight->GetOutstandingRequestCount() + returned.has_value() +
+                test.DeferredRelightRetries.Size();
+            const bool same_fields = world_before.owned.supported && world_after.owned.supported &&
+                world_before.owned.requested > 0 && world_before.owned.requested == world_after.owned.requested &&
+                world_before.fields >= 2 && world_before.fields == world_after.fields &&
+                world_before.padded_volumes >= 2 && world_before.padded_volumes == world_after.padded_volumes &&
+                resident_proof && air_proof &&
+                resident_proof == test.BlockWorld.GetRecordedLightInputContext(resident, LightDomain::Sky).get() &&
+                air_proof == test.BlockWorld.GetRecordedLightInputContext(air, LightDomain::Sky).get();
+            const bool preserved_head = returned && held_id == spec.job_id && returned->job_id == held_id &&
+                held_before.bytes.requested > 0 && held_before.bytes.requested == held_after.bytes.requested;
+            const bool exact_retry = test.DeferredRelightRetries.Size() == 2 &&
+                test.DeferredRelightRetries.ContainsColumnRequest(later[0]) &&
+                test.DeferredRelightRetries.ContainsColumnRequest(later[1]) &&
+                !test.AsyncRelight->HasInFlightJob(later[0].job_id) &&
+                !test.AsyncRelight->HasInFlightJob(later[1].job_id) &&
+                test.AsyncRelight->HasInFlightJob(later[2].job_id);
+            const auto dropped = test.GetRelightCompletedDiscardedOverflow() - discarded_before;
+            const auto ring_peak = ring_before.completed_slots.requested + ring_after.completed_slots.requested;
+            report["relight_held_ring_resize"] = {
+                {"ceiling", ceiling}, {"automatic", automatic}, {"requests_before", requests_before},
+                {"requests_after", requests_after}, {"dropped", dropped}, {"exact_retry", exact_retry},
+                {"preserved_head", preserved_head}, {"same_fields", same_fields},
+                {"world_field_and_proof_bytes", world_after.owned.requested}, {"fields", world_after.fields},
+                {"padded_volumes", world_after.padded_volumes}, {"proof_slots", world_after.proof_slots},
+                {"proof_contexts", world_after.contexts}, {"held_bytes", held_after.bytes.requested},
+                {"ready_before", ring_before.completed}, {"ready_after", ring_after.completed},
+                {"ready_bytes_before", ring_before.completed_backing.requested},
+                {"ready_bytes_after", ring_after.completed_backing.requested},
+                {"slots_before", ring_before.completed_slots.requested},
+                {"slots_after", ring_after.completed_slots.requested}, {"slots_during_resize", ring_peak}};
+            require(ceiling == UAsyncRelightBuilder::kMaxCompletedSlots && automatic > 0 &&
+                        automatic == (std::min)(default_capacity, UAsyncRelightBuilder::kMaxCompletedSlots) &&
+                        requests_before == 4 && requests_after == requests_before && same_fields && preserved_head &&
+                        exact_retry && dropped == 2 && ring_before.completed == 3 && ring_after.completed == 1 &&
+                        ring_before.completed_backing.requested > ring_after.completed_backing.requested &&
+                        ring_after.completed_backing.requested > 0,
+                    "ring shrink conserves exact work while published fields, proofs and returned head are live");
+
             const bool replaced = test.TryAbandonTerrainForWorldReplace() &&
                 !returned && !test.HasPendingAsyncRelightWork() && manager.GetSectionLightFieldCount() == 0;
             report["relight_apply_refusal_lifecycle"] = {

@@ -1332,6 +1332,7 @@ public:
   size_t GetRelightCompletedSize() const;
   size_t GetRelightCompletedCapacity() const;
   uint64_t GetRelightCompletedDiscardedOverflow() const;
+  /// Zero restores the automatic capacity of the live world's queue.
   void SetRelightCompletedCapacity(size_t cap);
   bool IsAsyncRelightColumnInFlight(glm::ivec2 ground_xz) const;
   void ReleaseInactiveAsyncRelightColumn(glm::ivec2 ground_xz);

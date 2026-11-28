@@ -30,6 +30,8 @@ struct AsyncRelightEnqueueTimings
 class UAsyncRelightBuilder
 {
 public:
+  static constexpr std::size_t kMaxCompletedSlots = 128;
+
   explicit UAsyncRelightBuilder(std::size_t thread_count = 2);
 
   void Enqueue(UChunkRelightSnapshot snapshot, const UBlockRegistry &registry);
@@ -114,7 +116,7 @@ private:
   void RegisterJob(RelightJobSpec spec, uint64_t submit_epoch, int64_t submitted_ms);
   void PublishResult(RelightComputeResult &&result);
   // InFlightMutex protects both accepted and overflow retry nodes.
-  void RecordOverflowLocked(const RelightComputeResult &dropped);
+  void RecordOverflowLocked(const RelightComputeResult &dropped) noexcept;
   void ReturnUnsubmittedJob(uint64_t job_id, uint64_t submit_epoch);
 
   static constexpr int kPipelineSlotsPerWorker = 8;
