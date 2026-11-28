@@ -7,6 +7,7 @@
 #include <chrono>
 #include <exception>
 #include <limits>
+#include <stdexcept>
 #include <tuple>
 
 namespace cutum
@@ -209,74 +210,109 @@ UChunkRelightSnapshot::CaptureImpl(const UBlockWorld &world,
   const int high_y = std::min(spec.max_world_y, snapshot.InputProfile.MaxY);
   if (high_y < low_y)
     return snapshot;
-  std::unordered_set<glm::ivec3, IVec3Hash> context;
+  std::vector<glm::ivec3> ordered;
   {
-    std::unordered_set<glm::ivec3, IVec3Hash> targets;
-    if (sections)
+    std::unordered_set<glm::ivec3, IVec3Hash> context;
     {
-      for (const auto c : *sections)
-        if (c.y >= FloorDiv(low_y, CHUNK_SIZE) &&
-            c.y <= FloorDiv(high_y, CHUNK_SIZE))
-          targets.insert(c);
-    }
-    else
-    {
-      for (const auto source : spec.block_positions)
+      std::unordered_set<glm::ivec3, IVec3Hash> targets;
+      if (sections)
       {
-        const auto ground = UChunkManager::WorldToChunk(source);
-        const int radius = spec.column_center_only ? 0 : 1;
-        for (int dx = -radius; dx <= radius; ++dx)
-          for (int dz = -radius; dz <= radius; ++dz)
-            for (int cy = FloorDiv(low_y, CHUNK_SIZE);
-                 cy <= FloorDiv(high_y, CHUNK_SIZE); ++cy)
-              targets.insert({ground.x + dx, cy, ground.z + dz});
+        for (const auto c : *sections)
+          if (c.y >= FloorDiv(low_y, CHUNK_SIZE) &&
+              c.y <= FloorDiv(high_y, CHUNK_SIZE))
+            targets.insert(c);
+      }
+      else
+      {
+        for (const auto source : spec.block_positions)
+        {
+          const auto ground = UChunkManager::WorldToChunk(source);
+          const int radius = spec.column_center_only ? 0 : 1;
+          for (int dx = -radius; dx <= radius; ++dx)
+            for (int dz = -radius; dz <= radius; ++dz)
+              for (int cy = FloorDiv(low_y, CHUNK_SIZE);
+                   cy <= FloorDiv(high_y, CHUNK_SIZE); ++cy)
+                targets.insert({ground.x + dx, cy, ground.z + dz});
+        }
+        for (const auto coord : spec.known_air_output_sections)
+          if (snapshot.InputProfile.SliceBounds(coord.y, CHUNK_SIZE) &&
+              !world.GetChunkManager().HasChunk(coord))
+            targets.insert(coord);
+        for (const auto coord : spec.light_sample_output_sections)
+          if (snapshot.InputProfile.SliceBounds(coord.y, CHUNK_SIZE))
+            targets.insert(coord);
+      }
+      snapshot.CaptureTargets = targets.size();
+      for (const auto target : targets)
+      {
+        if (world.GetChunkManager().HasChunk(target) ||
+            (((sections && spec.include_known_air_outputs) ||
+              std::find(spec.known_air_output_sections.begin(),
+                        spec.known_air_output_sections.end(),
+                        target) != spec.known_air_output_sections.end() ||
+              std::find(spec.light_sample_output_sections.begin(),
+                        spec.light_sample_output_sections.end(),
+                        target) != spec.light_sample_output_sections.end()) &&
+             world.CaptureRelightInputStamp(target).missingEvidence ==
+                 MissingChunkEvidence::KnownAir))
+          snapshot.WriteChunks.insert(target);
+        for (int dx = -1; dx <= 1; ++dx)
+          for (int dy = -1; dy <= 1; ++dy)
+            for (int dz = -1; dz <= 1; ++dz)
+            {
+              const auto c = target + glm::ivec3(dx, dy, dz);
+              if (snapshot.InputProfile.SliceBounds(c.y, CHUNK_SIZE))
+                context.insert(c);
+            }
       }
     }
-    if (!sections)
+
+    snapshot.ImmediateReads = context.size();
+    if (spec.include_skylight && !context.empty())
     {
-      for (const auto coord : spec.known_air_output_sections)
-        if (snapshot.InputProfile.SliceBounds(coord.y, CHUNK_SIZE) &&
-            !world.GetChunkManager().HasChunk(coord))
-          targets.insert(coord);
-      for (const auto coord : spec.light_sample_output_sections)
-        if (snapshot.InputProfile.SliceBounds(coord.y, CHUNK_SIZE))
-          targets.insert(coord);
+      const auto started = std::chrono::steady_clock::now();
+      std::unordered_map<glm::ivec3, int, IVec3Hash> bottoms;
+      for (const auto c : context)
+      {
+        auto [it, inserted] = bottoms.try_emplace(glm::ivec3(c.x, 0, c.z), c.y);
+        if (!inserted)
+          it->second = std::min(it->second, c.y);
+      }
+      // Each column contributes one stamp per section from its first halo
+      // section through the top. Preserve separate sorted halo and sky ranges.
+      const int top = snapshot.InputProfile.MaxChunkY(CHUNK_SIZE);
+      size_t read_count = 0;
+      for (const auto &bottom : bottoms)
+      {
+        const size_t height = static_cast<size_t>(top - bottom.second) + 1;
+        if (height > ordered.max_size() - read_count)
+          throw std::length_error("Relight capture coordinate count");
+        read_count += height;
+      }
+      ordered.reserve(read_count);
+      ordered.insert(ordered.end(), context.begin(), context.end());
+      for (const auto &bottom : bottoms)
+        for (int cy = bottom.second; cy <= top; ++cy)
+          if (!context.count({bottom.first.x, cy, bottom.first.z}))
+            ordered.emplace_back(bottom.first.x, cy, bottom.first.z);
+      std::sort(ordered.begin() + snapshot.ImmediateReads, ordered.end(), CoordLess);
+      snapshot.SkyContextCaptureMs = std::chrono::duration<double, std::milli>(
+          std::chrono::steady_clock::now() - started).count();
     }
-    for (const auto target : targets)
-    {
-      if (world.GetChunkManager().HasChunk(target) ||
-          (((sections && spec.include_known_air_outputs) ||
-            std::find(spec.known_air_output_sections.begin(),
-                      spec.known_air_output_sections.end(),
-                      target) != spec.known_air_output_sections.end() ||
-            std::find(spec.light_sample_output_sections.begin(),
-                      spec.light_sample_output_sections.end(),
-                      target) != spec.light_sample_output_sections.end()) &&
-           world.CaptureRelightInputStamp(target).missingEvidence ==
-               MissingChunkEvidence::KnownAir))
-        snapshot.WriteChunks.insert(target);
-      for (int dx = -1; dx <= 1; ++dx)
-        for (int dy = -1; dy <= 1; ++dy)
-          for (int dz = -1; dz <= 1; ++dz)
-          {
-            const auto c = target + glm::ivec3(dx, dy, dz);
-            if (snapshot.InputProfile.SliceBounds(c.y, CHUNK_SIZE))
-              context.insert(c);
-          }
-    }
+    else
+      ordered.assign(context.begin(), context.end());
   }
-  std::vector<glm::ivec3> ordered(context.begin(), context.end());
-  std::sort(ordered.begin(), ordered.end(), CoordLess);
-  std::unordered_map<glm::ivec3, int, IVec3Hash> bottoms;
-  for (const auto c : ordered)
+
+  const auto sky_begin = ordered.begin() + snapshot.ImmediateReads;
+  std::sort(ordered.begin(), sky_begin, CoordLess);
+  snapshot.ReadSet.reserve(ordered.size());
+  for (auto it = ordered.begin(); it != sky_begin; ++it)
   {
+    const auto c = *it;
     snapshot.ReadSet.push_back(world.CaptureRelightInputStamp(c));
     const UChunk *chunk = world.GetChunkManager().GetChunk(c);
     const bool known = chunk || snapshot.ReadSet.back().missingEvidence ==
                                     MissingChunkEvidence::KnownAir;
-    auto [it, inserted] = bottoms.emplace(glm::ivec3(c.x, 0, c.z), c.y);
-    if (!inserted)
-      it->second = std::min(it->second, c.y);
     if (!known)
       continue;
     snapshot.KnownGeometry.insert(c);
@@ -292,18 +328,12 @@ UChunkRelightSnapshot::CaptureImpl(const UBlockWorld &world,
         ++snapshot.CapturedGeometryHaloChunks;
     }
   }
-  if (spec.include_skylight)
+  if (sky_begin != ordered.end())
   {
     const auto started = std::chrono::steady_clock::now();
-    ordered.clear();
-    for (const auto &bottom : bottoms)
-      for (int cy = bottom.second;
-           cy <= snapshot.InputProfile.MaxChunkY(CHUNK_SIZE); ++cy)
-        if (!context.count({bottom.first.x, cy, bottom.first.z}))
-          ordered.emplace_back(bottom.first.x, cy, bottom.first.z);
-    std::sort(ordered.begin(), ordered.end(), CoordLess);
-    for (const auto c : ordered)
+    for (auto it = sky_begin; it != ordered.end(); ++it)
     {
+      const auto c = *it;
       snapshot.ReadSet.push_back(world.CaptureRelightInputStamp(c));
       const UChunk *chunk = world.GetChunkManager().GetChunk(c);
       if (chunk || snapshot.ReadSet.back().missingEvidence ==
@@ -315,7 +345,7 @@ UChunkRelightSnapshot::CaptureImpl(const UBlockWorld &world,
         ++snapshot.CapturedSkyContextChunks;
       }
     }
-    snapshot.SkyContextCaptureMs =
+    snapshot.SkyContextCaptureMs +=
         std::chrono::duration<double, std::milli>(
             std::chrono::steady_clock::now() - started)
             .count();

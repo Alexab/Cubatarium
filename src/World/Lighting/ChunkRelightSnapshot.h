@@ -146,6 +146,14 @@ struct RelightComputeResult
 class UChunkRelightSnapshot
 {
 public:
+  struct CaptureDomain
+  {
+    size_t targets;
+    size_t immediate_reads;
+    size_t sky_reads;
+    size_t stamp_capacity;
+  };
+
   static UChunkRelightSnapshot Capture(const UBlockWorld &world,
                                        const RelightJobSpec &spec);
 
@@ -162,6 +170,11 @@ public:
   // Backing owned by this snapshot at the sampling point. Catalog payload is
   // shared with other engine roots and counted by the catalog census.
   NameStorageEnvelope InspectBackingStorage() const noexcept;
+  CaptureDomain InspectCaptureDomain() const noexcept
+  {
+    return {CaptureTargets, ImmediateReads, ReadSet.size() - ImmediateReads,
+            ReadSet.capacity()};
+  }
   void SetInputCatalog(std::shared_ptr<const BlockDefinitionCatalog> catalog)
   {
     InputCatalog = std::move(catalog);
@@ -225,6 +238,8 @@ private:
   WorkToken CapturedWorkToken{};
   DependencyStamp CapturedDepStamp{};
   std::vector<ChunkInputStamp> ReadSet;
+  size_t CaptureTargets{0};
+  size_t ImmediateReads{0};
   int CapturedFullChunks{0};
   int CapturedNeighborLightChunks{0};
   int CapturedGeometryHaloChunks{0};

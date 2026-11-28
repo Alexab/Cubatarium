@@ -124,21 +124,40 @@ struct UAsyncRelightBuilder::WorkSlot
 
   void FinishCapture(const RelightComputeResult &result)
   {
-    const bool trace = TraceRelightStorage();
-    if (trace)
-      CubatariumLogInfo("AsyncRelightStorage", "computed");
-    ReleaseCapture();
-    if (!trace)
+    if (!TraceRelightStorage())
+    {
+      ReleaseCapture();
       return;
+    }
+    CubatariumLogInfo("AsyncRelightStorage", "computed");
+    const auto domain = snapshot->InspectCaptureDomain();
+    ReleaseCapture();
     CubatariumLogInfo("AsyncRelightStorage", "before publish");
     StlSourceStorage output;
     AddRelightResultBacking(output, result);
+    const auto &spec = result.retry_spec;
+    const auto &profile = result.input_profile;
+    const int low = std::max(spec.min_world_y, profile.MinY);
+    const int high = std::min(spec.max_world_y, profile.MaxY);
+    const int band_sections = high < low ? 0 : FloorDiv(high, CHUNK_SIZE) - FloorDiv(low, CHUNK_SIZE) + 1;
+    const int profile_sections = profile.IsValid() ? profile.MaxChunkY(CHUNK_SIZE) - profile.MinChunkY(CHUNK_SIZE) + 1 : 0;
     CubatariumLogInfo("AsyncRelightStorage",
                      "job=" + std::to_string(result.job_id) +
                          " epoch=" + std::to_string(result.submitEpoch) +
                          " snapshot_bytes=" + std::to_string(backing.requested) +
                          " result_bytes=" + std::to_string(output.bytes.requested) +
-                         " supported=" + std::to_string(backing.supported && output.bytes.supported));
+                         " supported=" + std::to_string(backing.supported && output.bytes.supported) +
+                         " sources=" + std::to_string(spec.block_positions.size()) +
+                         " column_only=" + std::to_string(spec.column_center_only) +
+                         " band_sections=" + std::to_string(band_sections) +
+                         " profile_sections=" + std::to_string(profile_sections) +
+                         " skylight=" + std::to_string(spec.include_skylight) +
+                         " air_targets=" + std::to_string(spec.known_air_output_sections.size()) +
+                         " sample_targets=" + std::to_string(spec.light_sample_output_sections.size()) +
+                         " targets=" + std::to_string(domain.targets) +
+                         " immediate_reads=" + std::to_string(domain.immediate_reads) +
+                         " sky_reads=" + std::to_string(domain.sky_reads) +
+                         " stamp_slots=" + std::to_string(domain.stamp_capacity));
   }
 
   UAsyncRelightBuilder &Owner;

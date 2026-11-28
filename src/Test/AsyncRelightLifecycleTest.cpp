@@ -100,6 +100,136 @@ bool SameRequest(const cutum::RelightJobSpec &a,
          a.light_sample_output_sections == b.light_sample_output_sections;
 }
 
+bool TestCaptureDomain()
+{
+  using namespace cutum;
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  const auto request = [](size_t bytes) { return bytes + NameStorageAlignmentSlack(bytes); };
+  using Coord = glm::ivec3;
+  using CoordNode = std::_List_node<Coord, void *>;
+  using BottomNode = std::_List_node<std::pair<const Coord, int>, void *>;
+  using GeometryNode = std::_List_node<std::pair<const Coord, std::array<BlockId, CHUNK_VOLUME>>, void *>;
+  using LightNode = std::_List_node<std::pair<const Coord, std::array<uint8_t, CHUNK_VOLUME>>, void *>;
+  std::cout << "relight_capture_layout supported=" << StlSourceStorage::SupportedProfile()
+            << " coord=" << sizeof(Coord) << " stamp=" << sizeof(ChunkInputStamp)
+            << " bucket=" << 2 * sizeof(void *) << " coord_node=" << request(sizeof(CoordNode))
+            << " bottom_node=" << request(sizeof(BottomNode)) << " geometry_node=" << request(sizeof(GeometryNode))
+            << " light_node=" << request(sizeof(LightNode)) << " large_threshold=" << std::_Big_allocation_threshold
+            << " large_slack=" << NameStorageAlignmentSlack(std::_Big_allocation_threshold) << '\n';
+#endif
+  UBlockWorld world;
+  world.SetVerticalProfile({-64, 319, 63});
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  auto definitions = std::make_shared<UBlockDefinitionStorage>();
+  BlockDefinition stone;
+  stone.Physics = BlockPhysicsProfile::Solid();
+  definitions->ReplaceAll({{8, stone}}, {{"stone", 8}});
+  UBlockRegistry registry(nullptr, definitions);
+
+  const glm::ivec3 anchor(-2, 0, -3);
+  const glm::ivec3 air(anchor.x, -4, anchor.z);
+  for (int x = anchor.x - 3; x <= anchor.x + 2; ++x)
+    for (int y = -4; y <= 19; ++y)
+      for (int z = anchor.z - 3; z <= anchor.z + 2; ++z)
+        if (const glm::ivec3 coord(x, y, z); coord != air)
+          world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(3), 8);
+
+  using Domain = UChunkRelightSnapshot::CaptureDomain;
+  const auto measure = [&](const char *name, const RelightJobSpec &spec,
+                           Domain expected,
+                           const std::vector<glm::ivec3> *explicit_sections = nullptr,
+                           bool verify_sparse_result = false) {
+    observation::Counts captured;
+    NameStorageEnvelope backing;
+    Domain domain{};
+    bool same_inputs = true;
+    size_t retired_bytes = 0;
+    {
+      observation::Scope allocation;
+      {
+        auto snapshot = explicit_sections
+            ? UChunkRelightSnapshot::CaptureSections(world, spec, *explicit_sections)
+            : UChunkRelightSnapshot::Capture(world, spec);
+        captured = observation::Snapshot();
+        backing = snapshot.InspectBackingStorage();
+        domain = snapshot.InspectCaptureDomain();
+        if (verify_sparse_result)
+        {
+          const auto result = snapshot.Compute(registry);
+          size_t stamp = 0;
+          for (const bool sky_only : {false, true})
+            for (int x = anchor.x - 1; x <= anchor.x + 1; ++x)
+              for (int y = -4; y <= 19; ++y)
+              {
+                const bool immediate = y <= -1 || y >= 18;
+                if (immediate == sky_only)
+                  continue;
+                for (int z = anchor.z - 1; z <= anchor.z + 1; ++z)
+                {
+                  same_inputs &= stamp < result.read_set.size() &&
+                      result.read_set[stamp].coord == glm::ivec3(x, y, z);
+                  ++stamp;
+                }
+              }
+          same_inputs &= stamp == result.read_set.size() && result.chunks.size() == 3 &&
+              result.chunks[0].coord == air &&
+              result.chunks[1].coord == glm::ivec3(anchor.x, -2, anchor.z) &&
+              result.chunks[2].coord == glm::ivec3(anchor.x, 19, anchor.z) &&
+              result.chunks[0].padded_light && result.inputs_complete;
+        }
+      }
+      retired_bytes = observation::Snapshot().live;
+    }
+    const bool exact = domain.targets == expected.targets &&
+        domain.immediate_reads == expected.immediate_reads && domain.sky_reads == expected.sky_reads &&
+        domain.stamp_capacity == expected.stamp_capacity && backing.supported &&
+        backing.requested == captured.live && retired_bytes == 0 && same_inputs;
+    std::cout << "relight_capture_domain case=" << name << " exact=" << exact
+              << " targets=" << domain.targets << " immediate=" << domain.immediate_reads
+              << " sky=" << domain.sky_reads << " capacity=" << domain.stamp_capacity
+              << " backing=" << captured.live << " peak=" << captured.peak
+              << " allocations=" << captured.attempts << " retired=" << retired_bytes
+              << " same_inputs=" << same_inputs << '\n';
+    return exact;
+  };
+
+  RelightJobSpec column;
+  column.block_positions = {anchor * CHUNK_SIZE};
+  column.column_center_only = true;
+  column.min_world_y = -64;
+  column.max_world_y = 319;
+  column.known_air_output_sections = {air};
+  bool exact = measure("column", column, {24, 216, 0, 216});
+  column.min_world_y = -32;
+  column.max_world_y = -17;
+  column.light_sample_output_sections = {{anchor.x, 19, anchor.z}, {anchor.x, 20, anchor.z}};
+  exact &= measure("column-with-holes", column, {3, 54, 162, 216}, nullptr, true);
+  column.include_skylight = false;
+  exact &= measure("column-block-only", column, {3, 54, 0, 54});
+
+  RelightJobSpec section;
+  section.block_positions = {anchor * CHUNK_SIZE + glm::ivec3(0, -48, 0)};
+  section.min_world_y = -48;
+  section.max_world_y = -33;
+  exact &= measure("section", section, {9, 75, 525, 600});
+
+  RelightJobSpec edits;
+  edits.min_world_y = -48;
+  for (int x = -5; x <= 5; ++x)
+    for (int z = -4; z <= 10; ++z)
+      for (int y = -48; y <= -43; ++y)
+        edits.block_positions.push_back(anchor * CHUNK_SIZE + glm::ivec3(x, y, z));
+  exact &= measure("qa-edit-volume", edits, {368, 864, 0, 864});
+
+  const std::vector<glm::ivec3> explicit_sections{
+      {anchor.x, -3, anchor.z}, {anchor.x + 12, 0, anchor.z},
+      {anchor.x, -3, anchor.z}, {anchor.x, -5, anchor.z}};
+  RelightJobSpec explicit_spec;
+  explicit_spec.min_world_y = -64;
+  exact &= measure("explicit-sections", explicit_spec, {2, 54, 351, 405}, &explicit_sections);
+  return exact;
+}
+
 bool TestPublicationStorage(bool precaptured)
 {
   using namespace cutum;
@@ -439,6 +569,8 @@ int main(int argc,char **argv)
   using namespace cutum;
   using namespace std::chrono_literals;
   // Environment flags are process-constant and cached on first use.
+  if (argc == 2 && std::string_view(argv[1]) == "--capture-domain")
+    return TestCaptureDomain() ? 0 : 1;
   if (argc == 2 && std::string_view(argv[1]) == "--storage")
   {
     _putenv_s("CUBATARIUM_RELIGHT_AUDIT", "0");
