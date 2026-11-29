@@ -1669,5 +1669,13 @@
       "sha256": "5b47b42ca4e239667abc9061c71c9b4b239790e9b76c1afa5ee16c2816000353"
     },
     "scope": "Default terrain all20 cases and original callback/atomic cutover. Top smoke remains UNTESTED; missing terrain/UI aggregation is tracked separately."
+  },
+  "known_ecology_fixture_resolution": {
+    "path": "S6_05_ECOLOGY_FIXTURE_ORACLE_2026_11_29.json",
+    "sha256": "cc8c6825694132ca0e02810059c97fd969e702320bdebd4242387b472d2f9799"
+  },
+  "native_probe_verdict_integration": {
+    "path": "SMOKE_TERRAIN_UI_COMPONENTS_2026_11_29.json",
+    "sha256": "e970cbfb6e2e3fe8c4cedafcc00260a588a469850201d3d356e14d8d7ea21180"
   }
 }

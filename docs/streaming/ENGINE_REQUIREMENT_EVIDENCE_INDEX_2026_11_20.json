@@ -4,6 +4,20 @@
   "rule": "Existing evidence retained; missing provenance is not retroactively invented",
   "entries": [
     {
+      "id": "NATIVE_TERRAIN_UI_VERDICT_ADAPTERS",
+      "status": "RESOLVED_SCOPED_OFFLINE",
+      "certificate": "SMOKE_TERRAIN_UI_COMPONENTS_2026_11_29.json",
+      "sha256": "e970cbfb6e2e3fe8c4cedafcc00260a588a469850201d3d356e14d8d7ea21180",
+      "scope": "52 Python checks and real retained component replay. No whole-smoke/performance acceptance."
+    },
+    {
+      "id": "S6.05.ECOLOGY_ORACLE",
+      "status": "RESOLVED_TEST_FIXTURE",
+      "certificate": "S6_05_ECOLOGY_FIXTURE_ORACLE_2026_11_29.json",
+      "sha256": "cc8c6825694132ca0e02810059c97fd969e702320bdebd4242387b472d2f9799",
+      "scope": "One known authored-range oracle mismatch; full S6.05 remains OPEN."
+    },
+    {
       "id": "S5.02",
       "status": "COMPLETE",
       "certificate": "S5_02_ATLAS_BINDING_COMPLETION_2026_11_29.json",
@@ -4519,5 +4533,13 @@
       "path": "docs/streaming/S4_03_ATOMIC_PUBLICATION_ACCEPTANCE_2026_11_29.json",
       "sha256": "5b47b42ca4e239667abc9061c71c9b4b239790e9b76c1afa5ee16c2816000353"
     }
+  },
+  "known_ecology_fixture_resolution": {
+    "path": "S6_05_ECOLOGY_FIXTURE_ORACLE_2026_11_29.json",
+    "sha256": "cc8c6825694132ca0e02810059c97fd969e702320bdebd4242387b472d2f9799"
+  },
+  "native_probe_verdict_integration": {
+    "path": "SMOKE_TERRAIN_UI_COMPONENTS_2026_11_29.json",
+    "sha256": "e970cbfb6e2e3fe8c4cedafcc00260a588a469850201d3d356e14d8d7ea21180"
   }
 }
