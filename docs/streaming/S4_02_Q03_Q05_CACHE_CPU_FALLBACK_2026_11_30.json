@@ -1,0 +1,95 @@
+{
+  "schema": "s4.02.limit.q03-q05.cache-cpu-fallback.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_WINDOWS_RELEASE_CACHE_FALLBACK_PASS",
+  "scope": "Real worker delivery and desktop GPU-to-CPU fallback inside UChunkMeshCache::DrainMeshCompletions and ApplyMeshResult",
+  "identity": {
+    "production_cache_integration_commit": "dc5c97011dda69b71b3c122e0361316ff1ae7027",
+    "fixture_diagnostic_commit": "05bcf0a4252f0d7b28a3c7c24d5338ce54da9947",
+    "fixture_preview_reference_commit": "a55edf3f9f04a6f3d9e9fe82d8198e3e483d7421",
+    "build_configuration": "Release",
+    "build_target": "decor_mesh_integration_test",
+    "release_argument": "--gpu-cache-fallback-delivery-driver",
+    "renderer": "AMD Radeon (TM) Graphics",
+    "gl": "4.3.0 Core Profile Context 22.20.27.09.230330",
+    "provenance": "Targeted fixture build with recorded artifact and scoped source hashes."
+  },
+  "scenario": {
+    "head_chunk": [0, -3, 0],
+    "suffix_chunk": [2, -3, 0],
+    "initial_block_local": [3, 3, 3],
+    "added_block_local": [8, 8, 8],
+    "async_meshing": true,
+    "gpu_packed_meshing": false,
+    "cache_lighting_mode": "Flat",
+    "world_lighting_identity": "Full default",
+    "capture_policy": "Baked",
+    "capture_provisional_light_preview": true,
+    "environment": "CUBATARIUM_GPU_MASK_READBACK=0 scoped to the fixture"
+  },
+  "negative_runs": [
+    {
+      "artifact": "build/desktop-msvc/s4-face-batch-storage/cache-fallback-gl.log",
+      "exit_code": 1,
+      "observed": "The retained-input and recovery gates completed. The strict material stream comparison failed."
+    },
+    {
+      "artifact": "build/desktop-msvc/s4-face-batch-storage/cache-diagnostic-gl.log",
+      "exit_code": 1,
+      "observed": "Both materials matched flags, exact capacities and every index. The first divergent vertex of each material had lightPreview=1 against a reference value of 0. The worker reported ProvisionalLightPreview=1.",
+      "resolution": "The reference applies the same published attribute contract using the immutable capture's provisional-light bit. The fixture verifies that the worker and retained result preserve that bit and still compares every vertex member exactly. No production change was made for this mismatch."
+    }
+  ],
+  "proof": {
+    "build_exit_code": 0,
+    "process_exit_code": 0,
+    "initial_gpu_publication": {
+      "ssbo_uploads": 4,
+      "dispatches": 3,
+      "ssbo_reads": 4,
+      "prior_stone_vertices": 24,
+      "prior_stone_indices": 36
+    },
+    "fallback_trigger": "After the warm initial publication the fourth SSBO upload passes an invalid size to the real GL driver. The fast GPU path returns false before dispatch or readback. The recorded CPU extraction counter increments once, with zero mask readbacks and zero residual GL errors.",
+    "extraction_refusal_prefixes": 3,
+    "material_batch_refusal_prefixes": 9,
+    "total_refusal_prefixes": 12,
+    "refusal_witness": "Each prefix triggers exactly one ordinary new refusal at the measured position after the final GPU upload. Observed live bytes and blocks reach zero. The same two result headers, snapshots and snapshot bytes, job/revision/epoch/capture identities, pinned catalogs, delivery credits and retry flags remain. Previous geometry keeps its vertex/index addresses and bytes, drawable state and publication count.",
+    "recovery_witness": "With allocation refusal disabled and the same upload rejection, the ordinary cache drain admits the retained head once and retires its pending capture. The suffix retains its original snapshot, catalog and credit and publishes once in a separate drain.",
+    "head_publications": 1,
+    "suffix_publications": 1,
+    "retained_result_credit_bytes": 88928,
+    "suffix_result_credit_bytes": 44464,
+    "remaining_added_result_credit_bytes": 0,
+    "published_faces": 12,
+    "materials": [
+      {"block_id": 8, "transparent": false, "alpha_cutout": false, "vertices": 24, "vertex_capacity": 24, "indices": 36, "index_capacity": 36, "indices_match": true, "all_vertex_attributes_match": true},
+      {"block_id": 636, "transparent": true, "alpha_cutout": true, "vertices": 24, "vertex_capacity": 24, "indices": 36, "index_capacity": 36, "indices_match": true, "all_vertex_attributes_match": true}
+    ]
+  },
+  "artifact_sha256": {
+    "build/desktop-msvc/s4-face-batch-storage/cache-fallback-build.log": "c03b69bd85d29f0c670bab70212aa040fbca7a59a1167127f011a03824a7d4db",
+    "build/desktop-msvc/s4-face-batch-storage/cache-fallback-gl.log": "dd1b2cc7565aa1162c103e049e7bb50fa444f5136570b456d776a077b04c2ed1",
+    "build/desktop-msvc/s4-face-batch-storage/cache-fallback-decor.exe": "53e1eadc133c5959e591a9fc2a19f1f0d74510b9ad5a34aaaa1296efc652f6dc",
+    "build/desktop-msvc/s4-face-batch-storage/cache-diagnostic-build.log": "32f9a7f20c4d02507d11e239073ac9aa80e51077bb6eebe6930db960c914621d",
+    "build/desktop-msvc/s4-face-batch-storage/cache-diagnostic-gl.log": "2ab05e73bca643fc2c3694140924489aeb5eef3032ae0b610858e110126a24b0",
+    "build/desktop-msvc/s4-face-batch-storage/cache-diagnostic-decor.exe": "4eb0c81996d71b6e4352be1796d8adce9ac4637230c26e91deccb375083b0dd0",
+    "build/desktop-msvc/s4-face-batch-storage/cache-corrected-build.log": "1bc2f233fb7d0dc32bd999d3bdbf0ba828fc53cc65fe4cff6680d5a99ef36a8b",
+    "build/desktop-msvc/s4-face-batch-storage/cache-corrected-gl.log": "225b833c83baf2c58ac68d90069ffb65da688b8f41a3781df3c97e0620943e16",
+    "build/desktop-msvc/s4-face-batch-storage/cache-corrected-decor.exe": "f0bf427dd86d0f7cb1b2330105177f3ff1a7a6f00445bf89a63e1131b812aab3"
+  },
+  "scoped_source_sha256": {
+    "src/Test/DecorMeshIntegrationTest.cpp": "284275d7768e672c56e4d3bf40241385a9c64d7d706e84ba5bba3850a5005857",
+    "src/Render/Mesh/AsyncMeshBuilder.cpp": "17d9668617f769a2ea4ed6d1033964ec1a4679d3fe694e6190cd0d44b595c3ed",
+    "src/Render/Mesh/ChunkMeshCache.cpp": "fac033b646667c4ee0aa0bcbf299f12e1d5d691652a1088c64d23244be91876f",
+    "src/Render/Mesh/ChunkMeshSnapshot.cpp": "bd8846e91d7a91faec3bdad861ce747425ac59823ac629fb80d54e6f08383774",
+    "src/Render/Mesh/GpuGreedyMesher.cpp": "123e1ac2116765012a313a9d8dab991e6826078fc81b27824505db571f480cbc",
+    "src/Render/Mesh/GpuGreedyOpaqueEmit.cpp": "9859c80a98651979e66b1cb6bd186b7e29262045f1c9dea27ca3ef74818b9c84",
+    "src/Render/Mesh/GreedyFaceBatchBuilder.h": "c2eeddbd057fcb19523ad608384ce07974274f0438cbd5eb8ca30fc9617c62fe"
+  },
+  "remaining_measurement_scope": [
+    "Whole S4.02 working-heap and retained owner totals join separate extraction, batching, queue ownership and publication receipts.",
+    "Parent snapshots, pinned catalog, previous drawable buffers, driver allocations and process RSS have separate owners and measurement boundaries.",
+    "Full physical light, packed GPU/GLES paths and the stock CPU worker remain covered by their own acceptance criteria."
+  ]
+}
