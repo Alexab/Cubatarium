@@ -8451,6 +8451,18 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
   double local_gpu_finish_ms = 0.0;
   double local_gpu_kick_ms = 0.0;
   const auto finish_pass_t0 = std::chrono::high_resolution_clock::now();
+  const auto end_range_refusal = [&](std::chrono::high_resolution_clock::time_point pass_started) {
+    // Leave the Kicked packet in its deque position and stop this quantum.
+    // A second poll in the same drain would repeat the refused allocation.
+    LastGpuKickN += kicked;
+    LastGpuFinishN += finished;
+    LastGpuFinishWatchRimN_ = gpu_finish_watch_rim_n;
+    LastMeshGpuKickMs += local_gpu_kick_ms;
+    LastMeshGpuFinishMs += local_gpu_finish_ms +
+        std::chrono::duration<double, std::milli>(
+            std::chrono::high_resolution_clock::now() - pass_started).count();
+    return processed;
+  };
 
   auto note_stale_visual = [&](MeshApplyStaleInputReason reason)
   {
@@ -8875,6 +8887,8 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
         gpu_profile_quad_finish_max_coord_valid = true;
       }
     }
+    if (st == UGpuMeshPipeline::GpuFinishStatus::AllocationDeferred)
+      return end_range_refusal(finish_pass_t0);
     if (st == UGpuMeshPipeline::GpuFinishStatus::Ready)
     {
       ++gpu_profile_quad_ready_n;
@@ -9365,6 +9379,8 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
           gpu_profile_quad_finish_max_coord_valid = true;
         }
       }
+      if (st == UGpuMeshPipeline::GpuFinishStatus::AllocationDeferred)
+        return end_range_refusal(second_finish_pass_t0);
       if (st == UGpuMeshPipeline::GpuFinishStatus::Ready)
       {
         ++gpu_profile_quad_ready_n;

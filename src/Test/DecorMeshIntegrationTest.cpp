@@ -49,6 +49,7 @@
 #if defined(SECTION_LIGHT_BINDING_DRIVER)
 #include "Render/Mesh/GreedyFaceBatchBuilder.h"
 #include "Test/GpuLegacyFaceStorageFixture.h"
+#include "Test/GpuPackedAsyncRangeFixture.h"
 #include "Test/GpuPackedKickStorageFixture.h"
 #include "Test/GpuPackedSyncFinishFixture.h"
 #endif
@@ -471,12 +472,21 @@ struct ChunkMeshCaptureAdmissionTestAccess
     MeshRebuildTickStats stats;
     cache.ProcessPendingGpuMeshes(world, registry, 8, 1000, stats);
   }
-  static void InitPacked(UChunkMeshCache &cache)
+  static void InitPacked(UChunkMeshCache &cache, uint32_t slots = 2)
   {
     cache.EnsureAsyncBuilder();
     cache.GpuPipeline = std::make_unique<UGpuMeshPipeline>();
-    if (!cache.GpuPipeline->Init(2)) std::abort();
+    if (!cache.GpuPipeline->Init(slots)) std::abort();
     cache.GpuPipelineInitAttempted = true;
+  }
+  static const auto &PackedRangePending(const UChunkMeshCache &cache)
+  {
+    return cache.PendingGpuApplies.front();
+  }
+  static const std::vector<GpuBlockDrawRange> &PublishedPackedRanges(
+      const UChunkMeshCache &cache, glm::ivec3 coord)
+  {
+    return cache.GreedyCache.at(coord).GpuBlockRanges;
   }
   static std::vector<int> HoldAllPackedSlots(UChunkMeshCache &cache)
   {
@@ -15292,11 +15302,14 @@ int main(int argc, char **argv)
       argc == 2 && std::string_view(argv[1]) == "--gpu-packed-kick-storage-driver";
   const bool packed_sync_finish_driver =
       argc == 2 && std::string_view(argv[1]) == "--gpu-packed-sync-finish-driver";
+  const bool packed_async_range_driver =
+      argc == 2 && std::string_view(argv[1]) == "--gpu-packed-async-range-driver";
   const bool light_binding_eviction_driver =
       argc == 2 && std::string_view(argv[1]) == "--light-binding-eviction-driver";
   if (catalog_roots_driver || visibility_driver || gles_cross_driver || packed_lifecycle_driver || gpu_memory_driver ||
       terrain_buffers_driver || legacy_face_storage_driver || cache_fallback_delivery_driver ||
-      packed_kick_storage_driver || packed_sync_finish_driver || light_binding_eviction_driver ||
+      packed_kick_storage_driver || packed_sync_finish_driver || packed_async_range_driver ||
+      light_binding_eviction_driver ||
       (argc == 2 && std::string(argv[1]) == "--light-binding-driver"))
   {
     const auto cold_gpu_memory = gpu_memory_driver ? cutum::ReadWindowsMemoryCheckpoint() : cutum::WindowsMemoryCheckpoint{};
@@ -15310,7 +15323,8 @@ int main(int argc, char **argv)
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,
                    (visibility_driver && !gles_visibility_driver) ||
                            packed_lifecycle_driver || terrain_buffers_driver || legacy_face_storage_driver ||
-                           cache_fallback_delivery_driver || packed_kick_storage_driver || packed_sync_finish_driver
+                           cache_fallback_delivery_driver || packed_kick_storage_driver || packed_sync_finish_driver ||
+                           packed_async_range_driver
                        ? 4
                        : 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, gles_context ? 1 : 3);
@@ -15336,7 +15350,8 @@ int main(int argc, char **argv)
     {
     }
     if ((visibility_driver || packed_lifecycle_driver || legacy_face_storage_driver ||
-         cache_fallback_delivery_driver || packed_kick_storage_driver || packed_sync_finish_driver) &&
+         cache_fallback_delivery_driver || packed_kick_storage_driver || packed_sync_finish_driver ||
+         packed_async_range_driver) &&
         (!glDispatchCompute || !glMemoryBarrier || !glBindBufferBase))
     {
       glfwDestroyWindow(window);
@@ -15369,6 +15384,14 @@ int main(int argc, char **argv)
     if (packed_sync_finish_driver)
     {
       cutum::gpu_packed_sync_finish_fixture::Run(Expect, registry);
+      glfwDestroyWindow(window);
+      glfwTerminate();
+      return 0;
+    }
+    if (packed_async_range_driver)
+    {
+      cutum::gpu_packed_async_range_fixture::Run<cutum::ChunkMeshCaptureAdmissionTestAccess>(
+          Expect, registry, definitions.get(), MakeFrustumMeshSettings());
       glfwDestroyWindow(window);
       glfwTerminate();
       return 0;

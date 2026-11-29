@@ -25,6 +25,7 @@ constexpr size_t kBlockTypeBuckets = 1024;
 constexpr size_t kDarkFaceFlagIndex = kBlockTypeBuckets;
 constexpr size_t kLitFaceFlagIndex = kBlockTypeBuckets + 1;
 constexpr size_t kSortCountsWords = kBlockTypeBuckets + 2;
+constexpr size_t kOrdinaryRangeReserve = 32;
 using packed_kick_detail::kBlockWordCount;
 using packed_kick_detail::kLightWordCount;
 
@@ -158,7 +159,7 @@ bool BuildRunLengthRangesFromUnsorted(const std::vector<PackedQuad> &quads,
   if (out_ranges)
   {
     out_ranges->clear();
-    out_ranges->reserve(32);
+    out_ranges->reserve(kOrdinaryRangeReserve);
   }
   uint32_t run_start = 0;
   BlockId run_id = BLOCK_AIR;
@@ -328,6 +329,30 @@ void main() {
 } // namespace
 
 UGpuMeshPipeline::~UGpuMeshPipeline() { Shutdown(); }
+
+UGpuMeshPipeline::OrdinaryRangeStorage
+UGpuMeshPipeline::OrdinaryRangeStorageUpper(size_t quad_count) noexcept
+{
+  if (quad_count > UGpuMeshSlotAllocator::kMaxQuadsPerSlot)
+    return {};
+  StlSourceStorage peak, retained;
+  if (quad_count)
+  {
+    // Emit order can return to a previously used material. One draw
+    // range per quad is the full bound, independent of palette cardinality.
+    size_t capacity = kOrdinaryRangeReserve;
+    size_t previous = 0;
+    while (capacity < quad_count)
+    {
+      previous = capacity;
+      capacity += capacity / 2;
+    }
+    retained.Buffer(capacity, sizeof(GpuBlockDrawRange));
+    peak.Buffer(capacity, sizeof(GpuBlockDrawRange));
+    peak.Buffer(previous, sizeof(GpuBlockDrawRange));
+  }
+  return {peak.bytes, retained.bytes};
+}
 
 bool UGpuMeshPipeline::Init(uint32_t max_slots)
 {
@@ -1392,9 +1417,21 @@ UGpuMeshPipeline::GpuFinishStatus UGpuMeshPipeline::TryFinishComputePasses(
         ScratchQuads.data());
     glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
   }
-  if (!BuildRunLengthRangesFromUnsorted(
-          ScratchQuads, registry, ticket.blockPalette, out_ranges,
-          out_has_dark_face, out_has_lit_drawable_face))
+  bool valid_ranges = false;
+  try
+  {
+    valid_ranges = BuildRunLengthRangesFromUnsorted(
+        ScratchQuads, registry, ticket.blockPalette, out_ranges,
+        out_has_dark_face, out_has_lit_drawable_face);
+  }
+  catch (const std::bad_alloc &)
+  {
+    if (out_ranges)
+      std::vector<GpuBlockDrawRange>().swap(*out_ranges);
+    out_quad_count = 0;
+    return GpuFinishStatus::AllocationDeferred;
+  }
+  if (!valid_ranges)
   {
     LOG(ERROR) << "[GpuMeshPipeline] packed quad references invalid block "
                   "palette index; rejecting GPU mesh coord=("

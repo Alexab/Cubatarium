@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Memory/NameStorageSource.h"
 #include "Render/Mesh/ChunkMeshSnapshot.h"
 #include "Render/Mesh/GpuGreedyOpaqueEmit.h"
 #include "Render/Mesh/GpuMeshSlotAllocator.h"
@@ -102,7 +103,18 @@ public:
     Ready = 0,
     NotReady = 1,
     Failed = 2,
+    // Ordinary range construction ran out of host storage. The staging
+    // key and PBO lease remain, and the candidate can be polled again.
+    AllocationDeferred = 3,
   };
+  struct OrdinaryRangeStorage
+  {
+    NameStorageEnvelope reallocation_peak;
+    NameStorageEnvelope retained_capacity;
+  };
+  // Fresh cache output on the pinned MSVC profile. Caller-supplied retained
+  // output capacity and the optional histogram path have separate bounds.
+  static OrdinaryRangeStorage OrdinaryRangeStorageUpper(size_t quad_count) noexcept;
   struct CounterEmitProfile
   {
     double fence_wait_ms{0.0};
