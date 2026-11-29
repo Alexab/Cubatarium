@@ -3,15 +3,16 @@
   "date": "2026-11-30",
   "package": "S5.04",
   "package_status": "OPEN",
-  "scope_status": "SECOND_NATIVE_WORLD_CASES_PASS_FP_GEOMETRY_FIXED_RERUN_PENDING",
+  "scope_status": "THIRD_NATIVE_PIXELS_PASS_PROGRAM_QUERY_ISOLATED_RERUN_PENDING",
   "full_S0_S6_complete": false,
   "source": {
-    "commit": "e442f101dcb21ba0a8bdcc40ebe537ac41172511",
+    "commit": "f225c4d33ae6451486033ed814a317f61533a217",
+    "fp_projection_fix_commit": "e442f101dcb21ba0a8bdcc40ebe537ac41172511",
     "catalog_fix_commit": "7709064ce489b768c3c15057ce772e7b190885af",
     "initial_header_commit": "1d49b856df170f712964418fc2d6f3b165af20c0",
     "initial_header_sha256": "8128e99e1bc58a6f6c16bd9ae1a89f4395c0739a9795d4e968ab51e18c11b38c",
     "header": "src/Test/Native/ItemFieldConsumerQa.h",
-    "header_sha256": "bbedc2376b0909f32147f71a0001584046c3d5b32cd27aabbe5620c7246c9755",
+    "header_sha256": "4b22be14f3ab6f9ef508ac1d494353d1ba0621ed65ab14d8fd89022c2ba15460",
     "friend_header": "src/Render/Engine/CreatureDrawPass.h",
     "friend_header_sha256": "908b4ffca4a5f00d971b703bfc623cc50606d824ad91b72c77fb3c8654a8c3c7",
     "friend_change": "Exactly one friend struct ItemFieldConsumerQaProbe declaration; no layout, hotpath, visibility or rendering policy change",
@@ -23,7 +24,8 @@
     "avoided_side_effect": "Actual InitBuffers calls DestroyBuffers; DestroyBuffers calls DestroyCreatureBonePaletteGpu. A second ordinary InitBuffers/DestroyBuffers instance would affect the live global bone UBO.",
     "fixture_owner": "The approved friend probe initializes only the local ItemRenderer. The local pass's ordinary member destruction releases that item's own geometry. No creature shader/buffer or global BonePalette API is invoked.",
     "first_person_owner": "A separate production UFpViewmodelRenderer handles the authored modern inspection asset; the live viewmodel is not cleared, updated or used to advance motion/held state.",
-    "restoration": "Restore shared item_surface/fp_viewmodel uniforms, caller framebuffer/viewport/program/VAO/depth/blend/cull/color mask, dither/sRGB/scissor, clear color/depth, alignment, active/unit0 texture, array/renderbuffer and pack/unpack bindings. Restore WornEquipmentDrawer definitions and ItemInspectionScope. Do not mutate world camera, inventory, voxels, time, weather or lighting settings; record input equality."
+    "shader_owners": "Distinct empty local UShaderManager owners for the world fixture and isolated FP renderer. Their named program maps never replace the live game's entries. Fetch the actual FP item_surface program after FP Initialize; record program IDs and linked status before querying uniforms.",
+    "restoration": "Keep live item_surface/fp_viewmodel program object identities unchanged and verify the named map before/after. Restore caller framebuffer/viewport/program/VAO/depth/blend/cull/color mask, dither/sRGB/scissor, clear color/depth, alignment, active/unit0 texture, array/renderbuffer and pack/unpack bindings. Restore WornEquipmentDrawer definitions and ItemInspectionScope. Do not mutate world camera, inventory, voxels, time, weather or lighting settings; record input equality."
   },
   "authored_reference": {
     "required_snapshot": "Prepared Full open-sky-plane world, not the unrelated A terrain scene",
@@ -104,11 +106,11 @@
     "policy": "Do not hide the item or weaken the verifier to obtain PASS. No blanket authorization for this fallback is inferred. The original plan says not to declare provisional fallback final Ready (ENGINE_REMEDIATION_PLAN_2026-09-22.md:238). Pending is not current physical-field acceptance."
   },
   "actual_execution": {
-    "status": "BOTH_NATIVE_FAILS_PRESERVED_WORLD_CASES_PASS_FP_GEOMETRY_RERUN_PENDING",
+    "status": "THREE_NATIVE_FAILS_PRESERVED_ALL_PIXELS_CORRECT_FP_PROGRAM_QUERY_RERUN_PENDING",
     "builds_by_this_agent": 0,
     "GL_or_native_runs_by_this_agent": 0,
     "initial_native": {
-      "pid": 90556,
+      "root_run_handle": 90556,
       "configuration": "Release",
       "directory": "build/desktop-msvc/s5-item-field-consumer/native-current",
       "own_report": "build/desktop-msvc/s5-item-field-consumer/native-current/item-field-consumer.json",
@@ -131,7 +133,7 @@
       "scope": "The failure occurred in local carrier-fixture sampling before any material draw or framebuffer assertion. It does not establish a renderer or RGB fault."
     },
     "catalog_fixed_native": {
-      "pid": 6295,
+      "root_run_handle": 6295,
       "configuration": "Release",
       "own_report": "build/desktop-msvc/s5-item-field-consumer/native-roof-catalog/item-field-consumer.json",
       "own_report_sha256": "3a3c5b44271e40be7582aa757c6e7e70849733fc92d6cc0e73553d8138d14f89",
@@ -157,6 +159,32 @@
       "dark_reference_and_actual_rgb": [8,3,1],
       "controls": "All five wrong-binding/carrier cases failed both the unchanged uniform and RGB matcher; all five exact restores passed",
       "fp_status": "FAILED_GEOMETRY_PRECONDITION_BEFORE_FIRST_FP_ROW_COMPLETED; no FP RGB acceptance claimed"
+    },
+    "fp_projection_fixed_native": {
+      "root_run_handle": 90655,
+      "configuration": "Release",
+      "native_manifest_git_sha": "9a99f140328be0b7adb3b4e6c35774015ae27826",
+      "own_report": "build/desktop-msvc/s5-item-field-consumer/native-fp-projection/item-field-consumer.json",
+      "own_report_sha256": "2429ed2b7b128ef629d03ba262428bf2110d15465bc7f17f3af70a0690a14af5",
+      "preserved_before_copy": "build/desktop-msvc/s5-item-field-consumer/before-program-selection-fix.json",
+      "preserved_before_copy_sha256": "2429ed2b7b128ef629d03ba262428bf2110d15465bc7f17f3af70a0690a14af5",
+      "flight_receipt": "build/desktop-msvc/s5-item-field-consumer/native-fp-projection/flight_sim_report.json",
+      "flight_receipt_sha256": "e3badef9bfd0803e8b3a0598dee9b1da2e465e21225d2a66c398c27ab7e7fc1f",
+      "shutdown_receipt": "build/desktop-msvc/s5-item-field-consumer/native-fp-projection/desktop-normal-shutdown.json",
+      "shutdown_receipt_sha256": "ad3f21f1cd0bfd4ac69fb47a486922ebab0226dcfc60d86a92f7f1a805b53361",
+      "app_exit": 0,
+      "startup_and_normal_shutdown": "PASS",
+      "item_status": "FAIL",
+      "material_rows": 21,
+      "positive_and_restored_pixels": 42,
+      "expected_negative_pixels": 21,
+      "pixel_result": "All63 control pixel observations agree with their declared positive or expected-negative role; FP baseline/restored178/118/59 and wrong-intensity black",
+      "checks": {"passed": 17, "failed": 4},
+      "failed_checks": ["fp_right baseline", "fp_right restored", "fp_left baseline", "fp_left restored"],
+      "actual_failure": "FP Capture queried the retained preceding world program: camera0/0/3 and intensity0.005767619237303734 instead of FP camera0/0/0 and expected intensity1, plus the preceding world model. FP uniform acceptance is not established by this attempt.",
+      "world_inputs_unchanged": true,
+      "program_ids": "Not captured in this attempt; no IDs are reconstructed from stale values",
+      "scope": "Pixel and analytic-pose observations are preserved; the complete uniform-to-framebuffer row remains FAIL until the actual FP-owned program is queried"
     }
   },
   "fixture_correction": {
@@ -187,10 +215,28 @@
     ],
     "preflight": "All six w values exceed0.95 and all pixels lie inside1280x720 with at least64 pixels to the nearest viewport edge",
     "limits": "Modern FP material/field proof uses the deterministic fixture palm. The real content-derived human arm/palm, animated pose, occlusion and full visual acceptance remain OPEN.",
-    "validation": "Analytic projection and source/diff checks complete; canonical Release rebuild and a new isolated native run are root-coordinated and pending"
+    "validation": "Third native90655 passes all six fixed FP projection/submission gates and all FP positive/restored and expected-negative pixel checks. Its remaining uniform verdict failure is traced separately to the queried program object."
+  },
+  "program_selection_correction": {
+    "source_commit": "f225c4d33ae6451486033ed814a317f61533a217",
+    "root_cause": "UShaderManager::CreateShader always creates a new linked object and replaces shaders[Name]. FP Initialize creates a new item_surface program, but the fixture retained and queried the preceding world program shared_ptr. Its old camera, dark-carrier intensity and model are not the FP draw uniforms.",
+    "source_proof": "src/Render/Engine/ShaderManager.cpp:380-390; src/Items/ItemSurfaceRenderer.cpp::Initialize; src/Items/FpViewmodelRenderer.cpp::Initialize",
+    "fix": "Use one empty local ShaderManager for the world fixture and another for isolated FP. Fetch the actual FP item_surface object only after FP Initialize and pass that object to FP Capture. Record distinct owned program IDs, linked status and each queried ID. Verify the live game's named program object identities remain unchanged.",
+    "restoration_correction": "The earlier uniform-value restore could not restore named map entries replaced by CreateShader. It is removed; new program ownership is entirely local, leaving the live map and its program values untouched. The new native run must verify the unchanged live map.",
+    "query_binding_contract": "glGetUniform uses the actual linked program ID. GL_CURRENT_PROGRAM after draw is recorded but need not equal that ID because production RAII restores the prior binding. No post-draw-current equality is asserted.",
+    "queried_uniform_source_map": [
+      {"uniform": "uLightIntensity", "world_source": "DrawItemSurface profile from independent own sample or stamped carrier through ItemWorldLightIntensity", "fp_source": "FP DrawingItemLight copied from supplied real App callback or the explicit wrong-intensity control", "expected": "1 or pow(0.096,2.2); negative controls retain the original positive reference"},
+      {"uniform": "uCamera", "world_source": "Fresh local ItemFrameProfile default", "fp_source": "Inverse fixed FP view camera", "world_expected": [0,0,3], "fp_expected": [0,0,0]},
+      {"uniforms": ["uAmbient","uLightDirection"], "source": "Authored ItemPresentationProfile/FP params defaults", "expected_ambient": 0.65, "expected_direction": [-0.4,0.8,0.6]},
+      {"uniforms": ["uFog","uInspectionMode"], "source": "Fixture disables fog and requests normal mode", "expected": 0},
+      {"uniforms": ["uRoughness","uMetallic","uEmissive"], "source": "Authored single material", "expected": [1,0,[0,0,0]]},
+      {"uniforms": ["uModel","uMvp"], "source": "Source CPU world request or authored fixed FP matrix, identity item node; supplied VP times that model", "expected": "Declared matrices; no read uniform selects the expected matrix"}
+    ],
+    "unchanged": "All authored texture/material/environment/field/intensity/gamma values, both FP poses, all probes, seven logical cases, RGB tolerance2, negative controls and exact restores. No production shader or renderer behavior change.",
+    "validation": "All queried uniforms audited against their existing source assignments. Canonical Release rebuild and one new native-program-identity execution are root-coordinated and pending. No new source/material/pose audit or native loop was started by this agent."
   },
   "remaining_scope": [
-    "Root-coordinated rebuild and authored open-plane native rerun of the FP-geometry-fixed header; both prior native FAIL receipts and the five passing world-case chains are retained",
+    "Root-coordinated rebuild and one authored open-plane native rerun with isolated program identity; all three prior native FAIL receipts, passing world chains and correct FP pixel observations remain retained",
     "FP and loose own-sample nontrivial actual authored cave-world endpoint proofs",
     "Original nine pending draws under exact current controlled pose/inputs and explicit fallback/readiness contract",
     "FP legacy unlit fallback and loose legacy own-field gaps, with separate safe production plan after evidence; common UI/static unlit shader is unchanged",
