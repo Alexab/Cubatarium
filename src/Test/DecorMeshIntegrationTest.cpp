@@ -13599,7 +13599,17 @@ static void TestSurfaceMaterialReference(
                                          pixels[x * 4 + 2], pixels[x * 4 + 3]};
       const bool depth_matches = discarded ? depths[x] == 1.f
           : std::abs(depths[x] - .5f) <= 1.f / float((1u << 24u) - 1u);
-      mismatches += actual != expected || !depth_matches;
+      const bool mismatch = actual != expected || !depth_matches;
+      if (mismatch && !wrong_alpha && !stale && mismatches < 4)
+        std::fprintf(stderr,
+                     "surface_material_mismatch source=%s material=%s pattern=%d x=%d "
+                     "expected_rgba=%d,%d,%d,%d actual_rgba=%d,%d,%d,%d "
+                     "expected_depth=%.9g actual_depth=%.9g\n",
+                     packed ? "packed" : "cpu", cutout ? "cutout" : "opaque", pattern, x,
+                     expected[0], expected[1], expected[2], expected[3],
+                     actual[0], actual[1], actual[2], actual[3],
+                     discarded ? 1. : .5, double(depths[x]));
+      mismatches += mismatch;
     }
     Expect(glGetError() == GL_NO_ERROR, "material reference draw/readback has no GL errors");
     return mismatches;
