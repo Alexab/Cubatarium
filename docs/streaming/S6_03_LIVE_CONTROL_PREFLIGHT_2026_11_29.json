@@ -1,7 +1,7 @@
 {
   "schema": "engine-s6-03-live-control-preflight.v1",
   "offline": "PASS",
-  "integration_target": "4e61d6dc73cd0af8fbba21c03ef02227bfb1994a",
+  "integration_target": "df2d7c2210fb7087f6c15f3f0ad76e73f1bcfe3c",
   "replay_parent": "bc58a96ca19467cf03867cecb2989f72008b4430",
   "common_inputs_sha256": {
     "shaders/fshader_greedy.glsl": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
@@ -11,7 +11,6 @@
     "tools/engine_fixture_reference.py": "b9887f9a10b9d13c51ed6b9935d5b819bb979f0806d3d195a8f8c92b345811af",
     "tools/engine_floor_light_reference.py": "0cb9137440c2d3048b586bc78a1ca26da4f0aeb2138e5d629cb90d12fbdce001",
     "tools/engine_rgb_reference.py": "180e1e61837a5ede9d6700d22dd05dcb5c360a64e5e904ca973ea445da100e33",
-    "tools/engine_bound_field_evidence.py": "92769d8b64ba83c34d8d253e01160a019721c3f667555bab77004e919b51520f",
     "tools/engine_smoke_fixtures.py": "3a85470fd152bbd59289ce7a5b298fcf45b03f73656e19cf0881ecd88389c47b",
     "tools/flight_sim_run.py": "13c1deb245f7086836c6d36cd63adc0484f79d08704f21df9de484dd86d8c77c"
   },
@@ -147,5 +146,15 @@
       "zero",
       "restored"
     ]
+  },
+  "frame_zero": {
+    "status": "PASS",
+    "reader_sha256": "9f9da7790c00919c2fe85db7fbe1aa85a89656ff32054a29d1091c775e3a367d",
+    "source": "offline copy of a retained valid GPU receipt",
+    "cases_rejected": {
+      "1": "bound field from another frame",
+      "False": "invalid frame identity",
+      "None": "invalid frame identity"
+    }
   }
 }

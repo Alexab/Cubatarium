@@ -1,19 +1,22 @@
 """Check the S6.03 live-control route and shader inputs without running Release."""
 
 import argparse
+from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
 
 from engine_hidden_face_native_control import PHASES, SHADER, patched_shader, references
+from engine_bound_field_evidence import read_bound_field
+import engine_floor_light_binding_control as saved_binding
 from engine_s6_historical_light_controls import ZERO_PHASES
 from engine_s6_negative_archive import BUILD, load_json
 from engine_zero_blocklight_native_control import PHASES as ZERO_NATIVE_PHASES, TRACE_ENV as ZERO_ENVIRONMENT, zero_shader
 
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = "4e61d6dc73cd0af8fbba21c03ef02227bfb1994a"
+TARGET = "df2d7c2210fb7087f6c15f3f0ad76e73f1bcfe3c"
 REPLAY_PARENT = "bc58a96ca19467cf03867cecb2989f72008b4430"
 MANIFEST = "docs/streaming/S6_03_LIVE_CONTROL_PREFLIGHT_2026_11_29.json"
 WORLD = "World_261"
@@ -42,7 +45,7 @@ BASELINE_STABLE = [
     SHADER, "tools/engine_smoke_run.py", "tools/engine_build_provenance.py",
     "tools/release_build_with_provenance.py", "tools/engine_fixture_reference.py",
     "tools/engine_floor_light_reference.py", "tools/engine_rgb_reference.py",
-    "tools/engine_bound_field_evidence.py", "tools/engine_smoke_fixtures.py", "tools/flight_sim_run.py",
+    "tools/engine_smoke_fixtures.py", "tools/flight_sim_run.py",
 ]
 
 
@@ -129,7 +132,36 @@ def preflight():
     return dict(schema="engine-s6-03-live-control-preflight.v1", offline="PASS",
                 integration_target=TARGET, replay_parent=REPLAY_PARENT, common_inputs_sha256=stable,
                 ordinary_shader_sha256=digest(ordinary), hidden_face=hidden_inputs(primary, ordinary),
-                zero_blocklight=zero_inputs(primary, ordinary))
+                zero_blocklight=zero_inputs(primary, ordinary), frame_zero=frame_zero_check(primary))
+
+
+def frame_zero_check(primary):
+    reader_path = "tools/engine_bound_field_evidence.py"
+    reader = git_bytes(TARGET, reader_path)
+    if (ROOT / reader_path).read_bytes() != reader:
+        raise ValueError("working-copy field reader differs from the integration target")
+    archive = primary / saved_binding.ARCHIVE
+    report_path = archive / "flight_sim_report.json"
+    report = load_json(report_path, saved_binding.FILES["flight_sim_report.json"])
+    _, samples = saved_binding.copy_excerpt(Path(report["perf_jsonl"]))
+    row = deepcopy(samples[saved_binding.TARGET][0])
+    field = row[saved_binding.FIELD]
+    row["frame_epoch"] = field["frame_epoch"] = 0
+    if read_bound_field(row) != field:
+        raise ValueError("matching frame zero must retain the valid bound field")
+    rejected = {}
+    for value, reason in ((1, "another frame"), (False, "invalid frame identity"), (None, "invalid frame identity")):
+        field["frame_epoch"] = value
+        try:
+            read_bound_field(row)
+        except ValueError as error:
+            if reason not in str(error):
+                raise
+            rejected[str(value)] = str(error)
+        else:
+            raise ValueError("invalid or foreign frame was accepted at frame zero")
+    return dict(status="PASS", reader_sha256=digest(reader),
+                source="offline copy of a retained valid GPU receipt", cases_rejected=rejected)
 
 
 if __name__ == "__main__":
