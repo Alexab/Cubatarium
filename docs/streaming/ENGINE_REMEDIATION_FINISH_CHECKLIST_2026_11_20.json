@@ -212,7 +212,7 @@
       "done": "Каждый эффект проверен собственным эталоном; opaque depth не заменяет wet/transparent доказательства.",
       "parallel_checkpoint": {
         "branch": "codex/s6-independent-reference",
-        "commit": "12f894d49",
+        "commit": "9d6224014",
         "fixture_commit": "56c667036",
         "oracle_commit": "dfd6162d9",
         "evidence": "В отдельном рабочем дереве прошли 63 офлайн-проверки Python. Подготовлена сцена World_261 с двумя видимыми прозрачными слоями и третьим за непрозрачным полом. Проверены контрольные суммы секций, ресурс-пака и конфигурации.",
@@ -1287,6 +1287,36 @@
           "exact_r20_search": {
             "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r22-west-residual-normalized/scoped-water-west-residual-r22.json",
             "sha256": "68bd2bfc60490ef232daa9b8459390c44599a656e78ad0e03503d57e1643e07e"
+          }
+        },
+        "water_3d_path_reference_checkpoint": {
+          "commit": "9d6224014",
+          "status": "PASS_OFFLINE_3D_WATER_GEOMETRY",
+          "scope": "Эталон трассирует полный 3D-отрезок по выписанным из архивных секций вокселям. Для двух косых лучей он обнаруживает завышение длины при подстановке одного целевого столбца. Нативное расстояние, реально подаваемое в формулу тумана, требуется связать с эталоном отдельным измерением.",
+          "archive_draw_counts": {
+            "wet_near": 136,
+            "wet_native_handoff": 96,
+            "air_pocket_interior": 136
+          },
+          "verified_archive_draws": 368,
+          "air_pocket_boundary_controls": {
+            "west_first": {
+              "water_blocks": 1.661228837336988,
+              "target_column_approximation_blocks": 4.429943566231968
+            },
+            "positive_z_first": {
+              "water_blocks": 1.9709594744692243,
+              "target_column_approximation_blocks": 5.255891931917931
+            }
+          },
+          "live_shader_3d_distance": "UNTESTED",
+          "record": {
+            "path": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_3D_PATH_REFERENCE_2026_11_29.json",
+            "sha256": "c3908abf91422ba5c41ee8e0ed6b28f84a9745c48154b37f97633866534a43bd"
+          },
+          "geometry_reference": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-path-reference-20261129/certificate.json",
+            "sha256": "9c12193d3825f14ca21bb430fa411ba06b0dfedacd67644cfd9869dbb2c4dde8"
           }
         },
         "remaining": "Проверить итоговый RGB самой водной поверхности по независимому эталону. Подтвердить отправку для MDI и GPU Full, GLES, исходный wet_far и трёхмерную длину пути в воде. Повторить карман, переход и прямую отправку на общем Release-дереве после интеграции."
