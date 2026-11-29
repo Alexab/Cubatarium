@@ -348,9 +348,13 @@
         {
           "id": "S4.04",
           "action": "Использовать фактическое presentation/fog кольцо для первого кадра; убрать иные coarse readiness authorities.",
-          "status": "OPEN",
+          "status": "COMPLETE",
           "deliverable": "Изменение кода либо ссылка на существующую реализацию; regression/fault evidence; scoped native evidence где требуется",
-          "close_when": "Критерий исходного требования выполнен; отрицательный контроль обнаруживает соответствующую ошибку; доказательства сохранены"
+          "close_when": "Критерий исходного требования выполнен; отрицательный контроль обнаруживает соответствующую ошибку; доказательства сохранены",
+          "acceptance_checkpoint": {
+            "path": "S4_04_FIRST_PAINT_ACCEPTANCE_2026_11_29.json",
+            "sha256": "ed3cb2435e8c4cc6d4a204f32e98010962871aa0b123bbb3cdaeccc4288d3a5f"
+          }
         },
         {
           "id": "S4.05",
@@ -544,21 +548,16 @@
     "full_S0_S6_complete": false
   },
   "work_package_progress": {
-    "completed": 26,
+    "completed": 27,
     "total": 42,
     "final_stage_reconciliation": "OPEN",
     "full_S0_S6_complete": false
   },
   "latest_package_acceptance": {
-    "package": "S5.02",
+    "package": "S4.04",
     "record": {
-      "path": "docs/streaming/S5_02_ATLAS_BINDING_COMPLETION_2026_11_29.json",
-      "sha256": "71029b9fcb2022058e286e87cf23db920822fc6342d221e16288e3ff5ccae02c"
-    },
-    "related_package": "S4.03",
-    "related_record": {
-      "path": "docs/streaming/S4_03_ATOMIC_PUBLICATION_ACCEPTANCE_2026_11_29.json",
-      "sha256": "5b47b42ca4e239667abc9061c71c9b4b239790e9b76c1afa5ee16c2816000353"
+      "path": "S4_04_FIRST_PAINT_ACCEPTANCE_2026_11_29.json",
+      "sha256": "ed3cb2435e8c4cc6d4a204f32e98010962871aa0b123bbb3cdaeccc4288d3a5f"
     }
   },
   "known_ecology_fixture_resolution": {

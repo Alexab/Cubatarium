@@ -919,6 +919,18 @@
       },
       "resolution": "Strict schema/typed-case/mode-aware readers now attach both independently validated reports before finalize.52 Python tests and retained native replay pass. Original aggregate remains UNTESTED for unrequested coverage and absent approved baseline; original outputs preserved.",
       "next_action": "Use the integrated reader for future requested probes; preserve the full original acceptance matrix."
+    },
+    {
+      "id": "first-paint-publication-probe-drops-settlement",
+      "stage": "S4.04",
+      "status": "RESOLVED_DIAGNOSTIC_FIXTURE",
+      "resolution_checkpoint": {
+        "path": "S4_04_FIRST_PAINT_ACCEPTANCE_2026_11_29.json",
+        "sha256": "ed3cb2435e8c4cc6d4a204f32e98010962871aa0b123bbb3cdaeccc4288d3a5f"
+      },
+      "observed": "R1 current diagnostic RemoveColumn preserved voxel/physical data but retired the demand light settlement, causing a correct blocked image with no recovery before300s.",
+      "resolution": "QA branch restores only the still-current certified settlement through World authority, verifies publication remains absent and uses the unchanged render-boundary barrier. Exact same fixture R2 waits6 frames and476.1049ms then first Paint81/1944 ready; native and normal shutdown PASS. Ordinary unload/repair/eviction code unchanged.",
+      "next_action": "Continue current S4.02 and remaining full S0..S6 criteria; this one known first-paint control is closed."
     }
   ],
   "latest_parallel_integration": {
