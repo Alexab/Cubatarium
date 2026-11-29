@@ -1,0 +1,145 @@
+{
+  "schema": "engine-s6-03-live-control-preflight.v1",
+  "offline": "PASS",
+  "integration_target": "4e61d6dc73cd0af8fbba21c03ef02227bfb1994a",
+  "replay_parent": "bc58a96ca19467cf03867cecb2989f72008b4430",
+  "common_inputs_sha256": {
+    "shaders/fshader_greedy.glsl": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+    "tools/engine_smoke_run.py": "3b268ce6f532ef0d840a084d3e5c295e76755934effd9ce4bca0513a2c82c0ee",
+    "tools/engine_build_provenance.py": "c2115d65cdf3168d3d299f8e924f4fb372fb563c630ab4ff3750543c0c70a0b1",
+    "tools/release_build_with_provenance.py": "bb30809d2ae0916e8d2233198334a396cf8ce58e4b5eb2bed213c56bb74b4f97",
+    "tools/engine_fixture_reference.py": "b9887f9a10b9d13c51ed6b9935d5b819bb979f0806d3d195a8f8c92b345811af",
+    "tools/engine_floor_light_reference.py": "0cb9137440c2d3048b586bc78a1ca26da4f0aeb2138e5d629cb90d12fbdce001",
+    "tools/engine_rgb_reference.py": "180e1e61837a5ede9d6700d22dd05dcb5c360a64e5e904ca973ea445da100e33",
+    "tools/engine_bound_field_evidence.py": "92769d8b64ba83c34d8d253e01160a019721c3f667555bab77004e919b51520f",
+    "tools/engine_smoke_fixtures.py": "3a85470fd152bbd59289ce7a5b298fcf45b03f73656e19cf0881ecd88389c47b",
+    "tools/flight_sim_run.py": "13c1deb245f7086836c6d36cd63adc0484f79d08704f21df9de484dd86d8c77c"
+  },
+  "ordinary_shader_sha256": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+  "hidden_face": {
+    "archive": "build/parallel-s6-reference/build/desktop-msvc/s6-03-live-hidden-face-r1",
+    "historical_route_sha256": {
+      "baseline": "0f806508ce94e0df337749bb8dc1556536b1004c2010dea10828a5851be5cb36",
+      "omission": "b65cdf203eec1350ea5e7635489a9cb236d4be9ed81785e23fead764e71a427b",
+      "restored": "6fc29d082572cd41cdbd4dcf402a06944bb8d5ef5f95f4f0d16cb33d3e12901d"
+    },
+    "fixture": "dry-rgb-air-border",
+    "start": [
+      22.0,
+      -46.88,
+      51.0
+    ],
+    "archived_rays": [
+      {
+        "pixel": [
+          608,
+          45
+        ],
+        "direction": [
+          -0.751465,
+          -0.656488,
+          0.0657532
+        ]
+      },
+      {
+        "pixel": [
+          800,
+          45
+        ],
+        "direction": [
+          -0.713928,
+          -0.623696,
+          -0.318293
+        ]
+      }
+    ],
+    "timeout_wall_seconds": 120,
+    "route": {
+      "world_source": "World_261",
+      "world_seed": 3940561794,
+      "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "startup_only": true,
+      "normal_shutdown": true,
+      "render_distance_override": 3,
+      "idle_seconds": 15,
+      "fly_seconds": 15,
+      "stop_seconds": 10,
+      "yaw": 180,
+      "pitch": -25,
+      "minimum_chunks": 16
+    },
+    "phases": [
+      "baseline",
+      "omission",
+      "restored"
+    ],
+    "prospective_omission_shader_sha256": "5728fdcfbfcb9d21c24be5bc46fd68dad92c357fdbfd53757c492e55b2bbbc69",
+    "native_launcher": "tools/engine_hidden_face_native_control.py",
+    "native_leg": "UNTESTED"
+  },
+  "zero_blocklight": {
+    "archived_shader_receipt": "build/desktop-msvc/bound-field-zero-shader-control-20261120.json",
+    "archived_shader_receipt_sha256": "a4142c6824430126157720b5b2ea6a046fa0014ed965e8a00f7472906cef8a55",
+    "archived_launcher_sha256": {
+      "run_bound_field_zero_shader_control_20261120.py": "2ba1e5adf8e3f6c26310be7f7f37acd9eeeb344f48342bb9dadfc9347a83d4b7",
+      "run_bound_shader_variant_native_20261120.py": "c81628dfb5b9215dcb6c772542ec40c39c773cb6cb2f888b082ed33c507f79c7"
+    },
+    "archived_runs": {
+      "zero_shader_control": {
+        "archive": "build/desktop-msvc/engine-bound-positive-rgb-zero-shader-20261120-native",
+        "route_sha256": "77282eb3175798dbede6973d34a1339f3ccbba167e8a102f2b09892d61d09da6",
+        "wrapper_sha256": "963ec31f17ac687eaa5b9c51a5d4891039e9bc7612cfcca011dd4d8779ec9184",
+        "wrapper_exit": 1,
+        "rgb_status_checked_faults": [
+          "FAIL",
+          2842,
+          2779
+        ]
+      },
+      "restored_normal": {
+        "archive": "build/desktop-msvc/engine-bound-positive-floor-rgb-restored-20261120-native",
+        "route_sha256": "840ed7b50881405ec6fa4a8454f4b677f5efce773f88532a32235bcce2155f3b",
+        "wrapper_sha256": "1c607e3d6c3ff767274fb1f4a5857bd4f0d4712367b3c667944f372133bca4a7",
+        "wrapper_exit": 2,
+        "rgb_status_checked_faults": [
+          "PASS",
+          2974,
+          0
+        ]
+      }
+    },
+    "command_options": [
+      "--world",
+      "World_261",
+      "--fixture-scene",
+      "dry-rgb-negative-cave",
+      "--render-distance",
+      "3",
+      "--sprint",
+      "--fly-seconds",
+      "300",
+      "--process-timeout",
+      "900"
+    ],
+    "route": {
+      "world_source": "World_261",
+      "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "render_distance_override": 3,
+      "yaw": 180,
+      "pitch": -25,
+      "minimum_chunks": 16,
+      "idle_seconds": 5,
+      "stop_seconds": 20,
+      "fly_seconds": 300,
+      "sprint": true
+    },
+    "trace_environment": {
+      "CUBA_SURFACE_LIGHT_DIAGNOSTICS": "1",
+      "CUBA_TRACE_CHUNK": "1,-3,3",
+      "CUBA_TRACE_CHUNK_LIGHT_PROOF": "0"
+    },
+    "byte_exact_zero_variant_sha256": "1fba0690d6e2329d35632822b9c7c8807df19b9cfba0c5236359cfb789ce774a",
+    "native_leg": "UNTESTED",
+    "runtime_only_lease_hook": "MISSING"
+  }
+}
