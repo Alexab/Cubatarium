@@ -713,6 +713,7 @@
           "relight_shared_admission_evidence": "build/desktop-msvc/s4-relight-shared-admission-acceptance-20261121.json",
           "partial_result": "Mesh/relight/generation active compute now obey shared work slots and bounded TryEnqueue; relight and generation denial/current successors have current native receipts. Overall payload-byte/count composition remains CHECK: existing mesh snapshot/result credits do not cover all relight/gen captured and ready payloads; those envelopes remain Q08/Q09.",
           "generation_shared_admission_evidence": "build/desktop-msvc/s4-generation-shared-admission-acceptance-20261121.json",
+          "generation_buffer_owner_evidence": "S4_02_Q03_Q05_GENERATION_BUFFER_OWNERS_2026_11_29.json",
           "stock_cpu_mesh_working_storage_evidence": "S4_02_Q03_Q05_STOCK_CPU_MESH_WORKING_STORAGE_2026_11_29.json",
           "retained_payload_phase_evidence": "S4_02_Q03_Q05_RETAINED_PAYLOAD_CERTIFICATE_2026_11_29.json",
           "retained_payload_phase_scope": "Current named retained sources, including capture cache, completed CPU meshes and generation ready storage. Active scratch, payload ownership before credits, I/O, driver and process composition remain open."

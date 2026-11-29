@@ -1,0 +1,216 @@
+{
+  "schema": "s4.02.limit.q03-q05.generation-buffer-owners.v1",
+  "date": "2026-11-29",
+  "status": "PASS",
+  "package_status": "OPEN",
+  "completed_packages": 23,
+  "total_packages": 42,
+  "whole_runtime_memory_complete": false,
+  "source_base_sha": "4b6ba3b79",
+  "source_commit": "adc6284f87558a67a8348c0b422787f4aace3217",
+  "source_sha256": "de545fc0c5d9719c30d2bf12c7410cc212d535317a1358e821e531934c078058",
+  "executable_sha256": "94af224d13a54abef009ca736a62d9793ac3cb6dfd7e93c0e188ea7c5f3fb667",
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "build": {
+    "path": "build/desktop-msvc/s4-generation-buffer-owners/provenance.json",
+    "sha256": "608b7cb6b75761fea28e228ed9d056397e452ce81bcba125760da5154246348a"
+  },
+  "release_fixture": {
+    "artifact": {
+      "path": "build/desktop-msvc/s4-generation-buffer-owners/fixture.log",
+      "sha256": "c306ac745b7fd7bbec201348ba68b66679b976375d47e5661a9376037343ffba"
+    },
+    "report": {
+      "path": "build/desktop-msvc/generation-buffer-ownership.json",
+      "sha256": "875a73ab1c6ab84dfed21da14c3b9fd82e943c5d2f25b305bc6bc0d474ea1cfd"
+    },
+    "measurements": {
+      "controlled_refusal_attempts": 2,
+      "drain_samples": 3,
+      "overlap_live_budget_bytes": 25880,
+      "overlap_ready_all_bytes": 10512,
+      "overlap_ready_in_budget_bytes": 5256,
+      "overlap_reserved_bytes": 210384,
+      "retired_live_bytes": 0,
+      "schema": "generation-buffer-ownership.v1",
+      "scratch_requested_bytes": 15368,
+      "single_result_requested_bytes": 5256,
+      "status": "PASS"
+    },
+    "ownership": "A running job owns output and a deep scratch copy while two distinct budget identities own ready results. The same-budget ready bytes overlap the live total exactly once. Applying the drained batch retains backing until the owner-thread tick ends. A controlled refusal after successful shell allocation rolls back the request and retries through the normal scheduler."
+  },
+  "scope": {
+    "counted": "Constructed or constructing UChunkBuffer storage shells and live PMR backing associated with the observed scheduler budget. Published ready buffer identities are partitioned under the completion queue lock.",
+    "phase_formula": "existing retained subtotal + live budget buffer requests - ready buffer requests using that exact budget",
+    "other_sources": "Generator manager scratch, shared fields, other transient containers, control coallocations, and rounded admission reservations remain separate.",
+    "opt_in_runtime": "CUBATARIUM_WORLD_MEMORY_PHASES enables the shared request counter on scheduler construction."
+  },
+  "negative_controls": {
+    "historical_phase_missing_live_buffer_owners": {
+      "path": "build/desktop-msvc/s4-generation-buffer-owners/historical-rejection.log",
+      "sha256": "6978f57df2bd577cee6ec7910641732795376e63b82a36780e738bb52b146321"
+    },
+    "verifier_units": {
+      "path": "build/desktop-msvc/s4-generation-buffer-owners/verifier-tests.log",
+      "sha256": "276070dd84353e79a2ba0fc8a2b192bda39ee7a8b6d844ef9ae58f13220c6b0d"
+    },
+    "verifier_unit_count": 11
+  },
+  "selected_release_tests": {
+    "cpu": [
+      "position_assignment_audit_test",
+      "mesh_reconcile_snapshot_test",
+      "rider_carry_test",
+      "section_light_field_ownership_test",
+      "async_relight_lifecycle_test",
+      "mesh_worker_overflow_refusal_test",
+      "mesh_dirty_handoff_test",
+      "mesh_capture_policy_refusal_test",
+      "mesh_capture_allocation_refusal_test",
+      "mesh_capture_worker_handoff_test",
+      "mesh_worker_allocation_refusal_test",
+      "mesh_pre_credit_memory_test",
+      "published_light_refusal_test",
+      "published_light_cancel_refusal_test",
+      "published_light_notification_test",
+      "mesh_publication_notice_test",
+      "mesh_boundary_repair_notice_test",
+      "mesh_orphan_first_repair_test",
+      "mesh_enter_rejected_cpu_repair_test",
+      "mesh_soft_defer_hold_admission_test",
+      "mesh_cpu_lifecycle_handoff_test",
+      "stale_mesh_dirty_handoff_test",
+      "catalog_publication_roots_test",
+      "catalog_mesh_queue_owners_test",
+      "allocator_owner_source_test",
+      "allocator_owner_census_test",
+      "allocator_owner_graph_test",
+      "allocator_returned_controls_test",
+      "generation_producer_retirement_test",
+      "scheduler_control_refusal_test",
+      "resident_generation_progress_test",
+      "generation_buffer_ownership_test",
+      "movement_integration_test",
+      "completed_job_queue_test",
+      "fluid_chunk_io_test",
+      "normal_shutdown_test",
+      "column_flow_scheduler_test",
+      "capture_token_validation_test",
+      "decor_mesh_integration_test",
+      "relight_result_install_test",
+      "chunk_mesh_revision_test",
+      "terrain_mesh_dirty_seam_test",
+      "locomotion_state_derive_test",
+      "creature_movement_diag_test",
+      "capture_worker_integration_test",
+      "capture_incremental_test",
+      "movement_chunk_boundary_test",
+      "mesh_schedule_retry_test",
+      "chunk_buffer_capture_test"
+    ],
+    "gl": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test",
+      "gpu_packed_settings_handoff_driver_test",
+      "gpu_packed_publication_notice_driver_test",
+      "gpu_packed_boundary_notice_driver_test",
+      "gpu_packed_parked_repair_driver_test",
+      "gpu_packed_first_reject_driver_test",
+      "gpu_packed_stale_dark_reject_driver_test",
+      "gpu_packed_expired_lit_reject_driver_test",
+      "gpu_packed_live_lit_reject_driver_test"
+    ]
+  },
+  "selected_test_logs": {
+    "cpu": {
+      "path": "build/desktop-msvc/s4-generation-buffer-owners/cpu-ctest.log",
+      "sha256": "6d7b612b8ffb2b90ea70015cc8088ccb215508818e95cdf0240cc7471b7e0ea6"
+    },
+    "gl": {
+      "path": "build/desktop-msvc/s4-generation-buffer-owners/gl-ctest.log",
+      "sha256": "2a0b4acfb6924e1ab3c1df57c97f3d2cc41aefa877fdc02f4e300761c0e25d0b"
+    }
+  },
+  "native": {
+    "world": "World_261",
+    "aggregate_smoke_status": "UNTESTED",
+    "scoped_checks": [
+      "runtime",
+      "build_provenance",
+      "startup",
+      "normal_shutdown",
+      "route",
+      "inspection",
+      "route_path"
+    ],
+    "displacement_chunks": 19,
+    "verified_captures": 24,
+    "diagnostic_relocations_after_start": 0,
+    "normal_shutdown": "PASS",
+    "phases": 10,
+    "named_retained_peak_requested_bytes": 160679276,
+    "live_generation_budget_peak_requested_bytes": 10001696,
+    "outside_ready_generation_budget_peak_requested_bytes": 0,
+    "named_with_generation_work_peak_requested_bytes": 160679276,
+    "outside_ready_backing_observed": false,
+    "native_overlap_status": "UNTESTED",
+    "overlap_phases": [],
+    "phase_report": {
+      "path": "build/desktop-msvc/s4-generation-buffer-owners/retained-phases.json",
+      "sha256": "f4c9ecbe7b7b48719ebb96a760a2b88ccef4209257a06b2ddf2b51604b661a18"
+    },
+    "route": {
+      "path": "build/desktop-msvc/s4-generation-buffer-owners/frontier/route.json",
+      "sha256": "89842258a073664654f8d63917545864581dba025c9b26b5f25ede1d809b8215"
+    },
+    "verdict": {
+      "path": "build/desktop-msvc/s4-generation-buffer-owners/frontier/smoke-verdict.json",
+      "sha256": "66a43a52caefd561110b566307e154371f327ed87b61fbfde4cc9167250935d0"
+    },
+    "flight": {
+      "path": "build/desktop-msvc/s4-generation-buffer-owners/frontier/flight_sim_report.json",
+      "sha256": "7b88ba77c94c78234e59ca839172c14a80a84dfedd864d2474d8a199b2c3d93a"
+    },
+    "phase_logs": [
+      {
+        "path": "build/desktop-msvc/s4-generation-buffer-owners/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-062126.26712",
+        "sha256": "52da1dc530e9c7fc2a2617ebd41c33155cf5c8fed31d4f655914a92a6db88bb3"
+      },
+      {
+        "path": "build/desktop-msvc/s4-generation-buffer-owners/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-062309.26712",
+        "sha256": "87d6082e6a615d9b3d6b19439aafdb2bf8d8c23d09c21526b3893875dc30b17c"
+      },
+      {
+        "path": "build/desktop-msvc/s4-generation-buffer-owners/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-062320.26712",
+        "sha256": "ed00671b211348aae95ccdd162a0030c3baafead914678d87bcb2cbc5bd7458d"
+      },
+      {
+        "path": "build/desktop-msvc/s4-generation-buffer-owners/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-062355.26712",
+        "sha256": "6ab4ce306a55ab5789ba448e1e7de084f3e801a58849469278068c7e469f6556"
+      },
+      {
+        "path": "build/desktop-msvc/s4-generation-buffer-owners/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-062447.26712",
+        "sha256": "4cd3a814fd3f0d8138777f834fae846ecd36507a10f6a10ae88a06fbeea21287"
+      },
+      {
+        "path": "build/desktop-msvc/s4-generation-buffer-owners/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-062551.26712",
+        "sha256": "316c8e50bed1d6bed5f9ce13581a1525f11c4ccbd61727b13f74cb24311b226a"
+      },
+      {
+        "path": "build/desktop-msvc/s4-generation-buffer-owners/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-062646.26712",
+        "sha256": "4f2a1306e30e69eab82a268ff83de71fcbbff51d00830f37198e9c0831f6b42a"
+      },
+      {
+        "path": "build/desktop-msvc/s4-generation-buffer-owners/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-062703.26712",
+        "sha256": "227ca238c7e8ab4bbac2f96841791ae01d22237ea697fc9e37861305ea9e2d94"
+      }
+    ]
+  },
+  "remaining": [
+    "Anchor a native sample at a real generation worker handoff before queue publication. The periodic World_261 checkpoints did not sample active and ready buffer backing simultaneously.",
+    "Join requested bytes for the population scratch manager, its shared fields, other generator temporaries and their actual overlap with the buffer owner budget.",
+    "Cover active capture/snapshot and relight owners, synchronous and alternate mesh backends, and executing I/O allocations.",
+    "Complete E11/E12, driver and process memory with the existing platform evidence and the original full S0–S6 acceptance matrix."
+  ]
+}
