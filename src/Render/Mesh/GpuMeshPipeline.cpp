@@ -3,6 +3,7 @@
 #include "Render/Mesh/PackedQuad.h"
 #include "Render/Mesh/GpuGreedyFaceExtract.h"
 #include "Render/Mesh/GpuGreedyOpaqueEmit.h"
+#include "Render/Mesh/GpuPackedKickStorage.h"
 #include "Render/Backend/RenderBackendCaps.h"
 #include "Render/GlIncludes.h"
 #include "glog/logging.h"
@@ -10,6 +11,7 @@
 #include <chrono>
 #include <cstdlib>
 #include <cstring>
+#include <new>
 #if defined(_WIN32)
 #include <windows.h>
 #endif
@@ -23,6 +25,8 @@ constexpr size_t kBlockTypeBuckets = 1024;
 constexpr size_t kDarkFaceFlagIndex = kBlockTypeBuckets;
 constexpr size_t kLitFaceFlagIndex = kBlockTypeBuckets + 1;
 constexpr size_t kSortCountsWords = kBlockTypeBuckets + 2;
+using packed_kick_detail::kBlockWordCount;
+using packed_kick_detail::kLightWordCount;
 
 /// BlockType is 10 bits → 1024 buckets. Stable counting sort (CPU fallback).
 void CountingSortPackedQuadsByBlockType(std::vector<PackedQuad> &quads,
@@ -384,8 +388,8 @@ bool UGpuMeshPipeline::Init(uint32_t max_slots)
   ScratchQuads.reserve(UGpuMeshSlotAllocator::kMaxQuadsPerSlot);
   ScratchQuadsSorted.reserve(UGpuMeshSlotAllocator::kMaxQuadsPerSlot);
   ScratchOccWords.reserve(kGpuFaceVisibilityVolume);
-  ScratchBlockWords.reserve(static_cast<size_t>((CHUNK_VOLUME + 3) / 4));
-  ScratchLightWords.reserve(static_cast<size_t>((kGpuLightPadVolume + 3) / 4));
+  ScratchBlockWords.reserve(kBlockWordCount);
+  ScratchLightWords.reserve(kLightWordCount);
   EnsureReadbackPbo();
   LOG(INFO) << "[GpuMeshPipeline] initialized with " << max_slots << " slots";
   return true;
@@ -750,6 +754,113 @@ UGpuMeshPipeline::MapQuadsFromPbo(int pbo_index, uint32_t quad_count,
 }
 #endif
 
+bool UGpuMeshPipeline::PrepareKickInputs(const ChunkMeshSnapshot &snapshot,
+                                         UBlockRegistry &registry,
+                                         const BlockDefinitionCatalog *catalog,
+                                         std::vector<BlockId> &block_palette,
+                                         ComputeKickProfile *profile)
+{
+  using ProfileClock = std::chrono::steady_clock;
+  std::vector<uint16_t> block_palette_indices;
+  const auto palette_build_start = profile ? ProfileClock::now()
+                                           : ProfileClock::time_point{};
+  if (!BuildGpuBlockTypePalette(snapshot, block_palette,
+                                block_palette_indices))
+  {
+    return false;
+  }
+  if (profile)
+  {
+    profile->palette_build_ms +=
+        std::chrono::duration<double, std::milli>(
+            ProfileClock::now() - palette_build_start)
+            .count();
+  }
+
+  const auto cpu_prepare_start = profile ? ProfileClock::now()
+                                         : ProfileClock::time_point{};
+  auto &occ_words = ScratchOccWords;
+  const auto occupancy_pack_start = profile ? ProfileClock::now()
+                                            : ProfileClock::time_point{};
+  BuildPaddedFaceVisibility(snapshot, registry, catalog, occ_words);
+  if (profile)
+  {
+    profile->occupancy_pack_ms +=
+        std::chrono::duration<double, std::milli>(
+            ProfileClock::now() - occupancy_pack_start)
+            .count();
+  }
+
+  const glm::ivec3 origin = snapshot.ChunkOrigin();
+  auto &block_words = ScratchBlockWords;
+  const auto block_pack_start = profile ? ProfileClock::now()
+                                        : ProfileClock::time_point{};
+  block_words.assign(kBlockWordCount, 0u);
+  for (size_t i = 0; i < block_palette_indices.size(); ++i)
+  {
+    block_words[i >> 1u] |=
+        static_cast<uint32_t>(block_palette_indices[i])
+        << (static_cast<unsigned>(i & 1u) * 16u);
+  }
+  if (profile)
+  {
+    profile->block_pack_ms +=
+        std::chrono::duration<double, std::milli>(
+            ProfileClock::now() - block_pack_start)
+            .count();
+  }
+
+  auto &light_words = ScratchLightWords;
+  const auto light_pack_start = profile ? ProfileClock::now()
+                                        : ProfileClock::time_point{};
+  light_words.assign(kLightWordCount, 0u);
+  constexpr int light_halo = ChunkMeshSnapshot::kLightHaloRadius;
+  const int light_pad = kGpuLightPad;
+  for (int y = -light_halo; y < CHUNK_SIZE + light_halo; ++y)
+  {
+    const bool inside_y = y >= 0 && y < CHUNK_SIZE;
+    for (int z = -light_halo; z < CHUNK_SIZE + light_halo; ++z)
+    {
+      const bool inside_yz = inside_y && z >= 0 && z < CHUNK_SIZE;
+      for (int x = -light_halo; x < CHUNK_SIZE + light_halo; ++x)
+      {
+        const int padded_index =
+            ((y + light_halo) * light_pad + (z + light_halo)) * light_pad +
+            (x + light_halo);
+        uint8_t value = 0u;
+        if (inside_yz && x >= 0 && x < CHUNK_SIZE)
+        {
+          value = snapshot.GetLightPackedLocal({x, y, z});
+        }
+        else
+        {
+          value = snapshot.GetLightPacked(origin + glm::ivec3(x, y, z));
+        }
+        light_words[static_cast<size_t>(padded_index >> 2)] |=
+            static_cast<uint32_t>(value)
+            << (static_cast<unsigned>(padded_index & 3) * 8u);
+      }
+    }
+  }
+  if (profile)
+  {
+    profile->light_pack_ms +=
+        std::chrono::duration<double, std::milli>(
+            ProfileClock::now() - light_pack_start)
+            .count();
+  }
+
+  if (profile)
+  {
+    profile->cpu_prepare_ms +=
+        std::chrono::duration<double, std::milli>(
+            ProfileClock::now() - cpu_prepare_start)
+            .count();
+  }
+
+  return true;
+}
+
 bool UGpuMeshPipeline::KickComputePasses(const ChunkMeshSnapshot &snapshot,
                                          UBlockRegistry &registry,
                                          glm::ivec3 coord, int slot_idx,
@@ -787,6 +898,9 @@ bool UGpuMeshPipeline::KickComputePasses(const ChunkMeshSnapshot &snapshot,
       }
     }
   } profile_total_scope{profile, profile_total_start};
+  if (!HasFreeReadbackSlot())
+    return false;
+
   const auto eligibility_start = profile ? ProfileClock::now()
                                          : ProfileClock::time_point{};
   const bool eligible = catalog
@@ -804,120 +918,38 @@ bool UGpuMeshPipeline::KickComputePasses(const ChunkMeshSnapshot &snapshot,
     return false;
   }
 
-  std::vector<uint16_t> block_palette_indices;
-  const auto palette_build_start = profile ? ProfileClock::now()
-                                           : ProfileClock::time_point{};
-  if (!BuildGpuBlockTypePalette(snapshot, out_ticket.blockPalette,
-                                block_palette_indices))
+  int pbo_index = -1;
+  try
   {
-    out_ticket.blockPalette.clear();
-    return false;
-  }
-  if (profile)
-  {
-    profile->palette_build_ms +=
-        std::chrono::duration<double, std::milli>(
-            ProfileClock::now() - palette_build_start)
-            .count();
-  }
+    // All throwing host preparation completes before the readback lease or
+    // any GL command. The caller still owns the supplied staging slot.
+    std::vector<BlockId> block_palette;
+    if (!PrepareKickInputs(snapshot, registry, catalog, block_palette, profile))
+      return false;
 
-  const auto readback_slot_start = profile ? ProfileClock::now()
-                                           : ProfileClock::time_point{};
-  const int pbo_index = AcquireReadbackSlot(out_ticket);
-  if (profile)
-  {
-    profile->readback_slot_ms +=
-        std::chrono::duration<double, std::milli>(
-            ProfileClock::now() - readback_slot_start)
-            .count();
-  }
-  if (pbo_index < 0)
-  {
-    return false;
-  }
-
-  const auto cpu_prepare_start = profile ? ProfileClock::now()
-                                         : ProfileClock::time_point{};
-  auto &occ_words = ScratchOccWords;
-  const auto occupancy_pack_start = profile ? ProfileClock::now()
-                                            : ProfileClock::time_point{};
-  BuildPaddedFaceVisibility(snapshot, registry, catalog, occ_words);
-  if (profile)
-  {
-    profile->occupancy_pack_ms +=
-        std::chrono::duration<double, std::milli>(
-            ProfileClock::now() - occupancy_pack_start)
-            .count();
-  }
-
-  const glm::ivec3 origin = snapshot.ChunkOrigin();
-  auto &block_words = ScratchBlockWords;
-  const auto block_pack_start = profile ? ProfileClock::now()
-                                        : ProfileClock::time_point{};
-  block_words.assign(static_cast<size_t>((CHUNK_VOLUME + 1) / 2), 0u);
-  for (size_t i = 0; i < block_palette_indices.size(); ++i)
-  {
-    block_words[i >> 1u] |=
-        static_cast<uint32_t>(block_palette_indices[i])
-        << (static_cast<unsigned>(i & 1u) * 16u);
-  }
-  if (profile)
-  {
-    profile->block_pack_ms +=
-        std::chrono::duration<double, std::milli>(
-            ProfileClock::now() - block_pack_start)
-            .count();
-  }
-
-  auto &light_words = ScratchLightWords;
-  const auto light_pack_start = profile ? ProfileClock::now()
-                                        : ProfileClock::time_point{};
-  light_words.assign(static_cast<size_t>((kGpuLightPadVolume + 3) / 4), 0u);
-  constexpr int light_halo = ChunkMeshSnapshot::kLightHaloRadius;
-  const int light_pad = kGpuLightPad;
-  for (int y = -light_halo; y < CHUNK_SIZE + light_halo; ++y)
-  {
-    const bool inside_y = y >= 0 && y < CHUNK_SIZE;
-    for (int z = -light_halo; z < CHUNK_SIZE + light_halo; ++z)
+    const auto readback_slot_start = profile ? ProfileClock::now()
+                                             : ProfileClock::time_point{};
+    pbo_index = AcquireReadbackSlot(out_ticket);
+    if (profile)
     {
-      const bool inside_yz = inside_y && z >= 0 && z < CHUNK_SIZE;
-      for (int x = -light_halo; x < CHUNK_SIZE + light_halo; ++x)
-      {
-        const int padded_index =
-            ((y + light_halo) * light_pad + (z + light_halo)) * light_pad +
-            (x + light_halo);
-        uint8_t value = 0u;
-        if (inside_yz && x >= 0 && x < CHUNK_SIZE)
-        {
-          value = snapshot.GetLightPackedLocal({x, y, z});
-        }
-        else
-        {
-          value = snapshot.GetLightPacked(origin + glm::ivec3(x, y, z));
-        }
-        light_words[static_cast<size_t>(padded_index >> 2)] |=
-            static_cast<uint32_t>(value)
-            << (static_cast<unsigned>(padded_index & 3) * 8u);
-      }
+      profile->readback_slot_ms +=
+          std::chrono::duration<double, std::milli>(
+              ProfileClock::now() - readback_slot_start).count();
     }
+    if (pbo_index < 0)
+      return false;
+    out_ticket.blockPalette = std::move(block_palette);
   }
-  if (profile)
+  catch (const std::bad_alloc &)
   {
-    profile->light_pack_ms +=
-        std::chrono::duration<double, std::milli>(
-            ProfileClock::now() - light_pack_start)
-            .count();
+    return false;
   }
 
+  const auto &occ_words = ScratchOccWords;
+  const auto &block_words = ScratchBlockWords;
+  const auto &light_words = ScratchLightWords;
   const uint32_t volume = static_cast<uint32_t>(CHUNK_VOLUME);
   const uint32_t side = static_cast<uint32_t>(CHUNK_SIZE);
-  if (profile)
-  {
-    profile->cpu_prepare_ms +=
-        std::chrono::duration<double, std::milli>(
-            ProfileClock::now() - cpu_prepare_start)
-            .count();
-  }
 
   const auto input_upload_start = profile ? ProfileClock::now()
                                           : ProfileClock::time_point{};

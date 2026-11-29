@@ -142,6 +142,11 @@ public:
   void InspectGpuBuffers(class TerrainGpuBufferCensus &out) const;
 
 private:
+  bool PrepareKickInputs(const ChunkMeshSnapshot &snapshot,
+                         UBlockRegistry &registry,
+                         const BlockDefinitionCatalog *catalog,
+                         std::vector<BlockId> &block_palette,
+                         ComputeKickProfile *profile);
   bool RunComputePasses(const ChunkMeshSnapshot &snapshot,
                         UBlockRegistry &registry, glm::ivec3 coord,
                         int slot_idx, uint32_t &out_quad_count,
@@ -162,6 +167,7 @@ private:
   void DestroyReadbackPbo();
   int AcquireReadbackSlot(GpuApplyTicket &ticket);
   friend struct GpuMeshPipelineReadbackTestAccess;
+  friend struct GpuPackedKickStorageTestAccess;
   bool ReadCountersViaPbo(int pbo_index, std::array<uint32_t, 4> &out_counters);
   bool CopyQuadsToPbo(int pbo_index, uint32_t slot_offset, uint32_t quad_count,
                       GLsync *out_fence);
