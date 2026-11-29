@@ -1,0 +1,77 @@
+{
+  "schema": "s4.06.silent-save-retry-native.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_NATIVE_PASS",
+  "package_status": "OPEN",
+  "contract_steps": [16, 17],
+  "implementation_commit": "8c4c1362a74b752710077edf7d52b78217468255",
+  "release_git_sha": "48e83467cd8cb9d5bc7ba7482de862e7397dc3e1",
+  "source_snapshot_sha256": "083df1239fc8939122a4ef9bf1723dec14befc9fb5f80194fcbcae51faf41cdd",
+  "native_scope": {
+    "fixture_world": "World_261",
+    "startup_only": true,
+    "terrain_variant": "flow_signed_publication",
+    "force_cpu_backends": true,
+    "normal_shutdown": true,
+    "native_world_copy": "EngineSmoke_454330f9ec0542889040c4c49d750f35",
+    "save_ui_world": "Separate temporary world owned by the SaveErrorUiProbe"
+  },
+  "observations": {
+    "transient_shutdown": {
+      "write_fault": "Actual owned directory at the per-column light temporary file",
+      "active_operation_and_neutral_progress_retained": true,
+      "close_callback_called_on_failure": false,
+      "window_close_intercepted": true
+    },
+    "transient_foreground_save": {
+      "same_runner": true,
+      "completion_count": 1,
+      "cold_reload_committed": true
+    },
+    "transient_autosave": {
+      "periodic_interval_seconds": 180,
+      "retry_delay_milliseconds": 250,
+      "timing_probe": "Explicit time points reach the actual timer and save tick, with no admission one millisecond before each boundary.",
+      "failure": {"category": "generic", "value": 13},
+      "capture_attempts": 2,
+      "silent_retry_committed": true,
+      "recovery_screen_during_retry": false,
+      "latest_edit_observed_on_cold_reload": true
+    },
+    "fatal_autosave": {
+      "fault": "Typed no_space_on_device at terrain light capture",
+      "fault_count": 1,
+      "main_menu": true,
+      "original_world_and_path_retained": true,
+      "dirty_edit_retained": true,
+      "committed_predecessor_retained": true
+    }
+  },
+  "storage_shape": {
+    "window_manager": "One steady-clock retry timestamp uses the existing queued-autosave owner.",
+    "operation_runner": "One steady-clock retry timestamp and one request policy flag use the existing request and continuation.",
+    "new_retry_heap_owners": 0
+  },
+  "verification_limits": [
+    "The temporary-path refusal comes from the real writer. The fatal no-space code is injected before that writer and does not involve filling a disk.",
+    "The autosave timer and retry pacing use explicit test time points. The fixture performs real file writes and reloads.",
+    "The foreground save exercises the shared retry branch. Save-then-replace and shutdown continuations still have distinct stages.",
+    "Destination selection, the whole-world transaction, failure rollback, and reopening the relocated world remain open.",
+    "The aggregate smoke verdict is UNTESTED. Requested startup, native runtime, scoped terrain, save UI, provenance, and normal shutdown passed."
+  ],
+  "artifacts": {
+    "base": "build/desktop-msvc/s4-save-lifecycle-retry",
+    "sha256": {
+      "desktop-release-provenance.json": "70ddf66be5a52fc65b4ad3da269f9a1845b62f96f7bae934aabe2f9723d3d01f",
+      "verified-Cubatarium.exe": "f7709de703d0ec74fc7700432c608f9c94101937b0b95829b3a7334b8b74b733",
+      "native-run.log": "563fd5e6053aa328d38496169a5539d9689bf6bf5db7b192ff91ca5c2527f36c",
+      "native-current/smoke-verdict.json": "13cec61b798be2977f9cf9fb2cf1f68242d7fe6483b0fc0f53b980646abfd9f4",
+      "native-current/flight_sim_report.json": "4ab605e4e49601e4953df771af34c580a3e11eb969cc937f15ae5120195b0321",
+      "native-current/desktop-normal-shutdown.json": "dd09d302d14bd5e3e5cccb541ef4972ddc42871fed8457aa2e0d5f1ad2f4692f",
+      "native-current/terrain-save-probe/report.json": "2c97bff27d32de6fa4f9cdf9f8a6c3e59176ea7ea9d4f61bead95e695ab7fb2a",
+      "native-current/terrain-save-probe/save-error-ui/report.json": "a9e154f4035f04df72a5e48334e782a5ba164c61b446bb76b92854c114b27123",
+      "native-current/terrain-save-probe/save-error-ui/disk-full-menu-1280.png": "2f7cb1082e8fe083d38f0d3dd8974bb45c9687706bedea2ffb7192dc1542fd69",
+      "native-current/terrain-save-probe/save-error-ui/disk-full-menu-640.png": "47fdc815f461a1aae1007b50e63131f5f6dbc37a986d6a0558b38ce0962e4c0d"
+    }
+  }
+}
