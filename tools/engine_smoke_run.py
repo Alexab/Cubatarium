@@ -424,7 +424,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         process_timeout: float | None = None,
         render_distance: int | None = None, sprint: bool = False,
         startup_only: bool = False, capture_encode_delay_ms: int = 0,
-        synchronous_meshing: bool = False, round_trip: bool = False,
+        synchronous_meshing: bool = False, force_cpu_backends: bool = False,
+        round_trip: bool = False,
         world_actions: dict | None = None, observe_bound_light: bool = False,
         source_observation_scene: dict | None = None, unpacked_meshing: bool = False,
         secondary_residency_column: tuple[int, int] | None = None,
@@ -438,6 +439,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         normal_shutdown: bool = False, probe_generation_shutdown: bool = False) -> dict:
     if type(normal_shutdown) is not bool:
         raise ValueError("Normal shutdown must be requested explicitly as a boolean")
+    if type(force_cpu_backends) is not bool:
+        raise ValueError("CPU backend selection must be explicit")
     if type(probe_generation_shutdown) is not bool or (probe_generation_shutdown and not (startup_only and normal_shutdown)):
         raise ValueError("Generation shutdown probe requires startup-only isolation and normal shutdown")
     if type(probe_first_paint_debt) is not bool or (probe_first_paint_debt and not startup_only):
@@ -600,6 +603,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         exe = runtime / "Cubatarium.exe"
         env = os.environ.copy()
         env.pop("CUBATARIUM_FORCE_CPU", None)
+        if force_cpu_backends:
+            env["CUBATARIUM_FORCE_CPU"] = "1"
         env.pop("CUBA_RGB_REFERENCE", None)
         # Secondary evidence is opt-in for this run, never an inherited trace.
         env.pop("CUBA_CHUNK_RESIDENCY_TRACE_SECONDARY", None)
@@ -1110,6 +1115,8 @@ def main() -> int:
                         help="explicit bounded edit/probe plan for the isolated world copy")
     parser.add_argument("--synchronous-meshing", action="store_true",
                         help="disable async meshing in isolated config and verify native runtime mode")
+    parser.add_argument("--force-cpu-backends", action="store_true",
+                         help="select the stock CPU backends for this isolated run")
     parser.add_argument("--no-packed-meshing", action="store_true",
                         help="disable GPU-resident packed output; this does not select the construction or draw backend")
     parser.add_argument("--stop-seconds", type=float, default=20)
@@ -1149,6 +1156,7 @@ def main() -> int:
                   render_distance=args.render_distance, sprint=args.sprint,
                   startup_only=args.startup_only,
                   synchronous_meshing=args.synchronous_meshing,
+                  force_cpu_backends=args.force_cpu_backends,
                   unpacked_meshing=args.no_packed_meshing,
                   capture_encode_delay_ms=args.capture_encode_delay_ms,
                   round_trip=args.round_trip, walking=args.walking, record_replay=args.record_replay,

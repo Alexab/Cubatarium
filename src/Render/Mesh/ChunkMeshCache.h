@@ -1612,14 +1612,14 @@ private:
                               MeshRebuildTickStats &stats);
   bool TryRebuildSynchronousChunk(const UBlockWorld &world, UBlockRegistry &registry,
                                   glm::ivec3 coord, bool immediate = false);
-  void ObserveSynchronousGreedyStorage(
+  uint8_t ObserveSynchronousGreedyStorage(
       const ChunkMeshSnapshot &snapshot, const IUChunkMesher *backend,
       const std::vector<GreedyQuad> &quads,
       const std::unordered_map<BlockId, GreedyMeshBatch> &grouping,
       const std::vector<GreedyMeshBatch> &batches,
       const std::unordered_map<BlockId, std::vector<CrossInstanceGpu>> &cross_centers,
       bool physical) noexcept;
-  void NoteSynchronousGreedyPublication(glm::ivec3 coord, uint64_t world_epoch,
+  void NoteSynchronousGreedyPublication(uint8_t sequence, glm::ivec3 coord, uint64_t world_epoch,
                                        uint64_t capture_generation, uint64_t revision,
                                        bool physical) noexcept;
   struct SynchronousGreedyStorageCheckpoint

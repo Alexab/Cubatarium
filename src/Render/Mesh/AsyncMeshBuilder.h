@@ -55,6 +55,8 @@ struct MeshBuildResult
   /// P5: worker deferred eligible opaque extract to main (GL) thread.
   bool GpuExtractPending{false};
   bool ProvisionalLightPreview{false};
+  // An optional storage observation follows this result through light pairing.
+  uint8_t SynchronousStorageSample{0};
   std::unique_ptr<ChunkMeshSnapshot> PendingSnapshot;
   std::unique_ptr<UPipelineCreditGuard> ResultCredit;
   std::array<ChunkInputStamp, kChunkMeshInputStampCount> InputStamps{};

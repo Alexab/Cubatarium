@@ -398,6 +398,23 @@ class IsolatedFixtureTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             engine_smoke_run.run("Saved", self.artifacts, round_trip=True, startup_only=True)
 
+    def test_cpu_backend_selection_is_explicit_and_recorded(self):
+        (self.runtime / "Cubatarium.exe").write_bytes(b"test executable identity")
+        for enabled in (False, True):
+            artifacts = self.root / ("forced-cpu" if enabled else "default-backend")
+            with patch.object(engine_smoke_run, "ROOT", self.root), \
+                 patch("flight_sim_run.exe_writable", return_value=True), \
+                 patch.object(engine_smoke_run.subprocess, "check_output", return_value="test-sha"), \
+                 patch.dict(engine_smoke_run.os.environ, {"CUBATARIUM_FORCE_CPU": "1"}), \
+                 patch.object(engine_smoke_run.subprocess, "Popen",
+                              return_value=Mock(pid=123, returncode=0)) as launch:
+                engine_smoke_run.run("Saved", artifacts, startup_only=True, force_cpu_backends=enabled)
+            route = json.loads((artifacts / "route.json").read_text(encoding="utf-8"))
+            expected = "1" if enabled else None
+            self.assertEqual(launch.call_args.kwargs["env"].get("CUBATARIUM_FORCE_CPU"), expected)
+            self.assertEqual(route["diagnostic_environment"].get("CUBATARIUM_FORCE_CPU"), expected)
+            self.assertEqual(self.config.read_bytes(), self.original)
+
     def test_bound_observation_is_explicit_and_never_inherits_acceptance(self):
         (self.runtime / "Cubatarium.exe").write_bytes(b"test executable identity")
         fingerprint = world_fingerprint(self.world)
