@@ -906,6 +906,36 @@ struct AsyncIoStorageProbe
                 joined.returned_slots > partial.returned_slots && joined.returned_backing > partial.returned_backing,
             "both actual delivery buffers are counted and their one write credit remains shared");
 
+    const auto retained = io.InspectRetainedIo(queue_shared.data(), queue_shared.size(), &phase);
+    const auto retained_end = queue_shared.begin() + retained.shared_blocks;
+    const auto workers_end = trace.parked.begin() + participants;
+    const auto writer_position = std::find_if(trace.parked.begin(), workers_end,
+        [](const auto *sample) { return sample && sample->kind == AsyncIoJobKind::Save; });
+    Require(writer_position != workers_end, "a real writer is parked in the codec");
+    const auto *writer = *writer_position;
+    const auto overlap = [&](const AsyncIoWorkerSample &worker) {
+      return JoinAsyncIoWorkerAndRetained(worker, retained, queue_shared.data(), queue_shared.size());
+    };
+    const auto working = overlap(*writer);
+    Require(working.joined.supported && working.credit_aliases == 1 && working.shared_overlap > 0 &&
+                working.retained.requested == MeasureRetainedAsyncIoBacking(retained).requested &&
+                working.joined.requested ==
+                    working.retained.requested + working.worker.requested - working.shared_overlap,
+            "the active writer and pending cleanup share a credit counted once");
+    auto foreign = *writer;
+    foreign.sources.io = 0;
+    Require(!overlap(foreign).joined.supported,
+            "a worker from another I/O owner cannot attest retained overlap");
+    const auto alias = std::find_if(queue_shared.begin(), retained_end, [&](const auto &node) {
+      return node.credit_slots && std::any_of(writer->shared.begin(), writer->shared.end(), [&](const auto &owned) {
+        return node.allocation == owned.allocation;
+      });
+    });
+    Require(alias != retained_end, "the shared credit is present in the retained queue");
+    ++alias->bytes;
+    Require(!overlap(*writer).joined.supported,
+            "conflicting bytes for a shared credit are rejected");
+
     size_t input = 0, output = 0, scratch_bytes = 0, stack = 0, writers = 0, flag_writers = 0;
     for (size_t i = 0; i < participants; ++i)
     {

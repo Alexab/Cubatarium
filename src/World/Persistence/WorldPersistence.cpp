@@ -5117,6 +5117,8 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
       }
       const bool installed_air =
           state.installed_terrain.GetAirInstallCount() > owned_air_before;
+      if (chunk_input_changed && load.success && load.decodedBuffer)
+        AsyncChunkIo->NoteTerrainStorageConsumed(AsyncIoJobKind::Load, load.demandId, load.coord);
       if (state.had_disk_read_failure || state.had_invalid_token)
         world.BlockWorld.GetChunkManager().MarkTerrainColumnReadUnresolved(
             ground);
@@ -5297,6 +5299,9 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
           pending_it == PendingAsyncColumnSaveSlices.end() ||
           !pending_it->second.Consume(save))
         continue; // Late, duplicate or foreign ACK cannot complete this save.
+
+      if (save.success && !cleanup)
+        AsyncChunkIo->NoteTerrainStorageConsumed(AsyncIoJobKind::Save, save.saveBatchId, save.coord);
 
       if (pending_it->second.Complete())
       {

@@ -142,10 +142,17 @@ public:
   template<class Capacity, class Visit>
   void InspectStorage(Capacity &&capacity, Visit &&visit) const
   {
+    InspectStorage(std::forward<Capacity>(capacity), std::forward<Visit>(visit), [] {});
+  }
+  // The finish callback runs before releasing the same queue lock.
+  template<class Capacity, class Visit, class Finish>
+  void InspectStorage(Capacity &&capacity, Visit &&visit, Finish &&finish) const
+  {
     std::lock_guard<std::mutex> lock(Mutex);
     capacity(Items.capacity());
     for (size_t i = 0; i < Count; ++i)
       visit(Items[(Head + i) % Items.size()]);
+    finish();
   }
   struct StorageSnapshot { size_t count{0},slots{0},bytes{0}; };
   StorageSnapshot GetStorageSnapshot() const

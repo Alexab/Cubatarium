@@ -141,11 +141,7 @@ void UWorldStreaming::LogWorldMemoryPhase(const UWorld &world, const char *phase
       return std::accumulate(bytes.begin(), bytes.end(), size_t{0});
     };
     const auto &queues = io.queues;
-    NameStorageEnvelope queued{0, !queues.io || queues.retained_supported, queues.overflow};
-    for (const auto bytes : {queues.callable_bytes, queues.queued_backing, queues.completed_backing,
-                             queues.shared_bytes, queues.warmup_requested, slots(queues.pool_queue_bytes),
-                             slots(queues.completed_slots_bytes)})
-      NameStorageAdd(queued, bytes);
+    const auto queued = MeasureRetainedAsyncIoBacking(queues);
     auto named = terrain;
     named.supported &= queued.supported && io.index.supported &&
                        io.flag_columns.supported && registry.supported;

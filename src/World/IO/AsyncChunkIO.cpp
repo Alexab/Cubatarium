@@ -1,6 +1,7 @@
 #include "World/IO/AsyncChunkIO.h"
 #include "App/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
+#include "Core/Environment.h"
 #include "Core/Memory/CallbackStorageSource.h"
 #include "Core/Memory/NameStorageSource.h"
 #include "Core/Memory/RootStorageSource.h"
@@ -64,6 +65,12 @@ bool IsAsyncChunkIoTraceEnabled()
 {
   const char *value = std::getenv("CUBA_WORLD_COLUMN_SOURCE_TRACE");
   return value && value[0] == '1';
+}
+
+bool IsTerrainIoStorageTraceEnabled() noexcept
+{
+  static const bool enabled = IsEnvironmentFlagEnabledUncached("CUBATARIUM_WORLD_MEMORY_PHASES");
+  return enabled;
 }
 
 bool IsStreamingDetailTraceEnabled()
@@ -1114,9 +1121,9 @@ struct AsyncIoStorageInspector
   }
 
   template<class Job>
-  static void Observe(const Io &io, const AsyncIoWorkerProbe &probe, const Job &job,
-                      AsyncIoJobKind kind, AsyncIoWorkerStage stage, uint64_t key,
-                      const AsyncIoWorkerLocals &locals) noexcept
+  static AsyncIoWorkerSample MeasureWorker(const Io &io, uint64_t epoch, const Job &job,
+                                          AsyncIoJobKind kind, AsyncIoWorkerStage stage, uint64_t key,
+                                          const AsyncIoWorkerLocals &locals) noexcept
   {
     AsyncIoWorkerSample sample;
     sample.job = reinterpret_cast<uintptr_t>(&job);
@@ -1125,7 +1132,7 @@ struct AsyncIoStorageInspector
     sample.stage = stage;
     sample.key = key;
     AsyncIoStorageInspector inspector(io, sample.shared.data(), sample.shared.size());
-    inspector.Result.epoch = probe.phase.epoch;
+    inspector.Result.epoch = epoch;
     const std::function<void()> empty;
     inspector.Result.callable_bytes = KnownCallbackRequestBytes<Job>(empty);
     inspector.Capture(job);
@@ -1163,7 +1170,7 @@ struct AsyncIoStorageInspector
     if (locals.disk_index)
       sample.disk_index = *locals.disk_index;
     sample.sources = inspector.Result;
-    probe.sample(probe.context, sample);
+    return sample;
   }
 
 private:
@@ -1470,15 +1477,15 @@ private:
     Add(Result.active, counts.active);
   }
 
-  template<class T, class Visit>
-  void Completed(size_t index, const UCompletedJobQueue<T> &queue, Visit &&visit)
+  template<class T, class Visit, class Finish>
+  void Completed(size_t index, const UCompletedJobQueue<T> &queue, Visit &&visit, Finish &&finish)
   {
     queue.InspectStorage([&](size_t capacity) {
       Buffer(Result.completed_slots_bytes[index], capacity, sizeof(T));
     }, [&](const T &value) {
       ++Result.completed[index];
       visit(value);
-    });
+    }, std::forward<Finish>(finish));
   }
 
   template<class T, class Visit>
@@ -1507,14 +1514,18 @@ private:
         Result.credit_counters[i] = reinterpret_cast<uintptr_t>(counter.get());
         Result.admitted_slots[i] = counter->load(std::memory_order_relaxed);
       }
+      // Retain the earlier completion locks through the last inspection so
+      // all ready backing is from the same instant as the pending closures.
       Completed(0, Owner.CompletedLoads, [&](const AsyncChunkLoadResult &value) {
         LoadResult(value, Result.completed_backing);
-      });
-      Completed(1, Owner.CompletedSaves, [&](const AsyncChunkSaveRequest &value) {
-        SaveResult(value, Result.completed_backing);
-      });
-      Completed(2, Owner.CompletedColumnLightFlagsSaves, [&](const AsyncColumnLightFlagsSaveResult &value) {
-        FlagsResult(value, Result.completed_backing);
+      }, [&] {
+        Completed(1, Owner.CompletedSaves, [&](const AsyncChunkSaveRequest &value) {
+          SaveResult(value, Result.completed_backing);
+        }, [&] {
+          Completed(2, Owner.CompletedColumnLightFlagsSaves, [&](const AsyncColumnLightFlagsSaveResult &value) {
+            FlagsResult(value, Result.completed_backing);
+          }, [] {});
+        });
       });
     });
   }
@@ -1550,13 +1561,164 @@ AsyncIoRootBinding UAsyncChunkIO::InspectBorrowedIoRoots(const AllocatorSourcePh
           phase.epoch, storage.InspectDiskIndexStorage()};
 }
 
+NameStorageEnvelope MeasureRetainedAsyncIoBacking(const AsyncIoStorage &queues) noexcept
+{
+  NameStorageEnvelope out{0, !queues.io || queues.retained_supported, queues.overflow};
+  for (const auto bytes : {queues.callable_bytes, queues.queued_backing,
+                           queues.completed_backing, queues.shared_bytes, queues.warmup_requested})
+    NameStorageAdd(out, bytes);
+  for (const auto bytes : queues.pool_queue_bytes)
+    NameStorageAdd(out, bytes);
+  for (const auto bytes : queues.completed_slots_bytes)
+    NameStorageAdd(out, bytes);
+  return out;
+}
+
+AsyncIoWorkerRetainedOverlap JoinAsyncIoWorkerAndRetained(
+    const AsyncIoWorkerSample &worker, const AsyncIoStorage &queues,
+    const AsyncIoStorageIdentity *queue_shared, size_t queue_capacity) noexcept
+{
+  AsyncIoWorkerRetainedOverlap out;
+  out.retained = MeasureRetainedAsyncIoBacking(queues);
+  const auto &sources = worker.sources;
+  out.worker = {0, sources.retained_supported, sources.overflow};
+  for (const auto bytes : {sources.callable_bytes, sources.queued_backing,
+                           sources.completed_backing, sources.shared_bytes})
+    NameStorageAdd(out.worker, bytes);
+  out.joined = out.retained;
+  out.joined.supported &= out.worker.supported && queues.io && queues.io == sources.io &&
+                          queues.active && worker.job && queue_shared && queues.shared_blocks <= queue_capacity &&
+                          sources.shared_blocks <= worker.shared.size();
+  out.joined.overflow |= out.worker.overflow;
+  if (!out.joined.supported || out.joined.overflow)
+    return out;
+  NameStorageEnvelope shared{0, true, false};
+  const auto *queue_end = queue_shared + queues.shared_blocks;
+  for (size_t i = 0; i < sources.shared_blocks; ++i)
+  {
+    const auto &owned = worker.shared[i];
+    const auto alias = std::find_if(queue_shared, queue_end,
+                                   [&](const auto &row) { return row.allocation == owned.allocation; });
+    if (alias == queue_end)
+      continue;
+    if (alias->bytes != owned.bytes || alias->backing != owned.backing ||
+        alias->credit_counter != owned.credit_counter || alias->credit_slots != owned.credit_slots)
+    {
+      out.joined.supported = false;
+      return out;
+    }
+    ++out.shared_aliases;
+    out.credit_aliases += owned.credit_slots != 0;
+    NameStorageAdd(shared, owned.bytes);
+    NameStorageAdd(shared, owned.backing);
+  }
+  out.shared_overlap = shared.requested;
+  out.joined.overflow |= shared.overflow;
+  if (shared.overflow || shared.requested > std::min(sources.shared_bytes, queues.shared_bytes))
+  {
+    out.joined.supported = false;
+    return out;
+  }
+  NameStorageAdd(out.joined, out.worker.requested - shared.requested);
+  return out;
+}
+
 template<class Job>
 void UAsyncChunkIO::ObserveWorker(const Job &job, AsyncIoJobKind kind, AsyncIoWorkerStage stage,
                                  uint64_t key, const AsyncIoWorkerLocals &locals) const noexcept
 {
   const auto *probe = WorkerProbe;
   if (probe && probe->sample && probe->phase.IsOpen() && probe->phase.epoch)
-    AsyncIoStorageInspector::Observe(*this, *probe, job, kind, stage, key, locals);
+  {
+    const auto sample = AsyncIoStorageInspector::MeasureWorker(
+        *this, probe->phase.epoch, job, kind, stage, key, locals);
+    probe->sample(probe->context, sample);
+    return;
+  }
+  const bool decoded = kind == AsyncIoJobKind::Load && stage == AsyncIoWorkerStage::Decoded &&
+                       locals.load && locals.load->success && locals.load->decodedBuffer &&
+                       locals.load->format == ChunkDiskFormat::Binary;
+  const bool written = kind == AsyncIoJobKind::Save && stage == AsyncIoWorkerStage::BeforePublish &&
+                       locals.save && locals.save->success && locals.encoded_bytes &&
+                       locals.save->format == ChunkDiskFormat::Binary;
+  if (!(decoded || written) || !key || !IsTerrainIoStorageTraceEnabled())
+    return;
+  try
+  {
+    ObserveTerrainStorage(job, kind, key, locals);
+  }
+  catch (const std::exception &)
+  {
+    // Measurement does not affect the terrain result or admission.
+  }
+}
+
+template<class Job>
+void UAsyncChunkIO::ObserveTerrainStorage(const Job &job, AsyncIoJobKind kind,
+                                         uint64_t key, const AsyncIoWorkerLocals &locals) const
+{
+  std::unique_lock lock(TerrainStorageSampleMutex, std::try_to_lock);
+  if (!lock)
+    return;
+  const bool write = kind == AsyncIoJobKind::Save;
+  auto &count = TerrainStorageSampleCounts[write];
+  auto &checkpoints = TerrainStorageSamples[write];
+  const auto coord = write ? locals.save->coord : locals.load->coord;
+  if (count == checkpoints.size() ||
+      std::any_of(checkpoints.begin(), checkpoints.begin() + count, [&](const auto &previous) {
+        return previous.key == key && previous.coord == coord;
+      }))
+    return;
+  const auto stage = write ? AsyncIoWorkerStage::BeforePublish : AsyncIoWorkerStage::Decoded;
+  const auto worker = AsyncIoStorageInspector::MeasureWorker(*this, 0, job, kind, stage, key, locals);
+  std::vector<AsyncIoStorageIdentity> identities(4096);
+  const auto queues = InspectRetainedIo(identities.data(), identities.size());
+  const auto joined = JoinAsyncIoWorkerAndRetained(
+      worker, queues, identities.data(), identities.size());
+  if (!joined.joined.supported || joined.joined.overflow)
+    return;
+  const json row{
+      {"schema", "terrain-io-working-storage.v1"}, {"io_owner", queues.io},
+      {"kind", write ? "write" : "read"}, {"key", key}, {"coord", {coord.x, coord.y, coord.z}},
+      {"active_workers", queues.active}, {"queued", queues.queued}, {"ready", queues.completed},
+      {"retained_requested_bytes", joined.retained.requested}, {"retained_shared_bytes", queues.shared_bytes},
+      {"worker_callable_bytes", worker.sources.callable_bytes},
+      {"worker_capture_bytes", worker.sources.queued_backing},
+      {"worker_local_bytes", worker.sources.completed_backing},
+      {"worker_shared_bytes", worker.sources.shared_bytes}, {"worker_requested_bytes", joined.worker.requested},
+      {"shared_overlap_bytes", joined.shared_overlap}, {"shared_aliases", joined.shared_aliases},
+      {"credit_aliases", joined.credit_aliases}, {"joined_requested_bytes", joined.joined.requested},
+      {"input_bytes", worker.input_bytes}, {"decoded_bytes", worker.decoded_bytes},
+      {"encoded_bytes", worker.encoded_bytes}, {"path_bytes", worker.path_bytes}};
+  CubatariumLogInfo("TerrainIoWorkingStorage", row.dump());
+  checkpoints[count++] = {key, coord, false};
+}
+
+void UAsyncChunkIO::NoteTerrainStorageConsumed(AsyncIoJobKind kind, uint64_t key,
+                                               glm::ivec3 coord) const noexcept
+{
+  if (!key || !IsTerrainIoStorageTraceEnabled())
+    return;
+  try
+  {
+    const bool write = kind == AsyncIoJobKind::Save;
+    std::lock_guard lock(TerrainStorageSampleMutex);
+    auto &checkpoints = TerrainStorageSamples[write];
+    const auto end = checkpoints.begin() + TerrainStorageSampleCounts[write];
+    auto it = std::find_if(checkpoints.begin(), end, [&](const auto &row) {
+      return !row.consumed && row.key == key && row.coord == coord;
+    });
+    if (it == end)
+      return;
+    const json row{{"io_owner", reinterpret_cast<uintptr_t>(this)}, {"kind", write ? "write" : "read"},
+                   {"key", key}, {"coord", {coord.x, coord.y, coord.z}}};
+    CubatariumLogInfo("TerrainIoWorkingConsumed", row.dump());
+    it->consumed = true;
+  }
+  catch (const std::exception &)
+  {
+    // The result already belongs to the ordinary consumer.
+  }
 }
 
 AsyncIoExecutionStorage JoinAsyncIoWorkers(

@@ -16,6 +16,7 @@
 #include <functional>
 #include <glm/glm.hpp>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <thread>
 #include <vector>
@@ -134,9 +135,24 @@ private:
   std::shared_ptr<AsyncSaveWriteProbeGate> SaveWriteProbeGate;
   std::shared_ptr<AsyncLoadReadProbeGate> LoadReadProbeGate;
   const AsyncIoWorkerProbe *WorkerProbe{nullptr};
+  struct TerrainStorageCheckpoint
+  {
+    uint64_t key{};
+    glm::ivec3 coord{};
+    bool consumed{};
+  };
+  static constexpr size_t kTerrainStorageSamplesPerKind = 6;
+  mutable std::mutex TerrainStorageSampleMutex;
+  mutable std::array<std::array<TerrainStorageCheckpoint, kTerrainStorageSamplesPerKind>, 2>
+      TerrainStorageSamples{};
+  mutable std::array<size_t, 2> TerrainStorageSampleCounts{};
   template<class Job>
   void ObserveWorker(const Job &job, AsyncIoJobKind kind, AsyncIoWorkerStage stage,
                      uint64_t key, const AsyncIoWorkerLocals &locals) const noexcept;
+  template<class Job>
+  void ObserveTerrainStorage(const Job &job, AsyncIoJobKind kind,
+                             uint64_t key, const AsyncIoWorkerLocals &locals) const;
+  void NoteTerrainStorageConsumed(AsyncIoJobKind kind, uint64_t key, glm::ivec3 coord) const noexcept;
   static std::size_t ChunkIoWorkerBudget()
   {
     return ComputeWorkerThreadCount(JobPoolKind::ChunkIo);

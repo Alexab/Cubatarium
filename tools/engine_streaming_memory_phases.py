@@ -18,6 +18,8 @@ MARKER = b" [WorldMemoryPhase] "
 GENERATION_MARKER = b" [GenerationWorkingStorage] "
 RELIGHT_MARKER = b" [RelightWorkingStorage] "
 MESH_TASK_MARKER = b" [MeshTaskSnapshotStorage] "
+TERRAIN_IO_MARKER = b" [TerrainIoWorkingStorage] "
+TERRAIN_IO_CONSUMED = b" [TerrainIoWorkingConsumed] "
 RELIGHT_APPLY = re.compile(rb" \[RelightAudit\] apply job=(\d+) [^\r\n]*? submit_epoch=(\d+)\b")
 GENERATION_COMMIT = re.compile(
     rb" \[WorldColumnSource\] source=procedural outcome=committed "
@@ -126,6 +128,69 @@ def verify_mesh_task_storage_samples(rows):
             raise ValueError("invalid simultaneous mesh task and capture-cache storage")
         keys.add((epoch, frame))
     return rows
+
+
+def terrain_io_identity(row):
+    owner = natural(row, "io_owner")
+    key = natural(row, "key")
+    kind = row.get("kind")
+    coord = row.get("coord")
+    if (not owner or not key or kind not in ("read", "write") or
+            not isinstance(coord, list) or len(coord) != 3 or any(type(axis) is not int for axis in coord)):
+        raise ValueError("invalid terrain I/O worker identity")
+    return owner, kind, key, *coord
+
+
+def verify_terrain_io_working_samples(rows, consumed):
+    samples = []
+    identities = set()
+    observer_counts = {}
+    for row in rows:
+        identity = terrain_io_identity(row)
+        owner_kind = identity[:2]
+        observer_counts[owner_kind] = observer_counts.get(owner_kind, 0) + 1
+        if (row.get("schema") != "terrain-io-working-storage.v1" or identity in identities or
+                observer_counts[owner_kind] > 6 or not natural(row, "active_workers")):
+            raise ValueError("invalid or duplicate terrain I/O observation")
+        identities.add(identity)
+        for key, width in (("queued", 6), ("ready", 3)):
+            counts = row.get(key)
+            if (not isinstance(counts, list) or len(counts) != width or
+                    any(type(value) is not int or value < 0 for value in counts)):
+                raise ValueError("invalid retained terrain I/O counts")
+        retained = natural(row, "retained_requested_bytes")
+        retained_shared = natural(row, "retained_shared_bytes")
+        worker = natural(row, "worker_requested_bytes")
+        worker_shared = natural(row, "worker_shared_bytes")
+        worker_local = natural(row, "worker_local_bytes")
+        overlap = natural(row, "shared_overlap_bytes")
+        aliases = natural(row, "shared_aliases")
+        credits = natural(row, "credit_aliases")
+        if (not aliases or credits > aliases or not overlap or
+                overlap > min(worker_shared, retained_shared) or retained_shared > retained or
+                worker != worker_shared + worker_local +
+                natural(row, "worker_callable_bytes") + natural(row, "worker_capture_bytes") or
+                natural(row, "joined_requested_bytes") != retained + worker - overlap):
+            raise ValueError("terrain I/O backing and shared identities do not compose")
+        input_bytes = natural(row, "input_bytes")
+        decoded_bytes = natural(row, "decoded_bytes")
+        encoded_bytes = natural(row, "encoded_bytes")
+        path_bytes = natural(row, "path_bytes")
+        if row["kind"] == "read":
+            payload_matches = (input_bytes and decoded_bytes and not (encoded_bytes or path_bytes) and
+                               worker_local == input_bytes + decoded_bytes)
+        else:
+            payload_matches = (encoded_bytes and path_bytes and not (input_bytes or decoded_bytes) and
+                               worker_local >= encoded_bytes + path_bytes)
+        if not payload_matches:
+            raise ValueError("terrain I/O worker is missing its live terrain payload")
+        samples.append({**row, "consumed_same_result": identity in consumed})
+    accepted = [sample for sample in samples if sample["consumed_same_result"]]
+    if {sample["kind"] for sample in accepted} != {"read", "write"}:
+        raise ValueError("no consumed terrain I/O read and write overlap")
+    if not any(sample["kind"] == "write" and sample["credit_aliases"] for sample in accepted):
+        raise ValueError("no consumed terrain writer shared a credit with retained I/O")
+    return samples
 
 
 def verify_worker_buffer_union(sample):
@@ -282,7 +347,8 @@ def verify_phase(row, pid, *, require_stock_mesh=False, require_generation_buffe
 
 
 def replay(run, provenance_path, *, require_stock_mesh=False, require_generation_buffers=False,
-           require_generation_work=False, require_relight_work=False, require_mesh_snapshots=False):
+           require_generation_work=False, require_relight_work=False, require_mesh_snapshots=False,
+           require_terrain_io_work=False):
     route = read_json(run / "route.json")
     provenance = read_json(provenance_path)
     verdict = read_json(run / "smoke-verdict.json")
@@ -305,6 +371,9 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
     relight_seen = set()
     relight_applied = set()
     mesh_tasks = []
+    terrain_io_rows = []
+    terrain_io_seen = set()
+    terrain_io_consumed = set()
     for info in logs:
         with info.open("rb") as stream:
             for line in stream:
@@ -315,6 +384,15 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
                                                 require_mesh_snapshots=require_mesh_snapshots))
                 if require_mesh_snapshots and MESH_TASK_MARKER in line:
                     mesh_tasks.append(json.loads(line.split(MESH_TASK_MARKER, 1)[1]))
+                if require_terrain_io_work:
+                    if TERRAIN_IO_MARKER in line:
+                        row = json.loads(line.split(TERRAIN_IO_MARKER, 1)[1])
+                        terrain_io_rows.append(row)
+                        terrain_io_seen.add(terrain_io_identity(row))
+                    elif TERRAIN_IO_CONSUMED in line:
+                        identity = terrain_io_identity(json.loads(line.split(TERRAIN_IO_CONSUMED, 1)[1]))
+                        if identity in terrain_io_seen:
+                            terrain_io_consumed.add(identity)
                 if require_generation_work:
                     if GENERATION_MARKER in line:
                         worker_rows.append(json.loads(line.split(GENERATION_MARKER, 1)[1]))
@@ -364,6 +442,8 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
         result["generation_working_storage"] = verify_generation_working_samples(worker_rows, committed)
     if require_relight_work:
         result["relight_working_storage"] = verify_relight_working_samples(relight_rows, relight_applied)
+    if require_terrain_io_work:
+        result["terrain_io_working_storage"] = verify_terrain_io_working_samples(terrain_io_rows, terrain_io_consumed)
     if require_mesh_snapshots:
         rows = [sample["mesh_snapshot_owners"] for sample in samples]
         admissions = verify_mesh_task_storage_samples(mesh_tasks)
@@ -394,13 +474,15 @@ def main():
     parser.add_argument("--require-generation-work", action="store_true")
     parser.add_argument("--require-relight-work", action="store_true")
     parser.add_argument("--require-mesh-snapshots", action="store_true")
+    parser.add_argument("--require-terrain-io-work", action="store_true")
     arguments = parser.parse_args()
     try:
         result = replay(arguments.run, arguments.provenance, require_stock_mesh=arguments.require_stock_mesh,
                         require_generation_buffers=arguments.require_generation_buffers,
                         require_generation_work=arguments.require_generation_work,
                         require_relight_work=arguments.require_relight_work,
-                        require_mesh_snapshots=arguments.require_mesh_snapshots)
+                        require_mesh_snapshots=arguments.require_mesh_snapshots,
+                        require_terrain_io_work=arguments.require_terrain_io_work)
     except (KeyError, TypeError, ValueError, OSError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result, indent=2))

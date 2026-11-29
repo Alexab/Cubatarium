@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Core/Jobs/JobThreadPool.h"
+#include "Core/Memory/NameStorageSource.h"
 #include "World/IO/IoCodecStorage.h"
 #include <array>
 
@@ -81,6 +82,20 @@ struct AsyncIoWorkerSample
   IoCodecStorage codec;
   IoDiskIndexStorage disk_index;
 };
+
+// Queue and payload backing at the inspection point. World-owned roots,
+// active jobs, and caller-held deliveries have separate lifetimes.
+NameStorageEnvelope MeasureRetainedAsyncIoBacking(const AsyncIoStorage &queues) noexcept;
+
+struct AsyncIoWorkerRetainedOverlap
+{
+  NameStorageEnvelope retained, worker, joined;
+  size_t shared_overlap{}, shared_aliases{}, credit_aliases{};
+};
+
+AsyncIoWorkerRetainedOverlap JoinAsyncIoWorkerAndRetained(
+    const AsyncIoWorkerSample &worker, const AsyncIoStorage &queues,
+    const AsyncIoStorageIdentity *queue_shared, size_t queue_capacity) noexcept;
 
 // Synchronous observation from the executing worker. The sink may park the
 // worker while the owner reads a coherent phase. The submitting thread keeps

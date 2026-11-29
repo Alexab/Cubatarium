@@ -5,10 +5,12 @@ import unittest
 from engine_streaming_memory_phases import (
     GENERATION_COMMIT,
     RELIGHT_APPLY,
+    terrain_io_identity,
     verify_generation_working_samples,
     verify_mesh_task_storage_samples,
     verify_phase,
     verify_relight_working_samples,
+    verify_terrain_io_working_samples,
 )
 
 
@@ -223,6 +225,58 @@ class MeshTaskStorageSampleTest(unittest.TestCase):
         row = self.sample()
         with self.assertRaisesRegex(ValueError, "invalid simultaneous mesh task"):
             verify_mesh_task_storage_samples([row, row])
+
+
+class TerrainIoWorkingStorageTest(unittest.TestCase):
+    def samples(self):
+        read = {
+            "schema": "terrain-io-working-storage.v1", "io_owner": 11, "kind": "read",
+            "key": 17, "coord": [-2, 1, 4], "active_workers": 2, "queued": [11, 0, 0, 0, 0, 0],
+            "ready": [3, 0, 0], "retained_requested_bytes": 403, "retained_shared_bytes": 80,
+            "worker_callable_bytes": 24, "worker_capture_bytes": 30, "worker_local_bytes": 200,
+            "worker_shared_bytes": 70, "worker_requested_bytes": 324, "shared_overlap_bytes": 55,
+            "shared_aliases": 1, "credit_aliases": 0, "joined_requested_bytes": 672,
+            "input_bytes": 75, "decoded_bytes": 125, "encoded_bytes": 0, "path_bytes": 0,
+        }
+        write = {**read, "kind": "write", "coord": [1, 3, 7], "credit_aliases": 1,
+                 "input_bytes": 0, "decoded_bytes": 0, "encoded_bytes": 75, "path_bytes": 60}
+        return [read, write]
+
+    def test_joins_live_read_and_write_then_matches_consumer_identity(self):
+        rows = self.samples()
+        consumed = {terrain_io_identity(row) for row in rows}
+        report = verify_terrain_io_working_samples(rows, consumed)
+        self.assertTrue(all(row["consumed_same_result"] for row in report))
+        self.assertEqual(report[1]["joined_requested_bytes"], 672)
+
+    def test_rejects_predecessor_or_foreign_owner_as_consumer(self):
+        read, write = self.samples()
+        for key, value in (("io_owner", 12), ("key", 18), ("coord", [1, 4, 7])):
+            with self.subTest(identity=key):
+                consumed = {terrain_io_identity(read), terrain_io_identity({**write, key: value})}
+                with self.assertRaisesRegex(ValueError, "no consumed terrain I/O read and write"):
+                    verify_terrain_io_working_samples([read, write], consumed)
+
+    def test_rejects_duplicate_backing_or_absent_working_payload(self):
+        for key, value, message in (("joined_requested_bytes", 727, "do not compose"),
+                                    ("shared_overlap_bytes", 90, "do not compose"),
+                                    ("input_bytes", 0, "missing its live terrain payload"),
+                                    ("ready", [3, 0], "invalid retained terrain I/O counts")):
+            with self.subTest(counter=key):
+                read, write = self.samples()
+                read[key] = value
+                with self.assertRaisesRegex(ValueError, message):
+                    verify_terrain_io_working_samples([read, write], {terrain_io_identity(read),
+                                                                   terrain_io_identity(write)})
+
+    def test_rejects_unproved_writer_credit_alias_and_repeated_sample(self):
+        read, write = self.samples()
+        write["credit_aliases"] = 0
+        consumed = {terrain_io_identity(read), terrain_io_identity(write)}
+        with self.assertRaisesRegex(ValueError, "writer shared a credit"):
+            verify_terrain_io_working_samples([read, write], consumed)
+        with self.assertRaisesRegex(ValueError, "duplicate terrain I/O observation"):
+            verify_terrain_io_working_samples([read, write, read], consumed)
 
 
 class GenerationWorkingStorageTest(unittest.TestCase):
