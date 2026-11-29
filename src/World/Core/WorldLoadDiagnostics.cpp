@@ -164,6 +164,7 @@ void UWorldStreaming::LogWorldMemoryPhase(const UWorld &world, const char *phase
     // Terrain already counts the mesh result slots. These are the distinct
     // captured backing, completed mesh backing, and generation queue owners.
     for (const auto part : {mesh.capture_cache.backing, mesh.completed_result_backing,
+                            mesh.completed_result_inactive_backing,
                             generation.slots, generation.backing})
     {
       with_retained_payloads.supported &= part.supported;
@@ -251,6 +252,8 @@ void UWorldStreaming::LogWorldMemoryPhase(const UWorld &world, const char *phase
             {"completed_mesh_credits", mesh.completed_result_credits},
             {"completed_mesh_slot_heap_bytes_in_streaming", mesh.completed_result_slots.requested},
             {"completed_mesh_backing_bytes", mesh.completed_result_backing.requested},
+            {"completed_mesh_inactive_slots", mesh.completed_inactive_slots},
+            {"completed_mesh_inactive_backing_bytes", mesh.completed_result_inactive_backing.requested},
             {"generation_ready_results", generation.ready},
             {"generation_completed_slot_capacity", generation.capacity},
             {"generation_slot_heap_bytes", generation.slots.requested},

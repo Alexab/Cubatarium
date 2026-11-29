@@ -3,6 +3,7 @@ import json
 import unittest
 
 import test_engine_rgb_reference as rgb_tests
+from engine_bound_field_evidence import read_bound_field
 from engine_source_draw_reference import evaluate_records
 
 
@@ -95,6 +96,23 @@ class SourceDrawTest(unittest.TestCase):
             old=copy.deepcopy(self.rows[34])
             self.rows[34]['renderer_pixel_opaque_bound_field'][key]=99
             self.check('FAIL');self.rows[34]=old
+
+    def test_draw_time_bound_field_can_match_frame_zero(self):
+        row = copy.deepcopy(self.rows[0])
+        evidence = row["renderer_pixel_opaque_bound_field"]
+        row["frame_epoch"] = evidence["frame_epoch"] = 0
+        self.assertEqual(read_bound_field(row), evidence)
+        for target in (row, evidence):
+            for value, reason in ((1, "another frame"), (False, "invalid frame identity"),
+                                  (None, "invalid frame identity"), (1 << 64, "invalid frame identity")):
+                with self.subTest(value=value, target="draw" if target is row else "field"):
+                    target["frame_epoch"] = value
+                    with self.assertRaisesRegex(ValueError, reason):
+                        read_bound_field(row)
+                    target["frame_epoch"] = 0
+        evidence["world_epoch"] = 0
+        with self.assertRaisesRegex(ValueError, "missing owner identity"):
+            read_bound_field(row)
 
     def test_air_hole_requires_another_geometry_model(self):
         self.target='air';self.check('UNTESTED')

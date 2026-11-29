@@ -195,6 +195,22 @@ struct ChunkMeshCaptureAdmissionTestAccess
   {
     return cache.ReturnedMeshResults_.size();
   }
+  static const ChunkMeshSnapshot *ReturnedSnapshot(const UChunkMeshCache &cache, size_t index)
+  {
+    return cache.ReturnedMeshResults_.at(index).PendingSnapshot.get();
+  }
+  static int DrainCpuDeliveries(UChunkMeshCache &cache, const UBlockWorld &world,
+                                UBlockRegistry &registry)
+  {
+    int completed = 0;
+    return cache.DrainMeshCompletions(world, registry, 2, completed);
+  }
+  static void OpenAsyncBuilder(UChunkMeshCache &cache) { cache.EnsureAsyncBuilder(); }
+  using DeliveryStorage = UChunkMeshCache::MeshDeliveryStorage;
+  static DeliveryStorage InspectDelivery(const UChunkMeshCache &cache)
+  {
+    return cache.InspectMeshDeliveryStorage();
+  }
 
   static void RecordCaptureReceipt(UChunkMeshCache &cache, glm::ivec3 coord,
                                    uint64_t revision, bool ready)
@@ -1795,21 +1811,30 @@ struct GpuBatchStorageCalls
     __glewBufferData = Allocate;
     __glewBufferSubData = Upload;
     __glewDispatchCompute = Dispatch;
+    __glewGetBufferSubData = Read;
   }
   ~GpuBatchStorageCalls()
   {
     __glewBufferData = OriginalAllocate;
     __glewBufferSubData = OriginalUpload;
     __glewDispatchCompute = OriginalDispatch;
+    __glewGetBufferSubData = OriginalRead;
     Active = nullptr;
   }
   size_t allocations{}, uploads{}, dispatches{}, last_upload_live{}, first_dispatch_live{};
+  size_t reads{}, refuse_after_read{}, corrupt_index_read{};
+  uint32_t rect_count{};
+  std::array<size_t, 4> read_bytes{}, read_live{};
+  const cutum::UChunkMeshCache *delivery_cache{};
+  std::array<cutum::ChunkMeshCaptureAdmissionTestAccess::DeliveryStorage, 2> deliveries{};
+  size_t delivery_observations{};
 
 private:
   const size_t RefuseAllocation, RefuseUpload;
   PFNGLBUFFERDATAPROC OriginalAllocate = __glewBufferData;
   PFNGLBUFFERSUBDATAPROC OriginalUpload = __glewBufferSubData;
   PFNGLDISPATCHCOMPUTEPROC OriginalDispatch = __glewDispatchCompute;
+  PFNGLGETBUFFERSUBDATAPROC OriginalRead = __glewGetBufferSubData;
   static inline GpuBatchStorageCalls *Active{};
 
   static void GLAPIENTRY Allocate(GLenum target, GLsizeiptr size, const void *source, GLenum usage)
@@ -1836,6 +1861,30 @@ private:
     if (calls.dispatches++ == 0)
       calls.first_dispatch_live = observation::Snapshot().live;
     calls.OriginalDispatch(x, y, z);
+  }
+  static void GLAPIENTRY Read(GLenum target, GLintptr offset, GLsizeiptr size, void *out)
+  {
+    auto &calls = *Active;
+    calls.OriginalRead(target, offset, size, out);
+    if (target != GL_SHADER_STORAGE_BUFFER)
+      return;
+    const auto n = calls.reads++;
+    if (calls.delivery_cache && n % 4 == 1 && calls.delivery_observations < calls.deliveries.size())
+      calls.deliveries[calls.delivery_observations++] =
+          cutum::ChunkMeshCaptureAdmissionTestAccess::InspectDelivery(*calls.delivery_cache);
+    if (n >= calls.read_bytes.size())
+      return;
+    calls.read_bytes[n] = static_cast<size_t>(size);
+    calls.read_live[n] = observation::Snapshot().live;
+    if (n == 0 && size == 4 * sizeof(uint32_t))
+      calls.rect_count = static_cast<uint32_t *>(out)[0];
+    if (n == 3 && calls.corrupt_index_read)
+      static_cast<uint32_t *>(out)[0] = std::numeric_limits<uint32_t>::max();
+    if (calls.refuse_after_read == n + 1)
+    {
+      std::lock_guard lock(observation::StateMutex);
+      observation::State.fail_after = observation::State.attempts;
+    }
   }
 };
 
@@ -1952,6 +2001,223 @@ void TestGpuBatchStorage(const cutum::ChunkMeshSnapshot &snapshot,
             << " cpu_prefixes=" << allocations.attempts
             << " gpu_prefixes=" << num_allocations << " upload_prefixes=4\n";
 }
+
+void TestDenseGpuBatchReadback(cutum::UBlockRegistry &registry,
+                               const cutum::UBlockDefinitionStorage *definitions)
+{
+  using namespace cutum;
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  const glm::ivec3 coord(0, -3, 0);
+  const auto origin = coord * CHUNK_SIZE;
+  // Alternating cutout materials expose every shared face. One isolated
+  // stone touches a solid cutout and contributes four net rectangles.
+  for (int n = 0; n < 2730; ++n)
+  {
+    const glm::ivec3 p(n % CHUNK_SIZE, (n / CHUNK_SIZE) % CHUNK_SIZE,
+                       n / (CHUNK_SIZE * CHUNK_SIZE));
+    world.SetBlock(origin + p, (p.x + p.y + p.z) % 2 ? kSolidCutout : kTransparentCutout);
+  }
+  world.SetBlock(origin + glm::ivec3(1, 0, 11), kStone);
+  const auto catalog = registry.GetDefinitionsCatalogSnapshot();
+  const auto snapshot = ChunkMeshSnapshot::Capture(world, coord, 1);
+  const auto oracle = UGreedyMesher::BuildChunkMesh(snapshot, registry, catalog.get());
+  Expect(oracle.size() == kMaxGpuRects, "independent CPU profile reaches the exact GPU rectangle limit");
+  std::unordered_map<BlockId, size_t> expected;
+  for (const auto &face : oracle)
+    ++expected[face.Id];
+
+  GpuGreedyEmitState state;
+  {
+    const ComputeBufferBindings<5> restore;
+    Expect(EnsureGpuOpaqueEmit(state), "dense batch fixture initializes the GL programs");
+  }
+  std::vector<GreedyMeshBatch> batches;
+  const auto build = [&](const ChunkMeshSnapshot &input) {
+    return TryGpuOpaqueEmitToBatches(state, input, registry, coord, batches, catalog.get());
+  };
+  Expect(build(snapshot), "dense batch fixture prepares the owned GL stores");
+  std::vector<GreedyMeshBatch>().swap(batches);
+  const auto upper = GpuOpaqueBatchReadbackStorageUpper(kMaxGpuRects, expected.size());
+  Expect(upper.supported && !upper.overflow &&
+             !GpuOpaqueBatchReadbackStorageUpper(kMaxGpuRects + 1, expected.size()).supported,
+         "desktop readback upper belongs to a valid rectangular result");
+  observation::Counts measured;
+  std::array<size_t, 4> read_live{};
+  {
+    GpuBatchStorageCalls calls;
+    observation::Scope observe;
+    Expect(build(snapshot) && calls.rect_count == kMaxGpuRects && calls.reads == 4 &&
+               calls.dispatches == 3 && calls.allocations == 0,
+           "driver emits the exact-limit fixture from warm stores");
+    measured = observation::Snapshot();
+    read_live = calls.read_live;
+    const size_t vertices = 4 * kMaxGpuRects * sizeof(GreedyMeshVertex);
+    Expect(calls.read_bytes == std::array<size_t, 4>{16, size_t(kGpuRectsSsboBytes),
+               4 * kMaxGpuRects * 10 * sizeof(float), 6 * kMaxGpuRects * sizeof(uint32_t)} &&
+               read_live[2] < calls.read_bytes[2] + calls.read_bytes[1] &&
+               read_live[3] >= vertices + calls.read_bytes[3] &&
+               read_live[3] < vertices + calls.read_bytes[3] + calls.read_bytes[2] / 2,
+           "material and vertex readback arrays retire before the next readback stage");
+    Expect(measured.peak <= upper.requested && measured.peak > read_live[3] &&
+               batches.size() == expected.size() && batches.capacity() == batches.size(),
+           "readback peak fits the named upper and output reserves exact slots");
+    for (const auto &batch : batches)
+    {
+      const auto count = expected.at(batch.blockId);
+      Expect(batch.vertices.size() == 4 * count && batch.indices.size() == 6 * count &&
+                 batch.vertices.capacity() == batch.vertices.size() &&
+                 batch.indices.capacity() == batch.indices.size(),
+             "material group reserves exactly the independent geometry count");
+      for (size_t n = 0; n < count; ++n)
+      {
+        const auto face = batch.vertices[4 * n].faceIndex;
+        const bool forward = face == 0 || face == 1 || face == 4;
+        const auto winding = forward ? std::array<uint32_t, 6>{0,1,2,0,2,3}
+                                     : std::array<uint32_t, 6>{0,3,2,0,2,1};
+        for (size_t i = 0; i < 6; ++i)
+          Expect(batch.indices[6 * n + i] == 4 * n + winding[i],
+                 "material-local indices preserve the actual face winding");
+      }
+    }
+    std::vector<GreedyMeshBatch>().swap(batches);
+    Expect(observation::Snapshot().live == 0, "dense output releases all CPU requests");
+  }
+  for (size_t prefix = 0; prefix < measured.attempts; ++prefix)
+  {
+    observation::Scope refused(prefix);
+    bool caught = false;
+    try { (void)build(snapshot); }
+    catch (const std::bad_alloc &) { caught = true; }
+    Expect(caught && batches.empty() && observation::Snapshot().live == 0,
+           "every dense allocation refusal retires all work before returning");
+  }
+  {
+    GpuBatchStorageCalls malformed;
+    malformed.corrupt_index_read = 1;
+    Expect(!build(snapshot) && batches.empty() && malformed.reads == 4,
+           "an invalid GPU index does not deliver a partial material batch");
+  }
+  world.SetBlock(origin + glm::ivec3(5, 0, 11), kStone);
+  const auto overflow = ChunkMeshSnapshot::Capture(world, coord, 2);
+  Expect(UGreedyMesher::BuildChunkMesh(overflow, registry, catalog.get()).size() == kMaxGpuRects + 4,
+         "independent CPU profile keeps every rectangle past the GPU limit");
+  {
+    GpuBatchStorageCalls refused;
+    Expect(!build(overflow) && batches.empty() && refused.rect_count > kMaxGpuRects &&
+               refused.dispatches == 2 && refused.reads == 1,
+           "over-limit GPU result stops before any rectangle, vertex or index readback");
+  }
+  Expect(build(snapshot) && glGetError() == GL_NO_ERROR, "exact-limit mesh retries after every control");
+  DestroyGpuOpaqueEmit(state);
+  std::cout << "gpu_dense_readback rectangles=" << kMaxGpuRects << " materials=" << expected.size()
+            << " cpu_peak=" << measured.peak << " upper=" << upper.requested
+            << " output=" << measured.live << " prefixes=" << measured.attempts
+            << " materials_read_live=" << read_live[1] << " vertices_read_live=" << read_live[2]
+            << " indices_read_live=" << read_live[3] << " overflow_cpu_rectangles=" << kMaxGpuRects + 4 << '\n';
+}
+
+void TestGpuBatchDeliveryRetry(cutum::UBlockRegistry &registry,
+                               const cutum::UBlockDefinitionStorage *definitions)
+{
+  using namespace cutum;
+  using Access = ChunkMeshCaptureAdmissionTestAccess;
+  const glm::ivec3 coord(0, -3, 0), suffix(2, -3, 0), queued(4, -3, 0);
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(3), kStone);
+  world.SetBlock(suffix * CHUNK_SIZE + glm::ivec3(3), kStone);
+  world.SetBlock(queued * CHUNK_SIZE + glm::ivec3(3), kStone);
+  UGpuGreedyMesher backend;
+  UChunkMeshCache cache;
+  auto settings = MakeFrustumMeshSettings();
+  settings.AsyncMeshing = true;
+  settings.GpuPackedMeshing = false;
+  settings.Lighting = LightingMode::Flat;
+  cache.SetRenderSettings(settings);
+  cache.SetMesherBackend(&backend);
+  Access::OpenAsyncBuilder(cache);
+  const auto submit = [&](glm::ivec3 position) {
+    cache.MarkDirty(position);
+    return Access::ScheduleCpu(cache, Access::CaptureOwned(cache, world, position), registry) ==
+        MeshEnqueueResult::Accepted && cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5));
+  };
+  Expect(submit(coord), "original batch is captured and processed by the worker");
+  Expect(Access::DrainCpuDeliveries(cache, world, registry) == 1 &&
+             cache.HasDrawableGreedyMesh(coord), "first GPU batch is accepted as old visible geometry");
+  const auto previous = cache.GetPublishCount(coord);
+  const auto *prior = Access::SynchronousMeshVertices(cache, coord);
+  world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(4, 3, 3), kStone);
+  Expect(submit(coord) && submit(suffix), "queue replacement and later batch in delivery order");
+  Access::ParkCompletedCpuBatch(cache);
+  Expect(Access::ReturnedCpuBatchSize(cache) == 2, "two real worker deliveries own pending snapshots");
+  const auto *first = Access::ReturnedSnapshot(cache, 0);
+  const auto *second = Access::ReturnedSnapshot(cache, 1);
+  Expect(first && first->coord == coord && second && second->coord == suffix,
+         "pending captures are the original worker payloads");
+  Expect(submit(queued), "a third delivery stays in the worker ring during this batch");
+  Access::DeliveryStorage during_refusal{};
+  {
+    GpuBatchStorageCalls refused;
+    refused.delivery_cache = &cache;
+    refused.refuse_after_read = 2;
+    observation::Scope observe;
+    Expect(Access::DrainCpuDeliveries(cache, world, registry) == 0 && refused.reads == 2 &&
+               refused.delivery_observations == 1 && observation::Snapshot().refusals == 1 &&
+               observation::Snapshot().live == 0,
+           "readback allocation refusal returns control to the delivery owner");
+    during_refusal = refused.deliveries[0];
+  }
+  Expect(during_refusal.active_index == 0 && during_refusal.local_count == 2 &&
+             during_refusal.parked_count == 0 && during_refusal.slots.requested ==
+                 2 * sizeof(MeshBuildResult) + NameStorageAlignmentSlack(2 * sizeof(MeshBuildResult)) &&
+             during_refusal.current.requested >= sizeof(ChunkMeshSnapshot) &&
+             during_refusal.suffix.requested >= sizeof(ChunkMeshSnapshot) &&
+             during_refusal.ready_count == 1 && during_refusal.ready_credits == 1 &&
+             during_refusal.ready_backing.requested >= sizeof(ChunkMeshSnapshot) &&
+             during_refusal.inactive_count > 0 && during_refusal.inactive_backing.requested > 0,
+         "current, later, worker-ready and inactive ring owners are visible at the actual readback");
+  Expect(Access::ReturnedCpuBatchSize(cache) == 2 && Access::ReturnedSnapshot(cache, 0) == first &&
+             Access::ReturnedSnapshot(cache, 1) == second && cache.GetPublishCount(coord) == previous &&
+             Access::SynchronousMeshVertices(cache, coord) == prior,
+         "allocation refusal preserves both input owners and previous visible backing");
+  const auto parked = Access::InspectDelivery(cache);
+  Expect(!parked.local_count && parked.parked_count == 2 &&
+             parked.parked.requested == during_refusal.slots.requested +
+                 during_refusal.current.requested + during_refusal.suffix.requested &&
+             parked.ready_backing.requested == during_refusal.ready_backing.requested,
+         "the same delivery backing follows the batch into the parked owner");
+  Access::DeliveryStorage with_prefix{};
+  {
+    GpuBatchStorageCalls recovered;
+    recovered.delivery_cache = &cache;
+    Expect(Access::DrainCpuDeliveries(cache, world, registry) == 2 &&
+               !Access::ReturnedCpuBatchSize(cache) && cache.GetPublishCount(coord) > previous &&
+               cache.HasDrawableGreedyMesh(suffix) && recovered.delivery_observations == 2,
+           "normal drain retries the same two inputs");
+    with_prefix = recovered.deliveries[1];
+  }
+  Expect(with_prefix.active_index == 1 && with_prefix.local_count == 2 &&
+             !with_prefix.prefix_payloads && with_prefix.prefix.requested > 0 &&
+             with_prefix.prefix.requested < sizeof(ChunkMeshSnapshot) &&
+             with_prefix.suffix.requested == 0 && with_prefix.ready_count == 1,
+         "the consumed prefix retains its map backing and retires its geometry and credit before the next readback");
+  Expect(Access::DrainCpuDeliveries(cache, world, registry) == 1 &&
+             cache.HasDrawableGreedyMesh(queued), "the remaining worker result reaches the normal drain");
+  const auto empty = Access::InspectDelivery(cache);
+  Expect(!empty.ready_count && empty.inactive_count == during_refusal.inactive_count + 1 &&
+             empty.inactive_backing.requested > during_refusal.inactive_backing.requested,
+         "the emptied worker ring retains its constructed map backing");
+  std::cout << "gpu_readback_delivery_retry preserved_prior=1 retained_snapshots=2 recovered=2"
+            << " local_slots=" << during_refusal.slots.requested
+            << " suffix=" << during_refusal.suffix.requested
+            << " ready_backing=" << during_refusal.ready_backing.requested
+            << " inactive_slots=" << during_refusal.inactive_count
+            << " inactive_backing=" << during_refusal.inactive_backing.requested
+            << " parked=" << parked.parked.requested << " prefix=" << with_prefix.prefix.requested << '\n';
+}
 } // namespace
 #endif
 
@@ -2032,6 +2298,8 @@ TestPhysicalGeometryCapture(cutum::UBlockRegistry &registry,
   if (use_gpu)
   {
     TestGpuBatchStorage(changed, registry, catalog.get());
+    TestDenseGpuBatchReadback(registry, definitions);
+    TestGpuBatchDeliveryRetry(registry, definitions);
     UGpuGreedyMesher gpu;
     std::vector<GreedyMeshBatch> batches;
     Expect(gpu.TryExtractOpaqueToBatches(changed, registry, root, batches,

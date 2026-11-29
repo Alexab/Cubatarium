@@ -121,7 +121,7 @@ public:
   template<class Capacity, class Visitor>
   void InspectCompletedStorage(Capacity &&capacity, Visitor &&visit) const
   {
-    Completed.InspectStorage(std::forward<Capacity>(capacity), std::forward<Visitor>(visit));
+    Completed.InspectConstructedStorage(std::forward<Capacity>(capacity), std::forward<Visitor>(visit));
   }
   bool IsInFlight(glm::ivec3 coord) const;
   bool OwnsJobOrRetry(glm::ivec3 coord) const;
