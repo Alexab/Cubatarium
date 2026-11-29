@@ -175,7 +175,7 @@ private:
 
   struct Compare
   {
-    bool operator()(const HeapEntry &a, const HeapEntry &b) const
+    bool operator()(const HeapEntry &a, const HeapEntry &b) const noexcept
     {
       if (a.item.priority != b.item.priority)
       {

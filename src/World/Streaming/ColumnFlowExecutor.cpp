@@ -531,7 +531,14 @@ void UColumnFlowExecutor::Enqueue(const ColumnWorkItem &incoming)
 void UColumnFlowExecutor::ReplayAdmissionIntents(UWorld &world)
 {
   std::vector<glm::ivec2> keys;
-  world.GetColumnRecords().CollectKeysAfter(intent_cursor_, 64, keys);
+  try
+  {
+    world.GetColumnRecords().CollectKeysAfter(intent_cursor_, 64, keys);
+  }
+  catch (const std::bad_alloc &)
+  {
+    // The cursor advanced only past keys already collected.
+  }
   for (const auto column : keys)
   {
     const auto *record = world.GetColumnRecords().FindFlowIntents(column,
@@ -547,7 +554,14 @@ void UColumnFlowExecutor::ReplayAdmissionIntents(UWorld &world)
       item.cy = intent.cy;
       item.priority = intent.priority;
       item.scan_full_focus = intent.scan_full_focus;
-      Enqueue(item);
+      try
+      {
+        Enqueue(item);
+      }
+      catch (const std::bad_alloc &)
+      {
+        // The durable intent survives until scheduler admission succeeds.
+      }
     }
   }
 }

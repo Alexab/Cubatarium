@@ -141,6 +141,20 @@ void UChunkEmergeCoordinator::OnSoftDeferHeld(glm::ivec3 chunk_coord)
   // reserve / SoftDefer schedule fallthrough predicates.
   ColumnRecord &orec = world_ref.GetColumnRecords().GetOrCreate(
       glm::ivec2(chunk_coord.x, chunk_coord.z));
+  ColumnWorkItem item{};
+  item.column = glm::ivec2(chunk_coord.x, chunk_coord.z);
+  item.kind = ColumnWorkKind::FirstMesh;
+  item.priority = 100;
+  item.cy = chunk_coord.y;
+  try
+  {
+    GetColumnFlowExecutor().EnqueueForWorld(world_ref, item);
+  }
+  catch (const std::bad_alloc &)
+  {
+    // The record already exists. EnqueueForWorld records its intent before
+    // trying the active scheduler, so the normal replay can resume admission.
+  }
   if (orec.visual_obligation != VisualObligation::LightRepair)
   {
     orec.visual_obligation = VisualObligation::SoftDeferOwned;
@@ -152,12 +166,6 @@ void UChunkEmergeCoordinator::OnSoftDeferHeld(glm::ivec3 chunk_coord)
           StampLightRepairDeadlineMs(VisualObligationNowMs());
     }
   }
-  ColumnWorkItem item{};
-  item.column = glm::ivec2(chunk_coord.x, chunk_coord.z);
-  item.kind = ColumnWorkKind::FirstMesh;
-  item.priority = 100;
-  item.cy = chunk_coord.y;
-  GetColumnFlowExecutor().EnqueueForWorld(world_ref, item);
 }
 
 void UChunkEmergeCoordinator::ResetFaceDebtEpoch(UWorld &world)

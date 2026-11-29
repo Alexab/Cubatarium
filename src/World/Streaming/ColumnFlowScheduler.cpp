@@ -2,6 +2,7 @@
 #include "World/Streaming/ColumnEmergeBump.h"
 
 #include <algorithm>
+#include <utility>
 
 namespace cutum
 {
@@ -35,21 +36,41 @@ bool UColumnFlowScheduler::Enqueue(glm::ivec2 column, ColumnWorkKind kind,
 
 void UColumnFlowScheduler::PushLive(const ColumnWorkItem &item)
 {
-  RemoveColumn(item.column);
   ColumnWorkItem stamped = item;
-  stamped.generation = next_generation_++;
+  stamped.generation = next_generation_;
   LiveTicket ticket{};
   ticket.kind = stamped.kind;
   ticket.priority = stamped.priority;
   ticket.scan_full_focus = stamped.scan_full_focus;
   ticket.cy = stamped.cy;
   ticket.generation = stamped.generation;
-  ticket.sequence = next_sequence_++;
-  Live[ColumnCoord(stamped.column)] = ticket;
-  HeapEntry entry{};
-  entry.item = stamped;
-  entry.sequence = ticket.sequence;
-  Heap.insert(entry);
+  ticket.sequence = next_sequence_;
+  const HeapEntry entry{stamped, ticket.sequence};
+  const auto [live, inserted] = Live.try_emplace(ColumnCoord(item.column));
+  if (inserted)
+  {
+    try
+    {
+      Heap.insert(entry);
+    }
+    catch (...)
+    {
+      Live.erase(live);
+      throw;
+    }
+  }
+  else
+  {
+    HeapEntry previous{};
+    previous.item.priority = live->second.priority;
+    previous.sequence = live->second.sequence;
+    auto node = Heap.extract(previous);
+    node.value() = entry;
+    Heap.insert(std::move(node));
+  }
+  live->second = ticket;
+  ++next_generation_;
+  ++next_sequence_;
 }
 
 bool UColumnFlowScheduler::Enqueue(const ColumnWorkItem &item)
@@ -77,17 +98,17 @@ bool UColumnFlowScheduler::Enqueue(const ColumnWorkItem &item)
     {
       return true; // Existing live ticket already owns this identical scope.
     }
-    ++superseded_n_;
     PushLive(refreshed);
+    ++superseded_n_;
     return true;
   }
 
   if (ColumnWorkKindExclusiveRank(item.kind) >
       ColumnWorkKindExclusiveRank(old.kind))
   {
+    PushLive(MergeTicketScope(item, old.cy, old.priority, old.scan_full_focus));
     ++upgrade_n_;
     ++superseded_n_;
-    PushLive(MergeTicketScope(item, old.cy, old.priority, old.scan_full_focus));
     return true;
   }
 
@@ -104,10 +125,10 @@ bool UColumnFlowScheduler::ReplaceColumnTicket(const ColumnWorkItem &item,
   {
     return false;
   }
-  ++superseded_n_;
-  ++upgrade_n_;
   const auto &old = it->second;
   PushLive(MergeTicketScope(item, old.cy, old.priority, old.scan_full_focus));
+  ++superseded_n_;
+  ++upgrade_n_;
   return true;
 }
 

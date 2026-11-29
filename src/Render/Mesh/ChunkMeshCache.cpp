@@ -3252,47 +3252,36 @@ bool UChunkMeshCache::HasSoftDeferHeldInColumn(glm::ivec2 ground_xz) const
   return false;
 }
 
-void UChunkMeshCache::HoldSoftDeferFirstMesh(glm::ivec3 chunk_coord)
+bool UChunkMeshCache::HoldSoftDeferFirstMesh(glm::ivec3 chunk_coord)
 {
-  // A41: SoftDeferOwned hide requires a ticket owner callback (Emerge mints
-  // FirstMesh). Without it, refuse Hold — do not park mesh with no repair.
   if (!OnSoftDeferHeld)
+    return false;
+  if (SoftDeferHeld.count(chunk_coord) > 0)
+    return true;
+  if (SoftDeferHeld.size() >= kSoftDeferHeldCapacity)
+    return false;
+
+  // The caller keeps its executable request until both the local membership
+  // and the initial ColumnFlow notice are in place.
+  try
   {
-    return;
-  }
-  const bool inserted = SoftDeferHeld.insert(chunk_coord).second;
-  if (inserted)
-  {
-    SoftDeferHeldAge[chunk_coord] = 0;
-  }
-  // Era15 TD-050 / Era22 I-S2: Held must not park FirstMesh outside ColumnFlow.
-  // Re-fire on insert; Requeue refreshes Contains while Held stays empty.
-  if (inserted)
-  {
+    SoftDeferHeld.insert(chunk_coord);
+    SoftDeferHeldAge.insert_or_assign(chunk_coord, 0);
     OnSoftDeferHeld(chunk_coord);
   }
-  constexpr size_t kSoftDeferHeldCap = 384;
-  if (SoftDeferHeld.size() <= kSoftDeferHeldCap)
+  catch (const std::bad_alloc &)
   {
-    return;
+    SoftDeferHeldAge.erase(chunk_coord);
+    SoftDeferHeld.erase(chunk_coord);
+    return false;
   }
-  // Drop an arbitrary far entry so the side-set cannot grow unboundedly.
-  // Era51: never drop EnterTerminalHeld SoftDefer under enter gate.
-  for (auto it = SoftDeferHeld.begin(); it != SoftDeferHeld.end(); ++it)
-  {
-    if (EnterTerminalHeld.count(*it) == 0)
-    {
-      SoftDeferHeldAge.erase(*it);
-      SoftDeferHeld.erase(it);
-      return;
-    }
-  }
+  return true;
 }
 
 void UChunkMeshCache::HoldEnterTerminal(glm::ivec3 chunk_coord)
 {
-  HoldSoftDeferFirstMesh(chunk_coord);
-  EnterTerminalHeld.insert(chunk_coord);
+  if (HoldSoftDeferFirstMesh(chunk_coord))
+    EnterTerminalHeld.insert(chunk_coord);
 }
 
 void UChunkMeshCache::ClearEnterTerminalHeld()
@@ -3355,8 +3344,29 @@ void UChunkMeshCache::ClearDirtyAndRemeshAfterApply(glm::ivec3 chunk_coord)
 
 void UChunkMeshCache::NoteSoftDeferEmptyPublishAvoided(glm::ivec3 coord)
 {
-  ++SoftDeferEmptyPublishAvoided;
   SoftDeferEmptyAvoidFrames[coord] = 0;
+  ++SoftDeferEmptyPublishAvoided;
+}
+
+bool UChunkMeshCache::TryHoldSoftDeferEmptyResult(glm::ivec3 coord)
+{
+  bool staged = false;
+  try
+  {
+    staged = SoftDeferEmptyAvoidFrames.try_emplace(coord, 0).second;
+  }
+  catch (const std::bad_alloc &)
+  {
+    return false;
+  }
+  if (!HoldSoftDeferFirstMesh(coord))
+  {
+    if (staged)
+      SoftDeferEmptyAvoidFrames.erase(coord);
+    return false;
+  }
+  NoteSoftDeferEmptyPublishAvoided(coord);
+  return true;
 }
 
 int UChunkMeshCache::NotePriorLitHold(glm::ivec3 coord)
@@ -3425,12 +3435,36 @@ void UChunkMeshCache::MaybeMarkDirtyAfterSoftDeferEmptyAvoid(glm::ivec3 coord,
                std::abs(coord.z - MeshFocusGroundChunk.z)) <= 1;
   if (SoftDeferEmptyShouldMarkDirtyAfterAvoid(has_ticket, frames, 4, underfeet))
   {
-    MarkDirtyPriority(coord);
+    if (SoftDeferHeld.count(coord) > 0)
+      TryReleaseSoftDeferToDirty(coord);
+    else
+      MarkDirtyPriority(coord);
   }
   else if (consuming_dirty)
   {
     Dirty.Erase(coord);
   }
+}
+
+bool UChunkMeshCache::TryReleaseSoftDeferToDirty(glm::ivec3 coord)
+{
+  auto hold = SoftDeferHeld.extract(coord);
+  try
+  {
+    MarkDirtyPriority(coord);
+  }
+  catch (const std::bad_alloc &)
+  {
+    // Dirty can already own the request if the revision update refused.
+  }
+  if (!Dirty.Contains(coord))
+  {
+    // Inserting the same node back cannot grow the original bucket load.
+    SoftDeferHeld.insert(std::move(hold));
+    return false;
+  }
+  SoftDeferHeldAge.erase(coord);
+  return true;
 }
 
 void UChunkMeshCache::RequeueSoftDeferHeld()
@@ -3485,8 +3519,16 @@ void UChunkMeshCache::RequeueSoftDeferHeld()
     const int ticket_cap = miss_or_focus ? 8 : 2;
     if (OnSoftDeferHeld && ticket_refresh < ticket_cap)
     {
-      OnSoftDeferHeld(coord);
       ++ticket_refresh;
+      try
+      {
+        OnSoftDeferHeld(coord);
+      }
+      catch (const std::bad_alloc &)
+      {
+        ++it;
+        continue;
+      }
     }
     int &held_age = SoftDeferHeldAge[coord];
     ++held_age;
@@ -3502,10 +3544,9 @@ void UChunkMeshCache::RequeueSoftDeferHeld()
                                  ShouldAdmitDirtyCoord(coord);
     if ((witness_protect || near_force_dirty) && still_deferred)
     {
-      SoftDeferHeldAge.erase(coord);
-      it = SoftDeferHeld.erase(it);
-      MarkDirtyPriority(coord);
-      ++requeued;
+      ++it;
+      if (TryReleaseSoftDeferToDirty(coord))
+        ++requeued;
       continue;
     }
     // ColPipe P5: while SoftDefer still holds publication, ticket-only —
@@ -3527,10 +3568,11 @@ void UChunkMeshCache::RequeueSoftDeferHeld()
       ++it;
       continue;
     }
-    SoftDeferHeldAge.erase(coord);
-    it = SoftDeferHeld.erase(it);
-    MarkDirtyPriority(coord);
-    ++requeued;
+    ++it;
+    if (TryReleaseSoftDeferToDirty(coord))
+      ++requeued;
+    else if (!enter_spawn_transfer)
+      ++DirtyAdmitRemaining;
   }
   // Drop age entries for coords no longer Held (other erase sites).
   for (auto ait = SoftDeferHeldAge.begin(); ait != SoftDeferHeldAge.end();)
@@ -5892,6 +5934,7 @@ void UChunkMeshCache::RemoveChunk(glm::ivec3 chunkCoord)
   PendingCaptureReady_.erase(chunkCoord);
   CaptureStore.Invalidate(chunkCoord);
   SoftDeferHeld.erase(chunkCoord);
+  SoftDeferHeldAge.erase(chunkCoord);
   EnterTerminalHeld.erase(chunkCoord);
   GreedyBatchesDirty = true;
   if (chunkCoord.y == 0)
@@ -5951,6 +5994,7 @@ void UChunkMeshCache::RemoveColumn(glm::ivec3 ground_coord, int min_cy,
     PendingCaptureReady_.erase(slice);
     CaptureStore.Invalidate(slice);
     SoftDeferHeld.erase(slice);
+    SoftDeferHeldAge.erase(slice);
     if (AsyncBuilder)
     {
       AsyncBuilder->ForgetInflight(slice);
@@ -10788,17 +10832,6 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
       { return !batch.vertices.empty() && !batch.indices.empty(); });
   const bool retain_enter_repair_owner =
       defer_delivery && EnterLitQuiesce && !new_cpu_drawable;
-  if (!retain_apply_owner && !retain_enter_repair_owner)
-    ActiveMeshSourceRevision.erase(revisionIt);
-  const auto release_apply_owner = [&]
-  {
-    if (!retain_apply_owner && !retain_enter_repair_owner)
-      return;
-    const auto owner = ActiveMeshSourceRevision.find(result.coord);
-    if (owner != ActiveMeshSourceRevision.end() && owner->second == result.sourceRevision)
-      ActiveMeshSourceRevision.erase(owner);
-  };
-
   if (result.ProvisionalLightPreview || result.IndependentPhysicalField)
   {
     for (GreedyMeshBatch &batch : result.batches)
@@ -10813,6 +10846,21 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
   apply_profile.Enter(
       UMeshApplyProfileRecorder::Phase::CandidateClassification);
   const bool defer_until_lit = ShouldDeferBakedMeshUntilLit(result.coord);
+  const bool retain_soft_defer_owner =
+      defer_delivery && !new_cpu_drawable && !EnterLitQuiesce &&
+      (defer_until_lit || SoftDeferHeld.count(result.coord) > 0);
+  const bool retain_result_owner =
+      retain_apply_owner || retain_enter_repair_owner || retain_soft_defer_owner;
+  if (!retain_result_owner)
+    ActiveMeshSourceRevision.erase(revisionIt);
+  const auto release_apply_owner = [&]
+  {
+    if (!retain_result_owner)
+      return;
+    const auto owner = ActiveMeshSourceRevision.find(result.coord);
+    if (owner != ActiveMeshSourceRevision.end() && owner->second == result.sourceRevision)
+      ActiveMeshSourceRevision.erase(owner);
+  };
   // Empty SoftDefer placeholders must not count as had_lit (keep dark forever).
   const bool had_mesh = HasDrawableGreedyMesh(result.coord);
   const bool had_lit_mesh = had_mesh && ChunkHasLitDrawableFace(result.coord);
@@ -10914,13 +10962,16 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
   apply_profile.Enter(UMeshApplyProfileRecorder::Phase::CpuPublication);
   ClearPriorLitHoldAge(result.coord);
   auto mesh = GreedyCache.end();
+  bool new_placeholder = false;
   try
   {
-    mesh = GreedyCache.try_emplace(result.coord).first;
+    const auto admitted = GreedyCache.try_emplace(result.coord);
+    mesh = admitted.first;
+    new_placeholder = admitted.second;
   }
   catch (const std::bad_alloc &)
   {
-    if (!retain_apply_owner && !retain_enter_repair_owner)
+    if (!retain_result_owner)
       throw;
     *defer_delivery = true;
     return;
@@ -11029,9 +11080,30 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
     }
     else
     {
+      if (!TryHoldSoftDeferEmptyResult(result.coord))
+      {
+        if (new_placeholder)
+          GreedyCache.erase(mesh);
+        if (defer_delivery)
+        {
+          // A full hold set must not block unrelated returned mesh results.
+          // Keep its retry through Dirty until a hold slot becomes available.
+          const bool hold_unavailable = !OnSoftDeferHeld ||
+              (SoftDeferHeld.size() >= kSoftDeferHeldCapacity &&
+               SoftDeferHeld.count(result.coord) == 0);
+          if (!hold_unavailable || !TryTransferMeshRetryToDirty(world, result.coord))
+          {
+            *defer_delivery = true;
+            return;
+          }
+          LastApplyWasRetainedPrior_ = true;
+          note_terminal(JobTerminalReason::SoftDeferRetryRequired);
+          return;
+        }
+        MarkDirtyPriority(result.coord);
+        return;
+      }
       release_apply_owner();
-      NoteSoftDeferEmptyPublishAvoided(result.coord);
-      HoldSoftDeferFirstMesh(result.coord);
       if (IsPendingGpuApply(result.coord))
       {
         PreferKickPendingGpuQueued(result.coord);
@@ -11927,7 +11999,11 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         const bool soft_still = ShouldDeferBakedMeshUntilLit(*it);
         if (soft_still)
         {
-          HoldSoftDeferFirstMesh(*it);
+          if (!HoldSoftDeferFirstMesh(*it))
+          {
+            ++it;
+            continue;
+          }
           it = Dirty.RemoveAt(it);
           ++LastMeshDirtyPruneN;
           continue;
@@ -11988,9 +12064,10 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
                 has_drawable, miss_or_focus, horiz,
                 RelightFifoTrimProtectHoriz()))
         {
-          if (!has_drawable)
+          if (!has_drawable && !HoldSoftDeferFirstMesh(*it))
           {
-            HoldSoftDeferFirstMesh(*it);
+            ++it;
+            continue;
           }
           it = Dirty.RemoveAt(it);
           ++LastMeshDirtyPruneN;
@@ -12051,9 +12128,10 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
             ++it;
             continue;
           }
-          if (!has_drawable)
+          if (!has_drawable && !HoldSoftDeferFirstMesh(*it))
           {
-            HoldSoftDeferFirstMesh(*it);
+            ++it;
+            continue;
           }
           it = Dirty.RemoveAt(it);
           ++LastMeshDirtyPruneN;
@@ -12918,17 +12996,14 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
             ++LastMeshDirtyScheduleSkipSoftDeferN;
             return std::next(it);
           }
-          if (!has_drawable)
-          {
-            HoldSoftDeferFirstMesh(*it);
-          }
+          const bool held = has_drawable || HoldSoftDeferFirstMesh(*it);
           ++LastMeshDirtyScheduleSkipN;
           ++LastMeshDirtyScheduleSkipSoftDeferN;
           // Outer SoftDefer: leave coord in Dirty (std::next) so revisit can
           // rotate after near-ring drains — do not RemoveAt-steal FM slots.
           // Phase 5.7R7.1: R7 RemoveAt beyond NearFov starved FM (manual
           // 153045 SoftDefer stuck / holes_frac↑) — restore leave-in.
-          if (!has_drawable && horiz > kVisualStageNearFovHoriz)
+          if (!held || (!has_drawable && horiz > kVisualStageNearFovHoriz))
           {
             return std::next(it);
           }
@@ -14071,9 +14146,10 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
             ++it;
             continue;
           }
-          if (!has_drawable)
+          if (!has_drawable && !HoldSoftDeferFirstMesh(*it))
           {
-            HoldSoftDeferFirstMesh(*it);
+            ++it;
+            continue;
           }
           ++LastMeshDirtyScheduleSkipSoftDeferN;
           it = Dirty.RemoveAt(it);
@@ -15554,9 +15630,14 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
       }
       else
       {
-        NoteSoftDeferEmptyPublishAvoided(chunkCoord);
-        GreedyCache.try_emplace(chunkCoord);
-        HoldSoftDeferFirstMesh(chunkCoord);
+        const auto [placeholder, inserted] = GreedyCache.try_emplace(chunkCoord);
+        if (!TryHoldSoftDeferEmptyResult(chunkCoord))
+        {
+          if (inserted)
+            GreedyCache.erase(placeholder);
+          LastApplyWasRetainedPrior_ = true;
+          return;
+        }
         if (IsPendingGpuApply(chunkCoord) &&
             ShouldPreferKickPendingGpuAfterLitKeep(
                 had_lit_mesh && had_gpu_drawable, /*new_mesh_fully_dark=*/true))

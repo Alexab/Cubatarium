@@ -758,7 +758,7 @@ public:
     return DeferMeshUntilLit && DeferMeshUntilLit(chunk_coord);
   }
   /// Era50: enter void-edge terminal placeholder (Hide⇒Ticket).
-  void HoldSoftDeferFirstMesh(glm::ivec3 chunk_coord);
+  bool HoldSoftDeferFirstMesh(glm::ivec3 chunk_coord);
   /// Era51: latch SoftDefer so MarkDirty under enter gate cannot wipe it.
   void HoldEnterTerminal(glm::ivec3 chunk_coord);
   bool IsEnterTerminalHeld(glm::ivec3 chunk_coord) const
@@ -1994,6 +1994,7 @@ private:
   /// Era39: frames since SoftDeferEmptyPublishAvoided (Dirty damp).
   std::unordered_map<glm::ivec3, int, IVec3Hash> SoftDeferEmptyAvoidFrames;
   void NoteSoftDeferEmptyPublishAvoided(glm::ivec3 coord);
+  bool TryHoldSoftDeferEmptyResult(glm::ivec3 coord);
   void MaybeMarkDirtyAfterSoftDeferEmptyAvoid(glm::ivec3 coord,
                                              bool consuming_dirty = false);
   void AgeSoftDeferEmptyAvoidFrames();
@@ -2100,9 +2101,11 @@ private:
   std::function<void(glm::ivec3)> OnMeshDependencyAppliedFn_;
   /// SoftDefer dropped !Drawable FirstMesh outside focus — requeue when
   /// MayMesh / focus admits (rim plan B4; avoid forever-RemoveAt).
+  static constexpr size_t kSoftDeferHeldCapacity = 384;
   std::unordered_set<glm::ivec3, IVec3Hash> SoftDeferHeld;
   /// R4.3: frames each SoftDeferHeld coord has remained Held (ticket-only).
   std::unordered_map<glm::ivec3, int, IVec3Hash> SoftDeferHeldAge;
+  bool TryReleaseSoftDeferToDirty(glm::ivec3 coord);
   void RequeueSoftDeferHeld();
   /// GPU pool incremental upload: chunks mutated since last Consume.
   mutable std::unordered_set<glm::ivec3, IVec3Hash> GeometryDirtyChunks;

@@ -2660,6 +2660,10 @@ add_test(NAME mesh_enter_rejected_cpu_repair_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --enter-cpu-repair)
 set_tests_properties(mesh_enter_rejected_cpu_repair_test PROPERTIES
     LABELS "integration;streaming;memory" TIMEOUT 60)
+add_test(NAME mesh_soft_defer_hold_admission_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --soft-defer-hold)
+set_tests_properties(mesh_soft_defer_hold_admission_test PROPERTIES
+    LABELS "integration;streaming;memory" TIMEOUT 60)
 add_test(NAME mesh_cpu_lifecycle_handoff_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --cpu-mesh-handoff)
 set_tests_properties(mesh_cpu_lifecycle_handoff_test PROPERTIES

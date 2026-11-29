@@ -132,6 +132,11 @@ struct MeshBuilderAdmissionTestAccess
 
 struct ChunkMeshCaptureAdmissionTestAccess
 {
+  static void RequeueSoftDefer(UChunkMeshCache &cache)
+  {
+    cache.RequeueSoftDeferHeld();
+  }
+
   static void SeedPublishedLightRepair(UChunkMeshCache &cache, glm::ivec3 coord)
   {
     cache.Dirty.MarkDirtyPriority(coord);
@@ -7817,10 +7822,275 @@ static size_t TestOrphanFirstMeshRepair(
   return counts.attempts;
 }
 
+static size_t TestSoftDeferHoldAdmission(size_t prefix, bool original = false)
+{
+  cutum::UChunkMeshCache cache;
+  const glm::ivec3 coord(12, 0, 0);
+  std::vector<glm::ivec3> notices;
+  int callback_attempts = 0;
+  cache.SetOnSoftDeferHeldFn([&](glm::ivec3 target)
+  {
+    ++callback_attempts;
+    notices.push_back(target);
+  });
+
+  bool threw = false;
+  observation::Counts counts;
+  {
+    observation::Scope allocate(prefix);
+    try
+    {
+      cache.HoldSoftDeferFirstMesh(coord);
+    }
+    catch (const std::bad_alloc &)
+    {
+      threw = true;
+    }
+    counts = observation::Snapshot();
+  }
+  if (original)
+  {
+    Expect(threw && counts.refusals == 1 && callback_attempts == 1 &&
+               cache.IsSoftDeferHeld(coord) && notices.empty(),
+           "original hold exposes membership after the first notice fails");
+    cache.HoldSoftDeferFirstMesh(coord);
+    Expect(callback_attempts == 1 && notices.empty(),
+           "original repeated hold skips the missing notice");
+    std::cout << "soft_defer_hold_original threw=1 held=1 first_mesh_notice=0 retry_notice=0\n";
+    return counts.attempts;
+  }
+  const bool refused = prefix != SIZE_MAX;
+  Expect(!threw && (counts.refusals > 0) == refused &&
+             cache.IsSoftDeferHeld(coord) != refused &&
+             notices.size() == (refused ? 0 : 1) &&
+             cache.GetSoftDeferHeldAge(coord) == 0,
+         "hold membership is published only after its initial notice succeeds");
+  cache.HoldSoftDeferFirstMesh(coord);
+  cache.HoldSoftDeferFirstMesh(coord);
+  Expect(cache.IsSoftDeferHeld(coord) && notices.size() == 1 && notices.front() == coord,
+         "ordinary retry publishes precisely one accepted hold notice");
+  if (!refused)
+    std::cout << "soft_defer_hold prefixes=" << counts.attempts << " peak=" << counts.peak << '\n';
+  return counts.attempts;
+}
+
+static void TestSoftDeferHoldTick(cutum::UBlockRegistry &registry,
+                                const cutum::UBlockDefinitionStorage *definitions,
+                                bool evict)
+{
+  using namespace cutum;
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetLightingConfigurationIdentity(static_cast<uint64_t>(LightingMode::Flat));
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  const glm::ivec3 coord(20, 0, -3);
+  world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(8), kStone);
+  CountingPhysicalMesher mesher;
+  UChunkMeshCache cache;
+  auto settings = MakeFrustumMeshSettings();
+  settings.Lighting = LightingMode::Flat;
+  settings.AsyncMeshing = true;
+  cache.SetRenderSettings(settings);
+  cache.SetMesherBackend(&mesher);
+  cache.SetMeshRebuildFocus(glm::ivec3(0), 4, 1);
+  cache.SetEnterLitQuiesce(true);
+  MeshWorkAdmission paused;
+  paused.enforce_schedule_lanes = true;
+  cache.SetMeshWorkAdmission(paused);
+
+  bool defer_lighting = true;
+  cache.SetDeferMeshUntilLitFn([&](glm::ivec3 target) { return defer_lighting && target == coord; });
+  std::vector<glm::ivec3> notices;
+  bool refuse_notice = true;
+  int refusals = 0;
+  cache.SetOnSoftDeferHeldFn([&](glm::ivec3 target)
+  {
+    if (refuse_notice)
+    {
+      observation::Scope allocate(0);
+      try
+      {
+        // Force the same allocation even after the first delivery grows capacity.
+        notices.reserve(notices.capacity() + 1);
+      }
+      catch (const std::bad_alloc &)
+      {
+        refusals += static_cast<int>(observation::Snapshot().refusals);
+        throw;
+      }
+    }
+    notices.push_back(target);
+  });
+  cache.MarkDirtyPriority(coord);
+  const auto revision = cache.GetChunkMeshRevision(coord);
+  const auto tick = [&] { cache.RebuildDirtyChunksWithStats(world, registry, 0, 0, false, 0); };
+  tick();
+  tick();
+  Expect(refusals >= 2 && cache.IsChunkMeshDirty(coord) && !cache.IsSoftDeferHeld(coord) &&
+             cache.GetChunkMeshRevision(coord) == revision && notices.empty(),
+         "ordinary prune preserves the exact first-mesh request through repeated refusal");
+  refuse_notice = false;
+  tick();
+  Expect(!cache.IsChunkMeshDirty(coord) && cache.IsSoftDeferHeld(coord) && notices.size() == 1,
+         "ordinary prune transfers the request once notification succeeds");
+  refuse_notice = true;
+  const int before_refresh = refusals;
+  tick();
+  Expect(refusals == before_refresh + 1 && cache.IsSoftDeferHeld(coord) &&
+             !cache.IsChunkMeshDirty(coord) && cache.GetSoftDeferHeldAge(coord) == 0,
+         "refused refresh preserves the hold without advancing its age");
+  if (evict)
+  {
+    cache.RemoveChunk(coord);
+    world.GetChunkManager().RemoveChunk(coord);
+    tick();
+    Expect(!cache.IsSoftDeferHeld(coord) && !cache.IsChunkMeshDirty(coord) &&
+               cache.GetSoftDeferHeldAgeMax() == 0 && refusals == before_refresh + 1,
+           "eviction retires the hold and its notification retry");
+    return;
+  }
+  refuse_notice = false;
+  defer_lighting = false;
+  notices.reserve(3);
+  {
+    observation::Scope allocate(0);
+    ChunkMeshCaptureAdmissionTestAccess::RequeueSoftDefer(cache);
+    Expect(observation::Snapshot().refusals == 1,
+           "the reopened light gate reaches the refused Dirty allocation");
+  }
+  Expect(cache.IsSoftDeferHeld(coord) && !cache.IsChunkMeshDirty(coord) &&
+             cache.GetChunkMeshRevision(coord) == revision,
+         "the original hold survives refusal preparing the Dirty admission");
+  tick();
+  Expect(!cache.IsSoftDeferHeld(coord) && cache.IsChunkMeshDirty(coord) && notices.size() == 3,
+         "the normal tick returns the held section to Dirty when lighting opens");
+  UFlatLightingPipeline flat;
+  flat.FillAllLoadedChunks(world);
+  cache.SetEnterLitQuiesce(false);
+  cache.SetMeshRebuildFocus(coord, 4, 2);
+  cache.SetMeshWorkAdmission({});
+  const auto recovered_revision = cache.GetChunkMeshRevision(coord);
+  const auto *chunk = world.GetChunkManager().GetChunk(coord);
+  const auto epoch = cache.GetCaptureStore().WorldEpoch();
+  auto &demand = cache.GetRenderDemandStore();
+  demand.NoteDemand(coord, recovered_revision, chunk->GetLightFieldRevision(), 0, 1.0,
+                    epoch, chunk->GetIncarnation());
+  demand.NoteLightCalculationSettled(coord, epoch, chunk->GetIncarnation(),
+                                     chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
+  Expect(ChunkMeshCaptureAdmissionTestAccess::CaptureForSchedule(cache, world, coord, recovered_revision)
+             .has_value() &&
+             cache.RebuildDirtyChunksWithStats(world, registry, 0, 8, false, 0).Scheduled == 1 &&
+             cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)),
+         "the restored request schedules one real first mesh");
+  cache.DrainAsyncMeshResults(world, registry, 8);
+  Expect(cache.HasDrawableGreedyMesh(coord) && cache.GetPublishCount(coord) == 1 &&
+             mesher.builds == 1,
+         "the original retained request delivers a drawable after lighting settles");
+  std::cout << "soft_defer_hold_tick refusals=" << refusals << " delivered=" << notices.size() << '\n';
+}
+
+static void TestSoftDeferHoldCapacity()
+{
+  cutum::UChunkMeshCache cache;
+  int notices = 0;
+  cache.SetOnSoftDeferHeldFn([&](glm::ivec3) { ++notices; });
+  for (int x = 0; x < 384; ++x)
+    Expect(cache.HoldSoftDeferFirstMesh({x, 0, 0}), "hold admission succeeds below capacity");
+  const glm::ivec3 next(384, 0, 0);
+  Expect(!cache.HoldSoftDeferFirstMesh(next) && cache.GetSoftDeferHeldCount() == 384 &&
+             !cache.IsSoftDeferHeld(next) && notices == 384,
+         "full hold queue refuses the new owner without dropping or notifying an existing owner");
+  cache.RemoveChunk({0, 0, 0});
+  Expect(cache.HoldSoftDeferFirstMesh(next) && cache.IsSoftDeferHeld(next) &&
+             cache.GetSoftDeferHeldCount() == 384 && notices == 385,
+         "eviction frees one place for the previously refused hold");
+  std::cout << "soft_defer_hold_capacity=384 next_after_eviction=1\n";
+}
+
+enum class SoftDeferResultProbe { None, Retry, Evict, Capacity };
+
+static void TestSoftDeferReturnedResult(cutum::UBlockWorld &world,
+                                      cutum::UBlockRegistry &registry,
+                                      cutum::UChunkMeshCache &cache,
+                                      glm::ivec3 coord, SoftDeferResultProbe probe)
+{
+  using cutum::ChunkMeshCaptureAdmissionTestAccess;
+  bool refuse = true;
+  int refusals = 0;
+  std::vector<glm::ivec3> notices;
+  cache.SetDeferMeshUntilLitFn([&](glm::ivec3 target) { return target == coord; });
+  cache.SetOnSoftDeferHeldFn([&](glm::ivec3 target)
+  {
+    if (target != coord)
+      return;
+    if (refuse)
+    {
+      observation::Scope allocate(0);
+      try
+      {
+        notices.push_back(target);
+      }
+      catch (const std::bad_alloc &)
+      {
+        refusals += static_cast<int>(observation::Snapshot().refusals);
+        throw;
+      }
+      return;
+    }
+    notices.push_back(target);
+  });
+  const auto revision = cache.GetChunkMeshRevision(coord);
+  const auto drain = [&] { cache.DrainAsyncMeshResults(world, registry, 8); };
+  if (probe == SoftDeferResultProbe::Capacity)
+  {
+    for (int x = 1; x <= 384; ++x)
+      Expect(cache.HoldSoftDeferFirstMesh(coord + glm::ivec3(x, 0, 0)),
+             "populate the hold set before draining an independent result");
+    drain();
+    Expect(ChunkMeshCaptureAdmissionTestAccess::ReturnedCpuBatchSize(cache) == 0 &&
+               !cache.HasInflightMeshBuild(coord) &&
+               !cache.IsSoftDeferHeld(coord) && cache.IsChunkMeshDirty(coord) &&
+               cache.GetSoftDeferHeldCount() == 384 && cache.HasDrawableGreedyMesh(coord) &&
+               cache.GetPublishCount(coord) == 1 && notices.empty() && refusals == 0,
+           "full hold admission passes the ready result back to Dirty and unblocks delivery");
+    std::cout << "soft_defer_returned_capacity dirty=1 held=384\n";
+    return;
+  }
+  drain();
+  drain();
+  Expect(refusals == 2 && ChunkMeshCaptureAdmissionTestAccess::ReturnedCpuBatchSize(cache) == 1 &&
+             ChunkMeshCaptureAdmissionTestAccess::TracksSource(cache, coord, revision) &&
+             !cache.IsChunkMeshDirty(coord) &&
+             !cache.IsSoftDeferHeld(coord) && cache.GetChunkMeshRevision(coord) == revision &&
+             cache.HasDrawableGreedyMesh(coord) && cache.GetPublishCount(coord) == 1,
+         "the rejected empty completion keeps its active identity and drawable predecessor");
+  if (probe == SoftDeferResultProbe::Evict)
+  {
+    cache.RemoveChunk(coord);
+    world.GetChunkManager().RemoveChunk(coord);
+    drain();
+    Expect(ChunkMeshCaptureAdmissionTestAccess::ReturnedCpuBatchSize(cache) == 0 &&
+               !cache.HasInflightMeshBuild(coord) &&
+               !cache.IsSoftDeferHeld(coord) && notices.empty() && refusals == 2,
+           "unload retires the refused ready result without delivering its notice");
+    return;
+  }
+  refuse = false;
+  drain();
+  Expect(ChunkMeshCaptureAdmissionTestAccess::ReturnedCpuBatchSize(cache) == 0 &&
+             !cache.HasInflightMeshBuild(coord) &&
+             !cache.IsSoftDeferHeld(coord) && cache.IsChunkMeshDirty(coord) &&
+             cache.HasDrawableGreedyMesh(coord) &&
+             cache.GetPublishCount(coord) == 1 && notices.size() == 1,
+         "successful notice and underfeet admission transfer the result to Dirty with the prior draw");
+  std::cout << "soft_defer_returned_result refusals=" << refusals << " delivered=" << notices.size() << '\n';
+}
+
 static size_t TestEnterRejectedCpuMeshRepair(
     cutum::UBlockRegistry &registry,
     const cutum::UBlockDefinitionStorage *definitions, size_t prefix,
-    bool original, bool with_follow_up, bool evict = false)
+    bool original, bool with_follow_up, bool evict = false,
+    SoftDeferResultProbe soft_defer = SoftDeferResultProbe::None)
 {
   using namespace cutum;
   UBlockWorld world;
@@ -7872,6 +8142,12 @@ static size_t TestEnterRejectedCpuMeshRepair(
   world.SetBlock(voxel, BLOCK_AIR);
   cache.MarkDirtyPriority(coord);
   schedule();
+  if (soft_defer != SoftDeferResultProbe::None)
+  {
+    TestSoftDeferReturnedResult(world, registry, cache, coord, soft_defer);
+    Expect(mesher.builds == 2, "the retained async result needs no replacement build");
+    return 0;
+  }
   MeshWorkAdmission paused_schedule;
   paused_schedule.enforce_schedule_lanes = true;
   paused_schedule.max_schedule = 0;
@@ -12840,6 +13116,27 @@ int main(int argc, char **argv)
   if (argc == 2 && std::string_view(argv[1]) == "--enter-cpu-repair-baseline")
   {
     TestEnterRejectedCpuMeshRepair(registry, definitions.get(), 0, true, true);
+    return 0;
+  }
+  if (argc == 2 && std::string_view(argv[1]) == "--soft-defer-hold-baseline")
+  {
+    // The final allocation is the ordinary first-mesh notice.
+    const auto prefixes = TestSoftDeferHoldAdmission(SIZE_MAX);
+    Expect(prefixes > 0, "soft-defer baseline reaches the notice allocation");
+    TestSoftDeferHoldAdmission(prefixes - 1, true);
+    return 0;
+  }
+  if (argc == 2 && std::string_view(argv[1]) == "--soft-defer-hold")
+  {
+    const auto prefixes = TestSoftDeferHoldAdmission(SIZE_MAX);
+    for (size_t n = 0; n < prefixes; ++n)
+      TestSoftDeferHoldAdmission(n);
+    TestSoftDeferHoldTick(registry, definitions.get(), false);
+    TestSoftDeferHoldTick(registry, definitions.get(), true);
+    TestSoftDeferHoldCapacity();
+    for (const auto probe : {SoftDeferResultProbe::Retry, SoftDeferResultProbe::Evict,
+                             SoftDeferResultProbe::Capacity})
+      TestEnterRejectedCpuMeshRepair(registry, definitions.get(), SIZE_MAX, false, false, false, probe);
     return 0;
   }
   if (argc == 2 && std::string_view(argv[1]) == "--enter-cpu-repair")

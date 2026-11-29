@@ -2,10 +2,12 @@
 #include "World/Streaming/ColumnFlowExecutor.h"
 #include "World/Streaming/ColumnRenderablePolicy.h"
 #include "World/Streaming/ColumnRecord.h"
+#include "Test/OrdinaryNewObservation.h"
 
 #include <cstdint>
 #include <cstdlib>
 #include <iostream>
+#include <string_view>
 #include <unordered_map>
 
 namespace
@@ -22,14 +24,80 @@ void Expect(bool cond, const char *msg)
   }
 }
 
+void TestTicketAdmission(bool original)
+{
+  using namespace cutum;
+  const ColumnWorkItem first{{17, -4}, ColumnWorkKind::FirstMesh, 10, false, 2};
+  const ColumnWorkItem replacement{{17, -4}, ColumnWorkKind::FirstMesh, 20, false, 3};
+  for (const size_t prefix : {size_t{0}, size_t{1}})
+  {
+    if (original && prefix == 0)
+      continue;
+    UColumnFlowScheduler scheduler;
+    const auto empty_bytes = scheduler.GetAllocationSnapshot().live_bytes;
+    bool threw = false;
+    observation::Counts counts;
+    {
+      observation::Scope allocate(prefix);
+      try
+      {
+        scheduler.Enqueue(first);
+      }
+      catch (const std::bad_alloc &)
+      {
+        threw = true;
+      }
+      counts = observation::Snapshot();
+    }
+    Expect(threw && counts.refusals == 1, "controlled admission refuses one allocation");
+    if (original && prefix == 1)
+    {
+      ColumnWorkItem drained;
+      Expect(scheduler.LiveCount() == 1 && scheduler.HeapCount() == 0 &&
+                 scheduler.Contains(first.column, first.kind) &&
+                 scheduler.Enqueue(first) && !scheduler.DrainOne(drained),
+             "original queue acknowledges an unexecutable ticket after allocation refusal");
+      std::cout << "column_first_mesh_original live=1 ordered=0 retry_accepted=1 drained=0\n";
+      return;
+    }
+    Expect(scheduler.LiveCount() == 0 && scheduler.HeapCount() == 0 &&
+               scheduler.GetAllocationSnapshot().live_bytes == empty_bytes,
+           "refusal rolls back fresh live and ordered entries");
+    Expect(scheduler.Enqueue(first), "ordinary retry admits a complete ticket");
+    ColumnWorkItem accepted;
+    Expect(scheduler.GetLiveTicket(first.column, accepted) && accepted.generation == 1,
+           "refusal leaves the first executable generation available");
+    const auto live_bytes = scheduler.GetAllocationSnapshot().live_bytes;
+    {
+      observation::Scope allocate(0);
+      Expect(scheduler.Enqueue(replacement) && observation::Snapshot().attempts == 0,
+             "same-column replacement reuses its two admitted nodes");
+    }
+    ColumnWorkItem drained;
+    Expect(scheduler.LiveCount() == 1 && scheduler.HeapCount() == 1 &&
+               scheduler.GetAllocationSnapshot().live_bytes == live_bytes &&
+               scheduler.DrainOne(drained) && drained.generation == 2 &&
+               drained.cy == kColumnWorkWholeColumnCy && drained.priority == 20 &&
+               !scheduler.DrainOne(drained),
+           "one executable ticket delivers the widened scope after retry and replacement");
+  }
+  std::cout << "column_first_mesh prefixes=2 replacement_allocations=0\n";
+}
+
 } // namespace
 
-int main()
+int main(int argc, char **argv)
 {
   using cutum::ColumnWorkItem;
   using cutum::ColumnWorkKind;
   using cutum::UColumnFlowScheduler;
 
+  if (argc == 2 && std::string_view(argv[1]) == "--admission-baseline")
+  {
+    TestTicketAdmission(true);
+    return gFails != 0;
+  }
+  TestTicketAdmission(false);
   UColumnFlowScheduler s;
   {
     UColumnFlowScheduler bounded;
