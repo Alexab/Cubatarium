@@ -140,6 +140,12 @@
     },
     "byte_exact_zero_variant_sha256": "1fba0690d6e2329d35632822b9c7c8807df19b9cfba0c5236359cfb789ce774a",
     "native_leg": "UNTESTED",
-    "runtime_only_lease_hook": "MISSING"
+    "runtime_only_lease_hook": "IMPLEMENTED",
+    "native_launcher": "tools/engine_zero_blocklight_native_control.py",
+    "phases": [
+      "baseline",
+      "zero",
+      "restored"
+    ]
   }
 }

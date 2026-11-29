@@ -9,6 +9,7 @@ import subprocess
 from engine_hidden_face_native_control import PHASES, SHADER, patched_shader, references
 from engine_s6_historical_light_controls import ZERO_PHASES
 from engine_s6_negative_archive import BUILD, load_json
+from engine_zero_blocklight_native_control import PHASES as ZERO_NATIVE_PHASES, TRACE_ENV as ZERO_ENVIRONMENT, zero_shader
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,10 +38,6 @@ ZERO_ROUTES = (
 )
 ZERO_COMMAND = ["--world", WORLD, "--fixture-scene", "dry-rgb-negative-cave",
                 "--render-distance", "3", "--sprint", "--fly-seconds", "300", "--process-timeout", "900"]
-ZERO_ENVIRONMENT = {"CUBA_SURFACE_LIGHT_DIAGNOSTICS": "1", "CUBA_TRACE_CHUNK": "1,-3,3",
-                    "CUBA_TRACE_CHUNK_LIGHT_PROOF": "0"}
-AFTER_FETCH = b"    float daySky = clamp(uEnvDayFactor * uEnvSkyLightScale, 0.0, 1.0);"
-ZERO_WRITE = b"    block01 = 0.0; // CUBA_RGB_REFERENCE_ZERO_BLOCKLIGHT_CONTROL\n"
 BASELINE_STABLE = [
     SHADER, "tools/engine_smoke_run.py", "tools/engine_build_provenance.py",
     "tools/release_build_with_provenance.py", "tools/engine_fixture_reference.py",
@@ -56,15 +53,6 @@ def digest(raw):
 def git_bytes(commit, path):
     return subprocess.check_output(["git", "cat-file", "--filters", f"--path={path}", f"{commit}:{path}"],
                                    cwd=ROOT)
-
-
-def zero_shader(ordinary):
-    fetch = b"block01 = float((physicalLight >> 4u) & 15u) / 15.0;"
-    if (ordinary.count(AFTER_FETCH) != 1 or ordinary.count(fetch) != 1 or
-            ordinary.index(fetch) >= ordinary.index(AFTER_FETCH) or
-            b"CUBA_RGB_REFERENCE_ZERO_BLOCKLIGHT_CONTROL" in ordinary):
-        raise ValueError("the exact historical after-fetch shader site is unavailable")
-    return ordinary.replace(AFTER_FETCH, ZERO_WRITE + AFTER_FETCH, 1)
 
 
 def hidden_inputs(primary, ordinary):
@@ -123,7 +111,8 @@ def zero_inputs(primary, ordinary):
                 archived_launcher_sha256=ZERO_HISTORICAL_SCRIPTS, archived_runs=runs,
                 command_options=ZERO_COMMAND, route=route_fields, trace_environment=ZERO_ENVIRONMENT,
                 byte_exact_zero_variant_sha256=receipt["control_shader_sha256"],
-                native_leg="UNTESTED", runtime_only_lease_hook="MISSING")
+                native_leg="UNTESTED", runtime_only_lease_hook="IMPLEMENTED",
+                native_launcher="tools/engine_zero_blocklight_native_control.py", phases=ZERO_NATIVE_PHASES)
 
 
 def preflight():

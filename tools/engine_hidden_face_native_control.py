@@ -1,20 +1,17 @@
 """Run one reversible opaque-face omission on an isolated Desktop Release."""
 
 import argparse
-from contextlib import contextmanager
-from hashlib import sha256
 import json
 import math
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 
 from engine_build_provenance import file_hash
 from engine_fixture_reference import evaluate, near_cave_surface
 from engine_hidden_face_depth_control import ARCHIVE, BUILD, DEPTH, FILES, TRACE
 from engine_s6_negative_archive import load_json, scratch_build
+from engine_s6_shader_overlay import SHADER, digest, runtime_shader_overlay, write_json
 
 ROOT = Path(__file__).resolve().parents[1]
-SHADER = "shaders/fshader_greedy.glsl"
 SCENE = "dry-rgb-air-border"
 WORLD = "World_261"
 PHASES = ("baseline", "omission", "restored")
@@ -37,10 +34,6 @@ DISCARD = b"""    // S6.03 one authored opaque voxel top in the stationary cave.
 """
 
 
-def digest(payload):
-    return sha256(payload).hexdigest()
-
-
 def patched_shader(original):
     newline = b"\r\n" if b"\r\n" in original else b"\n"
     marker = MAIN.replace(b"\n", newline)
@@ -51,52 +44,12 @@ def patched_shader(original):
     return original.replace(marker, marker + insertion, 1)
 
 
-def write_json(path, value):
-    path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
-
-
-def replace_bytes(path, payload):
-    with NamedTemporaryFile(dir=path.parent, prefix=".s6-03-", delete=False) as temp:
-        temp.write(payload)
-        pending = Path(temp.name)
-    try:
-        pending.replace(path)
-    finally:
-        pending.unlink(missing_ok=True)
-
-
-@contextmanager
 def shader_overlay(root, runtime, artifacts, phase):
-    """Use the smoke runner's exclusive runtime lease, including during rollback."""
-    path = runtime / SHADER
-    if phase not in PHASES or path.resolve() != root / "bin" / SHADER:
-        raise ValueError("expected a named control phase and an ordinary isolated shader file")
-    source = (root / SHADER).read_bytes()
-    original = path.read_bytes()
-    if original != source:
-        raise ValueError("runtime fragment shader differs from the tracked shader")
-    active = patched_shader(source) if phase == "omission" else source
-    if phase == "omission":
-        (artifacts / "fshader_greedy.original.glsl").write_bytes(original)
-        (artifacts / "fshader_greedy.omitted-face.glsl").write_bytes(active)
-        replace_bytes(path, active)
-    try:
-        if path.read_bytes() != active:
-            raise ValueError("the phase shader was not installed")
-        yield
-    finally:
-        try:
-            active_after = digest(path.read_bytes())
-        finally:
-            if phase == "omission":
-                replace_bytes(path, original)
-        restored = digest(path.read_bytes())
-        write_json(artifacts / "hidden-face-shader.json", dict(
-            phase=phase, source=digest(source), installed=digest(active),
-            before_rollback=active_after, restored=restored,
-            tracked_after=digest((root / SHADER).read_bytes())))
-        if active_after != digest(active) or restored != digest(original):
-            raise ValueError("runtime shader identity or byte-exact rollback failed")
+    if phase not in PHASES:
+        raise ValueError("expected a named hidden-face control phase")
+    select = patched_shader if phase == "omission" else lambda ordinary: ordinary
+    return runtime_shader_overlay(root, runtime, artifacts, phase, select,
+                                  "hidden-face-shader.json", "fshader_greedy.omitted-face.glsl")
 
 
 def geometry_inputs(fixture):
