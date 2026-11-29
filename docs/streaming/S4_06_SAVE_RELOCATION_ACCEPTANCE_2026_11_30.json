@@ -1,0 +1,127 @@
+{
+  "schema": "s4.06.save-relocation-acceptance.v1",
+  "date": "2026-11-30",
+  "status": "PASS",
+  "package_candidate": "COMPLETE",
+  "contract_steps": [16, 17, 18, 19],
+  "release_git_sha": "26eac95f62f98a55768a0d42d23f8652b57b927f",
+  "declared_source_sha256": "a9acc6b93e166a947254ccc15c6d2668e522ebfe520d709dffeaadea28761806",
+  "implementation_checkpoints": {
+    "save_retry_owner": "8c4c1362a74b752710077edf7d52b78217468255",
+    "transaction_and_locator": "bd26295b7c00182c85da999e2bc9cf93e4c2eaca",
+    "folder_choice_and_verified_overlay": "9d087d0d3b66ec7e4ec52ae133116030887596c7",
+    "world_settings_retry": "e357508e1a9beb0ec365ad4d29761cb2f010dc30",
+    "relocation_retry_owner": "8f826dbe83922e0ea644ef54c7d4d67b3a0b865e"
+  },
+  "checks": {
+    "16_transient_recovery": {
+      "status": "PASS",
+      "native_assertions": {
+        "transient_shutdown_wait_retained": true,
+        "transient_foreground_save": {"same_runner": true, "completions": 1, "cold_reload_committed": true},
+        "autosave_timer_expired": true,
+        "transient_autosave": {
+          "error_category": "generic", "error_value": 13, "capture_attempts": 2, "silent_retry_committed": true
+        },
+        "transient_metadata_save": {
+          "silent_retry": true, "view_committed": true, "latest_throw_allowed": 9, "overlapping_save": true
+        }
+      },
+      "controls": "Actual temporary-file path refusal, neutral progress in the retained foreground and shutdown requests, and no recovery screen during autosave or settings retry. Explicit time points drive the 180-second timer and 250-millisecond retry boundaries. Cold reads verify current values. Main-thread cooperative metadata serialization reads the current world at its write, so it covers the latest settings admitted before that call."
+    },
+    "17_fatal_recovery": {
+      "status": "PASS",
+      "native_assertions": {
+        "fatal_save_menu": "PASS",
+        "fatal_autosave": {"fault_count": 1, "dirty_edit_retained": true, "committed_predecessor_retained": true},
+        "progress_storage_fatal": {"status": "PASS", "widgets": 9, "callback_present": [true, true, true]}
+      },
+      "controls": "One injected typed no_space_on_device at terrain capture reaches the real timed autosave owner. Gameplay yields to the existing menu. Native input finds the recovery actions, and the same live world, active source folder and dirty edit survive the failure."
+    },
+    "18_staged_world_relocation": {
+      "status": "PASS",
+      "native_assertions": {
+        "relocation_late_locator_retry": {
+          "silent_retry": true, "same_runner": true, "prepared_copy_retained": true, "ack_after_locator": true
+        },
+        "relocation_cold_reopen": {
+          "durable_locator": true, "original_predecessor": true, "live_overlay": true,
+          "nonresident_binary": true, "nonresident_json": true, "unknown_file_preserved": true,
+          "metadata_and_ownership_verified": true
+        }
+      },
+      "controls": "Mouse input schedules the real folder operation. Copying fences old path I/O and uses a fresh sibling staging directory. Copied regular-file bytes are checked, and current terrain and section-light output is read back from staging. A fresh name is published exclusively. A temporary failure writing the locator keeps the verified destination provisional and the source active. The prepared copy, request and dirty edit survive until the same operation durably commits the locator, changes both live paths and acknowledges the current write stamps.",
+      "fixture_files": {
+        "retained_nonresident_binary": {
+          "relative_path": "chunks/3_-4_0.cchunk",
+          "source_and_destination_sha256": "d178e737affc2541082a3e39c57926effce76ae9573e9809f75da865fb57d8ff"
+        },
+        "retained_nonresident_json": {
+          "relative_path": "chunks/5_-4_0.json",
+          "source_and_destination_sha256": "0ed07b91636f91f2ebe48c8b7ba10ea521bf3c349ad095e6cad1d44476e94110"
+        },
+        "resident_binary_predecessor_sha256": "0e3da59468f7d3035958d468e73e06ba1e3883af68eda2381aee639b0fbfb6bb",
+        "resident_json_overlay_sha256": "ab0ca0f099fa24a581fd4f51421e42c87a9d971691c2dcfa1d986eed158a3741"
+      }
+    },
+    "19_cancellation_failure_and_cold_reopen": {
+      "status": "PASS",
+      "native_assertions": {"relocation_cancelled": true, "relocation_destination_collision": true},
+      "cpu_controls": [
+        "Discarding a partial private copy retires its owned staging tree and leaves source bytes intact.",
+        "Exclusive publication fails when another directory appears during staging and preserves its sentinel.",
+        "A terminal caller-managed locator write failure after publication rolls back the owned copy and retains the previously durable source locator."
+      ],
+      "cold_reopen": "The native fixture clears the Core active path and invokes ordinary load preparation, which resolves the existing locator from disk. Fresh terrain storage reloads the source predecessor and the relocated current resident and nonresident slices. The copied binary predecessor of the changed resident slice is removed from staging so normal format selection opens the verified current JSON overlay."
+    }
+  },
+  "allocated_state": {
+    "retry_ownership": "One existing foreground request and one autosave request. One timestamp per retry owner and one timestamp in existing WorldPersistence for deferred settings. No retry payload copy.",
+    "relocation": "One filesystem transaction per foreground operation, four path owners, two directory identities and one recursive traversal. The runner accounts for path backing and the existing pinned filesystem traversal bound. File copy verification uses fixed stack buffers and no whole-world payload in memory.",
+    "ui": "The third recovery button is created on the failure screen. Actual native source census reports 9 widgets and 1616 requested bytes. The focused application storage test verifies the chooser's typed deferred action and live-byte equality."
+  },
+  "native_scope": {
+    "fixture_world": "World_261",
+    "temporary_world_copy": "EngineSmoke_5d4cd26d457c472c9d2de7e5786c2946",
+    "isolated_save_ui_fixture": "World_901",
+    "runtime_exit_code": 0,
+    "startup": "PASS",
+    "save_error_ui": "PASS",
+    "normal_shutdown": "PASS",
+    "aggregate": "UNTESTED"
+  },
+  "limits": [
+    "The native chooser test supplies a selected path or cancellation at the OS dialog return boundary. It exercises actual mouse input, app actions, writes and the production load resolver.",
+    "The fatal no-space fault is typed injection, with actual IO refusal separately exercised using owned temporary path blockers. This receipt does not establish behavior under physical volume exhaustion or a forced power loss.",
+    "The current native scope performs startup and the scoped terrain flow control. It does not cover route, rendering or matched performance."
+  ],
+  "artifacts": {
+    "native_base": "build/desktop-msvc/s4-save-relocation",
+    "native_sha256": {
+      "desktop-release-build.log": "f7ddfeeb8addc86bc89cb7ae599a14b9b29ba0b5e0a953a4d1561bfdab1a4967",
+      "desktop-release-provenance.json": "493e26080bdf91e02f4211d20b722fd71e593f44c110c12a8044a6776d4b90c4",
+      "verified-Cubatarium.exe": "ce48202bed0b7226d9895d8568275343ae60aed88bbb47107903de940e1ce784",
+      "native-run.log": "98c9c9751401ecd92f4f99a059d75f7f94f4997f06536e90f0bea04e978f576b",
+      "native-current/smoke-verdict.json": "40213cfd580fab1446b8a31a80c5e91e44de5ea64f8fa36a03b567423af2e9ec",
+      "native-current/flight_sim_report.json": "96ae706df79e9a7ecd96e514f4ae008432297dd41e1a321ba10ebeedbf9e7449",
+      "native-current/desktop-normal-shutdown.json": "39b245a8bee411ec32e9738adef8dbb9a74e1ff4ff55a513690d4510f8ea32db",
+      "native-current/terrain-save-probe/report.json": "5d97ca08299dd5138ab603c82a6885984f0082e916800bf8790d5ec2f2bacea1",
+      "native-current/terrain-save-probe/save-error-ui/report.json": "854f560d0c7d09ba65ccac86815fd674f22f96a37cff0e4c861ee40cf254bb98",
+      "native-current/terrain-save-probe/save-error-ui/disk-full-menu-1280.png": "9a20104c237324659341e68f438992817ea48700bed1b5992cc0a367943ee527",
+      "native-current/terrain-save-probe/save-error-ui/disk-full-menu-640.png": "2a07eb09d1e3f1d12366d5c0d4d569a8cb064e00e50360ee1b761de1a95eefcc",
+      "native-current/terrain-save-probe/save-error-ui/fixture-config.json.world-locations/World_901.json": "2f9cfb1c52aa3ca1ad7e09787389006fde6eef4c476b8c7dc55201a1ca78be14",
+      "native-current/terrain-save-probe/save-error-ui/fixture-worlds/World_901/world_data.json": "f4af908927b89e809dfe6b97703ed1fd84beb10b9959b34d2d045a674561ae2a",
+      "native-current/terrain-save-probe/save-error-ui/chosen-save-folder/World_901/world_data.json": "f4af908927b89e809dfe6b97703ed1fd84beb10b9959b34d2d045a674561ae2a"
+    },
+    "cpu_base": "build/desktop-msvc/s4-face-batch-storage",
+    "cpu_sha256": {
+      "combined-lifecycle-release-build-r2.log": "befebe2685b373ae3322fce640b1509f1ff9725e33ec526e326c736d167f975c",
+      "combined-lifecycle-ctest.log": "5c0f9546a2c54c3854f30728d6e22f22fc59ac11edab308e9baf88a69d11972e",
+      "combined-lifecycle-last-test.log": "f2de2fbd54d580478f51e4bf9ca400733dac4154b13c2d09ddddf5afc86ecb7e",
+      "application-storage-repeatable-build.log": "fb17115076f17a0cf9caebf1b1bf30d728d2d043345dbfd1eb1e65dd14689a92",
+      "application-storage-ctest-r4.log": "bd9e081982b8e6cf4e18781fa7fc3c2b6fe1747ca64913fdf9e122d339791b49",
+      "application-storage-last-test-r4.log": "8edbe02b175fc94fca5d850ec67350c4f30dfed331376c7791ac3ed67b3c65f0"
+    },
+    "cpu_scope": "The combined history records the passing filesystem controls and an environment failure in the application storage test. The repeatable build and standalone r4 logs resolve that failure and record a passing application storage test."
+  }
+}
