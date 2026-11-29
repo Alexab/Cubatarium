@@ -685,6 +685,10 @@
     "latest_common_release_checkpoint": {
       "path": "PARALLEL_SAVE_PACKED_ITEMS_RELEASE_CHECKPOINT_2026_11_30.json",
       "sha256": "90e27613560775712aadd8680d807e1085ae03846d6477333efea94b040fedfb"
+    },
+    "modern_items_consumer_receipt": {
+      "path": "S5_04_ITEM_FIELD_CONSUMER_2026_11_30.json",
+      "sha256": "950b7df2fddc908adcc87b53c131c9a46f1acfc777f9edd43948d63a24e9c4c8"
     }
   }
 }
