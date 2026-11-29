@@ -1028,6 +1028,10 @@
       "cross_decor": {
         "path": "S5_04_CROSS_DECOR_CONSUMER_2026_11_30.json",
         "sha256": "0763a9d200753d05820a07300401e31759e9945f37ad6f2cac0a7504cf251146"
+      },
+      "packed_kick": {
+        "path": "S4_02_Q03_Q05_PACKED_KICK_STORAGE_2026_11_30.json",
+        "sha256": "1ab47e0adf12763869276471907fdb3519f62cc4257013d1d8df0bab879d4c97"
       }
     },
     "current_package": "S4.02",
@@ -1055,6 +1059,6 @@
       "Initial item field consumer run has no RGB rows: its independent dark-world field sampling precondition failed. Original FAIL is retained; fix the authored local fixture before repeating.",
       "No native full route, visual or matched performance acceptance follows from these startup-only runs."
     ],
-    "next_action": "Continue S4.02 LIMIT-C1.Q03_Q05 packed Kick CPU preparation before readback lease acquisition, actual cold/warm refusal recovery and full-ring no-allocation control; then separate synchronous Finish cleanup and remaining packed/baked/GLES, concurrent/shared owner, C06 and E12 composition. In parallel finish independent S5.04 item consumers without weakening physical/RGB references. Preserve the full original native, visual, backend, performance and memory matrix and final frozen-source S6 controls."
+    "next_action": "Continue S4.02 LIMIT-C1.Q03_Q05 synchronous Finish terminal cleanup: release the exact local readback ticket and tentative staging on false/ordinary allocation refusal; preserve async NotReady same-ticket retry and prior committed draw. Verify three range-allocation prefixes, final-fence timeout, malformed palette and all-eight-lease reuse on actual GL. Then range scratch and remaining packed/baked/GLES, concurrent/shared owner, C06 and E12 composition. Independent S5.04 FP authored projection fix proceeds with unchanged physical/RGB references. Preserve full original native, visual, backend, performance and memory matrix and final frozen-source S6 controls."
   }
 }

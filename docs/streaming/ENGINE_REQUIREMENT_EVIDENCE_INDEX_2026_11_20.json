@@ -4586,13 +4586,23 @@
       },
       "scope": "S4.06 new retry/runner/transaction/cooperative path/UI owner delta joined to prior C05/C06/W15/W22/W52 once. Runner736→784 requested bytes; request shell544→584 embedded; native fatal1616 requested retained bytes. Source+stage-or-provisional+locator is at most3 live transaction directory roles; external histories are separate.",
       "remaining": "Supplied traversal W/D and cleanup phases, cooperative path/list histories, parser and path/stream operation peaks, chooser construction and COM/CRT/OS/E12. Retained snapshots do not establish construction or whole-process peaks."
+    },
+    {
+      "id": "S4.02.LIMIT.Q03_Q05.PACKED_KICK_STORAGE",
+      "status": "SCOPED_ACTUAL_GL_PASS",
+      "certificate": {
+        "path": "S4_02_Q03_Q05_PACKED_KICK_STORAGE_2026_11_30.json",
+        "sha256": "1ab47e0adf12763869276471907fdb3519f62cc4257013d1d8df0bab879d4c97"
+      },
+      "scope": "All throwing CPU preparation precedes lease acquisition;1031 cold+1031 warm refusal prefixes preserve same staging/input and old GPU draw. Eight actual leases fill ring; ninth attempt allocates0. Current retained requested scratch72483 plus measured272462 kick peak equals344945 bytes.",
+      "remaining": "Synchronous Finish failure cleanup, range reconstruction and other packed/baked/GLES scratch, concurrent/shared/C06/E12 and full original matrix remain separate."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "Continue S4.02 LIMIT-C1.Q03_Q05 packed Kick CPU preparation before readback lease acquisition, actual cold/warm refusal recovery and full-ring no-allocation control; then separate synchronous Finish cleanup and remaining packed/baked/GLES, concurrent/shared owner, C06 and E12 composition. In parallel finish independent S5.04 item consumers without weakening physical/RGB references. Preserve the full original native, visual, backend, performance and memory matrix and final frozen-source S6 controls.",
+  "next_action": "Continue S4.02 LIMIT-C1.Q03_Q05 synchronous Finish terminal cleanup: release the exact local readback ticket and tentative staging on false/ordinary allocation refusal; preserve async NotReady same-ticket retry and prior committed draw. Verify three range-allocation prefixes, final-fence timeout, malformed palette and all-eight-lease reuse on actual GL. Then range scratch and remaining packed/baked/GLES, concurrent/shared owner, C06 and E12 composition. Independent S5.04 FP authored projection fix proceeds with unchanged physical/RGB references. Preserve full original native, visual, backend, performance and memory matrix and final frozen-source S6 controls.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -4679,6 +4689,10 @@
       "cross_decor": {
         "path": "S5_04_CROSS_DECOR_CONSUMER_2026_11_30.json",
         "sha256": "0763a9d200753d05820a07300401e31759e9945f37ad6f2cac0a7504cf251146"
+      },
+      "packed_kick": {
+        "path": "S4_02_Q03_Q05_PACKED_KICK_STORAGE_2026_11_30.json",
+        "sha256": "1ab47e0adf12763869276471907fdb3519f62cc4257013d1d8df0bab879d4c97"
       }
     },
     "current_package": "S4.02",
@@ -4706,7 +4720,7 @@
       "Initial item field consumer run has no RGB rows: its independent dark-world field sampling precondition failed. Original FAIL is retained; fix the authored local fixture before repeating.",
       "No native full route, visual or matched performance acceptance follows from these startup-only runs."
     ],
-    "next_action": "Continue S4.02 LIMIT-C1.Q03_Q05 packed Kick CPU preparation before readback lease acquisition, actual cold/warm refusal recovery and full-ring no-allocation control; then separate synchronous Finish cleanup and remaining packed/baked/GLES, concurrent/shared owner, C06 and E12 composition. In parallel finish independent S5.04 item consumers without weakening physical/RGB references. Preserve the full original native, visual, backend, performance and memory matrix and final frozen-source S6 controls."
+    "next_action": "Continue S4.02 LIMIT-C1.Q03_Q05 synchronous Finish terminal cleanup: release the exact local readback ticket and tentative staging on false/ordinary allocation refusal; preserve async NotReady same-ticket retry and prior committed draw. Verify three range-allocation prefixes, final-fence timeout, malformed palette and all-eight-lease reuse on actual GL. Then range scratch and remaining packed/baked/GLES, concurrent/shared owner, C06 and E12 composition. Independent S5.04 FP authored projection fix proceeds with unchanged physical/RGB references. Preserve full original native, visual, backend, performance and memory matrix and final frozen-source S6 controls."
   },
   "prior_next_action_checkpoint": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Передача CPU- и packed-мешей из GeometryAwaitingLight сохраняет исходный результат после четырёх отказов. В управляемом полёте устранён перенос камеры опорой на существо, а ходьба сохраняет его. Принятая задача синхронного CPU-меша сохраняется до готовности результата при отказе выделения памяти. Первичный запрос физического синхронного меша удерживается при отказе до появления записи Dirty. Синхронные baked и legacy сохраняют предыдущую геометрию до полной замены. Служебное уведомление повторяется отдельно после публикации. Переход между baked и физическим захватом сохраняет работу при отказе памяти в обоих направлениях. Устаревшая световая привязка сохраняет заявку при отказе проверки или постановки пересборки. Измерен дополнительный пик выделений при смене политики в четырёх контролируемых сценариях. Отмена светового обновления с сохранением работы и оба пути смены настроек удерживают заявку до появления записи в очереди ремонта света. Передача packed GPU при смене настроек удерживает слоты и резервы до допуска пересборки. Более новая CPU-задача сохраняет владение даже при той же ревизии. Готовые CPU-результаты и записи захвата сохраняются до передачи на пересборку при смене настроек и отмене. Уведомление после установки нового поля света повторяется по существующей заявке. Доставка уведомлений покрытия и готового света после публикации CPU- и packed-мешей переживает отказ. Захват на главном потоке сохраняет заявку и возвращает резерв при отказе. При отказе передачи в CPU-сборщик прежняя задача и исходная заявка сохраняют владельцев. Уведомления границ и заявка на ремонт после публикации сохраняются при отказе выделения памяти. Основной тик сохраняет отложенную заявку до её допуска к Dirty, в том числе после отказа GPU-очереди. При отклонении пустого CPU-меша прежняя геометрия сохраняется. Заявка ждёт открытия светового допуска и переживает отдельный отказ при постановке в очередь. Первый packed-результат без подтверждённого света сохраняет слот, данные и резервы до передачи заявки, в том числе после повторного отказа. Отклонение устаревшего тёмного packed-меша удерживает запрос и подготовленный слот до передачи ремонта. Отказы не увеличивают возраст удержания освещённого предшественника. После истечения удержания освещённый предшественник остаётся видимым, а уведомление о границе и заявка переживают отдельные отказы. Запись ещё действующего удержания проверена при повторном отказе. Успешный повтор учитывает удержание один раз. Первый меш сохраняет заявку при отказе передачи в ожидание света и при возврате в Dirty. Очередь колонки принимает только исполнимую заявку. Допуск, готовность, отмена и выгрузка worker захвата проверены в отдельной Release-фикстуре. В игре режим по умолчанию выключен. LIMIT-C1.Q03_Q05 включает весь пакет доставки в момент чтения GPU, готовые результаты и таблицы пустых ячеек рабочей очереди. Свести подготовку, смену ёмкости и отмену очереди, подготовку GPU-загрузки, legacy mask, baked, packed и GLES пути, поздние стадии генерации и рабочие буферы света. Проверить совместный предел активных и удерживаемых владельцев, память драйвера и процесса по E11/E12. Полный объём S0–S6 сохраняется. Сохраняются исходные критерии полной матрицы S0–S6. Закрыто 23 из 42 пакетов."
 }

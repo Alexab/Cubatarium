@@ -1071,5 +1071,26 @@
       "Optional chooser button construction or refusal peak. The scoped CPU probe verifies the resulting subtree's live allocation sum and actual callback retirement. Its ordinary empty-screen refusal controls do not exercise every insertion refusal of the optional button.",
       "Cold chooser COM object state, CoTaskMem shell path, apartment/loader and Win32 file/copy/directory resources, CRT stream backing and first-use history, native stack commitment, logger/error/runtime and process peaks. S4.06 supplied the chooser result at the OS boundary. Its filesystem controls and retained CPU/GUI snapshots do not measure these peaks."
     ]
+  },
+  "packed_kick_checkpoint_2026_11_30": {
+    "record": {
+      "path": "S4_02_Q03_Q05_PACKED_KICK_STORAGE_2026_11_30.json",
+      "sha256": "1ab47e0adf12763869276471907fdb3519f62cc4257013d1d8df0bab879d4c97"
+    },
+    "status": "SCOPED_ACTUAL_GL_PASS_S4_02_OPEN",
+    "regression": "12/12 related Release packed/light lifecycle tests passed; build/desktop-msvc/s4-packed-kick-storage/related-ctest.log and related-last-test.log",
+    "remaining": "Separate synchronous Finish failure cleanup and remaining original packed/GLES/concurrent/shared/E11/E12 matrix."
+  },
+  "packed_finish_execution_slice_2026_11_30": {
+    "status": "CHECK",
+    "original_requirement": "LIMIT-C1.Q03_Q05 returned GPU result and transient/preparation storage ownership; existing public synchronous API",
+    "source_scope": "RunComputePasses local ticket, ProcessSnapshot tentative staging, one authored real GL fixture; asynchronous polling behavior unchanged",
+    "steps": [
+      "Guard synchronous local fence/readback lease on all returns and ordinary allocation refusal, clear tentative output and release exact staging key.",
+      "Exercise64 emitted faces and three actual range vector allocation prefixes; unchanged prior committed slot and complete slot/ring reuse.",
+      "Exercise final-fence timeout and actual malformed packed palette; distinguish terminal cleanup from async NotReady same-ticket retry.",
+      "Run existing packed/light lifecycle regressions, canonical desktop Release and independent item native on a frozen common source."
+    ],
+    "not_closed_by_this_slice": "Histogram/GLES/other workers/shared cardinality, E11/C06/E12 and whole process/matched native matrix retain existing requirements."
   }
 }
