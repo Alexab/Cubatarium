@@ -1,0 +1,174 @@
+{
+  "schema": "engine-s6-05-ecology-fixture-oracle.v1",
+  "date": "2026-11-29",
+  "status": "RESOLVED_TEST_FIXTURE",
+  "package": "S6.05",
+  "package_status": "OPEN",
+  "full_S0_S6_complete": false,
+  "scope": "One pre-existing ecology integration-test mismatch. The authored content and production generator are unchanged. No renderer/backend/native/performance/full matrix acceptance is claimed.",
+  "source": {
+    "base_commit": "55e17938d1bc939847e4992c31e2aefea78fa893",
+    "test_fix_commit": "3e1343aa11ebcc7eda3e49af0e8f7ae9e1f068a8",
+    "only_changed_compilation_input": "src/Test/WorldGenVegetationPlacementIntegrationTest.cpp",
+    "after_test_source": {
+      "path": "src/Test/WorldGenVegetationPlacementIntegrationTest.cpp",
+      "sha256": "063fa63ae8d2fa2069765ee9ef9a3fb00da73774eb101dbfebf35d4b7f51257e"
+    },
+    "historical_test_source": {
+      "src/Test/WorldGenVegetationPlacementIntegrationTest.cpp": "95f287d70b830dfc2af17f290057750911890e69e117bcb2787af305db46013b"
+    },
+    "unchanged_selected_inputs": [
+      {
+        "path": "content/object_features.json",
+        "sha256": "892abaf086d8dcd1df08ffab76d5150e4fa697587a6666982a64ba7d4d6e3335"
+      },
+      {
+        "path": "src/WorldGen/Features/ObjectFeatureConfig.h",
+        "sha256": "f0461c659ca860c40a4995e2b5066986ce414bd9756a32025799f15c8b240750"
+      },
+      {
+        "path": "src/WorldGen/Features/ObjectFeatureConfig.cpp",
+        "sha256": "6aea98e71ea0d1bc58d39f892fd8942969a782e85ea96146259ea0848762c247"
+      },
+      {
+        "path": "docs/WATER_ENVIRONMENT_AUDIT_2026-11-08_RU.md",
+        "sha256": "8a8a341d069933f13040b7bfbc832c8303e2ff27bd3d8bd4f7911f3c6e649048"
+      }
+    ]
+  },
+  "contract": {
+    "authoritative_change_commit": "191988fa0df36ddf65ac4a80fc3c04deeeafbf43",
+    "original_oracle_commit": "783e26f75610488f3b2d4347a7ed1879452e5c4a",
+    "authored_intent": "W3.1 coral elevation band widened [-48,-4] to [-48,-1] to include the shallow shelf. All three JSON coral rules changed; the old test expectation did not.",
+    "coral_rules": {
+      "mtg_coral_cyan": [
+        -48,
+        -1
+      ],
+      "mtg_coral_brown": [
+        -48,
+        -1
+      ],
+      "mtg_coral_orange": [
+        -48,
+        -1
+      ]
+    },
+    "supporting_document": {
+      "path": "docs/WATER_ENVIRONMENT_AUDIT_2026-11-08_RU.md",
+      "sha256": "8a8a341d069933f13040b7bfbc832c8303e2ff27bd3d8bd4f7911f3c6e649048"
+    },
+    "parser": "ObjectFeatureConfig.cpp ParseEcology maps above_sea_level to SeaLevel, preserving the explicit inclusive minimum and maximum. FeatureEcologyProfile::AllowsElevation compares worldY inclusively with seaLevel+MinElevation and seaLevel+MaxElevation using int64 arithmetic."
+  },
+  "change": "Replace the obsolete cyan-only [-48,-4] test expectation with the authored [-48,-1] for cyan, brown and orange. Check every offset -49..0 at sea levels63 and-17. Retain papyrus, marram, legacy sea-relative and absolute-Y checks. Add an optional --ecology-only entry point; the original full test still runs all existing cases.",
+  "before": {
+    "config": "Release",
+    "command": [
+      "worldgen_vegetation_placement_integration_test.exe"
+    ],
+    "exit_code": 1,
+    "error": "shore and underwater ecology heights are sea-relative",
+    "build": {
+      "path": "build/desktop-msvc/s6-ecology-fixture/before-build.log",
+      "sha256": "cf90838f86a9631dea69779bd880ccaf92de9eea522ead84424d855b53e0e450"
+    },
+    "test": {
+      "path": "build/desktop-msvc/s6-ecology-fixture/before-test.log",
+      "sha256": "bec736b0a549c519a33d92c3694f33957306e7e1a9b030692964d292497fe60f"
+    },
+    "preserved_executable": {
+      "path": "build/desktop-msvc/s6-ecology-fixture/before-worldgen_vegetation_placement_integration_test.exe",
+      "sha256": "38b8f61e357ef60376ed38b9ef621d655228b0620ac1af95abcdaf3200da3659"
+    }
+  },
+  "negative_control": {
+    "command": [
+      "before-worldgen_vegetation_placement_integration_test.exe"
+    ],
+    "expected_exit": 1,
+    "observed_exit": 1,
+    "unchanged_authored_content": true,
+    "replay": {
+      "path": "build/desktop-msvc/s6-ecology-fixture/before-replay.log",
+      "sha256": "bec736b0a549c519a33d92c3694f33957306e7e1a9b030692964d292497fe60f"
+    }
+  },
+  "after": {
+    "config": "Release",
+    "build_target": "worldgen_vegetation_placement_integration_test",
+    "build": {
+      "path": "build/desktop-msvc/s6-ecology-fixture/after-build.log",
+      "sha256": "e986032e3e095fc43eb7bea9ec656cbb9cad7c8e331ec97b9fda2f88035ae8b0"
+    },
+    "focused": {
+      "command": [
+        "worldgen_vegetation_placement_integration_test.exe",
+        "--ecology-only"
+      ],
+      "exit_code": 0,
+      "coral_profiles": 3,
+      "sea_levels": [
+        63,
+        -17
+      ],
+      "relative_offsets_inclusive": [
+        -49,
+        0
+      ],
+      "allowed_band_inclusive": [
+        -48,
+        -1
+      ],
+      "checks": 300,
+      "rejected_offsets": [
+        -49,
+        0
+      ],
+      "retained_deep_offsets": [
+        -48,
+        -4
+      ],
+      "authored_shallow_offsets": [
+        -3,
+        -2,
+        -1
+      ],
+      "log": {
+        "path": "build/desktop-msvc/s6-ecology-fixture/after-ecology-test.log",
+        "sha256": "b5f9083c4bc31fa6006459f0b10ffaeaba44c0ce8d9bc1c05f922bedfade6556"
+      }
+    },
+    "full_original_test": {
+      "command": [
+        "ctest",
+        "--test-dir",
+        "build/desktop-msvc",
+        "-C",
+        "Release",
+        "-R",
+        "^worldgen_vegetation_placement_integration_test$",
+        "--output-on-failure"
+      ],
+      "passed": 1,
+      "failed": 0,
+      "seconds": 20.47,
+      "log": {
+        "path": "build/desktop-msvc/s6-ecology-fixture/after-full-ctest.log",
+        "sha256": "1357a29d80ee6770080d693e74d2491fd85272d27ba9cc7d3dc86b65726f766f"
+      },
+      "output": {
+        "path": "build/desktop-msvc/s6-ecology-fixture/after-full-last-test.log",
+        "sha256": "8b71744c7043bc3855d78e703a074eb1d2e6f8602a74777e4831db69e618913b"
+      }
+    },
+    "executable": {
+      "path": "build/desktop-msvc/s6-ecology-fixture/fixed-worldgen_vegetation_placement_integration_test.exe",
+      "sha256": "6fcd6585769810cec227bfdb25fece32fcb80e8fd80034d68937135e1e85a466"
+    }
+  },
+  "original_contract_receipt": {
+    "path": "build/desktop-msvc/s6-ecology-fixture/authored-contract.json",
+    "sha256": "5a7cd304135f3d6e0e379a6bb286ebc425bac10e2071a0e69cd4b58c04584cb4"
+  },
+  "limits": "Only the obsolete ecology oracle is resolved. No production/data ranges, tolerances, world compatibility, assets or generation algorithms changed. This task ran CPU-only Windows Release, with no desktop/GL/native execution. All remaining S6.05/full S0-S6 gates remain open."
+}
