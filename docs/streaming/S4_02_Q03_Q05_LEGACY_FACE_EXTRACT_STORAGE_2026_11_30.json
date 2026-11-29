@@ -1,0 +1,108 @@
+{
+  "schema": "s4.02.limit.q03-q05.legacy-face-extract-storage.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_WINDOWS_RELEASE_CPU_PASS_NATIVE_PENDING",
+  "windows_profile": "MSVC STL _MSVC_STL_VERSION=145, _MSVC_STL_UPDATE=202604L, x64, _ITERATOR_DEBUG_LEVEL=0",
+  "scope": "Requested heap for ordinary Windows Release CPU allocations of legacy face-mask staging, decode, strict merge and CPU face extraction, separate from downstream batching and persistent owners",
+  "source": {
+    "measurement_base": "2e171c6aa808dfa009ad93e4e9c90962471ff4f4",
+    "measured_source_sha256": {
+      "src/Render/Mesh/GpuGreedyFaceExtract.h": "bd5d9be495f7d7c1ed567ce5ba2d173650103cbd9d15aa6e923acfc405d8a923",
+      "src/Render/Mesh/GpuGreedyFaceStorage.h": "16154b4bcf90b032cdcfba44c41d09cdcb58e0552333f1644a5ef41ca064c9ce",
+      "src/Render/Mesh/GpuGreedyMesher.cpp": "bad023a7500c02a3ad0f1502647f6f2cc2afa5d4a7cfad07fd4872fa31f945fb",
+      "src/Test/GpuGreedyFaceExtractTest.cpp": "c30354772065526b70fa49a1d706e154e1a0c85734db7a6890ca3f758b3a23a6",
+      "src/Test/GpuGreedyFaceStorageFixture.h": "6d53c3ae783880c3b078095caf14440fc042ceb4fc11a1b4322842919a54dde8"
+    },
+    "desktop_changes": "Construct fixed GLSL before creating the shader or latching initialization. Stage masks and padded occupancy before binding for dispatch. Retire occupancy after upload and masks after the decode. Release shader/program objects before logging compile/link errors.",
+    "shared_extract_merge": "Existing decode order, greedy rectangles and plane grouping stay stable. The source model uses the actual strict plane node type."
+  },
+  "input_domain": {
+    "chunk_side": 16,
+    "chunk_volume": 4096,
+    "faces_upper": 24576,
+    "distinct_plane_keys_upper": "number of input faces",
+    "out_of_domain": "Unknown MSVC profile, face count beyond the one-chunk producer, more plane keys than faces, and string-size overflow are rejected by the model",
+    "decode_contract": "Consume at most 4096 input words, use the low six mask bits, preserve truncated input, ignore extra words and high mask bits",
+    "retained_owners": "Snapshot inline shell and heap owners, catalog/registry state, materialized caller spans and returned results are assigned to their respective owners"
+  },
+  "equations": {
+    "backend_request": "The pinned profile requests payload bytes plus 39 bytes for each contiguous payload of at least 4096 bytes",
+    "extract": "CPU starts with 256 quad capacity, mask decode starts at 0. Each push past capacity requests max(old+1, old+floor(old/2)). Growth charges old and new buffers together. CPU visibility stays live during emission. Its 65,536 material-word LUT retires before quad growth.",
+    "merge": "Plane map owns one sentinel and one 288-byte node per valid expected distinct key. Duplicate plane keys update the existing grid after find(). At each rehash, include the new plane node and both arrays of two pointers per bucket. Default 8 buckets grow 8× below 512 then 2×. Output reserves the input face count once after insertion.",
+    "desktop_legacy": "max(cold GLSL source, masks+visibility+material LUT, masks+decoder growth, retained decoded quads+strict merge additional peak)",
+    "cpu_fallback": "max(extractor visibility/LUT/quad growth, retained extracted quads+strict merge additional peak)",
+    "source_recipe": "The fixed FaceMaskComputeSource expression has version and prefix owners, fixed definition/concatenation operands, and visibility and final shader accumulation. Charge two slots for the first owners, two for temporaries and four for old and candidate accumulation buffers. Intermediate strings cannot exceed final-length text. The 2L+32 capacity envelope covers 1.5× growth, the allocation mask and the terminator; uint32 decimal conversion fits MSVC SSO."
+  },
+  "requested_bytes": {
+    "snapshot_inline_separate": 38400,
+    "mask_readback": 16423,
+    "visibility_upload": 23367,
+    "material_lookup": 262183,
+    "source_derived_upload_staging_peak": 301973,
+    "decoder_saturated_observed_peak": 1638690,
+    "decoder_saturated_retained_capacity_elements": 27310,
+    "decoder_saturated_retained_input_at_merge": 983199,
+    "strict_merge_saturated_additional_observed_peak": 8487278,
+    "strict_saturated_rehash_calculated_upper": 5505678,
+    "strict_rehash_observed_before_output": 172686,
+    "strict_pre_output_distinct_keys": 516,
+    "cpu_checkerboard_extract_observed_peak": 909117,
+    "cpu_checkerboard_extract_merge_observed_peak": 1010009,
+    "source_derived_cpu_extract_upper": 2016117,
+    "source_derived_cpu_extract_merge_upper": 9682913,
+    "source_derived_desktop_legacy_warm_upper": 9470477,
+    "source_derived_desktop_legacy_cold_upper": 9470477,
+    "shader_source_desktop": {
+      "length": 1903,
+      "observed_peak": 4271,
+      "upper": 30704
+    },
+    "shader_source_gles_text_on_windows": {
+      "length": 1950,
+      "observed_peak": 4431,
+      "upper": 31456
+    }
+  },
+  "verification": {
+    "focused_tests": {
+      "gpu_greedy_face_extract_test": {
+        "status": "PASS",
+        "seconds": 0.21
+      },
+      "gpu_extract_mesher_parity_test": {
+        "status": "PASS",
+        "seconds": 0.08,
+        "matching_cells": 1790
+      }
+    },
+    "observed_refusal_prefixes": {
+      "short_mask_decode": 17,
+      "strict_merge": 522,
+      "cpu_extract": 13,
+      "desktop_shader_source": 27,
+      "gles_shader_source_text_only": 28
+    },
+    "refusal_acceptance": "Each actually observed ordinary allocation prefix reports one refusal, leaves owned heap and block counts at zero, preserves inputs exactly and yields the same output on retry",
+    "parity_controls": [
+      "Saturated mask includes all six axis/sign choices and full 16-bit IDs",
+      "Strict merge separates full IDs, light, sign and axis and ignores malformed source cells",
+      "Short masks and extra/high bits preserve their existing contract",
+      "Duplicate keys allocate no extra node",
+      "A failed output reserve witnesses the simultaneous old/new buckets before output allocation"
+    ],
+    "combined_ctest_scope": "The two named tests passed. The broader transcript includes a separate S4.05 legal-dark fixture failure.",
+    "evidence_sha256": {
+      "build/desktop-msvc/s4-column-light-reconciliation/green-cpu-build-r2.log": "f3da2d789f90e90ebd6d538d03b4dbf588af1a35d593f0277f97b47a683a3fd8",
+      "build/desktop-msvc/s4-column-light-reconciliation/green-cpu-ctest.log": "5003e40a12f8562329cda5bc8ff9f76820451e778fd35859aabdb0228498735f",
+      "build/desktop-msvc/s4-column-light-reconciliation/green-cpu-last-test.log": "87690afa7bf45c9c0bed2821055fa7452fb129a291e3a77c9a94c9a106e3a27d",
+      "build/desktop-msvc/Release/gpu_greedy_face_extract_test.exe": "d6d2e81863b4cd5aac99cb33c9304efd1712a17dd0082280ab19821e0f6a39d2",
+      "build/desktop-msvc/Release/gpu_extract_mesher_parity_test.exe": "587ec81fec2cc1427e0e5fcc89b5ec3e9d52dd25caa583cf6eda04705c327d77"
+    }
+  },
+  "remaining": [
+    "Native desktop legacy mask upload/readback, cold/warm driver requests and gl compile/dispatch cleanup are outside this measured CPU certificate",
+    "Legacy desktop indexed SSBO slots retain their existing binding behavior; caller GL-state restoration is outside this certificate",
+    "Successful GLSL source construction for the GLES string was measured on Windows only; Android/GLES renderer and allocator parity are open",
+    "Separate material batching and packed extraction, retained snapshot/catalog/heap owners, GL storage and driver calls, process E11/E12 composition and the remaining S4.02 gates are open"
+  ]
+}

@@ -1,6 +1,7 @@
 #include "Render/Mesh/GpuGreedyFaceExtract.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
+#include "Test/GpuGreedyFaceStorageFixture.h"
 
 #include <cstdlib>
 #include <iostream>
@@ -40,13 +41,18 @@ int main()
   using namespace cutum;
   auto definitions = std::make_shared<UBlockDefinitionStorage>();
   constexpr BlockId kStone = 8;
+  constexpr BlockId kHighIdStone = 0xc542;
   BlockDefinition stone;
   stone.Name = "stone";
   stone.Physics = BlockPhysicsProfile::Solid();
   std::unordered_map<BlockId, BlockDefinition> by_id;
   by_id[kStone] = stone;
+  BlockDefinition high = stone;
+  high.Name = "high_id_stone";
+  by_id[kHighIdStone] = high;
   std::unordered_map<std::string, BlockId> name_to_id;
   name_to_id["stone"] = kStone;
+  name_to_id["high_id_stone"] = kHighIdStone;
   definitions->ReplaceAll(std::move(by_id), std::move(name_to_id));
   UBlockRegistry registry(nullptr, definitions);
 
@@ -110,6 +116,7 @@ int main()
 
   // Parity: merged quad count is stable for uniform 2x2x2 stone.
   Expect(merged.size() <= faces.size(), "merge does not grow quad count");
+  gpu_face_storage_fixture::Run(registry, kHighIdStone, Expect);
 
   if (gFails != 0)
   {

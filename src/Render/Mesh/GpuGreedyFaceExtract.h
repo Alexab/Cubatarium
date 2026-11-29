@@ -186,6 +186,8 @@ inline constexpr int kGpuLightPadVolume =
 inline constexpr int kGpuFaceVisibilityPad = CHUNK_SIZE + 2 * kFaceGeometryHalo;
 inline constexpr int kGpuFaceVisibilityVolume =
     kGpuFaceVisibilityPad * kGpuFaceVisibilityPad * kGpuFaceVisibilityPad;
+inline constexpr size_t kGpuFaceMaterialWordCount = 1u << 16;
+inline constexpr size_t kCpuInitialFaceQuadCapacity = 256;
 inline size_t FaceVisibilityIndex(glm::ivec3 local)
 {
   return static_cast<size_t>(
@@ -200,7 +202,7 @@ inline void BuildPaddedFaceVisibilityWith(const ChunkMeshSnapshot &snapshot,
                                           std::vector<uint32_t> &words)
 {
   words.assign(kGpuFaceVisibilityVolume, 0);
-  std::vector<uint32_t> material_words(1u << 16, 0);
+  std::vector<uint32_t> material_words(kGpuFaceMaterialWordCount, 0);
   for (int y = -kFaceGeometryHalo; y < CHUNK_SIZE + kFaceGeometryHalo; ++y)
     for (int z = -kFaceGeometryHalo; z < CHUNK_SIZE + kFaceGeometryHalo; ++z)
       for (int x = -kFaceGeometryHalo; x < CHUNK_SIZE + kFaceGeometryHalo; ++x)
@@ -308,7 +310,7 @@ inline std::vector<GreedyQuad>
 ExtractOpaqueFacesCpu(const ChunkMeshSnapshot &snap, UBlockRegistry &registry)
 {
   std::vector<GreedyQuad> quads;
-  quads.reserve(256);
+  quads.reserve(kCpuInitialFaceQuadCapacity);
   std::vector<uint32_t> visibility;
   const auto catalog = registry.GetDefinitionsCatalogSnapshot();
   BuildPaddedFaceVisibility(snap, registry, catalog.get(), visibility);
@@ -369,39 +371,45 @@ ExtractOpaqueFacesCpu(const ChunkMeshSnapshot &snap, UBlockRegistry &registry)
   return quads;
 }
 
+namespace gpu_face_detail
+{
+struct PlaneKey
+{
+  int axis;
+  int faceSign;
+  int slice;
+  BlockId id;
+  uint8_t light;
+  bool operator==(const PlaneKey &o) const
+  {
+    return axis == o.axis && faceSign == o.faceSign && slice == o.slice &&
+           id == o.id && light == o.light;
+  }
+};
+
+struct PlaneKeyHash
+{
+  size_t operator()(const PlaneKey &k) const
+  {
+    size_t h = static_cast<size_t>(k.axis);
+    h = h * 131u + static_cast<size_t>(k.faceSign) + 2u;
+    h = h * 131u + static_cast<size_t>(k.slice) + 64u;
+    h = h * 131u + static_cast<size_t>(k.id);
+    h = h * 131u + static_cast<size_t>(k.light);
+    return h;
+  }
+};
+
+using PlaneCells = std::array<uint8_t, CHUNK_SIZE * CHUNK_SIZE>;
+using PlaneMap = std::unordered_map<PlaneKey, PlaneCells, PlaneKeyHash>;
+} // namespace gpu_face_detail
+
 /// Strict greedy merge of 1x1 opaque quads (same axis/sign/slice/id/light).
 inline std::vector<GreedyQuad>
 MergeOpaqueQuadsStrict(const std::vector<GreedyQuad> &input)
 {
-  struct PlaneKey
-  {
-    int axis;
-    int faceSign;
-    int slice;
-    BlockId id;
-    uint8_t light;
-    bool operator==(const PlaneKey &o) const
-    {
-      return axis == o.axis && faceSign == o.faceSign && slice == o.slice &&
-             id == o.id && light == o.light;
-    }
-  };
-  struct PlaneKeyHash
-  {
-    size_t operator()(const PlaneKey &k) const
-    {
-      size_t h = static_cast<size_t>(k.axis);
-      h = h * 131u + static_cast<size_t>(k.faceSign + 2);
-      h = h * 131u + static_cast<size_t>(k.slice + 64);
-      h = h * 131u + static_cast<size_t>(k.id);
-      h = h * 131u + static_cast<size_t>(k.light);
-      return h;
-    }
-  };
-
-  std::unordered_map<PlaneKey, std::array<uint8_t, CHUNK_SIZE * CHUNK_SIZE>,
-                     PlaneKeyHash>
-      planes;
+  using namespace gpu_face_detail;
+  PlaneMap planes;
   for (const GreedyQuad &q : input)
   {
     if (q.width != 1 || q.height != 1)
@@ -416,7 +424,7 @@ MergeOpaqueQuadsStrict(const std::vector<GreedyQuad> &input)
     auto it = planes.find(key);
     if (it == planes.end())
     {
-      std::array<uint8_t, CHUNK_SIZE * CHUNK_SIZE> grid{};
+      PlaneCells grid{};
       grid[static_cast<size_t>(q.v * CHUNK_SIZE + q.u)] = 1;
       planes.emplace(key, grid);
     }

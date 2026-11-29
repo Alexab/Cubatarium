@@ -89,9 +89,9 @@ bool UGpuGreedyMesher::EnsureCompute()
   {
     return State->Program != 0;
   }
+  const auto source = FaceMaskComputeSource(false);
   State->InitAttempted = true;
   const GLuint sh = glCreateShader(GL_COMPUTE_SHADER);
-  const auto source = FaceMaskComputeSource(false);
   const auto *source_bytes = source.c_str();
   glShaderSource(sh, 1, &source_bytes, nullptr);
   glCompileShader(sh);
@@ -101,8 +101,8 @@ bool UGpuGreedyMesher::EnsureCompute()
   {
     char log[512];
     glGetShaderInfoLog(sh, 512, nullptr, log);
-    LOG(WARNING) << "[GpuGreedyMesher] face extract compile failed: " << log;
     glDeleteShader(sh);
+    LOG(WARNING) << "[GpuGreedyMesher] face extract compile failed: " << log;
     return false;
   }
   State->Program = glCreateProgram();
@@ -112,9 +112,9 @@ bool UGpuGreedyMesher::EnsureCompute()
   glGetProgramiv(State->Program, GL_LINK_STATUS, &ok);
   if (!ok)
   {
-    LOG(WARNING) << "[GpuGreedyMesher] face extract link failed";
     glDeleteProgram(State->Program);
     State->Program = 0;
+    LOG(WARNING) << "[GpuGreedyMesher] face extract link failed";
     return false;
   }
   glGenBuffers(1, &State->OccSsbo);
@@ -153,14 +153,18 @@ UGpuGreedyMesher::TryComputeExtract(const ChunkMeshSnapshot &snapshot,
   const char *legacy = std::getenv("CUBATARIUM_GPU_MASK_READBACK");
   if (legacy && legacy[0] == '1' && EnsureCompute())
   {
-    std::vector<uint32_t> occ_words;
-    const auto catalog = registry.GetDefinitionsCatalogSnapshot();
-    BuildPaddedFaceVisibility(snapshot, registry, catalog.get(), occ_words);
     const uint32_t volume = static_cast<uint32_t>(CHUNK_VOLUME);
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, State->OccSsbo);
-    glBufferData(GL_SHADER_STORAGE_BUFFER,
-                 static_cast<GLsizeiptr>(occ_words.size() * sizeof(uint32_t)),
-                 occ_words.data(), GL_DYNAMIC_DRAW);
+    // Finish throwing staging work before modifying the dispatch bindings.
+    std::vector<uint32_t> masks(volume, 0);
+    {
+      std::vector<uint32_t> occ_words;
+      const auto catalog = registry.GetDefinitionsCatalogSnapshot();
+      BuildPaddedFaceVisibility(snapshot, registry, catalog.get(), occ_words);
+      glBindBuffer(GL_SHADER_STORAGE_BUFFER, State->OccSsbo);
+      glBufferData(GL_SHADER_STORAGE_BUFFER,
+                   static_cast<GLsizeiptr>(occ_words.size() * sizeof(uint32_t)),
+                   occ_words.data(), GL_DYNAMIC_DRAW);
+    }
     glBindBuffer(GL_SHADER_STORAGE_BUFFER, State->MaskSsbo);
     glBufferData(GL_SHADER_STORAGE_BUFFER,
                  static_cast<GLsizeiptr>(volume * sizeof(uint32_t)), nullptr,
@@ -176,7 +180,6 @@ UGpuGreedyMesher::TryComputeExtract(const ChunkMeshSnapshot &snapshot,
     glDispatchCompute((volume + 63u) / 64u, 1, 1);
     glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);
     glUseProgram(0);
-    std::vector<uint32_t> masks(volume, 0);
     glBindBuffer(GL_SHADER_STORAGE_BUFFER, State->MaskSsbo);
     glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0,
                        static_cast<GLsizeiptr>(masks.size() * sizeof(uint32_t)),
@@ -185,7 +188,9 @@ UGpuGreedyMesher::TryComputeExtract(const ChunkMeshSnapshot &snapshot,
     ++ComputeDispatches;
     ++gMeshVboDispatches;
     ++gMaskReadbacks;
-    return MergeOpaqueQuadsStrict(DecodeFaceMasks(snapshot, registry, masks));
+    const auto faces = DecodeFaceMasks(snapshot, registry, masks);
+    std::vector<uint32_t>().swap(masks);
+    return MergeOpaqueQuadsStrict(faces);
   }
 
   ++ComputeDispatches;
