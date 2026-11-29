@@ -5,6 +5,7 @@
 #include "Core/Environment.h"
 #include "Core/Memory/NativeThreadStack.h"
 #include "World/Chunks/Chunk.h"
+#include "World/Chunks/ChunkLoadScheduler.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/World.h"
@@ -159,6 +160,18 @@ void UWorldStreaming::LogWorldMemoryPhase(const UWorld &world, const char *phase
       with_publications.overflow |= part.overflow;
       NameStorageAdd(with_publications, part.requested);
     }
+    const auto generation = ChunkScheduler ? ChunkScheduler->InspectReadyStorage() :
+        UChunkLoadScheduler::ReadyStorageSnapshot{};
+    auto with_retained_payloads = with_publications;
+    // Terrain already counts the mesh result slots. These are the distinct
+    // captured backing, completed mesh backing, and generation queue owners.
+    for (const auto part : {mesh.capture_cache.backing, mesh.completed_result_backing,
+                            generation.slots, generation.backing})
+    {
+      with_retained_payloads.supported &= part.supported;
+      with_retained_payloads.overflow |= part.overflow;
+      NameStorageAdd(with_retained_payloads, part.requested);
+    }
 
     const auto stack_observation = InspectNativeThreadStacks();
     size_t stack_sampled = 0, stack_reserved = 0, stack_committed = 0, stack_guard = 0;
@@ -208,6 +221,20 @@ void UWorldStreaming::LogWorldMemoryPhase(const UWorld &world, const char *phase
             {"world_shared_lights", mesh.world_shared_lights},
             {"light_outside_world_bytes", mesh.light_outside_world.requested},
             {"named_with_publication_bytes", with_publications.requested}}},
+        {"retained_payloads", {{"supported", with_retained_payloads.supported && !with_retained_payloads.overflow},
+            {"capture_cache_entries", mesh.capture_cache.entries},
+            {"capture_cache_credits", mesh.capture_cache.credits},
+            {"capture_cache_heap_bytes", mesh.capture_cache.backing.requested},
+            {"completed_mesh_results", mesh.completed_results},
+            {"completed_mesh_slot_capacity", mesh.completed_slot_capacity},
+            {"completed_mesh_credits", mesh.completed_result_credits},
+            {"completed_mesh_slot_heap_bytes_in_streaming", mesh.completed_result_slots.requested},
+            {"completed_mesh_backing_bytes", mesh.completed_result_backing.requested},
+            {"generation_ready_results", generation.ready},
+            {"generation_completed_slot_capacity", generation.capacity},
+            {"generation_slot_heap_bytes", generation.slots.requested},
+            {"generation_ready_buffer_heap_bytes", generation.backing.requested},
+            {"named_with_retained_payloads_bytes", with_retained_payloads.requested}}},
         {"io", {{"present", queues.io != 0}, {"retained_supported", queued.supported && !queued.overflow},
             {"active_workers", queues.active}, {"active_storage_complete", queues.supported},
             {"identity_capacity", identity_capacity}, {"scratch_exhausted", queues.scratch_exhausted},

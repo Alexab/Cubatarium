@@ -1,5 +1,6 @@
 #include "Render/Mesh/MeshCaptureStore.h"
 #include "Core/Jobs/PipelineAdmission.h"
+#include "Core/Memory/StlSourceStorage.h"
 #include "Render/Mesh/BoundaryOverlay.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"
@@ -22,6 +23,22 @@ bool CompletedLightRequiresRecapture(const UBlockWorld &world,
          world.CaptureRenderLightSnapshot(snapshot.coord).has_value();
 }
 } // namespace
+
+UMeshCaptureStore::StorageSnapshot UMeshCaptureStore::InspectStorage() const
+{
+  StlSourceStorage storage;
+  storage.Hash(Store_);
+  size_t credits = 0;
+  for (const auto &[coord, entry] : Store_)
+  {
+    if (entry.credit)
+    {
+      storage.Add(sizeof(UPipelineCreditGuard));
+      credits += entry.credit->Held();
+    }
+  }
+  return {storage.bytes, Store_.size(), credits};
+}
 
 void UMeshCaptureStore::Invalidate(glm::ivec3 coord) { Store_.erase(coord); }
 

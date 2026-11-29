@@ -4,6 +4,7 @@
 #include "World/Chunks/ChunkManager.h"
 #include "World/Streaming/WorkToken.h"
 #include "Core/Jobs/PipelineAdmission.h"
+#include "Core/Memory/NameStorageSource.h"
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -20,6 +21,12 @@ class UMeshCaptureStore
 {
 public:
   static constexpr size_t kMaxRetainedEntries = 512;
+  struct StorageSnapshot
+  {
+    NameStorageEnvelope backing;
+    size_t entries{}, credits{};
+  };
+  StorageSnapshot InspectStorage() const;
   template<class Inspector> void InspectCatalogRoots(Inspector &out) const
   {for(const auto &entry:Store_)out.MeshSnapshot(entry.second.data);}
 

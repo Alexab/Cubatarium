@@ -107,6 +107,11 @@ public:
   std::vector<MeshBuildResult> DrainCompleted(int maxPerFrame);
   template<class Inspector> void InspectCompletedCatalogRoots(Inspector &out) const
   {Completed.InspectValues([&](const auto &result){out.MeshResult(result);});}
+  template<class Capacity, class Visitor>
+  void InspectCompletedStorage(Capacity &&capacity, Visitor &&visit) const
+  {
+    Completed.InspectStorage(std::forward<Capacity>(capacity), std::forward<Visitor>(visit));
+  }
   bool IsInFlight(glm::ivec3 coord) const;
   bool OwnsJobOrRetry(glm::ivec3 coord) const;
   int GetInFlightCount() const;

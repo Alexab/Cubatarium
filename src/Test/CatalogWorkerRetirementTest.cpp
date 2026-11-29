@@ -99,6 +99,16 @@ struct CatalogWorkerRetirementProbe
     check(scheduler.GetCompletedReadyCount() == slots && scheduler.GetRetainedGenerationResultCount() == slots &&
               scheduler.RequestLoad(cold, -2, settings) && scheduler.RequestLoad(resident, -1, settings),
           "cold and resident requests wait behind the full completion queue");
+    const auto completed_storage = scheduler.InspectReadyStorage();
+    UChunkBuffer reference_buffer;
+    reference_buffer.SetBlock({0, -48, 0}, 8);
+    reference_buffer.SetBlock({0, -48, -CHUNK_SIZE}, 8);
+    const size_t ready_reservation = scheduler.BufferReservedBytes();
+    check(completed_storage.ready == slots && completed_storage.capacity >= slots &&
+              completed_storage.backing.supported && !completed_storage.backing.overflow &&
+              completed_storage.backing.requested == slots * reference_buffer.GetOwnedAllocationBytes() &&
+              completed_storage.backing.requested > 0 && completed_storage.backing.requested < ready_reservation,
+          "ready generation backing matches independently populated buffers and its bounded reservation");
     scheduler.Tick(world, 1, 1, 0.0, false, limit);
     const auto retained = scheduler.GetRetainedGenerationResultCount();
     const bool room = retained == slots - 1 && scheduler.GetPendingQueueCount() == 3 &&
@@ -151,9 +161,17 @@ struct CatalogWorkerRetirementProbe
     const bool retired = scheduler.GetRetainedGenerationResultCount() == 0 && scheduler.BufferReservedBytes() == 0 &&
                          scheduler.SettingsPayloadBytes() == 0 && scheduler.Completed.DiscardedOverflow() == 0;
     check(retired, "all generation credits and settings retire");
+    const auto retired_storage = scheduler.InspectReadyStorage();
+    check(retired_storage.ready == 0 && retired_storage.backing.requested == 0 &&
+              retired_storage.slots.requested == completed_storage.slots.requested,
+          "retirement clears generation payloads and preserves reusable queue slots");
     report.update({{"status", "PASS"}, {"resident_progress", true}, {"no_regeneration_while_blocked", true},
                    {"exact_same_capacity_retry", true}, {"original_cold_successor", true}, {"owners_retired", true},
-                   {"worker_calls", populator.calls.load()}});
+                   {"worker_calls", populator.calls.load()},
+                   {"ready_buffer_heap_bytes", completed_storage.backing.requested},
+                   {"ready_admission_reserved_bytes", ready_reservation},
+                   {"ready_slot_heap_bytes", completed_storage.slots.requested},
+                   {"ready_buffer_heap_after_retirement", retired_storage.backing.requested}});
     return report;
   }
   static nlohmann::json ControlRefusal(bool baseline) {

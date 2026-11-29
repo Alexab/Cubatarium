@@ -4,6 +4,7 @@
 #include "App/Platform/Log.h"
 #include "Core/Jobs/JobThreadBudget.h"
 #include "Core/Jobs/PipelineAdmission.h"
+#include "Core/Memory/StlSourceStorage.h"
 #include "World/Streaming/RequiredWorldDomain.h"
 #include "World/Streaming/WorldColumnRequestId.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
@@ -1044,12 +1045,23 @@ int UChunkLoadScheduler::GetCompletedReadyCount() const
 
 size_t UChunkLoadScheduler::GetCompletedReadyPayloadBytes() const
 {
-  size_t bytes=0;
-  Completed.Any([&](const PendingResult &pending) {
-    bytes+=pending.result.buffer.GetOwnedAllocationBytes();
-    return false;
-  });
-  return bytes;
+  return InspectReadyStorage().backing.requested;
+}
+
+UChunkLoadScheduler::ReadyStorageSnapshot UChunkLoadScheduler::InspectReadyStorage() const
+{
+  ReadyStorageSnapshot out;
+  StlSourceStorage slots;
+  Completed.InspectStorage(
+      [&](size_t capacity) {
+        out.capacity = capacity;
+        slots.Buffer(capacity, sizeof(PendingResult));
+      }, [&](const PendingResult &pending) {
+        ++out.ready;
+        NameStorageAdd(out.backing, pending.result.buffer.GetOwnedAllocationBytes());
+      });
+  out.slots = slots.bytes;
+  return out;
 }
 
 int UChunkLoadScheduler::GetGenBacklogTotal() const

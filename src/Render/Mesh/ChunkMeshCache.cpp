@@ -9753,6 +9753,15 @@ void AddMeshCpuBacking(
     storage.VectorBacking(cross.second);
 }
 
+void AddMeshResultBacking(StlSourceStorage &storage, const MeshBuildResult &result)
+{
+  AddMeshCpuBacking(storage, result.batches, result.crossCenters);
+  if (result.PendingSnapshot)
+    storage.Add(sizeof(ChunkMeshSnapshot));
+  if (result.ResultCredit)
+    storage.Add(sizeof(UPipelineCreditGuard));
+}
+
 struct MeshPublicationLightStorage
 {
   const std::unordered_set<const SectionLightVolume *> &world_volumes;
@@ -9851,7 +9860,7 @@ UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationStorage(
   for (const auto &entry : GeometryAwaitingLight_)
   {
     const auto &owner = entry.second;
-    AddMeshCpuBacking(awaiting, owner.result.batches, owner.result.crossCenters);
+    AddMeshResultBacking(awaiting, owner.result);
     if (owner.gpu)
     {
       awaiting.VectorBacking(owner.gpu->blockRanges);
@@ -9861,18 +9870,11 @@ UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationStorage(
   out.awaiting_packed_slot_bytes = out.awaiting_packed_slots * UGpuMeshSlotAllocator::kBytesPerSlot;
   returned.VectorBacking(ReturnedMeshResults_);
   for (const auto &result : ReturnedMeshResults_)
-  {
-    AddMeshCpuBacking(returned, result.batches, result.crossCenters);
-    if (result.PendingSnapshot)
-      returned.Add(sizeof(ChunkMeshSnapshot));
-    if (result.ResultCredit)
-      returned.Add(sizeof(UPipelineCreditGuard));
-  }
+    AddMeshResultBacking(returned, result);
   if (SynchronousMeshDelivery_)
   {
     sync_delivery.Add(sizeof(MeshBuildResult));
-    AddMeshCpuBacking(sync_delivery, SynchronousMeshDelivery_->batches,
-                      SynchronousMeshDelivery_->crossCenters);
+    AddMeshResultBacking(sync_delivery, *SynchronousMeshDelivery_);
   }
   if (GpuDelivery_)
   {
@@ -9892,6 +9894,23 @@ UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationStorage(
   }
   MeshPublicationLightStorage light{world_volumes};
   InspectCatalogRoots(light);
+  StlSourceStorage completed, completed_slots;
+  if (AsyncBuilder)
+  {
+    AsyncBuilder->InspectCompletedStorage(
+        [&](size_t slots) {
+          out.completed_slot_capacity = slots;
+          completed_slots.Buffer(slots, sizeof(MeshBuildResult));
+        }, [&](const MeshBuildResult &result) {
+          ++out.completed_results;
+          out.completed_result_credits += result.ResultCredit && result.ResultCredit->Held();
+          AddMeshResultBacking(completed, result);
+          light.MeshResult(result);
+        });
+  }
+  out.completed_result_backing = completed.bytes;
+  out.completed_result_slots = completed_slots.bytes;
+  out.capture_cache = CaptureStore.InspectStorage();
   out.published_cpu = published.bytes;
   out.awaiting_cpu = awaiting.bytes;
   out.returned_cpu = returned.bytes;

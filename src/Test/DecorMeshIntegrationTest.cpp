@@ -5635,6 +5635,7 @@ static size_t TestWorkerCaptureHandoff(cutum::UBlockRegistry &registry,
   const auto revision = cache.GetChunkMeshRevision(coord);
   auto &admission = UPipelineAdmission::Get();
   const auto initial_bytes = admission.SnapshotPendingBytes();
+  const auto empty_sources = cache.InspectPublicationStorage({});
   const auto prefetch = [&] { cache.PrefetchMeshCapture(world, coord, &registry); };
   const auto drain = [&] { Access::DrainWorker(cache, world, registry); };
 
@@ -5719,6 +5720,11 @@ static size_t TestWorkerCaptureHandoff(cutum::UBlockRegistry &registry,
          "cache commit transfers the actual packet and its original credit to retained storage");
   if (probe == WorkerCaptureProbe::Delivery && prefix == SIZE_MAX)
   {
+    const auto captured = cache.InspectPublicationStorage({});
+    Expect(captured.capture_cache.entries == 1 && captured.capture_cache.credits == 1 &&
+               (!captured.capture_cache.backing.supported ||
+                captured.capture_cache.backing.requested > empty_sources.capture_cache.backing.requested),
+           "phase census visits the actual retained capture and its guard");
     const auto *chunk = world.GetChunkManager().GetChunk(coord);
     const auto epoch = cache.GetCaptureStore().WorldEpoch();
     auto &demand = cache.GetRenderDemandStore();
@@ -5729,10 +5735,25 @@ static size_t TestWorkerCaptureHandoff(cutum::UBlockRegistry &registry,
     Expect(cache.RebuildDirtyChunksWithStats(world, registry, 0, 8, false, 0).Scheduled == 1 &&
                cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)),
            "ordinary scheduling consumes the worker capture for one real mesh build");
+    const auto completed = cache.InspectPublicationStorage({});
+    Expect(completed.completed_results == 1 && completed.completed_result_credits == 1 &&
+               completed.completed_slot_capacity >= completed.completed_results &&
+               (!completed.completed_result_backing.supported ||
+                completed.completed_result_backing.requested > sizeof(UPipelineCreditGuard)),
+           "phase census reads the completed queue's real CPU backing separately from inline slots");
     cache.DrainAsyncMeshResults(world, registry, 8);
     Expect(cache.HasDrawableGreedyMesh(coord) && cache.GetPublishCount(coord) == 1 &&
                mesher.builds == 1 && !cache.HasPendingCaptureWork(coord),
            "normal delivery publishes the mesh built from the captured section");
+    const auto published = cache.InspectPublicationStorage({});
+    Expect(published.completed_results == 0 && published.completed_result_credits == 0 &&
+               published.completed_result_backing.requested == 0 &&
+               completed.completed_result_slots.requested == published.completed_result_slots.requested,
+           "normal delivery retires the queue backing and preserves reusable slots");
+    std::cout << "retained_mesh_phase completed=1 after_delivery=0 capture_heap="
+              << captured.capture_cache.backing.requested
+              << " completed_heap=" << completed.completed_result_backing.requested
+              << " slots_heap=" << completed.completed_result_slots.requested << '\n';
   }
   cache.RemoveChunk(coord);
   Expect(!cache.HasPendingCaptureWork(coord) && admission.SnapshotPendingBytes() == initial_bytes,

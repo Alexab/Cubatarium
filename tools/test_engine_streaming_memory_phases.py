@@ -1,0 +1,80 @@
+"""Focused controls for the retained-payload census join."""
+
+import unittest
+
+from engine_streaming_memory_phases import verify_phase
+
+
+def phase():
+    return {
+        "schema": "world-memory-phase.v1",
+        "phase": "streaming_motion",
+        "process_id": 17,
+        "frame_epoch": 128,
+        "world_epoch": 1,
+        "named_source": {"supported": True},
+        "mesh_publications": {"supported": True, "named_with_publication_bytes": 1000},
+        "io": {"active_workers": 1},
+        "streaming_census": (
+            "mesh_completed_slots_bytes=160 pipeline_credit_sample_valid=1 "
+            "relight_capture_count=1 relight_capture_bytes=307 "
+            "relight_completed_count=0 relight_completed_backing_bytes=0 "
+            "pipeline_credit_bytes=100000 generation_reserved_bytes=32768"
+        ),
+        "retained_payloads": {
+            "supported": True,
+            "capture_cache_entries": 3,
+            "capture_cache_credits": 2,
+            "capture_cache_heap_bytes": 200,
+            "completed_mesh_results": 1,
+            "completed_mesh_slot_capacity": 2,
+            "completed_mesh_credits": 1,
+            "completed_mesh_slot_heap_bytes_in_streaming": 160,
+            "completed_mesh_backing_bytes": 130,
+            "generation_ready_results": 1,
+            "generation_completed_slot_capacity": 8,
+            "generation_slot_heap_bytes": 256,
+            "generation_ready_buffer_heap_bytes": 134,
+            "named_with_retained_payloads_bytes": 1720,
+        },
+    }
+
+
+class RetainedMemoryPhaseTest(unittest.TestCase):
+    def test_joins_real_backing_with_reused_slots_and_separate_reservations(self):
+        result = verify_phase(phase(), 17)
+        self.assertEqual(result["retained_payloads"]["named_with_retained_payloads_bytes"], 1720)
+        self.assertEqual(result["relight_capture_bytes"], 307)
+        self.assertEqual(result["pipeline_reserved_bytes"], 100000)
+
+    def test_historical_phase_without_backing_is_incomplete(self):
+        row = phase()
+        del row["retained_payloads"]
+        with self.assertRaisesRegex(ValueError, "owners were not collected"):
+            verify_phase(row, 17)
+
+    def test_counting_mesh_slots_again_is_rejected(self):
+        row = phase()
+        row["retained_payloads"]["named_with_retained_payloads_bytes"] += 160
+        with self.assertRaisesRegex(ValueError, "duplicate or missing"):
+            verify_phase(row, 17)
+
+    def test_payload_and_credits_require_matching_owners(self):
+        for key, value in (("generation_ready_results", 0), ("completed_mesh_credits", 0)):
+            with self.subTest(key=key):
+                row = phase()
+                row["retained_payloads"][key] = value
+                with self.assertRaisesRegex(ValueError, "owner|envelope"):
+                    verify_phase(row, 17)
+
+    def test_foreign_process_and_incompatible_stl_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "foreign"):
+            verify_phase(phase(), 18)
+        row = phase()
+        row["retained_payloads"]["supported"] = False
+        with self.assertRaisesRegex(ValueError, "unsupported"):
+            verify_phase(row, 17)
+
+
+if __name__ == "__main__":
+    unittest.main()

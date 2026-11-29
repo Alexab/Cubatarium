@@ -3,6 +3,7 @@
 #include "Core/Jobs/JobThreadPool.h"
 #include "Core/Memory/AllocationCountingResource.h"
 #include "Core/Memory/SharedCountingAllocator.h"
+#include "Core/Memory/NameStorageSource.h"
 #include "World/Chunks/ChunkBuffer.h"
 #include "World/Chunks/ChunkGenerationToken.h"
 #include "WorldGen/Core/IUChunkPopulator.h"
@@ -116,6 +117,12 @@ public:
   int GetGenInFlightCount() const;
   int GetCompletedReadyCount() const;
   size_t GetCompletedReadyPayloadBytes() const;
+  struct ReadyStorageSnapshot
+  {
+    NameStorageEnvelope slots{0, true, false}, backing{0, true, false};
+    size_t ready{}, capacity{};
+  };
+  ReadyStorageSnapshot InspectReadyStorage() const;
   int GetGenBacklogTotal() const;
   double GetLastTickApplyMs() const { return LastTickApplyMs; }
   /// Era25: gen commits applied during last Tick (frame honesty).

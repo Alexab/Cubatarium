@@ -560,6 +560,9 @@ public:
     NameStorageEnvelope published_cpu, awaiting_cpu, returned_cpu,
                         synchronous_delivery_cpu, packed_delivery_cpu,
                         light_outside_world;
+    NameStorageEnvelope completed_result_backing, completed_result_slots;
+    UMeshCaptureStore::StorageSnapshot capture_cache;
+    size_t completed_results{}, completed_slot_capacity{}, completed_result_credits{};
     size_t published{}, awaiting{}, prior_with_awaiting{}, packed_prior_with_awaiting{};
     size_t returned{};
     size_t pending_publication_notices{}, embedded_notice_bytes{};
