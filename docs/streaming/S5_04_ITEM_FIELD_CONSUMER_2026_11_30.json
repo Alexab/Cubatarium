@@ -3,7 +3,7 @@
   "date": "2026-11-30",
   "package": "S5.04",
   "package_status": "OPEN",
-  "scope_status": "THIRD_NATIVE_PIXELS_PASS_PROGRAM_QUERY_ISOLATED_RERUN_PENDING",
+  "scope_status": "PASS_SCOPED_MODERN_ITEMS_LEGACY_PENDING_OPEN",
   "full_S0_S6_complete": false,
   "source": {
     "commit": "f225c4d33ae6451486033ed814a317f61533a217",
@@ -106,9 +106,193 @@
     "policy": "Do not hide the item or weaken the verifier to obtain PASS. No blanket authorization for this fallback is inferred. The original plan says not to declare provisional fallback final Ready (ENGINE_REMEDIATION_PLAN_2026-09-22.md:238). Pending is not current physical-field acceptance."
   },
   "actual_execution": {
-    "status": "THREE_NATIVE_FAILS_PRESERVED_ALL_PIXELS_CORRECT_FP_PROGRAM_QUERY_RERUN_PENDING",
+    "status": "SCOPED_SEVEN_CASES_PASS_THREE_PRIOR_FAILS_PRESERVED",
     "builds_by_this_agent": 0,
     "GL_or_native_runs_by_this_agent": 0,
+    "program_identity_fixed_native": {
+      "root_run_handle": 57625,
+      "configuration": "Release",
+      "item_status": "PASS_SCOPED_MODERN_ITEMS_LEGACY_PENDING_OPEN",
+      "passed": true,
+      "source_commit": "f225c4d33ae6451486033ed814a317f61533a217",
+      "release_source_snapshot_sha256": "c8fcab37b49b57b5ad6a89ace662d9db75ebcd484b42767d860b826ad05dd328",
+      "release_provenance_git_sha": "39e51db8471b2124500c8335ac604c1487094cc4",
+      "native_manifest_git_sha": "39e51db8471b2124500c8335ac604c1487094cc4",
+      "artifacts": {
+        "release_build": {
+          "path": "build/desktop-msvc/s5-item-field-consumer/program-identity-release-build.log",
+          "sha256": "3bcc83b28eb052b8cafd3b66fb9ec53a0958bb59087ff63e21d1d49d7116edb4"
+        },
+        "release_provenance": {
+          "path": "build/desktop-msvc/s5-item-field-consumer/program-identity-release-provenance.json",
+          "sha256": "d2eb89c1536aef93f3ea5b379714f6adc834274fc8e85ae2950f52ddd2b2dd7b"
+        },
+        "preserved_release_executable": {
+          "path": "build/desktop-msvc/s5-item-field-consumer/program-identity-Cubatarium.exe",
+          "sha256": "725cc321bbf56bf8194ae297c06941cb1771e04cbb61139a7316253361e047bc"
+        },
+        "runner_log": {
+          "path": "build/desktop-msvc/s5-item-field-consumer/native-program-identity-run.log",
+          "sha256": "3b62a648e250e6d7e19c9d07c1b5d3d75ee90957747bba0e3e2b523f596a1e96"
+        },
+        "own_report": {
+          "path": "build/desktop-msvc/s5-item-field-consumer/native-program-identity/item-field-consumer.json",
+          "sha256": "b51fec5babf81d92f5e03883ca027a31ea72777823442e4ff0b561ca453c0ff9"
+        },
+        "flight_receipt": {
+          "path": "build/desktop-msvc/s5-item-field-consumer/native-program-identity/flight_sim_report.json",
+          "sha256": "7d7e88b3776c3d64a726e091bedb59d9dec293dc7ac33f450866601d354cd42e"
+        },
+        "shutdown_receipt": {
+          "path": "build/desktop-msvc/s5-item-field-consumer/native-program-identity/desktop-normal-shutdown.json",
+          "sha256": "3a0ac025b33a08c3d8483c510dc276df3d512dc9c2edc343cf353a0aff01db5c"
+        },
+        "aggregate_smoke_receipt": {
+          "path": "build/desktop-msvc/s5-item-field-consumer/native-program-identity/smoke-verdict.json",
+          "sha256": "b4b59644e4e44bedc41970e0722177bb0edf112bc4c7278c17de2d0d44189b5d"
+        },
+        "authored_world_fixture": {
+          "path": "build/desktop-msvc/s5-item-field-consumer/native-program-identity/fixture.json",
+          "sha256": "3ca0c1e651fe151cc85eb24727228e0d937e6204595547b33c347623233a150b"
+        }
+      },
+      "build_and_executable_provenance": "PASS: declared source inputs and executable match; no dependency/compiler parity inferred",
+      "app_exit": 0,
+      "startup": "PASS",
+      "normal_shutdown": "PASS",
+      "aggregate_smoke": "UNTESTED",
+      "aggregate_smoke_runner_exit": 1,
+      "aggregate_limit": "The runner leaves the unrequested route, inspection, visual and performance matrix UNTESTED. Its aggregate is not promoted to PASS by this separate item report.",
+      "logical_cases": 7,
+      "baseline_fault_restore_checks": 21,
+      "checks_passed": 21,
+      "checks_failed": 0,
+      "positive_and_restored_pixels": 42,
+      "expected_negative_pixels": 21,
+      "actual_issued_primitives_per_row": 1,
+      "independent_current_pose_samples": {
+        "carrier_cell": [
+          22,
+          -60,
+          51
+        ],
+        "carrier_sample": {
+          "field_incarnation": 1,
+          "field_revision": 1,
+          "packed": 15,
+          "ready": true,
+          "state": 2
+        },
+        "fp_cell": [
+          22,
+          -59,
+          51
+        ],
+        "fp_sample": {
+          "field_incarnation": 1,
+          "field_revision": 1,
+          "packed": 15,
+          "ready": true,
+          "state": 2
+        },
+        "loose_cell": [
+          22,
+          -60,
+          51
+        ],
+        "loose_position": [
+          22.0,
+          -60.25,
+          51.0
+        ],
+        "loose_sample": {
+          "field_incarnation": 1,
+          "field_revision": 1,
+          "packed": 15,
+          "ready": true,
+          "state": 2
+        }
+      },
+      "nontrivial_carrier_reference": {
+        "cell": [
+          4,
+          4,
+          4
+        ],
+        "computed_packed": 0,
+        "expected_intensity": 0.005767620634287596,
+        "expected_packed": 0,
+        "formula": "pow(0.12*(0.42+0.38),2.2)",
+        "roof": "x,z=-16..31 inclusive;y15;no emitter;every indirect route exceeds15 cells",
+        "same_solver_sampling_catalog": true,
+        "sample": {
+          "field_incarnation": 2054,
+          "field_revision": 1,
+          "packed": 0,
+          "ready": true,
+          "state": 2
+        },
+        "scope": "Actual separate authored field supplied to the carrier queue contract; not live actor sample selection or a native cave-world pose"
+      },
+      "actual_and_expected_fp_intensity": {
+        "actual_intensity": 1.0,
+        "expected_intensity": 1
+      },
+      "fixture_program_identity": {
+        "fp_item_program": 115,
+        "fp_program_selected_after_initialize": true,
+        "separate_local_managers": true,
+        "world_item_program": 109
+      },
+      "live_shader_map_before": {
+        "fp_viewmodel": 91,
+        "item_surface": 94
+      },
+      "live_shader_map_after": {
+        "fp_viewmodel": 91,
+        "item_surface": 94
+      },
+      "live_shader_map_unchanged": true,
+      "program_query_result": "All15 world rows query linked109; all6 FP rows query linked115, selected after isolated FP Initialize. Each post-draw CURRENT is0, consistent with production binding restoration and not used as the queried identity.",
+      "normal_rgb_result": "Independent direct-sky RGB178/118/59 and dark-carrier RGB8/3/1 match exactly at every positive/restored probe. Wrong world bindings swap these values; wrong FP intensity0 gives black. The original positive RGB/uniform matcher rejects every negative control.",
+      "alpha_and_depth_result": "All63 observations retain alpha255 and non-clear covered depth. Baseline/restored full per-probe receipts, including exact depth, are identical for all7 cases. Depth is a coverage/restoration witness, not independent full-depth acceptance.",
+      "fp_pose_result": "Both predetermined hands pass authored projection and submitted-model checks; maximum model error1.461169517824601e-6 is below the unchanged1e-5 threshold.",
+      "world_inputs_unchanged": true,
+      "input_objects_before_and_after_equal": true,
+      "baseline_restore_comparisons": [
+        {"route":"loose/direct_sky","pixel_receipts_including_RGBA_depth_exactly_restored":true,"uniform_receipts_exactly_restored":true},
+        {"route":"carrier_held/direct_sky","pixel_receipts_including_RGBA_depth_exactly_restored":true,"uniform_receipts_exactly_restored":true},
+        {"route":"carrier_held/certified_dark_carrier","pixel_receipts_including_RGBA_depth_exactly_restored":true,"uniform_receipts_exactly_restored":true},
+        {"route":"worn/direct_sky","pixel_receipts_including_RGBA_depth_exactly_restored":true,"uniform_receipts_exactly_restored":true},
+        {"route":"worn/certified_dark_carrier","pixel_receipts_including_RGBA_depth_exactly_restored":true,"uniform_receipts_exactly_restored":true},
+        {"route":"fp_right","pixel_receipts_including_RGBA_depth_exactly_restored":true,"uniform_receipts_exactly_restored":true},
+        {"route":"fp_left","pixel_receipts_including_RGBA_depth_exactly_restored":true,"uniform_receipts_exactly_restored":true}
+      ],
+      "row_receipts": [
+        {"route":"loose/direct_sky","phase":"baseline","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":1.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[307,256],[332,281],[345,307]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"loose/direct_sky","phase":"wrong_binding","expected_match":false,"uniform_match":false,"pixel_match":false,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":0.005767619237303734,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[8,3,1,255],"pixel_coordinates":[[307,256],[332,281],[345,307]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"loose/direct_sky","phase":"restored","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":1.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[307,256],[332,281],[345,307]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"carrier_held/direct_sky","phase":"baseline","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":1.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[307,256],[332,281],[345,307]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"carrier_held/direct_sky","phase":"wrong_binding","expected_match":false,"uniform_match":false,"pixel_match":false,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":0.005767619237303734,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[8,3,1,255],"pixel_coordinates":[[307,256],[332,281],[345,307]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"carrier_held/direct_sky","phase":"restored","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":1.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[307,256],[332,281],[345,307]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"carrier_held/certified_dark_carrier","phase":"baseline","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":0.005767620634287596,"actual_intensity":0.005767619237303734,"expected_rgb":[8,3,1],"actual_rgba_at_each_of_three_probes":[8,3,1,255],"pixel_coordinates":[[307,256],[332,281],[345,307]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"carrier_held/certified_dark_carrier","phase":"wrong_binding","expected_match":false,"uniform_match":false,"pixel_match":false,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":0.005767620634287596,"actual_intensity":1.0,"expected_rgb":[8,3,1],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[307,256],[332,281],[345,307]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"carrier_held/certified_dark_carrier","phase":"restored","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":0.005767620634287596,"actual_intensity":0.005767619237303734,"expected_rgb":[8,3,1],"actual_rgba_at_each_of_three_probes":[8,3,1,255],"pixel_coordinates":[[307,256],[332,281],[345,307]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"worn/direct_sky","phase":"baseline","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":1.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[284,256],[298,270],[305,284]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"worn/direct_sky","phase":"wrong_binding","expected_match":false,"uniform_match":false,"pixel_match":false,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":0.005767619237303734,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[8,3,1,255],"pixel_coordinates":[[284,256],[298,270],[305,284]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"worn/direct_sky","phase":"restored","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":1.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[284,256],[298,270],[305,284]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"worn/certified_dark_carrier","phase":"baseline","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":0.005767620634287596,"actual_intensity":0.005767619237303734,"expected_rgb":[8,3,1],"actual_rgba_at_each_of_three_probes":[8,3,1,255],"pixel_coordinates":[[284,256],[298,270],[305,284]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"worn/certified_dark_carrier","phase":"wrong_binding","expected_match":false,"uniform_match":false,"pixel_match":false,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":0.005767620634287596,"actual_intensity":1.0,"expected_rgb":[8,3,1],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[284,256],[298,270],[305,284]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"worn/certified_dark_carrier","phase":"restored","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":109,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":0.005767620634287596,"actual_intensity":0.005767619237303734,"expected_rgb":[8,3,1],"actual_rgba_at_each_of_three_probes":[8,3,1,255],"pixel_coordinates":[[284,256],[298,270],[305,284]],"depth_at_three_probes":[0.5,0.5,0.5],"model_uniform_max_error":0.0,"mvp_uniform_max_error":0.0},
+        {"route":"fp_right","phase":"baseline","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":115,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":1.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[945,91],[980,128],[999,163]],"depth_at_three_probes":[0.9574040174484253,0.9569395780563354,0.9564130306243896],"model_uniform_max_error":1.461169517824601e-06,"mvp_uniform_max_error":1.1920928955078125e-07},
+        {"route":"fp_right","phase":"wrong_intensity","expected_match":false,"uniform_match":false,"pixel_match":false,"queried_program_id":115,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":0.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[0,0,0,255],"pixel_coordinates":[[945,91],[980,128],[999,163]],"depth_at_three_probes":[0.9574040174484253,0.9569395780563354,0.9564130306243896],"model_uniform_max_error":1.461169517824601e-06,"mvp_uniform_max_error":1.1920928955078125e-07},
+        {"route":"fp_right","phase":"restored","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":115,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":1.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[945,91],[980,128],[999,163]],"depth_at_three_probes":[0.9574040174484253,0.9569395780563354,0.9564130306243896],"model_uniform_max_error":1.461169517824601e-06,"mvp_uniform_max_error":1.1920928955078125e-07},
+        {"route":"fp_left","phase":"baseline","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":115,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":1.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[308,64],[267,101],[246,138]],"depth_at_three_probes":[0.9543403387069702,0.9534557461738586,0.9526703953742981],"model_uniform_max_error":1.4563835293301963e-06,"mvp_uniform_max_error":2.384185791015625e-07},
+        {"route":"fp_left","phase":"wrong_intensity","expected_match":false,"uniform_match":false,"pixel_match":false,"queried_program_id":115,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":0.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[0,0,0,255],"pixel_coordinates":[[308,64],[267,101],[246,138]],"depth_at_three_probes":[0.9543403387069702,0.9534557461738586,0.9526703953742981],"model_uniform_max_error":1.4563835293301963e-06,"mvp_uniform_max_error":2.384185791015625e-07},
+        {"route":"fp_left","phase":"restored","expected_match":true,"uniform_match":true,"pixel_match":true,"queried_program_id":115,"queried_program_linked":true,"post_draw_current_program_id":0,"expected_intensity":1.0,"actual_intensity":1.0,"expected_rgb":[178,118,59],"actual_rgba_at_each_of_three_probes":[178,118,59,255],"pixel_coordinates":[[308,64],[267,101],[246,138]],"depth_at_three_probes":[0.9543403387069702,0.9534557461738586,0.9526703953742981],"model_uniform_max_error":1.4563835293301963e-06,"mvp_uniform_max_error":2.384185791015625e-07}
+      ],
+      "scope_limit": "Desktop modern authored plane through actual loose/held/worn and both FP item_surface consumers, normal fragment and field/reference/negative controls. No completion of the entire items family, S5.04, real human-arm pose, historical pending, cave endpoints, other backend or full S6 matrix."
+    },
     "initial_native": {
       "root_run_handle": 90556,
       "configuration": "Release",
@@ -233,14 +417,14 @@
       {"uniforms": ["uModel","uMvp"], "source": "Source CPU world request or authored fixed FP matrix, identity item node; supplied VP times that model", "expected": "Declared matrices; no read uniform selects the expected matrix"}
     ],
     "unchanged": "All authored texture/material/environment/field/intensity/gamma values, both FP poses, all probes, seven logical cases, RGB tolerance2, negative controls and exact restores. No production shader or renderer behavior change.",
-    "validation": "All queried uniforms audited against their existing source assignments. Canonical Release rebuild and one new native-program-identity execution are root-coordinated and pending. No new source/material/pose audit or native loop was started by this agent."
+    "validation": "Fourth root-coordinated Release native57625 passes21/21 checks with actual linked world109 and FP115 programs, both separate local owners and unchanged live91/94 shader map. All63 control pixels remain correct. The three prior FAIL reports/copies remain intact. No oracle, tolerance, geometry or renderer behavior changed."
   },
   "remaining_scope": [
-    "Root-coordinated rebuild and one authored open-plane native rerun with isolated program identity; all three prior native FAIL receipts, passing world chains and correct FP pixel observations remain retained",
     "FP and loose own-sample nontrivial actual authored cave-world endpoint proofs",
     "Original nine pending draws under exact current controlled pose/inputs and explicit fallback/readiness contract",
     "FP legacy unlit fallback and loose legacy own-field gaps, with separate safe production plan after evidence; common UI/static unlit shader is unchanged",
+    "Content-derived human arm/palm, animated FP pose, occlusion and full visual acceptance; the current material fixture uses a declared deterministic compatibility palm",
     "Creature, transparent and explicit UI/static consumer proofs from the original S5.04 ledger",
-    "Full S5.05 backend and S6 native/visual/performance coverage; no completion inferred from this scoped fixture"
+    "Full S5.05 backend and S6 native/visual/performance coverage; no completion inferred from this scoped desktop modern-item fixture"
   ]
 }
