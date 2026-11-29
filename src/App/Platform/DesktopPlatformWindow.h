@@ -10,6 +10,9 @@ namespace cutum
 
 class UDesktopPlatformWindow : public IUPlatformWindow
 {
+  friend void RunSaveErrorUiProbe(UApplication &application, UCore &core,
+                                  UDesktopPlatformWindow &desktop);
+
 public:
   bool Initialize(int width, int height, const char *title) override;
   bool InitializeHidden(int width, int height, const char *title);
