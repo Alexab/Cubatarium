@@ -2,7 +2,7 @@
 
 import unittest
 
-from engine_streaming_memory_phases import verify_generation_working_samples, verify_phase
+from engine_streaming_memory_phases import GENERATION_COMMIT, verify_generation_working_samples, verify_phase
 
 
 def phase():
@@ -142,6 +142,12 @@ class RetainedMemoryPhaseTest(unittest.TestCase):
 
 
 class GenerationWorkingStorageTest(unittest.TestCase):
+    def test_source_commit_has_priority_between_demand_and_token(self):
+        line = (b"I20261129 ... [WorldColumnSource] source=procedural outcome=committed "
+                b"coord=(-2,0,3) request_id=30 demand_id=29 priority=-20 token=31 queue_ms=3.0")
+        self.assertEqual(GENERATION_COMMIT.search(line).groups(), (b"-2", b"3", b"30", b"31"))
+        self.assertIsNone(GENERATION_COMMIT.search(line.replace(b"committed", b"worker_finished")))
+
     def sample(self):
         return {
             "schema": "generation-working-storage.v1",

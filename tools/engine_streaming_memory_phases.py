@@ -18,7 +18,7 @@ MARKER = b" [WorldMemoryPhase] "
 GENERATION_MARKER = b" [GenerationWorkingStorage] "
 GENERATION_COMMIT = re.compile(
     rb" \[WorldColumnSource\] source=procedural outcome=committed "
-    rb"coord=\((-?\d+),0,(-?\d+)\) request_id=(\d+) demand_id=\d+ token=(\d+)\b"
+    rb"coord=\((-?\d+),0,(-?\d+)\) request_id=(\d+) demand_id=\d+ priority=-?\d+ token=(\d+)\b"
 )
 
 
