@@ -199,6 +199,7 @@ class UCamera;
 class UWorldMeshService;
 class UChunkStorageService;
 class UWorldPersistence;
+class WorldSaveRelocation;
 struct TerrainRelightQueueSizes;
 class UWorldStreaming;
 class UChunkEmergeCoordinator;
@@ -378,6 +379,11 @@ public:
                             bool resume_streaming_after_save = true);
   /// Returns terminal status; inspect GetCooperativeSaveError for success.
   bool TickCooperativeSave(class IUProgressSink &sink, int chunkBudget);
+  void BeginCooperativeStagedSave(const std::string &staging_folder);
+  bool TickCooperativeStagedSave(class IUProgressSink &sink, int chunkBudget,
+                                 WorldSaveRelocation &relocation);
+  bool CanCommitCooperativeStagedSave() const;
+  void CommitCooperativeStagedSave(std::string destination) noexcept;
   const std::string &GetCooperativeSaveError() const;
   std::error_code GetCooperativeSaveErrorCode() const;
   bool IsCooperativeSaveDiskFull() const;

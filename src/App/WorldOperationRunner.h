@@ -9,7 +9,9 @@
 #include "World/View/WorldViewSettings.h"
 #include "WorldGen/Core/ProceduralSettings.h"
 #include <chrono>
+#include <filesystem>
 #include <functional>
+#include <memory>
 #include <string>
 
 namespace cutum
@@ -18,6 +20,7 @@ struct EnterLitSample;
 
 class UCore;
 class UWorld;
+class WorldSaveRelocation;
 
 enum class WorldRunnerOp
 {
@@ -27,7 +30,8 @@ enum class WorldRunnerOp
   SaveThenLoad,
   SaveThenCreate,
   EnterGame,
-  Shutdown
+  Shutdown,
+  Relocate
 };
 
 struct WorldRunnerRequest
@@ -44,12 +48,14 @@ struct WorldRunnerRequest
   bool shutdownSaveSession{false};
   bool shutdownCloseApplication{true};
   bool retryTransientSave{false};
+  std::filesystem::path relocationParent;
 };
 
 class UWorldOperationRunner
 {
 public:
   UWorldOperationRunner(UCore &core, UWorld &world);
+  ~UWorldOperationRunner();
   WorldOperationStorage InspectOwnedStorage(const UCore *core,const UWorld *world,bool history_known) const noexcept;
 
   void Start(WorldRunnerRequest request);
@@ -112,15 +118,18 @@ private:
     ShutdownSave,
     ShutdownFinalize,
     Done,
-    Failed
+    Failed,
+    Relocation
   };
 
   void Fail(const std::string &message, IUProgressSink &sink);
   bool TickSave(IUProgressSink &sink, int budget, bool resume_streaming);
+  bool TickRelocation(IUProgressSink &sink, int budget);
   bool TickWorldOp(IUProgressSink &sink, int chunkBudget);
   void PrepareCreateWorld();
 
   UCore &Core;
+  std::unique_ptr<WorldSaveRelocation> Relocation;
   UWorld &World;
   WorldRunnerRequest Request;
   Stage CurrentStage{Stage::Idle};

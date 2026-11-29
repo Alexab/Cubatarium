@@ -9,6 +9,7 @@
 #include "World/Chunks/Chunk.h"
 #include "World/Core/BlockWorld.h"
 #include "World/IO/ChunkStorageService.h"
+#include "World/IO/ColumnLightFlagsWriter.h"
 #include "World/IO/JsonChunkSerializer.h"
 #include "World/Lighting/LightCacheCertificate.h"
 #include <charconv>
@@ -32,35 +33,6 @@ using Clock = std::chrono::steady_clock;
 
 namespace
 {
-constexpr size_t kFlagRowBufferBytes = 32;
-
-void StreamColumnLightFlags(std::ostream &file, std::vector<glm::ivec2> columns,
-                            std::string_view escapedSignature,
-                            std::array<char, kFlagRowBufferBytes> &row)
-{
-  static_assert(2 * (std::numeric_limits<int>::digits10 + 2) + 4 <= kFlagRowBufferBytes);
-  SortUniqueColumnLightCacheColumns(columns);
-  char *const limit = row.data() + row.size();
-  file << R"({"complete":[)";
-  bool first = true;
-  for (const auto &column : columns)
-  {
-    if (!file)
-      return;
-    auto *end = row.data();
-    if (!first)
-      *end++ = ',';
-    first = false;
-    *end++ = '[';
-    end = std::to_chars(end, limit, column.x).ptr;
-    *end++ = ',';
-    end = std::to_chars(end, limit, column.y).ptr;
-    *end++ = ']';
-    file.write(row.data(), static_cast<std::streamsize>(end - row.data()));
-  }
-  file << R"(],"format_version":2,"light_signature":)" << escapedSignature << '}';
-}
-
 bool IsAsyncChunkIoTraceEnabled()
 {
   const char *value = std::getenv("CUBA_WORLD_COLUMN_SOURCE_TRACE");
@@ -294,7 +266,9 @@ void UAsyncChunkIO::SaveFlagsJob::operator()()
           {
             std::array<char, kFlagRowBufferBytes> row;
             observe(AsyncIoWorkerStage::Codec, row.size());
-            StreamColumnLightFlags(file, std::move(completeColumns), escaped_signature, row);
+            SortUniqueColumnLightCacheColumns(completeColumns);
+            StreamColumnLightFlags(file, completeColumns, escaped_signature, row);
+            std::vector<glm::ivec2>{}.swap(completeColumns);
           }
           observe(AsyncIoWorkerStage::Encoded, 0);
           file.flush();

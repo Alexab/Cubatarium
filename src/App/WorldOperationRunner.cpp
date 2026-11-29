@@ -10,6 +10,7 @@
 #include "World/Core/WorldLoadDiagnostics.h"
 #include "World/Diagnostics/EnterLitDiagnostics.h"
 #include "World/Mesh/WorldMeshService.h"
+#include "World/Persistence/WorldSaveRelocation.h"
 #include "World/Streaming/EnterVisualWarmupPolicy.h"
 #include "World/Streaming/OceanCruisePolicy.h"
 #include "glog/logging.h"
@@ -42,6 +43,7 @@ WorldOperationKind KindForRunnerOp(WorldRunnerOp op)
   case WorldRunnerOp::Save:
   case WorldRunnerOp::SaveThenLoad:
   case WorldRunnerOp::SaveThenCreate:
+  case WorldRunnerOp::Relocate:
     return WorldOperationKind::Save;
   case WorldRunnerOp::Load:
     return WorldOperationKind::Load;
@@ -66,8 +68,15 @@ UWorldOperationRunner::UWorldOperationRunner(UCore &core, UWorld &world)
 {
 }
 
+UWorldOperationRunner::~UWorldOperationRunner() = default;
+
 void UWorldOperationRunner::Start(WorldRunnerRequest request)
 {
+  if (Relocation)
+  {
+    World.CancelCooperativeOperation();
+    Relocation.reset();
+  }
   Request = std::move(request);
   Active = true;
   AnnouncedStage = Stage::Idle;
@@ -121,6 +130,9 @@ void UWorldOperationRunner::Start(WorldRunnerRequest request)
     }
     World.BeginBackgroundQuiesce(ShutdownQuiesceState);
     break;
+  case WorldRunnerOp::Relocate:
+    CurrentStage = Stage::Relocation;
+    break;
   }
 }
 
@@ -139,7 +151,10 @@ bool UWorldOperationRunner::TickSave(IUProgressSink &sink, int budget,
                                      bool resume_streaming)
 {
   if (std::chrono::steady_clock::now() < SaveRetryAt)
+  {
+    sink.Report("save", -1.0f, "Saving world...");
     return false;
+  }
   const std::string folder = Core.GetActiveWorldFolder().string();
   if (folder.empty())
   {
@@ -172,6 +187,74 @@ bool UWorldOperationRunner::TickSave(IUProgressSink &sink, int budget,
   return false;
 }
 
+bool UWorldOperationRunner::TickRelocation(IUProgressSink &sink, int budget)
+{
+  std::filesystem::path destination;
+  std::string persistence_path;
+  bool writing_location = false;
+  try
+  {
+    const auto &source = Core.GetActiveWorldFolder();
+    if (source.empty() || source.string() != World.GetWorldFolderPath())
+      throw std::runtime_error("The current save location is unavailable.");
+    if (!Relocation)
+    {
+      if (World.HasActiveCooperativeOperation())
+        throw std::runtime_error("Another operation still owns the current world.");
+      Relocation = std::make_unique<WorldSaveRelocation>(source, Request.relocationParent);
+      World.BeginCooperativeStagedSave(Relocation->StagingPath().string());
+      sink.Report("move", -1.f, "Preparing to move the world...");
+      return false;
+    }
+    if (!World.TickCooperativeStagedSave(sink, budget, *Relocation))
+      return false;
+    if (!World.GetCooperativeSaveError().empty())
+      throw std::runtime_error(World.GetCooperativeSaveError());
+    if (!World.CanCommitCooperativeStagedSave())
+      throw std::runtime_error("The current world changed before the move could be verified.");
+
+    // Prepare all in-memory path representations before either publication.
+    destination = Relocation->DestinationPath();
+    persistence_path = destination.string();
+    if (std::filesystem::path(persistence_path) != destination)
+      throw std::runtime_error("The selected folder name cannot be used by world storage.");
+    Relocation->Publish();
+    writing_location = true;
+    Core.WriteRelocatedWorldLocation(source, destination);
+  }
+  catch (const std::exception &error)
+  {
+    CubatariumLogError("SaveRelocation", error.what());
+    if (Relocation)
+    {
+      World.CancelCooperativeOperation();
+      if (!Relocation->Rollback())
+        CubatariumLogError("SaveRelocation", "Could not remove the provisional world copy");
+      Relocation.reset();
+    }
+    SaveFailure = true;
+    Fail(writing_location
+        ? "The game could not save the new location in its settings. Check that the settings drive can be written, then choose a folder again."
+        : "The world could not be saved in the selected folder. Choose another folder or try again.",
+        sink);
+    return true;
+  }
+
+  // The locator now points to a complete directory. No allocation or file
+  // write is needed to switch the live owners and acknowledge saved edits.
+  Relocation->KeepAfterLocatorCommit();
+  World.CommitCooperativeStagedSave(std::move(persistence_path));
+  Core.ActivateRelocatedWorldFolder(std::move(destination));
+  Relocation.reset();
+  Request.relocationParent.clear();
+  World.ResumeAfterSessionSave();
+  Success = true;
+  Active = false;
+  CurrentStage = Stage::Done;
+  sink.End(true);
+  return true;
+}
+
 bool UWorldOperationRunner::TickWorldOp(IUProgressSink &sink, int chunkBudget)
 {
   const int budget = std::max(1, chunkBudget);
@@ -183,7 +266,7 @@ bool UWorldOperationRunner::TickWorldOp(IUProgressSink &sink, int chunkBudget)
   case WorldRunnerOp::Load:
   {
     const std::string folder = Core.GetActiveWorldFolder().string();
-    if (folder.empty())
+    if (folder.empty() || !Core.IsWorldFolderAvailable(PendingWorldName))
     {
       Fail("No world folder to load.", sink);
       return true;
@@ -510,7 +593,8 @@ const char *UWorldOperationRunner::CurrentStageName() const
                                             "Runner.ShutdownSave",
                                             "Runner.ShutdownFinalize",
                                             "Runner.Done",
-                                            "Runner.Failed"};
+                                            "Runner.Failed",
+                                            "Runner.Relocation"};
   return kStageNames[static_cast<int>(CurrentStage)];
 }
 
@@ -538,6 +622,13 @@ bool UWorldOperationRunner::Tick(IUProgressSink &sink, int chunkBudgetPerFrame)
     return false;
 
   case Stage::PreReplaceTerrain:
+    if (Request.op == WorldRunnerOp::SaveThenLoad &&
+        !Core.IsWorldFolderAvailable(PendingWorldName))
+    {
+      World.ResumeAfterSessionSave();
+      Fail("The saved world folder is unavailable.", sink);
+      return true;
+    }
     sink.Report("teardown", 0.05f, "Clearing previous world...");
     if (!World.TryAbandonTerrainForWorldReplace())
       return false;
@@ -776,7 +867,7 @@ bool UWorldOperationRunner::Tick(IUProgressSink &sink, int chunkBudgetPerFrame)
   case Stage::ShutdownSave:
   {
     // Do not resume streaming after quit-save. PrepareForShutdown follows.
-    if (!Core.GetActiveWorldFolder().empty() && !TickSave(sink, budget, false))
+    if (!TickSave(sink, budget, false))
       return false;
     if (SaveFailure)
       return true;
@@ -802,6 +893,9 @@ bool UWorldOperationRunner::Tick(IUProgressSink &sink, int chunkBudgetPerFrame)
     CurrentStage = Stage::Done;
     sink.End(true);
     return true;
+
+  case Stage::Relocation:
+    return TickRelocation(sink, budget);
 
   default:
     break;

@@ -5,6 +5,7 @@
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/TerrainColumnUtil.h"
 #include "World/Core/BlockWorld.h"
+#include "World/IO/AtomicWorldFile.h"
 #include "World/IO/ColumnLightJsonReader.h"
 #include "World/IO/TerrainSliceLoad.h"
 #include "World/Lighting/PersistedSectionLight.h"
@@ -315,72 +316,14 @@ bool UChunkStorageService::WriteBytesAtomically(
     const std::string &filePath, const std::vector<uint8_t> &bytes,
     std::error_code *failure) const
 {
+  const auto error = bytes.empty() ? std::make_error_code(std::errc::invalid_argument)
+      : WriteWorldFileAtomically(filePath, [&](std::ostream &output) {
+          output.write(reinterpret_cast<const char *>(bytes.data()),
+                       static_cast<std::streamsize>(bytes.size()));
+        });
   if (failure)
-    failure->clear();
-  const auto fail = [failure](std::error_code error)
-  {
-    if (failure)
-      *failure = error ? error : std::make_error_code(std::errc::io_error);
-    return false;
-  };
-  if (bytes.empty())
-  {
-    return fail(std::make_error_code(std::errc::invalid_argument));
-  }
-  const std::filesystem::path target(filePath);
-  std::error_code directoryError;
-  std::filesystem::create_directories(target.parent_path(), directoryError);
-  if (directoryError)
-    return fail(directoryError);
-  const std::filesystem::path tempPath = filePath + ".tmp";
-  {
-    errno = 0;
-    std::ofstream file(tempPath, std::ios::binary);
-    if (!file.is_open())
-    {
-      return fail(std::error_code(errno, std::generic_category()));
-    }
-    file.write(reinterpret_cast<const char *>(bytes.data()),
-               static_cast<std::streamsize>(bytes.size()));
-    // Buffered writes can succeed while the eventual flush fails (for example
-    // when the destination runs out of space). Never publish that temp file.
-    file.flush();
-    if (!file.good())
-    {
-      const std::error_code writeError(errno, std::generic_category());
-      file.close();
-      std::error_code cleanupError;
-      std::filesystem::remove(tempPath, cleanupError);
-      return fail(writeError);
-    }
-    file.close();
-    if (file.fail())
-    {
-      const std::error_code closeError(errno, std::generic_category());
-      std::error_code cleanupError;
-      std::filesystem::remove(tempPath, cleanupError);
-      return fail(closeError);
-    }
-  }
-  // Never delete the last committed file to make room for its replacement.
-#ifdef _WIN32
-  const bool replaced = MoveFileExW(tempPath.c_str(), target.c_str(),
-                                   MOVEFILE_REPLACE_EXISTING |
-                                       MOVEFILE_WRITE_THROUGH) != 0;
-  const std::error_code replaceError = replaced ? std::error_code{} :
-      std::error_code(GetLastError(), std::system_category());
-#else
-  std::error_code replaceError;
-  std::filesystem::rename(tempPath, target, replaceError);
-  const bool replaced = !replaceError;
-#endif
-  if (!replaced)
-  {
-    std::error_code cleanupError;
-    std::filesystem::remove(tempPath, cleanupError);
-    return fail(replaceError);
-  }
-  return replaced;
+    *failure = error;
+  return !error;
 }
 
 bool UChunkStorageService::ReadBytesFromFile(

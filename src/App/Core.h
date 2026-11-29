@@ -217,6 +217,10 @@ public:
   {
     return ActiveWorldFolder;
   }
+  bool IsWorldFolderAvailable(const std::string &world_name) const;
+  void WriteRelocatedWorldLocation(const std::filesystem::path &source,
+                                   const std::filesystem::path &destination) const;
+  void ActivateRelocatedWorldFolder(std::filesystem::path folder) noexcept;
   void RefreshWorldListAfterSave();
 
 private:

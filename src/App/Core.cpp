@@ -30,6 +30,7 @@
 #include "App/Platform/Log.h"
 #include "App/RuntimeTuningConfig.h"
 #include "App/Settings/GraphicsQualityProfile.h"
+#include "App/WorldLocationLocator.h"
 #ifndef __ANDROID__
 #include "App/Platform/GameDataRoot.h"
 #endif
@@ -191,7 +192,42 @@ void UCore::UnwireRenderMeshSink()
 std::filesystem::path
 UCore::WorldFolderPath(const std::string &world_name) const
 {
-  return WorldPath / world_name;
+  if (world_name.empty())
+    return {};
+  try
+  {
+    if (const auto relocated = ReadWorldLocator(ConfigFilePath, world_name))
+      return *relocated;
+    return WorldPath / std::filesystem::u8path(world_name);
+  }
+  catch (const std::exception &error)
+  {
+    CubatariumLogError("World", error.what());
+    return {};
+  }
+}
+
+bool UCore::IsWorldFolderAvailable(const std::string &world_name) const
+{
+  const auto folder = WorldFolderPath(world_name);
+  std::error_code error;
+  return !folder.empty() && std::filesystem::is_directory(folder, error);
+}
+
+void UCore::WriteRelocatedWorldLocation(const std::filesystem::path &source,
+                                        const std::filesystem::path &destination) const
+{
+  const auto name = source.filename().u8string();
+  const auto resolved = WorldFolderPath(name);
+  if (ActiveWorldFolder != source || resolved.empty() ||
+      !std::filesystem::equivalent(source, resolved))
+    throw std::runtime_error("The active world location changed during relocation");
+  WriteWorldLocator(ConfigFilePath, name, destination);
+}
+
+void UCore::ActivateRelocatedWorldFolder(std::filesystem::path folder) noexcept
+{
+  ActiveWorldFolder = std::move(folder);
 }
 
 bool UCore::ShouldCreateWorldOnStartup() const
@@ -200,28 +236,19 @@ bool UCore::ShouldCreateWorldOnStartup() const
   {
     return true;
   }
-  if (!std::filesystem::exists(WorldPath) ||
-      !std::filesystem::is_directory(WorldPath))
+  try
   {
-    return true;
+    if (ReadWorldLocator(ConfigFilePath, DefaultWorldName))
+      return false;
   }
-
-  bool hasWorldFolder = false;
-  for (const auto &entry : std::filesystem::directory_iterator(WorldPath))
+  catch (const std::exception &error)
   {
-    if (entry.is_directory())
-    {
-      hasWorldFolder = true;
-      break;
-    }
+    // An unreadable world location needs recovery, even if the game can
+    // still see an obsolete copy in the original world directory.
+    CubatariumLogError("World", error.what());
+    return false;
   }
-  if (!hasWorldFolder)
-  {
-    return true;
-  }
-
-  const auto worldFolder = WorldFolderPath(DefaultWorldName);
-  return !std::filesystem::exists(worldFolder);
+  return !IsWorldFolderAvailable(DefaultWorldName);
 }
 
 void UCore::LoadConfig(const std::string &config_file_name)
@@ -1243,8 +1270,10 @@ bool UCore::PersistWorldMetadata()
 std::vector<std::string>
 UCore::PeekWorldResourcePacks(const std::string &world_name) const
 {
-  const auto path = WorldFolderPath(world_name) / "world_data.json";
-  std::ifstream file(path.string());
+  const auto folder = WorldFolderPath(world_name);
+  if (folder.empty())
+    return {};
+  std::ifstream file(folder / "world_data.json");
   if (!file.is_open())
   {
     return {};

@@ -27,8 +27,10 @@
 #include "World/Core/RuntimeTuning.h"
 #include "World/Core/World.h"
 #include "World/Diagnostics/JobStageTrace.h"
+#include "World/IO/AtomicWorldFile.h"
 #include "World/IO/TerrainSliceLoad.h"
 #include "World/IO/ColumnLightFlagReader.h"
+#include "World/IO/ColumnLightFlagsWriter.h"
 #include "World/Lighting/ChunkLighting.h"
 #include "World/Lighting/LightCacheCertificate.h"
 #include "World/Math/BlockTypes.h"
@@ -358,6 +360,20 @@ void UWorldPersistence::SetWorldFolderPath(const std::string &path)
   }
 }
 
+void UWorldPersistence::ActivateRelocatedFolder(std::string folder) noexcept
+{
+  // The session save fenced all old handles and wrote the current flag
+  // revision to staging. A full source volume must never be flushed here.
+  WorldFolderPath = std::move(folder);
+  ReadFailureEditCell.reset();
+  ReadFailureRecoverySaveDemand.reset();
+  ReadFailureRecoverySaveRequested = false;
+  FailedColumnRetryAfter.clear();
+  UnloadSaveReceipts.clear();
+  PendingSectionLightRestores.Clear();
+  DiskIndexWarmupPending = true;
+}
+
 bool UWorldPersistence::HasPersistedTerrainOnDisk(
     const std::string &world_folder_path)
 {
@@ -657,6 +673,40 @@ void UWorldPersistence::SaveColumnLightFlagsIfDirty(
     *enqueue_ms = std::chrono::duration<double, std::milli>(
                       std::chrono::steady_clock::now() - enqueue_started)
                       .count();
+  }
+}
+
+uint64_t UWorldPersistence::WriteSessionLightFlags(const std::string &folder)
+{
+  const bool signature_current = EnsureLightCacheSignatureCurrent();
+  if (!LightCompleteDirty)
+    return LightCompleteRevision;
+  if (!signature_current || LightCompleteSaveInFlight)
+    throw std::system_error(std::make_error_code(std::errc::resource_unavailable_try_again),
+                            "Current light settings are not ready to save");
+  const auto path = std::filesystem::path(folder) / "column_light.json";
+  const auto escaped_signature = json(LightCompleteSignature).dump();
+  std::array<char, kFlagRowBufferBytes> row;
+  const auto error = WriteWorldFileAtomically(path, [&](std::ostream &file) {
+    StreamColumnLightFlags(file, LightCompleteColumns, escaped_signature, row);
+  });
+  if (error)
+    throw std::filesystem::filesystem_error("Cannot save column light metadata", path, error);
+  return LightCompleteRevision;
+}
+
+bool UWorldPersistence::SessionLightFlagsCurrent(uint64_t revision) const noexcept
+{
+  return revision == LightCompleteRevision && !LightCompleteSaveInFlight;
+}
+
+void UWorldPersistence::AcknowledgeSessionLightFlags(uint64_t revision) noexcept
+{
+  if (SessionLightFlagsCurrent(revision))
+  {
+    LightCompleteDirty = false;
+    LightCompleteSaveFailures = 0;
+    LightCompleteSaveRetryAt = {};
   }
 }
 
@@ -4778,7 +4828,8 @@ void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
 
 AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
     UWorld &world, std::size_t max_slice_applies_override, double max_apply_ms,
-    std::optional<std::size_t> terrain_limit, const RequiredDataLease *entry_reserve)
+    std::optional<std::size_t> terrain_limit, const RequiredDataLease *entry_reserve,
+    ChunkIoDrainIntent intent)
 {
   const auto tick_started = std::chrono::steady_clock::now();
   AsyncChunkIoTickMetrics metrics;
@@ -4791,7 +4842,7 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
     return metrics;
   }
   ExpireTerrainReadCooldowns(tick_started);
-  if (DiskIndexWarmupPending && AsyncChunkIo)
+  if (DiskIndexWarmupPending && AsyncChunkIo && intent == ChunkIoDrainIntent::Ordinary)
     DiskIndexWarmupPending =
         !AsyncChunkIo->RequestDiskIndexWarmup(*ChunkStorage, WorldFolderPath);
 
@@ -5412,7 +5463,8 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
       }
     }
   }
-  if (ReadFailureRecoverySaveDemand && ReadFailureEditCell)
+  if (ReadFailureRecoverySaveDemand && ReadFailureEditCell &&
+      intent == ChunkIoDrainIntent::Ordinary)
   {
     // Flight-sim disables autosave. Keep the recovered demand until the
     // real write path admits it so an occupied budget cannot hide the check.
@@ -5427,10 +5479,11 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
     }
   }
   const auto light_flags_save_started = std::chrono::steady_clock::now();
-  SaveColumnLightFlagsIfDirty(&metrics.light_flags_snapshot_ms,
-                              &metrics.light_flags_enqueue_ms,
-                              &metrics.light_flags_complete_columns_n,
-                              &metrics.light_flags_saved_revision);
+  if (intent == ChunkIoDrainIntent::Ordinary)
+    SaveColumnLightFlagsIfDirty(&metrics.light_flags_snapshot_ms,
+                                &metrics.light_flags_enqueue_ms,
+                                &metrics.light_flags_complete_columns_n,
+                                &metrics.light_flags_saved_revision);
   metrics.light_flags_save_ms =
       std::chrono::duration<double, std::milli>(
           std::chrono::steady_clock::now() - light_flags_save_started)
@@ -5474,11 +5527,12 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
   return metrics;
 }
 
-bool UWorldPersistence::IsAsyncChunkIoQuiescent() const
+bool UWorldPersistence::IsAsyncChunkIoQuiescent(ChunkIoDrainIntent intent) const
 {
   if (!PendingAsyncColumnLoadSlices.empty() ||
       !PendingAsyncColumnSaveSlices.empty() || LightCompleteSaveInFlight ||
-      (!WorldFolderPath.empty() && LightCompleteDirty))
+      (intent == ChunkIoDrainIntent::Ordinary &&
+       !WorldFolderPath.empty() && LightCompleteDirty))
   {
     return false;
   }
@@ -5518,16 +5572,17 @@ void UWorldPersistence::TraceAsyncChunkIoShutdownState() const
   CubatariumLogInfo("WorldColumnSave", message);
 }
 
-bool UWorldPersistence::TickDrainAsyncChunkIo(UWorld &world, int max_iterations)
+bool UWorldPersistence::TickDrainAsyncChunkIo(UWorld &world, int max_iterations,
+                                               ChunkIoDrainIntent intent)
 {
   const int iterations = std::max(1, max_iterations);
   for (int i = 0; i < iterations; ++i)
   {
-    TickAsyncChunkIo(world);
+    TickAsyncChunkIo(world, 0, 0.0, std::nullopt, nullptr, intent);
   }
   // Only TickAsyncChunkIo may consume results: even a late old-folder ACK
   // must update its disk index, while current batches retain exact ownership.
-  return IsAsyncChunkIoQuiescent();
+  return IsAsyncChunkIoQuiescent(intent);
 }
 
 void UWorldPersistence::FlushAsyncChunkIo(UWorld &world)
@@ -5562,7 +5617,7 @@ void UWorldPersistence::AbortAsyncChunkIo(UWorld &world)
 }
 
 bool UWorldPersistence::AbortAsyncChunkIoFor(
-    UWorld &world, const std::chrono::milliseconds timeout)
+    UWorld &world, const std::chrono::milliseconds timeout, ChunkIoDrainIntent intent)
 {
   PendingSectionLightRestores.Clear();
   const auto abort_started = std::chrono::steady_clock::now();
@@ -5605,8 +5660,8 @@ bool UWorldPersistence::AbortAsyncChunkIoFor(
   (void)AsyncChunkIo->DiscardCancelledLoads();
   if (timeout.count() > 0)
     (void)AsyncChunkIo->WaitIdleFor(timeout);
-  TickAsyncChunkIo(world);
-  return IsAsyncChunkIoQuiescent();
+  TickAsyncChunkIo(world, 0, 0.0, std::nullopt, nullptr, intent);
+  return IsAsyncChunkIoQuiescent(intent);
 }
 
 std::optional<int> UWorldPersistence::TerrainReadOrder::TakeNext()

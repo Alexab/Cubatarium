@@ -23,6 +23,7 @@
 #include "World/Objects/ObjectLibrary.h"
 #include "World/Persistence/OwnershipSnapshot.h"
 #include "World/Persistence/WorldPersistence.h"
+#include "World/Persistence/WorldSaveRelocation.h"
 #include "World/Streaming/ChunkEmergeCoordinator.h"
 #include "World/Streaming/ChunkRenderDemand.h"
 #include "World/Streaming/EnterVisualWarmupPolicy.h"
@@ -727,6 +728,8 @@ const char *UWorldCooperativeSession::PhaseId() const
     return "scan_save_chunks";
   case Phase::DrainAsyncIo:
     return "drain_async_io";
+  case Phase::CopySaveSource:
+    return "copy_save_source";
   case Phase::SaveChunks:
     return "save_chunks";
   case Phase::SaveMetadataMarker:
@@ -955,6 +958,58 @@ void UWorldCooperativeSession::BeginSave(UWorld &world,
   OperationStartedAt = std::chrono::steady_clock::now();
   PhaseStartedAt = OperationStartedAt;
   (void)world;
+}
+
+void UWorldCooperativeSession::BeginStagedSave(UWorld &world,
+                                              const std::string &staging_folder)
+{
+  auto source = world.GetWorldFolderPath();
+  BeginSave(world, staging_folder, false);
+  StagedSaveSource = std::move(source);
+}
+
+bool UWorldCooperativeSession::CanCommitStagedSave(const UWorld &world) const
+{
+  if (StagedSaveSource.empty() || Active || Failed || CurrentPhase != Phase::Done ||
+      world.GetWorldFolderPath() != StagedSaveSource ||
+      world.ProceduralTemplate.MinHeight != Save.MinY ||
+      world.ProceduralTemplate.MaxHeight != Save.MaxY || !world.Persistence ||
+      !world.Persistence->IsAsyncChunkIoQuiescent(ChunkIoDrainIntent::SessionSave) ||
+      !world.Persistence->SessionLightFlagsCurrent(Save.LightFlagsRevision) ||
+      !world.BlockRegistry || world.BlockRegistry->GetDefinitionsCatalogSnapshot() != Save.Catalog)
+    return false;
+
+  const auto &manager = world.BlockWorld.GetChunkManager();
+  if (manager.GetUnresolvedTerrainColumnRead())
+    return false;
+  for (const auto &[ground, stamp] : Save.WrittenColumns)
+    if (!stamp.Covers(ground, Save.MinY, Save.MaxY) || !stamp.Matches(manager))
+      return false;
+  const int min_cy = FloorDiv(Save.MinY, CHUNK_SIZE);
+  const int max_cy = FloorDiv(Save.MaxY, CHUNK_SIZE);
+  for (const auto &modified : world.ModifiedChunks)
+    if (modified.y < min_cy || modified.y > max_cy ||
+        !Save.WrittenColumns.count({modified.x, 0, modified.z}))
+      return false;
+  bool all_current_columns_written = true;
+  manager.ForEachTerrainDataColumn([&](glm::ivec3 ground) {
+    if (!Save.WrittenColumns.count(ground) &&
+        IsTerrainColumnSaveCandidate(world.BlockWorld, ground, Save.MaxY, Save.MinY))
+      all_current_columns_written = false;
+  });
+  return all_current_columns_written;
+}
+
+void UWorldCooperativeSession::CommitStagedSave(UWorld &world,
+                                                std::string destination) noexcept
+{
+  auto &manager = world.BlockWorld.GetChunkManager();
+  for (const auto &[ground, stamp] : Save.WrittenColumns)
+    AcknowledgeTerrainColumnEdits(manager, world.ModifiedChunks, ground, stamp,
+                                  Save.MinY, Save.MaxY);
+  world.Persistence->AcknowledgeSessionLightFlags(Save.LightFlagsRevision);
+  world.Persistence->ActivateRelocatedFolder(std::move(destination));
+  std::string{}.swap(StagedSaveSource);
 }
 
 void UWorldCooperativeSession::BeginCreate(UWorld &world,
@@ -1397,7 +1452,7 @@ void UWorldCooperativeSession::SealFluidInGenerationPatch(UWorld &world)
 }
 
 bool UWorldCooperativeSession::Tick(UWorld &world, IUProgressSink &sink,
-                                    int chunkBudget)
+                                     int chunkBudget, WorldSaveRelocation *relocation)
 try
 {
   if (!Active || Failed)
@@ -1409,7 +1464,7 @@ try
 
   if (Kind == WorldCoopKind::Save && CurrentPhase >= Phase::SaveChunks &&
       CurrentPhase <= Phase::SaveMetadataDiag &&
-      (world.GetWorldFolderPath() != FolderPath ||
+      (world.GetWorldFolderPath() != (StagedSaveSource.empty() ? FolderPath : StagedSaveSource) ||
        world.ProceduralTemplate.MinHeight != Save.MinY ||
        world.ProceduralTemplate.MaxHeight != Save.MaxY ||
        (world.BlockRegistry
@@ -1583,6 +1638,22 @@ try
     HandlePhaseDrainAsyncIo(world, sink, budget);
     break;
   }
+  case Phase::CopySaveSource:
+  {
+    if (!relocation || world.GetWorldFolderPath() != StagedSaveSource)
+    {
+      FailSave(world, sink, "The current save location changed while preparing the move.");
+      break;
+    }
+    Report(sink, "copy_save_source", -1.f, "Copying world files...");
+    if (relocation->TickCopy(budget))
+    {
+      std::filesystem::create_directories(std::filesystem::path(FolderPath) / "chunks");
+      ScanSaveChunkCoords(world);
+      CurrentPhase = Phase::SaveChunks;
+    }
+    break;
+  }
   case Phase::ScanSaveChunks:
   {
     CubatariumLogInfo("Save", "scan_save_chunks begin");
@@ -1639,7 +1710,18 @@ try
   }
   case Phase::SaveMetadataDiag:
   {
+    if (world.Persistence)
+      Save.LightFlagsRevision = world.Persistence->WriteSessionLightFlags(FolderPath);
+    if (!StagedSaveSource.empty())
+    {
+      CurrentPhase = Phase::Done;
+      Active = false;
+      Report(sink, "save_staged", -1.f, "Checking the relocated world...");
+      break;
+    }
     world.SaveMovementDiagnostics(FolderPath + "/movement_diagnostics.json");
+    if (world.Persistence)
+      world.Persistence->AcknowledgeSessionLightFlags(Save.LightFlagsRevision);
     auto &manager = world.BlockWorld.GetChunkManager();
     for (const auto &[ground, stamp] : Save.WrittenColumns)
     {
@@ -1754,6 +1836,11 @@ void UWorldCooperativeSession::HandlePhaseInit(UWorld &world,
     if (const auto blocked =
             world.BlockWorld.GetChunkManager().GetUnresolvedTerrainColumnRead())
     {
+      if (!StagedSaveSource.empty())
+      {
+        FailSave(world, sink, "Some terrain in the current save could not be read.");
+        return;
+      }
       // Keep the original world/folder and local edits alive while retrying.
       // Never finish a save or clear ModifiedChunks after skipping terrain.
       if (!world.ProceduralTemplate.AsyncChunkIo && world.BlockRegistry)
@@ -1773,7 +1860,7 @@ void UWorldCooperativeSession::HandlePhaseInit(UWorld &world,
         world.Persistence->TickAsyncChunkIo(world, 10, 6.0);
       }
       Report(sink, "save_waiting_for_terrain", -1.f,
-             "Cannot save unread terrain. Retrying the saved data...");
+             "Saving world...");
       return;
     }
     // Never QuiesceBackgroundWork here: it latches BackgroundQuiesceFinished
@@ -1787,12 +1874,19 @@ void UWorldCooperativeSession::HandlePhaseInit(UWorld &world,
       // Poll cancellation of reads, but preserve and finish older writes
       // before changing the folder/catalog or issuing newer synchronous ones.
       if (!world.Persistence->AbortAsyncChunkIoFor(
-              world, std::chrono::milliseconds(0)))
+              world, std::chrono::milliseconds(0), ChunkIoDrainIntent::SessionSave))
       {
         ReportSaveIoWait(world, sink);
         return;
       }
       Save.IoWaitStartedAt = {};
+    }
+    if (!StagedSaveSource.empty())
+    {
+      if (world.Streaming && world.Streaming->HasStreamer())
+        world.Streaming->GetStreamer()->SetEnabled(false);
+      CurrentPhase = Phase::CopySaveSource;
+      return;
     }
     // Quit-save: skip catalog reload (unchanged after quiesce).
     if (ResumeStreamingAfterSave)
@@ -3217,7 +3311,7 @@ void UWorldCooperativeSession::HandlePhaseDrainAsyncIo(UWorld &world,
     CubatariumLogInfo("Save", "drain_async_io begin");
   }
   const bool drained = !world.Persistence || world.Persistence->TickDrainAsyncChunkIo(
-      world, std::max(budget * 2, 8));
+      world, std::max(budget * 2, 8), ChunkIoDrainIntent::SessionSave);
   ++Save.SaveDrainIoFrames;
   if (!drained)
   {
@@ -3273,10 +3367,15 @@ void UWorldCooperativeSession::HandlePhaseSaveChunks(UWorld &world,
     if (world.BlockWorld.GetChunkManager().HasUnresolvedTerrainColumnRead(
             coord))
     {
+      if (!StagedSaveSource.empty())
+      {
+        FailSave(world, sink, "Some terrain in the current save could not be read.");
+        return;
+      }
       --Save.SaveChunkIndex;
       CurrentPhase = Phase::Init;
       Report(sink, "save_waiting_for_terrain", -1.f,
-             "Cannot save unread terrain. Retrying the saved data...");
+             "Saving world...");
       return;
     }
     if (save_by_ground_column)

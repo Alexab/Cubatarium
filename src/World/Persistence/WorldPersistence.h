@@ -47,6 +47,8 @@ class UWorld;
 struct BlockDefinitionCatalog;
 struct RequiredDataLease;
 
+enum class ChunkIoDrainIntent { Ordinary, SessionSave };
+
 struct TerrainRelightQueueSizes
 {
   size_t fifo_entries{0};
@@ -158,13 +160,16 @@ public:
                                            std::size_t max_slice_applies = 0,
                                            double max_apply_ms = 0.0,
                                            std::optional<std::size_t> terrain_limit = std::nullopt,
-                                           const RequiredDataLease *entry_reserve = nullptr);
+                                           const RequiredDataLease *entry_reserve = nullptr,
+                                           ChunkIoDrainIntent intent = ChunkIoDrainIntent::Ordinary);
   void FlushAsyncChunkIo(UWorld &world);
-  bool TickDrainAsyncChunkIo(UWorld &world, int max_iterations);
-  bool IsAsyncChunkIoQuiescent() const;
+  bool TickDrainAsyncChunkIo(UWorld &world, int max_iterations,
+                             ChunkIoDrainIntent intent = ChunkIoDrainIntent::Ordinary);
+  bool IsAsyncChunkIoQuiescent(ChunkIoDrainIntent intent = ChunkIoDrainIntent::Ordinary) const;
   void TraceAsyncChunkIoShutdownState() const;
   void AbortAsyncChunkIo(UWorld &world);
-  bool AbortAsyncChunkIoFor(UWorld &world, std::chrono::milliseconds timeout);
+  bool AbortAsyncChunkIoFor(UWorld &world, std::chrono::milliseconds timeout,
+                           ChunkIoDrainIntent intent = ChunkIoDrainIntent::Ordinary);
   void EnqueueTerrainColumnRelight(int world_x, int world_z,
                                    bool priority, int min_y,
                                    int max_y,
@@ -315,6 +320,12 @@ public:
                                    uint64_t *saved_revision = nullptr);
 
 private:
+  friend class UWorldCooperativeSession;
+  uint64_t WriteSessionLightFlags(const std::string &folder);
+  bool SessionLightFlagsCurrent(uint64_t revision) const noexcept;
+  void AcknowledgeSessionLightFlags(uint64_t revision) noexcept;
+  void ActivateRelocatedFolder(std::string folder) noexcept;
+
   auto MakeStoredUWorldPersistence0();
 
   friend void RunTerrainSaveFailureProbe(UCore &core);

@@ -15546,6 +15546,29 @@ bool UWorld::TickCooperativeSave(IUProgressSink &sink, int chunkBudget)
   return CoopSession->Tick(*this, sink, chunkBudget);
 }
 
+void UWorld::BeginCooperativeStagedSave(const std::string &staging_folder)
+{
+  if (!CoopSession)
+    CoopSession = std::make_unique<UWorldCooperativeSession>();
+  CoopSession->BeginStagedSave(*this, staging_folder);
+}
+
+bool UWorld::TickCooperativeStagedSave(IUProgressSink &sink, int chunkBudget,
+                                       WorldSaveRelocation &relocation)
+{
+  return CoopSession->Tick(*this, sink, chunkBudget, &relocation);
+}
+
+bool UWorld::CanCommitCooperativeStagedSave() const
+{
+  return CoopSession && CoopSession->CanCommitStagedSave(*this);
+}
+
+void UWorld::CommitCooperativeStagedSave(std::string destination) noexcept
+{
+  CoopSession->CommitStagedSave(*this, std::move(destination));
+}
+
 const std::string &UWorld::GetCooperativeSaveError() const
 {
   static const std::string empty;

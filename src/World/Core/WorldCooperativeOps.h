@@ -14,6 +14,7 @@
 
 namespace cutum
 {
+class WorldSaveRelocation;
 struct EnterWarmupStepSample;
 struct BlockDefinitionCatalog;
 
@@ -51,10 +52,14 @@ public:
   /// must not recreate streamer/worker pools before PrepareForShutdown.
   void BeginSave(UWorld &world, const std::string &world_folder_path,
                  bool resume_streaming_after_save = true);
+  void BeginStagedSave(UWorld &world, const std::string &staging_folder);
+  bool CanCommitStagedSave(const UWorld &world) const;
+  void CommitStagedSave(UWorld &world, std::string destination) noexcept;
   void BeginCreate(UWorld &world, const std::string &world_name,
                    bool prepare_visuals = true);
   /// @return true when the operation finished successfully.
-  bool Tick(UWorld &world, IUProgressSink &sink, int chunkBudget);
+  bool Tick(UWorld &world, IUProgressSink &sink, int chunkBudget,
+            WorldSaveRelocation *relocation = nullptr);
   /// Era31 I-T4: force-complete EnterGame load when visual cap reached.
   bool ForceCapEnterGameVisual(UWorld &world, IUProgressSink &sink);
   const std::string &SaveError() const { return ErrorMessage; }
@@ -94,6 +99,7 @@ private:
     FinalizeWorld,
     ScanSaveChunks,
     DrainAsyncIo,
+    CopySaveSource,
     SaveChunks,
     SaveMetadataMarker,
     SaveMetadataUsers,
@@ -165,6 +171,7 @@ private:
   std::chrono::steady_clock::time_point OperationStartedAt{};
   std::chrono::steady_clock::time_point PhaseStartedAt{};
   std::string FolderPath;
+  std::string StagedSaveSource;
   std::string TargetWorldName;
 
   // These options are supplied by the application runtime configuration and
@@ -284,6 +291,7 @@ private:
     size_t SaveChunkIndex{0};
     bool SaveUsesTerrainColumns{false};
     int SaveDrainIoFrames{0};
+    uint64_t LightFlagsRevision{0};
     std::chrono::steady_clock::time_point IoWaitStartedAt{};
   };
   FSaveState Save;

@@ -13,6 +13,7 @@
 #include "App/Core.h"
 #include "App/Platform/Log.h"
 #include "App/ResourcePackBootstrap.h"
+#include "App/WorldLocationLocator.h"
 #include "Creatures/Core/Creature.h"
 #include "Game/Survival/SurvivalSystems.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
@@ -170,6 +171,8 @@ void UWorldLifecycleFacade::LoadWorld(UCore &core,
   CubatariumLogInfo("World", "load begin name=" + world_name);
   try
   {
+    if (!core.IsWorldFolderAvailable(world_name))
+      throw std::runtime_error("The saved world folder is unavailable.");
     core.ActiveWorldFolder = core.WorldFolderPath(world_name);
     // Ground drops never persist in saves; stale ones from a previous world
     // must not leak into the newly loaded one.
@@ -315,27 +318,23 @@ void UWorldLifecycleFacade::LoadWorldList(UCore &core,
 {
   core.WorldList.clear();
 
-  if (!std::filesystem::exists(world_path) ||
-      !std::filesystem::is_directory(world_path))
-  {
-    return;
-  }
-
+  const auto add = [&](std::string name) {
+    if (std::find(core.WorldList.begin(), core.WorldList.end(), name) == core.WorldList.end())
+      core.WorldList.push_back(std::move(name));
+  };
   try
   {
-    for (const auto &entry : std::filesystem::directory_iterator(world_path))
+    if (std::filesystem::is_directory(world_path))
     {
-      if (!entry.is_directory())
-      {
-        continue;
-      }
-      const std::string Name = entry.path().filename().string();
-      if (std::find(core.WorldList.begin(), core.WorldList.end(), Name) ==
-          core.WorldList.end())
-      {
-        core.WorldList.push_back(Name);
-      }
+      for (const auto &entry : std::filesystem::directory_iterator(world_path))
+        if (entry.is_directory())
+        {
+          auto name = entry.path().filename().u8string();
+          if (name.rfind(".cubatarium-save-", 0) != 0)
+            add(std::move(name));
+        }
     }
+    ForEachWorldLocatorName(core.ConfigFilePath, add);
   }
   catch (const std::filesystem::filesystem_error &ex)
   {
@@ -369,6 +368,8 @@ void UWorldLifecycleFacade::SaveWorld(UCore &core,
   if (core.ActiveWorldFolder.empty())
   {
     core.ActiveWorldFolder = core.WorldFolderPath(world_name);
+    if (core.ActiveWorldFolder.empty())
+      throw std::runtime_error("The saved world folder is unavailable.");
   }
   CubatariumLogInfo("World", "save begin name=" + world_name +
                                  " path=" + core.ActiveWorldFolder.string());
@@ -447,6 +448,11 @@ std::string
 UWorldLifecycleFacade::AllocateNextWorldName(const UCore &core) const
 {
   int maxNumber = 0;
+  const auto consider = [&](const std::string &name) {
+    int number = 0;
+    if (ParseWorldNumberSuffix(name, number))
+      maxNumber = std::max(maxNumber, number);
+  };
   if (std::filesystem::exists(core.WorldPath) &&
       std::filesystem::is_directory(core.WorldPath))
   {
@@ -457,13 +463,10 @@ UWorldLifecycleFacade::AllocateNextWorldName(const UCore &core) const
       {
         continue;
       }
-      int number = 0;
-      if (ParseWorldNumberSuffix(entry.path().filename().string(), number))
-      {
-        maxNumber = std::max(maxNumber, number);
-      }
+      consider(entry.path().filename().u8string());
     }
   }
+  ForEachWorldLocatorName(core.ConfigFilePath, consider);
 
   char nameBuffer[16];
   std::snprintf(nameBuffer, sizeof(nameBuffer), "World_%03d", maxNumber + 1);

@@ -6,6 +6,7 @@
 #include "Gui/Screens/NewWorldScreen.h"
 #include "Gui/Screens/LoadWorldScreen.h"
 #include "Core/Memory/RootStorageSource.h"
+#include "World/Persistence/WorldSaveRelocation.h"
 namespace cutum {
 namespace {
 void Text(NameStorageEnvelope &e,const std::string &s) noexcept {const auto n=NameStorageExternalBytes(s);if(n)NameStorageAdd(e,NameStorageBufferRequest(n,1,e));}
@@ -51,7 +52,12 @@ WorldOperationStorage UWorldOperationRunner::InspectOwnedStorage(const UCore *co
   out.supported=RootOwnerRepresentationSupported && history_known && core==&Core && world==&World;if(!out.supported)return out;
   out.requests[0]=sizeof(*this);NameStorageEnvelope e;e.supported=true;Text(e,Request.worldName);out.requests[1]=e.requested;out.requests[2]=Settings(Request.settings,e);
   NameStorageEnvelope vectors,text;vectors.supported=text.supported=true;Packs(Request.packs,vectors,text);out.requests[3]=vectors.requested;out.requests[4]=text.requested;
-  NameStorageEnvelope retained;retained.supported=true;Text(retained,Error);Text(retained,PendingWorldName);out.requests[5]=retained.requested;
+  NameStorageEnvelope retained;retained.supported=true;Text(retained,Error);Text(retained,PendingWorldName);
+  StlSourceStorage relocation;relocation.Text(Request.relocationParent.native());
+  if(Relocation)Relocation->InspectRequestedStorage(relocation);
+  NameStorageAdd(retained,relocation.bytes.requested);
+  retained.overflow=retained.overflow || relocation.bytes.overflow;
+  out.requests[5]=retained.requested;out.supported=out.supported && relocation.bytes.supported;
   NameStorageEnvelope total;total.supported=true;for(auto n:out.requests)NameStorageAdd(total,n);out.overflow=e.overflow || vectors.overflow || text.overflow || retained.overflow || total.overflow;if(out.overflow)out.supported=false;return out;
 }
 ApplicationOperationStorage UApplication::InspectOperationStorage(const AllocatorSourcePhase &phase,bool known)const noexcept {
