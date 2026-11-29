@@ -6675,6 +6675,150 @@ static void TestCancelledMeshRetryReceipts(
   Expect(outcomes, "cancellation retires abandoned retry receipts and preserves protected receipts");
 }
 
+static void TestMeshCancellationStorage(
+    cutum::UBlockRegistry &registry,
+    const cutum::UBlockDefinitionStorage *definitions)
+{
+  using namespace cutum;
+  const std::array<glm::ivec3, 4> coordinates = {
+      glm::ivec3(3, 0, 0), glm::ivec3(-1, 0, 0), glm::ivec3(4, 0, 0), glm::ivec3(1, 0, 0)};
+  const std::array<uint64_t, 4> original = {931, 932, 933, 934};
+  for (const bool selective : {false, true})
+  {
+    UBlockWorld world;
+    world.SetFluidDefinitions(definitions);
+    world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+    for (const auto coord : coordinates)
+    {
+      const auto origin = coord * CHUNK_SIZE;
+      world.SetBlock(origin + glm::ivec3(8), kStone);
+      world.SetBlock(origin + glm::ivec3(9, 9, 8), kTallGrass);
+    }
+    UAsyncMeshBuilder builder(1);
+    builder.SetCompletedCapacity(5);
+    const auto submit = [&](glm::ivec3 coord, uint64_t revision) {
+      return builder.Enqueue(ChunkMeshSnapshot::Capture(world, coord, revision,
+          nullptr, nullptr, MeshLightInputs::PhysicalField), registry, true) &&
+          builder.WaitIdleFor(std::chrono::seconds(5));
+    };
+    auto &admission = UPipelineAdmission::Get();
+    const auto initial_credit = admission.ResultPendingBytes();
+
+    Expect(submit(coordinates[0], 929) && submit(coordinates[1], 930) &&
+               builder.DrainCompleted(2).size() == 2,
+           "preparing cancellation with a wrapped completion ring");
+    for (size_t n = 0; n < coordinates.size(); ++n)
+      Expect(submit(coordinates[n], original[n]), "wrapped cancellation completes real CPU work");
+    const auto ready_credit = admission.ResultPendingBytes();
+    Expect(ready_credit > initial_credit, "wrapped completions retain result credits");
+
+    const auto ready_revisions = [&]() {
+      std::array<uint64_t, 4> revisions{};
+      size_t ready_count = 0;
+      builder.InspectCompletedStorage([](size_t) {}, [&](const MeshBuildResult &item, bool ready) {
+        if (ready)
+        {
+          Expect(ready_count < revisions.size() && !item.batches.empty() &&
+                     item.crossCenters.count(kTallGrass) == 1 && item.ResultCredit &&
+                     item.ResultCredit->Held(),
+                 "ready slot keeps live geometry, cross instances and credit");
+          revisions[ready_count++] = item.sourceRevision;
+        }
+        else
+        {
+          Expect(item.batches.capacity() == 0 && item.crossCenters.empty() &&
+                     !item.PendingSnapshot && !item.ResultCredit && !item.RenderLight &&
+                     !item.InputCatalog && !item.GeometryInputs.catalog &&
+                     !item.GeometryInputs.world_geometry_identity && !item.RetryAllowed,
+                 "inactive slot has retired the original mesh payload owners");
+        }
+      });
+      return revisions;
+    };
+    Expect(ready_revisions() == original, "wrapped completion ring has the expected four owners");
+
+    const size_t removed = selective ? 2 : 4;
+    observation::Counts empty_result_storage;
+    {
+      observation::Scope measure;
+      const MeshBuildResult empty;
+      empty_result_storage = observation::Snapshot();
+    }
+    size_t previous_shape_peak = 0;
+    {
+      observation::Scope measure;
+      const std::vector<MeshBuildResult> previous_destination(removed);
+      previous_shape_peak = observation::Snapshot().peak;
+    }
+    bool cancelled = false;
+    size_t refusals = 0;
+    for (; refusals < 32; ++refusals)
+    {
+      observation::Counts storage;
+      {
+        observation::Scope measure(refusals);
+        try
+        {
+          if (selective)
+            builder.CancelPendingOutsideHorizontalRadius(glm::ivec3(0), 1);
+          else
+            builder.CancelPending();
+          cancelled = true;
+        }
+        catch (const std::bad_alloc &) {}
+        storage = observation::Snapshot();
+      }
+      if (cancelled)
+      {
+        std::cout << "mesh_cancel_storage selective=" << selective
+                  << " victims=" << removed << " refusals=" << refusals
+                  << " attempts=" << storage.attempts << " peak=" << storage.peak
+                  << " largest_request=" << storage.max_request
+                  << " refreshed_ring_backing=" << storage.live
+                  << " old_destination_only=" << previous_shape_peak << '\n';
+        Expect(storage.peak < previous_shape_peak,
+               "the cancellation transaction uses less scratch than the old result array alone");
+        Expect(storage.live == removed * empty_result_storage.live &&
+                   storage.blocks == removed * empty_result_storage.blocks,
+               "cancellation leaves only the freshly empty cross tables in the existing ring");
+        break;
+      }
+      Expect(storage.live == 0 && storage.blocks == 0 && ready_revisions() == original &&
+                 builder.GetCompletedCapacity() == 5 &&
+                 admission.ResultPendingBytes() == ready_credit &&
+                 std::all_of(coordinates.begin(), coordinates.end(), [&](glm::ivec3 coord) {
+                   return builder.IsInFlight(coord);
+                 }) &&
+                 builder.GetDiscardedLateCount() == 0,
+             "refused cancellation preserves wrapped FIFO, owners and reservations");
+    }
+    const std::array<uint64_t, 4> kept = selective
+        ? std::array<uint64_t, 4>{932, 934, 0, 0} : std::array<uint64_t, 4>{};
+    Expect(cancelled && refusals > 0 && ready_revisions() == kept &&
+               builder.GetCompletedCapacity() == 5 &&
+               builder.GetDiscardedLateEpochCount() == (selective ? 0u : removed),
+           "cancellation retires exact victims and preserves protected FIFO in the same ring");
+    const auto kept_credit = admission.ResultPendingBytes();
+    Expect(selective ? kept_credit > initial_credit && kept_credit < ready_credit
+                     : kept_credit == initial_credit,
+           "only the protected completions retain their original credits");
+    const auto delivered = builder.DrainCompleted(4).size();
+    Expect(delivered == (selective ? 2u : 0u) &&
+               admission.ResultPendingBytes() == initial_credit &&
+               builder.TakeDiscardedCoords().empty() && builder.TakeOverflowCoords().empty(),
+           "the protected batch delivers once and withdrawn jobs leave no retry");
+    Expect(submit(coordinates[0], 935), "fresh mesh demand reaches the worker after cancellation");
+    {
+      const auto fresh = builder.DrainCompleted(1);
+      Expect(fresh.size() == 1 && fresh.front().sourceRevision == 935 &&
+                 !fresh.front().batches.empty(),
+             "fresh demand returns current geometry through the same ring");
+    }
+    Expect(admission.ResultPendingBytes() == initial_credit,
+           "fresh result retires its credit after delivery");
+  }
+}
+
 static void TestForgottenMeshJobLifetime(
     cutum::UBlockRegistry &registry,
     const cutum::UBlockDefinitionStorage *definitions)
@@ -14461,6 +14605,7 @@ int main(int argc, char **argv)
   TestMeshCompletedDrainStorage(registry, definitions.get());
   TestMeshSameKeySupersession(registry, definitions.get());
   TestCancelledMeshRetryReceipts(registry, definitions.get());
+  TestMeshCancellationStorage(registry, definitions.get());
   const bool same_frame_ok = TestSameFrameDirtyCoalescing(registry, definitions.get());
   const bool deferred_ok = TestDeferredRemeshRetirement(registry, definitions.get());
   const bool deferred_capacity_ok = TestDeferredRemeshCapacity(registry, definitions.get());

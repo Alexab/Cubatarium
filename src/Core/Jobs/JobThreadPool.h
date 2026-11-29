@@ -631,14 +631,16 @@ public:
     return false;
   }
 
-  /// Remove queued results which no longer have a live owner. Preserves the
-  /// relative order of retained entries and releases storage for erased ones.
-  // Prepare storage for every selected result before moving any queue value.
-  // The predicate is read-only and will be evaluated twice under the lock.
-  template <typename Pred> std::vector<T> ExtractIf(Pred &&pred)
+  // Remove selected results in FIFO order. The callbacks run under Mutex and
+  // must not reenter. Prepare may allocate before any value moves. Retire
+  // transfers the selected value's owners out of the slot and cannot throw.
+  // The read-only predicate is evaluated twice.
+  template <typename Pred, typename Prepare, typename Retire>
+  void RetireIf(Pred &&pred, Prepare &&prepare, Retire &&retire)
   {
     static_assert(std::is_nothrow_move_assignable_v<T>);
     static_assert(std::is_nothrow_invocable_r_v<bool, Pred &, const T &>);
+    static_assert(std::is_nothrow_invocable_v<Retire &, std::size_t, T &>);
     std::lock_guard<std::mutex> lock(Mutex);
     const auto item_at = [&](std::size_t offset) -> T &
     { return Items[(Head + offset) % Items.size()]; };
@@ -646,14 +648,14 @@ public:
     for (std::size_t i = 0; i < Count; ++i)
       selected += pred(std::as_const(item_at(i)));
     if (selected == 0)
-      return {};
-    std::vector<T> extracted(selected);
+      return;
+    prepare(selected);
     std::size_t removed = 0;
     for (std::size_t i = 0; i < Count; ++i)
     {
       auto &item = item_at(i);
       if (pred(std::as_const(item)))
-        extracted[removed++] = std::move(item);
+        retire(removed++, item);
       else if (removed)
         item_at(i - removed) = std::move(item);
     }
@@ -664,7 +666,6 @@ public:
       if (Cap == 0)
         Items.clear();
     }
-    return extracted;
   }
 
   template <typename Pred> std::size_t EraseIf(Pred &&pred)

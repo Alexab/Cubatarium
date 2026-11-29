@@ -15,7 +15,6 @@
 #include "World/Streaming/ChunkRenderDemand.h"
 #include <algorithm>
 #include <iterator>
-#include <limits>
 #include <memory>
 #include <new>
 #include <unordered_set>
@@ -686,15 +685,59 @@ bool UAsyncMeshBuilder::WaitIdleFor(const std::chrono::milliseconds timeout)
   return Pool.WaitIdleFor(timeout);
 }
 
+namespace
+{
+struct CancelledMeshCompletion
+{
+  // Retire all payload before refunding its result reservation.
+  std::unique_ptr<UPipelineCreditGuard> credit;
+  std::vector<GreedyMeshBatch> batches;
+  decltype(MeshBuildResult::crossCenters) cross_centers;
+  std::unique_ptr<ChunkMeshSnapshot> snapshot;
+  std::optional<SectionRenderLightSnapshot> render_light;
+  std::shared_ptr<const BlockDefinitionCatalog> input_catalog;
+  std::shared_ptr<const BlockDefinitionCatalog> geometry_catalog;
+  std::shared_ptr<const uint64_t> world_geometry_identity;
+  std::shared_ptr<std::atomic<bool>> retry_allowed;
+  JobStageSpan span;
+  uint64_t submit_epoch{0};
+};
+
+template<class Predicate>
+std::vector<CancelledMeshCompletion> RetireCompletedMeshes(
+    UCompletedJobQueue<MeshBuildResult> &queue, Predicate &&selected)
+{
+  std::vector<CancelledMeshCompletion> cancelled;
+  queue.RetireIf(std::forward<Predicate>(selected),
+      [&](std::size_t count) { cancelled.resize(count); },
+      [&](std::size_t index, MeshBuildResult &result) noexcept {
+        auto &receipt = cancelled[index];
+        receipt.credit = std::move(result.ResultCredit);
+        receipt.batches.swap(result.batches);
+        receipt.cross_centers.swap(result.crossCenters);
+        receipt.snapshot = std::move(result.PendingSnapshot);
+        receipt.render_light = std::move(result.RenderLight);
+        result.RenderLight.reset();
+        receipt.input_catalog = std::move(result.InputCatalog);
+        receipt.geometry_catalog = std::move(result.GeometryInputs.catalog);
+        receipt.world_geometry_identity = std::move(result.GeometryInputs.world_geometry_identity);
+        receipt.retry_allowed = std::move(result.RetryAllowed);
+        receipt.span = result.stageTrace;
+        receipt.submit_epoch = result.submitEpoch;
+      });
+  return cancelled;
+}
+} // namespace
+
 void UAsyncMeshBuilder::CancelPending()
 {
-  std::vector<MeshBuildResult> completed;
+  std::vector<CancelledMeshCompletion> cancelled;
   {
     std::lock_guard<std::mutex> lock(InFlightMutex);
     std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
-    // Workers publish under this lock. Prepare the entire drain before
+    // Workers publish under this lock. Prepare every cancellation record before
     // revoking any owner, so an allocation failure leaves cancellation pending.
-    completed = Completed.DrainUpTo(std::numeric_limits<std::size_t>::max());
+    cancelled = RetireCompletedMeshes(Completed, [](const MeshBuildResult &) noexcept { return true; });
     Epoch.fetch_add(1, std::memory_order_acq_rel);
     // Cancellation retires these jobs. KeepDirty transfers their obligations
     // at the cache owner before calling us; late workers must not recreate them.
@@ -707,9 +750,9 @@ void UAsyncMeshBuilder::CancelPending()
   }
   Pool.CancelPendingJobs();
   const uint64_t current_epoch = Epoch.load(std::memory_order_acquire);
-  for (const MeshBuildResult &result : completed)
+  for (const auto &result : cancelled)
   {
-    if (result.submitEpoch != current_epoch)
+    if (result.submit_epoch != current_epoch)
     {
       DiscardedLate.fetch_add(1, std::memory_order_relaxed);
       DiscardedLateEpoch.fetch_add(1, std::memory_order_relaxed);
@@ -782,7 +825,7 @@ void UAsyncMeshBuilder::CancelPendingOutsideHorizontalRadius(glm::ivec3 focus,
   };
   const std::function<bool(uint64_t)> cancel_pool =
       [&](uint64_t id) { return !protected_jobs.count(id); };
-  std::vector<MeshBuildResult> completed;
+  std::vector<CancelledMeshCompletion> cancelled;
   {
     std::lock_guard<std::mutex> lock(InFlightMutex);
     std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
@@ -790,7 +833,7 @@ void UAsyncMeshBuilder::CancelPendingOutsideHorizontalRadius(glm::ivec3 focus,
       if (!outside(coord) && !job.overflow_retry)
         protected_jobs.insert(job.id);
 
-    completed = Completed.ExtractIf([&](const MeshBuildResult &result) noexcept
+    cancelled = RetireCompletedMeshes(Completed, [&](const MeshBuildResult &result) noexcept
     { return !protected_jobs.count(result.jobId); });
 
     for (auto it = TrackedJobs.begin(); it != TrackedJobs.end();)
@@ -814,8 +857,8 @@ void UAsyncMeshBuilder::CancelPendingOutsideHorizontalRadius(glm::ivec3 focus,
       it = outside(it->first) ? DiscardedRetries.erase(it) : std::next(it);
   }
   Pool.CancelPendingJobsIf(cancel_pool);
-  for (const auto &result : completed)
-    UJobStageTrace::NoteTerminal(result.stageTrace, JobStage::Cancelled,
+  for (const auto &result : cancelled)
+    UJobStageTrace::NoteTerminal(result.span, JobStage::Cancelled,
                                  JobTerminalReason::JobIdentityReplaced);
 }
 
