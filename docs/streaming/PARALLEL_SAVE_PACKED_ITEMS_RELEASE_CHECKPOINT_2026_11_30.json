@@ -1,0 +1,183 @@
+{
+  "schema": "engine-remediation-parallel-save-packed-items-checkpoint.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_RELEASE_PASS_FULL_PLAN_OPEN",
+  "work_package_progress": {
+    "completed": 30,
+    "total": 42,
+    "newly_accepted_package": "S4.06",
+    "current_package": "S4.02",
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  },
+  "property_receipts": [
+    {
+      "path": "docs/streaming/S4_06_SAVE_RELOCATION_ACCEPTANCE_2026_11_30.json",
+      "sha256": "ec5ae2ea7869d1020375b63bdec147ebb3a9e72f452a5bf85eafb6541f26930d"
+    },
+    {
+      "path": "docs/streaming/S4_02_Q03_Q05_LEGACY_FACE_GL_2026_11_30.json",
+      "sha256": "5cc0bf59f2ac26ff33bffa2c958e50528c44c8d80cbf5adc79152bbdb5e4eefa"
+    },
+    {
+      "path": "docs/streaming/S4_02_Q03_Q05_ALTERNATE_MATERIAL_BATCH_STORAGE_2026_11_30.json",
+      "sha256": "7521314ea73e42b9795149f414090823e753b4c191044db3fd14d05e008c8acb"
+    },
+    {
+      "path": "docs/streaming/S4_02_Q03_Q05_CACHE_CPU_FALLBACK_2026_11_30.json",
+      "sha256": "89e8159fe338f39a4a1ca77f77da1134fda3c0683f9cd30ec72d7f5b87dbe2c0"
+    },
+    {
+      "path": "docs/streaming/S4_02_Q03_Q05_PACKED_KICK_STORAGE_2026_11_30.json",
+      "sha256": "1ab47e0adf12763869276471907fdb3519f62cc4257013d1d8df0bab879d4c97"
+    },
+    {
+      "path": "docs/streaming/S4_02_Q03_Q05_PACKED_SYNC_FINISH_2026_11_30.json",
+      "sha256": "24603ee3710ccbf9b7e89ac1ba3b9d929689ac09b2b9c538e1e657feb494a4c6"
+    },
+    {
+      "path": "docs/streaming/S5_04_CROSS_DECOR_CONSUMER_2026_11_30.json",
+      "sha256": "0763a9d200753d05820a07300401e31759e9945f37ad6f2cac0a7504cf251146"
+    }
+  ],
+  "current_common_release": {
+    "build_git_sha": "39e51db8471b2124500c8335ac604c1487094cc4",
+    "declared_source_sha256": "c8fcab37b49b57b5ad6a89ace662d9db75ebcd484b42767d860b826ad05dd328",
+    "provenance_sha256": "d2eb89c1536aef93f3ea5b379714f6adc834274fc8e85ae2950f52ddd2b2dd7b",
+    "exe_sha256": "725cc321bbf56bf8194ae297c06941cb1771e04cbb61139a7316253361e047bc",
+    "source_and_executable_match": "PASS",
+    "configuration": "Release",
+    "desktop_command": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "Cubatarium",
+      "--parallel",
+      "8"
+    ]
+  },
+  "validation": {
+    "packed_related_tests": {
+      "passed": 13,
+      "total": 13,
+      "scope": "Actual packed Kick/synchronous Finish, render light binding, geometry/light lifecycle, settings/publication/boundary/repair and rejection controls plus packed quad parity. Their Decor production inputs are unchanged by the subsequent App-only item fixture edit."
+    },
+    "native": {
+      "process_exit_code": 0,
+      "startup": "PASS",
+      "normal_shutdown": "PASS",
+      "aggregate": "UNTESTED",
+      "stationary_drift_blocks": 0,
+      "first_paint_columns": 81,
+      "first_paint_sections": 1944
+    },
+    "modern_items": {
+      "status": "PASS_SCOPED_MODERN_ITEMS_LEGACY_PENDING_OPEN",
+      "own_report_passed": true,
+      "logical_cases": 7,
+      "checks": 21,
+      "positive_and_restore_pixels": 42,
+      "expected_rejecting_pixels": 21,
+      "baseline_restored_pixels_and_depth_exact": true,
+      "separate_fixture_shader_managers": true,
+      "world_item_program": 109,
+      "fp_item_program": 115,
+      "post_draw_current_binding": 0,
+      "live_named_shader_map_unchanged": true,
+      "fp_authored_model_max_error_below": 1e-05,
+      "world_inputs_unchanged": true,
+      "full_items_status": "OPEN"
+    }
+  },
+  "restoration": {
+    "source_world": "bin/worlds/World_261",
+    "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+    "source_world_unchanged": true,
+    "all_four_item_run_original_configs_equal_restored_bin_config": true
+  },
+  "item_failure_lineage": [
+    {
+      "receipt": {
+        "path": "build/desktop-msvc/s5-item-field-consumer/native-current/item-field-consumer.json",
+        "sha256": "a27c3f456e87fc8bb45a7fdcaab1bd8ba986ac0c9e5b02b74b88a0bb1fb8f1c7"
+      },
+      "resolution": "Bind the separate authored dark world to its real catalog and lighting configuration; retain sky0/block0 and analytic RGB."
+    },
+    {
+      "receipt": {
+        "path": "build/desktop-msvc/s5-item-field-consumer/native-roof-catalog/item-field-consumer.json",
+        "sha256": "3a3c5b44271e40be7582aa757c6e7e70849733fc92d6cc0e73553d8138d14f89"
+      },
+      "resolution": "Predeclare deterministic fallback-palm transforms and1280x720 FP target; all projected points are checked analytically. No RGB or tolerance change."
+    },
+    {
+      "receipt": {
+        "path": "build/desktop-msvc/s5-item-field-consumer/native-fp-projection/item-field-consumer.json",
+        "sha256": "2429ed2b7b128ef629d03ba262428bf2110d15465bc7f17f3af70a0690a14af5"
+      },
+      "resolution": "Read the actual newly linked FP material program after initialization and isolate both fixture shader maps. All63 control pixels already matched before this uniform-observation fix."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "build/desktop-msvc/s5-item-field-consumer/program-identity-release-build.log",
+      "sha256": "3bcc83b28eb052b8cafd3b66fb9ec53a0958bb59087ff63e21d1d49d7116edb4"
+    },
+    {
+      "path": "build/desktop-msvc/s5-item-field-consumer/program-identity-release-provenance.json",
+      "sha256": "d2eb89c1536aef93f3ea5b379714f6adc834274fc8e85ae2950f52ddd2b2dd7b"
+    },
+    {
+      "path": "build/desktop-msvc/s5-item-field-consumer/program-identity-Cubatarium.exe",
+      "sha256": "725cc321bbf56bf8194ae297c06941cb1771e04cbb61139a7316253361e047bc"
+    },
+    {
+      "path": "build/desktop-msvc/s5-item-field-consumer/native-program-identity-run.log",
+      "sha256": "3b62a648e250e6d7e19c9d07c1b5d3d75ee90957747bba0e3e2b523f596a1e96"
+    },
+    {
+      "path": "build/desktop-msvc/s5-item-field-consumer/native-program-identity/item-field-consumer.json",
+      "sha256": "b51fec5babf81d92f5e03883ca027a31ea72777823442e4ff0b561ca453c0ff9"
+    },
+    {
+      "path": "build/desktop-msvc/s5-item-field-consumer/native-program-identity/smoke-verdict.json",
+      "sha256": "b4b59644e4e44bedc41970e0722177bb0edf112bc4c7278c17de2d0d44189b5d"
+    },
+    {
+      "path": "build/desktop-msvc/s5-item-field-consumer/native-program-identity/flight_sim_report.json",
+      "sha256": "7d7e88b3776c3d64a726e091bedb59d9dec293dc7ac33f450866601d354cd42e"
+    },
+    {
+      "path": "build/desktop-msvc/s5-item-field-consumer/native-program-identity/desktop-normal-shutdown.json",
+      "sha256": "3a0ac025b33a08c3d8483c510dc276df3d512dc9c2edc343cf353a0aff01db5c"
+    },
+    {
+      "path": "build/desktop-msvc/s5-item-field-consumer/native-program-identity/config.original.json",
+      "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+    },
+    {
+      "path": "build/desktop-msvc/s4-packed-sync-finish/related-ctest.log",
+      "sha256": "bc6acf0ba41570fd34b4e26b11e32fda1533dcc7d7d105d6d9ed06a1e9cc82e7"
+    },
+    {
+      "path": "build/desktop-msvc/s4-packed-sync-finish/related-last-test.log",
+      "sha256": "27c9a18b692f07daac89f61822516e9615065bf9a3d12cf3586d4c444d7b25ce"
+    }
+  ],
+  "remaining_scope": [
+    "S4.02 asynchronous ordinary range allocation-refusal handoff and complete source-range/owner composition; histogram/mutable/GLES/shared/C06/E12 remain under existing requirements.",
+    "S5.04 nontrivial FP/loose own-field cave endpoint, exact historical pending draws, legacy FP/loose, creature and transparent consumers, UI/static semantics and remaining backend acceptance.",
+    "FP human arm, pose, occlusion and silhouette acceptance are separate from this fixed-palm authored material proof.",
+    "All original S0-S6 final native routes, visual references, CPU/GPU/backend parity and matched performance/memory matrix remain open. The startup-only aggregate is UNTESTED; no complete-plan or approved-performance verdict is inferred."
+  ],
+  "next_slices": {
+    "S4.02": "Existing asynchronous range-refusal same-pending-owner recovery in both cache passes, then remaining composition.",
+    "S5.04": {
+      "path": "docs/streaming/S5_04_LEGACY_FP_IMPLEMENTATION_SLICE_2026_11_30.json",
+      "sha256": "a660e045e31362f00fb765608ae4b053ba1d003e8cf1a83cdcde40b5e4d31fe6"
+    }
+  }
+}

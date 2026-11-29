@@ -233,7 +233,11 @@
         "Последовательно перевести и проверить cross/decor, items, creatures, затем transparent.",
         "Зафиксировать отдельную семантику UI/static draws."
       ],
-      "done": "Каждый перечисленный consumer имеет собственное доказательство корректной выборки поля."
+      "done": "Каждый перечисленный consumer имеет собственное доказательство корректной выборки поля.",
+      "modern_items_partial_acceptance": {
+        "path": "PARALLEL_SAVE_PACKED_ITEMS_RELEASE_CHECKPOINT_2026_11_30.json",
+        "sha256": "90e27613560775712aadd8680d807e1085ae03846d6477333efea94b040fedfb"
+      }
     },
     {
       "package": "S5.05",
@@ -1653,7 +1657,7 @@
     }
   ],
   "progress_checkpoint": "S4.06 COMPLETE after scoped Release CPU and native save/relocation acceptance.30/42 work packages complete. S4.02 remains current; S5.04..07/S6 and all final stage/matrix gates remain OPEN.",
-  "next_action": "Continue S4.02 LIMIT-C1.Q03_Q05 actual asynchronous ordinary-range allocation refusal: retain the same pending packet, inline snapshot/catalog, result/GPU credits, staging key and PBO generation in both cache passes, then publish once on retry without recapture. Use three real range-allocation prefixes and old-draw/8-lease checks; source range upper73758 requested bytes is conditional and must join its retained owners. Keep histogram/mutable/GLES and shared/C06/E12 original terms open. Independent S5.04 finishes modern uniform-program observation, then the saved world-only legacy FP shader slice, preserving preview/UI semantics. Preserve full original S0-S6 native, visual, backend, performance and memory matrix and final frozen-source S6 controls.",
+  "next_action": "Continue S4.02 LIMIT-C1.Q03_Q05 actual asynchronous ordinary-range allocation refusal: retain the same pending packet, inline snapshot/catalog, result/GPU credits, staging key and PBO generation in both cache passes, then publish once on retry without recapture. Use three real range-allocation prefixes and old-draw/8-lease checks; source range upper73758 requested bytes is conditional and must join its retained owners. Keep histogram/mutable/GLES and shared/C06/E12 original terms open. Independent S5.04 continues the saved world-only legacy FP shader slice, preserving preview/UI semantics. Preserve full original S0-S6 native, visual, backend, performance and memory matrix and final frozen-source S6 controls.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -1727,7 +1731,7 @@
     "remaining_scope": "S4.02, S4.06, S5.04-S5.07, S6 and stage-wide final reconciliation remain OPEN.",
     "superseded_by": "coordinated_acceptance_2026_11_30"
   },
-  "next_scoped_action_2026_11_30": "Continue S4.02 LIMIT-C1.Q03_Q05 actual asynchronous ordinary-range allocation refusal: retain the same pending packet, inline snapshot/catalog, result/GPU credits, staging key and PBO generation in both cache passes, then publish once on retry without recapture. Use three real range-allocation prefixes and old-draw/8-lease checks; source range upper73758 requested bytes is conditional and must join its retained owners. Keep histogram/mutable/GLES and shared/C06/E12 original terms open. Independent S5.04 finishes modern uniform-program observation, then the saved world-only legacy FP shader slice, preserving preview/UI semantics. Preserve full original S0-S6 native, visual, backend, performance and memory matrix and final frozen-source S6 controls.",
+  "next_scoped_action_2026_11_30": "Continue S4.02 LIMIT-C1.Q03_Q05 actual asynchronous ordinary-range allocation refusal: retain the same pending packet, inline snapshot/catalog, result/GPU credits, staging key and PBO generation in both cache passes, then publish once on retry without recapture. Use three real range-allocation prefixes and old-draw/8-lease checks; source range upper73758 requested bytes is conditional and must join its retained owners. Keep histogram/mutable/GLES and shared/C06/E12 original terms open. Independent S5.04 continues the saved world-only legacy FP shader slice, preserving preview/UI semantics. Preserve full original S0-S6 native, visual, backend, performance and memory matrix and final frozen-source S6 controls.",
   "coordinated_acceptance_2026_11_30": {
     "date": "2026-11-30",
     "completed_packages": {
@@ -1760,6 +1764,10 @@
       "packed_sync_finish": {
         "path": "S4_02_Q03_Q05_PACKED_SYNC_FINISH_2026_11_30.json",
         "sha256": "24603ee3710ccbf9b7e89ac1ba3b9d929689ac09b2b9c538e1e657feb494a4c6"
+      },
+      "modern_items": {
+        "path": "PARALLEL_SAVE_PACKED_ITEMS_RELEASE_CHECKPOINT_2026_11_30.json",
+        "sha256": "90e27613560775712aadd8680d807e1085ae03846d6477333efea94b040fedfb"
       }
     },
     "current_package": "S4.02",
@@ -1772,14 +1780,14 @@
     "validation": {
       "save_relocation_archive_hashes_independently_verified": 20,
       "cache_fallback_artifact_and_source_hashes_independently_verified": 16,
-      "canonical_release_source_sha256": "a9acc6b93e166a947254ccc15c6d2668e522ebfe520d709dffeaadea28761806",
-      "canonical_release_record_sha256": "493e26080bdf91e02f4211d20b722fd71e593f44c110c12a8044a6776d4b90c4",
       "save_native_process_exit_code": 0,
       "save_native_component": "PASS",
       "normal_shutdown": "PASS",
       "whole_smoke_status": "UNTESTED",
       "source_world_261_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
-      "source_world_and_configuration_restored": true
+      "source_world_and_configuration_restored": true,
+      "save_acceptance_release_source_sha256": "a9acc6b93e166a947254ccc15c6d2668e522ebfe520d709dffeaadea28761806",
+      "save_acceptance_release_record_sha256": "493e26080bdf91e02f4211d20b722fd71e593f44c110c12a8044a6776d4b90c4"
     },
     "limits": [
       "Saved receipts describe their own frozen sources, not later packed pipeline or fixture edits.",
@@ -1787,10 +1795,14 @@
       "Initial item field consumer run has no RGB rows: its independent dark-world field sampling precondition failed. Original FAIL is retained; fix the authored local fixture before repeating.",
       "No native full route, visual or matched performance acceptance follows from these startup-only runs."
     ],
-    "next_action": "Continue S4.02 LIMIT-C1.Q03_Q05 actual asynchronous ordinary-range allocation refusal: retain the same pending packet, inline snapshot/catalog, result/GPU credits, staging key and PBO generation in both cache passes, then publish once on retry without recapture. Use three real range-allocation prefixes and old-draw/8-lease checks; source range upper73758 requested bytes is conditional and must join its retained owners. Keep histogram/mutable/GLES and shared/C06/E12 original terms open. Independent S5.04 finishes modern uniform-program observation, then the saved world-only legacy FP shader slice, preserving preview/UI semantics. Preserve full original S0-S6 native, visual, backend, performance and memory matrix and final frozen-source S6 controls.",
+    "next_action": "Continue S4.02 LIMIT-C1.Q03_Q05 actual asynchronous ordinary-range allocation refusal: retain the same pending packet, inline snapshot/catalog, result/GPU credits, staging key and PBO generation in both cache passes, then publish once on retry without recapture. Use three real range-allocation prefixes and old-draw/8-lease checks; source range upper73758 requested bytes is conditional and must join its retained owners. Keep histogram/mutable/GLES and shared/C06/E12 original terms open. Independent S5.04 continues the saved world-only legacy FP shader slice, preserving preview/UI semantics. Preserve full original S0-S6 native, visual, backend, performance and memory matrix and final frozen-source S6 controls.",
     "next_independent_s5_04_slice": {
       "path": "S5_04_LEGACY_FP_IMPLEMENTATION_SLICE_2026_11_30.json",
       "sha256": "a660e045e31362f00fb765608ae4b053ba1d003e8cf1a83cdcde40b5e4d31fe6"
+    },
+    "latest_common_release_checkpoint": {
+      "path": "PARALLEL_SAVE_PACKED_ITEMS_RELEASE_CHECKPOINT_2026_11_30.json",
+      "sha256": "90e27613560775712aadd8680d807e1085ae03846d6477333efea94b040fedfb"
     }
   },
   "prior_next_action_checkpoint": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Передача CPU- и packed-мешей из GeometryAwaitingLight сохраняет исходный результат после четырёх отказов. В управляемом полёте устранён перенос камеры опорой на существо, а ходьба сохраняет его. Принятая задача синхронного CPU-меша сохраняется до готовности результата при отказе выделения памяти. Первичный запрос физического синхронного меша удерживается при отказе до появления записи Dirty. Синхронные baked и legacy сохраняют предыдущую геометрию до полной замены. Служебное уведомление повторяется отдельно после публикации. Переход между baked и физическим захватом сохраняет работу при отказе памяти в обоих направлениях. Устаревшая световая привязка сохраняет заявку при отказе проверки или постановки пересборки. Измерен дополнительный пик выделений при смене политики в четырёх контролируемых сценариях. Отмена светового обновления с сохранением работы и оба пути смены настроек удерживают заявку до появления записи в очереди ремонта света. Передача packed GPU при смене настроек удерживает слоты и резервы до допуска пересборки. Более новая CPU-задача сохраняет владение даже при той же ревизии. Готовые CPU-результаты и записи захвата сохраняются до передачи на пересборку при смене настроек и отмене. Уведомление после установки нового поля света повторяется по существующей заявке. Доставка уведомлений покрытия и готового света после публикации CPU- и packed-мешей переживает отказ. Захват на главном потоке сохраняет заявку и возвращает резерв при отказе. При отказе передачи в CPU-сборщик прежняя задача и исходная заявка сохраняют владельцев. Уведомления границ и заявка на ремонт после публикации сохраняются при отказе выделения памяти. Основной тик сохраняет отложенную заявку до её допуска к Dirty, в том числе после отказа GPU-очереди. При отклонении пустого CPU-меша прежняя геометрия сохраняется. Заявка ждёт открытия светового допуска и переживает отдельный отказ при постановке в очередь. Первый packed-результат без подтверждённого света сохраняет слот, данные и резервы до передачи заявки, в том числе после повторного отказа. Отклонение устаревшего тёмного packed-меша удерживает запрос и подготовленный слот до передачи ремонта. Отказы не увеличивают возраст удержания освещённого предшественника. После истечения удержания освещённый предшественник остаётся видимым, а уведомление о границе и заявка переживают отдельные отказы. Запись ещё действующего удержания проверена при повторном отказе. Успешный повтор учитывает удержание один раз. Первый меш сохраняет заявку при отказе передачи в ожидание света и при возврате в Dirty. Очередь колонки принимает только исполнимую заявку. Допуск, готовность, отмена и выгрузка worker захвата проверены в отдельной Release-фикстуре. В игре режим по умолчанию выключен. LIMIT-C1.Q03_Q05 теперь включает подготовку обычной доставки вместе с исходным кольцом, готовыми и неактивными результатами, таблицей повторов, задачами, кэшем захватов и публикациями. Фикстура проверяет 32 готовых результата и ожидающую задачу через 111 отказов. Нативный World_261 подтвердил восемь квитанций, 19 чанков и 24 снимка. Продолжить композицию с независимыми рабочими буферами и другими владельцами мира, общими каталогами и полями света, legacy mask, baked, packed и GLES путями, поздними стадиями генерации и рабочими буферами света. Проверить полный E11/E12 и исходную матрицу S0-S6. Параллельный S4.06 подтвердил выход в меню при типизированной фатальной ошибке автосохранения и сохранение правки; полный перенос мира остаётся открыт. Закрыто 23 из 42 пакетов."
