@@ -13556,8 +13556,9 @@ static void TestSurfaceMaterialReference(
   const auto incarnation = owner.ShaderIncarnation();
   glUniform2uiv(program.GetUniformLocation("uSectionLightTableIncarnation"), 1, incarnation.data());
 
-  // The face4 atlas convention maps the two samples per voxel to row0/row1.
-  // Thus the authored mixed texture yields alpha0/255 at even/odd pixels.
+  // Face4 reverses tile.y but uses v0=0/v1=1 in atlasUVFromWorldPos.
+  // With half-texel inset .25, even/odd pixels have V=.625/.375:
+  // nearest sampling therefore yields row1/row0, i.e. alpha255/0.
   const auto compare_draw = [&](bool cutout, int pattern, bool wrong_alpha, bool stale)
   {
     std::array<uint8_t, 6 * 2 * 4> texels{};
@@ -13591,7 +13592,7 @@ static void TestSurfaceMaterialReference(
     size_t mismatches = 0;
     for (int x = 0; x < width; ++x)
     {
-      const uint8_t alpha = pattern == 0 ? 0 : pattern == 1 ? 255 : (x % 2) * 255;
+      const uint8_t alpha = pattern == 0 ? 0 : pattern == 1 ? 255 : (1 - x % 2) * 255;
       const bool discarded = cutout && alpha == 0;
       const std::array<uint8_t, 4> expected = discarded
           ? background : std::array<uint8_t, 4>{texel_rgb[0], texel_rgb[1], texel_rgb[2], alpha};
@@ -13630,7 +13631,7 @@ static void TestSurfaceMaterialReference(
     std::cout << "surface_material_reference source=" << (packed ? "packed" : "cpu")
               << " material=" << (cutout ? "cutout" : "opaque")
               << " floor_cell=-124,-61,49 baked_sky=0 baked_block=0 canonical_sky=15"
-              << " canonical_block=0 gpu_field_cells=8000 pixels=160 mixed_mask=0101"
+              << " canonical_block=0 gpu_field_cells=8000 pixels=160 mixed_mask=1010"
               << " stale_mismatches=32 alpha_mismatches=16 depth_bits=24 PASS\n";
   }
   program.Unuse();
