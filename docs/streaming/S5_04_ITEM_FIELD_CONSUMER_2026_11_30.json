@@ -1,0 +1,111 @@
+{
+  "schema": "engine-s5-04-item-field-consumer.v1",
+  "date": "2026-11-30",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "scope_status": "AUTHORED_HEADER_PREPARED_BUILD_AND_NATIVE_PENDING",
+  "full_S0_S6_complete": false,
+  "source": {
+    "commit": "1d49b856df170f712964418fc2d6f3b165af20c0",
+    "header": "src/Test/Native/ItemFieldConsumerQa.h",
+    "header_sha256": "8128e99e1bc58a6f6c16bd9ae1a89f4395c0739a9795d4e968ab51e18c11b38c",
+    "friend_header": "src/Render/Engine/CreatureDrawPass.h",
+    "friend_header_sha256": "908b4ffca4a5f00d971b703bfc623cc50606d824ad91b72c77fb3c8654a8c3c7",
+    "friend_change": "Exactly one friend struct ItemFieldConsumerQaProbe declaration; no layout, hotpath, visibility or rendering policy change",
+    "application_hook": "Pending App owner checkpoint; opt-in CUBA_ITEM_FIELD_CONSUMER_QA once call supplies actual world, definitions, preview/shader/FP owners and the real Application.cpp::FpItemLight callback",
+    "other_production_changes": "None; no shader, drawer CPP, verifier, visibility gate, content or CMake change"
+  },
+  "lifetime_contract": {
+    "source_basis": "UCreatureDrawPass declares InitBuffers and DestroyBuffers but no destructor. Its implicit member destructor does not invoke DestroyBuffers.",
+    "avoided_side_effect": "Actual InitBuffers calls DestroyBuffers; DestroyBuffers calls DestroyCreatureBonePaletteGpu. A second ordinary InitBuffers/DestroyBuffers instance would affect the live global bone UBO.",
+    "fixture_owner": "The approved friend probe initializes only the local ItemRenderer. The local pass's ordinary member destruction releases that item's own geometry. No creature shader/buffer or global BonePalette API is invoked.",
+    "first_person_owner": "A separate production UFpViewmodelRenderer handles the authored modern inspection asset; the live viewmodel is not cleared, updated or used to advance motion/held state.",
+    "restoration": "Restore shared item_surface/fp_viewmodel uniforms, caller framebuffer/viewport/program/VAO/depth/blend/cull/color mask, dither/sRGB/scissor, clear color/depth, alignment, active/unit0 texture, array/renderbuffer and pack/unpack bindings. Restore WornEquipmentDrawer definitions and ItemInspectionScope. Do not mutate world camera, inventory, voxels, time, weather or lighting settings; record input equality."
+  },
+  "authored_reference": {
+    "required_snapshot": "Prepared Full open-sky-plane world, not the unrelated A terrain scene",
+    "environment": {"day": 1, "weather_sky_attenuation": 1, "precipitation": 0, "min_ambient": 0.12},
+    "first_receipt": "Before material tests, record actual FP eye cell, loose-body sample cell, carrier body-center cell and their canonical identity/revision/state; the separate historical cell is never silently treated as ready",
+    "direct_sky_reference": {"sky": 15, "block": 0, "intensity": 1, "basis": "Independent authored open plane with no occluder/emitter above its floor"},
+    "nontrivial_carrier_reference": {
+      "owner": "Separate real UBlockWorld fixture; actual production relight snapshot/compute/install/record and SampleSceneLight",
+      "sample": [4,4,4],
+      "roof": {"x_inclusive": [-16,31], "z_inclusive": [-16,31], "y": 15, "material": "existing nonemissive stone"},
+      "sky": 0,
+      "block": 0,
+      "computed_ready_required": true,
+      "expected_intensity_formula": "pow(0.12*(0.42+0.38),2.2) = pow(0.096,2.2)",
+      "oracle_basis": "Every path around the roof exceeds the maximum15-cell indirect reach; no emitter exists. Expected0 is checked before any uniform or framebuffer is observed.",
+      "scope_limit": "Certified carrier input through actual queue/inherited consumer, not live actor sampling/easing or a native cave-world pose"
+    },
+    "material": {
+      "rgba": [192,128,64,255],
+      "image": "Fresh constant2x2 PNG via existing GetLinearAlbedo sRGB path",
+      "color": [1,1,1,1],
+      "normal": [0,0,1],
+      "metallic": 0,
+      "roughness": 1,
+      "emissive": [0,0,0],
+      "normal_mode": 0,
+      "ambient": 0.65,
+      "light_direction": [-0.4,0.8,0.6],
+      "fog": 0,
+      "rgb_formula": "sRGB decode; albedo*(ambient+(1-ambient)*max(dot(n,l),0))+0.035*pow(max(dot(n,h),0),8)*0.35; multiply independently authored intensity; sRGB encode; round to UNORM8",
+      "rgb_tolerance_UNORM": 2,
+      "tolerance_basis": "Predetermined sRGB decode/encode, floating arithmetic and UNORM rounding allowance on the existing native color-QA scale; never widened from observed pixels",
+      "alpha": 255
+    },
+    "geometry_join": {
+      "asset": "Authored single plane x,y=-0.5..0.5,z0, one node and one primitive, through existing ItemInspectionScope",
+      "local_probe_points": [[0.2,0,0],[0.3,0.1,0],[0.35,0.2,0]],
+      "world_target": [512,512],
+      "fp_target": [1024,1024],
+      "fp_projection": "FOV72,aspect1,near0.05,far10,eye0,target(0.05,-0.15,-1)",
+      "reference_inputs": "Source CPU request model/VP, or FP submitted ModelWorld audit plus the declared FP projection, determine a fixed probe and analytic local-plane intersection. Read GPU uniform/pixel values do not select expected intensity/profile/RGB.",
+      "scope_limit": "This source-pose join is not an independent FP pose/occlusion/silhouette oracle. Depth is a covered-pixel witness here, not full independent depth acceptance."
+    }
+  },
+  "finite_cases": [
+    {"route": "loose/direct_sky", "sample_contract": "Own actual canonical world cell; independent sky15/block0", "phases": ["baseline","remove_own_binding_and_force_inherited_zero","restore_own_binding"]},
+    {"route": "carrier_held/direct_sky", "sample_contract": "Actual carrier sample stamped through real queue; no own item-cell request", "phases": ["baseline","wrong_carrier_zero","restore_carrier"]},
+    {"route": "worn/direct_sky", "sample_contract": "Actual carrier sample stamped through real queue; no own item-cell request", "phases": ["baseline","wrong_carrier_zero","restore_carrier"]},
+    {"route": "carrier_held/certified_dark_carrier", "sample_contract": "Separate independently certified0/0 carrier input; expected intensity pow(0.096,2.2)", "phases": ["baseline","wrong_carrier_sky15","restore_certified_zero"]},
+    {"route": "worn/certified_dark_carrier", "sample_contract": "Separate independently certified0/0 carrier input; expected intensity pow(0.096,2.2)", "phases": ["baseline","wrong_carrier_sky15","restore_certified_zero"]},
+    {"route": "fp_right", "sample_contract": "Real Application FpItemLight callback and actual modern FP draw; independent eye sample15/0", "phases": ["baseline","wrong_intensity_zero","restore_original_intensity"]},
+    {"route": "fp_left", "sample_contract": "Real Application FpItemLight callback and actual modern FP draw; independent eye sample15/0", "phases": ["baseline","wrong_intensity_zero","restore_original_intensity"]}
+  ],
+  "controls": {
+    "uniforms": "Compare actual uLightIntensity, ambient/fog/material/profile, uModel and uMvp with the independent source inputs. Never use the read values to calculate expected RGB.",
+    "negative_controls": "The unchanged positive matcher must fail both uniform and normal RGB for the declared wrong binding/carrier/intensity. Then require the exact original reference to pass again.",
+    "counts": "Seven logical cases, each baseline/negative/restored; three predetermined interior RGB probes per issued primitive. Actual issued request and primitive counts are recorded, not inferred from a telemetry marker.",
+    "no_world_mutation": "Negative controls affect only local fixture queue requests or FP params. No world field, camera, inventory, asset definition, gameplay visibility or verifier is changed."
+  },
+  "historical_pending": {
+    "original_source": "996a3e223ce960d025f2f7b45dca2810f9808f60",
+    "reference": "build/desktop-msvc/engine-motion-light-visible-items-gltf-native/fixture-world-item-reference.json",
+    "reference_sha256": "352bc7d0275d165309a346f9b49a3693b65602dcf6c1008d8a4ea5b4bf01da51",
+    "log": "build/desktop-msvc/engine-motion-light-visible-items-gltf-native/logs/Cubatarium.exe.TIMLENOVO.Bakhshiev.log.INFO.20261118-003500.42240",
+    "log_sha256": "6ea7e7d086e7b03615d5ed813d68e481c8ba7e995967b7a632e0116f57108c70",
+    "original_status": "FAIL",
+    "faults": 9,
+    "world_epoch": 4,
+    "frames_inclusive": [1177,1185],
+    "item_instance": 117625122491269154,
+    "cell": [-326,-60,51],
+    "frame1177_camera": [-302,-39,51],
+    "state": "Transient,ready0,incarnation15276,revision0,drawn_primitives3 each frame",
+    "source_behavior": "Both archived and current loose requests can retain default carrier/request sky1/block0 when their own sample is pending. Logged0/0 uses packed.value_or(0), not a captured actual uniform.",
+    "missing": "Actual uniform and joined material framebuffer for those nine draws; current ordinary same-camera/input pending reachability",
+    "status": "OPEN",
+    "policy": "Do not hide the item or weaken the verifier to obtain PASS. No blanket authorization for this fallback is inferred. The original plan says not to declare provisional fallback final Ready (ENGINE_REMEDIATION_PLAN_2026-09-22.md:238). Pending is not current physical-field acceptance."
+  },
+  "actual_execution": {"status": "PENDING", "builds_by_this_agent": 0, "GL_or_native_runs_by_this_agent": 0},
+  "remaining_scope": [
+    "Actual coherent App-hook build and authored open-plane native execution of this header",
+    "FP and loose own-sample nontrivial actual authored cave-world endpoint proofs",
+    "Original nine pending draws under exact current controlled pose/inputs and explicit fallback/readiness contract",
+    "FP legacy unlit fallback and loose legacy own-field gaps, with separate safe production plan after evidence; common UI/static unlit shader is unchanged",
+    "Creature, transparent and explicit UI/static consumer proofs from the original S5.04 ledger",
+    "Full S5.05 backend and S6 native/visual/performance coverage; no completion inferred from this scoped fixture"
+  ]
+}
