@@ -1465,7 +1465,20 @@
             "frame_zero_receipt_commit": "1d1e8e0b0eb3a54bbaf17e3d1e1fc1b9203cd43c",
             "verdict": "SCOPED_OFFLINE_PASS"
           },
-          "current_native_controls": "R2_R3_SCOPED_NATIVE_ZERO_BLOCKLIGHT_PASS",
+          "current_native_controls": "SCOPED_NATIVE_ZERO_BLOCKLIGHT_AND_HIDDEN_FACE_PASS",
+          "hidden_face_same_release": {
+            "evidence_commit": "944a0cfd341c6e5f5038e297b37778cb4e65c84b",
+            "record": {
+              "path": "build/s6-03-negative-controls/docs/streaming/S6_03_HIDDEN_FACE_SAME_RELEASE_NATIVE_R3_2026_11_29.json",
+              "sha256": "36cbdaa0aa2d1308bad5ebfb24f2d0745d606f481b31028325ba61b8fe2b880f"
+            },
+            "external_process_timeout_seconds": 240,
+            "original_120_second_failure_preserved": true,
+            "common_frame_pixel_pairs": 24,
+            "depth_checks_each_phase": 3096,
+            "depth_faults": [0, 96, 0],
+            "verdict": "SCOPED_NATIVE_PASS"
+          },
           "native_baseline": {
             "release_commit": "1d1e8e0b0eb3a54bbaf17e3d1e1fc1b9203cd43c",
             "evidence_commit": "0a90edd56354ce74750f3d4ede3dfd58bcb9477f",
@@ -1551,13 +1564,14 @@
           "sha256": "a576c5acd2a126eeeabcd287d17e7d455639860a7e58d384e34bb6d468321d63"
         },
         "windows_resource_sampler": {
-          "status": "SCOPED_CHILD_PROCESS_PASS",
+          "status": "SCOPED_NATIVE_PROCESS_SAMPLING_PASS",
           "commit": "3602fd32bc8fe661c15551686dd7ef77d3c4248b",
           "record": {
             "path": "build/s6-06-performance-contract/docs/streaming/S6_06_WINDOWS_RESOURCE_SAMPLER_2026_11_29.md",
             "sha256": "c4bfa54b2b6cad3f34342d7fd6e264cf91e8aabc0469455006bcec0ddc97ba71"
           },
-          "scope": "psutil 7.2.2 подключён в отдельном окружении. Существующий sampler записал CPU и working set собственного тестового процесса. Замеры игрового процесса остаются открытыми."
+          "native_record": "S4_02_Q03_Q05_MESH_DRAIN_PREPARATION_JOIN_2026_11_29.json",
+          "scope": "psutil 7.2.2 подключён в отдельном окружении. Существующий sampler записал 374 замера CPU и working set игрового процесса. Наблюдаемый максимум working set составил 654.504 MiB. Полная приёмка памяти и производительности остаётся открытой."
         },
         "remaining": "До прогона зафиксировать сопоставимую базу и оба лимита для frontier. Полный набор frame latency, startup, памяти и очередей остаётся открытым."
       }

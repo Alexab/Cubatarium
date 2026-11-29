@@ -3885,6 +3885,13 @@
       "remaining": "Retain deterministic camera attribution and the original movement and stationary gates. Verify remaining mesh and dependency handoffs, pre-completion and baked/legacy failure paths, and the full platform, performance, visual and native matrix."
     },
     {
+      "id": "S6.03.HIDDEN_FACE_SAME_RELEASE",
+      "status": "SCOPED_NATIVE_PASS",
+      "certificate": "build/s6-03-negative-controls/docs/streaming/S6_03_HIDDEN_FACE_SAME_RELEASE_NATIVE_R3_2026_11_29.json",
+      "scope": "The same side Release and authored stationary scene give 24 common frame/pixel pairs. The production depth verifier accepts all 3,096 checks in the ordinary and restored phases and detects 96 faults confined to the omitted face. Shader, configuration, executable and complete source world restore exactly. Exact offline replay agrees. The original 120-second timeout is retained and the diagnostic run uses a 240-second external limit.",
+      "remaining": "Integrate the independent controls and verify the common Release. Preserve all six S6.03 controls against their corresponding accepted references and complete the full S6 matrix."
+    },
+    {
       "id": "S4.02.LIMIT.Q03_Q05.MESH_DRAIN_PREPARATION_JOIN",
       "status": "SCOPED_NATIVE_AND_RELEASE_PASS",
       "certificate": "S4_02_Q03_Q05_MESH_DRAIN_PREPARATION_JOIN_2026_11_29.json",
