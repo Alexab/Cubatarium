@@ -58,12 +58,22 @@ struct FpItemDrawAudit
   glm::mat4 ModelWorld{1.f};
   bool Left{false};
 };
+struct FpLegacyItemDrawAudit
+{
+  std::string Id;
+  glm::mat4 Mvp{1.f};
+  uint64_t MeshHash{0};
+  size_t IndexCount{0};
+  GLuint Program{0}, Texture{0};
+  bool Left{false}, WorldLighting{false};
+};
 struct FpViewmodelDrawAudit
 {
   GLuint SkinTexture{0};
   glm::vec3 ViewForward{0, 0, -1};
   std::vector<FpArmDrawAudit> Arms;
   std::vector<FpItemDrawAudit> Items;
+  std::vector<FpLegacyItemDrawAudit> LegacyItems;
   bool BowSupport{false};
   float BowPoseWeight{0};
   glm::vec3 BowSupportTarget{0.f}, BowSupportPalm{0.f};
@@ -77,6 +87,7 @@ struct FpViewmodelDrawParams
   glm::vec2 CarryRightNdc{0.f}, CarryLeftNdc{0.f};
   float ThrowCharge{0}, BowCharge{0};
   float ItemUsePhase{0.f}, ItemLightIntensity{1.f};
+  bool LightLegacyWorldItem{false};
   bool ItemUseHeld{false};
   int ItemInspectionMode{0};
   float ItemAmbient{.65f};
@@ -185,9 +196,9 @@ private:
   std::vector<Part> ToolParts(const std::string &itemId,
                               const glm::vec3 &socket) const;
   void DrawHeld(const InventoryEntryRef *entry, const glm::vec3 &socket,
-                const glm::mat4 &mvpBase);
+                const glm::mat4 &mvpBase, bool light_world_item);
   bool TryDrawGltfHeld(const InventoryEntryRef &entry, const glm::vec3 &socket,
-                       const glm::mat4 &mvpBase);
+                       const glm::mat4 &mvpBase, bool light_world_item);
   glm::mat4 PoseBowModel(const ItemRenderAsset &asset,
                          const ItemVisualState &state,
                          const glm::mat4 &modelWorld, const glm::mat4 &armWorld,

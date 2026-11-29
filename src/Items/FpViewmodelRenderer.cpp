@@ -1037,7 +1037,7 @@ UFpViewmodelRenderer::ToolParts(const std::string &itemId,
 
 void UFpViewmodelRenderer::DrawHeld(const InventoryEntryRef *entry,
                                     const glm::vec3 &socket,
-                                    const glm::mat4 &mvpBase)
+                                    const glm::mat4 &mvpBase, bool light_world_item)
 {
   if (!entry || entry->empty || entry->Id.empty())
   {
@@ -1045,7 +1045,7 @@ void UFpViewmodelRenderer::DrawHeld(const InventoryEntryRef *entry,
   }
   if (entry->kind == InventoryEntryKind::Item && !entry->broken)
   {
-    if (!TryDrawGltfHeld(*entry, socket, mvpBase))
+    if (!TryDrawGltfHeld(*entry, socket, mvpBase, light_world_item))
     {
       DrawParts(ToolParts(entry->Id, socket), mvpBase, 0);
     }
@@ -1086,7 +1086,7 @@ glm::mat4 UFpViewmodelRenderer::PoseBowModel(const ItemRenderAsset &asset,
 
 bool UFpViewmodelRenderer::TryDrawGltfHeld(const InventoryEntryRef &entry,
                                            const glm::vec3 &socket,
-                                           const glm::mat4 &mvpBase)
+                                           const glm::mat4 &mvpBase, bool light_world_item)
 {
   const auto &itemId = entry.Id;
   if (!Items || !Shader || itemId.empty())
@@ -1314,6 +1314,24 @@ bool UFpViewmodelRenderer::TryDrawGltfHeld(const InventoryEntryRef &entry,
     fallbackTex = WoodTex != 0 ? WoodTex : MetalTex;
   }
 
+  auto program = Shader;
+  if (light_world_item)
+  {
+    // Keep the preview/skin program independent and load this program only
+    // when a gameplay item actually reaches the legacy glTF renderer.
+    program = ShaderManager->GetShader("fp_legacy_item");
+    if (!program)
+      program = ShaderManager->CreateShader("fp_legacy_item", "shaders/vshader.glsl",
+                                             "shaders/fshader_fp_legacy_item.glsl");
+    if (!program || !program->IsValid())
+      return false;
+  }
+  struct RestoreArmProgram
+  {
+    UShaderProgram *Previous;
+    ~RestoreArmProgram() { if (Previous) Previous->Use(); }
+  } restore_program{light_world_item ? Shader.get() : nullptr};
+
   bool drew = false;
   for (const GltfPrimitiveCpu &prim : asset->primitives)
   {
@@ -1330,12 +1348,28 @@ bool UFpViewmodelRenderer::TryDrawGltfHeld(const InventoryEntryRef &entry,
     }
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, tex != 0 ? tex : fallbackTex);
-    Shader->Use();
-    Shader->SetInt("texture0", 0);
-    Shader->SetInt("uAnimFrame", 0);
-    Shader->SetInt("uAnimFrameCount", 1);
-    Shader->SetMat4("mvp_matrix", mvp);
-    drew |= HeldScratch.Draw(mesh);
+    program->Use();
+    program->SetInt("texture0", 0);
+    if (light_world_item)
+      program->SetFloat("uLightIntensity", DrawingItemLight);
+    else
+    {
+      program->SetInt("uAnimFrame", 0);
+      program->SetInt("uAnimFrameCount", 1);
+    }
+    program->SetMat4("mvp_matrix", mvp);
+    if (!HeldScratch.Draw(mesh))
+      continue;
+    drew = true;
+    if (ActiveAudit)
+    {
+      GLint active_program = 0, active_texture = 0;
+      glGetIntegerv(GL_CURRENT_PROGRAM, &active_program);
+      glGetIntegerv(GL_TEXTURE_BINDING_2D, &active_texture);
+      ActiveAudit->LegacyItems.push_back({itemId, mvp, prim.GpuHash, mesh.indices.size(),
+          static_cast<GLuint>(active_program), static_cast<GLuint>(active_texture),
+          DrawingLeftArm, light_world_item});
+    }
   }
   return drew;
 }
@@ -1785,7 +1819,7 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
   {
     DrawParts(ArmPartsRight(), pv * rootR, skinAtlas);
   }
-  DrawHeld(params.Active, socketR, pv * rootR);
+  DrawHeld(params.Active, socketR, pv * rootR, params.LightLegacyWorldItem);
   if (DrawingBowSupport)
   {
     BowSupportPoint = DrawingBowSupportPoint;
@@ -1833,7 +1867,7 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
     DrawParts(ArmPartsLeft(), pv * rootL, skinAtlas);
   }
   if (BowPoseWeight <= .001f)
-    DrawHeld(params.Offhand, socketL, pv * rootL);
+    DrawHeld(params.Offhand, socketL, pv * rootL, params.LightLegacyWorldItem);
 
   Shader->Unuse();
 }
