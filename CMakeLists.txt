@@ -2735,6 +2735,10 @@ if(NOT ANDROID AND NOT CUBATARIUM_GLES)
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-kick-storage-driver)
   set_tests_properties(gpu_packed_kick_storage_driver_test PROPERTIES
     LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
+  add_test(NAME gpu_packed_sync_finish_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-sync-finish-driver)
+  set_tests_properties(gpu_packed_sync_finish_driver_test PROPERTIES
+    LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
   add_test(NAME section_render_light_bindings_driver_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --light-binding-driver)
   set_tests_properties(section_render_light_bindings_driver_test PROPERTIES
