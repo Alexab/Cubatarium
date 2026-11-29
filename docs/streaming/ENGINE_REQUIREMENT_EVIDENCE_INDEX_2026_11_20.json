@@ -3886,10 +3886,10 @@
     },
     {
       "id": "S4.02.LIMIT.Q03_Q05.MESH_DRAIN_PREPARATION_ENVELOPE",
-      "status": "SCOPED_SOURCE_BOUND_AND_PAIRED_RELEASE_FIXTURES",
+      "status": "SCOPED_SOURCE_BOUND_AND_RELEASE_GROWTH",
       "certificate": "S4_02_Q03_Q05_MESH_DRAIN_PREPARATION_ENVELOPE_2026_11_29.json",
-      "scope": "The two-result current and mixed-epoch preparation peaks agree with the source at 12,519 and 12,743 requested bytes. The normal cache path admits at most 32 results per call. The certificate includes the retained receiver's replacement buckets and the overlapping sparse event and donor storage.",
-      "remaining": "Validate donor and receiver growth at live mixed-batch scale. Compose the conditional bound with retained owners, E11/E12 and the original acceptance matrix."
+      "scope": "The two-result current and mixed-epoch preparation peaks agree with the source at 12,519 and 12,743 bytes. The 32-result Release fixture measures 219,119 bytes with receiving growth from 512 to 1,024 buckets. All 111 refusal prefixes preserve the original queue and credits. All 17 Release checks pass.",
+      "remaining": "Compose the measured template and source bound with the retained ring, existing retry table and other concurrent owners for E11/E12 and the original acceptance matrix."
     },
     {
       "id": "S4.02.LIMIT.Q03_Q05.MESH_COMPLETION_CANCELLATION_STORAGE",

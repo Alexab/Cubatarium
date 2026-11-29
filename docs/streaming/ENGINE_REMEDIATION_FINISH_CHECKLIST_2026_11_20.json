@@ -1455,7 +1455,7 @@
             "frame_zero_receipt_commit": "1d1e8e0b0eb3a54bbaf17e3d1e1fc1b9203cd43c",
             "verdict": "SCOPED_OFFLINE_PASS"
           },
-          "current_native_controls": "R2_DIAGNOSTIC_BASELINE_PASS_FAULT_AND_RECOVERY_UNTESTED",
+          "current_native_controls": "R2_R3_SCOPED_NATIVE_ZERO_BLOCKLIGHT_PASS",
           "native_baseline": {
             "release_commit": "1d1e8e0b0eb3a54bbaf17e3d1e1fc1b9203cd43c",
             "evidence_commit": "0a90edd56354ce74750f3d4ede3dfd58bcb9477f",
@@ -1477,6 +1477,17 @@
             "scoped_field_and_rgb_probes": 894,
             "verified_captures": 26,
             "verdict": "SCOPED_NATIVE_PASS"
+          },
+          "diagnostic_r3_fault_and_recovery": {
+            "evidence_commit": "8d258b75e3faaeaafd67e6d7a09724de2995f4cc",
+            "record": {
+              "path": "build/s6-03-negative-controls/docs/streaming/S6_03_ZERO_BLOCKLIGHT_NATIVE_R3_2026_11_29.json",
+              "sha256": "39d88ad82b999990fcd90a764a25deeda45ad4a39ea99285fe3fc54d9185a604"
+            },
+            "physical_field_probes": [894, 881, 1184],
+            "rgb_faults": [0, 875, 0],
+            "verified_captures_each_phase": 26,
+            "verdict": "SCOPED_NATIVE_ZERO_BLOCKLIGHT_PASS"
           }
         },
         "remaining": "Интегрировать проверенную ветку и подтвердить нативные контроли на общей Release-ревизии."

@@ -1,8 +1,9 @@
 {
   "schema": "s4.02.limit.q03-q05.mesh-drain-preparation-envelope.v1",
   "date": "2026-11-29",
-  "status": "SCOPED_SOURCE_BOUND_AND_PAIRED_RELEASE_FIXTURES",
+  "status": "SCOPED_SOURCE_BOUND_AND_RELEASE_GROWTH",
   "source_commit": "48555b44aca11eeb4758eb796a8898604042f6e3",
+  "growth_fixture_commit": "8ef7e5b6ccdd65b6d4c100e3b00b6a09a25eab3d",
   "scope": "Additional ordinary heap requests while UAsyncMeshBuilder::DrainCompleted prepares the regular UChunkMeshCache delivery. The cache admits at most 32 entries per batch. The calculation includes the result array, both terminal-event allocations during growth, the temporary PMR donor table, and a possible replacement bucket array for the retained retry table.",
   "library": {
     "profile": "Windows x64 Release, MSVC 14.51.36231, _MSVC_STL_VERSION 145, _MSVC_STL_UPDATE 202604L, _ITERATOR_DEBUG_LEVEL 0",
@@ -55,7 +56,26 @@
     "staged_retry_table": 2472,
     "receiver_growth": 16384,
     "additional_peak_upper": 219695,
-    "evidence": "Source arithmetic for the named input. The two-result Release fixtures confirm the formulas for their branches. This larger example has no peak observation."
+    "evidence": "The summed upper prices the old terminal-event allocation and old donor buckets even though both have retired at the receiving reserve. Subtracting those 448 and 128 bytes yields the observed 219,119-byte peak for this fixture."
   },
-  "remaining": "Measure mixed batches that force donor growth and receiver rehash, including bounded concurrent owner composition. Establish the supported world and queue domains before using this source bound in an E11/E12 whole-process limit."
+  "growth_fixture": {
+    "scope": "The fixture seeds a receiving table with 512 earlier retry receipts, submits 32 real completed CPU results, and advances their submission epoch before draining through the normal delivery method.",
+    "observed_peak": 219119,
+    "refusal_prefixes": 111,
+    "ordinary_refreshed_live_bytes": 23296,
+    "ordinary_refreshed_live_blocks": 97,
+    "retained_pmr_growth_bytes": 9472,
+    "live_breakdown": "32 fresh empty cross maps, 32 retry nodes and the new 1,024-bucket receiving array. The PMR net growth also subtracts the retired 512-bucket array.",
+    "recovery": "Each refused prefix preserves the 32 original ready owners and credits, the original retry table and counters. All 32 exact stale job IDs transfer once. A successor reaches the real worker and replaces its retry.",
+    "release_checks_passed": 17,
+    "build": {
+      "path": "build/desktop-msvc/s4-mesh-drain-retry-growth/release-build.log",
+      "sha256": "38575cab993c5dd71528368f0a17e3b2004d66a16ecf9c66ca5f2ada368ff602"
+    },
+    "ctest": {
+      "path": "build/desktop-msvc/s4-mesh-drain-retry-growth/release-ctest.log",
+      "sha256": "6d1c2c1d3c5b936f08f11b91a15b5f8187dd29063b1d7f854990e8edb1e62b69"
+    }
+  },
+  "remaining": "Combine the staged upper with retained ring storage, the original retry table and concurrent owners at actual production limits. Establish the supported world and queue domains before using this source bound in an E11/E12 whole-process limit."
 }
