@@ -97,6 +97,18 @@ class RetainedMemoryPhaseTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate or missing"):
             verify_phase(row, 17)
 
+    def test_inactive_constructed_slots_contribute_their_nested_backing_once(self):
+        row = phase()
+        retained = row["retained_payloads"]
+        retained.update(completed_mesh_inactive_slots=1, completed_mesh_inactive_backing_bytes=176)
+        with self.assertRaisesRegex(ValueError, "duplicate or missing"):
+            verify_phase(row, 17)
+        retained["named_with_retained_payloads_bytes"] += 176
+        self.assertEqual(verify_phase(row, 17)["retained_payloads"]["named_with_retained_payloads_bytes"], 1896)
+        retained["completed_mesh_inactive_slots"] = 2
+        with self.assertRaisesRegex(ValueError, "inactive mesh ring backing"):
+            verify_phase(row, 17)
+
     def test_payload_and_credits_require_matching_owners(self):
         for key, value in (("generation_ready_results", 0), ("completed_mesh_credits", 0)):
             with self.subTest(key=key):
@@ -315,6 +327,38 @@ class GpuBatchReadbackStorageTest(unittest.TestCase):
                 rows[1][key] = value
                 with self.assertRaisesRegex(ValueError, "readback storage does not compose"):
                     verify_gpu_batch_readback_samples(rows)
+
+    def delivery_samples(self):
+        rows = self.samples()
+        for row in rows:
+            shell = 6000
+            row["delivery"] = {
+                "active_index": 1, "local_count": 3, "local_capacity": 4, "result_shell_bytes": shell,
+                "local_slots_bytes": 24039, "prefix_backing_bytes": 224, "suffix_backing_bytes": 38240,
+                "parked_count": 0, "parked_bytes": 0, "ready_count": 2, "ready_capacity": 8,
+                "ready_credits": 2, "inactive_count": 6, "ring_slots_bytes": 48039,
+                "ready_backing_bytes": 85120, "inactive_backing_bytes": 1056,
+                "joined_upper_bytes": row["joined_upper_bytes"] + 24039 - shell + 224 + 38240 +
+                48039 + 85120 + 1056,
+            }
+        return rows
+
+    def test_requires_caller_and_worker_delivery_backing_when_requested(self):
+        rows = self.delivery_samples()
+        self.assertEqual(verify_gpu_batch_readback_samples(rows, require_delivery=True), rows)
+        del rows[1]["delivery"]
+        with self.assertRaisesRegex(ValueError, "lacks its local and worker"):
+            verify_gpu_batch_readback_samples(rows, require_delivery=True)
+
+    def test_rejects_duplicate_active_shell_and_missing_inactive_backing(self):
+        for key, delta in (("joined_upper_bytes", 6000), ("inactive_backing_bytes", -1056),
+                           ("prefix_backing_bytes", -224), ("ready_credits", -1),
+                           ("local_slots_bytes", -39)):
+            with self.subTest(counter=key):
+                rows = self.delivery_samples()
+                rows[1]["delivery"][key] += delta
+                with self.assertRaisesRegex(ValueError, "delivery storage does not compose"):
+                    verify_gpu_batch_readback_samples(rows, require_delivery=True)
 
 
 class TerrainIoWorkingStorageTest(unittest.TestCase):

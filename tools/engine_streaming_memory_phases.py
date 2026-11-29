@@ -194,7 +194,42 @@ def verify_synchronous_greedy_samples(rows, publications):
     return samples
 
 
-def verify_gpu_batch_readback_samples(rows):
+def verify_gpu_delivery_storage(row):
+    delivery = row["delivery"]
+    shell = natural(delivery, "result_shell_bytes")
+    index = natural(delivery, "active_index")
+    local = natural(delivery, "local_count")
+    capacity = natural(delivery, "local_capacity")
+    parked = natural(delivery, "parked_count")
+    ready = natural(delivery, "ready_count")
+    ready_capacity = natural(delivery, "ready_capacity")
+    inactive = natural(delivery, "inactive_count")
+    local_slots = natural(delivery, "local_slots_bytes")
+    ring_slots = natural(delivery, "ring_slots_bytes")
+    prefix = natural(delivery, "prefix_backing_bytes")
+    suffix = natural(delivery, "suffix_backing_bytes")
+    ready_backing = natural(delivery, "ready_backing_bytes")
+    inactive_backing = natural(delivery, "inactive_backing_bytes")
+    parked_backing = natural(delivery, "parked_bytes")
+
+    def slot_request(count):
+        payload = count * shell
+        # This observation is emitted only for the pinned MSVC x64 allocator.
+        return payload + (39 if payload >= 4096 else 0)
+
+    if (not 0 <= index < local <= capacity <= 32 or not shell or
+            shell + row["snapshot_bytes"] > row["result_owners_bytes"] or
+            ready + inactive > ready_capacity or natural(delivery, "ready_credits") != ready or
+            local_slots != slot_request(capacity) or ring_slots != slot_request(ready_capacity) or
+            bool(prefix) != bool(index) or bool(suffix) != (index + 1 < local) or
+            bool(ready_backing) != bool(ready) or bool(inactive_backing) != bool(inactive) or
+            (parked and not parked_backing) or
+            natural(delivery, "joined_upper_bytes") != row["joined_upper_bytes"] + local_slots - shell +
+            prefix + suffix + parked_backing + ring_slots + ready_backing + inactive_backing):
+        raise ValueError("GPU batch delivery storage does not compose")
+
+
+def verify_gpu_batch_readback_samples(rows, *, require_delivery=False):
     slots = set()
     owners = set()
     prior_draws = set()
@@ -229,6 +264,10 @@ def verify_gpu_batch_readback_samples(rows):
                 not 0 < delivered <= readback or readback < 320 * rectangles or
                 natural(row, "joined_upper_bytes") != readback + result + previous):
             raise ValueError("GPU batch readback storage does not compose")
+        if "delivery" in row:
+            verify_gpu_delivery_storage(row)
+        elif require_delivery:
+            raise ValueError("GPU batch readback lacks its local and worker delivery owners")
     if prior_draws != {False, True}:
         raise ValueError("GPU batch readback lacks an initial result or retained CPU geometry")
     return rows
@@ -528,6 +567,13 @@ def verify_phase(row, pid, *, require_stock_mesh=False, require_generation_buffe
             generation_count > min(8, natural(retained, "generation_completed_slot_capacity"))):
         raise ValueError("retained payload counts exceed the producer envelope")
     mesh_backing = natural(retained, "completed_mesh_backing_bytes")
+    inactive_mesh_backing = 0
+    if "completed_mesh_inactive_backing_bytes" in retained or "completed_mesh_inactive_slots" in retained:
+        inactive_mesh_backing = natural(retained, "completed_mesh_inactive_backing_bytes")
+        inactive_slots = natural(retained, "completed_mesh_inactive_slots")
+        if (mesh_count + inactive_slots > natural(retained, "completed_mesh_slot_capacity") or
+                bool(inactive_mesh_backing) != bool(inactive_slots)):
+            raise ValueError("inactive mesh ring backing has no matching constructed slot")
     generation_backing = natural(retained, "generation_ready_buffer_heap_bytes")
     if (bool(mesh_backing) != bool(mesh_count) or
             (generation_count == 0 and generation_backing != 0)):
@@ -536,7 +582,7 @@ def verify_phase(row, pid, *, require_stock_mesh=False, require_generation_buffe
             natural(counters, "mesh_completed_slots_bytes")):
         raise ValueError("completed mesh slots differ from the existing census")
     prior_total = natural(published, "named_with_publication_bytes")
-    expected = prior_total + sum(natural(retained, key) for key in (
+    expected = prior_total + inactive_mesh_backing + sum(natural(retained, key) for key in (
         "capture_cache_heap_bytes", "completed_mesh_backing_bytes",
         "generation_slot_heap_bytes", "generation_ready_buffer_heap_bytes",
     ))
@@ -577,7 +623,8 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
            require_generation_work=False, require_relight_work=False, require_mesh_snapshots=False,
            require_terrain_io_work=False, require_terrain_io_returned=False,
            require_terrain_io_background=False, require_synchronous_greedy_work=False,
-           require_gpu_batch_readback=False):
+           require_gpu_batch_readback=False, require_gpu_batch_delivery=False):
+    require_gpu_batch_readback = require_gpu_batch_readback or require_gpu_batch_delivery
     route = read_json(run / "route.json")
     provenance = read_json(provenance_path)
     verdict = read_json(run / "smoke-verdict.json")
@@ -740,7 +787,8 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
         result["synchronous_greedy_working_storage"] = verify_synchronous_greedy_samples(
             synchronous_greedy, synchronous_published)
     if require_gpu_batch_readback:
-        result["gpu_batch_readback_storage"] = verify_gpu_batch_readback_samples(gpu_readback)
+        result["gpu_batch_readback_storage"] = verify_gpu_batch_readback_samples(
+            gpu_readback, require_delivery=require_gpu_batch_delivery)
     if require_mesh_snapshots:
         rows = [sample["mesh_snapshot_owners"] for sample in samples]
         admissions = verify_mesh_task_storage_samples(mesh_tasks)
@@ -776,6 +824,7 @@ def main():
     parser.add_argument("--require-terrain-io-background", action="store_true")
     parser.add_argument("--require-synchronous-greedy-work", action="store_true")
     parser.add_argument("--require-gpu-batch-readback", action="store_true")
+    parser.add_argument("--require-gpu-batch-delivery", action="store_true")
     arguments = parser.parse_args()
     try:
         result = replay(arguments.run, arguments.provenance, require_stock_mesh=arguments.require_stock_mesh,
@@ -787,7 +836,8 @@ def main():
                         require_terrain_io_returned=arguments.require_terrain_io_returned,
                         require_terrain_io_background=arguments.require_terrain_io_background,
                         require_synchronous_greedy_work=arguments.require_synchronous_greedy_work,
-                        require_gpu_batch_readback=arguments.require_gpu_batch_readback)
+                        require_gpu_batch_readback=arguments.require_gpu_batch_readback,
+                        require_gpu_batch_delivery=arguments.require_gpu_batch_delivery)
     except (KeyError, TypeError, ValueError, OSError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result, indent=2))

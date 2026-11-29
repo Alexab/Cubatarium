@@ -154,6 +154,16 @@ public:
       visit(Items[(Head + i) % Items.size()]);
     finish();
   }
+  // Some constructed inactive slots retain backing after a move assignment.
+  // Visit them under the same lock as the ready FIFO and the slot capacity.
+  template<class Capacity, class Visit>
+  void InspectConstructedStorage(Capacity &&capacity, Visit &&visit) const
+  {
+    std::lock_guard<std::mutex> lock(Mutex);
+    capacity(Items.capacity());
+    for (size_t i = 0; i < Items.size(); ++i)
+      visit(Items[(Head + i) % Items.size()], i < Count);
+  }
   struct StorageSnapshot { size_t count{0},slots{0},bytes{0}; };
   StorageSnapshot GetStorageSnapshot() const
   {

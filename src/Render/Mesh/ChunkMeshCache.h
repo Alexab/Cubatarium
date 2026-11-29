@@ -565,11 +565,12 @@ public:
     NameStorageEnvelope published_cpu, awaiting_cpu, returned_cpu,
                         synchronous_delivery_cpu, packed_delivery_cpu,
                         light_outside_world;
-    NameStorageEnvelope completed_result_backing, completed_result_slots;
+    NameStorageEnvelope completed_result_backing, completed_result_inactive_backing, completed_result_slots;
     NameStorageEnvelope mesh_task_allocator, gpu_pending_host;
     UAllocationCountingResource::Snapshot mesh_tasks;
     UMeshCaptureStore::StorageSnapshot capture_cache;
     size_t completed_results{}, completed_slot_capacity{}, completed_result_credits{};
+    size_t completed_inactive_slots{};
     size_t completed_gpu_snapshots{}, gpu_pending_snapshots{};
     size_t gpu_pending_queue_requested_bytes{};
     size_t published{}, awaiting{}, prior_with_awaiting{}, packed_prior_with_awaiting{};
@@ -606,6 +607,9 @@ public:
     for(const auto &batch:CrossBatches)out.CrossBatch(batch);
     for(const auto &entry:GeometryAwaitingLight_)out.MeshResult(entry.second.result);
     for(const auto &result:ReturnedMeshResults_)out.MeshResult(result);
+    if (ActiveMeshDelivery_)
+      for (const auto &result : ActiveMeshDelivery_->batch)
+        out.MeshResult(result);
     if (SynchronousMeshDelivery_)
       out.MeshResult(*SynchronousMeshDelivery_);
     for(const auto &pending:PendingGpuApplies){
@@ -1634,6 +1638,15 @@ private:
   std::array<size_t, 4> SyncStorageSampleCounts{};
   void ObserveGpuBatchReadbackStorage(const MeshBuildResult &result, size_t old_output_capacity) noexcept;
   std::array<size_t, 2> GpuBatchStorageSampleCounts{};
+  struct MeshDeliveryStorage
+  {
+    NameStorageEnvelope slots, prefix, current, suffix, parked;
+    NameStorageEnvelope ready_slots, ready_backing, inactive_backing;
+    size_t active_index{}, local_count{}, local_capacity{}, parked_count{};
+    size_t ready_count{}, ready_capacity{}, inactive_count{};
+    size_t prefix_payloads{}, ready_credits{};
+  };
+  MeshDeliveryStorage InspectMeshDeliveryStorage() const;
   void DrainBakedMeshFollowUp(const UBlockWorld &world);
   void DropBakedMeshFollowUp(glm::ivec3 first, int max_y);
   uint64_t QueueMeshPublicationNotice(const UBlockWorld &world, glm::ivec3 coord,
@@ -1821,6 +1834,12 @@ private:
   // Work which has not reached the owner thread stays in the worker ring.
   static constexpr int kMeshDeliveryBatchSize = 32;
   std::vector<MeshBuildResult> ReturnedMeshResults_;
+  struct ActiveMeshDelivery
+  {
+    const std::vector<MeshBuildResult> &batch;
+    size_t index{};
+  };
+  const ActiveMeshDelivery *ActiveMeshDelivery_{nullptr};
   std::optional<KeepDirtyCancellation> PendingKeepDirtyCancellation_;
   bool CpuSettingsRetirementPending_{false};
   bool MeshCompletionBatchApplying_{false};

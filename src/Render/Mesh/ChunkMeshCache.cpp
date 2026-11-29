@@ -9916,9 +9916,15 @@ UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationStorage(
     }
   }
   out.awaiting_packed_slot_bytes = out.awaiting_packed_slots * UGpuMeshSlotAllocator::kBytesPerSlot;
-  returned.VectorBacking(ReturnedMeshResults_);
-  for (const auto &result : ReturnedMeshResults_)
-    AddMeshResultBacking(returned, result);
+  const auto add_deliveries = [&](const std::vector<MeshBuildResult> &batch) {
+    returned.VectorBacking(batch);
+    out.returned += batch.size();
+    for (const auto &result : batch)
+      AddMeshResultBacking(returned, result);
+  };
+  add_deliveries(ReturnedMeshResults_);
+  if (ActiveMeshDelivery_)
+    add_deliveries(ActiveMeshDelivery_->batch);
   if (SynchronousMeshDelivery_)
   {
     sync_delivery.Add(sizeof(MeshBuildResult));
@@ -9950,7 +9956,7 @@ UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationStorage(
   }
   MeshPublicationLightStorage light{world_volumes};
   InspectCatalogRoots(light);
-  StlSourceStorage completed, completed_slots;
+  StlSourceStorage completed, completed_inactive, completed_slots;
   StlSourceStorage mesh_task_allocator;
   if (AsyncBuilder)
   {
@@ -9960,15 +9966,21 @@ UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationStorage(
           out.mesh_tasks = AsyncBuilder->InspectTaskStorage();
           out.completed_slot_capacity = slots;
           completed_slots.Buffer(slots, sizeof(MeshBuildResult));
-        }, [&](const MeshBuildResult &result) {
-          ++out.completed_results;
-          out.completed_gpu_snapshots += bool(result.PendingSnapshot);
-          out.completed_result_credits += result.ResultCredit && result.ResultCredit->Held();
-          AddMeshResultBacking(completed, result);
+        }, [&](const MeshBuildResult &result, bool ready) {
+          if (ready)
+          {
+            ++out.completed_results;
+            out.completed_gpu_snapshots += bool(result.PendingSnapshot);
+            out.completed_result_credits += result.ResultCredit && result.ResultCredit->Held();
+          }
+          else
+            ++out.completed_inactive_slots;
+          AddMeshResultBacking(ready ? completed : completed_inactive, result);
           light.MeshResult(result);
         });
   }
   out.completed_result_backing = completed.bytes;
+  out.completed_result_inactive_backing = completed_inactive.bytes;
   out.completed_result_slots = completed_slots.bytes;
   out.mesh_task_allocator = mesh_task_allocator.bytes;
   out.gpu_pending_host = gpu_pending.bytes;
@@ -9978,7 +9990,6 @@ UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationStorage(
   out.returned_cpu = returned.bytes;
   out.synchronous_delivery_cpu = sync_delivery.bytes;
   out.packed_delivery_cpu = gpu_delivery.bytes;
-  out.returned = ReturnedMeshResults_.size();
   out.pending_publication_notices = MeshPublicationNoticeCount_;
   // This backing is part of published.Hash(GreedyCache) above.
   out.embedded_notice_bytes = GreedyCache.size() * sizeof(MeshPublicationNotice);
@@ -15073,10 +15084,15 @@ int UChunkMeshCache::DrainMeshCompletions(const UBlockWorld &world,
     // Binding preparation can reenter cache lifecycle code. Keep references
     // stable in the local batch until that callback returns.
     std::vector<MeshBuildResult> batch;
-    batch.swap(ReturnedMeshResults_);
-    if (batch.empty())
+    if (ReturnedMeshResults_.empty())
+    {
+      // Retire any empty caller backing before allocating a fresh batch.
+      std::vector<MeshBuildResult>().swap(ReturnedMeshResults_);
       batch = AsyncBuilder->DrainCompleted(
           std::min(kMeshDeliveryBatchSize, max_count - consumed));
+    }
+    else
+      batch.swap(ReturnedMeshResults_);
     if (batch.empty())
       break;
     const auto reset = MeshDeliveryReset_;
@@ -15084,9 +15100,25 @@ int UChunkMeshCache::DrainMeshCompletions(const UBlockWorld &world,
     for (; next != batch.end() && consumed < max_count; ++next)
     {
       bool refused = false;
-      ApplyMeshResult(world, registry, std::move(*next), &refused);
+      {
+        const ActiveMeshDelivery active{batch, static_cast<size_t>(next - batch.begin())};
+        struct ActiveDeliveryGuard
+        {
+          const ActiveMeshDelivery *&slot;
+          ~ActiveDeliveryGuard() { slot = nullptr; }
+        };
+        const ActiveDeliveryGuard delivery_guard{ActiveMeshDelivery_};
+        ActiveMeshDelivery_ = &active;
+        ApplyMeshResult(world, registry, std::move(*next), &refused);
+      }
       if (!refused)
       {
+        // A terminal result can still own an expanded candidate. Retire it
+        // before applying the next item, and release its credit afterwards.
+        std::vector<GreedyMeshBatch>().swap(next->batches);
+        next->crossCenters.clear();
+        next->PendingSnapshot.reset();
+        next->ResultCredit.reset();
         ++consumed;
         completed += !LastApplyWasRetainedPrior_;
       }
@@ -15426,6 +15458,52 @@ bool UChunkMeshCache::TryRebuildSynchronousChunk(const UBlockWorld &world,
   return true;
 }
 
+UChunkMeshCache::MeshDeliveryStorage UChunkMeshCache::InspectMeshDeliveryStorage() const
+{
+  MeshDeliveryStorage out;
+  StlSourceStorage slots, prefix, current, suffix, parked, ready_slots, ready_backing, inactive;
+  if (ActiveMeshDelivery_)
+  {
+    const auto &[batch, index] = *ActiveMeshDelivery_;
+    out.active_index = index;
+    out.local_count = batch.size();
+    out.local_capacity = batch.capacity();
+    slots.VectorBacking(batch);
+    for (size_t i = 0; i < batch.size(); ++i)
+    {
+      const auto &result = batch[i];
+      AddMeshResultBacking(i < index ? prefix : i == index ? current : suffix, result);
+      if (i < index)
+        out.prefix_payloads += result.batches.capacity() != 0 || !result.crossCenters.empty() ||
+                               result.PendingSnapshot || result.ResultCredit;
+    }
+  }
+  out.parked_count = ReturnedMeshResults_.size();
+  parked.VectorBacking(ReturnedMeshResults_);
+  for (const auto &result : ReturnedMeshResults_)
+    AddMeshResultBacking(parked, result);
+  if (AsyncBuilder)
+    AsyncBuilder->InspectCompletedStorage(
+        [&](size_t capacity) {
+          out.ready_capacity = capacity;
+          ready_slots.Buffer(capacity, sizeof(MeshBuildResult));
+        }, [&](const MeshBuildResult &result, bool ready) {
+          out.ready_count += ready;
+          out.inactive_count += !ready;
+          out.ready_credits += ready && result.ResultCredit && result.ResultCredit->Held();
+          AddMeshResultBacking(ready ? ready_backing : inactive, result);
+        });
+  out.slots = slots.bytes;
+  out.prefix = prefix.bytes;
+  out.current = current.bytes;
+  out.suffix = suffix.bytes;
+  out.parked = parked.bytes;
+  out.ready_slots = ready_slots.bytes;
+  out.ready_backing = ready_backing.bytes;
+  out.inactive_backing = inactive.bytes;
+  return out;
+}
+
 void UChunkMeshCache::ObserveGpuBatchReadbackStorage(
     const MeshBuildResult &result, size_t old_output_capacity) noexcept
 {
@@ -15485,7 +15563,44 @@ void UChunkMeshCache::ObserveGpuBatchReadbackStorage(
         << ",\"rectangles\":" << rectangles << ",\"materials\":" << result.batches.size()
         << ",\"delivered_bytes\":" << delivered.bytes.requested
         << ",\"readback_upper_bytes\":" << readback.requested
-        << ",\"joined_upper_bytes\":" << joined.requested << '}';
+        << ",\"joined_upper_bytes\":" << joined.requested;
+    if (ActiveMeshDelivery_ && &ActiveMeshDelivery_->batch[ActiveMeshDelivery_->index] == &result)
+    {
+      const auto delivery = InspectMeshDeliveryStorage();
+      if (delivery.slots.requested < sizeof(MeshBuildResult) ||
+          delivery.local_capacity > kMeshDeliveryBatchSize || delivery.prefix_payloads)
+        return;
+      auto with_delivery = joined;
+      // The prior subtotal already owns the active result's inline shell.
+      NameStorageAdd(with_delivery, delivery.slots.requested - sizeof(MeshBuildResult));
+      for (const auto part : {delivery.prefix, delivery.suffix, delivery.parked,
+                              delivery.ready_slots, delivery.ready_backing, delivery.inactive_backing})
+      {
+        with_delivery.supported &= part.supported;
+        with_delivery.overflow |= part.overflow;
+        NameStorageAdd(with_delivery, part.requested);
+      }
+      if (!with_delivery.supported || with_delivery.overflow)
+        return;
+      out << ",\"delivery\":{\"active_index\":" << delivery.active_index
+          << ",\"local_count\":" << delivery.local_count
+          << ",\"local_capacity\":" << delivery.local_capacity
+          << ",\"parked_count\":" << delivery.parked_count
+          << ",\"result_shell_bytes\":" << sizeof(MeshBuildResult)
+          << ",\"local_slots_bytes\":" << delivery.slots.requested
+          << ",\"prefix_backing_bytes\":" << delivery.prefix.requested
+          << ",\"suffix_backing_bytes\":" << delivery.suffix.requested
+          << ",\"parked_bytes\":" << delivery.parked.requested
+          << ",\"ready_count\":" << delivery.ready_count
+          << ",\"ready_capacity\":" << delivery.ready_capacity
+          << ",\"ready_credits\":" << delivery.ready_credits
+          << ",\"inactive_count\":" << delivery.inactive_count
+          << ",\"ring_slots_bytes\":" << delivery.ready_slots.requested
+          << ",\"ready_backing_bytes\":" << delivery.ready_backing.requested
+          << ",\"inactive_backing_bytes\":" << delivery.inactive_backing.requested
+          << ",\"joined_upper_bytes\":" << with_delivery.requested << '}';
+    }
+    out << '}';
     CubatariumLogInfo("GpuBatchReadbackStorage", out.str());
     ++count;
   }
