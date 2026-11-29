@@ -1,0 +1,97 @@
+{
+  "schema": "s4.02.limit.q03-q05.legacy-face-gl.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_WINDOWS_RELEASE_LEGACY_GL_AND_CPU_PASS",
+  "scope": "Actual Windows Desktop OpenGL legacy face-mask extraction via UGpuGreedyMesher::BuildChunkMesh, from isolated CPU-owned snapshot through occupied mask storage and strict merged CPU output",
+  "identity": {
+    "integration_fixture_commit": "de6c926737183eeb033a5a7003aa9cb5dc7065cd",
+    "cxx17_compatibility_commit": "7da4777e254c7036f93bafeb81a515a231a3324c",
+    "downstream_cpu_batch_commit": "442865475",
+    "build_config": "Release",
+    "build_target": "decor_mesh_integration_test",
+    "release_argument": "--gpu-legacy-face-storage-driver",
+    "environment_switch": "CUBATARIUM_GPU_MASK_READBACK=1, scoped by the fixture",
+    "backend": "AMD Radeon (TM) Graphics",
+    "gl": "4.3.0 Core Profile Context 22.20.27.09.230330",
+    "allocator": "MSVC STL 145/202604 x64 Release iterator debug level 0",
+    "retained_executable": "build/desktop-msvc/s4-legacy-face-storage/initial-decor.exe"
+  },
+  "original_build_failure": {
+    "artifact": "build/desktop-msvc/s4-legacy-face-storage/common-release-build.log",
+    "diagnostic": "C7589: C++17 cannot use a defaulted equality comparison for this aggregate",
+    "resolution": "Explicitly compare program, generic SSBO and both indexed slots. No change to test criteria.",
+    "corrected_target_build": "PASS"
+  },
+  "proof": {
+    "process_exit_code": 0,
+    "fixture": {
+      "section": [
+        -2,
+        -3,
+        4
+      ],
+      "authored_solid_voxels": 19,
+      "block_id": 50498,
+      "packed_light": 183,
+      "verified_raw_mask_words": 4096,
+      "verified_quads_area": 112,
+      "verified_distinct_planes": 17
+    },
+    "measures": {
+      "faces": 112,
+      "plane_keys": 17,
+      "logical_ssbo_bytes": 39712,
+      "visibility_ssbo_bytes": 23328,
+      "mask_ssbo_bytes": 16384,
+      "cold_heap_peak": 301973,
+      "warm_heap_peak": 301973,
+      "cold_heap_upper": 301973,
+      "warm_heap_upper": 301973,
+      "occupancy_upload_live": 39790,
+      "dispatch_live": 16423,
+      "readback_live": 16423,
+      "cold_prefixes": 64,
+      "warm_prefixes": 37,
+      "cold_before_create": 27,
+      "cold_before_buffers": 3,
+      "cold_after_read": 34,
+      "warm_before_dispatch": 3,
+      "warm_after_read": 34,
+      "cold_cancel_phases": 3
+    },
+    "retained_storage": "Two actual named buffers have fixed logical extents. The cold shader is compiled, attached and marked for deletion; its linked program owns it. Warm extraction reuses the same program and names.",
+    "staging": "Each pass performs two BufferData operations with the expected payload/null distinction, dispatches one 64-by-1-by-1 group grid and reads the full mask via GetBufferSubData. Exact raw words and expanded output match the independent opaque-island reference and CPU extraction.",
+    "binding_contract": "Before-draw allocation refusals preserve the supplied caller program and bindings. After readback, the legacy path has program and generic SSBO binding zero and its own two indexed bindings. The test harness restores its original caller state on exit.",
+    "allocation_recovery": "Every measured cold and warm refusal prefix preserves the byte-exact original snapshot, pinned catalog identity and previous output; acquired host allocation and block counts reach zero. Same-owner retry yields the same raw mask and merged cells. Destruction retires each resulting owner.",
+    "cancellation": "The three observed cold phases are abandoned without retry. The pre-create phase owns no GL names. The reserved-name phase and the post-readback phase call deletion for their exact linked program and both generated buffer names. The program, attached shader and materialized stores retire."
+  },
+  "model": {
+    "prior_cpu_certificate": "docs/streaming/S4_02_Q03_Q05_LEGACY_FACE_EXTRACT_STORAGE_2026_11_30.json",
+    "host_scope": "The joined maxima cover ordinary operator new requests for the shader text, padded occupancy, masks, decoded quads, plane map rehash and strict output. The fixture checks their live allocation overlap at the API boundaries.",
+    "max_cold": "max(cold shader source construction, warm pipeline requested-heap upper)",
+    "requested_bytes_cold": 301973,
+    "requested_bytes_warm": 301973,
+    "observed_peak_cold": 301973,
+    "observed_peak_warm": 301973,
+    "prior_cpu_saturation_faces": 24576,
+    "prior_general_desktop_upper": 9470477,
+    "prior_general_cpu_extract_merge_upper": 9682913,
+    "parent_snapshot_catalog_and_previous_result_accounted_separately": true
+  },
+  "artifact_sha256": {
+    "build/desktop-msvc/s4-legacy-face-storage/actual-gl.log": "09b198d975c1f51fa9dc4205aaf8a4a7e2dce8fd7ae3ddb6fb0a2795eef755b1",
+    "build/desktop-msvc/s4-legacy-face-storage/initial-decor.exe": "2630093d9d2c4ca0154e7df4039f033761b4d7da4cc3fcb336938f698eb042c3",
+    "build/desktop-msvc/s4-legacy-face-storage/common-release-build-r2.log": "01c56026f709179ff26fef9c78462c353cdec836b5e53745af53ede2666ded23",
+    "build/desktop-msvc/s4-legacy-face-storage/common-release-build.log": "f042d7d218a9b2b268766a8a04016bf4cd2758139a741712ff2085f89bbf03d1",
+    "src/Test/GpuLegacyFaceStorageFixture.h": "f03098d74f5567f24a1937afaa0f82abbd46896cf6616d7fb48054141f1bab36",
+    "src/Test/DecorMeshIntegrationTest.cpp": "a2f0832628d68e1fe04de50a3d291c9feb42b48959c26bf822491b0732dc44dd",
+    "src/Render/Mesh/GpuGreedyMesher.cpp": "106afb4f0deb3cfb6adcb172c7c8a7391639b7c4f2b6d1f0cf7de3a0d2dd3eb0",
+    "src/Render/Mesh/GpuGreedyFaceStorage.h": "16154b4bcf90b032cdcfba44c41d09cdcb58e0552333f1644a5ef41ca064c9ce",
+    "docs/streaming/S4_02_Q03_Q05_LEGACY_FACE_EXTRACT_STORAGE_2026_11_30.json": "75eebd078861f40faa2cfaec69705f1f6381f77a064d88a1aa4dcb919b8b39e3"
+  },
+  "remaining": [
+    "Whole-application source integration, named catalog/snapshot/retained-output and downstream mesh batching composition",
+    "Driver internal backing, forced GL allocation or API faults, process/allocator/CRT/GPU residency and the E11/E12 joined bounds",
+    "Android/GLES and independent packed and other backend/scope acceptance"
+  ]
+}
