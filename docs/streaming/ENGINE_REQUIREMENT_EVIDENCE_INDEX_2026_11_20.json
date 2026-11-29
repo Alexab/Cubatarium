@@ -4,6 +4,13 @@
   "rule": "Existing evidence retained; missing provenance is not retroactively invented",
   "entries": [
     {
+      "id": "S4.02.SYNCHRONOUS_PUBLICATION_RETIREMENT",
+      "status": "CPU_RELEASE_PASS_NATIVE_PENDING",
+      "certificate": "S4_02_SYNCHRONOUS_PUBLICATION_RETIREMENT_2026_11_29.json",
+      "sha256": "4f116296cbc392db9fb6f55cc501376be4967281eff9240c1235572136dafaa2",
+      "scope": "Actual before/after CPU Release owner transition and refusal/eviction lifecycle. Full terrain/native acceptance pending."
+    },
+    {
       "id": "S5.01",
       "status": "COMPLETE",
       "certificate": "S5_01_FIELD_IDENTITY_ACCEPTANCE_2026_11_29.json",

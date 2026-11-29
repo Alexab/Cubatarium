@@ -1,0 +1,132 @@
+{
+  "schema": "engine-synchronous-publication-retirement.v1",
+  "date": "2026-11-29",
+  "status": "CPU_RELEASE_PASS_NATIVE_PENDING",
+  "full_S0_S6_complete": false,
+  "source": {
+    "red_commit": "ba8450bb7",
+    "production_fix_commit": "f6d02cf0c",
+    "lifecycle_cases_commit": "d511c36eb",
+    "release_git_sha": "d511c36eb2907d8da2f016d4077c1338466d9f10",
+    "source_sha256": "9b5e7ee9cad209a38b24eb07d9c29ef67c64c051a2b04611abeed0b1203ed8b7",
+    "exe_sha256": "285de4ffb616489e8dd76adcfcf292ad2063d9f5e3199511a96344a1d2024013",
+    "selected_inputs": {
+      "src/Render/Mesh/ChunkMeshCache.cpp": "f7bd842dca693ae233009c1fb69871fb660fd3f0f52c3f638d5471ec3b0b044e",
+      "src/Test/DecorMeshIntegrationTest.cpp": "3823ae04d6c34b26e54cff5b11af6e0a66e36f7f0015fbfd576bb184417d4423"
+    }
+  },
+  "original_native_failure": {
+    "path": "build/desktop-msvc/parallel-integration/fatal-save-height-fixed/terrain-save-probe/report.json",
+    "sha256": "445ba7fbe33873b4542aa11341b6341c560825b12cd244f14bd267320a8d2998"
+  },
+  "cause": "ApplyMeshResult dispatches completion while SynchronousMeshDelivery_ is still present. HasInflightGeometryBuild sees that owner, so the real complete-column callback rejects the publication. After return both sections are current, but its only notification was already consumed.",
+  "change": "The installed mesh retains its existing embedded notice while synchronous delivery still owns its result. After ClearSynchronousMeshDelivery, the six existing ordered stages are dispatched for the exact coordinate and notice sequence. Callback refusal preserves its current stage. Eviction or replacement invalidates the existing publication identity. No new persistent owner, queue, allocation or resource cap is introduced.",
+  "negative_control": {
+    "test": {
+      "path": "build/desktop-msvc/s4-sync-callback-retirement/red-test.log",
+      "sha256": "38e7527e4d3bb5d78442e7d220046612436bbc359ec241086dc8be7fe8aea56c"
+    },
+    "preserved_executable_exit": 1,
+    "before": {
+      "notifications": 1,
+      "owner_retired": false
+    },
+    "replay": {
+      "path": "build/desktop-msvc/s4-sync-callback-retirement/red-replay.log",
+      "sha256": "38e7527e4d3bb5d78442e7d220046612436bbc359ec241086dc8be7fe8aea56c"
+    },
+    "executable": {
+      "path": "build/desktop-msvc/s4-sync-callback-retirement/red-decor_mesh_integration_test.exe",
+      "sha256": "290c3f5d1ddb81d4c3b251abf025e4a316776d334653a831adb589b4b8af198e"
+    },
+    "build": {
+      "path": "build/desktop-msvc/s4-sync-callback-retirement/red-build.log",
+      "sha256": "4493352435f5b61b7c4f4fb37b2b715f0a6410bcbe0ba10a1391e4818effdec9"
+    },
+    "command": [
+      "--sync-mesh-delivery-refusal"
+    ]
+  },
+  "positive_control": {
+    "test": "--sync-mesh-delivery-refusal",
+    "status": "PASS",
+    "cases": [
+      {
+        "mode": 0,
+        "evicted": 0,
+        "delivered": 1,
+        "refusals": 0,
+        "owner_retired": 1
+      },
+      {
+        "mode": 1,
+        "evicted": 0,
+        "delivered": 1,
+        "refusals": 5,
+        "owner_retired": 1
+      },
+      {
+        "mode": 2,
+        "evicted": 1,
+        "delivered": 0,
+        "refusals": 0,
+        "owner_retired": 1
+      },
+      {
+        "mode": 3,
+        "evicted": 1,
+        "delivered": 0,
+        "refusals": 5,
+        "owner_retired": 1
+      }
+    ],
+    "same_geometry_builds_each_case": 1,
+    "binding_refusal_attempts_each_case": 4,
+    "held_result_requested_bytes": 7600,
+    "pending_notice_count_under_refusal": 1,
+    "synchronous_result_owner_under_notice_refusal": 0,
+    "events_delivered_after_recovery": 1,
+    "events_delivered_after_eviction": 0,
+    "run": {
+      "path": "build/desktop-msvc/s4-sync-callback-retirement/lifecycle-test.log",
+      "sha256": "32328954e372bbbff929bad7c73ecae7160e5aaf3990a70b10d4cfdb2117d2bc"
+    },
+    "build": {
+      "path": "build/desktop-msvc/s4-sync-callback-retirement/lifecycle-build.log",
+      "sha256": "38575cab993c5dd71528368f0a17e3b2004d66a16ecf9c66ca5f2ada368ff602"
+    },
+    "executable": {
+      "path": "build/desktop-msvc/s4-sync-callback-retirement/fixed-decor_mesh_integration_test.exe",
+      "sha256": "ac63ed300fa977aa905fb376ffac725498e046a48b7e7ca5400a376912e6f96c"
+    }
+  },
+  "related_release_regressions": {
+    "passed": 7,
+    "ctest": {
+      "path": "build/desktop-msvc/s4-sync-callback-retirement/related-ctest.log",
+      "sha256": "53febef90c71e068a76d4b0e625d5b31fb4ecff1dfd3c88f621f17426b7ae3ef"
+    },
+    "output": {
+      "path": "build/desktop-msvc/s4-sync-callback-retirement/related-last-test.log",
+      "sha256": "b98859dd041281435fd4b6f4d250911e52045b0625d552b8f7e3d6c5e0d2aa9c"
+    },
+    "scope": "CPU-only full decor integration plus dirty handoff, published-field notification, publication notice, boundary/repair, CPU lifecycle and stale dirty handoff."
+  },
+  "desktop_release": {
+    "status": "BUILT_NOT_LAUNCHED",
+    "provenance": {
+      "path": "build/desktop-msvc/s4-sync-callback-retirement/desktop-provenance.json",
+      "sha256": "74cb9649d3be08849d33f79ff26781aa183f3f797bc07712bac2b653616729f1"
+    },
+    "build": {
+      "path": "build/desktop-msvc/s4-sync-callback-retirement/desktop-release-build.log",
+      "sha256": "fed30eb341971535c90f0f5172549fa741a4576cc6d080afba5a6b41a1a37018"
+    },
+    "executable": {
+      "path": "build/desktop-msvc/s4-sync-callback-retirement/fixed-Cubatarium.exe",
+      "sha256": "285de4ffb616489e8dd76adcfcf292ad2063d9f5e3199511a96344a1d2024013"
+    }
+  },
+  "remaining": "After the current S6.03 GPU owner finishes, run the retained full terrain probe on this production fix. Require the actual lower-only then both-published callback path, callbacks2/promotions1, current RenderReady projection, and all later original gates. Native acceptance and the full E11/C06,E12/process/backend/performance matrix remain open.",
+  "platform": "Windows x64 MSVC Release CPU verification"
+}

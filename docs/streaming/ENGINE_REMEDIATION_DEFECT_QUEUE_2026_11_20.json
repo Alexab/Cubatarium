@@ -882,7 +882,7 @@
     {
       "id": "s4-01-lit-callback-synchronous-delivery-retirement",
       "stage": "S4.01/S4.02",
-      "status": "OPEN",
+      "status": "FIXED_CPU_RELEASE_NATIVE_PENDING",
       "observed": "Both sections are current and drawable, callbacks=2, complete=true after return, promotions=0. Inspect synchronous delivery ownership during the callback and preserve the complete-column and refusal/retry gates.",
       "evidence": [
         "PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -892,7 +892,12 @@
         }
       ],
       "source_indication": "DrainSynchronousMeshDelivery keeps SynchronousMeshDelivery_ until ApplyMeshResult returns; the LitDrawable callback runs inside ApplyMeshResult. HasInflightGeometryBuild includes that owner and CurrentSlicePublicationInputsReadyForWarmup rejects it. Confirm the callback checkpoint before selecting the ownership-preserving notification ordering.",
-      "next_action": "Check the callback owner transition, preserve publication/refusal/retry identities and defer notification until the synchronous delivery owner retires if confirmed. Run focused publication-notice regressions and the retained terrain case. No broader audit."
+      "next_action": "After the current S6.03 GPU owner finishes, run the retained full terrain probe on this production fix. Require the actual lower-only then both-published callback path, callbacks2/promotions1, current RenderReady projection, and all later original gates. Native acceptance and the full E11/C06,E12/process/backend/performance matrix remain open.",
+      "repair_checkpoint": {
+        "path": "docs/streaming/S4_02_SYNCHRONOUS_PUBLICATION_RETIREMENT_2026_11_29.json",
+        "sha256": "4f116296cbc392db9fb6f55cc501376be4967281eff9240c1235572136dafaa2"
+      },
+      "resolution": "Exact preserved Release negative control fails with owner_retired0. Fixed normal delivery and five notification refusals followed by retry or eviction pass without rebuilding. Seven CPU Release groups pass. Actual full terrain callback/native gate is pending GPU availability."
     }
   ],
   "latest_parallel_integration": {

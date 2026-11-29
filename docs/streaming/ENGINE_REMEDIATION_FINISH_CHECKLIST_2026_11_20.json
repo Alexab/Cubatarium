@@ -1642,5 +1642,13 @@
       "path": "S5_01_FIELD_IDENTITY_ACCEPTANCE_2026_11_29.json",
       "sha256": "7af4c689d67ad5c2469a6da4f214856e3969075c35561991ce8ed9c5b995d6b9"
     }
+  },
+  "current_native_gate": {
+    "status": "PENDING_S6_GPU_OWNER",
+    "record": {
+      "path": "docs/streaming/S4_02_SYNCHRONOUS_PUBLICATION_RETIREMENT_2026_11_29.json",
+      "sha256": "4f116296cbc392db9fb6f55cc501376be4967281eff9240c1235572136dafaa2"
+    },
+    "next_action": "After the current S6.03 GPU owner finishes, run the retained full terrain probe on this production fix. Require the actual lower-only then both-published callback path, callbacks2/promotions1, current RenderReady projection, and all later original gates. Native acceptance and the full E11/C06,E12/process/backend/performance matrix remain open."
   }
 }
