@@ -9932,6 +9932,17 @@ static void TestSynchronousMeshDeliveryRefusal(
           return std::make_shared<TestRenderLightBinding>(epoch, geometry, light);
         });
     cache.SetMeshRebuildFocus(coord, 4, 1);
+    int lit_notifications = 0;
+    bool callback_owner_retired = true;
+    cache.SetOnLitDrawableCommittedFn([&](glm::ivec3 target)
+    {
+      ++lit_notifications;
+      callback_owner_retired &= target == coord &&
+          !cache.HasInflightMeshBuild(coord) && !cache.IsChunkMeshDirty(coord) &&
+          cache.GetPublishCount(coord) == 1 &&
+          bool(cache.GetPublishedRenderLightBinding(coord)) &&
+          cache.IsPublishedMeshCurrentForInputs(coord, world);
+    });
     bool threw = false;
     int delivery_attempts = 0;
     size_t refusals = 0;
@@ -9985,6 +9996,11 @@ static void TestSynchronousMeshDeliveryRefusal(
                !retired.synchronous_delivery && retired.synchronous_delivery_cpu.requested == 0 &&
                !cache.HasInflightMeshBuild(coord),
            "recovery publishes the original synchronous geometry without rebuilding");
+    std::cout << "sync_mesh_delivery_callback evict=" << evict
+              << " notifications=" << lit_notifications
+              << " owner_retired=" << callback_owner_retired << '\n';
+    Expect(lit_notifications == (evict ? 0 : 1) && callback_owner_retired,
+           "synchronous publication callback observes the retired delivery owner and current draw");
     std::cout << "sync_mesh_delivery_refusal evict=" << evict
               << " attempts=" << delivery_attempts << " refusals=" << refusals
               << " builds=" << mesher.builds
