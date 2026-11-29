@@ -47,6 +47,7 @@
 #include "Test/CatalogQueueOwnersCommon.h"
 #include "Test/OrdinaryNewObservation.h"
 #if defined(SECTION_LIGHT_BINDING_DRIVER)
+#include "Render/Mesh/GreedyFaceBatchBuilder.h"
 #include "Test/GpuLegacyFaceStorageFixture.h"
 #endif
 #include <nlohmann/json.hpp>
@@ -220,11 +221,15 @@ struct ChunkMeshCaptureAdmissionTestAccess
   {
     return cache.ReturnedMeshResults_.at(index).PendingSnapshot.get();
   }
+  static const MeshBuildResult &ReturnedResultAt(const UChunkMeshCache &cache, size_t index)
+  {
+    return cache.ReturnedMeshResults_.at(index);
+  }
   static int DrainCpuDeliveries(UChunkMeshCache &cache, const UBlockWorld &world,
-                                UBlockRegistry &registry)
+                                UBlockRegistry &registry, int max_count = 2)
   {
     int completed = 0;
-    return cache.DrainMeshCompletions(world, registry, 2, completed);
+    return cache.DrainMeshCompletions(world, registry, max_count, completed);
   }
   static void OpenAsyncBuilder(UChunkMeshCache &cache) { cache.EnsureAsyncBuilder(); }
   using DeliveryStorage = UChunkMeshCache::MeshDeliveryStorage;
@@ -369,6 +374,11 @@ struct ChunkMeshCaptureAdmissionTestAccess
     if (published != cache.GreedyCache.end() && !published->second.batches.empty())
       return published->second.batches.front().vertices.data();
     return nullptr;
+  }
+  static const std::vector<GreedyMeshBatch> &PublishedBatchesAt(const UChunkMeshCache &cache,
+                                                               glm::ivec3 coord)
+  {
+    return cache.GreedyCache.at(coord).batches;
   }
   static size_t LegacyInstanceCount(const UChunkMeshCache &cache, glm::ivec3 coord)
   {
@@ -1846,6 +1856,7 @@ struct GpuBatchStorageCalls
   }
   size_t allocations{}, uploads{}, dispatches{}, last_upload_live{}, first_dispatch_live{};
   size_t reads{}, refuse_after_read{}, corrupt_index_read{};
+  size_t cpu_refuse_after_last_upload{SIZE_MAX}, attempts_at_refused_upload{SIZE_MAX};
   uint32_t rect_count{};
   std::array<size_t, 4> read_bytes{}, read_live{};
   const cutum::UChunkMeshCache *delivery_cache{};
@@ -1870,13 +1881,21 @@ private:
   static void GLAPIENTRY Upload(GLenum target, GLintptr offset, GLsizeiptr size, const void *source)
   {
     auto &calls = *Active;
+    bool refused = false;
     if (target == GL_SHADER_STORAGE_BUFFER)
     {
       calls.last_upload_live = observation::Snapshot().live;
-      if (++calls.uploads == calls.RefuseUpload)
+      refused = ++calls.uploads == calls.RefuseUpload;
+      if (refused)
         size = -1;
     }
     calls.OriginalUpload(target, offset, size, source);
+    if (refused && calls.cpu_refuse_after_last_upload != SIZE_MAX)
+    {
+      std::lock_guard lock(observation::StateMutex);
+      calls.attempts_at_refused_upload = observation::State.attempts;
+      observation::State.fail_after = observation::State.attempts + calls.cpu_refuse_after_last_upload;
+    }
   }
   static void GLAPIENTRY Dispatch(GLuint x, GLuint y, GLuint z)
   {
@@ -2240,6 +2259,279 @@ void TestGpuBatchDeliveryRetry(cutum::UBlockRegistry &registry,
             << " inactive_slots=" << during_refusal.inactive_count
             << " inactive_backing=" << during_refusal.inactive_backing.requested
             << " parked=" << parked.parked.requested << " prefix=" << with_prefix.prefix.requested << '\n';
+}
+
+struct GpuFallbackDeliveryReceipt
+{
+  explicit GpuFallbackDeliveryReceipt(const cutum::MeshBuildResult &result)
+      : snapshot(result.PendingSnapshot.get()), catalog(result.InputCatalog.get()),
+        geometry_catalog(result.GeometryInputs.catalog.get()), credit(result.ResultCredit.get()),
+        retry(result.RetryAllowed.get()), stamps(Identity(result))
+  {
+    Expect(snapshot && catalog && catalog == geometry_catalog && credit && credit->Held() &&
+               retry && retry->load() && result.GpuExtractPending &&
+               result.batches.capacity() == 0,
+           "the worker transfers a deferred snapshot and pinned catalog with a live result credit");
+    std::memcpy(bytes.data(), snapshot, bytes.size());
+  }
+
+  bool Matches(const cutum::MeshBuildResult &result) const
+  {
+    return result.PendingSnapshot.get() == snapshot && result.InputCatalog.get() == catalog &&
+           result.GeometryInputs.catalog.get() == geometry_catalog &&
+           result.ResultCredit.get() == credit && credit->Held() &&
+           result.RetryAllowed.get() == retry && retry->load() &&
+           result.coord == snapshot->coord && result.GpuExtractPending && result.batches.capacity() == 0 &&
+           Identity(result) == stamps && std::memcmp(bytes.data(), snapshot, bytes.size()) == 0;
+  }
+
+  const cutum::ChunkMeshSnapshot *snapshot;
+  const cutum::BlockDefinitionCatalog *catalog;
+  const cutum::BlockDefinitionCatalog *geometry_catalog;
+  const cutum::UPipelineCreditGuard *credit;
+  const std::atomic<bool> *retry;
+
+private:
+  using Stamps = std::array<uint64_t, 7>;
+  static Stamps Identity(const cutum::MeshBuildResult &result)
+  {
+    return {result.jobId, result.submitEpoch, result.sourceRevision, result.sourceWorldEpoch,
+            result.sourceCaptureGeneration, result.stageTrace.job_id, result.stageTrace.world_epoch};
+  }
+
+  Stamps stamps;
+  std::array<unsigned char, sizeof(cutum::ChunkMeshSnapshot)> bytes;
+};
+
+void TestGpuCacheFallbackDelivery(cutum::UBlockRegistry &registry,
+                                  const cutum::UBlockDefinitionStorage *definitions)
+{
+  using namespace cutum;
+  using Access = ChunkMeshCaptureAdmissionTestAccess;
+  const gpu_legacy_face_fixture::MaskEnvironment mask_environment;
+  gpu_legacy_face_fixture::MaskEnvironment::Set("0");
+  const glm::ivec3 coord(0, -3, 0), suffix(2, -3, 0);
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(3), kStone);
+  world.SetBlock(suffix * CHUNK_SIZE + glm::ivec3(3), kStone);
+  UGpuGreedyMesher backend;
+  UChunkMeshCache cache;
+  auto settings = MakeFrustumMeshSettings();
+  settings.AsyncMeshing = true;
+  settings.GpuPackedMeshing = false;
+  settings.Lighting = LightingMode::Flat;
+  cache.SetRenderSettings(settings);
+  cache.SetMesherBackend(&backend);
+  Access::OpenAsyncBuilder(cache);
+  const auto submit = [&](glm::ivec3 position) {
+    cache.MarkDirty(position);
+    return Access::ScheduleCpu(cache, Access::CaptureOwned(cache, world, position), registry) ==
+        MeshEnqueueResult::Accepted && cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5));
+  };
+
+  Expect(submit(coord), "worker builds the initial deferred GPU delivery");
+  {
+    GpuBatchStorageCalls initial;
+    Expect(Access::DrainCpuDeliveries(cache, world, registry) == 1 &&
+               cache.HasDrawableGreedyMesh(coord) && initial.uploads == 4 &&
+               initial.dispatches == 3 && initial.reads == 4,
+           "initial publication warms the actual GPU batch path and installs previous geometry");
+  }
+  const auto previous = cache.GetPublishCount(coord);
+  const auto &prior_batches = Access::PublishedBatchesAt(cache, coord);
+  Expect(prior_batches.size() == 1 && prior_batches.front().vertices.size() == 24 &&
+             prior_batches.front().indices.size() == 36,
+         "the previous publication owns one complete stone cube");
+  const auto *prior = prior_batches.data();
+  const auto *prior_vertices = prior->vertices.data();
+  const auto *prior_indices = prior->indices.data();
+  std::array<unsigned char, 24 * sizeof(GreedyMeshVertex)> old_vertices;
+  std::array<unsigned char, 36 * sizeof(uint32_t)> old_indices;
+  std::memcpy(old_vertices.data(), prior_vertices, old_vertices.size());
+  std::memcpy(old_indices.data(), prior_indices, old_indices.size());
+  const auto baseline_credits = UPipelineAdmission::Get().ResultPendingBytes();
+
+  world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(8), kTransparentCutout);
+  Expect(submit(coord) && submit(suffix), "real worker creates replacement and suffix deliveries");
+  Access::ParkCompletedCpuBatch(cache);
+  Expect(Access::ReturnedCpuBatchSize(cache) == 2, "the first and second worker results are parked");
+  const auto *head = &Access::ReturnedResultAt(cache, 0);
+  const auto *tail = &Access::ReturnedResultAt(cache, 1);
+  const GpuFallbackDeliveryReceipt first(*head), second(*tail);
+  const auto revision = head->sourceRevision;
+  const auto suffix_revision = tail->sourceRevision;
+  const bool provisional_light_preview = head->ProvisionalLightPreview;
+  const auto pending_credits = UPipelineAdmission::Get().ResultPendingBytes();
+  Expect(first.snapshot->coord == coord && second.snapshot->coord == suffix &&
+             head->jobId != 0 && tail->jobId != 0 && head->jobId != tail->jobId &&
+             pending_credits > baseline_credits,
+         "both delivery identities and their credit bytes originate with the worker");
+
+  size_t extract_attempts{}, batch_attempts{};
+  std::vector<GreedyMeshBatch> expected;
+  {
+    const auto logical_extractions = backend.GetComputeDispatchCount();
+    observation::Scope observe;
+    {
+      const auto quads = backend.BuildChunkMesh(*first.snapshot, registry, first.catalog);
+      extract_attempts = observation::Snapshot().attempts;
+      const auto num_faces = [&](BlockId id) {
+        return std::count_if(quads.begin(), quads.end(), [id](const auto &q) { return q.Id == id; });
+      };
+      Expect(quads.size() == 12 && num_faces(kStone) == 6 && num_faces(kTransparentCutout) == 6 &&
+                 backend.GetComputeDispatchCount() == logical_extractions + 1 &&
+                 UGpuGreedyMesher::ConsumeMaskReadbackCount() == 0,
+             "the same snapshot produces 12 CPU faces without a mask readback");
+    }
+    Expect(extract_attempts > 0 && observation::Snapshot().blocks == 0,
+           "measure the CPU extraction allocation attempts to their final release");
+  }
+  {
+    const auto quads = backend.BuildChunkMesh(*first.snapshot, registry, first.catalog);
+    {
+      observation::Scope observe;
+      {
+        std::vector<GreedyMeshBatch> batches;
+        Expect(BuildGreedyFaceBatches(quads, registry, coord, batches, first.catalog),
+               "the pinned-catalog conversion produces both material groups");
+        batch_attempts = observation::Snapshot().attempts;
+      }
+      Expect(batch_attempts > 0 && observation::Snapshot().blocks == 0,
+             "measure the conversion allocations without counting its retained input");
+    }
+    Expect(BuildGreedyFaceBatches(quads, registry, coord, expected, first.catalog) && expected.size() == 2,
+           "produce the geometry and material comparison for the eventual publication");
+  }
+
+  for (size_t prefix = 0; prefix < extract_attempts + batch_attempts; ++prefix)
+  {
+    const auto logical_extractions = backend.GetComputeDispatchCount();
+    {
+      GpuBatchStorageCalls refuse(0, 4);
+      refuse.cpu_refuse_after_last_upload = prefix;
+      observation::Scope observe;
+      const auto consumed = Access::DrainCpuDeliveries(cache, world, registry, 1);
+      const auto observed = observation::Snapshot();
+      Expect(consumed == 0 && refuse.allocations == 0 && refuse.uploads == 4 &&
+                 refuse.dispatches == 0 && refuse.reads == 0 &&
+                 refuse.attempts_at_refused_upload != SIZE_MAX &&
+                 observed.attempts == refuse.attempts_at_refused_upload + prefix + 1 &&
+                 observed.refusals == 1 && observed.live == 0 && observed.blocks == 0 &&
+                 backend.GetComputeDispatchCount() == logical_extractions + 1 &&
+                 UGpuGreedyMesher::ConsumeMaskReadbackCount() == 0 && glGetError() == GL_NO_ERROR,
+             "one actual fallback allocation is refused after the last GPU upload is rejected");
+    }
+    Expect(Access::ReturnedCpuBatchSize(cache) == 2 && &Access::ReturnedResultAt(cache, 0) == head &&
+               &Access::ReturnedResultAt(cache, 1) == tail && first.Matches(*head) && second.Matches(*tail) &&
+               Access::TracksSource(cache, coord, revision) &&
+               Access::TracksSource(cache, suffix, suffix_revision) &&
+               UPipelineAdmission::Get().ResultPendingBytes() == pending_credits,
+           "the refusal preserves both result headers, input bytes, catalog, credit and retry owners");
+    const auto &published = Access::PublishedBatchesAt(cache, coord);
+    Expect(cache.GetPublishCount(coord) == previous && cache.HasDrawableGreedyMesh(coord) &&
+               cache.GetPublishCount(suffix) == 0 && published.size() == 1 && published.data() == prior &&
+               prior->vertices.size() == 24 && prior->indices.size() == 36 &&
+               prior->vertices.data() == prior_vertices && prior->indices.data() == prior_indices &&
+               std::memcmp(old_vertices.data(), prior_vertices, old_vertices.size()) == 0 &&
+               std::memcmp(old_indices.data(), prior_indices, old_indices.size()) == 0,
+           "the refusal leaves old drawable geometry and its publication count intact");
+  }
+
+  std::cout << "gpu_cache_fallback_prefixes extract=" << extract_attempts
+            << " batch=" << batch_attempts << " preserved_inputs=2 preserved_prior=1\n";
+  {
+    const auto logical_extractions = backend.GetComputeDispatchCount();
+    GpuBatchStorageCalls fallback(0, 4);
+    Expect(Access::DrainCpuDeliveries(cache, world, registry, 1) == 1 &&
+               fallback.allocations == 0 && fallback.uploads == 4 && fallback.reads == 0 &&
+               fallback.dispatches == 0 && backend.GetComputeDispatchCount() == logical_extractions + 1 &&
+               UGpuGreedyMesher::ConsumeMaskReadbackCount() == 0 && glGetError() == GL_NO_ERROR,
+           "the same delivery now completes the same CPU fallback through the cache");
+  }
+  const auto &recovered = Access::PublishedBatchesAt(cache, coord);
+  Expect(cache.GetPublishCount(coord) == previous + 1 && cache.HasDrawableGreedyMesh(coord) &&
+             !Access::TracksSource(cache, coord, revision) && recovered.size() == 2 &&
+             recovered.capacity() == 2,
+         "normal retry replaces the previous draw in one publication and retires the head owner");
+  constexpr std::pair<const char *, float GreedyMeshVertex::*> attributes[] = {
+      {"px", &GreedyMeshVertex::px}, {"py", &GreedyMeshVertex::py}, {"pz", &GreedyMeshVertex::pz},
+      {"faceIndex", &GreedyMeshVertex::faceIndex}, {"u", &GreedyMeshVertex::u}, {"v", &GreedyMeshVertex::v},
+      {"skyLight", &GreedyMeshVertex::skyLight}, {"blockLight", &GreedyMeshVertex::blockLight},
+      {"wetness", &GreedyMeshVertex::wetness}, {"lightPreview", &GreedyMeshVertex::lightPreview}};
+  bool streams_match = true;
+  for (const auto &reference : expected)
+  {
+    const auto batch = std::find_if(recovered.begin(), recovered.end(),
+                                    [&](const auto &item) { return item.blockId == reference.blockId; });
+    if (batch == recovered.end())
+    {
+      std::cerr << "gpu_cache_fallback_material missing_id=" << reference.blockId << '\n';
+      streams_match = false;
+      continue;
+    }
+    const bool cutout = reference.blockId == kTransparentCutout;
+    const auto indices = std::mismatch(batch->indices.begin(), batch->indices.end(),
+                                       reference.indices.begin(), reference.indices.end());
+    const auto vertices = std::mismatch(batch->vertices.begin(), batch->vertices.end(),
+                                        reference.vertices.begin(), reference.vertices.end(),
+                                        [&](const auto &a, const auto &b)
+    {
+      for (const auto &attribute : attributes)
+        if ((a.*attribute.second) != (b.*attribute.second))
+          return false;
+      return true;
+    });
+    const bool indices_match = indices.first == batch->indices.end() &&
+                               indices.second == reference.indices.end();
+    const bool vertices_match = vertices.first == batch->vertices.end() &&
+                                vertices.second == reference.vertices.end();
+    const bool material_matches = (cutout || reference.blockId == kStone) &&
+                                  batch->Transparent == cutout && batch->AlphaCutout == cutout;
+    const bool storage_matches = batch->vertices.size() == 24 && batch->vertices.capacity() == 24 &&
+                                 batch->indices.size() == 36 && batch->indices.capacity() == 36;
+    std::cout << "gpu_cache_fallback_material id=" << reference.blockId
+              << " vertices=" << batch->vertices.size() << '/' << batch->vertices.capacity()
+              << " reference_vertices=" << reference.vertices.size() << '/' << reference.vertices.capacity()
+              << " indices=" << batch->indices.size() << '/' << batch->indices.capacity()
+              << " reference_indices=" << reference.indices.size() << '/' << reference.indices.capacity()
+              << " transparent=" << batch->Transparent << " cutout=" << batch->AlphaCutout
+              << " expected_flags=" << cutout << " worker_provisional_preview=" << provisional_light_preview
+              << " material_matches=" << material_matches << " storage_matches=" << storage_matches
+              << " indices_match=" << indices_match << " vertices_match=" << vertices_match << '\n';
+    if (indices.first != batch->indices.end() && indices.second != reference.indices.end())
+      std::cout << "gpu_cache_fallback_first_index id=" << reference.blockId
+                << " index=" << indices.first - batch->indices.begin()
+                << " actual=" << *indices.first << " expected=" << *indices.second << '\n';
+    if (vertices.first != batch->vertices.end() && vertices.second != reference.vertices.end())
+    {
+      for (const auto &[name, member] : attributes)
+        if ((*vertices.first).*member != (*vertices.second).*member)
+          std::cout << "gpu_cache_fallback_first_vertex id=" << reference.blockId
+                    << " vertex=" << vertices.first - batch->vertices.begin() << " attr=" << name
+                    << " actual=" << (*vertices.first).*member
+                    << " expected=" << (*vertices.second).*member << '\n';
+    }
+    streams_match &= material_matches && storage_matches && indices_match && vertices_match;
+  }
+  Expect(streams_match, "published opaque and cutout streams have exact capacity, indices and vertex attributes");
+  const auto suffix_credits = UPipelineAdmission::Get().ResultPendingBytes();
+  Expect(Access::ReturnedCpuBatchSize(cache) == 1 && second.Matches(Access::ReturnedResultAt(cache, 0)) &&
+             Access::TracksSource(cache, suffix, suffix_revision) && cache.GetPublishCount(suffix) == 0 &&
+             suffix_credits > baseline_credits && suffix_credits < pending_credits,
+         "head publication leaves the original suffix owner pending with its credit");
+  Expect(Access::DrainCpuDeliveries(cache, world, registry, 1) == 1 &&
+             Access::ReturnedCpuBatchSize(cache) == 0 && cache.GetPublishCount(suffix) == 1 &&
+             cache.HasDrawableGreedyMesh(suffix) &&
+             UPipelineAdmission::Get().ResultPendingBytes() == baseline_credits,
+         "the ordinary drain independently publishes the suffix and releases its credit");
+  std::cout << "gpu_cache_fallback_delivery extract_prefixes=" << extract_attempts
+            << " batch_prefixes=" << batch_attempts << " input_owners=2 preserved_prior=1"
+            << " published_faces=12 materials=2 per_material_vertices=24 per_material_indices=36"
+            << " head_publications=1 suffix_publications=1"
+            << " pending_credit_bytes=" << pending_credits - baseline_credits
+            << " suffix_credit_bytes=" << suffix_credits - baseline_credits << '\n';
 }
 } // namespace
 #endif
@@ -14986,10 +15278,13 @@ int main(int argc, char **argv)
   const bool terrain_buffers_driver = argc == 3 && std::string(argv[1]) == "--terrain-gpu-buffers";
   const bool legacy_face_storage_driver =
       argc == 2 && std::string_view(argv[1]) == "--gpu-legacy-face-storage-driver";
+  const bool cache_fallback_delivery_driver =
+      argc == 2 && std::string_view(argv[1]) == "--gpu-cache-fallback-delivery-driver";
   const bool light_binding_eviction_driver =
       argc == 2 && std::string_view(argv[1]) == "--light-binding-eviction-driver";
   if (catalog_roots_driver || visibility_driver || gles_cross_driver || packed_lifecycle_driver || gpu_memory_driver ||
-      terrain_buffers_driver || legacy_face_storage_driver || light_binding_eviction_driver ||
+      terrain_buffers_driver || legacy_face_storage_driver || cache_fallback_delivery_driver ||
+      light_binding_eviction_driver ||
       (argc == 2 && std::string(argv[1]) == "--light-binding-driver"))
   {
     const auto cold_gpu_memory = gpu_memory_driver ? cutum::ReadWindowsMemoryCheckpoint() : cutum::WindowsMemoryCheckpoint{};
@@ -15002,7 +15297,8 @@ int main(int argc, char **argv)
                    gles_context ? GLFW_OPENGL_ES_API : GLFW_OPENGL_API);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,
                    (visibility_driver && !gles_visibility_driver) ||
-                           packed_lifecycle_driver || terrain_buffers_driver || legacy_face_storage_driver
+                           packed_lifecycle_driver || terrain_buffers_driver || legacy_face_storage_driver ||
+                           cache_fallback_delivery_driver
                        ? 4
                        : 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, gles_context ? 1 : 3);
@@ -15027,7 +15323,8 @@ int main(int argc, char **argv)
     while (glGetError() != GL_NO_ERROR)
     {
     }
-    if ((visibility_driver || packed_lifecycle_driver || legacy_face_storage_driver) &&
+    if ((visibility_driver || packed_lifecycle_driver || legacy_face_storage_driver ||
+         cache_fallback_delivery_driver) &&
         (!glDispatchCompute || !glMemoryBarrier || !glBindBufferBase))
     {
       glfwDestroyWindow(window);
@@ -15039,6 +15336,13 @@ int main(int argc, char **argv)
     if (legacy_face_storage_driver)
     {
       cutum::gpu_legacy_face_fixture::Run(Expect);
+      glfwDestroyWindow(window);
+      glfwTerminate();
+      return 0;
+    }
+    if (cache_fallback_delivery_driver)
+    {
+      TestGpuCacheFallbackDelivery(registry, definitions.get());
       glfwDestroyWindow(window);
       glfwTerminate();
       return 0;
