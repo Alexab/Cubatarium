@@ -582,7 +582,20 @@ void UApplication::OnWorldOperationFinished()
         if (!World->HasCurrentChunkSlicePublication(coord) ||
             !World->GetMeshService().HasDrawableGreedyMesh(coord))
           continue;
+        const bool physical_light = World->RequiresLightingLitGate();
+        if (physical_light && !World->HasCurrentChunkSliceLightSettlement(coord))
+          throw std::runtime_error("First-paint probe requires current physical light");
         World->GetMeshService().RemoveColumn({focus.x,0,focus.z},cy,cy);
+        // Full cache eviction also retires the demand receipt. This probe
+        // keeps the voxel and physical field inputs and withdraws publication
+        // only. Rebind the still-current calculation through its authority;
+        // no publication or RenderReady state is synthesized here.
+        if (physical_light)
+        {
+          World->NoteChunkSliceLightCalculationSettled(coord);
+          if (!World->HasCurrentChunkSliceLightSettlement(coord))
+            throw std::runtime_error("First-paint probe lost its physical light proof");
+        }
         if (World->HasCurrentChunkSlicePublication(coord))
           throw std::runtime_error("First-paint probe failed to retire publication");
         CubatariumLogInfo("FirstPaintBarrierProbe", "publication_retired coord=(" +
