@@ -1040,6 +1040,11 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             "status": "UNTESTED", "reason": "no_approved_performance_baseline",
             "observations": "legacy-gates.json",
             "scope": "Legacy proxy metrics retained; no matched workload/hardware baseline acceptance"}
+        if probe_terrain_save_failure:
+            from engine_terrain_probe_evidence import evaluate as evaluate_terrain_probe
+            verdict["components"].update(evaluate_terrain_probe(
+                artifacts, flat_publication=flat_publication,
+                face_repair_only=face_repair_only, flow_only=flow_only))
         from engine_verdict_contract import finalize, required_for_options
         required = required_for_options(
             read_failure=probe_disk_read_failure,

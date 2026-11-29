@@ -135,6 +135,43 @@ class IsolatedFixtureTest(unittest.TestCase):
             self.assertEqual(world_fingerprint(self.world), fingerprint)
             self.assertFalse((self.runtime / ".engine-smoke.lock").exists())
 
+    def test_requested_terrain_and_ui_receipts_reach_final_startup_verdict(self):
+        from engine_terrain_probe_evidence import TERRAIN_PATH, UI_PATH
+        from test_engine_terrain_probe_evidence import flat_report, terrain_report, ui_report, write_report
+
+        (self.runtime / "Cubatarium.exe").write_bytes(b"test executable")
+        for name, flat, flow, receipt, expected in (
+                ("default", False, False, terrain_report(), "PASS"),
+                ("flat-flow", True, True, flat_report(flow=True), "PASS"),
+                ("wrong-route", True, True, terrain_report(), "FAIL"),
+                ("missing", False, False, None, "UNTESTED")):
+            with self.subTest(name=name):
+                artifacts = self.artifacts / name
+
+                def launch(*args, **kwargs):
+                    write_report(artifacts, "flight_sim_report.json", {
+                        "exit_code": 0, "ingame_frames": 1, "teleport_cruise": False,
+                        "diagnostic_relocations_after_start": 0,
+                        "diagnostic_bot": {"enabled": True, "state": "complete",
+                                           "startup_observation": True, "waypoints_visited": 0},
+                    })
+                    write_report(artifacts, UI_PATH, ui_report())
+                    if receipt is not None:
+                        write_report(artifacts, TERRAIN_PATH, receipt)
+                    return Mock(pid=123, returncode=0)
+
+                with patch.object(engine_smoke_run, "ROOT", self.root), \
+                     patch("flight_sim_run.exe_writable", return_value=True), \
+                     patch.object(engine_smoke_run.subprocess, "check_output", return_value="test-sha"), \
+                     patch.object(engine_smoke_run.subprocess, "Popen", side_effect=launch):
+                    verdict = engine_smoke_run.run("Saved", artifacts, startup_only=True,
+                        probe_terrain_save_failure=True, flat_publication=flat, flow_only=flow)
+                self.assertEqual(verdict["components"]["terrain_save_failure"]["status"], expected)
+                self.assertEqual(verdict["components"]["save_error_ui"]["status"], "PASS")
+                self.assertTrue({"terrain_save_failure", "save_error_ui"} <= set(verdict["required_components"]))
+                self.assertEqual(verdict["status"], "FAIL" if expected == "FAIL" else "UNTESTED")
+                self.assertEqual(json.loads((artifacts / "smoke-verdict.json").read_bytes()), verdict)
+
     def test_read_probe_requires_column_boolean_and_no_cancel_probe(self):
         for options in (dict(probe_disk_read_failure=True),dict(probe_disk_read_failure=1),
                         dict(probe_disk_read_failure=True,secondary_residency_column=(1,5),probe_partial_air_cancellation=True)):
