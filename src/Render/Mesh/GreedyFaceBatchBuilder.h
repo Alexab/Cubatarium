@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Blocks/BlockRegistry.h"
+#include "Blocks/BlockCatalogQueries.h"
 #include "Render/Mesh/GreedyMeshBatch.h"
 #include "Render/Mesh/GreedyMeshEmitter.h"
 #include "Render/Mesh/MeshLightSampling.h"
@@ -25,7 +26,8 @@ using Materials = std::unordered_map<BlockId, Material>;
 // The output is replaced only after the last potentially throwing allocation.
 inline bool BuildGreedyFaceBatches(const std::vector<GreedyQuad> &quads,
                                   UBlockRegistry &registry, glm::ivec3 coord,
-                                  std::vector<GreedyMeshBatch> &output)
+                                  std::vector<GreedyMeshBatch> &output,
+                                  const BlockDefinitionCatalog *catalog = nullptr)
 {
   if (quads.empty())
   {
@@ -43,8 +45,9 @@ inline bool BuildGreedyFaceBatches(const std::vector<GreedyQuad> &quads,
   {
     auto &batch = material.geometry;
     batch.blockId = id;
-    batch.Transparent = registry.IsTransparent(id);
-    batch.AlphaCutout = registry.GetRenderStyle(id) == BlockRenderStyle::Cutout;
+    batch.Transparent = catalog ? CatalogIsTransparent(catalog, id) : registry.IsTransparent(id);
+    batch.AlphaCutout = (catalog ? CatalogGetRenderStyle(catalog, id) : registry.GetRenderStyle(id)) ==
+                        BlockRenderStyle::Cutout;
     batch.vertices.reserve(4 * material.faces);
     batch.indices.reserve(material.indices);
   }

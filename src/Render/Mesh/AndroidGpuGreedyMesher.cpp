@@ -122,9 +122,10 @@ bool TryGpuFaceMaskExtract(const ChunkMeshSnapshot &snapshot,
 
 bool QuadsToBatches(const std::vector<GreedyQuad> &quads,
                     UBlockRegistry &registry, glm::ivec3 coord,
-                    std::vector<GreedyMeshBatch> &out_batches)
+                    std::vector<GreedyMeshBatch> &out_batches,
+                    const BlockDefinitionCatalog *catalog)
 {
-  return BuildGreedyFaceBatches(quads, registry, coord, out_batches);
+  return BuildGreedyFaceBatches(quads, registry, coord, out_batches, catalog);
 }
 
 } // namespace
@@ -195,7 +196,7 @@ bool UAndroidGpuGreedyMesher::TryExtractOpaqueToBatches(
     // Worker / compute-fail fallback: CPU extract (no GL).
     quads = MergeOpaqueQuadsStrict(ExtractOpaqueFacesCpu(snapshot, registry));
   }
-  return QuadsToBatches(quads, registry, coord, out_batches);
+  return QuadsToBatches(quads, registry, coord, out_batches, catalog);
 }
 
 } // namespace cutum

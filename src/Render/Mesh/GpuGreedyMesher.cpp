@@ -247,7 +247,7 @@ bool UGpuGreedyMesher::TryExtractOpaqueToBatches(
   {
     quads = MergeOpaqueQuadsStrict(quads);
   }
-  return BuildGreedyFaceBatches(quads, registry, coord, out_batches);
+  return BuildGreedyFaceBatches(quads, registry, coord, out_batches, catalog);
 }
 
 uint64_t UGpuGreedyMesher::ConsumeMeshVboDispatchCount()

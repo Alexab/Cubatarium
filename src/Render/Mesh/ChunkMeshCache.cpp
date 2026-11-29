@@ -17,6 +17,7 @@
 #include "Render/Mesh/CrossMeshEmitter.h"
 #include "Render/Mesh/GpuGreedyFaceExtract.h"
 #include "Render/Mesh/GpuGreedyMesher.h"
+#include "Render/Mesh/GreedyFaceBatchBuilder.h"
 #include "Render/Mesh/GpuGreedyOpaqueEmit.h"
 #include "Render/Mesh/GpuMeshPipeline.h"
 #include "Render/Mesh/GreedyMeshEmitter.h"
@@ -10862,27 +10863,9 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
       }
       else
       {
-        std::unordered_map<BlockId, GreedyMeshBatch> byBlockId;
         const auto quads = MesherBackend->BuildChunkMesh(*result.PendingSnapshot,
                                                        registry, pinned);
-        for (const GreedyQuad &q : quads)
-        {
-          GreedyMeshBatch &batch = byBlockId[q.Id];
-          batch.blockId = q.Id;
-          batch.Transparent = pinned ? CatalogIsTransparent(pinned, q.Id)
-                                     : registry.IsTransparent(q.Id);
-          batch.AlphaCutout = (pinned ? CatalogGetRenderStyle(pinned, q.Id)
-                                      : registry.GetRenderStyle(q.Id)) ==
-                              BlockRenderStyle::Cutout;
-          const size_t base_vertex = batch.vertices.size();
-          AppendGreedyQuad(q, result.coord, batch.vertices, batch.indices);
-          for (size_t i = base_vertex; i < batch.vertices.size(); ++i)
-            ApplyVertexLight(batch.vertices[i], q.LightPacked);
-        }
-        result.batches.clear();
-        result.batches.reserve(byBlockId.size());
-        for (auto &entry : byBlockId)
-          result.batches.push_back(std::move(entry.second));
+        BuildGreedyFaceBatches(quads, registry, result.coord, result.batches, pinned);
       }
     }
     catch (const std::bad_alloc &)

@@ -197,6 +197,35 @@ void RunExtractMergeJoin(UBlockRegistry &registry)
             << " retained_merged_quads=" << merge.output_quads << " batch_additional=" << batches.additional_peak
             << " peak=" << peak << " upper=" << upper << " catalog_and_snapshot_owners=separate\n";
 }
+
+void RunPinnedCatalog(UBlockRegistry &registry,
+                      const std::shared_ptr<UBlockDefinitionStorage> &definitions)
+{
+  const auto input = Input(18, 3);
+  const glm::ivec3 coord(-8, -4, 3);
+  const auto pin = registry.GetDefinitionsCatalogSnapshot();
+  const auto expected = Previous(input, registry, coord);
+  std::unordered_map<BlockId, BlockDefinition> values;
+  std::unordered_map<std::string, BlockId> names;
+  for (unsigned i = 0; i < 3; ++i)
+  {
+    BlockDefinition value;
+    value.Name = "replacement_" + std::to_string(i);
+    value.Physics = BlockPhysicsProfile::Solid();
+    value.Render.Transparent = i % 3 != 1;
+    value.Render.Style = i % 3 != 2 ? BlockRenderStyle::Cutout : BlockRenderStyle::UCube;
+    const auto id = static_cast<BlockId>(0x8000 + i);
+    names.emplace(value.Name, id); values.emplace(id, std::move(value));
+  }
+  definitions->ReplaceAll(std::move(values), std::move(names));
+  Require(registry.GetDefinitionsCatalogSnapshot() != pin, "live catalog actually changed");
+  std::vector<GreedyMeshBatch> pinned, live;
+  BuildGreedyFaceBatches(input, registry, coord, pinned, pin.get());
+  BuildGreedyFaceBatches(input, registry, coord, live);
+  Require(Same(pinned, expected) && !Same(live, expected),
+          "explicit catalog pin selects captured material flags independently of changed live definitions");
+  std::cout << "face_batch_catalog pinned_flags=preserved live_changed=1 PASS\n";
+}
 } // namespace
 
 int main()
@@ -230,6 +259,7 @@ int main()
     RunCase("rehash9", registry, Input(54, 9), 9, true);
     RunCase("rehash65_fluid_compat", registry, Input(390, 65, true), 65, true);
     RunExtractMergeJoin(registry);
+    RunPinnedCatalog(registry, definitions);
     std::cout << "greedy_face_batch_storage_test: PASS\n";
     return 0;
   }

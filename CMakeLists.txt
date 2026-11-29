@@ -2722,6 +2722,10 @@ if(NOT ANDROID AND NOT CUBATARIUM_GLES)
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --face-visibility-driver)
   set_tests_properties(gpu_material_visibility_driver_test PROPERTIES
     LABELS "gpu;integration" SKIP_RETURN_CODE 77 TIMEOUT 120)
+  add_test(NAME gpu_legacy_face_storage_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-legacy-face-storage-driver)
+  set_tests_properties(gpu_legacy_face_storage_driver_test PROPERTIES
+    LABELS "gpu;integration;memory" SKIP_RETURN_CODE 77 TIMEOUT 120)
   add_test(NAME section_render_light_bindings_driver_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --light-binding-driver)
   set_tests_properties(section_render_light_bindings_driver_test PROPERTIES
