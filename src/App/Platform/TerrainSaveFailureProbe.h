@@ -54,7 +54,6 @@
 #include "Test/AsyncIoStorageFixture.h"
 #include "App/Platform/StreamingSchedulerReinitProbe.h"
 #include "Test/Native/TextureAtlasConstructionProbe.h"
-#include "Test/Native/FirstChanceProbeTrace.h"
 #include "WorldGen/Core/CatalogJsonSource.h"
 #include <array>
 #include <filesystem>
@@ -120,7 +119,6 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
   bool fluid_arrival_async = false;
   int fluid_arrival_frontier = -1;
   glm::ivec3 fluid_arrival_section{};
-  FirstChanceProbeTrace fluid_arrival_trace;
   const auto require = [&](bool value, const char *message)
   {
     if (!value) {
@@ -2349,10 +2347,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
             if ((!dense || tick == 0) && chunks.HasChunk(coord))
               mesh.RebuildChunkImmediate(world.BlockWorld, *world.BlockRegistry, coord);
           fluid_arrival_stage = "streaming_tick";
-          {
-            ScopedFirstChanceProbeTrace trace(fluid_arrival_trace);
-            streaming.TickAsyncChunkSystems(world);
-          }
+          streaming.TickAsyncChunkSystems(world);
           ++seed_frames;
           if (dense && tick < 3)
           {
@@ -9016,17 +9011,10 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
   {
     report["error"] = error.what();
     if (fluid_arrival_stage)
-    {
       report["fluid_arrival_failure"] = {
           {"stage", fluid_arrival_stage}, {"async_io", fluid_arrival_async},
           {"frontier", fluid_arrival_frontier},
           {"section", {fluid_arrival_section.x, fluid_arrival_section.y, fluid_arrival_section.z}}};
-      auto &trace = report["fluid_arrival_failure"]["first_chance"];
-      trace["image_base"] = fluid_arrival_trace.ImageBase;
-      trace["frames"] = Json::array();
-      for (unsigned i = 0; i < fluid_arrival_trace.Count; ++i)
-        trace["frames"].push_back(reinterpret_cast<uintptr_t>(fluid_arrival_trace.Frames[i]));
-    }
   }
   std::ofstream(root / "report.json") << report.dump(2) << '\n';
 }
