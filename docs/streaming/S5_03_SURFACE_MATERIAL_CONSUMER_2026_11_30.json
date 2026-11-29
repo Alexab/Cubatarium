@@ -1,9 +1,10 @@
 {
   "schema": "engine-s5-03-surface-material-consumer.v1",
   "date": "2026-11-30",
-  "status": "AUTHORED_REFERENCE_GL_PENDING",
+  "status": "PASS_SCOPED_ACTUAL_GL",
   "package": "S5.03",
   "package_status": "OPEN",
+  "package_acceptance_owner": "Root verifies the original S5.03 exit gate and updates the master plan; this certificate reports scoped evidence only",
   "full_S0_S6_complete": false,
   "fixture_source": {
     "commit": "5e0f9569a0f5c751d551ba6bd46810ff694124a5",
@@ -29,10 +30,11 @@
     "saved_failure": "CPU opaque constant alpha0/255 passed. Mixed pattern first mismatches were expected alpha0/255 versus actual255/0; authored RGB192/128/64 and depth0.5 matched. The test stopped before later combinations.",
     "root_cause": "The first derivation incorrectly borrowed the final V reversal from crossAtlasUV. Cube atlasUVFromWorldPos uses v0=0,v1=1 for face4, so the mixed mask is analytically1010.",
     "unchanged": "Canonical sky15/block0 and baked0, RGB192/128/64, texture bytes, projection, sample coverage, alpha threshold, clear/covered depth, stale-handle control, wrong-alpha control and exact restores",
-    "fixed_reference_validation": "Pending actual GL rerun; the preserved failure does not itself validate the corrected reference"
+    "fixed_reference_validation": "PASS in the subsequent actual GL rerun of all four CPU/packed opaque/cutout combinations; see actual_execution"
   },
   "legacy_case": {
     "archive": "build/desktop-msvc/s1-surface-rd4-20261120-native",
+    "verdict_sha256": "9cc07639b0545eddb25733d3e98affb1e3520fb95308a30960f4d2795450d615",
     "source_commit": "a89c729d77b485133eb2ed0eec79606c2884743c",
     "frame_epoch": 3300,
     "pixel": [
@@ -48,7 +50,9 @@
     "legacy_baked_block": 0,
     "observed_canonical_packed_light": 15,
     "historical_gpu_binding_captured": false,
-    "interpretation": "The baked comparison is not a physical-consumer verdict. The new controlled reference does not reclassify every historical native framebuffer sample as repaired."
+    "contract_analysis": "Both archived and current full-lighting ordinary cube shaders replace baked sky/block with the independent physical field when uUseSurfaceSectionLight is enabled. The stored row had live_face_light_valid=1 and live_face_light_packed=15, but did not request or capture the actual bound GPU field. The equality baked_sky==15 is therefore an invalid consumer criterion; the correct source-field expectation remains direct sky15/block0.",
+    "historical_missing_link": "Bound GPU field/handle receipt for the exact historical frame3300 pixel608,675 was not captured and cannot be reconstructed from that row",
+    "interpretation": "The baked comparison is not a physical-consumer verdict. The new controlled reference proves real binding and framebuffer at the saved floor coordinate with a fixed analytic projection; it does not reclassify every historical native framebuffer sample as repaired."
   },
   "authored_reference": {
     "saved_floor_cell_included": [
@@ -220,6 +224,92 @@
       "restoration": "Restore the original valid handle/policy and require the exact original reference to pass again"
     }
   },
-  "planned_existing_driver": "gpu_material_visibility_driver_test (--face-visibility-driver)",
-  "limits": "Test-only production shader/vertex-format/real-field-binding consumer fixture. It does not replace ordinary GeometryEngine dispatch/native evidence, or the S5.05 backend and full S6 framebuffer/native/performance matrix. No production source, content, field oracle, shader or cap changed. Actual GL execution remains pending root window."
+  "actual_execution": {
+    "build_config": "Release",
+    "build_target": "decor_mesh_integration_test",
+    "executor": "Root-coordinated build and actual GL window; no concurrent native or GL run",
+    "build_log": "build/desktop-msvc/s5-surface-material-reference/corrected-build.log",
+    "build_log_sha256": "3894303a5544add70e57554975c004727212f9eb8a247a940a175ff221a305e2",
+    "preserved_executable": "build/desktop-msvc/s5-surface-material-reference/corrected-decor.exe",
+    "preserved_executable_sha256": "fe5d2c58ada5ce609bbfa887e529c21573a30cebc39b86e2d3dffc09c2a955b1",
+    "ctest_log": "build/desktop-msvc/s5-surface-material-reference/corrected-gl-ctest.log",
+    "ctest_log_sha256": "6e71ff410ee5acb86ee3d4cc23198c49fa306cc23d9b1355a96e16d89c4751ca",
+    "last_test_log": "build/desktop-msvc/s5-surface-material-reference/corrected-gl-last-test.log",
+    "last_test_log_sha256": "f4b174800eaf78c0976a046ad033744e5a63cefa61d3479db09dae555b2c0ee8",
+    "actual_driver_tests": [
+      {
+        "name": "gpu_material_visibility_driver_test",
+        "argument": "--face-visibility-driver",
+        "gpu": "AMD Radeon (TM) Graphics",
+        "context": "OpenGL 4.3 core 22.20.27.09.230330",
+        "status": "PASS",
+        "seconds": 2.14,
+        "material_reference_combinations": ["CPU opaque", "CPU cutout", "packed opaque", "packed cutout"]
+      },
+      {
+        "name": "section_render_light_bindings_driver_test",
+        "argument": "--light-binding-driver",
+        "gpu": "AMD Radeon (TM) Graphics",
+        "context": "OpenGL 3.3 core 22.20.27.09.230330",
+        "status": "PASS",
+        "seconds": 0.91,
+        "material_reference_combinations": ["CPU opaque", "CPU cutout"]
+      },
+      {
+        "name": "gpu_geometry_light_lifecycle_driver_test",
+        "argument": "--gpu-geometry-light-lifecycle-driver",
+        "context": "OpenGL 4.3 core 22.20.27.09.230330",
+        "status": "PASS",
+        "seconds": 0.51,
+        "scope": "Existing packed geometry/field publication and lifetime regression group; no duplicate claim of material-reference framebuffer coverage"
+      }
+    ],
+    "tests_passed": 3,
+    "tests_skipped": 0,
+    "material_results": {
+      "CPU opaque": "PASS",
+      "CPU cutout": "PASS",
+      "packed opaque": "PASS",
+      "packed cutout": "PASS",
+      "positive_pixels_per_combination": 160,
+      "unique_combination_positive_pixels": 640,
+      "stale_handle_mismatches_per_combination": 32,
+      "wrong_alpha_mismatches_per_combination": 16,
+      "exact_reference_restored_after_each_control": true,
+      "invariant": "Baked sky/block remain 0; independently asserted canonical field sky15/block0, all 8000 bound GPU cells certified, normal authored RGB, alpha255/0 mixed mask1010, clear/covered depth1/0.5"
+    },
+    "production_shader_bytes": {
+      "shaders/fshader_greedy.glsl": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+      "shaders/vshader_greedy.glsl": "b6ee4e665ca6bff85a19ae7b2c4c402b38b034d16e12428c9b9d4e428064bea4",
+      "shaders/vshader_packed_greedy.glsl": "5768111d6bb734f52507ae5544f19fb7833fddeacb176c38533718b6ee490bc7"
+    }
+  },
+  "coverage_map": {
+    "saved_packed_floor_oracle": "RESOLVED_CONTRACT: baked0 is not the selected physical light input. Sky15 remains the authored field reference. Missing exact historical GPU binding is explicitly retained above.",
+    "source": "Actual production CPU GreedyMeshVertex or packed uvec2 vertex-pulling format with deliberately baked0; same saved floor coordinate, fixed projection",
+    "field": "Real relight computation over the authored open-sky plane; independent selected AIR oracle sky15/block0 checked before framebuffer readback",
+    "binding": "Actual SectionRenderLightBindings upload/table/handle and all 8000 GPU padded cells; stale generation discarded and original handle restores framebuffer",
+    "framebuffer": "Actual production fragment shader normal RGB plus alpha/depth readback, all four combinations, constant alpha0/255 and mixed mask in one draw, wrong-alpha control and exact restore",
+    "ordinary_dispatch_link": {
+      "kind": "Existing separate evidence, not an assertion that the new helper invokes GeometryEngine",
+      "prior_gl_publication_receipt": "build/desktop-msvc/s5-atlas-binding-eviction/publication-gl-last-test.log",
+      "prior_gl_publication_receipt_sha256": "c92681c84c21a8d62728a4438da78fb3a361b88ce4fd7da985c6e5fa9f532bcf",
+      "current_regression_link": "The current three actual GL driver groups above rerun real CPU binding/resource lifetime, packed publication/lifetime and production compute material visibility paths",
+      "native_certificate": "docs/streaming/S6_03_COMMON_RELEASE_NATIVE_2026_11_29.json",
+      "native_certificate_sha256": "af1b5a5876a787f513492ae1559f6b55965dc90166352e7dc62fc6a3ab30dee5",
+      "native_baseline": "build/s6-03-negative-controls/build/desktop-msvc/s6-03-live-zero-blocklight-common-b236/baseline/smoke-verdict.json",
+      "native_baseline_sha256": "583925a6b9a5db63932b73f1cd6e088342eeb54696add418e8f5c6a69cb783c1",
+      "native_build_identity": "b23600d1992be308e746e7a985f28b3245863cd7",
+      "native_scope": "Ordinary packed opaque dry-cave normal RGB and explicit GPU-bound blocklight: 1272 joined samples, packed_gpu=1272/bound_gpu=1272, RGB faults=0; zero-after-fetch control fails RGB and restoration passes",
+      "listed_file_compatibility": "The three production shader files and src/Render/Engine/GeometryEngine.cpp have no Git diff from b236 through this fixture source revision. Other changed production owners are not certified by this file comparison.",
+      "limit": "The native receipt is pinned to b236. This shader/binding fixture does not claim a new whole-engine native result for the current snapshot or historical CPU/cutout native frames."
+    }
+  },
+  "minimal_existing_validation_set": [
+    "gpu_material_visibility_driver_test: all four authored CPU/packed opaque/cutout framebuffer combinations and material visibility",
+    "section_render_light_bindings_driver_test: desktop GL3.3 CPU material reference plus actual field publication/eviction lifetime",
+    "gpu_geometry_light_lifecycle_driver_test: packed geometry/field ownership regression",
+    "Preserved S6.03 common-b236 dry-rgb-air-border native baseline/zero-after-fetch/restoration: separate ordinary packed opaque RGB dispatch evidence"
+  ],
+  "limits": "Test-only production shader/vertex-format/real-field-binding consumer fixture. It does not replace ordinary GeometryEngine dispatch/native evidence, or the S5.05 backend and full S6 framebuffer/native/performance matrix. The original historical frame lacks a bound GPU receipt. No production source, content, field oracle, shader or cap changed; the one corrected test alpha oracle and its rejected prior reference are preserved with explicit lineage."
 }
