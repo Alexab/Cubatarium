@@ -1,0 +1,75 @@
+{
+  "schema": "s4.02.limit.q03-q05.packed-sync-finish.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_WINDOWS_RELEASE_PACKED_SYNC_FINISH_PASS",
+  "scope": "Windows Desktop synchronous ProcessSnapshot cleanup and asynchronous polling through the ordinary range builder and the actual persistent PBO path",
+  "identity": {
+    "source_commit": "a2718c52fb2ff3364081956ef4560fa06b59b6b0",
+    "fixture_target": "decor_mesh_integration_test",
+    "fixture_config": "Release",
+    "fixture_argument": "--gpu-packed-sync-finish-driver",
+    "ctest": "gpu_packed_sync_finish_driver_test",
+    "allocator": "MSVC STL 145/202604 x64 Release iterator debug level 0",
+    "renderer": "AMD Radeon (TM) Graphics",
+    "gl": "4.3.0 Core Profile Context 22.20.27.09.230330",
+    "native_fixture_seconds": 0.44
+  },
+  "ownership": {
+    "sync_readback": "The local RunComputePasses ticket owns its current fence and exact readback lease. Scope exit deletes a fence from its originating storage if still present, then releases the matching slot generation.",
+    "sync_staging": "ProcessSnapshot captures the staging key before submission. On false it releases that exact staging owner and resets all tentative output. On success it transfers the staging key and output to the caller for publication.",
+    "async_poll": "NotReady keeps the same fence, PBO generation and staging key. The caller can poll the same ticket. Terminal failure is handled by the asynchronous owner."
+  },
+  "fixture": {
+    "chunk": [0, -3, 0],
+    "prior_committed_face_count": 6,
+    "replacement_positive_y_patch_local_xz": {"min": [3, 3], "max": [10, 10]},
+    "replacement_face_count": 64,
+    "replacement_material_ids_in_emission_order": {"first": 33000, "last": 33063},
+    "allocator_slot_count": 10,
+    "persistent_mapped_pbo_slots": 8,
+    "range_vector_capacity_history": [32, 48, 72],
+    "ordinary_range_slot_bytes": 16,
+    "ordinary_range_request_sizes_bytes": [512, 768, 1152],
+    "observed_palette_baseline_bytes_at_second_wait": 2048,
+    "observed_additional_range_peak_bytes": 1920,
+    "observed_combined_peak_bytes_from_second_wait": 3968
+  },
+  "actual_gl_result": {
+    "build_exit_code": 0,
+    "process_exit_code": 0,
+    "synchronous_range_refusal_prefixes": 3,
+    "synchronous_second_fence_timeout_controls": 1,
+    "synchronous_malformed_palette_controls": 1,
+    "same_ticket_async_retries": 1,
+    "actual_ring_slots_reacquired": 8,
+    "prior_preserved": true,
+    "sync_recovery_and_explicit_publication": 1,
+    "allocation_refusals": "Each controlled refusal arms after the successful wait on the second actual fence. The exact allocation attempt fails, both GPU fences retire, the partial output resets and observed live temporary requested bytes and blocks return to zero.",
+    "timeout": "The fixture returns TIMEOUT_EXPIRED from the first wait of the genuine second GLsync. The synchronous call returns false, and observation verifies the exact fence is deleted once and both staging and PBO are released.",
+    "malformed_palette": "After the real quad copy the fixture performs one GPU-to-GPU copy of a zero word into word1 of the first PBO quad. The normal range builder rejects palette index zero. The driver log contains the expected invalid-palette diagnostic. The quad fence was already consumed and the local guard returns the PBO.",
+    "async_control": "For the same active ticket the first controlled timeout leaves the original GLsync, ring generation and staging owner intact. The second wait uses the real driver and yields all 64 exact output ranges.",
+    "prior_geometry": "The genuine previously committed six-quad draw keeps its slot, generation, count and byte-exact active geometry across every failure. All eight readback leases are reacquired through actual kicks. The final synchronous retry yields one exact replacement before explicit publication."
+  },
+  "artifact_sha256": {
+    "build/desktop-msvc/s4-packed-sync-finish/release-build.log": "8ca112ddd8495eab18e6b5562e90ccd9e5fb9b219f4c7f5004555d6d205dfc85",
+    "build/desktop-msvc/s4-packed-sync-finish/decor-initial.exe": "6b5dcb544c59846b1e2662b79418122426f97a6127c8788745de87ee4856b502",
+    "build/desktop-msvc/s4-packed-sync-finish/actual-gl-ctest.log": "694e051fa0666a9fb4f09ec4a6e9ce2a6f94c948a97fa4084f30db7752ffe75c",
+    "build/desktop-msvc/s4-packed-sync-finish/actual-gl-last-test.log": "974541d70f4288b27d28e48f71c11f70eb0d4e6bacf9c60d41276a9783b7054f"
+  },
+  "scoped_source_sha256": {
+    "src/Render/Mesh/GpuMeshPipeline.cpp": "81c17846f2ea3c2f8a63133f9e9a00ac867f21a2886ff8017a3fcbd714a33d6f",
+    "src/Render/Mesh/GpuMeshPipeline.h": "ebeb64ef27be691266dcb9f2d8a767d1aca66ee1bca76e7b2b9268c6eb6aedde",
+    "src/Render/Mesh/GpuMeshSlotAllocator.cpp": "80d1900dd2440727a2980624e142bcbe359f316e2762a5b38bb86814e2e53acc",
+    "src/Test/DecorMeshIntegrationTest.cpp": "ec432b8e8cc1ed4f6fe27ad5f91c1e6b2f4b2494d69a4d508624cd5d97ebf183",
+    "src/Test/GpuPackedKickStorageFixture.h": "16221f89e99c257fd7d060ebe96fa919da18513f2184e58decec4d2bf7b0bd8a",
+    "src/Test/GpuPackedSyncFinishFixture.h": "77dd42e927a0e2b99df1ce6306ab5d44d6b464c0fdda838cf2a62417bf2d900d"
+  },
+  "prior_certificate_sha256": {
+    "docs/streaming/S4_02_Q03_Q05_PACKED_KICK_STORAGE_2026_11_30.json": "1ab47e0adf12763869276471907fdb3519f62cc4257013d1d8df0bab879d4c97"
+  },
+  "remaining_scope": [
+    "The full RLE input domain and optional histogram sorting require their own heap evidence.",
+    "Mutable PBO mapping and unmap status, failed sync creation, direct SSBO fallback and GLES require separate driver controls.",
+    "The live cache uses the asynchronous API. Its terminal and allocation-recovery paths, separate driver/process resident memory, Full coverage and overall S4.02 acceptance remain open as applicable."
+  ]
+}
