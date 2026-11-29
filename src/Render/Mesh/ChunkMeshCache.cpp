@@ -7578,6 +7578,39 @@ bool UChunkMeshCache::CommitGpuMeshResult(
       !settled_current_dark_candidate &&
       !(gpu_result.provisionalLightPreview && !had_mesh))
   {
+    const bool expired_lit_hold = ShouldPublishedEmptyAfterPriorLitExpire(
+        had_lit_mesh, had_live_lit_gpu, true, prior_lit_age);
+    if (expired_lit_hold && defer_delivery)
+    {
+      // Keep the slot and the age decision while notification or admission
+      // is refused. A successful notification belongs to this delivery.
+      try
+      {
+        if (!gpu_result.expiredLitFaceDebtDelivered)
+        {
+          NoteFaceDebt(coord);
+          gpu_result.expiredLitFaceDebtDelivered = true;
+        }
+      }
+      catch (const std::bad_alloc &)
+      {
+        *defer_delivery = true;
+        return false;
+      }
+      if ((cancelled && *cancelled) || PackedSettingsRetirementPending_ ||
+          MeshPublicationHasPendingRetirement(coord) ||
+          !TryTransferMeshRetryToDirty(world, coord, /*bump_revision=*/true))
+      {
+        *defer_delivery = true;
+        return false;
+      }
+      ClearPriorLitHoldAge(coord);
+      CaptureStore.Invalidate(coord);
+      release_candidate();
+      note_terminal(JobTerminalReason::DarkMeshRejected,
+                    static_cast<uint8_t>(InstallResult::RejectedRetryable));
+      return false;
+    }
     // Free staging only — FreeChunk(coord) would drop the live lit mesh that
     // ProcessSnapshot used to overwrite in-place (opaque collapse 213543).
     if (GpuPipeline && gpu_result.slotIndex >= 0)
@@ -7589,8 +7622,7 @@ bool UChunkMeshCache::CommitGpuMeshResult(
     {
       NotePriorLitHold(coord);
     }
-    else if (ShouldPublishedEmptyAfterPriorLitExpire(
-                 had_lit_mesh, had_live_lit_gpu, true, prior_lit_age))
+    else if (expired_lit_hold)
     {
       ClearPriorLitHoldAge(coord);
       NoteFaceDebt(coord);

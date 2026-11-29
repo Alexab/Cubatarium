@@ -31,6 +31,8 @@ struct GpuPackedChunkRef
 struct GpuMeshProcessResult
 {
   bool success{false};
+  // Retried publication delivers the expiry notification once per candidate.
+  bool expiredLitFaceDebtDelivered{false};
   int slotIndex{-1};
   GpuStagingSlotKey slotKey;
   uint32_t quadCount{0};
