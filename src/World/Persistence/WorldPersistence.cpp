@@ -683,6 +683,7 @@ void UWorldPersistence::ProcessColumnLightFlagSaveResults(
   std::vector<AsyncColumnLightFlagsSaveResult> results =
       AsyncChunkIo->DrainColumnLightFlagsSaves(queue_mutex_wait_ms,
                                                queue_mutex_held_ms);
+  AsyncChunkIo->ObserveReturnedStorage(AsyncIoJobKind::Flags, {nullptr, nullptr, &results});
   if (result_count)
   {
     *result_count = results.size();
@@ -720,6 +721,7 @@ void UWorldPersistence::ProcessColumnLightFlagSaveResults(
 
     if (result.success)
     {
+      AsyncChunkIo->NoteTerrainStorageConsumed(AsyncIoJobKind::Flags, result.revision, glm::ivec3(0));
       LightCompleteSaveFailures = 0;
       if (result.worldFolder == WorldFolderPath &&
           result.revision == LightCompleteRevision)
@@ -4947,6 +4949,7 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
     {
       // Ranking leaves the entire batch queued on refusal. Try on a later tick.
     }
+    AsyncChunkIo->ObserveReturnedStorage(AsyncIoJobKind::Load, {&completed_loads, nullptr, nullptr});
     metrics.result_selection_ms =
         std::chrono::duration<double, std::milli>(
             std::chrono::steady_clock::now() - result_selection_time)
@@ -5283,7 +5286,12 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
     PumpTerrainColumnReads(world);
 
     const auto save_drain_started = std::chrono::steady_clock::now();
-    for (AsyncChunkSaveRequest &save : AsyncChunkIo->DrainSaves())
+    const auto drain_saves = [&] {
+      auto results = AsyncChunkIo->DrainSaves();
+      AsyncChunkIo->ObserveReturnedStorage(AsyncIoJobKind::Save, {&completed_loads, &results, nullptr});
+      return results;
+    };
+    for (AsyncChunkSaveRequest &save : drain_saves())
     {
       const bool cleanup = save.IsCleanup();
       if (!cleanup)

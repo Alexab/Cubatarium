@@ -906,6 +906,25 @@ struct AsyncIoStorageProbe
                 joined.returned_slots > partial.returned_slots && joined.returned_backing > partial.returned_backing,
             "both actual delivery buffers are counted and their one write credit remains shared");
 
+    std::vector<AsyncChunkLoadResult> cleared_loads;
+    cleared_loads.reserve(3);
+    const std::array caller_cohort{AsyncIoReturnedBatches{&cleared_loads, &receipt, nullptr},
+                                   AsyncIoReturnedBatches{nullptr, &slice, nullptr}};
+    const auto delivered = io.InspectRetainedIo(queue_shared.data(), queue_shared.size(), &phase,
+                                               caller_cohort.data(), caller_cohort.size());
+    const auto names_with_deliveries = MeasureAsyncIoWithReturnedBacking(delivered);
+    const size_t cleared_slots = cleared_loads.capacity() * sizeof(AsyncChunkLoadResult);
+    Require(names_with_deliveries.supported && delivered.returned[0] == 0 &&
+                delivered.returned_slots_bytes[0] == cleared_slots &&
+                delivered.returned_slots_bytes[1] == joined.returned_slots &&
+                delivered.returned_backing == joined.returned_backing &&
+                delivered.returned_credit_aliases == 2 &&
+                delivered.returned_credit_aliases_in_retained == 2 &&
+                names_with_deliveries.requested == MeasureRetainedAsyncIoBacking(delivered).requested +
+                    cleared_slots + joined.returned_slots + joined.returned_backing +
+                    delivered.shared_bytes - delivered.retained_shared_bytes,
+            "the caller retains empty load slots and two save ACKs with one credit already in the queues");
+
     const auto retained = io.InspectRetainedIo(queue_shared.data(), queue_shared.size(), &phase);
     const auto retained_end = queue_shared.begin() + retained.shared_blocks;
     const auto workers_end = trace.parked.begin() + participants;

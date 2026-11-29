@@ -142,10 +142,11 @@ private:
     bool consumed{};
   };
   static constexpr size_t kTerrainStorageSamplesPerKind = 6;
+  static constexpr size_t kTerrainStorageKindSlots = static_cast<size_t>(AsyncIoJobKind::Flags) + 1;
   mutable std::mutex TerrainStorageSampleMutex;
-  mutable std::array<std::array<TerrainStorageCheckpoint, kTerrainStorageSamplesPerKind>, 2>
+  mutable std::array<std::array<TerrainStorageCheckpoint, kTerrainStorageSamplesPerKind>, kTerrainStorageKindSlots>
       TerrainStorageSamples{};
-  mutable std::array<size_t, 2> TerrainStorageSampleCounts{};
+  mutable std::array<size_t, kTerrainStorageKindSlots> TerrainStorageSampleCounts{}, ReturnedStorageSampleCounts{};
   template<class Job>
   void ObserveWorker(const Job &job, AsyncIoJobKind kind, AsyncIoWorkerStage stage,
                      uint64_t key, const AsyncIoWorkerLocals &locals) const noexcept;
@@ -153,6 +154,7 @@ private:
   void ObserveTerrainStorage(const Job &job, AsyncIoJobKind kind,
                              uint64_t key, const AsyncIoWorkerLocals &locals) const;
   void NoteTerrainStorageConsumed(AsyncIoJobKind kind, uint64_t key, glm::ivec3 coord) const noexcept;
+  void ObserveReturnedStorage(AsyncIoJobKind kind, const AsyncIoReturnedBatches &batches) const noexcept;
   static std::size_t ChunkIoWorkerBudget()
   {
     return ComputeWorkerThreadCount(JobPoolKind::ChunkIo);

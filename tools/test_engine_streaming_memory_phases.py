@@ -10,6 +10,7 @@ from engine_streaming_memory_phases import (
     verify_mesh_task_storage_samples,
     verify_phase,
     verify_relight_working_samples,
+    verify_terrain_io_returned_samples,
     verify_terrain_io_working_samples,
 )
 
@@ -277,6 +278,68 @@ class TerrainIoWorkingStorageTest(unittest.TestCase):
             verify_terrain_io_working_samples([read, write], consumed)
         with self.assertRaisesRegex(ValueError, "duplicate terrain I/O observation"):
             verify_terrain_io_working_samples([read, write, read], consumed)
+
+    def test_flag_worker_rows_require_live_streaming_scratch_and_later_consumption(self):
+        read, _ = self.samples()
+        flags = {**read, "schema": "terrain-io-flag-working-storage.v1", "kind": "flags", "coord": [0, 0, 0],
+                 "input_bytes": 0, "decoded_bytes": 0, "path_bytes": 60, "flag_column_count": 2,
+                 "codec_scratch_bytes": 140, "codec_stack_buffer_bytes": 32}
+        identity = terrain_io_identity(flags)
+        result, = verify_terrain_io_working_samples([flags], {identity}, flags=True)
+        self.assertTrue(result["consumed_same_result"])
+        for key, value in (("flag_column_count", 0), ("codec_scratch_bytes", 0), ("codec_stack_buffer_bytes", 0)):
+            with self.subTest(counter=key):
+                with self.assertRaisesRegex(ValueError, "missing its live terrain payload"):
+                    verify_terrain_io_working_samples([{**flags, key: value}], {identity}, flags=True)
+        with self.assertRaisesRegex(ValueError, "no consumed terrain light-flag writer"):
+            verify_terrain_io_working_samples([flags], set(), flags=True)
+
+
+class TerrainIoReturnedStorageTest(unittest.TestCase):
+    def row(self, kind, key, returned, slots, credit_aliases=0):
+        coord = [0, 0, 1] if kind != "flags" else [0, 0, 0]
+        return {
+            "schema": "terrain-io-returned-storage.v1", "io_owner": 11, "kind": kind,
+            "cohort": 1, "active_workers": 2, "ready": [3, 0, 0], "returned": returned,
+            "returned_slots_bytes": slots, "returned_backing_bytes": 125,
+            "retained_requested_bytes": 400, "retained_shared_bytes": 70, "combined_shared_bytes": 80,
+            "returned_shared_aliases_in_retained": 1, "returned_credit_aliases": credit_aliases,
+            "returned_credit_aliases_in_retained": credit_aliases,
+            "joined_requested_bytes": 535 + sum(slots),
+            "transferred": [{"kind": kind, "key": key, "coord": coord}],
+        }
+
+    def samples(self):
+        rows = [self.row("read", 17, [1, 0, 0], [80, 0, 0]),
+                self.row("write", 18, [0, 2, 0], [80, 80, 0], credit_aliases=1),
+                self.row("flags", 19, [0, 0, 1], [0, 0, 40])]
+        consumed = {terrain_io_identity({**row["transferred"][0], "io_owner": row["io_owner"]}) for row in rows}
+        return rows, consumed
+
+    def test_joins_original_returned_data_and_empty_live_slots(self):
+        rows, consumed = self.samples()
+        result = verify_terrain_io_returned_samples(rows, consumed)
+        self.assertEqual([s["accepted_transfers"] for s in result], [1, 1, 1])
+        self.assertEqual(result[1]["joined_requested_bytes"], 695)
+        self.assertEqual(result[1]["returned"][0], 0)
+        self.assertEqual(result[1]["returned_slots_bytes"][0], 80)
+
+    def test_rejects_double_counted_bytes_and_impossible_ownership(self):
+        for key, value in (("joined_requested_bytes", 765), ("returned_credit_aliases_in_retained", 2),
+                           ("combined_shared_bytes", 60), ("returned_slots_bytes", [80, 0, 0])):
+            with self.subTest(counter=key):
+                rows, consumed = self.samples()
+                rows[1][key] = value
+                with self.assertRaisesRegex(ValueError, "do not compose|live caller slots"):
+                    verify_terrain_io_returned_samples(rows, consumed)
+
+    def test_rejects_repeat_and_foreign_returned_result(self):
+        rows, consumed = self.samples()
+        with self.assertRaisesRegex(ValueError, "duplicate terrain I/O returned cohort"):
+            verify_terrain_io_returned_samples([*rows, rows[1]], consumed)
+        rows[1]["transferred"][0]["key"] += 1
+        with self.assertRaisesRegex(ValueError, "no consumed terrain I/O read, write and flags delivery"):
+            verify_terrain_io_returned_samples(rows, consumed)
 
 
 class GenerationWorkingStorageTest(unittest.TestCase):

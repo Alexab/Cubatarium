@@ -52,6 +52,8 @@ struct AsyncIoStorage
   std::array<size_t, kAsyncIoCreditKinds> admitted_slots{};
   size_t callable_bytes{}, queued_backing{}, completed_backing{}, shared_bytes{};
   size_t returned_backing{};
+  size_t retained_shared_bytes{}, returned_aliases_in_retained{};
+  size_t returned_credit_aliases{}, returned_credit_aliases_in_retained{};
   size_t shared_blocks{}, shared_aliases{}, unknown_jobs{}, active{};
   size_t warmup_keys{}, warmup_requested{};
   AsyncIoBorrowedRoot storage_root, registry_root;
@@ -86,6 +88,7 @@ struct AsyncIoWorkerSample
 // Queue and payload backing at the inspection point. World-owned roots,
 // active jobs, and caller-held deliveries have separate lifetimes.
 NameStorageEnvelope MeasureRetainedAsyncIoBacking(const AsyncIoStorage &queues) noexcept;
+NameStorageEnvelope MeasureAsyncIoWithReturnedBacking(const AsyncIoStorage &queues) noexcept;
 
 struct AsyncIoWorkerRetainedOverlap
 {

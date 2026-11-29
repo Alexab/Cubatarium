@@ -73,6 +73,17 @@ bool IsTerrainIoStorageTraceEnabled() noexcept
   return enabled;
 }
 
+const char *TerrainIoStorageKindName(AsyncIoJobKind kind) noexcept
+{
+  switch (kind)
+  {
+  case AsyncIoJobKind::Load: return "read";
+  case AsyncIoJobKind::Save: return "write";
+  case AsyncIoJobKind::Flags: return "flags";
+  default: return "";
+  }
+}
+
 bool IsStreamingDetailTraceEnabled()
 {
   const char *value = std::getenv("CUBA_STREAMING_DETAIL_TRACE");
@@ -145,6 +156,7 @@ struct AsyncIoWorkerLocals
   const std::filesystem::path *target_path{}, *temporary_path{};
   const IoCodecStorage *codec{};
   const IoDiskIndexStorage *disk_index{};
+  size_t flag_columns{};
 
   AsyncIoWorkerLocals() = default;
   explicit AsyncIoWorkerLocals(const AsyncChunkLoadResult &value) : load(&value) {}
@@ -240,11 +252,13 @@ void UAsyncChunkIO::SaveFlagsJob::operator()()
         std::filesystem::path(result.worldFolder) / "column_light.json";
     const std::filesystem::path temp = target.string() + ".tmp";
     const auto observe = [&](AsyncIoWorkerStage stage, size_t stack_bytes) {
-      if (!owner->WorkerProbe || !owner->WorkerProbe->phase.IsOpen())
+      if ((!owner->WorkerProbe || !owner->WorkerProbe->phase.IsOpen()) &&
+          !(stage == AsyncIoWorkerStage::Codec && IsTerrainIoStorageTraceEnabled()))
         return;
       AsyncIoWorkerLocals locals(result);
       locals.target_path = &target;
       locals.temporary_path = &temp;
+      locals.flag_columns = completeColumns.size();
       StlSourceStorage scratch;
       scratch.Text(escaped_signature);
       const IoCodecStorage codec{IoCodecKind::FlagsWrite, scratch.bytes.requested,
@@ -1097,6 +1111,9 @@ struct AsyncIoStorageInspector
       else
         FlagsAndResults(visit);
     });
+    RetainedSharedBlocks = Used;
+    Result.retained_shared_bytes = Result.shared_bytes;
+    InspectingReturned = true;
     if (!returned && returned_count)
       Result.retained_supported = false;
     for (size_t i = 0; returned && i < returned_count; ++i)
@@ -1224,6 +1241,16 @@ private:
       if (Scratch[i].bytes != bytes)
         Result.retained_supported = false;
       ++Result.shared_aliases;
+      if (InspectingReturned)
+      {
+        const bool credit = Scratch[i].credit_slots != 0;
+        Result.returned_credit_aliases += credit;
+        if (i < RetainedSharedBlocks)
+        {
+          ++Result.returned_aliases_in_retained;
+          Result.returned_credit_aliases_in_retained += credit;
+        }
+      }
       return false;
     }
     if (Used == ScratchCount)
@@ -1534,6 +1561,8 @@ private:
   AsyncIoStorageIdentity *Scratch;
   size_t ScratchCount;
   size_t Used{0};
+  size_t RetainedSharedBlocks{0};
+  bool InspectingReturned{false};
   AsyncIoStorage Result;
 };
 
@@ -1565,11 +1594,26 @@ NameStorageEnvelope MeasureRetainedAsyncIoBacking(const AsyncIoStorage &queues) 
 {
   NameStorageEnvelope out{0, !queues.io || queues.retained_supported, queues.overflow};
   for (const auto bytes : {queues.callable_bytes, queues.queued_backing,
-                           queues.completed_backing, queues.shared_bytes, queues.warmup_requested})
+                           queues.completed_backing, queues.retained_shared_bytes, queues.warmup_requested})
     NameStorageAdd(out, bytes);
   for (const auto bytes : queues.pool_queue_bytes)
     NameStorageAdd(out, bytes);
   for (const auto bytes : queues.completed_slots_bytes)
+    NameStorageAdd(out, bytes);
+  return out;
+}
+
+NameStorageEnvelope MeasureAsyncIoWithReturnedBacking(const AsyncIoStorage &queues) noexcept
+{
+  auto out = MeasureRetainedAsyncIoBacking(queues);
+  if (queues.shared_bytes < queues.retained_shared_bytes)
+  {
+    out.supported = false;
+    return out;
+  }
+  NameStorageAdd(out, queues.shared_bytes - queues.retained_shared_bytes);
+  NameStorageAdd(out, queues.returned_backing);
+  for (const auto bytes : queues.returned_slots_bytes)
     NameStorageAdd(out, bytes);
   return out;
 }
@@ -1588,6 +1632,8 @@ AsyncIoWorkerRetainedOverlap JoinAsyncIoWorkerAndRetained(
   out.joined = out.retained;
   out.joined.supported &= out.worker.supported && queues.io && queues.io == sources.io &&
                           queues.active && worker.job && queue_shared && queues.shared_blocks <= queue_capacity &&
+                          queues.shared_bytes == queues.retained_shared_bytes &&
+                          queues.returned_slots_bytes == decltype(queues.returned_slots_bytes){} &&
                           sources.shared_blocks <= worker.shared.size();
   out.joined.overflow |= out.worker.overflow;
   if (!out.joined.supported || out.joined.overflow)
@@ -1641,7 +1687,9 @@ void UAsyncChunkIO::ObserveWorker(const Job &job, AsyncIoJobKind kind, AsyncIoWo
   const bool written = kind == AsyncIoJobKind::Save && stage == AsyncIoWorkerStage::BeforePublish &&
                        locals.save && locals.save->success && locals.encoded_bytes &&
                        locals.save->format == ChunkDiskFormat::Binary;
-  if (!(decoded || written) || !key || !IsTerrainIoStorageTraceEnabled())
+  const bool flags = kind == AsyncIoJobKind::Flags && stage == AsyncIoWorkerStage::Codec &&
+                     locals.flags && locals.codec && locals.flag_columns;
+  if (!(decoded || written || flags) || !key || !IsTerrainIoStorageTraceEnabled())
     return;
   try
   {
@@ -1660,16 +1708,18 @@ void UAsyncChunkIO::ObserveTerrainStorage(const Job &job, AsyncIoJobKind kind,
   std::unique_lock lock(TerrainStorageSampleMutex, std::try_to_lock);
   if (!lock)
     return;
-  const bool write = kind == AsyncIoJobKind::Save;
-  auto &count = TerrainStorageSampleCounts[write];
-  auto &checkpoints = TerrainStorageSamples[write];
-  const auto coord = write ? locals.save->coord : locals.load->coord;
+  const bool flags = kind == AsyncIoJobKind::Flags;
+  const auto index = static_cast<size_t>(kind);
+  auto &count = TerrainStorageSampleCounts[index];
+  auto &checkpoints = TerrainStorageSamples[index];
+  const auto coord = locals.save ? locals.save->coord : locals.load ? locals.load->coord : glm::ivec3(0);
   if (count == checkpoints.size() ||
       std::any_of(checkpoints.begin(), checkpoints.begin() + count, [&](const auto &previous) {
         return previous.key == key && previous.coord == coord;
       }))
     return;
-  const auto stage = write ? AsyncIoWorkerStage::BeforePublish : AsyncIoWorkerStage::Decoded;
+  const auto stage = flags ? AsyncIoWorkerStage::Codec :
+      locals.save ? AsyncIoWorkerStage::BeforePublish : AsyncIoWorkerStage::Decoded;
   const auto worker = AsyncIoStorageInspector::MeasureWorker(*this, 0, job, kind, stage, key, locals);
   std::vector<AsyncIoStorageIdentity> identities(4096);
   const auto queues = InspectRetainedIo(identities.data(), identities.size());
@@ -1677,9 +1727,10 @@ void UAsyncChunkIO::ObserveTerrainStorage(const Job &job, AsyncIoJobKind kind,
       worker, queues, identities.data(), identities.size());
   if (!joined.joined.supported || joined.joined.overflow)
     return;
-  const json row{
-      {"schema", "terrain-io-working-storage.v1"}, {"io_owner", queues.io},
-      {"kind", write ? "write" : "read"}, {"key", key}, {"coord", {coord.x, coord.y, coord.z}},
+  json row{
+      {"schema", flags ? "terrain-io-flag-working-storage.v1" : "terrain-io-working-storage.v1"},
+      {"io_owner", queues.io},
+      {"kind", TerrainIoStorageKindName(kind)}, {"key", key}, {"coord", {coord.x, coord.y, coord.z}},
       {"active_workers", queues.active}, {"queued", queues.queued}, {"ready", queues.completed},
       {"retained_requested_bytes", joined.retained.requested}, {"retained_shared_bytes", queues.shared_bytes},
       {"worker_callable_bytes", worker.sources.callable_bytes},
@@ -1690,7 +1741,13 @@ void UAsyncChunkIO::ObserveTerrainStorage(const Job &job, AsyncIoJobKind kind,
       {"credit_aliases", joined.credit_aliases}, {"joined_requested_bytes", joined.joined.requested},
       {"input_bytes", worker.input_bytes}, {"decoded_bytes", worker.decoded_bytes},
       {"encoded_bytes", worker.encoded_bytes}, {"path_bytes", worker.path_bytes}};
-  CubatariumLogInfo("TerrainIoWorkingStorage", row.dump());
+  if (flags)
+  {
+    row["flag_column_count"] = locals.flag_columns;
+    row["codec_scratch_bytes"] = worker.codec.scratch_bytes;
+    row["codec_stack_buffer_bytes"] = worker.codec.stack_buffer_bytes;
+  }
+  CubatariumLogInfo(flags ? "TerrainIoFlagWorkingStorage" : "TerrainIoWorkingStorage", row.dump());
   checkpoints[count++] = {key, coord, false};
 }
 
@@ -1701,23 +1758,92 @@ void UAsyncChunkIO::NoteTerrainStorageConsumed(AsyncIoJobKind kind, uint64_t key
     return;
   try
   {
-    const bool write = kind == AsyncIoJobKind::Save;
+    const auto index = static_cast<size_t>(kind);
     std::lock_guard lock(TerrainStorageSampleMutex);
-    auto &checkpoints = TerrainStorageSamples[write];
-    const auto end = checkpoints.begin() + TerrainStorageSampleCounts[write];
+    auto &checkpoints = TerrainStorageSamples[index];
+    const auto end = checkpoints.begin() + TerrainStorageSampleCounts[index];
     auto it = std::find_if(checkpoints.begin(), end, [&](const auto &row) {
       return !row.consumed && row.key == key && row.coord == coord;
     });
     if (it == end)
       return;
-    const json row{{"io_owner", reinterpret_cast<uintptr_t>(this)}, {"kind", write ? "write" : "read"},
+    const json row{{"io_owner", reinterpret_cast<uintptr_t>(this)}, {"kind", TerrainIoStorageKindName(kind)},
                    {"key", key}, {"coord", {coord.x, coord.y, coord.z}}};
-    CubatariumLogInfo("TerrainIoWorkingConsumed", row.dump());
+    CubatariumLogInfo(kind == AsyncIoJobKind::Flags ? "TerrainIoFlagWorkingConsumed" : "TerrainIoWorkingConsumed",
+                      row.dump());
     it->consumed = true;
   }
   catch (const std::exception &)
   {
     // The result already belongs to the ordinary consumer.
+  }
+}
+
+void UAsyncChunkIO::ObserveReturnedStorage(AsyncIoJobKind kind, const AsyncIoReturnedBatches &batches) const noexcept
+{
+  if (!(batches.loads && !batches.loads->empty()) &&
+      !(batches.saves && !batches.saves->empty()) &&
+      !(batches.flags && !batches.flags->empty()))
+    return;
+  if (!IsTerrainIoStorageTraceEnabled())
+    return;
+  try
+  {
+    const auto index = static_cast<size_t>(kind);
+    std::lock_guard lock(TerrainStorageSampleMutex);
+    auto &count = ReturnedStorageSampleCounts[index];
+    if (count == kTerrainStorageSamplesPerKind)
+      return;
+    const auto &working = TerrainStorageSamples[index];
+    const auto end = working.begin() + TerrainStorageSampleCounts[index];
+    json transferred;
+    const auto add = [&](uint64_t key, glm::ivec3 coord) {
+      if (std::any_of(working.begin(), end, [&](const auto &row) {
+            return !row.consumed && row.key == key && row.coord == coord;
+          }))
+        transferred.push_back({{"kind", TerrainIoStorageKindName(kind)}, {"key", key},
+                               {"coord", {coord.x, coord.y, coord.z}}});
+    };
+    if (kind == AsyncIoJobKind::Load && batches.loads)
+      for (const auto &row : *batches.loads)
+        if (row.success)
+          add(row.demandId, row.coord);
+    if (kind == AsyncIoJobKind::Save && batches.saves)
+      for (const auto &row : *batches.saves)
+        if (row.success && !row.IsCleanup())
+          add(row.saveBatchId, row.coord);
+    if (kind == AsyncIoJobKind::Flags && batches.flags)
+      for (const auto &row : *batches.flags)
+        if (row.success)
+          add(row.revision, glm::ivec3(0));
+    if (transferred.empty())
+      return;
+
+    // The submitting thread owns these returned vectors throughout the retained inspection.
+    std::vector<AsyncIoStorageIdentity> identities(4096);
+    const auto queues = InspectRetainedIo(identities.data(), identities.size(), nullptr, &batches, 1);
+    const auto retained = MeasureRetainedAsyncIoBacking(queues);
+    const auto joined = MeasureAsyncIoWithReturnedBacking(queues);
+    if (!joined.supported || joined.overflow)
+      return;
+    const json row{
+        {"schema", "terrain-io-returned-storage.v1"}, {"io_owner", queues.io},
+        {"kind", TerrainIoStorageKindName(kind)}, {"cohort", count + 1},
+        {"active_workers", queues.active}, {"ready", queues.completed},
+        {"retained_requested_bytes", retained.requested},
+        {"retained_shared_bytes", queues.retained_shared_bytes}, {"combined_shared_bytes", queues.shared_bytes},
+        {"returned_shared_aliases_in_retained", queues.returned_aliases_in_retained},
+        {"returned_credit_aliases", queues.returned_credit_aliases},
+        {"returned_credit_aliases_in_retained", queues.returned_credit_aliases_in_retained},
+        {"returned", queues.returned}, {"returned_slots_bytes", queues.returned_slots_bytes},
+        {"returned_backing_bytes", queues.returned_backing}, {"joined_requested_bytes", joined.requested},
+        {"transferred", std::move(transferred)}};
+    CubatariumLogInfo("TerrainIoReturnedStorage", row.dump());
+    ++count;
+  }
+  catch (const std::exception &)
+  {
+    // The consumer still owns the original returned batch.
   }
 }
 

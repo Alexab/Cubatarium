@@ -20,6 +20,10 @@ RELIGHT_MARKER = b" [RelightWorkingStorage] "
 MESH_TASK_MARKER = b" [MeshTaskSnapshotStorage] "
 TERRAIN_IO_MARKER = b" [TerrainIoWorkingStorage] "
 TERRAIN_IO_CONSUMED = b" [TerrainIoWorkingConsumed] "
+TERRAIN_FLAG_MARKER = b" [TerrainIoFlagWorkingStorage] "
+TERRAIN_FLAG_CONSUMED = b" [TerrainIoFlagWorkingConsumed] "
+TERRAIN_RETURNED_MARKER = b" [TerrainIoReturnedStorage] "
+TERRAIN_IO_KINDS = ("read", "write", "flags")
 RELIGHT_APPLY = re.compile(rb" \[RelightAudit\] apply job=(\d+) [^\r\n]*? submit_epoch=(\d+)\b")
 GENERATION_COMMIT = re.compile(
     rb" \[WorldColumnSource\] source=procedural outcome=committed "
@@ -135,29 +139,36 @@ def terrain_io_identity(row):
     key = natural(row, "key")
     kind = row.get("kind")
     coord = row.get("coord")
-    if (not owner or not key or kind not in ("read", "write") or
+    if (not owner or not key or kind not in TERRAIN_IO_KINDS or
             not isinstance(coord, list) or len(coord) != 3 or any(type(axis) is not int for axis in coord)):
         raise ValueError("invalid terrain I/O worker identity")
     return owner, kind, key, *coord
 
 
-def verify_terrain_io_working_samples(rows, consumed):
+def io_count_array(row, key, width):
+    counts = row.get(key)
+    if (not isinstance(counts, list) or len(counts) != width or
+            any(type(value) is not int or value < 0 for value in counts)):
+        raise ValueError("invalid retained terrain I/O counts")
+    return counts
+
+
+def verify_terrain_io_working_samples(rows, consumed, *, flags=False):
     samples = []
     identities = set()
     observer_counts = {}
+    kinds = {"flags"} if flags else {"read", "write"}
+    schema = "terrain-io-flag-working-storage.v1" if flags else "terrain-io-working-storage.v1"
     for row in rows:
         identity = terrain_io_identity(row)
         owner_kind = identity[:2]
         observer_counts[owner_kind] = observer_counts.get(owner_kind, 0) + 1
-        if (row.get("schema") != "terrain-io-working-storage.v1" or identity in identities or
+        if (row.get("schema") != schema or row["kind"] not in kinds or identity in identities or
                 observer_counts[owner_kind] > 6 or not natural(row, "active_workers")):
             raise ValueError("invalid or duplicate terrain I/O observation")
         identities.add(identity)
         for key, width in (("queued", 6), ("ready", 3)):
-            counts = row.get(key)
-            if (not isinstance(counts, list) or len(counts) != width or
-                    any(type(value) is not int or value < 0 for value in counts)):
-                raise ValueError("invalid retained terrain I/O counts")
+            io_count_array(row, key, width)
         retained = natural(row, "retained_requested_bytes")
         retained_shared = natural(row, "retained_shared_bytes")
         worker = natural(row, "worker_requested_bytes")
@@ -179,17 +190,74 @@ def verify_terrain_io_working_samples(rows, consumed):
         if row["kind"] == "read":
             payload_matches = (input_bytes and decoded_bytes and not (encoded_bytes or path_bytes) and
                                worker_local == input_bytes + decoded_bytes)
-        else:
+        elif row["kind"] == "write":
             payload_matches = (encoded_bytes and path_bytes and not (input_bytes or decoded_bytes) and
                                worker_local >= encoded_bytes + path_bytes)
+        else:
+            columns = natural(row, "flag_column_count")
+            scratch = natural(row, "codec_scratch_bytes")
+            payload_matches = (columns and scratch and path_bytes and not (input_bytes or decoded_bytes or encoded_bytes)
+                               and natural(row, "codec_stack_buffer_bytes") == 32
+                               and natural(row, "worker_capture_bytes") >= 8 * columns
+                               and worker_local >= path_bytes + scratch)
         if not payload_matches:
             raise ValueError("terrain I/O worker is missing its live terrain payload")
         samples.append({**row, "consumed_same_result": identity in consumed})
     accepted = [sample for sample in samples if sample["consumed_same_result"]]
-    if {sample["kind"] for sample in accepted} != {"read", "write"}:
-        raise ValueError("no consumed terrain I/O read and write overlap")
-    if not any(sample["kind"] == "write" and sample["credit_aliases"] for sample in accepted):
+    if {sample["kind"] for sample in accepted} != kinds:
+        raise ValueError("no consumed terrain light-flag writer" if flags else
+                         "no consumed terrain I/O read and write overlap")
+    if not flags and not any(sample["kind"] == "write" and sample["credit_aliases"] for sample in accepted):
         raise ValueError("no consumed terrain writer shared a credit with retained I/O")
+    return samples
+
+
+def returned_terrain_io_keys(row):
+    owner = natural(row, "io_owner")
+    values = row.get("transferred")
+    if not isinstance(values, list) or not values or any(not isinstance(value, dict) for value in values):
+        raise ValueError("invalid transferred terrain I/O identities")
+    keys = [terrain_io_identity({**value, "io_owner": owner}) for value in values]
+    if len(keys) != len(set(keys)) or any(key[1] != row.get("kind") for key in keys):
+        raise ValueError("invalid transferred terrain I/O identities")
+    return keys
+
+
+def verify_terrain_io_returned_samples(rows, consumed):
+    samples = []
+    cohorts = {}
+    for row in rows:
+        keys = returned_terrain_io_keys(row)
+        kind = row["kind"]
+        owner_and_kind = (row["io_owner"], kind)
+        sequence = natural(row, "cohort")
+        if (row.get("schema") != "terrain-io-returned-storage.v1" or
+                sequence != cohorts.get(owner_and_kind, 0) + 1 or sequence > 6):
+            raise ValueError("invalid or duplicate terrain I/O returned cohort")
+        cohorts[owner_and_kind] = sequence
+        returned = io_count_array(row, "returned", 3)
+        slots = io_count_array(row, "returned_slots_bytes", 3)
+        io_count_array(row, "ready", 3)
+        natural(row, "active_workers")
+        if len(keys) > returned[TERRAIN_IO_KINDS.index(kind)] or any(count > nbytes for count, nbytes in zip(returned, slots)):
+            raise ValueError("transferred terrain results require live caller slots")
+        retained = natural(row, "retained_requested_bytes")
+        retained_shared = natural(row, "retained_shared_bytes")
+        combined_shared = natural(row, "combined_shared_bytes")
+        shared_aliases = natural(row, "returned_shared_aliases_in_retained")
+        credit_aliases = natural(row, "returned_credit_aliases")
+        cross_credit_aliases = natural(row, "returned_credit_aliases_in_retained")
+        backing = natural(row, "returned_backing_bytes")
+        if (retained_shared > min(combined_shared, retained) or cross_credit_aliases > min(shared_aliases, credit_aliases)
+                or credit_aliases > sum(returned) or
+                natural(row, "joined_requested_bytes") != retained + combined_shared - retained_shared + sum(slots) + backing):
+            raise ValueError("terrain I/O returned backing and shared identities do not compose")
+        samples.append({**row, "accepted_transfers": sum(key in consumed for key in keys)})
+    accepted = [sample for sample in samples if sample["accepted_transfers"]]
+    if {sample["kind"] for sample in accepted} != set(TERRAIN_IO_KINDS):
+        raise ValueError("no consumed terrain I/O read, write and flags delivery")
+    if not any(sample["kind"] == "write" and sample["returned_credit_aliases"] for sample in accepted):
+        raise ValueError("no consumed terrain I/O write delivery shared a credit")
     return samples
 
 
@@ -348,7 +416,7 @@ def verify_phase(row, pid, *, require_stock_mesh=False, require_generation_buffe
 
 def replay(run, provenance_path, *, require_stock_mesh=False, require_generation_buffers=False,
            require_generation_work=False, require_relight_work=False, require_mesh_snapshots=False,
-           require_terrain_io_work=False):
+           require_terrain_io_work=False, require_terrain_io_returned=False):
     route = read_json(run / "route.json")
     provenance = read_json(provenance_path)
     verdict = read_json(run / "smoke-verdict.json")
@@ -372,8 +440,13 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
     relight_applied = set()
     mesh_tasks = []
     terrain_io_rows = []
+    terrain_flag_rows = []
+    terrain_returned_rows = []
     terrain_io_seen = set()
     terrain_io_consumed = set()
+    terrain_io_delivered = set()
+    terrain_io_delivered_and_consumed = set()
+    collect_terrain_io = require_terrain_io_work or require_terrain_io_returned
     for info in logs:
         with info.open("rb") as stream:
             for line in stream:
@@ -384,15 +457,29 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
                                                 require_mesh_snapshots=require_mesh_snapshots))
                 if require_mesh_snapshots and MESH_TASK_MARKER in line:
                     mesh_tasks.append(json.loads(line.split(MESH_TASK_MARKER, 1)[1]))
-                if require_terrain_io_work:
+                if collect_terrain_io:
                     if TERRAIN_IO_MARKER in line:
                         row = json.loads(line.split(TERRAIN_IO_MARKER, 1)[1])
                         terrain_io_rows.append(row)
                         terrain_io_seen.add(terrain_io_identity(row))
-                    elif TERRAIN_IO_CONSUMED in line:
-                        identity = terrain_io_identity(json.loads(line.split(TERRAIN_IO_CONSUMED, 1)[1]))
+                    elif require_terrain_io_returned and TERRAIN_FLAG_MARKER in line:
+                        row = json.loads(line.split(TERRAIN_FLAG_MARKER, 1)[1])
+                        terrain_flag_rows.append(row)
+                        terrain_io_seen.add(terrain_io_identity(row))
+                    elif require_terrain_io_returned and TERRAIN_RETURNED_MARKER in line:
+                        row = json.loads(line.split(TERRAIN_RETURNED_MARKER, 1)[1])
+                        transferred = set(returned_terrain_io_keys(row))
+                        if not transferred <= terrain_io_seen or transferred & terrain_io_consumed:
+                            raise ValueError("terrain I/O delivery is outside its working and consumed checkpoints")
+                        terrain_io_delivered.update(transferred)
+                        terrain_returned_rows.append(row)
+                    elif (consumer_marker := TERRAIN_FLAG_CONSUMED if require_terrain_io_returned and
+                          TERRAIN_FLAG_CONSUMED in line else TERRAIN_IO_CONSUMED) in line:
+                        identity = terrain_io_identity(json.loads(line.split(consumer_marker, 1)[1]))
                         if identity in terrain_io_seen:
                             terrain_io_consumed.add(identity)
+                        if identity in terrain_io_delivered:
+                            terrain_io_delivered_and_consumed.add(identity)
                 if require_generation_work:
                     if GENERATION_MARKER in line:
                         worker_rows.append(json.loads(line.split(GENERATION_MARKER, 1)[1]))
@@ -442,8 +529,13 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
         result["generation_working_storage"] = verify_generation_working_samples(worker_rows, committed)
     if require_relight_work:
         result["relight_working_storage"] = verify_relight_working_samples(relight_rows, relight_applied)
-    if require_terrain_io_work:
+    if collect_terrain_io:
         result["terrain_io_working_storage"] = verify_terrain_io_working_samples(terrain_io_rows, terrain_io_consumed)
+    if require_terrain_io_returned:
+        result["terrain_io_returned_storage"] = verify_terrain_io_returned_samples(
+            terrain_returned_rows, terrain_io_delivered_and_consumed)
+        result["terrain_io_flag_working_storage"] = verify_terrain_io_working_samples(
+            terrain_flag_rows, terrain_io_consumed, flags=True)
     if require_mesh_snapshots:
         rows = [sample["mesh_snapshot_owners"] for sample in samples]
         admissions = verify_mesh_task_storage_samples(mesh_tasks)
@@ -475,6 +567,7 @@ def main():
     parser.add_argument("--require-relight-work", action="store_true")
     parser.add_argument("--require-mesh-snapshots", action="store_true")
     parser.add_argument("--require-terrain-io-work", action="store_true")
+    parser.add_argument("--require-terrain-io-returned", action="store_true")
     arguments = parser.parse_args()
     try:
         result = replay(arguments.run, arguments.provenance, require_stock_mesh=arguments.require_stock_mesh,
@@ -482,7 +575,8 @@ def main():
                         require_generation_work=arguments.require_generation_work,
                         require_relight_work=arguments.require_relight_work,
                         require_mesh_snapshots=arguments.require_mesh_snapshots,
-                        require_terrain_io_work=arguments.require_terrain_io_work)
+                        require_terrain_io_work=arguments.require_terrain_io_work,
+                        require_terrain_io_returned=arguments.require_terrain_io_returned)
     except (KeyError, TypeError, ValueError, OSError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result, indent=2))
