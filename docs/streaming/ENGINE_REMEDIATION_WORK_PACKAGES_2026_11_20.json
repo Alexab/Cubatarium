@@ -519,5 +519,16 @@
     "S4": "Every admitted job reaches an explicit terminal outcome; geometry/field publication and presentation validity proven; transient save failures recover silently; fatal save failures stop gameplay in menu with save-location decision and verified full-world relocation.",
     "S5": "All listed draw consumers and backend paths validated before cutover; emission-only updates produce zero mesh jobs and zero vertex uploads; removal, halo, reuse and reload verified.",
     "S6": "Independent visual references including wet RGB and transparency; negative controls; fixed seeds/backends matrix; approved performance thresholds; requirement-to-evidence review with no unacknowledged UNTESTED."
+  },
+  "latest_parallel_integration": {
+    "record": {
+      "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
+      "sha256": "980eec55f19241852aa89af3ec2c9a51e823f7567694413e3bea7d97959eda52"
+    },
+    "source_commit": "b23600d1992be308e746e7a985f28b3245863cd7",
+    "status": "SCOPED_RELEASE_CHECKS_PASS_LATER_TERRAIN_GATE_OPEN",
+    "completed_work_packages": 23,
+    "total_work_packages": 42,
+    "full_S0_S6_complete": false
   }
 }

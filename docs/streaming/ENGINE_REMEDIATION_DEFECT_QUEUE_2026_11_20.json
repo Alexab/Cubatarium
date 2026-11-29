@@ -846,18 +846,23 @@
     {
       "id": "extended-terrain-probe-vector-length-refusal",
       "stage": "S4.02/S4.06",
-      "status": "OPEN",
+      "status": "RESOLVED_SCOPED_NATIVE",
       "observed": "The full terrain probe on isolated Release 894dfeedc records FAIL with vector too long. The subsequent queued fatal autosave UI probe completes with typed disk-full, retained dirty edit and cold committed predecessor. Runtime, startup and stationary observation pass. The aggregate probe components remain UNTESTED.",
       "evidence": [
         "build/s4-06-save-ux/build/desktop-msvc/s4-06-queued-disk-full-894dfeedc/terrain-save-probe/report.json",
         "build/s4-06-save-ux/docs/streaming/S4_06_QUEUED_FATAL_AUTOSAVE_NATIVE_2026_11_29.json"
       ],
-      "next_action": "Locate the exact throwing case from the retained probe report and existing source. Add one stage checkpoint if needed, preserve the original failure and verify the affected case before rerunning the full terrain scenario."
+      "next_action": "Both sections are current and drawable, callbacks=2, complete=true after return, promotions=0. Inspect synchronous delivery ownership during the callback and preserve the complete-column and refusal/retry gates.",
+      "resolution_checkpoint": {
+        "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
+        "sha256": "980eec55f19241852aa89af3ec2c9a51e823f7567694413e3bea7d97959eda52"
+      },
+      "resolution": "The exact throwing reservation now counts the configured section range. Four real admission ranges and all ten disk-frontier cases plus49 dense receivers pass."
     },
     {
       "id": "s4-01-native-section-owner-executor-world-binding",
       "stage": "S4.01",
-      "status": "OPEN",
+      "status": "RESOLVED_SCOPED_NATIVE",
       "observed": "Full extended terrain probe stops in the historical S4.01 case at physical=false, pending_light=true and stage=Absent. Since baf2d4df7f, GetColumnJobStage reads the record only through a bound world. This test constructs a fresh local executor and calls the world-explicit Sync method without binding before its read.",
       "source_locations": [
         "src/App/Platform/TerrainSaveFailureProbe.h:section_owner_job_stage_checkpoint",
@@ -867,7 +872,38 @@
         "build/desktop-msvc/s4-generation-world-replace-full-native/terrain-save-probe/report.json",
         "S4_02_E12_W82_WORLD_GENERATION_RETIREMENT_CERTIFICATE_2026_11_27.json"
       ],
-      "next_action": "Bind the actual fixture world to its local reader or read the stage directly from that world record. Preserve all H2 transitions. Verify the full extended terrain probe and retain the historical failure."
+      "next_action": "Both sections are current and drawable, callbacks=2, complete=true after return, promotions=0. Inspect synchronous delivery ownership during the callback and preserve the complete-column and refusal/retry gates.",
+      "resolution_checkpoint": {
+        "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
+        "sha256": "980eec55f19241852aa89af3ec2c9a51e823f7567694413e3bea7d97959eda52"
+      },
+      "resolution": "The local executor is bound to its fixture world. Current native confirms physical=false, pending_light=true and stage=PendingLight; all subsequent assertions reach the separate later callback gate."
+    },
+    {
+      "id": "s4-01-lit-callback-synchronous-delivery-retirement",
+      "stage": "S4.01/S4.02",
+      "status": "OPEN",
+      "observed": "Both sections are current and drawable, callbacks=2, complete=true after return, promotions=0. Inspect synchronous delivery ownership during the callback and preserve the complete-column and refusal/retry gates.",
+      "evidence": [
+        "PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
+        {
+          "path": "build/desktop-msvc/parallel-integration/fatal-save-height-fixed/terrain-save-probe/report.json",
+          "sha256": "445ba7fbe33873b4542aa11341b6341c560825b12cd244f14bd267320a8d2998"
+        }
+      ],
+      "source_indication": "DrainSynchronousMeshDelivery keeps SynchronousMeshDelivery_ until ApplyMeshResult returns; the LitDrawable callback runs inside ApplyMeshResult. HasInflightGeometryBuild includes that owner and CurrentSlicePublicationInputsReadyForWarmup rejects it. Confirm the callback checkpoint before selecting the ownership-preserving notification ordering.",
+      "next_action": "Check the callback owner transition, preserve publication/refusal/retry identities and defer notification until the synchronous delivery owner retires if confirmed. Run focused publication-notice regressions and the retained terrain case. No broader audit."
     }
-  ]
+  ],
+  "latest_parallel_integration": {
+    "record": {
+      "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
+      "sha256": "980eec55f19241852aa89af3ec2c9a51e823f7567694413e3bea7d97959eda52"
+    },
+    "source_commit": "b23600d1992be308e746e7a985f28b3245863cd7",
+    "status": "SCOPED_RELEASE_CHECKS_PASS_LATER_TERRAIN_GATE_OPEN",
+    "completed_work_packages": 23,
+    "total_work_packages": 42,
+    "full_S0_S6_complete": false
+  }
 }

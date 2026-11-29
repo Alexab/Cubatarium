@@ -987,5 +987,16 @@
       "observed": "Forget now retires exact queued/completed job and matching retry receipts. Retry vectors and per-coordinate cancellation scans have no separately verified numeric envelope in this receipt; LIMIT-C1/S6.04 retain this obligation. No permanent job-history map introduced."
     }
   ],
-  "checkpoint": "Q01-C1 closed after lossless scope merge fix, local lifecycle and actual6-case two-slice publication. Remaining1 CHECK: LIMIT-C1; full S0..S6 OPEN."
+  "checkpoint": "Q01-C1 closed after lossless scope merge fix, local lifecycle and actual6-case two-slice publication. Remaining1 CHECK: LIMIT-C1; full S0..S6 OPEN.",
+  "latest_parallel_integration": {
+    "record": {
+      "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
+      "sha256": "980eec55f19241852aa89af3ec2c9a51e823f7567694413e3bea7d97959eda52"
+    },
+    "source_commit": "b23600d1992be308e746e7a985f28b3245863cd7",
+    "status": "SCOPED_RELEASE_CHECKS_PASS_LATER_TERRAIN_GATE_OPEN",
+    "completed_work_packages": 23,
+    "total_work_packages": 42,
+    "full_S0_S6_complete": false
+  }
 }
