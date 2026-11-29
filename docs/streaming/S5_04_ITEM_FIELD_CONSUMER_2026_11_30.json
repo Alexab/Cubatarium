@@ -3,14 +3,15 @@
   "date": "2026-11-30",
   "package": "S5.04",
   "package_status": "OPEN",
-  "scope_status": "INITIAL_NATIVE_FAIL_FIXTURE_CATALOG_FIXED_RERUN_PENDING",
+  "scope_status": "SECOND_NATIVE_WORLD_CASES_PASS_FP_GEOMETRY_FIXED_RERUN_PENDING",
   "full_S0_S6_complete": false,
   "source": {
-    "commit": "7709064ce489b768c3c15057ce772e7b190885af",
+    "commit": "e442f101dcb21ba0a8bdcc40ebe537ac41172511",
+    "catalog_fix_commit": "7709064ce489b768c3c15057ce772e7b190885af",
     "initial_header_commit": "1d49b856df170f712964418fc2d6f3b165af20c0",
     "initial_header_sha256": "8128e99e1bc58a6f6c16bd9ae1a89f4395c0739a9795d4e968ab51e18c11b38c",
     "header": "src/Test/Native/ItemFieldConsumerQa.h",
-    "header_sha256": "1b5359f0d9aee05fafaf3b79b64377378895fecc569c3e4ff782c996210fd5c1",
+    "header_sha256": "bbedc2376b0909f32147f71a0001584046c3d5b32cd27aabbe5620c7246c9755",
     "friend_header": "src/Render/Engine/CreatureDrawPass.h",
     "friend_header_sha256": "908b4ffca4a5f00d971b703bfc623cc50606d824ad91b72c77fb3c8654a8c3c7",
     "friend_change": "Exactly one friend struct ItemFieldConsumerQaProbe declaration; no layout, hotpath, visibility or rendering policy change",
@@ -61,10 +62,11 @@
       "asset": "Authored single plane x,y=-0.5..0.5,z0, one node and one primitive, through existing ItemInspectionScope",
       "local_probe_points": [[0.2,0,0],[0.3,0.1,0],[0.35,0.2,0]],
       "world_target": [512,512],
-      "fp_target": [1024,1024],
-      "fp_projection": "FOV72,aspect1,near0.05,far10,eye0,target(0.05,-0.15,-1)",
-      "reference_inputs": "Source CPU request model/VP, or FP submitted ModelWorld audit plus the declared FP projection, determine a fixed probe and analytic local-plane intersection. Read GPU uniform/pixel values do not select expected intensity/profile/RGB.",
-      "scope_limit": "This source-pose join is not an independent FP pose/occlusion/silhouette oracle. Depth is a covered-pixel witness here, not full independent depth acceptance."
+      "fp_target": [1280,720],
+      "fp_projection": "FOV72,aspect16/9,near0.05,far10,eye0,target(0.05,-0.15,-1)",
+      "fp_pose": "Isolated modern-item fixture explicitly uses Definition=nullptr so the source compatibility palm is deterministic. Full authored model: T(+-0.52,-0.86,-0.30)*Rx88*Ry+-6*leftMirror*T(+-0.04,-0.62,-0.14)*Rx(-87)*S(0.95*0.85*0.95). raw_meat scale/euler/offset inputs are checked against that contract before draw.",
+      "reference_inputs": "World CPU request model/VP or the independent authored fixed FP model and declared FP projection determine fixed probes and analytic local-plane intersections. Actual FP ModelWorld audit must match the authored model, not select the expected model. Read GPU uniform/pixel values never select expected intensity/profile/RGB.",
+      "scope_limit": "The fixed fixture pose is checked. Actual content-derived human palms, animation, occlusion and silhouettes remain separate FP/S6 coverage. Depth is a covered-pixel witness here, not full independent depth acceptance."
     }
   },
   "finite_cases": [
@@ -102,7 +104,7 @@
     "policy": "Do not hide the item or weaken the verifier to obtain PASS. No blanket authorization for this fallback is inferred. The original plan says not to declare provisional fallback final Ready (ENGINE_REMEDIATION_PLAN_2026-09-22.md:238). Pending is not current physical-field acceptance."
   },
   "actual_execution": {
-    "status": "INITIAL_FAIL_PRESERVED_FIXED_FIXTURE_RERUN_PENDING",
+    "status": "BOTH_NATIVE_FAILS_PRESERVED_WORLD_CASES_PASS_FP_GEOMETRY_RERUN_PENDING",
     "builds_by_this_agent": 0,
     "GL_or_native_runs_by_this_agent": 0,
     "initial_native": {
@@ -127,6 +129,34 @@
       "actual_and_expected_fp_intensity": 1,
       "world_inputs_unchanged": true,
       "scope": "The failure occurred in local carrier-fixture sampling before any material draw or framebuffer assertion. It does not establish a renderer or RGB fault."
+    },
+    "catalog_fixed_native": {
+      "pid": 6295,
+      "configuration": "Release",
+      "own_report": "build/desktop-msvc/s5-item-field-consumer/native-roof-catalog/item-field-consumer.json",
+      "own_report_sha256": "3a3c5b44271e40be7582aa757c6e7e70849733fc92d6cc0e73553d8138d14f89",
+      "preserved_before_copy": "build/desktop-msvc/s5-item-field-consumer/before-fp-projection-fix.json",
+      "preserved_before_copy_sha256": "3a3c5b44271e40be7582aa757c6e7e70849733fc92d6cc0e73553d8138d14f89",
+      "flight_receipt": "build/desktop-msvc/s5-item-field-consumer/native-roof-catalog/flight_sim_report.json",
+      "flight_receipt_sha256": "a332e8f2837a661ebe9da4bd361de3380255ac596159067f2c043aa8b93a6759",
+      "shutdown_receipt": "build/desktop-msvc/s5-item-field-consumer/native-roof-catalog/desktop-normal-shutdown.json",
+      "shutdown_receipt_sha256": "ce938e10afd52d75d206515100025322afa6e47456139b19700e5796fee13e71",
+      "native_manifest_git_sha": "2fde5703dd86e2ea554e6c66a598e65d36771efd",
+      "app_exit": 0,
+      "startup_and_normal_shutdown": "PASS",
+      "item_status": "FAIL",
+      "error": "authored item probe lies inside its declared target",
+      "world_inputs_unchanged": true,
+      "dark_fixture": "Raw computed_packed0 and typed Computed packed0, incarnation2490/revision1, same solver/sampling catalog; independent intensity0.005767620634287596",
+      "scoped_world_consumer_status": "PASS",
+      "logical_world_cases": ["loose/direct_sky", "carrier_held/direct_sky", "carrier_held/certified_dark_carrier", "worn/direct_sky", "worn/certified_dark_carrier"],
+      "baseline_fault_restore_checks": 15,
+      "positive_and_restored_pixels": 30,
+      "expected_negative_pixels": 15,
+      "direct_sky_reference_and_actual_rgb": [178,118,59],
+      "dark_reference_and_actual_rgb": [8,3,1],
+      "controls": "All five wrong-binding/carrier cases failed both the unchanged uniform and RGB matcher; all five exact restores passed",
+      "fp_status": "FAILED_GEOMETRY_PRECONDITION_BEFORE_FIRST_FP_ROW_COMPLETED; no FP RGB acceptance claimed"
     }
   },
   "fixture_correction": {
@@ -135,10 +165,32 @@
     "fix": "Pin the registry's existing shared definition storage, assert its catalog matches the solver, and bind it to the standalone world before capture. Mirror the declared Full lighting-configuration identity. Record raw computed packed value and sampling state before the original assertion.",
     "unchanged": "Roof geometry, no-emitter contract, independent expected sky0/block0, pow(0.096,2.2), all material RGB/gamma references, field/control/restore cases, historical nine FAIL and open endpoint rows",
     "diagnostic_limit": "The first receipt omitted the local sample details. The null-catalog readiness failure follows directly from the source guard; no old raw field or framebuffer value is invented. The next receipt separately records computed_packed and the typed sample before checking the unchanged oracle.",
-    "validation": "Source review and diff checks only so far; root-coordinated coherent Release build/native rerun pending"
+    "validation": "Catalog-fixed native6295 confirms computed and sampled0/0; all five non-FP baseline/fault/restore chains pass. The second independent FP geometry precondition failure remains preserved."
+  },
+  "fp_projection_correction": {
+    "source_commit": "e442f101dcb21ba0a8bdcc40ebe537ac41172511",
+    "root_cause": "The prior square target and content-derived human arm palm did not provide an authored guarantee that the fixed local probes project inside the screen. The previous fixture checked the bounds before retaining the projection diagnostic, so the exact rejected old coordinates are not reconstructed.",
+    "fix": "Select the explicit compatibility palm only for the isolated modern-item fixture and use1280x720. Build its complete fixed source transform independently, preflight and record all six projected probes before any bounds assertion or FP draw, and compare actual submitted ModelWorld with the authored model. Retain partial row diagnostics if a later assertion fails.",
+    "unchanged": "All seven item logical cases, both FP hands, own-sample/carrier contracts, certified fields, texture/profile/intensity/gamma formula, RGB tolerance2, negative controls and exact restores. No renderer, shader, visibility, App hook, main world or verifier changed.",
+    "analytic_method": "Independent double-precision matrix arithmetic from declared idle/root/socket/scale constants and the72-degree16:9 view. No native draw, read uniform or pixel was used to choose these numbers. The header separately checks production submission against the same authored contract.",
+    "right_model_rows": [[0.762922609,-0.080076505,0.004196632,0.545146891],[0.080137550,0.762814088,-0.013168375,-0.738310848],[-0.002798465,0.013534638,0.767000487,-0.924627396],[0,0,0,1]],
+    "left_model_rows": [[-0.762922609,0.080076505,-0.004196632,-0.465585139],[0.080137550,0.762814088,-0.013168375,-0.746668031],[-0.002798465,0.013534638,0.767000487,-0.924335557],[0,0,0,1]],
+    "right_probes": [
+      {"local": [0.2,0,0], "w": 1.055306263, "ndc": [0.477349611,-0.746350302,0.914814853], "pixel": [945,91]},
+      {"local": [0.3,0.1,0], "w": 1.045129032, "ndc": [0.532558683,-0.643374702,0.913887472], "pixel": [980,128]},
+      {"local": [0.35,0.2,0], "w": 1.033523348, "ndc": [0.561132950,-0.544798622,0.912807637], "pixel": [999,163]}
+    ],
+    "left_probes": [
+      {"local": [0.2,0,0], "w": 0.991268479, "ndc": [-0.518283104,-0.819620294,0.908662469], "pixel": [308,64]},
+      {"local": [0.3,0.1,0], "w": 0.974346575, "ndc": [-0.581432940,-0.717030224,0.906901623], "pixel": [267,101]},
+      {"local": [0.35,0.2,0], "w": 0.959764024, "ndc": [-0.614499821,-0.614632633,0.905334394], "pixel": [246,138]}
+    ],
+    "preflight": "All six w values exceed0.95 and all pixels lie inside1280x720 with at least64 pixels to the nearest viewport edge",
+    "limits": "Modern FP material/field proof uses the deterministic fixture palm. The real content-derived human arm/palm, animated pose, occlusion and full visual acceptance remain OPEN.",
+    "validation": "Analytic projection and source/diff checks complete; canonical Release rebuild and a new isolated native run are root-coordinated and pending"
   },
   "remaining_scope": [
-    "Root-coordinated rebuild and authored open-plane native rerun of the catalog-fixed header; the first installed App hook compiled and reached the preserved fixture failure",
+    "Root-coordinated rebuild and authored open-plane native rerun of the FP-geometry-fixed header; both prior native FAIL receipts and the five passing world-case chains are retained",
     "FP and loose own-sample nontrivial actual authored cave-world endpoint proofs",
     "Original nine pending draws under exact current controlled pose/inputs and explicit fallback/readiness contract",
     "FP legacy unlit fallback and loose legacy own-field gaps, with separate safe production plan after evidence; common UI/static unlit shader is unchanged",
