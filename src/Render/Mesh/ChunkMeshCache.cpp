@@ -7449,24 +7449,44 @@ bool UChunkMeshCache::CommitGpuMeshResult(
           gpu_result.hasFullyDarkFace && !gpu_result.hasLitDrawableFace,
           accepted_geom_stale, had_lit_mesh, had_live_lit_gpu))
   {
-    if (GpuPipeline && gpu_result.slotIndex >= 0)
+    const bool keep_lit_hold = ShouldRetainPriorLitOverUnlitCandidate(
+        had_lit_mesh, had_live_lit_gpu, true, prior_lit_age);
+    bool inserted_hold = false;
+    bool admitted = true;
+    try
     {
-      release_candidate();
+      // Reserve bookkeeping without aging the hold on failed deliveries.
+      if (keep_lit_hold)
+        inserted_hold = PriorLitHoldAge.try_emplace(coord, 0).second;
+      if (Dirty.Contains(coord))
+        RemeshAfterApply.insert(coord);
+      else if (defer_delivery)
+        admitted = TryTransferMeshRetryToDirty(world, coord, /*bump_revision=*/true);
+      else
+        mark_priority();
     }
-    if (ShouldRetainPriorLitOverUnlitCandidate(had_lit_mesh, had_live_lit_gpu,
-                                               true, prior_lit_age))
+    catch (const std::bad_alloc &)
     {
+      if (!defer_delivery)
+      {
+        if (inserted_hold)
+          PriorLitHoldAge.erase(coord);
+        release_candidate();
+        throw;
+      }
+      admitted = false;
+    }
+    if (!admitted)
+    {
+      if (inserted_hold)
+        PriorLitHoldAge.erase(coord);
+      *defer_delivery = true;
+      return false;
+    }
+    if (keep_lit_hold)
       NotePriorLitHold(coord);
-    }
-    // One light-fresh remesh (not silent D4 hold of dark stale bake).
-    if (!Dirty.Contains(coord))
-    {
-      mark_priority();
-    }
-    else
-    {
-      RemeshAfterApply.insert(coord);
-    }
+    CaptureStore.Invalidate(coord);
+    release_candidate();
     note_terminal(JobTerminalReason::DarkMeshRejected);
     return false;
   }
