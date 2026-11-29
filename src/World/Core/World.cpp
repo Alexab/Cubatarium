@@ -3010,7 +3010,18 @@ bool UWorld::ClearPendingLightBeforeMesh(
 
 UWorld::PendingLightRanges::iterator UWorld::ErasePendingLightRange(PendingLightRanges::iterator range)
 {
-  PendingLightRepairScan.erase(range->second.repair_scan_entry);
+  const auto entry = range->second.repair_scan_entry;
+  if (PendingLightAfterMeshCursor && *PendingLightAfterMeshCursor == entry)
+  {
+    auto next = std::next(entry);
+    if (next == PendingLightRepairScan.end())
+      next = PendingLightRepairScan.begin();
+    if (next == entry)
+      PendingLightAfterMeshCursor.reset();
+    else
+      PendingLightAfterMeshCursor = next;
+  }
+  PendingLightRepairScan.erase(entry);
   return PendingLightBeforeMesh.erase(range);
 }
 
@@ -9034,9 +9045,13 @@ int UWorld::ClearPendingLightAfterMeshCommitted(
     {
       if (observation)
         ++observation->pending_visits;
-      const auto entry = PendingLightRepairScan.begin();
+      // Recovery rotates this same circular list, but applies a different
+      // predicate. Sharing its cursor can hide the same keys from it forever.
+      const auto entry = PendingLightAfterMeshCursor.value_or(PendingLightRepairScan.begin());
       const auto key = *entry;
-      PendingLightRepairScan.splice(PendingLightRepairScan.end(), PendingLightRepairScan, entry);
+      const auto next = std::next(entry);
+      PendingLightAfterMeshCursor = next == PendingLightRepairScan.end()
+          ? PendingLightRepairScan.begin() : next;
       const auto it = PendingLightBeforeMesh.find(key);
       if (it == PendingLightBeforeMesh.end())
         continue;
@@ -11890,6 +11905,7 @@ bool UWorld::TryAbandonTerrainForWorldReplace()
     Persistence->ClearPendingRelights("world_replacement");
   }
   PendingLightBeforeMesh.clear();
+  PendingLightAfterMeshCursor.reset();
   PendingLightRepairScan.clear();
   StickyRemeshAfterLight.clear();
   ServiceStickyRemeshFirst = false;
@@ -17005,6 +17021,7 @@ void UWorld::SetRenderSettings(const RenderSettings &settings)
       {
         LightingPipeline->FillAllLoadedChunks(BlockWorld);
         PendingLightBeforeMesh.clear();
+        PendingLightAfterMeshCursor.reset();
         PendingLightRepairScan.clear();
       }
       else if (BlockRegistry)

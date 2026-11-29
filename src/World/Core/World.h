@@ -1976,6 +1976,7 @@ private:
   int ReconcilePendingLightRanges(std::size_t target_count, int max_admissions,
                                   ColumnLightMaintenanceObservation *observation = nullptr);
   std::list<glm::ivec2> PendingLightRepairScan;
+  std::optional<std::list<glm::ivec2>::iterator> PendingLightAfterMeshCursor;
   PendingLightRanges PendingLightBeforeMesh;
   ColumnHistoryWindow PendingLightHistoryWindow;
   /// Lit columns awaiting remesh after MarkRelit (GreedyMesh present, stale).

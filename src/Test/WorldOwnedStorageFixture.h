@@ -100,15 +100,54 @@ struct WorldOwnedStorageProbe {
                        {"partial_upper_pending", upper_pending}, {"new_waiter_pending", fresh_pending}});
     }
     const auto sticky_storage = world.StickyRemeshAfterLight.RequestedStorage();
+    const auto sticky_columns = world.StickyRemeshAfterLight.size();
+    for (int index = 0; index < initial_waiters + ingress_ticks; ++index)
+      world.RetirePendingLightBeforeMesh({100 + index, 0});
+    if (world.PendingLightAfterMeshCursor || !world.PendingLightRepairScan.empty())
+      throw std::runtime_error("retiring the ordinary cursor tail kept an invalid range iterator");
+
+    // Recovery must see this first key even if ordinary cleanup just visited
+    // it. Its proof is current but the ordinary legal-dark predicate is false.
+    world.BlockWorld.SetBlock({9, -40, 8}, 8);
+    world.NotePendingLightBeforeMesh({ready.x, 0, ready.y}, -48, -33,
+                                     "mixed_column_light_reconciliation");
+    for (int index = 0; index < initial_waiters - 1; ++index)
+      request_waiter(index);
+    if (!install(ready, -3) || !world.IsPendingLightBeforeMesh(ready) ||
+        world.GetColumnRecords().Find(ready)->legal_dark_settled)
+      throw std::runtime_error("mixed reconciliation needs a ready key for recovery only");
+    Json mixed_ticks = Json::array();
+    for (int tick = 0; tick < 3; ++tick)
+    {
+      request_waiter(initial_waiters - 1 + tick);
+      UWorld::ColumnLightMaintenanceObservation ordinary_pass, recovery_pass;
+      const int ordinarily_cleared = world.ClearPendingLightAfterMeshCommitted(1, &ordinary_pass);
+      const bool ready_after_ordinary = world.IsPendingLightBeforeMesh(ready);
+      const int recovery_cleared = world.ReconcilePendingLightRanges(0, 0, &recovery_pass);
+      if (ordinary_pass.pending_visits != visits_per_lane ||
+          recovery_pass.pending_visits != visits_per_lane ||
+          ordinarily_cleared != 0 || ready_after_ordinary != (tick == 0) ||
+          recovery_cleared != (tick == 0 ? 1 : 0) || world.IsPendingLightBeforeMesh(ready) ||
+          !world.IsPendingLightBeforeMesh({100 + initial_waiters - 1 + tick, 0}))
+        throw std::runtime_error("ordinary cleanup obscured the recovery-only target at tick " +
+                                 std::to_string(tick));
+      mixed_ticks.push_back({{"tick", tick + 1}, {"ordinary_visits", ordinary_pass.pending_visits},
+                             {"recovery_visits", recovery_pass.pending_visits},
+                             {"recovery_section_checks", recovery_pass.section_checks},
+                             {"ready_after_ordinary", ready_after_ordinary},
+                             {"recovery_retired", recovery_cleared}});
+    }
     return {{"initial_waiters", initial_waiters}, {"visits_per_lane", visits_per_lane},
             {"profile_sections", profile_sections}, {"arrivals_per_tick", 1},
             {"ordinary_pending_visits", ordinary.pending_visits},
             {"ordinary_sticky_visits", ordinary.sticky_visits},
             {"ordinary_section_checks", ordinary.section_checks}, {"pressure_ticks", ticks},
+            {"mixed_ordinary_and_recovery_ticks", mixed_ticks},
             {"sticky_storage", {{"inline_bytes", sizeof(world.StickyRemeshAfterLight)},
                                  {"old_inline_bytes", sizeof(std::unordered_set<glm::ivec2, UWorld::GroundColumnHash>)},
                                  {"alternation_flag_bytes", sizeof(world.ServiceStickyRemeshFirst)},
-                                 {"live_columns", world.StickyRemeshAfterLight.size()},
+                                 {"ordinary_cursor_bytes", sizeof(world.PendingLightAfterMeshCursor)},
+                                 {"live_columns", sticky_columns},
                                  {"requested_bytes", sticky_storage.requested},
                                  {"requested_profile_supported", sticky_storage.supported && !sticky_storage.overflow}}}};
   }
@@ -141,7 +180,7 @@ struct WorldOwnedStorageProbe {
     const glm::ivec3 coord(0, -3, 0);
     world.BlockWorld.SetBlock({8, -40, 8}, 8);
     auto &cache = world.GetMeshService().GetCache();
-    cache.SetRepairGuardWorld(&world);
+    cache.SetRepairGuardWorld(&world.BlockWorld);
     cache.SetPrepareRenderLightFn([](uint64_t epoch, const SectionGeometryRenderInputs &geometry,
                                     const SectionRenderLightSnapshot &light) {
       return std::make_shared<CpuBinding>(epoch, geometry, light);
@@ -197,9 +236,55 @@ struct WorldOwnedStorageProbe {
                           {"sticky_visits", pass.sticky_visits}, {"section_checks", pass.section_checks},
                           {"sticky_target_pending", sticky}});
     }
+
+    // Give the ordinary lane a real legal-dark predecessor. The solver's
+    // roof blocks sky into the lower section; MarkRelit owns the legal-dark
+    // decision while its caller keeps the recorded pending range open.
+    const glm::ivec3 dark(0, -3, -2);
+    const glm::ivec2 dark_column(dark.x, dark.z);
+    cache.SetPrepareRenderLightFn({});
+    world.ProceduralTemplate.MaxHeight = -17;
+    world.BlockWorld.SetVerticalProfile(world.ProceduralTemplate.GetVerticalProfile());
+    for (int x = -16; x < 32; ++x)
+      for (int z = dark.z * CHUNK_SIZE - 16; z < dark.z * CHUNK_SIZE + 32; ++z)
+        world.BlockWorld.SetBlock({x, -17, z}, 8);
+    world.BlockWorld.SetBlock({8, -40, dark.z * CHUNK_SIZE + 8}, 8);
+    world.NotePendingLightBeforeMesh({dark.x, 0, dark.z}, -48, -33, "ordinary_legal_dark_control");
+    world.GetLightingPipeline().RelightChunk(world.BlockWorld, *world.BlockRegistry, dark, true, true);
+    world.NoteChunkSliceLightCalculationSettled(dark);
+    cache.RebuildChunkImmediate(world.BlockWorld, *world.BlockRegistry, dark);
+    world.MarkRelitChunksForMesh({dark}, true, {dark_column}, false, false, true);
+    const auto *record = world.GetColumnRecords().Find(dark_column);
+    const bool legal_dark = record && record->legal_dark_settled;
+    const bool dark_pending = world.IsPendingLightBeforeMesh(dark_column);
+    const bool dark_drawable = cache.HasDrawableGreedyMesh(dark) &&
+                               cache.ChunkHasFullyDarkFace(dark) && !cache.ChunkHasLitDrawableFace(dark);
+    const bool dark_current = cache.IsPublishedMeshCurrentForInputs(dark, world.BlockWorld);
+    const bool field_current = world.HasCurrentColumnLightCoverage(dark_column, -48, -33);
+    if (!legal_dark || !dark_pending || !dark_drawable || !dark_current || !field_current)
+    {
+      const nlohmann::json detail{{"legal_dark", legal_dark}, {"pending", dark_pending},
+                                  {"dark_drawable", dark_drawable}, {"mesh_current", dark_current},
+                                  {"field_current", field_current}, {"publications", cache.GetPublishCount(dark)}};
+      throw std::runtime_error("ordinary control requires a real current baked legal-dark publication: " + detail.dump());
+    }
+    nlohmann::json dark_passes = nlohmann::json::array();
+    for (int tick = 0; tick < 4; ++tick)
+    {
+      add_waiter(waiters + 3 + tick);
+      UWorld::ColumnLightMaintenanceObservation pass;
+      const auto cleared = world.ClearPendingLightAfterMeshCommitted(1, &pass);
+      if (pass.pending_visits > 32 || pass.sticky_visits > 32 || pass.section_checks > 64 * 24)
+        throw std::runtime_error("ordinary legal-dark cleanup exceeded its visit budget");
+      dark_passes.push_back({{"tick", tick + 1}, {"pending_visits", pass.pending_visits},
+                             {"sticky_visits", pass.sticky_visits}, {"section_checks", pass.section_checks},
+                             {"retired", cleared}, {"legal_dark_still_pending", world.IsPendingLightBeforeMesh(dark_column)}});
+    }
+    if (world.IsPendingLightBeforeMesh(dark_column))
+      throw std::runtime_error("ordinary legal-dark target starved under continuous ingress");
     return {{"field_missing", field_missing}, {"settlement_missing", settlement_missing},
             {"ready_to_consume", ready_to_consume}, {"published_once", true},
-            {"ordinary_sticky_ticks", ordinary}};
+            {"ordinary_sticky_ticks", ordinary}, {"ordinary_legal_dark_ticks", dark_passes}};
   }
 
   static nlohmann::json VisualAdmissionHeightRanges(){
