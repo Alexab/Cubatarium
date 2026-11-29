@@ -4,6 +4,7 @@
 #include "App/Application.h"
 #include "App/Core.h"
 #include "App/Platform/DesktopPlatformWindow.h"
+#include "App/WorldLocationLocator.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Gui/Widgets/GuiButton.h"
 #include "Gui/Widgets/GuiLabel.h"
@@ -13,6 +14,7 @@
 #include "World/IO/BinaryChunkSerializer.h"
 #include "World/IO/ChunkStorageService.h"
 #include "World/IO/TerrainSliceLoad.h"
+#include "World/Persistence/OwnershipSnapshot.h"
 #include <filesystem>
 #include <fstream>
 #include <nlohmann/json.hpp>
@@ -49,6 +51,10 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
   const auto previous_world = application.World;
   const auto previous_core_world = core.WorldInstance;
   const auto previous_folder = core.ActiveWorldFolder;
+  const auto previous_world_directory = core.WorldPath;
+  const auto previous_config_file = core.ConfigFilePath;
+  const auto previous_default_world = core.DefaultWorldName;
+  const auto previous_chooser = application.SaveFolderProbeChoice;
   const auto previous_merge = core.BlockMergeRegistryInstance;
   const auto previous_state = application.State;
   const auto previous_session = application.WorldSessionActive;
@@ -80,6 +86,10 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
               application.World = previous_world;
               core.WorldInstance = previous_core_world;
               core.ActiveWorldFolder = previous_folder;
+              core.WorldPath = previous_world_directory;
+              core.ConfigFilePath = previous_config_file;
+              core.DefaultWorldName = previous_default_world;
+              application.SaveFolderProbeChoice = previous_chooser;
               core.BlockMergeRegistryInstance = previous_merge;
               application.State = previous_state;
               application.WorldSessionActive = previous_session;
@@ -99,7 +109,12 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
   try
   {
     report["application_operation_model"]=RunApplicationOperationStorageProbe(application,core,*application.GetWorldRootForStorage());
+    const std::string world_name = "World_901";
+    const auto worlds = root / "fixture-worlds";
+    const auto source = worlds / world_name;
+    const auto config = root / "fixture-config.json";
     auto world = std::make_shared<UWorld>(nullptr, nullptr);
+    world->SetWorldName(world_name);
     world->ProceduralTemplate.MinHeight = -64;
     world->ProceduralTemplate.MaxHeight = -17;
     auto definitions = std::make_shared<UBlockDefinitionStorage>();
@@ -108,7 +123,7 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
     definitions->ReplaceAll({{8, stone}}, {{"stone", 8}});
     world->BlockRegistry =
         std::make_unique<UBlockRegistry>(nullptr, definitions);
-    world->SetWorldFolderPath(root.string());
+    world->SetWorldFolderPath(source.string());
     UBinaryChunkSerializer codec;
     const glm::ivec3 column(0), floor(0, -4, 0), cell(1, -62, 3);
     for (int cy = -4; cy <= -2; ++cy)
@@ -125,19 +140,22 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
               "save UI fixture decode");
     }
     auto &storage = world->GetChunkStorage();
-    require(storage.SaveTerrainColumn(column, world->BlockWorld, root.string(),
+    require(storage.SaveTerrainColumn(column, world->BlockWorld, source.string(),
                                       *world->BlockRegistry, -17, -64),
             "save UI fixture disk base");
     world->BlockWorld.SetBlock(cell, BLOCK_AIR);
     world->ModifiedChunks.insert(floor);
     const fs::path blocker =
-        UChunkStorageService::ColumnLightFilePath(root.string(), column) +
+        UChunkStorageService::ColumnLightFilePath(source.string(), column) +
         ".tmp";
     require(fs::create_directory(blocker), "save UI owns write blocker");
     std::ofstream(blocker / "owned-blocker") << "save UI fixture";
     application.World = world;
     core.WorldInstance = world;
-    core.ActiveWorldFolder = root;
+    core.ActiveWorldFolder = source;
+    core.WorldPath = worlds;
+    core.ConfigFilePath = config;
+    core.DefaultWorldName = world_name;
     core.BlockMergeRegistryInstance.reset();
     application.GuiContext = std::make_unique<UGuiContext>();
     require(application.GuiContext->Initialize(application.ShaderManager,
@@ -299,7 +317,7 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
         application.WorldOpRunner->Succeeded() && !application.QuitRequested &&
             !close_callback && application.WorldSessionActive &&
             world->ModifiedChunks.empty() &&
-            storage.LoadTerrainColumn(column, cold, root.string(),
+            storage.LoadTerrainColumn(column, cold, source.string(),
                                       *world->BlockRegistry, -17, -64) > 0 &&
             cold.GetBlock(cell) == BLOCK_AIR,
         "clicked retry persists edit without closing session");
@@ -328,7 +346,7 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
     require(application.WorldOpRunner.get() == foreground_owner &&
                 foreground_owner->Succeeded() && foreground_completions == 1 &&
                 world->ModifiedChunks.empty() &&
-                storage.LoadTerrainColumn(column, foreground_cold, root.string(),
+                storage.LoadTerrainColumn(column, foreground_cold, source.string(),
                                           *world->BlockRegistry, -17, -64) > 0 &&
                 foreground_cold.GetBlock(foreground_cell) == 8,
             "automatic foreground retry completes the original save and invokes its continuation once");
@@ -443,7 +461,7 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
                   window.AutosaveRequested && capture_attempts == 1 &&
                   application.State == AppState::InGame && !application.ProgressScreen &&
                   !application.QuitRequested && world->ModifiedChunks.count(floor) &&
-                  storage.LoadTerrainColumn(column, disk_before_retry, root.string(),
+                  storage.LoadTerrainColumn(column, disk_before_retry, source.string(),
                                             *world->BlockRegistry, -17, -64) > 0 &&
                   disk_before_retry.GetBlock(transient_cell) == BLOCK_AIR,
               "temporary autosave failure retains the edit and its retry without showing recovery");
@@ -458,7 +476,7 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
       require(world->GetCooperativeSaveError().empty() && world->ModifiedChunks.empty() &&
                   !window.AutosaveRequested && capture_attempts == 2 &&
                   application.State == AppState::InGame && !application.ProgressScreen &&
-                  storage.LoadTerrainColumn(column, disk_after_retry, root.string(),
+                  storage.LoadTerrainColumn(column, disk_after_retry, source.string(),
                                             *world->BlockRegistry, -17, -64) > 0 &&
                   disk_after_retry.GetBlock(transient_cell) == 8,
               "temporary autosave retries automatically and commits the latest edit");
@@ -485,7 +503,7 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
     }
     require(application.State == AppState::MainMenu &&
                 application.World == world && core.WorldInstance == world &&
-                core.ActiveWorldFolder == root && application.WorldSessionActive &&
+                core.ActiveWorldFolder == source && application.WorldSessionActive &&
                 !application.QuitRequested && application.ProgressScreen &&
                 application.GuiContext->GetScreen() == application.ProgressScreen,
             "fatal autosave screen retains the world and leaves gameplay");
@@ -493,7 +511,7 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
             "fatal autosave retains the latest dirty terrain edit in memory");
     UChunkStorageService disk_storage;
     UBlockWorld disk_after_failure;
-    require(disk_storage.LoadTerrainColumn(column, disk_after_failure, root.string(),
+    require(disk_storage.LoadTerrainColumn(column, disk_after_failure, source.string(),
                                           *world->BlockRegistry, -17, -64) > 0 &&
                 disk_after_failure.GetBlock(cell) == BLOCK_AIR,
             "cold reload after fatal autosave retains the committed predecessor");
@@ -516,6 +534,130 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
     report["fatal_autosave"] = {{"fault_count", fault_count},
                                 {"dirty_edit_retained", true},
                                 {"committed_predecessor_retained", true}};
+#ifdef _WIN32
+    const auto choose_folder = [&](const std::optional<fs::path> &choice) {
+      application.SaveFolderProbeChoice = &choice;
+      Restore restore_choice{[&] { application.SaveFolderProbeChoice = previous_chooser; }};
+      click_label("Choose save folder");
+      AllocatorSourcePhase phase(NewRootStorageEpoch(), 1);
+      const auto deferred = application.InspectOperationStorage(phase, true);
+      require(deferred.supported &&
+                  deferred.actions[0].kind == ApplicationActionKind::ChooseSaveFolder,
+              "folder choice uses the actual mouse-scheduled recovery action");
+      phase.Close();
+      application.Update(0.0);
+      finish();
+    };
+    auto *const failure_screen = application.ProgressScreen;
+    choose_folder(std::nullopt);
+    require(application.State == AppState::MainMenu &&
+                application.ProgressScreen == failure_screen &&
+                world->GetWorldFolderPath() == source.string() &&
+                world->ModifiedChunks.count(floor) && !ReadWorldLocator(config, world_name),
+            "picker cancellation retains the recovery screen and uncommitted world");
+    report["relocation_cancelled"] = true;
+
+    const glm::ivec3 cold_binary(3, -4, 0), cold_json(5, -4, 0);
+    UChunk binary_frame(cold_binary), json_frame(cold_json);
+    binary_frame.SetBlockLocal({1, 2, 3}, 8);
+    json_frame.SetBlockLocal({2, 2, 3}, 8);
+    UChunkStorageService write_binary;
+    UChunkStorageService write_json({ChunkWriteFormat::Json, true});
+    require(!world->BlockWorld.GetChunkManager().HasChunk(cold_binary) &&
+                !world->BlockWorld.GetChunkManager().HasChunk(cold_json) &&
+                write_binary.SaveChunk(cold_binary, binary_frame, source.string(), *world->BlockRegistry) &&
+                write_json.SaveChunk(cold_json, json_frame, source.string(), *world->BlockRegistry),
+            "write true nonresident legacy JSON and binary chunks to the isolated source");
+    const auto extra = fs::path("extras") / "nested" / "example.dat";
+    fs::create_directories((source / extra).parent_path());
+    const std::string extra_bytes("copy\0bytes", 10);
+    {
+      std::ofstream file(source / extra, std::ios::binary);
+      file.write(extra_bytes.data(), static_cast<std::streamsize>(extra_bytes.size()));
+      file.close();
+      require(file.good(), "write isolated unknown file");
+    }
+    const auto read_file = [](const fs::path &path) {
+      std::ifstream input(path, std::ios::binary);
+      return std::string(std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>());
+    };
+    const auto old_world_data = read_file(source / "world_data.json");
+    const auto old_ownership = read_file(source / "ownership_snapshot.json");
+    require(!old_world_data.empty() && !old_ownership.empty(),
+            "the existing committed world and ownership metadata are present");
+
+    const auto chosen = root / "chosen-save-folder";
+    fs::create_directory(chosen);
+    const auto destination = chosen / world_name;
+    fs::create_directory(destination);
+    std::ofstream(destination / "existing-marker") << "preserve";
+    choose_folder(chosen);
+    require(!application.WorldOpRunner->Succeeded() && application.WorldOpRunner->HasSaveFailure() &&
+                read_file(destination / "existing-marker") == "preserve" &&
+                core.GetActiveWorldFolder() == source && world->ModifiedChunks.count(floor),
+            "occupied destination is refused and neither existing world is replaced");
+    require(fs::remove(destination / "existing-marker") && fs::remove(destination),
+            "remove only the owned destination collision fixture");
+    report["relocation_destination_collision"] = true;
+
+    auto locator_blocker = WorldLocatorFile(config, world_name);
+    locator_blocker += ".tmp";
+    fs::create_directories(locator_blocker.parent_path());
+    require(fs::create_directory(locator_blocker), "own an actual late locator write blocker");
+    choose_folder(chosen);
+    require(!application.WorldOpRunner->Succeeded() && application.WorldOpRunner->HasSaveFailure() &&
+                application.WorldOpRunner->ErrorMessage().find("settings") != std::string::npos &&
+                application.State == AppState::MainMenu &&
+                core.GetActiveWorldFolder() == source && world->GetWorldFolderPath() == source.string() &&
+                world->ModifiedChunks.count(floor) && world->BlockWorld.GetBlock(cell) == 8 &&
+                !fs::exists(destination) && fs::is_empty(chosen) &&
+                !ReadWorldLocator(config, world_name) &&
+                read_file(source / "world_data.json") == old_world_data &&
+                read_file(source / "ownership_snapshot.json") == old_ownership &&
+                fs::remove(locator_blocker),
+            "late locator refusal rolls back publication and preserves original world and edits");
+    report["relocation_late_locator_rollback"] = true;
+
+    world->SetChunkWriteFormat(ChunkWriteFormat::Json);
+    choose_folder(chosen);
+    require(application.WorldOpRunner->Succeeded() && !application.ProgressScreen &&
+                application.WorldSessionActive && world->ModifiedChunks.empty() &&
+                fs::equivalent(core.GetActiveWorldFolder(), destination) &&
+                fs::equivalent(world->GetWorldFolderPath(), destination) &&
+                ReadWorldLocator(config, world_name) == fs::canonical(destination),
+            "verified relocation durably remaps and only then acknowledges the source world");
+    core.ActiveWorldFolder.clear();
+    core.PrepareLoadWorld(world_name);
+    require(fs::equivalent(core.GetActiveWorldFolder(), destination),
+            "normal load preparation reopens the world through its durable location");
+    UChunkStorageService cold_storage;
+    UBlockWorld source_reopened, destination_reopened;
+    const auto relocated = core.GetActiveWorldFolder().string();
+    const auto read_column = [&](glm::ivec3 ground, UBlockWorld &target, const std::string &folder) {
+      return cold_storage.LoadTerrainColumn(ground, target, folder, *world->BlockRegistry, -17, -64) > 0;
+    };
+    require(read_column(column, source_reopened, source.string()) &&
+                source_reopened.GetBlock(cell) == BLOCK_AIR &&
+                read_column(column, destination_reopened, relocated) &&
+                destination_reopened.GetBlock(cell) == 8 &&
+                cold_storage.DetectFormatOnDisk(relocated, floor) == ChunkDiskFormat::Json &&
+                read_column({cold_binary.x, 0, cold_binary.z}, destination_reopened, relocated) &&
+                destination_reopened.GetBlock({cold_binary.x * CHUNK_SIZE + 1, -62, 3}) == 8 &&
+                read_column({cold_json.x, 0, cold_json.z}, destination_reopened, relocated) &&
+                destination_reopened.GetBlock({cold_json.x * CHUNK_SIZE + 2, -62, 3}) == 8 &&
+                read_file(destination / extra) == extra_bytes &&
+                read_file(source / extra) == extra_bytes &&
+                ValidOwnershipBundle(LoadOwnershipBundle(destination)) &&
+                ReadOwnershipJson(destination / "world_data.json").at("world_name") == world_name,
+            "cold reopen joins the new live edit, both nonresident formats, and complete world files");
+    report["relocation_cold_reopen"] = {{"durable_locator", true},
+                                        {"original_predecessor", true},
+                                        {"live_overlay", true},
+                                        {"nonresident_binary", true},
+                                        {"nonresident_json", true},
+                                        {"unknown_file_preserved", true},
+                                        {"metadata_and_ownership_verified", true}};
+#endif
     report["status"] = "PASS";
   }
   catch (const std::exception &error)

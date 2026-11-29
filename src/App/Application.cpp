@@ -27,6 +27,7 @@
 
 #include "App/Core.h"
 #include "App/Platform/CursorCapture.h"
+#include "App/Platform/SaveFolderChooser.h"
 #include "App/Platform/Log.h"
 #include "Audio/AudioApi.h"
 #include "Blocks/BlockDefinitionStorage.h"
@@ -479,6 +480,7 @@ void UApplication::BeginWorldOperation(WorldRunnerRequest request,
     case WorldRunnerOp::Save:
     case WorldRunnerOp::SaveThenLoad:
     case WorldRunnerOp::SaveThenCreate:
+    case WorldRunnerOp::Relocate:
       return WorldOperationKind::Save;
     case WorldRunnerOp::Create:
       return WorldOperationKind::Create;
@@ -512,13 +514,51 @@ void UApplication::ShowFatalSaveFailure(const std::string &message)
   ShowWorldProgressScreen();
   ProgressSink.Begin(WorldOperationKind::Save);
   ProgressSink.End(false, message);
-  if (ProgressScreen)
-  {
-    ProgressScreen->SetFailureActions(
-        ApplicationScheduleRetrySaveAction{this}, ApplicationScheduleShowMenuAction{this});
-    ProgressScreen->ApplySnapshot(ProgressSink.Get());
-  }
+  InstallSaveRecoveryActions();
   SyncCursorVisibility();
+}
+
+void UApplication::InstallSaveRecoveryActions()
+{
+  if (!ProgressScreen)
+    return;
+  std::function<void()> choose;
+#ifdef _WIN32
+  if (WorldSessionActive)
+    choose = ApplicationScheduleChooseSaveFolderAction{this};
+#endif
+  ProgressScreen->SetFailureActions(ApplicationScheduleRetrySaveAction{this},
+                                    ApplicationScheduleShowMenuAction{this}, std::move(choose));
+  ProgressScreen->ApplySnapshot(ProgressSink.Get());
+}
+
+void UApplication::ChooseSaveFolder()
+{
+#ifdef _WIN32
+  if (!WorldSessionActive || State != AppState::MainMenu || !ProgressScreen ||
+      GuiContext->GetScreen() != ProgressScreen)
+    return;
+
+  std::optional<std::filesystem::path> selected;
+  try
+  {
+    selected = SaveFolderProbeChoice ? *SaveFolderProbeChoice : ChooseDesktopSaveFolder(Window);
+  }
+  catch (const std::exception &error)
+  {
+    CubatariumLogError("SaveFolder", error.what());
+    ShowFatalSaveFailure("The folder chooser could not be opened. Try choosing a save folder again.");
+    return;
+  }
+  if (selected)
+  {
+    WorldRunnerRequest request;
+    request.op = WorldRunnerOp::Relocate;
+    request.relocationParent = std::move(*selected);
+    request.saveConfigAfter = false;
+    BeginWorldOperation(std::move(request));
+  }
+#endif
 }
 
 void UApplication::OnWorldOperationFinished()
@@ -532,11 +572,7 @@ void UApplication::OnWorldOperationFinished()
     State = AppState::MainMenu;
     FreeCursor = true;
     if (ProgressScreen)
-    {
-      ProgressScreen->SetFailureActions(
-          ApplicationScheduleRetrySaveAction{this}, ApplicationScheduleShowMenuAction{this});
-      ProgressScreen->ApplySnapshot(ProgressSink.Get());
-    }
+      InstallSaveRecoveryActions();
     else
       ShowMainMenu();
     return;

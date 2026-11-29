@@ -11,6 +11,7 @@
 #include "World/Lighting/PersistedSectionLight.h"
 #include "World/Math/GridMath.h"
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <cerrno>
 #include <charconv>
@@ -95,6 +96,27 @@ bool HasExtensionFiles(const std::filesystem::path &chunks_dir,
     }
   }
   return false;
+}
+
+bool VerifyPublishedBytes(const std::filesystem::path &path, const std::vector<uint8_t> &bytes,
+                          std::error_code *failure)
+{
+  std::ifstream input(path, std::ios::binary);
+  std::array<uint8_t, 4096> block;
+  size_t offset = 0;
+  while (offset < bytes.size())
+  {
+    const auto count = std::min(block.size(), bytes.size() - offset);
+    if (!input.read(reinterpret_cast<char *>(block.data()), static_cast<std::streamsize>(count)) ||
+        !std::equal(block.data(), block.data() + count, bytes.data() + offset))
+      break;
+    offset += count;
+  }
+  const bool verified = offset == bytes.size() && input.peek() == std::char_traits<char>::eof() &&
+                        input.eof() && !input.bad();
+  if (!verified && failure)
+    *failure = std::make_error_code(std::errc::io_error);
+  return verified;
 }
 
 } // namespace
@@ -362,7 +384,7 @@ std::vector<uint8_t> UChunkStorageService::ReadBinaryChunkBytes(std::istream &fi
 bool UChunkStorageService::SaveChunk(glm::ivec3 chunkCoord, const UChunk &chunk,
                                      const std::string &worldFolder,
                                      UBlockRegistry &registry,
-                                     std::error_code *failure)
+                                     std::error_code *failure, bool verify_staged)
 {
   const SerializedChunk serialized =
       SerializeChunk(chunkCoord, chunk, registry);
@@ -371,6 +393,24 @@ bool UChunkStorageService::SaveChunk(glm::ivec3 chunkCoord, const UChunk &chunk,
   if (!WriteBytesAtomically(filePath, serialized.bytes, failure))
   {
     return false;
+  }
+  if (verify_staged)
+  {
+    if (!VerifyPublishedBytes(filePath, serialized.bytes, failure))
+      return false;
+    if (serialized.format == ChunkDiskFormat::Json)
+    {
+      // A copied binary predecessor would otherwise hide the verified
+      // JSON overlay from the ordinary reader. Only staging is affected.
+      std::error_code error;
+      std::filesystem::remove(ChunkFilePath(worldFolder, chunkCoord, ChunkDiskFormat::Binary), error);
+      if (error)
+      {
+        if (failure)
+          *failure = error;
+        return false;
+      }
+    }
   }
 
   if (Settings.writeFormat == ChunkWriteFormat::Binary &&
@@ -886,7 +926,7 @@ UChunkStorageService::CaptureColumnLight(glm::ivec3 column,
 bool UChunkStorageService::WriteColumnLight(
     const std::string &worldFolder, glm::ivec3 column,
     const PersistedColumnLight &receipts, std::error_code *failure,
-    const IoCodecProbe *probe) const
+    const IoCodecProbe *probe, bool verify_staged) const
 {
   if (failure)
     *failure = std::make_error_code(std::errc::invalid_argument);
@@ -954,7 +994,8 @@ bool UChunkStorageService::WriteColumnLight(
                                     0, output.bytes.requested, 0,
                                     scratch.bytes.supported && output.bytes.supported});
     }
-    return WriteBytesAtomically(path, payload, failure);
+    return WriteBytesAtomically(path, payload, failure) &&
+           (!verify_staged || VerifyPublishedBytes(path, payload, failure));
   }
   catch (const std::filesystem::filesystem_error &error)
   {
@@ -1056,7 +1097,7 @@ bool UChunkStorageService::SaveTerrainColumn(glm::ivec3 groundCoord,
                                              const std::string &worldFolder,
                                              UBlockRegistry &registry,
                                              int maxWorldY, int minWorldY,
-                                             std::error_code *failure)
+                                             std::error_code *failure, bool verify_staged)
 {
   if (failure)
     *failure = std::make_error_code(std::errc::state_not_recoverable);
@@ -1083,7 +1124,7 @@ bool UChunkStorageService::SaveTerrainColumn(glm::ivec3 groundCoord,
   if (highestToSave == kNoTerrainChunkSlice)
   {
     const auto light = CaptureColumnLight(groundCoord, world, registry);
-    return WriteColumnLight(worldFolder, groundCoord, *light, failure);
+    return WriteColumnLight(worldFolder, groundCoord, *light, failure, nullptr, verify_staged);
   }
   highestToSave = std::clamp(highestToSave, minCy, maxCy);
 
@@ -1099,7 +1140,7 @@ bool UChunkStorageService::SaveTerrainColumn(glm::ivec3 groundCoord,
       return false;
   }
   const auto light = CaptureColumnLight(groundCoord, world, registry);
-  if (!WriteColumnLight(worldFolder, groundCoord, *light, failure))
+  if (!WriteColumnLight(worldFolder, groundCoord, *light, failure, nullptr, verify_staged))
     return false;
 
   for (int cy = minCy; cy <= highestToSave; ++cy)
@@ -1109,13 +1150,13 @@ bool UChunkStorageService::SaveTerrainColumn(glm::ivec3 groundCoord,
         world.GetChunkManager().MakeTerrainSaveSnapshot(slice);
     if (snapshot)
     {
-      if (!SaveChunk(slice, *snapshot, worldFolder, registry, failure))
+      if (!SaveChunk(slice, *snapshot, worldFolder, registry, failure, verify_staged))
         return false;
     }
     else
     {
       const UChunk empty_slice(slice);
-      if (!SaveChunk(slice, empty_slice, worldFolder, registry, failure))
+      if (!SaveChunk(slice, empty_slice, worldFolder, registry, failure, verify_staged))
         return false;
     }
   }

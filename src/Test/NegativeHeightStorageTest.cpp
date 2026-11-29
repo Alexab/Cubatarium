@@ -1,5 +1,6 @@
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
+#include "Test/WorldSaveRelocationFixture.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkGenerationToken.h"
 #include "World/Chunks/TerrainColumnUtil.h"
@@ -1592,6 +1593,7 @@ int main()
   TestColumnLightPersistence(world_folder.string() + "_receipts");
   TestAirTerrainIo(world_folder.string() + "_air_io");
   TestAirOnlyColumnStorage(world_folder.string() + "_air_only");
+  TestWorldSaveRelocation(world_folder / "relocation", Expect);
 
   auto definitions = std::make_shared<UBlockDefinitionStorage>();
   BlockDefinition stone;

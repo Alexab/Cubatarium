@@ -114,7 +114,7 @@ WorldProgressScreenStorage UWorldProgressScreen::InspectOwnedStorage(
     return out;
   const auto &card = static_cast<const UGuiPanel &>(*outer_children[0]);
   const auto &children = card.GetChildren();
-  if (children.size() != 6)
+  if (children.size() != (ChooseFolderButton ? 7 : 6))
     return out;
 
   const auto *theme = &context.GetTheme();
@@ -126,14 +126,15 @@ WorldProgressScreenStorage UWorldProgressScreen::InspectOwnedStorage(
   out.bindings_match = outer.Theme == theme && card.Theme == theme &&
       matches(children[0], TitleLabel) && matches(children[1], PhaseLabel) &&
       matches(children[2], SubstageLabel) && matches(children[3], ProgressBar) &&
-      matches(children[4], RetryButton) && matches(children[5], BackButton);
+      matches(children[4], RetryButton) && matches(children[5], BackButton) &&
+      (!ChooseFolderButton || matches(children[6], ChooseFolderButton));
   if (!out.bindings_match)
     return out;
 
   out.screen_bytes = sizeof(*this);
   out.widgets = 2 + children.size();
   out.widget_bytes = 2 * sizeof(UGuiPanel) + 3 * sizeof(UGuiLabel) +
-                     sizeof(UGuiProgressBar) + 2 * sizeof(UGuiButton);
+                     sizeof(UGuiProgressBar) + (ChooseFolderButton ? 3 : 2) * sizeof(UGuiButton);
   StlSourceStorage slots, texts, total;
   const auto count_children = [&slots](const UGuiWidget &widget) {
     slots.Buffer(widget.GetChildren().capacity(), sizeof(std::unique_ptr<UGuiWidget>));
@@ -152,9 +153,16 @@ WorldProgressScreenStorage UWorldProgressScreen::InspectOwnedStorage(
       RetryButton->OnClick, application, StlSourceStorage::SupportedProfile());
   const auto back = InspectKnownOwnerCallback<ApplicationScheduleShowMenuAction>(
       BackButton->OnClick, application, StlSourceStorage::SupportedProfile());
-  out.callback_present = {retry.present, back.present};
-  out.callback_supported = {retry.supported, back.supported};
-  out.callback_bytes = retry.requests + back.requests;
+  const auto choose = ChooseFolderButton
+      ? InspectKnownOwnerCallback<ApplicationScheduleChooseSaveFolderAction>(
+          ChooseFolderButton->OnClick, application, StlSourceStorage::SupportedProfile())
+      : decltype(back){};
+  if (ChooseFolderButton)
+    texts.Text(ChooseFolderButton->GetLabel());
+  const bool choose_supported = !ChooseFolderButton || choose.supported;
+  out.callback_present = {retry.present, back.present, choose.present};
+  out.callback_supported = {retry.supported, back.supported, choose_supported};
+  out.callback_bytes = retry.requests + back.requests + choose.requests;
   out.children_bytes = slots.bytes.requested;
   out.text_bytes = texts.bytes.requested;
   for (const auto amount : {out.screen_bytes, out.widget_bytes, out.children_bytes,
@@ -162,7 +170,7 @@ WorldProgressScreenStorage UWorldProgressScreen::InspectOwnedStorage(
     total.Add(amount);
   out.requested = total.bytes.requested;
   out.supported = slots.bytes.supported && texts.bytes.supported && total.bytes.supported &&
-                  retry.supported && back.supported;
+                  retry.supported && back.supported && choose_supported;
   return out;
 }
 
@@ -261,7 +269,8 @@ void UWorldProgressScreen::ApplySnapshot(const ProgressSnapshot &snapshot)
 }
 
 void UWorldProgressScreen::SetFailureActions(std::function<void()> retry,
-                                             std::function<void()> back)
+                                             std::function<void()> back,
+                                             std::function<void()> choose_folder)
 {
   if (RetryButton)
   {
@@ -272,6 +281,18 @@ void UWorldProgressScreen::SetFailureActions(std::function<void()> retry,
   {
     BackButton->SetOnClick(std::move(back));
     BackButton->SetVisible(true);
+  }
+  if (choose_folder && !ChooseFolderButton)
+  {
+    auto button = std::make_unique<UGuiButton>(&Context->GetTheme(), "Choose save folder");
+    auto *alias = button.get();
+    Root->GetChildren().front()->AddChild(std::move(button));
+    ChooseFolderButton = alias;
+  }
+  if (ChooseFolderButton)
+  {
+    ChooseFolderButton->SetVisible(bool(choose_folder));
+    ChooseFolderButton->SetOnClick(std::move(choose_folder));
   }
   LayoutCentered();
 }

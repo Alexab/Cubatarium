@@ -266,12 +266,32 @@ nlohmann::json CheckWorldProgressRequests(cutum::UApplication &app)
   slots[0]->AddChild(std::make_unique<UGuiWidget>());
   Require(!observe().bindings_match, "unexpected nested widget prevents complete subtree census");
   Probe::DetachProgress(app);
+  WorldProgressScreenStorage folder_choice;
+  {
+    observation::Scope scope;
+    Probe::ShowProgress(app);
+    active_screen().SetFailureActions(ApplicationScheduleRetrySaveAction{&app},
+        ApplicationScheduleShowMenuAction{&app}, ApplicationScheduleChooseSaveFolderAction{&app});
+    folder_choice = observe();
+    Require(folder_choice.supported && folder_choice.widgets == 9 &&
+                folder_choice.callback_present[2] && folder_choice.requested == observation::State.live,
+            "save-folder choice adds one button and accounts for its live storage");
+    auto &button = static_cast<UGuiButton &>(
+        *active_screen().GetRoot()->GetChildren().front()->GetChildren()[6]);
+    Require(button.Activate() && app.InspectOperationStorage(phase, true).actions[0].kind ==
+                                     ApplicationActionKind::ChooseSaveFolder,
+            "save-folder choice schedules one typed action");
+    Probe::Clear(app);
+    Probe::DetachProgress(app);
+    Require(!observation::State.live, "save-folder controls retire with the screen");
+  }
   context.Shutdown();
   return {{"status", "PASS"}, {"built", WorldProgressStorageJson(built)},
           {"working", WorldProgressStorageJson(working)}, {"failure", WorldProgressStorageJson(error)},
           {"recovered", WorldProgressStorageJson(recovered)}, {"build_peak", build_peak}, {"peak", peak},
           {"build_refusal_prefixes", build_attempts}, {"opaque_and_tree_controls", true},
-          {"scheduled_actions", true}, {"retired", true}};
+          {"scheduled_actions", true}, {"save_folder_choice", WorldProgressStorageJson(folder_choice)},
+          {"retired", true}};
 }
 }
 static nlohmann::json CheckDeathScreenRequests(cutum::UApplication &app)

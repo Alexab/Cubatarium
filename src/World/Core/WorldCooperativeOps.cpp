@@ -1714,6 +1714,13 @@ try
       Save.LightFlagsRevision = world.Persistence->WriteSessionLightFlags(FolderPath);
     if (!StagedSaveSource.empty())
     {
+      const auto folder = std::filesystem::path(FolderPath);
+      if (!ValidOwnershipBundle(ReadOwnershipJson(folder / "ownership_snapshot.json")) ||
+          ReadOwnershipJson(folder / "world_data.json").at("world_name") != world.GetWorldName())
+      {
+        FailSave(world, sink, "The relocated world metadata could not be verified.");
+        break;
+      }
       CurrentPhase = Phase::Done;
       Active = false;
       Report(sink, "save_staged", -1.f, "Checking the relocated world...");
@@ -3388,7 +3395,7 @@ void UWorldCooperativeSession::HandlePhaseSaveChunks(UWorld &world,
       const bool written = complete && world.GetChunkStorage().SaveTerrainColumn(
           coord, world.BlockWorld, FolderPath, *world.BlockRegistry,
           world.ProceduralTemplate.MaxHeight, world.ProceduralTemplate.MinHeight,
-          &SaveFailureCode);
+          &SaveFailureCode, !StagedSaveSource.empty());
       if (!written)
       {
         --Save.SaveChunkIndex;
@@ -3406,7 +3413,7 @@ void UWorldCooperativeSession::HandlePhaseSaveChunks(UWorld &world,
       {
         if (!world.GetChunkStorage().SaveChunk(coord, *chunk, FolderPath,
                                                *world.BlockRegistry,
-                                               &SaveFailureCode))
+                                               &SaveFailureCode, !StagedSaveSource.empty()))
         {
           --Save.SaveChunkIndex;
           FailSave(world, sink,

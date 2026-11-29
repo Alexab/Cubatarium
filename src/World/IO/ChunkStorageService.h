@@ -71,7 +71,7 @@ public:
 
   bool SaveChunk(glm::ivec3 chunkCoord, const UChunk &chunk,
                  const std::string &worldFolder, UBlockRegistry &registry,
-                 std::error_code *failure = nullptr);
+                 std::error_code *failure = nullptr, bool verify_staged = false);
   int LoadChunk(glm::ivec3 chunkCoord, UBlockWorld &world,
                 const std::string &worldFolder, UBlockRegistry &registry);
 
@@ -111,7 +111,7 @@ public:
                          const std::string &worldFolder,
                          UBlockRegistry &registry, int maxWorldY,
                          int minWorldY = 0,
-                         std::error_code *failure = nullptr);
+                         std::error_code *failure = nullptr, bool verify_staged = false);
   static std::string ColumnLightFilePath(const std::string &worldFolder,
                                          glm::ivec3 column);
   std::shared_ptr<const PersistedColumnLight>
@@ -120,7 +120,7 @@ public:
   bool WriteColumnLight(const std::string &worldFolder, glm::ivec3 column,
                         const PersistedColumnLight &receipts,
                         std::error_code *failure = nullptr,
-                        const IoCodecProbe *probe = nullptr) const;
+                        const IoCodecProbe *probe = nullptr, bool verify_staged = false) const;
   std::shared_ptr<const PersistedColumnLight>
   ReadColumnLight(const std::string &worldFolder, glm::ivec3 column,
                   const IoCodecProbe *probe = nullptr) const;

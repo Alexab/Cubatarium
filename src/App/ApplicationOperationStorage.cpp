@@ -25,15 +25,17 @@ template<class Capture> bool CaptureAction(ApplicationActionStorage &out,const s
 }
 ApplicationActionLayout GetApplicationActionLayout() noexcept {
   ApplicationActionLayout out;const std::function<void()> empty;
-  out.captures={sizeof(ApplicationReturnMenuAction),sizeof(ApplicationShowMenuAction),sizeof(ApplicationRetrySaveAction),sizeof(ApplicationShutdownCompleteAction),sizeof(CreateWorldMenuAction),sizeof(LoadWorldMenuAction)};
-  out.implementations={KnownCallbackRequestBytes<ApplicationReturnMenuAction>(empty),KnownCallbackRequestBytes<ApplicationShowMenuAction>(empty),KnownCallbackRequestBytes<ApplicationRetrySaveAction>(empty),KnownCallbackRequestBytes<ApplicationShutdownCompleteAction>(empty),KnownCallbackRequestBytes<CreateWorldMenuAction>(empty),KnownCallbackRequestBytes<LoadWorldMenuAction>(empty)};
+  out.captures={sizeof(ApplicationReturnMenuAction),sizeof(ApplicationShowMenuAction),sizeof(ApplicationRetrySaveAction),sizeof(ApplicationShutdownCompleteAction),sizeof(CreateWorldMenuAction),sizeof(LoadWorldMenuAction),sizeof(ApplicationChooseSaveFolderAction)};
+  out.implementations={KnownCallbackRequestBytes<ApplicationReturnMenuAction>(empty),KnownCallbackRequestBytes<ApplicationShowMenuAction>(empty),KnownCallbackRequestBytes<ApplicationRetrySaveAction>(empty),KnownCallbackRequestBytes<ApplicationShutdownCompleteAction>(empty),KnownCallbackRequestBytes<CreateWorldMenuAction>(empty),KnownCallbackRequestBytes<LoadWorldMenuAction>(empty),KnownCallbackRequestBytes<ApplicationChooseSaveFolderAction>(empty)};
   out.function_inline=sizeof(empty);out.runner_inline=sizeof(UWorldOperationRunner);out.request_inline=sizeof(WorldRunnerRequest);out.supported=RootOwnerRepresentationSupported;return out;
 }
 ApplicationActionStorage InspectApplicationAction(const std::function<void()> &fn,const UApplication *application,const UNewWorldScreen *create_screen,const ULoadWorldScreen *load_screen,bool known) noexcept {
   ApplicationActionStorage out;out.callback.cell=reinterpret_cast<uintptr_t>(&fn);out.callback.present=bool(fn);out.callback.supported=known && RootOwnerRepresentationSupported;
   if(!fn){out.kind=ApplicationActionKind::Empty;return out;}if(!out.callback.supported)return out;
   if(CaptureAction<ApplicationReturnMenuAction>(out,fn,application,ApplicationActionKind::ReturnMenu) || CaptureAction<ApplicationShowMenuAction>(out,fn,application,ApplicationActionKind::ShowMenu) ||
-    CaptureAction<ApplicationRetrySaveAction>(out,fn,application,ApplicationActionKind::RetrySave) || CaptureAction<ApplicationShutdownCompleteAction>(out,fn,application,ApplicationActionKind::ShutdownComplete))return out;
+    CaptureAction<ApplicationRetrySaveAction>(out,fn,application,ApplicationActionKind::RetrySave) ||
+    CaptureAction<ApplicationShutdownCompleteAction>(out,fn,application,ApplicationActionKind::ShutdownComplete) ||
+    CaptureAction<ApplicationChooseSaveFolderAction>(out,fn,application,ApplicationActionKind::ChooseSaveFolder))return out;
   NameStorageEnvelope e;e.supported=true;
   if(CaptureAction<CreateWorldMenuAction>(out,fn,create_screen,ApplicationActionKind::CreateWorld)){
     if(!out.callback.supported)return out;

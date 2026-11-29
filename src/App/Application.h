@@ -34,6 +34,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -86,6 +87,8 @@ class UApplication : public IUGuiMenuHost
   friend struct ApplicationShowMenuAction;
   friend struct ApplicationScheduleRetrySaveAction;
   friend struct ApplicationScheduleShowMenuAction;
+  friend struct ApplicationChooseSaveFolderAction;
+  friend struct ApplicationScheduleChooseSaveFolderAction;
   friend struct ApplicationShutdownCompleteAction;
   friend struct ApplicationOperationSourceProbe;
   friend class UDeathScreen;
@@ -265,6 +268,8 @@ public:
 
 private:
   void ShowWorldProgressScreen();
+  void InstallSaveRecoveryActions();
+  void ChooseSaveFolder();
   void ShowMainMenu();
   void SaveActiveWorldIfNeeded();
   void ScheduleDeferredMenuAction(std::function<void()> Action);
@@ -304,6 +309,7 @@ private:
   void NotifyAllScreensMetricsChanged(const GuiMetrics &metrics);
 
   UScreenNavigator ScreenNav;
+  const std::optional<std::filesystem::path> *SaveFolderProbeChoice{nullptr};
   UInputRouter InputRouter;
 
   std::shared_ptr<UCore> Core;

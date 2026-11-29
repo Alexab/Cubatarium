@@ -4,8 +4,8 @@
 #include "Core/Memory/NameStorageSource.h"
 namespace cutum {
 class UApplication;class UNewWorldScreen;class ULoadWorldScreen;
-enum class ApplicationActionKind:size_t {Empty,ReturnMenu,ShowMenu,RetrySave,ShutdownComplete,CreateWorld,LoadWorld,Unknown};
-struct ApplicationActionLayout {std::array<size_t,6> captures{},implementations{};size_t function_inline{},runner_inline{},request_inline{};bool supported{};};
+enum class ApplicationActionKind:size_t {Empty,ReturnMenu,ShowMenu,RetrySave,ShutdownComplete,CreateWorld,LoadWorld,Unknown,ChooseSaveFolder};
+struct ApplicationActionLayout {std::array<size_t,7> captures{},implementations{};size_t function_inline{},runner_inline{},request_inline{};bool supported{};};
 ApplicationActionLayout GetApplicationActionLayout() noexcept;
 struct ApplicationActionStorage {
   CallbackStorageSnapshot callback;ApplicationActionKind kind{ApplicationActionKind::Unknown};

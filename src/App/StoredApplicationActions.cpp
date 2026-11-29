@@ -16,6 +16,14 @@ void ApplicationScheduleShowMenuAction::operator()() const
 {
   owner->ScheduleDeferredMenuAction(ApplicationShowMenuAction{owner});
 }
+void ApplicationChooseSaveFolderAction::operator()() const
+{
+  owner->ChooseSaveFolder();
+}
+void ApplicationScheduleChooseSaveFolderAction::operator()() const
+{
+  owner->ScheduleDeferredMenuAction(ApplicationChooseSaveFolderAction{owner});
+}
 void ApplicationShutdownCompleteAction::operator()()const {
   if(owner->GameSession)owner->GameSession->SaveCommandHistory();
   if(owner->Core)owner->Core->SaveConfigFile();
