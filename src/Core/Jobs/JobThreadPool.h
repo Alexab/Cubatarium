@@ -374,6 +374,14 @@ public:
   template<class Prepare>
   std::vector<T> DrainUpTo(std::size_t maxCount, Prepare &&prepare)
   {
+    return DrainUpTo(maxCount, std::forward<Prepare>(prepare), [](auto &&...) {});
+  }
+
+  // Observe the entire original ring before preparation allocates. Both
+  // callbacks run under this queue's lock and may not reenter the queue.
+  template<class Prepare, class Observe>
+  std::vector<T> DrainUpTo(std::size_t maxCount, Prepare &&prepare, Observe &&observe)
+  {
     std::lock_guard<std::mutex> lock(Mutex);
     if (maxCount == 0 || Count == 0)
     {
@@ -381,10 +389,12 @@ public:
     }
     static_assert(std::is_nothrow_move_assignable_v<T>);
     const std::size_t take = std::min(maxCount, Count);
-    std::vector<T> drained(take);
     const auto item_at = [this](std::size_t offset) -> T &
     { return Items[(Head + offset) % Items.size()]; };
-    prepare(take, [&](std::size_t offset) -> const T & { return item_at(offset); });
+    const auto read_at = [&](std::size_t offset) -> const T & { return item_at(offset); };
+    observe(take, Items.capacity(), Items.size(), Count, read_at);
+    std::vector<T> drained(take);
+    prepare(take, read_at);
     for (std::size_t i = 0; i < take; ++i)
       drained[i] = std::move(item_at(i));
     Head = (Head + take) % Items.size();

@@ -7053,15 +7053,30 @@ static void TestMeshDrainRetryTableGrowth(
   });
   Expect(index == batch_size, "retry fixture captured exact ready job identities");
   MeshBuilderAdmissionTestAccess::AdvanceDeliveryEpoch(builder);
+  catalog_queue_test::Gate gate;
+  MeshBuilderAdmissionTestAccess::BlockWorker(builder, gate);
+  gate.Wait();
+  const auto pending_coord = coord(batch_size);
+  world.SetBlock(pending_coord * CHUNK_SIZE + glm::ivec3(8), kStone);
+  Expect(builder.Enqueue(ChunkMeshSnapshot::Capture(world, pending_coord, 1233,
+             nullptr, nullptr, MeshLightInputs::PhysicalField), registry, true),
+         "a current task stays queued while the old prefix is prepared");
+  const auto pending = builder.GetRetryStorageSnapshot();
+  const auto task = builder.InspectTaskStorage();
+  Expect(pending.in_flight_count == batch_size + 1 && task.live_allocations == 1 &&
+             task.live_bytes > 0,
+         "the delivery checkpoint shares the builder with one pending task allocation");
 
   size_t refusals = 0;
   bool drained = false;
   for (; refusals < 160; ++refusals)
   {
     observation::Counts storage;
+    UAsyncMeshBuilder::DrainPreparationStorage preparation;
     {
       observation::Scope measure(refusals);
-      Expect(builder.DrainCompleted(batch_size).empty(), "all ready results are from the old epoch");
+      Expect(builder.DrainCompleted(batch_size, &preparation).empty(),
+             "all ready results are from the old epoch");
       storage = observation::Snapshot();
     }
     if (storage.refusals == 0)
@@ -7069,6 +7084,17 @@ static void TestMeshDrainRetryTableGrowth(
       drained = true;
       const auto buckets = MeshBuilderAdmissionTestAccess::DiscardedBucketCount(builder);
       const auto retained = builder.GetRetryStorageSnapshot().discarded.live_bytes;
+      Expect(preparation.prepared && preparation.take == batch_size && preparation.stale == batch_size &&
+                 preparation.staged == batch_size && preparation.slot_capacity == 48 &&
+                 preparation.ready == batch_size && preparation.inactive == 16 &&
+                 preparation.first_job == job_ids.front() && preparation.last_job == job_ids.back() &&
+                 preparation.retry_entries == earlier_retries &&
+                 preparation.retry_buckets_before == initial_buckets &&
+                 preparation.retry_buckets_after == buckets &&
+                 preparation.retry_table_bytes == before.discarded.live_bytes &&
+                 preparation.job_table_bytes == pending.jobs.live_bytes &&
+                 preparation.mesh_task_bytes == task.live_bytes,
+             "drain census retains the original ready, retry and concurrent pending owners");
       std::cout << "mesh_drain_retry_growth earlier_retries=" << earlier_retries
                 << " staged=" << batch_size << " buckets_before=" << initial_buckets
                 << " buckets_after=" << buckets << " refusals=" << refusals
@@ -7085,25 +7111,50 @@ static void TestMeshDrainRetryTableGrowth(
                    storage.live == staged_node_requests + receiver_array_request + refreshed_cross_requests &&
                    retained == before.discarded.live_bytes + staged_node_requests + (1024 - 512) * 16,
                "32 stale results and the receiving rehash fit the pinned source envelope");
+        const auto retained_named = preparation.ring_slots.requested + preparation.ready_backing.requested +
+            preparation.inactive_backing.requested + preparation.job_table_bytes +
+            preparation.retry_table_bytes + preparation.mesh_task_bytes + preparation.task_allocator.requested;
+        Expect(preparation.ring_slots.requested == 48 * sizeof(MeshBuildResult) + 39 &&
+                   preparation.ready_backing.requested > batch_size * 176 &&
+                   preparation.inactive_backing.requested == 16 * 176,
+               "drain census prices both original ready and inactive constructed slots");
+        std::cout << "mesh_drain_preparation_join retained_bytes=" << retained_named
+                  << " ready_backing=" << preparation.ready_backing.requested
+                  << " inactive_backing=" << preparation.inactive_backing.requested
+                  << " ring_slots=" << preparation.ring_slots.requested
+                  << " prior_retries=" << preparation.retry_table_bytes
+                  << " tracked_jobs=" << preparation.job_table_bytes
+                  << " task_bytes=" << preparation.mesh_task_bytes
+                  << " task_allocator=" << preparation.task_allocator.requested
+                  << " joined_observed=" << retained_named + storage.peak
+                  << " joined_upper=" << retained_named + 219695 << '\n';
       }
       break;
     }
     const auto after = builder.GetRetryStorageSnapshot();
-    Expect(storage.live == 0 && storage.blocks == 0 && after.completed_count == batch_size &&
-               after.in_flight_count == batch_size && after.discarded_count == earlier_retries &&
+    Expect(!preparation.prepared && storage.live == 0 && storage.blocks == 0 &&
+               after.completed_count == batch_size &&
+               after.in_flight_count == batch_size + 1 && after.discarded_count == earlier_retries &&
                after.discarded.live_bytes == before.discarded.live_bytes &&
                UPipelineAdmission::Get().ResultPendingBytes() == ready_credit &&
                builder.GetDiscardedLateCount() == 0,
            "refused delivery preserves the full ready prefix and the original retry table");
   }
   const auto after = builder.GetRetryStorageSnapshot();
-  Expect(drained && refusals > 0 && after.completed_count == 0 && after.in_flight_count == 0 &&
+  Expect(drained && refusals > 0 && after.completed_count == 0 && after.in_flight_count == 1 &&
              after.discarded_count == earlier_retries + batch_size &&
              builder.GetDiscardedLateEpochCount() == batch_size,
          "successful preparation merges each stale result into one retry");
   for (size_t n = 0; n < batch_size; ++n)
     Expect(builder.OwnsDiscardedRetry({coord(n), job_ids[n]}),
            "the merged retry retains every exact stale job identity");
+  gate.Release();
+  Expect(builder.WaitIdleFor(std::chrono::seconds(5)), "pending current task resumes after preparation");
+  {
+    const auto delivered = builder.DrainCompleted(1);
+    Expect(delivered.size() == 1 && delivered.front().sourceRevision == 1233,
+           "the sampled pending task returns its original current result");
+  }
   Expect(submit(0, 1232), "the merged retry admits current work on the real worker");
   const auto current = builder.DrainCompleted(1);
   Expect(current.size() == 1 && current.front().sourceRevision == 1232 &&

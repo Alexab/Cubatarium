@@ -26,6 +26,7 @@ namespace cutum
 class UBlockRegistry;
 class UChunkRenderDemandStore;
 class IUChunkMesher;
+class StlSourceStorage;
 struct BlockDefinitionCatalog;
 
 enum class MeshEnqueueResult : uint8_t
@@ -76,6 +77,10 @@ struct MeshBuildResult
   BoundaryOverlayState BoundaryOverlay{};
 };
 
+void AddMeshCpuBacking(StlSourceStorage &storage, const std::vector<GreedyMeshBatch> &batches,
+                      const std::unordered_map<BlockId, std::vector<CrossInstanceGpu>> &cross_centers) noexcept;
+void AddMeshResultBacking(StlSourceStorage &storage, const MeshBuildResult &result) noexcept;
+
 class UAsyncMeshBuilder
 {
 public:
@@ -115,7 +120,18 @@ public:
   [[nodiscard]] MeshEnqueueResult EnqueueDetailed(ChunkMeshSnapshot snapshot,
                                                   UBlockRegistry &registry,
                                                   bool force_cpu = false);
-  std::vector<MeshBuildResult> DrainCompleted(int maxPerFrame);
+  struct DrainPreparationStorage
+  {
+    NameStorageEnvelope ring_slots, ready_backing, inactive_backing, task_allocator;
+    size_t take{}, stale{}, staged{}, terminal_event_bytes{};
+    size_t slot_capacity{}, ready{}, inactive{};
+    size_t retry_entries{}, retry_buckets_before{}, retry_buckets_after{};
+    size_t job_table_bytes{}, retry_table_bytes{}, mesh_task_bytes{};
+    uint64_t first_job{}, last_job{};
+    bool prepared{};
+  };
+  std::vector<MeshBuildResult> DrainCompleted(int maxPerFrame,
+                                             DrainPreparationStorage *storage = nullptr);
   template<class Inspector> void InspectCompletedCatalogRoots(Inspector &out) const
   {Completed.InspectValues([&](const auto &result){out.MeshResult(result);});}
   template<class Capacity, class Visitor>

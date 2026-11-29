@@ -1636,6 +1636,11 @@ private:
   static constexpr size_t kSyncStorageSamplesPerGroup = 4;
   std::array<SynchronousGreedyStorageCheckpoint, 4 * kSyncStorageSamplesPerGroup> SyncStorageCheckpoints{};
   std::array<size_t, 4> SyncStorageSampleCounts{};
+  PublicationStorage InspectPublicationBacking() const;
+  void ObserveMeshDrainPreparation(
+      const UAsyncMeshBuilder::DrainPreparationStorage &storage, uint64_t frame) noexcept;
+  size_t MeshDrainStorageSamples_{};
+  uint64_t NextMeshDrainSampleFrame_{};
   void ObserveGpuBatchReadbackStorage(const MeshBuildResult &result, size_t old_output_capacity) noexcept;
   std::array<size_t, 2> GpuBatchStorageSampleCounts{};
   struct MeshDeliveryStorage

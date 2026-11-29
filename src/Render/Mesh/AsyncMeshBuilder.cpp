@@ -91,6 +91,29 @@ void AddHashInsertStorageUpper(StlSourceStorage &out, size_t entries)
 #endif
 } // namespace
 
+void AddMeshCpuBacking(StlSourceStorage &storage, const std::vector<GreedyMeshBatch> &batches,
+                      const std::unordered_map<BlockId, std::vector<CrossInstanceGpu>> &cross_centers) noexcept
+{
+  storage.VectorBacking(batches);
+  for (const auto &batch : batches)
+  {
+    storage.VectorBacking(batch.vertices);
+    storage.VectorBacking(batch.indices);
+  }
+  storage.Hash(cross_centers);
+  for (const auto &cross : cross_centers)
+    storage.VectorBacking(cross.second);
+}
+
+void AddMeshResultBacking(StlSourceStorage &storage, const MeshBuildResult &result) noexcept
+{
+  AddMeshCpuBacking(storage, result.batches, result.crossCenters);
+  if (result.PendingSnapshot)
+    storage.Add(sizeof(ChunkMeshSnapshot));
+  if (result.ResultCredit)
+    storage.Add(sizeof(UPipelineCreditGuard));
+}
+
 NameStorageEnvelope UAsyncMeshBuilder::StockCpuGeometryWorkingStorageUpper() noexcept
 {
   StlSourceStorage storage;
@@ -465,8 +488,11 @@ void UAsyncMeshBuilder::SetCompletedCapacity(std::size_t cap)
         span, JobStage::Retired, JobTerminalReason::CompletedQueueCapacityReduced);
 }
 
-std::vector<MeshBuildResult> UAsyncMeshBuilder::DrainCompleted(int maxPerFrame)
+std::vector<MeshBuildResult> UAsyncMeshBuilder::DrainCompleted(
+    int maxPerFrame, DrainPreparationStorage *storage)
 {
+  if (storage)
+    *storage = {};
   if (maxPerFrame <= 0)
     return {};
 
@@ -511,10 +537,45 @@ std::vector<MeshBuildResult> UAsyncMeshBuilder::DrainCompleted(int maxPerFrame)
             }
             if (staged)
             {
+              if (storage)
+                storage->staged = staged->size();
               DiscardedRetries.reserve(DiscardedRetries.size() + staged->size());
               DiscardedRetries.merge(*staged);
             }
+            if (storage)
+            {
+              storage->stale = terminal_events.size();
+              storage->retry_buckets_after = DiscardedRetries.bucket_count();
+            }
+          },
+          [&](size_t take, size_t capacity, size_t constructed, size_t ready_count,
+              const auto &read_at) noexcept {
+            if (!storage)
+              return;
+            StlSourceStorage slots, ready, inactive, task_allocator;
+            slots.Buffer(capacity, sizeof(MeshBuildResult));
+            for (size_t i = 0; i < constructed; ++i)
+              AddMeshResultBacking(i < ready_count ? ready : inactive, read_at(i));
+            task_allocator.SharedObject<UConcurrentAllocationCountingResource>();
+            storage->ring_slots = slots.bytes;
+            storage->ready_backing = ready.bytes;
+            storage->inactive_backing = inactive.bytes;
+            storage->task_allocator = task_allocator.bytes;
+            storage->take = take;
+            storage->slot_capacity = capacity;
+            storage->ready = ready_count;
+            storage->inactive = constructed - ready_count;
+            storage->terminal_event_bytes = sizeof(TerminalEvent);
+            storage->retry_entries = DiscardedRetries.size();
+            storage->retry_buckets_before = DiscardedRetries.bucket_count();
+            storage->job_table_bytes = JobMemory.GetSnapshot().live_bytes;
+            storage->retry_table_bytes = DiscardedMemory.GetSnapshot().live_bytes;
+            storage->mesh_task_bytes = TaskMemory->GetSnapshot().live_bytes;
+            storage->first_job = read_at(0).jobId;
+            storage->last_job = read_at(take - 1).jobId;
           });
+      if (storage)
+        storage->prepared = !drained.empty();
     }
     catch (const std::bad_alloc &)
     {
