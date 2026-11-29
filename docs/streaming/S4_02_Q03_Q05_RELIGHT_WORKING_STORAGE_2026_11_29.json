@@ -434,5 +434,51 @@
     "Join active mesh captures and snapshot ownership with the retained mesh/cache scopes. Cover executing I/O and remaining asynchronous/synchronous/GPU transients.",
     "Compose later generation working stages and relight solver scratch with their prior phase bounds and named native observations by source identity.",
     "Complete E11/E12 driver and whole process memory and the original full S0–S6 native, backend, performance and visual acceptance."
-  ]
+  ],
+  "release_gpu_backend_checks": {
+    "status": "PASS",
+    "scope": "Focused Desktop GPU and OpenGL 3.3 driver paths, exact snapshot outputs, fallback controls and requested host/device retirement.",
+    "tests": {
+      "gpu_relight_snapshot_driver_test": {
+        "transport": {
+          "cells": 65536,
+          "host_peak": 524366,
+          "gpu_buffer_bytes": 1048576,
+          "after_release": 0
+        },
+        "compute": {
+          "cells": 98304,
+          "capture": 343955,
+          "compute_peak": 1245379,
+          "result": 45029,
+          "retired": 0
+        }
+      },
+      "gpu_relight_snapshot_gl33_driver_test": {
+        "transport": {
+          "cells": 65536,
+          "host_peak": 525614,
+          "gpu_buffer_bytes": 1048576,
+          "after_release": 0
+        },
+        "compute": {
+          "cells": 98304,
+          "capture": 343955,
+          "compute_peak": 1246627,
+          "result": 45029,
+          "retired": 0
+        }
+      }
+    },
+    "logs": [
+      {
+        "path": "build/desktop-msvc/s4-relight-working-storage/relight-backend-ctest.log",
+        "sha256": "d6766e83d915593506323adf6f47f4e59f01ddc8d1cf37e7c46f0536c78c9601"
+      },
+      {
+        "path": "build/desktop-msvc/s4-relight-working-storage/relight-backend-build.log",
+        "sha256": "725c03c5d1eab212013f03860dac93963eb126d81c274f55803c4e5891377f80"
+      }
+    ]
+  }
 }
