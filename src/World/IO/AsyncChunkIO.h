@@ -86,6 +86,16 @@ struct AsyncLoadReadProbeGate
 
 enum class AsyncSaveOperation : uint8_t { TerrainSlice, LightReceipts, SliceRange, FullColumn };
 
+constexpr AsyncIoJobKind TerrainSaveJobKind(AsyncSaveOperation operation) noexcept
+{
+  switch (operation)
+  {
+  case AsyncSaveOperation::TerrainSlice: return AsyncIoJobKind::Save;
+  case AsyncSaveOperation::LightReceipts: return AsyncIoJobKind::Receipts;
+  default: return AsyncIoJobKind::Cleanup;
+  }
+}
+
 inline const char *AsyncSaveOperationName(AsyncSaveOperation operation) noexcept
 {
   switch (operation)
@@ -142,7 +152,7 @@ private:
     bool consumed{};
   };
   static constexpr size_t kTerrainStorageSamplesPerKind = 6;
-  static constexpr size_t kTerrainStorageKindSlots = static_cast<size_t>(AsyncIoJobKind::Flags) + 1;
+  static constexpr size_t kTerrainStorageKindSlots = static_cast<size_t>(AsyncIoJobKind::Count);
   mutable std::mutex TerrainStorageSampleMutex;
   mutable std::array<std::array<TerrainStorageCheckpoint, kTerrainStorageSamplesPerKind>, kTerrainStorageKindSlots>
       TerrainStorageSamples{};
@@ -151,7 +161,7 @@ private:
   void ObserveWorker(const Job &job, AsyncIoJobKind kind, AsyncIoWorkerStage stage,
                      uint64_t key, const AsyncIoWorkerLocals &locals) const noexcept;
   template<class Job>
-  void ObserveTerrainStorage(const Job &job, AsyncIoJobKind kind,
+  void ObserveTerrainStorage(const Job &job, AsyncIoJobKind kind, AsyncIoWorkerStage stage,
                              uint64_t key, const AsyncIoWorkerLocals &locals) const;
   void NoteTerrainStorageConsumed(AsyncIoJobKind kind, uint64_t key, glm::ivec3 coord) const noexcept;
   void ObserveReturnedStorage(AsyncIoJobKind kind, const AsyncIoReturnedBatches &batches) const noexcept;
@@ -391,7 +401,7 @@ private:
   struct RemoveSlices;
   struct RemoveColumn;
   using StorageCleanupJob = std::function<bool(
-      UChunkStorageService &, const std::string &, std::string &)>;
+      UChunkStorageService &, const std::string &, std::string &, const IoCodecProbe *)>;
 
   std::shared_ptr<AsyncIoCredit> ReserveTerrainWrites(size_t count);
   std::shared_ptr<AsyncIoCredit> ReserveFlagSave();

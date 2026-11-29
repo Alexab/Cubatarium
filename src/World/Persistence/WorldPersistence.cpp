@@ -5308,8 +5308,8 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
           !pending_it->second.Consume(save))
         continue; // Late, duplicate or foreign ACK cannot complete this save.
 
-      if (save.success && !cleanup)
-        AsyncChunkIo->NoteTerrainStorageConsumed(AsyncIoJobKind::Save, save.saveBatchId, save.coord);
+      if (save.success)
+        AsyncChunkIo->NoteTerrainStorageConsumed(TerrainSaveJobKind(save.operation), save.saveBatchId, save.coord);
 
       if (pending_it->second.Complete())
       {

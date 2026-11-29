@@ -12,6 +12,7 @@ from engine_streaming_memory_phases import (
     verify_relight_working_samples,
     verify_terrain_io_returned_samples,
     verify_terrain_io_working_samples,
+    verify_terrain_index_samples,
 )
 
 
@@ -294,6 +295,49 @@ class TerrainIoWorkingStorageTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no consumed terrain light-flag writer"):
             verify_terrain_io_working_samples([flags], set(), flags=True)
 
+    def test_receipt_and_cleanup_require_distinct_codec_payloads(self):
+        read, _ = self.samples()
+        receipts = {**read, "schema": "terrain-io-metadata-working-storage.v1", "kind": "receipts",
+                    "input_bytes": 0, "decoded_bytes": 0, "receipt_count": 4, "cleanup_slice_count": 0,
+                    "codec_scratch_bytes": 29, "codec_output_bytes": 150, "operation": "column_light_receipts"}
+        cleanup = {**receipts, "kind": "cleanup", "receipt_count": 0, "cleanup_slice_count": 3,
+                   "codec_output_bytes": 0, "operation": "slice_range"}
+        consumed = {terrain_io_identity(row) for row in (receipts, cleanup)}
+        self.assertTrue(all(row["consumed_same_result"] for row in
+                            verify_terrain_io_working_samples([receipts, cleanup], consumed, metadata=True)))
+        for bad in ({**cleanup, "codec_output_bytes": 1}, {**cleanup, "operation": "full_column"}):
+            with self.assertRaisesRegex(ValueError, "missing its live terrain payload"):
+                verify_terrain_io_working_samples([receipts, bad], consumed, metadata=True)
+        with self.assertRaisesRegex(ValueError, "no consumed terrain receipts and cleanup delivery"):
+            verify_terrain_io_working_samples([receipts, cleanup], {terrain_io_identity(receipts)}, metadata=True)
+
+    def index(self):
+        read, _ = self.samples()
+        return {**read, "schema": "terrain-io-index-storage.v1", "kind": "index", "key": 1, "coord": [0, 0, 0],
+                "input_bytes": 0, "decoded_bytes": 0, "worker_local_bytes": 0, "worker_requested_bytes": 124,
+                "joined_requested_bytes": 472, "storage_owner": 41, "index_requested_bytes": 210,
+                "index_slice_requested_bytes": 65, "index_folders": 2, "index_initialized_folders": 2,
+                "index_columns": 10, "index_slices": 27, "selected_columns": 6, "selected_slices": 16,
+                "directory_peak_recorded": True, "historical_directory_heap_bytes": 64,
+                "historical_directory_stack_bytes": 80}
+
+    def test_retired_iterator_is_separate_from_initialized_index_and_worker(self):
+        index = self.index()
+        self.assertEqual(verify_terrain_index_samples([index], {11}), [index])
+        charged = {**index, "worker_local_bytes": 64, "worker_requested_bytes": 188, "joined_requested_bytes": 536}
+        with self.assertRaisesRegex(ValueError, "historical terrain index iterator charged"):
+            verify_terrain_index_samples([charged], {11})
+
+    def test_index_must_cover_the_selected_folder_in_this_owner(self):
+        with self.assertRaisesRegex(ValueError, "invalid published terrain index identity"):
+            verify_terrain_index_samples([self.index()], {12})
+        for key, value, reason in (("selected_slices", 30, "selected populated folder"),
+                                   ("selected_columns", 0, "selected populated folder"),
+                                   ("directory_peak_recorded", False, "historical terrain index iterator")):
+            with self.subTest(counter=key):
+                with self.assertRaisesRegex(ValueError, reason):
+                    verify_terrain_index_samples([{**self.index(), key: value}], {11})
+
 
 class TerrainIoReturnedStorageTest(unittest.TestCase):
     def row(self, kind, key, returned, slots, credit_aliases=0):
@@ -340,6 +384,17 @@ class TerrainIoReturnedStorageTest(unittest.TestCase):
         rows[1]["transferred"][0]["key"] += 1
         with self.assertRaisesRegex(ValueError, "no consumed terrain I/O read, write and flags delivery"):
             verify_terrain_io_returned_samples(rows, consumed)
+
+    def test_mixed_save_cohort_preserves_the_kind_of_each_result(self):
+        rows, consumed = self.samples()
+        write = rows[1]
+        receipts = {**write["transferred"][0], "kind": "receipts"}
+        write["transferred"].append(receipts)
+        receipt_identity = terrain_io_identity({**receipts, "io_owner": write["io_owner"]})
+        self.assertEqual(verify_terrain_io_returned_samples(rows, consumed | {receipt_identity})[1]["accepted_transfers"], 2)
+        consumed.remove(terrain_io_identity({**write["transferred"][0], "io_owner": write["io_owner"]}))
+        with self.assertRaisesRegex(ValueError, "no consumed terrain I/O read, write and flags delivery"):
+            verify_terrain_io_returned_samples(rows, consumed | {receipt_identity})
 
 
 class GenerationWorkingStorageTest(unittest.TestCase):

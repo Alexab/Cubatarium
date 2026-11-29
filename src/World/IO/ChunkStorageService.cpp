@@ -685,8 +685,9 @@ void UChunkStorageService::PrepareHighestChunkSliceIndex(
     probe->sample(probe->context, directory_peak);
 }
 
-IoDiskIndexStorage UChunkStorageService::InspectDiskIndexStorage() const
+IoDiskIndexStorage UChunkStorageService::InspectDiskIndexStorage(const std::string *worldFolder) const
 {
+  const auto selected_key = worldFolder ? HighestChunkSliceIndexKey(*worldFolder) : std::string{};
   std::lock_guard<std::mutex> lock(HighestChunkSliceCacheMutex);
   IoDiskIndexStorage result;
   StlSourceStorage storage, slices;
@@ -700,6 +701,12 @@ IoDiskIndexStorage UChunkStorageService::InspectDiskIndexStorage() const
   table(HighestChunkSliceIndexByFolder);
   for (const auto &[path, index] : HighestChunkSliceIndexByFolder)
   {
+    const bool selected = worldFolder && path == selected_key;
+    if (selected)
+    {
+      result.selected_initialized = index.initialized;
+      result.selected_columns = index.slice_cys.size();
+    }
     storage.Text(path);
     result.initialized += index.initialized;
     result.heights += index.slice_cys.size();
@@ -711,6 +718,8 @@ IoDiskIndexStorage UChunkStorageService::InspectDiskIndexStorage() const
     for (const auto &entry : index.slice_cys)
     {
       result.slices += entry.second.size();
+      if (selected)
+        result.selected_slices += entry.second.size();
       result.slice_slots += entry.second.capacity();
       slices.Buffer(entry.second.capacity(), sizeof(int));
     }
@@ -724,7 +733,7 @@ IoDiskIndexStorage UChunkStorageService::InspectDiskIndexStorage() const
 
 bool UChunkStorageService::RemoveChunkSliceFromDisk(
     const std::string &worldFolder, glm::ivec3 chunkCoord,
-    std::string *outError) const
+    std::string *outError, const IoCodecProbe *probe) const
 {
   const glm::ivec3 ground(chunkCoord.x, 0, chunkCoord.z);
   const std::string cache_key = HighestChunkSliceIndexKey(worldFolder);
@@ -758,8 +767,19 @@ bool UChunkStorageService::RemoveChunkSliceFromDisk(
        {ChunkDiskFormat::Binary, ChunkDiskFormat::Json})
   {
     const std::string filePath = ChunkFilePath(worldFolder, chunkCoord, format);
+    const std::filesystem::path path(filePath);
+    if (probe)
+    {
+      StlSourceStorage paths;
+      paths.Text(cache_key);
+      paths.Text(filePath);
+      paths.Text(path.native());
+      paths.Text(first_error);
+      probe->sample(probe->context, {IoCodecKind::SliceCleanup, paths.bytes.requested,
+                                    0, 0, 0, paths.bytes.supported});
+    }
     std::error_code ec;
-    std::filesystem::remove(filePath, ec);
+    std::filesystem::remove(path, ec);
     if (ec)
     {
       success = false;
@@ -779,7 +799,7 @@ bool UChunkStorageService::RemoveChunkSliceFromDisk(
 
 bool UChunkStorageService::RemoveTerrainColumnFromDisk(
     const std::string &worldFolder, glm::ivec3 groundCoord,
-    int maxWorldY, std::string *outError, int minWorldY) const
+    int maxWorldY, std::string *outError, int minWorldY, const IoCodecProbe *probe) const
 {
   if (groundCoord.y != 0)
   {
@@ -798,7 +818,7 @@ bool UChunkStorageService::RemoveTerrainColumnFromDisk(
     std::string remove_error;
     if (!RemoveChunkSliceFromDisk(
             worldFolder, glm::ivec3(groundCoord.x, cy, groundCoord.z),
-            &remove_error))
+            &remove_error, probe))
     {
       success = false;
       if (first_error.empty())

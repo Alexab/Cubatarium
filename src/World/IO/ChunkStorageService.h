@@ -93,15 +93,17 @@ public:
   // Limits stale backing only. A compatible column with more live slices
   // remains readable; deleting from it retires its folder cache instead.
   static constexpr size_t kMaxDirtyDiskSliceSlots = kMaxDirtyDiskColumns * 64;
-  IoDiskIndexStorage InspectDiskIndexStorage() const;
+  IoDiskIndexStorage InspectDiskIndexStorage(const std::string *worldFolder = nullptr) const;
   bool RemoveChunkSliceFromDisk(const std::string &worldFolder,
                                 glm::ivec3 chunkCoord,
-                                std::string *outError = nullptr) const;
+                                std::string *outError = nullptr,
+                                const IoCodecProbe *probe = nullptr) const;
   /// Delete all Y-slices for a ground column (stale/incomplete purge).
   bool RemoveTerrainColumnFromDisk(const std::string &worldFolder,
                                    glm::ivec3 groundCoord, int maxWorldY,
                                    std::string *outError = nullptr,
-                                   int minWorldY = 0) const;
+                                   int minWorldY = 0,
+                                   const IoCodecProbe *probe = nullptr) const;
 
   /// Refuse unknown slices before any metadata/terrain write; false also
   /// reports a filesystem write failure. Existing disk height is mandatory.

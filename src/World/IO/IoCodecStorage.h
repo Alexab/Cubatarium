@@ -7,7 +7,7 @@ namespace cutum
 enum class IoCodecKind
 {
   BinaryWrite, BinaryRead, JsonWrite, JsonRead, ReceiptEncode, ReceiptWrite, ReceiptRead, FlagsWrite,
-  ReceiptValidation, ReceiptChecksum, DiskDirectoryEntry, Count
+  ReceiptValidation, ReceiptChecksum, DiskDirectoryEntry, SliceCleanup, Count
 };
 
 enum class IoCodecWindow { JsonParse, JsonDump, ReceiptValidate, ReceiptHash, Count };
@@ -52,6 +52,8 @@ struct IoDiskIndexStorage
   size_t tables{}, nodes{}, bucket_slots{}, requested{};
   size_t slice_slots{}, slice_requested{};
   size_t dirty_slice_slots{};
+  size_t selected_columns{}, selected_slices{};
+  bool selected_initialized{};
   bool supported{};
 };
 } // namespace cutum

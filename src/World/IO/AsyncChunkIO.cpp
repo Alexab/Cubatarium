@@ -80,8 +80,16 @@ const char *TerrainIoStorageKindName(AsyncIoJobKind kind) noexcept
   case AsyncIoJobKind::Load: return "read";
   case AsyncIoJobKind::Save: return "write";
   case AsyncIoJobKind::Flags: return "flags";
+  case AsyncIoJobKind::Receipts: return "receipts";
+  case AsyncIoJobKind::Cleanup: return "cleanup";
+  case AsyncIoJobKind::Warmup: return "index";
   default: return "";
   }
+}
+
+bool IsTerrainMetadataStorageKind(AsyncIoJobKind kind) noexcept
+{
+  return kind == AsyncIoJobKind::Receipts || kind == AsyncIoJobKind::Cleanup;
 }
 
 bool IsStreamingDetailTraceEnabled()
@@ -157,6 +165,7 @@ struct AsyncIoWorkerLocals
   const IoCodecStorage *codec{};
   const IoDiskIndexStorage *disk_index{};
   size_t flag_columns{};
+  size_t receipt_count{};
 
   AsyncIoWorkerLocals() = default;
   explicit AsyncIoWorkerLocals(const AsyncChunkLoadResult &value) : load(&value) {}
@@ -401,11 +410,15 @@ struct UAsyncChunkIO::IndexWarmupJob
 void UAsyncChunkIO::IndexWarmupJob::operator()() const
 {
   owner->ObserveWorker(*this, AsyncIoJobKind::Warmup, AsyncIoWorkerStage::Entered, 0, {});
+  const bool fixture = owner->WorkerProbe && owner->WorkerProbe->phase.IsOpen();
+  const bool trace = IsTerrainIoStorageTraceEnabled();
+  IoCodecStorage directory_peak;
   try
   {
-    WithCodecProbe(owner->WorkerProbe && owner->WorkerProbe->phase.IsOpen(),
+    WithCodecProbe(fixture || trace,
         [&](const IoCodecProbe *probe) { storage.PrepareHighestChunkSliceIndex(worldFolder, probe); },
         [&](const IoCodecStorage &codec) noexcept {
+          directory_peak = codec;
           AsyncIoWorkerLocals locals;
           locals.codec = &codec;
           owner->ObserveWorker(*this, AsyncIoJobKind::Warmup, AsyncIoWorkerStage::Codec, 0, locals);
@@ -417,12 +430,21 @@ void UAsyncChunkIO::IndexWarmupJob::operator()() const
     CubatariumLogInfo("WorldColumnSource", error.what());
     return;
   }
-  if (!owner->WorkerProbe || !owner->WorkerProbe->phase.IsOpen())
+  if (!fixture && !trace)
     return;
-  AsyncIoWorkerLocals locals;
-  const auto index = storage.InspectDiskIndexStorage();
-  locals.disk_index = &index;
-  owner->ObserveWorker(*this, AsyncIoJobKind::Warmup, AsyncIoWorkerStage::Finished, 0, locals);
+  try
+  {
+    AsyncIoWorkerLocals locals;
+    const auto index = storage.InspectDiskIndexStorage(&worldFolder);
+    locals.disk_index = &index;
+    if (!fixture && directory_peak.kind == IoCodecKind::DiskDirectoryEntry)
+      locals.codec = &directory_peak;
+    owner->ObserveWorker(*this, AsyncIoJobKind::Warmup, AsyncIoWorkerStage::Finished, 0, locals);
+  }
+  catch (const std::exception &)
+  {
+    // Inspecting the already prepared index is optional.
+  }
 }
 
 bool UAsyncChunkIO::RequestDiskIndexWarmup(
@@ -708,12 +730,14 @@ void UAsyncChunkIO::SaveReceiptsJob::operator()()
   try
   {
     UChunkStorageService worker_storage(settings);
-    done.success = receipts && WithCodecProbe(owner->WorkerProbe && owner->WorkerProbe->phase.IsOpen(),
+    done.success = receipts && WithCodecProbe(
+        (owner->WorkerProbe && owner->WorkerProbe->phase.IsOpen()) || IsTerrainIoStorageTraceEnabled(),
         [&](const IoCodecProbe *probe) {
           return worker_storage.WriteColumnLight(done.worldFolder, column, *receipts, nullptr, probe);
         }, [&](const IoCodecStorage &codec) noexcept {
           AsyncIoWorkerLocals locals(done);
           locals.codec = &codec;
+          locals.receipt_count = receipts->size();
           owner->ObserveWorker(*this, AsyncIoJobKind::Receipts, AsyncIoWorkerStage::Codec,
                                saveBatchId, locals);
         });
@@ -942,19 +966,19 @@ struct UAsyncChunkIO::RemoveSlices
 
   bool operator()(UChunkStorageService &worker_storage,
                                      const std::string &folder,
-                                     std::string &error) const;
+                                     std::string &error, const IoCodecProbe *probe) const;
 };
 
 bool UAsyncChunkIO::RemoveSlices::operator()(UChunkStorageService &worker_storage,
                                      const std::string &folder,
-                                     std::string &error) const
+                                     std::string &error, const IoCodecProbe *probe) const
 {
   bool success = true;
   for (int64_t cy = firstCy; cy <= lastCy; ++cy)
   {
     if (!worker_storage.RemoveChunkSliceFromDisk(
             folder, glm::ivec3(groundCoord.x, static_cast<int>(cy), groundCoord.z),
-            error.empty() ? &error : nullptr))
+            error.empty() ? &error : nullptr, probe))
       success = false;
   }
   return success;
@@ -967,14 +991,16 @@ struct UAsyncChunkIO::RemoveColumn
   const int minWorldY;
 
   bool operator()(UChunkStorageService &worker_storage,
-                               const std::string &folder, std::string &error) const;
+                               const std::string &folder, std::string &error,
+                               const IoCodecProbe *probe) const;
 };
 
 bool UAsyncChunkIO::RemoveColumn::operator()(UChunkStorageService &worker_storage,
-                               const std::string &folder, std::string &error) const
+                               const std::string &folder, std::string &error,
+                               const IoCodecProbe *probe) const
 {
   return worker_storage.RemoveTerrainColumnFromDisk(
-      folder, groundCoord, maxWorldY, &error, minWorldY);
+      folder, groundCoord, maxWorldY, &error, minWorldY, probe);
 }
 
 struct UAsyncChunkIO::CleanupJob
@@ -1007,7 +1033,18 @@ void UAsyncChunkIO::CleanupJob::operator()()
   const auto started = std::chrono::steady_clock::now();
   try
   {
-    done.success = cleanup(storage, done.worldFolder, done.error);
+    bool observed = false;
+    done.success = WithCodecProbe(
+        (owner->WorkerProbe && owner->WorkerProbe->phase.IsOpen()) || IsTerrainIoStorageTraceEnabled(),
+        [&](const IoCodecProbe *probe) { return cleanup(storage, done.worldFolder, done.error, probe); },
+        [&](const IoCodecStorage &codec) noexcept {
+          if (observed)
+            return;
+          observed = true;
+          AsyncIoWorkerLocals locals(done);
+          locals.codec = &codec;
+          owner->ObserveWorker(*this, AsyncIoJobKind::Cleanup, AsyncIoWorkerStage::Codec, saveBatchId, locals);
+        });
   }
   catch (const std::exception &e)
   {
@@ -1689,11 +1726,16 @@ void UAsyncChunkIO::ObserveWorker(const Job &job, AsyncIoJobKind kind, AsyncIoWo
                        locals.save->format == ChunkDiskFormat::Binary;
   const bool flags = kind == AsyncIoJobKind::Flags && stage == AsyncIoWorkerStage::Codec &&
                      locals.flags && locals.codec && locals.flag_columns;
-  if (!(decoded || written || flags) || !key || !IsTerrainIoStorageTraceEnabled())
+  const bool metadata = stage == AsyncIoWorkerStage::Codec && locals.save && locals.codec &&
+                        ((kind == AsyncIoJobKind::Receipts && locals.codec->kind == IoCodecKind::ReceiptWrite) ||
+                         (kind == AsyncIoJobKind::Cleanup && locals.codec->kind == IoCodecKind::SliceCleanup));
+  const bool indexed = kind == AsyncIoJobKind::Warmup && stage == AsyncIoWorkerStage::Finished &&
+                       locals.disk_index && locals.disk_index->selected_initialized && locals.disk_index->supported;
+  if (!((key && (decoded || written || flags || metadata)) || indexed) || !IsTerrainIoStorageTraceEnabled())
     return;
   try
   {
-    ObserveTerrainStorage(job, kind, key, locals);
+    ObserveTerrainStorage(job, kind, stage, key, locals);
   }
   catch (const std::exception &)
   {
@@ -1703,23 +1745,25 @@ void UAsyncChunkIO::ObserveWorker(const Job &job, AsyncIoJobKind kind, AsyncIoWo
 
 template<class Job>
 void UAsyncChunkIO::ObserveTerrainStorage(const Job &job, AsyncIoJobKind kind,
-                                         uint64_t key, const AsyncIoWorkerLocals &locals) const
+                                         AsyncIoWorkerStage stage, uint64_t key,
+                                         const AsyncIoWorkerLocals &locals) const
 {
-  std::unique_lock lock(TerrainStorageSampleMutex, std::try_to_lock);
-  if (!lock)
+  std::unique_lock lock(TerrainStorageSampleMutex, std::defer_lock);
+  if (kind == AsyncIoJobKind::Warmup)
+    lock.lock(); // The one warmup report runs after releasing the index lock.
+  else if (!lock.try_lock())
     return;
-  const bool flags = kind == AsyncIoJobKind::Flags;
   const auto index = static_cast<size_t>(kind);
   auto &count = TerrainStorageSampleCounts[index];
   auto &checkpoints = TerrainStorageSamples[index];
   const auto coord = locals.save ? locals.save->coord : locals.load ? locals.load->coord : glm::ivec3(0);
+  if (kind == AsyncIoJobKind::Warmup)
+    key = count + 1;
   if (count == checkpoints.size() ||
       std::any_of(checkpoints.begin(), checkpoints.begin() + count, [&](const auto &previous) {
         return previous.key == key && previous.coord == coord;
       }))
     return;
-  const auto stage = flags ? AsyncIoWorkerStage::Codec :
-      locals.save ? AsyncIoWorkerStage::BeforePublish : AsyncIoWorkerStage::Decoded;
   const auto worker = AsyncIoStorageInspector::MeasureWorker(*this, 0, job, kind, stage, key, locals);
   std::vector<AsyncIoStorageIdentity> identities(4096);
   const auto queues = InspectRetainedIo(identities.data(), identities.size());
@@ -1727,8 +1771,9 @@ void UAsyncChunkIO::ObserveTerrainStorage(const Job &job, AsyncIoJobKind kind,
       worker, queues, identities.data(), identities.size());
   if (!joined.joined.supported || joined.joined.overflow)
     return;
+  const char *tag = "TerrainIoWorkingStorage";
   json row{
-      {"schema", flags ? "terrain-io-flag-working-storage.v1" : "terrain-io-working-storage.v1"},
+      {"schema", "terrain-io-working-storage.v1"},
       {"io_owner", queues.io},
       {"kind", TerrainIoStorageKindName(kind)}, {"key", key}, {"coord", {coord.x, coord.y, coord.z}},
       {"active_workers", queues.active}, {"queued", queues.queued}, {"ready", queues.completed},
@@ -1741,13 +1786,42 @@ void UAsyncChunkIO::ObserveTerrainStorage(const Job &job, AsyncIoJobKind kind,
       {"credit_aliases", joined.credit_aliases}, {"joined_requested_bytes", joined.joined.requested},
       {"input_bytes", worker.input_bytes}, {"decoded_bytes", worker.decoded_bytes},
       {"encoded_bytes", worker.encoded_bytes}, {"path_bytes", worker.path_bytes}};
-  if (flags)
+  if (kind == AsyncIoJobKind::Flags)
   {
+    tag = "TerrainIoFlagWorkingStorage";
+    row["schema"] = "terrain-io-flag-working-storage.v1";
     row["flag_column_count"] = locals.flag_columns;
     row["codec_scratch_bytes"] = worker.codec.scratch_bytes;
     row["codec_stack_buffer_bytes"] = worker.codec.stack_buffer_bytes;
   }
-  CubatariumLogInfo(flags ? "TerrainIoFlagWorkingStorage" : "TerrainIoWorkingStorage", row.dump());
+  else if (IsTerrainMetadataStorageKind(kind))
+  {
+    tag = "TerrainIoMetadataWorkingStorage";
+    row["schema"] = "terrain-io-metadata-working-storage.v1";
+    row["operation"] = AsyncSaveOperationName(locals.save->operation);
+    row["receipt_count"] = locals.receipt_count;
+    row["cleanup_slice_count"] = locals.save->cleanupSliceCount;
+    row["codec_scratch_bytes"] = worker.codec.scratch_bytes;
+    row["codec_output_bytes"] = worker.codec.output_bytes;
+  }
+  else if (kind == AsyncIoJobKind::Warmup)
+  {
+    tag = "TerrainIoIndexStorage";
+    row["schema"] = "terrain-io-index-storage.v1";
+    row["storage_owner"] = worker.sources.storage_root.object;
+    row["index_requested_bytes"] = worker.disk_index.requested;
+    row["index_slice_requested_bytes"] = worker.disk_index.slice_requested;
+    row["index_folders"] = worker.disk_index.folders;
+    row["index_initialized_folders"] = worker.disk_index.initialized;
+    row["index_columns"] = worker.disk_index.columns;
+    row["index_slices"] = worker.disk_index.slices;
+    row["selected_columns"] = worker.disk_index.selected_columns;
+    row["selected_slices"] = worker.disk_index.selected_slices;
+    row["directory_peak_recorded"] = worker.codec.kind == IoCodecKind::DiskDirectoryEntry;
+    row["historical_directory_heap_bytes"] = worker.codec.scratch_bytes;
+    row["historical_directory_stack_bytes"] = worker.codec.stack_buffer_bytes;
+  }
+  CubatariumLogInfo(tag, row.dump());
   checkpoints[count++] = {key, coord, false};
 }
 
@@ -1769,8 +1843,9 @@ void UAsyncChunkIO::NoteTerrainStorageConsumed(AsyncIoJobKind kind, uint64_t key
       return;
     const json row{{"io_owner", reinterpret_cast<uintptr_t>(this)}, {"kind", TerrainIoStorageKindName(kind)},
                    {"key", key}, {"coord", {coord.x, coord.y, coord.z}}};
-    CubatariumLogInfo(kind == AsyncIoJobKind::Flags ? "TerrainIoFlagWorkingConsumed" : "TerrainIoWorkingConsumed",
-                      row.dump());
+    const char *tag = kind == AsyncIoJobKind::Flags ? "TerrainIoFlagWorkingConsumed" :
+        IsTerrainMetadataStorageKind(kind) ? "TerrainIoMetadataWorkingConsumed" : "TerrainIoWorkingConsumed";
+    CubatariumLogInfo(tag, row.dump());
     it->consumed = true;
   }
   catch (const std::exception &)
@@ -1794,28 +1869,29 @@ void UAsyncChunkIO::ObserveReturnedStorage(AsyncIoJobKind kind, const AsyncIoRet
     auto &count = ReturnedStorageSampleCounts[index];
     if (count == kTerrainStorageSamplesPerKind)
       return;
-    const auto &working = TerrainStorageSamples[index];
-    const auto end = working.begin() + TerrainStorageSampleCounts[index];
     json transferred;
-    const auto add = [&](uint64_t key, glm::ivec3 coord) {
+    const auto add = [&](AsyncIoJobKind actual_kind, uint64_t key, glm::ivec3 coord) {
+      const auto actual_index = static_cast<size_t>(actual_kind);
+      const auto &working = TerrainStorageSamples[actual_index];
+      const auto end = working.begin() + TerrainStorageSampleCounts[actual_index];
       if (std::any_of(working.begin(), end, [&](const auto &row) {
             return !row.consumed && row.key == key && row.coord == coord;
           }))
-        transferred.push_back({{"kind", TerrainIoStorageKindName(kind)}, {"key", key},
+        transferred.push_back({{"kind", TerrainIoStorageKindName(actual_kind)}, {"key", key},
                                {"coord", {coord.x, coord.y, coord.z}}});
     };
     if (kind == AsyncIoJobKind::Load && batches.loads)
       for (const auto &row : *batches.loads)
         if (row.success)
-          add(row.demandId, row.coord);
+          add(kind, row.demandId, row.coord);
     if (kind == AsyncIoJobKind::Save && batches.saves)
       for (const auto &row : *batches.saves)
-        if (row.success && !row.IsCleanup())
-          add(row.saveBatchId, row.coord);
+        if (row.success)
+          add(TerrainSaveJobKind(row.operation), row.saveBatchId, row.coord);
     if (kind == AsyncIoJobKind::Flags && batches.flags)
       for (const auto &row : *batches.flags)
         if (row.success)
-          add(row.revision, glm::ivec3(0));
+          add(kind, row.revision, glm::ivec3(0));
     if (transferred.empty())
       return;
 

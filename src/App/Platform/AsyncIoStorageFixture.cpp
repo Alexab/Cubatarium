@@ -281,11 +281,17 @@ struct AsyncIoStorageProbe
             "the flag vector remains live during streaming and retires before replacement");
     const auto *index = trace.Find(Kind::Warmup, Stage::Finished, 0);
     const auto *directory = trace.Find(Kind::Warmup, Stage::Codec, 0);
+    const auto *cleanup = trace.Find(Kind::Cleanup, Stage::Codec, 203);
     Require(directory && directory->codec.kind == IoCodecKind::DiskDirectoryEntry &&
                 directory->codec.supported && directory->codec.scratch_bytes &&
                 directory->codec.stack_buffer_bytes && !directory->sources.completed_backing &&
                 index && index->disk_index.supported && index->disk_index.initialized == 1 &&
-                index->disk_index.slices >= 1 &&
+                index->disk_index.selected_initialized && index->disk_index.selected_columns >= 1 &&
+                index->disk_index.selected_slices == index->disk_index.slices &&
+                index->disk_index.slices >= 1 && !index->sources.completed_backing &&
+                cleanup && cleanup->codec.kind == IoCodecKind::SliceCleanup &&
+                cleanup->codec.supported && cleanup->codec.scratch_bytes &&
+                cleanup->sources.completed_backing >= cleanup->codec.scratch_bytes &&
                 trace.Find(Kind::Receipts, Stage::BeforePublish, 202) &&
                 trace.Find(Kind::Cleanup, Stage::BeforePublish, 203) &&
                 trace.Find(Kind::Cleanup, Stage::BeforePublish, 0),
