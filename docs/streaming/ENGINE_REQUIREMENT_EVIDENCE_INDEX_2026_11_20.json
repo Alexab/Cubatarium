@@ -3885,6 +3885,20 @@
       "remaining": "Retain deterministic camera attribution and the original movement and stationary gates. Verify remaining mesh and dependency handoffs, pre-completion and baked/legacy failure paths, and the full platform, performance, visual and native matrix."
     },
     {
+      "id": "S4.02.LIMIT.Q03_Q05.MESH_DRAIN_PREPARATION_JOIN",
+      "status": "SCOPED_NATIVE_AND_RELEASE_PASS",
+      "certificate": "S4_02_Q03_Q05_MESH_DRAIN_PREPARATION_JOIN_2026_11_29.json",
+      "scope": "The original ring, ready and inactive results, retries and tracked jobs are observed under the delivery locks before preparation. The 32-result Release fixture joins 414,703 retained request bytes and a 219,695 preparation upper. A real pending task remains owned. All 111 refused preparations preserve the owners. Eight native samples join caller publication and capture storage. World_261 verifies 19 chunks, 24 captures and normal shutdown. The largest sampled named upper is 40,546,333 bytes. Six altered native records are rejected.",
+      "remaining": "Add the independent worker scratch, other retained world owners, shared light and catalogs, alternate backend scratch, and the remaining E11/E12 driver and whole-process terms. Complete the original native, visual and performance matrix."
+    },
+    {
+      "id": "S4.06.QUEUED_FATAL_AUTOSAVE",
+      "status": "SCOPED_NATIVE_PASS",
+      "certificate": "build/s4-06-save-ux/docs/streaming/S4_06_QUEUED_FATAL_AUTOSAVE_NATIVE_2026_11_29.json",
+      "scope": "A queued request runs through the real WindowManager autosave tick and receives one typed no_space_on_device error at terrain capture. The app enters MainMenu with its unsaved edit and original world. A cold disk read returns the committed predecessor. Both recovery buttons are available. Original world, config and EXE hashes are restored.",
+      "remaining": "Integrate the fixture and verify the common Release. Complete timer, write and flush boundaries, silent temporary recovery and transactional world relocation. The broader terrain probe records vector too long and remains open."
+    },
+    {
       "id": "S4.02.LIMIT.Q03_Q05.MESH_DRAIN_PREPARATION_ENVELOPE",
       "status": "SCOPED_SOURCE_BOUND_AND_RELEASE_GROWTH",
       "certificate": "S4_02_Q03_Q05_MESH_DRAIN_PREPARATION_ENVELOPE_2026_11_29.json",
