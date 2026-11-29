@@ -1,0 +1,61 @@
+{
+  "schema": "s4.02.limit.q03-q05.mesh-drain-preparation-envelope.v1",
+  "date": "2026-11-29",
+  "status": "SCOPED_SOURCE_BOUND_AND_PAIRED_RELEASE_FIXTURES",
+  "source_commit": "48555b44aca11eeb4758eb796a8898604042f6e3",
+  "scope": "Additional ordinary heap requests while UAsyncMeshBuilder::DrainCompleted prepares the regular UChunkMeshCache delivery. The cache admits at most 32 entries per batch. The calculation includes the result array, both terminal-event allocations during growth, the temporary PMR donor table, and a possible replacement bucket array for the retained retry table.",
+  "library": {
+    "profile": "Windows x64 Release, MSVC 14.51.36231, _MSVC_STL_VERSION 145, _MSVC_STL_UPDATE 202604L, _ITERATOR_DEBUG_LEVEL 0",
+    "source_sha256": {
+      "xhash": "ccb3f3efebeffb8af7a5acadb9b805c87c884b95b64b120fff22382d600fbc2d",
+      "xmemory": "0409c9668d5bae4abeeceeef3ee29353c1f4039dc5a78565acfe1cb34d442f38",
+      "memory_resource": "ead73bf0534f530fac2e2fc59a6bcc20fd9b2964ebab189d47a6d753249cf678",
+      "vector": "b254d6fc250164a9f4e71ea66e2c1e9401cb2bf8b0056550fd92135518450b51",
+      "list": "8e36e6df473f2b6788313afe36a90e17a4e7cf6ffbf8bedcf339e626134e521b",
+      "yvals_core.h": "10b59d42bde2105e76cf16735e34dd0f1d45a943cb1b789c4a0406c67c2bd684"
+    }
+  },
+  "inputs": {
+    "take": "Number of ready results selected under the queue lock, at most 32 for this production caller.",
+    "stale": "Number of selected results with a terminal event, at most take.",
+    "staged": "Number of distinct new retry nodes in the temporary map, at most stale.",
+    "receiver": "The original retry table's size and bucket count. Its current backing is an existing owner."
+  },
+  "additional_request_formula": {
+    "result_array": "Zero for take=0. Otherwise take * (6064-byte slot + 176-byte default cross map backing) + 39 bytes for the aligned slot array.",
+    "terminal_events": "One 16-byte event per stale result. At a push past capacity C, the capacity becomes max(size, C + floor(C/2)). Price C plus the new capacity during reallocation. Within 32 events the largest growth is 28 to 42, or 1,120 additional request bytes.",
+    "staged_retry_table": "Zero for staged=0. Otherwise forty bytes for the sentinel and forty per node, plus 128 bytes for the initial eight buckets. At the ninth node add 1,024 bytes for the new 64 buckets to cover the overlap. Distinct staged keys within this call fit in those buckets. Existing or already staged keys allocate no new nodes.",
+    "receiver_growth": "Zero if the receiver already has capacity for its previous size plus staged. Otherwise allow 16 times the next power of two at or above that sum, including the new bucket array while the old one remains live. This PMR path charges upstream ordinary requests without the default vector's 39-byte alignment surcharge. Node merge uses the same resource after reserve.",
+    "join": "Add all four terms conservatively to the already-live ring, payloads and original receiver. The denominator counts storage that exists before preparation once. After the preparation, the result slots and moved payloads become the existing delivery owner."
+  },
+  "paired_fixtures": {
+    "two_current": {"observed_peak": 12519, "upper": 12519, "refusal_prefixes": 5},
+    "one_stale_of_two": {
+      "observed_peak": 12743,
+      "upper": 12743,
+      "refusal_prefixes": 9,
+      "terminal_events": 16,
+      "staged_retry_table": 208,
+      "receiver_growth": 0
+    },
+    "log": {
+      "path": "build/desktop-msvc/s4-mesh-completion-cancellation-storage/fixture-corrected-ctest.log",
+      "sha256": "c08af3c83546983a047eaee52aaf4bdfb60d398b46539972b95d29cd14c26099"
+    }
+  },
+  "conditional_example": {
+    "take": 32,
+    "stale": 32,
+    "staged": 32,
+    "receiver_entries": 512,
+    "receiver_buckets_before": 512,
+    "receiver_buckets_after_reserve": 1024,
+    "result_array": 199719,
+    "terminal_events": 1120,
+    "staged_retry_table": 2472,
+    "receiver_growth": 16384,
+    "additional_peak_upper": 219695,
+    "evidence": "Source arithmetic for the named input. The two-result Release fixtures confirm the formulas for their branches. This larger example has no peak observation."
+  },
+  "remaining": "Measure mixed batches that force donor growth and receiver rehash, including bounded concurrent owner composition. Establish the supported world and queue domains before using this source bound in an E11/E12 whole-process limit."
+}

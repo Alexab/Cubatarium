@@ -3885,6 +3885,20 @@
       "remaining": "Retain deterministic camera attribution and the original movement and stationary gates. Verify remaining mesh and dependency handoffs, pre-completion and baked/legacy failure paths, and the full platform, performance, visual and native matrix."
     },
     {
+      "id": "S4.02.LIMIT.Q03_Q05.MESH_DRAIN_PREPARATION_ENVELOPE",
+      "status": "SCOPED_SOURCE_BOUND_AND_PAIRED_RELEASE_FIXTURES",
+      "certificate": "S4_02_Q03_Q05_MESH_DRAIN_PREPARATION_ENVELOPE_2026_11_29.json",
+      "scope": "The two-result current and mixed-epoch preparation peaks agree with the source at 12,519 and 12,743 requested bytes. The normal cache path admits at most 32 results per call. The certificate includes the retained receiver's replacement buckets and the overlapping sparse event and donor storage.",
+      "remaining": "Validate donor and receiver growth at live mixed-batch scale. Compose the conditional bound with retained owners, E11/E12 and the original acceptance matrix."
+    },
+    {
+      "id": "S4.02.LIMIT.Q03_Q05.MESH_COMPLETION_CANCELLATION_STORAGE",
+      "status": "SCOPED_RELEASE_MESH_COMPLETION_CANCELLATION",
+      "certificate": "S4_02_Q03_Q05_MESH_COMPLETION_CANCELLATION_STORAGE_2026_11_29.json",
+      "scope": "Full and radius-limited cancellation request 6,215 and 3,288 additional bytes for four and two exact victims. All nine preparation refusal prefixes per mode preserve the wrapped FIFO and reservations. Kept jobs deliver in order and a new revision completes. All 17 Release checks pass.",
+      "remaining": "Join cancellation and normal delivery preparation with the retained queue, other concurrent owners and the E11/E12 and native acceptance matrix."
+    },
+    {
       "id": "S4.02.LIMIT.Q03_Q05.MESH_COMPLETION_RESIZE_STORAGE",
       "status": "SCOPED_RELEASE_MESH_COMPLETION_RESIZE",
       "certificate": "S4_02_Q03_Q05_MESH_COMPLETION_RESIZE_STORAGE_2026_11_29.json",

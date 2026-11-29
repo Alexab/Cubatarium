@@ -103,7 +103,8 @@
         "Проверить сохранённое подозрение terrain-arrival/fluid-map."
       ],
       "done": "У каждой принятой работы есть terminal outcome; отказ не теряет обязательство; актуальный преемник завершается.",
-      "latest_scoped_evidence": "S4_02_Q03_Q05_MESH_COMPLETION_RESIZE_STORAGE_2026_11_29.json",
+      "latest_scoped_evidence": "S4_02_Q03_Q05_MESH_COMPLETION_CANCELLATION_STORAGE_2026_11_29.json",
+      "delivery_preparation_envelope": "S4_02_Q03_Q05_MESH_DRAIN_PREPARATION_ENVELOPE_2026_11_29.json",
       "status": "OPEN"
     },
     {
@@ -145,6 +146,11 @@
         "commit": "894dfeedca87d3436e5263f9a04eaf5fc86a4e13",
         "fixture": "build/s4-06-save-ux/src/App/Platform/SaveErrorUiProbe.h",
         "scope": "Штатный тик WindowManager получает уже поставленный запрос автосохранения. Управляемая ошибка no_space_on_device поступает до записи terrain. Проверяются меню, сохранение правки в памяти и холодное чтение предыдущего состояния.",
+        "native_preflight": {
+          "path": "build/s4-06-save-ux/build/s4-06-native-preflight/preflight.json",
+          "sha256": "96e967ac3d6db2b60fe82e70865cd20e65b798c47ba03dcedb59781b7ffa43bd",
+          "scope": "Изолированная копия World_261, конфигурация RD3 и локальные зависимости подтверждены. Release-сборка и нативный сценарий ещё впереди."
+        },
         "remaining": "Выполнить отдельный Release native с --probe-terrain-save-failure --startup-only; проверить JSON fatal_autosave. Полный перенос мира и остальные критерии S4.06 остаются открыты."
       }
     },
@@ -1449,7 +1455,7 @@
             "frame_zero_receipt_commit": "1d1e8e0b0eb3a54bbaf17e3d1e1fc1b9203cd43c",
             "verdict": "SCOPED_OFFLINE_PASS"
           },
-          "current_native_controls": "BASELINE_ROUTE_FAIL_ZERO_AND_RESTORED_UNTESTED",
+          "current_native_controls": "R2_DIAGNOSTIC_BASELINE_PASS_FAULT_AND_RECOVERY_UNTESTED",
           "native_baseline": {
             "release_commit": "1d1e8e0b0eb3a54bbaf17e3d1e1fc1b9203cd43c",
             "evidence_commit": "0a90edd56354ce74750f3d4ede3dfd58bcb9477f",
@@ -1460,6 +1466,17 @@
             "scoped_field_and_rgb_probes": 595,
             "reason": "Лимит времени завершил движение до второй точки. Сохранены результаты 1 из 2 точек, 13 из 26 запросов захвата и 0 переносов после старта. Режимы zero и restored ещё не запущены.",
             "next_diagnostic": "Проверить только обычный шейдер с fly 360 вместо 300 в новом архиве. Сохранить маршрут, waypoints, покрытие, требования к свету и RGB, отсутствие переносов и штатное завершение."
+          },
+          "diagnostic_r2_baseline": {
+            "evidence_commit": "c2a768d8a94aaaab5dedaafcae8bbde608178d6e",
+            "record": {
+              "path": "build/s6-03-negative-controls/docs/streaming/S6_03_ZERO_BLOCKLIGHT_NATIVE_R2_2026_11_29.json",
+              "sha256": "84f8a4dc4b9561106daff0cc467aa8e06494747185a212aa932aeb184cf20719"
+            },
+            "fly_seconds": 360,
+            "scoped_field_and_rgb_probes": 894,
+            "verified_captures": 26,
+            "verdict": "SCOPED_NATIVE_PASS"
           }
         },
         "remaining": "Интегрировать проверенную ветку и подтвердить нативные контроли на общей Release-ревизии."
@@ -1511,6 +1528,15 @@
         "record": {
           "path": "build/s6-06-performance-contract/docs/streaming/S6_06_FRONTIER_PERFORMANCE_CONTRACT_2026_11_29.md",
           "sha256": "a576c5acd2a126eeeabcd287d17e7d455639860a7e58d384e34bb6d468321d63"
+        },
+        "windows_resource_sampler": {
+          "status": "SCOPED_CHILD_PROCESS_PASS",
+          "commit": "3602fd32bc8fe661c15551686dd7ef77d3c4248b",
+          "record": {
+            "path": "build/s6-06-performance-contract/docs/streaming/S6_06_WINDOWS_RESOURCE_SAMPLER_2026_11_29.md",
+            "sha256": "c4bfa54b2b6cad3f34342d7fd6e264cf91e8aabc0469455006bcec0ddc97ba71"
+          },
+          "scope": "psutil 7.2.2 подключён в отдельном окружении. Существующий sampler записал CPU и working set собственного тестового процесса. Замеры игрового процесса остаются открытыми."
         },
         "remaining": "До прогона зафиксировать сопоставимую базу и оба лимита для frontier. Полный набор frame latency, startup, памяти и очередей остаётся открытым."
       }
