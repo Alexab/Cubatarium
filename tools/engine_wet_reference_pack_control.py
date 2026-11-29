@@ -12,7 +12,7 @@ import tempfile
 
 from engine_build_provenance import file_hash
 from engine_rgb_reference import constant_png
-from engine_s6_negative_archive import load_json, scratch_build
+from engine_s6_negative_archive import load_json, primary_checkout, scratch_build
 
 
 ARCHIVE = "build/desktop-msvc/s6-fixed-wet-near-native-20261128-r1"
@@ -78,7 +78,7 @@ def rebase_world_folder(source_log, copied_log, old_world, copied_world):
 
 
 def replay(root):
-    historical = root.parents[1] / "build/parallel-s6-reference"
+    historical = primary_checkout(root) / "build/parallel-s6-reference"
     with archived_verifier(root) as verifier:
         return replay_control(root, historical, verifier)
 

@@ -2,9 +2,18 @@
 
 from hashlib import sha256
 import json
+import os
+from pathlib import Path
+import subprocess
 
 
 BUILD = "build/desktop-msvc"
+
+def primary_checkout(root):
+    common = subprocess.check_output(
+        ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        cwd=root, env=os.environ.copy(), text=True).strip()
+    return Path(common).parent
 
 
 def load_json(path, digest):

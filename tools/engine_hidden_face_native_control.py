@@ -8,7 +8,7 @@ from pathlib import Path
 from engine_build_provenance import file_hash
 from engine_fixture_reference import evaluate, near_cave_surface
 from engine_hidden_face_depth_control import ARCHIVE, BUILD, DEPTH, FILES, TRACE
-from engine_s6_negative_archive import load_json, scratch_build
+from engine_s6_negative_archive import load_json, primary_checkout, scratch_build
 from engine_s6_shader_overlay import SHADER, digest, runtime_shader_overlay, write_json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -105,7 +105,7 @@ def paint_rows(perf):
 
 
 def references(root):
-    archive = root.parents[1] / ARCHIVE
+    archive = primary_checkout(root) / ARCHIVE
     scene = load_json(archive / "fixture.json", FILES["fixture.json"])
     perf = archive / TRACE
     if file_hash(perf) != FILES[TRACE]:
@@ -260,7 +260,8 @@ def main():
     action.add_argument("--artifacts", type=Path)
     action.add_argument("--replay", type=Path, help="verify retained native phases without launching the game")
     args = parser.parse_args()
-    if ROOT.parent.name != "build" or ROOT.name not in ("parallel-s6-reference", "s6-03-negative-controls"):
+    if args.artifacts and (
+            ROOT.parent.name != "build" or ROOT.name not in ("parallel-s6-reference", "s6-03-negative-controls")):
         raise ValueError("run this isolated control from an S6 worktree inside build")
     scene, rays = references(ROOT)
     if args.preflight:
@@ -289,7 +290,7 @@ def main():
     paths = ("Cubatarium.exe", "config.json", SHADER, f"worlds/{WORLD}/world_data.json")
     for name in paths:
         local = runtime / name
-        primary = ROOT.parents[1] / "bin" / name
+        primary = primary_checkout(ROOT) / "bin" / name
         if not local.resolve().is_relative_to(runtime) or (primary.exists() and local.samefile(primary)):
             raise ValueError("side runtime identity overlaps the primary checkout")
     initial = {name: file_hash(runtime / name) for name in paths}

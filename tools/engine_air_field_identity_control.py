@@ -9,7 +9,7 @@ import tempfile
 
 from engine_build_provenance import file_hash
 from engine_source_camera_reference import evaluate
-from engine_s6_negative_archive import load_json, scratch_build
+from engine_s6_negative_archive import load_json, primary_checkout, scratch_build
 
 
 BUILD = "build/desktop-msvc"
@@ -59,7 +59,7 @@ def camera_stream(archive):
 
 
 def replay(root):
-    primary = root.parents[1]
+    primary = primary_checkout(root)
     archive = primary / ARCHIVE
     fixture = primary / FIXTURE
     scene = load_json(fixture, FIXTURE_SHA256)

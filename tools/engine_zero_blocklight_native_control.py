@@ -7,7 +7,7 @@ from pathlib import Path
 from engine_build_provenance import file_hash
 from engine_floor_light_reference import evaluate as evaluate_field
 from engine_rgb_reference import evaluate as evaluate_rgb
-from engine_s6_negative_archive import BUILD
+from engine_s6_negative_archive import BUILD, primary_checkout
 from engine_s6_shader_overlay import SHADER, digest, runtime_shader_overlay, write_json
 
 
@@ -139,7 +139,7 @@ def native(out):
     files = ("Cubatarium.exe", "config.json", SHADER, f"{world_path}/world_data.json")
     for name in files:
         local = runtime / name
-        primary = ROOT.parents[1] / "bin" / name
+        primary = primary_checkout(ROOT) / "bin" / name
         if not local.resolve().is_relative_to(runtime) or (primary.exists() and local.samefile(primary)):
             raise ValueError("side runtime identity overlaps the primary checkout")
     provenance = inspect_build(ROOT, runtime / "Cubatarium.exe")

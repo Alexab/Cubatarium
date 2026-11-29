@@ -8,7 +8,7 @@ import tempfile
 
 from engine_build_provenance import file_hash
 from engine_fixture_reference import evaluate, expected_surface_section, near_cave_surface
-from engine_s6_negative_archive import load_json, scratch_build
+from engine_s6_negative_archive import load_json, primary_checkout, scratch_build
 
 
 BUILD = "build/desktop-msvc"
@@ -53,7 +53,7 @@ def inputs(perf):
 
 
 def replay(root):
-    archive = root.parents[1] / ARCHIVE
+    archive = primary_checkout(root) / ARCHIVE
     scene = load_json(archive / "fixture.json", FILES["fixture.json"])
     cached_name = "fixture-depth-reference.json"
     cached = load_json(archive / cached_name, FILES[cached_name])
