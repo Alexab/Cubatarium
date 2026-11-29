@@ -212,7 +212,7 @@
       "done": "Каждый эффект проверен собственным эталоном; opaque depth не заменяет wet/transparent доказательства.",
       "parallel_checkpoint": {
         "branch": "codex/s6-independent-reference",
-        "commit": "f3c855d2f",
+        "commit": "c070d1160",
         "fixture_commit": "56c667036",
         "oracle_commit": "dfd6162d9",
         "evidence": "В отдельном рабочем дереве прошли 63 офлайн-проверки Python. Подготовлена сцена World_261 с двумя видимыми прозрачными слоями и третьим за непрозрачным полом. Проверены контрольные суммы секций, ресурс-пака и конфигурации.",
@@ -1069,6 +1069,95 @@
           "archived_identity_only_reducer_attempt": {
             "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r18-color-layers/scoped-water-color-layers-r18-identity-only-reducer.json",
             "sha256": "bb0406204284b527b03f74a3626c6fcc207b3411cdb4694c00a6ac6d166e83ad"
+          }
+        },
+        "surface_shader_source_r19_checkpoint": {
+          "commit": "c070d1160",
+          "native_release": "baf6db033519c5dd758dab411eb7188d85a3a24e",
+          "status": "PASS_SCOPED_SOURCE_AND_STORE_MEASUREMENT",
+          "scope": "Для 32 оригинальных водных подач подтверждены точный принятый треугольник, измерение исходного цвета в RGBA32F и восстановление состояния OpenGL. Смешивание RGB8 сопоставлено с фактическим цветом шейдера и фактическим исходным байтом предыдущего слоя.",
+          "verified_draws": 32,
+          "draws_with_equal_ideal_rgb8_for_measured_and_independent_source": 32,
+          "max_absolute_source_delta_normalized_rgba": {
+            "west": [
+              7.433336963180714e-07,
+              1.8195101979534556e-06,
+              2.630000399350685e-06,
+              4.558002253407523e-09
+            ],
+            "top": [
+              4.510499185261807e-07,
+              1.1309880867393929e-06,
+              1.6637838087252277e-06,
+              4.558002253407523e-09
+            ]
+          },
+          "rgb8_store_minus_ideal_distribution": {
+            "west": [
+              {
+                "delta_rgb8": [
+                  0,
+                  -1,
+                  0
+                ],
+                "draws": 2
+              },
+              {
+                "delta_rgb8": [
+                  0,
+                  0,
+                  -1
+                ],
+                "draws": 4
+              },
+              {
+                "delta_rgb8": [
+                  0,
+                  0,
+                  0
+                ],
+                "draws": 10
+              }
+            ],
+            "top": [
+              {
+                "delta_rgb8": [
+                  0,
+                  -1,
+                  0
+                ],
+                "draws": 1
+              },
+              {
+                "delta_rgb8": [
+                  0,
+                  0,
+                  0
+                ],
+                "draws": 15
+              }
+            ]
+          },
+          "dither_enabled_draws": 32,
+          "general_flight_smoke": "FAIL",
+          "source_tolerance": null,
+          "rgb8_store_tolerance": null,
+          "independent_final_acceptance": "UNTESTED",
+          "record": {
+            "path": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_SHADER_SOURCE_R19_2026_11_29.json",
+            "sha256": "75cc5ce7cabb2cba1cfc6fb3a47533c1d142b74a1253bd7dab5471a178e4c70a"
+          },
+          "geometry": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r19-shader-source/scoped-water-single-winding-r19.json",
+            "sha256": "cabca18e6734ca72a27eb32ff74f1c6f84f1ee3032cdf9d310844c34037f57aa"
+          },
+          "rgb8_layers": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r19-shader-source/scoped-water-color-layers-r19.json",
+            "sha256": "fa57f703db0a618a3b356bc634ca6a380900ec8a715e2e516d0cf402db4e5ad4"
+          },
+          "shader_source": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r19-shader-source/scoped-water-shader-source-r19.json",
+            "sha256": "84f89a4388665b5e5394e0154ee76f70fe64f51afe34b0712c8d1b6c521dd205"
           }
         },
         "remaining": "Проверить итоговый RGB самой водной поверхности по независимому эталону. Подтвердить отправку для MDI и GPU Full, GLES, исходный wet_far и трёхмерную длину пути в воде. Повторить карман, переход и прямую отправку на общем Release-дереве после интеграции."
