@@ -3395,6 +3395,10 @@ if(TARGET CubatariumCompileConfig)
     COMMAND $<TARGET_FILE:world_owned_storage_test> --visual-admission-height-ranges)
   set_tests_properties(visual_admission_height_ranges_test PROPERTIES
     LABELS "integration;streaming;regression" TIMEOUT 120)
+  add_test(NAME column_light_reconciliation_test
+    COMMAND $<TARGET_FILE:world_owned_storage_test> --column-light-reconciliation)
+  set_tests_properties(column_light_reconciliation_test PROPERTIES
+    LABELS "integration;streaming;regression" TIMEOUT 120)
   if(MSVC)
     add_library(windows_module_tls_fixture SHARED src/Test/WindowsModuleTlsFixtureDll.cpp)
     add_dependencies(async_io_storage_test windows_module_tls_fixture)
