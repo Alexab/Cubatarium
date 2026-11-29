@@ -212,7 +212,7 @@
       "done": "Каждый эффект проверен собственным эталоном; opaque depth не заменяет wet/transparent доказательства.",
       "parallel_checkpoint": {
         "branch": "codex/s6-independent-reference",
-        "commit": "74e2e3dcb",
+        "commit": "35b60750b",
         "fixture_commit": "56c667036",
         "oracle_commit": "dfd6162d9",
         "evidence": "В отдельном рабочем дереве прошли 63 офлайн-проверки Python. Подготовлена сцена World_261 с двумя видимыми прозрачными слоями и третьим за непрозрачным полом. Проверены контрольные суммы секций, ресурс-пака и конфигурации.",
@@ -1192,6 +1192,50 @@
           "paired_dither": {
             "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r20-dither-control/scoped-water-dither-control-r20.json",
             "sha256": "37ebdc8831a507c74e688db0eee6dbda104b7b9a8329f9d53321045f9ada1165"
+          }
+        },
+        "surface_blend_store_r21_checkpoint": {
+          "commit": "35b60750b",
+          "native_release": "a6b2af55e032ea24dea8257566ff97452988fa9b",
+          "status": "PASS_SCOPED_FLOAT_BLEND_AND_FRAGMENT_STORE",
+          "scope": "Во всех 24 подачах со строгой привязкой к маршруту отдельная фрагментная запись в RGBA8 совпадает побайтно с расчётом по измеренному RGBA32F и с исходным результатом при выключенном dithering. Две сырые подачи с расхождением в синем канале приходятся на смену путевой точки и исключены существующим временным условием.",
+          "verified_pairs": 24,
+          "west_pairs": 12,
+          "top_pairs": 12,
+          "max_observed_float_arithmetic_abs_residual": 2.970559886961155e-08,
+          "exact_post_water_paints": 12,
+          "general_flight_smoke": "FAIL",
+          "independent_final_acceptance": "UNTESTED",
+          "historical_r17_cause": "UNTESTED",
+          "source_tolerance": null,
+          "rgb8_store_tolerance": null,
+          "record": {
+            "path": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_BLEND_STORE_R21_2026_11_29.json",
+            "sha256": "a56ef0e00b2bb060ef00f748ea69b5a10cd45e1891668fa32c145764190a52ba"
+          },
+          "route": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r21-blend-store/scoped-water-route-r21.json",
+            "sha256": "d71e96cdd7c12f1692d3774c484ef3d38abc162382734ce8bec10af96fc2dbe6"
+          },
+          "geometry": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r21-blend-store/scoped-water-single-winding-r21.json",
+            "sha256": "4cb5ced42f67d83ac9e83a8d3e4bd16b577e78df806a8af62bb17d1a1d5b7340"
+          },
+          "rgb8_layers": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r21-blend-store/scoped-water-color-layers-r21.json",
+            "sha256": "de9f3aae89986c925261c3f1e49752514523fcaaa2a357855d185f9be3ff7604"
+          },
+          "shader_source": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r21-blend-store/scoped-water-shader-source-r21.json",
+            "sha256": "18c3162fbc886080bff67a2930e7e99a81a57a9d2f1423ea1e8074b474556cfa"
+          },
+          "paired_dither": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r21-blend-store/scoped-water-dither-control-r21.json",
+            "sha256": "7238b58c021e9740a6647eae96a6df4b9d9c17b76cedf693f3c16bdad86bef19"
+          },
+          "split_blend_and_fragment_store": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-surface-native-20261129-r21-blend-store/scoped-water-blend-store-r21.json",
+            "sha256": "d67c47897a5db0f72a199708192923cacd6f3139fec97e59866e106a29484d40"
           }
         },
         "remaining": "Проверить итоговый RGB самой водной поверхности по независимому эталону. Подтвердить отправку для MDI и GPU Full, GLES, исходный wet_far и трёхмерную длину пути в воде. Повторить карман, переход и прямую отправку на общем Release-дереве после интеграции."
