@@ -16,6 +16,7 @@
 #include "Render/GlIncludes.h"
 #include "Render/Lighting/SectionLightBindingTable.h"
 #include "Render/Lighting/SectionLightDrawTable.h"
+#include "Test/CrossMaterialReferenceFixture.h"
 #include "Test/Native/WindowsGpuMemoryFixture.h"
 #include "Test/Native/WindowsGpuProcessLifetimeFixture.h"
 #include <GLFW/glfw3.h>
@@ -14036,6 +14037,7 @@ TestCrossCanonicalDark(cutum::UBlockRegistry &registry,
   ProbeCrossPhysicalShader(backend, pass.batches[0], owner, binding, 0,
                            {4, 4, 4}, {15, 15, 1, 1}, gles, true, true, false);
   backend.DestroyAll(pass);
+  if (!gles) cutum::test::cross_material_reference::Run(registry, definitions, kStone, kTallGrass, kFire);
 }
 #endif
 
