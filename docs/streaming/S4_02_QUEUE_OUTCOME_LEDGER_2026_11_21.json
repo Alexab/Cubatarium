@@ -998,5 +998,31 @@
     "completed_work_packages": 23,
     "total_work_packages": 42,
     "full_S0_S6_complete": false
+  },
+  "legacy_face_extract_checkpoint_2026_11_30": {
+    "record": {
+      "path": "S4_02_Q03_Q05_LEGACY_FACE_EXTRACT_STORAGE_2026_11_30.json",
+      "sha256": "75eebd078861f40faa2cfaec69705f1f6381f77a064d88a1aa4dcb919b8b39e3"
+    },
+    "status": "SCOPED_CPU_PASS_S4_02_OPEN",
+    "remaining": "Native legacy GL and downstream batching composition, remaining packed/baked/GLES and worker scratch, other concurrent/shared owners, E11/E12 and full matched matrix."
+  },
+  "s4_05_metadata_composition_2026_11_30": {
+    "record": {
+      "path": "S4_05_STREAMING_RECONCILIATION_ACCEPTANCE_2026_11_30.json",
+      "sha256": "0e7ad1ff256fa806d46423f0d3a61f63a4c7919b35cfb2517cd97d3212f62cab"
+    },
+    "owner": "Existing sticky-remesh obligations; stable order list plus membership index, independent pending-range cursor and lane alternation.",
+    "inline_bytes": {
+      "old_sticky_set": 64,
+      "new_sticky_order_index": 80,
+      "ordinary_cursor": 16,
+      "lane_flag": 1
+    },
+    "observed_requests": {
+      "live_columns": 70,
+      "requested_bytes": 12207
+    },
+    "whole_world_composition": "OPEN; parent inline shells must not be double-counted with these children. This is not a whole-process cap."
   }
 }

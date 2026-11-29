@@ -4,7 +4,7 @@
   "checkpoint": "de907fce1",
   "current_package": "S4.02",
   "execution_contract": "ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
-  "completed_packages": "S0.01..S0.05, S1.01..S1.05, S2.01..S2.06, S3.01..S3.06, S4.01, S4.03, S4.04, S5.01, S5.02; 27/42 packages complete; stage-wide final reconciliation still required",
+  "completed_packages": "S0.01..S0.05, S1.01..S1.05, S2.01..S2.06, S3.01..S3.06, S4.01, S4.03..S4.05, S5.01..S5.03; 29/42 packages complete; stage-wide final reconciliation still required",
   "execution_rules": [
     "Соблюдать порядок зависимых подшагов. Независимые подшаги выполнять параллельно в отдельных worktree с зафиксированной исходной ревизией, отдельными тестовыми данными и артефактами. После интеграции выполнить затронутые Release-проверки.",
     "Перед кодом записать в карточку пакета: недостающее требование, конкретный production путь, гипотезу, неизменные входы, критерий PASS/FAIL, ожидаемые файлы результата и timeout.",
@@ -139,7 +139,12 @@
         "Для незавершённой секции выводить конкретный blocker, недостающий input и исполняемого owner.",
         "Под непрерывным поступлением проверить ограниченную стоимость обхода и отсутствие голодания."
       ],
-      "done": "Зависшая работа локализуется по отчёту; доступная работа продвигается без бесконечного полного обхода."
+      "done": "Зависшая работа локализуется по отчёту; доступная работа продвигается без бесконечного полного обхода.",
+      "status": "COMPLETE",
+      "acceptance_checkpoint": {
+        "path": "S4_05_STREAMING_RECONCILIATION_ACCEPTANCE_2026_11_30.json",
+        "sha256": "0e7ad1ff256fa806d46423f0d3a61f63a4c7919b35cfb2517cd97d3212f62cab"
+      }
     },
     {
       "package": "S4.06",
@@ -206,7 +211,12 @@
         "По сохранённому packed floor дефекту установить: неверен draw consumer либо устарел oracle; сопоставить источник, binding и framebuffer на одной позе.",
         "Проверить opaque и cutout cube draws отдельно для CPU и packed пути с независимым полем."
       ],
-      "done": "Фактический framebuffer и bindings соответствуют эталону; число baked sky само по себе не определяет verdict."
+      "done": "Фактический framebuffer и bindings соответствуют эталону; число baked sky само по себе не определяет verdict.",
+      "status": "COMPLETE",
+      "acceptance_checkpoint": {
+        "path": "S5_03_SURFACE_MATERIAL_CONSUMER_2026_11_30.json",
+        "sha256": "55592ae4ae05d39cec2675288ab648a6093fb60a74a55ecb1d4e378540160a3f"
+      }
     },
     {
       "package": "S5.04",
@@ -1650,25 +1660,25 @@
   },
   "prior_progress_checkpoint": "S4.01 COMPLETE: actual section proof ownership, derived scheduling/completion, retained GPU versus current CPU/GPU/Flat publication and AIR/Cross retirement. Current Release Full20/20, Flat1/1, policy2/2 PASS. Parent S4 and full S0..S6 remain OPEN.",
   "work_package_progress": {
-    "completed": 27,
+    "completed": 29,
     "total": 42,
     "final_stage_reconciliation": "OPEN",
     "full_S0_S6_complete": false
   },
   "latest_package_acceptance": {
-    "package": "S4.04",
+    "package": "S5.03",
     "record": {
-      "path": "S4_04_FIRST_PAINT_ACCEPTANCE_2026_11_29.json",
-      "sha256": "ed3cb2435e8c4cc6d4a204f32e98010962871aa0b123bbb3cdaeccc4288d3a5f"
+      "path": "S5_03_SURFACE_MATERIAL_CONSUMER_2026_11_30.json",
+      "sha256": "55592ae4ae05d39cec2675288ab648a6093fb60a74a55ecb1d4e378540160a3f"
     }
   },
   "current_native_gate": {
     "status": "PASS",
     "record": {
-      "path": "docs/streaming/S4_03_ATOMIC_PUBLICATION_ACCEPTANCE_2026_11_29.json",
-      "sha256": "5b47b42ca4e239667abc9061c71c9b4b239790e9b76c1afa5ee16c2816000353"
+      "path": "S4_05_STREAMING_RECONCILIATION_ACCEPTANCE_2026_11_30.json",
+      "sha256": "0e7ad1ff256fa806d46423f0d3a61f63a4c7919b35cfb2517cd97d3212f62cab"
     },
-    "scope": "Default terrain all20 cases and original callback/atomic cutover. Top smoke remains UNTESTED; missing terrain/UI aggregation is tracked separately."
+    "scope": "One current canonical Release Q08/flow native run: bounded mixed-predicate service, continuous ingress, exact partial proofs and held publication owner. Actual app0 and normal teardown. Aggregate UNTESTED; no route/performance/full-matrix acceptance."
   },
   "known_ecology_fixture_resolution": {
     "path": "S6_05_ECOLOGY_FIXTURE_ORACLE_2026_11_29.json",
@@ -1677,5 +1687,35 @@
   "native_probe_verdict_integration": {
     "path": "SMOKE_TERRAIN_UI_COMPONENTS_2026_11_29.json",
     "sha256": "e970cbfb6e2e3fe8c4cedafcc00260a588a469850201d3d356e14d8d7ea21180"
-  }
+  },
+  "parallel_acceptance_2026_11_30": {
+    "date": "2026-11-30",
+    "completed_packages": {
+      "S4.05": {
+        "path": "S4_05_STREAMING_RECONCILIATION_ACCEPTANCE_2026_11_30.json",
+        "sha256": "0e7ad1ff256fa806d46423f0d3a61f63a4c7919b35cfb2517cd97d3212f62cab"
+      },
+      "S5.03": {
+        "path": "S5_03_SURFACE_MATERIAL_CONSUMER_2026_11_30.json",
+        "sha256": "55592ae4ae05d39cec2675288ab648a6093fb60a74a55ecb1d4e378540160a3f"
+      }
+    },
+    "s4_02_partial_source_proof": {
+      "path": "S4_02_Q03_Q05_LEGACY_FACE_EXTRACT_STORAGE_2026_11_30.json",
+      "sha256": "75eebd078861f40faa2cfaec69705f1f6381f77a064d88a1aa4dcb919b8b39e3"
+    },
+    "current_package": "S4.02",
+    "validation": {
+      "cpu_release_tests": 12,
+      "actual_gl_release_tests": 3,
+      "canonical_desktop_release": "PASS",
+      "native_q08_and_flow": "PASS",
+      "native_process_exit_code": 0,
+      "normal_shutdown": "PASS",
+      "whole_smoke_status": "UNTESTED"
+    },
+    "policy": "Independent file ownership; one coordinated Release build/native window. Preserve all original S0-S6 criteria and original failed evidence; do not rerun the audit.",
+    "remaining_scope": "S4.02, S4.06, S5.04-S5.07, S6 and stage-wide final reconciliation remain OPEN."
+  },
+  "next_scoped_action_2026_11_30": "Continue existing S4.02 LIMIT-C1.Q03_Q05: join actual cold/warm legacy mask GL and CPU material batching with the new finite source envelope and retained owners; then remaining packed/baked/GLES, worker scratch and E11/E12 composition. Account for S4.05 sticky order/index/cursor metadata explicitly. Independent S5.04 may proceed under separate file ownership. Keep the original full native, visual, backend, performance and memory matrix and final frozen-source S6 controls."
 }

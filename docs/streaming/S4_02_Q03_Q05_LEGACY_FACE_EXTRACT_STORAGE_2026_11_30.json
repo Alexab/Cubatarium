@@ -28,10 +28,10 @@
   "equations": {
     "backend_request": "The pinned profile requests payload bytes plus 39 bytes for each contiguous payload of at least 4096 bytes",
     "extract": "CPU starts with 256 quad capacity, mask decode starts at 0. Each push past capacity requests max(old+1, old+floor(old/2)). Growth charges old and new buffers together. CPU visibility stays live during emission. Its 65,536 material-word LUT retires before quad growth.",
-    "merge": "Plane map owns one sentinel and one 288-byte node per valid expected distinct key. Duplicate plane keys update the existing grid after find(). At each rehash, include the new plane node and both arrays of two pointers per bucket. Default 8 buckets grow 8× below 512 then 2×. Output reserves the input face count once after insertion.",
+    "merge": "Plane map owns one sentinel and one 288-byte node per valid expected distinct key. Duplicate plane keys update the existing grid after find(). At each rehash, include the new plane node and both arrays of two pointers per bucket. Default 8 buckets grow 8Г— below 512 then 2Г—. Output reserves the input face count once after insertion.",
     "desktop_legacy": "max(cold GLSL source, masks+visibility+material LUT, masks+decoder growth, retained decoded quads+strict merge additional peak)",
     "cpu_fallback": "max(extractor visibility/LUT/quad growth, retained extracted quads+strict merge additional peak)",
-    "source_recipe": "The fixed FaceMaskComputeSource expression has version and prefix owners, fixed definition/concatenation operands, and visibility and final shader accumulation. Charge two slots for the first owners, two for temporaries and four for old and candidate accumulation buffers. Intermediate strings cannot exceed final-length text. The 2L+32 capacity envelope covers 1.5× growth, the allocation mask and the terminator; uint32 decimal conversion fits MSVC SSO."
+    "source_recipe": "The fixed FaceMaskComputeSource expression has version and prefix owners, fixed definition/concatenation operands, and visibility and final shader accumulation. Charge two slots for the first owners, two for temporaries and four for old and candidate accumulation buffers. Intermediate strings cannot exceed final-length text. The 2L+32 capacity envelope covers 1.5Г— growth, the allocation mask and the terminator; uint32 decimal conversion fits MSVC SSO."
   },
   "requested_bytes": {
     "snapshot_inline_separate": 38400,
@@ -95,8 +95,8 @@
       "build/desktop-msvc/s4-column-light-reconciliation/green-cpu-build-r2.log": "f3da2d789f90e90ebd6d538d03b4dbf588af1a35d593f0277f97b47a683a3fd8",
       "build/desktop-msvc/s4-column-light-reconciliation/green-cpu-ctest.log": "5003e40a12f8562329cda5bc8ff9f76820451e778fd35859aabdb0228498735f",
       "build/desktop-msvc/s4-column-light-reconciliation/green-cpu-last-test.log": "87690afa7bf45c9c0bed2821055fa7452fb129a291e3a77c9a94c9a106e3a27d",
-      "build/desktop-msvc/Release/gpu_greedy_face_extract_test.exe": "d6d2e81863b4cd5aac99cb33c9304efd1712a17dd0082280ab19821e0f6a39d2",
-      "build/desktop-msvc/Release/gpu_extract_mesher_parity_test.exe": "587ec81fec2cc1427e0e5fcc89b5ec3e9d52dd25caa583cf6eda04705c327d77"
+      "build/desktop-msvc/s4-legacy-face-extract-storage/gpu_greedy_face_extract_test.exe": "d6d2e81863b4cd5aac99cb33c9304efd1712a17dd0082280ab19821e0f6a39d2",
+      "build/desktop-msvc/s4-legacy-face-extract-storage/gpu_extract_mesher_parity_test.exe": "587ec81fec2cc1427e0e5fcc89b5ec3e9d52dd25caa583cf6eda04705c327d77"
     }
   },
   "remaining": [

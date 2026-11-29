@@ -606,7 +606,7 @@
     {
       "id": "surface-packed-floor-sky-zero",
       "stage": "S5",
-      "status": "OPEN",
+      "status": "RECLASSIFIED_STALE_BAKED_ORACLE_FINAL_NATIVE_MATRIX_OPEN",
       "discovered_by": "S1.04 flat walking native run",
       "evidence": "build\\desktop-msvc\\s1-surface-rd4-20261120-native\\smoke-verdict.json",
       "evidence_sha256": "9cc07639b0545eddb25733d3e98affb1e3520fb95308a30960f4d2795450d615",
@@ -743,7 +743,7 @@
       },
       "blocks_surface_motor_proof": false,
       "blocks_overall_acceptance": true,
-      "next_action": "Join sampled packed draw-source sky0 to current bound field values and the intended physical-light consumer contract; establish engine fault versus stale oracle before changing code or rerunning.",
+      "next_action": "Use the actual selected physical field and framebuffer contract in the existing final frozen-source native surface/motor matrix. Do not infer pixel darkness from baked sky0 and do not rewrite the old verdict.",
       "additional_observation": {
         "artifact": "build\\desktop-msvc\\s1-debt-walk-rd4-20261120-native\\smoke-verdict.json",
         "sha256": "14c8c63bbd853f4cea01f723ef3db8101b93ecc96bc77533b9fcad9e5e46d35f",
@@ -756,6 +756,14 @@
         ],
         "directed_capture": "build\\desktop-msvc\\s1-debt-walk-rd4-20261120-native\\captures\\inspection_0025.png",
         "note": "Floor visibly rendered; do not infer framebuffer darkness solely from baked draw-source sky0. Diagnose oracle/physical-consumer contract."
+      },
+      "consumer_resolution": {
+        "record": {
+          "path": "S5_03_SURFACE_MATERIAL_CONSUMER_2026_11_30.json",
+          "sha256": "55592ae4ae05d39cec2675288ab648a6093fb60a74a55ecb1d4e378540160a3f"
+        },
+        "scope": "Baked0 is not the selected Full physical-light input. Current fixed-pose CPU/packed opaque/cutout field+binding+normal RGB/alpha/depth proof passes. Sky15 reference is preserved.",
+        "historical_limit": "Exact historical frame3300 GPU binding was not captured; original failed archive remains unchanged. The full surface motor/native matrix is still required."
       }
     },
     {
@@ -943,5 +951,34 @@
     "completed_work_packages": 23,
     "total_work_packages": 42,
     "full_S0_S6_complete": false
+  },
+  "parallel_acceptance_2026_11_30": {
+    "date": "2026-11-30",
+    "completed_packages": {
+      "S4.05": {
+        "path": "S4_05_STREAMING_RECONCILIATION_ACCEPTANCE_2026_11_30.json",
+        "sha256": "0e7ad1ff256fa806d46423f0d3a61f63a4c7919b35cfb2517cd97d3212f62cab"
+      },
+      "S5.03": {
+        "path": "S5_03_SURFACE_MATERIAL_CONSUMER_2026_11_30.json",
+        "sha256": "55592ae4ae05d39cec2675288ab648a6093fb60a74a55ecb1d4e378540160a3f"
+      }
+    },
+    "s4_02_partial_source_proof": {
+      "path": "S4_02_Q03_Q05_LEGACY_FACE_EXTRACT_STORAGE_2026_11_30.json",
+      "sha256": "75eebd078861f40faa2cfaec69705f1f6381f77a064d88a1aa4dcb919b8b39e3"
+    },
+    "current_package": "S4.02",
+    "validation": {
+      "cpu_release_tests": 12,
+      "actual_gl_release_tests": 3,
+      "canonical_desktop_release": "PASS",
+      "native_q08_and_flow": "PASS",
+      "native_process_exit_code": 0,
+      "normal_shutdown": "PASS",
+      "whole_smoke_status": "UNTESTED"
+    },
+    "policy": "Independent file ownership; one coordinated Release build/native window. Preserve all original S0-S6 criteria and original failed evidence; do not rerun the audit.",
+    "remaining_scope": "S4.02, S4.06, S5.04-S5.07, S6 and stage-wide final reconciliation remain OPEN."
   }
 }

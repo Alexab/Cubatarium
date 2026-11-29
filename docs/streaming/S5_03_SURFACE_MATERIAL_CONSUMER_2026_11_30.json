@@ -3,8 +3,8 @@
   "date": "2026-11-30",
   "status": "PASS_SCOPED_ACTUAL_GL",
   "package": "S5.03",
-  "package_status": "OPEN",
-  "package_acceptance_owner": "Root verifies the original S5.03 exit gate and updates the master plan; this certificate reports scoped evidence only",
+  "package_status": "COMPLETE",
+  "package_acceptance_owner": "Root; original S5.03 consumer criterion accepted. Stage-wide S5/S6 acceptance remains OPEN.",
   "full_S0_S6_complete": false,
   "fixture_source": {
     "commit": "5e0f9569a0f5c751d551ba6bd46810ff694124a5",
@@ -244,7 +244,12 @@
         "context": "OpenGL 4.3 core 22.20.27.09.230330",
         "status": "PASS",
         "seconds": 2.14,
-        "material_reference_combinations": ["CPU opaque", "CPU cutout", "packed opaque", "packed cutout"]
+        "material_reference_combinations": [
+          "CPU opaque",
+          "CPU cutout",
+          "packed opaque",
+          "packed cutout"
+        ]
       },
       {
         "name": "section_render_light_bindings_driver_test",
@@ -253,7 +258,10 @@
         "context": "OpenGL 3.3 core 22.20.27.09.230330",
         "status": "PASS",
         "seconds": 0.91,
-        "material_reference_combinations": ["CPU opaque", "CPU cutout"]
+        "material_reference_combinations": [
+          "CPU opaque",
+          "CPU cutout"
+        ]
       },
       {
         "name": "gpu_geometry_light_lifecycle_driver_test",
@@ -311,5 +319,13 @@
     "gpu_geometry_light_lifecycle_driver_test: packed geometry/field ownership regression",
     "Preserved S6.03 common-b236 dry-rgb-air-border native baseline/zero-after-fetch/restoration: separate ordinary packed opaque RGB dispatch evidence"
   ],
-  "limits": "Test-only production shader/vertex-format/real-field-binding consumer fixture. It does not replace ordinary GeometryEngine dispatch/native evidence, or the S5.05 backend and full S6 framebuffer/native/performance matrix. The original historical frame lacks a bound GPU receipt. No production source, content, field oracle, shader or cap changed; the one corrected test alpha oracle and its rejected prior reference are preserved with explicit lineage."
+  "limits": "Test-only production shader/vertex-format/real-field-binding consumer fixture. It does not replace ordinary GeometryEngine dispatch/native evidence, or the S5.05 backend and full S6 framebuffer/native/performance matrix. The original historical frame lacks a bound GPU receipt. No production source, content, field oracle, shader or cap changed; the one corrected test alpha oracle and its rejected prior reference are preserved with explicit lineage.",
+  "root_acceptance": {
+    "date": "2026-11-30",
+    "verified_source_and_artifact_hashes": 16,
+    "listed_production_compatibility": "No Git diff from b236 for the three listed production shaders and GeometryEngine.cpp; no claim about other changed owners.",
+    "criterion": "The fixed pose joins deliberately baked0 geometry, a real independently checked sky15/block0 field, actual GPU binding and normal framebuffer RGB/alpha/depth for CPU/packed opaque/cutout. Both negative controls are detected and the exact reference restores.",
+    "historical_limit": "Frame3300 has no GPU binding receipt; the original archive/verdict is retained and is not retroactively accepted.",
+    "remaining": "S5.04-S5.07, the original stage-wide S5 criterion and the full S6 native, visual, backend, performance and memory matrix remain OPEN."
+  }
 }
