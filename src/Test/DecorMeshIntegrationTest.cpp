@@ -4,6 +4,7 @@
 #include "Blocks/BlockRegistry.h"
 #include "Core/Jobs/PipelineAdmission.h"
 #include "Core/Memory/NameStorageSource.h"
+#include "Core/Memory/StlSourceStorage.h"
 #include "Render/Camera/Frustum.h"
 #include "Render/Lighting/SectionRenderLightBindings.h"
 #if defined(SECTION_LIGHT_BINDING_DRIVER)
@@ -131,6 +132,19 @@ struct MeshBuilderAdmissionTestAccess
   // retry permission while the submission epoch changes before delivery.
   static void AdvanceDeliveryEpoch(UAsyncMeshBuilder &builder)
   { builder.Epoch.fetch_add(1,std::memory_order_acq_rel); }
+  static size_t SeedEarlierDiscardedRetries(UAsyncMeshBuilder &builder, size_t count)
+  {
+    std::lock_guard<std::mutex> owner_lock(builder.InFlightMutex);
+    std::lock_guard<std::mutex> discarded_lock(builder.DiscardedMutex);
+    for (size_t i = 0; i < count; ++i)
+      builder.DiscardedRetries.try_emplace(glm::ivec3(1000 + static_cast<int>(i), 0, 0), 1000 + i);
+    return builder.DiscardedRetries.bucket_count();
+  }
+  static size_t DiscardedBucketCount(UAsyncMeshBuilder &builder)
+  {
+    std::lock_guard<std::mutex> lock(builder.DiscardedMutex);
+    return builder.DiscardedRetries.bucket_count();
+  }
 };
 
 struct ChunkMeshCaptureAdmissionTestAccess
@@ -6996,6 +7010,106 @@ static void TestMeshCompletedDrainStorage(
            "mesh drain leaves no duplicate retry ownership");
     std::cout << "mesh_drain_current_successor stale_first=" << stale_first << " PASS\n";
   }
+}
+
+static void TestMeshDrainRetryTableGrowth(
+    cutum::UBlockRegistry &registry,
+    const cutum::UBlockDefinitionStorage *definitions)
+{
+  using namespace cutum;
+  constexpr size_t batch_size = 32;
+  constexpr size_t earlier_retries = 512;
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  UAsyncMeshBuilder builder(1);
+  builder.SetCompletedCapacity(48);
+  const auto initial_buckets =
+      MeshBuilderAdmissionTestAccess::SeedEarlierDiscardedRetries(builder, earlier_retries);
+  const auto coord = [](size_t n) { return glm::ivec3(static_cast<int>(n) * 2, 0, 0); };
+  const auto submit = [&](size_t n, uint64_t revision) {
+    return builder.Enqueue(ChunkMeshSnapshot::Capture(world, coord(n), revision,
+        nullptr, nullptr, MeshLightInputs::PhysicalField), registry, true) &&
+        builder.WaitIdleFor(std::chrono::seconds(5));
+  };
+  for (size_t n = 0; n < batch_size; ++n)
+  {
+    world.SetBlock(coord(n) * CHUNK_SIZE + glm::ivec3(8), kStone);
+    Expect(submit(n, 1200 + n), "mesh retry growth fixture finishes a real result");
+  }
+  const auto ready_credit = UPipelineAdmission::Get().ResultPendingBytes();
+  const auto before = builder.GetRetryStorageSnapshot();
+  Expect(before.completed_count == batch_size && before.discarded_count == earlier_retries &&
+             ready_credit > 0,
+         "full delivery prefix coexists with the earlier retry table");
+  std::array<uint64_t, batch_size> job_ids{};
+  size_t index = 0;
+  builder.InspectCompletedStorage([](size_t) {}, [&](const MeshBuildResult &result, bool ready) {
+    if (ready)
+    {
+      Expect(index < job_ids.size() && result.coord == coord(index), "retry fixture preserves FIFO order");
+      job_ids[index++] = result.jobId;
+    }
+  });
+  Expect(index == batch_size, "retry fixture captured exact ready job identities");
+  MeshBuilderAdmissionTestAccess::AdvanceDeliveryEpoch(builder);
+
+  size_t refusals = 0;
+  bool drained = false;
+  for (; refusals < 160; ++refusals)
+  {
+    observation::Counts storage;
+    {
+      observation::Scope measure(refusals);
+      Expect(builder.DrainCompleted(batch_size).empty(), "all ready results are from the old epoch");
+      storage = observation::Snapshot();
+    }
+    if (storage.refusals == 0)
+    {
+      drained = true;
+      const auto buckets = MeshBuilderAdmissionTestAccess::DiscardedBucketCount(builder);
+      const auto retained = builder.GetRetryStorageSnapshot().discarded.live_bytes;
+      std::cout << "mesh_drain_retry_growth earlier_retries=" << earlier_retries
+                << " staged=" << batch_size << " buckets_before=" << initial_buckets
+                << " buckets_after=" << buckets << " refusals=" << refusals
+                << " observed_peak=" << storage.peak << " refreshed_live=" << storage.live
+                << " live_blocks=" << storage.blocks << " retained_pmr_growth="
+                << retained - before.discarded.live_bytes << '\n';
+      if (StlSourceStorage::SupportedProfile())
+      {
+        constexpr size_t staged_node_requests = batch_size * 40;
+        constexpr size_t receiver_array_request = 1024 * 16;
+        constexpr size_t refreshed_cross_requests = batch_size * 176;
+        Expect(initial_buckets == 512 && buckets == 1024 && storage.peak <= 219695 &&
+                   storage.peak >= 219119 && storage.attempts == 111 &&
+                   storage.live == staged_node_requests + receiver_array_request + refreshed_cross_requests &&
+                   retained == before.discarded.live_bytes + staged_node_requests + (1024 - 512) * 16,
+               "32 stale results and the receiving rehash fit the pinned source envelope");
+      }
+      break;
+    }
+    const auto after = builder.GetRetryStorageSnapshot();
+    Expect(storage.live == 0 && storage.blocks == 0 && after.completed_count == batch_size &&
+               after.in_flight_count == batch_size && after.discarded_count == earlier_retries &&
+               after.discarded.live_bytes == before.discarded.live_bytes &&
+               UPipelineAdmission::Get().ResultPendingBytes() == ready_credit &&
+               builder.GetDiscardedLateCount() == 0,
+           "refused delivery preserves the full ready prefix and the original retry table");
+  }
+  const auto after = builder.GetRetryStorageSnapshot();
+  Expect(drained && refusals > 0 && after.completed_count == 0 && after.in_flight_count == 0 &&
+             after.discarded_count == earlier_retries + batch_size &&
+             builder.GetDiscardedLateEpochCount() == batch_size,
+         "successful preparation merges each stale result into one retry");
+  for (size_t n = 0; n < batch_size; ++n)
+    Expect(builder.OwnsDiscardedRetry({coord(n), job_ids[n]}),
+           "the merged retry retains every exact stale job identity");
+  Expect(submit(0, 1232), "the merged retry admits current work on the real worker");
+  const auto current = builder.DrainCompleted(1);
+  Expect(current.size() == 1 && current.front().sourceRevision == 1232 &&
+             !current.front().batches.empty() &&
+             builder.GetRetryStorageSnapshot().discarded_count == earlier_retries + batch_size - 1,
+         "one current result replaces its stale retry and keeps the other receipts");
 }
 
 static void TestMeshSameKeySupersession(
@@ -14603,6 +14717,7 @@ int main(int argc, char **argv)
   TestCachedPreviewAfterProofOnlyCompletion(registry, definitions.get());
   TestSelectiveMeshLeaseWorkerLifecycle(registry, definitions.get());
   TestMeshCompletedDrainStorage(registry, definitions.get());
+  TestMeshDrainRetryTableGrowth(registry, definitions.get());
   TestMeshSameKeySupersession(registry, definitions.get());
   TestCancelledMeshRetryReceipts(registry, definitions.get());
   TestMeshCancellationStorage(registry, definitions.get());
