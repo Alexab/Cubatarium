@@ -218,9 +218,9 @@ void UCore::WriteRelocatedWorldLocation(const std::filesystem::path &source,
                                         const std::filesystem::path &destination) const
 {
   const auto name = source.filename().u8string();
-  const auto resolved = WorldFolderPath(name);
-  if (ActiveWorldFolder != source || resolved.empty() ||
-      !std::filesystem::equivalent(source, resolved))
+  const auto old_location = ReadWorldLocator(ConfigFilePath, name);
+  const auto resolved = old_location ? *old_location : WorldPath / std::filesystem::u8path(name);
+  if (ActiveWorldFolder != source || !std::filesystem::equivalent(source, resolved))
     throw std::runtime_error("The active world location changed during relocation");
   WriteWorldLocator(ConfigFilePath, name, destination);
 }

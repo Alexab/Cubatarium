@@ -57,6 +57,16 @@ WorldOperationKind KindForRunnerOp(WorldRunnerOp op)
   return WorldOperationKind::Load;
 }
 
+bool RelocationFailureNeedsDecision(const std::error_code &error)
+{
+  return SaveFailureNeedsNewLocation(error) ||
+         error == std::errc::file_exists ||
+         error == std::errc::invalid_argument ||
+         error == std::errc::operation_not_supported ||
+         error == std::errc::no_such_file_or_directory ||
+         error == std::errc::state_not_recoverable;
+}
+
 constexpr int kChunkBudgetPerFrame = 16;
 constexpr int kEnterGameGpuWarmupMinFrames = 3;
 constexpr int kEnterGameGpuWarmupMaxFrames = 24;
@@ -189,9 +199,39 @@ bool UWorldOperationRunner::TickSave(IUProgressSink &sink, int budget,
 
 bool UWorldOperationRunner::TickRelocation(IUProgressSink &sink, int budget)
 {
+  if (std::chrono::steady_clock::now() < SaveRetryAt)
+    return false;
+  SaveRetryAt = {};
   std::filesystem::path destination;
   std::string persistence_path;
   bool writing_location = false;
+  bool keep_prepared_stage = false;
+  const auto fail = [&](const std::exception &error, const std::error_code &code) {
+    CubatariumLogError("SaveRelocation", error.what());
+    bool retry = Request.retryTransientSave && code && !RelocationFailureNeedsDecision(code);
+    if (Relocation && (!retry || !keep_prepared_stage))
+    {
+      World.CancelCooperativeOperation();
+      if (!Relocation->Rollback())
+      {
+        CubatariumLogError("SaveRelocation", "Could not remove the provisional world copy");
+        retry = false;
+      }
+      Relocation.reset();
+    }
+    if (retry)
+    {
+      SaveRetryAt = std::chrono::steady_clock::now() + kSaveRetryDelay;
+      sink.Report("move", -1.f, "Moving the world...");
+      return false;
+    }
+    SaveFailure = true;
+    Fail(writing_location
+        ? "The game could not save the new location in its settings. Check that the settings drive can be written, then choose a folder again."
+        : "The world could not be saved in the selected folder. Choose another folder or try again.",
+        sink);
+    return true;
+  };
   try
   {
     const auto &source = Core.GetActiveWorldFolder();
@@ -209,7 +249,12 @@ bool UWorldOperationRunner::TickRelocation(IUProgressSink &sink, int budget)
     if (!World.TickCooperativeStagedSave(sink, budget, *Relocation))
       return false;
     if (!World.GetCooperativeSaveError().empty())
+    {
+      const auto error = World.GetCooperativeSaveErrorCode();
+      if (error)
+        throw std::system_error(error, World.GetCooperativeSaveError());
       throw std::runtime_error(World.GetCooperativeSaveError());
+    }
     if (!World.CanCommitCooperativeStagedSave())
       throw std::runtime_error("The current world changed before the move could be verified.");
 
@@ -218,26 +263,18 @@ bool UWorldOperationRunner::TickRelocation(IUProgressSink &sink, int budget)
     persistence_path = destination.string();
     if (std::filesystem::path(persistence_path) != destination)
       throw std::runtime_error("The selected folder name cannot be used by world storage.");
+    keep_prepared_stage = true;
     Relocation->Publish();
     writing_location = true;
     Core.WriteRelocatedWorldLocation(source, destination);
   }
+  catch (const std::system_error &error)
+  {
+    return fail(error, error.code());
+  }
   catch (const std::exception &error)
   {
-    CubatariumLogError("SaveRelocation", error.what());
-    if (Relocation)
-    {
-      World.CancelCooperativeOperation();
-      if (!Relocation->Rollback())
-        CubatariumLogError("SaveRelocation", "Could not remove the provisional world copy");
-      Relocation.reset();
-    }
-    SaveFailure = true;
-    Fail(writing_location
-        ? "The game could not save the new location in its settings. Check that the settings drive can be written, then choose a folder again."
-        : "The world could not be saved in the selected folder. Choose another folder or try again.",
-        sink);
-    return true;
+    return fail(error, {});
   }
 
   // The locator now points to a complete directory. No allocation or file

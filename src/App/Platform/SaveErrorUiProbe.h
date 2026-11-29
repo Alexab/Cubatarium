@@ -582,7 +582,7 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
                                 {"dirty_edit_retained", true},
                                 {"committed_predecessor_retained", true}};
 #ifdef _WIN32
-    const auto choose_folder = [&](const std::optional<fs::path> &choice) {
+    const auto choose_folder = [&](const std::optional<fs::path> &choice, bool wait_for_completion = true) {
       application.SaveFolderProbeChoice = &choice;
       Restore restore_choice{[&] { application.SaveFolderProbeChoice = previous_chooser; }};
       click_label("Choose save folder");
@@ -593,7 +593,8 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
               "folder choice uses the actual mouse-scheduled recovery action");
       phase.Close();
       application.Update(0.0);
-      finish();
+      if (wait_for_completion)
+        finish();
     };
     auto *const failure_screen = application.ProgressScreen;
     choose_folder(std::nullopt);
@@ -651,28 +652,38 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
     locator_blocker += ".tmp";
     fs::create_directories(locator_blocker.parent_path());
     require(fs::create_directory(locator_blocker), "own an actual late locator write blocker");
-    choose_folder(chosen);
-    require(!application.WorldOpRunner->Succeeded() && application.WorldOpRunner->HasSaveFailure() &&
-                application.WorldOpRunner->ErrorMessage().find("settings") != std::string::npos &&
-                application.State == AppState::MainMenu &&
+    world->SetChunkWriteFormat(ChunkWriteFormat::Json);
+    choose_folder(chosen, false);
+    auto *const relocation_owner = application.WorldOpRunner.get();
+    const auto locator_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(12);
+    while (relocation_owner->IsActive() && !fs::exists(destination))
+    {
+      require(std::chrono::steady_clock::now() < locator_deadline,
+              "relocation reaches the late location write");
+      application.Update(0.0);
+      std::this_thread::yield();
+    }
+    require(relocation_owner->IsActive() && !relocation_owner->HasSaveFailure() &&
+                relocation_owner->ErrorMessage().empty() &&
+                application.State == AppState::Loading && application.ProgressSink.Get().phaseId == "move" &&
                 core.GetActiveWorldFolder() == source && world->GetWorldFolderPath() == source.string() &&
                 world->ModifiedChunks.count(floor) && world->BlockWorld.GetBlock(cell) == 8 &&
-                !fs::exists(destination) && fs::is_empty(chosen) &&
+                fs::is_directory(destination) && read_file(destination / extra) == extra_bytes &&
                 !ReadWorldLocator(config, world_name) &&
                 read_file(source / "world_data.json") == old_world_data &&
                 read_file(source / "ownership_snapshot.json") == old_ownership &&
                 fs::remove(locator_blocker),
-            "late locator refusal rolls back publication and preserves original world and edits");
-    report["relocation_late_locator_rollback"] = true;
-
-    world->SetChunkWriteFormat(ChunkWriteFormat::Json);
-    choose_folder(chosen);
-    require(application.WorldOpRunner->Succeeded() && !application.ProgressScreen &&
+            "temporary locator refusal keeps neutral move progress and preserves the current world and edits");
+    finish();
+    require(application.WorldOpRunner.get() == relocation_owner && relocation_owner->Succeeded() &&
+                !application.ProgressScreen &&
                 application.WorldSessionActive && world->ModifiedChunks.empty() &&
                 fs::equivalent(core.GetActiveWorldFolder(), destination) &&
                 fs::equivalent(world->GetWorldFolderPath(), destination) &&
                 ReadWorldLocator(config, world_name) == fs::canonical(destination),
             "verified relocation durably remaps and only then acknowledges the source world");
+    report["relocation_late_locator_retry"] = {{"silent_retry", true}, {"same_runner", true},
+                                               {"prepared_copy_retained", true}, {"ack_after_locator", true}};
     core.ActiveWorldFolder.clear();
     core.PrepareLoadWorld(world_name);
     require(fs::equivalent(core.GetActiveWorldFolder(), destination),

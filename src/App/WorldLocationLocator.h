@@ -1,6 +1,7 @@
 #pragma once
 
 #include "World/IO/AtomicWorldFile.h"
+#include <cerrno>
 #include <filesystem>
 #include <fstream>
 #include <nlohmann/json.hpp>
@@ -44,7 +45,12 @@ ReadWorldLocator(const std::filesystem::path &config, const std::string &name)
     throw fs::filesystem_error("Cannot read the saved world location", file, error);
   if (!fs::is_regular_file(status))
     throw std::runtime_error("The saved world location record is invalid");
+  errno = 0;
   std::ifstream input(file, std::ios::binary);
+  if (!input)
+    throw fs::filesystem_error("Cannot open the saved world location", file,
+        errno ? std::error_code(errno, std::generic_category())
+              : std::make_error_code(std::errc::io_error));
   const auto record = nlohmann::json::parse(input);
   const auto location = fs::u8path(record.at("folder").get<std::string>());
   if (record.at("version") != 1 || record.at("world") != name ||

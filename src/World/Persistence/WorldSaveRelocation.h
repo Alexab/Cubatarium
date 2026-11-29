@@ -57,13 +57,7 @@ public:
       ancestor = next;
     }
     Destination = Parent / Source.filename();
-    std::error_code status_error;
-    const auto destination_status = fs::symlink_status(Destination, status_error);
-    if (status_error && status_error != std::errc::no_such_file_or_directory)
-      throw fs::filesystem_error("Cannot inspect the destination", Destination, status_error);
-    if (destination_status.type() != fs::file_type::not_found)
-      throw fs::filesystem_error("A world already occupies the destination", Destination,
-                                 std::make_error_code(std::errc::file_exists));
+    RequireAbsentDestination();
 
     static std::atomic<uint64_t> sequence{0};
     const auto nonce = std::chrono::steady_clock::now().time_since_epoch().count();
@@ -131,13 +125,23 @@ public:
   void Publish()
   {
     namespace fs = std::filesystem;
-    if (!Copied || Published || !StillOwns(Staging) || GetIdentity(Source) != SourceIdentity)
+    const auto &owned = Published ? Destination : Staging;
+    if (!Copied || !StillOwns(owned) || GetIdentity(Source) != SourceIdentity)
       throw fs::filesystem_error("Staging is unavailable for publication", Staging,
                                  std::make_error_code(std::errc::state_not_recoverable));
+    if (Published)
+      return;
+    RequireAbsentDestination();
 #ifdef _WIN32
     if (!MoveFileExW(Staging.c_str(), Destination.c_str(), MOVEFILE_WRITE_THROUGH))
+    {
+      const auto error = std::error_code(static_cast<int>(GetLastError()), std::system_category());
+      // A competing creator may have claimed the destination after the check.
+      // Report that actionable condition even if the rename returned access denied.
+      RequireAbsentDestination();
       throw fs::filesystem_error("Cannot publish the relocated world", Staging, Destination,
-          std::error_code(static_cast<int>(GetLastError()), std::system_category()));
+                                 error);
+    }
 #elif defined(__linux__) && defined(SYS_renameat2)
     // Atomic, exclusive rename even if another creator claims the chosen name.
     constexpr unsigned rename_noreplace = 1;
@@ -196,6 +200,18 @@ public:
 
 private:
   using DirectoryIdentity = std::array<uint64_t, 2>;
+
+  void RequireAbsentDestination() const
+  {
+    namespace fs = std::filesystem;
+    std::error_code error;
+    const auto status = fs::symlink_status(Destination, error);
+    if (error && error != std::errc::no_such_file_or_directory)
+      throw fs::filesystem_error("Cannot inspect the destination", Destination, error);
+    if (status.type() != fs::file_type::not_found)
+      throw fs::filesystem_error("A world already occupies the destination", Destination,
+                                 std::make_error_code(std::errc::file_exists));
+  }
 
   static std::filesystem::file_status PlainEntryStatus(const std::filesystem::path &path)
   {
