@@ -1713,6 +1713,7 @@ private:
                            int max_per_frame, int &scheduled);
   MeshEnqueueResult TryScheduleCpuMesh(ChunkMeshSnapshot &&snapshot,
                                        UBlockRegistry &registry, bool force_cpu);
+  void ObserveAdmittedMeshSnapshotStorage() noexcept;
   int ComputeCaptureRetryBudget(int max_schedule_per_frame,
                                 int scheduled_ok) const;
   bool ShouldDeferNewCaptureEnqueue(int first_mesh_cap) const;
@@ -2065,6 +2066,8 @@ private:
   glm::ivec3 MeshFocusGroundChunk{0};
   int MeshFocusRadiusChunks{6};
   uint64_t MeshFocusFrameEpoch{0};
+  uint64_t LastMeshTaskStorageSampleFrame{0};
+  uint8_t MeshTaskStorageSamples{0};
   bool MeshFocusValid{false};
   /// Kept for existing telemetry consumers; the value is zero now that dirty
   /// membership is counted by the authoritative Dirty set column index.

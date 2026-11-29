@@ -7021,6 +7021,7 @@ MeshEnqueueResult UChunkMeshCache::TryScheduleCpuMesh(
       active.first->second = revision;
       if (watch != FmDirtyGpuWatchAge_.end())
         watch->second = 0;
+      ObserveAdmittedMeshSnapshotStorage();
       return result;
     }
   }
@@ -7035,6 +7036,44 @@ MeshEnqueueResult UChunkMeshCache::TryScheduleCpuMesh(
   if (new_active)
     ActiveMeshSourceRevision.erase(coord);
   return result;
+}
+
+void UChunkMeshCache::ObserveAdmittedMeshSnapshotStorage() noexcept
+{
+  constexpr unsigned max_samples = 8;
+  if (MeshTaskStorageSamples == max_samples || !MeshFocusFrameEpoch ||
+      MeshFocusFrameEpoch == LastMeshTaskStorageSampleFrame || !CaptureStore.Size() ||
+      !IsEnvironmentFlagEnabled("CUBATARIUM_WORLD_MEMORY_PHASES"))
+    return;
+  try
+  {
+    // The owner thread keeps the cache stable while the task resource is sampled.
+    const auto tasks = AsyncBuilder->InspectTaskStorage();
+    if (!tasks.live_allocations)
+      return;
+    const auto cache = CaptureStore.InspectStorage();
+    if (!cache.backing.supported || cache.backing.overflow)
+      return;
+    const auto slot_limit = UPipelineAdmission::Get().ReadReservations().work_slot_limit;
+    std::ostringstream out;
+    out << "{\"schema\":\"mesh-task-snapshot-storage.v1\""
+        << ",\"frame_epoch\":" << MeshFocusFrameEpoch
+        << ",\"capture_world_epoch\":" << CaptureStore.WorldEpoch()
+        << ",\"snapshot_bytes\":" << sizeof(ChunkMeshSnapshot)
+        << ",\"work_slot_limit\":" << slot_limit
+        << ",\"task_count\":" << tasks.live_allocations
+        << ",\"task_requested_bytes\":" << tasks.live_bytes
+        << ",\"capture_cache_entries\":" << cache.entries
+        << ",\"capture_cache_credits\":" << cache.credits
+        << ",\"capture_cache_requested_bytes\":" << cache.backing.requested << "}";
+    CubatariumLogInfo("MeshTaskSnapshotStorage", out.str());
+    LastMeshTaskStorageSampleFrame = MeshFocusFrameEpoch;
+    ++MeshTaskStorageSamples;
+  }
+  catch (const std::exception &)
+  {
+    // A diagnostic failure leaves the already admitted task and its source intact.
+  }
 }
 
 void UChunkMeshCache::AgeFmDirtyGpuWatchFrames()

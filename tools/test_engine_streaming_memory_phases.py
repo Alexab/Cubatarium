@@ -6,6 +6,7 @@ from engine_streaming_memory_phases import (
     GENERATION_COMMIT,
     RELIGHT_APPLY,
     verify_generation_working_samples,
+    verify_mesh_task_storage_samples,
     verify_phase,
     verify_relight_working_samples,
 )
@@ -188,6 +189,40 @@ class RetainedMemoryPhaseTest(unittest.TestCase):
                 row["mesh_snapshot_owners"][counter] = value
                 with self.assertRaisesRegex(ValueError, message):
                     verify_phase(row, 17)
+
+
+class MeshTaskStorageSampleTest(unittest.TestCase):
+    def sample(self):
+        return {
+            "schema": "mesh-task-snapshot-storage.v1",
+            "frame_epoch": 415,
+            "capture_world_epoch": 2,
+            "snapshot_bytes": 80,
+            "work_slot_limit": 8,
+            "task_count": 2,
+            "task_requested_bytes": 200,
+            "capture_cache_entries": 3,
+            "capture_cache_credits": 2,
+            "capture_cache_requested_bytes": 270,
+        }
+
+    def test_owns_distinct_task_and_cache_backing_at_admission(self):
+        row = self.sample()
+        self.assertEqual(verify_mesh_task_storage_samples([row]), [row])
+
+    def test_cannot_substitute_reservations_for_real_backing(self):
+        for key, value in (("task_count", 9), ("task_requested_bytes", 0),
+                           ("capture_cache_requested_bytes", 0), ("capture_cache_credits", 4)):
+            with self.subTest(counter=key):
+                row = self.sample()
+                row[key] = value
+                with self.assertRaisesRegex(ValueError, "invalid simultaneous mesh task"):
+                    verify_mesh_task_storage_samples([row])
+
+    def test_rejects_duplicate_admission_frame(self):
+        row = self.sample()
+        with self.assertRaisesRegex(ValueError, "invalid simultaneous mesh task"):
+            verify_mesh_task_storage_samples([row, row])
 
 
 class GenerationWorkingStorageTest(unittest.TestCase):

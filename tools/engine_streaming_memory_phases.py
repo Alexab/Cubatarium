@@ -17,6 +17,7 @@ PHASES = {
 MARKER = b" [WorldMemoryPhase] "
 GENERATION_MARKER = b" [GenerationWorkingStorage] "
 RELIGHT_MARKER = b" [RelightWorkingStorage] "
+MESH_TASK_MARKER = b" [MeshTaskSnapshotStorage] "
 RELIGHT_APPLY = re.compile(rb" \[RelightAudit\] apply job=(\d+) [^\r\n]*? submit_epoch=(\d+)\b")
 GENERATION_COMMIT = re.compile(
     rb" \[WorldColumnSource\] source=procedural outcome=committed "
@@ -104,6 +105,27 @@ def verify_mesh_snapshot_owners(row, retained, work_slot_limit, generation_total
     if natural(row, "named_with_mesh_snapshot_owners_bytes") != generation_total + task_bytes + allocator + host:
         raise ValueError("mesh snapshot subtotal includes a duplicate or missing contribution")
     return row
+
+
+def verify_mesh_task_storage_samples(rows):
+    keys = set()
+    for row in rows:
+        frame = natural(row, "frame_epoch")
+        epoch = natural(row, "capture_world_epoch")
+        width = natural(row, "snapshot_bytes")
+        task_count = natural(row, "task_count")
+        task_bytes = natural(row, "task_requested_bytes")
+        slot_limit = natural(row, "work_slot_limit")
+        cache_count = natural(row, "capture_cache_entries")
+        cache_credits = natural(row, "capture_cache_credits")
+        cache_bytes = natural(row, "capture_cache_requested_bytes")
+        if (row.get("schema") != "mesh-task-snapshot-storage.v1" or (epoch, frame) in keys or
+                not min(frame, epoch, width, task_count, cache_count) or task_count > slot_limit or
+                task_bytes < task_count * width or task_bytes % task_count or
+                cache_count > 512 or cache_credits > cache_count or cache_bytes < cache_count * width):
+            raise ValueError("invalid simultaneous mesh task and capture-cache storage")
+        keys.add((epoch, frame))
+    return rows
 
 
 def verify_worker_buffer_union(sample):
@@ -282,6 +304,7 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
     relight_rows = []
     relight_seen = set()
     relight_applied = set()
+    mesh_tasks = []
     for info in logs:
         with info.open("rb") as stream:
             for line in stream:
@@ -290,6 +313,8 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
                                                 require_stock_mesh=require_stock_mesh,
                                                 require_generation_buffers=require_generation_buffers,
                                                 require_mesh_snapshots=require_mesh_snapshots))
+                if require_mesh_snapshots and MESH_TASK_MARKER in line:
+                    mesh_tasks.append(json.loads(line.split(MESH_TASK_MARKER, 1)[1]))
                 if require_generation_work:
                     if GENERATION_MARKER in line:
                         worker_rows.append(json.loads(line.split(GENERATION_MARKER, 1)[1]))
@@ -341,15 +366,18 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
         result["relight_working_storage"] = verify_relight_working_samples(relight_rows, relight_applied)
     if require_mesh_snapshots:
         rows = [sample["mesh_snapshot_owners"] for sample in samples]
-        widths = {row["task_requested_bytes"] // row["task_count"] for row in rows if row["task_count"]}
-        if len({row["snapshot_bytes"] for row in rows}) != 1 or len(widths) > 1:
+        admissions = verify_mesh_task_storage_samples(mesh_tasks)
+        widths = {row["task_requested_bytes"] // row["task_count"]
+                  for row in rows + admissions if row["task_count"]}
+        if len({row["snapshot_bytes"] for row in rows + admissions}) != 1 or len(widths) > 1:
             raise ValueError("mesh snapshot allocation widths changed within one run")
         overlaps = [sample for sample in samples if sample["mesh_snapshot_owners"]["task_count"] and
                     sample["retained_payloads"]["capture_cache_entries"]]
-        if not overlaps:
+        if not overlaps and not admissions:
             raise ValueError("no mesh task storage was observed alongside the capture cache")
         result["mesh_snapshot_observation"] = {
             "task_cache_overlap_phases": len(overlaps),
+            "task_cache_admission_samples": admissions,
             "task_allocation_bytes": next(iter(widths)),
             "ready_gpu_snapshot_observed": any(row["ready_gpu_snapshots"] for row in rows),
             "pending_gpu_snapshot_observed": any(row["gpu_pending_snapshots"] for row in rows),
