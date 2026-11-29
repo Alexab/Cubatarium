@@ -185,7 +185,10 @@ struct Bindings
 {
   GLint program{}, generic{};
   std::array<GLuint, 2> indexed{};
-  bool operator==(const Bindings &) const = default;
+  bool operator==(const Bindings &other) const
+  {
+    return program == other.program && generic == other.generic && indexed == other.indexed;
+  }
 };
 
 inline Bindings ReadBindings()
