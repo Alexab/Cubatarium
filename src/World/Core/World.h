@@ -370,6 +370,9 @@ public:
                            bool skip_quiesce = false);
   /// Write world_data.json only (view, packs, seed metadata) — no terrain dump.
   void PersistWorldMetadata();
+  bool RequestWorldMetadataSave() noexcept;
+  std::error_code TickWorldMetadataSave(std::chrono::steady_clock::time_point now);
+  void SuspendWorldMetadataSave() noexcept;
 
   void BeginCooperativeLoad(const std::string &world_folder_path);
   bool TickCooperativeLoad(class IUProgressSink &sink, int chunkBudget);

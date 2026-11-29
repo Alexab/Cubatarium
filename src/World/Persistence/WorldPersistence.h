@@ -155,6 +155,9 @@ public:
   void SaveUsers(UWorld &world, const std::string &file_name);
   void LoadWorldData(UWorld &world, const std::string &file_name);
   void SaveWorldData(UWorld &world, const std::string &file_name);
+  void RequestWorldMetadataSave() noexcept;
+  std::error_code TickWorldMetadataSave(UWorld &world, std::chrono::steady_clock::time_point now);
+  void SuspendWorldMetadataSave() noexcept;
 
   AsyncChunkIoTickMetrics TickAsyncChunkIo(UWorld &world,
                                            std::size_t max_slice_applies = 0,
@@ -325,6 +328,7 @@ private:
   bool SessionLightFlagsCurrent(uint64_t revision) const noexcept;
   void AcknowledgeSessionLightFlags(uint64_t revision) noexcept;
   void ActivateRelocatedFolder(std::string folder) noexcept;
+  std::chrono::steady_clock::time_point WorldMetadataRetryAt{};
 
   auto MakeStoredUWorldPersistence0();
 

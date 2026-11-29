@@ -4,12 +4,16 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
+#pragma push_macro("near")
+#pragma push_macro("far")
 #include <windows.h>
 #include <shobjidl.h>
 #define GLFW_EXPOSE_NATIVE_WIN32
 #include <GLFW/glfw3.h>
 #include <GLFW/glfw3native.h>
 #undef GLFW_EXPOSE_NATIVE_WIN32
+#pragma pop_macro("far")
+#pragma pop_macro("near")
 
 #include <filesystem>
 #include <memory>

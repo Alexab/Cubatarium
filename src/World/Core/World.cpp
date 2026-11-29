@@ -15500,6 +15500,25 @@ void UWorld::PersistWorldMetadata()
   SaveWorldData(folder + "/world_data.json");
 }
 
+bool UWorld::RequestWorldMetadataSave() noexcept
+{
+  if (!Persistence || WorldName.empty() || GetWorldFolderPath().empty())
+    return false;
+  Persistence->RequestWorldMetadataSave();
+  return true;
+}
+
+std::error_code UWorld::TickWorldMetadataSave(std::chrono::steady_clock::time_point now)
+{
+  return Persistence ? Persistence->TickWorldMetadataSave(*this, now) : std::error_code{};
+}
+
+void UWorld::SuspendWorldMetadataSave() noexcept
+{
+  if (Persistence)
+    Persistence->SuspendWorldMetadataSave();
+}
+
 void UWorld::BeginCooperativeLoad(const std::string &world_folder_path)
 {
   if (!CoopSession)

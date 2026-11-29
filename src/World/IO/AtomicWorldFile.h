@@ -9,7 +9,11 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
+#pragma push_macro("near")
+#pragma push_macro("far")
 #include <windows.h>
+#pragma pop_macro("far")
+#pragma pop_macro("near")
 #endif
 
 namespace cutum

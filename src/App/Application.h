@@ -270,6 +270,7 @@ private:
   void ShowWorldProgressScreen();
   void InstallSaveRecoveryActions();
   void ChooseSaveFolder();
+  void TickWorldMetadataSave(std::chrono::steady_clock::time_point now);
   void ShowMainMenu();
   void SaveActiveWorldIfNeeded();
   void ScheduleDeferredMenuAction(std::function<void()> Action);

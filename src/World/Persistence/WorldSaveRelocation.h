@@ -16,7 +16,11 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
+#pragma push_macro("near")
+#pragma push_macro("far")
 #include <windows.h>
+#pragma pop_macro("far")
+#pragma pop_macro("near")
 #else
 #include <sys/stat.h>
 #if defined(__linux__)
@@ -40,6 +44,7 @@ public:
     RequirePlainDirectory(source);
     RequirePlainDirectory(chosen_parent);
     Source = fs::canonical(source);
+    SourceIdentity = GetIdentity(Source);
     Parent = fs::canonical(chosen_parent);
     for (auto ancestor = Parent; !ancestor.empty();)
     {
@@ -85,7 +90,7 @@ public:
       return true;
     if (!CopyStarted)
     {
-      if (!StillOwns(Staging))
+      if (!StillOwns(Staging) || GetIdentity(Source) != SourceIdentity)
         throw fs::filesystem_error("Staging directory was replaced", Staging,
                                    std::make_error_code(std::errc::state_not_recoverable));
       MaxPathUnits = Source.native().size();
@@ -126,7 +131,7 @@ public:
   void Publish()
   {
     namespace fs = std::filesystem;
-    if (!Copied || Published || !StillOwns(Staging))
+    if (!Copied || Published || !StillOwns(Staging) || GetIdentity(Source) != SourceIdentity)
       throw fs::filesystem_error("Staging is unavailable for publication", Staging,
                                  std::make_error_code(std::errc::state_not_recoverable));
 #ifdef _WIN32
@@ -180,9 +185,10 @@ public:
     storage.Add(sizeof(*this));
     for (const auto *path : {&Source, &Parent, &Staging, &Destination})
       storage.Text(path->native());
-    if (CopyStarted && !Copied)
+    if (Cursor != std::filesystem::recursive_directory_iterator{})
     {
-      const auto traversal = BoundCatalogFilesystemSource({MaxPathUnits, MaxDepth, 0, true});
+      const size_t path_units = std::max(MaxPathUnits, Cursor->path().native().size());
+      const auto traversal = BoundCatalogFilesystemSource({path_units, MaxDepth, 0, true});
       storage.bytes.supported &= traversal.supported && !traversal.overflow;
       storage.Add(traversal.traversal_heap_upper);
     }
@@ -278,6 +284,7 @@ private:
   std::filesystem::path Source, Parent, Staging, Destination;
   std::filesystem::recursive_directory_iterator Cursor;
   DirectoryIdentity Identity{};
+  DirectoryIdentity SourceIdentity{};
   size_t MaxPathUnits{}, MaxDepth{};
   bool OwnsDirectory{}, CopyStarted{}, Copied{}, Published{};
 };

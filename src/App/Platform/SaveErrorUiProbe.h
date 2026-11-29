@@ -354,6 +354,53 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
                                             {"cold_reload_committed", true}};
     application.State = AppState::MainMenu;
     application.ShowMainMenu();
+    const auto metadata = source / "world_data.json";
+    auto metadata_blocker = metadata;
+    metadata_blocker += ".tmp";
+    const auto previous_metadata = ReadOwnershipJson(metadata);
+    require(fs::create_directory(metadata_blocker), "world settings own a temporary writer blocker");
+    auto view = world->GetViewSettings();
+    view.ShowFpWield = !view.ShowFpWield;
+    const auto packs = application.GetCurrentWorldResourcePackSelection();
+    require(application.ApplyWorldSettings(packs, view) &&
+                application.ApplyThrowSettings({ThrowPreset::Custom, 5}),
+            "world settings accept view and throw changes together");
+    const auto metadata_attempt = std::chrono::steady_clock::now();
+    application.TickWorldMetadataSave(metadata_attempt);
+    require(application.State == AppState::MainMenu && !application.ProgressScreen &&
+                world->GetViewSettings().ShowFpWield == view.ShowFpWield &&
+                world->GetThrowSettings().allowed == 5 &&
+                ReadOwnershipJson(metadata) == previous_metadata &&
+                fs::remove(metadata_blocker),
+            "temporary metadata write refusal remains silent and preserves committed settings");
+    world->BeginCooperativeSave(source.string());
+    require(world->HasActiveCooperativeOperation() &&
+                application.ApplyThrowSettings({ThrowPreset::Custom, 9}),
+            "a newer UI setting arrives before the active save writes metadata");
+    const auto metadata_retry = metadata_attempt + kSaveRetryDelay;
+    application.TickWorldMetadataSave(metadata_retry - std::chrono::milliseconds(1));
+    require(ReadOwnershipJson(metadata) == previous_metadata,
+            "metadata retry waits for its exact deadline even after a newer edit");
+    application.TickWorldMetadataSave(metadata_retry);
+    const auto latest_metadata = ReadOwnershipJson(metadata);
+    require(world->HasActiveCooperativeOperation() && !application.ProgressScreen &&
+                latest_metadata.at("view") == view.ToJson() &&
+                latest_metadata.at("throw_settings").at("allowed") == 9,
+            "metadata retry persists both current settings during the ordinary cooperative save");
+    UNullProgressSink metadata_sink;
+    const auto metadata_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(12);
+    while (!world->TickCooperativeSave(metadata_sink, 1))
+    {
+      require(std::chrono::steady_clock::now() < metadata_deadline,
+              "ordinary save covering new settings completes");
+      std::this_thread::yield();
+    }
+    require(world->GetCooperativeSaveError().empty() &&
+                ReadOwnershipJson(metadata).at("view") == latest_metadata.at("view") &&
+                ReadOwnershipJson(metadata).at("throw_settings") == latest_metadata.at("throw_settings"),
+            "overlapping full save persists the latest coalesced world settings");
+    report["transient_metadata_save"] = {{"silent_retry", true}, {"view_committed", true},
+                                         {"latest_throw_allowed", 9}, {"overlapping_save", true}};
     auto &gui = *application.GuiContext;
     const auto paused = application.InspectMainMenuStorage();
     require(paused.supported && paused.present && paused.resume, "paused menu after save retry");

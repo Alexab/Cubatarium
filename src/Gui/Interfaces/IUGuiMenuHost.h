@@ -68,7 +68,7 @@ public:
   virtual WorldViewSettings GetCurrentWorldViewSettings() const = 0;
   virtual bool
   ApplyViewSettingsToCurrentWorld(const WorldViewSettings &view) = 0;
-  /// Apply packs + view in memory and persist world_data.json only.
+  /// Apply packs + view in memory and request persistence of world_data.json.
   virtual bool ApplyWorldSettings(const ResourcePackSelection &selection,
                                   const WorldViewSettings &view) = 0;
   virtual ThrowSettings GetCurrentThrowSettings() const { return {}; }

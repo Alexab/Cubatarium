@@ -29,6 +29,7 @@
 #include "App/Core.h"
 #include "App/Platform/CursorCapture.h"
 #include "App/Platform/SaveFolderChooser.h"
+#include "App/SaveFailurePolicy.h"
 #include "App/Platform/Log.h"
 #include "Audio/AudioApi.h"
 #include "Blocks/BlockDefinitionStorage.h"
@@ -560,6 +561,20 @@ void UApplication::ChooseSaveFolder()
     BeginWorldOperation(std::move(request));
   }
 #endif
+}
+
+void UApplication::TickWorldMetadataSave(std::chrono::steady_clock::time_point now)
+{
+  if (!World || State == AppState::Loading || ProgressScreen)
+    return;
+  const auto error = World->TickWorldMetadataSave(now);
+  if (SaveFailureNeedsNewLocation(error))
+  {
+    World->SuspendWorldMetadataSave();
+    ShowFatalSaveFailure(error == std::errc::no_space_on_device
+        ? "The save disk is full. Your latest changes remain in memory."
+        : "The current save location cannot store this world. Your latest changes remain in memory.");
+  }
 }
 
 void UApplication::OnWorldOperationFinished()
@@ -1159,16 +1174,16 @@ ResourcePackSelection UApplication::GetCurrentWorldResourcePackSelection() const
 bool UApplication::ApplyResourcePacksToCurrentWorld(
     const ResourcePackSelection &selection)
 {
-  if (!Core)
+  if (!Core || !World)
   {
     return false;
   }
-  if (!Core->ApplyResourcePacksToCurrentWorld(selection))
+  if (!Core->ApplyResourcePacksInMemory(selection))
   {
     return false;
   }
   RefreshBlockCatalog();
-  return true;
+  return World->RequestWorldMetadataSave();
 }
 
 ThrowSettings UApplication::GetCurrentThrowSettings() const
@@ -1180,8 +1195,7 @@ bool UApplication::ApplyThrowSettings(const ThrowSettings &settings)
   if (!World)
     return false;
   World->SetThrowSettings(settings);
-  World->PersistWorldMetadata();
-  return true;
+  return World->RequestWorldMetadataSave();
 }
 WorldViewSettings UApplication::GetCurrentWorldViewSettings() const
 {
@@ -1191,16 +1205,16 @@ WorldViewSettings UApplication::GetCurrentWorldViewSettings() const
 bool UApplication::ApplyViewSettingsToCurrentWorld(
     const WorldViewSettings &view)
 {
-  if (!Core)
+  if (!Core || !World)
   {
     return false;
   }
-  const bool ok = Core->ApplyViewSettingsToCurrentWorld(view);
+  const bool ok = Core->ApplyViewSettingsInMemory(view);
   if (ok)
   {
     OnGameplayViewProjectionChanged();
   }
-  return ok;
+  return ok && World->RequestWorldMetadataSave();
 }
 
 bool UApplication::ApplyWorldSettings(const ResourcePackSelection &selection,
@@ -1236,12 +1250,8 @@ bool UApplication::ApplyWorldSettings(const ResourcePackSelection &selection,
   {
     return false;
   }
-  if (!Core->PersistWorldMetadata())
-  {
-    return false;
-  }
   OnGameplayViewProjectionChanged();
-  return true;
+  return World->RequestWorldMetadataSave();
 }
 
 void UApplication::LoadSelectedWorld(const std::string &worldName)
@@ -3685,6 +3695,7 @@ void UApplication::Update(double dt)
     return;
   }
   RunPendingMenuAction();
+  TickWorldMetadataSave(std::chrono::steady_clock::now());
 
   if (State == AppState::Loading)
   {

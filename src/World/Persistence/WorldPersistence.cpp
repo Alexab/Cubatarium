@@ -1,5 +1,6 @@
 #include "World/Persistence/WorldPersistence.h"
 #include "App/Platform/Log.h"
+#include "App/SaveFailurePolicy.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/Environment.h"
 #include "Creatures/Core/Creature.h"
@@ -337,6 +338,7 @@ void UWorldPersistence::SetWorldFolderPath(const std::string &path)
       ChunkStorage->ClearColumnSavePending(pending.first);
   PendingAsyncColumnSaveSlices.clear();
   WorldFolderPath = path;
+  WorldMetadataRetryAt = {};
   ReadFailureEditCell.reset();
   ReadFailureRecoverySaveDemand.reset();
   ReadFailureRecoverySaveRequested = false;
@@ -365,6 +367,7 @@ void UWorldPersistence::ActivateRelocatedFolder(std::string folder) noexcept
   // The session save fenced all old handles and wrote the current flag
   // revision to staging. A full source volume must never be flushed here.
   WorldFolderPath = std::move(folder);
+  WorldMetadataRetryAt = {};
   ReadFailureEditCell.reset();
   ReadFailureRecoverySaveDemand.reset();
   ReadFailureRecoverySaveRequested = false;
@@ -7012,9 +7015,47 @@ void UWorldPersistence::LoadWorldData(UWorld &world,
   }
 }
 
+void UWorldPersistence::RequestWorldMetadataSave() noexcept
+{
+  if (WorldMetadataRetryAt == std::chrono::steady_clock::time_point{} ||
+      WorldMetadataRetryAt == std::chrono::steady_clock::time_point::max())
+    WorldMetadataRetryAt = std::chrono::steady_clock::now();
+}
+
+std::error_code UWorldPersistence::TickWorldMetadataSave(
+    UWorld &world, std::chrono::steady_clock::time_point now)
+{
+  if (WorldMetadataRetryAt == std::chrono::steady_clock::time_point{} || now < WorldMetadataRetryAt)
+    return {};
+  WorldMetadataRetryAt = now + kSaveRetryDelay;
+  try
+  {
+    SaveWorldData(world, WorldFolderPath + "/world_data.json");
+    return {};
+  }
+  catch (const std::system_error &error)
+  {
+    CubatariumLogError("SaveMetadata", error.what());
+    return error.code();
+  }
+  catch (const std::exception &error)
+  {
+    CubatariumLogError("SaveMetadata", error.what());
+    return std::make_error_code(std::errc::io_error);
+  }
+}
+
+void UWorldPersistence::SuspendWorldMetadataSave() noexcept
+{
+  WorldMetadataRetryAt = std::chrono::steady_clock::time_point::max();
+}
+
 void UWorldPersistence::SaveWorldData(UWorld &world,
                                       const std::string &file_name)
 {
+  const bool acknowledges_current_metadata =
+      WorldMetadataRetryAt != std::chrono::steady_clock::time_point{} &&
+      file_name == WorldFolderPath + "/world_data.json";
   json world_data;
 
   world_data["world_name"] = world.WorldName;
@@ -7095,6 +7136,11 @@ void UWorldPersistence::SaveWorldData(UWorld &world,
           file_name, std::vector<uint8_t>(text.begin(), text.end()), &failure))
     throw std::filesystem::filesystem_error(
         "Cannot save world metadata", file_name, failure);
+  // This writer serializes the current world synchronously. A current-folder
+  // write covers every UI setting admitted before it, including a later edit
+  // during an earlier autosave phase. A staging write must await its locator.
+  if (acknowledges_current_metadata)
+    WorldMetadataRetryAt = {};
 }
 
 MemberCallbackStorageSnapshot UWorldPersistence::InspectStoredLightObserver(bool known)const noexcept {
