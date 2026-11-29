@@ -115,6 +115,10 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
                 "rendering or autosave scheduler acceptance"},
       {"status", "FAIL"},
       {"cases", Json::array()}};
+  const char *fluid_arrival_stage = nullptr;
+  bool fluid_arrival_async = false;
+  int fluid_arrival_frontier = -1;
+  glm::ivec3 fluid_arrival_section{};
   const auto require = [&](bool value, const char *message)
   {
     if (!value) {
@@ -2176,6 +2180,9 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
       for (const auto frontier : {Frontier::Flow, Frontier::Contact, Frontier::CoveredFlow,
                                    Frontier::CoveredContact, Frontier::Downward, Frontier::DenseFlow})
       {
+        fluid_arrival_stage = "prepare";
+        fluid_arrival_async = async;
+        fluid_arrival_frontier = static_cast<int>(frontier);
         const bool material = frontier == Frontier::Contact || frontier == Frontier::CoveredContact;
         const bool covered = frontier == Frontier::CoveredFlow || frontier == Frontier::CoveredContact;
         const bool downward = frontier == Frontier::Downward;
@@ -2238,6 +2245,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
             contact + glm::ivec3(material ? 1 : -1, 0, 0);
         const glm::ivec3 lava_pos(-1, -40, 0);
         const auto section = UChunkManager::WorldToChunk(contact);
+        fluid_arrival_section = section;
         const glm::ivec3 column(section.x, 0, section.z);
         world.SetSpawnPoint(BlockCenter(contact));
         if (!dense)
@@ -2298,9 +2306,11 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
                 "fluid frontier starts with no loaded receiver or scheduled fluid");
 
         bool queued = false;
+        fluid_arrival_stage = "disk_install";
         const bool ready = streamer.EnsureChunkLoaded(column, !async, &queued);
         if (async)
         {
+          fluid_arrival_stage = "drain_disk_io";
           require(!ready && queued && world.Persistence->IsTerrainColumnDiskLoadPending(column) &&
                       streaming.DeferredPhysicsSeedQueue.empty(),
                   "pending worker I/O must not deliver a physics arrival");
@@ -2328,12 +2338,15 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         for (int tick = 0; tick < (dense ? 200 : 16); ++tick)
         {
           UFrameDeadline::Get().BeginFrame(5000);
+          fluid_arrival_stage = "drain_relight";
           world.DrainTerrainRelightQueueBudget(8);
           auto &mesh = world.GetMeshService();
+          fluid_arrival_stage = "mesh_rebuild";
           for (const auto coord : {section, UChunkManager::WorldToChunk(source),
                                    UChunkManager::WorldToChunk(lava_pos)})
             if ((!dense || tick == 0) && chunks.HasChunk(coord))
               mesh.RebuildChunkImmediate(world.BlockWorld, *world.BlockRegistry, coord);
+          fluid_arrival_stage = "streaming_tick";
           streaming.TickAsyncChunkSystems(world);
           ++seed_frames;
           if (dense && tick < 3)
@@ -2346,6 +2359,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           }
           peak_depth = std::max(peak_depth, world.BlockPhysicsService->GetFluidQueueStats().Depth);
           ++world.PhysicsTickCounter;
+          fluid_arrival_stage = "physics_tick";
           world.BlockPhysicsService->TickBlockPhysics(world);
           if (world.BlockWorld.GetBlock(contact) == expected && streaming.DeferredPhysicsSeedQueue.empty())
             break;
@@ -2378,6 +2392,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
         all_resumed &= (async || ready) && seeds == 1 && retired && changed && save_owner &&
                        no_new_columns && (!downward || falling);
       }
+      fluid_arrival_stage = nullptr;
       require(all_resumed, "ordinary disk arrival wakes flow and material contact without manual events");
 
       UFluidUpdateSet retry;
@@ -8992,7 +9007,15 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
     }
     report["status"] = "PASS";
   }
-  catch (const std::exception &error) { report["error"] = error.what(); }
+  catch (const std::exception &error)
+  {
+    report["error"] = error.what();
+    if (fluid_arrival_stage)
+      report["fluid_arrival_failure"] = {
+          {"stage", fluid_arrival_stage}, {"async_io", fluid_arrival_async},
+          {"frontier", fluid_arrival_frontier},
+          {"section", {fluid_arrival_section.x, fluid_arrival_section.y, fluid_arrival_section.z}}};
+  }
   std::ofstream(root / "report.json") << report.dump(2) << '\n';
 }
 } // namespace cutum
