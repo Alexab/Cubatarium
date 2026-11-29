@@ -207,10 +207,64 @@ inline std::array<int, 3> ReferenceRgb(glm::vec3 local, const glm::mat4 &model,
   return result;
 }
 
+inline const std::array<glm::vec3, 3> &LocalProbes()
+{
+  static const std::array<glm::vec3, 3> probes{{{.20f, 0, 0}, {.30f, .10f, 0}, {.35f, .20f, 0}}};
+  return probes;
+}
+inline Json Matrix(const glm::mat4 &matrix)
+{
+  Json columns = Json::array();
+  for (int column = 0; column < 4; ++column)
+    columns.push_back({matrix[column][0], matrix[column][1], matrix[column][2], matrix[column][3]});
+  return columns;
+}
+inline Json ProjectionReceipt(const glm::mat4 &model, const glm::mat4 &vp, int width, int height)
+{
+  Json receipt{{"target", {width, height}}, {"model_columns", Matrix(model)},
+               {"mvp_columns", Matrix(vp * model)}, {"all_inside", true}, {"probes", Json::array()}};
+  for (const auto probe : LocalProbes())
+  {
+    const auto clip = vp * model * glm::vec4(probe, 1);
+    const bool finite = std::isfinite(clip.x) && std::isfinite(clip.y) && std::isfinite(clip.z) &&
+                        std::isfinite(clip.w) && clip.w > 1e-6f;
+    Json entry{{"local", Vector(probe)}, {"clip", {clip.x, clip.y, clip.z, clip.w}}, {"in_front", finite}};
+    bool inside = false;
+    if (finite)
+    {
+      const auto ndc = glm::vec3(clip) / clip.w;
+      const auto pixel = glm::vec2((ndc.x * .5f + .5f) * width, (ndc.y * .5f + .5f) * height);
+      inside = pixel.x >= 0 && pixel.x < width && pixel.y >= 0 && pixel.y < height && std::abs(ndc.z) <= 1;
+      entry["ndc"] = Vector(ndc);
+      entry["pixel_float"] = {pixel.x, pixel.y};
+    }
+    entry["inside"] = inside;
+    receipt["all_inside"] = receipt["all_inside"].get<bool>() && inside;
+    receipt["probes"].push_back(std::move(entry));
+  }
+  return receipt; // All projected coordinates exist before any bounds Require.
+}
+inline glm::mat4 AuthoredFpModel(bool left)
+{
+  // Fresh idle renderer, explicit compatibility palm, raw_meat authored grip:
+  // root T(+-0.52,-0.86,-0.30)*Rx88*Ry+-6*(left mirror), then
+  // T(socket)*Rx28*Rx-90*Rx-25*S(0.95*0.85*0.95). No readback enters this model.
+  auto root = glm::translate(glm::mat4(1), glm::vec3(left ? -.52f : .52f, -.86f, -.30f)) *
+              glm::rotate(glm::mat4(1), glm::radians(88.f), glm::vec3(1,0,0)) *
+              glm::rotate(glm::mat4(1), glm::radians(left ? -6.f : 6.f), glm::vec3(0,1,0));
+  if (left) root *= glm::scale(glm::mat4(1), glm::vec3(-1,1,1));
+  return root * glm::translate(glm::mat4(1), glm::vec3(left ? -.04f : .04f, -.62f, -.14f)) *
+         glm::rotate(glm::mat4(1), glm::radians(-87.f), glm::vec3(1,0,0)) *
+         glm::scale(glm::mat4(1), glm::vec3(.95f * .85f * .95f));
+}
+
 inline bool Capture(UShaderProgram &program, UItemQaTarget &target,
                      const glm::mat4 &model, const glm::mat4 &vp,
                      const ReferenceProfile &profile, Json &row)
 {
+  row["projection_receipt"] = ProjectionReceipt(model, vp, target.Width, target.Height);
+  Require(row["projection_receipt"]["all_inside"].get<bool>(),
+          "authored item probes lie in front and inside the declared target");
   bool uniforms_match = true;
   const auto float_uniform = [&](const char *name, float expected)
   {
@@ -252,12 +306,10 @@ inline bool Capture(UShaderProgram &program, UItemQaTarget &target,
     row["uniforms"][name] = {{"max_error", max_error}, {"tolerance", 1e-5}};
   }
   bool pixels_match = true;
-  // Fixed local probes, selected before any framebuffer is read. FP model
-  // audit is a source-pose join, not an independent FP pose/silhouette oracle.
-  static const glm::vec3 probes[]{{.20f, 0, 0}, {.30f, .10f, 0}, {.35f, .20f, 0}};
+  // Fixed local probes are selected before any framebuffer is read.
   const auto inverse_mvp = glm::inverse(mvp);
   row["pixels"] = Json::array();
-  for (const auto probe : probes)
+  for (const auto probe : LocalProbes())
   {
     const auto projected = mvp * glm::vec4(probe, 1);
     Require(projected.w > 0, "authored item probe is in front of its fixed camera");
@@ -346,9 +398,10 @@ public:
     Json row{{"route", Route}, {"phase", Phase}, {"issued_primitives", issued},
              {"own_sample_requested", request.LightSamplePosition.has_value()},
              {"expected_match", !Wrong}, {"expected_intensity", Profile.Intensity}};
-    const bool matches = Capture(Shader, Target, source.Model, source.ViewProjection, Profile, row);
-    Match &= issued > 0 && (Wrong ? !matches && !row["uniform_match"].get<bool>() && !row["pixel_match"].get<bool>() : matches);
     Rows.push_back(std::move(row));
+    auto &stored_row = Rows.back();
+    const bool matches = Capture(Shader, Target, source.Model, source.ViewProjection, Profile, stored_row);
+    Match &= issued > 0 && (Wrong ? !matches && !stored_row["uniform_match"].get<bool>() && !stored_row["pixel_match"].get<bool>() : matches);
     ++Draws;
   }
   void DrawTexturedPart(const glm::mat4 &, unsigned, CreaturePartMesh) override { Match = false; }
@@ -519,9 +572,31 @@ inline void RunItemFieldConsumerQa(const std::filesystem::path &path, UWorld &wo
     // animation and held caches untouched. Only modern inspection assets enter.
     UFpViewmodelRenderer fp(definitions, nullptr, nullptr, nullptr, shaders);
     Require(fp.Initialize(), "isolated actual production FP renderer initializes");
-    const auto fp_vp = glm::perspective(glm::radians(72.f), 1.f, .05f, 10.f) *
+    const auto fp_vp = glm::perspective(glm::radians(72.f), 1280.f / 720.f, .05f, 10.f) *
                        glm::lookAt(glm::vec3(0), glm::vec3(.05f, -.15f, -1), glm::vec3(0, 1, 0));
-    UItemQaTarget fp_target(1024, 1024);
+    UItemQaTarget fp_target(1280, 720);
+    report["fp_projection_preflight"] = Json::array();
+    for (const bool left : {false, true})
+    {
+      auto projected = ProjectionReceipt(AuthoredFpModel(left), fp_vp, 1280, 720);
+      projected["hand"] = left ? "left" : "right";
+      report["fp_projection_preflight"].push_back(std::move(projected));
+    }
+    report["fp_pose_precondition"] = {{"palm", "explicit source compatibility socket; no content arm definition"},
+        {"raw_meat_wield_scale", DefaultWieldScale(*definition)}, {"raw_meat_fp_scale", definition->Visual.FpScale},
+        {"content_human_arm_available_but_not_selected", preview.GetSpecies() && preview.GetSpecies()->Get("human") != nullptr},
+        {"actual_human_palm_and_pose_scope", "OPEN; independent of this material consumer crop"}};
+    Require(std::all_of(report["fp_projection_preflight"].begin(), report["fp_projection_preflight"].end(),
+                        [](const Json &entry) { return entry["all_inside"].get<bool>(); }),
+            "both authored FP hand transforms place every fixed probe inside the target");
+    float pose_offset[3], pose_euler[3];
+    std::string fit_axis;
+    ResolveWieldPose(*definition, pose_offset, pose_euler, fit_axis);
+    Require(std::abs(DefaultWieldScale(*definition) - .95f) <= 1e-7f &&
+                std::abs(definition->Visual.FpScale - 1) <= 1e-7f &&
+                std::abs(pose_euler[0] + 25) <= 1e-6f && std::abs(pose_euler[1]) <= 1e-6f && std::abs(pose_euler[2]) <= 1e-6f &&
+                std::abs(pose_offset[0]) <= 1e-6f && std::abs(pose_offset[1]) <= 1e-6f && std::abs(pose_offset[2]) <= 1e-6f,
+            "raw_meat content matches the authored fixed FP pose before drawing");
     InventoryEntryRef entry;
     entry.empty = false;
     entry.kind = InventoryEntryKind::Item;
@@ -533,13 +608,14 @@ inline void RunItemFieldConsumerQa(const std::filesystem::path &path, UWorld &wo
         fp_target.Bind();
         FpViewmodelDrawAudit audit;
         FpViewmodelDrawParams params;
-        params.FramebufferW = params.FramebufferH = 1024;
+        params.FramebufferW = 1280;
+        params.FramebufferH = 720;
         params.TargetFramebuffer = fp_target.Fbo;
         params.Audit = &audit;
         params.Active = left ? nullptr : &entry;
         params.Offhand = left ? &entry : nullptr;
         params.SpeciesId = "human";
-        params.Definition = preview.GetSpecies() ? preview.GetSpecies()->Get("human") : nullptr;
+        params.Definition = nullptr; // Explicit deterministic palm for the isolated material fixture.
         params.ItemLightIntensity = phase == 1 ? 0 : actual_fp_intensity;
         fp.DrawWorldOverlay(params);
         Require(audit.Items.size() == 1 && audit.Items[0].Id == id && audit.Items[0].VisiblePrimitives == 1,
@@ -547,12 +623,23 @@ inline void RunItemFieldConsumerQa(const std::filesystem::path &path, UWorld &wo
         Json row{{"route", left ? "fp_left" : "fp_right"},
                  {"phase", phase == 0 ? "baseline" : phase == 1 ? "wrong_intensity" : "restored"},
                  {"expected_match", phase != 1}, {"issued_primitives", audit.Items[0].VisiblePrimitives}};
+        const auto expected_model = AuthoredFpModel(left);
+        float model_error{};
+        for (int column = 0; column < 4; ++column)
+          for (int line = 0; line < 4; ++line)
+            model_error = std::max(model_error, std::abs(expected_model[column][line] - audit.Items[0].ModelWorld[column][line]));
+        row["expected_model_columns"] = Matrix(expected_model);
+        row["submitted_model_columns"] = Matrix(audit.Items[0].ModelWorld);
+        row["submitted_model_max_error"] = model_error;
+        row["submitted_projection"] = ProjectionReceipt(audit.Items[0].ModelWorld, fp_vp, 1280, 720);
+        report["rows"].push_back(std::move(row));
+        auto &stored_row = report["rows"].back();
+        Require(model_error <= 1e-5f, "actual FP submission matches the authored fixed pose");
         ReferenceProfile profile;
         profile.Camera = glm::vec3(0);
-        const bool matches = Capture(*shader, fp_target, audit.Items[0].ModelWorld, fp_vp, profile, row);
-        check(row["route"].get<std::string>() + " " + row["phase"].get<std::string>(),
-              phase == 1 ? !matches && !row["uniform_match"].get<bool>() && !row["pixel_match"].get<bool>() : matches);
-        report["rows"].push_back(std::move(row));
+        const bool matches = Capture(*shader, fp_target, expected_model, fp_vp, profile, stored_row);
+        check(stored_row["route"].get<std::string>() + " " + stored_row["phase"].get<std::string>(),
+              phase == 1 ? !matches && !stored_row["uniform_match"].get<bool>() && !stored_row["pixel_match"].get<bool>() : matches);
       }
     report["scope_limits"] = "Submitted CPU models join pixels, but FP pose/occlusion/silhouette correctness is separate. Texture/profile/environment and expected intensity are authored; read uniforms or pixels never select expected RGB. Shared UI/static unlit semantics and all legacy/creature/transparent/backend rows remain unchanged and OPEN.";
     report["open_endpoint_rows"] = {"FP own-sample nontrivial field on an actual authored cave-world snapshot",
