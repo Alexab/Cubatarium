@@ -11,6 +11,100 @@ namespace cutum {
 // Friend fixture uses actual UWorld paths and factory-owned members. No world,
 // generator,callback,lighting or filesystem implementation is replaced.
 struct WorldOwnedStorageProbe {
+  static nlohmann::json ColumnLightReconciliation()
+  {
+    using Json = nlohmann::json;
+    auto definitions = MakePipelineStorageDefinitions();
+    UWorld world(nullptr, nullptr);
+    world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+    world.BlockWorld.SetFluidDefinitions(definitions.get());
+    world.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+    world.ProceduralTemplate.MinHeight = -64;
+    world.ProceduralTemplate.MaxHeight = 319;
+    world.BlockWorld.SetVerticalProfile(world.ProceduralTemplate.GetVerticalProfile());
+    auto render = world.GetRenderSettings();
+    render.Lighting = LightingMode::Full;
+    render.AsyncMeshing = false;
+    render.GpuPackedMeshing = false;
+    world.SetRenderSettings(render);
+    world.SetSpawnPoint({8, -40, 8});
+
+    constexpr int initial_waiters = 64;
+    constexpr int visits_per_lane = 32;
+    constexpr int profile_sections = 24;
+    constexpr int ingress_ticks = 6;
+    const glm::ivec2 ready(0, 0), partial(1, 0);
+    const auto request_waiter = [&](int index) {
+      world.NotePendingLightBeforeMesh({100 + index, 0, 0}, -64, 319,
+                                       "column_light_reconciliation_control");
+      world.NoteStickyRemeshAfterLight({100 + index, 0});
+    };
+    const auto install = [&](glm::ivec2 column, int cy) {
+      const glm::ivec3 coord(column.x, cy, column.y);
+      world.GetLightingPipeline().RelightChunk(world.BlockWorld, *world.BlockRegistry,
+                                               coord, true, true);
+      return world.HasCurrentColumnLightCoverage(column, cy * CHUNK_SIZE,
+                                                  (cy + 1) * CHUNK_SIZE - 1);
+    };
+    for (int index = 0; index < initial_waiters; ++index)
+      request_waiter(index);
+    for (const auto column : {ready, partial})
+    {
+      world.BlockWorld.SetBlock({column.x * CHUNK_SIZE + 8, -40, 8}, 8);
+      world.NotePendingLightBeforeMesh({column.x, 0, column.y}, -48, -33,
+                                       "column_light_reconciliation_ready");
+    }
+    world.BlockWorld.SetBlock({24, 24, 8}, 8);
+    world.NotePendingLightBeforeMesh({partial.x, 0, partial.y}, 16, 31,
+                                     "column_light_reconciliation_partial");
+    if (!install(ready, -3) || !install(partial, -3) ||
+        world.HasCurrentColumnLightCoverage(partial, 16, 31))
+      throw std::runtime_error("column-light control requires two current lower proofs and an unproved upper section");
+
+    // Ordinary service used to inspect every pending range even with a clear
+    // budget of one and all available terminal transitions exhausted.
+    UWorld::ColumnLightMaintenanceObservation ordinary;
+    const int ordinary_cleared = world.ClearPendingLightAfterMeshCommitted(1, &ordinary);
+    if (ordinary_cleared != 0 || ordinary.pending_visits > visits_per_lane ||
+        ordinary.sticky_visits > visits_per_lane ||
+        ordinary.section_checks > 2 * visits_per_lane * profile_sections)
+      throw std::runtime_error("ordinary column-light visit budget pending=" +
+                               std::to_string(ordinary.pending_visits) +
+                               " sticky=" + std::to_string(ordinary.sticky_visits));
+
+    Json ticks = Json::array();
+    for (int tick = 0; tick < ingress_ticks; ++tick)
+    {
+      request_waiter(initial_waiters + tick);
+      if (tick == 3 && !install(partial, 1))
+        throw std::runtime_error("column-light control did not install the upper proof");
+      UWorld::ColumnLightMaintenanceObservation pass;
+      const auto cleared = world.ReconcilePendingLightRanges(0, 0, &pass);
+      const auto partial_range = world.PendingLightBeforeMesh.find(partial);
+      const bool upper_pending = partial_range != world.PendingLightBeforeMesh.end() &&
+                                 partial_range->second.Contains(1);
+      const bool lower_pending = partial_range != world.PendingLightBeforeMesh.end() &&
+                                 partial_range->second.Contains(-3);
+      const bool ready_pending = world.IsPendingLightBeforeMesh(ready);
+      const bool fresh_pending = world.IsPendingLightBeforeMesh({100 + initial_waiters + tick, 0});
+      if (pass.pending_visits != visits_per_lane ||
+          pass.section_checks > visits_per_lane * profile_sections || !fresh_pending ||
+          (tick == 2 && (ready_pending || !upper_pending || lower_pending)) ||
+          (tick == ingress_ticks - 1 && (ready_pending || upper_pending || lower_pending)))
+        throw std::runtime_error("column-light reconciliation did not preserve bounded progress at tick " +
+                                 std::to_string(tick));
+      ticks.push_back({{"tick", tick + 1}, {"visited", pass.pending_visits},
+                       {"section_checks", pass.section_checks}, {"retired", cleared},
+                       {"ready_pending", ready_pending}, {"partial_lower_pending", lower_pending},
+                       {"partial_upper_pending", upper_pending}, {"new_waiter_pending", fresh_pending}});
+    }
+    return {{"initial_waiters", initial_waiters}, {"visits_per_lane", visits_per_lane},
+            {"profile_sections", profile_sections}, {"arrivals_per_tick", 1},
+            {"ordinary_pending_visits", ordinary.pending_visits},
+            {"ordinary_sticky_visits", ordinary.sticky_visits},
+            {"ordinary_section_checks", ordinary.section_checks}, {"pressure_ticks", ticks}};
+  }
+
   static nlohmann::json VisualAdmissionHeightRanges(){
     auto definitions=MakePipelineStorageDefinitions();
     nlohmann::json cases=nlohmann::json::array();

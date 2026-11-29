@@ -1955,8 +1955,23 @@ private:
   /// Near columns: light must apply before first mesh dirty.
   using PendingLightRanges =
       std::unordered_map<glm::ivec2, PendingRelightMeshColumnRange, GroundColumnHash>;
+  struct ColumnLightMaintenanceObservation
+  {
+    size_t pending_visits{0};
+    size_t sticky_visits{0};
+    size_t section_checks{0};
+  };
+  bool HasCurrentColumnLightCoverage(glm::ivec2 column, int min_y, int max_y,
+                                     ColumnLightMaintenanceObservation *observation) const;
+  bool IsColumnLitReady(glm::ivec3 ground,
+                        ColumnLightMaintenanceObservation *observation) const;
+  bool ClearPendingLightBeforeMesh(glm::ivec2 column,
+                                  ColumnLightMaintenanceObservation *observation);
+  int ClearPendingLightAfterMeshCommitted(int max_columns,
+                                         ColumnLightMaintenanceObservation *observation);
   PendingLightRanges::iterator ErasePendingLightRange(PendingLightRanges::iterator range);
-  int ReconcilePendingLightRanges(std::size_t target_count, int max_admissions);
+  int ReconcilePendingLightRanges(std::size_t target_count, int max_admissions,
+                                  ColumnLightMaintenanceObservation *observation = nullptr);
   std::list<glm::ivec2> PendingLightRepairScan;
   PendingLightRanges PendingLightBeforeMesh;
   ColumnHistoryWindow PendingLightHistoryWindow;

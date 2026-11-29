@@ -2927,6 +2927,13 @@ bool UWorld::HasCurrentNoSurfaceProof(glm::ivec3 coord) const
 bool UWorld::HasCurrentColumnLightCoverage(glm::ivec2 column, int min_y,
                                            int max_y) const
 {
+  return HasCurrentColumnLightCoverage(column, min_y, max_y, nullptr);
+}
+
+bool UWorld::HasCurrentColumnLightCoverage(
+    glm::ivec2 column, int min_y, int max_y,
+    ColumnLightMaintenanceObservation *observation) const
+{
   if (!RequiresLightingLitGate())
     return true;
   min_y = std::max(min_y, ProceduralTemplate.MinHeight);
@@ -2940,6 +2947,8 @@ bool UWorld::HasCurrentColumnLightCoverage(glm::ivec2 column, int min_y,
   for (int cy = FloorDiv(min_y, CHUNK_SIZE); cy <= FloorDiv(max_y, CHUNK_SIZE);
        ++cy)
   {
+    if (observation)
+      ++observation->section_checks;
     const glm::ivec3 coord(column.x, cy, column.y);
     if (BlockWorld.GetChunkManager().HasChunk(coord))
     {
@@ -2970,6 +2979,12 @@ bool UWorld::HasCurrentColumnLightCoverage(glm::ivec2 column, int min_y,
 
 bool UWorld::ClearPendingLightBeforeMesh(glm::ivec2 column)
 {
+  return ClearPendingLightBeforeMesh(column, nullptr);
+}
+
+bool UWorld::ClearPendingLightBeforeMesh(
+    glm::ivec2 column, ColumnLightMaintenanceObservation *observation)
+{
   auto it = PendingLightBeforeMesh.find(column);
   if (it == PendingLightBeforeMesh.end())
     return true;
@@ -2977,7 +2992,8 @@ bool UWorld::ClearPendingLightBeforeMesh(glm::ivec2 column)
       [&](int cy)
       {
         return HasCurrentColumnLightCoverage(column, cy * CHUNK_SIZE,
-                                             cy * CHUNK_SIZE + CHUNK_SIZE - 1);
+                                             cy * CHUNK_SIZE + CHUNK_SIZE - 1,
+                                             observation);
       });
   const auto remaining = it->second.Size();
   if (completed && IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
@@ -3453,6 +3469,12 @@ void UWorld::ClearColumnEmergeState(glm::ivec2 ground_xz)
 
 bool UWorld::IsColumnLitReady(glm::ivec3 ground) const
 {
+  return IsColumnLitReady(ground, nullptr);
+}
+
+bool UWorld::IsColumnLitReady(
+    glm::ivec3 ground, ColumnLightMaintenanceObservation *observation) const
+{
   if (ground.y != 0)
   {
     ground.y = 0;
@@ -3463,7 +3485,7 @@ bool UWorld::IsColumnLitReady(glm::ivec3 ground) const
   // current section calculation/no-surface/known-AIR proofs instead; geometry
   // mutation or incarnation replacement closes this gate immediately.
   return HasCurrentColumnLightCoverage({ground.x, ground.z},
-      ProceduralTemplate.MinHeight, ProceduralTemplate.MaxHeight);
+      ProceduralTemplate.MinHeight, ProceduralTemplate.MaxHeight, observation);
 }
 
 bool UWorld::IsColumnVisualReadyForRing(glm::ivec3 ground) const
@@ -6850,7 +6872,9 @@ void UWorld::RecoverPendingLightWork(int max_admissions)
   ReconcilePendingLightRanges(/*target_count=*/0, max_admissions);
 }
 
-int UWorld::ReconcilePendingLightRanges(std::size_t target_count, int max_admissions)
+int UWorld::ReconcilePendingLightRanges(
+    std::size_t target_count, int max_admissions,
+    ColumnLightMaintenanceObservation *observation)
 {
   if (PendingLightRepairScan.size() <= target_count)
     return 0;
@@ -6865,10 +6889,12 @@ int UWorld::ReconcilePendingLightRanges(std::size_t target_count, int max_admiss
   int reconciled = 0;
   for (std::size_t n = 0; n < visits && PendingLightRepairScan.size() > target_count; ++n)
   {
+    if (observation)
+      ++observation->pending_visits;
     const auto entry = PendingLightRepairScan.begin();
     const auto column = *entry;
     PendingLightRepairScan.splice(PendingLightRepairScan.end(), PendingLightRepairScan, entry);
-    if (ClearPendingLightBeforeMesh(column))
+    if (ClearPendingLightBeforeMesh(column, observation))
     {
       ++reconciled;
       continue;
@@ -8973,6 +8999,12 @@ int UWorld::SyncIdleFocusGreedyRemesh(int max_columns)
 
 int UWorld::ClearPendingLightAfterMeshCommitted(int max_columns)
 {
+  return ClearPendingLightAfterMeshCommitted(max_columns, nullptr);
+}
+
+int UWorld::ClearPendingLightAfterMeshCommitted(
+    int max_columns, ColumnLightMaintenanceObservation *observation)
+{
   if (!MeshService || max_columns <= 0 ||
       (PendingLightBeforeMesh.empty() && StickyRemeshAfterLight.empty()))
   {
@@ -8998,6 +9030,8 @@ int UWorld::ClearPendingLightAfterMeshCommitted(int max_columns)
   for (auto it = PendingLightBeforeMesh.begin();
        it != PendingLightBeforeMesh.end() && cleared < max_columns;)
   {
+    if (observation)
+      ++observation->pending_visits;
     const glm::ivec2 key = it->first;
     const int dist =
         std::max(std::abs(key.x - focus.x), std::abs(key.y - focus.z));
@@ -9010,7 +9044,7 @@ int UWorld::ClearPendingLightAfterMeshCommitted(int max_columns)
     const ColumnRecord *settled_rec = ColumnRecords.Find(key);
     const bool legal_settled_early =
         settled_rec && settled_rec->legal_dark_settled;
-    if (!IsColumnLitReady(ground) && !legal_settled_early)
+    if (!IsColumnLitReady(ground, observation) && !legal_settled_early)
     {
       ++it;
       continue;
@@ -9093,7 +9127,8 @@ int UWorld::ClearPendingLightAfterMeshCommitted(int max_columns)
         [&](int cy)
         {
           return HasCurrentColumnLightCoverage(
-              key, cy * CHUNK_SIZE, cy * CHUNK_SIZE + CHUNK_SIZE - 1);
+              key, cy * CHUNK_SIZE, cy * CHUNK_SIZE + CHUNK_SIZE - 1,
+              observation);
         });
     if (!it->second.Empty())
     {
@@ -9109,6 +9144,8 @@ int UWorld::ClearPendingLightAfterMeshCommitted(int max_columns)
   for (auto it = StickyRemeshAfterLight.begin();
        it != StickyRemeshAfterLight.end() && cleared < max_columns;)
   {
+    if (observation)
+      ++observation->sticky_visits;
     const glm::ivec2 key = *it;
     if (PendingLightBeforeMesh.count(key) != 0)
     {
@@ -9153,7 +9190,7 @@ int UWorld::ClearPendingLightAfterMeshCommitted(int max_columns)
     }
     // Trusted disk bake-before-present: promote LitReady only when remesh left
     // non-FullyDark drawable (residual void → RelightThenMesh, not LitReady).
-    if (!IsColumnLitReady(ground))
+    if (!IsColumnLitReady(ground, observation))
     {
       const bool trusted =
           Persistence && Persistence->IsColumnLightComplete(key);

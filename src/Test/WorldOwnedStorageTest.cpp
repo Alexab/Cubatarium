@@ -10,6 +10,10 @@ int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;
   const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
+    if(argc>1 && std::string(argv[1])=="--column-light-reconciliation"){
+      const auto receipt=WorldOwnedStorageProbe::ColumnLightReconciliation();
+      std::cout<<Json({{"status","PASS"},{"column_light_reconciliation",receipt}}).dump()<<'\n';return 0;
+    }
     if(argc>1 && std::string(argv[1])=="--visual-admission-height-ranges"){
       const auto cases=WorldOwnedStorageProbe::VisualAdmissionHeightRanges();
       std::cout<<Json({{"status","PASS"},{"visual_admission_height_ranges",cases}}).dump()<<'\n';return 0;
