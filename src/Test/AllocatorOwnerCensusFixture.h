@@ -5,6 +5,8 @@ namespace allocator_census_test {
 inline nlohmann::json Run(){
   using namespace cutum;using Json=nlohmann::json;using Kind=AllocatorOwnerCensus::Kind;
   const auto index=[](Kind k){return static_cast<size_t>(k);};
+  const auto widths = AllocatorOwnerCensus::RequestWidths();
+  const size_t control_bytes = 2 * widths[index(Kind::Resource)] + widths[index(Kind::Budget)];
   AllocatorOwnerCensus live(32),weak(32),collision(32),missing(32),unknown(8);
   bool exact{},no_owners{},zero_query{},weak_exact{},final0{},controls{},unknown_hook{};
   AllocatorOwnerCensus::Snapshot counted,expired;
@@ -26,7 +28,7 @@ inline nlohmann::json Run(){
     counted=live.Result(true);
     no_owners=before==std::array<long,5>{control.use_count(),fields.use_count(),budget.use_count(),job.use_count(),field.use_count()};
     zero_query=observation::State.attempts==attempts;
-    exact=counted.supported && !counted.overflow && counted.additional_requests==576 && counted.covered_requests==5096 &&
+    exact=counted.supported && !counted.overflow && counted.additional_requests==control_bytes && counted.covered_requests==5096 &&
       counted.additional_requests+counted.covered_requests==bytes && counted.blocks[index(Kind::Resource)]==2 &&
       counted.blocks[index(Kind::Budget)]==1 && counted.blocks[index(Kind::JobCounted)]==1 && counted.blocks[index(Kind::LightCounted)]==1;
     collision.DefaultJob(job);collision.CountedJob(job,control,true);

@@ -39,6 +39,7 @@ public:
   UChunkBuffer &operator=(UChunkBuffer &&) noexcept = default;
   UAllocationCountingResource::Snapshot GetAllocationSnapshot() const;
   size_t GetOwnedAllocationBytes() const;
+  bool OwnsStorageIn(const UBufferAllocationBudget &budget) const;
   void SetBlock(glm::ivec3 worldPos, BlockId id) override;
   void SetFluidPacked(glm::ivec3 worldPos, uint8_t packed);
   void SetLightPacked(glm::ivec3 worldPos, uint8_t packed);

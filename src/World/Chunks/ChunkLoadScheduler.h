@@ -77,7 +77,7 @@ public:
       std::function<void(glm::ivec3 groundCoord, int minY, int maxY)>;
 
   UChunkLoadScheduler(IUChunkPopulator &populator,
-                      UChunkGenerationRegistry &tokens);
+                      UChunkGenerationRegistry &tokens, bool trackBufferRequests = false);
 
   void SetMarkDirtyFn(MarkChunkDirtyFn fn);
   void SetColumnMeshDirtyFn(ColumnMeshDirtyFn fn);
@@ -121,6 +121,8 @@ public:
   {
     NameStorageEnvelope slots{0, true, false}, backing{0, true, false};
     size_t ready{}, capacity{};
+    std::optional<size_t> live_budget_backing;
+    NameStorageEnvelope ready_budget_backing{0, true, false};
   };
   ReadyStorageSnapshot InspectReadyStorage() const;
   int GetGenBacklogTotal() const;
@@ -237,7 +239,7 @@ private:
   std::shared_ptr<SettingsBudgetState> SettingsBudget{std::make_shared<SettingsBudgetState>()};
   std::shared_ptr<UConcurrentAllocationCountingResource> ControlMemory{
       std::make_shared<UConcurrentAllocationCountingResource>()};
-  std::shared_ptr<UBufferAllocationBudget> BufferBudget{std::make_shared<UBufferAllocationBudget>(kBufferByteBudget)};
+  std::shared_ptr<UBufferAllocationBudget> BufferBudget;
   std::atomic<bool> BufferSerialMode{false};
   IUChunkPopulator &Populator;
   UChunkGenerationRegistry &Tokens;

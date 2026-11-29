@@ -76,9 +76,28 @@ UChunkBuffer::StoragePtr UChunkBuffer::CreateStorage(const Storage *source)
   auto owner=ActiveBufferBudget;
   if(!owner.budget && source) owner=source->Budget;
   if(owner.budget) owner.budget->Reserve(*owner.job,sizeof(Storage));
-  Storage *raw=nullptr;
-  try { raw=new Storage(owner); }
-  catch(...) { if(owner.budget) owner.budget->Release(*owner.job,sizeof(Storage)); throw; }
+  static_assert(alignof(Storage) <= __STDCPP_DEFAULT_NEW_ALIGNMENT__);
+  void *allocation = nullptr;
+  Storage *raw;
+  try
+  {
+    allocation = ::operator new(sizeof(Storage));
+    if (owner.budget)
+      owner.budget->AddLiveRequest(sizeof(Storage));
+    raw = ::new (allocation) Storage(owner);
+  }
+  catch (...)
+  {
+    if (allocation)
+    {
+      ::operator delete(allocation);
+      if (owner.budget)
+        owner.budget->RemoveLiveRequest(sizeof(Storage));
+    }
+    if (owner.budget)
+      owner.budget->Release(*owner.job, sizeof(Storage));
+    throw;
+  }
   StoragePtr storage(raw);
   if(source) {
     storage->State=source->State; storage->Blocks=source->Blocks;
@@ -91,8 +110,13 @@ UChunkBuffer::StoragePtr UChunkBuffer::CreateStorage(const Storage *source)
 void UChunkBuffer::StorageDelete::operator()(Storage *storage) const noexcept
 {
   auto owner=storage->Budget;
-  delete storage;
-  if(owner.budget) owner.budget->Release(*owner.job,sizeof(Storage));
+  std::destroy_at(storage);
+  ::operator delete(storage);
+  if (owner.budget)
+  {
+    owner.budget->RemoveLiveRequest(sizeof(Storage));
+    owner.budget->Release(*owner.job, sizeof(Storage));
+  }
 }
 
 UChunkBuffer::UChunkBuffer(const UChunkBuffer &other)
@@ -115,6 +139,11 @@ UAllocationCountingResource::Snapshot UChunkBuffer::GetAllocationSnapshot() cons
 size_t UChunkBuffer::GetOwnedAllocationBytes() const
 {
   return Payload ? sizeof(Storage)+Payload->Memory.GetSnapshot().live_bytes : 0;
+}
+
+bool UChunkBuffer::OwnsStorageIn(const UBufferAllocationBudget &budget) const
+{
+  return Payload && Payload->Budget.budget.get() == &budget;
 }
 
 void UChunkBuffer::SetBlock(glm::ivec3 worldPos, BlockId id)

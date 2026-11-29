@@ -174,6 +174,17 @@ void UWorldStreaming::LogWorldMemoryPhase(const UWorld &world, const char *phase
       with_retained_payloads.overflow |= part.overflow;
       NameStorageAdd(with_retained_payloads, part.requested);
     }
+    const size_t live_generation = generation.live_budget_backing.value_or(0);
+    const size_t ready_in_generation_budget = generation.ready_budget_backing.requested;
+    const bool generation_join_supported = !ChunkScheduler || (
+        generation.live_budget_backing.has_value() && generation.ready_budget_backing.supported &&
+        !generation.ready_budget_backing.overflow && ready_in_generation_budget <= live_generation &&
+        ready_in_generation_budget <= generation.backing.requested);
+    const size_t generation_outside_ready =
+        generation_join_supported ? live_generation - ready_in_generation_budget : 0;
+    auto with_generation_work = with_retained_payloads;
+    with_generation_work.supported &= generation_join_supported;
+    NameStorageAdd(with_generation_work, generation_outside_ready);
     const auto stock_mesh_upper = UAsyncMeshBuilder::StockCpuGeometryWorkingStorageUpper();
     const auto mesh_workers = mesh_cache.GetAsyncBuilderWorkerCount();
     const auto work_slot_limit = UPipelineAdmission::Get().ReadReservations().work_slot_limit;
@@ -247,6 +258,13 @@ void UWorldStreaming::LogWorldMemoryPhase(const UWorld &world, const char *phase
             {"running_stock_worker_limit", stock_mesh_worker_limit},
             {"per_running_worker_requested_upper_bytes", stock_mesh_upper.requested},
             {"world_requested_upper_bytes", stock_mesh_worker_limit * stock_mesh_upper.requested}}},
+        {"generation_buffer_owners", {
+            {"scheduler_present", bool(ChunkScheduler)},
+            {"supported", with_generation_work.supported && !with_generation_work.overflow},
+            {"live_budget_buffer_heap_bytes", live_generation},
+            {"ready_in_budget_buffer_heap_bytes", ready_in_generation_budget},
+            {"outside_ready_budget_buffer_heap_bytes", generation_outside_ready},
+            {"named_with_generation_work_bytes", with_generation_work.requested}}},
         {"io", {{"present", queues.io != 0}, {"retained_supported", queued.supported && !queued.overflow},
             {"active_workers", queues.active}, {"active_storage_complete", queues.supported},
             {"identity_capacity", identity_capacity}, {"scratch_exhausted", queues.scratch_exhausted},

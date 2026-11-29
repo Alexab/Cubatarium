@@ -57,13 +57,15 @@ inline nlohmann::json RunAllocatorOwnerGraphProbe(){
   auto scratch_budget=std::make_shared<UBufferAllocationBudget>(1024*1024);
   auto scratch_job=std::allocate_shared<BufferBudgetJob>(USharedCountingAllocator<BufferBudgetJob>{scratch_control});
   UChunkManager scratch_manager;AllocatorOwnerCensus scratch_census(64);AllocatorOwnerCensus::Snapshot scratch_state;
+  const auto widths = AllocatorOwnerCensus::RequestWidths();
+  const size_t scratch_control_bytes = 3 * widths[idx(Kind::Resource)] + widths[idx(Kind::Budget)];
   {
     UPopulationScratchBudget scratch(scratch_manager,{scratch_budget,scratch_job});
     scratch_manager.EnsureChunk({0,0,0});const auto used=scratch_budget->UsedBytes();
     auto fields=scratch.GetFieldAllocationResource();scratch_census.Scratch(scratch,scratch_control);
     scratch_census.Manager(scratch_manager,&fields,true,true);scratch_state=scratch_census.Result(true);
     require(scratch_state.supported && scratch_state.blocks[idx(Kind::Resource)]==3 &&
-      scratch_state.blocks[idx(Kind::LightCounted)]==1 && scratch_state.additional_requests==840 &&
+      scratch_state.blocks[idx(Kind::LightCounted)]==1 && scratch_state.additional_requests==scratch_control_bytes &&
       scratch_state.covered_requests==5096 && scratch_budget->UsedBytes()==used,"allocator active scratch source closure");
   }
   scratch_job.reset();require(!scratch_control->GetSnapshot().live_bytes && !scratch_budget->UsedBytes(),"allocator scratch retires credit/control");

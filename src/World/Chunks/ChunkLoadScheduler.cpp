@@ -91,8 +91,10 @@ void LogProceduralRequest(const char *outcome, glm::ivec3 coord,
 } // namespace
 
 UChunkLoadScheduler::UChunkLoadScheduler(IUChunkPopulator &populator,
-                                         UChunkGenerationRegistry &tokens)
-    : Populator(populator), Tokens(tokens),
+                                         UChunkGenerationRegistry &tokens,
+                                         bool trackBufferRequests)
+    : BufferBudget(std::make_shared<UBufferAllocationBudget>(kBufferByteBudget, trackBufferRequests)),
+      Populator(populator), Tokens(tokens),
       Pool(ComputeWorkerThreadCount(JobPoolKind::ChunkGeneration),
            "ChunkGeneration")
 {
@@ -1056,9 +1058,17 @@ UChunkLoadScheduler::ReadyStorageSnapshot UChunkLoadScheduler::InspectReadyStora
       [&](size_t capacity) {
         out.capacity = capacity;
         slots.Buffer(capacity, sizeof(PendingResult));
+        // Queue ownership is stable while the backing total is sampled.
+        // Ready payloads from another budget stay outside this subset.
+        if (BufferBudget->TracksLiveRequests())
+          out.live_budget_backing = BufferBudget->LiveRequestedBytes();
       }, [&](const PendingResult &pending) {
         ++out.ready;
-        NameStorageAdd(out.backing, pending.result.buffer.GetOwnedAllocationBytes());
+        const auto &buffer = pending.result.buffer;
+        const size_t bytes = buffer.GetOwnedAllocationBytes();
+        NameStorageAdd(out.backing, bytes);
+        if (out.live_budget_backing && buffer.OwnsStorageIn(*BufferBudget))
+          NameStorageAdd(out.ready_budget_backing, bytes);
       });
   out.slots = slots.bytes;
   return out;

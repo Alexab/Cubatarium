@@ -59,7 +59,21 @@ def verify_stock_cpu_mesh(row, counters):
     return row
 
 
-def verify_phase(row, pid, *, require_stock_mesh=False):
+def verify_generation_buffers(row, ready_backing, retained_total):
+    if not isinstance(row, dict) or row.get("supported") is not True:
+        raise ValueError("generation buffer owners were not collected or supported")
+    present = row.get("scheduler_present")
+    live = natural(row, "live_budget_buffer_heap_bytes")
+    ready = natural(row, "ready_in_budget_buffer_heap_bytes")
+    outside = natural(row, "outside_ready_budget_buffer_heap_bytes")
+    if (type(present) is not bool or (not present and (live or ready_backing)) or
+            ready > min(live, ready_backing) or outside != live - ready or
+            natural(row, "named_with_generation_work_bytes") != retained_total + outside):
+        raise ValueError("inconsistent generation buffer ownership or duplicate backing")
+    return row
+
+
+def verify_phase(row, pid, *, require_stock_mesh=False, require_generation_buffers=False):
     if (row.get("schema") != "world-memory-phase.v1" or row.get("process_id") != pid or
             row.get("phase") not in PHASES or natural(row, "world_epoch") == 0):
         raise ValueError("foreign or incomplete memory phase")
@@ -112,10 +126,13 @@ def verify_phase(row, pid, *, require_stock_mesh=False):
     key = "stock_cpu_mesh_working_storage"
     if require_stock_mesh or key in row:
         sample[key] = verify_stock_cpu_mesh(row.get(key), counters)
+    key = "generation_buffer_owners"
+    if require_generation_buffers or key in row:
+        sample[key] = verify_generation_buffers(row.get(key), generation_backing, expected)
     return sample
 
 
-def replay(run, provenance_path, *, require_stock_mesh=False):
+def replay(run, provenance_path, *, require_stock_mesh=False, require_generation_buffers=False):
     route = read_json(run / "route.json")
     provenance = read_json(provenance_path)
     verdict = read_json(run / "smoke-verdict.json")
@@ -136,7 +153,8 @@ def replay(run, provenance_path, *, require_stock_mesh=False):
         with info.open("rb") as stream:
             samples.extend(
                 verify_phase(json.loads(line.split(MARKER, 1)[1]), pid,
-                             require_stock_mesh=require_stock_mesh)
+                             require_stock_mesh=require_stock_mesh,
+                             require_generation_buffers=require_generation_buffers)
                 for line in stream if MARKER in line
             )
     if {sample["phase"] for sample in samples} != PHASES:
@@ -149,6 +167,9 @@ def replay(run, provenance_path, *, require_stock_mesh=False):
         if (len({row["per_running_worker_requested_upper_bytes"] for row in stock}) != 1 or
                 not any(row["running_stock_worker_limit"] for row in stock)):
             raise ValueError("stock CPU mesh working-storage source or worker pool is inconsistent")
+    if require_generation_buffers and not any(
+            sample["generation_buffer_owners"]["scheduler_present"] for sample in samples):
+        raise ValueError("generation scheduler was absent at every phase")
     return {
         "schema": "engine-retained-streaming-memory.v1",
         "status": "PASS",
@@ -172,9 +193,11 @@ def main():
     parser.add_argument("run", type=Path)
     parser.add_argument("provenance", type=Path)
     parser.add_argument("--require-stock-mesh", action="store_true")
+    parser.add_argument("--require-generation-buffers", action="store_true")
     arguments = parser.parse_args()
     try:
-        result = replay(arguments.run, arguments.provenance, require_stock_mesh=arguments.require_stock_mesh)
+        result = replay(arguments.run, arguments.provenance, require_stock_mesh=arguments.require_stock_mesh,
+                        require_generation_buffers=arguments.require_generation_buffers)
     except (KeyError, TypeError, ValueError, OSError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result, indent=2))

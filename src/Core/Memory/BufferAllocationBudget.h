@@ -21,11 +21,27 @@ struct BufferBudgetJob
 class UBufferAllocationBudget
 {
 public:
-  explicit UBufferAllocationBudget(size_t bytes) : Limit(bytes) {}
+  explicit UBufferAllocationBudget(size_t bytes, bool trackRequests = false)
+      : Limit(bytes), TrackRequests(trackRequests) {}
   size_t UsedBytes() const { return Used.load(std::memory_order_relaxed); }
   size_t PeakBytes() const { return Peak.load(std::memory_order_relaxed); }
   size_t LimitBytes() const { return Limit.load(std::memory_order_relaxed); }
   uint64_t RefusalCount() const { return Refusals.load(std::memory_order_relaxed); }
+  bool TracksLiveRequests() const noexcept { return TrackRequests; }
+  size_t LiveRequestedBytes() const noexcept
+  {
+    return LiveRequests.load(std::memory_order_relaxed);
+  }
+  void AddLiveRequest(size_t bytes) noexcept
+  {
+    if (TrackRequests)
+      LiveRequests.fetch_add(bytes, std::memory_order_relaxed);
+  }
+  void RemoveLiveRequest(size_t bytes) noexcept
+  {
+    if (TrackRequests)
+      LiveRequests.fetch_sub(bytes, std::memory_order_relaxed);
+  }
   void Reserve(BufferBudgetJob &job,size_t bytes)
   {
     size_t used=Used.load(std::memory_order_relaxed);
@@ -57,6 +73,8 @@ private:
   [[noreturn]] void Deny() { Refusals.fetch_add(1,std::memory_order_relaxed); throw UBufferBudgetExceeded{}; }
   std::atomic<size_t> Used{0},Peak{0},Limit;
   std::atomic<uint64_t> Refusals{0};
+  const bool TrackRequests;
+  std::atomic<size_t> LiveRequests{0};
 };
 
 struct BufferBudgetContext
@@ -123,6 +141,8 @@ private:
       Owner.budget->Reserve(*Owner.job,reserve); Credit+=reserve;
     }
     void *result=std::pmr::new_delete_resource()->allocate(bytes,alignment);
+    if (Owner.budget)
+      Owner.budget->AddLiveRequest(bytes);
     Counts.live_bytes+=bytes; ++Counts.live_allocations;
     Counts.peak_bytes=std::max(Counts.peak_bytes,Counts.live_bytes);
     return result;
@@ -130,6 +150,8 @@ private:
   void do_deallocate(void *pointer,size_t bytes,size_t alignment) override
   {
     std::pmr::new_delete_resource()->deallocate(pointer,bytes,alignment);
+    if (Owner.budget)
+      Owner.budget->RemoveLiveRequest(bytes);
     Counts.live_bytes-=bytes; --Counts.live_allocations;
   }
   bool do_is_equal(const std::pmr::memory_resource &other) const noexcept override { return this==&other; }

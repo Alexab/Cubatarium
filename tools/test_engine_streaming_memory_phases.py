@@ -53,6 +53,18 @@ class RetainedMemoryPhaseTest(unittest.TestCase):
         }
         return row
 
+    def generation_buffer_phase(self):
+        row = phase()
+        row["generation_buffer_owners"] = {
+            "supported": True,
+            "scheduler_present": True,
+            "live_budget_buffer_heap_bytes": 400,
+            "ready_in_budget_buffer_heap_bytes": 120,
+            "outside_ready_budget_buffer_heap_bytes": 280,
+            "named_with_generation_work_bytes": 2000,
+        }
+        return row
+
     def test_joins_real_backing_with_reused_slots_and_separate_reservations(self):
         result = verify_phase(phase(), 17)
         self.assertEqual(result["retained_payloads"]["named_with_retained_payloads_bytes"], 1720)
@@ -104,6 +116,28 @@ class RetainedMemoryPhaseTest(unittest.TestCase):
                 row = self.stock_cpu_mesh_phase()
                 row["stock_cpu_mesh_working_storage"][key] = value
                 with self.assertRaisesRegex(ValueError, "stock CPU mesh working-storage"):
+                    verify_phase(row, 17)
+
+    def test_generation_join_leaves_foreign_ready_backing_in_the_retained_total(self):
+        row = self.generation_buffer_phase()
+        result = verify_phase(row, 17, require_generation_buffers=True)
+        self.assertEqual(result["generation_buffer_owners"]["named_with_generation_work_bytes"], 2000)
+        self.assertEqual(result["retained_payloads"]["generation_ready_buffer_heap_bytes"], 134)
+
+    def test_generation_requirement_rejects_old_phase_without_live_allocations(self):
+        with self.assertRaisesRegex(ValueError, "generation buffer owners were not collected"):
+            verify_phase(phase(), 17, require_generation_buffers=True)
+
+    def test_generation_join_rejects_duplicate_backing_and_unstable_partition(self):
+        for key, value in (("named_with_generation_work_bytes", 2120),
+                           ("ready_in_budget_buffer_heap_bytes", 400),
+                           ("live_budget_buffer_heap_bytes", 100),
+                           ("outside_ready_budget_buffer_heap_bytes", 0),
+                           ("scheduler_present", False)):
+            with self.subTest(key=key):
+                row = self.generation_buffer_phase()
+                row["generation_buffer_owners"][key] = value
+                with self.assertRaisesRegex(ValueError, "inconsistent generation buffer ownership"):
                     verify_phase(row, 17)
 
 

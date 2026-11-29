@@ -3465,6 +3465,10 @@ add_test(NAME resident_generation_progress_test
     COMMAND $<TARGET_FILE:catalog_worker_retirement_test> --resident-generation-progress
         ${CMAKE_CURRENT_BINARY_DIR}/resident-generation-progress.json)
 set_tests_properties(resident_generation_progress_test PROPERTIES LABELS "integration;memory;streaming" TIMEOUT 120)
+add_test(NAME generation_buffer_ownership_test
+    COMMAND $<TARGET_FILE:catalog_worker_retirement_test> --generation-buffer-ownership
+        ${CMAKE_CURRENT_BINARY_DIR}/generation-buffer-ownership.json)
+set_tests_properties(generation_buffer_ownership_test PROPERTIES LABELS "integration;memory;streaming" TIMEOUT 40)
 add_test(NAME catalog_cooperative_owners_test
     COMMAND $<TARGET_FILE:catalog_worker_retirement_test> --cooperative-owners
         ${CMAKE_CURRENT_BINARY_DIR}/catalog-cooperative-owners.json)

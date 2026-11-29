@@ -16,6 +16,7 @@
 #include <thread>
 #include <set>
 #include "Test/CatalogCooperativeOwners.h"
+#include "Test/CatalogQueueOwnersCommon.h"
 #include "Test/AllocatorOwnerGraphFixture.h"
 #include "Test/AllocatorWorkerThreadFixture.h"
 #include "Test/AllocatorReturnedControlsFixture.h"
@@ -41,6 +42,150 @@ struct CatalogWorkerRetirementProbe
 {
   static bool Wait(UChunkLoadScheduler &scheduler)
   {return scheduler.Pool.WaitIdleFor(std::chrono::seconds(10));}
+  static nlohmann::json GenerationBufferOwnership()
+  {
+    const auto check = [](bool ok, const char *message) {
+      FluidTest::Expect(ok, "generation_buffer_ownership", message);
+    };
+    const auto write = [](UChunkBuffer &buffer, glm::ivec3 coord) {
+      buffer.SetBlock(coord * CHUNK_SIZE + glm::ivec3(0, -48, 0), 8);
+    };
+    struct Populator final : IUChunkPopulator
+    {
+      UChunkBuffer foreign;
+      catalog_queue_test::Gate gate;
+      size_t scratch_bytes = 0;
+      size_t refusal_attempts = 0;
+      bool refuse_construction = true;
+
+      ChunkPopulateResult Populate(const ChunkPopulateRequest &request) override
+      {
+        ChunkPopulateResult result;
+        const auto coord = request.chunkCoord;
+        result.coord = coord;
+        result.token = request.token;
+        if (coord.x == 1)
+        {
+          result.buffer = std::move(foreign);
+          return result;
+        }
+        if (coord.x == 3 && std::exchange(refuse_construction, false))
+        {
+          allocation_probe::attempts = 0;
+#if defined(_MSVC_STL_VERSION)
+          allocation_probe::admitted_before_refusal = 1;  // Accept the storage shell.
+#else
+          allocation_probe::admitted_before_refusal = 0;
+#endif
+          allocation_probe::refuse = true;
+          try
+          {
+            result.buffer.SetBlock({coord.x * CHUNK_SIZE, -48, 0}, 8);
+          }
+          catch (const std::bad_alloc &)
+          {
+            allocation_probe::refuse = false;
+            refusal_attempts = allocation_probe::attempts;
+            throw;
+          }
+          allocation_probe::refuse = false;
+          FluidTest::Expect(false, "generation_buffer_ownership", "the controlled request was not refused");
+        }
+        result.buffer.SetBlock({coord.x * CHUNK_SIZE, -48, 0}, 8);
+        if (coord.x == 2)
+        {
+          UChunkBuffer scratch(result.buffer);
+          for (int i = 0; i < 64; ++i)
+            scratch.SetBlock({i, -47, 0}, 8);
+          scratch_bytes = scratch.GetOwnedAllocationBytes();
+          gate.Pause();
+        }
+        return result;
+      }
+    } populator;
+    UChunkBuffer reference;
+    write(reference, {0, 0, 0});
+    const size_t one = reference.GetOwnedAllocationBytes();
+    const auto foreign_budget = std::make_shared<UBufferAllocationBudget>(512 * 1024, true);
+    {
+      UBufferBudgetScope foreign_scope({foreign_budget, std::make_shared<BufferBudgetJob>()});
+      write(populator.foreign, {1, 0, 0});
+    }
+    check(foreign_budget->LiveRequestedBytes() == one, "independent budget owns the foreign buffer");
+
+    UChunkGenerationRegistry tokens;
+    UChunkLoadScheduler scheduler(populator, tokens, true);
+    UBlockWorld world;
+    ProceduralSettings settings;
+    settings.MinHeight = -48;
+    settings.MaxHeight = -33;
+    const auto submit = [&](int x) {
+      check(scheduler.RequestLoad({x, 0, 0}, x, settings) &&
+                scheduler.StartQueuedGenerationWorkers(1) == 1, "schedule one real generation task");
+    };
+    const auto matches = [](const auto &phase, size_t ready, size_t backing, size_t in_budget, size_t total) {
+      return phase.ready == ready && phase.backing.requested == backing &&
+          phase.ready_budget_backing.requested == in_budget && phase.live_budget_backing == total &&
+          !phase.backing.overflow && !phase.ready_budget_backing.overflow;
+    };
+    submit(0);
+    check(Wait(scheduler), "first generation result reaches ready");
+    submit(1);
+    check(Wait(scheduler), "result borrowed from a different budget reaches ready");
+    check(matches(scheduler.InspectReadyStorage(), 2, 2 * one, one, one),
+          "ready backing counts both results but overlaps this budget once");
+
+    submit(2);
+    populator.gate.Wait();
+    const auto active = scheduler.InspectReadyStorage();
+    const size_t scratch = populator.scratch_bytes;
+    check(scratch > one && matches(active, 2, 2 * one, one, 2 * one + scratch),
+          "live output and copied scratch overlap the two ready results");
+    const auto reserved = scheduler.BufferReservedBytes();
+    check(reserved > *active.live_budget_backing,
+          "rounded reservations remain separate from allocator requests");
+    populator.gate.Release();
+    check(Wait(scheduler), "running result is delivered to ready");
+    check(matches(scheduler.InspectReadyStorage(), 3, 3 * one, 2 * one, 2 * one),
+          "delivery drops scratch and counts the moved result in both overlapping views");
+
+    submit(3);
+    check(Wait(scheduler) && populator.refusal_attempts > 0 &&
+              matches(scheduler.InspectReadyStorage(), 4, 3 * one, 2 * one, 2 * one),
+          "partial allocation rollback retires its backing and retains one retry");
+    size_t apply_samples = 0;
+    scheduler.SetMarkDirtyFn([&](glm::ivec3, int, int, bool) {
+      ++apply_samples;
+      check(matches(scheduler.InspectReadyStorage(), 0, 0, 0, 2 * one),
+            "the tick owns the returned buffers until the drain finishes");
+    });
+    scheduler.Tick(world, 4, 0);
+    check(apply_samples == 3 && scheduler.GetPendingQueueCount() == 1 &&
+              foreign_budget->LiveRequestedBytes() == 0 &&
+              matches(scheduler.InspectReadyStorage(), 0, 0, 0, 0),
+          "delivery frees all drained backing and keeps the original refused demand queued");
+    scheduler.SetMarkDirtyFn({});
+    check(scheduler.StartQueuedGenerationWorkers(1) == 1 && Wait(scheduler) &&
+              matches(scheduler.InspectReadyStorage(), 1, one, one, one),
+          "the standard retry owns exactly one healthy result");
+    scheduler.Tick(world, 1, 0);
+    check(scheduler.IsCommitted({3, 0, 0}) && world.GetBlock({3 * CHUNK_SIZE, -48, 0}) == 8 &&
+              scheduler.BufferReservedBytes() == 0 &&
+              matches(scheduler.InspectReadyStorage(), 0, 0, 0, 0),
+          "retry applies the current world data and releases its backing and reservation");
+
+    UChunkLoadScheduler ordinary(populator, tokens);
+    check(!ordinary.InspectReadyStorage().live_budget_backing,
+          "ordinary scheduling leaves the shared request counter disabled");
+    return {{"schema", "generation-buffer-ownership.v1"}, {"status", "PASS"},
+            {"single_result_requested_bytes", one}, {"scratch_requested_bytes", scratch},
+            {"overlap_ready_all_bytes", active.backing.requested},
+            {"overlap_ready_in_budget_bytes", active.ready_budget_backing.requested},
+            {"overlap_live_budget_bytes", *active.live_budget_backing},
+            {"overlap_reserved_bytes", reserved}, {"drain_samples", apply_samples},
+            {"controlled_refusal_attempts", populator.refusal_attempts}, {"retired_live_bytes", 0}};
+  }
+
   static nlohmann::json ResidentGenerationProgress()
   {
     using Json = nlohmann::json;
@@ -462,6 +607,14 @@ Json RuntimeDomain()
 }
 int main(int argc,char **argv)
 {
+  if (argc == 3 && std::string_view(argv[1]) == "--generation-buffer-ownership")
+  {
+    const auto result = CatalogWorkerRetirementProbe::GenerationBufferOwnership();
+    std::ofstream out(argv[2]);
+    out << result.dump(2) << '\n';
+    std::cout << result.dump() << std::endl;
+    return out ? 0 : 1;
+  }
   if (argc == 3 && std::string(argv[1]) == "--resident-generation-progress")
   {
     const auto result = CatalogWorkerRetirementProbe::ResidentGenerationProgress();
