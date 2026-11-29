@@ -1,0 +1,112 @@
+{
+  "schema": "engine-s5-04-cross-decor-consumer.v1",
+  "date": "2026-11-30",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "family_status": "AUTHORED_REFERENCE_GL_PENDING",
+  "full_S0_S6_complete": false,
+  "contract": {
+    "source": "docs/streaming/ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
+    "steps": [26, 27],
+    "requirement": "Each cross/decor, item, creature and transparent consumer needs a separate source/binding/framebuffer row and negative control. UI/static semantics must be explicit and separately checked.",
+    "scope_of_this_fixture": "First family only: production desktop cross/decor normal material consumer. No production behavior or shader change. Other families and the full backend/native/visual matrix remain open."
+  },
+  "source": {
+    "commit": "2c34b40fc1648631a4abcddeda93e8881cdb5440",
+    "header": "src/Test/CrossMaterialReferenceFixture.h",
+    "header_sha256": "f7fb98f094b867df14f53222545011c5285346bee09c90edaf8b3b67e738c8ba",
+    "integration": "src/Test/DecorMeshIntegrationTest.cpp",
+    "integration_sha256": "a2f0832628d68e1fe04de50a3d291c9feb42b48959c26bf822491b0732dc44dd",
+    "hooks": "One include and one !gles call from TestCrossCanonicalDark; existing legacy CLI branch unchanged",
+    "entry": "cutum::test::cross_material_reference::Run",
+    "production_shader_bytes": {
+      "shaders/vshader_cross_instanced.glsl": "a4873cd01109d15e1815d27b9455c80b3907c920d187bb29db2e9daf2a0b9e97",
+      "shaders/fshader_greedy.glsl": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a"
+    },
+    "existing_driver": "section_render_light_bindings_driver_test (--light-binding-driver)",
+    "new_target_or_cmake_change": false,
+    "production_draw": "UCrossGpuBackend::RefreshPass owns eight actual template/instance batches; DrawRange(first=1,count=1) uses the actual uploaded second instance, production vshader_cross_instanced.glsl and fshader_greedy.glsl in normal color mode"
+  },
+  "authored_reference": {
+    "shapes": ["Cross", "Tuft", "Cluster", "Reed", "Flame", "Pad", "Mushroom", "Torch"],
+    "shape_values": [0, 1, 2, 3, 4, 5, 6, 7],
+    "world": {
+      "section": [0, 0, 0],
+      "instance_and_field_sample": [4, 4, 4],
+      "first_undrawn_instance_offset": [-100, 0, 0],
+      "decor_block": "Existing kTallGrass definition, used as the transparent light-sample cell for every shape batch",
+      "roof": {"x_inclusive": [-16, 31], "z_inclusive": [-16, 31], "y": 15, "block": "kStone"},
+      "source": {"cell": [5, 4, 4], "block": "kFire", "required_emission": 14},
+      "solver_y_inclusive": [0, 31],
+      "field_basis": "Open sky has direct15/block0. The roof puts every route around it beyond the15-cell indirect reach. With the roof and the adjacent emission14 source, one propagation step gives block13 and sky0. The definition and selected certified field byte are asserted before drawing."
+    },
+    "fields": [
+      {"name": "direct_sky", "sky": 15, "block": 0, "packed": 15, "expected_rgb": [192, 128, 64], "wrong_atlas_byte": 0},
+      {"name": "roofed_zero", "sky": 0, "block": 0, "packed": 0, "expected_rgb": [1, 1, 0], "wrong_atlas_byte": 15},
+      {"name": "roofed_block13", "sky": 0, "block": 13, "packed": 208, "expected_rgb": [58, 39, 19], "wrong_atlas_byte": 0}
+    ],
+    "lighting": {
+      "texture_rgb": [192, 128, 64],
+      "format": "GL_RGBA8 with GL_NEAREST; framebuffer sRGB conversion, blending and dithering disabled",
+      "day": 1,
+      "sky_scale": 1,
+      "night": 0,
+      "min_ambient": 0,
+      "light_debug_mode": 0,
+      "fog_wet_precipitation_variation": 0,
+      "curve": "intensity=max(sky/15, 0.005+(0.35-0.005)*block/15) at the declared environment. Intensities1,0.005,0.304 yield the authored nearest UNORM RGB literals192/128/64,1/1/0,58/39/19.",
+      "physical_vertex_fetch": true,
+      "physical_surface_fragment_fetch": false,
+      "baked_input": "Deliberately opposing: direct-sky uses baked0/0; roofed zero uses baked15/15; roofed block13 uses baked15/0. Expected light never comes from baked data."
+    },
+    "fixed_projection": {
+      "basis": "A literal first-card triangle is authored for each of the eight shapes. Authored deterministic decor deformation determines its fixed crop; the backend template or framebuffer is never read to choose an expected pixel, pose or mask.",
+      "source_contracts": ["src/Render/Mesh/CrossMeshEmitter.h first card geometry", "shaders/vshader_cross_instanced.glsl deterministic per-cell deformation"],
+      "scope_limit": "This crop reference exercises the material/light consumer with production geometry. It is not an independent audit of every template vertex or silhouette.",
+      "card_triangle_uvs": "(0,0),(1,0),(top_u,1); top_u=1 for Cross/Pad,0.93 for Tuft,0.62 for the other cards",
+      "crop": "clip_x=4*(U-0.5); clip_y=20*(V-0.1); clip_z=0; clip_w=1",
+      "viewport": [32, 1],
+      "pixel_uv": "U=0.25+(x+0.5)/64, V=0.1; every selected pixel lies strictly inside the authored first triangle",
+      "covered_depth": 0.5,
+      "clear_depth": 1,
+      "depth_format": "GL_DEPTH_COMPONENT24",
+      "depth_tolerance": "one covered depth24 quantum:1/(2^24-1); discarded depth must equal1 exactly"
+    },
+    "alpha": {
+      "background_rgba": [17, 31, 47, 255],
+      "atlas_dimensions": [12, 2],
+      "constant_patterns": [0, 255],
+      "material_policy": "Alpha cutout enabled: alpha0 retains exact clear RGBA/depth; alpha255 writes authored RGB/alpha255 and depth0.5",
+      "mixed_shapes": ["Cross", "Pad"],
+      "mixed_texture": "Both rows repeat alpha0/255 by even/odd texture column; the first face therefore has two horizontal texels",
+      "mixed_mapping": "crossAtlasUV first face uses insetMix(0,1/6,U,1/24). The switch between the two nearest texels is U=0.5, giving16 clear pixels followed by16 covered pixels. Cross's other diagonal card projects to a degenerate line in this first-card crop; Pad has only one card.",
+      "multicard_limit": "A later decor card may be visible through an alpha hole. No invented half-clear mixed mask is required for the other six shapes; their full multi-card silhouettes and arbitrary alpha patterns remain S6 visual coverage."
+    }
+  },
+  "preregistered_controls": {
+    "wrong_field": "Overwrite the fixture's actual one-page GPU atlas with the opposite authored byte while keeping the valid table, incarnation and handle. CPU certificate remains unchanged. Alpha255 must give32 mismatching pixels against the unchanged positive RGB/depth reference.",
+    "field_restore": "Upload the exact original8000 certified bytes to the same page and require the original RGB/depth reference to pass.",
+    "wrong_alpha": "Disable cutout without changing texture/reference. Cross/Pad mixed patterns must give16 mismatches; other shapes' constantalpha0 patterns must give32 mismatches.",
+    "alpha_restore": "Restore cutout and require the exact original clear/covered RGB/alpha/depth reference again.",
+    "failure_diagnostics": "At most the first four mismatching positive pixels per draw report backend, shape, field, pattern, x, expected/actual RGBA and depth. Expected negative controls do not emit positive failure diagnostics."
+  },
+  "finite_counts": {
+    "shape_field_rows": 24,
+    "constant_alpha_positive_pixels_all_rows": 1536,
+    "extra_mixed_positive_pixels": 192,
+    "positive_pixels_including_exact_restores": 3264,
+    "wrong_field_mismatches": 768,
+    "wrong_alpha_mismatches": 672,
+    "exact_restoration_draws": 48
+  },
+  "actual_execution": {"status": "PENDING_ROOT_RELEASE_BUILD_AND_ACTUAL_GL", "new_runs_by_this_agent": 0},
+  "full_s5_04_ledger": [
+    {"consumer": "cross/decor desktop normal material", "status": "PENDING", "rows": "8 shapes x3 independent field states; no shape omitted", "next": "Root coordinated Release build and existing binding driver actual GL"},
+    {"consumer": "cross/decor GLES normal material", "status": "OPEN_BACKEND", "existing": "Retained raw-field/range/fallback controls exist for GLES3.2; this desktop depth readback is not portable GLES acceptance", "next": "Separate portable normal-fragment/depth proof under the existing S5.05 backend matrix"},
+    {"consumer": "items", "status": "OPEN", "rows": ["first-person ItemSurface", "first-person legacy viewmodel", "loose world items", "held/worn item routes"], "existing": "Certified CPU scene samples, intensity math and issued primitive witnesses. Retained first-person sample PASS1577/23AIR. Retained motion-gltf loose-item receipt has9 pending-sample faults at268 accepted draw joins; its historical scope is preserved.", "next": "Bind independent sample/intensity to actual item shader uniforms and normal framebuffer, with wrong-field/intensity control and restoration per actual draw family"},
+    {"consumer": "creatures", "status": "OPEN", "rows": ["textured/rigid parts", "bone skeleton", "skinned/glTF"], "existing": "Certified point sample and generation-aware easing; retained351 sample PASS across6 sections. Cache and shader text parity tests do not prove framebuffer.", "next": "Actual consumer uniform/framebuffer rows with independent light and identity; distinguish intentional presentation easing from field readiness"},
+    {"consumer": "transparent", "status": "OPEN", "existing": "Pinned Flat CPU native two-layer RGB PASS210 frames and wet-near RGB/fog PASS136 frames in build/parallel-s6-reference/build/desktop-msvc; no Full field consumer proof inferred", "next": "Full physical field, actual transparent binding and independently composed framebuffer on one fixed existing scene, with wrong-field control and restore"},
+    {"consumer": "UI/static/effects", "status": "OPEN", "source_semantics": "Prefab/icon texture draws and creature previews are unlit; item previews use their own presentation profile; glow billboards explicitly disable creature world lighting", "next": "Explicitly accept the intended semantics and verify their framebuffer stays independent of world field, including a preceding lit draw; classify any other static world family separately"}
+  ],
+  "limits": "The fixture uses actual production backend templates, attributes, handles, vertex shader and normal fragment shader. It does not invoke the whole GeometryEngine dispatch or claim a native current-snapshot result, universal decor silhouettes, all backends, effects, performance or S5.04 completion. Original failed references and all broader S0-S6 requirements remain in scope."
+}
