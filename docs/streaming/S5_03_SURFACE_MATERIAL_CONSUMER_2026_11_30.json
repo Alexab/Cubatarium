@@ -6,10 +6,30 @@
   "package_status": "OPEN",
   "full_S0_S6_complete": false,
   "fixture_source": {
-    "commit": "5edede0e51fb31678f3619766807aa9cf3630088",
+    "commit": "5e0f9569a0f5c751d551ba6bd46810ff694124a5",
+    "initial_reference_commit": "5edede0e51fb31678f3619766807aa9cf3630088",
+    "msvc_constant_expression_fix": "49540765cb518f760bab981315cafef1f7b60648",
+    "diagnostic_commit": "6377707da3471b53b007580a4d581e406bddae0a",
     "path": "src/Test/DecorMeshIntegrationTest.cpp",
-    "sha256": "8dec76ddeaa6fc2c4a4a57616f0f1c2a3ffba04793015b3d1664e17702bdee5a",
+    "sha256": "88cd4b25cd4313e60e8e8a8c8e9223ccb4ddcb8a08248a2cbc1766d6b96f8e88",
     "function": "TestSurfaceMaterialReference; called by existing TestSurfacePhysicalField for desktop CPU and packed, excluding distant/MDI/GLES"
+  },
+  "reference_correction": {
+    "kind": "Test-only analytic UV correction; no production, texture, lighting, depth or tolerance change",
+    "original_preregistration": "build/desktop-msvc/s5-surface-material-reference/preregistered-bad0101.json",
+    "original_preregistration_sha256": "347619a5286d203dfa59ef24258419b41057c605890d0a3b1422d503d3c965f1",
+    "original_gl_log": "build/desktop-msvc/s4-column-light-reconciliation/green-gl-last-test.log",
+    "original_gl_log_sha256": "28b8d7d70b88f5e9ec9d16cd4fe082e34d3b73b852be59133436518efc95ed3d",
+    "original_executable": "build/desktop-msvc/s5-surface-material-reference/red-decor-r4.exe",
+    "original_executable_sha256": "039ac2213a38fee32c5d846618933b7ce915f5220172ae14bab79ec6dcfe3448",
+    "diagnostic_gl_log": "build/desktop-msvc/s5-surface-material-reference/diagnostic-gl.log",
+    "diagnostic_gl_log_sha256": "85bbd9330c94d8ddf0fe8bf1af6472e6c45796026afe4aa0c24158230481c539",
+    "diagnostic_executable": "build/desktop-msvc/s5-surface-material-reference/diagnostic-decor.exe",
+    "diagnostic_executable_sha256": "28222137d464caab6088c56c7a5c5dac3212ed23e1673625304fbb0a24b57703",
+    "saved_failure": "CPU opaque constant alpha0/255 passed. Mixed pattern first mismatches were expected alpha0/255 versus actual255/0; authored RGB192/128/64 and depth0.5 matched. The test stopped before later combinations.",
+    "root_cause": "The first derivation incorrectly borrowed the final V reversal from crossAtlasUV. Cube atlasUVFromWorldPos uses v0=0,v1=1 for face4, so the mixed mask is analytically1010.",
+    "unchanged": "Canonical sky15/block0 and baked0, RGB192/128/64, texture bytes, projection, sample coverage, alpha threshold, clear/covered depth, stale-handle control, wrong-alpha control and exact restores",
+    "fixed_reference_validation": "Pending actual GL rerun; the preserved failure does not itself validate the corrected reference"
   },
   "legacy_case": {
     "archive": "build/desktop-msvc/s1-surface-rd4-20261120-native",
@@ -70,7 +90,7 @@
       "expected_block": 0,
       "basis": "Unobstructed AIR above the authored opaque plane; no emitter. Asserted before framebuffer readback."
     },
-    "gpu_transport_proof": "Existing ProbeCertifiedBinding compares all8000 GPU-sampled padded cells with the real certified field; selected canonical AIR cells independently require packed15.",
+    "gpu_transport_proof": "Existing ProbeCertifiedBinding compares all 8000 GPU-sampled padded cells with the real certified field; selected canonical AIR cells independently require packed15.",
     "quad_corners": [
       [
         -124.5,
@@ -151,15 +171,16 @@
         "row0=0,row1=255"
       ],
       "mixed_mask_even_odd": [
-        0,
-        255
+        255,
+        0
       ],
       "mapping_derivation": [
         "pixel i samples world_z=47.75+0.5*i",
         "fract(world_z+0.5) is0.25 for even i and0.75 for odd i",
         "face4 tile.y=1-fract(world_z+0.5)",
-        "final atlas V uses insetMix(1,0,tile.y,0.25), so even V=0.375 and odd V=0.625",
-        "nearest texture rows are therefore0 then1, yielding authored0101 without observing GPU pixels"
+        "atlasUVFromWorldPos uses v0=0,v1=1 for face4; the crossAtlasUV final V reversal does not apply",
+        "final cube V uses insetMix(0,1,tile.y,0.25), so even V=0.625 and odd V=0.375",
+        "nearest texture rows are therefore1 then0, yielding authored1010 independently of observed GPU pixels"
       ]
     },
     "framebuffer_reference": {
@@ -188,7 +209,7 @@
     "positive_cases_per_combination": [
       "constantalpha0",
       "constantalpha255",
-      "mixedalpha0101",
+      "mixedalpha1010",
       "restored valid handle",
       "restored material alpha policy"
     ],
