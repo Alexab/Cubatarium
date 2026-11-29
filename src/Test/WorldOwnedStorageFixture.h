@@ -26,6 +26,7 @@ struct WorldOwnedStorageProbe {
       world.SetProceduralSettings(settings);
       RenderSettings render;render.Lighting=LightingMode::Flat;render.LightingModeExplicit=true;
       render.AsyncMeshing=false;render.GpuPackedMeshing=false;world.SetRenderSettings(render);
+      world.LightingPipeline=ULightingPipelineFactory::Create(LightingMode::Flat);
       const glm::ivec3 cell(-1,min_y,-1);
       const auto section=UChunkManager::WorldToChunk(cell);
       world.SetSpawnPoint(glm::vec3(cell));world.BlockWorld.SetBlock(cell,8);
