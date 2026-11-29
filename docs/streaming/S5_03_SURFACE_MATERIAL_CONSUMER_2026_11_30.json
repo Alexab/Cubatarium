@@ -1,0 +1,204 @@
+{
+  "schema": "engine-s5-03-surface-material-consumer.v1",
+  "date": "2026-11-30",
+  "status": "AUTHORED_REFERENCE_GL_PENDING",
+  "package": "S5.03",
+  "package_status": "OPEN",
+  "full_S0_S6_complete": false,
+  "fixture_source": {
+    "commit": "5edede0e51fb31678f3619766807aa9cf3630088",
+    "path": "src/Test/DecorMeshIntegrationTest.cpp",
+    "sha256": "8dec76ddeaa6fc2c4a4a57616f0f1c2a3ffba04793015b3d1664e17702bdee5a",
+    "function": "TestSurfaceMaterialReference; called by existing TestSurfacePhysicalField for desktop CPU and packed, excluding distant/MDI/GLES"
+  },
+  "legacy_case": {
+    "archive": "build/desktop-msvc/s1-surface-rd4-20261120-native",
+    "source_commit": "a89c729d77b485133eb2ed0eec79606c2884743c",
+    "frame_epoch": 3300,
+    "pixel": [
+      608,
+      675
+    ],
+    "floor_cell": [
+      -124,
+      -61,
+      49
+    ],
+    "legacy_baked_sky": 0,
+    "legacy_baked_block": 0,
+    "observed_canonical_packed_light": 15,
+    "historical_gpu_binding_captured": false,
+    "interpretation": "The baked comparison is not a physical-consumer verdict. The new controlled reference does not reclassify every historical native framebuffer sample as repaired."
+  },
+  "authored_reference": {
+    "saved_floor_cell_included": [
+      -124,
+      -61,
+      49
+    ],
+    "section": [
+      -8,
+      -4,
+      3
+    ],
+    "section_origin": [
+      -128,
+      -64,
+      48
+    ],
+    "opaque_floor_cells_inclusive": {
+      "min": [
+        -128,
+        -61,
+        48
+      ],
+      "max": [
+        -113,
+        -61,
+        63
+      ]
+    },
+    "canonical_air_samples": {
+      "x": -124,
+      "y": -60,
+      "z_inclusive": [
+        48,
+        63
+      ],
+      "count": 16,
+      "expected_sky": 15,
+      "expected_block": 0,
+      "basis": "Unobstructed AIR above the authored opaque plane; no emitter. Asserted before framebuffer readback."
+    },
+    "gpu_transport_proof": "Existing ProbeCertifiedBinding compares all8000 GPU-sampled padded cells with the real certified field; selected canonical AIR cells independently require packed15.",
+    "quad_corners": [
+      [
+        -124.5,
+        -60.5,
+        47.5
+      ],
+      [
+        -124.5,
+        -60.5,
+        63.5
+      ],
+      [
+        -123.5,
+        -60.5,
+        63.5
+      ],
+      [
+        -123.5,
+        -60.5,
+        47.5
+      ]
+    ],
+    "triangle_corners": [
+      0,
+      1,
+      2,
+      0,
+      2,
+      3
+    ],
+    "face": 4,
+    "viewport": [
+      32,
+      1
+    ],
+    "clip_projection": {
+      "x": "0.125*world_z-6.9375",
+      "y": "2*world_x+248",
+      "z": 0,
+      "w": 1
+    },
+    "screen_sample_world_z": "47.75+0.5*pixel_x",
+    "baked_source": {
+      "sky": 0,
+      "block": 0
+    },
+    "normal_color_inputs": {
+      "texture_rgb": [
+        192,
+        128,
+        64
+      ],
+      "texture_format": "GL_RGBA8",
+      "environment": {
+        "day": 1,
+        "sky_scale": 1,
+        "night": 0,
+        "min_ambient": 0,
+        "fog": 0,
+        "wetness": 0,
+        "precipitation": 0,
+        "texture_variation": 0,
+        "light_debug_mode": 0
+      },
+      "physical_section_light": true,
+      "preview_override_and_fade": 1,
+      "reference": "Direct sky15 at full daylight gives unit intensity, so normal RGB is exactly the authored texel. Observed vertex, field and framebuffer values never select expected RGB."
+    },
+    "alpha_textures": {
+      "atlas_dimensions": [
+        6,
+        2
+      ],
+      "filter": "GL_NEAREST",
+      "patterns": [
+        "all0",
+        "all255",
+        "row0=0,row1=255"
+      ],
+      "mixed_mask_even_odd": [
+        0,
+        255
+      ],
+      "mapping_derivation": [
+        "pixel i samples world_z=47.75+0.5*i",
+        "fract(world_z+0.5) is0.25 for even i and0.75 for odd i",
+        "face4 tile.y=1-fract(world_z+0.5)",
+        "final atlas V uses insetMix(1,0,tile.y,0.25), so even V=0.375 and odd V=0.625",
+        "nearest texture rows are therefore0 then1, yielding authored0101 without observing GPU pixels"
+      ]
+    },
+    "framebuffer_reference": {
+      "background_rgba": [
+        17,
+        31,
+        47,
+        255
+      ],
+      "clear_depth": 1,
+      "covered_depth": 0.5,
+      "depth_format": "GL_DEPTH_COMPONENT24",
+      "covered_depth_tolerance": "one depth24 storage quantum:1/(2^24-1)",
+      "dither": false,
+      "blend": false,
+      "opaque_alpha0": "writes authored RGB with alpha0 and covered depth",
+      "cutout_alpha0": "retains clear RGBA and depth1",
+      "alpha255": "writes authored RGBA and covered depth in both material modes"
+    },
+    "combinations": [
+      "CPU opaque",
+      "CPU cutout",
+      "packed opaque",
+      "packed cutout"
+    ],
+    "positive_cases_per_combination": [
+      "constantalpha0",
+      "constantalpha255",
+      "mixedalpha0101",
+      "restored valid handle",
+      "restored material alpha policy"
+    ],
+    "positive_pixels_per_combination": 160,
+    "negative_controls": {
+      "stale_handle": "flip shader-handle generation bit on the alpha255 draw; unchanged positive matcher must detect32 mismatching pixels",
+      "wrong_alpha": "flip the material alpha policy on the mixed draw; unchanged matcher must detect16 mismatching pixels",
+      "restoration": "Restore the original valid handle/policy and require the exact original reference to pass again"
+    }
+  },
+  "planned_existing_driver": "gpu_material_visibility_driver_test (--face-visibility-driver)",
+  "limits": "Test-only production shader/vertex-format/real-field-binding consumer fixture. It does not replace ordinary GeometryEngine dispatch/native evidence, or the S5.05 backend and full S6 framebuffer/native/performance matrix. No production source, content, field oracle, shader or cap changed. Actual GL execution remains pending root window."
+}
