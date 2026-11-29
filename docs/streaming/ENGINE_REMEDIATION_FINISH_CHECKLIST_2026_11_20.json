@@ -212,7 +212,7 @@
       "done": "Каждый эффект проверен собственным эталоном; opaque depth не заменяет wet/transparent доказательства.",
       "parallel_checkpoint": {
         "branch": "codex/s6-independent-reference",
-        "commit": "9d6224014",
+        "commit": "fecf84def",
         "fixture_commit": "56c667036",
         "oracle_commit": "dfd6162d9",
         "evidence": "В отдельном рабочем дереве прошли 63 офлайн-проверки Python. Подготовлена сцена World_261 с двумя видимыми прозрачными слоями и третьим за непрозрачным полом. Проверены контрольные суммы секций, ресурс-пака и конфигурации.",
@@ -1317,6 +1317,44 @@
           "geometry_reference": {
             "path": "build/parallel-s6-reference/build/desktop-msvc/s6-water-path-reference-20261129/certificate.json",
             "sha256": "9c12193d3825f14ca21bb430fa411ba06b0dfedacd67644cfd9869dbb2c4dde8"
+          }
+        },
+        "water_3d_operand_west_native_checkpoint": {
+          "commit": "fecf84def",
+          "status": "UNTESTED_STRICT_SHADER_OPERAND_COMPARISON",
+          "scope": "Опциональная запись SSBO заработала на том же драйвере после компиляции GLSL 430. Строгая привязка по репроекции отклонила 149 кандидатов. В непринятых данных расстояние 4,429854 блока, тогда как независимый эталон западного луча даёт 1,661227 блока. Для сравнения требуется подтверждённая точность интерполяции и привязки пикселя.",
+          "route": "west_first",
+          "native_exit": 0,
+          "diagnostic_relocations_after_start": 0,
+          "first_attempt_missing": 166,
+          "strict_binding_status": "FAIL",
+          "reprojection_rejected": 149,
+          "strict_accepted": 0,
+          "live_shader_3d_distance": "UNTESTED",
+          "water_distance_tolerance": null,
+          "record": {
+            "path": "build/parallel-s6-reference/docs/streaming/S6_02_WATER_3D_PATH_WEST_NATIVE_2026_11_29.json",
+            "sha256": "e6ec70dbc340c39878f36fe527832c99ba34239d0a57a5def2d95068a48d7b0d"
+          },
+          "driver_gate": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-wet-path-native-20261129-west-first/driver-430-shader-gate.log",
+            "sha256": "5167d9bc37dec45cf46679d3cd70615603e5b45c55d8430e8cf8b30e3b0d5061"
+          },
+          "initial_shader_gate": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-wet-path-native-20261129-west-first/driver-expanded-shader-gate.log",
+            "sha256": "b27d3299a732d1e1611060cd354b52e2f05d3cd70f3db2d5b54720607b9e32a7"
+          },
+          "initial_binding": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-wet-path-native-20261129-west-first/scoped-wet-path.json",
+            "sha256": "8baf3c2bbe29e220ef934871e6772e9eb0b34b7f26454b09b1477646737bd5de"
+          },
+          "retried_binding": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-wet-path-native-20261129-west-first-glsl430/scoped-wet-path.json",
+            "sha256": "dab54705bea3eb9cafdd3ce2be48aa61f45d8cd662a081c83de4e7ac9cd494f2"
+          },
+          "raw_diagnostic": {
+            "path": "build/parallel-s6-reference/build/desktop-msvc/s6-wet-path-native-20261129-west-first-glsl430/raw-projection-diagnostic.json",
+            "sha256": "997ca5b5d7fe4e171bb8b613c09a354beb395221638a82ecb3be83a72b5b8958"
           }
         },
         "remaining": "Проверить итоговый RGB самой водной поверхности по независимому эталону. Подтвердить отправку для MDI и GPU Full, GLES, исходный wet_far и трёхмерную длину пути в воде. Повторить карман, переход и прямую отправку на общем Release-дереве после интеграции."
