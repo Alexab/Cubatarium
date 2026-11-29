@@ -19,7 +19,7 @@ def phase():
             "mesh_completed_slots_bytes=160 pipeline_credit_sample_valid=1 "
             "relight_capture_count=1 relight_capture_bytes=307 "
             "relight_completed_count=0 relight_completed_backing_bytes=0 "
-            "pipeline_credit_bytes=100000 generation_reserved_bytes=32768"
+            "pipeline_credit_bytes=100000 generation_reserved_bytes=32768 pipeline_work_slot_limit=8"
         ),
         "retained_payloads": {
             "supported": True,
@@ -41,6 +41,18 @@ def phase():
 
 
 class RetainedMemoryPhaseTest(unittest.TestCase):
+    def stock_cpu_mesh_phase(self):
+        row = phase()
+        row["stock_cpu_mesh_working_storage"] = {
+            "supported": True,
+            "mesh_worker_count": 9,
+            "shared_work_slot_limit": 8,
+            "running_stock_worker_limit": 8,
+            "per_running_worker_requested_upper_bytes": 10000,
+            "world_requested_upper_bytes": 80000,
+        }
+        return row
+
     def test_joins_real_backing_with_reused_slots_and_separate_reservations(self):
         result = verify_phase(phase(), 17)
         self.assertEqual(result["retained_payloads"]["named_with_retained_payloads_bytes"], 1720)
@@ -74,6 +86,25 @@ class RetainedMemoryPhaseTest(unittest.TestCase):
         row["retained_payloads"]["supported"] = False
         with self.assertRaisesRegex(ValueError, "unsupported"):
             verify_phase(row, 17)
+
+    def test_stock_worker_bound_remains_separate_from_retained_bytes(self):
+        row = self.stock_cpu_mesh_phase()
+        result = verify_phase(row, 17, require_stock_mesh=True)
+        self.assertEqual(result["stock_cpu_mesh_working_storage"]["world_requested_upper_bytes"], 80000)
+        self.assertEqual(result["retained_payloads"]["named_with_retained_payloads_bytes"], 1720)
+
+    def test_stock_mesh_requirement_rejects_a_historical_phase(self):
+        with self.assertRaisesRegex(ValueError, "was not collected"):
+            verify_phase(phase(), 17, require_stock_mesh=True)
+
+    def test_stock_mesh_rejects_mismatched_slot_capacity_and_worker_bound(self):
+        for key, value in (("shared_work_slot_limit", 7), ("running_stock_worker_limit", 9),
+                           ("world_requested_upper_bytes", 90000), ("supported", False)):
+            with self.subTest(key=key):
+                row = self.stock_cpu_mesh_phase()
+                row["stock_cpu_mesh_working_storage"][key] = value
+                with self.assertRaisesRegex(ValueError, "stock CPU mesh working-storage"):
+                    verify_phase(row, 17)
 
 
 if __name__ == "__main__":

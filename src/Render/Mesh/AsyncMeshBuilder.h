@@ -3,6 +3,7 @@
 #include "Core/Jobs/JobThreadPool.h"
 #include "Core/Jobs/PipelineAdmission.h"
 #include "Core/Memory/AllocationCountingResource.h"
+#include "Core/Memory/NameStorageSource.h"
 #include "Render/Mesh/ChunkMeshSnapshot.h"
 #include "Render/Mesh/CrossInstanceBatch.h"
 #include "Render/Mesh/GreedyMeshBatch.h"
@@ -85,6 +86,9 @@ public:
     size_t completed_count{0}, completed_slots{0};
   };
   RetryStorageSnapshot GetRetryStorageSnapshot() const;
+  // Pinned Windows Release allocator requests for the named stock CPU
+  // geometry containers during one running job before result admission.
+  static NameStorageEnvelope StockCpuGeometryWorkingStorageUpper() noexcept;
   explicit UAsyncMeshBuilder(std::size_t thread_count = 0);
 
   void

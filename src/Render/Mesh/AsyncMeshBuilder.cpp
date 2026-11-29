@@ -3,6 +3,7 @@
 #include "Blocks/BlockRegistry.h"
 #include "Core/Jobs/JobThreadBudget.h"
 #include "Core/Jobs/PipelineAdmission.h"
+#include "Core/Memory/StlSourceStorage.h"
 #include "Render/Mesh/CrossInstanceCollector.h"
 #include "Render/Mesh/GreedyMeshEmitter.h"
 #include "Render/Mesh/GreedyMesher.h"
@@ -50,7 +51,57 @@ std::size_t EstimateMeshResultBytes(const MeshBuildResult &result)
   }
   return bytes + result.batches.capacity() * sizeof(GreedyMeshBatch);
 }
+
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+// Single-element append has capacity <= 1.5 times its new size. During
+// growth the old capacity is also live and is smaller than the new size.
+// The bound is additive across vectors when their element counts partition
+// the same input. A large request consumes at least the alignment threshold.
+void AddAppendStorageUpper(StlSourceStorage &out, size_t elements, size_t width)
+{
+  const size_t payload = (elements + elements + elements / 2) * width;
+  out.Add(payload);
+  out.Add((payload / std::_Big_allocation_threshold) * std::_Non_user_size);
+}
+
+template <class Value>
+void AddHashInsertStorageUpper(StlSourceStorage &out, size_t entries)
+{
+  using Node = std::_List_node<Value, void *>;
+  static_assert(sizeof(Node) < std::_Big_allocation_threshold);
+  out.Add((entries + 1) * sizeof(Node));  // Includes the sentinel.
+  // The default load factor is one. Growth below 512 buckets is at most
+  // 8x, reaching 64 then 512. Further growth rounds to a power of two.
+  size_t buckets = 512;
+  while (buckets < entries)
+    buckets *= 2;
+  out.Buffer(buckets, 2 * sizeof(void *));
+  out.Buffer(buckets, 2 * sizeof(void *));  // Allows for an overlapping old table.
+}
+#endif
 } // namespace
+
+NameStorageEnvelope UAsyncMeshBuilder::StockCpuGeometryWorkingStorageUpper() noexcept
+{
+  StlSourceStorage storage;
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  // Every base or waterlogged quad consumes at least one distinct mask cell
+  // for one face direction. The cross collector emits at most one per voxel.
+  constexpr size_t max_quads = 2 * 6 * CHUNK_VOLUME;
+  constexpr size_t max_crosses = CHUNK_VOLUME;
+  static_assert(max_quads >= 512);  // The mesher initially reserves 512 quads.
+  AddAppendStorageUpper(storage, max_quads, sizeof(GreedyQuad));
+  AddAppendStorageUpper(storage, 4 * max_quads, sizeof(GreedyMeshVertex));
+  AddAppendStorageUpper(storage, 6 * max_quads, sizeof(uint32_t));
+  AddAppendStorageUpper(storage, max_crosses, sizeof(CrossInstanceGpu));
+  AddHashInsertStorageUpper<std::pair<const BlockId, GreedyMeshBatch>>(storage, max_quads);
+  AddHashInsertStorageUpper<std::pair<const BlockId, std::vector<CrossInstanceGpu>>>(storage, max_crosses);
+  // The result reserves exactly one array slot per grouping node and moves
+  // its vertex/index vectors. Those buffers were included above.
+  storage.Buffer(max_quads, sizeof(GreedyMeshBatch));
+#endif
+  return storage.bytes;
+}
 
 UAsyncMeshBuilder::UAsyncMeshBuilder(std::size_t thread_count)
     : WorkerCount(static_cast<int>(ResolveMeshWorkerCount(thread_count))),

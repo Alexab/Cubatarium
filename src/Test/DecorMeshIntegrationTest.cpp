@@ -5273,6 +5273,112 @@ static bool TestMeshAdmissionOwnerLifetime(
   return all;
 }
 
+static void TestCpuMeshBeforeResultCredit(
+    cutum::UBlockRegistry &registry,
+    const cutum::UBlockDefinitionStorage *definitions)
+{
+  using namespace cutum;
+  auto &credits = UPipelineAdmission::Get();
+  const auto baseline = credits.ReadReservations();
+  const auto geometry_upper = UAsyncMeshBuilder::StockCpuGeometryWorkingStorageUpper();
+  Expect(baseline.result_bytes == 0 && baseline.result_limit > 0,
+         "CPU mesh fixture starts with no results and a healthy result limit");
+  for (const bool mixed : {false, true})
+  {
+    UBlockWorld world;
+    world.SetFluidDefinitions(definitions);
+    world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+    const glm::ivec3 coord(0);
+    const std::array<BlockId, 3> materials{kStone, kSolidGlass, kWater};
+    std::size_t cross_count = 0;
+    for (int y = 0; y < CHUNK_SIZE; ++y)
+      for (int z = 0; z < CHUNK_SIZE; ++z)
+        for (int x = 0; x < CHUNK_SIZE; ++x)
+        {
+          const std::size_t index = x + y * CHUNK_SIZE + z * CHUNK_SIZE * CHUNK_SIZE;
+          if ((x + y + z) % 2 == 0)
+          {
+            world.SetBlock({x, y, z}, mixed ? materials[index % materials.size()] : kStone);
+          }
+          else if (mixed && index % 3 == 0)
+          {
+            world.SetBlock({x, y, z}, kTallGrass);
+            ++cross_count;
+          }
+        }
+
+    const auto capture = [&](uint64_t revision) {
+      return ChunkMeshSnapshot::Capture(world, coord, revision, nullptr, nullptr,
+                                        MeshLightInputs::PhysicalField);
+    };
+    auto input = capture(1201);
+    catalog_queue_test::Gate gate;
+    UAsyncMeshBuilder builder(1);
+    MeshBuilderAdmissionTestAccess::BlockWorker(builder, gate);
+    gate.Wait();
+    credits.SetResultCap(0);
+    Expect(builder.EnqueueDetailed(std::move(input), registry, true) == MeshEnqueueResult::Accepted,
+           "CPU mesh fixture queues the stock worker behind the gate at zero result capacity");
+    Expect(credits.WorkSlotsInUse() == baseline.work_slots + 1 &&
+               credits.SnapshotPendingBytes() == baseline.snapshot_bytes + sizeof(ChunkMeshSnapshot),
+           "the submission holds a work slot and a snapshot before measurement begins");
+
+    observation::Counts counts;
+    bool idle = false;
+    {
+      const observation::Scope observe;
+      gate.Release();
+      idle = builder.WaitIdleFor(std::chrono::seconds(5));
+      counts = observation::Snapshot();
+    }
+    Expect(idle && counts.refusals == 0 && counts.attempts > 0 &&
+               counts.peak > counts.max_request && counts.live == 0 && counts.blocks == 0,
+           "multiple ordinary heap requests overlap during CPU meshing and retire on refusal");
+    const auto retries = builder.SnapshotOverflowRetries();
+    Expect(builder.GetCompletedSize() == 0 && retries.size() == 1 &&
+               retries.front().coord == coord && builder.OwnsOverflowRetry(retries.front()) &&
+               credits.WorkSlotsInUse() == baseline.work_slots &&
+               credits.SnapshotPendingBytes() == baseline.snapshot_bytes && credits.ResultPendingBytes() == 0,
+           "the refused result retires the submitted reservations and keeps one exact retry");
+
+    credits.SetResultCap(baseline.result_limit);
+    Expect(builder.EnqueueDetailed(capture(1202), registry, true) == MeshEnqueueResult::Accepted &&
+               builder.WaitIdleFor(std::chrono::seconds(5)),
+           "current stock CPU work completes after the result limit is restored");
+    const auto admitted_bytes = credits.ResultPendingBytes();
+    Expect(counts.peak > admitted_bytes &&
+               (!geometry_upper.supported || (!geometry_upper.overflow && counts.peak <= geometry_upper.requested)),
+           "result credits omit active geometry overlap and the stock source envelope covers the measured peak");
+    auto completed = builder.DrainCompleted(1);
+    Expect(completed.size() == 1 && completed.front().coord == coord &&
+               completed.front().sourceRevision == 1202 && completed.front().jobId != retries.front().job_id &&
+               !completed.front().GpuExtractPending && completed.front().ResultCredit &&
+               completed.front().ResultCredit->Held() && admitted_bytes > 0 &&
+               credits.ResultPendingBytes() == admitted_bytes && builder.SnapshotOverflowRetries().empty(),
+           "the replacement owns one real CPU result and transfers its credit to the caller");
+    const auto &result = completed.front();
+    std::size_t quads = 0;
+    for (const auto &batch : result.batches)
+      quads += batch.indices.size() / 6;
+    const auto cross = result.crossCenters.find(kTallGrass);
+    Expect(quads > 512 && result.batches.size() == (mixed ? materials.size() : 1) &&
+               (mixed ? result.crossCenters.size() == 1 && cross != result.crossCenters.end() &&
+                            cross->second.size() == cross_count
+                      : result.crossCenters.empty()),
+           "the recovered scene exercises quad growth and the authored material and cross groups");
+    completed.clear();
+    Expect(credits.ResultPendingBytes() == baseline.result_bytes &&
+               credits.WorkSlotsInUse() == baseline.work_slots &&
+               credits.SnapshotPendingBytes() == baseline.snapshot_bytes && !builder.OwnsJobOrRetry(coord),
+           "releasing the delivered result retires its credit and all remaining ownership");
+    std::cout << "mesh_pre_credit scene=" << (mixed ? "mixed" : "checkerboard")
+              << " quads=" << quads << " crosses=" << cross_count << " attempts=" << counts.attempts
+              << " peak_requested=" << counts.peak << " largest_request=" << counts.max_request
+              << " end_requested=" << counts.live << " result_credit=" << admitted_bytes
+              << " stock_geometry_upper=" << geometry_upper.requested << '\n';
+  }
+}
+
 static size_t TestMeshWorkerAllocationRefusal(
     cutum::UBlockRegistry &registry,
     const cutum::UBlockDefinitionStorage *definitions,
@@ -13234,6 +13340,12 @@ int main(int argc, char **argv)
   const std::shared_ptr<cutum::UBlockDefinitionStorage> definitions =
       MakeDefinitions();
   cutum::UBlockRegistry registry(nullptr, definitions);
+
+  if (argc == 2 && std::string_view(argv[1]) == "--mesh-pre-credit-memory")
+  {
+    TestCpuMeshBeforeResultCredit(registry, definitions.get());
+    return 0;
+  }
 
   if (argc == 3 && std::string_view(argv[1]) == "--mesh-worker-allocation-baseline")
   {

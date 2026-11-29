@@ -3,6 +3,7 @@
 #include "App/Platform/Log.h"
 #include "App/Platform/WindowsMemoryCheckpoint.h"
 #include "Core/Environment.h"
+#include "Core/Jobs/PipelineAdmission.h"
 #include "Core/Memory/NativeThreadStack.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkLoadScheduler.h"
@@ -14,6 +15,7 @@
 #include "World/Streaming/WorldStreaming.h"
 #include "WorldGen/Core/CatalogConstructionComposition.h"
 
+#include <algorithm>
 #include <chrono>
 #include <iostream>
 #include <numeric>
@@ -172,6 +174,10 @@ void UWorldStreaming::LogWorldMemoryPhase(const UWorld &world, const char *phase
       with_retained_payloads.overflow |= part.overflow;
       NameStorageAdd(with_retained_payloads, part.requested);
     }
+    const auto stock_mesh_upper = UAsyncMeshBuilder::StockCpuGeometryWorkingStorageUpper();
+    const auto mesh_workers = mesh_cache.GetAsyncBuilderWorkerCount();
+    const auto work_slot_limit = UPipelineAdmission::Get().ReadReservations().work_slot_limit;
+    const auto stock_mesh_worker_limit = std::min(mesh_workers, work_slot_limit);
 
     const auto stack_observation = InspectNativeThreadStacks();
     size_t stack_sampled = 0, stack_reserved = 0, stack_committed = 0, stack_guard = 0;
@@ -235,6 +241,12 @@ void UWorldStreaming::LogWorldMemoryPhase(const UWorld &world, const char *phase
             {"generation_slot_heap_bytes", generation.slots.requested},
             {"generation_ready_buffer_heap_bytes", generation.backing.requested},
             {"named_with_retained_payloads_bytes", with_retained_payloads.requested}}},
+        {"stock_cpu_mesh_working_storage", {
+            {"supported", stock_mesh_upper.supported && !stock_mesh_upper.overflow},
+            {"mesh_worker_count", mesh_workers}, {"shared_work_slot_limit", work_slot_limit},
+            {"running_stock_worker_limit", stock_mesh_worker_limit},
+            {"per_running_worker_requested_upper_bytes", stock_mesh_upper.requested},
+            {"world_requested_upper_bytes", stock_mesh_worker_limit * stock_mesh_upper.requested}}},
         {"io", {{"present", queues.io != 0}, {"retained_supported", queued.supported && !queued.overflow},
             {"active_workers", queues.active}, {"active_storage_complete", queues.supported},
             {"identity_capacity", identity_capacity}, {"scratch_exhausted", queues.scratch_exhausted},

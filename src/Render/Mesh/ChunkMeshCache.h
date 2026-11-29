@@ -422,6 +422,10 @@ public:
   int GetLastDirtyRemeshN() const { return LastDirtyRemeshN; }
   /// CPU mesh-build workers only; excludes GPU extraction tickets.
   int GetAsyncBuilderInFlightCount() const;
+  std::size_t GetAsyncBuilderWorkerCount() const
+  {
+    return AsyncBuilder ? static_cast<std::size_t>(AsyncBuilder->GetWorkerCount()) : 0;
+  }
   /// GPU extraction coordinates, which overlap PendingGpuApplies by design.
   size_t GetGpuExtractInFlightCount() const
   {

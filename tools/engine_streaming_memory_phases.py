@@ -46,7 +46,20 @@ def streaming_counters(row):
     return values
 
 
-def verify_phase(row, pid):
+def verify_stock_cpu_mesh(row, counters):
+    if not isinstance(row, dict) or row.get("supported") is not True:
+        raise ValueError("stock CPU mesh working-storage source was not collected or supported")
+    pool = natural(row, "mesh_worker_count")
+    slots = natural(row, "shared_work_slot_limit")
+    workers = natural(row, "running_stock_worker_limit")
+    per_worker = natural(row, "per_running_worker_requested_upper_bytes")
+    if (slots != natural(counters, "pipeline_work_slot_limit") or workers != min(pool, slots) or
+            per_worker == 0 or natural(row, "world_requested_upper_bytes") != workers * per_worker):
+        raise ValueError("inconsistent stock CPU mesh working-storage bound")
+    return row
+
+
+def verify_phase(row, pid, *, require_stock_mesh=False):
     if (row.get("schema") != "world-memory-phase.v1" or row.get("process_id") != pid or
             row.get("phase") not in PHASES or natural(row, "world_epoch") == 0):
         raise ValueError("foreign or incomplete memory phase")
@@ -82,7 +95,7 @@ def verify_phase(row, pid):
         raise ValueError("retained subtotal includes a duplicate or missing contribution")
     if natural(counters, "pipeline_credit_sample_valid") != 1:
         raise ValueError("pipeline admission observation was invalid")
-    return {
+    sample = {
         "phase": row["phase"],
         "frame_epoch": natural(row, "frame_epoch"),
         "world_epoch": row["world_epoch"],
@@ -96,9 +109,13 @@ def verify_phase(row, pid):
         "generation_reserved_bytes": natural(counters, "generation_reserved_bytes"),
         "active_io_workers": natural(row["io"], "active_workers"),
     }
+    key = "stock_cpu_mesh_working_storage"
+    if require_stock_mesh or key in row:
+        sample[key] = verify_stock_cpu_mesh(row.get(key), counters)
+    return sample
 
 
-def replay(run, provenance_path):
+def replay(run, provenance_path, *, require_stock_mesh=False):
     route = read_json(run / "route.json")
     provenance = read_json(provenance_path)
     verdict = read_json(run / "smoke-verdict.json")
@@ -118,7 +135,8 @@ def replay(run, provenance_path):
     for info in logs:
         with info.open("rb") as stream:
             samples.extend(
-                verify_phase(json.loads(line.split(MARKER, 1)[1]), pid)
+                verify_phase(json.loads(line.split(MARKER, 1)[1]), pid,
+                             require_stock_mesh=require_stock_mesh)
                 for line in stream if MARKER in line
             )
     if {sample["phase"] for sample in samples} != PHASES:
@@ -126,6 +144,11 @@ def replay(run, provenance_path):
     keys = [(sample["world_epoch"], sample["phase"], sample["frame_epoch"]) for sample in samples]
     if len(keys) != len(set(keys)):
         raise ValueError("duplicate memory phase on the same world frame")
+    if require_stock_mesh:
+        stock = [sample["stock_cpu_mesh_working_storage"] for sample in samples]
+        if (len({row["per_running_worker_requested_upper_bytes"] for row in stock}) != 1 or
+                not any(row["running_stock_worker_limit"] for row in stock)):
+            raise ValueError("stock CPU mesh working-storage source or worker pool is inconsistent")
     return {
         "schema": "engine-retained-streaming-memory.v1",
         "status": "PASS",
@@ -148,9 +171,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("provenance", type=Path)
+    parser.add_argument("--require-stock-mesh", action="store_true")
     arguments = parser.parse_args()
     try:
-        result = replay(arguments.run, arguments.provenance)
+        result = replay(arguments.run, arguments.provenance, require_stock_mesh=arguments.require_stock_mesh)
     except (KeyError, TypeError, ValueError, OSError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result, indent=2))
