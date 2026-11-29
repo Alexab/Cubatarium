@@ -4,6 +4,7 @@
 #include "Render/GlIncludes.h"
 #include "Render/Mesh/FaceMaskComputeSource.h"
 #include "Render/Mesh/GpuGreedyFaceExtract.h"
+#include "Render/Mesh/GreedyFaceBatchBuilder.h"
 #include "Render/Mesh/GreedyMeshEmitter.h"
 #include "Render/Mesh/MeshLightSampling.h"
 #include "glog/logging.h"
@@ -123,32 +124,7 @@ bool QuadsToBatches(const std::vector<GreedyQuad> &quads,
                     UBlockRegistry &registry, glm::ivec3 coord,
                     std::vector<GreedyMeshBatch> &out_batches)
 {
-  if (quads.empty())
-  {
-    return false;
-  }
-  std::unordered_map<BlockId, GreedyMeshBatch> byBlockId;
-  for (const GreedyQuad &q : quads)
-  {
-    GreedyMeshBatch &batch = byBlockId[q.Id];
-    batch.blockId = q.Id;
-    batch.Transparent = registry.IsTransparent(q.Id);
-    batch.AlphaCutout =
-        registry.GetRenderStyle(q.Id) == BlockRenderStyle::Cutout;
-    const size_t base_vertex = batch.vertices.size();
-    AppendGreedyQuad(q, coord, batch.vertices, batch.indices);
-    for (size_t i = base_vertex; i < batch.vertices.size(); ++i)
-    {
-      ApplyVertexLight(batch.vertices[i], q.LightPacked);
-    }
-  }
-  out_batches.reserve(byBlockId.size());
-  for (auto &entry : byBlockId)
-  {
-    entry.second.blockId = entry.first;
-    out_batches.push_back(std::move(entry.second));
-  }
-  return !out_batches.empty();
+  return BuildGreedyFaceBatches(quads, registry, coord, out_batches);
 }
 
 } // namespace

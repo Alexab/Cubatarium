@@ -2385,6 +2385,17 @@ cubatarium_add_test(NAME gpu_greedy_face_extract_test
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
     LIBRARIES glm::glm nlohmann_json::nlohmann_json)
 
+cubatarium_add_test(NAME greedy_face_batch_storage_test
+    SOURCES src/Test/GreedyFaceBatchStorageTest.cpp
+        ${PHYSICS_MATERIAL_UNIT_SOURCES}
+        src/Render/Mesh/ChunkMeshSnapshot.cpp
+    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+add_test(NAME greedy_face_batch_storage_test
+    COMMAND $<TARGET_FILE:greedy_face_batch_storage_test>)
+set_tests_properties(greedy_face_batch_storage_test PROPERTIES
+    LABELS "unit;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
+
 cubatarium_add_test(NAME gpu_extract_mesher_parity_test
     SOURCES
         src/Test/GpuExtractMesherParityTest.cpp
