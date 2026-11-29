@@ -1495,6 +1495,7 @@ cubatarium_add_test(NAME capture_worker_integration_test
         src/Render/Mesh/ChunkMeshSnapshot.cpp
         src/Render/Mesh/MeshCaptureWorker.cpp
         src/Test/CaptureWorkerIntegrationTest.cpp
+    DEFINITIONS CUBATARIUM_CAPTURE_WORKER_FIXTURE=1
     LIBRARIES glm::glm)
 
 cubatarium_add_test(NAME capture_incremental_test
@@ -1517,6 +1518,7 @@ cubatarium_add_test(NAME capture_token_validation_test
         src/Render/Mesh/MeshCaptureStore.cpp
         src/Render/Mesh/MeshCaptureWorker.cpp
         src/Test/CaptureTokenValidationTest.cpp
+    DEFINITIONS CUBATARIUM_CAPTURE_WORKER_FIXTURE=1
     LIBRARIES glm::glm)
 
 set(PHYSICS_FLUID_SIM_SOURCES
@@ -2628,6 +2630,10 @@ add_test(NAME mesh_capture_allocation_refusal_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --capture-allocation-refusal)
 set_tests_properties(mesh_capture_allocation_refusal_test PROPERTIES
     LABELS "integration;streaming;memory" TIMEOUT 60)
+add_test(NAME mesh_capture_worker_handoff_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --capture-worker-handoff)
+set_tests_properties(mesh_capture_worker_handoff_test PROPERTIES
+    LABELS "integration;streaming;memory" TIMEOUT 60)
 add_test(NAME mesh_worker_allocation_refusal_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --mesh-worker-allocation)
 set_tests_properties(mesh_worker_allocation_refusal_test PROPERTIES
@@ -2752,6 +2758,7 @@ cubatarium_add_test(NAME mesh_schedule_retry_test
         src/Render/Mesh/ChunkMeshSnapshot.cpp
         src/Render/Mesh/MeshCaptureWorker.cpp
         src/Test/MeshScheduleRetryTest.cpp
+    DEFINITIONS CUBATARIUM_CAPTURE_WORKER_FIXTURE=1
     LIBRARIES glm::glm)
 
 cubatarium_add_test(NAME column_job_graph_stage_test

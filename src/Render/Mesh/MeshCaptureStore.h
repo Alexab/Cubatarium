@@ -53,6 +53,11 @@ public:
                  uint64_t world_epoch, ChunkMeshSnapshot snapshot,
                  const DependencyStamp *expected_deps = nullptr,
                  std::unique_ptr<UPipelineCreditGuard> credit = nullptr);
+  /// Keep ownership with the caller through validation and slot allocation.
+  bool TryCommitRetaining(glm::ivec3 coord, uint64_t source_revision,
+                          uint64_t world_epoch, ChunkMeshSnapshot &snapshot,
+                          const DependencyStamp *expected_deps,
+                          std::unique_ptr<UPipelineCreditGuard> &credit);
 
   void Commit(glm::ivec3 coord, uint64_t source_revision,
               uint64_t world_epoch, ChunkMeshSnapshot snapshot,

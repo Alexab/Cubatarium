@@ -132,6 +132,40 @@ struct MeshBuilderAdmissionTestAccess
 
 struct ChunkMeshCaptureAdmissionTestAccess
 {
+  static void EnableWorker(UChunkMeshCache &cache)
+  {
+    cache.WorkerCaptureEnabled_ = true;
+    cache.EnsureCaptureWorker();
+  }
+
+  static bool WaitForCaptureWorker(UChunkMeshCache &cache)
+  {
+    cache.CaptureWorker->PumpUntilIdle(std::chrono::seconds(5));
+    return cache.CaptureWorker->GetInFlightCount() == 0;
+  }
+
+  static void DrainWorker(UChunkMeshCache &cache, const UBlockWorld &world,
+                          const UBlockRegistry &registry)
+  {
+    cache.DrainCaptureWorkerCommits(world, &registry);
+  }
+
+  static uint64_t WorkerCaptureId(const UChunkMeshCache &cache, glm::ivec3 coord)
+  {
+    const auto pending = cache.PendingCaptureSet_.find(coord);
+    return pending == cache.PendingCaptureSet_.end() ? 0 : pending->second.capture_id;
+  }
+
+  static bool WorkerPacketExists(const UChunkMeshCache &cache, glm::ivec3 coord)
+  {
+    return cache.CaptureWorker->HasCapture(coord);
+  }
+
+  static bool WorkerCaptureReady(const UChunkMeshCache &cache, glm::ivec3 coord)
+  {
+    return cache.PendingCaptureReady_.count(coord) != 0;
+  }
+
   static void RequeueSoftDefer(UChunkMeshCache &cache)
   {
     cache.RequeueSoftDeferHeld();
@@ -5570,6 +5604,143 @@ static bool TestCaptureStoreDemandLifetime(
     all = all && boundary && retained && current;
   }
   return all;
+}
+
+enum class WorkerCaptureProbe { Admission, Delivery, Eviction, Stale };
+
+static size_t TestWorkerCaptureHandoff(cutum::UBlockRegistry &registry,
+                                       const cutum::UBlockDefinitionStorage *definitions,
+                                       WorkerCaptureProbe probe, size_t prefix)
+{
+  using namespace cutum;
+  using Access = ChunkMeshCaptureAdmissionTestAccess;
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  world.SetLightingConfigurationIdentity(static_cast<uint64_t>(LightingMode::Flat));
+  const glm::ivec3 coord(0), voxel(8);
+  world.SetBlock(voxel, kStone);
+  UFlatLightingPipeline flat;
+  flat.FillAllLoadedChunks(world);
+  CountingPhysicalMesher mesher;
+  UChunkMeshCache cache;
+  auto settings = MakeFrustumMeshSettings();
+  settings.AsyncMeshing = true;
+  settings.Lighting = LightingMode::Flat;
+  cache.SetRenderSettings(settings);
+  cache.SetMesherBackend(&mesher);
+  cache.SetMeshRebuildFocus(coord, 4, 1);
+  cache.MarkDirtyPriority(coord);
+  Access::EnableWorker(cache);
+  const auto revision = cache.GetChunkMeshRevision(coord);
+  auto &admission = UPipelineAdmission::Get();
+  const auto initial_bytes = admission.SnapshotPendingBytes();
+  const auto prefetch = [&] { cache.PrefetchMeshCapture(world, coord, &registry); };
+  const auto drain = [&] { Access::DrainWorker(cache, world, registry); };
+
+  observation::Counts counts;
+  if (probe == WorkerCaptureProbe::Admission)
+  {
+    {
+      observation::Scope allocate(prefix);
+      prefetch();
+      counts = observation::Snapshot();
+    }
+    if (prefix != SIZE_MAX)
+    {
+      Expect(counts.refusals == 1 && cache.IsChunkMeshDirty(coord) &&
+                 cache.GetChunkMeshRevision(coord) == revision &&
+                 !cache.HasPendingCaptureWork(coord) &&
+                 !Access::WorkerPacketExists(cache, coord) &&
+                 admission.SnapshotPendingBytes() == initial_bytes,
+             "refused worker admission leaves the exact Dirty request and restores the snapshot budget");
+      prefetch();
+    }
+  }
+  else
+    prefetch();
+  Expect(Access::WaitForCaptureWorker(cache), "real capture worker completes the accepted packet");
+  const auto id = Access::WorkerCaptureId(cache, coord);
+  Expect(id != 0 && Access::WorkerPacketExists(cache, coord) &&
+             admission.SnapshotPendingBytes() == initial_bytes + kEstimatedChunkSnapshotBytes,
+         "ready worker packet retains the byte credit until cache publication");
+
+  if (probe == WorkerCaptureProbe::Stale)
+  {
+    world.SetBlock(voxel, BLOCK_AIR);
+    drain();
+    Expect(!cache.HasPendingCaptureWork(coord) && !Access::WorkerPacketExists(cache, coord) &&
+               cache.IsChunkMeshDirty(coord) && admission.SnapshotPendingBytes() == initial_bytes,
+           "a world edit retires the old ready packet while the Dirty request survives");
+    std::cout << "cache_worker_capture_stale credit_released=1 dirty=1\n";
+    return 0;
+  }
+
+  if (probe == WorkerCaptureProbe::Delivery || probe == WorkerCaptureProbe::Eviction)
+  {
+    {
+      observation::Scope allocate(prefix);
+      drain();
+      counts = observation::Snapshot();
+    }
+    if (prefix != SIZE_MAX)
+    {
+      Expect(counts.refusals == 1 && Access::WorkerCaptureId(cache, coord) == id &&
+                 Access::WorkerPacketExists(cache, coord) &&
+                 !Access::WorkerCaptureReady(cache, coord) &&
+                 !cache.GetCaptureStore().TryGet(world, coord, revision) &&
+                 admission.SnapshotPendingBytes() == initial_bytes + kEstimatedChunkSnapshotBytes,
+             "refused cache delivery retains the same ready packet and credit");
+      if (probe == WorkerCaptureProbe::Eviction)
+      {
+        {
+          observation::Scope allocate(0);
+          drain();
+          Expect(observation::Snapshot().refusals == 1, "repeat eviction control refuses delivery");
+        }
+        cache.RemoveChunk(coord);
+        world.GetChunkManager().RemoveChunk(coord);
+        drain();
+        Expect(!cache.HasPendingCaptureWork(coord) && !Access::WorkerPacketExists(cache, coord) &&
+                   admission.SnapshotPendingBytes() == initial_bytes,
+               "eviction retires the repeatedly refused ready result and its credit");
+        std::cout << "cache_worker_capture_evict refusals=2 credit_released=1\n";
+        return 0;
+      }
+      drain();
+    }
+  }
+  else
+    drain();
+
+  Expect(Access::WorkerCaptureId(cache, coord) == 0 && !Access::WorkerPacketExists(cache, coord) &&
+             Access::WorkerCaptureReady(cache, coord) && cache.GetCaptureStore().TryGet(world, coord, revision) &&
+             admission.SnapshotPendingBytes() == initial_bytes + kEstimatedChunkSnapshotBytes,
+         "cache commit transfers the actual packet and its original credit to retained storage");
+  if (probe == WorkerCaptureProbe::Delivery && prefix == SIZE_MAX)
+  {
+    const auto *chunk = world.GetChunkManager().GetChunk(coord);
+    const auto epoch = cache.GetCaptureStore().WorldEpoch();
+    auto &demand = cache.GetRenderDemandStore();
+    demand.NoteDemand(coord, revision, chunk->GetLightFieldRevision(), 0, 1.0,
+                      epoch, chunk->GetIncarnation());
+    demand.NoteLightCalculationSettled(coord, epoch, chunk->GetIncarnation(),
+                                       chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
+    Expect(cache.RebuildDirtyChunksWithStats(world, registry, 0, 8, false, 0).Scheduled == 1 &&
+               cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)),
+           "ordinary scheduling consumes the worker capture for one real mesh build");
+    cache.DrainAsyncMeshResults(world, registry, 8);
+    Expect(cache.HasDrawableGreedyMesh(coord) && cache.GetPublishCount(coord) == 1 &&
+               mesher.builds == 1 && !cache.HasPendingCaptureWork(coord),
+           "normal delivery publishes the mesh built from the captured section");
+  }
+  cache.RemoveChunk(coord);
+  Expect(!cache.HasPendingCaptureWork(coord) && admission.SnapshotPendingBytes() == initial_bytes,
+         "eviction releases any retained cache credit exactly once");
+  if (prefix == SIZE_MAX)
+    std::cout << "cache_worker_capture_" << (probe == WorkerCaptureProbe::Admission ? "admission" : "delivery")
+              << " prefixes=" << counts.attempts << " peak=" << counts.peak << '\n';
+  return counts.attempts;
 }
 
 enum class CaptureAdmissionPath { Store, Prefetch, Schedule };
@@ -13071,6 +13242,19 @@ int main(int argc, char **argv)
     for (const auto path : {CaptureAdmissionPath::Prefetch, CaptureAdmissionPath::Schedule,
                             CaptureAdmissionPath::Store})
       TestCaptureAllocationRefusal(registry, definitions.get(), path, 0, true);
+    return 0;
+  }
+  if (argc == 2 && std::string_view(argv[1]) == "--capture-worker-handoff")
+  {
+    for (const auto probe : {WorkerCaptureProbe::Admission, WorkerCaptureProbe::Delivery})
+    {
+      const auto prefixes = TestWorkerCaptureHandoff(registry, definitions.get(), probe, SIZE_MAX);
+      Expect(prefixes > 0, "worker handoff observes allocations to exercise");
+      for (size_t prefix = 0; prefix < prefixes; ++prefix)
+        TestWorkerCaptureHandoff(registry, definitions.get(), probe, prefix);
+    }
+    TestWorkerCaptureHandoff(registry, definitions.get(), WorkerCaptureProbe::Eviction, 0);
+    TestWorkerCaptureHandoff(registry, definitions.get(), WorkerCaptureProbe::Stale, SIZE_MAX);
     return 0;
   }
   if (argc == 2 && std::string_view(argv[1]) == "--capture-allocation-refusal")

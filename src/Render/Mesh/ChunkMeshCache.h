@@ -1684,6 +1684,10 @@ private:
     MissingNeighborFaces,
     AllocationRefused,
   };
+  SnapshotAcquireDeferReason SubmitWorkerCapture(const UBlockWorld &world,
+                                                  const UBlockRegistry *registry,
+                                                  glm::ivec3 coord,
+                                                  uint64_t source_revision);
   struct SnapshotAcquireResult
   {
     SnapshotAcquireKind kind{SnapshotAcquireKind::Deferred};
@@ -1705,9 +1709,9 @@ private:
                                  const UBlockRegistry *registry,
                                  int max_per_frame = 8);
   WorkToken MakeCaptureWorkToken(glm::ivec3 coord) const;
-  bool TryCommitCompletedCapture(const UBlockWorld &world,
-                                 const UBlockRegistry *registry,
-                                 UMeshCaptureWorker::CompletedCapture &&done);
+  void CommitCompletedCapture(const UBlockWorld &world,
+                              const UBlockRegistry *registry,
+                              UMeshCaptureWorker::CompletedCapture &done);
   /// Main-thread capture+commit. Q7: reserves snapshot credits first; false if
   /// admission exhausted or band/deps fail (no allocate-then-drop).
   bool
@@ -1715,8 +1719,7 @@ private:
                          const UBlockRegistry *registry, glm::ivec3 coord,
                          uint64_t source_revision,
                          SnapshotAcquireDeferReason *defer_reason = nullptr);
-  void AgePendingCaptureEntries(const UBlockWorld *world = nullptr,
-                                const UBlockRegistry *registry = nullptr);
+  void AgePendingCaptureEntries();
   bool IsWorkerCaptureSaturated() const;
   uint8_t ComputeNeighborShellFaceMask(glm::ivec3 coord,
                                        glm::ivec3 neighbor_coord) const;
@@ -1884,11 +1887,13 @@ private:
   {
     uint64_t source_revision{0};
     int age_frames{0};
+    uint64_t capture_id{0};
   };
-  static constexpr int kMaxPendingCaptureSet = 64;
+  static constexpr auto kMaxPendingCaptureSet = UMeshCaptureWorker::kMaxOutstanding;
   static constexpr int kPendingCaptureStaleFrames = 8;
   static constexpr int kWorkerInflightCap = 8;
 
+  bool WorkerCaptureEnabled_{UMeshCaptureWorker::kWorkerCaptureEnabled};
   std::unique_ptr<UMeshCaptureWorker> CaptureWorker;
   std::unordered_map<glm::ivec3, PendingCaptureEntry, IVec3Hash>
       PendingCaptureSet_;

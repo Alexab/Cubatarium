@@ -12,76 +12,71 @@ UMeshCaptureWorker::~UMeshCaptureWorker() { Shutdown(); }
 
 void UMeshCaptureWorker::Shutdown()
 {
-  Accepting_.store(false, std::memory_order_release);
-  Generation_.fetch_add(1, std::memory_order_acq_rel);
-  if (Pool)
-  {
-    Pool->CancelPendingJobs();
-    Pool->WaitIdle();
-  }
-  std::lock_guard<std::mutex> lock(Mutex);
-  InFlight_.clear();
-  Completed_.clear();
-}
-
-void UMeshCaptureWorker::Enqueue(ChunkMeshSnapshot band, WorkToken token,
-                                 DependencyStamp deps)
-{
-  if (!kWorkerCaptureEnabled || !Pool ||
-      !Accepting_.load(std::memory_order_acquire))
-  {
-    return;
-  }
-  const uint64_t job_id = NextJobId_.fetch_add(1, std::memory_order_relaxed);
-  const uint64_t submit_generation =
-      Generation_.load(std::memory_order_acquire);
-  const glm::ivec3 coord = token.coord;
-  WorkToken submit_token = token;
-  submit_token.generation = submit_generation;
   {
     std::lock_guard<std::mutex> lock(Mutex);
-    if (InFlight_.count(coord) > 0)
-    {
-      return;
-    }
-    Inflight inflight;
-    inflight.source_revision = deps.content_revision;
-    inflight.job_id = job_id;
-    inflight.submit_generation = submit_generation;
-    inflight.token = submit_token;
-    inflight.deps = deps;
-    InFlight_[coord] = inflight;
+    Accepting_ = false;
   }
-  Pool->Enqueue([this, band = std::move(band), submit_token, deps, job_id,
-                 submit_generation]() mutable
-                {
-                  CompletedCapture done;
-                  done.token = submit_token;
-                  done.deps = deps;
-                  done.source_revision = deps.content_revision;
-                  done.world_epoch = submit_token.world_epoch;
-                  done.job_id = job_id;
-                  done.snapshot = std::move(band);
-                  std::lock_guard<std::mutex> lock(Mutex);
-                  const auto it = InFlight_.find(submit_token.coord);
-                  if (it == InFlight_.end() ||
-                      it->second.job_id != job_id ||
-                      it->second.submit_generation != submit_generation)
-                  {
-                    return;
-                  }
-                  InFlight_.erase(it);
-                  Completed_.push_back(std::move(done));
-                });
+  CancelPending();
+  Pool->WaitIdle();
+}
+
+bool UMeshCaptureWorker::Enqueue(ChunkMeshSnapshot &&band, WorkToken token,
+                                 const DependencyStamp &deps,
+                                 std::unique_ptr<UPipelineCreditGuard> credit)
+try
+{
+  std::lock_guard<std::mutex> lock(Mutex);
+  const auto coord = token.coord;
+  if (!Accepting_ || Captures_.size() >= kMaxOutstanding || Captures_.count(coord))
+    return false;
+
+  // Reserve completion indexing before a job can be observed by the pool.
+  Ready_.reserve(kMaxOutstanding);
+  auto packet = std::make_unique<CompletedCapture>();
+  const uint64_t id = NextJobId_++;
+  packet->token = token;
+  packet->deps = deps;
+  packet->source_revision = deps.content_revision;
+  packet->world_epoch = token.world_epoch;
+  packet->job_id = id;
+  packet->snapshot = std::move(band);
+  packet->credit = std::move(credit);
+  const auto slot = Captures_.try_emplace(coord, CaptureOwner{std::move(packet)}).first;
+  try
+  {
+    if (Pool->TryEnqueue([this, coord, id] {
+          std::lock_guard<std::mutex> lock(Mutex);
+          const auto owner = Captures_.find(coord);
+          if (owner != Captures_.end() && owner->second.packet->job_id == id)
+          {
+            Ready_.push_back(coord);
+            owner->second.ready = true;
+          }
+        }, id))
+      return true;
+  }
+  catch (const std::bad_alloc &)
+  {
+    // Retire the staged packet and its credit below.
+  }
+  Captures_.erase(slot);
+  return false;
+}
+catch (const std::bad_alloc &)
+{
+  return false;
 }
 
 void UMeshCaptureWorker::PumpUntilIdle(std::chrono::milliseconds max_wait)
 {
-  if (!Pool || max_wait.count() <= 0)
-  {
-    return;
-  }
-  (void)Pool->WaitIdleFor(max_wait);
+  if (max_wait.count() > 0)
+    (void)Pool->WaitIdleFor(max_wait);
+}
+
+void UMeshCaptureWorker::PopReady()
+{
+  Captures_.erase(Ready_.front());
+  Ready_.erase(Ready_.begin());
 }
 
 std::vector<UMeshCaptureWorker::CompletedCapture>
@@ -89,56 +84,60 @@ UMeshCaptureWorker::DrainCompleted(int max_per_frame)
 {
   std::vector<CompletedCapture> out;
   std::lock_guard<std::mutex> lock(Mutex);
-  const int n = std::min(max_per_frame, static_cast<int>(Completed_.size()));
-  out.reserve(static_cast<size_t>(n));
-  for (int i = 0; i < n; ++i)
+  const int count = std::min(max_per_frame, static_cast<int>(Ready_.size()));
+  if (count <= 0)
+    return out;
+  out.reserve(static_cast<size_t>(count));
+  for (int i = 0; i < count; ++i)
   {
-    out.push_back(std::move(Completed_.front()));
-    Completed_.erase(Completed_.begin());
+    out.push_back(std::move(*Captures_.find(Ready_.front())->second.packet));
+    PopReady();
   }
   return out;
+}
+
+bool UMeshCaptureWorker::HasCapture(glm::ivec3 coord) const
+{
+  std::lock_guard<std::mutex> lock(Mutex);
+  return Captures_.count(coord) > 0;
 }
 
 bool UMeshCaptureWorker::IsInFlight(glm::ivec3 coord) const
 {
   std::lock_guard<std::mutex> lock(Mutex);
-  return InFlight_.count(coord) > 0;
+  const auto it = Captures_.find(coord);
+  return it != Captures_.end() && !it->second.ready;
 }
 
 int UMeshCaptureWorker::GetInFlightCount() const
 {
   std::lock_guard<std::mutex> lock(Mutex);
-  return static_cast<int>(InFlight_.size());
+  return static_cast<int>(Captures_.size() - Ready_.size());
 }
 
 void UMeshCaptureWorker::CancelPending()
 {
-  Generation_.fetch_add(1, std::memory_order_acq_rel);
-  if (Pool)
-  {
-    Pool->CancelPendingJobs();
-  }
   std::lock_guard<std::mutex> lock(Mutex);
-  InFlight_.clear();
-  Completed_.clear();
+  Generation_.fetch_add(1, std::memory_order_release);
+  Pool->CancelPendingJobs();
+  Captures_.clear();
+  Ready_.clear();
 }
 
 void UMeshCaptureWorker::CancelCoord(glm::ivec3 coord)
 {
-  Generation_.fetch_add(1, std::memory_order_acq_rel);
   std::lock_guard<std::mutex> lock(Mutex);
-  InFlight_.erase(coord);
-  for (auto it = Completed_.begin(); it != Completed_.end();)
+  const auto it = Captures_.find(coord);
+  if (it == Captures_.end())
+    return;
+  if (it->second.ready)
+    Ready_.erase(std::find(Ready_.begin(), Ready_.end(), coord));
+  else
   {
-    if (it->token.coord == coord)
-    {
-      it = Completed_.erase(it);
-    }
-    else
-    {
-      ++it;
-    }
+    const auto id = it->second.packet->job_id;
+    Pool->CancelPendingJobsIf([id](uint64_t queued) { return queued == id; });
   }
+  Captures_.erase(it);
 }
 
 } // namespace cutum

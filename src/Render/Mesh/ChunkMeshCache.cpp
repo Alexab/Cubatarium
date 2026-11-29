@@ -2866,7 +2866,7 @@ void UChunkMeshCache::BumpChunkMeshRevision(glm::ivec3 chunk_coord,
 void UChunkMeshCache::PumpCaptureWorkerCommits(const UBlockWorld *world,
                                                const UBlockRegistry *registry)
 {
-  if (!UMeshCaptureWorker::kWorkerCaptureEnabled)
+  if (!WorkerCaptureEnabled_)
   {
     return;
   }
@@ -2891,50 +2891,10 @@ try
   {
     return;
   }
-  if (UMeshCaptureWorker::kWorkerCaptureEnabled)
-  {
-    EnsureCaptureWorker();
-    if (CaptureWorker->IsInFlight(chunk_coord))
-    {
-      return;
-    }
-    WorkToken work_token = MakeCaptureWorkToken(chunk_coord);
-    const MeshCaptureToken token{work_token.world_epoch, rev,
-                                 work_token.generation,
-                                 CaptureStore.LightInputsPolicy(),
-                                 CaptureStore.CapturePolicyGeneration()};
-    DependencyStamp deps;
-    deps.mesh_light_inputs = CaptureStore.LightInputsPolicy();
-    deps.capture_policy_generation = CaptureStore.CapturePolicyGeneration();
-    if (registry != nullptr)
-    {
-      deps = BuildMeshCaptureDependencyStamp(
-          world, chunk_coord, rev, *registry, CaptureStore.LightInputsPolicy(),
-          CaptureStore.CapturePolicyGeneration());
-    }
-    else
-    {
-      deps.content_revision = rev;
-    }
-    // Q7: reserve snapshot credit before band allocate / worker enqueue.
-    if (!CaptureStore.TryAcquireSnapshotCredit())
-    {
-      return;
-    }
-    UPipelineCreditGuard credit(PipelineCreditKind::Snapshot,
-                                kEstimatedChunkSnapshotBytes, true);
-    auto band = world.ReadChunkBandForCapture(
-        chunk_coord, token, CaptureStore.GetNeighborDrawableFn(),
-        CaptureStore.GetNeighborDrawableCtx());
-    if (band)
-    {
-      work_token.chunk_incarnation = ChunkIncarnationAt(world, chunk_coord);
-      CaptureWorker->Enqueue(std::move(*band), work_token, deps);
-      PendingCaptureSet_[chunk_coord] = PendingCaptureEntry{rev, 0};
-    }
-    return;
-  }
-  (void)CaptureAndCommitOnMain(world, registry, chunk_coord, rev);
+  if (WorkerCaptureEnabled_)
+    (void)SubmitWorkerCapture(world, registry, chunk_coord, rev);
+  else
+    (void)CaptureAndCommitOnMain(world, registry, chunk_coord, rev);
 }
 catch (const std::bad_alloc &)
 {
@@ -6494,35 +6454,92 @@ WorkToken UChunkMeshCache::MakeCaptureWorkToken(glm::ivec3 coord) const
   return token;
 }
 
-bool UChunkMeshCache::TryCommitCompletedCapture(
-    const UBlockWorld &world, const UBlockRegistry *registry,
-    UMeshCaptureWorker::CompletedCapture &&done)
+UChunkMeshCache::SnapshotAcquireDeferReason UChunkMeshCache::SubmitWorkerCapture(
+    const UBlockWorld &world, const UBlockRegistry *registry, glm::ivec3 coord,
+    uint64_t source_revision)
 {
-  if (done.world_epoch != CaptureStore.WorldEpoch())
-  {
-    return false;
-  }
+  if (PendingCaptureSet_.count(coord) || PendingCaptureReady_.count(coord) ||
+      PendingCaptureSet_.size() + PendingCaptureReady_.size() >= kMaxPendingCaptureSet)
+    return SnapshotAcquireDeferReason::RefreshCountBudget;
+  EnsureCaptureWorker();
+  if (CaptureWorker->GetInFlightCount() >= kWorkerInflightCap)
+    return SnapshotAcquireDeferReason::RefreshCountBudget;
+  if (!CaptureStore.TryAcquireSnapshotCredit())
+    return SnapshotAcquireDeferReason::PipelineBytes;
+  UPipelineCreditGuard credit(PipelineCreditKind::Snapshot, kEstimatedChunkSnapshotBytes, true);
+
+  WorkToken work = MakeCaptureWorkToken(coord);
+  work.chunk_incarnation = ChunkIncarnationAt(world, coord);
+  const MeshCaptureToken token{work.world_epoch, source_revision, work.generation,
+                               CaptureStore.LightInputsPolicy(),
+                               CaptureStore.CapturePolicyGeneration()};
+  auto band = world.ReadChunkBandForCapture(coord, token, CaptureStore.GetNeighborDrawableFn(),
+                                           CaptureStore.GetNeighborDrawableCtx());
+  if (!band)
+    return SnapshotAcquireDeferReason::MissingCaptureBand;
+  DependencyStamp deps;
+  deps.content_revision = source_revision;
+  deps.mesh_light_inputs = token.light_inputs;
+  deps.capture_policy_generation = token.capture_policy_generation;
   if (registry != nullptr)
+    deps = BuildMeshCaptureDependencyStamp(world, coord, source_revision, *registry,
+                                          token.light_inputs, token.capture_policy_generation);
+
+  auto owned = std::make_unique<UPipelineCreditGuard>(std::move(credit));
+  const auto pending = PendingCaptureSet_.try_emplace(
+      coord, PendingCaptureEntry{source_revision, 0, work.generation}).first;
+  if (!CaptureWorker->Enqueue(std::move(*band), work, deps, std::move(owned)))
   {
-    const DependencyStamp current = BuildMeshCaptureDependencyStamp(
-        world, done.token.coord, done.source_revision, *registry,
-        CaptureStore.LightInputsPolicy(),
-        CaptureStore.CapturePolicyGeneration());
-    if (!CaptureDependencyStillValid(done.deps, current))
+    PendingCaptureSet_.erase(pending);
+    return SnapshotAcquireDeferReason::AllocationRefused;
+  }
+  return SnapshotAcquireDeferReason::None;
+}
+
+void UChunkMeshCache::CommitCompletedCapture(
+    const UBlockWorld &world, const UBlockRegistry *registry,
+    UMeshCaptureWorker::CompletedCapture &done)
+{
+  const glm::ivec3 coord = done.token.coord;
+  const auto pending = PendingCaptureSet_.find(coord);
+  if (pending == PendingCaptureSet_.end() || pending->second.capture_id != done.token.generation)
+    return;
+  const bool current = done.world_epoch == CaptureStore.WorldEpoch() &&
+      done.token.chunk_incarnation != 0 &&
+      done.token.chunk_incarnation == ChunkIncarnationAt(world, coord) &&
+      done.source_revision == pending->second.source_revision &&
+      done.source_revision == MeshRevisions.Current(coord) &&
+      done.snapshot.InputsStillValid(world) &&
+      (registry == nullptr || CaptureDependencyStillValid(
+          done.deps, BuildMeshCaptureDependencyStamp(world, coord, done.source_revision, *registry,
+              CaptureStore.LightInputsPolicy(), CaptureStore.CapturePolicyGeneration())));
+  if (!current)
+  {
+    PendingCaptureSet_.erase(pending);
+    return;
+  }
+
+  const auto [ready, inserted] = PendingCaptureReady_.try_emplace(coord, done.source_revision);
+  try
+  {
+    if (!CaptureStore.TryCommitRetaining(coord, done.source_revision, done.world_epoch,
+                                        done.snapshot, &done.deps, done.credit))
     {
-      return false;
+      if (inserted)
+        PendingCaptureReady_.erase(ready);
+      PendingCaptureSet_.erase(pending);
+      return;
     }
   }
-  if (!CaptureStore.TryCommit(done.token.coord, done.source_revision,
-                              done.world_epoch, std::move(done.snapshot),
-                              &done.deps))
+  catch (const std::bad_alloc &)
   {
-    return false;
+    if (inserted)
+      PendingCaptureReady_.erase(ready);
+    throw;
   }
-  PendingCaptureSet_.erase(done.token.coord);
-  PendingCaptureReady_[done.token.coord] = done.source_revision;
+  ready->second = done.source_revision;
+  PendingCaptureSet_.erase(pending);
   ++LastMeshScheduleRetryAfterCaptureN_;
-  return true;
 }
 
 bool UChunkMeshCache::CaptureAndCommitOnMain(
@@ -6609,7 +6626,7 @@ void UChunkMeshCache::DrainCaptureWorkerCommits(const UBlockWorld &world,
                                                 const UBlockRegistry *registry,
                                                 int max_per_frame)
 {
-  if (!CaptureWorker || !UMeshCaptureWorker::kWorkerCaptureEnabled)
+  if (!CaptureWorker || !WorkerCaptureEnabled_)
   {
     return;
   }
@@ -6622,14 +6639,15 @@ void UChunkMeshCache::DrainCaptureWorkerCommits(const UBlockWorld &world,
   {
     return;
   }
-  for (auto done : CaptureWorker->DrainCompleted(max_per_frame))
+  try
   {
-    const glm::ivec3 coord = done.token.coord;
-    if (!TryCommitCompletedCapture(world, registry, std::move(done)))
-    {
-      PendingCaptureSet_.erase(coord);
-      PendingCaptureReady_.erase(coord);
-    }
+    CaptureWorker->ConsumeCompleted(max_per_frame, [&](auto &done) {
+      CommitCompletedCapture(world, registry, done);
+    });
+  }
+  catch (const std::bad_alloc &)
+  {
+    // The worker retains the packet and its byte reservation for the next drain.
   }
   LastMeshWorkerInflightN_ = CaptureWorker->GetInFlightCount();
   LastMeshPendingCaptureReadyN_ = static_cast<int>(PendingCaptureReady_.size());
@@ -6637,12 +6655,12 @@ void UChunkMeshCache::DrainCaptureWorkerCommits(const UBlockWorld &world,
 
 bool UChunkMeshCache::IsWorkerCaptureSaturated() const
 {
-  if (!CaptureWorker || !UMeshCaptureWorker::kWorkerCaptureEnabled)
+  if (!CaptureWorker || !WorkerCaptureEnabled_)
   {
     return false;
   }
   return CaptureWorker->GetInFlightCount() >= kWorkerInflightCap ||
-         static_cast<int>(PendingCaptureSet_.size()) >=
+         PendingCaptureSet_.size() + PendingCaptureReady_.size() >=
              (kMaxPendingCaptureSet * 3) / 4;
 }
 
@@ -6657,8 +6675,7 @@ bool UChunkMeshCache::HasPendingCaptureWork(glm::ivec3 chunk_coord) const
          PendingCaptureReady_.count(chunk_coord) > 0;
 }
 
-void UChunkMeshCache::AgePendingCaptureEntries(const UBlockWorld *world,
-                                               const UBlockRegistry *registry)
+void UChunkMeshCache::AgePendingCaptureEntries()
 {
   LastMeshPendingCaptureStaleN_ = 0;
   LastMeshPendingCaptureMaxAge_ = 0;
@@ -6677,13 +6694,7 @@ void UChunkMeshCache::AgePendingCaptureEntries(const UBlockWorld *world,
         horiz > MeshFocusRadiusChunks + 2)
     {
       if (CaptureWorker)
-      {
-        if (world != nullptr)
-        {
-          DrainCaptureWorkerCommits(*world, registry);
-        }
         CaptureWorker->CancelCoord(it->first);
-      }
       PendingCaptureReady_.erase(it->first);
       ++LastMeshPendingCaptureStaleN_;
       it = PendingCaptureSet_.erase(it);
@@ -6786,92 +6797,32 @@ try
     out.snapshot = std::move(*cached);
     return out;
   }
-  if (UMeshCaptureWorker::kWorkerCaptureEnabled)
+  if (WorkerCaptureEnabled_)
   {
-    EnsureCaptureWorker();
-    if (CaptureWorker->IsInFlight(coord))
-    {
-      out.kind = SnapshotAcquireKind::PendingCapture;
-      return out;
-    }
-    if (PendingCaptureSet_.count(coord) > 0)
+    if (PendingCaptureSet_.count(coord))
     {
       DrainCaptureWorkerCommits(world, &registry);
-      if (auto drained_hit = CaptureStore.TryGet(world, coord, source_revision))
+      if (auto hit = CaptureStore.TryGet(world, coord, source_revision))
       {
         ++LastMeshCaptureStoreHitN;
         out.kind = SnapshotAcquireKind::Ready;
-        out.snapshot = std::move(*drained_hit);
-        PendingCaptureSet_.erase(coord);
+        out.snapshot = std::move(*hit);
         PendingCaptureReady_.erase(coord);
         return out;
       }
-      if (PendingCaptureReady_.count(coord) > 0)
+      if (PendingCaptureSet_.count(coord))
       {
         out.kind = SnapshotAcquireKind::PendingCapture;
         return out;
       }
-      // Worker cancelled/evicted without a ready commit — re-enqueue.
-      PendingCaptureSet_.erase(coord);
-      PendingCaptureReady_.erase(coord);
     }
-    if (static_cast<int>(PendingCaptureSet_.size()) >= kMaxPendingCaptureSet)
-    {
-      glm::ivec3 evict = coord;
-      int evict_horiz = -1;
-      for (const auto &entry : PendingCaptureSet_)
-      {
-        int horiz = 999;
-        if (MeshFocusValid)
-        {
-          horiz = std::max(std::abs(entry.first.x - MeshFocusGroundChunk.x),
-                           std::abs(entry.first.z - MeshFocusGroundChunk.z));
-        }
-        if (horiz > evict_horiz)
-        {
-          evict_horiz = horiz;
-          evict = entry.first;
-        }
-      }
-      if (evict_horiz >= 0 && CaptureWorker)
-      {
-        DrainCaptureWorkerCommits(world, &registry);
-        CaptureWorker->CancelCoord(evict);
-        PendingCaptureSet_.erase(evict);
-        PendingCaptureReady_.erase(evict);
-      }
-    }
-    WorkToken work_token = MakeCaptureWorkToken(coord);
-    work_token.chunk_incarnation = ChunkIncarnationAt(world, coord);
-    const MeshCaptureToken token{work_token.world_epoch, source_revision,
-                                 work_token.generation,
-                                 CaptureStore.LightInputsPolicy(),
-                                 CaptureStore.CapturePolicyGeneration()};
-    DependencyStamp deps =
-        BuildMeshCaptureDependencyStamp(world, coord, source_revision, registry,
-                                        CaptureStore.LightInputsPolicy(),
-                                        CaptureStore.CapturePolicyGeneration());
-    // Q7: reserve before band allocate / worker enqueue.
-    if (!CaptureStore.TryAcquireSnapshotCredit())
-    {
-      out.kind = SnapshotAcquireKind::Deferred;
-      out.deferReason = SnapshotAcquireDeferReason::PipelineBytes;
-      return out;
-    }
-    UPipelineCreditGuard credit(PipelineCreditKind::Snapshot,
-                                kEstimatedChunkSnapshotBytes, true);
-    auto band = world.ReadChunkBandForCapture(
-        coord, token, CaptureStore.GetNeighborDrawableFn(),
-        CaptureStore.GetNeighborDrawableCtx());
-    if (!band)
-    {
-      out.kind = SnapshotAcquireKind::Deferred;
-      out.deferReason = SnapshotAcquireDeferReason::MissingCaptureBand;
-      return out;
-    }
-    CaptureWorker->Enqueue(std::move(*band), work_token, deps);
-    PendingCaptureSet_[coord] = PendingCaptureEntry{source_revision, 0};
-    out.kind = SnapshotAcquireKind::PendingCapture;
+    // A ready marker may have outlived its store entry or source revision.
+    PendingCaptureReady_.erase(coord);
+    const auto reason = SubmitWorkerCapture(world, &registry, coord, source_revision);
+    if (reason == SnapshotAcquireDeferReason::None)
+      out.kind = SnapshotAcquireKind::PendingCapture;
+    else
+      out.deferReason = reason;
     return out;
   }
   // A42b: LightRepair remesh has an independent reserve; a focus FirstMesh miss
@@ -6971,10 +6922,15 @@ int UChunkMeshCache::RetryPendingCaptures(UBlockWorld &world,
     return 0;
   }
   std::vector<std::pair<glm::ivec3, uint64_t>> pending;
-  pending.reserve(PendingCaptureReady_.size());
-  for (const auto &entry : PendingCaptureReady_)
+  try
   {
-    pending.emplace_back(entry.first, entry.second);
+    pending.reserve(PendingCaptureReady_.size());
+    for (const auto &entry : PendingCaptureReady_)
+      pending.emplace_back(entry.first, entry.second);
+  }
+  catch (const std::bad_alloc &)
+  {
+    return 0;
   }
   if (MeshFocusValid)
   {
@@ -7001,20 +6957,22 @@ int UChunkMeshCache::RetryPendingCaptures(UBlockWorld &world,
     {
       continue;
     }
-    auto hit = CaptureStore.TryGet(world, coord, capture_revision);
-    if (!hit)
+    std::optional<ChunkMeshSnapshot> hit;
+    try
     {
-      PendingCaptureReady_.erase(coord);
-      continue;
-    }
-    if (!Dirty.Contains(coord))
-    {
-      if (HasDrawableGreedyMesh(coord))
+      hit = CaptureStore.TryGet(world, coord, capture_revision);
+      if (!hit || (!Dirty.Contains(coord) && HasDrawableGreedyMesh(coord)))
       {
         PendingCaptureReady_.erase(coord);
         continue;
       }
-      Dirty.MarkDirtyPriority(coord);
+      if (!Dirty.Contains(coord))
+        Dirty.MarkDirtyPriority(coord);
+    }
+    catch (const std::bad_alloc &)
+    {
+      // The ready entry remains available to the next scheduling tick.
+      break;
     }
     const auto snap_t0 = std::chrono::high_resolution_clock::now();
     ChunkMeshSnapshot snapshot = std::move(*hit);
@@ -12344,7 +12302,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
   {
     EnsureAsyncBuilder();
     EnsureCaptureWorker();
-    if (CaptureWorker && UMeshCaptureWorker::kWorkerCaptureEnabled)
+    if (CaptureWorker && WorkerCaptureEnabled_)
     {
       DrainCaptureWorkerCommits(world, &registry);
     }
@@ -12470,9 +12428,9 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
     // idle so Dirty~500 can schedule (async was stuck at 1–5).
     const double kSnapshotBudgetMs = MeshSnapshotBudgetMs;
     int scheduled = 0;
-    if (CaptureWorker && UMeshCaptureWorker::kWorkerCaptureEnabled)
+    if (CaptureWorker && WorkerCaptureEnabled_)
     {
-      RetryPendingCaptures(world, registry, max_schedule_per_frame, scheduled);
+      stats.Scheduled += RetryPendingCaptures(world, registry, max_schedule_per_frame, scheduled);
     }
     int outside_focus_scheduled = 0;
     int overflow_scheduled = 0;
@@ -14360,7 +14318,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
     LastMeshCaptureStoreHitN += CaptureStore.LastStoreHitN();
     LastMeshCaptureStoreMissN += CaptureStore.LastStoreMissN();
     CaptureStore.ResetStoreHitCounters();
-    if (CaptureWorker && UMeshCaptureWorker::kWorkerCaptureEnabled)
+    if (CaptureWorker && WorkerCaptureEnabled_)
     {
       CaptureWorker->PumpUntilIdle(std::chrono::milliseconds(2));
       DrainCaptureWorkerCommits(world, &registry);
@@ -14372,7 +14330,7 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
       stats.Scheduled += end_retry_scheduled;
       scheduled += end_retry_scheduled;
       LastMeshDirtyScheduleOkN = scheduled;
-      AgePendingCaptureEntries(&world, &registry);
+      AgePendingCaptureEntries();
     }
     if (MeshFocusValid && UJobStageTrace::VisualBlackTraceEnabled())
     {

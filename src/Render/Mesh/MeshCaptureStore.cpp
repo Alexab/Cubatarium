@@ -125,6 +125,15 @@ bool UMeshCaptureStore::TryCommit(glm::ivec3 coord, uint64_t source_revision,
                                   const DependencyStamp *captured_deps,
                                   std::unique_ptr<UPipelineCreditGuard> credit)
 {
+  return TryCommitRetaining(coord, source_revision, world_epoch, snapshot,
+                            captured_deps, credit);
+}
+
+bool UMeshCaptureStore::TryCommitRetaining(
+    glm::ivec3 coord, uint64_t source_revision, uint64_t world_epoch,
+    ChunkMeshSnapshot &snapshot, const DependencyStamp *captured_deps,
+    std::unique_ptr<UPipelineCreditGuard> &credit)
+{
   if (world_epoch == 0 || world_epoch != WorldEpoch_ ||
       ((snapshot.sourceWorldEpoch == 0) !=
        (snapshot.sourceCaptureGeneration == 0)) ||
@@ -140,33 +149,31 @@ bool UMeshCaptureStore::TryCommit(glm::ivec3 coord, uint64_t source_revision,
   {
     return false;
   }
-  Entry entry;
+  auto found = Store_.find(coord);
+  if (found == Store_.end())
+  {
+    if (Store_.size() < kMaxRetainedEntries)
+      found = Store_.try_emplace(coord).first;
+    else
+    {
+      // A replacement reuses the oldest node at the same bucket load.
+      auto node = Store_.extract(FindLeastRecentlyUsed(/*require_credit=*/false));
+      node.key() = coord;
+      found = Store_.insert(std::move(node)).position;
+      ++CapacityEvictions_;
+    }
+  }
+  static_assert(std::is_nothrow_move_assignable_v<ChunkMeshSnapshot>);
+  static_assert(std::is_nothrow_copy_assignable_v<DependencyStamp>);
+  Entry &entry = found->second;
   snapshot.sourceWorldEpoch = world_epoch;
   snapshot.sourceCaptureGeneration = CapturePolicyGeneration_;
   entry.worldEpoch = world_epoch;
   entry.sourceRevision = source_revision;
-  if (captured_deps != nullptr)
-  {
-    entry.deps = *captured_deps;
-  }
+  entry.deps = captured_deps ? *captured_deps : DependencyStamp{};
   entry.data = std::move(snapshot);
   entry.credit = std::move(credit);
-  entry.last_access_sequence = NextAccessSequence_;
-  if (auto found = Store_.find(coord); found != Store_.end())
-    found->second = std::move(entry);
-  else if (Store_.size() < kMaxRetainedEntries)
-    Store_.try_emplace(coord, std::move(entry));
-  else
-  {
-    // Reuse the oldest node at the same bucket load. The cache does not
-    // allocate a successor node or transiently exceed its entry limit.
-    auto node = Store_.extract(FindLeastRecentlyUsed(/*require_credit=*/false));
-    node.key() = coord;
-    node.mapped() = std::move(entry);
-    Store_.insert(std::move(node));
-    ++CapacityEvictions_;
-  }
-  ++NextAccessSequence_;
+  entry.last_access_sequence = NextAccessSequence_++;
   return true;
 }
 
