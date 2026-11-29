@@ -172,7 +172,10 @@ static void TestConfiguredGroundCoverEcology(const fs::path &repo_root)
   bool hasWaterEdgePapyrus = false;
   bool hasSeaRelativePapyrusRange = false;
   bool hasSeaRelativeMarramRange = false;
-  bool hasSeaRelativeCoralRange = false;
+  std::unordered_map<std::string, bool> seaRelativeCorals = {
+      {"mtg_coral_cyan", false}, {"mtg_coral_brown", false},
+      {"mtg_coral_orange", false}};
+  size_t coralElevationChecks = 0;
   for (const cutum::ObjectFeatureRule &rule :
        cutum::UObjectFeatureConfigStorage::Get().GroundCover)
   {
@@ -208,14 +211,34 @@ static void TestConfiguredGroundCoverEcology(const fs::path &repo_root)
               cutum::FeatureEcologyProfile::ElevationReference::SeaLevel &&
           rule.Ecology.MinElevation == -3 && rule.Ecology.MaxElevation == 6;
     }
-    else if (rule.Scatter.BlockName == "mtg_coral_cyan")
+    else if (const auto coral = seaRelativeCorals.find(rule.Scatter.BlockName);
+             coral != seaRelativeCorals.end())
     {
-      hasSeaRelativeCoralRange =
+      // Authored W3.1 (191988fa0) widened all three coral profiles to include
+      // the shallow shelf. These bounds are relative to the active sea level.
+      coral->second =
           rule.Ecology.ElevationRef ==
               cutum::FeatureEcologyProfile::ElevationReference::SeaLevel &&
-          rule.Ecology.MinElevation == -48 && rule.Ecology.MaxElevation == -4;
+          rule.Ecology.MinElevation == -48 && rule.Ecology.MaxElevation == -1;
+      for (const int seaLevel : {63, -17})
+      {
+        for (int offset = -49; offset <= 0; ++offset)
+        {
+          const bool expected = offset >= -48 && offset <= -1;
+          const bool allowed = rule.Ecology.AllowsElevation(seaLevel + offset, seaLevel);
+          if (allowed != expected)
+            std::cerr << "coral=" << rule.Scatter.BlockName << " sea=" << seaLevel
+                      << " offset=" << offset << " allowed=" << allowed << '\n';
+          FluidTest::Expect(allowed == expected, kTestName,
+                            "authored coral band includes -48..-1 and rejects -49/0 at either sea level");
+          ++coralElevationChecks;
+        }
+      }
     }
   }
+  const bool hasSeaRelativeCoralRange = std::all_of(
+      seaRelativeCorals.begin(), seaRelativeCorals.end(),
+      [](const auto &entry) { return entry.second; });
   FluidTest::Expect(hasMeadowGrass, kTestName,
                     "meadow grass uses an ecological placement profile");
   FluidTest::Expect(hasFern, kTestName,
@@ -277,6 +300,9 @@ static void TestConfiguredGroundCoverEcology(const fs::path &repo_root)
   fs::remove(legacyConfigPath, removeError);
   FluidTest::Expect(legacyArrayLoaded, kTestName,
                     "legacy ecology elevation arrays remain absolute Y ranges");
+  std::cout << "ecology_authored_coral_profiles=" << seaRelativeCorals.size()
+            << " band=[-48,-1] sea_levels=2 elevation_checks=" << coralElevationChecks
+            << std::endl;
 }
 
 static void TestConfiguredTreeElevationBands()
@@ -3337,6 +3363,11 @@ int main(int argc, char **argv)
     return 0;
   }
   TestConfiguredGroundCoverEcology(repo_root);
+  if (argc > 1 && std::string(argv[1]) == "--ecology-only")
+  {
+    std::cout << kTestName << ": ecology profile check OK" << std::endl;
+    return 0;
+  }
   TestConfiguredTreeElevationBands();
   TestConfiguredNaturalFeatureElevationBands();
 
