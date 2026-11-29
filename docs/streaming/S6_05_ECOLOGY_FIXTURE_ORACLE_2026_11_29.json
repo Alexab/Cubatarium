@@ -58,7 +58,7 @@
       "path": "docs/WATER_ENVIRONMENT_AUDIT_2026-11-08_RU.md",
       "sha256": "8a8a341d069933f13040b7bfbc832c8303e2ff27bd3d8bd4f7911f3c6e649048"
     },
-    "parser": "ObjectFeatureConfig.cpp ParseEcology maps above_sea_level to SeaLevel, preserving the explicit inclusive minimum and maximum. FeatureEcologyProfile::AllowsElevation compares worldY inclusively with seaLevel+MinElevation and seaLevel+MaxElevation using int64 arithmetic."
+    "parser": "ObjectFeatureConfig.cpp ParseEcologyProfile maps above_sea_level to SeaLevel, preserving the explicit inclusive minimum and maximum. FeatureEcologyProfile::AllowsElevation compares worldY inclusively with seaLevel+MinElevation and seaLevel+MaxElevation using int64 arithmetic."
   },
   "change": "Replace the obsolete cyan-only [-48,-4] test expectation with the authored [-48,-1] for cyan, brown and orange. Check every offset -49..0 at sea levels63 and-17. Retain papyrus, marram, legacy sea-relative and absolute-Y checks. Add an optional --ecology-only entry point; the original full test still runs all existing cases.",
   "before": {
