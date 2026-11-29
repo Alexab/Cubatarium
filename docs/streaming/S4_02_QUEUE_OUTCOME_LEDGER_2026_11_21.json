@@ -713,6 +713,7 @@
           "relight_shared_admission_evidence": "build/desktop-msvc/s4-relight-shared-admission-acceptance-20261121.json",
           "partial_result": "Mesh/relight/generation active compute now obey shared work slots and bounded TryEnqueue; relight and generation denial/current successors have current native receipts. Overall payload-byte/count composition remains CHECK: existing mesh snapshot/result credits do not cover all relight/gen captured and ready payloads; those envelopes remain Q08/Q09.",
           "generation_shared_admission_evidence": "build/desktop-msvc/s4-generation-shared-admission-acceptance-20261121.json",
+          "mesh_completion_delivery_storage_evidence": "S4_02_Q03_Q05_MESH_COMPLETION_DELIVERY_STORAGE_2026_11_29.json",
           "dense_gpu_batch_readback_evidence": "S4_02_Q03_Q05_DENSE_GPU_BATCH_READBACK_2026_11_29.json",
           "gpu_greedy_batch_storage_evidence": "S4_02_Q03_Q05_GPU_GREEDY_BATCH_STORAGE_2026_11_29.json",
           "synchronous_greedy_storage_evidence": "S4_02_Q03_Q05_SYNCHRONOUS_GREEDY_STORAGE_2026_11_29.json",
