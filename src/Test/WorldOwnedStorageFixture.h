@@ -29,13 +29,15 @@ struct WorldOwnedStorageProbe {
       const glm::ivec3 cell(-1,min_y,-1);
       const auto section=UChunkManager::WorldToChunk(cell);
       world.SetSpawnPoint(glm::vec3(cell));world.BlockWorld.SetBlock(cell,8);
-      world.NotePendingLightBeforeMesh({section.x,0,section.z},min_y,max_y,"height_range_regression");
+      const int unfinished=world.CountUnfinishedVisualNear(section,0);
       MeshWorkAdmission admission{};admission.dirty_admit_budget=8;
       world.GetMeshService().GetCache().SetMeshWorkAdmission(admission);
       const int admitted=world.AdmitUnfinishedVisualDemand(1);
       const bool queued=world.GetMeshService().IsChunkMeshDirty(section);
-      if(admitted!=1 || !queued)throw std::runtime_error("height range must admit its real loaded slice");
-      cases.push_back({{"min_y",min_y},{"max_y",max_y},{"admitted",admitted},{"queued",queued}});
+      if(unfinished!=1 || admitted!=1 || !queued)throw std::runtime_error(
+          "height range admission unfinished="+std::to_string(unfinished)+
+          " admitted="+std::to_string(admitted)+" queued="+std::to_string(queued));
+      cases.push_back({{"min_y",min_y},{"max_y",max_y},{"unfinished",unfinished},{"admitted",admitted},{"queued",queued}});
     }
     return cases;
   }

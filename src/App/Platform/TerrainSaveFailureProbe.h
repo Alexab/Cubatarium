@@ -7403,6 +7403,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
                   !world.HasCurrentChunkSliceLightSettlement(coord) && !world.IsColumnLitReady({0,0,0}),
               "coarse column cannot certify geometry-invalidated section");
       UColumnFlowExecutor section_executor;
+      section_executor.BindDecideWorld(&world);
       section_executor.SyncColumnJobStageFromWorld(world,{0,0});
       report["section_owner_job_stage_checkpoint"]={
           {"stage",ColumnJobStageName(section_executor.GetColumnJobStage({0,0}))},
