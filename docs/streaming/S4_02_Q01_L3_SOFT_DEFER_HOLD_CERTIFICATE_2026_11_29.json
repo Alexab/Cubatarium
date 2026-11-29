@@ -1,0 +1,176 @@
+{
+  "schema": "s4.02.q01.l3.soft-defer-hold.v1",
+  "date": "2026-11-29",
+  "status": "PASS",
+  "package_status": "OPEN",
+  "completed_packages": 23,
+  "total_packages": 42,
+  "source_base_sha": "d53cdc9d0",
+  "fixed_commit": "059aeb9122f19a3a27949d9ccfa21af218f36a74",
+  "source_sha256": "2c95b40183f86a1af762b98e004f3544173275ce4df3e5fe8106cf700228a866",
+  "executable_sha256": "558be4974b8dfba8ed356b807e1d7a37da748ccfba5b3bcede19add06461d46a",
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "build": {
+    "path": "build/desktop-msvc/s4-soft-defer-hold-fixed/provenance.json",
+    "sha256": "ad82c6f4ad81750f24e177b4b2d9e2c7d0dcbfaf3bf49165677844548f40a8fc"
+  },
+  "negative_controls": [
+    {
+      "status": "ORIGINAL_HOLD_WITHOUT_DELIVERED_FIRST_MESH_NOTICE",
+      "command": [
+        "decor_mesh_integration_test.exe",
+        "--soft-defer-hold-baseline"
+      ],
+      "artifact": {
+        "path": "build/desktop-msvc/s4-soft-defer-hold-baseline/fixture.log",
+        "sha256": "22c98e788894fbb45650137b6e6df0eb66abfdbec500c6991942746f7c3f2b06"
+      }
+    },
+    {
+      "status": "ORIGINAL_LIVE_TICKET_WITHOUT_ORDERED_ENTRY",
+      "command": [
+        "column_flow_scheduler_test.exe",
+        "--admission-baseline"
+      ],
+      "artifact": {
+        "path": "build/desktop-msvc/s4-soft-defer-hold-baseline/column-fixture.log",
+        "sha256": "e34989f2fe5837243b113684054445a23186222a5a1f0700e8229dfaf7a643f3"
+      }
+    }
+  ],
+  "fixed": {
+    "scope": "Allocate the local hold and its age before submitting the first-mesh notice. A refused submission leaves Dirty or the returned mesh as the executable owner. The column callback retains its durable intent when the active scheduler refuses the ordered entry.",
+    "observed_new_hold_allocation_prefixes": 3,
+    "requested_heap_peak_new_hold_bytes": 76,
+    "observed_scheduler_allocation_prefixes": 2,
+    "requested_allocations_for_same_column_replacement": 0,
+    "hold_limit": 384,
+    "recovery": "Controlled refusal covers new holds, refresh, return to Dirty and a real returned result. Recovery publishes one actual first mesh. A rejected empty result preserves the prior draw through retry or returns to Dirty when hold capacity is full.",
+    "eviction": "Removing a held section or its refused returned result releases its owners and suppresses the pending notice.",
+    "fixture": {
+      "path": "build/desktop-msvc/s4-soft-defer-hold-fixed/fixture.log",
+      "sha256": "9a81bf3d84e864f91f77cf515f271c7128d02b5748c78b0cbcbe8319efa847eb"
+    }
+  },
+  "selected_release_tests": {
+    "cpu": [
+      "position_assignment_audit_test",
+      "mesh_reconcile_snapshot_test",
+      "rider_carry_test",
+      "section_light_field_ownership_test",
+      "async_relight_lifecycle_test",
+      "mesh_worker_overflow_refusal_test",
+      "mesh_dirty_handoff_test",
+      "mesh_capture_policy_refusal_test",
+      "mesh_capture_allocation_refusal_test",
+      "mesh_worker_allocation_refusal_test",
+      "published_light_refusal_test",
+      "published_light_cancel_refusal_test",
+      "published_light_notification_test",
+      "mesh_publication_notice_test",
+      "mesh_boundary_repair_notice_test",
+      "mesh_orphan_first_repair_test",
+      "mesh_enter_rejected_cpu_repair_test",
+      "mesh_soft_defer_hold_admission_test",
+      "mesh_cpu_lifecycle_handoff_test",
+      "stale_mesh_dirty_handoff_test",
+      "catalog_publication_roots_test",
+      "catalog_mesh_queue_owners_test",
+      "allocator_owner_source_test",
+      "allocator_owner_census_test",
+      "movement_integration_test",
+      "completed_job_queue_test",
+      "fluid_chunk_io_test",
+      "normal_shutdown_test",
+      "column_flow_scheduler_test",
+      "capture_token_validation_test",
+      "decor_mesh_integration_test",
+      "relight_result_install_test",
+      "chunk_mesh_revision_test",
+      "terrain_mesh_dirty_seam_test",
+      "locomotion_state_derive_test",
+      "creature_movement_diag_test",
+      "capture_incremental_test",
+      "movement_chunk_boundary_test",
+      "mesh_schedule_retry_test"
+    ],
+    "gl": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test",
+      "gpu_packed_settings_handoff_driver_test",
+      "gpu_packed_publication_notice_driver_test",
+      "gpu_packed_boundary_notice_driver_test",
+      "gpu_packed_parked_repair_driver_test",
+      "gpu_packed_first_reject_driver_test",
+      "gpu_packed_stale_dark_reject_driver_test",
+      "gpu_packed_expired_lit_reject_driver_test",
+      "gpu_packed_live_lit_reject_driver_test"
+    ]
+  },
+  "selected_test_logs": {
+    "cpu": {
+      "path": "build/desktop-msvc/s4-soft-defer-hold-fixed/cpu-ctest.log",
+      "sha256": "f7afbb2ec6c55cfcb126616b5c11ac57b914675093c1229fb0db1e0c3c283900"
+    },
+    "gl": {
+      "path": "build/desktop-msvc/s4-soft-defer-hold-fixed/gl-ctest.log",
+      "sha256": "2d984308a28c3f58453cbcf54cb28f94636e5eeb1d721dfd339f02593b8a6679"
+    }
+  },
+  "native": {
+    "world_source": "World_261",
+    "scope": "Full frontier regression on the new executable.",
+    "components": {
+      "runtime": "PASS",
+      "build_provenance": "PASS",
+      "startup": "PASS",
+      "normal_shutdown": "PASS",
+      "route": "PASS",
+      "inspection": "PASS",
+      "route_path": "PASS"
+    },
+    "aggregate": "UNTESTED",
+    "runner_exit": 2,
+    "displacement_chunks": 19,
+    "verified_captures": 24,
+    "position_assignments_after_start": 0,
+    "config_restored_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "artifacts": [
+      {
+        "path": "build/desktop-msvc/s4-soft-defer-hold-fixed/frontier/route.json",
+        "sha256": "e91b297be23b7252eedf4fb6f398bf847ffe3474caee5fdd10a7d50de6720cd3"
+      },
+      {
+        "path": "build/desktop-msvc/s4-soft-defer-hold-fixed/frontier/scoped-profile.json",
+        "sha256": "c8fed69c8fb59409694a9278eb4698e90fc3274a585c52b840e1e0682208e8dc"
+      },
+      {
+        "path": "build/desktop-msvc/s4-soft-defer-hold-fixed/frontier/smoke-verdict.json",
+        "sha256": "51c3d89c1c86ac99a1e3197143f1e2a49b6d2cc4707f59b408ccdba5ab2a7e71"
+      },
+      {
+        "path": "build/desktop-msvc/s4-soft-defer-hold-fixed/frontier/desktop-normal-shutdown.json",
+        "sha256": "d5444c1d555ed950664a8604ea741cb3b6fe0c80a2695ac9105362235f111a8a"
+      },
+      {
+        "path": "build/desktop-msvc/s4-soft-defer-hold-fixed/frontier/flight_sim_report.json",
+        "sha256": "da1932341a2dad11f2ec0b7c2201fd238da43bc055c59d11b02c54a3bcf08d63"
+      },
+      {
+        "path": "build/desktop-msvc/s4-soft-defer-hold-fixed/frontier/diagnostic_bot.jsonl",
+        "sha256": "6f8d69eb5e43e3f781dc25c558348caa714ab1384868d7319eae997e0ffdc753"
+      },
+      {
+        "path": "build/desktop-msvc/s4-soft-defer-hold-fixed/frontier/ordered-route-path-evidence.json",
+        "sha256": "dd3441841f052e92204f70e93a9a81985aef831137938526036cbaf2000575a2"
+      }
+    ]
+  },
+  "remaining": [
+    "Make the existing capture-worker Release fixture execute the worker path. It currently exits before enqueue because the production default is off. Cover admission, delivery, cancellation and eviction with the production default kept off.",
+    "Compose the remaining runtime E11 owner and transient overlap and full E12 process and driver envelope using the existing source bounds.",
+    "Complete the remaining original native, backend, performance and visual acceptance matrix.",
+    "Full S4.02 and S0–S6 acceptance remain open."
+  ]
+}
