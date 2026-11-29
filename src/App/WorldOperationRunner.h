@@ -8,6 +8,7 @@
 #include "World/Core/World.h"
 #include "World/View/WorldViewSettings.h"
 #include "WorldGen/Core/ProceduralSettings.h"
+#include <chrono>
 #include <functional>
 #include <string>
 
@@ -42,6 +43,7 @@ struct WorldRunnerRequest
   bool saveConfigAfter{true};
   bool shutdownSaveSession{false};
   bool shutdownCloseApplication{true};
+  bool retryTransientSave{false};
 };
 
 class UWorldOperationRunner
@@ -114,6 +116,7 @@ private:
   };
 
   void Fail(const std::string &message, IUProgressSink &sink);
+  bool TickSave(IUProgressSink &sink, int budget, bool resume_streaming);
   bool TickWorldOp(IUProgressSink &sink, int chunkBudget);
   void PrepareCreateWorld();
 
@@ -130,6 +133,7 @@ private:
   std::string Error;
   std::string PendingWorldName;
   bool SaveBeforeOp{false};
+  std::chrono::steady_clock::time_point SaveRetryAt{};
   WorldRunnerOp PendingWorldOp{WorldRunnerOp::Load};
   int EnterGameGpuWarmupFramesLeft{0};
   double EnterGameGpuWarmupElapsedMs{0.0};

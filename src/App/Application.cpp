@@ -501,6 +501,7 @@ void UApplication::BeginWorldOperation(WorldRunnerRequest request,
   {
     World->SetEnterSessionPhase(EnterSessionPhase::CooperativeLoad);
   }
+  request.retryTransientSave = true;
   WorldOpRunner->Start(std::move(request));
 }
 

@@ -1,6 +1,7 @@
 #include "App/WorldOperationRunner.h"
 #include "App/Core.h"
 #include "App/Platform/Log.h"
+#include "App/SaveFailurePolicy.h"
 #include "Core/Progress/ProgressTypes.h"
 #include "Core/StallTimer.h"
 #include "World/Chunks/ChunkManager.h"
@@ -72,6 +73,7 @@ void UWorldOperationRunner::Start(WorldRunnerRequest request)
   AnnouncedStage = Stage::Idle;
   Success = false;
   SaveFailure = false;
+  SaveRetryAt = {};
   Error.clear();
   PendingWorldName.clear();
   SaveBeforeOp = false;
@@ -133,37 +135,51 @@ void UWorldOperationRunner::Fail(const std::string &message,
   std::cerr << "World operation failed: " << message << std::endl;
 }
 
+bool UWorldOperationRunner::TickSave(IUProgressSink &sink, int budget,
+                                     bool resume_streaming)
+{
+  if (std::chrono::steady_clock::now() < SaveRetryAt)
+    return false;
+  const std::string folder = Core.GetActiveWorldFolder().string();
+  if (folder.empty())
+  {
+    SaveFailure = true;
+    Fail("No active world folder to save.", sink);
+    return true;
+  }
+  if (!World.HasActiveCooperativeOperation())
+  {
+    SaveRetryAt = {};
+    World.BeginCooperativeSave(folder, resume_streaming);
+  }
+  if (!World.TickCooperativeSave(sink, budget))
+    return false;
+  if (World.GetCooperativeSaveError().empty())
+    return true;
+
+  if (!Request.retryTransientSave ||
+      SaveFailureNeedsNewLocation(World.GetCooperativeSaveErrorCode()))
+  {
+    SaveFailure = true;
+    Fail(World.GetCooperativeSaveError(), sink);
+    return true;
+  }
+  CubatariumLogError("Save", World.GetCooperativeSaveError());
+  SaveRetryAt = std::chrono::steady_clock::now() + kSaveRetryDelay;
+  // Keep the operation and its original continuation. The progress screen
+  // consumes its snapshot after this tick, so it sees normal save progress.
+  sink.Report("save", -1.0f, "Saving world...");
+  return false;
+}
+
 bool UWorldOperationRunner::TickWorldOp(IUProgressSink &sink, int chunkBudget)
 {
   const int budget = std::max(1, chunkBudget);
   switch (PendingWorldOp)
   {
   case WorldRunnerOp::Save:
-  {
-    const std::string folder = Core.GetActiveWorldFolder().string();
-    if (folder.empty())
-    {
-      Fail("No active world folder to save.", sink);
-      return true;
-    }
-    if (!World.HasActiveCooperativeOperation())
-    {
-      // SaveThenCreate / SaveThenLoad tear the session down next — do not
-      // resume streaming (InitChunkScheduler join) after this preliminary save.
-      const bool resume_streaming = !SaveBeforeOp;
-      World.BeginCooperativeSave(folder, resume_streaming);
-    }
-    if (World.TickCooperativeSave(sink, budget))
-    {
-      if (!World.GetCooperativeSaveError().empty())
-      {
-        SaveFailure = true;
-        Fail(World.GetCooperativeSaveError(), sink);
-      }
-      return true;
-    }
-    return false;
-  }
+    // A preliminary save followed by replacement keeps streaming fenced.
+    return TickSave(sink, budget, !SaveBeforeOp);
   case WorldRunnerOp::Load:
   {
     const std::string folder = Core.GetActiveWorldFolder().string();
@@ -759,27 +775,11 @@ bool UWorldOperationRunner::Tick(IUProgressSink &sink, int chunkBudgetPerFrame)
 
   case Stage::ShutdownSave:
   {
-    const std::string folder = Core.GetActiveWorldFolder().string();
-    if (!folder.empty())
-    {
-      if (!World.HasActiveCooperativeOperation())
-      {
-        sink.Report("save", 0.92f, "Saving world...");
-        // Do not resume streaming after quit-save — PrepareForShutdown follows.
-        World.BeginCooperativeSave(folder,
-                                   /*resume_streaming_after_save=*/false);
-      }
-      if (!World.TickCooperativeSave(sink, budget))
-      {
-        return false;
-      }
-      if (!World.GetCooperativeSaveError().empty())
-      {
-        SaveFailure = true;
-        Fail(World.GetCooperativeSaveError(), sink);
-        return true;
-      }
-    }
+    // Do not resume streaming after quit-save. PrepareForShutdown follows.
+    if (!Core.GetActiveWorldFolder().empty() && !TickSave(sink, budget, false))
+      return false;
+    if (SaveFailure)
+      return true;
     CurrentStage = Stage::ShutdownFinalize;
     return false;
   }

@@ -163,6 +163,7 @@ private: // Window and rendering state
 
   std::chrono::high_resolution_clock::time_point LastFrameTime;
   std::chrono::steady_clock::time_point LastAutosaveTime;
+  std::chrono::steady_clock::time_point AutosaveRetryAt{};
   /// Dig/place Immediate must not collide with cooperative save (manual
   /// 215711).
   static constexpr double KAutosaveIntervalSec = 180.0;
@@ -177,7 +178,9 @@ private: // Window and rendering state
 
   bool IsEditHotForAutosave() const;
   void RefreshEditHotSticky();
-  void TickBudgetedAutosave();
+  void TickAutosaveTimer(std::chrono::steady_clock::time_point now);
+  void TickBudgetedAutosave(std::chrono::steady_clock::time_point now =
+                                std::chrono::steady_clock::now());
 
   glm::vec4 SkyColor;
   bool UseGradientSky;

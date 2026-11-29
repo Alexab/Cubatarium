@@ -3,6 +3,7 @@
 #include "App/Platform/DesktopShutdownCheckpoint.h"
 #include "App/Application.h"
 #include "App/Core.h"
+#include "App/SaveFailurePolicy.h"
 #include "App/Platform/CursorCapture.h"
 #include "App/Platform/InputManager.h"
 #include "App/Platform/Log.h"
@@ -1706,10 +1707,14 @@ void UWindowManager::Update()
     }
   }
 
+  TickAutosaveTimer(std::chrono::steady_clock::now());
+}
+
+void UWindowManager::TickAutosaveTimer(std::chrono::steady_clock::time_point now)
+{
   if (Core && World && Application &&
       Application->GetState() == AppState::InGame)
   {
-    const auto now = std::chrono::steady_clock::now();
     // Loading can exceed the interval; do not fire autosave on the first
     // InGame frame or the hitch starves streaming/flight for minutes.
     if (!SeenInGameForAutosave)
@@ -1769,12 +1774,13 @@ void UWindowManager::RefreshEditHotSticky()
   }
 }
 
-void UWindowManager::TickBudgetedAutosave()
+void UWindowManager::TickBudgetedAutosave(std::chrono::steady_clock::time_point now)
 {
   if (!AutosaveEnabled)
   {
     AutosaveRequested = false;
     AutosaveInProgress = false;
+    AutosaveRetryAt = {};
     return;
   }
   if (!World || !Core || !Application ||
@@ -1785,12 +1791,15 @@ void UWindowManager::TickBudgetedAutosave()
     {
       AutosaveInProgress = false;
       AutosaveRequested = false;
+      AutosaveRetryAt = {};
     }
     return;
   }
   PhysicsTelemetry &tele = World->GetPhysicsTelemetryMutable();
   if (AutosaveRequested && !AutosaveInProgress)
   {
+    if (now < AutosaveRetryAt)
+      return;
     if (IsEditHotForAutosave())
     {
       ++tele.AutosaveDeferredN;
@@ -1805,7 +1814,8 @@ void UWindowManager::TickBudgetedAutosave()
     World->BeginCooperativeSave(folder);
     AutosaveInProgress = true;
     AutosaveRequested = false;
-    LastAutosaveTime = std::chrono::steady_clock::now();
+    AutosaveRetryAt = {};
+    LastAutosaveTime = now;
   }
   if (!AutosaveInProgress)
   {
@@ -1824,16 +1834,25 @@ void UWindowManager::TickBudgetedAutosave()
   UNullProgressSink sink;
   if (World->TickCooperativeSave(sink, /*chunkBudget=*/1))
   {
-    const bool diskFull = World->IsCooperativeSaveDiskFull();
-    if (!World->GetCooperativeSaveError().empty())
+    const bool failed = !World->GetCooperativeSaveError().empty();
+    const auto error = World->GetCooperativeSaveErrorCode();
+    if (failed)
       CubatariumLogError("Autosave", World->GetCooperativeSaveError());
     World->ResumeAfterSessionSave();
     AutosaveInProgress = false;
-    LastAutosaveTime = std::chrono::steady_clock::now();
-    if (diskFull)
+    LastAutosaveTime = now;
+    if (failed && SaveFailureNeedsNewLocation(error))
+    {
+      const bool disk_full = error == std::errc::no_space_on_device;
       Application->ShowFatalSaveFailure(
-          "The save disk is full. Your latest changes remain in memory. "
-          "Free disk space before saving again.");
+          disk_full ? "The save disk is full. Your latest changes remain in memory."
+                    : "The current save location cannot store this world. Your latest changes remain in memory.");
+    }
+    else if (failed)
+    {
+      AutosaveRequested = true;
+      AutosaveRetryAt = now + kSaveRetryDelay;
+    }
   }
 }
 

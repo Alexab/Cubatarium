@@ -1,4 +1,5 @@
 #pragma once
+#include "App/SaveFailurePolicy.h"
 #include "Test/GuiContextStorageFixture.h"
 #include "App/Application.h"
 #include "App/Core.h"
@@ -181,7 +182,36 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
         std::this_thread::yield();
       }
     };
-    finish();
+    const auto require_silent_foreground_retry = [&]()
+    {
+      const auto retry_by = std::chrono::steady_clock::now() + std::chrono::seconds(12);
+      do
+      {
+        require(std::chrono::steady_clock::now() < retry_by,
+                "save UI reaches the temporary write failure");
+        application.Update(0.0);
+        std::this_thread::yield();
+      } while (world->GetCooperativeSaveError().empty() || world->HasActiveCooperativeOperation());
+      const auto temporary = world->GetCooperativeSaveErrorCode();
+      require(temporary && !SaveFailureNeedsNewLocation(temporary) &&
+                  application.State == AppState::Loading && application.WorldOpRunner->IsActive() &&
+                  !application.WorldOpRunner->HasSaveFailure() &&
+                  application.ProgressSink.Get().phaseId == "save" &&
+                  !application.QuitRequested && world->ModifiedChunks.count(floor),
+              "temporary failure keeps the operation and neutral save progress");
+    };
+    require_silent_foreground_retry();
+    require(!close_callback, "temporary shutdown save cannot invoke close");
+    report["transient_shutdown_wait_retained"] = true;
+    {
+      auto previous_observer = std::move(storage.ObserveLightCapture);
+      Restore restore_observer{[&]() { storage.ObserveLightCapture = std::move(previous_observer); }};
+      storage.ObserveLightCapture = [&](glm::ivec3, const ColumnLightCaptureStats &) {
+        throw std::system_error(std::make_error_code(std::errc::no_space_on_device),
+                                "injected disk-full during shutdown save");
+      };
+      finish();
+    }
     report["error"] = application.WorldOpRunner->ErrorMessage();
     report["close_callback_called"] = close_callback;
     report["failure_screen_retained"] =
@@ -278,6 +308,34 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
                 !dynamic_cast<const UWorldProgressScreen *>(application.GuiContext->GetScreen()),
             "successful retry retires the active progress screen");
     report["progress_storage_retired"] = true;
+    const glm::ivec3 foreground_cell(3, -62, 3);
+    require(fs::create_directory(blocker), "foreground save owns a temporary write blocker");
+    std::ofstream(blocker / "owned-blocker") << "temporary foreground save fixture";
+    world->BlockWorld.SetBlock(foreground_cell, 8);
+    world->ModifiedChunks.insert(floor);
+    WorldRunnerRequest foreground;
+    foreground.op = WorldRunnerOp::Save;
+    foreground.saveConfigAfter = false;
+    unsigned foreground_completions = 0;
+    application.BeginWorldOperation(foreground, [&]() { ++foreground_completions; });
+    auto *const foreground_owner = application.WorldOpRunner.get();
+    require_silent_foreground_retry();
+    require(foreground_completions == 0 && fs::remove(blocker / "owned-blocker") &&
+                fs::remove(blocker),
+            "temporary foreground save keeps its uncalled continuation");
+    finish();
+    UBlockWorld foreground_cold;
+    require(application.WorldOpRunner.get() == foreground_owner &&
+                foreground_owner->Succeeded() && foreground_completions == 1 &&
+                world->ModifiedChunks.empty() &&
+                storage.LoadTerrainColumn(column, foreground_cold, root.string(),
+                                          *world->BlockRegistry, -17, -64) > 0 &&
+                foreground_cold.GetBlock(foreground_cell) == 8,
+            "automatic foreground retry completes the original save and invokes its continuation once");
+    report["transient_foreground_save"] = {{"same_runner", true}, {"completions", foreground_completions},
+                                            {"cold_reload_committed", true}};
+    application.State = AppState::MainMenu;
+    application.ShowMainMenu();
     auto &gui = *application.GuiContext;
     const auto paused = application.InspectMainMenuStorage();
     require(paused.supported && paused.present && paused.resume, "paused menu after save retry");
@@ -310,10 +368,6 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
             "native resume detaches and retires the menu and its application alias");
     report["main_menu_storage_resumed"] = MainMenuStorageJson(resumed);
 
-    // The previous save committed AIR. Leave a different value dirty for the
-    // autosave so a stale on-disk copy cannot satisfy the in-memory assertion.
-    world->BlockWorld.SetBlock(cell, 8);
-    world->ModifiedChunks.insert(floor);
     const auto disk_full = std::make_error_code(std::errc::no_space_on_device);
     unsigned fault_count = 0;
     {
@@ -324,6 +378,8 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
       const auto previous_window_world = window.World;
       const bool previous_autosave_enabled = window.AutosaveEnabled;
       const auto previous_autosave_time = window.LastAutosaveTime;
+      const auto previous_retry_at = window.AutosaveRetryAt;
+      const bool previous_seen_in_game = window.SeenInGameForAutosave;
       const auto previous_edit_hot_until = window.EditHotUntil;
       auto previous_observer = std::move(storage.ObserveLightCapture);
       Restore restore_autosave{[&]()
@@ -334,33 +390,95 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
                                   window.AutosaveRequested = false;
                                   window.AutosaveInProgress = false;
                                   window.LastAutosaveTime = previous_autosave_time;
+                                  window.AutosaveRetryAt = previous_retry_at;
+                                  window.SeenInGameForAutosave = previous_seen_in_game;
                                   window.EditHotUntil = previous_edit_hot_until;
                                 }};
       window.World = world;
       window.AutosaveEnabled = true;
       window.EditHotUntil = {};
-      storage.ObserveLightCapture = [&](glm::ivec3 captured, const ColumnLightCaptureStats &)
+      const glm::ivec3 transient_cell(2, -62, 3);
+      require(world->BlockWorld.GetBlock(transient_cell) == BLOCK_AIR &&
+                  fs::create_directory(blocker),
+              "transient autosave starts with its own temporary write blocker");
+      std::ofstream(blocker / "owned-blocker") << "temporary autosave fixture";
+      world->BlockWorld.SetBlock(transient_cell, 8);
+      world->ModifiedChunks.insert(floor);
+      unsigned capture_attempts = 0;
+      storage.ObserveLightCapture = [&](glm::ivec3 captured, const ColumnLightCaptureStats &) {
+        require(captured == column, "autosave writes only the isolated terrain column");
+        ++capture_attempts;
+      };
+
+      window.SeenInGameForAutosave = false;
+      const auto entered = std::chrono::steady_clock::now();
+      const auto interval = std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+          std::chrono::duration<double>(window.KAutosaveIntervalSec));
+      window.TickAutosaveTimer(entered);
+      window.TickAutosaveTimer(entered + interval - std::chrono::milliseconds(1));
+      require(!window.AutosaveRequested, "autosave timer does not request early");
+      const auto expired = entered + interval;
+      window.TickAutosaveTimer(expired);
+      require(window.AutosaveRequested, "autosave timer owns the expired request");
+      report["autosave_timer_expired"] = true;
+      const auto run_autosave = [&](std::chrono::steady_clock::time_point now)
       {
+        window.TickBudgetedAutosave(now);
+        require(window.AutosaveInProgress && !window.AutosaveRequested &&
+                    world->HasActiveCooperativeOperation(),
+                "window manager started the queued autosave");
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(12);
+        while (window.AutosaveInProgress)
+        {
+          require(std::chrono::steady_clock::now() < deadline,
+                  "save UI autosave operation bound");
+          window.TickBudgetedAutosave(now);
+          std::this_thread::yield();
+        }
+      };
+      run_autosave(expired);
+      const auto transient_error = world->GetCooperativeSaveErrorCode();
+      UBlockWorld disk_before_retry;
+      require(transient_error && !SaveFailureNeedsNewLocation(transient_error) &&
+                  window.AutosaveRequested && capture_attempts == 1 &&
+                  application.State == AppState::InGame && !application.ProgressScreen &&
+                  !application.QuitRequested && world->ModifiedChunks.count(floor) &&
+                  storage.LoadTerrainColumn(column, disk_before_retry, root.string(),
+                                            *world->BlockRegistry, -17, -64) > 0 &&
+                  disk_before_retry.GetBlock(transient_cell) == BLOCK_AIR,
+              "temporary autosave failure retains the edit and its retry without showing recovery");
+      require(fs::remove(blocker / "owned-blocker") && fs::remove(blocker),
+              "save UI removes its temporary autosave blocker");
+      const auto retry_at = expired + kSaveRetryDelay;
+      window.TickBudgetedAutosave(retry_at - std::chrono::milliseconds(1));
+      require(window.AutosaveRequested && !window.AutosaveInProgress && capture_attempts == 1,
+              "temporary autosave observes its retry delay");
+      run_autosave(retry_at);
+      UBlockWorld disk_after_retry;
+      require(world->GetCooperativeSaveError().empty() && world->ModifiedChunks.empty() &&
+                  !window.AutosaveRequested && capture_attempts == 2 &&
+                  application.State == AppState::InGame && !application.ProgressScreen &&
+                  storage.LoadTerrainColumn(column, disk_after_retry, root.string(),
+                                            *world->BlockRegistry, -17, -64) > 0 &&
+                  disk_after_retry.GetBlock(transient_cell) == 8,
+              "temporary autosave retries automatically and commits the latest edit");
+      report["transient_autosave"] = {{"error_value", transient_error.value()},
+                                    {"error_category", transient_error.category().name()},
+                                    {"capture_attempts", capture_attempts},
+                                    {"silent_retry_committed", true}};
+
+      // The original cell still contains committed AIR. Leave a dirty stone
+      // there for the fatal attempt so the two versions are distinguishable.
+      world->BlockWorld.SetBlock(cell, 8);
+      world->ModifiedChunks.insert(floor);
+      storage.ObserveLightCapture = [&](glm::ivec3 captured, const ColumnLightCaptureStats &) {
         require(captured == column, "autosave writes only the isolated terrain column");
         ++fault_count;
         throw std::system_error(disk_full, "injected disk-full during autosave terrain capture");
       };
-
-      // Queue the same request as the elapsed autosave timer, then let the
-      // normal tick start, pump, and finish the cooperative save.
-      window.AutosaveRequested = true;
-      window.TickBudgetedAutosave();
-      require(window.AutosaveInProgress && !window.AutosaveRequested &&
-                  world->HasActiveCooperativeOperation(),
-              "window manager started the queued autosave");
-      const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(12);
-      while (window.AutosaveInProgress)
-      {
-        require(std::chrono::steady_clock::now() < deadline,
-                "disk-full autosave operation bound");
-        window.TickBudgetedAutosave();
-        std::this_thread::yield();
-      }
+      window.TickAutosaveTimer(retry_at + interval);
+      require(window.AutosaveRequested, "autosave timer queues the next regular attempt");
+      run_autosave(retry_at + interval);
       require(!window.AutosaveRequested && !world->HasActiveCooperativeOperation() &&
                   fault_count == 1 && world->GetCooperativeSaveErrorCode() == disk_full,
               "window manager completed autosave with the injected disk-full code");
