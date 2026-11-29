@@ -48,69 +48,6 @@ inline void Require(bool condition, const char *message)
   if (!condition) throw std::runtime_error(message);
 }
 
-// Restore shared program values as well as the caller's usual GL state. No
-// read uniform is used to select the expected material, intensity or RGB.
-class UniformRestore
-{
-  struct Value
-  {
-    GLint location{};
-    GLenum type{};
-    std::array<float, 16> floats{};
-    GLint integer{};
-  };
-  std::shared_ptr<UShaderProgram> Program;
-  std::vector<Value> Values;
-public:
-  explicit UniformRestore(std::shared_ptr<UShaderProgram> program) : Program(std::move(program))
-  {
-    if (!Program) return;
-    GLint count{}, max_name{};
-    glGetProgramiv(Program->GetProgramID(), GL_ACTIVE_UNIFORMS, &count);
-    glGetProgramiv(Program->GetProgramID(), GL_ACTIVE_UNIFORM_MAX_LENGTH, &max_name);
-    std::vector<char> name(size_t(std::max(1, max_name)));
-    for (GLint index = 0; index < count; ++index)
-    {
-      GLsizei length{};
-      GLint size{};
-      Value value;
-      glGetActiveUniform(Program->GetProgramID(), GLuint(index), max_name, &length, &size, &value.type, name.data());
-      value.location = glGetUniformLocation(Program->GetProgramID(), name.data());
-      if (value.location < 0) continue;
-      Require(size == 1, "item QA uniform restore requires scalar or matrix uniforms");
-      switch (value.type)
-      {
-      case GL_INT: case GL_BOOL: case GL_SAMPLER_2D:
-        glGetUniformiv(Program->GetProgramID(), value.location, &value.integer); break;
-      case GL_FLOAT: case GL_FLOAT_VEC2: case GL_FLOAT_VEC3: case GL_FLOAT_VEC4:
-      case GL_FLOAT_MAT3: case GL_FLOAT_MAT4:
-        glGetUniformfv(Program->GetProgramID(), value.location, value.floats.data()); break;
-      default: throw std::runtime_error("unknown item QA shared uniform type");
-      }
-      Values.push_back(value);
-    }
-  }
-  ~UniformRestore()
-  {
-    if (!Program) return;
-    GLint previous{};
-    glGetIntegerv(GL_CURRENT_PROGRAM, &previous);
-    Program->Use();
-    for (const auto &value : Values)
-      switch (value.type)
-      {
-      case GL_INT: case GL_BOOL: case GL_SAMPLER_2D: glUniform1i(value.location, value.integer); break;
-      case GL_FLOAT: glUniform1fv(value.location, 1, value.floats.data()); break;
-      case GL_FLOAT_VEC2: glUniform2fv(value.location, 1, value.floats.data()); break;
-      case GL_FLOAT_VEC3: glUniform3fv(value.location, 1, value.floats.data()); break;
-      case GL_FLOAT_VEC4: glUniform4fv(value.location, 1, value.floats.data()); break;
-      case GL_FLOAT_MAT3: glUniformMatrix3fv(value.location, 1, GL_FALSE, value.floats.data()); break;
-      case GL_FLOAT_MAT4: glUniformMatrix4fv(value.location, 1, GL_FALSE, value.floats.data()); break;
-      }
-    glUseProgram(GLuint(previous));
-  }
-};
-
 struct StateRestore
 {
   UGlStateScope Gl{kGlMaskIconFbo | GlStateBit::DepthMask | GlStateBit::DepthFunc | GlStateBit::ColorMask};
@@ -262,6 +199,13 @@ inline bool Capture(UShaderProgram &program, UItemQaTarget &target,
                      const glm::mat4 &model, const glm::mat4 &vp,
                      const ReferenceProfile &profile, Json &row)
 {
+  GLint post_draw_current{}, linked{};
+  glGetIntegerv(GL_CURRENT_PROGRAM, &post_draw_current);
+  glGetProgramiv(program.GetProgramID(), GL_LINK_STATUS, &linked);
+  row["program_query"] = {{"queried_program_id", program.GetProgramID()},
+      {"queried_program_linked", linked == GL_TRUE}, {"post_draw_current_program_id", post_draw_current},
+      {"binding_contract", "Query the actual linked item program by ID; production RAII may restore a different current binding after draw"}};
+  Require(program.GetProgramID() != 0 && linked == GL_TRUE, "uniform query uses an actual linked item program");
   row["projection_receipt"] = ProjectionReceipt(model, vp, target.Width, target.Height);
   Require(row["projection_receipt"]["all_inside"].get<bool>(),
           "authored item probes lie in front and inside the declared target");
@@ -429,6 +373,10 @@ inline void RunItemFieldConsumerQa(const std::filesystem::path &path, UWorld &wo
               {"full_items_status", "OPEN"}, {"rows", Json::array()}, {"checks", Json::array()},
               {"scope", "Authored open-plane modern FP/loose/carrier-held/worn source, uniform and normal RGB; no full items/native/backend/pose acceptance"}};
   const auto before_inputs = Inputs(world);
+  const auto live_item_program = shaders ? shaders->GetShader("item_surface") : nullptr;
+  const auto live_fp_program = shaders ? shaders->GetShader("fp_viewmodel") : nullptr;
+  report["live_shader_map_before"] = {{"item_surface", live_item_program ? live_item_program->GetProgramID() : 0},
+                                      {"fp_viewmodel", live_fp_program ? live_fp_program->GetProgramID() : 0}};
   report["inputs_before"] = before_inputs;
   auto check = [&](const std::string &name, bool passed)
   {
@@ -487,12 +435,13 @@ inline void RunItemFieldConsumerQa(const std::filesystem::path &path, UWorld &wo
     Require(definition != nullptr, "authored item inspection uses an existing raw_meat definition");
     UItemInspectionScope inspection({id, model_path, asset});
     WornEquipmentDrawer::SetItemDefinitions(definitions.get());
-    UniformRestore restore_item(shaders->GetShader("item_surface"));
-    UniformRestore restore_fp(shaders->GetShader("fp_viewmodel"));
+    // CreateShader replaces a named entry. Fixture owners must never share
+    // their mutable program maps with the live game or each other.
+    auto world_shader_manager = std::make_shared<UShaderManager>();
     UCreatureDrawPass pass;
-    Require(ItemFieldConsumerQaProbe::InitializeLocalItemRenderer(pass, *shaders),
+    Require(ItemFieldConsumerQaProbe::InitializeLocalItemRenderer(pass, *world_shader_manager),
             "real item consumer initializes only its own item renderer");
-    const auto shader = shaders->GetShader("item_surface");
+    const auto shader = world_shader_manager->GetShader("item_surface");
     Require(shader && shader->IsValid(), "actual item surface shader is present");
     UItemQaTarget target(512, 512);
     report["passed"] = true;
@@ -570,8 +519,16 @@ inline void RunItemFieldConsumerQa(const std::filesystem::path &path, UWorld &wo
 
     // A separate production FP instance keeps the live renderer's motion,
     // animation and held caches untouched. Only modern inspection assets enter.
-    UFpViewmodelRenderer fp(definitions, nullptr, nullptr, nullptr, shaders);
+    auto fp_shader_manager = std::make_shared<UShaderManager>();
+    UFpViewmodelRenderer fp(definitions, nullptr, nullptr, nullptr, fp_shader_manager);
     Require(fp.Initialize(), "isolated actual production FP renderer initializes");
+    const auto fp_shader = fp_shader_manager->GetShader("item_surface");
+    Require(fp_shader && fp_shader->IsValid() && fp_shader != shader &&
+                fp_shader->GetProgramID() != shader->GetProgramID(),
+            "FP queries the new item program owned by its separate shader manager");
+    report["fixture_program_identity"] = {{"world_item_program", shader->GetProgramID()},
+        {"fp_item_program", fp_shader->GetProgramID()}, {"separate_local_managers", true},
+        {"fp_program_selected_after_initialize", true}};
     const auto fp_vp = glm::perspective(glm::radians(72.f), 1280.f / 720.f, .05f, 10.f) *
                        glm::lookAt(glm::vec3(0), glm::vec3(.05f, -.15f, -1), glm::vec3(0, 1, 0));
     UItemQaTarget fp_target(1280, 720);
@@ -637,7 +594,7 @@ inline void RunItemFieldConsumerQa(const std::filesystem::path &path, UWorld &wo
         Require(model_error <= 1e-5f, "actual FP submission matches the authored fixed pose");
         ReferenceProfile profile;
         profile.Camera = glm::vec3(0);
-        const bool matches = Capture(*shader, fp_target, expected_model, fp_vp, profile, stored_row);
+        const bool matches = Capture(*fp_shader, fp_target, expected_model, fp_vp, profile, stored_row);
         check(stored_row["route"].get<std::string>() + " " + stored_row["phase"].get<std::string>(),
               phase == 1 ? !matches && !stored_row["uniform_match"].get<bool>() && !stored_row["pixel_match"].get<bool>() : matches);
       }
@@ -659,8 +616,14 @@ inline void RunItemFieldConsumerQa(const std::filesystem::path &path, UWorld &wo
     report["error"] = error.what();
   }
   report["inputs_after"] = Inputs(world);
+  const auto item_program_after = shaders ? shaders->GetShader("item_surface") : nullptr;
+  const auto fp_program_after = shaders ? shaders->GetShader("fp_viewmodel") : nullptr;
+  report["live_shader_map_after"] = {{"item_surface", item_program_after ? item_program_after->GetProgramID() : 0},
+                                     {"fp_viewmodel", fp_program_after ? fp_program_after->GetProgramID() : 0}};
+  report["live_shader_map_unchanged"] = item_program_after == live_item_program && fp_program_after == live_fp_program;
   report["world_inputs_unchanged"] = report["inputs_after"] == before_inputs;
-  report["passed"] = report["passed"].get<bool>() && report["world_inputs_unchanged"].get<bool>();
+  report["passed"] = report["passed"].get<bool>() && report["world_inputs_unchanged"].get<bool>() &&
+                     report["live_shader_map_unchanged"].get<bool>();
   report["status"] = report["passed"].get<bool>() ? "PASS_SCOPED_MODERN_ITEMS_LEGACY_PENDING_OPEN" : "FAIL";
   std::ofstream output(path);
   output << report.dump(2) << '\n';
