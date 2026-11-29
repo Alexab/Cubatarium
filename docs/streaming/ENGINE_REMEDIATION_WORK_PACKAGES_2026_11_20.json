@@ -370,9 +370,13 @@
         {
           "id": "S4.06",
           "action": "Закрыть persistence lifecycle: временный сбой тихо повторяется; fatal останавливает игру в меню; перенос всего мира и выбор каталога; сохранить правки и совместимость.",
-          "status": "OPEN",
+          "status": "COMPLETE",
           "deliverable": "Изменение кода либо ссылка на существующую реализацию; regression/fault evidence; scoped native evidence где требуется",
-          "close_when": "Критерий исходного требования выполнен; отрицательный контроль обнаруживает соответствующую ошибку; доказательства сохранены"
+          "close_when": "Критерий исходного требования выполнен; отрицательный контроль обнаруживает соответствующую ошибку; доказательства сохранены",
+          "acceptance_checkpoint": {
+            "path": "S4_06_SAVE_RELOCATION_ACCEPTANCE_2026_11_30.json",
+            "sha256": "ec5ae2ea7869d1020375b63bdec147ebb3a9e72f452a5bf85eafb6541f26930d"
+          }
         }
       ]
     },
@@ -556,16 +560,16 @@
     "full_S0_S6_complete": false
   },
   "work_package_progress": {
-    "completed": 29,
+    "completed": 30,
     "total": 42,
     "final_stage_reconciliation": "OPEN",
     "full_S0_S6_complete": false
   },
   "latest_package_acceptance": {
-    "package": "S5.03",
+    "package": "S4.06",
     "record": {
-      "path": "S5_03_SURFACE_MATERIAL_CONSUMER_2026_11_30.json",
-      "sha256": "55592ae4ae05d39cec2675288ab648a6093fb60a74a55ecb1d4e378540160a3f"
+      "path": "S4_06_SAVE_RELOCATION_ACCEPTANCE_2026_11_30.json",
+      "sha256": "ec5ae2ea7869d1020375b63bdec147ebb3a9e72f452a5bf85eafb6541f26930d"
     }
   },
   "known_ecology_fixture_resolution": {
@@ -604,5 +608,58 @@
     },
     "policy": "Independent file ownership; one coordinated Release build/native window. Preserve all original S0-S6 criteria and original failed evidence; do not rerun the audit.",
     "remaining_scope": "S4.02, S4.06, S5.04-S5.07, S6 and stage-wide final reconciliation remain OPEN."
+  },
+  "coordinated_acceptance_2026_11_30": {
+    "date": "2026-11-30",
+    "completed_packages": {
+      "S4.06": {
+        "path": "S4_06_SAVE_RELOCATION_ACCEPTANCE_2026_11_30.json",
+        "sha256": "ec5ae2ea7869d1020375b63bdec147ebb3a9e72f452a5bf85eafb6541f26930d"
+      }
+    },
+    "partial_evidence": {
+      "legacy_gl": {
+        "path": "S4_02_Q03_Q05_LEGACY_FACE_GL_2026_11_30.json",
+        "sha256": "5cc0bf59f2ac26ff33bffa2c958e50528c44c8d80cbf5adc79152bbdb5e4eefa"
+      },
+      "material_batches": {
+        "path": "S4_02_Q03_Q05_ALTERNATE_MATERIAL_BATCH_STORAGE_2026_11_30.json",
+        "sha256": "7521314ea73e42b9795149f414090823e753b4c191044db3fd14d05e008c8acb"
+      },
+      "cache_fallback": {
+        "path": "S4_02_Q03_Q05_CACHE_CPU_FALLBACK_2026_11_30.json",
+        "sha256": "89e8159fe338f39a4a1ca77f77da1134fda3c0683f9cd30ec72d7f5b87dbe2c0"
+      },
+      "cross_decor": {
+        "path": "S5_04_CROSS_DECOR_CONSUMER_2026_11_30.json",
+        "sha256": "0763a9d200753d05820a07300401e31759e9945f37ad6f2cac0a7504cf251146"
+      }
+    },
+    "current_package": "S4.02",
+    "work_package_progress": {
+      "completed": 30,
+      "total": 42,
+      "final_stage_reconciliation": "OPEN",
+      "full_S0_S6_complete": false
+    },
+    "validation": {
+      "save_relocation_archive_hashes_independently_verified": 20,
+      "cache_fallback_artifact_and_source_hashes_independently_verified": 16,
+      "canonical_release_source_sha256": "a9acc6b93e166a947254ccc15c6d2668e522ebfe520d709dffeaadea28761806",
+      "canonical_release_record_sha256": "493e26080bdf91e02f4211d20b722fd71e593f44c110c12a8044a6776d4b90c4",
+      "save_native_process_exit_code": 0,
+      "save_native_component": "PASS",
+      "normal_shutdown": "PASS",
+      "whole_smoke_status": "UNTESTED",
+      "source_world_261_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "source_world_and_configuration_restored": true
+    },
+    "limits": [
+      "Saved receipts describe their own frozen sources, not later packed pipeline or fixture edits.",
+      "S5.04 cross/decor scoped GL3.3 proof passes; remaining consumer families and backend coverage remain OPEN.",
+      "Initial item field consumer run has no RGB rows: its independent dark-world field sampling precondition failed. Original FAIL is retained; fix the authored local fixture before repeating.",
+      "No native full route, visual or matched performance acceptance follows from these startup-only runs."
+    ],
+    "next_action": "Continue S4.02 LIMIT-C1.Q03_Q05 packed Kick CPU preparation before readback lease acquisition, actual cold/warm refusal recovery and full-ring no-allocation control; then separate synchronous Finish cleanup and remaining packed/baked/GLES, concurrent/shared owner, C06 and E12 composition. In parallel finish independent S5.04 item consumers without weakening physical/RGB references. Preserve the full original native, visual, backend, performance and memory matrix and final frozen-source S6 controls."
   }
 }

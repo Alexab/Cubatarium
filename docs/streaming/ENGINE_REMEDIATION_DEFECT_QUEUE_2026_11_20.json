@@ -939,6 +939,28 @@
       "observed": "R1 current diagnostic RemoveColumn preserved voxel/physical data but retired the demand light settlement, causing a correct blocked image with no recovery before300s.",
       "resolution": "QA branch restores only the still-current certified settlement through World authority, verifies publication remains absent and uses the unchanged render-boundary barrier. Exact same fixture R2 waits6 frames and476.1049ms then first Paint81/1944 ready; native and normal shutdown PASS. Ordinary unload/repair/eviction code unchanged.",
       "next_action": "Continue current S4.02 and remaining full S0..S6 criteria; this one known first-paint control is closed."
+    },
+    {
+      "id": "alternate-cache-reference-omits-provisional-preview",
+      "stage": "S4.02",
+      "status": "RESOLVED_REFERENCE_FIXTURE",
+      "observed": "Actual fallback retained provisionalLightPreview=1 from immutable Baked capture in a default Full identity; initial reference expected0. Exact geometry, flags and indices matched.",
+      "resolution_checkpoint": {
+        "path": "S4_02_Q03_Q05_CACHE_CPU_FALLBACK_2026_11_30.json",
+        "sha256": "89e8159fe338f39a4a1ca77f77da1134fda3c0683f9cd30ec72d7f5b87dbe2c0"
+      },
+      "resolution": "Reference now derives the attribute from the immutable capture and verifies worker propagation. Production renderer unchanged; both initial FAIL transcripts and binaries preserved."
+    },
+    {
+      "id": "item-consumer-authored-local-world-sampling-precondition",
+      "stage": "S5.04",
+      "status": "OPEN_DIAGNOSTIC_FIXTURE",
+      "observed": "Initial opt-in native item report fails before drawing any RGB row: authored local dark-world sampling precondition not satisfied. Main-world FP/loose/carrier Computed15/0 and FP intensity1 match reference; live world inputs unchanged.",
+      "evidence": {
+        "path": "build/desktop-msvc/s5-item-field-consumer/native-current/item-field-consumer.json",
+        "sha256": "a27c3f456e87fc8bb45a7fdcaab1bd8ba986ac0c9e5b02b74b88a0bb1fb8f1c7"
+      },
+      "next_action": "Bind the local world to the real catalog, require raw computed and sampled sky0/block0, preserve unchanged physical/RGB expectations, repeat in a new native directory."
     }
   ],
   "latest_parallel_integration": {
@@ -980,5 +1002,58 @@
     },
     "policy": "Independent file ownership; one coordinated Release build/native window. Preserve all original S0-S6 criteria and original failed evidence; do not rerun the audit.",
     "remaining_scope": "S4.02, S4.06, S5.04-S5.07, S6 and stage-wide final reconciliation remain OPEN."
+  },
+  "coordinated_acceptance_2026_11_30": {
+    "date": "2026-11-30",
+    "completed_packages": {
+      "S4.06": {
+        "path": "S4_06_SAVE_RELOCATION_ACCEPTANCE_2026_11_30.json",
+        "sha256": "ec5ae2ea7869d1020375b63bdec147ebb3a9e72f452a5bf85eafb6541f26930d"
+      }
+    },
+    "partial_evidence": {
+      "legacy_gl": {
+        "path": "S4_02_Q03_Q05_LEGACY_FACE_GL_2026_11_30.json",
+        "sha256": "5cc0bf59f2ac26ff33bffa2c958e50528c44c8d80cbf5adc79152bbdb5e4eefa"
+      },
+      "material_batches": {
+        "path": "S4_02_Q03_Q05_ALTERNATE_MATERIAL_BATCH_STORAGE_2026_11_30.json",
+        "sha256": "7521314ea73e42b9795149f414090823e753b4c191044db3fd14d05e008c8acb"
+      },
+      "cache_fallback": {
+        "path": "S4_02_Q03_Q05_CACHE_CPU_FALLBACK_2026_11_30.json",
+        "sha256": "89e8159fe338f39a4a1ca77f77da1134fda3c0683f9cd30ec72d7f5b87dbe2c0"
+      },
+      "cross_decor": {
+        "path": "S5_04_CROSS_DECOR_CONSUMER_2026_11_30.json",
+        "sha256": "0763a9d200753d05820a07300401e31759e9945f37ad6f2cac0a7504cf251146"
+      }
+    },
+    "current_package": "S4.02",
+    "work_package_progress": {
+      "completed": 30,
+      "total": 42,
+      "final_stage_reconciliation": "OPEN",
+      "full_S0_S6_complete": false
+    },
+    "validation": {
+      "save_relocation_archive_hashes_independently_verified": 20,
+      "cache_fallback_artifact_and_source_hashes_independently_verified": 16,
+      "canonical_release_source_sha256": "a9acc6b93e166a947254ccc15c6d2668e522ebfe520d709dffeaadea28761806",
+      "canonical_release_record_sha256": "493e26080bdf91e02f4211d20b722fd71e593f44c110c12a8044a6776d4b90c4",
+      "save_native_process_exit_code": 0,
+      "save_native_component": "PASS",
+      "normal_shutdown": "PASS",
+      "whole_smoke_status": "UNTESTED",
+      "source_world_261_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "source_world_and_configuration_restored": true
+    },
+    "limits": [
+      "Saved receipts describe their own frozen sources, not later packed pipeline or fixture edits.",
+      "S5.04 cross/decor scoped GL3.3 proof passes; remaining consumer families and backend coverage remain OPEN.",
+      "Initial item field consumer run has no RGB rows: its independent dark-world field sampling precondition failed. Original FAIL is retained; fix the authored local fixture before repeating.",
+      "No native full route, visual or matched performance acceptance follows from these startup-only runs."
+    ],
+    "next_action": "Continue S4.02 LIMIT-C1.Q03_Q05 packed Kick CPU preparation before readback lease acquisition, actual cold/warm refusal recovery and full-ring no-allocation control; then separate synchronous Finish cleanup and remaining packed/baked/GLES, concurrent/shared owner, C06 and E12 composition. In parallel finish independent S5.04 item consumers without weakening physical/RGB references. Preserve the full original native, visual, backend, performance and memory matrix and final frozen-source S6 controls."
   }
 }

@@ -4527,6 +4527,55 @@
       "certificate": "S4_02_Q08_RELIGHT_PHASE_COMPOSITION_CERTIFICATE_2026_11_28.json",
       "scope": "The relight ring reuses registered retry nodes on bounded overflow and shrink, performs one replacement request for a wrapped three-to-one shrink, and clamps positive capacities to 128 at construction and reconfiguration. The replacement refusal leaves all old queue values in order. Flat conserves four exact requests and preserves two fields, their proofs and the escaped result through resize and world replacement. The certificate joins the normalized worker, result and request owners with alternate drain, resize and preparation phases. Full checks the same domains alongside resident geometry, generation and I/O owner counts.",
       "remaining": "Compose live field and proof generations and caller-owned storage with metadata growth, the world column-ID map, other result shapes, active I/O codec buffers, generation and platform memory. Verify subsequent mesh, invalidation, boundary publication and effect handoffs. Preserve the original acceptance matrix."
+    },
+    {
+      "id": "S4.02.LIMIT.Q03_Q05.LEGACY_FACE_ACTUAL_GL",
+      "status": "SCOPED_PASS",
+      "certificate": {
+        "path": "S4_02_Q03_Q05_LEGACY_FACE_GL_2026_11_30.json",
+        "sha256": "5cc0bf59f2ac26ff33bffa2c958e50528c44c8d80cbf5adc79152bbdb5e4eefa"
+      },
+      "scope": "Real cold/warm legacy GL mask pipeline;112 faces17 planes,39712 logical SSBO bytes,301973 measured requested host peak;101 allocation refusal prefixes and three cold abandonment phases.",
+      "remaining": "Parent package and original full S0-S6 matrix remain OPEN."
+    },
+    {
+      "id": "S4.02.LIMIT.Q03_Q05.EXACT_MATERIAL_BATCHES",
+      "status": "SCOPED_PASS",
+      "certificate": {
+        "path": "S4_02_Q03_Q05_ALTERNATE_MATERIAL_BATCH_STORAGE_2026_11_30.json",
+        "sha256": "7521314ea73e42b9795149f414090823e753b4c191044db3fd14d05e008c8acb"
+      },
+      "scope": "Full bounded face/material matrices,248 actual allocation refusal prefixes, exact old-reference streams and retained input/publication, actual extract/merge/batch join.",
+      "remaining": "Parent package and original full S0-S6 matrix remain OPEN."
+    },
+    {
+      "id": "S4.02.LIMIT.Q03_Q05.ACTUAL_CACHE_CPU_FALLBACK",
+      "status": "SCOPED_PASS",
+      "certificate": {
+        "path": "S4_02_Q03_Q05_CACHE_CPU_FALLBACK_2026_11_30.json",
+        "sha256": "89e8159fe338f39a4a1ca77f77da1134fda3c0683f9cd30ec72d7f5b87dbe2c0"
+      },
+      "scope": "Real cache GPU upload rejection and CPU extraction/batching:12 refused prefixes, two same-source results and unchanged old drawable, each publishes once; credits88928→44464→0.",
+      "remaining": "Parent package and original full S0-S6 matrix remain OPEN."
+    },
+    {
+      "id": "S5.04.CROSS_DECOR.SOURCE_RGB_ALPHA",
+      "status": "SCOPED_PASS",
+      "certificate": {
+        "path": "S5_04_CROSS_DECOR_CONSUMER_2026_11_30.json",
+        "sha256": "0763a9d200753d05820a07300401e31759e9945f37ad6f2cac0a7504cf251146"
+      },
+      "scope": "24 independent shape/field rows,3264 positive pixels, nonvacuous wrong-field and wrong-alpha controls,48 exact restores; GL3.3 only, whole S5.04 OPEN.",
+      "remaining": "Parent package and original full S0-S6 matrix remain OPEN."
+    },
+    {
+      "id": "S4.06.SAVE_RELOCATION.ACCEPTANCE",
+      "status": "COMPLETE",
+      "certificate": {
+        "path": "S4_06_SAVE_RELOCATION_ACCEPTANCE_2026_11_30.json",
+        "sha256": "ec5ae2ea7869d1020375b63bdec147ebb3a9e72f452a5bf85eafb6541f26930d"
+      },
+      "scope": "Original steps16–19: silent transient recovery including settings and retained shutdown/foreground/autosave owner, typed fatal menu, full staged world relocation, cancellation/collision/rollback and durable-locator cold read. OS chooser return and no-space fault are controlled injection; no physical-volume exhaustion or full smoke claim."
     }
   ],
   "completed_handoff": {
@@ -4546,16 +4595,16 @@
     "full_S0_S6_complete": false
   },
   "work_package_progress": {
-    "completed": 29,
+    "completed": 30,
     "total": 42,
     "final_stage_reconciliation": "OPEN",
     "full_S0_S6_complete": false
   },
   "latest_package_acceptance": {
-    "package": "S5.03",
+    "package": "S4.06",
     "record": {
-      "path": "S5_03_SURFACE_MATERIAL_CONSUMER_2026_11_30.json",
-      "sha256": "55592ae4ae05d39cec2675288ab648a6093fb60a74a55ecb1d4e378540160a3f"
+      "path": "S4_06_SAVE_RELOCATION_ACCEPTANCE_2026_11_30.json",
+      "sha256": "ec5ae2ea7869d1020375b63bdec147ebb3a9e72f452a5bf85eafb6541f26930d"
     }
   },
   "known_ecology_fixture_resolution": {
@@ -4594,5 +4643,58 @@
     },
     "policy": "Independent file ownership; one coordinated Release build/native window. Preserve all original S0-S6 criteria and original failed evidence; do not rerun the audit.",
     "remaining_scope": "S4.02, S4.06, S5.04-S5.07, S6 and stage-wide final reconciliation remain OPEN."
+  },
+  "coordinated_acceptance_2026_11_30": {
+    "date": "2026-11-30",
+    "completed_packages": {
+      "S4.06": {
+        "path": "S4_06_SAVE_RELOCATION_ACCEPTANCE_2026_11_30.json",
+        "sha256": "ec5ae2ea7869d1020375b63bdec147ebb3a9e72f452a5bf85eafb6541f26930d"
+      }
+    },
+    "partial_evidence": {
+      "legacy_gl": {
+        "path": "S4_02_Q03_Q05_LEGACY_FACE_GL_2026_11_30.json",
+        "sha256": "5cc0bf59f2ac26ff33bffa2c958e50528c44c8d80cbf5adc79152bbdb5e4eefa"
+      },
+      "material_batches": {
+        "path": "S4_02_Q03_Q05_ALTERNATE_MATERIAL_BATCH_STORAGE_2026_11_30.json",
+        "sha256": "7521314ea73e42b9795149f414090823e753b4c191044db3fd14d05e008c8acb"
+      },
+      "cache_fallback": {
+        "path": "S4_02_Q03_Q05_CACHE_CPU_FALLBACK_2026_11_30.json",
+        "sha256": "89e8159fe338f39a4a1ca77f77da1134fda3c0683f9cd30ec72d7f5b87dbe2c0"
+      },
+      "cross_decor": {
+        "path": "S5_04_CROSS_DECOR_CONSUMER_2026_11_30.json",
+        "sha256": "0763a9d200753d05820a07300401e31759e9945f37ad6f2cac0a7504cf251146"
+      }
+    },
+    "current_package": "S4.02",
+    "work_package_progress": {
+      "completed": 30,
+      "total": 42,
+      "final_stage_reconciliation": "OPEN",
+      "full_S0_S6_complete": false
+    },
+    "validation": {
+      "save_relocation_archive_hashes_independently_verified": 20,
+      "cache_fallback_artifact_and_source_hashes_independently_verified": 16,
+      "canonical_release_source_sha256": "a9acc6b93e166a947254ccc15c6d2668e522ebfe520d709dffeaadea28761806",
+      "canonical_release_record_sha256": "493e26080bdf91e02f4211d20b722fd71e593f44c110c12a8044a6776d4b90c4",
+      "save_native_process_exit_code": 0,
+      "save_native_component": "PASS",
+      "normal_shutdown": "PASS",
+      "whole_smoke_status": "UNTESTED",
+      "source_world_261_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "source_world_and_configuration_restored": true
+    },
+    "limits": [
+      "Saved receipts describe their own frozen sources, not later packed pipeline or fixture edits.",
+      "S5.04 cross/decor scoped GL3.3 proof passes; remaining consumer families and backend coverage remain OPEN.",
+      "Initial item field consumer run has no RGB rows: its independent dark-world field sampling precondition failed. Original FAIL is retained; fix the authored local fixture before repeating.",
+      "No native full route, visual or matched performance acceptance follows from these startup-only runs."
+    ],
+    "next_action": "Continue S4.02 LIMIT-C1.Q03_Q05 packed Kick CPU preparation before readback lease acquisition, actual cold/warm refusal recovery and full-ring no-allocation control; then separate synchronous Finish cleanup and remaining packed/baked/GLES, concurrent/shared owner, C06 and E12 composition. In parallel finish independent S5.04 item consumers without weakening physical/RGB references. Preserve the full original native, visual, backend, performance and memory matrix and final frozen-source S6 controls."
   }
 }

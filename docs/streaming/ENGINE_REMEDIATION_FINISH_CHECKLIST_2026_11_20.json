@@ -4,7 +4,7 @@
   "checkpoint": "de907fce1",
   "current_package": "S4.02",
   "execution_contract": "ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
-  "completed_packages": "S0.01..S0.05, S1.01..S1.05, S2.01..S2.06, S3.01..S3.06, S4.01, S4.03..S4.05, S5.01..S5.03; 29/42 packages complete; stage-wide final reconciliation still required",
+  "completed_packages": "S0.01..S0.05, S1.01..S1.05, S2.01..S2.06, S3.01..S3.06, S4.01, S4.03..S4.06, S5.01..S5.03; 30/42 packages complete; stage-wide final reconciliation still required",
   "execution_rules": [
     "Соблюдать порядок зависимых подшагов. Независимые подшаги выполнять параллельно в отдельных worktree с зафиксированной исходной ревизией, отдельными тестовыми данными и артефактами. После интеграции выполнить затронутые Release-проверки.",
     "Перед кодом записать в карточку пакета: недостающее требование, конкретный production путь, гипотезу, неизменные входы, критерий PASS/FAIL, ожидаемые файлы результата и timeout.",
@@ -176,7 +176,16 @@
           "broader_terrain_probe": "FAIL_vector_too_long",
           "inputs_restored": true
         },
-        "remaining": "Интегрировать проверенную фикстуру и проверить общий Release. Локализовать vector too long в соседнем terrain probe. Полный транзакционный перенос мира и остальные критерии S4.06 остаются открыты."
+        "remaining": "Интегрировать проверенную фикстуру и проверить общий Release. Локализовать vector too long в соседнем terrain probe. Полный транзакционный перенос мира и остальные критерии S4.06 остаются открыты.",
+        "superseded_by": {
+          "path": "S4_06_SAVE_RELOCATION_ACCEPTANCE_2026_11_30.json",
+          "sha256": "ec5ae2ea7869d1020375b63bdec147ebb3a9e72f452a5bf85eafb6541f26930d"
+        }
+      },
+      "status": "COMPLETE",
+      "acceptance_checkpoint": {
+        "path": "S4_06_SAVE_RELOCATION_ACCEPTANCE_2026_11_30.json",
+        "sha256": "ec5ae2ea7869d1020375b63bdec147ebb3a9e72f452a5bf85eafb6541f26930d"
       }
     },
     {
@@ -1643,7 +1652,7 @@
       "done": "Полный исходный объём доказан; обязательных FAIL/UNTESTED нет. Иначе цель остаётся незавершённой с точным списком зависимостей."
     }
   ],
-  "progress_checkpoint": "S4.04 COMPLETE. Exact original Full RD4 fixture with controlled required-publication withdrawal waits6 repair frames, then actual first Paint covers81 columns/1944 sections with zero data/light/publication debt. R1 timeout300 preserved; QA-only rebind validates retained physical truth and never fabricates a publication.27/42 work packages complete. S4.02 remains current; S4.05..06, S5.03..07/S6 and all final stage/matrix gates remain OPEN.",
+  "progress_checkpoint": "S4.06 COMPLETE after scoped Release CPU and native save/relocation acceptance.30/42 work packages complete. S4.02 remains current; S5.04..07/S6 and all final stage/matrix gates remain OPEN.",
   "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Передача CPU- и packed-мешей из GeometryAwaitingLight сохраняет исходный результат после четырёх отказов. В управляемом полёте устранён перенос камеры опорой на существо, а ходьба сохраняет его. Принятая задача синхронного CPU-меша сохраняется до готовности результата при отказе выделения памяти. Первичный запрос физического синхронного меша удерживается при отказе до появления записи Dirty. Синхронные baked и legacy сохраняют предыдущую геометрию до полной замены. Служебное уведомление повторяется отдельно после публикации. Переход между baked и физическим захватом сохраняет работу при отказе памяти в обоих направлениях. Устаревшая световая привязка сохраняет заявку при отказе проверки или постановки пересборки. Измерен дополнительный пик выделений при смене политики в четырёх контролируемых сценариях. Отмена светового обновления с сохранением работы и оба пути смены настроек удерживают заявку до появления записи в очереди ремонта света. Передача packed GPU при смене настроек удерживает слоты и резервы до допуска пересборки. Более новая CPU-задача сохраняет владение даже при той же ревизии. Готовые CPU-результаты и записи захвата сохраняются до передачи на пересборку при смене настроек и отмене. Уведомление после установки нового поля света повторяется по существующей заявке. Доставка уведомлений покрытия и готового света после публикации CPU- и packed-мешей переживает отказ. Захват на главном потоке сохраняет заявку и возвращает резерв при отказе. При отказе передачи в CPU-сборщик прежняя задача и исходная заявка сохраняют владельцев. Уведомления границ и заявка на ремонт после публикации сохраняются при отказе выделения памяти. Основной тик сохраняет отложенную заявку до её допуска к Dirty, в том числе после отказа GPU-очереди. При отклонении пустого CPU-меша прежняя геометрия сохраняется. Заявка ждёт открытия светового допуска и переживает отдельный отказ при постановке в очередь. Первый packed-результат без подтверждённого света сохраняет слот, данные и резервы до передачи заявки, в том числе после повторного отказа. Отклонение устаревшего тёмного packed-меша удерживает запрос и подготовленный слот до передачи ремонта. Отказы не увеличивают возраст удержания освещённого предшественника. После истечения удержания освещённый предшественник остаётся видимым, а уведомление о границе и заявка переживают отдельные отказы. Запись ещё действующего удержания проверена при повторном отказе. Успешный повтор учитывает удержание один раз. Первый меш сохраняет заявку при отказе передачи в ожидание света и при возврате в Dirty. Очередь колонки принимает только исполнимую заявку. Допуск, готовность, отмена и выгрузка worker захвата проверены в отдельной Release-фикстуре. В игре режим по умолчанию выключен. LIMIT-C1.Q03_Q05 теперь включает подготовку обычной доставки вместе с исходным кольцом, готовыми и неактивными результатами, таблицей повторов, задачами, кэшем захватов и публикациями. Фикстура проверяет 32 готовых результата и ожидающую задачу через 111 отказов. Нативный World_261 подтвердил восемь квитанций, 19 чанков и 24 снимка. Продолжить композицию с независимыми рабочими буферами и другими владельцами мира, общими каталогами и полями света, legacy mask, baked, packed и GLES путями, поздними стадиями генерации и рабочими буферами света. Проверить полный E11/E12 и исходную матрицу S0-S6. Параллельный S4.06 подтвердил выход в меню при типизированной фатальной ошибке автосохранения и сохранение правки; полный перенос мира остаётся открыт. Закрыто 23 из 42 пакетов.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
@@ -1660,16 +1669,16 @@
   },
   "prior_progress_checkpoint": "S4.01 COMPLETE: actual section proof ownership, derived scheduling/completion, retained GPU versus current CPU/GPU/Flat publication and AIR/Cross retirement. Current Release Full20/20, Flat1/1, policy2/2 PASS. Parent S4 and full S0..S6 remain OPEN.",
   "work_package_progress": {
-    "completed": 29,
+    "completed": 30,
     "total": 42,
     "final_stage_reconciliation": "OPEN",
     "full_S0_S6_complete": false
   },
   "latest_package_acceptance": {
-    "package": "S5.03",
+    "package": "S4.06",
     "record": {
-      "path": "S5_03_SURFACE_MATERIAL_CONSUMER_2026_11_30.json",
-      "sha256": "55592ae4ae05d39cec2675288ab648a6093fb60a74a55ecb1d4e378540160a3f"
+      "path": "S4_06_SAVE_RELOCATION_ACCEPTANCE_2026_11_30.json",
+      "sha256": "ec5ae2ea7869d1020375b63bdec147ebb3a9e72f452a5bf85eafb6541f26930d"
     }
   },
   "current_native_gate": {
@@ -1717,5 +1726,58 @@
     "policy": "Independent file ownership; one coordinated Release build/native window. Preserve all original S0-S6 criteria and original failed evidence; do not rerun the audit.",
     "remaining_scope": "S4.02, S4.06, S5.04-S5.07, S6 and stage-wide final reconciliation remain OPEN."
   },
-  "next_scoped_action_2026_11_30": "Continue existing S4.02 LIMIT-C1.Q03_Q05: join actual cold/warm legacy mask GL and CPU material batching with the new finite source envelope and retained owners; then remaining packed/baked/GLES, worker scratch and E11/E12 composition. Account for S4.05 sticky order/index/cursor metadata explicitly. Independent S5.04 may proceed under separate file ownership. Keep the original full native, visual, backend, performance and memory matrix and final frozen-source S6 controls."
+  "next_scoped_action_2026_11_30": "Continue S4.02 LIMIT-C1.Q03_Q05 packed Kick CPU preparation before readback lease acquisition, actual cold/warm refusal recovery and full-ring no-allocation control; then separate synchronous Finish cleanup and remaining packed/baked/GLES, concurrent/shared owner, C06 and E12 composition. In parallel finish independent S5.04 item consumers without weakening physical/RGB references. Preserve the full original native, visual, backend, performance and memory matrix and final frozen-source S6 controls.",
+  "coordinated_acceptance_2026_11_30": {
+    "date": "2026-11-30",
+    "completed_packages": {
+      "S4.06": {
+        "path": "S4_06_SAVE_RELOCATION_ACCEPTANCE_2026_11_30.json",
+        "sha256": "ec5ae2ea7869d1020375b63bdec147ebb3a9e72f452a5bf85eafb6541f26930d"
+      }
+    },
+    "partial_evidence": {
+      "legacy_gl": {
+        "path": "S4_02_Q03_Q05_LEGACY_FACE_GL_2026_11_30.json",
+        "sha256": "5cc0bf59f2ac26ff33bffa2c958e50528c44c8d80cbf5adc79152bbdb5e4eefa"
+      },
+      "material_batches": {
+        "path": "S4_02_Q03_Q05_ALTERNATE_MATERIAL_BATCH_STORAGE_2026_11_30.json",
+        "sha256": "7521314ea73e42b9795149f414090823e753b4c191044db3fd14d05e008c8acb"
+      },
+      "cache_fallback": {
+        "path": "S4_02_Q03_Q05_CACHE_CPU_FALLBACK_2026_11_30.json",
+        "sha256": "89e8159fe338f39a4a1ca77f77da1134fda3c0683f9cd30ec72d7f5b87dbe2c0"
+      },
+      "cross_decor": {
+        "path": "S5_04_CROSS_DECOR_CONSUMER_2026_11_30.json",
+        "sha256": "0763a9d200753d05820a07300401e31759e9945f37ad6f2cac0a7504cf251146"
+      }
+    },
+    "current_package": "S4.02",
+    "work_package_progress": {
+      "completed": 30,
+      "total": 42,
+      "final_stage_reconciliation": "OPEN",
+      "full_S0_S6_complete": false
+    },
+    "validation": {
+      "save_relocation_archive_hashes_independently_verified": 20,
+      "cache_fallback_artifact_and_source_hashes_independently_verified": 16,
+      "canonical_release_source_sha256": "a9acc6b93e166a947254ccc15c6d2668e522ebfe520d709dffeaadea28761806",
+      "canonical_release_record_sha256": "493e26080bdf91e02f4211d20b722fd71e593f44c110c12a8044a6776d4b90c4",
+      "save_native_process_exit_code": 0,
+      "save_native_component": "PASS",
+      "normal_shutdown": "PASS",
+      "whole_smoke_status": "UNTESTED",
+      "source_world_261_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "source_world_and_configuration_restored": true
+    },
+    "limits": [
+      "Saved receipts describe their own frozen sources, not later packed pipeline or fixture edits.",
+      "S5.04 cross/decor scoped GL3.3 proof passes; remaining consumer families and backend coverage remain OPEN.",
+      "Initial item field consumer run has no RGB rows: its independent dark-world field sampling precondition failed. Original FAIL is retained; fix the authored local fixture before repeating.",
+      "No native full route, visual or matched performance acceptance follows from these startup-only runs."
+    ],
+    "next_action": "Continue S4.02 LIMIT-C1.Q03_Q05 packed Kick CPU preparation before readback lease acquisition, actual cold/warm refusal recovery and full-ring no-allocation control; then separate synchronous Finish cleanup and remaining packed/baked/GLES, concurrent/shared owner, C06 and E12 composition. In parallel finish independent S5.04 item consumers without weakening physical/RGB references. Preserve the full original native, visual, backend, performance and memory matrix and final frozen-source S6 controls."
+  }
 }

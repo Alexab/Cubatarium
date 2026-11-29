@@ -228,3 +228,8 @@ S4.01 завершён: s4-section-owner-acceptance-20261120.json, текущи�
 Checkpoint 2026-11-21 after Q12: finite near-queue actions through step11 accepted (Q09/Q11/Q10/Q12 property receipts in evidence index). Next step12 Q01-C1, then13–14 LIMIT-C1;2 CHECK/28 REUSE/1 INAPPLICABLE in authoritative ledger. S4.02 remains OPEN and23/42 work packages unchanged. Full S0..S6 scope and final stage reconciliation retained.
 
 Checkpoint 2026-11-21 after Q01: step12 accepted by lossless scope fix, local lifecycle and six actual current publication cases. Next13–14 LIMIT-C1: producer envelopes, memory/count/byte caps and release/cost. Authoritative ledger1 CHECK/29 REUSE/1 INAPPLICABLE; S4.02/full S0..S6 OPEN,23/42 unchanged.
+
+
+### 2026-11-30 current package checkpoint
+
+The earlier counts and next-action paragraphs retain their historical checkpoint. WORK_PACKAGES and FINISH_CHECKLIST now record30/42 completed packages, including S4.03–06 and S5.01–03. S4.06 original steps16–19 are accepted by `S4_06_SAVE_RELOCATION_ACCEPTANCE_2026_11_30.json`. S4.02 remains current: continue packed Kick preparation/lease refusal safety after the preserved alternate GL and exact batching proofs. Independent S5.04 consumer work may proceed under separate file ownership and one coordinated Release build/native window. Full stage reconciliation, all remaining consumer/backend/wet/reference and native/performance/memory requirements stay OPEN.
