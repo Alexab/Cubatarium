@@ -9559,7 +9559,7 @@ static void TestGpuCapturePolicyTransitions(
   }
 }
 
-enum class PackedRejectionPath { First, StaleDark, StaleDarkWithDirty, ExpiredLit };
+enum class PackedRejectionPath { First, StaleDark, StaleDarkWithDirty, ExpiredLit, LiveLit };
 
 static size_t TestPackedPublicationRejection(
     cutum::UBlockRegistry &registry,
@@ -9569,9 +9569,10 @@ static size_t TestPackedPublicationRejection(
   using namespace cutum;
   using Access = ChunkMeshCaptureAdmissionTestAccess;
   const bool expired_lit = path == PackedRejectionPath::ExpiredLit;
+  const bool live_lit = path == PackedRejectionPath::LiveLit;
   const bool queued_repair = path == PackedRejectionPath::StaleDarkWithDirty;
   const bool stale_dark = path == PackedRejectionPath::StaleDark || queued_repair;
-  const bool lit_predecessor = stale_dark || expired_lit;
+  const bool lit_predecessor = stale_dark || expired_lit || live_lit;
   const glm::ivec3 coord(-2, 0, 1);
   auto &admission = UPipelineAdmission::Get();
   const auto initial_gpu = admission.GpuPendingBytes();
@@ -9664,8 +9665,9 @@ static size_t TestPackedPublicationRejection(
   int debt_attempts = 0;
   int debt_delivered = 0;
   if (expired_lit)
-  {
     Access::ExpireLitHold(cache, coord);
+  if (expired_lit || live_lit)
+  {
     cache.SetOnFaceDebtFn([&](glm::ivec3 target)
     {
       Expect(target == coord, "expiry sends face debt for the rejected section");
@@ -9715,6 +9717,12 @@ static size_t TestPackedPublicationRejection(
              "original expiry clears the age and loses face debt when its callback refuses");
       std::cout << "packed_expired_lit_original threw=1 staging=0 dirty=0 age=0 face_debt=0\n";
     }
+    else if (live_lit)
+    {
+      Expect(Access::PriorLitAge(cache, coord) == 0 && debt_attempts == 0,
+             "original live-lit rejection loses the current hold bookkeeping");
+      std::cout << "packed_live_lit_original threw=1 staging=0 dirty=0 age=0 prior_lit=1\n";
+    }
     else if (stale_dark)
       std::cout << "packed_stale_dark_original threw=1 staging=0 dirty=0 prior_lit=1\n";
     else
@@ -9723,9 +9731,11 @@ static size_t TestPackedPublicationRejection(
   }
   const bool refused = prefix != SIZE_MAX;
   Expect(!threw && (counts.refusals != 0) == refused, "controlled rejection attempts are recoverable");
-  if (stale_dark)
+  if (stale_dark || live_lit)
     Expect(cache.GetPriorLitHoldAgeMax() == (refused ? 0 : 1),
            "a refused admission leaves lit hold age unchanged");
+  if (live_lit)
+    Expect(debt_attempts == 0, "live retention does not emit the expiry notification");
   if (expired_lit)
     Expect(Access::PriorLitAge(cache, coord) == (refused ? kPriorLitConvergeDeadlineFrames : 0) &&
                debt_attempts == 1 && debt_delivered == (prefix != 0),
@@ -9747,20 +9757,21 @@ static size_t TestPackedPublicationRejection(
                Access::TracksSource(cache, coord, revision) && allocator.OwnsStagingSlot(key) &&
                read_quads() == quads && admission.GpuPendingBytes() == held_gpu &&
                admission.ResultPendingBytes() == held_result &&
-               (!stale_dark || cache.GetPriorLitHoldAgeMax() == 0),
+               (!(stale_dark || live_lit) || cache.GetPriorLitHoldAgeMax() == 0),
            "another driver drain preserves the same candidate during persistent refusal");
     if (expired_lit)
       Expect(Access::PriorLitAge(cache, coord) == kPriorLitConvergeDeadlineFrames &&
                  debt_delivered == (prefix != 0) && debt_attempts == (prefix == 0 ? 2 : 1),
              "a second refusal preserves expiry and its face-debt progress");
-    std::cout << (expired_lit ? "packed_expired_lit_repeat"
+    std::cout << (live_lit ? "packed_live_lit_repeat"
+                            : expired_lit ? "packed_expired_lit_repeat"
                               : stale_dark ? "packed_stale_dark_repeat" : "packed_first_reject_repeat")
               << " refusals=" << repeats << '\n';
     cache.RemoveChunk(coord);
     world.GetChunkManager().RemoveChunk(coord);
   }
   Access::DrainPacked(cache, world, registry);
-  Expect(cache.IsChunkMeshDirty(coord) == !evict &&
+  Expect(cache.IsChunkMeshDirty(coord) == (!evict && !live_lit) &&
              !Access::HasHeldPackedDelivery(cache) && !Access::TracksSource(cache, coord, revision) &&
              !allocator.OwnsStagingSlot(key) &&
              allocator.GetFreeSlotCount() == free_slots - (lit_predecessor && !evict ? 1u : 0u) &&
@@ -9768,8 +9779,8 @@ static size_t TestPackedPublicationRejection(
          "retry or eviction retires the slot and credits exactly once");
   if (!evict)
   {
-    Expect(lit_predecessor && !queued_repair ? cache.GetChunkMeshRevision(coord) > revision
-                                       : cache.GetChunkMeshRevision(coord) == revision,
+    Expect(lit_predecessor && !queued_repair && !live_lit ? cache.GetChunkMeshRevision(coord) > revision
+                                                        : cache.GetChunkMeshRevision(coord) == revision,
            "the requeued work uses the revision required by the rejection policy");
     Expect(cache.IsRemeshAfterApplyPending(coord) == queued_repair,
            "the existing Dirty owner retains exactly one follow-up");
@@ -9782,7 +9793,20 @@ static size_t TestPackedPublicationRejection(
         Expect(Access::PriorLitAge(cache, coord) == 0 && debt_delivered == 1 &&
                    debt_attempts == (prefix == 0 ? 2 : 1),
                "normal drain delivers face debt once and settles the expired hold");
+      if (live_lit)
+      {
+        Expect(Access::PriorLitAge(cache, coord) == 1 && debt_attempts == 0,
+               "normal drain counts the still-live hold once");
+        cache.SetDeferMeshUntilLitFn([](glm::ivec3) { return true; });
+        for (int tick = 0; tick != 3; ++tick)
+          Expect(cache.RebuildDirtyChunksWithStats(world, registry, 8, 8, false, 0).Scheduled == 0 &&
+                     cache.QueryLiveGpuResidencyToken(coord) == prior_slot,
+                 "the light gate retains the image without scheduling repeat work");
+        cache.SetDeferMeshUntilLitFn({});
+      }
       flat.FillChunkInitialLight(*chunk);
+      if (live_lit)
+        cache.MarkDirty(coord, MeshRevisionBumpReason::PriorityRelitInstallRepair);
     }
     schedule();
     Access::DrainPacked(cache, world, registry);
@@ -9792,7 +9816,8 @@ static size_t TestPackedPublicationRejection(
            "normal scheduling publishes one certified packed successor");
   }
   if (prefix == SIZE_MAX)
-    std::cout << (expired_lit ? "packed_expired_lit"
+    std::cout << (live_lit ? "packed_live_lit"
+                            : expired_lit ? "packed_expired_lit"
                               : queued_repair ? "packed_stale_dark_with_dirty"
                                 : stale_dark ? "packed_stale_dark" : "packed_first_reject")
               << " prefixes=" << counts.attempts << " peak=" << counts.peak << '\n';
@@ -13066,11 +13091,14 @@ int main(int argc, char **argv)
   const bool packed_expired_lit =
       argc == 2 && (std::string_view(argv[1]) == "--packed-expired-lit-baseline" ||
                     std::string_view(argv[1]) == "--packed-expired-lit-driver");
+  const bool packed_live_lit =
+      argc == 2 && (std::string_view(argv[1]) == "--packed-live-lit-baseline" ||
+                    std::string_view(argv[1]) == "--packed-live-lit-driver");
   const bool packed_publication_driver = packed_boundary_driver ||
       (argc == 2 && std::string_view(argv[1]) == "--packed-publication-notice-driver");
   const bool packed_lifecycle_driver = packed_settings_baseline || packed_settings_driver ||
       packed_publication_driver || packed_parked_repair || packed_first_reject || packed_stale_dark ||
-      packed_expired_lit ||
+      packed_expired_lit || packed_live_lit ||
       (argc == 2 && std::string_view(argv[1]) == "--gpu-geometry-light-lifecycle-driver");
   const bool catalog_roots_driver=argc==3 && std::string(argv[1])=="--catalog-publication-roots-driver";
   const bool gpu_memory_driver = argc == 3 && std::string(argv[1]) == "--windows-gpu-memory";
@@ -13141,13 +13169,15 @@ int main(int argc, char **argv)
     }
     if (packed_lifecycle_driver)
     {
-      if (packed_first_reject || packed_stale_dark || packed_expired_lit)
+      if (packed_first_reject || packed_stale_dark || packed_expired_lit || packed_live_lit)
       {
         const std::string_view command = argv[1];
         const bool original = command == "--packed-first-reject-baseline" ||
                               command == "--packed-stale-dark-baseline" ||
-                              command == "--packed-expired-lit-baseline";
-        const auto path = packed_expired_lit ? PackedRejectionPath::ExpiredLit :
+                              command == "--packed-expired-lit-baseline" ||
+                              command == "--packed-live-lit-baseline";
+        const auto path = packed_live_lit ? PackedRejectionPath::LiveLit :
+                          packed_expired_lit ? PackedRejectionPath::ExpiredLit :
                           packed_stale_dark ? PackedRejectionPath::StaleDark : PackedRejectionPath::First;
         if (original)
           TestPackedPublicationRejection(registry, definitions.get(), path, 0, true);

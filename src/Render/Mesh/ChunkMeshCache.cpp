@@ -7611,14 +7611,46 @@ bool UChunkMeshCache::CommitGpuMeshResult(
                     static_cast<uint8_t>(InstallResult::RejectedRetryable));
       return false;
     }
+    const auto note_rejected_demand = [&]()
+    {
+      if (!kChunkDemandShadow())
+        return;
+      UChunkRenderDemandStore &demand = GetRenderDemandStore();
+      demand.BindIdentity(coord, CaptureStore.WorldEpoch(),
+                          ChunkIncarnationAt(world, coord));
+      const uint64_t attempt_id = DemandActiveAttemptId(demand, coord);
+      const auto prior = GreedyCache.find(coord);
+      demand.NoteInstallResult(coord, InstallResult::RejectedRetryable,
+                               prior != GreedyCache.end() ? prior->second.PublishRevs.geom_rev : 0ull,
+                               prior != GreedyCache.end() ? prior->second.PublishRevs.light_rev : 0ull,
+                               attempt_id);
+    };
+    const bool retain_lit_hold = ShouldRetainPriorLitOverUnlitCandidate(
+        had_lit_mesh, had_live_lit_gpu, true, prior_lit_age);
+    const bool stage_lit_hold = retain_lit_hold && defer_delivery;
+    if (stage_lit_hold)
+    {
+      bool inserted_hold = false;
+      try
+      {
+        inserted_hold = PriorLitHoldAge.try_emplace(coord, 0).second;
+        note_rejected_demand();
+      }
+      catch (const std::bad_alloc &)
+      {
+        if (inserted_hold)
+          PriorLitHoldAge.erase(coord);
+        *defer_delivery = true;
+        return false;
+      }
+    }
     // Free staging only — FreeChunk(coord) would drop the live lit mesh that
     // ProcessSnapshot used to overwrite in-place (opaque collapse 213543).
     if (GpuPipeline && gpu_result.slotIndex >= 0)
     {
       release_candidate();
     }
-    if (ShouldRetainPriorLitOverUnlitCandidate(had_lit_mesh, had_live_lit_gpu,
-                                               true, prior_lit_age))
+    if (retain_lit_hold)
     {
       NotePriorLitHold(coord);
     }
@@ -7641,23 +7673,8 @@ bool UChunkMeshCache::CommitGpuMeshResult(
     {
       mark_priority();
     }
-    if (kChunkDemandShadow())
-    {
-      UChunkRenderDemandStore &demand = GetRenderDemandStore();
-      demand.BindIdentity(coord, CaptureStore.WorldEpoch(),
-                          ChunkIncarnationAt(world, coord));
-      const uint64_t attempt_id = DemandActiveAttemptId(demand, coord);
-      const ChunkGreedyMesh *prior = nullptr;
-      const auto pit = GreedyCache.find(coord);
-      if (pit != GreedyCache.end())
-      {
-        prior = &pit->second;
-      }
-      demand.NoteInstallResult(coord, InstallResult::RejectedRetryable,
-                               prior ? prior->PublishRevs.geom_rev : 0ull,
-                               prior ? prior->PublishRevs.light_rev : 0ull,
-                               attempt_id);
-    }
+    if (!stage_lit_hold)
+      note_rejected_demand();
     note_terminal(JobTerminalReason::DarkMeshRejected,
                   static_cast<uint8_t>(InstallResult::RejectedRetryable));
     return false;

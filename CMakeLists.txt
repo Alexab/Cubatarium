@@ -2728,6 +2728,10 @@ if(NOT ANDROID AND NOT CUBATARIUM_GLES)
       COMMAND $<TARGET_FILE:decor_mesh_integration_test> --packed-expired-lit-driver)
   set_tests_properties(gpu_packed_expired_lit_reject_driver_test PROPERTIES
       LABELS "gpu;integration;streaming;memory" SKIP_RETURN_CODE 77 TIMEOUT 90)
+  add_test(NAME gpu_packed_live_lit_reject_driver_test
+      COMMAND $<TARGET_FILE:decor_mesh_integration_test> --packed-live-lit-driver)
+  set_tests_properties(gpu_packed_live_lit_reject_driver_test PROPERTIES
+      LABELS "gpu;integration;streaming;memory" SKIP_RETURN_CODE 77 TIMEOUT 90)
   add_test(NAME cross_light_bindings_gles_driver_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --cross-light-gles-driver)
   set_tests_properties(cross_light_bindings_gles_driver_test PROPERTIES
