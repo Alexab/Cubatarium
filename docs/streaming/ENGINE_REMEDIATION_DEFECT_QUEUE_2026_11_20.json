@@ -1032,6 +1032,10 @@
       "packed_kick": {
         "path": "S4_02_Q03_Q05_PACKED_KICK_STORAGE_2026_11_30.json",
         "sha256": "1ab47e0adf12763869276471907fdb3519f62cc4257013d1d8df0bab879d4c97"
+      },
+      "packed_sync_finish": {
+        "path": "S4_02_Q03_Q05_PACKED_SYNC_FINISH_2026_11_30.json",
+        "sha256": "24603ee3710ccbf9b7e89ac1ba3b9d929689ac09b2b9c538e1e657feb494a4c6"
       }
     },
     "current_package": "S4.02",
@@ -1059,6 +1063,10 @@
       "Initial item field consumer run has no RGB rows: its independent dark-world field sampling precondition failed. Original FAIL is retained; fix the authored local fixture before repeating.",
       "No native full route, visual or matched performance acceptance follows from these startup-only runs."
     ],
-    "next_action": "Continue S4.02 LIMIT-C1.Q03_Q05 synchronous Finish terminal cleanup: release the exact local readback ticket and tentative staging on false/ordinary allocation refusal; preserve async NotReady same-ticket retry and prior committed draw. Verify three range-allocation prefixes, final-fence timeout, malformed palette and all-eight-lease reuse on actual GL. Then range scratch and remaining packed/baked/GLES, concurrent/shared owner, C06 and E12 composition. Independent S5.04 FP authored projection fix proceeds with unchanged physical/RGB references. Preserve full original native, visual, backend, performance and memory matrix and final frozen-source S6 controls."
+    "next_action": "Continue S4.02 LIMIT-C1.Q03_Q05 actual asynchronous ordinary-range allocation refusal: retain the same pending packet, inline snapshot/catalog, result/GPU credits, staging key and PBO generation in both cache passes, then publish once on retry without recapture. Use three real range-allocation prefixes and old-draw/8-lease checks; source range upper73758 requested bytes is conditional and must join its retained owners. Keep histogram/mutable/GLES and shared/C06/E12 original terms open. Independent S5.04 finishes modern uniform-program observation, then the saved world-only legacy FP shader slice, preserving preview/UI semantics. Preserve full original S0-S6 native, visual, backend, performance and memory matrix and final frozen-source S6 controls.",
+    "next_independent_s5_04_slice": {
+      "path": "S5_04_LEGACY_FP_IMPLEMENTATION_SLICE_2026_11_30.json",
+      "sha256": "a660e045e31362f00fb765608ae4b053ba1d003e8cf1a83cdcde40b5e4d31fe6"
+    }
   }
 }

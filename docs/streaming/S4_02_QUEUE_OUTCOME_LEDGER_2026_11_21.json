@@ -1082,7 +1082,7 @@
     "remaining": "Separate synchronous Finish failure cleanup and remaining original packed/GLES/concurrent/shared/E11/E12 matrix."
   },
   "packed_finish_execution_slice_2026_11_30": {
-    "status": "CHECK",
+    "status": "SCOPED_ACTUAL_GL_PASS_S4_02_OPEN",
     "original_requirement": "LIMIT-C1.Q03_Q05 returned GPU result and transient/preparation storage ownership; existing public synchronous API",
     "source_scope": "RunComputePasses local ticket, ProcessSnapshot tentative staging, one authored real GL fixture; asynchronous polling behavior unchanged",
     "steps": [
@@ -1091,6 +1091,38 @@
       "Exercise final-fence timeout and actual malformed packed palette; distinguish terminal cleanup from async NotReady same-ticket retry.",
       "Run existing packed/light lifecycle regressions, canonical desktop Release and independent item native on a frozen common source."
     ],
-    "not_closed_by_this_slice": "Histogram/GLES/other workers/shared cardinality, E11/C06/E12 and whole process/matched native matrix retain existing requirements."
+    "not_closed_by_this_slice": "Histogram/GLES/other workers/shared cardinality, E11/C06/E12 and whole process/matched native matrix retain existing requirements.",
+    "acceptance_checkpoint": {
+      "path": "S4_02_Q03_Q05_PACKED_SYNC_FINISH_2026_11_30.json",
+      "sha256": "24603ee3710ccbf9b7e89ac1ba3b9d929689ac09b2b9c538e1e657feb494a4c6"
+    },
+    "actual_results": {
+      "range_refusal_prefixes": 3,
+      "range_additional_peak_bytes": 1920,
+      "range_and_palette_peak_bytes": 3968,
+      "final_fence_timeout": true,
+      "malformed_actual_palette": true,
+      "async_same_ticket_timeout_retry": true,
+      "all_eight_leases_reused": true,
+      "previous_draw_bytes_and_identity_preserved": true,
+      "related_release_tests": "13/13 PASS"
+    }
+  },
+  "async_range_execution_slice_2026_11_30": {
+    "status": "CHECK",
+    "original_requirement": "LIMIT-C1.Q03_Q05 allocation-refused returned packed GPU result and current successor ownership",
+    "source_gap": "Actual two cache TryFinish call sites preserve pending members before dequeue but ordinary range bad_alloc currently escapes. Synchronous cleanup is accepted separately.",
+    "planned_steps": [
+      "Represent ordinary range allocation refusal as retryable; clear partial range/count/flags and retain the existing ticket.",
+      "Both actual cache passes end the current drain quantum before dequeue, dirty/requeue, recapture or publication.",
+      "Drive real worker admission/credits, predecessor GPU publication and one replacement ticket per each of3 range prefixes. Confirm exact pending packet/snapshot/catalog/credit/staging/PBO identity, consumed fence, unchanged old draw, same ticket one publication on next drain, and8 leases reusable."
+    ],
+    "source_derived_unmeasured_full_range_upper": {
+      "maximum_ranges": 2048,
+      "win64_msvc_fresh_range_reallocation_peak_requested_bytes": 73758,
+      "retained_range_capacity_requested_bytes": 44247,
+      "optional_histogram_separate": true
+    },
+    "limits": "This is next-step preregistration, not acceptance. All original full physical/visual/backend/process requirements stay open."
   }
 }
