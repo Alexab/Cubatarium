@@ -2739,6 +2739,10 @@ if(NOT ANDROID AND NOT CUBATARIUM_GLES)
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-sync-finish-driver)
   set_tests_properties(gpu_packed_sync_finish_driver_test PROPERTIES
     LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
+  add_test(NAME gpu_packed_async_range_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-async-range-driver)
+  set_tests_properties(gpu_packed_async_range_driver_test PROPERTIES
+    LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
   add_test(NAME section_render_light_bindings_driver_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --light-binding-driver)
   set_tests_properties(section_render_light_bindings_driver_test PROPERTIES
@@ -3425,6 +3429,27 @@ if(TARGET CubatariumCompileConfig)
     LABELS "integration;streaming;regression" TIMEOUT 120)
   set_tests_properties(application_operation_storage_test PROPERTIES
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+  cubatarium_add_test(NAME legacy_fp_item_field_driver_test
+    SOURCES src/Test/LegacyFpItemFieldDriverTest.cpp
+    LIBRARIES CubatariumCompileConfig
+    WIN32_LIBRARIES dbghelp)
+  foreach(_legacy_fp_source_group IN LISTS CUBATARIUM_OBJECT_GROUPS)
+    if(_legacy_fp_source_group STREQUAL "src")
+      if(NOT CUBATARIUM_OBJECT_SOURCES_src STREQUAL "src/main.cpp")
+        message(FATAL_ERROR "legacy_fp_item_field_driver_test requires explicit handling of new root sources")
+      endif()
+    else()
+      target_sources(legacy_fp_item_field_driver_test PRIVATE
+        $<TARGET_OBJECTS:CubatariumObjects_${_legacy_fp_source_group}>)
+    endif()
+  endforeach()
+  add_test(NAME legacy_fp_item_field_driver_test
+    COMMAND $<TARGET_FILE:legacy_fp_item_field_driver_test>
+      "${CMAKE_SOURCE_DIR}"
+      "${CMAKE_CURRENT_BINARY_DIR}/s5-legacy-fp/driver.json")
+  set_tests_properties(legacy_fp_item_field_driver_test PROPERTIES
+    LABELS "gpu;integration;rendering;lighting"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 120)
   add_test(NAME column_light_reconciliation_test
     COMMAND $<TARGET_FILE:world_owned_storage_test> --column-light-reconciliation)
   set_tests_properties(column_light_reconciliation_test PROPERTIES
