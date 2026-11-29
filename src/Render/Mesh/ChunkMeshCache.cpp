@@ -7041,9 +7041,9 @@ MeshEnqueueResult UChunkMeshCache::TryScheduleCpuMesh(
 void UChunkMeshCache::ObserveAdmittedMeshSnapshotStorage() noexcept
 {
   constexpr unsigned max_samples = 8;
-  if (MeshTaskStorageSamples == max_samples || !MeshFocusFrameEpoch ||
-      MeshFocusFrameEpoch == LastMeshTaskStorageSampleFrame || !CaptureStore.Size() ||
-      !IsEnvironmentFlagEnabled("CUBATARIUM_WORLD_MEMORY_PHASES"))
+  static const bool enabled = IsEnvironmentFlagEnabledUncached("CUBATARIUM_WORLD_MEMORY_PHASES");
+  if (!enabled || MeshTaskStorageSamples == max_samples || !MeshFocusFrameEpoch ||
+      MeshFocusFrameEpoch == LastMeshTaskStorageSampleFrame || !CaptureStore.Size())
     return;
   try
   {
