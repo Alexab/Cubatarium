@@ -36,6 +36,7 @@ std::filesystem::path GetExecutableDirectory();
 
 class UWorld;
 class UApplication;
+class UDesktopPlatformWindow;
 class UTextureBaseStorage;
 class UTextureCubeStorage;
 class UCreatureTextureStorage;
@@ -54,7 +55,8 @@ class UCore : public IUGameContent
   friend struct CoreAfterWorldLoadedCallback;
   friend class UWorldLifecycleFacade;
   friend void RunTerrainSaveFailureProbe(UCore &core);
-  friend void RunSaveErrorUiProbe(UApplication &application, UCore &core);
+  friend void RunSaveErrorUiProbe(UApplication &application, UCore &core,
+                                  UDesktopPlatformWindow &desktop);
   friend class UResourcePackBootstrap;
 
 public:

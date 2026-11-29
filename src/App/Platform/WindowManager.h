@@ -26,6 +26,7 @@ class UGeometryEngine;
 class UViewEngine;
 class UInputManager;
 class UApplication;
+class UDesktopPlatformWindow;
 class UBlockInputController;
 class UFlightCaptureService;
 struct FlightCaptureGpuCheckpoint;
@@ -140,6 +141,8 @@ private: // Instances of core systems
 
   std::unique_ptr<UBlockInputController> BlockInput;
   friend struct WindowCaptureGpuStorageProbe;
+  friend void RunSaveErrorUiProbe(UApplication &application, UCore &core,
+                                  UDesktopPlatformWindow &desktop);
   void SetFlightCaptureMemoryProbe(PngAllocationObserver observer);
   FlightCaptureCpuStorage InspectFlightCaptureCpuStorage() const;
   bool QueueFlightCapture(const std::filesystem::path &path, uint32_t index,

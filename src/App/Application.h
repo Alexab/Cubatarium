@@ -46,6 +46,7 @@ class UTouchInputBridge;
 
 class UCore;
 class UWorld;
+class UDesktopPlatformWindow;
 class UGeometryEngine;
 class UViewEngine;
 class UTextRenderer;
@@ -98,7 +99,8 @@ public:
     out.BlockStorage(BlockDefinitions,"application");out.Core(Core.get());out.World(World.get());out.Geometry(Geometry.get());
     out.GuiIcon(IconSource.get());out.Preview(ContentPreviewRenderer.get());out.Viewmodel(FpViewmodelRenderer.get());out.ItemLab(ItemLabScreen);
   }
-  friend void RunSaveErrorUiProbe(UApplication &application, UCore &core);
+  friend void RunSaveErrorUiProbe(UApplication &application, UCore &core,
+                                  UDesktopPlatformWindow &desktop);
 
 public:
   UApplication(std::shared_ptr<UCore> core, std::shared_ptr<UWorld> world,

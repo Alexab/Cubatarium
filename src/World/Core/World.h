@@ -78,6 +78,7 @@ namespace cutum
 struct RuntimeOverlayFlushResult;
 class UCore;
 class UApplication;
+class UDesktopPlatformWindow;
 class UChunkRenderDemandStore;
 
 /// Draw readiness SoT (TD-ARCH-028). Telemetry unfinished/holes derive from
@@ -1707,7 +1708,8 @@ private:
   friend struct WorldKnownAirVersionCallback;
   friend struct WorldColumnMeshDirtyCallback;
   friend struct WorldPopulationInvalidationCallback;
-  friend void RunSaveErrorUiProbe(UApplication &application, UCore &core);
+  friend void RunSaveErrorUiProbe(UApplication &application, UCore &core,
+                                  UDesktopPlatformWindow &desktop);
   friend class UWorldStreaming;
   void ResetColumnHistoryWindows();
   friend class UWorldPersistence;

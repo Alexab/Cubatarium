@@ -2,6 +2,7 @@
 #include "Test/GuiContextStorageFixture.h"
 #include "App/Application.h"
 #include "App/Core.h"
+#include "App/Platform/DesktopPlatformWindow.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Gui/Widgets/GuiButton.h"
 #include "Gui/Widgets/GuiLabel.h"
@@ -14,13 +15,15 @@
 #include <filesystem>
 #include <fstream>
 #include <nlohmann/json.hpp>
+#include <system_error>
 #include <thread>
 
 namespace cutum
 {
 // Explicit native QA only. Preserve the running application's context and use
 // a fresh world plus a separate GUI context, with the real update/render/input.
-inline void RunSaveErrorUiProbe(UApplication &application, UCore &core)
+inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
+                                UDesktopPlatformWindow &desktop)
 {
   const char *output = std::getenv("CUBA_FLIGHT_QA_TERRAIN_SAVE");
   if (!output || !*output)
@@ -306,15 +309,82 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core)
     require(resumed.supported && !resumed.present && application.State == AppState::InGame,
             "native resume detaches and retires the menu and its application alias");
     report["main_menu_storage_resumed"] = MainMenuStorageJson(resumed);
-    application.State = AppState::InGame;
-    application.ShowFatalSaveFailure(
-        "The save disk is full. Your latest changes remain in memory. "
-        "Free disk space before saving again.");
+
+    // The previous save committed AIR. Leave a different value dirty for the
+    // autosave so a stale on-disk copy cannot satisfy the in-memory assertion.
+    world->BlockWorld.SetBlock(cell, 8);
+    world->ModifiedChunks.insert(floor);
+    const auto disk_full = std::make_error_code(std::errc::no_space_on_device);
+    unsigned fault_count = 0;
+    {
+      auto &window = desktop.WindowManager;
+      require(window.Application.get() == &application && window.Core.get() == &core &&
+                  !window.AutosaveRequested && !window.AutosaveInProgress,
+              "save UI fixture requires the idle flight window manager");
+      const auto previous_window_world = window.World;
+      const bool previous_autosave_enabled = window.AutosaveEnabled;
+      const auto previous_autosave_time = window.LastAutosaveTime;
+      const auto previous_edit_hot_until = window.EditHotUntil;
+      auto previous_observer = std::move(storage.ObserveLightCapture);
+      Restore restore_autosave{[&]()
+                                {
+                                  storage.ObserveLightCapture = std::move(previous_observer);
+                                  window.World = previous_window_world;
+                                  window.AutosaveEnabled = previous_autosave_enabled;
+                                  window.AutosaveRequested = false;
+                                  window.AutosaveInProgress = false;
+                                  window.LastAutosaveTime = previous_autosave_time;
+                                  window.EditHotUntil = previous_edit_hot_until;
+                                }};
+      window.World = world;
+      window.AutosaveEnabled = true;
+      window.EditHotUntil = {};
+      storage.ObserveLightCapture = [&](glm::ivec3 captured, const ColumnLightCaptureStats &)
+      {
+        require(captured == column, "autosave writes only the isolated terrain column");
+        ++fault_count;
+        throw std::system_error(disk_full, "injected disk-full during autosave terrain capture");
+      };
+
+      // Queue the same request as the elapsed autosave timer, then let the
+      // normal tick start, pump, and finish the cooperative save.
+      window.AutosaveRequested = true;
+      window.TickBudgetedAutosave();
+      require(window.AutosaveInProgress && !window.AutosaveRequested &&
+                  world->HasActiveCooperativeOperation(),
+              "window manager started the queued autosave");
+      const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(12);
+      while (window.AutosaveInProgress)
+      {
+        require(std::chrono::steady_clock::now() < deadline,
+                "disk-full autosave operation bound");
+        window.TickBudgetedAutosave();
+        std::this_thread::yield();
+      }
+      require(!window.AutosaveRequested && !world->HasActiveCooperativeOperation() &&
+                  fault_count == 1 && world->GetCooperativeSaveErrorCode() == disk_full,
+              "window manager completed autosave with the injected disk-full code");
+    }
     require(application.State == AppState::MainMenu &&
-                application.World == world && application.WorldSessionActive &&
+                application.World == world && core.WorldInstance == world &&
+                core.ActiveWorldFolder == root && application.WorldSessionActive &&
                 !application.QuitRequested && application.ProgressScreen &&
                 application.GuiContext->GetScreen() == application.ProgressScreen,
             "fatal autosave screen retains the world and leaves gameplay");
+    require(world->ModifiedChunks.count(floor) && world->BlockWorld.GetBlock(cell) == 8,
+            "fatal autosave retains the latest dirty terrain edit in memory");
+    UChunkStorageService disk_storage;
+    UBlockWorld disk_after_failure;
+    require(disk_storage.LoadTerrainColumn(column, disk_after_failure, root.string(),
+                                          *world->BlockRegistry, -17, -64) > 0 &&
+                disk_after_failure.GetBlock(cell) == BLOCK_AIR,
+            "cold reload after fatal autosave retains the committed predecessor");
+    for (const char *label : {"Retry save", "Back to menu"})
+    {
+      const auto *button = find_button(gui.GetScreen()->GetRoot(), label);
+      require(button && button->IsEnabled() && button->IsVisible(),
+              "fatal save menu exposes both recovery actions");
+    }
     require(application.WantsCaptureMouse(),
             "fatal save menu captures mouse input");
     capture("disk-full-menu-1280.png", 1280, 720);
@@ -324,8 +394,10 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core)
     report["gui_context_lifecycle"] = gui_context_fixture::RunLifecycle();
     report["fatal_save_menu"] = "PASS";
     report["fatal_save_scope"] =
-        "Direct application fatal-save handler; no disk-full injection or "
-        "WindowManager autosave scheduler acceptance";
+        "Queued WindowManager autosave with no_space_on_device injected during terrain capture";
+    report["fatal_autosave"] = {{"fault_count", fault_count},
+                                {"dirty_edit_retained", true},
+                                {"committed_predecessor_retained", true}};
     report["status"] = "PASS";
   }
   catch (const std::exception &error)
