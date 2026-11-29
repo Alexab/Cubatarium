@@ -61,6 +61,7 @@ public:
   void InspectGpuBuffers(TerrainGpuBufferCensus &out) const;
 
 private:
+  friend struct ItemFieldConsumerQaProbe;
   void FlushDrawQueue(UWorld &world, UGeometryEngine &engine,
                       const glm::mat4 &viewProj);
   void FinishCreatureFrame(UWorld &world, const glm::mat4 &viewProj,
