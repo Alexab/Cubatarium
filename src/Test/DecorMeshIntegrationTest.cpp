@@ -13399,7 +13399,7 @@ static void TestSurfaceMaterialReference(
     const cutum::UBlockDefinitionStorage *definitions, bool packed)
 {
   using namespace cutum;
-  constexpr int width = 32;
+  static constexpr int width = 32;
   constexpr std::array<uint8_t, 3> texel_rgb{192, 128, 64};
   constexpr std::array<uint8_t, 4> background{17, 31, 47, 255};
   const glm::ivec3 root(-8, -4, 3), origin = root * CHUNK_SIZE;
