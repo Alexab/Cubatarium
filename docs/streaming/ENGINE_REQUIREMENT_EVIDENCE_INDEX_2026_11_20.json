@@ -3885,6 +3885,13 @@
       "remaining": "Retain deterministic camera attribution and the original movement and stationary gates. Verify remaining mesh and dependency handoffs, pre-completion and baked/legacy failure paths, and the full platform, performance, visual and native matrix."
     },
     {
+      "id": "S4.02.LIMIT.Q03_Q05.MESH_COMPLETION_RESIZE_STORAGE",
+      "status": "SCOPED_RELEASE_MESH_COMPLETION_RESIZE",
+      "certificate": "S4_02_Q03_Q05_MESH_COMPLETION_RESIZE_STORAGE_2026_11_29.json",
+      "scope": "Shrinking a ready mesh ring from two slots to one requests 6,455 additional bytes, down from 12,558. All four preparation refusals preserve both FIFO owners and credits. The capacity victim supplies one exact retry and the newer completion remains available. All 17 Release checks pass.",
+      "remaining": "Join resize scratch to the retained ring and concurrent world owners. Bound cancellation and normal delivery preparation and complete E11/E12 and the original native matrix."
+    },
+    {
       "id": "S4.02.LIMIT.Q03_Q05.MESH_COMPLETION_DELIVERY_STORAGE",
       "status": "SCOPED_NATIVE_MESH_DELIVERY_AND_RING",
       "certificate": "S4_02_Q03_Q05_MESH_COMPLETION_DELIVERY_STORAGE_2026_11_29.json",

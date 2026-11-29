@@ -6,7 +6,7 @@
   "execution_contract": "ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
   "completed_packages": "S0.01..S0.05, S1.01..S1.05, S2.01..S2.06, S3.01..S3.06, S4.01; 23/42 packages complete; stage-wide final reconciliation still required",
   "execution_rules": [
-    "Выполнять только один пакет реализации одновременно, в указанном порядке. Подшаги внутри пакета последовательны.",
+    "Соблюдать порядок зависимых подшагов. Независимые подшаги выполнять параллельно в отдельных worktree с зафиксированной исходной ревизией, отдельными тестовыми данными и артефактами. После интеграции выполнить затронутые Release-проверки.",
     "Перед кодом записать в карточку пакета: недостающее требование, конкретный production путь, гипотезу, неизменные входы, критерий PASS/FAIL, ожидаемые файлы результата и timeout.",
     "Сначала сопоставить имеющиеся доказательства с подшагами. OPEN не означает переписать существующую реализацию.",
     "Одна репродукция и одна проверка исправления на гипотезу. Если проверка снова падает, сначала разобрать артефакты; третий прогон разрешён только с новой локализующей диагностикой либо новой явно записанной гипотезой.",
@@ -103,6 +103,7 @@
         "Проверить сохранённое подозрение terrain-arrival/fluid-map."
       ],
       "done": "У каждой принятой работы есть terminal outcome; отказ не теряет обязательство; актуальный преемник завершается.",
+      "latest_scoped_evidence": "S4_02_Q03_Q05_MESH_COMPLETION_RESIZE_STORAGE_2026_11_29.json",
       "status": "OPEN"
     },
     {
@@ -1432,7 +1433,13 @@
           "python_tests_passed": 48,
           "record": {
             "path": "build/s6-03-negative-controls/docs/streaming/S6_03_LIVE_CONTROL_PREFLIGHT_2026_11_29.json",
-            "sha256": "23020e1ee5f4e48c61ceb87456387fea506ca2ed95c0c3b4e25dd35489dc7e3f"
+            "sha256": "cb39f65d7100b665a1ebc0eaaac789653180e88c680b9bae0edb7d90cb146f06"
+          },
+          "latest_integration": {
+            "base_commit": "df2d7c2210fb7087f6c15f3f0ad76e73f1bcfe3c",
+            "merge_commit": "3255ee5e6703335388b74f58e7fffbbe0c9d3bee",
+            "frame_zero_receipt_commit": "1d1e8e0b0eb3a54bbaf17e3d1e1fc1b9203cd43c",
+            "verdict": "SCOPED_OFFLINE_PASS"
           },
           "current_native_controls": "UNTESTED"
         },
