@@ -15,6 +15,7 @@
 #include "Test/Native/PreviewGpuQa.h"
 #include "Test/Native/ItemPerformanceQa.h"
 #include "Test/Native/ItemPresentationQa.h"
+#include "Test/Native/ItemFieldConsumerQa.h"
 #include "Test/Native/ItemWorldVisualQa.h"
 #include "Test/Native/ItemsInventoryQa.h"
 #include "Test/Native/OwnershipQa.h"
@@ -3466,6 +3467,18 @@ void UApplication::UpdateNativeItemsQa(double dt)
       report["passed"] = report.value("passed", false) && before == after;
       std::ofstream output(path);
       output << report.dump(2) << '\n';
+    }
+  static bool itemFieldQaDone = false;
+  if (!itemFieldQaDone && State == AppState::InGame && World &&
+      World->GetControlledCreature() && CreaturePreviewRenderer)
+    if (const char *path = std::getenv("CUBA_ITEM_FIELD_CONSUMER_QA"); path && *path)
+    {
+      itemFieldQaDone = true;
+      RunItemFieldConsumerQa(path, *World, Core->GetItemDefinitionStorage(),
+                            *CreaturePreviewRenderer, ShaderManager,
+                            FpViewmodelRenderer.get(), [&] {
+                              return FpItemLight(*World, *World->GetControlledCreature());
+                            });
     }
   static bool itemLabQaDone = false;
   static bool itemLabPreviewGpuQaDone = false;

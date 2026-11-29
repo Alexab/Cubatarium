@@ -973,6 +973,7 @@ if(MSVC AND CMAKE_GENERATOR MATCHES "^Visual Studio")
     endif()
     if(WIN32)
         target_compile_definitions(CubatariumCompileConfig INTERFACE WIN32 GLEW_STATIC)
+        target_link_libraries(CubatariumCompileConfig INTERFACE ole32 uuid)
     endif()
     if(CUBATARIUM_ENABLE_TRACY)
         target_link_libraries(CubatariumCompileConfig INTERFACE TracyClient)
@@ -2726,6 +2727,10 @@ if(NOT ANDROID AND NOT CUBATARIUM_GLES)
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-legacy-face-storage-driver)
   set_tests_properties(gpu_legacy_face_storage_driver_test PROPERTIES
     LABELS "gpu;integration;memory" SKIP_RETURN_CODE 77 TIMEOUT 120)
+  add_test(NAME gpu_cache_fallback_delivery_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-cache-fallback-delivery-driver)
+  set_tests_properties(gpu_cache_fallback_delivery_driver_test PROPERTIES
+    LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
   add_test(NAME section_render_light_bindings_driver_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --light-binding-driver)
   set_tests_properties(section_render_light_bindings_driver_test PROPERTIES
@@ -3681,7 +3686,7 @@ endif()
 
 if(WIN32)
     target_compile_definitions(${PROJECT_NAME} PRIVATE "WIN32" GLEW_STATIC)
-    target_link_libraries(${PROJECT_NAME} PRIVATE dbghelp)
+    target_link_libraries(${PROJECT_NAME} PRIVATE dbghelp ole32 uuid)
 endif()
 
 if(UNIX AND NOT ANDROID)
