@@ -35,7 +35,7 @@ struct GpuGreedyEmitState
   GLuint CountersSsbo{0};
   GLuint VertSsbo{0};
   GLuint IndexSsbo{0};
-  GLuint PackedQuadSsbo{0};
+  bool BatchInputStoresReady{false};
 #endif
   bool InitAttempted{false};
 };

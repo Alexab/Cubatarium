@@ -1,0 +1,322 @@
+{
+  "schema": "s4.02.limit.q03-q05.desktop-gpu-greedy-batch-storage.v1",
+  "date": "2026-11-29",
+  "status": "PASS",
+  "package_status": "OPEN",
+  "completed_packages": 23,
+  "total_packages": 42,
+  "whole_runtime_memory_complete": false,
+  "source_base_sha": "1fc1ed900",
+  "source_commit": "913f0d576945210a4b9c4a9e7e2beca6c8ea300e",
+  "source_sha256": "af732f6562ac54526de7e28ee3aea42976313e88fc126ac259a7618043f1c169",
+  "executable_sha256": "2ad3d0cf9b6071e0ecdd096d15b550a183f291bd37edbd565362f374d5c5e852",
+  "world_source_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+  "build": {
+    "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/provenance.json",
+    "sha256": "6fa9cc48d05a4185e5bea19a2885be1aa3e71f8ea0166f916cd550cac611f8bc"
+  },
+  "scope": {
+    "owner": "Desktop GPU greedy nonpacked batch emission owns eight fixed GL stores. Four CPU uploads update existing storage. The packed route does not allocate the vertex and index stores used only by the readback route. The unused packed-quad store is retired.",
+    "handoff": "Temporary CPU palette index, occupancy, packed block and padded light arrays retire before the first dispatch. The block palette stays across dispatch and readback. GL store extents are logical sizes with the current context.",
+    "recovery": "Cold allocation refusal retires all attempted stores before dispatch. A refused warm upload publishes no output and the next attempt reuses storage. The fixture verifies caller program, generic binding and indexed range and retires all observed CPU output.",
+    "limits": "The host request peak is the measured six-rectangle fixture. Output assembly capacity across dense inputs, shader and driver internals, concurrent owners and physical GPU backing require further composition."
+  },
+  "fixed_store_bytes": {
+    "occupancy": 23328,
+    "mask": 16384,
+    "blocks": 8192,
+    "light": 8000,
+    "counters": 16,
+    "rectangles": 589824,
+    "vertices": 2621440,
+    "indices": 393216
+  },
+  "fixture": {
+    "objects": 8,
+    "logical_bytes": 3660400,
+    "upload_live": 57955,
+    "dispatch_live": 2048,
+    "cpu_peak": 295829,
+    "cpu_prefixes": 37,
+    "gpu_prefixes": 8,
+    "upload_prefixes": 4
+  },
+  "focused_tests": {
+    "checks": [
+      "gpu_material_visibility_driver_test",
+      "section_render_light_bindings_driver_test",
+      "gpu_geometry_light_lifecycle_driver_test",
+      "gpu_greedy_face_extract_test"
+    ],
+    "log": {
+      "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/targeted-ctest.log",
+      "sha256": "411f91a91483b31ae7c73af573d5e25f810b04d514a2b8671b2dee8b6ebcc8ff"
+    }
+  },
+  "selected_regressions": {
+    "cpu": {
+      "tests": [
+        "position_assignment_audit_test",
+        "mesh_reconcile_snapshot_test",
+        "light_cache_certificate_test",
+        "ready_data_admission_test",
+        "rider_carry_test",
+        "section_light_field_ownership_test",
+        "async_relight_lifecycle_test",
+        "async_relight_storage_test",
+        "async_relight_overflow_refusal_test",
+        "async_relight_pipeline_storage_test",
+        "async_relight_working_storage_test",
+        "async_relight_capture_domain_test",
+        "relight_compute_storage_test",
+        "mesh_worker_overflow_refusal_test",
+        "mesh_dirty_handoff_test",
+        "mesh_capture_policy_refusal_test",
+        "mesh_capture_allocation_refusal_test",
+        "mesh_capture_worker_handoff_test",
+        "mesh_worker_allocation_refusal_test",
+        "mesh_pre_credit_memory_test",
+        "published_light_refusal_test",
+        "published_light_cancel_refusal_test",
+        "published_light_notification_test",
+        "mesh_publication_notice_test",
+        "mesh_boundary_repair_notice_test",
+        "mesh_orphan_first_repair_test",
+        "mesh_enter_rejected_cpu_repair_test",
+        "mesh_soft_defer_hold_admission_test",
+        "mesh_cpu_lifecycle_handoff_test",
+        "stale_mesh_dirty_handoff_test",
+        "catalog_publication_roots_test",
+        "catalog_mesh_queue_owners_test",
+        "allocator_owner_source_test",
+        "allocator_owner_census_test",
+        "allocator_owner_graph_test",
+        "allocator_worker_threads_test",
+        "allocator_returned_controls_test",
+        "generation_producer_retirement_test",
+        "scheduler_control_refusal_test",
+        "resident_generation_progress_test",
+        "generation_buffer_ownership_test",
+        "movement_integration_test",
+        "completed_job_queue_test",
+        "fluid_chunk_io_test",
+        "normal_shutdown_test",
+        "column_flow_scheduler_test",
+        "capture_token_validation_test",
+        "decor_mesh_integration_test",
+        "relight_result_install_test",
+        "chunk_streamer_committed_column_test",
+        "negative_height_storage_test",
+        "chunk_mesh_revision_test",
+        "terrain_mesh_dirty_seam_test",
+        "locomotion_state_derive_test",
+        "creature_movement_diag_test",
+        "capture_worker_integration_test",
+        "capture_incremental_test",
+        "movement_chunk_boundary_test",
+        "chunk_lighting_propagation_test",
+        "mesh_schedule_retry_test",
+        "chunk_buffer_capture_test",
+        "worldgen_scatter_block_resolve_test",
+        "catalog_worker_retirement_test"
+      ],
+      "log": {
+        "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/cpu-ctest.log",
+        "sha256": "ded4e09761d9a794236cd853bbbb1811821d9680eae1a52f129f317aaabdcb8f"
+      }
+    },
+    "gl": {
+      "tests": [
+        "gpu_material_visibility_driver_test",
+        "section_render_light_bindings_driver_test",
+        "gpu_geometry_light_lifecycle_driver_test",
+        "gpu_packed_settings_handoff_driver_test",
+        "gpu_packed_publication_notice_driver_test",
+        "gpu_packed_boundary_notice_driver_test",
+        "gpu_packed_parked_repair_driver_test",
+        "gpu_packed_first_reject_driver_test",
+        "gpu_packed_stale_dark_reject_driver_test",
+        "gpu_packed_expired_lit_reject_driver_test",
+        "gpu_packed_live_lit_reject_driver_test",
+        "gpu_relight_snapshot_driver_test",
+        "gpu_relight_snapshot_gl33_driver_test"
+      ],
+      "log": {
+        "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/gl-ctest.log",
+        "sha256": "9aa81e02849fd41a04375edb76996fcd4b077d12735295f59b4bfde4cba5eee2"
+      }
+    }
+  },
+  "dedicated_test_receipts": {
+    "application_operation_storage_test": {
+      "receipt": {
+        "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/application_operation_storage_test-runtime.json",
+        "sha256": "0d631a39df1a6fdcc2474341987b319e101900440c941a0f1a3145b8705e0ffa"
+      },
+      "log": {
+        "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/application_operation_storage_test.log",
+        "sha256": "99f3b9401611c35cda60d31df4153ecabbf97245949b30d804abc3cb99bce416"
+      }
+    },
+    "async_io_storage_test": {
+      "receipt": {
+        "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/async_io_storage_test.json",
+        "sha256": "fc7caa96602bd253cf703b15fdbac01cabc40a2cb19c8f05e8c309e0f35a9707"
+      },
+      "log": {
+        "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/async_io_storage_test.log",
+        "sha256": "b3e53d3861b12bbf7d509ac6007bc845961376cc8d6dee14c8d7ba6d19c0c78c"
+      }
+    }
+  },
+  "decor_refusal_flags": {
+    "--sync-mesh-build-refusal": {
+      "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/sync-mesh-build-refusal.log",
+      "sha256": "e55ae55e661fbaa7e21400f96d361ac0754f3be022458c881c3746413ed70643"
+    },
+    "--sync-mesh-delivery-refusal": {
+      "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/sync-mesh-delivery-refusal.log",
+      "sha256": "4bd29314c2147d1a75f24b9fc9a6a1b72250c4814f880c49f7095429d6afb872"
+    },
+    "--cold-sync-mesh-admission-refusal": {
+      "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/cold-sync-mesh-admission-refusal.log",
+      "sha256": "1b47c89859b645c1b84fb671d81f833bd46732a7212bef162ec6e2c6cb92f7f4"
+    },
+    "--synchronous-baked-legacy-refusal": {
+      "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/synchronous-baked-legacy-refusal.log",
+      "sha256": "399800956d9f7118e0d34e3d3612361a6a1c09e9c2a96babd49a0ffdbb2a2d11"
+    }
+  },
+  "unique_release_checks": 83,
+  "catalog_worker_retirement_receipt": {
+    "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/catalog-worker-retirement.json",
+    "sha256": "ebbd17a7a41a6c827d40a6e5dc40412d206ed9757bd875dfab656672f7926aca"
+  },
+  "native": {
+    "world": "World_261",
+    "mode": "async meshing with desktop GPU greedy batches and packed output disabled",
+    "aggregate_smoke_status": "UNTESTED",
+    "components_not_passed": {
+      "visual": "UNTESTED",
+      "performance": "UNTESTED"
+    },
+    "scoped_checks": [
+      "runtime",
+      "build_provenance",
+      "startup",
+      "normal_shutdown",
+      "route",
+      "inspection",
+      "route_path"
+    ],
+    "displacement_chunks": 19,
+    "verified_captures": 24,
+    "diagnostic_relocations_after_start": 0,
+    "normal_shutdown": "PASS",
+    "process_id": 16072,
+    "positive_successful_emit_records_by_kind": {
+      "visual_holes_enter": 1,
+      "spike": 108,
+      "period": 21,
+      "blink": 2,
+      "near_focus_witness_resolved_before_fog": 12
+    },
+    "max_successful_emit_records_by_kind": {
+      "visual_holes_enter": 6214,
+      "spike": 6214,
+      "period": 6214,
+      "blink": 6214,
+      "near_focus_witness_resolved_before_fog": 5
+    },
+    "logical_greedy_store": {
+      "logical_bytes": 3660400,
+      "objects": 8
+    },
+    "phase_report": {
+      "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/retained-phases.json",
+      "sha256": "ffd9307812ef5e6bc993171b79cdd1d541e2734acbe0f358c6fee3c4a2c081f7"
+    },
+    "ambient_memory_logs": [
+      {
+        "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-100843.16072",
+        "sha256": "e4805f9322df3cfa76f9309c8e3f50389668c6436c2c716dfa95605c874aebf8"
+      },
+      {
+        "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-101031.16072",
+        "sha256": "2019052bc4413bf09130288a56831755316dabdb8d00797fd0772bf3c1859f3e"
+      },
+      {
+        "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-101041.16072",
+        "sha256": "ddc67389c7bf4c103300264af8fdf0b8b55ff63f0d1d957710335e047826b6d2"
+      },
+      {
+        "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-101112.16072",
+        "sha256": "29806aae84e18d7678a2850bbd4f96e2201c17f424d6083e118a685da3653545"
+      },
+      {
+        "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-101159.16072",
+        "sha256": "bc5c6e7bcece117c1c8c7012ce59fb78e79ad82a7a4fbca525812c34543147f0"
+      },
+      {
+        "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-101247.16072",
+        "sha256": "6a8b3384278ce99e8a4a3b8a2c3b9d42ad61872e211fac9a956f5dbd7d7a64a1"
+      },
+      {
+        "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-101341.16072",
+        "sha256": "fbf7ad7d4f7b8075c9a18b353e413437109095cef690318599f7406ae2514e7f"
+      },
+      {
+        "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/frontier/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-101500.16072",
+        "sha256": "8c6a53abd122b4d2e11de7fb0134403b4164385d0a4c504e597e7f446278a5c5"
+      }
+    ],
+    "perf": {
+      "path": "C:/Projects/Cubatarium/build/desktop-msvc/s4-gpu-greedy-batch-storage/frontier/logs/perf_20261129-100845_16072.jsonl",
+      "sha256": "9bec1776a107c54772f305eee22f38732cd194a9af71ea838459448dca3fb564"
+    },
+    "route": {
+      "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/frontier/route.json",
+      "sha256": "23c9e410c81c19d18eaf13fd22c871aa39bf572af5517050957c21f4d1bdf489"
+    },
+    "scoped_profile": {
+      "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/frontier/scoped-profile.json",
+      "sha256": "c8fed69c8fb59409694a9278eb4698e90fc3274a585c52b840e1e0682208e8dc"
+    },
+    "verdict": {
+      "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/frontier/smoke-verdict.json",
+      "sha256": "0e784e7807e5f68098f7029c9e4d8bf099dc39a46ed2cfd785f44d0325cd6440"
+    },
+    "flight": {
+      "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/frontier/flight_sim_report.json",
+      "sha256": "cf6b9fdcc26ae6d5b8a4327580810286b688b8e2686a8763261889b039f7bacb"
+    }
+  },
+  "native_negative_controls": {
+    "synchronous_default_backend": {
+      "receipt": {
+        "path": "build/desktop-msvc/s4-synchronous-greedy-storage/frontier/flight_sim_report.json",
+        "sha256": "818963ce753488c609f095cf6891d88686d373492e297596e28fb9ce2864f4f6"
+      },
+      "rejection": "native route lacks the complete greedy compute stores"
+    },
+    "default_packed_frontier": {
+      "receipt": {
+        "path": "build/desktop-msvc/s4-terrain-io-background-storage/frontier/flight_sim_report.json",
+        "sha256": "77be5ebb932899eb911db1a2b0bbb59e1d2576a63733e070b13617c0608d9955"
+      },
+      "rejection": "native route lacks the complete greedy compute stores"
+    },
+    "stores_without_completed_emission": {
+      "receipt": {
+        "path": "build/desktop-msvc/s4-gpu-greedy-batch-storage/control-no-emissions.jsonl",
+        "sha256": "6f0a4d9843797bd71a28f4bdb647c64f6993cb0e60d79888a2d53fbceeaa2847"
+      },
+      "rejection": "native route lacks successful opaque GPU batch emission"
+    }
+  },
+  "remaining": [
+    "Compose CPU readback and per-material batching capacity for dense inputs together with pending snapshots, retained results and previous CPU/GPU owners.",
+    "Measure the alternate mask readback and CPU fallback scratch, native baked and legacy routes, packed pipeline scratch and GLES backends.",
+    "Compose later generation and light solver stages, previous and current owners, both driver and whole-process E11/E12 and the full S0–S6 native, backend, visual and performance acceptance."
+  ]
+}

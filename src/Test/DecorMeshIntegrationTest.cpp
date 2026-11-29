@@ -19,6 +19,8 @@
 #endif
 #include "Render/Mesh/ChunkMeshCache.h"
 #include "Render/Mesh/FaceMaskComputeSource.h"
+#include "Render/Gl/ComputeBufferBindings.h"
+#include "Render/Engine/TerrainGpuBuffers.h"
 #include "Render/Mesh/GpuGreedyFaceExtract.h"
 #include "Render/Mesh/GpuGreedyMesher.h"
 #include "Render/Mesh/GpuGreedyOpaqueEmit.h"
@@ -1781,6 +1783,178 @@ static void TestMeshResultCaptureOwnership(
   }
 }
 
+#if defined(SECTION_LIGHT_BINDING_DRIVER)
+namespace
+{
+struct GpuBatchStorageCalls
+{
+  GpuBatchStorageCalls(size_t refuse_allocation = 0, size_t refuse_upload = 0)
+      : RefuseAllocation(refuse_allocation), RefuseUpload(refuse_upload)
+  {
+    Active = this;
+    __glewBufferData = Allocate;
+    __glewBufferSubData = Upload;
+    __glewDispatchCompute = Dispatch;
+  }
+  ~GpuBatchStorageCalls()
+  {
+    __glewBufferData = OriginalAllocate;
+    __glewBufferSubData = OriginalUpload;
+    __glewDispatchCompute = OriginalDispatch;
+    Active = nullptr;
+  }
+  size_t allocations{}, uploads{}, dispatches{}, last_upload_live{}, first_dispatch_live{};
+
+private:
+  const size_t RefuseAllocation, RefuseUpload;
+  PFNGLBUFFERDATAPROC OriginalAllocate = __glewBufferData;
+  PFNGLBUFFERSUBDATAPROC OriginalUpload = __glewBufferSubData;
+  PFNGLDISPATCHCOMPUTEPROC OriginalDispatch = __glewDispatchCompute;
+  static inline GpuBatchStorageCalls *Active{};
+
+  static void GLAPIENTRY Allocate(GLenum target, GLsizeiptr size, const void *source, GLenum usage)
+  {
+    auto &calls = *Active;
+    if (target == GL_SHADER_STORAGE_BUFFER && ++calls.allocations == calls.RefuseAllocation)
+      size = -1;
+    calls.OriginalAllocate(target, size, source, usage);
+  }
+  static void GLAPIENTRY Upload(GLenum target, GLintptr offset, GLsizeiptr size, const void *source)
+  {
+    auto &calls = *Active;
+    if (target == GL_SHADER_STORAGE_BUFFER)
+    {
+      calls.last_upload_live = observation::Snapshot().live;
+      if (++calls.uploads == calls.RefuseUpload)
+        size = -1;
+    }
+    calls.OriginalUpload(target, offset, size, source);
+  }
+  static void GLAPIENTRY Dispatch(GLuint x, GLuint y, GLuint z)
+  {
+    auto &calls = *Active;
+    if (calls.dispatches++ == 0)
+      calls.first_dispatch_live = observation::Snapshot().live;
+    calls.OriginalDispatch(x, y, z);
+  }
+};
+
+void TestGpuBatchStorage(const cutum::ChunkMeshSnapshot &snapshot,
+                         cutum::UBlockRegistry &registry, const cutum::BlockDefinitionCatalog *catalog)
+{
+  using namespace cutum;
+  const ComputeBufferBindings<5> restore;
+  GLint alignment{}, caller_program{};
+  glGetIntegerv(GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT, &alignment);
+  glGetIntegerv(GL_CURRENT_PROGRAM, &caller_program);
+  Expect(alignment > 0, "batch storage fixture queries caller binding alignment");
+  GLuint sentinel{};
+  glGenBuffers(1, &sentinel);
+  glBindBuffer(GL_SHADER_STORAGE_BUFFER, sentinel);
+  glBufferData(GL_SHADER_STORAGE_BUFFER, alignment * 2, nullptr, GL_STATIC_DRAW);
+  glBindBufferRange(GL_SHADER_STORAGE_BUFFER, 4, sentinel, alignment, alignment);
+  const auto bindings_preserved = [&] {
+    GLint actual{}, indexed{}, program{};
+    GLint64 offset{}, size{};
+    glGetIntegerv(GL_SHADER_STORAGE_BUFFER_BINDING, &actual);
+    glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+    glGetIntegeri_v(GL_SHADER_STORAGE_BUFFER_BINDING, 4, &indexed);
+    glGetInteger64i_v(GL_SHADER_STORAGE_BUFFER_START, 4, &offset);
+    glGetInteger64i_v(GL_SHADER_STORAGE_BUFFER_SIZE, 4, &size);
+    return GLuint(actual) == sentinel && GLuint(indexed) == sentinel &&
+        offset == alignment && size == alignment && program == caller_program &&
+        glGetError() == GL_NO_ERROR;
+  };
+  const auto collect = [](const GpuGreedyEmitState &state) {
+    TerrainGpuBufferCensus census;
+    InspectGpuOpaqueEmitBuffers(state, TerrainGpuBufferRole::GreedyCompute, census);
+    return census.Read();
+  };
+  GpuGreedyEmitState state;
+  std::vector<GreedyMeshBatch> batches;
+  const auto build = [&] {
+    return TryGpuOpaqueEmitToBatches(state, snapshot, registry, snapshot.coord, batches, catalog);
+  };
+  size_t num_allocations{};
+  {
+    GpuBatchStorageCalls calls;
+    Expect(build() && bindings_preserved() && calls.dispatches == 3 && calls.uploads == 4,
+           "cold batch emission publishes after four uploads and restores caller state");
+    num_allocations = calls.allocations;
+  }
+  const auto live = collect(state);
+  constexpr size_t expected_extent =
+      (kGpuFaceVisibilityVolume + CHUNK_VOLUME + (CHUNK_VOLUME + 1) / 2 +
+       (kGpuLightPadVolume + 3) / 4 + 4) * sizeof(uint32_t) +
+      kGpuRectsSsboBytes + kMaxGpuRects * (4 * 10 * sizeof(float) + 6 * sizeof(uint32_t));
+  Expect(num_allocations == 8 && live.total.objects == 8 &&
+             live.total.bytes == expected_extent && !live.failedQueries,
+         "all eight fixed logical GL stores exist after cold batch emission");
+  DestroyGpuOpaqueEmit(state);
+  Expect(!collect(state).references, "cold batch stores retire with their owner");
+  for (size_t prefix = 1; prefix <= num_allocations; ++prefix)
+  {
+    GpuBatchStorageCalls refused(prefix);
+    Expect(!build() && batches.empty() && !refused.dispatches &&
+               !collect(state).references && bindings_preserved(),
+           "every refused GL allocation rolls back before compute");
+  }
+  Expect(build() && bindings_preserved(), "batch state retries after buffer allocation refusal");
+  for (size_t upload = 1; upload <= 4; ++upload)
+  {
+    GpuBatchStorageCalls refused(0, upload);
+    Expect(!build() && batches.empty() && !refused.allocations && !refused.dispatches &&
+               collect(state).total.bytes == live.total.bytes && bindings_preserved(),
+           "refused uploads prevent stale draw data while retaining owned GL stores");
+  }
+  std::vector<GreedyMeshBatch>().swap(batches);
+  observation::Counts allocations;
+  size_t upload_live{}, dispatch_live{};
+  {
+    GpuBatchStorageCalls warm;
+    observation::Scope observe;
+    Expect(build() && warm.allocations == 0 && warm.uploads == 4 &&
+               warm.dispatches == 3 && bindings_preserved(),
+           "warm batch emission reuses its GL stores after upload refusal");
+    allocations = observation::Snapshot();
+    upload_live = warm.last_upload_live;
+    dispatch_live = warm.first_dispatch_live;
+    std::vector<GreedyMeshBatch>().swap(batches);
+    Expect(observation::Snapshot().live == 0, "batch CPU backing retires after output release");
+  }
+  const size_t palette_bytes = kGpuBlockTypePaletteCapacity * sizeof(BlockId);
+  Expect(upload_live > dispatch_live && dispatch_live == palette_bytes &&
+             allocations.live && allocations.peak > upload_live,
+         "only the CPU palette remains live when compute begins");
+  for (size_t prefix = 0; prefix < allocations.attempts; ++prefix)
+  {
+    bool caught = false;
+    {
+      observation::Scope refused(prefix);
+      try
+      {
+        (void)build();
+      }
+      catch (const std::bad_alloc &)
+      {
+        caught = true;
+      }
+      Expect(caught && batches.empty() && observation::Snapshot().live == 0 &&
+                 bindings_preserved(), "a refused CPU allocation leaves no partial batch or binding");
+    }
+  }
+  Expect(build() && bindings_preserved(), "batch emission recovers after CPU allocation refusal");
+  DestroyGpuOpaqueEmit(state);
+  glDeleteBuffers(1, &sentinel);
+  std::cout << "gpu_batch_storage objects=" << live.total.objects
+            << " logical_bytes=" << live.total.bytes << " upload_live=" << upload_live
+            << " dispatch_live=" << dispatch_live << " cpu_peak=" << allocations.peak
+            << " cpu_prefixes=" << allocations.attempts
+            << " gpu_prefixes=" << num_allocations << " upload_prefixes=4\n";
+}
+} // namespace
+#endif
+
 static void
 TestPhysicalGeometryCapture(cutum::UBlockRegistry &registry,
                             const cutum::UBlockDefinitionStorage *definitions,
@@ -1857,6 +2031,7 @@ TestPhysicalGeometryCapture(cutum::UBlockRegistry &registry,
 #if defined(SECTION_LIGHT_BINDING_DRIVER)
   if (use_gpu)
   {
+    TestGpuBatchStorage(changed, registry, catalog.get());
     UGpuGreedyMesher gpu;
     std::vector<GreedyMeshBatch> batches;
     Expect(gpu.TryExtractOpaqueToBatches(changed, registry, root, batches,
