@@ -2282,6 +2282,7 @@ struct GpuFallbackDeliveryReceipt
            result.ResultCredit.get() == credit && credit->Held() &&
            result.RetryAllowed.get() == retry && retry->load() &&
            result.coord == snapshot->coord && result.GpuExtractPending && result.batches.capacity() == 0 &&
+           result.ProvisionalLightPreview == snapshot->provisionalLightPreview &&
            Identity(result) == stamps && std::memcmp(bytes.data(), snapshot, bytes.size()) == 0;
   }
 
@@ -2362,12 +2363,13 @@ void TestGpuCacheFallbackDelivery(cutum::UBlockRegistry &registry,
   const GpuFallbackDeliveryReceipt first(*head), second(*tail);
   const auto revision = head->sourceRevision;
   const auto suffix_revision = tail->sourceRevision;
-  const bool provisional_light_preview = head->ProvisionalLightPreview;
+  const bool provisional_light_preview = first.snapshot->provisionalLightPreview;
   const auto pending_credits = UPipelineAdmission::Get().ResultPendingBytes();
   Expect(first.snapshot->coord == coord && second.snapshot->coord == suffix &&
              head->jobId != 0 && tail->jobId != 0 && head->jobId != tail->jobId &&
+             head->ProvisionalLightPreview == provisional_light_preview &&
              pending_credits > baseline_credits,
-         "both delivery identities and their credit bytes originate with the worker");
+         "the worker preserves delivery identities, result credits and the capture's preview flag");
 
   size_t extract_attempts{}, batch_attempts{};
   std::vector<GreedyMeshBatch> expected;
@@ -2403,6 +2405,10 @@ void TestGpuCacheFallbackDelivery(cutum::UBlockRegistry &registry,
     }
     Expect(BuildGreedyFaceBatches(quads, registry, coord, expected, first.catalog) && expected.size() == 2,
            "produce the geometry and material comparison for the eventual publication");
+    // ApplyMeshResult marks vertices from the capture's provisional-light state.
+    for (auto &batch : expected)
+      for (auto &vertex : batch.vertices)
+        vertex.lightPreview = provisional_light_preview ? 1.0f : 0.0f;
   }
 
   for (size_t prefix = 0; prefix < extract_attempts + batch_attempts; ++prefix)
@@ -2497,7 +2503,7 @@ void TestGpuCacheFallbackDelivery(cutum::UBlockRegistry &registry,
               << " indices=" << batch->indices.size() << '/' << batch->indices.capacity()
               << " reference_indices=" << reference.indices.size() << '/' << reference.indices.capacity()
               << " transparent=" << batch->Transparent << " cutout=" << batch->AlphaCutout
-              << " expected_flags=" << cutout << " worker_provisional_preview=" << provisional_light_preview
+              << " expected_flags=" << cutout << " capture_provisional_preview=" << provisional_light_preview
               << " material_matches=" << material_matches << " storage_matches=" << storage_matches
               << " indices_match=" << indices_match << " vertices_match=" << vertices_match << '\n';
     if (indices.first != batch->indices.end() && indices.second != reference.indices.end())
