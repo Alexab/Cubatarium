@@ -54,8 +54,16 @@ inline nlohmann::json RunAllocatorWorkerThreadProbe(AllocatorProbeRefusal refusa
         Observer(Bridge &b,size_t s,const void *p):bridge(b),slot(s),decoded(p){}
         void Inspect(const PopulationAllocatorView &view)override{
           AllocatorOwnerCensus census(128);const auto state=InspectPipelineCallingThreadAllocators(census,&view.scratch);
+          const auto backing = view.scratch.InspectWorkingStorage();
+          const auto &manager = view.world.GetChunkManager();
+          const bool storage_sample_valid = view.pipeline && view.output.GetOwnedAllocationBytes() > 0 &&
+              backing.resident_chunks == manager.GetResidentChunkCount() && backing.resident_chunks > 0 &&
+              backing.recycled_chunks == manager.GetFreeListSize() && backing.light_fields == state.resident_fields &&
+              backing.metadata_requested_bytes == manager.GetMetadataAllocationSnapshot().live_bytes &&
+              backing.metadata_requested_bytes > 0 && backing.field_requested_bytes >= backing.light_fields * sizeof(SectionLightField);
           census.Buffer(view.output);census.StbiOutput(decoded);
-          census.ExportInto(bridge.active[slot],*bridge.active_phase,slot+1,state.initialized && state.pipeline_present && state.resident_fields>0);
+          census.ExportInto(bridge.active[slot],*bridge.active_phase,slot+1,
+                            state.initialized && state.pipeline_present && state.resident_fields > 0 && storage_sample_valid);
           std::unique_lock lock(bridge.mutex);++bridge.active_ready;bridge.cv.notify_all();
           if(!bridge.cv.wait_for(lock,std::chrono::seconds(10),[&]{return bridge.release_active;}))std::abort();
           if(bridge.mode==2)throw UBufferBudgetExceeded{};

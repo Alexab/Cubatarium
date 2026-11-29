@@ -2,7 +2,7 @@
 
 import unittest
 
-from engine_streaming_memory_phases import verify_phase
+from engine_streaming_memory_phases import verify_generation_working_samples, verify_phase
 
 
 def phase():
@@ -139,6 +139,53 @@ class RetainedMemoryPhaseTest(unittest.TestCase):
                 row["generation_buffer_owners"][key] = value
                 with self.assertRaisesRegex(ValueError, "inconsistent generation buffer ownership"):
                     verify_phase(row, 17)
+
+
+class GenerationWorkingStorageTest(unittest.TestCase):
+    def sample(self):
+        return {
+            "schema": "generation-working-storage.v1",
+            "request_id": 30, "token": 31, "coord": [-2, 0, 3], "case": "ready_overlap",
+            "terrain": {"output_requested_bytes": 20, "live_budget_requested_bytes": 127,
+                        "ready_count": 2, "ready_capacity": 8, "ready_requested_bytes": 120,
+                        "ready_in_budget_requested_bytes": 80, "buffer_union_requested_bytes": 167},
+            "before_ready": {"output_requested_bytes": 21, "live_budget_requested_bytes": 86,
+                             "ready_count": 1, "ready_capacity": 8, "ready_requested_bytes": 65,
+                             "ready_in_budget_requested_bytes": 65, "buffer_union_requested_bytes": 86},
+            "scratch": {"resident_chunks": 2, "recycled_chunks": 1, "geometry_chunk_width": 100,
+                        "light_fields": 2, "metadata_requested_bytes": 200, "field_requested_bytes": 40,
+                        "cache_profile_supported": True, "density_cache_backing_bytes": 300,
+                        "coarse_cache_backing_bytes": 99},
+        }
+
+    def test_matches_terrain_scratch_to_disjoint_live_and_foreign_ready_backing(self):
+        result, = verify_generation_working_samples([self.sample()], {(30, 31, -2, 0, 3)})
+        self.assertTrue(result["committed_same_request"])
+        self.assertEqual(result["scratch_manager_requested_bytes"], 540)
+        self.assertEqual(result["named_worker_and_buffer_union_requested_bytes"], 707)
+
+    def test_previous_archive_or_different_request_token_cannot_attest_overlap(self):
+        cases = [([], set()), ([self.sample()], {(30, 32, -2, 0, 3)}),
+                 ([self.sample()], {(30, 31, 2, 0, 3)})]
+        for rows, commits in cases:
+            with self.subTest(rows=rows, commits=commits):
+                with self.assertRaisesRegex(ValueError, "no committed generation worker sample"):
+                    verify_generation_working_samples(rows, commits)
+
+    def test_duplicate_ready_charge_and_missing_working_output_are_rejected(self):
+        for key, counter, value in (("terrain", "buffer_union_requested_bytes", 247),
+                                    ("terrain", "live_budget_requested_bytes", 80),
+                                    ("before_ready", "output_requested_bytes", 0)):
+            with self.subTest(key=key, counter=counter):
+                row = self.sample()
+                row[key][counter] = value
+                with self.assertRaisesRegex(ValueError, "worker buffer partition is inconsistent"):
+                    verify_generation_working_samples([row], {(30, 31, -2, 0, 3)})
+
+    def test_one_worker_checkpoint_per_request(self):
+        row = self.sample()
+        with self.assertRaisesRegex(ValueError, "duplicate generation worker checkpoint"):
+            verify_generation_working_samples([row, row], {(30, 31, -2, 0, 3)})
 
 
 if __name__ == "__main__":

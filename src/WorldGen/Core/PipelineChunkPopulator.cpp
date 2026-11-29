@@ -751,7 +751,7 @@ UPipelineChunkPopulator::Populate(const ChunkPopulateRequest &request)
     timing.terrainMs = fill_ms;
   }
 
-  InspectPopulationAllocatorView({request,genWorld,scratch_budget,result.buffer});
+  InspectPopulationAllocatorView({request, genWorld, scratch_budget, result.buffer, pipeline});
   if (cancelled || (request.shouldCancel && request.shouldCancel()))
   {
     result.discarded = true;

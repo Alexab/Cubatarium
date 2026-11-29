@@ -5,11 +5,13 @@ struct ChunkPopulateRequest;
 class UBlockWorld;
 class UPopulationScratchBudget;
 class UChunkBuffer;
+class IUWorldGenPipeline;
 struct PopulationAllocatorView {
   const ChunkPopulateRequest &request;
   const UBlockWorld &world;
   const UPopulationScratchBudget &scratch;
   const UChunkBuffer &output;
+  const IUWorldGenPipeline *pipeline{};
 };
 class PopulationAllocatorObserver {
 public:

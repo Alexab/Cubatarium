@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 
 
 PHASES = {
@@ -14,6 +15,11 @@ PHASES = {
     "streaming_motion",
 }
 MARKER = b" [WorldMemoryPhase] "
+GENERATION_MARKER = b" [GenerationWorkingStorage] "
+GENERATION_COMMIT = re.compile(
+    rb" \[WorldColumnSource\] source=procedural outcome=committed "
+    rb"coord=\((-?\d+),0,(-?\d+)\) request_id=(\d+) demand_id=\d+ token=(\d+)\b"
+)
 
 
 def read_json(path):
@@ -71,6 +77,65 @@ def verify_generation_buffers(row, ready_backing, retained_total):
             natural(row, "named_with_generation_work_bytes") != retained_total + outside):
         raise ValueError("inconsistent generation buffer ownership or duplicate backing")
     return row
+
+
+def verify_worker_buffer_union(sample):
+    output = natural(sample, "output_requested_bytes")
+    live = natural(sample, "live_budget_requested_bytes")
+    ready = natural(sample, "ready_count")
+    all_ready_backing = natural(sample, "ready_requested_bytes")
+    same_budget = natural(sample, "ready_in_budget_requested_bytes")
+    union_bytes = natural(sample, "buffer_union_requested_bytes")
+    if (not output or ready > min(8, natural(sample, "ready_capacity")) or
+            (not ready and all_ready_backing) or same_budget > all_ready_backing or
+            output + same_budget > live or union_bytes != live + all_ready_backing - same_budget):
+        raise ValueError("generation worker buffer partition is inconsistent")
+    return union_bytes
+
+
+def verify_generation_working_storage(row, committed):
+    coord = row.get("coord")
+    token = natural(row, "token")
+    request = natural(row, "request_id")
+    if (row.get("schema") != "generation-working-storage.v1" or not isinstance(coord, list) or
+            len(coord) != 3 or any(type(axis) is not int for axis in coord) or coord[1] != 0 or
+            not token or not request):
+        raise ValueError("invalid generation working-storage identity")
+    terrain = row["terrain"]
+    buffer_union = verify_worker_buffer_union(terrain)
+    verify_worker_buffer_union(row["before_ready"])
+    expected_case = "ready_overlap" if terrain["ready_in_budget_requested_bytes"] else "single"
+    if row.get("case") != expected_case:
+        raise ValueError("generation worker overlap case differs from the owner snapshot")
+    scratch = row["scratch"]
+    resident = natural(scratch, "resident_chunks")
+    recycled = natural(scratch, "recycled_chunks")
+    chunk_width = natural(scratch, "geometry_chunk_width")
+    metadata = natural(scratch, "metadata_requested_bytes")
+    field_bytes = natural(scratch, "field_requested_bytes")
+    fields = natural(scratch, "light_fields")
+    if (not min(resident, chunk_width, metadata, field_bytes, fields) or
+            type(scratch.get("cache_profile_supported")) is not bool):
+        raise ValueError("generation scratch manager lacks owned backing")
+    for key in ("density_cache_backing_bytes", "coarse_cache_backing_bytes"):
+        natural(scratch, key)
+    manager_bytes = (resident + recycled) * chunk_width + metadata + field_bytes
+    return {
+        **row,
+        "committed_same_request": (request, token, *coord) in committed,
+        "scratch_manager_requested_bytes": manager_bytes,
+        "named_worker_and_buffer_union_requested_bytes": manager_bytes + buffer_union,
+    }
+
+
+def verify_generation_working_samples(rows, committed):
+    samples = [verify_generation_working_storage(row, committed) for row in rows]
+    keys = {(row["request_id"], row["token"], *row["coord"]) for row in samples}
+    if len(keys) != len(samples):
+        raise ValueError("duplicate generation worker checkpoint for one request")
+    if not any(row["case"] == "ready_overlap" and row["committed_same_request"] for row in samples):
+        raise ValueError("no committed generation worker sample overlapped ready backing")
+    return samples
 
 
 def verify_phase(row, pid, *, require_stock_mesh=False, require_generation_buffers=False):
@@ -132,7 +197,8 @@ def verify_phase(row, pid, *, require_stock_mesh=False, require_generation_buffe
     return sample
 
 
-def replay(run, provenance_path, *, require_stock_mesh=False, require_generation_buffers=False):
+def replay(run, provenance_path, *, require_stock_mesh=False, require_generation_buffers=False,
+           require_generation_work=False):
     route = read_json(run / "route.json")
     provenance = read_json(provenance_path)
     verdict = read_json(run / "smoke-verdict.json")
@@ -149,14 +215,22 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
     if pid == 0 or not logs:
         raise ValueError("phase log is not from the process that produced the native receipt")
     samples = []
+    worker_rows = []
+    committed = set()
     for info in logs:
         with info.open("rb") as stream:
-            samples.extend(
-                verify_phase(json.loads(line.split(MARKER, 1)[1]), pid,
-                             require_stock_mesh=require_stock_mesh,
-                             require_generation_buffers=require_generation_buffers)
-                for line in stream if MARKER in line
-            )
+            for line in stream:
+                if MARKER in line:
+                    samples.append(verify_phase(json.loads(line.split(MARKER, 1)[1]), pid,
+                                                require_stock_mesh=require_stock_mesh,
+                                                require_generation_buffers=require_generation_buffers))
+                if require_generation_work:
+                    if GENERATION_MARKER in line:
+                        worker_rows.append(json.loads(line.split(GENERATION_MARKER, 1)[1]))
+                    elif b"source=procedural outcome=committed" in line:
+                        if match := GENERATION_COMMIT.search(line):
+                            x, z, request, token = map(int, match.groups())
+                            committed.add((request, token, x, 0, z))
     if {sample["phase"] for sample in samples} != PHASES:
         raise ValueError("startup, active save and motion phases are required")
     keys = [(sample["world_epoch"], sample["phase"], sample["frame_epoch"]) for sample in samples]
@@ -170,7 +244,7 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
     if require_generation_buffers and not any(
             sample["generation_buffer_owners"]["scheduler_present"] for sample in samples):
         raise ValueError("generation scheduler was absent at every phase")
-    return {
+    result = {
         "schema": "engine-retained-streaming-memory.v1",
         "status": "PASS",
         "scope": "Named retained payload owners at sampled native phase checkpoints",
@@ -186,6 +260,9 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
         "samples": samples,
         "logs": [artifact(info) for info in logs],
     }
+    if require_generation_work:
+        result["generation_working_storage"] = verify_generation_working_samples(worker_rows, committed)
+    return result
 
 
 def main():
@@ -194,10 +271,12 @@ def main():
     parser.add_argument("provenance", type=Path)
     parser.add_argument("--require-stock-mesh", action="store_true")
     parser.add_argument("--require-generation-buffers", action="store_true")
+    parser.add_argument("--require-generation-work", action="store_true")
     arguments = parser.parse_args()
     try:
         result = replay(arguments.run, arguments.provenance, require_stock_mesh=arguments.require_stock_mesh,
-                        require_generation_buffers=arguments.require_generation_buffers)
+                        require_generation_buffers=arguments.require_generation_buffers,
+                        require_generation_work=arguments.require_generation_work)
     except (KeyError, TypeError, ValueError, OSError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result, indent=2))

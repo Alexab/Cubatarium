@@ -49,6 +49,18 @@ public:
   UPopulationScratchBudget(const UPopulationScratchBudget &)=delete;
   UPopulationScratchBudget &operator=(const UPopulationScratchBudget &)=delete;
   std::shared_ptr<UConcurrentAllocationCountingResource> GetFieldAllocationResource() const {return Fields;}
+  struct WorkingStorage
+  {
+    size_t resident_chunks{}, recycled_chunks{}, light_fields{};
+    size_t metadata_requested_bytes{}, field_requested_bytes{};
+  };
+  // The population thread owns the manager at this checkpoint. Free-list
+  // capacity is charged by the same resource as the manager's indexes.
+  WorkingStorage InspectWorkingStorage() const
+  {
+    return {Manager.GetResidentChunkCount(), Manager.GetFreeListSize(), Manager.GetSectionLightFieldCount(),
+            Metadata->GetSnapshot().live_bytes, Fields->GetSnapshot().live_bytes};
+  }
 private:
   friend class AllocatorOwnerCensus;
   friend struct PopulationMetadataReserveCallback;

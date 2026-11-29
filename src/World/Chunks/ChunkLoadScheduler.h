@@ -249,6 +249,7 @@ private:
       std::make_shared<std::atomic<size_t>>(0)};
   // Completed must outlive Pool (members destroy in reverse declaration order).
   UCompletedJobQueue<PendingResult> Completed;
+  std::atomic<unsigned> PopulationWorkingStorageWitnesses{0};
   UJobThreadPool Pool;
   MarkChunkDirtyFn MarkDirty;
   ColumnMeshDirtyFn ColumnMeshDirty;

@@ -9,11 +9,15 @@
 #include "World/Streaming/WorldColumnRequestId.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
 #include "WorldGen/Core/CatalogThreadReads.h"
+#include "WorldGen/Core/IUWorldGenPipeline.h"
+#include "WorldGen/Core/PopulationAllocatorObserver.h"
+#include "WorldGen/Core/PopulationScratchBudget.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdlib>
 #include <memory>
 #include <limits>
+#include <nlohmann/json.hpp>
 #include <string>
 #include <thread>
 
@@ -87,6 +91,101 @@ void LogProceduralRequest(const char *outcome, glm::ivec3 coord,
   }
   CubatariumLogInfo("WorldColumnSource", message);
 }
+
+struct PopulationBufferWorkingSample
+{
+  size_t output{}, live{}, ready{}, ready_capacity{}, ready_backing{}, ready_in_budget{};
+
+  nlohmann::json ToJson() const
+  {
+    return {{"output_requested_bytes", output}, {"live_budget_requested_bytes", live},
+            {"ready_count", ready}, {"ready_capacity", ready_capacity},
+            {"ready_requested_bytes", ready_backing}, {"ready_in_budget_requested_bytes", ready_in_budget},
+            {"buffer_union_requested_bytes", live + (ready_backing - ready_in_budget)}};
+  }
+};
+
+class GenerationWorkingStorageObserver final : public PopulationAllocatorObserver
+{
+public:
+  static constexpr unsigned Single = 1;
+  static constexpr unsigned ReadyOverlap = 2;
+
+  GenerationWorkingStorageObserver(const UChunkLoadScheduler &scheduler,
+                                   const UBufferAllocationBudget &budget)
+      : Scheduler(scheduler), Budget(budget) {}
+
+  std::optional<PopulationBufferWorkingSample> ReadBacking(const UChunkBuffer &output) const
+  {
+    if (!output.OwnsStorageIn(Budget))
+      return {};
+    const size_t bytes = output.GetOwnedAllocationBytes();
+    const auto ready = Scheduler.InspectReadyStorage();
+    if (!bytes || !ready.live_budget_backing || ready.backing.overflow || ready.ready_budget_backing.overflow)
+      return {};
+    const size_t live = *ready.live_budget_backing;
+    const size_t retained = ready.ready_budget_backing.requested;
+    if (retained > ready.backing.requested || retained > live || bytes > live - retained ||
+        live > SIZE_MAX - (ready.backing.requested - retained))
+      return {};
+    return PopulationBufferWorkingSample{bytes, live, ready.ready, ready.capacity,
+                                         ready.backing.requested, retained};
+  }
+
+  void Inspect(const PopulationAllocatorView &view) override
+  {
+    Terrain = ReadBacking(view.output);
+    Scratch = view.scratch.InspectWorkingStorage();
+    if (view.pipeline)
+    {
+      const auto cache = view.pipeline->InspectRetainedStorage(true);
+      CachesSupported = cache.supported && !cache.overflow;
+      DensityCache = cache.requests[static_cast<size_t>(PipelineStorageCell::DensityCache)];
+      CoarseCache = cache.requests[static_cast<size_t>(PipelineStorageCell::CoarseCache)];
+    }
+  }
+
+  void Report(const ChunkPopulateResult &result, uint64_t request_id,
+              std::atomic<unsigned> &witnesses) const
+  {
+    if (!Terrain || result.discarded || !result.token.sequence || !Scratch.resident_chunks ||
+        !Scratch.metadata_requested_bytes || !Scratch.field_requested_bytes)
+      return;
+    const auto before_ready = ReadBacking(result.buffer);
+    if (!before_ready)
+      return;
+    const unsigned bit = Terrain->ready_in_budget ? ReadyOverlap : Single;
+    if (witnesses.fetch_or(bit, std::memory_order_relaxed) & bit)
+      return;
+    try
+    {
+      const nlohmann::json entry{
+          {"schema", "generation-working-storage.v1"}, {"request_id", request_id},
+          {"token", result.token.sequence}, {"coord", {result.coord.x, result.coord.y, result.coord.z}},
+          {"case", bit == ReadyOverlap ? "ready_overlap" : "single"},
+          {"terrain", Terrain->ToJson()}, {"before_ready", before_ready->ToJson()},
+          {"scratch", {{"resident_chunks", Scratch.resident_chunks}, {"recycled_chunks", Scratch.recycled_chunks},
+              {"geometry_chunk_width", sizeof(UChunk)}, {"light_fields", Scratch.light_fields},
+              {"metadata_requested_bytes", Scratch.metadata_requested_bytes},
+              {"field_requested_bytes", Scratch.field_requested_bytes},
+              {"cache_profile_supported", CachesSupported},
+              {"density_cache_backing_bytes", DensityCache}, {"coarse_cache_backing_bytes", CoarseCache}}}};
+      CubatariumLogInfo("GenerationWorkingStorage", entry.dump());
+    }
+    catch (const std::bad_alloc &)
+    {
+      witnesses.fetch_and(~bit, std::memory_order_relaxed);
+    }
+  }
+
+private:
+  const UChunkLoadScheduler &Scheduler;
+  const UBufferAllocationBudget &Budget;
+  std::optional<PopulationBufferWorkingSample> Terrain;
+  UPopulationScratchBudget::WorkingStorage Scratch;
+  size_t DensityCache{}, CoarseCache{};
+  bool CachesSupported{};
+};
 
 } // namespace
 
@@ -553,7 +652,23 @@ bool UChunkLoadScheduler::ScheduleWorker(
           UBufferBudgetScope budget_scope({buffer_budget,std::allocate_shared<BufferBudgetJob>(
               USharedCountingAllocator<BufferBudgetJob>{control_memory})},
               {&control_memory,&worker_input.owner,BufferJobSourceProfile::Counted,true});
-          pending.result = Populator.Populate(populateRequest);
+          if (buffer_budget->TracksLiveRequests() &&
+              !(PopulationWorkingStorageWitnesses.load(std::memory_order_relaxed) &
+                GenerationWorkingStorageObserver::ReadyOverlap))
+          {
+            GenerationWorkingStorageObserver observer(*this, *buffer_budget);
+            {
+              PopulationAllocatorObserverScope observing(&observer);
+              pending.result = Populator.Populate(populateRequest);
+            }
+            if (pending.result.token.IsValidFor(populateRequest.chunkCoord, populateRequest.token.sequence) &&
+                pending.result.coord == populateRequest.chunkCoord && !populateRequest.shouldCancel())
+              observer.Report(pending.result, request_id, PopulationWorkingStorageWitnesses);
+          }
+          else
+          {
+            pending.result = Populator.Populate(populateRequest);
+          }
         } catch(const UBufferBudgetExceeded &) {
           pending.result.coord=populateRequest.chunkCoord;
           pending.result.token=populateRequest.token;
