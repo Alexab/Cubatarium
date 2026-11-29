@@ -13394,6 +13394,254 @@ static void TestMdiLightDrawTable()
   glDeleteVertexArrays(1, &vao);
 }
 
+static void TestSurfaceMaterialReference(
+    cutum::UBlockRegistry &registry,
+    const cutum::UBlockDefinitionStorage *definitions, bool packed)
+{
+  using namespace cutum;
+  constexpr int width = 32;
+  constexpr std::array<uint8_t, 3> texel_rgb{192, 128, 64};
+  constexpr std::array<uint8_t, 4> background{17, 31, 47, 255};
+  const glm::ivec3 root(-8, -4, 3), origin = root * CHUNK_SIZE;
+  const glm::ivec3 saved_floor_cell(-124, -61, 49);
+  const int strip_x = saved_floor_cell.x;
+  const float floor_y = float(saved_floor_cell.y) + .5f;
+  GLint previous_viewport[4]{}, previous_depth_func{};
+  GLboolean previous_depth_mask{};
+  const bool previous_depth_test = glIsEnabled(GL_DEPTH_TEST);
+  const bool previous_dither = glIsEnabled(GL_DITHER);
+  glGetIntegerv(GL_VIEWPORT, previous_viewport);
+  glGetIntegerv(GL_DEPTH_FUNC, &previous_depth_func);
+  glGetBooleanv(GL_DEPTH_WRITEMASK, &previous_depth_mask);
+
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  for (int x = 0; x < CHUNK_SIZE; ++x)
+    for (int z = 0; z < CHUNK_SIZE; ++z)
+      world.SetBlock({origin.x + x, saved_floor_cell.y, origin.z + z}, kStone);
+  RelightJobSpec spec;
+  spec.min_world_y = world.GetVerticalProfile().MinY;
+  spec.max_world_y = world.GetVerticalProfile().MaxY;
+  const auto result = UChunkRelightSnapshot::CaptureSections(world, spec, {root}).Compute(registry);
+  Expect(result.inputs_complete && result.chunks.size() == 1 &&
+             InstallComputedLight(world, result.chunks[0], true, true) &&
+             world.RecordLightCalculation(result, registry.GetDefinitionsCatalogSnapshot()) == 1,
+         "material reference installs the actual open-sky field certificate");
+  const auto field = world.CaptureRenderLightSnapshot(root);
+  Expect(field && field->Volume(), "material reference has a canonical padded field");
+  // An unobstructed AIR cell above the opaque plane has sky15/block0.
+  // This authored expectation is checked before the framebuffer is observed.
+  for (int z = 0; z < CHUNK_SIZE; ++z)
+    Expect(field->Volume()->cells[SectionLightVolume::Index(
+               strip_x - origin.x, saved_floor_cell.y + 1 - origin.y, z)] == 15,
+           "material reference independently requires sky15/block0 over its floor");
+  SectionRenderLightBindings owner;
+  Expect(owner.BeginWorld(57, field->GeometryInputs().world_geometry_identity),
+         "material reference initializes real field resources");
+  const auto binding = owner.Prepare(57, field->GeometryInputs(), *field);
+  Expect(binding && owner.IsResident(binding), "material reference binds the actual field");
+  ProbeCertifiedBinding(owner, binding);
+  const auto words = owner.PrepareDraw(binding);
+  Expect(words.has_value(), "material reference prepares its resident shader handle");
+
+  const std::string directory = std::string(CUBATARIUM_SOURCE_DIR) + "/shaders/";
+  UShaderProgram program;
+  Expect(program.CreateFromFiles(directory + (packed ? "vshader_packed_greedy.glsl"
+                                                    : "vshader_greedy.glsl"),
+                                 directory + "fshader_greedy.glsl"),
+         "material reference links the production vertex and fragment pair");
+  GLuint vao{}, source_buffer{}, texture{}, color{}, depth{}, fbo{};
+  glGenVertexArrays(1, &vao);
+  glBindVertexArray(vao);
+  glGenBuffers(1, &source_buffer);
+  if (packed)
+  {
+    const uint32_t quad[] = {
+        uint32_t(strip_x - origin.x) |
+            (uint32_t(saved_floor_cell.y - origin.y) << 5u) |
+            (16u << 15u) | (1u << 20u) | (4u << 25u),
+        0u}; // legacy sky/block are both deliberately zero
+    Expect((quad[1] & ((15u << 10u) | (15u << 14u))) == 0,
+           "packed material reference source has baked0");
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, source_buffer);
+    glBufferData(GL_SHADER_STORAGE_BUFFER, sizeof(quad), quad, GL_STATIC_DRAW);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, source_buffer);
+  }
+  else
+  {
+    const int corners[]{0, 1, 2, 0, 2, 3};
+    std::array<GreedyMeshVertex, 6> vertices{};
+    for (size_t n = 0; n < vertices.size(); ++n)
+    {
+      const int corner = corners[n];
+      auto &vertex = vertices[n];
+      vertex.px = float(strip_x) + (corner >= 2 ? .5f : -.5f);
+      vertex.py = floor_y;
+      vertex.pz = float(origin.z) + (corner == 1 || corner == 2 ? 15.5f : -.5f);
+      vertex.faceIndex = 4;
+      vertex.skyLight = vertex.blockLight = 0;
+      vertex.lightPreview = 1;
+    }
+    glBindBuffer(GL_ARRAY_BUFFER, source_buffer);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices.data(), GL_STATIC_DRAW);
+    const auto attrib = [](GLuint index, GLint size, size_t offset)
+    {
+      glVertexAttribPointer(index, size, GL_FLOAT, GL_FALSE, sizeof(GreedyMeshVertex),
+                            reinterpret_cast<void *>(offset));
+      glEnableVertexAttribArray(index);
+    };
+    attrib(0, 3, 0);
+    attrib(1, 1, offsetof(GreedyMeshVertex, faceIndex));
+    attrib(2, 2, offsetof(GreedyMeshVertex, u));
+    attrib(3, 1, offsetof(GreedyMeshVertex, skyLight));
+    attrib(4, 1, offsetof(GreedyMeshVertex, blockLight));
+    attrib(5, 1, offsetof(GreedyMeshVertex, wetness));
+    attrib(6, 1, offsetof(GreedyMeshVertex, lightPreview));
+  }
+  glGenTextures(1, &texture);
+  glActiveTexture(GL_TEXTURE0);
+  glBindTexture(GL_TEXTURE_2D, texture);
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 6, 2, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+  glGenTextures(1, &color);
+  glBindTexture(GL_TEXTURE_2D, color);
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+  glGenTextures(1, &depth);
+  glBindTexture(GL_TEXTURE_2D, depth);
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, width, 1, 0,
+               GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, nullptr);
+  glGenFramebuffers(1, &fbo);
+  glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+  glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, color, 0);
+  glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depth, 0);
+  Expect(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE,
+         "material reference color and depth framebuffer is complete");
+  glViewport(0, 0, width, 1);
+  glEnable(GL_DEPTH_TEST);
+  glDepthFunc(GL_LESS);
+  glDepthMask(GL_TRUE);
+  glDisable(GL_BLEND);
+  glDisable(GL_SCISSOR_TEST);
+  glDisable(GL_CULL_FACE);
+  glDisable(GL_DITHER);
+  program.Use();
+  glm::mat4 matrix(0.f);
+  matrix[2][0] = 2.f / CHUNK_SIZE;
+  matrix[0][1] = 2.f;
+  matrix[3][0] = -(float(origin.z) + 7.5f) * 2.f / CHUNK_SIZE;
+  matrix[3][1] = -float(strip_x) * 2.f;
+  matrix[3][3] = 1.f; // clip-z0 independently fixes covered window depth0.5
+  program.SetMat4("mvp_matrix", matrix);
+  if (packed)
+    program.SetIVec3("chunkOrigin", origin);
+  program.SetInt("texture0", 0);
+  program.SetInt("uSectionLightAtlas", 7);
+  program.SetInt("uSectionLightBindings", 8);
+  program.SetBool("uUseSurfaceSectionLight", true);
+  program.SetBool("uUseSurfaceSectionLightDrawTable", false);
+  program.SetInt("uGreedyShaderMode", 0);
+  program.SetFloat("uEnvLightDebugMode", 0);
+  program.SetFloat("uEnvMinAmbient", 0);
+  program.SetFloat("uEnvDayFactor", 1);
+  program.SetFloat("uEnvNightFactor", 0);
+  program.SetFloat("uEnvSkyLightScale", 1);
+  for (const char *uniform : {"uFogEnabled", "uAirFogEnabled", "uUnderwaterFogEnabled",
+                              "uEnvWetness", "uEnvPrecipIntensity", "uTextureVariation"})
+    program.SetFloat(uniform, 0);
+  program.SetFloat("uFluidAlpha", 1);
+  program.SetFloat("uLightPreviewOverride", 1);
+  program.SetFloat("uLightPreviewFade", 1);
+  const auto incarnation = owner.ShaderIncarnation();
+  glUniform2uiv(program.GetUniformLocation("uSectionLightTableIncarnation"), 1, incarnation.data());
+
+  // The face4 atlas convention maps the two samples per voxel to row0/row1.
+  // Thus the authored mixed texture yields alpha0/255 at even/odd pixels.
+  const auto compare_draw = [&](bool cutout, int pattern, bool wrong_alpha, bool stale)
+  {
+    std::array<uint8_t, 6 * 2 * 4> texels{};
+    for (int row = 0; row < 2; ++row)
+      for (int face = 0; face < 6; ++face)
+      {
+        const size_t index = size_t(row * 6 + face) * 4;
+        std::copy(texel_rgb.begin(), texel_rgb.end(), texels.begin() + index);
+        texels[index + 3] = pattern == 0 ? 0 : pattern == 1 ? 255 : row * 255;
+      }
+    Expect(owner.Bind(7, 8), "material reference binds its actual field and table");
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 6, 2, GL_RGBA, GL_UNSIGNED_BYTE, texels.data());
+    const bool alpha_policy = wrong_alpha ? !cutout : cutout;
+    program.SetInt("uAlphaCutout", ShouldUseGreedyAlphaCutout(false, false, alpha_policy) ? 1 : 0);
+    auto handle = *words;
+    if (stale)
+      handle[1] ^= 1u;
+    glUniform4uiv(program.GetUniformLocation("uSurfaceSectionLightHandle"), 1, handle.data());
+    const float clear_color[]{background[0] / 255.f, background[1] / 255.f,
+                              background[2] / 255.f, background[3] / 255.f};
+    const float clear_depth = 1;
+    glClearBufferfv(GL_COLOR, 0, clear_color);
+    glClearBufferfv(GL_DEPTH, 0, &clear_depth);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+    std::array<uint8_t, width * 4> pixels{};
+    std::array<float, width> depths{};
+    glReadPixels(0, 0, width, 1, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+    glReadPixels(0, 0, width, 1, GL_DEPTH_COMPONENT, GL_FLOAT, depths.data());
+    size_t mismatches = 0;
+    for (int x = 0; x < width; ++x)
+    {
+      const uint8_t alpha = pattern == 0 ? 0 : pattern == 1 ? 255 : (x % 2) * 255;
+      const bool discarded = cutout && alpha == 0;
+      const std::array<uint8_t, 4> expected = discarded
+          ? background : std::array<uint8_t, 4>{texel_rgb[0], texel_rgb[1], texel_rgb[2], alpha};
+      const std::array<uint8_t, 4> actual{pixels[x * 4], pixels[x * 4 + 1],
+                                         pixels[x * 4 + 2], pixels[x * 4 + 3]};
+      const bool depth_matches = discarded ? depths[x] == 1.f
+          : std::abs(depths[x] - .5f) <= 1.f / float((1u << 24u) - 1u);
+      mismatches += actual != expected || !depth_matches;
+    }
+    Expect(glGetError() == GL_NO_ERROR, "material reference draw/readback has no GL errors");
+    return mismatches;
+  };
+  for (const bool cutout : {false, true})
+  {
+    for (int pattern = 0; pattern < 3; ++pattern)
+      Expect(compare_draw(cutout, pattern, false, false) == 0,
+             "normal physical material RGB, alpha mask and depth match the authored reference");
+    Expect(compare_draw(cutout, 1, false, true) == width,
+           "stale field handle is detected without changing the reference");
+    Expect(compare_draw(cutout, 1, false, false) == 0,
+           "restored field handle restores the original normal-color result");
+    Expect(compare_draw(cutout, 2, true, false) == width / 2,
+           "wrong material alpha policy is detected in the mixed pixel mask");
+    Expect(compare_draw(cutout, 2, false, false) == 0,
+           "restored alpha policy restores the exact mixed mask and depth");
+    std::cout << "surface_material_reference source=" << (packed ? "packed" : "cpu")
+              << " material=" << (cutout ? "cutout" : "opaque")
+              << " floor_cell=-124,-61,49 baked_sky=0 baked_block=0 canonical_sky=15"
+              << " canonical_block=0 gpu_field_cells=8000 pixels=160 mixed_mask=0101"
+              << " stale_mismatches=32 alpha_mismatches=16 depth_bits=24 PASS\n";
+  }
+  program.Unuse();
+  glBindVertexArray(0);
+  glBindFramebuffer(GL_FRAMEBUFFER, 0);
+  glDeleteBuffers(1, &source_buffer);
+  glDeleteVertexArrays(1, &vao);
+  glDeleteFramebuffers(1, &fbo);
+  glDeleteTextures(1, &depth);
+  glDeleteTextures(1, &color);
+  glDeleteTextures(1, &texture);
+  glDepthFunc(previous_depth_func);
+  glDepthMask(previous_depth_mask);
+  if (!previous_depth_test)
+    glDisable(GL_DEPTH_TEST);
+  if (previous_dither)
+    glEnable(GL_DITHER);
+  glViewport(previous_viewport[0], previous_viewport[1], previous_viewport[2], previous_viewport[3]);
+  Expect(glGetError() == GL_NO_ERROR, "material reference releases its GL objects");
+}
+
 static void
 TestSurfacePhysicalField(cutum::UBlockRegistry &registry,
                          const cutum::UBlockDefinitionStorage *definitions,
@@ -13718,6 +13966,8 @@ TestSurfacePhysicalField(cutum::UBlockRegistry &registry,
   glDeleteFramebuffers(1, &fbo);
   glDeleteTextures(1, &color);
   glDeleteTextures(1, &texture);
+  if (!gles && !distant && !mdi)
+    TestSurfaceMaterialReference(registry, definitions, packed);
 }
 
 static void
