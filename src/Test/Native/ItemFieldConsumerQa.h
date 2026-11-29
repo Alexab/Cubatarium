@@ -444,7 +444,12 @@ inline void RunItemFieldConsumerQa(const std::filesystem::path &path, UWorld &wo
     UItemQaTarget target(512, 512);
     report["passed"] = true;
     UBlockWorld dark_world;
+    const auto dark_definitions = world.GetBlockRegistry().GetDefinitionsShared();
+    Require(dark_definitions && dark_definitions->GetCatalogSnapshot() == world.GetBlockRegistry().GetDefinitionsCatalogSnapshot(),
+            "authored carrier solver and sampling share the same definition catalog");
+    dark_world.SetFluidDefinitions(dark_definitions.get());
     dark_world.SetVerticalProfile(world.GetBlockWorld().GetVerticalProfile());
+    dark_world.SetLightingConfigurationIdentity(world.GetBlockWorld().GetLightingConfigurationIdentity());
     dark_world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
     const auto stone = world.GetBlockRegistry().GetIdByTypeName("stone");
     Require(stone != BLOCK_AIR && world.GetBlockRegistry().GetDefinitionsCatalogSnapshot()->ById.at(stone).Lighting.Emission == 0,
@@ -461,13 +466,16 @@ inline void RunItemFieldConsumerQa(const std::filesystem::path &path, UWorld &wo
                 dark_world.RecordLightCalculation(dark_result, world.GetBlockRegistry().GetDefinitionsCatalogSnapshot()) == 1,
             "separate authored carrier scene computes and certifies its real field");
     const auto dark_sample = dark_world.SampleSceneLight({4,4,4});
-    Require(dark_sample.state == SceneLightState::Computed && dark_sample.packed && *dark_sample.packed == 0,
-            "authored roof independently requires computed sky0/block0 before drawing");
+    const auto computed_dark_packed = dark_result.chunks[0].padded_light->cells[SectionLightVolume::Index(4,4,4)];
     const float dark_intensity = std::pow(.096f, 2.2f);
     report["nontrivial_carrier_reference"] = {{"sample", Sample(dark_sample)}, {"cell", {4,4,4}},
+        {"computed_packed", computed_dark_packed}, {"expected_packed", 0},
+        {"same_solver_sampling_catalog", dark_definitions->GetCatalogSnapshot() == dark_result.input_catalog},
         {"roof", "x,z=-16..31 inclusive;y15;no emitter;every indirect route exceeds15 cells"},
         {"expected_intensity", dark_intensity}, {"formula", "pow(0.12*(0.42+0.38),2.2)"},
         {"scope", "Actual separate authored field supplied to the carrier queue contract; not live actor sample selection or a native cave-world pose"}};
+    Require(computed_dark_packed == 0 && dark_sample.state == SceneLightState::Computed && dark_sample.packed && *dark_sample.packed == 0,
+            "authored roof independently requires computed sky0/block0 before drawing");
     const auto body = glm::translate(glm::mat4(1), loose_position);
     const auto vp = glm::translate(glm::mat4(1), -loose_position);
     for (const std::string route : {"loose", "carrier_held", "worn"})
