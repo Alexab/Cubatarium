@@ -1056,5 +1056,20 @@
       }
     },
     "next_action": "Continue S4.02 LIMIT-C1.Q03_Q05 packed Kick CPU preparation before readback lease acquisition, actual cold/warm refusal recovery and full-ring no-allocation control; then separate synchronous Finish cleanup and remaining packed/baked/GLES, concurrent/shared owner, C06 and E12 composition. In parallel finish independent S5.04 item consumers without weakening physical/RGB references. Preserve the full original native, visual, backend, performance and memory matrix and final frozen-source S6 controls."
+  },
+  "save_recovery_owner_delta_2026_11_30": {
+    "record": {
+      "path": "S4_02_SAVE_RECOVERY_OWNER_DELTA_2026_11_30.json",
+      "sha256": "ffad468a5e4db33f59a2408f2846f3a76bc2c52f1b959c9a3591bc2eeaefc6f6"
+    },
+    "status": "SCOPED_OWNER_DELTA_S4_02_OPEN",
+    "composition": "Count new fields in their enclosing allocations; one transaction maximum per runner. Cleanup resets copy cursor before validation traversal, then remove_all uses separately nested iterator ownership. Bound applies to supplied path/depth domains, not historical disk residues.",
+    "remaining": [
+      "Current native joined samples for active copy and cleanup W and D, simultaneous transient path expansion and error formatting at canonical, equivalent, relative, rename, rollback and locator calls. C05 source arithmetic admits supplied domains. C06 still needs their actual caller join and completeness for the participating apps and worlds.",
+      "Cooperative path backing and retained histories at inactive/failure boundaries and the expanded WorldList capacity driven by locator keys. The runner and GUI snapshots do not observe these separate allocations.",
+      "Locator read parser/DOM backing and conversion scratch depend on actual input file bytes, nesting and extra keys, including malformed or externally supplied files. The writer's known three-field document is not a proof for the read path. Locator write DOM/dump and stage ownership/metadata parse and verification scratch need their new overlap with live paths and save storage.",
+      "Optional chooser button construction or refusal peak. The scoped CPU probe verifies the resulting subtree's live allocation sum and actual callback retirement. Its ordinary empty-screen refusal controls do not exercise every insertion refusal of the optional button.",
+      "Cold chooser COM object state, CoTaskMem shell path, apartment/loader and Win32 file/copy/directory resources, CRT stream backing and first-use history, native stack commitment, logger/error/runtime and process peaks. S4.06 supplied the chooser result at the OS boundary. Its filesystem controls and retained CPU/GUI snapshots do not measure these peaks."
+    ]
   }
 }

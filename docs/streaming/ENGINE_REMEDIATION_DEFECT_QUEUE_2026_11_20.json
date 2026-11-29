@@ -1001,7 +1001,8 @@
       "whole_smoke_status": "UNTESTED"
     },
     "policy": "Independent file ownership; one coordinated Release build/native window. Preserve all original S0-S6 criteria and original failed evidence; do not rerun the audit.",
-    "remaining_scope": "S4.02, S4.06, S5.04-S5.07, S6 and stage-wide final reconciliation remain OPEN."
+    "remaining_scope": "S4.02, S4.06, S5.04-S5.07, S6 and stage-wide final reconciliation remain OPEN.",
+    "superseded_by": "coordinated_acceptance_2026_11_30"
   },
   "coordinated_acceptance_2026_11_30": {
     "date": "2026-11-30",
