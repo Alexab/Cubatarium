@@ -4,7 +4,7 @@
   "checkpoint": "de907fce1",
   "current_package": "S4.02",
   "execution_contract": "ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
-  "completed_packages": "S0.01..S0.05, S1.01..S1.05, S2.01..S2.06, S3.01..S3.06, S4.01, S5.01; 24/42 packages complete; stage-wide final reconciliation still required",
+  "completed_packages": "S0.01..S0.05, S1.01..S1.05, S2.01..S2.06, S3.01..S3.06, S4.01, S4.03, S5.01, S5.02; 26/42 packages complete; stage-wide final reconciliation still required",
   "execution_rules": [
     "Соблюдать порядок зависимых подшагов. Независимые подшаги выполнять параллельно в отдельных worktree с зафиксированной исходной ревизией, отдельными тестовыми данными и артефактами. После интеграции выполнить затронутые Release-проверки.",
     "Перед кодом записать в карточку пакета: недостающее требование, конкретный production путь, гипотезу, неизменные входы, критерий PASS/FAIL, ожидаемые файлы результата и timeout.",
@@ -113,7 +113,12 @@
         "Проверить раздельное завершение geometry и field в обоих порядках.",
         "Проверить stale predecessor/successor и атомарный cutover."
       ],
-      "done": "Рендер видит совместимую пару; прежняя публикация живёт до готовности новой."
+      "done": "Рендер видит совместимую пару; прежняя публикация живёт до готовности новой.",
+      "status": "COMPLETE",
+      "acceptance_checkpoint": {
+        "path": "docs/streaming/S4_03_ATOMIC_PUBLICATION_ACCEPTANCE_2026_11_29.json",
+        "sha256": "5b47b42ca4e239667abc9061c71c9b4b239790e9b76c1afa5ee16c2816000353"
+      }
     },
     {
       "package": "S4.04",
@@ -183,7 +188,12 @@
         "Проверить atlas/page/binding limits и memory cap устройства.",
         "Проверить generation/ABA, fence retirement и reuse после eviction."
       ],
-      "done": "Старый draw не читает переиспользованный слот, память ограничена заданным cap."
+      "done": "Старый draw не читает переиспользованный слот, память ограничена заданным cap.",
+      "status": "COMPLETE",
+      "acceptance_checkpoint": {
+        "path": "docs/streaming/S5_02_ATLAS_BINDING_COMPLETION_2026_11_29.json",
+        "sha256": "71029b9fcb2022058e286e87cf23db920822fc6342d221e16288e3ff5ccae02c"
+      }
     },
     {
       "package": "S5.03",
@@ -1530,7 +1540,7 @@
             "verdict": "SCOPED_NATIVE_ZERO_BLOCKLIGHT_PASS"
           }
         },
-        "remaining": "Exactly two post-merge native series on matching common source: hidden-face baseline/omission/restored with outer timeout240; blocklight baseline/zero/restored with fly360. Four accepted offline controls need no new native run.",
+        "remaining": "Common b236 controls complete and integrated. Preserve all six accepted controls; refresh on the final frozen producer/consumer source after S4/S5 changes. The b236 certificate does not claim the later callback source.",
         "integration": {
           "record": {
             "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -1541,6 +1551,10 @@
           "completed_work_packages": 23,
           "total_work_packages": 42,
           "full_S0_S6_complete": false
+        },
+        "common_release_b236": {
+          "path": "docs/streaming/S6_03_COMMON_RELEASE_NATIVE_2026_11_29.json",
+          "sha256": "af1b5a5876a787f513492ae1559f6b55965dc90166352e7dc62fc6a3ab30dee5"
         }
       }
     },
@@ -1614,7 +1628,7 @@
       "done": "Полный исходный объём доказан; обязательных FAIL/UNTESTED нет. Иначе цель остаётся незавершённой с точным списком зависимостей."
     }
   ],
-  "progress_checkpoint": "S5.01 COMPLETE under the original field identity, revision and target-owned padded output criteria, including AIR and zero. Six current CPU Release tests and retained negative controls pass. S4.02 remains current; S5.02..07, S4/S5/S6 and full S0..S6 acceptance remain OPEN.24/42 work packages complete.",
+  "progress_checkpoint": "S4.03 and S5.02 COMPLETE under their original atomic publication and atlas/binding device/lifecycle criteria. Current two GL groups and full native terrain20 cases pass;26/42 work packages complete. S4.02 remains current; later S4/S5/S6 and final stage/matrix acceptance remain OPEN.",
   "next_action": "S4.02 Q01.L3 и LIMIT-C1.Q02. Готовый синхронный меш сохраняет исходный буфер при повторном отказе и публикуется штатным тиком после восстановления. Передача CPU- и packed-мешей из GeometryAwaitingLight сохраняет исходный результат после четырёх отказов. В управляемом полёте устранён перенос камеры опорой на существо, а ходьба сохраняет его. Принятая задача синхронного CPU-меша сохраняется до готовности результата при отказе выделения памяти. Первичный запрос физического синхронного меша удерживается при отказе до появления записи Dirty. Синхронные baked и legacy сохраняют предыдущую геометрию до полной замены. Служебное уведомление повторяется отдельно после публикации. Переход между baked и физическим захватом сохраняет работу при отказе памяти в обоих направлениях. Устаревшая световая привязка сохраняет заявку при отказе проверки или постановки пересборки. Измерен дополнительный пик выделений при смене политики в четырёх контролируемых сценариях. Отмена светового обновления с сохранением работы и оба пути смены настроек удерживают заявку до появления записи в очереди ремонта света. Передача packed GPU при смене настроек удерживает слоты и резервы до допуска пересборки. Более новая CPU-задача сохраняет владение даже при той же ревизии. Готовые CPU-результаты и записи захвата сохраняются до передачи на пересборку при смене настроек и отмене. Уведомление после установки нового поля света повторяется по существующей заявке. Доставка уведомлений покрытия и готового света после публикации CPU- и packed-мешей переживает отказ. Захват на главном потоке сохраняет заявку и возвращает резерв при отказе. При отказе передачи в CPU-сборщик прежняя задача и исходная заявка сохраняют владельцев. Уведомления границ и заявка на ремонт после публикации сохраняются при отказе выделения памяти. Основной тик сохраняет отложенную заявку до её допуска к Dirty, в том числе после отказа GPU-очереди. При отклонении пустого CPU-меша прежняя геометрия сохраняется. Заявка ждёт открытия светового допуска и переживает отдельный отказ при постановке в очередь. Первый packed-результат без подтверждённого света сохраняет слот, данные и резервы до передачи заявки, в том числе после повторного отказа. Отклонение устаревшего тёмного packed-меша удерживает запрос и подготовленный слот до передачи ремонта. Отказы не увеличивают возраст удержания освещённого предшественника. После истечения удержания освещённый предшественник остаётся видимым, а уведомление о границе и заявка переживают отдельные отказы. Запись ещё действующего удержания проверена при повторном отказе. Успешный повтор учитывает удержание один раз. Первый меш сохраняет заявку при отказе передачи в ожидание света и при возврате в Dirty. Очередь колонки принимает только исполнимую заявку. Допуск, готовность, отмена и выгрузка worker захвата проверены в отдельной Release-фикстуре. В игре режим по умолчанию выключен. LIMIT-C1.Q03_Q05 теперь включает подготовку обычной доставки вместе с исходным кольцом, готовыми и неактивными результатами, таблицей повторов, задачами, кэшем захватов и публикациями. Фикстура проверяет 32 готовых результата и ожидающую задачу через 111 отказов. Нативный World_261 подтвердил восемь квитанций, 19 чанков и 24 снимка. Продолжить композицию с независимыми рабочими буферами и другими владельцами мира, общими каталогами и полями света, legacy mask, baked, packed и GLES путями, поздними стадиями генерации и рабочими буферами света. Проверить полный E11/E12 и исходную матрицу S0-S6. Параллельный S4.06 подтвердил выход в меню при типизированной фатальной ошибке автосохранения и сохранение правки; полный перенос мира остаётся открыт. Закрыто 23 из 42 пакетов.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
@@ -1631,24 +1645,29 @@
   },
   "prior_progress_checkpoint": "S4.01 COMPLETE: actual section proof ownership, derived scheduling/completion, retained GPU versus current CPU/GPU/Flat publication and AIR/Cross retirement. Current Release Full20/20, Flat1/1, policy2/2 PASS. Parent S4 and full S0..S6 remain OPEN.",
   "work_package_progress": {
-    "completed": 24,
+    "completed": 26,
     "total": 42,
     "final_stage_reconciliation": "OPEN",
     "full_S0_S6_complete": false
   },
   "latest_package_acceptance": {
-    "package": "S5.01",
+    "package": "S5.02",
     "record": {
-      "path": "S5_01_FIELD_IDENTITY_ACCEPTANCE_2026_11_29.json",
-      "sha256": "7af4c689d67ad5c2469a6da4f214856e3969075c35561991ce8ed9c5b995d6b9"
+      "path": "docs/streaming/S5_02_ATLAS_BINDING_COMPLETION_2026_11_29.json",
+      "sha256": "71029b9fcb2022058e286e87cf23db920822fc6342d221e16288e3ff5ccae02c"
+    },
+    "related_package": "S4.03",
+    "related_record": {
+      "path": "docs/streaming/S4_03_ATOMIC_PUBLICATION_ACCEPTANCE_2026_11_29.json",
+      "sha256": "5b47b42ca4e239667abc9061c71c9b4b239790e9b76c1afa5ee16c2816000353"
     }
   },
   "current_native_gate": {
-    "status": "PENDING_S6_GPU_OWNER",
+    "status": "PASS",
     "record": {
-      "path": "docs/streaming/S4_02_SYNCHRONOUS_PUBLICATION_RETIREMENT_2026_11_29.json",
-      "sha256": "4f116296cbc392db9fb6f55cc501376be4967281eff9240c1235572136dafaa2"
+      "path": "docs/streaming/S4_03_ATOMIC_PUBLICATION_ACCEPTANCE_2026_11_29.json",
+      "sha256": "5b47b42ca4e239667abc9061c71c9b4b239790e9b76c1afa5ee16c2816000353"
     },
-    "next_action": "After the current S6.03 GPU owner finishes, run the retained full terrain probe on this production fix. Require the actual lower-only then both-published callback path, callbacks2/promotions1, current RenderReady projection, and all later original gates. Native acceptance and the full E11/C06,E12/process/backend/performance matrix remain open."
+    "scope": "Default terrain all20 cases and original callback/atomic cutover. Top smoke remains UNTESTED; missing terrain/UI aggregation is tracked separately."
   }
 }

@@ -1,0 +1,126 @@
+{
+  "schema": "engine-s5-02-atlas-binding-completion.v1",
+  "date": "2026-11-29",
+  "package": "S5.02",
+  "status": "COMPLETE",
+  "scope": "Original steps22/23. Existing source/device-limit, generation/ABA and actual fence evidence plus the current joined cache-publication/retained-draw/fenced-slot reuse regression.",
+  "prior_open_checkpoint": {
+    "path": "docs/streaming/S5_02_ATLAS_BINDING_ACCEPTANCE_2026_11_29.json",
+    "sha256": "aba5b35c53446136f6ee3f11e79f87073e9c4890209415b823d02db33b56050a"
+  },
+  "requirements": [
+    {
+      "id": "format-device-limits-and-logical-storage-cap",
+      "status": "PASS",
+      "production": "SectionLightAtlas::Initialize queries the 3D texture extent and combined texture units. SectionLightAtlas::Layout::Choose bounds the R8UI atlas by device extent, byte budget and page count. SectionLightBindingTable::Initialize queries the 2D extent and units, clamps the metadata layout to the device, and rejects a caller binding limit above 1,048,576. Two RGBA32UI texels per entry stay in the same row.",
+      "default_policy": {
+        "atlas_budget_bytes": 33554432,
+        "page_limit": 4096,
+        "page_edge_texels": 20,
+        "page_bytes": 8000,
+        "binding_limit": 4096,
+        "bindings_per_row_max": 128,
+        "metadata_texel_bytes": 16,
+        "metadata_texel_hard_limit": 2097152,
+        "reserved_ordered_pages": 1,
+        "reserved_ordered_bindings": 1
+      },
+      "full_native_observation": {
+        "atlas_format": "GL_R8UI",
+        "atlas_dimensions": [
+          320,
+          320,
+          320
+        ],
+        "atlas_allocated_pages": 4096,
+        "atlas_logical_bytes": 32768000,
+        "metadata_format": "GL_RGBA32UI",
+        "metadata_dimensions": [
+          256,
+          32
+        ],
+        "metadata_logical_bytes": 131072,
+        "total_logical_image_bytes": 32899072
+      },
+      "controls": "Release driver checks 256-device layout, impossible dimensions, insufficient bytes, zero pages, large limit arithmetic, invalid or aliased texture units, actual bounded allocations, capacity saturation and a reserved one-page/one-binding fallback."
+    },
+    {
+      "id": "generation-aba-fence-and-explicit-release-reuse",
+      "status": "PASS_SCOPED_DRIVER",
+      "production": "SectionLightBindingTable invalidates metadata before release and generation increment. The atlas keeps the last-reference page in Retired behind a GPU fence and keeps an unsuccessful fence or exhausted generation out of the free list. Atlas and binding table incarnations distinguish reset handles; the shader checks binding generation and both words of the table incarnation.",
+      "checks": "Actual GL3.3 and GLES3 driver probes inspect all 8,000 field cells. Under one-page pressure, a new binding fails while the predecessor page is live and after release until collection. A completion fence permits the same page and binding index with a new generation. The shader rejects the stale handle and reads the current bytes. Reset with identical slot and generation still rejects the previous incarnation. The ordered reserved page passes queued upload/draw tests without waiting or reading between draws.",
+      "negative_controls": "Archived driver controls detect recycling a retired atlas page before collection, ignoring generation and ignoring table incarnation. The actual final lease release also retries after a controlled caller GL error."
+    },
+    {
+      "id": "released-cache-publication-to-fenced-reuse",
+      "status": "PASS",
+      "source_join": "UChunkMeshCache::RemoveChunk reaches EraseGreedyChunk. Published batches and draw metadata can still share their SectionRenderLightBinding. Its final Entry owner triggers SectionLightBindingTable::Release; the table drops the atlas reference and the final page release inserts a fence. The render thread later runs CollectRetired.",
+      "available_evidence": "The real catalog publication fixture erases the cache and checks retained draw metadata's owning references, then resets the light store. The physical publication fixture exercises the actual one-slot final-owner release/refusal/reuse with a directly prepared binding. The atlas fixture proves pending fence behavior and stale shader rejection by direct table release.",
+      "completion": "Current actual cache/retained pass/fence/reuse join passes with all24,000 shader-read values checked. No resource reset shortcuts the old lease."
+    }
+  ],
+  "current_release": {
+    "test_source_commit": "55e17938d1bc939847e4992c31e2aefea78fa893",
+    "test_cpp": {
+      "path": "src/Test/DecorMeshIntegrationTest.cpp",
+      "sha256": "320359c0c887e14ce5fc4c34d27f69dc015a86d56f518da285bd740b8e7958df"
+    },
+    "test_executable": {
+      "path": "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+      "sha256": "38f65ebbf1fa109e67408f2a2b810f1988e89a0b6f5fd53aefa66efb94574fd7"
+    },
+    "build": {
+      "path": "build/desktop-msvc/s5-atlas-binding-eviction/release-build.log",
+      "sha256": "3894303a5544add70e57554975c004727212f9eb8a247a940a175ff221a305e2"
+    },
+    "whole_source_provenance_at_run": {
+      "path": "build/desktop-msvc/s5-atlas-binding-eviction/desktop-provenance.json",
+      "sha256": "03a7fbae646020749db41c1f4f5b5cb863ad193dfc704fdd1ed7c427af4c8791"
+    }
+  },
+  "joined_gl_verification": {
+    "status": "PASS",
+    "standalone_run": {
+      "path": "build/desktop-msvc/s5-atlas-binding-eviction/release-gpu.log",
+      "sha256": "5382d92a7ec118f801e4ed3d4eb54bec1fdc08d54e7ca03da79c8e8961ae21d3"
+    },
+    "related_gl_ctest": {
+      "path": "build/desktop-msvc/s5-atlas-binding-eviction/publication-gl-ctest.log",
+      "sha256": "e05644501785c7fd20287e0d3491d432a6e625a69f2192f9f33894513faedee2"
+    },
+    "related_gl_output": {
+      "path": "build/desktop-msvc/s5-atlas-binding-eviction/publication-gl-last-test.log",
+      "sha256": "c92681c84c21a8d62728a4438da78fb3a361b88ce4fd7da985c6e5fa9f532bcf"
+    },
+    "actual_gl_tests_passed": 2,
+    "skipped": 0,
+    "actual_cache_publications": 2,
+    "retained_owner": "UGreedyGpuBackend::RefreshPassRefs -> GreedyGpuPassCache::batches.renderLightBinding",
+    "old_cache_publication_removed": true,
+    "old_draw_blocks_successor_page": true,
+    "last_draw_owner_retired_via_DestroyPass": true,
+    "pre_collection_successor_rejected": true,
+    "actual_fence_collected_after_glFinish": true,
+    "slot": 0,
+    "old_generation": 0,
+    "new_generation": 1,
+    "table_incarnation_unchanged": true,
+    "queued_old_cells_verified": 8000,
+    "stale_descriptor_cells_rejected": 8000,
+    "current_successor_cells_verified": 8000,
+    "atlas_dimensions": [
+      20,
+      20,
+      20
+    ],
+    "atlas_format": "GL_R8UI",
+    "metadata_dimensions": [
+      2,
+      1
+    ],
+    "metadata_format": "GL_RGBA32UI",
+    "logical_resource_image_bytes": 8032,
+    "image_names_and_extents_unchanged": true
+  },
+  "scope_limits": "The8032-byte observation is the one-page test profile, not a game-wide cap. Full policy/default extents and device guards remain those of the prior source-verified checkpoint. This accepts logical atlas/table resource lifetime and limits; all-driver/total-process memory, world-shader consumer/framebuffer/backend parity and S5.03..07/full S0..S6 matrix remain open."
+}

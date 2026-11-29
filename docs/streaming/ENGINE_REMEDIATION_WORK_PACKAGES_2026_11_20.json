@@ -337,9 +337,13 @@
         {
           "id": "S4.03",
           "action": "Атомарно публиковать совместимую пару geometry/field; предшественник остаётся до готовности преемника.",
-          "status": "OPEN",
+          "status": "COMPLETE",
           "deliverable": "Изменение кода либо ссылка на существующую реализацию; regression/fault evidence; scoped native evidence где требуется",
-          "close_when": "Критерий исходного требования выполнен; отрицательный контроль обнаруживает соответствующую ошибку; доказательства сохранены"
+          "close_when": "Критерий исходного требования выполнен; отрицательный контроль обнаруживает соответствующую ошибку; доказательства сохранены",
+          "acceptance_checkpoint": {
+            "path": "docs/streaming/S4_03_ATOMIC_PUBLICATION_ACCEPTANCE_2026_11_29.json",
+            "sha256": "5b47b42ca4e239667abc9061c71c9b4b239790e9b76c1afa5ee16c2816000353"
+          }
         },
         {
           "id": "S4.04",
@@ -390,9 +394,13 @@
         {
           "id": "S5.02",
           "action": "Провести atlas/page/binding-table через ограничения устройства, generation/ABA, fence retirement и memory cap.",
-          "status": "OPEN",
+          "status": "COMPLETE",
           "deliverable": "Изменение кода либо ссылка на существующую реализацию; regression/fault evidence; scoped native evidence где требуется",
-          "close_when": "Критерий исходного требования выполнен; отрицательный контроль обнаруживает соответствующую ошибку; доказательства сохранены"
+          "close_when": "Критерий исходного требования выполнен; отрицательный контроль обнаруживает соответствующую ошибку; доказательства сохранены",
+          "acceptance_checkpoint": {
+            "path": "docs/streaming/S5_02_ATLAS_BINDING_COMPLETION_2026_11_29.json",
+            "sha256": "71029b9fcb2022058e286e87cf23db920822fc6342d221e16288e3ff5ccae02c"
+          }
         },
         {
           "id": "S5.03",
@@ -536,16 +544,21 @@
     "full_S0_S6_complete": false
   },
   "work_package_progress": {
-    "completed": 24,
+    "completed": 26,
     "total": 42,
     "final_stage_reconciliation": "OPEN",
     "full_S0_S6_complete": false
   },
   "latest_package_acceptance": {
-    "package": "S5.01",
+    "package": "S5.02",
     "record": {
-      "path": "S5_01_FIELD_IDENTITY_ACCEPTANCE_2026_11_29.json",
-      "sha256": "7af4c689d67ad5c2469a6da4f214856e3969075c35561991ce8ed9c5b995d6b9"
+      "path": "docs/streaming/S5_02_ATLAS_BINDING_COMPLETION_2026_11_29.json",
+      "sha256": "71029b9fcb2022058e286e87cf23db920822fc6342d221e16288e3ff5ccae02c"
+    },
+    "related_package": "S4.03",
+    "related_record": {
+      "path": "docs/streaming/S4_03_ATOMIC_PUBLICATION_ACCEPTANCE_2026_11_29.json",
+      "sha256": "5b47b42ca4e239667abc9061c71c9b4b239790e9b76c1afa5ee16c2816000353"
     }
   }
 }

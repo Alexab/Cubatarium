@@ -882,7 +882,7 @@
     {
       "id": "s4-01-lit-callback-synchronous-delivery-retirement",
       "stage": "S4.01/S4.02",
-      "status": "FIXED_CPU_RELEASE_NATIVE_PENDING",
+      "status": "RESOLVED_SCOPED_NATIVE",
       "observed": "Both sections are current and drawable, callbacks=2, complete=true after return, promotions=0. Inspect synchronous delivery ownership during the callback and preserve the complete-column and refusal/retry gates.",
       "evidence": [
         "PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -892,12 +892,16 @@
         }
       ],
       "source_indication": "DrainSynchronousMeshDelivery keeps SynchronousMeshDelivery_ until ApplyMeshResult returns; the LitDrawable callback runs inside ApplyMeshResult. HasInflightGeometryBuild includes that owner and CurrentSlicePublicationInputsReadyForWarmup rejects it. Confirm the callback checkpoint before selecting the ownership-preserving notification ordering.",
-      "next_action": "After the current S6.03 GPU owner finishes, run the retained full terrain probe on this production fix. Require the actual lower-only then both-published callback path, callbacks2/promotions1, current RenderReady projection, and all later original gates. Native acceptance and the full E11/C06,E12/process/backend/performance matrix remain open.",
+      "next_action": "Continue current S4.02 E11/C06 and E12 composition; repair the missing smoke report adapters and preserve full original stage/matrix acceptance.",
       "repair_checkpoint": {
         "path": "docs/streaming/S4_02_SYNCHRONOUS_PUBLICATION_RETIREMENT_2026_11_29.json",
         "sha256": "4f116296cbc392db9fb6f55cc501376be4967281eff9240c1235572136dafaa2"
       },
-      "resolution": "Exact preserved Release negative control fails with owner_retired0. Fixed normal delivery and five notification refusals followed by retry or eviction pass without rebuilding. Seven CPU Release groups pass. Actual full terrain callback/native gate is pending GPU availability."
+      "resolution": "Current raw native PASS20; lower_only callbacks1/promotions0, both_published2/1 and all later CPU/Cross/AIR/GPU successor phases pass. Two actual GL groups and7 CPU groups pass. Whole smoke aggregate and E12/process/matrix acceptance remain separately scoped.",
+      "native_resolution_checkpoint": {
+        "path": "docs/streaming/S4_03_ATOMIC_PUBLICATION_ACCEPTANCE_2026_11_29.json",
+        "sha256": "5b47b42ca4e239667abc9061c71c9b4b239790e9b76c1afa5ee16c2816000353"
+      }
     }
   ],
   "latest_parallel_integration": {
