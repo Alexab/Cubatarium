@@ -193,7 +193,7 @@ private:
   void NoteObsoleteJob(glm::ivec3 coord, const JobStageSpan &span,
                        JobTerminalReason reason,
                        const std::shared_ptr<std::atomic<bool>> &retry_allowed);
-  void MarkOverflowRetryLocked(glm::ivec3 coord, uint64_t id);
+  void MarkOverflowRetryLocked(glm::ivec3 coord, uint64_t id) noexcept;
   std::shared_ptr<const UChunkRenderDemandStore> RenderDemandStore;
 
   static constexpr int kPipelineSlotsPerWorker = 6;

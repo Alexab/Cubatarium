@@ -204,8 +204,18 @@ public:
   void SetCapacityRetiring(std::size_t cap, Retire &&retire)
   {
     static_assert(std::is_nothrow_invocable_v<Retire &, const T &>);
-    ResizeStorage(cap, [](std::size_t, const auto &) {},
-                  [&](std::size_t, const T &value) noexcept { retire(value); });
+    SetCapacityRetiring(cap, [](std::size_t, const auto &) {},
+                        [&](std::size_t, const T &value) noexcept { retire(value); });
+  }
+
+  // Prepare receipt storage for the exact victims before retiring any value.
+  // Retire receives its FIFO index so the caller can fill the prepared receipt.
+  template<class Prepare, class Retire>
+  void SetCapacityRetiring(std::size_t cap, Prepare &&prepare, Retire &&retire)
+  {
+    static_assert(std::is_nothrow_invocable_v<Retire &, std::size_t, const T &>);
+    ResizeStorage(cap, std::forward<Prepare>(prepare),
+                  [&](std::size_t index, const T &value) noexcept { retire(index, value); });
   }
 
   std::size_t Capacity() const

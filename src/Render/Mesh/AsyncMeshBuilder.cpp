@@ -438,7 +438,7 @@ catch (const std::bad_alloc &)
   return MeshEnqueueResult::AllocationRejected;
 }
 
-void UAsyncMeshBuilder::MarkOverflowRetryLocked(glm::ivec3 coord, uint64_t id)
+void UAsyncMeshBuilder::MarkOverflowRetryLocked(glm::ivec3 coord, uint64_t id) noexcept
 {
   const auto owner = TrackedJobs.find(coord);
   if (owner == TrackedJobs.end() || owner->second.id != id || owner->second.overflow_retry)
@@ -451,17 +451,19 @@ void UAsyncMeshBuilder::MarkOverflowRetryLocked(glm::ivec3 coord, uint64_t id)
 
 void UAsyncMeshBuilder::SetCompletedCapacity(std::size_t cap)
 {
-  std::vector<MeshBuildResult> evicted;
+  std::vector<JobStageSpan> terminal_spans;
   {
     std::lock_guard<std::mutex> owner_lock(InFlightMutex);
-    evicted = Completed.SetCapacity(cap);
-    for (const auto &dropped : evicted)
-      MarkOverflowRetryLocked(dropped.coord, dropped.jobId);
+    Completed.SetCapacityRetiring(cap,
+        [&](std::size_t count, const auto &) { terminal_spans.resize(count); },
+        [&](std::size_t index, const MeshBuildResult &dropped) noexcept {
+          terminal_spans[index] = dropped.stageTrace;
+          MarkOverflowRetryLocked(dropped.coord, dropped.jobId);
+        });
   }
-  for (const auto &dropped : evicted)
+  for (const auto &span : terminal_spans)
     UJobStageTrace::NoteTerminal(
-        dropped.stageTrace, JobStage::Retired,
-        JobTerminalReason::CompletedQueueCapacityReduced);
+        span, JobStage::Retired, JobTerminalReason::CompletedQueueCapacityReduced);
 }
 
 std::vector<MeshBuildResult> UAsyncMeshBuilder::DrainCompleted(int maxPerFrame)

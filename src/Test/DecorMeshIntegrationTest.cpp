@@ -3,6 +3,7 @@
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/Jobs/PipelineAdmission.h"
+#include "Core/Memory/NameStorageSource.h"
 #include "Render/Camera/Frustum.h"
 #include "Render/Lighting/SectionRenderLightBindings.h"
 #if defined(SECTION_LIGHT_BINDING_DRIVER)
@@ -6931,9 +6932,26 @@ static void TestMeshSameKeySupersession(
     return builder.Enqueue(ChunkMeshSnapshot::Capture(world, coord, revision,
         nullptr, nullptr, MeshLightInputs::PhysicalField), registry);
   };
-  Expect(submit(victim, 903) && builder.WaitIdleFor(std::chrono::seconds(5)) &&
-             submit(kept, 904) && builder.WaitIdleFor(std::chrono::seconds(5)),
-         "distinct capacity victims complete in fixed order");
+  auto &admission = UPipelineAdmission::Get();
+  const auto base_credit = admission.ResultPendingBytes();
+  Expect(submit(victim, 903) && builder.WaitIdleFor(std::chrono::seconds(5)),
+         "oldest capacity victim completes first");
+  const auto victim_credit = admission.ResultPendingBytes() - base_credit;
+  Expect(submit(kept, 904) && builder.WaitIdleFor(std::chrono::seconds(5)),
+         "retained capacity result completes second");
+  const auto ready_credit = admission.ResultPendingBytes();
+  Expect(victim_credit > 0 && ready_credit > base_credit + victim_credit,
+         "both completed results own credits before resizing");
+
+  size_t empty_result_backing = 0;
+  {
+    observation::Scope measure;
+    const MeshBuildResult empty;
+    empty_result_backing = observation::Snapshot().live;
+  }
+  const size_t replacement_request =
+      sizeof(MeshBuildResult) + NameStorageAlignmentSlack(sizeof(MeshBuildResult));
+  const size_t resize_upper = replacement_request + empty_result_backing + sizeof(JobStageSpan);
   size_t refusals = 0;
   bool resized = false;
   for (; refusals < 32; ++refusals)
@@ -6952,16 +6970,25 @@ static void TestMeshSameKeySupersession(
     if (resized)
     {
       std::cout << "mesh_resize_storage refusals=" << refusals << " attempts=" << storage.attempts
-                << " observed_peak=" << storage.peak << '\n';
+                << " observed_peak=" << storage.peak
+                << " replacement_shell_request=" << replacement_request
+                << " replacement_backing=" << empty_result_backing
+                << " retirement_span=" << sizeof(JobStageSpan)
+                << " allocation_upper=" << resize_upper << '\n';
+      Expect(storage.peak <= resize_upper,
+             "mesh shrink allocates replacement storage and a terminal span for the victim");
       break;
     }
     Expect(!storage.live && builder.GetCompletedCapacity() == 2 &&
                builder.GetCompletedSize() == 2 && builder.GetCompletedDiscardedOverflow() == 0 &&
                builder.IsInFlight(victim) && builder.IsInFlight(kept) &&
+               admission.ResultPendingBytes() == ready_credit &&
                builder.TakeOverflowCoords().empty(),
-           "refused mesh capacity and retry allocations preserve both completions and owners");
+           "refused mesh resize preserves both completions, owners and credits");
   }
-  Expect(resized && refusals >= 3, "capacity reduction retries after every ring and retry allocation prefix");
+  Expect(resized && refusals >= 2, "capacity reduction retries after every ring and receipt allocation prefix");
+  Expect(admission.ResultPendingBytes() == ready_credit - victim_credit,
+         "capacity reduction retires only the evicted result credit");
   const auto retry = builder.TakeOverflowCoords();
   Expect(retry.size() == 1 && retry[0] == victim &&
              !builder.IsInFlight(victim) && builder.IsInFlight(kept),
