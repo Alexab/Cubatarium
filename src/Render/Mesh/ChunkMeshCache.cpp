@@ -1714,6 +1714,12 @@ void UChunkMeshCache::DispatchMeshPublicationNotice(
 {
   if (!sequence || DispatchingMeshPublicationNotice_)
     return;
+  // A synchronous Apply still owns its result until it returns. Completion
+  // observers must see the retired delivery, or they reject the current draw
+  // as in-flight and consume their only completion event. The installed mesh
+  // retains the notice, including refusal/retry state, across that boundary.
+  if (SynchronousMeshDelivery_ && SynchronousMeshDelivery_->coord == coord)
+    return;
   auto mesh = GreedyCache.find(coord);
   if (mesh == GreedyCache.end())
     return;
@@ -15004,7 +15010,18 @@ int UChunkMeshCache::DrainSynchronousMeshDelivery(const UBlockWorld &world,
   }
   SynchronousMeshDeliveryApplying_ = false;
   if (!refused || SynchronousMeshDeliveryCancelled_)
+  {
     ClearSynchronousMeshDelivery();
+    const auto mesh = GreedyCache.find(coord);
+    if (mesh != GreedyCache.end())
+    {
+      const auto sequence = mesh->second.PendingNotice.sequence;
+      for (const auto stage : {MeshNoticeStage::GeometryDirty, MeshNoticeStage::Boundary,
+                               MeshNoticeStage::Coverage, MeshNoticeStage::LitDrawable,
+                               MeshNoticeStage::LitPending, MeshNoticeStage::Repair})
+        DispatchMeshPublicationNotice(world, coord, sequence, stage);
+    }
+  }
   else
     LastApplyWasRetainedPrior_ = true;
   return GetPublishCount(coord) != before;
