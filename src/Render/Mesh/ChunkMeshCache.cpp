@@ -12,6 +12,7 @@
 #include "Render/Mesh/AsyncMeshBuilder.h"
 #include "Render/Mesh/ChunkMeshRevisionRegistry.h"
 #include "Render/Mesh/ChunkMeshSnapshot.h"
+#include "Render/Mesh/CpuGreedyMesher.h"
 #include "Render/Mesh/CrossInstanceCollector.h"
 #include "Render/Mesh/CrossMeshEmitter.h"
 #include "Render/Mesh/GpuGreedyFaceExtract.h"
@@ -70,6 +71,12 @@ namespace
 // permanently loses coords whose demand records stay open (no_attempt
 // blockers, witness acceptance10: no_attempt=45 with a thrashing ring).
 constexpr int kRemeshDeferredRingMax = 256;
+
+bool IsSynchronousGreedyStorageTraceEnabled() noexcept
+{
+  static const bool enabled = IsEnvironmentFlagEnabledUncached("CUBATARIUM_WORLD_MEMORY_PHASES");
+  return enabled;
+}
 
 const std::optional<glm::ivec3> &PublicationTraceChunk()
 {
@@ -14971,6 +14978,9 @@ int UChunkMeshCache::DrainSynchronousMeshDelivery(const UBlockWorld &world,
   }
   bool refused = false;
   const auto before = GetPublishCount(coord);
+  const auto world_epoch = result.sourceWorldEpoch;
+  const auto capture_generation = result.sourceCaptureGeneration;
+  const auto revision = result.sourceRevision;
   SynchronousMeshDeliveryApplying_ = true;
   try
   {
@@ -14988,7 +14998,10 @@ int UChunkMeshCache::DrainSynchronousMeshDelivery(const UBlockWorld &world,
     ClearSynchronousMeshDelivery();
   else
     LastApplyWasRetainedPrior_ = true;
-  return GetPublishCount(coord) != before;
+  const bool published = GetPublishCount(coord) != before;
+  if (published)
+    NoteSynchronousGreedyPublication(coord, world_epoch, capture_generation, revision, true);
+  return published;
 }
 
 void UChunkMeshCache::DropReturnedMeshResult(glm::ivec3 coord)
@@ -15400,6 +15413,137 @@ bool UChunkMeshCache::TryRebuildSynchronousChunk(const UBlockWorld &world,
   return true;
 }
 
+void UChunkMeshCache::ObserveSynchronousGreedyStorage(
+    const ChunkMeshSnapshot &snapshot, const IUChunkMesher *backend,
+    const std::vector<GreedyQuad> &quads,
+    const std::unordered_map<BlockId, GreedyMeshBatch> &grouping,
+    const std::vector<GreedyMeshBatch> &batches,
+    const std::unordered_map<BlockId, std::vector<CrossInstanceGpu>> &cross_centers,
+    bool physical) noexcept
+{
+  if (!IsSynchronousGreedyStorageTraceEnabled() ||
+      (quads.empty() && !HasCrossInstances(cross_centers)))
+    return;
+  try
+  {
+    const auto greedy = GreedyCache.find(snapshot.coord);
+    const auto legacy = Cache.find(snapshot.coord);
+    const bool same_slice_prior = greedy != GreedyCache.end() && greedy->second.PublishCount &&
+        (!greedy->second.batches.empty() || HasCrossInstances(greedy->second.crossCenters));
+    const size_t group = 2 * static_cast<size_t>(physical) + static_cast<size_t>(same_slice_prior);
+    auto &count = SyncStorageSampleCounts[group];
+    if (count == kSyncStorageSamplesPerGroup)
+      return;
+    if (std::any_of(SyncStorageCheckpoints.begin(), SyncStorageCheckpoints.end(), [&](const auto &sample) {
+          return sample.world_epoch == snapshot.sourceWorldEpoch &&
+                 sample.capture_generation == snapshot.sourceCaptureGeneration &&
+                 sample.revision == snapshot.sourceRevision && sample.coord == snapshot.coord &&
+                 sample.physical == physical;
+        }))
+      return;
+
+    StlSourceStorage quad_storage, grouping_storage, candidate_storage, prior_storage;
+    quad_storage.VectorBacking(quads);
+    grouping_storage.Hash(grouping);
+    for (const auto &entry : grouping)
+    {
+      grouping_storage.VectorBacking(entry.second.vertices);
+      grouping_storage.VectorBacking(entry.second.indices);
+    }
+    AddMeshCpuBacking(candidate_storage, batches, cross_centers);
+    if (greedy != GreedyCache.end())
+      AddMeshCpuBacking(prior_storage, greedy->second.batches, greedy->second.crossCenters);
+    if (legacy != Cache.end())
+      prior_storage.VectorBacking(legacy->second);
+    NameStorageEnvelope geometry{0, true, false};
+    for (const auto part : {quad_storage.bytes, grouping_storage.bytes, candidate_storage.bytes})
+    {
+      geometry.supported &= part.supported;
+      geometry.overflow |= part.overflow;
+      NameStorageAdd(geometry, part.requested);
+    }
+    auto combined = geometry;
+    combined.supported &= prior_storage.bytes.supported;
+    combined.overflow |= prior_storage.bytes.overflow;
+    const auto shell = physical ? sizeof(MeshBuildResult) : 0;
+    NameStorageAdd(combined, shell);
+    NameStorageAdd(combined, prior_storage.bytes.requested);
+    if (!combined.supported || combined.overflow)
+      return;
+
+    const bool stock = !backend || typeid(*backend) == typeid(UCpuGreedyMesher);
+    const auto stock_bound = UAsyncMeshBuilder::StockCpuGeometryWorkingStorageUpper();
+    const auto sequence = group * kSyncStorageSamplesPerGroup + count;
+    const auto prior_count = GetPublishCount(snapshot.coord);
+    std::ostringstream out;
+    out << "{\"schema\":\"synchronous-greedy-working-storage.v1\""
+        << ",\"cache\":" << reinterpret_cast<uintptr_t>(this)
+        << ",\"sample\":" << sequence + 1
+        << ",\"coord\":[" << snapshot.coord.x << ',' << snapshot.coord.y << ',' << snapshot.coord.z << ']'
+        << ",\"world_epoch\":" << snapshot.sourceWorldEpoch
+        << ",\"capture_generation\":" << snapshot.sourceCaptureGeneration
+        << ",\"source_revision\":" << snapshot.sourceRevision
+        << ",\"prior_publications\":" << prior_count
+        << ",\"physical\":" << (physical ? "true" : "false")
+        << ",\"same_slice_prior\":" << (same_slice_prior ? "true" : "false")
+        << ",\"stock_cpu\":" << (stock ? "true" : "false")
+        << ",\"stock_geometry_upper_bytes\":" << (stock && stock_bound.supported ? stock_bound.requested : 0)
+        << ",\"snapshot_stack_bytes\":" << sizeof(snapshot)
+        << ",\"quads\":" << quads.size() << ",\"batches\":" << batches.size()
+        << ",\"quad_bytes\":" << quad_storage.bytes.requested
+        << ",\"grouping_bytes\":" << grouping_storage.bytes.requested
+        << ",\"candidate_bytes\":" << candidate_storage.bytes.requested
+        << ",\"candidate_shell_bytes\":" << shell
+        << ",\"prior_cpu_bytes\":" << prior_storage.bytes.requested
+        << ",\"joined_requested_bytes\":" << combined.requested << '}';
+    CubatariumLogInfo("SynchronousGreedyWorkingStorage", out.str());
+    SyncStorageCheckpoints[sequence] = {snapshot.coord, snapshot.sourceWorldEpoch,
+                                      snapshot.sourceCaptureGeneration, snapshot.sourceRevision,
+                                      prior_count, physical, false};
+    ++count;
+  }
+  catch (const std::exception &)
+  {
+    // An optional observation cannot change the pending replacement.
+  }
+}
+
+void UChunkMeshCache::NoteSynchronousGreedyPublication(
+    glm::ivec3 coord, uint64_t world_epoch, uint64_t capture_generation,
+    uint64_t revision, bool physical) noexcept
+{
+  if (!IsSynchronousGreedyStorageTraceEnabled())
+    return;
+  try
+  {
+    const auto mesh = GreedyCache.find(coord);
+    if (mesh == GreedyCache.end() || mesh->second.PublishRevs.geom_rev != revision)
+      return;
+    for (size_t i = 0; i < SyncStorageCheckpoints.size(); ++i)
+    {
+      auto &sample = SyncStorageCheckpoints[i];
+      if (sample.published || !sample.world_epoch || sample.world_epoch != world_epoch ||
+          sample.capture_generation != capture_generation || sample.revision != revision ||
+          sample.coord != coord || sample.physical != physical ||
+          mesh->second.PublishCount <= sample.prior_count)
+        continue;
+      std::ostringstream out;
+      out << "{\"cache\":" << reinterpret_cast<uintptr_t>(this) << ",\"sample\":" << i + 1
+          << ",\"coord\":[" << coord.x << ',' << coord.y << ',' << coord.z << ']'
+          << ",\"world_epoch\":" << world_epoch << ",\"capture_generation\":" << capture_generation
+          << ",\"source_revision\":" << revision
+          << ",\"publications\":" << mesh->second.PublishCount << '}';
+      CubatariumLogInfo("SynchronousGreedyWorkingPublished", out.str());
+      sample.published = true;
+      return;
+    }
+  }
+  catch (const std::exception &)
+  {
+    // The publication already belongs to the cache.
+  }
+}
+
 void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
                                  UBlockRegistry &registry,
                                  glm::ivec3 chunkCoord, bool physical_publication)
@@ -15449,11 +15593,9 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
     std::unique_ptr<MeshBuildResult> synchronous_result;
     if (physical_publication)
       synchronous_result = std::make_unique<MeshBuildResult>();
-    const auto quads = MesherBackend && !CpuMeshRecovery.count(chunkCoord)
-                           ? MesherBackend->BuildChunkMesh(sync_snap, registry,
-                                                           sync_catalog.get())
-                           : UGreedyMesher::BuildChunkMesh(sync_snap, registry,
-                                                           sync_catalog.get());
+    auto *const backend = MesherBackend && !CpuMeshRecovery.count(chunkCoord) ? MesherBackend : nullptr;
+    const auto quads = backend ? backend->BuildChunkMesh(sync_snap, registry, sync_catalog.get())
+                               : UGreedyMesher::BuildChunkMesh(sync_snap, registry, sync_catalog.get());
     for (const GreedyQuad &q : quads)
     {
       GreedyMeshBatch &batch = byBlockId[q.Id];
@@ -15500,6 +15642,8 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
       result.batches = std::move(new_batches);
       CollectCrossInstancesFromSnapshot(sync_snap, registry, sync_catalog.get(),
                                         result.crossCenters);
+      ObserveSynchronousGreedyStorage(sync_snap, backend, quads, byBlockId,
+                                      result.batches, result.crossCenters, true);
       // The completed result is ready to own delivery before the Dirty owner
       // and any previous legacy backing are released.
       SynchronousMeshDelivery_ = std::move(synchronous_result);
@@ -15815,6 +15959,8 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
                                        gpu_keep_ring, false) ||
          ShouldKeepLitPackedUntilBind(had_lit_mesh && had_gpu_drawable,
                                       gpu_keep_horiz, gpu_keep_ring, false));
+    ObserveSynchronousGreedyStorage(sync_snap, backend, quads, byBlockId,
+                                    new_batches, sync_cross_centers, false);
     // Reserve every publication index and proof before replacing any drawable.
     const auto [vertex_count, added_count] = GreedyVertexCountByChunk.try_emplace(chunkCoord, 0);
     auto mesh = GreedyCache.end();
@@ -15859,6 +16005,7 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
     chunkMesh.MeshedLightRevision = light_revision;
     chunkMesh.MeshedLightHaloSignatures = sync_snap.lightHaloSignatures;
     chunkMesh.MeshedLightHaloSignaturesValid = sync_snap.inputStampsValid;
+    NoteSynchronousGreedyPublication(chunkCoord, sync_epoch, sync_capture_generation, sync_rev, false);
     GreedyVertexCountTotal -= vertex_count->second;
     vertex_count->second = new_vertex_count;
     GreedyVertexCountTotal += new_vertex_count;

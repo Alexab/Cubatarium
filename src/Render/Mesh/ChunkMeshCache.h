@@ -50,6 +50,7 @@ enum class PublishedLightHaloState : uint8_t
 
 enum class MeshRevisionBumpReason : uint8_t;
 struct Frustum;
+struct GreedyQuad;
 struct MeshBuildResult;
 class IUChunkCull;
 class IUChunkMesher;
@@ -1611,6 +1612,26 @@ private:
                               MeshRebuildTickStats &stats);
   bool TryRebuildSynchronousChunk(const UBlockWorld &world, UBlockRegistry &registry,
                                   glm::ivec3 coord, bool immediate = false);
+  void ObserveSynchronousGreedyStorage(
+      const ChunkMeshSnapshot &snapshot, const IUChunkMesher *backend,
+      const std::vector<GreedyQuad> &quads,
+      const std::unordered_map<BlockId, GreedyMeshBatch> &grouping,
+      const std::vector<GreedyMeshBatch> &batches,
+      const std::unordered_map<BlockId, std::vector<CrossInstanceGpu>> &cross_centers,
+      bool physical) noexcept;
+  void NoteSynchronousGreedyPublication(glm::ivec3 coord, uint64_t world_epoch,
+                                       uint64_t capture_generation, uint64_t revision,
+                                       bool physical) noexcept;
+  struct SynchronousGreedyStorageCheckpoint
+  {
+    glm::ivec3 coord{};
+    uint64_t world_epoch{}, capture_generation{}, revision{};
+    uint32_t prior_count{};
+    bool physical{}, published{};
+  };
+  static constexpr size_t kSyncStorageSamplesPerGroup = 4;
+  std::array<SynchronousGreedyStorageCheckpoint, 4 * kSyncStorageSamplesPerGroup> SyncStorageCheckpoints{};
+  std::array<size_t, 4> SyncStorageSampleCounts{};
   void DrainBakedMeshFollowUp(const UBlockWorld &world);
   void DropBakedMeshFollowUp(glm::ivec3 first, int max_y);
   uint64_t QueueMeshPublicationNotice(const UBlockWorld &world, glm::ivec3 coord,

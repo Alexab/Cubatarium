@@ -5,11 +5,13 @@ import unittest
 from engine_streaming_memory_phases import (
     GENERATION_COMMIT,
     RELIGHT_APPLY,
+    synchronous_greedy_identity,
     terrain_io_identity,
     verify_generation_working_samples,
     verify_mesh_task_storage_samples,
     verify_phase,
     verify_relight_working_samples,
+    verify_synchronous_greedy_samples,
     verify_terrain_io_returned_samples,
     verify_terrain_io_working_samples,
     verify_terrain_index_samples,
@@ -227,6 +229,54 @@ class MeshTaskStorageSampleTest(unittest.TestCase):
         row = self.sample()
         with self.assertRaisesRegex(ValueError, "invalid simultaneous mesh task"):
             verify_mesh_task_storage_samples([row, row])
+
+
+class SynchronousGreedyStorageTest(unittest.TestCase):
+    def samples(self):
+        fresh = {
+            "schema": "synchronous-greedy-working-storage.v1", "cache": 21, "sample": 9,
+            "coord": [2, -3, 4], "world_epoch": 5, "capture_generation": 2, "source_revision": 17,
+            "physical": True, "same_slice_prior": False, "stock_cpu": True, "prior_publications": 0,
+            "stock_geometry_upper_bytes": 900, "snapshot_stack_bytes": 38000,
+            "quads": 5, "batches": 2, "quad_bytes": 200, "grouping_bytes": 30,
+            "candidate_bytes": 400, "candidate_shell_bytes": 80, "prior_cpu_bytes": 0,
+            "joined_requested_bytes": 710,
+        }
+        replacement = {**fresh, "sample": 13, "source_revision": 18, "same_slice_prior": True,
+                       "prior_publications": 1, "prior_cpu_bytes": 300, "joined_requested_bytes": 1010}
+        return [fresh, replacement], {synchronous_greedy_identity(fresh): 1,
+                                      synchronous_greedy_identity(replacement): 2}
+
+    def test_matches_same_slice_cpu_replacement_after_its_working_sample(self):
+        rows, publications = self.samples()
+        result = verify_synchronous_greedy_samples(rows, publications)
+        self.assertEqual([row["published_same_rebuild"] for row in result], [True, True])
+        self.assertEqual(result[1]["joined_requested_bytes"], 1010)
+
+    def test_rejects_stack_double_charge_and_incomplete_heap(self):
+        for key, value in (("joined_requested_bytes", 39010), ("candidate_shell_bytes", 0),
+                           ("stock_geometry_upper_bytes", 600), ("prior_cpu_bytes", 0)):
+            with self.subTest(counter=key):
+                rows, publications = self.samples()
+                rows[1][key] = value
+                with self.assertRaisesRegex(ValueError, "backing does not compose"):
+                    verify_synchronous_greedy_samples(rows, publications)
+
+    def test_foreign_generation_or_unchanged_count_cannot_confirm_publication(self):
+        rows, publications = self.samples()
+        previous = synchronous_greedy_identity(rows[1])
+        publications[previous] = 1
+        with self.assertRaisesRegex(ValueError, "publication did not advance"):
+            verify_synchronous_greedy_samples(rows, publications)
+        del publications[previous]
+        publications[synchronous_greedy_identity({**rows[1], "capture_generation": 1})] = 2
+        with self.assertRaisesRegex(ValueError, "no published stock synchronous greedy rebuild"):
+            verify_synchronous_greedy_samples(rows, publications)
+
+    def test_rejects_replayed_sample_sequence(self):
+        rows, publications = self.samples()
+        with self.assertRaisesRegex(ValueError, "duplicate synchronous greedy storage sample"):
+            verify_synchronous_greedy_samples([*rows, rows[1]], publications)
 
 
 class TerrainIoWorkingStorageTest(unittest.TestCase):

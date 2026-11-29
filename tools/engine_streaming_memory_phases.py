@@ -18,6 +18,8 @@ MARKER = b" [WorldMemoryPhase] "
 GENERATION_MARKER = b" [GenerationWorkingStorage] "
 RELIGHT_MARKER = b" [RelightWorkingStorage] "
 MESH_TASK_MARKER = b" [MeshTaskSnapshotStorage] "
+SYNC_MESH_MARKER = b" [SynchronousGreedyWorkingStorage] "
+SYNC_MESH_PUBLISHED = b" [SynchronousGreedyWorkingPublished] "
 TERRAIN_IO_MARKER = b" [TerrainIoWorkingStorage] "
 TERRAIN_IO_CONSUMED = b" [TerrainIoWorkingConsumed] "
 TERRAIN_FLAG_MARKER = b" [TerrainIoFlagWorkingStorage] "
@@ -137,6 +139,58 @@ def verify_mesh_task_storage_samples(rows):
             raise ValueError("invalid simultaneous mesh task and capture-cache storage")
         keys.add((epoch, frame))
     return rows
+
+
+def synchronous_greedy_identity(row):
+    coord = row.get("coord")
+    cache = natural(row, "cache")
+    sample = natural(row, "sample")
+    epoch = natural(row, "world_epoch")
+    generation = natural(row, "capture_generation")
+    revision = natural(row, "source_revision")
+    if (not min(cache, sample, epoch, generation) or sample > 16 or not isinstance(coord, list) or
+            len(coord) != 3 or any(type(axis) is not int for axis in coord)):
+        raise ValueError("invalid synchronous greedy mesh identity")
+    return cache, sample, epoch, generation, revision, *coord
+
+
+def verify_synchronous_greedy_samples(rows, publications):
+    samples = []
+    seen = set()
+    for row in rows:
+        identity = synchronous_greedy_identity(row)
+        key = identity[:2]
+        physical = row.get("physical")
+        prior = row.get("same_slice_prior")
+        stock = row.get("stock_cpu")
+        if (row.get("schema") != "synchronous-greedy-working-storage.v1" or key in seen or
+                any(type(flag) is not bool for flag in (physical, prior, stock)) or
+                (identity[1] - 1) // 4 != 2 * physical + prior):
+            raise ValueError("invalid or duplicate synchronous greedy storage sample")
+        seen.add(key)
+        quads = natural(row, "quads")
+        batches = natural(row, "batches")
+        quad_bytes = natural(row, "quad_bytes")
+        candidate = natural(row, "candidate_bytes")
+        prior_bytes = natural(row, "prior_cpu_bytes")
+        prior_count = natural(row, "prior_publications")
+        shell = natural(row, "candidate_shell_bytes")
+        bound = natural(row, "stock_geometry_upper_bytes")
+        geometry = quad_bytes + natural(row, "grouping_bytes") + candidate
+        if (not natural(row, "snapshot_stack_bytes") or not candidate or quads < batches or
+                bool(quads) != bool(batches) or quad_bytes < quads or
+                (prior and not (prior_bytes and prior_count)) or
+                bool(shell) != physical or bool(bound) != stock or (stock and geometry > bound) or
+                natural(row, "joined_requested_bytes") != geometry + shell + prior_bytes):
+            raise ValueError("synchronous greedy mesh backing does not compose")
+        published = publications.get(identity, 0)
+        if published and published <= prior_count:
+            raise ValueError("synchronous greedy mesh publication did not advance")
+        samples.append({**row, "published_same_rebuild": bool(published)})
+    accepted = [row for row in samples if row["physical"] and row["stock_cpu"] and row["published_same_rebuild"]]
+    if {row["same_slice_prior"] for row in accepted} != {False, True}:
+        raise ValueError("no published stock synchronous greedy rebuild with an existing same-slice CPU mesh")
+    return samples
 
 
 def terrain_io_identity(row):
@@ -481,7 +535,7 @@ def verify_phase(row, pid, *, require_stock_mesh=False, require_generation_buffe
 def replay(run, provenance_path, *, require_stock_mesh=False, require_generation_buffers=False,
            require_generation_work=False, require_relight_work=False, require_mesh_snapshots=False,
            require_terrain_io_work=False, require_terrain_io_returned=False,
-           require_terrain_io_background=False):
+           require_terrain_io_background=False, require_synchronous_greedy_work=False):
     route = read_json(run / "route.json")
     provenance = read_json(provenance_path)
     verdict = read_json(run / "smoke-verdict.json")
@@ -493,6 +547,11 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
             any(components[name]["status"] != "PASS" for name in decisive) or
             natural(flight, "diagnostic_relocations_after_start") != 0):
         raise ValueError("run did not qualify for retained-memory verification")
+    if require_synchronous_greedy_work and (
+            route.get("synchronous_meshing") is not True or
+            components.get("synchronous_meshing", {}).get("status") != "PASS" or
+            route.get("diagnostic_environment", {}).get("CUBATARIUM_FORCE_CPU") != "1"):
+        raise ValueError("run did not confirm the stock synchronous meshing mode")
     pid = natural(flight["windows_memory_checkpoint_after_loop"], "process_id")
     logs = sorted((run / "logs").glob(f"*.log.INFO.*.{pid}"))
     if pid == 0 or not logs:
@@ -504,6 +563,9 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
     relight_seen = set()
     relight_applied = set()
     mesh_tasks = []
+    synchronous_greedy = []
+    synchronous_seen = set()
+    synchronous_published = {}
     terrain_io_rows = []
     terrain_flag_rows = []
     terrain_metadata_rows = []
@@ -531,6 +593,17 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
                                                 require_mesh_snapshots=require_mesh_snapshots))
                 if require_mesh_snapshots and MESH_TASK_MARKER in line:
                     mesh_tasks.append(json.loads(line.split(MESH_TASK_MARKER, 1)[1]))
+                if require_synchronous_greedy_work:
+                    if SYNC_MESH_MARKER in line:
+                        row = json.loads(line.split(SYNC_MESH_MARKER, 1)[1])
+                        synchronous_greedy.append(row)
+                        synchronous_seen.add(synchronous_greedy_identity(row))
+                    elif SYNC_MESH_PUBLISHED in line:
+                        row = json.loads(line.split(SYNC_MESH_PUBLISHED, 1)[1])
+                        identity = synchronous_greedy_identity(row)
+                        if identity not in synchronous_seen or identity in synchronous_published:
+                            raise ValueError("synchronous greedy publication lacks its exact preceding observation")
+                        synchronous_published[identity] = natural(row, "publications")
                 if collect_terrain_io:
                     if (worker_marker := next((marker for marker in worker_markers if marker in line), None)):
                         row = json.loads(line.split(worker_marker, 1)[1])
@@ -613,6 +686,9 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
         owners = {row["io_owner"] for row in metadata if row["consumed_same_result"]}
         result["terrain_io_metadata_working_storage"] = metadata
         result["terrain_io_index_storage"] = verify_terrain_index_samples(terrain_index_rows, owners)
+    if require_synchronous_greedy_work:
+        result["synchronous_greedy_working_storage"] = verify_synchronous_greedy_samples(
+            synchronous_greedy, synchronous_published)
     if require_mesh_snapshots:
         rows = [sample["mesh_snapshot_owners"] for sample in samples]
         admissions = verify_mesh_task_storage_samples(mesh_tasks)
@@ -646,6 +722,7 @@ def main():
     parser.add_argument("--require-terrain-io-work", action="store_true")
     parser.add_argument("--require-terrain-io-returned", action="store_true")
     parser.add_argument("--require-terrain-io-background", action="store_true")
+    parser.add_argument("--require-synchronous-greedy-work", action="store_true")
     arguments = parser.parse_args()
     try:
         result = replay(arguments.run, arguments.provenance, require_stock_mesh=arguments.require_stock_mesh,
@@ -655,7 +732,8 @@ def main():
                         require_mesh_snapshots=arguments.require_mesh_snapshots,
                         require_terrain_io_work=arguments.require_terrain_io_work,
                         require_terrain_io_returned=arguments.require_terrain_io_returned,
-                        require_terrain_io_background=arguments.require_terrain_io_background)
+                        require_terrain_io_background=arguments.require_terrain_io_background,
+                        require_synchronous_greedy_work=arguments.require_synchronous_greedy_work)
     except (KeyError, TypeError, ValueError, OSError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result, indent=2))
