@@ -2235,18 +2235,20 @@ static void TestGpuPendingByteAdmission(
       0, 1.0, epoch, chunk->GetIncarnation());
   cache.GetRenderDemandStore().NoteLightCalculationSettled(root, epoch,
       chunk->GetIncarnation(), chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
-  UAsyncMeshBuilder builder(1);
-  builder.SetMesher(&backend);
+  const auto empty_snapshot_owners = cache.InspectPublicationStorage({});
+  size_t ready_snapshot_bytes = 0;
   const auto deliver = [&]() {
     auto input = ChunkMeshCaptureAdmissionTestAccess::CaptureOwned(cache, world, root);
-    Expect(builder.Enqueue(input, registry) && builder.WaitIdleFor(std::chrono::seconds(5)),
+    Expect(ChunkMeshCaptureAdmissionTestAccess::AdmitCpuThenAdvanceReceiptFrame(cache, std::move(input), registry) &&
+               cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)),
            "GPU byte fixture actual worker produces deferred snapshot");
-    auto results = builder.DrainCompleted(1);
-    Expect(results.size() == 1 && results[0].GpuExtractPending,
-           "GPU byte fixture result requests actual extraction");
-    if (results.empty()) return;
-    ChunkMeshCaptureAdmissionTestAccess::TrackSource(cache, root, revision);
-    ChunkMeshCaptureAdmissionTestAccess::Apply(cache, world, registry, std::move(results[0]));
+    const auto ready = cache.InspectPublicationStorage({});
+    ready_snapshot_bytes = ready.completed_result_backing.requested;
+    Expect(ready.completed_results == 1 && ready.completed_gpu_snapshots == 1 &&
+               ready.mesh_tasks.live_allocations == 0 && ready.mesh_tasks.live_bytes == 0 &&
+               ready_snapshot_bytes >= sizeof(ChunkMeshSnapshot),
+           "the ready GPU result owns its own snapshot after the task allocation retires");
+    cache.DrainAsyncMeshResults(world, registry, 1);
   };
   credits.SetGpuCap(baseline);
   deliver();
@@ -2254,12 +2256,21 @@ static void TestGpuPendingByteAdmission(
       cache.IsChunkMeshDirty(root) && !cache.HasInflightMeshBuild(root) &&
       cache.GetChunkMeshRevision(root) == revision && credits.GpuPendingBytes() == baseline;
   Expect(refused, "GPU byte refusal returns exact demand without ghost owner");
+  const auto refused_snapshot_owners = cache.InspectPublicationStorage({});
+  Expect(refused_snapshot_owners.completed_gpu_snapshots == 0 && refused_snapshot_owners.gpu_pending_snapshots == 0 &&
+             refused_snapshot_owners.gpu_pending_host.requested == empty_snapshot_owners.gpu_pending_host.requested,
+         "refusing GPU admission leaves no ready snapshot or extra pending backing");
   // Clean the baseline's unexpected acceptance so the negative run is bounded.
   if (cache.GetPendingGpuAppliesCount()) cache.CancelAsyncInFlightKeepDirty();
   credits.SetGpuCap(256 * 1024 * 1024);
   deliver();
   const bool charged = cache.GetPendingGpuAppliesCount() == 1 && credits.GpuPendingBytes() > baseline;
   Expect(charged, "accepted pending GPU payload owns byte credit");
+  const auto pending_snapshot_owners = cache.InspectPublicationStorage({});
+  Expect(pending_snapshot_owners.completed_gpu_snapshots == 0 && pending_snapshot_owners.gpu_pending_snapshots == 1 &&
+             pending_snapshot_owners.gpu_pending_queue_requested_bytes >= sizeof(ChunkMeshSnapshot) &&
+             pending_snapshot_owners.gpu_pending_host.requested > pending_snapshot_owners.gpu_pending_queue_requested_bytes,
+         "GPU pending queue blocks own the inline snapshot and the packet's separate allocations");
   for (int n = 0; n < 8 && cache.GetPendingGpuAppliesCount(); ++n)
   {
     ChunkMeshCaptureAdmissionTestAccess::DrainPacked(cache, world, registry);
@@ -2269,8 +2280,17 @@ static void TestGpuPendingByteAdmission(
       cache.IsPublishedMeshCurrentForInputs(root, world) &&
       cache.GetPendingGpuAppliesCount() == 0 && credits.GpuPendingBytes() == baseline;
   Expect(current, "GPU byte successor publishes actual current GPU geometry and releases credit");
+  const auto retired_snapshot_owners = cache.InspectPublicationStorage({});
+  Expect(retired_snapshot_owners.gpu_pending_snapshots == 0 &&
+             retired_snapshot_owners.gpu_pending_host.requested == retired_snapshot_owners.gpu_pending_queue_requested_bytes,
+         "publication retires queued payloads and leaves only reusable deque backing");
   std::cout << "gpu_byte_admission refused=" << refused << " charged=" << charged
             << " current=" << current << '\n';
+  std::cout << "mesh_snapshot_gpu_handoff ready_backing=" << ready_snapshot_bytes
+            << " snapshot_bytes=" << sizeof(ChunkMeshSnapshot)
+            << " pending_queue=" << pending_snapshot_owners.gpu_pending_queue_requested_bytes
+            << " pending_total=" << pending_snapshot_owners.gpu_pending_host.requested
+            << " retired_queue=" << retired_snapshot_owners.gpu_pending_queue_requested_bytes << '\n';
 }
 
 static void TestGpuEnqueueQuotaLifetime(
@@ -5407,6 +5427,9 @@ static size_t TestMeshWorkerAllocationRefusal(
   Expect(builder.EnqueueDetailed(capture(predecessor, 901), registry) ==
              MeshEnqueueResult::Accepted && mesher.WaitEntered(),
          "worker allocation fixture pins one real predecessor");
+  const auto predecessor_storage = builder.InspectTaskStorage();
+  Expect(predecessor_storage.live_allocations == 1 && predecessor_storage.live_bytes >= sizeof(ChunkMeshSnapshot),
+         "the running predecessor owns one counted snapshot task");
   auto input = capture(target, 902);
   auto outcome = MeshEnqueueResult::WorkerPoolRejected;
   bool threw = false;
@@ -5425,6 +5448,7 @@ static size_t TestMeshWorkerAllocationRefusal(
   }
   const auto held_slots = credits.WorkSlotsInUse() - base_slots;
   const auto held_bytes = credits.SnapshotPendingBytes() - base_bytes;
+  const auto task_storage = builder.InspectTaskStorage();
   const bool target_active = builder.IsInFlight(target);
   mesher.Release();
   Expect(builder.WaitIdleFor(std::chrono::seconds(5)) && !mesher.timed_out,
@@ -5458,18 +5482,25 @@ static size_t TestMeshWorkerAllocationRefusal(
              (counts.refusals > 0) == refused && target_active == (!refused || replace) &&
              held_slots == (refused ? 1u : 2u) &&
              held_bytes == held_slots * sizeof(ChunkMeshSnapshot) &&
+             task_storage.live_allocations == held_slots &&
+             task_storage.live_bytes == held_slots * predecessor_storage.live_bytes &&
              has_revision(901) == (refused || !replace) && has_revision(902) == !refused,
          "failed admission preserves the predecessor or healthy admission installs its successor");
   completed.clear();
+  const auto retired_task_storage = builder.InspectTaskStorage();
   Expect(credits.WorkSlotsInUse() == base_slots &&
              credits.SnapshotPendingBytes() == base_bytes &&
              credits.ResultPendingBytes() == base_results &&
+             retired_task_storage.live_allocations == 0 && retired_task_storage.live_bytes == 0 &&
              !builder.IsInFlight(target),
          "drained results release all admission backing");
   if (!refused)
   {
     std::cout << "mesh_worker_allocation replace=" << replace
               << " prefixes=" << counts.attempts << " peak=" << counts.peak << '\n';
+    std::cout << "mesh_snapshot_tasks replace=" << replace << " task_count=" << task_storage.live_allocations
+              << " single_task=" << predecessor_storage.live_bytes << " cohort=" << task_storage.live_bytes
+              << " retired=" << retired_task_storage.live_bytes << '\n';
   }
   return counts.attempts;
 }

@@ -9820,7 +9820,7 @@ UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationStorage(
     const std::unordered_set<const SectionLightVolume *> &world_volumes) const
 {
   PublicationStorage out;
-  StlSourceStorage published, awaiting, returned, sync_delivery, gpu_delivery;
+  StlSourceStorage published, awaiting, returned, sync_delivery, gpu_delivery, gpu_pending;
   published.Hash(GreedyCache);
   published.Hash(Cache);
   for (const auto &entry : Cache)
@@ -9876,33 +9876,45 @@ UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationStorage(
     sync_delivery.Add(sizeof(MeshBuildResult));
     AddMeshResultBacking(sync_delivery, *SynchronousMeshDelivery_);
   }
+  const auto add_gpu_payload = [](StlSourceStorage &storage, const PendingGpuApply &pending) {
+    storage.Hash(pending.crossCenters);
+    for (const auto &entry : pending.crossCenters)
+      storage.VectorBacking(entry.second);
+    storage.VectorBacking(pending.ticket.blockPalette);
+    if (pending.resultCredit)
+      storage.Add(sizeof(UPipelineCreditGuard));
+    if (pending.gpuCredit)
+      storage.Add(sizeof(UPipelineCreditGuard));
+  };
+  // Deque blocks already hold the inline GPU snapshots.
+  out.gpu_pending_snapshots = PendingGpuApplies.size();
+  out.gpu_pending_queue_requested_bytes = PendingGpuMemory.GetSnapshot().live_bytes;
+  gpu_pending.Add(out.gpu_pending_queue_requested_bytes);
+  for (const auto &pending : PendingGpuApplies)
+    add_gpu_payload(gpu_pending, pending);
   if (GpuDelivery_)
   {
-    const auto &pending = GpuDelivery_->pending;
     gpu_delivery.Add(sizeof(PackedGpuDelivery));
-    gpu_delivery.Hash(pending.crossCenters);
-    for (const auto &entry : pending.crossCenters)
-      gpu_delivery.VectorBacking(entry.second);
-    gpu_delivery.VectorBacking(pending.ticket.blockPalette);
+    add_gpu_payload(gpu_delivery, GpuDelivery_->pending);
     gpu_delivery.VectorBacking(GpuDelivery_->result.blockRanges);
-    if (pending.resultCredit)
-      gpu_delivery.Add(sizeof(UPipelineCreditGuard));
-    if (pending.gpuCredit)
-      gpu_delivery.Add(sizeof(UPipelineCreditGuard));
     if (GpuDelivery_->waiting && GpuDelivery_->result.slotIndex >= 0)
       out.packed_delivery_slot_bytes = UGpuMeshSlotAllocator::kBytesPerSlot;
   }
   MeshPublicationLightStorage light{world_volumes};
   InspectCatalogRoots(light);
   StlSourceStorage completed, completed_slots;
+  StlSourceStorage mesh_task_allocator;
   if (AsyncBuilder)
   {
+    mesh_task_allocator.SharedObject<UConcurrentAllocationCountingResource>();
     AsyncBuilder->InspectCompletedStorage(
         [&](size_t slots) {
+          out.mesh_tasks = AsyncBuilder->InspectTaskStorage();
           out.completed_slot_capacity = slots;
           completed_slots.Buffer(slots, sizeof(MeshBuildResult));
         }, [&](const MeshBuildResult &result) {
           ++out.completed_results;
+          out.completed_gpu_snapshots += bool(result.PendingSnapshot);
           out.completed_result_credits += result.ResultCredit && result.ResultCredit->Held();
           AddMeshResultBacking(completed, result);
           light.MeshResult(result);
@@ -9910,6 +9922,8 @@ UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationStorage(
   }
   out.completed_result_backing = completed.bytes;
   out.completed_result_slots = completed_slots.bytes;
+  out.mesh_task_allocator = mesh_task_allocator.bytes;
+  out.gpu_pending_host = gpu_pending.bytes;
   out.capture_cache = CaptureStore.InspectStorage();
   out.published_cpu = published.bytes;
   out.awaiting_cpu = awaiting.bytes;

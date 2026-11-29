@@ -185,6 +185,14 @@ void UWorldStreaming::LogWorldMemoryPhase(const UWorld &world, const char *phase
     auto with_generation_work = with_retained_payloads;
     with_generation_work.supported &= generation_join_supported;
     NameStorageAdd(with_generation_work, generation_outside_ready);
+    auto with_mesh_snapshot_owners = with_generation_work;
+    for (const auto part : {mesh.mesh_task_allocator, mesh.gpu_pending_host})
+    {
+      with_mesh_snapshot_owners.supported &= part.supported;
+      with_mesh_snapshot_owners.overflow |= part.overflow;
+      NameStorageAdd(with_mesh_snapshot_owners, part.requested);
+    }
+    NameStorageAdd(with_mesh_snapshot_owners, mesh.mesh_tasks.live_bytes);
     const auto stock_mesh_upper = UAsyncMeshBuilder::StockCpuGeometryWorkingStorageUpper();
     const auto mesh_workers = mesh_cache.GetAsyncBuilderWorkerCount();
     const auto work_slot_limit = UPipelineAdmission::Get().ReadReservations().work_slot_limit;
@@ -265,6 +273,18 @@ void UWorldStreaming::LogWorldMemoryPhase(const UWorld &world, const char *phase
             {"ready_in_budget_buffer_heap_bytes", ready_in_generation_budget},
             {"outside_ready_budget_buffer_heap_bytes", generation_outside_ready},
             {"named_with_generation_work_bytes", with_generation_work.requested}}},
+        {"mesh_snapshot_owners", {
+            {"supported", with_mesh_snapshot_owners.supported && !with_mesh_snapshot_owners.overflow},
+            {"snapshot_bytes", sizeof(ChunkMeshSnapshot)},
+            {"task_count", mesh.mesh_tasks.live_allocations},
+            {"task_requested_bytes", mesh.mesh_tasks.live_bytes},
+            {"task_allocator_requested_bytes", mesh.mesh_task_allocator.requested},
+            {"ready_gpu_snapshots", mesh.completed_gpu_snapshots},
+            {"ready_gpu_snapshots_bytes_in_completed", mesh.completed_gpu_snapshots * sizeof(ChunkMeshSnapshot)},
+            {"gpu_pending_snapshots", mesh.gpu_pending_snapshots},
+            {"gpu_pending_queue_requested_bytes", mesh.gpu_pending_queue_requested_bytes},
+            {"gpu_pending_host_requested_bytes", mesh.gpu_pending_host.requested},
+            {"named_with_mesh_snapshot_owners_bytes", with_mesh_snapshot_owners.requested}}},
         {"io", {{"present", queues.io != 0}, {"retained_supported", queued.supported && !queued.overflow},
             {"active_workers", queues.active}, {"active_storage_complete", queues.supported},
             {"identity_capacity", identity_capacity}, {"scratch_exhausted", queues.scratch_exhausted},

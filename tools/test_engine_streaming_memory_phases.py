@@ -146,6 +146,49 @@ class RetainedMemoryPhaseTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "inconsistent generation buffer ownership"):
                     verify_phase(row, 17)
 
+    def mesh_snapshot_phase(self):
+        row = self.generation_buffer_phase()
+        row["mesh_snapshot_owners"] = {
+            "supported": True,
+            "snapshot_bytes": 80,
+            "task_count": 2,
+            "task_requested_bytes": 200,
+            "task_allocator_requested_bytes": 60,
+            "ready_gpu_snapshots": 1,
+            "ready_gpu_snapshots_bytes_in_completed": 80,
+            "gpu_pending_snapshots": 1,
+            "gpu_pending_queue_requested_bytes": 95,
+            "gpu_pending_host_requested_bytes": 120,
+            "named_with_mesh_snapshot_owners_bytes": 2380,
+        }
+        return row
+
+    def test_mesh_snapshot_join_counts_completed_copies_once(self):
+        result = verify_phase(self.mesh_snapshot_phase(), 17, require_mesh_snapshots=True)
+        self.assertEqual(result["mesh_snapshot_owners"]["named_with_mesh_snapshot_owners_bytes"], 2380)
+
+    def test_mesh_snapshot_requirement_rejects_historical_phase(self):
+        historical = self.generation_buffer_phase()
+        self.assertNotIn("mesh_snapshot_owners", verify_phase(historical, 17))
+        with self.assertRaisesRegex(ValueError, "mesh snapshot owners were not collected"):
+            verify_phase(historical, 17, require_mesh_snapshots=True)
+
+    def test_mesh_snapshot_join_rejects_mismatched_owners(self):
+        cases = (
+            ("task_count", 9, "live admission slots"),
+            ("task_requested_bytes", 201, "live admission slots"),
+            ("ready_gpu_snapshots_bytes_in_completed", 0, "completed backing"),
+            ("gpu_pending_queue_requested_bytes", 79, "host backing"),
+            ("gpu_pending_snapshots", 0, "host backing"),
+            ("named_with_mesh_snapshot_owners_bytes", 2460, "duplicate or missing"),
+        )
+        for counter, value, message in cases:
+            with self.subTest(counter=counter):
+                row = self.mesh_snapshot_phase()
+                row["mesh_snapshot_owners"][counter] = value
+                with self.assertRaisesRegex(ValueError, message):
+                    verify_phase(row, 17)
+
 
 class GenerationWorkingStorageTest(unittest.TestCase):
     def test_source_commit_has_priority_between_demand_and_token(self):

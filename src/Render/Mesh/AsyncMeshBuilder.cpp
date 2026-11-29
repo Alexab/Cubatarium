@@ -33,6 +33,17 @@ std::size_t ResolveMeshWorkerCount(std::size_t thread_count)
   return ComputeWorkerThreadCount(JobPoolKind::MeshBuild, thread_count);
 }
 
+template <class Task>
+struct MeshTaskDispatch
+{
+  // Destroy the task allocation before releasing either admission lease.
+  std::shared_ptr<UPipelineAdmission> work_slot;
+  std::shared_ptr<UPipelineCreditGuard> snapshot_credit;
+  std::shared_ptr<Task> task;
+
+  void operator()() const { (*task)(); }
+};
+
 std::size_t EstimateMeshResultBytes(const MeshBuildResult &result)
 {
   std::size_t bytes = sizeof(MeshBuildResult);
@@ -223,11 +234,8 @@ try
 
   auto run = [this, snapshot = std::move(snapshot), registryPtr = &registry,
            catalogKeep = std::move(catalogKeep), jobId, submitEpoch, force_cpu,
-           stage_trace, retry_allowed,
-           snapshot_credit = std::move(snapshot_credit),
-           work_slot = std::move(work_slot)]() mutable
+           stage_trace, retry_allowed]() mutable
           {
-        (void)work_slot;
         const auto job_coord = snapshot.coord;
         const auto obsolete_locked = [&]() {
           if (Epoch.load(std::memory_order_acquire) != submitEpoch)
@@ -390,7 +398,13 @@ try
   bool queued = false;
   try
   {
-    queued = Pool.TryEnqueue(std::move(run), jobId);
+    using Task = decltype(run);
+    using Dispatch = MeshTaskDispatch<Task>;
+#if defined(_WIN64) && defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+    static_assert(!std::_Is_large<std::_Func_impl_no_alloc<Dispatch, void>>);
+#endif
+    auto task = std::allocate_shared<Task>(USharedCountingAllocator<Task>{TaskMemory}, std::move(run));
+    queued = Pool.TryEnqueue(Dispatch{std::move(work_slot), std::move(snapshot_credit), std::move(task)}, jobId);
   }
   catch (const std::bad_alloc &)
   {

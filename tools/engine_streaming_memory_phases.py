@@ -81,6 +81,31 @@ def verify_generation_buffers(row, ready_backing, retained_total):
     return row
 
 
+def verify_mesh_snapshot_owners(row, retained, work_slot_limit, generation_total):
+    if not isinstance(row, dict) or row.get("supported") is not True:
+        raise ValueError("mesh snapshot owners were not collected or supported")
+    width = natural(row, "snapshot_bytes")
+    tasks = natural(row, "task_count")
+    task_bytes = natural(row, "task_requested_bytes")
+    allocator = natural(row, "task_allocator_requested_bytes")
+    ready = natural(row, "ready_gpu_snapshots")
+    ready_bytes = natural(row, "ready_gpu_snapshots_bytes_in_completed")
+    pending = natural(row, "gpu_pending_snapshots")
+    queue = natural(row, "gpu_pending_queue_requested_bytes")
+    host = natural(row, "gpu_pending_host_requested_bytes")
+    if (not width or tasks > work_slot_limit or bool(tasks) != bool(task_bytes) or
+            (tasks and (not allocator or task_bytes < tasks * width or task_bytes % tasks))):
+        raise ValueError("mesh task storage differs from its live admission slots")
+    if (ready > retained["completed_mesh_results"] or ready_bytes != ready * width or
+            ready_bytes > retained["completed_mesh_backing_bytes"]):
+        raise ValueError("ready GPU snapshots differ from existing completed backing")
+    if queue < pending * width or host < queue or (not pending and host != queue):
+        raise ValueError("pending GPU snapshots differ from their host backing")
+    if natural(row, "named_with_mesh_snapshot_owners_bytes") != generation_total + task_bytes + allocator + host:
+        raise ValueError("mesh snapshot subtotal includes a duplicate or missing contribution")
+    return row
+
+
 def verify_worker_buffer_union(sample):
     output = natural(sample, "output_requested_bytes")
     live = natural(sample, "live_budget_requested_bytes")
@@ -168,7 +193,8 @@ def verify_relight_working_samples(rows, applied):
     return result
 
 
-def verify_phase(row, pid, *, require_stock_mesh=False, require_generation_buffers=False):
+def verify_phase(row, pid, *, require_stock_mesh=False, require_generation_buffers=False,
+                 require_mesh_snapshots=False):
     if (row.get("schema") != "world-memory-phase.v1" or row.get("process_id") != pid or
             row.get("phase") not in PHASES or natural(row, "world_epoch") == 0):
         raise ValueError("foreign or incomplete memory phase")
@@ -222,13 +248,19 @@ def verify_phase(row, pid, *, require_stock_mesh=False, require_generation_buffe
     if require_stock_mesh or key in row:
         sample[key] = verify_stock_cpu_mesh(row.get(key), counters)
     key = "generation_buffer_owners"
-    if require_generation_buffers or key in row:
+    if require_generation_buffers or key in row or require_mesh_snapshots or "mesh_snapshot_owners" in row:
         sample[key] = verify_generation_buffers(row.get(key), generation_backing, expected)
+    key = "mesh_snapshot_owners"
+    if require_mesh_snapshots or key in row:
+        generation = sample["generation_buffer_owners"]
+        sample[key] = verify_mesh_snapshot_owners(row.get(key), retained,
+                                                  natural(counters, "pipeline_work_slot_limit"),
+                                                  generation["named_with_generation_work_bytes"])
     return sample
 
 
 def replay(run, provenance_path, *, require_stock_mesh=False, require_generation_buffers=False,
-           require_generation_work=False, require_relight_work=False):
+           require_generation_work=False, require_relight_work=False, require_mesh_snapshots=False):
     route = read_json(run / "route.json")
     provenance = read_json(provenance_path)
     verdict = read_json(run / "smoke-verdict.json")
@@ -256,7 +288,8 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
                 if MARKER in line:
                     samples.append(verify_phase(json.loads(line.split(MARKER, 1)[1]), pid,
                                                 require_stock_mesh=require_stock_mesh,
-                                                require_generation_buffers=require_generation_buffers))
+                                                require_generation_buffers=require_generation_buffers,
+                                                require_mesh_snapshots=require_mesh_snapshots))
                 if require_generation_work:
                     if GENERATION_MARKER in line:
                         worker_rows.append(json.loads(line.split(GENERATION_MARKER, 1)[1]))
@@ -306,6 +339,21 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
         result["generation_working_storage"] = verify_generation_working_samples(worker_rows, committed)
     if require_relight_work:
         result["relight_working_storage"] = verify_relight_working_samples(relight_rows, relight_applied)
+    if require_mesh_snapshots:
+        rows = [sample["mesh_snapshot_owners"] for sample in samples]
+        widths = {row["task_requested_bytes"] // row["task_count"] for row in rows if row["task_count"]}
+        if len({row["snapshot_bytes"] for row in rows}) != 1 or len(widths) > 1:
+            raise ValueError("mesh snapshot allocation widths changed within one run")
+        overlaps = [sample for sample in samples if sample["mesh_snapshot_owners"]["task_count"] and
+                    sample["retained_payloads"]["capture_cache_entries"]]
+        if not overlaps:
+            raise ValueError("no mesh task storage was observed alongside the capture cache")
+        result["mesh_snapshot_observation"] = {
+            "task_cache_overlap_phases": len(overlaps),
+            "task_allocation_bytes": next(iter(widths)),
+            "ready_gpu_snapshot_observed": any(row["ready_gpu_snapshots"] for row in rows),
+            "pending_gpu_snapshot_observed": any(row["gpu_pending_snapshots"] for row in rows),
+        }
     return result
 
 
@@ -317,12 +365,14 @@ def main():
     parser.add_argument("--require-generation-buffers", action="store_true")
     parser.add_argument("--require-generation-work", action="store_true")
     parser.add_argument("--require-relight-work", action="store_true")
+    parser.add_argument("--require-mesh-snapshots", action="store_true")
     arguments = parser.parse_args()
     try:
         result = replay(arguments.run, arguments.provenance, require_stock_mesh=arguments.require_stock_mesh,
                         require_generation_buffers=arguments.require_generation_buffers,
                         require_generation_work=arguments.require_generation_work,
-                        require_relight_work=arguments.require_relight_work)
+                        require_relight_work=arguments.require_relight_work,
+                        require_mesh_snapshots=arguments.require_mesh_snapshots)
     except (KeyError, TypeError, ValueError, OSError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result, indent=2))

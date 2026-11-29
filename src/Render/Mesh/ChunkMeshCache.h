@@ -565,8 +565,12 @@ public:
                         synchronous_delivery_cpu, packed_delivery_cpu,
                         light_outside_world;
     NameStorageEnvelope completed_result_backing, completed_result_slots;
+    NameStorageEnvelope mesh_task_allocator, gpu_pending_host;
+    UAllocationCountingResource::Snapshot mesh_tasks;
     UMeshCaptureStore::StorageSnapshot capture_cache;
     size_t completed_results{}, completed_slot_capacity{}, completed_result_credits{};
+    size_t completed_gpu_snapshots{}, gpu_pending_snapshots{};
+    size_t gpu_pending_queue_requested_bytes{};
     size_t published{}, awaiting{}, prior_with_awaiting{}, packed_prior_with_awaiting{};
     size_t returned{};
     size_t pending_publication_notices{}, embedded_notice_bytes{};
@@ -1843,7 +1847,8 @@ private:
   /// A27 S5: resumable Capture/dirty scan cursor across frames.
   ResumableWorkCursor CaptureWorkCursor_{};
   bool GpuPipelineInitAttempted{false};
-  std::deque<PendingGpuApply> PendingGpuApplies;
+  UAllocationCountingResource PendingGpuMemory;
+  std::pmr::deque<PendingGpuApply> PendingGpuApplies{&PendingGpuMemory};
   mutable std::unordered_map<glm::ivec3, PendingGpuApply::Phase, IVec3Hash>
       PendingGpuIndex;
   uint64_t PendingGpuMutationEpoch{0};

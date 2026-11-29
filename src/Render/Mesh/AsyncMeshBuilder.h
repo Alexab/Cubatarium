@@ -4,6 +4,7 @@
 #include "Core/Jobs/PipelineAdmission.h"
 #include "Core/Memory/AllocationCountingResource.h"
 #include "Core/Memory/NameStorageSource.h"
+#include "Core/Memory/SharedCountingAllocator.h"
 #include "Render/Mesh/ChunkMeshSnapshot.h"
 #include "Render/Mesh/CrossInstanceBatch.h"
 #include "Render/Mesh/GreedyMeshBatch.h"
@@ -86,6 +87,10 @@ public:
     size_t completed_count{0}, completed_slots{0};
   };
   RetryStorageSnapshot GetRetryStorageSnapshot() const;
+  UAllocationCountingResource::Snapshot InspectTaskStorage() const
+  {
+    return TaskMemory->GetSnapshot();
+  }
   // Pinned Windows Release allocator requests for the named stock CPU
   // geometry containers during one running job before result admission.
   static NameStorageEnvelope StockCpuGeometryWorkingStorageUpper() noexcept;
@@ -213,6 +218,9 @@ private:
   mutable std::mutex DiscardedMutex;
   UAllocationCountingResource DiscardedMemory;
   std::pmr::unordered_map<glm::ivec3, uint64_t, IVec3Hash> DiscardedRetries{&DiscardedMemory};
+  // The counted task contains the captured snapshot and its executable state.
+  std::shared_ptr<UConcurrentAllocationCountingResource> TaskMemory{
+      std::make_shared<UConcurrentAllocationCountingResource>()};
   // Destroy first: callbacks access all the members above until workers join.
   UJobThreadPool Pool;
 };
