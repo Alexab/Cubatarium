@@ -1,0 +1,189 @@
+{
+  "schema": "engine-s6-03-live-zero-blocklight-r3-fault-recovery.v1",
+  "scope": "Live Desktop Windows Release zero-after-fetch fault and shader recovery on the fixed 360-second diagnostic route",
+  "scoped_live_control": "PASS",
+  "archive": "build/desktop-msvc/s6-03-live-zero-blocklight-r3-duration-fault-recovery",
+  "archive_replay": "PASS",
+  "source_build": "1d1e8e0b0eb3a54bbaf17e3d1e1fc1b9203cd43c",
+  "release_exe_sha256": "86d726ccfa17490b3021c8592d4708c2b37e96ed3671630fc383f5bf79735f5b",
+  "release_provenance_sha256": "4c07f0ecb29c862a11a402e1ace64d2a3ba8297e03285c0105f8a531a17972ab",
+  "baseline": {
+    "certificate": "docs/streaming/S6_03_ZERO_BLOCKLIGHT_NATIVE_R2_2026_11_29.json",
+    "archive": "build/desktop-msvc/s6-03-live-zero-blocklight-r2-duration-baseline",
+    "status": "PASS",
+    "replayed": true,
+    "rerun": false,
+    "independent_rgb": {
+      "status": "PASS",
+      "checked": 894,
+      "faults": 0
+    },
+    "verdict_sha256": "c7f0e99a4cea553116ebeb1b1692dc30dcdcb8b26b046037f4abf29d5ab1b27f"
+  },
+  "r1_original_verdict": {
+    "status": "FAIL",
+    "path": "build/desktop-msvc/s6-03-live-zero-blocklight-r1/zero-blocklight-native-verdict.json",
+    "sha256": "26f796f2ca2f2d12b8dd57ad91fe62ba41317c034fd6cd3f00b030217d7bae03"
+  },
+  "run_options": {
+    "fixture_scene": "dry-rgb-negative-cave",
+    "render_distance": 3,
+    "sprint": true,
+    "fly_seconds": 360,
+    "stop_seconds": 20,
+    "idle_seconds": 5,
+    "yaw": 180,
+    "pitch": -25,
+    "minimum_chunks": 16,
+    "process_timeout": 900,
+    "normal_shutdown": true
+  },
+  "phase_results": {
+    "zero": {
+      "strict_control": "PASS",
+      "process_rc": 0,
+      "hang_killed": false,
+      "perf_log": "perf_20261129-121505_2644.jsonl",
+      "wall_elapsed_seconds": 447.938,
+      "ingame_frames": 1408,
+      "waypoints": 2,
+      "relocations_after_start": 0,
+      "strict_gates": {
+        "startup": "PASS",
+        "runtime": "PASS",
+        "route": "PASS",
+        "route_path": "PASS",
+        "normal_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "inspection": {
+        "status": "PASS",
+        "requested": 26,
+        "queued": 26,
+        "verified": 26,
+        "join_strength": "request_readback_frame_pose_png"
+      },
+      "opaque_depth": {
+        "status": "PASS",
+        "checked": 6733,
+        "faults": 0
+      },
+      "gpu_bound_physical_field": {
+        "status": "PASS",
+        "checked": 881,
+        "faults": 0,
+        "bound_gpu": 881
+      },
+      "independent_rgb": {
+        "status": "FAIL",
+        "checked": 881,
+        "faults": 875
+      },
+      "active_shader_sha256": "1fba0690d6e2329d35632822b9c7c8807df19b9cfba0c5236359cfb789ce774a",
+      "post_lease_shader_sha256": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+      "whole_runtime_shutdown": false,
+      "aggregate_smoke": "FAIL",
+      "pid": 2644
+    },
+    "restored": {
+      "strict_control": "PASS",
+      "process_rc": 0,
+      "hang_killed": false,
+      "perf_log": "perf_20261129-122334_7492.jsonl",
+      "wall_elapsed_seconds": 409.539,
+      "ingame_frames": 1711,
+      "waypoints": 2,
+      "relocations_after_start": 0,
+      "strict_gates": {
+        "startup": "PASS",
+        "runtime": "PASS",
+        "route": "PASS",
+        "route_path": "PASS",
+        "normal_shutdown": "PASS",
+        "build_provenance": "PASS"
+      },
+      "inspection": {
+        "status": "PASS",
+        "requested": 26,
+        "queued": 26,
+        "verified": 26,
+        "join_strength": "request_readback_frame_pose_png"
+      },
+      "opaque_depth": {
+        "status": "PASS",
+        "checked": 8011,
+        "faults": 0
+      },
+      "gpu_bound_physical_field": {
+        "status": "PASS",
+        "checked": 1184,
+        "faults": 0,
+        "bound_gpu": 1184
+      },
+      "independent_rgb": {
+        "status": "PASS",
+        "checked": 1184,
+        "faults": 0
+      },
+      "active_shader_sha256": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+      "post_lease_shader_sha256": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+      "whole_runtime_shutdown": false,
+      "aggregate_smoke": "UNTESTED",
+      "pid": 7492
+    }
+  },
+  "isolated_runtime_and_historical_receipts_restored": true,
+  "artifact_sha256": {
+    "plan.json": "ed759836580d8a0948230b85bf7918639daf8f326f157193314feab06c220f71",
+    "diagnostic-runner.py": "770b757a102f95c3c64bed26489a0a324e2f51a2fc781574c4d47192711710f3",
+    "duration-zero-restored-verdict.json": "3dd86610fdc42004d0dec77c11c978b580578d2786d8d1ad424a523e951dd948",
+    "zero/route.json": "0304e8ae719166c74431a2909d3e28599528b8e0450ef664469f37964d652ed6",
+    "zero/bot-route.json": "139e20046d39120d404a03ec070679f02e966c06fbca1ac9b419d748895cb2bb",
+    "zero/diagnostic_bot.jsonl": "ab241edcac88cb78eb5bc383baee98e7907930eb52ee86b629a72c74bb6bc178",
+    "zero/flight_sim_report.json": "94d6d82ec405c848bb2ef62643ace7c111b6a270c9a5351b614573395d4dcfb2",
+    "zero/legacy-gates.json": "ec3ac48a1459b62db04e64a9f45883fbc0a58dfcfe6a5148e2239f89f0d3558e",
+    "zero/smoke-verdict.json": "8942961597d2785ffbe8be87f92f64be047b415b57e420ede9f7e37d83edcb2b",
+    "zero/ordered-route-path-evidence.json": "5cb0a967ede107aa0898dcac43d5c39e688cbcf8c93cc58d8684d783ef8436f5",
+    "zero/desktop-normal-shutdown.json": "c285b429bf86b846fcfb1cff696538b5a097470049d87fcd09a6613d1f706cf5",
+    "zero/fixture.json": "55962c6366e328e218cdb0b5d865e1a701568a0845aef84e7b9df6ab757ee573",
+    "zero/fixture-depth-reference.json": "f2e029d7916a3c53695ab5f55105f3a14fb351db7566705aececf5e17459abd9",
+    "zero/fixture-floor-light-reference.json": "86bbc85190fe4dd87817b5ee593e4b82c24e882f2a8c6b01b941806fbebf0818",
+    "zero/fixture-floor-rgb-reference.json": "6c1404254661fc1733e37646823280edb48db3cd9f7dc036016e5b2bc8a112a4",
+    "zero/zero-blocklight-shader.json": "a340db88d8c56d086011be800757dabae7bc5fb1c6d3195ce1d584e9a9ae92ee",
+    "zero/config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "zero/runner.log": "cf3498228fab8c5dc66df05a5178551d4269e289d250bc5ae2de053114b56931",
+    "zero/logs/perf_20261129-121505_2644.jsonl": "e54b920099648132b8744845ac9017d8c0a7bc0a49fd59bd1b394398dd6dd36a",
+    "restored/route.json": "aaf2d442173ba252caa5a334703a206ec075ab53160d786aadc9994da102e16a",
+    "restored/bot-route.json": "139e20046d39120d404a03ec070679f02e966c06fbca1ac9b419d748895cb2bb",
+    "restored/diagnostic_bot.jsonl": "330bf9fc2dba60dff6b36b7e39a6d7173dde0c46260217677a706af14d3b8be4",
+    "restored/flight_sim_report.json": "14f0eeff7d793db792383cb42fcf001fd2ed7619f28ac8e57a39cfa2e58cabaf",
+    "restored/legacy-gates.json": "0885401f0df2460fe3f2d2da65423420315e5d914c2b2d7982e8b872a5ef95db",
+    "restored/smoke-verdict.json": "650ce0fd389352ce0ccec83dcb725a3b80782780b3511edae305c7d2586b7bad",
+    "restored/ordered-route-path-evidence.json": "71b3320ec865b7b568614c23e9bd8e3c35d7407c9400ee31d7dfc5510a8a3672",
+    "restored/desktop-normal-shutdown.json": "705a80dc21866b581ef9961989284366d0872663c42f059882341c2d55709639",
+    "restored/fixture.json": "d375df0fe90e4c47a9bd6e29d65f3db4ae0352d45017e072b8efea6e954935c8",
+    "restored/fixture-depth-reference.json": "a6a2fc808870086243e0ba55d024f1739bc7f899c6a53be93f9409450bd7c569",
+    "restored/fixture-floor-light-reference.json": "dfa5654c147b7a48981c62014fbec173961a439cb0b5834eb779d99f33019da0",
+    "restored/fixture-floor-rgb-reference.json": "b104bbc857fcdf35771e299ea4cf73b36d591e27688b36b8411edddfd3593462",
+    "restored/zero-blocklight-shader.json": "4663eb7fd1d2407441280594d693461526bd440a13b5922b2261fbe9146eaafc",
+    "restored/config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "restored/runner.log": "1c80b21e1a09957932518ebb23898900d324d60db1b961390407092e1f77b7cc",
+    "restored/logs/perf_20261129-122334_7492.jsonl": "2852528538a5d96c53d0f51b150bd88d5b3fc24c70d9bec5a46e0c71079732eb",
+    "zero/fshader_greedy.original.glsl": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+    "zero/fshader_greedy.zero-blocklight.glsl": "1fba0690d6e2329d35632822b9c7c8807df19b9cfba0c5236359cfb789ce774a",
+    "zero/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-121502.2644": "63cd6c1a6464364f3e278e3953c98d6df7f36cfe48db2adc366fe21234b03da5",
+    "zero/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-121647.2644": "44dde126a4af97cadc275edd73b6c876a34f4d99bbb17e8f8e8c9ab688aa0841",
+    "zero/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-121723.2644": "6388c4fc8510a4743385e72df57c8c03e15bbed142b041db12d564979b88a19e",
+    "zero/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-121848.2644": "d6757862a3644ca242cdf05fa644a72c53b922e6a09016b1052d5594c7ab9b3b",
+    "zero/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-122041.2644": "9da09136e02b5f7b7f8416f7c6718aa7cd10b789249cde6b259dbac1501f1cfb",
+    "zero/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-122220.2644": "9932726896ab5eba98deb60010ec4e6ae8e0c9483ea0f46e882a4138f4767cc5",
+    "restored/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-122332.7492": "ae430f7f88554a7b279db241fd59938754d13c16dad9775e321647d29a39c08a",
+    "restored/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-122510.7492": "57af0fb23c9bbde3041bb296b38a8e0e1f9bb9d3d200837e54aa505481722339",
+    "restored/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-122523.7492": "a82d6d93209ea023e9083449bd414e6c480599d60403dc5f8968150a2afcca7e",
+    "restored/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-122626.7492": "e02d0546a97a8ae667a12d440196926077ce302a094e0a6751f3db36d64f86a2",
+    "restored/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-122804.7492": "37b68d883c49208e681fe73ee6492650c6c858346c22bd1204dd8f2e4405931c",
+    "restored/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-122947.7492": "7bd6cf68131c1dc2138125691ffca289ca732574e138b8b3908e0c504b5a1cf3",
+    "restored/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-123005.7492": "18718bad40e32f9b9873d272a8c18d74a003e157aed71dc72931e92fc213130d"
+  },
+  "archive_replay_method": "Recompute the sealed baseline and both native phase results with the archived adapter and existing verify_phase, using the 360-second options and original Release identity"
+}
