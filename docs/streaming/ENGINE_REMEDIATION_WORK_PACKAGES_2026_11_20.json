@@ -379,9 +379,13 @@
         {
           "id": "S5.01",
           "action": "Закрепить отдельную каноническую field identity/revision и target-owned padded output, включая AIR и нулевые значения.",
-          "status": "OPEN",
+          "status": "COMPLETE",
           "deliverable": "Изменение кода либо ссылка на существующую реализацию; regression/fault evidence; scoped native evidence где требуется",
-          "close_when": "Критерий исходного требования выполнен; отрицательный контроль обнаруживает соответствующую ошибку; доказательства сохранены"
+          "close_when": "Критерий исходного требования выполнен; отрицательный контроль обнаруживает соответствующую ошибку; доказательства сохранены",
+          "acceptance_checkpoint": {
+            "path": "S5_01_FIELD_IDENTITY_ACCEPTANCE_2026_11_29.json",
+            "sha256": "7af4c689d67ad5c2469a6da4f214856e3969075c35561991ce8ed9c5b995d6b9"
+          }
         },
         {
           "id": "S5.02",
@@ -530,5 +534,18 @@
     "completed_work_packages": 23,
     "total_work_packages": 42,
     "full_S0_S6_complete": false
+  },
+  "work_package_progress": {
+    "completed": 24,
+    "total": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  },
+  "latest_package_acceptance": {
+    "package": "S5.01",
+    "record": {
+      "path": "S5_01_FIELD_IDENTITY_ACCEPTANCE_2026_11_29.json",
+      "sha256": "7af4c689d67ad5c2469a6da4f214856e3969075c35561991ce8ed9c5b995d6b9"
+    }
   }
 }

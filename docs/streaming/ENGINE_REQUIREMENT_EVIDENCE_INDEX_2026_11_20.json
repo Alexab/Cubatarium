@@ -4,6 +4,13 @@
   "rule": "Existing evidence retained; missing provenance is not retroactively invented",
   "entries": [
     {
+      "id": "S5.01",
+      "status": "COMPLETE",
+      "certificate": "S5_01_FIELD_IDENTITY_ACCEPTANCE_2026_11_29.json",
+      "sha256": "7af4c689d67ad5c2469a6da4f214856e3969075c35561991ce8ed9c5b995d6b9",
+      "scope": "Original steps20/21. Canonical independent field identity/revision, target-owned radius2 halo, AIR and zero; current CPU Release6/6 with negative controls. S5.02..07 and final matrix remain OPEN."
+    },
+    {
       "id": "PARALLEL_COMMON_RELEASE_2026_11_29",
       "status": "SCOPED_RELEASE_CHECKS_PASS_LATER_TERRAIN_GATE_OPEN",
       "certificate": "PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -4473,5 +4480,18 @@
     "completed_work_packages": 23,
     "total_work_packages": 42,
     "full_S0_S6_complete": false
+  },
+  "work_package_progress": {
+    "completed": 24,
+    "total": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  },
+  "latest_package_acceptance": {
+    "package": "S5.01",
+    "record": {
+      "path": "S5_01_FIELD_IDENTITY_ACCEPTANCE_2026_11_29.json",
+      "sha256": "7af4c689d67ad5c2469a6da4f214856e3969075c35561991ce8ed9c5b995d6b9"
+    }
   }
 }
