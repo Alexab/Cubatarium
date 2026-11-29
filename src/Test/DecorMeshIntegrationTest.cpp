@@ -10,6 +10,7 @@
 #if defined(SECTION_LIGHT_BINDING_DRIVER)
 #include "Render/Engine/CrossGpuBackend.h"
 #include "Render/Engine/MdiVertexPoolStore.h"
+#include "Render/Engine/RenderImageStorage.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Render/Engine/TerrainGpuBufferReport.h"
 #include "Render/GlIncludes.h"
@@ -37,6 +38,7 @@
 #include "World/IO/BinaryChunkSerializer.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
 #include "World/Lighting/FlatLightingPipeline.h"
+#include "World/Lighting/RelightResultInstall.h"
 #include "World/Streaming/DependencyStampBuilder.h"
 #include "World/Streaming/MeshLitGate.h"
 #include "WorldGen/Core/CatalogPublicationRoots.h"
@@ -824,97 +826,99 @@ static void TestProductionGreedyPrograms(bool gles, bool packed)
 #endif
 
 #if defined(SECTION_LIGHT_BINDING_DRIVER)
+class CertifiedBindingReadback
+{
+public:
+  explicit CertifiedBindingReadback(int columns = 1)
+  {
+    Expect(Program.CreateFromStrings(
+               "#version 330 core\n"
+               "void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);"
+               "gl_Position=vec4(p*2.0-1.0,0,1);}",
+               std::string("#version 330 core\n") +
+                   cutum::SectionLightBindingTable::ShaderInterface() +
+                   "uniform uvec4 handle; uniform ivec3 origin;"
+                   "uniform int columnOffset;"
+                   "layout(location=0) out uint value;"
+                   "void main(){ivec2 p=ivec2(gl_FragCoord.xy)-ivec2(columnOffset,0);"
+                   "uint packed; bool ok=sectionLightFetch(handle,origin+"
+                   "ivec3(p.x-2,p.y%20-2,p.y/20-2),packed);"
+                   "value=ok?packed:256u;}"),
+           "certified binding readback program links");
+    glGenVertexArrays(1, &Vao);
+    glGenTextures(1, &Texture);
+    glBindTexture(GL_TEXTURE_2D, Texture);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_R32UI, columns * Width, Height, 0,
+                 GL_RED_INTEGER, GL_UNSIGNED_INT, nullptr);
+    glGenFramebuffers(1, &Framebuffer);
+    glBindFramebuffer(GL_FRAMEBUFFER, Framebuffer);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
+                           Texture, 0);
+    Expect(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE,
+           "certified binding readback framebuffer complete");
+  }
+
+  ~CertifiedBindingReadback()
+  {
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    Program.Unuse();
+    glBindVertexArray(0);
+    glDeleteFramebuffers(1, &Framebuffer);
+    glDeleteTextures(1, &Texture);
+    glDeleteVertexArrays(1, &Vao);
+    Expect(glGetError() == GL_NO_ERROR, "certified GPU field readback has no GL errors");
+  }
+
+  void Submit(cutum::SectionRenderLightBindings &store,
+              const std::array<uint32_t, 4> &words, glm::ivec3 origin,
+              int column = 0)
+  {
+    Expect(store.Bind(7, 8), "certified field/table resources bind");
+    const auto incarnation = store.ShaderIncarnation();
+    glBindFramebuffer(GL_FRAMEBUFFER, Framebuffer);
+    glBindVertexArray(Vao);
+    Program.Use();
+    Program.SetInt("uSectionLightAtlas", 7);
+    Program.SetInt("uSectionLightBindings", 8);
+    Program.SetInt("columnOffset", column * Width);
+    Program.SetIVec3("origin", origin);
+    glUniform2uiv(Program.GetUniformLocation("uSectionLightTableIncarnation"),
+                 1, incarnation.data());
+    glUniform4uiv(Program.GetUniformLocation("handle"), 1, words.data());
+    glViewport(column * Width, 0, Width, Height);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+  }
+
+  std::array<uint32_t, cutum::SectionLightVolume::CellCount> Read(int column = 0) const
+  {
+    std::array<uint32_t, cutum::SectionLightVolume::CellCount> pixels{};
+    glBindFramebuffer(GL_FRAMEBUFFER, Framebuffer);
+    glReadPixels(column * Width, 0, Width, Height, GL_RED_INTEGER,
+                 GL_UNSIGNED_INT, pixels.data());
+    return pixels;
+  }
+
+private:
+  static constexpr int Width = cutum::SectionLightVolume::Width;
+  static constexpr int Height = Width * Width;
+  cutum::UShaderProgram Program;
+  GLuint Vao{}, Texture{}, Framebuffer{};
+};
+
 static void ProbeCertifiedBinding(
     cutum::SectionRenderLightBindings &store,
     const std::shared_ptr<cutum::SectionRenderLightBinding> &binding)
 {
-  const auto compile = [](GLenum type, const std::string &source)
-  {
-    const auto shader = glCreateShader(type);
-    const char *text = source.c_str();
-    glShaderSource(shader, 1, &text, nullptr);
-    glCompileShader(shader);
-    GLint ok = 0;
-    glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
-    if (!ok)
-    {
-      char log[2048]{};
-      glGetShaderInfoLog(shader, sizeof(log), nullptr, log);
-      std::cerr << log << '\n';
-    }
-    Expect(ok != 0, "certified binding readback shader compiles");
-    return shader;
-  };
-  const auto vertex =
-      compile(GL_VERTEX_SHADER,
-              "#version 330 core\n"
-              "void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);"
-              "gl_Position=vec4(p*2.0-1.0,0,1);}");
-  const auto fragment =
-      compile(GL_FRAGMENT_SHADER,
-              std::string("#version 330 core\n") +
-                  cutum::SectionLightBindingTable::ShaderInterface() +
-                  "uniform uvec4 handle; uniform ivec3 origin;"
-                  "layout(location=0) out uint value;"
-                  "void main(){ivec2 p=ivec2(gl_FragCoord.xy);uint packed;"
-                  "bool ok=sectionLightFetch(handle,origin+"
-                  "ivec3(p.x-2,p.y%20-2,p.y/20-2),packed);"
-                  "value=ok?packed:256u;}");
-  const auto program = glCreateProgram();
-  glAttachShader(program, vertex);
-  glAttachShader(program, fragment);
-  glLinkProgram(program);
-  GLint linked = 0;
-  glGetProgramiv(program, GL_LINK_STATUS, &linked);
-  Expect(linked != 0, "certified binding readback program links");
-  GLuint vao = 0, texture = 0, framebuffer = 0;
-  glGenVertexArrays(1, &vao);
-  glBindVertexArray(vao);
-  glGenTextures(1, &texture);
-  glBindTexture(GL_TEXTURE_2D, texture);
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_R32UI, 20, 400, 0, GL_RED_INTEGER,
-               GL_UNSIGNED_INT, nullptr);
-  glGenFramebuffers(1, &framebuffer);
-  glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
-  glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
-                         texture, 0);
-  Expect(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE,
-         "certified binding readback framebuffer complete");
-  Expect(store.Bind(7, 8), "certified field/table resources bind");
-  glUseProgram(program);
-  glUniform1i(glGetUniformLocation(program, "uSectionLightAtlas"), 7);
-  glUniform1i(glGetUniformLocation(program, "uSectionLightBindings"), 8);
-  const auto incarnation = store.ShaderIncarnation();
-  const auto prepared_draw = store.PrepareDraw(binding);
-  Expect(prepared_draw.has_value(),
-         "physical source prepares a resident or ordered draw");
-  const auto words = *prepared_draw;
-  const auto origin = binding->GeometryInputs().coord * cutum::CHUNK_SIZE;
-  glUniform2uiv(glGetUniformLocation(program, "uSectionLightTableIncarnation"),
-                1, incarnation.data());
-  glUniform4uiv(glGetUniformLocation(program, "handle"), 1, words.data());
-  glUniform3i(glGetUniformLocation(program, "origin"), origin.x, origin.y,
-              origin.z);
-  glViewport(0, 0, 20, 400);
-  glDrawArrays(GL_TRIANGLES, 0, 3);
-  std::array<uint32_t, cutum::SectionLightVolume::CellCount> pixels{};
-  glReadPixels(0, 0, 20, 400, GL_RED_INTEGER, GL_UNSIGNED_INT, pixels.data());
+  CertifiedBindingReadback readback;
+  const auto words = store.PrepareDraw(binding);
+  Expect(words.has_value(), "physical source prepares a resident or ordered draw");
+  readback.Submit(store, *words, binding->GeometryInputs().coord * cutum::CHUNK_SIZE);
+  const auto pixels = readback.Read();
   const auto &expected = binding->LightSnapshot().Volume()->cells;
   for (size_t n = 0; n < pixels.size(); ++n)
     Expect(
         pixels[n] == expected[n],
         "published GPU binding reads every certified physical sky/block cell");
-  glBindFramebuffer(GL_FRAMEBUFFER, 0);
-  glUseProgram(0);
-  glBindVertexArray(0);
-  glDeleteFramebuffers(1, &framebuffer);
-  glDeleteTextures(1, &texture);
-  glDeleteVertexArrays(1, &vao);
-  glDeleteProgram(program);
-  glDeleteShader(vertex);
-  glDeleteShader(fragment);
-  Expect(glGetError() == GL_NO_ERROR,
-         "certified GPU field readback has no GL errors");
 }
 #endif
 
@@ -13772,6 +13776,147 @@ TestCrossCanonicalDark(cutum::UBlockRegistry &registry,
 #endif
 
 #if defined(SECTION_LIGHT_BINDING_DRIVER)
+static void TestEvictedLightBindingReuse(
+    cutum::UBlockRegistry &registry,
+    const cutum::UBlockDefinitionStorage *definitions)
+{
+  using namespace cutum;
+  const glm::ivec3 old_coord(-2, -1, 0), new_coord(2, -1, 0);
+  const auto old_origin = old_coord * CHUNK_SIZE;
+  const auto new_origin = new_coord * CHUNK_SIZE;
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  world.SetBlock(old_origin + glm::ivec3(4), kStone);
+  world.SetBlock(new_origin + glm::ivec3(4), kStone);
+  world.SetBlock(new_origin + glm::ivec3(8), kFire);
+
+  RelightJobSpec spec;
+  spec.min_world_y = world.GetVerticalProfile().MinY;
+  spec.max_world_y = world.GetVerticalProfile().MaxY;
+  for (const auto coord : {old_coord, new_coord})
+  {
+    const auto result = UChunkRelightSnapshot::CaptureSections(world, spec, {coord})
+                            .Compute(registry);
+    Expect(result.inputs_complete && result.chunks.size() == 1 &&
+               result.chunks[0].coord == coord && result.chunks[0].padded_light &&
+               InstallComputedLight(world, result.chunks[0], true, true) &&
+               world.RecordLightCalculation(result, registry.GetDefinitionsCatalogSnapshot()) == 1,
+           "eviction fixture computes and certifies each physical field");
+  }
+  const auto original = world.CaptureRenderLightSnapshot(old_coord);
+  const auto successor = world.CaptureRenderLightSnapshot(new_coord);
+  Expect(original && successor && original->Volume()->cells != successor->Volume()->cells,
+         "eviction fixture has distinct predecessor and successor light values");
+
+  SectionRenderLightBindings resources;
+  UChunkMeshCache cache;
+  auto settings = MakeFrustumMeshSettings();
+  settings.GpuPackedMeshing = false;
+  settings.FrustumCulling = false;
+  settings.Lighting = LightingMode::Full;
+  cache.SetRenderSettings(settings);
+  const auto epoch = cache.GetCaptureStore().WorldEpoch();
+  Expect(resources.BeginWorld(epoch, original->GeometryInputs().world_geometry_identity,
+                              1, SectionLightVolume::CellCount, 1),
+         "eviction fixture initializes one resident page and binding");
+  cache.SetPrepareRenderLightFn(
+      [&](uint64_t source_epoch, const SectionGeometryRenderInputs &geometry,
+          const SectionRenderLightSnapshot &light) {
+        return resources.Prepare(source_epoch, geometry, light);
+      });
+  cache.RebuildChunkImmediate(world, registry, old_coord);
+  Expect(cache.HasDrawableGreedyMesh(old_coord) && cache.GetPublishCount(old_coord) == 1,
+         "normal synchronous mesh path publishes the predecessor");
+
+  UGreedyGpuBackend backend;
+  GreedyGpuPassCache pass;
+  pass.passId = GreedyGpuPassId::Opaque;
+  std::vector<GreedyBatchRef> refs;
+  cache.AppendGreedyPassBatchRefs(old_coord, false, refs);
+  backend.RefreshPassRefs(pass, cache, refs, cache.GetMeshRevision(), cache.GetCullRevision(), 1);
+  Expect(pass.batches.size() == 1 &&
+             pass.batches.front().renderLightBinding == cache.GetPublishedRenderLightBinding(old_coord) &&
+             resources.IsResident(pass.batches.front().renderLightBinding),
+         "actual GPU draw cohort holds the published predecessor lease");
+  const std::weak_ptr<SectionRenderLightBinding> old_lease = pass.batches.front().renderLightBinding;
+  const auto old_words = resources.PrepareDraw(pass.batches.front().renderLightBinding);
+  Expect(old_words.has_value(), "predecessor lease prepares a resident draw");
+
+  RenderImageCensus image_names;
+  resources.InspectRenderImages(image_names);
+  const auto before = image_names.Read();
+  constexpr auto logical_bytes = SectionLightVolume::CellCount + 2 * 4 * sizeof(uint32_t);
+  const auto have_extent = [](const RenderImageSnapshot &snapshot, GLenum target, GLint format,
+                              GLint width, GLint height, GLint depth) {
+    return std::any_of(snapshot.images.begin(), snapshot.images.end(), [&](const auto &image) {
+      if (image.target != target || image.levels.size() != 1)
+        return false;
+      const auto &level = image.levels.front();
+      return level.format == format && level.width == width &&
+             level.height == height && level.depth == depth;
+    });
+  };
+  const auto matches_budget = [&](const RenderImageSnapshot &snapshot) {
+    constexpr int width = SectionLightVolume::Width;
+    return snapshot.contextAvailable && !snapshot.failedQueries && snapshot.images.size() == 2 &&
+           snapshot.logicalBytes == logical_bytes &&
+           have_extent(snapshot, GL_TEXTURE_3D, GL_R8UI, width, width, width) &&
+           have_extent(snapshot, GL_TEXTURE_2D, GL_RGBA32UI, 2, 1, 1);
+  };
+  Expect(matches_budget(before),
+         "actual one-page atlas and metadata image match the configured budget");
+  CertifiedBindingReadback readback(3);
+  readback.Submit(resources, *old_words, old_origin, 0);
+  cache.RemoveChunk(old_coord);
+  const auto acquire_successor = [&]() {
+    return resources.Prepare(epoch, successor->GeometryInputs(), *successor);
+  };
+  Expect(!cache.HasDrawableGreedyMesh(old_coord) && !cache.GetPublishedRenderLightBinding(old_coord) &&
+             resources.IsResident(pass.batches.front().renderLightBinding) && !acquire_successor(),
+         "eviction removes the cache publication while the draw lease still owns the only page");
+  backend.DestroyPass(pass);
+  Expect(old_lease.expired() && !acquire_successor(),
+         "last draw release retires the page before the caller collects its GPU fence");
+  // Wait for completion after releasing the lease and defer all readbacks
+  // until the exact slot has been reused.
+  glFinish();
+  resources.CollectRetired();
+  cache.RebuildChunkImmediate(world, registry, new_coord);
+  const auto current = cache.GetPublishedRenderLightBinding(new_coord);
+  Expect(cache.HasDrawableGreedyMesh(new_coord) && cache.GetPublishCount(new_coord) == 1 &&
+             resources.IsResident(current),
+         "normal mesh publication reuses the released page once its fence completes");
+  const auto new_words = resources.PrepareDraw(current);
+  Expect(new_words && (*new_words)[0] == (*old_words)[0] &&
+             (*new_words)[1] == (*old_words)[1] + 1 &&
+             (*new_words)[2] == (*old_words)[2] && (*new_words)[3] == (*old_words)[3],
+         "same atlas and binding slot is reused with a new generation");
+  // Probe the old words at the successor origin to test generation rejection.
+  readback.Submit(resources, *old_words, new_origin, 1);
+  readback.Submit(resources, *new_words, new_origin, 2);
+  const auto previous_pixels = readback.Read(0);
+  const auto stale_pixels = readback.Read(1);
+  const auto current_pixels = readback.Read(2);
+  const auto &old_cells = original->Volume()->cells;
+  const auto &new_cells = successor->Volume()->cells;
+  Expect(std::equal(previous_pixels.begin(), previous_pixels.end(), old_cells.begin()) &&
+             std::all_of(stale_pixels.begin(), stale_pixels.end(), [](uint32_t value) { return value == 256; }) &&
+             std::equal(current_pixels.begin(), current_pixels.end(), new_cells.begin()),
+         "queued predecessor samples survive reuse, stale words are rejected, and new words read the successor");
+  const auto after = image_names.Read();
+  Expect(matches_budget(after) &&
+             std::equal(before.images.begin(), before.images.end(), after.images.begin(),
+                        [](const auto &a, const auto &b) {
+                          return a.name == b.name && a.logicalBytes == b.logicalBytes;
+                        }),
+         "reclamation and reuse keep the original driver images and logical allocation");
+  std::cout << "section_light_binding_eviction_driver_test: PASS slot=" << (*new_words)[0]
+            << " old_generation=" << (*old_words)[1] << " new_generation=" << (*new_words)[1]
+            << " old_cells=" << old_cells.size() << " stale_cells=" << stale_pixels.size()
+            << " new_cells=" << new_cells.size() << " logical_image_bytes=" << logical_bytes << '\n';
+}
+
 static void
 TestOrderedFieldBindings(cutum::UBlockRegistry &registry,
                          const cutum::UBlockDefinitionStorage *definitions)
@@ -14573,8 +14718,10 @@ int main(int argc, char **argv)
   const bool catalog_roots_driver=argc==3 && std::string(argv[1])=="--catalog-publication-roots-driver";
   const bool gpu_memory_driver = argc == 3 && std::string(argv[1]) == "--windows-gpu-memory";
   const bool terrain_buffers_driver = argc == 3 && std::string(argv[1]) == "--terrain-gpu-buffers";
+  const bool light_binding_eviction_driver =
+      argc == 2 && std::string_view(argv[1]) == "--light-binding-eviction-driver";
   if (catalog_roots_driver || visibility_driver || gles_cross_driver || packed_lifecycle_driver || gpu_memory_driver ||
-      terrain_buffers_driver ||
+      terrain_buffers_driver || light_binding_eviction_driver ||
       (argc == 2 && std::string(argv[1]) == "--light-binding-driver"))
   {
     const auto cold_gpu_memory = gpu_memory_driver ? cutum::ReadWindowsMemoryCheckpoint() : cutum::WindowsMemoryCheckpoint{};
@@ -14751,7 +14898,9 @@ int main(int argc, char **argv)
                                true);
       TestSurfacePhysicalField(registry, definitions.get(), false, true);
     }
-    if (visibility_driver)
+    if (light_binding_eviction_driver)
+      TestEvictedLightBindingReuse(registry, definitions.get());
+    else if (visibility_driver)
       TestMaterialVisibilityParity(registry, definitions.get(), true,
                                    gles_visibility_driver);
     else if (gles_cross_driver)
@@ -14772,6 +14921,7 @@ int main(int argc, char **argv)
       TestGeometryWaitsForPhysicalLight(registry, definitions.get(), true,
                                         true);
       TestFirstComputedLightPublication(registry, definitions.get(), true);
+      TestEvictedLightBindingReuse(registry, definitions.get());
       TestOrderedFieldBindings(registry, definitions.get());
       TestCrossLightArtifactTransport(registry, definitions.get(), true);
       TestCrossPassFailureAtomicity(registry, definitions.get(), false);
@@ -14781,6 +14931,8 @@ int main(int argc, char **argv)
            "certified binding integration has no GL errors");
     glfwDestroyWindow(window);
     glfwTerminate();
+    if (light_binding_eviction_driver)
+      return 0;
     if (visibility_driver)
     {
       std::cout << "gpu_material_visibility_driver_test: PASS (actual "
