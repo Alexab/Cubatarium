@@ -52,6 +52,7 @@
 #include "Test/AllocatorWorkerThreadFixture.h"
 #include "Test/AllocatorReturnedControlsFixture.h"
 #include "Test/AsyncIoStorageFixture.h"
+#include "Test/WorldOwnedStorageFixture.h"
 #include "App/Platform/StreamingSchedulerReinitProbe.h"
 #include "Test/Native/TextureAtlasConstructionProbe.h"
 #include "WorldGen/Core/CatalogJsonSource.h"
@@ -1923,6 +1924,8 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
                   disabled == 0 && disabled_kept_cursor && rotated_32 && second == 2 && reached_target &&
                   exact_partial && kept_waiters && at_target == 0 && no_revisit && no_dispatch,
               "pending pressure reconciliation services exact proofs with bounded fair visits");
+      report["column_light_reconciliation"] = WorldOwnedStorageProbe::ColumnLightReconciliation();
+      report["held_section_publication"] = WorldOwnedStorageProbe::HeldSectionPublication();
     });
     RunTerrainProbePhase([&] {
       struct RestoreDeadline

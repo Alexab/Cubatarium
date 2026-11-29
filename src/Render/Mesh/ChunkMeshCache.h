@@ -1036,6 +1036,13 @@ public:
   /// Actual async CPU worker/completed ownership; unlike the compatibility
   /// source-revision owner, this ends when the result transfers to GPU apply.
   bool HasCpuMeshBuildInFlight(glm::ivec3 chunk_coord) const;
+  struct SectionWorkObservation
+  {
+    const char *owner;
+    const char *next_transition;
+  };
+  /// Describe the concrete publication owner without advancing any queue.
+  SectionWorkObservation ObserveSectionWork(glm::ivec3 coord) const;
   /// Drop stale async apply for this chunk (revision bump + clear
   /// RemeshAfterApply).
   void InvalidateInFlightMeshBuild(glm::ivec3 chunk_coord);

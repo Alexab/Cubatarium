@@ -6884,7 +6884,7 @@ int UWorld::ReconcilePendingLightRanges(
   // Rotation is independent of distance and unordered-map order. Work that
   // loses a FIFO slot retains an owner here; unknown inputs wait without
   // repeatedly dispatching the same lower-bound calculation.
-  const auto visits = std::min<std::size_t>(32, PendingLightRepairScan.size());
+  const auto visits = std::min(kColumnLightMaintenanceVisits, PendingLightRepairScan.size());
   int admitted = 0;
   int reconciled = 0;
   for (std::size_t n = 0; n < visits && PendingLightRepairScan.size() > target_count; ++n)
@@ -7945,7 +7945,7 @@ int UWorld::RemeshTicketedFullyDarkStalledNearFocus(
 
 void UWorld::NoteColumnRepairNeeded(glm::ivec2 ground_xz)
 {
-  StickyRemeshAfterLight.insert(ground_xz);
+  StickyRemeshAfterLight.Insert(ground_xz);
 }
 
 int UWorld::RemeshColumnSeamTicket(glm::ivec2 ground_xz)
@@ -8821,7 +8821,7 @@ int UWorld::CountPendingDarkFocusMeshes(glm::ivec3 focus_ground_chunk,
 
 bool UWorld::IsColumnStickyRemesh(glm::ivec2 ground_xz) const
 {
-  return StickyRemeshAfterLight.find(ground_xz) != StickyRemeshAfterLight.end();
+  return StickyRemeshAfterLight.count(ground_xz) != 0;
 }
 
 void UWorld::ClearStickyRemeshAfterLightColumn(glm::ivec2 ground_xz)
@@ -8834,7 +8834,7 @@ void UWorld::ClearStickyRemeshAfterLightColumn(glm::ivec2 ground_xz)
 
 void UWorld::NoteStickyRemeshAfterLight(glm::ivec2 ground_xz)
 {
-  if (StickyRemeshAfterLight.insert(ground_xz).second)
+  if (StickyRemeshAfterLight.Insert(ground_xz))
   {
     ++PhysicsTelemetryData.StickyInsertOtherN;
   }
@@ -9027,240 +9027,257 @@ int UWorld::ClearPendingLightAfterMeshCommitted(
   const int cy0 = FloorDiv(band_min, CHUNK_SIZE);
   const int cy1 = FloorDiv(band_max, CHUNK_SIZE);
   int cleared = 0;
-  for (auto it = PendingLightBeforeMesh.begin();
-       it != PendingLightBeforeMesh.end() && cleared < max_columns;)
+  const auto service_pending = [&]
   {
-    if (observation)
-      ++observation->pending_visits;
-    const glm::ivec2 key = it->first;
-    const int dist =
-        std::max(std::abs(key.x - focus.x), std::abs(key.y - focus.z));
-    if (dist > radius)
+    const auto visits = std::min(kColumnLightMaintenanceVisits, PendingLightRepairScan.size());
+    for (size_t n = 0; n < visits && !PendingLightRepairScan.empty() && cleared < max_columns; ++n)
     {
-      ++it;
-      continue;
-    }
-    const glm::ivec3 ground(key.x, 0, key.y);
-    const ColumnRecord *settled_rec = ColumnRecords.Find(key);
-    const bool legal_settled_early =
-        settled_rec && settled_rec->legal_dark_settled;
-    if (!IsColumnLitReady(ground, observation) && !legal_settled_early)
-    {
-      ++it;
-      continue;
-    }
-    // PendingLight owns a recorded Y range. Do not satisfy it with a mesh
-    // from the camera's current vertical band, which may be unrelated.
-    const int ticket_min_y =
-        std::max(ProceduralTemplate.MinHeight, it->second.min_y);
-    const int ticket_max_y = std::min(max_y, it->second.max_y);
-    if (ticket_max_y < ticket_min_y)
-    {
-      ++it;
-      continue;
-    }
-    const int ticket_cy0 = FloorDiv(ticket_min_y, CHUNK_SIZE);
-    const int ticket_cy1 = FloorDiv(ticket_max_y, CHUNK_SIZE);
-    bool has_terminal_slice = false;
-    bool all_resident_slices_accounted = true;
-    for (int cy = ticket_cy0; cy <= ticket_cy1; ++cy)
-    {
-      const glm::ivec3 coord(key.x, cy, key.y);
-      if (MeshService->HasGreedyMesh(coord))
+      if (observation)
+        ++observation->pending_visits;
+      const auto entry = PendingLightRepairScan.begin();
+      const auto key = *entry;
+      PendingLightRepairScan.splice(PendingLightRepairScan.end(), PendingLightRepairScan, entry);
+      const auto it = PendingLightBeforeMesh.find(key);
+      if (it == PendingLightBeforeMesh.end())
+        continue;
+      const int dist =
+          std::max(std::abs(key.x - focus.x), std::abs(key.y - focus.z));
+      if (dist > radius)
       {
-        has_terminal_slice = true;
         continue;
       }
-      if (MeshService->IsPendingGpuApply(coord) ||
-          MeshService->HasInflightMeshBuild(coord))
+      const glm::ivec3 ground(key.x, 0, key.y);
+      const ColumnRecord *settled_rec = ColumnRecords.Find(key);
+      const bool legal_settled_early =
+          settled_rec && settled_rec->legal_dark_settled;
+      if (!IsColumnLitReady(ground, observation) && !legal_settled_early)
       {
-        has_terminal_slice = true;
         continue;
       }
-      const UChunk *slice = BlockWorld.GetChunkManager().GetChunk(coord);
-      if (slice && slice->IsAirOnly())
+      // PendingLight owns a recorded Y range. Do not satisfy it with a mesh
+      // from the camera's current vertical band, which may be unrelated.
+      const int ticket_min_y =
+          std::max(ProceduralTemplate.MinHeight, it->second.min_y);
+      const int ticket_max_y = std::min(max_y, it->second.max_y);
+      if (ticket_max_y < ticket_min_y)
       {
-        has_terminal_slice = true;
+        continue;
       }
-      else if (slice)
-      {
-        all_resident_slices_accounted = false;
-        break;
-      }
-    }
-    if (!has_terminal_slice || !all_resident_slices_accounted)
-    {
-      ++it;
-      continue;
-    }
-    // A40/A42e: PendingLight clears on terminal Relight outcome (LitDrawable /
-    // LitReady or LegalDarkSettled) — checked via IsColumnLitReady above.
-    // Observational FullyDark/StaleVL mesh must NOT pin PL: SoftDefer stays ON,
-    // ShouldRejectDarkMeshCommit rejects remesh, Capture stays dark (A42d
-    // ok_remesh>0 / VB stuck). LightRepair remesh heals after SoftDefer lifts.
-    if (MeshService->HasDirtyInColumnBand(key, it->second.min_y,
-                                          it->second.max_y))
-    {
-      bool only_gpu_inflight = true;
+      const int ticket_cy0 = FloorDiv(ticket_min_y, CHUNK_SIZE);
+      const int ticket_cy1 = FloorDiv(ticket_max_y, CHUNK_SIZE);
+      bool has_terminal_slice = false;
+      bool all_resident_slices_accounted = true;
       for (int cy = ticket_cy0; cy <= ticket_cy1; ++cy)
       {
         const glm::ivec3 coord(key.x, cy, key.y);
-        if (!MeshService->IsChunkMeshDirty(coord))
+        if (MeshService->HasGreedyMesh(coord))
         {
+          has_terminal_slice = true;
           continue;
         }
-        if (!MeshService->IsPendingGpuApply(coord) &&
-            !MeshService->HasInflightMeshBuild(coord))
+        if (MeshService->IsPendingGpuApply(coord) ||
+            MeshService->HasInflightMeshBuild(coord))
         {
-          only_gpu_inflight = false;
+          has_terminal_slice = true;
+          continue;
+        }
+        const UChunk *slice = BlockWorld.GetChunkManager().GetChunk(coord);
+        if (slice && slice->IsAirOnly())
+        {
+          has_terminal_slice = true;
+        }
+        else if (slice)
+        {
+          all_resident_slices_accounted = false;
           break;
         }
       }
-      if (!only_gpu_inflight)
+      if (!has_terminal_slice || !all_resident_slices_accounted)
       {
-        ++it;
         continue;
       }
-    }
-    ReleaseInactiveAsyncRelightColumn(key);
-    it->second.Reconcile(
-        [&](int cy)
+      // A40/A42e: PendingLight clears on terminal Relight outcome (LitDrawable /
+      // LitReady or LegalDarkSettled) — checked via IsColumnLitReady above.
+      // Observational FullyDark/StaleVL mesh must NOT pin PL: SoftDefer stays ON,
+      // ShouldRejectDarkMeshCommit rejects remesh, Capture stays dark (A42d
+      // ok_remesh>0 / VB stuck). LightRepair remesh heals after SoftDefer lifts.
+      if (MeshService->HasDirtyInColumnBand(key, it->second.min_y,
+                                            it->second.max_y))
+      {
+        bool only_gpu_inflight = true;
+        for (int cy = ticket_cy0; cy <= ticket_cy1; ++cy)
         {
-          return HasCurrentColumnLightCoverage(
-              key, cy * CHUNK_SIZE, cy * CHUNK_SIZE + CHUNK_SIZE - 1,
-              observation);
-        });
-    if (!it->second.Empty())
-    {
-      ++it;
-      continue;
+          const glm::ivec3 coord(key.x, cy, key.y);
+          if (!MeshService->IsChunkMeshDirty(coord))
+          {
+            continue;
+          }
+          if (!MeshService->IsPendingGpuApply(coord) &&
+              !MeshService->HasInflightMeshBuild(coord))
+          {
+            only_gpu_inflight = false;
+            break;
+          }
+        }
+        if (!only_gpu_inflight)
+        {
+          continue;
+        }
+      }
+      ReleaseInactiveAsyncRelightColumn(key);
+      it->second.Reconcile(
+          [&](int cy)
+          {
+            return HasCurrentColumnLightCoverage(
+                key, cy * CHUNK_SIZE, cy * CHUNK_SIZE + CHUNK_SIZE - 1,
+                observation);
+          });
+      if (!it->second.Empty())
+      {
+        continue;
+      }
+      ErasePendingLightRange(it);
+      StickyRemeshAfterLight.erase(key);
+      // A41: ClearPending must not write RenderReady — sole Ready = LitDrawable.
+      SetColumnEmergeState(ground, ColumnEmergeState::LitReady);
+      ++cleared;
     }
-    it = ErasePendingLightRange(it);
-    StickyRemeshAfterLight.erase(key);
-    // A41: ClearPending must not write RenderReady — sole Ready = LitDrawable.
-    SetColumnEmergeState(ground, ColumnEmergeState::LitReady);
-    ++cleared;
-  }
-  for (auto it = StickyRemeshAfterLight.begin();
-       it != StickyRemeshAfterLight.end() && cleared < max_columns;)
+  };
+  const auto service_sticky = [&]
   {
-    if (observation)
-      ++observation->sticky_visits;
-    const glm::ivec2 key = *it;
-    if (PendingLightBeforeMesh.count(key) != 0)
+    const auto visits = std::min(kColumnLightMaintenanceVisits, StickyRemeshAfterLight.size());
+    for (size_t n = 0; n < visits && !StickyRemeshAfterLight.empty() && cleared < max_columns; ++n)
     {
-      ++it;
-      continue;
-    }
-    const int dist =
-        std::max(std::abs(key.x - focus.x), std::abs(key.y - focus.z));
-    if (dist > radius)
-    {
-      it = StickyRemeshAfterLight.erase(it);
-      continue;
-    }
-    const glm::ivec3 ground(key.x, 0, key.y);
-    bool has_mesh = false;
-    for (int cy = cy0; cy <= cy1; ++cy)
-    {
-      if (MeshService->HasGreedyMesh(glm::ivec3(key.x, cy, key.y)))
+      if (observation)
+        ++observation->sticky_visits;
+      const auto key = StickyRemeshAfterLight.RotateFront();
+      if (PendingLightBeforeMesh.count(key) != 0)
       {
-        has_mesh = true;
-        break;
+        continue;
       }
-    }
-    if (!has_mesh)
-    {
-      ++it;
-      continue;
-    }
-    // I6: lit + mesh + no stale-dark → clear sticky even if Dirty still queues
-    // remesh. Holding sticky for Dirty pinned autofly post_stop sticky 4–6
-    // while manual calm clears to 0 (async remesh does not need sticky SoT).
-    bool still_stale = false;
-    for (int cy = cy0; cy <= cy1; ++cy)
-    {
-      const glm::ivec3 coord(key.x, cy, key.y);
-      if (MeshService->HasGreedyMesh(coord) &&
-          MeshService->ChunkHasStaleDarkFaces(coord, BlockWorld))
+      const int dist =
+          std::max(std::abs(key.x - focus.x), std::abs(key.y - focus.z));
+      if (dist > radius)
       {
-        still_stale = true;
-        break;
+        StickyRemeshAfterLight.erase(key);
+        continue;
       }
-    }
-    // Trusted disk bake-before-present: promote LitReady only when remesh left
-    // non-FullyDark drawable (residual void → RelightThenMesh, not LitReady).
-    if (!IsColumnLitReady(ground, observation))
-    {
-      const bool trusted =
-          Persistence && Persistence->IsColumnLightComplete(key);
-      bool has_lit_drawable = false;
-      bool remesh_in_flight = false;
+      const glm::ivec3 ground(key.x, 0, key.y);
+      bool has_mesh = false;
+      for (int cy = cy0; cy <= cy1; ++cy)
+      {
+        if (MeshService->HasGreedyMesh(glm::ivec3(key.x, cy, key.y)))
+        {
+          has_mesh = true;
+          break;
+        }
+      }
+      if (!has_mesh)
+      {
+        continue;
+      }
+      // I6: lit + mesh + no stale-dark → clear sticky even if Dirty still queues
+      // remesh. Holding sticky for Dirty pinned autofly post_stop sticky 4–6
+      // while manual calm clears to 0 (async remesh does not need sticky SoT).
+      bool still_stale = false;
       for (int cy = cy0; cy <= cy1; ++cy)
       {
         const glm::ivec3 coord(key.x, cy, key.y);
-        if (MeshService->HasDrawableGreedyMesh(coord) &&
-            !MeshService->GetCache().ChunkHasFullyDarkFace(coord))
+        if (MeshService->HasGreedyMesh(coord) &&
+            MeshService->ChunkHasStaleDarkFaces(coord, BlockWorld))
         {
-          has_lit_drawable = true;
-        }
-        if (ColumnHasRemeshOwner(MeshService->IsChunkMeshDirty(coord),
-                                 MeshService->IsRemeshAfterApplyPending(coord),
-                                 MeshService->IsPendingGpuApply(coord),
-                                 MeshService->HasInflightMeshBuild(coord)))
-        {
-          remesh_in_flight = true;
+          still_stale = true;
+          break;
         }
       }
-      if (!trusted ||
-          !ShouldSetLitReadyOnTrustedDisk(has_lit_drawable, remesh_in_flight))
+      // Trusted disk bake-before-present: promote LitReady only when remesh left
+      // non-FullyDark drawable (residual void → RelightThenMesh, not LitReady).
+      if (!IsColumnLitReady(ground, observation))
       {
-        // Residual FullyDark after remesh: RelightThenMesh owns heal, not
-        // LitReady.
-        if (trusted && !remesh_in_flight)
+        const bool trusted =
+            Persistence && Persistence->IsColumnLightComplete(key);
+        bool has_lit_drawable = false;
+        bool remesh_in_flight = false;
+        for (int cy = cy0; cy <= cy1; ++cy)
         {
-          bool any_drawable = false;
-          for (int cy = cy0; cy <= cy1; ++cy)
+          const glm::ivec3 coord(key.x, cy, key.y);
+          if (MeshService->HasDrawableGreedyMesh(coord) &&
+              !MeshService->GetCache().ChunkHasFullyDarkFace(coord))
           {
-            if (MeshService->HasDrawableGreedyMesh(
-                    glm::ivec3(key.x, cy, key.y)))
+            has_lit_drawable = true;
+          }
+          if (ColumnHasRemeshOwner(MeshService->IsChunkMeshDirty(coord),
+                                   MeshService->IsRemeshAfterApplyPending(coord),
+                                   MeshService->IsPendingGpuApply(coord),
+                                   MeshService->HasInflightMeshBuild(coord)))
+          {
+            remesh_in_flight = true;
+          }
+        }
+        if (!trusted ||
+            !ShouldSetLitReadyOnTrustedDisk(has_lit_drawable, remesh_in_flight))
+        {
+          // Residual FullyDark after remesh: RelightThenMesh owns heal, not
+          // LitReady.
+          if (trusted && !remesh_in_flight)
+          {
+            bool any_drawable = false;
+            for (int cy = cy0; cy <= cy1; ++cy)
             {
-              any_drawable = true;
-              break;
+              if (MeshService->HasDrawableGreedyMesh(
+                      glm::ivec3(key.x, cy, key.y)))
+              {
+                any_drawable = true;
+                break;
+              }
+            }
+            if (any_drawable && !has_lit_drawable)
+            {
+              GetColumnFlowExecutor().EnqueueForWorld(*this, key,
+                                              ColumnWorkKind::RelightThenMesh,
+                                              /*priority=*/80);
             }
           }
-          if (any_drawable && !has_lit_drawable)
-          {
-            GetColumnFlowExecutor().EnqueueForWorld(*this, key,
-                                            ColumnWorkKind::RelightThenMesh,
-                                            /*priority=*/80);
-          }
+          continue;
         }
-        ++it;
+        SetColumnEmergeState(ground, ColumnEmergeState::LitReady);
+      }
+      else if (still_stale)
+      {
         continue;
       }
-      SetColumnEmergeState(ground, ColumnEmergeState::LitReady);
-    }
-    else if (still_stale)
-    {
-      ++it;
-      continue;
-    }
-    if (MeshService->HasDirtyInColumnBand(key, band_min, band_max))
-    {
-      // Keep draining remesh, but sticky gate is for black/stale faces only.
-      it = StickyRemeshAfterLight.erase(it);
-      // A41: sticky clear → LitReady, not RenderReady (sole Ready =
-      // LitDrawable).
+      if (MeshService->HasDirtyInColumnBand(key, band_min, band_max))
+      {
+        // Keep draining remesh, but sticky gate is for black/stale faces only.
+        StickyRemeshAfterLight.erase(key);
+        // A41: sticky clear → LitReady, not RenderReady (sole Ready =
+        // LitDrawable).
+        SetColumnEmergeState(ground, ColumnEmergeState::LitReady);
+        ++cleared;
+        continue;
+      }
+      // Keep sticky only while stale-dark remesh debt remains. Void-edge faces
+      // are Relight-owned — holding sticky forced RemeshSeam thrash (201621).
+      StickyRemeshAfterLight.erase(key);
       SetColumnEmergeState(ground, ColumnEmergeState::LitReady);
       ++cleared;
-      continue;
     }
-    // Keep sticky only while stale-dark remesh debt remains. Void-edge faces
-    // are Relight-owned — holding sticky forced RemeshSeam thrash (201621).
-    it = StickyRemeshAfterLight.erase(it);
-    SetColumnEmergeState(ground, ColumnEmergeState::LitReady);
-    ++cleared;
+  };
+
+  // A lane reaching the shared completion budget must not starve the other.
+  const bool both_lanes = !PendingLightRepairScan.empty() && !StickyRemeshAfterLight.empty();
+  const bool sticky_first = both_lanes && ServiceStickyRemeshFirst;
+  if (both_lanes)
+    ServiceStickyRemeshFirst = !ServiceStickyRemeshFirst;
+  if (sticky_first)
+  {
+    service_sticky();
+    service_pending();
+  }
+  else
+  {
+    service_pending();
+    service_sticky();
   }
   return cleared;
 }
@@ -11875,6 +11892,7 @@ bool UWorld::TryAbandonTerrainForWorldReplace()
   PendingLightBeforeMesh.clear();
   PendingLightRepairScan.clear();
   StickyRemeshAfterLight.clear();
+  ServiceStickyRemeshFirst = false;
   BlockWorld.Clear();
   if (MeshService)
   {
@@ -12258,6 +12276,79 @@ RequiredPresentationCoverage UWorld::SampleRequiredPresentationCoverage(
   return out;
 }
 
+nlohmann::json UWorld::ObserveRequiredPresentationBlocker(glm::ivec3 coord) const
+{
+  const auto &cache = GetMeshService().GetCache();
+  const auto *chunk = BlockWorld.GetChunkManager().GetChunk(coord);
+  const auto epoch = cache.GetCaptureStore().WorldEpoch();
+  const auto catalog = BlockRegistry->GetDefinitionsCatalogSnapshot();
+  const auto queue = cache.ObserveSectionWork(coord);
+  const bool field_required = RequiresLightingLitGate() &&
+      ((chunk && !HasCurrentNoSurfaceProof(coord)) ||
+       GetRenderDemandStore().HasLightSampleDemand(coord, epoch, StreamingFrameEpoch));
+  const bool field_current = field_required &&
+      BlockWorld.HasCompleteLightSamplingCalculation(coord, catalog);
+  const bool settled = chunk && ChunkSliceHasCurrentLightSettlement(*this, coord);
+  const glm::ivec3 ground(coord.x, 0, coord.z);
+  const char *owner = queue.owner;
+  const char *input_owner = "none";
+  const char *input_owner_scope = "none";
+  const char *waiting_for = "current_mesh_publication";
+  const char *next = queue.next_transition;
+  if (!chunk && (!IsTerrainColumnCompleteFast(ground) ||
+                 !BlockWorld.IsKnownAbsentAirChunk(coord)))
+  {
+    waiting_for = "terrain_section_or_known_air";
+    const auto *scheduler = Streaming ? Streaming->GetChunkScheduler() : nullptr;
+    if (Persistence && Persistence->HasTerrainColumnIoOwner(ground))
+      input_owner = "terrain_disk_load";
+    else if (scheduler && scheduler->IsPending(ground))
+      input_owner = "terrain_generation_scheduler";
+    if (input_owner != std::string_view("none"))
+      input_owner_scope = "column";
+    next = "obtain_current_terrain_section";
+  }
+  else if (field_required && !field_current)
+  {
+    waiting_for = "current_physical_light_field";
+    next = "install_current_light_calculation";
+    const glm::ivec2 column(coord.x, coord.z);
+    if (IsAsyncRelightColumnInFlight(column))
+    {
+      input_owner = "async_relight_column";
+      input_owner_scope = "column";
+    }
+    else if (Persistence)
+    {
+      const auto light_queue = Persistence->GetTerrainColumnRelightQueueInfo(column * CHUNK_SIZE);
+      if (light_queue.y_band_defined && light_queue.min_world_y <= coord.y * CHUNK_SIZE &&
+          light_queue.max_world_y >= (coord.y + 1) * CHUNK_SIZE - 1)
+      {
+        if (light_queue.in_deque)
+          input_owner = "terrain_relight_fifo";
+        else if (light_queue.deferred_visible)
+          input_owner = "deferred_visible_relight";
+        else if (light_queue.deferred_far)
+          input_owner = "deferred_far_relight";
+        if (light_queue.in_deque || light_queue.deferred_visible || light_queue.deferred_far)
+          input_owner_scope = "signed_section_band";
+      }
+    }
+  }
+  else if (field_required && chunk && !settled)
+  {
+    waiting_for = "current_light_settlement";
+    next = "confirm_current_light_calculation";
+  }
+  return {{"coord", {coord.x, coord.y, coord.z}}, {"world_epoch", epoch},
+          {"incarnation", chunk ? chunk->GetIncarnation() : 0},
+          {"owner", owner}, {"mesh_queue", queue.owner},
+          {"input_owner", input_owner}, {"input_owner_scope", input_owner_scope},
+          {"waiting_for", waiting_for}, {"next_transition", next},
+          {"physical_field_required", field_required},
+          {"physical_field_current", field_current}, {"settled", settled}};
+}
+
 bool UWorld::ValidateRequiredEnterPresentation(double elapsed_ms)
 {
   // A column ticket is not an executable owner of every vertical section.
@@ -12402,15 +12493,25 @@ bool UWorld::ValidateRequiredEnterPresentation(double elapsed_ms)
         {
           const glm::ivec3 coord(x, cy, z);
           const auto *chunk = BlockWorld.GetChunkManager().GetChunk(coord);
-          if (!chunk || HasCurrentChunkSlicePublication(coord))
+          if (!chunk)
+          {
+            if (coverage.missing_data_columns == 0 && coverage.unknown_sections == 0 &&
+                coverage.light_unready_sections == 0)
+              continue;
+            auto blocker = ObserveRequiredPresentationBlocker(coord);
+            if (blocker["waiting_for"] != "current_mesh_publication")
+              row["blockers"].push_back(std::move(blocker));
+            continue;
+          }
+          if (HasCurrentChunkSlicePublication(coord))
             continue;
           const auto *demand = GetRenderDemandStore().Find(coord);
           const auto published = cache.GetMeshPublishRevs(coord);
           int32_t queue_index = -1, queue_size = 0;
           const auto queue_kind =
               cache.GetDirtyQueueTrace(coord, queue_index, queue_size);
-          json blocker = {
-              {"coord", {x, cy, z}},
+          auto blocker = ObserveRequiredPresentationBlocker(coord);
+          blocker.update({
               {"dirty_queue_kind", queue_kind},
               {"dirty_queue_index", queue_index},
               {"dirty_queue_size", queue_size},
@@ -12418,7 +12519,6 @@ bool UWorld::ValidateRequiredEnterPresentation(double elapsed_ms)
               {"drawable", mesh.HasDrawableGreedyMesh(coord)},
               {"published_draw", cache.HasPublishedSectionDraw(coord)},
               {"satisfies", mesh.HasMeshSatisfyingColumnReady(coord)},
-              {"settled", ChunkSliceHasCurrentLightSettlement(*this, coord)},
               {"inputs_current",
                cache.IsPublishedMeshCurrentForInputs(coord, BlockWorld)},
               {"dirty", mesh.IsChunkMeshDirty(coord)},
@@ -12441,7 +12541,7 @@ bool UWorld::ValidateRequiredEnterPresentation(double elapsed_ms)
               {"tracked_source_geom", cache.GetInflightSourceRevision(coord)},
               {"all_cpu_builder_owned", cache.GetAsyncBuilderInFlightCount()},
               {"all_mesh_completed", cache.GetMeshCompletedSize()},
-              {"published_geom", published.geom_rev}};
+              {"published_geom", published.geom_rev}});
           if (demand)
           {
             blocker["geom"] = {demand->desired_geom_rev,
@@ -13970,14 +14070,14 @@ int UWorld::RepairEnterLitSnapshotFullyDarkRemesh()
           MeshService->IsRemeshAfterApplyPending(coord) ||
           MeshService->HasInflightMeshBuild(coord))
       {
-        StickyRemeshAfterLight.insert(col);
+        StickyRemeshAfterLight.Insert(col);
         touched = true;
         continue;
       }
       if (MeshService->IsPendingGpuApply(coord))
       {
         MeshService->PreferKickPendingGpuQueued(coord);
-        StickyRemeshAfterLight.insert(col);
+        StickyRemeshAfterLight.Insert(col);
         touched = true;
         ++scheduled;
         continue;

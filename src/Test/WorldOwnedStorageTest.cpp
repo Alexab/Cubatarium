@@ -6,13 +6,85 @@
 #include <fstream>
 #include <iostream>
 
+namespace
+{
+nlohmann::json CheckStickyRemeshOrderStorage()
+{
+  struct Hash
+  {
+    size_t operator()(glm::ivec2 key) const { return static_cast<size_t>(key.x); }
+  };
+  using Columns = cutum::StickyRemeshColumns<Hash>;
+  const auto require = [](bool condition, const char *message) {
+    if (!condition)
+      throw std::runtime_error(message);
+  };
+  const glm::ivec2 added(8, 0);
+  const auto fill = [](Columns &columns) {
+    for (int x = 0; x < 8; ++x)
+      columns.Insert({x, 0});
+  };
+  size_t attempted_requests = 0;
+  size_t before_bytes = 0;
+  size_t after_bytes = 0;
+  {
+    observation::Scope measured;
+    Columns columns;
+    fill(columns);
+    before_bytes = columns.RequestedStorage().requested;
+    require(columns.RequestedStorage().supported && before_bytes == observation::State.live,
+            "sticky order/index requests match the observed initial owner");
+    const auto before = observation::State.attempts;
+    require(columns.Insert(added), "new sticky key is admitted");
+    attempted_requests = observation::State.attempts - before;
+    after_bytes = columns.RequestedStorage().requested;
+    require(attempted_requests >= 2 && after_bytes == observation::State.live,
+            "sticky order/index requests match retained storage after insertion");
+  }
+  for (size_t cutoff = 0; cutoff < attempted_requests; ++cutoff)
+  {
+    observation::Scope measured;
+    Columns columns;
+    fill(columns);
+    observation::State.fail_after = observation::State.attempts + cutoff;
+    bool refused = false;
+    try { columns.Insert(added); } catch (const std::bad_alloc &) { refused = true; }
+    observation::State.fail_after = SIZE_MAX;
+    require(refused && columns.size() == 8 && columns.count(added) == 0 &&
+                columns.RequestedStorage().requested == observation::State.live,
+            "sticky admission refusal preserves existing keys and exact retained requests");
+    const auto before = observation::State.attempts;
+    observation::State.fail_after = before;
+    bool exact_order = true;
+    for (int x = 0; x < 8; ++x)
+    {
+      const auto key = columns.RotateFront();
+      const auto removed = columns.erase(key);
+      exact_order = exact_order && key == glm::ivec2(x, 0) && removed == 1;
+    }
+    const auto after = observation::State.attempts;
+    const auto retained = columns.RequestedStorage().requested;
+    observation::State.fail_after = SIZE_MAX;
+    require(exact_order && before == after && columns.empty() && retained == observation::State.live,
+            "sticky rotation, erase and observation do not allocate");
+    require(columns.Insert(added) && columns.RotateFront() == added,
+            "retry publishes the same exact sticky key after refusal");
+  }
+  return {{"initial_requested_bytes", before_bytes}, {"grown_requested_bytes", after_bytes},
+          {"refused_admission_prefixes", attempted_requests}, {"allocation_free_rotation_and_erase", true}};
+}
+} // namespace
+
 int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;
   const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
     if(argc>1 && std::string(argv[1])=="--column-light-reconciliation"){
       const auto receipt=WorldOwnedStorageProbe::ColumnLightReconciliation();
-      std::cout<<Json({{"status","PASS"},{"column_light_reconciliation",receipt}}).dump()<<'\n';return 0;
+      const auto owner=WorldOwnedStorageProbe::HeldSectionPublication();
+      std::cout<<Json({{"status","PASS"},{"column_light_reconciliation",receipt},
+                       {"held_section_publication",owner},
+                       {"sticky_order_storage",CheckStickyRemeshOrderStorage()}}).dump()<<'\n';return 0;
     }
     if(argc>1 && std::string(argv[1])=="--visual-admission-height-ranges"){
       const auto cases=WorldOwnedStorageProbe::VisualAdmissionHeightRanges();

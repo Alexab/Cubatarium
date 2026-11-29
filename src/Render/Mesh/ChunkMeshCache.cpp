@@ -2446,6 +2446,35 @@ bool UChunkMeshCache::HasCpuMeshBuildInFlight(glm::ivec3 chunk_coord) const
   return AsyncBuilder && AsyncBuilder->IsInFlight(chunk_coord);
 }
 
+UChunkMeshCache::SectionWorkObservation
+UChunkMeshCache::ObserveSectionWork(glm::ivec3 coord) const
+{
+  if (GeometryAwaitingLight_.count(coord))
+    return {"geometry_awaiting_light", "consume_retained_geometry"};
+  if (SynchronousMeshDelivery_ && SynchronousMeshDelivery_->coord == coord)
+    return {"synchronous_mesh_delivery", "consume_retained_geometry"};
+  if (std::any_of(ReturnedMeshResults_.begin(), ReturnedMeshResults_.end(),
+                  [coord](const auto &result) { return result.coord == coord; }))
+    return {"returned_cpu_mesh_result", "retry_result_delivery"};
+  if (GpuDelivery_ && GpuDelivery_->waiting && GpuDelivery_->pending.coord == coord)
+    return {"packed_mesh_delivery", "retry_result_delivery"};
+  if (IsPendingGpuQueued(coord))
+    return {"gpu_mesh_queue", "dispatch_gpu_geometry"};
+  if (IsPendingGpuApply(coord) || IsGpuExtractInFlight(coord))
+    return {"gpu_mesh_pipeline", "consume_gpu_result"};
+  if (HasCpuMeshBuildInFlight(coord))
+    return {"async_mesh_builder", "complete_or_drain_cpu_result"};
+  if (AsyncBuilder && AsyncBuilder->OwnsJobOrRetry(coord))
+    return {"async_mesh_builder_retry", "admit_geometry_retry"};
+  if (HasPendingCaptureWork(coord))
+    return {"mesh_capture", "consume_geometry_capture"};
+  if (PublishedLightRefreshPending_.count(coord))
+    return {"published_light_refresh", "refresh_published_light"};
+  if (Dirty.Contains(coord))
+    return {"dirty_mesh_queue", "admit_geometry"};
+  return {"none", "recover_publication_demand"};
+}
+
 bool UChunkMeshCache::HasInflightMeshBuild(glm::ivec3 chunk_coord) const
 {
   return PublishedLightRefreshPending_.count(chunk_coord) ||

@@ -5,6 +5,7 @@
 #include "World/Lighting/LightingPipelineFactory.h"
 #include "World/Lighting/FullLightingPipeline.h"
 #include "World/Mesh/WorldMeshService.h"
+#include "Render/Lighting/SectionRenderLightBinding.h"
 #include "Test/PipelineRetainedStorageFixture.h"
 
 namespace cutum {
@@ -98,11 +99,107 @@ struct WorldOwnedStorageProbe {
                        {"ready_pending", ready_pending}, {"partial_lower_pending", lower_pending},
                        {"partial_upper_pending", upper_pending}, {"new_waiter_pending", fresh_pending}});
     }
+    const auto sticky_storage = world.StickyRemeshAfterLight.RequestedStorage();
     return {{"initial_waiters", initial_waiters}, {"visits_per_lane", visits_per_lane},
             {"profile_sections", profile_sections}, {"arrivals_per_tick", 1},
             {"ordinary_pending_visits", ordinary.pending_visits},
             {"ordinary_sticky_visits", ordinary.sticky_visits},
-            {"ordinary_section_checks", ordinary.section_checks}, {"pressure_ticks", ticks}};
+            {"ordinary_section_checks", ordinary.section_checks}, {"pressure_ticks", ticks},
+            {"sticky_storage", {{"inline_bytes", sizeof(world.StickyRemeshAfterLight)},
+                                 {"old_inline_bytes", sizeof(std::unordered_set<glm::ivec2, UWorld::GroundColumnHash>)},
+                                 {"alternation_flag_bytes", sizeof(world.ServiceStickyRemeshFirst)},
+                                 {"live_columns", world.StickyRemeshAfterLight.size()},
+                                 {"requested_bytes", sticky_storage.requested},
+                                 {"requested_profile_supported", sticky_storage.supported && !sticky_storage.overflow}}}};
+  }
+
+  static nlohmann::json HeldSectionPublication()
+  {
+    class CpuBinding final : public SectionRenderLightBinding
+    {
+    public:
+      CpuBinding(uint64_t epoch, const SectionGeometryRenderInputs &geometry,
+                 const SectionRenderLightSnapshot &light)
+          : SectionRenderLightBinding(epoch, geometry, light) {}
+      std::array<uint32_t, 4> ShaderWords() const override { return {}; }
+      bool IsLive() const override { return true; }
+    };
+    auto definitions = MakePipelineStorageDefinitions();
+    UWorld world(nullptr, nullptr);
+    world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+    world.BlockWorld.SetFluidDefinitions(definitions.get());
+    world.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+    world.ProceduralTemplate.MinHeight = -48;
+    world.ProceduralTemplate.MaxHeight = -33;
+    world.BlockWorld.SetVerticalProfile(world.ProceduralTemplate.GetVerticalProfile());
+    world.SetSpawnPoint({8, -40, 8});
+    auto render = world.GetRenderSettings();
+    render.Lighting = LightingMode::Full;
+    render.AsyncMeshing = false;
+    render.GpuPackedMeshing = false;
+    world.SetRenderSettings(render);
+    const glm::ivec3 coord(0, -3, 0);
+    world.BlockWorld.SetBlock({8, -40, 8}, 8);
+    auto &cache = world.GetMeshService().GetCache();
+    cache.SetRepairGuardWorld(&world);
+    cache.SetPrepareRenderLightFn([](uint64_t epoch, const SectionGeometryRenderInputs &geometry,
+                                    const SectionRenderLightSnapshot &light) {
+      return std::make_shared<CpuBinding>(epoch, geometry, light);
+    });
+    cache.RebuildChunkImmediate(world.BlockWorld, *world.BlockRegistry, coord);
+    const auto revision = cache.GetChunkMeshRevision(coord);
+    const auto field_missing = world.ObserveRequiredPresentationBlocker(coord);
+    if (!cache.IsGeometryAwaitingLight(coord) || cache.HasCpuMeshBuildInFlight(coord) ||
+        cache.GetPublishCount(coord) != 0 || field_missing["owner"] != "geometry_awaiting_light" ||
+        field_missing["waiting_for"] != "current_physical_light_field")
+      throw std::runtime_error("held geometry did not identify its missing physical field: " + field_missing.dump());
+
+    world.GetLightingPipeline().RelightChunk(world.BlockWorld, *world.BlockRegistry, coord, true, true);
+    const auto settlement_missing = world.ObserveRequiredPresentationBlocker(coord);
+    if (settlement_missing["owner"] != "geometry_awaiting_light" ||
+        settlement_missing["waiting_for"] != "current_light_settlement" ||
+        settlement_missing["physical_field_current"] != true || settlement_missing["settled"] != false)
+      throw std::runtime_error("held geometry did not identify the missing settlement receipt: " + settlement_missing.dump());
+
+    world.NoteChunkSliceLightCalculationSettled(coord);
+    const auto ready_to_consume = world.ObserveRequiredPresentationBlocker(coord);
+    cache.ConsumeGpuApplyBacklog(world.BlockWorld, *world.BlockRegistry, 8, 0, 0.0);
+    if (ready_to_consume["next_transition"] != "consume_retained_geometry" ||
+        cache.GetPublishCount(coord) != 1 || cache.IsGeometryAwaitingLight(coord) ||
+        cache.GetChunkMeshRevision(coord) != revision ||
+        !cache.IsPublishedMeshCurrentForInputs(coord, world.BlockWorld))
+      throw std::runtime_error("held geometry was not consumed once after the current settlement");
+
+    // Keep both slots populated with waiters while an already-published
+    // inside-focus target waits behind the original sticky prefix.
+    world.SetRenderDistanceChunks(16);
+    constexpr int waiters = 64;
+    const auto add_waiter = [&](int index) {
+      const glm::ivec2 column(1 + index / 8, 1 + index % 8);
+      world.NotePendingLightBeforeMesh({column.x, 0, column.y}, -48, -33, "ordinary_sticky_control");
+      world.NoteStickyRemeshAfterLight(column);
+    };
+    for (int index = 0; index < waiters; ++index)
+      add_waiter(index);
+    world.NoteStickyRemeshAfterLight({coord.x, coord.z});
+    nlohmann::json ordinary = nlohmann::json::array();
+    for (int tick = 0; tick < 3; ++tick)
+    {
+      add_waiter(waiters + tick);
+      UWorld::ColumnLightMaintenanceObservation pass;
+      const auto cleared = world.ClearPendingLightAfterMeshCommitted(1, &pass);
+      const bool sticky = world.IsColumnStickyRemesh({coord.x, coord.z});
+      if (pass.pending_visits > 32 || pass.sticky_visits > 32 ||
+          sticky != (tick < 2) || cleared != (tick == 2 ? 1 : 0) ||
+          !world.IsPendingLightBeforeMesh({1 + (waiters + tick) / 8, 1 + (waiters + tick) % 8}))
+        throw std::runtime_error("ordinary sticky reconciliation failed at tick " + std::to_string(tick));
+      ordinary.push_back({{"tick", tick + 1}, {"pending_visits", pass.pending_visits},
+                          {"sticky_visits", pass.sticky_visits}, {"section_checks", pass.section_checks},
+                          {"sticky_target_pending", sticky}});
+    }
+    return {{"field_missing", field_missing}, {"settlement_missing", settlement_missing},
+            {"ready_to_consume", ready_to_consume}, {"published_once", true},
+            {"ordinary_sticky_ticks", ordinary}};
   }
 
   static nlohmann::json VisualAdmissionHeightRanges(){

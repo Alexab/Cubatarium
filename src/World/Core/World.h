@@ -48,6 +48,7 @@
 #include "World/View/WorldViewSettings.h"
 #include "WorldGen/Core/IUWorldGenPipeline.h"
 #include "World/Core/WorldOwnedStorage.h"
+#include "World/Streaming/StickyRemeshColumns.h"
 #include "WorldGen/Core/ProceduralSettings.h"
 #include "WorldGen/Core/WorldGenSets.h"
 #include "WorldGen/Features/ObjectFeatureConfig.h"
@@ -1961,12 +1962,14 @@ private:
     size_t sticky_visits{0};
     size_t section_checks{0};
   };
+  static constexpr std::size_t kColumnLightMaintenanceVisits = 32;
   bool HasCurrentColumnLightCoverage(glm::ivec2 column, int min_y, int max_y,
                                      ColumnLightMaintenanceObservation *observation) const;
   bool IsColumnLitReady(glm::ivec3 ground,
                         ColumnLightMaintenanceObservation *observation) const;
   bool ClearPendingLightBeforeMesh(glm::ivec2 column,
                                   ColumnLightMaintenanceObservation *observation);
+  nlohmann::json ObserveRequiredPresentationBlocker(glm::ivec3 coord) const;
   int ClearPendingLightAfterMeshCommitted(int max_columns,
                                          ColumnLightMaintenanceObservation *observation);
   PendingLightRanges::iterator ErasePendingLightRange(PendingLightRanges::iterator range);
@@ -1976,7 +1979,8 @@ private:
   PendingLightRanges PendingLightBeforeMesh;
   ColumnHistoryWindow PendingLightHistoryWindow;
   /// Lit columns awaiting remesh after MarkRelit (GreedyMesh present, stale).
-  std::unordered_set<glm::ivec2, GroundColumnHash> StickyRemeshAfterLight;
+  StickyRemeshColumns<GroundColumnHash> StickyRemeshAfterLight;
+  bool ServiceStickyRemeshFirst{false};
   /// Columns with an async terrain-column relight job in flight (chunk xz).
   std::unordered_map<glm::ivec2, uint64_t, GroundColumnHash>
       AsyncRelightColumnsInFlight;
