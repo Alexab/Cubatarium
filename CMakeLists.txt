@@ -3415,6 +3415,8 @@ if(TARGET CubatariumCompileConfig)
     COMMAND $<TARGET_FILE:world_owned_storage_test> --visual-admission-height-ranges)
   set_tests_properties(visual_admission_height_ranges_test PROPERTIES
     LABELS "integration;streaming;regression" TIMEOUT 120)
+  set_tests_properties(application_operation_storage_test PROPERTIES
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
   add_test(NAME column_light_reconciliation_test
     COMMAND $<TARGET_FILE:world_owned_storage_test> --column-light-reconciliation)
   set_tests_properties(column_light_reconciliation_test PROPERTIES

@@ -10,6 +10,7 @@
 #include "Items/ItemRenderAsset.h"
 #include "Test/CreatureItemIconStorageFixture.h"
 #include "WorldGen/Core/CatalogJsonSource.h"
+#include <chrono>
 #include <thread>
 
 namespace cutum::shared_visual_source_fixture
@@ -252,7 +253,9 @@ inline Json CheckStatusCatalog(const std::filesystem::path &report)
           "independent first-use callers share one complete status catalog");
 
   auto root = report;
-  root += ".status-catalog";
+  // Preserve an interrupted run's inputs and keep later runs independent.
+  root += ".status-catalog." + std::to_string(
+      std::chrono::steady_clock::now().time_since_epoch().count());
   Require(std::filesystem::create_directory(root), "create isolated status-effect input folder");
   const std::string longer = "effect_catalog_fixture_owned_identifier";
   {
