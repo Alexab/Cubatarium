@@ -45,6 +45,9 @@
 #include "WorldGen/Core/CatalogRuntimeDomain.h"
 #include "Test/CatalogQueueOwnersCommon.h"
 #include "Test/OrdinaryNewObservation.h"
+#if defined(SECTION_LIGHT_BINDING_DRIVER)
+#include "Test/GpuLegacyFaceStorageFixture.h"
+#endif
 #include <nlohmann/json.hpp>
 #include <thread>
 
@@ -14979,10 +14982,12 @@ int main(int argc, char **argv)
   const bool catalog_roots_driver=argc==3 && std::string(argv[1])=="--catalog-publication-roots-driver";
   const bool gpu_memory_driver = argc == 3 && std::string(argv[1]) == "--windows-gpu-memory";
   const bool terrain_buffers_driver = argc == 3 && std::string(argv[1]) == "--terrain-gpu-buffers";
+  const bool legacy_face_storage_driver =
+      argc == 2 && std::string_view(argv[1]) == "--gpu-legacy-face-storage-driver";
   const bool light_binding_eviction_driver =
       argc == 2 && std::string_view(argv[1]) == "--light-binding-eviction-driver";
   if (catalog_roots_driver || visibility_driver || gles_cross_driver || packed_lifecycle_driver || gpu_memory_driver ||
-      terrain_buffers_driver || light_binding_eviction_driver ||
+      terrain_buffers_driver || legacy_face_storage_driver || light_binding_eviction_driver ||
       (argc == 2 && std::string(argv[1]) == "--light-binding-driver"))
   {
     const auto cold_gpu_memory = gpu_memory_driver ? cutum::ReadWindowsMemoryCheckpoint() : cutum::WindowsMemoryCheckpoint{};
@@ -14995,7 +15000,7 @@ int main(int argc, char **argv)
                    gles_context ? GLFW_OPENGL_ES_API : GLFW_OPENGL_API);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,
                    (visibility_driver && !gles_visibility_driver) ||
-                           packed_lifecycle_driver || terrain_buffers_driver
+                           packed_lifecycle_driver || terrain_buffers_driver || legacy_face_storage_driver
                        ? 4
                        : 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, gles_context ? 1 : 3);
@@ -15020,7 +15025,7 @@ int main(int argc, char **argv)
     while (glGetError() != GL_NO_ERROR)
     {
     }
-    if ((visibility_driver || packed_lifecycle_driver) &&
+    if ((visibility_driver || packed_lifecycle_driver || legacy_face_storage_driver) &&
         (!glDispatchCompute || !glMemoryBarrier || !glBindBufferBase))
     {
       glfwDestroyWindow(window);
@@ -15029,6 +15034,13 @@ int main(int argc, char **argv)
     }
     std::cout << "GPU: " << glGetString(GL_RENDERER)
               << " GL: " << glGetString(GL_VERSION) << '\n';
+    if (legacy_face_storage_driver)
+    {
+      cutum::gpu_legacy_face_fixture::Run(Expect);
+      glfwDestroyWindow(window);
+      glfwTerminate();
+      return 0;
+    }
     if (terrain_buffers_driver)
     {
       TestTerrainGpuBuffers(argv[2]);
