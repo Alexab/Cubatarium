@@ -1428,31 +1428,35 @@ bool UGpuMeshPipeline::RunComputePasses(const ChunkMeshSnapshot &snapshot,
                                         bool *out_has_lit_drawable_face)
 {
   GpuApplyTicket ticket;
-  if (!KickComputePasses(snapshot, registry, coord, slot_idx, ticket))
+  struct LocalReadback
   {
-    out_quad_count = 0;
-    return false;
-  }
-  if (ticket.awaitingCounters)
-  {
-    const auto st = TryCompleteCountersAndEmit(ticket, registry,
-                                               /*timeout_ns=*/100'000'000);
-    if (st != GpuFinishStatus::Ready)
+    UGpuMeshPipeline &pipeline;
+    GpuApplyTicket &ticket;
+    ~LocalReadback()
     {
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
-      if (ticket.fence)
-      {
+      if (ticket.fence && pipeline.MatchesReadbackStorage(ticket))
         glDeleteSync(ticket.fence);
-        ticket.fence = nullptr;
-      }
 #endif
-      ReleaseReadbackSlot(ticket);
-      out_quad_count = 0;
-      return false;
+      pipeline.ReleaseReadbackSlot(ticket);
     }
+  } readback{*this, ticket};
+  try
+  {
+    if (KickComputePasses(snapshot, registry, coord, slot_idx, ticket) &&
+        (!ticket.awaitingCounters ||
+         TryCompleteCountersAndEmit(ticket, registry, /*timeout_ns=*/100'000'000) ==
+             GpuFinishStatus::Ready) &&
+        FinishComputePasses(ticket, registry, out_quad_count, out_ranges,
+                            out_has_dark_face, out_has_lit_drawable_face))
+      return true;
   }
-  return FinishComputePasses(ticket, registry, out_quad_count, out_ranges,
-                             out_has_dark_face, out_has_lit_drawable_face);
+  catch (const std::bad_alloc &)
+  {
+    // An incomplete draw-range allocation cannot publish this staging slot.
+  }
+  out_quad_count = 0;
+  return false;
 }
 
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
@@ -1571,6 +1575,7 @@ bool UGpuMeshPipeline::ProcessSnapshot(const ChunkMeshSnapshot &snapshot,
   {
     return false;
   }
+  const auto staging = Allocator.CaptureStagingSlotKey(slot_idx);
 
   uint32_t quad_count = 0;
   if (!RunComputePasses(snapshot, registry, coord, slot_idx, quad_count,
@@ -1578,13 +1583,14 @@ bool UGpuMeshPipeline::ProcessSnapshot(const ChunkMeshSnapshot &snapshot,
                         &out_result.hasFullyDarkFace,
                         &out_result.hasLitDrawableFace))
   {
-    Allocator.FreeSlotByIndex(slot_idx);
+    Allocator.ReleaseStagingSlot(staging);
+    out_result = {};
     return false;
   }
 
   out_result.success = true;
   out_result.slotIndex = slot_idx;
-  out_result.slotKey = Allocator.CaptureStagingSlotKey(slot_idx);
+  out_result.slotKey = staging;
   out_result.quadCount = quad_count;
   out_result.transparent = has_transparent;
   out_result.provisionalLightPreview = snapshot.provisionalLightPreview;
