@@ -15,6 +15,7 @@
 #include <memory>
 #include <mutex>
 #include <new>
+#include <nlohmann/json.hpp>
 #include <optional>
 #include <thread>
 #include <type_traits>
@@ -38,9 +39,16 @@ bool TraceRelightStorage()
   return enabled;
 }
 
+bool TraceRelightWorkingStorage()
+{
+  static const bool enabled =
+      IsEnvironmentFlagEnabledUncached("CUBATARIUM_WORLD_MEMORY_PHASES");
+  return enabled;
+}
+
 bool TrackRelightCaptureStorage()
 {
-  static const bool enabled = TraceRelightStorage() ||
+  static const bool enabled = TraceRelightStorage() || TraceRelightWorkingStorage() ||
       IsEnvironmentFlagEnabledUncached("CUBATARIUM_RELIGHT_CENSUS");
   return enabled;
 }
@@ -126,8 +134,59 @@ struct UAsyncRelightBuilder::WorkSlot
       --Owner.CaptureUnmodeled;
   }
 
+  void ReportWorkingStorage(const RelightComputeResult &result)
+  {
+    constexpr unsigned max_samples = 8;
+    if (!TraceRelightWorkingStorage() || !backing.supported || !backing.requested ||
+        !result.inputs_complete || result.chunks.empty() ||
+        Owner.WorkingStorageSamples.load(std::memory_order_relaxed) >= max_samples)
+      return;
+
+    const auto cohort = Owner.InspectStorage();
+    if (!cohort.completed || result.submitEpoch != Owner.SubmitEpoch())
+      return;
+    StlSourceStorage output;
+    result.AddOutputStorage(output);
+    auto total = output.bytes;
+    for (const auto term : {cohort.capture_backing, cohort.completed_slots, cohort.completed_backing})
+    {
+      total.supported &= term.supported;
+      total.overflow |= term.overflow;
+      NameStorageAdd(total, term.requested);
+    }
+    if (!total.supported || total.overflow || !output.bytes.requested ||
+        !cohort.captures || cohort.capture_backing.requested < backing.requested ||
+        !cohort.completed_backing.requested || !cohort.completed_slots.requested)
+      return;
+
+    unsigned samples = Owner.WorkingStorageSamples.load(std::memory_order_relaxed);
+    do
+    {
+      if (samples >= max_samples)
+        return;
+    } while (!Owner.WorkingStorageSamples.compare_exchange_weak(
+        samples, samples + 1, std::memory_order_relaxed));
+
+    try
+    {
+      const nlohmann::json row{
+          {"schema", "relight-working-storage.v1"}, {"job_id", result.job_id}, {"epoch", result.submitEpoch},
+          {"captures", cohort.captures}, {"capture_requested_bytes", cohort.capture_backing.requested},
+          {"own_capture_requested_bytes", backing.requested}, {"working_output_count", result.chunks.size()},
+          {"working_output_requested_bytes", output.bytes.requested}, {"ready_count", cohort.completed},
+          {"ready_backing_requested_bytes", cohort.completed_backing.requested},
+          {"ready_slot_requested_bytes", cohort.completed_slots.requested}, {"combined_requested_bytes", total.requested}};
+      CubatariumLogInfo("RelightWorkingStorage", row.dump());
+    }
+    catch (const std::bad_alloc &)
+    {
+      // Observation cannot change the completed result's ownership.
+    }
+  }
+
   void FinishCapture(const RelightComputeResult &result)
   {
+    ReportWorkingStorage(result);
     if (!TraceRelightStorage())
     {
       ReleaseCapture();

@@ -147,6 +147,7 @@ private:
   mutable std::mutex CaptureStorageMutex;
   size_t CaptureCount{0}, CaptureBytes{0}, CaptureUnmodeled{0};
   size_t CapturePeakBytes{0}, CapturePeakCount{0};
+  std::atomic<unsigned> WorkingStorageSamples{0};
   int LastCaptureFullN{0};
   int LastCaptureNeighborLightN{0};
   // Join before destroying any state captured by callbacks.

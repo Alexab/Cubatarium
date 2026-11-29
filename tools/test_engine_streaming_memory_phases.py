@@ -2,7 +2,13 @@
 
 import unittest
 
-from engine_streaming_memory_phases import GENERATION_COMMIT, verify_generation_working_samples, verify_phase
+from engine_streaming_memory_phases import (
+    GENERATION_COMMIT,
+    RELIGHT_APPLY,
+    verify_generation_working_samples,
+    verify_phase,
+    verify_relight_working_samples,
+)
 
 
 def phase():
@@ -192,6 +198,44 @@ class GenerationWorkingStorageTest(unittest.TestCase):
         row = self.sample()
         with self.assertRaisesRegex(ValueError, "duplicate generation worker checkpoint"):
             verify_generation_working_samples([row, row], {(30, 31, -2, 0, 3)})
+
+
+class RelightWorkingStorageTest(unittest.TestCase):
+    def sample(self):
+        return {
+            "schema": "relight-working-storage.v1", "job_id": 123, "epoch": 6,
+            "captures": 2, "capture_requested_bytes": 150, "own_capture_requested_bytes": 75,
+            "working_output_count": 1, "working_output_requested_bytes": 22,
+            "ready_count": 1, "ready_backing_requested_bytes": 23,
+            "ready_slot_requested_bytes": 60, "combined_requested_bytes": 255,
+        }
+
+    def test_current_application_matches_job_and_submit_epoch(self):
+        line = b"I20261129 ... [RelightAudit] apply job=123 source_count=1 chunks=2 changed=1 submit_epoch=6\r\n"
+        identity = tuple(map(int, RELIGHT_APPLY.search(line).groups()))
+        row, = verify_relight_working_samples([self.sample()], {identity})
+        self.assertTrue(row["applied_same_job"])
+        self.assertIsNone(RELIGHT_APPLY.search(line.replace(b"apply", b"retry")))
+
+    def test_stale_epoch_and_missing_worker_records_cannot_attest_overlap(self):
+        for rows, applications in (([], {(123, 6)}), ([self.sample()], {(123, 5)})):
+            with self.subTest(rows=rows, applications=applications):
+                with self.assertRaisesRegex(ValueError, "no applied relight worker sample"):
+                    verify_relight_working_samples(rows, applications)
+
+    def test_double_charged_capture_and_absent_ready_backing_are_rejected(self):
+        for key, value in (("combined_requested_bytes", 330), ("captures", 1),
+                           ("ready_count", 0), ("own_capture_requested_bytes", 151)):
+            with self.subTest(counter=key):
+                row = self.sample()
+                row[key] = value
+                with self.assertRaisesRegex(ValueError, "does not match its simultaneous owners"):
+                    verify_relight_working_samples([row], {(123, 6)})
+
+    def test_duplicate_job_record_rejected(self):
+        row = self.sample()
+        with self.assertRaisesRegex(ValueError, "duplicate relight worker identity"):
+            verify_relight_working_samples([row, row], {(123, 6)})
 
 
 if __name__ == "__main__":

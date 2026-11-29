@@ -10760,7 +10760,8 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
               std::to_string(ownerless_mesh_repair_owned_n) +
               " force_unchanged=" + std::to_string(force_unchanged_relit) +
               " finalize=" + std::to_string(result.finalize_pending_gate) +
-              " draw_gate=" + std::to_string(result.visible_draw_gate_repair));
+              " draw_gate=" + std::to_string(result.visible_draw_gate_repair) +
+              " submit_epoch=" + std::to_string(result.submitEpoch));
     }
     // Ensure inflight tracking clears even when MarkRelit only remeshed
     // neighbors (primary already erased inside MarkRelit).

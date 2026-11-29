@@ -16,6 +16,8 @@ PHASES = {
 }
 MARKER = b" [WorldMemoryPhase] "
 GENERATION_MARKER = b" [GenerationWorkingStorage] "
+RELIGHT_MARKER = b" [RelightWorkingStorage] "
+RELIGHT_APPLY = re.compile(rb" \[RelightAudit\] apply job=(\d+) [^\r\n]*? submit_epoch=(\d+)\b")
 GENERATION_COMMIT = re.compile(
     rb" \[WorldColumnSource\] source=procedural outcome=committed "
     rb"coord=\((-?\d+),0,(-?\d+)\) request_id=(\d+) demand_id=\d+ priority=-?\d+ token=(\d+)\b"
@@ -138,6 +140,34 @@ def verify_generation_working_samples(rows, committed):
     return samples
 
 
+def verify_relight_working_samples(rows, applied):
+    result = []
+    identities = set()
+    for row in rows:
+        identity = (natural(row, "job_id"), natural(row, "epoch"))
+        if row.get("schema") != "relight-working-storage.v1" or not all(identity) or identity in identities:
+            raise ValueError("invalid or duplicate relight worker identity")
+        identities.add(identity)
+        captures = natural(row, "captures")
+        capture = natural(row, "capture_requested_bytes")
+        own_capture = natural(row, "own_capture_requested_bytes")
+        output_count = natural(row, "working_output_count")
+        output = natural(row, "working_output_requested_bytes")
+        ready = natural(row, "ready_count")
+        ready_backing = natural(row, "ready_backing_requested_bytes")
+        slots = natural(row, "ready_slot_requested_bytes")
+        combined = natural(row, "combined_requested_bytes")
+        if (not min(captures, own_capture, output_count, output, ready, ready_backing, slots) or
+                captures > 8 or ready > 128 or capture < own_capture or
+                (captures == 1 and capture != own_capture) or
+                combined != capture + output + ready_backing + slots):
+            raise ValueError("relight working storage does not match its simultaneous owners")
+        result.append({**row, "applied_same_job": identity in applied})
+    if not any(row["applied_same_job"] for row in result):
+        raise ValueError("no applied relight worker sample overlapped ready storage")
+    return result
+
+
 def verify_phase(row, pid, *, require_stock_mesh=False, require_generation_buffers=False):
     if (row.get("schema") != "world-memory-phase.v1" or row.get("process_id") != pid or
             row.get("phase") not in PHASES or natural(row, "world_epoch") == 0):
@@ -198,7 +228,7 @@ def verify_phase(row, pid, *, require_stock_mesh=False, require_generation_buffe
 
 
 def replay(run, provenance_path, *, require_stock_mesh=False, require_generation_buffers=False,
-           require_generation_work=False):
+           require_generation_work=False, require_relight_work=False):
     route = read_json(run / "route.json")
     provenance = read_json(provenance_path)
     verdict = read_json(run / "smoke-verdict.json")
@@ -217,6 +247,9 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
     samples = []
     worker_rows = []
     committed = set()
+    relight_rows = []
+    relight_seen = set()
+    relight_applied = set()
     for info in logs:
         with info.open("rb") as stream:
             for line in stream:
@@ -231,6 +264,15 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
                         if match := GENERATION_COMMIT.search(line):
                             x, z, request, token = map(int, match.groups())
                             committed.add((request, token, x, 0, z))
+                if require_relight_work:
+                    if RELIGHT_MARKER in line:
+                        row = json.loads(line.split(RELIGHT_MARKER, 1)[1])
+                        relight_rows.append(row)
+                        relight_seen.add((natural(row, "job_id"), natural(row, "epoch")))
+                    elif b" [RelightAudit] apply job=" in line and (match := RELIGHT_APPLY.search(line)):
+                        identity = tuple(map(int, match.groups()))
+                        if identity in relight_seen:
+                            relight_applied.add(identity)
     if {sample["phase"] for sample in samples} != PHASES:
         raise ValueError("startup, active save and motion phases are required")
     keys = [(sample["world_epoch"], sample["phase"], sample["frame_epoch"]) for sample in samples]
@@ -262,6 +304,8 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
     }
     if require_generation_work:
         result["generation_working_storage"] = verify_generation_working_samples(worker_rows, committed)
+    if require_relight_work:
+        result["relight_working_storage"] = verify_relight_working_samples(relight_rows, relight_applied)
     return result
 
 
@@ -272,11 +316,13 @@ def main():
     parser.add_argument("--require-stock-mesh", action="store_true")
     parser.add_argument("--require-generation-buffers", action="store_true")
     parser.add_argument("--require-generation-work", action="store_true")
+    parser.add_argument("--require-relight-work", action="store_true")
     arguments = parser.parse_args()
     try:
         result = replay(arguments.run, arguments.provenance, require_stock_mesh=arguments.require_stock_mesh,
                         require_generation_buffers=arguments.require_generation_buffers,
-                        require_generation_work=arguments.require_generation_work)
+                        require_generation_work=arguments.require_generation_work,
+                        require_relight_work=arguments.require_relight_work)
     except (KeyError, TypeError, ValueError, OSError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result, indent=2))

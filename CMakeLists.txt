@@ -2164,6 +2164,11 @@ set_tests_properties(async_relight_overflow_refusal_test PROPERTIES LABELS "inte
 add_test(NAME async_relight_pipeline_storage_test
     COMMAND $<TARGET_FILE:async_relight_lifecycle_test> --pipeline-storage)
 set_tests_properties(async_relight_pipeline_storage_test PROPERTIES LABELS "integration;lighting;memory" TIMEOUT 20)
+if(CUBATARIUM_MSVC_DESKTOP)
+  add_test(NAME async_relight_working_storage_test
+      COMMAND $<TARGET_FILE:async_relight_lifecycle_test> --working-storage)
+  set_tests_properties(async_relight_working_storage_test PROPERTIES LABELS "integration;lighting;memory" TIMEOUT 20)
+endif()
 add_test(NAME async_relight_capture_domain_test
     COMMAND $<TARGET_FILE:async_relight_lifecycle_test> --capture-domain)
 set_tests_properties(async_relight_capture_domain_test PROPERTIES LABELS "integration;lighting;memory" TIMEOUT 30)

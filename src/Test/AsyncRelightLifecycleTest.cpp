@@ -16,6 +16,7 @@
 #include <future>
 #include <iostream>
 #include <fstream>
+#include <nlohmann/json.hpp>
 #include <optional>
 #include <string_view>
 #include <thread>
@@ -31,6 +32,7 @@ struct PublicationStorageSamples
   size_t computed_count{}, publish_count{};
 };
 PublicationStorageSamples *PublicationStorage = nullptr;
+std::string *WorkingStorageReceipt = nullptr;
 std::optional<observation::Scope> *OverflowRefusal = nullptr;
 // The seam controls scheduling only; cancellation and debt delivery are real.
 struct AsyncRelightLifecycleTestAccess
@@ -52,6 +54,8 @@ struct AsyncRelightLifecycleTestAccess
 };
 void CubatariumLogInfo(const char *tag, const std::string &message)
 {
+  if (WorkingStorageReceipt && std::string_view(tag) == "RelightWorkingStorage")
+    *WorkingStorageReceipt = message;
   if (OverflowRefusal && std::string_view(tag) == "AsyncRelightStorage" &&
       message.compare(0, sizeof("job=9502 epoch=") - 1, "job=9502 epoch=") == 0)
   {
@@ -1004,6 +1008,74 @@ bool TestPipelineStorageCheckpoint()
   return exact;
 }
 
+bool TestWorkingStorageHandoff()
+{
+  using namespace cutum;
+  using namespace std::chrono_literals;
+  auto definitions = std::make_shared<UBlockDefinitionStorage>();
+  UBlockRegistry registry(nullptr, definitions);
+  UBlockWorld world;
+  world.SetVerticalProfile({-48, -33, -48});
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+
+  UAsyncRelightBuilder builder(1);
+  builder.SetCompletedCapacity(2);
+  RelightJobSpec spec;
+  spec.job_id = 9701;
+  spec.block_positions = {{4, -40, 4}};
+  spec.min_world_y = -48;
+  spec.max_world_y = -33;
+  spec.column_center_only = true;
+  spec.include_known_air_outputs = true;
+  spec.known_air_output_sections = {{0, -3, 0}};
+  builder.EnqueueJob(world, spec, registry);
+  if (!builder.WaitIdleFor(5s))
+    return false;
+  const auto ready = builder.InspectStorage();
+  if (ready.completed != 1 || ready.captures != 0 || !ready.completed_backing.requested)
+    return false;
+
+  spec.job_id = 9702;
+  spec.block_positions = {{20, -40, 4}};
+  spec.known_air_output_sections = {{1, -3, 0}};
+  auto captured = UChunkRelightSnapshot::Capture(world, spec);
+  const auto capture_model = captured.InspectBackingStorage();
+  std::string record;
+  WorkingStorageReceipt = &record;
+  builder.Enqueue(std::move(captured), registry);
+  builder.WaitIdle();
+  WorkingStorageReceipt = nullptr;
+  if (record.empty())
+    return false;
+  const auto overlap = nlohmann::json::parse(record);
+  const auto after = builder.InspectStorage();
+  const auto results = builder.DrainCompleted(2);
+  if (results.size() != 2 || results.front().job_id != 9701 || results.back().job_id != 9702)
+    return false;
+
+  StlSourceStorage output;
+  results.back().AddOutputStorage(output);
+  const auto catalog = registry.GetDefinitionsCatalogSnapshot();
+  const auto retired = builder.InspectStorage();
+  const bool exact =
+      capture_model.supported && capture_model.requested && output.bytes.supported && output.bytes.requested &&
+      overlap["job_id"] == 9702 && overlap["epoch"] == builder.SubmitEpoch() &&
+      overlap["captures"] == 1 && overlap["capture_requested_bytes"] == capture_model.requested &&
+      overlap["own_capture_requested_bytes"] == capture_model.requested &&
+      overlap["working_output_requested_bytes"] == output.bytes.requested &&
+      overlap["ready_count"] == 1 && overlap["ready_backing_requested_bytes"] == ready.completed_backing.requested &&
+      overlap["ready_slot_requested_bytes"] == ready.completed_slots.requested &&
+      overlap["combined_requested_bytes"] == capture_model.requested + output.bytes.requested +
+          ready.completed_backing.requested + ready.completed_slots.requested &&
+      after.captures == 0 && after.capture_backing.requested == 0 && after.completed == 2 &&
+      after.completed_backing.requested == ready.completed_backing.requested + output.bytes.requested &&
+      ValidateRelightInputs(results[0], world, catalog, true) == RelightInputValidation::Current &&
+      ValidateRelightInputs(results[1], world, catalog, true) == RelightInputValidation::Current &&
+      retired.captures == 0 && retired.completed == 0 && UPipelineAdmission::Get().WorkSlotsInUse() == 0;
+  std::cout << "relight_working_storage exact=" << exact << ' ' << record << '\n';
+  return exact;
+}
+
 bool TestDeferredRelightPressure()
 {
   using namespace cutum;
@@ -1175,6 +1247,11 @@ int main(int argc,char **argv)
   using namespace cutum;
   using namespace std::chrono_literals;
   // Environment flags are process-constant and cached on first use.
+  if (argc == 2 && std::string_view(argv[1]) == "--working-storage")
+  {
+    _putenv_s("CUBATARIUM_WORLD_MEMORY_PHASES", "1");
+    return TestWorkingStorageHandoff() ? 0 : 1;
+  }
   if (argc == 2 && std::string_view(argv[1]) == "--capture-domain")
     return TestCaptureDomain() ? 0 : 1;
   if (argc == 2 && std::string_view(argv[1]) == "--retry-pressure")
