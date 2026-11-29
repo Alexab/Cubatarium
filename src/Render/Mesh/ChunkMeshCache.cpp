@@ -9786,30 +9786,6 @@ bool UChunkMeshCache::IsCurrentPhysicalGeometry(
 
 namespace
 {
-void AddMeshCpuBacking(
-    StlSourceStorage &storage, const std::vector<GreedyMeshBatch> &batches,
-    const std::unordered_map<BlockId, std::vector<CrossInstanceGpu>> &cross_centers)
-{
-  storage.VectorBacking(batches);
-  for (const auto &batch : batches)
-  {
-    storage.VectorBacking(batch.vertices);
-    storage.VectorBacking(batch.indices);
-  }
-  storage.Hash(cross_centers);
-  for (const auto &cross : cross_centers)
-    storage.VectorBacking(cross.second);
-}
-
-void AddMeshResultBacking(StlSourceStorage &storage, const MeshBuildResult &result)
-{
-  AddMeshCpuBacking(storage, result.batches, result.crossCenters);
-  if (result.PendingSnapshot)
-    storage.Add(sizeof(ChunkMeshSnapshot));
-  if (result.ResultCredit)
-    storage.Add(sizeof(UPipelineCreditGuard));
-}
-
 struct MeshPublicationLightStorage
 {
   const std::unordered_set<const SectionLightVolume *> &world_volumes;
@@ -9864,8 +9840,7 @@ struct MeshPublicationLightStorage
 };
 } // namespace
 
-UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationStorage(
-    const std::unordered_set<const SectionLightVolume *> &world_volumes) const
+UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationBacking() const
 {
   PublicationStorage out;
   StlSourceStorage published, awaiting, returned, sync_delivery, gpu_delivery, gpu_pending;
@@ -9954,6 +9929,24 @@ UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationStorage(
     if (GpuDelivery_->waiting && GpuDelivery_->result.slotIndex >= 0)
       out.packed_delivery_slot_bytes = UGpuMeshSlotAllocator::kBytesPerSlot;
   }
+  out.gpu_pending_host = gpu_pending.bytes;
+  out.capture_cache = CaptureStore.InspectStorage();
+  out.published_cpu = published.bytes;
+  out.awaiting_cpu = awaiting.bytes;
+  out.returned_cpu = returned.bytes;
+  out.synchronous_delivery_cpu = sync_delivery.bytes;
+  out.packed_delivery_cpu = gpu_delivery.bytes;
+  out.pending_publication_notices = MeshPublicationNoticeCount_;
+  // This backing is part of published.Hash(GreedyCache) above.
+  out.embedded_notice_bytes = GreedyCache.size() * sizeof(MeshPublicationNotice);
+  out.synchronous_delivery = bool(SynchronousMeshDelivery_);
+  return out;
+}
+
+UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationStorage(
+    const std::unordered_set<const SectionLightVolume *> &world_volumes) const
+{
+  auto out = InspectPublicationBacking();
   MeshPublicationLightStorage light{world_volumes};
   InspectCatalogRoots(light);
   StlSourceStorage completed, completed_inactive, completed_slots;
@@ -9983,17 +9976,6 @@ UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationStorage(
   out.completed_result_inactive_backing = completed_inactive.bytes;
   out.completed_result_slots = completed_slots.bytes;
   out.mesh_task_allocator = mesh_task_allocator.bytes;
-  out.gpu_pending_host = gpu_pending.bytes;
-  out.capture_cache = CaptureStore.InspectStorage();
-  out.published_cpu = published.bytes;
-  out.awaiting_cpu = awaiting.bytes;
-  out.returned_cpu = returned.bytes;
-  out.synchronous_delivery_cpu = sync_delivery.bytes;
-  out.packed_delivery_cpu = gpu_delivery.bytes;
-  out.pending_publication_notices = MeshPublicationNoticeCount_;
-  // This backing is part of published.Hash(GreedyCache) above.
-  out.embedded_notice_bytes = GreedyCache.size() * sizeof(MeshPublicationNotice);
-  out.synchronous_delivery = bool(SynchronousMeshDelivery_);
   out.light_outside_world = light.outside_world.bytes;
   out.light_references = light.references;
   out.distinct_lights = light.seen.size();
@@ -15088,8 +15070,23 @@ int UChunkMeshCache::DrainMeshCompletions(const UBlockWorld &world,
     {
       // Retire any empty caller backing before allocating a fresh batch.
       std::vector<MeshBuildResult>().swap(ReturnedMeshResults_);
-      batch = AsyncBuilder->DrainCompleted(
-          std::min(kMeshDeliveryBatchSize, max_count - consumed));
+      const int take = std::min(kMeshDeliveryBatchSize, max_count - consumed);
+      static const bool trace_enabled =
+          IsEnvironmentFlagEnabledUncached("CUBATARIUM_MESH_DRAIN_PREPARATION");
+      const bool trace = StlSourceStorage::SupportedProfile() && trace_enabled &&
+                         MeshDrainStorageSamples_ < 8;
+      const auto frame = trace ? UJobStageTrace::GetStreamingFrameEpoch() : 0;
+      if (trace &&
+          (MeshDrainStorageSamples_ < 4 || frame >= NextMeshDrainSampleFrame_))
+      {
+        UAsyncMeshBuilder::DrainPreparationStorage storage;
+        batch = AsyncBuilder->DrainCompleted(take, &storage);
+        ObserveMeshDrainPreparation(storage, frame);
+      }
+      else
+      {
+        batch = AsyncBuilder->DrainCompleted(take);
+      }
     }
     else
       batch.swap(ReturnedMeshResults_);
@@ -15502,6 +15499,67 @@ UChunkMeshCache::MeshDeliveryStorage UChunkMeshCache::InspectMeshDeliveryStorage
   out.ready_backing = ready_backing.bytes;
   out.inactive_backing = inactive.bytes;
   return out;
+}
+
+void UChunkMeshCache::ObserveMeshDrainPreparation(
+    const UAsyncMeshBuilder::DrainPreparationStorage &storage, uint64_t frame) noexcept
+{
+  if (!storage.prepared)
+    return;
+  try
+  {
+    // These publication-thread owners have not changed since preparation.
+    // The worker ring and retry table were observed before it under lock.
+    const auto retained = InspectPublicationBacking();
+    for (const auto &part : {storage.ring_slots, storage.ready_backing, storage.inactive_backing,
+                            storage.task_allocator, retained.published_cpu, retained.awaiting_cpu,
+                            retained.returned_cpu, retained.synchronous_delivery_cpu,
+                            retained.packed_delivery_cpu, retained.gpu_pending_host,
+                            retained.capture_cache.backing})
+      if (!part.supported || part.overflow)
+        return;
+    std::ostringstream out;
+    out << "{\"schema\":\"mesh-drain-preparation.v1\""
+        << ",\"cache\":" << reinterpret_cast<uintptr_t>(this)
+        << ",\"world_epoch\":" << CaptureStore.WorldEpoch()
+        << ",\"frame_epoch\":" << frame
+        << ",\"sample\":" << MeshDrainStorageSamples_ + 1
+        << ",\"first_job\":" << storage.first_job
+        << ",\"last_job\":" << storage.last_job
+        << ",\"preparation\":{\"take\":" << storage.take
+        << ",\"stale\":" << storage.stale
+        << ",\"staged\":" << storage.staged
+        << ",\"result_shell_bytes\":" << sizeof(MeshBuildResult)
+        << ",\"terminal_event_bytes\":" << storage.terminal_event_bytes
+        << ",\"retry_entries_before\":" << storage.retry_entries
+        << ",\"retry_buckets_before\":" << storage.retry_buckets_before
+        << ",\"retry_buckets_after\":" << storage.retry_buckets_after
+        << ",\"ring_slots\":" << storage.slot_capacity
+        << ",\"ring_ready\":" << storage.ready
+        << ",\"ring_inactive\":" << storage.inactive
+        << ",\"ring_slot_bytes\":" << storage.ring_slots.requested
+        << ",\"ring_ready_backing_bytes\":" << storage.ready_backing.requested
+        << ",\"ring_inactive_backing_bytes\":" << storage.inactive_backing.requested
+        << ",\"job_table_bytes\":" << storage.job_table_bytes
+        << ",\"retry_table_bytes\":" << storage.retry_table_bytes
+        << ",\"mesh_task_bytes\":" << storage.mesh_task_bytes
+        << ",\"mesh_task_allocator_bytes\":" << storage.task_allocator.requested
+        << "},\"retained_mesh\":{\"published_cpu_bytes\":" << retained.published_cpu.requested
+        << ",\"awaiting_cpu_bytes\":" << retained.awaiting_cpu.requested
+        << ",\"returned_cpu_bytes\":" << retained.returned_cpu.requested
+        << ",\"synchronous_delivery_cpu_bytes\":" << retained.synchronous_delivery_cpu.requested
+        << ",\"packed_delivery_cpu_bytes\":" << retained.packed_delivery_cpu.requested
+        << ",\"gpu_pending_cpu_bytes\":" << retained.gpu_pending_host.requested
+        << ",\"capture_cache_entries\":" << retained.capture_cache.entries
+        << ",\"capture_cache_bytes\":" << retained.capture_cache.backing.requested << "}}";
+    CubatariumLogInfo("MeshDrainPreparation", out.str());
+    ++MeshDrainStorageSamples_;
+    NextMeshDrainSampleFrame_ = frame + 60;
+  }
+  catch (const std::exception &)
+  {
+    // The trace never owns the delivery.
+  }
 }
 
 void UChunkMeshCache::ObserveGpuBatchReadbackStorage(

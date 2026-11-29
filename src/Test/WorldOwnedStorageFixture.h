@@ -4,12 +4,44 @@
 #include "World/Core/WorldOwnedStorageTransition.h"
 #include "World/Lighting/LightingPipelineFactory.h"
 #include "World/Lighting/FullLightingPipeline.h"
+#include "World/Mesh/WorldMeshService.h"
 #include "Test/PipelineRetainedStorageFixture.h"
 
 namespace cutum {
 // Friend fixture uses actual UWorld paths and factory-owned members. No world,
 // generator,callback,lighting or filesystem implementation is replaced.
 struct WorldOwnedStorageProbe {
+  static nlohmann::json VisualAdmissionHeightRanges(){
+    auto definitions=MakePipelineStorageDefinitions();
+    nlohmann::json cases=nlohmann::json::array();
+    for(const auto [min_y,max_y]:std::array<std::pair<int,int>,4>{{{-48,-33},{-16,-1},{-16,15},{16,47}}}){
+      UWorld world(nullptr,nullptr);
+      world.BlockRegistry=std::make_unique<UBlockRegistry>(nullptr,definitions);
+      world.BlockWorld.SetFluidDefinitions(definitions.get());
+      world.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3){return true;});
+      world.AllowProceduralFill=false;
+      ProceduralSettings settings;settings.Generator=ProceduralGenerator::Flat;
+      settings.MinHeight=min_y;settings.MaxHeight=max_y;settings.FillWater=false;
+      settings.AsyncChunkIo=false;settings.AsyncChunkGeneration=false;settings.AsyncRelight=false;
+      world.SetProceduralSettings(settings);
+      RenderSettings render;render.Lighting=LightingMode::Flat;render.LightingModeExplicit=true;
+      render.AsyncMeshing=false;render.GpuPackedMeshing=false;world.SetRenderSettings(render);
+      world.LightingPipeline=ULightingPipelineFactory::Create(LightingMode::Flat);
+      const glm::ivec3 cell(-1,min_y,-1);
+      const auto section=UChunkManager::WorldToChunk(cell);
+      world.SetSpawnPoint(glm::vec3(cell));world.BlockWorld.SetBlock(cell,8);
+      const int unfinished=world.CountUnfinishedVisualNear(section,0);
+      MeshWorkAdmission admission{};admission.dirty_admit_budget=8;
+      world.GetMeshService().GetCache().SetMeshWorkAdmission(admission);
+      const int admitted=world.AdmitUnfinishedVisualDemand(1);
+      const bool queued=world.GetMeshService().IsChunkMeshDirty(section);
+      if(unfinished!=1 || admitted!=1 || !queued)throw std::runtime_error(
+          "height range admission unfinished="+std::to_string(unfinished)+
+          " admitted="+std::to_string(admitted)+" queued="+std::to_string(queued));
+      cases.push_back({{"min_y",min_y},{"max_y",max_y},{"unfinished",unfinished},{"admitted",admitted},{"queued",queued}});
+    }
+    return cases;
+  }
   static void Prepare(UWorld &world,const std::shared_ptr<UBlockDefinitionStorage> &definitions,ProceduralSettings settings){
     world.BlockDefinitions=definitions;world.BlockRegistry=std::make_unique<UBlockRegistry>(nullptr,definitions);
     world.ProceduralTemplate=std::move(settings);world.WorldgenOwnerPackId=std::string(1536,'o');

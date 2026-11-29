@@ -9,7 +9,7 @@ import tempfile
 from engine_bound_field_evidence import read_bound_field
 from engine_build_provenance import file_hash
 from engine_floor_light_reference import evaluate
-from engine_s6_negative_archive import load_json, scratch_build
+from engine_s6_negative_archive import load_json, primary_checkout, scratch_build
 
 
 ARCHIVE = "build/desktop-msvc/engine-bound-positive-floor-rgb-restored-20261120-native"
@@ -74,7 +74,7 @@ def wrong_frame_binding(samples):
 
 
 def replay(root):
-    archive = root.parents[1] / ARCHIVE
+    archive = primary_checkout(root) / ARCHIVE
     scene = load_json(archive / "fixture.json", FILES["fixture.json"])
     report = load_json(archive / "flight_sim_report.json", FILES["flight_sim_report.json"])
     field_certificate = "fixture-floor-light-reference.json"

@@ -3885,6 +3885,48 @@
       "remaining": "Retain deterministic camera attribution and the original movement and stationary gates. Verify remaining mesh and dependency handoffs, pre-completion and baked/legacy failure paths, and the full platform, performance, visual and native matrix."
     },
     {
+      "id": "S6.03.HIDDEN_FACE_SAME_RELEASE",
+      "status": "SCOPED_NATIVE_PASS",
+      "certificate": "build/s6-03-negative-controls/docs/streaming/S6_03_HIDDEN_FACE_SAME_RELEASE_NATIVE_R3_2026_11_29.json",
+      "scope": "The same side Release and authored stationary scene give 24 common frame/pixel pairs. The production depth verifier accepts all 3,096 checks in the ordinary and restored phases and detects 96 faults confined to the omitted face. Shader, configuration, executable and complete source world restore exactly. Exact offline replay agrees. The original 120-second timeout is retained and the diagnostic run uses a 240-second external limit.",
+      "remaining": "Integrate the independent controls and verify the common Release. Preserve all six S6.03 controls against their corresponding accepted references and complete the full S6 matrix."
+    },
+    {
+      "id": "S4.02.LIMIT.Q03_Q05.MESH_DRAIN_PREPARATION_JOIN",
+      "status": "SCOPED_NATIVE_AND_RELEASE_PASS",
+      "certificate": "S4_02_Q03_Q05_MESH_DRAIN_PREPARATION_JOIN_2026_11_29.json",
+      "scope": "The original ring, ready and inactive results, retries and tracked jobs are observed under the delivery locks before preparation. The 32-result Release fixture joins 414,703 retained request bytes and a 219,695 preparation upper. A real pending task remains owned. All 111 refused preparations preserve the owners. Eight native samples join caller publication and capture storage. World_261 verifies 19 chunks, 24 captures and normal shutdown. The largest sampled named upper is 40,546,333 bytes. Six altered native records are rejected.",
+      "remaining": "Add the independent worker scratch, other retained world owners, shared light and catalogs, alternate backend scratch, and the remaining E11/E12 driver and whole-process terms. Complete the original native, visual and performance matrix."
+    },
+    {
+      "id": "S4.06.QUEUED_FATAL_AUTOSAVE",
+      "status": "SCOPED_NATIVE_PASS",
+      "certificate": "build/s4-06-save-ux/docs/streaming/S4_06_QUEUED_FATAL_AUTOSAVE_NATIVE_2026_11_29.json",
+      "scope": "A queued request runs through the real WindowManager autosave tick and receives one typed no_space_on_device error at terrain capture. The app enters MainMenu with its unsaved edit and original world. A cold disk read returns the committed predecessor. Both recovery buttons are available. Original world, config and EXE hashes are restored.",
+      "remaining": "Integrate the fixture and verify the common Release. Complete timer, write and flush boundaries, silent temporary recovery and transactional world relocation. The broader terrain probe records vector too long and remains open."
+    },
+    {
+      "id": "S4.02.LIMIT.Q03_Q05.MESH_DRAIN_PREPARATION_ENVELOPE",
+      "status": "SCOPED_SOURCE_BOUND_AND_RELEASE_GROWTH",
+      "certificate": "S4_02_Q03_Q05_MESH_DRAIN_PREPARATION_ENVELOPE_2026_11_29.json",
+      "scope": "The two-result current and mixed-epoch preparation peaks agree with the source at 12,519 and 12,743 bytes. The 32-result Release fixture measures 219,119 bytes with receiving growth from 512 to 1,024 buckets. All 111 refusal prefixes preserve the original queue and credits. All 17 Release checks pass.",
+      "remaining": "Compose the measured template and source bound with the retained ring, existing retry table and other concurrent owners for E11/E12 and the original acceptance matrix."
+    },
+    {
+      "id": "S4.02.LIMIT.Q03_Q05.MESH_COMPLETION_CANCELLATION_STORAGE",
+      "status": "SCOPED_RELEASE_MESH_COMPLETION_CANCELLATION",
+      "certificate": "S4_02_Q03_Q05_MESH_COMPLETION_CANCELLATION_STORAGE_2026_11_29.json",
+      "scope": "Full and radius-limited cancellation request 6,215 and 3,288 additional bytes for four and two exact victims. All nine preparation refusal prefixes per mode preserve the wrapped FIFO and reservations. Kept jobs deliver in order and a new revision completes. All 17 Release checks pass.",
+      "remaining": "Join cancellation and normal delivery preparation with the retained queue, other concurrent owners and the E11/E12 and native acceptance matrix."
+    },
+    {
+      "id": "S4.02.LIMIT.Q03_Q05.MESH_COMPLETION_RESIZE_STORAGE",
+      "status": "SCOPED_RELEASE_MESH_COMPLETION_RESIZE",
+      "certificate": "S4_02_Q03_Q05_MESH_COMPLETION_RESIZE_STORAGE_2026_11_29.json",
+      "scope": "Shrinking a ready mesh ring from two slots to one requests 6,455 additional bytes, down from 12,558. All four preparation refusals preserve both FIFO owners and credits. The capacity victim supplies one exact retry and the newer completion remains available. All 17 Release checks pass.",
+      "remaining": "Join resize scratch to the retained ring and concurrent world owners. Bound cancellation and normal delivery preparation and complete E11/E12 and the original native matrix."
+    },
+    {
       "id": "S4.02.LIMIT.Q03_Q05.MESH_COMPLETION_DELIVERY_STORAGE",
       "status": "SCOPED_NATIVE_MESH_DELIVERY_AND_RING",
       "certificate": "S4_02_Q03_Q05_MESH_COMPLETION_DELIVERY_STORAGE_2026_11_29.json",

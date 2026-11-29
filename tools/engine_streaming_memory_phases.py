@@ -18,6 +18,7 @@ MARKER = b" [WorldMemoryPhase] "
 GENERATION_MARKER = b" [GenerationWorkingStorage] "
 RELIGHT_MARKER = b" [RelightWorkingStorage] "
 MESH_TASK_MARKER = b" [MeshTaskSnapshotStorage] "
+MESH_DRAIN_PREPARATION_MARKER = b" [MeshDrainPreparation] "
 SYNC_MESH_MARKER = b" [SynchronousGreedyWorkingStorage] "
 SYNC_MESH_PUBLISHED = b" [SynchronousGreedyWorkingPublished] "
 GPU_BATCH_READBACK_MARKER = b" [GpuBatchReadbackStorage] "
@@ -271,6 +272,103 @@ def verify_gpu_batch_readback_samples(rows, *, require_delivery=False):
     if prior_draws != {False, True}:
         raise ValueError("GPU batch readback lacks an initial result or retained CPU geometry")
     return rows
+
+
+def verify_mesh_drain_preparation_samples(rows):
+    samples = []
+    identities = set()
+    preparation_fields = {
+        "take", "stale", "staged", "result_shell_bytes", "terminal_event_bytes",
+        "retry_entries_before", "retry_buckets_before", "retry_buckets_after",
+        "ring_slots", "ring_ready", "ring_inactive", "ring_slot_bytes",
+        "ring_ready_backing_bytes", "ring_inactive_backing_bytes", "job_table_bytes",
+        "retry_table_bytes", "mesh_task_bytes", "mesh_task_allocator_bytes",
+    }
+    retained_fields = {
+        "published_cpu_bytes", "awaiting_cpu_bytes", "returned_cpu_bytes",
+        "synchronous_delivery_cpu_bytes", "packed_delivery_cpu_bytes",
+        "gpu_pending_cpu_bytes", "capture_cache_entries", "capture_cache_bytes",
+    }
+    size_max = (1 << 64) - 1
+    for row in rows:
+        if not isinstance(row, dict) or row.get("schema") != "mesh-drain-preparation.v1":
+            raise ValueError("invalid mesh drain preparation schema")
+        cache = natural(row, "cache")
+        world = natural(row, "world_epoch")
+        frame = natural(row, "frame_epoch")
+        sample = natural(row, "sample")
+        first_job = natural(row, "first_job")
+        last_job = natural(row, "last_job")
+        identity = (cache, world, sample)
+        if (not cache or not world or not 1 <= sample <= 8 or not first_job or not last_job or
+                max(cache, world, frame, first_job, last_job) > size_max or identity in identities):
+            raise ValueError("invalid or duplicate mesh drain preparation identity")
+        identities.add(identity)
+        prep = row.get("preparation")
+        retained = row.get("retained_mesh")
+        if (not isinstance(prep, dict) or prep.keys() != preparation_fields or
+                not isinstance(retained, dict) or retained.keys() != retained_fields):
+            raise ValueError("missing or unexpected mesh drain preparation owner fields")
+        if any(natural(group, key) > size_max for group in (prep, retained) for key in group):
+            raise ValueError("mesh drain preparation field exceeds its native width")
+        take, stale, staged = (prep[key] for key in ("take", "stale", "staged"))
+        shell = prep["result_shell_bytes"]
+        event_bytes = prep["terminal_event_bytes"]
+        if (shell != 6064 or event_bytes != 16 or
+                not 0 <= staged <= stale <= take <= 32 or not take or
+                (first_job == last_job) != (take == 1)):
+            raise ValueError("invalid mesh drain preparation batch or pinned allocation layout")
+
+        ring_slots = prep["ring_slots"]
+        ready = prep["ring_ready"]
+        inactive = prep["ring_inactive"]
+        ready_backing = prep["ring_ready_backing_bytes"]
+        inactive_backing = prep["ring_inactive_backing_bytes"]
+        if (take > ready or ready + inactive > ring_slots or
+                prep["ring_slot_bytes"] != ring_slots * shell + 39 or
+                ready_backing < ready * 176 or inactive_backing < inactive * 176 or
+                bool(ready_backing) != bool(ready) or bool(inactive_backing) != bool(inactive)):
+            raise ValueError("mesh drain preparation backing does not match the pre-move ring")
+        entries = prep["retry_entries_before"]
+        old_buckets = prep["retry_buckets_before"]
+        new_buckets = prep["retry_buckets_after"]
+        if (old_buckets < 8 or old_buckets & (old_buckets - 1) or entries > old_buckets or
+                prep["retry_table_bytes"] != 40 * (entries + 1) + 16 * old_buckets):
+            raise ValueError("mesh drain preparation does not match the original retry table")
+        requested_entries = entries + staged
+        expected_buckets = (old_buckets if requested_entries <= old_buckets
+                            else 1 << (requested_entries - 1).bit_length())
+        if new_buckets != expected_buckets:
+            raise ValueError("mesh drain preparation does not match the receiving reserve")
+        if (retained["returned_cpu_bytes"] or retained["capture_cache_entries"] > 512 or
+                (retained["capture_cache_entries"] and not retained["capture_cache_bytes"]) or
+                (prep["mesh_task_bytes"] and not prep["mesh_task_allocator_bytes"])):
+            raise ValueError("mesh drain preparation does not match retained main-thread owners")
+
+        # MSVC Release: slot alignment, initial hash backing, vector growth,
+        # and the donor and receiver arrays overlap at their respective peaks.
+        result_array = take * (shell + 176) + 39
+        event_capacity = event_peak = 0
+        for event_count in range(1, stale + 1):
+            if event_count > event_capacity:
+                grown = max(event_count, event_capacity + event_capacity // 2)
+                event_peak = max(event_peak, (event_capacity + grown) * event_bytes)
+                event_capacity = grown
+        donor = 40 * (staged + 1) + 128 + (1024 if staged > 8 else 0) if staged else 0
+        receiver_growth = 16 * new_buckets if new_buckets > old_buckets else 0
+        preparation_upper = result_array + event_peak + donor + receiver_growth
+        retained_bytes = sum(prep[key] for key in (
+            "ring_slot_bytes", "ring_ready_backing_bytes", "ring_inactive_backing_bytes",
+            "job_table_bytes", "retry_table_bytes", "mesh_task_bytes", "mesh_task_allocator_bytes",
+        )) + sum(retained[key] for key in retained_fields - {"capture_cache_entries"})
+        joined = retained_bytes + preparation_upper
+        if joined > size_max:
+            raise ValueError("mesh drain preparation owner join exceeds its native width")
+        samples.append(dict(row, retained_named_bytes=retained_bytes,
+                            preparation_upper_bytes=preparation_upper, joined_upper_bytes=joined))
+    if not samples:
+        raise ValueError("no mesh drain preparation samples")
+    return samples
 
 
 def terrain_io_identity(row):
@@ -623,7 +721,8 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
            require_generation_work=False, require_relight_work=False, require_mesh_snapshots=False,
            require_terrain_io_work=False, require_terrain_io_returned=False,
            require_terrain_io_background=False, require_synchronous_greedy_work=False,
-           require_gpu_batch_readback=False, require_gpu_batch_delivery=False):
+           require_gpu_batch_readback=False, require_gpu_batch_delivery=False,
+           require_mesh_drain_preparation=False):
     require_gpu_batch_readback = require_gpu_batch_readback or require_gpu_batch_delivery
     route = read_json(run / "route.json")
     provenance = read_json(provenance_path)
@@ -657,6 +756,7 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
     relight_seen = set()
     relight_applied = set()
     mesh_tasks = []
+    mesh_drain_preparation = []
     synchronous_greedy = []
     synchronous_seen = set()
     synchronous_published = {}
@@ -688,6 +788,8 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
                                                 require_mesh_snapshots=require_mesh_snapshots))
                 if require_mesh_snapshots and MESH_TASK_MARKER in line:
                     mesh_tasks.append(json.loads(line.split(MESH_TASK_MARKER, 1)[1]))
+                if require_mesh_drain_preparation and MESH_DRAIN_PREPARATION_MARKER in line:
+                    mesh_drain_preparation.append(json.loads(line.split(MESH_DRAIN_PREPARATION_MARKER, 1)[1]))
                 if require_synchronous_greedy_work:
                     if SYNC_MESH_MARKER in line:
                         row = json.loads(line.split(SYNC_MESH_MARKER, 1)[1])
@@ -789,6 +891,12 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
     if require_gpu_batch_readback:
         result["gpu_batch_readback_storage"] = verify_gpu_batch_readback_samples(
             gpu_readback, require_delivery=require_gpu_batch_delivery)
+    if require_mesh_drain_preparation:
+        result["mesh_drain_preparation"] = {
+            "scope": "Named pre-move mesh owners and preparation storage; excludes independent "
+                     "worker scratch, shared light and catalogs, and driver storage",
+            "samples": verify_mesh_drain_preparation_samples(mesh_drain_preparation),
+        }
     if require_mesh_snapshots:
         rows = [sample["mesh_snapshot_owners"] for sample in samples]
         admissions = verify_mesh_task_storage_samples(mesh_tasks)
@@ -825,6 +933,7 @@ def main():
     parser.add_argument("--require-synchronous-greedy-work", action="store_true")
     parser.add_argument("--require-gpu-batch-readback", action="store_true")
     parser.add_argument("--require-gpu-batch-delivery", action="store_true")
+    parser.add_argument("--require-mesh-drain-preparation", action="store_true")
     arguments = parser.parse_args()
     try:
         result = replay(arguments.run, arguments.provenance, require_stock_mesh=arguments.require_stock_mesh,
@@ -837,7 +946,8 @@ def main():
                         require_terrain_io_background=arguments.require_terrain_io_background,
                         require_synchronous_greedy_work=arguments.require_synchronous_greedy_work,
                         require_gpu_batch_readback=arguments.require_gpu_batch_readback,
-                        require_gpu_batch_delivery=arguments.require_gpu_batch_delivery)
+                        require_gpu_batch_delivery=arguments.require_gpu_batch_delivery,
+                        require_mesh_drain_preparation=arguments.require_mesh_drain_preparation)
     except (KeyError, TypeError, ValueError, OSError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result, indent=2))

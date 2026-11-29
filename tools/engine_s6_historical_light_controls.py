@@ -9,7 +9,7 @@ from engine_air_field_identity_control import FIXTURE, FIXTURE_SHA256
 from engine_build_provenance import file_hash
 from engine_floor_light_reference import evaluate as evaluate_field
 from engine_rgb_reference import evaluate as evaluate_rgb
-from engine_s6_negative_archive import BUILD, load_json
+from engine_s6_negative_archive import BUILD, load_json, primary_checkout
 from engine_source_camera_reference import evaluate as evaluate_camera, evaluate_records
 
 
@@ -143,6 +143,6 @@ def stale_removal(primary):
 
 
 if __name__ == "__main__":
-    primary = Path(__file__).resolve().parents[3]
+    primary = primary_checkout(Path(__file__).resolve().parents[1])
     print(json.dumps(dict(zero_blocklight=zero_blocklight(primary / BUILD),
                           stale_removal=stale_removal(primary)), indent=2))

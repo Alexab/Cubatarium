@@ -204,8 +204,18 @@ public:
   void SetCapacityRetiring(std::size_t cap, Retire &&retire)
   {
     static_assert(std::is_nothrow_invocable_v<Retire &, const T &>);
-    ResizeStorage(cap, [](std::size_t, const auto &) {},
-                  [&](std::size_t, const T &value) noexcept { retire(value); });
+    SetCapacityRetiring(cap, [](std::size_t, const auto &) {},
+                        [&](std::size_t, const T &value) noexcept { retire(value); });
+  }
+
+  // Prepare receipt storage for the exact victims before retiring any value.
+  // Retire receives its FIFO index so the caller can fill the prepared receipt.
+  template<class Prepare, class Retire>
+  void SetCapacityRetiring(std::size_t cap, Prepare &&prepare, Retire &&retire)
+  {
+    static_assert(std::is_nothrow_invocable_v<Retire &, std::size_t, const T &>);
+    ResizeStorage(cap, std::forward<Prepare>(prepare),
+                  [&](std::size_t index, const T &value) noexcept { retire(index, value); });
   }
 
   std::size_t Capacity() const
@@ -364,6 +374,14 @@ public:
   template<class Prepare>
   std::vector<T> DrainUpTo(std::size_t maxCount, Prepare &&prepare)
   {
+    return DrainUpTo(maxCount, std::forward<Prepare>(prepare), [](auto &&...) {});
+  }
+
+  // Observe the entire original ring before preparation allocates. Both
+  // callbacks run under this queue's lock and may not reenter the queue.
+  template<class Prepare, class Observe>
+  std::vector<T> DrainUpTo(std::size_t maxCount, Prepare &&prepare, Observe &&observe)
+  {
     std::lock_guard<std::mutex> lock(Mutex);
     if (maxCount == 0 || Count == 0)
     {
@@ -371,10 +389,12 @@ public:
     }
     static_assert(std::is_nothrow_move_assignable_v<T>);
     const std::size_t take = std::min(maxCount, Count);
-    std::vector<T> drained(take);
     const auto item_at = [this](std::size_t offset) -> T &
     { return Items[(Head + offset) % Items.size()]; };
-    prepare(take, [&](std::size_t offset) -> const T & { return item_at(offset); });
+    const auto read_at = [&](std::size_t offset) -> const T & { return item_at(offset); };
+    observe(take, Items.capacity(), Items.size(), Count, read_at);
+    std::vector<T> drained(take);
+    prepare(take, read_at);
     for (std::size_t i = 0; i < take; ++i)
       drained[i] = std::move(item_at(i));
     Head = (Head + take) % Items.size();
@@ -621,14 +641,16 @@ public:
     return false;
   }
 
-  /// Remove queued results which no longer have a live owner. Preserves the
-  /// relative order of retained entries and releases storage for erased ones.
-  // Prepare storage for every selected result before moving any queue value.
-  // The predicate is read-only and will be evaluated twice under the lock.
-  template <typename Pred> std::vector<T> ExtractIf(Pred &&pred)
+  // Remove selected results in FIFO order. The callbacks run under Mutex and
+  // must not reenter. Prepare may allocate before any value moves. Retire
+  // transfers the selected value's owners out of the slot and cannot throw.
+  // The read-only predicate is evaluated twice.
+  template <typename Pred, typename Prepare, typename Retire>
+  void RetireIf(Pred &&pred, Prepare &&prepare, Retire &&retire)
   {
     static_assert(std::is_nothrow_move_assignable_v<T>);
     static_assert(std::is_nothrow_invocable_r_v<bool, Pred &, const T &>);
+    static_assert(std::is_nothrow_invocable_v<Retire &, std::size_t, T &>);
     std::lock_guard<std::mutex> lock(Mutex);
     const auto item_at = [&](std::size_t offset) -> T &
     { return Items[(Head + offset) % Items.size()]; };
@@ -636,14 +658,14 @@ public:
     for (std::size_t i = 0; i < Count; ++i)
       selected += pred(std::as_const(item_at(i)));
     if (selected == 0)
-      return {};
-    std::vector<T> extracted(selected);
+      return;
+    prepare(selected);
     std::size_t removed = 0;
     for (std::size_t i = 0; i < Count; ++i)
     {
       auto &item = item_at(i);
       if (pred(std::as_const(item)))
-        extracted[removed++] = std::move(item);
+        retire(removed++, item);
       else if (removed)
         item_at(i - removed) = std::move(item);
     }
@@ -654,7 +676,6 @@ public:
       if (Cap == 0)
         Items.clear();
     }
-    return extracted;
   }
 
   template <typename Pred> std::size_t EraseIf(Pred &&pred)

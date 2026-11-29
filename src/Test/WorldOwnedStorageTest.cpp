@@ -10,6 +10,10 @@ int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;
   const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
+    if(argc>1 && std::string(argv[1])=="--visual-admission-height-ranges"){
+      const auto cases=WorldOwnedStorageProbe::VisualAdmissionHeightRanges();
+      std::cout<<Json({{"status","PASS"},{"visual_admission_height_ranges",cases}}).dump()<<'\n';return 0;
+    }
     auto definitions=MakePipelineStorageDefinitions();Json observations=Json::array();size_t prefixes{},checks{};bool queries=true;
     for(int image=0;image<2;++image){UWorldGenContentPinScope pin(WorldOwnedFixtureContent(image));
       for(size_t descriptor=0;descriptor<UWorldGeneratorRegistry::Count();++descriptor){

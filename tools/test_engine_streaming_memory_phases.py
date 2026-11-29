@@ -1,14 +1,22 @@
 """Focused controls for the retained-payload census join."""
 
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 from engine_streaming_memory_phases import (
     GENERATION_COMMIT,
+    MARKER,
+    MESH_DRAIN_PREPARATION_MARKER,
+    PHASES,
     RELIGHT_APPLY,
+    replay,
     synchronous_greedy_identity,
     terrain_io_identity,
     verify_generation_working_samples,
     verify_gpu_batch_readback_samples,
+    verify_mesh_drain_preparation_samples,
     verify_mesh_task_storage_samples,
     verify_phase,
     verify_relight_working_samples,
@@ -359,6 +367,137 @@ class GpuBatchReadbackStorageTest(unittest.TestCase):
                 rows[1]["delivery"][key] += delta
                 with self.assertRaisesRegex(ValueError, "delivery storage does not compose"):
                     verify_gpu_batch_readback_samples(rows, require_delivery=True)
+
+
+class MeshDrainPreparationTest(unittest.TestCase):
+    def sample(self):
+        return {
+            "schema": "mesh-drain-preparation.v1",
+            "cache": 10, "world_epoch": 4, "frame_epoch": 0,
+            "sample": 1, "first_job": 100, "last_job": 98,
+            "preparation": {
+                "take": 2, "stale": 0, "staged": 0,
+                "result_shell_bytes": 6064, "terminal_event_bytes": 16,
+                "retry_entries_before": 0, "retry_buckets_before": 8, "retry_buckets_after": 8,
+                "ring_slots": 48, "ring_ready": 2, "ring_inactive": 46,
+                "ring_slot_bytes": 291111, "ring_ready_backing_bytes": 109208,
+                "ring_inactive_backing_bytes": 8096, "job_table_bytes": 1216,
+                "retry_table_bytes": 168, "mesh_task_bytes": 0, "mesh_task_allocator_bytes": 264,
+            },
+            "retained_mesh": {
+                "published_cpu_bytes": 0, "awaiting_cpu_bytes": 0, "returned_cpu_bytes": 0,
+                "synchronous_delivery_cpu_bytes": 0, "packed_delivery_cpu_bytes": 0,
+                "gpu_pending_cpu_bytes": 0, "capture_cache_entries": 386,
+                "capture_cache_bytes": 15014132,
+            },
+        }
+
+    def test_current_results_join_live_ring_and_captures_once(self):
+        row = verify_mesh_drain_preparation_samples([self.sample()])[0]
+        self.assertEqual(row["frame_epoch"], 0)
+        self.assertEqual(row["preparation_upper_bytes"], 12519)
+        self.assertEqual(row["retained_named_bytes"], 15424195)
+        self.assertEqual(row["joined_upper_bytes"], 15436714)
+
+    def test_full_stale_batch_accounts_for_both_retry_growths(self):
+        row = self.sample()
+        row["preparation"].update(
+            take=32, stale=32, staged=32, retry_entries_before=512, retry_buckets_before=512,
+            retry_buckets_after=1024, retry_table_bytes=28712, ring_ready=32, ring_inactive=16,
+            ring_ready_backing_bytes=32 * 176, ring_inactive_backing_bytes=16 * 176,
+            mesh_task_bytes=38680,
+        )
+        result = verify_mesh_drain_preparation_samples([row])[0]
+        self.assertEqual(result["preparation_upper_bytes"], 219695)
+        self.assertEqual(result["retained_named_bytes"], 15382563)
+        self.assertEqual(result["joined_upper_bytes"], 15602258)
+
+    def test_partial_stale_batch_without_receiving_growth(self):
+        row = self.sample()
+        row["preparation"].update(stale=1, staged=1)
+        self.assertEqual(verify_mesh_drain_preparation_samples([row])[0]["preparation_upper_bytes"], 12743)
+
+    def test_missing_or_malformed_owner_fields_are_rejected(self):
+        row = self.sample()
+        del row["retained_mesh"]["capture_cache_bytes"]
+        with self.assertRaisesRegex(ValueError, "owner fields"):
+            verify_mesh_drain_preparation_samples([row])
+        row = self.sample()
+        row["preparation"]["ring_ready"] = True
+        with self.assertRaisesRegex(ValueError, "invalid counter"):
+            verify_mesh_drain_preparation_samples([row])
+        row = self.sample()
+        row["preparation"]["result_credit_amount"] = 32
+        with self.assertRaisesRegex(ValueError, "owner fields"):
+            verify_mesh_drain_preparation_samples([row])
+
+    def test_post_move_and_disconnected_owner_joins_are_rejected(self):
+        for group, changes, expected in (
+            ("preparation", {"ring_ready": 1}, "pre-move ring"),
+            ("preparation", {"ring_inactive": 47}, "pre-move ring"),
+            ("preparation", {"ring_slot_bytes": 291072}, "pre-move ring"),
+            ("preparation", {"ring_inactive_backing_bytes": 0}, "pre-move ring"),
+            ("preparation", {"retry_table_bytes": 208}, "original retry table"),
+            ("preparation", {"retry_buckets_after": 16}, "receiving reserve"),
+            ("preparation", {"stale": 1, "staged": 2}, "batch"),
+            ("preparation", {"result_shell_bytes": 6063}, "pinned allocation layout"),
+            ("retained_mesh", {"returned_cpu_bytes": 12519}, "main-thread owners"),
+            ("retained_mesh", {"capture_cache_entries": 513}, "main-thread owners"),
+        ):
+            with self.subTest(changes=changes):
+                row = self.sample()
+                row[group].update(changes)
+                with self.assertRaisesRegex(ValueError, expected):
+                    verify_mesh_drain_preparation_samples([row])
+
+    def test_bad_identities_and_empty_observations_are_rejected(self):
+        row = self.sample()
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            verify_mesh_drain_preparation_samples([row, dict(row, frame_epoch=1)])
+        with self.assertRaisesRegex(ValueError, "batch"):
+            verify_mesh_drain_preparation_samples([dict(row, last_job=row["first_job"])])
+        with self.assertRaisesRegex(ValueError, "identity"):
+            verify_mesh_drain_preparation_samples([dict(row, sample=9)])
+        row["preparation"]["take"] = 1
+        single = verify_mesh_drain_preparation_samples([dict(row, last_job=row["first_job"])])[0]
+        self.assertEqual(single["preparation_upper_bytes"], 6279)
+        with self.assertRaisesRegex(ValueError, "no mesh drain preparation"):
+            verify_mesh_drain_preparation_samples([])
+
+    def test_replay_opt_in_uses_the_qualified_route_and_exact_process_log(self):
+        with TemporaryDirectory() as work:
+            run = Path(work)
+            logs = run / "logs"
+            logs.mkdir()
+            provenance = run / "provenance.json"
+            file_rows = {
+                "provenance.json": {"git_sha": "source", "exe_sha256": "binary"},
+                "route.json": {"git_sha": "source", "exe_sha256": "binary", "world_source": "World_261",
+                               "source_world_sha256": "world", "startup_only": False},
+                "flight_sim_report.json": {"diagnostic_relocations_after_start": 0,
+                                           "windows_memory_checkpoint_after_loop": {"process_id": 17}},
+                "smoke-verdict.json": {"components": {name: {"status": "PASS"} for name in (
+                    "runtime", "build_provenance", "startup", "normal_shutdown", "route", "inspection", "route_path",
+                )}},
+            }
+            for name, payload in file_rows.items():
+                (run / name).write_text(json.dumps(payload), encoding="utf-8")
+            phase_rows = b"".join(MARKER + json.dumps(dict(phase(), phase=name)).encode() + b"\n"
+                                  for name in PHASES)
+            log = logs / "Cubatarium.log.INFO.fixture.17"
+            log.write_bytes(phase_rows)
+            sample_entry = MESH_DRAIN_PREPARATION_MARKER + json.dumps(self.sample()).encode() + b"\n"
+            (logs / "Cubatarium.log.INFO.fixture.18").write_bytes(sample_entry)
+            self.assertNotIn("mesh_drain_preparation", replay(run, provenance))
+            with self.assertRaisesRegex(ValueError, "no mesh drain preparation"):
+                replay(run, provenance, require_mesh_drain_preparation=True)
+            log.write_bytes(phase_rows + sample_entry)
+            result = replay(run, provenance, require_mesh_drain_preparation=True)
+            self.assertEqual(result["mesh_drain_preparation"]["samples"][0]["preparation_upper_bytes"], 12519)
+            file_rows["smoke-verdict.json"]["components"]["route_path"]["status"] = "UNTESTED"
+            (run / "smoke-verdict.json").write_text(json.dumps(file_rows["smoke-verdict.json"]), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "did not qualify"):
+                replay(run, provenance, require_mesh_drain_preparation=True)
 
 
 class TerrainIoWorkingStorageTest(unittest.TestCase):

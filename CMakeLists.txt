@@ -3391,6 +3391,10 @@ if(TARGET CubatariumCompileConfig)
       ${CMAKE_CURRENT_BINARY_DIR}/${_storage_report}.json)
     set_tests_properties(${_storage_target} PROPERTIES LABELS "integration;memory;ownership" TIMEOUT 120)
   endforeach()
+  add_test(NAME visual_admission_height_ranges_test
+    COMMAND $<TARGET_FILE:world_owned_storage_test> --visual-admission-height-ranges)
+  set_tests_properties(visual_admission_height_ranges_test PROPERTIES
+    LABELS "integration;streaming;regression" TIMEOUT 120)
   if(MSVC)
     add_library(windows_module_tls_fixture SHARED src/Test/WindowsModuleTlsFixtureDll.cpp)
     add_dependencies(async_io_storage_test windows_module_tls_fixture)

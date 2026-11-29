@@ -11,7 +11,7 @@ from engine_hidden_face_native_control import PHASES, SHADER, patched_shader, re
 from engine_bound_field_evidence import read_bound_field
 import engine_floor_light_binding_control as saved_binding
 from engine_s6_historical_light_controls import ZERO_PHASES
-from engine_s6_negative_archive import BUILD, load_json
+from engine_s6_negative_archive import BUILD, load_json, primary_checkout
 from engine_zero_blocklight_native_control import PHASES as ZERO_NATIVE_PHASES, TRACE_ENV as ZERO_ENVIRONMENT, zero_shader
 
 
@@ -119,7 +119,7 @@ def zero_inputs(primary, ordinary):
 
 
 def preflight():
-    primary = ROOT.parents[1]
+    primary = primary_checkout(ROOT)
     stable = {}
     for path in BASELINE_STABLE:
         target = git_bytes(TARGET, path)

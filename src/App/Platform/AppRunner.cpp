@@ -2437,7 +2437,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
               RunCreatureQaWorldUserProbe(*core, *world);
               RunStreamingGenerationShutdownProbe(*core);
               RunTerrainSaveFailureProbe(*core);
-              RunSaveErrorUiProbe(*application, *core);
+              RunSaveErrorUiProbe(*application, *core, window);
             }
             // Behavior QA: CUBA_FLIGHT_QA_BEHAVIOR=wasp,sheep,... spawns the
             // listed species in front of the camera and logs position and

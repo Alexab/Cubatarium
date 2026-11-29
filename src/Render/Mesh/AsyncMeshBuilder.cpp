@@ -15,7 +15,6 @@
 #include "World/Streaming/ChunkRenderDemand.h"
 #include <algorithm>
 #include <iterator>
-#include <limits>
 #include <memory>
 #include <new>
 #include <unordered_set>
@@ -91,6 +90,29 @@ void AddHashInsertStorageUpper(StlSourceStorage &out, size_t entries)
 }
 #endif
 } // namespace
+
+void AddMeshCpuBacking(StlSourceStorage &storage, const std::vector<GreedyMeshBatch> &batches,
+                      const std::unordered_map<BlockId, std::vector<CrossInstanceGpu>> &cross_centers) noexcept
+{
+  storage.VectorBacking(batches);
+  for (const auto &batch : batches)
+  {
+    storage.VectorBacking(batch.vertices);
+    storage.VectorBacking(batch.indices);
+  }
+  storage.Hash(cross_centers);
+  for (const auto &cross : cross_centers)
+    storage.VectorBacking(cross.second);
+}
+
+void AddMeshResultBacking(StlSourceStorage &storage, const MeshBuildResult &result) noexcept
+{
+  AddMeshCpuBacking(storage, result.batches, result.crossCenters);
+  if (result.PendingSnapshot)
+    storage.Add(sizeof(ChunkMeshSnapshot));
+  if (result.ResultCredit)
+    storage.Add(sizeof(UPipelineCreditGuard));
+}
 
 NameStorageEnvelope UAsyncMeshBuilder::StockCpuGeometryWorkingStorageUpper() noexcept
 {
@@ -438,7 +460,7 @@ catch (const std::bad_alloc &)
   return MeshEnqueueResult::AllocationRejected;
 }
 
-void UAsyncMeshBuilder::MarkOverflowRetryLocked(glm::ivec3 coord, uint64_t id)
+void UAsyncMeshBuilder::MarkOverflowRetryLocked(glm::ivec3 coord, uint64_t id) noexcept
 {
   const auto owner = TrackedJobs.find(coord);
   if (owner == TrackedJobs.end() || owner->second.id != id || owner->second.overflow_retry)
@@ -451,21 +473,26 @@ void UAsyncMeshBuilder::MarkOverflowRetryLocked(glm::ivec3 coord, uint64_t id)
 
 void UAsyncMeshBuilder::SetCompletedCapacity(std::size_t cap)
 {
-  std::vector<MeshBuildResult> evicted;
+  std::vector<JobStageSpan> terminal_spans;
   {
     std::lock_guard<std::mutex> owner_lock(InFlightMutex);
-    evicted = Completed.SetCapacity(cap);
-    for (const auto &dropped : evicted)
-      MarkOverflowRetryLocked(dropped.coord, dropped.jobId);
+    Completed.SetCapacityRetiring(cap,
+        [&](std::size_t count, const auto &) { terminal_spans.resize(count); },
+        [&](std::size_t index, const MeshBuildResult &dropped) noexcept {
+          terminal_spans[index] = dropped.stageTrace;
+          MarkOverflowRetryLocked(dropped.coord, dropped.jobId);
+        });
   }
-  for (const auto &dropped : evicted)
+  for (const auto &span : terminal_spans)
     UJobStageTrace::NoteTerminal(
-        dropped.stageTrace, JobStage::Retired,
-        JobTerminalReason::CompletedQueueCapacityReduced);
+        span, JobStage::Retired, JobTerminalReason::CompletedQueueCapacityReduced);
 }
 
-std::vector<MeshBuildResult> UAsyncMeshBuilder::DrainCompleted(int maxPerFrame)
+std::vector<MeshBuildResult> UAsyncMeshBuilder::DrainCompleted(
+    int maxPerFrame, DrainPreparationStorage *storage)
 {
+  if (storage)
+    *storage = {};
   if (maxPerFrame <= 0)
     return {};
 
@@ -510,10 +537,45 @@ std::vector<MeshBuildResult> UAsyncMeshBuilder::DrainCompleted(int maxPerFrame)
             }
             if (staged)
             {
+              if (storage)
+                storage->staged = staged->size();
               DiscardedRetries.reserve(DiscardedRetries.size() + staged->size());
               DiscardedRetries.merge(*staged);
             }
+            if (storage)
+            {
+              storage->stale = terminal_events.size();
+              storage->retry_buckets_after = DiscardedRetries.bucket_count();
+            }
+          },
+          [&](size_t take, size_t capacity, size_t constructed, size_t ready_count,
+              const auto &read_at) noexcept {
+            if (!storage)
+              return;
+            StlSourceStorage slots, ready, inactive, task_allocator;
+            slots.Buffer(capacity, sizeof(MeshBuildResult));
+            for (size_t i = 0; i < constructed; ++i)
+              AddMeshResultBacking(i < ready_count ? ready : inactive, read_at(i));
+            task_allocator.SharedObject<UConcurrentAllocationCountingResource>();
+            storage->ring_slots = slots.bytes;
+            storage->ready_backing = ready.bytes;
+            storage->inactive_backing = inactive.bytes;
+            storage->task_allocator = task_allocator.bytes;
+            storage->take = take;
+            storage->slot_capacity = capacity;
+            storage->ready = ready_count;
+            storage->inactive = constructed - ready_count;
+            storage->terminal_event_bytes = sizeof(TerminalEvent);
+            storage->retry_entries = DiscardedRetries.size();
+            storage->retry_buckets_before = DiscardedRetries.bucket_count();
+            storage->job_table_bytes = JobMemory.GetSnapshot().live_bytes;
+            storage->retry_table_bytes = DiscardedMemory.GetSnapshot().live_bytes;
+            storage->mesh_task_bytes = TaskMemory->GetSnapshot().live_bytes;
+            storage->first_job = read_at(0).jobId;
+            storage->last_job = read_at(take - 1).jobId;
           });
+      if (storage)
+        storage->prepared = !drained.empty();
     }
     catch (const std::bad_alloc &)
     {
@@ -684,15 +746,59 @@ bool UAsyncMeshBuilder::WaitIdleFor(const std::chrono::milliseconds timeout)
   return Pool.WaitIdleFor(timeout);
 }
 
+namespace
+{
+struct CancelledMeshCompletion
+{
+  // Retire all payload before refunding its result reservation.
+  std::unique_ptr<UPipelineCreditGuard> credit;
+  std::vector<GreedyMeshBatch> batches;
+  decltype(MeshBuildResult::crossCenters) cross_centers;
+  std::unique_ptr<ChunkMeshSnapshot> snapshot;
+  std::optional<SectionRenderLightSnapshot> render_light;
+  std::shared_ptr<const BlockDefinitionCatalog> input_catalog;
+  std::shared_ptr<const BlockDefinitionCatalog> geometry_catalog;
+  std::shared_ptr<const uint64_t> world_geometry_identity;
+  std::shared_ptr<std::atomic<bool>> retry_allowed;
+  JobStageSpan span;
+  uint64_t submit_epoch{0};
+};
+
+template<class Predicate>
+std::vector<CancelledMeshCompletion> RetireCompletedMeshes(
+    UCompletedJobQueue<MeshBuildResult> &queue, Predicate &&selected)
+{
+  std::vector<CancelledMeshCompletion> cancelled;
+  queue.RetireIf(std::forward<Predicate>(selected),
+      [&](std::size_t count) { cancelled.resize(count); },
+      [&](std::size_t index, MeshBuildResult &result) noexcept {
+        auto &receipt = cancelled[index];
+        receipt.credit = std::move(result.ResultCredit);
+        receipt.batches.swap(result.batches);
+        receipt.cross_centers.swap(result.crossCenters);
+        receipt.snapshot = std::move(result.PendingSnapshot);
+        receipt.render_light = std::move(result.RenderLight);
+        result.RenderLight.reset();
+        receipt.input_catalog = std::move(result.InputCatalog);
+        receipt.geometry_catalog = std::move(result.GeometryInputs.catalog);
+        receipt.world_geometry_identity = std::move(result.GeometryInputs.world_geometry_identity);
+        receipt.retry_allowed = std::move(result.RetryAllowed);
+        receipt.span = result.stageTrace;
+        receipt.submit_epoch = result.submitEpoch;
+      });
+  return cancelled;
+}
+} // namespace
+
 void UAsyncMeshBuilder::CancelPending()
 {
-  std::vector<MeshBuildResult> completed;
+  std::vector<CancelledMeshCompletion> cancelled;
   {
     std::lock_guard<std::mutex> lock(InFlightMutex);
     std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
-    // Workers publish under this lock. Prepare the entire drain before
+    // Workers publish under this lock. Prepare every cancellation record before
     // revoking any owner, so an allocation failure leaves cancellation pending.
-    completed = Completed.DrainUpTo(std::numeric_limits<std::size_t>::max());
+    cancelled = RetireCompletedMeshes(Completed, [](const MeshBuildResult &) noexcept { return true; });
     Epoch.fetch_add(1, std::memory_order_acq_rel);
     // Cancellation retires these jobs. KeepDirty transfers their obligations
     // at the cache owner before calling us; late workers must not recreate them.
@@ -705,9 +811,9 @@ void UAsyncMeshBuilder::CancelPending()
   }
   Pool.CancelPendingJobs();
   const uint64_t current_epoch = Epoch.load(std::memory_order_acquire);
-  for (const MeshBuildResult &result : completed)
+  for (const auto &result : cancelled)
   {
-    if (result.submitEpoch != current_epoch)
+    if (result.submit_epoch != current_epoch)
     {
       DiscardedLate.fetch_add(1, std::memory_order_relaxed);
       DiscardedLateEpoch.fetch_add(1, std::memory_order_relaxed);
@@ -780,7 +886,7 @@ void UAsyncMeshBuilder::CancelPendingOutsideHorizontalRadius(glm::ivec3 focus,
   };
   const std::function<bool(uint64_t)> cancel_pool =
       [&](uint64_t id) { return !protected_jobs.count(id); };
-  std::vector<MeshBuildResult> completed;
+  std::vector<CancelledMeshCompletion> cancelled;
   {
     std::lock_guard<std::mutex> lock(InFlightMutex);
     std::lock_guard<std::mutex> discarded_lock(DiscardedMutex);
@@ -788,7 +894,7 @@ void UAsyncMeshBuilder::CancelPendingOutsideHorizontalRadius(glm::ivec3 focus,
       if (!outside(coord) && !job.overflow_retry)
         protected_jobs.insert(job.id);
 
-    completed = Completed.ExtractIf([&](const MeshBuildResult &result) noexcept
+    cancelled = RetireCompletedMeshes(Completed, [&](const MeshBuildResult &result) noexcept
     { return !protected_jobs.count(result.jobId); });
 
     for (auto it = TrackedJobs.begin(); it != TrackedJobs.end();)
@@ -812,8 +918,8 @@ void UAsyncMeshBuilder::CancelPendingOutsideHorizontalRadius(glm::ivec3 focus,
       it = outside(it->first) ? DiscardedRetries.erase(it) : std::next(it);
   }
   Pool.CancelPendingJobsIf(cancel_pool);
-  for (const auto &result : completed)
-    UJobStageTrace::NoteTerminal(result.stageTrace, JobStage::Cancelled,
+  for (const auto &result : cancelled)
+    UJobStageTrace::NoteTerminal(result.span, JobStage::Cancelled,
                                  JobTerminalReason::JobIdentityReplaced);
 }
 

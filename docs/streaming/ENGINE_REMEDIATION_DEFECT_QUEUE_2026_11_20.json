@@ -844,6 +844,17 @@
       ]
     },
     {
+      "id": "extended-terrain-probe-vector-length-refusal",
+      "stage": "S4.02/S4.06",
+      "status": "OPEN",
+      "observed": "The full terrain probe on isolated Release 894dfeedc records FAIL with vector too long. The subsequent queued fatal autosave UI probe completes with typed disk-full, retained dirty edit and cold committed predecessor. Runtime, startup and stationary observation pass. The aggregate probe components remain UNTESTED.",
+      "evidence": [
+        "build/s4-06-save-ux/build/desktop-msvc/s4-06-queued-disk-full-894dfeedc/terrain-save-probe/report.json",
+        "build/s4-06-save-ux/docs/streaming/S4_06_QUEUED_FATAL_AUTOSAVE_NATIVE_2026_11_29.json"
+      ],
+      "next_action": "Locate the exact throwing case from the retained probe report and existing source. Add one stage checkpoint if needed, preserve the original failure and verify the affected case before rerunning the full terrain scenario."
+    },
+    {
       "id": "s4-01-native-section-owner-executor-world-binding",
       "stage": "S4.01",
       "status": "OPEN",

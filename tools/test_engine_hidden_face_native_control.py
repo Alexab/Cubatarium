@@ -1,5 +1,7 @@
 import json
+import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -8,6 +10,24 @@ import engine_hidden_face_native_control as control
 
 
 class HiddenFaceNativeControlTest(unittest.TestCase):
+    def test_archive_root_is_independent_of_worktree_location(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            primary = base / "primary"
+            linked = base / "another" / "nested" / "checkout"
+            environment = os.environ.copy()
+            initialized = subprocess.run(["git", "init", str(primary)], capture_output=True,
+                                         text=True, env=environment)
+            self.assertEqual(initialized.returncode, 0, initialized.stderr)
+            subprocess.run(
+                ["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                 "commit", "--allow-empty", "-m", "Fixture"],
+                cwd=primary, env=environment, check=True, capture_output=True)
+            subprocess.run(["git", "worktree", "add", "--detach", str(linked)],
+                           cwd=primary, env=environment, check=True, capture_output=True)
+            self.assertEqual(control.primary_checkout(primary), primary.resolve())
+            self.assertEqual(control.primary_checkout(linked), primary.resolve())
+
     @classmethod
     def setUpClass(cls):
         # Fixed inputs from the stored air-border paint. Preserve the two

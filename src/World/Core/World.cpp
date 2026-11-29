@@ -5476,7 +5476,11 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
     EnsureVisualRepairDirtyPriority(coord);
   };
   const int max_y = ProceduralTemplate.MaxHeight;
+  const int cy0 = FloorDiv(ProceduralTemplate.MinHeight, CHUNK_SIZE);
   const int cy1 = FloorDiv(max_y, CHUNK_SIZE);
+  const size_t vertical_slice_count = cy1 >= cy0
+      ? static_cast<size_t>(static_cast<int64_t>(cy1) - cy0 + 1)
+      : 0;
   std::unordered_map<uint64_t, int> outer_reserved_target_cy;
   std::unordered_map<uint64_t, bool> outer_reserved_geometry_debt;
   std::unordered_map<uint64_t, uint8_t> outer_relight_admission_results;
@@ -5822,9 +5826,10 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
     const int y_cap = (col_horiz <= 2) ? 2 : 1;
     // Rank Y by |cy-focus| then prefer unlit / missing mesh.
     std::vector<int> ys;
-    ys.reserve(static_cast<size_t>(cy1 + 1));
-    for (int cy = FloorDiv(ProceduralTemplate.MinHeight, CHUNK_SIZE); cy <= cy1;
-         ++cy)
+    // Chunk coordinates can be negative. Reserve the number of slices in
+    // the configured range, not an upper coordinate converted to size_t.
+    ys.reserve(vertical_slice_count);
+    for (int cy = cy0; cy <= cy1; ++cy)
     {
       const glm::ivec3 coord(cx, cy, cz);
       if (!BlockWorld.GetChunkManager().GetChunk(coord))
