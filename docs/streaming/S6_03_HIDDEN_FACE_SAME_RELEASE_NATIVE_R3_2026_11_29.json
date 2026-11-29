@@ -1,0 +1,176 @@
+{
+  "schema": "s6.03.hidden-face-same-release-native.v1",
+  "date": "2026-11-29",
+  "status": "SCOPED_NATIVE_PASS",
+  "package_status": "OPEN",
+  "source_build": "b3d42e80497e7deb892e0f4a506de85ef2e39edd",
+  "executable_sha256": "86d726ccfa17490b3021c8592d4708c2b37e96ed3671630fc383f5bf79735f5b",
+  "changed_run_option": {
+    "process_timeout_seconds": [
+      120,
+      240
+    ]
+  },
+  "unchanged": "Saved world, authored section and material pack, pose and route, Release sources and EXE, 15/15/10 in-game phases, strict no-relocation and normal-shutdown checks.",
+  "original_failure": {
+    "reason": "External timeout before normal exit",
+    "native_exit": 124,
+    "ingame_last_observed_seconds": 20.6255
+  },
+  "common_frame_pixel_pairs": 24,
+  "compared_samples": 48,
+  "depth": {
+    "baseline": {
+      "status": "PASS",
+      "checked": 3096,
+      "faults": 0
+    },
+    "omission": {
+      "status": "FAIL",
+      "checked": 3096,
+      "faults": 96
+    },
+    "restored": {
+      "status": "PASS",
+      "checked": 3096,
+      "faults": 0
+    }
+  },
+  "rollback": "Original shader, config and executable bytes match each pre-run digest. The full source-world fingerprint also matches.",
+  "exact_offline_replay": "PASS",
+  "artifacts": [
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/hidden-face-native-verdict.json",
+      "sha256": "28c4ff786998d1ab8b78cc49a21806dce8de77fd0f0806c8e7974761f96c6e98"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget-plan/plan.json",
+      "sha256": "2bd8732a422381fa89de171a7393a63765821b2a7986a40e670f18bb2ccd0f8c"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget-plan/run.py",
+      "sha256": "e33f863428a787c9b2a2cb47df020c9315963ffa067fc750c5c25cafc4d80edd"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r2/baseline/smoke-verdict.json",
+      "sha256": "8fb0b7b2f3e2bbca3f1f7582c73722da73d1c56bfa24c3f0b3f30c75f00c51a3"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r2/baseline/legacy-gates.json",
+      "sha256": "05e039e7ae63c5904d82b4fb0097140fcb63e99fc674f711d61b16cee02015fb"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/baseline/route.json",
+      "sha256": "8f085e7464872665dca8209bdabe5870fd6491be0e9ebb747864b4dd81be1913"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/baseline/fixture.json",
+      "sha256": "72782586275565f6c4c29765ff2f4aef4524df065d2bbe9fc12a229bf383871b"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/baseline/hidden-face-inputs.json",
+      "sha256": "67cde8c2731315084bffa6ffc0af97ca6c933e448a7e8761098937d480cdd802"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/baseline/hidden-face-shader.json",
+      "sha256": "3ec3996be7142b7a7924e5c3abbc2a43dd25d7f8b4d1e39f7b9f175d55f8fea7"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/baseline/flight_sim_report.json",
+      "sha256": "b5b14f785eb91774cedf0636f9fab63c828f640bf861c84608a936ac95f95898"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/baseline/smoke-verdict.json",
+      "sha256": "2c62bd6e37f078892da7b8d6ed54f69b0f02bec726d4f1d6c106daada8cd4b5c"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/baseline/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-215230.7180",
+      "sha256": "fcb726753a091df1f1b1974e674614a151b7ea7827dcb98d70cc383712d6cd1e"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/baseline/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-215404.7180",
+      "sha256": "74452417828330780a00feaebd65aa1559078453c1757c7334a072c9f0740a92"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/baseline/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-215412.7180",
+      "sha256": "e21b15e31e67b90b458c9b152a457f1bd1be5601e75ebc9a7731ba1518e6e299"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/baseline/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-215419.7180",
+      "sha256": "d2be5ea899adb113929f4e63f2f0ec90ea8cfedf6322da96fd9cc10a5cb4e5eb"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/omission/route.json",
+      "sha256": "e915caed2ee6246f18d818c8b0abfdebb1e434af7fcea2d3366fb60460a600cb"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/omission/fixture.json",
+      "sha256": "ed58b3b8272d3a2d4f43236ec0a5f63cd63fd278953713faa6139183e8de07ff"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/omission/hidden-face-inputs.json",
+      "sha256": "67cde8c2731315084bffa6ffc0af97ca6c933e448a7e8761098937d480cdd802"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/omission/hidden-face-shader.json",
+      "sha256": "c98597a4d9d74fe427be4bdadb88aa91105e7f059807ef4169985678593f76ea"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/omission/flight_sim_report.json",
+      "sha256": "c8f5b6a596a4c23b8ae1878ec0cc41869f360e07033ff57505f624bc878edaea"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/omission/smoke-verdict.json",
+      "sha256": "2c62bd6e37f078892da7b8d6ed54f69b0f02bec726d4f1d6c106daada8cd4b5c"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/omission/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-215457.23436",
+      "sha256": "ed2d7883df3e0008cc363be45920412376a7804b7ee3bd47b351bb0abeac66bc"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/omission/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-215633.23436",
+      "sha256": "d1c909c2b80118ef44eec3d144b0eb1554a4f4aa9737f953cb3f12d83184417a"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/omission/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-215644.23436",
+      "sha256": "b13abdbc46e9094e0d2afff9ae67f7609629e3773ca24addd3aad6e20151556d"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/restored/route.json",
+      "sha256": "b46a5b6d8ccb46f8f8718f270824e49da103b9c98050658a2adf7f8cd5c37b78"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/restored/fixture.json",
+      "sha256": "074f581c5440143bf059cbe60fd3f771df9b690d5ba090515098db4c8f4e01f1"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/restored/hidden-face-inputs.json",
+      "sha256": "67cde8c2731315084bffa6ffc0af97ca6c933e448a7e8761098937d480cdd802"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/restored/hidden-face-shader.json",
+      "sha256": "4663eb7fd1d2407441280594d693461526bd440a13b5922b2261fbe9146eaafc"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/restored/flight_sim_report.json",
+      "sha256": "3e3556df0b5333542d1f93f9475cfe953669a17012d77adf2bd00590f9889cca"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/restored/smoke-verdict.json",
+      "sha256": "2c62bd6e37f078892da7b8d6ed54f69b0f02bec726d4f1d6c106daada8cd4b5c"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/restored/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-215724.28488",
+      "sha256": "9930c3c66b79af64298e3a40f66a79aa1c025c1a50d0f5c56be37df2962899ac"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/restored/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-215859.28488",
+      "sha256": "31ffa5a9a6278673f7d0582dd33b3c05ecc2bd17d5c366b4073cf756f3440e2c"
+    },
+    {
+      "path": "build/desktop-msvc/s6-03-live-hidden-face-same-release-r3-wall-budget/restored/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261129-215908.28488",
+      "sha256": "0c8c4cab1e57d8fe5e9e6e4e9075b7c6d27d549d6c4f4595313832c37dba7b24"
+    }
+  ],
+  "remaining": "Integrate the independent tools, confirm the common Release and retain all six S6.03 controls against their corresponding accepted references. Full S6 and S0-S6 acceptance remains open."
+}
