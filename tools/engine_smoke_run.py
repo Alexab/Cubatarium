@@ -8,7 +8,7 @@ An exclusive lease prevents two smoke runners from sharing config.json.
 from __future__ import annotations
 
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import hashlib
 import json
 import os
@@ -436,7 +436,10 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         record_replay: bool = False, debt_target: dict | None = None,
         flat_publication: bool = False, face_repair_only: bool = False,
         flow_only: bool = False, probe_first_paint_debt: bool = False,
-        normal_shutdown: bool = False, probe_generation_shutdown: bool = False) -> dict:
+        normal_shutdown: bool = False, probe_generation_shutdown: bool = False,
+        hidden_face_phase: str | None = None, zero_blocklight_phase: str | None = None) -> dict:
+    if hidden_face_phase is not None and zero_blocklight_phase is not None:
+        raise ValueError("hidden face and zero-blocklight controls are mutually exclusive")
     if type(normal_shutdown) is not bool:
         raise ValueError("Normal shutdown must be requested explicitly as a boolean")
     if type(force_cpu_backends) is not bool:
@@ -507,7 +510,19 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         raise RuntimeError("Release executable is in use; the running session was left intact")
     from engine_build_provenance import inspect_build
     build_provenance = inspect_build(ROOT, runtime / "Cubatarium.exe")
-    with isolated_fixture(runtime, world, artifacts) as (fixture, source_hash):
+    overlay = nullcontext()
+    if hidden_face_phase is not None:
+        from engine_hidden_face_native_control import SCENE, shader_overlay
+        if fixture_scene != SCENE or not startup_only or not normal_shutdown:
+            raise ValueError("the hidden face control requires stationary native shutdown on its fixed fixture")
+        overlay = shader_overlay(ROOT, runtime, artifacts, hidden_face_phase)
+    if zero_blocklight_phase is not None:
+        from engine_zero_blocklight_native_control import SCENE, WORLD, shader_overlay
+        if (fixture_scene != SCENE or world != WORLD or not normal_shutdown or startup_only or round_trip or
+                synchronous_meshing or unpacked_meshing or force_cpu_backends or world_actions is not None):
+            raise ValueError("zero-blocklight control requires its opaque GPU-bound dry-floor route")
+        overlay = shader_overlay(ROOT, runtime, artifacts, zero_blocklight_phase, build_provenance)
+    with isolated_fixture(runtime, world, artifacts) as (fixture, source_hash), overlay:
         if prepare_read_failure_air:
             if not probe_disk_read_failure:
                 raise ValueError("upper AIR preparation requires disk read probe")
@@ -600,6 +615,10 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             raise ValueError("unknown fixture scene")
         metadata = fixture / "world_data.json"
         metadata.write_bytes(fixed_day_payload(metadata.read_bytes(), 0.25))
+        if hidden_face_phase is not None:
+            from engine_hidden_face_native_control import geometry_inputs
+            (artifacts / "hidden-face-inputs.json").write_text(
+                json.dumps(geometry_inputs(fixture), indent=2) + "\n", encoding="utf-8")
         exe = runtime / "Cubatarium.exe"
         env = os.environ.copy()
         env.pop("CUBATARIUM_FORCE_CPU", None)
@@ -629,6 +648,11 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             "CUBA_FLIGHT_CAPTURE_INTERVAL_SEC": "10",
             "CUBA_FLIGHT_CAPTURE_ENCODE_DELAY_MS": str(capture_encode_delay_ms),
         })
+        if hidden_face_phase is not None:
+            env["CUBA_VISUAL_BLACK_TRACE_PIXEL_PROBE_STRIDE"] = "30"
+        if zero_blocklight_phase is not None:
+            from engine_zero_blocklight_native_control import TRACE_ENV
+            env.update(TRACE_ENV)
         if probe_first_paint_debt:
             env["CUBA_FLIGHT_QA_FIRST_PAINT_DEBT"] = "1"
         if probe_generation_shutdown:
@@ -785,6 +809,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
                  "minimum_chunks": minimum_chunks, "command": command,
                  "diagnostic_environment": {k: v for k, v in env.items()
                                             if k.startswith(("CUBA_", "CUBATARIUM_"))}}
+        if zero_blocklight_phase is not None:
+            route["zero_blocklight_phase"] = zero_blocklight_phase
         (artifacts / "route.json").write_text(json.dumps(route, indent=2) + "\n", encoding="utf-8")
         with (artifacts / "runner.log").open("w", encoding="utf-8") as output:
             child = subprocess.Popen(command, cwd=ROOT, env=env, stdout=output,
