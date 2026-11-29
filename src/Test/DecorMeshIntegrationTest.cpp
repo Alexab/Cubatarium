@@ -9890,8 +9890,13 @@ static void TestSynchronousMeshDeliveryRefusal(
     const cutum::UBlockDefinitionStorage *definitions)
 {
   using namespace cutum;
-  for (const bool evict : {false, true})
+  for (const int mode : {0, 1, 2, 3})
   {
+    const bool evict_before_publish = mode == 2;
+    const bool evict_notice = mode == 3;
+    const bool evict = evict_before_publish || evict_notice;
+    bool refuse_notice = mode == 1 || evict_notice;
+    size_t notice_refusals = 0;
     UBlockWorld world;
     world.SetFluidDefinitions(definitions);
     world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
@@ -9936,12 +9941,14 @@ static void TestSynchronousMeshDeliveryRefusal(
     bool callback_owner_retired = true;
     cache.SetOnLitDrawableCommittedFn([&](glm::ivec3 target)
     {
-      ++lit_notifications;
       callback_owner_retired &= target == coord &&
           !cache.HasInflightMeshBuild(coord) && !cache.IsChunkMeshDirty(coord) &&
           cache.GetPublishCount(coord) == 1 &&
           bool(cache.GetPublishedRenderLightBinding(coord)) &&
           cache.IsPublishedMeshCurrentForInputs(coord, world);
+      if (refuse_notice)
+        RefuseMeshNoticeAllocation(notice_refusals);
+      ++lit_notifications;
     });
     bool threw = false;
     int delivery_attempts = 0;
@@ -9977,7 +9984,7 @@ static void TestSynchronousMeshDeliveryRefusal(
                mesher.builds == 1 && cache.HasPendingAsyncMeshWork() &&
                cache.HasInflightMeshBuild(coord) && cache.GetPublishCount(coord) == 0,
            "synchronous mesh delivery keeps its original result for each retry");
-    if (evict)
+    if (evict_before_publish)
     {
       cache.RemoveChunk(coord);
       world.GetChunkManager().RemoveChunk(coord);
@@ -9986,9 +9993,31 @@ static void TestSynchronousMeshDeliveryRefusal(
     }
     refuse = false;
     const auto tick = cache.RebuildDirtyChunksWithStats(world, registry, 1, 1);
+    if (refuse_notice)
+    {
+      for (int retry = 0; retry < 4; ++retry)
+      {
+        const auto held = cache.InspectPublicationStorage({});
+        Expect(held.pending_publication_notices == 1 && !held.synchronous_delivery &&
+                   held.synchronous_delivery_cpu.requested == 0 &&
+                   !cache.HasInflightMeshBuild(coord) && callback_owner_retired &&
+                   cache.GetPublishCount(coord) == 1 && mesher.builds == 1,
+               "a refused synchronous notification belongs to the installed mesh after result retirement");
+        cache.RebuildDirtyChunksWithStats(world, registry, 1, 0);
+      }
+      Expect(notice_refusals >= 5 && lit_notifications == 0,
+             "persistent notification refusal preserves one pending completion event");
+      if (evict_notice)
+      {
+        cache.RemoveChunk(coord);
+        world.GetChunkManager().RemoveChunk(coord);
+      }
+      refuse_notice = false;
+      cache.RebuildDirtyChunksWithStats(world, registry, 1, 0);
+    }
     const auto retired = cache.InspectPublicationStorage({});
     Expect(cache.GetPublishCount(coord) == (evict ? 0u : 1u) &&
-               tick.Completed == (evict ? 0 : 1) &&
+               tick.Completed == (evict_before_publish ? 0 : 1) &&
                (evict || (cache.GetChunkMeshRevision(coord) == revision &&
                           cache.GetGreedyVertexCount(coord) == 24 &&
                           ChunkMeshCaptureAdmissionTestAccess::SynchronousMeshVertices(cache, coord) == first_vertices)) &&
@@ -9996,8 +10025,9 @@ static void TestSynchronousMeshDeliveryRefusal(
                !retired.synchronous_delivery && retired.synchronous_delivery_cpu.requested == 0 &&
                !cache.HasInflightMeshBuild(coord),
            "recovery publishes the original synchronous geometry without rebuilding");
-    std::cout << "sync_mesh_delivery_callback evict=" << evict
+    std::cout << "sync_mesh_delivery_callback mode=" << mode << " evict=" << evict
               << " notifications=" << lit_notifications
+              << " notification_refusals=" << notice_refusals
               << " owner_retired=" << callback_owner_retired << '\n';
     Expect(lit_notifications == (evict ? 0 : 1) && callback_owner_retired,
            "synchronous publication callback observes the retired delivery owner and current draw");
