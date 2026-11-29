@@ -17,6 +17,8 @@
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/World.h"
 #include "World/Items/WorldItemSystem.h"
+#include "World/Lighting/IULightingPipeline.h"
+#include "World/Lighting/LightUtil.h"
 #include "World/Math/GridMath.h"
 #include <algorithm>
 #include <chrono>
@@ -26,6 +28,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cutum
@@ -36,7 +39,7 @@ class UItemWorldVisualQa
 {
 public:
   UItemWorldVisualQa(UWorld &world, const std::filesystem::path &path)
-      : Path(path)
+      : World(world), Path(path)
   {
     if (world.GetWorldName().size() < 2 ||
         world.GetWorldName().substr(world.GetWorldName().size() - 2) != "QA")
@@ -47,6 +50,8 @@ public:
     Ids = Request.at("ids").get<std::vector<std::string>>();
     Interaction = Request.value("interaction", std::string{});
     Subject = Request.value("subject", "item");
+    PinActor = Request.value("pin_actor", true);
+    RequireLegacyFp = Request.value("require_legacy_fp", false);
     if (Ids.empty())
       throw std::runtime_error("World item capture has no IDs");
     auto *actor = world.GetControlledCreature();
@@ -109,6 +114,8 @@ public:
               {"scope", "actual world FP and physical drop rendering"},
               {"request", Request},
               {"frames", nlohmann::json::array()}};
+    if (!PinActor)
+      Report["initial_positions"] = Positions(*actor, *camera);
     Started = Clock::now();
     SetItem(world);
   }
@@ -127,19 +134,23 @@ public:
         });
     for (auto id : others)
       world.RemoveCreature(id);
-    const auto feet = glm::vec3(Base) + glm::vec3(0, .501f, 0);
-    actor->SetBodyOrigin(feet);
+    const auto feet = PinActor ? glm::vec3(Base) + glm::vec3(0, .501f, 0)
+                               : actor->GetBodyOrigin();
+    if (PinActor)
+      actor->SetBodyOrigin(feet);
     if (Subject == "creature" && Stage == 0)
       if (auto *target = world.GetCreature(CargoCreature))
       {
-        target->SetBodyOrigin(feet + glm::vec3(0, 0, 1.7f));
+        if (PinActor)
+          target->SetBodyOrigin(feet + glm::vec3(0, 0, 1.7f));
         const auto d = target->GetCollisionVolume().center -
                        (feet + actor->GetEyeOffset());
         Yaw = glm::degrees(std::atan2(d.z, d.x));
         Pitch = glm::degrees(std::atan2(d.y, glm::length(glm::vec2(d.x, d.z))));
       }
     actor->SetOrientation(ModelYawFromCameraYaw(Yaw), Pitch);
-    camera->SetPosition(feet + actor->GetEyeOffset());
+    if (PinActor)
+      camera->SetPosition(feet + actor->GetEyeOffset());
     camera->SetOrientation(Yaw, Pitch);
     if (Interaction == "utility" && UtilityPending &&
         UtilityDispatchWait-- <= 0)
@@ -234,6 +245,8 @@ public:
            {"has_ammo", item.Inputs.HasAmmo},
            {"visible_primitives", item.VisiblePrimitives}});
     }
+    if (RequireLegacyFp)
+      RecordLegacyFpAudit(params, audit);
     for (const auto &arm : audit.Arms)
     {
       const auto clip = arm.RootMvp * glm::vec4(arm.PalmLocal, 1);
@@ -246,6 +259,8 @@ public:
   }
   bool Capture(UWorld &world, UApplication &app, int width, int height)
   {
+    const auto captureSequence = ++RenderFrameSequence;
+    auto legacyFp = std::exchange(PendingLegacyFp, nlohmann::json{});
     if (Done || (!Ready && !(Interaction == "utility" && Stage > 0)) ||
         UtilityPending || Seconds(Started) < 5. ||
         Seconds(ItemStarted) < StageDelay())
@@ -331,6 +346,15 @@ public:
          {"right_palm_ndc_gap", FpRightGap},
          {"left_palm_ndc_gap", FpLeftGap},
          {"tp_contacts", TpContacts(world)}});
+    auto &frame = Report["frames"].back();
+    if (!PinActor)
+      frame["positions"] = Positions(*actor, *world.GetCurrentUserCamera());
+    if (RequireLegacyFp)
+    {
+      frame["capture_sequence"] = captureSequence;
+      frame["legacy_fp"] = std::move(legacyFp);
+      ValidateLegacyFpCapture(frame, active);
+    }
     if (Request.value("perspective", "first") != "first" && Subject == "item" &&
         active && !active->empty && active->kind == InventoryEntryKind::Item &&
         actor->CarryHandCount == 0)
@@ -377,6 +401,119 @@ public:
 
 private:
   using Clock = std::chrono::steady_clock;
+  static nlohmann::json Positions(const UCreature &actor, const UCamera &camera)
+  {
+    const auto body = actor.GetBodyOrigin();
+    const auto eye = actor.GetEyePosition();
+    const auto view = camera.GetPosition();
+    return {{"body_origin", {body.x, body.y, body.z}},
+            {"eye_position", {eye.x, eye.y, eye.z}},
+            {"camera_position", {view.x, view.y, view.z}}};
+  }
+
+  void RecordLegacyFpAudit(const FpViewmodelDrawParams &params,
+                           const FpViewmodelDrawAudit &audit)
+  {
+    const auto *actor = World.GetControlledCreature();
+    const auto camera = World.GetCurrentUserCamera();
+    const auto cell = WorldPosToBlock(actor->GetEyePosition());
+    const auto policy = World.GetLightingPipeline().GetMode() == LightingMode::Flat
+                            ? SceneLightPolicy::Flat
+                            : SceneLightPolicy::Physical;
+    // Observe the same certified inputs without refreshing or requesting work.
+    const auto sample = World.GetBlockWorld().SampleSceneLight(cell, policy);
+    const auto &env = World.GetEnvironmentState();
+    auto primitives = nlohmann::json::array();
+    for (const auto &item : audit.LegacyItems)
+    {
+      const GLint location =
+          item.Program && glIsProgram(item.Program)
+              ? glGetUniformLocation(item.Program, "uLightIntensity")
+              : -1;
+      GLfloat intensity = 0.f;
+      if (location >= 0)
+        glGetUniformfv(item.Program, location, &intensity);
+      primitives.push_back(
+          {{"id", item.Id}, {"left", item.Left}, {"mvp", MatrixJson(item.Mvp)},
+           {"mesh_hash", item.MeshHash}, {"index_count", item.IndexCount},
+           {"program", item.Program}, {"texture", item.Texture},
+           {"world_lighting", item.WorldLighting}, {"uniform_location", location},
+           {"uniform_light_intensity", location >= 0 ? nlohmann::json(intensity)
+                                                      : nlohmann::json{}}});
+    }
+    PendingLegacyFp =
+        {{"audit_sequence", RenderFrameSequence + 1},
+         {"streaming_frame_epoch", World.GetStreamingFrameEpoch()},
+         {"actor_id", params.ActorId},
+         {"positions", Positions(*actor, *camera)},
+         {"world_lighting", params.LightLegacyWorldItem},
+         {"item_light_intensity", params.ItemLightIntensity},
+         {"light_sample",
+          {{"cell", {cell.x, cell.y, cell.z}},
+           {"physical", policy == SceneLightPolicy::Physical},
+           {"state", static_cast<int>(sample.state)}, {"ready", sample.IsReady()},
+           {"packed", sample.packed ? nlohmann::json(int(*sample.packed))
+                                    : nlohmann::json{}},
+           {"sky", sample.packed ? nlohmann::json(UnpackSky(*sample.packed))
+                                 : nlohmann::json{}},
+           {"block_light", sample.packed ? nlohmann::json(UnpackBlock(*sample.packed))
+                                         : nlohmann::json{}},
+           {"field_incarnation", sample.field_incarnation},
+           {"field_revision", sample.field_revision}}},
+         {"environment",
+          {{"day_night_factor", env.DayNightFactor},
+           {"moon_night_factor", env.MoonNightFactor},
+           {"weather_sky_attenuation", env.WeatherSkyAttenuation},
+           {"precipitation_intensity", env.PrecipitationIntensity},
+           {"min_ambient", World.GetLightingSettings().MinAmbient}}},
+         {"primitives", std::move(primitives)}};
+#ifdef GL_FRAMEBUFFER_SRGB
+    PendingLegacyFp["framebuffer_srgb"] =
+        glIsEnabled(GL_FRAMEBUFFER_SRGB) == GL_TRUE;
+#endif
+  }
+
+  void ValidateLegacyFpCapture(const nlohmann::json &frame,
+                               const InventoryEntryRef *active)
+  {
+    const auto &audit = frame.at("legacy_fp");
+    Require(audit.is_object() &&
+                audit.at("audit_sequence") == frame.at("capture_sequence"),
+            "legacy first-person audit belongs to the captured frame");
+    Require(active && !active->empty && active->kind == InventoryEntryKind::Item &&
+                active->Id == Ids[Index] &&
+                audit.at("world_lighting").get<bool>(),
+            "actual equipped item enables legacy world lighting");
+    const auto &light = audit.at("light_sample");
+    Require(light.at("physical").get<bool>() && light.at("ready").get<bool>() &&
+                light.at("state") == static_cast<int>(SceneLightState::Computed) &&
+                light.at("field_incarnation").get<uint64_t>() > 0 &&
+                light.at("field_revision").get<uint64_t>() > 0,
+            "first-person eye cell supplies certified physical light");
+
+    const bool left = Request.value("hand", "right") == "left";
+    const float expectedIntensity = audit.at("item_light_intensity").get<float>();
+    size_t matchingPrimitives = 0;
+    for (const auto &item : audit.at("primitives"))
+    {
+      if (item.at("id") != Ids[Index] || item.at("left") != left)
+        continue;
+      ++matchingPrimitives;
+      Require(item.at("mesh_hash").get<uint64_t>() != 0 &&
+                  item.at("index_count").get<size_t>() != 0 &&
+                  item.at("program").get<GLuint>() != 0 &&
+                  item.at("texture").get<GLuint>() != 0 &&
+                  item.at("world_lighting").get<bool>() &&
+                  item.at("uniform_location").get<GLint>() >= 0 &&
+                  item.at("uniform_light_intensity").is_number() &&
+                  std::abs(item.at("uniform_light_intensity").get<float>() -
+                           expectedIntensity) <= 1e-6f,
+              "legacy primitive was drawn with the actual field uniform");
+    }
+    Require(matchingPrimitives == 3,
+            "all three legacy fixture primitives were drawn in the requested hand");
+  }
+
   static double Seconds(Clock::time_point time)
   {
     return std::chrono::duration<double>(Clock::now() - time).count();
@@ -1022,6 +1159,7 @@ private:
       PrepareUtility(world);
     ItemStarted = Clock::now();
   }
+  UWorld &World;
   std::filesystem::path Path;
   nlohmann::json Request, Report, FpItems = nlohmann::json::array(),
                                   WorldItems = nlohmann::json::array();
@@ -1040,7 +1178,10 @@ private:
   InventoryEntryRef Original;
   glm::ivec3 Base{};
   Clock::time_point Started, ItemStarted;
+  nlohmann::json PendingLegacyFp;
+  uint64_t RenderFrameSequence{0};
   bool Ready{false}, Done{false}, FpContacts{false}, FpWorldArms{false};
+  bool PinActor{true}, RequireLegacyFp{false};
   float FpRightGap{1e9f}, FpLeftGap{1e9f};
 };
 } // namespace cutum
