@@ -16,6 +16,8 @@
 #include "Render/Mesh/CrossInstanceCollector.h"
 #include "Render/Mesh/CrossMeshEmitter.h"
 #include "Render/Mesh/GpuGreedyFaceExtract.h"
+#include "Render/Mesh/GpuGreedyMesher.h"
+#include "Render/Mesh/GpuGreedyOpaqueEmit.h"
 #include "Render/Mesh/GpuMeshPipeline.h"
 #include "Render/Mesh/GreedyMeshEmitter.h"
 #include "Render/Mesh/GreedyMesher.h"
@@ -72,7 +74,7 @@ namespace
 // blockers, witness acceptance10: no_attempt=45 with a thrashing ring).
 constexpr int kRemeshDeferredRingMax = 256;
 
-bool IsSynchronousGreedyStorageTraceEnabled() noexcept
+bool IsGreedyStorageTraceEnabled() noexcept
 {
   static const bool enabled = IsEnvironmentFlagEnabledUncached("CUBATARIUM_WORLD_MEMORY_PHASES");
   return enabled;
@@ -10818,38 +10820,51 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
   if (result.GpuExtractPending && result.PendingSnapshot && MesherBackend)
   {
     const BlockDefinitionCatalog *pinned = result.InputCatalog.get();
-    bool extracted = MesherBackend->TryExtractOpaqueToBatches(
-        *result.PendingSnapshot, registry, result.coord, result.batches,
-        /*deferred_no_gpu_readback=*/false,
-        /*greedy_merge_rects=*/false, pinned);
-    if (!extracted)
+    try
     {
-      std::unordered_map<BlockId, GreedyMeshBatch> byBlockId;
-      const auto quads = MesherBackend->BuildChunkMesh(*result.PendingSnapshot,
+      const auto old_output_capacity = result.batches.capacity();
+      const bool extracted = MesherBackend->TryExtractOpaqueToBatches(
+          *result.PendingSnapshot, registry, result.coord, result.batches,
+          /*deferred_no_gpu_readback=*/false,
+          /*greedy_merge_rects=*/false, pinned);
+      if (extracted)
+      {
+        if (IsGreedyStorageTraceEnabled() && typeid(*MesherBackend) == typeid(UGpuGreedyMesher))
+          ObserveGpuBatchReadbackStorage(result, old_output_capacity);
+      }
+      else
+      {
+        std::unordered_map<BlockId, GreedyMeshBatch> byBlockId;
+        const auto quads = MesherBackend->BuildChunkMesh(*result.PendingSnapshot,
                                                        registry, pinned);
-      for (const GreedyQuad &q : quads)
-      {
-        GreedyMeshBatch &batch = byBlockId[q.Id];
-        batch.blockId = q.Id;
-        batch.Transparent = pinned ? CatalogIsTransparent(pinned, q.Id)
-                                   : registry.IsTransparent(q.Id);
-        batch.AlphaCutout = (pinned ? CatalogGetRenderStyle(pinned, q.Id)
-                                    : registry.GetRenderStyle(q.Id)) ==
-                            BlockRenderStyle::Cutout;
-        const size_t base_vertex = batch.vertices.size();
-        AppendGreedyQuad(q, result.coord, batch.vertices, batch.indices);
-        for (size_t i = base_vertex; i < batch.vertices.size(); ++i)
+        for (const GreedyQuad &q : quads)
         {
-          ApplyVertexLight(batch.vertices[i], q.LightPacked);
+          GreedyMeshBatch &batch = byBlockId[q.Id];
+          batch.blockId = q.Id;
+          batch.Transparent = pinned ? CatalogIsTransparent(pinned, q.Id)
+                                     : registry.IsTransparent(q.Id);
+          batch.AlphaCutout = (pinned ? CatalogGetRenderStyle(pinned, q.Id)
+                                      : registry.GetRenderStyle(q.Id)) ==
+                              BlockRenderStyle::Cutout;
+          const size_t base_vertex = batch.vertices.size();
+          AppendGreedyQuad(q, result.coord, batch.vertices, batch.indices);
+          for (size_t i = base_vertex; i < batch.vertices.size(); ++i)
+            ApplyVertexLight(batch.vertices[i], q.LightPacked);
         }
+        result.batches.clear();
+        result.batches.reserve(byBlockId.size());
+        for (auto &entry : byBlockId)
+          result.batches.push_back(std::move(entry.second));
       }
+    }
+    catch (const std::bad_alloc &)
+    {
+      if (!defer_delivery)
+        throw;
       result.batches.clear();
-      result.batches.reserve(byBlockId.size());
-      for (auto &entry : byBlockId)
-      {
-        entry.second.blockId = entry.first;
-        result.batches.push_back(std::move(entry.second));
-      }
+      LastApplyWasRetainedPrior_ = true;
+      *defer_delivery = true;
+      return;
     }
     result.PendingSnapshot.reset();
     result.GpuExtractPending = false;
@@ -15411,6 +15426,75 @@ bool UChunkMeshCache::TryRebuildSynchronousChunk(const UBlockWorld &world,
   return true;
 }
 
+void UChunkMeshCache::ObserveGpuBatchReadbackStorage(
+    const MeshBuildResult &result, size_t old_output_capacity) noexcept
+{
+  try
+  {
+    const auto greedy = GreedyCache.find(result.coord);
+    const auto legacy = Cache.find(result.coord);
+    const bool prior_draw = greedy != GreedyCache.end() && greedy->second.PublishCount &&
+        (!greedy->second.batches.empty() || HasCrossInstances(greedy->second.crossCenters));
+    auto &count = GpuBatchStorageSampleCounts[prior_draw];
+    if (count == 4)
+      return;
+    StlSourceStorage delivered;
+    delivered.VectorBacking(result.batches);
+    size_t rectangles = 0;
+    for (const auto &batch : result.batches)
+    {
+      rectangles += batch.indices.size() / 6;
+      delivered.VectorBacking(batch.vertices);
+      delivered.VectorBacking(batch.indices);
+    }
+    const auto readback = GpuOpaqueBatchReadbackStorageUpper(rectangles, result.batches.size());
+    if (!readback.supported)
+      return;
+
+    StlSourceStorage owner, prior;
+    owner.Add(sizeof(MeshBuildResult) + sizeof(ChunkMeshSnapshot));
+    if (result.ResultCredit)
+      owner.Add(sizeof(UPipelineCreditGuard));
+    owner.Buffer(old_output_capacity, sizeof(GreedyMeshBatch));
+    owner.Hash(result.crossCenters);
+    for (const auto &entry : result.crossCenters)
+      owner.VectorBacking(entry.second);
+    if (greedy != GreedyCache.end())
+      AddMeshCpuBacking(prior, greedy->second.batches, greedy->second.crossCenters);
+    if (legacy != Cache.end())
+      prior.VectorBacking(legacy->second);
+    auto joined = readback;
+    NameStorageAdd(joined, owner.bytes.requested);
+    NameStorageAdd(joined, prior.bytes.requested);
+    if (joined.overflow || owner.bytes.overflow || prior.bytes.overflow ||
+        delivered.bytes.overflow || delivered.bytes.requested > readback.requested)
+      return;
+    const auto &snapshot = *result.PendingSnapshot;
+    std::ostringstream out;
+    out << "{\"schema\":\"gpu-batch-readback-storage.v1\""
+        << ",\"cache\":" << reinterpret_cast<uintptr_t>(this)
+        << ",\"world_epoch\":" << result.sourceWorldEpoch
+        << ",\"capture_generation\":" << result.sourceCaptureGeneration
+        << ",\"source_revision\":" << result.sourceRevision
+        << ",\"coord\":[" << result.coord.x << ',' << result.coord.y << ',' << result.coord.z << ']'
+        << ",\"job_id\":" << result.jobId << ",\"sample\":" << count + 1
+        << ",\"prior_draw\":" << (prior_draw ? "true" : "false")
+        << ",\"prior_cpu_bytes\":" << prior.bytes.requested
+        << ",\"snapshot_bytes\":" << sizeof(snapshot)
+        << ",\"result_owners_bytes\":" << owner.bytes.requested
+        << ",\"rectangles\":" << rectangles << ",\"materials\":" << result.batches.size()
+        << ",\"delivered_bytes\":" << delivered.bytes.requested
+        << ",\"readback_upper_bytes\":" << readback.requested
+        << ",\"joined_upper_bytes\":" << joined.requested << '}';
+    CubatariumLogInfo("GpuBatchReadbackStorage", out.str());
+    ++count;
+  }
+  catch (const std::exception &)
+  {
+    // An optional observation does not own the pending delivery.
+  }
+}
+
 uint8_t UChunkMeshCache::ObserveSynchronousGreedyStorage(
     const ChunkMeshSnapshot &snapshot, const IUChunkMesher *backend,
     const std::vector<GreedyQuad> &quads,
@@ -15419,7 +15503,7 @@ uint8_t UChunkMeshCache::ObserveSynchronousGreedyStorage(
     const std::unordered_map<BlockId, std::vector<CrossInstanceGpu>> &cross_centers,
     bool physical) noexcept
 {
-  if (!IsSynchronousGreedyStorageTraceEnabled() ||
+  if (!IsGreedyStorageTraceEnabled() ||
       (quads.empty() && !HasCrossInstances(cross_centers)))
     return 0;
   try

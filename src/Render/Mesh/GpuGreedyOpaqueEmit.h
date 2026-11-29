@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Memory/NameStorageSource.h"
 #include "Render/Mesh/ChunkMeshSnapshot.h"
 #include "Render/Mesh/GreedyMeshBatch.h"
 #include "Blocks/BlockRegistry.h"
@@ -52,6 +53,11 @@ bool TryGpuOpaqueEmitToBatches(GpuGreedyEmitState &state,
                                UBlockRegistry &registry, glm::ivec3 coord,
                                std::vector<GreedyMeshBatch> &out_batches,
                                const BlockDefinitionCatalog *catalog = nullptr);
+
+// Requested allocation upper for material scan, vertex assembly, index
+// assembly and delivery. The caller already owns the input snapshot and any
+// previous output backing before this work begins.
+NameStorageEnvelope GpuOpaqueBatchReadbackStorageUpper(size_t rectangles, size_t materials) noexcept;
 
 uint64_t ConsumeGpuOpaqueEmitCount();
 

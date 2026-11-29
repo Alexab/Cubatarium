@@ -20,6 +20,7 @@ RELIGHT_MARKER = b" [RelightWorkingStorage] "
 MESH_TASK_MARKER = b" [MeshTaskSnapshotStorage] "
 SYNC_MESH_MARKER = b" [SynchronousGreedyWorkingStorage] "
 SYNC_MESH_PUBLISHED = b" [SynchronousGreedyWorkingPublished] "
+GPU_BATCH_READBACK_MARKER = b" [GpuBatchReadbackStorage] "
 TERRAIN_IO_MARKER = b" [TerrainIoWorkingStorage] "
 TERRAIN_IO_CONSUMED = b" [TerrainIoWorkingConsumed] "
 TERRAIN_FLAG_MARKER = b" [TerrainIoFlagWorkingStorage] "
@@ -191,6 +192,46 @@ def verify_synchronous_greedy_samples(rows, publications):
     if {row["same_slice_prior"] for row in accepted} != {False, True}:
         raise ValueError("no published stock synchronous greedy rebuild with an existing same-slice CPU mesh")
     return samples
+
+
+def verify_gpu_batch_readback_samples(rows):
+    slots = set()
+    owners = set()
+    prior_draws = set()
+    for row in rows:
+        cache = natural(row, "cache")
+        job = natural(row, "job_id")
+        epoch = natural(row, "world_epoch")
+        generation = natural(row, "capture_generation")
+        natural(row, "source_revision")
+        coord = row.get("coord")
+        prior = row.get("prior_draw")
+        sample = natural(row, "sample")
+        slot = (cache, prior, sample)
+        owner = (cache, epoch, generation, job)
+        if (row.get("schema") != "gpu-batch-readback-storage.v1" or
+                not min(cache, job, epoch, generation) or not isinstance(coord, list) or
+                len(coord) != 3 or any(type(axis) is not int for axis in coord) or
+                type(prior) is not bool or not 1 <= sample <= 4 or slot in slots or owner in owners):
+            raise ValueError("invalid or duplicate GPU batch readback identity")
+        slots.add(slot)
+        owners.add(owner)
+        prior_draws.add(prior)
+        rectangles = natural(row, "rectangles")
+        materials = natural(row, "materials")
+        snapshot = natural(row, "snapshot_bytes")
+        result = natural(row, "result_owners_bytes")
+        previous = natural(row, "prior_cpu_bytes")
+        delivered = natural(row, "delivered_bytes")
+        readback = natural(row, "readback_upper_bytes")
+        if (not 1 <= materials <= min(1023, rectangles) or not 1 <= rectangles <= 16384 or
+                not 0 < snapshot < result or (prior and not previous) or
+                not 0 < delivered <= readback or readback < 320 * rectangles or
+                natural(row, "joined_upper_bytes") != readback + result + previous):
+            raise ValueError("GPU batch readback storage does not compose")
+    if prior_draws != {False, True}:
+        raise ValueError("GPU batch readback lacks an initial result or retained CPU geometry")
+    return rows
 
 
 def terrain_io_identity(row):
@@ -535,7 +576,8 @@ def verify_phase(row, pid, *, require_stock_mesh=False, require_generation_buffe
 def replay(run, provenance_path, *, require_stock_mesh=False, require_generation_buffers=False,
            require_generation_work=False, require_relight_work=False, require_mesh_snapshots=False,
            require_terrain_io_work=False, require_terrain_io_returned=False,
-           require_terrain_io_background=False, require_synchronous_greedy_work=False):
+           require_terrain_io_background=False, require_synchronous_greedy_work=False,
+           require_gpu_batch_readback=False):
     route = read_json(run / "route.json")
     provenance = read_json(provenance_path)
     verdict = read_json(run / "smoke-verdict.json")
@@ -552,6 +594,11 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
             components.get("synchronous_meshing", {}).get("status") != "PASS" or
             route.get("diagnostic_environment", {}).get("CUBATARIUM_FORCE_CPU") != "1"):
         raise ValueError("run did not confirm the stock synchronous meshing mode")
+    if require_gpu_batch_readback and (
+            route.get("synchronous_meshing") is not False or
+            route.get("unpacked_meshing_requested") is not True or
+            route.get("diagnostic_environment", {}).get("CUBATARIUM_FORCE_CPU") == "1"):
+        raise ValueError("run did not request the asynchronous nonpacked GPU batch route")
     pid = natural(flight["windows_memory_checkpoint_after_loop"], "process_id")
     logs = sorted((run / "logs").glob(f"*.log.INFO.*.{pid}"))
     if pid == 0 or not logs:
@@ -566,6 +613,7 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
     synchronous_greedy = []
     synchronous_seen = set()
     synchronous_published = {}
+    gpu_readback = []
     terrain_io_rows = []
     terrain_flag_rows = []
     terrain_metadata_rows = []
@@ -604,6 +652,8 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
                         if identity not in synchronous_seen or identity in synchronous_published:
                             raise ValueError("synchronous greedy publication lacks its exact preceding observation")
                         synchronous_published[identity] = natural(row, "publications")
+                if require_gpu_batch_readback and GPU_BATCH_READBACK_MARKER in line:
+                    gpu_readback.append(json.loads(line.split(GPU_BATCH_READBACK_MARKER, 1)[1]))
                 if collect_terrain_io:
                     if (worker_marker := next((marker for marker in worker_markers if marker in line), None)):
                         row = json.loads(line.split(worker_marker, 1)[1])
@@ -689,6 +739,8 @@ def replay(run, provenance_path, *, require_stock_mesh=False, require_generation
     if require_synchronous_greedy_work:
         result["synchronous_greedy_working_storage"] = verify_synchronous_greedy_samples(
             synchronous_greedy, synchronous_published)
+    if require_gpu_batch_readback:
+        result["gpu_batch_readback_storage"] = verify_gpu_batch_readback_samples(gpu_readback)
     if require_mesh_snapshots:
         rows = [sample["mesh_snapshot_owners"] for sample in samples]
         admissions = verify_mesh_task_storage_samples(mesh_tasks)
@@ -723,6 +775,7 @@ def main():
     parser.add_argument("--require-terrain-io-returned", action="store_true")
     parser.add_argument("--require-terrain-io-background", action="store_true")
     parser.add_argument("--require-synchronous-greedy-work", action="store_true")
+    parser.add_argument("--require-gpu-batch-readback", action="store_true")
     arguments = parser.parse_args()
     try:
         result = replay(arguments.run, arguments.provenance, require_stock_mesh=arguments.require_stock_mesh,
@@ -733,7 +786,8 @@ def main():
                         require_terrain_io_work=arguments.require_terrain_io_work,
                         require_terrain_io_returned=arguments.require_terrain_io_returned,
                         require_terrain_io_background=arguments.require_terrain_io_background,
-                        require_synchronous_greedy_work=arguments.require_synchronous_greedy_work)
+                        require_synchronous_greedy_work=arguments.require_synchronous_greedy_work,
+                        require_gpu_batch_readback=arguments.require_gpu_batch_readback)
     except (KeyError, TypeError, ValueError, OSError) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result, indent=2))

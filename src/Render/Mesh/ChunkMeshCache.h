@@ -1632,6 +1632,8 @@ private:
   static constexpr size_t kSyncStorageSamplesPerGroup = 4;
   std::array<SynchronousGreedyStorageCheckpoint, 4 * kSyncStorageSamplesPerGroup> SyncStorageCheckpoints{};
   std::array<size_t, 4> SyncStorageSampleCounts{};
+  void ObserveGpuBatchReadbackStorage(const MeshBuildResult &result, size_t old_output_capacity) noexcept;
+  std::array<size_t, 2> GpuBatchStorageSampleCounts{};
   void DrainBakedMeshFollowUp(const UBlockWorld &world);
   void DropBakedMeshFollowUp(glm::ivec3 first, int max_y);
   uint64_t QueueMeshPublicationNotice(const UBlockWorld &world, glm::ivec3 coord,

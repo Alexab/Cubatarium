@@ -1,4 +1,5 @@
 #include "Render/Mesh/GpuGreedyOpaqueEmit.h"
+#include "Core/Memory/StlSourceStorage.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
 #include "Render/Gl/ComputeBufferBindings.h"
 #include "Render/GlIncludes.h"
@@ -295,6 +296,19 @@ constexpr GLsizeiptr kIndexStoreBytes = kMaxGpuRects * 6 * sizeof(uint32_t);
 constexpr GLsizeiptr kMaskStoreBytes = CHUNK_VOLUME * sizeof(uint32_t);
 using CounterWords = std::array<uint32_t, 4>;
 
+struct GpuRectCpu
+{
+  uint32_t axis, faceSign, slice, u, v, width, height, blockId, lightPacked;
+};
+static_assert(sizeof(GpuRectCpu) == 9 * sizeof(uint32_t));
+
+struct MaterialBatch
+{
+  GreedyMeshBatch geometry;
+  size_t rectangles{};
+};
+using MaterialBatches = std::unordered_map<BlockId, MaterialBatch>;
+
 bool PrepareBatchInputStores(GpuGreedyEmitState &state)
 {
   if (state.BatchInputStoresReady)
@@ -359,6 +373,86 @@ bool UploadBatchInputs(const GpuGreedyEmitState &state,
   glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.CountersSsbo);
   glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(zero_counters), zero_counters.data());
   return glGetError() == GL_NO_ERROR;
+}
+
+bool ReadBatchMaterials(const GpuGreedyEmitState &state, UBlockRegistry &registry,
+                        const std::vector<BlockId> &palette, MaterialBatches &batches,
+                        std::vector<MaterialBatch *> &by_rectangle)
+{
+  std::vector<GpuRectCpu> rects(by_rectangle.size());
+  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.RectsSsbo);
+  glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0,
+                     static_cast<GLsizeiptr>(rects.size() * sizeof(GpuRectCpu)), rects.data());
+  if (glGetError() != GL_NO_ERROR)
+    return false;
+  for (size_t r = 0; r < rects.size(); ++r)
+  {
+    BlockId id;
+    if (!TryResolveGpuBlockTypePaletteIndex(palette, rects[r].blockId, id))
+      return false;
+    // Insert in rectangle order to retain the existing batch order. Hash
+    // rehash may move buckets, but references to entries remain valid.
+    auto &batch = batches[id];
+    ++batch.rectangles;
+    batch.geometry.blockId = id;
+    batch.geometry.Transparent = registry.IsTransparent(id);
+    batch.geometry.AlphaCutout = registry.GetRenderStyle(id) == BlockRenderStyle::Cutout;
+    by_rectangle[r] = &batch;
+  }
+  return true;
+}
+
+bool ReadBatchVertices(const GpuGreedyEmitState &state, MaterialBatches &batches,
+                       const std::vector<MaterialBatch *> &by_rectangle)
+{
+  constexpr size_t floats_per_rect = 4 * kGpuVertFloats;
+  std::vector<float> data(by_rectangle.size() * floats_per_rect);
+  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.VertSsbo);
+  glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0,
+                     static_cast<GLsizeiptr>(data.size() * sizeof(float)), data.data());
+  if (glGetError() != GL_NO_ERROR)
+    return false;
+  for (auto &[id, batch] : batches)
+    batch.geometry.vertices.reserve(4 * batch.rectangles);
+  for (size_t r = 0; r < by_rectangle.size(); ++r)
+  {
+    auto &vertices = by_rectangle[r]->geometry.vertices;
+    for (size_t v = 0; v < 4; ++v)
+    {
+      const size_t offset = r * floats_per_rect + v * kGpuVertFloats;
+      vertices.push_back({data[offset], data[offset + 1], data[offset + 2],
+                          data[offset + 3], data[offset + 4], data[offset + 5],
+                          data[offset + 6], data[offset + 7], data[offset + 8]});
+    }
+  }
+  return true;
+}
+
+bool ReadBatchIndices(const GpuGreedyEmitState &state, MaterialBatches &batches,
+                      const std::vector<MaterialBatch *> &by_rectangle)
+{
+  std::vector<uint32_t> data(6 * by_rectangle.size());
+  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.IndexSsbo);
+  glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0,
+                     static_cast<GLsizeiptr>(data.size() * sizeof(uint32_t)), data.data());
+  if (glGetError() != GL_NO_ERROR)
+    return false;
+  for (auto &[id, batch] : batches)
+    batch.geometry.indices.reserve(6 * batch.rectangles);
+  for (size_t r = 0; r < by_rectangle.size(); ++r)
+  {
+    auto &indices = by_rectangle[r]->geometry.indices;
+    const auto base = static_cast<uint32_t>((indices.size() / 6) * 4);
+    const auto source_base = static_cast<uint32_t>(r * 4);
+    for (size_t i = 0; i < 6; ++i)
+    {
+      const uint32_t relative = data[6 * r + i] - source_base;
+      if (relative >= 4)
+        return false;
+      indices.push_back(base + relative);
+    }
+  }
+  return true;
 }
 
 #endif
@@ -518,79 +612,74 @@ bool TryGpuOpaqueEmitToBatches(GpuGreedyEmitState &state,
   glDispatchCompute((rect_count + 63u) / 64u, 1, 1);
   glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);
 
-  struct GpuRectCpu
+  MaterialBatches batches;
   {
-    uint32_t axis, faceSign, slice, u, v, width, height, blockId, lightPacked;
-  };
-  std::vector<GpuRectCpu> rects(rect_count);
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.RectsSsbo);
-  glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0,
-                     static_cast<GLsizeiptr>(rects.size() * sizeof(GpuRectCpu)),
-                     rects.data());
-
-  const size_t vert_count = static_cast<size_t>(rect_count) * 4;
-  const size_t index_count = static_cast<size_t>(rect_count) * 6;
-  std::vector<float> vert_data(vert_count * kGpuVertFloats);
-  std::vector<uint32_t> index_data(index_count);
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.VertSsbo);
-  glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0,
-                     static_cast<GLsizeiptr>(vert_data.size() * sizeof(float)),
-                     vert_data.data());
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.IndexSsbo);
-  glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0,
-                     static_cast<GLsizeiptr>(index_data.size() *
-                                             sizeof(uint32_t)),
-                     index_data.data());
-  if (glGetError() != GL_NO_ERROR)
-    return false;
-
-  std::unordered_map<BlockId, GreedyMeshBatch> byBlockId;
-  for (uint32_t r = 0; r < rect_count; ++r)
-  {
-    const BlockId id = ResolveGpuBlockTypePaletteIndex(
-        block_palette, rects[r].blockId);
-    if (id == BLOCK_AIR)
-    {
-      out_batches.clear();
+    std::vector<MaterialBatch *> by_rectangle(rect_count);
+    if (!ReadBatchMaterials(state, registry, block_palette, batches, by_rectangle))
       return false;
-    }
-    GreedyMeshBatch &batch = byBlockId[id];
-    batch.blockId = id;
-    batch.Transparent = registry.IsTransparent(id);
-    batch.AlphaCutout =
-        registry.GetRenderStyle(id) == BlockRenderStyle::Cutout;
-    const size_t base_vertex = batch.vertices.size();
-    for (size_t v = 0; v < 4; ++v)
-    {
-      const size_t o = (static_cast<size_t>(r) * 4 + v) * kGpuVertFloats;
-      GreedyMeshVertex vtx;
-      vtx.px = vert_data[o + 0];
-      vtx.py = vert_data[o + 1];
-      vtx.pz = vert_data[o + 2];
-      vtx.faceIndex = vert_data[o + 3];
-      vtx.u = vert_data[o + 4];
-      vtx.v = vert_data[o + 5];
-      vtx.skyLight = vert_data[o + 6];
-      vtx.blockLight = vert_data[o + 7];
-      vtx.wetness = vert_data[o + 8];
-      batch.vertices.push_back(vtx);
-    }
-    for (size_t i = 0; i < 6; ++i)
-    {
-      batch.indices.push_back(static_cast<uint32_t>(base_vertex) +
-                              (index_data[static_cast<size_t>(r) * 6 + i] -
-                               static_cast<uint32_t>(r) * 4));
-    }
+    std::vector<BlockId>().swap(block_palette);
+    // Each readback stages only one stream. The finished vertex vectors are
+    // retained through index assembly, with their exact reserve unchanged.
+    if (!ReadBatchVertices(state, batches, by_rectangle) ||
+        !ReadBatchIndices(state, batches, by_rectangle))
+      return false;
   }
 
-  out_batches.reserve(byBlockId.size());
-  for (auto &entry : byBlockId)
-  {
-    entry.second.blockId = entry.first;
-    out_batches.push_back(std::move(entry.second));
-  }
+  out_batches.reserve(batches.size());
+  for (auto &[id, batch] : batches)
+    out_batches.push_back(std::move(batch.geometry));
   ++gOpaqueEmitGpu;
   return !out_batches.empty();
+#endif
+}
+
+NameStorageEnvelope GpuOpaqueBatchReadbackStorageUpper(size_t rectangles, size_t materials) noexcept
+{
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES) && defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  StlSourceStorage grouping;
+  if (!rectangles || rectangles > kMaxGpuRects || !materials ||
+      materials > rectangles || materials >= kGpuBlockTypePaletteCapacity)
+    return {};
+  using Node = std::_List_node<MaterialBatches::value_type, void *>;
+  static_assert(sizeof(Node) < std::_Big_allocation_threshold);
+  grouping.Add((materials + 1) * sizeof(Node));
+  // At most 1023 materials insert into the default table. The pinned STL
+  // reaches at most 1024 buckets with a possible overlapping 512-bucket table.
+  grouping.Buffer(kGpuBlockTypePaletteCapacity, 2 * sizeof(void *));
+
+  auto materials_phase = grouping;
+  materials_phase.Buffer(kGpuBlockTypePaletteCapacity / 2, 2 * sizeof(void *));
+  materials_phase.Buffer(kGpuBlockTypePaletteCapacity, sizeof(BlockId));
+  materials_phase.Buffer(rectangles, sizeof(MaterialBatch *));
+  materials_phase.Buffer(rectangles, sizeof(GpuRectCpu));
+
+  const auto geometry_requests = [=](StlSourceStorage &phase, size_t bytes_per_rect) {
+    const auto min_large = (std::_Big_allocation_threshold + bytes_per_rect - 1) / bytes_per_rect;
+    phase.Add(rectangles * bytes_per_rect);
+    phase.Add((std::min)(materials, rectangles / min_large) * std::_Non_user_size);
+  };
+  auto vertices_phase = grouping;
+  vertices_phase.Buffer(rectangles, sizeof(MaterialBatch *));
+  vertices_phase.Buffer(rectangles, 4 * kGpuVertFloats * sizeof(float));
+  geometry_requests(vertices_phase, 4 * sizeof(GreedyMeshVertex));
+
+  auto indices_phase = grouping;
+  indices_phase.Buffer(rectangles, sizeof(MaterialBatch *));
+  indices_phase.Buffer(rectangles, 6 * sizeof(uint32_t));
+  geometry_requests(indices_phase, 4 * sizeof(GreedyMeshVertex));
+  geometry_requests(indices_phase, 6 * sizeof(uint32_t));
+
+  auto delivery = grouping;
+  geometry_requests(delivery, 4 * sizeof(GreedyMeshVertex));
+  geometry_requests(delivery, 6 * sizeof(uint32_t));
+  delivery.Buffer(materials, sizeof(GreedyMeshBatch));
+  return {(std::max)({materials_phase.bytes.requested, vertices_phase.bytes.requested,
+                     indices_phase.bytes.requested, delivery.bytes.requested}),
+          StlSourceStorage::SupportedProfile(), false};
+#else
+  (void)rectangles;
+  (void)materials;
+  return {};
 #endif
 }
 

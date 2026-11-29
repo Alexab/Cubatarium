@@ -8,6 +8,7 @@ from engine_streaming_memory_phases import (
     synchronous_greedy_identity,
     terrain_io_identity,
     verify_generation_working_samples,
+    verify_gpu_batch_readback_samples,
     verify_mesh_task_storage_samples,
     verify_phase,
     verify_relight_working_samples,
@@ -277,6 +278,43 @@ class SynchronousGreedyStorageTest(unittest.TestCase):
         rows, publications = self.samples()
         with self.assertRaisesRegex(ValueError, "duplicate synchronous greedy storage sample"):
             verify_synchronous_greedy_samples([*rows, rows[1]], publications)
+
+
+class GpuBatchReadbackStorageTest(unittest.TestCase):
+    def samples(self):
+        fresh = {
+            "schema": "gpu-batch-readback-storage.v1", "cache": 12, "job_id": 17,
+            "coord": [2, -3, 4], "world_epoch": 3, "capture_generation": 2, "source_revision": 11,
+            "prior_draw": False, "sample": 1, "prior_cpu_bytes": 0, "snapshot_bytes": 38000,
+            "result_owners_bytes": 44000, "rectangles": 40, "materials": 3, "delivered_bytes": 8000,
+            "readback_upper_bytes": 28000, "joined_upper_bytes": 72000,
+        }
+        replacement = {**fresh, "prior_draw": True, "prior_cpu_bytes": 6400, "job_id": 18,
+                       "source_revision": 12, "joined_upper_bytes": 78400}
+        return [fresh, replacement]
+
+    def test_requires_both_result_owner_classes(self):
+        rows = self.samples()
+        self.assertEqual(verify_gpu_batch_readback_samples(rows), rows)
+        with self.assertRaisesRegex(ValueError, "lacks an initial result"):
+            verify_gpu_batch_readback_samples(rows[:1])
+
+    def test_refuses_duplicate_slot_and_owner(self):
+        rows = self.samples()
+        with self.assertRaisesRegex(ValueError, "duplicate GPU batch"):
+            verify_gpu_batch_readback_samples([*rows, {**rows[1], "sample": 2}])
+        with self.assertRaisesRegex(ValueError, "duplicate GPU batch"):
+            verify_gpu_batch_readback_samples([*rows, {**rows[1], "job_id": 19}])
+
+    def test_refuses_double_snapshot_charge_and_invalid_readback_extents(self):
+        for key, value in (("joined_upper_bytes", 116400), ("rectangles", 16385),
+                           ("readback_upper_bytes", 8000), ("prior_cpu_bytes", 0),
+                           ("materials", 41), ("result_owners_bytes", 38000)):
+            with self.subTest(counter=key):
+                rows = self.samples()
+                rows[1][key] = value
+                with self.assertRaisesRegex(ValueError, "readback storage does not compose"):
+                    verify_gpu_batch_readback_samples(rows)
 
 
 class TerrainIoWorkingStorageTest(unittest.TestCase):
