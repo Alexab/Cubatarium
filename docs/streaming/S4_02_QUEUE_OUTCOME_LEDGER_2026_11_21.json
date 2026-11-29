@@ -88,7 +88,9 @@
       "queue": "Q03",
       "status": "INAPPLICABLE",
       "required_result": "Optional worker capture admission/cancel is unreachable in production while kWorkerCaptureEnabled=false; optional tests cannot substitute production proof. Reopen if enabled.",
-      "evidence": "src/Render/Mesh/MeshCaptureWorker.h"
+      "evidence": "src/Render/Mesh/MeshCaptureWorker.h",
+      "opt_in_fixture_evidence": "S4_02_Q01_L3_CAPTURE_WORKER_HANDOFF_CERTIFICATE_2026_11_29.json",
+      "opt_in_fixture_scope": "Worker admission, one credit through ready and cache ownership, queue refusal, cancellation, eviction and one current first-mesh publication. Production coverage remains source-specific."
     },
     {
       "id": "Q04-R1",
