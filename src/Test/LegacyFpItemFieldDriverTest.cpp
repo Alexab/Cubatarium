@@ -1,5 +1,6 @@
 #include "App/Platform/DesktopPlatformPaths.h"
 #include "Creatures/Visual/Gltf/CreatureGltfLoader.h"
+#include "Game/Inventory/InventoryTypes.h"
 #include "Test/Native/ItemPresentationQa.h"
 #include <GLFW/glfw3.h>
 #include <array>
