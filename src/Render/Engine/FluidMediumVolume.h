@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Blocks/BlockRegistry.h"
+
 #include "Blocks/BlockCatalogQueries.h"
 #include "Render/Mesh/GreedyMeshEmitter.h"
 #include "World/Core/BlockWorld.h"
