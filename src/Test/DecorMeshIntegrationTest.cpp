@@ -1,6 +1,8 @@
 #include "Render/Mesh/GpuFluidColumnScan.h"
 #include "World/Mesh/WorldMeshService.h"
 #include "Test/SelectedLightPublicationFixture.h"
+#include "Test/ModernPendingSourceGateFixture.h"
+#include "Test/ModernPendingSourceAdmissionFixture.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/Jobs/PipelineAdmission.h"
@@ -14823,6 +14825,7 @@ static void TestWorldDemandIsolation()
 
 #include "Test/CatalogMeshQueueOwners.h"
 #include "Test/RunningMeshCatalogJoinFixture.h"
+#include "Test/RunningMeshRenderLightCatalogFixture.h"
 
 static void TestCatalogPublicationRoots(const char *report_path,bool gpu)
 {
@@ -15090,6 +15093,26 @@ static void TestTerrainGpuBuffers(const char *path)
 
 int main(int argc, char **argv)
 {
+  if ((argc == 4 && (std::string_view(argv[1]) == "--modern-pending-source-gate" ||
+                     std::string_view(argv[1]) == "--modern-pending-source-admission")) ||
+      (argc == 3 && std::string_view(argv[1]) == "--running-mesh-render-light-catalog"))
+  {
+    try
+    {
+      if (argc == 4 && std::string_view(argv[1]) == "--modern-pending-source-admission")
+        cutum::modern_pending_source_admission_fixture::Run(argv[2], argv[3]);
+      else if (argc == 4)
+        return cutum::modern_pending_source_gate_fixture::Run(argv[2], argv[3]) ? 0 : 1;
+      else
+        cutum::running_mesh_render_light_catalog_fixture::Run(argv[2]);
+      return 0;
+    }
+    catch (const std::exception &error)
+    {
+      std::cerr << error.what() << '\n';
+      return 1;
+    }
+  }
 #if defined(SECTION_LIGHT_BINDING_DRIVER) && CUTUM_WINDOWS_GPU_MEMORY_API
   if ((argc == 3 && std::string(argv[1]) == "--windows-gpu-memory-process") ||
       (argc == 4 && std::string(argv[1]) == "--windows-gpu-memory-process-child"))

@@ -1256,6 +1256,29 @@ void UCreatureDrawPass::DrawItemSurface(const ItemDrawRequest &request,
   if (natural && natural->Worn.Request != &request)
     natural = nullptr;
   if (const auto *scope = UItemSurfaceDrawAuditScope::Current;
+      scope && scope->Field && scope->Field->Optical &&
+      scope->Field->ItemInstance == request.LightSampleInstance &&
+      request.LightSamplePosition && own_sample)
+  {
+    // The opt-in source selector needs raw environment/profile inputs before
+    // admitting a phase. No shader state, draw matrix or readback selects it.
+    auto &frame = scope->Field->Frame;
+    frame.DayFactor = env.DayNightFactor;
+    frame.MoonFactor = env.MoonNightFactor;
+    frame.SkyAttenuation = env.WeatherSkyAttenuation;
+    frame.Precipitation = env.PrecipitationIntensity;
+    frame.MinAmbient = world.GetLightingSettings().MinAmbient;
+    frame.ProfileCamera = profile.CameraPosition;
+    frame.ProfileLightDirection = profile.LightDirection;
+    frame.ProfileFogColor = profile.FogColor;
+    frame.ProfileAmbient = profile.Ambient;
+    frame.FogEnabled = ItemFogEnabled;
+    frame.FogHorizontal = ItemFogHorizontal;
+    frame.FogStart = ItemFogStart;
+    frame.FogEnd = ItemFogEnd;
+    frame.FogDensity = ItemFogDensity;
+  }
+  if (const auto *scope = UItemSurfaceDrawAuditScope::Current;
       scope && scope->Field && scope->Field->ItemInstance == request.LightSampleInstance &&
       request.LightSamplePosition && own_sample &&
       scope->Field->Phase(*own_sample, sample_cell))

@@ -3,6 +3,7 @@
 #include "Items/ItemRenderAsset.h"
 #include "Items/ItemSurfaceFieldObservation.h"
 #include "Test/Native/FpArmMaterialReadback.h"
+#include "Test/Native/ModernPendingSourceGate.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -69,6 +70,7 @@ public:
             {"pending_captured", HasPending()}, {"current_captured", HasCurrent()},
             {"pending", Pending}, {"current", Current}, {"failure", Failure},
             {"request", Request}, {"peak_scratch_bytes", PeakScratchBytes},
+            {"source_gate", SourceGateSummary()},
             {"scratch_retained_bytes", Scratch.capacity() * sizeof(float)},
             {"owner_inline_bytes", sizeof(*this)},
             {"scope", "controlled R1 ordinary material optical pair; no historical exact-frame reconstruction"}};
@@ -87,6 +89,9 @@ private:
   bool Recording{};
   ItemSurfaceFieldPhase Phase{ItemSurfaceFieldPhase::Pending};
   ItemSurfaceFieldOpticalObserver Observer;
+  std::array<modern_pending_source_gate::Result, 2> SourceDecisions{};
+  std::array<uint64_t, 2> SourceDecisionFrames{}, SourceEvaluations{}, SourceRejections{};
+  std::array<bool, 2> SourceProfileSupported{};
 
   NativeModernPendingMaterialCapture(std::filesystem::path folder,
                                      uint64_t instance, glm::ivec3 cell)
@@ -103,7 +108,7 @@ private:
     { static_cast<NativeModernPendingMaterialCapture *>(owner)->Record(stage, frame, issue); };
   }
 
-  bool Eligible(ItemSurfaceFieldPhase phase, const ItemSurfaceFieldFrame &frame) const
+  bool Eligible(ItemSurfaceFieldPhase phase, const ItemSurfaceFieldFrame &frame)
   {
     if (!Context.value("eligible_inspection", false) || !Context.contains("visit") ||
         !Context.contains("camera") || !frame.BodyInputsRecorded ||
@@ -111,10 +116,98 @@ private:
         !std::isfinite(frame.BodyAge) || !std::isfinite(frame.GroundScale) ||
         frame.GroundScale <= 0.f)
       return false;
-    if (phase == ItemSurfaceFieldPhase::Pending)
-      return !HasPending();
-    return HasPending() && !HasCurrent() &&
-           Context.at("camera") == Pending.at("camera");
+    const bool wanted = phase == ItemSurfaceFieldPhase::Pending ? !HasPending() :
+        HasPending() && !HasCurrent() && Context.at("camera") == Pending.at("camera");
+    if (!wanted || !Request.value("require_source_gate", false)) return wanted;
+    return SourceEligible(phase, frame);
+  }
+
+  bool SourceEligible(ItemSurfaceFieldPhase phase, const ItemSurfaceFieldFrame &frame)
+  {
+    namespace gate = modern_pending_source_gate;
+    const size_t index = phase == ItemSurfaceFieldPhase::Pending ? 0 : 1;
+    if (SourceDecisionFrames[index] == frame.RenderedFrameSequence && frame.RenderedFrameSequence)
+      return SourceProfileSupported[index] && SourceDecisions[index].ValidInputs &&
+             SourceDecisions[index].RawColorDomainSupported && SourceDecisions[index].EligibleGeometry;
+    SourceDecisionFrames[index] = frame.RenderedFrameSequence;
+    ++SourceEvaluations[index];
+    SourceDecisions[index] = {};
+    SourceProfileSupported[index] = false;
+    try
+    {
+      const auto &camera = Context.at("camera");
+      gate::Input input;
+      const auto raw = [](glm::vec3 value) -> gate::Vec3 { return {value.x, value.y, value.z}; };
+      input.BodyPosition = raw(frame.BodyPosition);
+      input.BodyVelocity = raw(frame.BodyVelocity);
+      input.PhysicalSize = raw(frame.PhysicalSize);
+      input.Age = frame.BodyAge; input.GroundScale = frame.GroundScale;
+      input.OnSupport = frame.OnSupport; input.Flying = frame.Flying; input.Carried = frame.Carried;
+      input.CameraPosition = camera.at("position").get<gate::Vec3>();
+      input.CameraFront = camera.at("front").get<gate::Vec3>();
+      input.WorldUp = camera.at("world_up").get<gate::Vec3>();
+      input.FovDegrees = camera.at("fov_deg").get<double>();
+      input.NearPlane = camera.at("near_plane").get<double>();
+      input.FarPlane = camera.at("far_plane").get<double>();
+      input.AspectRatio = camera.at("aspect_ratio").get<double>();
+      input.Viewport = camera.at("viewport").get<std::array<int, 4>>();
+      input.DayFactor = frame.DayFactor; input.MoonFactor = frame.MoonFactor;
+      input.SkyAttenuation = frame.SkyAttenuation; input.Precipitation = frame.Precipitation;
+      input.MinAmbient = frame.MinAmbient;
+      const double horizontal = std::hypot(input.CameraPosition[0] - input.BodyPosition[0],
+                                           input.CameraPosition[2] - input.BodyPosition[2]);
+      // The pinned source UV/mip proof gives red >= .093. At the original
+      // ambient and any finite scene inputs with nonnegative MinAmbient,
+      // sky15/block0 yields source red >=5 versus zero-gain0 (unchanged +/-2).
+      // The original horizontal fog domain must be exactly zero here.
+      SourceProfileSupported[index] = frame.FogEnabled && frame.FogHorizontal &&
+          std::isfinite(frame.FogStart) && frame.FogStart >= 16 &&
+          std::isfinite(frame.FogEnd) && frame.FogEnd > frame.FogStart &&
+          std::isfinite(frame.FogDensity) && frame.FogDensity > 0 && horizontal < 16 &&
+          std::isfinite(frame.ProfileAmbient) &&
+          std::abs(double(frame.ProfileAmbient) - .65) <= 16 * gate::UnitRoundoff;
+      SourceDecisions[index] = gate::EvaluateGeometry(input);
+    }
+    catch (const Json::exception &)
+    {
+      // An unsupported QA input stays ineligible. Ordinary draws continue.
+    }
+    const auto &result = SourceDecisions[index];
+    const bool eligible = SourceProfileSupported[index] && result.ValidInputs &&
+                          result.RawColorDomainSupported && result.EligibleGeometry;
+    if (!eligible) ++SourceRejections[index];
+    return eligible;
+  }
+
+  Json SourceDecision(size_t index) const
+  {
+    const auto &value = SourceDecisions[index];
+    Json candidate;
+    if (value.FirstGeometryCandidate)
+    {
+      const auto &point = *value.FirstGeometryCandidate;
+      candidate = {{"pixel", point.Pixel}, {"primitive", point.Primitive}, {"triangle", point.Triangle},
+        {"depth_interval", {point.Near, point.Far}}, {"depth_arithmetic_budget", point.DepthArithmeticBudget},
+        {"floor_interval", {point.FloorNear, point.FloorFar}}};
+    }
+    return {{"rendered_frame_sequence", SourceDecisionFrames[index]},
+      {"valid_inputs", value.ValidInputs}, {"source_profile_supported", SourceProfileSupported[index]},
+      {"color_domain_supported", value.RawColorDomainSupported},
+      {"eligible_geometry", value.EligibleGeometry}, {"refusal", int(value.Reason)},
+      {"potential_item_pixels", value.PotentialItemPixels}, {"unique_interior_depth", value.UniqueInteriorDepth},
+      {"floor_separated", value.FloorSeparated}, {"first_geometry_candidate", candidate},
+      {"role", "source-only admission; independent offline RGB-width selector chooses the final material probe"}};
+  }
+
+  Json SourceGateSummary() const
+  {
+    return {{"schema", "modern-pending-source-selection.v1"},
+      {"enabled", Request.value("require_source_gate", false)},
+      {"phase_evaluations", SourceEvaluations}, {"phase_rejections", SourceRejections},
+      {"last_phase_decisions", {SourceDecision(0), SourceDecision(1)}},
+      {"input_bytes", sizeof(modern_pending_source_gate::Input)},
+      {"result_bytes", sizeof(modern_pending_source_gate::Result)},
+      {"retained_results", SourceDecisions.size()}, {"readback_inputs", 0}};
   }
 
   static Json V3(glm::vec3 value) { return {value.x, value.y, value.z}; }
@@ -340,6 +433,8 @@ private:
         {"fog_color", V3(frame.ProfileFogColor)}, {"ambient", frame.ProfileAmbient}, {"fog_enabled", frame.FogEnabled},
         {"fog_horizontal", frame.FogHorizontal}, {"fog_start", frame.FogStart}, {"fog_end", frame.FogEnd}, {"fog_density", frame.FogDensity}}},
       {"admissions", frame.Admissions}, {"matching_requests", frame.MatchingRequests}};
+    if (Request.value("require_source_gate", false))
+      Frame["source_selection"] = SourceDecision(Phase == ItemSurfaceFieldPhase::Pending ? 0 : 1);
     Stages = Json::array(); Issues = Json::array(); Geometry = Json{}; Texture = Json{};
     BeforeCount = AfterCount = 0; TextureName = 0; Recording = true;
   }
