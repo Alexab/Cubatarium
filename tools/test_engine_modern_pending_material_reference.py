@@ -12,15 +12,17 @@ class ModernPendingMaterialReferenceTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.source = ref.load_source()
-        cls.eye, cls.front = ref.archived_inspection_camera()
-        cls.view, cls.projection = ref.camera_matrices(
+        eye, front = ref.archived_inspection_camera()
+        cls.eye, cls.front = tuple(map(ref.float32, eye)), tuple(map(ref.float32, front))
+        cls.view = ref.fps_camera_view(cls.eye, cls.front)
+        cls.naive_view, cls.projection = ref.camera_matrices(
             cls.eye, cls.front, (0, 1, 0), 90, .1, 512, ref.EXTENT)
 
     def frame(self, phase="pending"):
         position = tuple(map(ref.float32, (-326, -60.439999999254944, 51)))
         model = ref.model_matrix(self.source, position, 0.)
         mvp = ref.product(self.projection, self.view, model)
-        render = {"camera": self.eye, "ambient": .65, "light_direction": [-.4, .8, .6],
+        render = {"camera": list(self.eye), "ambient": .65, "light_direction": [-.4, .8, .6],
                   "fog_enabled": True, "fog_horizontal": True, "fog_start": 16., "fog_end": 32.,
                   "fog_density": .85, "fog_color": [.46, .65, .92]}
         environment = {"day_night_factor": 1., "moon_night_factor": .22, "weather_sky_attenuation": .972,
@@ -90,6 +92,19 @@ class ModernPendingMaterialReferenceTest(unittest.TestCase):
         self.assertEqual(good["probe"], revised["probe"])
         candidate[12] += .05
         with self.assertRaisesRegex(ValueError, "bound item projection"):
+            ref.source_frame(frame, self.source, "pending")
+
+    def test_far_inspection_rounds_controller_target_before_look_at(self):
+        frame = self.frame()
+        # The deliberately tiny source Front.z survives basis collection but
+        # vanishes when the controller adds it to the large f32 camera origin.
+        self.assertNotEqual(frame["camera"]["front"][2], 0.)
+        self.assertEqual(frame["camera"]["view"][10], 0.)
+        self.assertNotEqual(self.naive_view[10], 0.)
+        self.assertGreater(abs(self.naive_view[14] - self.view[14]),
+                           16 * ref.UNIT_ROUNDOFF * max(map(abs, self.eye)))
+        frame["camera"]["view"] = self.naive_view
+        with self.assertRaisesRegex(ValueError, "actual camera view mismatch"):
             ref.source_frame(frame, self.source, "pending")
 
     def test_uniform_light_not_read_as_reference(self):

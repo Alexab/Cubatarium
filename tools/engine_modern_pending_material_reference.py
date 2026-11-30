@@ -468,6 +468,43 @@ def verify_projected_binding(matrix, source, projected):
     return worst_xy, worst_depth
 
 
+def fps_camera_view(eye, front):
+    """Reconstruct the regular first-person glm::lookAt input and float32 path."""
+    def dot_f32(a, b):
+        x, y, z = (float32(x * y) for x, y in zip(a, b, strict=True))
+        return float32(float32(x + y) + z)
+
+    def cross_f32(a, b):
+        return tuple(float32(float32(a[i] * b[j]) - float32(a[j] * b[i]))
+                     for i, j in ((1, 2), (2, 0), (0, 1)))
+
+    def length_f32(axis):
+        length = float32(math.sqrt(dot_f32(axis, axis)))
+        require(length > 1e-6, "degenerate ordinary first-person camera basis")
+        return length
+
+    def divide_unit(axis):
+        length = length_f32(axis)
+        return tuple(float32(component / length) for component in axis)
+
+    def glm_unit(axis):
+        inverse = float32(1 / length_f32(axis))
+        return tuple(float32(component * inverse) for component in axis)
+
+    # CameraBasisLogic.h derives a horizontal right from yaw. Its direction
+    # is also determined by the horizontal projection of the captured Front.
+    right = divide_unit((-front[2], 0., front[0]))
+    camera_up = divide_unit(cross_f32(right, front))
+    # The controller returns an already rounded vec3 target. At the historical
+    # far coordinates, subtracting eye from target does not recover Front.
+    target = tuple(float32(a + b) for a, b in zip(eye, front, strict=True))
+    forward = glm_unit(tuple(float32(a - b) for a, b in zip(target, eye, strict=True)))
+    side = glm_unit(cross_f32(forward, camera_up))
+    up = cross_f32(side, forward)
+    return (tuple(value for axis in range(3) for value in (side[axis], up[axis], -forward[axis], 0.))
+            + (-dot_f32(side, eye), -dot_f32(up, eye), dot_f32(forward, eye), 1.))
+
+
 def source_frame(frame, source, phase):
     exact_fields(frame, {"schema": "modern-pending-material-frame.v1", "phase": phase,
                          "item_instance": INSTANCE, "framebuffer_srgb": False, "admissions": 1,
@@ -497,8 +534,9 @@ def source_frame(frame, source, phase):
                  [90., .1, 512., EXTENT[0] / EXTENT[1]], 2 * UNIT_ROUNDOFF, "fixed ordinary camera lens")
     require(abs(dot(front, front) - 1) < 16 * UNIT_ROUNDOFF and front[1] < 0,
             "invalid downward inspection camera basis")
-    view, projection = camera_matrices(eye, front, up, camera["fov_deg"],
-                                       camera["near_plane"], camera["far_plane"], EXTENT)
+    view = fps_camera_view(eye, front)
+    _, projection = camera_matrices(eye, front, up, camera["fov_deg"],
+                                    camera["near_plane"], camera["far_plane"], EXTENT)
     # The f32 lookAt origin dot products may cancel larger world coordinates.
     camera_precision = 16 * UNIT_ROUNDOFF * max(abs(value) for value in eye)
     near_numbers(camera["view"], view, camera_precision, "actual camera view")
