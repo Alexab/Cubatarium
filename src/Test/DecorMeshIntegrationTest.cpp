@@ -52,6 +52,7 @@
 #include "Test/GpuPackedAsyncRangeFixture.h"
 #include "Test/GpuPackedMutableReadFixture.h"
 #include "Test/GpuPackedHostPhaseFixture.h"
+#include "Test/GpuPackedActiveWorkerFixture.h"
 #include "Test/GpuPackedKickStorageFixture.h"
 #include "Test/GpuPackedSyncFinishFixture.h"
 #endif
@@ -303,6 +304,15 @@ struct ChunkMeshCaptureAdmissionTestAccess
     cache.AsyncBuilder->SetRenderDemandStore(cache.RenderDemandStore);
     cache.EnsureAsyncBuilder();
     MeshBuilderAdmissionTestAccess::BlockWorker(*cache.AsyncBuilder, gate);
+    gate.Wait();
+  }
+  static UAsyncMeshBuilder &ActiveWorkerBuilder(UChunkMeshCache &cache)
+  {
+    return *cache.AsyncBuilder;
+  }
+  static void HoldActiveWorkerStart(UAsyncMeshBuilder &builder, catalog_queue_test::Gate &gate)
+  {
+    MeshBuilderAdmissionTestAccess::BlockWorker(builder, gate);
     gate.Wait();
   }
   static MeshEnqueueResult ScheduleCpu(UChunkMeshCache &cache,
@@ -15308,6 +15318,8 @@ int main(int argc, char **argv)
       argc == 2 && std::string_view(argv[1]) == "--gpu-packed-histogram-range-driver";
   const bool packed_mutable_read_driver =
       argc == 2 && std::string_view(argv[1]) == "--gpu-packed-mutable-read-driver";
+  const bool packed_active_worker_driver =
+      argc == 3 && std::string_view(argv[1]) == "--gpu-packed-active-worker-driver";
   const bool packed_host_phase_histogram_driver =
       (argc == 2 || argc == 3) && std::string_view(argv[1]) == "--gpu-packed-host-phase-histogram-driver";
   const bool packed_host_phase_driver = packed_host_phase_histogram_driver ||
@@ -15319,7 +15331,7 @@ int main(int argc, char **argv)
   if (catalog_roots_driver || visibility_driver || gles_cross_driver || packed_lifecycle_driver || gpu_memory_driver ||
       terrain_buffers_driver || legacy_face_storage_driver || cache_fallback_delivery_driver ||
       packed_kick_storage_driver || packed_sync_finish_driver || packed_async_range_driver || packed_mutable_read_driver ||
-      packed_host_phase_driver ||
+      packed_host_phase_driver || packed_active_worker_driver ||
       light_binding_eviction_driver ||
       (argc == 2 && std::string(argv[1]) == "--light-binding-driver"))
   {
@@ -15335,7 +15347,8 @@ int main(int argc, char **argv)
                    (visibility_driver && !gles_visibility_driver) ||
                            packed_lifecycle_driver || terrain_buffers_driver || legacy_face_storage_driver ||
                            cache_fallback_delivery_driver || packed_kick_storage_driver || packed_sync_finish_driver ||
-                           packed_async_range_driver || packed_mutable_read_driver || packed_host_phase_driver
+                           packed_async_range_driver || packed_mutable_read_driver || packed_host_phase_driver ||
+                           packed_active_worker_driver
                        ? 4
                        : 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, gles_context ? 1 : 3);
@@ -15362,7 +15375,8 @@ int main(int argc, char **argv)
     }
     if ((visibility_driver || packed_lifecycle_driver || legacy_face_storage_driver ||
          cache_fallback_delivery_driver || packed_kick_storage_driver || packed_sync_finish_driver ||
-         packed_async_range_driver || packed_mutable_read_driver || packed_host_phase_driver) &&
+         packed_async_range_driver || packed_mutable_read_driver || packed_host_phase_driver ||
+         packed_active_worker_driver) &&
         (!glDispatchCompute || !glMemoryBarrier || !glBindBufferBase))
     {
       glfwDestroyWindow(window);
@@ -15409,6 +15423,14 @@ int main(int argc, char **argv)
       }
       cutum::gpu_packed_async_range_fixture::Run<cutum::ChunkMeshCaptureAdmissionTestAccess>(
           Expect, registry, definitions.get(), MakeFrustumMeshSettings(), packed_histogram_range_driver);
+      glfwDestroyWindow(window);
+      glfwTerminate();
+      return 0;
+    }
+    if (packed_active_worker_driver)
+    {
+      cutum::gpu_packed_active_worker_fixture::Run<cutum::ChunkMeshCaptureAdmissionTestAccess>(
+          Expect, registry, definitions.get(), MakeFrustumMeshSettings(), argv[2]);
       glfwDestroyWindow(window);
       glfwTerminate();
       return 0;
