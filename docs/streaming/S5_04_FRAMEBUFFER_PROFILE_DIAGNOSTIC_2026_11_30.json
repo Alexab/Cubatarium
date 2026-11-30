@@ -1,0 +1,73 @@
+{
+  "schema": "s5.04.framebuffer-profile-diagnostic.v1",
+  "date": "2026-11-30",
+  "status": "MISMATCH_REPRODUCED_ACTUAL_DIMENSIONS_IDENTIFIED",
+  "profile_acceptance": "OPEN",
+  "package_status": "OPEN",
+  "full_S0_S6_complete": false,
+  "canonical_release": {
+    "path": "build/desktop-msvc/s4-packed-host-phase-join/desktop-release-provenance.json",
+    "bytes": 312010,
+    "sha256": "18bcb8ec3aaee73a6f9b0578b4c815f1a1605a37c214ab2c007dd85a4fa067eb"
+  },
+  "requested_client": [
+    2560,
+    1440
+  ],
+  "actual_client": [
+    1924,
+    1055
+  ],
+  "actual_framebuffer": [
+    1924,
+    1055
+  ],
+  "render_extent": [
+    1924,
+    1055
+  ],
+  "viewport": [
+    0,
+    0,
+    1924,
+    1055
+  ],
+  "content_scale": [
+    1.25,
+    1.25
+  ],
+  "draw_framebuffer": 0,
+  "capture_sequence": 455,
+  "resize_request": {
+    "path": "build/desktop-msvc/s5-legacy-loose/framebuffer-diagnostic-r2/framebuffer-resize-request.json",
+    "bytes": 634,
+    "sha256": "5b6e966fbcf8a4c4a57dffcbae290e8c7eea60ac1533bdd954fcfa396a51ecc7"
+  },
+  "capture_mismatch": {
+    "path": "build/desktop-msvc/s5-legacy-loose/framebuffer-diagnostic-r2/framebuffer-capture-mismatch.json",
+    "bytes": 645,
+    "sha256": "699db07ae0d15f34874686be750ce4ffc82b00c4431b4ffacd55fe1240ca1c68"
+  },
+  "app_exit": 1,
+  "flight_receipt": {
+    "path": "build/desktop-msvc/s5-legacy-loose/framebuffer-diagnostic-r2/flight.json",
+    "bytes": 5829,
+    "sha256": "3cdb4f1ed730067273da1fa60cac6ec3b18373964dd5167b628a549929ec604b"
+  },
+  "installation": {
+    "path": "build/desktop-msvc/s5-legacy-loose/framebuffer-diagnostic-r2/runtime-installation.json",
+    "bytes": 725,
+    "sha256": "113daefb2a204ed26e72423fef52d2bfc89bdf3098d094c2726d3b248fbdfe2d"
+  },
+  "request": {
+    "path": "build/desktop-msvc/s5-legacy-loose/framebuffer-diagnostic-r2/request.json",
+    "bytes": 341,
+    "sha256": "87583edc11f7305982815c7e230e1913d5d4424ef76468d2328c5ec0ab1f5df2"
+  },
+  "scope": "One repeated experimental2560x1440 request with the same fixed archived legacy fixture. Current-context window/framebuffer/render/viewport agree at mismatch, measured both after resize and at the later capture boundary. The GLFW/window-manager size-policy cause is not isolated. No stale-viewport explanation or2560x1440 PASS is inferred; camera, geometry, RGB and exact-size criteria are unchanged.",
+  "preservation": {
+    "path": "build/desktop-msvc/s4-packed-host-phase-join/runtime-preservation.json",
+    "bytes": 661,
+    "sha256": "39150d6928e9768a0f2a5b6f6b717b11ae821150dc7b15c82cee378cc734be09"
+  }
+}
