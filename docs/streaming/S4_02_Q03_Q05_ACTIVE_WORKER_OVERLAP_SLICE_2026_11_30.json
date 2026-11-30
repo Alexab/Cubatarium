@@ -1,0 +1,107 @@
+{
+  "schema": "s4.02.limit.q03-q05.packed-active-worker-overlap-plan.v1",
+  "date": "2026-11-30",
+  "status": "PLANNED_UNTESTED",
+  "requirement": "LIMIT-C1.Q03_Q05",
+  "existing_checkpoint": {
+    "common_frozen_source": "948e688ae",
+    "scope": "Accepted dedicated ordinary/histogram packed receipts for a single cache and explicitly idle worker.",
+    "ledger_path": "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
+    "declared_gap": "The retained-payload and mesh-drain cards leave independent in-flight CPU worker scratch and capture overlap outside their named baselines. The packed host phase card separately requires current worker identity and backing."
+  },
+  "inputs": [
+    {
+      "path": "docs/streaming/S4_02_Q03_Q05_PACKED_HOST_PHASE_COMPOSITION_2026_11_30.json",
+      "sha256": "bc51be6a4fe6d7a2b6c2b4b34a8147c78179853673bb1bfd3559a724e2a56d6e"
+    },
+    {
+      "path": "docs/streaming/S4_02_Q03_Q05_MESH_DRAIN_PREPARATION_JOIN_2026_11_29.json",
+      "sha256": "6ccc5b742db38db93449a89600f332270f01e584bccb5e1321c4c3930ef4780a"
+    },
+    {
+      "path": "docs/streaming/S4_02_Q03_Q05_RETAINED_PAYLOAD_CERTIFICATE_2026_11_29.json",
+      "sha256": "4495a539e3eabac9d6ba62888a0c9a042aab49582bc65929678511d535b2ecf0"
+    },
+    {
+      "path": "docs/streaming/S4_02_Q03_Q05_STOCK_CPU_MESH_WORKING_STORAGE_2026_11_29.json",
+      "sha256": "a69289cae2ab273d8036ead7b0fb4f977a04c730ab5bd2fbfacbda1aa2682f5c"
+    },
+    {
+      "path": "docs/streaming/S4_02_Q01_L3_CAPTURE_WORKER_HANDOFF_CERTIFICATE_2026_11_29.json",
+      "sha256": "20ee1212a3e5e4e97344b174f0e60793bb350b0a07054340d7a029132e234118"
+    },
+    {
+      "path": "docs/streaming/S4_02_E12_W07_ALLOCATOR_WORKERS_CERTIFICATE_2026_11_26.json",
+      "sha256": "500a713a590018b3b38f5a9e6af62909f905a1d9d2b93ed2e0b6fd8e9bca1f03"
+    },
+    {
+      "path": "docs/streaming/S4_02_Q01_L3_BAKED_LEGACY_PUBLICATION_CERTIFICATE_2026_11_28.json",
+      "sha256": "017956b2f6517a65dbeb7dec90b0e2b1b0904de24a0b6666c44a14b675194a4e"
+    }
+  ],
+  "next_action": "Join one real stock CPU mesh job held with live named geometry before result admission to one ordinary asynchronous packed Finish/refusal/retry for a different job in the same Windows Release cache. Reuse the accepted packed callback and ordinary driver controls. Seal the single held-job overlap and release proof before expanding cohorts or backends.",
+  "reason_to_prefer_this_slice": "The accepted idle fixture has already installed the same-cache epoch, staging/readback identity and B/C Finish boundaries. The existing stock CPU source upper and capture-worker handoff give a bounded worker domain. Baked/legacy has its separate scoped publication receipt; any remaining baked working storage, GLES routes, metadata roots, and C06/E12 composition keep their existing independent scope.",
+  "scope": {
+    "one_fixture": "One cache, one world epoch, one initialized desktop packed pipeline, one real outstanding forced stock-CPU job on a different coordinate, one ordinary Pass B pending GPU successor and its existing committed draw.",
+    "CPU_worker_phase": "Retain the geometry actually owned after the stock result is constructed and before the result credit or completed-ring handoff. An earlier gate with no geometry can prove only held capture/task lifetime. A previous worker construction peak does not become a simultaneous measured sample.",
+    "render_phase": "Use the actual ordinary RLE Finish path with one existing refusal prefix followed by same-owner retry. Keep the held worker gate open across both actual Finish samples.",
+    "no_imposed_production_limit": "One worker is the experimental selection. Keep existing workload and shared admission limits. The stock source card derives capacity from the smaller of the existing worker count and shared work slots; this test provides no multi-worker occupancy estimate."
+  },
+  "implementation_steps_after_freeze": [
+    {
+      "step": 1,
+      "action": "Start with the accepted ordinary packed fixture profile. Publish predecessor A and stage successor A through real GPU admission before enabling the gated stock worker for B. Enroll both actual distinct job/capture keys in the same cache epoch. The controlled Finish choice continues to have one pending GPU entry.",
+      "stop_if": "The fixture cannot stage A while supplying a genuinely separate real stock job B without changing normal queue or publication policy."
+    },
+    {
+      "step": 2,
+      "action": "Reuse the existing stock pre-credit barrier only if code review confirms it actually holds live geometry before result admission. If the gate is earlier, add only one explicit test-enabled observation at the stock CPU post-geometry/pre-result-credit boundary. The held owning thread provides a fixed receipt for job, world/capture, worker and phase identities, live geometry allocations/capacities, inline capture/callable placement and separate capture/shared aliases. No render-thread traversal of mutable worker containers or foreign TLS is required.",
+      "stop_if": "A worker cannot safely reach and wait at the qualifying boundary outside all owner, completion and allocator locks. A separate review is required to move the seam; do not run a potentially deadlocking combined fixture."
+    },
+    {
+      "step": 3,
+      "action": "Use the existing packed render callback to copy the preallocated held-worker receipt only while its gate is open. Require the existing task census to show this one real in-flight job with zero ready/completed payload for B and no worker result credit yet. Identify the shared owner terms and separate tracked bytes for the held work; fully account for the existing task allocation, and count named live geometry children once. An exact in-flight count alone is insufficient evidence.",
+      "stop_if": "One named allocation has unresolved ownership, wrong identity, or no live provenance. Preserve an explicit unsupported observation; do not add a historical peak or assume an allocation absent."
+    },
+    {
+      "step": 4,
+      "action": "Exercise one actual ordinary range allocation refusal prefix, then allow the same GPU ticket and palette to publish once while the stock worker is still held. Keep A's earlier publication live through refusal, and preserve existing range and packet transfer arithmetic. Release B, verify its real completion handoff and exact retirement back to the original task/credit and named allocation baseline after draining or eviction.",
+      "stop_if": "The render retry changes A's job, capture, GPU owner or previous draw during refusal, or B leaves the hold before both observations. Preserve failure evidence before modifying the fixture."
+    }
+  ],
+  "accounting": {
+    "combined_source_upper": "Same supported packed phase total plus the one stock CPU geometry source upper (38,345,857) for disjoint unrepresented named worker scratch. Do not include that bound and its measured geometry as separate addends.",
+    "combined_observed_subtotal": "Named current cache and worker baseline with retained packed scratch, existing distinct unrepresented palettes, selected actual render temporary, and actual unrepresented live worker children held across the rendered phase. Existing scratch, capture-cache, completed slots/backing, tracked task and shared identities already in the selected baseline are charged once.",
+    "worker_geometry_source_upper_bytes": 38345857,
+    "ordinary_finish_fresh_range_source_upper_bytes": 73758,
+    "per_worker_claim": "Named live geometry backing at the selected pre-result boundary. The source upper separately includes stock geometry construction overlap. The test does not locate the actual instantaneous in-algorithm peak.",
+    "instrumentation": "The existing allocation observer is shared. Use the held-worker interval to isolate worker events from render Finish events. Snapshot the known live worker footprint before the render phase and measure only the differential render high-water on that same allocation epoch. Do not reset the allocation epoch with live blocks, subtract unrelated requests, or hold an accounting lock across the rendezvous. Observer packet backing and TLS are tracked separately."
+  },
+  "acceptance": {
+    "positive": [
+      "Same real cache, context, world and observer epoch for A and B, distinct actual jobs/captures and coordinates, active worker gate open before both packed phases.",
+      "A ordinary Finish refusal has exactly one actual requested-allocation refusal and zero committed successor. Same ticket, palette, staging/readback key and old draw survive. The same ticket then publishes exactly once with exact queue/delivery ownership arithmetic.",
+      "B has live nonzero independently identified worker geometry before its result credit. Cache ready/completed does not count that result. Extra worker payload is derived from its actual named children, charged once with accepted cache/task identity terms, and below the existing stock source model. A coherent final check proves worker/result/task retirement."
+    ],
+    "negative": [
+      "Reject a held capture with zero qualifying geometry, a missing current worker receipt, an expired or different gate/epoch, or a different cache/world/job identity.",
+      "Reject the same allocation supplied by both an existing baseline and the added worker children, or counting the worker as both pre-credit and completed.",
+      "Reject a recorded Finish that predates the worker hold or outlives it. Reject a forged apparently idle sample from this active profile."
+    ],
+    "targeted_verification_after_implementation": [
+      "Use LOCAL_ENV.ps1 and Windows Release; build existing decor_mesh_integration_test once.",
+      "Preserve existing gpu_packed_host_phase_driver_test, gpu_packed_host_phase_histogram_driver_test, mesh_pre_credit_memory_test and mesh_capture_worker_handoff_test results.",
+      "Run a single scoped real GL active overlap fixture and strict dedicated JSONL replay. Keep the existing idle-profile schema acceptance and archived R1/R2 failure evidence intact."
+    ],
+    "stop_after": "One finite host-phase acceptance certificate, with raw positive/negative receipts and exact source/executable identity, or a documented concrete blocking seam. Do not expand to other formats or worker paths in this slice."
+  },
+  "remaining_open": {
+    "multiple concurrently active mesh workers and running algorithm high-water observation": "OPEN",
+    "other worker geometries, backends, full GLES and remaining baked paths": "OPEN",
+    "allocator metadata, context/pipeline root and retirement cardinalities": "OPEN",
+    "global/world/thread adjoined shared roots and C06": "OPEN",
+    "E12 upstream/driver/WDDM and whole-process memory": "OPEN",
+    "original native, performance, visual and backend verification matrix": "OPEN",
+    "full S0-S6 and package S4.02": "OPEN"
+  }
+}
