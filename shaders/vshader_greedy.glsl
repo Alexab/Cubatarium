@@ -1,5 +1,15 @@
 #version 330 core
 
+#ifdef CUBA_WEST_WET_PACKET
+layout(std430, binding = 0) buffer WestWetPacketWords { uint westWords[128]; };
+uniform int uWestPacketArm;
+uniform ivec2 uWestPacketPixel;
+uniform int uWestPacketPrimitive;
+uniform ivec3 uWestPacketVertices;
+void westFloat(uint at, float x) { westWords[at] = floatBitsToUint(x); }
+#endif
+
+
 layout (location = 0) in vec3 aPos;
 layout (location = 1) in float aFaceIndex;
 layout (location = 2) in vec2 aUV;
@@ -34,4 +44,18 @@ void main()
     vBlockLight = aBlockLight;
     vWetness = aWetness;
     vLightPreview = aLightPreview;
+#ifdef CUBA_WEST_WET_PACKET
+    if (uWestPacketArm != 0) {
+        for (int slot = 0; slot < 3; ++slot) {
+            if (gl_VertexID == uWestPacketVertices[slot]) {
+                uint at = uint(40 + slot * 8);
+                if (atomicCompSwap(westWords[at], 0u, 1u) == 0u) {
+                    westFloat(at+1u, gl_Position.x); westFloat(at+2u, gl_Position.y);
+                    westFloat(at+3u, gl_Position.z); westFloat(at+4u, gl_Position.w);
+                    westFloat(at+5u, aPos.x); westFloat(at+6u, aPos.y); westFloat(at+7u, aPos.z);
+                }
+            }
+        }
+    }
+#endif
 }

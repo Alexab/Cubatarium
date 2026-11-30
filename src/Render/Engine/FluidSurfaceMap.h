@@ -13,6 +13,7 @@ typedef unsigned int GLuint;
 
 namespace cutum
 {
+namespace west_wet_packet { struct Probe; }
 
 class UBlockRegistry;
 class UBlockWorld;
@@ -29,6 +30,7 @@ struct FluidSurfaceMapFrameStats
 
 class UFluidSurfaceMap
 {
+  friend struct west_wet_packet::Probe;
 public:
   static constexpr float kNoSurfaceSentinel = URenderFogSettings::NoSurfaceSentinel;
   static constexpr int kMaxFluidShaderSlots = URenderFogSettings::MaxFluidShaderSlots;

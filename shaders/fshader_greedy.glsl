@@ -1,5 +1,15 @@
 #version 330 core
 
+#ifdef CUBA_WEST_WET_PACKET
+layout(std430, binding = 0) buffer WestWetPacketWords { uint westWords[128]; };
+uniform int uWestPacketArm;
+uniform ivec2 uWestPacketPixel;
+uniform int uWestPacketPrimitive;
+uniform ivec3 uWestPacketVertices;
+void westFloat(uint at, float x) { westWords[at] = floatBitsToUint(x); }
+#endif
+
+
 in highp vec3 vWorldPos;
 flat in vec3 vInstanceCell;
 in vec2 vUV;
@@ -647,6 +657,13 @@ void main()
         FragColor = vec4(1.0, 0.0, 1.0, 1.0);
         return;
     }
+#ifdef CUBA_WEST_WET_PACKET
+    vec4 westBeforeWater = FragColor;
+    float westDist=0.0, westMin=0.0, westRamp=0.0, westEffective=0.0, westSky=0.0;
+    float westSurface=0.0, westBottom=0.0; uint westIndex=0u;
+    bool westEntered=false, westInSpan=false, westUnderSurface=false;
+    int westBlock=0, westSurfaceBlock=0, westBottomBlock=0;
+#endif
     bool frag_underwater = false;
     float underwater_sky_fog = 0.0;
     vec3 underwater_fog_color = uFogColor;
@@ -660,6 +677,10 @@ void main()
         int block_index_y = blockIndexYFromFace(vWorldPos.y, vFaceIndex);
         int surface_block_y = int(round(sy - 0.5));
         int bottom_block_index_y = int(round(bottom_block_y));
+#ifdef CUBA_WEST_WET_PACKET
+        westSurface=sy; westBottom=bottom_block_y; westIndex=fi;
+        westBlock=block_index_y; westSurfaceBlock=surface_block_y; westBottomBlock=bottom_block_index_y;
+#endif
         bool in_fluid_span = false;
         if (uUnderwaterFogSubmerged > 0.5) {
             // Camera submerged: the tint still must not reach fragments above
@@ -680,6 +701,9 @@ void main()
         bool under_local_surface =
             vWorldPos.y < sy ||
             (uUnderwaterFogSubmerged > 0.5 && vWorldPos.y <= sy + 0.01);
+#ifdef CUBA_WEST_WET_PACKET
+        westInSpan=in_fluid_span; westUnderSurface=under_local_surface;
+#endif
         if (in_fluid_span && fi > 0u && sy < 1e8 && under_local_surface) {
             frag_underwater = true;
             underwater_fog_color = uUnderwaterFogColors[int(fi)];
@@ -698,6 +722,9 @@ void main()
                 dist = (sy - vWorldPos.y) / max(abs(view_dir.y), 0.001);
                 min_blend = 0.0;
             }
+#ifdef CUBA_WEST_WET_PACKET
+            westEntered=true; westDist=dist; westMin=min_blend;
+#endif
             float fog_factor = computeUnderwaterFogFactor(
                 dist, uUnderwaterFogStart, uUnderwaterFogEnd, min_blend);
             // Grazing view rays (distant water) inflate the computed
@@ -708,12 +735,21 @@ void main()
             float real_sky_fog = computeDistanceFogFactor(
                 length(vWorldPos - uCameraPos), uFogStart, uFogEnd,
                 uFogMinBlend, uFogDensity);
+#ifdef CUBA_WEST_WET_PACKET
+            westRamp=fog_factor; westSky=real_sky_fog;
+#endif
             fog_factor *= 1.0 - real_sky_fog;
+#ifdef CUBA_WEST_WET_PACKET
+            westEffective=fog_factor;
+#endif
             underwater_sky_fog = real_sky_fog;
             FragColor.rgb = mix(FragColor.rgb, underwater_fog_color, fog_factor);
         }
     }
 
+#ifdef CUBA_WEST_WET_PACKET
+    vec4 westAfterWater=FragColor;
+#endif
     if (uFogEnabled > 0.5) {
         float dist = length(vWorldPos - uCameraPos);
         float fog_factor = computeDistanceFogFactor(
@@ -738,5 +774,28 @@ void main()
                   dist, uFogStart, uFogEnd, uFogMinBlend, uFogDensity);
         FragColor.rgb = mix(FragColor.rgb, uFogColor, fog_factor);
     }
+#ifdef CUBA_WEST_WET_PACKET
+    if (uWestPacketArm != 0 && ivec2(gl_FragCoord.xy) == uWestPacketPixel &&
+        gl_PrimitiveID == uWestPacketPrimitive) {
+        uint invocation=atomicAdd(westWords[0],1u);
+        if (invocation==0u) {
+            westWords[1]=0x57535431u; westWords[2]=uint(gl_PrimitiveID);
+            westFloat(3u,gl_FragCoord.x); westFloat(4u,gl_FragCoord.y);
+            westFloat(5u,gl_FragCoord.z); westFloat(6u,gl_FragCoord.w);
+            westFloat(7u,vWorldPos.x); westFloat(8u,vWorldPos.y); westFloat(9u,vWorldPos.z);
+            westFloat(10u,length(vWorldPos-uCameraPos)); westFloat(11u,westDist);
+            westFloat(12u,westMin); westFloat(13u,westRamp); westFloat(14u,westEffective); westFloat(15u,westSky);
+            westWords[16]=westIndex; westFloat(17u,westSurface); westFloat(18u,westBottom);
+            westFloat(19u,uUnderwaterFogSubmerged); westWords[20]=uint(westEntered);
+            for (uint i=0u;i<4u;++i) {
+                westFloat(24u+i,westBeforeWater[i]); westFloat(28u+i,westAfterWater[i]); westFloat(32u+i,FragColor[i]);
+            }
+            westFloat(36u,underwater_fog_color.r); westFloat(37u,underwater_fog_color.g); westFloat(38u,underwater_fog_color.b);
+            westWords[39]=uint(frag_underwater);
+            westWords[64]=uint(westBlock); westWords[65]=uint(westSurfaceBlock); westWords[66]=uint(westBottomBlock);
+            westWords[67]=uint(westInSpan); westWords[68]=uint(westUnderSurface);
+            westFloat(69u,vUV.x); westFloat(70u,vUV.y); westWords[71]=uint(vFaceIndex);
+        }
+    }
+#endif
 }
-

@@ -36,6 +36,7 @@
 #include "Render/Engine/FluidSurfaceMap.h"
 #include "Render/Engine/FluidUnderwaterFogLogic.h"
 #include "Render/Engine/FullTransparentFieldAudit.h"
+#include "Render/Engine/WestWetPacketObservation.h"
 #include "Render/Engine/FramebufferSurfaceCell.h"
 #include "Render/Engine/GreedyGpuBackend.h"
 #include "Render/Engine/HorizonFogColor.h"
@@ -5699,6 +5700,14 @@ void UGeometryEngine::DrawCubeGeometry()
         *WorldInstance, camera->GetViewMatrix(), camera->GetProjection(),
         camera->GetRenderPosition(), pixel_probe_capture);
     const full_transparent_field::Scope full_transparency_scope(full_transparency.get());
+    auto west_wet_packet_frame = west_wet_packet::Enabled()
+        ? west_wet_packet::Begin(
+              *WorldInstance, FluidSurfaceProvider ? &FluidSurfaceProvider->Map() : nullptr,
+              FluidSurfaceProvider ? FluidSurfaceProvider->BackendName() : "absent",
+              *camera, pixel_probe_capture.probe_id,
+              WorldInstance->GetLightingPipeline().GetMode()==LightingMode::Flat)
+        : std::unique_ptr<west_wet_packet::Frame>{};
+    west_wet_packet::Scope west_wet_packet_scope(west_wet_packet_frame.get());
     {
       UScopedPhase opaque_phase(&opaque_ms);
       CUBA_ZONE("Scene.OpaqueDraw");
@@ -5730,6 +5739,7 @@ void UGeometryEngine::DrawCubeGeometry()
     {
       CaptureOpaquePixelProbe(pixel_probe_capture);
     }
+    west_wet_packet_scope.AfterOpaque();
     // Skip full-FB depth copy when nothing transparent needs soft particles.
     if (!filtered_transparent.empty())
     {
@@ -5772,6 +5782,7 @@ void UGeometryEngine::DrawCubeGeometry()
           coverage_vp, coverage_view, coverage_projection, pixel_probe_capture,
           LastOpaquePackedDrawTrace);
     }
+    west_wet_packet_scope.Finish();
     if (full_transparency && !full_transparency->Logged)
       FinishFullTransparentField(*WorldInstance, *full_transparency, pixel_probe_capture);
     if (cullWasEnabled)
@@ -7320,9 +7331,14 @@ void UGeometryEngine::DrawGreedyGpuBatches(
       auto *field_witness = full_transparent_field::Active ? &observed_words : nullptr;
       if (!prepare_direct_surface_light(gpu, field_witness))
         continue;
+      west_wet_packet::Draw west_wet_draw(
+          gpu.blockId, gpu.chunkCoord, transparentPass, greedyShader->GetProgramID(),
+          vbo, ebo, gpu.pooled ? gpu.vboByteOffset : 0,
+          gpu.pooled ? gpu.eboByteOffset : 0, gpu.indexCountGl, store.BackendName());
       glDrawElements(
           GL_TRIANGLES, gpu.indexCountGl, GL_UNSIGNED_INT,
           reinterpret_cast<void *>(gpu.pooled ? gpu.eboByteOffset : 0));
+      west_wet_draw.Finish();
       capture_cpu_light(gpu, std::nullopt);
       if (field_witness)
         RecordFullTransparentDraw(*WorldInstance, gpu, gpu_index, transparentPass, mode,

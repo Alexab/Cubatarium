@@ -4,6 +4,7 @@
 #include "Render/GlIncludes.h"
 #include "Render/Lighting/SectionLightBindingTable.h"
 #include <fstream>
+#include <cstdlib>
 #include <glm/gtc/type_ptr.hpp>
 #include <iostream>
 #include <sstream>
@@ -79,6 +80,24 @@ bool UShaderProgram::CreateFromFiles(const std::string &vertexPath,
     return false;
   }
 
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  // Dedicated one-packet desktop diagnostic. No injection for other programs,
+  // strings, GLES, or the ordinary default path.
+  const auto basename = [](const std::string &path)
+  { const auto slash=path.find_last_of("/\\"); return path.substr(slash==std::string::npos?0:slash+1); };
+  const auto *packetPath=std::getenv("CUBA_WEST_WET_PACKET_PATH");
+  const auto *packetWorld=std::getenv("CUBA_WEST_WET_PACKET_WORLD");
+  if (packetPath && *packetPath && packetWorld && *packetWorld &&
+      basename(vertexPath)=="vshader_greedy.glsl" && basename(fragmentPath)=="fshader_greedy.glsl")
+  {
+    const std::string version="#version 330 core";
+    if (vertexSource.rfind(version,0)!=0 || fragmentSource.rfind(version,0)!=0)
+      return false;
+    const std::string diagnostic="#version 430 core\n#define CUBA_WEST_WET_PACKET 1";
+    vertexSource.replace(0,version.size(),diagnostic);
+    fragmentSource.replace(0,version.size(),diagnostic);
+  }
+#endif
   return CreateProgramCandidate(vertexSource, fragmentSource, fragmentPath);
 }
 

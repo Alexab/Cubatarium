@@ -40,6 +40,7 @@
 #include <vector>
 namespace cutum
 {
+namespace west_wet_packet { struct Probe; }
 class SectionNoSurfaceProof;
 
 enum class PublishedLightHaloState : uint8_t
@@ -88,6 +89,7 @@ class UBlockRegistry;
 class UBlockWorld;
 class UChunkMeshCache
 {
+  friend struct west_wet_packet::Probe;
   friend class UGeometryEngine;
   friend struct MemberCallbackStorageInspector;
   friend class UWorld;

@@ -1,0 +1,522 @@
+#pragma once
+
+// Opt-in, one-packet observation of the existing west_first opaque water path.
+// No provider calls, geometry edits, substitute occupancy volume, or acceptance.
+#include "Render/Engine/FluidSurfaceMap.h"
+#include "Render/Camera/Camera.h"
+#include "Render/GlIncludes.h"
+#include "Render/Mesh/ChunkMeshCache.h"
+#include "Render/Mesh/GreedyMeshVertex.h"
+#include "World/Core/World.h"
+#include "World/Mesh/WorldMeshService.h"
+#include <glm/gtc/type_ptr.hpp>
+#include <nlohmann/json.hpp>
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <memory>
+#include <string>
+#include <utility>
+#if defined(_WIN32)
+#include <process.h>
+#else
+#include <unistd.h>
+#endif
+
+namespace cutum::west_wet_packet
+{
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+using Json = nlohmann::json;
+inline const char *OutputPath() { return std::getenv("CUBA_WEST_WET_PACKET_PATH"); }
+inline bool Enabled()
+{
+  const auto *path = OutputPath();
+  const auto *world = std::getenv("CUBA_WEST_WET_PACKET_WORLD");
+  return path && *path && world && *world;
+}
+inline uint64_t ProcessId() noexcept
+{
+#if defined(_WIN32)
+  return static_cast<uint64_t>(_getpid());
+#else
+  return static_cast<uint64_t>(getpid());
+#endif
+}
+inline uint64_t Id(const void *p) { return static_cast<uint64_t>(reinterpret_cast<uintptr_t>(p)); }
+inline Json Vec(glm::ivec3 x) { return {x.x, x.y, x.z}; }
+inline Json Vec(glm::vec3 x) { return {x.x, x.y, x.z}; }
+inline Json Mat(const glm::mat4 &m)
+{
+  Json out = Json::array();
+  for (int i = 0; i != 16; ++i) out.push_back(glm::value_ptr(m)[i]);
+  return out;
+}
+inline float Float(uint32_t x) { float out; std::memcpy(&out, &x, sizeof(out)); return out; }
+inline Json Sections(const UWorld &world)
+{
+  Json out = Json::array();
+  for (const auto coord : {glm::ivec3(1,-3,3), glm::ivec3(1,-2,3)})
+  {
+    const auto *c = world.GetBlockWorld().GetChunkManager().GetChunk(coord);
+    if (!c) out.push_back({{"coord",Vec(coord)},{"resident",false}});
+    else out.push_back({{"coord",Vec(coord)},{"resident",true},{"incarnation",c->GetIncarnation()},
+                       {"content_revision",c->GetContentRevision()},{"block_id_revision",c->GetBlockIdRevision()}});
+  }
+  return out;
+}
+inline Json Medium(const UWorld &world)
+{
+  Json out = Json::array();
+  // Original authored bounded volume: x18..22, y-48..-17, z51..52.
+  for (int z=51; z<=52; ++z) for (int y=-48; y<=-17; ++y) for (int x=18; x<=22; ++x)
+  {
+    const glm::ivec3 cell(x,y,z), coord = UChunkManager::WorldToChunk(cell);
+    const auto *c = world.GetBlockWorld().GetChunkManager().GetChunk(coord);
+    if (!c) out.push_back({{"cell",Vec(cell)},{"resident",false}});
+    else
+    {
+      const auto local = cell - coord * CHUNK_SIZE;
+      out.push_back({{"cell",Vec(cell)},{"resident",true},{"block_id",c->GetBlockLocal(local)},
+                     {"packed_fluid",PackFluidCellState(c->GetFluidLocal(local))}});
+    }
+  }
+  return out;
+}
+
+// Restores all touched client pack state and read target, including a caller PBO.
+struct ReadState
+{
+  GLint Fbo{}, Buffer{}, Pbo{};
+  static constexpr std::array<GLenum,8> Names{{GL_PACK_ALIGNMENT,GL_PACK_ROW_LENGTH,
+      GL_PACK_SKIP_PIXELS,GL_PACK_SKIP_ROWS,GL_PACK_IMAGE_HEIGHT,GL_PACK_SKIP_IMAGES,
+      GL_PACK_SWAP_BYTES,GL_PACK_LSB_FIRST}};
+  std::array<GLint,8> Values{};
+  ReadState()
+  {
+    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING,&Fbo); glGetIntegerv(GL_READ_BUFFER,&Buffer);
+    glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING,&Pbo);
+    for (size_t i=0;i<Names.size();++i) { glGetIntegerv(Names[i],&Values[i]); glPixelStorei(Names[i],i==0?1:0); }
+    glBindBuffer(GL_PIXEL_PACK_BUFFER,0);
+  }
+  ~ReadState()
+  {
+    glBindFramebuffer(GL_READ_FRAMEBUFFER,static_cast<GLuint>(Fbo)); glReadBuffer(static_cast<GLenum>(Buffer));
+    glBindBuffer(GL_PIXEL_PACK_BUFFER,static_cast<GLuint>(Pbo));
+    for (size_t i=0;i<Names.size();++i) glPixelStorei(Names[i],Values[i]);
+  }
+};
+struct ReadFbo
+{
+  GLuint Name{};
+  ReadFbo() { glGenFramebuffers(1,&Name); glBindFramebuffer(GL_READ_FRAMEBUFFER,Name); glReadBuffer(GL_COLOR_ATTACHMENT0); }
+  ~ReadFbo() { if (Name) glDeleteFramebuffers(1,&Name); }
+};
+inline Json Pixel()
+{
+  ReadState restore;
+  glBindFramebuffer(GL_READ_FRAMEBUFFER,0); glReadBuffer(GL_BACK);
+  std::array<uint8_t,4> rgba{}; float depth{};
+  glReadPixels(640,360,1,1,GL_RGBA,GL_UNSIGNED_BYTE,rgba.data());
+  glReadPixels(640,360,1,1,GL_DEPTH_COMPONENT,GL_FLOAT,&depth);
+  Json attachment=Json::object();
+  for (const auto pair : {std::pair<const char *,GLenum>{"red_bits",GL_FRAMEBUFFER_ATTACHMENT_RED_SIZE},
+        {"green_bits",GL_FRAMEBUFFER_ATTACHMENT_GREEN_SIZE},{"blue_bits",GL_FRAMEBUFFER_ATTACHMENT_BLUE_SIZE},
+        {"alpha_bits",GL_FRAMEBUFFER_ATTACHMENT_ALPHA_SIZE},{"component_type",GL_FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE},
+        {"color_encoding",GL_FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING}})
+  {
+    GLint value{}; glGetFramebufferAttachmentParameteriv(GL_READ_FRAMEBUFFER,GL_BACK_LEFT,pair.second,&value);
+    attachment[pair.first]=value;
+  }
+  GLint depthBits{},depthType{};
+  glGetFramebufferAttachmentParameteriv(GL_READ_FRAMEBUFFER,GL_DEPTH,GL_FRAMEBUFFER_ATTACHMENT_DEPTH_SIZE,&depthBits);
+  glGetFramebufferAttachmentParameteriv(GL_READ_FRAMEBUFFER,GL_DEPTH,GL_FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE,&depthType);
+  return {{"framebuffer",0},{"read_buffer",GL_BACK},{"pixel",{640,360}},{"rgba8",rgba},
+          {"depth",depth},{"depth_bits",depthBits},{"depth_component_type",depthType},{"color_attachment",attachment}};
+}
+inline Json State()
+{
+  Json out=Json::object();
+  for (const auto pair : {std::pair<const char *,GLenum>{"depth_func",GL_DEPTH_FUNC},{"cull_face",GL_CULL_FACE_MODE},
+      {"front_face",GL_FRONT_FACE},{"blend_src_rgb",GL_BLEND_SRC_RGB},{"blend_dst_rgb",GL_BLEND_DST_RGB},
+      {"blend_src_alpha",GL_BLEND_SRC_ALPHA},{"blend_dst_alpha",GL_BLEND_DST_ALPHA},
+      {"blend_equation_rgb",GL_BLEND_EQUATION_RGB},{"blend_equation_alpha",GL_BLEND_EQUATION_ALPHA},
+      {"stencil_func",GL_STENCIL_FUNC},{"stencil_ref",GL_STENCIL_REF},{"stencil_value_mask",GL_STENCIL_VALUE_MASK},
+      {"stencil_write_mask",GL_STENCIL_WRITEMASK},{"stencil_fail",GL_STENCIL_FAIL},
+      {"stencil_zfail",GL_STENCIL_PASS_DEPTH_FAIL},{"stencil_zpass",GL_STENCIL_PASS_DEPTH_PASS},
+      {"draw_framebuffer",GL_DRAW_FRAMEBUFFER_BINDING},{"read_framebuffer",GL_READ_FRAMEBUFFER_BINDING},
+      {"read_buffer",GL_READ_BUFFER},{"samples",GL_SAMPLES},{"sample_buffers",GL_SAMPLE_BUFFERS},
+      {"subpixel_bits",GL_SUBPIXEL_BITS},{"program",GL_CURRENT_PROGRAM}})
+  { GLint value{}; glGetIntegerv(pair.second,&value); out[pair.first]=value; }
+  for (const auto pair : {std::pair<const char *,GLenum>{"depth_test",GL_DEPTH_TEST},{"cull",GL_CULL_FACE},
+      {"blend",GL_BLEND},{"stencil",GL_STENCIL_TEST},{"scissor",GL_SCISSOR_TEST},
+      {"dither",GL_DITHER},{"framebuffer_srgb",GL_FRAMEBUFFER_SRGB},{"multisample",GL_MULTISAMPLE},
+      {"sample_alpha_to_coverage",GL_SAMPLE_ALPHA_TO_COVERAGE},{"sample_coverage",GL_SAMPLE_COVERAGE},
+      {"rasterizer_discard",GL_RASTERIZER_DISCARD},{"depth_clamp",GL_DEPTH_CLAMP},{"polygon_offset_fill",GL_POLYGON_OFFSET_FILL}})
+    out[pair.first]=glIsEnabled(pair.second)==GL_TRUE;
+  GLboolean mask{}; std::array<GLboolean,4> colors{}; std::array<GLfloat,2> depthRange{};
+  std::array<GLint,2> fill{}; std::array<GLint,4> viewport{},scissor{};
+  glGetBooleanv(GL_DEPTH_WRITEMASK,&mask); glGetBooleanv(GL_COLOR_WRITEMASK,colors.data());
+  glGetFloatv(GL_DEPTH_RANGE,depthRange.data()); glGetIntegerv(GL_POLYGON_MODE,fill.data());
+  glGetIntegerv(GL_VIEWPORT,viewport.data()); glGetIntegerv(GL_SCISSOR_BOX,scissor.data());
+  out["depth_write"]=mask==GL_TRUE; out["color_mask"]=colors; out["depth_range"]=depthRange;
+  out["polygon_mode"]=fill; out["viewport"]=viewport; out["scissor_box"]=scissor;
+  return out;
+}
+inline Json Uniform(GLuint program,const char *name,int count,bool integer=false)
+{
+  const GLint loc=glGetUniformLocation(program,name);
+  if (loc<0) return nullptr;
+  Json out=Json::array();
+  if (integer) { GLint values[16]{}; glGetUniformiv(program,loc,values); for (int i=0;i<count;++i) out.push_back(values[i]); }
+  else { GLfloat values[16]{}; glGetUniformfv(program,loc,values); for (int i=0;i<count;++i) out.push_back(values[i]); }
+  return out;
+}
+inline Json Uniforms(GLuint program)
+{
+  Json out=Json::object();
+  out["mvp_matrix"]=Uniform(program,"mvp_matrix",16);
+  for (const auto *name : {"uCameraPos","uFogColor","uUnderwaterFogColors[0]","uUnderwaterFogColors[1]","uUnderwaterFogColors[2]"})
+    out[name]=Uniform(program,name,3);
+  for (const auto *name : {"uFluidSurfaceOrigin","uFluidSurfaceInvSize"}) out[name]=Uniform(program,name,2);
+  for (const auto *name : {"uFogStart","uFogEnd","uFogMinBlend","uFogEnabled","uFogHorizontal","uFogDensity",
+      "uAirFogEnabled","uUnderwaterFogEnabled","uUnderwaterFogStart","uUnderwaterFogEnd","uUnderwaterFogMinBlend",
+      "uUnderwaterFogSubmerged","uCameraColumnSurfaceY","uCameraColumnFluidIndex","uCameraColumnBottomBlockY",
+      "uEnvFogMultiplier","uEnvMinAmbient","uEnvDayFactor","uEnvNightFactor","uEnvSkyLightScale","uFluidAlpha",
+      "uEnvPrecipIntensity","uEnvWetness","uTextureVariation"}) out[name]=Uniform(program,name,1);
+  for (const auto *name : {"texture0","uFluidSurfaceYMap","uFluidIndexMap","uFluidBottomBlockMap",
+      "uUseSurfaceSectionLight","uAlphaCutout","uGreedyShaderMode","uAnimFrame","uAnimFrameCount"}) out[name]=Uniform(program,name,1,true);
+  return out;
+}
+inline Json BoundTexture(GLuint program,const char *sampler)
+{
+  GLint unit{},active{},texture{},samplerObject{};
+  const auto loc=glGetUniformLocation(program,sampler); if (loc<0) return nullptr;
+  glGetUniformiv(program,loc,&unit); glGetIntegerv(GL_ACTIVE_TEXTURE,&active);
+  struct ActiveTextureRestore {
+    GLint Value;
+    ~ActiveTextureRestore() noexcept { glActiveTexture(static_cast<GLenum>(Value)); }
+  } restore{active};
+  glActiveTexture(GL_TEXTURE0+unit); glGetIntegerv(GL_TEXTURE_BINDING_2D,&texture);
+  glGetIntegeri_v(GL_SAMPLER_BINDING,unit,&samplerObject);
+  Json out={{"sampler_uniform",sampler},{"unit",unit},{"texture",texture},{"sampler_object",samplerObject}};
+  for (const auto pair : {std::pair<const char *,GLenum>{"width",GL_TEXTURE_WIDTH},{"height",GL_TEXTURE_HEIGHT},
+      {"internal_format",GL_TEXTURE_INTERNAL_FORMAT}})
+  { GLint value{}; glGetTexLevelParameteriv(GL_TEXTURE_2D,0,pair.second,&value); out[pair.first]=value; }
+  for (const auto pair : {std::pair<const char *,GLenum>{"min_filter",GL_TEXTURE_MIN_FILTER},{"mag_filter",GL_TEXTURE_MAG_FILTER},
+      {"wrap_s",GL_TEXTURE_WRAP_S},{"wrap_t",GL_TEXTURE_WRAP_T},{"base_level",GL_TEXTURE_BASE_LEVEL},{"max_level",GL_TEXTURE_MAX_LEVEL}})
+  { GLint value{}; glGetTexParameteriv(GL_TEXTURE_2D,pair.second,&value); out[pair.first]=value; }
+  for (const auto pair : {std::pair<const char *,GLenum>{"min_lod",GL_TEXTURE_MIN_LOD},
+      {"max_lod",GL_TEXTURE_MAX_LOD},{"lod_bias",GL_TEXTURE_LOD_BIAS}})
+  { GLfloat value{}; glGetTexParameterfv(GL_TEXTURE_2D,pair.second,&value); out[pair.first]=value; }
+  std::array<GLint,4> swizzle{}; glGetTexParameteriv(GL_TEXTURE_2D,GL_TEXTURE_SWIZZLE_RGBA,swizzle.data()); out["swizzle"]=swizzle;
+  if (samplerObject)
+  {
+    out["sampler_parameters"]=Json::object();
+    for (const auto pair : {std::pair<const char *,GLenum>{"min_filter",GL_TEXTURE_MIN_FILTER},{"mag_filter",GL_TEXTURE_MAG_FILTER},
+        {"wrap_s",GL_TEXTURE_WRAP_S},{"wrap_t",GL_TEXTURE_WRAP_T}})
+    { GLint value{}; glGetSamplerParameteriv(static_cast<GLuint>(samplerObject),pair.second,&value); out["sampler_parameters"][pair.first]=value; }
+    for (const auto pair : {std::pair<const char *,GLenum>{"min_lod",GL_TEXTURE_MIN_LOD},{"max_lod",GL_TEXTURE_MAX_LOD},{"lod_bias",GL_TEXTURE_LOD_BIAS}})
+    { GLfloat value{}; glGetSamplerParameterfv(static_cast<GLuint>(samplerObject),pair.second,&value); out["sampler_parameters"][pair.first]=value; }
+  }
+  return out;
+}
+
+// These are existing typed producer owners; friend access adds no ABI fields.
+struct Probe
+{
+  static bool Ready(const UFluidSurfaceMap &m,const UChunkMeshCache &c)
+  {
+    const glm::ivec3 ground(1,0,3);
+    return m.Valid && !m.NeedFullGpuUpload && m.PendingRebuildGroundChunks.empty() &&
+        !m.PendingGpuGroundChunks.count(ground) && !c.FluidSurfaceDirty.count(ground) &&
+        c.FluidSurfaceCache.count(ground)!=0;
+  }
+  static Json Producer(const UFluidSurfaceMap &m,const UChunkMeshCache &c)
+  {
+    Json out={{"map_owner",Id(&m)},{"cache_owner",Id(&c)},
+        {"identity_kind","actual_map_owner_window_mesh_revision_plus_current_section_stamps_not_a_new_generation"},
+        {"window_origin",{m.WindowOriginBlock.x,m.WindowOriginBlock.y}},{"size_blocks",m.SizeBlocks},
+        {"last_mesh_revision",m.LastMeshRevision},{"valid",m.Valid},{"need_full_upload",m.NeedFullGpuUpload},
+        {"pending_rebuild_count",m.PendingRebuildGroundChunks.size()},{"pending_gpu_count",m.PendingGpuGroundChunks.size()},
+        {"selected_ground_pending_gpu",m.PendingGpuGroundChunks.count({1,0,3})!=0},
+        {"selected_ground_dirty",c.FluidSurfaceDirty.count({1,0,3})!=0}};
+    out["columns"]=Json::array();
+    ReadState restore; ReadFbo fbo;
+    const auto found=c.FluidSurfaceCache.find({1,0,3});
+    // Six source traversal columns plus all three additional target-context
+    // neighbor reads used by the unchanged fluidSurfaceContextAt() function.
+    for (const auto cell : {glm::ivec2(22,51),glm::ivec2(21,51),glm::ivec2(20,51),glm::ivec2(20,52),glm::ivec2(19,52),glm::ivec2(18,52),glm::ivec2(17,52),glm::ivec2(18,53),glm::ivec2(18,51)})
+    {
+      const int x=cell.x-m.WindowOriginBlock.x,z=cell.y-m.WindowOriginBlock.y;
+      Json col={{"xz",{cell.x,cell.y}},{"texel",{x,z}}};
+      if (x<0||z<0||x>=m.SizeBlocks||z>=m.SizeBlocks) { col["inside"]=false; out["columns"].push_back(col); continue; }
+      const auto offset=static_cast<size_t>(z)*static_cast<size_t>(m.SizeBlocks)+static_cast<size_t>(x);
+      if (offset>=m.SurfaceStaging.size()||offset>=m.FluidIndexStaging.size()||offset>=m.FluidBottomStaging.size())
+      { col["staging_present"]=false; out["columns"].push_back(col); continue; }
+      col["inside"]=true; col["staging_present"]=true;
+      col["staging"]={{"surface_y",m.SurfaceStaging[offset]},{"index",m.FluidIndexStaging[offset]},{"bottom_y",m.FluidBottomStaging[offset]}};
+      if (found!=c.FluidSurfaceCache.end())
+      {
+        const int lx=cell.x-16,lz=cell.y-48;
+        col["cache_slice"]={{"surface_block_y",found->second.SurfaceBlockY[lz][lx]},
+            {"bottom_block_y",found->second.BottomBlockY[lz][lx]},{"fluid_block_id",found->second.FluidId[lz][lx]}};
+      }
+      col["gpu"]=Json::object();
+      for (const auto pair : {std::pair<const char *,GLuint>{"surface_y",m.SurfaceYTex},{"index",m.FluidIndexTex},{"bottom_y",m.FluidBottomTex}})
+      {
+        glFramebufferTexture2D(GL_READ_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,pair.second,0);
+        const auto status=glCheckFramebufferStatus(GL_READ_FRAMEBUFFER);
+        Json value={{"texture",pair.second},{"framebuffer_status",status}};
+        if (status==GL_FRAMEBUFFER_COMPLETE)
+        {
+          if (pair.second==m.FluidIndexTex) { uint8_t v{}; glReadPixels(x,z,1,1,GL_RED,GL_UNSIGNED_BYTE,&v); value["value"]=v; }
+          else { float v{}; glReadPixels(x,z,1,1,GL_RED,GL_FLOAT,&v); value["value"]=v; }
+        }
+        col["gpu"][pair.first]=value;
+      }
+      out["columns"].push_back(col);
+    }
+    return out;
+  }
+};
+
+struct Frame;
+inline thread_local Frame *Active{};
+inline bool &Done() { static thread_local bool done=false; return done; }
+struct Frame
+{
+  UWorld &World; const UFluidSurfaceMap &Map; Json Data; bool Attempted{}; const char *Refusal{};
+  Frame(UWorld &w,const UFluidSurfaceMap &m,const char *backend,const UCamera &camera,uint64_t probe)
+      :World(w),Map(m),Data{{"schema","west-wet-production-packet.v1"},{"status","OBSERVATION_ONLY_NOT_ACCEPTANCE"},
+       {"pid",ProcessId()},{"world",w.GetWorldName()},{"world_epoch",w.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()},
+       {"frame_epoch",w.GetStreamingFrameEpoch()},{"probe_id",probe},{"fluid_provider",backend},
+       {"raw_camera",Vec(camera.GetRenderPosition())},{"cpu_view",Mat(camera.GetViewMatrix())},{"cpu_projection",Mat(camera.GetProjection())},{"pixel",{640,360}},
+       {"fixed_target_cell",{18,-44,52}},{"dry_overlap_consumer_available",false},
+       {"limitation","current shader has no dry-overlap consumer variable; old4.429 is historical, not a current expected result"}}
+  {
+    const auto lens=camera.GetPerspectiveLens();
+    Data["camera_source_inputs"]={{"eye",Vec(camera.GetPosition())},{"render_position",Vec(camera.GetRenderPosition())},
+        {"yaw",camera.GetYaw()},{"pitch",camera.GetPitch()},{"front",Vec(camera.GetFront())},{"world_up",Vec(camera.GetWorldUp())},
+        {"up",Vec(camera.GetUp())},{"right",Vec(camera.GetRight())},{"fov_degrees",lens.VerticalFovDegrees},
+        {"aspect_ratio",lens.AspectRatio},{"near_plane",lens.NearPlane},{"far_plane",lens.FarPlane},
+        {"first_person",camera.GetPerspective()==CameraPerspective::FirstPerson},{"isometric",camera.IsIsometricProjection()}};
+    const auto string=[](GLenum name)
+    { const auto *p=glGetString(name); return p?reinterpret_cast<const char *>(p):""; };
+    Data["gl_profile"]={{"version",string(GL_VERSION)},{"vendor",string(GL_VENDOR)},
+        {"renderer",string(GL_RENDERER)},{"glsl",string(GL_SHADING_LANGUAGE_VERSION)},
+        {"diagnostic_compilation","unchanged_greedy_expressions_plus_macro_only_SSBO_GLSL430"}};
+  }
+};
+inline std::unique_ptr<Frame> Begin(UWorld &w,const UFluidSurfaceMap *m,const char *backend,
+                                  const UCamera &camera,uint64_t probe,bool flat) noexcept
+{
+  if (!Enabled()||Done()||!m||!flat||!probe) return {};
+  try
+  {
+    if (w.GetWorldName()!=std::getenv("CUBA_WEST_WET_PACKET_WORLD")||std::strcmp(backend,"cpu_fluid_surface")!=0) return {};
+    // The launcher must supply a fresh output name; never replace old evidence.
+    if (std::ifstream(OutputPath(),std::ios::binary).good()) return {};
+    const auto eye=camera.GetRenderPosition();
+    GLint vp[4]{}; glGetIntegerv(GL_VIEWPORT,vp);
+    if (vp[0]||vp[1]||vp[2]!=1280||vp[3]!=720||glm::length(eye-glm::vec3(22.f,-41.88f,51.f))>.025f) return {};
+    if (!Probe::Ready(*m,w.GetMeshService().GetCache())) return {};
+    const auto &chunks=w.GetBlockWorld().GetChunkManager();
+    if (!chunks.GetChunk({1,-3,3})||!chunks.GetChunk({1,-2,3})) return {};
+    return std::make_unique<Frame>(w,*m,backend,camera,probe);
+  }
+  catch (...) { std::fprintf(stderr,"[WestWetPacket] frame allocation/refusal\n"); return {}; }
+}
+struct Scope
+{
+  Frame *Previous{}; Frame *Current{};
+  explicit Scope(Frame *f):Previous(Active),Current(f) { Active=f; }
+  ~Scope() { Active=Previous; }
+  void AfterOpaque() noexcept { try { if (Current&&Current->Attempted) Current->Data["after_all_opaque"]=Pixel(); } catch (...) {} }
+  void Finish() noexcept
+  {
+    if (!Current||!Current->Attempted||Done()) return;
+    Done()=true;
+    try
+    {
+      auto &d=Current->Data;
+      d["after_transparency"]=Pixel(); d["sections_after"]=Sections(Current->World);
+      d["producer_after"]=Probe::Producer(Current->Map,Current->World.GetMeshService().GetCache());
+      d["section_stamps_unchanged"]=d["sections_before"]==d["sections_after"];
+      d["producer_unchanged"]=d["producer_before"]==d["producer_after"];
+      d["strict_world_projection_gate_pixels"]=.01; d["strict_depth_gate"]=1e-6; d["strict_rgb_gate"]=2;
+      d["acceptance"]= "UNTESTED_RAW_PACKET_ONLY";
+      if (Current->Refusal) d["refusal"]=Current->Refusal;
+      std::ofstream out(OutputPath(),std::ios::binary|std::ios::trunc); out<<d.dump(2)<<'\n';
+      if (!out) std::fprintf(stderr,"[WestWetPacket] output write failed\n");
+    }
+    catch (...) { std::fprintf(stderr,"[WestWetPacket] serialization/refusal\n"); }
+  }
+};
+
+// One fixed 512-byte SSBO, no retained GPU owner or additional draw.
+struct Draw
+{
+  Frame *F{}; GLuint Program{},Buffer{}; GLint PreviousGeneric{},PreviousIndexed{};
+  GLint64 PreviousStart{},PreviousSize{};
+  GLint Arm{-1},PixelLoc{-1},PrimitiveLoc{-1},VerticesLoc{-1};
+  GLint OldArm{},OldPixel[2]{},OldPrimitive{},OldVertices[3]{};
+  bool Armed{},Finished{};
+  Draw(uint32_t block,glm::ivec3 coord,bool transparent,GLuint program,GLuint vbo,GLuint ebo,
+       size_t vertexBase,size_t elementBase,GLsizei count,const char *store) noexcept
+  {
+    if (!Active||Active->Attempted||transparent||block!=560||coord!=glm::ivec3(1,-3,3)) return;
+    F=Active; F->Attempted=true; Program=program;
+    try
+    {
+      auto &d=F->Data;
+      d["sections_before"]=Sections(F->World);
+      d["producer_before"]=Probe::Producer(F->Map,F->World.GetMeshService().GetCache());
+      d["medium"]={{"origin",{18,-48,51}},{"extent",{5,32,2}},{"cells",Medium(F->World)},
+          {"revision_kind","section_content_revision_includes_fluid_mutation"},{"gpu_volume_created",false}};
+      d["draw"]={{"block",block},{"chunk",Vec(coord)},{"program",program},{"vbo",vbo},{"ebo",ebo},
+          {"vertex_base",vertexBase},{"element_base",elementBase},{"actual_index_count",count},{"store",store},
+          {"vertex_stride",sizeof(GreedyMeshVertex)},{"gl_state",State()},{"uniforms",Uniforms(program)}};
+      d["before_draw"]=Pixel();
+      d["bound_textures"]=Json::array();
+      for (const auto *sampler : {"texture0","uFluidSurfaceYMap","uFluidIndexMap","uFluidBottomBlockMap"})
+        d["bound_textures"].push_back(BoundTexture(program,sampler));
+      GLint current{}; glGetIntegerv(GL_CURRENT_PROGRAM,&current);
+      if (static_cast<GLuint>(current)!=program||std::strcmp(store,"cpu_staging")!=0||count<3)
+      { d["refusal"]="not_actual_current_cpu_staging_direct_program"; return; }
+      Arm=glGetUniformLocation(program,"uWestPacketArm"); PixelLoc=glGetUniformLocation(program,"uWestPacketPixel");
+      PrimitiveLoc=glGetUniformLocation(program,"uWestPacketPrimitive"); VerticesLoc=glGetUniformLocation(program,"uWestPacketVertices");
+      if (Arm<0||PixelLoc<0||PrimitiveLoc<0||VerticesLoc<0) { d["refusal"]="opt_in_shader_interface_missing"; return; }
+      // Read only the preregistered <=96-index prefix, then only its <=96 actual vertices.
+      // It is a diagnostic source-family bound, never a production mesh capacity.
+      std::array<uint32_t,96> indices{}; std::array<GreedyMeshVertex,96> vertices{};
+      const auto readCount=static_cast<size_t>(std::min<GLsizei>(count,96));
+      GLint priorCopy{}; glGetIntegerv(GL_COPY_READ_BUFFER_BINDING,&priorCopy);
+      struct CopyRestore { GLint Id; ~CopyRestore(){glBindBuffer(GL_COPY_READ_BUFFER,static_cast<GLuint>(Id));} } copy{priorCopy};
+      glBindBuffer(GL_COPY_READ_BUFFER,ebo); GLint64 eboBytes{}; glGetBufferParameteri64v(GL_COPY_READ_BUFFER,GL_BUFFER_SIZE,&eboBytes);
+      if (elementBase>static_cast<size_t>(eboBytes)||readCount*sizeof(uint32_t)>static_cast<size_t>(eboBytes)-elementBase)
+      { d["refusal"]="actual_element_backing_short"; return; }
+      glGetBufferSubData(GL_COPY_READ_BUFFER,static_cast<GLintptr>(elementBase),static_cast<GLsizeiptr>(readCount*sizeof(uint32_t)),indices.data());
+      const auto maxIndex=*std::max_element(indices.begin(),indices.begin()+readCount);
+      if (maxIndex>=vertices.size()) { d["refusal"]="source_prefix_vertex_bound_exceeded"; return; }
+      glBindBuffer(GL_COPY_READ_BUFFER,vbo); GLint64 vboBytes{}; glGetBufferParameteri64v(GL_COPY_READ_BUFFER,GL_BUFFER_SIZE,&vboBytes);
+      const size_t bytes=(static_cast<size_t>(maxIndex)+1)*sizeof(GreedyMeshVertex);
+      if (vertexBase>static_cast<size_t>(vboBytes)||bytes>static_cast<size_t>(vboBytes)-vertexBase)
+      { d["refusal"]="actual_vertex_backing_short"; return; }
+      glGetBufferSubData(GL_COPY_READ_BUFFER,static_cast<GLintptr>(vertexBase),static_cast<GLsizeiptr>(bytes),vertices.data());
+      const glm::vec3 target[3]={{15.5f,-43.5f,47.5f},{15.5f,-43.5f,57.5f},{31.5f,-43.5f,57.5f}};
+      int primitive=-1; GLint selected[3]{};
+      for (size_t i=0;i+2<readCount;i+=3)
+      {
+        bool match=true;
+        for (int j=0;j<3;++j)
+        { const auto &v=vertices[indices[i+j]]; match=match&&glm::vec3(v.px,v.py,v.pz)==target[j]; }
+        if (match) { primitive=static_cast<int>(i/3); for (int j=0;j<3;++j) selected[j]=static_cast<GLint>(indices[i+j]); break; }
+      }
+      d["draw"]["read_index_prefix_count"]=readCount; d["draw"]["element_buffer_bytes"]=eboBytes; d["draw"]["vertex_buffer_bytes"]=vboBytes;
+      if (primitive<0) { d["refusal"]="pinned_source_triangle_not_in_actual_prefix_no_retune"; return; }
+      d["draw"]["primitive"]=primitive; d["draw"]["selected_indices"]={selected[0],selected[1],selected[2]};
+      d["draw"]["actual_vertices"]=Json::array();
+      for (int j=0;j<3;++j)
+      {
+        const auto &v=vertices[static_cast<size_t>(selected[j])];
+        d["draw"]["actual_vertices"].push_back({{"position",{v.px,v.py,v.pz}},{"face",v.faceIndex},
+            {"uv",{v.u,v.v}},{"sky",v.skyLight},{"block",v.blockLight},{"wetness",v.wetness},{"preview",v.lightPreview}});
+      }
+      glGetUniformiv(program,Arm,&OldArm); glGetUniformiv(program,PixelLoc,OldPixel);
+      glGetUniformiv(program,PrimitiveLoc,&OldPrimitive); glGetUniformiv(program,VerticesLoc,OldVertices);
+      glGetIntegerv(GL_SHADER_STORAGE_BUFFER_BINDING,&PreviousGeneric);
+      glGetIntegeri_v(GL_SHADER_STORAGE_BUFFER_BINDING,0,&PreviousIndexed);
+      glGetInteger64i_v(GL_SHADER_STORAGE_BUFFER_START,0,&PreviousStart); glGetInteger64i_v(GL_SHADER_STORAGE_BUFFER_SIZE,0,&PreviousSize);
+      std::array<uint32_t,128> zero{};
+      glGenBuffers(1,&Buffer); if (!Buffer) { d["refusal"]="observer_buffer_allocation_refused"; return; }
+      glBindBuffer(GL_SHADER_STORAGE_BUFFER,Buffer); glBufferData(GL_SHADER_STORAGE_BUFFER,sizeof(zero),zero.data(),GL_STREAM_READ);
+      GLint64 bufferBytes{}; glGetBufferParameteri64v(GL_SHADER_STORAGE_BUFFER,GL_BUFFER_SIZE,&bufferBytes);
+      if (bufferBytes!=sizeof(zero)) { d["refusal"]="observer_buffer_storage_refused"; Restore(); return; }
+      glBindBufferBase(GL_SHADER_STORAGE_BUFFER,0,Buffer);
+      glUniform2i(PixelLoc,640,360); glUniform1i(PrimitiveLoc,primitive); glUniform3iv(VerticesLoc,1,selected); glUniform1i(Arm,1);
+      Armed=true;
+    }
+    catch (...) { if (F) F->Refusal="observer_setup_exception"; Restore(); }
+  }
+  void Restore() noexcept
+  {
+    if (!Buffer) return;
+    if (Armed)
+    {
+      GLint current{}; glGetIntegerv(GL_CURRENT_PROGRAM,&current); glUseProgram(Program);
+      glUniform1i(Arm,OldArm); glUniform2iv(PixelLoc,1,OldPixel); glUniform1i(PrimitiveLoc,OldPrimitive); glUniform3iv(VerticesLoc,1,OldVertices);
+      glUseProgram(static_cast<GLuint>(current)); Armed=false;
+    }
+    if (PreviousIndexed&&PreviousSize>0) glBindBufferRange(GL_SHADER_STORAGE_BUFFER,0,static_cast<GLuint>(PreviousIndexed),PreviousStart,PreviousSize);
+    else glBindBufferBase(GL_SHADER_STORAGE_BUFFER,0,static_cast<GLuint>(PreviousIndexed));
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER,static_cast<GLuint>(PreviousGeneric)); glDeleteBuffers(1,&Buffer); Buffer=0;
+  }
+  void Finish() noexcept
+  {
+    if (!F||Finished) return; Finished=true;
+    try
+    {
+      if (Armed)
+      {
+        std::array<uint32_t,128> words{};
+        glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT|GL_BUFFER_UPDATE_BARRIER_BIT);
+        glBindBuffer(GL_SHADER_STORAGE_BUFFER,Buffer); glGetBufferSubData(GL_SHADER_STORAGE_BUFFER,0,sizeof(words),words.data());
+        F->Data["raw_words"]=words;
+        Json payload={{"fragment_invocations",words[0]},{"tag",words[1]},{"primitive",words[2]},
+          {"frag_coord",{Float(words[3]),Float(words[4]),Float(words[5]),Float(words[6])}},
+          {"world_varying",{Float(words[7]),Float(words[8]),Float(words[9])}},
+          {"full_length",Float(words[10])},{"pre_ramp_distance",Float(words[11])},
+          {"min_blend",Float(words[12])},{"raw_water_ramp",Float(words[13])},
+          {"effective_water_factor",Float(words[14])},{"real_sky_fog",Float(words[15])},
+          {"fluid_index",words[16]},{"surface_y",Float(words[17])},{"bottom_y",Float(words[18])},
+          {"camera_submerged",Float(words[19])},{"entered_water_branch",words[20]!=0},
+          {"dry_overlap_consumer_available",false},{"dry_overlap",nullptr},
+          {"water_tint",{Float(words[36]),Float(words[37]),Float(words[38])}},{"frag_underwater",words[39]!=0},
+          {"block_index_y",static_cast<int32_t>(words[64])},{"surface_block_y",static_cast<int32_t>(words[65])},
+          {"bottom_block_y",static_cast<int32_t>(words[66])},{"in_fluid_span",words[67]!=0},
+          {"under_local_surface",words[68]!=0},{"interpolated_uv",{Float(words[69]),Float(words[70])}},{"face_index",words[71]}};
+        for (const auto pair : {std::pair<const char *,int>{"pre_water_rgba",24},{"post_water_rgba",28},{"final_fragment_rgba",32}})
+          payload[pair.first]={Float(words[pair.second]),Float(words[pair.second+1]),Float(words[pair.second+2]),Float(words[pair.second+3])};
+        payload["vertex_shader"]=Json::array();
+        for (int i=0;i<3;++i)
+        {
+          const int b=40+8*i;
+          payload["vertex_shader"].push_back({{"written",words[b]!=0},{"clip",{Float(words[b+1]),Float(words[b+2]),Float(words[b+3]),Float(words[b+4])}},
+              {"position",{Float(words[b+5]),Float(words[b+6]),Float(words[b+7])}}});
+        }
+        F->Data["fragment"]=payload;
+      }
+      Restore();
+      F->Data["after_draw"]=Pixel();
+    }
+    catch (...) { Restore(); std::fprintf(stderr,"[WestWetPacket] readback/refusal\n"); }
+  }
+  ~Draw() { Finish(); Restore(); }
+  Draw(const Draw&)=delete;
+  Draw& operator=(const Draw&)=delete;
+};
+#else
+// This bounded packet is a desktop-only opt-in. Other backends keep their
+// ordinary shader/runtime path and compile only these no-op borrow scopes.
+struct Frame {};
+inline constexpr bool Enabled() noexcept { return false; }
+inline std::unique_ptr<Frame> Begin(UWorld &,const UFluidSurfaceMap *,const char *,
+    const UCamera &,uint64_t,bool) noexcept { return {}; }
+struct Scope
+{
+  explicit Scope(Frame *) noexcept {}
+  void AfterOpaque() noexcept {}
+  void Finish() noexcept {}
+};
+struct Draw
+{
+  template<class... Args> explicit Draw(Args&&...) noexcept {}
+  void Finish() noexcept {}
+};
+#endif
+} // namespace cutum::west_wet_packet
