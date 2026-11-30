@@ -2202,3 +2202,18 @@ S4.02 E11/C06/E12 remains OPEN at W81. Next distinct original world consumer `S5
 Реальный GLES3.1 Cross сначала дал4/3/1 вместо фиксированного1/1/0. Первый FAIL/старый шейдер/exe сохранены. Исправлена только устаревшая GLES settled-light формула по desktop source. S5_05_GLES_CROSS_MATERIAL_ACCEPTANCE_2026_11_30.json:24GLES и24desktop normal rows PASS, исходные RGB/alpha/one-D24-quantum пороги сохранены,0/.5/1 depth bridge и depth-only32mismatch/точный restore PASS; desktop/GLES visibility768каждый PASS. Канонический Release294a39eeb PASS,334прежних квитанции и оригинальные миры/config/resources неизменны; новых native запусков0.
 
 S4.02 provider/whole-runtime, родители S5.04/S5.05, исходные S5.06/07 и весь S0–S6 остаются OPEN по своим критериям.30/42 и финальная сверка без изменений. Backend следующий шаг — конечное сопоставление исходных MDI/CPUconstruction-direct/GLES путей по имеющимся actual receipts; новый запуск только для конкретного непокрытого требования. Новая матрица assets/clips и общий повторный аудит не добавлены.
+
+
+## 2026-11-30 — S5.05 complete; selected modern causal R1 retained
+
+S5.05 is COMPLETE: actual MDI, CPU construction/direct and GLES source bindings and independent normal framebuffer agree, with negative controls. See `S5_05_THREE_BACKEND_ACCEPTANCE_2026_11_30.json`. Current package count is **31/42**; final stage reconciliation remains OPEN.
+
+R1 used one isolated original prepared world/config/route and the unchanged 1280x720 inspection. Process exit0,30/30 captures,0 relocations,0 rider assignments; legacy aggregate and wrapper1 remain FAIL. Held complete target calculation stayed nonauthoritative until actual Pending frame22792. Fresh ordinary job1825 after release watermark1824 recorded both domains on the same incarnation11952 and yielded Computed packed15/frame22794. Seven actual-copy causal negatives reject correctly and pristine/restored reference bytes match.
+
+The first optical FAIL found a Python camera construction error; af2e41545 now reproduces source float32 Position+Front and GLM lookAt exactly, with9 CPU tests and unchanged thresholds. Replaying that same sealed capture remains FAIL: each phase has12 potential pixels and0 full source-triangle guard coverage. Depth/floor/RGB/mip acceptance was not reached. Historical missing optical observations, first FAIL and corrected FAIL stay immutable. S5.04 remains OPEN; source/causal evidence is not material acceptance.
+
+The bounded source disposition resolves54 named pairs through37 Git groups and5 independently verified raw mixed-EOL joins.52 compiled byte joins are reproduced;2 old raw pins remain unavailable and retain Git-scoped limits. No global audit or matrix rerun.
+
+Next source-only claim: `S5_04_MODERN_PENDING_SOURCE_GATED_CAPTURE_SLICE_2026_11_30.json`. Validate the unchanged source eligibility predicate before phase capture/release inside the existing visit; no blind native repetition or changed guard, viewport, asset, route or fallback policy. S5.06 retains its prerequisite that consumers close first. S4.02 W81/E11/C06/E12, S5.06/07, full original S6/native/scenario/backend/performance/memory, requested2k/actual1924x1055 and ecology discrepancy remain OPEN.
+
+Original worlds/config/resources are exact; only owned QA clone is archived with identical fingerprint after terminal and lease removal. Current canonical Release is af2e415454641d11a6eca6aea91a728f27ddeb6f; native R1 keeps its actual33fd source/executable. See `S5_04_MODERN_PENDING_CAUSAL_R1_CHECKPOINT_2026_11_30.json`.

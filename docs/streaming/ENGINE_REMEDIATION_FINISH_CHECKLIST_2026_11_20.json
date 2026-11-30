@@ -4,7 +4,7 @@
   "checkpoint": "de907fce1",
   "current_package": "S4.02",
   "execution_contract": "ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
-  "completed_packages": "S0.01..S0.05, S1.01..S1.05, S2.01..S2.06, S3.01..S3.06, S4.01, S4.03..S4.06, S5.01..S5.03; 30/42 packages complete; stage-wide final reconciliation still required",
+  "completed_packages": "S0.01..S0.05, S1.01..S1.05, S2.01..S2.06, S3.01..S3.06, S4.01, S4.03..S4.06, S5.01..S5.03, S5.05;31/42 packages complete; stage-wide final reconciliation still required",
   "execution_rules": [
     "Соблюдать порядок зависимых подшагов. Независимые подшаги выполнять параллельно в отдельных worktree с зафиксированной исходной ревизией, отдельными тестовыми данными и артефактами. После интеграции выполнить затронутые Release-проверки.",
     "Перед кодом записать в карточку пакета: недостающее требование, конкретный production путь, гипотезу, неизменные входы, критерий PASS/FAIL, ожидаемые файлы результата и timeout.",
@@ -249,7 +249,13 @@
         "Проверить реальные MDI, CPU construction/draw и GLES fallback.",
         "Сопоставить draw/binding с независимым framebuffer; отсутствие backend не маскировать stub."
       ],
-      "done": "Требуемые backend пути дают согласованный результат либо остаются явной зависимостью."
+      "done": "Требуемые backend пути дают согласованный результат либо остаются явной зависимостью.",
+      "status": "COMPLETE",
+      "acceptance_checkpoint": {
+        "path": "docs/streaming/S5_05_THREE_BACKEND_ACCEPTANCE_2026_11_30.json",
+        "size_bytes": 12476,
+        "sha256": "ee9cd3a3720dccb435a9c56542ef257a90f36bff53d427b4bea8760f625892b7"
+      }
     },
     {
       "package": "S5.06",
@@ -1660,8 +1666,8 @@
       "done": "Полный исходный объём доказан; обязательных FAIL/UNTESTED нет. Иначе цель остаётся незавершённой с точным списком зависимостей."
     }
   ],
-  "progress_checkpoint": "S4.06 COMPLETE after scoped Release CPU and native save/relocation acceptance.30/42 work packages complete. S4.02 remains current; S5.04..07/S6 and all final stage/matrix gates remain OPEN.",
-  "next_action": "S4.02 E11/C06/E12 remains OPEN at the existing W81 provider/whole-runtime boundary; accepted source/lifetime/W83 bounds retained without directory/OS-object enumeration, assumed file locks or invented caps. S5.04 original five families are reconciled in S5_04_ORIGINAL_ROW_RECONCILIATION_2026_11_30.json using20leaves/118validscopepointers/53selectedproductioninputs, preserving oldsource/EXElimits and named changed-source gaps. Next finite action S5_04_MODERN_PENDING_CAUSAL_RECOVERY_SLICE_2026_11_30.json: source/opticalpreflight and one controlled target-field Pending→release→freshrealcompute/install/certificate→Computed material/D24/RGBA check on the existing route; original9historicalFAIL and prior184CURRENT_ONLYdraws remain. Do not repeat blind launches or change fallback policy from unobserved oldpixels. S5.05 scoped actualGLES3.1 normalCross proof24/24 nowmatchesdesktop24; old.02/lightstrength1 formula corrected tocanonicaldesktop equation, firstFAIL/oldshader retained, D24transport/wrongdepthcontrol and desktop/GLES768visibility regressionsPASS. S5_05_GLES_CROSS_MATERIAL_ACCEPTANCE_2026_11_30.json keeps parentOPEN; next boundedthree-row MDI/CPUconstruction-direct/GLES source-binding-framebuffer disposition usesexistingactualreceipts first and runs only a precise missingoriginalclaim. S5.06/07, fullS0-S6/native/scenario/RGB/wet/transparency/performance/memory, historicalpending and requested2k/actual1924x1055 remain;30/42 andfinalreconciliationOPEN. Matchedfrontierbaseline/approvedprelaunchlimits remain an independent existing prerequisite. Refresh fullmatrix once at final sourcefreeze; no newasset/clipmatrix or globalreaudit.",
+  "progress_checkpoint": "S5.05 COMPLETE after actual three-backend binding/material/framebuffer and negative-control acceptance.31/42 full packages complete. S4.02 remains current; S5.04 causal R1 PASS but source-ineligible optical pair FAIL retained; S5.04/06/07/S6 and final stage/matrix gates remain OPEN.",
+  "next_action": "S4.02 remains current at the existing W81 provider/whole-runtime E11/C06/E12 boundary; retain accepted source/lifetime/W83 scopes without new directory/OS-object enumeration or invented caps. S5.05 COMPLETE by S5_05_THREE_BACKEND_ACCEPTANCE_2026_11_30.json: actual MDI, CPU construction/direct and GLES binding plus independent normal framebuffer and negative controls.31/42 complete. S5.04 R1 real causal recovery PASS: same incarnation11952, Pending frame22792, release watermark1824, fresh ordinary job1825/frame22794, both recorded domains3 and ready packed15;7 actual-copy negatives and byte-exact restore PASS. Original opticalFAIL and corrected-camera source-ineligibleFAIL remain; both source poses have12potential pixels and zero full .125px guard coverage. No measured RGB/D24/mip acceptance, no fallback-policy change or repeated native. Next finite source-only action S5_04_MODERN_PENDING_SOURCE_GATED_CAPTURE_SLICE_2026_11_30.json: match the unchanged independent selector from raw pose/camera, then gate phase capture inside the same original visit before any payload/release; no new native until its exact predicate/CPU proof/prereg.54named source pairs/37variants and5mixed-EOL joins dispositioned in S5_04_SELECTED_SOURCE_DISPOSITION_2026_11_30.json, with2old raw pins explicitly unavailable. S5.04, S5.06/07, S4.02, full original S6/native/startup/motion/outer-ring/cave/wet/transparency/backend/performance/memory, historical nine missing optical data, requested2k/actual1924x1055 and ecology discrepancy remain OPEN. Final full matrix refresh once on final frozen source; no new global audit or model/pose matrix.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -1677,16 +1683,17 @@
   },
   "prior_progress_checkpoint": "S4.01 COMPLETE: actual section proof ownership, derived scheduling/completion, retained GPU versus current CPU/GPU/Flat publication and AIR/Cross retirement. Current Release Full20/20, Flat1/1, policy2/2 PASS. Parent S4 and full S0..S6 remain OPEN.",
   "work_package_progress": {
-    "completed": 30,
+    "completed": 31,
     "total": 42,
     "final_stage_reconciliation": "OPEN",
     "full_S0_S6_complete": false
   },
   "latest_package_acceptance": {
-    "package": "S4.06",
+    "package": "S5.05",
     "record": {
-      "path": "S4_06_SAVE_RELOCATION_ACCEPTANCE_2026_11_30.json",
-      "sha256": "ec5ae2ea7869d1020375b63bdec147ebb3a9e72f452a5bf85eafb6541f26930d"
+      "path": "docs/streaming/S5_05_THREE_BACKEND_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 12476,
+      "sha256": "ee9cd3a3720dccb435a9c56542ef257a90f36bff53d427b4bea8760f625892b7"
     }
   },
   "current_native_gate": {
@@ -3177,6 +3184,62 @@
     "full_S5_04": "OPEN",
     "full_S5_05": "OPEN",
     "completed_work_packages": 30,
+    "total_work_packages": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  },
+  "modern_pending_causal_backend_progress_2026_11_30": {
+    "status": "S5_05_COMPLETE_MODERN_CAUSAL_PASS_OPTICAL_INELIGIBLE_PARENT_OPEN",
+    "backend_acceptance": {
+      "path": "docs/streaming/S5_05_THREE_BACKEND_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 12476,
+      "sha256": "ee9cd3a3720dccb435a9c56542ef257a90f36bff53d427b4bea8760f625892b7"
+    },
+    "causal_R1_checkpoint": {
+      "path": "docs/streaming/S5_04_MODERN_PENDING_CAUSAL_R1_CHECKPOINT_2026_11_30.json",
+      "size_bytes": 10308,
+      "sha256": "90cb5b08de04a093e5d20e38737d6145c170324d86b22fdf9174f299194745ce"
+    },
+    "selected_source_disposition": {
+      "path": "docs/streaming/S5_04_SELECTED_SOURCE_DISPOSITION_2026_11_30.json",
+      "size_bytes": 8182,
+      "sha256": "67e8f15245001929d0507b96268010e6ef8ccc1576a2bab2cbc176d002fcefb2"
+    },
+    "next_source_only_slice": {
+      "path": "docs/streaming/S5_04_MODERN_PENDING_SOURCE_GATED_CAPTURE_SLICE_2026_11_30.json",
+      "size_bytes": 3674,
+      "sha256": "68e19c31a63d73069a7c2f4489d2a009f4cb2dff8cd36e6a841a440b95369d50"
+    },
+    "current_release_status": "PASS",
+    "current_release_source_commit": "af2e415454641d11a6eca6aea91a728f27ddeb6f",
+    "current_release_source_sha256": "9056c9b24a3bedf82810ffd4871a9d0f32740703d26373d170ae20dcf52697ef",
+    "current_release_exe_sha256": "84da9f22e7d29ae429671b7e022e3db5b4d39e66c4868e1baab28c072c9e7c1f",
+    "native_R1_actual_source_commit": "33fdad63010c751eeb8cfbe554d04b0377281d56",
+    "new_native_runs": 1,
+    "native_process_exit": 0,
+    "legacy_wrapper_exit": 1,
+    "legacy_metrics_pass": false,
+    "native_route_inspections": 30,
+    "native_relocations_after_start": 0,
+    "native_rider_assignments_after_start": 0,
+    "causal_actual_copy_negatives": 7,
+    "causal_pristine_restored_byte_exact": true,
+    "optical_R1": "FAIL_UNCHANGED_GUARD_NO_ELIGIBLE_SOURCE_PIXEL",
+    "first_camera_verifier_FAIL_retained": true,
+    "source_camera_correction_focused_tests": 9,
+    "current_material_transfer_driver": "PASS_AFTER_TEST_D24S8_CORRECTION_FIRST_FAIL_RETAINED",
+    "original_worlds_config_assets_exact": true,
+    "owned_QA_world_archived_exactly": true,
+    "protected_prior_refs": 383,
+    "source_review_changed_pairs": 54,
+    "source_review_git_groups": 37,
+    "source_review_old_raw_joins": 52,
+    "source_review_mixed_EOL_joins": 5,
+    "source_review_old_raw_pins_unavailable": 2,
+    "full_S4_02": "OPEN",
+    "full_S5_04": "OPEN",
+    "full_S5_05": "COMPLETE",
+    "completed_work_packages": 31,
     "total_work_packages": 42,
     "final_stage_reconciliation": "OPEN",
     "full_S0_S6_complete": false
