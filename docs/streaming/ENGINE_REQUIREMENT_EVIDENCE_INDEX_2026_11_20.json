@@ -5045,13 +5045,21 @@
       "sha256": "6a201d0fda8d90d72718735620ae9101cbb1806b950bfc109cb653412b70bc3c",
       "scope": "Natural rat raw glTF pose/own physical bodycell/easing/queue/GPU streams/17palette/fulltexture/D24/RGB and10negative/restore controls; same-capture f32 source-only correction retained.",
       "remaining": "Original UI/static/rigid/backend/scenario/performance/memory gates stay OPEN;30/42 unchanged."
+    },
+    {
+      "id": "S5.04.UI_STATIC_POLICY_AND_PREVIEW_ISOLATION_R1",
+      "status": "PASS_ORIGINAL_SEPARATE_POLICY_WITH_SCOPED_GL_PARENT_OPEN",
+      "certificate": "S5_04_UI_STATIC_POLICY_ACCEPTANCE_2026_11_30.json",
+      "sha256": "9c7180ca1d1bfb888e83884d45b7d5efb802dd26168e9203c48419dd4dfb3a47",
+      "scope": "Five named presentation-policy callers, reused scopedGUI/effect proofs and actualdefault creaturepreview wholeRGBA independence afterlitworld0/1 with4negative/restore controls.",
+      "remaining": "Generic worldstatic/rigid, original backend/scenario/performance/memory gates remain OPEN;30/42 unchanged."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 E11/C06/E12 stays OPEN at existing W81 provider/whole-runtime boundary; accepted source/lifetime/W83 bounds preserved without renewed directory/OS-object enumeration, assumed locks or invented caps. S5.04 one natural skinned rat walk frame accepted only by S5_04_SKINNED_RAT_BODY_FIELD_ACCEPTANCE_2026_11_30.json:owncurrentbodycell0/11/easing,rawglTF sourcepose,actual480v720i GPUstreams/17UBOmatrices,full16384B atlas,3RGB/D24 probes and10copied controls/exactrestore. First sourcefloat32yaw FAIL retained; same capture passes after tools-only arithmetic correction, no new native/tolerance change; native043/currentd0e distinctprovenance recorded. Prior consumer cards unchanged. Next original gap S5_04_UI_STATIC_POLICY_SLICE_2026_11_30.json: concrete UI/static policy+existing GUI/effect proofs and bounded creature-preview framebuffer independence ifneeded; no repeated native scene or invented asset/clip combinatorial matrix. Original rigid-parts/S5.05 backend/S6scenario gates remain. All original S0-S6 scope,historical9pending,requested2k/actual1924x1055 preserved.30/42 unchanged, final reconciliation OPEN; refresh full matrix once at final frozen source.",
+  "next_action": "S4.02 E11/C06/E12 stays OPEN at existing W81 provider/whole-runtime boundary; accepted source/lifetime/W83 bounds retained without directory/OS-object enumeration, assumed locks or invented caps. S5.04 original separate UI/static policy recorded by S5_04_UI_STATIC_POLICY_ACCEPTANCE_2026_11_30.json:5namedcallers/12sourcepins,retainedGUI/studio/effect receipts and ordinaryratpreview actualGL isolation (world152RGBchanged,preview389foreground/all16384RGBAequal,Lit0/dedicatedprogram,4coherentcopiedcontrols/exactrestore). No new native scene and no blanket allUI/staticworld pixel claim. Next original distinct consumer S5_04_RIGID_WALKER_BODY_FIELD_SLICE_2026_11_30.json: existing installed spawnable rigid_voxels prototype, independently rawfacts/source10partpose/occlusion,ownbodyfield/easing and3torso RGB/D24 beforeone native; no backendoverride/newasset/forcedpose. Prior native/consumer proofs unchanged. Original S5.05/backend/S6scenario/performance/memory gates and fullS0-S6/historical9pending/requested2k versus actual1924x1055 remain;30/42 andfinalreconciliationOPEN. Refresh fullmatrix once at final frozen source, no invented per-asset/clip matrix.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -6426,6 +6434,42 @@
       "path": "build/desktop-msvc/s5-skinned-rat/runtime-preservation-r1-final.json",
       "size_bytes": 5266,
       "sha256": "9d86cec89ddec516ebfb6f2131425ed115c32f535910ea4a545a83fc8054ba71"
+    },
+    "package_progress": {
+      "completed": 30,
+      "total": 42,
+      "final_stage_reconciliation": "OPEN",
+      "full_S0_S6_complete": false
+    }
+  },
+  "ui_static_policy_r1_progress_2026_11_30": {
+    "status": "ORIGINAL_UI_STATIC_SEPARATE_POLICY_AND_DEFAULT_CREATURE_PREVIEW_ISOLATION_ACCEPTED_FULL_PLAN_OPEN",
+    "master_baseline_commit": "298a776ffb63f45c887a83ed4f799891ce5c12a1",
+    "acceptance": {
+      "path": "docs/streaming/S5_04_UI_STATIC_POLICY_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 18579,
+      "sha256": "9c7180ca1d1bfb888e83884d45b7d5efb802dd26168e9203c48419dd4dfb3a47"
+    },
+    "next_slice": {
+      "path": "docs/streaming/S5_04_RIGID_WALKER_BODY_FIELD_SLICE_2026_11_30.json",
+      "size_bytes": 7580,
+      "sha256": "ac14255d19b5e51cc049319ebf47c730938ec754ff9cea3c9c5133d06b02c7d5"
+    },
+    "source_commit": "592219a8df16cb48d95014fd2a0bf3d486c8bab8",
+    "classified_named_callers": 5,
+    "source_pins": 12,
+    "reused_artifact_refs": 7,
+    "GL_world_covered_pixels": 152,
+    "GL_world_changed_RGB_pixels": 152,
+    "preview_foreground_pixels": 389,
+    "preview_equal_RGBA_bytes": 16384,
+    "copied_negatives": 4,
+    "exact_reference_restore": true,
+    "native_runs": 0,
+    "preservation": {
+      "path": "build/desktop-msvc/s5-ui-static-policy/runtime-preservation-r1-final.json",
+      "size_bytes": 3330,
+      "sha256": "a5d56fdb202324b5d906772e203c602ffd248a5b9bf56260c4e10b6c488a5537"
     },
     "package_progress": {
       "completed": 30,

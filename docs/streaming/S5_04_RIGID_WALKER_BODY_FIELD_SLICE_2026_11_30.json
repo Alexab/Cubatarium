@@ -1,0 +1,147 @@
+{
+  "schema": "s5.04.rigid-walker-body-next-slice.v1",
+  "status": "SOURCE_POSE_MATERIAL_FEASIBILITY_PENDING_NATIVE_UNTESTED",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "previous_scoped_acceptance": {
+    "path": "docs/streaming/S5_04_UI_STATIC_POLICY_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 18579,
+    "sha256": "9c7180ca1d1bfb888e83884d45b7d5efb802dd26168e9203c48419dd4dfb3a47"
+  },
+  "authority": [
+    {
+      "path": "build/desktop-msvc/s5-ui-static-policy/baseline-masters-298a776ff/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+      "size_bytes": 182384,
+      "sha256": "5806b9eb9ccaa56834aa778f1d52353672a756b9d15672ee0900475fa3ba16f2"
+    },
+    {
+      "path": "docs/streaming/ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
+      "size_bytes": 52951,
+      "sha256": "f937fb6eca271689c63374240a917d0d072da4163d1773656f0c4292dac8dbb7"
+    }
+  ],
+  "consumer": "Distinct original world textured/rigid-parts body row, not bone-skeleton/skinned or emissive billboard. Candidate existing tracked/installed rigid_demo_walker, ordinary spawnable prototype with natural_spawnablefalse. No new asset or backend override; do not describe it as a naturally spawned mob.",
+  "existing_source": {
+    "assets": [
+      {
+        "source": {
+          "path": "models/creatures/rigid_demo_walker/creature.json",
+          "size_bytes": 1586,
+          "sha256": "bd1ecae572ada2aa5f9acfdf744ce4ae68d71f94326d1d9e1f10b2743e39951b"
+        },
+        "runtime": {
+          "path": "bin/models/creatures/rigid_demo_walker/creature.json",
+          "size_bytes": 1586,
+          "sha256": "bd1ecae572ada2aa5f9acfdf744ce4ae68d71f94326d1d9e1f10b2743e39951b"
+        }
+      },
+      {
+        "source": {
+          "path": "models/creatures/rigid_demo_walker/rigid_model.json",
+          "size_bytes": 2570,
+          "sha256": "2f6d3e7f780ac3d474b475c6e7c38fa008b55dcad660c0e230e4e3dc4b5dc2b8"
+        },
+        "runtime": {
+          "path": "bin/models/creatures/rigid_demo_walker/rigid_model.json",
+          "size_bytes": 2570,
+          "sha256": "2f6d3e7f780ac3d474b475c6e7c38fa008b55dcad660c0e230e4e3dc4b5dc2b8"
+        }
+      },
+      {
+        "source": {
+          "path": "models/creatures/rigid_demo_walker/textures/body.png",
+          "size_bytes": 196,
+          "sha256": "5aa5c06d4bb6884d031b6056b25e777d0dc7790806d5ebd23a67598280600d42"
+        },
+        "runtime": {
+          "path": "bin/models/creatures/rigid_demo_walker/textures/body.png",
+          "size_bytes": 196,
+          "sha256": "5aa5c06d4bb6884d031b6056b25e777d0dc7790806d5ebd23a67598280600d42"
+        }
+      },
+      {
+        "source": {
+          "path": "models/creatures/rigid_demo_walker/textures/ear.png",
+          "size_bytes": 112,
+          "sha256": "78346fe081e26bd828e15f7b32adca0cf5ffe3c0a78b07dfed08beabad15b33a"
+        },
+        "runtime": {
+          "path": "bin/models/creatures/rigid_demo_walker/textures/ear.png",
+          "size_bytes": 112,
+          "sha256": "78346fe081e26bd828e15f7b32adca0cf5ffe3c0a78b07dfed08beabad15b33a"
+        }
+      },
+      {
+        "source": {
+          "path": "models/creatures/rigid_demo_walker/textures/face.png",
+          "size_bytes": 152,
+          "sha256": "0720f6c90b8fc11cc150c84f14608c983072c4976c8506bb1f73baa89666be0f"
+        },
+        "runtime": {
+          "path": "bin/models/creatures/rigid_demo_walker/textures/face.png",
+          "size_bytes": 152,
+          "sha256": "0720f6c90b8fc11cc150c84f14608c983072c4976c8506bb1f73baa89666be0f"
+        }
+      },
+      {
+        "source": {
+          "path": "models/creatures/rigid_demo_walker/textures/leg.png",
+          "size_bytes": 123,
+          "sha256": "51942a6d7c30fff4a3a01dd2e66f8a4669bfbb7aa7394723049edefb4dae6734"
+        },
+        "runtime": {
+          "path": "bin/models/creatures/rigid_demo_walker/textures/leg.png",
+          "size_bytes": 123,
+          "sha256": "51942a6d7c30fff4a3a01dd2e66f8a4669bfbb7aa7394723049edefb4dae6734"
+        }
+      },
+      {
+        "source": {
+          "path": "models/creatures/rigid_demo_walker/textures/muzzle.png",
+          "size_bytes": 143,
+          "sha256": "8ade06cd151c2323b8da4f35155c4748d45cba1b7d068028918bf10758706057"
+        },
+        "runtime": {
+          "path": "bin/models/creatures/rigid_demo_walker/textures/muzzle.png",
+          "size_bytes": 143,
+          "sha256": "8ade06cd151c2323b8da4f35155c4748d45cba1b7d068028918bf10758706057"
+        }
+      },
+      {
+        "source": {
+          "path": "models/creatures/rigid_demo_walker/textures/tail.png",
+          "size_bytes": 113,
+          "sha256": "a9396b74bca0fd59853c03ee2baf6aa70b1d1c3a28cdcc8d55588797c82ff2c2"
+        },
+        "runtime": {
+          "path": "bin/models/creatures/rigid_demo_walker/textures/tail.png",
+          "size_bytes": 113,
+          "sha256": "a9396b74bca0fd59853c03ee2baf6aa70b1d1c3a28cdcc8d55588797c82ff2c2"
+        }
+      }
+    ],
+    "backend": "rigid_voxels",
+    "texture_layout": "rigid_crop",
+    "source_parts": 10,
+    "source_textures": [
+      "body",
+      "ear",
+      "face",
+      "leg",
+      "muzzle",
+      "tail"
+    ],
+    "mesh_variants": "8Box and2RigidHead,36indices each; shared immutable source positions/UV/index arrays.",
+    "body_material": "Real32x32 nearest normalized RGBA body texture retained, encodedsourceRGB*tint*creatureLit/fog. Three torso color probes, all10parts qualify geometry/depth occlusion; no invented six-texture RGB matrix.",
+    "ordinary_native_seam": "Existing subject=creature/ids=[rigid_demo_walker],emptyinteraction,pin_actor=false uses generic SpawnCreature and camera aim. Add separate opt-in rigid-material audit; keep sealed rat-only guard unchanged."
+  },
+  "finite_steps": [
+    "Pin exact source rigid_model geometry/offsets/sizes/limbs/pivots/texture selectors and source presenter configuration. Reconstruct part poses independently from actual raw locomotion facts,state/animphase/speed/onGround/lookAtWeight/bodyPitch/stance and original bounds/eyeoffset; observed part transforms or boundMVP cannot set expected pose.",
+    "Establish3source-only visible opaque torso probes at original .12margin/24separation using all10source parts as occluders and current ordinary camera/physics. Preserve infeasible outcome; no posed substitute, scale/geometry/material tuning.",
+    "Reuse independently authored room/torch cell proof for actual walker-own rounded bodycenter/solid+Y, current physical Ready certificate/gen-aware Before/Target/dt/easing and stamped uniforms; never substitute FPeye constants.",
+    "Add one bounded actualactor source→10queue/binder/36index issue join including meshkind/actualUV/texture/program/MVP/light/depth; capture actorprefix and completedactor D24/preGUIRGBA plus actual selected texture data without new provider requests/production caps.",
+    "After source feasibility/freeze: targeted Release driver/regressions, canonical provenance, one isolated existing-world ordinary walker native case and source-field-material-deptRGB/copy-negative/restore proof. Preserve first result and originals."
+  ],
+  "remaining": "Original backend/CPU-GPU/native/scenario/performance/memory requirements and full S4.02 remain OPEN. Evidence limits on additional prototypes/poses/textures are not invented full combinatorial matrices.30/42 unchanged; final full matrix refresh once source frozen.",
+  "full_S0_S6_complete": false
+}
