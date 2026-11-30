@@ -1,0 +1,40 @@
+{
+  "schema": "s4.02.packed-alternate-finish-slices.v1",
+  "date": "2026-11-30",
+  "status": "PLANNED_UNTESTED",
+  "original_requirement": "LIMIT-C1.Q03_Q05/E11 existing alternate producer/finish exception and terminal ownership",
+  "not_new_audit": true,
+  "prior_accepted_slice": {
+    "path": "S4_02_Q03_Q05_PACKED_ASYNC_RANGE_PASS_C_2026_11_30.json",
+    "sha256": "5a69f6c149b1efe1a943c17c2b4516b45cbee4bca5a8131394cfe6bf02dcfcb3"
+  },
+  "histogram": {
+    "source": "UGpuMeshPipeline::GpuSortSlotQuads / BuildRangesFromHistogram",
+    "enable": "CUBATARIUM_GPU_OPAQUE_SORT=1 in a dedicated process before first Finish; Q>=256",
+    "allocation_boundary": "After actual histogram dispatch and4104-byte read, before offsets/scatter/sorted copy; original final fence/PBO/staging remain.",
+    "minimum_fix": "Scoped histogram-prefix program/indexed and generic SSBO bindings; ordinary bad_alloc becomes AllocationDeferred with zero partial output, same ticket and caller quanta.",
+    "driver_fixture": "64 separated one-cell full-ID blocks produce384 faces and64 exact palette ranges. Three allocation prefixes at real histogram read; actual nonzero caller program and indexed SSBO ranges restored; no scatter/copy on refusal; same credits/input/old draw then one scatter/copy/publication. Compare face sets within nondeterministic bins.",
+    "source_only_upper": {
+      "nonair_bins": 1023,
+      "range_reallocation_peak_requested_bytes": 32830,
+      "retained_requested_bytes": 19687
+    }
+  },
+  "mutable_pbo": {
+    "minimum_fix": [
+      "Check actual transient unmap result; counter invalidity is terminal before emission, quad invalidity uses validated exact staging SSBO fallback.",
+      "Check direct GPU read error at its boundary before using counters/ScratchQuads; never turn a refused read into a certified empty mesh.",
+      "Missing final quad fence is terminal at copy; do not globally reject a null consumed fence on valid allocation-deferred retry."
+    ],
+    "driver_cases": [
+      "Positive0/8 persistent setup with actual mutable counters and quads map/unmap.",
+      "Counter mapnull and actualunmap+reportedGL_FALSE: terminal before emit.",
+      "Quad mapnull and actualunmap+reportedGL_FALSE: exact staging SSBO fallback succeeds.",
+      "Real invalid-offset direct read: reject stale scratch/no publication.",
+      "Twice-missing counter fences: ordered current direct-counter read succeeds; failed read rejects false empty result.",
+      "Missing final quad fence after normal async counter path and inline fallback: exact lease/staging retirement, no unsynchronized host read/publication."
+    ],
+    "invariants": "Old committed bytes preserved; all8 leases reused; terminal successor uses a new ticket with debt retained; allocation-defer reuses its same ticket. No persistent mapping is unmapped by individual cancellation."
+  },
+  "remaining": "Other packed/baked/GLES workers and shared/caller cardinalities plus E11/C06/E12 and original full S0-S6 native/visual/performance/memory matrix remain OPEN."
+}

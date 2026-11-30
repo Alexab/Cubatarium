@@ -1109,7 +1109,7 @@
     }
   },
   "async_range_execution_slice_2026_11_30": {
-    "status": "CHECK",
+    "status": "SCOPED_ACTUAL_BOTH_CACHE_PASSES_PASS_S4_02_OPEN",
     "original_requirement": "LIMIT-C1.Q03_Q05 allocation-refused returned packed GPU result and current successor ownership",
     "source_gap": "Actual two cache TryFinish call sites preserve pending members before dequeue but ordinary range bad_alloc currently escapes. Synchronous cleanup is accepted separately.",
     "planned_steps": [
@@ -1123,6 +1123,19 @@
       "retained_range_capacity_requested_bytes": 44247,
       "optional_histogram_separate": true
     },
-    "limits": "This is next-step preregistration, not acceptance. All original full physical/visual/backend/process requirements stay open."
-  }
+    "limits": "This is next-step preregistration, not acceptance. All original full physical/visual/backend/process requirements stay open.",
+    "acceptance_checkpoint": {
+      "path": "S4_02_Q03_Q05_PACKED_ASYNC_RANGE_PASS_C_2026_11_30.json",
+      "sha256": "5a69f6c149b1efe1a943c17c2b4516b45cbee4bca5a8131394cfe6bf02dcfcb3"
+    },
+    "actual_results": {
+      "pass_b_prefixes": 3,
+      "pass_c_prefixes": 3,
+      "same_owner_publications": 6,
+      "all_eight_leases_reused": true,
+      "previous_draw_and_both_credits_preserved": true,
+      "related_release_tests": "14/14 PASS"
+    }
+  },
+  "next_alternate_finish_slices_2026_11_30": "S4_02_PACKED_ALTERNATE_FINISH_SLICES_2026_11_30.json"
 }

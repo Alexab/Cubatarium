@@ -434,6 +434,10 @@
           "modern_items_partial_acceptance": {
             "path": "PARALLEL_SAVE_PACKED_ITEMS_RELEASE_CHECKPOINT_2026_11_30.json",
             "sha256": "90e27613560775712aadd8680d807e1085ae03846d6477333efea94b040fedfb"
+          },
+          "legacy_fp_right_native_partial_acceptance": {
+            "path": "S5_04_LEGACY_FP_FIELD_NATIVE_ACCEPTANCE_2026_11_30.json",
+            "sha256": "3b47d7f8cad73c1791c1e29bbb7c6a7d40fdea22f46b18ca6209498b459c5e14"
           }
         },
         {
@@ -689,6 +693,27 @@
     "modern_items_consumer_receipt": {
       "path": "S5_04_ITEM_FIELD_CONSUMER_2026_11_30.json",
       "sha256": "950b7df2fddc908adcc87b53c131c9a46f1acfc777f9edd43948d63a24e9c4c8"
+    }
+  },
+  "parallel_async_legacy_progress_2026_11_30": {
+    "scope": "SCOPED_GL_AND_NATIVE_LEGACY_RIGHT_PASS_FULL_PLAN_OPEN",
+    "async_both_cache_passes": {
+      "path": "S4_02_Q03_Q05_PACKED_ASYNC_RANGE_PASS_C_2026_11_30.json",
+      "sha256": "5a69f6c149b1efe1a943c17c2b4516b45cbee4bca5a8131394cfe6bf02dcfcb3"
+    },
+    "legacy_fp_material": {
+      "path": "S5_04_LEGACY_FP_FIELD_GL_ACCEPTANCE_2026_11_30.json",
+      "sha256": "7ca8dc46943c2bd7f9498a1701114a1fa7c3777e1e42f2d46a2405593c9cef30"
+    },
+    "work_package_progress": {
+      "completed": 30,
+      "total": 42,
+      "full_S0_S6_complete": false
+    },
+    "next_action": "Continue existing S4.02 Q03_Q05 alternate Finish slices: opt-in histogram allocation refusal with exact binding/ticket recovery, then mutable PBO/unmap/direct-read/final-fence terminal ownership. Ordinary asynchronous ranges are accepted on both actual cache passes. Preserve remaining packed/baked/GLES, worker/shared/C06/E12 composition and full original matrix. Independent S5.04 actual native legacy FP observer/normal RGB and modern Full GPU route are in verification; do not infer full consumer/package acceptance from standalone GL.",
+    "legacy_fp_actual_native": {
+      "path": "S5_04_LEGACY_FP_FIELD_NATIVE_ACCEPTANCE_2026_11_30.json",
+      "sha256": "3b47d7f8cad73c1791c1e29bbb7c6a7d40fdea22f46b18ca6209498b459c5e14"
     }
   }
 }
