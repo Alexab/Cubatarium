@@ -32,6 +32,22 @@ constexpr size_t kDrawRangeReserve = 32;
 using packed_kick_detail::kBlockWordCount;
 using packed_kick_detail::kLightWordCount;
 
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+bool ReadStorageBytesChecked(GLuint buffer, GLintptr offset, GLsizeiptr bytes,
+                             void *destination)
+{
+  GLint previous = 0;
+  glGetIntegerv(GL_SHADER_STORAGE_BUFFER_BINDING, &previous);
+  if (glGetError() != GL_NO_ERROR)
+    return false;
+  glBindBuffer(GL_SHADER_STORAGE_BUFFER, buffer);
+  glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, offset, bytes, destination);
+  const bool valid = glGetError() == GL_NO_ERROR;
+  glBindBuffer(GL_SHADER_STORAGE_BUFFER, static_cast<GLuint>(previous));
+  return valid;
+}
+#endif
+
 /// BlockType is 10 bits → 1024 buckets. Stable counting sort (CPU fallback).
 void CountingSortPackedQuadsByBlockType(std::vector<PackedQuad> &quads,
                                         std::vector<PackedQuad> &scratch,
@@ -357,6 +373,16 @@ UGpuMeshPipeline::OrdinaryRangeStorageUpper(size_t quad_count) noexcept
   return {peak.bytes, retained.bytes};
 }
 
+UGpuMeshPipeline::OrdinaryRangeStorage
+UGpuMeshPipeline::HistogramRangeStorageUpper(size_t nonair_bins) noexcept
+{
+  // Index zero is reserved for AIR. Each valid occupied histogram bin
+  // contributes at most one range with the same growth as the ordinary path.
+  if (nonair_bins >= kGpuBlockTypePaletteCapacity)
+    return {};
+  return OrdinaryRangeStorageUpper(nonair_bins);
+}
+
 bool UGpuMeshPipeline::Init(uint32_t max_slots)
 {
 #if defined(__ANDROID__) || defined(CUBATARIUM_GLES)
@@ -373,16 +399,6 @@ bool UGpuMeshPipeline::Init(uint32_t max_slots)
   {
     LOG(WARNING) << "[GpuMeshPipeline] compute programs failed to compile";
     Shutdown();
-UGpuMeshPipeline::OrdinaryRangeStorage
-UGpuMeshPipeline::HistogramRangeStorageUpper(size_t nonair_bins) noexcept
-{
-  // Index zero is reserved for AIR. Each valid occupied histogram bin
-  // contributes at most one range with the same growth as the ordinary path.
-  if (nonair_bins >= kGpuBlockTypePaletteCapacity)
-    return {};
-  return OrdinaryRangeStorageUpper(nonair_bins);
-}
-
     return false;
   }
   if (!Allocator.Init(max_slots))
@@ -677,11 +693,8 @@ bool UGpuMeshPipeline::ReadCountersViaPbo(int pbo_index,
   GLsync fence = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
   if (!fence)
   {
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, EmitState.CountersSsbo);
-    glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(out_counters),
-                       out_counters.data());
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
-    return true;
+    return ReadStorageBytesChecked(EmitState.CountersSsbo, 0,
+                                   sizeof(out_counters), out_counters.data());
   }
   const GLenum wait = glClientWaitSync(fence, GL_SYNC_FLUSH_COMMANDS_BIT,
                                        8'000'000); // 8ms — was 50ms hitch
@@ -707,9 +720,9 @@ bool UGpuMeshPipeline::ReadCountersViaPbo(int pbo_index,
     return false;
   }
   std::memcpy(out_counters.data(), mapped, sizeof(out_counters));
-  glUnmapBuffer(GL_COPY_WRITE_BUFFER);
+  const bool valid = glUnmapBuffer(GL_COPY_WRITE_BUFFER) == GL_TRUE;
   glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
-  return true;
+  return valid;
 }
 
 bool UGpuMeshPipeline::CopyQuadsToPbo(int pbo_index, uint32_t slot_offset,
@@ -738,6 +751,8 @@ bool UGpuMeshPipeline::CopyQuadsToPbo(int pbo_index, uint32_t slot_offset,
       *out_fence = nullptr;
     }
     *out_fence = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (!*out_fence)
+      return false;
   }
   return true;
 }
@@ -786,9 +801,9 @@ UGpuMeshPipeline::MapQuadsFromPbo(int pbo_index, uint32_t quad_count,
     return GpuFinishStatus::Failed;
   }
   std::memcpy(ScratchQuads.data(), mapped, static_cast<size_t>(quad_bytes));
-  glUnmapBuffer(GL_COPY_WRITE_BUFFER);
+  const bool valid = glUnmapBuffer(GL_COPY_WRITE_BUFFER) == GL_TRUE;
   glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
-  return GpuFinishStatus::Ready;
+  return valid ? GpuFinishStatus::Ready : GpuFinishStatus::Failed;
 }
 #endif
 
@@ -1148,6 +1163,7 @@ bool UGpuMeshPipeline::KickComputePasses(const ChunkMeshSnapshot &snapshot,
     if (!CopyQuadsToPbo(pbo_index, slot_offset, rect_count, &fence))
     {
       ReleaseReadbackSlot(out_ticket);
+      out_ticket.valid = false;
       return false;
     }
     out_ticket.quadCount = rect_count;
@@ -1248,8 +1264,15 @@ UGpuMeshPipeline::GpuFinishStatus UGpuMeshPipeline::TryCompleteCountersAndEmit(
       return GpuFinishStatus::Failed;
     }
     std::memcpy(counters.data(), mapped, sizeof(counters));
-    glUnmapBuffer(GL_COPY_WRITE_BUFFER);
+    const bool valid = glUnmapBuffer(GL_COPY_WRITE_BUFFER) == GL_TRUE;
     glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
+    if (!valid)
+    {
+      ReleaseReadbackSlot(ticket);
+      ticket.awaitingCounters = false;
+      ticket.valid = false;
+      return GpuFinishStatus::Failed;
+    }
   }
   if (profile)
   {
@@ -1434,13 +1457,16 @@ UGpuMeshPipeline::GpuFinishStatus UGpuMeshPipeline::TryFinishComputePasses(
   {
     // Fallback: direct SSBO readback if PBO map failed.
     ScratchQuads.resize(ticket.quadCount);
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, Allocator.GetQuadSsbo());
-    glGetBufferSubData(
-        GL_SHADER_STORAGE_BUFFER,
+    if (!ReadStorageBytesChecked(
+        Allocator.GetQuadSsbo(),
         static_cast<GLintptr>(ticket.slotOffsetQuads * sizeof(PackedQuad)),
         static_cast<GLsizeiptr>(ScratchQuads.size() * sizeof(PackedQuad)),
-        ScratchQuads.data());
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
+        ScratchQuads.data()))
+    {
+      ScratchQuads.clear();
+      out_quad_count = 0;
+      return GpuFinishStatus::Failed;
+    }
   }
   bool valid_ranges = false;
   try

@@ -1,7 +1,10 @@
 #include "App/Platform/DesktopPlatformPaths.h"
 #include "Creatures/Visual/Gltf/CreatureGltfLoader.h"
+#include "Creatures/Visual/CreatureDrawQueue.h"
 #include "Game/Inventory/InventoryTypes.h"
+#include "Items/LegacyLooseItemDrawAudit.h"
 #include "Test/Native/ItemPresentationQa.h"
+#include "World/Items/WorldItemSystem.h"
 #include <GLFW/glfw3.h>
 #include <array>
 #include <chrono>
@@ -283,6 +286,14 @@ void TestCases(const fs::path &repository, const fs::path &report_path, Json &re
       {"params_inline", sizeof(FpViewmodelDrawParams)}, {"audit_inline", sizeof(FpViewmodelDrawAudit)},
       {"legacy_draw_witness_inline", sizeof(FpLegacyItemDrawAudit)}, {"shader_owner_inline", sizeof(UShaderProgram)},
       {"extra_shader_programs_per_manager", 1}, {"shader_lifetime", "lazy in existing manager"}};
+  report["legacy_loose_storage_layout"] = {
+      {"draw_request_inline", sizeof(CreatureDrawRequest)},
+      {"audit_scope_stack", sizeof(UItemSurfaceDrawAuditScope)},
+      {"audit_tls_pointer", sizeof(UItemSurfaceDrawAuditScope::Current)},
+      {"selected_body_audit_inline", sizeof(LegacyLooseItemDrawAudit)},
+      {"selected_primitive_audit_inline", sizeof(LegacyLoosePrimitiveDrawAudit)},
+      {"draw_sample_stack", sizeof(WorldItemDrawLight)},
+      {"scope", "selected-body observer is opt-in; no new draw-request or renderer member"}};
 
   auto fp_shaders = std::make_shared<UShaderManager>();
   UFpViewmodelRenderer fp(items, nullptr, nullptr, nullptr, fp_shaders);

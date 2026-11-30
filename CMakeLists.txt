@@ -2741,6 +2741,17 @@ if(NOT ANDROID AND NOT CUBATARIUM_GLES)
     LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
   add_test(NAME gpu_packed_async_range_driver_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-async-range-driver)
+  add_test(NAME gpu_packed_histogram_range_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-histogram-range-driver)
+  set_tests_properties(gpu_packed_histogram_range_driver_test PROPERTIES
+    LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120
+    ENVIRONMENT "CUBATARIUM_GPU_OPAQUE_SORT=1")
+  add_test(NAME gpu_packed_mutable_read_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-mutable-read-driver)
+  set_tests_properties(gpu_packed_mutable_read_driver_test PROPERTIES
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    LABELS "gpu;integration;memory;streaming"
+    TIMEOUT 120 SKIP_RETURN_CODE 77)
   set_tests_properties(gpu_packed_async_range_driver_test PROPERTIES
     LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
   add_test(NAME section_render_light_bindings_driver_test
