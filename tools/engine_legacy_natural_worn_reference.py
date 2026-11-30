@@ -43,6 +43,7 @@ SOURCE_FOREGROUND = (816, 434)
 DEPTH_FILE = "natural-legacy-worn-body.depth-f32"
 IDS = ("actor_id", "armor_instance", "world_epoch", "streaming_frame_epoch", "capture_sequence")
 MASK64 = 2**64 - 1
+DEFAULT_NO_FOG_COLOR = (.7, .8, 1.)
 
 
 @dataclass(frozen=True)
@@ -274,7 +275,7 @@ def qualify_draws(audit, parts, mvps, eased):
     require(len(rows) == 8, "expected eight actual indexed issues for four archived source primitives on two bones")
     env = audit["environment"]
     require(env["distance_fog"] is False, "fixed legacy wearable scene requires disabled distance fog")
-    fog_color = vector(env["fog_color"], 3, "invalid independent legacy creature fog color")
+    vector(env["fog_color"], 3, "invalid recorded environment fog color")
     uniforms = {"uniform_lit_enabled": 1, "uniform_fog_factor": 0, "uniform_fog_enabled": 0,
                 "uniform_env_min_ambient": env["min_ambient"], "uniform_env_day_factor": env["day_night_factor"],
                 "uniform_env_night_factor": env["moon_night_factor"],
@@ -312,7 +313,9 @@ def qualify_draws(audit, parts, mvps, eased):
         vector_close(draw["stamped_sky_block"], eased, "legacy wearable inherited carrier light stamp")
         vector_close(draw["uniform_sky_block"], eased, "actual legacy wearable bound carrier light")
         vector_close(draw["uniform_tint"], (1, 1, 1, 1), "unflashed legacy wearable opaque tint")
-        vector_close(draw["uniform_fog_color"], fog_color, "actual legacy wearable fog color")
+        # With DistanceFog disabled the draw pass retains the ShaderManager
+        # initialization color; the separate underwater color is unused.
+        vector_close(draw["uniform_fog_color"], DEFAULT_NO_FOG_COLOR, "actual legacy wearable default fog color")
         for name, expected in uniforms.items():
             close(draw[name], expected, f"actual legacy wearable {name}")
         verify_texture(draw["texture_profile"])

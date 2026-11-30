@@ -84,7 +84,7 @@ class LegacyNaturalWornTest(unittest.TestCase):
                              "positions": [list(p) for p in part.positions], "uvs": [list(uv) for uv in part.uv],
                              "indices": list(part.indices), "submitted_mvp": list(model), "bound_mvp": list(model),
                              "stamped_sky_block": eased.copy(), "uniform_sky_block": eased.copy(), "uniform_lit_enabled": 1,
-                             "uniform_tint": [1, 1, 1, 1], "uniform_fog_color": environment["fog_color"].copy(),
+                             "uniform_tint": [1, 1, 1, 1], "uniform_fog_color": [.7, .8, 1.],
                              "uniform_fog_factor": 0, "uniform_fog_enabled": 0, "stamped_fog": 0,
                              "uniform_env_min_ambient": .2, "uniform_env_day_factor": .25,
                              "uniform_env_night_factor": .5, "uniform_env_sky_light_scale": 1})
@@ -118,6 +118,8 @@ class LegacyNaturalWornTest(unittest.TestCase):
             ("wrong resolved texture owner", lambda rows: rows[4].update(texture=8), "indexed source"),
             ("wrong epoch", lambda rows: rows[5].update(world_epoch=9), "world_epoch mismatch"),
             ("wrong independent light", lambda rows: rows[6].update(uniform_sky_block=[1, 0]), "bound carrier light"),
+            ("wrong disabled fog color", lambda rows: rows[7].update(
+                uniform_fog_color=original["environment"]["fog_color"]), "default fog color"),
             ("wrong source UV", lambda rows: rows[7]["uvs"][0].__setitem__(0, .99), "vertex UV"),
             ("wrong mip filter", lambda rows: rows[5]["texture_profile"].update(min_filter=0x2703), "linear/clamp"),
         )
