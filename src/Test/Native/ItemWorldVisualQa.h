@@ -26,6 +26,7 @@
 #include "Test/Native/FpToolDepthReadback.h"
 #include "Test/Native/FpArmMaterialReadback.h"
 #include "Test/Native/SkinnedRatCapture.h"
+#include "Test/Native/RigidWalkerCapture.h"
 #include "Test/Native/NaturalWornAtlasReadback.h"
 #include "ThirdParty/stb_image_write.h"
 #include "World/Chunks/ChunkManager.h"
@@ -187,6 +188,19 @@ public:
           Request.at("scale") != 1 || Request.at("width") != 1600 || Request.at("height") != 900)
         throw std::runtime_error("Skinned rat capture requires its fixed unpinned ordinary creature profile");
       SkinnedRat = std::make_unique<NativeSkinnedRatCapture>();
+    }
+    if (Request.value("require_rigid_parts_material", false))
+    {
+      if (SkinnedRat || ModernFpOcclusion || ModernFpTool || RequireLegacyFp || ObserveLegacyLoose ||
+          RequireLegacyHeldCarrier || RequireLegacyPhysicalCargo || RequireNaturalWorn ||
+          RequireNaturalLegacyWorn || Ids.size() != 1 || Ids.front() != "rigid_demo_walker" ||
+          Subject != "creature" || PinActor || !Interaction.empty() ||
+          Request.value("perspective", "first") != "first" ||
+          Request.value("hand", "right") != "right" || Request.value("body", "male") != "male" ||
+          Request.value("mode", "creative") != "creative" || Request.at("light") != "interior-lit" ||
+          Request.at("scale") != 1 || Request.at("width") != 1600 || Request.at("height") != 900)
+        throw std::runtime_error("Rigid walker capture requires its fixed unpinned ordinary creature profile");
+      RigidWalker = std::make_unique<NativeRigidWalkerCapture>();
     }
     auto *actor = world.GetControlledCreature();
     auto camera = world.GetCurrentUserCamera();
@@ -483,6 +497,64 @@ public:
     audit.RecordStage = nullptr;
     Require(qualified, "one source-pose own-field queued rat issues one qualified actual skinned primitive");
     Report.erase("skinned_rat_observation");
+  }
+
+  RigidCreatureFieldAudit *CreateRigidWalkerAudit()
+  {
+    if (!RigidWalker || RigidWalker->Started || Done || !Ready ||
+        Seconds(Started) < 5. || Seconds(ItemStarted) < StageDelay())
+      return nullptr;
+    const auto *target = World.GetCreature(CargoCreature);
+    const auto camera = World.GetCurrentUserCamera();
+    Require(target && target->GetTypeId() == "rigid_demo_walker" && !target->ExternalMotion && camera,
+            "rigid walker retains ordinary world locomotion and camera");
+    auto &owner = *RigidWalker;
+    owner.Started = true;
+    owner.Folder = Path.parent_path();
+    const auto lens = camera->GetPerspectiveLens();
+    owner.Context = {{"room_base", {Base.x,Base.y,Base.z}},
+        {"initial_actor_positions", Report.at("initial_positions")},
+        {"controlled_actor_id", World.GetControlledCreature()->GetId()},
+        {"camera", {{"position", NativeRigidWalkerCapture::V3(camera->GetRenderPosition())},
+                    {"front", NativeRigidWalkerCapture::V3(camera->GetFront())},
+                    {"world_up", NativeRigidWalkerCapture::V3(camera->GetWorldUp())},
+                    {"fov_deg", lens.VerticalFovDegrees}, {"aspect_ratio", lens.AspectRatio},
+                    {"near_plane", lens.NearPlane}, {"far_plane", lens.FarPlane},
+                    {"view", MatrixJson(camera->GetViewMatrix())}, {"projection", MatrixJson(camera->GetProjection())}}}};
+    auto &audit = owner.Audit;
+    audit.Actor = target->GetId();
+    audit.CaptureSequence = RenderFrameSequence + 1;
+    audit.WorldEpoch = World.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    audit.FrameEpoch = World.GetStreamingFrameEpoch();
+    audit.CreatureGeneration = World.GetCreatureGeneration();
+    audit.RecordOwner = &owner;
+    audit.RecordStage = [](void *context, RigidCreatureDrawStage stage) {
+      static_cast<NativeRigidWalkerCapture *>(context)->Record(stage);
+    };
+    return &audit;
+  }
+
+  void RecordRigidWalkerAudit(RigidCreatureFieldAudit &audit)
+  {
+    PendingRigidWalker = RigidWalker->Serialize();
+    Report["rigid_walker_observation"] = PendingRigidWalker;
+    const bool partsQualified = std::all_of(audit.Parts.begin(), audit.Parts.end(), [](const auto &part) {
+      return part.Issue.Issues == 1 && part.Issue.IndexCount == 36 && part.Issue.UniformsPresent &&
+             part.Gpu.Supported && part.Gpu.Readback && part.Gpu.BufferStateRestored &&
+             part.Gpu.CpuHashes == part.Gpu.GpuHashes && part.Gpu.Cull;
+    });
+    const bool qualified = !audit.Refusal && audit.PoseUpdates == 1 && audit.Admissions == 10 &&
+        audit.Stamps == 10 && audit.Issues == 10 && audit.QueueKeysQualified && audit.LocalLight &&
+        audit.Light.Requests == 1 && audit.Light.Physical && audit.Light.Sample.IsReady() &&
+        audit.Light.Sample.state == SceneLightState::Computed && audit.Light.Sample.field_incarnation != 0 &&
+        audit.Light.Sample.field_revision != 0 && partsQualified &&
+        RigidWalker->Stages.size() == 2 && RigidWalker->TextureReadbacks.size() == 6;
+    audit.Visual = nullptr;
+    for (auto &part : audit.Parts) part.Issue.Mesh = nullptr;
+    audit.RecordOwner = nullptr;
+    audit.RecordStage = nullptr;
+    Require(qualified, "one source-pose own-field queued walker issues ten qualified actual rigid parts");
+    Report.erase("rigid_walker_observation");
   }
 
   std::unique_ptr<NaturalWornBodyFieldAudit> CreateNaturalWornBodyAudit() const
@@ -955,6 +1027,7 @@ public:
     auto fpHeldBlock = std::exchange(PendingFpHeldBlock, nlohmann::json{});
     auto fpProcedural = std::exchange(PendingFpProcedural, nlohmann::json{});
     auto skinnedRat = std::exchange(PendingSkinnedRat, nlohmann::json{});
+    auto rigidWalker = std::exchange(PendingRigidWalker, nlohmann::json{});
     if (Done || (!Ready && !(Interaction == "utility" && Stage > 0)) ||
         UtilityPending || Seconds(Started) < 5. ||
         Seconds(ItemStarted) < StageDelay())
@@ -975,6 +1048,8 @@ public:
     if (ModernFpOcclusion && !ModernFpOcclusion->Started)
       return false;
     if (SkinnedRat && !SkinnedRat->Started)
+      return false;
+    if (RigidWalker && !RigidWalker->Started)
       return false;
     if (width != Request.at("width") || height != Request.at("height"))
     {
@@ -1124,6 +1199,20 @@ public:
                   frame["skinned_rat"].at("streaming_frame_epoch") == frame["streaming_frame_epoch"] &&
                   frame["skinned_rat"].at("creature_generation") == frame["creature_generation"],
               "skinned rat observation belongs to this actual creature generation and frame");
+    }
+    if (RigidWalker)
+    {
+      frame["capture_sequence"] = captureSequence;
+      frame["world_epoch"] = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+      frame["streaming_frame_epoch"] = world.GetStreamingFrameEpoch();
+      frame["creature_generation"] = world.GetCreatureGeneration();
+      frame["rigid_walker"] = std::move(rigidWalker);
+      Require(frame["rigid_walker"].is_object() && frame["rigid_walker"].at("actor_id") == CargoCreature &&
+                  frame["rigid_walker"].at("capture_sequence") == captureSequence &&
+                  frame["rigid_walker"].at("world_epoch") == frame["world_epoch"] &&
+                  frame["rigid_walker"].at("streaming_frame_epoch") == frame["streaming_frame_epoch"] &&
+                  frame["rigid_walker"].at("creature_generation") == frame["creature_generation"],
+              "rigid walker observation belongs to this actual creature generation and frame");
     }
     if (ObserveLegacyLoose)
     {
@@ -3014,6 +3103,8 @@ private:
   nlohmann::json PendingFpProcedural;
   std::unique_ptr<NativeSkinnedRatCapture> SkinnedRat;
   nlohmann::json PendingSkinnedRat;
+  std::unique_ptr<NativeRigidWalkerCapture> RigidWalker;
+  nlohmann::json PendingRigidWalker;
   uint64_t RenderFrameSequence{0};
   bool Ready{false}, Done{false}, FpContacts{false}, FpWorldArms{false};
   bool PinActor{true}, RequireLegacyFp{false}, RequireLegacyLoose{false};

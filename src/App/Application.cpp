@@ -4247,6 +4247,7 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
       auto naturalWornBody = ItemWorldVisualQa ? ItemWorldVisualQa->CreateNaturalWornBodyAudit()
                                                : nullptr;
       auto *skinnedRat = ItemWorldVisualQa ? ItemWorldVisualQa->CreateSkinnedRatAudit() : nullptr;
+      auto *rigidWalker = ItemWorldVisualQa ? ItemWorldVisualQa->CreateRigidWalkerAudit() : nullptr;
       {
         const auto *outerAudit = UItemSurfaceDrawAuditScope::Current;
         UItemSurfaceDrawAuditScope scope(ItemWorldVisualQa ? &worldItems : nullptr,
@@ -4256,6 +4257,7 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
         ULegacyPhysicalCargoDrawAuditScope physicalCargoScope(legacyPhysicalCargo.get());
         UNaturalWornBodyFieldAuditScope naturalWornScope(naturalWornBody.get());
         USkinnedCreatureFieldAuditScope skinnedRatScope(skinnedRat);
+        URigidCreatureFieldAuditScope rigidWalkerScope(rigidWalker);
         Geometry->Paint(width, height, viewDuration);
       }
       World->RecordFirstRenderedRequiredRing();
@@ -4271,6 +4273,8 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
         ItemWorldVisualQa->RecordNaturalWornBodyAudit(*naturalWornBody);
       if (skinnedRat)
         ItemWorldVisualQa->RecordSkinnedRatAudit(*skinnedRat);
+      if (rigidWalker)
+        ItemWorldVisualQa->RecordRigidWalkerAudit(*rigidWalker);
       World->SetLastGeometryPaintMs(
           std::chrono::duration<double, std::milli>(
               std::chrono::high_resolution_clock::now() - geometry_paint_begin)
