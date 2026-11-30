@@ -728,7 +728,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 E11/C06/E12 stays OPEN at existing W81 provider/whole-runtime boundary; accepted source/lifetime/W83 bounds retained without directory/OS-object enumeration, assumed locks or invented caps. S5.04 original separate UI/static policy recorded by S5_04_UI_STATIC_POLICY_ACCEPTANCE_2026_11_30.json:5namedcallers/12sourcepins,retainedGUI/studio/effect receipts and ordinaryratpreview actualGL isolation (world152RGBchanged,preview389foreground/all16384RGBAequal,Lit0/dedicatedprogram,4coherentcopiedcontrols/exactrestore). No new native scene and no blanket allUI/staticworld pixel claim. Next original distinct consumer S5_04_RIGID_WALKER_BODY_FIELD_SLICE_2026_11_30.json: existing installed spawnable rigid_voxels prototype, independently rawfacts/source10partpose/occlusion,ownbodyfield/easing and3torso RGB/D24 beforeone native; no backendoverride/newasset/forcedpose. Prior native/consumer proofs unchanged. Original S5.05/backend/S6scenario/performance/memory gates and fullS0-S6/historical9pending/requested2k versus actual1924x1055 remain;30/42 andfinalreconciliationOPEN. Refresh fullmatrix once at final frozen source, no invented per-asset/clip matrix.",
+  "next_action": "S4.02 E11/C06/E12 stays OPEN at existing W81 provider/whole-runtime boundary; accepted source/lifetime/W83 bounds retained without directory/OS-object enumeration, assumed locks or invented caps. S5.04 ordinary rigid world-parts consumer now has FIRST native PASS in S5_04_RIGID_WALKER_BODY_FIELD_ACCEPTANCE_2026_11_30.json: source10parts/sixtextures/owncell0-6/threeexacttorsoRGBA+D24,10actualcopynegativecontrols/exactrestore; prior263refs/originalworlds/config/resources unchanged. Next finite original step S5_04_ORIGINAL_ROW_RECONCILIATION_SLICE_2026_11_30.json: reconcile five original consumer families/existing leaves/latest affected Release evidence, preserve historical9pending causal-recovery requirement OPEN, then original separateS5.05 actualMDI/CPU/GLES paths. No new asset/clip matrix or default whole-native rerun. OriginalS5.06/07 and fullS0-S6/native/scenario/performance/memory/requested2k-versus-actual1924x1055 gates remain;30/42 andfinalreconciliationOPEN. Matched frontier baseline/approved limits remain a separate existing runnable dependency. Refresh fullmatrix once at final frozen source.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -1973,5 +1973,47 @@
       "final_stage_reconciliation": "OPEN",
       "full_S0_S6_complete": false
     }
+  },
+  "rigid_walker_r1_progress_2026_11_30": {
+    "status": "PASS_SCOPED_RIGID_SOURCE_OWN_FIELD_QUEUE_GPU_MATERIAL_PARENT_OPEN",
+    "certificate": {
+      "path": "docs/streaming/S5_04_RIGID_WALKER_BODY_FIELD_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 30087,
+      "sha256": "ae93e59a7a1c643e20ce9f0c2d3d1d1f377d905ecec3568160d2c619897bda00"
+    },
+    "next_slice": {
+      "path": "docs/streaming/S5_04_ORIGINAL_ROW_RECONCILIATION_SLICE_2026_11_30.json",
+      "size_bytes": 6180,
+      "sha256": "903b86bf2a7088c2615e107b0426c8289349ba47758f92299cf0858fe9c4f909"
+    },
+    "source_commit": "60252206f84b28f938db74f95a47ff792d81214c",
+    "current_release_status": "PASS",
+    "native_runs": 1,
+    "first_native_reference_passed": true,
+    "actual_parts": 10,
+    "actual_indices": 360,
+    "actual_textures": 6,
+    "own_cell": [
+      -3,
+      4,
+      -2
+    ],
+    "physical_channels": [
+      0,
+      6
+    ],
+    "source_selected_torso_probes": 3,
+    "exact_RGBA": true,
+    "actual_copy_controls_passed": 10,
+    "pristine_restored_full_reference_byte_equal": true,
+    "protected_prior_refs": 263,
+    "originals_unchanged": true,
+    "full_S4_02": "OPEN",
+    "full_S5_04": "OPEN",
+    "historical_nine_pending": "OPEN_NOT_REPRODUCED_NOT_REPAIRED",
+    "completed_work_packages": 30,
+    "total_work_packages": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
   }
 }
