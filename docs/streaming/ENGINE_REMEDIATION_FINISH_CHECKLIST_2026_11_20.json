@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "S4.02 remains current and OPEN: complete original W81 provider boundary, C05/C06 owner composition and E12 without a new asset/OS-object audit or invented cap. S5.07 now COMPLETE by S5_07_FIELD_LIFECYCLE_ACCEPTANCE_2026_11_30.json and original S6.01 oracle infrastructure COMPLETE by S6_01_INDEPENDENT_ORACLE_INFRASTRUCTURE_ACCEPTANCE_2026_11_30.json;35/42 packages complete. S6.04 D01/D02 scoped accepted, D03 shared dirty-owner admission/erase/unified-copy design next, D04-D07 remain explicit finite original obligations. Current Release is source-frozen ca29f6eff. Fresh frontier baseline qualification with corrected rollover collector is separate from candidate acceptance; numerical S6.06 targets remain pending user input. Preserve original S6 oracle/wet/transparency/negative/native/backend/performance/memory/requested2k-actual1924x1055/ecology and stage gates; run full matrix at final source freeze without restarting the audit.",
+  "next_action": "35/42 packages complete (through S5.07 and original S6.01 infrastructure), final stage reconciliation OPEN. Continue S4.02 original composition at concrete missing M_BlockMerge declared preallocation/version envelope and same-domain BindCatalogOwnerProfiles, then remaining nine source maxima; conditional supplied-profile C06 proof remains accepted. W81 authored-alias proposal only removes needless lookup and does not close fallback provider bytes. In parallel S6.02 source-bound production water operand/final RGB remains OPEN; S6.04 D03 coordinated dirty-owner contract precedes implementation, D04-D07 remain finite original obligations. One exact-profile frontier baseline is qualified by S6_06_FRONTIER_BASELINE_QUALIFICATION_2026_11_30.json; candidate numerical targets/comparison and full S6.06 frame/startup/RAM/queue gates remain OPEN. Preserve every original backend/native/scenario/wet/transparency/memory/ecology/requested2k-actual1924x1055 requirement. Source changes require only affected checks, then original full matrix at final source freeze; do not restart audit or repeat accepted proofs blindly.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -3379,5 +3379,25 @@
       "sha256": "f2462143663efc66c9b0e23712fdc82c7d73ccd0638811690d2fa9b38fa565e7"
     },
     "full_S6_01": "COMPLETE"
+  },
+  "frontier_baseline_qualification_progress_2026_11_30": {
+    "status": "ONE_QUALIFIED_FRONTIER_BASELINE_CURRENT_RELEASE_FULL_PERFORMANCE_OPEN",
+    "acceptance": {
+      "path": "docs/streaming/S6_06_FRONTIER_BASELINE_QUALIFICATION_2026_11_30.json",
+      "size_bytes": 20963,
+      "sha256": "291517a80d089ea054f17aa43dcbe2ba93f0f04078a940b172631a68c8d27071"
+    },
+    "source_commit": "003c9ce33e5328097bac232c8d8dbb48b3180dba",
+    "source_sha256": "dd5f9dcbac5c71c38d11b94935217a4350fe393ed24254a7a88d4406e0991ae8",
+    "exe_sha256": "f55b94bb64b1103c7a2d6966dbb5631c0afcf7c5cbcccec2bdc833f761b4a1c4",
+    "R1": "UNTESTED_missing_runtime_cache_mode_PRESERVED",
+    "R2": "FAIL_predeclared_diagnostic_mismatch_PRESERVED",
+    "R3": "PASS_BASELINE_ARCHIVE_ONLY",
+    "candidate_numeric_approval": "PENDING_USER",
+    "candidate_comparison": "OPEN",
+    "full_S6_06": "OPEN",
+    "completed_work_packages": 35,
+    "total_work_packages": 42,
+    "full_S0_S6_complete": false
   }
 }

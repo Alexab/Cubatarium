@@ -2250,3 +2250,10 @@ S5.07 is COMPLETE by `S5_07_FIELD_LIFECYCLE_ACCEPTANCE_2026_11_30.json`: source 
 `S4_02_C06_TWO_WORLD_CATALOG_OWNER_JOIN_ACCEPTANCE_2026_11_30.json` accepts only two supplied live worlds with real cache mesh jobs and old/current catalog owners, logical cancellation versus retained resources, then actual work/snapshot credits2to1to0.12 fresh copy controls pass; broad S4.02/C05/C06/E12 and W81 remain OPEN.
 
 `S6_04_BOUNDED_MAINTENANCE_PROGRESS_2026_11_30.json` accepts only bounded demand visits128/reclaim16 and resident reconciliation16 with genuine original controls and fairness under arrivals/rehash/erase. Source node additions include sentinel backing, with no process-cap claim. The finite original D03 dirty owner/admission/erase/full-unified-copy path is next; D04-D07 remain explicit. A cursor-only change that retains hidden vector scans is not accepted. All original S6 native/backend/wet/transparency/optical/performance/memory/ecology requirements are preserved.
+
+
+## 2026-11-30: exact-profile frontier baseline qualified; remaining seven packages
+
+`S6_06_FRONTIER_BASELINE_QUALIFICATION_2026_11_30.json` qualifies one native baseline archive only. The original host/save/config/route/diagnostic context is unchanged. R1 unknown-cache UNTESTED and R2 empty-environment-key mismatch FAIL remain immutable; rollover collection and preflight environment cleanup are independently evidenced. The native run, original world/config restoration and own-world archive are verified. No numerical S6.06 candidate/performance or full matrix PASS is inferred.
+
+35/42 packages remain complete. Original C06 supplied source formulas are accepted; the actual application still needs the same runtime domain joined to declared per-version source maxima, starting with M_BlockMerge. Source maps retain the exact water-surface RGB/operand requirement in S6.02 and D03-D07 in S6.04. W81 fallback provider bytes, C05/E12, S6.03/05/06/07 and final stage reconciliation remain OPEN. All original criteria and historical evidence are preserved.
