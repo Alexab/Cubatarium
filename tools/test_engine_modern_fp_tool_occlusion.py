@@ -8,9 +8,9 @@ import unittest
 from test_engine_legacy_fp_reference import constant_png
 from engine_modern_fp_tool_occlusion import (
     ARM_REL, ARM_SHA, DEPTH_TOLERANCE, EXTENT, FP_MVP_TOLERANCE, ROOT,
-    arm_source, authored_asset, check_depth, clip_triangle, depth_stages,
+    GL_PROFILE_QUERY_GROUPS, arm_source, authored_asset, check_depth, clip_triangle, depth_stages,
     load, raster, read_pinned, reference_depth, select_visible_and_occluded, sha256,
-    source_pose, transform, verify_pose,
+    source_pose, transform, verify_core_polygon_mode, verify_pose,
 )
 from engine_modern_fp_tool_reference import ASSETS, ITEM, PROBE_MARGIN, PROBE_SEPARATION, TEXEL
 
@@ -93,6 +93,18 @@ class FpToolSourcePoseTest(unittest.TestCase):
 
 
 class FpToolDepthControlTest(unittest.TestCase):
+    def test_core_single_polygon_enum_preserves_untouched_second_slot(self):
+        actual = {"context_profile_mask": 1, "context_core": True,
+                  "polygon_mode": 0x1B02, "polygon_mode_raw_slots": [0x1B02, -1]}
+        verify_core_polygon_mode(actual)
+        with self.assertRaisesRegex(ValueError, "core context"):
+            verify_core_polygon_mode(dict(actual, context_profile_mask=2, context_core=False))
+        with self.assertRaisesRegex(ValueError, "GL_FILL"):
+            verify_core_polygon_mode(dict(actual, polygon_mode=0x1B01,
+                                          polygon_mode_raw_slots=[0x1B01, -1]))
+        with self.assertRaisesRegex(ValueError, "GL_FILL"):
+            verify_core_polygon_mode(dict(actual, polygon_mode_raw_slots=[-1, 0x1B02]))
+
     def test_clip_and_independent_depth_interpolation(self):
         # One arm vertex is outside the left clip plane. The center is still
         # covered by the remaining polygon and at the known window depth .2.
@@ -128,7 +140,10 @@ class FpToolDepthControlTest(unittest.TestCase):
                              "component_type": 0x8C17, "samples": 0, "sample_buffers": 0,
                              "depth_range": [0, 1], "clear_depth": 1, "depth_func": 0x0201,
                              "depth_test": True, "depth_write": True, "face_cull": False,
-                             "polygon_mode": [0x1B02, 0x1B02], "scissor": False, "stencil": False,
+                             "context_profile_mask": 1, "context_core": True,
+                             "polygon_mode": 0x1B02, "polygon_mode_raw_slots": [0x1B02, -1],
+                             "gl_errors": {key: [] for key in GL_PROFILE_QUERY_GROUPS | {"prior"}},
+                             "scissor": False, "stencil": False,
                              "depth_clamp": False, "polygon_offset": False,
                              "payload_capacity": width * height, "float_bytes": 4,
                              "vector_inline_bytes": 24, "requested_buffer_bytes": len(data) + 39})
@@ -141,7 +156,8 @@ class FpToolDepthControlTest(unittest.TestCase):
             for key, value, expected in (
                     ("capture_sequence", 7, "stale"), ("arm_issue_count", 5, "stale"),
                     ("depth_bits", 32, "desktop depth format"), ("samples", 4, "desktop depth format"),
-                    ("requested_buffer_bytes", rows[1]["bytes"], "staging owner allocation")):
+                    ("requested_buffer_bytes", rows[1]["bytes"], "staging owner allocation"),
+                    ("gl_errors", dict(rows[1]["gl_errors"], depth_bits=[0x0500]), "GL query failed")):
                 with self.subTest(key=key):
                     changed = copy.deepcopy(audit)
                     changed["occlusion"]["stages"][1][key] = value

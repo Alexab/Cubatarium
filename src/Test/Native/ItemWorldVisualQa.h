@@ -28,6 +28,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <limits>
@@ -689,7 +690,7 @@ private:
 
   void RecordFpToolDepth(FpToolDepthStage stage)
   {
-#if defined(__ANDROID__)
+#if defined(__ANDROID__) || defined(CUBATARIUM_GLES)
     (void)stage;
     throw std::runtime_error("FP tool depth capture requires the desktop framebuffer profile");
 #else
@@ -699,7 +700,20 @@ private:
     const bool beforeTool = stage == FpToolDepthStage::RightArm;
     if (owner.Stages.size() != (beforeTool ? 0u : 1u))
       throw std::runtime_error("FP tool depth stages arrived out of order");
-    GLint viewport[4]{}, drawFramebuffer = -1, readFramebuffer = -1,
+    const auto readErrors = []
+    {
+      auto errors = nlohmann::json::array();
+      for (unsigned i = 0; i < 16; ++i)
+      {
+        const auto error = glGetError();
+        if (error == GL_NO_ERROR)
+          break;
+        errors.push_back(error);
+      }
+      return errors;
+    };
+    nlohmann::json errors = {{"prior", readErrors()}};
+    GLint viewport[4]{}, drawFramebuffer = -1, readFramebuffer = -1, profileMask = 0,
           depthFunction = 0, depthBits = 0, componentType = 0,
           samples = 0, sampleBuffers = 0;
     GLfloat depthRange[2]{}, clear = 0.f;
@@ -707,13 +721,18 @@ private:
     glGetIntegerv(GL_VIEWPORT, viewport);
     glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &drawFramebuffer);
     glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &readFramebuffer);
+    errors["viewport_and_fbos"] = readErrors();
+    glGetIntegerv(GL_CONTEXT_PROFILE_MASK, &profileMask);
+    errors["context_profile"] = readErrors();
+    const bool core = (profileMask & GL_CONTEXT_CORE_PROFILE_BIT) != 0;
+    const auto attachment = drawFramebuffer == 0 ? GL_DEPTH : GL_DEPTH_ATTACHMENT;
+    glGetFramebufferAttachmentParameteriv(GL_DRAW_FRAMEBUFFER, attachment,
+                                          GL_FRAMEBUFFER_ATTACHMENT_DEPTH_SIZE, &depthBits);
+    errors["depth_bits"] = readErrors();
+    glGetFramebufferAttachmentParameteriv(GL_DRAW_FRAMEBUFFER, attachment,
+                                          GL_FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE, &componentType);
+    errors["component_type"] = readErrors();
     glGetIntegerv(GL_DEPTH_FUNC, &depthFunction);
-    glGetFramebufferAttachmentParameteriv(GL_DRAW_FRAMEBUFFER, GL_DEPTH,
-                                          GL_FRAMEBUFFER_ATTACHMENT_DEPTH_SIZE,
-                                          &depthBits);
-    glGetFramebufferAttachmentParameteriv(GL_DRAW_FRAMEBUFFER, GL_DEPTH,
-                                          GL_FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE,
-                                          &componentType);
     glGetIntegerv(GL_SAMPLES, &samples);
     glGetIntegerv(GL_SAMPLE_BUFFERS, &sampleBuffers);
     glGetFloatv(GL_DEPTH_RANGE, depthRange);
@@ -725,17 +744,88 @@ private:
     const bool stencil = glIsEnabled(GL_STENCIL_TEST) == GL_TRUE;
     const bool depthClamp = glIsEnabled(GL_DEPTH_CLAMP) == GL_TRUE;
     const bool polygonOffset = glIsEnabled(GL_POLYGON_OFFSET_FILL) == GL_TRUE;
-    GLint polygon[2]{};
+    errors["depth_and_raster_state"] = readErrors();
+    GLint polygon[2]{-1, -1};
     glGetIntegerv(GL_POLYGON_MODE, polygon);
-    if (viewport[0] != 0 || viewport[1] != 0 || viewport[2] != width ||
-        viewport[3] != height || drawFramebuffer != 0 || readFramebuffer != 0 ||
-        !depthTest || writeDepth != GL_TRUE || depthFunction != GL_LESS || cull ||
-        scissor || stencil || depthClamp || polygonOffset ||
-        polygon[0] != GL_FILL || polygon[1] != GL_FILL ||
-        depthBits != 24 || componentType != GL_UNSIGNED_NORMALIZED ||
-        samples != 0 || sampleBuffers != 0 ||
-        depthRange[0] != 0.f || depthRange[1] != 1.f || clear != 1.f)
-      throw std::runtime_error("Unsupported FP tool depth framebuffer profile");
+    errors["polygon_mode"] = readErrors();
+
+    nlohmann::json profile{
+        {"stage", beforeTool ? "right-arm" : "full-viewmodel"},
+        {"framebuffer", drawFramebuffer}, {"read_framebuffer", readFramebuffer},
+        {"viewport", {viewport[0], viewport[1], viewport[2], viewport[3]}},
+        {"context_profile_mask", profileMask}, {"context_core", core},
+        {"capture_sequence", RenderFrameSequence + 1},
+        {"streaming_frame_epoch", World.GetStreamingFrameEpoch()},
+        {"depth_bits", depthBits}, {"component_type", componentType},
+        {"samples", samples}, {"sample_buffers", sampleBuffers},
+        {"depth_range", {depthRange[0], depthRange[1]}}, {"clear_depth", clear},
+        {"depth_func", depthFunction}, {"depth_test", depthTest},
+        {"depth_write", writeDepth == GL_TRUE}, {"face_cull", cull},
+        {"scissor", scissor}, {"stencil", stencil}, {"depth_clamp", depthClamp},
+        {"polygon_offset", polygonOffset}, {"polygon_mode", polygon[0]},
+        {"polygon_mode_raw_slots", {polygon[0], polygon[1]}},
+        {"gl_errors", std::move(errors)}, {"arm_issue_count", owner.Audit.Arms.size()}};
+
+    auto failed = nlohmann::json::array();
+    const auto requireProfile = [&failed](bool supported, const char *name)
+    {
+      if (!supported)
+        failed.push_back(name);
+    };
+    requireProfile(core, "context_core");
+    requireProfile(viewport[0] == 0 && viewport[1] == 0 &&
+                       viewport[2] == width && viewport[3] == height, "viewport");
+    requireProfile(drawFramebuffer == 0, "framebuffer");
+    requireProfile(readFramebuffer == 0, "read_framebuffer");
+    requireProfile(depthBits == 24, "depth_bits");
+    requireProfile(componentType == GL_UNSIGNED_NORMALIZED, "component_type");
+    requireProfile(samples == 0, "samples");
+    requireProfile(sampleBuffers == 0, "sample_buffers");
+    requireProfile(depthRange[0] == 0.f && depthRange[1] == 1.f, "depth_range");
+    requireProfile(clear == 1.f, "clear_depth");
+    requireProfile(depthFunction == GL_LESS, "depth_func");
+    requireProfile(depthTest, "depth_test");
+    requireProfile(writeDepth == GL_TRUE, "depth_write");
+    requireProfile(!cull, "face_cull");
+    requireProfile(!scissor, "scissor");
+    requireProfile(!stencil, "stencil");
+    requireProfile(!depthClamp, "depth_clamp");
+    requireProfile(!polygonOffset, "polygon_offset");
+    // A core profile uses one mode for both faces. Keep untouched storage
+    // distinguishable from a second value actually written by the driver.
+    requireProfile(polygon[0] == GL_FILL, "polygon_mode");
+    const auto &queryErrors = profile.at("gl_errors");
+    requireProfile(queryErrors.at("prior").size() < 16, "prior_error_census_limit");
+    for (auto it = queryErrors.begin(); it != queryErrors.end(); ++it)
+      if (it.key() != "prior" && !it.value().empty())
+        failed.push_back("query:" + it.key());
+    if (!failed.empty())
+    {
+      const auto *actor = World.GetControlledCreature();
+      const auto *item = actor ? actor->GetInventory().GetActiveEntryRef() : nullptr;
+      const nlohmann::json report{
+          {"schema", "fp-tool-depth-profile-refusal.v1"}, {"profile", profile},
+          {"failed_conditions", std::move(failed)}, {"world_epoch",
+           World.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()},
+          {"actor_id", actor ? actor->GetId() : 0},
+          {"item_id", item && !item->empty ? item->Id : std::string{}},
+          {"item_instance", item && !item->empty ? item->instanceId : 0},
+          {"observed_arm_prefix", FpToolOcclusionJson(owner.Audit)}};
+      const auto path = Path.parent_path() / "fp-depth-profile-refusal.json";
+      const auto body = report.dump(2) + "\n";
+#if defined(_WIN32)
+      auto *file = _wfopen(path.c_str(), L"wbx");
+#else
+      auto *file = std::fopen(path.c_str(), "wbx");
+#endif
+      if (!file)
+        throw std::runtime_error("Unsupported FP tool depth framebuffer profile and cannot create refusal receipt");
+      const auto written = std::fwrite(body.data(), 1, body.size(), file);
+      const auto closed = std::fclose(file);
+      if (written != body.size() || closed != 0)
+        throw std::runtime_error("Unsupported FP tool depth framebuffer profile and cannot write refusal receipt");
+      throw std::runtime_error("Unsupported FP tool depth framebuffer profile; see fp-depth-profile-refusal.json");
+    }
 
     auto &pixels = owner.Pixels;
     pixels.resize(size_t(width) * height);
@@ -773,23 +863,10 @@ private:
       throw std::runtime_error("Cannot write FP tool depth evidence");
     NameStorageEnvelope storage;
     const auto request = NameStorageBufferRequest(pixels.capacity(), sizeof(float), storage);
-    owner.Stages.push_back(
-        {{"stage", beforeTool ? "right-arm" : "full-viewmodel"}, {"file", name},
-         {"framebuffer", drawFramebuffer}, {"read_framebuffer", readFramebuffer},
-         {"viewport", {0, 0, width, height}},
-         {"capture_sequence", RenderFrameSequence + 1},
-         {"streaming_frame_epoch", World.GetStreamingFrameEpoch()}, {"format", "f32-le-bottom-up"},
-         {"depth_bits", depthBits}, {"component_type", componentType},
-         {"samples", samples}, {"sample_buffers", sampleBuffers},
-         {"depth_range", {depthRange[0], depthRange[1]}}, {"clear_depth", clear},
-         {"depth_func", depthFunction}, {"depth_test", depthTest},
-         {"depth_write", writeDepth == GL_TRUE}, {"face_cull", cull},
-         {"scissor", scissor}, {"stencil", stencil}, {"depth_clamp", depthClamp},
-         {"polygon_offset", polygonOffset}, {"polygon_mode", {polygon[0], polygon[1]}},
-         {"bytes", bytes},
-         {"payload_capacity", pixels.capacity()}, {"float_bytes", sizeof(float)},
-         {"vector_inline_bytes", sizeof(pixels)}, {"requested_buffer_bytes", request},
-         {"arm_issue_count", owner.Audit.Arms.size()}});
+    profile.update({{"file", name}, {"format", "f32-le-bottom-up"}, {"bytes", bytes},
+                    {"payload_capacity", pixels.capacity()}, {"float_bytes", sizeof(float)},
+                    {"vector_inline_bytes", sizeof(pixels)}, {"requested_buffer_bytes", request}});
+    owner.Stages.push_back(std::move(profile));
     if (!beforeTool)
       std::vector<float>{}.swap(pixels);
 #endif

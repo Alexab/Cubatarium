@@ -22,6 +22,10 @@ ARM_GEOMETRY = "geometry.zombie.v1.8"
 EXTENT = (1600, 900)
 FP_MVP_TOLERANCE = 128 * 2**-23
 DEPTH_TOLERANCE = FP_MVP_TOLERANCE + 4 / (2**24 - 1)
+GL_PROFILE_QUERY_GROUPS = {
+    "viewport_and_fbos", "context_profile", "depth_bits", "component_type",
+    "depth_and_raster_state", "polygon_mode",
+}
 
 # An authored nondegenerate cube has six faces. No culling or depth discard
 # applies to this fixed shader. The UV split only duplicates the face vertices.
@@ -330,6 +334,16 @@ def select_visible_and_occluded(right, tool, left):
     return selected, hidden
 
 
+def verify_core_polygon_mode(row):
+    profile = row["context_profile_mask"]
+    raw = row["polygon_mode_raw_slots"]
+    require(type(profile) is int and profile & 1 and row["context_core"] is True,
+            "actual OpenGL core context required")
+    require(isinstance(raw, list) and len(raw) == 2 and all(type(value) is int for value in raw)
+            and row["polygon_mode"] == raw[0] == 0x1B02,
+            "actual OpenGL core polygon mode must be GL_FILL")
+
+
 def depth_stages(audit, folder, width, height):
     stages = audit["occlusion"]["stages"]
     require(len(stages) == 2, "two depth stages are required")
@@ -341,6 +355,13 @@ def depth_stages(audit, folder, width, height):
                 and row["capture_sequence"] == audit["audit_sequence"]
                 and row["streaming_frame_epoch"] == audit["streaming_frame_epoch"],
                 "stale or out-of-order arm depth receipt")
+        verify_core_polygon_mode(row)
+        errors = row["gl_errors"]
+        require(set(errors) == GL_PROFILE_QUERY_GROUPS | {"prior"}
+                and all(errors[group] == [] for group in GL_PROFILE_QUERY_GROUPS)
+                and isinstance(errors["prior"], list) and len(errors["prior"]) < 16
+                and all(type(error) is int and error > 0 for error in errors["prior"]),
+                "depth profile GL query failed or was not recorded")
         require(row["viewport"] == [0, 0, width, height]
                 and row["framebuffer"] == row["read_framebuffer"] == 0
                 and row["format"] == "f32-le-bottom-up" and row["bytes"] == width * height * 4
@@ -348,7 +369,7 @@ def depth_stages(audit, folder, width, height):
                 and row["samples"] == 0 and row["sample_buffers"] == 0
                 and row["depth_range"] == [0, 1] and row["clear_depth"] == 1
                 and row["depth_func"] == 0x0201 and row["depth_test"] is True
-                and row["depth_write"] is True and row["polygon_mode"] == [0x1B02, 0x1B02]
+                and row["depth_write"] is True
                 and all(row[key] is False for key in
                         ("face_cull", "scissor", "stencil", "depth_clamp", "polygon_offset")),
                 "unsupported desktop depth format or GL state")
