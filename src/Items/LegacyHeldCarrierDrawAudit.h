@@ -3,9 +3,34 @@
 #include "Items/LegacyLooseItemDrawAudit.h"
 #include <array>
 #include <filesystem>
+#include <memory>
+#include <vector>
 
 namespace cutum
 {
+enum class CreaturePartMesh;
+
+struct LegacyHeldCarrierBodyIssue
+{
+  // These source arrays and mesh keys are owned by the queued draw or the
+  // built-in cube data. RecordLegacyHeldCarrierAudit consumes them after Paint.
+  const BoneSkeletonCubeMeshCpu *Mesh{};
+  const float *Positions{};
+  const unsigned int *Indices{};
+  size_t VertexCount{}, PositionStride{}, IndexCount{}, QueueIndex{}, MeshHash{}, Issues{};
+  CreaturePartMesh Part{};
+  glm::mat4 SubmittedMvp{1.f}, BoundMvp{1.f};
+  unsigned SubmittedTexture{}, Program{}, Texture{};
+  int DepthFunc{}, CullFaceMode{}, FrontFace{};
+  bool UniformsPresent{}, DepthTest{}, DepthWrite{}, FaceCull{};
+};
+
+struct LegacyHeldCarrierOcclusionAudit
+{
+  std::vector<LegacyHeldCarrierBodyIssue> Body;
+  const char *Refusal{};
+};
+
 /// One admitted inventory-held legacy item in a selected Paint call.
 /// The queue owns the primitive meshes. The witness only borrows their keys.
 struct LegacyHeldCarrierDrawAudit
@@ -30,6 +55,7 @@ struct LegacyHeldCarrierDrawAudit
   std::array<LegacyLoosePrimitiveDrawAudit, kPrimitiveCount> Primitives;
   std::array<glm::vec2, kPrimitiveCount> StampedLights{};
   std::array<float, kPrimitiveCount> StampedFog{};
+  std::unique_ptr<LegacyHeldCarrierOcclusionAudit> Occlusion;
 };
 
 class UHeldLegacyCarrierDrawAuditScope

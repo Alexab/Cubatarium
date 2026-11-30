@@ -30,6 +30,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <limits>
@@ -64,8 +65,11 @@ public:
     RequireLegacyLoose = Request.value("require_legacy_loose", false);
     ObserveLegacyLoose = RequireLegacyLoose || Request.value("observe_legacy_loose", false);
     RequireLegacyHeldCarrier = Request.value("require_legacy_held_carrier", false);
+    RequireLegacyHeldCarrierOcclusion = Request.value("require_legacy_held_carrier_occlusion", false);
     if (Ids.empty())
       throw std::runtime_error("World item capture has no IDs");
+    if (RequireLegacyHeldCarrierOcclusion && !RequireLegacyHeldCarrier)
+      throw std::runtime_error("Legacy held carrier occlusion requires the original carrier capture");
     if (RequireLegacyHeldCarrier &&
         (Ids.size() != 1 || Ids.front() != "raw_meat" || PinActor ||
          Subject != "item" || !Interaction.empty() || RequireLegacyFp ||
@@ -265,6 +269,9 @@ public:
     audit->Actor = actor->GetId();
     audit->ExpectedInstance = active->instanceId;
     audit->AuditSequence = RenderFrameSequence + 1;
+    if (RequireLegacyHeldCarrierOcclusion && Seconds(Started) >= 5. &&
+        Seconds(ItemStarted) >= StageDelay())
+      audit->Occlusion = std::make_unique<LegacyHeldCarrierOcclusionAudit>();
     return audit;
   }
   void RecordLegacyHeldCarrierAudit(const LegacyHeldCarrierDrawAudit &audit)
@@ -318,6 +325,8 @@ public:
                           {"precipitation_intensity", audit.PrecipitationIntensity}, {"min_ambient", audit.MinAmbient},
                           {"distance_fog", audit.DistanceFog}, {"fog_color", vec3(audit.FogColor)}}},
          {"primitives", std::move(primitives)}};
+    if (audit.Occlusion)
+      PendingLegacyHeldCarrier["occlusion"] = RecordLegacyHeldCarrierOcclusion(audit);
   }
   void RecordLegacyLooseAudit(const LegacyLooseItemDrawAudit &audit)
   {
@@ -518,6 +527,10 @@ public:
         UtilityPending || Seconds(Started) < 5. ||
         Seconds(ItemStarted) < StageDelay())
       return Done;
+    // Eligibility can change between the start of world Paint and this GUI
+    // capture. Wait for the eligible Paint itself in the opt-in mode.
+    if (RequireLegacyHeldCarrierOcclusion && !legacyHeldCarrier.contains("occlusion"))
+      return false;
     if (ModernFpOcclusion && !ModernFpOcclusion->Started)
       return false;
     if (width != Request.at("width") || height != Request.at("height"))
@@ -795,6 +808,147 @@ private:
 #ifdef GL_FRAMEBUFFER_SRGB
     PendingLegacyFp["framebuffer_srgb"] =
         glIsEnabled(GL_FRAMEBUFFER_SRGB) == GL_TRUE;
+#endif
+  }
+
+  nlohmann::json RecordLegacyHeldCarrierOcclusion(const LegacyHeldCarrierDrawAudit &audit)
+  {
+#if defined(__ANDROID__) || defined(CUBATARIUM_GLES)
+    (void)audit;
+    throw std::runtime_error("Legacy held carrier occlusion requires desktop OpenGL");
+#else
+    constexpr int width = 1600, height = 900;
+    static_assert(sizeof(float) == 4 && std::numeric_limits<float>::is_iec559);
+    const unsigned endianProbe = 1;
+    if (*reinterpret_cast<const unsigned char *>(&endianProbe) != 1)
+      throw std::runtime_error("Legacy held carrier depth capture requires little-endian float storage");
+
+    using Json = nlohmann::json;
+    const Json identity{{"actor_id", audit.Actor}, {"item_instance", audit.ItemInstance},
+                        {"world_epoch", audit.WorldEpoch}, {"streaming_frame_epoch", audit.FrameEpoch},
+                        {"capture_sequence", audit.AuditSequence}};
+    auto report = identity;
+    const auto refuse = [&](const char *reason)
+    {
+      report["schema"] = "tp-held-carrier-depth-refusal.v1";
+      report["reason"] = reason;
+      if (!WriteExclusiveFpDepthJson(Path.parent_path() / "tp-held-carrier-depth-refusal.json", report))
+        throw std::runtime_error("Cannot write held carrier occlusion refusal receipt");
+      throw std::runtime_error(std::string("Legacy held carrier occlusion refused: ") + reason);
+    };
+    const auto &bodyAudit = *audit.Occlusion;
+    report["body_range"] = {audit.ActorRangeFirst, audit.HeldRangeFirst};
+    report["body"] = Json::array();
+    if (bodyAudit.Refusal)
+      refuse(bodyAudit.Refusal);
+    if (audit.ExpectedInstance != audit.ItemInstance || audit.HeldRangeFirst <= audit.ActorRangeFirst ||
+        bodyAudit.Body.size() != audit.HeldRangeFirst - audit.ActorRangeFirst ||
+        audit.WorldEpoch != World.GetMeshService().GetCache().GetCaptureStore().WorldEpoch() ||
+        audit.FrameEpoch != World.GetStreamingFrameEpoch() || audit.AuditSequence != RenderFrameSequence + 1)
+      refuse("no complete rigid carrier prefix issued for this frame and item");
+
+    for (const auto &draw : bodyAudit.Body)
+    {
+      auto row = identity;
+      row.update({{"queue_index", draw.QueueIndex}, {"kind", draw.Mesh ? "skeletal_mesh" : "textured_part"},
+                  {"mesh_hash", draw.MeshHash}, {"index_count", draw.IndexCount},
+                  {"submitted_mvp", MatrixJson(draw.SubmittedMvp)}, {"bound_mvp", MatrixJson(draw.BoundMvp)},
+                  {"program", draw.Program}, {"texture", draw.Texture}, {"submitted_texture", draw.SubmittedTexture},
+                  {"issues", draw.Issues}, {"uniforms_present", draw.UniformsPresent},
+                  {"depth_test", draw.DepthTest}, {"depth_write", draw.DepthWrite}, {"depth_func", draw.DepthFunc},
+                  {"face_cull", draw.FaceCull}, {"cull_face_mode", draw.CullFaceMode}, {"front_face", draw.FrontFace}});
+      if (draw.Issues != 1 || !draw.UniformsPresent || !draw.DepthTest || !draw.DepthWrite ||
+          (draw.DepthFunc != GL_LESS && draw.DepthFunc != GL_LEQUAL) || draw.Program == 0 ||
+          draw.Texture == 0 || draw.Texture != draw.SubmittedTexture)
+      {
+        report["refused_body_issue"] = std::move(row);
+        refuse("body issue, uniform, texture or depth state could not be qualified");
+      }
+      auto positions = Json::array();
+      for (size_t i = 0; i < draw.VertexCount; ++i)
+      {
+        const float *xyz = draw.Positions + i * draw.PositionStride;
+        if (!std::isfinite(xyz[0]) || !std::isfinite(xyz[1]) || !std::isfinite(xyz[2]))
+          refuse("nonfinite rigid body source position");
+        positions.push_back({xyz[0], xyz[1], xyz[2]});
+      }
+      auto indices = Json::array();
+      for (size_t i = 0; i < draw.IndexCount; ++i)
+      {
+        if (draw.Indices[i] >= draw.VertexCount)
+          refuse("rigid body source index exceeds the submitted vertices");
+        indices.push_back(draw.Indices[i]);
+      }
+      row["positions"] = std::move(positions);
+      row["indices"] = std::move(indices);
+      report["body"].push_back(std::move(row));
+    }
+
+    const auto prior = ReadFpDepthGlErrors();
+    GLint viewport[4]{}, drawFbo = -1, readFbo = -1, profileMask = 0;
+    GLint depthBits = 0, componentType = 0, samples = -1, sampleBuffers = -1;
+    GLfloat depthRange[2]{}, clearDepth = 0.f;
+    glGetIntegerv(GL_VIEWPORT, viewport);
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &drawFbo);
+    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &readFbo);
+    glGetIntegerv(GL_CONTEXT_PROFILE_MASK, &profileMask);
+    if (drawFbo == 0)
+    {
+      glGetFramebufferAttachmentParameteriv(GL_DRAW_FRAMEBUFFER, GL_DEPTH,
+                                            GL_FRAMEBUFFER_ATTACHMENT_DEPTH_SIZE, &depthBits);
+      glGetFramebufferAttachmentParameteriv(GL_DRAW_FRAMEBUFFER, GL_DEPTH,
+                                            GL_FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE, &componentType);
+    }
+    glGetIntegerv(GL_SAMPLES, &samples);
+    glGetIntegerv(GL_SAMPLE_BUFFERS, &sampleBuffers);
+    glGetFloatv(GL_DEPTH_RANGE, depthRange);
+    glGetFloatv(GL_DEPTH_CLEAR_VALUE, &clearDepth);
+    const auto profileErrors = ReadFpDepthGlErrors();
+    const bool core = (profileMask & GL_CONTEXT_CORE_PROFILE_BIT) != 0;
+    auto depth = identity;
+    depth.update({{"stage", "post-world-pre-gui"}, {"framebuffer", drawFbo}, {"read_framebuffer", readFbo},
+                  {"viewport", {viewport[0], viewport[1], viewport[2], viewport[3]}},
+                  {"context_profile_mask", profileMask}, {"context_core", core},
+                  {"depth_bits", depthBits}, {"component_type", componentType},
+                  {"samples", samples}, {"sample_buffers", sampleBuffers},
+                  {"depth_range", {depthRange[0], depthRange[1]}}, {"clear_depth", clearDepth},
+                  {"gl_errors", {{"prior", FpDepthErrorsJson(prior)}, {"profile", FpDepthErrorsJson(profileErrors)}}}});
+    if (!prior.Clear() || !profileErrors.Clear() || drawFbo != 0 || readFbo != 0 || !core ||
+        viewport[0] != 0 || viewport[1] != 0 || viewport[2] != width || viewport[3] != height ||
+        depthBits != 24 || componentType != GL_UNSIGNED_NORMALIZED || samples != 0 || sampleBuffers != 0 ||
+        depthRange[0] != 0.f || depthRange[1] != 1.f || clearDepth != 1.f)
+    {
+      report["depth"] = std::move(depth);
+      refuse("post-world framebuffer is not the clean default unsampled D24 profile");
+    }
+
+    std::vector<float> pixels(size_t(width) * height, std::numeric_limits<float>::quiet_NaN());
+    const auto readback = ReadFpToolDepth(0, 0, 0, width, height, pixels.data());
+    depth["readback"] = FpDepthReadbackJson(readback);
+    if (!readback.Prior.Clear() || !readback.Accepted() ||
+        !std::all_of(pixels.begin(), pixels.end(), [](float v) { return std::isfinite(v) && v >= 0.f && v <= 1.f; }))
+    {
+      report["depth"] = std::move(depth);
+      refuse("world depth readback, state restoration or client payload could not be qualified");
+    }
+
+    constexpr const char *name = "tp-held-carrier.depth-f32";
+    const auto outputPath = Path.parent_path() / name;
+#if defined(_WIN32)
+    auto *file = _wfopen(outputPath.c_str(), L"wbx");
+#else
+    auto *file = std::fopen(outputPath.c_str(), "wbx");
+#endif
+    if (!file)
+      refuse("cannot open a fresh world depth payload");
+    const auto written = std::fwrite(pixels.data(), sizeof(float), pixels.size(), file);
+    const auto closed = std::fclose(file);
+    if (written != pixels.size() || closed != 0)
+      refuse("cannot write the complete world depth payload");
+    depth.update({{"file", name}, {"format", "f32-le-bottom-up"},
+                  {"bytes", pixels.size() * sizeof(float)}, {"float_bytes", sizeof(float)}});
+    report["depth"] = std::move(depth);
+    return report;
 #endif
   }
 
@@ -1192,6 +1346,17 @@ private:
                   draw.at("stamped_sky_block") == draw.at("uniform_sky_block") &&
                   draw.at("uniform_sky_block") == audit.at("presentation").at("eased"),
               "each actual held primitive binds the naturally eased carrier light");
+    }
+    if (RequireLegacyHeldCarrierOcclusion)
+    {
+      const auto &occlusion = audit.at("occlusion");
+      Require(occlusion.at("capture_sequence") == frame.at("capture_sequence") &&
+                  occlusion.at("actor_id") == frame.at("actor_id") &&
+                  occlusion.at("item_instance") == frame.at("active_item_instance") &&
+                  occlusion.at("world_epoch") == frame.at("world_epoch") &&
+                  occlusion.at("streaming_frame_epoch") == frame.at("streaming_frame_epoch") &&
+                  occlusion.at("depth").at("readback").at("accepted") == true,
+              "complete actor prefix and accepted pre-GUI depth belong to the held capture");
     }
   }
 
@@ -1867,6 +2032,7 @@ private:
   bool Ready{false}, Done{false}, FpContacts{false}, FpWorldArms{false};
   bool PinActor{true}, RequireLegacyFp{false}, RequireLegacyLoose{false};
   bool ObserveLegacyLoose{false}, RequireLegacyHeldCarrier{false};
+  bool RequireLegacyHeldCarrierOcclusion{false};
   float FpRightGap{1e9f}, FpLeftGap{1e9f};
 };
 } // namespace cutum

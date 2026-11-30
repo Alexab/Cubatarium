@@ -50,6 +50,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
+#include <iterator>
 #include <glm/gtc/type_ptr.hpp>
 
 namespace cutum
@@ -65,6 +66,129 @@ void UCreatureDrawPass::InspectVisualAssets(VisualAssetCensus &census) const
 
 namespace
 {
+void CaptureCarrierBodyKeys(LegacyHeldCarrierDrawAudit &audit,
+                            const std::vector<CreatureDrawRequest> &requests)
+{
+  auto &occlusion = *audit.Occlusion;
+  const auto count = audit.HeldRangeFirst - audit.ActorRangeFirst;
+  // Bounds apply only to the one fixed diagnostic carrier.
+  constexpr size_t maxDraws = 64, maxVertices = 8192, maxIndices = 12288;
+  if (count == 0 || count > maxDraws)
+  {
+    occlusion.Refusal = "target actor has no supported bounded rigid prefix";
+    return;
+  }
+  size_t vertices = 0, indices = 0;
+  occlusion.Body.reserve(count);
+  for (size_t i = audit.ActorRangeFirst; i < audit.HeldRangeFirst; ++i)
+  {
+    const auto &request = requests[i];
+    LegacyHeldCarrierBodyIssue draw;
+    draw.QueueIndex = i;
+    draw.SubmittedMvp = request.Mvp;
+    draw.SubmittedTexture = request.Texture;
+    if (request.Kind == CreatureDrawKind::SkeletalMesh && request.SkeletalMesh)
+    {
+      const auto &mesh = *request.SkeletalMesh;
+      constexpr size_t stride = 5;
+      if (mesh.interleavedPosUv.size() % stride != 0)
+      {
+        occlusion.Refusal = "target actor rigid mesh has incomplete source vertices";
+        return;
+      }
+      draw.Mesh = &mesh;
+      draw.Positions = mesh.interleavedPosUv.data();
+      draw.Indices = mesh.indices.data();
+      draw.PositionStride = stride;
+      draw.VertexCount = mesh.interleavedPosUv.size() / stride;
+      draw.IndexCount = mesh.indices.size();
+      draw.MeshHash = mesh.GpuHash ? mesh.GpuHash : SkeletalMeshGpuHash(mesh);
+    }
+    else if (request.Kind == CreatureDrawKind::TexturedPart)
+    {
+      draw.Part = request.PartMesh;
+      draw.Positions = kCreaturePartPositions;
+      draw.Indices = kCreaturePartIndices;
+      draw.PositionStride = 3;
+      draw.VertexCount = std::size(kCreaturePartPositions) / draw.PositionStride;
+      draw.IndexCount = std::size(kCreaturePartIndices);
+    }
+    else
+    {
+      occlusion.Refusal = "target actor prefix contains an unsupported nonrigid draw";
+      return;
+    }
+    if (draw.VertexCount == 0 || draw.IndexCount == 0 || draw.IndexCount % 3 != 0 ||
+        draw.VertexCount > maxVertices - vertices || draw.IndexCount > maxIndices - indices)
+    {
+      occlusion.Refusal = "target actor rigid geometry exceeds the diagnostic source domain";
+      return;
+    }
+    vertices += draw.VertexCount;
+    indices += draw.IndexCount;
+    occlusion.Body.push_back(draw);
+  }
+}
+
+void CheckCarrierBodyKeys(LegacyHeldCarrierOcclusionAudit &occlusion,
+                          const std::vector<CreatureDrawRequest> &requests)
+{
+  if (occlusion.Refusal)
+    return;
+  for (const auto &draw : occlusion.Body)
+  {
+    const auto issues = std::count_if(requests.begin(), requests.end(), [&](const auto &request)
+    {
+      if (request.Texture != draw.SubmittedTexture || request.Mvp != draw.SubmittedMvp)
+        return false;
+      return draw.Mesh ? request.Kind == CreatureDrawKind::SkeletalMesh && request.SkeletalMesh.get() == draw.Mesh
+                       : request.Kind == CreatureDrawKind::TexturedPart && request.PartMesh == draw.Part;
+    });
+    if (issues != 1)
+    {
+      occlusion.Refusal = "target actor draw key is ambiguous in the actual render queue";
+      return;
+    }
+  }
+}
+
+void RecordCarrierBodyIssue(LegacyHeldCarrierOcclusionAudit &occlusion,
+                            const glm::mat4 &mvp, GLuint texture,
+                            const BoneSkeletonCubeMeshCpu *mesh, CreaturePartMesh part)
+{
+  if (occlusion.Refusal)
+    return;
+  for (auto &draw : occlusion.Body)
+  {
+    if (draw.Mesh != mesh || (!mesh && draw.Part != part) ||
+        draw.SubmittedMvp != mvp || draw.SubmittedTexture != texture)
+      continue;
+    ++draw.Issues;
+    GLint program = 0, boundTexture = 0, samplerUnit = -1, activeTexture = 0;
+    glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+    draw.Program = static_cast<GLuint>(program);
+    const GLint mvpLocation = program > 0 ? glGetUniformLocation(draw.Program, "mvp_matrix") : -1;
+    const GLint samplerLocation = program > 0 ? glGetUniformLocation(draw.Program, "texture0") : -1;
+    if (mvpLocation >= 0)
+      glGetUniformfv(draw.Program, mvpLocation, glm::value_ptr(draw.BoundMvp));
+    if (samplerLocation >= 0)
+      glGetUniformiv(draw.Program, samplerLocation, &samplerUnit);
+    glGetIntegerv(GL_ACTIVE_TEXTURE, &activeTexture);
+    draw.UniformsPresent = mvpLocation >= 0 && samplerUnit == 0 && activeTexture == GL_TEXTURE0;
+    if (draw.UniformsPresent)
+      glGetIntegerv(GL_TEXTURE_BINDING_2D, &boundTexture);
+    draw.Texture = static_cast<GLuint>(boundTexture);
+    GLboolean depthWrite = GL_FALSE;
+    glGetBooleanv(GL_DEPTH_WRITEMASK, &depthWrite);
+    draw.DepthWrite = depthWrite == GL_TRUE;
+    draw.DepthTest = glIsEnabled(GL_DEPTH_TEST) == GL_TRUE;
+    draw.FaceCull = glIsEnabled(GL_CULL_FACE) == GL_TRUE;
+    glGetIntegerv(GL_DEPTH_FUNC, &draw.DepthFunc);
+    glGetIntegerv(GL_CULL_FACE_MODE, &draw.CullFaceMode);
+    glGetIntegerv(GL_FRONT_FACE, &draw.FrontFace);
+  }
+}
+
 template <typename Audit>
 void RecordLegacyPrimitive(Audit &audit, const glm::mat4 &mvp,
                            GLuint texture, const BoneSkeletonCubeMeshCpu &mesh)
@@ -404,6 +528,8 @@ void UCreatureDrawPass::DrawTexturedPart(const glm::mat4 &mvp, GLuint texture,
 
   glBindVertexArray(vao);
   glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
+  if (auto *audit = UHeldLegacyCarrierDrawAuditScope::Current; audit && audit->Occlusion)
+    RecordCarrierBodyIssue(*audit->Occlusion, mvp, texture, nullptr, mesh);
   glBindVertexArray(0);
 
   creatureShader->Unuse();
@@ -495,7 +621,11 @@ void UCreatureDrawPass::DrawBoneSkeletonMesh(
       audit && audit->LegacyLoose)
     RecordLegacyPrimitive(*audit->LegacyLoose, mvp, texture, mesh);
   if (auto *audit = UHeldLegacyCarrierDrawAuditScope::Current)
+  {
     RecordLegacyPrimitive(*audit, mvp, texture, mesh);
+    if (audit->Occlusion)
+      RecordCarrierBodyIssue(*audit->Occlusion, mvp, texture, &mesh, CreaturePartMesh::Box);
+  }
   glBindVertexArray(0);
 
   creatureShader->Unuse();
@@ -997,6 +1127,8 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
         {
           audit->ActorRangeFirst = firstRequest;
           audit->ActorRangeEnd = Queue.Size();
+          if (audit->Occlusion)
+            CaptureCarrierBodyKeys(*audit, Queue.InspectRequests());
           for (size_t i = 0; i < audit->Primitives.size(); ++i)
           {
             const auto &request = Queue.InspectRequests()[audit->HeldRangeFirst + i];
@@ -1129,6 +1261,8 @@ void UCreatureDrawPass::FlushDrawQueue(UWorld &world, UGeometryEngine &engine,
       world, engine.GetCreatureDrawQueue(), viewProj,
       engine.GetRenderSettings().FrustumCulling,
       ItemFrameProfile.CameraPosition, ItemDrawDistance, ItemLocalLight);
+  if (auto *audit = UHeldLegacyCarrierDrawAuditScope::Current; audit && audit->Occlusion)
+    CheckCarrierBodyKeys(*audit->Occlusion, Queue.InspectRequests());
   if (ItemRenderer)
   {
     UItemSurfaceBatchScope batch(*ItemRenderer);
