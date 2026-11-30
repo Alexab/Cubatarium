@@ -4243,6 +4243,8 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
                                                  : nullptr;
       auto legacyPhysicalCargo = ItemWorldVisualQa ? ItemWorldVisualQa->CreateLegacyPhysicalCargoAudit()
                                                   : nullptr;
+      auto naturalWornBody = ItemWorldVisualQa ? ItemWorldVisualQa->CreateNaturalWornBodyAudit()
+                                               : nullptr;
       {
         const auto *outerAudit = UItemSurfaceDrawAuditScope::Current;
         UItemSurfaceDrawAuditScope scope(ItemWorldVisualQa ? &worldItems : nullptr,
@@ -4250,6 +4252,7 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
                                          outerAudit ? outerAudit->Field : nullptr);
         UHeldLegacyCarrierDrawAuditScope heldCarrierScope(heldLegacyCarrier.get());
         ULegacyPhysicalCargoDrawAuditScope physicalCargoScope(legacyPhysicalCargo.get());
+        UNaturalWornBodyFieldAuditScope naturalWornScope(naturalWornBody.get());
         Geometry->Paint(width, height, viewDuration);
       }
       World->RecordFirstRenderedRequiredRing();
@@ -4261,6 +4264,8 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
         ItemWorldVisualQa->RecordLegacyHeldCarrierAudit(*heldLegacyCarrier);
       if (legacyPhysicalCargo)
         ItemWorldVisualQa->RecordLegacyPhysicalCargoAudit(*legacyPhysicalCargo);
+      if (naturalWornBody)
+        ItemWorldVisualQa->RecordNaturalWornBodyAudit(*naturalWornBody);
       World->SetLastGeometryPaintMs(
           std::chrono::duration<double, std::milli>(
               std::chrono::high_resolution_clock::now() - geometry_paint_begin)

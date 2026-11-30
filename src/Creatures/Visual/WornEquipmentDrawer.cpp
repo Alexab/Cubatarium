@@ -18,6 +18,7 @@
 #include "Items/ItemPresentationMath.h"
 #include "Items/ItemVisualDefaults.h"
 #include "Items/LegacyHeldCarrierDrawAudit.h"
+#include "Items/NaturalWornBodyFieldAudit.h"
 #include "Items/LegacyVisualAssetCache.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Render/GlIncludes.h"
@@ -1155,8 +1156,32 @@ void WornEquipmentDrawer::SubmitFromCreature(CreatureDrawQueue &queue,
   }
   for (size_t i = 0; i < slots.size(); ++i)
   {
+    auto *audit = UNaturalWornBodyFieldAuditScope::Current;
+    const bool selected = audit && i == 0 && audit->Actor == creature.GetId() &&
+        slots[i].ItemId == "leather_head" &&
+        audit->ArmorInstance == creature.GetInventory().GetEquippedArmor(i).instanceId;
+    const auto first = selected ? queue.Size() : 0;
     SubmitItemOnBones(&queue, nullptr, slots[i].ItemId, i, viewProj, bodyMat,
                       bones, false, bounds);
+    if (!selected || queue.Size() != first + 1)
+      continue;
+    const auto &draw = queue.InspectRequests()[first];
+    if (draw.Kind != CreatureDrawKind::ItemSurface || !draw.ItemSurface)
+      continue;
+    auto &worn = audit->Worn;
+    ++worn.Admissions;
+    audit->WornRangeFirst = first;
+    audit->WornRangeEnd = queue.Size();
+    worn.Request = draw.ItemSurface.get();
+    worn.Path = worn.Request->Path;
+    worn.ViewProjection = viewProj;
+    worn.SubmittedMvp = draw.Mvp;
+    worn.OwnSamplePositionPresent = worn.Request->LightSamplePosition.has_value();
+    glm::mat4 hatPose(1.f);
+    worn.HatPrepared = bones("hat", hatPose) && bounds &&
+        bounds("hat", worn.HatLow, worn.HatHigh);
+    if (worn.HatPrepared)
+      worn.HatWorld = bodyMat * hatPose;
   }
 }
 
