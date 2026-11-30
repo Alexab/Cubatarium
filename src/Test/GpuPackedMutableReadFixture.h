@@ -488,17 +488,73 @@ void RunCacheControls(Check expect, UBlockRegistry &registry,
     cache.RebuildDirtyChunksWithStats(world, registry, 8, 0, false, 0);
     const auto *batches = cache.DebugGetChunkBatches(coord);
     const auto *chunk = world.GetChunkManager().GetChunk(coord);
-    expect(cache.GetPublishCount(coord) == publish + 1 && cache.IsPublishedMeshCurrentForInputs(coord, world) &&
-               !cache.HasLiveGpuDraw(coord) && allocator.GetSlot(coord) == nullptr &&
-               cache.GetDrawnCenterContentRev(coord) == chunk->GetContentRevision() &&
-               !cache.IsChunkMeshDirty(coord) && cache.GetPendingGpuAppliesCount() == 0 &&
-               batches && batches->size() == 1 && batches->front().blockId == stone &&
-               batches->front().vertices.size() == kFaceCount * 4 && batches->front().indices.size() == kFaceCount * 6 &&
-               batches->front().renderLightBinding && resources.IsResident(batches->front().renderLightBinding) &&
-               driver.fences == 0 && driver.emits == 0 &&
-               credits.GpuPendingBytes() == gpu_base && credits.ResultPendingBytes() == result_base,
-           "one fresh CPU publication pays the debt and replaces the packed draw with current lit geometry");
-    const auto &vertices = batches->front().vertices;
+    const auto *batch = batches && !batches->empty() ? &batches->front() : nullptr;
+    const auto publish_count = cache.GetPublishCount(coord);
+    const bool current = cache.IsPublishedMeshCurrentForInputs(coord, world);
+    const bool live_gpu = cache.HasLiveGpuDraw(coord);
+    const auto *slot = allocator.GetSlot(coord);
+    const auto drawn_content = cache.GetDrawnCenterContentRev(coord);
+    const auto world_content = chunk->GetContentRevision();
+    const bool dirty = cache.IsChunkMeshDirty(coord);
+    const auto gpu_pending = cache.GetPendingGpuAppliesCount();
+    const auto batch_count = batches ? batches->size() : 0;
+    const auto material = batch ? batch->blockId : BLOCK_AIR;
+    const auto vertex_count = batch ? batch->vertices.size() : 0;
+    const auto index_count = batch ? batch->indices.size() : 0;
+    const bool binding = batch && batch->renderLightBinding;
+    const bool resident = binding && resources.IsResident(batch->renderLightBinding);
+    const auto gpu_bytes = credits.GpuPendingBytes();
+    const auto result_bytes = credits.ResultPendingBytes();
+    const bool published_once = publish_count == publish + 1;
+    const bool draw_replaced = current && !live_gpu && !slot && drawn_content == world_content;
+    const bool debt_retired = !dirty && gpu_pending == 0;
+    const bool batch_exact = batch_count == 1 && material == stone &&
+        vertex_count == kFaceCount * 4 && index_count == kFaceCount * 6;
+    const bool gpu_unused = driver.fences == 0 && driver.emits == 0;
+    const bool credits_released = gpu_bytes == gpu_base && result_bytes == result_base;
+    if (!(published_once && draw_replaced && debt_retired && batch_exact && resident &&
+          gpu_unused && credits_released))
+    {
+      const auto after_cpu = cache.InspectPublicationStorage({});
+      const auto *target = demand.Find(coord);
+      std::cerr << "mutable_read_cache_cpu case=" << int(mode)
+                << " publish=" << publish_count << " expected=" << publish + 1 << " current=" << current
+                << " live_gpu=" << live_gpu << " bound_slot=" << bool(slot)
+                << " drawn_content=" << drawn_content << " world_content=" << world_content
+                << " dirty=" << dirty << " pending_gpu=" << gpu_pending
+                << " batches=" << batch_count << " material=" << material << " expected_material=" << stone
+                << " vertices=" << vertex_count << " indices=" << index_count
+                << " binding=" << binding << " resident=" << resident
+                << " fences=" << driver.fences << " emits=" << driver.emits
+                << " gpu_bytes=" << gpu_bytes << '/' << gpu_base
+                << " result_bytes=" << result_bytes << '/' << result_base
+                << " completed=" << after_cpu.completed_results << " returned=" << after_cpu.returned
+                << " awaiting=" << after_cpu.awaiting << " notices=" << after_cpu.pending_publication_notices
+                << " mesh_revision=" << cache.GetChunkMeshRevision(coord)
+                << " demand_desired=" << (target ? target->desired_geom_rev : 0)
+                << " demand_published=" << (target ? target->published_geom_rev : 0)
+                << " light_field_revision=" << chunk->GetLightFieldRevision()
+                << " settled_light_revision=" << (target ? target->settled_light_rev : 0) << '\n';
+      for (size_t index = 0; index < 24; ++index)
+      {
+        JobStageSpan span;
+        if (!UJobStageTrace::Get(index, span))
+          break;
+        if (span.cx == coord.x && span.cy == coord.y && span.cz == coord.z && span.job_id >= failed_job)
+          std::cerr << "mutable_read_cache_stage job=" << span.job_id
+                    << " stage=" << UJobStageTrace::StageName(span.stage)
+                    << " reason=" << UJobStageTrace::TerminalReasonName(span.terminal_reason)
+                    << " source_revision=" << span.source_geom_rev
+                    << " published_revision=" << span.published_geom_rev << '\n';
+      }
+    }
+    expect(published_once, "one fresh CPU publication increments the count once");
+    expect(draw_replaced, "the CPU publication replaces the packed draw with current geometry");
+    expect(debt_retired, "the completed CPU publication clears the mesh debt");
+    expect(batch_exact, "the CPU publication contains the authored material and six faces");
+    expect(resident, "the CPU replacement owns a resident physical light binding");
+    expect(gpu_unused && credits_released, "CPU recovery avoids another packed kick and retires the credits");
+    const auto &vertices = batch->vertices;
     const auto bounds = std::minmax_element(
         vertices.begin(), vertices.end(), [](const auto &a, const auto &b) { return a.px < b.px; });
     expect(bounds.first->px == static_cast<float>(replacement_cell.x) - 0.5f &&
