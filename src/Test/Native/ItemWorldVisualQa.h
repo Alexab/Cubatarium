@@ -389,6 +389,7 @@ public:
     const auto vec2 = [](const glm::vec2 &v) { return Json{v.x, v.y}; };
     const auto &worn = audit.Worn;
     const auto &torso = audit.Torso;
+    const auto &outline = audit.Outline;
     Require(worn.Request && worn.Admissions == 1 && worn.Flushes == 1 && worn.DrawCount == 2 &&
                 worn.Issues.Draws.size() == 2 && worn.HatPrepared && !worn.OwnSamplePositionPresent &&
                 audit.WornRangeEnd == audit.ActorRangeEnd && audit.WornRangeEnd - audit.WornRangeFirst == 1,
@@ -401,6 +402,7 @@ public:
         "natural-worn-body-depth-refusal.v1");
     const auto &carrier = audit.Carrier;
     joined.update({{"creature_generation", audit.CreatureGeneration}, {"sample_requests", carrier.Requests},
+                   {"observer_inline_bytes", sizeof(audit)},
                    {"actor_range", {audit.ActorRangeFirst, audit.ActorRangeEnd}},
                    {"worn_range", {audit.WornRangeFirst, audit.WornRangeEnd}},
                    {"body_origin", vec3(carrier.BodyOrigin)}, {"body_size", vec3(carrier.BodySize)},
@@ -412,6 +414,42 @@ public:
                                     {"weather_sky_attenuation", carrier.WeatherSkyAttenuation},
                                     {"precipitation_intensity", carrier.PrecipitationIntensity}, {"min_ambient", carrier.MinAmbient},
                                     {"distance_fog", carrier.DistanceFog}, {"fog_color", vec3(carrier.FogColor)}}}});
+    Require(outline.Passes == 1 && outline.WorldEpoch == audit.WorldEpoch &&
+                outline.FrameEpoch == audit.FrameEpoch && outline.IssueCount <= outline.Issues.size(),
+            "selection outline pass belongs to the same natural actor frame");
+    auto selection = identity;
+    selection.update({{"passes", outline.Passes}, {"observer_inline_bytes", sizeof(outline)},
+                      {"break_target", outline.BreakTarget},
+                      {"place_target", outline.PlaceTarget}, {"issue_count", outline.IssueCount},
+                      {"source_vertex_array", outline.SourceVertexArray},
+                      {"source_element_buffer", outline.SourceElementBuffer}});
+    auto positions = Json::array();
+    for (size_t i = 0; i + 2 < outline.Positions.size(); i += 3)
+      positions.push_back({outline.Positions[i], outline.Positions[i + 1], outline.Positions[i + 2]});
+    selection["positions"] = std::move(positions);
+    selection["indices"] = Json::array();
+    for (const auto index : outline.Indices)
+      selection["indices"].push_back(index);
+    selection["issues"] = Json::array();
+    for (size_t i = 0; i < outline.IssueCount; ++i)
+    {
+      const auto &issue = outline.Issues[i];
+      Require(issue.Issues == 1 && issue.BeforeBody && issue.UniformsPresent,
+              "actual selection line issue precedes the observed actor body");
+      selection["issues"].push_back(
+          {{"order", issue.Order}, {"issues", issue.Issues}, {"break_target", issue.BreakTarget},
+           {"cell", {issue.Cell.x, issue.Cell.y, issue.Cell.z}}, {"block", issue.Block},
+           {"low", vec3(issue.Low)}, {"high", vec3(issue.High)},
+           {"submitted_mvp", MatrixJson(issue.SubmittedMvp)}, {"bound_mvp", MatrixJson(issue.BoundMvp)},
+           {"submitted_color", {issue.SubmittedColor.r, issue.SubmittedColor.g, issue.SubmittedColor.b, issue.SubmittedColor.a}},
+           {"bound_color", {issue.BoundColor.r, issue.BoundColor.g, issue.BoundColor.b, issue.BoundColor.a}},
+           {"program", issue.Program}, {"vertex_array", issue.VertexArray},
+           {"element_buffer", issue.ElementBuffer}, {"draw_mode", issue.DrawMode},
+           {"index_count", issue.IndexCount}, {"line_width", issue.LineWidth},
+           {"depth_test", issue.DepthTest}, {"depth_write", issue.DepthWrite}, {"depth_func", issue.DepthFunc},
+           {"uniforms_present", issue.UniformsPresent}, {"before_body", issue.BeforeBody}});
+    }
+    joined["selection_outline"] = std::move(selection);
     auto material = Json::array();
     for (const auto &draw : worn.Issues.Draws)
       material.push_back({{"primitive", draw.Primitive}, {"node", draw.Node}, {"material", draw.Material},
