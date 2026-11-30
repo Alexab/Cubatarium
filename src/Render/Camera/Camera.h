@@ -26,6 +26,11 @@ namespace cutum
 class UViewEngine;
 class UWorld;
 
+struct CameraLensSnapshot
+{
+  float VerticalFovDegrees, AspectRatio, NearPlane, FarPlane;
+};
+
 const float YAW = -90.0f;
 const float PITCH = 0.0f;
 const float SPEED = 3.0f;
@@ -81,6 +86,10 @@ public:
 
   glm::mat4 GetPose() const;
   glm::mat4 GetProjection() const;
+  CameraLensSnapshot GetPerspectiveLens() const
+  {
+    return {Fov, AspectRatio, NearPlane, FarPlane};
+  }
   glm::mat4 GetViewMatrix() const;
   glm::mat4 GetMvpMatrix() const;
 

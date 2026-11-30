@@ -25,6 +25,7 @@
 #include "Render/Mesh/ChunkMeshCache.h"
 #include "Test/Native/FpToolDepthReadback.h"
 #include "Test/Native/FpArmMaterialReadback.h"
+#include "Test/Native/SkinnedRatCapture.h"
 #include "Test/Native/NaturalWornAtlasReadback.h"
 #include "ThirdParty/stb_image_write.h"
 #include "World/Chunks/ChunkManager.h"
@@ -173,6 +174,19 @@ public:
         throw std::runtime_error("FP procedural capture requires the fixed unpinned lit tool profile");
       ModernFpOcclusion = std::make_unique<NativeFpToolOcclusion>();
       ModernFpOcclusion->Procedural = std::make_unique<FpProceduralHeldAudit>();
+    }
+    if (Request.value("require_skinned_rat_material", false))
+    {
+      if (ModernFpOcclusion || ModernFpTool || RequireLegacyFp || ObserveLegacyLoose ||
+          RequireLegacyHeldCarrier || RequireLegacyPhysicalCargo || RequireNaturalWorn ||
+          RequireNaturalLegacyWorn || Ids.size() != 1 || Ids.front() != "rat" ||
+          Subject != "creature" || PinActor || !Interaction.empty() ||
+          Request.value("perspective", "first") != "first" ||
+          Request.value("hand", "right") != "right" || Request.value("body", "male") != "male" ||
+          Request.value("mode", "creative") != "creative" || Request.at("light") != "interior-lit" ||
+          Request.at("scale") != 1 || Request.at("width") != 1600 || Request.at("height") != 900)
+        throw std::runtime_error("Skinned rat capture requires its fixed unpinned ordinary creature profile");
+      SkinnedRat = std::make_unique<NativeSkinnedRatCapture>();
     }
     auto *actor = world.GetControlledCreature();
     auto camera = world.GetCurrentUserCamera();
@@ -414,6 +428,63 @@ public:
         identity, audit.Occlusion, audit.ActorRangeFirst, audit.ActorRangeEnd,
         "legacy-physical-cargo.depth-f32", "legacy-physical-cargo-depth-refusal.json", "legacy-physical-cargo-depth-refusal.v1");
   }
+  SkinnedCreatureFieldAudit *CreateSkinnedRatAudit()
+  {
+    if (!SkinnedRat || SkinnedRat->Started || Done || !Ready ||
+        Seconds(Started) < 5. || Seconds(ItemStarted) < StageDelay())
+      return nullptr;
+    const auto *target = World.GetCreature(CargoCreature);
+    const auto camera = World.GetCurrentUserCamera();
+    Require(target && target->GetTypeId() == "rat" && !target->ExternalMotion && camera,
+            "skinned rat retains ordinary world locomotion and camera");
+    auto &owner = *SkinnedRat;
+    owner.Started = true;
+    owner.Folder = Path.parent_path();
+    const auto lens = camera->GetPerspectiveLens();
+    owner.Context = {{"room_base", {Base.x,Base.y,Base.z}},
+        {"initial_actor_positions", Report.at("initial_positions")},
+        {"controlled_actor_id", World.GetControlledCreature()->GetId()},
+        {"camera", {{"position", NativeSkinnedRatCapture::V3(camera->GetRenderPosition())},
+                    {"front", NativeSkinnedRatCapture::V3(camera->GetFront())},
+                    {"world_up", NativeSkinnedRatCapture::V3(camera->GetWorldUp())},
+                    {"fov_deg", lens.VerticalFovDegrees}, {"aspect_ratio", lens.AspectRatio},
+                    {"near_plane", lens.NearPlane}, {"far_plane", lens.FarPlane},
+                    {"view", MatrixJson(camera->GetViewMatrix())}, {"projection", MatrixJson(camera->GetProjection())}}}};
+    auto &audit = owner.Audit;
+    audit.Actor = target->GetId();
+    audit.CaptureSequence = RenderFrameSequence + 1;
+    audit.WorldEpoch = World.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    audit.FrameEpoch = World.GetStreamingFrameEpoch();
+    audit.CreatureGeneration = World.GetCreatureGeneration();
+    audit.RecordOwner = &owner;
+    audit.RecordStage = [](void *context, SkinnedCreatureDrawStage stage) {
+      static_cast<NativeSkinnedRatCapture *>(context)->Record(stage);
+    };
+    return &audit;
+  }
+
+  void RecordSkinnedRatAudit(SkinnedCreatureFieldAudit &audit)
+  {
+    PendingSkinnedRat = SkinnedRat->Serialize();
+    // Persist a typed failed observation before refusing a nonqualified draw.
+    Report["skinned_rat_observation"] = PendingSkinnedRat;
+    const bool qualified = audit.PoseUpdates == 1 && audit.Admissions == 1 && audit.QueuedMatches == 1 &&
+        audit.Stamps == 1 && audit.Issues == 1 && audit.Issue.Issues == 1 && audit.LocalLight &&
+        audit.QueueKeyQualified && audit.Light.Requests == 1 && audit.Light.Physical && audit.Light.Sample.IsReady() &&
+        audit.Light.Sample.state == SceneLightState::Computed && audit.Light.Sample.field_incarnation != 0 &&
+        audit.Light.Sample.field_revision != 0 &&
+        audit.Gpu.Supported && audit.Gpu.Readback && audit.Gpu.BufferStateRestored &&
+        audit.PaletteGpu.CpuCount == 17 && audit.PaletteGpu.ReadCount == 17 && SkinnedRat->Stages.size() == 2;
+    audit.Visual = nullptr;
+    audit.Primitive = nullptr;
+    audit.Palette = nullptr;
+    audit.Issue.Mesh = nullptr;
+    audit.RecordOwner = nullptr;
+    audit.RecordStage = nullptr;
+    Require(qualified, "one source-pose own-field queued rat issues one qualified actual skinned primitive");
+    Report.erase("skinned_rat_observation");
+  }
+
   std::unique_ptr<NaturalWornBodyFieldAudit> CreateNaturalWornBodyAudit() const
   {
     if (!(RequireNaturalWorn || RequireNaturalLegacyWorn) || Done || !Ready || Seconds(Started) < 5. || Seconds(ItemStarted) < StageDelay())
@@ -883,6 +954,7 @@ public:
     auto modernFpTool = std::exchange(PendingModernFpTool, nlohmann::json{});
     auto fpHeldBlock = std::exchange(PendingFpHeldBlock, nlohmann::json{});
     auto fpProcedural = std::exchange(PendingFpProcedural, nlohmann::json{});
+    auto skinnedRat = std::exchange(PendingSkinnedRat, nlohmann::json{});
     if (Done || (!Ready && !(Interaction == "utility" && Stage > 0)) ||
         UtilityPending || Seconds(Started) < 5. ||
         Seconds(ItemStarted) < StageDelay())
@@ -901,6 +973,8 @@ public:
     if (RequireLegacyHeldCarrierOcclusion && !legacyHeldCarrier.contains("occlusion"))
       return false;
     if (ModernFpOcclusion && !ModernFpOcclusion->Started)
+      return false;
+    if (SkinnedRat && !SkinnedRat->Started)
       return false;
     if (width != Request.at("width") || height != Request.at("height"))
     {
@@ -1036,6 +1110,20 @@ public:
                   frame["fp_procedural"].at("capture_sequence") == captureSequence &&
                   frame["fp_procedural"].at("streaming_frame_epoch") == world.GetStreamingFrameEpoch(),
               "actual procedural evidence belongs to this frame and inventory instance");
+    }
+    if (SkinnedRat)
+    {
+      frame["capture_sequence"] = captureSequence;
+      frame["world_epoch"] = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+      frame["streaming_frame_epoch"] = world.GetStreamingFrameEpoch();
+      frame["creature_generation"] = world.GetCreatureGeneration();
+      frame["skinned_rat"] = std::move(skinnedRat);
+      Require(frame["skinned_rat"].is_object() && frame["skinned_rat"].at("actor_id") == CargoCreature &&
+                  frame["skinned_rat"].at("capture_sequence") == captureSequence &&
+                  frame["skinned_rat"].at("world_epoch") == frame["world_epoch"] &&
+                  frame["skinned_rat"].at("streaming_frame_epoch") == frame["streaming_frame_epoch"] &&
+                  frame["skinned_rat"].at("creature_generation") == frame["creature_generation"],
+              "skinned rat observation belongs to this actual creature generation and frame");
     }
     if (ObserveLegacyLoose)
     {
@@ -2924,6 +3012,8 @@ private:
   nlohmann::json PendingModernFpTool;
   nlohmann::json PendingFpHeldBlock;
   nlohmann::json PendingFpProcedural;
+  std::unique_ptr<NativeSkinnedRatCapture> SkinnedRat;
+  nlohmann::json PendingSkinnedRat;
   uint64_t RenderFrameSequence{0};
   bool Ready{false}, Done{false}, FpContacts{false}, FpWorldArms{false};
   bool PinActor{true}, RequireLegacyFp{false}, RequireLegacyLoose{false};
