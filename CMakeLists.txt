@@ -3457,9 +3457,10 @@ if(TARGET CubatariumCompileConfig)
   add_test(NAME legacy_fp_item_field_driver_test
     COMMAND $<TARGET_FILE:legacy_fp_item_field_driver_test>
       "${CMAKE_SOURCE_DIR}"
-      "${CMAKE_CURRENT_BINARY_DIR}/s5-legacy-fp/driver.json")
+      "${CMAKE_CURRENT_BINARY_DIR}/s5-legacy-loose/driver.json")
   set_tests_properties(legacy_fp_item_field_driver_test PROPERTIES
     LABELS "gpu;integration;rendering;lighting"
+    ENVIRONMENT "CUBA_VISUAL_BLACK_TRACE=1;CUBATARIUM_LOG_DIR=${CMAKE_CURRENT_BINARY_DIR}/s5-legacy-loose/driver-logs"
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 120)
   add_test(NAME column_light_reconciliation_test
     COMMAND $<TARGET_FILE:world_owned_storage_test> --column-light-reconciliation)

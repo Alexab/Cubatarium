@@ -1,9 +1,11 @@
 #include "App/Platform/DesktopPlatformPaths.h"
+#include "App/Platform/Log.h"
 #include "Creatures/Visual/Gltf/CreatureGltfLoader.h"
 #include "Creatures/Visual/CreatureDrawQueue.h"
 #include "Game/Inventory/InventoryTypes.h"
 #include "Items/LegacyLooseItemDrawAudit.h"
 #include "Test/Native/ItemPresentationQa.h"
+#include "Test/LegacyLooseQueueFixture.h"
 #include "World/Items/WorldItemSystem.h"
 #include <GLFW/glfw3.h>
 #include <array>
@@ -410,6 +412,7 @@ void TestCases(const fs::path &repository, const fs::path &report_path, Json &re
   const bool icon_match = CapturePixels(icon_probes, Albedo, false, icon);
   report["rows"].push_back(std::move(icon));
   Check(icon_match && glGetError() == GL_NO_ERROR, "legacy GUI icon remains unlit after gameplay draws");
+  cutum::RunLegacyLooseQueueControls(report, assets);
 }
 } // namespace
 
@@ -421,6 +424,9 @@ int main(int argc, char **argv)
     return 2;
   }
   const auto report_path = fs::absolute(argv[2]);
+  fs::create_directories(report_path.parent_path());
+  CubatariumSetSuppressErrorDialogs(true);
+  CubatariumInitLogging(argv[0], false);
   Json report{{"schema", "s5.04.legacy-fp-item-field.v1"}, {"status", "FAIL"},
               {"rows", Json::array()}};
   GLFWwindow *window = nullptr;
@@ -452,6 +458,7 @@ int main(int argc, char **argv)
     glfwDestroyWindow(window);
   }
   glfwTerminate();
+  CubatariumShutdownLogging();
   std::ofstream output(report_path);
   output << report.dump(2) << '\n';
   output.close();

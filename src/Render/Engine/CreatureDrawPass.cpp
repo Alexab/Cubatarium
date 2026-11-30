@@ -513,10 +513,10 @@ void UCreatureDrawPass::DrawItemSurface(const ItemDrawRequest &request,
   glm::ivec3 sample_cell(0);
   if (request.LightSamplePosition && ItemLocalLight)
   {
-    const auto light = UWorldItemSystem::RequestDrawLight(
+    const auto own_light = UWorldItemSystem::RequestDrawLight(
         world, *request.LightSamplePosition);
-    sample_cell = light.Cell;
-    own_sample = light.Sample;
+    sample_cell = own_light.Cell;
+    own_sample = own_light.Sample;
     const auto &sample = *own_sample;
     // A previous creature/body light is a presentation fallback only.
     if (sample.IsReady())
