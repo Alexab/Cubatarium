@@ -7,6 +7,7 @@
 #include "Creatures/Visual/CreatureAppearance.h"
 #include "Creatures/Visual/CreatureTextureStorage.h"
 #include "Creatures/Visual/CreatureVisual.h"
+#include "Creatures/Visual/CreatureVisualFactory.h"
 #include "Creatures/Visual/RigidCreatureFieldAudit.h"
 #include "Pose/TerrestrialQuadrupedPosePresenter.h"
 #include "Render/Engine/CreatureDrawPass.h"
