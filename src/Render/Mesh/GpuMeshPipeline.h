@@ -103,7 +103,7 @@ public:
     Ready = 0,
     NotReady = 1,
     Failed = 2,
-    // Ordinary range construction ran out of host storage. The staging
+    // Draw-range construction ran out of host storage. The staging
     // key and PBO lease remain, and the candidate can be polled again.
     AllocationDeferred = 3,
   };
@@ -115,6 +115,9 @@ public:
   // Fresh cache output on the pinned MSVC profile. Caller-supplied retained
   // output capacity and the optional histogram path have separate bounds.
   static OrdinaryRangeStorage OrdinaryRangeStorageUpper(size_t quad_count) noexcept;
+  // Fresh cache output on the same profile. Valid occupied histogram bins
+  // exclude the AIR palette index.
+  static OrdinaryRangeStorage HistogramRangeStorageUpper(size_t nonair_bins) noexcept;
   struct CounterEmitProfile
   {
     double fence_wait_ms{0.0};
@@ -127,7 +130,7 @@ public:
                                             UBlockRegistry &registry,
                                             uint64_t timeout_ns,
                                             CounterEmitProfile *profile = nullptr);
-  /// Poll fence (timeout_ns=0 non-blocking), map PBO, build RLE ranges.
+  /// Finish optional GPU histogram sort or poll/map the PBO for RLE ranges.
   GpuFinishStatus TryFinishComputePasses(
       GpuApplyTicket &ticket, UBlockRegistry &registry, uint32_t &out_quad_count,
       std::vector<GpuBlockDrawRange> *out_ranges, bool *out_has_dark_face,

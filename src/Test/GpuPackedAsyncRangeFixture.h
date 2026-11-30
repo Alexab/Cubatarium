@@ -1,12 +1,14 @@
 #pragma once
 
 #include "Core/Jobs/PipelineAdmission.h"
+#include "Render/Gl/ComputeBufferBindings.h"
 #include "Render/Mesh/ChunkMeshCache.h"
 #include "Render/Mesh/GpuGreedyMesher.h"
 #include "Test/GpuPackedSyncFinishFixture.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Lighting/FlatLightingPipeline.h"
+#include <optional>
 
 namespace cutum::gpu_packed_async_range_fixture
 {
@@ -16,6 +18,238 @@ using gpu_packed_sync_finish_fixture::kPatchSide;
 using gpu_packed_sync_finish_fixture::kTopFirst;
 using gpu_packed_sync_finish_fixture::kTopQuads;
 inline constexpr BlockId kSolid = gpu_packed_kick_fixture::kPreviousShell;
+inline constexpr size_t kHistogramBins = 64;
+inline constexpr size_t kFacesPerBlock = 6;
+inline constexpr size_t kHistogramQuads = kHistogramBins * kFacesPerBlock;
+using HistogramFaces = std::array<PackedQuad, kHistogramQuads>;
+using HistogramPalette = std::array<BlockId, kHistogramBins + 1>;
+
+inline glm::ivec3 HistogramCell(size_t ordinal)
+{
+  return {2 + 3 * static_cast<int>(ordinal % 4),
+          2 + 3 * static_cast<int>(ordinal / 4 % 4),
+          2 + 3 * static_cast<int>(ordinal / 16)};
+}
+
+inline HistogramFaces ReadHistogramFaces(const UGpuMeshSlotAllocator &allocator, int index)
+{
+  HistogramFaces faces{};
+  GLint previous{};
+  glGetIntegerv(GL_COPY_READ_BUFFER_BINDING, &previous);
+  glBindBuffer(GL_COPY_READ_BUFFER, allocator.GetQuadSsbo());
+  glGetBufferSubData(GL_COPY_READ_BUFFER,
+                     allocator.GetSlotByIndex(index)->OffsetQuads * sizeof(PackedQuad),
+                     sizeof(faces), faces.data());
+  glBindBuffer(GL_COPY_READ_BUFFER, static_cast<GLuint>(previous));
+  return faces;
+}
+
+class HistogramCallerBindings
+{
+public:
+  explicit HistogramCallerBindings(Check expect)
+  {
+    const char *source = "#version 430\nlayout(local_size_x=1) in;\nvoid main() {}\n";
+    const auto shader = glCreateShader(GL_COMPUTE_SHADER);
+    glShaderSource(shader, 1, &source, nullptr);
+    glCompileShader(shader);
+    Program = glCreateProgram();
+    glAttachShader(Program, shader);
+    glLinkProgram(Program);
+    glDeleteShader(shader);
+    GLint linked{}, alignment{};
+    glGetProgramiv(Program, GL_LINK_STATUS, &linked);
+    glGetIntegerv(GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT, &alignment);
+    expect(Program && linked == GL_TRUE && alignment > 0,
+           "caller has an actual distinct linked GL program and SSBO alignment");
+    Stride = ((GLintptr{64} + alignment - 1) / alignment) * alignment;
+    glGenBuffers(static_cast<GLsizei>(Buffers.size()), Buffers.data());
+    for (const auto buffer : Buffers)
+    {
+      glBindBuffer(GL_SHADER_STORAGE_BUFFER, buffer);
+      glBufferData(GL_SHADER_STORAGE_BUFFER, 4 * Stride, nullptr, GL_DYNAMIC_DRAW);
+    }
+    expect(Buffers[0] && Buffers[1] && glGetError() == GL_NO_ERROR,
+           "caller owns distinct indexed and generic buffer objects");
+  }
+
+  ~HistogramCallerBindings()
+  {
+    glUseProgram(0);
+    glDeleteProgram(Program);
+    glDeleteBuffers(static_cast<GLsizei>(Buffers.size()), Buffers.data());
+  }
+
+  void Bind() const
+  {
+    glUseProgram(Program);
+    for (GLuint index = 0; index < 3; ++index)
+      glBindBufferRange(GL_SHADER_STORAGE_BUFFER, index, Buffers[0],
+                        (index + 1) * Stride, (index + 1) * 16);
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, Buffers[1]);
+  }
+
+  bool Matches() const
+  {
+    GLint program{}, buffer{};
+    glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+    glGetIntegerv(GL_SHADER_STORAGE_BUFFER_BINDING, &buffer);
+    if (program != static_cast<GLint>(Program) || buffer != static_cast<GLint>(Buffers[1]))
+      return false;
+    for (GLuint index = 0; index < 3; ++index)
+    {
+      GLint name{};
+      GLint64 start{}, size{};
+      glGetIntegeri_v(GL_SHADER_STORAGE_BUFFER_BINDING, index, &name);
+      glGetInteger64i_v(GL_SHADER_STORAGE_BUFFER_START, index, &start);
+      glGetInteger64i_v(GL_SHADER_STORAGE_BUFFER_SIZE, index, &size);
+      if (name != static_cast<GLint>(Buffers[0]) ||
+          start != (index + 1) * Stride || size != (index + 1) * 16)
+        return false;
+    }
+    return true;
+  }
+
+private:
+  const ComputeBufferBindings<3> Restore;
+  GLuint Program{};
+  std::array<GLuint, 2> Buffers{};
+  GLintptr Stride{};
+};
+
+class HistogramProbe
+{
+public:
+  explicit HistogramProbe(size_t prefix = SIZE_MAX) : Prefix(prefix)
+  {
+    Active = this;
+    __glewGetBufferSubData = Read;
+    __glewBufferSubData = Update;
+    __glewDispatchCompute = Dispatch;
+    __glewCopyBufferSubData = Copy;
+  }
+
+  ~HistogramProbe()
+  {
+    __glewGetBufferSubData = OriginalRead;
+    __glewBufferSubData = OriginalUpdate;
+    __glewDispatchCompute = OriginalDispatch;
+    __glewCopyBufferSubData = OriginalCopy;
+    Active = nullptr;
+  }
+
+  bool ExactHistogram() const
+  {
+    return reads == 1 && counts[0] == 0 && counts[kGpuBlockTypePaletteCapacity] == 0 &&
+           counts.back() == 1 &&
+           std::all_of(counts.begin() + 1, counts.begin() + 1 + kHistogramBins,
+                       [](uint32_t count) { return count == kFacesPerBlock; }) &&
+           std::none_of(counts.begin() + 1 + kHistogramBins,
+                        counts.begin() + kGpuBlockTypePaletteCapacity,
+                        [](uint32_t count) { return count != 0; });
+  }
+
+  size_t reads{}, count_resets{}, offset_uploads{}, dispatches{}, copies{};
+  GLint histogram_program{}, scatter_program{};
+  bool exact_dispatches{true};
+  GLintptr copy_offset{-1};
+  GLsizeiptr copy_bytes{};
+  observation::Counts before_ranges{};
+
+private:
+  static constexpr size_t kCountsWords = kGpuBlockTypePaletteCapacity + 2;
+  std::array<uint32_t, kCountsWords> counts{};
+  const size_t Prefix;
+  PFNGLGETBUFFERSUBDATAPROC OriginalRead = __glewGetBufferSubData;
+  PFNGLBUFFERSUBDATAPROC OriginalUpdate = __glewBufferSubData;
+  PFNGLDISPATCHCOMPUTEPROC OriginalDispatch = __glewDispatchCompute;
+  PFNGLCOPYBUFFERSUBDATAPROC OriginalCopy = __glewCopyBufferSubData;
+  static inline HistogramProbe *Active{};
+
+  static void GLAPIENTRY Read(GLenum target, GLintptr offset, GLsizeiptr size, void *data)
+  {
+    auto &probe = *Active;
+    probe.OriginalRead(target, offset, size, data);
+    if (target == GL_SHADER_STORAGE_BUFFER && offset == 0 &&
+        size == static_cast<GLsizeiptr>(sizeof(probe.counts)))
+    {
+      ++probe.reads;
+      std::memcpy(probe.counts.data(), data, sizeof(probe.counts));
+      std::lock_guard lock(observation::StateMutex);
+      probe.before_ranges = observation::State;
+      if (probe.Prefix != SIZE_MAX)
+      {
+        observation::State.peak = observation::State.live;
+        observation::State.fail_after = observation::State.attempts + probe.Prefix;
+      }
+    }
+  }
+
+  static void GLAPIENTRY Update(GLenum target, GLintptr offset, GLsizeiptr size, const void *data)
+  {
+    auto &probe = *Active;
+    if (target == GL_SHADER_STORAGE_BUFFER && offset == 0)
+    {
+      probe.count_resets += size == static_cast<GLsizeiptr>(sizeof(probe.counts));
+      probe.offset_uploads += size == static_cast<GLsizeiptr>(kGpuBlockTypePaletteCapacity * sizeof(uint32_t));
+    }
+    probe.OriginalUpdate(target, offset, size, data);
+  }
+
+  static void GLAPIENTRY Dispatch(GLuint x, GLuint y, GLuint z)
+  {
+    auto &probe = *Active;
+    if (++probe.dispatches == 1)
+      glGetIntegerv(GL_CURRENT_PROGRAM, &probe.histogram_program);
+    if (probe.dispatches == 2)
+      glGetIntegerv(GL_CURRENT_PROGRAM, &probe.scatter_program);
+    probe.exact_dispatches &= x == kHistogramQuads / 64 && y == 1 && z == 1;
+    probe.OriginalDispatch(x, y, z);
+  }
+
+  static void GLAPIENTRY Copy(GLenum read, GLenum write, GLintptr from, GLintptr to, GLsizeiptr size)
+  {
+    auto &probe = *Active;
+    ++probe.copies;
+    if (read == GL_COPY_READ_BUFFER && write == GL_COPY_WRITE_BUFFER && from == 0)
+    {
+      probe.copy_offset = to;
+      probe.copy_bytes = size;
+    }
+    probe.OriginalCopy(read, write, from, to, size);
+  }
+};
+
+inline void CheckHistogramRanges(Check expect, const std::vector<GpuBlockDrawRange> &ranges,
+                                const HistogramPalette &palette, const HistogramFaces &faces)
+{
+  expect(ranges.size() == kHistogramBins && ranges.capacity() == 72,
+         "64 histogram bins produce the fresh range capacity history 32, 48, 72");
+  std::array<bool, kHistogramBins> seen{};
+  for (size_t i = 0; i < ranges.size(); ++i)
+  {
+    const auto &range = ranges[i];
+    const auto ordinal = static_cast<size_t>(range.blockId - kTopFirst);
+    expect(ordinal < seen.size() && !seen[ordinal] && range.blockId == palette[i + 1] &&
+               range.quadOffset == i * kFacesPerBlock && range.quadCount == kFacesPerBlock &&
+               !range.Transparent && !range.AlphaCutout,
+           "each sorted range resolves a distinct authored full block ID with six quads");
+    seen[ordinal] = true;
+    const auto cell = HistogramCell(ordinal);
+    unsigned face_mask = 0;
+    for (size_t j = 0; j < range.quadCount; ++j)
+    {
+      const auto &quad = faces[range.quadOffset + j];
+      expect(static_cast<size_t>(quad.Face()) < kFacesPerBlock && quad.X() == cell.x && quad.Y() == cell.y &&
+                 quad.Z() == cell.z && quad.W() == 1 && quad.H() == 1 &&
+                 static_cast<size_t>(quad.BlockType()) == i + 1 &&
+                 quad.SkyLight() == 15 && quad.BlockLight() == 0,
+             "the sorted GPU payload preserves the authored cell, full-ID mapping and flat light");
+      face_mask |= 1u << quad.Face();
+    }
+    expect(face_mask == 0x3f, "each bin preserves both orientations of all three axes");
+  }
+}
 
 inline void BuildTopWindow(UBlockWorld &world, glm::ivec3 coord)
 {
@@ -138,21 +372,24 @@ private:
 
 template <class CacheAccess>
 void Run(Check expect, UBlockRegistry &registry, const UBlockDefinitionStorage *definitions,
-         RenderSettings settings)
+         RenderSettings settings, bool histogram = false)
 {
-  const auto fixture_storage = UGpuMeshPipeline::OrdinaryRangeStorageUpper(kTopQuads);
-  const auto max_storage =
-      UGpuMeshPipeline::OrdinaryRangeStorageUpper(UGpuMeshSlotAllocator::kMaxQuadsPerSlot);
-  const auto empty_storage = UGpuMeshPipeline::OrdinaryRangeStorageUpper(0);
-  const auto outside_storage =
-      UGpuMeshPipeline::OrdinaryRangeStorageUpper(UGpuMeshSlotAllocator::kMaxQuadsPerSlot + 1u);
+  const auto storage = histogram ? UGpuMeshPipeline::HistogramRangeStorageUpper
+                                 : UGpuMeshPipeline::OrdinaryRangeStorageUpper;
+  const size_t storage_domain = histogram ? kGpuBlockTypePaletteCapacity - 1
+                                          : UGpuMeshSlotAllocator::kMaxQuadsPerSlot;
+  const auto fixture_storage = storage(kTopQuads);
+  const auto max_storage = storage(storage_domain);
+  const auto empty_storage = storage(0);
+  const auto outside_storage = storage(storage_domain + 1);
   expect(fixture_storage.reallocation_peak.supported && fixture_storage.reallocation_peak.requested == 1920 &&
              fixture_storage.retained_capacity.requested == 1152 &&
-             max_storage.reallocation_peak.supported && max_storage.reallocation_peak.requested == 73758 &&
-             max_storage.retained_capacity.requested == 44247 &&
+             max_storage.reallocation_peak.supported &&
+             max_storage.reallocation_peak.requested == (histogram ? 32830 : 73758) &&
+             max_storage.retained_capacity.requested == (histogram ? 19687 : 44247) &&
              empty_storage.reallocation_peak.supported && empty_storage.reallocation_peak.requested == 0 &&
              !outside_storage.reallocation_peak.supported,
-         "the measured fixture size and full source-derived ordinary range domain have separate bounds");
+         "the fixture cardinality and full source-derived range domain have separate bounds");
 
   settings.AsyncMeshing = true;
   settings.GpuPackedMeshing = true;
@@ -160,7 +397,8 @@ void Run(Check expect, UBlockRegistry &registry, const UBlockDefinitionStorage *
   settings.Lighting = LightingMode::Flat;
   auto &credits = UPipelineAdmission::Get();
   constexpr size_t range_prefixes = 3;
-  for (size_t test = 0; test < 2 * range_prefixes; ++test)
+  const size_t cases = histogram ? range_prefixes : 2 * range_prefixes;
+  for (size_t test = 0; test < cases; ++test)
   {
     const bool same_drain = test >= range_prefixes;
     const size_t prefix = test % range_prefixes;
@@ -223,7 +461,11 @@ void Run(Check expect, UBlockRegistry &registry, const UBlockDefinitionStorage *
     const auto previous = cache.GetPublishCount(coord);
     auto *old_ranges = CacheAccess::PublishedPackedRanges(cache, coord).data();
 
-    BuildTopWindow(world, coord);
+    if (histogram)
+      for (size_t i = 0; i < kHistogramBins; ++i)
+        world.SetBlock(HistogramCell(i), static_cast<BlockId>(kTopFirst + i));
+    else
+      BuildTopWindow(world, coord);
     admit();
     const auto &queued = CacheAccess::PackedRangePending(cache);
     const auto queued_snapshot = queued.snapshot;
@@ -242,7 +484,7 @@ void Run(Check expect, UBlockRegistry &registry, const UBlockDefinitionStorage *
                !cache.IsChunkMeshDirty(coord),
            "the actual queued worker packet owns the immutable request and both admission guards");
 
-    FinishProbe probe(FinishProbe::Mode::ObserveRanges, prefix);
+    FinishProbe probe(FinishProbe::Mode::ObserveRanges, histogram ? SIZE_MAX : prefix);
     if (same_drain)
     {
       cache.SetColumnLoadedNoMeshPressure(1);
@@ -263,6 +505,10 @@ void Run(Check expect, UBlockRegistry &registry, const UBlockDefinitionStorage *
     size_t free_slots{};
     observation::Counts at_start;
     gpu_packed_kick_fixture::SnapshotBytes bytes{};
+    std::optional<HistogramCallerBindings> caller;
+    HistogramFaces original_quads{};
+    HistogramPalette palette{};
+    const BlockId *palette_data{};
     auto capture_kicked = [&] {
       expect(!captured && cache.GetPendingGpuAppliesCount() == 1,
              "the real quad wait observes one Kicked worker owner");
@@ -277,7 +523,8 @@ void Run(Check expect, UBlockRegistry &registry, const UBlockDefinitionStorage *
       const auto &kicked = owner->snapshot;
       std::memcpy(bytes.data(), &kicked, bytes.size());
       expect(owner->phase == decltype(owner->phase)::Kicked && owner->ticket.valid &&
-                 !owner->ticket.awaitingCounters && owner->ticket.quadCount == kTopQuads &&
+                 !owner->ticket.awaitingCounters &&
+                 owner->ticket.quadCount == (histogram ? kHistogramQuads : kTopQuads) &&
                  owner->ticket.fence && pipeline.OwnsReadbackSlot(owner->ticket) &&
                  allocator.OwnsStagingSlot(staging) && owner->stageTrace.job_id == job &&
                  owner->sourceRevision == revision && owner->inputCatalog.get() == catalog &&
@@ -293,16 +540,46 @@ void Run(Check expect, UBlockRegistry &registry, const UBlockDefinitionStorage *
     };
     {
       SameDrainFinishDriver driver(same_drain, capture_kicked);
+      std::optional<HistogramProbe> histogram_probe;
+      if (histogram)
+      {
+        const auto &ticket = CacheAccess::PackedRangePending(cache).ticket;
+        expect(ticket.blockPalette.size() == palette.size() && ticket.blockPalette[0] == BLOCK_AIR,
+               "the real emitted candidate owns all 64 full-ID palette entries");
+        std::copy_n(ticket.blockPalette.data(), palette.size(), palette.begin());
+        palette_data = ticket.blockPalette.data();
+        original_quads = ReadHistogramFaces(allocator, ticket.slotIndex);
+        caller.emplace(expect);
+        caller->Bind();
+        expect(caller->Matches() && glGetError() == GL_NO_ERROR,
+               "the caller binds a distinct program and three nonzero indexed ranges");
+        histogram_probe.emplace(prefix);
+      }
       observation::Scope observe;
       if (!same_drain)
         capture_kicked();
       CacheAccess::DrainPacked(cache, world, registry);
       const auto spent = observation::Snapshot();
-      expect(captured && probe.range_start_attempts != SIZE_MAX &&
-                 probe.range_start_live == at_start.live &&
-                 spent.attempts == probe.range_start_attempts + prefix + 1 &&
+      const auto range_start_attempts = histogram ? histogram_probe->before_ranges.attempts
+                                                 : probe.range_start_attempts;
+      const auto range_start_live = histogram ? histogram_probe->before_ranges.live
+                                             : probe.range_start_live;
+      expect(captured && range_start_attempts != SIZE_MAX && range_start_live == at_start.live &&
+                 spent.attempts == range_start_attempts + prefix + 1 &&
                  spent.refusals == 1 && spent.live == at_start.live && spent.blocks == at_start.blocks,
              "one real range refusal frees all partially assembled output and stops the drain quantum");
+      if (histogram)
+      {
+        constexpr std::array<size_t, range_prefixes> request_words = {32, 48, 72};
+        constexpr std::array<size_t, range_prefixes> peak_words = {0, 32, 32 + 48};
+        expect(histogram_probe->ExactHistogram() && histogram_probe->count_resets == 1 &&
+                   histogram_probe->exact_dispatches && histogram_probe->dispatches == 1 &&
+                   histogram_probe->histogram_program != 0 && histogram_probe->offset_uploads == 0 &&
+                   histogram_probe->copies == 0 && spent.max_request == request_words[prefix] * sizeof(GpuBlockDrawRange) &&
+                   spent.peak == range_start_live + peak_words[prefix] * sizeof(GpuBlockDrawRange) &&
+                   caller->Matches() && glGetError() == GL_NO_ERROR,
+               "the exact histogram read reaches the selected allocation and restores the caller before any scatter or copy");
+      }
       if (same_drain)
         expect(driver.ActualFenceWaits() && cache.GetLastGpuKickN() == initial_kicks + 1,
                "one normal Kick under pressure and both real waits reach Pass C in the same quantum");
@@ -321,10 +598,21 @@ void Run(Check expect, UBlockRegistry &registry, const UBlockDefinitionStorage *
                owner->ticket.pboIndex == readback_index &&
                owner->ticket.readbackKey.Generation() == readback_generation &&
                pipeline.OwnsReadbackSlot(owner->ticket) && gpu_packed_kick_fixture::Access::Ring(pipeline) == ring &&
-               !owner->ticket.fence && owner->ticket.valid &&
+               owner->ticket.fence == (histogram ? probe.quad_fence : nullptr) && owner->ticket.valid &&
                std::memcmp(bytes.data(), &owner->snapshot, bytes.size()) == 0,
-           "the same queued owner retains both leases, credits, immutable inputs and consumed-fence state");
-    gpu_packed_sync_finish_fixture::CheckFenceRetirement(expect, probe);
+           "the same pending owner retains both leases, credits, immutable inputs and expected fence state");
+    if (histogram)
+    {
+      const auto after = ReadHistogramFaces(allocator, staging.Index());
+      expect(probe.fences == 2 && probe.counter_deletions == 1 && probe.quad_deletions == 0 &&
+                 probe.quad_waits == 0 && probe.quad_fence && glIsSync(probe.quad_fence) == GL_TRUE &&
+                 owner->ticket.blockPalette.data() == palette_data && owner->ticket.blockPalette.size() == palette.size() &&
+                 std::equal(palette.begin(), palette.end(), owner->ticket.blockPalette.begin()) &&
+                 std::memcmp(original_quads.data(), after.data(), sizeof(after)) == 0,
+             "histogram refusal retains the original live quad fence, palette and every staged GPU byte");
+    }
+    else
+      gpu_packed_sync_finish_fixture::CheckFenceRetirement(expect, probe);
     const auto after_refusal = gpu_packed_kick_fixture::ReadFaces(allocator, prior_index);
     expect(cache.GetPublishCount(coord) == previous && !cache.IsChunkMeshDirty(coord) &&
                cache.GetChunkMeshRevision(coord) == revision && cache.HasLiveGpuDraw(coord) &&
@@ -334,7 +622,22 @@ void Run(Check expect, UBlockRegistry &registry, const UBlockDefinitionStorage *
                glGetError() == GL_NO_ERROR,
            "allocation refusal preserves the predecessor geometry, revision and publication without requeue");
 
-    CacheAccess::DrainPacked(cache, world, registry);
+    if (histogram)
+    {
+      HistogramProbe retry;
+      const auto offset = static_cast<GLintptr>(owner->ticket.slotOffsetQuads * sizeof(PackedQuad));
+      CacheAccess::DrainPacked(cache, world, registry);
+      expect(retry.ExactHistogram() && retry.exact_dispatches && retry.count_resets == 1 &&
+                 retry.dispatches == 2 && retry.histogram_program != 0 && retry.scatter_program != 0 &&
+                 retry.histogram_program != retry.scatter_program && retry.offset_uploads == 1 &&
+                 retry.copies == 1 && retry.copy_offset == offset &&
+                 retry.copy_bytes == static_cast<GLsizeiptr>(sizeof(HistogramFaces)) &&
+                 probe.quad_deletions == 1 &&
+                 glIsSync(probe.quad_fence) == GL_FALSE,
+             "retry completes one histogram, one scatter and one exact sorted copy, then deletes the original fence");
+    }
+    else
+      CacheAccess::DrainPacked(cache, world, registry);
     const auto *successor = allocator.GetSlot(coord);
     expect(cache.GetPublishCount(coord) == previous + 1 && cache.GetPendingGpuAppliesCount() == 0 &&
                !CacheAccess::HasHeldPackedDelivery(cache) && !CacheAccess::TracksSource(cache, coord, revision) &&
@@ -342,10 +645,26 @@ void Run(Check expect, UBlockRegistry &registry, const UBlockDefinitionStorage *
                successor == allocator.GetSlotByIndex(staging.Index()) && successor->still_live_draw &&
                successor->generation == staging.Generation() && !prior->allocated &&
                credits.ResultPendingBytes() == result_baseline && credits.GpuPendingBytes() == gpu_baseline &&
-               probe.fences == 2 && probe.quad_waits == 1 && glGetError() == GL_NO_ERROR,
-           "the next ordinary drain publishes that same staging generation once with no redispatch or recapture");
-    gpu_packed_sync_finish_fixture::CheckRanges(expect, CacheAccess::PublishedPackedRanges(cache, coord));
-    if (test + 1 == 2 * range_prefixes)
+               probe.fences == 2 && probe.quad_waits == (histogram ? 0u : 1u) && glGetError() == GL_NO_ERROR,
+           "the next drain publishes the same staging generation once without another kick or recapture");
+    const auto &ranges = CacheAccess::PublishedPackedRanges(cache, coord);
+    if (histogram)
+    {
+      const auto sorted = ReadHistogramFaces(allocator, staging.Index());
+      CheckHistogramRanges(expect, ranges, palette, sorted);
+      const auto by_words = [](const PackedQuad &a, const PackedQuad &b) {
+        return a.word0 != b.word0 ? a.word0 < b.word0 : a.word1 < b.word1;
+      };
+      auto canonical = sorted;
+      std::sort(canonical.begin(), canonical.end(), by_words);
+      std::sort(original_quads.begin(), original_quads.end(), by_words);
+      expect(std::memcmp(canonical.data(), original_quads.data(), sizeof(canonical)) == 0 &&
+                 glGetError() == GL_NO_ERROR,
+             "the accepted scatter preserves the complete face set including both packed words");
+    }
+    else
+      gpu_packed_sync_finish_fixture::CheckRanges(expect, ranges);
+    if (test + 1 == cases)
     {
       const auto fresh = allocator.CaptureStagingSlotKey(allocator.AllocateStagingSlot(false));
       const auto current = CacheAccess::CaptureOwned(cache, world, coord);
@@ -354,9 +673,16 @@ void Run(Check expect, UBlockRegistry &registry, const UBlockDefinitionStorage *
       expect(allocator.ReleaseStagingSlot(fresh), "all eight readback and staging leases can be reused");
     }
   }
-  std::cout << "gpu_packed_async_ranges prefixes=6 pass_b_prefixes=3 pass_c_prefixes=3"
-            << " pass_c_real_counter_waits=3 pass_c_real_quad_waits=3 faces=64 retained=1152 fixture_upper=1920"
-            << " full_upper=73758 full_retained=44247"
-            << " real_credit_pairs=6 old_draws_preserved=6 same_owner_publications=6 readback_reused=8\n";
+  if (histogram)
+    std::cout << "gpu_packed_histogram_ranges prefixes=3 pass_b_prefixes=3 faces=384 bins=64 histogram_read_bytes=4104"
+              << " caller_binding_restores=3 retained_fences=3 refusal_scatters=0 refusal_copies=0"
+              << " same_owner_scatters=3 same_owner_copies=3 same_owner_publications=3 readback_reused=8"
+              << " refused_requests=512,768,1152 refusal_peaks=0,512,1280 retained=1152 fixture_upper=1920"
+              << " full_upper=32830 full_retained=19687\n";
+  else
+    std::cout << "gpu_packed_async_ranges prefixes=6 pass_b_prefixes=3 pass_c_prefixes=3"
+              << " pass_c_real_counter_waits=3 pass_c_real_quad_waits=3 faces=64 retained=1152 fixture_upper=1920"
+              << " full_upper=73758 full_retained=44247"
+              << " real_credit_pairs=6 old_draws_preserved=6 same_owner_publications=6 readback_reused=8\n";
 }
 } // namespace cutum::gpu_packed_async_range_fixture

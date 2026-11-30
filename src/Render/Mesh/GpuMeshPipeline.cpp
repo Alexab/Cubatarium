@@ -1,5 +1,8 @@
 #include "Render/Mesh/GpuMeshPipeline.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+#include "Render/Gl/ComputeBufferBindings.h"
+#endif
 #include "Render/Mesh/PackedQuad.h"
 #include "Render/Mesh/GpuGreedyFaceExtract.h"
 #include "Render/Mesh/GpuGreedyOpaqueEmit.h"
@@ -25,7 +28,7 @@ constexpr size_t kBlockTypeBuckets = 1024;
 constexpr size_t kDarkFaceFlagIndex = kBlockTypeBuckets;
 constexpr size_t kLitFaceFlagIndex = kBlockTypeBuckets + 1;
 constexpr size_t kSortCountsWords = kBlockTypeBuckets + 2;
-constexpr size_t kOrdinaryRangeReserve = 32;
+constexpr size_t kDrawRangeReserve = 32;
 using packed_kick_detail::kBlockWordCount;
 using packed_kick_detail::kLightWordCount;
 
@@ -119,7 +122,7 @@ bool BuildRangesFromHistogram(const uint32_t *counts,
     return true;
   }
   out_ranges->clear();
-  out_ranges->reserve(32);
+  out_ranges->reserve(kDrawRangeReserve);
   for (size_t b = 0; b < kBlockTypeBuckets; ++b)
   {
     if (counts[b] == 0)
@@ -159,7 +162,7 @@ bool BuildRunLengthRangesFromUnsorted(const std::vector<PackedQuad> &quads,
   if (out_ranges)
   {
     out_ranges->clear();
-    out_ranges->reserve(kOrdinaryRangeReserve);
+    out_ranges->reserve(kDrawRangeReserve);
   }
   uint32_t run_start = 0;
   BlockId run_id = BLOCK_AIR;
@@ -340,7 +343,7 @@ UGpuMeshPipeline::OrdinaryRangeStorageUpper(size_t quad_count) noexcept
   {
     // Emit order can return to a previously used material. One draw
     // range per quad is the full bound, independent of palette cardinality.
-    size_t capacity = kOrdinaryRangeReserve;
+    size_t capacity = kDrawRangeReserve;
     size_t previous = 0;
     while (capacity < quad_count)
     {
@@ -370,6 +373,16 @@ bool UGpuMeshPipeline::Init(uint32_t max_slots)
   {
     LOG(WARNING) << "[GpuMeshPipeline] compute programs failed to compile";
     Shutdown();
+UGpuMeshPipeline::OrdinaryRangeStorage
+UGpuMeshPipeline::HistogramRangeStorageUpper(size_t nonair_bins) noexcept
+{
+  // Index zero is reserved for AIR. Each valid occupied histogram bin
+  // contributes at most one range with the same growth as the ordinary path.
+  if (nonair_bins >= kGpuBlockTypePaletteCapacity)
+    return {};
+  return OrdinaryRangeStorageUpper(nonair_bins);
+}
+
     return false;
   }
   if (!Allocator.Init(max_slots))
@@ -1382,12 +1395,24 @@ UGpuMeshPipeline::GpuFinishStatus UGpuMeshPipeline::TryFinishComputePasses(
     }
     return UGpuMeshSlotAllocator::kMaxQuadsPerSlot + 1u;
   }();
-  const bool sorted_gpu =
-      ticket.quadCount >= kGpuSortMinQuads &&
-      GpuSortSlotQuads(ticket.slotOffsetQuads, ticket.quadCount, registry,
-                       ticket.blockPalette,
-                       out_ranges, out_has_dark_face,
-                       out_has_lit_drawable_face);
+  const auto defer_range_allocation = [&] {
+    if (out_ranges)
+      std::vector<GpuBlockDrawRange>().swap(*out_ranges);
+    out_quad_count = 0;
+    return GpuFinishStatus::AllocationDeferred;
+  };
+  bool sorted_gpu = false;
+  try
+  {
+    sorted_gpu = ticket.quadCount >= kGpuSortMinQuads &&
+        GpuSortSlotQuads(ticket.slotOffsetQuads, ticket.quadCount, registry,
+                         ticket.blockPalette, out_ranges, out_has_dark_face,
+                         out_has_lit_drawable_face);
+  }
+  catch (const std::bad_alloc &)
+  {
+    return defer_range_allocation();
+  }
   if (sorted_gpu)
   {
     if (ticket.fence)
@@ -1426,10 +1451,7 @@ UGpuMeshPipeline::GpuFinishStatus UGpuMeshPipeline::TryFinishComputePasses(
   }
   catch (const std::bad_alloc &)
   {
-    if (out_ranges)
-      std::vector<GpuBlockDrawRange>().swap(*out_ranges);
-    out_quad_count = 0;
-    return GpuFinishStatus::AllocationDeferred;
+    return defer_range_allocation();
   }
   if (!valid_ranges)
   {
@@ -1513,44 +1535,46 @@ bool UGpuMeshPipeline::GpuSortSlotQuads(
   const GLintptr slot_byte_off =
       static_cast<GLintptr>(slot_offset * sizeof(PackedQuad));
 
-  std::array<uint32_t, kSortCountsWords> zero_counts{};
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, SortCountsSsbo);
-  glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(zero_counts),
-                  zero_counts.data());
-
-  glBindBufferRange(GL_SHADER_STORAGE_BUFFER, 0, Allocator.GetQuadSsbo(),
-                    slot_byte_off, quad_bytes);
-  glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, SortCountsSsbo);
-  glUseProgram(SortHistProgram);
-  glUniform1ui(glGetUniformLocation(SortHistProgram, "numQuads"), num_quads);
-  glDispatchCompute((num_quads + 63u) / 64u, 1, 1);
-  glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);
-
-  // Histogram + two flags (~4KB) — not the full quad payload.
   std::array<uint32_t, kSortCountsWords> counts{};
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, SortCountsSsbo);
-  glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(counts), counts.data());
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
-
   std::array<uint32_t, kBlockTypeBuckets> offsets{};
-  uint32_t total = 0;
-  for (size_t b = 0; b < kBlockTypeBuckets; ++b)
   {
-    offsets[b] = total;
-    total += counts[b];
-  }
-  if (total != num_quads)
-  {
-    LOG(WARNING) << "[GpuMeshPipeline] sort hist total " << total
-                 << " != numQuads " << num_quads;
-    return false;
-  }
-  if (!BuildRangesFromHistogram(counts.data(), offsets.data(), registry,
-                                block_palette, out_ranges))
-  {
-    LOG(ERROR) << "[GpuMeshPipeline] GPU histogram references invalid block "
-                  "palette index";
-    return false;
+    // A deferred range build must leave the caller bindings and the original
+    // staging bytes intact. Scatter starts only after this prefix succeeds.
+    const ComputeBufferBindings<2> restore;
+    const std::array<uint32_t, kSortCountsWords> zero_counts{};
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, SortCountsSsbo);
+    glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(zero_counts),
+                    zero_counts.data());
+
+    glBindBufferRange(GL_SHADER_STORAGE_BUFFER, 0, Allocator.GetQuadSsbo(),
+                      slot_byte_off, quad_bytes);
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, SortCountsSsbo);
+    glUseProgram(SortHistProgram);
+    glUniform1ui(glGetUniformLocation(SortHistProgram, "numQuads"), num_quads);
+    glDispatchCompute((num_quads + 63u) / 64u, 1, 1);
+    glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);
+
+    // Read only the histogram and two surface flags.
+    glGetBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(counts), counts.data());
+    uint32_t total = 0;
+    for (size_t b = 0; b < kBlockTypeBuckets; ++b)
+    {
+      offsets[b] = total;
+      total += counts[b];
+    }
+    if (total != num_quads)
+    {
+      LOG(WARNING) << "[GpuMeshPipeline] sort hist total " << total
+                   << " != numQuads " << num_quads;
+      return false;
+    }
+    if (!BuildRangesFromHistogram(counts.data(), offsets.data(), registry,
+                                  block_palette, out_ranges))
+    {
+      LOG(ERROR) << "[GpuMeshPipeline] GPU histogram references invalid block "
+                    "palette index";
+      return false;
+    }
   }
   if (out_has_dark_face)
   {

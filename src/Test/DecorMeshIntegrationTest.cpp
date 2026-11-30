@@ -15302,8 +15302,10 @@ int main(int argc, char **argv)
       argc == 2 && std::string_view(argv[1]) == "--gpu-packed-kick-storage-driver";
   const bool packed_sync_finish_driver =
       argc == 2 && std::string_view(argv[1]) == "--gpu-packed-sync-finish-driver";
-  const bool packed_async_range_driver =
-      argc == 2 && std::string_view(argv[1]) == "--gpu-packed-async-range-driver";
+  const bool packed_histogram_range_driver =
+      argc == 2 && std::string_view(argv[1]) == "--gpu-packed-histogram-range-driver";
+  const bool packed_async_range_driver = packed_histogram_range_driver ||
+      (argc == 2 && std::string_view(argv[1]) == "--gpu-packed-async-range-driver");
   const bool light_binding_eviction_driver =
       argc == 2 && std::string_view(argv[1]) == "--light-binding-eviction-driver";
   if (catalog_roots_driver || visibility_driver || gles_cross_driver || packed_lifecycle_driver || gpu_memory_driver ||
@@ -15390,8 +15392,14 @@ int main(int argc, char **argv)
     }
     if (packed_async_range_driver)
     {
+      if (packed_histogram_range_driver)
+      {
+        const auto *sort = std::getenv("CUBATARIUM_GPU_OPAQUE_SORT");
+        Expect(sort && std::string_view(sort) == "1",
+               "the histogram driver requires CUBATARIUM_GPU_OPAQUE_SORT=1 before Finish");
+      }
       cutum::gpu_packed_async_range_fixture::Run<cutum::ChunkMeshCaptureAdmissionTestAccess>(
-          Expect, registry, definitions.get(), MakeFrustumMeshSettings());
+          Expect, registry, definitions.get(), MakeFrustumMeshSettings(), packed_histogram_range_driver);
       glfwDestroyWindow(window);
       glfwTerminate();
       return 0;
