@@ -10376,6 +10376,94 @@ static void TestSynchronousMeshDeliveryRefusal(
   }
 }
 
+static void TestSynchronousDirtyMeshProgress(
+    cutum::UBlockRegistry &registry,
+    const cutum::UBlockDefinitionStorage *definitions)
+{
+  using namespace cutum;
+  const glm::ivec3 blocked(0, 0, 0), missing_face(1, 0, 0);
+  const glm::ivec3 first_mesh(0, 0, 4), remesh(4, 0, 0);
+  UBlockWorld world;
+  world.SetFluidDefinitions(definitions);
+  world.SetKnownOpenSkyAbsentQuery([&](glm::ivec3 coord) {
+    return coord != missing_face;
+  });
+  for (const auto coord : {blocked, first_mesh, remesh})
+    world.SetBlock(coord * CHUNK_SIZE + glm::ivec3(4), kStone);
+
+  const auto install_light = [&](glm::ivec3 coord) {
+    RelightJobSpec spec;
+    spec.min_world_y = world.GetVerticalProfile().MinY;
+    spec.max_world_y = world.GetVerticalProfile().MaxY;
+    const auto field = UChunkRelightSnapshot::CaptureSections(world, spec, {coord}).Compute(registry);
+    Expect(field.inputs_complete && field.chunks.size() == 1 &&
+               field.chunks.front().padded_light,
+           "synchronous progress fixture computes a complete physical field");
+    world.GetChunkManager().ReplaceComputedSectionLightVolume(
+        coord, *field.chunks.front().padded_light, true, true);
+    const auto catalog = registry.GetDefinitionsCatalogSnapshot();
+    Expect(world.RecordLightCalculation(field, catalog) == 1 &&
+               world.HasCompleteLightSamplingCalculation(coord, catalog),
+           "synchronous progress fixture installs the matching field certificate");
+  };
+  install_light(first_mesh);
+  install_light(remesh);
+
+  CountingPhysicalMesher mesher;
+  UChunkMeshCache cache;
+  auto settings = MakeFrustumMeshSettings();
+  settings.AsyncMeshing = false;
+  cache.SetRenderSettings(settings);
+  cache.SetMesherBackend(&mesher);
+  cache.SetPrepareRenderLightFn(
+      [](uint64_t epoch, const SectionGeometryRenderInputs &geometry,
+         const SectionRenderLightSnapshot &light) {
+        return std::make_shared<TestRenderLightBinding>(epoch, geometry, light);
+      });
+  cache.RebuildChunkImmediate(world, registry, remesh);
+  Expect(cache.GetPublishCount(remesh) == 1 && mesher.BuildsFor(remesh) == 1,
+         "synchronous progress fixture starts with a real drawable predecessor");
+  world.SetBlock(remesh * CHUNK_SIZE + glm::ivec3(8), kStone);
+  install_light(remesh);
+  cache.MarkDirty(remesh);
+  cache.MarkDirtyPriority(first_mesh);
+  cache.MarkDirtyPriority(blocked);
+
+  int32_t index = -1, size = 0;
+  Expect(cache.GetDirtyQueueTrace(blocked, index, size) == 1 && index == 0 && size == 2 &&
+             cache.GetDirtyQueueTrace(first_mesh, index, size) == 1 && index == 1 &&
+             cache.GetDirtyQueueTrace(remesh, index, size) == 3 && index == 0 &&
+             !world.GetChunkManager().GetChunk(missing_face) &&
+             !world.IsKnownAbsentAirChunk(missing_face),
+         "synchronous progress fixture places unknown geometry before both eligible lanes");
+
+  for (int tick = 0; tick < 4; ++tick)
+  {
+    const auto builds_before = mesher.builds.load();
+    cache.RebuildDirtyChunksWithStats(world, registry, 1, 1);
+    Expect(mesher.builds.load() - builds_before <= 1 &&
+               cache.IsChunkMeshDirty(blocked) && cache.GetPublishCount(blocked) == 0 &&
+               mesher.BuildsFor(blocked) == 0,
+           "unknown head keeps its request without using an eligible build or publication");
+  }
+  std::cout << "sync_mesh_dirty_progress first_mesh=" << cache.GetPublishCount(first_mesh)
+            << " remesh=" << cache.GetPublishCount(remesh)
+            << " blocked=" << cache.GetPublishCount(blocked) << '\n';
+  Expect(cache.GetPublishCount(first_mesh) == 1 && mesher.BuildsFor(first_mesh) == 1 &&
+             cache.IsPublishedMeshCurrentForInputs(first_mesh, world) &&
+             cache.GetPublishCount(remesh) == 2 && mesher.BuildsFor(remesh) == 2 &&
+             cache.IsPublishedMeshCurrentForInputs(remesh, world),
+         "bounded synchronous service reaches ready first mesh and remesh behind an unknown head");
+
+  world.SetBlock(missing_face * CHUNK_SIZE + glm::ivec3(4), kStone);
+  install_light(blocked);
+  cache.RebuildDirtyChunksWithStats(world, registry, 1, 1);
+  Expect(cache.GetPublishCount(blocked) == 1 && mesher.BuildsFor(blocked) == 1 &&
+             cache.IsPublishedMeshCurrentForInputs(blocked, world) &&
+             !cache.IsChunkMeshDirty(blocked),
+         "installing the missing neighbor resumes the original synchronous request once");
+}
+
 static void TestSynchronousMeshBuildRefusal(
     cutum::UBlockRegistry &registry,
     const cutum::UBlockDefinitionStorage *definitions,
@@ -15179,6 +15267,11 @@ int main(int argc, char **argv)
   if (argc == 2 && std::string_view(argv[1]) == "--sync-mesh-delivery-refusal")
   {
     TestSynchronousMeshDeliveryRefusal(registry, definitions.get());
+    return 0;
+  }
+  if (argc == 2 && std::string_view(argv[1]) == "--sync-mesh-dirty-progress")
+  {
+    TestSynchronousDirtyMeshProgress(registry, definitions.get());
     return 0;
   }
   if ((argc == 2 || argc == 3) && std::string_view(argv[1]) == "--sync-mesh-build-refusal")
