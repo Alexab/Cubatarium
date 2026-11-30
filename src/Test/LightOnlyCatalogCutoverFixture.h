@@ -434,7 +434,7 @@ inline Json Settle(UWorld &world)
     {
       Require(world.WaitForPendingRelightJobsFor(std::chrono::seconds(2)),
               "fixed-scene actual light workers reach idle");
-      world.DrainAsyncRelightResults(32, true);
+      world.DrainAsyncRelightResults(32, true, false);
     }
     const auto stats = mesh.RebuildDirtyChunksWithStats(blocks, registry, 32, 32);
     completed += stats.Completed;
@@ -507,6 +507,7 @@ inline void Run(const fs::path &root, const fs::path &reportPath, Json &report)
   settings.GreedyMeshing = settings.FaceQuads = settings.AsyncMeshing = true;
   settings.GpuPackedMeshing = false;
   settings.Lighting = LightingMode::Full;
+  settings.LightingModeExplicit = true;
   world->SetRenderSettings(settings);
   auto &registry = world->GetBlockRegistry();
   Require(registry.IsSolid(receiver) && registry.IsSolid(source) && registry.GetLightEmission(source) == 14,
