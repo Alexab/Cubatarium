@@ -50,7 +50,8 @@ public:
   /// a held loose model; caller applies its world transform and ground scale.
   static bool LooseRightGrip(const std::string &id, glm::vec3 size,
                              glm::vec3 &contact);
-  static void SubmitCarried(CreatureDrawQueue &queue, const std::string &id,
+  /// Same legacy indexed glTF outcome as SubmitLoose for the carried fallback.
+  static bool SubmitCarried(CreatureDrawQueue &queue, const std::string &id,
                             const glm::mat4 &viewProj, const glm::mat4 &model,
                             glm::vec3 size, glm::vec3 carrierRight,
                             unsigned int blockTexture = 0,

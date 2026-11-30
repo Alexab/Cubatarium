@@ -17,6 +17,7 @@
 #include "Items/ItemSurfaceFieldObservation.h"
 #include "Items/ItemSurfaceRenderer.h"
 #include "Items/LegacyLooseItemDrawAudit.h"
+#include "Items/LegacyPhysicalCargoDrawAudit.h"
 #include "Items/ToolCapabilities.h"
 #include "Render/Engine/CreatureLightCache.h"
 #include "World/Core/World.h"
@@ -1333,20 +1334,21 @@ void UWorldItemSystem::Draw(UWorld &world, CreatureDrawQueue &queue,
       if (const auto *carrier =
               i.carrierId ? world.GetCreature(i.carrierId) : nullptr)
       {
-        WornEquipmentDrawer::SubmitCarried(
+        return WornEquipmentDrawer::SubmitCarried(
             queue, i.stack.Id, vp, model, Profile(world, i.stack).size,
             ItemCarrierRight(carrier->GetYaw()),
             world.GetBlockRegistry().GetBlockAtlasTexture(
                 world.GetBlockRegistry().GetIdByTypeName(i.stack.Id)),
             MakeItemVisualInputs(&i.stack), i.stack.instanceId);
-        return false;
       }
-      return WornEquipmentDrawer::SubmitLoose(
+      const bool legacy = WornEquipmentDrawer::SubmitLoose(
           queue, i.stack.Id, vp, model, Profile(world, i.stack).size,
           world.GetBlockRegistry().GetBlockAtlasTexture(
               world.GetBlockRegistry().GetIdByTypeName(i.stack.Id)),
           !i.flying && !i.carrierId, MakeItemVisualInputs(&i.stack),
           i.stack.instanceId);
+      // An unresolved carrier still draws the fallback without cargo sampling.
+      return legacy && !i.carrierId;
     }
     return false;
   };
@@ -1369,7 +1371,8 @@ void UWorldItemSystem::Draw(UWorld &world, CreatureDrawQueue &queue,
       distance_culled_items += outside_distance ? 1 : 0;
       return;
     }
-    if (submitted == 0 || item.carrierId || item.stack.kind != InventoryEntryKind::Item)
+    if (submitted == 0 || (item.carrierId && !legacy) ||
+        item.stack.kind != InventoryEntryKind::Item)
       return;
     if (!legacy)
     {
@@ -1397,6 +1400,15 @@ void UWorldItemSystem::Draw(UWorld &world, CreatureDrawQueue &queue,
       }
       // A still-visible pending item receives only ambient presentation.
       queue.StampLight(first, presentation);
+    }
+    if (item.carrierId)
+    {
+      if (auto *audit = ULegacyPhysicalCargoDrawAuditScope::Current;
+          audit && audit->Matches(item.id, item.carrierId, item.stack.instanceId))
+        audit->RecordAdmission(queue, first, item.position, local_light ? &light.Sample : nullptr,
+                               light.Cell, light.RoundedCellSolid,
+                               world.GetLightingPipeline().GetMode() != LightingMode::Flat);
+      return;
     }
     auto *audit = scope ? scope->LegacyLoose : nullptr;
     if (!audit || audit->BodyId != item.id)

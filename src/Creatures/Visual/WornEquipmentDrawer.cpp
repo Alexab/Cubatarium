@@ -1072,7 +1072,7 @@ bool WornEquipmentDrawer::SubmitLoose(CreatureDrawQueue &queue,
   }
   return false;
 }
-void WornEquipmentDrawer::SubmitCarried(
+bool WornEquipmentDrawer::SubmitCarried(
     CreatureDrawQueue &queue, const std::string &id, const glm::mat4 &vp,
     const glm::mat4 &model, glm::vec3 size, glm::vec3 carrierRight,
     unsigned int blockTexture, const ItemVisualInputs &inputs,
@@ -1084,10 +1084,10 @@ void WornEquipmentDrawer::SubmitCarried(
     QueueItemSurface(&queue, asset, path, vp,
                      model * ItemCarryLocalMatrix(*asset, carrierRight), true,
                      inputs, {}, light_sample_instance);
-    return;
+    return false;
   }
-  SubmitLoose(queue, id, vp, model, size, blockTexture, false, inputs,
-              light_sample_instance);
+  return SubmitLoose(queue, id, vp, model, size, blockTexture, false, inputs,
+                     light_sample_instance);
 }
 bool WornEquipmentDrawer::CarriedContacts(const std::string &id,
                                           glm::vec3 carrierRight, float scale,
