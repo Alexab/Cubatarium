@@ -5013,13 +5013,21 @@
       "sha256": "b86fe99740c8d0360b1ec87cec0ef8ac1f7e096ecae7d1d2b4671c4174993071",
       "scope": "Actual Release proof in linked scoped card; full original requirements and30/42 count retained.",
       "remaining": "Every original full-stage/CPU-GPU/backend/native/performance/memory gate remains OPEN as recorded."
+    },
+    {
+      "id": "S5.04.FP_ARM_NATIVE_MATERIAL_R1",
+      "status": "PASS_SCOPED_FULL_PARENT_OPEN",
+      "certificate": "S5_04_FP_ARM_MATERIAL_FIELD_ACCEPTANCE_2026_11_30.json",
+      "sha256": "ed8dafb8d5816a2716cb45d126135b37798df1f565855a75e95b267150d27068",
+      "scope": "Gameplay FP-arm source/field/material/depth/preGUI RGBA join and actual-copy controls. Native skin proof one fixed room/right pose; default studio isolation separate driver.",
+      "remaining": "Full original stage/native/backend/performance/memory gates remain OPEN;30/42 unchanged."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 E11/C06/E12 remains OPEN at existing W81 provider/whole-runtime boundary; preserve all accepted scan/lifetime/W83 and source bounds, no repeated directory/OS-object enumeration, assumed locks or invented byte caps. New bounded synchronous queue fix7e7745ca6 has actual RED→GREEN,4 delivery-refusal modes,5 related Release regressions and actual R2 first-paint ready; same old candidate cap and durable/global ownership preserved. S5.04 Full CPU fixed transparent ray is accepted only by S5_04_FULL_TRANSPARENT_FIELD_ACCEPTANCE_2026_11_30.json:3same-paint current-field joins,21actual draws,source RGBA/order/depth and4typed copied negatives. Preserve R1 watchdog220 UNTESTED and first R2 verifier FAIL; same archived R2 source correction changed only source-known state expectations, no scene/pixels/tolerances. Next finite consumer S5_04_FP_ARM_MATERIAL_FIELD_SLICE_2026_11_30.json: existing wood_pickaxe idle right-hand native-lit arm source policy/binder→independent RGB+existing D24, source semantics/feasibility before one fixed native. Preserve all remaining rigid/skinned/FP-arm/UI/static/transparent/wet/backend, direct-unobserved legacy2/3 RGB, S5.05-S5.07 and full S6/native/performance/memory requirements; historical9pending/requested2k-actual1924x1055 retained. Qualified actual same-host/cache baseline/numerical contract still unregistered; refresh full matrix once at final frozen source. Preserve30/42 and final reconciliationOPEN.",
+  "next_action": "S4.02 E11/C06/E12 remains OPEN at the existing W81 provider/whole-runtime boundary; preserve accepted source/lifetime/W83 bounds, with no renewed directory/OS-object enumeration, assumed locks or invented caps. S5.04 FP gameplay-arm migration and one fixed native material join are accepted only by S5_04_FP_ARM_MATERIAL_FIELD_ACCEPTANCE_2026_11_30.json:6pose/program/skin bindings,right3material issues,3source-selected exact RGBA probes,all262144atlas bytes,5copied controls/exact restore; direct left/rightForearm1RGB and variants remain OPEN. Prior Full CPU transparency and synchronous queue cards remain unchanged. Next finite consumer is S5_04_FP_HELD_BLOCK_FIELD_SLICE_2026_11_30.json: source-only real stone geometry/atlas/UV feasibility, then bounded world-light migration and one fixed native material proof; procedural fallback remains separately OPEN. All original S0-S6 CPU/GPU/backend/native/RGB/wet/transparency/performance/memory/lifecycle/save-recovery requirements, historical9pending and requested2k/actual1924x1055 distinction remain.30/42 unchanged, final-stage reconciliation OPEN. Full matrix refresh once at final frozen source.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -6229,6 +6237,44 @@
       "path": "build/desktop-msvc/s5-full-transparent-field/runtime-preservation-r2-final.json",
       "size_bytes": 1401,
       "sha256": "8c010ce2ad28dcae74b6e10a635fb905a55fad63f82e0286a297140ca2798153"
+    },
+    "package_progress": {
+      "completed": 30,
+      "total": 42,
+      "final_stage_reconciliation": "OPEN",
+      "full_S0_S6_complete": false
+    }
+  },
+  "fp_arm_material_r1_progress_2026_11_30": {
+    "status": "FP_ARM_WORLD_MIGRATION_AND_FIXED_NATIVE_MATERIAL_ACCEPTED_FULL_PLAN_OPEN",
+    "master_baseline_commit": "5d2b360d8f4b3f8c9534997d68b67f2e3afd8680",
+    "acceptance": {
+      "path": "docs/streaming/S5_04_FP_ARM_MATERIAL_FIELD_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 22386,
+      "sha256": "ed8dafb8d5816a2716cb45d126135b37798df1f565855a75e95b267150d27068"
+    },
+    "next_slice": {
+      "path": "docs/streaming/S5_04_FP_HELD_BLOCK_FIELD_SLICE_2026_11_30.json",
+      "size_bytes": 2629,
+      "sha256": "609d3c5490836b135fb5caca7846c25bd9fe083ed3ec9374f189792db1a3045b"
+    },
+    "native_source": "af757c4d7baf209481a7eb931fce1fd14342fa1a",
+    "native_runs": 1,
+    "native_reference": "FIRST_RUN_PASS",
+    "actual_arm_bindings": 6,
+    "right_material_issues": 3,
+    "source_selected_RGBA_probes": 3,
+    "exact_level0_RGBA_bytes": 262144,
+    "copied_negatives": 5,
+    "exact_reference_restore": true,
+    "FP_eye_requests_at_capture": 1,
+    "all_scene_light_requests_at_capture": 2,
+    "driver_phases": 4,
+    "legacy_regression_rows": 9,
+    "preservation": {
+      "path": "build/desktop-msvc/s5-fp-arm-material/runtime-preservation-r1-final.json",
+      "size_bytes": 3586,
+      "sha256": "3620bf83ad13bd8eb9bbdfa07c846387a8e152ac6e98ca3d7d5a48de581b04f5"
     },
     "package_progress": {
       "completed": 30,

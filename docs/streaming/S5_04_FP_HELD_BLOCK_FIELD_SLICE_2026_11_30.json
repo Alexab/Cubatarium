@@ -1,0 +1,38 @@
+{
+  "schema": "s5.04.fp-held-block-next-slice.v1",
+  "status": "SOURCE_FEASIBILITY_PENDING_NATIVE_UNTESTED",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "previous_scoped_acceptance": {
+    "path": "docs/streaming/S5_04_FP_ARM_MATERIAL_FIELD_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 22386,
+    "sha256": "ed8dafb8d5816a2716cb45d126135b37798df1f565855a75e95b267150d27068"
+  },
+  "authority": [
+    {
+      "path": "docs/streaming/S5_04_LEGACY_FP_IMPLEMENTATION_SLICE_2026_11_30.json",
+      "size_bytes": 9199,
+      "sha256": "a660e045e31362f00fb765608ae4b053ba1d003e8cf1a83cdcde40b5e4d31fe6"
+    },
+    {
+      "path": "docs/streaming/S5_04_LEGACY_FP_FIELD_GL_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 6555,
+      "sha256": "7ca8dc46943c2bd7f9498a1701114a1fa7c3777e1e42f2d46a2405593c9cef30"
+    }
+  ],
+  "consumer": "Gameplay first-person held block stone; procedural fallback is a separate remaining path.",
+  "source_path": [
+    "FpViewmodelRenderer::DrawHeld block branch -> DrawBlockCube,24vertices/36indices and fixed six-face1/6UV strip.",
+    "Ordinary UTextureCube atlas from actual stone definition/mt_stone.png; preserve its real upload and source pixel semantics.",
+    "Native ItemWorldVisualQa existing subject=block ids=[stone], existing interior-lit room and fixed first-person pose."
+  ],
+  "gap": "DrawBlockCube currently ignores existing world-item lighting flag/intensity and uses shared unlit texture shader. Reuse already computed actor-eye FpItemLight, no extra provider request.",
+  "finite_steps": [
+    "Pin real source geometry, atlas construction and upload orientation; source-only visible3probes with margin.12 and24pixel separation before reading native RGB/D24. Keep pose/scale/source fixed; preserve infeasible outcome if any.",
+    "Migrate only the held-block draw to existing world opt-in/program/intensity, retain default studio path; add bounded actual binder/geometry/UV/atlas/state witness needed for independent reference.",
+    "Run targeted actual GL case for world0/.25/1 and studio isolation plus affected existing regression under Release.",
+    "Freeze source, canonical Release provenance, one serialized native fixed stone/room case, independent source/field/material/depth/preGUI RGB and actual-copy negative/restore controls. Preserve first result and originals."
+  ],
+  "remaining": "Procedural held fallback, other block/hand/skin/motion/room/native/backend variants and all original S0-S6 requirements remain OPEN.30/42 unchanged; final matrix refresh only at final frozen source.",
+  "full_S0_S6_complete": false
+}
