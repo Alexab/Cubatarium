@@ -1,0 +1,216 @@
+{
+  "schema": "s4.02.limit.q03-q05.packed-host-phase-composition.v1",
+  "date": "2026-11-30",
+  "status": "PLANNED_UNTESTED",
+  "requirement": "LIMIT-C1.Q03_Q05",
+  "requirement_source": "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
+  "scope": "Requested host backing for one successfully initialized Windows Desktop packed pipeline at an existing Kick or Finish boundary. Final same-owner composition is pending.",
+  "existing_inputs": {
+    "retained_scratch_ticket_palette_and_kick_upper": {
+      "path": "docs/streaming/S4_02_Q03_Q05_PACKED_KICK_STORAGE_2026_11_30.json",
+      "sha256": "1ab47e0adf12763869276471907fdb3519f62cc4257013d1d8df0bab879d4c97",
+      "fields": [
+        "scope_and_source_model.retained_scratch_requested_bytes",
+        "scope_and_source_model.palette_requested_bytes",
+        "scope_and_source_model.additional_requested_peak",
+        "native_results.active_ring_slots",
+        "native_results.ninth_kick_allocation_attempts",
+        "native_results.observed_additional_peak_requested_bytes"
+      ]
+    },
+    "one_synchronous_finish_calibration_and_owner_transfer": {
+      "path": "docs/streaming/S4_02_Q03_Q05_PACKED_SYNC_FINISH_2026_11_30.json",
+      "sha256": "24603ee3710ccbf9b7e89ac1ba3b9d929689ac09b2b9c538e1e657feb494a4c6",
+      "fields": [
+        "fixture.observed_palette_baseline_bytes_at_second_wait",
+        "fixture.observed_additional_range_peak_bytes",
+        "fixture.observed_combined_peak_bytes_from_second_wait",
+        "ownership.sync_readback",
+        "ownership.sync_staging"
+      ]
+    },
+    "ordinary_async_range_and_both_finish_passes": {
+      "path": "docs/streaming/S4_02_Q03_Q05_PACKED_ASYNC_RANGE_PASS_C_2026_11_30.json",
+      "sha256": "5a69f6c149b1efe1a943c17c2b4516b45cbee4bca5a8131394cfe6bf02dcfcb3",
+      "fields": [
+        "storage_scope",
+        "proof.actual_pass_b_range_refusal_prefixes",
+        "proof.actual_pass_c_range_refusal_prefixes",
+        "proof.failure_and_retry"
+      ]
+    },
+    "histogram_and_mutable_actual_driver": {
+      "path": "docs/streaming/S4_02_Q03_Q05_PACKED_ALTERNATE_FINISH_2026_11_30.json",
+      "sha256": "d71d8840e83a280f282ea05549d5951b9e9b553e10754b75fee959149f54dd4a",
+      "fields": [
+        "histogram.actual",
+        "histogram.source_requested_heap_upper",
+        "mutable.direct_driver_summary",
+        "mutable.cache_cases"
+      ]
+    },
+    "host_retained_baseline": [
+      {
+        "path": "docs/streaming/S4_02_Q03_Q05_MESH_SNAPSHOT_OWNERS_2026_11_29.json",
+        "sha256": "8f432e2e8f4a497e175a42f95e0ac4942c83f16131dcdefca514d409e0244ebb"
+      },
+      {
+        "path": "docs/streaming/S4_02_Q03_Q05_MESH_DRAIN_PREPARATION_JOIN_2026_11_29.json",
+        "sha256": "6ccc5b742db38db93449a89600f332270f01e584bccb5e1321c4c3930ef4780a"
+      },
+      {
+        "path": "docs/streaming/S4_02_Q03_Q05_RETAINED_PAYLOAD_CERTIFICATE_2026_11_29.json",
+        "sha256": "4495a539e3eabac9d6ba62888a0c9a042aab49582bc65929678511d535b2ecf0"
+      }
+    ],
+    "gl_name_census": {
+      "path": "docs/streaming/S4_02_E12_W59_TERRAIN_GPU_BUFFERS_CERTIFICATE_2026_11_27.json",
+      "sha256": "d6d34367acce1e9abfc4b7e4947d9edef6a22456e4607e5468a2275627ceb968"
+    },
+    "shared_owner_identity": {
+      "path": "docs/streaming/S4_02_C06_COMP01_UNIFIED_COMPOSITION_CERTIFICATE_2026_11_26.json",
+      "sha256": "80d4b4eb4e452f24e20b0174de224b15936040fc9cdcebe47a83a83d0db925ea"
+    }
+  },
+  "numeric_terms_bytes": {
+    "scratch_retained": 72483,
+    "fresh_ticket_palette": 2048,
+    "kick_preparation_upper_including_new_palette": 272462,
+    "ordinary_finish_upper_fresh_range_output": 73758,
+    "histogram_finish_upper_fresh_range_output": 32830,
+    "readback_ring_slots": 8,
+    "ordinary_accepted_fixture_additional_peak": 1920,
+    "histogram_actual_refused_requests": [
+      512,
+      768,
+      1152
+    ],
+    "histogram_actual_refusal_live_peaks": [
+      0,
+      512,
+      1280
+    ],
+    "histogram_fixture_accepted_retained": 1152,
+    "ordinary_full_domain_accepted_retained_upper": 44247,
+    "histogram_full_domain_accepted_retained_upper": 19687
+  },
+  "phase_subtotals": [
+    {
+      "phase": "retained_scratch_and_leased_ticket_palettes",
+      "expression": "S + 8*P",
+      "upper_bytes": 88867,
+      "qualification": "Up to eight leased generations. A rejected ninth Kick adds zero preparation."
+    },
+    {
+      "phase": "one_admitted_kick_preparation",
+      "expression": "S + 7*P + K",
+      "upper_bytes": 359281,
+      "qualification": "A ring slot is available before the local palette or lookup is built. K already includes the new palette and the maximum of its overlapping map/index and visibility-lookup stages."
+    },
+    {
+      "phase": "one_ordinary_finish_range_construction",
+      "expression": "S + 8*P + R",
+      "upper_bytes": 162625,
+      "qualification": "The finished ticket is one of the eight. At most 2048 ordinary runs, starting with a fresh range vector."
+    },
+    {
+      "phase": "one_histogram_finish_range_construction",
+      "expression": "S + 8*P + H",
+      "upper_bytes": 121697,
+      "qualification": "At most 1023 occupied nonair bins, starting with a fresh range vector. A histogram that declines to finish falls back to the cleared range vector. Its already-allocated backing belongs to that same vector, with a capacity prefix of the ordinary growth history."
+    }
+  ],
+  "phase_selection": "For the stated named terms and supported profile, take the maximum of the alternatives, 359281 bytes. This arithmetic subtotal covers only scratch, leased ticket palettes and the selected phase temporary. Render-thread cache Pass B0/B, A, then C advance serially. A synchronous API call runs Kick then Finish on the same context with one local ticket. CPU workers can coexist with each branch and retain their own terms.",
+  "same_phase_join": {
+    "baseline_field_paths": {
+      "src/Render/Mesh/ChunkMeshCache.cpp": {
+        "InspectPublicationBacking": [
+          "gpu_pending_host",
+          "packed_delivery_cpu",
+          "awaiting_cpu",
+          "published_cpu",
+          "returned_cpu",
+          "synchronous_delivery_cpu",
+          "capture_cache.backing"
+        ],
+        "InspectPublicationStorage": [
+          "completed_result_slots",
+          "completed_result_backing",
+          "completed_result_inactive_backing",
+          "mesh_tasks",
+          "mesh_task_allocator"
+        ]
+      },
+      "mesh-drain-preparation.v1": [
+        "retained_mesh.gpu_pending_cpu_bytes",
+        "retained_mesh.packed_delivery_cpu_bytes",
+        "retained_mesh.awaiting_cpu_bytes",
+        "retained_mesh.published_cpu_bytes",
+        "retained_mesh.returned_cpu_bytes",
+        "retained_mesh.synchronous_delivery_cpu_bytes",
+        "retained_mesh.capture_cache_bytes",
+        "preparation.ring_slot_bytes",
+        "preparation.ring_ready_backing_bytes",
+        "preparation.ring_inactive_backing_bytes",
+        "preparation.job_table_bytes",
+        "preparation.retry_table_bytes",
+        "preparation.mesh_task_bytes",
+        "preparation.mesh_task_allocator_bytes"
+      ]
+    },
+    "join_expression": "cache_and_worker_backing_at_phase + S_if_absent + distinct_unrepresented_existing_ticket_backing + unrepresented_local_packet_children + selected_phase_additional_backing",
+    "deduplication": [
+      "Both pending and packed-delivery censuses already count their actual palette vector capacities, cross payloads and credit guard allocation. A leased palette already in those terms does not add P again.",
+      "A ticket losing its PBO lease keeps its palette until the actual ticket owner resets or retires. Detached palettes follow pending, delivery or local ownership outside the eight-leased subtotal.",
+      "At Pass A the chosen pending packet moves out of the deque before Kick. A same-state pre-move base can cover its child allocations once. A mid-Kick census of the deque needs the distinct child backing of that stack packet. The inline snapshot moves with the packet and is already covered by its retained deque storage before the move. Shared catalog and light pointees use their identity union.",
+      "The Finish-local range vector owns its backing until the result moves. After movement, packed delivery, light-awaiting or published terms own the backing. A move does not create a second allocation. Separately allocated published draw-reference range copies are already named in published_cpu.",
+      "The previous committed geometry and ranges remain in published_cpu while the successor constructs ranges. Count valid old and new ranges once each by live allocation, with zero additional finished-range charge for a backing already observed in a retained class.",
+      "PBO mappings alias GL stores. Logical bytes of the eight PBOs and eight rectangle SSBOs belong to the W59 name union, 4849792 bytes. Driver fences, WDDM and process residency need their own receipts."
+    ],
+    "observation_rule": "Compute the maximum of complete branch totals at compatible owner states. The historical mesh-drain-preparation row supplies the names and verified baseline method. It is a different phase and its joined_upper_bytes cannot serve as a simultaneous measurement here. Fixed stack buffers and observer allocations have no role in this requested-heap subtotal."
+  },
+  "cardinalities": {
+    "fixed_or_source_bound": [
+      "One render-thread execution phase per selected pipeline",
+      "Eight live readback leases per generation",
+      "Seven existing leases plus one local preparing palette before an admitted Kick",
+      "One fresh Finish range vector for the selected caller",
+      "One cache GpuDelivery_ object when present",
+      "2048 ordinary ranges or 1023 histogram bins"
+    ],
+    "must_be_supplied_by_actual_owner_or_existing_profile": [
+      "Count and identity of live pipelines, including ownership across context and world retirement.",
+      "Actual cache backing at each recorded phase, including pending deque capacity, local or detached owner backing, awaiting results, published draw-reference vectors and independently active workers.",
+      "Per-pipeline object/root, readback storage identity control block, GPU slot allocator Slots, FreeList, ChunkToSlot buckets/nodes, Indirect command vector backing and allocation identity. Record actual capacities and current context ownership separately.",
+      "Current installed profile and retained-vector capacity when a caller brings non-fresh output. The fresh reserve model does not bound arbitrary caller-provided retained backing."
+    ],
+    "scope_boundary": "No aggregate cap for world or cache populations follows from the eight leases. C06 shared roots, context/allocator Init and retirement, E11/E12 process and driver evidence, other backends, performance and the full S0–S6 matrix retain their existing acceptance."
+  },
+  "next_verification": [
+    {
+      "kind": "existing_release_controls",
+      "run_after_desktop_window": [
+        ". 'C:/Projects/Cubatarium-migration-20261119/LOCAL_ENV.ps1'",
+        "cmake --build build/desktop-msvc --config Release --target decor_mesh_integration_test --parallel 8",
+        "ctest --test-dir build/desktop-msvc -C Release -R '^gpu_packed_(kick_storage|sync_finish|async_range|histogram_range|mutable_read)_driver_test$' --output-on-failure"
+      ],
+      "expected": "Keep all five current driver controls green, with histogram opt-in supplied by its existing CTest registration."
+    },
+    {
+      "kind": "existing_baseline_replay",
+      "command": "python -B tools/engine_streaming_memory_phases.py build/desktop-msvc/s4-mesh-drain-preparation-join/frontier build/desktop-msvc/s4-mesh-drain-preparation-join/provenance.json --require-mesh-drain-preparation",
+      "expected": "Historical baseline schema and existing owner names remain reproducible. This command has no packed host phase observer."
+    },
+    {
+      "kind": "targeted_next_join",
+      "mechanism": "Extend the existing phase census at the actual ProcessPendingGpuMeshes pre-move Kick and Pass B/C Finish boundaries, with a separate synchronous local-ticket baseline if needed. Capture one stable context, cache, phase/frame, job, palette backing and staging/readback generation identity for each controlled route. Check leased counts, existing versus missing backing, shared/root ownership and range transfer on subsequent records.",
+      "controls": [
+        "Full ring denies the ninth Kick with zero private preparation.",
+        "Admitted Kick at seven leased slots uses the single-preparation formula.",
+        "One ordinary and one histogram Finish each have one selected range temporary, followed by refusal or exactly one ownership transfer.",
+        "Reject a duplicate palette/range allocation, a mismatched job/generation, a phase claiming both Kick and Finish transients, and a local Pass A packet with omitted unrepresented backing."
+      ],
+      "acceptance": "Only compare observed named bytes with the appropriate same-phase formula. Historical per-path receipts remain scoped."
+    }
+  ]
+}
