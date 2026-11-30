@@ -4086,6 +4086,7 @@ void UApplication::DrawPlayerFpViewmodel(int width, int height)
     fpParams.ItemUseHeld = creature->ItemUse.Value > 0.f;
     fpParams.ItemLightIntensity = FpItemLight(*World, *creature);
     fpParams.LightLegacyWorldItem = true;
+    fpParams.LightWorldArms = true;
     fpParams.ItemLightDirection =
         glm::mat3(World->GetCurrentUserCamera()->GetViewMatrix()) *
         glm::vec3(-.4f, .8f, .6f);

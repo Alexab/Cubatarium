@@ -24,6 +24,7 @@
 #include "Render/GlIncludes.h"
 #include "Render/Mesh/ChunkMeshCache.h"
 #include "Test/Native/FpToolDepthReadback.h"
+#include "Test/Native/FpArmMaterialReadback.h"
 #include "Test/Native/NaturalWornAtlasReadback.h"
 #include "ThirdParty/stb_image_write.h"
 #include "World/Chunks/ChunkManager.h"
@@ -132,6 +133,14 @@ public:
       if (!ModernFpTool || Request.at("width") != 1600 || Request.at("height") != 900)
         throw std::runtime_error("FP tool occlusion capture requires the fixed 1600x900 tool profile");
       ModernFpOcclusion = std::make_unique<NativeFpToolOcclusion>();
+    }
+    if (Request.value("require_fp_arm_material", false))
+    {
+      if (!ModernFpOcclusion || Request.at("light") != "interior-lit" ||
+          Request.value("body", "male") != "male" || Request.at("scale") != 1 ||
+          Request.value("mode", "creative") != "creative")
+        throw std::runtime_error("FP arm material capture requires the fixed lit male tool profile");
+      ModernFpOcclusion->Material = std::make_unique<FpArmMaterialAudit>();
     }
     auto *actor = world.GetControlledCreature();
     auto camera = world.GetCurrentUserCamera();
@@ -726,6 +735,7 @@ public:
           Seconds(ItemStarted) < StageDelay())
         return;
       owner.Started = true;
+      owner.Audit.ArmMaterial = owner.Material.get();
       owner.Audit.DepthOwner = this;
       owner.Audit.RecordDepth = [](void *context, FpToolDepthStage stage)
       {
@@ -1154,8 +1164,10 @@ private:
   struct NativeFpToolOcclusion
   {
     FpToolOcclusionAudit Audit;
+    std::unique_ptr<FpArmMaterialAudit> Material;
     std::vector<float> Pixels;
     nlohmann::json Stages = nlohmann::json::array();
+    nlohmann::json Rgba, Atlas;
     bool Started{false};
   };
 
@@ -1559,7 +1571,158 @@ private:
                     {"vector_inline_bytes", sizeof(pixels)}, {"requested_buffer_bytes", request}});
     owner.Stages.push_back(std::move(profile));
     if (!beforeTool)
+    {
+      if (owner.Material)
+        RecordFpArmMaterialPixels();
       std::vector<float>{}.swap(pixels);
+    }
+#endif
+  }
+
+  nlohmann::json FpArmMaterialJson() const
+  {
+    const auto &owner = *ModernFpOcclusion;
+    const auto &material = *owner.Material;
+    const auto *actor = World.GetControlledCreature();
+    const auto *item = actor ? actor->GetInventory().GetActiveEntryRef() : nullptr;
+    auto issues = nlohmann::json::array();
+    for (size_t i = 0; i < std::min(material.IssueCount, material.Issues.size()); ++i)
+    {
+      const auto &draw = material.Issues[i];
+      issues.push_back({
+          {"arm_issue_index", draw.ArmIssueIndex},
+          {"source_uv", draw.SourceUv},
+          {"source_indices", draw.SourceIndices},
+          {"primitive_mode", draw.PrimitiveMode},
+          {"index_type", draw.IndexType},
+          {"vao", draw.Vao},
+          {"position_buffer", draw.PositionBuffer},
+          {"uv_buffer", draw.UvBuffer},
+          {"element_buffer", draw.ElementBuffer},
+          {"position_type", draw.PositionType},
+          {"position_size", draw.PositionSize},
+          {"position_stride", draw.PositionStride},
+          {"uv_type", draw.UvType},
+          {"uv_size", draw.UvSize},
+          {"uv_stride", draw.UvStride},
+          {"position_offset", draw.PositionOffset},
+          {"uv_offset", draw.UvOffset},
+          {"position_enabled", draw.PositionEnabled},
+          {"position_normalized", draw.PositionNormalized},
+          {"position_integer", draw.PositionInteger},
+          {"uv_enabled", draw.UvEnabled},
+          {"uv_normalized", draw.UvNormalized},
+          {"uv_integer", draw.UvInteger},
+          {"program", draw.Program},
+          {"texture", draw.Texture},
+          {"active_texture", draw.ActiveTexture},
+          {"sampler_binding", draw.SamplerBinding},
+          {"sampler_location", draw.SamplerLocation},
+          {"sampler_value", draw.SamplerValue},
+          {"light_location", draw.LightLocation},
+          {"anim_frame_location", draw.AnimFrameLocation},
+          {"anim_frame_count_location", draw.AnimFrameCountLocation},
+          {"anim_frame_value", draw.AnimFrameValue},
+          {"anim_frame_count_value", draw.AnimFrameCountValue},
+          {"light_intensity", draw.LightIntensity},
+          {"linked", draw.Linked},
+          {"texture_width", draw.TextureWidth},
+          {"texture_height", draw.TextureHeight},
+          {"internal_format", draw.InternalFormat},
+          {"red_type", draw.RedType},
+          {"color_bits", draw.ColorBits},
+          {"min_filter", draw.MinFilter},
+          {"mag_filter", draw.MagFilter},
+          {"wrap_s", draw.WrapS},
+          {"wrap_t", draw.WrapT},
+          {"base_level", draw.BaseLevel},
+          {"max_level", draw.MaxLevel},
+          {"depth_test", draw.DepthTest},
+          {"depth_write", draw.DepthWrite},
+          {"cull", draw.Cull},
+          {"blend", draw.Blend},
+          {"depth_func", draw.DepthFunc},
+          {"blend_src_rgb", draw.BlendSrcRgb},
+          {"blend_dst_rgb", draw.BlendDstRgb},
+          {"blend_src_alpha", draw.BlendSrcAlpha},
+          {"blend_dst_alpha", draw.BlendDstAlpha},
+          {"blend_equation_rgb", draw.BlendEquationRgb},
+          {"blend_equation_alpha", draw.BlendEquationAlpha},
+          {"color_write", draw.ColorWrite},
+          {"framebuffer_srgb", draw.FramebufferSrgb}});
+    }
+    return {{"world_epoch", World.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()},
+            {"streaming_frame_epoch", World.GetStreamingFrameEpoch()},
+            {"capture_sequence", RenderFrameSequence + 1}, {"actor_id", actor ? actor->GetId() : 0},
+            {"item_instance", item && !item->empty ? item->instanceId : 0},
+            {"light_world_arms", material.WorldRequested}, {"world_program_ready", material.WorldProgramReady},
+            {"expected_program", material.ExpectedProgram}, {"unlit_program", material.UnlitProgram},
+            {"requested_intensity", material.RequestedIntensity}, {"skin_texture", material.SkinTexture},
+            {"skin_texture_key", material.SkinKey}, {"skin_source_candidate_path", material.SkinSourceCandidatePath},
+            {"issue_count", material.IssueCount}, {"overflow", material.Overflow}, {"unsupported", material.Unsupported},
+            {"observer_inline_bytes", sizeof(material)}, {"issues", std::move(issues)},
+            {"rgba", owner.Rgba}, {"atlas_readback", owner.Atlas}};
+  }
+
+  void RecordFpArmMaterialPixels()
+  {
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+    constexpr int width = 1600, height = 900, atlasWidth = 256, atlasHeight = 256;
+    auto &owner = *ModernFpOcclusion;
+    const auto &material = *owner.Material;
+    Require(material.WorldRequested && material.WorldProgramReady && material.IssueCount == 3 &&
+                !material.Overflow && !material.Unsupported && material.SkinTexture != 0,
+            "three ordinary authored right-arm issues use the gameplay world-light program");
+    Require(owner.Pixels.size() == size_t(width) * height,
+            "FP material reuses the admitted full D24 scratch storage");
+    const size_t capacity = owner.Pixels.size() * sizeof(float);
+    auto *storage = owner.Pixels.data();
+    const auto *actor = World.GetControlledCreature();
+    const auto *item = actor ? actor->GetInventory().GetActiveEntryRef() : nullptr;
+    const nlohmann::json identity{
+        {"world_epoch", World.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()},
+        {"streaming_frame_epoch", World.GetStreamingFrameEpoch()},
+        {"capture_sequence", RenderFrameSequence + 1}, {"actor_id", actor ? actor->GetId() : 0},
+        {"item_instance", item && !item->empty ? item->instanceId : 0}};
+    GLint viewport[4]{}, drawFramebuffer = -1, readFramebuffer = -1;
+    glGetIntegerv(GL_VIEWPORT, viewport);
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &drawFramebuffer);
+    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &readFramebuffer);
+    Require(drawFramebuffer == 0 && readFramebuffer == 0 && viewport[0] == 0 && viewport[1] == 0 &&
+                viewport[2] == width && viewport[3] == height,
+            "pre-GUI FP arm color uses the already admitted native framebuffer");
+    const auto rgba = ReadFpArmRgba(0, width, height, storage, capacity);
+    owner.Rgba = identity;
+    owner.Rgba.update({{"file", "fp-arm.pre-gui.rgba8"}, {"format", "rgba8-bottom-up"},
+                       {"width", width}, {"height", height}, {"bytes", size_t(width) * height * 4},
+                       {"viewport", {viewport[0],viewport[1],viewport[2],viewport[3]}},
+                       {"framebuffer", drawFramebuffer}, {"read_framebuffer", readFramebuffer},
+                       {"readback", FpArmTransferJson(rgba)}});
+    if (!rgba.Accepted())
+    {
+      (void)WriteExclusiveFpDepthJson(Path.parent_path() / "fp-arm-rgba-refusal.json", owner.Rgba);
+      throw std::runtime_error("FP arm pre-GUI RGBA transfer or state restoration refused");
+    }
+    Require(WriteExclusiveFpArmBytes(Path.parent_path() / "fp-arm.pre-gui.rgba8", storage,
+                                    size_t(width) * height * 4), "write fresh complete pre-GUI FP arm RGBA");
+    for (const auto &issue : material.Issues)
+      Require(issue.Texture == material.SkinTexture && issue.TextureWidth == atlasWidth &&
+                  issue.TextureHeight == atlasHeight, "every right-arm issue binds the pinned skin extent");
+    const auto atlas = ReadFpArmAtlas(material.SkinTexture, atlasWidth, atlasHeight, storage, capacity);
+    owner.Atlas = identity;
+    owner.Atlas.update({{"file", "fp-arm.skin-level0.rgba8"}, {"format", "rgba8"},
+                        {"width", atlasWidth}, {"height", atlasHeight},
+                        {"bytes", size_t(atlasWidth) * atlasHeight * 4}, {"texture", material.SkinTexture},
+                        {"level", 0}, {"readback", FpArmTransferJson(atlas)}});
+    if (!atlas.Accepted())
+    {
+      (void)WriteExclusiveFpDepthJson(Path.parent_path() / "fp-arm-atlas-refusal.json", owner.Atlas);
+      throw std::runtime_error("FP arm skin-level transfer or state restoration refused");
+    }
+    Require(WriteExclusiveFpArmBytes(Path.parent_path() / "fp-arm.skin-level0.rgba8", storage,
+                                    size_t(atlasWidth) * atlasHeight * 4), "write fresh complete FP arm skin level0");
+#else
+    throw std::runtime_error("FP arm material capture requires the desktop framebuffer profile");
 #endif
   }
 
@@ -1574,7 +1737,7 @@ private:
     NameStorageEnvelope storage;
     const auto armRequest = NameStorageBufferRequest(
         witness.Arms.capacity(), sizeof(FpToolArmIssue), storage);
-    return {{"species", witness.Species}, {"backend", witness.Backend},
+    nlohmann::json result{{"species", witness.Species}, {"backend", witness.Backend},
             {"appearance", witness.Appearance}, {"arm_directory", witness.ArmDirectory},
             {"arm_file", witness.ArmFile}, {"geometry", witness.Geometry},
             {"has_arm_source", witness.HasArmSource},
@@ -1592,6 +1755,9 @@ private:
             {"arm_issue_inline_bytes", sizeof(FpToolArmIssue)},
             {"arm_issue_capacity", witness.Arms.capacity()},
             {"arm_issue_requested_bytes", armRequest}};
+    if (ModernFpOcclusion->Material)
+      result["arm_material"] = FpArmMaterialJson();
+    return result;
   }
 
   void RecordModernFpToolAudit(const FpViewmodelDrawParams &params,

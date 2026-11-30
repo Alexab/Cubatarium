@@ -1,0 +1,36 @@
+{
+  "schema": "s5.04.fp-arm-lighting-policy.v1",
+  "status": "EXPLICIT_IMPLEMENTATION_POLICY_VERIFICATION_PENDING",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "decision_authority": "Implementation decision within the existing full world-consumer migration objective; not a claim that an earlier fullbright exception was user-approved.",
+  "basis": {
+    "execution_contract": "ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md steps26/27 require each world consumer and explicit UI/static classification.",
+    "previous_boundary": "FP gameplay-arm classification/migration was explicitly OPEN; existing unlit raster alone cannot close it.",
+    "next_slice": {
+      "path": "docs/streaming/S5_04_FP_ARM_MATERIAL_FIELD_SLICE_2026_11_30.json",
+      "size_bytes": 2071,
+      "sha256": "a53ae9574d404edd1ad59bb193de091bcd3f0284d95bc3571ec0b0c720832907"
+    }
+  },
+  "classification": {
+    "gameplay_first_person_arms": "World consumer. Camera-local/clear-Z transforms are presentation; they do not exempt material from the player environment.",
+    "sample_authority": "Reuse the existing single certified actor-eye FpItemLight sample and params.ItemLightIntensity already supplied to held first-person items; no new RequestSceneLightSample.",
+    "shader_color": "Existing dedicated fp_legacy_item program: decode normalized encoded texture RGB by piecewise sRGB, multiply by supplied linear intensity, encode, preserve source alpha and source UV/depth.",
+    "studio_and_preview": "LightWorldArms defaults false; original generic texture shader and presentation semantics retained. Separate gameplay opt-in set by DrawPlayerFpViewmodel.",
+    "program_unavailable": "Skip world arm submissions for the frame and retry lazy program preparation; no silent unlit substitution or new player warning."
+  },
+  "implementation": {
+    "renderer_commit": "a256ac1f3",
+    "entry": "src/App/Application.cpp DrawPlayerFpViewmodel sets LightWorldArms=true",
+    "reuse": "Existing lazy LegacyWorldShader owner, no additional renderer shader member; both authored and fallback arm paths select the same gameplay policy.",
+    "unchanged_scopes": "Held item shader choices, shared fshader.glsl, skin/geometry assets, arm transforms and motion inputs."
+  },
+  "required_evidence": [
+    "Actual separate GL world0/.25/1 then default-studio raw-color proof with material uniforms, alpha/depth and restored GL state.",
+    "Native existing wood_pickaxe idle room: current certified eye0/12, independently derived intensity, real atlas/UV/source pose, actual right-arm binder and independent RGB from pre-GUI raw RGBA plus both existing D24 files.",
+    "Probe selection/expected color from pinned source and fresh raw motion before reading captured RGBA/depth; typed copied negatives and exact restoration.",
+    "No native left-arm RGB/animation/fallback/backend/full-matrix acceptance inferred from the fixed right-arm row."
+  ],
+  "full_S0_S6_complete": false
+}
