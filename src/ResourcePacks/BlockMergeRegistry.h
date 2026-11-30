@@ -38,6 +38,32 @@ struct RuntimeOverlayFlushResult
   std::vector<BlockId> RemovedBlockIds;
 };
 
+// Source-declared live payload only. Parser/operation peaks, object/control
+// storage and shared placeholder children are deliberately separate owners.
+struct MutableMergeSourceCertificate
+{
+  size_t retained_payload_upper{},primary_payload_upper{},worldgen_payload_upper{};
+  uint64_t generation{};
+  enum class Kind : uint8_t { Initial, Primary, Worldgen, Rebuild, Unfed } kind{Kind::Unfed};
+  bool known{},overflow{};
+  size_t Qualified() const noexcept {return known&&!overflow?retained_payload_upper:0;}
+};
+// Aggregate after the existing actual-M identity gate; never multiply one
+// owner's declaration by the number of aliases or previous publications.
+struct MutableMergeSourceAggregate
+{
+  size_t owners{},known{},unknown{},payload_upper{};bool overflow{};
+  void Append(const MutableMergeSourceCertificate &value) noexcept {
+    if(owners==SIZE_MAX){overflow=true;return;}++owners;
+    overflow=overflow||value.overflow;
+    if(!value.known||value.overflow){++unknown;return;}++known;
+    if(value.retained_payload_upper>SIZE_MAX-payload_upper){overflow=true;return;}
+    payload_upper+=value.retained_payload_upper;
+  }
+  size_t Qualified() const noexcept {return !unknown&&!overflow?payload_upper:0;}
+};
+struct MutableMergeRebuildSource;
+
 struct BlockMergeSourceLayout
 {
   size_t pending{},block{},merged_node{},name_node{},id_node{},memo_node{},owner_node{},descriptor{};
@@ -47,6 +73,7 @@ struct BlockMergeSourceLayout
 class UBlockMergeRegistry
 {
 public:
+  UBlockMergeRegistry();
   static BlockMergeSourceLayout SourceLayout() noexcept;
   void Rebuild(const std::vector<ResourcePackManifest> &packs,
                std::shared_ptr<UPlaceholderTextureCache> placeholder,
@@ -56,18 +83,12 @@ public:
   BlockId ResolveBlockName(const std::string &name);
   BlockId LookupBlockName(const std::string &name) const;
 
-  void SetWorldgenOwnerPackId(const std::string &packId)
-  {
-    WorldgenOwnerPackId = packId;
-  }
+  void SetWorldgenOwnerPackId(const std::string &packId);
   const std::string &GetWorldgenOwnerPackId() const
   {
     return WorldgenOwnerPackId;
   }
-  void SetPrimaryPackIds(const std::vector<std::string> &ids)
-  {
-    PrimaryPackIds = ids;
-  }
+  void SetPrimaryPackIds(const std::vector<std::string> &ids);
 
   bool HasBlock(const std::string &name) const;
 
@@ -123,16 +144,23 @@ public:
   TextureOverrideSourceReceipt GetOverrideFileSource() const {
     std::shared_lock lock(CatalogMutex);return OverrideFileSource;
   }
-  static constexpr size_t RetainedMutableSourceUpper() noexcept {return 0;}
+  MutableMergeSourceCertificate GetMutableSourceCertificate() const {
+    std::shared_lock lock(CatalogMutex);return MutableSource;
+  }
+  size_t RetainedMutableSourceUpper() const {
+    return GetMutableSourceCertificate().Qualified();
+  }
 
   // Quiescent diagnostic walk; outer read lock also excludes synthetic writes.
   template<class Inspector> void InspectStorage(Inspector &out,
-      ResourceBlockSourceReceipt *source=nullptr,TextureOverrideSourceReceipt *overrides=nullptr) const {
+      ResourceBlockSourceReceipt *source=nullptr,TextureOverrideSourceReceipt *overrides=nullptr,
+      MutableMergeSourceCertificate *retained=nullptr) const {
     std::shared_lock lock(CatalogMutex);
     // Same owner/phase as EVERY payload field below; caller aggregates only
     // after this one read epoch. Existing source-only callers use nullptr.
     if(source)*source=BlockFileSource;
     if(overrides)*overrides=OverrideFileSource;
+    if(retained)*retained=MutableSource;
     out.Vector(ActivePacks);for(const auto &pack:ActivePacks) out.Manifest(pack);
     out.Vector(PrimaryPackIds);for(const auto &name:PrimaryPackIds) out.Text(name);
     out.Text(WorldgenOwnerPackId);out.Map(BlocksByName);out.Map(NameToId);out.Map(IdToName);
@@ -151,6 +179,9 @@ public:
   }
 
 private:
+  friend struct MutableMergeRebuildSource;
+  static MutableMergeSourceCertificate InitialMutableSource() noexcept;
+  void InvalidateMutableSource() noexcept {MutableSource.known=false;MutableSource.kind=MutableMergeSourceCertificate::Kind::Unfed;}
   friend DefinitionPublicationInput InspectDefinitionPublication(const UBlockMergeRegistry &merge);
   DefinitionPublicationInput InspectDefinitionPublicationLocked() const;
   friend struct RuntimeNameStorageProbe;
@@ -166,26 +197,29 @@ private:
   {
     BlockDefinition Definition;
     std::array<std::string, 6> Stems{};
+    size_t RetainedSourceUpper{};
     std::string OwnerPackId;
     bool IsQualifiedDuplicate{false};
     // Bounded by current entries;no retained asset-name history after reload.
     std::array<bool,6> PlaceholderWarned{};
   };
 
-  void MergeBlockCatalog(const std::vector<ResourcePackManifest> &sorted);
-  void ResolveBlockDefinitions(const std::vector<ResourcePackManifest> &sorted);
-  void ResolveTextureAtlas(const std::vector<ResourcePackManifest> &sorted);
-  void ApplyTextureOverrides(const std::vector<ResourcePackManifest> &sorted);
+  void MergeBlockCatalog(const std::vector<ResourcePackManifest> &sorted, MutableMergeRebuildSource *source=nullptr);
+  void ResolveBlockDefinitions(const std::vector<ResourcePackManifest> &sorted, MutableMergeRebuildSource *source=nullptr);
+  void ResolveTextureAtlas(const std::vector<ResourcePackManifest> &sorted, MutableMergeRebuildSource *source=nullptr);
+  void ApplyTextureOverrides(const std::vector<ResourcePackManifest> &sorted, MutableMergeRebuildSource *source=nullptr);
   void RegisterTextureSources(UTextureBaseStorage &out) const;
 
   std::string ResolveStemInPack(const std::string &stem,
                                 const ResourcePackManifest &pack,
                                 std::unordered_map<std::string,bool> &memo) const;
-  void AssignRuntimeIds();
+  void AssignRuntimeIds(MutableMergeRebuildSource *source=nullptr);
   std::optional<BlockId> FindBoundBlockName(const std::string &name) const;
   BlockId CreateSyntheticBlock(const std::string &name);
   static bool IsPackOwnedEntry(const MergedEntry &entry);
 
+  // Initialized before any default hash/list allocation. No payload census.
+  MutableMergeSourceCertificate MutableSource;
   ResourceBlockSourceReceipt BlockFileSource;
   TextureOverrideSourceReceipt OverrideFileSource;
   std::vector<ResourcePackManifest> ActivePacks;

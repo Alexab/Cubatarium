@@ -124,19 +124,19 @@ inline int Run(const char *reportPath)
     CatalogRuntimeDomain one,many;one.Merge(merge);for(int i=0;i<64;++i)many.Merge(merge);
     check(one.MergeBlockSourceOwners()==1&&many.MergeBlockSourceOwners()==1&&one.MergeOverrideSource().complete&&many.MergeOverrideSource().complete&&
         one.MergeOverrideSource().conversion_source_sum==many.MergeOverrideSource().conversion_source_sum,"source/payload join in same existing lock deduplicates64 aliases");
-    check(merge->RetainedMutableSourceUpper()==0,"fed override leaves do not qualify unfed retained mutable owner");
+    check(merge->GetMutableSourceCertificate().kind==MutableMergeSourceCertificate::Kind::Rebuild&&merge->RetainedMutableSourceUpper()>0,"coherent known-entry Rebuild has separate retained source;override operation receipt is not its certificate");
 #if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0 && defined(_WIN64)
     static_assert(sizeof(TextureOverrideSourceReceipt)==56);
     report["layout"]={{"override_receipt",sizeof(TextureOverrideSourceReceipt)},{"merge_registry",sizeof(UBlockMergeRegistry)},
       {"merge_coallocation",sizeof(std::_Ref_count_obj2<UBlockMergeRegistry>)},{"locale",sizeof(std::locale)},
       {"source_only_registry_delta_from_c605",sizeof(TextureOverrideSourceReceipt)},
       {"current_pre_override_registry",504},{"current_pre_override_coallocation",520},
-      {"append_metadata_delta",sizeof(ResourceBlockSourceReceipt)-48},
-      {"expected_registry_from_layout",504+sizeof(TextureOverrideSourceReceipt)+sizeof(ResourceBlockSourceReceipt)-48},
-      {"expected_coallocation_from_layout",520+sizeof(TextureOverrideSourceReceipt)+sizeof(ResourceBlockSourceReceipt)-48}};
-    check(sizeof(UBlockMergeRegistry)==504+sizeof(TextureOverrideSourceReceipt)+sizeof(ResourceBlockSourceReceipt)-48&&
-        sizeof(std::_Ref_count_obj2<UBlockMergeRegistry>)==520+sizeof(TextureOverrideSourceReceipt)+sizeof(ResourceBlockSourceReceipt)-48,
-        "MSVC registry/coallocation includes independent override56+Append32 metadata once");
+      {"append_metadata_delta",sizeof(ResourceBlockSourceReceipt)-48},{"retained_metadata_delta",sizeof(MutableMergeSourceCertificate)},
+      {"expected_registry_from_layout",504+sizeof(TextureOverrideSourceReceipt)+sizeof(ResourceBlockSourceReceipt)-48+sizeof(MutableMergeSourceCertificate)},
+      {"expected_coallocation_from_layout",520+sizeof(TextureOverrideSourceReceipt)+sizeof(ResourceBlockSourceReceipt)-48+sizeof(MutableMergeSourceCertificate)}};
+    check(sizeof(UBlockMergeRegistry)==504+sizeof(TextureOverrideSourceReceipt)+sizeof(ResourceBlockSourceReceipt)-48+sizeof(MutableMergeSourceCertificate)&&
+        sizeof(std::_Ref_count_obj2<UBlockMergeRegistry>)==520+sizeof(TextureOverrideSourceReceipt)+sizeof(ResourceBlockSourceReceipt)-48+sizeof(MutableMergeSourceCertificate),
+        "MSVC registry/coallocation includes independent override56+Append32+retained40 metadata once");
 #endif
   }catch(const std::exception &error){++failures;report["exception"]=error.what();}
   report["failed_checks"]=failures;report["status"]=failures?"FAIL":"PASS_SCOPED_OVERRIDE_SOURCE_HANDOFF";

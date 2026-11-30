@@ -99,6 +99,7 @@ public:
   CatalogStorageCensus Result;
   // Source metadata follows the SAME actual Merge identity gate as payload
   // census, but is not inferred from that census or promoted to owner upper.
+  MutableMergeSourceAggregate merge_retained_source;
   size_t merge_block_source_owners{};
   ResourceBlockSourceReceipt merge_block_source=[]() noexcept {
     ResourceBlockSourceReceipt empty;empty.complete=true;return empty;
@@ -240,8 +241,9 @@ public:
   }
   void Merge(const std::shared_ptr<const UBlockMergeRegistry> &merge) {
     if(Shared(CatalogObjectKind::Merge,merge)) {
-      ResourceBlockSourceReceipt source;TextureOverrideSourceReceipt overrides;
-      merge->InspectStorage(*this,&source,&overrides);
+      ResourceBlockSourceReceipt source;TextureOverrideSourceReceipt overrides;MutableMergeSourceCertificate retained;
+      merge->InspectStorage(*this,&source,&overrides,&retained);
+      merge_retained_source.Append(retained);
       ++merge_block_source_owners;
       merge_block_source.Append(source);merge_override_source.Append(overrides);
     }

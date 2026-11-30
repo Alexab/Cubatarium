@@ -22,6 +22,7 @@ public:
   bool overflow{false};
   CatalogStorageCensus Catalogs()const{return Storage.Result;}
   size_t MergeBlockSourceOwners()const{return Storage.merge_block_source_owners;}
+  MutableMergeSourceAggregate MergeRetainedSource()const{return Storage.merge_retained_source;}
   ResourceBlockSourceReceipt MergeBlockSource()const{return Storage.merge_block_source;}
   TextureOverrideSourceReceipt MergeOverrideSource()const{return Storage.merge_override_source;}
   bool Supported()const{return !overflow && !unknown_owners && !Counts.overflow && !Storage.Result.overflow;}

@@ -179,6 +179,7 @@ inline void WriteCatalogRuntimeDomain(const UCore &core,const UApplication &appl
   const auto allocation_owners=out.AllocationOwners.Result(true);
   const auto census=out.Catalogs();Json pools=Json::array(),roles=Json::array();
   const auto retained=BoundRetainedCatalogRequests(census);
+  const auto mutable_merge=out.MergeRetainedSource();
   bool active_roles_current=true;
   for(const auto &role:out.block_roles){
     const bool current=role.storage==core.GetBlockDefinitionStorage().get();
@@ -195,6 +196,10 @@ inline void WriteCatalogRuntimeDomain(const UCore &core,const UApplication &appl
     {"launcher_distinct_from_core",launcher.blocks.get()!=core.GetBlockDefinitionStorage().get()},
     {"pool_count",out.pools.size()},{"pool_workers",out.workers},{"calling_and_pool_thread_upper",thread_upper},{"pools",pools},
     {"unknown_owners",out.unknown_owners},{"calling_thread_convenience_inline_bytes",census.calling_thread_inline_bytes},
+    {"mutable_merge_retained_source",{{"schema","mutable-merge-retained-source.v1"},
+      {"owners",mutable_merge.owners},{"known",mutable_merge.known},{"unknown",mutable_merge.unknown},
+      {"payload_source_upper",mutable_merge.Qualified()},{"overflow",mutable_merge.overflow},
+      {"excludes_object_control_shared_placeholder_and_immutable_catalogs",true},{"whole_C05_C06_E12_complete",false}}},
     {"retained_requested_upper",retained.requested_heap_upper},{"retained_upper_supported",retained.supported && !retained.overflow},
     {"publication_catalog_handles",out.Counts.catalog_handles},{"publication_fields",out.Counts.Nodes(CatalogPublicationRootInspector::Node::Field)},
     {"publication_mesh_results",out.Counts.Nodes(CatalogPublicationRootInspector::Node::Mesh)},

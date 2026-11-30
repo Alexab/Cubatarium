@@ -147,12 +147,12 @@ inline int Run(const char *reportPath)
     const auto a=once.MergeBlockSource(),many=aliases.MergeBlockSource();
     check(a.appended_rows==17&&a.append_attempts==17&&a.append_local_peak_source_upper==source.append_local_peak_source_upper&&many.appended_rows==17&&
         many.append_local_peak_source_upper==a.append_local_peak_source_upper&&aliases.MergeBlockSourceOwners()==1,"ordinary real Rebuild carries same-lock Append source metadata and64aliases deduplicate");
-    check(merge->RetainedMutableSourceUpper()==0,"public Append and whole mutable Merge remain unfed/unqualified by this private local source");
+    check(merge->GetMutableSourceCertificate().kind==MutableMergeSourceCertificate::Kind::Rebuild&&merge->RetainedMutableSourceUpper()>0,"coherent known-entry Rebuild has separate retained source;private Append operation peak is not its certificate");
 #if defined(_WIN64)&&defined(_MSVC_STL_VERSION)&&_ITERATOR_DEBUG_LEVEL==0
     static_assert(sizeof(ResourceBlockSourceReceipt)==80);
-    check(sizeof(UBlockMergeRegistry)==592&&sizeof(std::_Ref_count_obj2<UBlockMergeRegistry>)==608,"receipt80 adds only32inline bytes to current registry560/coallocation576");
+    check(sizeof(UBlockMergeRegistry)==592+sizeof(MutableMergeSourceCertificate)&&sizeof(std::_Ref_count_obj2<UBlockMergeRegistry>)==608+sizeof(MutableMergeSourceCertificate),"receipt80 and retained40 inline metadata are separate from existing registry560/coallocation576");
     report["layout"]={{"block_source_receipt",sizeof(ResourceBlockSourceReceipt)},{"registry",sizeof(UBlockMergeRegistry)},{"coallocation",sizeof(std::_Ref_count_obj2<UBlockMergeRegistry>)},
-        {"new_inline_delta",32},{"admission_stack",sizeof(ResourceBlockAppendAdmission)},{"resource_pack_block",sizeof(ResourcePackBlock)}};
+        {"new_inline_delta",32},{"retained_metadata_delta",sizeof(MutableMergeSourceCertificate)},{"admission_stack",sizeof(ResourceBlockAppendAdmission)},{"resource_pack_block",sizeof(ResourcePackBlock)}};
 #endif
   }catch(const std::exception &error){++failures;report["exception"]=error.what();}
   report["failed_checks"]=failures;report["status"]=failures?"FAIL":"PASS_SCOPED_PRIVATE_APPEND_SOURCE";
