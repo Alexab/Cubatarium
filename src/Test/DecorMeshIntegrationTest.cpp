@@ -14455,7 +14455,7 @@ TestCrossCanonicalDark(cutum::UBlockRegistry &registry,
   ProbeCrossPhysicalShader(backend, pass.batches[0], owner, binding, 0,
                            {4, 4, 4}, {15, 15, 1, 1}, gles, true, true, false);
   backend.DestroyAll(pass);
-  if (!gles) cutum::test::cross_material_reference::Run(registry, definitions, kStone, kTallGrass, kFire);
+  cutum::test::cross_material_reference::Run(registry, definitions, kStone, kTallGrass, kFire, gles);
 }
 #endif
 

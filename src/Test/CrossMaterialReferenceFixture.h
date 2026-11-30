@@ -7,6 +7,7 @@
 #include "Render/Engine/ShaderManager.h"
 #include "Render/GlIncludes.h"
 #include "Render/Lighting/SectionRenderLightBindings.h"
+#include "Test/CrossGlesDepthReadback.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
 #include "World/Lighting/RelightResultInstall.h"
@@ -16,6 +17,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
+#include <optional>
 
 namespace cutum::test::cross_material_reference
 {
@@ -157,7 +159,7 @@ inline glm::mat4 AuthoredProjection(BlockDecorShape shape, glm::ivec3 cell)
 }
 
 inline void Run(UBlockRegistry &registry, const UBlockDefinitionStorage *definitions,
-                BlockId solid, BlockId decor, BlockId emitter)
+                BlockId solid, BlockId decor, BlockId emitter, bool gles)
 {
   static constexpr int width = 32;
   static constexpr std::array<uint8_t, 3> texel_rgb{192, 128, 64};
@@ -170,6 +172,7 @@ inline void Run(UBlockRegistry &registry, const UBlockDefinitionStorage *definit
   // zero gives .005; block13 gives .005+(.35-.005)*13/15=.304.
   static constexpr std::array<uint8_t, 3> rgb_reference[]{{192,128,64}, {1,1,0}, {58,39,19}};
   const glm::ivec3 cell(4, 4, 4), root(0);
+  const char *backend_name = gles ? "gles" : "desktop";
   GLint previous_viewport[4]{}, previous_depth_func{}, previous_unpack{};
   GLfloat previous_depth_range[2]{};
   GLboolean previous_depth_mask{};
@@ -178,7 +181,7 @@ inline void Run(UBlockRegistry &registry, const UBlockDefinitionStorage *definit
   const bool previous_blend = glIsEnabled(GL_BLEND);
   const bool previous_cull = glIsEnabled(GL_CULL_FACE);
   const bool previous_scissor = glIsEnabled(GL_SCISSOR_TEST);
-  const bool previous_srgb = glIsEnabled(GL_FRAMEBUFFER_SRGB);
+  const bool previous_srgb = !gles && glIsEnabled(GL_FRAMEBUFFER_SRGB);
   glGetIntegerv(GL_VIEWPORT, previous_viewport);
   glGetIntegerv(GL_DEPTH_FUNC, &previous_depth_func);
   glGetIntegerv(GL_UNPACK_ALIGNMENT, &previous_unpack);
@@ -187,15 +190,22 @@ inline void Run(UBlockRegistry &registry, const UBlockDefinitionStorage *definit
   glEnable(GL_DEPTH_TEST);
   glDepthFunc(GL_LESS);
   glDepthMask(GL_TRUE);
-  glDepthRange(0, 1);
+  if (gles)
+  {
+    Require(glDepthRangef != nullptr, "actual GLES profile exposes glDepthRangef");
+    glDepthRangef(0, 1);
+  }
+  else
+    glDepthRange(0, 1);
   glDisable(GL_BLEND);
   glDisable(GL_CULL_FACE);
   glDisable(GL_SCISSOR_TEST);
   glDisable(GL_DITHER);
-  glDisable(GL_FRAMEBUFFER_SRGB);
+  if (!gles) glDisable(GL_FRAMEBUFFER_SRGB);
   glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
-  const std::string directory = std::string(CUBATARIUM_SOURCE_DIR) + "/shaders/";
+  const std::string directory = std::string(CUBATARIUM_SOURCE_DIR) +
+                                (gles ? "/shaders/gles/" : "/shaders/");
   UShaderProgram program;
   Require(program.CreateFromFiles(directory + "vshader_cross_instanced.glsl",
                                   directory + "fshader_greedy.glsl"),
@@ -214,6 +224,12 @@ inline void Run(UBlockRegistry &registry, const UBlockDefinitionStorage *definit
   glBindTexture(GL_TEXTURE_2D, depth);
   glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, width, 1, 0,
                GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, nullptr);
+  if (gles)
+  {
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_NONE);
+  }
   glGenFramebuffers(1, &fbo);
   glBindFramebuffer(GL_FRAMEBUFFER, fbo);
   glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, color, 0);
@@ -221,6 +237,23 @@ inline void Run(UBlockRegistry &registry, const UBlockDefinitionStorage *definit
   Require(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE,
           "authored color/depth framebuffer is complete");
   glViewport(0, 0, width, 1);
+  constexpr float depth_quantum = 1.f / float((1u << 24u) - 1u);
+  std::optional<GlesDepthReadback<width>> gles_depth;
+  if (gles)
+  {
+    gles_depth.emplace();
+    Require(gles_depth->Initialize(depth, fbo), "GLES readback receives the actual D24 UNORM attachment");
+    for (const float clear : {0.f, .5f, 1.f})
+    {
+      glClearBufferfv(GL_DEPTH, 0, &clear);
+      std::array<float, width> values{};
+      Require(gles_depth->Read(values), "GLES depth bridge reads actual depth and restores GL transfer state");
+      Require(std::all_of(values.begin(), values.end(), [&](float value) {
+                return clear == .5f ? std::abs(value - clear) <= depth_quantum : value == clear;
+              }), "actual GLES cleared-depth endpoints and midpoint round-trip");
+    }
+    std::cout << "cross_gles_depth_readback bits=24 normalized=1 clear0=1 clear_half=1 clear1=1 state_restored=1 PASS\n";
+  }
   program.Use();
   program.SetInt("texture0", 0);
   program.SetInt("uSectionLightAtlas", 7);
@@ -318,7 +351,7 @@ inline void Run(UBlockRegistry &registry, const UBlockDefinitionStorage *definit
       const bool mixed = shape == 0 || shape == 5;
       program.SetInt("uDecorShape", shape);
       program.SetMat4("mvp_matrix", AuthoredProjection(static_cast<BlockDecorShape>(shape), cell));
-      const auto compare = [&](int pattern, bool wrong_alpha, bool diagnostic)
+      const auto compare = [&](int pattern, bool wrong_alpha, bool diagnostic, bool wrong_depth = false)
       {
         std::array<uint8_t, 12 * 2 * 4> texels{};
         for (int row = 0; row < 2; ++row)
@@ -340,10 +373,18 @@ inline void Run(UBlockRegistry &registry, const UBlockDefinitionStorage *definit
         glClearBufferfv(GL_DEPTH, 0, &clear_depth);
         Require(backend.DrawRange(pass.batches[shape], 1, 1),
                 "actual production DrawRange submits the nonzero instance base");
+        if (wrong_depth)
+        {
+          const float changed_depth = .25f;
+          glClearBufferfv(GL_DEPTH, 0, &changed_depth);
+        }
         std::array<uint8_t, width * 4> pixels{};
         std::array<float, width> depths{};
         glReadPixels(0, 0, width, 1, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
-        glReadPixels(0, 0, width, 1, GL_DEPTH_COMPONENT, GL_FLOAT, depths.data());
+        if (gles_depth)
+          Require(gles_depth->Read(depths), "GLES material draw has a measured depth row and restored GL state");
+        else
+          glReadPixels(0, 0, width, 1, GL_DEPTH_COMPONENT, GL_FLOAT, depths.data());
         size_t mismatches = 0;
         for (int x = 0; x < width; ++x)
         {
@@ -353,13 +394,16 @@ inline void Run(UBlockRegistry &registry, const UBlockDefinitionStorage *definit
                                         : background;
           const std::array<uint8_t, 4> actual{pixels[x * 4], pixels[x * 4 + 1],
                                              pixels[x * 4 + 2], pixels[x * 4 + 3]};
-          const bool depth_matches = covered ? std::abs(depths[x] - .5f) <= 1.f / float((1u << 24u) - 1u)
+          const bool depth_matches = covered ? std::abs(depths[x] - .5f) <= depth_quantum
                                               : depths[x] == 1;
+          if (wrong_depth)
+            Require(actual == expected && std::abs(depths[x] - .25f) <= depth_quantum,
+                    "depth transport control changes actual depth alone and preserves source RGBA");
           const bool mismatch = actual != expected || !depth_matches;
           if (mismatch && diagnostic && mismatches < 4)
             std::fprintf(stderr, "cross_material_mismatch backend=%s shape=%s field=%s pattern=%d x=%d "
                          "expected_rgba=%d,%d,%d,%d actual_rgba=%d,%d,%d,%d expected_depth=%.9g actual_depth=%.9g\n",
-                         "desktop", names[shape], fields[scenario], pattern, x,
+                         backend_name, names[shape], fields[scenario], pattern, x,
                          expected[0], expected[1], expected[2], expected[3],
                          actual[0], actual[1], actual[2], actual[3], covered ? .5 : 1., double(depths[x]));
           mismatches += mismatch;
@@ -379,7 +423,13 @@ inline void Run(UBlockRegistry &registry, const UBlockDefinitionStorage *definit
       Require(compare(alpha_pattern, true, false) == (mixed ? width / 2 : width),
               "unchanged alpha/depth reference detects the wrong material policy");
       Require(compare(alpha_pattern, false, true) == 0, "original alpha policy restores the exact original reference");
-      std::cout << "cross_material_reference backend=desktop"
+      if (gles && scenario == 0 && shape == 0)
+      {
+        Require(compare(1, false, false, true) == width && compare(1, false, true) == 0,
+                "GLES wrong actual depth rejects unchanged source reference and real drawing restores it");
+        std::cout << "cross_gles_depth_control rgba_unchanged=32 wrong_depth_mismatches=32 exact_restore=1 PASS\n";
+      }
+      std::cout << "cross_material_reference backend=" << backend_name
                 << " shape=" << names[shape] << " field=" << fields[scenario]
                 << " sky=" << int(packed_reference[scenario] & 15)
                 << " block=" << int(packed_reference[scenario] >> 4)
@@ -392,6 +442,7 @@ inline void Run(UBlockRegistry &registry, const UBlockDefinitionStorage *definit
     backend.DestroyAll(pass);
   }
   program.Unuse();
+  gles_depth.reset();
   glBindFramebuffer(GL_FRAMEBUFFER, 0);
   glDeleteFramebuffers(1, &fbo);
   glDeleteTextures(1, &depth);
@@ -399,7 +450,8 @@ inline void Run(UBlockRegistry &registry, const UBlockDefinitionStorage *definit
   glDeleteTextures(1, &texture);
   glDepthFunc(previous_depth_func);
   glDepthMask(previous_depth_mask);
-  glDepthRange(previous_depth_range[0], previous_depth_range[1]);
+  if (gles) glDepthRangef(previous_depth_range[0], previous_depth_range[1]);
+  else glDepthRange(previous_depth_range[0], previous_depth_range[1]);
   if (!previous_depth_test) glDisable(GL_DEPTH_TEST);
   if (previous_dither) glEnable(GL_DITHER);
   if (previous_blend) glEnable(GL_BLEND);
