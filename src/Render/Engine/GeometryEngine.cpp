@@ -9964,8 +9964,8 @@ void UGeometryEngine::RenderSelectionOutline()
     outline.FrameEpoch = WorldInstance->GetStreamingFrameEpoch();
     outline.SourceVertexArray = outlineVAO;
     outline.SourceElementBuffer = outlineEBO;
-    outline.Positions = kOutlineVertices;
-    outline.Indices = kOutlineIndices;
+    std::copy_n(kOutlineVertices, std::size(kOutlineVertices), outline.Positions.begin());
+    std::copy_n(kOutlineIndices, std::size(kOutlineIndices), outline.Indices.begin());
   }
 
   GLboolean cullFaceEnabled;

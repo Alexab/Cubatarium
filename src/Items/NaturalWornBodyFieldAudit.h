@@ -4,7 +4,6 @@
 #include "Items/LegacyHeldCarrierDrawAudit.h"
 #include <array>
 #include <filesystem>
-#include <span>
 #include <string>
 
 namespace cutum
@@ -43,9 +42,9 @@ struct NaturalWornBodyFieldAudit
     size_t Passes{}, IssueCount{};
     unsigned SourceVertexArray{}, SourceElementBuffer{};
     bool BreakTarget{}, PlaceTarget{};
-    // Borrow the immutable arrays uploaded by InitOutlineBuffers.
-    std::span<const float> Positions;
-    std::span<const unsigned> Indices;
+    // Fixed copies of the immutable arrays uploaded by InitOutlineBuffers.
+    std::array<float, 24> Positions{};
+    std::array<unsigned, 24> Indices{};
     std::array<Issue, 2> Issues;
   } Outline;
 
