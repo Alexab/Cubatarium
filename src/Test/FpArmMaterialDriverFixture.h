@@ -70,9 +70,10 @@ inline void Run(const fs::path &repository, const fs::path &reportPath, Json &re
   struct RightArmDepth
   {
     unsigned Fbo{0};
+    int Width{0}, Height{0};
     std::vector<float> Pixels;
     bool Read{false};
-  } depth{target.Fbo, std::vector<float>(width * height)};
+  } depth{target.Fbo, width, height, std::vector<float>(width * height)};
   std::array<std::array<int, 2>, 3> probes{};
   size_t probeCount = 0;
   const auto selectProbes = [&] {
@@ -121,7 +122,8 @@ inline void Run(const fs::path &repository, const fs::path &reportPath, Json &re
       if (stage != FpToolDepthStage::RightArm)
         return;
       auto &read = *static_cast<RightArmDepth *>(owner);
-      const auto receipt = ReadFpToolDepth(read.Fbo, 0, 0, width, height, read.Pixels.data());
+      const auto receipt = ReadFpToolDepth(read.Fbo, 0, 0, read.Width, read.Height,
+                                          read.Pixels.data());
       Require(receipt.Accepted() && receipt.Prior.Clear() && !read.Read,
               "actual ordered right-arm depth readback");
       read.Read = true;
