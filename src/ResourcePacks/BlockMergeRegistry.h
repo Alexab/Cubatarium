@@ -5,6 +5,7 @@
 #include "ResourcePacks/PlaceholderTextureCache.h"
 #include "ResourcePacks/ResourcePack.h"
 #include "ResourcePacks/ResourceBlockSource.h"
+#include "ResourcePacks/TextureOverrideSource.h"
 #include <array>
 #include <memory>
 #include <optional>
@@ -119,15 +120,19 @@ public:
   ResourceBlockSourceReceipt GetBlockFileSource() const {
     std::shared_lock lock(CatalogMutex);return BlockFileSource;
   }
+  TextureOverrideSourceReceipt GetOverrideFileSource() const {
+    std::shared_lock lock(CatalogMutex);return OverrideFileSource;
+  }
   static constexpr size_t RetainedMutableSourceUpper() noexcept {return 0;}
 
   // Quiescent diagnostic walk; outer read lock also excludes synthetic writes.
   template<class Inspector> void InspectStorage(Inspector &out,
-      ResourceBlockSourceReceipt *source=nullptr) const {
+      ResourceBlockSourceReceipt *source=nullptr,TextureOverrideSourceReceipt *overrides=nullptr) const {
     std::shared_lock lock(CatalogMutex);
     // Same owner/phase as EVERY payload field below; caller aggregates only
     // after this one read epoch. Existing source-only callers use nullptr.
     if(source)*source=BlockFileSource;
+    if(overrides)*overrides=OverrideFileSource;
     out.Vector(ActivePacks);for(const auto &pack:ActivePacks) out.Manifest(pack);
     out.Vector(PrimaryPackIds);for(const auto &name:PrimaryPackIds) out.Text(name);
     out.Text(WorldgenOwnerPackId);out.Map(BlocksByName);out.Map(NameToId);out.Map(IdToName);
@@ -182,6 +187,7 @@ private:
   static bool IsPackOwnedEntry(const MergedEntry &entry);
 
   ResourceBlockSourceReceipt BlockFileSource;
+  TextureOverrideSourceReceipt OverrideFileSource;
   std::vector<ResourcePackManifest> ActivePacks;
   std::vector<std::string> PrimaryPackIds;
   std::string WorldgenOwnerPackId;

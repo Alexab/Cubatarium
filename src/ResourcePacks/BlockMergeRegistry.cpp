@@ -73,6 +73,7 @@ void UBlockMergeRegistry::Rebuild(
 {
   std::unique_lock lock(CatalogMutex);
   BlockFileSource={}; // Fresh phase; no previous tag/history multiplication.
+  OverrideFileSource={};
   TierAMissingLogged.fill(false);
   ActivePacks = packs;
   PlaceholderCache = std::move(placeholder);
@@ -97,6 +98,7 @@ void UBlockMergeRegistry::Rebuild(
   StallStageMark("merge.ResolveBlockDefinitions");
   UBlockingWorkPump::Pump("Applying texture overrides", 0.5f);
   ApplyTextureOverrides(sorted);
+  OverrideFileSource.complete=true; // Leaf phase only; mutable owner still0.
   StallStageMark("merge.ApplyTextureOverrides");
   UBlockingWorkPump::Pump("Resolving texture atlas", 0.75f);
   ResolveTextureAtlas(sorted);
@@ -223,7 +225,7 @@ void UBlockMergeRegistry::ApplyTextureOverrides(
 {
   for (const auto &pack : sorted)
   {
-    const auto overrides = UResourcePack::LoadTextureOverrideMap(pack);
+    const auto overrides = UResourcePack::LoadTextureOverrideMap(pack,&OverrideFileSource);
     for (const auto &[blockName, faceOverrides] : overrides)
     {
       auto it = BlocksByName.find(blockName);

@@ -103,6 +103,9 @@ public:
   ResourceBlockSourceReceipt merge_block_source=[]() noexcept {
     ResourceBlockSourceReceipt empty;empty.complete=true;return empty;
   }();
+  TextureOverrideSourceReceipt merge_override_source=[]() noexcept {
+    TextureOverrideSourceReceipt empty;empty.complete=true;return empty;
+  }();
   template<class C,class T,class A> void Text(const std::basic_string<C,T,A> &text) {
     ++Result.strings;const auto data=reinterpret_cast<uintptr_t>(text.data()),object=reinterpret_cast<uintptr_t>(&text);
     if(data<object || data-object>=sizeof(text)) Bytes(Result.text_bytes,text.capacity()+1,sizeof(C));
@@ -237,10 +240,10 @@ public:
   }
   void Merge(const std::shared_ptr<const UBlockMergeRegistry> &merge) {
     if(Shared(CatalogObjectKind::Merge,merge)) {
-      ResourceBlockSourceReceipt source;
-      merge->InspectStorage(*this,&source);
+      ResourceBlockSourceReceipt source;TextureOverrideSourceReceipt overrides;
+      merge->InspectStorage(*this,&source,&overrides);
       ++merge_block_source_owners;
-      merge_block_source.Append(source);
+      merge_block_source.Append(source);merge_override_source.Append(overrides);
     }
   }
   void TextureBases(const std::shared_ptr<const UTextureBaseStorage> &bases) {

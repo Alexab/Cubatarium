@@ -209,6 +209,14 @@ inline void WriteCatalogRuntimeDomain(const UCore &core,const UApplication &appl
     {"supported",merge_source.supported},{"overflow",merge_source.overflow},{"last_block_file_phase_complete",merge_source.complete},
     {"aggregate_append_growth_source_upper",0},{"mutable_owner_source_upper",0},{"whole_runtime_complete",false},
     {"scope","Completed logical JSON before each candidate conversion/Append;sum of one-document C_i only. Same actual Merge dedup;not an aggregate Append/vector-growth or mutable-owner bound. Prior retained backing,overrides/YAML,public mutations,wrapper and other eight families remain separate unknown source obligations."}};
+  const auto override_source=out.MergeOverrideSource();
+  report["merge_override_file_source"]={{"schema","texture-override-source-handoff.v1"},
+    {"owners",out.MergeBlockSourceOwners()},{"json_files",override_source.json_files},{"yaml_files",override_source.yaml_files},
+    {"logical_bytes",override_source.logical_bytes},{"parser_source_sum",override_source.parser_source_sum},
+    {"conversion_source_sum",override_source.conversion_source_sum},{"conversion_source_sum_qualified",override_source.QualifiedConversionSourceSum()},
+    {"largest_input",override_source.largest_input},{"supported",override_source.supported},{"overflow",override_source.overflow},
+    {"last_override_file_phase_complete",override_source.complete},{"mutable_owner_source_upper",0},{"whole_runtime_complete",false},
+    {"scope","JSON same-call completed source before conversion;YAML counted prefix before character delivery and line/vector/map growth,one current file contribution replaces earlier prefixes. Actual Merge dedup/lock phase;provider/file backing,prior retained mutable storage,other producers/wrapper/eight families remain separate unknown source obligations."}};
   report["allocator_owner_domain"]={{"schema","allocator-owner-selected-runtime.v1"},
     {"status",allocation_owners.supported?"PASS":"UNSUPPORTED"},{"blocks",allocation_owners.blocks},
     {"covered",allocation_owners.covered},{"weak_only",allocation_owners.weak_only},

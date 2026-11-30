@@ -77,7 +77,8 @@ public:
   TexturePath(const ResourcePackManifest &manifest, const std::string &stem);
 
   static TextureOverrideMap
-  LoadTextureOverrideMap(const ResourcePackManifest &manifest);
+  LoadTextureOverrideMap(const ResourcePackManifest &manifest,
+      TextureOverrideSourceReceipt *source=nullptr,const TextureOverrideSourceObserver *observer=nullptr);
 
   static void RegisterTextures(const ResourcePackManifest &manifest,
                                class UTextureBaseStorage &storage);

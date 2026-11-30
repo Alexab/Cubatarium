@@ -23,6 +23,7 @@ public:
   CatalogStorageCensus Catalogs()const{return Storage.Result;}
   size_t MergeBlockSourceOwners()const{return Storage.merge_block_source_owners;}
   ResourceBlockSourceReceipt MergeBlockSource()const{return Storage.merge_block_source;}
+  TextureOverrideSourceReceipt MergeOverrideSource()const{return Storage.merge_override_source;}
   bool Supported()const{return !overflow && !unknown_owners && !Counts.overflow && !Storage.Result.overflow;}
   bool Enter(Kind kind,const void *address){
     if(!address)return false;

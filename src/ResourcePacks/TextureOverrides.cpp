@@ -1,5 +1,6 @@
 #include "WorldGen/Core/CatalogJsonSource.h"
 #include "ResourcePacks/TextureOverrides.h"
+#include "WorldGen/Core/TextureOverrideSourceInput.h"
 #include <cctype>
 #include <fstream>
 #include <iostream>
@@ -9,6 +10,14 @@
 namespace cutum
 {
 
+void TextureOverrideSourceReceipt::Append(const TextureOverrideSourceReceipt &source) noexcept
+{
+  supported=supported&&source.supported;overflow=overflow||source.overflow;
+  detail::CandidateAdd(json_files,source.json_files,overflow);detail::CandidateAdd(yaml_files,source.yaml_files,overflow);
+  detail::CandidateAdd(logical_bytes,source.logical_bytes,overflow);detail::CandidateAdd(parser_source_sum,source.parser_source_sum,overflow);
+  detail::CandidateAdd(conversion_source_sum,source.conversion_source_sum,overflow);largest_input=std::max(largest_input,source.largest_input);
+  complete=complete&&source.complete&&supported&&!overflow;
+}
 namespace
 {
 
@@ -128,35 +137,46 @@ void ParseOverrideEntry(const nlohmann::json &entry,
   CommitOverrideEntry(out, ov);
 }
 
-TextureOverrideMap LoadFromJson(const std::filesystem::path &path)
+TextureOverrideMap LoadFromJson(const std::filesystem::path &path,
+    TextureOverrideSourceReceipt &receipt,const TextureOverrideSourceObserver *observer)
 {
+  detail::TextureOverrideFileSource source(receipt,true,observer);
   TextureOverrideMap result;
   std::ifstream in(path);
   if (!in.is_open())
   {
-    return result;
+    source.Invalidate();return result;
   }
+  CatalogJsonSourceShape completed;
   try
   {
-    const auto root = ParseAndCloseCatalogFileJson(in,CatalogJsonKind::Overrides);
+    const auto root = ParseAndCloseCatalogFileJson(in,CatalogJsonKind::Overrides,true,&completed);
+    source.JsonCompleted(completed);
     return CompileTextureOverridesJson(root);
   }
   catch (const nlohmann::json::exception &e)
   {
+    source.Invalidate();
     std::cerr << "TextureOverrides: parse error " << path << ": " << e.what()
               << std::endl;
   }
   return result;
 }
 
-TextureOverrideMap LoadFromYaml(const std::filesystem::path &path)
+TextureOverrideMap LoadFromYaml(const std::filesystem::path &path,
+    TextureOverrideSourceReceipt &receipt,const TextureOverrideSourceObserver *observer)
 {
+  // Empty prefix incl typed counter locale declared before result/map/line.
+  detail::TextureOverrideFileSource source(receipt,false,observer);
   TextureOverrideMap result;
   std::ifstream in(path);
   if (!in.is_open())
   {
-    return result;
+    source.Invalidate();return result;
   }
+  if(!BoundTextureOverrideYamlCounterSource().supported){source.Invalidate();return ParseTextureOverridesYaml(in);}
+  detail::CountedTextureOverrideYamlBuffer counter(in.rdbuf(),source);
+  detail::ScopedTextureOverrideYamlBuffer restore(in,&counter,source);
   return ParseTextureOverridesYaml(in);
 }
 
@@ -262,17 +282,19 @@ TextureOverrideMap ParseTextureOverridesYaml(std::istream &in)
   return result;
 }
 
-TextureOverrideMap LoadTextureOverrides(const std::filesystem::path &packRoot)
+TextureOverrideMap LoadTextureOverrides(const std::filesystem::path &packRoot,
+    TextureOverrideSourceReceipt *source,const TextureOverrideSourceObserver *observer)
 {
+  TextureOverrideSourceReceipt local;auto &receipt=source?*source:local;
   const auto jsonPath = packRoot / "texture_overrides.json";
   const auto yamlPath = packRoot / "texture_overrides.yaml";
   if (std::filesystem::exists(jsonPath))
   {
-    return LoadFromJson(jsonPath);
+    return LoadFromJson(jsonPath,receipt,observer);
   }
   if (std::filesystem::exists(yamlPath))
   {
-    return LoadFromYaml(yamlPath);
+    return LoadFromYaml(yamlPath,receipt,observer);
   }
   return {};
 }
