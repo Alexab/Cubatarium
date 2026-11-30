@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "35/42 packages complete (through S5.07 and original S6.01 infrastructure), final stage reconciliation OPEN. Continue S4.02 original composition at concrete missing M_BlockMerge declared preallocation/version envelope and same-domain BindCatalogOwnerProfiles, then remaining nine source maxima; conditional supplied-profile C06 proof remains accepted. W81 authored-alias proposal only removes needless lookup and does not close fallback provider bytes. In parallel S6.02 source-bound production water operand/final RGB remains OPEN; S6.04 D03 coordinated dirty-owner contract precedes implementation, D04-D07 remain finite original obligations. One exact-profile frontier baseline is qualified by S6_06_FRONTIER_BASELINE_QUALIFICATION_2026_11_30.json; candidate numerical targets/comparison and full S6.06 frame/startup/RAM/queue gates remain OPEN. Preserve every original backend/native/scenario/wet/transparency/memory/ecology/requested2k-actual1924x1055 requirement. Source changes require only affected checks, then original full matrix at final source freeze; do not restart audit or repeat accepted proofs blindly.",
+  "next_action": "35/42 packages complete; S4.02 remains current and OPEN. Ordinary merge publication and exact immutable emission clone now carry preallocation-derived per-version requested source uppers under pinned hash-copy policy; current ABI144/160, actual owner/refusal/CPU/GPU/startup/shutdown evidence accepted only by S4_02_BLOCKMERGE_DECLARED_SOURCE_ABI144_ACCEPTANCE_2026_11_30.json. Next concrete M_BlockMerge creation route is the UNBUILT initial empty Active factory from m-blockmerge-initial-empty-source-r1.patch/prereg, source-predicted792 bytes/five requests before make_shared. General prepared ReplaceAll requires entry-map ownership versus additional target allocation, headless Load requires its original same-file C05 source handoff, and mutable live Merge/wrappers plus same-domain all-nine-family runtime binding remain OPEN. Original conditional C06 supplied profile stays PROPERTY_ACCEPTED; W81 fallback provider/C05/E12 remains OPEN. In parallel S6.02 one-packet observer proposal is UNBUILT, pending source/normal RGB/operand evidence; S6.04 D03-D07, S6.03/05/06/07 and the full original native/backend/performance/memory/wet/transparency/ecology/requested2k-actual1924x1055 matrix remain required. Preserve historical ABI136/current144 and all first outcomes; no audit restart or invented cap.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -2278,6 +2278,29 @@
     "full_S6_06": "OPEN",
     "completed_work_packages": 35,
     "total_work_packages": 42,
+    "full_S0_S6_complete": false
+  },
+  "blockmerge_declared_source_and_abi144_progress_2026_11_30": {
+    "status": "SCOPED_PREALLOCATION_ORDINARY_EXACT_CLONE_AND_ABI144_CURRENT_RELEASE_PASS",
+    "acceptance": {
+      "path": "docs/streaming/S4_02_BLOCKMERGE_DECLARED_SOURCE_ABI144_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 42425,
+      "sha256": "7df584637b9f9800067fe04850ddc2aaa3399f5e035270438fd40996999d263c"
+    },
+    "source_commit": "2b516c164eb2ad7e2307226539be7aca9b0630ae",
+    "source_sha256": "444188ef5eacf1b12f853bc32a5c37542f6a0c9c26a6fd45bd9c674900903037",
+    "exe_sha256": "91f4d71aecd711d17b1325bd98545f110266b6b22198880fb75f2f6cfc2fc337",
+    "catalog_inline_bytes": 144,
+    "actual_coallocation_bytes": 160,
+    "ordinary_real_allocation_refusals": 773,
+    "exact_clone_real_allocation_refusals": 25,
+    "ordinary_copy_negative_controls": 8,
+    "exact_clone_copy_negative_controls": 8,
+    "full_S4_02": "OPEN",
+    "full_M_BlockMerge": "OPEN",
+    "completed_work_packages": 35,
+    "total_work_packages": 42,
+    "final_stage_reconciliation": "OPEN",
     "full_S0_S6_complete": false
   }
 }
