@@ -19,6 +19,7 @@
 #include "Creatures/Visual/CreatureTextureStorage.h"
 #include "Creatures/Visual/CreatureVisibility.h"
 #include "Creatures/Visual/CreatureVisual.h"
+#include "Items/NaturalWornBodyFieldAudit.h"
 #include "Pose/CreaturePoseParams.h"
 #include "Pose/IUCreaturePosePresenter.h"
 #include "Render/Backend/AndroidGpuPolicy.h"
@@ -9702,6 +9703,20 @@ void UGeometryEngine::DestroyCubeBuffers()
   }
 }
 
+namespace
+{
+constexpr float kOutlineHalf = 0.5f + 0.005f;
+constexpr float kOutlineVertices[] = {
+  -kOutlineHalf, -kOutlineHalf,  kOutlineHalf,  kOutlineHalf, -kOutlineHalf,  kOutlineHalf,
+  -kOutlineHalf,  kOutlineHalf,  kOutlineHalf,  kOutlineHalf,  kOutlineHalf,  kOutlineHalf,
+  -kOutlineHalf, -kOutlineHalf, -kOutlineHalf,  kOutlineHalf, -kOutlineHalf, -kOutlineHalf,
+  -kOutlineHalf,  kOutlineHalf, -kOutlineHalf,  kOutlineHalf,  kOutlineHalf, -kOutlineHalf,
+};
+constexpr unsigned kOutlineIndices[] = {
+    0, 1, 1, 3, 3, 2, 2, 0, 4, 5, 5, 7, 7, 6, 6, 4, 0, 4, 1, 5, 2, 6, 3, 7,
+};
+} // namespace
+
 bool UGeometryEngine::InitOutlineBuffers()
 {
   if (outlineVAO != 0)
@@ -9709,17 +9724,6 @@ bool UGeometryEngine::InitOutlineBuffers()
     return true;
   }
   const GlVertexBufferScope restore;
-
-  constexpr float half = 0.5f + 0.005f;
-  const float vertices[] = {
-      -half, -half, half,  half, -half, half,  -half, half,
-      half,  half,  half,  half, -half, -half, -half, half,
-      -half, -half, -half, half, -half, half,  half,  -half,
-  };
-
-  const unsigned int indices[] = {
-      0, 1, 1, 3, 3, 2, 2, 0, 4, 5, 5, 7, 7, 6, 6, 4, 0, 4, 1, 5, 2, 6, 3, 7,
-  };
 
   glGenVertexArrays(1, &outlineVAO);
   glGenBuffers(1, &outlineVBO);
@@ -9732,9 +9736,9 @@ bool UGeometryEngine::InitOutlineBuffers()
 
   glBindVertexArray(outlineVAO);
   glBindBuffer(GL_ARRAY_BUFFER, outlineVBO);
-  glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+  glBufferData(GL_ARRAY_BUFFER, sizeof(kOutlineVertices), kOutlineVertices, GL_STATIC_DRAW);
   glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, outlineEBO);
-  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices,
+  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(kOutlineIndices), kOutlineIndices,
                GL_STATIC_DRAW);
 
   glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *)0);
@@ -9815,7 +9819,8 @@ namespace
 {
 
 void DrawBlockOutline(UShaderProgram *shader, GLuint vao, const glm::mat4 &mvp,
-                      const glm::vec4 &color)
+                      const glm::vec4 &color,
+                      NaturalWornBodyFieldAudit::SelectionOutlineWitness::Issue *issue = nullptr)
 {
   if (!shader || !shader->IsValid() || vao == 0)
   {
@@ -9825,7 +9830,40 @@ void DrawBlockOutline(UShaderProgram *shader, GLuint vao, const glm::mat4 &mvp,
   shader->SetMat4("mvp_matrix", mvp);
   shader->SetVec4("color", color);
   glBindVertexArray(vao);
-  glDrawElements(GL_LINES, 24, GL_UNSIGNED_INT, 0);
+  constexpr GLenum drawMode = GL_LINES;
+  constexpr auto indexCount = std::size(kOutlineIndices);
+  glDrawElements(drawMode, static_cast<GLsizei>(indexCount), GL_UNSIGNED_INT, 0);
+  if (issue)
+  {
+    ++issue->Issues;
+    issue->DrawMode = drawMode;
+    issue->IndexCount = indexCount;
+    GLint program = 0, vertexArray = 0, elementBuffer = 0, depthFunc = 0;
+    GLboolean depthWrite = GL_FALSE;
+    glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+    glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &vertexArray);
+    glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &elementBuffer);
+    glGetIntegerv(GL_DEPTH_FUNC, &depthFunc);
+    glGetBooleanv(GL_DEPTH_WRITEMASK, &depthWrite);
+    glGetFloatv(GL_LINE_WIDTH, &issue->LineWidth);
+    issue->Program = static_cast<GLuint>(program);
+    issue->VertexArray = static_cast<GLuint>(vertexArray);
+    issue->ElementBuffer = static_cast<GLuint>(elementBuffer);
+    issue->DepthFunc = static_cast<GLenum>(depthFunc);
+    issue->DepthTest = glIsEnabled(GL_DEPTH_TEST) == GL_TRUE;
+    issue->DepthWrite = depthWrite == GL_TRUE;
+    if (issue->Program == shader->GetProgramID())
+    {
+      const GLint mvpLocation = glGetUniformLocation(issue->Program, "mvp_matrix");
+      const GLint colorLocation = glGetUniformLocation(issue->Program, "color");
+      issue->UniformsPresent = mvpLocation >= 0 && colorLocation >= 0;
+      if (issue->UniformsPresent)
+      {
+        glGetUniformfv(issue->Program, mvpLocation, glm::value_ptr(issue->BoundMvp));
+        glGetUniformfv(issue->Program, colorLocation, glm::value_ptr(issue->BoundColor));
+      }
+    }
+  }
   glBindVertexArray(0);
   shader->Unuse();
 }
@@ -9917,6 +9955,18 @@ void UGeometryEngine::RenderSelectionOutline()
   }
 
   const glm::mat4 viewProj = camera->GetProjection() * camera->GetViewMatrix();
+  auto *audit = UNaturalWornBodyFieldAuditScope::Current;
+  if (audit)
+  {
+    auto &outline = audit->Outline;
+    ++outline.Passes;
+    outline.WorldEpoch = WorldInstance->GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    outline.FrameEpoch = WorldInstance->GetStreamingFrameEpoch();
+    outline.SourceVertexArray = outlineVAO;
+    outline.SourceElementBuffer = outlineEBO;
+    outline.Positions = kOutlineVertices;
+    outline.Indices = kOutlineIndices;
+  }
 
   GLboolean cullFaceEnabled;
   glGetBooleanv(GL_CULL_FACE, &cullFaceEnabled);
@@ -9926,22 +9976,44 @@ void UGeometryEngine::RenderSelectionOutline()
   glDisable(GL_CULL_FACE);
   glLineWidth(2.0f);
 
+  const auto draw = [&](const glm::ivec3 &cell, const glm::vec4 &color, bool breakTarget)
+  {
+    const auto center = BlockCenter(cell);
+    const auto mvp = viewProj * glm::translate(glm::mat4(1.0f), center);
+    NaturalWornBodyFieldAudit::SelectionOutlineWitness::Issue *issue = nullptr;
+    if (audit)
+    {
+      auto &outline = audit->Outline;
+      if (breakTarget)
+        outline.BreakTarget = true;
+      else
+        outline.PlaceTarget = true;
+      const size_t order = outline.IssueCount++;
+      if (order < outline.Issues.size())
+      {
+        issue = &outline.Issues[order];
+        issue->Order = order;
+        issue->BreakTarget = breakTarget;
+        issue->Cell = cell;
+        issue->Block = WorldInstance->GetBlockWorld().GetBlock(cell);
+        issue->Low = center - glm::vec3(kOutlineHalf);
+        issue->High = center + glm::vec3(kOutlineHalf);
+        issue->SubmittedMvp = mvp;
+        issue->SubmittedColor = color;
+        issue->BeforeBody = audit->Torso.Admissions == 0 && audit->Worn.Admissions == 0 &&
+                            audit->BodyPrefix.Body.empty();
+      }
+    }
+    DrawBlockOutline(outlineShader.get(), outlineVAO, mvp, color, issue);
+  };
   if (WorldInstance->GetIsBlockIntersectionExists())
   {
-    const glm::ivec3 breakPos = WorldInstance->GetBreakBlockPos();
-    const glm::mat4 breakMvp =
-        viewProj * glm::translate(glm::mat4(1.0f), BlockCenter(breakPos));
-    DrawBlockOutline(outlineShader.get(), outlineVAO, breakMvp,
-                     glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
+    draw(WorldInstance->GetBreakBlockPos(), glm::vec4(0.0f, 0.0f, 0.0f, 1.0f), true);
   }
 
   if (WorldInstance->HasPlaceTarget())
   {
-    const glm::ivec3 placePos = WorldInstance->GetPlaceBlockPos();
-    const glm::mat4 placeMvp =
-        viewProj * glm::translate(glm::mat4(1.0f), BlockCenter(placePos));
-    DrawBlockOutline(outlineShader.get(), outlineVAO, placeMvp,
-                     glm::vec4(0.2f, 0.8f, 0.2f, 1.0f));
+    draw(WorldInstance->GetPlaceBlockPos(), glm::vec4(0.2f, 0.8f, 0.2f, 1.0f), false);
   }
 
   glLineWidth(previousLineWidth);

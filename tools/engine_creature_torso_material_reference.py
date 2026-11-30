@@ -1,6 +1,7 @@
 """Verify one ordinary actor torso's authored UV, sampled field and raster."""
 
 import argparse
+from dataclasses import dataclass
 import json
 import math
 from pathlib import Path
@@ -37,6 +38,13 @@ HELMET_HASHES = {
     "wear.json": "1c4a3a8f81945e581316b520c44989b9a7c403b4f798febf8d5bf69caf955f5f",
     "textures/diffuse.png": "170b3abba4f498f1e9c560c95de9bd6f690ad5864d4ba0d906a98c856d8b9c5e",
 }
+OUTLINE_HALF = .505
+OUTLINE_POINTS = tuple(
+    tuple(component * OUTLINE_HALF for component in point)
+    for point in ((-1, -1, 1), (1, -1, 1), (-1, 1, 1), (1, 1, 1),
+                  (-1, -1, -1), (1, -1, -1), (-1, 1, -1), (1, 1, -1))
+)
+OUTLINE_INDICES = (0, 1, 1, 3, 3, 2, 2, 0, 4, 5, 5, 7, 7, 6, 6, 4, 0, 4, 1, 5, 2, 6, 3, 7)
 
 # Independent canonical 24-position cube in BoneSkeletonCubeMeshBuilder's
 # six authored face directions. Repeated corners have distinct face UVs.
@@ -103,12 +111,14 @@ def project(positions, indices, mvp, width, height, label, hits, uvs=None):
     raster(points, indices, width, height, label, hits)
 
 
-def select_torso(target, foreground, atlas):
+def select_torso(target, foreground, atlas, lines=()):
     width, height, rgba = atlas
     eligible, texels = {}, {}
     for pixel, hit in target.items():
         other = foreground.get(pixel)
         if hit.margin < PROBE_MARGIN or hit.depth + DEPTH_TOLERANCE >= (other.depth if other else 1):
+            continue
+        if any(segment.covers(pixel) for segment in lines):
             continue
         if (sample := sample_atlas(hit, width, height, rgba)) is None:
             continue
@@ -119,6 +129,135 @@ def select_torso(target, foreground, atlas):
     except ValueError as error:
         raise ValueError(f"insufficient independently visible opaque torso probes: {len(eligible)}; {error}") from error
     return [(p, eligible[p], *texels[p]) for p in probes], len(eligible)
+
+
+def clip_outline(a, b, width, height):
+    first, last = 0., 1.
+    for axis in range(3):
+        for sign in (-1, 1):
+            fa, fb = a[3] + sign*a[axis], b[3] + sign*b[axis]
+            if fa < 0 and fb < 0:
+                return None
+            if fa < 0:
+                first = max(first, fa/(fa-fb))
+            elif fb < 0:
+                last = min(last, fa/(fa-fb))
+    if last <= first:
+        return None
+    endpoints = []
+    for t in (first, last):
+        x, y, z, w = (p + t*(q-p) for p, q in zip(a, b, strict=True))
+        require(w > 0, "unsupported camera-plane outline edge")
+        endpoints.append(((x/w + 1)*width/2, (y/w + 1)*height/2, (z/w + 1)/2))
+    return endpoints
+
+
+@dataclass(frozen=True)
+class OutlineSegment:
+    order: int
+    index: int
+    start: tuple
+    end: tuple
+    width: float
+
+    def interpolate(self, pixel):
+        x, y = pixel
+        a, b, z = self.start
+        dx, dy = self.end[0]-a, self.end[1]-b
+        length_squared = dx*dx + dy*dy
+        t = max(0, min(1, ((x+.5-a)*dx + (y+.5-b)*dy)/length_squared)) if length_squared else 0
+        return math.hypot(x+.5-a-t*dx, y+.5-b-t*dy), t, z + t*(self.end[2]-z)
+
+    def covers(self, pixel):
+        # One extra pixel includes wide-line raster rounding and endpoints.
+        radius = self.width/2 + 1.
+        return (all(min(a, b)-radius <= p+.5 <= max(a, b)+radius
+                    for p, a, b in zip(pixel, self.start[:2], self.end[:2], strict=True))
+                and self.interpolate(pixel)[0] <= radius)
+
+
+def qualify_outline(report, joint, camera):
+    witness = joint["selection_outline"]
+    require_frame_id(joint, witness, IDENTITY, "same-frame selection outline pass")
+    require(int_in(witness["passes"], 1, 1) and witness["break_target"] is True
+            and type(witness["place_target"]) is bool, "selection pass lacks actual fixture torch target")
+    kinds = [True, False] if witness["place_target"] else [True]
+    require(int_in(witness["issue_count"], len(kinds), len(kinds)) and len(witness["issues"]) == len(kinds)
+            and int_in(witness["source_vertex_array"], 1, 2**32 - 1)
+            and int_in(witness["source_element_buffer"], 1, 2**32 - 1),
+            "selection pass does not attest the complete ordered GL line range")
+    require(witness["indices"] == list(OUTLINE_INDICES) and len(witness["positions"]) == len(OUTLINE_POINTS),
+            "selection line topology differs from authored outline buffer")
+    for actual, canonical in zip(witness["positions"], OUTLINE_POINTS, strict=True):
+        same_vector(actual, canonical, "actual selection outline position differs from authored buffer")
+    origin = vector(report["initial_positions"]["body_origin"], 3, "invalid room base actor position")
+    base = [math.floor(c+.5) for c in origin]
+    torch = [base[0], base[1]+1, base[2]+2]
+    segments = []
+    program = witness["issues"][0]["program"]
+    for order, (draw, breaks) in enumerate(zip(witness["issues"], kinds, strict=True)):
+        require(int_in(draw["order"], order, order) and int_in(draw["issues"], 1, 1)
+                and draw["break_target"] is breaks and draw["before_body"] is True
+                and int_in(draw["program"], 1, 2**32 - 1) and draw["program"] == program
+                and int_in(draw["vertex_array"], witness["source_vertex_array"], witness["source_vertex_array"])
+                and int_in(draw["element_buffer"], witness["source_element_buffer"], witness["source_element_buffer"])
+                and int_in(draw["draw_mode"], 1, 1) and int_in(draw["index_count"], len(OUTLINE_INDICES), len(OUTLINE_INDICES))
+                and draw["uniforms_present"] is True and draw["depth_test"] is True and draw["depth_write"] is True
+                and draw["depth_func"] in (0x0201, 0x0203) and draw["line_width"] == 2,
+                "actual selection line issue/state is unsupported")
+        cell = draw["cell"]
+        require(len(cell) == 3 and all(int_in(c, -(2**31), 2**31-1) for c in cell)
+                and int_in(draw["block"], 0, 2**32-1), "incomplete selection cell identity")
+        if breaks:
+            require(cell == torch and draw["block"] == 570, "actual break outline does not target the source fixture torch")
+        same_vector(draw["low"], [c-OUTLINE_HALF for c in cell], "wrong selection line source AABB low")
+        same_vector(draw["high"], [c+OUTLINE_HALF for c in cell], "wrong selection line source AABB high")
+        color = (0, 0, 0, 1) if breaks else (.2, .8, .2, 1)
+        same_vector(draw["submitted_color"], color, "wrong submitted selection line color")
+        same_vector(draw["bound_color"], color, "wrong bound selection line color")
+        mvp = product(camera, translate(*cell))
+        mat_close(draw["submitted_mvp"], mvp, "selection line submitted MVP")
+        mat_close(draw["bound_mvp"], mvp, "selection line bound MVP")
+        points = [transform(mvp, (*point, 1), 4) for point in OUTLINE_POINTS]
+        for index in range(0, len(OUTLINE_INDICES), 2):
+            a, b = (points[j] for j in OUTLINE_INDICES[index:index+2])
+            if projected := clip_outline(a, b, *EXTENT):
+                segments.append(OutlineSegment(order, index//2, *projected, 2.))
+    return segments
+
+
+def outline_control(target, foreground, lines):
+    choices = []
+    for line in lines:
+        # An interior, horizontal, sufficiently long selector edge gives
+        # a stable major-axis depth interpolation for both wide GL rows.
+        if line.order != 0 or abs(line.start[1]-line.end[1]) > 1/32 or abs(line.start[0]-line.end[0]) < PROBE_SEPARATION:
+            continue
+        for pixel, torso in target.items():
+            if torso.margin < PROBE_MARGIN or not line.covers(pixel):
+                continue
+            distance, t, depth = line.interpolate(pixel)
+            margin = min(t, 1-t)
+            other = foreground.get(pixel)
+            if (distance >= line.width/2 - .125 or margin < PROBE_MARGIN
+                    or depth + DEPTH_TOLERANCE >= min(torso.depth, other.depth if other else 1)
+                    or any(other_line.covers(pixel) and other_line.interpolate(pixel)[2] <= depth + DEPTH_TOLERANCE
+                           for other_line in lines if other_line is not line)):
+                continue
+            choices.append((distance, -margin, -torso.margin, line.index, pixel, depth, torso.depth))
+    require(choices, "no independently predicted nearer selection-line D24 control")
+    _, neg_margin, _, index, pixel, depth, hidden = min(choices)
+    return {"pixel_gl": pixel, "outline_order": 0, "segment_index": index, "margin": -neg_margin,
+            "expected_depth": depth, "hidden_torso_depth": hidden}
+
+
+def verify_outline_depth(payload, control):
+    x, y = control["pixel_gl"]
+    actual, = struct.unpack_from("<f", payload, 4*(y*EXTENT[0] + x))
+    expected = control["expected_depth"]
+    require(0 <= actual <= 1 and abs(actual-expected) <= DEPTH_TOLERANCE,
+            f"source selection-line D24 depth differs at {(x, y)}: expected {expected}, observed {actual}")
+    return {**control, "observed_depth": actual}
 
 
 def quantized_opaque_color(rgba, pair, environment):
@@ -309,13 +448,17 @@ def verify_capture(report_path, fixture_path):
     target, rest, atlas = qualify_torso(joint, fixture, base, camera, pair)
     parts, node = helm_source(fixture, base)
     foreground = rest + qualify_helmet(joint, fixture, parts, node, camera, base)
+    lines = qualify_outline(report, joint, camera)
     w, h = EXTENT
     torso_hits, foreground_hits = {}, {}
     positions, indices, mvp, index, uvs = target
     project(positions, indices, mvp, w, h, index, torso_hits, uvs)
     for positions, indices, mvp, label in foreground:
         project(positions, indices, mvp, w, h, label, foreground_hits)
-    selected, candidates = select_torso(torso_hits, foreground_hits, atlas)
+    line_control = outline_control(torso_hits, foreground_hits, lines)
+    selected, candidates = select_torso(torso_hits, foreground_hits, atlas, lines)
+    require(line_control["pixel_gl"] not in [pixel for pixel, _, _, _ in selected],
+            "selection-line depth control overlaps a source-visible torso probe")
     colors = [quantized_opaque_color(source, pair, joint["environment"]) for _, _, _, source in selected]
 
     # Actual depth and color are intentionally first accessed after the
@@ -330,6 +473,7 @@ def verify_capture(report_path, fixture_path):
     require(len(payload) == depth["bytes"], "truncated same-frame torso depth")
     depths = [check_world_depth(payload, w, pixel, DepthHit(hit.depth, hit.margin, index))
               for pixel, hit, _, _ in selected]
+    line_result = verify_outline_depth(payload, line_control)
     png = (report_path.parent / frame["file"]).read_bytes()
     width, height, pixels = decode_png_rgba(png)
     require((width, height) == EXTENT, "wrong same-frame torso framebuffer extent")
@@ -352,10 +496,11 @@ def verify_capture(report_path, fixture_path):
             "field": {"cell": cell, "channels": channels, "incarnation": joint["sample"]["field_incarnation"],
                       "revision": joint["sample"]["field_revision"], "eased": pair,
                       "encoded_gain": creature_gain_from_pair(pair, joint["environment"])},
-            "source_candidates": candidates, "probes": probes,
+            "source_candidates": candidates, "probes": probes, "selection_line_control": line_result,
+            "projected_selection_segments": len(lines),
             "thresholds": {"barycentric_margin": PROBE_MARGIN, "pixel_separation": PROBE_SEPARATION,
                            "texel_boundary_fraction": TEXEL_BOUNDARY_MARGIN, "depth": DEPTH_TOLERANCE, "rgb": RGB_TOLERANCE},
-            "scope": "one ordinary male BoneSkeleton body/0 atlas; pose is a submitted source input; helmet RGB is separate"}
+            "scope": "one ordinary male BoneSkeleton body/0 atlas and authored selection outline; pose is submitted source input; helmet RGB is separate"}
 
 
 def main():
@@ -368,7 +513,7 @@ def main():
         result = verify_capture(args.report, args.fixture)
     except (OSError, ValueError, KeyError, TypeError, IndexError, OverflowError, struct.error, zlib.error) as error:
         result = {"passed": False, "error": str(error)}
-    result["schema"] = "ordinary-creature-torso-material-reference.v1"
+    result["schema"] = "ordinary-creature-torso-material-reference.v2"
     with args.output.open("x", encoding="utf-8") as output:
         output.write(json.dumps(result, indent=2) + "\n")
     return 0 if result["passed"] else 1

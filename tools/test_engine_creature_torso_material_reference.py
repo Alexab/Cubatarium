@@ -10,7 +10,8 @@ import zlib
 
 from engine_creature_torso_material_reference import (
     APPEARANCE, ARM_GEOMETRY, ARM_SHA, ATLAS_KEY, ATLAS_SHA, DEPTH_FILE, EXTENT, HELMET_HASHES, REQUEST,
-    authored_torso, helm_source, project, quantized_opaque_color, sample_atlas, select_torso, verify_capture,
+    OUTLINE_HALF, OUTLINE_INDICES, OUTLINE_POINTS, authored_torso, clip_outline, helm_source, outline_control,
+    project, qualify_outline, quantized_opaque_color, sample_atlas, select_torso, verify_capture,
 )
 from engine_legacy_fp_reference import decode_png_rgba
 from engine_modern_fp_tool_occlusion import DEPTH_TOLERANCE, Hit, product, scale, translate
@@ -35,6 +36,20 @@ def capture_png(width, height, rgba):
             + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
 
 
+def outline_issue(ids, camera):
+    torch = [0, 5, 2]
+    mvp = product(camera, translate(*torch))
+    draw = {"order": 0, "issues": 1, "draw_mode": 1, "index_count": len(OUTLINE_INDICES),
+            "break_target": True, "cell": torch, "block": 570, "depth_test": True, "depth_write": True,
+            "depth_func": 0x0201, "before_body": True, "line_width": 2, "uniforms_present": True,
+            "program": 46, "vertex_array": 98, "element_buffer": 69, "submitted_mvp": mvp, "bound_mvp": mvp,
+            "low": [c-OUTLINE_HALF for c in torch], "high": [c+OUTLINE_HALF for c in torch],
+            "submitted_color": [0, 0, 0, 1], "bound_color": [0, 0, 0, 1]}
+    return {**ids, "passes": 1, "break_target": True, "place_target": False, "issue_count": 1,
+            "source_vertex_array": 98, "source_element_buffer": 69, "positions": OUTLINE_POINTS,
+            "indices": list(OUTLINE_INDICES), "issues": [draw]}
+
+
 class TorsoMaterialTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -52,7 +67,10 @@ class TorsoMaterialTest(unittest.TestCase):
         cls.fixture_path.write_text(json.dumps(cls.fixture), encoding="utf-8")
         positions, uv, indices = authored_torso(json.loads(GEOMETRY.read_bytes()))
         pose = scale(.20, .24, .15)
-        identity = scale(1, 1, 1)
+        view = translate(0, -5, -2.25)
+        projection = scale(.25, .125, .20)
+        camera = product(projection, view)
+        from_clip = product(translate(0, 5, 2.25), scale(4, 8, 5))
         frame_ids = {"actor_id": 52, "armor_instance": 81, "world_epoch": 11, "streaming_frame_epoch": 612,
                      "capture_sequence": 412, "creature_generation": 9}
         joint_ids = {key: value for key, value in frame_ids.items() if key != "creature_generation"}
@@ -68,7 +86,7 @@ class TorsoMaterialTest(unittest.TestCase):
         torso = {"bone": "body", "cube": 0, "queue_index": 3, "geometry_file": GEOMETRY.as_posix(),
                  "geometry_id": ARM_GEOMETRY, "appearance_key": APPEARANCE, "effective_skin": "",
                  "texture_key": ATLAS_KEY, "texture_path": ATLAS.as_posix(), "resolved_texture_id": 118,
-                 "body_world": pose, "uvs": uv, "material": material,
+                 "body_world": product(from_clip, pose), "uvs": uv, "material": material,
                  "texture_profile": {"width": 256, "height": 256, "internal_format": 0x8058, "red_bits": 8,
                                      "green_bits": 8, "blue_bits": 8, "alpha_bits": 8, "red_type": 0x8C17,
                                      "min_filter": 0x2600, "mag_filter": 0x2600, "wrap_s": 0x812F, "wrap_t": 0x812F,
@@ -76,13 +94,15 @@ class TorsoMaterialTest(unittest.TestCase):
                                      "framebuffer_srgb": False, "observed": True}}
         parts, node = helm_source(cls.fixture, cls.root)
         helmet = translate(0, .67, 0)
-        helmet_mesh = product(helmet, node)
+        helmet_model = product(from_clip, helmet)
+        helmet_mesh = product(helmet_model, node)
+        helmet_mvp = product(camera, helmet_mesh)
         worn = {"item_id": "leather_head", "armor_slot": 0, "admissions": 1, "flushes": 1, "draw_count": 2,
                 "queue_index": 4, "model_path": cls.fixture["worn_runtime_model_path"],
-                "own_sample_position_present": False, "view_projection": identity, "request_mvp": helmet,
-                "request_model": helmet, "primitives": [
+                "own_sample_position_present": False, "view_projection": camera, "request_mvp": helmet,
+                "request_model": helmet_model, "primitives": [
                     {"primitive": idx, "node": 1, "material": material_id, "index_count": len(part),
-                     "uniforms_present": True, "program": 85, "texture": 120, "model": helmet_mesh, "mvp": helmet_mesh}
+                     "uniforms_present": True, "program": 85, "texture": 120, "model": helmet_mesh, "mvp": helmet_mvp}
                     for idx, (_, part, material_id) in enumerate(parts)]}
         w, h = EXTENT
         depth = {**joint_ids, "stage": "post-world-pre-gui", "file": DEPTH_FILE, "format": "f32-le-bottom-up",
@@ -95,6 +115,7 @@ class TorsoMaterialTest(unittest.TestCase):
                  "field_incarnation": 95, "field_revision": 2}
         joint = {**frame_ids, "actor_range": [3, 5], "body_range": [3, 4], "worn_range": [4, 5],
                  "body": [body], "torso": torso, "worn": worn, "depth": depth, "sample": field,
+                 "selection_outline": outline_issue(joint_ids, camera),
                  "sample_requests": 1, "body_origin": [0, 4, 0], "body_center": [0, 5, 0],
                  "body_size": [.6, 2, .6], "rounded_cell_solid": False, "environment": ENV,
                  "presentation": {"before": [0, .8], "target": [0, .8], "eased": [0, .8],
@@ -102,17 +123,20 @@ class TorsoMaterialTest(unittest.TestCase):
         frame = {**frame_ids, "id": "leather_head", "armor_slot": 0, "armor_id": "leather_head",
                  "file": "leather_head.png", "subject": "item", "stage": "static",
                  "active_item": "", "carry_hands": 0, "physical_bodies": 0, "matching_body": False,
-                 "positions": {"body_origin": [0, 4, 0]}, "camera_projection": identity, "camera_view": identity,
+                 "positions": {"body_origin": [0, 4, 0]}, "camera_projection": projection, "camera_view": view,
                  "carrier_field": {**field, "body_size": [.6, 2, .6], "rounded_cell_solid": False},
                  "natural_worn_body": joint}
         # No measured room inputs. Use the fixed synthetic pose to generate
         # fixture bytes with independently explicit field and depth responses.
-        cls.report = json.loads(json.dumps({"passed": True, "request": REQUEST, "frames": [frame]}))
+        cls.report = json.loads(json.dumps({"passed": True, "request": REQUEST, "frames": [frame],
+                                            "initial_positions": {"body_origin": [0, 3.5, 0]}}))
         hits, occlusion = {}, {}
         project(positions, indices, pose, w, h, 3, hits, uv)
         for points, part, _ in parts:
-            project(points, part, helmet_mesh, w, h, 4, occlusion)
-        selected, _ = select_torso(hits, occlusion, decode_png_rgba(ATLAS.read_bytes()))
+            project(points, part, helmet_mvp, w, h, 4, occlusion)
+        lines = qualify_outline(cls.report, cls.report["frames"][0]["natural_worn_body"], camera)
+        selected, _ = select_torso(hits, occlusion, decode_png_rgba(ATLAS.read_bytes()), lines)
+        cls.line_pixel = outline_control(hits, occlusion, lines)["pixel_gl"]
         cls.probes = [pixel for pixel, _, _, _ in selected]
         cls.depth_payload = bytearray(struct.pack("<f", 1) * (w*h))
         cls.png_pixels = bytearray(bytes((0, 0, 0, 255)) * (w*h))
@@ -120,6 +144,8 @@ class TorsoMaterialTest(unittest.TestCase):
             struct.pack_into("<f", cls.depth_payload, (y*w + x)*4, .4625)
             i = ((h - 1 - y)*w + x)*4
             cls.png_pixels[i:i+4] = bytes(round(c * .281) for c in texel[:3]) + b"\xff"
+        x, y = cls.line_pixel
+        struct.pack_into("<f", cls.depth_payload, (y*w + x)*4, .4245)
 
     def setUp(self):
         self.raw = copy.deepcopy(self.report)
@@ -161,6 +187,11 @@ class TorsoMaterialTest(unittest.TestCase):
         self.assertEqual(len(result["probes"]), 3)
         self.assertEqual([p["pixel_gl"] for p in result["probes"]], self.probes)
         self.assertEqual(result["field"]["channels"], (0, 12))
+        line = result["selection_line_control"]
+        self.assertEqual(line["pixel_gl"], self.line_pixel)
+        self.assertNotIn(self.line_pixel, self.probes)
+        self.assertAlmostEqual(line["expected_depth"], .4245)
+        self.assertAlmostEqual(line["observed_depth"], .4245)
         for probe in result["probes"]:
             self.assertEqual(probe["expected_rgba"], probe["observed_rgba"])
             self.assertAlmostEqual(probe["expected_depth"], .4625)
@@ -221,6 +252,43 @@ class TorsoMaterialTest(unittest.TestCase):
         self.png_path.write_bytes(capture_png(w, h, damaged))
         with self.assertRaisesRegex(ValueError, "source torso RGB differs"):
             self.verify()
+
+    def test_outline_attests_same_ordered_source_issue_before_readbacks(self):
+        outline = self.joint["selection_outline"]
+        original = Path.read_bytes
+        reads = []
+
+        def read(path):
+            reads.append(path.name)
+            return original(path)
+
+        with patch.object(Path, "read_bytes", read):
+            outline["streaming_frame_epoch"] += 1
+            with self.assertRaisesRegex(ValueError, "same-frame selection outline pass streaming_frame_epoch"):
+                self.verify()
+            outline["streaming_frame_epoch"] -= 1
+            outline["issues"][0]["depth_write"] = False
+            with self.assertRaisesRegex(ValueError, "actual selection line issue/state is unsupported"):
+                self.verify()
+            outline["issues"][0]["depth_write"] = True
+            outline["issues"][0]["bound_mvp"][12] += .1
+            with self.assertRaisesRegex(ValueError, "selection line bound MVP"):
+                self.verify()
+        self.assertNotIn(DEPTH_FILE, reads)
+        self.assertNotIn("leather_head.png", reads)
+
+    def test_line_control_cannot_be_replaced_by_hidden_torso(self):
+        x, y = self.line_pixel
+        damaged = bytearray(self.depth_payload)
+        struct.pack_into("<f", damaged, 4*(y*EXTENT[0] + x), .4625)
+        self.depth_path.write_bytes(damaged)
+        with self.assertRaisesRegex(ValueError, "source selection-line D24 depth differs"):
+            self.verify()
+
+    def test_homogeneous_line_clip_carries_depth_without_endpoint_fitting(self):
+        self.assertEqual(clip_outline((-2, 0, -.5, 1), (0, 0, .5, 1), 100, 80),
+                         [(0, 40, .5), (50, 40, .75)])
+        self.assertIsNone(clip_outline((-2, 0, 0, 1), (-3, 0, 0, 1), 100, 80))
 
 
 if __name__ == "__main__":

@@ -2,7 +2,9 @@
 
 #include "Items/ItemSurfaceFieldObservation.h"
 #include "Items/LegacyHeldCarrierDrawAudit.h"
+#include <array>
 #include <filesystem>
+#include <span>
 #include <string>
 
 namespace cutum
@@ -22,6 +24,30 @@ struct NaturalWornBodyFieldAudit
   uint64_t Actor{}, ArmorInstance{}, CaptureSequence{}, WorldEpoch{}, FrameEpoch{}, CreatureGeneration{};
   size_t ActorRangeFirst{}, ActorRangeEnd{}, WornRangeFirst{}, WornRangeEnd{};
   LegacyHeldCarrierOcclusionAudit BodyPrefix;
+
+  struct SelectionOutlineWitness
+  {
+    struct Issue
+    {
+      size_t Order{}, Issues{}, IndexCount{};
+      glm::ivec3 Cell{0};
+      glm::vec3 Low{0.f}, High{0.f};
+      glm::mat4 SubmittedMvp{0.f}, BoundMvp{0.f};
+      glm::vec4 SubmittedColor{0.f}, BoundColor{0.f};
+      unsigned Block{}, Program{}, VertexArray{}, ElementBuffer{}, DepthFunc{}, DrawMode{};
+      float LineWidth{};
+      bool BreakTarget{}, DepthTest{}, DepthWrite{}, UniformsPresent{}, BeforeBody{};
+    };
+
+    uint64_t WorldEpoch{}, FrameEpoch{};
+    size_t Passes{}, IssueCount{};
+    unsigned SourceVertexArray{}, SourceElementBuffer{};
+    bool BreakTarget{}, PlaceTarget{};
+    // Borrow the immutable arrays uploaded by InitOutlineBuffers.
+    std::span<const float> Positions;
+    std::span<const unsigned> Indices;
+    std::array<Issue, 2> Issues;
+  } Outline;
 
   struct CarrierWitness
   {
