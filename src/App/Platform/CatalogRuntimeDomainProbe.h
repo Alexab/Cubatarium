@@ -207,8 +207,13 @@ inline void WriteCatalogRuntimeDomain(const UCore &core,const UApplication &appl
     {"candidate_conversion_sum",merge_source.candidate_conversion_sum},{"largest_input",merge_source.largest_input},
     {"candidate_conversion_sum_qualified",merge_source.QualifiedConversionSourceSum()},
     {"supported",merge_source.supported},{"overflow",merge_source.overflow},{"last_block_file_phase_complete",merge_source.complete},
+    {"append_attempts",merge_source.append_attempts},{"appended_rows",merge_source.appended_rows},
+    {"append_growth_attempts",merge_source.append_growth_attempts},{"append_local_peak_source_upper",merge_source.append_local_peak_source_upper},
+    {"append_local_peak_source_qualified",merge_source.QualifiedAppendLocalPeakSourceUpper()},
+    {"append_source_scope","one private LoadBlocks vector phase;DOM/file/prior-pack pending owners separate"},
+    {"append_supported",merge_source.append_supported},{"append_overflow",merge_source.append_overflow},
     {"aggregate_append_growth_source_upper",0},{"mutable_owner_source_upper",0},{"whole_runtime_complete",false},
-    {"scope","Completed logical JSON before each candidate conversion/Append;sum of one-document C_i only. Same actual Merge dedup;not an aggregate Append/vector-growth or mutable-owner bound. Prior retained backing,overrides/YAML,public mutations,wrapper and other eight families remain separate unknown source obligations."}};
+    {"scope","Completed logical JSON before each candidate conversion/Append;sum of one-document C_i with separately declared ONE local Append compound source maximum. Same actual Merge dedup;not a whole Rebuild or mutable-owner bound. Prior retained backing,overrides/YAML,public mutations,wrapper and other eight families remain separate unknown source obligations."}};
   const auto override_source=out.MergeOverrideSource();
   report["merge_override_file_source"]={{"schema","texture-override-source-handoff.v1"},
     {"owners",out.MergeBlockSourceOwners()},{"json_files",override_source.json_files},{"yaml_files",override_source.yaml_files},

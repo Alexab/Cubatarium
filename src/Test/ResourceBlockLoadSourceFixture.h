@@ -152,11 +152,12 @@ inline int Run(const char *reportPath)
         {"mutable_owner_source_upper",merge->RetainedMutableSourceUpper()},{"append_growth_source_upper",0}};
     check(sizeof(CatalogJsonDocument)==40&&sizeof(detail::CatalogJsonSax)==136,"Document40/SAX136 unchanged");
 #if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0 && defined(_WIN64)
-    static_assert(sizeof(ResourceBlockSourceReceipt)==48);
+    static_assert(sizeof(ResourceBlockSourceReceipt)==80);
     report["layout"]={{"receipt",sizeof(ResourceBlockSourceReceipt)},{"merge_registry",sizeof(UBlockMergeRegistry)},
         {"merge_coallocation",sizeof(std::_Ref_count_obj2<UBlockMergeRegistry>)},{"document",sizeof(CatalogJsonDocument)},
-        {"sax",sizeof(detail::CatalogJsonSax)},{"source_only_registry_delta",48},
-        {"source_only_registry_delta_scope","block-file receipt only;not total mutable registry delta"},
+        {"sax",sizeof(detail::CatalogJsonSax)},{"source_only_registry_delta",sizeof(ResourceBlockSourceReceipt)},
+        {"original_json_receipt_bytes",48},{"append_metadata_bytes",sizeof(ResourceBlockSourceReceipt)-48},
+        {"source_only_registry_delta_scope","current block-file receipt includes JSON48+Append32;not total mutable registry delta"},
         {"override_source_receipt",sizeof(TextureOverrideSourceReceipt)},
         {"total_source_registry_delta_from_851",sizeof(ResourceBlockSourceReceipt)+sizeof(TextureOverrideSourceReceipt)},
         {"storage_inspector",sizeof(detail::CatalogStorageInspector)},

@@ -2,6 +2,7 @@
 #include "ResourcePacks/ResourcePack.h"
 #include "ResourcePacks/ResourceBlockSource.h"
 #include "WorldGen/Core/CatalogCandidateSourceEnvelope.h"
+#include "WorldGen/Core/ResourceBlockAppendSourceEnvelope.h"
 #include "ResourcePacks/TextureOverrides.h"
 #include "Render/Textures/TextureBase.h"
 #include <fstream>
@@ -13,6 +14,53 @@ namespace cutum
 
 namespace fs = std::filesystem;
 using json = nlohmann::json;
+
+namespace
+{
+// Only the fresh private LoadBlocks vector is admitted. No external vector,
+// per-row scan, retained owner, completed census or previous peak is an input.
+class LocalResourceBlockAppendSource
+{
+  const void *Owner;
+  const ResourcePackBlock *Data{};
+  size_t Rows{},Capacity{},Payload{};
+  bool Supported,Overflow{};
+public:
+  explicit LocalResourceBlockAppendSource(const std::vector<ResourcePackBlock> &blocks) noexcept
+      :Owner(&blocks),Data(blocks.data()),Capacity(blocks.capacity()),
+       Supported(ResourceBlockAppendModelSupported()&&blocks.empty()&&blocks.capacity()==0) {}
+  ResourceBlockAppendAdmission Before(const std::vector<ResourcePackBlock> &blocks,
+      const CatalogCandidateEnvelope &incoming,const ResourceBlockSourceReceipt &receipt) noexcept
+  {
+    Supported=Supported&&Owner==&blocks&&Rows==blocks.size()&&Capacity==blocks.capacity()&&Data==blocks.data();
+    ResourceBlockAppendAdmission a;a.size=blocks.size();a.capacity=blocks.capacity();a.growth=a.size==a.capacity;
+    a.vector_identity=reinterpret_cast<uintptr_t>(&blocks);a.data_identity=reinterpret_cast<uintptr_t>(blocks.data());
+    a.retained_payload_upper=Payload;a.incoming_source_upper=incoming.requested_heap_upper;
+    a.supported=Supported&&incoming.supported&&receipt.supported&&!receipt.overflow;
+    a.overflow=Overflow||incoming.overflow;
+    const auto add=[&](size_t x,size_t y){detail::CandidateAdd(x,y,a.overflow);return x;};
+    const auto mul=[&](size_t x,size_t y){if(y&&x>SIZE_MAX/y){a.overflow=true;return SIZE_MAX;}return x*y;};
+    a.next_capacity=a.growth?std::max(add(a.size,1),add(a.capacity,a.capacity/2)):a.capacity;
+    a.old_array_upper=a.capacity?add(mul(a.capacity,sizeof(ResourcePackBlock)),39):0;
+    a.new_array_upper=a.growth?add(mul(a.next_capacity,sizeof(ResourcePackBlock)),39):0;
+    const auto bound=BoundResourceBlockAppend(a.size,a.capacity,{Payload,0,a.supported,a.overflow});
+    a.supported=a.supported&&bound.supported;a.overflow=a.overflow||bound.overflow;a.additional_upper=bound.requested_heap_upper;
+    a.compound_upper=add(add(add(a.old_array_upper,Payload),a.incoming_source_upper),a.additional_upper);
+    return a;
+  }
+  void Commit(const std::vector<ResourcePackBlock> &blocks,const ResourceBlockAppendAdmission &a,
+      ResourceBlockSourceReceipt &receipt) noexcept
+  {
+    const bool shape=a.size<SIZE_MAX&&blocks.size()==a.size+1&&blocks.capacity()==a.next_capacity;
+    Supported=Supported&&shape;receipt.append_supported=receipt.append_supported&&shape;
+    detail::CandidateAdd(Payload,a.incoming_source_upper,Overflow);
+    Rows=blocks.size();Capacity=blocks.capacity();Data=blocks.data();
+    detail::CandidateAdd(receipt.appended_rows,1,receipt.append_overflow);
+    receipt.append_overflow=receipt.append_overflow||Overflow;
+  }
+};
+} // namespace
+
 
 std::string PackQualifiedTextureStem(const std::string &packId,
                                      const std::string &stem)
@@ -117,6 +165,14 @@ void ResourceBlockSourceReceipt::Admit(const CatalogJsonSourceShape &source) noe
 }
 void ResourceBlockSourceReceipt::Append(const ResourceBlockSourceReceipt &source) noexcept
 {
+  const bool empty_append=append_attempts==0;
+  append_supported=(empty_append||append_supported)&&(source.append_attempts==0||source.append_supported);
+  append_overflow=append_overflow||source.append_overflow;
+  detail::CandidateAdd(append_attempts,source.append_attempts,append_overflow);
+  detail::CandidateAdd(appended_rows,source.appended_rows,append_overflow);
+  detail::CandidateAdd(append_growth_attempts,source.append_growth_attempts,append_overflow);
+  // Maximum of ONE local append compound phase, never a sum of past peaks.
+  append_local_peak_source_upper=std::max(append_local_peak_source_upper,source.append_local_peak_source_upper);
   supported=supported && source.supported;overflow=overflow || source.overflow;
   detail::CandidateAdd(files,source.files,overflow);
   detail::CandidateAdd(logical_bytes,source.logical_bytes,overflow);
@@ -128,6 +184,15 @@ void ResourceBlockSourceReceipt::Append(const ResourceBlockSourceReceipt &source
   complete=complete && source.complete && supported && !overflow;
 }
 
+void ResourceBlockSourceReceipt::ObserveAppend(const ResourceBlockAppendAdmission &phase) noexcept
+{
+  append_supported=(append_attempts==0||append_supported)&&phase.supported;
+  append_overflow=append_overflow||phase.overflow;
+  detail::CandidateAdd(append_attempts,1,append_overflow);
+  if(phase.growth)detail::CandidateAdd(append_growth_attempts,1,append_overflow);
+  append_local_peak_source_upper=std::max(append_local_peak_source_upper,phase.compound_upper);
+}
+
 std::vector<ResourcePackBlock>
 UResourcePack::LoadBlocks(const ResourcePackManifest &manifest,
     ResourceBlockSourceReceipt *source,const ResourceBlockSourceObserver *observer)
@@ -135,6 +200,7 @@ UResourcePack::LoadBlocks(const ResourcePackManifest &manifest,
   ResourceBlockSourceReceipt local;
   auto &receipt=source?*source:local;
   std::vector<ResourcePackBlock> blocks;
+  LocalResourceBlockAppendSource append_source(blocks);
   const fs::path blocksDir = manifest.Root / "blocks";
   if (!fs::exists(blocksDir))
   {
@@ -159,6 +225,7 @@ UResourcePack::LoadBlocks(const ResourcePackManifest &manifest,
       // Same exact closed logical stream, BEFORE any BlockDefinition scratch,
       // strings/maps/defaults or aggregate Append/vector reallocation.
       receipt.Admit(completed);
+      const auto retained_row_source=BoundResourceBlockRetainedRowSource(completed);
       if(observer && observer->before_candidate)
         observer->before_candidate(observer->context,receipt,completed,!file.is_open());
       ParsedBlockJson parsed = ParseBlockFromJson(d, true);
@@ -168,7 +235,16 @@ UResourcePack::LoadBlocks(const ResourcePackManifest &manifest,
                   << std::endl;
         continue;
       }
-      AppendResourcePackBlock(blocks,std::move(parsed));
+      const auto phase=append_source.Before(blocks,retained_row_source,receipt);
+      receipt.ObserveAppend(phase); // Prospective source BEFORE adoption/growth.
+      if(observer&&observer->before_append)observer->before_append(observer->context,receipt,phase);
+      try {AppendResourcePackBlock(blocks,std::move(parsed));}
+      catch(...) {
+        if(observer&&observer->after_append)observer->after_append(observer->context,receipt,phase,blocks,false);
+        throw;
+      }
+      append_source.Commit(blocks,phase,receipt); // Only actual success adds one live row source.
+      if(observer&&observer->after_append)observer->after_append(observer->context,receipt,phase,blocks,true);
     }
     catch (const json::exception &e)
     {

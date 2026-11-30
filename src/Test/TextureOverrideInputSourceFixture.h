@@ -131,11 +131,12 @@ inline int Run(const char *reportPath)
       {"merge_coallocation",sizeof(std::_Ref_count_obj2<UBlockMergeRegistry>)},{"locale",sizeof(std::locale)},
       {"source_only_registry_delta_from_c605",sizeof(TextureOverrideSourceReceipt)},
       {"current_pre_override_registry",504},{"current_pre_override_coallocation",520},
-      {"expected_registry_from_layout",504+sizeof(TextureOverrideSourceReceipt)},
-      {"expected_coallocation_from_layout",520+sizeof(TextureOverrideSourceReceipt)}};
-    check(sizeof(UBlockMergeRegistry)==504+sizeof(TextureOverrideSourceReceipt)&&
-        sizeof(std::_Ref_count_obj2<UBlockMergeRegistry>)==520+sizeof(TextureOverrideSourceReceipt),
-        "MSVC current504/520 plus new inline56 gives560/576 with no extra registry heap owner");
+      {"append_metadata_delta",sizeof(ResourceBlockSourceReceipt)-48},
+      {"expected_registry_from_layout",504+sizeof(TextureOverrideSourceReceipt)+sizeof(ResourceBlockSourceReceipt)-48},
+      {"expected_coallocation_from_layout",520+sizeof(TextureOverrideSourceReceipt)+sizeof(ResourceBlockSourceReceipt)-48}};
+    check(sizeof(UBlockMergeRegistry)==504+sizeof(TextureOverrideSourceReceipt)+sizeof(ResourceBlockSourceReceipt)-48&&
+        sizeof(std::_Ref_count_obj2<UBlockMergeRegistry>)==520+sizeof(TextureOverrideSourceReceipt)+sizeof(ResourceBlockSourceReceipt)-48,
+        "MSVC registry/coallocation includes independent override56+Append32 metadata once");
 #endif
   }catch(const std::exception &error){++failures;report["exception"]=error.what();}
   report["failed_checks"]=failures;report["status"]=failures?"FAIL":"PASS_SCOPED_OVERRIDE_SOURCE_HANDOFF";
