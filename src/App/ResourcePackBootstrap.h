@@ -32,6 +32,8 @@ public:
 
   bool RegisterRuntimeBlock(UCore &core, const BlockDefinition &def,
                             const std::array<std::string, 6> &textureStems);
+  BlockEmissionPublication SetRuntimeBlockEmission(UCore &core, BlockId id,
+                                                   int emission);
   void BeginRuntimeBlockBatch(UCore &core);
   void EndRuntimeBlockBatch(UCore &core);
   void FlushRuntimeBlockOverlay(UCore &core);

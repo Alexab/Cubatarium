@@ -53,6 +53,7 @@ class UAudioDirector;
 class UCore : public IUGameContent
 {
   friend struct CoreAfterWorldLoadedCallback;
+  friend struct LightOnlyCatalogCutoverFixtureAccess;
   friend class UWorldLifecycleFacade;
   friend void RunTerrainSaveFailureProbe(UCore &core);
   friend void RunSaveErrorUiProbe(UApplication &application, UCore &core,
@@ -153,6 +154,7 @@ public:
   }
   bool RegisterRuntimeBlock(const BlockDefinition &def,
                             const std::array<std::string, 6> &textureStems);
+  BlockEmissionPublication SetRuntimeBlockEmission(BlockId id, int emission);
   void BeginRuntimeBlockBatch();
   void EndRuntimeBlockBatch();
   std::shared_ptr<UTextureCubeStorage> GetTextureCubeStorage() const

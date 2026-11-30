@@ -11,6 +11,7 @@
 
 #include "App/Core.h"
 #include "App/CreatureQaAssetRoot.h"
+#include "Blocks/BlockDefinitionStorage.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "App/Platform/Log.h"
 #include "App/ResourcePackSelectionUtil.h"
@@ -223,6 +224,25 @@ bool UResourcePackBootstrap::RegisterRuntimeBlock(
     return false;
   }
   return true;
+}
+
+BlockEmissionPublication UResourcePackBootstrap::SetRuntimeBlockEmission(
+    UCore &core, BlockId id, int emission)
+{
+  if (!core.WorldInstance || !core.BlockDefinitionsInstance ||
+      !core.BlockMergeRegistryInstance || core.RuntimeBlockBatchDepth > 0 ||
+      core.RuntimeBlockFlushPending)
+  {
+    BlockEmissionPublication refused;
+    refused.Id = id;
+    refused.Emission = emission;
+    return refused;
+  }
+  auto publication = core.BlockMergeRegistryInstance->UpdateCommittedRuntimeEmission(
+      *core.BlockDefinitionsInstance, id, emission);
+  if (publication.Status == BlockEmissionPublicationStatus::Published)
+    core.WorldInstance->OnBlockRegistryEmissionChanged(publication);
+  return publication;
 }
 
 void UResourcePackBootstrap::BeginRuntimeBlockBatch(UCore &core)

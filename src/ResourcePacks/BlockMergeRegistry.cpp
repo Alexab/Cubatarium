@@ -644,6 +644,50 @@ RuntimeOverlayFlushResult UBlockMergeRegistry::FlushRuntimeOverlay()
   return result;
 }
 
+BlockEmissionPublication UBlockMergeRegistry::UpdateCommittedRuntimeEmission(
+    UBlockDefinitionStorage &storage, BlockId id, int emission)
+{
+  BlockEmissionPublication refused;
+  refused.Id = id;
+  refused.Emission = emission;
+  std::unique_lock lock(CatalogMutex);
+  if (RuntimeOverlayDirty || id == BLOCK_AIR || emission < 0 || emission > 15)
+    return refused;
+  const auto name = IdToName.find(id);
+  if (name == IdToName.end())
+    return refused;
+  const auto merged = BlocksByName.find(name->second);
+  if (merged == BlocksByName.end() || merged->second.OwnerPackId != "runtime" ||
+      merged->second.Definition.Id != id)
+    return refused;
+  const auto authored = std::find_if(
+      RuntimeOverlay.begin(), RuntimeOverlay.end(),
+      [&name](const auto &entry) { return entry.first.Name == name->second; });
+  if (authored == RuntimeOverlay.end())
+    return refused;
+
+  const auto expected = storage.GetCatalogSnapshot();
+  const auto current = expected->ById.find(id);
+  const auto previous = authored->first.Lighting.Emission;
+  if (current == expected->ById.end() ||
+      current->second.Name != name->second ||
+      current->second.Lighting.Emission != previous ||
+      merged->second.Definition.Lighting.Emission != previous)
+  {
+    refused.Status = BlockEmissionPublicationStatus::Conflict;
+    return refused;
+  }
+  auto result = storage.TryReplaceEmission(expected, id, emission);
+  if (result.Status == BlockEmissionPublicationStatus::Published)
+  {
+    // The storage clone is the only fallible step. Merge readers remain
+    // excluded until both authoring records have the committed scalar.
+    merged->second.Definition.Lighting.Emission = emission;
+    authored->first.Lighting.Emission = emission;
+  }
+  return result;
+}
+
 void UBlockMergeRegistry::UnregisterRuntimeBlock(const std::string &name)
 {
   std::unique_lock lock(CatalogMutex);

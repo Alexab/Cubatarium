@@ -19,6 +19,7 @@ namespace cutum
 
 class UBlockDefinitionStorage;
 class UTextureBaseStorage;
+struct BlockEmissionPublication;
 
 struct MergedCubeDesc
 {
@@ -70,6 +71,9 @@ public:
   BlockId RegisterRuntimeBlock(const BlockDefinition &def,
                                const std::array<std::string, 6> &stems);
   RuntimeOverlayFlushResult FlushRuntimeOverlay();
+  /// Update an already committed runtime block without rebuilding descriptors.
+  BlockEmissionPublication UpdateCommittedRuntimeEmission(
+      UBlockDefinitionStorage &storage, BlockId id, int emission);
   /// True while runtime-registered blocks exist (they are not pack content).
   bool HasRuntimeOverlay() const
   {

@@ -201,4 +201,53 @@ void UBlockDefinitionStorage::ReplaceAll(
   Publish(std::shared_ptr<const BlockDefinitionCatalog>(std::move(catalog)));
 }
 
+BlockEmissionPublication UBlockDefinitionStorage::TryReplaceEmission(
+    const std::shared_ptr<const BlockDefinitionCatalog> &expected, BlockId id,
+    int emission)
+{
+  BlockEmissionPublication publication;
+  publication.Id = id;
+  publication.Emission = emission;
+  if (!expected || id == BLOCK_AIR || emission < 0 || emission > 15)
+    return publication;
+  if (GetCatalogSnapshot() != expected)
+  {
+    publication.Status = BlockEmissionPublicationStatus::Conflict;
+    return publication;
+  }
+  const auto found = expected->ById.find(id);
+  if (found == expected->ById.end() || found->second.Id != id)
+    return publication;
+  const auto name = expected->NameToId.find(found->second.Name);
+  if (name == expected->NameToId.end() || name->second != id)
+    return publication;
+
+  publication.PreviousEmission = found->second.Lighting.Emission;
+  if (publication.PreviousEmission == emission)
+  {
+    publication.Status = BlockEmissionPublicationStatus::Unchanged;
+    publication.PreviousCatalog = expected;
+    publication.CurrentCatalog = expected;
+    return publication;
+  }
+
+  auto successor = std::make_shared<BlockDefinitionCatalog>(*expected);
+  successor->ById.at(id).Lighting.Emission = emission;
+  successor->GeometryLineage = expected->GeometryLineage;
+  std::shared_ptr<const BlockDefinitionCatalog> current(std::move(successor));
+  auto observed = expected;
+  if (!std::atomic_compare_exchange_strong_explicit(
+          &Active, &observed, current, std::memory_order_acq_rel,
+          std::memory_order_acquire))
+  {
+    publication.Status = BlockEmissionPublicationStatus::Conflict;
+    return publication;
+  }
+  Revision.store(NextRevision(), std::memory_order_release);
+  publication.Status = BlockEmissionPublicationStatus::Published;
+  publication.PreviousCatalog = expected;
+  publication.CurrentCatalog = std::move(current);
+  return publication;
+}
+
 } // namespace cutum

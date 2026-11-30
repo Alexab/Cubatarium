@@ -720,6 +720,11 @@ bool UCore::RegisterRuntimeBlock(const BlockDefinition &def,
   return ResourcePackBootstrap.RegisterRuntimeBlock(*this, def, textureStems);
 }
 
+BlockEmissionPublication UCore::SetRuntimeBlockEmission(BlockId id, int emission)
+{
+  return ResourcePackBootstrap.SetRuntimeBlockEmission(*this, id, emission);
+}
+
 void UCore::BeginRuntimeBlockBatch()
 {
   ResourcePackBootstrap.BeginRuntimeBlockBatch(*this);

@@ -5,7 +5,9 @@
 #include <atomic>
 #include <array>
 #include <cstdint>
+#include <limits>
 #include <memory>
+#include <stdexcept>
 #include <unordered_map>
 
 namespace cutum
@@ -13,8 +15,76 @@ namespace cutum
 
 struct BlockDefinitionCatalog
 {
+  BlockDefinitionCatalog() = default;
+  BlockDefinitionCatalog(const BlockDefinitionCatalog &other)
+      : ById(other.ById), NameToId(other.NameToId)
+  {
+  }
+  BlockDefinitionCatalog &operator=(const BlockDefinitionCatalog &other)
+  {
+    if (this != &other)
+    {
+      BlockDefinitionCatalog next(other);
+      ById.swap(next.ById);
+      NameToId.swap(next.NameToId);
+      GeometryLineage = next.GeometryLineage;
+    }
+    return *this;
+  }
+
   std::unordered_map<BlockId, BlockDefinition> ById;
   std::unordered_map<std::string, BlockId> NameToId;
+
+  uint64_t GeometryRevision() const noexcept { return GeometryLineage; }
+
+private:
+  friend class UBlockDefinitionStorage;
+  static uint64_t NextGeometryRevision()
+  {
+    static std::atomic<uint64_t> issued{0};
+    auto previous = issued.load(std::memory_order_relaxed);
+    do
+    {
+      if (previous == (std::numeric_limits<uint64_t>::max)())
+        throw std::overflow_error("block geometry catalog identity exhausted");
+    } while (!issued.compare_exchange_weak(previous, previous + 1,
+                                           std::memory_order_relaxed));
+    return previous + 1;
+  }
+  uint64_t GeometryLineage{NextGeometryRevision()};
+};
+
+inline uint64_t GeometryCatalogRevision(
+    const std::shared_ptr<const BlockDefinitionCatalog> &catalog) noexcept
+{
+  return catalog ? catalog->GeometryRevision() : 0;
+}
+
+inline bool SameGeometryCatalog(
+    const std::shared_ptr<const BlockDefinitionCatalog> &first,
+    const std::shared_ptr<const BlockDefinitionCatalog> &second) noexcept
+{
+  return first && second && first->GeometryRevision() == second->GeometryRevision();
+}
+
+enum class BlockEmissionPublicationStatus : uint8_t
+{
+  Unsupported,
+  Conflict,
+  Unchanged,
+  Published,
+};
+
+/// Transient result of a scalar emission edit. Only successful/no-op results
+/// carry catalogs. Consumers validate light against the full CurrentCatalog.
+struct BlockEmissionPublication
+{
+  BlockEmissionPublicationStatus Status{BlockEmissionPublicationStatus::Unsupported};
+  BlockId Id{BLOCK_AIR};
+  int PreviousEmission{};
+  int Emission{};
+  std::shared_ptr<const BlockDefinitionCatalog> PreviousCatalog;
+  std::shared_ptr<const BlockDefinitionCatalog> CurrentCatalog;
 };
 
 class UBlockDefinitionStorage
@@ -41,6 +111,11 @@ public:
   void Load(const std::string &modelsPath);
   void ReplaceAll(std::unordered_map<BlockId, BlockDefinition> byId,
                   std::unordered_map<std::string, BlockId> nameToId);
+  /// Publish exactly one Lighting.Emission change if expected is still active.
+  /// Allocation failures leave both the current catalog and its lineage intact.
+  BlockEmissionPublication TryReplaceEmission(
+      const std::shared_ptr<const BlockDefinitionCatalog> &expected,
+      BlockId id, int emission);
 
   /// Thread-safe RCU snapshot; keep the shared_ptr while reading entries.
   std::shared_ptr<const BlockDefinitionCatalog> GetCatalogSnapshot() const;
@@ -62,7 +137,7 @@ private:
   };
   static ReadCaches &ThreadReads();
   /// Globally unique id of the currently published catalog (changes on every
-  /// Load/ReplaceAll) so per-thread snapshot caches can skip the shared_ptr
+  /// publication) so per-thread snapshot caches can skip the shared_ptr
   /// atomic load on the hot GetById path.
   static uint64_t NextRevision();
   const std::shared_ptr<const BlockDefinitionCatalog> &
