@@ -7,6 +7,7 @@
 #include "Render/Mesh/CrossInstanceCollector.h"
 #include "Render/Mesh/GreedyMeshEmitter.h"
 #include "Render/Mesh/GreedyMesher.h"
+#include "Render/Mesh/GpuPackedHostPhase.h"
 #include "Render/Mesh/IUChunkMesher.h"
 #include "Render/Mesh/MeshLightSampling.h"
 #include "World/Core/RuntimeTuning.h"
@@ -380,6 +381,16 @@ try
           UJobStageTrace::Note(stage_trace);
           const std::size_t result_bytes = EstimateMeshResultBytes(result);
           if (reject_obsolete()) return;
+          if (force_cpu)
+          {
+            if (const auto observer = packed_host_phase::ObserveStockCpuWorker.load(std::memory_order_acquire))
+            {
+              observer(*this, snapshot, result);
+              // The optional observer can yield while cancellation remains
+              // available. Revalidate ownership before acquiring the credit.
+              if (reject_obsolete()) return;
+            }
+          }
           auto &pipe_adm = UPipelineAdmission::Get();
           UPipelineCreditGuard credit(PipelineCreditKind::Result, result_bytes,
                                      pipe_adm.TryAcquireResultBytes(result_bytes));

@@ -2,7 +2,15 @@
 
 #include "Core/Memory/NameStorageSource.h"
 #include <array>
+#include <atomic>
 #include <cstdint>
+
+namespace cutum
+{
+class UAsyncMeshBuilder;
+struct ChunkMeshSnapshot;
+struct MeshBuildResult;
+}
 
 namespace cutum::packed_host_phase
 {
@@ -73,4 +81,11 @@ using Sink = void (*)(void *, const Sample &) noexcept;
 // output. It must only copy this fixed-size sample while an operation is live.
 inline thread_local Sink Observe = nullptr;
 inline thread_local void *Context = nullptr;
+
+using StockCpuWorkerSink = void (*)(const UAsyncMeshBuilder &, const ChunkMeshSnapshot &,
+                                    const MeshBuildResult &) noexcept;
+// Test-only rendezvous. The callback runs on the owning worker, and only for
+// explicit stock CPU work. The installer joins that worker before retiring
+// any state the callback borrows.
+inline std::atomic<StockCpuWorkerSink> ObserveStockCpuWorker{nullptr};
 } // namespace cutum::packed_host_phase

@@ -333,7 +333,7 @@ struct Driver
     out << '}';
   }
 
-  void Write(const Witness &row)
+  void Write(const Witness &row, bool end_line = true)
   {
     const auto &before = row.before;
     const auto &after = row.after;
@@ -421,7 +421,9 @@ struct Driver
         << ",\"published_id\":" << before.published_range_id
         << ",\"published_bytes\":" << before.published_range.requested << ",\"transfer\":";
     WriteTransfer(out, row);
-    out << "}}\n";
+    out << "}}";
+    if (end_line)
+      out << '\n';
   }
 
   static void End(void *context)
