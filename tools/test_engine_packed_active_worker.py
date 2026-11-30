@@ -77,7 +77,7 @@ class PackedActiveWorkerTest(unittest.TestCase):
             data["phases"][1]["receipt"][key] += 1
             with self.subTest(key=key), self.assertRaises(ValueError):
                 verify_document(data)
-        for key in ("job", "capture_generation"):
+        for key in ("job",):
             data = sample()
             value = data["phases"][0]["receipt"][key]
             data["held"][key] = data["retired"][key] = value
@@ -87,6 +87,13 @@ class PackedActiveWorkerTest(unittest.TestCase):
         data["packed_coord"] = data["held"]["coord"]
         with self.assertRaisesRegex(ValueError, "coordinates are not distinct"):
             verify_document(data)
+
+    def test_shared_policy_generation_with_distinct_capture_coordinates_is_valid(self):
+        data = sample()
+        generation = data["phases"][0]["receipt"]["capture_generation"]
+        data["held"]["capture_generation"] = data["retired"]["capture_generation"] = generation
+        self.assertNotEqual(data["packed_coord"], data["held"]["coord"])
+        self.assertEqual(verify_document(data)["status"], "PASS_SCOPED_ONE_HELD_STOCK_WORKER")
 
     def test_expired_hold_or_changed_allocation_epoch_is_rejected(self):
         for target, key, value in (("retired", "release_ns", 139), ("held", "hold_ns", 111),
@@ -145,7 +152,8 @@ class PackedActiveWorkerTest(unittest.TestCase):
             verify_document(data)
 
     def test_render_delta_cannot_use_a_historical_worker_peak_or_reset_live_baseline(self):
-        for target, key, value in (("phase", "start_live", 0), ("phase", "peak_live", 6969),
+        for target, key, value in (("phase", "start_live", 0), ("phase", "start_live", 5088),
+                                    ("phase", "peak_live", 6969),
                                     ("temporary", "observed_peak", 38345857)):
             data = sample()
             phase = data["phases"][1]
@@ -153,8 +161,26 @@ class PackedActiveWorkerTest(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 verify_document(data)
         data = sample()
-        data["phases"][1]["start_attempts"] += 1
-        with self.assertRaisesRegex(ValueError, "unrelated allocation activity"):
+        data["phases"][1]["start_attempts"] = data["phases"][0]["stop_attempts"] - 1
+        with self.assertRaisesRegex(ValueError, "counter decrease"):
+            verify_document(data)
+
+    def test_retired_transient_attempts_outside_finish_windows_do_not_change_live_baseline(self):
+        data = sample()
+        data["phases"][0]["start_attempts"] += 7
+        data["phases"][0]["stop_attempts"] += 7
+        data["phases"][1]["start_attempts"] += 11
+        data["phases"][1]["stop_attempts"] += 11
+        result = verify_document(data)
+        self.assertEqual(result["released_outside_window_attempt_gaps"],
+                         {"before_first_finish": 7, "between_finishes": 4})
+        self.assertEqual([phase["render_measured_differential_bytes"] for phase in result["phases"]], [0, 1920])
+
+    def test_refusal_between_finish_windows_is_not_a_retired_transient_attempt(self):
+        data = sample()
+        data["phases"][1]["start_refusals"] += 1
+        data["phases"][1]["stop_refusals"] += 1
+        with self.assertRaisesRegex(ValueError, "interposed refusal"):
             verify_document(data)
 
     def test_refusal_retry_ticket_and_exact_packet_transfer_are_preserved(self):

@@ -76,7 +76,7 @@ def validate_held(held):
     return owned
 
 
-def validate_phase(phase, held, outcome):
+def validate_phase(phase, held, outcome, packed_coord):
     require(isinstance(phase, dict), "missing active render phase")
     counters = ("begin_ns", "end_ns", "allocation_epoch", "start_live", "stop_live", "peak_live",
                 "start_attempts", "stop_attempts", "start_refusals", "stop_refusals")
@@ -98,8 +98,11 @@ def validate_phase(phase, held, outcome):
                 "staging_allocator", "staging_storage", "sequence"):
         natural(row[key], "packed " + key, positive=True)
     natural(row["frame"], "packed frame")
+    # Capture generation denotes the shared capture policy, not a unique job.
+    gpu_capture = (row["world_epoch"], *packed_coord, row["capture_generation"])
+    cpu_capture = (held["world_epoch"], *held["coord"], held["capture_generation"])
     require(row["world_epoch"] == held["world_epoch"] and row["job"] != held["job"]
-            and row["capture_generation"] != held["capture_generation"],
+            and gpu_capture != cpu_capture,
             "CPU and GPU jobs/captures do not belong to distinct work in one current world")
     for key in ("scratch_bytes", "leases_before", "leases_after"):
         natural(row[key], "packed " + key)
@@ -183,6 +186,7 @@ def validate_phase(phase, held, outcome):
                 and ranges["delivery_palette_id"] == ticket["palette_id"]
                 and ranges["delivery_palette_bytes"] == ticket["palette_bytes"]
                 and phase["stop_live"] == add(held["live_bytes"], ranges["bytes"])
+                and phase["stop_attempts"] > phase["start_attempts"]
                 and delta >= ranges["bytes"], "ready range lost exact backing or changed held geometry")
         transfer = verify_range_transfer(row)
     disjoint = {ticket["palette_id"], ranges["published_id"], ranges["id"]} - {0}
@@ -212,7 +216,7 @@ def verify_document(document):
             and retired["release_ns"] > phases[-1]["end_ns"], "worker hold expired before both Finish phases")
     results, common_row, disjoint = [], None, set()
     for phase, outcome in zip(phases, ("allocation_deferred", "ready"), strict=True):
-        row, base, worker, delta, transfer, excluded = validate_phase(phase, held, outcome)
+        row, base, worker, delta, transfer, excluded = validate_phase(phase, held, outcome, document["packed_coord"])
         if common_row:
             require(all(row[key] == common_row[key] for key in ("cache", "context", "pipeline", "world_epoch", "frame",
                     "job", "capture_generation", "readback_storage", "staging_allocator", "staging_storage"))
@@ -229,11 +233,15 @@ def verify_document(document):
             "same_phase_named_requested_source_upper_bytes": add(existing, WORKER_SOURCE_UPPER, PHASE_UPPERS["rle"]),
             "range_transfer_composition": transfer})
     first, second = phases
-    require(first["start_attempts"] == held["attempts"]
+    # Counters span the allocation epoch. Temporary inspection/outer-call
+    # allocations can have retired before a measured Finish window begins.
+    # Keep their attempts monotonic, while requiring the exact unchanged live
+    # geometry baseline, same epoch, gate interval and no intervening refusal.
+    require(first["start_attempts"] >= held["attempts"] and first["start_refusals"] == 0
             and second["begin_ns"] >= first["end_ns"]
-            and second["start_attempts"] == first["stop_attempts"]
+            and second["start_attempts"] >= first["stop_attempts"]
             and second["start_refusals"] == first["stop_refusals"],
-            "unrelated allocation activity or reset separates the held render phases")
+            "allocation counter decrease or interposed refusal separates the held render phases")
     require(not {identity for identity, _ in owned} & disjoint,
             "held geometry allocation is already counted by the packed baseline or credits")
     require(retired["completion_count"] == 1 and retired["completion_credit_id"]
@@ -258,6 +266,10 @@ def verify_document(document):
         "source_is_process_cap": False, "geometry_source_upper_bytes": WORKER_SOURCE_UPPER,
         "worker_job": held["job"], "gpu_job": common_row["job"], "cache": common_row["cache"],
         "allocation_epoch": held["allocation_epoch"], "geometry_bytes": held["geometry_bytes"],
+        "measurement_scope": "The two Finish windows; not the whole ProcessPendingGpuMeshes call or process peak",
+        "released_outside_window_attempt_gaps": {
+            "before_first_finish": first["start_attempts"] - held["attempts"],
+            "between_finishes": second["start_attempts"] - first["stop_attempts"]},
         "inline_snapshot_counted_again_as_heap": False, "reservation_bytes_counted_as_heap": False,
         "historical_worker_peak_added": False, "phases": results,
         "maximum_same_epoch_named_live_subtotal_bytes": max(r["same_epoch_named_live_phase_subtotal_bytes"] for r in results),
