@@ -644,8 +644,7 @@ void UChunkMeshCache::MarkAllDirty()
   LastMeshPublicationNotice_ = nullptr;
   MeshPublicationNoticeCount_ = 0;
   GreedyCache.clear();
-  ReconcileKeys.clear();
-  ReconcileCursor = 0;
+  ReconcileOrder.Clear();
   ReconcileLastRepair.clear();
   GreedyVertexCountByChunk.clear();
   GreedyVertexCountTotal = 0;
@@ -1603,11 +1602,27 @@ void UChunkMeshCache::UnlinkMeshPublicationNotice(MeshPublicationNotice &notice)
   --MeshPublicationNoticeCount_;
 }
 
+std::pair<UChunkMeshCache::GreedyCacheMap::iterator, bool>
+UChunkMeshCache::TryEmplaceGreedyChunk(glm::ivec3 coord)
+{
+  auto admitted = GreedyCache.try_emplace(coord);
+  if (admitted.second &&
+      !ReconcileOrder.LinkAfterSuccessfulAdmission(GreedyCache, coord))
+  {
+    // A failed link owns no queue ticket; undo only this new placeholder.
+    GreedyCache.erase(admitted.first);
+    throw std::logic_error("Resident reconciliation admission link mismatch");
+  }
+  return admitted;
+}
+
 void UChunkMeshCache::EraseGreedyChunk(glm::ivec3 coord)
 {
   const auto mesh = GreedyCache.find(coord);
   if (mesh == GreedyCache.end())
     return;
+  if (!ReconcileOrder.UnlinkBeforeErase(GreedyCache, coord))
+    throw std::logic_error("Resident reconciliation retirement link mismatch");
   if (mesh->second.PendingNotice.stages)
     UnlinkMeshPublicationNotice(mesh->second.PendingNotice);
   GreedyCache.erase(mesh);
@@ -4234,42 +4249,27 @@ void UChunkMeshCache::ReconcilePublishedMeshInputs(const UBlockWorld &world,
   {
     return;
   }
-  try
-  {
-    RefreshMeshReconcileSnapshot(GreedyCache, ReconcileKeys, ReconcileCursor);
-  }
-  catch (const std::bad_alloc &)
-  {
-    // The scan can resume after allocation recovers. The published entries and
-    // their current build and delivery owners remain in their original stores.
-    return;
-  }
   constexpr uint64_t kCooldownFrames = 240;
   const UChunkManager &chunks = world.GetChunkManager();
-  for (int n = 0; n < max_checks && ReconcileCursor < ReconcileKeys.size();
-       ++n, ++ReconcileCursor)
+  const auto maintenance = ReconcileOrder.Visit(
+      GreedyCache, static_cast<size_t>(max_checks),
+      [&](glm::ivec3 coord, ChunkGreedyMesh &mesh)
   {
-    const glm::ivec3 coord = ReconcileKeys[ReconcileCursor];
-    const auto it = GreedyCache.find(coord);
-    if (it == GreedyCache.end())
-    {
-      continue;
-    }
     const bool physical_no_surface =
         CaptureStore.LightInputsPolicy() == MeshLightInputs::PhysicalField &&
-        it->second.PublishedNoSurface;
-    if (!physical_no_surface && !it->second.PublishedGeomStampsValid)
-      continue;
+        mesh.PublishedNoSurface;
+    if (!physical_no_surface && !mesh.PublishedGeomStampsValid)
+      return;
     if (!chunks.GetChunk(coord))
     {
-      continue;
+      return;
     }
     if (ScheduledThisFrame_.count(coord) > 0 ||
         Dirty.Contains(coord) || RemeshAfterApply.count(coord) > 0 ||
         HasInflightMeshBuild(coord) || IsPendingGpuApply(coord) ||
         IsPendingGpuQueued(coord) || IsGpuExtractInFlight(coord))
     {
-      continue;
+      return;
     }
     bool current = true;
     if (physical_no_surface)
@@ -4279,7 +4279,7 @@ void UChunkMeshCache::ReconcilePublishedMeshInputs(const UBlockWorld &world,
       current = IsPublishedMeshCurrentForInputs(coord, world);
     }
     else
-      for (const ChunkInputStamp &stamp : it->second.PublishedGeomStamps)
+      for (const ChunkInputStamp &stamp : mesh.PublishedGeomStamps)
       {
         if (!ChunkMeshSnapshot::MeshInputStampMatchesWorld(stamp, world))
         {
@@ -4289,21 +4289,33 @@ void UChunkMeshCache::ReconcilePublishedMeshInputs(const UBlockWorld &world,
       }
     if (current)
     {
-      continue;
+      return;
     }
     const auto last = ReconcileLastRepair.find(coord);
     // A successor publication can incur a distinct new geometry obligation.
     // The prior publication's retry throttle must not delay that repair.
     if (last != ReconcileLastRepair.end() &&
-        last->second.Publication == it->second.PublishCount &&
+        last->second.Publication == mesh.PublishCount &&
         ReconcileFrame - last->second.Frame < kCooldownFrames)
     {
-      continue;
+      return;
     }
-    ReconcileLastRepair[coord] = {ReconcileFrame, it->second.PublishCount};
-    ++ReconcileRedirtyN;
+    const auto publication = mesh.PublishCount;
     MarkDirty(coord);
-  }
+    ++ReconcileRedirtyN;
+    try
+    {
+      // Throttling is optional after executable debt has been admitted. A
+      // failed admission must never suppress the retained record next pass.
+      ReconcileLastRepair[coord] = {ReconcileFrame, publication};
+    }
+    catch (const std::bad_alloc &)
+    {
+      // Ordinary Dirty/light owner already exists; leave no cooldown stamp.
+    }
+  });
+  if (maintenance.invalid_cursor)
+    throw std::logic_error("Resident reconciliation cursor mismatch");
 }
 
 bool UChunkMeshCache::HasPhysicalNoSurfacePublication(glm::ivec3 coord) const
@@ -7936,7 +7948,7 @@ bool UChunkMeshCache::CommitGpuMeshResult(
   auto mesh = GreedyCache.end();
   try
   {
-    mesh = GreedyCache.try_emplace(coord).first;
+    mesh = TryEmplaceGreedyChunk(coord).first;
     if (GpuPipeline && gpu_result.quadCount != 0)
       GpuPipeline->GetAllocator().BindCommittedSlot(coord, gpu_result.slotIndex);
   }
@@ -11244,7 +11256,7 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
   bool new_placeholder = false;
   try
   {
-    const auto admitted = GreedyCache.try_emplace(result.coord);
+    const auto admitted = TryEmplaceGreedyChunk(result.coord);
     mesh = admitted.first;
     new_placeholder = admitted.second;
   }
@@ -11362,7 +11374,7 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
       if (!TryHoldSoftDeferEmptyResult(result.coord))
       {
         if (new_placeholder)
-          GreedyCache.erase(mesh);
+          EraseGreedyChunk(result.coord);
         if (defer_delivery)
         {
           // A full hold set must not block unrelated returned mesh results.
@@ -16341,11 +16353,11 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
       }
       else
       {
-        const auto [placeholder, inserted] = GreedyCache.try_emplace(chunkCoord);
+        const bool inserted = TryEmplaceGreedyChunk(chunkCoord).second;
         if (!TryHoldSoftDeferEmptyResult(chunkCoord))
         {
           if (inserted)
-            GreedyCache.erase(placeholder);
+            EraseGreedyChunk(chunkCoord);
           LastApplyWasRetainedPrior_ = true;
           return;
         }
@@ -16507,7 +16519,7 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
     {
       if (!keep_packed)
         added_geometry_dirty = GeometryDirtyChunks.insert(chunkCoord).second;
-      const auto entry = GreedyCache.try_emplace(chunkCoord);
+      const auto entry = TryEmplaceGreedyChunk(chunkCoord);
       mesh = entry.first;
       added_mesh = entry.second;
       RecordPublishedGeomStamps(
@@ -16518,7 +16530,7 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
     catch (...)
     {
       if (added_mesh)
-        GreedyCache.erase(mesh);
+        EraseGreedyChunk(chunkCoord);
       if (added_geometry_dirty)
         GeometryDirtyChunks.erase(chunkCoord);
       if (added_count)

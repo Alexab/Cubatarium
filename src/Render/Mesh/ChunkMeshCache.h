@@ -7,6 +7,7 @@
 #include "Render/Mesh/AsyncMeshBuilder.h"
 #include "Render/Mesh/BoundaryOverlay.h"
 #include "Render/Mesh/ChunkDirtySet.h"
+#include "Render/Mesh/MeshReconcileSnapshot.h"
 #include "Render/Mesh/ChunkMeshRevisionRegistry.h"
 #include "Render/Mesh/CrossInstanceBatch.h"
 #include "Render/Mesh/GpuMeshPipeline.h"
@@ -1522,6 +1523,7 @@ private:
     MeshPublicationNotice PendingNotice;
     /// Center content revision baked into the live GPU packed slot (0 unknown).
     uint64_t GpuBoundContentRev{0};
+    MeshReconcileNodeLinks ReconcileLinks;
   };
   static void RecordPublishedGeomStamps(
       ChunkGreedyMesh &mesh,
@@ -1687,6 +1689,10 @@ private:
   void DrainMeshPublicationNotices(const UBlockWorld &world, int max_count);
   void LinkMeshPublicationNotice(MeshPublicationNotice &notice);
   void UnlinkMeshPublicationNotice(MeshPublicationNotice &notice);
+  using GreedyCacheMap =
+      std::unordered_map<glm::ivec3, ChunkGreedyMesh, IVec3Hash>;
+  std::pair<GreedyCacheMap::iterator, bool>
+  TryEmplaceGreedyChunk(glm::ivec3 coord);
   void EraseGreedyChunk(glm::ivec3 coord);
   bool TryAdmitSynchronousMesh(const UChunk &chunk, bool immediate,
                                bool promote_priority = false);
@@ -1815,7 +1821,7 @@ private:
   void TouchPendingGpuIndex() { ++PendingGpuMutationEpoch; }
   void EnsurePendingGpuIndex() const;
   std::unordered_map<glm::ivec3, std::vector<FaceInstance>, IVec3Hash> Cache;
-  std::unordered_map<glm::ivec3, ChunkGreedyMesh, IVec3Hash> GreedyCache;
+  GreedyCacheMap GreedyCache;
   MeshPublicationNotice *FirstMeshPublicationNotice_{nullptr};
   MeshPublicationNotice *LastMeshPublicationNotice_{nullptr};
   size_t MeshPublicationNoticeCount_{0};
@@ -2022,8 +2028,7 @@ private:
   uint64_t RedundantRepairSkipN{0};
   const UBlockWorld *RepairGuardWorld{nullptr};
   uint64_t ReconcileFrame{0};
-  size_t ReconcileCursor{0};
-  std::vector<glm::ivec3> ReconcileKeys;
+  MeshReconcileResidentOrder ReconcileOrder;
   struct ReconcileRepairStamp
   {
     uint64_t Frame{0};
