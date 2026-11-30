@@ -343,6 +343,43 @@ public:
       (arm.Left ? FpLeftGap : FpRightGap) = gap;
     }
   }
+  void RecordFramebufferProfile(const char *phase, int renderWidth = 0,
+                                 int renderHeight = 0) const
+  {
+#if defined(__ANDROID__)
+    (void)phase;
+    (void)renderWidth;
+    (void)renderHeight;
+#else
+    int clientWidth = 0, clientHeight = 0, framebufferWidth = 0, framebufferHeight = 0;
+    float scaleX = 0.f, scaleY = 0.f;
+    GLint viewport[4]{}, drawFramebuffer = 0;
+    auto *window = glfwGetCurrentContext();
+    if (window)
+    {
+      glfwGetWindowSize(window, &clientWidth, &clientHeight);
+      glfwGetFramebufferSize(window, &framebufferWidth, &framebufferHeight);
+      glfwGetWindowContentScale(window, &scaleX, &scaleY);
+      glGetIntegerv(GL_VIEWPORT, viewport);
+      glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &drawFramebuffer);
+    }
+    const nlohmann::json row{
+        {"schema", "world-item-framebuffer-profile.v1"}, {"phase", phase},
+        {"capture_sequence", RenderFrameSequence},
+        {"streaming_frame_epoch", World.GetStreamingFrameEpoch()},
+        {"context_available", window != nullptr},
+        {"requested_client", {Request.at("width"), Request.at("height")}},
+        {"actual_client", {clientWidth, clientHeight}},
+        {"actual_framebuffer", {framebufferWidth, framebufferHeight}},
+        {"render_extent_available", renderWidth > 0 && renderHeight > 0},
+        {"render_extent", {renderWidth, renderHeight}},
+        {"viewport", {viewport[0], viewport[1], viewport[2], viewport[3]}},
+        {"draw_framebuffer", drawFramebuffer}, {"content_scale", {scaleX, scaleY}},
+        {"scope", "Fresh current-context measurements; resize-request precedes the next render."}};
+    std::ofstream output(Path.parent_path() / (std::string("framebuffer-") + phase + ".json"));
+    output << row.dump(2) << '\n';
+#endif
+  }
   bool Capture(UWorld &world, UApplication &app, int width, int height)
   {
     const auto captureSequence = ++RenderFrameSequence;
@@ -353,7 +390,14 @@ public:
         Seconds(ItemStarted) < StageDelay())
       return Done;
     if (width != Request.at("width") || height != Request.at("height"))
-      throw std::runtime_error("Unexpected world capture framebuffer size");
+    {
+      RecordFramebufferProfile("capture-mismatch", width, height);
+      throw std::runtime_error("Unexpected world capture framebuffer size: requested=" +
+          std::to_string(Request.at("width").get<int>()) + "x" +
+          std::to_string(Request.at("height").get<int>()) + " rendered=" +
+          std::to_string(width) + "x" + std::to_string(height) +
+          "; current GLFW/framebuffer/viewport/DPI values in framebuffer-capture-mismatch.json");
+    }
     const auto name =
         Ids[Index] + (Interaction.empty() ? "" : "-" + StageName()) + ".png";
 
