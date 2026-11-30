@@ -85,3 +85,6 @@ docs/research/item-visual-redesign-2026-11-14/carry-input-checkpoint/selected-na
 /tools/audit_item_hand_alignment.py -text
 /tools/compose_item_hand_audit.py -text
 /tools/test_item_hand_alignment.py -text
+
+# Keep this byte-signed plan in its producer's original line endings.
+/docs/streaming/S5_04_MODERN_FP_TOOL_OCCLUSION_SLICE_2026_11_30.json -text

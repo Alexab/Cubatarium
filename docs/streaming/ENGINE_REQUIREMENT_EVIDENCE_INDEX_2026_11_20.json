@@ -4738,13 +4738,56 @@
         "sha256": "fc23835105134ad6142ad4243a55d99e54301cf924b419a553171cd07bef7529"
       },
       "scope": "Requested2560x1440 versus actual1924x1055 client/framebuffer/render/viewport at scale1.25. Window-size policy cause not isolated."
+    },
+    {
+      "id": "S4.02.LIMIT.Q03_Q05.ONE_HELD_ACTIVE_WORKER",
+      "status": "SCOPED_ONE_HELD_STOCK_WORKER_RELEASE_PASS_PARENT_OPEN",
+      "certificate": {
+        "path": "S4_02_Q03_Q05_PACKED_ACTIVE_WORKER_ACCEPTANCE_2026_11_30.json",
+        "sha256": "20c72978c06390827010e66758083a4d136e8d7c0da377fc3327e1583c2d5a6f"
+      },
+      "scope": "One held1536-byte geometry owner, exact same-cache/ticket/refusal/retry/completion/retirement;16units and22actual-data controls. TwoFinishwindows only, not whole-call/process or multiworker acceptance.",
+      "next_planned_scope": {
+        "record": {
+          "path": "S4_02_Q03_Q05_PACKED_ACTIVE_WORKER_ACCEPTANCE_2026_11_30.json",
+          "sha256": "20c72978c06390827010e66758083a4d136e8d7c0da377fc3327e1583c2d5a6f",
+          "json_pointer": "/next_finite_slice_from_existing_owner_order"
+        },
+        "status": "PLANNED_UNTESTED"
+      }
+    },
+    {
+      "id": "S5.04.MODERN_FP_TOOL_LAUNCHER_AMENDMENT",
+      "status": "LAUNCHER_AMENDMENT_APPLIED_ACTUAL_ROOMS_FINISHED_PARENT_OPEN",
+      "record": {
+        "path": "S5_04_MODERN_FP_TOOL_LAUNCHER_AMENDMENT_2026_11_30.json",
+        "sha256": "f95d79a944d157466c5d4c2c650a15f0ed1c3060137b288feb44b270b87ca9cb"
+      },
+      "preregistration": {
+        "path": "S5_04_MODERN_FP_TOOL_NATIVE_SLICE_2026_11_30.json",
+        "sha256": "7c9870f872878eaccbec5a62cc783423402c61bc81bf095525a518f60b2801cb"
+      },
+      "scope": "Two retained pregame argparse errors; unsupported flag removed with False default/strict-no-relocation and all physical inputs unchanged. Two actual rooms finished; lit raster passed, dark foreground-arm probe remains failed/open."
+    },
+    {
+      "id": "S5.04.MODERN_FP_TOOL_NATIVE_PARTIAL",
+      "status": "LIT_RGB_PASS_DARK_RASTER_FAIL_PARENT_OPEN",
+      "certificate": {
+        "path": "S5_04_MODERN_FP_TOOL_NATIVE_CHECKPOINT_2026_11_30.json",
+        "sha256": "9ae1751e4d7ea0445369311307e35406c42b73dca4f5a138ae49cf17ee8e8383"
+      },
+      "scope": "Both certified eye-field/material-prefix joins and app exits0; lit3probesPASS; dark2matches/thirdforeground-arm probeFAIL.5lit-copy negatives and4unitsPASS. Independent arm pose/depth, dark raster and fullconsumer/matrix remainOPEN.",
+      "next_planned_slice": {
+        "path": "S5_04_MODERN_FP_TOOL_OCCLUSION_SLICE_2026_11_30.json",
+        "sha256": "6ecb899318621100c46f6a0f1da4b25954e5b7e0d3b34fb2814313ddf9f62516"
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02: execute the PLANNED one-held-stock-CPU-job plus ordinary packed Finish/refusal/retry in S4_02_Q03_Q05_ACTIVE_WORKER_OVERLAP_SLICE_2026_11_30.json, preserving the accepted idle-worker same-owner composition. Independent S5.04: retain the exact-input CURRENT_ONLY native material/field/frame result and continue the existing remaining carrier/tool/creature/wet/transparency consumer slices. The original nine pending frames were not reproduced and remain OPEN; do not infer causal recovery or raster RGB from the current observation. Current raw native analysis FAILs (streaming/frame-time gates and missing scenario manifest) remain recorded for the original matched native/performance matrix. The experimental2k request has measured1924x1055 window/framebuffer/viewport at scale1.25; its profile remains OPEN until the window-size policy is isolated. Keep30/42 and all S4.02/S5.04/E11/C06/E12/full S0-S6 criteria OPEN. Refresh final S6 controls once on frozen final source.",
+  "next_action": "S4.02: execute the PLANNED two-held-stock-worker cohort in S4_02_Q03_Q05_PACKED_ACTIVE_COHORT_SLICE_2026_11_30.json, preserving the accepted one-worker same-epoch two-Finish proof. Parallel S5.04: execute S5_04_MODERN_FP_TOOL_OCCLUSION_SLICE_2026_11_30.json; establish independent actual arm/item pose and foreground depth before choosing pixels. The fixed wood_pickaxe lit3probe PASS and dark2matches/thirdprobe FAIL remain retained; no changed asset, pose, threshold or pixel-based reselection. Both physical-field/uniform prefixes and normal app exits are scoped evidence, not full two-room raster acceptance. Historical modern pending, carrier/cargo/other tools/hands/creature/wet/transparency/cave/backend endpoints, prior raw native/performance/manifest FAILs and2k window-profile acceptance remain OPEN. Preserve30/42 and all E11/C06/E12/full S0-S6 criteria; final S6 controls refresh once on final frozen source without restarting the audit.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -5090,6 +5133,175 @@
     "coordinated_checkpoint": {
       "path": "PARALLEL_PACKED_HOST_MODERN_RELEASE_CHECKPOINT_2026_11_30.json",
       "sha256": "71a41d3599d9796b519b37e068857c4530c0847a745384f0fef7b67d2aabeb23"
+    }
+  },
+  "active_worker_tool_progress_2026_11_30": {
+    "status": "ONE_ACTIVE_WORKER_ACCEPTED_TOOL_LIT_RGB_PASS_DARK_RASTER_FAIL_OPEN",
+    "master_baseline_commit": "46175ac4ccbd1a6adcd28bebd72c67441b0b3866",
+    "frozen_source_commit": "92cac5969",
+    "accepted_active_worker": {
+      "certificate": {
+        "path": "S4_02_Q03_Q05_PACKED_ACTIVE_WORKER_ACCEPTANCE_2026_11_30.json",
+        "sha256": "20c72978c06390827010e66758083a4d136e8d7c0da377fc3327e1583c2d5a6f"
+      },
+      "status": "SCOPED_ONE_HELD_STOCK_WORKER_RELEASE_PASS",
+      "scope": "One current cache/builder, one CPU post-geometry pre-credit hold across two ordinary Finish windows; no whole ProcessPendingGpuMeshes or process peak claim.",
+      "worker_job": 3,
+      "packed_job": 2,
+      "post_geometry_live_requested_bytes": 1536,
+      "render_differential_peaks_bytes": [
+        0,
+        1920
+      ],
+      "same_epoch_named_live_subtotal_bytes": 325192,
+      "named_requested_source_upper_bytes": 38741351,
+      "upper_is_measured_peak_or_global_cap": false,
+      "unit_tests_passed": 16,
+      "actual_data_negatives_passed": 22,
+      "same_epoch_geometry_completion_and_retirement": true,
+      "historical_oracle_failures_retained": true
+    },
+    "next_two_worker_cohort": {
+      "status": "PLANNED_UNTESTED",
+      "record": {
+        "path": "S4_02_Q03_Q05_PACKED_ACTIVE_COHORT_SLICE_2026_11_30.json",
+        "sha256": "ffad97e1d07e6b82f9f9b72d4f6032ccd5fca4642689fb575571ca68d3592a5e"
+      },
+      "implementation_claimed": false
+    },
+    "modern_fp_tool_observation": {
+      "status": "BOTH_FIELD_UNIFORM_PREFIXES_VALID_LIT_RGB_PASS_DARK_RASTER_FAIL_OPEN",
+      "acceptance": "OPEN",
+      "terminal_result": "PARTIAL_TWO_ROOM_RASTER_OPEN",
+      "checkpoint": {
+        "path": "S5_04_MODERN_FP_TOOL_NATIVE_CHECKPOINT_2026_11_30.json",
+        "sha256": "9ae1751e4d7ea0445369311307e35406c42b73dca4f5a138ae49cf17ee8e8383"
+      },
+      "item": "wood_pickaxe",
+      "source_primitive_count": 5,
+      "rooms": [
+        "interior-lit",
+        "interior-dark"
+      ],
+      "app_exit": [
+        0,
+        0
+      ],
+      "normal_shutdown": [
+        "PASS",
+        "PASS"
+      ],
+      "relocations_after_start": [
+        0,
+        0
+      ],
+      "teleport_cruise": [
+        false,
+        false
+      ],
+      "lit_rgb_matches": 3,
+      "dark_rgb_matches": 2,
+      "dark_fixed_probe_failure": {
+        "xy": [
+          1100,
+          879
+        ],
+        "expected": [
+          6,
+          3,
+          1,
+          255
+        ],
+        "actual": [
+          190,
+          141,
+          106,
+          255
+        ]
+      },
+      "dark_diagnosis": "Observed foreground forearm; tool-only projection omits it. Independent arm pose/depth and arm shading are not verified.",
+      "offline_units_passed": 4,
+      "lit_only_actual_copy_negatives_passed": 5,
+      "dark_controls": "NOT_RUN_FAILED_POSITIVE",
+      "pristine_restoration": "PASS",
+      "physical_data_pose_asset_and_probe_criteria_retuned": false,
+      "next_slice": {
+        "path": "S5_04_MODERN_FP_TOOL_OCCLUSION_SLICE_2026_11_30.json",
+        "sha256": "6ecb899318621100c46f6a0f1da4b25954e5b7e0d3b34fb2814313ddf9f62516"
+      },
+      "no_metrics_run_replaces_failed_native_performance_matrix": false
+    },
+    "launcher_only_amendment": {
+      "status": "APPLIED_UNSUPPORTED_NEGATIVE_FLAG_ONLY",
+      "record": {
+        "path": "S5_04_MODERN_FP_TOOL_LAUNCHER_AMENDMENT_2026_11_30.json",
+        "sha256": "f95d79a944d157466c5d4c2c650a15f0ed1c3060137b288feb44b270b87ca9cb"
+      },
+      "original_argparse_exit2_before_game_start_count": 2,
+      "original_receipts_preserved": true,
+      "actual_native_room_attempt_count": 2,
+      "default_teleport_cruise": false,
+      "strict_no_relocation_preserved": true
+    },
+    "preserved_prior_modern_current_only": {
+      "certificate": {
+        "path": "S5_04_MODERN_ITEM_CURRENT_FIELD_NATIVE_2026_11_30.json",
+        "sha256": "62e4325fa59a8b186853ca4656ef886b27be1c56236f0d1e0e096e865498c6e7"
+      },
+      "terminal_result": "CURRENT_ONLY",
+      "original_nine_pending_FAILs_retained": true,
+      "historical_pending_reproduced": false,
+      "raw_native_analysis_pass": false,
+      "raw_failed_gates_and_missing_scenario_manifest_stay_in_original_matrix": true
+    },
+    "preserved_framebuffer_profile": {
+      "certificate": {
+        "path": "S5_04_FRAMEBUFFER_PROFILE_DIAGNOSTIC_2026_11_30.json",
+        "sha256": "fc23835105134ad6142ad4243a55d99e54301cf924b419a553171cd07bef7529"
+      },
+      "profile_acceptance": "OPEN",
+      "historical_requested_client": [
+        2560,
+        1440
+      ],
+      "historical_actual_client_framebuffer_render_extent": [
+        1924,
+        1055
+      ],
+      "historical_content_scale": [
+        1.25,
+        1.25
+      ],
+      "window_size_policy_cause": "NOT_ISOLATED"
+    },
+    "work_package_progress": {
+      "completed": 30,
+      "total": 42,
+      "new_packages_closed": 0,
+      "current_package": "S4.02",
+      "full_S0_S6_complete": false
+    },
+    "preserved_open": [
+      "S4.02",
+      "S5.04",
+      "two-worker cohort until separately verified",
+      "active in-algorithm worker high-water",
+      "E11",
+      "C06",
+      "E12",
+      "all original stage/native/performance/visual/memory/backend/full S0-S6 matrices"
+    ],
+    "canonical_release_r2": {
+      "status": "PASS",
+      "source_commit": "92cac5969",
+      "record_path": "build/desktop-msvc/s4-packed-active-worker/desktop-release-provenance-r2.json",
+      "record_sha256": "1ea69fa77499ed69062811d7c011f7e990a29b86a58cc9481fced726a8d664d7",
+      "source_frozen_through_native": true
+    },
+    "next_action": "S4.02: execute the PLANNED two-held-stock-worker cohort in S4_02_Q03_Q05_PACKED_ACTIVE_COHORT_SLICE_2026_11_30.json, preserving the accepted one-worker same-epoch two-Finish proof. Parallel S5.04: execute S5_04_MODERN_FP_TOOL_OCCLUSION_SLICE_2026_11_30.json; establish independent actual arm/item pose and foreground depth before choosing pixels. The fixed wood_pickaxe lit3probe PASS and dark2matches/thirdprobe FAIL remain retained; no changed asset, pose, threshold or pixel-based reselection. Both physical-field/uniform prefixes and normal app exits are scoped evidence, not full two-room raster acceptance. Historical modern pending, carrier/cargo/other tools/hands/creature/wet/transparency/cave/backend endpoints, prior raw native/performance/manifest FAILs and2k window-profile acceptance remain OPEN. Preserve30/42 and all E11/C06/E12/full S0-S6 criteria; final S6 controls refresh once on final frozen source without restarting the audit.",
+    "checkpoint": {
+      "path": "PARALLEL_ACTIVE_WORKER_TOOL_RELEASE_CHECKPOINT_2026_11_30.json",
+      "sha256": "ecbf57c21a7ba35d1f480783980b3d21f55c3ac16a661be70bb3507ea0119599"
     }
   }
 }

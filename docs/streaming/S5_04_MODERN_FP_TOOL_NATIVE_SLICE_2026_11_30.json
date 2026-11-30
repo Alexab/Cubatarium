@@ -1,0 +1,143 @@
+{
+  "schema": "s5.04.modern-fp-tool-prereg.v1",
+  "status": "STAGED_NOT_INSTALLED_OR_RUN",
+  "source_world": "C:/Projects/Cubatarium/bin/worlds/ItemVisualPerfQA",
+  "source_world_files": 87,
+  "source_world_manifest_sha256": "ae01d12aa57190049eb4b72a9fadcb5c04c2deffbad05c1eec569af23b20ca7d",
+  "shipped_definition_sha256": "28b79aef86306077ec405869d1e5dc64f75b0611ce696fcf94550abb2f4d60ff",
+  "shipped_atlas_sha256": "e5b80a896f0330e5193dbee4bb13a7c6c36facf9ed891de01041f13954feae7a",
+  "staged_model": {
+    "schema": "modern-fp-tool-reference-fixture.v1",
+    "item": "wood_pickaxe",
+    "asset_root": "C:/Projects/Cubatarium/build/desktop-msvc/s5-modern-fp-tool/fixture-assets",
+    "asset_sha256": {
+      "model.gltf": "42bc6a4c244b996a24cf67990894d973d4d92eec55cdbdd193bb8252291c6243",
+      "model.bin": "f4fa851f46f87873ae54bbc07cda3979542f38abbb29942b0e8e725e32737eb8",
+      "textures/diffuse.png": "068f9912c8ad31898d7c06fb832072f047b8b45a3139f5deaeaca0da75ec832e"
+    },
+    "extent": [
+      1600,
+      900
+    ],
+    "expected_texel": [
+      192,
+      128,
+      64,
+      255
+    ]
+  },
+  "fixture_sha256": "59adc48baee6c3330cef9a55f4c47d90cd2141788e4d4b8447bab01b6660f42e",
+  "source_geometry_indices": [
+    420,
+    84,
+    234,
+    42,
+    216
+  ],
+  "staged_pack": "C:/Projects/Cubatarium/build/desktop-msvc/s5-modern-fp-tool/staged-pack",
+  "runtime_pack": "C:/Projects/Cubatarium/bin/resource_packs/engine_qa_modern_fp_tool_46175ac4c",
+  "staged_definition_sha256": "f27b7310f35c602c4ad4fed118626838707c08252e45249cdb6abca645b1354e",
+  "staged_pack_manifest_sha256": "3231683dfed1ccabc88e540d006c2b4d7682dfcd14ad37d0e2118f019a7015d8",
+  "runs": [
+    {
+      "room": "interior-lit",
+      "world_name": "ModernFpToolLit_46175ac4cQA",
+      "staged_world": "C:/Projects/Cubatarium/build/desktop-msvc/s5-modern-fp-tool/native-lit/staged-world",
+      "runtime_world": "C:/Projects/Cubatarium/bin/worlds/ModernFpToolLit_46175ac4cQA",
+      "runtime_environment": {
+        "CUBA_ITEM_WORLD_VISUAL_QA": "C:/Projects/Cubatarium/build/desktop-msvc/s5-modern-fp-tool/native-lit/native.json"
+      },
+      "request_sha256": "cd0480cc0e3b7316ac4fde923cba908cb67a6def033005e7941e98928e8ae2f5",
+      "world_data_sha256": "2e164851505487a93e06b155520b7a7300de5f61876161367ae3340cf762e9e1",
+      "expected_packed": 192,
+      "expected_eye_cell": [
+        0,
+        5,
+        0
+      ],
+      "command": [
+        "python",
+        "-B",
+        "tools/flight_sim_run.py",
+        "--world",
+        "ModernFpToolLit_46175ac4cQA",
+        "--require-existing-world",
+        "--seconds",
+        "45",
+        "--strict-no-relocation",
+        "--normal-shutdown",
+        "--no-fly",
+        "--no-hold-forward",
+        "--idle-sec",
+        "0",
+        "--no-teleport-cruise",
+        "--no-metrics",
+        "--process-timeout",
+        "120",
+        "--report",
+        "C:/Projects/Cubatarium/build/desktop-msvc/s5-modern-fp-tool/native-lit/flight.json"
+      ]
+    },
+    {
+      "room": "interior-dark",
+      "world_name": "ModernFpToolDark_46175ac4cQA",
+      "staged_world": "C:/Projects/Cubatarium/build/desktop-msvc/s5-modern-fp-tool/native-dark/staged-world",
+      "runtime_world": "C:/Projects/Cubatarium/bin/worlds/ModernFpToolDark_46175ac4cQA",
+      "runtime_environment": {
+        "CUBA_ITEM_WORLD_VISUAL_QA": "C:/Projects/Cubatarium/build/desktop-msvc/s5-modern-fp-tool/native-dark/native.json"
+      },
+      "request_sha256": "2b4421580e8dda9319450112532f010e18952c7904921e8c2475f867bc967a25",
+      "world_data_sha256": "23274e3487cbd0581cb91bf318d9999c67e03609c37112a235716974464b972e",
+      "expected_packed": 0,
+      "expected_eye_cell": [
+        0,
+        5,
+        0
+      ],
+      "command": [
+        "python",
+        "-B",
+        "tools/flight_sim_run.py",
+        "--world",
+        "ModernFpToolDark_46175ac4cQA",
+        "--require-existing-world",
+        "--seconds",
+        "45",
+        "--strict-no-relocation",
+        "--normal-shutdown",
+        "--no-fly",
+        "--no-hold-forward",
+        "--idle-sec",
+        "0",
+        "--no-teleport-cruise",
+        "--no-metrics",
+        "--process-timeout",
+        "120",
+        "--report",
+        "C:/Projects/Cubatarium/build/desktop-msvc/s5-modern-fp-tool/native-dark/flight.json"
+      ]
+    }
+  ],
+  "raster_prereg": {
+    "strict_barycentric_margin": 0.12,
+    "minimum_pixel_separation": 24,
+    "probes": 3,
+    "per_rgb_channel_tolerance": 2,
+    "geometry_only_before_reading_png": true
+  },
+  "negative_controls": [
+    "CPU and GL gain both wrong",
+    "wrong physical cell",
+    "stale captured frame",
+    "wrong equipped instance",
+    "changed framebuffer pixel"
+  ],
+  "stop_after": "Two independently staged rooms, each attempted once, plus offline controls",
+  "outside_scope": [
+    "Independent item/arm pose, depth and occlusion",
+    "Other tools and hands",
+    "Physical cargo and native inherited carrier sampling",
+    "Historical pending frames",
+    "Cave/full-consumer/backend matrix, performance and memory"
+  ]
+}
