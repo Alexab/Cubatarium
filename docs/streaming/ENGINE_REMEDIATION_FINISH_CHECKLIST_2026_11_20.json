@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "35/42 complete. S4.02 remains current. Verify the prepared known-entry retained M_BlockMerge Rebuild source declaration against genuine old Rebuild and unfed-writer controls, current Release allocation and owner evidence. Continue unfed mutation and whole-operation/aggregate Append source bindings. Bind all nine declared source families to actual runtime owners. C05/C06/E12 and W81 remain open. Parallel S6.02 retains the measured single-value GL 3.3 Core query and exact authored fluid source decoding. Preserve the full map publication failure at eight pending rebuilds. Prove complete current producer generation and versioned 3D source/texture/tag/shader binding before the unchanged physical wet/dry, projection and optical checks. Preserve the source scene, original route, shared5 ms and local8 ms budgets, .01px/1e-6/2RGB gates, observer-OFF/final ordered transparency, S6.03 live controls, S6.04 remaining D03-D07 gates, S6.05-S6.07 and the full native/backend/performance/memory/wet/transparency/ecology/2k matrix.",
+  "next_action": "35/42 complete. S4.02 remains current. Preserve the supported known-entry mutable M_BlockMerge Rebuild current retained declaration, typed primary/worldgen setters and same-lock actual-owner handoff. Continue the existing unfed runtime register/synthetic/overlay flush/unregister source feeds before mutation, keeping unknown input0 and operation/aggregate Append peaks separate from retained payload. Bind all nine declared source families to actual runtime owners; default/coallocation counts, shared placeholders, immutable old/current catalogs and wrappers remain separate. C05/C06/E12, numerical admission usefulness and W81 remain open. Parallel S6.02 retains the prior source-medium and map-publication failures; no mutable medium draft is accepted by this checkpoint. Preserve shared5 ms/local8 ms, .01px/1e-6 depth/2RGB gates, observer-OFF/final ordered transparency, S6.03 live controls, S6.04 D03-D07, S6.05-S6.07 and the full original S0-S6 native/backend/performance/memory/wet/transparency/ecology/2k matrix.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -3537,6 +3537,28 @@
     "corrected_wire": "FAIL_MAP_PUBLICATION_PRESERVED",
     "S4_02": "OPEN",
     "S6_02": "OPEN",
+    "completed_work_packages": 35,
+    "total_work_packages": 42,
+    "new_packages_closed": 0,
+    "full_S0_S6_complete": false
+  },
+  "mutable_rebuild_retained_source_progress_2026_12_01": {
+    "status": "PASS_SCOPED_KNOWN_REBUILD_RETAINED_SOURCE_CURRENT_RELEASE",
+    "evidence": {
+      "path": "docs/streaming/S4_02_MUTABLE_REBUILD_RETAINED_SOURCE_2026_12_01.json",
+      "size_bytes": 26193,
+      "sha256": "1a5405dd0a79c4e429658677d6ccfd73311dcddf858ac634db2513f03c450de6"
+    },
+    "source_commit": "e6eb3571c8ff2cc2a97446c7fd4b1ef301dd7e5c",
+    "source_sha256": "262d867a7fa883ecd73e6beed610e3b662c2a12877641f9d17550b9ea5e8df47",
+    "exe_sha256": "86dd84818e1329973792af436d3698e8f1c52d521c9079880020ed48dfa45c36",
+    "original_control": "EXPECTED9_SOURCE_FAILURES_OF19",
+    "positive": "PASS19_OF19",
+    "related_current_release": "PASS6_OF6",
+    "canonical_release": "PASS",
+    "source_scope": "supported known-entry current retained M only; operation peaks/other owners separate",
+    "unfed_writers": "UNKNOWN0_BEFORE_MUTATION",
+    "S4_02": "OPEN",
     "completed_work_packages": 35,
     "total_work_packages": 42,
     "new_packages_closed": 0,
