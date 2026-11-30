@@ -6,7 +6,7 @@ import unittest
 
 from engine_packed_host_phases import (
     PHASE_UPPERS, allocation, named_phase_upper, read_rows, unique_allocations,
-    vector_requested, verify_samples,
+    vector_requested, verify_inputs, verify_samples,
 )
 
 
@@ -251,6 +251,38 @@ class PackedHostCompositionTest(unittest.TestCase):
             path.write_bytes(b'{"samples":["\xff"]}')
             with self.assertRaises(UnicodeDecodeError):
                 read_rows(path)
+
+    def test_separate_complete_traces_namespace_identical_process_local_ids(self):
+        with TemporaryDirectory() as directory:
+            ordinary, histogram = Path(directory) / "ordinary.jsonl", Path(directory) / "histogram.jsonl"
+            ordinary.write_text("\n".join(json.dumps(row, separators=(",", ":"))
+                                          for row in phases(kick=True, ring_full=True)) + "\n", encoding="utf-8")
+            # The second process reuses every scalar ID, including job101 and
+            # sequence1/2. Only the actual source path/hash identifies its trace.
+            histogram.write_text("\n".join(json.dumps(row, separators=(",", ":"))
+                                           for row in phases("histogram")) + "\n", encoding="utf-8")
+            result = verify_inputs([ordinary, histogram])
+            self.assertEqual(result["input_trace_count"], 2)
+            self.assertEqual(result["job_groups"], 2)
+            self.assertEqual({row["job"] for row in result["samples"]}, {101})
+            self.assertEqual(len({(row["source_trace"]["path"], row["source_trace"]["sha256"])
+                                  for row in result["samples"]}), 2)
+            maxima = [profile["observed_joined_source_upper_max_bytes"] for profile in result["input_profiles"]]
+            self.assertEqual(result["observed_joined_source_upper_max_bytes"], max(maxima))
+            self.assertNotEqual(result["observed_joined_source_upper_max_bytes"], sum(maxima))
+            self.assertFalse(result["cross_trace_memory_sums_claimed"])
+
+    def test_kick_and_finish_from_separate_traces_cannot_supply_each_others_identity(self):
+        with TemporaryDirectory() as directory:
+            kick_file, finish_file = Path(directory) / "kick.json", Path(directory) / "finish.json"
+            rows = phases(kick=True)
+            # Flattening creates a coherent-looking job, precisely the unsafe
+            # inference being tested. Neither file contains its full job proof.
+            self.assertEqual(verify_samples(rows, require_coverage=False)["job_groups"], 1)
+            kick_file.write_text(json.dumps(rows[:1]), encoding="utf-8")
+            finish_file.write_text(json.dumps(rows[1:]), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "exact refused and restored Finish"):
+                verify_inputs([kick_file, finish_file])
 
     def test_missing_required_phase_coverage_is_not_a_complete_profile(self):
         with self.assertRaisesRegex(ValueError, "coverage is incomplete"):

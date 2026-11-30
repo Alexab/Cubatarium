@@ -270,6 +270,15 @@ def verify_row(row):
             "finished_range_additional_retained_charge_bytes": 0}
 
 
+def check_profile_coverage(samples):
+    require({row["operation"] for row in samples} == set(PHASE_UPPERS)
+            and any(row["outcome"] == "ring_full" for row in samples)
+            and any(row["local_packet"]["present"] for row in samples)
+            and any(row["leases_before"] == 7 and row["operation"] == "kick"
+                    and row["outcome"] == "ready" for row in samples),
+            "controlled Kick/ordinary/histogram/full-ring coverage is incomplete")
+
+
 def verify_samples(rows, *, require_coverage=True):
     require(isinstance(rows, list) and rows, "no packed host phase observations")
     samples, groups = [], {}
@@ -316,12 +325,7 @@ def verify_samples(rows, *, require_coverage=True):
                     (ticket["staging_index"], ticket["staging_generation"]),
                     "ninth caller reused the retained candidate staging key")
     if require_coverage:
-        require({row["operation"] for row in samples} == set(PHASE_UPPERS)
-                and any(row["outcome"] == "ring_full" for row in samples)
-                and any(row["local_packet"]["present"] for row in samples)
-                and any(row["leases_before"] == 7 and row["operation"] == "kick"
-                        and row["outcome"] == "ready" for row in samples),
-                "controlled Kick/ordinary/histogram/full-ring coverage is incomplete")
+        check_profile_coverage(samples)
     return {"schema": "packed-host-phase-composition.v1", "status": "PASS_SCOPED_IDLE_WORKER",
             "scope": "same-cache/context job phases, named packed host backing and an explicitly idle worker",
             "whole_runtime_memory_complete": False, "active_workers_composed": False,
@@ -364,15 +368,58 @@ def read_rows(path):
     return parsed if isinstance(parsed, list) else parsed.get("samples", [parsed])
 
 
+def verify_inputs(paths):
+    """Validate complete jobs within each file, then union coverage and maxima.
+
+    Context, pointer, sequence, and job numbers are process-local. The source
+    path plus its content digest namespaces a trace; no cross-file ticket or
+    refused/ready join is permitted even when every scalar identity collides.
+    """
+    require(paths, "no packed host phase input traces")
+    profiles, sources, seen = [], [], set()
+    samples = []
+    for supplied in paths:
+        path = Path(supplied).resolve()
+        source = {"path": path.as_posix(), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+        identity = (source["path"], source["sha256"])
+        require(identity not in seen, "duplicate packed host input trace")
+        seen.add(identity)
+        # Disabling aggregate coverage does not relax any row, job, generation,
+        # refusal, restore, owner, or same-phase requirement within this file.
+        profile = verify_samples(read_rows(path), require_coverage=False)
+        require(hashlib.sha256(path.read_bytes()).hexdigest() == source["sha256"],
+                "packed host input changed while validating its trace")
+        sources.append(source)
+        profiles.append(profile)
+        samples.extend({**row, "source_trace": source} for row in profile["samples"])
+    check_profile_coverage(samples)
+    return {**profiles[0],
+            "schema": "packed-host-phase-input-composition.v1",
+            "scope": "independently validated source traces; coverage union and per-phase maxima only",
+            "identity_namespace": "resolved source filepath plus SHA-256; no cross-file scalar identity joins",
+            "inputs": sources, "input_trace_count": len(profiles),
+            "input_profiles": [
+                {"source_trace": source, "status": profile["status"],
+                 "job_groups": profile["job_groups"], "sample_count": len(profile["samples"]),
+                 "operations": sorted({row["operation"] for row in profile["samples"]}),
+                 "observed_joined_source_upper_max_bytes": profile["observed_joined_source_upper_max_bytes"]}
+                for source, profile in zip(sources, profiles, strict=True)],
+            "job_groups": sum(profile["job_groups"] for profile in profiles),
+            "observed_joined_source_upper_max_bytes":
+                max(profile["observed_joined_source_upper_max_bytes"] for profile in profiles),
+            "actual_observed_heap_peaks": [peak for profile in profiles
+                                           for peak in profile["actual_observed_heap_peaks"]],
+            "unmeasured_successful_retries": sum(profile["unmeasured_successful_retries"] for profile in profiles),
+            "cross_trace_memory_sums_claimed": False, "samples": samples}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inputs", type=Path, nargs="+")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
-        result = verify_samples([row for path in args.inputs for row in read_rows(path)])
-        result["inputs"] = [{"path": path.as_posix(), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
-                            for path in args.inputs]
+        result = verify_inputs(args.inputs)
     except (KeyError, TypeError, ValueError, OSError) as error:
         parser.exit(1, f"{error}\n")
     args.output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
