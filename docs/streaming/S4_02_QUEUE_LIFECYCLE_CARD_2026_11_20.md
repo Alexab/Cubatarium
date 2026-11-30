@@ -2102,3 +2102,14 @@ Accepted one actual RQ02 running A/current B catalog source union and one comple
 Next S4.02 follows existing E12 order: `S4_02_E12_W83_FAST_GENERATION_EXIT_SLICE_2026_11_30.json`, one same-process live generation/cancellation/owner retention/fast terminal join. Parallel S5.04: `S5_04_TP_HELD_LEGACY_CARRIER_FIELD_JOIN_SLICE_2026_11_30.json`, actual natural carrier authority to held legacy shader/RGB. FP arm lighting classification remains OPEN; current unlit raster is observation only. No further stock/cohort or animation-pose ladder.
 
 Progress remains30/42. All prior source qualifications, stage reconciliations, E11/C06/E12, whole-runtime and original native/performance/visual/backend/memory S0-S6 requirements and prior FAIL history remain OPEN/preserved. No fresh full application scene was run by this checkpoint.
+
+
+## 2026-11-30: W83 busy fast exit and natural held-carrier RGB
+
+See `PARALLEL_FAST_EXIT_NATURAL_CARRIER_RELEASE_CHECKPOINT_2026_11_30.json`. Actual W83 PID23988/frame764 canceled one queued successor and detached the one busy worker while all five owners remained. Parent process0/no hang; aggregate smoke UNTESTED and process/C++ teardown bytes not claimed. Four Release ownership/shutdown regressions passed.
+
+Natural legacy inventory-held source/stamp/binder passed in R1, but one of three source-only RGB probes failed; R1 remains unchanged and its exact occluder is unproven. The preregistered one R2 visibility correction adds actually issued body geometry and same-frame pre-GUI D24. All three R2 RGB probes match52/34/17/255 exactly; all four depth points and seven restored states pass,12copied negatives restore exactly. R1 prefix-only5controls and W83one missing-receipt control remain separate. Both carrier apps0/normal shutdown PASS/no relocation/no metrics. Retained Release waves a7257cee9 and e46c3d5c3 are explicit; final current source/EXE and both original worlds/config are verified.
+
+Next required S5.04 is `S5_04_LEGACY_PHYSICAL_CARGO_FIELD_SLICE_2026_11_30.json`: legacy physical cargo skips admitted own-position field/stamp and keeps default[1,0]. Ordinary actor-range stamp proofs do not close cargo, natural worn/skinned RGB or FP arm policy. W81 source boundary is `S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json`; do not repeat accepted scans or infer locks/provider memory. Qualified same-host/cache frontier baseline and original limits remain final S6.06 gates; final matrix refresh waits for final frozen source.
+
+Progress remains30/42; all original E11/C06/E12, native/performance/visual/backend/memory and stage acceptance are preserved.

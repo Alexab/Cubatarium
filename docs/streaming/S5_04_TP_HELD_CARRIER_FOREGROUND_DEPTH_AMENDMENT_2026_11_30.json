@@ -1,0 +1,95 @@
+{
+  "schema": "s5.04.tp-held-carrier-foreground-depth-amendment.v1",
+  "status": "PLANNED_UNTESTED",
+  "original_contract": {
+    "path": "docs/streaming/S5_04_TP_HELD_LEGACY_CARRIER_FIELD_JOIN_SLICE_2026_11_30.json",
+    "size_bytes": 7587,
+    "sha256": "e996de861b003c1b1d5b3e30b3fe91c90244afc6cb7d7797f1900527879be716"
+  },
+  "original_source": "a7257cee9",
+  "original_native": {
+    "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r1/native.json",
+    "size_bytes": 14239,
+    "sha256": "e3a9380ed6ef77fdbc952c71fe74fbaab0b1266c931892b4414d843c9d6bb651"
+  },
+  "original_fixture": {
+    "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r1/fixture.json",
+    "size_bytes": 1042,
+    "sha256": "db4e8cdf1cd32f41048f03da41523c03defa8451ba30da263179a6f981a38a48"
+  },
+  "original_PNG": {
+    "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r1/raw_meat.png",
+    "size_bytes": 820431,
+    "sha256": "1f40144d1d8ea87d84cd9644d080b00238ccb602a247d8ee630292289f94e452"
+  },
+  "original_independent_FAIL": {
+    "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r1/reference-r1.json",
+    "size_bytes": 2636,
+    "sha256": "c6639cbe1317e0944fa4d15fceeca34856106ac69ce33620c362b8d2bd5c999f"
+  },
+  "read_only_diagnosis": {
+    "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r1-first-raster-diagnosis.json",
+    "size_bytes": 7001,
+    "sha256": "d9b07d83a5a14640036898a0c25e054df22fa07af805a0a1a03d2abf3eac5eb0"
+  },
+  "prefix_only_disposition": {
+    "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/acceptance-proposal.json",
+    "size_bytes": 10075,
+    "sha256": "981632be714f2967c8721254771a213dab91b1ac51d6e83d49da9bc068f43782"
+  },
+  "known_first_failure": {
+    "RGB_expected": [
+      52,
+      34,
+      17,
+      255
+    ],
+    "RGB_observed": [
+      47,
+      34,
+      24,
+      255
+    ],
+    "GL_pixel": [
+      739,
+      357
+    ],
+    "PNG_pixel": [
+      739,
+      542
+    ],
+    "other_two_source_probes_exact": true,
+    "field_target_easing_actual_queue_and_bound_shader_prefix": "PASS",
+    "actual_occluder_identity": "NOT_PROVEN_FROM_R1",
+    "original_verdict_unchanged": "FAIL"
+  },
+  "one_addressed_gap": "The independent source-only held mesh projection did not model foreground ownership. R1 lacks the actually issued actor prefix geometry and same-frame scene depth needed to determine whether an expected item fragment is visible.",
+  "implementation": {
+    "CPP": "One additional opt-in require_legacy_held_carrier_occlusion request. Reuse the selected actor Paint scope to export actually issued rigid body-prefix source triangles/cubes and pre-bind submitted plus shader-bound matrices. Record the same-frame final world depth immediately after Geometry Paint and before GUI using the accepted shared readback helper. Require actual desktop default D24 UNORM, no multisampling and exact seven-state restoration/errors. Export exact frame/capture/actor/item/world identity, profile and little-endian float payload length; no normal gameplay buffer or owner.",
+    "independent_reference": "A separate versioned oracle imports the unchanged R1 field/range prefix. Compute held and actor foreground projection from raw submitted geometry and input matrices before reading captured depth/RGB. Treat body polygons conservatively opaque. Select exactly three stable visible held probes with the same strict source predicates. Verify predicted held depth at all three and a distinct earlier predicted body foreground control against actual D24 before strict held RGB. Unknown foreground, unsupported body/profile, inconsistent matrices or incomplete payload fails.",
+    "unchanged": {
+      "scene": "one interior-lit same genuine raw_meat asset and fresh ItemVisualPerfQA copy",
+      "perspective": "front at the existing native camera policy",
+      "extent": [
+        1600,
+        900
+      ],
+      "pin_actor": false,
+      "physical_full_and_creature_local_light": true,
+      "distance_fog": false,
+      "barycentric_margin": 0.12,
+      "minimum_probe_separation": 24,
+      "RGB_channel_tolerance": 2,
+      "required_RGB_probes": 3,
+      "matrix_tolerance": 1.52587890625e-05,
+      "depth_tolerance": 1.5497207655812417e-05
+    }
+  },
+  "stop": "One source-attributed visibility observer/reference correction and one fresh isolated Release verification capture. Preserve R1 bytes and FAIL exactly. Do not retune camera, geometry, colors, tolerances or drop a probe. If profile/body/depth or three visible probes cannot be qualified, record the exact remaining condition and stop this slice; full RGB/S5.04 remains open.",
+  "explicit_open": [
+    "Cause of the original individual R1 pixel unless independently proven from retained R1 evidence",
+    "Full S5.04 and remaining consumers/FP arm classification",
+    "E11/C06/E12, full native/performance/memory/backend S0-S6 criteria"
+  ],
+  "full_S0_S6_complete": false
+}

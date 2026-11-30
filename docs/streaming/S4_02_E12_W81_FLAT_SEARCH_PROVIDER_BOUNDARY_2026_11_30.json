@@ -1,0 +1,219 @@
+{
+  "schema": "s4.02.e12.w81.flat-search-source-stop.v1",
+  "status": "SOURCE_BOUNDARY_LOCATED_PROVIDER_BYTES_OPEN",
+  "parent": {
+    "ledger": {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/baseline-queue-outcome-ledger-b20edacde.json",
+      "sha256": "17514481ad5de6dd44e2d1256c033fdb0b6c03a80412d409909c69dcb206b777",
+      "row": "LIMIT-C1",
+      "subcase": "LIMIT-C1.Q09",
+      "status": "CHECK",
+      "logical_source": "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
+      "size_bytes": 170228,
+      "baseline_commit": "b20edacde"
+    },
+    "producer_envelope": {
+      "path": "docs/streaming/S4_02_Q09_PRODUCER_ENVELOPE_2026_11_21.json",
+      "sha256": "9f814381a72d3b309f199a2b461a6d3bb124b2916bd9706e91c2c3fbccdddc42",
+      "status": "OPEN_E12_C01_C06_SUPPLIED_SOURCE_PROFILES_ACCEPTED"
+    },
+    "w81": {
+      "path": "docs/streaming/S4_02_E12_W81_WINDOWS_FILE_ROOTS_CERTIFICATE_2026_11_27.json",
+      "sha256": "4f06ae4c2a41c6fc155f179560408ec48f642714fcb5e6360d7da28a05235f97",
+      "status": "SCOPED_WINDOWS_FILE_ROOTS_PASS_E12_OPEN"
+    },
+    "remaining_instruction": "Resolve transient search backing and the remaining generic device, CRT, platform and driver allocation owners, with kernel bytes kept separate."
+  },
+  "previous_scope": {
+    "busy_generation_fast_exit": {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/reference-r1.json",
+      "sha256": "9dd4033a6a9228028f3d011c05e99d6f05e3462939e37603b97ddae38073968f",
+      "status": "PASS",
+      "pid": 23988
+    },
+    "negative_replay": {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/actual-control-r1/actual-control.json",
+      "sha256": "e7c46c3b63fef3fd2ff296c98f428b68ec74af1e580a8388ff0f6ce4591da9ed",
+      "passed": true
+    },
+    "native_aggregate": {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/native-full-r1/smoke-verdict.json",
+      "sha256": "dfec35872c598388860ce2af5c9fb26477d6eb20a872906d42abd8296c5861ee",
+      "status": "UNTESTED"
+    }
+  },
+  "actual_engine_path": {
+    "caller": {
+      "path": "src/Items/ItemGltfTextureCache.cpp",
+      "sha256": "3f0f40baa4948507813ebda6077bbffc8daf42c5d228d114eb90a6b04e6120fe",
+      "function": "ItemGltfTextureCache::IndexImageDirectory",
+      "lines": "55-84"
+    },
+    "already_bounded_ordinary_requests": {
+      "path": "src/Core/Memory/VisualFilesystemSource.h",
+      "sha256": "e03a096570f2fb1c1abc44dd78c63c636e7c52674a5c3e0dd69aff9e4284e0ed",
+      "case": "FlatScan",
+      "lines": "112-123"
+    },
+    "pinned_source": {
+      "include/filesystem": {
+        "path": "C:/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.51.36231/include/filesystem",
+        "sha256": "443c33b031b1a1794429227d4bcc1970524117ad8d6e3991f38ec0764ea0efd1",
+        "locations": [
+          "_Dir_enum_impl::_Advance_and_reset_if_no_more_files lines 2531-2546",
+          "_Open_dir lines 2561-2587; _Creator and _Initialize_dir_enum lines 2590-2631"
+        ]
+      },
+      "include/xfilesystem_abi.h": {
+        "path": "C:/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.51.36231/include/xfilesystem_abi.h",
+        "sha256": "f1b10e1d823eae8a4624ed86e247548637d957dadc2f68222bad12ca17d3ec98",
+        "locations": [
+          "__std_fs_find_data lines 102-117"
+        ]
+      },
+      "crt/src/stl/filesystem.cpp": {
+        "path": "C:/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.51.36231/crt/src/stl/filesystem.cpp",
+        "sha256": "2ff08ccadb7b9da4641f3d557973d1d7e70f6eb9c078b132104a803a8aa6678a",
+        "locations": [
+          "ABI size/alignment static assertions lines 225-226",
+          "FindFirstFileExW/FindClose/FindNextFileW forwarding lines 228-253"
+        ]
+      }
+    }
+  },
+  "existing_evidence": {
+    "c05": {
+      "path": "docs/streaming/S4_02_C05_FILESYSTEM_SOURCE_CERTIFICATE_2026_11_22.json",
+      "sha256": "d4e04130259c3c7c63602ed45db87540b38ee4f05da7207ae0b5bffb90bbd971",
+      "status": "SCOPED_NORMAL_SOURCE_NEW_REFUSAL_RELEASE_NATIVE_PASS_FULL_C05_OPEN"
+    },
+    "w52": {
+      "path": "docs/streaming/S4_02_E12_W52_VISUAL_FILESYSTEM_CERTIFICATE_2026_11_26.json",
+      "sha256": "c32f5753a99738ee886a52b817efd1a85711e6999ebb7bdcc3b3a8c3e90ffd16",
+      "status": "SCOPED_VISUAL_FILESYSTEM_PASS_E12_OPEN"
+    },
+    "flat_case": {
+      "base_units": 0,
+      "input_units": 91,
+      "matches_std": true,
+      "name": "flat_directory",
+      "ordinary_peak": 1166,
+      "ordinary_upper": 23740,
+      "refusal_prefixes": 7,
+      "retired": true
+    },
+    "w53": {
+      "path": "docs/streaming/S4_02_E12_W53_WINDOWS_IO_RESOURCES_CERTIFICATE_2026_11_26.json",
+      "sha256": "d49f9eb84e3a606a56ff7005d2f14870c35da1520d7c1524e17cd831a01a5dfe",
+      "status": "SCOPED_WINDOWS_IO_RESOURCES_PASS_E12_OPEN"
+    },
+    "w80": {
+      "path": "docs/streaming/S4_02_E12_W80_WINDOWS_FILE_OWNERS_CERTIFICATE_2026_11_27.json",
+      "sha256": "28c61ea8befc6a755af09b7e1aeccc4dafebcf256985a4e130f12694fc70a002",
+      "status": "SCOPED_WINDOWS_FILE_OWNERS_PASS_E12_OPEN"
+    },
+    "preexisting_compiled_layout_bytes": {
+      "flat_shared_block": 88,
+      "iterator": 16,
+      "handle_cell": 8,
+      "open_creator_includes_find_data": 640,
+      "find_data": 592
+    }
+  },
+  "finite_disposition": {
+    "open": "One Creator contains the 592-byte find-data object. Opening and skipping dot entries reuse that instance. The scoped C05 source evidence already accounts its declared layout and ordinary heap independently.",
+    "advance": "Each increment has one 592-byte local result object reused for skipped entries; the STL refreshes one current entry. The creator and next-iteration finding objects are different source phases. Layout is not a physical call-stack measurement.",
+    "close": "The retained iterator implementation holds the search handle and closes it via the pinned wrapper. Last-alias and same-path distinct-object behavior are already covered by W53/W80/W81.",
+    "stop": "The pinned wrapper forwards a caller-owned result buffer, handle and search pattern to the platform API. No owner or byte width for its internal allocation is supplied by the engine, the visible wrapper or the existing receipts. Keep those bytes OPEN/UNATTRIBUTED. Exact process totals or File counts do not identify them. Stop after this source-boundary check; do not rescan directories or add system-wide observation. No claim of runtime file locking."
+  },
+  "next_existing_runnable_matrix_precondition": {
+    "status": "S6.06_OFFLINE_COMPARATOR_AVAILABLE_NATIVE_UNTESTED",
+    "authority": {
+      "path": "build/desktop-msvc/s4-fast-generation-exit/baseline-finish-checklist-b20edacde.json",
+      "sha256": "8c14711cb620cd920f7b2752e064fd9385a42cd3de21fa057794b815f9a8a23f",
+      "package": "S6.06",
+      "logical_source": "docs/streaming/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+      "size_bytes": 159650,
+      "baseline_commit": "b20edacde"
+    },
+    "contract": {
+      "path": "docs/streaming/S6_06_FRONTIER_PERFORMANCE_CONTRACT_2026_11_29.md",
+      "sha256": "a576c5acd2a126eeeabcd287d17e7d455639860a7e58d384e34bb6d468321d63"
+    },
+    "comparator": {
+      "path": "tools/engine_frontier_performance.py",
+      "sha256": "bd399aadae4ad0ee1fdabdb1d0a388b1ed25b45c74a9db17ef5aac30ae47224c"
+    },
+    "frozen_matrix": {
+      "path": "build/s6-05-matrix-freeze/docs/streaming/S6_05_MATRIX_FREEZE_2026_11_29.json",
+      "sha256": "2ea8550bb82f546f1b69855086f4e095b38ed7ab08958bb65288ba0ecfe984b3",
+      "status": "CORE_FROZEN_FULL_MEMBERSHIP_UNSPECIFIED"
+    },
+    "fixed_row": {
+      "id": "frontier",
+      "seed": 3940561794,
+      "save": "World_261",
+      "save_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "backend": {
+        "platform": "Windows desktop OpenGL",
+        "build": "Release",
+        "lighting": "full",
+        "async_meshing": true,
+        "gpu_packed_meshing": true,
+        "actual_backend": null
+      },
+      "run_options": {
+        "render_distance": 4,
+        "idle_seconds": 5,
+        "stop_seconds": 20,
+        "fly_seconds": 300,
+        "minimum_chunks": 8,
+        "process_timeout": 600
+      },
+      "route": {
+        "style": "frontier",
+        "fixture": null,
+        "saved_or_prepared_eye": [
+          21.53299331665039,
+          68.583251953125,
+          51.19837188720703
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            -176.0,
+            6,
+            2.1553783664993418e-14
+          ]
+        ],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json"
+      },
+      "timeout_wall_seconds": 600
+    },
+    "steps": [
+      "Qualify one matched baseline for the frozen frontier row on the same hardware, actual backend, save/config, ordered route, power/cache/storage protocol and diagnostic settings. The older 55.2037 ms archive lacks host/cache provenance and cannot supply the baseline.",
+      "Before launching the candidate, independently pin the approved baseline receipt, minimum steady periods and the two limits (absolute milliseconds and ratio), without deriving limits from the candidate. Compare one pair with the existing comparator and keep its one-metric scope."
+    ],
+    "stop": "The approved matched baseline and numeric prelaunch limits remain prerequisites. One matched fly_only_wall_ms_med comparison cannot close startup, overall frame latency, memory, queue limits, S6.05 membership or S6.06."
+  },
+  "scope": "Only engine flat texture search, prior fast exit and the exact already-defined frontier comparison. Whole-runtime E12/provider/CRT/kernel/driver allocations, all existing backend and native matrices, ecology and S0-S6 remain open.",
+  "retained_source_stop": {
+    "path": "build/desktop-msvc/s4-fast-generation-exit/next-w81-flat-search-source-stop.json",
+    "size_bytes": 9554,
+    "sha256": "04b45b04212544b605948e4812a30f28f6acfdc302aea0c30c7915fc27363a9d"
+  },
+  "accepted_W83_fast_boundary": {
+    "path": "docs/streaming/S4_02_E12_W83_FAST_GENERATION_EXIT_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 18406,
+    "sha256": "2bc30ff695b53dd16a107f1f3f24b13e1d09c6e16ac84a5fa55ee653b68841ce"
+  },
+  "package_status": "OPEN",
+  "full_S0_S6_complete": false
+}

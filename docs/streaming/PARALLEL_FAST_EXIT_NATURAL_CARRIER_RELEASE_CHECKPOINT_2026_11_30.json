@@ -1,0 +1,139 @@
+{
+  "schema": "parallel-fast-exit-natural-carrier-release-checkpoint.v1",
+  "date": "2026-11-30",
+  "status": "W83_FAST_EXIT_AND_QUALIFIED_NATURAL_HELD_CARRIER_R2_ACCEPTED_FULL_PLAN_OPEN",
+  "master_baseline_commit": "b20edacde",
+  "previous_checkpoint": {
+    "path": "docs/streaming/PARALLEL_RUNNING_CATALOG_DIG_EVENT_RELEASE_CHECKPOINT_2026_11_30.json",
+    "size_bytes": 4902,
+    "sha256": "52ec624a54fe40a157d0812d08c61fd777337bf1503f6967434610db529c57fa"
+  },
+  "W83": {
+    "path": "docs/streaming/S4_02_E12_W83_FAST_GENERATION_EXIT_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 18406,
+    "sha256": "2bc30ff695b53dd16a107f1f3f24b13e1d09c6e16ac84a5fa55ee653b68841ce"
+  },
+  "carrier_R2": {
+    "path": "docs/streaming/S5_04_TP_HELD_LEGACY_CARRIER_FIELD_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 17905,
+    "sha256": "d5c279c346fdf7e03b4be393b6e1d823d5baa172261514c5d997bef91858fcc1"
+  },
+  "source_visibility_amendment": {
+    "path": "docs/streaming/S5_04_TP_HELD_CARRIER_FOREGROUND_DEPTH_AMENDMENT_2026_11_30.json",
+    "size_bytes": 5028,
+    "sha256": "b8cdb23edaefc6b168073a2a650f80e37a3d151f2137963b79a275a4d7ca099b"
+  },
+  "R1_retained_failure": {
+    "verdict": {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r1/reference-r1.json",
+      "size_bytes": 2636,
+      "sha256": "c6639cbe1317e0944fa4d15fceeca34856106ac69ce33620c362b8d2bd5c999f"
+    },
+    "diagnosis": {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r1-first-raster-diagnosis.json",
+      "size_bytes": 7001,
+      "sha256": "d9b07d83a5a14640036898a0c25e054df22fa07af805a0a1a03d2abf3eac5eb0"
+    },
+    "partial_disposition": {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/acceptance-proposal.json",
+      "size_bytes": 10075,
+      "sha256": "981632be714f2967c8721254771a213dab91b1ac51d6e83d49da9bc068f43782"
+    },
+    "RGB_exact_probes": 2,
+    "RGB_required_probes": 3,
+    "particular_occluder_proven": false,
+    "old_verdict_rewritten": false
+  },
+  "release_waves": [
+    {
+      "source": "a7257cee9fb7ccb7fe79dbe06da989e3db19d5a3",
+      "cases": [
+        "W83",
+        "carrier_R1"
+      ],
+      "record": {
+        "path": "build/desktop-msvc/s4-fast-generation-exit/desktop-release-provenance-r1.json",
+        "size_bytes": 315513,
+        "sha256": "f13810433dbc1e8297753fa34d5b3f8cbafa87521e33bbe633b7b2754f05c8b3"
+      },
+      "EXE": {
+        "path": "build/desktop-msvc/s4-fast-generation-exit/verified-Cubatarium-r1.exe",
+        "size_bytes": 20242944,
+        "sha256": "2eb7bda80fddf6d83cf389c4df6bb80fb7ee64568931d3f88466cd25d7f194c3"
+      }
+    },
+    {
+      "source": "e46c3d5c3395f2eaf5b2c521be37b69fd155c1ed",
+      "cases": [
+        "carrier_R2"
+      ],
+      "record": {
+        "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/desktop-release-provenance-r2.json",
+        "size_bytes": 315766,
+        "sha256": "1880103e8f06c088ab6468fbd4fe40f6443c82fb5605e96339b934a6ae37c979"
+      },
+      "EXE": {
+        "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/verified-Cubatarium-r2.exe",
+        "size_bytes": 20262912,
+        "sha256": "7d5f3cf8f2134a303755312685e7b39fa2364d37237fea1115302503c7864493"
+      }
+    }
+  ],
+  "verification": {
+    "Release_cpp_regressions_passed": 4,
+    "smoke_wrapper_units_passed": 39,
+    "owned_process_units_passed": 2,
+    "W83_checker_units_passed": 17,
+    "carrier_R1_checker_suite_passed": 25,
+    "carrier_R2_checker_suite_passed": 35,
+    "W83_actual_missing_receipt_control_passed": 1,
+    "R1_prefix_only_copy_controls_passed": 5,
+    "R2_full_copy_controls_passed": 12,
+    "native_application_exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "normal_shutdown_for_carrier": [
+      "PASS",
+      "PASS"
+    ],
+    "relocations_after_start": [
+      0,
+      0,
+      0
+    ],
+    "source_inputs_and_config_preserved": true,
+    "native_or_MSBuild_runs_overlapped": false,
+    "all_scene_runs_same_source": false,
+    "no_metrics_carrier_runs_replace_performance_matrix": false
+  },
+  "preservation": {
+    "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/runtime-preservation-final.json",
+    "size_bytes": 976,
+    "sha256": "2e3771b0744fb56fcd0b3f83715f0fb003f570bba29ed07d6d5234a93d64d1f4"
+  },
+  "work_package_progress": {
+    "completed": 30,
+    "total": 42,
+    "new_packages_closed": 0,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  },
+  "W83_aggregate_smoke": "UNTESTED",
+  "W83_parent_launcher_exit": 2,
+  "W83_application_exit": 0,
+  "W83_normal_teardown_or_process_byte_release_claimed": false,
+  "next_S4_source_boundary": {
+    "path": "docs/streaming/S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json",
+    "size_bytes": 10662,
+    "sha256": "4c9c9e969363d5095227c443ecb78230c3bea7d6da7dfe11d6785eaa102ef41f"
+  },
+  "next_S5_required_consumer": {
+    "path": "docs/streaming/S5_04_LEGACY_PHYSICAL_CARGO_FIELD_SLICE_2026_11_30.json",
+    "size_bytes": 8025,
+    "sha256": "ae75f3a5cc96becaf22c8263f0e4ccfcf21fa8e13e37fc68b3ed91eccaec3a5b"
+  },
+  "full_native_performance_memory_backend_acceptance": "OPEN",
+  "next_action": "S4.02 E12: W83 actual busy fast process exit is accepted in its one qualified profile. Use S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json as the exact W81 source boundary; existing engine scan buffers/lifetimes are already proved and no new directory or OS-object enumeration is justified. Provider-internal bytes and whole-runtime budgets remain OPEN. The existing S6.06 frontier comparison requires qualified same-host/cache baseline and preregistered original limits; final S6 refresh waits for final frozen source, without replacing prior FAIL/UNTESTED rows. Continue S5.04 with S5_04_LEGACY_PHYSICAL_CARGO_FIELD_SLICE_2026_11_30.json: legacy carried WorldItem branch discards admission and skips its own presentation-cell field/stamp, leaving default[1,0]; preserve modern carried and after-admission-only demand policy, reproduce/fix/verify one existing grabbed raw_meat profile. Ordinary inventory-held legacy carrier field/RGB is accepted on R2 with source-predicted foreground+same-frame D24; R1 RGB FAIL is retained without an asserted occluder cause. Keep natural worn/skinned RGB, FP arm lighting classification, other consumers, historical pending,2k profile, E11/C06/E12 residual and all original S0-S6 native/performance/backend/memory criteria OPEN. Preserve30/42."
+}

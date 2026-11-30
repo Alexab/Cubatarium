@@ -1,0 +1,587 @@
+{
+  "schema": "s5.04.tp-held-legacy-carrier-r2-acceptance.v1",
+  "status": "PASS_SCOPED_ACTUAL_NATIVE",
+  "full_s5_04_complete": false,
+  "full_S0_S6_complete": false,
+  "scope": "One ordinary native Windows Release third-person front, right-hand inventory-held legacy raw_meat. The selected live carrier body-center field, eased equipped point, real held shader binding, three source-visible RGB positions and a distinct earlier projected carrier-body depth control are covered.",
+  "source_release": {
+    "git_sha": "e46c3d5c3395f2eaf5b2c521be37b69fd155c1ed",
+    "source_snapshot_sha256": "092ca777e38ac380dde70c174582a9e50b74b9593d1119490aacd3a03959145f",
+    "provenance": {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r2/release-provenance.json",
+      "size_bytes": 315766,
+      "sha256": "1880103e8f06c088ab6468fbd4fe40f6443c82fb5605e96339b934a6ae37c979"
+    },
+    "verified_exe": {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r2/verified-Cubatarium.exe",
+      "size_bytes": 20262912,
+      "sha256": "7d5f3cf8f2134a303755312685e7b39fa2364d37237fea1115302503c7864493"
+    },
+    "observer_source_commit": "3410ac91c",
+    "reference_source_commit": "e46c3d5c3"
+  },
+  "predeclared_one_correction": {
+    "path": "docs/streaming/S5_04_TP_HELD_CARRIER_FOREGROUND_DEPTH_AMENDMENT_2026_11_30.json",
+    "size_bytes": 5028,
+    "sha256": "b8cdb23edaefc6b168073a2a650f80e37a3d151f2137963b79a275a4d7ca099b"
+  },
+  "profile": {
+    "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r2/staging-prereg-r2.json",
+    "size_bytes": 4007,
+    "sha256": "3d9df4bea8b4faf775c883f6f02677e6eb8efdfd5a34dfd37e4d429185bea6ae"
+  },
+  "current_identity": {
+    "actor_id": 1,
+    "item_instance": 117703879384432641,
+    "world_epoch": 4,
+    "streaming_frame_epoch": 608,
+    "capture_sequence": 608
+  },
+  "field_and_presentation": {
+    "creature_generation": 2,
+    "cache_draw_frame": 609,
+    "body_origin": [
+      0.0,
+      3.5,
+      0.0
+    ],
+    "body_size": [
+      0.6000000238418579,
+      1.7999999523162842,
+      0.6000000238418579
+    ],
+    "body_center": [
+      0.0,
+      4.400000095367432,
+      0.0
+    ],
+    "rounded_cell_solid": false,
+    "single_natural_request": 1,
+    "natural_authority": {
+      "cell": [
+        0,
+        4,
+        0
+      ],
+      "field_incarnation": 84,
+      "field_revision": 3,
+      "packed": 176,
+      "physical": true,
+      "ready": true,
+      "state": 2
+    },
+    "current_capture_authority": {
+      "body_size": [
+        0.6000000238418579,
+        1.7999999523162842,
+        0.6000000238418579
+      ],
+      "cell": [
+        0,
+        4,
+        0
+      ],
+      "field_incarnation": 84,
+      "field_revision": 3,
+      "packed": 176,
+      "physical": true,
+      "ready": true,
+      "rounded_cell_solid": false,
+      "state": 2
+    },
+    "before_target_eased": {
+      "before": [
+        0.0,
+        0.7333333492279053
+      ],
+      "dt": 0.008355599828064442,
+      "eased": [
+        0.0,
+        0.7333333492279053
+      ],
+      "seeded_before": true,
+      "target": [
+        0.0,
+        0.7333333492279053
+      ]
+    },
+    "independent_target": [
+      0.0,
+      0.7333333333333333
+    ],
+    "independent_eased": [
+      0.0,
+      0.7333333482982445
+    ],
+    "creature_encoded_rgb_gain": 0.2692933375727413
+  },
+  "actual_queue_and_issues": {
+    "actor_range": [
+      0,
+      24
+    ],
+    "body_range": [
+      0,
+      21
+    ],
+    "held_range": [
+      21,
+      24
+    ],
+    "body_rigid_actual_issues": 21,
+    "held_legacy_actual_issues": 3,
+    "body_source_positions": 504,
+    "body_source_indices": 756,
+    "body_source_kinds": [
+      "skeletal_mesh"
+    ],
+    "body_max_abs_submitted_vs_bound_mvp": 0.0,
+    "held": [
+      {
+        "queue_index": 21,
+        "mesh_hash": 4618448647543012608,
+        "index_count": 36,
+        "issues": 1,
+        "program": 55,
+        "texture": 308,
+        "stamped_sky_block": [
+          0.0,
+          0.7333333492279053
+        ],
+        "uniform_sky_block": [
+          0.0,
+          0.7333333492279053
+        ],
+        "uniform_lit_enabled": 1.0,
+        "uniform_tint": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "uniform_fog_factor": 0.0,
+        "uniform_fog_enabled": 0.0
+      },
+      {
+        "queue_index": 22,
+        "mesh_hash": 16234585054856158208,
+        "index_count": 36,
+        "issues": 1,
+        "program": 55,
+        "texture": 308,
+        "stamped_sky_block": [
+          0.0,
+          0.7333333492279053
+        ],
+        "uniform_sky_block": [
+          0.0,
+          0.7333333492279053
+        ],
+        "uniform_lit_enabled": 1.0,
+        "uniform_tint": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "uniform_fog_factor": 0.0,
+        "uniform_fog_enabled": 0.0
+      },
+      {
+        "queue_index": 23,
+        "mesh_hash": 7878815335846496960,
+        "index_count": 36,
+        "issues": 1,
+        "program": 55,
+        "texture": 308,
+        "stamped_sky_block": [
+          0.0,
+          0.7333333492279053
+        ],
+        "uniform_sky_block": [
+          0.0,
+          0.7333333492279053
+        ],
+        "uniform_lit_enabled": 1.0,
+        "uniform_tint": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "uniform_fog_factor": 0.0,
+        "uniform_fog_enabled": 0.0
+      }
+    ]
+  },
+  "independent_foreground_and_pixels": {
+    "selection": "Submitted pre-bind transforms and matching source triangles determine every probe before reading actual D24 or RGB. Body source treated conservatively opaque. Bound matrices only verify correspondence.",
+    "source_candidate_counts": {
+      "visible": 309,
+      "foreground": 44
+    },
+    "fixed_minimum_margin": 0.12,
+    "fixed_minimum_spread_px": 24,
+    "matrix_tolerance": 1.52587890625e-05,
+    "depth_tolerance": 1.5497207655812417e-05,
+    "rgb_tolerance": 2,
+    "rgb_expected": [
+      52,
+      34,
+      17,
+      255
+    ],
+    "actual_3_visible_depth_and_color_rows": [
+      {
+        "pixel_gl": [
+          769,
+          391
+        ],
+        "queue_index": 21,
+        "margin": 0.31955273178425037,
+        "expected_depth": 0.9722116014093506,
+        "observed_depth": 0.9722115397453308,
+        "pixel_png": [
+          769,
+          508
+        ],
+        "actual_rgba": [
+          52,
+          34,
+          17,
+          255
+        ],
+        "match": true
+      },
+      {
+        "pixel_gl": [
+          725,
+          353
+        ],
+        "queue_index": 21,
+        "margin": 0.1346062243281373,
+        "expected_depth": 0.9728804813018156,
+        "observed_depth": 0.9728804230690002,
+        "pixel_png": [
+          725,
+          546
+        ],
+        "actual_rgba": [
+          52,
+          34,
+          17,
+          255
+        ],
+        "match": true
+      },
+      {
+        "pixel_gl": [
+          769,
+          347
+        ],
+        "queue_index": 21,
+        "margin": 0.1262649095026123,
+        "expected_depth": 0.9728942797520502,
+        "observed_depth": 0.9728942513465881,
+        "pixel_png": [
+          769,
+          552
+        ],
+        "actual_rgba": [
+          52,
+          34,
+          17,
+          255
+        ],
+        "match": true
+      }
+    ],
+    "distinct_earlier_body_control": {
+      "pixel_gl": [
+        757,
+        367
+      ],
+      "queue_index": 6,
+      "margin": 0.24364741053872613,
+      "expected_depth": 0.9712396572492755,
+      "observed_depth": 0.9712396264076233,
+      "predicted_held_depth": 0.971829923085147
+    },
+    "max_abs_depth_delta": 6.166401977925062e-08
+  },
+  "same_frame_world_depth": {
+    "actual_profile": {
+      "stage": "post-world-pre-gui",
+      "viewport": [
+        0,
+        0,
+        1600,
+        900
+      ],
+      "depth_bits": 24,
+      "component_type": 35863,
+      "samples": 0,
+      "sample_buffers": 0,
+      "context_profile_mask": 1,
+      "depth_range": [
+        0.0,
+        1.0
+      ],
+      "clear_depth": 1.0,
+      "framebuffer": 0,
+      "read_framebuffer": 0,
+      "gl_errors": {
+        "prior": {
+          "codes": [],
+          "truncated": false
+        },
+        "profile": {
+          "codes": [],
+          "truncated": false
+        }
+      },
+      "readback": {
+        "accepted": true,
+        "after": {
+          "pack_alignment": 4,
+          "pack_row_length": 0,
+          "pack_skip_pixels": 0,
+          "pack_skip_rows": 0,
+          "pack_swap_bytes": 0,
+          "pixel_pack_buffer": 0,
+          "read_framebuffer": 0
+        },
+        "after_observed": true,
+        "before": {
+          "pack_alignment": 4,
+          "pack_row_length": 0,
+          "pack_skip_pixels": 0,
+          "pack_skip_rows": 0,
+          "pack_swap_bytes": 0,
+          "pixel_pack_buffer": 0,
+          "read_framebuffer": 0
+        },
+        "before_observed": true,
+        "errors": {
+          "post_snapshot": {
+            "codes": [],
+            "truncated": false
+          },
+          "prior": {
+            "codes": [],
+            "truncated": false
+          },
+          "read": {
+            "codes": [],
+            "truncated": false
+          },
+          "restore": {
+            "codes": [],
+            "truncated": false
+          },
+          "setup": {
+            "codes": [],
+            "truncated": false
+          },
+          "snapshot": {
+            "codes": [],
+            "truncated": false
+          }
+        },
+        "read_attempted": true,
+        "receipt_inline_bytes": 544,
+        "restore_attempted": true,
+        "setup_attempted": true,
+        "state_restored": true
+      }
+    },
+    "actual_payload": {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r2/tp-held-carrier.depth-f32",
+      "size_bytes": 5760000,
+      "sha256": "68164702984705bb0e57cd5f8e1eb40938a288ba205bfda411a7eb612651a7a7"
+    }
+  },
+  "QA_memory": {
+    "observed_outer_inline_bytes": 1088,
+    "r1_outer_inline_bytes": 1080,
+    "readback_receipt_stack_bytes": 544,
+    "depth_payload_bytes": 5760000,
+    "owned_terms": "Selected QA Paint outer observer with an optional body issue vector and borrowed source geometry. Exactly one client float plane and serialized body/frame evidence. Vector allocator rounding and JSON dynamic storage were not measured here. Whole process and normal gameplay limits remain outside this receipt."
+  },
+  "runtime": {
+    "one_verification_scene": true,
+    "wrapper_exit": 0,
+    "app_exit": 0,
+    "normal_shutdown": "PASS",
+    "diagnostic_relocations": 0,
+    "strict_no_relocation": true,
+    "no_fly": true,
+    "no_forward": true,
+    "teleport": false,
+    "metrics_requested": false,
+    "full_performance": "UNTESTED",
+    "config_exactly_restored": true,
+    "original_world_unchanged": true
+  },
+  "actual_copied_controls": {
+    "passing": 12,
+    "pristine_R2_full_reference_byte_equal": true,
+    "original_R1_and_R2_unchanged": true,
+    "controls": {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r2/actual-copy-controls-r2/controls-summary.json",
+      "size_bytes": 18613,
+      "sha256": "bc375dfd37bcd5c9468913159ebf8633136b281e4f69a49ca84d65d36b5105b6"
+    }
+  },
+  "offline_unit_tests": {
+    "passing": 35,
+    "new": 10,
+    "log": {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/foreground-depth-offline-tests.log",
+      "size_bytes": 6487,
+      "sha256": "60753926bfca10f63d52c782f9eb2c244667153318088fdd4852f8f735db66cb"
+    }
+  },
+  "actual_run_artifacts": [
+    {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r2.log",
+      "size_bytes": 832,
+      "sha256": "7c0dd87e28d4de20b149487e057b1ee24e62498df8a2edbb3ee0faa7116aa8ad"
+    },
+    {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r2/request.json",
+      "size_bytes": 364,
+      "sha256": "62d72fdd655b46a95b8532db74f6309a3b5492a5b7c292029d35e9d3b4f6b9eb"
+    },
+    {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r2/fixture.json",
+      "size_bytes": 1042,
+      "sha256": "db58497f662e33253fc1dd0b5291e6bd598c12701fed6b6612296c8d924eb79b"
+    },
+    {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r2/config.original.json",
+      "size_bytes": 9774,
+      "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+    },
+    {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r2/config.requested.json",
+      "size_bytes": 8299,
+      "sha256": "e76a6c877bfd917c17f86940f3277559c9492bbb086a188f2296f9913ce46888"
+    },
+    {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r2/runtime-invocation.json",
+      "size_bytes": 1136,
+      "sha256": "c4ffe82a0b212f4f7026433047666293104be952b71dc32e1252ef21464a2b6f"
+    },
+    {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r2/runtime-restoration.json",
+      "size_bytes": 341,
+      "sha256": "a1f615a46804254afe015e429b3a16eeb3a1b13131bfc90bcf705e8fc151d369"
+    },
+    {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r2/native.json",
+      "size_bytes": 135470,
+      "sha256": "a6619ca1a1417cd2a003bc750eb9ca330b5d1684a5a85aaea4d407ebded67213"
+    },
+    {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r2/raw_meat.png",
+      "size_bytes": 820319,
+      "sha256": "fde2b06ed5839edf948a4cea6f7fb7bce3ad351d1c3248cfe82a9629403f2d5b"
+    },
+    {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r2/reference-r2.json",
+      "size_bytes": 3653,
+      "sha256": "a125ffa30370a9e74f94ffaa25e786fe547573d0c51e9881e5646dfd4becd106"
+    },
+    {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r2/flight.json",
+      "size_bytes": 6066,
+      "sha256": "a5cfa1a05810e4d749d212dd891bcf062dae43e39f986dfe27adc8cb1ca90c41"
+    },
+    {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r2/runtime/flight_sim_report.json",
+      "size_bytes": 2059,
+      "sha256": "25938b3a3477dc151ab06dfc238fb6f5b07f0d4b342b5f3fd9b9aad0c136e782"
+    },
+    {
+      "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r2/runtime/desktop-normal-shutdown.json",
+      "size_bytes": 1716813,
+      "sha256": "87c3bd9d4dd7ba202a3364991a0cd8c624c5583bcd4f683636797287a3f3dc8c"
+    }
+  ],
+  "reference_tools": [
+    {
+      "path": "tools/engine_legacy_held_carrier_occlusion.py",
+      "size_bytes": 17739,
+      "sha256": "722ddfb0d155f6ff6ea7cee883f6042f214960522497cdd85d2768ef8134c3ad"
+    },
+    {
+      "path": "tools/test_engine_legacy_held_carrier_occlusion.py",
+      "size_bytes": 10924,
+      "sha256": "1c979433490f14056a4efce5508e98590a3126f2c8c8df73501132aff3e5a79c"
+    },
+    {
+      "path": "tools/engine_legacy_held_carrier_reference.py",
+      "size_bytes": 13986,
+      "sha256": "a82b76a4d11190822e49a9038a886aa76e5d675a9a3134ce46365d00955f70a1"
+    },
+    {
+      "path": "tools/test_engine_legacy_held_carrier_reference.py",
+      "size_bytes": 8521,
+      "sha256": "7f105c9a6e8eed13aba8ab3020bae8e8f9bdc09caad457b603578eda41a53415"
+    },
+    {
+      "path": "tools/engine_fp_tool_depth_readback_state.py",
+      "size_bytes": 7569,
+      "sha256": "8125a5a9d1dbbbb54ea8d52062864ee93148dee2f88543ef15ee5d3bcc75e3ac"
+    },
+    {
+      "path": "tools/engine_modern_fp_tool_occlusion.py",
+      "size_bytes": 23944,
+      "sha256": "e69dbbc88ab3c0dadf238ec333fb31d82f80a0cfd1994948520537a91406961a"
+    }
+  ],
+  "unchanged_R1": {
+    "verdict": "FAIL",
+    "specific_occluder_identity": "NOT_PROVEN_IN_R1",
+    "artifacts": [
+      {
+        "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r1/native.json",
+        "size_bytes": 14239,
+        "sha256": "e3a9380ed6ef77fdbc952c71fe74fbaab0b1266c931892b4414d843c9d6bb651"
+      },
+      {
+        "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r1/fixture.json",
+        "size_bytes": 1042,
+        "sha256": "db4e8cdf1cd32f41048f03da41523c03defa8451ba30da263179a6f981a38a48"
+      },
+      {
+        "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r1/raw_meat.png",
+        "size_bytes": 820431,
+        "sha256": "1f40144d1d8ea87d84cd9644d080b00238ccb602a247d8ee630292289f94e452"
+      },
+      {
+        "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r1/reference-r1.json",
+        "size_bytes": 2636,
+        "sha256": "c6639cbe1317e0944fa4d15fceeca34856106ac69ce33620c362b8d2bd5c999f"
+      }
+    ]
+  },
+  "open": [
+    "Independent carrier pose derivation and arm/body shading or other animation histories.",
+    "Other equipment, worn, physical cargo, creature variants, alpha/wet/UI and backend consumer rows.",
+    "Full S5.04 and all original S0-S6/performance/native/memory criteria."
+  ],
+  "root_accepted": true,
+  "package_status": "OPEN",
+  "retained_proposal": {
+    "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/acceptance-proposal-r2.json",
+    "size_bytes": 17398,
+    "sha256": "4d6d2af700052d496e4f82124421f8fef4df362429b148fc0c216ece17074161"
+  },
+  "final_preservation": {
+    "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/runtime-preservation-final.json",
+    "size_bytes": 976,
+    "sha256": "2e3771b0744fb56fcd0b3f83715f0fb003f570bba29ed07d6d5234a93d64d1f4"
+  }
+}

@@ -4879,13 +4879,43 @@
         "sha256": "25859b980efe8cb72a790cf737fdc7f17a8726ae604e6107d46ec7f3efe2cc85"
       },
       "scope": "One actual standalone authored event through baseline/three active GPU poses/duplicate/first expiry and complete CPU timer retirement; no RGB or live gameplay migration inferred."
+    },
+    {
+      "id": "S4.02.E12.W83.ACTUAL_BUSY_FAST_EXIT",
+      "status": "PASS_SCOPED_E12_OPEN",
+      "certificate": {
+        "path": "docs/streaming/S4_02_E12_W83_FAST_GENERATION_EXIT_ACCEPTANCE_2026_11_30.json",
+        "size_bytes": 18406,
+        "sha256": "2bc30ff695b53dd16a107f1f3f24b13e1d09c6e16ac84a5fa55ee653b68841ce"
+      },
+      "scope": "Actual same-PID live generation/queued cancellation/busy detach/retained owners and terminal0, not C++ teardown or process bytes. Aggregate startup-only smoke UNTESTED."
+    },
+    {
+      "id": "S5.04.TP_HELD_LEGACY.R1.SOURCE_ONLY_RASTER",
+      "status": "FIELD_PREFIX_PASS_RGB_FAIL",
+      "certificate": {
+        "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/acceptance-proposal.json",
+        "size_bytes": 10075,
+        "sha256": "981632be714f2967c8721254771a213dab91b1ac51d6e83d49da9bc068f43782"
+      },
+      "scope": "Natural field/target/easing/binder passed; original tool-only3probe RGB failed at one point, and original actual occluder was not measured. Retained unchanged."
+    },
+    {
+      "id": "S5.04.TP_HELD_LEGACY.NATURAL_FIELD_R2_DEPTH_RGB",
+      "status": "PASS_SCOPED_PARENT_OPEN",
+      "certificate": {
+        "path": "docs/streaming/S5_04_TP_HELD_LEGACY_CARRIER_FIELD_ACCEPTANCE_2026_11_30.json",
+        "size_bytes": 17905,
+        "sha256": "d5c279c346fdf7e03b4be393b6e1d823d5baa172261514c5d997bef91858fcc1"
+      },
+      "scope": "One natural third-person inventory-held legacy profile, independent actual source geometry/foreground and4D24 controls,3strictRGBA, normal exit; physical cargo/worn/skinned/full S5.04 remain separate."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02: follow the existing LIMIT.Q09 E12 order from W83 with S4_02_E12_W83_FAST_GENERATION_EXIT_SLICE_2026_11_30.json: one isolated Release Full-world fast-exit invocation joins live generation, queued cancellation, actual busy detach/retained owners and parent-observed terminal; no repeat of accepted normal close, world replacement or stock/cohort geometry fixtures. Parallel S5.04: S5_04_TP_HELD_LEGACY_CARRIER_FIELD_JOIN_SLICE_2026_11_30.json joins the natural carrier body-center field authority/Ready proof, generation-matched target/easing, actual held legacy range and shader/RGB. Reuse matching retained evidence; execute only the missing join. The dig_tool event baseline/three active poses/duplicate/expiry/timer retirement is accepted in one sequence; no next animation-pose ladder. FP gameplay-arm lighting classification remains OPEN and current unlit color cannot close migration. Preserve all supplied-source C01-C06 qualifications, E11/C06/E12 residual and whole-runtime scope, historical pending, 2k profile, original raw native/performance/manifest FAILs and full original S0-S6 acceptance. Keep30/42; final S6 refresh once on the final frozen source.",
+  "next_action": "S4.02 E12: W83 actual busy fast process exit is accepted in its one qualified profile. Use S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json as the exact W81 source boundary; existing engine scan buffers/lifetimes are already proved and no new directory or OS-object enumeration is justified. Provider-internal bytes and whole-runtime budgets remain OPEN. The existing S6.06 frontier comparison requires qualified same-host/cache baseline and preregistered original limits; final S6 refresh waits for final frozen source, without replacing prior FAIL/UNTESTED rows. Continue S5.04 with S5_04_LEGACY_PHYSICAL_CARGO_FIELD_SLICE_2026_11_30.json: legacy carried WorldItem branch discards admission and skips its own presentation-cell field/stamp, leaving default[1,0]; preserve modern carried and after-admission-only demand policy, reproduce/fix/verify one existing grabbed raw_meat profile. Ordinary inventory-held legacy carrier field/RGB is accepted on R2 with source-predicted foreground+same-frame D24; R1 RGB FAIL is retained without an asserted occluder cause. Keep natural worn/skinned RGB, FP arm lighting classification, other consumers, historical pending,2k profile, E11/C06/E12 residual and all original S0-S6 native/performance/backend/memory criteria OPEN. Preserve30/42.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -5707,5 +5737,160 @@
       "Original native/performance/manifest FAILs and all full S0-S6 matrices"
     ],
     "next_action": "S4.02: follow the existing LIMIT.Q09 E12 order from W83 with S4_02_E12_W83_FAST_GENERATION_EXIT_SLICE_2026_11_30.json: one isolated Release Full-world fast-exit invocation joins live generation, queued cancellation, actual busy detach/retained owners and parent-observed terminal; no repeat of accepted normal close, world replacement or stock/cohort geometry fixtures. Parallel S5.04: S5_04_TP_HELD_LEGACY_CARRIER_FIELD_JOIN_SLICE_2026_11_30.json joins the natural carrier body-center field authority/Ready proof, generation-matched target/easing, actual held legacy range and shader/RGB. Reuse matching retained evidence; execute only the missing join. The dig_tool event baseline/three active poses/duplicate/expiry/timer retirement is accepted in one sequence; no next animation-pose ladder. FP gameplay-arm lighting classification remains OPEN and current unlit color cannot close migration. Preserve all supplied-source C01-C06 qualifications, E11/C06/E12 residual and whole-runtime scope, historical pending, 2k profile, original raw native/performance/manifest FAILs and full original S0-S6 acceptance. Keep30/42; final S6 refresh once on the final frozen source."
+  },
+  "fast_exit_natural_carrier_progress_2026_11_30": {
+    "status": "W83_FAST_EXIT_AND_QUALIFIED_NATURAL_HELD_CARRIER_R2_ACCEPTED_FULL_PLAN_OPEN",
+    "master_baseline_commit": "b20edacde",
+    "checkpoint": {
+      "path": "docs/streaming/PARALLEL_FAST_EXIT_NATURAL_CARRIER_RELEASE_CHECKPOINT_2026_11_30.json",
+      "size_bytes": 6568,
+      "sha256": "479ccec0810db84619a172432ad82f82a7f63f5ad5179cc2ed4a97e2956d0b58"
+    },
+    "W83_busy_fast_exit": {
+      "certificate": {
+        "path": "docs/streaming/S4_02_E12_W83_FAST_GENERATION_EXIT_ACCEPTANCE_2026_11_30.json",
+        "size_bytes": 18406,
+        "sha256": "2bc30ff695b53dd16a107f1f3f24b13e1d09c6e16ac84a5fa55ee653b68841ce"
+      },
+      "source": "a7257cee9",
+      "PID": 23988,
+      "worker_thread": 7140,
+      "frames": 764,
+      "before_workers_active_queued": [
+        4,
+        1,
+        1
+      ],
+      "last_workers_active_queued": [
+        0,
+        1,
+        0
+      ],
+      "same_five_owners_retained": true,
+      "actual_parent_exit": 0,
+      "hang_killed": false,
+      "aggregate_smoke": "UNTESTED",
+      "source_memory_or_cpp_teardown_freed_claimed": false
+    },
+    "carrier_R1": {
+      "verdict": {
+        "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r1/reference-r1.json",
+        "size_bytes": 2636,
+        "sha256": "c6639cbe1317e0944fa4d15fceeca34856106ac69ce33620c362b8d2bd5c999f"
+      },
+      "diagnosis": {
+        "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/native-r1-first-raster-diagnosis.json",
+        "size_bytes": 7001,
+        "sha256": "d9b07d83a5a14640036898a0c25e054df22fa07af805a0a1a03d2abf3eac5eb0"
+      },
+      "partial_disposition": {
+        "path": "build/desktop-msvc/s5-tp-held-legacy-carrier/acceptance-proposal.json",
+        "size_bytes": 10075,
+        "sha256": "981632be714f2967c8721254771a213dab91b1ac51d6e83d49da9bc068f43782"
+      },
+      "RGB_exact_probes": 2,
+      "RGB_required_probes": 3,
+      "particular_occluder_proven": false,
+      "old_verdict_rewritten": false
+    },
+    "carrier_R2": {
+      "certificate": {
+        "path": "docs/streaming/S5_04_TP_HELD_LEGACY_CARRIER_FIELD_ACCEPTANCE_2026_11_30.json",
+        "size_bytes": 17905,
+        "sha256": "d5c279c346fdf7e03b4be393b6e1d823d5baa172261514c5d997bef91858fcc1"
+      },
+      "source": "e46c3d5c3",
+      "physical_ready_cell": [
+        0,
+        4,
+        0
+      ],
+      "sky_block": [
+        0,
+        11
+      ],
+      "field_incarnation_revision": [
+        84,
+        3
+      ],
+      "body_draws": 21,
+      "held_draws": 3,
+      "source_visible_candidates": 309,
+      "source_foreground_candidates": 44,
+      "required_and_exact_RGB_probes": 3,
+      "RGBA": [
+        52,
+        34,
+        17,
+        255
+      ],
+      "matched_depth_points": 4,
+      "maximum_depth_error": 6.166401977925062e-08,
+      "fixed_depth_tolerance": 1.5497207655812417e-05,
+      "same_frame_D24_bytes": 5760000,
+      "exact_seven_state_restore": true,
+      "helper_error_groups_clear": 6,
+      "source_only_selection_before_depth_and_RGB": true,
+      "body_control_queue_index": 6,
+      "R1_specific_occluder_retroactively_proven": false,
+      "normal_shutdown": "PASS",
+      "metrics_enabled": false
+    },
+    "verification": {
+      "Release_cpp_regressions_passed": 4,
+      "smoke_wrapper_units_passed": 39,
+      "owned_process_units_passed": 2,
+      "W83_checker_units_passed": 17,
+      "carrier_R1_checker_suite_passed": 25,
+      "carrier_R2_checker_suite_passed": 35,
+      "W83_actual_missing_receipt_control_passed": 1,
+      "R1_prefix_only_copy_controls_passed": 5,
+      "R2_full_copy_controls_passed": 12,
+      "native_application_exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "normal_shutdown_for_carrier": [
+        "PASS",
+        "PASS"
+      ],
+      "relocations_after_start": [
+        0,
+        0,
+        0
+      ],
+      "source_inputs_and_config_preserved": true,
+      "native_or_MSBuild_runs_overlapped": false,
+      "all_scene_runs_same_source": false,
+      "no_metrics_carrier_runs_replace_performance_matrix": false
+    },
+    "work_package_progress": {
+      "completed": 30,
+      "total": 42,
+      "new_packages_closed": 0,
+      "final_stage_reconciliation": "OPEN",
+      "full_S0_S6_complete": false
+    },
+    "next_S4_source_boundary": {
+      "path": "docs/streaming/S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json",
+      "size_bytes": 10662,
+      "sha256": "4c9c9e969363d5095227c443ecb78230c3bea7d6da7dfe11d6785eaa102ef41f"
+    },
+    "next_S5_required_consumer": {
+      "path": "docs/streaming/S5_04_LEGACY_PHYSICAL_CARGO_FIELD_SLICE_2026_11_30.json",
+      "size_bytes": 8025,
+      "sha256": "ae75f3a5cc96becaf22c8263f0e4ccfcf21fa8e13e37fc68b3ed91eccaec3a5b"
+    },
+    "preserved_open": [
+      "S4.02 and S5.04",
+      "W81 provider-internal bytes and E12 full runtime/process scope",
+      "Unsupplied/escaped C06/E11 owner domains",
+      "Natural worn/skinned RGB and other required consumers",
+      "FP gameplay arm lighting classification",
+      "Historical pending and2k profile",
+      "Original native/performance/manifest FAILs and UNTESTED rows; full S0-S6 and final stage reconciliation"
+    ],
+    "next_action": "S4.02 E12: W83 actual busy fast process exit is accepted in its one qualified profile. Use S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json as the exact W81 source boundary; existing engine scan buffers/lifetimes are already proved and no new directory or OS-object enumeration is justified. Provider-internal bytes and whole-runtime budgets remain OPEN. The existing S6.06 frontier comparison requires qualified same-host/cache baseline and preregistered original limits; final S6 refresh waits for final frozen source, without replacing prior FAIL/UNTESTED rows. Continue S5.04 with S5_04_LEGACY_PHYSICAL_CARGO_FIELD_SLICE_2026_11_30.json: legacy carried WorldItem branch discards admission and skips its own presentation-cell field/stamp, leaving default[1,0]; preserve modern carried and after-admission-only demand policy, reproduce/fix/verify one existing grabbed raw_meat profile. Ordinary inventory-held legacy carrier field/RGB is accepted on R2 with source-predicted foreground+same-frame D24; R1 RGB FAIL is retained without an asserted occluder cause. Keep natural worn/skinned RGB, FP arm lighting classification, other consumers, historical pending,2k profile, E11/C06/E12 residual and all original S0-S6 native/performance/backend/memory criteria OPEN. Preserve30/42."
   }
 }
