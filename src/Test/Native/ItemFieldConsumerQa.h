@@ -19,6 +19,12 @@ namespace cutum
 {
 struct ItemFieldConsumerQaProbe
 {
+  static void ConfigureCreatureWorldLighting(UCreatureDrawPass &pass, const UWorld &world)
+  {
+    pass.LightingActive = true;
+    pass.ApplyCreatureLightUniforms(world, true);
+  }
+
   static bool InitializeLocalItemRenderer(UCreatureDrawPass &pass, UShaderManager &shaders)
   {
     // UCreatureDrawPass has an implicit destructor. Do not call InitBuffers or

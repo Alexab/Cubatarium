@@ -9,6 +9,7 @@
 #include "Test/Native/ItemPresentationQa.h"
 #include "Test/LegacyLooseQueueFixture.h"
 #include "Test/LegacyCargoLightFixture.h"
+#include "Test/EffectBillboardFieldFixture.h"
 #include "World/Items/WorldItemSystem.h"
 #include <GLFW/glfw3.h>
 #include <array>
@@ -442,24 +443,29 @@ int main(int argc, char **argv)
   const std::string_view option = argc >= 4 ? argv[1] : "";
   const bool autoDig = option == "--fp-dig-tool-event-lifecycle-auto";
   const bool autoCargo = option == "--legacy-cargo-light-auto";
+  const bool autoEffect = option == "--effect-billboard-field-auto";
   const bool dig = argc == 5 && (option == "--fp-dig-tool-event-lifecycle" || autoDig);
   const bool cargo = argc == 4 && (option == "--legacy-cargo-light" || autoCargo);
-  if (argc != 3 && !dig && !cargo)
+  const bool effect = argc == 4 && (option == "--effect-billboard-field" || autoEffect);
+  const bool custom = dig || cargo || effect;
+  if (argc != 3 && !custom)
   {
     std::cerr << "usage: legacy_fp_item_field_driver_test <repository-root> <report.json>\n"
                  "       legacy_fp_item_field_driver_test --fp-dig-tool-event-lifecycle <repository-root> <fixture.json> <new report.json>\n"
                  "       legacy_fp_item_field_driver_test --fp-dig-tool-event-lifecycle-auto <repository-root> <fixture.json> <run-directory>\n"
                  "       legacy_fp_item_field_driver_test --legacy-cargo-light <repository-root> <new report.json>\n"
-                 "       legacy_fp_item_field_driver_test --legacy-cargo-light-auto <repository-root> <run-directory>\n";
+                 "       legacy_fp_item_field_driver_test --legacy-cargo-light-auto <repository-root> <run-directory>\n"
+                 "       legacy_fp_item_field_driver_test --effect-billboard-field <repository-root> <new report.json>\n"
+                 "       legacy_fp_item_field_driver_test --effect-billboard-field-auto <repository-root> <run-directory>\n";
     return 2;
   }
   fs::path report_path;
   try
   {
-    const auto output = fs::absolute(argv[dig ? 4 : cargo ? 3 : 2]);
-    report_path = autoDig || autoCargo ? CreateDigEventRun(output) : output;
+    const auto output = fs::absolute(argv[dig ? 4 : custom ? 3 : 2]);
+    report_path = autoDig || autoCargo || autoEffect ? CreateDigEventRun(output) : output;
     fs::create_directories(report_path.parent_path());
-    Check(!(dig || cargo) || !fs::exists(report_path), "event output already exists");
+    Check(!custom || !fs::exists(report_path), "event output already exists");
     if (dig)
       std::cout << "FP dig tool event receipt " << report_path << '\n';
   }
@@ -470,7 +476,7 @@ int main(int argc, char **argv)
   }
   CubatariumSetSuppressErrorDialogs(true);
   CubatariumInitLogging(argv[0], false);
-  Json report{{"schema", dig ? "fp-dig-tool-event-lifecycle-driver.v1" : cargo ? "s5.04.legacy-physical-cargo-light-driver.v1" : "s5.04.legacy-fp-item-field.v1"}, {"status", "FAIL"},
+  Json report{{"schema", dig ? "fp-dig-tool-event-lifecycle-driver.v1" : cargo ? "s5.04.legacy-physical-cargo-light-driver.v1" : effect ? "s5.04.effect-billboard-field-driver.v1" : "s5.04.legacy-fp-item-field.v1"}, {"status", "FAIL"},
               {"rows", Json::array()}};
   GLFWwindow *window = nullptr;
   try
@@ -492,6 +498,8 @@ int main(int argc, char **argv)
       cutum::fp_dig_tool_fixture::Run(fs::absolute(argv[2]), fs::absolute(argv[3]), report_path, report);
     else if (cargo)
       cutum::legacy_cargo_light_fixture::Run(fs::absolute(argv[2]), report_path, report);
+    else if (effect)
+      cutum::effect_billboard_field_fixture::Run(fs::absolute(argv[2]), report_path, report);
     else
       TestCases(fs::absolute(argv[1]), report_path, report);
     report["status"] = "PASS";
@@ -508,7 +516,7 @@ int main(int argc, char **argv)
   glfwTerminate();
   CubatariumShutdownLogging();
   bool written;
-  if (dig || cargo)
+  if (custom)
     written = cutum::WriteExclusiveFpDepthJson(report_path, report);
   else
   {
