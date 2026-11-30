@@ -8,6 +8,7 @@
 #include "Test/FpArmMaterialDriverFixture.h"
 #include "Test/FpHeldBlockMaterialDriverFixture.h"
 #include "Test/FpProceduralMaterialDriverFixture.h"
+#include "Test/SkinnedRatReadbackDriverFixture.h"
 #include "Test/Native/FpToolDepthReadback.h"
 #include "Test/Native/ItemPresentationQa.h"
 #include "Test/LegacyLooseQueueFixture.h"
@@ -453,7 +454,8 @@ int main(int argc, char **argv)
   const bool arm = argc == 4 && option == "--fp-arm-material";
   const bool block = argc == 4 && option == "--fp-held-block-material";
   const bool procedural = argc == 4 && option == "--fp-procedural-material";
-  const bool custom = dig || cargo || effect || arm || block || procedural;
+  const bool skinned = argc == 4 && option == "--skinned-rat-readback";
+  const bool custom = dig || cargo || effect || arm || block || procedural || skinned;
   if (argc != 3 && !custom)
   {
     std::cerr << "usage: legacy_fp_item_field_driver_test <repository-root> <report.json>\n"
@@ -465,7 +467,8 @@ int main(int argc, char **argv)
                  "       legacy_fp_item_field_driver_test --effect-billboard-field-auto <repository-root> <run-directory>\n"
                  "       legacy_fp_item_field_driver_test --fp-arm-material <repository-root> <new report.json>\n"
                  "       legacy_fp_item_field_driver_test --fp-held-block-material <repository-root> <new report.json>\n"
-                 "       legacy_fp_item_field_driver_test --fp-procedural-material <repository-root> <new report.json>\n";
+                 "       legacy_fp_item_field_driver_test --fp-procedural-material <repository-root> <new report.json>\n"
+                 "       legacy_fp_item_field_driver_test --skinned-rat-readback <repository-root> <new report.json>\n";
     return 2;
   }
   fs::path report_path;
@@ -485,7 +488,7 @@ int main(int argc, char **argv)
   }
   CubatariumSetSuppressErrorDialogs(true);
   CubatariumInitLogging(argv[0], false);
-  Json report{{"schema", dig ? "fp-dig-tool-event-lifecycle-driver.v1" : cargo ? "s5.04.legacy-physical-cargo-light-driver.v1" : effect ? "s5.04.effect-billboard-field-driver.v1" : arm ? "s5.04.fp-arm-material-driver.v1" : block ? "s5.04.fp-held-block-material-driver.v1" : procedural ? "s5.04.fp-procedural-material-driver.v1" : "s5.04.legacy-fp-item-field.v1"}, {"status", "FAIL"},
+  Json report{{"schema", dig ? "fp-dig-tool-event-lifecycle-driver.v1" : cargo ? "s5.04.legacy-physical-cargo-light-driver.v1" : effect ? "s5.04.effect-billboard-field-driver.v1" : arm ? "s5.04.fp-arm-material-driver.v1" : block ? "s5.04.fp-held-block-material-driver.v1" : procedural ? "s5.04.fp-procedural-material-driver.v1" : skinned ? "s5.04.skinned-rat-gpu-readback-driver.v1" : "s5.04.legacy-fp-item-field.v1"}, {"status", "FAIL"},
               {"rows", Json::array()}};
   GLFWwindow *window = nullptr;
   try
@@ -515,6 +518,8 @@ int main(int argc, char **argv)
       cutum::fp_held_block_fixture::Run(fs::absolute(argv[2]), report_path, report);
     else if (procedural)
       cutum::fp_procedural_material_fixture::Run(fs::absolute(argv[2]), report_path, report);
+    else if (skinned)
+      cutum::skinned_rat_readback_fixture::Run(fs::absolute(argv[2]), report);
     else
       TestCases(fs::absolute(argv[1]), report_path, report);
     report["status"] = "PASS";
