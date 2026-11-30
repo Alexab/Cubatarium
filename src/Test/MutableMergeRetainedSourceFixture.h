@@ -72,11 +72,11 @@ inline int Run(const char *reportPath)
     write(root/"overlay/texture_overrides.json",Json{{names[1],{{"stem",std::string(513,'j')},{"faces",Json::array({"top"})}}}}.dump());
     write(root/"yaml/texture_overrides.yaml",names[2]+":\n faces: [bottom]\n stem: "+std::string(1025,'y')+"\n");
     write(root/"short/blocks/one.json",block("retained_short",0,17,5.0f));
-    ResourcePackManifest full,overlay,yaml,small;full.Id=std::string(65,'p');full.Name=std::string(257,'m');full.License=std::string(129,'l');
+    ResourcePackManifest full,overlay,yaml,shortManifest;full.Id=std::string(65,'p');full.Name=std::string(257,'m');full.License=std::string(129,'l');
     full.Depends={std::string(129,'q'),"base"};full.Conflicts={std::string(65,'c')};full.MinGameVersion=std::string(33,'v');full.Root=root/"full";
     overlay.Id="replace";overlay.Root=root/"overlay";overlay.MergeMode=PackMergeMode::Override;overlay.EffectivePriority=1;
-    yaml.Id="yaml";yaml.Root=root/"yaml";yaml.EffectivePriority=2;small.Id="small";small.Root=root/"short";
-    const std::vector<ResourcePackManifest> packs{full,overlay,yaml},shortPacks{small};
+    yaml.Id="yaml";yaml.Root=root/"yaml";yaml.EffectivePriority=2;shortManifest.Id="small";shortManifest.Root=root/"short";
+    const std::vector<ResourcePackManifest> packs{full,overlay,yaml},shortPacks{shortManifest};
     const std::vector<std::string> primary{full.Id,std::string(513,'P')};const std::string worldgen(1025,'W');const std::vector<std::string> shortPrimary{"small"};const std::string shortWorldgen="small";
     // Warm codec/streams/logging outside the actual ordinary-new epoch.
     {auto warm=std::make_shared<UBlockMergeRegistry>();warm->Rebuild(packs,{},16);warm->Rebuild(shortPacks,{},16);}
