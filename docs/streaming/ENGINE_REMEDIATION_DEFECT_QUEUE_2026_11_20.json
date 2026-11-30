@@ -966,6 +966,18 @@
         "sha256": "90e27613560775712aadd8680d807e1085ae03846d6477333efea94b040fedfb"
       },
       "resolution": "Bind local catalog/configuration, predeclare safe FP geometry/projection, and query each actual linked material program through separate local shader managers. All three original FAIL reports retained. Final21 checks pass with unchanged field/RGB expectations and tolerance; no production shader/render changes."
+    },
+    {
+      "id": "diagnostic-takeoff-live-feet-readiness",
+      "stage": "S4.02/S6.02 native integration",
+      "status": "RESOLVED_SCOPED_LIVE_ADAPTER",
+      "observed": "Zero-idle startup reported OnGround before locomotion feet anchored. The live adapter could report walking_ready early and permit a diagnostic jump edge before the walking motor was ready. Both initial FAIL archives are retained; the exact consuming physics substep is not retained in the sampled trace.",
+      "resolution": "AppRunner samples HasAnchoredFeet before action and requires it with OnGround for walking_ready. No physics/controller/timer/replay change. Existing2 controller/replay tests and current26-capture native route pass.",
+      "certificate": {
+        "path": "S4_02_DIAGNOSTIC_TAKEOFF_NATIVE_2026_11_30.json",
+        "sha256": "dcb6ba4d958331e0eeae21b303990d2dcb912915d9ab570be9e85f3d4d3da826"
+      },
+      "next_action": "Continue the finite S4.02 and independent S5.04 slices. Preserve the extra-producer duplicate-FP diagnostic limitation and unchanged verifier; approved visual/performance and full original matrix remain OPEN."
     }
   ],
   "latest_parallel_integration": {
@@ -1087,7 +1099,7 @@
     }
   },
   "parallel_async_legacy_progress_2026_11_30": {
-    "scope": "SCOPED_GL_AND_NATIVE_LEGACY_RIGHT_PASS_FULL_PLAN_OPEN",
+    "scope": "SCOPED_ASYNC_BOTH_PASSES_LEGACY_RIGHT_AND_GPU_ROUTE_PASS_FULL_PLAN_OPEN",
     "async_both_cache_passes": {
       "path": "S4_02_Q03_Q05_PACKED_ASYNC_RANGE_PASS_C_2026_11_30.json",
       "sha256": "5a69f6c149b1efe1a943c17c2b4516b45cbee4bca5a8131394cfe6bf02dcfcb3"
@@ -1101,10 +1113,23 @@
       "total": 42,
       "full_S0_S6_complete": false
     },
-    "next_action": "Continue existing S4.02 Q03_Q05 alternate Finish slices: opt-in histogram allocation refusal with exact binding/ticket recovery, then mutable PBO/unmap/direct-read/final-fence terminal ownership. Ordinary asynchronous ranges are accepted on both actual cache passes. Preserve remaining packed/baked/GLES, worker/shared/C06/E12 composition and full original matrix. Independent S5.04 actual native legacy FP observer/normal RGB and modern Full GPU route are in verification; do not infer full consumer/package acceptance from standalone GL.",
+    "next_action": "Continue existing S4.02 Q03_Q05 alternate Finish slices: opt-in histogram allocation refusal and exact binding/ticket recovery, then mutable PBO/unmap/direct-read/final-fence ownership. Both actual ordinary asynchronous cache passes are scoped accepted. In parallel execute preregistered S5.04 legacy loose-item own-cell field slice; native right-hand legacy FP in two rooms is accepted only within its pinned source/binary and RGB scope. Final current Full GPU plane completes19 chunks/26 inspections with0 relocations and sampled field/depth PASS; aggregate remains UNTESTED for approved visual/performance references. Preserve packed/baked/GLES/shared/C06/E12 and the full original S0-S6 matrices. Final S6 controls refresh once on frozen final sources.",
     "legacy_fp_actual_native": {
       "path": "S5_04_LEGACY_FP_FIELD_NATIVE_ACCEPTANCE_2026_11_30.json",
       "sha256": "3b47d7f8cad73c1791c1e29bbb7c6a7d40fdea22f46b18ca6209498b459c5e14"
+    },
+    "release_integration_checkpoint": {
+      "path": "PARALLEL_ASYNC_LEGACY_RELEASE_CHECKPOINT_2026_11_30.json",
+      "sha256": "01cd5f41a1cfb1093087e3938ab9e311145d05499851648030bd8f78156232f1"
+    },
+    "diagnostic_takeoff_native": {
+      "path": "S4_02_DIAGNOSTIC_TAKEOFF_NATIVE_2026_11_30.json",
+      "sha256": "dcb6ba4d958331e0eeae21b303990d2dcb912915d9ab570be9e85f3d4d3da826"
+    },
+    "next_legacy_loose_slice": {
+      "path": "S5_04_LEGACY_LOOSE_FIELD_SLICE_2026_11_30.json",
+      "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
-  }
+  },
+  "next_action": "Continue existing S4.02 Q03_Q05 alternate Finish slices: opt-in histogram allocation refusal and exact binding/ticket recovery, then mutable PBO/unmap/direct-read/final-fence ownership. Both actual ordinary asynchronous cache passes are scoped accepted. In parallel execute preregistered S5.04 legacy loose-item own-cell field slice; native right-hand legacy FP in two rooms is accepted only within its pinned source/binary and RGB scope. Final current Full GPU plane completes19 chunks/26 inspections with0 relocations and sampled field/depth PASS; aggregate remains UNTESTED for approved visual/performance references. Preserve packed/baked/GLES/shared/C06/E12 and the full original S0-S6 matrices. Final S6 controls refresh once on frozen final sources."
 }
