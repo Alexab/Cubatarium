@@ -4,6 +4,7 @@
 #include "Blocks/BlockDefinition.h"
 #include <atomic>
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <memory>
@@ -28,6 +29,7 @@ struct BlockDefinitionCatalog
       ById.swap(next.ById);
       NameToId.swap(next.NameToId);
       GeometryLineage = next.GeometryLineage;
+      PublicationSourceUpper = 0;
     }
     return *this;
   }
@@ -36,6 +38,13 @@ struct BlockDefinitionCatalog
   std::unordered_map<std::string, BlockId> NameToId;
 
   uint64_t GeometryRevision() const noexcept { return GeometryLineage; }
+
+  /// Qualified preallocation upper for this immutable publication. Zero means
+  /// the producing path has no source declaration. Detached copies start at zero.
+  std::size_t RetainedPublicationSourceUpper() const noexcept
+  {
+    return PublicationSourceUpper;
+  }
 
 private:
   friend class UBlockDefinitionStorage;
@@ -52,6 +61,7 @@ private:
     return previous + 1;
   }
   uint64_t GeometryLineage{NextGeometryRevision()};
+  std::size_t PublicationSourceUpper{};
 };
 
 inline uint64_t GeometryCatalogRevision(
@@ -131,6 +141,10 @@ public:
   static void ReleaseThreadReads() noexcept;
 
 private:
+  friend class UBlockMergeRegistry;
+  void PublishReplacement(std::unordered_map<BlockId, BlockDefinition> &&byId,
+                          std::unordered_map<std::string, BlockId> &&nameToId,
+                          std::size_t sourceUpper);
   struct ReadCaches {
     std::shared_ptr<const BlockDefinitionCatalog> byId,byName,fast;
     const UBlockDefinitionStorage *owner{nullptr};uint64_t revision{0};

@@ -1,6 +1,7 @@
 #pragma once
 #include "Test/OrdinaryNewObservation.h"
 #include "Blocks/BlockDefinitionStorage.h"
+#include "Core/Memory/StlSourceStorage.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
 #include "WorldGen/Core/MergePublicationEnvelope.h"
 #include <nlohmann/json.hpp>
@@ -69,6 +70,106 @@ inline Json Definitions(const cutum::BlockDefinitionCatalog &catalog)
   Json result=Json::object();for(const auto &row:catalog.ById){const auto &d=row.second;result[d.Name]={{"id",row.first},{"definition_id",d.Id},{"display",d.DisplayName},{"hardness",d.Hardness},{"types",d.Types},{"dig",d.DigGroups}};}
   return result;
 }
+inline bool DefinitionSourceLifecycle(const cutum::UBlockMergeRegistry &larger,
+                                      const cutum::UBlockMergeRegistry &smaller,
+                                      Json &report)
+{
+  using namespace cutum;
+  constexpr auto firstId=static_cast<BlockId>(kPackBlockIdMin+300);
+  const auto large=BoundDefinitionPublication(InspectDefinitionPublication(larger));
+  const auto small=BoundDefinitionPublication(InspectDefinitionPublication(smaller));
+  if(!large.supported || !small.supported || large.overflow || small.overflow ||
+     large.requested_heap_upper<=small.requested_heap_upper ||
+     large.requested_heap_upper>SIZE_MAX-small.requested_heap_upper)
+    return false;
+
+  // Use the actual thread-local reader to retain the larger publication.
+  UBlockDefinitionStorage::ReleaseThreadReads();
+  std::optional<UBlockDefinitionStorage> out(std::in_place);
+  {observation::Scope scope;larger.PopulateBlockDefinitionStorage(*out);}
+  const auto oldLive=observation::State.live;
+  const auto oldPeak=observation::State.peak;
+  const auto oldBlocks=observation::State.blocks;
+  auto old=out->GetCatalogSnapshot();
+  const auto *oldRow=out->GetById(firstId);
+  const auto oldTag=old->RetainedPublicationSourceUpper();
+  std::weak_ptr<const BlockDefinitionCatalog> retired=old;
+
+  // Keep the successful allocation epoch while refusing the first new request.
+  observation::State.fail_after=observation::State.attempts;
+  bool refused=false;
+  observation::State.active=true;
+  try{smaller.PopulateBlockDefinitionStorage(*out);}catch(const std::bad_alloc &){refused=true;}
+  observation::State.active=false;
+  const bool refusalPreserved=refused && observation::State.refusals==1 &&
+      observation::State.live==oldLive && out->GetCatalogSnapshot()==old &&
+      old->RetainedPublicationSourceUpper()==oldTag &&
+      UBlockDefinitionStorage::GetThreadReadSnapshots()[0]==old;
+
+  observation::State.fail_after=SIZE_MAX;
+  observation::State.peak=oldLive;
+  observation::State.active=true;
+  smaller.PopulateBlockDefinitionStorage(*out);
+  observation::State.active=false;
+  const auto combinedPeak=observation::State.peak;
+  const auto pairedLive=observation::State.live;
+  const auto pairedBlocks=observation::State.blocks;
+  const auto current=out->GetCatalogSnapshot();
+  const auto currentTag=current->RetainedPublicationSourceUpper();
+  const auto stagingUpper=large.requested_heap_upper+small.requested_heap_upper;
+  const auto retainedMax=std::max(oldTag,currentTag);
+  const bool paired=oldTag==large.requested_heap_upper && currentTag==small.requested_heap_upper &&
+      current!=old && oldRow && oldRow->DisplayName.size()==8193 && current->ById.size()==17 &&
+      oldPeak<=oldTag && oldLive<=oldTag && pairedLive>oldLive && combinedPeak<=stagingUpper;
+  const auto currentLive=pairedLive>=oldLive?pairedLive-oldLive:0;
+  old.reset();
+  {
+    const auto held=UBlockDefinitionStorage::GetThreadReadSnapshots()[0];
+    // Omitting the TLS-only old catalog would understate the supplied maximum.
+    const bool oldRead=held && !held.owner_before(retired) && !retired.owner_before(held);
+    report["current_only_omits_larger_owner"]=oldRead && !retired.expired() &&
+        held->RetainedPublicationSourceUpper()==retainedMax && retainedMax>currentTag &&
+        observation::State.live==pairedLive;
+  }
+  UBlockDefinitionStorage::ReleaseThreadReads();
+  const auto weakOnlyBytes=observation::State.live>=currentLive?
+      observation::State.live-currentLive:0;
+  const auto currentBlocks=pairedBlocks>=oldBlocks?pairedBlocks-oldBlocks:0;
+  const auto weakOnlyBlocks=observation::State.blocks>=currentBlocks?
+      observation::State.blocks-currentBlocks:0;
+  const bool weakOnly=retired.expired() && weakOnlyBytes==large.shared_blocks_bytes && weakOnlyBlocks==1;
+  retired.reset();
+  const bool oldRetired=observation::State.live==currentLive && observation::State.blocks==currentBlocks &&
+      current->RetainedPublicationSourceUpper()==currentTag && currentLive<=currentTag;
+
+  // Mutable copies carry no evidence about a constructor that they did not use.
+  BlockDefinitionCatalog detached(*current),assigned;
+  assigned=*current;
+  const bool copiesUnqualified=detached.RetainedPublicationSourceUpper()==0 &&
+      assigned.RetainedPublicationSourceUpper()==0;
+  out.reset();
+  report["prior_tag"]=oldTag;
+  report["current_tag"]=currentTag;
+  report["live_with_both"]=pairedLive;
+  report["retained_max_with_both"]=retainedMax;
+  report["retained_max_after_old_payload_release"]=currentTag;
+  report["prior_requested_live"]=oldLive;
+  report["current_requested_live"]=currentLive;
+  report["prior_requested_blocks"]=oldBlocks;
+  report["current_requested_blocks"]=currentBlocks;
+  report["blocks_with_both"]=pairedBlocks;
+  report["weak_only_blocks"]=weakOnlyBlocks;
+  report["weak_only_coallocation_bytes"]=weakOnlyBytes;
+  report["staging_peak"]=combinedPeak;
+  report["new_version_staging_upper"]=small.requested_heap_upper;
+  report["staging_upper"]=stagingUpper;
+  report["refusal_preserved_catalog_and_tls"]=refusalPreserved;
+  report["detached_copies_unqualified"]=copiesUnqualified;
+  // The current local snapshot still owns the current allocation on return.
+  return paired && refusalPreserved && report["current_only_omits_larger_owner"].get<bool>() &&
+      weakOnly && oldRetired && copiesUnqualified && observation::State.live==currentLive;
+}
+
 inline int Accepted(const char *path)
 {
   using namespace cutum;namespace fs=std::filesystem;
@@ -121,6 +222,7 @@ inline int Accepted(const char *path)
   overlap.reset();if(!combined || observation::State.live || observation::State.blocks)++failures;
   report["texture_prior_current"]={{"pass",combined},{"entry_observed",entryObserved},{"entry_upper",entry},{"peak",peak},{"upper",entry+bound.requested_heap_upper}};
   // Definition construction publishes exactly once after all fallible copies.
+  std::unique_ptr<UBlockMergeRegistry> smallerDefinitions,largerDefinitions;
   for(size_t rows:{size_t{0},size_t{17},size_t{65}}){
     auto inputs=Packs(root/("definitions_"+std::to_string(rows)));Json wanted=Json::object();
     const auto blockDir=inputs[0].Root/"blocks";fs::create_directories(blockDir);
@@ -130,17 +232,46 @@ inline int Accepted(const char *path)
       {std::ofstream file(blockDir/(name+".json"));file<<data.dump();}
       wanted[name]={{"id",id},{"definition_id",id},{"display",data["displayName"]},{"hardness",float(i+1)},{"types",data["types"]},{"dig",data["dig"]["groups"]}};
     }
-    UBlockMergeRegistry definitions;definitions.Rebuild(inputs,nullptr,16);const auto domain=InspectDefinitionPublication(definitions);const auto b=BoundDefinitionPublication(domain);
+    auto source=std::make_unique<UBlockMergeRegistry>();
+    auto &definitions=*source;
+    definitions.Rebuild(inputs,nullptr,16);
+    DefinitionPublicationInput domain;
+    bool sourceInspectionRefused=false;
+    {observation::Scope scope(0);
+      try{domain=InspectDefinitionPublication(definitions);}catch(const std::bad_alloc &){sourceInspectionRefused=true;}}
+    const bool sourceHasNoRequests=!sourceInspectionRefused && observation::State.attempts==0;
+    const auto b=BoundDefinitionPublication(domain);
     const auto prepare=[](){auto out=std::make_unique<UBlockDefinitionStorage>();BlockDefinition old;old.Id=91;old.Name="prior_definition";old.DisplayName=std::string(8193,'o');out->ReplaceAll({{old.Id,old}},{{old.Name,old.Id}});return out;};
     auto out=prepare();auto prior=out->GetCatalogSnapshot();
     {observation::Scope scope;definitions.PopulateBlockDefinitionStorage(*out);}const auto normal=observation::State;
-    const bool ok=Definitions(*out->GetCatalogSnapshot())==wanted && prior->ById.at(91).Name=="prior_definition" && b.supported && !b.overflow && normal.peak<=b.requested_heap_upper;
+    const auto currentTag=out->GetCatalogSnapshot()->RetainedPublicationSourceUpper();
+    const bool layout=StlSourceStorage::SupportedProfile() && sizeof(void*)==8 &&
+        sizeof(BlockDefinitionCatalog)==144 && sizeof(DefinitionPublicationInput)==32 &&
+        b.shared_blocks_bytes==160;
+    const bool payloadMatchesSource=Definitions(*out->GetCatalogSnapshot())==wanted &&
+        prior->ById.at(91).Name=="prior_definition";
+    const bool sourceTagQualified=currentTag==b.requested_heap_upper;
+    const bool ok=payloadMatchesSource &&
+        sourceHasNoRequests && layout && b.supported && !b.overflow && normal.peak<=b.requested_heap_upper &&
+        domain.rows==rows && domain.reserve_rows==rows && sourceTagQualified &&
+        prior->RetainedPublicationSourceUpper()==0;
     out.reset();prior.reset();if(!ok || observation::State.live || observation::State.blocks)++failures;
-    report["definition_cases"].push_back({{"rows",rows},{"pass",ok},{"peak",normal.peak},{"upper",b.requested_heap_upper},{"attempts",normal.attempts}});
+    report["definition_cases"].push_back({{"rows",rows},{"reserve_rows",domain.reserve_rows},
+        {"copied_heap_upper",domain.copied_heap_upper},{"source_supported",domain.supported},{"source_overflow",domain.overflow},
+        {"pass",ok},{"peak",normal.peak},{"retained_live",normal.live},{"retained_blocks",normal.blocks},{"upper",b.requested_heap_upper},
+        {"attempts",normal.attempts},{"retained_source_upper",currentTag},{"source_inspection_zero_requests",sourceHasNoRequests},
+        {"layout_qualified",layout},{"payload_matches_source",payloadMatchesSource},
+        {"source_tag_qualified",sourceTagQualified},{"input_inline_bytes",sizeof(DefinitionPublicationInput)},
+        {"source_inspector_inline_bytes",sizeof(DefinitionPublicationInspector)},
+        {"catalog_inline_bytes",sizeof(BlockDefinitionCatalog)},{"source_coallocation_bytes",b.shared_blocks_bytes}});
     if(ok)for(size_t i=0;i<normal.attempts;++i){out=prepare();prior=out->GetCatalogSnapshot();bool refused=false;
       {observation::Scope scope(i);try{definitions.PopulateBlockDefinitionStorage(*out);}catch(const std::bad_alloc &){refused=true;}}
-      if(!refused || out->GetCatalogSnapshot()!=prior || observation::State.live || observation::State.blocks || observation::State.peak>b.requested_heap_upper)++failures;
-      {observation::Scope scope;definitions.PopulateBlockDefinitionStorage(*out);}if(Definitions(*out->GetCatalogSnapshot())!=wanted || prior->ById.at(91).Name!="prior_definition")++failures;
+      if(!refused || out->GetCatalogSnapshot()!=prior || prior->RetainedPublicationSourceUpper()!=0 ||
+         observation::State.live || observation::State.blocks || observation::State.peak>b.requested_heap_upper)++failures;
+      {observation::Scope scope;definitions.PopulateBlockDefinitionStorage(*out);}
+      if(Definitions(*out->GetCatalogSnapshot())!=wanted || prior->ById.at(91).Name!="prior_definition" ||
+         out->GetCatalogSnapshot()->RetainedPublicationSourceUpper()!=currentTag ||
+         observation::State.attempts!=normal.attempts)++failures;
       out.reset();prior.reset();if(observation::State.live || observation::State.blocks)++failures;++definitionPrefixes;
     }
     if(rows==65){
@@ -155,7 +286,49 @@ inline int Accepted(const char *path)
       out.reset();prior.reset();if(!paired || observation::State.live || observation::State.blocks)++failures;
       report["definition_prior_current"]={{"pass",paired},{"entry_observed",entryObserved},{"entry_upper",entryUpper},{"peak",combinedPeak},{"upper",entryUpper+b.requested_heap_upper}};
     }
+    if(rows==17)smallerDefinitions=std::move(source);
+    if(rows==65)largerDefinitions=std::move(source);
   }
+  Json lifecycle=Json::object();
+  const bool heldSourcePass=DefinitionSourceLifecycle(*largerDefinitions,*smallerDefinitions,lifecycle) &&
+      observation::State.live==0 && observation::State.blocks==0;
+  lifecycle["all_request_owners_released"]=observation::State.live==0 && observation::State.blocks==0;
+  lifecycle["pass"]=heldSourcePass;
+  report["definition_source_lifecycle"]=std::move(lifecycle);
+  if(!heldSourcePass)++failures;
+
+  // A removed definition can leave a bound name until the next normalization.
+  auto &reserveSource=*smallerDefinitions;
+  constexpr const char *orphanName="definition_0";
+  const auto orphanId=reserveSource.LookupBlockName(orphanName);
+  reserveSource.UnregisterRuntimeBlock(orphanName);
+  const auto reserveInput=InspectDefinitionPublication(reserveSource);
+  auto noReserve=reserveInput;
+  noReserve.reserve_rows=0;
+  const auto reserveBound=BoundDefinitionPublication(reserveInput);
+  const auto noReserveBound=BoundDefinitionPublication(noReserve);
+  bool orphanOutput=false;
+  {
+    UBlockDefinitionStorage reserveOutput;
+    {observation::Scope scope;reserveSource.PopulateBlockDefinitionStorage(reserveOutput);}
+    const auto published=reserveOutput.GetCatalogSnapshot();
+    const auto boundName=published->NameToId.find(orphanName);
+    orphanOutput=orphanId!=BLOCK_AIR && published->ById.size()==16 &&
+        published->ById.find(orphanId)==published->ById.end() && published->NameToId.size()==17 &&
+        boundName!=published->NameToId.end() && boundName->second==orphanId &&
+        published->RetainedPublicationSourceUpper()==reserveBound.requested_heap_upper &&
+        observation::State.peak<=reserveBound.requested_heap_upper;
+  }
+  const bool reservePass=orphanOutput && reserveInput.rows==16 && reserveInput.reserve_rows==17 &&
+      reserveBound.supported && !reserveBound.overflow &&
+      reserveBound.requested_heap_upper>noReserveBound.requested_heap_upper &&
+      !observation::State.live && !observation::State.blocks;
+  report["definition_reserve_coverage"]={{"pass",reservePass},{"rows",reserveInput.rows},
+      {"reserve_rows",reserveInput.reserve_rows},{"copied_heap_upper",reserveInput.copied_heap_upper},
+      {"source_supported",reserveInput.supported},{"source_overflow",reserveInput.overflow},
+      {"actual_orphan_publication",orphanOutput},{"upper",reserveBound.requested_heap_upper},
+      {"without_reserve_upper",noReserveBound.requested_heap_upper}};
+  if(!reservePass)++failures;
   // A real OS directory error preserves the target too;localized source bound.
   const auto errorRoot=root/"bad_directory";fs::create_directories(errorRoot/"textures");{std::ofstream file(errorRoot/"textures/blocks");file<<"regular file";}
   ResourcePackManifest bad;bad.Id="bad";bad.Root=errorRoot;UBlockMergeRegistry errorMerge;errorMerge.Rebuild({bad},nullptr,16);

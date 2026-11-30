@@ -2,10 +2,12 @@
 #include "Core/StallTimer.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
 #include "Core/Memory/GenerationString.h"
+#include "Core/Memory/StlSourceStorage.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Render/Textures/TextureBase.h"
 #include "ResourcePacks/BlockNameUtil.h"
 #include "ResourcePacks/CatalogFingerprint.h"
+#include "WorldGen/Core/MergePublicationEnvelope.h"
 #include <algorithm>
 #include <filesystem>
 #include <iostream>
@@ -700,10 +702,31 @@ void UBlockMergeRegistry::UnregisterRuntimeBlock(const std::string &name)
   RuntimeOverlayDirty = true;
 }
 
+DefinitionPublicationInput UBlockMergeRegistry::InspectDefinitionPublicationLocked() const
+{
+  // These inspector visits count source fields without adding heap owners.
+  DefinitionPublicationInspector inspector;
+  inspector.Map(NameToId);
+  for (const auto &entry : BlocksByName)
+    inspector.Definition(entry.second.Definition);
+  for (const auto &entry : RuntimeOverlay)
+    inspector.Definition(entry.first);
+  return inspector.Finish();
+}
+
 void UBlockMergeRegistry::PopulateBlockDefinitionStorage(
     UBlockDefinitionStorage &out) const
 {
   std::shared_lock lock(CatalogMutex);
+  std::size_t sourceUpper = 0;
+  if constexpr (StlSourceStorage::SupportedProfile())
+  {
+    // The same lock protects this source inspection and the subsequent copies.
+    const auto envelope = BoundDefinitionPublication(InspectDefinitionPublicationLocked());
+    if (envelope.supported && !envelope.overflow)
+      sourceUpper = envelope.requested_heap_upper;
+  }
+
   std::unordered_map<BlockId, BlockDefinition> byId;
   byId.reserve(NameToId.size());
   for (const auto &pair : BlocksByName)
@@ -715,7 +738,9 @@ void UBlockMergeRegistry::PopulateBlockDefinitionStorage(
     const auto entry=byId.insert_or_assign(id,pair.second.Definition).first;
     entry->second.Id = id;
   }
-  out.ReplaceAll(std::move(byId), NameToId);
+  // Keep the existing move/copy construction of the two publication arguments.
+  out.PublishReplacement(decltype(byId)(std::move(byId)),
+                         decltype(NameToId)(NameToId), sourceUpper);
 }
 
 void UBlockMergeRegistry::PopulateTextureBaseStorage(

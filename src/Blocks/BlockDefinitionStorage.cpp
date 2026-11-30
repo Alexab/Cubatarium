@@ -195,9 +195,18 @@ void UBlockDefinitionStorage::ReplaceAll(
     std::unordered_map<BlockId, BlockDefinition> newById,
     std::unordered_map<std::string, BlockId> newNameToId)
 {
+  PublishReplacement(std::move(newById), std::move(newNameToId), 0);
+}
+
+void UBlockDefinitionStorage::PublishReplacement(
+    std::unordered_map<BlockId, BlockDefinition> &&newById,
+    std::unordered_map<std::string, BlockId> &&newNameToId,
+    std::size_t sourceUpper)
+{
   auto catalog = std::make_shared<BlockDefinitionCatalog>();
   catalog->ById = std::move(newById);
   catalog->NameToId = std::move(newNameToId);
+  catalog->PublicationSourceUpper = sourceUpper;
   Publish(std::shared_ptr<const BlockDefinitionCatalog>(std::move(catalog)));
 }
 

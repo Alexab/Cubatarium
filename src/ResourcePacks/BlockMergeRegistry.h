@@ -20,6 +20,7 @@ namespace cutum
 class UBlockDefinitionStorage;
 class UTextureBaseStorage;
 struct BlockEmissionPublication;
+struct DefinitionPublicationInput;
 
 struct MergedCubeDesc
 {
@@ -133,6 +134,8 @@ public:
   }
 
 private:
+  friend DefinitionPublicationInput InspectDefinitionPublication(const UBlockMergeRegistry &merge);
+  DefinitionPublicationInput InspectDefinitionPublicationLocked() const;
   friend struct RuntimeNameStorageProbe;
   static std::string &CallingThreadMutableTypeName() noexcept {thread_local std::string name;return name;}
   struct PendingBlock

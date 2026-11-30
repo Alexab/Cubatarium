@@ -8,6 +8,7 @@ struct DefinitionPublicationInput
 {
   size_t rows{},copied_heap_upper{};
   bool supported{},overflow{};
+  size_t reserve_rows{};
 };
 struct DefinitionPublicationInspector:detail::CatalogStorageInspector
 {
@@ -22,17 +23,23 @@ struct DefinitionPublicationInspector:detail::CatalogStorageInspector
   }
   template<class T>void Map(const T &value){
     if constexpr(std::is_same_v<T,std::unordered_map<std::string,BlockId>>){
+      Input.reserve_rows=value.size();
       detail::CatalogStorageInspector::Map(value);for(const auto &row:value)detail::CatalogStorageInspector::Text(row.first);
     }
+  }
+  DefinitionPublicationInput Finish() const {
+    auto input=Input;
+    input.supported=Result.unordered_model_supported;
+    input.copied_heap_upper=detail::MergeCensusUpper(Result,input.overflow);
+    return input;
   }
 };
 // Selected definition payload and name-map capacities only. Pending runtime
 // definitions may be included conservatively;manifest/texture owners are not.
 inline DefinitionPublicationInput InspectDefinitionPublication(const UBlockMergeRegistry &merge)
 {
-  DefinitionPublicationInspector out;merge.InspectStorage(out);
-  out.Input.supported=out.Result.unordered_model_supported;
-  out.Input.copied_heap_upper=detail::MergeCensusUpper(out.Result,out.Input.overflow);return out.Input;
+  std::shared_lock lock(merge.CatalogMutex);
+  return merge.InspectDefinitionPublicationLocked();
 }
 inline CatalogCandidateEnvelope BoundDefinitionPublication(const DefinitionPublicationInput &input)
 {
@@ -46,8 +53,10 @@ inline CatalogCandidateEnvelope BoundDefinitionPublication(const DefinitionPubli
 #endif
   // ById reserve/nodes and NameToId copy/parameter map moves/default catalog
   // sentinels,plus definition deep copies/old-new string/vector bucket growth.
+  // A name entry can still size the ById reserve when no definition is copied.
+  const auto rows=std::max(input.rows,input.reserve_rows);
   out.requested_heap_upper=add(add(add(16384,out.shared_blocks_bytes),mul(input.copied_heap_upper,8)),
-      mul(mul(input.rows,4),add(node,16*2*sizeof(void*)+256)));
+      mul(mul(rows,4),add(node,16*2*sizeof(void*)+256)));
   return out;
 }
 struct TexturePublicationDomain
