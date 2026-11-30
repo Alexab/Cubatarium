@@ -2093,3 +2093,12 @@ Accepted only the named pre-move stock coexistence boundary, the qualified stabl
 Next S4.02: `S4_02_C06_RQ02_RUNNING_MESH_CATALOG_JOIN_SLICE_2026_11_30.json`, one CPU A-held/B-active shared catalog census and cancellation retirement. Parallel S5.04: `S5_04_FP_DIG_TOOL_EVENT_LIFECYCLE_SLICE_2026_11_30.json`, one complete authored event lifecycle including expiry in the same sequence. No repeated worker-count or room ladder.
 
 Progress remains30/42; S4.02, S5.04, E11/C06/E12, all original stage/backend/native/performance/visual/memory acceptance and final S6 reconciliation stay OPEN.
+
+
+## 2026-11-30: running catalog and complete dig event checkpoint
+
+Accepted one actual RQ02 running A/current B catalog source union and one complete authored dig_tool event. See `PARALLEL_RUNNING_CATALOG_DIG_EVENT_RELEASE_CHECKPOINT_2026_11_30.json`. Six targeted Release CTests, explicit new GL and old argc3 FP regressions,18 catalog and25 event offline tests,54 actual-copy negatives and exact pristine restoration passed. Canonical source a14bb8704, source tree and retained EXE are pinned. Named catalog payload5432/5456/10888 is separate from conditional source upper5730/5818/11548; weak expiry does not prove coallocation release.
+
+Next S4.02 follows existing E12 order: `S4_02_E12_W83_FAST_GENERATION_EXIT_SLICE_2026_11_30.json`, one same-process live generation/cancellation/owner retention/fast terminal join. Parallel S5.04: `S5_04_TP_HELD_LEGACY_CARRIER_FIELD_JOIN_SLICE_2026_11_30.json`, actual natural carrier authority to held legacy shader/RGB. FP arm lighting classification remains OPEN; current unlit raster is observation only. No further stock/cohort or animation-pose ladder.
+
+Progress remains30/42. All prior source qualifications, stage reconciliations, E11/C06/E12, whole-runtime and original native/performance/visual/backend/memory S0-S6 requirements and prior FAIL history remain OPEN/preserved. No fresh full application scene was run by this checkpoint.

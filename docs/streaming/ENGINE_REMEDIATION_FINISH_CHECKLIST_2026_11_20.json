@@ -1661,7 +1661,7 @@
     }
   ],
   "progress_checkpoint": "S4.06 COMPLETE after scoped Release CPU and native save/relocation acceptance.30/42 work packages complete. S4.02 remains current; S5.04..07/S6 and all final stage/matrix gates remain OPEN.",
-  "next_action": "S4.02: execute the one existing CPU Release RQ02 running-mesh A-held/B-active catalog census in S4_02_C06_RQ02_RUNNING_MESH_CATALOG_JOIN_SLICE_2026_11_30.json. Count each actual typed shared catalog once, reject omission/alias/version drift, and prove cancellation/weak expiry; do not repeat stock/cohort/GL geometry counts. Parallel S5.04: one deterministic dig_tool event lifecycle in S5_04_FP_DIG_TOOL_EVENT_LIFECYCLE_SLICE_2026_11_30.json: baseline, three active poses, duplicate event suppression, first post-expiry fallback and timer retirement together, with independent authored source transforms. Keep arm shading, other poses/consumers, fresh full application observer validation, E11/C06/E12, historical pending, 2k profile and all original raw native/performance/manifest FAILs and full S0-S6 matrices OPEN. Preserve30/42 and refresh final S6 controls once on the final frozen source.",
+  "next_action": "S4.02: follow the existing LIMIT.Q09 E12 order from W83 with S4_02_E12_W83_FAST_GENERATION_EXIT_SLICE_2026_11_30.json: one isolated Release Full-world fast-exit invocation joins live generation, queued cancellation, actual busy detach/retained owners and parent-observed terminal; no repeat of accepted normal close, world replacement or stock/cohort geometry fixtures. Parallel S5.04: S5_04_TP_HELD_LEGACY_CARRIER_FIELD_JOIN_SLICE_2026_11_30.json joins the natural carrier body-center field authority/Ready proof, generation-matched target/easing, actual held legacy range and shader/RGB. Reuse matching retained evidence; execute only the missing join. The dig_tool event baseline/three active poses/duplicate/expiry/timer retirement is accepted in one sequence; no next animation-pose ladder. FP gameplay-arm lighting classification remains OPEN and current unlit color cannot close migration. Preserve all supplied-source C01-C06 qualifications, E11/C06/E12 residual and whole-runtime scope, historical pending, 2k profile, original raw native/performance/manifest FAILs and full original S0-S6 acceptance. Keep30/42; final S6 refresh once on the final frozen source.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -2404,5 +2404,96 @@
       "Original native/performance/manifest FAILs and full native/visual/memory/backend S0-S6 criteria"
     ],
     "next_action": "S4.02: execute the one existing CPU Release RQ02 running-mesh A-held/B-active catalog census in S4_02_C06_RQ02_RUNNING_MESH_CATALOG_JOIN_SLICE_2026_11_30.json. Count each actual typed shared catalog once, reject omission/alias/version drift, and prove cancellation/weak expiry; do not repeat stock/cohort/GL geometry counts. Parallel S5.04: one deterministic dig_tool event lifecycle in S5_04_FP_DIG_TOOL_EVENT_LIFECYCLE_SLICE_2026_11_30.json: baseline, three active poses, duplicate event suppression, first post-expiry fallback and timer retirement together, with independent authored source transforms. Keep arm shading, other poses/consumers, fresh full application observer validation, E11/C06/E12, historical pending, 2k profile and all original raw native/performance/manifest FAILs and full S0-S6 matrices OPEN. Preserve30/42 and refresh final S6 controls once on the final frozen source."
+  },
+  "running_catalog_dig_event_progress_2026_11_30": {
+    "status": "RUNNING_CATALOG_A_CURRENT_B_AND_COMPLETE_DIG_EVENT_SCOPES_ACCEPTED_FULL_PLAN_OPEN",
+    "master_baseline_commit": "4169aef5a",
+    "checkpoint": {
+      "path": "docs/streaming/PARALLEL_RUNNING_CATALOG_DIG_EVENT_RELEASE_CHECKPOINT_2026_11_30.json",
+      "size_bytes": 4902,
+      "sha256": "52ec624a54fe40a157d0812d08c61fd777337bf1503f6967434610db529c57fa"
+    },
+    "running_catalog_join": {
+      "certificate": {
+        "path": "docs/streaming/S4_02_C06_RQ02_RUNNING_MESH_CATALOG_JOIN_ACCEPTANCE_2026_11_30.json",
+        "size_bytes": 23064,
+        "sha256": "e6510445e9acc672b2aaa66e99e4c759f12789e475707cb2595152a4e94e0d0e"
+      },
+      "actual_worker_thread": 22676,
+      "actual_publisher_thread": 4004,
+      "old_typed_named_payload_bytes": 5432,
+      "current_typed_named_payload_with_wrapper_bytes": 5456,
+      "union_typed_named_payload_with_wrapper_bytes": 10888,
+      "old_requested_source_upper_bytes": 5730,
+      "current_requested_source_upper_with_wrapper_bytes": 5818,
+      "union_requested_source_upper_with_wrapper_bytes": 11548,
+      "wrapper_counted_once": true,
+      "alias_or_omission_checks": "PASS",
+      "old_catalog_expired_with_weak_observer_alive": true,
+      "exact_task_admission_restore": true,
+      "full_old_heap_or_coallocation_freed_claimed": false
+    },
+    "complete_authored_dig_event": {
+      "certificate": {
+        "path": "docs/streaming/S5_04_FP_DIG_TOOL_EVENT_LIFECYCLE_ACCEPTANCE_2026_11_30.json",
+        "size_bytes": 14307,
+        "sha256": "25859b980efe8cb72a790cf737fdc7f17a8726ae604e6107d46ec7f3efe2cc85"
+      },
+      "actual_GPU_frames": 5,
+      "actual_arm_draw_issues": 30,
+      "actual_tool_draw_issues": 25,
+      "actual_tool_model_and_MVP_matrices": 50,
+      "independent_maximum_matrix_error": 2.1669723e-06,
+      "predeclared_matrix_bound": 1.52587890625e-05,
+      "duplicate_event_ignored": true,
+      "post_expiry_fallback_z": 0.025,
+      "actual_fallback_retirement": [
+        0.3499999940395355,
+        0.699999988079071,
+        -1.0
+      ],
+      "motion_observer_stack_bytes": 96,
+      "new_renderer_persistent_fields": 0,
+      "new_RGB_or_full_application_acceptance": false
+    },
+    "verification": {
+      "distinct_targeted_Release_CTests_passed": 6,
+      "explicit_real_GL_dig_driver": "PASS",
+      "old_argc3_FP_driver_fresh_output_regression": "PASS",
+      "running_catalog_offline_units_passed": 18,
+      "dig_event_offline_units_passed": 25,
+      "actual_receipt_copy_controls_passed": 54,
+      "pristine_bytes_and_checker_receipts_restored": true,
+      "first_actual_replays_passed_without_threshold_or_schema_changes": true,
+      "new_full_application_scene_runs": 0,
+      "old_optical_verdicts_reinterpreted": false
+    },
+    "work_package_progress": {
+      "completed": 30,
+      "total": 42,
+      "new_packages_closed": 0,
+      "final_stage_reconciliation": "OPEN",
+      "full_S0_S6_complete": false
+    },
+    "next_s4": {
+      "path": "docs/streaming/S4_02_E12_W83_FAST_GENERATION_EXIT_SLICE_2026_11_30.json",
+      "size_bytes": 8596,
+      "sha256": "612b37b2a48b864ba4151818406a20b6e910d987c1aedf946debe1de0e616409"
+    },
+    "next_s5": {
+      "path": "docs/streaming/S5_04_TP_HELD_LEGACY_CARRIER_FIELD_JOIN_SLICE_2026_11_30.json",
+      "size_bytes": 7587,
+      "sha256": "e996de861b003c1b1d5b3e30b3fe91c90244afc6cb7d7797f1900527879be716"
+    },
+    "preserved_open": [
+      "S4.02 and S5.04",
+      "W83 fast generation exit until actual same-process join passes",
+      "E11/C06/E12 residual and complete actual supplied domains",
+      "FP arm lighting-policy/classification and required migration",
+      "Natural carrier field join; worn/cargo/remaining consumers",
+      "Historical pending and2k profile",
+      "Original native/performance/manifest FAILs and all full S0-S6 matrices"
+    ],
+    "next_action": "S4.02: follow the existing LIMIT.Q09 E12 order from W83 with S4_02_E12_W83_FAST_GENERATION_EXIT_SLICE_2026_11_30.json: one isolated Release Full-world fast-exit invocation joins live generation, queued cancellation, actual busy detach/retained owners and parent-observed terminal; no repeat of accepted normal close, world replacement or stock/cohort geometry fixtures. Parallel S5.04: S5_04_TP_HELD_LEGACY_CARRIER_FIELD_JOIN_SLICE_2026_11_30.json joins the natural carrier body-center field authority/Ready proof, generation-matched target/easing, actual held legacy range and shader/RGB. Reuse matching retained evidence; execute only the missing join. The dig_tool event baseline/three active poses/duplicate/expiry/timer retirement is accepted in one sequence; no next animation-pose ladder. FP gameplay-arm lighting classification remains OPEN and current unlit color cannot close migration. Preserve all supplied-source C01-C06 qualifications, E11/C06/E12 residual and whole-runtime scope, historical pending, 2k profile, original raw native/performance/manifest FAILs and full original S0-S6 acceptance. Keep30/42; final S6 refresh once on the final frozen source."
   }
 }
