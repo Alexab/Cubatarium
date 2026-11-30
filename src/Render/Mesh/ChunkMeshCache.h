@@ -1644,7 +1644,8 @@ private:
   std::array<SynchronousGreedyStorageCheckpoint, 4 * kSyncStorageSamplesPerGroup> SyncStorageCheckpoints{};
   std::array<size_t, 4> SyncStorageSampleCounts{};
   PublicationStorage InspectPublicationBacking() const;
-  static NameStorageEnvelope InspectPackedPendingBacking(const PendingGpuApply &pending) noexcept;
+  static NameStorageEnvelope InspectPackedPendingBacking(
+      const PendingGpuApply &pending, packed_host_phase::PacketChildren *children = nullptr) noexcept;
   void ObservePackedHostPhase(const PendingGpuApply &pending,
                               const GpuStagingSlotKey &staging,
                               packed_host_phase::Point point,

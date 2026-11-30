@@ -9930,17 +9930,30 @@ struct MeshPublicationLightStorage
 };
 } // namespace
 
-NameStorageEnvelope UChunkMeshCache::InspectPackedPendingBacking(const PendingGpuApply &pending) noexcept
+NameStorageEnvelope UChunkMeshCache::InspectPackedPendingBacking(
+    const PendingGpuApply &pending, packed_host_phase::PacketChildren *children) noexcept
 {
   StlSourceStorage backing;
   backing.Hash(pending.crossCenters);
   for (const auto &entry : pending.crossCenters)
     backing.VectorBacking(entry.second);
+  const auto cross_bytes = backing.bytes.requested;
   backing.VectorBacking(pending.ticket.blockPalette);
-  if (pending.resultCredit)
-    backing.Add(sizeof(UPipelineCreditGuard));
-  if (pending.gpuCredit)
-    backing.Add(sizeof(UPipelineCreditGuard));
+  const size_t result_credit_bytes = pending.resultCredit ? sizeof(UPipelineCreditGuard) : 0;
+  const size_t gpu_credit_bytes = pending.gpuCredit ? sizeof(UPipelineCreditGuard) : 0;
+  backing.Add(result_credit_bytes);
+  backing.Add(gpu_credit_bytes);
+  if (children)
+  {
+    children->bytes = backing.bytes.requested;
+    children->cross_entries = pending.crossCenters.size();
+    children->cross_bytes = cross_bytes;
+    children->palette = UGpuMeshPipeline::InspectPackedHostPalette(pending.ticket);
+    children->result_credit_id = reinterpret_cast<uintptr_t>(pending.resultCredit.get());
+    children->gpu_credit_id = reinterpret_cast<uintptr_t>(pending.gpuCredit.get());
+    children->result_credit_bytes = result_credit_bytes;
+    children->gpu_credit_bytes = gpu_credit_bytes;
+  }
   return backing.bytes;
 }
 
@@ -9973,6 +9986,23 @@ void UChunkMeshCache::ObservePackedHostPhase(
   sample.packed_delivery = current.packed_delivery_cpu;
   sample.gpu_pending = current.gpu_pending_host;
   sample.capture_cache = current.capture_cache.backing;
+  if (point == Point::FinishBefore || point == Point::Delivery)
+  {
+    InspectPackedPendingBacking(pending, &sample.owner_children);
+    sample.gpu_pending_count = current.gpu_pending_snapshots;
+    sample.gpu_pending_queue_bytes = current.gpu_pending_queue_requested_bytes;
+    if (GpuDelivery_)
+    {
+      sample.delivery_owner = reinterpret_cast<uintptr_t>(GpuDelivery_.get());
+      if (&pending == &GpuDelivery_->pending)
+        sample.delivery_children = sample.owner_children;
+      else
+        InspectPackedPendingBacking(GpuDelivery_->pending, &sample.delivery_children);
+      StlSourceStorage delivery_range;
+      delivery_range.VectorBacking(GpuDelivery_->result.blockRanges);
+      sample.delivery_range_bytes = delivery_range.bytes.requested;
+    }
+  }
   const auto published = GreedyCache.find(pending.coord);
   if (published != GreedyCache.end())
   {

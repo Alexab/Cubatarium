@@ -27,6 +27,14 @@ struct Pipeline
   std::array<uint64_t, 8> leases{};
 };
 
+struct PacketChildren
+{
+  size_t bytes{}, cross_entries{}, cross_bytes{};
+  Palette palette;
+  uintptr_t result_credit_id{}, gpu_credit_id{};
+  size_t result_credit_bytes{}, gpu_credit_bytes{};
+};
+
 struct Sample
 {
   Point point{};
@@ -43,6 +51,9 @@ struct Sample
   size_t range_capacity{};
   NameStorageEnvelope published, awaiting, returned, synchronous_delivery,
                       packed_delivery, gpu_pending, capture_cache, local_packet;
+  PacketChildren owner_children, delivery_children;
+  uintptr_t delivery_owner{};
+  size_t gpu_pending_count{}, gpu_pending_queue_bytes{}, delivery_range_bytes{};
   bool has_local_packet{};
   uintptr_t local_cross_owner{}, local_result_credit{}, local_gpu_credit{};
   size_t local_cross_bytes{}, local_cross_entries{}, local_credit_bytes{};

@@ -202,6 +202,35 @@ struct Driver
     return in_cache.id ? in_cache : seeds[index].palette;
   }
 
+  void ValidateTransfer(const Witness &row) const
+  {
+    const auto &before = row.before;
+    const auto &delivery = row.delivery;
+    const auto &from = before.owner_children;
+    const auto &prior = before.delivery_children;
+    const auto &to = delivery.delivery_children;
+    expect(before.delivery_owner && before.delivery_owner == delivery.delivery_owner &&
+               before.gpu_pending_count == 1 && delivery.gpu_pending_count == 0 &&
+               before.gpu_pending.requested == before.gpu_pending_queue_bytes + from.bytes &&
+               delivery.gpu_pending.requested == delivery.gpu_pending_queue_bytes,
+           "the exact ready packet leaves the individually measured pending deque backing");
+    expect(from.result_credit_id && from.gpu_credit_id && from.result_credit_id != from.gpu_credit_id &&
+               from.result_credit_id == to.result_credit_id && from.gpu_credit_id == to.gpu_credit_id &&
+               from.result_credit_bytes == to.result_credit_bytes && from.gpu_credit_bytes == to.gpu_credit_bytes &&
+               from.palette.id == to.palette.id && from.palette.bytes == to.palette.bytes &&
+               from.palette.capacity == to.palette.capacity &&
+               from.cross_entries == 0 && prior.cross_entries == 0 && to.cross_entries == 0 &&
+               from.cross_bytes == to.cross_bytes && from.bytes == to.bytes &&
+               !prior.result_credit_id && !prior.gpu_credit_id && !prior.palette.id &&
+               before.delivery_range_bytes == 0,
+           "the same palette, both guard allocations and cross backing replace the prior idle packet");
+    expect(before.packed_delivery.requested >= prior.bytes &&
+               delivery.delivery_range_bytes == delivery.range.requested &&
+               delivery.packed_delivery.requested == before.packed_delivery.requested - prior.bytes +
+                                                         to.bytes + delivery.range.requested,
+           "delivery includes exactly the transferred packet backing and the new range once");
+  }
+
   void Validate(const Witness &row) const
   {
     const auto &before = row.before;
@@ -250,6 +279,7 @@ struct Driver
              "exact allocation prefix releases partial output and retains the same ticket backing");
     }
     if (!is_kick && after.outcome == Outcome::Ready)
+    {
       expect(!before.range_id && row.has_delivery && after.range_id &&
                  after.range_id == row.delivery.range_id &&
                  after.range_capacity == row.delivery.range_capacity &&
@@ -262,6 +292,45 @@ struct Driver
                  after.range_id != before.published_range_id &&
                  LeaseCount(before.pipeline) == LeaseCount(after.pipeline) + 1,
              "ready range backing moves to packed delivery once while its PBO lease retires");
+      ValidateTransfer(row);
+    }
+  }
+
+  static void WritePacket(std::ostream &out, const PacketChildren &packet)
+  {
+    out << "{\"bytes\":" << packet.bytes
+        << ",\"cross_entries\":" << packet.cross_entries << ",\"cross_bytes\":" << packet.cross_bytes
+        << ",\"palette_id\":" << packet.palette.id << ",\"palette_bytes\":" << packet.palette.bytes
+        << ",\"palette_capacity\":" << packet.palette.capacity
+        << ",\"result_credit_id\":" << packet.result_credit_id
+        << ",\"result_credit_bytes\":" << packet.result_credit_bytes
+        << ",\"gpu_credit_id\":" << packet.gpu_credit_id
+        << ",\"gpu_credit_bytes\":" << packet.gpu_credit_bytes << '}';
+  }
+
+  static void WriteTransfer(std::ostream &out, const Witness &row)
+  {
+    if (!row.has_delivery)
+    {
+      out << "null";
+      return;
+    }
+    const auto &before = row.before;
+    const auto &delivery = row.delivery;
+    out << "{\"delivery_owner\":" << delivery.delivery_owner
+        << ",\"pending_count_before\":" << before.gpu_pending_count
+        << ",\"pending_count_after\":" << delivery.gpu_pending_count
+        << ",\"queue_bytes_before\":" << before.gpu_pending_queue_bytes
+        << ",\"queue_bytes_after\":" << delivery.gpu_pending_queue_bytes
+        << ",\"gpu_pending_after\":" << delivery.gpu_pending.requested
+        << ",\"delivery_range_bytes_before\":" << before.delivery_range_bytes
+        << ",\"pending_before\":";
+    WritePacket(out, before.owner_children);
+    out << ",\"delivery_before\":";
+    WritePacket(out, before.delivery_children);
+    out << ",\"delivery_after\":";
+    WritePacket(out, delivery.delivery_children);
+    out << '}';
   }
 
   void Write(const Witness &row)
@@ -350,7 +419,9 @@ struct Driver
         << row.delivery.packed_delivery.requested << ",\"delivery_palette_id\":" << row.delivery.candidate.id
         << ",\"delivery_palette_bytes\":" << row.delivery.candidate.bytes
         << ",\"published_id\":" << before.published_range_id
-        << ",\"published_bytes\":" << before.published_range.requested << "}}\n";
+        << ",\"published_bytes\":" << before.published_range.requested << ",\"transfer\":";
+    WriteTransfer(out, row);
+    out << "}}\n";
   }
 
   static void End(void *context)
