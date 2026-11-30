@@ -17,6 +17,7 @@
 #include "Render/Camera/Camera.h"
 #include "Render/GlIncludes.h"
 #include "Render/Mesh/ChunkMeshCache.h"
+#include "Test/Native/FpToolDepthReadback.h"
 #include "ThirdParty/stb_image_write.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/World.h"
@@ -28,7 +29,6 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
-#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <limits>
@@ -812,17 +812,7 @@ private:
           {"item_instance", item && !item->empty ? item->instanceId : 0},
           {"observed_arm_prefix", FpToolOcclusionJson(owner.Audit)}};
       const auto path = Path.parent_path() / "fp-depth-profile-refusal.json";
-      const auto body = report.dump(2) + "\n";
-#if defined(_WIN32)
-      auto *file = _wfopen(path.c_str(), L"wbx");
-#else
-      auto *file = std::fopen(path.c_str(), "wbx");
-#endif
-      if (!file)
-        throw std::runtime_error("Unsupported FP tool depth framebuffer profile and cannot create refusal receipt");
-      const auto written = std::fwrite(body.data(), 1, body.size(), file);
-      const auto closed = std::fclose(file);
-      if (written != body.size() || closed != 0)
+      if (!WriteExclusiveFpDepthJson(path, report))
         throw std::runtime_error("Unsupported FP tool depth framebuffer profile and cannot write refusal receipt");
       throw std::runtime_error("Unsupported FP tool depth framebuffer profile; see fp-depth-profile-refusal.json");
     }
@@ -830,26 +820,23 @@ private:
     auto &pixels = owner.Pixels;
     pixels.resize(size_t(width) * height);
     std::fill(pixels.begin(), pixels.end(), std::numeric_limits<float>::quiet_NaN());
-    GLint packBuffer = 0, pack[5]{};
-    constexpr GLenum packFields[5] = {GL_PACK_ALIGNMENT, GL_PACK_ROW_LENGTH,
-                                     GL_PACK_SKIP_ROWS, GL_PACK_SKIP_PIXELS,
-                                     GL_PACK_SWAP_BYTES};
-    glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &packBuffer);
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(drawFramebuffer));
-    glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
-    for (size_t i = 0; i < 5; ++i)
+    const auto readback = ReadFpToolDepth(static_cast<GLuint>(drawFramebuffer),
+                                          0, 0, width, height, pixels.data());
+    const bool finite = std::all_of(pixels.begin(), pixels.end(), [](float value)
     {
-      glGetIntegerv(packFields[i], &pack[i]);
-      glPixelStorei(packFields[i], i == 0 ? 1 : 0);
+      return std::isfinite(value) && value >= 0.f && value <= 1.f;
+    });
+    profile["readback_state"] = FpDepthReadbackJson(readback);
+    if (!readback.Accepted() || !finite)
+    {
+      const nlohmann::json report{{"schema", "fp-tool-depth-readback-refusal.v1"},
+                                   {"profile", std::move(profile)},
+                                   {"client_payload_valid", finite},
+                                   {"world_epoch", World.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()}};
+      if (!WriteExclusiveFpDepthJson(Path.parent_path() / "fp-depth-readback-refusal.json", report))
+        throw std::runtime_error("FP tool depth readback refused and cannot write refusal receipt");
+      throw std::runtime_error("FP tool depth readback refused; see fp-depth-readback-refusal.json");
     }
-    glReadPixels(0, 0, width, height, GL_DEPTH_COMPONENT, GL_FLOAT, pixels.data());
-    for (size_t i = 0; i < 5; ++i)
-      glPixelStorei(packFields[i], pack[i]);
-    glBindBuffer(GL_PIXEL_PACK_BUFFER, static_cast<GLuint>(packBuffer));
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(readFramebuffer));
-    if (!std::all_of(pixels.begin(), pixels.end(), [](float value)
-        { return std::isfinite(value) && value >= 0.f && value <= 1.f; }))
-      throw std::runtime_error("FP tool depth readback contains unsupported bytes");
 
     const char *name = beforeTool ? "fp-right-arm.depth-f32" : "fp-full.depth-f32";
     const auto bytes = pixels.size() * sizeof(float);

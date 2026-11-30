@@ -1,7 +1,9 @@
 #include "Render/Lighting/BoundSectionLightProbe.h"
+#include "Test/FpToolDepthReadbackStateFixture.h"
 #include <GLFW/glfw3.h>
 #include <iostream>
 #include <stdexcept>
+#include <string_view>
 
 using namespace cutum;
 static void Expect(bool value, const char *message)
@@ -199,14 +201,25 @@ static void Run()
   Expect(glGetError() == GL_NO_ERROR,
          "probe preserves an error-free GL context");
 }
-int main()
+int main(int argc, char **argv)
 {
+  const bool depthReadback = argc == 3 && std::string_view(argv[1]) == "--fp-tool-depth-readback-state";
+  if (argc != 1 && !depthReadback)
+  {
+    std::cerr << "Expected --fp-tool-depth-readback-state <new receipt.json>\n";
+    return 2;
+  }
   if (!glfwInit())
     return 77;
   glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
   glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
   glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
   glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+  if (depthReadback)
+  {
+    glfwWindowHint(GLFW_DEPTH_BITS, 24);
+    glfwWindowHint(GLFW_SAMPLES, 0);
+  }
   auto *window =
       glfwCreateWindow(32, 32, "bound field probe", nullptr, nullptr);
   if (!window)
@@ -222,14 +235,19 @@ int main()
     glfwTerminate();
     return 77;
   }
-  while (glGetError() != GL_NO_ERROR)
-  {
-  }
   int result = 0;
   try
   {
-    Run();
-    std::cout << "bound section-light GPU probe PASS\n";
+    if (depthReadback)
+      result = RunFpToolDepthReadbackStateFixture(argv[2]);
+    else
+    {
+      while (glGetError() != GL_NO_ERROR)
+      {
+      }
+      Run();
+      std::cout << "bound section-light GPU probe PASS\n";
+    }
   }
   catch (const std::exception &error)
   {
