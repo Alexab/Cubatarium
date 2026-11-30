@@ -19,6 +19,11 @@ struct GpuPackedMutableReadTestAccess
     return std::all_of(std::begin(pipeline.ReadbackMapped), std::end(pipeline.ReadbackMapped),
                        [](const void *mapped) { return !mapped; });
   }
+  static bool IsReadbackBuffer(const UGpuMeshPipeline &pipeline, GLuint name)
+  {
+    return name && std::find(std::begin(pipeline.ReadbackPbos), std::end(pipeline.ReadbackPbos),
+                             name) != std::end(pipeline.ReadbackPbos);
+  }
   static GLuint EmitProgram(const UGpuMeshPipeline &pipeline) { return pipeline.EmitState.PackedEmitProgram; }
   static const auto &Quads(const UGpuMeshPipeline &pipeline) { return pipeline.ScratchQuads; }
 };
@@ -43,6 +48,7 @@ public:
     __glewMapBufferRange = Map;
     __glewUnmapBuffer = Unmap;
     __glewGetBufferSubData = Read;
+    __glewCopyBufferSubData = Copy;
     __glewFenceSync = Fence;
     __glewDispatchCompute = Dispatch;
     __glewClientWaitSync = Wait;
@@ -52,6 +58,7 @@ public:
     __glewMapBufferRange = OriginalMap;
     __glewUnmapBuffer = OriginalUnmap;
     __glewGetBufferSubData = OriginalRead;
+    __glewCopyBufferSubData = OriginalCopy;
     __glewFenceSync = OriginalFence;
     __glewDispatchCompute = OriginalDispatch;
     __glewClientWaitSync = OriginalWait;
@@ -61,6 +68,7 @@ public:
   {
     Mode = mode; EmitProgram = emit_program;
     fences = emits = counter_maps = quad_maps = actual_unmaps = direct_reads = bad_reads = declined_fences = 0;
+    dispatches = packed_copies = 0;
     LastCounter = false;
     staging = {};
     original_fences = {};
@@ -73,6 +81,7 @@ public:
   Case Mode{Case::Positive};
   unsigned persistent_declines{}, fences{}, emits{}, counter_maps{}, quad_maps{},
            actual_unmaps{}, direct_reads{}, bad_reads{}, declined_fences{};
+  unsigned dispatches{}, packed_copies{};
   GpuStagingSlotKey staging;
   std::array<GLsync, 3> original_fences{};
   size_t staging_count{}, readback_count{};
@@ -82,6 +91,7 @@ private:
   PFNGLMAPBUFFERRANGEPROC OriginalMap = __glewMapBufferRange;
   PFNGLUNMAPBUFFERPROC OriginalUnmap = __glewUnmapBuffer;
   PFNGLGETBUFFERSUBDATAPROC OriginalRead = __glewGetBufferSubData;
+  PFNGLCOPYBUFFERSUBDATAPROC OriginalCopy = __glewCopyBufferSubData;
   PFNGLFENCESYNCPROC OriginalFence = __glewFenceSync;
   PFNGLDISPATCHCOMPUTEPROC OriginalDispatch = __glewDispatchCompute;
   PFNGLCLIENTWAITSYNCPROC OriginalWait = __glewClientWaitSync;
@@ -182,11 +192,25 @@ private:
   static void GLAPIENTRY Dispatch(GLuint x, GLuint y, GLuint z)
   {
     auto &d = *Active;
+    ++d.dispatches;
     GLint program{};
     glGetIntegerv(GL_CURRENT_PROGRAM, &program);
     if (GLuint(program) == d.EmitProgram)
       ++d.emits;
     d.OriginalDispatch(x, y, z);
+  }
+  static void GLAPIENTRY Copy(GLenum read, GLenum write, GLintptr from, GLintptr to,
+                              GLsizeiptr bytes)
+  {
+    auto &d = *Active;
+    if (d.ObservedPipeline && read == GL_COPY_READ_BUFFER && write == GL_COPY_WRITE_BUFFER)
+    {
+      GLint destination{};
+      glGetIntegerv(GL_COPY_WRITE_BUFFER_BINDING, &destination);
+      if (MutableAccess::IsReadbackBuffer(*d.ObservedPipeline, static_cast<GLuint>(destination)))
+        ++d.packed_copies;
+    }
+    d.OriginalCopy(read, write, from, to, bytes);
   }
   static GLenum GLAPIENTRY Wait(GLsync sync, GLbitfield flags, GLuint64 timeout)
   {
@@ -464,16 +488,18 @@ void RunCacheControls(Check expect, UBlockRegistry &registry,
                driver.counter_maps == 1 && driver.actual_unmaps == 1,
            "terminal paths consume one mutable counter map and retire every actual fence");
     if (mode == Case::CounterUnmapFalse)
-      expect(driver.fences == 1 && driver.emits == 0 && driver.quad_maps == 0 && driver.direct_reads == 0,
+      expect(driver.fences == 1 && driver.packed_copies == 1 && driver.emits == 0 &&
+                 driver.quad_maps == 0 && driver.direct_reads == 0,
              "an invalid counter unmap stops before packed emission");
     else if (mode == Case::QuadMapReadError)
-      expect(driver.fences == 2 && driver.emits == 1 && driver.quad_maps == 1 &&
+      expect(driver.fences == 2 && driver.packed_copies == 2 && driver.emits == 1 && driver.quad_maps == 1 &&
                  driver.direct_reads == 1 && driver.bad_reads == 1,
              "the real cache rejects the invalid-offset direct quad fallback");
     else
     {
       const bool inline_fallback = mode == Case::InlineNoFinalFence;
       expect(driver.fences == (inline_fallback ? 3u : 2u) &&
+                 driver.packed_copies == (inline_fallback ? 3u : 2u) &&
                  driver.declined_fences == (inline_fallback ? 2u : 1u) &&
                  driver.emits == 1 && driver.quad_maps == 0 && driver.direct_reads == 0,
              "the missing final fence is terminal in the selected async or inline path");
@@ -526,10 +552,12 @@ void RunCacheControls(Check expect, UBlockRegistry &registry,
     const bool debt_retired = !dirty && gpu_pending == 0 && cache.GetGeometryAwaitingLightCount() == 0;
     const bool batch_exact = batch_count == 1 && material == stone &&
         vertex_count == kFaceCount * 4 && index_count == kFaceCount * 6;
-    const bool gpu_unused = driver.fences == 0 && driver.emits == 0;
+    // The old light atlas page has its own retirement fence. Packed work is
+    // identified by real compute dispatches or copies to the pipeline PBOs.
+    const bool packed_unused = driver.dispatches == 0 && driver.emits == 0 && driver.packed_copies == 0;
     const bool credits_released = gpu_bytes == gpu_base && result_bytes == result_base;
     if (!(published_once && draw_replaced && debt_retired && batch_exact && resident &&
-          gpu_unused && credits_released))
+          packed_unused && credits_released))
     {
       const auto after_cpu = cache.InspectPublicationStorage({});
       const auto *target = demand.Find(coord);
@@ -542,6 +570,7 @@ void RunCacheControls(Check expect, UBlockRegistry &registry,
                 << " vertices=" << vertex_count << " indices=" << index_count
                 << " binding=" << binding << " resident=" << resident
                 << " fences=" << driver.fences << " emits=" << driver.emits
+                << " dispatches=" << driver.dispatches << " packed_copies=" << driver.packed_copies
                 << " gpu_bytes=" << gpu_bytes << '/' << gpu_base
                 << " result_bytes=" << result_bytes << '/' << result_base
                 << " completed=" << after_cpu.completed_results << " returned=" << after_cpu.returned
@@ -569,7 +598,7 @@ void RunCacheControls(Check expect, UBlockRegistry &registry,
     expect(debt_retired, "the completed CPU publication clears the mesh debt");
     expect(batch_exact, "the CPU publication contains the authored material and six faces");
     expect(resident, "the CPU replacement owns a resident physical light binding");
-    expect(gpu_unused && credits_released, "CPU recovery avoids another packed kick and retires the credits");
+    expect(packed_unused && credits_released, "CPU recovery avoids another packed kick and retires the credits");
     const auto &vertices = batch->vertices;
     const auto bounds = std::minmax_element(
         vertices.begin(), vertices.end(), [](const auto &a, const auto &b) { return a.px < b.px; });
@@ -601,6 +630,8 @@ void RunCacheControls(Check expect, UBlockRegistry &registry,
     std::cout << "mutable_read_cache case=" << int(mode) << " failed_job=" << failed_job
               << " cpu_job=" << successor_job << " staging_generation=" << failed_staging_generation
               << " atlas_pages=" << atlas_pages
+              << " recovery_gl_fences=" << driver.fences << " recovery_compute_dispatches=" << driver.dispatches
+              << " recovery_packed_emits=" << driver.emits << " recovery_packed_copies=" << driver.packed_copies
               << " publish_delta=1 old_draw_preserved=1 exact_candidate_retired=1\n";
   }
 }
