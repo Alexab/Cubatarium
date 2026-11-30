@@ -1730,6 +1730,7 @@ def run_with_timeout(
     _owned_flight_processes[proc.pid] = proc
     monitor = {
         "schema": "flight-runtime-resources.v1",
+        "process_pid": proc.pid,
         "available": False,
         "disabled_by_user": not sample_resources,
         "sample_interval_sec": 1.0,
@@ -3587,6 +3588,7 @@ def main() -> int:
                     "phase_id": args.phase_id or "unspecified",
                     "scenario": args.scenario,
                     "world": args.world,
+                    "process_pid": runtime_resources["process_pid"],
                     "process_rc": rc,
                     "hang_killed": hang_killed,
                     "process_success": rc == 0 and not hang_killed and app_report_ok,
@@ -3725,6 +3727,7 @@ def main() -> int:
                 _ann["teleport_cruise"] = bool(args.teleport_cruise)
                 _ann["process_timeout_s"] = float(process_timeout)
                 _ann["runtime_resources"] = runtime_resources
+                _ann["process_pid"] = runtime_resources["process_pid"]
                 # A21 P0.1: bind report to binary/world/route identity.
                 try:
                     from a21_run_manifest import build_run_manifest

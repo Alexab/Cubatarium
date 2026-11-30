@@ -437,6 +437,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         flat_publication: bool = False, face_repair_only: bool = False,
         flow_only: bool = False, probe_first_paint_debt: bool = False,
         normal_shutdown: bool = False, probe_generation_shutdown: bool = False,
+        probe_fast_generation_exit: bool = False,
         hidden_face_phase: str | None = None, zero_blocklight_phase: str | None = None) -> dict:
     if hidden_face_phase is not None and zero_blocklight_phase is not None:
         raise ValueError("hidden face and zero-blocklight controls are mutually exclusive")
@@ -446,6 +447,10 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         raise ValueError("CPU backend selection must be explicit")
     if type(probe_generation_shutdown) is not bool or (probe_generation_shutdown and not (startup_only and normal_shutdown)):
         raise ValueError("Generation shutdown probe requires startup-only isolation and normal shutdown")
+    if type(probe_fast_generation_exit) is not bool or (probe_fast_generation_exit and (
+            not startup_only or normal_shutdown or probe_generation_shutdown or
+            world != "World_261" or fixture_scene is not None)):
+        raise ValueError("Fast generation exit probe requires isolated World_261 startup and fast shutdown")
     if type(probe_first_paint_debt) is not bool or (probe_first_paint_debt and not startup_only):
         raise ValueError("First-paint debt probe requires startup-only isolation")
     if type(flow_only) is not bool or (flow_only and (not flat_publication or face_repair_only)):
@@ -523,6 +528,14 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             raise ValueError("zero-blocklight control requires its opaque GPU-bound dry-floor route")
         overlay = shader_overlay(ROOT, runtime, artifacts, zero_blocklight_phase, build_provenance)
     with isolated_fixture(runtime, world, artifacts) as (fixture, source_hash), overlay:
+        if probe_fast_generation_exit:
+            provenance_path = ROOT / "build/desktop-msvc/release-provenance.json"
+            shutil.copyfile(provenance_path, artifacts / "release-provenance.json")
+            shutil.copyfile(runtime / "Cubatarium.exe", artifacts / "verified-Cubatarium.exe")
+            if (digest(artifacts / "release-provenance.json") != build_provenance.get("record_sha256") or
+                    digest(artifacts / "verified-Cubatarium.exe") !=
+                    build_provenance.get("record", {}).get("exe_sha256")):
+                raise ValueError("Fast generation exit requires an exact retained Release source/EXE pair")
         if prepare_read_failure_air:
             if not probe_disk_read_failure:
                 raise ValueError("upper AIR preparation requires disk read probe")
@@ -657,6 +670,10 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             env["CUBA_FLIGHT_QA_FIRST_PAINT_DEBT"] = "1"
         if probe_generation_shutdown:
             env["CUBA_FLIGHT_QA_GENERATION_SHUTDOWN"] = str(artifacts / "generation-shutdown.json")
+        fast_generation_exit_run_id = uuid.uuid4().hex if probe_fast_generation_exit else None
+        if probe_fast_generation_exit:
+            env["CUBA_FLIGHT_QA_FAST_GENERATION_EXIT"] = str(artifacts / "fast-generation-exit.json")
+            env["CUBA_FLIGHT_QA_FAST_GENERATION_EXIT_RUN_ID"] = fast_generation_exit_run_id
         if fixture_scene == "air-pocket-negative-cave":
             env["CUBA_FLIGHT_AIR_POCKET_PROBE"] = "1"
         if round_trip:
@@ -792,6 +809,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
                  "sprint": sprint, "startup_only": startup_only, "round_trip": round_trip,
                  "normal_shutdown": normal_shutdown,
                  "probe_generation_shutdown": probe_generation_shutdown,
+                 "probe_fast_generation_exit": probe_fast_generation_exit,
+                 "fast_generation_exit_run_id": fast_generation_exit_run_id,
                  "walking": walking, "record_replay": record_replay,
                  "debt_target": debt_target,
                  "secondary_residency_column": secondary_residency_column,
@@ -1095,6 +1114,14 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
                           for report in (probe.get("runner"), probe.get("direct"))))
             verdict["components"]["generation_shutdown"] = {
                 "status": "PASS" if passed else "FAIL", "artifact": probe_artifact}
+        if probe_fast_generation_exit:
+            required.append("fast_generation_exit")
+            from engine_fast_generation_exit import verify_artifacts
+            try:
+                fast_exit = verify_artifacts(artifacts)
+            except (OSError, ValueError, KeyError, TypeError) as error:
+                fast_exit = {"status": "FAIL", "reason": str(error)}
+            verdict["components"]["fast_generation_exit"] = fast_exit
         finalize(verdict, required)
         publication = analyze_mesh_publication(artifacts, verdict)
         (artifacts / "mesh-publication-diagnostics.json").write_text(
@@ -1165,6 +1192,8 @@ def main() -> int:
                         help="require native desktop teardown and the resource retirement report")
     parser.add_argument("--probe-generation-shutdown", action="store_true",
                         help="verify normal close with active generation in an isolated test world")
+    parser.add_argument("--probe-fast-generation-exit", action="store_true",
+                        help="verify fast process exit with active generation in the isolated World_261 profile")
     parser.add_argument("--fixture-scene", choices=["air-pocket-negative-cave", "dry-negative-cave", "dry-custom-profile-cave", "wet-negative-cave", "dry-wide-negative-cave", "dry-lit-negative-cave", "dry-rgb-negative-cave", "dry-rgb-air-border", "open-sky-plane", "open-sky-cross", "open-sky-items", "open-sky-falling-creature"])
     parser.add_argument("--observe-bound-light", action="store_true",
                         help="capture actual bound GPU light and atlas witnesses without preparing a scene; does not grant a visual PASS")
@@ -1202,6 +1231,7 @@ def main() -> int:
                   flow_only=args.flow_only,
                   normal_shutdown=args.normal_shutdown,
                   probe_generation_shutdown=args.probe_generation_shutdown,
+                  probe_fast_generation_exit=args.probe_fast_generation_exit,
                   probe_first_paint_debt=args.probe_first_paint_debt,
                   observe_bound_light=args.observe_bound_light,
                   source_observation_scene=json.loads(args.source_observation_scene.read_text(encoding='utf-8')) if args.source_observation_scene else None,
