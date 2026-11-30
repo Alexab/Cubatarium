@@ -66,6 +66,41 @@ struct WorkerReceipt
   bool render_light_present{}, result_credit_present{};
 };
 
+inline WorkerReceipt ReadWorkerReceipt(const UAsyncMeshBuilder &builder, const ChunkMeshSnapshot &snapshot,
+                                       const MeshBuildResult &mesh)
+{
+  WorkerReceipt receipt;
+  receipt.worker = Address(&builder);
+  receipt.snapshot = Address(&snapshot);
+  receipt.snapshot_bytes = sizeof(snapshot);
+  receipt.catalog = Address(mesh.InputCatalog.get());
+  receipt.geometry_catalog = Address(mesh.GeometryInputs.catalog.get());
+  receipt.world_geometry = Address(snapshot.worldGeometryIdentity.get());
+  receipt.retry_owner = Address(mesh.RetryAllowed.get());
+  receipt.job = mesh.jobId;
+  receipt.world_epoch = mesh.sourceWorldEpoch;
+  receipt.capture_generation = mesh.sourceCaptureGeneration;
+  receipt.source_revision = mesh.sourceRevision;
+  receipt.submit_epoch = mesh.submitEpoch;
+  receipt.coord = mesh.coord;
+  receipt.cross_owner = Address(&mesh.crossCenters);
+  receipt.cross_entries = mesh.crossCenters.size();
+  receipt.geometry = ObserveGeometry(mesh);
+  StlSourceStorage cross, geometry;
+  cross.Hash(mesh.crossCenters);
+  receipt.cross_bytes = cross.bytes.requested;
+  AddMeshCpuBacking(geometry, mesh.batches, mesh.crossCenters);
+  receipt.geometry_bytes = geometry.bytes.requested;
+  receipt.render_light_present = snapshot.renderLight || mesh.RenderLight;
+  receipt.result_credit_present = bool(mesh.ResultCredit);
+  const auto task = builder.InspectTaskStorage();
+  receipt.task_bytes = task.live_bytes;
+  receipt.task_allocations = task.live_allocations;
+  receipt.allocations = observation::Snapshot();
+  receipt.credits = UPipelineAdmission::Get().ReadReservations();
+  return receipt;
+}
+
 class WorkerHold
 {
 public:
@@ -121,35 +156,7 @@ private:
     auto &self = *Current;
     if (&self.Builder != &builder)
       return;
-    WorkerReceipt receipt;
-    receipt.worker = Address(&builder);
-    receipt.snapshot = Address(&snapshot);
-    receipt.snapshot_bytes = sizeof(snapshot);
-    receipt.catalog = Address(mesh.InputCatalog.get());
-    receipt.geometry_catalog = Address(mesh.GeometryInputs.catalog.get());
-    receipt.world_geometry = Address(snapshot.worldGeometryIdentity.get());
-    receipt.retry_owner = Address(mesh.RetryAllowed.get());
-    receipt.job = mesh.jobId;
-    receipt.world_epoch = mesh.sourceWorldEpoch;
-    receipt.capture_generation = mesh.sourceCaptureGeneration;
-    receipt.source_revision = mesh.sourceRevision;
-    receipt.submit_epoch = mesh.submitEpoch;
-    receipt.coord = mesh.coord;
-    receipt.cross_owner = Address(&mesh.crossCenters);
-    receipt.cross_entries = mesh.crossCenters.size();
-    receipt.geometry = ObserveGeometry(mesh);
-    StlSourceStorage cross, geometry;
-    cross.Hash(mesh.crossCenters);
-    receipt.cross_bytes = cross.bytes.requested;
-    AddMeshCpuBacking(geometry, mesh.batches, mesh.crossCenters);
-    receipt.geometry_bytes = geometry.bytes.requested;
-    receipt.render_light_present = snapshot.renderLight || mesh.RenderLight;
-    receipt.result_credit_present = bool(mesh.ResultCredit);
-    const auto task = builder.InspectTaskStorage();
-    receipt.task_bytes = task.live_bytes;
-    receipt.task_allocations = task.live_allocations;
-    receipt.allocations = observation::Snapshot();
-    receipt.credits = UPipelineAdmission::Get().ReadReservations();
+    auto receipt = ReadWorkerReceipt(builder, snapshot, mesh);
 
     std::unique_lock lock(self.Mutex);
     if (self.Entered)
