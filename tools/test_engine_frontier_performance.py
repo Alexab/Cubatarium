@@ -151,6 +151,43 @@ class FrontierPerformanceTest(unittest.TestCase):
         self.assertEqual(verdict["baseline_ratio"], 1.05)
         self.assertEqual(verdict["matrix_performance_component"], "UNTESTED")
 
+    def set_bot_route(self, archive, payload):
+        write(archive / "bot-route.json", payload)
+        route_hash = file_hash(archive / "bot-route.json")
+        mutate(archive / "route.json", lambda route: route.update(bot_route_sha256=route_hash))
+        mutate(archive / "legacy-gates.json", lambda legacy:
+               legacy["run_manifest"]["route"].update(diagnostic_route_sha256=route_hash))
+        self.update_receipt(archive)
+
+    def test_current_runner_five_key_fly_route_is_supported(self):
+        for archive in (self.baseline, self.candidate):
+            route = json.loads((archive / "bot-route.json").read_text(encoding="utf-8"))
+            route.update(movement_mode="fly", record_replay=False)
+            self.set_bot_route(archive, route)
+        # Updating the baseline receipt still requires a newly pinned approval.
+        mutate(self.approval, lambda approval: approval.update(
+            baseline_run_sha256=file_hash(self.baseline / "performance-run.json")))
+        self.approval_hash = file_hash(self.approval)
+        self.update_receipt(self.candidate, approval_sha256=self.approval_hash)
+        self.assertEqual(self.verdict()["status"], "PASS")
+
+    def test_route_extensions_types_and_schema_are_strict(self):
+        original = json.loads((self.candidate / "bot-route.json").read_text(encoding="utf-8"))
+        for change in (
+            {"movement_mode": "walk", "record_replay": False},
+            {"movement_mode": "fly", "record_replay": True},
+            {"movement_mode": "fly", "record_replay": 0},
+            {"movement_mode": "fly", "record_replay": "false"},
+            {"movement_mode": False, "record_replay": False},
+            {"movement_mode": "fly"},
+            {"record_replay": False},
+            {"movement_mode": "fly", "record_replay": False, "unknown": False},
+            {"schema": "other"}, {"relative": 1},
+        ):
+            with self.subTest(change=change):
+                self.set_bot_route(self.candidate, dict(original, **change))
+                self.assertEqual(self.verdict()["reason"], "bot_route_identity_mismatch")
+
     def test_thresholds_independently_reject(self):
         legacy = self.candidate / "legacy-gates.json"
         mutate(legacy, lambda report: report["metrics"].update({METRIC: 66}))

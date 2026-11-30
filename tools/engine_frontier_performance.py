@@ -131,8 +131,15 @@ def check_run(archive: Path, receipt: dict, freeze: dict, row: dict) -> tuple[di
             route["source_world_sha256"] == row["save_sha256"], "frontier_save_mismatch")
     require(hashes["config.original.json"] == freeze["core_runtime_config_sha256"] and
             is_hash(route["config_sha256"]), "frontier_config_mismatch")
-    require(route["bot_route_sha256"] == hashes["bot-route.json"] and bot_route["relative"] is True
-            and set(bot_route) == {"schema", "relative", "waypoints"},
+    legacy_keys = {"schema", "relative", "waypoints"}
+    current_keys = legacy_keys | {"movement_mode", "record_replay"}
+    supported_route = (set(bot_route) == legacy_keys or
+                       (set(bot_route) == current_keys and
+                        bot_route["movement_mode"] == "fly" and
+                        bot_route["record_replay"] is False))
+    require(route["bot_route_sha256"] == hashes["bot-route.json"] and
+            bot_route.get("schema") == "diagnostic-flight-route.v1" and
+            bot_route.get("relative") is True and supported_route,
             "bot_route_identity_mismatch")
     expected_points = row["route"]["waypoints_relative_to_start"]
     require(bot_route["waypoints"] == [{"position": p, "inspect": True} for p in expected_points],
