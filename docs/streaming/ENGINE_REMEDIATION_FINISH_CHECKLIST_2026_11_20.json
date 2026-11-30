@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "35/42 complete. S4.02 remains current. Bind the existing JSON/YAML override prefix to its real source feed and conversion owner before qualifying aggregate Append, whole mutable M_BlockMerge and the nine current runtime family handoffs; C05/C06/E12 and the W81 provider boundary remain open. The ordinary JSON conversion leaf and current typed owner receipts are preserved. Parallel S6.02: before another frozen west_first attempt, record one bounded same-paint selected ground diagnostic at the real CPU admission and observer guard to distinguish shared deadline refusal, source/cursor reset, queue ownership and local staging/upload debt. Keep the existing budget, scene and strict projection/depth/RGB gates. Preserve the earlier wire and projection failures and the first R4 missing-packet outcome. Original S6.03 live controls, S6.04 remaining D03-D07 gates, S6.05-S6.07 and the full native/backend/performance/memory/wet/transparency/ecology/2k matrix remain in scope.",
+  "next_action": "35/42 complete. S4.02 remains current. Preserve the verified ordinary block JSON and JSON/YAML override conversion leaves. Continue the existing aggregate BlockAppend and whole mutable M_BlockMerge obligations, then bind all nine declared source families to their actual current runtime owners. C05/C06/E12 and the W81 provider boundary remain open. Parallel S6.02: address the observed selected-ground shared-deadline starvation with bounded, fair early CPU progress. Preserve the existing 5 ms shared frame policy, 8 ms local allowance, source and staging debt semantics. Require a concrete source change before another addressed native attempt. Keep the same world, route and strict .01 pixel/1e-6 depth/2 RGB gates. Preserve the earlier wire/projection failures and R4 missing-packet records. Original S6.03 live controls, S6.04 remaining D03-D07 gates, S6.05-S6.07 and the full native/backend/performance/memory/wet/transparency/ecology/2k matrix remain in scope.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -3476,6 +3476,26 @@
     "s4_focused_checks_passed": 15,
     "cpu_release_cases_passed": 4,
     "addressed_native": "UNTESTED_NO_QUALIFYING_PACKET",
+    "S4_02": "OPEN",
+    "S6_02": "OPEN",
+    "completed_work_packages": 35,
+    "total_work_packages": 42,
+    "new_packages_closed": 0,
+    "full_S0_S6_complete": false
+  },
+  "override_source_and_selected_fluid_progress_2026_11_30": {
+    "status": "SCOPED_OVERRIDE_AND_SELECTED_PROGRESS_EVIDENCE_ORIGINAL_GATES_OPEN",
+    "evidence": {
+      "path": "docs/streaming/S4_02_OVERRIDE_SOURCE_S6_SELECTED_PROGRESS_2026_11_30.json",
+      "size_bytes": 25170,
+      "sha256": "0be57d03592e58aec6989c62dc248a52db4a068a672f9a9491f81825ece10a71"
+    },
+    "override_head": "daa89c57ba696690d09872d7ca2e5baf449feb8a",
+    "override_source_sha256": "376213df9104b00c587c151f0bd46a0526e9195f5fbd39d010e5d4c3a68de827",
+    "current_release_head": "275c847a97cef6c91b80e6a5421ab013433ca011",
+    "current_release_source_sha256": "54ec5016958a5fc48903dce614cbfe0dbf3ca7fdffd59511de89d8563a8ef169",
+    "current_release_exe_sha256": "a91655ed0d5cb17e90af725f611363a7a6704de6335eff81fb89ad22e13a5a30",
+    "native_observation": "UNTESTED_NO_QUALIFYING_PACKET",
     "S4_02": "OPEN",
     "S6_02": "OPEN",
     "completed_work_packages": 35,
