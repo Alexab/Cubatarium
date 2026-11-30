@@ -66,6 +66,9 @@ inline int RunFpToolDepthReadbackStateFixture(const std::filesystem::path &outpu
       glDeleteBuffers(1, &Pack);
     }
   } owned;
+  const bool scissorEnabledBefore = glIsEnabled(GL_SCISSOR_TEST) == GL_TRUE;
+  std::array<GLint, 4> scissorBefore{}, scissorAfter{};
+  glGetIntegerv(GL_SCISSOR_BOX, scissorBefore.data());
   glDepthMask(GL_TRUE);
   glDisable(GL_SCISSOR_TEST);
   glClearDepth(farDepth);
@@ -74,8 +77,25 @@ inline int RunFpToolDepthReadbackStateFixture(const std::filesystem::path &outpu
   glScissor(0, 0, width / 2, height);
   glClearDepth(nearDepth);
   glClear(GL_DEPTH_BUFFER_BIT);
-  glDisable(GL_SCISSOR_TEST);
+  glScissor(scissorBefore[0], scissorBefore[1], scissorBefore[2], scissorBefore[3]);
+  if (scissorEnabledBefore)
+    glEnable(GL_SCISSOR_TEST);
+  else
+    glDisable(GL_SCISSOR_TEST);
   glClearDepth(1.0);
+  const bool scissorEnabledAfter = glIsEnabled(GL_SCISSOR_TEST) == GL_TRUE;
+  glGetIntegerv(GL_SCISSOR_BOX, scissorAfter.data());
+  report["fixture_scissor"] = {{"before", {{"enabled", scissorEnabledBefore}, {"box", scissorBefore}}},
+                                {"after", {{"enabled", scissorEnabledAfter}, {"box", scissorAfter}}}};
+  if (scissorEnabledBefore != scissorEnabledAfter || scissorBefore != scissorAfter)
+  {
+    report["status"] = "FAIL";
+    report["reason"] = "fixture scissor state was not restored before the depth helper";
+    report["fixture_setup_errors"] = FpDepthErrorsJson(ReadFpDepthGlErrors());
+    if (!WriteExclusiveFpDepthJson(output, report))
+      throw std::runtime_error("cannot write standalone FP depth fixture refusal");
+    return 1;
+  }
 
   std::array<uint8_t, 128> sentinel{}, before{}, afterGood{}, afterBad{};
   for (size_t i = 0; i < sentinel.size(); ++i)

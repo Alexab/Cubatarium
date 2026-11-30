@@ -31,6 +31,8 @@ def make_receipt():
                        "samples": 0, "sample_buffers": 0, "draw_framebuffer": 0,
                        "read_framebuffer": 0, "viewport": [0, 0, 32, 32], "query_errors": errors()},
         "fixture": {"width": WIDTH, "height": HEIGHT, "depth_tolerance": D24_TOLERANCE},
+        "fixture_scissor": {"before": {"enabled": False, "box": [0, 0, 32, 32]},
+                            "after": {"enabled": False, "box": [0, 0, 32, 32]}},
         "seeded_state": seeded, "fixture_setup_errors": errors(), "sentinel_before": list(SENTINEL),
         "positive": {"source_framebuffer": 0, "readback": readback(),
                      "payload": [0.25 if n % WIDTH < WIDTH // 2 else 0.75
@@ -104,6 +106,18 @@ class FpToolDepthReadbackStateTest(unittest.TestCase):
         receipt["gl_profile"]["samples"] = 4
         with self.assertRaisesRegex(ValueError, "profile is not Core"):
             verify_driver(receipt)
+
+    def test_fixture_scissor_box_and_enabled_restore_independently(self):
+        receipt = make_receipt()
+        equal = {"enabled": True, "box": [-2, 1, 23, 29]}
+        receipt["fixture_scissor"] = {"before": dict(equal), "after": dict(equal)}
+        self.assertTrue(verify_driver(receipt)["passed"])
+        for key, value in (("enabled", False), ("box", [0, 0, 32, 32])):
+            with self.subTest(key=key):
+                changed = copy.deepcopy(receipt)
+                changed["fixture_scissor"]["after"][key] = value
+                with self.assertRaisesRegex(ValueError, "fixture scissor enable or box"):
+                    verify_driver(changed)
 
 
 if __name__ == "__main__":

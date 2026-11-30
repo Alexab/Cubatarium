@@ -1,9 +1,11 @@
 #include "Render/Lighting/BoundSectionLightProbe.h"
 #include "Test/FpToolDepthReadbackStateFixture.h"
 #include <GLFW/glfw3.h>
+#include <chrono>
 #include <iostream>
 #include <stdexcept>
 #include <string_view>
+#include <system_error>
 
 using namespace cutum;
 static void Expect(bool value, const char *message)
@@ -201,13 +203,48 @@ static void Run()
   Expect(glGetError() == GL_NO_ERROR,
          "probe preserves an error-free GL context");
 }
+static std::filesystem::path CreateDepthReadbackRun(const std::filesystem::path &directory)
+{
+  std::filesystem::create_directories(directory);
+  const auto tick = std::chrono::system_clock::now().time_since_epoch().count();
+  for (unsigned attempt = 0; attempt < 16; ++attempt)
+  {
+    const auto run = directory / ("run-" + std::to_string(tick) + "-" + std::to_string(attempt));
+    std::error_code error;
+    if (std::filesystem::create_directory(run, error))
+      return run / "driver.json";
+    if (error && error != std::errc::file_exists)
+      throw std::filesystem::filesystem_error("cannot create FP tool depth run directory", run, error);
+  }
+  throw std::runtime_error("cannot reserve a unique FP tool depth run directory");
+}
+
 int main(int argc, char **argv)
 {
-  const bool depthReadback = argc == 3 && std::string_view(argv[1]) == "--fp-tool-depth-readback-state";
+  const std::string_view option = argc == 3 ? argv[1] : "";
+  const bool autoDepthReadback = option == "--fp-tool-depth-readback-state-auto";
+  const bool depthReadback = option == "--fp-tool-depth-readback-state" || autoDepthReadback;
   if (argc != 1 && !depthReadback)
   {
-    std::cerr << "Expected --fp-tool-depth-readback-state <new receipt.json>\n";
+    std::cerr << "Expected --fp-tool-depth-readback-state <new receipt.json>"
+                 " or --fp-tool-depth-readback-state-auto <directory>\n";
     return 2;
+  }
+  std::filesystem::path depthOutput;
+  if (depthReadback)
+  {
+    try
+    {
+      depthOutput = autoDepthReadback ? CreateDepthReadbackRun(argv[2]) : std::filesystem::path(argv[2]);
+      if (std::filesystem::exists(depthOutput))
+        throw std::runtime_error("FP tool depth output already exists");
+      std::cout << "FP tool depth readback receipt " << depthOutput << '\n';
+    }
+    catch (const std::exception &error)
+    {
+      std::cerr << error.what() << '\n';
+      return 1;
+    }
   }
   if (!glfwInit())
     return 77;
@@ -239,7 +276,7 @@ int main(int argc, char **argv)
   try
   {
     if (depthReadback)
-      result = RunFpToolDepthReadbackStateFixture(argv[2]);
+      result = RunFpToolDepthReadbackStateFixture(depthOutput);
     else
     {
       while (glGetError() != GL_NO_ERROR)

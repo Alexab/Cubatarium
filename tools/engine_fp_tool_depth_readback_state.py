@@ -69,6 +69,14 @@ def verify_driver(report):
             "profile is not Core D24 UNORM default framebuffer without multisampling")
     verify_errors(profile["query_errors"], [], "profile query")
     verify_errors(report["fixture_setup_errors"], [], "fixture setup")
+    scissor = report["fixture_scissor"]
+    require(set(scissor) == {"before", "after"}, "missing fixture scissor snapshots")
+    for state in scissor.values():
+        box = state["box"]
+        require(set(state) == {"enabled", "box"} and type(state["enabled"]) is bool
+                and isinstance(box, list) and len(box) == 4 and all(type(value) is int for value in box)
+                and box[2] >= 0 and box[3] >= 0, "invalid fixture scissor snapshot")
+    require(scissor["before"] == scissor["after"], "fixture scissor enable or box was not restored")
     fixture = report["fixture"]
     require(fixture == {"width": WIDTH, "height": HEIGHT, "depth_tolerance": D24_TOLERANCE},
             "fixed standalone depth fixture changed")
@@ -99,7 +107,8 @@ def verify_driver(report):
     require(max_delta <= D24_TOLERANCE, "standalone client depth values exceed fixed D24 tolerance")
     require("payload" not in negative and negative["unmodified_client_sentinel"] == [-17] * (WIDTH * HEIGHT),
             "refused actual read published or changed client payload")
-    return {"passed": True, "driver_profile": profile, "same_before_after": seeded,
+    return {"passed": True, "driver_profile": profile, "fixture_scissor": scissor,
+            "same_before_after": seeded,
             "actual_gl_read_error": INVALID_FRAMEBUFFER_OPERATION,
             "positive_depth_samples": len(payload), "max_absolute_depth_error": max_delta,
             "depth_tolerance": D24_TOLERANCE, "untouched_pbo_bytes": len(SENTINEL),
