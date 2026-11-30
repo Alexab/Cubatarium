@@ -3506,6 +3506,14 @@ if(TARGET CubatariumCompileConfig)
     LABELS "gpu;integration;rendering;regression"
     ENVIRONMENT "CUBA_VISUAL_BLACK_TRACE=1;CUBATARIUM_LOG_DIR=${CMAKE_CURRENT_BINARY_DIR}/s5-fp-dig-tool-event-lifecycle/driver-logs"
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 120)
+  add_test(NAME legacy_physical_cargo_light_driver_test
+    COMMAND $<TARGET_FILE:legacy_fp_item_field_driver_test> --legacy-cargo-light-auto
+      "${CMAKE_SOURCE_DIR}"
+      "${CMAKE_CURRENT_BINARY_DIR}/s5-legacy-physical-cargo/ctest-runs")
+  set_tests_properties(legacy_physical_cargo_light_driver_test PROPERTIES
+    LABELS "gpu;integration;rendering;lighting;regression"
+    ENVIRONMENT "CUBA_VISUAL_BLACK_TRACE=1;CUBATARIUM_LOG_DIR=${CMAKE_CURRENT_BINARY_DIR}/s5-legacy-physical-cargo/driver-logs"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 120)
   add_test(NAME column_light_reconciliation_test
     COMMAND $<TARGET_FILE:world_owned_storage_test> --column-light-reconciliation)
   set_tests_properties(column_light_reconciliation_test PROPERTIES
