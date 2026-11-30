@@ -141,6 +141,71 @@ inline Json Pixel()
   return {{"framebuffer",0},{"read_buffer",GL_BACK},{"pixel",{640,360}},{"rgba8",rgba},
           {"depth",depth},{"depth_bits",depthBits},{"depth_component_type",depthType},{"color_attachment",attachment}};
 }
+// Insert at the desktop-only State() seam in WestWetPacketObservation.h.
+// Diagnostic only. Do not include on GLES or on a non-observer draw path.
+struct PolygonQueryErrors
+{
+  std::array<GLenum,8> Codes{};
+  size_t Count=0;
+  GLenum FirstUnretained=GL_NO_ERROR;
+
+  static PolygonQueryErrors Collect()
+  {
+    PolygonQueryErrors group;
+    for (auto &code : group.Codes)
+    {
+      code=glGetError();
+      if (code==GL_NO_ERROR) return group;
+      ++group.Count;
+    }
+    group.FirstUnretained=glGetError();
+    return group;
+  }
+
+  Json ToJson() const
+  {
+    auto codes=Json::array();
+    for (size_t i=0;i<Count;++i) codes.push_back(Codes[i]);
+    return {{"codes",std::move(codes)},
+            {"drain_truncated",FirstUnretained!=GL_NO_ERROR},
+            {"first_unretained",FirstUnretained}};
+  }
+};
+
+inline Json QueryPolygonModeWitness(std::array<GLint,2> &legacy)
+{
+  constexpr std::array<GLint,2> firstSeed{-1,-2};
+  constexpr std::array<GLint,2> secondSeed{-3,-4};
+  auto first=firstSeed;
+  auto second=secondSeed;
+  const auto priorErrors=PolygonQueryErrors::Collect();
+  GLint major=-1,minor=-1,profileMask=-1;
+  glGetIntegerv(GL_MAJOR_VERSION,&major);
+  glGetIntegerv(GL_MINOR_VERSION,&minor);
+  glGetIntegerv(GL_CONTEXT_PROFILE_MASK,&profileMask);
+  const auto contextErrors=PolygonQueryErrors::Collect();
+  glGetIntegerv(GL_POLYGON_MODE,legacy.data());
+  const auto legacyErrors=PolygonQueryErrors::Collect();
+  glGetIntegerv(GL_POLYGON_MODE,first.data());
+  const auto firstErrors=PolygonQueryErrors::Collect();
+  glGetIntegerv(GL_POLYGON_MODE,second.data());
+  const auto secondErrors=PolygonQueryErrors::Collect();
+
+  const auto sample=[](const auto &seed,const auto &result)
+  {
+    const bool slot0=result[0]!=seed[0];
+    const bool slot1=result[1]!=seed[1];
+    const GLint count=slot0 ? (slot1 ? 2 : 1) : (slot1 ? -1 : 0);
+    return Json{{"initial",seed},{"returned",result},{"written_count",count}};
+  };
+  return {{"schema","west-wet-polygon-mode-query.v1"},
+          {"context",{{"major",major},{"minor",minor},{"profile_mask",profileMask}}},
+          {"errors",{{"prior",priorErrors.ToJson()},{"context",contextErrors.ToJson()},
+                     {"legacy",legacyErrors.ToJson()},{"first",firstErrors.ToJson()},
+                     {"second",secondErrors.ToJson()}}},
+          {"first",sample(firstSeed,first)},{"second",sample(secondSeed,second)}};
+}
+
 inline Json State()
 {
   Json out=Json::object();
@@ -164,7 +229,12 @@ inline Json State()
   GLboolean mask{}; std::array<GLboolean,4> colors{}; std::array<GLfloat,2> depthRange{};
   std::array<GLint,2> fill{}; std::array<GLint,4> viewport{},scissor{};
   glGetBooleanv(GL_DEPTH_WRITEMASK,&mask); glGetBooleanv(GL_COLOR_WRITEMASK,colors.data());
-  glGetFloatv(GL_DEPTH_RANGE,depthRange.data()); glGetIntegerv(GL_POLYGON_MODE,fill.data());
+  glGetFloatv(GL_DEPTH_RANGE,depthRange.data());
+  const char *observePolygon=std::getenv("CUBA_WEST_WET_POLYGON_MODE_WITNESS");
+  if (observePolygon && observePolygon[0]=='1' && observePolygon[1]=='\0')
+    out["polygon_mode_witness"]=QueryPolygonModeWitness(fill);
+  else
+    glGetIntegerv(GL_POLYGON_MODE,fill.data());
   glGetIntegerv(GL_VIEWPORT,viewport.data()); glGetIntegerv(GL_SCISSOR_BOX,scissor.data());
   out["depth_write"]=mask==GL_TRUE; out["color_mask"]=colors; out["depth_range"]=depthRange;
   out["polygon_mode"]=fill; out["viewport"]=viewport; out["scissor_box"]=scissor;
