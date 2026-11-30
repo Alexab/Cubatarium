@@ -4,6 +4,7 @@
 // No provider calls, geometry edits, substitute occupancy volume, or acceptance.
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Render/Engine/FluidSurfaceMap.h"
+#include "Render/Engine/WestWetProgress.h"
 #include "World/Core/FluidColumnSurfaceQuery.h"
 #include "Render/Camera/Camera.h"
 #include "Render/GlIncludes.h"
@@ -378,21 +379,58 @@ struct Frame
 inline std::unique_ptr<Frame> Begin(UWorld &w,const UFluidSurfaceMap *m,const char *backend,
                                   const UCamera &camera,uint64_t probe,bool flat) noexcept
 {
-  if (!Enabled()||Done()||!m||!flat||!probe) return {};
+  auto *progress=west_wet_progress::Active;
+  if (progress)
+  {
+    ++progress->BeginCalls;
+    progress->Probe=probe;
+  }
+  const auto reject=[&](const char *why)
+  {
+    if (progress) progress->Begin=why;
+    return std::unique_ptr<Frame>{};
+  };
+  if (!Enabled()) return reject("disabled");
+  if (Done()) return reject("already_done");
+  if (!m) return reject("map_missing");
+  if (!flat) return reject("lighting_not_flat");
+  if (!probe) return reject("probe_missing");
   try
   {
-    if (w.GetWorldName()!=std::getenv("CUBA_WEST_WET_PACKET_WORLD")||std::strcmp(backend,"cpu_fluid_surface")!=0) return {};
+    if (w.GetWorldName()!=std::getenv("CUBA_WEST_WET_PACKET_WORLD")) return reject("other_world");
+    if (std::strcmp(backend,"cpu_fluid_surface")!=0) return reject("other_fluid_backend");
     // The launcher must supply a fresh output name; never replace old evidence.
-    if (std::ifstream(OutputPath(),std::ios::binary).good()) return {};
+    if (std::ifstream(OutputPath(),std::ios::binary).good()) return reject("packet_exists");
     const auto eye=camera.GetRenderPosition();
     GLint vp[4]{}; glGetIntegerv(GL_VIEWPORT,vp);
-    if (vp[0]||vp[1]||vp[2]!=1280||vp[3]!=720||glm::length(eye-glm::vec3(22.f,-41.88f,51.f))>.025f) return {};
-    if (!Probe::Readiness(*m,w.GetMeshService().GetCache()).Ready()) return {};
+    if (progress)
+    {
+      progress->Eye=eye;
+      std::copy_n(vp,4,progress->Viewport);
+      progress->ViewObserved=true;
+    }
+    if (vp[0]||vp[1]||vp[2]!=1280||vp[3]!=720||glm::length(eye-glm::vec3(22.f,-41.88f,51.f))>.025f)
+      return reject("viewport_or_eye");
+    const auto ready=Probe::Readiness(*m,w.GetMeshService().GetCache());
+    if (progress)
+    {
+      progress->LocalStateObserved=true;
+      progress->LocalFlags=(ready.Window?1u:0u)|(ready.Unseeded?2u:0u)|
+          (ready.Rebuild?4u:0u)|(ready.Cpu?8u:0u)|(ready.Dirty?16u:0u)|
+          (ready.Gpu?32u:0u)|(ready.Cached?64u:0u);
+    }
+    if (!ready.Ready()) return reject("selected_ground_not_ready");
     const auto &chunks=w.GetBlockWorld().GetChunkManager();
-    if (!chunks.GetChunk({1,-3,3})||!chunks.GetChunk({1,-2,3})) return {};
-    return std::make_unique<Frame>(w,*m,backend,camera,probe);
+    if (!chunks.GetChunk({1,-3,3})||!chunks.GetChunk({1,-2,3})) return reject("source_section_missing");
+    auto frame=std::make_unique<Frame>(w,*m,backend,camera,probe);
+    if (progress) progress->Begin="admitted";
+    return frame;
   }
-  catch (...) { std::fprintf(stderr,"[WestWetPacket] frame allocation/refusal\n"); return {}; }
+  catch (...)
+  {
+    std::fprintf(stderr,"[WestWetPacket] frame allocation/refusal\n");
+    return reject("exception");
+  }
 }
 struct Scope
 {
@@ -404,6 +442,8 @@ struct Scope
   {
     if (!Current||!Current->Attempted||Done()) return;
     Done()=true;
+    auto *progress=west_wet_progress::Active;
+    if (progress) progress->Write="building_packet";
     try
     {
       auto &d=Current->Data;
@@ -415,10 +455,28 @@ struct Scope
       d["strict_world_projection_gate_pixels"]=.01; d["strict_depth_gate"]=1e-6; d["strict_rgb_gate"]=2;
       d["acceptance"]= "UNTESTED_RAW_PACKET_ONLY";
       if (Current->Refusal) d["refusal"]=Current->Refusal;
+      if (progress)
+      {
+        if (const auto it=d.find("refusal"); it!=d.end()&&it->is_string())
+        {
+          std::snprintf(progress->DrawRefusal,sizeof(progress->DrawRefusal),"%s",
+              it->get_ref<const std::string &>().c_str());
+        }
+        progress->Write="writing_packet";
+      }
       std::ofstream out(OutputPath(),std::ios::binary|std::ios::trunc); out<<d.dump(2)<<'\n';
+      if (progress)
+      {
+        out.close();
+        progress->Write=out?"closed_ok":"write_or_close_failed";
+      }
       if (!out) std::fprintf(stderr,"[WestWetPacket] output write failed\n");
     }
-    catch (...) { std::fprintf(stderr,"[WestWetPacket] serialization/refusal\n"); }
+    catch (...)
+    {
+      if (progress) progress->Write="exception";
+      std::fprintf(stderr,"[WestWetPacket] serialization/refusal\n");
+    }
   }
 };
 
@@ -433,8 +491,17 @@ struct Draw
   Draw(uint32_t block,glm::ivec3 coord,bool transparent,GLuint program,GLuint vbo,GLuint ebo,
        size_t vertexBase,size_t elementBase,GLsizei count,const char *store) noexcept
   {
-    if (!Active||Active->Attempted||transparent||block!=560||coord!=glm::ivec3(1,-3,3)) return;
+    auto *progress=west_wet_progress::Active;
+    if (!Active&&!progress) return;
+    if (transparent||block!=560||coord!=glm::ivec3(1,-3,3)) return;
+    if (progress) ++progress->DirectTargetCalls;
+    if (!Active||Active->Attempted) return;
     F=Active; F->Attempted=true; Program=program;
+    if (progress)
+    {
+      ++progress->TargetAttempts;
+      progress->DrawResult="attempted";
+    }
     try
     {
       auto &d=F->Data;
@@ -505,6 +572,7 @@ struct Draw
       glBindBufferBase(GL_SHADER_STORAGE_BUFFER,0,Buffer);
       glUniform2i(PixelLoc,640,360); glUniform1i(PrimitiveLoc,primitive); glUniform3iv(VerticesLoc,1,selected); glUniform1i(Arm,1);
       Armed=true;
+      if (progress) progress->Armed=true;
     }
     catch (...) { if (F) F->Refusal="observer_setup_exception"; Restore(); }
   }
@@ -524,6 +592,7 @@ struct Draw
   void Finish() noexcept
   {
     if (!F||Finished) return; Finished=true;
+    auto *progress=west_wet_progress::Active;
     try
     {
       if (Armed)
@@ -531,6 +600,11 @@ struct Draw
         std::array<uint32_t,128> words{};
         glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT|GL_BUFFER_UPDATE_BARRIER_BIT);
         glBindBuffer(GL_SHADER_STORAGE_BUFFER,Buffer); glGetBufferSubData(GL_SHADER_STORAGE_BUFFER,0,sizeof(words),words.data());
+        if (progress)
+        {
+          progress->WordsRead=true;
+          progress->FragmentInvocations=words[0];
+        }
         F->Data["raw_words"]=words;
         Json payload={{"fragment_invocations",words[0]},{"tag",words[1]},{"primitive",words[2]},
           {"frag_coord",{Float(words[3]),Float(words[4]),Float(words[5]),Float(words[6])}},
@@ -558,8 +632,18 @@ struct Draw
       }
       Restore();
       F->Data["after_draw"]=Pixel();
+      if (progress)
+      {
+        progress->DrawFinished=true;
+        progress->DrawResult=progress->WordsRead?"readback_completed":"finished_without_ssbo_words";
+      }
     }
-    catch (...) { Restore(); std::fprintf(stderr,"[WestWetPacket] readback/refusal\n"); }
+    catch (...)
+    {
+      if (progress) progress->DrawResult="readback_exception";
+      Restore();
+      std::fprintf(stderr,"[WestWetPacket] readback/refusal\n");
+    }
   }
   ~Draw() { Finish(); Restore(); }
   Draw(const Draw&)=delete;

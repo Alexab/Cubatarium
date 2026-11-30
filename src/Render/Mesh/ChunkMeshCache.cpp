@@ -1,5 +1,6 @@
 #include "Render/Mesh/MeshPublicationThreadState.h"
 #include "Render/Mesh/ChunkMeshCache.h"
+#include "Render/Engine/WestWetProgress.h"
 #include "Render/Mesh/GpuFluidColumnScan.h"
 #include "App/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
@@ -649,6 +650,8 @@ void UChunkMeshCache::MarkAllDirty()
   ReconcileLastRepair.clear();
   GreedyVertexCountByChunk.clear();
   GreedyVertexCountTotal = 0;
+  if (auto *row = west_wet_progress::Active)
+    ++row->WorldClears;
   CpuFluidSurfaceBuild.Reset();
   FluidSurfaceCache.clear();
   FluidSurfaceDirty.clear();
@@ -16656,7 +16659,13 @@ void UChunkMeshCache::InvalidateFluidSurfaceForChunk(glm::ivec3 chunkCoord)
 {
   const glm::ivec3 ground(chunkCoord.x, 0, chunkCoord.z);
   FluidSurfaceDirty.insert(ground);
-  if (CpuFluidSurfaceBuild.Ground() == ground)
+  const bool resets = CpuFluidSurfaceBuild.Ground() == ground;
+  if (auto *row = west_wet_progress::ForGround(ground))
+  {
+    ++row->DirtyInvalidations;
+    row->DirtyResets += static_cast<unsigned>(resets);
+  }
+  if (resets)
   {
     CpuFluidSurfaceBuild.Reset();
   }
@@ -16737,16 +16746,25 @@ FluidSurfaceSliceStep UChunkMeshCache::AdvanceFluidSurfaceSlice(
   }
 
   const auto active = CpuFluidSurfaceBuild.Ground();
+  auto *row = west_wet_progress::ForGround(groundChunkCoord);
+  if (row)
+    ++row->Offers;
+  else if (auto *progress = west_wet_progress::Active)
+    ++progress->OtherOffers;
   if (active != groundChunkCoord && !FluidSurfaceDirty.count(groundChunkCoord))
   {
     const auto it = FluidSurfaceCache.find(groundChunkCoord);
     if (it != FluidSurfaceCache.end())
     {
+      if (row)
+        ++row->Cached;
       return {FluidSurfaceSliceState::Cached, &it->second};
     }
   }
   if (active && *active != groundChunkCoord)
   {
+    if (row)
+      row->RecordBlocked(*active,CpuFluidSurfaceBuild.ScannedColumns());
     return {};
   }
 
@@ -16769,10 +16787,14 @@ FluidSurfaceSliceStep UChunkMeshCache::AdvanceFluidSurfaceSlice(
     const auto installed = FluidSurfaceCache.insert_or_assign(
         groundChunkCoord, *complete);
     // Keep the candidate and any dirty ticket until staging accepts the tile.
+    if (row)
+      ++row->CacheInstall;
     return {FluidSurfaceSliceState::Completed, &installed.first->second};
   }
   catch (const std::bad_alloc &)
   {
+    if (row)
+      ++row->CacheRefusal;
     return {};
   }
 }
@@ -16784,6 +16806,8 @@ void UChunkMeshCache::AcknowledgeFluidSurfaceStaging(glm::ivec3 groundChunkCoord
   {
     FluidSurfaceDirty.erase(groundChunkCoord);
     CpuFluidSurfaceBuild.Reset();
+    if (auto *row = west_wet_progress::ForGround(groundChunkCoord))
+      ++row->StageAcknowledged;
   }
 }
 
@@ -16793,6 +16817,8 @@ void UChunkMeshCache::CancelCpuFluidSurfaceBuild()
   {
     FluidSurfaceCache.erase(*ground);
     CpuFluidSurfaceBuild.Reset();
+    if (auto *row = west_wet_progress::ForGround(*ground))
+      ++row->Cancellations;
   }
 }
 } // namespace cutum

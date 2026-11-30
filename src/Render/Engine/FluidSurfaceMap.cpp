@@ -4,7 +4,9 @@
 #include "World/Streaming/OceanCruisePolicy.h"
 
 #include "Render/Engine/FluidSurfaceMapLogic.h"
+#include "Core/FrameDeadline.h"
 #include "Render/Engine/RenderImageStorage.h"
+#include "Render/Engine/WestWetProgress.h"
 #include "Render/Mesh/ChunkMeshCache.h"
 #include "Render/Mesh/GpuFluidColumnScan.h"
 #include "World/Chunks/Chunk.h"
@@ -274,6 +276,15 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
                                       bool enter_throttle)
 {
   LastFrameStats = FluidSurfaceMapFrameStats{};
+  if (auto *row = west_wet_progress::Active)
+  {
+    ++row->RefreshCalls;
+    row->RefreshSharedBudgetMs = UFrameDeadline::Get().BudgetMs();
+    row->RefreshSharedRemainingMs = UFrameDeadline::Get().RemainingMs();
+    const auto active = cache.PendingCpuFluidSurfaceGround();
+    row->HadActiveBefore = active.has_value();
+    row->ActiveBefore = active.value_or(glm::ivec3(0));
+  }
   const auto cpu_begin = std::chrono::high_resolution_clock::now();
 
   const int renderDistChunks = cache.GetRenderDistanceChunks();
@@ -318,6 +329,8 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
     }
     catch (const std::bad_alloc &)
     {
+      if (auto *row = west_wet_progress::ForGround(groundChunk))
+        ++row->StageRefusal;
       if (!cooperativeCpu)
       {
         throw;
@@ -716,6 +729,8 @@ void UFluidSurfaceMap::UploadFullGpu()
   }
 
   glBindTexture(GL_TEXTURE_2D, 0);
+  if (auto *row = west_wet_progress::Active; row && PendingGpuGroundChunks.count({1,0,3}))
+    ++row->FullUploadsOfStagedTile;
   GpuSizeBlocks = SizeBlocks;
   Valid = true;
   NeedFullGpuUpload = false;
@@ -761,6 +776,8 @@ void UFluidSurfaceMap::UploadDirtyChunkGpu(glm::ivec3 groundChunk)
                   GL_FLOAT, bottomPatch);
 
   glBindTexture(GL_TEXTURE_2D, 0);
+  if (auto *row = west_wet_progress::ForGround(groundChunk))
+    ++row->DirtyUploads;
 }
 
 bool UFluidSurfaceMap::Update(UBlockWorld &world, UBlockRegistry &registry,
@@ -823,6 +840,12 @@ bool UFluidSurfaceMap::Update(UBlockWorld &world, UBlockRegistry &registry,
       static_cast<int>(cache.GetFluidSurfaceDirtyGroundChunks().size()) +
       static_cast<int>(PendingGpuGroundChunks.size()) +
       static_cast<int>(PendingRebuildGroundChunks.size());
+  if (auto *row = west_wet_progress::Active)
+  {
+    const auto active = cache.PendingCpuFluidSurfaceGround();
+    row->HadActiveAfter = active.has_value();
+    row->ActiveAfter = active.value_or(glm::ivec3(0));
+  }
   return Valid;
 }
 

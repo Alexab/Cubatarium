@@ -35,6 +35,7 @@
 #include "Items/ItemSurfaceRenderer.h"
 #include "Test/Native/ModernPendingMaterialCapture.h"
 #include "Test/Native/SelectedLightRecovery.h"
+#include "Test/Native/WestWetProgressReceipt.h"
 #include "Render/Backend/RenderBackendCaps.h"
 #include "Render/Engine/GeometryEngine.h"
 #include "Render/Engine/ViewEngine.h"
@@ -1227,6 +1228,7 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
   IsRunning = true;
   ApplyPresentSettings();
   UFramePerfMonitor::EnsureSession();
+  auto westWetProgress = WestWetProgressReceipt::Create();
 
   auto itemField = ReadItemSurfaceFieldObservation();
   const auto causalRequest = ReadModernPendingCausalRequest();
@@ -1272,6 +1274,7 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
          IsRunning)
   {
     if (selectedRecovery) selectedRecovery->BeginFrame(rendered_frame_sequence + 1);
+    if (westWetProgress) westWetProgress->StartFrame(World.get(), rendered_frame_sequence);
     const auto frame_begin = std::chrono::high_resolution_clock::now();
     DeltaTime =
         std::chrono::duration<double>(frame_begin - LastFrameTime).count();
@@ -1635,7 +1638,9 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
         std::chrono::duration<double, std::milli>(frame_end - frame_begin)
             .count();
     RecordFrameTiming(swap_wait_ms, frame_wall_ms);
+    if (westWetProgress) westWetProgress->FinishFrame(World.get(), rendered_frame_sequence);
   }
+  if (westWetProgress) westWetProgress->DisarmFrame();
 
   StopFlightCapture(captureCheckpoint);
   finishModernMaterial();
