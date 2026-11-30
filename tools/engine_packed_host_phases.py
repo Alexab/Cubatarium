@@ -352,10 +352,15 @@ def read_rows(path):
     data = path.read_bytes()
     try:
         parsed = json.loads(data, object_pairs_hook=no_duplicate_keys)
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, UnicodeDecodeError):
         marker = b'{"schema":"packed-host-phase.v1"'
-        return [json.loads(line[line.index(marker):], object_pairs_hook=no_duplicate_keys)
-                for line in data.splitlines() if marker in line]
+        records = [line[line.index(marker):] for line in data.splitlines() if marker in line]
+        if not records:
+            raise  # A malformed pure JSON input is not an empty driver log.
+        # Localized CTest headers may use a different code page. Only the
+        # source writer's candidate JSON records require strict UTF-8 here.
+        return [json.loads(record.decode("utf-8"), object_pairs_hook=no_duplicate_keys)
+                for record in records]
     return parsed if isinstance(parsed, list) else parsed.get("samples", [parsed])
 
 

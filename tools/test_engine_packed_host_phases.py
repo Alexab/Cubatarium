@@ -229,6 +229,29 @@ class PackedHostCompositionTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "duplicate JSON field"):
                 read_rows(path)
 
+    def test_localized_cp1251_log_header_does_not_decode_as_phase_json(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "localized-driver.log"
+            row = sample()
+            header = "Завершение проверки CTest\n".encode("cp1251")
+            body = json.dumps(row, separators=(",", ":")).encode("utf-8")
+            path.write_bytes(header + b"2: " + body + b"\n")
+            self.assertEqual(read_rows(path), [row])
+
+    def test_phase_json_body_and_pure_json_encoding_remain_strict(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "malformed-driver.log"
+            body = json.dumps(sample(), separators=(",", ":")).encode("utf-8")
+            for corrupted in (body.replace(b'"operation":"rle"', b'"operation":"rle\xff"'),
+                              body.replace(b'"leases_before":1', b'"leases_before":')):
+                with self.subTest(corrupted=corrupted):
+                    path.write_bytes("Заголовок\n".encode("cp1251") + body + b"\n2: " + corrupted)
+                    with self.assertRaises((UnicodeDecodeError, json.JSONDecodeError)):
+                        read_rows(path)
+            path.write_bytes(b'{"samples":["\xff"]}')
+            with self.assertRaises(UnicodeDecodeError):
+                read_rows(path)
+
     def test_missing_required_phase_coverage_is_not_a_complete_profile(self):
         with self.assertRaisesRegex(ValueError, "coverage is incomplete"):
             verify_samples(phases())
