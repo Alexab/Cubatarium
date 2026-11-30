@@ -1,5 +1,7 @@
 """Fixture isolation must survive failed/interrupted diagnostic runs."""
+import os
 import tempfile
+import time
 import unittest
 import json
 import struct
@@ -10,6 +12,121 @@ from unittest.mock import Mock, patch
 from engine_smoke_run import isolated_fixture, world_fingerprint
 from engine_smoke_run import valid_png, inspection_evidence
 import engine_smoke_run
+from flight_sim_run import owned_flight_info_logs, read_world_startup_identity
+
+
+class FlightStartupArchiveTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.app = self.root / "flight_sim_report.json"
+        self.start = time.time() - 20
+        self.end = self.start + 19
+        self.set_world("IsolatedSavedWorld")
+        self.pid = 8042
+
+    def set_world(self, world):
+        self.app.write_text(json.dumps({"world": world}), encoding="utf-8")
+        os.utime(self.app, (self.end, self.end))
+
+    def shard(self, offset, text, pid=None):
+        stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime(self.start + offset))
+        path = self.root / f"Cubatarium.exe.test.User.log.INFO.{stamp}.{pid or self.pid}"
+        path.write_text(text + "\n", encoding="utf-8")
+        modified = self.start + max(1, offset)
+        os.utime(path, (modified, modified))
+        return path
+
+    def collect(self):
+        return owned_flight_info_logs(self.root, self.pid, self.start, self.end)
+
+    def read(self, logs):
+        return read_world_startup_identity(
+            "IsolatedSavedWorld", self.app, logs, self.start, finished_at=self.end
+        )
+
+    load_begin = ("[WorldLoadPerf] kind=load phase=init\n"
+                  "[WorldLoadPerf] kind=load phase=load_chunks")
+    queued = ("[WorldColumnSource] source=disk outcome=queued coord=(1,0,3) "
+              "demand_id=1 slices=9")
+    complete = ("[WorldColumnSource] source=disk outcome=complete coord=(1,0,3) "
+                "demand_id=1 timing_slices=9 file_read_ms=0.96")
+    load_end = ("[WorldLoadPerf] kind=load phase=spatial_chunks spatial_columns=121/121\n"
+                "[WorldLoadPerf] kind=load phase=prepare_view "
+                "chunk_files_read=0 voxels_from_files=0 spatial_columns=121/121")
+
+    def test_rollover_ignores_other_pid_and_earlier_invocation(self):
+        first = self.shard(1, self.load_begin + "\n" + self.queued)
+        middle = self.shard(2, self.complete + "\n" + self.load_end)
+        last = self.shard(3, "later rendering output, without startup markers")
+        self.shard(4, "[WorldLoadPerf] kind=create phase=init", pid=42)
+        self.shard(-40, "[WorldLoadPerf] kind=create phase=init")
+        self.shard(25, "[WorldLoadPerf] kind=create phase=init")
+        shards = self.collect()
+        self.assertEqual(shards, (first.resolve(), middle.resolve(), last.resolve()))
+        value = self.read(shards + (middle.resolve(),))
+        self.assertEqual(value["cache_mode"], "warm")
+        self.assertEqual(value["spatial_columns_loaded"], 121)
+        self.assertEqual(value["startup_disk_reads_completed"], 1)
+        self.assertEqual(value["info_log_shards"], [first.name, middle.name, last.name])
+        self.assertEqual(self.read(last)["cache_mode"], "unknown")
+        self.assertEqual(self.read(middle)["cache_mode"], "warm")
+
+    def test_missing_init_or_malformed_counters_stay_unknown(self):
+        self.assertEqual(self.read(self.collect())["cache_mode"], "unknown")
+        saved = self.shard(2, "[WorldLoadPerf] kind=load phase=prepare_view spatial_columns=121/121")
+        self.assertEqual(self.read(self.collect())["cache_mode"], "unknown")
+        self.shard(1, "[WorldLoadPerf] kind=load phase=init")
+        saved.write_text("[WorldLoadPerf] kind=load phase=prepare_view spatial_columns=121/10 "
+                         "chunk_files_read=broken voxels_from_files=-3\n", encoding="utf-8")
+        modified = self.start + 2
+        os.utime(saved, (modified, modified))
+        self.assertEqual(self.read(self.collect())["cache_mode"], "unknown")
+
+    def test_spatial_visits_without_saved_reads_stay_unknown(self):
+        self.shard(1, self.load_begin + "\n" + self.load_end)
+        value = self.read(self.collect())
+        self.assertEqual(value["spatial_columns_loaded"], 121)
+        self.assertEqual(value["startup_disk_reads_completed"], 0)
+        self.assertEqual(value["cache_mode"], "unknown")
+
+    def test_positive_file_counters_support_owned_logs_without_column_trace(self):
+        self.shard(1, self.load_begin + "\n" + self.load_end.replace(
+            "chunk_files_read=0", "chunk_files_read=2"))
+        value = self.read(self.collect())
+        self.assertEqual(value["startup_disk_reads_completed"], 0)
+        self.assertEqual(value["chunk_files_read"], 2)
+        self.assertEqual(value["cache_mode"], "warm")
+
+    def test_unmatched_malformed_or_out_of_phase_reads_stay_unknown(self):
+        self.shard(1, self.load_begin)
+        for name, rows in (
+            ("no_queued_demand", [self.complete, self.load_end]),
+            ("different_demand", [self.queued, self.complete.replace("demand_id=1", "demand_id=2"), self.load_end]),
+            ("different_coordinate", [self.queued, self.complete.replace("(1,0,3)", "(2,0,3)"), self.load_end]),
+            ("different_slice_count", [self.queued, self.complete.replace("timing_slices=9", "timing_slices=8"), self.load_end]),
+            ("ambiguous_demand", [self.queued, self.queued, self.complete, self.load_end]),
+            ("no_disk_file_read", [self.queued, self.complete.replace("file_read_ms=0.96", "file_read_ms=0"), self.load_end]),
+            ("not_a_finite_read", [self.queued, self.complete.replace("file_read_ms=0.96", "file_read_ms=inf"), self.load_end]),
+            ("reply_after_startup", [self.queued, self.load_end, self.complete]),
+            ("reply_before_queue", [self.complete, self.queued, self.load_end]),
+            ("startup_phase_unfinished", [self.queued, self.complete]),
+        ):
+            with self.subTest(case=name):
+                self.shard(2, "\n".join(rows))
+                value = self.read(self.collect())
+                self.assertEqual(value["startup_disk_reads_completed"], 0)
+                self.assertEqual(value["cache_mode"], "unknown")
+
+    def test_other_runtime_world_cannot_receive_a_cache_claim(self):
+        self.shard(1, "\n".join((self.load_begin, self.queued, self.complete, self.load_end)))
+        self.set_world("OtherWorld")
+        value = self.read(self.collect())
+        self.assertEqual(value["runtime_world"], "OtherWorld")
+        self.assertIs(value["runtime_world_matches_requested"], False)
+        self.assertEqual(value["startup_disk_reads_completed"], 0)
+        self.assertEqual(value["cache_mode"], "unknown")
 
 
 class IsolatedFixtureTest(unittest.TestCase):

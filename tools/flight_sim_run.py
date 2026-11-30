@@ -209,54 +209,151 @@ def read_flight_report_resolution(app_report_path: Path) -> list[int] | None:
     return [width, height]
 
 
+def owned_flight_info_logs(
+    logs_dir: Path, process_pid: int, started_at: float, finished_at: float
+) -> tuple[Path, ...]:
+    """Return standard glog INFO shards created by this child, in rotation order."""
+    if type(process_pid) is not int or process_pid <= 0 or finished_at < started_at:
+        return ()
+    candidates = []
+    for path in logs_dir.glob("Cubatarium.exe*.INFO.*"):
+        match = re.fullmatch(
+            r"Cubatarium\.exe.*\.INFO\.(\d{8}-\d{6})\.(\d+)", path.name
+        )
+        if match is None or int(match.group(2)) != process_pid:
+            continue
+        try:
+            # Glog stores local time at second precision in each shard name.
+            created = time.mktime(time.strptime(match.group(1), "%Y%m%d-%H%M%S"))
+            if not math.floor(started_at) <= created <= math.floor(finished_at):
+                continue
+            if path.is_symlink() or not path.is_file():
+                continue
+            modified = path.stat().st_mtime
+            if not started_at - 1.0 <= modified <= finished_at + 1.0:
+                continue
+            candidates.append((created, path.name, path.resolve()))
+        except (OSError, OverflowError, ValueError):
+            continue
+    return tuple(dict.fromkeys(path for _, _, path in sorted(candidates)))
+
+
+def observe_startup_disk_read(
+    record: str, queued: dict[int, tuple[str, int] | None], complete: set[int]
+) -> None:
+    """Join completed saved-column I/O to its earlier owned startup demand."""
+    fields = dict(re.findall(r"([A-Za-z_]+)=([^\s]+)", record))
+    outcome = fields.get("outcome")
+    coord = fields.get("coord", "")
+    if (fields.get("source") != "disk" or outcome not in ("queued", "complete")
+            or re.fullmatch(r"\(-?\d+,0,-?\d+\)", coord) is None):
+        return
+    try:
+        demand = int(fields["demand_id"])
+        slices = int(fields["slices" if outcome == "queued" else "timing_slices"])
+        read_ms = float(fields["file_read_ms"]) if outcome == "complete" else 0.0
+    except (KeyError, ValueError):
+        return
+    if demand <= 0 or slices <= 0:
+        return
+    identity = (coord, slices)
+    if outcome == "queued":
+        if demand in queued:
+            queued[demand] = None
+            complete.discard(demand)
+        else:
+            queued[demand] = identity
+    elif queued.get(demand) == identity and math.isfinite(read_ms) and read_ms > 0:
+        complete.add(demand)
+
+
 def read_world_startup_identity(
     requested_world: str,
     app_report_path: Path,
-    info_log_path: Path | None,
+    info_log_path: Path | tuple[Path, ...] | None,
     started_at: float,
+    *,
+    finished_at: float | None = None,
 ) -> dict:
-    """Report the runtime world and whether startup loaded or generated terrain."""
-    runtime_world = None
+    """Read native startup from a single INFO file or an ordered shard sequence."""
+    app_report = {}
     try:
         if (
             app_report_path.is_file()
             and app_report_path.stat().st_mtime >= started_at - 1.0
+            and (finished_at is None or app_report_path.stat().st_mtime <= finished_at + 1.0)
         ):
-            app_report = json.loads(app_report_path.read_text(encoding="utf-8"))
-            runtime_world = app_report.get("world")
+            payload = json.loads(app_report_path.read_text(encoding="utf-8"))
+            if isinstance(payload, dict):
+                app_report = payload
     except (OSError, json.JSONDecodeError):
         pass
+    runtime_world = app_report.get("world")
+    shards = ((info_log_path,) if isinstance(info_log_path, Path)
+              else tuple(dict.fromkeys(info_log_path or ())))
 
+    legacy_single_file = isinstance(info_log_path, Path)
     startup_rows: list[dict[str, str]] = []
-    if info_log_path is not None and info_log_path.is_file():
+    saw_load_init = False
+    in_spatial_phase = False
+    spatial_phase_finished = False
+    disk_queued: dict[int, tuple[str, int] | None] = {}
+    disk_complete: set[int] = set()
+    for shard in shards:
         try:
-            with info_log_path.open("r", encoding="utf-8", errors="replace") as stream:
+            with shard.open("r", encoding="utf-8", errors="replace") as stream:
                 for line in stream:
-                    marker = "[WorldLoadPerf]"
-                    index = line.find(marker)
-                    if index < 0:
-                        continue
-                    fields = dict(
-                        re.findall(r"([A-Za-z_]+)=([^\s]+)", line[index + len(marker) :])
-                    )
-                    if fields.get("kind") in ("load", "create"):
+                    load_marker = "[WorldLoadPerf]"
+                    index = line.find(load_marker)
+                    if index >= 0:
+                        fields = dict(re.findall(
+                            r"([A-Za-z_]+)=([^\s]+)", line[index + len(load_marker):]
+                        ))
+                        kind, phase = fields.get("kind"), fields.get("phase")
+                        if kind not in ("load", "create") or not phase:
+                            continue
                         startup_rows.append(fields)
-        except OSError:
-            pass
+                        # A WorldLoadPerf phase record is emitted on exit.
+                        if phase == "init":
+                            saw_load_init = kind == "load"
+                            in_spatial_phase = False
+                            spatial_phase_finished = False
+                            disk_queued.clear()
+                            disk_complete.clear()
+                        elif saw_load_init and kind == "load" and phase == "load_chunks":
+                            in_spatial_phase = not legacy_single_file
+                            spatial_phase_finished = False
+                            disk_queued.clear()
+                            disk_complete.clear()
+                        elif in_spatial_phase:
+                            spatial_phase_finished = kind == "load" and phase == "spatial_chunks"
+                            in_spatial_phase = False
+                        continue
 
-    init_row = next(
-        (row for row in startup_rows if row.get("phase") == "init"),
-        startup_rows[0] if startup_rows else {},
-    )
-    startup_kind = init_row.get("kind")
-    same_operation = [
-        row for row in startup_rows if row.get("kind") == startup_kind
-    ]
-    final_row = same_operation[-1] if same_operation else init_row
+                    disk_marker = "[WorldColumnSource]"
+                    index = line.find(disk_marker) if in_spatial_phase else -1
+                    if index >= 0:
+                        observe_startup_disk_read(
+                            line[index + len(disk_marker):], disk_queued, disk_complete
+                        )
+        except OSError:
+            continue
+
+    initial_rows = [i for i, row in enumerate(startup_rows) if row["phase"] == "init"]
+    if len(initial_rows) == 1:
+        startup_rows = startup_rows[initial_rows[0]:]
+    elif not legacy_single_file or initial_rows:
+        # A collected invocation must identify exactly one startup operation.
+        startup_rows = []
+    startup_kind = startup_rows[0]["kind"] if startup_rows else None
+    if any(row["kind"] != startup_kind for row in startup_rows):
+        startup_kind = None
+    final_row = startup_rows[-1] if startup_kind else {}
 
     def read_int(row: dict[str, str], key: str) -> int | None:
         try:
-            return int(row[key])
+            value = int(row[key])
+            return value if value >= 0 else None
         except (KeyError, TypeError, ValueError):
             return None
 
@@ -266,7 +363,8 @@ def read_world_startup_identity(
             return None, None
         left, right = value.split("/", 1)
         try:
-            return int(left), int(right)
+            done, total = int(left), int(right)
+            return (done, total) if 0 <= done <= total else (None, None)
         except ValueError:
             return None, None
 
@@ -276,12 +374,21 @@ def read_world_startup_identity(
     )
     chunk_files_read = read_int(final_row, "chunk_files_read")
     voxels_from_files = read_int(final_row, "voxels_from_files")
+    disk_columns_read = (
+        len(disk_complete) if startup_kind == "load" and spatial_phase_finished
+        and runtime_world == requested_world else 0
+    )
     has_saved_terrain = (
         (chunk_files_read or 0) > 0
         or (voxels_from_files or 0) > 0
-        or (spatial_done or 0) > 0
+        or disk_columns_read > 0
+        # Preserve the legacy caller contract for an explicitly supplied file.
+        or (legacy_single_file and (spatial_done or 0) > 0)
     )
-    if startup_kind == "create":
+    if runtime_world != requested_world:
+        storage_mode = "unknown"
+        cache_mode = "unknown"
+    elif startup_kind == "create":
         storage_mode = "new_world_generated"
         cache_mode = "cold"
     elif startup_kind == "load" and has_saved_terrain:
@@ -299,18 +406,9 @@ def read_world_startup_identity(
     except (KeyError, TypeError, ValueError):
         operation_ms = None
 
-    app_report = {}
-    try:
-        if (
-            app_report_path.is_file()
-            and app_report_path.stat().st_mtime >= started_at - 1.0
-        ):
-            app_report = json.loads(app_report_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        pass
-
     return {
         "requested_world": requested_world,
+        "info_log_shards": [shard.name for shard in shards],
         "runtime_world": runtime_world,
         "runtime_world_matches_requested": (
             runtime_world == requested_world if runtime_world else None
@@ -322,6 +420,7 @@ def read_world_startup_identity(
         "chunk_files_seen": read_int(final_row, "chunk_files_seen"),
         "chunk_files_read": chunk_files_read,
         "voxels_from_files": voxels_from_files,
+        "startup_disk_reads_completed": disk_columns_read,
         "spatial_columns_loaded": spatial_done,
         "spatial_columns_total": spatial_total,
         "generation_columns_completed": generation_done,
@@ -3494,9 +3593,15 @@ def main() -> int:
         print("running:", " ".join(sim_cmd), flush=True)
         with muted_test_audio(BIN / "config.json"):
             print("test audio: disabled (master/music/ambient/sfx/ui); restoring after exit", flush=True)
+            native_started_at = time.time()
             rc, runtime_resources = run_with_timeout(
                 sim_cmd, BIN, process_timeout, sample_resources=metrics_enabled
             )
+            native_finished_at = time.time()
+        info_shards = owned_flight_info_logs(
+            logs_dir, runtime_resources["process_pid"], native_started_at, native_finished_at
+        )
+        info_log = info_shards[-1] if info_shards else None
         runtime_resources["audio_disabled_for_test"] = True
         runtime_resources_summary = {
             "audio_disabled_for_test": True,
@@ -3539,19 +3644,9 @@ def main() -> int:
             if not metrics_enabled:
                 flight_report = flight_report_path
                 app_report = load_best(flight_report) or {}
-                info_log = None
-                if DIAG.is_file():
-                    import importlib.util
-
-                    spec = importlib.util.spec_from_file_location(
-                        "flight_sim_diag", DIAG
-                    )
-                    if spec and spec.loader:
-                        mod = importlib.util.module_from_spec(spec)
-                        spec.loader.exec_module(mod)
-                        info_log = mod.newest_info_log(t0, logs_dir=logs_dir)
                 world_startup_identity = read_world_startup_identity(
-                    str(args.world), flight_report, info_log, t0
+                    str(args.world), flight_report, info_shards, native_started_at,
+                    finished_at=native_finished_at,
                 )
                 from a21_run_manifest import build_run_manifest
 
@@ -3696,20 +3791,9 @@ def main() -> int:
         if getattr(args, "baseline_manual", None):
             analyze_cmd.extend(["--baseline-manual", str(args.baseline_manual)])
         ana = subprocess.call(analyze_cmd)
-        info_log = None
-        if DIAG.is_file():
-            import importlib.util
-
-            spec = importlib.util.spec_from_file_location("flight_sim_diag", DIAG)
-            if spec and spec.loader:
-                mod = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(mod)
-                info_log = mod.newest_info_log(t0, logs_dir=logs_dir)
         world_startup_identity = read_world_startup_identity(
-            str(args.world),
-            flight_report_path,
-            info_log,
-            t0,
+            str(args.world), flight_report_path, info_shards, native_started_at,
+            finished_at=native_finished_at,
         )
         expected_start_focus = expected_product_start_focus(args)
         actual_start_focus = normalize_focus(
