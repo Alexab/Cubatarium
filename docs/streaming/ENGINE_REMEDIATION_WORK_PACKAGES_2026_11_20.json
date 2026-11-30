@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "35/42 complete. S4.02 remains current. Preserve the supported current retained M_BlockMerge certificate across ordinary Rebuild, typed settings and four Stock register/synthetic/overlay-flush/unregister writers. Continue the existing prospective whole-operation and aggregate Append/source composition, all-nine actual-owner handoffs and default owner counts. Keep unknown histories/unsupported inputs0, shared placeholders, returned patches, immutable catalog versions and wrappers separate. C05/C06/E12, numerical admission usefulness and W81 remain open. S6.02 retains the medium-v2 observation and original strict projection FAIL; projection drafts/stages are not accepted here. Preserve independent final ordered transparency, observer-OFF, shared5 ms/local8 ms,0.01px/1e-6 depth/2RGB gates,S6.03 live controls,S6.04 D03-D07,S6.05-S6.07 and the full original S0-S6 native/backend/performance/memory/wet/transparency/ecology/2k matrix.",
+  "next_action": "35/42 complete. Preserve V3 as a completed negative differential: exact original geometry and raw0..80 reproduced, both auxiliary carriers still fail the original0.01px gate; no production resolver has been applied or accepted. Continue the existing bounded S6.02 source/production resolver prerequisite without relaxing0.01px/1e-6depth/2RGB, changing scene/profile or treating opaque RGB as the full wet/transparency/fog reference. S4.02 remains open: preserve the supported current retained M certificate and continue its same-lock prospective prior handoff, whole-operation/all-nine source composition and default-owner obligations. C05/C06/E12,W81,numerical usefulness,S6.03 live controls,S6.04 D03-D07, S6.05-S6.07 and the full original S0-S6 matrices remain open. No package closes in this checkpoint.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -2481,6 +2481,32 @@
     "canonical_release": "PASS",
     "unknown_refusal": "SOURCE0_NO_PROMOTION",
     "performance_claim": false,
+    "S4_02": "OPEN",
+    "completed_work_packages": 35,
+    "total_work_packages": 42,
+    "new_packages_closed": 0,
+    "full_goal_complete": false
+  },
+  "projection_carriers_differential_progress_2026_12_01": {
+    "status": "OBSERVED_DIFFERENTIAL_NO_FIX_STRICT_SCREEN_FAIL",
+    "evidence": {
+      "path": "docs/streaming/S6_02_PROJECTION_CARRIERS_DIFFERENTIAL_2026_12_01.json",
+      "size_bytes": 9909,
+      "sha256": "f0f33ac3298e74bf113c082007bb82be68e640260d5a695d72d388f2f3d43729"
+    },
+    "source_commit": "fbbf3ac7d0b7482186be86451e5c02400a046c9e",
+    "source_sha256": "8e7ad33826f51154cf6f5034fd8c868c715fc9c366d1971b4fbf1079b5ed0a51",
+    "exe_sha256": "cbeb41d79e35e31f29acb8255957d0711465b7cee2651298f1f36212eb285bfd",
+    "original_geometry": "BITWISE_REPRODUCED_RAW0_TO80_UNCHANGED",
+    "original_projection_gate": "FAIL_0_01PX_UNCHANGED",
+    "eye_relative_projection": "FAIL",
+    "source_basis_projection": "FAIL",
+    "production_fix_applied": false,
+    "production_acceptance": "NONE",
+    "native_app": "EXIT0_161FRAMES_NORMAL_SHUTDOWN_PASS_RESTORED",
+    "driver_exit": 1,
+    "canonical_release": "PASS",
+    "S6_02": "OPEN",
     "S4_02": "OPEN",
     "completed_work_packages": 35,
     "total_work_packages": 42,
