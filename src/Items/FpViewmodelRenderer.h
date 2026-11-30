@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <glm/mat4x4.hpp>
@@ -97,6 +98,18 @@ struct FpToolOcclusionAudit
   std::vector<FpToolArmIssue> Arms;
 };
 
+/// Read-only observation of one renderer's motion owner. The caller copies
+/// the borrowed preset and strings before advancing or destroying it.
+struct FpToolMotionAudit
+{
+  std::string_view ActiveItem, PresetId;
+  const ItemVisualPreset *Snapshot{nullptr};
+  glm::vec2 WieldOffset{0.f}, Bob{0.f}, LastAngles{0.f};
+  float BobPhase{0.f}, Animation{-1.f}, Duration{0.f}, Dig{-1.f}, FrameDt{0.f};
+  int DigButton{-1};
+  bool HaveLastAngles{false}, HoldAtEnd{false}, Holding{false};
+};
+
 struct FpViewmodelDrawAudit
 {
   GLuint SkinTexture{0};
@@ -167,6 +180,7 @@ public:
   void ClearHeldVisual();
   void EndUseVisual();
   void SetActiveItemHint(const std::string &itemId);
+  FpToolMotionAudit InspectToolMotionForQa() const noexcept;
 
   /// AFTER Geometry::Paint, BEFORE HUD. Default framebuffer.
   void DrawWorldOverlay(const FpViewmodelDrawParams &params);

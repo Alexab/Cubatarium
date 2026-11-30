@@ -4,6 +4,8 @@
 #include "Creatures/Visual/CreatureDrawQueue.h"
 #include "Game/Inventory/InventoryTypes.h"
 #include "Items/LegacyLooseItemDrawAudit.h"
+#include "Test/FpDigToolEventLifecycleFixture.h"
+#include "Test/Native/FpToolDepthReadback.h"
 #include "Test/Native/ItemPresentationQa.h"
 #include "Test/LegacyLooseQueueFixture.h"
 #include "World/Items/WorldItemSystem.h"
@@ -12,6 +14,8 @@
 #include <chrono>
 #include <cmath>
 #include <iostream>
+#include <string_view>
+#include <system_error>
 
 namespace
 {
@@ -416,18 +420,52 @@ void TestCases(const fs::path &repository, const fs::path &report_path, Json &re
 }
 } // namespace
 
+static fs::path CreateDigEventRun(const fs::path &directory)
+{
+  fs::create_directories(directory);
+  const auto tick = std::chrono::system_clock::now().time_since_epoch().count();
+  for (unsigned attempt = 0; attempt < 16; ++attempt)
+  {
+    const auto run = directory / ("run-" + std::to_string(tick) + "-" + std::to_string(attempt));
+    std::error_code error;
+    if (fs::create_directory(run, error))
+      return run / "driver.json";
+    if (error && error != std::errc::file_exists)
+      throw fs::filesystem_error("cannot create dig event run directory", run, error);
+  }
+  throw std::runtime_error("cannot reserve a unique dig event run directory");
+}
+
 int main(int argc, char **argv)
 {
-  if (argc != 3)
+  const std::string_view option = argc == 5 ? argv[1] : "";
+  const bool autoDig = option == "--fp-dig-tool-event-lifecycle-auto";
+  const bool dig = option == "--fp-dig-tool-event-lifecycle" || autoDig;
+  if (argc != 3 && !dig)
   {
-    std::cerr << "usage: legacy_fp_item_field_driver_test <repository-root> <report.json>\n";
+    std::cerr << "usage: legacy_fp_item_field_driver_test <repository-root> <report.json>\n"
+                 "       legacy_fp_item_field_driver_test --fp-dig-tool-event-lifecycle <repository-root> <fixture.json> <new report.json>\n"
+                 "       legacy_fp_item_field_driver_test --fp-dig-tool-event-lifecycle-auto <repository-root> <fixture.json> <run-directory>\n";
     return 2;
   }
-  const auto report_path = fs::absolute(argv[2]);
-  fs::create_directories(report_path.parent_path());
+  fs::path report_path;
+  try
+  {
+    const auto output = fs::absolute(argv[dig ? 4 : 2]);
+    report_path = autoDig ? CreateDigEventRun(output) : output;
+    fs::create_directories(report_path.parent_path());
+    Check(!dig || !fs::exists(report_path), "dig tool event output already exists");
+    if (dig)
+      std::cout << "FP dig tool event receipt " << report_path << '\n';
+  }
+  catch (const std::exception &error)
+  {
+    std::cerr << error.what() << '\n';
+    return 1;
+  }
   CubatariumSetSuppressErrorDialogs(true);
   CubatariumInitLogging(argv[0], false);
-  Json report{{"schema", "s5.04.legacy-fp-item-field.v1"}, {"status", "FAIL"},
+  Json report{{"schema", dig ? "fp-dig-tool-event-lifecycle-driver.v1" : "s5.04.legacy-fp-item-field.v1"}, {"status", "FAIL"},
               {"rows", Json::array()}};
   GLFWwindow *window = nullptr;
   try
@@ -445,7 +483,10 @@ int main(int argc, char **argv)
     (void)glGetError(); // GLEW may probe extension compatibility in a core context.
     report["driver"] = reinterpret_cast<const char *>(glGetString(GL_RENDERER));
     report["version"] = reinterpret_cast<const char *>(glGetString(GL_VERSION));
-    TestCases(fs::absolute(argv[1]), report_path, report);
+    if (dig)
+      cutum::fp_dig_tool_fixture::Run(fs::absolute(argv[2]), fs::absolute(argv[3]), report_path, report);
+    else
+      TestCases(fs::absolute(argv[1]), report_path, report);
     report["status"] = "PASS";
   }
   catch (const std::exception &error)
@@ -459,9 +500,16 @@ int main(int argc, char **argv)
   }
   glfwTerminate();
   CubatariumShutdownLogging();
-  std::ofstream output(report_path);
-  output << report.dump(2) << '\n';
-  output.close();
+  bool written;
+  if (dig)
+    written = cutum::WriteExclusiveFpDepthJson(report_path, report);
+  else
+  {
+    std::ofstream output(report_path);
+    output << report.dump(2) << '\n';
+    output.close();
+    written = output.good();
+  }
   std::cout << report.at("status").get<std::string>() << " " << report_path << '\n';
-  return report.at("status") == "PASS" && output.good() ? 0 : 1;
+  return report.at("status") == "PASS" && written ? 0 : 1;
 }

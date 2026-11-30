@@ -789,6 +789,27 @@ void UFpViewmodelRenderer::SetActiveItemHint(const std::string &itemId)
   Motion.ActiveItemHint = itemId;
 }
 
+FpToolMotionAudit UFpViewmodelRenderer::InspectToolMotionForQa() const noexcept
+{
+  FpToolMotionAudit audit;
+  audit.ActiveItem = Motion.ActiveItemHint;
+  audit.PresetId = Motion.Anim.PresetId;
+  audit.Snapshot = Motion.Anim.HaveSnapshot ? &Motion.Anim.Snapshot : nullptr;
+  audit.WieldOffset = {Motion.WieldOffsetX, Motion.WieldOffsetY};
+  audit.Bob = {BobX, BobY};
+  audit.LastAngles = {Motion.LastYaw, Motion.LastPitch};
+  audit.BobPhase = Motion.BobPhase;
+  audit.Animation = Motion.Anim.T;
+  audit.Duration = Motion.Anim.Duration;
+  audit.Dig = Motion.DigAnim;
+  audit.FrameDt = FrameDt;
+  audit.DigButton = Motion.DigButton;
+  audit.HaveLastAngles = Motion.HaveLastAngles;
+  audit.HoldAtEnd = Motion.Anim.HoldAtEnd;
+  audit.Holding = Motion.Anim.Holding;
+  return audit;
+}
+
 float UFpViewmodelRenderer::SampleEasing(float t, ItemVisualEasing easing) const
 {
   t = std::clamp(t, 0.f, 1.f);
