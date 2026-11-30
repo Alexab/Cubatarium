@@ -929,7 +929,8 @@ glm::mat4 UFpViewmodelRenderer::BuildRootMatrix(bool mirrorX) const
   return root;
 }
 
-void UFpViewmodelRenderer::DrawParts(const std::vector<Part> &parts,
+void UFpViewmodelRenderer::DrawParts(UShaderProgram &program,
+                                     const std::vector<Part> &parts,
                                      const glm::mat4 &mvpBase, GLuint skinAtlas)
 {
   GLint skinW = 0;
@@ -971,7 +972,7 @@ void UFpViewmodelRenderer::DrawParts(const std::vector<Part> &parts,
     const glm::mat4 model =
         glm::translate(glm::mat4(1.f), glm::vec3(p.ox, p.oy, p.oz)) *
         glm::scale(glm::mat4(1.f), glm::vec3(p.sx, p.sy, p.sz));
-    Shader->SetMat4("mvp_matrix", mvpBase * model);
+    program.SetMat4("mvp_matrix", mvpBase * model);
     glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, nullptr);
     if (ActiveAudit && p.useSkinAtlas)
       ActiveAudit->Arms.push_back(
@@ -1069,7 +1070,7 @@ void UFpViewmodelRenderer::DrawHeld(const InventoryEntryRef *entry,
   {
     if (!TryDrawGltfHeld(*entry, socket, mvpBase, light_world_item))
     {
-      DrawParts(ToolParts(entry->Id, socket), mvpBase, 0);
+      DrawParts(*Shader, ToolParts(entry->Id, socket), mvpBase, 0);
     }
     return;
   }
@@ -1348,13 +1349,8 @@ bool UFpViewmodelRenderer::TryDrawGltfHeld(const InventoryEntryRef &entry,
   auto program = Shader;
   if (light_world_item)
   {
-    // Keep the preview/skin program independent and load this program only
-    // when a gameplay item actually reaches the legacy glTF renderer.
-    program = ShaderManager->GetShader("fp_legacy_item");
+    program = GetWorldItemProgram();
     if (!program)
-      program = ShaderManager->CreateShader("fp_legacy_item", "shaders/vshader.glsl",
-                                             "shaders/fshader_fp_legacy_item.glsl");
-    if (!program || !program->IsValid())
       return false;
   }
   struct RestoreArmProgram
@@ -1446,13 +1442,179 @@ GLuint UFpViewmodelRenderer::ResolvePlayerSkin(
                                        "body", appearance);
 }
 
-bool UFpViewmodelRenderer::TryDrawLegacyAtlasArms(const glm::mat4 &mvpBase,
-                                                  bool leftHand,
-                                                  GLuint skinAtlas)
+namespace
 {
-  // Compatibility fallback for definitions without authored arm geometry.
-  DrawParts(leftHand ? ArmPartsLeft() : ArmPartsRight(), mvpBase, skinAtlas);
-  return true;
+void ObserveFpArmSkin(FpArmMaterialAudit &audit,
+                      const UCreatureTextureStorage &textures,
+                      const std::string &species,
+                      const ResolvedCreatureAppearance *appearance)
+{
+  if (!audit.SkinTexture)
+    return;
+  if (appearance)
+  {
+    const auto mapped = appearance->skinTextureOverrides.find("diffuse");
+    if (mapped != appearance->skinTextureOverrides.end() &&
+        textures.GetTexture(mapped->second) == audit.SkinTexture)
+      audit.SkinKey = mapped->second;
+  }
+  if (audit.SkinKey.empty())
+  {
+    for (const auto &key : {species + "/diffuse", species + "/body"})
+    {
+      if (textures.GetTexture(key) == audit.SkinTexture)
+      {
+        audit.SkinKey = key;
+        break;
+      }
+    }
+  }
+  // Catalog names can be supplied by overlays. This path is the shipped
+  // source candidate for the observed key, not a claim about uploaded bytes.
+  const auto *paths = IUPlatformPaths::TryGet();
+  if (paths && !audit.SkinKey.empty())
+  {
+    const bool is_skin = audit.SkinKey.compare(0, 5, "skin/") == 0;
+    const std::filesystem::path key(is_skin ? audit.SkinKey.substr(5) : audit.SkinKey);
+    audit.SkinSourceCandidatePath =
+        (paths->AssetRoot() / (is_skin ? "models/skins" : "models/creatures") /
+         key.parent_path() / "textures" / (key.filename().string() + ".png")).string();
+  }
+}
+
+void ObserveFpArmMaterialIssue(FpArmMaterialAudit &audit, size_t issueIndex,
+                               const BoneSkeletonCubeMeshCpu &cube,
+                               const FpToolArmIssue &arm)
+{
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  if (audit.IssueCount == audit.Issues.size())
+  {
+    audit.Overflow = true;
+    return;
+  }
+  auto &row = audit.Issues[audit.IssueCount++];
+  row.ArmIssueIndex = issueIndex;
+  if (cube.interleavedPosUv.size() != (row.SourceUv.size() / 2) * 5 ||
+      cube.indices.size() != row.SourceIndices.size())
+  {
+    audit.Unsupported = true;
+    return;
+  }
+  for (size_t vertex = 0; vertex < row.SourceUv.size() / 2; ++vertex)
+  {
+    row.SourceUv[2 * vertex] = cube.interleavedPosUv[5 * vertex + 3];
+    row.SourceUv[2 * vertex + 1] = cube.interleavedPosUv[5 * vertex + 4];
+  }
+  std::copy(cube.indices.begin(), cube.indices.end(), row.SourceIndices.begin());
+  row.PrimitiveMode = GL_TRIANGLES;
+  row.IndexType = GL_UNSIGNED_INT;
+  row.Program = arm.Program;
+  row.Texture = arm.Texture;
+  const auto getName = [](GLenum parameter) {
+    GLint value = 0;
+    glGetIntegerv(parameter, &value);
+    return static_cast<GLuint>(value);
+  };
+  row.Vao = getName(GL_VERTEX_ARRAY_BINDING);
+  row.ElementBuffer = getName(GL_ELEMENT_ARRAY_BUFFER_BINDING);
+  const auto getAttribute = [](GLuint attribute, GLuint &buffer, int &type,
+                               int &size, int &stride, uintptr_t &offset,
+                               bool &enabled, bool &normalized, bool &integer) {
+    GLint name = 0, flag = 0;
+    glGetVertexAttribiv(attribute, GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING, &name);
+    buffer = static_cast<GLuint>(name);
+    glGetVertexAttribiv(attribute, GL_VERTEX_ATTRIB_ARRAY_TYPE, &type);
+    glGetVertexAttribiv(attribute, GL_VERTEX_ATTRIB_ARRAY_SIZE, &size);
+    glGetVertexAttribiv(attribute, GL_VERTEX_ATTRIB_ARRAY_STRIDE, &stride);
+    glGetVertexAttribiv(attribute, GL_VERTEX_ATTRIB_ARRAY_ENABLED, &flag);
+    enabled = flag == GL_TRUE;
+    glGetVertexAttribiv(attribute, GL_VERTEX_ATTRIB_ARRAY_NORMALIZED, &flag);
+    normalized = flag == GL_TRUE;
+    glGetVertexAttribiv(attribute, GL_VERTEX_ATTRIB_ARRAY_INTEGER, &flag);
+    integer = flag == GL_TRUE;
+    void *pointer = nullptr;
+    glGetVertexAttribPointerv(attribute, GL_VERTEX_ATTRIB_ARRAY_POINTER, &pointer);
+    offset = reinterpret_cast<uintptr_t>(pointer);
+  };
+  getAttribute(0, row.PositionBuffer, row.PositionType, row.PositionSize,
+               row.PositionStride, row.PositionOffset, row.PositionEnabled,
+               row.PositionNormalized, row.PositionInteger);
+  getAttribute(1, row.UvBuffer, row.UvType, row.UvSize, row.UvStride,
+               row.UvOffset, row.UvEnabled, row.UvNormalized, row.UvInteger);
+
+  if (row.Program)
+  {
+    GLint linked = 0;
+    glGetProgramiv(row.Program, GL_LINK_STATUS, &linked);
+    row.Linked = linked == GL_TRUE;
+    if (row.Linked)
+    {
+      row.SamplerLocation = glGetUniformLocation(row.Program, "texture0");
+      row.LightLocation = glGetUniformLocation(row.Program, "uLightIntensity");
+      row.AnimFrameLocation = glGetUniformLocation(row.Program, "uAnimFrame");
+      row.AnimFrameCountLocation = glGetUniformLocation(row.Program, "uAnimFrameCount");
+      if (row.SamplerLocation >= 0)
+        glGetUniformiv(row.Program, row.SamplerLocation, &row.SamplerValue);
+      if (row.LightLocation >= 0)
+        glGetUniformfv(row.Program, row.LightLocation, &row.LightIntensity);
+      if (row.AnimFrameLocation >= 0)
+        glGetUniformiv(row.Program, row.AnimFrameLocation, &row.AnimFrameValue);
+      if (row.AnimFrameCountLocation >= 0)
+        glGetUniformiv(row.Program, row.AnimFrameCountLocation, &row.AnimFrameCountValue);
+    }
+  }
+  glGetIntegerv(GL_ACTIVE_TEXTURE, &row.ActiveTexture);
+  glGetIntegerv(GL_SAMPLER_BINDING, &row.SamplerBinding);
+  if (row.Texture)
+  {
+    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &row.TextureWidth);
+    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &row.TextureHeight);
+    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_INTERNAL_FORMAT, &row.InternalFormat);
+    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_RED_TYPE, &row.RedType);
+    constexpr GLenum sizes[] = {GL_TEXTURE_RED_SIZE, GL_TEXTURE_GREEN_SIZE,
+                                GL_TEXTURE_BLUE_SIZE, GL_TEXTURE_ALPHA_SIZE};
+    for (size_t i = 0; i < row.ColorBits.size(); ++i)
+      glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, sizes[i], &row.ColorBits[i]);
+    glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, &row.MinFilter);
+    glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, &row.MagFilter);
+    glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, &row.WrapS);
+    glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, &row.WrapT);
+    glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, &row.BaseLevel);
+    glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, &row.MaxLevel);
+  }
+  row.DepthTest = glIsEnabled(GL_DEPTH_TEST) == GL_TRUE;
+  row.Cull = glIsEnabled(GL_CULL_FACE) == GL_TRUE;
+  row.Blend = glIsEnabled(GL_BLEND) == GL_TRUE;
+  row.FramebufferSrgb = glIsEnabled(GL_FRAMEBUFFER_SRGB) == GL_TRUE;
+  GLboolean depthWrite = GL_FALSE, colorWrite[4]{};
+  glGetBooleanv(GL_DEPTH_WRITEMASK, &depthWrite);
+  glGetBooleanv(GL_COLOR_WRITEMASK, colorWrite);
+  row.DepthWrite = depthWrite == GL_TRUE;
+  for (size_t i = 0; i < row.ColorWrite.size(); ++i)
+    row.ColorWrite[i] = colorWrite[i] == GL_TRUE;
+  glGetIntegerv(GL_DEPTH_FUNC, &row.DepthFunc);
+  glGetIntegerv(GL_BLEND_SRC_RGB, &row.BlendSrcRgb);
+  glGetIntegerv(GL_BLEND_DST_RGB, &row.BlendDstRgb);
+  glGetIntegerv(GL_BLEND_SRC_ALPHA, &row.BlendSrcAlpha);
+  glGetIntegerv(GL_BLEND_DST_ALPHA, &row.BlendDstAlpha);
+  glGetIntegerv(GL_BLEND_EQUATION_RGB, &row.BlendEquationRgb);
+  glGetIntegerv(GL_BLEND_EQUATION_ALPHA, &row.BlendEquationAlpha);
+#else
+  (void)issueIndex;
+  (void)cube;
+  (void)arm;
+  audit.Unsupported = true;
+#endif
+}
+} // namespace
+
+std::shared_ptr<UShaderProgram> UFpViewmodelRenderer::GetWorldItemProgram() const
+{
+  auto program = ShaderManager->GetShader("fp_legacy_item");
+  if (!program)
+    program = ShaderManager->CreateShader("fp_legacy_item", "shaders/vshader.glsl",
+                                          "shaders/fshader_fp_legacy_item.glsl");
+  return program && program->IsValid() ? program : nullptr;
 }
 
 void UFpViewmodelRenderer::PrepareArmSource(
@@ -1573,7 +1735,8 @@ glm::vec3 UFpViewmodelRenderer::HandSocket(bool left) const
                           : (left ? kHandSocketL : kHandSocketR);
 }
 
-bool UFpViewmodelRenderer::TryDrawAuthoredArm(const glm::mat4 &mvpBase,
+bool UFpViewmodelRenderer::TryDrawAuthoredArm(UShaderProgram &armProgram,
+                                              const glm::mat4 &mvpBase,
                                               bool leftHand, GLuint skinAtlas)
 {
   const int side = leftHand ? 1 : 0;
@@ -1604,7 +1767,7 @@ bool UFpViewmodelRenderer::TryDrawAuthoredArm(const glm::mat4 &mvpBase,
       glBindVertexArray(vao);
       const glm::mat4 mvp =
           root * ArmFits[side] * transform * cube.restLocalMatrix;
-      Shader->SetMat4("mvp_matrix", mvp);
+      armProgram.SetMat4("mvp_matrix", mvp);
       glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(cube.indices.size()),
                      GL_UNSIGNED_INT, nullptr);
       if (ActiveAudit)
@@ -1648,6 +1811,9 @@ bool UFpViewmodelRenderer::TryDrawAuthoredArm(const glm::mat4 &mvpBase,
             issue.MvpLocation = glGetUniformLocation(issue.Program, "mvp_matrix");
           if (issue.MvpLocation >= 0)
             glGetUniformfv(issue.Program, issue.MvpLocation, &issue.BoundMvp[0][0]);
+          if (!leftHand && occlusion->ArmMaterial)
+            ObserveFpArmMaterialIssue(*occlusion->ArmMaterial,
+                                     occlusion->Arms.size() - 1, cube, issue);
         }
       }
       drew = true;
@@ -1821,6 +1987,7 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
   PrepareArmSource(params.Definition, params.Appearance.get());
   const auto socketR = HandSocket(false), socketL = HandSocket(true);
   auto *toolOcclusion = ActiveAudit ? ActiveAudit->ToolOcclusion : nullptr;
+  const auto armProgram = params.LightWorldArms ? GetWorldItemProgram() : Shader;
   if (toolOcclusion)
   {
     auto &witness = *toolOcclusion;
@@ -1845,12 +2012,40 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
     witness.OffhandActive = params.Offhand && !params.Offhand->empty;
     witness.AuthoredBow = DrawingAuthoredBow;
     witness.HasArmSource = ArmSource != nullptr;
+    if (auto *material = witness.ArmMaterial)
+    {
+      *material = {};
+      material->WorldRequested = params.LightWorldArms;
+      material->WorldProgramReady = params.LightWorldArms && bool(armProgram);
+      material->ExpectedProgram = armProgram ? armProgram->GetProgramID() : 0;
+      material->UnlitProgram = Shader->GetProgramID();
+      material->SkinTexture = skinAtlas;
+      material->RequestedIntensity = params.ItemLightIntensity;
+      if (CreatureTextures)
+        ObserveFpArmSkin(*material, *CreatureTextures, params.SpeciesId,
+                         params.Appearance.get());
+    }
   }
 
   Shader->Use();
   Shader->SetInt("texture0", 0);
   Shader->SetInt("uAnimFrame", 0);
   Shader->SetInt("uAnimFrameCount", 1);
+  const auto drawArm = [&](const glm::mat4 &mvp, bool left) {
+    // If preparing the gameplay program failed, only the arm is deferred.
+    // The ordinary held-item path can still run and the next frame can retry.
+    if (!armProgram)
+      return;
+    armProgram->Use();
+    if (params.LightWorldArms)
+    {
+      armProgram->SetInt("texture0", 0);
+      armProgram->SetFloat("uLightIntensity", params.ItemLightIntensity);
+    }
+    if (!TryDrawAuthoredArm(*armProgram, mvp, left, skinAtlas))
+      DrawParts(*armProgram, left ? ArmPartsLeft() : ArmPartsRight(), mvp, skinAtlas);
+    Shader->Use();
+  };
 
   glm::mat4 rootR = BuildRootMatrix(false);
   auto handProfile = [&](const glm::mat4 &root, const glm::vec3 &socket,
@@ -1898,11 +2093,7 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
   if (params.CarryHands > 0 && params.HasCarryContacts)
     rootR = AlignCarryPalm(rootR, pv, socketR, params.CarryRightNdc);
   DrawingLeftArm = false;
-  if (!TryDrawAuthoredArm(pv * rootR, false, skinAtlas) &&
-      !TryDrawLegacyAtlasArms(pv * rootR, false, skinAtlas))
-  {
-    DrawParts(ArmPartsRight(), pv * rootR, skinAtlas);
-  }
+  drawArm(pv * rootR, false);
   if (toolOcclusion && toolOcclusion->RecordDepth)
     toolOcclusion->RecordDepth(toolOcclusion->DepthOwner, FpToolDepthStage::RightArm);
   DrawHeld(params.Active, socketR, pv * rootR, params.LightLegacyWorldItem);
@@ -1944,14 +2135,9 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
   if (params.CarryHands == 2 && params.HasCarryContacts)
     rootL = AlignCarryPalm(rootL, pv, socketL, params.CarryLeftNdc);
   DrawingLeftArm = true;
-  // Drawing the typed right-hand item uses another program and unbinds it.
-  // Bind the skin program again before submitting the left arm's vertices.
+  // A typed right-hand item can unbind its program before the left arm.
   Shader->Use();
-  if (!TryDrawAuthoredArm(pv * rootL, true, skinAtlas) &&
-      !TryDrawLegacyAtlasArms(pv * rootL, true, skinAtlas))
-  {
-    DrawParts(ArmPartsLeft(), pv * rootL, skinAtlas);
-  }
+  drawArm(pv * rootL, true);
   if (BowPoseWeight <= .001f)
     DrawHeld(params.Offhand, socketL, pv * rootL, params.LightLegacyWorldItem);
 

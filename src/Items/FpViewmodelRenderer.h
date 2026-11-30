@@ -1,6 +1,7 @@
 #ifndef FP_VIEWMODEL_RENDERER_H
 #define FP_VIEWMODEL_RENDERER_H
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -26,6 +27,7 @@ class UBlockDefinitionStorage;
 class UTextureCubeStorage;
 class UCreatureTextureStorage;
 class UShaderManager;
+class UShaderProgram;
 struct ResolvedCreatureAppearance;
 struct CreatureDefinition;
 struct CreatureBoneSkeletonMeshAsset;
@@ -83,11 +85,52 @@ struct FpToolArmIssue
   bool Left{false};
 };
 
+struct FpArmMaterialIssue
+{
+  size_t ArmIssueIndex{0};
+  std::array<float, 48> SourceUv{};
+  std::array<uint32_t, 36> SourceIndices{};
+  int PrimitiveMode{0}, IndexType{0};
+  GLuint Vao{0}, PositionBuffer{0}, UvBuffer{0}, ElementBuffer{0};
+  int PositionType{0}, PositionSize{0}, PositionStride{0};
+  int UvType{0}, UvSize{0}, UvStride{0};
+  uintptr_t PositionOffset{0}, UvOffset{0};
+  bool PositionEnabled{false}, PositionNormalized{false}, PositionInteger{false};
+  bool UvEnabled{false}, UvNormalized{false}, UvInteger{false};
+  GLuint Program{0}, Texture{0};
+  int ActiveTexture{0}, SamplerBinding{0};
+  int SamplerLocation{-1}, SamplerValue{-1}, LightLocation{-1};
+  int AnimFrameLocation{-1}, AnimFrameCountLocation{-1};
+  int AnimFrameValue{-1}, AnimFrameCountValue{-1};
+  float LightIntensity{0.f};
+  bool Linked{false};
+  int TextureWidth{0}, TextureHeight{0}, InternalFormat{0}, RedType{0};
+  std::array<int, 4> ColorBits{};
+  int MinFilter{0}, MagFilter{0}, WrapS{0}, WrapT{0}, BaseLevel{0}, MaxLevel{0};
+  bool DepthTest{false}, DepthWrite{false}, Cull{false}, Blend{false};
+  int DepthFunc{0}, BlendSrcRgb{0}, BlendDstRgb{0}, BlendSrcAlpha{0}, BlendDstAlpha{0};
+  int BlendEquationRgb{0}, BlendEquationAlpha{0};
+  std::array<bool, 4> ColorWrite{};
+  bool FramebufferSrgb{false};
+};
+
+struct FpArmMaterialAudit
+{
+  std::array<FpArmMaterialIssue, 3> Issues{};
+  size_t IssueCount{0};
+  bool Overflow{false}, Unsupported{false};
+  bool WorldRequested{false}, WorldProgramReady{false};
+  GLuint ExpectedProgram{0}, UnlitProgram{0}, SkinTexture{0};
+  float RequestedIntensity{0.f};
+  std::string SkinKey, SkinSourceCandidatePath;
+};
+
 /// Borrowed by a single opt-in native QA frame.
 struct FpToolOcclusionAudit
 {
   void *DepthOwner{nullptr};
   void (*RecordDepth)(void *, FpToolDepthStage){nullptr};
+  FpArmMaterialAudit *ArmMaterial{nullptr};
   std::string Species, ArmDirectory, ArmFile, Geometry, Appearance, Backend;
   glm::vec2 WieldOffset{0.f}, Bob{0.f};
   float BobPhase{0.f}, Animation{-1.f}, Dig{-1.f}, UsePhase{0.f};
@@ -134,6 +177,7 @@ struct FpViewmodelDrawParams
   float ThrowCharge{0}, BowCharge{0};
   float ItemUsePhase{0.f}, ItemLightIntensity{1.f};
   bool LightLegacyWorldItem{false};
+  bool LightWorldArms{false};
   bool ItemUseHeld{false};
   int ItemInspectionMode{0};
   float ItemAmbient{.65f};
@@ -236,8 +280,8 @@ private:
   bool InitCubeMesh();
   bool EnsureArmSkinMesh(int texW, int texH);
   GLuint SolidTex(unsigned char r, unsigned char g, unsigned char b);
-  void DrawParts(const std::vector<Part> &parts, const glm::mat4 &mvpBase,
-                 GLuint skinAtlas);
+  void DrawParts(UShaderProgram &program, const std::vector<Part> &parts,
+                 const glm::mat4 &mvpBase, GLuint skinAtlas);
   std::vector<Part> ArmPartsRight() const;
   std::vector<Part> ArmPartsLeft() const;
   std::vector<Part> ToolParts(const std::string &itemId,
@@ -257,13 +301,11 @@ private:
   GLuint ResolvePlayerSkin(const std::string &speciesId,
                            const ResolvedCreatureAppearance *appearance) const;
   glm::mat4 BuildRootMatrix(bool mirrorX) const;
-  /// Mesh FP arms (box UV atlas path). Full GPU skinning remains optional.
-  bool TryDrawLegacyAtlasArms(const glm::mat4 &mvpBase, bool leftHand,
-                              GLuint skinAtlas);
+  std::shared_ptr<UShaderProgram> GetWorldItemProgram() const;
   void PrepareArmSource(const CreatureDefinition *definition,
                         const ResolvedCreatureAppearance *appearance);
-  bool TryDrawAuthoredArm(const glm::mat4 &mvpBase, bool leftHand,
-                          GLuint skinAtlas);
+  bool TryDrawAuthoredArm(UShaderProgram &program, const glm::mat4 &mvpBase,
+                          bool leftHand, GLuint skinAtlas);
   glm::vec3 HandSocket(bool left) const;
 
   std::shared_ptr<const CreatureBoneSkeletonMeshAsset> ArmSource;
