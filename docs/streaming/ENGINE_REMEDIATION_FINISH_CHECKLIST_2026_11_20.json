@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "35/42 complete; S4.02 remains current and OPEN. Initial empty, prepared ReplaceAll and same-call headless Load source declarations plus current ABI144/160/24 Release compatibility accepted only by S4_02_CATALOG_INITIAL_PREPARED_LOAD_RELEASE_2026_11_30.json. Continue the existing M_BlockMerge live mutable Merge/wrapper source ownership and actual same-domain nine-family runtime binding; preserve full C05/C06/E12, W81 provider boundary and all original requirements. No audit restart or invented cap. Independent S6.02 R2 observer/verifier/prereg is ready but UNBUILT/UNAPPLIED and needs one original actual packet and independent RGB/full3D evidence; original strict .01 FAIL remains. S6.03 five copied controls pass but remaining actual live/backend rows remain OPEN. S6.04 D03 is deferred at its S4 admission/copy/ABI dependency; do not integrate during this freeze. Preserve original S6.05-07 native/performance/memory/backend/wet/transparency/ecology/requested2k matrix and final reconciliation; old ABI136/152 and all first FAIL/UNTESTED outcomes remain immutable.",
+  "next_action": "35/42 complete; S4.02 remains current. Integrate the prepared live-json-handoff combinedR2 production prerequisite with same-lock receipt/payload, genuine old-producer negative and focused Release proof; refresh actual Registry+48B/inspector+56B source/ABI counts without fitting older evidence. It does not qualify aggregate Append or whole mutable Merge; continue existing source wrappers/all-nine same-domain binding, C05/C06/E12 and W81 residual. Parallel S6.02 current west_first raw packet at e070 is saved with strict projection FAIL and first wire shape FAIL; no current wet-distance/finalRGB acceptance. Fix the finite CPU fluid-column atomic admission/pending/publication problem within existing8ms and invalid-eye shallow veto; retain originals, do not raise budget or retune. The current one native exited0 and restored source/config; a second run requires the concrete addressed source change and fresh preregistration. Preserve S6.03 remaining actual controls, D03-D07 dependencies, full original S6.05-07 backend/native/performance/memory/wet/transparency/ecology/2k matrix and final reconciliation; no audit restart.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -3440,6 +3440,26 @@
     "full_M_BlockMerge": "OPEN",
     "full_C05_C06_E12": "OPEN",
     "parallel_S6_02_S6_03_preparation": "SCOPED_RESULTS_SAVED",
+    "full_S0_S6_complete": false
+  },
+  "west_first_current_operands_progress_2026_11_30": {
+    "status": "CURRENT_NATIVE_OBSERVED_BLOCKERS_FULL_S6_OPEN",
+    "evidence": {
+      "path": "docs/streaming/S6_02_WEST_FIRST_CURRENT_OPERANDS_2026_11_30.json",
+      "size_bytes": 11738,
+      "sha256": "c8cf6dbae7da1120e492b499e54ed0d64ab84728459d613267141388e80f46c2"
+    },
+    "source_commit": "e0700dd12add057cf7e8be1a09b336bc82345c9f",
+    "source_sha256": "495fa8a1ef81bb209ac2e0658baa6e4e3c3dd19cfa7af558239aaa19350b2d33",
+    "exe_sha256": "8b4d3c5a9341cead9bcb2293cd2163ec5e4b8e84b45c03038d93f98e5e48130e",
+    "actual_native_processes": 1,
+    "native_app_exit": 0,
+    "first_wire_verdict": "FAIL_RETAINED_DRAW_PROFILE",
+    "strict_projection": "FAIL_RETAINED_0.01018425146_GT_0.01",
+    "S6_02": "OPEN",
+    "completed_work_packages": 35,
+    "total_work_packages": 42,
+    "new_packages_closed": 0,
     "full_S0_S6_complete": false
   }
 }

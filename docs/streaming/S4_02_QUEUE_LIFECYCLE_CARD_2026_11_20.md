@@ -2275,3 +2275,12 @@ S4_02_CATALOG_INITIAL_PREPARED_LOAD_RELEASE_2026_11_30.json accepts only the ini
 Current source851776274/ABI144-160-24 Release: seven serial CPU/GPU compatibility drivers, complete independent S5 field/RGB/D24 and C05/C06 typed owner models pass. Startup30frames/81columns/1944sections and normal shutdown pass on an isolated World_261 clone; original world/config unchanged and clone archived exactly. Aggregate native UNTESTED, wrapper2 and runner1 remain original results.
 
 Parallel S6.02 observer R2 and six copied controls are prepared; actual packet and full RGB/3D remain open. S6.03 five copied controls restore exactly and62 originals are unchanged; live producer/backend coverage remains open. S6.04 D03 has a direct S4 admission/copy/ABI dependency and is deferred with no code patch.35/42 remains; whole S4.02, M_BlockMerge, C05/C06/E12, S6 and final reconciliation remain open. Continue existing live mutable Merge/wrapper source and nine-family runtime binding without restarting the audit.
+
+
+## 2026-11-30: current west_first operands and source blockers
+
+S6_02_WEST_FIRST_CURRENT_OPERANDS_2026_11_30.json records one actual current Release packet on the unchanged authored fixture. Native0/123frames/17.7347s and normal shutdown; driver legacy1 retained, source/config restored and owned world/pack archived. No60s exposure/route/performance acceptance. One root argv assertion failed before any installation/native; correction changed only wrapper validation.
+
+First wire FAIL remains polygon[FILL,0]; no gate normalization. Original independent source model verifies320cells, raw pixel/depth and opaque neutral RGB. Strict world-varying x-.01018425146 exceeds.01; original1e-6 depth passes. Wet/dry independent lengths are1.661227224863089/2.768714284770294 but shader wet guard/maps are off, so consumed wet distance and final transparent RGB stay UNTESTED. Current CPU slice admission9.9328ms exceeds8 before reading, publishes a settled empty result, and invalid-eye shallow veto disables map uniforms. Next implementation must make bounded progress and source-correct pending/publication without raising budget.
+
+S4 combinedR2 JSON prerequisite is prepared, not integrated: ordinary production source feed/receipt, one shared-lock phase, proposed Registry48B and inspector56B ABI refresh; aggregate Append and whole mutable upper remain0.35/42 remains; all original S0-S6 and current S4.02/C05/C06/E12 remain open.
