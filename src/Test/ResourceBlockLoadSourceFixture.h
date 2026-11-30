@@ -146,7 +146,8 @@ inline int Run(const char *reportPath)
         {"merge_coallocation",sizeof(std::_Ref_count_obj2<UBlockMergeRegistry>)},{"document",sizeof(CatalogJsonDocument)},
         {"sax",sizeof(detail::CatalogJsonSax)},{"source_only_registry_delta",48},
         {"storage_inspector",sizeof(detail::CatalogStorageInspector)},
-        {"publication_inspector",sizeof(DefinitionPublicationInspector)},
+        {"definition_publication_inspector",sizeof(DefinitionPublicationInspector)},
+        {"publication_root_inspector",sizeof(CatalogPublicationRootInspector)},
         {"storage_census",sizeof(CatalogStorageCensus)},
         {"catalog_object_kinds",static_cast<size_t>(CatalogObjectKind::Count)}};
 #endif
