@@ -74,17 +74,27 @@ public:
     RequireLegacyHeldCarrierOcclusion = Request.value("require_legacy_held_carrier_occlusion", false);
     RequireLegacyPhysicalCargo = Request.value("require_legacy_physical_cargo", false);
     RequireNaturalWorn = Request.value("require_natural_worn", false);
+    RequireNaturalLegacyWorn = Request.value("require_natural_legacy_worn", false);
     if (Ids.empty())
       throw std::runtime_error("World item capture has no IDs");
-    if (RequireNaturalWorn &&
-        (Ids.size() != 1 || Ids.front() != "leather_head" || PinActor || Subject != "item" ||
+    if ((RequireNaturalWorn || RequireNaturalLegacyWorn) &&
+        (RequireNaturalWorn == RequireNaturalLegacyWorn || Ids.size() != 1 ||
+         Ids.front() != (RequireNaturalLegacyWorn ? "qa_legacy_leather_head" : "leather_head") ||
+         PinActor || Subject != "item" ||
          !Interaction.empty() || RequireLegacyFp || ObserveLegacyLoose || RequireLegacyHeldCarrier ||
          RequireLegacyPhysicalCargo || Request.value("require_modern_fp_tool", false) ||
          Request.value("require_fp_tool_occlusion", false) || Request.value("perspective", "first") != "front" ||
          Request.value("hand", "right") != "right" || Request.value("mode", "creative") != "creative" ||
          Request.value("body", "male") != "male" || Request.at("light") != "interior-lit" ||
          Request.at("width") != 1600 || Request.at("height") != 900 || Request.at("scale") != 1))
-      throw std::runtime_error("Natural worn capture requires the fixed unpinned front leather_head room");
+      throw std::runtime_error("Natural worn capture requires its fixed unpinned front head-armor room");
+    if (RequireNaturalLegacyWorn)
+    {
+      const auto *definitions = world.GetItemDefinitionStorage();
+      const auto *definition = definitions ? definitions->Get("qa_legacy_leather_head") : nullptr;
+      if (!definition || definition->ModelPath != "models/items/leather_head/_itemgen_reference/model.gltf")
+        throw std::runtime_error("Legacy head armor requires its ordinary isolated definition and genuine archive path");
+    }
     if (RequireLegacyHeldCarrierOcclusion && !RequireLegacyHeldCarrier)
       throw std::runtime_error("Legacy held carrier occlusion requires the original carrier capture");
     if (RequireLegacyPhysicalCargo &&
@@ -365,18 +375,20 @@ public:
   }
   std::unique_ptr<NaturalWornBodyFieldAudit> CreateNaturalWornBodyAudit() const
   {
-    if (!RequireNaturalWorn || Done || !Ready || Seconds(Started) < 5. || Seconds(ItemStarted) < StageDelay())
+    if (!(RequireNaturalWorn || RequireNaturalLegacyWorn) || Done || !Ready || Seconds(Started) < 5. || Seconds(ItemStarted) < StageDelay())
       return {};
     const auto *actor = World.GetControlledCreature();
     if (!actor)
       throw std::runtime_error("Natural worn capture has no controlled actor");
     const auto &armor = actor->GetInventory().GetEquippedArmor(0);
-    if (armor.empty || armor.broken || armor.Id != "leather_head" || armor.instanceId == 0)
+    if (armor.empty || armor.broken ||
+        armor.Id != (RequireNaturalLegacyWorn ? "qa_legacy_leather_head" : "leather_head") || armor.instanceId == 0)
       throw std::runtime_error("Natural worn capture lost the actual head armor instance");
     auto audit = std::make_unique<NaturalWornBodyFieldAudit>();
     audit->Actor = actor->GetId();
     audit->ArmorInstance = armor.instanceId;
     audit->CaptureSequence = RenderFrameSequence + 1;
+    audit->LegacyProfile = RequireNaturalLegacyWorn;
     return audit;
   }
   void RecordNaturalWornBodyAudit(const NaturalWornBodyFieldAudit &audit)
@@ -390,16 +402,23 @@ public:
     const auto &worn = audit.Worn;
     const auto &torso = audit.Torso;
     const auto &outline = audit.Outline;
-    Require(worn.Request && worn.Admissions == 1 && worn.Flushes == 1 && worn.DrawCount == 2 &&
+    Require(audit.LegacyProfile || (worn.Request && worn.Admissions == 1 && worn.Flushes == 1 && worn.DrawCount == 2 &&
                 worn.Issues.Draws.size() == 2 && worn.HatPrepared && !worn.OwnSamplePositionPresent &&
-                audit.WornRangeEnd == audit.ActorRangeEnd && audit.WornRangeEnd - audit.WornRangeFirst == 1,
+                audit.WornRangeEnd == audit.ActorRangeEnd && audit.WornRangeEnd - audit.WornRangeFirst == 1),
             "one naturally equipped authored request issues both modern helmet primitives in the actor range");
+    const auto &legacy = audit.LegacyWorn;
+    Require(!audit.LegacyProfile || (legacy.Admissions == 1 && legacy.AttachmentCount == 2 &&
+                legacy.Stamps == 8 && legacy.DrawCount == 8 && legacy.DefaultWear && legacy.QueueKeysQualified &&
+                audit.WornRangeEnd == audit.ActorRangeEnd && audit.WornRangeEnd - audit.WornRangeFirst == 8),
+            "one ordinary legacy head item retains both default attachments and all eight actual indexed issues");
     Require(torso.Mesh && torso.Admissions == 1 && torso.Issue.Issues == 1 && torso.Bone == "body" &&
                 torso.CubeIndex == 0 && torso.QueueIndex >= audit.ActorRangeFirst && torso.QueueIndex < audit.WornRangeFirst,
             "one actual ordinary body/0 torso issues in the same rigid prefix");
     auto joined = RecordLegacyActorOcclusion(identity, audit.BodyPrefix, audit.ActorRangeFirst,
-        audit.WornRangeFirst, "natural-worn-body.depth-f32", "natural-worn-body-depth-refusal.json",
-        "natural-worn-body-depth-refusal.v1");
+        audit.WornRangeFirst,
+        audit.LegacyProfile ? "natural-legacy-worn-body.depth-f32" : "natural-worn-body.depth-f32",
+        audit.LegacyProfile ? "natural-legacy-worn-body-depth-refusal.json" : "natural-worn-body-depth-refusal.json",
+        audit.LegacyProfile ? "natural-legacy-worn-body-depth-refusal.v1" : "natural-worn-body-depth-refusal.v1");
     const auto &carrier = audit.Carrier;
     joined.update({{"creature_generation", audit.CreatureGeneration}, {"sample_requests", carrier.Requests},
                    {"observer_inline_bytes", sizeof(audit)},
@@ -450,38 +469,94 @@ public:
            {"uniforms_present", issue.UniformsPresent}, {"before_body", issue.BeforeBody}});
     }
     joined["selection_outline"] = std::move(selection);
-    auto material = Json::array();
-    for (const auto &draw : worn.Issues.Draws)
-      material.push_back({{"primitive", draw.Primitive}, {"node", draw.Node}, {"material", draw.Material},
-                          {"index_count", draw.Indices}, {"program", draw.Program}, {"texture", draw.Texture},
-                          {"uniforms_present", draw.UniformsPresent}, {"model", MatrixJson(draw.Model)},
-                          {"mvp", MatrixJson(draw.Mvp)}, {"camera", vec3(draw.Camera)},
-                          {"light_direction", vec3(draw.LightDirection)}, {"fog_color", vec3(draw.FogColor)},
-                          {"emissive", vec3(draw.Emissive)}, {"color", {draw.Color.r, draw.Color.g, draw.Color.b, draw.Color.a}},
-                          {"uniform_gain", draw.UniformGain}, {"ambient", draw.Ambient}, {"fog", draw.Fog},
-                          {"metallic", draw.Metallic}, {"roughness", draw.Roughness}, {"inspection_mode", draw.InspectionMode},
-                          {"albedo_unit", draw.AlbedoUnit}, {"active_texture_unit", draw.ActiveTextureUnit}});
-    joined["worn"] = {{"item_id", "leather_head"}, {"armor_slot", 0}, {"admissions", worn.Admissions},
-                     {"queue_index", audit.WornRangeFirst}, {"flushes", worn.Flushes}, {"draw_count", worn.DrawCount},
-                     {"model_path", worn.Path.generic_string()}, {"view_projection", MatrixJson(worn.ViewProjection)},
-                     {"hat_world", MatrixJson(worn.HatWorld)}, {"hat_low", vec3(worn.HatLow)}, {"hat_high", vec3(worn.HatHigh)},
-                     {"request_model", MatrixJson(worn.Request->Model)}, {"request_mvp", MatrixJson(worn.SubmittedMvp)},
-                     {"stamped_sky_block", vec2(worn.StampedLight)}, {"stamped_fog", worn.StampedFog},
-                     {"own_sample_position_present", worn.OwnSamplePositionPresent},
-                     {"texture_profile", NaturalTextureJson(worn.Texture)}, {"primitives", std::move(material)}};
-#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
-    const unsigned texture = worn.Issues.Draws.front().Texture;
-    Require(worn.Texture.Observed && texture != 0 && texture == worn.Issues.Draws.back().Texture,
-            "both held-out helmet primitives actually bind one genuine atlas");
-    auto atlas = ReadNaturalWornAtlas(texture, Path.parent_path());
-    atlas.update(identity);
-    if (atlas.at("accepted") != true)
+    if (audit.LegacyProfile)
     {
-      (void)WriteExclusiveFpDepthJson(Path.parent_path() / "natural-worn-atlas-refusal.json", atlas);
-      Require(false, "actual worn atlas mip capture or texture/PACK state restoration failed");
+      auto attachments = Json::array();
+      for (const auto &attachment : legacy.Attachments)
+        attachments.push_back({{"bone", attachment.Bone}, {"world", MatrixJson(attachment.World)},
+                               {"model", MatrixJson(attachment.Model)}});
+      auto primitives = Json::array();
+      for (const auto &primitive : legacy.Primitives)
+      {
+        const auto &draw = primitive.Issue;
+        Require(draw.Mesh && primitive.TextureStem && primitive.FileTexture && primitive.AliasedOwner &&
+                    draw.Issues == 1 && draw.UniformsPresent,
+                "legacy worn indexed issue retains its mesh owner and real source texture");
+        auto row = identity;
+        row.update({{"kind", "skeletal_mesh"}, {"attachment", primitive.Attachment},
+                    {"source_primitive", primitive.SourcePrimitive}, {"queue_index", primitive.QueueIndex},
+                    {"texture_stem", *primitive.TextureStem}, {"file_texture", primitive.FileTexture},
+                    {"aliased_owner", primitive.AliasedOwner}, {"texture_profile", NaturalTextureJson(primitive.Texture)},
+                    {"stamped_sky_block", vec2(primitive.StampedLight)}, {"stamped_fog", primitive.StampedFog},
+                    {"issues", draw.Issues}, {"mesh_hash", draw.MeshHash}, {"index_count", draw.IndexCount},
+                    {"program", draw.Program}, {"texture", draw.Texture}, {"submitted_texture", draw.SubmittedTexture},
+                    {"submitted_mvp", MatrixJson(draw.SubmittedMvp)}, {"bound_mvp", MatrixJson(draw.Mvp)},
+                    {"uniforms_present", draw.UniformsPresent}, {"uniform_sky_block", vec2(draw.Light)},
+                    {"uniform_lit_enabled", draw.LitEnabled},
+                    {"uniform_tint", {draw.Tint.r, draw.Tint.g, draw.Tint.b, draw.Tint.a}},
+                    {"uniform_fog_factor", draw.FogFactor}, {"uniform_fog_enabled", draw.FogEnabled},
+                    {"uniform_fog_color", vec3(draw.FogColor)}, {"uniform_env_min_ambient", draw.EnvMinAmbient},
+                    {"uniform_env_day_factor", draw.EnvDayFactor}, {"uniform_env_night_factor", draw.EnvNightFactor},
+                    {"uniform_env_sky_light_scale", draw.EnvSkyLightScale},
+                    {"depth_func", primitive.DepthFunc}, {"depth_test", primitive.DepthTest},
+                    {"depth_write", primitive.DepthWrite}, {"face_cull", primitive.FaceCull}});
+        row["positions"] = Json::array();
+        row["uvs"] = Json::array();
+        const auto &vertices = draw.Mesh->interleavedPosUv;
+        Require(vertices.size() % 5 == 0, "legacy position/UV stride matches the submitted indexed mesh");
+        for (size_t i = 0; i < vertices.size(); i += 5)
+        {
+          row["positions"].push_back({vertices[i], vertices[i + 1], vertices[i + 2]});
+          row["uvs"].push_back({vertices[i + 3], vertices[i + 4]});
+        }
+        row["indices"] = draw.Mesh->indices;
+        primitives.push_back(std::move(row));
+      }
+      joined["legacy_worn"] = {{"item_id", "qa_legacy_leather_head"}, {"armor_slot", 0},
+          {"admissions", legacy.Admissions}, {"attachment_count", legacy.AttachmentCount},
+          {"stamps", legacy.Stamps}, {"draw_count", legacy.DrawCount},
+          {"model_path", legacy.Path.generic_string()}, {"view_projection", MatrixJson(legacy.ViewProjection)},
+          {"fit", MatrixJson(legacy.Fit)}, {"wear_local", MatrixJson(legacy.WearLocal)},
+          {"source_low", vec3(legacy.SourceLow)}, {"source_high", vec3(legacy.SourceHigh)},
+          {"default_wear", legacy.DefaultWear}, {"queue_keys_qualified", legacy.QueueKeysQualified},
+          {"own_sample_position_present", false}, {"attachments", std::move(attachments)},
+          {"primitives", std::move(primitives)}};
     }
-    joined["worn"]["atlas_readback"] = std::move(atlas);
+    else
+    {
+      auto material = Json::array();
+      for (const auto &draw : worn.Issues.Draws)
+        material.push_back({{"primitive", draw.Primitive}, {"node", draw.Node}, {"material", draw.Material},
+                            {"index_count", draw.Indices}, {"program", draw.Program}, {"texture", draw.Texture},
+                            {"uniforms_present", draw.UniformsPresent}, {"model", MatrixJson(draw.Model)},
+                            {"mvp", MatrixJson(draw.Mvp)}, {"camera", vec3(draw.Camera)},
+                            {"light_direction", vec3(draw.LightDirection)}, {"fog_color", vec3(draw.FogColor)},
+                            {"emissive", vec3(draw.Emissive)}, {"color", {draw.Color.r, draw.Color.g, draw.Color.b, draw.Color.a}},
+                            {"uniform_gain", draw.UniformGain}, {"ambient", draw.Ambient}, {"fog", draw.Fog},
+                            {"metallic", draw.Metallic}, {"roughness", draw.Roughness}, {"inspection_mode", draw.InspectionMode},
+                            {"albedo_unit", draw.AlbedoUnit}, {"active_texture_unit", draw.ActiveTextureUnit}});
+      joined["worn"] = {{"item_id", "leather_head"}, {"armor_slot", 0}, {"admissions", worn.Admissions},
+                       {"queue_index", audit.WornRangeFirst}, {"flushes", worn.Flushes}, {"draw_count", worn.DrawCount},
+                       {"model_path", worn.Path.generic_string()}, {"view_projection", MatrixJson(worn.ViewProjection)},
+                       {"hat_world", MatrixJson(worn.HatWorld)}, {"hat_low", vec3(worn.HatLow)}, {"hat_high", vec3(worn.HatHigh)},
+                       {"request_model", MatrixJson(worn.Request->Model)}, {"request_mvp", MatrixJson(worn.SubmittedMvp)},
+                       {"stamped_sky_block", vec2(worn.StampedLight)}, {"stamped_fog", worn.StampedFog},
+                       {"own_sample_position_present", worn.OwnSamplePositionPresent},
+                       {"texture_profile", NaturalTextureJson(worn.Texture)}, {"primitives", std::move(material)}};
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+      const unsigned texture = worn.Issues.Draws.front().Texture;
+      Require(worn.Texture.Observed && texture != 0 && texture == worn.Issues.Draws.back().Texture,
+              "both held-out helmet primitives actually bind one genuine atlas");
+      auto atlas = ReadNaturalWornAtlas(texture, Path.parent_path());
+      atlas.update(identity);
+      if (atlas.at("accepted") != true)
+      {
+        (void)WriteExclusiveFpDepthJson(Path.parent_path() / "natural-worn-atlas-refusal.json", atlas);
+        Require(false, "actual worn atlas mip capture or texture/PACK state restoration failed");
+      }
+      joined["worn"]["atlas_readback"] = std::move(atlas);
 #endif
+    }
     auto uvs = Json::array();
     const auto &vertices = torso.Mesh->interleavedPosUv;
     for (size_t i = 0; i + 4 < vertices.size(); i += 5)
@@ -760,7 +835,7 @@ public:
         UtilityPending || Seconds(Started) < 5. ||
         Seconds(ItemStarted) < StageDelay())
       return Done;
-    if (RequireNaturalWorn && naturalWorn.is_null())
+    if ((RequireNaturalWorn || RequireNaturalLegacyWorn) && naturalWorn.is_null())
       return false;
     if (RequireLegacyPhysicalCargo && Stage < 4)
     {
@@ -965,7 +1040,7 @@ public:
                               {"field_revision", sample.field_revision}};
       ValidateLegacyPhysicalCargoCapture(frame);
     }
-    if (RequireNaturalWorn)
+    if (RequireNaturalWorn || RequireNaturalLegacyWorn)
       JoinNaturalWornCapture(frame, std::move(naturalWorn), *actor, active, captureSequence);
     if (!RequireLegacyHeldCarrier && Request.value("perspective", "first") != "first" && Subject == "item" &&
         active && !active->empty && active->kind == InventoryEntryKind::Item &&
@@ -1056,9 +1131,12 @@ private:
     frame["camera_projection"] = MatrixJson(camera->GetProjection());
     const auto cameraPosition = camera->GetRenderPosition();
     frame["render_camera_position"] = {cameraPosition.x, cameraPosition.y, cameraPosition.z};
-    frame["natural_worn_body"] = std::move(audit);
-    const auto &joint = frame.at("natural_worn_body");
-    Require(!armor.empty && !armor.broken && armor.Id == "leather_head" && armor.instanceId == Original.instanceId &&
+    const char *jointKey = RequireNaturalLegacyWorn ? "natural_legacy_worn" : "natural_worn_body";
+    frame[jointKey] = std::move(audit);
+    const auto &joint = frame.at(jointKey);
+    Require(!armor.empty && !armor.broken &&
+                armor.Id == (RequireNaturalLegacyWorn ? "qa_legacy_leather_head" : "leather_head") &&
+                armor.instanceId == Original.instanceId &&
                 (!active || active->empty) && frame.at("carry_hands") == 0 && frame.at("physical_bodies") == 0,
             "pure natural head armor remains in the assigned instance without world or held items");
     bool sameIdentity = true;
@@ -2387,12 +2465,12 @@ private:
     inv.SetActiveSlot(0, 0);
     auto &physics = UWorldItemSystem::Instance();
     physics.Clear();
-    if (RequireNaturalWorn)
+    if (RequireNaturalWorn || RequireNaturalLegacyWorn)
     {
       const auto *inserted = inv.GetActiveEntryRef();
       if (!inserted || inserted->empty || inserted->instanceId == 0 ||
           !inv.EquipArmor(0, *inserted, *world.GetItemDefinitionStorage(), true))
-        throw std::runtime_error("Cannot equip genuine leather_head via ordinary armor admission");
+        throw std::runtime_error("Cannot equip the genuine head-armor source via ordinary armor admission");
       Original = inv.GetEquippedArmor(0);
       ItemStarted = Clock::now();
       return;
@@ -2459,6 +2537,7 @@ private:
   bool RequireLegacyHeldCarrierOcclusion{false};
   bool RequireLegacyPhysicalCargo{false};
   bool RequireNaturalWorn{false};
+  bool RequireNaturalLegacyWorn{false};
   float FpRightGap{1e9f}, FpLeftGap{1e9f};
 };
 } // namespace cutum
