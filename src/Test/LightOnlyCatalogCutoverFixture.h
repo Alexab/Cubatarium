@@ -324,13 +324,13 @@ inline Json Render(UChunkMeshCache &cache, const UTextureCubeStorage &textures,
   for (size_t i = 0; i < Pixels.size(); ++i)
   {
     const auto point = Pixels[i];
+    const bool covered = !(removed && i == 1);
+    const auto expected = covered ? SourceColor(SourceBlockLight(emission, i)) : Background;
+    const float expectedDepth = covered ? FloorDepth : 1.f;
     Rgba rgba{};
     float depth{};
     glReadPixels(point[0], point[1], 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
     glReadPixels(point[0], point[1], 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, &depth);
-    const bool covered = !(removed && i == 1);
-    const auto expected = covered ? SourceColor(SourceBlockLight(emission, i)) : Background;
-    const float expectedDepth = covered ? FloorDepth : 1.f;
     pixels.push_back({{"pixel", point}, {"rgba", rgba}, {"depth", depth}, {"expected_rgba", expected},
                       {"expected_depth", expectedDepth}});
   }
@@ -537,11 +537,16 @@ inline void Run(const fs::path &root, const fs::path &reportPath, Json &report)
   Require(blocks.RecordLightCalculation(initial, oldCatalog) == targets.size(), "cold light records all ordinary certificates");
   auto &mesh = world->GetMeshService();
   auto &cache = mesh.GetCache();
-  SectionRenderLightBindings bindings;
+  auto bindings = std::make_shared<SectionRenderLightBindings>();
+  const std::weak_ptr<SectionRenderLightBindings> bindingOwner(bindings);
   // PrepareForWorld follows the normal capture epoch and world geometry identity.
-  cache.SetPrepareRenderLightFn([&](uint64_t epoch, const SectionGeometryRenderInputs &geometry,
-                                    const SectionRenderLightSnapshot &light)
-  { return bindings.PrepareForWorld(epoch, geometry, light); });
+  cache.SetPrepareRenderLightFn([bindingOwner](uint64_t epoch, const SectionGeometryRenderInputs &geometry,
+                                              const SectionRenderLightSnapshot &light)
+      -> std::shared_ptr<SectionRenderLightBinding>
+  {
+    const auto live = bindingOwner.lock();
+    return live ? live->PrepareForWorld(epoch, geometry, light) : nullptr;
+  });
   mesh.RebuildAll(blocks, registry);
   receipt["cold_settle"] = Settle(*world);
   Require(cache.HasDrawableGreedyMesh(Section) && !cache.HasLiveGpuDraw(Section) &&
@@ -566,7 +571,7 @@ inline void Run(const fs::path &root, const fs::path &reportPath, Json &report)
   BoundSectionLightProbe probe;
 
   auto &before = receipt["baseline"];
-  before = ObserveFrame(*world, *textures, bindings, backend, pass, program, target, probe, receiver, 14, false);
+  before = ObserveFrame(*world, *textures, *bindings, backend, pass, program, target, probe, receiver, 14, false);
   RequirePixels(before);
   auto &after = receipt["emission_only"];
   {
@@ -581,7 +586,7 @@ inline void Run(const fs::path &root, const fs::path &reportPath, Json &report)
                 registry.GetLightEmission(source) == 6 && blocks.GetBlock(Emitter) == source,
             "ordinary typed Core publication changes only the live same-ID emission with preserved geometry lineage");
     const auto settled = Settle(*world);
-    after = ObserveFrame(*world, *textures, bindings, backend, pass, program, target, probe, receiver, 6, false);
+    after = ObserveFrame(*world, *textures, *bindings, backend, pass, program, target, probe, receiver, 6, false);
     after["mesh_service"] = settled;
     after["geometry_work"] = Counters(work.Snapshot());
   }
@@ -593,6 +598,18 @@ inline void Run(const fs::path &root, const fs::path &reportPath, Json &report)
   for (const char *key : {"geometry", "mesh_publication_count", "mesh_revision", "section_mesh_revision",
                           "geometry_publication_revision", "lease", "lease_words", "gpu_geometry"})
     Require(after.at(key) == before.at(key), "emission preserves geometry, published lease and resident GPU buffer payload identity");
+  const auto &oldDraws = before.at("draws");
+  const auto &newDraws = after.at("draws");
+  Require(oldDraws.size() == newDraws.size(), "emission retains every submitted material row");
+  for (size_t i = 0; i < oldDraws.size(); ++i)
+  {
+    Require(oldDraws[i].at("actual_material") == newDraws[i].at("actual_material"),
+            "emission retains each actual material texture and all source atlas bytes");
+    if (oldDraws[i].contains("actual_field"))
+      for (const char *key : {"program", "atlas", "table"})
+        Require(oldDraws[i].at("actual_field").at(key) == newDraws[i].at("actual_field").at(key),
+                "emission refreshes the field through the same actual shader atlas and table");
+  }
   Require(after.at("full_catalog") != before.at("full_catalog") && after.at("field_incarnation") == before.at("field_incarnation") &&
               after.at("field_revision").get<uint64_t>() > before.at("field_revision").get<uint64_t>() && VoxelIdentity(blocks) == voxels,
           "emission installs new field authority and leaves every authored block unchanged");
@@ -604,7 +621,7 @@ inline void Run(const fs::path &root, const fs::path &reportPath, Json &report)
     Require(world->DelBlockAt(Receivers[1]) && blocks.GetBlock(Receivers[1]) == BLOCK_AIR,
             "ordinary world geometry edit removes only the second floor receiver");
     const auto settled = Settle(*world);
-    control = ObserveFrame(*world, *textures, bindings, backend, pass, program, target, probe, receiver, 6, true);
+    control = ObserveFrame(*world, *textures, *bindings, backend, pass, program, target, probe, receiver, 6, true);
     control["mesh_service"] = settled;
     control["geometry_work"] = Counters(work.Snapshot());
   }
