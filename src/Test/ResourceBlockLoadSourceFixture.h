@@ -4,6 +4,7 @@
 #include "Test/OrdinaryNewObservation.h"
 #include "Test/HeadlessDefinitionLoadSourceFixture.h"
 #include "WorldGen/Core/CatalogRuntimeDomain.h"
+#include <algorithm>
 #include <array>
 #include <filesystem>
 #include <fstream>
@@ -14,6 +15,14 @@ namespace cutum::resource_block_load_source_fixture
 {
 using Json=nlohmann::json;
 namespace fs=std::filesystem;
+inline std::string Row(int index)
+{
+  const auto name=index==0?std::string(129,'n'):"headless_"+std::to_string(index);
+  return "{\"name\":\""+name+"\",\"id\":"+std::to_string(2000+index)+
+      ",\"types\":[\""+std::string(index==0?4097:129,char('a'+index%26))+"\",\"solid\",42],"
+      "\"physics\":{\"preset\":\"solid\"},\"render\":{\"style\":\"cross\"},"
+      "\"textures\":[\"common\",\"common\",\"common\",\"common\",\"common\",\"common\"]}";
+}
 inline size_t ExpectedConversion(size_t bytes)
 {
   // Reuse accepted C05 C(N+1,N). This is ONE conversion only, not Append.
@@ -62,14 +71,14 @@ inline int Run(const char *reportPath)
     fs::create_directories(root/"single/blocks");fs::create_directories(root/"short/blocks");
     const auto write=[](const fs::path &path,const std::string &text){headless_definition_load_source_fixture::Write(path,text);};
     std::vector<std::string> rows;size_t expectedBytes=0,expectedSum=0,largest=0;
-    for(int i=0;i<17;++i){rows.push_back(headless_definition_load_source_fixture::Row(i));write(root/"wide/blocks"/(std::to_string(i)+".json"),rows.back());
+    for(int i=0;i<17;++i){rows.push_back(Row(i));write(root/"wide/blocks"/(std::to_string(i)+".json"),rows.back());
       expectedBytes+=rows.back().size();expectedSum+=ExpectedConversion(rows.back().size());largest=std::max(largest,rows.back().size());}
     write(root/"single/blocks/one.json",rows[0]);
-    const std::string shortRow="{\"name\":\"only_new\",\"id\":7000,\"hardness\":78}";
+    const std::string shortRow="{\"name\":\"only_new\",\"id\":3500,\"hardness\":78,\"textures\":[\"common\",\"common\",\"common\",\"common\",\"common\",\"common\"]}";
     write(root/"short/blocks/one.json",shortRow);
-    const std::string duplicate="{\"name\":\"discarded\",\"name\":\"last\",\"id\":6000,\"id\":6001,\"types\":[\"one\",false,\"two\"]}";
+    const std::string duplicate="{\"name\":\"discarded\",\"name\":\"last\",\"id\":3000,\"id\":3001,\"types\":[\"one\",false,\"two\"],\"textures\":[\"common\",\"common\",\"common\",\"common\",\"common\",\"common\"]}";
     const std::string ignored="{\"name\":\"\",\"id\":0}";
-    const std::string wrong="{\"name\":7,\"id\":6002}";
+    const std::string wrong="{\"name\":7,\"id\":3002}";
     write(root/"mixed/blocks/duplicate.json",duplicate);write(root/"mixed/blocks/ignored.json",ignored);
     write(root/"mixed/blocks/wrong.json",wrong);write(root/"mixed/blocks/bad.json","{");write(root/"mixed/blocks/not-json.PNG","not a JSON file");
     const auto manifest=[&](const char *name){ResourcePackManifest out;out.Id=name;out.Root=root/name;return out;};
@@ -79,7 +88,9 @@ inline int Run(const char *reportPath)
     const auto blocks=UResourcePack::LoadBlocks(wide,&direct,&observer);
     check(probe.calls==17&&probe.okay,"completed exact source is handed off before candidate conversion/Append");
     bool values=blocks.size()==17;
-    for(const auto &row:blocks)values=values&&!row.Definition.Name.empty()&&row.Definition.Types.size()==2;
+    for(const auto &row:blocks)values=values&&!row.Definition.Name.empty()&&row.Definition.Types.size()==2&&
+        row.Definition.Id>=2000&&row.Definition.Id<2017&&
+        std::all_of(row.TextureStems.begin(),row.TextureStems.end(),[](const auto &stem){return stem=="common";});
     check(values,"17 authored real ResourcePack outputs unchanged");
     check(direct.files==17&&direct.logical_bytes==expectedBytes&&direct.candidate_conversion_sum==expectedSum&&
         direct.largest_input==largest&&direct.QualifiedConversionSourceSum()==expectedSum,
@@ -105,7 +116,7 @@ inline int Run(const char *reportPath)
         "exact source retry has unchanged output and declaration");
     ResourceBlockSourceReceipt mixedSource;
     const auto mixedBlocks=UResourcePack::LoadBlocks(mixed,&mixedSource);
-    check(mixedBlocks.size()==1&&mixedBlocks[0].Definition.Name=="last"&&mixedBlocks[0].Definition.Id==6001&&
+    check(mixedBlocks.size()==1&&mixedBlocks[0].Definition.Name=="last"&&mixedBlocks[0].Definition.Id==3001&&
         mixedSource.files==3&&mixedSource.logical_bytes==duplicate.size()+ignored.size()+wrong.size()&&!mixedSource.supported&&
         mixedSource.QualifiedConversionSourceSum()==0,"duplicate/schema/empty/parse-error/non-JSON skip policy preserved; parse failure is unknown0");
 
