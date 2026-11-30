@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Blocks/BlockRegistry.h"
 #include "Core/Jobs/PipelineAdmission.h"
 #include "Render/Lighting/SectionRenderLightBindings.h"
 #include "Render/Mesh/ChunkMeshCache.h"
@@ -330,11 +331,15 @@ void RunCacheControls(Check expect, UBlockRegistry &registry,
   settings.FrustumCulling = false;
   settings.Lighting = LightingMode::Full;
   auto &credits = UPipelineAdmission::Get();
+  // The physical solver requires a catalog entry for every occupied cell.
+  const BlockId stone = registry.GetIdByTypeName("stone");
+  expect(stone != BLOCK_AIR, "the real relight input uses a registered opaque material");
   for (const auto mode : {Case::CounterUnmapFalse, Case::NoFinalFence,
                          Case::InlineNoFinalFence, Case::QuadMapReadError})
   {
     const glm::ivec3 coord(static_cast<int>(mode), 0, 0);
     const auto cell = coord * CHUNK_SIZE + glm::ivec3(8);
+    const auto replacement_cell = cell + glm::ivec3(1, 0, 0);
     const auto result_base = credits.ResultPendingBytes();
     const auto gpu_base = credits.GpuPendingBytes();
     Driver driver;
@@ -342,7 +347,7 @@ void RunCacheControls(Check expect, UBlockRegistry &registry,
     world.SetFluidDefinitions(definitions);
     world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
     world.SetLightingConfigurationIdentity(static_cast<uint64_t>(LightingMode::Full));
-    world.SetBlock(cell, kPreviousShell);
+    world.SetBlock(cell, stone);
     const auto catalog = registry.GetDefinitionsCatalogSnapshot();
     UGpuGreedyMesher backend;
     SectionRenderLightBindings resources;
@@ -373,7 +378,8 @@ void RunCacheControls(Check expect, UBlockRegistry &registry,
       spec.min_world_y = world.GetVerticalProfile().MinY;
       spec.max_world_y = world.GetVerticalProfile().MaxY;
       const auto light = UChunkRelightSnapshot::CaptureSections(world, spec, {coord}).Compute(registry);
-      expect(light.inputs_complete && light.chunks.size() == 1 && light.chunks[0].padded_light,
+      expect(light.unknown_input_chunks == 0 && light.inputs_complete &&
+                 light.chunks.size() == 1 && light.chunks[0].padded_light,
              "the actual light producer computes complete physical input");
       auto &manager = world.GetChunkManager();
       manager.ReplaceComputedSectionLightVolume(coord, *light.chunks[0].padded_light, true, true);
@@ -414,7 +420,8 @@ void RunCacheControls(Check expect, UBlockRegistry &registry,
     const auto prior_faces = ReadFaces(allocator, prior_index);
     const auto prior_content = cache.GetDrawnCenterContentRev(coord);
     const auto free_slots = allocator.GetFreeSlotCount();
-    world.SetBlock(cell, kReplacementShell);
+    world.SetBlock(replacement_cell, stone);
+    world.SetBlock(cell, BLOCK_AIR);
     admit_packed();
     const auto &queued = CacheAccess::PackedRangePending(cache);
     const auto failed_job = queued.stageTrace.job_id;
@@ -485,12 +492,18 @@ void RunCacheControls(Check expect, UBlockRegistry &registry,
                !cache.HasLiveGpuDraw(coord) && allocator.GetSlot(coord) == nullptr &&
                cache.GetDrawnCenterContentRev(coord) == chunk->GetContentRevision() &&
                !cache.IsChunkMeshDirty(coord) && cache.GetPendingGpuAppliesCount() == 0 &&
-               batches && batches->size() == 1 && batches->front().blockId == kReplacementShell &&
+               batches && batches->size() == 1 && batches->front().blockId == stone &&
                batches->front().vertices.size() == kFaceCount * 4 && batches->front().indices.size() == kFaceCount * 6 &&
                batches->front().renderLightBinding && resources.IsResident(batches->front().renderLightBinding) &&
                driver.fences == 0 && driver.emits == 0 &&
                credits.GpuPendingBytes() == gpu_base && credits.ResultPendingBytes() == result_base,
            "one fresh CPU publication pays the debt and replaces the packed draw with current lit geometry");
+    const auto &vertices = batches->front().vertices;
+    const auto bounds = std::minmax_element(
+        vertices.begin(), vertices.end(), [](const auto &a, const auto &b) { return a.px < b.px; });
+    expect(bounds.first->px == static_cast<float>(replacement_cell.x) - 0.5f &&
+               bounds.second->px == static_cast<float>(replacement_cell.x) + 0.5f,
+           "the CPU successor draws the relocated stone at its exact authored x bounds");
     size_t terminal_count = 0, successor_count = 0;
     uint64_t successor_job{};
     for (size_t index = 0; index < 64; ++index)
