@@ -6,6 +6,7 @@
 #include "Creatures/Visual/CreaturePartMeshData.h"
 #include "Creatures/Visual/CreatureTextureResolver.h"
 #include "Creatures/Visual/CreatureTextureStorage.h"
+#include "Creatures/Visual/RigidCreatureFieldAudit.h"
 #include "Render/Engine/GeometryEngine.h"
 #include <glm/gtc/matrix_transform.hpp>
 #include <optional>
@@ -174,10 +175,10 @@ FindPartPose(const std::unordered_map<std::string, CreaturePartPose> &poses,
 } // namespace
 
 void UCreatureVisualRigid::UpdatePose(const UCreature &creature,
-                                      const CreatureLocomotionFacts & /*facts*/,
+                                      const CreatureLocomotionFacts &facts,
                                       const CreaturePoseParams &pose,
                                       const CreatureDefinition &animDef,
-                                      float /*dt*/)
+                                      float dt)
 {
   BodyOrigin = creature.GetFeetPosition();
   BodyYawDeg = ComputeBodyYawDeg(creature, animDef);
@@ -189,6 +190,37 @@ void UCreatureVisualRigid::UpdatePose(const UCreature &creature,
   PartPoses = pose.Parts;
   if (creature.ExternalMotion)
     PartPoses.clear();
+  if (auto *audit = URigidCreatureFieldAuditScope::Current;
+      audit && audit->Actor == creature.GetId())
+  {
+    ++audit->PoseUpdates;
+    audit->Visual = this;
+    auto &source = audit->Pose;
+    source.Facts = facts;
+    source.CreatureId = creature.GetTypeId();
+    source.DefinitionId = animDef.Id;
+    source.Backend = Appearance.visualBackend;
+    source.TextureLayout = Appearance.textureLayout;
+    source.FeetPosition = BodyOrigin;
+    source.BoundsSize = SizeBlocks;
+    source.ActorYaw = creature.GetYaw();
+    source.DefYawOffset = animDef.visual.modelYawOffsetDeg;
+    source.BodyYaw = BodyYawDeg;
+    source.EyeHeight = creature.GetEyeOffset().y;
+    source.ViewEyeHeight = creature.GetLocomotion().GetViewEyeHeight();
+    source.StanceBlend = creature.GetLocomotion().GetStanceBlend();
+    source.PresenterCrouch = pose.crouchUpperDrop;
+    source.CrouchDrop = CrouchUpperDrop;
+    source.ExternalMotion = static_cast<bool>(creature.ExternalMotion);
+    source.Delta = dt;
+    source.WalkSpeed = animDef.locomotion.walkSpeed;
+    const auto &anim = animDef.visual.Animation;
+    source.LegSwing = anim.legSwingDeg;
+    source.TailSwing = anim.tailSwingDeg;
+    source.BodyBob = anim.bodyBobBlocks;
+    source.RunSpeedMultiplier = anim.runSpeedMultiplier;
+    source.FlyBodyPitch = anim.flyBodyPitchDeg;
+  }
 }
 
 void UCreatureVisualRigid::SubmitDraw(const CreatureDrawContext &ctx,
@@ -238,6 +270,11 @@ void UCreatureVisualRigid::SubmitDraw(const CreatureDrawContext &ctx,
   const CreatureTextureLayout textureLayout =
       ParseCreatureTextureLayout(Appearance.textureLayout);
 
+  auto *audit = URigidCreatureFieldAuditScope::Current;
+  if (audit && audit->Visual != this)
+    audit = nullptr;
+  if (audit)
+    audit->Pose.ViewProjection = viewProj;
   if (drawTextured && creatureTextures)
   {
     for (const ResolvedCreaturePart &part : Appearance.Parts)
@@ -251,6 +288,33 @@ void UCreatureVisualRigid::SubmitDraw(const CreatureDrawContext &ctx,
         req.Mvp = viewProj * model;
         req.Texture = tex;
         req.PartMesh = MeshForPart(part, textureLayout);
+        if (audit)
+        {
+          const size_t index = audit->Admissions++;
+          if (index < audit->Parts.size())
+          {
+            auto &row = audit->Parts[index];
+            row.Id = part.partId;
+            row.PrimaryTextureKey = part.textureAssetKey;
+            row.BaseTextureKey = part.baseTextureAssetKey;
+            row.TextureKey = creatureTextures->GetTexture(part.textureAssetKey)
+                                 ? part.textureAssetKey : part.baseTextureAssetKey;
+            row.SourceIndex = static_cast<size_t>(&part - Appearance.Parts.data());
+            row.QueueIndex = queue.Size();
+            row.MeshKind = req.PartMesh;
+            row.Model = model;
+            row.Issue.SubmittedMvp = req.Mvp;
+            row.Issue.SubmittedTexture = tex;
+            if (const auto *partPose = FindPartPose(PartPoses, part))
+            {
+              row.HasPartPose = true;
+              row.PoseOffset = partPose->offsetDelta;
+              row.PoseEuler = partPose->eulerDeg;
+            }
+          }
+          else if (!audit->Refusal)
+            audit->Refusal = "selected rigid visual exceeds its ten-part QA witness";
+        }
         queue.Push(std::move(req));
       }
       else if (settings.CreatureWireframeOverlay)
