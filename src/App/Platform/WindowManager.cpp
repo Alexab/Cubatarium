@@ -1054,6 +1054,8 @@ void WriteItemSurfaceFieldObservation(ItemSurfaceFieldObservation &observation,
                                         const FlightCaptureReceipt &receipt)
 {
   const auto &frame = observation.Frame;
+  if (frame.RenderedFrameSequence == 0 || frame.RenderedFrameSequence != receipt.frameSequence)
+    throw std::runtime_error("item issue and readback frame sequence mismatch");
   const auto &sample = frame.OwnSample;
   const auto vector = [](const auto &value)
   {
@@ -1087,7 +1089,9 @@ void WriteItemSurfaceFieldObservation(ItemSurfaceFieldObservation &observation,
   const nlohmann::json report =
       {{"schema", "modern-loose-item-field-frame.v1"},
        {"phase", pending ? "pending" : "current"},
-       {"capture_id", receipt.captureId}, {"rendered_frame_sequence", receipt.frameSequence},
+       {"capture_id", receipt.captureId},
+       {"rendered_frame_sequence", frame.RenderedFrameSequence},
+       {"receipt_frame_sequence", receipt.frameSequence},
        {"png", png.filename().string()}, {"source", "GL_BACK"},
        {"camera_position", receipt.position}, {"yaw", receipt.yaw}, {"pitch", receipt.pitch},
        {"world_epoch", frame.WorldEpoch}, {"streaming_frame_epoch", frame.StreamingFrameEpoch},
@@ -1121,7 +1125,9 @@ void WriteItemSurfaceFieldObservation(ItemSurfaceFieldObservation &observation,
   output.close();
   if (!output)
     throw std::runtime_error("unable to write the item field capture witness");
-  (pending ? observation.PendingQueued : observation.CurrentQueued) = true;
+  (pending ? observation.PendingQueued : observation.CurrentQueued) =
+      ItemSurfaceFieldObservation::CapturedIdentity{
+          frame.RenderedFrameSequence, frame.WorldEpoch, sample.field_incarnation, frame.BodyId};
 }
 
 void WriteItemSurfaceFieldSummary(const ItemSurfaceFieldObservation &observation)
@@ -1134,18 +1140,38 @@ void WriteItemSurfaceFieldSummary(const ItemSurfaceFieldObservation &observation
            std::filesystem::is_regular_file(png.string() + ".json") &&
            std::filesystem::is_regular_file(png.string() + ".item.json");
   };
-  const nlohmann::json summary =
+  const bool pendingFiles = written("modern_item_pending.png");
+  const bool currentFiles = written("modern_item_current.png");
+  nlohmann::json summary =
       {{"schema", "modern-loose-item-field-observation.v1"},
        {"item_instance", observation.ItemInstance},
        {"cell", {observation.Cell.x, observation.Cell.y, observation.Cell.z}},
-       {"pending_queued", observation.PendingQueued}, {"current_queued", observation.CurrentQueued},
-       {"pending_files_present", written("modern_item_pending.png")},
-       {"current_files_present", written("modern_item_current.png")},
+       {"pending_queued", observation.PendingQueued.has_value()},
+       {"current_queued", observation.CurrentQueued.has_value()},
+       {"pending_files_present", pendingFiles}, {"current_files_present", currentFiles},
        {"storage_inline",
         {{"scope_stack", sizeof(UItemSurfaceDrawAuditScope)},
          {"scope_tls_pointer", sizeof(UItemSurfaceDrawAuditScope::Current)},
          {"observer", sizeof(ItemSurfaceFieldObservation)}, {"frame", sizeof(ItemSurfaceFieldFrame)},
          {"primitive", sizeof(ItemSurfaceFieldPrimitive)}}}};
+  if (observation.PendingQueued && observation.CurrentQueued)
+  {
+    const auto &pending = *observation.PendingQueued;
+    const auto &current = *observation.CurrentQueued;
+    const bool inOrder = pending.RenderedFrameSequence < current.RenderedFrameSequence;
+    const bool sameBody = pending.WorldEpoch == current.WorldEpoch && pending.BodyId == current.BodyId;
+    const bool sameField = sameBody && pending.FieldIncarnation == current.FieldIncarnation;
+    summary["phase_pair"] =
+        {{"pending_precedes_current", inOrder}, {"same_world_and_body", sameBody},
+         {"same_field_incarnation", sameField},
+         {"status", !inOrder || !sameField ? "nontransition" :
+                    pendingFiles && currentFiles ? "ordered_same_field_observations" :
+                                                  "incomplete_capture_files"}};
+  }
+  else
+  {
+    summary["phase_pair"] = {{"status", "incomplete_observation"}};
+  }
   std::ofstream output(captures / "modern_item_field_summary.json");
   output << summary.dump(2) << '\n';
   output.close();
@@ -1265,6 +1291,7 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
       {
         itemField->Frame = ItemSurfaceFieldFrame{};
         UItemSurfaceDrawAuditScope observation(nullptr, nullptr, itemField.get());
+        itemField->Frame.RenderedFrameSequence = rendered_frame_sequence + 1;
         Render();
       }
       else
@@ -1386,6 +1413,7 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
         if (itemField && !PendingDiagnosticCapture && camera &&
             itemField->Frame.Admissions == 1 && itemField->Frame.MatchingRequests == 1 &&
             !itemField->Frame.Draws.empty() &&
+            itemField->Frame.RenderedFrameSequence == rendered_frame_sequence &&
             itemField->Frame.WorldEpoch == World->GetMeshService().GetCache().GetCaptureStore().WorldEpoch() &&
             itemField->Frame.StreamingFrameEpoch == World->GetStreamingFrameEpoch())
           itemPhase = itemField->Phase(itemField->Frame.OwnSample, itemField->Frame.SampleCell);

@@ -28,7 +28,7 @@ struct ItemSurfaceFieldFrame
   unsigned Admissions{0}, MatchingRequests{0};
   glm::vec3 BodyPosition{0.f}, SamplePosition{0.f};
   glm::ivec3 SampleCell{0};
-  uint64_t WorldEpoch{0}, StreamingFrameEpoch{0};
+  uint64_t WorldEpoch{0}, StreamingFrameEpoch{0}, RenderedFrameSequence{0};
   SceneLightSample OwnSample;
   glm::vec2 PresentationPair{0.f};
   std::filesystem::path ModelPath;
@@ -46,9 +46,15 @@ enum class ItemSurfaceFieldPhase { Pending, Current };
 
 struct ItemSurfaceFieldObservation
 {
+  struct CapturedIdentity
+  {
+    uint64_t RenderedFrameSequence{0}, WorldEpoch{0}, FieldIncarnation{0};
+    int BodyId{0};
+  };
+
   uint64_t ItemInstance{0};
   glm::ivec3 Cell{0};
-  bool PendingQueued{false}, CurrentQueued{false};
+  std::optional<CapturedIdentity> PendingQueued, CurrentQueued;
   ItemSurfaceFieldFrame Frame;
 
   std::optional<ItemSurfaceFieldPhase> Phase(const SceneLightSample &sample,
