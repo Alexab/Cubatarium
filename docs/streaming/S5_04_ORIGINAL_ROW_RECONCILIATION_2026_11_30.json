@@ -1,0 +1,1071 @@
+{
+  "schema": "s5.04.original-row-reconciliation.v1",
+  "status": "ORIGINAL_FIVE_FAMILIES_RECONCILED_WITH_LIMITED_SOURCE_APPLICABILITY_PARENT_OPEN",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "scope": "Bounded reconciliation of the five original consumer rows against 20 immutable endpoint leaves and exact source/executable limits. This is not another renderer/world audit, a new asset matrix or a declaration that every historical binary is current.",
+  "authority": [
+    {
+      "path": "docs/streaming/ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
+      "size_bytes": 52951,
+      "sha256": "f937fb6eca271689c63374240a917d0d072da4163d1773656f0c4292dac8dbb7"
+    },
+    {
+      "path": "docs/streaming/S5_04_CROSS_DECOR_CONSUMER_2026_11_30.json",
+      "size_bytes": 16130,
+      "sha256": "0763a9d200753d05820a07300401e31759e9945f37ad6f2cac0a7504cf251146"
+    },
+    {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/baseline-masters-d5047caf7/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+      "size_bytes": 124661,
+      "sha256": "e05b8fadee49286153a2c6c827cc82f2ed5cab6e51edbffd7009762f0c5161fe"
+    },
+    {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/baseline-masters-d5047caf7/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+      "size_bytes": 185277,
+      "sha256": "39e4fac5809fbc46ac178a7f33920cc774feac3966b1a5f282f46cd28b70f58d"
+    }
+  ],
+  "original_contract": {
+    "items": [
+      26,
+      27
+    ],
+    "families": 5,
+    "leaf_count": 20,
+    "valid_scope_pointers": 118,
+    "new_consumer_asset_pose_requirements_added": false
+  },
+  "input_graph": {
+    "reviewed_input": {
+      "path": "build/desktop-msvc/s5-rigid-walker/s5-04-original-row-reconciliation-reviewed-input.json",
+      "size_bytes": 92432,
+      "sha256": "82452d009eb892b173bbf1f80d85f3385bc9097c4e54e52a6824ebc2dc84ba2a"
+    },
+    "pointer_validation": {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/original-row-pointer-validation.json",
+      "size_bytes": 32674,
+      "sha256": "e80602cade1048f7f0e2cea62d9f6c6e450a8f19ae324e1de3b3f9f2cedc584b"
+    },
+    "source_applicability": {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/source-applicability.json",
+      "size_bytes": 721183,
+      "sha256": "15629da0f2f78f068bed3a05fb431a79c520096510c88188346cd6f196902960"
+    }
+  },
+  "rows": [
+    {
+      "original_row": "cross/decor",
+      "original_ledger_indices": [
+        0,
+        1
+      ],
+      "status": "SCOPED_EVIDENCE_JOINED_WITH_SOURCE_EXE_LIMITS_PARENT_OPEN",
+      "evidence": [
+        {
+          "evidence_id": "cross",
+          "certificate": {
+            "path": "docs/streaming/S5_04_CROSS_DECOR_CONSUMER_2026_11_30.json",
+            "size_bytes": 16130,
+            "sha256": "0763a9d200753d05820a07300401e31759e9945f37ad6f2cac0a7504cf251146"
+          },
+          "source_baseline": {
+            "declared_source_commit": "2c34b40fc1648631a4abcddeda93e8881cdb5440",
+            "compiled_provenance": null,
+            "compiled_git_sha": null,
+            "compiled_source_sha256": null,
+            "old_exe_sha256": null,
+            "alternative_provenance": []
+          },
+          "selected_input_status_counts": {
+            "GIT_SOURCE_OBJECT_IDENTICAL": 6,
+            "EXACT_COMPILED_RAW_INPUT_IDENTICAL": 2,
+            "SOURCE_FILE_CHANGED_REVIEW_REQUIRED": 1
+          },
+          "applicable_602_affected_receipts": []
+        }
+      ],
+      "provider_binding_framebuffer_and_negative_restore": "Exact scopes/pointers validated in original-row-pointer-validation.json and reviewed-input; this row retains each leaf own limits rather than promoting a local GL test to unrestricted native proof.",
+      "limits": "Scope is desktopnormalmaterial backendtemplate helper, not wholeGeometryEngine/native dispatch/universaldecor silhouettes. Ledgerindex1 GLES normalmaterial is OPEN_BACKEND underS5.05, not erased."
+    },
+    {
+      "original_row": "items",
+      "original_ledger_indices": [
+        2
+      ],
+      "status": "OPEN_ORIGINAL_MODERN_PENDING_CAUSAL_MATERIAL_REQUIREMENT",
+      "evidence": [
+        {
+          "evidence_id": "modern_local",
+          "certificate": {
+            "path": "docs/streaming/S5_04_ITEM_FIELD_CONSUMER_2026_11_30.json",
+            "size_bytes": 44817,
+            "sha256": "950b7df2fddc908adcc87b53c131c9a46f1acfc777f9edd43948d63a24e9c4c8"
+          },
+          "source_baseline": {
+            "declared_source_commit": "f225c4d33ae6451486033ed814a317f61533a217",
+            "compiled_provenance": {
+              "reference": {
+                "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s5-item-field-consumer\\program-identity-release-provenance.json",
+                "size_bytes": 310012,
+                "sha256": "d2eb89c1536aef93f3ea5b379714f6adc834274fc8e85ae2950f52ddd2b2dd7b"
+              },
+              "pointer": "/actual_execution/program_identity_fixed_native/artifacts/release_provenance"
+            },
+            "compiled_git_sha": "39e51db8471b2124500c8335ac604c1487094cc4",
+            "compiled_source_sha256": "c8fcab37b49b57b5ad6a89ace662d9db75ebcd484b42767d860b826ad05dd328",
+            "old_exe_sha256": "725cc321bbf56bf8194ae297c06941cb1771e04cbb61139a7316253361e047bc",
+            "alternative_provenance": []
+          },
+          "selected_input_status_counts": {
+            "SOURCE_FILE_CHANGED_REVIEW_REQUIRED": 9,
+            "EXACT_COMPILED_RAW_INPUT_IDENTICAL": 7,
+            "SOURCE_NOT_IN_OLD_TREE": 1
+          },
+          "applicable_602_affected_receipts": [
+            "legacy_9_plus_loose_controls"
+          ]
+        },
+        {
+          "evidence_id": "modern_current",
+          "certificate": {
+            "path": "docs/streaming/S5_04_MODERN_ITEM_CURRENT_FIELD_NATIVE_2026_11_30.json",
+            "size_bytes": 9359,
+            "sha256": "62e4325fa59a8b186853ca4656ef886b27be1c56236f0d1e0e096e865498c6e7"
+          },
+          "source_baseline": {
+            "declared_source_commit": "948e688aebc968b9573d44b145bfe9da8bb76bc7",
+            "compiled_provenance": {
+              "reference": {
+                "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-packed-host-phase-join\\desktop-release-provenance.json",
+                "size_bytes": 312010,
+                "sha256": "18bcb8ec3aaee73a6f9b0578b4c815f1a1605a37c214ab2c007dd85a4fa067eb"
+              },
+              "pointer": "/source/canonical_release"
+            },
+            "compiled_git_sha": "948e688aebc968b9573d44b145bfe9da8bb76bc7",
+            "compiled_source_sha256": "c30f50788ac91561a40c68f975ff51075af6134a308b8ea40a7b87bbfd9ec4b8",
+            "old_exe_sha256": "d8d46864ba8849510cd046473654c9e48c438e7e00cefaeafec7fb36996cb21f",
+            "alternative_provenance": []
+          },
+          "selected_input_status_counts": {
+            "EXACT_COMPILED_RAW_INPUT_IDENTICAL": 9,
+            "SOURCE_FILE_CHANGED_REVIEW_REQUIRED": 4
+          },
+          "applicable_602_affected_receipts": [
+            "legacy_9_plus_loose_controls"
+          ]
+        },
+        {
+          "evidence_id": "modern_fp_tool",
+          "certificate": {
+            "path": "docs/streaming/S5_04_MODERN_FP_TOOL_TWO_ROOM_OCCLUSION_ACCEPTANCE_2026_11_30.json",
+            "size_bytes": 16362,
+            "sha256": "26ffd1f13bf9b73c2166cfa731694a85510c44832b91830e9a2ff5bc7e0f5b39"
+          },
+          "source_baseline": {
+            "declared_source_commit": "75554d4cd896140ac23bc5e413d0cfabcc322df6",
+            "compiled_provenance": {
+              "reference": {
+                "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-packed-active-cohort\\desktop-release-provenance-r2.json",
+                "size_bytes": 313202,
+                "sha256": "a239f8638d5a25a4de0a84696d5c215c0c8df2f2a713db1e2a04dbfa8a616426"
+              },
+              "pointer": "/release/provenance"
+            },
+            "compiled_git_sha": "75554d4cd896140ac23bc5e413d0cfabcc322df6",
+            "compiled_source_sha256": "4dc4aa15e691f6775b6b401da65fcd4e41e2e609c142a5542a946d387d2087f3",
+            "old_exe_sha256": "3567a444a1ce62335e09186980f7e5795770ca4895c0255c7169501900763bba",
+            "alternative_provenance": []
+          },
+          "selected_input_status_counts": {
+            "SOURCE_FILE_CHANGED_REVIEW_REQUIRED": 4,
+            "EXACT_COMPILED_RAW_INPUT_IDENTICAL": 8
+          },
+          "applicable_602_affected_receipts": [
+            "legacy_9_plus_loose_controls"
+          ]
+        },
+        {
+          "evidence_id": "legacy_fp_gl",
+          "certificate": {
+            "path": "docs/streaming/S5_04_LEGACY_FP_FIELD_GL_ACCEPTANCE_2026_11_30.json",
+            "size_bytes": 6555,
+            "sha256": "7ca8dc46943c2bd7f9498a1701114a1fa7c3777e1e42f2d46a2405593c9cef30"
+          },
+          "source_baseline": {
+            "declared_source_commit": "4c9a1c75ebc9ba2f755c629acb752322a8e22db2",
+            "compiled_provenance": null,
+            "compiled_git_sha": null,
+            "compiled_source_sha256": null,
+            "old_exe_sha256": null,
+            "alternative_provenance": []
+          },
+          "selected_input_status_counts": {
+            "SOURCE_FILE_CHANGED_REVIEW_REQUIRED": 2,
+            "EXACT_COMPILED_RAW_INPUT_IDENTICAL": 2
+          },
+          "applicable_602_affected_receipts": [
+            "legacy_9_plus_loose_controls"
+          ]
+        },
+        {
+          "evidence_id": "legacy_fp_native",
+          "certificate": {
+            "path": "docs/streaming/S5_04_LEGACY_FP_FIELD_NATIVE_ACCEPTANCE_2026_11_30.json",
+            "size_bytes": 15223,
+            "sha256": "3b47d7f8cad73c1791c1e29bbb7c6a7d40fdea22f46b18ca6209498b459c5e14"
+          },
+          "source_baseline": {
+            "declared_source_commit": "e05a48bef8da20ae4dc5af769c20c1a3a584aa61",
+            "compiled_provenance": {
+              "reference": {
+                "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-packed-async-range\\desktop-release-provenance-r2.json",
+                "size_bytes": 310594,
+                "sha256": "16d6874de505e0195895c70b860fe087a4aa88da5521c9febde596034b00c90b"
+              },
+              "pointer": "/release/provenance"
+            },
+            "compiled_git_sha": "e05a48bef8da20ae4dc5af769c20c1a3a584aa61",
+            "compiled_source_sha256": "d20ae3854bf0a7c23dfa40b27608583a853b416e4198cdd56087a99c92d44809",
+            "old_exe_sha256": "c1ebf02de4e91b2a3b143fb99e529df719319cc3ac0b0bb8fbacb169f896a3b6",
+            "alternative_provenance": []
+          },
+          "selected_input_status_counts": {
+            "SOURCE_FILE_CHANGED_REVIEW_REQUIRED": 4,
+            "EXACT_COMPILED_RAW_INPUT_IDENTICAL": 4
+          },
+          "applicable_602_affected_receipts": [
+            "legacy_9_plus_loose_controls"
+          ]
+        },
+        {
+          "evidence_id": "legacy_loose_gl",
+          "certificate": {
+            "path": "docs/streaming/S5_04_LEGACY_LOOSE_QUEUE_GL_2026_11_30.json",
+            "size_bytes": 10886,
+            "sha256": "fe236b7eb0adc07efe9d19f11cf1c13910d5e119a2b02d0359eee36dbdec5df7"
+          },
+          "source_baseline": {
+            "declared_source_commit": "163e0da19adf90989151ddca8f3f74a805f44e25",
+            "compiled_provenance": null,
+            "compiled_git_sha": null,
+            "compiled_source_sha256": null,
+            "old_exe_sha256": null,
+            "alternative_provenance": []
+          },
+          "selected_input_status_counts": {
+            "SOURCE_FILE_CHANGED_REVIEW_REQUIRED": 6,
+            "GIT_SOURCE_OBJECT_IDENTICAL": 5,
+            "EXACT_COMPILED_RAW_INPUT_IDENTICAL": 2
+          },
+          "applicable_602_affected_receipts": [
+            "legacy_9_plus_loose_controls"
+          ]
+        },
+        {
+          "evidence_id": "legacy_loose_native",
+          "certificate": {
+            "path": "docs/streaming/S5_04_LEGACY_LOOSE_NATIVE_2026_11_30.json",
+            "size_bytes": 22528,
+            "sha256": "cd97fd400bba929735e93adfc776c64516d6c6939cab300397e6bf567b8efe57"
+          },
+          "source_baseline": {
+            "declared_source_commit": "2df0455f860d151ea34f86e293ec62d66738de93",
+            "compiled_provenance": {
+              "reference": {
+                "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-packed-alternate-finish\\desktop-release-provenance.json",
+                "size_bytes": 311178,
+                "sha256": "87bdf8df14c1d7fa9732ff9da7dd8518cdd5d9d0fab4fff28fe352748f5d5201"
+              },
+              "pointer": "/source/canonical_release_builds/original/provenance"
+            },
+            "compiled_git_sha": "2df0455f860d151ea34f86e293ec62d66738de93",
+            "compiled_source_sha256": "52094d25bdfc052e02df2d37dce0ab57f96ffba064177dbd40cbd6cacfb4870e",
+            "old_exe_sha256": "52f904ce2414f80b0d1af93f4a33e1bf8f98086a017a8cdb760bbb2f3acf405b",
+            "alternative_provenance": [
+              {
+                "reference": {
+                  "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-packed-alternate-finish\\desktop-release-provenance-r2.json",
+                  "size_bytes": 311178,
+                  "sha256": "a5e931681f684c0dcc3987f3c0f4d98cad90b814ab92d38ebc5f02c84c42a56b"
+                },
+                "git_sha": "ece46bc1ccfc041d4577eed416948a7db0132561",
+                "source_sha256": "039a724a8e29ff5352b95c425025472097005e9563165d5c5356c7b60628277a",
+                "exe_sha256": "6ea3397b1b6554517eaf9869c241196e4aef43a9aa1dc8e35b46017e8a803cb4"
+              }
+            ]
+          },
+          "selected_input_status_counts": {
+            "SOURCE_FILE_CHANGED_REVIEW_REQUIRED": 6,
+            "EXACT_COMPILED_RAW_INPUT_IDENTICAL": 7
+          },
+          "applicable_602_affected_receipts": [
+            "legacy_9_plus_loose_controls"
+          ]
+        },
+        {
+          "evidence_id": "held_legacy",
+          "certificate": {
+            "path": "docs/streaming/S5_04_TP_HELD_LEGACY_CARRIER_FIELD_ACCEPTANCE_2026_11_30.json",
+            "size_bytes": 17905,
+            "sha256": "d5c279c346fdf7e03b4be393b6e1d823d5baa172261514c5d997bef91858fcc1"
+          },
+          "source_baseline": {
+            "declared_source_commit": "e46c3d5c3395f2eaf5b2c521be37b69fd155c1ed",
+            "compiled_provenance": {
+              "reference": {
+                "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s5-tp-held-legacy-carrier\\native-r2\\release-provenance.json",
+                "size_bytes": 315766,
+                "sha256": "1880103e8f06c088ab6468fbd4fe40f6443c82fb5605e96339b934a6ae37c979"
+              },
+              "pointer": "/source_release/provenance"
+            },
+            "compiled_git_sha": "e46c3d5c3395f2eaf5b2c521be37b69fd155c1ed",
+            "compiled_source_sha256": "092ca777e38ac380dde70c174582a9e50b74b9593d1119490aacd3a03959145f",
+            "old_exe_sha256": "7d5f3cf8f2134a303755312685e7b39fa2364d37237fea1115302503c7864493",
+            "alternative_provenance": []
+          },
+          "selected_input_status_counts": {
+            "SOURCE_FILE_CHANGED_REVIEW_REQUIRED": 3,
+            "EXACT_COMPILED_RAW_INPUT_IDENTICAL": 8
+          },
+          "applicable_602_affected_receipts": [
+            "legacy_9_plus_loose_controls",
+            "light_cache"
+          ]
+        },
+        {
+          "evidence_id": "modern_worn_bone",
+          "certificate": {
+            "path": "docs/streaming/S5_04_NATURAL_WORN_BODY_FIELD_ACCEPTANCE_2026_11_30.json",
+            "size_bytes": 31085,
+            "sha256": "c8faf76ea9bccd8d0ebba14dcedae7d8b13490073654d0a484e154ce2d569f3f"
+          },
+          "source_baseline": {
+            "declared_source_commit": "4c9c7e5daea3bc3aeedb88c7562aa5cbcabf168e",
+            "compiled_provenance": {
+              "reference": {
+                "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s5-natural-worn-body\\native-r2\\release-provenance.json",
+                "size_bytes": 317711,
+                "sha256": "c82dc5ac432aed28d2667edb27054005df2f163a60b08b63613ab87e8dbaba9b"
+              },
+              "pointer": "/artifacts/release_provenance"
+            },
+            "compiled_git_sha": "4c9c7e5daea3bc3aeedb88c7562aa5cbcabf168e",
+            "compiled_source_sha256": "da56642c87218454d16cd153d607563c29c90a9f391455f2b86e231065dd15f3",
+            "old_exe_sha256": "2f2e46f09af0cc29ef4c3761df1af674269a3aa249462b300edd1c81248a732c",
+            "alternative_provenance": []
+          },
+          "selected_input_status_counts": {
+            "SOURCE_FILE_CHANGED_REVIEW_REQUIRED": 2,
+            "EXACT_COMPILED_RAW_INPUT_IDENTICAL": 16
+          },
+          "applicable_602_affected_receipts": [
+            "legacy_9_plus_loose_controls",
+            "light_cache"
+          ]
+        },
+        {
+          "evidence_id": "legacy_worn",
+          "certificate": {
+            "path": "docs/streaming/S5_04_LEGACY_NATURAL_WORN_FIELD_ACCEPTANCE_2026_11_30.json",
+            "size_bytes": 20782,
+            "sha256": "a91d6123f1d99ff37398e00963b8ea78283834425b4fae1deab9f4d032627b77"
+          },
+          "source_baseline": {
+            "declared_source_commit": "b7ef987494e796dd7260553d8a8464c88e6f4d67",
+            "compiled_provenance": {
+              "reference": {
+                "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s5-legacy-natural-worn\\native-r1\\release-provenance.json",
+                "size_bytes": 317964,
+                "sha256": "10ee07341deb3224511885596237589bad51703dab97eb479aff4e6e9feae9aa"
+              },
+              "pointer": "/artifacts/native_release_provenance"
+            },
+            "compiled_git_sha": "b7ef987494e796dd7260553d8a8464c88e6f4d67",
+            "compiled_source_sha256": "9d4b409c639e3fb9671a82f0dfccbd947dfdd60b18bdadb7df3b0ffbadd18b1b",
+            "old_exe_sha256": "1a895937a3187794882697db1981b29d93c69a71af8af1799a113b5c33ebdfc0",
+            "alternative_provenance": [
+              {
+                "reference": {
+                  "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s5-legacy-natural-worn\\current-release-provenance.json",
+                  "size_bytes": 317964,
+                  "sha256": "3471f9664a1e6805eae87c11bbc44cf77835c152c6383825a3ecee9f9e753669"
+                },
+                "git_sha": "2d233d7a7d57eb8daf412e88407f5fd49e899888",
+                "source_sha256": "30ed668ab4b655084d554e4a056dcd6924797cb0d021351383768a7955730dba",
+                "exe_sha256": "708f81c291104ff4067199dfc13f9651418b322d69e2c5b9abe88550a43ba7ec"
+              }
+            ]
+          },
+          "selected_input_status_counts": {
+            "SOURCE_FILE_CHANGED_REVIEW_REQUIRED": 1,
+            "EXACT_COMPILED_RAW_INPUT_IDENTICAL": 13
+          },
+          "applicable_602_affected_receipts": [
+            "legacy_9_plus_loose_controls",
+            "light_cache"
+          ]
+        },
+        {
+          "evidence_id": "physical_cargo",
+          "certificate": {
+            "path": "docs/streaming/S5_04_LEGACY_PHYSICAL_CARGO_FIELD_ACCEPTANCE_2026_11_30.json",
+            "size_bytes": 23692,
+            "sha256": "b62c93d677cc1a87534ff7c7a69a7befbe172db7c67159b60ff63cff5f495a4b"
+          },
+          "source_baseline": {
+            "declared_source_commit": "ee7e39677a3f7e81528c4a2c316fcf1f2bcbc62e",
+            "compiled_provenance": {
+              "reference": {
+                "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s5-legacy-physical-cargo\\native-r1\\release-provenance.json",
+                "size_bytes": 316255,
+                "sha256": "24700ae82d099f082b46180386db946329b6b79050d303f67e31ea34585dd037"
+              },
+              "pointer": "/source/release_provenance"
+            },
+            "compiled_git_sha": "ee7e39677a3f7e81528c4a2c316fcf1f2bcbc62e",
+            "compiled_source_sha256": "1f8f25827974f94a62665160c5ea5439932a88495a3652cf404c8e5410d0d97c",
+            "old_exe_sha256": "520b0d51668592e52158cb4a8e644fdfef2d05577f20e37e44132ccbd39fac30",
+            "alternative_provenance": []
+          },
+          "selected_input_status_counts": {
+            "EXACT_COMPILED_RAW_INPUT_IDENTICAL": 11,
+            "SOURCE_FILE_CHANGED_REVIEW_REQUIRED": 2
+          },
+          "applicable_602_affected_receipts": [
+            "legacy_9_plus_loose_controls"
+          ]
+        },
+        {
+          "evidence_id": "fp_arm",
+          "certificate": {
+            "path": "docs/streaming/S5_04_FP_ARM_MATERIAL_FIELD_ACCEPTANCE_2026_11_30.json",
+            "size_bytes": 22386,
+            "sha256": "ed8dafb8d5816a2716cb45d126135b37798df1f565855a75e95b267150d27068"
+          },
+          "source_baseline": {
+            "declared_source_commit": "af757c4d7baf209481a7eb931fce1fd14342fa1a",
+            "compiled_provenance": {
+              "reference": {
+                "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s5-fp-arm-material\\native-r1\\release-provenance.json",
+                "size_bytes": 318826,
+                "sha256": "70a7d9eb3bc0633cbc0af8afa99f1239a2d16de3ea89caf33822cbf06ded1f4c"
+              },
+              "pointer": "/artifacts/native/release-provenance.json"
+            },
+            "compiled_git_sha": "af757c4d7baf209481a7eb931fce1fd14342fa1a",
+            "compiled_source_sha256": "a826fc0303d4cf624431733debae898103654c095c4ddc3640819548065eb1bf",
+            "old_exe_sha256": "4a3c70f0359938139635b484500a2df03b12b390a795d011148372b5d8c09f0b",
+            "alternative_provenance": []
+          },
+          "selected_input_status_counts": {
+            "SOURCE_FILE_CHANGED_REVIEW_REQUIRED": 3,
+            "EXACT_COMPILED_RAW_INPUT_IDENTICAL": 8
+          },
+          "applicable_602_affected_receipts": [
+            "legacy_9_plus_loose_controls"
+          ]
+        },
+        {
+          "evidence_id": "fp_block",
+          "certificate": {
+            "path": "docs/streaming/S5_04_FP_HELD_BLOCK_FIELD_ACCEPTANCE_2026_11_30.json",
+            "size_bytes": 22689,
+            "sha256": "8b5875e83b037666ad2a53865c9f2e61d1e130bc8e20910a4d85757620976a67"
+          },
+          "source_baseline": {
+            "declared_source_commit": "4828756055bd738635b10c3e1f7ef78a44041218",
+            "compiled_provenance": {
+              "reference": {
+                "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s5-fp-held-block\\native-r1\\release-provenance.json",
+                "size_bytes": 319189,
+                "sha256": "3133489dd5ceac1c54dd67e8b35c796554b084df7ec329df8011045a2dbe4ebc"
+              },
+              "pointer": "/artifacts/native/release-provenance.json"
+            },
+            "compiled_git_sha": "4828756055bd738635b10c3e1f7ef78a44041218",
+            "compiled_source_sha256": "7cb48ca56cf6f81718602d0a104844d7b470c826eb04bc5146044a43534ac586",
+            "old_exe_sha256": "1ab89b96c0ebfeb754d0638576ec7c5afcc9849b09f8345aa8b1f312abf13b3b",
+            "alternative_provenance": []
+          },
+          "selected_input_status_counts": {
+            "SOURCE_FILE_CHANGED_REVIEW_REQUIRED": 3,
+            "EXACT_COMPILED_RAW_INPUT_IDENTICAL": 6
+          },
+          "applicable_602_affected_receipts": [
+            "legacy_9_plus_loose_controls"
+          ]
+        },
+        {
+          "evidence_id": "fp_procedural",
+          "certificate": {
+            "path": "docs/streaming/S5_04_FP_PROCEDURAL_FIELD_ACCEPTANCE_2026_11_30.json",
+            "size_bytes": 24296,
+            "sha256": "6a5324241db3a0d0702fb18eb514f3883b09e36aaffe459f35a92535c7e17e60"
+          },
+          "source_baseline": {
+            "declared_source_commit": "ed6254f8eddf0f6e7bae20589840dae7999e3072",
+            "compiled_provenance": {
+              "reference": {
+                "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s5-fp-procedural\\native-r1\\release-provenance.json",
+                "size_bytes": 319553,
+                "sha256": "052d588263f898454c816ea5c36c29942f6253dbc82d718f96dc3b7cb82cb937"
+              },
+              "pointer": "/artifacts/native/release-provenance.json"
+            },
+            "compiled_git_sha": "ed6254f8eddf0f6e7bae20589840dae7999e3072",
+            "compiled_source_sha256": "602f018af5aab1e8c2cb08c088168d934bdbf1bd007a1c99fd0799142f2454a4",
+            "old_exe_sha256": "a31f647808829c2412b6907892abc4244fe831a3555bcf223f751c116882feb8",
+            "alternative_provenance": []
+          },
+          "selected_input_status_counts": {
+            "SOURCE_FILE_CHANGED_REVIEW_REQUIRED": 1,
+            "EXACT_COMPILED_RAW_INPUT_IDENTICAL": 7
+          },
+          "applicable_602_affected_receipts": [
+            "legacy_9_plus_loose_controls"
+          ]
+        }
+      ],
+      "provider_binding_framebuffer_and_negative_restore": "Exact scopes/pointers validated in original-row-pointer-validation.json and reviewed-input; this row retains each leaf own limits rather than promoting a local GL test to unrestricted native proof.",
+      "limits": "Leaves jointly represent distinct existingconsumer mechanisms; localmaterialproofs are not unrestricted nativegameplay/poseacceptance. Olderleaf remaininglists are preservedasdatedscopes; laterexactleaves provide laterendpoints, never rewriteoldhistory. Historical9pending debt remainsseparatebelow."
+    },
+    {
+      "original_row": "creatures",
+      "original_ledger_indices": [
+        3
+      ],
+      "status": "SCOPED_EVIDENCE_JOINED_WITH_SOURCE_EXE_LIMITS_PARENT_OPEN",
+      "evidence": [
+        {
+          "evidence_id": "modern_worn_bone",
+          "certificate": {
+            "path": "docs/streaming/S5_04_NATURAL_WORN_BODY_FIELD_ACCEPTANCE_2026_11_30.json",
+            "size_bytes": 31085,
+            "sha256": "c8faf76ea9bccd8d0ebba14dcedae7d8b13490073654d0a484e154ce2d569f3f"
+          },
+          "source_baseline": {
+            "declared_source_commit": "4c9c7e5daea3bc3aeedb88c7562aa5cbcabf168e",
+            "compiled_provenance": {
+              "reference": {
+                "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s5-natural-worn-body\\native-r2\\release-provenance.json",
+                "size_bytes": 317711,
+                "sha256": "c82dc5ac432aed28d2667edb27054005df2f163a60b08b63613ab87e8dbaba9b"
+              },
+              "pointer": "/artifacts/release_provenance"
+            },
+            "compiled_git_sha": "4c9c7e5daea3bc3aeedb88c7562aa5cbcabf168e",
+            "compiled_source_sha256": "da56642c87218454d16cd153d607563c29c90a9f391455f2b86e231065dd15f3",
+            "old_exe_sha256": "2f2e46f09af0cc29ef4c3761df1af674269a3aa249462b300edd1c81248a732c",
+            "alternative_provenance": []
+          },
+          "selected_input_status_counts": {
+            "SOURCE_FILE_CHANGED_REVIEW_REQUIRED": 2,
+            "EXACT_COMPILED_RAW_INPUT_IDENTICAL": 16
+          },
+          "applicable_602_affected_receipts": [
+            "legacy_9_plus_loose_controls",
+            "light_cache"
+          ]
+        },
+        {
+          "evidence_id": "skinned_rat",
+          "certificate": {
+            "path": "docs/streaming/S5_04_SKINNED_RAT_BODY_FIELD_ACCEPTANCE_2026_11_30.json",
+            "size_bytes": 24995,
+            "sha256": "6a201d0fda8d90d72718735620ae9101cbb1806b950bfc109cb653412b70bc3c"
+          },
+          "source_baseline": {
+            "declared_source_commit": "043023823887b4d2b9282117646d42f57d06886c",
+            "compiled_provenance": {
+              "reference": {
+                "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s5-skinned-rat\\native-r1\\release-provenance.json",
+                "size_bytes": 320152,
+                "sha256": "a7b7e25335db9f1c05a9c933205d291f5c2b5bc359b2e0baa342c02a2774a1c5"
+              },
+              "pointer": "/artifacts/native/release-provenance.json"
+            },
+            "compiled_git_sha": "043023823887b4d2b9282117646d42f57d06886c",
+            "compiled_source_sha256": "66abe8f3ba90cec473aa2b9250f98acbf12123147d7c048d9665d9b049510975",
+            "old_exe_sha256": "40d4d23b0a70fcd0c10c1f9554f1e0fa37235f3c278ad9dbcd9ad8b3e62b0feb",
+            "alternative_provenance": [
+              {
+                "reference": {
+                  "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s5-skinned-rat\\current-release-provenance.json",
+                  "size_bytes": 320152,
+                  "sha256": "f92e4ffcdbd9ea59fc3d3d7c80da041634a1bd2e6d1cb41704bd639d6a5a76cb"
+                },
+                "git_sha": "d0e80448c8ca17f3c1a21ba7ae864012f943b8cd",
+                "source_sha256": "59f1b0362d6650365b86cbe53f4b525d482921757f378da26583c4532e5b980a",
+                "exe_sha256": "633c9a2868e29e06962646398e6329a0ce1f3fcb18a7ed636a04d73d238569ad"
+              }
+            ]
+          },
+          "selected_input_status_counts": {
+            "SOURCE_FILE_CHANGED_REVIEW_REQUIRED": 1,
+            "EXACT_COMPILED_RAW_INPUT_IDENTICAL": 14
+          },
+          "applicable_602_affected_receipts": [
+            "light_cache"
+          ]
+        },
+        {
+          "evidence_id": "rigid_walker",
+          "certificate": {
+            "path": "docs/streaming/S5_04_RIGID_WALKER_BODY_FIELD_ACCEPTANCE_2026_11_30.json",
+            "size_bytes": 30087,
+            "sha256": "ae93e59a7a1c643e20ce9f0c2d3d1d1f377d905ecec3568160d2c619897bda00"
+          },
+          "source_baseline": {
+            "declared_source_commit": "60252206f84b28f938db74f95a47ff792d81214c",
+            "compiled_provenance": {
+              "reference": {
+                "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s5-rigid-walker\\native-r1\\release-provenance.json",
+                "size_bytes": 320887,
+                "sha256": "9ae2c3da39c30928d90983bcb3e0bebb73bf3c0bffebe78d082ad1b9bd44098d"
+              },
+              "pointer": "/source_freeze/canonical_release"
+            },
+            "compiled_git_sha": "60252206f84b28f938db74f95a47ff792d81214c",
+            "compiled_source_sha256": "d49b1d886233a80de12d9996a452dd7e3c910fa486318e6f4333b1ed822c4958",
+            "old_exe_sha256": "30b85801a7d28f31ab618d8f79d5d70f9b54d1bac23f382adb66ed8a336f8100",
+            "alternative_provenance": []
+          },
+          "selected_input_status_counts": {
+            "EXACT_COMPILED_RAW_INPUT_IDENTICAL": 14
+          },
+          "applicable_602_affected_receipts": [
+            "rigid_driver",
+            "legacy_9_plus_loose_controls",
+            "light_cache",
+            "rigid_python8",
+            "rigid_native"
+          ]
+        }
+      ],
+      "provider_binding_framebuffer_and_negative_restore": "Exact scopes/pointers validated in original-row-pointer-validation.json and reviewed-input; this row retains each leaf own limits rather than promoting a local GL test to unrestricted native proof.",
+      "limits": "Bonehuman,skinnedrat,andordinaryrigidprototype eachprovide itsdistinctoriginalconsumer scopedjoin. Source/EXE andscenario limits remainexactlyinleaves; rootunifiedcurrent-sourceacceptance stillpending. No newasset/clip/posematrix."
+    },
+    {
+      "original_row": "transparent",
+      "original_ledger_indices": [
+        4
+      ],
+      "status": "SCOPED_EVIDENCE_JOINED_WITH_SOURCE_EXE_LIMITS_PARENT_OPEN",
+      "evidence": [
+        {
+          "evidence_id": "transparent",
+          "certificate": {
+            "path": "docs/streaming/S5_04_FULL_TRANSPARENT_FIELD_ACCEPTANCE_2026_11_30.json",
+            "size_bytes": 32783,
+            "sha256": "b86fe99740c8d0360b1ec87cec0ef8ac1f7e096ecae7d1d2b4671c4174993071"
+          },
+          "source_baseline": {
+            "declared_source_commit": "7e7745ca678580aa929abd88b1ca9eb0b47183c4",
+            "compiled_provenance": {
+              "reference": {
+                "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s5-full-transparent-field\\native-r2\\release-provenance.json",
+                "size_bytes": 318347,
+                "sha256": "926cb20f3620181d4e5e0a42dad49f748daa410cd4f6a28266741117a872f31b"
+              },
+              "pointer": "/artifacts/release-provenance.json"
+            },
+            "compiled_git_sha": "7e7745ca678580aa929abd88b1ca9eb0b47183c4",
+            "compiled_source_sha256": "50ba0fd70493c6ca05ee8c7ee5b77974fa585f8bee04c42e2d7280122df2a6a8",
+            "old_exe_sha256": "fbd9d23f8526948869ef539beb1244cf14d4f6ca33650d3565ddb9f8062179bb",
+            "alternative_provenance": [
+              {
+                "reference": {
+                  "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s5-full-transparent-field\\current-release-provenance.json",
+                  "size_bytes": 318347,
+                  "sha256": "f4eeca1859b794c4c1a9a7a693a342fa82c87258de3d228cf266320f4ae89dbd"
+                },
+                "git_sha": "b0a10a08639bf40c2964b5b0d1640a35e3e698ed",
+                "source_sha256": "f51eaebb041814484541f5d904cf6401098f31d8b60ee6e67739f946e6fbdaa8",
+                "exe_sha256": "3421186f8435befa0b499b1e93888b57fa78a1a548413b1991c637adb39a89a2"
+              }
+            ]
+          },
+          "selected_input_status_counts": {
+            "EXACT_COMPILED_RAW_INPUT_IDENTICAL": 11
+          },
+          "applicable_602_affected_receipts": []
+        }
+      ],
+      "provider_binding_framebuffer_and_negative_restore": "Exact scopes/pointers validated in original-row-pointer-validation.json and reviewed-input; this row retains each leaf own limits rather than promoting a local GL test to unrestricted native proof.",
+      "limits": "Only acceptedfixedFullscene/materialcomposition. Wet/otherbackends/finalS6criteria retainoriginalgates; no newmatrix derivedfrommereunprovenvariants."
+    },
+    {
+      "original_row": "UI/static/effects",
+      "original_ledger_indices": [
+        5
+      ],
+      "status": "SCOPED_EVIDENCE_JOINED_WITH_SOURCE_EXE_LIMITS_PARENT_OPEN",
+      "evidence": [
+        {
+          "evidence_id": "ui_policy",
+          "certificate": {
+            "path": "docs/streaming/S5_04_UI_STATIC_POLICY_ACCEPTANCE_2026_11_30.json",
+            "size_bytes": 18579,
+            "sha256": "9c7180ca1d1bfb888e83884d45b7d5efb802dd26168e9203c48419dd4dfb3a47"
+          },
+          "source_baseline": {
+            "declared_source_commit": "592219a8df16cb48d95014fd2a0bf3d486c8bab8",
+            "compiled_provenance": {
+              "reference": {
+                "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s5-ui-static-policy\\current-release-provenance.json",
+                "size_bytes": 320284,
+                "sha256": "3c1b3eed21df2e6b2b36dd3dd71696d692d7abf7d43574fd21ba8a081add13fc"
+              },
+              "pointer": "/artifacts/current-release-provenance.json"
+            },
+            "compiled_git_sha": "592219a8df16cb48d95014fd2a0bf3d486c8bab8",
+            "compiled_source_sha256": "6dd30585e2040813a76c300cc688a2dcc2b5da84f7a98b5a62b097d4836a4429",
+            "old_exe_sha256": "b4f1bf36f2159cfac6bd717c44f1c88022a07e856f62af268aa8a156a159ecec",
+            "alternative_provenance": []
+          },
+          "selected_input_status_counts": {
+            "EXACT_COMPILED_RAW_INPUT_IDENTICAL": 10,
+            "SOURCE_FILE_CHANGED_REVIEW_REQUIRED": 1
+          },
+          "applicable_602_affected_receipts": [
+            "legacy_9_plus_loose_controls"
+          ]
+        },
+        {
+          "evidence_id": "legacy_fp_gl",
+          "certificate": {
+            "path": "docs/streaming/S5_04_LEGACY_FP_FIELD_GL_ACCEPTANCE_2026_11_30.json",
+            "size_bytes": 6555,
+            "sha256": "7ca8dc46943c2bd7f9498a1701114a1fa7c3777e1e42f2d46a2405593c9cef30"
+          },
+          "source_baseline": {
+            "declared_source_commit": "4c9a1c75ebc9ba2f755c629acb752322a8e22db2",
+            "compiled_provenance": null,
+            "compiled_git_sha": null,
+            "compiled_source_sha256": null,
+            "old_exe_sha256": null,
+            "alternative_provenance": []
+          },
+          "selected_input_status_counts": {
+            "SOURCE_FILE_CHANGED_REVIEW_REQUIRED": 2,
+            "EXACT_COMPILED_RAW_INPUT_IDENTICAL": 2
+          },
+          "applicable_602_affected_receipts": [
+            "legacy_9_plus_loose_controls"
+          ]
+        },
+        {
+          "evidence_id": "effect",
+          "certificate": {
+            "path": "docs/streaming/S5_04_EFFECT_BILLBOARD_FIELD_ACCEPTANCE_2026_11_30.json",
+            "size_bytes": 2749,
+            "sha256": "2bde829e23d78d853ecd35795837c7acc5ec7dde3b2f588430b227f12027298d"
+          },
+          "source_baseline": {
+            "declared_source_commit": "4f0473256ebd8d62e00e06e98c53897f52d4865b",
+            "compiled_provenance": null,
+            "compiled_git_sha": null,
+            "compiled_source_sha256": null,
+            "old_exe_sha256": null,
+            "alternative_provenance": []
+          },
+          "selected_input_status_counts": {
+            "SOURCE_FILE_CHANGED_REVIEW_REQUIRED": 1,
+            "GIT_SOURCE_OBJECT_IDENTICAL": 1
+          },
+          "applicable_602_affected_receipts": []
+        }
+      ],
+      "provider_binding_framebuffer_and_negative_restore": "Exact scopes/pointers validated in original-row-pointer-validation.json and reviewed-input; this row retains each leaf own limits rather than promoting a local GL test to unrestricted native proof.",
+      "limits": "Acceptedoriginalexplicitpolicy withscopedisolation, notblanketallUI/staticworldRGB. Genericstaticworld remainsworldconsumer; no unnamedfamilies auditedhere."
+    }
+  ],
+  "source_disposition": {
+    "canonical_desktop_comparison": "60252206f84b28f938db74f95a47ff792d81214c",
+    "selected_production_files": 53,
+    "leaf_file_comparisons": 226,
+    "status_counts": {
+      "GIT_SOURCE_OBJECT_IDENTICAL": 12,
+      "EXACT_COMPILED_RAW_INPUT_IDENTICAL": 159,
+      "SOURCE_FILE_CHANGED_REVIEW_REQUIRED": 54,
+      "SOURCE_NOT_IN_OLD_TREE": 1
+    },
+    "full_transparent": "11/11 selected compiled raw inputs identical",
+    "rigid_walker": "14/14 selected compiled raw inputs identical",
+    "ui": "10/11 selected compiled raw inputs identical; shared DrawPass file change retained as scoped review gap",
+    "skinned_rat": "14/15 selected compiled raw inputs identical; shared DrawPass file change retained as scoped review gap",
+    "changed_selected_files": {
+      "src/World/Core/World.cpp": [
+        "cross",
+        "modern_local",
+        "modern_current",
+        "legacy_fp_native",
+        "legacy_loose_native",
+        "legacy_loose_gl",
+        "modern_fp_tool"
+      ],
+      "src/Items/ItemSurfaceRenderer.cpp": [
+        "modern_local",
+        "legacy_loose_native",
+        "legacy_loose_gl"
+      ],
+      "src/Items/ItemSurfaceRenderer.h": [
+        "modern_local",
+        "legacy_loose_native",
+        "legacy_loose_gl"
+      ],
+      "src/World/Items/WorldItemSystem.cpp": [
+        "modern_local",
+        "modern_current",
+        "legacy_loose_native",
+        "legacy_loose_gl"
+      ],
+      "src/Creatures/Visual/WornEquipmentDrawer.cpp": [
+        "modern_local",
+        "modern_current",
+        "legacy_loose_native",
+        "legacy_loose_gl",
+        "held_legacy",
+        "modern_worn_bone",
+        "physical_cargo"
+      ],
+      "src/Render/Engine/CreatureDrawPass.cpp": [
+        "modern_local",
+        "modern_current",
+        "legacy_loose_native",
+        "legacy_loose_gl",
+        "held_legacy",
+        "modern_worn_bone",
+        "legacy_worn",
+        "physical_cargo",
+        "skinned_rat",
+        "ui_policy",
+        "effect"
+      ],
+      "src/App/Application.cpp": [
+        "modern_local",
+        "legacy_fp_native",
+        "modern_fp_tool",
+        "fp_arm",
+        "fp_block",
+        "fp_procedural"
+      ],
+      "src/Items/FpViewmodelRenderer.cpp": [
+        "modern_local",
+        "legacy_fp_native",
+        "legacy_fp_gl",
+        "modern_fp_tool",
+        "fp_arm",
+        "fp_block"
+      ],
+      "src/Items/FpViewmodelRenderer.h": [
+        "modern_local",
+        "legacy_fp_native",
+        "legacy_fp_gl",
+        "modern_fp_tool",
+        "fp_arm",
+        "fp_block"
+      ],
+      "shaders/fshader_fp_legacy_item.glsl": [
+        "modern_local"
+      ],
+      "src/Creatures/Visual/CreatureVisualBoneSkeleton.cpp": [
+        "held_legacy"
+      ]
+    },
+    "unresolved_semantic_scope": "Changed-file identities are not full function/transitive equivalence. Existing current affected Release receipts apply only to their actual paths. Resolve an uncovered relevant contract with the exact affected path check or targeted source disposition; no automatic whole historical rerun.",
+    "mixed_EOL_join_gaps": [
+      {
+        "leaf": "modern_worn_bone",
+        "path": "src/Creatures/Visual/CreatureTextureStorage.cpp",
+        "scope": "Oldcompiledrawhashjoinsselectedgittreeonlyifexactrawmatchorotherretainedsourceproof;maybemixedEOL/snapshot. Noguessexactcompiledjoin."
+      },
+      {
+        "leaf": "legacy_worn",
+        "path": "src/Creatures/Visual/CreatureTextureStorage.cpp",
+        "scope": "Oldcompiledrawhashjoinsselectedgittreeonlyifexactrawmatchorotherretainedsourceproof;maybemixedEOL/snapshot. Noguessexactcompiledjoin."
+      },
+      {
+        "leaf": "fp_arm",
+        "path": "src/Creatures/Visual/CreatureTextureStorage.cpp",
+        "scope": "Oldcompiledrawhashjoinsselectedgittreeonlyifexactrawmatchorotherretainedsourceproof;maybemixedEOL/snapshot. Noguessexactcompiledjoin."
+      },
+      {
+        "leaf": "skinned_rat",
+        "path": "src/Creatures/Visual/CreatureTextureStorage.cpp",
+        "scope": "Oldcompiledrawhashjoinsselectedgittreeonlyifexactrawmatchorotherretainedsourceproof;maybemixedEOL/snapshot. Noguessexactcompiledjoin."
+      },
+      {
+        "leaf": "rigid_walker",
+        "path": "src/Creatures/Visual/CreatureTextureStorage.cpp",
+        "scope": "Oldcompiledrawhashjoinsselectedgittreeonlyifexactrawmatchorotherretainedsourceproof;maybemixedEOL/snapshot. Noguessexactcompiledjoin."
+      }
+    ],
+    "mixed_EOL_meaning": "The current CreatureTextureStorage raw file matches the canonical manifest and its LF-normalized Git source. Five older raw-compiled-to-Git joins remain explicit rather than falsely exact; this is not evidence of changed behavior.",
+    "all_53_current_desktop_inputs_still_equal_602_raw_manifest": true,
+    "new_source_delta_since_602": [
+      "shaders/gles/fshader_greedy.glsl",
+      "src/Test/CrossGlesDepthReadback.h",
+      "src/Test/CrossMaterialReferenceFixture.h",
+      "src/Test/DecorMeshIntegrationTest.cpp"
+    ],
+    "new_source_delta_scope": "Only one GLES settled-light shader core and three QA files. The current294 canonical is separately sealed; new GLES proof does not rewrite archived desktop/native identities."
+  },
+  "current_Release": {
+    "source_commit": "294a39eeb97a4cd8e9eeba786f83c42326af083a",
+    "source_sha256": "cd945fbe0186687832f8e9825aef88214b76d7a67f209bfa59bc378a3e9b33ac",
+    "exe_sha256": "36db7a94e69eb00b0613a87ac52b98c8a9cb439b521ac85b9f7e655ba7884342",
+    "provenance": {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/release-provenance.json",
+      "size_bytes": 320999,
+      "sha256": "1ec0ff77c2c72ce3d81244ef6797535e4025ba35e92be61a3850f56593e44486"
+    },
+    "retained_exe": {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/verified-Cubatarium.exe",
+      "size_bytes": 20680704,
+      "sha256": "36db7a94e69eb00b0613a87ac52b98c8a9cb439b521ac85b9f7e655ba7884342"
+    },
+    "affected_current_checks": [
+      "24 GLES normal Cross/decor rows including unchanged reference negatives/restores and validated actual D24",
+      "24 desktop normal Cross/decor rows",
+      "Desktop CPU/packed normal material opaque/cutout and actual indirect/direct field paths",
+      "768 desktop face-visibility and768 GLES face-visibility cases"
+    ],
+    "retained_602_checks": {
+      "canonical602": {
+        "reference": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s5-rigid-walker\\native-r1\\release-provenance.json",
+          "size_bytes": 320887,
+          "sha256": "9ae2c3da39c30928d90983bcb3e0bebb73bf3c0bffebe78d082ad1b9bd44098d"
+        },
+        "scope": "Build/source/EXEidentity only."
+      },
+      "rigid_driver": {
+        "reference": {
+          "path": "build/desktop-msvc/s5-rigid-walker/driver-r1.json",
+          "size_bytes": 24065,
+          "sha256": "6a6a98de43b92f9a02194fdee3b31ddd16c8082b1583661fe5bc389de30c6800"
+        },
+        "scope": "Realrigid10parts/360indices/6textures/queue/binder andownernegatives;controlledlightstamp."
+      },
+      "legacy_9_plus_loose_controls": {
+        "reference": {
+          "path": "build/desktop-msvc/s5-rigid-walker/legacy-regression-r1.json",
+          "size_bytes": 19930,
+          "sha256": "5e3afab78ab0a7cb0278c9f5955f4c86684f37e3beda1ff625611edca3debdfb"
+        },
+        "scope": "8legacyFP+GUI1;legacyloosevisible1culled0demand,pending3issues,carrier6,held/worn3. NOToriginalmodern9pendingcausality."
+      },
+      "light_cache": {
+        "reference": {
+          "path": "build/desktop-msvc/s5-rigid-walker/light-cache-regression-r1.log",
+          "size_bytes": 358,
+          "sha256": "25afa73d5ea162a50f5aaac3d1b4762f45c3d1d26b3d071bbd00818a89e55a18"
+        },
+        "scope": "Onegeneration-awarelightcachetestonly."
+      },
+      "rigid_python8": {
+        "reference": {
+          "path": "build/desktop-msvc/s5-rigid-walker/python-reference-tests-r1.log",
+          "size_bytes": 1655,
+          "sha256": "31cbc31d2c5f50897c836343e034f3a94a705ba860e591efacca42ad52367321"
+        },
+        "scope": "8rigidreferenceofflinetests only."
+      },
+      "rigid_native": {
+        "reference": {
+          "path": "build/desktop-msvc/s5-rigid-walker/native-r1/material-reference-r1.json",
+          "size_bytes": 5636,
+          "sha256": "79e7c7bf4e26796ea7033122942693abf846beb6e88820e59b2e6054bdbf925d"
+        },
+        "scope": "Oneactualmovingrigidowncell0/6/3RGB+D24;nooldbinaryrefresh."
+      }
+    },
+    "new_native_runs": 0
+  },
+  "historical_pending_requirement": {
+    "status": "OPEN_ORIGINAL_CAUSAL_MATERIAL_REQUIREMENT",
+    "subject": {
+      "item": "raw_meat",
+      "item_instance": 117625122491269154,
+      "saved_body_id": 18,
+      "world_epoch": 4,
+      "cell": [
+        -326,
+        -60,
+        51
+      ],
+      "section": [
+        -21,
+        -4,
+        3
+      ],
+      "section_local": [
+        10,
+        4,
+        3
+      ]
+    },
+    "original_frames": [
+      1177,
+      1185
+    ],
+    "issues": 27,
+    "later_same_incarnation_real_relight_and_computed_draw_proven": true,
+    "historical_uniforms_and_framebuffer": "MISSING_UNRECOVERED_OBSERVATIONS",
+    "earlier_exact_input_retry": "184 actual target draws allComputed; real publication51.143711s before first target issue. Does not exercise Pending.",
+    "fallback_policy": "Current modern loose pending uses nonauthoritative queue presentation; separately corrected legacy pending uses0/0ambient. Do not infer either historical actual uniform from packed.value_or(0) logging.",
+    "next_finite_slice": {
+      "path": "docs/streaming/S5_04_MODERN_PENDING_CAUSAL_RECOVERY_SLICE_2026_11_30.json",
+      "size_bytes": 8416,
+      "sha256": "4720c283799ee4ef676faa26d17a19f9cfa6085887a0e8b16c2a5f6d2eddd7b1"
+    },
+    "no_hiding_or_verifier_weakening": true
+  },
+  "separate_backend_gate": {
+    "package": "S5.05",
+    "status": "OPEN",
+    "readiness": {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/backend-readiness.json",
+      "size_bytes": 12270,
+      "sha256": "b6dc597a344958675af8865f668e127afefebf2d517fb889f5d7a69edfca4c9d"
+    },
+    "new_scoped_acceptance": {
+      "path": "docs/streaming/S5_05_GLES_CROSS_MATERIAL_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 13109,
+      "sha256": "4043e18489aa92f349cec402877f455798575291b1f3cd255061cefe298b6176"
+    },
+    "original_required_paths": [
+      "actualMDI",
+      "CPUconstruction/directdraw",
+      "GLESfallback"
+    ],
+    "next": "Use the pinned existing required-path receipts plus current actual GL results for the bounded three-row backend disposition; run only a specifically missing original binding/framebuffer claim. No extra consumer/model matrix."
+  },
+  "closure_constraints": [
+    "S5.04 stays OPEN while the original pending causal material requirement and any relevant changed-source contract gaps remain unproven. Scoped row evidence is not whole-source/native completion.",
+    "The new R1 slice is an unexecuted source/optical preflight and controlled causal experiment, with first outcome preservation. No blind repeat of the previous CURRENT_ONLY launch.",
+    "S5.06 light-only zero-mesh/zero-upload cutover waits for original consumer/backend gates; S5.07 and originalS6/final native/scenario/performance/memory obligations are retained.",
+    "S4.02 W81 provider/whole-runtime boundary remains OPEN with accepted bounds intact. No directory/OS-object enumeration, assumed file locks or invented caps."
+  ],
+  "preservation": {
+    "receipt": {
+      "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/current-release-preservation.json",
+      "size_bytes": 2924,
+      "sha256": "6babe81159baf8b9bc58c760de55bfee1abb7e4ef252f398727065a556be8bfa"
+    },
+    "prior_refs": 334,
+    "all_20_old_endpoint_leaves_unchanged": true,
+    "original_worlds_config_primary_pack_unchanged": true,
+    "old_failures_and_exe_limits_preserved": true
+  },
+  "package_progress": {
+    "completed": 30,
+    "total": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  }
+}

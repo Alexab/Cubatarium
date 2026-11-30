@@ -1146,7 +1146,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 E11/C06/E12 stays OPEN at existing W81 provider/whole-runtime boundary; accepted source/lifetime/W83 bounds retained without directory/OS-object enumeration, assumed locks or invented caps. S5.04 ordinary rigid world-parts consumer now has FIRST native PASS in S5_04_RIGID_WALKER_BODY_FIELD_ACCEPTANCE_2026_11_30.json: source10parts/sixtextures/owncell0-6/threeexacttorsoRGBA+D24,10actualcopynegativecontrols/exactrestore; prior263refs/originalworlds/config/resources unchanged. Next finite original step S5_04_ORIGINAL_ROW_RECONCILIATION_SLICE_2026_11_30.json: reconcile five original consumer families/existing leaves/latest affected Release evidence, preserve historical9pending causal-recovery requirement OPEN, then original separateS5.05 actualMDI/CPU/GLES paths. No new asset/clip matrix or default whole-native rerun. OriginalS5.06/07 and fullS0-S6/native/scenario/performance/memory/requested2k-versus-actual1924x1055 gates remain;30/42 andfinalreconciliationOPEN. Matched frontier baseline/approved limits remain a separate existing runnable dependency. Refresh fullmatrix once at final frozen source.",
+  "next_action": "S4.02 E11/C06/E12 remains OPEN at the existing W81 provider/whole-runtime boundary; accepted source/lifetime/W83 bounds retained without directory/OS-object enumeration, assumed file locks or invented caps. S5.04 original five families are reconciled in S5_04_ORIGINAL_ROW_RECONCILIATION_2026_11_30.json using20leaves/118validscopepointers/53selectedproductioninputs, preserving oldsource/EXElimits and named changed-source gaps. Next finite action S5_04_MODERN_PENDING_CAUSAL_RECOVERY_SLICE_2026_11_30.json: source/opticalpreflight and one controlled target-field Pending→release→freshrealcompute/install/certificate→Computed material/D24/RGBA check on the existing route; original9historicalFAIL and prior184CURRENT_ONLYdraws remain. Do not repeat blind launches or change fallback policy from unobserved oldpixels. S5.05 scoped actualGLES3.1 normalCross proof24/24 nowmatchesdesktop24; old.02/lightstrength1 formula corrected tocanonicaldesktop equation, firstFAIL/oldshader retained, D24transport/wrongdepthcontrol and desktop/GLES768visibility regressionsPASS. S5_05_GLES_CROSS_MATERIAL_ACCEPTANCE_2026_11_30.json keeps parentOPEN; next boundedthree-row MDI/CPUconstruction-direct/GLES source-binding-framebuffer disposition usesexistingactualreceipts first and runs only a precise missingoriginalclaim. S5.06/07, fullS0-S6/native/scenario/RGB/wet/transparency/performance/memory, historicalpending and requested2k/actual1924x1055 remain;30/42 andfinalreconciliationOPEN. Matchedfrontierbaseline/approvedprelaunchlimits remain an independent existing prerequisite. Refresh fullmatrix once at final sourcefreeze; no newasset/clipmatrix or globalreaudit.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -2429,6 +2429,53 @@
     "full_S4_02": "OPEN",
     "full_S5_04": "OPEN",
     "historical_nine_pending": "OPEN_NOT_REPRODUCED_NOT_REPAIRED",
+    "completed_work_packages": 30,
+    "total_work_packages": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  },
+  "consumer_reconciliation_gles_r1_progress_2026_11_30": {
+    "status": "ORIGINAL_ROW_EVIDENCE_RECONCILED_AND_SCOPED_GLES_FORMULA_FIXED_PARENTS_OPEN",
+    "consumer_reconciliation": {
+      "path": "docs/streaming/S5_04_ORIGINAL_ROW_RECONCILIATION_2026_11_30.json",
+      "size_bytes": 50891,
+      "sha256": "dc74b37c2e20bd949e57f215f70c2e6e0422995c4b19b9a8080d6275cc5229e2"
+    },
+    "gles_material_acceptance": {
+      "path": "docs/streaming/S5_05_GLES_CROSS_MATERIAL_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 13109,
+      "sha256": "4043e18489aa92f349cec402877f455798575291b1f3cd255061cefe298b6176"
+    },
+    "next_pending_slice": {
+      "path": "docs/streaming/S5_04_MODERN_PENDING_CAUSAL_RECOVERY_SLICE_2026_11_30.json",
+      "size_bytes": 8416,
+      "sha256": "4720c283799ee4ef676faa26d17a19f9cfa6085887a0e8b16c2a5f6d2eddd7b1"
+    },
+    "current_release_source_commit": "294a39eeb97a4cd8e9eeba786f83c42326af083a",
+    "current_release_source_sha256": "cd945fbe0186687832f8e9825aef88214b76d7a67f209bfa59bc378a3e9b33ac",
+    "current_release_exe_sha256": "36db7a94e69eb00b0613a87ac52b98c8a9cb439b521ac85b9f7e655ba7884342",
+    "current_release_status": "PASS",
+    "original_families": 5,
+    "endpoint_leaves": 20,
+    "scope_pointers_verified": 118,
+    "selected_production_inputs": 53,
+    "source_function_equivalence": "Only exact identities and scoped affected checks; named changed-file/reconstruction gaps retained.",
+    "actual_gles_version": "OpenGL ES3.1.0 OGLP-230330 AMD Radeon(TM) Graphics",
+    "gles_material_rows": 24,
+    "desktop_material_rows": 24,
+    "depth_bridge_calibration": "PASS_0_HALF_1_WITH_TRANSFER_RESTORE",
+    "depth_only_negative": "RGBA32unchanged,D24mismatches32,exactredrawrestore",
+    "first_gles_failure_preserved": true,
+    "reference_literals_and_tolerances_unchanged": true,
+    "desktop_face_visibility_cases": 768,
+    "gles_face_visibility_cases": 768,
+    "original_worlds_config_resources_unchanged": true,
+    "protected_prior_refs": 334,
+    "new_native_runs": 0,
+    "historical_nine_pending": "OPEN_CAUSAL_MATERIAL_JOIN; originalsameincarnationlaterrecoverystated; earlierretrypublication51.143711sbeforefirstissue explainsCURRENT_ONLY.",
+    "full_S4_02": "OPEN",
+    "full_S5_04": "OPEN",
+    "full_S5_05": "OPEN",
     "completed_work_packages": 30,
     "total_work_packages": 42,
     "final_stage_reconciliation": "OPEN",

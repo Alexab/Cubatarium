@@ -1,0 +1,138 @@
+{
+  "schema": "s5.04.modern-pending-causal-recovery-slice.v1",
+  "status": "NEXT_FINITE_SOURCE_OPTICAL_PREFLIGHT_AND_ONE_CONTROLLED_NATIVE_R1_UNTESTED",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "authority": [
+    {
+      "path": "docs/streaming/ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
+      "size_bytes": 52951,
+      "sha256": "f937fb6eca271689c63374240a917d0d072da4163d1773656f0c4292dac8dbb7"
+    },
+    {
+      "path": "docs/streaming/S5_04_ORIGINAL_ROW_RECONCILIATION_SLICE_2026_11_30.json",
+      "size_bytes": 6180,
+      "sha256": "903b86bf2a7088c2615e107b0426c8289349ba47758f92299cf0858fe9c4f909"
+    }
+  ],
+  "bounded_source_and_trace_proposal": {
+    "path": "build/desktop-msvc/s5-consumer-reconciliation-r1/pending-recovery-next-step.json",
+    "size_bytes": 13809,
+    "sha256": "b52c0656d200e736cffe053db1cb4c30dac08cfccb863634cac078c7e0d4290d"
+  },
+  "archive_refs_verified": [
+    {
+      "path": "build/desktop-msvc/engine-motion-light-visible-items-gltf-native/fixture-world-item-reference.json",
+      "size_bytes": 1100,
+      "sha256": "352bc7d0275d165309a346f9b49a3693b65602dcf6c1008d8a4ea5b4bf01da51"
+    },
+    {
+      "path": "build/desktop-msvc/engine-motion-light-visible-items-gltf-native/logs/Cubatarium.exe.TIMLENOVO.Bakhshiev.log.INFO.20261118-003500.42240",
+      "size_bytes": 33667763,
+      "sha256": "6ea7e7d086e7b03615d5ed813d68e481c8ba7e995967b7a632e0116f57108c70"
+    },
+    {
+      "path": "build/desktop-msvc/engine-motion-light-visible-items-gltf-native/unready-item-field-observation.json",
+      "size_bytes": 3596,
+      "sha256": "aee44997ebf54a01fc85f1ae33a270e3963b74b587c4c81683ea0c0b4d9e4b9e"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-pending-replay/source-scope-7a6bba0-r2/reconstruction.json",
+      "size_bytes": 4428,
+      "sha256": "c00b91cf6cc3bdce4a95d5cff6d68966d4778e67a9d073181dc806e06e0c2701"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-pending-replay/source-scope-7a6bba0-r2/replay-recipe.json",
+      "size_bytes": 2877,
+      "sha256": "7ddd628b0e78e7addb19e402d2b4d38814f633286e0f0f054fa8c7b5942ac2e5"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-pending-replay/native-current/command.json",
+      "size_bytes": 1939,
+      "sha256": "5b6d39cc9df7a69dc91f7e3a03c31ba67a2539144bc18dd748b86b6935b5fada"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-pending-replay/native-current/target-field-trace-summary.json",
+      "size_bytes": 56721,
+      "sha256": "915059502b4002df98110de7ad944ad31401ad6d2b21b718ab36cc7d5b99c878"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-pending-replay/native-current/modern-observer-reference.json",
+      "size_bytes": 2002,
+      "sha256": "e975076637493b2cba0bdec8a8735121c6a285e0d31a10c273799c38c60fce93"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-pending-replay/native-current/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-055109.18620",
+      "size_bytes": 33706269,
+      "sha256": "e3cf32309977c301b29ada3ddbd54c62d27b270fc5dda2763dc36ae92f107c11"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-pending-replay/native-current/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-055212.18620",
+      "size_bytes": 33706044,
+      "sha256": "f822994119736065c1afcb58ab510aaa64f7ea44358f632ece73414866551964"
+    }
+  ],
+  "original_subject": {
+    "item": "raw_meat",
+    "item_instance": 117625122491269154,
+    "saved_body_id": 18,
+    "world_epoch": 4,
+    "cell": [
+      -326,
+      -60,
+      51
+    ],
+    "section": [
+      -21,
+      -4,
+      3
+    ],
+    "section_local": [
+      10,
+      4,
+      3
+    ]
+  },
+  "historical_status": "FAIL_RETAINED_NOT_REWRITTEN",
+  "new_evidence_disposition": {
+    "original_pending_frames": [
+      1177,
+      1178,
+      1179,
+      1180,
+      1181,
+      1182,
+      1183,
+      1184,
+      1185
+    ],
+    "original_issues": 27,
+    "original_gain_and_framebuffer": "UNOBSERVED",
+    "same_incarnation_later_published": true,
+    "later_first_issued_computed_frame": 1301,
+    "current_only_retry_draws": 184,
+    "current_only_retry_pending_draws": 0,
+    "current_retry_publication_before_first_issue_seconds": 51.143711,
+    "interpretation": "Original field calculation eventually recovered. The previous exact-input retry sampled only already-current draws. A material defect and its historical exact pixels are not established by logged packed.value_or(0). Do not change fallback behavior from this observation alone."
+  },
+  "finite_steps": [
+    "Freeze the one existing exact prepared world/config/route/item UID/model/shader profile and identify the already-authored target inspection visit. Inspect only this known case; no new consumer/model/pose matrix or repeated blind native replay.",
+    "Before native acceptance, implement and test a narrowly opt-in target-section certificate-publication controller using the common PublishLightCalculation path. Bind the actual resident incarnation and installed complete sky+block data, defer only that target proof, retain no worker/result queue, never synthesize packed values/Ready or change draw/cull/geometry. Release on the first qualified Pending optical receipt and unconditionally on every exit path. Require a fresh ordinary post-release compute/install/certificate on that same incarnation.",
+    "Extend only the existing selected-item observation with raw camera lens/position/axes, resting-body age/support/position/source transform inputs and bracketed pre-item D24/post-item D24/RGBA before GUI/FP changes. Join exact item/world/frame/body/field/source geometry, actual GPU issue/uniform/texture/sampler/mip and transfer-state evidence. Observed Model/MVP/pixels may check membership but may not select expected pose/light/color.",
+    "Source-only optical preflight must establish admissible visible target triangles/pixels in the existing inspection view. Lock source-derived pixel/mip/error criteria before measured color/depth. The previous first CURRENT_ONLY capture was a tiny distant item and does not provide this raster proof. Do not impose unrelated24px separation criteria from other fixtures or substitute zoom, asset, pose, body scale or viewport. If the unchanged visit cannot qualify, preserve that exact result.",
+    "After source freeze and affected Windows Release checks/canonical provenance, run exactly one isolated fresh clone of the prepared existing world/route, using flight_sim_run and strict-no-relocation/normal shutdown with the existing600-second timeout. The new namespace is allowed; original worlds/config/assets stay exact and restore. No loop of identical attempts.",
+    "Require one same-session Pending→release→fresh real validated install/certificate→Computed chain for the persistent UID and same field visit, with matching actual camera/lens/viewport across the admitted optical pair. Pending remains nonauthoritative; both actual material phases must match the independently calculated source RGB/D24 and typed bindings. Equal numerical gains are allowed in this open-sky case. Run causal/identity/uniform/depth/RGB negative controls and exact restore; preserve the first outcome."
+  ],
+  "scope_limits": [
+    "This is a controlled causal check on the original route/input. The known historical camera cell is not a recovered exact fractional pose, and the existing later target-look visit is a distinct view from historical frame1177. Neither may be relabelled as the nine original unrecorded material frames.",
+    "The historical immutable FAIL, earlier CURRENT_ONLY native case and executable/source scopes remain in the reconciliation. Resolve the original causal requirement from actual new evidence; do not mark S5.04 complete from this unexecuted proposal.",
+    "Use ordinary current provisional presentation and normal recovery. No item hiding, verifier weakening, fake Ready, shader/asset/pose substitution, extra provider requests or invented production caps.",
+    "S4.02 whole-runtime/provider memory, mandatory S5.05 backend rows, S5.06/07 and full native/scenario/performance/memory/S0-S6 requirements stay OPEN."
+  ],
+  "package_progress": {
+    "completed": 30,
+    "total": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  }
+}
