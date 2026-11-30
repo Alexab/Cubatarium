@@ -1,5 +1,6 @@
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
+#include "Core/FrameDeadline.h"
 #include "Render/Mesh/GpuFluidColumnScan.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/FluidColumnSurfaceQuery.h"
@@ -66,13 +67,110 @@ static void FillFlatOcean(cutum::UBlockWorld &world, cutum::BlockId water_id,
   }
 }
 
+static void TestCooperativeCpuTile(cutum::UBlockRegistry &registry,
+                                   const cutum::UBlockDefinitionStorage &definitions)
+{
+  using namespace cutum;
+  SetPreferGpuFluidColumnScan(false);
+  UFrameDeadline::Get().BeginFrame(0.0);
+  UBlockWorld world;
+  world.SetVerticalProfile({-160, 31, -40});
+  world.SetFluidDefinitions(&definitions);
+  const glm::ivec3 ground(1, 0, 3);
+  const glm::ivec3 bottomBandCell(16, -107, 48);
+  const glm::ivec3 wet(18, -43, 52);
+  world.SetBlock(bottomBandCell, 9);
+  world.SetBlock(wet, 9);
+  world.SetBlock(wet - glm::ivec3(0, 1, 0), 9);
+
+  FluidSurfaceCpuBuild build;
+  FluidSurfaceCpuBudget refused(0.0);
+  Expect(!build.Step(world, registry, 7, ground, -43, refused) &&
+             build.ScannedColumns() == 0 && refused.ColumnsStarted() == 0,
+         "refused frame leaves a pending tile without reading columns");
+  FluidSurfaceCpuBudget one(0.1);
+  Expect(!build.Step(world, registry, 7, ground, -43, one) &&
+             one.ColumnsStarted() == 1 && build.ScannedColumns() == 1,
+         "shared allowance admits one column and no partial tile");
+  Expect(!build.Step(world, registry, 7, ground, -43, one) &&
+             one.ColumnsStarted() == 1 && build.ScannedColumns() == 1,
+         "second pass shares the consumed allowance");
+
+  world.SetBlock(bottomBandCell, BLOCK_AIR);
+  Expect(!build.Step(world, registry, 7, ground, -43, refused) &&
+             build.ScannedColumns() == 0,
+         "edit to earliest negative section invalidates a read column");
+  FluidSurfaceCpuBudget replacement(0.1);
+  Expect(!build.Step(world, registry, 7, ground, -43, replacement) &&
+             build.ScannedColumns() == 1,
+         "changed source starts a new candidate");
+  Expect(!build.Step(world, registry, 8, ground, -43, refused) &&
+             build.ScannedColumns() == 0,
+         "old epoch cursor cannot be reused");
+  const auto finish = [&](uint64_t epoch)
+  {
+    int charged = 0;
+    for (int frame = 0; frame < CHUNK_SIZE * CHUNK_SIZE; ++frame)
+    {
+      FluidSurfaceCpuBudget budget;
+      const auto *slice = build.Step(world, registry, epoch, ground, -43, budget);
+      charged += budget.ColumnsStarted();
+      Expect(budget.ColumnsStarted() * FluidSurfaceCpuBudget::kMaxReadsPerColumn *
+                     FluidSurfaceCpuBudget::kEstimatePerReadMs <=
+                 FluidSurfaceCpuBudget::kSyncBudgetMs,
+             "one update cannot admit the former full-tile scan");
+      if (slice)
+      {
+        Expect(charged == CHUNK_SIZE * CHUNK_SIZE, "all columns precede completion");
+        return slice;
+      }
+    }
+    return static_cast<const FluidSurfaceColumnSlice *>(nullptr);
+  };
+  const auto *current = finish(8);
+  Expect(current && current->HasSurface(2, 4) && !current->HasSurface(0, 0),
+         "current tile has the surviving wet ray and no stale bottom band cell");
+  for (int z = 0; z < CHUNK_SIZE; ++z)
+  {
+    for (int x = 0; x < CHUNK_SIZE; ++x)
+    {
+      const auto direct = FindFluidColumnSurfaceAt(
+          world, registry, ground.x * CHUNK_SIZE + x, ground.z * CHUNK_SIZE + z,
+          -43);
+      Expect(current->HasSurface(x, z) == direct.valid,
+             "complete CPU tile has exact independent wet/dry coverage");
+      if (direct.valid)
+      {
+        Expect(current->SurfaceBlockY[z][x] == direct.surfaceBlockY &&
+                   current->BottomBlockY[z][x] == direct.bottomBlockY &&
+                   current->FluidId[z][x] == direct.fluidId,
+               "complete CPU tile preserves exact top/bottom/material");
+      }
+    }
+  }
+  world.SetBlock(wet, BLOCK_AIR);
+  world.SetBlock(wet - glm::ivec3(0, 1, 0), BLOCK_AIR);
+  build.Reset();
+  Expect(!build.Ground() && !build.Step(world, registry, 8, ground, -43, refused),
+         "retired payload cannot answer a new request");
+  const auto *dry = finish(8);
+  Expect(dry, "complete dry source is a real result");
+  for (int z = 0; z < CHUNK_SIZE; ++z)
+  {
+    for (int x = 0; x < CHUNK_SIZE; ++x)
+    {
+      Expect(!dry->HasSurface(x, z), "removing the final source completes dry");
+    }
+  }
+}
+
 int main()
 {
-  // The CPU sync fallback is hitch-gated off at the default scan height; the
-  // runtime builds slices through the (stubbed) column scan, so test that.
-  cutum::SetPreferGpuFluidColumnScan(true);
   const auto definitions = MakeDefinitions();
   cutum::UBlockRegistry registry(nullptr, definitions);
+  TestCooperativeCpuTile(registry, *definitions);
+  // Preserve the existing packed scan oracle under its ordinary test stub.
+  cutum::SetPreferGpuFluidColumnScan(true);
   cutum::UBlockWorld world;
   world.SetFluidDefinitions(definitions.get());
 

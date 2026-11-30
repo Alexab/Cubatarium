@@ -1,5 +1,6 @@
 #include "Render/Mesh/MeshPublicationThreadState.h"
 #include "Render/Mesh/ChunkMeshCache.h"
+#include "Render/Mesh/GpuFluidColumnScan.h"
 #include "App/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/Environment.h"
@@ -648,6 +649,7 @@ void UChunkMeshCache::MarkAllDirty()
   ReconcileLastRepair.clear();
   GreedyVertexCountByChunk.clear();
   GreedyVertexCountTotal = 0;
+  CpuFluidSurfaceBuild.Reset();
   FluidSurfaceCache.clear();
   FluidSurfaceDirty.clear();
   ResetFluidSurfacePackReuseCache();
@@ -5978,6 +5980,10 @@ void UChunkMeshCache::RemoveChunk(glm::ivec3 chunkCoord)
   if (chunkCoord.y == 0)
   {
     const glm::ivec3 ground(chunkCoord.x, 0, chunkCoord.z);
+    if (CpuFluidSurfaceBuild.Ground() == ground)
+    {
+      CancelCpuFluidSurfaceBuild();
+    }
     FluidSurfaceCache.erase(ground);
     FluidSurfaceDirty.erase(ground);
   }
@@ -6037,6 +6043,10 @@ void UChunkMeshCache::RemoveColumn(glm::ivec3 ground_coord, int min_cy,
     {
       AsyncBuilder->ForgetInflight(slice);
     }
+  }
+  if (CpuFluidSurfaceBuild.Ground() == ground_coord)
+  {
+    CancelCpuFluidSurfaceBuild();
   }
   FluidSurfaceCache.erase(ground_coord);
   FluidSurfaceDirty.erase(ground_coord);
@@ -16646,6 +16656,10 @@ void UChunkMeshCache::InvalidateFluidSurfaceForChunk(glm::ivec3 chunkCoord)
 {
   const glm::ivec3 ground(chunkCoord.x, 0, chunkCoord.z);
   FluidSurfaceDirty.insert(ground);
+  if (CpuFluidSurfaceBuild.Ground() == ground)
+  {
+    CpuFluidSurfaceBuild.Reset();
+  }
   FluidSurfaceCache.erase(ground);
   InvalidateFluidSurfacePackReuseEntry(ground);
 }
@@ -16670,9 +16684,7 @@ void UChunkMeshCache::InvalidateFluidSurfaceForColumn(
     for (int cz = z0; cz <= z1; ++cz)
     {
       const glm::ivec3 ground(cx, 0, cz);
-      FluidSurfaceDirty.insert(ground);
-      FluidSurfaceCache.erase(ground);
-      InvalidateFluidSurfacePackReuseEntry(ground);
+      InvalidateFluidSurfaceForChunk(ground);
     }
   }
 }
@@ -16695,18 +16707,92 @@ const FluidSurfaceColumnSlice *UChunkMeshCache::GetFluidSurfaceSlice(
     const UBlockWorld &world, UBlockRegistry &registry,
     glm::ivec3 groundChunkCoord, int scanHintY)
 {
-  (void)DrainFluidSummaryCompletionsIntoPackCache(/*max_n=*/4);
-  const auto dirtyIt = FluidSurfaceDirty.find(groundChunkCoord);
-  const auto cacheIt = FluidSurfaceCache.find(groundChunkCoord);
-  if (dirtyIt != FluidSurfaceDirty.end() || cacheIt == FluidSurfaceCache.end())
+  FluidSurfaceCpuBudget budget;
+  const auto step = AdvanceFluidSurfaceSlice(
+      world, registry, groundChunkCoord, scanHintY, budget);
+  if (step.State == FluidSurfaceSliceState::Completed)
   {
-    RebuildFluidSurfaceSlice(world, registry, groundChunkCoord, scanHintY);
+    AcknowledgeFluidSurfaceStaging(groundChunkCoord);
   }
-  const auto it = FluidSurfaceCache.find(groundChunkCoord);
-  if (it == FluidSurfaceCache.end())
+  return step.Slice;
+}
+
+FluidSurfaceSliceStep UChunkMeshCache::AdvanceFluidSurfaceSlice(
+    const UBlockWorld &world, UBlockRegistry &registry,
+    glm::ivec3 groundChunkCoord, int scanHintY, FluidSurfaceCpuBudget &budget)
+{
+  if (PreferGpuFluidColumnScan())
   {
-    return nullptr;
+    CancelCpuFluidSurfaceBuild();
+    (void)DrainFluidSummaryCompletionsIntoPackCache(/*max_n=*/4);
+    if (FluidSurfaceDirty.count(groundChunkCoord) ||
+        !FluidSurfaceCache.count(groundChunkCoord))
+    {
+      RebuildFluidSurfaceSlice(world, registry, groundChunkCoord, scanHintY);
+    }
+    const auto it = FluidSurfaceCache.find(groundChunkCoord);
+    return it != FluidSurfaceCache.end()
+               ? FluidSurfaceSliceStep{FluidSurfaceSliceState::Cached, &it->second}
+               : FluidSurfaceSliceStep{};
   }
-  return &it->second;
+
+  const auto active = CpuFluidSurfaceBuild.Ground();
+  if (active != groundChunkCoord && !FluidSurfaceDirty.count(groundChunkCoord))
+  {
+    const auto it = FluidSurfaceCache.find(groundChunkCoord);
+    if (it != FluidSurfaceCache.end())
+    {
+      return {FluidSurfaceSliceState::Cached, &it->second};
+    }
+  }
+  if (active && *active != groundChunkCoord)
+  {
+    return {};
+  }
+
+  // A started cold/dirty tile owns its original scan band until it is serviced.
+  // Camera movement alone does not mix its partially read source with a new band.
+  if (active)
+  {
+    scanHintY = CpuFluidSurfaceBuild.ScanHintY();
+  }
+  const auto *complete = CpuFluidSurfaceBuild.Step(
+      world, registry, CaptureStore.WorldEpoch(), groundChunkCoord, scanHintY,
+      budget);
+  if (!complete)
+  {
+    FluidSurfaceCache.erase(groundChunkCoord);
+    return {};
+  }
+  try
+  {
+    const auto installed = FluidSurfaceCache.insert_or_assign(
+        groundChunkCoord, *complete);
+    // Keep the candidate and any dirty ticket until staging accepts the tile.
+    return {FluidSurfaceSliceState::Completed, &installed.first->second};
+  }
+  catch (const std::bad_alloc &)
+  {
+    return {};
+  }
+}
+
+void UChunkMeshCache::AcknowledgeFluidSurfaceStaging(glm::ivec3 groundChunkCoord)
+{
+  if (CpuFluidSurfaceBuild.Ground() == groundChunkCoord &&
+      CpuFluidSurfaceBuild.ScannedColumns() == CHUNK_SIZE * CHUNK_SIZE)
+  {
+    FluidSurfaceDirty.erase(groundChunkCoord);
+    CpuFluidSurfaceBuild.Reset();
+  }
+}
+
+void UChunkMeshCache::CancelCpuFluidSurfaceBuild()
+{
+  if (const auto ground = CpuFluidSurfaceBuild.Ground())
+  {
+    FluidSurfaceCache.erase(*ground);
+    CpuFluidSurfaceBuild.Reset();
+  }
 }
 } // namespace cutum

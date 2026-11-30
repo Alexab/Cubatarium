@@ -67,6 +67,28 @@
 
 namespace cutum
 {
+
+// A direct fixture call has no render-map owner to service a cold CPU tile.
+inline const FluidSurfaceColumnSlice *CompleteProbeCpuFluidSurface(
+    UChunkMeshCache &cache, const UBlockWorld &world, UBlockRegistry &registry,
+    glm::ivec3 ground, int hintY)
+{
+  struct FrameRestore
+  {
+    UFrameDeadline Saved = UFrameDeadline::Get();
+    ~FrameRestore() { UFrameDeadline::Get() = Saved; }
+  } restore;
+  for (int frame = 0; frame < CHUNK_SIZE * CHUNK_SIZE; ++frame)
+  {
+    UFrameDeadline::Get().BeginFrame(0.0);
+    if (const auto *slice = cache.GetFluidSurfaceSlice(world, registry, ground, hintY))
+    {
+      return slice;
+    }
+  }
+  return nullptr;
+}
+
 template <typename Phase>
 #if defined(_MSC_VER)
 __declspec(noinline)
@@ -3484,7 +3506,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
                     *disk.BlockRegistry,-17,-48),"partial fluid fixture saves two real disk slices");
         auto &disk_cache=disk.GetMeshService().GetCache();
         SetPreferGpuFluidColumnScan(false);
-        const auto *dry=disk_cache.GetFluidSurfaceSlice(disk.BlockWorld,*disk.BlockRegistry,{0,0,0},-40);
+        const auto *dry=CompleteProbeCpuFluidSurface(disk_cache,disk.BlockWorld,*disk.BlockRegistry,{0,0,0},-40);
         require(dry && !dry->HasSurface(8,8) &&
                     !disk_cache.GetFluidSurfaceDirtyGroundChunks().count({0,0,0}),
                 "partial disk fixture has settled warm dry map");
@@ -3528,7 +3550,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           const glm::ivec3 ground(100+path*4,0,100);
           const glm::ivec3 cell(ground.x*CHUNK_SIZE+8,-40,ground.z*CHUNK_SIZE+8);
           world.BlockWorld.SetBlock({cell.x,-48,cell.z},8);
-          const auto *dry=cache.GetFluidSurfaceSlice(world.BlockWorld,*world.BlockRegistry,ground,-40);
+          const auto *dry=CompleteProbeCpuFluidSurface(cache,world.BlockWorld,*world.BlockRegistry,ground,-40);
           require(dry && !dry->HasSurface(8,8) &&
                       !cache.GetFluidSurfaceDirtyGroundChunks().count(ground),
                   "arrival probe starts with settled dry map");
@@ -3549,7 +3571,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           }
           const bool invalidated=cache.GetFluidSurfaceDirtyGroundChunks().count(ground)!=0;
           // The desktop PreferGpu API actually runs the production CPU packed
-          // scan. Exercise it, rather than the hitch-gated empty fallback.
+          // scan. Preserve this independent arrival-invalidation check.
           SetPreferGpuFluidColumnScan(true);
           const auto direct=FindFluidColumnSurfaceAt(world.BlockWorld,*world.BlockRegistry,
                                                      cell.x,cell.z,-40);
@@ -8119,8 +8141,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
           {"terrain_fluid_preserved", true}, {"certified_field", true}});
     }
     // Test receipt delivery, not the shore-sealing algorithm or GPU scan.
-    // A dry cached slice is the correct initial value even when the normal
-    // CPU hitch gate returns empty; no backend result is fabricated here.
+    // Resolve the genuinely dry source through the ordinary CPU tile steps.
     const bool original_gpu_scan = PreferGpuFluidColumnScan();
     bool seal_maps_invalidated = true;
     for (bool near_column : {false, true})
@@ -8157,7 +8178,7 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
       for (const auto ground : columns)
       {
         world.BlockWorld.SetBlock({ground.x * CHUNK_SIZE, -48, ground.z * CHUNK_SIZE}, 8);
-        const auto *slice = cache.GetFluidSurfaceSlice(world.BlockWorld,
+        const auto *slice = CompleteProbeCpuFluidSurface(cache,world.BlockWorld,
             *world.BlockRegistry, ground, -33);
         require(slice && !slice->HasSurface(15, 15), "seal fixture initial dry cached slice");
         require(cache.GetFluidSurfaceSlice(world.BlockWorld, *world.BlockRegistry,

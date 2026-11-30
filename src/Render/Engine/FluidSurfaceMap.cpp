@@ -6,6 +6,7 @@
 #include "Render/Engine/FluidSurfaceMapLogic.h"
 #include "Render/Engine/RenderImageStorage.h"
 #include "Render/Mesh/ChunkMeshCache.h"
+#include "Render/Mesh/GpuFluidColumnScan.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Fluids/FluidSurfaceColumnSlice.h"
@@ -14,6 +15,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <new>
 #include <vector>
 
 #include "Render/GlIncludes.h"
@@ -299,14 +301,37 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
         static_cast<int>(PendingRebuildGroundChunks.size());
   };
 
-  auto patch_one = [&](glm::ivec3 groundChunk, int hintY)
+  const bool cooperativeCpu = !PreferGpuFluidColumnScan();
+  FluidSurfaceCpuBudget cpuBudget;
+  auto patch_one = [&](glm::ivec3 groundChunk, int hintY) -> bool
   {
-    const FluidSurfaceColumnSlice *slice =
-        cache.GetFluidSurfaceSlice(world, registry, groundChunk, hintY);
+    const auto step = cache.AdvanceFluidSurfaceSlice(
+        world, registry, groundChunk, hintY, cpuBudget);
+    if (!step.Slice)
+    {
+      return false;
+    }
+    // A refused upload-debt allocation must leave the CPU result retryable.
+    try
+    {
+      QueueGpuChunk(groundChunk);
+    }
+    catch (const std::bad_alloc &)
+    {
+      if (!cooperativeCpu)
+      {
+        throw;
+      }
+      return false;
+    }
     PatchGroundChunkStaging(SurfaceStaging, FluidIndexStaging,
                             FluidBottomStaging, SizeBlocks, WindowOriginBlock,
-                            groundChunk, slice, registry);
-    QueueGpuChunk(groundChunk);
+                            groundChunk, step.Slice, registry);
+    if (step.State == FluidSurfaceSliceState::Completed)
+    {
+      cache.AcknowledgeFluidSurfaceStaging(groundChunk);
+    }
+    return true;
   };
 
   auto drain_pending_rebuild = [&](int budget) -> int
@@ -316,16 +341,30 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
       return 0;
     }
     SortGroundChunksNearFirst(PendingRebuildGroundChunks, cx, cz);
+    if (const auto active = cache.PendingCpuFluidSurfaceGround())
+    {
+      const auto it = std::find(PendingRebuildGroundChunks.begin(),
+                                PendingRebuildGroundChunks.end(), *active);
+      if (it != PendingRebuildGroundChunks.end())
+      {
+        std::rotate(PendingRebuildGroundChunks.begin(), it, it + 1);
+      }
+    }
     const int take =
         std::min(budget, static_cast<int>(PendingRebuildGroundChunks.size()));
-    for (int i = 0; i < take; ++i)
+    int completed = 0;
+    for (; completed < take; ++completed)
     {
-      patch_one(PendingRebuildGroundChunks[static_cast<size_t>(i)],
-                PendingRebuildScanHintY);
+      if (!patch_one(PendingRebuildGroundChunks[static_cast<size_t>(completed)],
+                     PendingRebuildScanHintY))
+      {
+        break;
+      }
     }
-    PendingRebuildGroundChunks.erase(PendingRebuildGroundChunks.begin(),
-                                     PendingRebuildGroundChunks.begin() + take);
-    return take;
+    PendingRebuildGroundChunks.erase(
+        PendingRebuildGroundChunks.begin(),
+        PendingRebuildGroundChunks.begin() + completed);
+    return completed;
   };
 
   auto drain_dirty_in_window = [&](int budget) -> int
@@ -349,6 +388,20 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
     // trail opaque terrain by many frames when dirty backlog is large.
     int processed = 0;
     int left = budget;
+    if (const auto active = cache.PendingCpuFluidSurfaceGround())
+    {
+      const auto it = std::find(dirtyInWindow.begin(), dirtyInWindow.end(), *active);
+      if (it != dirtyInWindow.end())
+      {
+        if (!patch_one(*it, scanHintY))
+        {
+          return 0;
+        }
+        dirtyInWindow.erase(it);
+        ++processed;
+        --left;
+      }
+    }
     for (const glm::ivec3 &groundChunk : dirtyInWindow)
     {
       if (left <= 0)
@@ -359,7 +412,10 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
       {
         continue;
       }
-      patch_one(groundChunk, scanHintY);
+      if (!patch_one(groundChunk, scanHintY))
+      {
+        return processed;
+      }
       ++processed;
       --left;
     }
@@ -373,18 +429,44 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
       {
         continue;
       }
-      patch_one(groundChunk, scanHintY);
+      if (!patch_one(groundChunk, scanHintY))
+      {
+        return processed;
+      }
       ++processed;
       --left;
     }
     return processed;
   };
 
-  // Continue a budgeted full/scroll rebuild from a previous frame.
-  if (!PendingRebuildGroundChunks.empty() && !sizeChanged && !windowMoved &&
-      SizeBlocks == sizeBlocks)
+  auto drain_cpu_rebuild_tick = [&](int budget)
   {
-    if (ColdSeedGz_ != INT32_MAX)
+    int completed = 0;
+    const auto active = cache.PendingCpuFluidSurfaceGround();
+    if (active && std::find(PendingRebuildGroundChunks.begin(),
+                            PendingRebuildGroundChunks.end(), *active) !=
+                      PendingRebuildGroundChunks.end())
+    {
+      // Finish the already-owned cold tile before considering a different key.
+      completed = drain_pending_rebuild(std::min(1, budget));
+      if (completed == 0)
+      {
+        return 0;
+      }
+    }
+    // A newly dirty underfoot tile must get its turn between cold tiles.
+    completed += drain_dirty_in_window(budget - completed);
+    completed += drain_pending_rebuild(budget - completed);
+    return completed;
+  };
+
+  // Continue a budgeted full/scroll rebuild from a previous frame.
+  if ((!PendingRebuildGroundChunks.empty() ||
+       (cooperativeCpu && ColdSeedGz_ != INT32_MAX)) &&
+      !sizeChanged && !windowMoved && SizeBlocks == sizeBlocks)
+  {
+    if (ColdSeedGz_ != INT32_MAX &&
+        (!cooperativeCpu || PendingRebuildGroundChunks.empty()))
     {
       AppendColdSeedChunks(
           PendingRebuildGroundChunks, ColdSeedCx_, ColdSeedCz_,
@@ -396,12 +478,21 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
     const int near_dirty = NearFluidDirtyCount(fluidSurfaceDirty, cx, cz);
     const int budget = FluidDirtyBudget(pending, near_dirty, lastWallMs,
                                         cruise_throttle, enter_throttle);
-    int processed = drain_pending_rebuild(budget);
-    // Near dirty must not wait for the entire window rebuild to finish.
-    processed += drain_dirty_in_window(budget - processed);
+    int processed = 0;
+    if (cooperativeCpu)
+    {
+      processed = drain_cpu_rebuild_tick(budget);
+    }
+    else
+    {
+      processed = drain_pending_rebuild(budget);
+      // Near dirty must not wait for the entire window rebuild to finish.
+      processed += drain_dirty_in_window(budget - processed);
+    }
     LastFrameStats.DirtyChunksProcessed = processed;
-    LastFrameStats.FullRebuild = !PendingRebuildGroundChunks.empty();
-    if (PendingRebuildGroundChunks.empty())
+    LastFrameStats.FullRebuild = !PendingRebuildGroundChunks.empty() ||
+                                 (cooperativeCpu && ColdSeedGz_ != INT32_MAX);
+    if (!LastFrameStats.FullRebuild && !cooperativeCpu)
     {
       NeedFullGpuUpload = true;
     }
@@ -410,9 +501,30 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
     finish_cpu();
     return true;
   }
+  const bool restartColdSeed = cooperativeCpu && ColdSeedGz_ != INT32_MAX;
   if (sizeChanged || windowMoved)
   {
-    PendingRebuildGroundChunks.clear();
+    if (const auto active = cache.PendingCpuFluidSurfaceGround();
+        active && (sizeChanged || restartColdSeed ||
+                   !GroundChunkIntersectsWindow(*active, originBlock, sizeBlocks)))
+    {
+      cache.CancelCpuFluidSurfaceBuild();
+    }
+    if (cooperativeCpu && !sizeChanged && !restartColdSeed)
+    {
+      PendingRebuildGroundChunks.erase(
+          std::remove_if(PendingRebuildGroundChunks.begin(),
+                         PendingRebuildGroundChunks.end(),
+                         [&](glm::ivec3 key) {
+                           return !GroundChunkIntersectsWindow(key, originBlock,
+                                                               sizeBlocks);
+                         }),
+          PendingRebuildGroundChunks.end());
+    }
+    else
+    {
+      PendingRebuildGroundChunks.clear();
+    }
     ColdSeedGz_ = INT32_MAX;
     ColdSeedGx_ = INT32_MAX;
   }
@@ -456,27 +568,44 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
         glm::vec2(1.0f / static_cast<float>(std::max(SizeBlocks, 1)),
                   1.0f / static_cast<float>(std::max(SizeBlocks, 1)));
     PendingGpuGroundChunks.clear();
-    PendingRebuildGroundChunks.clear();
     PendingRebuildScanHintY = scanHintY;
-    for (int gz = cz - renderDistChunks; gz <= cz + renderDistChunks; ++gz)
+    if (restartColdSeed)
     {
-      for (int gx = cx - renderDistChunks; gx <= cx + renderDistChunks; ++gx)
+      // Preserve already-staged overlap while recovering the unseeded keys.
+      ColdSeedCx_ = cx;
+      ColdSeedCz_ = cz;
+      ColdSeedRenderDist_ = renderDistChunks;
+      ColdSeedGz_ = cz - renderDistChunks;
+      ColdSeedGx_ = cx - renderDistChunks;
+      AppendColdSeedChunks(
+          PendingRebuildGroundChunks, cx, cz, renderDistChunks,
+          ColdSeedGz_, ColdSeedGx_,
+          ChunkUpdateBudget(0, lastWallMs, cruise_throttle, enter_throttle));
+    }
+    else
+    {
+      for (int gz = cz - renderDistChunks; gz <= cz + renderDistChunks; ++gz)
       {
-        const glm::ivec3 groundChunk(gx, 0, gz);
-        if (!FluidSurfaceChunkNeedsStripPatch(groundChunk, oldOrigin,
-                                              originBlock, SizeBlocks))
+        for (int gx = cx - renderDistChunks; gx <= cx + renderDistChunks; ++gx)
         {
-          continue;
+          const glm::ivec3 groundChunk(gx, 0, gz);
+          if (!FluidSurfaceChunkNeedsStripPatch(groundChunk, oldOrigin,
+                                                originBlock, SizeBlocks))
+          {
+            continue;
+          }
+          PendingRebuildGroundChunks.push_back(groundChunk);
         }
-        PendingRebuildGroundChunks.push_back(groundChunk);
       }
     }
     const int budget =
         ChunkUpdateBudget(static_cast<int>(PendingRebuildGroundChunks.size()),
                           lastWallMs, cruise_throttle, enter_throttle);
-    const int processed = drain_pending_rebuild(budget);
+    const int processed = cooperativeCpu ? drain_cpu_rebuild_tick(budget)
+                                         : drain_pending_rebuild(budget);
     LastFrameStats.DirtyChunksProcessed = processed;
-    LastFrameStats.FullRebuild = !PendingRebuildGroundChunks.empty();
+    LastFrameStats.FullRebuild = !PendingRebuildGroundChunks.empty() ||
+                                 (cooperativeCpu && ColdSeedGz_ != INT32_MAX);
     // The CPU staging window has moved, but the existing GPU texels are still
     // in the old window coordinates. Upload the shifted overlap immediately;
     // newly exposed strips continue to be patched from the budgeted rebuild.
@@ -516,10 +645,12 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
   const int budget =
       ChunkUpdateBudget(static_cast<int>(PendingRebuildGroundChunks.size()),
                         lastWallMs, cruise_throttle, enter_throttle);
-  const int processed = drain_pending_rebuild(budget);
+  const int processed = cooperativeCpu ? drain_cpu_rebuild_tick(budget)
+                                       : drain_pending_rebuild(budget);
   LastFrameStats.DirtyChunksProcessed = processed;
-  LastFrameStats.FullRebuild = !PendingRebuildGroundChunks.empty();
-  NeedFullGpuUpload = PendingRebuildGroundChunks.empty();
+  LastFrameStats.FullRebuild = !PendingRebuildGroundChunks.empty() ||
+                               (cooperativeCpu && ColdSeedGz_ != INT32_MAX);
+  NeedFullGpuUpload = !LastFrameStats.FullRebuild;
   LastCameraBlockXZ = glm::ivec2(cameraBlockXZ.x, cameraBlockXZ.z);
   LastMeshRevision = cache.GetMeshRevision();
   finish_cpu();
@@ -671,6 +802,11 @@ bool UFluidSurfaceMap::Update(UBlockWorld &world, UBlockRegistry &registry,
       if (uploaded >= budget)
       {
         break;
+      }
+      if (!PreferGpuFluidColumnScan() &&
+          cache.GetFluidSurfaceDirtyGroundChunks().count(groundChunk))
+      {
+        continue;
       }
       UploadDirtyChunkGpu(groundChunk);
       PendingGpuGroundChunks.erase(groundChunk);

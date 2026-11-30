@@ -1384,6 +1384,15 @@ public:
   const FluidSurfaceColumnSlice *
   GetFluidSurfaceSlice(const UBlockWorld &world, UBlockRegistry &registry,
                        glm::ivec3 groundChunkCoord, int scanHintY);
+  FluidSurfaceSliceStep AdvanceFluidSurfaceSlice(
+      const UBlockWorld &world, UBlockRegistry &registry,
+      glm::ivec3 groundChunkCoord, int scanHintY, FluidSurfaceCpuBudget &budget);
+  void AcknowledgeFluidSurfaceStaging(glm::ivec3 groundChunkCoord);
+  std::optional<glm::ivec3> PendingCpuFluidSurfaceGround() const
+  {
+    return CpuFluidSurfaceBuild.Ground();
+  }
+  void CancelCpuFluidSurfaceBuild();
   const std::unordered_set<glm::ivec3, IVec3Hash> &
   GetFluidSurfaceDirtyGroundChunks() const
   {
@@ -2115,6 +2124,7 @@ private:
   std::unordered_map<glm::ivec3, FluidSurfaceColumnSlice, IVec3Hash>
       FluidSurfaceCache;
   std::unordered_set<glm::ivec3, IVec3Hash> FluidSurfaceDirty;
+  FluidSurfaceCpuBuild CpuFluidSurfaceBuild;
   void BumpMeshRevisionIfNeeded();
   bool ShouldBumpChunkMeshRevisionOnDirty(glm::ivec3 chunk_coord,
                                           MeshRevisionBumpReason reason) const;

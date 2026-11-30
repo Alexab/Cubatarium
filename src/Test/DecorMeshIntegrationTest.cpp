@@ -6,6 +6,7 @@
 #include "Test/ModernPendingSourceAdmissionFixture.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
+#include "Core/FrameDeadline.h"
 #include "Core/Jobs/PipelineAdmission.h"
 #include "Core/Memory/NameStorageSource.h"
 #include "Core/Memory/StlSourceStorage.h"
@@ -3887,6 +3888,96 @@ TestMaterialVisibilityParity(cutum::UBlockRegistry &registry,
     TestPackedLightArtifactOwnership(registry, definitions);
   }
 #endif
+}
+
+static void TestCooperativeFluidCache(
+    cutum::UBlockRegistry &registry,
+    const cutum::UBlockDefinitionStorage &definitions)
+{
+  using namespace cutum;
+  struct FrameRestore
+  {
+    UFrameDeadline Saved = UFrameDeadline::Get();
+    ~FrameRestore() { UFrameDeadline::Get() = Saved; }
+  } restore;
+  UFrameDeadline::Get().BeginFrame(0.0);
+  UBlockWorld world;
+  world.SetFluidDefinitions(&definitions);
+  UWorldMeshService service;
+  auto &cache = service.GetCache();
+  const glm::ivec3 cell(18, -43, 52);
+  const glm::ivec3 ground(1, 0, 3);
+  const glm::ivec3 neighbor(2, 0, 3);
+  world.SetBlock(cell, kWater);
+  service.NotifyFluidSurfaceDirtyAtBlock(world, &registry, cell);
+  FluidSurfaceCpuBudget refused(0.0);
+  auto advance = [&](glm::ivec3 key, FluidSurfaceCpuBudget &budget)
+  {
+    return cache.AdvanceFluidSurfaceSlice(world, registry, key, cell.y, budget);
+  };
+  const auto pending = advance(ground, refused);
+  Expect(pending.State == FluidSurfaceSliceState::Pending && !pending.Slice &&
+             cache.PendingCpuFluidSurfaceGround() == ground &&
+             cache.GetFluidSurfaceDirtyGroundChunks().count(ground),
+         "CPU scan refusal retains the actual dirty owner without a slice");
+  Expect(advance(neighbor, refused).State == FluidSurfaceSliceState::Pending &&
+             cache.PendingCpuFluidSurfaceGround() == ground,
+         "another tile cannot replace the in-progress owner");
+  const auto finish = [&]()
+  {
+    for (int frame = 0; frame < CHUNK_SIZE * CHUNK_SIZE; ++frame)
+    {
+      FluidSurfaceCpuBudget budget;
+      const auto step = advance(ground, budget);
+      if (step.State == FluidSurfaceSliceState::Completed)
+      {
+        return step.Slice;
+      }
+      Expect(!step.Slice && cache.GetFluidSurfaceDirtyGroundChunks().count(ground),
+             "inclusive dirty debt survives each unfinished CPU step");
+    }
+    return static_cast<const FluidSurfaceColumnSlice *>(nullptr);
+  };
+  const auto *wet = finish();
+  Expect(wet && wet->HasSurface(2, 4) &&
+             cache.GetFluidSurfaceDirtyGroundChunks().count(ground),
+         "completion has exact fluid and keeps debt until map adoption");
+  const auto retry = advance(ground, refused);
+  Expect(retry.State == FluidSurfaceSliceState::Completed &&
+             retry.Slice == wet && refused.ColumnsStarted() == 0,
+         "a refused staging owner can retry completion without rescanning");
+  cache.AcknowledgeFluidSurfaceStaging(ground);
+  Expect(!cache.PendingCpuFluidSurfaceGround() &&
+             !cache.GetFluidSurfaceDirtyGroundChunks().count(ground) &&
+             advance(ground, refused).State == FluidSurfaceSliceState::Cached,
+         "staging adoption retires the candidate and exposes the warm cache");
+
+  world.SetBlock(cell, BLOCK_AIR);
+  service.NotifyFluidSurfaceDirtyAtBlock(world, &registry, cell);
+  FluidSurfaceCpuBudget one(0.1);
+  Expect(advance(ground, one).State == FluidSurfaceSliceState::Pending &&
+             one.ColumnsStarted() == 1,
+         "last-fluid mutation invalidates the warm wet tile");
+  cache.RemoveColumn(ground, -3, -3);
+  Expect(!cache.PendingCpuFluidSurfaceGround(),
+         "column retirement releases partial scan ownership");
+
+  service.NotifyFluidSurfaceDirtyAtBlock(world, &registry, cell);
+  const auto *dry = finish();
+  Expect(dry && !dry->HasSurface(2, 4) &&
+             cache.GetFluidSurfaceDirtyGroundChunks().count(ground),
+         "real removal settles dry through a new complete source read");
+  const auto epoch = cache.GetCaptureStore().WorldEpoch();
+  cache.MarkAllDirty();
+  Expect(!cache.PendingCpuFluidSurfaceGround() &&
+             cache.GetCaptureStore().WorldEpoch() != epoch &&
+             advance(ground, refused).State == FluidSurfaceSliceState::Pending,
+         "world cache epoch retirement rejects the prior complete candidate");
+  cache.CancelCpuFluidSurfaceBuild();
+  std::cout << "cpu_fluid_surface_progress: PASS slice_bytes="
+            << sizeof(FluidSurfaceColumnSlice) << " candidate_inline_bytes="
+            << sizeof(FluidSurfaceCpuBuild) << " cache_inline_bytes="
+            << sizeof(UChunkMeshCache) << '\n';
 }
 
 static void TestFluidMapMutationDelivery(
@@ -15880,6 +15971,7 @@ int main(int argc, char **argv)
   }
 #endif
   TestFluidMapMutationDelivery(registry, definitions.get());
+  TestCooperativeFluidCache(registry, *definitions);
   TestCrossGrassVisibleWithFrustum(world, registry);
   TestCampfireStoneMesh(world, registry);
   TestGreedyAlphaCutoutIsMaterialScoped(world, registry);

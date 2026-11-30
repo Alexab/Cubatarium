@@ -2,7 +2,9 @@
 
 // Opt-in, one-packet observation of the existing west_first opaque water path.
 // No provider calls, geometry edits, substitute occupancy volume, or acceptance.
+#include "Blocks/BlockDefinitionStorage.h"
 #include "Render/Engine/FluidSurfaceMap.h"
+#include "World/Core/FluidColumnSurfaceQuery.h"
 #include "Render/Camera/Camera.h"
 #include "Render/GlIncludes.h"
 #include "Render/Mesh/ChunkMeshCache.h"
@@ -229,31 +231,90 @@ inline Json BoundTexture(GLuint program,const char *sampler)
 // These are existing typed producer owners; friend access adds no ABI fields.
 struct Probe
 {
-  static bool Ready(const UFluidSurfaceMap &m,const UChunkMeshCache &c)
+  static glm::ivec3 Ground() { return {1,0,3}; }
+
+  struct GroundReadiness
   {
-    const glm::ivec3 ground(1,0,3);
-    return m.Valid && !m.NeedFullGpuUpload && m.PendingRebuildGroundChunks.empty() &&
-        !m.PendingGpuGroundChunks.count(ground) && !c.FluidSurfaceDirty.count(ground) &&
-        c.FluidSurfaceCache.count(ground)!=0;
+    bool Window{}, Unseeded{}, Rebuild{}, Cpu{}, Dirty{}, Gpu{}, Cached{};
+    // Near-dirty service may publish this tile before the row-major cold seed.
+    // The local operand receipt separately tests that publication against live source.
+    bool PendingColdSeed() const { return Unseeded && !Cached; }
+    bool Ready() const
+    {
+      return Window && !Rebuild && !Cpu && !Dirty && !Gpu && Cached;
+    }
+  };
+
+  static GroundReadiness Readiness(const UFluidSurfaceMap &m,const UChunkMeshCache &c)
+  {
+    const auto ground=Ground();
+    const int dx=ground.x*CHUNK_SIZE-m.WindowOriginBlock.x;
+    const int dz=ground.z*CHUNK_SIZE-m.WindowOriginBlock.y;
+    const bool window=m.Valid && !m.NeedFullGpuUpload && m.SizeBlocks==m.GpuSizeBlocks &&
+        m.SurfaceYTex && m.FluidIndexTex && m.FluidBottomTex &&
+        dx>=0 && dz>=0 && dx+CHUNK_SIZE<=m.SizeBlocks && dz+CHUNK_SIZE<=m.SizeBlocks;
+    const bool inSeedWindow=m.ColdSeedGz_!=INT32_MAX &&
+        ground.x>=m.ColdSeedCx_-m.ColdSeedRenderDist_ &&
+        ground.x<=m.ColdSeedCx_+m.ColdSeedRenderDist_ &&
+        ground.z>=m.ColdSeedCz_-m.ColdSeedRenderDist_ &&
+        ground.z<=m.ColdSeedCz_+m.ColdSeedRenderDist_;
+    const bool unseeded=inSeedWindow &&
+        (ground.z>m.ColdSeedGz_ || (ground.z==m.ColdSeedGz_ && ground.x>=m.ColdSeedGx_));
+    const bool rebuild=std::find(m.PendingRebuildGroundChunks.begin(),
+        m.PendingRebuildGroundChunks.end(),ground)!=m.PendingRebuildGroundChunks.end();
+    return {window,unseeded,rebuild,c.PendingCpuFluidSurfaceGround()==ground,
+        c.FluidSurfaceDirty.count(ground)!=0,m.PendingGpuGroundChunks.count(ground)!=0,
+        c.FluidSurfaceCache.count(ground)!=0};
   }
-  static Json Producer(const UFluidSurfaceMap &m,const UChunkMeshCache &c)
+
+  static Json Producer(const UFluidSurfaceMap &m,const UChunkMeshCache &c,
+                       const UWorld &world,int hintY)
   {
+    const auto ready=Readiness(m,c);
+    const auto ground=Ground();
+    const auto &blocks=world.GetBlockWorld();
+    const auto &registry=world.GetBlockRegistry();
+    const int firstY=hintY-FluidSurfaceScanTuning::ScanDown;
+    const int lastY=hintY+FluidSurfaceScanTuning::ScanUp;
+    Json stamps=Json::array();
+    const int lastCy=FloorDiv(lastY,CHUNK_SIZE);
+    for (int cy=FloorDiv(firstY,CHUNK_SIZE);cy<=lastCy;++cy)
+    {
+      const auto *chunk=blocks.GetChunkManager().GetChunk({ground.x,cy,ground.z});
+      stamps.push_back({{"coord",{ground.x,cy,ground.z}},{"resident",chunk!=nullptr},
+          {"incarnation",chunk?chunk->GetIncarnation():0},
+          {"block_id_revision",chunk?chunk->GetBlockIdRevision():0}});
+    }
     Json out={{"map_owner",Id(&m)},{"cache_owner",Id(&c)},
         {"identity_kind","actual_map_owner_window_mesh_revision_plus_current_section_stamps_not_a_new_generation"},
         {"window_origin",{m.WindowOriginBlock.x,m.WindowOriginBlock.y}},{"size_blocks",m.SizeBlocks},
         {"last_mesh_revision",m.LastMeshRevision},{"valid",m.Valid},{"need_full_upload",m.NeedFullGpuUpload},
         {"pending_rebuild_count",m.PendingRebuildGroundChunks.size()},{"pending_gpu_count",m.PendingGpuGroundChunks.size()},
-        {"selected_ground_pending_gpu",m.PendingGpuGroundChunks.count({1,0,3})!=0},
-        {"selected_ground_dirty",c.FluidSurfaceDirty.count({1,0,3})!=0}};
+        {"selected_ground_pending_gpu",ready.Gpu},{"selected_ground_dirty",ready.Dirty},
+        {"local_readiness",{{"ground",Vec(ground)},{"window_current",ready.Window},
+            {"unseeded_by_cold_cursor",ready.Unseeded},{"pending_cold_seed",ready.PendingColdSeed()},
+            {"pending_rebuild",ready.Rebuild},
+            {"pending_cpu_scan",ready.Cpu},{"dirty",ready.Dirty},{"pending_gpu",ready.Gpu},
+            {"cache_present",ready.Cached},{"selected_ground_ready",ready.Ready()}}},
+        {"source_scan",{{"world_epoch",c.GetCaptureStore().WorldEpoch()},
+            {"catalog_geometry_revision",GeometryCatalogRevision(registry.GetDefinitionsCatalogSnapshot())},
+            {"hint_y",hintY},{"first_y",firstY},{"last_y",lastY},{"sections",std::move(stamps)}}}};
     out["columns"]=Json::array();
     ReadState restore; ReadFbo fbo;
-    const auto found=c.FluidSurfaceCache.find({1,0,3});
+    const auto found=c.FluidSurfaceCache.find(ground);
     // Six source traversal columns plus all three additional target-context
     // neighbor reads used by the unchanged fluidSurfaceContextAt() function.
     for (const auto cell : {glm::ivec2(22,51),glm::ivec2(21,51),glm::ivec2(20,51),glm::ivec2(20,52),glm::ivec2(19,52),glm::ivec2(18,52),glm::ivec2(17,52),glm::ivec2(18,53),glm::ivec2(18,51)})
     {
       const int x=cell.x-m.WindowOriginBlock.x,z=cell.y-m.WindowOriginBlock.y;
-      Json col={{"xz",{cell.x,cell.y}},{"texel",{x,z}}};
+      const auto source=FindFluidColumnSurfaceAt(blocks,registry,cell.x,cell.y,hintY);
+      const int sentinel=FluidSurfaceColumnSlice::kNoSurface;
+      const uint8_t index=source.valid?FluidSurfaceIndexForBlock(source.fluidId,registry):0;
+      Json col={{"xz",{cell.x,cell.y}},{"texel",{x,z}},
+          {"cpu_source",{{"has_surface",source.valid},{"index",index},
+              {"surface_block_y",source.valid?source.surfaceBlockY:sentinel},
+              {"bottom_block_y",source.valid?source.bottomBlockY:sentinel},
+              {"fluid_block_id",source.valid?source.fluidId:BLOCK_AIR}}}};
       if (x<0||z<0||x>=m.SizeBlocks||z>=m.SizeBlocks) { col["inside"]=false; out["columns"].push_back(col); continue; }
       const auto offset=static_cast<size_t>(z)*static_cast<size_t>(m.SizeBlocks)+static_cast<size_t>(x);
       if (offset>=m.SurfaceStaging.size()||offset>=m.FluidIndexStaging.size()||offset>=m.FluidBottomStaging.size())
@@ -291,13 +352,15 @@ inline bool &Done() { static thread_local bool done=false; return done; }
 struct Frame
 {
   UWorld &World; const UFluidSurfaceMap &Map; Json Data; bool Attempted{}; const char *Refusal{};
+  int ScanHintY;
   Frame(UWorld &w,const UFluidSurfaceMap &m,const char *backend,const UCamera &camera,uint64_t probe)
       :World(w),Map(m),Data{{"schema","west-wet-production-packet.v1"},{"status","OBSERVATION_ONLY_NOT_ACCEPTANCE"},
        {"pid",ProcessId()},{"world",w.GetWorldName()},{"world_epoch",w.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()},
        {"frame_epoch",w.GetStreamingFrameEpoch()},{"probe_id",probe},{"fluid_provider",backend},
        {"raw_camera",Vec(camera.GetRenderPosition())},{"cpu_view",Mat(camera.GetViewMatrix())},{"cpu_projection",Mat(camera.GetProjection())},{"pixel",{640,360}},
        {"fixed_target_cell",{18,-44,52}},{"dry_overlap_consumer_available",false},
-       {"limitation","current shader has no dry-overlap consumer variable; old4.429 is historical, not a current expected result"}}
+       {"limitation","current shader has no dry-overlap consumer variable; old4.429 is historical, not a current expected result"}},
+       ScanHintY(WorldCoordToBlockIndex(camera.GetRenderPosition().y))
   {
     const auto lens=camera.GetPerspectiveLens();
     Data["camera_source_inputs"]={{"eye",Vec(camera.GetPosition())},{"render_position",Vec(camera.GetRenderPosition())},
@@ -324,7 +387,7 @@ inline std::unique_ptr<Frame> Begin(UWorld &w,const UFluidSurfaceMap *m,const ch
     const auto eye=camera.GetRenderPosition();
     GLint vp[4]{}; glGetIntegerv(GL_VIEWPORT,vp);
     if (vp[0]||vp[1]||vp[2]!=1280||vp[3]!=720||glm::length(eye-glm::vec3(22.f,-41.88f,51.f))>.025f) return {};
-    if (!Probe::Ready(*m,w.GetMeshService().GetCache())) return {};
+    if (!Probe::Readiness(*m,w.GetMeshService().GetCache()).Ready()) return {};
     const auto &chunks=w.GetBlockWorld().GetChunkManager();
     if (!chunks.GetChunk({1,-3,3})||!chunks.GetChunk({1,-2,3})) return {};
     return std::make_unique<Frame>(w,*m,backend,camera,probe);
@@ -345,7 +408,8 @@ struct Scope
     {
       auto &d=Current->Data;
       d["after_transparency"]=Pixel(); d["sections_after"]=Sections(Current->World);
-      d["producer_after"]=Probe::Producer(Current->Map,Current->World.GetMeshService().GetCache());
+      d["producer_after"]=Probe::Producer(Current->Map,Current->World.GetMeshService().GetCache(),
+          Current->World,Current->ScanHintY);
       d["section_stamps_unchanged"]=d["sections_before"]==d["sections_after"];
       d["producer_unchanged"]=d["producer_before"]==d["producer_after"];
       d["strict_world_projection_gate_pixels"]=.01; d["strict_depth_gate"]=1e-6; d["strict_rgb_gate"]=2;
@@ -375,7 +439,8 @@ struct Draw
     {
       auto &d=F->Data;
       d["sections_before"]=Sections(F->World);
-      d["producer_before"]=Probe::Producer(F->Map,F->World.GetMeshService().GetCache());
+      d["producer_before"]=Probe::Producer(F->Map,F->World.GetMeshService().GetCache(),
+          F->World,F->ScanHintY);
       d["medium"]={{"origin",{18,-48,51}},{"extent",{5,32,2}},{"cells",Medium(F->World)},
           {"revision_kind","section_content_revision_includes_fluid_mutation"},{"gpu_volume_created",false}};
       d["draw"]={{"block",block},{"chunk",Vec(coord)},{"program",program},{"vbo",vbo},{"ebo",ebo},

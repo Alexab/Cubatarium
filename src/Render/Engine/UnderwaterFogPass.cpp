@@ -188,7 +188,7 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
   }
   const bool column_underwater_fog = cutum::ShouldApplyUnderwaterFogToColumn(
       camera_submerged, partial_submerge, column.surfaceBlockY,
-      column.bottomBlockY);
+      column.bottomBlockY, column.valid);
   const bool per_column_active =
       cutum::ShouldUsePerColumnUnderwaterFog(map_ready, nearby_fluid) &&
       column_underwater_fog;

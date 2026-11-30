@@ -221,19 +221,27 @@ static void TestUnderwaterFogPolicyV3()
 
          "eye far above surface is not partial submerge");
 
-  Expect(cutum::ShouldApplyUnderwaterFogToColumn(true, false, 20, 12),
+  const cutum::FluidColumnSurface dryEye;
+  const bool allowOtherColumns = cutum::ShouldApplyUnderwaterFogToColumn(
+      false, false, dryEye.surfaceBlockY, dryEye.bottomBlockY, dryEye.valid);
+  Expect(allowOtherColumns && cutum::ShouldUsePerColumnUnderwaterFog(true, true),
+         "invalid eye column cannot veto completed nearby wet columns");
+  Expect(!cutum::ShouldUsePerColumnUnderwaterFog(false, true) &&
+             !cutum::ShouldUsePerColumnUnderwaterFog(true, false),
+         "invalid eye column still requires an available map and nearby fluid");
+  Expect(cutum::ShouldApplyUnderwaterFogToColumn(true, false, 20, 12, true),
 
          "submerged camera always uses column fog");
 
-  Expect(cutum::ShouldApplyUnderwaterFogToColumn(false, true, 12, 12),
+  Expect(cutum::ShouldApplyUnderwaterFogToColumn(false, true, 12, 12, true),
 
          "partial submerge uses column fog");
 
-  Expect(!cutum::ShouldApplyUnderwaterFogToColumn(false, false, 12, 12),
+  Expect(!cutum::ShouldApplyUnderwaterFogToColumn(false, false, 12, 12, true),
 
          "shallow puddle on land skips column fog");
 
-  Expect(cutum::ShouldApplyUnderwaterFogToColumn(false, false, 20, 12),
+  Expect(cutum::ShouldApplyUnderwaterFogToColumn(false, false, 20, 12, true),
          "deep ocean from shore uses column fog");
   Expect(cutum::ShouldApplyBelowSurfaceFogToPass(false),
 

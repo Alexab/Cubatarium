@@ -3,6 +3,12 @@
 
 #include "World/Chunks/Chunk.h"
 #include "World/Math/BlockTypes.h"
+#include "World/Core/FluidSurfaceScanTuning.h"
+
+#include <array>
+#include <chrono>
+#include <cstdint>
+#include <optional>
 
 namespace cutum
 {
@@ -34,6 +40,79 @@ struct FluidSurfaceColumnSlice
   {
     return SurfaceBlockY[localZ][localX] != kNoSurface;
   }
+};
+
+/// Shared by the cold and dirty drains in one map update.
+class FluidSurfaceCpuBudget
+{
+public:
+  static constexpr double kSyncBudgetMs = 8.0;
+  static constexpr int kScanHeight =
+      FluidSurfaceScanTuning::ScanUp + FluidSurfaceScanTuning::ScanDown + 1;
+  static constexpr int kMaxReadsPerColumn = 2 * kScanHeight - 1;
+  static constexpr double kEstimatePerReadMs = 0.0004;
+
+  explicit FluidSurfaceCpuBudget(double allowanceMs = kSyncBudgetMs);
+  bool TryStartColumn();
+  int ColumnsStarted() const { return ColumnsStarted_; }
+
+private:
+  std::chrono::steady_clock::time_point Start_;
+  double EstimateRemainingMs_;
+  int ColumnsStarted_{0};
+};
+
+/// One resumable tile. Only a fully scanned and revalidated tile is returned.
+class FluidSurfaceCpuBuild
+{
+public:
+  const FluidSurfaceColumnSlice *Step(const UBlockWorld &world,
+                                      const UBlockRegistry &registry,
+                                      uint64_t worldEpoch, glm::ivec3 ground,
+                                      int scanHintY, FluidSurfaceCpuBudget &budget);
+  std::optional<glm::ivec3> Ground() const;
+  int ScanHintY() const { return Source_.ScanHintY; }
+  int ScannedColumns() const { return NextColumn_; }
+  void Reset() { Active_ = false; NextColumn_ = 0; }
+
+private:
+  static constexpr int kSections =
+      (FluidSurfaceCpuBudget::kScanHeight + CHUNK_SIZE - 2) / CHUNK_SIZE + 1;
+  struct Section
+  {
+    uint64_t Incarnation{};
+    uint64_t BlockRevision{};
+    bool Resident{};
+    bool operator==(const Section &other) const;
+  };
+  struct Source
+  {
+    const UBlockWorld *World{};
+    glm::ivec3 Ground{};
+    uint64_t WorldEpoch{};
+    uint64_t CatalogRevision{};
+    int ScanHintY{};
+    int MinY{};
+    int MaxY{};
+    std::array<Section, kSections> Sections{};
+    bool operator==(const Source &other) const;
+  };
+  static Source CaptureSource(const UBlockWorld &world,
+                              const UBlockRegistry &registry,
+                              uint64_t worldEpoch, glm::ivec3 ground, int scanHintY);
+
+  Source Source_{};
+  FluidSurfaceColumnSlice Slice_;
+  int NextColumn_{0};
+  bool Active_{false};
+};
+
+enum class FluidSurfaceSliceState { Pending, Cached, Completed };
+
+struct FluidSurfaceSliceStep
+{
+  FluidSurfaceSliceState State{FluidSurfaceSliceState::Pending};
+  const FluidSurfaceColumnSlice *Slice{nullptr};
 };
 
 uint8_t FluidSurfaceIndexForBlock(BlockId id, const UBlockRegistry &registry);

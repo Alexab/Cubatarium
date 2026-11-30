@@ -1,5 +1,6 @@
 #include "World/Fluids/FluidSurfaceColumnSlice.h"
 
+#include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/FrameDeadline.h"
 #include "Render/Mesh/GpuFluidColumnScan.h"
@@ -7,6 +8,7 @@
 #include "World/Core/BlockWorld.h"
 #include "World/Core/FluidColumnSurfaceQuery.h"
 #include "World/Core/FluidSurfaceScanTuning.h"
+#include "World/Math/GridMath.h"
 #include "World/Fluids/FluidColumnSummary.h"
 #include "World/Math/GridMath.h"
 
@@ -381,6 +383,114 @@ uint8_t FluidSurfaceIndexForBlock(BlockId id, const UBlockRegistry &registry)
     return 1;
   }
   return 0;
+}
+
+FluidSurfaceCpuBudget::FluidSurfaceCpuBudget(double allowanceMs)
+    : Start_(std::chrono::steady_clock::now()),
+      EstimateRemainingMs_(std::clamp(allowanceMs, 0.0, kSyncBudgetMs))
+{
+}
+
+bool FluidSurfaceCpuBudget::TryStartColumn()
+{
+  // Charge the complete top scan and worst contiguous bottom walk up front.
+  constexpr double cost = kMaxReadsPerColumn * kEstimatePerReadMs;
+  const double elapsed =
+      std::chrono::duration<double, std::milli>(
+          std::chrono::steady_clock::now() - Start_).count();
+  if (EstimateRemainingMs_ < cost || kSyncBudgetMs - elapsed < cost ||
+      UFrameDeadline::Get().RemainingMs() < cost)
+  {
+    return false;
+  }
+  EstimateRemainingMs_ -= cost;
+  ++ColumnsStarted_;
+  return true;
+}
+
+bool FluidSurfaceCpuBuild::Section::operator==(const Section &other) const
+{
+  return Incarnation == other.Incarnation && BlockRevision == other.BlockRevision &&
+         Resident == other.Resident;
+}
+
+bool FluidSurfaceCpuBuild::Source::operator==(const Source &other) const
+{
+  return World == other.World && Ground == other.Ground &&
+         WorldEpoch == other.WorldEpoch &&
+         CatalogRevision == other.CatalogRevision && ScanHintY == other.ScanHintY &&
+         MinY == other.MinY && MaxY == other.MaxY && Sections == other.Sections;
+}
+
+FluidSurfaceCpuBuild::Source FluidSurfaceCpuBuild::CaptureSource(
+    const UBlockWorld &world, const UBlockRegistry &registry,
+    uint64_t worldEpoch, glm::ivec3 ground, int scanHintY)
+{
+  const auto &profile = world.GetVerticalProfile();
+  Source source{&world, ground, worldEpoch,
+                GeometryCatalogRevision(registry.GetDefinitionsCatalogSnapshot()),
+                scanHintY, profile.MinY, profile.MaxY};
+  const int first = FloorDiv(scanHintY - FluidSurfaceScanTuning::ScanDown, CHUNK_SIZE);
+  const int last = FloorDiv(scanHintY + FluidSurfaceScanTuning::ScanUp, CHUNK_SIZE);
+  // Missing sections all contribute AIR to the existing block-ID scan.
+  for (int cy = first; cy <= last; ++cy)
+  {
+    if (const auto *chunk = world.GetChunkManager().GetChunk({ground.x, cy, ground.z}))
+    {
+      source.Sections[static_cast<size_t>(cy - first)] =
+          {chunk->GetIncarnation(), chunk->GetBlockIdRevision(), true};
+    }
+  }
+  return source;
+}
+
+std::optional<glm::ivec3> FluidSurfaceCpuBuild::Ground() const
+{
+  if (Active_)
+  {
+    return Source_.Ground;
+  }
+  return std::nullopt;
+}
+
+const FluidSurfaceColumnSlice *FluidSurfaceCpuBuild::Step(
+    const UBlockWorld &world, const UBlockRegistry &registry, uint64_t worldEpoch,
+    glm::ivec3 ground, int scanHintY, FluidSurfaceCpuBudget &budget)
+{
+  const auto source = CaptureSource(world, registry, worldEpoch, ground, scanHintY);
+  if (!Active_ || !(Source_ == source))
+  {
+    Source_ = source;
+    Active_ = true;
+    Slice_ = FluidSurfaceColumnSlice{};
+    NextColumn_ = 0;
+  }
+
+  while (NextColumn_ < CHUNK_SIZE * CHUNK_SIZE && budget.TryStartColumn())
+  {
+    const int lx = NextColumn_ % CHUNK_SIZE;
+    const int lz = NextColumn_ / CHUNK_SIZE;
+    const auto column = FindFluidColumnSurfaceAt(
+        world, registry, ground.x * CHUNK_SIZE + lx, ground.z * CHUNK_SIZE + lz,
+        scanHintY);
+    if (column.valid)
+    {
+      Slice_.SurfaceBlockY[lz][lx] = static_cast<int16_t>(column.surfaceBlockY);
+      Slice_.BottomBlockY[lz][lx] = static_cast<int16_t>(column.bottomBlockY);
+      Slice_.FluidId[lz][lx] = column.fluidId;
+    }
+    ++NextColumn_;
+  }
+  if (NextColumn_ != CHUNK_SIZE * CHUNK_SIZE)
+  {
+    return nullptr;
+  }
+  if (!(Source_ == CaptureSource(world, registry, worldEpoch, ground, scanHintY)))
+  {
+    Reset();
+    return nullptr;
+  }
+  return &Slice_;
 }
 
 FluidSurfaceColumnSlice
