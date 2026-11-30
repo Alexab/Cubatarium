@@ -3,6 +3,8 @@
 #include "Render/Gl/PersistentComputeStorage.h"
 
 #include "Creatures/Visual/CreatureBonePaletteGpu.h"
+#include "Creatures/Visual/CreatureVisual.h"
+#include "Creatures/Visual/WornEquipmentDrawer.h"
 #include "App/Core.h"
 #include "App/Application.h"
 #include "App/Platform/WindowsMemoryCheckpoint.h"
