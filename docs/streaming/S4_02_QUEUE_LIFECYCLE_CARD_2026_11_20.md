@@ -2113,3 +2113,12 @@ Natural legacy inventory-held source/stamp/binder passed in R1, but one of three
 Next required S5.04 is `S5_04_LEGACY_PHYSICAL_CARGO_FIELD_SLICE_2026_11_30.json`: legacy physical cargo skips admitted own-position field/stamp and keeps default[1,0]. Ordinary actor-range stamp proofs do not close cargo, natural worn/skinned RGB or FP arm policy. W81 source boundary is `S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json`; do not repeat accepted scans or infer locks/provider memory. Qualified same-host/cache frontier baseline and original limits remain final S6.06 gates; final matrix refresh waits for final frozen source.
 
 Progress remains30/42; all original E11/C06/E12, native/performance/visual/backend/memory and stage acceptance are preserved.
+
+
+## 2026-11-30: physical legacy cargo own field red/green and first native
+
+See S5_04_LEGACY_PHYSICAL_CARGO_FIELD_ACCEPTANCE_2026_11_30.json. The real public Grab fixture first reproduced three default1/0 binders against independently computed0/0 with zero item requests; raw FAIL and executable retained. The minimal three-file fix forwards the legacy outcome and applies the existing own-position stamp after admission/culling. Same Release fixture and nine existing legacy regression rows pass; modern and stale-carrier behavior is preserved.
+
+The first preregistered unpinned native grabbed profile passed without retuning: actor body cell[0,4,0]/0-11 differs from actual cargo cell[0,4,1]/0-12; exactly one item query, three actual primitives and exactRGBA56/38/19/255, three source-selected visible D24 checks plus one nearer-arm D24 control. All13copied negatives reject; pristine verifier output restores exactly.43offline tests pass. App/wrapper0,395frames,45s,zero relocation; metrics remain unevaluated. One owned QA world/pack archived, both original worlds/config and21protected historical/red refs unchanged.
+
+S4.02 E12/W81 and whole-runtime/performance limits stay OPEN; no repeated directory/OS enumeration or inferred lock/provider byte claim. Next S5.04 work is the original natural worn/creature-material consumer rows with fixed source/sample/binder/independent-framebuffer evidence. Keep FP arm policy, remaining consumer/profile/pending rows and every original S0-S6 gate. Progress remains30/42; full stage reconciliation OPEN.

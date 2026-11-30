@@ -4909,13 +4909,33 @@
         "sha256": "d5c279c346fdf7e03b4be393b6e1d823d5baa172261514c5d997bef91858fcc1"
       },
       "scope": "One natural third-person inventory-held legacy profile, independent actual source geometry/foreground and4D24 controls,3strictRGBA, normal exit; physical cargo/worn/skinned/full S5.04 remain separate."
+    },
+    {
+      "id": "S5.04.LEGACY_PHYSICAL_CARGO.RED_GREEN_ADMISSION_GL",
+      "status": "PASS_SCOPED_PARENT_OPEN",
+      "certificate": {
+        "path": "docs/streaming/S5_04_LEGACY_PHYSICAL_CARGO_FIELD_ACCEPTANCE_2026_11_30.json",
+        "size_bytes": 23692,
+        "sha256": "b62c93d677cc1a87534ff7c7a69a7befbe172db7c67159b60ff63cff5f495a4b"
+      },
+      "scope": "Real registered carrier/public Grab: original computed0/0 but three GL binders1/0 and no query; fixed single own query and three0/0 binders, empty/missing/cull controls plus nine old driver rows."
+    },
+    {
+      "id": "S5.04.LEGACY_PHYSICAL_CARGO.NATURAL_FIELD_DEPTH_RGB",
+      "status": "PASS_SCOPED_PARENT_OPEN",
+      "certificate": {
+        "path": "docs/streaming/S5_04_LEGACY_PHYSICAL_CARGO_FIELD_ACCEPTANCE_2026_11_30.json",
+        "size_bytes": 23692,
+        "sha256": "b62c93d677cc1a87534ff7c7a69a7befbe172db7c67159b60ff63cff5f495a4b"
+      },
+      "scope": "First fixed native V-grabbed body, distinct current own/carry field, actual three GL issues, source-derived geometry/foreground, four D24 and three exactRGBA;13 actual copied negatives restore identical result. Other consumers/fullS5.04 remain OPEN."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 E12: W83 actual busy fast process exit is accepted in its one qualified profile. Use S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json as the exact W81 source boundary; existing engine scan buffers/lifetimes are already proved and no new directory or OS-object enumeration is justified. Provider-internal bytes and whole-runtime budgets remain OPEN. The existing S6.06 frontier comparison requires qualified same-host/cache baseline and preregistered original limits; final S6 refresh waits for final frozen source, without replacing prior FAIL/UNTESTED rows. Continue S5.04 with S5_04_LEGACY_PHYSICAL_CARGO_FIELD_SLICE_2026_11_30.json: legacy carried WorldItem branch discards admission and skips its own presentation-cell field/stamp, leaving default[1,0]; preserve modern carried and after-admission-only demand policy, reproduce/fix/verify one existing grabbed raw_meat profile. Ordinary inventory-held legacy carrier field/RGB is accepted on R2 with source-predicted foreground+same-frame D24; R1 RGB FAIL is retained without an asserted occluder cause. Keep natural worn/skinned RGB, FP arm lighting classification, other consumers, historical pending,2k profile, E11/C06/E12 residual and all original S0-S6 native/performance/backend/memory criteria OPEN. Preserve30/42.",
+  "next_action": "S4.02 E12 remains OPEN at the existing W81 provider/whole-runtime boundary in S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json. W83 actual busy fast process exit is accepted in its one qualified profile; do not repeat accepted engine scans or enumerate new directories/OS objects, infer file locks or invent provider-byte caps. Use qualified same-host/cache baseline and preregistered original limits for the existing S6.06 frontier; refresh the full original S6 matrix once at final frozen source, retaining prior FAIL/UNTESTED. S5.04 physical legacy cargo is now accepted only for the first fixed ordinary V-grabbed raw_meat profile in S5_04_LEGACY_PHYSICAL_CARGO_FIELD_ACCEPTANCE_2026_11_30.json: actual red/green, one own physical field different from the carrier, three exact RGBA and four D24 points,13 copied negatives/pristine restore. Next independent consumer work is the existing natural worn and creature-body material rows: classify current admission/lighting ownership from existing source, choose one original fixed applicable profile before execution, and join actual source/binder/current field/independent framebuffer with the same strict negative/restore rules; do not repeat held/cargo acceptance or start a room/pose sweep. Keep FP arm policy, other consumers, historical pending,2k profile, E11/C06/E12 residual and every original native/performance/backend/memory/stage criterion OPEN. Preserve30/42.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -5892,5 +5912,69 @@
       "Original native/performance/manifest FAILs and UNTESTED rows; full S0-S6 and final stage reconciliation"
     ],
     "next_action": "S4.02 E12: W83 actual busy fast process exit is accepted in its one qualified profile. Use S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json as the exact W81 source boundary; existing engine scan buffers/lifetimes are already proved and no new directory or OS-object enumeration is justified. Provider-internal bytes and whole-runtime budgets remain OPEN. The existing S6.06 frontier comparison requires qualified same-host/cache baseline and preregistered original limits; final S6 refresh waits for final frozen source, without replacing prior FAIL/UNTESTED rows. Continue S5.04 with S5_04_LEGACY_PHYSICAL_CARGO_FIELD_SLICE_2026_11_30.json: legacy carried WorldItem branch discards admission and skips its own presentation-cell field/stamp, leaving default[1,0]; preserve modern carried and after-admission-only demand policy, reproduce/fix/verify one existing grabbed raw_meat profile. Ordinary inventory-held legacy carrier field/RGB is accepted on R2 with source-predicted foreground+same-frame D24; R1 RGB FAIL is retained without an asserted occluder cause. Keep natural worn/skinned RGB, FP arm lighting classification, other consumers, historical pending,2k profile, E11/C06/E12 residual and all original S0-S6 native/performance/backend/memory criteria OPEN. Preserve30/42."
+  },
+  "legacy_physical_cargo_progress_2026_11_30": {
+    "status": "LEGACY_PHYSICAL_CARGO_RED_GREEN_AND_FIRST_NATIVE_ACCEPTED_FULL_PLAN_OPEN",
+    "master_baseline_commit": "779bc4dfc78c000600d56c80187059bfc85de8ae",
+    "certificate": {
+      "path": "docs/streaming/S5_04_LEGACY_PHYSICAL_CARGO_FIELD_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 23692,
+      "sha256": "b62c93d677cc1a87534ff7c7a69a7befbe172db7c67159b60ff63cff5f495a4b"
+    },
+    "red_green": {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/green-regression.json",
+      "size_bytes": 1687,
+      "sha256": "10d26215e8391aed38667eb140d05cc48bf4f65e11b6d219927b35be0e38f6b0"
+    },
+    "retained_actual_red": {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/red-reproduction.json",
+      "size_bytes": 212446,
+      "sha256": "4bf52a5ed92f65017966ba777576e2ee882c0728b8e7124540701129bfb42b21"
+    },
+    "native_source": "ee7e39677a3f7e81528c4a2c316fcf1f2bcbc62e",
+    "own_cell": [
+      0,
+      4,
+      1
+    ],
+    "own_channels": [
+      0,
+      12
+    ],
+    "separate_carrier_cell": [
+      0,
+      4,
+      0
+    ],
+    "separate_carrier_channels": [
+      0,
+      11
+    ],
+    "actual_RGB_probes": 3,
+    "actual_RGBA": [
+      56,
+      38,
+      19,
+      255
+    ],
+    "actual_D24_points": 4,
+    "actual_copied_negatives": 13,
+    "pristine_byte_equal": true,
+    "native_executions": 1,
+    "offline_tests": 43,
+    "existing_driver_regression_rows": 9,
+    "preservation": {
+      "path": "build/desktop-msvc/s5-legacy-physical-cargo/runtime-preservation-final.json",
+      "size_bytes": 975,
+      "sha256": "63947a02387d453f2f918cececaaef5e9c203f9f817150c40eca7b0d366e7c9d"
+    },
+    "package_progress": {
+      "completed": 30,
+      "total": 42,
+      "final_stage_reconciliation": "OPEN",
+      "full_S0_S6_complete": false
+    },
+    "S4_02_status": "OPEN",
+    "S5_04_status": "OPEN"
   }
 }
