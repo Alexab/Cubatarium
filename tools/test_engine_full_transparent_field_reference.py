@@ -83,6 +83,14 @@ class FullTransparentFieldTest(unittest.TestCase):
             material[name][1], material[name][4] = material[name][4], material[name][1]
         with self.assertRaisesRegex(ValueError, "authored ordered per-face RGBA"):
             oracle.verify_atlas(material, texture, oracle.LAYER, pack)
+        opaque_faces = [list(oracle.PALETTE["floor"]) for _ in range(6)]
+        floor = {**material, "material_id": oracle.FLOOR, "name": "stone", "opaque_cube": True,
+                 "stems": [f"{pack}/transparency_floor"] * 6, "face_rgba_min": opaque_faces,
+                 "face_rgba_max": copy.deepcopy(opaque_faces)}
+        oracle.verify_atlas(floor, texture, oracle.FLOOR, pack)
+        floor["face_rgba_min"][4][3] = floor["face_rgba_max"][4][3] = 254
+        with self.assertRaisesRegex(ValueError, "authored ordered per-face RGBA"):
+            oracle.verify_atlas(floor, texture, oracle.FLOOR, pack)
 
     def test_actual_shell_order_and_opaque_blocker(self):
         groups = {-1: ["opaque"], 0: ["far", "hidden", "near"], 1: ["far", "hidden", "near"], 2: ["far", "hidden", "near"]}
@@ -95,6 +103,29 @@ class FullTransparentFieldTest(unittest.TestCase):
             oracle.color_contributors(groups, alpha, {**depths, "hidden": .97}, .98)
         with self.assertRaisesRegex(ValueError, "wrong source layer"):
             oracle.color_contributors(groups, {**alpha, "near": .6}, depths, .98)
+
+    def test_opaque_unit_alpha_composition_accepts_canonical_window_blend_only(self):
+        state = {"depth_func": 0x0201, "blend": True, **oracle.STRAIGHT_ALPHA_BLEND}
+        oracle.verify_opaque_composition(state, 1.)
+        oracle.verify_opaque_composition({"depth_func": 0x0201, "blend": False}, 1.)
+        for changed in ({"blend_dst_rgb": 1}, {"blend_src_alpha": 1}, {"blend_equation_rgb": 0x800A}):
+            with self.subTest(changed=changed), self.assertRaisesRegex(ValueError, "ordinary opaque depth/color state"):
+                oracle.verify_opaque_composition({**state, **changed}, 1.)
+        with self.assertRaisesRegex(ValueError, "unit shader alpha multiplier"):
+            oracle.verify_opaque_composition(state, .9995)
+
+    def test_opaque_depth_guard_is_only_active_in_the_two_color_passes(self):
+        disabled = {"uOpaqueDepthGuard": 0.}
+        enabled = {"uOpaqueDepthGuard": 1., "uOpaqueDepthMap": 5, "uOpaqueDepthScreenSize": [1280, 720],
+                   "uOpaqueDepthBias": .00002}
+        oracle.verify_depth_guard(disabled, oracle.VIEWPORT, False)
+        oracle.verify_depth_guard(enabled, oracle.VIEWPORT, True)
+        with self.assertRaisesRegex(ValueError, "guard enable"):
+            oracle.verify_depth_guard(enabled, oracle.VIEWPORT, False)
+        with self.assertRaisesRegex(ValueError, "guard enable"):
+            oracle.verify_depth_guard(disabled, oracle.VIEWPORT, True)
+        with self.assertRaisesRegex(ValueError, "guard bias"):
+            oracle.verify_depth_guard({**enabled, "uOpaqueDepthBias": .01}, oracle.VIEWPORT, True)
 
     def test_ray_triangle_and_window_identity(self):
         triangle = ((-1., -1., .4), (1., -1., .4), (0., 1., .4))

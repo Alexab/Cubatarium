@@ -27,6 +27,7 @@ RAY_TOLERANCE = .005
 GEOMETRY_TOLERANCE = .01
 WINDOW_TOLERANCE = .01
 DEPTH_TOLERANCE = .00002
+OPAQUE_GUARD_BIAS = .00002
 RGB_TOLERANCE = 2.
 PASS_DRAW_CAP = 32
 MINIMUM_FRAMES = 3
@@ -43,6 +44,9 @@ PIXEL = [640, 360]
 ENVIRONMENT = {"min_ambient": .12, "day_night_factor": 1., "moon_night_factor": 0.,
                "weather_sky_attenuation": 1., "precipitation_intensity": 0.}
 ENVIRONMENT_TOLERANCE = .001
+STRAIGHT_ALPHA_BLEND = {"blend_src_rgb": 0x0302, "blend_dst_rgb": 0x0303,
+                        "blend_src_alpha": 0x0302, "blend_dst_alpha": 0x0303,
+                        "blend_equation_rgb": 0x8006, "blend_equation_alpha": 0x8006}
 CARDINAL = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
 # Full flood propagates each nonzero level by at least one unit per edge.
 MAXIMUM_POSITIVE_LIGHT_STEPS = 14
@@ -360,6 +364,28 @@ def verify_environment(row):
     require(finite(env["moon_night_factor"]) and 0 <= env["moon_night_factor"] <= 1., "invalid moon-night input")
 
 
+def verify_opaque_composition(state, fluid_alpha):
+    require(state["depth_func"] in (0x0201, 0x0203)
+            and type(state["blend"]) is bool
+            and (not state["blend"] or classify(state, STRAIGHT_ALPHA_BLEND)),
+            "actual opaque background does not use the ordinary opaque depth/color state")
+    # The authored floor atlas is checked independently at alpha 255.
+    # WindowManager's straight-alpha blend therefore replaces the destination
+    # just like an unblended draw when the shader multiplier is exactly one.
+    close(fluid_alpha, 1., 0., "actual opaque background does not have a unit shader alpha multiplier")
+
+
+def verify_depth_guard(uniforms, viewport, color_pass):
+    # GeometryEngine disables sampling for both the opaque draw and the
+    # colorless shell prepass. Their unused sampler parameters can persist.
+    close(uniforms["uOpaqueDepthGuard"], float(color_pass), 0.,
+          "actual opaque-depth guard enable differs from its actual pass")
+    if color_pass:
+        require(int_in(uniforms["uOpaqueDepthMap"], 5, 5), "wrong source sampler for transparent opaque-depth guard")
+        same_vector(uniforms["uOpaqueDepthScreenSize"], viewport[2:], 0., "wrong opaque-depth guard viewport")
+        close(uniforms["uOpaqueDepthBias"], OPAQUE_GUARD_BIAS, 1e-9, "actual opaque-depth guard bias differs")
+
+
 def verify_pass_state(draw, row):
     state, uniforms = draw["gl"], draw["uniforms"]
     pass_index = draw["pass_index"]
@@ -398,24 +424,17 @@ def verify_pass_state(draw, row):
     require(isinstance(color_mask, list) and len(color_mask) == 4 and all(type(value) is bool for value in color_mask)
             and color_mask == [pass_index != 0] * 4 and state["depth_test"] is True
             and state["depth_write"] is (pass_index < 1), "actual draw color or depth writes are wrong for the pass")
+    verify_depth_guard(uniforms, row["viewport"], pass_index > 0)
     if pass_index == -1:
-        require(state["depth_func"] in (0x0201, 0x0203) and state["blend"] is False,
-                "actual opaque background does not use the ordinary opaque depth/color state")
+        verify_opaque_composition(state, uniforms["uFluidAlpha"])
         return
     require(classify(state, {"stencil_test": True, "stencil_ref": 1, "stencil_mask": 255,
                              "stencil_write_mask": 255, "stencil_fail": 0x1E00, "stencil_depth_fail": 0x1E00,
                              "stencil_depth_pass": 0x1E01 if pass_index == 0 else 0x1E00,
                              "stencil_func": 0x0207 if pass_index == 0 else 0x0202,
                              "depth_func": (0x0201, 0x0204, 0x0203)[pass_index],
-                             "blend": True, "cull": False,
-                             "blend_src_rgb": 0x0302, "blend_dst_rgb": 0x0303,
-                             "blend_src_alpha": 0x0302, "blend_dst_alpha": 0x0303,
-                             "blend_equation_rgb": 0x8006, "blend_equation_alpha": 0x8006}),
+                             "blend": True, "cull": False, **STRAIGHT_ALPHA_BLEND}),
             "actual transparent shell/depth/stencil/straight-alpha state differs")
-    require(int_in(uniforms["uOpaqueDepthMap"], 5, 5), "wrong source sampler for transparent opaque-depth guard")
-    same_vector(uniforms["uOpaqueDepthScreenSize"], row["viewport"][2:], 0., "wrong opaque-depth guard viewport")
-    close(uniforms["uOpaqueDepthGuard"], 1., 0., "actual transparent draw cannot guard the opaque depth")
-    close(uniforms["uOpaqueDepthBias"], DEPTH_TOLERANCE, 1e-9, "actual opaque-depth guard bias differs")
 
 
 def color_contributors(groups, alphas, depths, opaque_depth):
@@ -425,9 +444,10 @@ def color_contributors(groups, alphas, depths, opaque_depth):
     candidates = [role for role in groups[0] if alphas[role] >= SHELL_ALPHA and depths[role] < opaque_depth]
     require(candidates == ["far"], "wrong source layer establishes the actual depth/stencil shell")
     shell = depths["far"]
-    behind = [role for role in groups[1] if depths[role] > shell and depths[role] <= opaque_depth + DEPTH_TOLERANCE]
-    surface = [role for role in groups[2] if depths[role] <= shell and depths[role] <= opaque_depth + DEPTH_TOLERANCE]
-    require(not behind and surface == ["far", "near"] and depths["hidden"] > opaque_depth + DEPTH_TOLERANCE,
+    guard_limit = opaque_depth + OPAQUE_GUARD_BIAS
+    behind = [role for role in groups[1] if depths[role] > shell and depths[role] <= guard_limit]
+    surface = [role for role in groups[2] if depths[role] <= shell and depths[role] <= guard_limit]
+    require(not behind and surface == ["far", "near"] and depths["hidden"] > guard_limit,
             "actual draw order/depth does not yield the authored far-then-near blend with hidden opaque rejection")
     return surface
 
