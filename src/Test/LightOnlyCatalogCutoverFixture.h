@@ -246,7 +246,8 @@ inline Json Render(UChunkMeshCache &cache, const UTextureCubeStorage &textures,
                    GreedyGpuPassCache &pass, UShaderProgram &program, OffscreenTarget &target,
                    BoundSectionLightProbe &boundProbe, const SectionRenderLightSnapshot &field,
                    const std::shared_ptr<SectionRenderLightBinding> &lease, BlockId receiver,
-                   int emission, bool removed)
+                   int emission, bool removed, const std::vector<glm::ivec3> &sections,
+                   Json &publicationReceipt)
 {
   cache.UpdateVisibleInstances(Frustum{}, Projection(), {4.f, 4.f, 4.f});
   cache.BeginGpuPassDirtyFrame();
@@ -254,9 +255,70 @@ inline Json Render(UChunkMeshCache &cache, const UTextureCubeStorage &textures,
   for (const auto &ref : cache.GetGreedyOpaqueCutoutRefs())
     if (ref.chunkCoord == Section)
       refs.push_back(ref);
-  Require(!refs.empty(), "fixed cache section exposes actual opaque draw references");
+  std::vector<GreedyBatchRef> residentRefs;
+  bool authoredCountsMatch = sections.size() == 9;
+  for (const auto coord : sections)
+  {
+    const size_t previousCount = residentRefs.size();
+    cache.AppendGreedyPassBatchRefs(coord, false, residentRefs);
+    authoredCountsMatch = authoredCountsMatch &&
+        residentRefs.size() - previousCount == (coord == Section ? 2u : 1u);
+  }
+  const auto key = [](glm::ivec3 coord, uint16_t index, BlockId block)
+  { return std::array<int, 5>{coord.x, coord.y, coord.z, index, block}; };
+  std::vector<std::array<int, 5>> expectedKeys, actualKeys, visibleKeys, residentVisibleKeys;
+  for (const auto &ref : residentRefs)
+    expectedKeys.push_back(key(ref.chunkCoord, ref.batchIndex, ref.blockId));
+  for (const auto &ref : refs)
+    visibleKeys.push_back(key(ref.chunkCoord, ref.batchIndex, ref.blockId));
   backend.RefreshPassRefs(pass, cache, refs, cache.GetMeshRevision(), cache.GetCullRevision(), 1);
-  Require(pass.usesVertexPool && pass.batches.size() == refs.size(), "production backend publishes the actual opaque cohort");
+  // RefreshPassRefs consumes all geometry dirty keys and retains resident rows
+  // outside the selected view. Only the two actual root refs should draw here.
+  Json resident = Json::array();
+  bool coherent = true;
+  for (const auto &batch : pass.batches)
+  {
+    const auto batchKey = key(batch.chunkCoord, batch.batchIndex, batch.blockId);
+    actualKeys.push_back(batchKey);
+    if (batch.chunkCoord == Section)
+      residentVisibleKeys.push_back(batchKey);
+    const GreedyBatchRef ref{batch.chunkCoord, batch.batchIndex, batch.blockId};
+    const auto *cpu = cache.TryGetGreedyBatch(ref);
+    const bool current = cpu && !cpu->Transparent && !cpu->AlphaCutout && !batch.AlphaCutout &&
+        cpu->blockId == batch.blockId && cpu->vertices.size() == batch.vertexCount &&
+        cpu->indices.size() == batch.indexCount && batch.renderLightBinding &&
+        cpu->renderLightBinding == batch.renderLightBinding &&
+        cache.GetPublishedRenderLightBinding(batch.chunkCoord) == batch.renderLightBinding &&
+        batch.renderLightBinding->IsLive() && batch.pooled && batch.poolAllocationId &&
+        batch.vbo && batch.vbo == pass.poolVbo && batch.ebo && batch.ebo == pass.poolEbo;
+    coherent = coherent && current;
+    resident.push_back({{"source_key", batchKey}, {"current_cpu_source", current}, {"pooled", batch.pooled},
+                        {"allocation", batch.poolAllocationId}, {"generation", batch.poolGeneration},
+                        {"vbo", batch.vbo}, {"ebo", batch.ebo}, {"vbo_offset", batch.vboByteOffset},
+                        {"ebo_offset", batch.eboByteOffset}, {"vertices", batch.vertexCount}, {"indices", batch.indexCount}});
+  }
+  for (auto *keys : {&expectedKeys, &actualKeys, &visibleKeys, &residentVisibleKeys})
+    std::sort(keys->begin(), keys->end());
+  std::sort(resident.begin(), resident.end(), [](const Json &a, const Json &b)
+  { return a.at("source_key") < b.at("source_key"); });
+  const bool residentMatches = actualKeys == expectedKeys &&
+      std::adjacent_find(actualKeys.begin(), actualKeys.end()) == actualKeys.end();
+  const bool visibleMatches = visibleKeys.size() == 2 && visibleKeys == residentVisibleKeys;
+  const bool passCurrent = pass.meshRevision == cache.GetMeshRevision() && pass.cullRevision == cache.GetCullRevision() &&
+      pass.sortRevision == 1 && pass.PendingGeometryDirty.empty();
+  const bool passOk = pass.usesVertexPool && authoredCountsMatch && residentMatches && visibleMatches && coherent && passCurrent;
+  publicationReceipt = {{"status", passOk ? "PASS" : "FAIL"}, {"visible_refs", refs.size()},
+      {"expected_resident_batches", residentRefs.size()}, {"actual_resident_batches", pass.batches.size()},
+      {"resident_visible_batches", residentVisibleKeys.size()}, {"retained_sections", sections.size()},
+      {"expected_resident_source_keys", expectedKeys}, {"actual_resident_source_keys", actualKeys},
+      {"visible_source_keys", visibleKeys}, {"resident_rows", std::move(resident)},
+      {"authored_source_counts_match", authoredCountsMatch},
+      {"uses_vertex_pool", pass.usesVertexPool}, {"coherent_cpu_sources", coherent},
+      {"resident_sources_unique_and_complete", residentMatches}, {"visible_sources_exact", visibleMatches},
+      {"pass_revisions_current", passCurrent}, {"pending_geometry_dirty", pass.PendingGeometryDirty.size()},
+      {"pass_mesh_revision", pass.meshRevision}, {"cache_mesh_revision", cache.GetMeshRevision()},
+      {"pass_cull_revision", pass.cullRevision}, {"cache_cull_revision", cache.GetCullRevision()}};
+  Require(passOk, "opaque pass has every unique current resident source and both selected visible batches");
   target.Clear();
   Require(bindings.Bind(7, 8), "real section atlas and table are bound for the normal draw");
   SetUniforms(program, bindings);
@@ -266,7 +328,9 @@ inline Json Render(UChunkMeshCache &cache, const UTextureCubeStorage &textures,
   bool receiverIssued = false;
   for (const auto &batch : pass.batches)
   {
-    Require(batch.chunkCoord == Section && batch.renderLightBinding == lease && !batch.AlphaCutout,
+    if (batch.chunkCoord != Section)
+      continue;
+    Require(batch.renderLightBinding == lease && !batch.AlphaCutout,
             "actual opaque draw inherits its cache section lease and material");
     const auto words = bindings.PrepareDraw(batch.renderLightBinding);
     Require(words && *words == lease->ShaderWords() && bindings.IsResident(lease),
@@ -362,7 +426,8 @@ inline Json VoxelIdentity(const UBlockWorld &world)
 inline Json ObserveFrame(UWorld &world, const UTextureCubeStorage &textures,
                          SectionRenderLightBindings &bindings, UGreedyGpuBackend &backend,
                          GreedyGpuPassCache &pass, UShaderProgram &program, OffscreenTarget &target,
-                         BoundSectionLightProbe &boundProbe, BlockId receiver, int emission, bool removed)
+                         BoundSectionLightProbe &boundProbe, BlockId receiver, int emission, bool removed,
+                         const std::vector<glm::ivec3> &sections, Json &publicationReceipt)
 {
   auto &cache = world.GetMeshService().GetCache();
   auto &blocks = world.GetBlockWorld();
@@ -394,7 +459,7 @@ inline Json ObserveFrame(UWorld &world, const UTextureCubeStorage &textures,
                        {"field_revision", sample.field_revision}});
   }
   auto row = Render(cache, textures, bindings, backend, pass, program, target, boundProbe,
-                    *field, lease, receiver, emission, removed);
+                    *field, lease, receiver, emission, removed, sections, publicationReceipt);
   row["geometry"] = SerializeGeometry(*geometry);
   row["mesh_publication_count"] = cache.GetPublishCount(Section);
   row["mesh_revision"] = cache.GetMeshRevision();
@@ -651,7 +716,9 @@ inline void Run(const fs::path &root, const fs::path &reportPath, Json &report)
   BoundSectionLightProbe probe;
 
   auto &before = receipt["baseline"];
-  before = ObserveFrame(*world, *textures, *bindings, backend, pass, program, target, probe, receiver, 14, false);
+  auto &passReceipts = receipt["opaque_pass"];
+  before = ObserveFrame(*world, *textures, *bindings, backend, pass, program, target, probe,
+                        receiver, 14, false, targets, passReceipts["baseline"]);
   RequirePixels(before);
   auto &after = receipt["emission_only"];
   {
@@ -694,7 +761,8 @@ inline void Run(const fs::path &root, const fs::path &reportPath, Json &report)
     };
     const auto settled = Settle(*world, &receipt, "emission_only", verifyStaleBinding);
     Require(sawStaleBinding, "the same emission service window sees the stale binding before refreshing it");
-    after = ObserveFrame(*world, *textures, *bindings, backend, pass, program, target, probe, receiver, 6, false);
+    after = ObserveFrame(*world, *textures, *bindings, backend, pass, program, target, probe,
+                         receiver, 6, false, targets, passReceipts["emission_only"]);
     after["mesh_service"] = settled;
     after["geometry_work"] = Counters(work.Snapshot());
   }
@@ -706,6 +774,8 @@ inline void Run(const fs::path &root, const fs::path &reportPath, Json &report)
   for (const char *key : {"geometry", "mesh_publication_count", "mesh_revision", "section_mesh_revision",
                           "geometry_publication_revision", "lease", "lease_words", "gpu_geometry"})
     Require(after.at(key) == before.at(key), "emission preserves geometry, published lease and resident GPU buffer payload identity");
+  Require(passReceipts.at("baseline").at("resident_rows") == passReceipts.at("emission_only").at("resident_rows"),
+          "emission retains all resident opaque allocations including offscreen roof sections");
   const auto &oldDraws = before.at("draws");
   const auto &newDraws = after.at("draws");
   Require(oldDraws.size() == newDraws.size(), "emission retains every submitted material row");
@@ -729,7 +799,8 @@ inline void Run(const fs::path &root, const fs::path &reportPath, Json &report)
     Require(world->DelBlockAt(Receivers[1]) && blocks.GetBlock(Receivers[1]) == BLOCK_AIR,
             "ordinary world geometry edit removes only the second floor receiver");
     const auto settled = Settle(*world, &receipt, "geometry_edit");
-    control = ObserveFrame(*world, *textures, *bindings, backend, pass, program, target, probe, receiver, 6, true);
+    control = ObserveFrame(*world, *textures, *bindings, backend, pass, program, target, probe,
+                           receiver, 6, true, targets, passReceipts["geometry_edit"]);
     control["mesh_service"] = settled;
     control["geometry_work"] = Counters(work.Snapshot());
   }
