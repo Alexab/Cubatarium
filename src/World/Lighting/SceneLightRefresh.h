@@ -14,6 +14,7 @@ namespace cutum
 class SceneLightRefresh
 {
 public:
+  static constexpr unsigned DefaultMaxAttempts = 2;
   enum class Status
   {
     Current,
@@ -28,8 +29,8 @@ public:
     bool changed{false};
     double elapsed_ms{0};
   };
-  explicit SceneLightRefresh(unsigned max_attempts = 2, double soft_wall_ms = 4)
-      : MaxAttempts(std::min(max_attempts, 2u)), SoftWallMs(soft_wall_ms)
+  explicit SceneLightRefresh(unsigned max_attempts = DefaultMaxAttempts, double soft_wall_ms = 4)
+      : MaxAttempts(std::min(max_attempts, DefaultMaxAttempts)), SoftWallMs(soft_wall_ms)
   {
   }
   void BeginFrame(uint64_t world_epoch, uint64_t frame)

@@ -1,4 +1,5 @@
 #include "Render/Mesh/AsyncMeshBuilder.h"
+#include "Render/Mesh/GeometryWorkObservation.h"
 #include "Blocks/BlockCatalogQueries.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/Jobs/JobThreadBudget.h"
@@ -190,6 +191,7 @@ UAsyncMeshBuilder::EnqueueDetailed(ChunkMeshSnapshot snapshot,
                                    UBlockRegistry &registry, bool force_cpu)
 try
 {
+  GeometryWorkObservation::NoteMeshSubmit();
   const glm::ivec3 coord = snapshot.coord;
   auto &admission = UPipelineAdmission::Get();
   // Audit R12: shared mesh/relight/gen concurrency envelope.
@@ -292,6 +294,7 @@ try
           if (reject_obsolete()) return;
           const auto worker_started = std::chrono::steady_clock::now();
           stage_trace.stage = JobStage::Started;
+          GeometryWorkObservation::NoteMeshWorkerStart();
           stage_trace.elapsed_ms = std::chrono::duration<double, std::milli>(
                                        worker_started.time_since_epoch())
                                        .count() -
@@ -472,6 +475,7 @@ try
     DiscardedRetries.erase(coord);
   }
   submission_lock.unlock();
+  GeometryWorkObservation::NoteMeshAccepted();
   return MeshEnqueueResult::Accepted;
 }
 catch (const std::bad_alloc &)

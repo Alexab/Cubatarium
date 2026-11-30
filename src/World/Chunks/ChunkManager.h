@@ -143,6 +143,12 @@ public:
   std::function<void(std::optional<glm::ivec3>)> OnTerrainRetired;
   void RemoveChunk(glm::ivec3 chunk_coord);
   void ForEachChunk(const std::function<void(const UChunk &)> &fn) const;
+  /// Owner-thread bounded round-robin visit. The cursor retains a coordinate,
+  /// never an iterator or chunk owner across residency changes. A callback
+  /// that mutates geometry ends this pass safely and restarts on the next call.
+  /// Returns true after reaching the end of the current resident map.
+  bool VisitResidentChunks(std::optional<glm::ivec3> &cursor, size_t budget,
+                           const std::function<void(const UChunk &)> &fn) const;
   /// Iterate each geometry-resident horizontal column once (Y is always 0).
   void ForEachColumn(const std::function<void(const glm::ivec3 &)> &fn) const;
   /// Iterate columns owning actual terrain data, including geometry-free AIR.

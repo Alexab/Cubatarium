@@ -2,6 +2,7 @@
 #define NOMINMAX
 #endif
 #include "Test/FluidTestHelpers.h"
+#include "Test/BlockEmissionPublicationFixture.h"
 
 #include "Blocks/BlockRegistry.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
@@ -475,6 +476,11 @@ static void TestResourceCatalogCensus()
 
 int main(int argc,char **argv)
 {
+  if (argc == 3 && std::string(argv[1]) == "--block-emission-publication")
+  {
+    try { cutum::block_emission_publication_fixture::Run(argv[2]); return 0; }
+    catch (const std::exception &error) { std::cerr << error.what() << '\n'; return 1; }
+  }
   if(argc>1 && std::string(argv[1])=="--pipeline-weak-shells")return pipeline_weak_shell_fixture::Run(argc>2?argv[2]:nullptr);
   if(argc>1 && std::string(argv[1])=="--catalog-owner-composition")return catalog_composition_fixture::Run(argc>2?argv[2]:nullptr,true);
   if(argc>1 && std::string(argv[1])=="--settings-owner-binding")return settings_composition_fixture::Run(argc>2?argv[2]:nullptr,true);

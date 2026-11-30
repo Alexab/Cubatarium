@@ -193,6 +193,8 @@ public:
   {
     FluidDefinitions = definitions;
   }
+  /// Exact full lighting authority, independent of retained geometry lineage.
+  std::shared_ptr<const BlockDefinitionCatalog> GetCurrentLightCatalog() const;
 
   /// Optional gen-scratch mirror: every SetBlock/SetFluid also updates this
   /// buffer (worker populate → ApplyTo live world without a final world scan).

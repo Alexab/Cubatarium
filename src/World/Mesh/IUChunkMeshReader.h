@@ -4,6 +4,7 @@
 #include "World/Math/BlockTypes.h"
 #include "World/Math/FluidCellState.h"
 #include "World/Mesh/Contracts/MeshNeighborPolicy.h"
+#include "World/Mesh/Contracts/MeshLightInputs.h"
 #include <glm/glm.hpp>
 
 namespace cutum
@@ -17,6 +18,7 @@ public:
   virtual ~IUChunkMeshReader() = default;
 
   virtual glm::ivec3 ChunkCoord() const = 0;
+  virtual MeshLightInputs LightInputsPolicy() const { return MeshLightInputs::Baked; }
   virtual BlockId GetBlockLocal(glm::ivec3 local) const = 0;
   virtual BlockId GetBlock(glm::ivec3 world_pos) const = 0;
   /// Shell/voxel truth ignoring boundary overlay AIR force (R06 fluid hide).

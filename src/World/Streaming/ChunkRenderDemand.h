@@ -477,7 +477,12 @@ private:
       if (MoveBack(entry.lease_id))
         return;
       rows.push_back(entry);
-      positions.emplace(entry.lease_id, std::prev(rows.end()));
+      try { positions.emplace(entry.lease_id, std::prev(rows.end())); }
+      catch (...)
+      {
+        rows.pop_back();
+        throw;
+      }
     }
     void Erase(uint64_t id)
     {

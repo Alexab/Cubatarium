@@ -8,6 +8,31 @@
 
 namespace cutum
 {
+bool UChunkManager::VisitResidentChunks(
+    std::optional<glm::ivec3> &cursor, size_t budget,
+    const std::function<void(const UChunk &)> &fn) const
+{
+  auto position = cursor ? Chunks.find(*cursor) : Chunks.end();
+  if (position == Chunks.end()) position = Chunks.begin();
+  else ++position;
+  for (size_t visited = 0; position != Chunks.end() && visited < budget; ++visited)
+  {
+    const auto coord = position->first;
+    const auto revision = GetGeometryInputRevision();
+    fn(*position->second);
+    if (GetGeometryInputRevision() != revision)
+    {
+      cursor.reset();
+      return false;
+    }
+    cursor = coord;
+    ++position;
+  }
+  if (position != Chunks.end()) return false;
+  cursor.reset();
+  return true;
+}
+
 
 void UChunkManager::ReleaseEmptyMetadataStorage()
 {

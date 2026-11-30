@@ -1,6 +1,7 @@
 #include "Render/Mesh/GpuFluidColumnScan.h"
 #include "World/Mesh/WorldMeshService.h"
 #include "Test/SelectedLightPublicationFixture.h"
+#include "Test/LightSampleAdmissionFixture.h"
 #include "Test/ModernPendingSourceGateFixture.h"
 #include "Test/ModernPendingSourceAdmissionFixture.h"
 #include "Blocks/BlockDefinitionStorage.h"
@@ -15093,6 +15094,11 @@ static void TestTerrainGpuBuffers(const char *path)
 
 int main(int argc, char **argv)
 {
+  if (argc == 3 && std::string_view(argv[1]) == "--light-sample-admission")
+  {
+    try { cutum::light_sample_admission_fixture::Run(argv[2]); return 0; }
+    catch (const std::exception &error) { std::cerr << error.what() << '\n'; return 1; }
+  }
   if ((argc == 4 && (std::string_view(argv[1]) == "--modern-pending-source-gate" ||
                      std::string_view(argv[1]) == "--modern-pending-source-admission")) ||
       (argc == 3 && std::string_view(argv[1]) == "--running-mesh-render-light-catalog"))

@@ -189,6 +189,7 @@ struct CreatureDefinition;
 class UWorldViewBinding;
 class UAsyncRelightBuilder;
 class SceneLightRefresh;
+struct BlockEmissionPublication;
 class IULightingPipeline;
 class UViewEngine;
 class UTextureCubeStorage;
@@ -462,6 +463,11 @@ public:
   bool IsBackgroundQuiesceFinished() const { return BackgroundQuiesceFinished; }
   void RefreshBlockRegistry();
   void OnBlockRegistryChanged();
+  void OnBlockRegistryEmissionChanged(const BlockEmissionPublication &publication) noexcept;
+  /// Existing owner-thread tick and explicit cooperative drains share this
+  /// bounded service. False retains a durable retry obligation.
+  bool DrainPendingBlockEmissionRefresh() noexcept;
+  bool HasPendingBlockEmissionRefresh() const noexcept { return BlockEmissionRefreshPending; }
   void OnBlockRegistryRuntimeOverlayChanged(
       const RuntimeOverlayFlushResult *flush = nullptr);
   void SetOnBlockRegistryChanged(std::function<void()> callback)
@@ -2061,6 +2067,10 @@ private:
   double LastWorldTickMs{0.0};
   double LastPrepareFrameMs{0.0};
   std::unique_ptr<SceneLightRefresh> SceneLightRefreshBeforePaint;
+  bool BlockEmissionRefreshPending{false}, DrainingBlockEmissionRefresh{false};
+  bool BlockEmissionRefreshSweepStarted{false}, BlockEmissionRefreshSweepUnsettled{false};
+  uint64_t BlockEmissionRefreshGeometryRevision{0};
+  std::optional<glm::ivec3> BlockEmissionRefreshCursor;
   double LastRenderWindowSetupMs{0.0};
   double LastRenderFrameSetupMs{0.0};
   double LastRenderEquipmentSetupMs{0.0};

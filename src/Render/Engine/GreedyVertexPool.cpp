@@ -1,4 +1,5 @@
 #include "Render/Engine/GreedyVertexPool.h"
+#include "Render/Mesh/GeometryWorkObservation.h"
 #include "Render/GlIncludes.h"
 #include "glog/logging.h"
 #include <algorithm>
@@ -192,6 +193,7 @@ bool UGreedyVertexPool::EnsureCapacity(size_t vertex_bytes, size_t index_bytes)
     if (buffer && capacity)
     {
       glBindBuffer(GL_COPY_READ_BUFFER, buffer);
+      GeometryWorkObservation::NoteGeometryCopy(capacity);
       glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, 0,
                           static_cast<GLsizeiptr>(capacity));
       glDeleteBuffers(1, &buffer);
@@ -387,6 +389,7 @@ bool UGreedyVertexPool::DebugLiveFreeRetiredDisjoint() const
 GreedyGpuPoolAllocation
 UGreedyVertexPool::Allocate(const GreedyMeshBatch &batch)
 {
+  GeometryWorkObservation::NotePoolAllocation();
   PollRetiredFences();
   GreedyGpuPoolAllocation alloc;
   alloc.vertexCount = batch.vertices.size();
@@ -437,17 +440,20 @@ UGreedyVertexPool::Allocate(const GreedyMeshBatch &batch)
             : nullptr;
     if (mapped)
     {
+      GeometryWorkObservation::NoteVertexWrite(vertex_bytes);
       std::memcpy(mapped, batch.vertices.data(), vertex_bytes);
       glUnmapBuffer(kArrayBuffer);
     }
     else
     {
+      GeometryWorkObservation::NoteVertexWrite(vertex_bytes);
       glBufferSubData(
           kArrayBuffer, static_cast<GLintptr>(alloc.vertexByteOffset),
           static_cast<GLsizeiptr>(vertex_bytes), batch.vertices.data());
     }
   }
 #else
+  GeometryWorkObservation::NoteVertexWrite(vertex_bytes);
   glBufferSubData(kArrayBuffer, static_cast<GLintptr>(alloc.vertexByteOffset),
                   static_cast<GLsizeiptr>(vertex_bytes), batch.vertices.data());
 #endif
@@ -473,17 +479,20 @@ UGreedyVertexPool::Allocate(const GreedyMeshBatch &batch)
             : nullptr;
     if (mapped)
     {
+      GeometryWorkObservation::NoteIndexWrite(index_bytes);
       std::memcpy(mapped, batch.indices.data(), index_bytes);
       glUnmapBuffer(kElementArrayBuffer);
     }
     else
     {
+      GeometryWorkObservation::NoteIndexWrite(index_bytes);
       glBufferSubData(
           kElementArrayBuffer, static_cast<GLintptr>(alloc.indexByteOffset),
           static_cast<GLsizeiptr>(index_bytes), batch.indices.data());
     }
   }
 #else
+  GeometryWorkObservation::NoteIndexWrite(index_bytes);
   glBufferSubData(kElementArrayBuffer,
                   static_cast<GLintptr>(alloc.indexByteOffset),
                   static_cast<GLsizeiptr>(index_bytes), batch.indices.data());

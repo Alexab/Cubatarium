@@ -1,4 +1,5 @@
 #include "Render/Mesh/GreedyMesher.h"
+#include "Render/Mesh/GeometryWorkObservation.h"
 
 #include "Blocks/BlockCatalogQueries.h"
 #include "Blocks/BlockDefinitionStorage.h"
@@ -151,6 +152,7 @@ public:
   }
 
   glm::ivec3 ChunkCoord() const override { return Snapshot.coord; }
+  MeshLightInputs LightInputsPolicy() const override { return Snapshot.lightInputs; }
 
   BlockId GetBlockLocal(glm::ivec3 local) const override
 
@@ -490,6 +492,7 @@ bool WaterloggedNeighborHidesFace(IUChunkMeshReader &reader,
 uint8_t FaceLightPacked(IUChunkMeshReader &reader, glm::ivec3 block_pos,
                         glm::ivec3 neighbor_offset)
 {
+  if (reader.LightInputsPolicy() == MeshLightInputs::PhysicalField) return 0;
   const glm::ivec3 face_air = block_pos + neighbor_offset;
   const uint8_t face_light = reader.GetLightPacked(face_air);
   if (face_light != 0)
@@ -532,6 +535,7 @@ void AppendWaterloggedFluidQuads(IUChunkMeshReader &reader,
 
   const glm::ivec3 chunk_coord = reader.ChunkCoord();
   BlockId mask[CHUNK_SIZE][CHUNK_SIZE];
+  const bool baked_light = reader.LightInputsPolicy() == MeshLightInputs::Baked;
   uint8_t fluid_mask[CHUNK_SIZE][CHUNK_SIZE];
   uint8_t light_mask[CHUNK_SIZE][CHUNK_SIZE];
 
@@ -613,7 +617,7 @@ void AppendWaterloggedFluidQuads(IUChunkMeshReader &reader,
             int width = 1;
             while (u + width < CHUNK_SIZE && mask[v][u + width] == id &&
                    fluid_mask[v][u + width] == fluid_mask[v][u] &&
-                   light_mask[v][u + width] == light_mask[v][u])
+                   (!baked_light || light_mask[v][u + width] == light_mask[v][u]))
             {
               ++width;
             }
@@ -626,7 +630,7 @@ void AppendWaterloggedFluidQuads(IUChunkMeshReader &reader,
               {
                 if (mask[v + height][u + k] != id ||
                     fluid_mask[v + height][u + k] != fluid_mask[v][u] ||
-                    light_mask[v + height][u + k] != light_mask[v][u])
+                    (baked_light && light_mask[v + height][u + k] != light_mask[v][u]))
                 {
                   done = true;
                   break;
@@ -719,7 +723,8 @@ BuildChunkMeshImpl(IUChunkMeshReader &reader, UBlockRegistry &registry,
                    const BlockDefinitionCatalog *catalog)
 
 {
-
+  GeometryWorkObservation::NoteCpuMeshBuild();
+  const bool baked_light = reader.LightInputsPolicy() == MeshLightInputs::Baked;
   std::vector<GreedyQuad> quads;
 
   quads.reserve(512);
@@ -866,7 +871,7 @@ BuildChunkMeshImpl(IUChunkMeshReader &reader, UBlockRegistry &registry,
             int width = 1;
 
             while (u + width < CHUNK_SIZE && mask[v][u + width] == id &&
-                   light_mask[v][u + width] == light_mask[v][u] &&
+                   (!baked_light || light_mask[v][u + width] == light_mask[v][u]) &&
 
                    fluid_mask[v][u + width] == fluid_mask[v][u] &&
                    fluid_surface_mask[v][u + width] == fluid_surface_mask[v][u])
@@ -889,7 +894,7 @@ BuildChunkMeshImpl(IUChunkMeshReader &reader, UBlockRegistry &registry,
               {
 
                 if (mask[v + height][u + k] != id ||
-                    light_mask[v + height][u + k] != light_mask[v][u] ||
+                    (baked_light && light_mask[v + height][u + k] != light_mask[v][u]) ||
 
                     fluid_mask[v + height][u + k] != fluid_mask[v][u] ||
                     fluid_surface_mask[v + height][u + k] !=

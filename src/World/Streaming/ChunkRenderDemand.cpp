@@ -6,6 +6,7 @@
 #include <chrono>
 #include <iterator>
 #include <limits>
+#include <stdexcept>
 
 namespace cutum
 {
@@ -269,12 +270,22 @@ void UChunkRenderDemandStore::RequestLightSample(glm::ivec3 coord,
   auto &lease = record.light_sample_lease;
   if (lease.id == 0)
   {
-    lease.id = NextLightSampleLeaseId_++;
-    LightSampleQueue_.push_back({coord, lease.id});
+    const auto id = NextLightSampleLeaseId_;
+    if (!id) throw std::overflow_error("Light sample lease identity exhausted");
+    LightSampleQueue_.push_back({coord, id});
+    try
+    {
+      if (FreshLightService_)
+        FreshLightSamples_.push_back({coord, id, lease.fresh_generation + 1});
+    }
+    catch (...) { LightSampleQueue_.Erase(id); throw; }
+    // The lease becomes visible only after all executable queue owners exist.
+    lease.id = id;
+    ++NextLightSampleLeaseId_;
     if (FreshLightService_)
     {
       lease.fresh_queued = true;
-      FreshLightSamples_.push_back({coord, lease.id, ++lease.fresh_generation});
+      ++lease.fresh_generation;
     }
   }
   const auto maximum = std::numeric_limits<uint64_t>::max();

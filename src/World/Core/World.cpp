@@ -1526,13 +1526,39 @@ void UWorld::RefreshSceneLightSampleBeforePaint(glm::ivec3 cell)
       SceneLightRefreshBeforePaint->Refresh(BlockWorld, *BlockRegistry, coord);
   if (result.status == SceneLightRefresh::Status::Refreshed)
   {
-    NoteChunkSliceLightCalculationSettled(coord);
-    if (result.changed)
+    const bool physical = MeshService->GetCache().GetCaptureStore().LightInputsPolicy() ==
+                          MeshLightInputs::PhysicalField;
+    const auto retain_retry = [&]() noexcept
     {
-      MeshService->QueueMeshDependencyInvalidations(
-          BlockWorld, {coord}, "required_scene_light_refresh");
-      if (BlockWorld.GetChunkManager().HasChunk(coord))
-        MeshService->MarkDirtyPriority(coord);
+      if (!BlockEmissionRefreshPending)
+      {
+        BlockEmissionRefreshCursor.reset();
+        BlockEmissionRefreshSweepStarted = false;
+      }
+      BlockEmissionRefreshSweepUnsettled = true;
+      BlockEmissionRefreshPending = true;
+    };
+    try
+    {
+      NoteChunkSliceLightCalculationSettled(coord);
+      if (physical)
+      {
+        if (!MeshService->GetCache().RequestPublishedLightRefresh(BlockWorld, *BlockRegistry, coord) &&
+            MeshService->GetCache().HasDrawableGreedyMesh(coord))
+          retain_retry();
+      }
+      else if (result.changed)
+      {
+        MeshService->QueueMeshDependencyInvalidations(
+            BlockWorld, {coord}, "required_scene_light_refresh");
+        if (BlockWorld.GetChunkManager().HasChunk(coord))
+          MeshService->MarkDirtyPriority(coord);
+      }
+    }
+    catch (const std::bad_alloc &)
+    {
+      if (!physical) throw;
+      retain_retry();
     }
     InvalidateChunkSliceRenderReadyMemo();
   }
@@ -11318,6 +11344,7 @@ void UWorld::TickAsyncChunkSystems()
   {
     return;
   }
+  (void)DrainPendingBlockEmissionRefresh();
   const int pending_bg =
       Persistence ? Persistence->GetPendingTerrainColumnRelightCount() : 0;
   const int drain_budget_base =
@@ -11594,6 +11621,101 @@ void UWorld::OnBlockRegistryChanged()
   }
 }
 
+void UWorld::OnBlockRegistryEmissionChanged(const BlockEmissionPublication &publication) noexcept
+{
+  if (publication.Status != BlockEmissionPublicationStatus::Published || !BlockDefinitions ||
+      publication.CurrentCatalog != BlockDefinitions->GetCatalogSnapshot() ||
+      !SameGeometryCatalog(publication.PreviousCatalog, publication.CurrentCatalog))
+    return;
+  // No allocation follows publication before its executable retry owner exists.
+  // New scalar updates coalesce onto current full authority; no emitter history
+  // or old catalog is retained here. Full certificates reject their old catalog.
+  BlockEmissionRefreshPending = true;
+  BlockEmissionRefreshCursor.reset();
+  BlockEmissionRefreshSweepStarted = false;
+  BlockEmissionRefreshSweepUnsettled = false;
+  InvalidateChunkSliceRenderReadyMemo();
+}
+
+bool UWorld::DrainPendingBlockEmissionRefresh() noexcept
+try
+{
+  if (!BlockEmissionRefreshPending) return true;
+  if (DrainingBlockEmissionRefresh || LightingRelightDeferred || !MeshService || !BlockRegistry)
+    return false;
+  DrainingBlockEmissionRefresh = true;
+  struct Guard { bool &value; ~Guard() { value = false; } } guard{DrainingBlockEmissionRefresh};
+  const auto catalog = BlockRegistry->GetDefinitionsCatalogSnapshot();
+  if (!catalog) return false;
+  const bool needs_light = RequiresLightingLitGate();
+  auto &chunks = BlockWorld.GetChunkManager();
+  if (!BlockEmissionRefreshSweepStarted)
+  {
+    BlockEmissionRefreshGeometryRevision = chunks.GetGeometryInputRevision();
+    BlockEmissionRefreshSweepStarted = true;
+    BlockEmissionRefreshSweepUnsettled = false;
+  }
+  SceneLightRefresh refresh;
+  refresh.BeginFrame(MeshService->GetCache().GetCaptureStore().WorldEpoch(), 1);
+  const bool physical = MeshService->GetCache().GetCaptureStore().LightInputsPolicy() ==
+                        MeshLightInputs::PhysicalField;
+  const bool wrapped = chunks.VisitResidentChunks(
+      BlockEmissionRefreshCursor, SceneLightRefresh::DefaultMaxAttempts,
+      [&](const UChunk &chunk)
+      {
+        const auto coord = chunk.GetCoord();
+        if (!needs_light)
+        {
+          // Flat/legacy keeps its catalog dependency. Admit each resident
+          // rebuild before retiring this bounded sweep; never clear the cache
+          // and drop its successor work.
+          MeshService->MarkDirtyPriority(coord);
+          return;
+        }
+        (void)refresh.Refresh(BlockWorld, *BlockRegistry, coord);
+        if (catalog != BlockRegistry->GetDefinitionsCatalogSnapshot() ||
+            !BlockWorld.HasCompleteLightSamplingCalculation(coord, catalog))
+        {
+          BlockEmissionRefreshSweepUnsettled = true;
+          GetRenderDemandStore().RequestLightSample(
+              coord, MeshService->GetCache().GetCaptureStore().WorldEpoch(), StreamingFrameEpoch, 8);
+          return;
+        }
+        NoteChunkSliceLightCalculationSettled(coord);
+        if (physical)
+        {
+          // A refusal keeps the same world-owned sweep alive. Existing cache
+          // refresh owns atlas/binding delivery without creating geometry debt.
+          if (!MeshService->GetCache().RequestPublishedLightRefresh(BlockWorld, *BlockRegistry, coord) &&
+              MeshService->GetCache().HasDrawableGreedyMesh(coord))
+            BlockEmissionRefreshSweepUnsettled = true;
+        }
+        else
+          MeshService->MarkDirtyPriority(coord);
+      });
+  InvalidateChunkSliceRenderReadyMemo();
+  if (catalog != BlockRegistry->GetDefinitionsCatalogSnapshot())
+  {
+    BlockEmissionRefreshCursor.reset();
+    BlockEmissionRefreshSweepStarted = false;
+    return false;
+  }
+  if (wrapped)
+  {
+    const bool complete = !BlockEmissionRefreshSweepUnsettled &&
+        BlockEmissionRefreshGeometryRevision == chunks.GetGeometryInputRevision();
+    BlockEmissionRefreshSweepStarted = false;
+    if (complete) BlockEmissionRefreshPending = false;
+  }
+  return !BlockEmissionRefreshPending;
+}
+catch (...)
+{
+  // Publication has already committed. The inline owner survives allocation
+  // or admission refusal and the ordinary world tick retries current authority.
+  return false;
+}
+
 void UWorld::OnBlockRegistryRuntimeOverlayChanged(
     const RuntimeOverlayFlushResult *flush)
 {
@@ -11860,6 +11982,11 @@ void UWorld::RefreshBlockRegistry()
     }
     BlockRegistry->Reload();
   }
+  // A failed normal replacement must not discard the typed publication's
+  // durable obligation. A successful replacement restarts it on current full
+  // authority rather than assuming a later caller already admitted rebuilds.
+  BlockEmissionRefreshCursor.reset();
+  BlockEmissionRefreshSweepStarted = false;
 }
 
 void UWorld::RebuildBlockMesh()
@@ -11910,6 +12037,9 @@ bool UWorld::TryAbandonTerrainForWorldReplace()
   StickyRemeshAfterLight.clear();
   ServiceStickyRemeshFirst = false;
   BlockWorld.Clear();
+  BlockEmissionRefreshPending = false;
+  BlockEmissionRefreshCursor.reset();
+  BlockEmissionRefreshSweepStarted = false;
   if (MeshService)
   {
     MeshService->GetCache().MarkAllDirty();

@@ -255,6 +255,9 @@ inline void BuildPaddedLight(const ChunkMeshSnapshot &snap,
                              std::vector<uint8_t> &lights)
 {
   lights.assign(static_cast<size_t>(kGpuLightPadVolume), 0);
+  // Keep the existing SSBO/packed ABI, but physical geometry never samples
+  // live or captured illumination to construct its merge input.
+  if (snap.lightInputs == MeshLightInputs::PhysicalField) return;
   const int pad = kGpuLightPad;
   constexpr int halo = ChunkMeshSnapshot::kLightHaloRadius;
   for (int y = -halo; y < CHUNK_SIZE + halo; ++y)
@@ -276,6 +279,7 @@ inline void BuildPaddedLight(const ChunkMeshSnapshot &snap,
 inline uint8_t FaceLightPackedSnap(const ChunkMeshSnapshot &snap,
                                    glm::ivec3 local_solid, int axis, int sign)
 {
+  if (snap.lightInputs == MeshLightInputs::PhysicalField) return 0;
   glm::ivec3 air = local_solid;
   air[axis] += sign;
   const glm::ivec3 world_air = snap.ChunkOrigin() + air;

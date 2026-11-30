@@ -12,6 +12,8 @@
 #include "Test/CreaturePreviewLightIsolationDriverFixture.h"
 #include "Test/RigidWalkerFieldAuditDriverFixture.h"
 #include "Test/ModernPendingMaterialReadbackDriverFixture.h"
+#include "Test/LightOnlyCatalogCutoverFixture.h"
+#include "Test/BlockEmissionWorldRetryFixture.h"
 #include "Test/Native/FpToolDepthReadback.h"
 #include "Test/Native/ItemPresentationQa.h"
 #include "Test/LegacyLooseQueueFixture.h"
@@ -461,7 +463,9 @@ int main(int argc, char **argv)
   const bool creaturePreview = argc == 4 && option == "--creature-preview-light-isolation";
   const bool rigidWalker = argc == 4 && option == "--rigid-walker-field-audit";
   const bool modernPendingMaterial = argc == 4 && option == "--modern-pending-material-readback";
-  const bool custom = dig || cargo || effect || arm || block || procedural || skinned || creaturePreview || rigidWalker || modernPendingMaterial;
+  const bool lightOnlyCutover = argc == 4 && option == "--light-only-catalog-cutover";
+  const bool blockEmissionRetry = argc == 4 && option == "--block-emission-world-retry";
+  const bool custom = dig || cargo || effect || arm || block || procedural || skinned || creaturePreview || rigidWalker || modernPendingMaterial || lightOnlyCutover || blockEmissionRetry;
   if (argc != 3 && !custom)
   {
     std::cerr << "usage: legacy_fp_item_field_driver_test <repository-root> <report.json>\n"
@@ -477,7 +481,9 @@ int main(int argc, char **argv)
                  "       legacy_fp_item_field_driver_test --skinned-rat-readback <repository-root> <new report.json>\n"
                  "       legacy_fp_item_field_driver_test --creature-preview-light-isolation <repository-root> <new report.json>\n"
                  "       legacy_fp_item_field_driver_test --rigid-walker-field-audit <repository-root> <new report.json>\n"
-                 "       legacy_fp_item_field_driver_test --modern-pending-material-readback <repository-root> <new report.json>\n";
+                 "       legacy_fp_item_field_driver_test --modern-pending-material-readback <repository-root> <new report.json>\n"
+                 "       legacy_fp_item_field_driver_test --light-only-catalog-cutover <repository-root> <new report.json>\n"
+                 "       legacy_fp_item_field_driver_test --block-emission-world-retry <repository-root> <new report.json>\n";
     return 2;
   }
   fs::path report_path;
@@ -497,7 +503,7 @@ int main(int argc, char **argv)
   }
   CubatariumSetSuppressErrorDialogs(true);
   CubatariumInitLogging(argv[0], false);
-  Json report{{"schema", dig ? "fp-dig-tool-event-lifecycle-driver.v1" : cargo ? "s5.04.legacy-physical-cargo-light-driver.v1" : effect ? "s5.04.effect-billboard-field-driver.v1" : arm ? "s5.04.fp-arm-material-driver.v1" : block ? "s5.04.fp-held-block-material-driver.v1" : procedural ? "s5.04.fp-procedural-material-driver.v1" : skinned ? "s5.04.skinned-rat-gpu-readback-driver.v1" : creaturePreview ? "s5.04.creature-preview-light-isolation-driver.v1" : rigidWalker ? "s5.04.rigid-walker-field-audit-driver.v1" : modernPendingMaterial ? "s5.04.modern-pending-material-readback-driver.v1" : "s5.04.legacy-fp-item-field.v1"}, {"status", "FAIL"},
+  Json report{{"schema", blockEmissionRetry ? "s5.06.block-emission-world-retry-driver.v1" : lightOnlyCutover ? "s5.06.light-only-catalog-cutover-driver.v1" : dig ? "fp-dig-tool-event-lifecycle-driver.v1" : cargo ? "s5.04.legacy-physical-cargo-light-driver.v1" : effect ? "s5.04.effect-billboard-field-driver.v1" : arm ? "s5.04.fp-arm-material-driver.v1" : block ? "s5.04.fp-held-block-material-driver.v1" : procedural ? "s5.04.fp-procedural-material-driver.v1" : skinned ? "s5.04.skinned-rat-gpu-readback-driver.v1" : creaturePreview ? "s5.04.creature-preview-light-isolation-driver.v1" : rigidWalker ? "s5.04.rigid-walker-field-audit-driver.v1" : modernPendingMaterial ? "s5.04.modern-pending-material-readback-driver.v1" : "s5.04.legacy-fp-item-field.v1"}, {"status", "FAIL"},
               {"rows", Json::array()}};
   GLFWwindow *window = nullptr;
   try
@@ -539,6 +545,10 @@ int main(int argc, char **argv)
       cutum::creature_preview_isolation_fixture::Run(fs::absolute(argv[2]), report_path, report);
     else if (rigidWalker)
       cutum::rigid_walker_field_audit_fixture::Run(fs::absolute(argv[2]), report_path, report);
+    else if (blockEmissionRetry)
+      cutum::block_emission_world_retry_fixture::Run(fs::absolute(argv[2]), report_path, report);
+    else if (lightOnlyCutover)
+      cutum::light_only_catalog_cutover_fixture::Run(fs::absolute(argv[2]), report_path, report);
     else if (modernPendingMaterial)
       cutum::modern_pending_material_readback_fixture::Run(fs::absolute(argv[2]), report_path, report);
     else

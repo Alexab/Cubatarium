@@ -1,4 +1,5 @@
 #include "Render/Mesh/GpuMeshPipeline.h"
+#include "Render/Mesh/GeometryWorkObservation.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
 #include "Render/Gl/ComputeBufferBindings.h"
@@ -902,7 +903,8 @@ bool UGpuMeshPipeline::PrepareKickInputs(const ChunkMeshSnapshot &snapshot,
   light_words.assign(kLightWordCount, 0u);
   constexpr int light_halo = ChunkMeshSnapshot::kLightHaloRadius;
   const int light_pad = kGpuLightPad;
-  for (int y = -light_halo; y < CHUNK_SIZE + light_halo; ++y)
+  for (int y = -light_halo;
+       snapshot.lightInputs == MeshLightInputs::Baked && y < CHUNK_SIZE + light_halo; ++y)
   {
     const bool inside_y = y >= 0 && y < CHUNK_SIZE;
     for (int z = -light_halo; z < CHUNK_SIZE + light_halo; ++z)
@@ -1072,6 +1074,7 @@ bool UGpuMeshPipeline::KickComputePasses(const ChunkMeshSnapshot &snapshot,
   glUniform1ui(glGetUniformLocation(EmitState.MaskProgram, "side"), side);
   glUniform1ui(glGetUniformLocation(EmitState.MaskProgram, "pad"),
                static_cast<uint32_t>(kGpuFaceVisibilityPad));
+  GeometryWorkObservation::NoteGpuGeometryDispatch();
   glDispatchCompute((volume + 63u) / 64u, 1, 1);
   glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
   if (profile)
@@ -1106,9 +1109,12 @@ bool UGpuMeshPipeline::KickComputePasses(const ChunkMeshSnapshot &snapshot,
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 3, rects_ssbo);
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 4, EmitState.CountersSsbo);
   glUseProgram(EmitState.GreedyProgram);
+  glUniform1ui(glGetUniformLocation(EmitState.GreedyProgram, "bakedLight"),
+               snapshot.lightInputs == MeshLightInputs::Baked ? 1u : 0u);
   glUniform1ui(glGetUniformLocation(EmitState.GreedyProgram, "side"), side);
   glUniform1ui(glGetUniformLocation(EmitState.GreedyProgram, "lightPad"),
                static_cast<uint32_t>(kGpuLightPad));
+  GeometryWorkObservation::NoteGpuGeometryDispatch();
   glDispatchCompute(102u, 1, 1);
   glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);
   if (profile)
@@ -1186,6 +1192,7 @@ bool UGpuMeshPipeline::KickComputePasses(const ChunkMeshSnapshot &snapshot,
     glUniform1ui(
         glGetUniformLocation(EmitState.PackedEmitProgram, "lightPreview"),
         out_ticket.provisionalLightPreview ? 1u : 0u);
+    GeometryWorkObservation::NoteGpuGeometryDispatch();
     glDispatchCompute((rect_count + 63u) / 64u, 1, 1);
     glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT |
                     GL_BUFFER_UPDATE_BARRIER_BIT);
@@ -1356,6 +1363,7 @@ UGpuMeshPipeline::GpuFinishStatus UGpuMeshPipeline::TryCompleteCountersAndEmit(
   glUniform1ui(
       glGetUniformLocation(EmitState.PackedEmitProgram, "lightPreview"),
       ticket.provisionalLightPreview ? 1u : 0u);
+  GeometryWorkObservation::NoteGpuGeometryDispatch();
   glDispatchCompute((rect_count + 63u) / 64u, 1, 1);
   glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);
   glUseProgram(0);
@@ -1617,6 +1625,7 @@ bool UGpuMeshPipeline::GpuSortSlotQuads(
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, SortCountsSsbo);
     glUseProgram(SortHistProgram);
     glUniform1ui(glGetUniformLocation(SortHistProgram, "numQuads"), num_quads);
+    GeometryWorkObservation::NoteGpuGeometryDispatch();
     glDispatchCompute((num_quads + 63u) / 64u, 1, 1);
     glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);
 
@@ -1660,6 +1669,7 @@ bool UGpuMeshPipeline::GpuSortSlotQuads(
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 2, SortScratchSsbo);
   glUseProgram(SortScatterProgram);
   glUniform1ui(glGetUniformLocation(SortScatterProgram, "numQuads"), num_quads);
+  GeometryWorkObservation::NoteGpuGeometryDispatch();
   glDispatchCompute((num_quads + 63u) / 64u, 1, 1);
   glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);
 

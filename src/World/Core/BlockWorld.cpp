@@ -13,6 +13,11 @@
 
 namespace cutum
 {
+std::shared_ptr<const BlockDefinitionCatalog> UBlockWorld::GetCurrentLightCatalog() const
+{
+  return FluidDefinitions ? FluidDefinitions->GetCatalogSnapshot() : nullptr;
+}
+
 namespace {
 template<class Table> size_t EmptyPipelineTableRequest() noexcept {
 #if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0

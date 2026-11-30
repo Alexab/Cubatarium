@@ -1,4 +1,5 @@
 #include "Render/Mesh/GpuGreedyOpaqueEmit.h"
+#include "Render/Mesh/GeometryWorkObservation.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
 #include "Render/Gl/ComputeBufferBindings.h"
@@ -45,6 +46,7 @@ layout(std430, binding = 3) buffer Rects { GpuRect rects[]; };
 layout(std430, binding = 4) buffer Counters { uint rectCount; };
 uniform uint side;
 uniform uint lightPad;
+uniform uint bakedLight;
 uint readBlock(uint index) {
   uint word = blocks[index >> 1u];
   return (word >> ((index & 1u) * 16u)) & 0xFFFFu;
@@ -55,6 +57,7 @@ uint readLightPad(ivec3 local) {
   return (word >> ((uint(pi) & 3u) * 8u)) & 0xFFu;
 }
 uint sampleFaceLight(ivec3 air, ivec3 solid) {
+  if (bakedLight == 0u) return 0u;
   uint face = readLightPad(air);
   if (face != 0u) return face;
   const ivec3 horizontal[4] = ivec3[4](
@@ -573,6 +576,7 @@ bool TryGpuOpaqueEmitToBatches(GpuGreedyEmitState &state,
   glUniform1ui(glGetUniformLocation(state.MaskProgram, "side"), side);
   glUniform1ui(glGetUniformLocation(state.MaskProgram, "pad"),
                static_cast<uint32_t>(kGpuFaceVisibilityPad));
+  GeometryWorkObservation::NoteGpuGeometryDispatch();
   glDispatchCompute((volume + 63u) / 64u, 1, 1);
   glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
 
@@ -582,9 +586,12 @@ bool TryGpuOpaqueEmitToBatches(GpuGreedyEmitState &state,
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 3, state.RectsSsbo);
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 4, state.CountersSsbo);
   glUseProgram(state.GreedyProgram);
+  glUniform1ui(glGetUniformLocation(state.GreedyProgram, "bakedLight"),
+               snapshot.lightInputs == MeshLightInputs::Baked ? 1u : 0u);
   glUniform1ui(glGetUniformLocation(state.GreedyProgram, "side"), side);
   glUniform1ui(glGetUniformLocation(state.GreedyProgram, "lightPad"),
                static_cast<uint32_t>(kGpuLightPad));
+  GeometryWorkObservation::NoteGpuGeometryDispatch();
   glDispatchCompute(kGpuPlaneWorkgroups, 1, 1);
   glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);
 
@@ -609,6 +616,7 @@ bool TryGpuOpaqueEmitToBatches(GpuGreedyEmitState &state,
   glUniform3i(glGetUniformLocation(state.EmitProgram, "chunkCoord"), coord.x,
               coord.y, coord.z);
   glUniform1ui(glGetUniformLocation(state.EmitProgram, "side"), side);
+  GeometryWorkObservation::NoteGpuGeometryDispatch();
   glDispatchCompute((rect_count + 63u) / 64u, 1, 1);
   glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);
 
