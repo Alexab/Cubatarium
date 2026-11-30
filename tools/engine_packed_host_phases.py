@@ -99,6 +99,74 @@ def integer_index(value, label, *, absent=False, limit=None):
     return value
 
 
+PACKET_FIELDS = set("""bytes cross_entries cross_bytes palette_id palette_bytes palette_capacity
+result_credit_id result_credit_bytes gpu_credit_id gpu_credit_bytes""".split())
+TRANSFER_FIELDS = set("""delivery_owner pending_count_before pending_count_after queue_bytes_before
+queue_bytes_after gpu_pending_after delivery_range_bytes_before pending_before delivery_before
+delivery_after""".split())
+
+
+def verify_packet(packet):
+    require(isinstance(packet, dict) and packet.keys() == PACKET_FIELDS,
+            "pending packet child census is incomplete")
+    for key, value in packet.items():
+        natural(value, f"packet {key}")
+    owned = [allocation(packet["palette_id"], packet["palette_capacity"], 2,
+                        packet["palette_bytes"], "packet palette")]
+    for prefix in ("result_credit", "gpu_credit"):
+        identity, size = packet[prefix + "_id"], packet[prefix + "_bytes"]
+        require(size == (24 if identity else 0), "packet credit identity and source allocation width disagree")
+        owned.append((identity, size))
+    require((packet["cross_entries"] == 0 or packet["cross_bytes"] > 0)
+            and packet["bytes"] == add(packet["cross_bytes"], packet["palette_bytes"],
+                                       packet["result_credit_bytes"], packet["gpu_credit_bytes"]),
+            "pending packet omitted or duplicated cross/palette/credit children")
+    unique_allocations(owned)
+    return owned
+
+
+def verify_range_transfer(row):
+    ranges, ticket, baseline = row["range"], row["ticket"], row["baseline"]
+    transfer = ranges["transfer"]
+    require(isinstance(transfer, dict) and transfer.keys() == TRANSFER_FIELDS,
+            "ready range lacks its actual source-to-delivery packet census")
+    for key in TRANSFER_FIELDS - {"pending_before", "delivery_before", "delivery_after"}:
+        natural(transfer[key], f"transfer {key}", positive=key == "delivery_owner")
+    pending, before, after = (transfer[key] for key in ("pending_before", "delivery_before", "delivery_after"))
+    pending_owners = verify_packet(pending)
+    before_owners = verify_packet(before)
+    verify_packet(after)
+    require(pending == after, "pending-to-delivery move changed or omitted a child allocation identity")
+    require(pending["palette_id"] == ticket["palette_id"]
+            and pending["palette_bytes"] == ticket["palette_bytes"]
+            and pending["palette_capacity"] == ticket["palette_capacity"]
+            and pending["result_credit_id"] and pending["gpu_credit_id"],
+            "moved packet does not own the exact ticket palette and both admission guards")
+    source_palette = next(p for p in row["palettes"] if p["id"] == ticket["palette_id"])
+    require(source_palette["in_baseline"] and source_palette["baseline_term"] == "gpu_pending",
+            "moved palette is not charged to the actual pending source owner")
+    require(transfer["pending_count_before"] == 1 and transfer["pending_count_after"] == 0
+            and baseline["gpu_pending"] == add(transfer["queue_bytes_before"], pending["bytes"])
+            and transfer["gpu_pending_after"] == transfer["queue_bytes_after"]
+            and transfer["queue_bytes_after"] <= transfer["queue_bytes_before"],
+            "pending source container/child substitution does not compose")
+    replaced = add(before["bytes"], transfer["delivery_range_bytes_before"])
+    require(baseline["packed_delivery"] >= replaced,
+            "previous delivery packet/range is absent from its owner baseline")
+    expected_delivery = add(baseline["packed_delivery"] - replaced, after["bytes"], ranges["bytes"])
+    require(ranges["delivery_baseline_bytes"] == expected_delivery,
+            "delivery packet/range substitution duplicates or omits retained backing")
+    unique_allocations(pending_owners + before_owners +
+                       [(transfer["delivery_owner"], 0), (ranges["id"], ranges["bytes"])])
+    return {"pending_source_before_bytes": baseline["gpu_pending"],
+            "pending_source_after_bytes": transfer["gpu_pending_after"],
+            "moved_packet_bytes": pending["bytes"], "replaced_delivery_packet_bytes": before["bytes"],
+            "replaced_delivery_range_bytes": transfer["delivery_range_bytes_before"],
+            "delivery_before_bytes": baseline["packed_delivery"],
+            "delivery_after_bytes": expected_delivery,
+            "new_range_bytes_counted_once": ranges["bytes"]}
+
+
 def verify_row(row):
     require(isinstance(row, dict) and row.keys() == TOP_FIELDS
             and row["schema"] == "packed-host-phase.v1", "invalid packed host phase schema")
@@ -243,15 +311,16 @@ def verify_row(row):
     allocations.append((ranges["published_id"], old_bytes))
     new_allocation = allocation(ranges["id"], ranges["capacity"], ranges["element_bytes"],
                                 ranges["bytes"], "Finish range")
+    transfer_composition = None
     if operation != "kick" and outcome == "ready":
         require(ranges["id"] and ranges["bytes"] <= RANGE_RETAINED_UPPERS[operation]
                 and ranges["delivery_id"] == ranges["id"]
                 and ranges["delivery_bytes"] == ranges["bytes"]
                 and ranges["delivery_baseline_term"] == "packed_delivery"
                 and ranges["delivery_palette_id"] == ticket["palette_id"]
-                and ranges["delivery_palette_bytes"] == ticket["palette_bytes"]
-                and ranges["delivery_baseline_bytes"] == add(baseline["packed_delivery"], ranges["bytes"]),
+                and ranges["delivery_palette_bytes"] == ticket["palette_bytes"],
                 "range transfer duplicates, loses, or changes retained delivery backing")
+        transfer_composition = verify_range_transfer(row)
         if temporary["measured"]:
             require(temporary["observed_peak"] >= ranges["bytes"],
                     "successful Finish measurement omitted its fresh retained range")
@@ -260,6 +329,7 @@ def verify_row(row):
         require(all(ranges[key] == 0 for key in ("id", "bytes", "capacity", "delivery_id", "delivery_bytes",
                                                "delivery_baseline_bytes", "delivery_palette_id", "delivery_palette_bytes")),
                 "non-ready Finish or Kick retained an unaccounted output range")
+        require(ranges["transfer"] is None, "non-ready operation declared a packet ownership transfer")
     unique_allocations(allocations)
     joined_upper = add(baseline_bytes, worker_bytes, SCRATCH_BYTES, missing_palettes, local["bytes"], upper)
     return {**row, "existing_cache_bytes": baseline_bytes, "idle_worker_backing_bytes": worker_bytes,
@@ -267,6 +337,7 @@ def verify_row(row):
             "unrepresented_local_packet_bytes": local["bytes"],
             "named_pipeline_phase_upper_bytes": named_upper,
             "same_phase_joined_requested_upper_bytes": joined_upper,
+            "range_transfer_composition": transfer_composition,
             "finished_range_additional_retained_charge_bytes": 0}
 
 

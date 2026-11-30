@@ -40,7 +40,7 @@ class PackedHostSourceTermsTest(unittest.TestCase):
 def palette(index, *, candidate=False, seeded=True):
     return {"id": 20000 if candidate else 1000 + 64 * index, "bytes": 2048,
             "capacity": 1024, "element_bytes": 2, "index": index, "generation": 4 if candidate else index + 1,
-            "in_baseline": candidate, "baseline_term": "packed_delivery" if candidate else "outside",
+            "in_baseline": candidate, "baseline_term": "gpu_pending" if candidate else "outside",
             "seed_staging_index": 19 if candidate and seeded else -1 if candidate else index,
             "seed_staging_generation": 7 if candidate and seeded else 0 if candidate else index + 1}
 
@@ -56,8 +56,8 @@ def sample(operation="rle", *, job=101, kick=False):
             "observer_tls_bytes": 16, "recorder_stack_bytes": 65536,
             "operation": operation, "outcome": "allocation_deferred", "scratch_bytes": 72483,
             "leases_before": len(palettes), "leases_after": len(palettes), "palettes": palettes,
-            "baseline": {"published": 4096, "awaiting": 0, "returned": 0, "synchronous_delivery": 0,
-                         "packed_delivery": 3000, "gpu_pending": 1024, "capture_cache": 10000},
+            "baseline": {"published": 7944, "awaiting": 6359, "returned": 0, "synchronous_delivery": 0,
+                         "packed_delivery": 39128, "gpu_pending": 80096, "capture_cache": 38879},
             "worker": {"id": 31, "in_flight": 0, "completed": 0, "slots": 500,
                        "ready": 0, "inactive": 96, "task_bytes": 0, "task_allocator": 24,
                        "job_bytes": 128, "retry_bytes": 128},
@@ -73,7 +73,22 @@ def sample(operation="rle", *, job=101, kick=False):
                       "in_baseline": False, "delivery_id": 0, "delivery_bytes": 0,
                       "delivery_baseline_term": "packed_delivery", "delivery_baseline_bytes": 0,
                       "delivery_palette_id": 0, "delivery_palette_bytes": 0,
-                      "published_id": 900, "published_bytes": 128}}
+                      "published_id": 900, "published_bytes": 512, "transfer": None}}
+
+
+def transfer_receipt():
+    # Actual retained source profile: a pending packet and a pre-existing empty
+    # destination map. Widths/IDs remain separate; no constant48 delta is used.
+    pending = {"bytes": 2272, "cross_entries": 0, "cross_bytes": 176,
+               "palette_id": 20000, "palette_bytes": 2048, "palette_capacity": 1024,
+               "result_credit_id": 60001, "result_credit_bytes": 24,
+               "gpu_credit_id": 60002, "gpu_credit_bytes": 24}
+    empty = {**pending, "bytes": 176, "palette_id": 0, "palette_bytes": 0, "palette_capacity": 0,
+             "result_credit_id": 0, "result_credit_bytes": 0, "gpu_credit_id": 0, "gpu_credit_bytes": 0}
+    return {"delivery_owner": 40000, "pending_count_before": 1, "pending_count_after": 0,
+            "queue_bytes_before": 77824, "queue_bytes_after": 77824, "gpu_pending_after": 77824,
+            "delivery_range_bytes_before": 0, "pending_before": pending,
+            "delivery_before": empty, "delivery_after": copy.deepcopy(pending)}
 
 
 def phases(operation="rle", *, job=101, kick=False, ring_full=False):
@@ -83,15 +98,16 @@ def phases(operation="rle", *, job=101, kick=False, ring_full=False):
     ready["temporary"].update(refusals=0, observed_peak=None if kick else 1920,
                               measured=not kick, max_request=0 if kick else 1152)
     ready["range"].update(id=50000, bytes=1152, capacity=72, delivery_id=50000, delivery_bytes=1152,
-                          delivery_baseline_bytes=4152, delivery_palette_id=20000, delivery_palette_bytes=2048)
+                          delivery_baseline_bytes=42376, delivery_palette_id=20000, delivery_palette_bytes=2048,
+                          transfer=transfer_receipt())
     result = [refused, ready]
     if kick:
         admitted = copy.deepcopy(refused)
         admitted.update(sequence=1, operation="kick", outcome="ready", leases_before=7, leases_after=8)
         admitted["palettes"] = admitted["palettes"][:7]
-        admitted["baseline"]["packed_delivery"] = 512
-        admitted["local_packet"].update(present=True, bytes=80, cross_owner=30000,
-                                        cross_bytes=32, result_credit=30001, gpu_credit=30002, credit_bytes=48)
+        admitted["baseline"]["gpu_pending"] = 77824
+        admitted["local_packet"].update(present=True, bytes=224, cross_owner=30000,
+                                        cross_bytes=176, result_credit=60001, gpu_credit=60002, credit_bytes=48)
         admitted["temporary"].update(upper=272462, measured=True, observed_peak=10000,
                                      refusals=0, max_request=8192)
         refused["sequence"], ready["sequence"] = 2, 3
@@ -128,7 +144,7 @@ class PackedHostCompositionTest(unittest.TestCase):
         self.assertEqual(initial["unrepresented_leased_palette_bytes"], 0)
         kick = verify_samples(phases(kick=True), require_coverage=False)["samples"][0]
         self.assertEqual(kick["unrepresented_leased_palette_bytes"], 7 * 2048)
-        self.assertEqual(kick["unrepresented_local_packet_bytes"], 80)
+        self.assertEqual(kick["unrepresented_local_packet_bytes"], 224)
 
     def test_duplicate_palette_address_or_slot_and_wrong_capacity_are_rejected(self):
         for key, value in (("id", 1000), ("index", 0), ("capacity", 1023)):
@@ -139,7 +155,7 @@ class PackedHostCompositionTest(unittest.TestCase):
 
     def test_credited_palette_requires_its_existing_owner_bytes(self):
         rows = phases()
-        rows[0]["baseline"]["packed_delivery"] = 2047
+        rows[0]["baseline"]["gpu_pending"] = 2047
         with self.assertRaisesRegex(ValueError, "credited palette"):
             verify_samples(rows, require_coverage=False)
 
@@ -169,7 +185,7 @@ class PackedHostCompositionTest(unittest.TestCase):
             verify_samples(rows, require_coverage=False)
 
     def test_local_pass_a_children_cannot_be_omitted_or_counted_in_baseline(self):
-        for changes in ({"bytes": 48}, {"in_baseline": True}, {"gpu_credit": 30001}):
+        for changes in ({"bytes": 48}, {"in_baseline": True}, {"gpu_credit": 60001}):
             rows = phases(kick=True)
             rows[0]["local_packet"].update(changes)
             with self.subTest(changes=changes), self.assertRaises(ValueError):
@@ -181,11 +197,42 @@ class PackedHostCompositionTest(unittest.TestCase):
 
     def test_range_move_does_not_permit_double_charge_or_new_identity(self):
         for changes in ({"in_baseline": True}, {"delivery_bytes": 2304},
-                        {"delivery_baseline_bytes": 5304}, {"delivery_id": 50001},
+                        {"delivery_baseline_bytes": 43528}, {"delivery_id": 50001},
                         {"id": 900, "delivery_id": 900}):
             rows = phases()
             rows[-1]["range"].update(changes)
             with self.subTest(changes=changes), self.assertRaises(ValueError):
+                verify_samples(rows, require_coverage=False)
+
+    def test_actual_pending_packet_transfer_reconstructs_both_owner_terms(self):
+        rows = phases()
+        proof = verify_samples(rows, require_coverage=False)["samples"][-1]["range_transfer_composition"]
+        self.assertEqual(proof["pending_source_before_bytes"], 80096)
+        self.assertEqual(proof["pending_source_after_bytes"], 77824)
+        self.assertEqual(proof["moved_packet_bytes"], 2272)
+        self.assertEqual(proof["replaced_delivery_packet_bytes"], 176)
+        self.assertEqual(proof["delivery_after_bytes"], 42376)
+        self.assertEqual(proof["new_range_bytes_counted_once"], 1152)
+        # Erasing the sole source packet can retire deque backing; its actual
+        # post-erase container contribution is checked rather than held equal.
+        rows[-1]["range"]["transfer"].update(queue_bytes_after=77000, gpu_pending_after=77000)
+        self.assertEqual(verify_samples(rows, require_coverage=False)["samples"][-1]
+                         ["range_transfer_composition"]["pending_source_after_bytes"], 77000)
+
+    def test_transfer_child_identity_omissions_duplicates_and_container_mismatch_reject(self):
+        mutations = [
+            ("pending_before", "cross_bytes", 0), ("delivery_after", "cross_bytes", 352),
+            ("pending_before", "palette_bytes", 0), ("delivery_after", "palette_id", 20001),
+            ("pending_before", "result_credit_bytes", 0), ("delivery_after", "gpu_credit_bytes", 48),
+            ("delivery_after", "result_credit_id", 60003), ("delivery_before", "bytes", 0),
+            (None, "queue_bytes_before", 77825), (None, "gpu_pending_after", 77823),
+            (None, "pending_count_after", 1), (None, "delivery_range_bytes_before", 1152),
+        ]
+        for packet, key, value in mutations:
+            rows = phases()
+            transfer = rows[-1]["range"]["transfer"]
+            (transfer[packet] if packet else transfer)[key] = value
+            with self.subTest(packet=packet, key=key), self.assertRaises(ValueError):
                 verify_samples(rows, require_coverage=False)
 
     def test_only_idle_worker_profile_is_accepted_but_retained_bytes_are_counted(self):
