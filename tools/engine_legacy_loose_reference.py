@@ -13,8 +13,9 @@ from pathlib import Path
 import zlib
 
 from engine_legacy_fp_reference import (
-    ASSET_FILES, clamp, decode_png_rgba, finite, int_in, projected_triangles,
-    read_legacy_geometry, require, select_probe_pixels, sha256,
+    ASSET_FILES, PROBE_SEPARATION_PX, clamp, decode_png_rgba, finite, int_in,
+    projected_triangles, read_legacy_geometry, require,
+    select_probe_pixels as select_fp_probe_pixels, sha256,
 )
 
 
@@ -25,6 +26,69 @@ ORIGINAL_ASSET_SHA256 = {
     "model.bin": "9720a6eb3d6345d148560a587b1d6a2a6783eef0e363dae8e4a5db1b66a1ef15",
 }
 ORIGINAL_MESH_HASHES = [4618448647543012608, 16234585054856158208, 7878815335846496960]
+
+
+def strict_interior_pixel_centers(triangles, width, height):
+    """The existing source-only nearest-triangle/.12-margin/step2 eligibility."""
+    vertices = [point for triangle in triangles for point in triangle[:3]]
+    x_min = max(0, math.floor(min(point[0] for point in vertices)))
+    y_min = max(0, math.floor(min(point[1] for point in vertices)))
+    x_max = min(width, math.ceil(max(point[0] for point in vertices)))
+    y_max = min(height, math.ceil(max(point[1] for point in vertices)))
+    eligible = []
+    for y in range(y_min, y_max, 2):
+        for x in range(x_min, x_max, 2):
+            nearest_depth, nearest_margin = math.inf, 0.0
+            for a, b, c, area in triangles:
+                dx, dy = x + 0.5 - a[0], y + 0.5 - a[1]
+                v = (dx * (c[1] - a[1]) - dy * (c[0] - a[0])) / area
+                w = ((b[0] - a[0]) * dy - (b[1] - a[1]) * dx) / area
+                u = 1.0 - v - w
+                margin = min(u, v, w)
+                depth = u * a[2] + v * b[2] + w * c[2]
+                if margin >= 0.0 and depth < nearest_depth:
+                    nearest_depth, nearest_margin = depth, margin
+            if nearest_margin >= 0.12:
+                eligible.append((x, y))
+    return eligible
+
+
+def select_probe_pixels(triangles, width, height):
+    """Keep the FP selector first, then find a valid loose-only geometric triple.
+
+    A failed max-margin seed is not proof that no three spread points exist.
+    The fallback's bitset graph returns the first row-major triangle whose
+    three edges are at least24px. It sees only eligible source pixel centers.
+    After the greedy failure all centers lie within24px of one of at most
+    two seeds. On the unchanged step2 grid, their union contains no more than
+    2*25*25 centers, bounding the pair graph and its intersection search.
+    """
+    message = "legacy item has fewer than three spread interior probes"
+    try:
+        return select_fp_probe_pixels(triangles, width, height)
+    except ValueError as error:
+        if str(error) != message:
+            raise
+    eligible = strict_interior_pixel_centers(triangles, width, height)
+    threshold = PROBE_SEPARATION_PX ** 2
+    neighbors = [0] * len(eligible)
+    for first, (x, y) in enumerate(eligible):
+        for second in range(first + 1, len(eligible)):
+            other_x, other_y = eligible[second]
+            if (x - other_x) ** 2 + (y - other_y) ** 2 >= threshold:
+                neighbors[first] |= 1 << second
+                neighbors[second] |= 1 << first
+    for first in range(len(eligible)):
+        remaining = neighbors[first] & ~((1 << (first + 1)) - 1)
+        while remaining:
+            second_bit = remaining & -remaining
+            second = second_bit.bit_length() - 1
+            remaining ^= second_bit
+            thirds = remaining & neighbors[second]
+            if thirds:
+                third = (thirds & -thirds).bit_length() - 1
+                return [eligible[first], eligible[second], eligible[third]]
+    raise ValueError(message)
 
 
 def sky_light_scale(environment):
