@@ -2147,3 +2147,12 @@ Next is S5_04_LEGACY_NATURAL_WORN_FIELD_SLICE_2026_11_30.json: genuine archived 
 Accepted only the scoped ordinary legacy armor slice in `S5_04_LEGACY_NATURAL_WORN_FIELD_ACCEPTANCE_2026_11_30.json`: two default hat/head attachments, four unique source primitives, eight actual indexed draws, three exact bilinear RGBA probes, current carrier field and D24/body foreground; ten copied negative controls with exact restored reference. One native scene only. The first disabled-fog expectation FAIL remains immutable; the source-default correction rechecked the same capture without changing renderer/assets/probes/tolerances. Current Release provenance and both original worlds/config/37 previous artifacts verified.
 
 S4.02 E11/C06/E12 remains OPEN at W81; no new filesystem-object enumeration or presumed lock problem. The next independent consumer is `S5_04_FULL_TRANSPARENT_FIELD_SLICE_2026_11_30.json`: one existing transparent_layers scene/CPU pose with a source-preregistered Full physical-field/binding/order/alpha-to-RGB witness. Historical Flat210RGB does not close Full. All original S0-S6 requirements remain;30/42 packages, final reconciliation OPEN.
+
+
+## Full CPU transparency and synchronous queue checkpoint, 2026-11-30
+
+`S4_04_SYNC_CPU_MESH_ADMISSION_2026_11_30.json` records actual RED→GREEN bounded synchronous service, four retained-delivery modes and five related Release regressions. The same old visit/vector cap, durable per-coordinate deferral and global/policy/callback stops remain. R1 watchdog220/UNTESTED is retained; native R2 reaches the complete required first-paint gate and exits normally.
+
+`S5_04_FULL_TRANSPARENT_FIELD_ACCEPTANCE_2026_11_30.json` accepts only the existing Full CPU transparent ray: three current-field/material/depth/RGB joins,21 actual indexed draws and four copied negative controls with exact reference restoration. First R2 state-expectation FAIL retained; the source-only verifier correction used the same capture, no RGB/D24 tolerance or scene change.
+
+S4.02 E11/C06/E12 remains OPEN at W81. All original S0-S6 scope, historical9pending and2k actual-profile distinction remain;30/42 and final reconciliation OPEN. Next finite consumer is `S5_04_FP_ARM_MATERIAL_FIELD_SLICE_2026_11_30.json`, source policy/feasibility before one existing fixed FP-arm material run. Full matrix refresh waits for final frozen source.
