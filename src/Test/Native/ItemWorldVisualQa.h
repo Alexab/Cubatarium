@@ -29,6 +29,7 @@
 #include <filesystem>
 #include <fstream>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -143,16 +144,30 @@ public:
                                : actor->GetBodyOrigin();
     if (PinActor)
       actor->SetBodyOrigin(feet);
+    std::optional<glm::vec3> aim;
     if (Subject == "creature" && Stage == 0)
+    {
       if (auto *target = world.GetCreature(CargoCreature))
       {
         if (PinActor)
           target->SetBodyOrigin(feet + glm::vec3(0, 0, 1.7f));
-        const auto d = target->GetCollisionVolume().center -
-                       (feet + actor->GetEyeOffset());
-        Yaw = glm::degrees(std::atan2(d.z, d.x));
-        Pitch = glm::degrees(std::atan2(d.y, glm::length(glm::vec2(d.x, d.z))));
+        aim = target->GetCollisionVolume().center;
       }
+    }
+    else if (ObserveLegacyLoose && Subject == "item" && Stage == 0 && BodyId > 0)
+    {
+      const auto bodies = UWorldItemSystem::Instance().GetItems();
+      const auto body = std::find_if(bodies.begin(), bodies.end(),
+                                     [&](const auto &item) { return item.id == BodyId; });
+      if (body != bodies.end())
+        aim = body->position;
+    }
+    if (aim)
+    {
+      const auto d = *aim - (feet + actor->GetEyeOffset());
+      Yaw = glm::degrees(std::atan2(d.z, d.x));
+      Pitch = glm::degrees(std::atan2(d.y, glm::length(glm::vec2(d.x, d.z))));
+    }
     actor->SetOrientation(ModelYawFromCameraYaw(Yaw), Pitch);
     if (PinActor)
       camera->SetPosition(feet + actor->GetEyeOffset());
