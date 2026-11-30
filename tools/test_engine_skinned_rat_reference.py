@@ -138,6 +138,18 @@ class SkinnedRatReferenceTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "source rat camera view"):
             rat.reconstruct_pose(source, pose, camera | {"position": (1, eye[1], 0)})
 
+        # This actor yaw is representable as float32, but the sum with the
+        # authored 180 degrees crosses into a coarser float32 spacing.
+        actor_yaw = 20. + 2**-18
+        self.assertEqual(rat.source_body_yaw(source, actor_yaw), 200.)
+        self.assertGreater(abs(actor_yaw + 180. - 200.), 2e-6)
+        rounded_body = rat.body_matrix(source, feet, 20., 0.)
+        self.assertEqual(rat.body_matrix(source, feet, actor_yaw, 0.), rounded_body)
+        corrected = pose | {"actor_yaw": actor_yaw, "body_yaw": 200., "body_world": rounded_body}
+        self.assertEqual(rat.reconstruct_pose(source, corrected, camera)[2:], (rat.product(vp, rounded_body), 0.))
+        with self.assertRaisesRegex(ValueError, "source rat body_yaw"):
+            rat.reconstruct_pose(source, corrected | {"body_yaw": actor_yaw + 180.}, camera)
+
     def test_same_draw_depth_requires_before_zero_after_one_and_exact_transfer(self):
         width, height = rat.EXTENT
         ids = {key: i for i, key in enumerate(rat.JOIN, 1)}

@@ -309,11 +309,22 @@ def camera_matrices(eye, facing, up, fov, near, far, extent=EXTENT):
     return view, projection
 
 
+def float32(value):
+    return struct.unpack("<f", struct.pack("<f", value))[0]
+
+
+def source_body_yaw(source, actor_yaw):
+    # ComputeBodyYawDeg adds two C++ floats and stores the result as a float
+    # before BuildCreatureRootMatrix converts it to radians.
+    offset = source.definition["visual"]["gltf"]["model_yaw_offset_deg"]
+    return float32(float32(actor_yaw) + float32(offset))
+
+
 def body_matrix(source, feet, yaw, lift):
     visual = source.definition["visual"]["gltf"]
     size = visual["model_scale"]
     offset = visual.get("model_offset_y", 0.) - source.bind_min_y * size + lift
-    return product(translate(feet[0], feet[1] + offset, feet[2]), rotate("y", yaw + visual["model_yaw_offset_deg"]),
+    return product(translate(feet[0], feet[1] + offset, feet[2]), rotate("y", source_body_yaw(source, yaw)),
                    scale(size, size, size))
 
 
@@ -366,7 +377,7 @@ def reconstruct_pose(source, pose, camera):
     lift = transition_lift(source, points, supported=supported, fading=bool(fade_clip), previous=previous, dt=dt)
     visual = source.definition["visual"]["gltf"]
     body = body_matrix(source, feet, yaw, lift)
-    for key, value in {"def_yaw_offset": visual["model_yaw_offset_deg"], "body_yaw": yaw + visual["model_yaw_offset_deg"],
+    for key, value in {"def_yaw_offset": visual["model_yaw_offset_deg"], "body_yaw": source_body_yaw(source, yaw),
                        "model_scale": visual["model_scale"], "def_offset_y": visual.get("model_offset_y", 0.),
                        "bind_min_y": source.bind_min_y, "transition_lift": lift,
                        "effective_feet_offset_y": body[13] - feet[1]}.items():
@@ -435,10 +446,7 @@ def source_only(source, fixture_sha=None):
     human_def = (ROOT / "models/creatures/human/creature.json").read_bytes()
     eye_height = json.loads(human_def)["eye_height"]
 
-    def f32(v):
-        return struct.unpack("<f", struct.pack("<f", v))[0]
-
-    feet = (eye[0], f32(eye[1] - f32(eye_height)), eye[2])
+    feet = (eye[0], float32(eye[1] - float32(eye_height)), eye[2])
     base = tuple(math.floor(v + .5) - (i == 1) for i, v in enumerate(feet))
     rat_feet = (base[0], base[1] + .501, base[2] + 1.7)
     center = (rat_feet[0], rat_feet[1] + source.definition["bounds"]["rest"][1] * .5, rat_feet[2])
