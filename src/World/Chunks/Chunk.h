@@ -4,6 +4,7 @@
 #include "World/Lighting/SectionLightField.h"
 #include "Core/Memory/ScopedSharedAllocation.h"
 #include "World/Math/BlockTypes.h"
+#include "World/Chunks/FluidMediumChangeGrid.h"
 #include "World/Math/FluidCellState.h"
 #include <array>
 #include <atomic>
@@ -173,7 +174,7 @@ private:
   /// clock. Assignment preserves the destination binding and invalidates it.
   struct InputRevisionBinding
   {
-    std::shared_ptr<uint64_t> clock;
+    std::shared_ptr<ChunkInputRevisionClock> clock;
     std::shared_ptr<uint64_t> geometry_clock;
     InputRevisionBinding() = default;
     InputRevisionBinding(const InputRevisionBinding &) {}
@@ -185,7 +186,7 @@ private:
     void NoteMutation() const
     {
       if (clock)
-        ++*clock;
+        ++clock->Value;
     }
     void NoteGeometryMutation() const
     {

@@ -1163,7 +1163,7 @@ void UWorld::TickSurvivalSystems(float dt)
           .count();
 }
 
-void UWorld::TickWorldStreamingPhase()
+void UWorld::TickWorldStreamingPhase(WorldEarlyFluidMedium fluidMedium)
 {
   if (!BlockWorldReady)
   {
@@ -1536,12 +1536,16 @@ void UWorld::TickWorldStreamingPhase()
   // N03: BeginFrame before streaming so stream/async share the same deadline.
   cutum::UFrameDeadline::Get().BeginFrame(static_cast<double>(phase_budget));
   auto &meshCache = GetMeshService().GetCache();
-  if (BlockRegistry && meshCache.PendingCpuFluidSurfaceGround())
+  if (BlockRegistry && (fluidMedium.Owner || meshCache.PendingCpuFluidSurfaceGround()))
   {
     if (const auto camera = GetCurrentUserCamera())
     {
+      const auto eye = camera->GetRenderPosition();
       meshCache.ResumePendingCpuFluidSurfaceScan(
-          BlockWorld, *BlockRegistry, camera->GetRenderPosition(), StreamingFrameEpoch);
+          BlockWorld, *BlockRegistry, eye, StreamingFrameEpoch);
+      if (fluidMedium.Owner && fluidMedium.Advance)
+        fluidMedium.Advance(fluidMedium.Owner, *this, BlockWorld, *BlockRegistry,
+                            meshCache, WorldPosToBlock(eye), StreamingFrameEpoch);
     }
   }
   const glm::ivec3 hole_focus =

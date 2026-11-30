@@ -44,7 +44,8 @@ std::array<size_t,4> UBlockWorld::GetPipelineScratchStorageLayout() noexcept
     EmptyPipelineTableRequest<decltype(UChunkManager::ResidentColumnChunkCounts)>()+
     EmptyPipelineTableRequest<decltype(UChunkManager::ResidentColumnTerrainCounts)>()+sizeof(std::_Container_proxy);
   out[1]=EmptyPipelineTableRequest<decltype(LightInputValidationMemo::entries)>();
-  out[2]=2*sizeof(std::_Ref_count_obj2<uint64_t>)+sizeof(std::_Ref_count_obj2<const int>);
+  out[2]=sizeof(std::_Ref_count_obj2<ChunkInputRevisionClock>)+
+    sizeof(std::_Ref_count_obj2<uint64_t>)+sizeof(std::_Ref_count_obj2<const int>);
   out[3]=sizeof(std::_Ref_count_obj2<UConcurrentAllocationCountingResource>);
 #endif
   return out;
@@ -60,12 +61,13 @@ PipelineScratchStorage UBlockWorld::InspectPipelineScratchStorage(bool default_f
     Chunks.Chunks.empty() && Chunks.LightFields.empty() && Chunks.LoadedAirSlices.empty() && Chunks.DecodedTerrainSlices.empty() &&
     Chunks.UnresolvedTerrainColumnReads.empty() && Chunks.AbsentLightFieldScan.empty() &&
     Chunks.ResidentColumnChunkCounts.empty() && Chunks.ResidentColumnTerrainCounts.empty() && Chunks.FreeList.empty() &&
-    !Chunks.BeforeChunkAllocation && Chunks.InputRevision && Chunks.GeometryInputRevision && LightCalculationOwner;
+    !Chunks.BeforeChunkAllocation && Chunks.InputRevision && !Chunks.InputRevision->HasMediumOwner() &&
+    Chunks.GeometryInputRevision && LightCalculationOwner;
   out.metadata=Chunks.GetMetadataAllocationSnapshot().live_bytes;
   out.memo=sizeof(std::_List_node<typename decltype(LightInputMemo.entries)::value_type,void*>)+
     LightInputMemo.entries.bucket_count()*2*sizeof(typename decltype(LightInputMemo.entries)::iterator);
   const std::array<std::weak_ptr<const void>,3> clocks={Chunks.InputRevision,Chunks.GeometryInputRevision,LightCalculationOwner};
-  const std::array<size_t,3> widths={sizeof(std::_Ref_count_obj2<uint64_t>),sizeof(std::_Ref_count_obj2<uint64_t>),sizeof(std::_Ref_count_obj2<const int>)};
+  const std::array<size_t,3> widths={sizeof(std::_Ref_count_obj2<ChunkInputRevisionClock>),sizeof(std::_Ref_count_obj2<uint64_t>),sizeof(std::_Ref_count_obj2<const int>)};
   for(size_t i=0;i<clocks.size();++i){bool seen=false;
     for(size_t j=0;j<i;++j)if(!clocks[i].owner_before(clocks[j]) && !clocks[j].owner_before(clocks[i]))seen=true;
     if(!seen)out.controls+=widths[i];

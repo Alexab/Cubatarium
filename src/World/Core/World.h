@@ -80,6 +80,17 @@ struct RuntimeOverlayFlushResult;
 class UCore;
 class UApplication;
 class UDesktopPlatformWindow;
+class UChunkMeshCache;
+class UWorld;
+// The driver holds both owners, and this invocation never survives Tick.
+struct WorldEarlyFluidMedium
+{
+  using Function = void (*)(void *, const UWorld &, const UBlockWorld &,
+                            const UBlockRegistry &, UChunkMeshCache &,
+                            glm::ivec3, uint64_t);
+  void *Owner{};
+  Function Advance{};
+};
 class UChunkRenderDemandStore;
 
 /// Draw readiness SoT (TD-ARCH-028). Telemetry unfinished/holes derive from
@@ -919,7 +930,7 @@ public:
   void DoMovement();
   void RunLegacyPhysicsFrame();
   /// Era14: streaming/mesh phase outside locomotion (TD-ARCH-040).
-  void TickWorldStreamingPhase();
+  void TickWorldStreamingPhase(WorldEarlyFluidMedium fluidMedium = {});
 
   // RunLegacyPhysicsFrame stages (audit phase 6): streaming collision
   // readiness, controlled-body camera sync, NPC intents, controlled

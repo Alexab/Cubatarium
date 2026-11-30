@@ -55,12 +55,16 @@ public:
 
   explicit FluidSurfaceCpuBudget(double allowanceMs = kSyncBudgetMs);
   bool TryStartColumn();
+  bool TryStartMediumReads(int reads);
   int ColumnsStarted() const { return ColumnsStarted_; }
 
 private:
   std::chrono::steady_clock::time_point Start_;
   double EstimateRemainingMs_;
   int ColumnsStarted_{0};
+  int MediumReadsStarted_{0};
+  bool TryDebit(double estimatedMs);
+  bool SharedEstimateFits(int reads) const;
 };
 
 /// One resumable tile. Only a fully scanned and revalidated tile is returned.

@@ -1,4 +1,5 @@
 #include "Render/Mesh/GpuFluidColumnScan.h"
+#include "Render/Engine/FluidMediumVolume.h"
 #include "World/Mesh/WorldMeshService.h"
 #include "Test/SelectedLightPublicationFixture.h"
 #include "Test/LightSampleAdmissionFixture.h"
@@ -4135,6 +4136,233 @@ static void TestEarlyCpuFluidSurfaceBudget(
             << " cache_align=" << alignof(UChunkMeshCache)
             << " world_mesh_service_bytes=" << sizeof(UWorldMeshService)
             << " world_mesh_service_align=" << alignof(UWorldMeshService) << '\n';
+}
+
+static void TestFluidMediumVolume(cutum::UBlockRegistry &registry,
+                                  const cutum::UBlockDefinitionStorage &definitions)
+{
+  using namespace cutum;
+  struct DeadlineRestore
+  {
+    UFrameDeadline Saved = UFrameDeadline::Get();
+    ~DeadlineRestore() { UFrameDeadline::Get() = Saved; }
+  } restore;
+  UFrameDeadline::Get().BeginFrame(0);
+  UBlockWorld world;
+  world.SetVerticalProfile(WorldVerticalProfile(-64, -6));
+  world.SetFluidDefinitions(&definitions);
+  auto &manager = world.GetChunkManager();
+  const glm::ivec3 eye(14, -41, 51);
+  const glm::ivec3 a(15, -41, 51), b(16, -41, 51), roofFluid(14, -6, 51);
+  const glm::ivec3 aKey(0, -3, 3), bKey(1, -3, 3), airKey(-1, -3, 3), roofKey(0,-1,3);
+  const glm::ivec3 unknownKey(2, -3, 3);
+  const std::array keys{aKey, bKey, airKey, roofKey};
+  int floorCalls = 0;
+  world.SetKnownAirColumnFloorQuery([&](glm::ivec3) -> std::optional<int>
+  {
+    ++floorCalls;
+    return -100; // the renderer must not call or assume this expensive upstream proof
+  });
+  const auto air = [&]
+  {
+    UChunk detached(airKey);
+    UBinaryChunkSerializer serializer;
+    const auto blob = serializer.Serialize(airKey, detached, registry);
+    return serializer.Deserialize(blob.bytes, airKey, registry).GetDecodedAirSlice(airKey);
+  }();
+  Expect(air && manager.InstallLoadedAirSlice(*air, {{airKey.x,0,airKey.z},1},1,false),
+         "fixture loads real committed decoded AIR with the normal token");
+  world.SetBlock(a, kWater);
+  world.SetBlock(b, kWater);
+  world.SetBlock(roofFluid, kWater);
+  auto *roofChunk = manager.GetChunk(roofKey);
+  Expect(roofChunk != nullptr, "legal top source is resident");
+  roofChunk->SetBlockLocal({14,11,3}, kWater); // stored outside the legal MaxY
+  world.SetBlock({15,-33,51}, kWater);
+  world.SetBlock({15,-32,51}, kWater);
+  const auto catalog = registry.GetDefinitionsCatalogSnapshot();
+  Expect(catalog && MediumCell(*catalog,kWater,0x10,kTallGrass,0x01,true)==kMediumUnknown,
+         "malformed upper waterlogged source cannot establish covered or exposed water");
+
+  FluidMediumVolume volume;
+  const auto refresh = [&](uint64_t epoch)
+  {
+    Expect(volume.RefreshDomain(world, registry, epoch, eye, 2, 1024),
+           "ordinary medium domain uses entire configured world profile");
+  };
+  refresh(1);
+  const auto domain = volume.GetDomain();
+  Expect(domain.Extent == glm::ivec3(5,4,5), "ordinary full render reach");
+  using Cells = FluidMediumVolume::CellArray;
+  std::array<std::optional<Cells>,4> saved;
+  const auto index = [&](glm::ivec3 page) { return domain.Index(page - domain.Origin); };
+  const auto clear = [&]
+  {
+    while (volume.HasPendingClears())
+      volume.AcceptClear(); // models only the acknowledged GPU-zero leg
+  };
+  const auto publish = [&]
+  {
+    if (!volume.CanUpload(world))
+      return false;
+    const auto page = volume.UploadPage() + domain.Origin;
+    for (size_t n = 0; n < keys.size(); ++n)
+      if (page == keys[n])
+        saved[n] = volume.GetCells();
+    Expect(volume.Publish(world), "accepted page keeps exact current source");
+    return true;
+  };
+  const auto fill = [&]
+  {
+    for (int tick = 0; tick < domain.Count * 2; ++tick)
+    {
+      if (std::all_of(keys.begin(),keys.end(),
+                      [&](glm::ivec3 page){return volume.Ready(index(page));}))
+        return;
+      FluidSurfaceCpuBudget budget;
+      volume.Advance(world, budget);
+      publish();
+    }
+  };
+  FluidSurfaceCpuBudget tooLittle(3);
+  volume.Advance(world, tooLittle);
+  Expect(!volume.CanUpload(world), "the atomic actual source unit refuses inadequate allowance");
+  UFrameDeadline::Get().BeginFrame(3);
+  FluidSurfaceCpuBudget fullLocalShortShared;
+  volume.Advance(world, fullLocalShortShared);
+  Expect(!volume.CanUpload(world), "short live shared deadline refuses the entire source unit");
+  UFrameDeadline::Get().BeginFrame(0);
+  const auto initialTag = volume.CurrentTag();
+  fill();
+  Expect(volume.Ready(index(aKey)) && volume.Ready(index(bKey)) &&
+             volume.Ready(index(airKey)) && volume.Ready(index(roofKey)) &&
+             !volume.Ready(index(unknownKey)) && floorCalls == 0,
+         "explicit decoded AIR and resident pages publish while unknown and expensive inference do not");
+  const auto ray = [&](const glm::dvec3 &end)
+  {
+    const glm::dvec3 origin = glm::dvec3(domain.Origin * CHUNK_SIZE);
+    return TraceFluidMediumSegment(glm::dvec3(eye) - origin, end - origin,
+        domain.Extent * CHUNK_SIZE, [&](glm::ivec3 cell)
+        {
+          const glm::ivec3 page = cell / CHUNK_SIZE + domain.Origin;
+          if (!volume.Ready(index(page)))
+            return kMediumUnknown;
+          for (size_t n = 0; n < keys.size(); ++n)
+            if (page == keys[n] && saved[n])
+              return (*saved[n])[FluidMediumCellIndex(cell % CHUNK_SIZE)];
+          return kMediumUnknown;
+        });
+  };
+  const auto original = ray({17.,-41.,51.});
+  Expect(original.Complete && std::abs(original.Wet-2.) < 1e-12 &&
+             std::abs(original.Dry-1.) < 1e-12 && std::abs(original.Full-3.) < 1e-12,
+         "two real sections contribute wet dry full");
+  Expect(!ray({34.,-41.,51.}).Complete && !ray({80.,-41.,51.}).Complete,
+         "extended rays refuse unresolved sections and rays outside render reach");
+  const auto topCell = FluidMediumCellIndex({15,15,3});
+  const auto roof = FluidMediumCellIndex({14,10,3});
+  Expect(saved[0] && saved[3] && ((*saved[0])[topCell]&255u)==128u &&
+             ((*saved[3])[roof]&255u)==112u,
+         "actual upper page covers interior top but legal MaxY sees exterior AIR");
+
+  auto *lower = manager.GetChunk(aKey);
+  const auto oldBlockRevision = lower->GetBlockIdRevision();
+  world.SetFluidState(a,FluidCellState::Flowing(7).WithKind(FluidKind::Water));
+  Expect(lower->GetBlockIdRevision()==oldBlockRevision && !volume.Ready(index(aKey)) &&
+             volume.Ready(index(bKey)) && volume.CurrentTag()==initialTag && volume.HasPendingClears(),
+         "exact packed-fluid mutation demotes only its affected pages");
+  clear();
+  fill();
+  const auto edited = ray({17.,-41.,51.});
+  Expect(edited.Complete && std::abs(edited.Wet-1.) < 1e-12 &&
+             std::abs(edited.Dry-2.) < 1e-12,
+         "unchanged block ID can change true optical fill");
+  const auto lowerRevision = lower->GetContentRevision();
+  world.SetBlock({15,-32,51},BLOCK_AIR);
+  Expect(lower->GetContentRevision()==lowerRevision && !volume.Ready(index(aKey)) &&
+             volume.Ready(index(bKey)), "actual +Y edit demotes its dependent lower page only");
+  clear();
+  fill();
+  Expect(((*saved[0])[topCell]&255u)==112u, "actual removed top exposes source fluid fill");
+
+  world.GetChunkManager().RemoveChunk(airKey);
+  Expect(!volume.Ready(index(airKey)) && volume.Ready(index(bKey)),
+         "committed AIR retirement does not retain a stale dry tag");
+  clear();
+  Expect(!volume.Ready(index(airKey)), "physical zero acknowledgement does not mint AIR");
+
+  // Give the ordinary source cursor an active changing page on every phase.
+  // The actual fluid simulation runs before this admission in DoMovement.
+  int hotPublications=0;
+  for (int tick=0; tick<domain.Count*3; ++tick)
+  {
+    world.SetFluidState(a,FluidCellState::Flowing(static_cast<uint8_t>(tick%7+1)).WithKind(FluidKind::Water));
+    manager.GetChunk(bKey)->SetLightLocal({0,0,0},tick%16,0);
+    world.SetBlock({160,-41,51}, tick%2 ? kStone : BLOCK_AIR);
+    clear();
+    FluidSurfaceCpuBudget budget;
+    volume.Advance(world,budget);
+    if (volume.CanUpload(world) && volume.UploadPage()+domain.Origin==aKey)
+      ++hotPublications;
+    publish();
+    Expect(volume.Ready(index(bKey)) && volume.CurrentTag()==initialTag,
+           "ongoing hot and unrelated light revisions preserve unchanged peer readiness");
+  }
+  Expect(hotPublications>1 && floorCalls==0,
+         "normal fair cursor publishes coherent repeated hot generations without floor/disk queries");
+
+  // A refused tag from the current real bank is unavailable until zero transfer
+  // is acknowledged. Subsequent mutation cannot revive its candidate authority.
+  refresh(2);
+  FluidSurfaceCpuBudget budget;
+  volume.Advance(world,budget);
+  Expect(volume.CanUpload(world), "fresh world epoch captures a real source candidate");
+  const int current = domain.Index(volume.UploadPage());
+  volume.RefuseUncertainPublication();
+  Expect(!volume.Ready(current) && volume.HasPendingClears(),
+         "successful tag attempt with refused restore requires a physical clear");
+  clear();
+  Expect(!volume.Ready(current), "old tag never returns on retirement acknowledgement");
+
+  UBlockWorld other;
+  other.SetVerticalProfile(world.GetVerticalProfile());
+  other.SetFluidDefinitions(&definitions);
+  other.SetBlock(a,kWater);
+  Expect(volume.QualificationStillCurrent(world,registry,2) &&
+             !volume.QualificationStillCurrent(other,registry,2),
+         "independent live world cannot bind this domain");
+  FluidMediumVolume secondView;
+  Expect(!secondView.RefreshDomain(world,registry,2,eye,2,1024),
+         "a second view cannot replace the live change owner");
+  world.GetChunkManager().Clear();
+  Expect(!volume.QualificationStillCurrent(world,registry,2),
+         "real same-address world clear disarms all shader authority");
+  volume.ResetOrdered();
+  Expect(!volume.CurrentTag() &&
+             secondView.RefreshDomain(world,registry,2,eye,2,1024),
+         "ordered retirement permits fresh source attachment, without a dangling mutation target");
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  UBlockWorld dormant;
+  const auto defaultClocks = UBlockWorld::GetPipelineScratchStorageLayout()[2];
+  const auto beforeCensus = dormant.InspectPipelineScratchStorage(true);
+  Expect(beforeCensus.supported && beforeCensus.controls == defaultClocks &&
+             defaultClocks == sizeof(std::_Ref_count_obj2<ChunkInputRevisionClock>) +
+               sizeof(std::_Ref_count_obj2<uint64_t>) + sizeof(std::_Ref_count_obj2<const int>),
+         "default owner census charges the widened real input clock");
+  FluidMediumVolume dormantView;
+  Expect(dormantView.RefreshDomain(dormant, registry, 3, eye, 2, 1024),
+         "default source qualifies a real transient medium change owner");
+  dormantView.ResetOrdered();
+  Expect(!dormant.InspectPipelineScratchStorage(true).supported,
+         "expired weak grid owner still retains a coallocation outside default profile");
+  std::cout << "fluid_medium_volume: default_clocks=" << defaultClocks << '\n';
+#endif
+  std::cout << "fluid_medium_volume: PASS pages=" << domain.Count
+            << " hot_publications=" << hotPublications
+            << " volume_inline=" << sizeof(FluidMediumVolume)
+            << " page_metadata=" << FluidMediumVolume::PageMetadataBytes()
+            << " change_grid=" << sizeof(FluidMediumChangeGrid)
+            << " clock=" << sizeof(ChunkInputRevisionClock) << '\n';
 }
 
 static void TestFluidMapMutationDelivery(
@@ -15395,6 +15623,11 @@ int main(int argc, char **argv)
       MakeDefinitions();
   cutum::UBlockRegistry registry(nullptr, definitions);
 
+  if (argc == 2 && std::string_view(argv[1]) == "--fluid-medium-volume")
+  {
+    TestFluidMediumVolume(registry, *definitions);
+    return 0;
+  }
   if (argc == 2 && std::string_view(argv[1]) == "--early-cpu-fluid-surface-budget")
   {
     TestEarlyCpuFluidSurfaceBudget(registry, *definitions);

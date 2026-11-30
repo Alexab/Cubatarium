@@ -1,4 +1,5 @@
 #include "Render/Engine/ShaderManager.h"
+#include "Render/Pipeline/RenderTextureUnits.h"
 #include "App/Platform/IUPlatformPaths.h"
 #include "App/Platform/Log.h"
 #include "Render/GlIncludes.h"
@@ -38,6 +39,10 @@ bool InitializeFileUniformDefaults(GLuint program, const std::string &path)
     // surface sampling is disabled (Flat and the Cross vertex-light path).
     glUniform1i(glGetUniformLocation(program, "uSectionLightAtlas"), 7);
     glUniform1i(glGetUniformLocation(program, "uSectionLightBindings"), 8);
+    glUniform1i(glGetUniformLocation(program, "uFluidMediumPages"),
+                RenderTextureUnitIndex(RenderTextureUnit::FluidMedium));
+    glUniform1i(glGetUniformLocation(program, "uFluidMediumPageTags"),
+                RenderTextureUnitIndex(RenderTextureUnit::FluidMediumTags));
   }
   else
   {

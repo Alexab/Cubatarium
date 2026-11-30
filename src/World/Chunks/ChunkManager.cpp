@@ -137,6 +137,7 @@ void UChunkManager::Clear()
       TraceChunkResidency("air_clear", entry.first, entry.first,
                           field->GetIncarnation(), this);
   NoteInputMutation();
+  InputRevision->ContentCleared();
   Chunks.clear();
   LightFields.clear();
   LoadedAirSlices.clear();
@@ -227,6 +228,8 @@ bool UChunkManager::InstallLoadedAirSlice(const LoadedAirSlice &slice,
   auto metadata = slice;
   metadata.LegacyLight.reset(); // canonical bytes now belong to LightFields
   LoadedAirSlices.emplace(coord, std::move(metadata));
+  if (InputRevision)
+    InputRevision->ContentChanged(coord);
   if (slice.ExplicitDecode)
     DecodedTerrainSlices[coord] = {false, 0};
   ++ResidentColumnTerrainCounts[{coord.x, 0, coord.z}];
@@ -307,9 +310,9 @@ UChunkManager::EnsureSectionLightField(glm::ivec3 coord)
 void UChunkManager::PublishNewSectionLightField(
     glm::ivec3 coord, const std::shared_ptr<SectionLightField> &field)
 {
-  std::shared_ptr<uint64_t> initial_revision;
+  std::shared_ptr<ChunkInputRevisionClock> initial_revision;
   if (!InputRevision)
-    initial_revision = std::make_shared<uint64_t>(0);
+    initial_revision = std::make_shared<ChunkInputRevisionClock>();
   const bool absent = !HasChunk(coord);
   if (absent)
     AbsentLightFieldScan.emplace_back(coord, field->GetIncarnation());
@@ -418,6 +421,8 @@ void UChunkManager::RemoveChunk(glm::ivec3 chunkCoord)
 {
   if (LoadedAirSlices.erase(chunkCoord))
   {
+    if (InputRevision)
+      InputRevision->ContentChanged(chunkCoord);
     NoteTerrainSliceRemoved(chunkCoord);
     if (const auto field = GetSectionLightField(chunkCoord))
       TraceChunkResidency("air_remove", chunkCoord, chunkCoord,
@@ -437,6 +442,7 @@ void UChunkManager::RemoveChunk(glm::ivec3 chunkCoord)
   chunk->MeshAdmission.Unlink();
   chunk->ClearLightCalculationProofs();
   Chunks.erase(it);
+  InputRevision->ContentChanged(chunkCoord);
   NoteTerrainSliceRemoved(chunkCoord);
   LightFields.erase(chunkCoord);
   const glm::ivec3 groundCoord(chunkCoord.x, 0, chunkCoord.z);
@@ -505,10 +511,13 @@ UChunk &UChunkManager::GetOrCreateChunk(glm::ivec3 chunkCoord)
       chunk->SetWeatherState(air->second.Wetness,
                              air->second.WeatherLastUpdateSec);
     LoadedAirSlices.erase(air);
+    InputRevision->ContentChanged(chunkCoord);
   }
   chunk->InputRevision.clock = InputRevision;
   chunk->InputRevision.geometry_clock = GeometryInputRevision;
   const auto inserted = Chunks.emplace(chunkCoord, std::move(chunk));
+  if (inserted.second)
+    InputRevision->ContentChanged(chunkCoord);
   if (had_decoded_air)
     DecodedTerrainSlices[chunkCoord] = {
         true, inserted.first->second->GetIncarnation()};

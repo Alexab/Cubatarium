@@ -176,11 +176,28 @@ public:
   /// Keeps a revision counter's identity distinct across manager replacement.
   std::shared_ptr<const uint64_t> GetInputRevisionIdentity() const
   {
-    return InputRevision;
+    return InputRevision
+        ? std::shared_ptr<const uint64_t>(InputRevision, &InputRevision->Value)
+        : std::shared_ptr<const uint64_t>{};
   }
   uint64_t GetInputRevision() const
   {
-    return InputRevision ? *InputRevision : 0;
+    return InputRevision ? InputRevision->Value : 0;
+  }
+  bool AttachFluidMediumChanges(const std::shared_ptr<FluidMediumChangeGrid> &previous,
+                                const std::shared_ptr<FluidMediumChangeGrid> &next) const
+  {
+    if (!InputRevision)
+      return false;
+    const auto current = InputRevision->Medium.lock();
+    if (current && current != previous)
+      return false;
+    InputRevision->Medium = next;
+    return true;
+  }
+  bool OwnsFluidMediumChanges(const std::shared_ptr<FluidMediumChangeGrid> &view) const
+  {
+    return InputRevision && InputRevision->Medium.lock() == view;
   }
   /// Physical light snapshots read block IDs. Residency and block ID changes
   /// advance both clocks. Packed fluid and light writes advance the general
@@ -232,8 +249,8 @@ private:
   void NoteLightInputMutation()
   {
     if (!InputRevision)
-      InputRevision = std::make_shared<uint64_t>(0);
-    ++*InputRevision;
+      InputRevision = std::make_shared<ChunkInputRevisionClock>();
+    ++InputRevision->Value;
   }
   void NoteInputMutation()
   {
@@ -242,7 +259,8 @@ private:
       GeometryInputRevision = std::make_shared<uint64_t>(0);
     ++*GeometryInputRevision;
   }
-  std::shared_ptr<uint64_t> InputRevision{std::make_shared<uint64_t>(0)};
+  std::shared_ptr<ChunkInputRevisionClock> InputRevision{
+      std::make_shared<ChunkInputRevisionClock>()};
   std::shared_ptr<uint64_t> GeometryInputRevision{
       std::make_shared<uint64_t>(0)};
   std::shared_ptr<UConcurrentAllocationCountingResource> MetadataMemory{

@@ -210,6 +210,7 @@ public:
 
   /// Updates sky tint and fluid fog state from the camera; call before glClear.
   void PrepareFrameRendering();
+  UFluidSurfaceMap *BorrowFluidMediumForStreaming(const UWorld *world);
 
   /// Drop weather/sky quality when present stall (swap_wait) is high.
   PerformancePreset EffectiveWeatherPreset() const;

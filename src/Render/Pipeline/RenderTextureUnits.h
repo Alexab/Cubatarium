@@ -17,6 +17,9 @@ enum class RenderTextureUnit : GLint
   WeatherDepth = 4,
   OpaqueDepth = 5,
   WeatherField = 6,
+  // Units 7 and 8 belong to section light.
+  FluidMedium = 9,
+  FluidMediumTags = 10,
 };
 
 constexpr GLint RenderTextureUnitIndex(RenderTextureUnit unit)

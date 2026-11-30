@@ -24,7 +24,7 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
                                 UFluidSurfaceMap &surface_map,
                                 const glm::vec3 &base_sky_color,
                                 const glm::mat3 &inv_view_rot,
-                                const WeatherSample *weather)
+                                const WeatherSample *weather, bool physicalMedium)
 {
   auto camera = world.GetCurrentUserCamera();
   if (!camera)
@@ -74,6 +74,9 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
         world.GetLastMovementFrameMs(), cruise_throttle, enter_throttle,
         world.GetStreamingFrameEpoch());
   }
+
+  surface_map.PrepareMedium(world.GetBlockWorld(), registry, mesh_service.GetCache(),
+                            camera_block_xz, physicalMedium);
 
   const bool partial_submerge =
       column.valid && cutum::IsPartialSubmerge(eye.y, column.surfaceY);
@@ -269,7 +272,7 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
   if (camera_submerged)
   {
     const bool use_global_fluid_fog =
-        cutum::ShouldUseGlobalUnderwaterFog(camera_submerged, map_ready);
+        cutum::ShouldUseGlobalUnderwaterFog(camera_submerged, map_ready) && !physicalMedium;
     if (const FluidViewProfile *fv = registry.GetFluidView(eye_fluid))
     {
       if (registry.GetRenderStyle(eye_fluid) == BlockRenderStyle::Fluid)
@@ -411,7 +414,8 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
 
 void UUnderwaterFogPass::ApplyUniforms(
     const std::shared_ptr<UShaderProgram> &shader, const glm::vec3 &camera_pos,
-    const UFluidSurfaceMap &surface_map, bool apply_underwater_fog) const
+    const UFluidSurfaceMap &surface_map, bool apply_underwater_fog,
+    const UWorld *mediumWorld) const
 {
   shader->SetVec3("uCameraPos", camera_pos);
   shader->SetVec3("uFogColor", SmoothedFogColor);
@@ -430,6 +434,8 @@ void UUnderwaterFogPass::ApplyUniforms(
           ? UnderwaterFogEnabled
           : 0.0f;
   shader->SetFloat("uUnderwaterFogEnabled", underwater_fog_enabled);
+  surface_map.BindMedium(shader, apply_underwater_fog && !debugDisableUnderwaterFog,
+                         mediumWorld);
   shader->SetFloat("uUnderwaterFogStart", UnderwaterFogStart);
   shader->SetFloat("uUnderwaterFogEnd", UnderwaterFogEnd);
   shader->SetFloat("uUnderwaterFogMinBlend", UnderwaterFogMinBlend);

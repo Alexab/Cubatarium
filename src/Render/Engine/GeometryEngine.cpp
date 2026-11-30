@@ -6123,6 +6123,20 @@ void UGeometryEngine::SetBlockAnimUniforms(
   shader->SetFloat("uTextureVariation", textureVariation);
 }
 
+UFluidSurfaceMap *UGeometryEngine::BorrowFluidMediumForStreaming(const UWorld *world)
+{
+#if defined(__ANDROID__) || defined(CUBATARIUM_GLES)
+  (void)world;
+  return nullptr;
+#else
+  if (WorldInstance.get() != world || !FluidSurfaceProvider || !RenderBackends.Store ||
+      std::strcmp(RenderBackends.Store->BackendName(), "cpu_staging") != 0 ||
+      std::strcmp(FluidSurfaceProvider->BackendName(), "cpu_fluid_surface") != 0)
+    return nullptr;
+  return &FluidSurfaceProvider->Map();
+#endif
+}
+
 void UGeometryEngine::PrepareFrameRendering()
 {
   if (!WorldInstance)
@@ -6149,7 +6163,8 @@ void UGeometryEngine::PrepareFrameRendering()
   }
   g_probe_fluid_map = &FluidMap();
   UnderwaterFogPass_.Update(*WorldInstance, Render, FluidMap(), BaseSkyColor,
-                            inv_view_rot, &camera_weather);
+                            inv_view_rot, &camera_weather,
+                            BorrowFluidMediumForStreaming(WorldInstance.get()) != nullptr);
   skyColor = glm::vec4(UnderwaterFogPass_.GetSkyTint(), 1.0f);
   OverlayTintColor = UnderwaterFogPass_.GetOverlayTintColor();
   OverlayTintAlpha = UnderwaterFogPass_.GetOverlayTintAlpha();
@@ -6181,7 +6196,8 @@ void UGeometryEngine::ApplyFogUniforms(
     bool applyBelowSurfaceFog)
 {
   UnderwaterFogPass_.ApplyUniforms(shader, cameraPos, FluidMap(),
-                                   applyBelowSurfaceFog);
+                                   applyBelowSurfaceFog,
+                                   WorldInstance.get());
 }
 
 void UGeometryEngine::SetGreedyShaderMode(

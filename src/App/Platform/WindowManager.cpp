@@ -1867,7 +1867,16 @@ void UWindowManager::Update()
     {
       const auto t0 = clock::now();
       UFrameStageWatchdog::Scope stage("world.streaming_phase");
-      World->TickWorldStreamingPhase();
+      const auto phaseWorld = World;
+      const auto phaseGeometry = Geometries;
+      phaseWorld->TickWorldStreamingPhase({phaseGeometry.get(), [](void *owner,
+          const UWorld &phase, const UBlockWorld &blocks, const UBlockRegistry &registry,
+          UChunkMeshCache &cache, glm::ivec3 eye, uint64_t frameEpoch)
+      {
+        auto &geometry = *static_cast<UGeometryEngine *>(owner);
+        if (auto *medium = geometry.BorrowFluidMediumForStreaming(&phase))
+          medium->AdvanceMedium(blocks, registry, cache, eye, frameEpoch);
+      }});
       World->GetPhysicsTelemetryMutable().WorldStreamingPhaseMs =
           std::chrono::duration<double, std::milli>(clock::now() - t0).count();
     }

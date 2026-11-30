@@ -395,7 +395,32 @@ FluidSurfaceCpuBudget::FluidSurfaceCpuBudget(double allowanceMs)
 bool FluidSurfaceCpuBudget::TryStartColumn()
 {
   // Charge the complete top scan and worst contiguous bottom walk up front.
-  constexpr double cost = kColumnEstimateMs;
+  if ((MediumReadsStarted_ && !SharedEstimateFits(kMaxReadsPerColumn)) ||
+      !TryDebit(kColumnEstimateMs))
+    return false;
+  ++ColumnsStarted_;
+  return true;
+}
+
+bool FluidSurfaceCpuBudget::SharedEstimateFits(int reads) const
+{
+  const auto &deadline = UFrameDeadline::Get();
+  const double used = double(ColumnsStarted_) * kMaxReadsPerColumn + MediumReadsStarted_;
+  return deadline.BudgetMs() <= 0.0 ||
+         (used + reads) * kEstimatePerReadMs <= deadline.BudgetMs();
+}
+
+bool FluidSurfaceCpuBudget::TryStartMediumReads(int reads)
+{
+  if (reads <= 0 || !SharedEstimateFits(reads) ||
+      !TryDebit(double(reads) * kEstimatePerReadMs))
+    return false;
+  MediumReadsStarted_ += reads;
+  return true;
+}
+
+bool FluidSurfaceCpuBudget::TryDebit(double cost)
+{
   const double elapsed =
       std::chrono::duration<double, std::milli>(
           std::chrono::steady_clock::now() - Start_).count();
@@ -429,7 +454,6 @@ bool FluidSurfaceCpuBudget::TryStartColumn()
     return false;
   }
   EstimateRemainingMs_ -= cost;
-  ++ColumnsStarted_;
   return true;
 }
 

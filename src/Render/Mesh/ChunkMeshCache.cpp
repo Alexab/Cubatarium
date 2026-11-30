@@ -16806,6 +16806,14 @@ FluidSurfaceCpuBudget *UChunkMeshCache::GetEarlyFluidSurfaceBudget(uint64_t fram
              : nullptr;
 }
 
+FluidSurfaceCpuBudget &UChunkMeshCache::ShareEarlyFluidSurfaceBudget(uint64_t frameEpoch)
+{
+  if (auto *budget = GetEarlyFluidSurfaceBudget(frameEpoch))
+    return *budget;
+  EarlyFluidSurfaceBudgetFrame = frameEpoch;
+  return EarlyFluidSurfaceBudget.emplace();
+}
+
 int UChunkMeshCache::ResumePendingCpuFluidSurfaceScan(const UBlockWorld &world,
                                                      const UBlockRegistry &registry,
                                                      glm::vec3 renderEye,
@@ -16836,8 +16844,7 @@ int UChunkMeshCache::ResumePendingCpuFluidSurfaceScan(const UBlockWorld &world,
     return 0;
   }
 
-  auto &budget = EarlyFluidSurfaceBudget.emplace();
-  EarlyFluidSurfaceBudgetFrame = frameEpoch;
+  auto &budget = ShareEarlyFluidSurfaceBudget(frameEpoch);
   auto *progress = west_wet_progress::Active;
   if (progress)
   {

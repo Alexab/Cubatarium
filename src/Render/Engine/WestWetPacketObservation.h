@@ -338,6 +338,51 @@ struct Probe
         c.FluidSurfaceCache.count(ground)!=0};
   }
 
+  static bool UsesMedium(const UFluidSurfaceMap &m) { return m.MediumMode; }
+
+  static std::pair<glm::ivec3, glm::ivec3> MediumBounds(glm::vec3 eye)
+  {
+    const auto first = UChunkManager::WorldToChunk(WorldPosToBlock(eye));
+    const auto last = UChunkManager::WorldToChunk({18,-43,52});
+    return {glm::min(first,last), glm::max(first,last)};
+  }
+
+  static bool MediumReady(const UFluidSurfaceMap &m, const UWorld &w, glm::vec3 eye)
+  {
+    const auto bounds = MediumBounds(eye);
+    return m.MediumQualified && !m.Medium.HasPendingClears() &&
+      m.Medium.QualificationStillCurrent(w.GetBlockWorld(),w.GetBlockRegistry(),
+          w.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()) &&
+      m.Medium.ReadySectionBox(bounds.first,bounds.second);
+  }
+
+  static Json MediumOwner(const UFluidSurfaceMap &m)
+  {
+    return {{"tag",m.Medium.CurrentTag()},{"origin",Vec(m.Medium.GetDomain().Origin*CHUNK_SIZE)},
+            {"sections",Vec(m.Medium.GetDomain().Extent)},{"textures",m.MediumHandles},
+            {"pending_tag_clear",m.Medium.HasPendingClears()}};
+  }
+
+  static Json MediumSources(const UFluidSurfaceMap &m, glm::vec3 eye)
+  {
+    const auto [low,high] = MediumBounds(eye);
+    const auto stamp = [](const FluidMediumSectionStamp &value)
+    {
+      return Json{{"kind",static_cast<int>(value.Kind)},{"incarnation",value.Incarnation},
+                  {"content",value.Content}};
+    };
+    Json result = Json::array();
+    if (glm::any(glm::greaterThan(high-low,glm::ivec3(1))))
+      return result;
+    for (int z=low.z;z<=high.z;++z)
+      for (int y=low.y;y<=high.y;++y)
+        for (int x=low.x;x<=high.x;++x)
+          if (const auto *source=m.Medium.SourceOf({x,y,z}))
+            result.push_back({{"coord",Vec(source->Page)},{"here",stamp(source->Here)},
+                              {"above",stamp(source->Above)}});
+    return result;
+  }
+
   static Json Producer(const UFluidSurfaceMap &m,const UChunkMeshCache &c,
                        const UWorld &world,int hintY)
   {
@@ -417,6 +462,64 @@ struct Probe
   }
 };
 
+inline Json MediumConsumer(GLuint program, const UFluidSurfaceMap &map)
+{
+  const auto before = glGetError();
+  const auto read_uint = [&](const char *name)
+  {
+    GLuint value{};
+    const GLint location = glGetUniformLocation(program, name);
+    if (location >= 0)
+      glGetUniformuiv(program, location, &value);
+    return value;
+  };
+  const auto texture = [&](const char *name) -> Json
+  {
+    const GLint location = glGetUniformLocation(program, name);
+    if (location < 0)
+      return nullptr;
+    GLint unit{}, active{}, limit{};
+    glGetUniformiv(program, location, &unit);
+    glGetIntegerv(GL_ACTIVE_TEXTURE, &active);
+    glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &limit);
+    if (unit < 0 || unit >= limit)
+      return nullptr;
+    struct RestoreActive
+    {
+      GLint Value;
+      ~RestoreActive() { glActiveTexture(static_cast<GLenum>(Value)); }
+    } restore{active};
+    glActiveTexture(GL_TEXTURE0 + unit);
+    GLint name3d{}, sampler{}, width{}, height{}, depth{}, format{}, base{}, max{};
+    glGetIntegerv(GL_TEXTURE_BINDING_3D, &name3d);
+    glGetIntegeri_v(GL_SAMPLER_BINDING, unit, &sampler);
+    if (name3d != 0)
+    {
+      glGetTexLevelParameteriv(GL_TEXTURE_3D, 0, GL_TEXTURE_WIDTH, &width);
+      glGetTexLevelParameteriv(GL_TEXTURE_3D, 0, GL_TEXTURE_HEIGHT, &height);
+      glGetTexLevelParameteriv(GL_TEXTURE_3D, 0, GL_TEXTURE_DEPTH, &depth);
+      glGetTexLevelParameteriv(GL_TEXTURE_3D, 0, GL_TEXTURE_INTERNAL_FORMAT, &format);
+      glGetTexParameteriv(GL_TEXTURE_3D, GL_TEXTURE_BASE_LEVEL, &base);
+      glGetTexParameteriv(GL_TEXTURE_3D, GL_TEXTURE_MAX_LEVEL, &max);
+    }
+    return {{"uniform",name},{"target",GL_TEXTURE_3D},{"unit",unit},{"texture",name3d},
+            {"sampler_object",sampler},{"extent",{width,height,depth}},{"format",format},
+            {"base_level",base},{"max_level",max}};
+  };
+  Json result={
+      {"schema","ordinary-fluid-medium-binding.v1"},
+      {"mode",Uniform(program,"uFluidMediumPathMode",1,true)},
+      {"origin",Uniform(program,"uFluidMediumOrigin",3,true)},
+      {"sections",Uniform(program,"uFluidMediumSections",3,true)},
+      {"tag",read_uint("uFluidMediumTag")},
+      {"textures",{texture("uFluidMediumPages"),texture("uFluidMediumPageTags")}},
+      {"owner",Probe::MediumOwner(map)},
+      {"prior_error",before}
+  };
+  result["query_restore_error"]=glGetError();
+  return result;
+}
+
 struct Frame;
 inline thread_local Frame *Active{};
 inline bool &Done() { static thread_local bool done=false; return done; }
@@ -433,6 +536,11 @@ struct Frame
        {"limitation","current shader has no dry-overlap consumer variable; old4.429 is historical, not a current expected result"}},
        ScanHintY(WorldCoordToBlockIndex(camera.GetRenderPosition().y))
   {
+    if (Probe::UsesMedium(m))
+    {
+      Data["schema"]="west-wet-production-packet.v2";
+      Data["limitation"]="full-medium fields are raw production observations, not an optical verdict";
+    }
     const auto lens=camera.GetPerspectiveLens();
     Data["camera_source_inputs"]={{"eye",Vec(camera.GetPosition())},{"render_position",Vec(camera.GetRenderPosition())},
         {"yaw",camera.GetYaw()},{"pitch",camera.GetPitch()},{"front",Vec(camera.GetFront())},{"world_up",Vec(camera.GetWorldUp())},
@@ -489,7 +597,13 @@ inline std::unique_ptr<Frame> Begin(UWorld &w,const UFluidSurfaceMap *m,const ch
           (ready.Rebuild?4u:0u)|(ready.Cpu?8u:0u)|(ready.Dirty?16u:0u)|
           (ready.Gpu?32u:0u)|(ready.Cached?64u:0u);
     }
-    if (!ready.Ready()) return reject("selected_ground_not_ready");
+    if (Probe::UsesMedium(*m))
+    {
+      if (!Probe::MediumReady(*m,w,eye))
+        return reject("selected_medium_generation_not_ready");
+    }
+    else if (!ready.Ready())
+      return reject("selected_ground_not_ready");
     const auto &chunks=w.GetBlockWorld().GetChunkManager();
     if (!chunks.GetChunk({1,-3,3})||!chunks.GetChunk({1,-2,3})) return reject("source_section_missing");
     auto frame=std::make_unique<Frame>(w,*m,backend,camera,probe);
@@ -522,6 +636,11 @@ struct Scope
           Current->World,Current->ScanHintY);
       d["section_stamps_unchanged"]=d["sections_before"]==d["sections_after"];
       d["producer_unchanged"]=d["producer_before"]==d["producer_after"];
+      if (d.contains("medium_sources_before"))
+      {
+        const auto eye=d["raw_camera"].get<std::array<float,3>>();
+        d["medium_sources_after"]=Probe::MediumSources(Current->Map,{eye[0],eye[1],eye[2]});
+      }
       d["strict_world_projection_gate_pixels"]=.01; d["strict_depth_gate"]=1e-6; d["strict_rgb_gate"]=2;
       d["acceptance"]= "UNTESTED_RAW_PACKET_ONLY";
       if (Current->Refusal) d["refusal"]=Current->Refusal;
@@ -584,6 +703,12 @@ struct Draw
           {"vertex_base",vertexBase},{"element_base",elementBase},{"actual_index_count",count},{"store",store},
           {"vertex_stride",sizeof(GreedyMeshVertex)},{"gl_state",State()},{"uniforms",Uniforms(program)}};
       d["before_draw"]=Pixel();
+      if (Probe::UsesMedium(F->Map))
+      {
+        d["medium_consumer"]=MediumConsumer(program,F->Map);
+        const auto eye=F->Data["raw_camera"].get<std::array<float,3>>();
+        d["medium_sources_before"]=Probe::MediumSources(F->Map,{eye[0],eye[1],eye[2]});
+      }
       d["bound_textures"]=Json::array();
       for (const auto *sampler : {"texture0","uFluidSurfaceYMap","uFluidIndexMap","uFluidBottomBlockMap"})
         d["bound_textures"].push_back(BoundTexture(program,sampler));
@@ -699,6 +824,15 @@ struct Draw
               {"position",{Float(words[b+5]),Float(words[b+6]),Float(words[b+7])}}});
         }
         F->Data["fragment"]=payload;
+        if (F->Data["schema"]=="west-wet-production-packet.v2")
+        {
+          F->Data["medium_segment"]={
+              {"availability",words[72]},{"wet",Float(words[73])},
+              {"dry",Float(words[74])},{"full",Float(words[75])},
+              {"kind",words[76]},{"starts_wet",words[77]!=0},
+              {"visits",words[78]},{"cell_code_fnv32",words[79]},{"tag",words[80]}};
+          F->Data["dry_overlap_consumer_available"]=words[72]==2u;
+        }
       }
       Restore();
       F->Data["after_draw"]=Pixel();

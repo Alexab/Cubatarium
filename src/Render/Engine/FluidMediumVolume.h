@@ -1,0 +1,535 @@
+#pragma once
+
+#include "Blocks/BlockCatalogQueries.h"
+#include "Render/Mesh/GreedyMeshEmitter.h"
+#include "World/Core/BlockWorld.h"
+#include "World/Chunks/FluidMediumChangeGrid.h"
+#include "World/Fluids/FluidSurfaceColumnSlice.h"
+#include "World/Physics/FluidKindPresetUtil.h"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <limits>
+#include <memory>
+#include <new>
+#include <stdexcept>
+#include <vector>
+
+namespace cutum
+{
+
+inline constexpr uint16_t kMediumUnknown = 0;
+inline constexpr uint16_t kMediumDry = 1;
+inline constexpr uint16_t kMediumBlocked = 2;
+
+inline constexpr int FluidMediumCellIndex(glm::ivec3 cell)
+{
+  return cell.x + CHUNK_SIZE * (cell.y + CHUNK_SIZE * cell.z);
+}
+
+struct FluidMediumDomain
+{
+  glm::ivec3 Origin{0}; // section indices
+  glm::ivec3 Extent{0}; // section counts
+  int Count{0};
+
+  bool operator==(const FluidMediumDomain &other) const
+  {
+    return Origin == other.Origin && Extent == other.Extent;
+  }
+
+  static FluidMediumDomain Make(const WorldVerticalProfile &world, glm::ivec3 eye,
+                                int radius, int maxTextureEdge)
+  {
+    const int64_t depth = int64_t(world.MaxChunkY(CHUNK_SIZE)) -
+                          world.MinChunkY(CHUNK_SIZE) + 1;
+    const int64_t width = int64_t(radius) * 2 + 1;
+    const int64_t maxPages = maxTextureEdge / CHUNK_SIZE;
+    if (!world.IsValid() || radius < 0 || depth < 1 || width > maxPages || depth > maxPages)
+      return {};
+    const int64_t startX = int64_t(FloorDiv(eye.x, CHUNK_SIZE)) - radius;
+    const int64_t startZ = int64_t(FloorDiv(eye.z, CHUNK_SIZE)) - radius;
+    const auto supportedOrigin = [width](int64_t start)
+    {
+      return start * CHUNK_SIZE >= std::numeric_limits<int>::min() &&
+             (start + width) * CHUNK_SIZE - 1 <= std::numeric_limits<int>::max();
+    };
+    if (!supportedOrigin(startX) || !supportedOrigin(startZ) ||
+        width * width > std::numeric_limits<int>::max() / depth ||
+        (2 * width + depth) * CHUNK_SIZE > std::numeric_limits<int>::max())
+      return {};
+    return {{int(startX), world.MinChunkY(CHUNK_SIZE), int(startZ)},
+            {int(width), int(depth), int(width)}, int(width * width * depth)};
+  }
+
+  bool Contains(glm::ivec3 page) const
+  {
+    return glm::all(glm::greaterThanEqual(page, glm::ivec3(0))) &&
+           glm::all(glm::lessThan(page, Extent));
+  }
+
+  int Index(glm::ivec3 page) const
+  {
+    return page.x + Extent.x * (page.y + Extent.y * page.z);
+  }
+
+  glm::ivec3 Page(int index) const
+  {
+    return {index % Extent.x, index / Extent.x % Extent.y, index / (Extent.x * Extent.y)};
+  }
+};
+
+inline FluidKind MediumKind(const BlockDefinitionCatalog &catalog, BlockId id,
+                            uint8_t packed)
+{
+  const auto *definition = FindCatalogDefinition(&catalog, id);
+  if (!definition)
+    return FluidKind::None;
+  const auto fluid = UnpackFluidCellState(packed);
+  if (definition->Physics.IsLiquid)
+    return fluid.HasExplicitKind() ? fluid.GetKind() : FluidKindFromDefinition(definition);
+  if (CatalogIsFluidPermeable(&catalog, id) && FluidCellHasActiveFluid(packed))
+    return fluid.GetKind();
+  return FluidKind::None;
+}
+
+inline uint16_t MediumCell(const BlockDefinitionCatalog &catalog, BlockId id,
+                           uint8_t packed, BlockId above, uint8_t above_packed,
+                           bool above_known)
+{
+  if (id == BLOCK_AIR)
+    return FluidCellHasActiveFluid(packed) ? kMediumUnknown : kMediumDry;
+  const auto *definition = FindCatalogDefinition(&catalog, id);
+  if (!definition)
+    return kMediumUnknown;
+  const auto kind = MediumKind(catalog, id, packed);
+  if (kind == FluidKind::None)
+  {
+    if (CatalogIsFluidPermeable(&catalog, id) && FluidCellHasActiveFluid(packed))
+      return kMediumUnknown;
+    return CatalogBlocksMovement(&catalog, id) ? kMediumBlocked : kMediumDry;
+  }
+  if (!above_known || (above != BLOCK_AIR && !FindCatalogDefinition(&catalog, above)) ||
+      (kind != FluidKind::Water && kind != FluidKind::Lava))
+    return kMediumUnknown;
+  // Source/falling/thin exposed heights are exactly expressible in 1/128 cell.
+  const auto typeAbove = MediumKind(catalog, above, above_packed);
+  if ((above == BLOCK_AIR && FluidCellHasActiveFluid(above_packed)) ||
+      (CatalogIsFluidPermeable(&catalog, above) && FluidCellHasActiveFluid(above_packed) &&
+       typeAbove == FluidKind::None) ||
+      (typeAbove != FluidKind::None && typeAbove != FluidKind::Water && typeAbove != FluidKind::Lava))
+    return kMediumUnknown;
+  const bool covered = typeAbove != FluidKind::None;
+  const int height = covered ? 128 : static_cast<int>(FluidCellHeight(packed) * 128.f);
+  return static_cast<uint16_t>((uint16_t(kind) << 8) | uint16_t(height));
+}
+
+
+enum class MediumSectionKind : uint8_t { Unknown, Air, Resident };
+
+struct FluidMediumSectionStamp
+{
+  MediumSectionKind Kind{MediumSectionKind::Unknown};
+  uint64_t Incarnation{}, Content{};
+
+  bool operator==(const FluidMediumSectionStamp &other) const
+  {
+    return Kind == other.Kind && Incarnation == other.Incarnation && Content == other.Content;
+  }
+
+  static FluidMediumSectionStamp Read(const UBlockWorld &world, glm::ivec3 coord)
+  {
+    const auto &profile = world.GetVerticalProfile();
+    if (coord.y < profile.MinChunkY(CHUNK_SIZE) || coord.y > profile.MaxChunkY(CHUNK_SIZE))
+      return {MediumSectionKind::Air};
+    const auto &chunks = world.GetChunkManager();
+    if (const auto *chunk = chunks.GetChunk(coord))
+      return {MediumSectionKind::Resident, chunk->GetIncarnation(), chunk->GetContentRevision()};
+    if (chunks.HasLoadedAirSlice(coord))
+      return {MediumSectionKind::Air};
+    return {};
+  }
+};
+
+struct FluidMediumPageSource
+{
+  glm::ivec3 Page{};
+  FluidMediumSectionStamp Here, Above;
+
+  static FluidMediumPageSource Capture(const UBlockWorld &world, glm::ivec3 page)
+  {
+    return {page, FluidMediumSectionStamp::Read(world, page),
+            FluidMediumSectionStamp::Read(world, page + glm::ivec3(0, 1, 0))};
+  }
+
+  bool Matches(const UBlockWorld &world) const
+  {
+    return Here == FluidMediumSectionStamp::Read(world, Page) &&
+           Above == FluidMediumSectionStamp::Read(world, Page + glm::ivec3(0, 1, 0));
+  }
+};
+
+// One normal render domain. A whole page is captured in one accepted finite
+// area of the existing deadline so active physics cannot keep resetting a scan.
+class FluidMediumVolume
+{
+public:
+  using CellArray = std::array<uint16_t, CHUNK_VOLUME>;
+  static constexpr int kPageSourceReads = 2 * (CHUNK_VOLUME + CHUNK_SIZE * CHUNK_SIZE);
+  static constexpr double kPageCostMs = kPageSourceReads * FluidSurfaceCpuBudget::kEstimatePerReadMs;
+  // Two stamp lookups for each own/above key, including a committed AIR lookup
+  // on a nonresident key. Additional rechecks are charged in the page request.
+  static constexpr int kHeaderReads = 4;
+
+  void ResetOrdered()
+  {
+    Reset();
+    Tag = 0;
+    Wrapped = false;
+  }
+
+  void Reset()
+  {
+    World = nullptr;
+    Catalog.reset();
+    Changes.reset();
+    std::vector<FluidMediumPageSource>().swap(PublishedSources);
+    Active = -1;
+  }
+
+  bool RefreshDomain(const UBlockWorld &world, const UBlockRegistry &registry,
+                     uint64_t epoch, glm::ivec3 eye, int radius, int maxTextureEdge)
+  {
+    const auto &profile = world.GetVerticalProfile();
+    const auto domain = FluidMediumDomain::Make(profile, eye, radius, maxTextureEdge);
+    const auto catalog = registry.GetDefinitionsCatalogSnapshot();
+    if (domain.Count == 0 || !catalog || Wrapped)
+    {
+      Reset();
+      return false;
+    }
+    const auto &chunks = world.GetChunkManager();
+    if (World == &world && Epoch == epoch && Catalog == catalog &&
+        Domain == domain && MinY == profile.MinY && MaxY == profile.MaxY &&
+        Changes && !Changes->WasCleared() && chunks.OwnsFluidMediumChanges(Changes))
+      return true;
+
+    std::shared_ptr<FluidMediumChangeGrid> next;
+    std::vector<FluidMediumPageSource> stamps;
+    try
+    {
+      next = std::make_shared<FluidMediumChangeGrid>(domain.Origin, domain.Extent, domain.Count);
+      if (PublishedSources.size() != static_cast<size_t>(domain.Count))
+        stamps.resize(static_cast<size_t>(domain.Count));
+    }
+    catch (const std::bad_alloc &)
+    {
+      return false;
+    }
+    catch (const std::length_error &)
+    {
+      return false;
+    }
+    if (!chunks.AttachFluidMediumChanges(Changes, next))
+      return false;
+    if (!stamps.empty())
+      PublishedSources.swap(stamps);
+    World = &world;
+    Epoch = epoch;
+    Catalog = catalog;
+    Changes = std::move(next);
+    Domain = domain;
+    MinY = profile.MinY;
+    MaxY = profile.MaxY;
+    Active = -1;
+    const int eyeY = std::clamp(FloorDiv(eye.y, CHUNK_SIZE) - Domain.Origin.y,
+                                0, Domain.Extent.y - 1);
+    Next = Domain.Index({radius, eyeY, radius});
+    if (Tag == std::numeric_limits<uint32_t>::max())
+    {
+      Wrapped = true;
+      Tag = 0;
+      return false;
+    }
+    ++Tag;
+    return true;
+  }
+
+  bool MatchesDomain(const UBlockWorld &world, const UBlockRegistry &registry,
+                     uint64_t epoch, glm::ivec3 eye, int radius, int maxTextureEdge) const
+  {
+    return QualificationStillCurrent(world, registry, epoch) &&
+           Domain == FluidMediumDomain::Make(world.GetVerticalProfile(), eye, radius, maxTextureEdge);
+  }
+
+  void Advance(const UBlockWorld &world, FluidSurfaceCpuBudget &budget)
+  {
+    if (World != &world || !Tag || !Changes || Changes->WasCleared())
+      return;
+    if (Active >= 0)
+    {
+      if (!Changes->CandidateChanged())
+        return;
+      // The cursor already moved past this owner. A hot edit cannot rewind it.
+      Changes->StopCandidate();
+      Active = -1;
+    }
+
+    for (int checked = 0; checked < CHUNK_SIZE; ++checked)
+    {
+      const int index = Next;
+      if (Changes->Ready(index) || Changes->Pending(index))
+      {
+        Next = (Next + 1) % Domain.Count;
+        continue;
+      }
+      if (!budget.TryStartMediumReads(kHeaderReads))
+        return;
+      const auto source = FluidMediumPageSource::Capture(world, Domain.Origin + Domain.Page(index));
+      if (source.Here.Kind == MediumSectionKind::Unknown)
+      {
+        Next = (Next + 1) % Domain.Count;
+        continue;
+      }
+      // This admission charges one full page and all bounded stamp/read
+      // separation, with no deferred split or forbidden over-budget unit.
+      if (!budget.TryStartMediumReads(kPageSourceReads + 2 * kHeaderReads))
+        return;
+      Next = (Next + 1) % Domain.Count;
+      BuildPage(world, source);
+      if (!source.Matches(world))
+        return;
+      Candidate = source;
+      Active = index;
+      Changes->WatchCandidate(index);
+      return;
+    }
+  }
+
+  bool CanUpload(const UBlockWorld &world) const
+  {
+    return World == &world && Tag && Changes && !Changes->WasCleared() &&
+           Active >= 0 && !Changes->Pending(Active) && !Changes->CandidateChanged();
+  }
+
+  bool Publish(const UBlockWorld &world)
+  {
+    if (!CanUpload(world))
+      return false;
+    PublishedSources[Active] = Candidate;
+    Changes->Publish(Active);
+    Changes->StopCandidate();
+    Active = -1;
+    return true;
+  }
+
+  void RefuseUncertainPublication()
+  {
+    if (Active >= 0)
+    {
+      Changes->Uncertain(Active);
+      Changes->StopCandidate();
+      Active = -1;
+    }
+  }
+
+  bool HasPendingClears() const { return Changes && Changes->HasPending(); }
+  glm::ivec3 FrontClearPage() const { return Domain.Page(Changes->Front()); }
+  void AcceptClear() { Changes->AcceptClear(); }
+  bool Ready(int index) const
+  {
+    return Tag && Changes && index >= 0 && index < Domain.Count && Changes->Ready(index);
+  }
+
+  bool QualificationStillCurrent(const UBlockWorld &world,
+                                 const UBlockRegistry &registry, uint64_t epoch) const
+  {
+    const auto &profile = world.GetVerticalProfile();
+    return World == &world && Tag && Epoch == epoch && MinY == profile.MinY &&
+           MaxY == profile.MaxY && Catalog == registry.GetDefinitionsCatalogSnapshot() &&
+           Changes && !Changes->WasCleared() && world.GetChunkManager().OwnsFluidMediumChanges(Changes);
+  }
+
+  bool ReadySectionBox(glm::ivec3 low, glm::ivec3 high) const
+  {
+    // Diagnostic fixed near ray only; ordinary per-fragment domain is unrestricted.
+    low -= Domain.Origin;
+    high -= Domain.Origin;
+    if (!Domain.Contains(low) || !Domain.Contains(high) ||
+        glm::any(glm::greaterThan(high - low, glm::ivec3(1))))
+      return false;
+    for (int z = low.z; z <= high.z; ++z)
+      for (int y = low.y; y <= high.y; ++y)
+        for (int x = low.x; x <= high.x; ++x)
+          if (!Ready(Domain.Index({x, y, z})))
+            return false;
+    return true;
+  }
+
+  const FluidMediumPageSource *SourceOf(glm::ivec3 page) const
+  {
+    const auto relative = page - Domain.Origin;
+    if (!Domain.Contains(relative))
+      return nullptr;
+    const auto i = Domain.Index(relative);
+    return Ready(i) ? &PublishedSources[i] : nullptr;
+  }
+
+  const FluidMediumDomain &GetDomain() const { return Domain; }
+  const CellArray &GetCells() const { return Cells; }
+  glm::ivec3 UploadPage() const { return Domain.Page(Active); }
+  uint32_t CurrentTag() const { return Tag; }
+  static size_t PageMetadataBytes() { return sizeof(FluidMediumPageSource); }
+
+private:
+  struct BlockFluid { BlockId Id{}; uint8_t Packed{}; bool Known{}; };
+
+  void BuildPage(const UBlockWorld &world, const FluidMediumPageSource &source)
+  {
+    const auto &chunks = world.GetChunkManager();
+    const auto *here = chunks.GetChunk(source.Page);
+    const auto *above = chunks.GetChunk(source.Page + glm::ivec3(0, 1, 0));
+    const auto sample = [](const UChunk *chunk, int index, MediumSectionKind state)
+    {
+      return chunk ? BlockFluid{chunk->GetData()[index], chunk->GetFluidData()[index], true}
+                   : BlockFluid{BLOCK_AIR, 0, state == MediumSectionKind::Air};
+    };
+    for (int z = 0; z < CHUNK_SIZE; ++z)
+      for (int x = 0; x < CHUNK_SIZE; ++x)
+      {
+        auto upper = sample(above, FluidMediumCellIndex({x,0,z}), source.Above.Kind);
+        for (int y = CHUNK_SIZE - 1; y >= 0; --y)
+        {
+          const int index = FluidMediumCellIndex({x,y,z});
+          const int64_t world_y = int64_t(source.Page.y) * CHUNK_SIZE + y;
+          const auto cell = sample(here, index, source.Here.Kind);
+          // The exterior beyond legal MaxY is known air regardless of any
+          // resident bytes in an otherwise partially supported top section.
+          if (world_y == MaxY)
+            upper = {BLOCK_AIR, 0, true};
+          Cells[index] = !cell.Known || world_y < MinY || world_y > MaxY
+              ? kMediumUnknown
+              : MediumCell(*Catalog, cell.Id, cell.Packed,
+                           upper.Id, upper.Packed, upper.Known);
+          upper = cell;
+        }
+      }
+  }
+
+  const UBlockWorld *World{};
+  std::shared_ptr<const BlockDefinitionCatalog> Catalog;
+  std::shared_ptr<FluidMediumChangeGrid> Changes;
+  uint64_t Epoch{};
+  FluidMediumDomain Domain;
+  int MinY{}, MaxY{};
+  int Next{}, Active{-1};
+  uint32_t Tag{};
+  bool Wrapped{};
+  FluidMediumPageSource Candidate{};
+  std::vector<FluidMediumPageSource> PublishedSources;
+  CellArray Cells{};
+};
+
+struct FluidMediumSegment
+{
+  bool Complete{false};
+  double Wet{}, Dry{}, Full{};
+  uint8_t Kind{};
+};
+
+// This CPU counterpart uses the same texel format and geometry as the ordinary
+// fragment consumer. Caller returns Unknown for unavailable pages.
+template <class ReadCell>
+FluidMediumSegment TraceFluidMediumSegment(glm::dvec3 start, glm::dvec3 end,
+                                          glm::ivec3 dimensions, ReadCell read)
+{
+  FluidMediumSegment result{};
+  const auto delta = end - start;
+  const double length = glm::length(delta);
+  const auto inside = [dimensions](glm::dvec3 pos)
+  {
+    for (int k = 0; k < 3; ++k)
+      if (!std::isfinite(pos[k]) || pos[k] < -.5 || pos[k] > dimensions[k] - .5)
+        return false;
+    return true;
+  };
+  if (!inside(start) || !inside(end) || !std::isfinite(length))
+    return {};
+  if (length == 0)
+    return {true, 0, 0, 0, 0};
+
+  glm::ivec3 cell{}, step{};
+  glm::dvec3 next(2.);
+  for (int k = 0; k < 3; ++k)
+  {
+    const double shifted = start[k] + .5;
+    cell[k] = static_cast<int>(std::floor(shifted));
+    if (delta[k] == 0)
+      continue;
+    step[k] = delta[k] > 0 ? 1 : -1;
+    if (step[k] < 0 && shifted == cell[k])
+      --cell[k];
+    const double plane = cell[k] + (step[k] > 0 ? .5 : -.5);
+    next[k] = (plane - start[k]) / delta[k];
+  }
+
+  double t = 0;
+  const int bound = dimensions.x + dimensions.y + dimensions.z - 2;
+  for (int n = 0; n < bound; ++n)
+  {
+    if (glm::any(glm::lessThan(cell, glm::ivec3(0))) ||
+        glm::any(glm::greaterThanEqual(cell, dimensions)))
+      return {};
+    const double finish = std::min({1., next.x, next.y, next.z});
+    if (finish > t)
+    {
+      const uint16_t code = read(cell);
+      if (code == kMediumUnknown || code == kMediumBlocked)
+        return {};
+      double wet_fraction = 0;
+      if (code != kMediumDry)
+      {
+        const uint8_t kind = static_cast<uint8_t>(code >> 8);
+        const unsigned height = code & 255u;
+        if ((kind != 1 && kind != 2) || height == 0 || height > 128)
+          return {};
+        const double ceiling = cell.y - .5 + double(height) / 128.;
+        if (delta.y == 0)
+          wet_fraction = start.y < ceiling ? finish - t : 0.;
+        else
+        {
+          const double cut = std::clamp((ceiling - start.y) / delta.y, t, finish);
+          wet_fraction = delta.y > 0 ? cut - t : finish - cut;
+        }
+        if (wet_fraction > 0)
+        {
+          if (result.Kind != 0 && result.Kind != kind)
+            return {}; // mixed-fluid composition profile remains unavailable
+          result.Kind = kind;
+        }
+      }
+      result.Wet += wet_fraction * length;
+      result.Dry += (finish - t - wet_fraction) * length;
+    }
+    if (finish == 1.)
+    {
+      result.Full = result.Wet + result.Dry;
+      result.Complete = true;
+      return result;
+    }
+    for (int k = 0; k < 3; ++k)
+    {
+      if (next[k] == finish)
+      {
+        cell[k] += step[k];
+        const double plane = cell[k] + (step[k] > 0 ? .5 : -.5);
+        next[k] = (plane - start[k]) / delta[k];
+      }
+    }
+    t = finish;
+  }
+  return {};
+}
+} // namespace cutum

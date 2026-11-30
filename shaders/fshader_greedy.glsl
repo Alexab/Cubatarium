@@ -208,6 +208,112 @@ float computeDistanceFogFactor(float dist, float fogStart, float fogEnd,
 // Underwater absorption must not depend on weather: the air fog multiplier
 // thins rain fog on purpose, but water depth physics does not change with
 // weather. Raw linear factor with the same min-blend floor.
+// Production near-medium pages are indexed in the order used by
+// FluidMediumDomain. A zero page entry or cell code is unavailable, not dry.
+uniform int uFluidMediumPathMode;
+uniform highp usampler3D uFluidMediumPages;
+uniform highp ivec3 uFluidMediumOrigin;
+uniform highp ivec3 uFluidMediumSections;
+uniform highp usampler3D uFluidMediumPageTags;
+uniform highp uint uFluidMediumTag;
+
+bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
+                      out highp float wet, out highp float dry, out highp float full,
+                      out highp uint kind, out bool startsWet,
+                      out highp uint visits, out highp uint signature)
+{
+    wet = 0.0; dry = 0.0; full = 0.0; kind = 0u; startsWet = false;
+    visits = 0u; signature = 0u;
+    if (uFluidMediumTag == 0u || any(lessThanEqual(uFluidMediumSections, ivec3(0))))
+        return false;
+    highp ivec3 extent = 16 * uFluidMediumSections;
+    highp vec3 start = startWorld - vec3(uFluidMediumOrigin);
+    highp vec3 end = endWorld - vec3(uFluidMediumOrigin);
+    highp vec3 lo = vec3(-0.5);
+    highp vec3 hi = vec3(extent) - vec3(0.5);
+    if (any(lessThan(start, lo)) || any(greaterThan(start, hi)) ||
+        any(lessThan(end, lo)) || any(greaterThan(end, hi)) ||
+        any(isnan(start)) || any(isnan(end)))
+        return false;
+    highp vec3 delta = end - start;
+    highp float len = length(delta);
+    if (len == 0.0)
+        return true;
+    highp ivec3 cell = ivec3(floor(start + vec3(0.5)));
+    highp ivec3 stepAxis = ivec3(sign(delta));
+    highp vec3 next = vec3(2.0);
+    for (int axis = 0; axis < 3; ++axis) {
+        if (stepAxis[axis] == 0)
+            continue;
+        if (stepAxis[axis] < 0 && start[axis] + 0.5 == float(cell[axis]))
+            --cell[axis];
+        highp float face = float(cell[axis]) + (stepAxis[axis] > 0 ? 0.5 : -0.5);
+        next[axis] = (face - start[axis]) / delta[axis];
+    }
+    highp float t = 0.0;
+    highp float wetPath = 0.0, dryPath = 0.0;
+    highp uint mediumKind = 0u;
+    bool firstWet = false;
+    highp uint count = 0u, pathHash = 2166136261u;
+    // Number of positive cell intervals in a finite axis-aligned domain.
+    int bound = extent.x + extent.y + extent.z - 2;
+    for (int n = 0; n < bound; ++n) {
+        if (any(lessThan(cell, ivec3(0))) || any(greaterThanEqual(cell, extent)))
+            return false;
+        highp float finish = min(1.0, min(next.x, min(next.y, next.z)));
+        if (finish > t) {
+            highp ivec3 page = cell / 16;
+            if (texelFetch(uFluidMediumPageTags, page, 0).r != uFluidMediumTag)
+                return false;
+            highp uint code = texelFetch(uFluidMediumPages, cell, 0).r;
+            if (code == 0u || code == 2u)
+                return false;
+            uint linear = uint(cell.x) + uint(extent.x) *
+                          (uint(cell.y) + uint(extent.y) * uint(cell.z));
+            pathHash = (pathHash ^ linear) * 16777619u;
+            pathHash = (pathHash ^ code) * 16777619u;
+            ++count;
+            highp float wetFraction = 0.0;
+            if (code != 1u) {
+                highp uint cellKind = code >> 8u;
+                highp uint height = code & 255u;
+                if ((cellKind != 1u && cellKind != 2u) || height == 0u || height > 128u)
+                    return false;
+                highp float ceiling = float(cell.y) - 0.5 + float(height) / 128.0;
+                if (t == 0.0)
+                    firstWet = start.y < ceiling;
+                if (delta.y == 0.0)
+                    wetFraction = start.y < ceiling ? finish - t : 0.0;
+                else {
+                    highp float cut = clamp((ceiling - start.y) / delta.y, t, finish);
+                    wetFraction = delta.y > 0.0 ? cut - t : finish - cut;
+                }
+                if (wetFraction > 0.0) {
+                    if (mediumKind != 0u && mediumKind != cellKind)
+                        return false;
+                    mediumKind = cellKind;
+                }
+            }
+            wetPath += wetFraction * len;
+            dryPath += (finish - t - wetFraction) * len;
+        }
+        if (finish == 1.0) {
+            wet = wetPath; dry = dryPath; full = wetPath + dryPath; kind = mediumKind;
+            startsWet = firstWet;
+            visits = count; signature = pathHash;
+            return true;
+        }
+        for (int axis = 0; axis < 3; ++axis) {
+            if (next[axis] == finish) {
+                cell[axis] += stepAxis[axis];
+                highp float face = float(cell[axis]) + (stepAxis[axis] > 0 ? 0.5 : -0.5);
+                next[axis] = (face - start[axis]) / delta[axis];
+            }
+        }
+        t = finish;
+    }
+    return false;
+}
 float computeUnderwaterFogFactor(float dist, float fogStart, float fogEnd,
                                  float minBlend) {
     float fogRange = max(fogEnd - fogStart, 0.001);
@@ -668,7 +774,35 @@ void main()
     float underwater_sky_fog = 0.0;
     vec3 underwater_fog_color = uFogColor;
 
-    if (uUnderwaterFogEnabled > 0.5 && uFluidSurfaceInvSize.x > 0.0 &&
+    highp float mediumWet = 0.0, mediumDry = 0.0, mediumFull = 0.0;
+    highp uint mediumKind = 0u, mediumVisits = 0u, mediumSignature = 0u;
+    bool mediumStartsWet = false;
+    bool mediumComplete = false;
+    if (uFluidMediumPathMode != 0) {
+        mediumComplete = traceFluidMedium(uCameraPos, vWorldPos, mediumWet, mediumDry,
+                                          mediumFull, mediumKind, mediumStartsWet,
+                                          mediumVisits, mediumSignature);
+        if (mediumComplete && mediumWet > 0.0 &&
+            (vFaceIndex != kCrossFaceIndex || mediumStartsWet)) {
+            frag_underwater = true;
+            underwater_fog_color = uUnderwaterFogColors[int(mediumKind)];
+            float min_blend = mediumStartsWet ? uUnderwaterFogMinBlend : 0.0;
+            float fog_factor = computeUnderwaterFogFactor(
+                mediumWet, uUnderwaterFogStart, uUnderwaterFogEnd, min_blend);
+            float real_sky_fog = computeDistanceFogFactor(
+                mediumFull, uFogStart, uFogEnd, uFogMinBlend, uFogDensity);
+#ifdef CUBA_WEST_WET_PACKET
+            westEntered = true; westDist = mediumWet; westMin = min_blend;
+            westIndex = mediumKind; westRamp = fog_factor; westSky = real_sky_fog;
+#endif
+            fog_factor *= 1.0 - real_sky_fog;
+#ifdef CUBA_WEST_WET_PACKET
+            westEffective = fog_factor;
+#endif
+            underwater_sky_fog = real_sky_fog;
+            FragColor.rgb = mix(FragColor.rgb, underwater_fog_color, fog_factor);
+        }
+    } else if (uUnderwaterFogEnabled > 0.5 && uFluidSurfaceInvSize.x > 0.0 &&
         (vFaceIndex != kCrossFaceIndex || uUnderwaterFogSubmerged > 0.5)) {
         float sy;
         float bottom_block_y;
@@ -795,6 +929,11 @@ void main()
             westWords[64]=uint(westBlock); westWords[65]=uint(westSurfaceBlock); westWords[66]=uint(westBottomBlock);
             westWords[67]=uint(westInSpan); westWords[68]=uint(westUnderSurface);
             westFloat(69u,vUV.x); westFloat(70u,vUV.y); westWords[71]=uint(vFaceIndex);
+            westWords[72] = uFluidMediumPathMode == 0 ? 0u : (mediumComplete ? 2u : 1u);
+            westFloat(73u,mediumWet); westFloat(74u,mediumDry); westFloat(75u,mediumFull);
+            westWords[76] = mediumKind; westWords[77] = mediumStartsWet ? 1u : 0u;
+            westWords[78] = mediumVisits; westWords[79] = mediumSignature;
+            westWords[80] = mediumComplete ? uFluidMediumTag : 0u;
         }
     }
 #endif
