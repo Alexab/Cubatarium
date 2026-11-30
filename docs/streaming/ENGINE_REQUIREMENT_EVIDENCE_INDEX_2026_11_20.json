@@ -5021,13 +5021,21 @@
       "sha256": "ed8dafb8d5816a2716cb45d126135b37798df1f565855a75e95b267150d27068",
       "scope": "Gameplay FP-arm source/field/material/depth/preGUI RGBA join and actual-copy controls. Native skin proof one fixed room/right pose; default studio isolation separate driver.",
       "remaining": "Full original stage/native/backend/performance/memory gates remain OPEN;30/42 unchanged."
+    },
+    {
+      "id": "S5.04.FP_HELD_BLOCK_NATIVE_MATERIAL_R1",
+      "status": "PASS_SCOPED_FULL_PARENT_OPEN",
+      "certificate": "S5_04_FP_HELD_BLOCK_FIELD_ACCEPTANCE_2026_11_30.json",
+      "sha256": "8b5875e83b037666ad2a53865c9f2e61d1e130bc8e20910a4d85757620976a67",
+      "scope": "Production held-block physical light migration; one genuine right-hand stone source/field/binder/atlas/depth/preGUI RGBA join,7copied controls; separate world/studio actual GL.",
+      "remaining": "Other native block variants and procedural fallback/full original stage/backend/performance/memory gates remain OPEN;30/42 unchanged."
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 E11/C06/E12 remains OPEN at the existing W81 provider/whole-runtime boundary; preserve accepted source/lifetime/W83 bounds, with no renewed directory/OS-object enumeration, assumed locks or invented caps. S5.04 FP gameplay-arm migration and one fixed native material join are accepted only by S5_04_FP_ARM_MATERIAL_FIELD_ACCEPTANCE_2026_11_30.json:6pose/program/skin bindings,right3material issues,3source-selected exact RGBA probes,all262144atlas bytes,5copied controls/exact restore; direct left/rightForearm1RGB and variants remain OPEN. Prior Full CPU transparency and synchronous queue cards remain unchanged. Next finite consumer is S5_04_FP_HELD_BLOCK_FIELD_SLICE_2026_11_30.json: source-only real stone geometry/atlas/UV feasibility, then bounded world-light migration and one fixed native material proof; procedural fallback remains separately OPEN. All original S0-S6 CPU/GPU/backend/native/RGB/wet/transparency/performance/memory/lifecycle/save-recovery requirements, historical9pending and requested2k/actual1924x1055 distinction remain.30/42 unchanged, final-stage reconciliation OPEN. Full matrix refresh once at final frozen source.",
+  "next_action": "S4.02 E11/C06/E12 stays OPEN at the existing W81 provider/whole-runtime boundary; preserve accepted source/lifetime/W83 bounds without renewed directory/OS-object enumeration, assumed locks or invented caps. S5.04 held-block world migration and one fixed stone native material join are accepted only by S5_04_FP_HELD_BLOCK_FIELD_ACCEPTANCE_2026_11_30.json:actual36index draw/current physical eye field,6source arm occluders,3source-selected exact RGBA probes,all6144atlas bytes,7copied controls/exact restore; source pose/tolerances unchanged. Prior arm/Full-transparency/synchronous-queue cards retained. Next finite consumer S5_04_FP_PROCEDURAL_FALLBACK_FIELD_SLICE_2026_11_30.json:source-only ordinary wood_pickaxe fallback rod feasibility, then procedural held-part world-light migration and one fixed native material proof; parsed variants remain separately OPEN. All original S0-S6 CPU/GPU/backend/native/RGB/wet/transparency/performance/memory/lifecycle/save-recovery scope, historical9pending and requested2k/actual1924x1055 distinction preserved.30/42 unchanged, final-stage reconciliation OPEN; refresh full matrix once at final frozen source.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -6275,6 +6283,46 @@
       "path": "build/desktop-msvc/s5-fp-arm-material/runtime-preservation-r1-final.json",
       "size_bytes": 3586,
       "sha256": "3620bf83ad13bd8eb9bbdfa07c846387a8e152ac6e98ca3d7d5a48de581b04f5"
+    },
+    "package_progress": {
+      "completed": 30,
+      "total": 42,
+      "final_stage_reconciliation": "OPEN",
+      "full_S0_S6_complete": false
+    }
+  },
+  "fp_held_block_r1_progress_2026_11_30": {
+    "status": "HELD_BLOCK_WORLD_MIGRATION_AND_FIXED_STONE_NATIVE_MATERIAL_ACCEPTED_FULL_PLAN_OPEN",
+    "master_baseline_commit": "d062bdc8807f7bef95b4b90a029fbe51a531749b",
+    "acceptance": {
+      "path": "docs/streaming/S5_04_FP_HELD_BLOCK_FIELD_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 22689,
+      "sha256": "8b5875e83b037666ad2a53865c9f2e61d1e130bc8e20910a4d85757620976a67"
+    },
+    "next_slice": {
+      "path": "docs/streaming/S5_04_FP_PROCEDURAL_FALLBACK_FIELD_SLICE_2026_11_30.json",
+      "size_bytes": 3124,
+      "sha256": "b204ef8cea6a3a148b9c2b1ce0b46314d4bc37017650009be27c87d710c8a0a9"
+    },
+    "native_source": "4828756055bd738635b10c3e1f7ef78a44041218",
+    "native_runs": 1,
+    "first_native_reference": "PASS",
+    "actual_block_index_count": 36,
+    "actual_arm_occlusion_issues": 6,
+    "source_selected_RGBA_probes": 3,
+    "exact_level0_RGBA_bytes": 6144,
+    "copied_negatives": 7,
+    "exact_reference_restore": true,
+    "FP_eye_requests_at_capture": 1,
+    "all_scene_light_requests_at_capture": 1,
+    "driver_phases": 4,
+    "arm_regression_rows": 4,
+    "legacy_regression_rows": 9,
+    "focused_python_tests": 4,
+    "preservation": {
+      "path": "build/desktop-msvc/s5-fp-held-block/runtime-preservation-r1-final.json",
+      "size_bytes": 3234,
+      "sha256": "cb988d8b1a23adf1490b29a9f541cd6ede429b49a0d90bd961f8655c1b5d0d23"
     },
     "package_progress": {
       "completed": 30,

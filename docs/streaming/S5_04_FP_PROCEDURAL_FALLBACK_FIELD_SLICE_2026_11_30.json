@@ -1,0 +1,35 @@
+{
+  "schema": "s5.04.fp-procedural-fallback-next-slice.v1",
+  "status": "SOURCE_FEASIBILITY_PENDING_NATIVE_UNTESTED",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "previous_scoped_acceptance": {
+    "path": "docs/streaming/S5_04_FP_HELD_BLOCK_FIELD_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 22689,
+    "sha256": "8b5875e83b037666ad2a53865c9f2e61d1e130bc8e20910a4d85757620976a67"
+  },
+  "authority": [
+    {
+      "path": "docs/streaming/S5_04_LEGACY_FP_IMPLEMENTATION_SLICE_2026_11_30.json",
+      "size_bytes": 9199,
+      "sha256": "a660e045e31362f00fb765608ae4b053ba1d003e8cf1a83cdcde40b5e4d31fe6"
+    },
+    {
+      "path": "docs/streaming/S5_04_LEGACY_FP_FIELD_GL_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 6555,
+      "sha256": "7ca8dc46943c2bd7f9498a1701114a1fa7c3777e1e42f2d46a2405593c9cef30"
+    }
+  ],
+  "consumer": "Gameplay procedural held-item fallback through ToolParts/DrawParts; scoped native case is ordinary wood_pickaxe source-coded fallback rod.",
+  "existing_source": "Use a fresh original-world clone and isolated QA item definition overriding only model to an absent external .gltf within the owned fixture. This returns before sibling glTF fallback, then ToolParts finds no asset and uses its existing one-cube rod. Preserve original definitions/assets and all other item visual/pose fields. No source geometry or actor-pose retune.",
+  "source_material": "Rod24vertices/36indices uses actual MetalTex1x1 RGBA180/185/195/255 from SolidTex. PartRGB185/190/200 only selects that texture and is not the sampled texel. Existing ToolJsonOffset/SizeToArm*.85 and .04min size/socket define geometry.",
+  "gap": "DrawHeld procedural branch currently calls DrawParts(*Shader,...) without physical world flag/gain. Migrate the procedural branch using existing lazy world item program and computed actor-eye intensity; default studio path retained. No new light request.",
+  "finite_steps": [
+    "Independently pin exact source-coded rod transforms/UV/texture construction and ordinary tool/arm pose. Prove3source-only visible strict-interior probes with .12/24 thresholds before opening color/depth. Preserve infeasible outcome; no pose/scale/material tuning.",
+    "Select the existing world program for procedural held parts, preserve neutral animation/studio and restore generic program. Add only bounded actual part/buffer/MVP/program/texture/uniform evidence needed for this existing branch.",
+    "Verify actual Release GL world0/.25/1 and studio isolation plus affected arm/block/legacy regressions.",
+    "Freeze source, canonical Release provenance, one serialized fixed original-room native case, current certified eye field/raw environment -> source RGB/alpha/D24/actual fulltexture join plus copied negative controls and exact restore. Preserve first result and originals."
+  ],
+  "remaining": "Parsed JSON part/material variants, other hands/poses/rooms/skins/backends and every original full S0-S6/native/performance/memory gate remain OPEN.30/42 unchanged; final full matrix refresh once source is frozen.",
+  "full_S0_S6_complete": false
+}
