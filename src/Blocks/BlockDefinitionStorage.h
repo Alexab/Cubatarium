@@ -157,10 +157,10 @@ private:
   const std::shared_ptr<const BlockDefinitionCatalog> &
   ThreadSnapshot() const;
   void Publish(std::shared_ptr<const BlockDefinitionCatalog> catalog);
+  static std::shared_ptr<const BlockDefinitionCatalog> MakeInitialCatalog();
   std::atomic<uint64_t> Revision{NextRevision()};
   // Published via atomic_load/store for cross-thread readers.
-  mutable std::shared_ptr<const BlockDefinitionCatalog> Active{
-      std::make_shared<BlockDefinitionCatalog>()};
+  mutable std::shared_ptr<const BlockDefinitionCatalog> Active{MakeInitialCatalog()};
 };
 
 } // namespace cutum

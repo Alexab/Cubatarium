@@ -328,6 +328,124 @@ inline bool CloneWriteExclusive(const std::filesystem::path &path, const CloneJs
   const bool written = std::fwrite(text.data(), 1, text.size(), file) == text.size();
   return std::fclose(file) == 0 && written;
 }
+inline int RunInitialSource(const std::filesystem::path &reportPath)
+{
+  CloneJson report{{"schema", "block-definition-initial-source.v1"},
+                   {"status", "FAIL"}, {"refusals", CloneJson::array()}};
+  try
+  {
+    Check(!std::filesystem::exists(reportPath), "initial catalog report must be fresh");
+    CatalogCandidateEnvelope source;
+    {
+      observation::Scope allocation(0);
+      source = BoundInitialDefinitionCatalog();
+    }
+    const auto preflight = observation::Snapshot();
+    report["source"] = {{"supported", source.supported}, {"overflow", source.overflow},
+      {"requested_heap_upper", source.requested_heap_upper}, {"preflight", CloneCounts(preflight)},
+      {"catalog_bytes", sizeof(BlockDefinitionCatalog)}, {"storage_bytes", sizeof(UBlockDefinitionStorage)},
+      {"coallocation_bytes", source.shared_blocks_bytes}};
+    Check(source.supported && !source.overflow && !preflight.attempts &&
+              sizeof(BlockDefinitionCatalog) == 144 && source.shared_blocks_bytes == 160 &&
+              source.requested_heap_upper == 792,
+          "the pinned initial catalog source formula and ABI must be qualified before construction");
+
+    std::optional<UBlockDefinitionStorage> storage, alias;
+    observation::Counts made, shared;
+    {
+      observation::Scope allocation;
+      storage.emplace();
+      made = observation::Snapshot();
+      alias.emplace(*storage);
+      shared = observation::Snapshot();
+    }
+    auto initial = storage->GetCatalogSnapshot();
+    const auto tag = initial->RetainedPublicationSourceUpper();
+    const bool shape = initial->ById.empty() && initial->NameToId.empty() &&
+        initial->ById.bucket_count() == 8 && initial->NameToId.bucket_count() == 8;
+    const bool exactOwner = alias->GetCatalogSnapshot() == initial;
+    const bool exactRequests = made.attempts == 5 && made.blocks == 5 && !made.refusals &&
+        made.live == source.requested_heap_upper && made.peak == source.requested_heap_upper;
+    const bool aliasNoRequests = shared.attempts == made.attempts && shared.live == made.live &&
+        shared.peak == made.peak && shared.blocks == made.blocks && !shared.refusals;
+    report["initial"] = {{"normal_shape_verified", shape}, {"ordinary_requests_verified", exactRequests},
+      {"alias_same_owner", exactOwner}, {"alias_zero_requests", aliasNoRequests}, {"retained_source_upper", tag},
+      {"by_id_buckets", initial->ById.bucket_count()}, {"name_to_id_buckets", initial->NameToId.bucket_count()},
+      {"made", CloneCounts(made)}, {"with_alias", CloneCounts(shared)}};
+    Check(shape && exactRequests && exactOwner && aliasNoRequests,
+          "default storage makes only the pinned empty allocation and a copied storage aliases it");
+    Check(tag == source.requested_heap_upper,
+          "initial empty catalog is missing the declared source upper");
+
+    {
+      BlockDefinitionCatalog raw, detached(*initial), assigned;
+      assigned = *initial;
+      UBlockDefinitionStorage direct;
+      direct.ReplaceAll({}, {});
+      const bool unqualified = !raw.RetainedPublicationSourceUpper() &&
+          !detached.RetainedPublicationSourceUpper() && !assigned.RetainedPublicationSourceUpper() &&
+          !direct.GetCatalogSnapshot()->RetainedPublicationSourceUpper();
+      report["raw_copy_and_replace_all_unqualified"] = unqualified;
+      Check(unqualified, "raw catalogs and direct replacement do not gain a factory tag");
+    }
+
+    std::weak_ptr<const BlockDefinitionCatalog> weak = initial;
+    initial.reset();
+    storage.reset();
+    const auto aliasOnly = observation::Snapshot();
+    Check(!weak.expired() && aliasOnly.live == made.live && aliasOnly.blocks == made.blocks,
+          "the storage alias retains the exact initial owner");
+    alias.reset();
+    const auto weakOnly = observation::Snapshot();
+    Check(weak.expired() && weakOnly.live == source.shared_blocks_bytes && weakOnly.blocks == 1,
+          "last strong release retires empty map backing and leaves one weak coallocation");
+    weak.reset();
+    const auto retired = observation::Snapshot();
+    Check(!retired.live && !retired.blocks, "last weak release retires the initial allocation");
+    report["retirement"] = {{"alias_only", CloneCounts(aliasOnly)}, {"weak_only", CloneCounts(weakOnly)},
+                             {"retired", CloneCounts(retired)}};
+
+    for (size_t prefix = 0; prefix < made.attempts; ++prefix)
+    {
+      std::optional<UBlockDefinitionStorage> target;
+      bool refused = false;
+      {
+        observation::Scope allocation(prefix);
+        try { target.emplace(); }
+        catch (const std::bad_alloc &) { refused = true; }
+      }
+      const auto counts = observation::Snapshot();
+      report["refusals"].push_back({{"prefix", prefix}, {"allocation", CloneCounts(counts)},
+                                   {"factory_result_absent", !target}});
+      Check(refused && !target && counts.attempts == prefix + 1 && counts.refusals == 1 &&
+                !counts.live && !counts.blocks && counts.peak <= source.requested_heap_upper,
+            "every actual default allocation refusal retires the incomplete candidate");
+    }
+    {
+      observation::Scope allocation;
+      storage.emplace();
+    }
+    const auto retry = observation::Snapshot();
+    const auto retryTag = storage->GetCatalogSnapshot()->RetainedPublicationSourceUpper();
+    storage.reset();
+    const auto retryRetired = observation::Snapshot();
+    report["retry"] = {{"retained_source_upper", retryTag}, {"allocation", CloneCounts(retry)},
+                        {"retired", CloneCounts(retryRetired)}};
+    Check(retryTag == source.requested_heap_upper && retry.live == made.live && retry.peak == made.peak &&
+              retry.blocks == made.blocks && retry.attempts == made.attempts && !retry.refusals &&
+              !retryRetired.live && !retryRetired.blocks,
+          "default construction retries with the same declared source and retires cleanly");
+    report["status"] = "PASS_SCOPED_INITIAL_DEFINITION_SOURCE";
+  }
+  catch (const std::exception &error)
+  {
+    report["failure"] = error.what();
+  }
+  const bool written = CloneWriteExclusive(reportPath, report);
+  std::cout << report.at("status").get<std::string>() << " " << reportPath << std::endl;
+  return written && report.at("status") == "PASS_SCOPED_INITIAL_DEFINITION_SOURCE" ? 0 : 1;
+}
+
 inline int RunCloneMeasurement(const std::filesystem::path &scratch,
                                 const std::filesystem::path &report_path)
 {

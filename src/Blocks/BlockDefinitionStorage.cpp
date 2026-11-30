@@ -15,6 +15,16 @@ namespace fs = std::filesystem;
 using json = nlohmann::json;
 
 std::shared_ptr<const BlockDefinitionCatalog>
+UBlockDefinitionStorage::MakeInitialCatalog()
+{
+  const auto source = BoundInitialDefinitionCatalog();
+  auto catalog = std::make_shared<BlockDefinitionCatalog>();
+  if (source.supported && !source.overflow)
+    catalog->PublicationSourceUpper = source.requested_heap_upper;
+  return catalog;
+}
+
+std::shared_ptr<const BlockDefinitionCatalog>
 UBlockDefinitionStorage::GetCatalogSnapshot() const
 {
   return std::atomic_load_explicit(&Active, std::memory_order_acquire);

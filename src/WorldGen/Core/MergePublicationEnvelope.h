@@ -95,6 +95,29 @@ inline CatalogCandidateEnvelope BoundDefinitionPublication(const DefinitionPubli
       mul(mul(rows,4),add(node,16*2*sizeof(void*)+256)));
   return out;
 }
+// Source for default construction under the pinned Win64 MSVC STL profile.
+// Each empty hash has one list sentinel and two entries per minimum bucket.
+inline CatalogCandidateEnvelope BoundInitialDefinitionCatalog()
+{
+  CatalogCandidateEnvelope out;
+  out.supported = StlSourceStorage::SupportedProfile();
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  if (out.supported)
+  {
+    using ById = decltype(BlockDefinitionCatalog::ById);
+    using NameToId = decltype(BlockDefinitionCatalog::NameToId);
+    static_assert(sizeof(ById::iterator) == sizeof(void *) &&
+                  sizeof(NameToId::iterator) == sizeof(void *));
+    constexpr size_t emptyBuckets = 8 * 2 * sizeof(void *);
+    out.shared_blocks_bytes = sizeof(std::_Ref_count_obj2<BlockDefinitionCatalog>);
+    out.requested_heap_upper = out.shared_blocks_bytes +
+        sizeof(std::_List_node<ById::value_type, void *>) +
+        sizeof(std::_List_node<NameToId::value_type, void *>) + 2 * emptyBuckets;
+  }
+#endif
+  return out;
+}
+
 struct TexturePublicationDomain
 {
   size_t packs{},png_rows{},max_path_units{},id_max_bytes{},extra_filesystem_diagnostic_upper{};
