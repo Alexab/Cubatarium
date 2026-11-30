@@ -398,6 +398,7 @@ void UBlockMergeRegistry::ResolveTextureAtlas(
 
 void UBlockMergeRegistry::AssignRuntimeIds(MutableMergeRebuildSource *source)
 {
+  if(source)source->BeforeClearBindings();
   NameToId.clear();
   LongestBoundNameBytes = 0;
   IdToName.clear();
@@ -531,7 +532,7 @@ BlockId UBlockMergeRegistry::CreateSyntheticBlock(const std::string &name)
   if (nextId == BLOCK_AIR)
     return BLOCK_AIR;
 
-  InvalidateMutableSource(); // no fed synthetic payload declaration yet
+  MutableMergeRebuildSource source(*this,MutableMergeRebuildSource::Purpose::Mutation,MutableMergeSourceCertificate::Kind::Synthetic);
   MergedEntry entry;
   entry.Definition.Name = name;
   entry.Definition.Id = nextId;
@@ -554,9 +555,11 @@ BlockId UBlockMergeRegistry::CreateSyntheticBlock(const std::string &name)
 
   // Publish the definition after its index and descriptor backing is ready.
   static_assert(std::is_nothrow_move_assignable_v<MergedEntry>);
+  source.BeforeRowMove(name,entry);source.BeforeBinding(name,desc);
   PublishBlockBinding(name, std::move(desc), NameToId, IdToName, CubeDescs,
                       [&] { BlocksByName.insert_or_assign(name, std::move(entry)); });
   LongestBoundNameBytes = std::max(LongestBoundNameBytes, name.size());
+  source.Commit();
   return nextId;
 }
 
@@ -630,14 +633,17 @@ BlockId UBlockMergeRegistry::RegisterRuntimeBlock(
   {
     return BLOCK_AIR;
   }
-  InvalidateMutableSource(); // typed overlay feed is a separate finite next slice
+  MutableMergeRebuildSource source(*this,MutableMergeRebuildSource::Purpose::Mutation,MutableMergeSourceCertificate::Kind::RuntimeRegister);
   RuntimeOverlay.erase(std::remove_if(RuntimeOverlay.begin(),
                                       RuntimeOverlay.end(), [&](const auto &p)
-                                      { return p.first.Name == def.Name; }),
+                                      { const bool remove=p.first.Name==def.Name;if(remove)source.BeforeOverlayErase(p);return remove; }),
                        RuntimeOverlay.end());
+  source.BeforeOverlayAppend(def,stems);
   RuntimeOverlay.push_back({def, stems});
+  source.BeforeRemovedErase(def.Name);
   RuntimeOverlayRemoved.erase(def.Name);
   RuntimeOverlayDirty = true;
+  source.Commit();
   if (NameToId.count(def.Name))
   {
     return NameToId.at(def.Name);
@@ -653,12 +659,12 @@ RuntimeOverlayFlushResult UBlockMergeRegistry::FlushRuntimeOverlay()
   {
     return result;
   }
-  InvalidateMutableSource(); // dirty overlay writer remains explicitly unfed
+  MutableMergeRebuildSource source(*this,MutableMergeRebuildSource::Purpose::Mutation,MutableMergeSourceCertificate::Kind::RuntimeFlush);
   if (!PlaceholderCache)
   {
     RuntimeOverlayDirty = false;
-    RuntimeOverlayRemoved.clear();
-    return result;
+    source.BeforeRemovedClear();RuntimeOverlayRemoved.clear();
+    source.Commit();return result;
   }
 
   for (const std::string &name : RuntimeOverlayRemoved)
@@ -681,13 +687,14 @@ RuntimeOverlayFlushResult UBlockMergeRegistry::FlushRuntimeOverlay()
     entry.Definition = rt.first;
     entry.Stems = rt.second;
     entry.OwnerPackId = "runtime";
+    source.BeforeRow(rt.first.Name,entry);
     BlocksByName[rt.first.Name] = entry;
   }
   if (!RuntimeOverlay.empty())
   {
-    ResolveTextureAtlas(sorted);
+    ResolveTextureAtlas(sorted,&source);
   }
-  AssignRuntimeIds();
+  AssignRuntimeIds(&source);
 
   for (const auto &rt : RuntimeOverlay)
   {
@@ -707,8 +714,8 @@ RuntimeOverlayFlushResult UBlockMergeRegistry::FlushRuntimeOverlay()
   }
 
   RuntimeOverlayDirty = false;
-  RuntimeOverlayRemoved.clear();
-  return result;
+  source.BeforeRemovedClear();RuntimeOverlayRemoved.clear();
+  source.Commit();return result;
 }
 
 BlockEmissionPublication UBlockMergeRegistry::UpdateCommittedRuntimeEmission(
@@ -758,14 +765,16 @@ BlockEmissionPublication UBlockMergeRegistry::UpdateCommittedRuntimeEmission(
 void UBlockMergeRegistry::UnregisterRuntimeBlock(const std::string &name)
 {
   std::unique_lock lock(CatalogMutex);
-  InvalidateMutableSource(); // before erase or removed-set allocation
+  MutableMergeRebuildSource source(*this,MutableMergeRebuildSource::Purpose::Mutation,MutableMergeSourceCertificate::Kind::RuntimeUnregister);
   RuntimeOverlay.erase(std::remove_if(RuntimeOverlay.begin(),
                                       RuntimeOverlay.end(), [&](const auto &p)
-                                      { return p.first.Name == name; }),
+                                      { const bool remove=p.first.Name==name;if(remove)source.BeforeOverlayErase(p);return remove; }),
                        RuntimeOverlay.end());
+  source.BeforeRowErase(name);
   BlocksByName.erase(name);
+  source.BeforeRemovedInsert(name);
   RuntimeOverlayRemoved.insert(name);
-  RuntimeOverlayDirty = true;
+  RuntimeOverlayDirty = true;source.Commit();
 }
 
 DefinitionPublicationInput UBlockMergeRegistry::InspectDefinitionPublicationLocked() const

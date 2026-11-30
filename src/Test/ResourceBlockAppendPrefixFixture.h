@@ -150,9 +150,9 @@ inline int Run(const char *reportPath)
     check(merge->GetMutableSourceCertificate().kind==MutableMergeSourceCertificate::Kind::Rebuild&&merge->RetainedMutableSourceUpper()>0,"coherent known-entry Rebuild has separate retained source;private Append operation peak is not its certificate");
 #if defined(_WIN64)&&defined(_MSVC_STL_VERSION)&&_ITERATOR_DEBUG_LEVEL==0
     static_assert(sizeof(ResourceBlockSourceReceipt)==80);
-    check(sizeof(UBlockMergeRegistry)==592+sizeof(MutableMergeSourceCertificate)&&sizeof(std::_Ref_count_obj2<UBlockMergeRegistry>)==608+sizeof(MutableMergeSourceCertificate),"receipt80 and retained40 inline metadata are separate from existing registry560/coallocation576");
+    check(sizeof(UBlockMergeRegistry)==592+sizeof(MutableMergeSourceCertificate)+sizeof(MutableMergeRetainedComponents)&&sizeof(std::_Ref_count_obj2<UBlockMergeRegistry>)==608+sizeof(MutableMergeSourceCertificate)+sizeof(MutableMergeRetainedComponents),"receipt80,retained40 and current component ledger72 are separate inline source metadata");
     report["layout"]={{"block_source_receipt",sizeof(ResourceBlockSourceReceipt)},{"registry",sizeof(UBlockMergeRegistry)},{"coallocation",sizeof(std::_Ref_count_obj2<UBlockMergeRegistry>)},
-        {"new_inline_delta",32},{"retained_metadata_delta",sizeof(MutableMergeSourceCertificate)},{"admission_stack",sizeof(ResourceBlockAppendAdmission)},{"resource_pack_block",sizeof(ResourcePackBlock)}};
+        {"new_inline_delta",32},{"retained_metadata_delta",sizeof(MutableMergeSourceCertificate)},{"current_components_delta",sizeof(MutableMergeRetainedComponents)},{"admission_stack",sizeof(ResourceBlockAppendAdmission)},{"resource_pack_block",sizeof(ResourcePackBlock)}};
 #endif
   }catch(const std::exception &error){++failures;report["exception"]=error.what();}
   report["failed_checks"]=failures;report["status"]=failures?"FAIL":"PASS_SCOPED_PRIVATE_APPEND_SOURCE";

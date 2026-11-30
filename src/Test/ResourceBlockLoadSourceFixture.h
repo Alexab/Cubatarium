@@ -145,8 +145,8 @@ inline int Run(const char *reportPath)
     merge->Rebuild({shortPack},{},16);const auto current=merge->GetBlockFileSource();
     check(current.complete&&current.files==1&&current.logical_bytes==shortRow.size()&&current.candidate_conversion_sum==ExpectedConversion(shortRow.size())&&
         current.candidate_conversion_sum!=old.candidate_conversion_sum,"next Rebuild resets source prefix without historical tag multiplication");
-    BlockDefinition runtime;runtime.Name="unfed_runtime";runtime.Types={"solid"};merge->RegisterRuntimeBlock(runtime,{});
-    check(merge->RetainedMutableSourceUpper()==0,"public runtime mutation and unknown prior/override backing never gain full-owner source qualification");
+    BlockDefinition runtime;runtime.Name="unfed_runtime";runtime.Types={"solid"};runtime.DigGroups.max_load_factor(0.5f);merge->RegisterRuntimeBlock(runtime,{});
+    check(merge->RetainedMutableSourceUpper()==0,"unsupported runtime input and unknown prior backing never gain full-owner source qualification");
     report["ordinary_owner"]={{"old_files",old.files},{"old_conversion_sum",old.candidate_conversion_sum},
         {"current_files",current.files},{"current_conversion_sum",current.candidate_conversion_sum},{"alias64_owners",many.MergeBlockSourceOwners()},
         {"mutable_owner_source_upper",merge->RetainedMutableSourceUpper()},{"append_growth_source_upper",0}};
@@ -158,8 +158,8 @@ inline int Run(const char *reportPath)
         {"sax",sizeof(detail::CatalogJsonSax)},{"source_only_registry_delta",sizeof(ResourceBlockSourceReceipt)},
         {"original_json_receipt_bytes",48},{"append_metadata_bytes",sizeof(ResourceBlockSourceReceipt)-48},
         {"source_only_registry_delta_scope","current block-file receipt includes JSON48+Append32;not total mutable registry delta"},
-        {"override_source_receipt",sizeof(TextureOverrideSourceReceipt)},{"mutable_source_certificate",sizeof(MutableMergeSourceCertificate)},
-        {"total_source_registry_delta_from_851",sizeof(ResourceBlockSourceReceipt)+sizeof(TextureOverrideSourceReceipt)+sizeof(MutableMergeSourceCertificate)},
+        {"override_source_receipt",sizeof(TextureOverrideSourceReceipt)},{"mutable_source_certificate",sizeof(MutableMergeSourceCertificate)},{"mutable_components",sizeof(MutableMergeRetainedComponents)},
+        {"total_source_registry_delta_from_851",sizeof(ResourceBlockSourceReceipt)+sizeof(TextureOverrideSourceReceipt)+sizeof(MutableMergeSourceCertificate)+sizeof(MutableMergeRetainedComponents)},
         {"storage_inspector",sizeof(detail::CatalogStorageInspector)},
         {"definition_publication_inspector",sizeof(DefinitionPublicationInspector)},
         {"publication_root_inspector",sizeof(CatalogPublicationRootInspector)},

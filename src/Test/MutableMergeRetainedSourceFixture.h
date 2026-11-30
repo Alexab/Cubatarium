@@ -95,7 +95,7 @@ inline int Run(const char *reportPath)
       {std::lock_guard lock(observation::StateMutex);observation::State.active=false;}
       {CatalogRuntimeDomain once,many;once.Merge(owner);for(int i=0;i<64;++i)many.Merge(owner);oneAlias=once.MergeRetainedSource();manyAliases=many.MergeRetainedSource();}
       {std::lock_guard lock(observation::StateMutex);observation::State.active=true;}
-      BlockDefinition runtime;runtime.Name="genuinely_unfed_runtime";runtime.Types={"solid"};beforeUnknown=owner->RetainedMutableSourceUpper();
+      BlockDefinition runtime;runtime.Name="genuinely_unfed_runtime";runtime.Types={"solid"};runtime.DigGroups.max_load_factor(0.5f);beforeUnknown=owner->RetainedMutableSourceUpper();
       owner->RegisterRuntimeBlock(runtime,{});afterUnknown=owner->RetainedMutableSourceUpper();
       // Fixture input remains a separate owner until block end; the following
       // UNKNOWN case makes no exact-live qualification claim.
@@ -124,7 +124,7 @@ inline int Run(const char *reportPath)
     report["aggregate_overflow_control"]={{"child_known",overflowChild.known},{"child_overflow",overflowChild.overflow},
       {"owners",overflowAggregate.owners},{"known",overflowAggregate.known},{"unknown",overflowAggregate.unknown},
       {"aggregate_overflow",overflowAggregate.overflow},{"qualified_upper",overflowAggregate.Qualified()}};
-    check(beforeUnknown>0&&afterUnknown==0,"genuinely unfed runtime writer invalidates source before mutable ownership changes");
+    check(beforeUnknown>0&&afterUnknown==0,"unsupported runtime input profile invalidates source before mutable ownership changes");
     check(unknownValues&&!rows[6].source.known&&rows[6].source.Qualified()==0,"unknown prior Rebuild preserves ordinary output without post-census source promotion");
     // runtime fixture input's default DigGroups sentinel/buckets are destroyed
     // only at the enclosing block end, therefore verify final epoch after it.
@@ -148,8 +148,8 @@ inline int Run(const char *reportPath)
     bool zero=true;for(size_t i=0;i<7;++i)zero=zero&&rows[i].no_inspection_allocations;
     check(zero&&refused.no_inspection_allocations&&unknown.no_inspection_allocations&&fresh.no_inspection_allocations,"typed verification and same-lock metadata copy issue zero allocation requests");
 #if defined(_MSVC_STL_VERSION)&&_ITERATOR_DEBUG_LEVEL==0&&defined(_WIN64)
-    check(sizeof(MutableMergeSourceCertificate)==40&&sizeof(MutableMergeSourceAggregate)==40&&sizeof(UBlockMergeRegistry)==632&&sizeof(std::_Ref_count_obj2<UBlockMergeRegistry>)==648,
-      "pinned ABI adds certificate40 inline and entry stamp8 without a new heap owner");
+    check(sizeof(MutableMergeSourceCertificate)==40&&sizeof(MutableMergeSourceAggregate)==40&&sizeof(MutableMergeRetainedComponents)==72&&sizeof(UBlockMergeRegistry)==704&&sizeof(std::_Ref_count_obj2<UBlockMergeRegistry>)==720,
+      "pinned ABI retains certificate40/entry8 and adds current component ledger72 without a new heap owner");
     report["layout"]={{"certificate",sizeof(MutableMergeSourceCertificate)},{"aggregate",sizeof(MutableMergeSourceAggregate)},
       {"registry",sizeof(UBlockMergeRegistry)},{"coallocation",sizeof(std::_Ref_count_obj2<UBlockMergeRegistry>)},
       {"merged_node",UBlockMergeRegistry::SourceLayout().merged_node},{"storage_inspector",sizeof(detail::CatalogStorageInspector)},
@@ -157,7 +157,7 @@ inline int Run(const char *reportPath)
 #endif
   }catch(const std::exception &error){++failures;report["exception"]=error.what();}
   report["failures"]=failures;report["status"]=failures?"FAIL":"PASS_SCOPED_KNOWN_REBUILD_RETAINED_SOURCE";
-  report["scope"]="Mutable M current payload declaration only, supported known-entry Rebuild/stock settings. Prospective operation peaks/parser/stream/provider, M object/control, shared placeholder, wrapper/immutable old-current versions are separate. Unfed synthetic/register/dirtyflush/unregister remain unknown0. All-nine binding and whole C05/C06/E12/full S0-S6 remain OPEN.";
+  report["scope"]="Mutable M current payload declaration only, supported known-entry Rebuild/stock settings. Prospective operation peaks/parser/stream/provider, M object/control, shared placeholder, wrapper/immutable old-current versions are separate. Unsupported input profiles and unknown histories remain0; supported stock mutators carry current components. All-nine binding and whole C05/C06/E12/full S0-S6 remain OPEN.";
   std::ofstream out(path,std::ios::binary);out<<report.dump(2)<<'\n';if(!out)return 1;std::cout<<"mutable_merge_retained status="<<report["status"].get<std::string>()<<" failures="<<failures<<'\n';return failures?1:0;
 }
 } // namespace cutum::mutable_merge_retained_fixture

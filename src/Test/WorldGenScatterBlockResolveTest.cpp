@@ -473,6 +473,7 @@ static void TestResourceCatalogCensus()
 #include "Test/ResourceBlockLoadSourceFixture.h"
 #include "Test/ResourceBlockAppendPrefixFixture.h"
 #include "Test/MutableMergeRetainedSourceFixture.h"
+#include "Test/MutableStockSourceFixture.h"
 #include "Test/TextureOverrideInputSourceFixture.h"
 #include "Test/CatalogCompositionFixture.h"
 #include "Test/SettingsCompositionFixture.h"
@@ -481,6 +482,8 @@ static void TestResourceCatalogCensus()
 
 int main(int argc,char **argv)
 {
+  if(argc==3&&std::string(argv[1])=="--mutable-merge-stock-source")
+    return cutum::mutable_stock_source_fixture::Run(argv[2]);
   if(argc==3&&std::string(argv[1])=="--mutable-merge-retained-source")
     return cutum::mutable_merge_retained_fixture::Run(argv[2]);
   if(argc==3&&std::string(argv[1])=="--resource-block-append-source")

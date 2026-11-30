@@ -44,7 +44,7 @@ struct MutableMergeSourceCertificate
 {
   size_t retained_payload_upper{},primary_payload_upper{},worldgen_payload_upper{};
   uint64_t generation{};
-  enum class Kind : uint8_t { Initial, Primary, Worldgen, Rebuild, Unfed } kind{Kind::Unfed};
+  enum class Kind : uint8_t { Initial, Primary, Worldgen, Rebuild, Unfed, RuntimeRegister, Synthetic, RuntimeFlush, RuntimeUnregister } kind{Kind::Unfed};
   bool known{},overflow{};
   size_t Qualified() const noexcept {return known&&!overflow?retained_payload_upper:0;}
 };
@@ -61,6 +61,13 @@ struct MutableMergeSourceAggregate
     payload_upper+=value.retained_payload_upper;
   }
   size_t Qualified() const noexcept {return !unknown&&!overflow?payload_upper:0;}
+};
+// Current live component declarations, not old peaks. Container shapes are
+// available in O(1) from private known-lineage capacities/bucket counts.
+struct MutableMergeRetainedComponents
+{
+  size_t packs{},block_keys{},block_rows{},names_text{},ids_text{},descriptor_children{};
+  size_t overlay_children{},overlay_copy_children{},removed_text{};
 };
 struct MutableMergeRebuildSource;
 
@@ -220,6 +227,7 @@ private:
 
   // Initialized before any default hash/list allocation. No payload census.
   MutableMergeSourceCertificate MutableSource;
+  MutableMergeRetainedComponents MutableComponents;
   ResourceBlockSourceReceipt BlockFileSource;
   TextureOverrideSourceReceipt OverrideFileSource;
   std::vector<ResourcePackManifest> ActivePacks;

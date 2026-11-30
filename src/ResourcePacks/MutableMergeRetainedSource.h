@@ -15,13 +15,16 @@ struct MutableMergeRebuildSource
 {
   using Registry=UBlockMergeRegistry;
   using Entry=Registry::MergedEntry;
+  using Overlay=std::pair<BlockDefinition,std::array<std::string,6>>;
   using Certificate=MutableMergeSourceCertificate;
-  Registry &owner;
+  enum class Purpose { Rebuild, Mutation };
+  Registry &owner;Purpose purpose;Certificate::Kind publish_kind;
   NameStorageEnvelope math{0,Supported(),false};
   bool known{};uint64_t generation{};
   size_t packs{},keep{},block_shape{},block_keys{},block_rows{};
   size_t names_shape{},names_text{},ids_shape{},ids_text{},descs_array{},descs_children{};
   size_t rows{},bindings{};
+  size_t overlay_array{},overlay_children{},overlay_copy_children{},removed_shape{},removed_text{};
   bool block_phase{},definition_phase{},override_phase{},atlas_phase{},binding_phase{};
 
   static constexpr bool Supported() noexcept
@@ -114,23 +117,47 @@ struct MutableMergeRebuildSource
     n=Add(n,TextCopy(old?&old->Root.native():nullptr,p.Root.native()));
     n=Add(n,TextVectorCopy(old?&old->Depends:nullptr,p.Depends));return Add(n,TextVectorCopy(old?&old->Conflicts:nullptr,p.Conflicts));}
 
-  explicit MutableMergeRebuildSource(Registry &value) noexcept:owner(value)
+  size_t DefinitionFreshCopy(const BlockDefinition &d) noexcept
+  {
+    // Copy CONSTRUCTOR differs from default+copy assignment: it clones the
+    // source unordered bucket count, including deliberate spare buckets.
+    if(d.DigGroups.max_load_factor()!=1.0f||d.DigGroups.load_factor()>1.0f)math.supported=false;
+    size_t n=Add(TextCopy<std::string>(nullptr,d.Name),TextCopy<std::string>(nullptr,d.DisplayName));
+    n=Add(n,TextVectorCopy<decltype(d.Types)>(nullptr,d.Types));n=Add(n,Hash<decltype(d.DigGroups)>(d.DigGroups.size(),d.DigGroups.bucket_count()));
+    for(const auto &e:d.DigGroups)n=Add(n,TextCopy<std::string>(nullptr,e.first));return n;
+  }
+  size_t OverlayNow(const Overlay &r) noexcept
+  {size_t n=DefinitionNow(r.first);for(const auto &s:r.second)n=Add(n,TextNow(s));return n;}
+  size_t OverlayFreshCopy(const BlockDefinition &definition,const std::array<std::string,6> &stems) noexcept
+  {size_t n=DefinitionFreshCopy(definition);for(const auto &s:stems)n=Add(n,TextCopy<std::string>(nullptr,s));return n;}
+  explicit MutableMergeRebuildSource(Registry &value,Purpose mode=Purpose::Rebuild,
+      Certificate::Kind kind=Certificate::Kind::Rebuild) noexcept:owner(value),purpose(mode),publish_kind(kind)
   {
     const auto entry=owner.MutableSource;known=entry.known&&!entry.overflow&&Supported();generation=entry.generation;
-    // Invalidation precedes ActivePacks assignment, clear, file IO, callbacks
-    // and every later target allocation. An exception cannot retain old Known.
-    owner.InvalidateMutableSource();
+    owner.InvalidateMutableSource(); // before every fallible owned mutation
     if(!known)return;
-    keep=Add(entry.primary_payload_upper,entry.worldgen_payload_upper);
-    keep=Add(keep,Buffer(owner.RuntimeOverlay.capacity(),sizeof(decltype(owner.RuntimeOverlay)::value_type)));
-    for(const auto &r:owner.RuntimeOverlay){keep=Add(keep,DefinitionNow(r.first));for(const auto &s:r.second)keep=Add(keep,TextNow(s));}
-    keep=Add(keep,HashNow(owner.RuntimeOverlayRemoved));for(const auto &s:owner.RuntimeOverlayRemoved)keep=Add(keep,TextNow(s));
-    // clear releases nodes/key/row children. Bucket arrays and descriptor
-    // array capacity remain; parser/pending/sorted/memo owners never enter.
-    block_shape=Hash<decltype(owner.BlocksByName)>(0,owner.BlocksByName.bucket_count());
-    names_shape=Hash<decltype(owner.NameToId)>(0,owner.NameToId.bucket_count());
-    ids_shape=Hash<decltype(owner.IdToName)>(0,owner.IdToName.bucket_count());
-    descs_array=Buffer(owner.CubeDescs.capacity(),sizeof(MergedCubeDesc));
+    const auto &current=owner.MutableComponents;
+    packs=current.packs;overlay_children=current.overlay_children;overlay_copy_children=current.overlay_copy_children;
+    overlay_array=Buffer(owner.RuntimeOverlay.capacity(),sizeof(decltype(owner.RuntimeOverlay)::value_type));
+    removed_shape=HashNow(owner.RuntimeOverlayRemoved);removed_text=current.removed_text;RefreshKeep();
+    if(purpose==Purpose::Rebuild){
+      block_shape=Hash<decltype(owner.BlocksByName)>(0,owner.BlocksByName.bucket_count());
+      names_shape=Hash<decltype(owner.NameToId)>(0,owner.NameToId.bucket_count());
+      ids_shape=Hash<decltype(owner.IdToName)>(0,owner.IdToName.bucket_count());
+      descs_array=Buffer(owner.CubeDescs.capacity(),sizeof(MergedCubeDesc));
+    }else{
+      // Scalar model plus O(1) typed shape reads; NEVER a full M census.
+      block_shape=HashNow(owner.BlocksByName);block_keys=current.block_keys;block_rows=current.block_rows;
+      names_shape=HashNow(owner.NameToId);names_text=current.names_text;
+      ids_shape=HashNow(owner.IdToName);ids_text=current.ids_text;
+      descs_array=Buffer(owner.CubeDescs.capacity(),sizeof(MergedCubeDesc));descs_children=current.descriptor_children;
+      rows=owner.BlocksByName.size();bindings=owner.CubeDescs.size();
+    }
+  }
+  void RefreshKeep() noexcept
+  {
+    keep=Add(owner.MutableSource.primary_payload_upper,owner.MutableSource.worldgen_payload_upper);
+    for(const auto part:{overlay_array,overlay_children,removed_shape,removed_text})keep=Add(keep,part);
   }
   ~MutableMergeRebuildSource() noexcept
   {if(!owner.MutableSource.known)owner.MutableSource.overflow=owner.MutableSource.overflow||math.overflow;}
@@ -145,6 +172,54 @@ struct MutableMergeRebuildSource
     const auto retained=RowCopy(old,input);Replace(block_rows,old?old->RetainedSourceUpper:0,retained);input.RetainedSourceUpper=retained;
     if(!old){++rows;block_keys=Add(block_keys,TextCopy<std::string>(nullptr,key));}
     block_shape=HashNext(owner.BlocksByName,rows);
+  }
+  void BeforeRowMove(const std::string &key,Entry &input) noexcept
+  {
+    if(!known)return;const auto found=owner.BlocksByName.find(key);const auto *old=found==owner.BlocksByName.end()?nullptr:&found->second;
+    const auto retained=RowNow(input);Replace(block_rows,old?old->RetainedSourceUpper:0,retained);input.RetainedSourceUpper=retained;
+    if(!old){++rows;block_keys=Add(block_keys,TextCopy<std::string>(nullptr,key));}block_shape=HashNext(owner.BlocksByName,rows);
+  }
+  void BeforeRowErase(const std::string &key) noexcept
+  {
+    if(!known)return;const auto found=owner.BlocksByName.find(key);if(found==owner.BlocksByName.end())return;
+    Replace(block_rows,found->second.RetainedSourceUpper,0);Replace(block_keys,TextNow(found->first),0);
+    if(!rows){math.supported=false;return;}--rows;block_shape=Hash<decltype(owner.BlocksByName)>(rows,owner.BlocksByName.bucket_count());
+  }
+  void BeforeOverlayErase(const Overlay &record) noexcept
+  {
+    if(!known)return;Replace(overlay_children,OverlayNow(record),0);
+    Replace(overlay_copy_children,OverlayFreshCopy(record.first,record.second),0);RefreshKeep();
+  }
+  void BeforeOverlayAppend(const BlockDefinition &definition,const std::array<std::string,6> &stems) noexcept
+  {
+    if(!known)return;const size_t incoming=OverlayFreshCopy(definition,stems),cap=owner.RuntimeOverlay.capacity(),n=owner.RuntimeOverlay.size()+1;
+    static_assert(std::is_same_v<Overlay,decltype(owner.RuntimeOverlay)::value_type>);
+    // Erase/remove only move-assigns survivors. Reallocation may COPY them.
+    static_assert(std::is_nothrow_move_assignable_v<Overlay>);
+    if(n>cap){
+      const size_t max=owner.RuntimeOverlay.max_size(),next=cap>max-cap/2?max:std::max(n,cap+cap/2);
+      overlay_array=Buffer(next,sizeof(Overlay));
+      if constexpr(!std::is_nothrow_move_constructible_v<Overlay>)overlay_children=overlay_copy_children;
+    }
+    overlay_children=Add(overlay_children,incoming);overlay_copy_children=Add(overlay_copy_children,incoming);RefreshKeep();
+  }
+  void BeforeRemovedErase(const std::string &name) noexcept
+  {
+    if(!known)return;const auto found=owner.RuntimeOverlayRemoved.find(name);if(found==owner.RuntimeOverlayRemoved.end())return;
+    Replace(removed_text,TextNow(*found),0);removed_shape=Hash<decltype(owner.RuntimeOverlayRemoved)>(owner.RuntimeOverlayRemoved.size()-1,owner.RuntimeOverlayRemoved.bucket_count());RefreshKeep();
+  }
+  void BeforeRemovedInsert(const std::string &name) noexcept
+  {
+    if(!known||owner.RuntimeOverlayRemoved.find(name)!=owner.RuntimeOverlayRemoved.end())return;
+    removed_text=Add(removed_text,TextCopy<std::string>(nullptr,name));removed_shape=HashNext(owner.RuntimeOverlayRemoved,owner.RuntimeOverlayRemoved.size()+1);RefreshKeep();
+  }
+  void BeforeRemovedClear() noexcept
+  {if(!known)return;removed_text=0;removed_shape=Hash<decltype(owner.RuntimeOverlayRemoved)>(0,owner.RuntimeOverlayRemoved.bucket_count());RefreshKeep();}
+  void BeforeClearBindings() noexcept
+  {
+    if(!known)return;bindings=0;names_text=0;ids_text=0;descs_children=0;
+    names_shape=Hash<decltype(owner.NameToId)>(0,owner.NameToId.bucket_count());
+    ids_shape=Hash<decltype(owner.IdToName)>(0,owner.IdToName.bucket_count());descs_array=Buffer(owner.CubeDescs.capacity(),sizeof(MergedCubeDesc));
   }
   void AssignName(Entry &entry,const std::string &name)
   {
@@ -180,13 +255,15 @@ struct MutableMergeRebuildSource
   }
   void Commit() noexcept
   {
-    if(!known||!block_phase||!definition_phase||!override_phase||!atlas_phase||!binding_phase||
-       !owner.BlockFileSource.complete||!owner.OverrideFileSource.complete||rows!=owner.BlocksByName.size()||bindings!=owner.CubeDescs.size()||
-       !math.supported||math.overflow||generation==UINT64_MAX)return;
-    size_t n=Add(packs,keep);for(const auto part:{block_shape,block_keys,block_rows,names_shape,names_text,ids_shape,ids_text,descs_array,descs_children})n=Add(n,part);
+    if(!known||!math.supported||math.overflow||generation==UINT64_MAX||rows!=owner.BlocksByName.size()||bindings!=owner.CubeDescs.size())return;
+    if(purpose==Purpose::Rebuild&&(!block_phase||!definition_phase||!override_phase||!atlas_phase||!binding_phase||
+       !owner.BlockFileSource.complete||!owner.OverrideFileSource.complete))return;
+    RefreshKeep();size_t n=Add(packs,keep);
+    for(const auto part:{block_shape,block_keys,block_rows,names_shape,names_text,ids_shape,ids_text,descs_array,descs_children})n=Add(n,part);
     if(!math.supported||math.overflow)return;
+    owner.MutableComponents={packs,block_keys,block_rows,names_text,ids_text,descs_children,overlay_children,overlay_copy_children,removed_text};
     owner.MutableSource.retained_payload_upper=n;owner.MutableSource.generation=generation+1;
-    owner.MutableSource.kind=Certificate::Kind::Rebuild;owner.MutableSource.overflow=false;owner.MutableSource.known=true;
+    owner.MutableSource.kind=publish_kind;owner.MutableSource.overflow=false;owner.MutableSource.known=true;
   }
 };
 } // namespace cutum
