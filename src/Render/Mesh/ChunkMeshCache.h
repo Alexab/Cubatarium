@@ -1621,8 +1621,15 @@ private:
   int ProcessPendingGpuMeshes(UBlockWorld &world, UBlockRegistry &registry,
                               int max_count, double budget_ms,
                               MeshRebuildTickStats &stats);
-  bool TryRebuildSynchronousChunk(const UBlockWorld &world, UBlockRegistry &registry,
-                                  glm::ivec3 coord, bool immediate = false);
+  enum class SynchronousRebuildResult : uint8_t
+  {
+    Processed,
+    DeferredCoordinate,
+    DeferredBatch
+  };
+  SynchronousRebuildResult TryRebuildSynchronousChunk(
+      const UBlockWorld &world, UBlockRegistry &registry, glm::ivec3 coord,
+      bool immediate = false);
   uint8_t ObserveSynchronousGreedyStorage(
       const ChunkMeshSnapshot &snapshot, const IUChunkMesher *backend,
       const std::vector<GreedyQuad> &quads,
@@ -1870,7 +1877,9 @@ private:
   bool SynchronousMeshDeliveryRegistered_{false};
   bool SynchronousMeshDeliveryApplying_{false};
   bool SynchronousMeshDeliveryCancelled_{false};
+  bool SynchronousDirtyRemeshNext_{false};
   uint64_t MeshDeliveryReset_{0};
+  std::array<size_t, 2> SynchronousDirtyCursor_{};
   struct GeometryAwaitingLight
   {
     MeshBuildResult result;

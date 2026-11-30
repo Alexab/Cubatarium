@@ -562,7 +562,8 @@ int UChunkMeshCache::SyncRebuildVisibleMissing(UBlockWorld &world,
     {
       continue;
     }
-    if (!TryRebuildSynchronousChunk(world, registry, candidate.coord))
+    if (TryRebuildSynchronousChunk(world, registry, candidate.coord) !=
+        SynchronousRebuildResult::Processed)
       break;
     if (!SynchronousMeshDelivery_ && !IsGeometryAwaitingLight(candidate.coord))
       ActiveMeshSourceRevision.erase(candidate.coord);
@@ -14934,41 +14935,84 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
   int rebuilt = 0;
   const int sync_budget =
       std::max(0, std::max(max_drain_per_frame, max_schedule_per_frame));
-  // Copy only the selected prefix. Build and publication callbacks can modify
-  // either lane, so no lane iterator may survive selection.
+  // The existing visit budget covers both lanes. A retained ticket advances
+  // its lane's cursor so an unavailable prefix cannot monopolize future ticks.
+  // Copy only those visits: publication callbacks can mutate or retire lanes.
+  const auto &first_mesh_queue = Dirty.FirstMeshQueue();
+  const auto &remesh_queue = Dirty.RemeshQueue();
+  const size_t count = std::min(Dirty.GetCount(), static_cast<size_t>(sync_budget));
+  const size_t remesh_share = (count + static_cast<size_t>(SynchronousDirtyRemeshNext_)) / 2;
+  const size_t reserved_remesh = std::min(remesh_queue.size(), remesh_share);
+  const size_t first_mesh_count =
+      std::min(first_mesh_queue.size(), count - reserved_remesh);
+  const size_t remesh_count = count - first_mesh_count;
+  const auto normalize_cursor = [](size_t cursor, size_t size) {
+    return size ? cursor % size : size_t{0};
+  };
+  auto cursor = SynchronousDirtyCursor_;
+  cursor[0] = normalize_cursor(cursor[0], first_mesh_queue.size());
+  cursor[1] = normalize_cursor(cursor[1], remesh_queue.size());
   std::vector<glm::ivec3> sync_candidates;
   try
   {
-    const size_t count = std::min(Dirty.GetCount(), size_t(sync_budget));
     sync_candidates.reserve(count);
-    const auto append = [&](const std::vector<glm::ivec3> &lane) {
-      const size_t n = std::min(lane.size(), count - sync_candidates.size());
-      sync_candidates.insert(sync_candidates.end(), lane.begin(), lane.begin() + n);
+    const auto append = [&](const std::vector<glm::ivec3> &lane, size_t next, size_t visits) {
+      for (size_t n = 0; n < visits; ++n)
+      {
+        sync_candidates.push_back(lane[next]);
+        next = (next + 1) % lane.size();
+      }
     };
-    append(Dirty.FirstMeshQueue());
-    append(Dirty.RemeshQueue());
+    append(first_mesh_queue, cursor[0], first_mesh_count);
+    append(remesh_queue, cursor[1], remesh_count);
   }
   catch (const std::bad_alloc &)
   {
     sync_candidates.clear();
   }
-  for (const auto &coord : sync_candidates)
+  const auto delivery_reset = MeshDeliveryReset_;
+  size_t first_mesh_visited = 0, remesh_visited = 0;
+  for (size_t visit = 0; visit < sync_candidates.size(); ++visit)
   {
-    if (SynchronousMeshDelivery_)
+    if (SynchronousMeshDelivery_ || BakedMeshFollowUp_ || ApplyingBakedMeshFollowUp_)
       break;
-    if (IsGeometryAwaitingLight(coord))
+    const bool visit_remesh = first_mesh_visited == first_mesh_count ||
+        (SynchronousDirtyRemeshNext_ && remesh_visited < remesh_count);
+    const size_t candidate_index = visit_remesh ? first_mesh_count + remesh_visited++
+                                                : first_mesh_visited++;
+    const auto coord = sync_candidates[candidate_index];
+    const auto same_lane = [&]() {
+      return visit_remesh ? Dirty.Contains(coord) && !Dirty.IsFirstMesh(coord)
+                          : Dirty.IsFirstMesh(coord);
+    };
+    if (same_lane())
     {
-      Dirty.Erase(coord);
-      continue;
+      if (IsGeometryAwaitingLight(coord))
+      {
+        Dirty.Erase(coord);
+      }
+      else
+      {
+        LastApplyWasRetainedPrior_ = false;
+        const auto result = TryRebuildSynchronousChunk(world, registry, coord);
+        if (delivery_reset != MeshDeliveryReset_ ||
+            result == SynchronousRebuildResult::DeferredBatch)
+          break;
+        if (result == SynchronousRebuildResult::Processed)
+        {
+          ClearSatisfiedScreenRayRepairPin(coord);
+          ++rebuilt;
+          ++stats.SyncRebuilt;
+          if (!LastApplyWasRetainedPrior_)
+            ++stats.Completed;
+        }
+      }
     }
-    LastApplyWasRetainedPrior_ = false;
-    if (!TryRebuildSynchronousChunk(world, registry, coord))
-      break;
-    ClearSatisfiedScreenRayRepairPin(coord);
-    ++rebuilt;
-    ++stats.SyncRebuilt;
-    if (!LastApplyWasRetainedPrior_)
-      ++stats.Completed;
+    const size_t lane_size = visit_remesh ? Dirty.GetRemeshCount() : Dirty.GetFirstMeshCount();
+    // When a visit releases its ticket, the next live entry slides into its slot.
+    cursor[visit_remesh] = normalize_cursor(cursor[visit_remesh] + same_lane(), lane_size);
+    SynchronousDirtyCursor_ = cursor;
+    SynchronousDirtyRemeshNext_ = !visit_remesh;
   }
   LastMeshDirtySyncN += rebuilt;
   LastMeshDirtySyncMs += take_seg_ms();
@@ -15247,6 +15291,8 @@ void UChunkMeshCache::DropReturnedMeshResult(glm::ivec3 coord)
 void UChunkMeshCache::ClearReturnedMeshResults(JobTerminalReason reason)
 {
   ++MeshDeliveryReset_;
+  SynchronousDirtyCursor_ = {};
+  SynchronousDirtyRemeshNext_ = false;
   ClearSynchronousMeshDelivery();
   for (const auto &result : ReturnedMeshResults_)
     if (result.jobId)
@@ -15422,7 +15468,8 @@ void UChunkMeshCache::RebuildChunkImmediate(const UBlockWorld &world,
     InvalidateInFlightMeshBuild(chunkCoord);
     return;
   }
-  if (!TryRebuildSynchronousChunk(world, registry, chunkCoord, /*immediate=*/true))
+  if (TryRebuildSynchronousChunk(world, registry, chunkCoord, /*immediate=*/true) !=
+      SynchronousRebuildResult::Processed)
     return;
   InvalidateVisibleList();
   LastMeshImmediateMs += std::chrono::duration<double, std::milli>(
@@ -15637,13 +15684,13 @@ void UChunkMeshCache::DrainBakedMeshFollowUp(const UBlockWorld &world)
   }
 }
 
-bool UChunkMeshCache::TryRebuildSynchronousChunk(const UBlockWorld &world,
-                                               UBlockRegistry &registry,
-                                               glm::ivec3 coord, bool immediate)
+UChunkMeshCache::SynchronousRebuildResult UChunkMeshCache::TryRebuildSynchronousChunk(
+    const UBlockWorld &world, UBlockRegistry &registry, glm::ivec3 coord,
+    bool immediate)
 {
   const auto *chunk = world.GetChunkManager().GetChunk(coord);
   if (chunk && !TryAdmitSynchronousMesh(*chunk, immediate))
-    return false;
+    return SynchronousRebuildResult::DeferredCoordinate;
 
   bool physical = false;
   try
@@ -15652,10 +15699,10 @@ bool UChunkMeshCache::TryRebuildSynchronousChunk(const UBlockWorld &world,
     if (immediate)
       InvalidateInFlightMeshBuild(coord);
     if (!ConfigureCapturePolicy(world))
-      return false;
+      return SynchronousRebuildResult::DeferredBatch;
     physical = CaptureStore.LightInputsPolicy() == MeshLightInputs::PhysicalField;
     if (BakedMeshFollowUp_ || ApplyingBakedMeshFollowUp_)
-      return false;
+      return SynchronousRebuildResult::DeferredBatch;
     RebuildChunk(world, registry, coord, physical);
   }
   catch (const std::bad_alloc &)
@@ -15664,13 +15711,13 @@ bool UChunkMeshCache::TryRebuildSynchronousChunk(const UBlockWorld &world,
       throw;
     // The original lane, priority and age survive partial mesh construction.
     // The normal scheduler retries without allocating a replacement ticket.
-    return false;
+    return SynchronousRebuildResult::DeferredCoordinate;
   }
   if (physical && SynchronousMeshDelivery_)
     DrainSynchronousMeshDelivery(world, registry);
   if (BakedMeshFollowUp_)
     DrainBakedMeshFollowUp(world);
-  return true;
+  return SynchronousRebuildResult::Processed;
 }
 
 UChunkMeshCache::MeshDeliveryStorage UChunkMeshCache::InspectMeshDeliveryStorage() const
