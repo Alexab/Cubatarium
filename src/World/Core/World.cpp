@@ -11707,7 +11707,7 @@ bool UWorld::TryFinalizeShutdownAfterQuiesce()
   return true;
 }
 
-void UWorld::PrepareForShutdownFast()
+void UWorld::PrepareForShutdownFast(FastGenerationExitObservation *observation)
 {
   // Harness / flight-sim: skip Quiesce waits entirely — cancel + abandon only.
   if (ShutdownPrepared)
@@ -11735,7 +11735,7 @@ void UWorld::PrepareForShutdownFast()
   CancelAsyncRelightWork();
   if (Streaming)
   {
-    Streaming->AbandonWorkersForProcessExit(std::chrono::milliseconds(0));
+    Streaming->AbandonWorkersForProcessExit(std::chrono::milliseconds(0), observation);
   }
   if (MeshService)
   {

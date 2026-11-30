@@ -202,6 +202,7 @@ class UWorldPersistence;
 class WorldSaveRelocation;
 struct TerrainRelightQueueSizes;
 class UWorldStreaming;
+struct FastGenerationExitObservation;
 class UChunkEmergeCoordinator;
 class IUPhysicsScheduler;
 class UWorldBlockPhysicsService;
@@ -443,7 +444,7 @@ public:
   [[nodiscard]] bool TryFinalizeShutdownAfterQuiesce();
   void PrepareForShutdown();
   /// Flight-only preparation for immediate std::_Exit with no C++ teardown.
-  void PrepareForShutdownFast();
+  void PrepareForShutdownFast(FastGenerationExitObservation *observation = nullptr);
   /// UX U5: metadata-only session refresh (storage marker, users,
   /// creatures, world data) without the full terrain-column dump or the
   /// 2s quiesce join. Terrain is persisted by the streaming layer / coop

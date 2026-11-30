@@ -34,6 +34,7 @@ namespace cutum
 class UColumnFlowExecutor;
 
 class UWorld;
+struct FastGenerationExitObservation;
 class UCore;
 class UWorldMeshService;
 class UChunkEmergeCoordinator;
@@ -100,7 +101,8 @@ public:
   /// Process exit: cancel gen, brief wait, then drop or leak workers so
   /// Join never blocks forever on late ChunkPopulate/carve.
   void AbandonWorkersForProcessExit(
-      std::chrono::milliseconds timeout = std::chrono::milliseconds(250));
+      std::chrono::milliseconds timeout = std::chrono::milliseconds(250),
+      FastGenerationExitObservation *observation = nullptr);
   void ResumeStreamerAfterQuiesce();
 
   UChunkEmergeCoordinator &GetEmergeCoordinator() { return *EmergeCoordinator; }

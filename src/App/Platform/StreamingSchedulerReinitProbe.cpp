@@ -2,6 +2,7 @@
 #include "App/WorldOperationRunner.h"
 #include "Core/Progress/IUProgressSink.h"
 #include "World/Core/World.h"
+#include "World/Streaming/FastGenerationExitObservation.h"
 #include "World/Streaming/WorldStreaming.h"
 #include "Test/GenerationProducerRetirementFixture.h"
 #include "Test/PipelineRetainedStorageFixture.h"
@@ -11,12 +12,221 @@
 #include "Test/MemberCallbackStorageFixture.h"
 #include "Test/RootStorageCompositionFixture.h"
 #include <atomic>
+#include <cstdint>
 #include <cstdlib>
 #include <fstream>
 #include <future>
+#if defined(_WIN32)
+#include <windows.h>
+#endif
 
 namespace cutum {
+namespace {
+
+constexpr glm::ivec3 FastExitActiveCoord{2048, 0, 2048};
+constexpr glm::ivec3 FastExitQueuedCoord{2048, 0, 2049};
+
+template <class T> std::uintptr_t FastExitOwnerId(const T *owner) noexcept
+{
+  return reinterpret_cast<std::uintptr_t>(owner);
+}
+
+void RequireFastExit(bool condition, const char *reason)
+{
+  if (!condition)
+    throw std::runtime_error(reason);
+}
+
+struct FastExitWorkerHold
+{
+  GenerationRetirementGate gate;
+  std::atomic<bool> live{false};
+  uint32_t threadId{};
+  ChunkGenerationToken token;
+
+  bool IsWaiting()
+  {
+    std::lock_guard lock(gate.mutex);
+    return gate.entered && !gate.release && live.load();
+  }
+};
+
+struct FastExitNativeGate final : UPipelineChunkPopulator
+{
+  std::shared_ptr<FastExitWorkerHold> hold;
+
+  FastExitNativeGate(UBlockRegistry &registry, std::shared_ptr<FastExitWorkerHold> state)
+      : UPipelineChunkPopulator(registry, nullptr, {}), hold(std::move(state)) {}
+
+  ChunkPopulateResult Populate(const ChunkPopulateRequest &request) override
+  {
+#if defined(_WIN32)
+    hold->threadId = GetCurrentThreadId();
+#endif
+    hold->token = request.token;
+    hold->live.store(true);
+    struct LeaveCallback
+    {
+      std::atomic<bool> &live;
+      ~LeaveCallback() { live.store(false); }
+    } leave{hold->live};
+    return hold->gate.Populate(request);
+  }
+};
+} // namespace
+
+struct FastGenerationExitProbe
+{
+  std::filesystem::path path;
+  // This survives an exception out of the flight scope after the detach.
+  std::shared_ptr<UWorld> world;
+  std::shared_ptr<FastExitWorkerHold> hold;
+  FastGenerationExitObservation before;
+  FastGenerationExitObservation detached;
+  std::weak_ptr<UConcurrentAllocationCountingResource> control;
+  std::weak_ptr<UBufferAllocationBudget> bufferBudget;
+  std::weak_ptr<std::atomic<size_t>> resultSlots;
+  uint64_t activeToken{}, queuedToken{};
+  nlohmann::json receipt;
+  std::string failure;
+
+  void Write() const
+  {
+    std::ofstream output(path, std::ios::binary);
+    output << receipt.dump(2) << '\n';
+    output.flush();
+    output.close();
+    RequireFastExit(static_cast<bool>(output), "cannot flush fast generation exit receipt");
+  }
+};
+
 struct StreamingSchedulerReinitProbe {
+  static nlohmann::json FastExitSample(FastGenerationExitProbe &probe,
+                                      FastGenerationExitObservation owners)
+  {
+    const auto &stream = *probe.world->Streaming;
+    const auto &scheduler = *owners.scheduler;
+    const auto pool = scheduler.Pool.GetSnapshot();
+    return {{"scheduler", FastExitOwnerId(owners.scheduler)},
+            {"populator", FastExitOwnerId(owners.populator)},
+            {"control", FastExitOwnerId(scheduler.ControlMemory.get())},
+            {"buffer_budget", FastExitOwnerId(scheduler.BufferBudget.get())},
+            {"result_slots", FastExitOwnerId(scheduler.RetainedResults.get())},
+            {"worker_thread_id", probe.hold->threadId},
+            {"worker_threads", pool.workers},
+            {"pool_active", pool.active},
+            {"pool_pending", pool.pending},
+            {"queued_count", scheduler.GetPendingQueueCount()},
+            {"completed_count", scheduler.GetCompletedReadyCount()},
+            {"gate_waiting", probe.hold->IsWaiting()},
+            {"active_token_current", stream.ChunkGenTokens.Current(FastExitActiveCoord).sequence == probe.activeToken},
+            {"queued_token_current", stream.ChunkGenTokens.Current(FastExitQueuedCoord).sequence == probe.queuedToken}};
+  }
+
+  static void ArmFastExit(FastGenerationExitProbe &probe)
+  {
+    using namespace std::chrono_literals;
+    auto &world = *probe.world;
+    RequireFastExit(world.Streaming && world.BlockRegistry && !world.ShutdownPrepared,
+                    "flight world cannot host the fast exit generation fixture");
+    auto &stream = *world.Streaming;
+    auto &chunks = world.BlockWorld.GetChunkManager();
+    RequireFastExit(!chunks.GetChunk(FastExitActiveCoord) && !chunks.GetChunk(FastExitQueuedCoord),
+                    "a fast exit probe coordinate was already published");
+
+    // At the end of the real flight, retire the old generation pair before
+    // replacing it. No render or streaming tick runs after this point.
+    stream.CancelChunkGeneration("fast_exit_probe_setup");
+    if (auto *previous = stream.GetChunkScheduler())
+      RequireFastExit(previous->WaitForWorkersIdle(3s),
+                      "flight generation did not become idle for the fixture");
+    stream.ChunkScheduler.reset();
+    stream.ChunkPopulator.reset();
+
+    probe.hold = std::make_shared<FastExitWorkerHold>();
+    auto populator = std::make_unique<FastExitNativeGate>(*world.BlockRegistry, probe.hold);
+    auto scheduler = std::make_unique<UChunkLoadScheduler>(*populator, stream.ChunkGenTokens);
+    const auto &settings = world.GetProceduralSettings();
+    try
+    {
+      RequireFastExit(scheduler->RequestLoad(FastExitActiveCoord, 1, settings),
+                      "fast exit active generation request refused");
+      const auto deadline = std::chrono::steady_clock::now() + 3s;
+      while (scheduler->StartQueuedGenerationWorkers(1) != 1)
+      {
+        RequireFastExit(std::chrono::steady_clock::now() < deadline,
+                        "fast exit active generation could not obtain normal worker admission");
+        std::this_thread::sleep_for(5ms);
+      }
+      probe.hold->gate.Wait();
+      RequireFastExit(scheduler->RequestLoad(FastExitQueuedCoord, 1, settings),
+                      "fast exit queued successor refused");
+      probe.activeToken = scheduler->ActiveTokens.at(FastExitActiveCoord).sequence;
+      probe.queuedToken = scheduler->ActiveTokens.at(FastExitQueuedCoord).sequence;
+      RequireFastExit(probe.hold->token.IsValidFor(FastExitActiveCoord, probe.activeToken) &&
+                          probe.activeToken != 0 && probe.queuedToken != 0 && probe.activeToken != probe.queuedToken,
+                      "live callback and queued successor do not have distinct current tokens");
+      probe.before = {scheduler.get(), populator.get()};
+      probe.control = scheduler->ControlMemory;
+      probe.bufferBudget = scheduler->BufferBudget;
+      probe.resultSlots = scheduler->RetainedResults;
+      auto before = FastExitSample(probe, probe.before);
+      RequireFastExit(before.at("worker_thread_id") > 0 && before.at("worker_threads") > 0 &&
+                          before.at("pool_active") == 1 && before.at("pool_pending") == 0 &&
+                          before.at("queued_count") == 1 && before.at("completed_count") == 0 &&
+                          before.at("gate_waiting") == true && before.at("active_token_current") == true &&
+                          before.at("queued_token_current") == true,
+                      "fast exit probe did not qualify one active and one queued generation");
+      before["active_coord"] = {FastExitActiveCoord.x, FastExitActiveCoord.y, FastExitActiveCoord.z};
+      before["queued_coord"] = {FastExitQueuedCoord.x, FastExitQueuedCoord.y, FastExitQueuedCoord.z};
+      before["active_token"] = probe.activeToken;
+      before["queued_token"] = probe.queuedToken;
+      probe.receipt["before"] = std::move(before);
+    }
+    catch (...)
+    {
+      probe.hold->gate.Release();
+      // Let the existing fast shutdown retire a partially armed pair. Its
+      // scheduler and token owner must outlive any worker returning from Populate.
+      stream.ChunkPopulator = std::move(populator);
+      stream.ChunkScheduler = std::move(scheduler);
+      throw;
+    }
+    stream.ChunkPopulator = std::move(populator);
+    stream.ChunkScheduler = std::move(scheduler);
+  }
+
+  static bool ObserveFastExitTerminal(FastGenerationExitProbe &probe)
+  {
+    RequireFastExit(probe.detached.scheduler == probe.before.scheduler &&
+                        probe.detached.populator == probe.before.populator && probe.detached.scheduler,
+                    "fast preparation did not detach the qualified generation pair");
+    const auto &world = *probe.world;
+    const auto &stream = *world.Streaming;
+    const auto &chunks = world.BlockWorld.GetChunkManager();
+    auto last = FastExitSample(probe, probe.detached);
+    last["busy_detach"] = true;
+    last["stream_scheduler_cleared"] = !stream.ChunkScheduler;
+    last["stream_populator_cleared"] = !stream.ChunkPopulator;
+    last["owners_retained"] = !probe.control.expired() && !probe.bufferBudget.expired() &&
+                              !probe.resultSlots.expired();
+    last["active_published"] = static_cast<bool>(chunks.GetChunk(FastExitActiveCoord));
+    last["queued_published"] = static_cast<bool>(chunks.GetChunk(FastExitQueuedCoord));
+    const auto &before = probe.receipt.at("before");
+    bool same_owners = true;
+    for (const char *field : {"scheduler", "populator", "control", "buffer_budget", "result_slots", "worker_thread_id"})
+      same_owners = same_owners && last.at(field) == before.at(field);
+    const bool passed = same_owners && last.at("worker_threads") == 0 &&
+        last.at("pool_active") == 1 && last.at("pool_pending") == 0 &&
+        last.at("queued_count") == 0 && last.at("completed_count") == 0 &&
+        last.at("gate_waiting") == true && last.at("active_token_current") == false &&
+        last.at("queued_token_current") == false && last.at("stream_scheduler_cleared") == true &&
+        last.at("stream_populator_cleared") == true && last.at("owners_retained") == true &&
+        last.at("active_published") == false && last.at("queued_published") == false;
+    probe.receipt["last_in_process"] = std::move(last);
+    return passed;
+  }
+
   struct NativeGate final : UPipelineChunkPopulator {
     GenerationRetirementGate &gate;
     NativeGate(UBlockRegistry &registry, GenerationRetirementGate &g)
@@ -343,5 +553,81 @@ void RunStreamingGenerationShutdownProbe(UCore &core)
   file << report.dump(2) << '\n';
   if (!file)
     throw std::runtime_error("cannot write normal generation shutdown report");
+}
+
+std::shared_ptr<FastGenerationExitProbe> ArmFastGenerationExitProbe(
+    const char *path, const std::shared_ptr<UWorld> &world,
+    const std::string &world_name, const std::string &flight_run_id,
+    int frame_count, int exit_code)
+{
+  auto probe = std::make_shared<FastGenerationExitProbe>();
+  probe->path = path;
+  probe->world = world;
+  const char *nonce = std::getenv("CUBA_FLIGHT_QA_FAST_GENERATION_EXIT_RUN_ID");
+  uint32_t pid = 0;
+#if defined(_WIN32)
+  pid = GetCurrentProcessId();
+#endif
+  probe->receipt = {{"schema", "fast-generation-exit.v1"},
+                    {"status", "FAIL"},
+                    {"phase", "before_fast_process_exit"},
+                    {"pid", pid},
+                    {"world", world_name},
+                    {"run_id", nonce ? nonce : ""},
+                    {"flight_run_id", flight_run_id},
+                    {"frame_count", frame_count},
+                    {"exit_code", exit_code}};
+  try
+  {
+    RequireFastExit(pid != 0 && nonce && *nonce && world && !world_name.empty() &&
+                        !flight_run_id.empty() && frame_count > 0 && exit_code == 0,
+                    "fast generation exit requires a successful Windows flight and run identity");
+    StreamingSchedulerReinitProbe::ArmFastExit(*probe);
+  }
+  catch (const std::exception &e)
+  {
+    probe->failure = e.what();
+  }
+  return probe;
+}
+
+FastGenerationExitObservation *ObserveFastGenerationExit(FastGenerationExitProbe *probe) noexcept
+{
+  return probe && probe->failure.empty() ? &probe->detached : nullptr;
+}
+
+int RecordFastGenerationExit(FastGenerationExitProbe &probe, int exit_code)
+{
+  if (probe.failure.empty() && !StreamingSchedulerReinitProbe::ObserveFastExitTerminal(probe))
+    probe.failure = "fast generation exit owner, token, work or publication state did not qualify";
+  if (!probe.failure.empty())
+  {
+    probe.receipt["reason"] = probe.failure;
+    exit_code = 1;
+  }
+  probe.receipt["status"] = exit_code == 0 ? "PASS" : "FAIL";
+  probe.receipt["exit_code"] = exit_code;
+  probe.Write();
+  if (exit_code == 0 && !probe.hold->IsWaiting())
+  {
+    RecordFastGenerationExitFailure(probe, "active generation left the gate before the receipt was flushed");
+    return 1;
+  }
+  return exit_code;
+}
+
+void RecordFastGenerationExitFailure(FastGenerationExitProbe &probe, const char *reason) noexcept
+{
+  try
+  {
+    probe.receipt["status"] = "FAIL";
+    probe.receipt["reason"] = reason;
+    probe.receipt["exit_code"] = 1;
+    probe.Write();
+  }
+  catch (...)
+  {
+    // The original flight exception is logged by the app. Preserve its exit.
+  }
 }
 }

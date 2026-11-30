@@ -1,4 +1,5 @@
 #include "World/Streaming/WorldStreaming.h"
+#include "World/Streaming/FastGenerationExitObservation.h"
 #include "App/Platform/Log.h"
 #include "App/Settings/RenderSettings.h"
 #include "Blocks/BlockRegistry.h"
@@ -6329,7 +6330,8 @@ void UWorldStreaming::CancelChunkGeneration(const char *reason)
 }
 
 void UWorldStreaming::AbandonWorkersForProcessExit(
-    const std::chrono::milliseconds timeout)
+    const std::chrono::milliseconds timeout,
+    FastGenerationExitObservation *observation)
 {
   if (Streamer)
   {
@@ -6351,8 +6353,10 @@ void UWorldStreaming::AbandonWorkersForProcessExit(
   // Workers still in carve/populate: detach threads, then leak scheduler +
   // populator so in-flight jobs do not use-after-free during process teardown.
   ChunkScheduler->ShutdownForProcessExit(std::chrono::milliseconds(0));
-  (void)ChunkScheduler.release();
-  (void)ChunkPopulator.release();
+  auto *scheduler = ChunkScheduler.release();
+  auto *populator = ChunkPopulator.release();
+  if (observation)
+    *observation = {scheduler, populator};
 }
 
 void UWorldStreaming::PauseChunkGeneration(

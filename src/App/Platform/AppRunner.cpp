@@ -1790,6 +1790,10 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
   }
 
   const bool normalShutdown = options.NormalShutdown;
+  const char *fast_generation_exit_path = normalShutdown
+      ? nullptr : std::getenv("CUBA_FLIGHT_QA_FAST_GENERATION_EXIT");
+  std::shared_ptr<FastGenerationExitProbe> fast_generation_exit;
+  std::string fast_generation_flight_run_id;
   std::optional<DesktopShutdownCheckpoint> shutdownCheckpoint;
   if (normalShutdown)
   {
@@ -3384,6 +3388,8 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
 #endif
         std::ostringstream run_id;
         run_id << world_name << '_' << std::put_time(&run_tm, "%Y%m%dT%H%M%S");
+        if (fast_generation_exit_path && *fast_generation_exit_path)
+          fast_generation_flight_run_id = run_id.str();
         std::string perf_jsonl = perf_path;
         for (char &c : perf_jsonl)
         {
@@ -3594,7 +3600,10 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
               << " — shutting down (" << (normalShutdown ? "normal" : "fast") << ')' << std::endl;
     if (!normalShutdown)
     {
-      world->PrepareForShutdownFast();
+      if (fast_generation_exit_path && *fast_generation_exit_path)
+        fast_generation_exit = ArmFastGenerationExitProbe(fast_generation_exit_path, world,
+            world_name, fast_generation_flight_run_id, ingame_frames_seen, exit_code);
+      world->PrepareForShutdownFast(ObserveFastGenerationExit(fast_generation_exit.get()));
       if (native_thread_stack_detail::Enabled())
       {
         const auto checkpoint = ReadWindowsMemoryCheckpoint();
@@ -3612,6 +3621,9 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
     FlushChunkResidencyTrace();
     CubatariumFlushLogs();
 
+    if (fast_generation_exit)
+      exit_code = RecordFastGenerationExit(*fast_generation_exit, exit_code);
+
     std::cout << "flight-sim: done exit=" << exit_code
               << " world=" << world_name << " frames=" << ingame_frames_seen
               << " perf=" << perf_path << " report=" << report_path.string()
@@ -3625,6 +3637,8 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
   }
   catch (const std::exception &e)
   {
+    if (fast_generation_exit)
+      RecordFastGenerationExitFailure(*fast_generation_exit, e.what());
     CubatariumLogError("FlightSim", std::string("exception: ") + e.what());
     CubatariumFlushLogs();
     std::cerr << "flight-sim: exception: " << e.what() << std::endl;
