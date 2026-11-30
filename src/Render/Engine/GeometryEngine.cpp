@@ -10001,6 +10001,7 @@ void UGeometryEngine::RenderSelectionOutline()
         issue->SubmittedMvp = mvp;
         issue->SubmittedColor = color;
         issue->BeforeBody = audit->Torso.Admissions == 0 && audit->Worn.Admissions == 0 &&
+                            audit->LegacyWorn.Admissions == 0 &&
                             audit->BodyPrefix.Body.empty();
       }
     }

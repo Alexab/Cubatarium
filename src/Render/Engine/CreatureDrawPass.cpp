@@ -295,6 +295,63 @@ NaturalActorTextureAudit ObserveActorTexture(GLuint expected, GLuint creaturePro
   return texture;
 }
 
+bool MatchesLegacyWornRequest(const LegacyLoosePrimitiveDrawAudit &issue,
+                              const CreatureDrawRequest &request)
+{
+  return request.Kind == CreatureDrawKind::SkeletalMesh &&
+         issue.Mesh == request.SkeletalMesh.get() && issue.SubmittedMvp == request.Mvp &&
+         issue.SubmittedTexture == request.Texture;
+}
+
+void CheckLegacyWornQueueKeys(NaturalWornBodyFieldAudit::LegacyWornWitness &legacy,
+                              const std::vector<CreatureDrawRequest> &requests)
+{
+  if (legacy.Stamps != legacy.Primitives.size())
+    return;
+  for (const auto &primitive : legacy.Primitives)
+  {
+    const auto &issue = primitive.Issue;
+    const auto sameAdmittedKey = [&](const auto &other)
+    {
+      return other.Issue.Mesh == issue.Mesh && other.Issue.SubmittedMvp == issue.SubmittedMvp &&
+             other.Issue.SubmittedTexture == issue.SubmittedTexture;
+    };
+    const auto expected = std::count_if(legacy.Primitives.begin(), legacy.Primitives.end(), sameAdmittedKey);
+    const auto actual = std::count_if(requests.begin(), requests.end(), [&](const auto &request)
+    {
+      return MatchesLegacyWornRequest(issue, request);
+    });
+    if (expected != actual)
+      return;
+  }
+  legacy.QueueKeysQualified = true;
+}
+
+void RecordLegacyWornIssue(NaturalWornBodyFieldAudit::LegacyWornWitness &legacy,
+                           const glm::mat4 &mvp, GLuint texture, const BoneSkeletonCubeMeshCpu &mesh)
+{
+  if (!legacy.QueueKeysQualified)
+    return;
+  for (auto &primitive : legacy.Primitives)
+  {
+    auto &issue = primitive.Issue;
+    // Identical hat/head keys keep admission order through the stable queue sort.
+    if (issue.Issues != 0 || issue.Mesh != &mesh || issue.SubmittedMvp != mvp ||
+        issue.SubmittedTexture != texture)
+      continue;
+    RecordLegacyDrawMaterial(issue, mesh);
+    primitive.Texture = ObserveActorTexture(issue.Texture, issue.Program);
+    GLboolean depthWrite = GL_FALSE;
+    glGetBooleanv(GL_DEPTH_WRITEMASK, &depthWrite);
+    glGetIntegerv(GL_DEPTH_FUNC, &primitive.DepthFunc);
+    primitive.DepthTest = glIsEnabled(GL_DEPTH_TEST) == GL_TRUE;
+    primitive.DepthWrite = depthWrite == GL_TRUE;
+    primitive.FaceCull = glIsEnabled(GL_CULL_FACE) == GL_TRUE;
+    ++legacy.DrawCount;
+    return;
+  }
+}
+
 
 bool UploadCreaturePartMesh(GLuint &vao, GLuint &vbo, GLuint &ebo,
                             const float *texCoords)
@@ -689,6 +746,8 @@ void UCreatureDrawPass::DrawBoneSkeletonMesh(
   if (auto *audit = UNaturalWornBodyFieldAuditScope::Current)
   {
     RecordCarrierBodyIssue(audit->BodyPrefix, mvp, texture, &mesh, CreaturePartMesh::Box);
+    if (audit->LegacyProfile)
+      RecordLegacyWornIssue(audit->LegacyWorn, mvp, texture, mesh);
     auto &torso = audit->Torso;
     if (torso.Mesh == &mesh && torso.Issue.SubmittedMvp == mvp && torso.Issue.SubmittedTexture == texture)
     {
@@ -1283,9 +1342,32 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
           audit->ActorRangeFirst = firstRequest;
           audit->ActorRangeEnd = Queue.Size();
           const auto &requests = Queue.InspectRequests();
-          if (audit->Worn.Admissions == 1 && audit->Torso.Admissions == 1 &&
-              firstRequest <= audit->Torso.QueueIndex && audit->Torso.QueueIndex < audit->WornRangeFirst &&
-              audit->WornRangeEnd == Queue.Size() && audit->WornRangeEnd - audit->WornRangeFirst == 1 &&
+          const bool torsoBeforeWorn = audit->Torso.Admissions == 1 && firstRequest <= audit->Torso.QueueIndex &&
+                                       audit->Torso.QueueIndex < audit->WornRangeFirst &&
+                                       audit->WornRangeFirst < audit->WornRangeEnd && audit->WornRangeEnd == Queue.Size();
+          if (torsoBeforeWorn && audit->LegacyProfile)
+          {
+            auto &legacy = audit->LegacyWorn;
+            if (legacy.Admissions == 1 && legacy.AttachmentCount == legacy.Attachments.size() &&
+                audit->WornRangeEnd - audit->WornRangeFirst == legacy.Primitives.size())
+            {
+              for (size_t i = 0; i < legacy.Primitives.size(); ++i)
+              {
+                auto &primitive = legacy.Primitives[i];
+                const size_t index = audit->WornRangeFirst + i;
+                const auto &request = requests[index];
+                if (primitive.QueueIndex != index || !MatchesLegacyWornRequest(primitive.Issue, request))
+                  continue;
+                primitive.StampedLight = request.Light;
+                primitive.StampedFog = request.Fog;
+                ++legacy.Stamps;
+              }
+              if (legacy.Stamps == legacy.Primitives.size())
+                CaptureCarrierBodyKeys(audit->BodyPrefix, requests, firstRequest, audit->WornRangeFirst);
+            }
+          }
+          if (torsoBeforeWorn && !audit->LegacyProfile && audit->Worn.Admissions == 1 &&
+              audit->WornRangeEnd - audit->WornRangeFirst == 1 &&
               requests[audit->WornRangeFirst].ItemSurface.get() == audit->Worn.Request)
           {
             const auto &worn = requests[audit->WornRangeFirst];
@@ -1421,7 +1503,11 @@ void UCreatureDrawPass::FlushDrawQueue(UWorld &world, UGeometryEngine &engine,
   if (auto *audit = ULegacyPhysicalCargoDrawAuditScope::Current)
     CheckCarrierBodyKeys(audit->Occlusion, Queue.InspectRequests());
   if (auto *audit = UNaturalWornBodyFieldAuditScope::Current)
+  {
     CheckCarrierBodyKeys(audit->BodyPrefix, Queue.InspectRequests());
+    if (audit->LegacyProfile)
+      CheckLegacyWornQueueKeys(audit->LegacyWorn, Queue.InspectRequests());
+  }
   if (ItemRenderer)
   {
     UItemSurfaceBatchScope batch(*ItemRenderer);

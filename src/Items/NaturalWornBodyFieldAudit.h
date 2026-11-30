@@ -22,6 +22,7 @@ struct NaturalWornBodyFieldAudit
 {
   uint64_t Actor{}, ArmorInstance{}, CaptureSequence{}, WorldEpoch{}, FrameEpoch{}, CreatureGeneration{};
   size_t ActorRangeFirst{}, ActorRangeEnd{}, WornRangeFirst{}, WornRangeEnd{};
+  bool LegacyProfile{};
   LegacyHeldCarrierOcclusionAudit BodyPrefix;
 
   struct SelectionOutlineWitness
@@ -73,6 +74,39 @@ struct NaturalWornBodyFieldAudit
     ItemSurfaceFieldFrame Issues;
     NaturalActorTextureAudit Texture;
   } Worn;
+
+  struct LegacyWornWitness
+  {
+    static constexpr size_t kAttachmentCount = 2;
+    static constexpr size_t kSourcePrimitiveCount = 4;
+
+    struct Attachment
+    {
+      std::string Bone;
+      glm::mat4 World{1.f}, Model{1.f};
+    };
+
+    struct Primitive
+    {
+      // The queued alias retains the mesh and its source texture stem through Paint.
+      LegacyLoosePrimitiveDrawAudit Issue;
+      NaturalActorTextureAudit Texture;
+      const std::string *TextureStem{};
+      size_t Attachment{}, SourcePrimitive{}, QueueIndex{};
+      glm::vec2 StampedLight{0.f};
+      float StampedFog{};
+      int DepthFunc{};
+      bool FileTexture{}, AliasedOwner{}, DepthTest{}, DepthWrite{}, FaceCull{};
+    };
+
+    size_t Admissions{}, AttachmentCount{}, Stamps{}, DrawCount{};
+    std::filesystem::path Path;
+    glm::mat4 ViewProjection{1.f}, Fit{1.f}, WearLocal{1.f};
+    glm::vec3 SourceLow{0.f}, SourceHigh{0.f};
+    bool DefaultWear{}, QueueKeysQualified{};
+    std::array<Attachment, kAttachmentCount> Attachments;
+    std::array<Primitive, kAttachmentCount * kSourcePrimitiveCount> Primitives;
+  } LegacyWorn;
 
   struct TorsoWitness
   {

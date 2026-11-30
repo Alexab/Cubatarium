@@ -677,7 +677,8 @@ void SubmitItemOnBones(CreatureDrawQueue *queue, UShaderProgram *shader,
                        const std::string &itemId, size_t slot,
                        const glm::mat4 &viewProj, const glm::mat4 &bodyMat,
                        const BoneMatrixLookupFn &bones, bool immediate,
-                       const BoneBoundsLookupFn &bounds)
+                       const BoneBoundsLookupFn &bounds,
+                       NaturalWornBodyFieldAudit::LegacyWornWitness *legacy = nullptr)
 {
   if (itemId.empty())
   {
@@ -700,6 +701,24 @@ void SubmitItemOnBones(CreatureDrawQueue *queue, UShaderProgram *shader,
   const WornItemLocal &worn = CachedWornItemLocal(itemId, slot);
   const std::filesystem::path gltfAbs = ResolveGltfAbs(itemId, true);
   const GLuint fallbackTex = SolidColorTex(itemId);
+  if (surface)
+    legacy = nullptr;
+  if (legacy)
+  {
+    ++legacy->Admissions;
+    legacy->Path = gltfAbs;
+    legacy->ViewProjection = viewProj;
+    legacy->Fit = worn.fit;
+    legacy->SourceLow = worn.itemLow;
+    legacy->SourceHigh = worn.itemHigh;
+    const auto &wear = worn.wear;
+    const auto *paths = IUPlatformPaths::TryGet();
+    legacy->DefaultWear = paths && !FindItemInspectionSource(itemId) &&
+        !paths->AssetExists("models/items/" + itemId + "/wear.json") &&
+        wear.bones.size() == 2 && wear.bones[0] == "hat" && wear.bones[1] == "head" &&
+        wear.offset == glm::vec3(0.f) && wear.eulerDeg == glm::vec3(0.f) &&
+        wear.scale == 1.f && !wear.boneVolume && !wear.hasFitBounds;
+  }
 
   auto wearBones = worn.wear.bones;
   bool articulatedLegs = false;
@@ -745,7 +764,8 @@ void SubmitItemOnBones(CreatureDrawQueue *queue, UShaderProgram *shader,
       }
       fit = FitCreatureWearToRegion(worn.itemLow, worn.itemHigh, region);
     }
-    const glm::mat4 local = WearLocalMatrix(worn.wear) * fit;
+    const glm::mat4 wearLocal = WearLocalMatrix(worn.wear);
+    const glm::mat4 local = wearLocal * fit;
     const glm::mat4 model = bodyMat * boneMat * local;
     if (surface)
     {
@@ -753,6 +773,15 @@ void SubmitItemOnBones(CreatureDrawQueue *queue, UShaderProgram *shader,
       continue;
     }
     const glm::mat4 mvp = viewProj * model;
+    const size_t attachment = legacy ? legacy->AttachmentCount++ : 0;
+    if (legacy && attachment < legacy->Attachments.size())
+    {
+      legacy->WearLocal = wearLocal;
+      auto &witness = legacy->Attachments[attachment];
+      witness.Bone = boneName;
+      witness.World = bodyMat * boneMat;
+      witness.Model = model;
+    }
     for (const GltfPrimitiveCpu &prim : asset->primitives)
     {
       if (prim.mesh.interleavedPosUv.empty() || prim.mesh.indices.empty())
@@ -764,6 +793,7 @@ void SubmitItemOnBones(CreatureDrawQueue *queue, UShaderProgram *shader,
       {
         tex = ItemGltfTextureCache::Instance().Get(gltfAbs, prim.textureStem);
       }
+      const bool fileTexture = tex != 0;
       if (tex == 0)
       {
         tex = fallbackTex;
@@ -784,6 +814,23 @@ void SubmitItemOnBones(CreatureDrawQueue *queue, UShaderProgram *shader,
         req.Mvp = mvp;
         req.Texture = tex;
         req.SkeletalMesh = {asset, &prim.mesh};
+        if (legacy && attachment < legacy->Attachments.size())
+        {
+          const size_t primitive = static_cast<size_t>(&prim - asset->primitives.data());
+          if (primitive < legacy->kSourcePrimitiveCount)
+          {
+            auto &witness = legacy->Primitives[attachment * legacy->kSourcePrimitiveCount + primitive];
+            witness.Attachment = attachment;
+            witness.SourcePrimitive = primitive;
+            witness.QueueIndex = queue->Size();
+            witness.TextureStem = &prim.textureStem;
+            witness.FileTexture = fileTexture;
+            witness.AliasedOwner = !req.SkeletalMesh.owner_before(asset) && !asset.owner_before(req.SkeletalMesh);
+            witness.Issue.Mesh = req.SkeletalMesh.get();
+            witness.Issue.SubmittedMvp = req.Mvp;
+            witness.Issue.SubmittedTexture = req.Texture;
+          }
+        }
         queue->Push(std::move(req));
       }
     }
@@ -1158,11 +1205,18 @@ void WornEquipmentDrawer::SubmitFromCreature(CreatureDrawQueue &queue,
   {
     auto *audit = UNaturalWornBodyFieldAuditScope::Current;
     const bool selected = audit && i == 0 && audit->Actor == creature.GetId() &&
-        slots[i].ItemId == "leather_head" &&
+        slots[i].ItemId == (audit->LegacyProfile ? "qa_legacy_leather_head" : "leather_head") &&
         audit->ArmorInstance == creature.GetInventory().GetEquippedArmor(i).instanceId;
+    auto *legacy = selected && audit->LegacyProfile ? &audit->LegacyWorn : nullptr;
     const auto first = selected ? queue.Size() : 0;
     SubmitItemOnBones(&queue, nullptr, slots[i].ItemId, i, viewProj, bodyMat,
-                      bones, false, bounds);
+                      bones, false, bounds, legacy);
+    if (legacy)
+    {
+      audit->WornRangeFirst = first;
+      audit->WornRangeEnd = queue.Size();
+      continue;
+    }
     if (!selected || queue.Size() != first + 1)
       continue;
     const auto &draw = queue.InspectRequests()[first];
