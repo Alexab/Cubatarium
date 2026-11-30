@@ -325,22 +325,57 @@ inline bool MatchesAdmission(const UPipelineAdmission::ReservationSnapshot &row,
          row.result_limit == baseline.result_limit && row.gpu_pending_limit == baseline.gpu_pending_limit;
 }
 
-inline void CancelAndRetire(WorldRow &world, WorkerRow &worker)
+inline Json CancelAndRetire(WorldRow &world, WorkerRow &worker,
+                            const UPipelineAdmission::ReservationSnapshot &baseline, size_t held_count)
 {
   const auto old_epoch_drops = world.builder.GetDiscardedLateEpochCount();
   const auto old_total_drops = world.builder.GetDiscardedLateCount();
+  const bool tracked_before = world.builder.IsInFlight(Section);
+  const bool owns_before = world.builder.OwnsJobOrRetry(Section);
+  Require(held_count && tracked_before && owns_before, "the held worker has permission before cancellation");
+
   world.cache.CancelAsyncMeshWork();
-  Require(world.cache.GetAsyncBuilderInFlightCount() == 0 &&
-              world.builder.InspectTaskStorage().live_allocations == 1,
-          "world-local cancellation drops permission before the held task retires");
+  const auto canceled_at = NowNs();
+  const auto tracked = world.builder.IsInFlight(Section);
+  const auto owns = world.builder.OwnsJobOrRetry(Section);
+  const auto inflight = world.cache.GetAsyncBuilderInFlightCount();
+  const auto held_tasks = world.builder.InspectTaskStorage();
+  const auto held_admission = UPipelineAdmission::Get().ReadReservations();
+  CatalogRuntimeDomain pool;
+  world.builder.InspectJobPools(pool);
+  Require(!tracked && !owns && inflight == 1 && held_tasks.live_allocations == 1 &&
+              held_tasks.live_bytes >= sizeof(ChunkMeshSnapshot) && pool.Supported() &&
+              pool.pools.size() == 1 && pool.pools[0].state.active == 1 && !pool.pools[0].state.pending &&
+              MatchesAdmission(held_admission, baseline, held_count),
+          "cancellation revokes tracking while the held task and its admission remain live");
+
   worker.held.Release();
   Require(world.builder.WaitIdleFor(std::chrono::seconds(10)), "canceled owning worker reaches idle");
-  Require(world.builder.InspectTaskStorage().live_allocations == 0 &&
-              world.builder.GetDiscardedLateEpochCount() == old_epoch_drops + 1 &&
-              world.builder.GetDiscardedLateCount() == old_total_drops + 1 &&
+  const auto idle_at = NowNs();
+  const auto idle_inflight = world.cache.GetAsyncBuilderInFlightCount();
+  const auto idle_tasks = world.builder.InspectTaskStorage();
+  const auto idle_admission = UPipelineAdmission::Get().ReadReservations();
+  const auto epoch_drops = world.builder.GetDiscardedLateEpochCount() - old_epoch_drops;
+  const auto total_drops = world.builder.GetDiscardedLateCount() - old_total_drops;
+  Require(!idle_inflight && !idle_tasks.live_allocations && !idle_tasks.live_bytes &&
+              !world.builder.IsInFlight(Section) && !world.builder.OwnsJobOrRetry(Section) &&
+              MatchesAdmission(idle_admission, baseline, held_count - 1) &&
+              epoch_drops == 1 && total_drops == 1 &&
               world.builder.DrainCompleted(1).empty() && world.builder.SnapshotDiscardedRetries().empty() &&
               world.builder.SnapshotOverflowRetries().empty() && world.cache.GetPublishCount(Section) == 0,
-          "the retired captured catalog produces no result, retry or publication");
+          "the idle worker releases task and credits with no result, retry or publication");
+
+  return {{"world", Address(&world.world)}, {"job", worker.job},
+          {"tracked_before_cancel", tracked_before}, {"owns_job_or_retry_before_cancel", owns_before},
+          {"after_cancel_while_held", {{"time_ns", canceled_at}, {"tracked", tracked},
+                                      {"owns_job_or_retry", owns}, {"builder_inflight_count", inflight},
+                                      {"task_allocations", held_tasks.live_allocations}, {"task_bytes", held_tasks.live_bytes},
+                                      {"pool", DescribePools(pool.pools)[0]},
+                                      {"admission", DescribeAdmission(held_admission)}}},
+          {"after_idle", {{"time_ns", idle_at}, {"builder_inflight_count", idle_inflight},
+                          {"task_allocations", idle_tasks.live_allocations}, {"task_bytes", idle_tasks.live_bytes},
+                          {"late_epoch_drop_delta", epoch_drops}, {"late_drop_delta", total_drops},
+                          {"admission", DescribeAdmission(idle_admission)}}}};
 }
 
 inline void Run(const std::filesystem::path &report)
@@ -425,7 +460,7 @@ inline void Run(const std::filesystem::path &report)
           "ordinary publication changes held work without changing supplied pools");
   const auto worker_a_json = DescribeWorker(a, worker_a, joint.builder_ids[0]);
   const auto worker_b_json = DescribeWorker(b, worker_b, joint.builder_ids[1]);
-  CancelAndRetire(a, held.rows[0]);
+  const auto first_cancellation = CancelAndRetire(a, held.rows[0], baseline, 2);
   const auto after_a = UPipelineAdmission::Get().ReadReservations();
   const auto one = Sample(definitions, a, nullptr, &b, &worker_b);
   Require(MatchesAdmission(after_a, baseline, 1) && b.cache.GetAsyncBuilderInFlightCount() == 1 &&
@@ -435,7 +470,7 @@ inline void Run(const std::filesystem::path &report)
               one.active_workers == 1 && one.task_allocations == 1 && one.task_bytes < joint.task_bytes,
           "retirement of world one's worker does not retire world two's work or shared old A");
 
-  CancelAndRetire(b, held.rows[1]);
+  const auto second_cancellation = CancelAndRetire(b, held.rows[1], baseline, 1);
   const auto after_b = UPipelineAdmission::Get().ReadReservations();
   const auto none = Sample(definitions, a, nullptr, &b);
   Require(MatchesAdmission(after_b, baseline, 0) && previous.expired() && !current.expired() &&
@@ -455,6 +490,7 @@ inline void Run(const std::filesystem::path &report)
       {"controls", {{"omit_second", Describe(omit_b)}, {"duplicate_first", Describe(duplicate_a)}, {"same_catalog_bytes", true}}},
       {"admission", {{"before", DescribeAdmission(baseline)}, {"both_held", DescribeAdmission(both_admission)},
                      {"first_retired", DescribeAdmission(after_a)}, {"both_retired", DescribeAdmission(after_b)}}},
+      {"cancellations", {first_cancellation, second_cancellation}},
       {"previous_alive_after_first_cancel", true}, {"previous_weak_expired", true}, {"current_active", true},
       {"scope", "Two supplied actual worlds, cache-owned workers, and a separate block-catalog sum. Process cap and weak control reclamation remain unmeasured."}});
   std::cout << "two_world_catalog_owner_join worlds=2 active_old_jobs=2 status=PASS\n";
