@@ -5195,13 +5195,19 @@
       "status": "OBSERVED_NATIVE_BLOCKERS_STRICT_FAILS_RETAINED",
       "certificate": "S6_02_WEST_FIRST_CURRENT_OPERANDS_2026_11_30.json",
       "sha256": "c8cf6dbae7da1120e492b499e54ed0d64ab84728459d613267141388e80f46c2"
+    },
+    {
+      "id": "S4.02.JSON_HANDOFF_S6_02.CPU_FLUID_PROGRESS",
+      "status": "SCOPED_JSON_HANDOFF_AND_CPU_PASS_NATIVE_UNTESTED",
+      "certificate": "S4_02_JSON_HANDOFF_S6_CPU_PROGRESS_2026_11_30.json",
+      "sha256": "06960a4c8ea59beac7a067592d8543cb372e3ab89b06ab1a022c79cf24e0b160"
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "35/42 complete; S4.02 remains current. Integrate the prepared live-json-handoff combinedR2 production prerequisite with same-lock receipt/payload, genuine old-producer negative and focused Release proof; refresh actual Registry+48B/inspector+56B source/ABI counts without fitting older evidence. It does not qualify aggregate Append or whole mutable Merge; continue existing source wrappers/all-nine same-domain binding, C05/C06/E12 and W81 residual. Parallel S6.02 current west_first raw packet at e070 is saved with strict projection FAIL and first wire shape FAIL; no current wet-distance/finalRGB acceptance. Fix the finite CPU fluid-column atomic admission/pending/publication problem within existing8ms and invalid-eye shallow veto; retain originals, do not raise budget or retune. The current one native exited0 and restored source/config; a second run requires the concrete addressed source change and fresh preregistration. Preserve S6.03 remaining actual controls, D03-D07 dependencies, full original S6.05-07 backend/native/performance/memory/wet/transparency/ecology/2k matrix and final reconciliation; no audit restart.",
+  "next_action": "35/42 complete. S4.02 remains current. Bind the existing JSON/YAML override prefix to its real source feed and conversion owner before qualifying aggregate Append, whole mutable M_BlockMerge and the nine current runtime family handoffs; C05/C06/E12 and the W81 provider boundary remain open. The ordinary JSON conversion leaf and current typed owner receipts are preserved. Parallel S6.02: before another frozen west_first attempt, record one bounded same-paint selected ground diagnostic at the real CPU admission and observer guard to distinguish shared deadline refusal, source/cursor reset, queue ownership and local staging/upload debt. Keep the existing budget, scene and strict projection/depth/RGB gates. Preserve the earlier wire and projection failures and the first R4 missing-packet outcome. Original S6.03 live controls, S6.04 remaining D03-D07 gates, S6.05-S6.07 and the full native/backend/performance/memory/wet/transparency/ecology/2k matrix remain in scope.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -6972,6 +6978,27 @@
     "native_app_exit": 0,
     "first_wire_verdict": "FAIL_RETAINED_DRAW_PROFILE",
     "strict_projection": "FAIL_RETAINED_0.01018425146_GT_0.01",
+    "S6_02": "OPEN",
+    "completed_work_packages": 35,
+    "total_work_packages": 42,
+    "new_packages_closed": 0,
+    "full_S0_S6_complete": false
+  },
+  "json_handoff_and_cpu_fluid_progress_2026_11_30": {
+    "status": "SCOPED_JSON_HANDOFF_AND_CPU_PASS_NATIVE_UNTESTED",
+    "evidence": {
+      "path": "docs/streaming/S4_02_JSON_HANDOFF_S6_CPU_PROGRESS_2026_11_30.json",
+      "size_bytes": 24513,
+      "sha256": "06960a4c8ea59beac7a067592d8543cb372e3ab89b06ab1a022c79cf24e0b160"
+    },
+    "s4_source_commit": "a544d19f1398bf27ac29e886697ddc523a248312",
+    "current_release_source_commit": "f916a63c4f430714a189e9e3844d306413861ab4",
+    "current_release_source_sha256": "7538cf5ec98762ce9fcb51168943366f34d3425978f924edb9743b7cae90ec0a",
+    "current_release_exe_sha256": "b203b6f6aac6d410152b3d7e1ef6572b7eb6d63d74f616911884fb9b07361b8d",
+    "s4_focused_checks_passed": 15,
+    "cpu_release_cases_passed": 4,
+    "addressed_native": "UNTESTED_NO_QUALIFYING_PACKET",
+    "S4_02": "OPEN",
     "S6_02": "OPEN",
     "completed_work_packages": 35,
     "total_work_packages": 42,

@@ -2284,3 +2284,10 @@ S6_02_WEST_FIRST_CURRENT_OPERANDS_2026_11_30.json records one actual current Rel
 First wire FAIL remains polygon[FILL,0]; no gate normalization. Original independent source model verifies320cells, raw pixel/depth and opaque neutral RGB. Strict world-varying x-.01018425146 exceeds.01; original1e-6 depth passes. Wet/dry independent lengths are1.661227224863089/2.768714284770294 but shader wet guard/maps are off, so consumed wet distance and final transparent RGB stay UNTESTED. Current CPU slice admission9.9328ms exceeds8 before reading, publishes a settled empty result, and invalid-eye shallow veto disables map uniforms. Next implementation must make bounded progress and source-correct pending/publication without raising budget.
 
 S4 combinedR2 JSON prerequisite is prepared, not integrated: ordinary production source feed/receipt, one shared-lock phase, proposed Registry48B and inspector56B ABI refresh; aggregate Append and whole mutable upper remain0.35/42 remains; all original S0-S6 and current S4.02/C05/C06/E12 remain open.
+
+
+## 2026-11-30 — JSON source handoff and cooperative CPU fluid progress
+
+S4_02_JSON_HANDOFF_S6_CPU_PROGRESS_2026_11_30.json records a544 ordinary JSON conversion source handoff. Fifteen checks passed, the genuine old producer failed eight specific checks, and the earlier invalid fixture is retained. Measured receipt/Registry/coallocation are 48/504/520 B and inspector sizes are 472/504/632 B. Five related Release checks passed. Aggregate Append growth and whole mutable Merge remain unqualified.
+
+Four current f916 CPU Release checks passed. The cooperative slice demonstrated bounded progress, source/epoch restart and debt retirement. Measured slice/candidate/cache are 1536/1768/8696 B. The no-Merge two-world typed counts are unchanged. The addressed native run exited 0 after 195 frames in 16.3008 s, with legacy driver exit 1 and exact world/config preservation. No qualifying packet was emitted. Exact same-paint admission or observer refusal is still needed. The earlier wire and strict projection failures are preserved. No package closed and progress stays 35/42.
