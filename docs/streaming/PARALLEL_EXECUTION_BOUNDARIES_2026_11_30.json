@@ -1,0 +1,39 @@
+{
+  "schema": "engine-remediation-parallel-execution.v1",
+  "authorization": "User explicitly requested independent parallel work alongside S4.02.",
+  "source_baseline": "395f827649630db30e18adf201f6f929ffbaabd4",
+  "full_scope": "Original S0-S6 and original acceptance remain required; no audit restart.",
+  "lanes": [
+    {
+      "package": "S4.02",
+      "owner": "root with source-proposal review",
+      "next_deliverable": "Complete the existing catalog source handoff, validate failure/lifetime behavior, then run one frozen Release verification batch.",
+      "tracked_code_writer": "root only"
+    },
+    {
+      "package": "S6.02",
+      "owner": "s6_reference",
+      "next_deliverable": "Integration-ready existing wet observer patch, offline packet verifier and copied controls, and one fixed native preregistration.",
+      "allowed_work": "Read tracked files; write fresh isolated ignored artifacts. No builds or native execution.",
+      "closure_gate": "Actual independent RGB/wet/transparency and source-qualified native evidence; synthetic packet controls alone do not close the package."
+    },
+    {
+      "package": "S6.03",
+      "owner": "s6_perf_contract",
+      "next_deliverable": "Replay applicable existing negative controls on copies, preserve raw inputs, and identify the finite remaining live controls.",
+      "allowed_work": "Read tracked files; write fresh isolated ignored artifacts. No builds or native execution.",
+      "closure_gate": "Original required control routes and backend/native coverage; corrupt copied documents do not prove an engine failure."
+    }
+  ],
+  "integration_rules": [
+    "Parallel lanes cannot modify tracked production code, shaders, tools, CMake, or shared acceptance documents while S4.02 is being verified.",
+    "Review proposals before applying them. Tracked changes from separate branches require isolated worktrees and git merge --no-ff.",
+    "Run builds and native/GL/performance checks one at a time against frozen source. Use Windows Release only.",
+    "Preserve first outcomes, existing fixtures, thresholds, historical proofs, and explicit FAIL/UNTESTED rows.",
+    "Run one original reproduction and one post-change verification; repeat only for a new change, failure, or specific uncovered requirement.",
+    "A scoped PASS closes only its proved slice; retain the full original S0-S6 criteria."
+  ],
+  "package_status_changes": [],
+  "completed_packages": 35,
+  "total_packages": 42
+}
