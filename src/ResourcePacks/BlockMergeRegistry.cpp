@@ -72,6 +72,7 @@ void UBlockMergeRegistry::Rebuild(
     int placeholderTileSize)
 {
   std::unique_lock lock(CatalogMutex);
+  BlockFileSource={}; // Fresh phase; no previous tag/history multiplication.
   TierAMissingLogged.fill(false);
   ActivePacks = packs;
   PlaceholderCache = std::move(placeholder);
@@ -89,6 +90,7 @@ void UBlockMergeRegistry::Rebuild(
 
   UBlockingWorkPump::Pump("Merging block catalog", 0.0f);
   MergeBlockCatalog(sorted);
+  BlockFileSource.complete=true; // Only this leaf phase, not whole Rebuild.
   StallStageMark("merge.MergeBlockCatalog");
   UBlockingWorkPump::Pump("Resolving block definitions", 0.25f);
   ResolveBlockDefinitions(sorted);
@@ -144,7 +146,7 @@ void UBlockMergeRegistry::MergeBlockCatalog(
 
   for (const auto &pack : sorted)
   {
-    for (auto &block : UResourcePack::LoadBlocks(pack))
+    for (auto &block : UResourcePack::LoadBlocks(pack,&BlockFileSource))
     {
       PendingBlock pb;
       pb.LocalName = block.Definition.Name;

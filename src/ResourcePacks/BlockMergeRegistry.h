@@ -4,6 +4,7 @@
 #include "Blocks/BlockDefinition.h"
 #include "ResourcePacks/PlaceholderTextureCache.h"
 #include "ResourcePacks/ResourcePack.h"
+#include "ResourcePacks/ResourceBlockSource.h"
 #include <array>
 #include <memory>
 #include <optional>
@@ -113,9 +114,20 @@ public:
 
   std::string ComputeCatalogFingerprint() const;
 
+  // Last block-file phase prefix only. Never qualifies the current mutable
+  // payload: prior spare backing, overrides/YAML and public writers are unfed.
+  ResourceBlockSourceReceipt GetBlockFileSource() const {
+    std::shared_lock lock(CatalogMutex);return BlockFileSource;
+  }
+  static constexpr size_t RetainedMutableSourceUpper() noexcept {return 0;}
+
   // Quiescent diagnostic walk; outer read lock also excludes synthetic writes.
-  template<class Inspector> void InspectStorage(Inspector &out) const {
+  template<class Inspector> void InspectStorage(Inspector &out,
+      ResourceBlockSourceReceipt *source=nullptr) const {
     std::shared_lock lock(CatalogMutex);
+    // Same owner/phase as EVERY payload field below; caller aggregates only
+    // after this one read epoch. Existing source-only callers use nullptr.
+    if(source)*source=BlockFileSource;
     out.Vector(ActivePacks);for(const auto &pack:ActivePacks) out.Manifest(pack);
     out.Vector(PrimaryPackIds);for(const auto &name:PrimaryPackIds) out.Text(name);
     out.Text(WorldgenOwnerPackId);out.Map(BlocksByName);out.Map(NameToId);out.Map(IdToName);
@@ -169,6 +181,7 @@ private:
   BlockId CreateSyntheticBlock(const std::string &name);
   static bool IsPackOwnedEntry(const MergedEntry &entry);
 
+  ResourceBlockSourceReceipt BlockFileSource;
   std::vector<ResourcePackManifest> ActivePacks;
   std::vector<std::string> PrimaryPackIds;
   std::string WorldgenOwnerPackId;

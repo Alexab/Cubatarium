@@ -1,5 +1,7 @@
 #include "WorldGen/Core/CatalogJsonSource.h"
 #include "ResourcePacks/ResourcePack.h"
+#include "ResourcePacks/ResourceBlockSource.h"
+#include "WorldGen/Core/CatalogCandidateSourceEnvelope.h"
 #include "ResourcePacks/TextureOverrides.h"
 #include "Render/Textures/TextureBase.h"
 #include <fstream>
@@ -98,9 +100,40 @@ UResourcePack::LoadManifest(const fs::path &root)
   }
 }
 
-std::vector<ResourcePackBlock>
-UResourcePack::LoadBlocks(const ResourcePackManifest &manifest)
+void ResourceBlockSourceReceipt::Admit(const CatalogJsonSourceShape &source) noexcept
 {
+  bool candidateOverflow=source.overflow;
+  size_t values=source.bytes;detail::CandidateAdd(values,1,candidateOverflow);
+  const auto candidate=BoundCatalogCandidateSource(CatalogCandidateKind::Block,
+      {values,source.bytes,candidateOverflow});
+  supported=supported && source.success && source.kind==CatalogJsonKind::ResourceBlocks &&
+      source.model_supported && candidate.supported;
+  overflow=overflow || source.overflow || candidate.overflow;
+  detail::CandidateAdd(files,1,overflow);
+  detail::CandidateAdd(logical_bytes,source.bytes,overflow);
+  detail::CandidateAdd(parser_source_sum,source.requested_heap_upper,overflow);
+  detail::CandidateAdd(candidate_conversion_sum,candidate.requested_heap_upper,overflow);
+  largest_input=std::max(largest_input,source.bytes);
+}
+void ResourceBlockSourceReceipt::Append(const ResourceBlockSourceReceipt &source) noexcept
+{
+  supported=supported && source.supported;overflow=overflow || source.overflow;
+  detail::CandidateAdd(files,source.files,overflow);
+  detail::CandidateAdd(logical_bytes,source.logical_bytes,overflow);
+  detail::CandidateAdd(parser_source_sum,source.parser_source_sum,overflow);
+  detail::CandidateAdd(candidate_conversion_sum,source.candidate_conversion_sum,overflow);
+  largest_input=std::max(largest_input,source.largest_input);
+  // Empty inspector aggregates begin true. Every actual owner must complete
+  // with a supported nonoverflow input, including overflow caused by the sum.
+  complete=complete && source.complete && supported && !overflow;
+}
+
+std::vector<ResourcePackBlock>
+UResourcePack::LoadBlocks(const ResourcePackManifest &manifest,
+    ResourceBlockSourceReceipt *source,const ResourceBlockSourceObserver *observer)
+{
+  ResourceBlockSourceReceipt local;
+  auto &receipt=source?*source:local;
   std::vector<ResourcePackBlock> blocks;
   const fs::path blocksDir = manifest.Root / "blocks";
   if (!fs::exists(blocksDir))
@@ -116,11 +149,18 @@ UResourcePack::LoadBlocks(const ResourcePackManifest &manifest)
     std::ifstream file(entry.path());
     if (!file.is_open())
     {
+      receipt.supported=false; // Unfed/read-refused leaf stays unknown.
       continue;
     }
+    CatalogJsonSourceShape completed;
     try
     {
-      const auto d = ParseAndCloseCatalogFileJson(file,CatalogJsonKind::ResourceBlocks);
+      const auto d = ParseAndCloseCatalogFileJson(file,CatalogJsonKind::ResourceBlocks,true,&completed);
+      // Same exact closed logical stream, BEFORE any BlockDefinition scratch,
+      // strings/maps/defaults or aggregate Append/vector reallocation.
+      receipt.Admit(completed);
+      if(observer && observer->before_candidate)
+        observer->before_candidate(observer->context,receipt,completed,!file.is_open());
       ParsedBlockJson parsed = ParseBlockFromJson(d, true);
       if (!parsed.Valid)
       {
@@ -132,6 +172,7 @@ UResourcePack::LoadBlocks(const ResourcePackManifest &manifest)
     }
     catch (const json::exception &e)
     {
+      if(!completed.success)receipt.supported=false;
       std::cerr << "UResourcePack: parse error " << entry.path() << ": "
                 << e.what() << std::endl;
     }

@@ -44,6 +44,9 @@ struct ResourcePackManifest
   int SelectionIndex{0};
 };
 
+struct ResourceBlockSourceReceipt;
+struct ResourceBlockSourceObserver;
+
 struct ResourcePackBlock
 {
   BlockDefinition Definition;
@@ -66,7 +69,9 @@ public:
   LoadManifest(const std::filesystem::path &root);
 
   static std::vector<ResourcePackBlock>
-  LoadBlocks(const ResourcePackManifest &manifest);
+  LoadBlocks(const ResourcePackManifest &manifest,
+      ResourceBlockSourceReceipt *source=nullptr,
+      const ResourceBlockSourceObserver *observer=nullptr);
 
   static std::filesystem::path
   TexturePath(const ResourcePackManifest &manifest, const std::string &stem);

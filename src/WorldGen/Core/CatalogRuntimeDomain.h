@@ -21,6 +21,8 @@ public:
   size_t workers{},unknown_owners{},biome_aliases{},builtin_aliases{},main_threads{1};
   bool overflow{false};
   CatalogStorageCensus Catalogs()const{return Storage.Result;}
+  size_t MergeBlockSourceOwners()const{return Storage.merge_block_source_owners;}
+  ResourceBlockSourceReceipt MergeBlockSource()const{return Storage.merge_block_source;}
   bool Supported()const{return !overflow && !unknown_owners && !Counts.overflow && !Storage.Result.overflow;}
   bool Enter(Kind kind,const void *address){
     if(!address)return false;

@@ -200,6 +200,15 @@ inline void WriteCatalogRuntimeDomain(const UCore &core,const UApplication &appl
     {"publication_mesh_results",out.Counts.Nodes(CatalogPublicationRootInspector::Node::Mesh)},
     {"publication_bindings",out.Counts.Nodes(CatalogPublicationRootInspector::Node::Binding)},
     {"scope","One identity-deduplicated supplied Core/Application/launcher/UI/world resource+field/cache/completed/backend/save graph and actual member pools. Own calling-thread reads only;foreign TLS/queued callables/source histories/caller escapes/constructing components must be supplied separately. Requested-data upper,not process/CRT/stack/GPU acceptance."}};
+  const auto merge_source=out.MergeBlockSource();
+  report["merge_block_file_source"]={{"schema","resource-block-source-handoff.v1"},
+    {"owners",out.MergeBlockSourceOwners()},{"completed_inputs",merge_source.files},
+    {"logical_bytes",merge_source.logical_bytes},{"parser_source_sum",merge_source.parser_source_sum},
+    {"candidate_conversion_sum",merge_source.candidate_conversion_sum},{"largest_input",merge_source.largest_input},
+    {"candidate_conversion_sum_qualified",merge_source.QualifiedConversionSourceSum()},
+    {"supported",merge_source.supported},{"overflow",merge_source.overflow},{"last_block_file_phase_complete",merge_source.complete},
+    {"aggregate_append_growth_source_upper",0},{"mutable_owner_source_upper",0},{"whole_runtime_complete",false},
+    {"scope","Completed logical JSON before each candidate conversion/Append;sum of one-document C_i only. Same actual Merge dedup;not an aggregate Append/vector-growth or mutable-owner bound. Prior retained backing,overrides/YAML,public mutations,wrapper and other eight families remain separate unknown source obligations."}};
   report["allocator_owner_domain"]={{"schema","allocator-owner-selected-runtime.v1"},
     {"status",allocation_owners.supported?"PASS":"UNSUPPORTED"},{"blocks",allocation_owners.blocks},
     {"covered",allocation_owners.covered},{"weak_only",allocation_owners.weak_only},
