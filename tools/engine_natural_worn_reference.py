@@ -21,6 +21,7 @@ from engine_modern_fp_tool_reference import (
     PROBE_MARGIN, RGB_TOLERANCE, clamp, close, dot, normal_columns, numbers,
     source_accessor, srgb_decode, srgb_encode, transform, unit, vector_close,
 )
+from engine_natural_worn_mip_interval import compare_mips, observed_transitions, pyramid
 
 
 ITEM = "leather_head"
@@ -28,6 +29,10 @@ EXTENT = (1600, 900)
 DEPTH_FILE = "natural-worn-body.depth-f32"
 MIP_FILE = "natural-worn-atlas-mips.rgba8"
 SCHEMA = "s5.04.natural-worn-body-native-fixture.v1"
+EXACT_CONTRACT = "exact-v1"
+INTERVAL_CONTRACT = "source-box-interval-v2"
+VERDICT_SCHEMAS = {EXACT_CONTRACT: "natural-worn-reference.v1",
+                   INTERVAL_CONTRACT: "natural-worn-reference.v2"}
 REQUEST = {k: v for k, v in HELD_REQUEST.items() if k != "require_legacy_held_carrier"}
 REQUEST.update(ids=[ITEM], require_natural_worn=True)
 IDS = ("actor_id", "armor_instance", "world_epoch", "streaming_frame_epoch", "capture_sequence")
@@ -309,6 +314,26 @@ def source_rgba(row, chain, lod, material, camera, gain):
     return [*output, 255]
 
 
+def source_rgb_interval(row, bounds, lod_range, material, camera, gain):
+    """Enclose the existing shader equation over source-derived RGB mip bytes."""
+    _, lod_low, lod_high = lod_range
+    lod_endpoints = (lod_low, lod_high, *range(math.ceil(lod_low), math.floor(lod_high) + 1))
+    # Clamp-to-edge bilinear and trilinear interpolation use nonnegative
+    # weights. With the admitted opaque material and fixed lighting, each
+    # final channel increases monotonically with the input linear texel.
+    lower = [(width, height, low) for width, height, low, _ in bounds]
+    upper = [(width, height, high) for width, height, _, high in bounds]
+    floor = [source_rgba(row, lower, lod, material, camera, gain) for lod in lod_endpoints]
+    ceil = [source_rgba(row, upper, lod, material, camera, gain) for lod in lod_endpoints]
+    return [min(values) for values in zip(*floor)], [max(values) for values in zip(*ceil)]
+
+
+def rgb_interval_within_limit(observed, lower, upper):
+    return (observed[3] == lower[3] == upper[3] == 255 and
+            all(hi - RGB_TOLERANCE <= value <= lo + RGB_TOLERANCE
+                for value, lo, hi in zip(observed[:3], lower[:3], upper[:3], strict=True)))
+
+
 def source_selection(audit, geometry, model, mvp, chain, camera, gain):
     # Validate the native armor instance before adapting to the earlier rigid
     # actor helper's item-instance field. No captured pixel selects a probe.
@@ -356,7 +381,7 @@ def source_selection(audit, geometry, model, mvp, chain, camera, gain):
     return [(p, visible[p], *expected[p]) for p in selected], (pixel, *blocked[pixel]), counts
 
 
-def verify_atlas_readback(audit, folder, chain, selected):
+def verify_atlas_readback(audit, folder, chain, selected, *, source_bounds=None):
     worn = audit["worn"]
     record = worn["atlas_readback"]
     require_frame_id(audit, record, IDS, "same-frame actual worn atlas")
@@ -415,15 +440,24 @@ def verify_atlas_readback(audit, folder, chain, selected):
                    for level, index in needed if chain[level][2][index:index + 3] != measured[level][index:index + 3]]
         footprints.append({"pixel_gl": pixel, "texels": len(needed), "different_texels": changed})
     same_footprints = bool(footprints) and not any(row["different_texels"] for row in footprints)
-    return {"encoded_rgba_sha256": sha256(payload), "filter_model": "repeated 2x2 linear-light box",
-            "all_levels_exact": not any(row["different_bytes"] for row in comparison),
-            "selected_rgb_footprints_exact": same_footprints,
-            "scope_status": ("PASS_SELECTED_SOURCE_FOOTPRINTS" if same_footprints else
-                             "OPEN_DRIVER_MIP_VARIATION" if footprints else "UNTESTED_NO_QUALIFIED_SOURCE_PROBES"),
-            "levels": comparison, "selected_footprints": footprints}
+    result = {"encoded_rgba_sha256": sha256(payload), "filter_model": "repeated 2x2 linear-light box",
+              "all_levels_exact": not any(row["different_bytes"] for row in comparison),
+              "selected_rgb_footprints_exact": same_footprints,
+              "scope_status": ("PASS_SELECTED_SOURCE_FOOTPRINTS" if same_footprints else
+                               "OPEN_DRIVER_MIP_VARIATION" if footprints else "UNTESTED_NO_QUALIFIED_SOURCE_PROBES"),
+              "levels": comparison, "selected_footprints": footprints}
+    if source_bounds is not None:
+        outer = compare_mips(source_bounds, payload)
+        transitions = observed_transitions(source_bounds, measured)
+        passed = not any(row["below"] or row["above"] for row in (*outer, *transitions))
+        result["source_box_interval"] = {"passed": passed, "source_interval_all_levels": outer,
+                                         "actual_parent_child_consistency": transitions,
+                                         "scope": "conditional 2x2 box with outward UNORM8 quantization"}
+    return result
 
 
-def verify_capture(report_path, fixture_path):
+def verify_capture(report_path, fixture_path, *, contract=EXACT_CONTRACT):
+    schema = VERDICT_SCHEMAS[contract]
     report = json.loads(report_path.read_text(encoding="utf-8-sig"))
     fixture = json.loads(fixture_path.read_text(encoding="utf-8-sig"))
     geometry, section, wear, node, atlas = source_asset(fixture, fixture_path.parent)
@@ -440,13 +474,16 @@ def verify_capture(report_path, fixture_path):
             "actual carrier lacks its pure head armor and one natural sample")
     model, mvp, camera, gain, field = qualified_worn(frame, audit, fixture, geometry, section, wear, node)
     chain = srgba8_mip_chain(atlas)
+    source_bounds = pyramid(atlas) if contract == INTERVAL_CONTRACT else None
     folder = report_path.parent
     try:
         selected, (control, front, hidden), counts = source_selection(audit, geometry, model, mvp, chain, camera, gain)
     except ValueError as error:
-        return {"schema": "natural-worn-reference.v1", "passed": False, "failure": str(error),
-                "field": field, "gain": gain, "atlas": verify_atlas_readback(audit, folder, chain, [])}
-    mip_proof = verify_atlas_readback(audit, folder, chain, selected)
+        return {"schema": schema, "passed": False, "failure": str(error), "field": field, "gain": gain,
+                "atlas": verify_atlas_readback(audit, folder, chain, [], source_bounds=source_bounds)}
+    ranges = [source_rgb_interval(row, source_bounds, lod, geometry[row.primitive][-1], camera, gain)
+              for _, row, lod, _ in selected] if source_bounds is not None else [None] * len(selected)
+    mip_proof = verify_atlas_readback(audit, folder, chain, selected, source_bounds=source_bounds)
     depth = audit["depth"]
     require_frame_id(audit, depth, IDS, "actual pre-GUI world depth")
     require(depth["file"] == DEPTH_FILE, "wrong pre-GUI depth artifact")
@@ -462,23 +499,40 @@ def verify_capture(report_path, fixture_path):
     width, height, pixels = decode_png_rgba(png)
     require((width, height) == EXTENT, "wrong same-frame worn extent")
     probes = []
-    for pixel, row, (ideal, lower, upper), rgb in selected:
+    for (pixel, row, (ideal, lower, upper), rgb), rgb_range in zip(selected, ranges, strict=True):
         diagnostic = check_world_depth(payload, width, pixel, row)
         x, y = pixel
         offset = 4 * ((height - 1 - y) * width + x)
         observed = list(pixels[offset:offset + 4])
         rgb_pass = observed[3] == 255 and all(abs(a - b) <= RGB_TOLERANCE
                                              for a, b in zip(rgb[:3], observed[:3], strict=True))
-        probes.append({**diagnostic, "primitive": row.primitive, "expected_rgba": rgb, "observed_rgba": observed,
-                       "rgb_pass": rgb_pass, "source_lod": ideal, "source_lod_interval": [lower, upper]})
+        result = {**diagnostic, "primitive": row.primitive, "expected_rgba": rgb, "observed_rgba": observed,
+                  "rgb_pass": rgb_pass, "source_lod": ideal, "source_lod_interval": [lower, upper]}
+        if rgb_range is not None:
+            low_rgb, high_rgb = rgb_range
+            require(all(lo <= value <= hi for lo, value, hi in zip(low_rgb, rgb, high_rgb, strict=True)),
+                    "nominal source RGB falls outside its source interval")
+            result.update(nominal_rgb_pass=rgb_pass, expected_rgba_interval={"lower": low_rgb, "upper": high_rgb},
+                          rgb_pass=rgb_pass and rgb_interval_within_limit(observed, low_rgb, high_rgb))
+        probes.append(result)
     rgb_pass = all(probe["rgb_pass"] for probe in probes)
-    passed = rgb_pass and mip_proof["selected_rgb_footprints_exact"]
-    return {"schema": "natural-worn-reference.v1", "passed": passed, "field": field, "gain": gain,
-            "failure": None if passed else ("worn source RGB differs" if not rgb_pass else "selected driver mip footprint differs from the independent source model"),
+    if source_bounds is not None:
+        mip_pass = mip_proof["source_box_interval"]["passed"]
+        mip_failure = "actual worn mip chain falls outside the preregistered source box interval family"
+        rgb_failure = "worn RGB does not match every admissible source endpoint within two codes"
+        scope = "one actual leather_head instance under the source-derived mip interval and original RGB limit"
+    else:
+        mip_pass = mip_proof["selected_rgb_footprints_exact"]
+        mip_failure = "selected driver mip footprint differs from the independent source model"
+        rgb_failure = "worn source RGB differs"
+        scope = "one actual leather_head modern authored-wear instance, with exact selected mip footprints and source RGB"
+    passed = rgb_pass and mip_pass
+    return {"schema": schema, "passed": passed, "field": field, "gain": gain,
+            "failure": None if passed else (rgb_failure if not rgb_pass else mip_failure),
             "atlas": mip_proof,
             "identity": {k: frame[k] for k in IDS}, "accepted_source_candidates": counts, "probes": probes,
             "foreground_control": control_row, "depth_sha256": sha256(payload), "png_sha256": sha256(png),
-            "scope": "one actual leather_head modern authored-wear instance, with exact selected mip footprints and source RGB"}
+            "scope": scope}
 
 
 def main():
@@ -486,11 +540,12 @@ def main():
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--fixture", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--contract", choices=tuple(VERDICT_SCHEMAS), default=EXACT_CONTRACT)
     args = parser.parse_args()
     try:
-        result = verify_capture(args.report, args.fixture)
+        result = verify_capture(args.report, args.fixture, contract=args.contract)
     except (ValueError, IndexError, KeyError, TypeError, OSError, struct.error) as error:
-        result = {"schema": "natural-worn-reference.v1", "passed": False, "failure": str(error)}
+        result = {"schema": VERDICT_SCHEMAS[args.contract], "passed": False, "failure": str(error)}
     with args.output.open("x", encoding="utf-8") as output:
         json.dump(result, output, indent=2)
         output.write("\n")

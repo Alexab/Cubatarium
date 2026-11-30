@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 import engine_natural_worn_reference as oracle
+from engine_natural_worn_mip_interval import SCALE, box_rgb, compare_mips, decoded_interval, observed_transitions, pyramid
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -122,6 +123,37 @@ class NaturalWornSourceTest(unittest.TestCase):
                           "own_sample_position_present": False}}
         with self.assertRaisesRegex(ValueError, "head armor slot lacks"):
             oracle.qualified_worn({}, audit, {}, (), {}, {}, ())
+
+    def test_srgb_bounds_preserve_exact_constant_texels(self):
+        self.assertEqual(decoded_interval(0), (0, 0))
+        self.assertEqual(decoded_interval(255), (SCALE, SCALE))
+        for code in (8, 16, 87, 123, 188, 255):
+            self.assertEqual(box_rgb((code,) * 4), (code, code))
+        self.assertEqual(box_rgb((1, 3, 5, 7)), (4, 4))
+        self.assertEqual(box_rgb((0, 0, 255, 255)), (187, 188))
+
+    def test_outer_intervals_and_local_family_detect_different_faults(self):
+        atlas = (4, 4, bytes((0, 0, 0, 0, 255, 255, 255, 255) * 8))
+        bounds = pyramid(atlas)
+        self.assertEqual(bounds[1][2], bytes((187, 187, 187, 127) * 4))
+        self.assertEqual(bounds[1][3], bytes((188, 188, 188, 128) * 4))
+        consistent = (atlas[2], bounds[1][2], bounds[2][2])
+        self.assertTrue(all(not (row["below"] or row["above"])
+                            for row in observed_transitions(bounds, consistent)))
+        inconsistent = (*consistent[:2], bounds[2][3])
+        self.assertTrue(all(not (row["below"] or row["above"])
+                            for row in compare_mips(bounds, b"".join(inconsistent))))
+        self.assertEqual(observed_transitions(bounds, inconsistent)[1]["above"], 4)
+        impossible = (*consistent[:2], bytes((189, 187, 187, 127)))
+        self.assertEqual(compare_mips(bounds, b"".join(impossible))[-1]["above"], 1)
+
+    def test_rgb_must_match_both_endpoints_and_exact_alpha(self):
+        lower, upper = [20, 10, 3, 255], [23, 10, 3, 255]
+        self.assertTrue(oracle.rgb_interval_within_limit([21, 12, 1, 255], lower, upper))
+        self.assertTrue(oracle.rgb_interval_within_limit([22, 8, 5, 255], lower, upper))
+        self.assertFalse(oracle.rgb_interval_within_limit([20, 10, 3, 255], lower, upper))
+        self.assertFalse(oracle.rgb_interval_within_limit([23, 10, 3, 255], lower, upper))
+        self.assertFalse(oracle.rgb_interval_within_limit([21, 10, 3, 254], lower, upper))
 
 
 if __name__ == "__main__":
