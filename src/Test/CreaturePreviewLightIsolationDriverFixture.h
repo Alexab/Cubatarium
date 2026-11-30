@@ -43,6 +43,15 @@ inline uint64_t ImageHash(const std::vector<uint8_t> &pixels)
   return hash;
 }
 
+inline std::array<float, 16> MatrixValues(const glm::mat4 &matrix)
+{
+  std::array<float, 16> values{};
+  for (int col = 0; col < 4; ++col)
+    for (int row = 0; row < 4; ++row)
+      values[col * 4 + row] = matrix[col][row];
+  return values;
+}
+
 inline void Run(const fs::path &repository, const fs::path &reportPath, Json &report)
 {
   // The production creature slot icon calls this exact 64px view with the
@@ -231,14 +240,16 @@ inline void Run(const fs::path &repository, const fs::path &reportPath, Json &re
       {"world", {{"program", world.Issue.Program}, {"texture", world.Issue.Texture}, {"vertex_count", world.Gpu.VertexCount},
         {"index_count", world.Gpu.IndexCount}, {"palette_count", world.PaletteGpu.ReadCount},
         {"light", {world.Issue.Light.x, world.Issue.Light.y}}, {"lit_enabled", world.Issue.LitEnabled},
-        {"gpu_hashes", world.Gpu.GpuHashes}, {"rgba", worldReceipt}}},
+        {"gpu_hashes", world.Gpu.GpuHashes}, {"bound_mvp", MatrixValues(world.Issue.Mvp)},
+        {"rgba", worldReceipt}}},
       {"preview", {{"program", observed.Program}, {"expected_program", observed.ExpectedProgram}, {"texture", observed.Texture},
         {"submitted_texture", observed.SubmittedTexture}, {"vertex_count", observed.VertexCount}, {"index_count", observed.IndexCount},
         {"palette_count", observed.BoneCount}, {"sampler_unit", observed.SamplerUnit}, {"active_unit", observed.ActiveUnit},
         {"lit_enabled", observed.LitEnabled}, {"fog_enabled", observed.FogEnabled}, {"light", {observed.Light.x, observed.Light.y}},
         {"tint", {observed.Tint.x, observed.Tint.y, observed.Tint.z, observed.Tint.w}}, {"viewport", observed.Viewport},
         {"framebuffer", observed.Framebuffer}, {"color_attachment", observed.ColorAttachment}, {"returned_texture", image.Get()},
-        {"samples_passed", samples}, {"palette_buffer", observed.PaletteBuffer}, {"palette_binding", observed.PaletteBinding},
+        {"samples_passed", samples}, {"bound_mvp", MatrixValues(observed.BoundMvp)},
+        {"palette_buffer", observed.PaletteBuffer}, {"palette_binding", observed.PaletteBinding},
         {"palette_declared_bytes", observed.PaletteDeclaredBytes}, {"rgba", iconReceipt}}}});
   }
 
