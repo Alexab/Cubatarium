@@ -247,6 +247,7 @@ inline Frame Observe(Scene &scene, UGreedyGpuBackend &backend, GreedyGpuPassCach
   row["lease"] = reinterpret_cast<uintptr_t>(lease.get());
   row["lease_words"] = lease->ShaderWords();
   row["field_domains_hash"] = {SectionLightDomainHash(*field->Volume(), 0), SectionLightDomainHash(*field->Volume(), 1)};
+  row["cpu_packed_cells"] = field->Volume()->cells;
   row["samples"] = Json::array();
   for (size_t i = 0; i < Receivers.size(); ++i)
   {
@@ -276,7 +277,7 @@ inline Frame Observe(Scene &scene, UGreedyGpuBackend &backend, GreedyGpuPassCach
     const auto halo = SectionLightVolume::Index(HaloSample.x, HaloSample.y, HaloSample.z);
     row["bound"] = {{"captured", observed.captured}, {"valid", observed.valid}, {"cpu_equal", observed.cpu_matches},
         {"program", observed.program}, {"atlas", observed.atlas_texture}, {"table", observed.table_texture},
-        {"words", observed.handle}, {"halo_packed", observed.data.cells[halo]}};
+        {"words", observed.handle}, {"halo_packed", observed.data.cells[halo]}, {"packed_cells", observed.data.cells}};
     Require(observed.captured && observed.valid && observed.cpu_matches && !observed.draw_table &&
                 observed.program == program.GetProgramID() && observed.handle == *words &&
                 observed.atlas_texture && observed.table_texture && observed.data.cells == field->Volume()->cells,
