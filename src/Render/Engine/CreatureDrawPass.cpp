@@ -23,6 +23,7 @@
 #include "Items/ItemPresentationMath.h"
 #include "Items/ItemSurfaceFieldObservation.h"
 #include "Items/LegacyLooseItemDrawAudit.h"
+#include "Items/LegacyHeldCarrierDrawAudit.h"
 #include "Pose/CreaturePoseParams.h"
 #include "Pose/IUCreaturePosePresenter.h"
 #include "Render/Camera/Camera.h"
@@ -39,6 +40,7 @@
 #include "World/Core/World.h"
 #include "World/Diagnostics/JobStageTrace.h"
 #include "World/Items/WorldItemSystem.h"
+#include "World/Lighting/IULightingPipeline.h"
 #include "World/Lighting/LightUtil.h"
 #include "World/Mesh/WorldMeshService.h"
 #include "World/Raycast/BlockRaycast.h"
@@ -63,9 +65,9 @@ void UCreatureDrawPass::InspectVisualAssets(VisualAssetCensus &census) const
 
 namespace
 {
-void RecordLegacyLoosePrimitive(LegacyLooseItemDrawAudit &audit,
-                                const glm::mat4 &mvp, GLuint texture,
-                                const BoneSkeletonCubeMeshCpu &mesh)
+template <typename Audit>
+void RecordLegacyPrimitive(Audit &audit, const glm::mat4 &mvp,
+                           GLuint texture, const BoneSkeletonCubeMeshCpu &mesh)
 {
   for (auto &draw : audit.Primitives)
   {
@@ -491,7 +493,9 @@ void UCreatureDrawPass::DrawBoneSkeletonMesh(
                  GL_UNSIGNED_INT, 0);
   if (const auto *audit = UItemSurfaceDrawAuditScope::Current;
       audit && audit->LegacyLoose)
-    RecordLegacyLoosePrimitive(*audit->LegacyLoose, mvp, texture, mesh);
+    RecordLegacyPrimitive(*audit->LegacyLoose, mvp, texture, mesh);
+  if (auto *audit = UHeldLegacyCarrierDrawAuditScope::Current)
+    RecordLegacyPrimitive(*audit, mvp, texture, mesh);
   glBindVertexArray(0);
 
   creatureShader->Unuse();
@@ -830,6 +834,19 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
     audit.PrecipitationIntensity = env.PrecipitationIntensity;
     audit.MinAmbient = world.GetLightingSettings().MinAmbient;
   }
+  if (auto *audit = UHeldLegacyCarrierDrawAuditScope::Current)
+  {
+    const auto &env = world.GetEnvironmentState();
+    audit->WorldEpoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    audit->FrameEpoch = world.GetStreamingFrameEpoch();
+    audit->DistanceFog = render.DistanceFog;
+    audit->FogColor = ItemFrameProfile.FogColor;
+    audit->DayNightFactor = env.DayNightFactor;
+    audit->MoonNightFactor = env.MoonNightFactor;
+    audit->WeatherSkyAttenuation = env.WeatherSkyAttenuation;
+    audit->PrecipitationIntensity = env.PrecipitationIntensity;
+    audit->MinAmbient = world.GetLightingSettings().MinAmbient;
+  }
   const bool debugLabels = envLabels || render.CreatureDebugLabels;
   const bool nameLabels = render.CreatureNameLabels;
   const bool labels = debugLabels || nameLabels;
@@ -972,6 +989,23 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
               fogFactor,
               std::max(creatureFog.Density * std::max(envMul, 0.05f), 0.1f));
           Queue.StampFog(firstRequest, fogFactor);
+        }
+        if (auto *audit = UHeldLegacyCarrierDrawAuditScope::Current;
+            audit && audit->Actor == creature.GetId() && audit->Submissions == 1 &&
+            audit->HeldRangeFirst >= firstRequest && audit->HeldRangeEnd <= Queue.Size() &&
+            audit->HeldRangeEnd - audit->HeldRangeFirst == audit->Primitives.size())
+        {
+          audit->ActorRangeFirst = firstRequest;
+          audit->ActorRangeEnd = Queue.Size();
+          for (size_t i = 0; i < audit->Primitives.size(); ++i)
+          {
+            const auto &request = Queue.InspectRequests()[audit->HeldRangeFirst + i];
+            if (audit->Primitives[i].Mesh != request.SkeletalMesh.get())
+              continue;
+            audit->StampedLights[i] = request.Light;
+            audit->StampedFog[i] = request.Fog;
+            ++audit->Stamps;
+          }
         }
 
         if (labels && !creature.IsPlayerCharacter() &&
@@ -1155,8 +1189,20 @@ glm::vec2 UCreatureDrawPass::SampleCreatureLight(UWorld &world,
   {
     return glm::vec2(1.0f, 0.0f);
   }
+  const auto generation = world.GetCreatureGeneration();
   UCreatureLightCache::State &state = LightStates.Acquire(
-      creature.GetId(), world.GetCreatureGeneration(), FrameCounter);
+      creature.GetId(), generation, FrameCounter);
+  auto *heldAudit = UHeldLegacyCarrierDrawAuditScope::Current;
+  if (heldAudit && heldAudit->Actor != creature.GetId())
+    heldAudit = nullptr;
+  if (heldAudit)
+  {
+    heldAudit->CreatureGeneration = generation;
+    heldAudit->CacheFrame = state.LastSeenFrame;
+    heldAudit->Before = state.Current;
+    heldAudit->SeededBefore = state.Seeded;
+    heldAudit->Dt = dt;
+  }
   const glm::vec3 size = creature.GetBounds().currentSizeBlocks;
   const glm::vec3 center =
       creature.GetBodyOrigin() + glm::vec3(0.0f, size.y * 0.5f, 0.0f);
@@ -1164,7 +1210,12 @@ glm::vec2 UCreatureDrawPass::SampleCreatureLight(UWorld &world,
   const UBlockRegistry &registry = world.GetBlockRegistry();
   const glm::ivec3 cell = CreatureLightSampleCell(
       center, [&](const glm::ivec3 &c)
-      { return registry.BlocksMovement(blocks.GetBlock(c)); });
+      {
+        const bool solid = registry.BlocksMovement(blocks.GetBlock(c));
+        if (heldAudit)
+          heldAudit->RoundedCellSolid = solid;
+        return solid;
+      });
   // Renew every drawn frame, including while a physical field is pending.
   // Certification is memoized against exact world inputs by UBlockWorld.
   const auto sample = world.RequestSceneLightSample(
@@ -1181,6 +1232,18 @@ glm::vec2 UCreatureDrawPass::SampleCreatureLight(UWorld &world,
   // Pending samples retain the previous presentation target without seeding
   // physical readiness. Before the first sample the fallback is ambient-only.
   const glm::vec2 light = UCreatureLightCache::Ease(state, dt);
+  if (heldAudit)
+  {
+    ++heldAudit->SampleRequests;
+    heldAudit->BodyOrigin = creature.GetBodyOrigin();
+    heldAudit->BodySize = size;
+    heldAudit->BodyCenter = center;
+    heldAudit->Cell = cell;
+    heldAudit->Sample = sample;
+    heldAudit->Physical = world.GetLightingPipeline().GetMode() != LightingMode::Flat;
+    heldAudit->Target = state.Target;
+    heldAudit->Eased = light;
+  }
 
   // Drop state of creatures not drawn for a while (cheap, amortized).
   if ((FrameCounter & 255u) == 0)

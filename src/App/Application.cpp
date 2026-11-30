@@ -4239,11 +4239,14 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
       std::vector<ItemSurfaceDrawAudit> worldItems;
       auto legacyLoose = ItemWorldVisualQa ? ItemWorldVisualQa->CreateLegacyLooseAudit()
                                           : nullptr;
+      auto heldLegacyCarrier = ItemWorldVisualQa ? ItemWorldVisualQa->CreateLegacyHeldCarrierAudit()
+                                                 : nullptr;
       {
         const auto *outerAudit = UItemSurfaceDrawAuditScope::Current;
         UItemSurfaceDrawAuditScope scope(ItemWorldVisualQa ? &worldItems : nullptr,
                                          legacyLoose.get(),
                                          outerAudit ? outerAudit->Field : nullptr);
+        UHeldLegacyCarrierDrawAuditScope heldCarrierScope(heldLegacyCarrier.get());
         Geometry->Paint(width, height, viewDuration);
       }
       World->RecordFirstRenderedRequiredRing();
@@ -4251,6 +4254,8 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
         ItemWorldVisualQa->RecordWorldItems(worldItems);
       if (legacyLoose)
         ItemWorldVisualQa->RecordLegacyLooseAudit(*legacyLoose);
+      if (heldLegacyCarrier)
+        ItemWorldVisualQa->RecordLegacyHeldCarrierAudit(*heldLegacyCarrier);
       World->SetLastGeometryPaintMs(
           std::chrono::duration<double, std::milli>(
               std::chrono::high_resolution_clock::now() - geometry_paint_begin)

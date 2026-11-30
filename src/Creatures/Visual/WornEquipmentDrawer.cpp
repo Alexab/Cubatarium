@@ -17,6 +17,7 @@
 #include "Items/ItemInspectionSource.h"
 #include "Items/ItemPresentationMath.h"
 #include "Items/ItemVisualDefaults.h"
+#include "Items/LegacyHeldCarrierDrawAudit.h"
 #include "Items/LegacyVisualAssetCache.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Render/GlIncludes.h"
@@ -1185,6 +1186,13 @@ void WornEquipmentDrawer::SubmitWieldedFromCreature(
   }
   if (creature.HumanMotion.BowPresentationWeight > .001f)
     offId.clear();
+
+  auto *heldAudit = UHeldLegacyCarrierDrawAuditScope::Current;
+  if (heldAudit && (heldAudit->Actor != creature.GetId() || !active ||
+                    active->instanceId != heldAudit->ExpectedInstance ||
+                    mainId != "raw_meat" || !offId.empty()))
+    heldAudit = nullptr;
+  const auto heldFirst = heldAudit ? queue.Size() : 0;
   SubmitWieldedPreview(
       &queue, nullptr, mainId, offId, items, viewProj, bodyMat, bones, false,
       bounds,
@@ -1194,6 +1202,27 @@ void WornEquipmentDrawer::SubmitWieldedFromCreature(
                                creature.GetInventory().Count(
                                    InventoryEntryKind::Item, "arrow") > 0),
       MakeItemVisualInputs(&off));
+  if (heldAudit)
+  {
+    ++heldAudit->Submissions;
+    heldAudit->ItemInstance = active->instanceId;
+    heldAudit->HeldRangeFirst = heldFirst;
+    heldAudit->HeldRangeEnd = queue.Size();
+    heldAudit->ModelPath = ResolveGltfAbs(mainId);
+    if (heldAudit->HeldRangeEnd - heldFirst == heldAudit->Primitives.size())
+    {
+      for (size_t i = 0; i < heldAudit->Primitives.size(); ++i)
+      {
+        const auto &request = queue.InspectRequests()[heldFirst + i];
+        if (request.Kind != CreatureDrawKind::SkeletalMesh)
+          continue;
+        auto &issue = heldAudit->Primitives[i];
+        issue.Mesh = request.SkeletalMesh.get();
+        issue.SubmittedMvp = request.Mvp;
+        issue.SubmittedTexture = request.Texture;
+      }
+    }
+  }
 }
 
 void WornEquipmentDrawer::SubmitWieldedPreview(
