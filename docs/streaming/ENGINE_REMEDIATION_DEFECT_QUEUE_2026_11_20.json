@@ -1146,7 +1146,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 remains current and OPEN at W81 provider/whole-runtime E11/C06/E12. The exact already-listed RQ02 running Baked old-fieldA/materialB/ActiveC edge is now accepted in S4_02_C06_RQ02_RUNNING_RENDER_LIGHT_CATALOG_ACCEPTANCE_2026_11_30.json: actual3catalogs/4typedvisits,16320named/17278requested-source-upper bytes,alias6same/omitA10888,currentC5456,actualcancel/idle/weak expiry/creditneutral/one lateepochdiscardPASS. Other owners/multiplicities/provider scratch and whole-runtime budgets remain; no newdirectory/OS-objectenumeration or inventedcap. S5.04 COMPLETE by S5_04_CONSUMER_COMPLETION_2026_11_30.json after original5families/20certificates/118pointers independent verification and R2 actual native Pending26665→release watermark1891→fresh real job1892 fullboth-domain certificate→Computed26667 sameincarnation11759/cell/UID. Three original issues perphase, independent bounded normalRGBA/D24/all9mips andsource-selectionPASS;9actual-copy plus3source-selection negatives/pristine-restoredexactPASS. FirstR1 cameraFAIL/source-ineligibleFAIL and historical9missingexactpixels/uniforms remainimmutable; old aggregate/manifestFAIL not rewritten. R2 process0/nohang/30inspections/0relocations/0riderassignments,wrapper1legacyaggregateFAILretained,originalworlds/config/assets exact andownedclonearchived. S5.05 remainsCOMPLETE.32/42 complete;finalreconciliationOPEN. Next originalimplementation S5_06_LIGHT_ONLY_CATALOG_CUTOVER_SLICE_2026_11_30.json: typed scalar emission-only publish and distinct geometry lineage/full light authority, currentcatalog rebind even unchangedbytes, fixed roofed emission14to6 RGB77to31 with actualmeshjobs/geometrywriteszero and positivegeometryeditcontrol. Physical mergekeys alreadyzero bakedlight; no false live Physical recapture claim. Preserve Flat/Baked compatibility, rederive lineage memoryterms, S5.07 and full originalS6/finalsource/native/startup/motion/outer-ring/cave/wet/transparency/backend/performance/memory/requested2k-actual1924x1055/ecology obligations. Refresh fullmatrix once at finalsourcefreeze; no globalreaudit/new asset-clip matrix.",
+  "next_action": "S4.02 remains current and OPEN at the original W81 provider/whole-runtime composition, other owner multiplicities and E12 criteria; no new directory/OS-object audit or invented cap. S5.06 is COMPLETE by S5_06_LIGHT_ONLY_CATALOG_CUTOVER_ACCEPTANCE_2026_11_30.json: actual source-predicted normal framebuffer78to31/72to25, all12 actual geometry counters zero, stale binding rejection and real positive geometry edit. Current ABI136 and actual typed two-owner clone overlap/retirement are scoped accepted by S4_02_CURRENT_CATALOG_ABI136_CLONE_ACCEPTANCE_2026_11_30.json; broad C05/C06/E12 remain OPEN.33/42 packages complete. In parallel execute the existing S5.07 source removal, halo-only update, material emission change, page reuse and reload sequence using real current certificates/bindings and existing lifecycle fixtures. Then run the original full S6 final-source native/backend/performance/memory/startup/motion/outer-ring/cave/wet/transparency/requested2k-actual1924x1055/ecology matrix and final stage reconciliation. Preserve all original S0-S6 gates; refresh full matrix once at final source freeze, without restarting the audit.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -2592,6 +2592,37 @@
     "full_S5_05": "COMPLETE",
     "full_S5_06": "OPEN",
     "completed_work_packages": 32,
+    "total_work_packages": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  },
+  "light_only_cutover_and_memory_delta_progress_2026_11_30": {
+    "status": "S5_06_COMPLETE_LIGHT_ONLY_FRAMEBUFFER_ZERO_GEOMETRY_AND_MEMORY_DELTA_PASS",
+    "S5_06_acceptance": {
+      "path": "docs/streaming/S5_06_LIGHT_ONLY_CATALOG_CUTOVER_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 26815,
+      "sha256": "c9242ca515370604c09562af6664dd4fc9e34371fb4a7d84c970fd4633f19870"
+    },
+    "S4_02_current_ABI_and_clone_acceptance": {
+      "path": "docs/streaming/S4_02_CURRENT_CATALOG_ABI136_CLONE_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 16918,
+      "sha256": "423f008da9a825ba381f6f5bb429f6e5638eb4dbdb1d396fda9ce969b67065ac"
+    },
+    "current_release_source_commit": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+    "current_release_source_sha256": "bfc4e0d3946498ae6c809ec532222dce4f8e8c54bb3ebd9491bbbd6d76fccabd",
+    "current_release_exe_sha256": "0b686de3b04df48b58c7d20e6d2dcccd0508e33ca229337fd448cca99e4ccae6",
+    "actual_emission_geometry_work": "ALL_12_COUNTERS_ZERO",
+    "actual_positive_geometry_control": "CPU_build1_vertex2240B_index336B",
+    "C06_copy_negative_controls": 73,
+    "typed_clone_actual_refusals": 12,
+    "typed_clone_copy_negative_controls": 12,
+    "optical_copy_negative_controls": 8,
+    "prior_immutable_artifacts_verified": 519,
+    "historical_git_source_pins_verified": 35,
+    "full_S4_02": "OPEN",
+    "full_S5_06": "COMPLETE",
+    "full_S5_07": "OPEN",
+    "completed_work_packages": 33,
     "total_work_packages": 42,
     "final_stage_reconciliation": "OPEN",
     "full_S0_S6_complete": false
