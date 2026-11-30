@@ -1,0 +1,264 @@
+{
+  "schema": "s5.04.modern-pending-source-gated-material-acceptance.v1",
+  "status": "PASS_ORIGINAL_PENDING_CAUSAL_MATERIAL_CRITERION",
+  "package": "S5.04",
+  "scope": "One source-qualified Pending/release/fresh ordinary computation and full physical certificate/Computed material pair for the original persisted loose item at the original cell, in one existing inspection on the unchanged route. This child proof is joined with the separate original-five-family consumer completion.",
+  "original_slice": {
+    "path": "docs/streaming/S5_04_MODERN_PENDING_CAUSAL_RECOVERY_SLICE_2026_11_30.json",
+    "size_bytes": 8416,
+    "sha256": "4720c283799ee4ef676faa26d17a19f9cfa6085887a0e8b16c2a5f6d2eddd7b1"
+  },
+  "R1_retained": {
+    "path": "docs/streaming/S5_04_MODERN_PENDING_CAUSAL_R1_CHECKPOINT_2026_11_30.json",
+    "size_bytes": 10308,
+    "sha256": "90cb5b08de04a093e5d20e38737d6145c170324d86b22fdf9174f299194745ce"
+  },
+  "R2_source_gate_slice": {
+    "path": "docs/streaming/S5_04_MODERN_PENDING_SOURCE_GATED_CAPTURE_SLICE_2026_11_30.json",
+    "size_bytes": 3674,
+    "sha256": "68e19c31a63d73069a7c2f4489d2a009f4cb2dff8cd36e6a841a440b95369d50"
+  },
+  "native_prereg": {
+    "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/native-prereg-r2.json",
+    "size_bytes": 5987,
+    "sha256": "73dc0a78b923cfb5f46c9cee148e926c92a379f572af0e11ae842b2ca9dc5551"
+  },
+  "first_outcome": {
+    "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/native-r2/first-native-outcome-r2.json",
+    "size_bytes": 9942,
+    "sha256": "652d748549d529dfd6f47f0638670461bafe0b6c6345a735618572c4d90042ad"
+  },
+  "first_optical": {
+    "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/native-r2/material-reference-r2.json",
+    "size_bytes": 14004,
+    "sha256": "db61f9e014f2c0a17759d88c499366370ba822469000ae8a8057e1e00ecd6c43"
+  },
+  "first_causal": {
+    "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/native-r2/causal-reference-r2.json",
+    "size_bytes": 6153,
+    "sha256": "66fe45d4ed39f8cff1d1e8008ae467441e9ee4c65d77d01f3ad3f7304a1b2a50"
+  },
+  "first_source_selection": {
+    "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/native-r2/source-selection-reference-r2.json",
+    "size_bytes": 1279,
+    "sha256": "7fc522b323c4a290a499b2e8b0c906fb60b0b14e70cd2e4a4d142dd5d8b2b5a4"
+  },
+  "actual_copy_controls": {
+    "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/actual-copy-controls-r2/controls-summary.json",
+    "size_bytes": 11556,
+    "sha256": "0d9972d8a5bf311dcc491c2eec4eb0a5a4e4cafef29f45cbb3edb6fb14601ab4"
+  },
+  "source_selection_controls": {
+    "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/source-selection-controls-r2/controls-summary.json",
+    "size_bytes": 1000,
+    "sha256": "3650da10e93080485ac3b86dbf559a778c7219c2ba28690a0d69e1aa934112c2"
+  },
+  "source_only_color_and_geometry_corpus": {
+    "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/source-gate-cases-r2.json",
+    "size_bytes": 1007833,
+    "sha256": "64c9bd81b7f4dd1c19b824652513ed6cdcb79845dc182df66f764f9c11dc14e5"
+  },
+  "CPU_proofs": [
+    {
+      "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/source-gate-cpu-r1.json",
+      "size_bytes": 1042959,
+      "sha256": "d6fbc75282b61879a73bf4eedf7e4948c35d81a018fa965ca0c914e56b7a180c"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/source-admission-r1.json",
+      "size_bytes": 20092,
+      "sha256": "274896682da878a59332cf1ff95322882879edca47eed6b81a20d035fc0149e2"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/python-gate-unit-r2.log",
+      "size_bytes": 109,
+      "sha256": "53f44428e5fe42c1843fe88989938d66cb96a1c8d54c2686d81f4f7350c1bc71"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/selected-publication-r2.log",
+      "size_bytes": 145,
+      "sha256": "5cc8f7b2a717ea6bcebb3441e5628b1f728687bcdde27b88c120e0129491ab8d"
+    }
+  ],
+  "transport_regression": {
+    "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/material-driver-r2.json",
+    "size_bytes": 230731,
+    "sha256": "3477e8d7760bc8ce2c578e10d5e5cb1b730038b8416c195b1ecb62086d27a321"
+  },
+  "native_source": {
+    "git_commit": "329292535f8d031be7c7f0ec159ab06aa17bbc22",
+    "source_sha256": "3032635cc12720d8bd993ee6b2ca0a5f20599d343808458e7f5eb7847e917df5",
+    "exe_sha256": "230199928527b2f800d76bfc6776e4662845b44d93fdc50545c4610bfa1fd316",
+    "provenance": {
+      "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/native-r2/release-provenance.json",
+      "size_bytes": 322621,
+      "sha256": "13975026eef073f12a2b6710a2c464a96663ee93916cf387152c9fa013d6cf0c"
+    },
+    "exe": {
+      "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/native-r2/verified-Cubatarium.exe",
+      "size_bytes": 20818944,
+      "sha256": "230199928527b2f800d76bfc6776e4662845b44d93fdc50545c4610bfa1fd316"
+    }
+  },
+  "causal_join": {
+    "world_epoch": 4,
+    "item_instance": 117625122491269154,
+    "runtime_body_id": 7,
+    "cell": [
+      -326,
+      -60,
+      51
+    ],
+    "section": [
+      -21,
+      -4,
+      3
+    ],
+    "field_incarnation": 11759,
+    "pending_render_frame": 26665,
+    "release_last_assigned_job": 1891,
+    "fresh_real_job": 1892,
+    "current_render_frame": 26667,
+    "recorded_domains_mask": 3,
+    "same_byte_revision": 1,
+    "computed_packed": 15,
+    "retained_worker_results": 0,
+    "counts": {
+      "attempts": 357,
+      "pre_release_held": 355,
+      "after_release_deferred": 1,
+      "recorded": 1
+    }
+  },
+  "independent_optical": {
+    "pending": {
+      "pixel": [
+        641,
+        359
+      ],
+      "primitive": 2,
+      "triangle": 7,
+      "source_min_rgb": [
+        145,
+        57,
+        52
+      ],
+      "source_max_rgb": [
+        150,
+        63,
+        57
+      ],
+      "terminal_numeric_allowance_codes": 2,
+      "observed_rgba": [
+        147,
+        59,
+        54,
+        255
+      ],
+      "source_depth_interval": [
+        0.9955827275333817,
+        0.9955833050634226
+      ],
+      "depth_arithmetic_budget": 7.726874736158076e-07,
+      "prefix_depth": 1.0,
+      "post_depth": 0.9955829381942749,
+      "source_gain": 0.9547416216656357,
+      "source_eligible_pixels": 2,
+      "mip_scope": "All9 actual source levels/349524bytes independently within source mip family; source data chooses expected probe/color before measured payloads."
+    },
+    "current": {
+      "pixel": [
+        641,
+        359
+      ],
+      "primitive": 2,
+      "triangle": 7,
+      "source_min_rgb": [
+        146,
+        58,
+        52
+      ],
+      "source_max_rgb": [
+        150,
+        64,
+        58
+      ],
+      "terminal_numeric_allowance_codes": 2,
+      "observed_rgba": [
+        148,
+        60,
+        54,
+        255
+      ],
+      "source_depth_interval": [
+        0.9955827275333818,
+        0.9955833050634226
+      ],
+      "depth_arithmetic_budget": 7.726620777637196e-07,
+      "prefix_depth": 0.995596706867218,
+      "post_depth": 0.9955829381942749,
+      "source_gain": 0.9547416216656357,
+      "source_eligible_pixels": 2,
+      "mip_scope": "All9 actual source levels/349524bytes independently within source mip family; source data chooses expected probe/color before measured payloads."
+    }
+  },
+  "material_and_binding_scope": "Three actual original indexed ranges per phase. Independent source geometry joins CPU/GPU bytes, raw source pose/camera, actual program/normal uniforms/texture/sampler and exact default single-sample D24/RGB8 GL_BACK profile. Before/after depth and normal RGBA precede GUI/FP. Full actual mip chain is checked; observed Model/MVP/mips/pixels do not select expected source outputs.",
+  "criteria_preservation": "Source eligibility is the same .125px guard, unique-front-triangle and independent source-floor/depth rules. The frozen full optical selector still chooses the strongest RGB-width winner. Before R2, exact rational authored UV/all-mip color bounds establish that the metadata-only geometric eligibility implies the unchanged zero-gain discriminator. R1 first and camera-corrected FAIL, original preflights and fixed two-code terminal allowance are unchanged. Results are bounded RGBA, not exact hardware LOD/pixel-center claims.",
+  "negative_controls": {
+    "optical_causal_controls": 9,
+    "source_admission_metadata_controls": 3,
+    "pristine_restored_both_original_references_byte_exact": true,
+    "source_reference_pristine_restored_byte_exact": true,
+    "original_payloads_unchanged": true
+  },
+  "native_terminal": {
+    "report": {
+      "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/native-r2/runtime/flight_sim_report.json",
+      "size_bytes": 2275,
+      "sha256": "1ebce9fb0ae3ae8ae5a13cc5c811671be02ce45e805195756a84ecd8b811a2f1"
+    },
+    "process_exit": 0,
+    "hang_killed": false,
+    "loading_seen": true,
+    "ingame_frames": 1702,
+    "ingame_seconds": 310,
+    "wall_elapsed_seconds": 320.084,
+    "inspections": 30,
+    "relocations_after_start": 0,
+    "rider_assignments_after_start": 0,
+    "normal_shutdown": true,
+    "strict_no_relocation": true,
+    "wrapper_exit": 1,
+    "legacy_aggregate_pass": false,
+    "legacy_metrics": {
+      "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/native-r2/legacy-gates.json",
+      "size_bytes": 41409,
+      "sha256": "665a0bcb58587491e5d29f1b08a2df8421a3c23c18525014696fdc130e4b2092"
+    },
+    "scope": "Controlled instrumented route; no overall streaming/performance or final matrix acceptance."
+  },
+  "preservation": {
+    "final_receipt": {
+      "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/final-preservation-r2.json",
+      "size_bytes": 289864,
+      "sha256": "bf78bec4f1a914cb364fccf190151128ac00ad8e27d4d217c0b21657c3445c99"
+    },
+    "archive_after": {
+      "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/native-r2/archive-after-r2.json",
+      "size_bytes": 635,
+      "sha256": "0f43a846011944a91f3cf507c1565c5fd76fa8066d91d51e5628d0f079f871f7"
+    },
+    "immutable_artifacts": 455,
+    "historical_source_at_commit_pins": 4,
+    "source_pin_classification": {
+      "path": "build/desktop-msvc/s5-modern-pending-source-gate-r2/protected-before-r2-classified.json",
+      "size_bytes": 103585,
+      "sha256": "572676a39c1aebb596607668cd889d898a2f76e73ae5347dbfd0f04a1f3a4f7e"
+    },
+    "original_worlds_config_assets_exact": true,
+    "owned_QA_clone_archived_exactly": true,
+    "lease_absent": true
+  },
+  "historical_disposition": "The original9frames/27issues retain FAIL and unobserved exact historical uniforms/pixels. R1 optical failures remain immutable. R2 proves the required causal/material class at the later already-authored inspection27, not recovered historical pixels. Original aggregate/native/manifest FAIL and requested2k/actual1924x1055/ecology and final matrix scopes remain.",
+  "full_S0_S6_complete": false
+}

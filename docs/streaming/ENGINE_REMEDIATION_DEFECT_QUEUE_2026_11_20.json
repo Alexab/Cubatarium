@@ -1146,7 +1146,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 remains current at the existing W81 provider/whole-runtime E11/C06/E12 boundary; retain accepted source/lifetime/W83 scopes without new directory/OS-object enumeration or invented caps. S5.05 COMPLETE by S5_05_THREE_BACKEND_ACCEPTANCE_2026_11_30.json: actual MDI, CPU construction/direct and GLES binding plus independent normal framebuffer and negative controls.31/42 complete. S5.04 R1 real causal recovery PASS: same incarnation11952, Pending frame22792, release watermark1824, fresh ordinary job1825/frame22794, both recorded domains3 and ready packed15;7 actual-copy negatives and byte-exact restore PASS. Original opticalFAIL and corrected-camera source-ineligibleFAIL remain; both source poses have12potential pixels and zero full .125px guard coverage. No measured RGB/D24/mip acceptance, no fallback-policy change or repeated native. Next finite source-only action S5_04_MODERN_PENDING_SOURCE_GATED_CAPTURE_SLICE_2026_11_30.json: match the unchanged independent selector from raw pose/camera, then gate phase capture inside the same original visit before any payload/release; no new native until its exact predicate/CPU proof/prereg.54named source pairs/37variants and5mixed-EOL joins dispositioned in S5_04_SELECTED_SOURCE_DISPOSITION_2026_11_30.json, with2old raw pins explicitly unavailable. S5.04, S5.06/07, S4.02, full original S6/native/startup/motion/outer-ring/cave/wet/transparency/backend/performance/memory, historical nine missing optical data, requested2k/actual1924x1055 and ecology discrepancy remain OPEN. Final full matrix refresh once on final frozen source; no new global audit or model/pose matrix.",
+  "next_action": "S4.02 remains current and OPEN at W81 provider/whole-runtime E11/C06/E12. The exact already-listed RQ02 running Baked old-fieldA/materialB/ActiveC edge is now accepted in S4_02_C06_RQ02_RUNNING_RENDER_LIGHT_CATALOG_ACCEPTANCE_2026_11_30.json: actual3catalogs/4typedvisits,16320named/17278requested-source-upper bytes,alias6same/omitA10888,currentC5456,actualcancel/idle/weak expiry/creditneutral/one lateepochdiscardPASS. Other owners/multiplicities/provider scratch and whole-runtime budgets remain; no newdirectory/OS-objectenumeration or inventedcap. S5.04 COMPLETE by S5_04_CONSUMER_COMPLETION_2026_11_30.json after original5families/20certificates/118pointers independent verification and R2 actual native Pending26665→release watermark1891→fresh real job1892 fullboth-domain certificate→Computed26667 sameincarnation11759/cell/UID. Three original issues perphase, independent bounded normalRGBA/D24/all9mips andsource-selectionPASS;9actual-copy plus3source-selection negatives/pristine-restoredexactPASS. FirstR1 cameraFAIL/source-ineligibleFAIL and historical9missingexactpixels/uniforms remainimmutable; old aggregate/manifestFAIL not rewritten. R2 process0/nohang/30inspections/0relocations/0riderassignments,wrapper1legacyaggregateFAILretained,originalworlds/config/assets exact andownedclonearchived. S5.05 remainsCOMPLETE.32/42 complete;finalreconciliationOPEN. Next originalimplementation S5_06_LIGHT_ONLY_CATALOG_CUTOVER_SLICE_2026_11_30.json: typed scalar emission-only publish and distinct geometry lineage/full light authority, currentcatalog rebind even unchangedbytes, fixed roofed emission14to6 RGB77to31 with actualmeshjobs/geometrywriteszero and positivegeometryeditcontrol. Physical mergekeys alreadyzero bakedlight; no false live Physical recapture claim. Preserve Flat/Baked compatibility, rederive lineage memoryterms, S5.07 and full originalS6/finalsource/native/startup/motion/outer-ring/cave/wet/transparency/backend/performance/memory/requested2k-actual1924x1055/ecology obligations. Refresh fullmatrix once at finalsourcefreeze; no globalreaudit/new asset-clip matrix.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -2533,6 +2533,65 @@
     "full_S5_04": "OPEN",
     "full_S5_05": "COMPLETE",
     "completed_work_packages": 31,
+    "total_work_packages": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  },
+  "source_gate_c06_consumer_completion_progress_2026_11_30": {
+    "status": "S5_04_COMPLETE_SOURCE_GATED_NATIVE_R2_AND_RUNNING_C06_EDGE_PASS",
+    "consumer_completion": {
+      "path": "docs/streaming/S5_04_CONSUMER_COMPLETION_2026_11_30.json",
+      "size_bytes": 6394,
+      "sha256": "0da52f165906a48392d19f0ac39c4a585c4fc715650bbc3c4ea9d64dd5bfa606"
+    },
+    "modern_pending_R2_material": {
+      "path": "docs/streaming/S5_04_MODERN_PENDING_SOURCE_GATED_MATERIAL_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 11237,
+      "sha256": "9280cdd5501e207b1fd0985d6df8bfe15bc3854b26308a7244f1770be6620949"
+    },
+    "running_Baked_C06_catalog_acceptance": {
+      "path": "docs/streaming/S4_02_C06_RQ02_RUNNING_RENDER_LIGHT_CATALOG_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 9660,
+      "sha256": "e0a1abe57b556f039b3d981f6f395facf2ab8fab48a3641d29867efc86e1d09e"
+    },
+    "next_original_S5_06_slice": {
+      "path": "docs/streaming/S5_06_LIGHT_ONLY_CATALOG_CUTOVER_SLICE_2026_11_30.json",
+      "size_bytes": 3787,
+      "sha256": "08419f5490228b9576592764b8218bea5db46c13b9228c2b5085b7ad54a4a0a6"
+    },
+    "current_release_status": "PASS",
+    "current_release_source_commit": "329292535f8d031be7c7f0ec159ab06aa17bbc22",
+    "current_release_source_sha256": "3032635cc12720d8bd993ee6b2ca0a5f20599d343808458e7f5eb7847e917df5",
+    "current_release_exe_sha256": "230199928527b2f800d76bfc6776e4662845b44d93fdc50545c4610bfa1fd316",
+    "source_gate_frozen_cases": 1026,
+    "source_gate_CPU_mismatches": 0,
+    "source_gate_raw_negative_controls": 15,
+    "Python_source_gate_tests": 6,
+    "source_admission_callback": "PASS_NO_PAYLOAD_CAPTURE_OR_RELEASE_BEFORE_ORDINARY_ISSUES",
+    "native_new_runs": 1,
+    "native_process_exit": 0,
+    "native_legacy_wrapper_exit": 1,
+    "native_legacy_aggregate_pass": false,
+    "native_inspections": 30,
+    "native_relocations_after_start": 0,
+    "native_rider_assignments_after_start": 0,
+    "first_optical_causal_source_selection": "PASS",
+    "optical_causal_copy_negatives": 9,
+    "source_selection_copy_negatives": 3,
+    "pristine_restored_byte_exact": true,
+    "original_worlds_config_assets_exact": true,
+    "owned_QA_world_archived_exactly": true,
+    "immutable_prior_artifact_refs": 455,
+    "historical_source_pins_Git_verified": 4,
+    "C06_running_Baked_catalogs": 3,
+    "C06_union_named_bytes": 16320,
+    "C06_requested_source_upper_bytes": 17278,
+    "C06_alias_dedup_omission_cancel_idle_credits_weak_expiry": "PASS_SCOPED",
+    "full_S4_02": "OPEN",
+    "full_S5_04": "COMPLETE",
+    "full_S5_05": "COMPLETE",
+    "full_S5_06": "OPEN",
+    "completed_work_packages": 32,
     "total_work_packages": 42,
     "final_stage_reconciliation": "OPEN",
     "full_S0_S6_complete": false
