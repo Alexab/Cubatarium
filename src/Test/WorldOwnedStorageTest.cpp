@@ -3,6 +3,7 @@
 #endif
 #include "Test/OrdinaryNewObservation.h"
 #include "Test/WorldOwnedStorageFixture.h"
+#include "Test/TwoWorldCatalogOwnerJoinFixture.h"
 #include <fstream>
 #include <iostream>
 
@@ -79,6 +80,11 @@ int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;
   const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
+    if(argc>1 && std::string(argv[1])=="--two-world-catalog-owner-join"){
+      require(argc==3, "usage: --two-world-catalog-owner-join <new-report.json>");
+      cutum::two_world_catalog_owner_join_fixture::Run(argv[2]);
+      return 0;
+    }
     if(argc>1 && std::string(argv[1])=="--column-light-reconciliation"){
       const auto receipt=WorldOwnedStorageProbe::ColumnLightReconciliation();
       const auto owner=WorldOwnedStorageProbe::HeldSectionPublication();
