@@ -14,6 +14,7 @@ class GpuStagingSlotKey
 public:
   int Index() const { return Index_; }
   uint64_t Generation() const { return Generation_; }
+  const void *StorageIdentity() const noexcept { return AllocatorIdentity_.get(); }
   bool IsValid() const
   {
     return Index_ >= 0 && Generation_ != 0 && bool(AllocatorIdentity_);

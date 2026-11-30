@@ -8203,6 +8203,28 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
     NoteGpuPipelineProgress(coord);
     return 1;
   }
+  const auto finish_packed = [&](PendingGpuApply &pending, GpuMeshProcessResult &result,
+                                  uint32_t &quad_count) {
+    using namespace packed_host_phase;
+    RangeKind observed_kind{};
+    const bool observing = Observe != nullptr;
+    if (observing)
+      ObservePackedHostPhase(pending, pending.ticket.slotKey, Point::FinishBefore,
+                              RangeKind::None, Outcome::Pending, &result, false);
+    const auto state = pipeline->TryFinishComputePasses(
+        pending.ticket, registry, quad_count, &result.blockRanges,
+        &result.hasFullyDarkFace, &result.hasLitDrawableFace, 0,
+        observing ? &observed_kind : nullptr);
+    if (observing)
+    {
+      const auto outcome = state == UGpuMeshPipeline::GpuFinishStatus::Ready ? Outcome::Ready :
+          state == UGpuMeshPipeline::GpuFinishStatus::AllocationDeferred ? Outcome::AllocationDeferred :
+          state == UGpuMeshPipeline::GpuFinishStatus::NotReady ? Outcome::Pending : Outcome::Failed;
+      ObservePackedHostPhase(pending, pending.ticket.slotKey, Point::FinishAfter,
+                              observed_kind, outcome, &result, false);
+    }
+    return state;
+  };
   // budget_ms < 0 → unlimited; > 0 → elapsed cap.
   LastGpuKickDeferReason_.clear();
 
@@ -8867,10 +8889,7 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
     const auto quad_finish_profile_t0 = gpu_process_profile_sample
                                             ? GpuProfileClock::now()
                                             : GpuProfileClock::time_point{};
-    const auto st = pipeline->TryFinishComputePasses(
-        pending_ref.ticket, registry, quad_count, &gpu_result.blockRanges,
-        &gpu_result.hasFullyDarkFace, &gpu_result.hasLitDrawableFace,
-        /*timeout_ns=*/0);
+    const auto st = finish_packed(pending_ref, gpu_result, quad_count);
     const double quad_finish_call_ms =
         gpu_process_profile_sample
             ? std::chrono::duration<double, std::milli>(GpuProfileClock::now() -
@@ -8930,6 +8949,10 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
                                        : GpuProfileClock::time_point{};
     GpuDelivery_->result = std::move(gpu_result);
     GpuDelivery_->waiting = true;
+    if (packed_host_phase::Observe)
+      ObservePackedHostPhase(pending, pending.ticket.slotKey, packed_host_phase::Point::Delivery,
+                              packed_host_phase::RangeKind::None, packed_host_phase::Outcome::Ready,
+                              &GpuDelivery_->result, false);
     const bool committed = PublishGpuDelivery(world, registry);
     if (GpuDelivery_->waiting)
     {
@@ -9216,9 +9239,23 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
                                      ? GpuProfileClock::now()
                                      : GpuProfileClock::time_point{};
     UGpuMeshPipeline::ComputeKickProfile kick_stages;
+    const bool observe_kick = packed_host_phase::Observe != nullptr;
+    GpuStagingSlotKey observed_staging;
+    if (observe_kick)
+    {
+      observed_staging = slot_allocator.CaptureStagingSlotKey(slot_idx);
+      ObservePackedHostPhase(pending, observed_staging, packed_host_phase::Point::KickBefore,
+                              packed_host_phase::RangeKind::None, packed_host_phase::Outcome::Pending,
+                              nullptr, true);
+    }
     const bool kick_succeeded = pipeline->KickComputePasses(
         pending.snapshot, registry, pending.coord, slot_idx, pending.ticket,
         pinned, gpu_process_profile_sample ? &kick_stages : nullptr);
+    if (observe_kick)
+      ObservePackedHostPhase(pending, observed_staging, packed_host_phase::Point::KickAfter,
+                              packed_host_phase::RangeKind::None,
+                              kick_succeeded ? packed_host_phase::Outcome::Ready : packed_host_phase::Outcome::Failed,
+                              nullptr, true);
     if (gpu_process_profile_sample)
     {
       const double kick_dispatch_call_ms =
@@ -9359,10 +9396,7 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
       const auto quad_finish_profile_t0 = gpu_process_profile_sample
                                               ? GpuProfileClock::now()
                                               : GpuProfileClock::time_point{};
-      const auto st = pipeline->TryFinishComputePasses(
-          pending_ref.ticket, registry, quad_count, &gpu_result.blockRanges,
-          &gpu_result.hasFullyDarkFace, &gpu_result.hasLitDrawableFace,
-          /*timeout_ns=*/0);
+      const auto st = finish_packed(pending_ref, gpu_result, quad_count);
       const double quad_finish_call_ms =
           gpu_process_profile_sample
               ? std::chrono::duration<double, std::milli>(
@@ -9425,6 +9459,10 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
                                          : GpuProfileClock::time_point{};
       GpuDelivery_->result = std::move(gpu_result);
       GpuDelivery_->waiting = true;
+      if (packed_host_phase::Observe)
+        ObservePackedHostPhase(pending, pending.ticket.slotKey, packed_host_phase::Point::Delivery,
+                                packed_host_phase::RangeKind::None, packed_host_phase::Outcome::Ready,
+                                &GpuDelivery_->result, false);
       const bool committed = PublishGpuDelivery(world, registry);
       if (GpuDelivery_->waiting)
       {
@@ -9892,6 +9930,115 @@ struct MeshPublicationLightStorage
 };
 } // namespace
 
+NameStorageEnvelope UChunkMeshCache::InspectPackedPendingBacking(const PendingGpuApply &pending) noexcept
+{
+  StlSourceStorage backing;
+  backing.Hash(pending.crossCenters);
+  for (const auto &entry : pending.crossCenters)
+    backing.VectorBacking(entry.second);
+  backing.VectorBacking(pending.ticket.blockPalette);
+  if (pending.resultCredit)
+    backing.Add(sizeof(UPipelineCreditGuard));
+  if (pending.gpuCredit)
+    backing.Add(sizeof(UPipelineCreditGuard));
+  return backing.bytes;
+}
+
+void UChunkMeshCache::ObservePackedHostPhase(
+    const PendingGpuApply &pending, const GpuStagingSlotKey &staging,
+    packed_host_phase::Point point, packed_host_phase::RangeKind range_kind,
+    packed_host_phase::Outcome outcome, const GpuMeshProcessResult *range,
+    bool local_packet) const noexcept
+{
+  using namespace packed_host_phase;
+  Sample sample;
+  sample.point = point;
+  sample.range_kind = range_kind;
+  sample.outcome = outcome;
+  sample.cache = reinterpret_cast<uintptr_t>(this);
+  sample.pipeline = GpuPipeline->InspectPackedHostPipeline();
+  sample.world_epoch = CaptureStore.WorldEpoch();
+  sample.frame = MeshFocusFrameEpoch;
+  sample.job = pending.stageTrace.job_id;
+  sample.capture_generation = pending.snapshot.sourceCaptureGeneration;
+  sample.staging_storage = reinterpret_cast<uintptr_t>(staging.StorageIdentity());
+  sample.staging_index = staging.Index();
+  sample.staging_generation = staging.Generation();
+  sample.candidate = UGpuMeshPipeline::InspectPackedHostPalette(pending.ticket);
+  const auto current = InspectPublicationBacking();
+  sample.published = current.published_cpu;
+  sample.awaiting = current.awaiting_cpu;
+  sample.returned = current.returned_cpu;
+  sample.synchronous_delivery = current.synchronous_delivery_cpu;
+  sample.packed_delivery = current.packed_delivery_cpu;
+  sample.gpu_pending = current.gpu_pending_host;
+  sample.capture_cache = current.capture_cache.backing;
+  const auto published = GreedyCache.find(pending.coord);
+  if (published != GreedyCache.end())
+  {
+    StlSourceStorage backing;
+    backing.VectorBacking(published->second.GpuBlockRanges);
+    sample.published_range = backing.bytes;
+    sample.published_range_id = reinterpret_cast<uintptr_t>(published->second.GpuBlockRanges.data());
+  }
+  if (AsyncBuilder)
+  {
+    const auto retry = AsyncBuilder->GetRetryStorageSnapshot();
+    sample.worker = reinterpret_cast<uintptr_t>(AsyncBuilder.get());
+    sample.worker_in_flight = retry.in_flight_count;
+    sample.worker_completed = retry.completed_count;
+    sample.worker_job_bytes = retry.jobs.live_bytes;
+    sample.worker_retry_bytes = retry.discarded.live_bytes;
+    StlSourceStorage slots, ready, inactive, allocator;
+    allocator.SharedObject<UConcurrentAllocationCountingResource>();
+    AsyncBuilder->InspectCompletedStorage(
+        [&](size_t capacity) {
+          slots.Buffer(capacity, sizeof(MeshBuildResult));
+          sample.worker_task_bytes = AsyncBuilder->InspectTaskStorage().live_bytes;
+        }, [&](const MeshBuildResult &value, bool is_ready) {
+          AddMeshResultBacking(is_ready ? ready : inactive, value);
+        });
+    sample.worker_slots = slots.bytes;
+    sample.worker_ready = ready.bytes;
+    sample.worker_inactive = inactive.bytes;
+    sample.worker_task_allocator = allocator.bytes;
+  }
+  const auto note_palette = [&](const auto &entry, PaletteOwner owner) {
+    if (GpuPipeline->OwnsReadbackSlot(entry.ticket))
+    {
+      auto palette = UGpuMeshPipeline::InspectPackedHostPalette(entry.ticket);
+      palette.owner = owner;
+      sample.cache_palettes[palette.index] = palette;
+    }
+  };
+  for (const auto &entry : PendingGpuApplies)
+    note_palette(entry, PaletteOwner::Pending);
+  if (GpuDelivery_)
+    note_palette(GpuDelivery_->pending, PaletteOwner::Delivery);
+  sample.has_local_packet = local_packet;
+  if (local_packet)
+  {
+    sample.local_packet = InspectPackedPendingBacking(pending);
+    sample.local_cross_owner = reinterpret_cast<uintptr_t>(&pending.crossCenters);
+    sample.local_cross_entries = pending.crossCenters.size();
+    sample.local_result_credit = reinterpret_cast<uintptr_t>(pending.resultCredit.get());
+    sample.local_gpu_credit = reinterpret_cast<uintptr_t>(pending.gpuCredit.get());
+    sample.local_credit_bytes = (bool(pending.resultCredit) + bool(pending.gpuCredit)) *
+                               sizeof(UPipelineCreditGuard);
+    sample.local_cross_bytes = sample.local_packet.requested - sample.local_credit_bytes -
+                              sample.candidate.bytes;
+  }
+  if (range)
+  {
+    StlSourceStorage backing;
+    backing.VectorBacking(range->blockRanges);
+    sample.range = backing.bytes;
+    sample.range_id = reinterpret_cast<uintptr_t>(range->blockRanges.data());
+    sample.range_capacity = range->blockRanges.capacity();
+  }
+  Observe(Context, sample);
+}
+
 UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationBacking() const
 {
   PublicationStorage out;
@@ -9958,14 +10105,10 @@ UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationBacking()
     AddMeshResultBacking(sync_delivery, *SynchronousMeshDelivery_);
   }
   const auto add_gpu_payload = [](StlSourceStorage &storage, const PendingGpuApply &pending) {
-    storage.Hash(pending.crossCenters);
-    for (const auto &entry : pending.crossCenters)
-      storage.VectorBacking(entry.second);
-    storage.VectorBacking(pending.ticket.blockPalette);
-    if (pending.resultCredit)
-      storage.Add(sizeof(UPipelineCreditGuard));
-    if (pending.gpuCredit)
-      storage.Add(sizeof(UPipelineCreditGuard));
+    const auto backing = InspectPackedPendingBacking(pending);
+    storage.Add(backing.requested);
+    storage.bytes.supported &= backing.supported;
+    storage.bytes.overflow |= backing.overflow;
   };
   // Deque blocks already hold the inline GPU snapshots.
   out.gpu_pending_snapshots = PendingGpuApplies.size();

@@ -5,6 +5,7 @@
 #include "Render/Mesh/GpuGreedyOpaqueEmit.h"
 #include "Render/Mesh/GpuMeshSlotAllocator.h"
 #include "Render/Mesh/GpuPackedMeshTypes.h"
+#include "Render/Mesh/GpuPackedHostPhase.h"
 #include "Render/Mesh/PackedQuad.h"
 #include "Render/GlIncludes.h"
 #include "Blocks/BlockRegistry.h"
@@ -118,6 +119,8 @@ public:
   // Fresh cache output on the same profile. Valid occupied histogram bins
   // exclude the AIR palette index.
   static OrdinaryRangeStorage HistogramRangeStorageUpper(size_t nonair_bins) noexcept;
+  packed_host_phase::Pipeline InspectPackedHostPipeline() const noexcept;
+  static packed_host_phase::Palette InspectPackedHostPalette(const GpuApplyTicket &ticket) noexcept;
   struct CounterEmitProfile
   {
     double fence_wait_ms{0.0};
@@ -134,7 +137,8 @@ public:
   GpuFinishStatus TryFinishComputePasses(
       GpuApplyTicket &ticket, UBlockRegistry &registry, uint32_t &out_quad_count,
       std::vector<GpuBlockDrawRange> *out_ranges, bool *out_has_dark_face,
-      bool *out_has_lit_drawable_face, uint64_t timeout_ns);
+      bool *out_has_lit_drawable_face, uint64_t timeout_ns,
+      packed_host_phase::RangeKind *observed_range_kind = nullptr);
   /// Blocking Finish (up to 100ms) for sync ProcessSnapshot path.
   bool FinishComputePasses(GpuApplyTicket &ticket, UBlockRegistry &registry,
                            uint32_t &out_quad_count,

@@ -383,6 +383,39 @@ UGpuMeshPipeline::HistogramRangeStorageUpper(size_t nonair_bins) noexcept
   return OrdinaryRangeStorageUpper(nonair_bins);
 }
 
+packed_host_phase::Pipeline UGpuMeshPipeline::InspectPackedHostPipeline() const noexcept
+{
+  packed_host_phase::Pipeline result;
+  result.identity = reinterpret_cast<uintptr_t>(this);
+  result.staging_allocator = reinterpret_cast<uintptr_t>(&Allocator);
+#if defined(_WIN32) && !defined(CUBATARIUM_GLES)
+  result.context = reinterpret_cast<uintptr_t>(OwningContext);
+#endif
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  result.storage = reinterpret_cast<uintptr_t>(ReadbackStorageIdentity_.get());
+  for (size_t i = 0; i < result.leases.size(); ++i)
+    if (ReadbackInUse[i])
+      result.leases[i] = ReadbackGenerations_[i];
+#endif
+  StlSourceStorage storage;
+  storage.VectorBacking(ScratchQuads);
+  storage.VectorBacking(ScratchQuadsSorted);
+  storage.VectorBacking(ScratchOccWords);
+  storage.VectorBacking(ScratchBlockWords);
+  storage.VectorBacking(ScratchLightWords);
+  result.scratch = storage.bytes;
+  return result;
+}
+
+packed_host_phase::Palette UGpuMeshPipeline::InspectPackedHostPalette(const GpuApplyTicket &ticket) noexcept
+{
+  StlSourceStorage storage;
+  storage.VectorBacking(ticket.blockPalette);
+  return {reinterpret_cast<uintptr_t>(ticket.blockPalette.data()), storage.bytes.requested,
+          ticket.blockPalette.capacity(),
+          ticket.readbackKey.Index(), ticket.readbackKey.Generation()};
+}
+
 bool UGpuMeshPipeline::Init(uint32_t max_slots)
 {
 #if defined(__ANDROID__) || defined(CUBATARIUM_GLES)
@@ -1368,8 +1401,11 @@ UGpuMeshPipeline::GpuFinishStatus UGpuMeshPipeline::TryCompleteCountersAndEmit(
 UGpuMeshPipeline::GpuFinishStatus UGpuMeshPipeline::TryFinishComputePasses(
     GpuApplyTicket &ticket, UBlockRegistry &registry, uint32_t &out_quad_count,
     std::vector<GpuBlockDrawRange> *out_ranges, bool *out_has_dark_face,
-    bool *out_has_lit_drawable_face, uint64_t timeout_ns)
+    bool *out_has_lit_drawable_face, uint64_t timeout_ns,
+    packed_host_phase::RangeKind *observed_range_kind)
 {
+  if (observed_range_kind)
+    *observed_range_kind = packed_host_phase::RangeKind::None;
   out_quad_count = 0;
   if (out_ranges)
   {
@@ -1427,6 +1463,8 @@ UGpuMeshPipeline::GpuFinishStatus UGpuMeshPipeline::TryFinishComputePasses(
   bool sorted_gpu = false;
   try
   {
+    if (observed_range_kind && ticket.quadCount >= kGpuSortMinQuads)
+      *observed_range_kind = packed_host_phase::RangeKind::Histogram;
     sorted_gpu = ticket.quadCount >= kGpuSortMinQuads &&
         GpuSortSlotQuads(ticket.slotOffsetQuads, ticket.quadCount, registry,
                          ticket.blockPalette, out_ranges, out_has_dark_face,
@@ -1471,6 +1509,8 @@ UGpuMeshPipeline::GpuFinishStatus UGpuMeshPipeline::TryFinishComputePasses(
   bool valid_ranges = false;
   try
   {
+    if (observed_range_kind)
+      *observed_range_kind = packed_host_phase::RangeKind::Ordinary;
     valid_ranges = BuildRunLengthRangesFromUnsorted(
         ScratchQuads, registry, ticket.blockPalette, out_ranges,
         out_has_dark_face, out_has_lit_drawable_face);

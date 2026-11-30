@@ -370,9 +370,22 @@ private:
   }
 };
 
+struct PhaseControl
+{
+  void *context{};
+  void (*begin)(void *, Check, UGpuMeshPipeline &, const ChunkMeshSnapshot &,
+                UBlockRegistry &, const BlockDefinitionCatalog *, uint64_t,
+                bool, size_t){};
+  void (*seed)(void *, const UGpuMeshPipeline::GpuApplyTicket &){};
+  void (*refused)(void *, const ChunkMeshSnapshot &, UBlockRegistry &,
+                 const BlockDefinitionCatalog *){};
+  void (*end)(void *){};
+  bool measure_success{};
+};
+
 template <class CacheAccess>
 void Run(Check expect, UBlockRegistry &registry, const UBlockDefinitionStorage *definitions,
-         RenderSettings settings, bool histogram = false)
+         RenderSettings settings, bool histogram = false, const PhaseControl *phase = nullptr)
 {
   const auto storage = histogram ? UGpuMeshPipeline::HistogramRangeStorageUpper
                                  : UGpuMeshPipeline::OrdinaryRangeStorageUpper;
@@ -415,7 +428,7 @@ void Run(Check expect, UBlockRegistry &registry, const UBlockDefinitionStorage *
     cache.SetMesherBackend(&backend);
     cache.SetRenderSettings(settings);
     cache.SetMeshRebuildFocus(coord, 4, 1);
-    CacheAccess::InitPacked(cache, UGpuMeshPipeline::kReadbackRing + 2);
+    CacheAccess::InitPacked(cache, UGpuMeshPipeline::kReadbackRing + (phase ? 3 : 2));
     auto &pipeline = *cache.GetGpuMeshPipeline();
     auto &allocator = pipeline.GetAllocator();
     UFlatLightingPipeline flat;
@@ -483,6 +496,9 @@ void Run(Check expect, UBlockRegistry &registry, const UBlockDefinitionStorage *
                result_credit && result_credit->Held() && gpu_credit && gpu_credit->Held() &&
                !cache.IsChunkMeshDirty(coord),
            "the actual queued worker packet owns the immutable request and both admission guards");
+    if (phase)
+      phase->begin(phase->context, expect, pipeline, queued_snapshot, registry, catalog,
+                   job, same_drain, prefix);
 
     FinishProbe probe(FinishProbe::Mode::ObserveRanges, histogram ? SIZE_MAX : prefix);
     if (same_drain)
@@ -494,6 +510,8 @@ void Run(Check expect, UBlockRegistry &registry, const UBlockDefinitionStorage *
       CacheAccess::KickOnly(cache, registry);
       expect(CacheAccess::AdvancePackedToKicked(cache, registry), "the real candidate obtains its packed quad fence");
       glFinish();
+      if (phase)
+        phase->seed(phase->context, CacheAccess::PackedRangePending(cache).ticket);
     }
 
     auto *owner = &queued;
@@ -622,6 +640,12 @@ void Run(Check expect, UBlockRegistry &registry, const UBlockDefinitionStorage *
                glGetError() == GL_NO_ERROR,
            "allocation refusal preserves the predecessor geometry, revision and publication without requeue");
 
+    if (phase)
+      phase->refused(phase->context, queued_snapshot, registry, catalog);
+
+    std::optional<observation::Scope> success_observation;
+    if (phase && phase->measure_success && !observation::Snapshot().live)
+      success_observation.emplace();
     if (histogram)
     {
       HistogramProbe retry;
@@ -664,7 +688,10 @@ void Run(Check expect, UBlockRegistry &registry, const UBlockDefinitionStorage *
     }
     else
       gpu_packed_sync_finish_fixture::CheckRanges(expect, ranges);
-    if (test + 1 == cases)
+    success_observation.reset();
+    if (phase)
+      phase->end(phase->context);
+    if (!phase && test + 1 == cases)
     {
       const auto fresh = allocator.CaptureStagingSlotKey(allocator.AllocateStagingSlot(false));
       const auto current = CacheAccess::CaptureOwned(cache, world, coord);

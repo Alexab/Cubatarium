@@ -1644,6 +1644,14 @@ private:
   std::array<SynchronousGreedyStorageCheckpoint, 4 * kSyncStorageSamplesPerGroup> SyncStorageCheckpoints{};
   std::array<size_t, 4> SyncStorageSampleCounts{};
   PublicationStorage InspectPublicationBacking() const;
+  static NameStorageEnvelope InspectPackedPendingBacking(const PendingGpuApply &pending) noexcept;
+  void ObservePackedHostPhase(const PendingGpuApply &pending,
+                              const GpuStagingSlotKey &staging,
+                              packed_host_phase::Point point,
+                              packed_host_phase::RangeKind range_kind,
+                              packed_host_phase::Outcome outcome,
+                              const GpuMeshProcessResult *range,
+                              bool local_packet) const noexcept;
   void ObserveMeshDrainPreparation(
       const UAsyncMeshBuilder::DrainPreparationStorage &storage, uint64_t frame) noexcept;
   size_t MeshDrainStorageSamples_{};
