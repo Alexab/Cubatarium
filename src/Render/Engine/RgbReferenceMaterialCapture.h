@@ -97,6 +97,30 @@ CaptureRgbReferenceMaterials(UWorld &world,
         }
         record["rgba_min"] = minimum;
         record["rgba_max"] = maximum;
+        const char *full_transparency = std::getenv("CUBA_FULL_TRANSPARENT_FIELD");
+        if (full_transparency && full_transparency[0] == '1' && full_transparency[1] == '\0' &&
+            entry->second.GetNumTextureFrames() == 1 && width % 6 == 0)
+        {
+          auto face_min = nlohmann::json::array();
+          auto face_max = nlohmann::json::array();
+          const int face_width = width / 6;
+          for (int face = 0; face < 6; ++face)
+          {
+            std::array<int, 4> low{255,255,255,255}, high{0,0,0,0};
+            for (int y = 0; y < height; ++y)
+              for (int x = face * face_width; x < (face+1) * face_width; ++x)
+                for (size_t c = 0; c < low.size(); ++c)
+                {
+                  const int value = pixels[(size_t(y)*size_t(width)+size_t(x))*4+c];
+                  low[c] = std::min(low[c], value);
+                  high[c] = std::max(high[c], value);
+                }
+            face_min.push_back(low);
+            face_max.push_back(high);
+          }
+          record["face_rgba_min"] = std::move(face_min);
+          record["face_rgba_max"] = std::move(face_max);
+        }
         record["valid"] = error == GL_NO_ERROR;
         record["gl_error"] = error;
       }

@@ -35,6 +35,7 @@
 #include "Render/Engine/EnvironmentLight.h"
 #include "Render/Engine/FluidSurfaceMap.h"
 #include "Render/Engine/FluidUnderwaterFogLogic.h"
+#include "Render/Engine/FullTransparentFieldAudit.h"
 #include "Render/Engine/FramebufferSurfaceCell.h"
 #include "Render/Engine/GreedyGpuBackend.h"
 #include "Render/Engine/HorizonFogColor.h"
@@ -300,6 +301,121 @@ struct OpaquePixelProbeCapture
   std::array<uint32_t, kPixelProbeSampleCount> rgba{};
   std::array<float, kPixelProbeSampleCount> depth{};
 };
+
+std::unique_ptr<full_transparent_field::Paint> BeginFullTransparentField(
+    UWorld &world, const glm::mat4 &view, const glm::mat4 &projection,
+    glm::vec3 camera, const OpaquePixelProbeCapture &opaque)
+{
+  static const bool enabled = []
+  {
+    const auto *value = std::getenv("CUBA_FULL_TRANSPARENT_FIELD");
+    return value && value[0] == '1' && value[1] == '\0';
+  }();
+  if (!enabled || !opaque.probe_id ||
+      glm::distance(camera, glm::vec3(18.f, -36.88f, 51.f)) > .025f)
+    return nullptr;
+
+  const auto epoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+  auto &run = full_transparent_field::CurrentRun();
+  if (run.WorldEpoch != epoch)
+    run = {epoch, 0, 0};
+  if (run.ReadyFrames == 3)
+    return nullptr;
+
+  GLint viewport[4]{};
+  glGetIntegerv(GL_VIEWPORT, viewport);
+  if (viewport[2] <= 0 || viewport[3] <= 0)
+    return nullptr; // There is no renderable probe yet.
+  auto paint = std::make_unique<full_transparent_field::Paint>();
+  paint->WorldEpoch = epoch;
+  paint->FrameEpoch = world.GetStreamingFrameEpoch();
+  paint->ProbeId = opaque.probe_id;
+  paint->Camera = camera;
+  paint->ViewProjection = projection * view;
+  paint->Viewport = {viewport[0], viewport[1], viewport[2], viewport[3]};
+  paint->Pixel = {viewport[0] + viewport[2]/2, viewport[1] + viewport[3]/2};
+  paint->Physical = world.GetLightingPipeline().GetMode() == LightingMode::Full;
+  ScreenRayTransform transform;
+  if (!BuildScreenRayTransform(view, projection, transform) ||
+      !ScreenPointToCameraSpaceRay(transform, paint->Viewport,
+                                  paint->Pixel.x + .5f, paint->Pixel.y + .5f, paint->Ray) ||
+      glm::distance(paint->Ray.direction, glm::vec3(-.6f, -.8f, 0.f)) > .005f)
+    paint->Refusal = "authored_center_ray_mismatch";
+  else if (opaque.rows != 1 || opaque.screen_ray_aligned_rows || PixelProbeColumns() != 1)
+    paint->Refusal = "expected_existing_single_center_pixel_probe";
+  else if (!paint->Physical)
+    paint->Refusal = "expected_full_physical_lighting";
+  else if (!paint->FrameEpoch || !paint->WorldEpoch)
+    paint->Refusal = "bootstrap_epoch";
+  return paint;
+}
+
+void FinishFullTransparentField(UWorld &world, full_transparent_field::Paint &paint,
+                                 const OpaquePixelProbeCapture &opaque,
+                                 const GLubyte *final_rgba = nullptr, int final_stencil = -1)
+{
+  using Json = nlohmann::json;
+  paint.Logged = true;
+  const char *reason = paint.Refusal;
+  if (!reason && (!opaque.active || !final_rgba || opaque.probe_id != paint.ProbeId ||
+                   world.GetStreamingFrameEpoch() != paint.FrameEpoch ||
+                   world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch() != paint.WorldEpoch))
+    reason = "missing_same_paint_pre_post_pixel_probe";
+  if (!reason && paint.Overflow)
+    reason = "actual_draw_rows_overflow";
+  if (!reason && std::find(paint.Seen.begin(), paint.Seen.end(), false) != paint.Seen.end())
+    reason = "missing_fixed_source_hit_from_actual_cpu_draw";
+  if (!reason && !paint.FieldsCurrent)
+    reason = "actual_bound_field_not_current_computed";
+  if (!reason && !paint.UniformsPresent)
+    reason = "actual_program_uniform_unavailable";
+  auto &run = full_transparent_field::CurrentRun();
+  if (!reason && paint.FrameEpoch <= run.LastReadyEpoch)
+    reason = "non_distinct_ready_frame";
+  if (!reason)
+  {
+    run.LastReadyEpoch = paint.FrameEpoch;
+    ++run.ReadyFrames;
+  }
+  const auto &env = world.GetEnvironmentState();
+  const uint32_t before = opaque.rgba[0];
+  const auto &ray = paint.Ray;
+  Json frame = {{"schema","full-transparent-field.v1"},{"world_epoch",paint.WorldEpoch},
+                {"frame_epoch",paint.FrameEpoch},{"probe_id",paint.ProbeId},{"world_folder",world.GetWorldFolderPath()},
+                {"status",reason ? "REFUSED" : "READY"},{"reason",reason ? Json(reason) : Json()},
+                {"ready_frames",run.ReadyFrames},{"draw_rows_overflow",paint.Overflow},
+                {"lighting_mode",paint.Physical ? "full" : "other"},{"transparent_pass_count",paint.PassIndex+1},
+                {"viewport",{paint.Viewport.x,paint.Viewport.y,paint.Viewport.z,paint.Viewport.w}},
+                {"pixel",{paint.Pixel.x,paint.Pixel.y}},{"camera",{paint.Camera.x,paint.Camera.y,paint.Camera.z}},
+                {"view_projection",Json::array_t(glm::value_ptr(paint.ViewProjection),
+                                                 glm::value_ptr(paint.ViewProjection)+16)},
+                {"ray",{{"origin",{ray.origin.x,ray.origin.y,ray.origin.z}},
+                         {"direction",{ray.direction.x,ray.direction.y,ray.direction.z}},{"near_distance",ray.near_distance}}},
+                {"environment",{{"day_night_factor",env.DayNightFactor},{"moon_night_factor",env.MoonNightFactor},
+                                {"weather_sky_attenuation",env.WeatherSkyAttenuation},
+                                {"precipitation_intensity",env.PrecipitationIntensity},{"surface_wetness",env.SurfaceWetness},
+                                {"min_ambient",world.GetLightingSettings().MinAmbient}}},
+                {"opaque_rgba",opaque.active ? Json{(before>>24)&255u,(before>>16)&255u,(before>>8)&255u,before&255u} : Json()},
+                {"opaque_depth",opaque.active ? Json(opaque.depth[0]) : Json()},
+                {"final_rgba",final_rgba ? Json{final_rgba[0],final_rgba[1],final_rgba[2],final_rgba[3]} : Json()},
+                {"final_stencil",final_stencil >= 0 ? Json(final_stencil) : Json()},
+                {"draw_count",paint.Draws.size()},{"draws_external",false},{"draws",std::move(paint.Draws)}};
+  auto text = frame.dump();
+  // glog's pinned 30,000-byte line limit cannot hold the full 32-row witness.
+  if (text.size() > 24 * 1024)
+  {
+    for (auto &draw : frame["draws"])
+    {
+      const Json row = {{"schema","full-transparent-field-draw.v1"},{"world_epoch",paint.WorldEpoch},
+                        {"frame_epoch",paint.FrameEpoch},{"probe_id",paint.ProbeId},{"draw",std::move(draw)}};
+      CubatariumLogInfo("FullTransparentFieldDraw", row.dump());
+    }
+    frame["draws"] = Json::array();
+    frame["draws_external"] = true;
+    text = frame.dump();
+  }
+  CubatariumLogInfo("FullTransparentField", text);
+}
 
 void CaptureOpaquePixelProbe(OpaquePixelProbeCapture &capture)
 {
@@ -1035,6 +1151,277 @@ glm::ivec3 GreedyFaceNormal(int face_index)
   }
 }
 
+template<class Vec>
+nlohmann::json FullTransparentVec3(const Vec &v)
+{
+  return {v.x, v.y, v.z};
+}
+
+void RecordFullTransparentDraw(UWorld &world, const GreedyGpuBatch &gpu,
+                               size_t batch_order, bool transparent, GreedyShaderMode mode,
+                               const std::array<uint32_t, 4> &issued_words, GLuint program_id,
+                               GLuint expected_vbo, GLuint expected_ebo, const char *store_backend,
+                               const glm::mat4 &vp,
+                               std::unique_ptr<BoundSectionLightProbe> &probe)
+{
+  namespace qa = full_transparent_field;
+  using Json = nlohmann::json;
+  auto *paint = qa::Active;
+  if (!paint || paint->Refusal || paint->Overflow ||
+      (gpu.blockId != 376 && gpu.blockId != 560) || (gpu.blockId == 376) != transparent ||
+      (gpu.chunkCoord != glm::ivec3(0,-3,3) && gpu.chunkCoord != glm::ivec3(1,-3,3)))
+    return;
+  if (std::strcmp(store_backend, "cpu_staging") != 0)
+  {
+    paint->Refusal = "expected_actual_cpu_staging_store";
+    return;
+  }
+  const UChunkMeshCache &cache = world.GetMeshService().GetCache();
+  const auto *cpu = cache.TryGetGreedyBatch({gpu.chunkCoord, gpu.batchIndex, gpu.blockId});
+  const auto &binding = gpu.renderLightBinding;
+  if (!cpu || !binding || cpu->renderLightBinding != binding || cpu->blockId != gpu.blockId ||
+      cpu->Transparent != transparent || cpu->indices.size() != size_t(gpu.indexCountGl) ||
+      cpu->vertices.size() != gpu.vertexCount)
+  {
+    paint->Refusal = "draw_source_owner_mismatch";
+    return;
+  }
+
+  struct Hit
+  {
+    size_t Offset{};
+    RayTriangleHit Ray;
+    glm::vec3 Surface{0.f};
+    bool Found{};
+  };
+  std::array<Hit, qa::Targets.size()> hits{};
+  for (size_t offset = 0; offset + 2 < cpu->indices.size(); offset += 3)
+  {
+    const auto i = cpu->indices[offset], j = cpu->indices[offset+1], k = cpu->indices[offset+2];
+    if (i >= cpu->vertices.size() || j >= cpu->vertices.size() || k >= cpu->vertices.size())
+    {
+      paint->Refusal = "draw_source_index_mismatch";
+      return;
+    }
+    const auto &a = cpu->vertices[i], &b = cpu->vertices[j], &c = cpu->vertices[k];
+    const int face = int(a.faceIndex + .5f);
+    if (face < 0 || face > 5 || a.faceIndex != b.faceIndex || a.faceIndex != c.faceIndex)
+      continue;
+    RayTriangleHit ray_hit;
+    if (!IntersectRayTriangle(paint->Ray.origin, paint->Ray.direction,
+                              {a.px,a.py,a.pz}, {b.px,b.py,b.pz}, {c.px,c.py,c.pz}, ray_hit) ||
+        ray_hit.distance < paint->Ray.near_distance)
+      continue;
+    const auto surface = paint->Ray.origin + ray_hit.distance * paint->Ray.direction;
+    const auto solid = WorldPosToBlock(surface - glm::vec3(GreedyFaceNormal(face)) * .01f);
+    for (size_t target = 0; target < qa::Targets.size(); ++target)
+    {
+      const auto &spec = qa::Targets[target];
+      if (spec.Block == gpu.blockId && spec.Face == face && spec.Cell == solid &&
+          (!hits[target].Found || ray_hit.distance < hits[target].Ray.distance))
+        hits[target] = {offset, ray_hit, surface, true};
+    }
+  }
+  if (std::none_of(hits.begin(), hits.end(), [](const Hit &hit) { return hit.Found; }))
+    return;
+  if (paint->Draws.size() >= qa::Paint::kMaxDraws)
+  {
+    paint->Overflow = true;
+    return;
+  }
+
+  GLint program = 0, unit = 0, texture = 0, vao = 0, vbo = 0, ebo = 0, draw_fbo = 0;
+  glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+  glGetIntegerv(GL_ACTIVE_TEXTURE, &unit);
+  glGetIntegerv(GL_TEXTURE_BINDING_2D, &texture);
+  glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &vao);
+  glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &vbo);
+  glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &ebo);
+  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw_fbo);
+  void *position_offset = nullptr;
+  glGetVertexAttribPointerv(0, GL_VERTEX_ATTRIB_ARRAY_POINTER, &position_offset);
+  Json uniforms = Json::object();
+  const auto uniform = [&](const char *name, int components, bool integer)
+  {
+    const GLint loc = program > 0 ? glGetUniformLocation(GLuint(program), name) : -1;
+    if (loc < 0)
+    {
+      uniforms[name] = nullptr;
+      paint->UniformsPresent = false;
+    }
+    else if (integer)
+    {
+      GLint value = 0;
+      glGetUniformiv(GLuint(program), loc, &value);
+      uniforms[name] = value;
+    }
+    else
+    {
+      GLfloat values[16]{};
+      glGetUniformfv(GLuint(program), loc, values);
+      if (components == 1)
+        uniforms[name] = values[0];
+      else
+        uniforms[name] = Json::array_t(values, values + components);
+    }
+  };
+  for (const char *name : {"texture0", "uUseSurfaceSectionLight", "uUseSurfaceSectionLightDrawTable",
+                           "uSectionLightAtlas", "uSectionLightBindings", "uAlphaCutout", "uGreedyShaderMode",
+                           "uAnimFrame", "uAnimFrameCount", "uMaterialSeed", "uOpaqueDepthMap"})
+    uniform(name, 1, true);
+  for (const char *name : {"uShellAlphaThreshold", "uFluidAlpha", "uTextureVariation", "uMaterialTimePhase",
+                           "uOpaqueDepthGuard", "uOpaqueDepthBias", "uFogEnabled", "uFogHorizontal",
+                           "uFogStart", "uFogEnd", "uFogMinBlend", "uFogDensity", "uAirFogEnabled",
+                           "uUnderwaterFogEnabled", "uUnderwaterFogSubmerged", "uEnvFogMultiplier",
+                           "uEnvMinAmbient", "uEnvDayFactor", "uEnvNightFactor", "uEnvSkyLightScale",
+                           "uEnvLightDebugMode", "uLightPreviewOverride", "uLightPreviewFade",
+                           "uEnvPrecipIntensity", "uEnvWetness", "uDebugTransparentFragmentMarker",
+                           "uDebugFluidFragmentMarker"})
+    uniform(name, 1, false);
+  uniform("uOpaqueDepthScreenSize", 2, false);
+  uniform("uFogColor", 3, false);
+  uniform("uCameraPos", 3, false);
+  uniform("mvp_matrix", 16, false);
+
+  const auto integer_state = [](GLenum name)
+  {
+    GLint value = 0;
+    glGetIntegerv(name, &value);
+    return value;
+  };
+  const auto enabled = [](GLenum name) { return glIsEnabled(name) == GL_TRUE; };
+  GLboolean depth_write = GL_FALSE, color[4]{};
+  glGetBooleanv(GL_DEPTH_WRITEMASK, &depth_write);
+  glGetBooleanv(GL_COLOR_WRITEMASK, color);
+  Json gl_state = {{"framebuffer", draw_fbo}, {"program", program}, {"vao", vao},
+                   {"vbo", vbo}, {"ebo", ebo}, {"depth_test", enabled(GL_DEPTH_TEST)},
+                   {"depth_write", depth_write == GL_TRUE}, {"depth_func", integer_state(GL_DEPTH_FUNC)},
+                   {"color_mask",{color[0]!=0,color[1]!=0,color[2]!=0,color[3]!=0}},
+                   {"stencil_test", enabled(GL_STENCIL_TEST)}, {"stencil_func", integer_state(GL_STENCIL_FUNC)},
+                   {"stencil_ref", integer_state(GL_STENCIL_REF)}, {"stencil_mask", integer_state(GL_STENCIL_VALUE_MASK)},
+                   {"stencil_write_mask", integer_state(GL_STENCIL_WRITEMASK)},
+                   {"stencil_fail", integer_state(GL_STENCIL_FAIL)},
+                   {"stencil_depth_fail", integer_state(GL_STENCIL_PASS_DEPTH_FAIL)},
+                   {"stencil_depth_pass", integer_state(GL_STENCIL_PASS_DEPTH_PASS)},
+                   {"blend", enabled(GL_BLEND)}, {"blend_src_rgb", integer_state(GL_BLEND_SRC_RGB)},
+                   {"blend_dst_rgb", integer_state(GL_BLEND_DST_RGB)}, {"blend_src_alpha", integer_state(GL_BLEND_SRC_ALPHA)},
+                   {"blend_dst_alpha", integer_state(GL_BLEND_DST_ALPHA)},
+                   {"blend_equation_rgb", integer_state(GL_BLEND_EQUATION_RGB)},
+                   {"blend_equation_alpha", integer_state(GL_BLEND_EQUATION_ALPHA)},
+                   {"cull", enabled(GL_CULL_FACE)}, {"dither", enabled(GL_DITHER)}};
+  Json texture_state = {{"id", texture}, {"active_unit", unit-GL_TEXTURE0}, {"observed", false}};
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  if (texture > 0 && unit == GL_TEXTURE0)
+  {
+    const auto texture_parameter = [](GLenum name)
+    {
+      GLint value = 0;
+      glGetTexParameteriv(GL_TEXTURE_2D, name, &value);
+      return value;
+    };
+    const auto tex_level = [](GLenum name)
+    {
+      GLint value = 0;
+      glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, name, &value);
+      return value;
+    };
+    texture_state.update({{"observed", true}, {"width",tex_level(GL_TEXTURE_WIDTH)},
+                          {"height",tex_level(GL_TEXTURE_HEIGHT)}, {"internal_format",tex_level(GL_TEXTURE_INTERNAL_FORMAT)},
+                          {"min_filter",texture_parameter(GL_TEXTURE_MIN_FILTER)},
+                          {"mag_filter",texture_parameter(GL_TEXTURE_MAG_FILTER)},
+                          {"wrap_s",texture_parameter(GL_TEXTURE_WRAP_S)}, {"wrap_t",texture_parameter(GL_TEXTURE_WRAP_T)},
+                          {"base_level",texture_parameter(GL_TEXTURE_BASE_LEVEL)},
+                          {"max_level",texture_parameter(GL_TEXTURE_MAX_LEVEL)},
+                          {"sampler_binding",integer_state(GL_SAMPLER_BINDING)},
+                          {"framebuffer_srgb",enabled(GL_FRAMEBUFFER_SRGB)}});
+  }
+#endif
+  const auto &snapshot = binding->LightSnapshot();
+  BoundSectionLightCapture local_bound;
+  const BoundSectionLightCapture *bound = &local_bound;
+  if (!transparent)
+  {
+    const auto &opaque = detail::CallingRenderThreadState().CpuWitnesses();
+    const auto observed = opaque.find({gpu.chunkCoord.x, gpu.chunkCoord.y, gpu.chunkCoord.z,
+                                      gpu.batchIndex, gpu.blockId});
+    if (observed != opaque.end() && observed->second.first == binding && observed->second.second &&
+        observed->second.second->valid && observed->second.second->frame_epoch == paint->FrameEpoch &&
+        observed->second.second->world_epoch == paint->WorldEpoch && observed->second.second->handle == issued_words &&
+        observed->second.second->field_incarnation == snapshot.FieldIncarnation() &&
+        observed->second.second->field_revision == snapshot.FieldRevision())
+      bound = observed->second.second.get();
+  }
+  if (bound == &local_bound && binding->IsLive() && snapshot.Volume() && program > 0 && GLuint(program) == program_id)
+  {
+    if (!probe)
+      probe = std::make_unique<BoundSectionLightProbe>();
+    local_bound = probe->Capture(program_id, issued_words, gpu.chunkCoord * CHUNK_SIZE, *snapshot.Volume());
+  }
+  const auto &geometry = binding->GeometryInputs();
+  const auto *chunk = world.GetBlockWorld().GetChunkManager().GetChunk(gpu.chunkCoord);
+  const bool render_ready = world.IsChunkSliceRenderReady(gpu.chunkCoord);
+  Json source_hits = Json::array();
+  for (size_t target = 0; target < hits.size(); ++target)
+  {
+    const auto &hit = hits[target];
+    const auto &spec = qa::Targets[target];
+    if (!hit.Found)
+      continue;
+    paint->Seen[target] = true;
+    const auto sample_cell = spec.Cell + GreedyFaceNormal(spec.Face);
+    const auto sample = world.GetBlockWorld().SampleSceneLight(sample_cell, SceneLightPolicy::Physical);
+    const auto rendered = bound->SampleSurface(hit.Surface, spec.Face);
+    const bool current = render_ready && binding->WorldEpoch() == paint->WorldEpoch &&
+        geometry.coord == gpu.chunkCoord && chunk &&
+        chunk->GetIncarnation() == geometry.stamps[0].incarnation &&
+        chunk->GetContentRevision() == geometry.stamps[0].content &&
+        sample.state == SceneLightState::Computed && sample.IsReady() &&
+        sample.field_incarnation > 0 && sample.field_revision > 0 &&
+        sample.field_incarnation == snapshot.FieldIncarnation() && sample.field_revision == snapshot.FieldRevision() &&
+        rendered && sample.packed == rendered && bound->captured && bound->valid && bound->cpu_matches;
+    paint->FieldsCurrent &= current;
+    Json indices = Json::array(), positions = Json::array(), uvs = Json::array();
+    for (size_t offset = 0; offset < 3; ++offset)
+    {
+      const auto index = cpu->indices[hit.Offset+offset];
+      const auto &vertex = cpu->vertices[index];
+      indices.push_back(index);
+      positions.push_back({vertex.px,vertex.py,vertex.pz});
+      uvs.push_back({vertex.u,vertex.v});
+    }
+    const auto clip = vp * glm::vec4(hit.Surface, 1.f);
+    source_hits.push_back(
+        {{"role",spec.Role}, {"cell", FullTransparentVec3(spec.Cell)}, {"face",spec.Face},
+         {"sample_cell",FullTransparentVec3(sample_cell)}, {"surface",FullTransparentVec3(hit.Surface)},
+         {"ray_distance",hit.Ray.distance}, {"projected_depth",clip.w != 0.f ? Json((clip.z/clip.w+1.f)*.5f) : Json()},
+         {"triangle",{{"offset",hit.Offset},{"indices",indices},{"positions",positions},{"uvs",uvs},
+                       {"barycentric",FullTransparentVec3(hit.Ray.barycentric)}}},
+         {"field",{{"current",current},{"render_ready",render_ready},{"state",static_cast<int>(sample.state)},
+                    {"ready",sample.IsReady()},{"packed",sample.packed ? Json(*sample.packed) : Json()},
+                    {"field_incarnation",sample.field_incarnation},{"field_revision",sample.field_revision},
+                    {"bound_packed",rendered ? Json(*rendered) : Json()},{"bound_valid",bound->valid},
+                    {"bound_captured",bound->captured},{"bound_cpu_equal",bound->cpu_matches},
+                    {"bound_world_epoch",binding->WorldEpoch()},{"bound_field_incarnation",snapshot.FieldIncarnation()},
+                    {"bound_field_revision",snapshot.FieldRevision()},{"geometry_incarnation",geometry.stamps[0].incarnation},
+                    {"geometry_content",geometry.stamps[0].content},
+                    {"live_geometry_incarnation",chunk ? Json(chunk->GetIncarnation()) : Json()},
+                    {"live_geometry_content",chunk ? Json(chunk->GetContentRevision()) : Json()},
+                    {"bound_program",bound->program},{"atlas_texture",bound->atlas_texture},
+                    {"table_texture",bound->table_texture},{"issued_words",issued_words},{"bound_words",bound->handle}}}});
+  }
+  paint->Draws.push_back({{"order",paint->Draws.size()}, {"pass_index",transparent ? paint->PassIndex : -1},
+                          {"mode",GreedyShaderModeToUniform(mode)}, {"block_id",gpu.blockId},
+                          {"chunk",FullTransparentVec3(gpu.chunkCoord)}, {"batch_index",gpu.batchIndex},
+                          {"draw_batch_order",batch_order},{"index_count",gpu.indexCountGl},
+                          {"expected_vbo",expected_vbo},{"expected_ebo",expected_ebo},
+                          {"pooled",gpu.pooled},{"vbo_byte_offset",gpu.pooled ? gpu.vboByteOffset : 0},
+                          {"ebo_byte_offset",gpu.pooled ? gpu.eboByteOffset : 0},
+                          {"position_attribute_byte_offset",reinterpret_cast<uintptr_t>(position_offset)},
+                          {"submit_path","cpu_staging_direct"},{"backend_store",store_backend},
+                          {"texture",std::move(texture_state)}, {"uniforms",std::move(uniforms)},
+                          {"gl",std::move(gl_state)}, {"hits",std::move(source_hits)}});
+}
+
 CurrentFaceLightSample SampleCurrentFaceLight(const UBlockWorld &world,
                                               const glm::ivec3 &solid,
                                               int face_index)
@@ -1609,6 +1996,14 @@ void CaptureTransparentPixelProbe(
     glReadPixels(viewport[0], viewport[1] + local_y, width, 1, GL_STENCIL_INDEX,
                  GL_UNSIGNED_BYTE,
                  stencil_values.data() + static_cast<size_t>(row) * width);
+  }
+  if (auto *paint = full_transparent_field::Active; paint && !paint->Logged &&
+      rows == 1 && PixelProbeColumns() == 1 && paint->ProbeId == opaque_capture.probe_id &&
+      paint->Viewport == glm::ivec4(viewport[0],viewport[1],width,height))
+  {
+    const int center = PixelProbeSampleX(0, width);
+    FinishFullTransparentField(world, *paint, opaque_capture, pixels.data()+4*center,
+                               stencil_values[center]);
   }
   ScreenRayTransform ray_transform{};
   if (!BuildScreenRayTransform(view, projection, ray_transform))
@@ -5300,6 +5695,10 @@ void UGeometryEngine::DrawCubeGeometry()
         have_last_probe_focus = true;
       }
     }
+    auto full_transparency = BeginFullTransparentField(
+        *WorldInstance, camera->GetViewMatrix(), camera->GetProjection(),
+        camera->GetRenderPosition(), pixel_probe_capture);
+    const full_transparent_field::Scope full_transparency_scope(full_transparency.get());
     {
       UScopedPhase opaque_phase(&opaque_ms);
       CUBA_ZONE("Scene.OpaqueDraw");
@@ -5373,6 +5772,8 @@ void UGeometryEngine::DrawCubeGeometry()
           coverage_vp, coverage_view, coverage_projection, pixel_probe_capture,
           LastOpaquePackedDrawTrace);
     }
+    if (full_transparency && !full_transparency->Logged)
+      FinishFullTransparentField(*WorldInstance, *full_transparency, pixel_probe_capture);
     if (cullWasEnabled)
     {
       glEnable(GL_CULL_FACE);
@@ -6256,7 +6657,8 @@ void UGeometryEngine::DrawGreedyGpuBatches(
     }
     return true;
   };
-  const auto prepare_direct_surface_light = [&](const GreedyGpuBatch &batch)
+  const auto prepare_direct_surface_light = [&](const GreedyGpuBatch &batch,
+                                                 std::array<uint32_t, 4> *observe_words = nullptr)
   {
     greedyShader->SetBool("uUseSurfaceSectionLightDrawTable", false);
     if (!physical_light)
@@ -6266,6 +6668,8 @@ void UGeometryEngine::DrawGreedyGpuBatches(
     const auto words = SectionLightOwner->PrepareDraw(batch.renderLightBinding);
     if (!words)
       return false;
+    if (observe_words)
+      *observe_words = *words;
     glUniform4uiv(
         greedyShader->GetUniformLocation("uSurfaceSectionLightHandle"), 1,
         words->data());
@@ -6912,12 +7316,18 @@ void UGeometryEngine::DrawGreedyGpuBatches(
       {
         CaptureGpuOpaqueDrawState(cache, gpu_index, 4, vp);
       }
-      if (!prepare_direct_surface_light(gpu))
+      std::array<uint32_t, 4> observed_words{};
+      auto *field_witness = full_transparent_field::Active ? &observed_words : nullptr;
+      if (!prepare_direct_surface_light(gpu, field_witness))
         continue;
       glDrawElements(
           GL_TRIANGLES, gpu.indexCountGl, GL_UNSIGNED_INT,
           reinterpret_cast<void *>(gpu.pooled ? gpu.eboByteOffset : 0));
       capture_cpu_light(gpu, std::nullopt);
+      if (field_witness)
+        RecordFullTransparentDraw(*WorldInstance, gpu, gpu_index, transparentPass, mode,
+                                  observed_words, greedyShader->GetProgramID(), vbo, ebo,
+                                  store.BackendName(), vp, BoundLightProbe_);
       note_surface_submit(2, gpu);
       note_fluid_single_submit(gpu, 5u);
       if (witness_target)
@@ -8218,6 +8628,8 @@ size_t UGeometryEngine::DrawPackedGpuMeshes(
       phys.FluidColorPassCallN += fluid_draw_calls;
     }
   }
+  if (auto *paint = full_transparent_field::Active; paint && packed_draw_chunks && !paint->Refusal)
+    paint->Refusal = "packed_draw_in_fixed_cpu_staging_profile";
   return packed_draw_chunks;
 }
 
@@ -8467,6 +8879,8 @@ void UGeometryEngine::PrepareTransparent(
 void UGeometryEngine::DrawPreparedTransparent(GreedyShaderMode mode,
                                               float shellAlpha)
 {
+  if (auto *paint = full_transparent_field::Active)
+    ++paint->PassIndex;
   if (!PreparedTransparentTextures || GreedyGpuTransparent.batches.empty())
   {
     return;
