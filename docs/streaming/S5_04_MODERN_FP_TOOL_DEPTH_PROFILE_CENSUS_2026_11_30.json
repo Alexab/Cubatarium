@@ -1,0 +1,117 @@
+{
+  "schema": "s5.04.modern-fp-tool-profile-census-prereg.v1",
+  "status": "STAGED_NOT_INSTALLED_OR_RUN",
+  "purpose": "One fresh lit capture. Preserve both first native refusals. Collect actual raw profile values if a guard refuses, or optional scoped full lit evidence if the same profile passes.",
+  "owned_source_commit": "75554d4cd896140ac23bc5e413d0cfabcc322df6",
+  "source_owned_sha256": {
+    "src/Test/Native/ItemWorldVisualQa.h": "ea6db87ee1d34c963fbe84fffa5cc86ce8e6185191111224fde4026b7f7fff19",
+    "tools/engine_modern_fp_tool_occlusion.py": "e69dbbc88ab3c0dadf238ec333fb31d82f80a0cfd1994948520537a91406961a",
+    "tools/test_engine_modern_fp_tool_occlusion.py": "97bbc50576a8778c39b08a10e785d3963ee7b3823888b63fdb85af7136606528"
+  },
+  "protected_failed_attempt_sha256": {
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/predeclared-occlusion-run.json": "c67adcad5731c0b9389dbea1c9e95842c8112c8069b300be4b7f31ec2cc3c4e5",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-profile-failure-summary.json": "a562c68bad6b2e83d445ed412214be595b52ffc895ed2579ace130cf8b5ca94f",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/runtime-result.json": "d00ffd0deb56cbede5919e67cb8dce2277f0d11065359999b582dca902cca6fa",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-lit/command.json": "998dcb5ee74317b2410f6e0c7dc99fec947af156ad32115c88452e0b8f965814",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-lit/flight.json": "4246b12c213040d07428c6af7e69e154f0aea649c98a92f973e9369ebfbf3e9e",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-lit/wrapper-exit.json": "fd2646cb580c17216a86daeb560341482416ad85af3fcf6c7698a5e0d38f7100",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-lit/flight-run.log": "a3de4b6e351a475830d748b9f0e54c915fe3c7f5cc3061c2ee357d6596e343d9",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-lit/framebuffer-resize-request.json": "d241f19012fcebe3c40303378e3616a7171c2ff3c007c07c65d08bfbefc8b503",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-dark/command.json": "10147e60e1f9d6b0b6795c52eef8955601f1b9b919f2478111b80141ac01f1db",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-dark/flight.json": "1064d102bf4df02d653a8ee3b8864abcc5eb0f0b87b7024726a6e68487c10548",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-dark/wrapper-exit.json": "fa43801cd7481a10a5c8c19335a1f6e07380294f061ea05abfa382db7253a442",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-dark/flight-run.log": "caf7a33273815733a0765caa8312274b6bbc19be15e290c76d2c7c46fac40e1b",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-dark/framebuffer-resize-request.json": "d241f19012fcebe3c40303378e3616a7171c2ff3c007c07c65d08bfbefc8b503",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-lit/runtime/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-070501.5512": "199e39d0cdfc0554a178ced6f58af61f1922fcaa3dd08833b4a1c257907edecd",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-dark/runtime/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-070611.7816": "1384c1f4e9e135598119f6d4ad08b2c850d1c5a7874ba05109c3f696b8e462a1"
+  },
+  "original_occlusion_prereg_sha256": "c67adcad5731c0b9389dbea1c9e95842c8112c8069b300be4b7f31ec2cc3c4e5",
+  "immutable_visual_inputs": {
+    "request_sha256": "32838edd8ef2d1dcd0f5bf1e8489b90db1011ab6178d0c02a9db04d8a3fc9179",
+    "fixture_sha256": "59adc48baee6c3330cef9a55f4c47d90cd2141788e4d4b8447bab01b6660f42e",
+    "baseline_config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "staged_world_data_sha256": "2e164851505487a93e06b155520b7a7300de5f61876161367ae3340cf762e9e1",
+    "staged_pack_manifest_sha256": "3231683dfed1ccabc88e540d006c2b4d7682dfcd14ad37d0e2118f019a7015d8",
+    "staged_pack_item_sha256": "f27b7310f35c602c4ad4fed118626838707c08252e45249cdb6abca645b1354e",
+    "expected_eye_cell": [
+      0,
+      5,
+      0
+    ],
+    "expected_packed": 192
+  },
+  "expected_arm": {
+    "deployed_file": "C:/Projects/Cubatarium/bin/models/creatures/human/appearance/male_short.geo.json",
+    "sha256": "a9941d73ce3f369721db98697f5009526e4cf5a7b9c03b623968bdcab299ff96",
+    "species": "human",
+    "appearance": "male/short/chestnut",
+    "backend": "bone_skeleton",
+    "geometry_id": "geometry.zombie.v1.8",
+    "actual_issue_assets_still_unverified": true
+  },
+  "depth_profile": {
+    "default_fbo": 0,
+    "msaa": 0,
+    "component_type": "unsigned_normalized",
+    "bits": 24,
+    "range": [
+      0,
+      1
+    ],
+    "less": true,
+    "write": true,
+    "expected_raw_float_bytes": 5760000,
+    "expected_vector_request_bytes": 5760039,
+    "matrix_tolerance": 1.52587890625e-05,
+    "depth_tolerance": 1.5497207655812417e-05,
+    "derivation": "Fixed conservative float32 transform/projection budget of 128 epsilon plus four 24-bit normalization steps for depth.",
+    "selection": "Independent cube, arm and tool source-pose projection before any observed depth or color. One foreground depth control plus original three strict RGB probes."
+  },
+  "raster": {
+    "strict_barycentric_margin": 0.12,
+    "minimum_pixel_separation": 24,
+    "probes": 3,
+    "per_rgb_channel_tolerance": 2,
+    "geometry_only_before_reading_png": true
+  },
+  "amendment": {
+    "core_context": "Require actual GL_CONTEXT_CORE_PROFILE_BIT, and use actual GL_POLYGON_MODE slot zero for both faces.",
+    "raw_polygon_slots": "Both query storage slots preserved. Sentinel -1 means that storage was not written. No second GL_FILL is supplied by the observer.",
+    "diagnostic": "Exclusive fp-depth-profile-refusal.json records observed profile, identity, query errors, named failed conditions and issued arm prefix before a supported-profile refusal.",
+    "source_reference": "https://registry.khronos.org/OpenGL/specs/gl/glspec46.core.pdf"
+  },
+  "native_attempts": [
+    {
+      "room": "interior-lit",
+      "world": "ModernFpToolLit_46175ac4cQA",
+      "argv": [
+        "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+        "-B",
+        "tools/flight_sim_run.py",
+        "--world",
+        "ModernFpToolLit_46175ac4cQA",
+        "--require-existing-world",
+        "--seconds",
+        "45",
+        "--strict-no-relocation",
+        "--normal-shutdown",
+        "--no-fly",
+        "--no-hold-forward",
+        "--idle-sec",
+        "0",
+        "--no-metrics",
+        "--process-timeout",
+        "120",
+        "--report",
+        "C:/Projects/Cubatarium/build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-lit/flight.json",
+        "--artifact-root",
+        "C:/Projects/Cubatarium/build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-lit/runtime"
+      ],
+      "environment": {
+        "CUBA_ITEM_WORLD_VISUAL_QA": "C:/Projects/Cubatarium/build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-lit/native.json",
+        "CUBA_VISUAL_BLACK_TRACE": "1"
+      }
+    }
+  ],
+  "scope": "No new dark run. A lit success would not close the two-room pose/depth/RGB result or arm shading."
+}

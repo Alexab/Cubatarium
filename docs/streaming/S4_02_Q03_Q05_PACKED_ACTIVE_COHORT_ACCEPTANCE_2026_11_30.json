@@ -1,0 +1,360 @@
+{
+  "schema": "s4.02.limit.q03-q05.packed-active-cohort.acceptance.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_TWO_HELD_STOCK_WORKERS_RELEASE_PASS",
+  "requirement": "LIMIT-C1.Q03_Q05",
+  "preregistration": {
+    "path": "docs/streaming/S4_02_Q03_Q05_PACKED_ACTIVE_COHORT_SLICE_2026_11_30.json",
+    "size_bytes": 2310,
+    "sha256": "ffad97e1d07e6b82f9f9b72d4f6032ccd5fca4642689fb575571ca68d3592a5e"
+  },
+  "prerequisite_single_worker_acceptance": {
+    "path": "docs/streaming/S4_02_Q03_Q05_PACKED_ACTIVE_WORKER_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 18578,
+    "sha256": "20c72978c06390827010e66758083a4d136e8d7c0da377fc3327e1583c2d5a6f"
+  },
+  "sealed_transitive_input_verification": {
+    "all_sha256_match": true,
+    "count": 7,
+    "sources": [
+      {
+        "path": "docs/streaming/S4_02_Q03_Q05_PACKED_HOST_PHASE_COMPOSITION_2026_11_30.json",
+        "size_bytes": 13117,
+        "sha256": "bc51be6a4fe6d7a2b6c2b4b34a8147c78179853673bb1bfd3559a724e2a56d6e"
+      },
+      {
+        "path": "docs/streaming/S4_02_Q03_Q05_MESH_DRAIN_PREPARATION_JOIN_2026_11_29.json",
+        "size_bytes": 8208,
+        "sha256": "6ccc5b742db38db93449a89600f332270f01e584bccb5e1321c4c3930ef4780a"
+      },
+      {
+        "path": "docs/streaming/S4_02_Q03_Q05_RETAINED_PAYLOAD_CERTIFICATE_2026_11_29.json",
+        "size_bytes": 8919,
+        "sha256": "4495a539e3eabac9d6ba62888a0c9a042aab49582bc65929678511d535b2ecf0"
+      },
+      {
+        "path": "docs/streaming/S4_02_Q03_Q05_STOCK_CPU_MESH_WORKING_STORAGE_2026_11_29.json",
+        "size_bytes": 9689,
+        "sha256": "a69289cae2ab273d8036ead7b0fb4f977a04c730ab5bd2fbfacbda1aa2682f5c"
+      },
+      {
+        "path": "docs/streaming/S4_02_Q01_L3_CAPTURE_WORKER_HANDOFF_CERTIFICATE_2026_11_29.json",
+        "size_bytes": 8596,
+        "sha256": "20ee1212a3e5e4e97344b174f0e60793bb350b0a07054340d7a029132e234118"
+      },
+      {
+        "path": "docs/streaming/S4_02_E12_W07_ALLOCATOR_WORKERS_CERTIFICATE_2026_11_26.json",
+        "size_bytes": 49036,
+        "sha256": "500a713a590018b3b38f5a9e6af62909f905a1d9d2b93ed2e0b6fd8e9bca1f03"
+      },
+      {
+        "path": "docs/streaming/S4_02_Q01_L3_BAKED_LEGACY_PUBLICATION_CERTIFICATE_2026_11_28.json",
+        "size_bytes": 12059,
+        "sha256": "017956b2f6517a65dbeb7dec90b0e2b1b0904de24a0b6666c44a14b675194a4e"
+      }
+    ]
+  },
+  "identity": {
+    "platform": "Windows Desktop x64 Release, MSVC STL 145/202604, iterator debug level 0.",
+    "baseline_source": "d471f2a4e",
+    "fixture_source": "b30503006",
+    "release_registration": "b256a4c8d",
+    "strict_verifier_source": "af881373d",
+    "fixture_target": "decor_mesh_integration_test",
+    "fixture_cli": "--gpu-packed-active-cohort-driver <dedicated-jsonl>",
+    "source_refs": [
+      {
+        "path": "src/Test/GpuPackedActiveCohortFixture.h",
+        "size_bytes": 26828,
+        "sha256": "4a5a74c9ebaf1ac990359f5373b89440d38c58f5fc842ecc1eae28697914b0c1"
+      },
+      {
+        "path": "src/Test/GpuPackedActiveWorkerFixture.h",
+        "size_bytes": 25660,
+        "sha256": "ef78f2fcce7369402698ac41a6062a3696dfe5cfbf581164ae132d1965911a0b"
+      },
+      {
+        "path": "src/Test/GpuPackedHostPhaseFixture.h",
+        "size_bytes": 23816,
+        "sha256": "4a30e5b760e551ea77618e556a5b3fb345dd08eedcdf11c04b2d1d3518a92126"
+      },
+      {
+        "path": "src/Render/Mesh/AsyncMeshBuilder.cpp",
+        "size_bytes": 41319,
+        "sha256": "ca42d9793f6140b92374e7aac94a5c3f02fd41c3f5db927a16c66c5c6cacd3bf"
+      },
+      {
+        "path": "src/Render/Mesh/GpuPackedHostPhase.h",
+        "size_bytes": 2990,
+        "sha256": "5d45944291815469f947139419ee444d0371ba9acbe1714c7d02d38d85ad271c"
+      },
+      {
+        "path": "src/Test/DecorMeshIntegrationTest.cpp",
+        "size_bytes": 780140,
+        "sha256": "917cc39ee53702f874fe15616a7ec962504ae8a274b6fc29479c555b0baf0662"
+      },
+      {
+        "path": "CMakeLists.txt",
+        "size_bytes": 192282,
+        "sha256": "15b1bd63cc59432c85a0064110a04eb88f1bb8dc10b3337117ba83fd2948ce8d"
+      }
+    ],
+    "source_scope": "A Release fixture target and frozen validator. Canonical desktop verification is a separate root run and contributes no process or route acceptance here."
+  },
+  "r1": {
+    "targeted_release_ctest": "PASS_6_OF_6",
+    "strict_replay_first_actual_attempt": "PASS_SCOPED_TWO_HELD_STOCK_WORKERS",
+    "python_units_passed": 16,
+    "actual_data_negative_controls_passed": 43,
+    "actual_original_and_derived_receipts_restored": true,
+    "same_capture_policy_generation_accepted": true,
+    "completion_order_invariant": true,
+    "historical_unit_control_note": "Unit expected arithmetic 51-48 was incorrectly5, corrected to3 without validator changes; note is explicit tool-stdout reconstruction, not original raw log.",
+    "primary_artifacts": [
+      {
+        "path": "build/desktop-msvc/s4-packed-active-cohort/cohort-r1.jsonl",
+        "size_bytes": 8363,
+        "sha256": "3e4bf55bf51c0be58899c3c0f544daa57e7f27a025af94fd6a4770e957390727"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-active-cohort/decor-r1.exe",
+        "size_bytes": 9395200,
+        "sha256": "94ea3b8df937a734918e60ab1e347e98d582ec33c9a9e826fc889c6aba29cd0f"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-active-cohort/release-build-r1.log",
+        "size_bytes": 5819,
+        "sha256": "b5251d3d79b0ba2b9ccb1b927b8287e35177306b58cb638333de2161430b2386"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-active-cohort/targeted-ctest-r1.log",
+        "size_bytes": 1159,
+        "sha256": "6db93dffcbb0a69466c5a563b42337422ae7c72ceaae1f84e739edc31da009c3"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-active-cohort/targeted-last-test-r1.log",
+        "size_bytes": 11173,
+        "sha256": "356f190bf124d1ddb236eacd822a563372655d8404d918ec13d3d65693572c7f"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-active-cohort/python-validation-receipt-r1.json",
+        "size_bytes": 3969,
+        "sha256": "af0cbef39edf230b4af782671a24a14b808ff5f36e75579ef147ae51d973f93d"
+      }
+    ],
+    "verified_validator_artifacts": [
+      {
+        "path": "tools/engine_packed_active_cohort.py",
+        "size_bytes": 22334,
+        "sha256": "80d4f75010a7c42ca3c27d60f0779d1db2cabd7c3218db0445feab8397c5b1a4"
+      },
+      {
+        "path": "tools/test_engine_packed_active_cohort.py",
+        "size_bytes": 12712,
+        "sha256": "17dc7c80fb40e822f0447b337eb34019e97abb8a425731cd717a4a5daba7f1ae"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-active-cohort/cohort-r1.jsonl",
+        "size_bytes": 8363,
+        "sha256": "3e4bf55bf51c0be58899c3c0f544daa57e7f27a025af94fd6a4770e957390727"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-active-cohort/validator-unit-r1.log",
+        "size_bytes": 2734,
+        "sha256": "3b57a0ad465ceb3f9132db0c2e1717b1a0c0dd6eb6d3fe252dd01526f65297bc"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-active-cohort/validator-replay-r1.json",
+        "size_bytes": 2808,
+        "sha256": "e23add54f9faf3d4c01c3c4e31a064ad96d41951cf8d5d4b86f50e1c09d36f62"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-active-cohort/validator-replay-r1.log",
+        "size_bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-active-cohort/initial-unit-expectation-fail.note.json",
+        "size_bytes": 759,
+        "sha256": "869d935eb32b94e41906661bc6b396c11a686365586c2271cc1cb9230c11bdf1"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-active-cohort/cohort-actual-controls.py",
+        "size_bytes": 11675,
+        "sha256": "f60142bf42683fcba952647e70baba67b7fa786bf667e57cd7576ace7f127732"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-active-cohort/actual-data-controls-r1.log",
+        "size_bytes": 290,
+        "sha256": "8d9acc64e647a822e7b11ddbb6d2f40b6127302acf24f295126497f479286671"
+      },
+      {
+        "path": "build/desktop-msvc/s4-packed-active-cohort/actual-data-controls-r1/actual-data-controls.json",
+        "size_bytes": 24267,
+        "sha256": "ec2bfb4f0b73c5a72e9b5d78c8cf9468df8d9727e970bd69a959e099c92c9ab9"
+      }
+    ]
+  },
+  "actual_cohort": {
+    "scope": "Two stock CPU jobs held after their geometry was assembled and before results were admitted, across two measured ordinary Pass B Finish windows for a different pending GPU job in the same cache/context.",
+    "owning_threads": [
+      11788,
+      25356
+    ],
+    "render_thread": 18176,
+    "worker_jobs": [
+      3,
+      4
+    ],
+    "worker_coords": [
+      [
+        2,
+        0,
+        0
+      ],
+      [
+        -2,
+        0,
+        0
+      ]
+    ],
+    "packed_job": 2,
+    "packed_coord": [
+      0,
+      0,
+      0
+    ],
+    "world_epoch": 1,
+    "capture_policy_generation": 1,
+    "single_builder": 2762253659168,
+    "single_cache": 785721865888,
+    "context": 131072,
+    "single_allocation_epoch": 1,
+    "per_owner_named_geometry_requested_bytes": [
+      1536,
+      1536
+    ],
+    "settled_geometry_requested_bytes": 3072,
+    "settled_ordinary_blocks": 10,
+    "partitions": "Per owner: 72-byte batch array, 1,120-byte vertices, 168-byte indices, 176-byte empty cross map. Six distinct vector addresses and two distinct typed cross map owners. Ordinary settled live bytes match this union.",
+    "task_pmr_bytes": 77360,
+    "task_allocations": 2,
+    "snapshot_inline_and_reservation_bytes": 76800,
+    "deduplication": "The two 38,400-byte inline captures are inside their respective 38,680-byte PMR tasks. PMR requests already occur once in the same worker census. Inline storage and credits add no second allocation. Shared catalog and world identities are aliased across the tasks; no pointee is added by this selected join. Retry-root control backing and global shared-pointee composition remain separate C06/E11 obligations.",
+    "shared_alias_union": {
+      "catalog": 2762077577232,
+      "world_geometry": 2762269262416
+    }
+  },
+  "named_requested_heap": {
+    "cache_bytes": 172406,
+    "worker_root_bytes_including_both_PMR_tasks": 153031,
+    "packed_scratch_bytes": 72483,
+    "existing_named_baseline_bytes": 397920,
+    "existing_pending_palette_already_in_baseline_bytes": 2048,
+    "ordinary_finish_differential_bytes": [
+      0,
+      1920
+    ],
+    "refusal_requests": 1,
+    "refused_request_bytes": 512,
+    "retained_successor_range_bytes": 1152,
+    "actual_epoch_ready_peak_bytes_including_held_geometry": 4992,
+    "observed_same_phase_named_subtotals_bytes": [
+      400992,
+      402912
+    ],
+    "per_running_stock_worker_source_upper_bytes": 38345857,
+    "two_stock_worker_geometry_source_upper_bytes": 76691714,
+    "fresh_ordinary_range_source_upper_bytes": 73758,
+    "alternative_current_named_baseline_plus_source_upper_bytes": 77163392,
+    "source_arithmetic": "397,920 + 2 * 38,345,857 + 73,758 = 77,163,392 bytes. It replaces measured worker and render terms; it is neither an observed instantaneous peak nor a process/world cap.",
+    "scope": "Only the exact Finish allocation windows on an unchanged held cohort. The two observed render attempt deltas outside the windows retire before the next sample. No whole drain high-water or historical dense worker peak is added."
+  },
+  "exact_retirement": {
+    "queued_then_drained_cpu_results": 2,
+    "original_geometry_allocation_sets_preserved": true,
+    "individual_result_credit_refunds_bytes": [
+      7424,
+      7424
+    ],
+    "final_census": {
+      "live_bytes": 0,
+      "live_blocks": 0,
+      "task_bytes": 0,
+      "task_allocations": 0,
+      "in_flight": 0,
+      "completed": 0,
+      "result_bytes": 0,
+      "snapshot_bytes": 0,
+      "gpu_bytes": 0,
+      "work_slots": 0
+    },
+    "scope": "Each real credited result is joined by job/capture/coordinate and its original geometry identities, independent of completion order. The final ordinary scope reaches zero after cache release without resetting a live epoch."
+  },
+  "observer_storage_outside_named_heap": {
+    "atomic_sink_bytes": 8,
+    "fixture_selection_pointer_bytes": 8,
+    "held_owner_bytes": 424,
+    "hold_gate_bytes": 1040,
+    "render_recorder_bytes": 35928,
+    "existing_render_TLS_bytes_per_participating_thread": 16,
+    "existing_render_sample_stack_bytes": 1216,
+    "qualification": "The atomic sink slot pre-existed in production. The selector, owner receipts, gate and render recorder are fixture storage. The fixed gate embeds two held receipt slots; their inline bytes are not a second allocation. Worker-local receipt construction and the renderer copies are separate stack occurrences, with native stack/TLS/runtime residency outside this join."
+  },
+  "next_finite_source_gap": {
+    "status": "PLANNED_UNTESTED",
+    "reason": "The retained-payload card requires active pre-credit geometry transients. R1 holds final geometry after local quads/material-map temporaries are already retired. Larger identical held cohorts would not cross this source boundary.",
+    "candidate": {
+      "source_path": "src/Render/Mesh/AsyncMeshBuilder.cpp",
+      "exact_boundary": "Inside the forced stock CPU branch immediately after result.batches.reserve(byBlockId.size()) and before moving a batch. The const generated quads, per-material hash buckets/nodes, material vertex/index vectors, cross hash and empty-but-reserved batch output are simultaneously live.",
+      "authored_control": "Reuse the stock pre-credit checkerboard (12,288 quads, no cross entries) and one accepted ordinary Pass B refusal/retry in the same cache. Hold the one dense worker at the named boundary outside queue/allocator locks. Keep the prior post-geometry cohort and separated checkerboard 4,815,312-byte historical peak as distinct controls.",
+      "proof": "Independently census exact requested backing and identities of quads/map/batch reserve, vertex/index streams and cross storage. Verify disjoint source owners and same held live epoch through the render differential, real move then retire. Negative controls reject the post-move/post-scope substitute, a duplicate live vector, a stale epoch or omitted live hash/batch term. Geometry vertex/index identity preserves continuity through the move.",
+      "limit": "A deterministic in-algorithm coexistence boundary. It cannot establish the unknown exact instant of the full build maximum or the simultaneous old/new allocation inside STL; keep the source bound and prior measured individual peak separate."
+    },
+    "parametric_geometry_family": {
+      "formula": "B_current_named + S_once_if_absent + P_distinct_unrepresented + L_distinct_local + T_selected + n_stock_max * U_stock",
+      "U_stock_bytes": 38345857,
+      "cardinality": "In a pinned single-builder profile n_stock_max is at most min(configured actual mesh worker count, stable shared work-slot limit). Every running stock task holds one admission lease. When an actual compatible phase gives the currently counted global work-slot ownership, it is a further integer upper, and tracked queued/completed jobs must never be misinterpreted as measured executing stock work.",
+      "qualification": "Validate actual builder/phase/work-slot source expressions and stable policy. Do not multiply shared PMR task/cache/catalog roots or use summed per-builder global work-slot caps across worlds. The measured two-owner family checks plus supported parametric capacity bound remove the need for 3/4/5-worker fixture repetitions. Cross-world ownership and the actual in-algorithm observation remain independent."
+    },
+    "stop": "Seal the one named dense boundary or retain a concrete current blocking seam. Keep further backend, shared-owner and native/performance work as its own existing obligations."
+  },
+  "remaining_open": {
+    "actual_in_algorithm_worker_temporary_high_water": "OPEN",
+    "other_geometries_GLES_and_remaining_baked_paths": "OPEN",
+    "pipeline_GPU_and_allocator_metadata_context_retirement_multiplicity": "OPEN",
+    "C06_E11_shared_pointee_roots": "OPEN",
+    "E12_upstream_WDDM_driver_process_memory": "OPEN",
+    "whole_runtime_memory": "OPEN",
+    "original_performance_visual_native_full_S0_S6_matrix": "OPEN",
+    "S4_02_package": "OPEN"
+  },
+  "package_status": "OPEN",
+  "full_S0_S6_complete": false,
+  "independent_validation": {
+    "path": "build/desktop-msvc/s4-packed-active-cohort/python-validation-receipt-r1.json",
+    "size_bytes": 3969,
+    "sha256": "af0cbef39edf230b4af782671a24a14b808ff5f36e75579ef147ae51d973f93d"
+  },
+  "root_verified_file_references": 32,
+  "canonical_release_profile_used_for_initial_pose_depth_attempts": {
+    "record": {
+      "path": "build/desktop-msvc/s4-packed-active-cohort/desktop-release-provenance-r1.json",
+      "size_bytes": 313202,
+      "sha256": "9656d1458cdd7e97e8e5786436c30b8ff63fbf3c5955786ae1182bbeee74dd99"
+    },
+    "retained_exe": {
+      "path": "build/desktop-msvc/s4-packed-active-cohort/verified-Cubatarium-r1.exe",
+      "size_bytes": 20170240,
+      "sha256": "ccafe5e89a9cbe7ae6b13436b91ad1e70b335a703f49ec5d88b3cd05b827a127"
+    },
+    "build_log": {
+      "path": "build/desktop-msvc/s4-packed-active-cohort/desktop-release-build-r1.log",
+      "size_bytes": 19809,
+      "sha256": "f8ce0ec1f17343a4d9acfe97d383a3fb7e4df4345444edcb472cbe83a7e46747"
+    },
+    "source_commit": "b256a4c8d1373548988f7fe65e2ce15fa79f8468",
+    "scope": "Common frozen code for the first separately registered pose/depth series. Both native room apps rejected an unsupported diagnostic framebuffer profile before PNG/depth evidence; no S5 native acceptance is inferred from this build."
+  }
+}

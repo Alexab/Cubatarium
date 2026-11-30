@@ -1661,7 +1661,7 @@
     }
   ],
   "progress_checkpoint": "S4.06 COMPLETE after scoped Release CPU and native save/relocation acceptance.30/42 work packages complete. S4.02 remains current; S5.04..07/S6 and all final stage/matrix gates remain OPEN.",
-  "next_action": "S4.02: execute the PLANNED two-held-stock-worker cohort in S4_02_Q03_Q05_PACKED_ACTIVE_COHORT_SLICE_2026_11_30.json, preserving the accepted one-worker same-epoch two-Finish proof. Parallel S5.04: execute S5_04_MODERN_FP_TOOL_OCCLUSION_SLICE_2026_11_30.json; establish independent actual arm/item pose and foreground depth before choosing pixels. The fixed wood_pickaxe lit3probe PASS and dark2matches/thirdprobe FAIL remain retained; no changed asset, pose, threshold or pixel-based reselection. Both physical-field/uniform prefixes and normal app exits are scoped evidence, not full two-room raster acceptance. Historical modern pending, carrier/cargo/other tools/hands/creature/wet/transparency/cave/backend endpoints, prior raw native/performance/manifest FAILs and2k window-profile acceptance remain OPEN. Preserve30/42 and all E11/C06/E12/full S0-S6 criteria; final S6 controls refresh once on final frozen source without restarting the audit.",
+  "next_action": "S4.02: execute the PLANNED dense checkerboard in-algorithm owner join in S4_02_Q03_Q05_STOCK_TRANSIENT_JOIN_SLICE_2026_11_30.json, immediately after batch reserve and before moving material batches; use actual stable worker/admission cardinality, not a3/4/5-worker test ladder. Parallel S5.04: execute S5_04_FP_DEPTH_READBACK_STATE_SLICE_2026_11_30.json with separate setup/read/restore errors and exact post-restore FBO/PBO/PACK equality in one controlled GL driver. Fixed idle right-hand wood_pickaxe source/field/material/pose/depth/3RGB in each room is accepted on75554d4cd; do not rerun those rooms for state-only proof. Keep original tool-only dark FAIL and both initial profile refusals. Historical pending, arm shading/motion history/other consumers and all prior raw native/performance/manifest FAILs/2k profile remain OPEN. Preserve30/42 and all E11/C06/E12/full S0-S6 criteria; refresh final S6 controls once on final frozen source.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -2189,5 +2189,123 @@
       "path": "PARALLEL_ACTIVE_WORKER_TOOL_RELEASE_CHECKPOINT_2026_11_30.json",
       "sha256": "ecbf57c21a7ba35d1f480783980b3d21f55c3ac16a661be70bb3507ea0119599"
     }
+  },
+  "cohort_pose_depth_progress_2026_11_30": {
+    "status": "TWO_WORKER_COHORT_AND_FIXED_TWO_ROOM_OPTICAL_SCOPE_ACCEPTED_PARENT_OPEN",
+    "master_baseline_commit": "d471f2a4e",
+    "checkpoint": {
+      "path": "PARALLEL_COHORT_POSE_DEPTH_RELEASE_CHECKPOINT_2026_11_30.json",
+      "sha256": "fc6ff9d4c048ed2152d704b434d8cd2659a106d77583f95fa72888879b899ae0"
+    },
+    "accepted_cohort": {
+      "certificate": {
+        "path": "S4_02_Q03_Q05_PACKED_ACTIVE_COHORT_ACCEPTANCE_2026_11_30.json",
+        "sha256": "161e14102c0ee4930875d43296880750fd4dd3e497bec3f9bded8be88e04d00d"
+      },
+      "release_tests_passed": 6,
+      "python_units_passed": 16,
+      "actual_copy_controls_passed": 43,
+      "actual_OS_worker_count": 2,
+      "geometry_union_bytes": 3072,
+      "PMR_task_bytes_once": 77360,
+      "finish_additional_peaks": [
+        0,
+        1920
+      ],
+      "same_window_named_live_subtotal": 402912,
+      "conditional_named_source_upper": 77163392,
+      "source_is_process_cap": false,
+      "whole_outer_ProcessPending_peak_claimed": false
+    },
+    "next_stock_transient_join": {
+      "status": "PLANNED_UNTESTED",
+      "record": {
+        "path": "S4_02_Q03_Q05_STOCK_TRANSIENT_JOIN_SLICE_2026_11_30.json",
+        "sha256": "97aaaeef6d20041d27de940321248d83586fcab80244f4701f83f464ad1b1c0a"
+      }
+    },
+    "initial_pose_depth_attempts": {
+      "source": "b256a4c8d",
+      "app_exit": [
+        1,
+        1
+      ],
+      "PNG_depth_native_reports_present": false,
+      "exact_old_failing_conjunct": "NOT_MEASURED",
+      "retained_failure": "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-profile-failure-summary.json"
+    },
+    "observer_only_profile_correction": {
+      "source": "75554d4cd",
+      "change": "Interpret one Core polygon enum for both faces; preserve raw slots. Emit queried state, failed condition names and errors before rejection. D24/UNORM, pose/depth and RGB thresholds unchanged.",
+      "actual_supported_profile": {
+        "Core_mask": 1,
+        "effective_polygon_mode": 6914,
+        "raw_slots": [
+          6914,
+          -1
+        ],
+        "depth_bits": 24,
+        "component_type": 35863,
+        "MSAA": 0
+      },
+      "old_predicate_would_reject_measured_current_state": true
+    },
+    "fixed_two_room_tool": {
+      "status": "PASS_FIXED_TWO_ROOM_OPTICAL_SCOPE",
+      "certificate": {
+        "path": "S5_04_MODERN_FP_TOOL_TWO_ROOM_OCCLUSION_ACCEPTANCE_2026_11_30.json",
+        "sha256": "26ffd1f13bf9b73c2166cfa731694a85510c44832b91830e9a2ff5bc7e0f5b39"
+      },
+      "same_source_and_EXE": "75554d4cd",
+      "rooms": [
+        "interior-lit",
+        "interior-dark"
+      ],
+      "source_asset_pose_depth_field_material_proof": "PASS",
+      "exact_RGB_probes": 6,
+      "offline_units_passed": 10,
+      "actual_copy_controls_passed": 20,
+      "pristine_restored": true,
+      "app_exit": [
+        0,
+        0
+      ],
+      "normal_shutdown": [
+        "PASS",
+        "PASS"
+      ],
+      "relocations_after_start": [
+        0,
+        0
+      ],
+      "matrix_tolerance": 1.52587890625e-05,
+      "depth_tolerance": 1.5497207655812417e-05,
+      "raw_float_payload_bytes": 5760000,
+      "single_requested_float_buffer_bytes": 5760039,
+      "GL_state_restoration_acceptance": "OPEN",
+      "next_state_probe": {
+        "path": "S5_04_FP_DEPTH_READBACK_STATE_SLICE_2026_11_30.json",
+        "sha256": "7636749f6be0ad935cc16729061d8b3f51837f6f813af743b6e33dffb02c032d"
+      },
+      "metrics_enabled": false,
+      "no_metrics_runs_replace_prior_failed_matrix": false
+    },
+    "work_package_progress": {
+      "completed": 30,
+      "total": 42,
+      "new_packages_closed": 0,
+      "full_S0_S6_complete": false
+    },
+    "preserved_open": [
+      "S4.02",
+      "S5.04",
+      "E11",
+      "C06",
+      "E12",
+      "All original full stage/native/performance/memory/backend matrices",
+      "Historical modern pending, other consumers and2k profile",
+      "GL readback restoration, arm shading and motion history"
+    ],
+    "next_action": "S4.02: execute the PLANNED dense checkerboard in-algorithm owner join in S4_02_Q03_Q05_STOCK_TRANSIENT_JOIN_SLICE_2026_11_30.json, immediately after batch reserve and before moving material batches; use actual stable worker/admission cardinality, not a3/4/5-worker test ladder. Parallel S5.04: execute S5_04_FP_DEPTH_READBACK_STATE_SLICE_2026_11_30.json with separate setup/read/restore errors and exact post-restore FBO/PBO/PACK equality in one controlled GL driver. Fixed idle right-hand wood_pickaxe source/field/material/pose/depth/3RGB in each room is accepted on75554d4cd; do not rerun those rooms for state-only proof. Keep original tool-only dark FAIL and both initial profile refusals. Historical pending, arm shading/motion history/other consumers and all prior raw native/performance/manifest FAILs/2k profile remain OPEN. Preserve30/42 and all E11/C06/E12/full S0-S6 criteria; refresh final S6 controls once on final frozen source."
   }
 }

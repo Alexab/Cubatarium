@@ -1,0 +1,27 @@
+{
+  "schema": "s4.02.stock-transient-join-slice.v1",
+  "date": "2026-11-30",
+  "requirement": "LIMIT-C1.Q03_Q05",
+  "prerequisite": {
+    "path": "docs/streaming/S4_02_Q03_Q05_PACKED_ACTIVE_COHORT_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 18118,
+    "sha256": "161e14102c0ee4930875d43296880750fd4dd3e497bec3f9bded8be88e04d00d"
+  },
+  "status": "PLANNED_UNTESTED",
+  "reason": "The retained-payload card requires active pre-credit geometry transients. R1 holds final geometry after local quads/material-map temporaries are already retired. Larger identical held cohorts would not cross this source boundary.",
+  "candidate": {
+    "source_path": "src/Render/Mesh/AsyncMeshBuilder.cpp",
+    "exact_boundary": "Inside the forced stock CPU branch immediately after result.batches.reserve(byBlockId.size()) and before moving a batch. The const generated quads, per-material hash buckets/nodes, material vertex/index vectors, cross hash and empty-but-reserved batch output are simultaneously live.",
+    "authored_control": "Reuse the stock pre-credit checkerboard (12,288 quads, no cross entries) and one accepted ordinary Pass B refusal/retry in the same cache. Hold the one dense worker at the named boundary outside queue/allocator locks. Keep the prior post-geometry cohort and separated checkerboard 4,815,312-byte historical peak as distinct controls.",
+    "proof": "Independently census exact requested backing and identities of quads/map/batch reserve, vertex/index streams and cross storage. Verify disjoint source owners and same held live epoch through the render differential, real move then retire. Negative controls reject the post-move/post-scope substitute, a duplicate live vector, a stale epoch or omitted live hash/batch term. Geometry vertex/index identity preserves continuity through the move.",
+    "limit": "A deterministic in-algorithm coexistence boundary. It cannot establish the unknown exact instant of the full build maximum or the simultaneous old/new allocation inside STL; keep the source bound and prior measured individual peak separate."
+  },
+  "parametric_geometry_family": {
+    "formula": "B_current_named + S_once_if_absent + P_distinct_unrepresented + L_distinct_local + T_selected + n_stock_max * U_stock",
+    "U_stock_bytes": 38345857,
+    "cardinality": "In a pinned single-builder profile n_stock_max is at most min(configured actual mesh worker count, stable shared work-slot limit). Every running stock task holds one admission lease. When an actual compatible phase gives the currently counted global work-slot ownership, it is a further integer upper, and tracked queued/completed jobs must never be misinterpreted as measured executing stock work.",
+    "qualification": "Validate actual builder/phase/work-slot source expressions and stable policy. Do not multiply shared PMR task/cache/catalog roots or use summed per-builder global work-slot caps across worlds. The measured two-owner family checks plus supported parametric capacity bound remove the need for 3/4/5-worker fixture repetitions. Cross-world ownership and the actual in-algorithm observation remain independent."
+  },
+  "stop": "Seal the one named dense boundary or retain a concrete current blocking seam. Keep further backend, shared-owner and native/performance work as its own existing obligations.",
+  "full_S0_S6_complete": false
+}

@@ -88,3 +88,5 @@ docs/research/item-visual-redesign-2026-11-14/carry-input-checkpoint/selected-na
 
 # Keep this byte-signed plan in its producer's original line endings.
 /docs/streaming/S5_04_MODERN_FP_TOOL_OCCLUSION_SLICE_2026_11_30.json -text
+/docs/streaming/S5_04_MODERN_FP_TOOL_OCCLUSION_NATIVE_PREREG_2026_11_30.json -text
+/docs/streaming/S5_04_FP_DEPTH_READBACK_STATE_SLICE_2026_11_30.json -text

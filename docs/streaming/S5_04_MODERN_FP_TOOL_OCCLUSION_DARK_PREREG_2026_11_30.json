@@ -1,0 +1,136 @@
+{
+  "schema": "s5.04.modern-fp-tool-occlusion-dark-continuation.v1",
+  "status": "STAGED_NOT_INSTALLED_OR_RUN",
+  "scope": "One fresh dark native run. Priors stay authoritative for their original scope. The new run cannot overwrite, replace or retune the first dark three-probe failure or either native profile refusal.",
+  "same_lit_release": {
+    "git_sha": "75554d4cd896140ac23bc5e413d0cfabcc322df6",
+    "exe_sha256": "3567a444a1ce62335e09186980f7e5795770ca4895c0255c7169501900763bba",
+    "provenance_sha256": "a239f8638d5a25a4de0a84696d5c215c0c8df2f2a713db1e2a04dbfa8a616426"
+  },
+  "lit_prerequisite_binding": {
+    "unit_tests_passed": 10,
+    "lit_actual_copy_controls_rejected_and_restored": 10,
+    "lit_raster_probes": 3,
+    "lit_foreground_depth_proved": true
+  },
+  "locked_prior_sha256": {
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/predeclared-lit-profile-census.json": "0f0e45cbf0ac4c380093f8d3c383a9157a240e96223b1c7a35a9b7c28a48dd4c",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-lit/occlusion-reference.json": "f0489ae0d6e023f8dc6a980e0cd026d0557754d16bc3e61d2053afd0425bd847",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/actual-lit-offline-controls/controls-summary.json": "ba1d0e1271f5d83ee7e6d993b4325d49a9f9a6219d274763ca50070b02e9bc3d",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/offline-reference-tests.log": "1d2f37a7e255136222b851322537a5e15be410ea291d78250ee592e251988149",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/predeclared-occlusion-run.json": "c67adcad5731c0b9389dbea1c9e95842c8112c8069b300be4b7f31ec2cc3c4e5",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-profile-failure-summary.json": "a562c68bad6b2e83d445ed412214be595b52ffc895ed2579ace130cf8b5ca94f",
+    "build/desktop-msvc/s5-modern-fp-tool/native-dark/reference-r2.json": "84ad2c4a679725d615338ee37bfb05fffd9c374f9b9d5241251fa79ef4944c58",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/runtime-installation.json": "74963c22ee79ff6d01015e9ade62a26eb9667145088938b4ebdf55c81f98948d",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/runtime-result.json": "32754c56fe72e59156a545e5365da41868366a66e2f5f5093346d6b9e17d7922",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-lit/native.json": "44c9167388735acbbc29a82e86cf25735799393be2678f464d6079e99441ad48",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-lit/wood_pickaxe.png": "f4e09acbdb22366bd1e2f12ce1d77c7ec82be68eab0ce78d61a20287c3838626",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-lit/fp-right-arm.depth-f32": "910f0f0d6a41ba92adc63a57023161307f20c027f15dc26a261e4f3bf00350a8",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-lit/fp-full.depth-f32": "ce69687fcee237094b3909b6a979a110531702185de672a9fd4064a19b691f59",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-lit/flight.json": "e5c20c17d9f1f85787acaf89f7867dd32a65e1da8b6488a1d28dba516c6d1cbc",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-lit/wrapper-exit.json": "901495c4cb8752af8b4e6af763ab12027a846826c6d7b19777d3a073a8fd15c8",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-lit/runtime/desktop-normal-shutdown.json": "7ea1be3edbcf9de6b3e9d06435fb878c24dd83300511dade3f5ea59115398c92",
+    "build/desktop-msvc/s5-modern-fp-tool/native-dark/native.json": "b17e5343000229b5898bd7b440885d89950a4cad0773a64c9cd11220b61386b0",
+    "build/desktop-msvc/s5-modern-fp-tool/native-dark/wood_pickaxe.png": "c944018c1e30978f109cd8e726b273c357c7de03a5d3b4456dfad235bbc64d2d",
+    "build/desktop-msvc/s5-modern-fp-tool/fixture.json": "59adc48baee6c3330cef9a55f4c47d90cd2141788e4d4b8447bab01b6660f42e",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-dark/request.json": "135b2ddd347a07a28532f9640d3e81d2550e58c1b2b103fb6719ec91c0418bf7",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-lit/flight.json": "4246b12c213040d07428c6af7e69e154f0aea649c98a92f973e9369ebfbf3e9e",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-lit/flight-run.log": "a3de4b6e351a475830d748b9f0e54c915fe3c7f5cc3061c2ee357d6596e343d9",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-lit/wrapper-exit.json": "fd2646cb580c17216a86daeb560341482416ad85af3fcf6c7698a5e0d38f7100",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-dark/flight.json": "1064d102bf4df02d653a8ee3b8864abcc5eb0f0b87b7024726a6e68487c10548",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-dark/flight-run.log": "caf7a33273815733a0765caa8312274b6bbc19be15e290c76d2c7c46fac40e1b",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-dark/wrapper-exit.json": "fa43801cd7481a10a5c8c19335a1f6e07380294f061ea05abfa382db7253a442",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-lit/runtime/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-070501.5512": "199e39d0cdfc0554a178ced6f58af61f1922fcaa3dd08833b4a1c257907edecd",
+    "build/desktop-msvc/s5-modern-fp-tool-occlusion/native-dark/runtime/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-070611.7816": "1384c1f4e9e135598119f6d4ad08b2c850d1c5a7874ba05109c3f696b8e462a1"
+  },
+  "locked_755_source_sha256": {
+    "src/Test/Native/ItemWorldVisualQa.h": "ea6db87ee1d34c963fbe84fffa5cc86ce8e6185191111224fde4026b7f7fff19",
+    "tools/engine_modern_fp_tool_occlusion.py": "e69dbbc88ab3c0dadf238ec333fb31d82f80a0cfd1994948520537a91406961a",
+    "tools/test_engine_modern_fp_tool_occlusion.py": "97bbc50576a8778c39b08a10e785d3963ee7b3823888b63fdb85af7136606528"
+  },
+  "expected_arm": {
+    "deployed_file": "C:/Projects/Cubatarium/bin/models/creatures/human/appearance/male_short.geo.json",
+    "sha256": "a9941d73ce3f369721db98697f5009526e4cf5a7b9c03b623968bdcab299ff96",
+    "species": "human",
+    "appearance": "male/short/chestnut",
+    "backend": "bone_skeleton",
+    "geometry_id": "geometry.zombie.v1.8",
+    "actual_issue_assets_still_unverified": true
+  },
+  "depth_profile": {
+    "default_fbo": 0,
+    "msaa": 0,
+    "component_type": "unsigned_normalized",
+    "bits": 24,
+    "range": [
+      0,
+      1
+    ],
+    "less": true,
+    "write": true,
+    "expected_raw_float_bytes": 5760000,
+    "expected_vector_request_bytes": 5760039,
+    "matrix_tolerance": 1.52587890625e-05,
+    "depth_tolerance": 1.5497207655812417e-05,
+    "derivation": "Fixed conservative float32 transform/projection budget of 128 epsilon plus four 24-bit normalization steps for depth.",
+    "selection": "Independent cube, arm and tool source-pose projection before any observed depth or color. One foreground depth control plus original three strict RGB probes."
+  },
+  "raster_criteria": {
+    "strict_barycentric_margin": 0.12,
+    "minimum_pixel_separation": 24,
+    "probes": 3,
+    "per_rgb_channel_tolerance": 2,
+    "geometry_only_before_reading_png": true
+  },
+  "config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "pack_reuse": {
+    "runtime": "C:/Projects/Cubatarium/bin/resource_packs/engine_qa_modern_fp_tool_46175ac4c",
+    "staged": "C:/Projects/Cubatarium/build/desktop-msvc/s5-modern-fp-tool/staged-pack",
+    "pack_sha256": "3231683dfed1ccabc88e540d006c2b4d7682dfcd14ad37d0e2118f019a7015d8",
+    "item_sha256": "f27b7310f35c602c4ad4fed118626838707c08252e45249cdb6abca645b1354e",
+    "operation": "Read-only exact staged-versus-installed byte check. Do not copy or overwrite the currently owned pack."
+  },
+  "dark_attempt": {
+    "world": "ModernFpToolDark_46175ac4cQA",
+    "room": "interior-dark",
+    "staged_world": "C:/Projects/Cubatarium/build/desktop-msvc/s5-modern-fp-tool/native-dark/staged-world",
+    "runtime_world": "C:/Projects/Cubatarium/bin/worlds/ModernFpToolDark_46175ac4cQA",
+    "world_data_sha256": "23274e3487cbd0581cb91bf318d9999c67e03609c37112a235716974464b972e",
+    "request_sha256": "135b2ddd347a07a28532f9640d3e81d2550e58c1b2b103fb6719ec91c0418bf7",
+    "eye_cell": [
+      0,
+      5,
+      0
+    ],
+    "packed": 0,
+    "argv": [
+      "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+      "-B",
+      "tools/flight_sim_run.py",
+      "--world",
+      "ModernFpToolDark_46175ac4cQA",
+      "--require-existing-world",
+      "--seconds",
+      "45",
+      "--strict-no-relocation",
+      "--normal-shutdown",
+      "--no-fly",
+      "--no-hold-forward",
+      "--idle-sec",
+      "0",
+      "--no-metrics",
+      "--process-timeout",
+      "120",
+      "--report",
+      "C:/Projects/Cubatarium/build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-dark/flight.json",
+      "--artifact-root",
+      "C:/Projects/Cubatarium/build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-dark/runtime"
+    ],
+    "environment": {
+      "CUBA_ITEM_WORLD_VISUAL_QA": "C:/Projects/Cubatarium/build/desktop-msvc/s5-modern-fp-tool-occlusion-profile-r2/native-dark/native.json",
+      "CUBA_VISUAL_BLACK_TRACE": "1"
+    }
+  },
+  "acceptance_stop": "One attempt on pinned Release. Accept this dark endpoint only if independently authored asset, pose, depth, field and all 3 visible RGB probes pass. Otherwise retain first raw or checker failure. No repeat or threshold adjustment."
+}
