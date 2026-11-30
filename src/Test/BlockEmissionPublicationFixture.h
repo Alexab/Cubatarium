@@ -101,6 +101,16 @@ inline void CheckStorage()
             winner.Id == id && winner.PreviousEmission == 14 && current != original &&
             SameGeometryCatalog(original, current),
         "one concurrent publication inherits lineage and the other loses its exact predecessor");
+  Check(!loser.PreviousCatalog && !loser.CurrentCatalog,
+        "a competing conflict never exposes candidate ownership");
+  if (StlSourceStorage::SupportedProfile())
+  {
+    const auto bound = BoundDefinitionPublication(InspectDefinitionClonePublication(*original));
+    Check(bound.supported && !bound.overflow &&
+              original->RetainedPublicationSourceUpper() == 0 &&
+              current->RetainedPublicationSourceUpper() == bound.requested_heap_upper,
+          "the winning version owns the exact source tag without inheriting a tag from the unqualified prior");
+  }
   Check(original->ById.at(id).Lighting.Emission == 14 &&
             current->ById.at(id).Lighting.Emission == winner.Emission &&
             storage.GetByIdFast(id)->Lighting.Emission == winner.Emission &&
@@ -463,6 +473,216 @@ inline int RunCloneMeasurement(const std::filesystem::path &scratch,
   const bool written = CloneWriteExclusive(report_path, report);
   std::cout << report.at("status").get<std::string>() << " " << report_path << '\n';
   return written && report.at("status") == "PASS_SCOPED_C05_CLONE_MEASUREMENT_WHOLE_C05_OPEN" ? 0 : 1;
+}
+
+inline DefinitionPublicationInput IndependentCloneInput(const BlockDefinitionCatalog &catalog)
+{
+  // Read confirmed copy operands individually, without the producer wrapper.
+  detail::CatalogStorageInspector inspector;
+  inspector.Map(catalog.ById);
+  inspector.Map(catalog.NameToId);
+  for (const auto &entry : catalog.ById)
+    inspector.Definition(entry.second);
+  for (const auto &entry : catalog.NameToId)
+    inspector.Text(entry.first);
+  auto overflow = inspector.Result.overflow;
+  const auto heap = detail::MergeCensusUpper(inspector.Result, overflow);
+  return {catalog.ById.size(), heap, inspector.Result.unordered_model_supported,
+          overflow, catalog.NameToId.size()};
+}
+
+inline int RunCloneSource(const std::filesystem::path &scratch,
+                          const std::filesystem::path &reportPath)
+{
+  CloneJson report{{"schema", "block-emission-exact-clone-source.v1"},
+                   {"status", "FAIL"}, {"steps", CloneJson::array()}};
+  try
+  {
+    Check(!std::filesystem::exists(reportPath), "exact clone source report must be fresh");
+    Check(StlSourceStorage::SupportedProfile(), "exact clone source requires the pinned MSVC profile");
+    std::filesystem::create_directories(scratch);
+    CloneMeasurementOwners owner;
+    owner.Prepare(scratch, false);
+    auto byId = owner.storage->GetCatalogSnapshot()->ById;
+    auto names = owner.storage->GetCatalogSnapshot()->NameToId;
+    const auto extraId = static_cast<BlockId>(owner.id == 8 ? 9 : 8);
+    const auto orphanId = static_cast<BlockId>(owner.id == 10 ? 11 : 10);
+    BlockDefinition extra;
+    extra.Id = extraId;
+    extra.Name = "unrelated_definition_with_external_name";
+    extra.DisplayName = std::string(8193, 'd');
+    extra.DisplayName.reserve(32768);
+    extra.Types.reserve(64);
+    extra.Types.emplace_back(129, 't');
+    extra.DigGroups.reserve(1024);
+    extra.DigGroups.emplace(std::string(97, 'g'), 3);
+    names.emplace(extra.Name, extraId);
+    names.emplace("orphan_name_without_definition", orphanId);
+    byId.emplace(extraId, std::move(extra));
+    byId.reserve(1024);
+    names.reserve(2048);
+    owner.storage->ReplaceAll(std::move(byId), std::move(names));
+    UBlockDefinitionStorage::ReleaseThreadReads();
+
+    std::array<std::shared_ptr<const BlockDefinitionCatalog>, 4> versions;
+    versions[0] = owner.storage->GetCatalogSnapshot();
+    const UBlockDefinitionStorage originalStorage(*owner.storage);
+    DefinitionPublicationInput preflight;
+    { observation::Scope zero(0); preflight = InspectDefinitionClonePublication(*versions[0]); }
+    Check(preflight.supported && !preflight.overflow && !observation::Snapshot().attempts,
+          "the clone input inspection makes no ordinary allocation request");
+    Check(versions[0]->RetainedPublicationSourceUpper() == 0,
+          "directly supplied predecessor is outside the ordinary publication tag profile");
+    const auto mergeOnly = BoundDefinitionPublication(InspectDefinitionPublication(owner.merge));
+    report["merge_only_upper"] = mergeOnly.requested_heap_upper;
+    report["source_preflight_zero_requests"] = true;
+    report["layout"] = {{"catalog_bytes", sizeof(BlockDefinitionCatalog)},
+                         {"coallocation_bytes", mergeOnly.shared_blocks_bytes}};
+    // Storage and the first predecessor are entry owners outside the new-request epoch.
+    // Keep all three successful clone owners in one observed epoch.
+    const std::array<int, 3> emissions{{6, 9, 3}};
+    size_t firstAttempts = 0;
+    for (size_t step = 0; step < emissions.size(); ++step)
+    {
+      const auto &old = *versions[step];
+      const auto oldTag = old.RetainedPublicationSourceUpper();
+      const auto reference = IndependentCloneInput(old);
+      const auto upper = BoundDefinitionPublication(reference);
+      const auto source = InspectDefinitionClonePublication(old);
+      Check(source.rows == 2 && source.reserve_rows == 3 && source.supported && !source.overflow &&
+                source.rows == reference.rows && source.reserve_rows == reference.reserve_rows &&
+                source.copied_heap_upper == reference.copied_heap_upper && upper.supported &&
+                !upper.overflow && upper.requested_heap_upper > mergeOnly.requested_heap_upper,
+            "exact predecessor backing covers both maps and unrelated deep data");
+      const auto entryLive = step ? observation::Snapshot().live : 0;
+      BlockEmissionPublication publication;
+      if (step == 0)
+      {
+        observation::Scope measured;
+        publication = owner.merge.UpdateCommittedRuntimeEmission(*owner.storage, owner.id, emissions[step]);
+      }
+      else
+      {
+        CloneMeasuredWindow measured;
+        publication = owner.merge.UpdateCommittedRuntimeEmission(*owner.storage, owner.id, emissions[step]);
+      }
+      const auto counts = observation::Snapshot();
+      if (step == 0) firstAttempts = counts.attempts;
+      versions[step + 1] = publication.CurrentCatalog;
+      const auto &current = versions[step + 1];
+      Check(publication.Status == BlockEmissionPublicationStatus::Published && current &&
+                publication.PreviousCatalog == versions[step] && current != versions[step] &&
+                current == owner.storage->GetCatalogSnapshot() && SameGeometryCatalog(versions[step], current) &&
+                old.ById.at(owner.id).Lighting.Emission == (step ? emissions[step - 1] : 14) &&
+                current->ById.at(owner.id).Lighting.Emission == emissions[step] &&
+                old.RetainedPublicationSourceUpper() == oldTag &&
+                current->ById.bucket_count() == old.ById.bucket_count() &&
+                current->NameToId.bucket_count() == old.NameToId.bucket_count() &&
+                current->NameToId == old.NameToId && current->ById.count(orphanId) == 0 &&
+                current->ById.at(extraId).DisplayName == old.ById.at(extraId).DisplayName &&
+                current->ById.at(extraId).Types == old.ById.at(extraId).Types &&
+                current->ById.at(extraId).DigGroups == old.ById.at(extraId).DigGroups &&
+                current->ById.at(extraId).DigGroups.bucket_count() == old.ById.at(extraId).DigGroups.bucket_count() &&
+                counts.attempts && !counts.refusals && counts.live > entryLive &&
+                counts.peak >= entryLive && counts.peak - entryLive <= upper.requested_heap_upper,
+            "committed clone keeps exact lineage, deep payload and bounded requests");
+      report["steps"].push_back({{"old_tag", oldTag}, {"candidate_tag", current->RetainedPublicationSourceUpper()},
+        {"rows", source.rows}, {"reserve_rows", source.reserve_rows}, {"copied_heap_upper", source.copied_heap_upper},
+        {"supported", source.supported}, {"overflow", source.overflow}, {"declared_upper", upper.requested_heap_upper},
+        {"by_id_buckets", old.ById.bucket_count()}, {"name_buckets", old.NameToId.bucket_count()},
+        {"dig_buckets", old.ById.at(extraId).DigGroups.bucket_count()}, {"entry_measured_live", entryLive},
+        {"allocation", CloneCounts(counts)}, {"emission", emissions[step]}, {"normal_payload_verified", true}});
+      Check(current->RetainedPublicationSourceUpper() == upper.requested_heap_upper,
+            "committed clone is missing the declared exact-predecessor source upper");
+    }
+    Check(versions[1]->RetainedPublicationSourceUpper() > versions[2]->RetainedPublicationSourceUpper() &&
+              versions[2]->RetainedPublicationSourceUpper() == versions[3]->RetainedPublicationSourceUpper(),
+          "copy source capacity can shrink, then equal inputs keep a stable bound across later clones");
+    BlockEmissionPublication noOp, stale;
+    { CloneMeasuredWindow zero;
+      noOp = owner.merge.UpdateCommittedRuntimeEmission(*owner.storage, owner.id, emissions.back());
+      stale = owner.storage->TryReplaceEmission(versions[0], owner.id, 1); }
+    Check(noOp.Status == BlockEmissionPublicationStatus::Unchanged &&
+              noOp.PreviousCatalog == versions.back() && noOp.CurrentCatalog == versions.back() &&
+              stale.Status == BlockEmissionPublicationStatus::Conflict && !stale.PreviousCatalog &&
+              !stale.CurrentCatalog && !observation::Snapshot().attempts,
+          "no-op preserves the exact current owner and stale predecessor conflicts");
+    owner.CheckDescriptor();
+    // Keep the exact original for the refusal sweep, release all new epoch owners.
+    auto old = versions[0];
+    owner.storage.reset();
+    // The no-op receipt also owns the current candidate.
+    versions = {};
+    Check(noOp.CurrentCatalog && observation::Snapshot().live > 0,
+          "no-op receipt keeps the last clone owner until its own release");
+
+    noOp = {};
+    Check(!observation::Snapshot().live && !observation::Snapshot().blocks,
+          "the three observed candidates retire in the same allocation epoch");
+    report["retired_chain"] = CloneCounts(observation::Snapshot());
+
+    const auto firstSource = BoundDefinitionPublication(IndependentCloneInput(*old));
+    report["refusals"] = CloneJson::array();
+    for (size_t prefix = 0; prefix < firstAttempts; ++prefix)
+    {
+      UBlockDefinitionStorage trial(originalStorage);
+      bool refused = false;
+      BlockEmissionPublication failed;
+      {
+        observation::Scope measured(prefix);
+        try { failed = trial.TryReplaceEmission(old, owner.id, 6); }
+        catch (const std::bad_alloc &) { refused = true; }
+      }
+      const auto counts = observation::Snapshot();
+      Check(refused && counts.refusals && counts.attempts == prefix + 1 &&
+                !counts.live && !counts.blocks && counts.peak <= firstSource.requested_heap_upper &&
+                trial.GetCatalogSnapshot() == old && old->RetainedPublicationSourceUpper() == 0 &&
+                old->ById.at(owner.id).Lighting.Emission == 14 &&
+                !failed.PreviousCatalog && !failed.CurrentCatalog,
+            "each actual prefix preserves the exact predecessor and retires the failed candidate");
+      report["refusals"].push_back({{"prefix", prefix}, {"allocation", CloneCounts(counts)}});
+    }
+    {
+      UBlockDefinitionStorage trial(originalStorage);
+      const auto retry = trial.TryReplaceEmission(old, owner.id, 6);
+      Check(retry.Status == BlockEmissionPublicationStatus::Published && retry.PreviousCatalog == old &&
+                retry.CurrentCatalog == trial.GetCatalogSnapshot() &&
+                retry.CurrentCatalog->RetainedPublicationSourceUpper() == firstSource.requested_heap_upper,
+            "the same predecessor succeeds after the refusal sweep");
+    }
+
+    // Legal load-factor changes can make a nested table rehash on copy.
+    auto unsupportedRows = old->ById;
+    auto &groups = unsupportedRows.at(extraId).DigGroups;
+    groups.max_load_factor(groups.load_factor()*0.5f);
+    UBlockDefinitionStorage unsupported;
+    unsupported.ReplaceAll(std::move(unsupportedRows), old->NameToId);
+    const auto unqualified = unsupported.GetCatalogSnapshot();
+    const auto &sourceGroups = unqualified->ById.at(extraId).DigGroups;
+    const auto rejectedSource = InspectDefinitionClonePublication(*unqualified);
+    const auto fallback = unsupported.TryReplaceEmission(unqualified, owner.id, 6);
+    Check(!rejectedSource.supported && sourceGroups.load_factor() > sourceGroups.max_load_factor() &&
+              fallback.Status == BlockEmissionPublicationStatus::Published &&
+              fallback.PreviousCatalog == unqualified &&
+              fallback.CurrentCatalog == unsupported.GetCatalogSnapshot() &&
+              fallback.CurrentCatalog->RetainedPublicationSourceUpper() == 0 &&
+              fallback.CurrentCatalog->ById.at(extraId).DigGroups.bucket_count() > sourceGroups.bucket_count(),
+          "a real bucket-growth copy publishes normally without a source tag");
+    report["unsupported_nested_rehash"] = {{"old_buckets", sourceGroups.bucket_count()},
+        {"new_buckets", fallback.CurrentCatalog->ById.at(extraId).DigGroups.bucket_count()},
+        {"source_load", sourceGroups.load_factor()}, {"source_max_load", sourceGroups.max_load_factor()},
+        {"published_tag", fallback.CurrentCatalog->RetainedPublicationSourceUpper()}};
+    report["first_clone_refusal_prefix_count"] = firstAttempts;
+    report["status"] = "PASS_SCOPED_EXACT_PREDECESSOR_SOURCE";
+  }
+  catch (const std::exception &error)
+  {
+    UBlockDefinitionStorage::ReleaseThreadReads();
+    report["failure"] = error.what();
+  }
+  const bool written = CloneWriteExclusive(reportPath, report);
+  std::cout << report.at("status").get<std::string>() << " " << reportPath << std::endl;
+  return written && report.at("status") == "PASS_SCOPED_EXACT_PREDECESSOR_SOURCE" ? 0 : 1;
 }
 
 } // namespace cutum::block_emission_publication_fixture

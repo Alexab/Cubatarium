@@ -1,6 +1,8 @@
 #pragma once
 #include "WorldGen/Core/MergeSourceEnvelope.h"
 #include "Blocks/BlockDefinitionStorage.h"
+#include "Core/Memory/StlSourceStorage.h"
+#include <cmath>
 
 namespace cutum
 {
@@ -10,8 +12,21 @@ struct DefinitionPublicationInput
   bool supported{},overflow{};
   size_t reserve_rows{};
 };
+namespace detail
+{
+// Pinned MSVC hash copy preserves the source factor and bucket count, then
+// reinserts the rows. If the final binary32 load fits, every insertion fits.
+template<class Table>
+bool DefinitionHashCopySupported(const Table &table) noexcept
+{
+  const auto limit = table.max_load_factor();
+  return std::isfinite(limit) && limit > 0.0f && table.load_factor() <= limit;
+}
+}
+
 struct DefinitionPublicationInspector:detail::CatalogStorageInspector
 {
+  DefinitionPublicationInspector() { Input.supported = true; }
   DefinitionPublicationInput Input;
   template<class T>void Text(const T&){}
   template<class T>void Vector(const T&){}
@@ -19,17 +34,22 @@ struct DefinitionPublicationInspector:detail::CatalogStorageInspector
   void Descriptor(const MergedCubeDesc&){}
   template<class T>void Placeholder(const T&){}
   void Definition(const BlockDefinition &value){
+    Input.supported=Input.supported && detail::DefinitionHashCopySupported(value.DigGroups);
     detail::CandidateAdd(Input.rows,1,Input.overflow);detail::CatalogStorageInspector::Definition(value);
   }
   template<class T>void Map(const T &value){
     if constexpr(std::is_same_v<T,std::unordered_map<std::string,BlockId>>){
+      Input.supported=Input.supported && detail::DefinitionHashCopySupported(value);
       Input.reserve_rows=value.size();
       detail::CatalogStorageInspector::Map(value);for(const auto &row:value)detail::CatalogStorageInspector::Text(row.first);
+    } else if constexpr(std::is_same_v<T,decltype(BlockDefinitionCatalog::ById)>) {
+      Input.supported=Input.supported && detail::DefinitionHashCopySupported(value);
+      detail::CatalogStorageInspector::Map(value);
     }
   }
   DefinitionPublicationInput Finish() const {
     auto input=Input;
-    input.supported=Result.unordered_model_supported;
+    input.supported=input.supported && Result.unordered_model_supported;
     input.copied_heap_upper=detail::MergeCensusUpper(Result,input.overflow);
     return input;
   }
@@ -41,6 +61,22 @@ inline DefinitionPublicationInput InspectDefinitionPublication(const UBlockMerge
   std::shared_lock lock(merge.CatalogMutex);
   return merge.InspectDefinitionPublicationLocked();
 }
+// Unlike ordinary merge replacement, the clone also copies the existing
+// ById hash table and therefore includes its source backing.
+inline DefinitionPublicationInput InspectDefinitionClonePublication(
+    const BlockDefinitionCatalog &expected)
+{
+  if constexpr (!StlSourceStorage::SupportedProfile())
+    return {};
+
+  DefinitionPublicationInspector source;
+  source.Map(expected.ById);
+  source.Map(expected.NameToId);
+  for (const auto &entry : expected.ById)
+    source.Definition(entry.second);
+  return source.Finish();
+}
+
 inline CatalogCandidateEnvelope BoundDefinitionPublication(const DefinitionPublicationInput &input)
 {
   CatalogCandidateEnvelope out;out.supported=input.supported;out.overflow=input.overflow;

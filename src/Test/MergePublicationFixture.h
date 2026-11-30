@@ -5,7 +5,9 @@
 #include "ResourcePacks/BlockMergeRegistry.h"
 #include "WorldGen/Core/MergePublicationEnvelope.h"
 #include <nlohmann/json.hpp>
+#include <cmath>
 #include <fstream>
+#include <limits>
 #include <optional>
 
 namespace merge_publication_fixture
@@ -329,6 +331,44 @@ inline int Accepted(const char *path)
       {"actual_orphan_publication",orphanOutput},{"upper",reserveBound.requested_heap_upper},
       {"without_reserve_upper",noReserveBound.requested_heap_upper}};
   if(!reservePass)++failures;
+
+  // The public runtime overlay can carry a legal hash policy outside the source profile.
+  UBlockMergeRegistry infiniteSource;
+  auto infiniteCache=std::make_shared<UPlaceholderTextureCache>(
+      root/"infinite-hash-cache",16,glm::vec3(0.2f),8);
+  infiniteSource.Rebuild({},infiniteCache,16);
+  BlockDefinition infiniteDefinition;
+  infiniteDefinition.Name="publication_infinite_dig_load";
+  infiniteDefinition.DisplayName="Runtime block with an infinite dig-group load factor";
+  infiniteDefinition.DigGroups.emplace("publication_group",3);
+  infiniteDefinition.DigGroups.max_load_factor(std::numeric_limits<float>::infinity());
+  infiniteSource.RegisterRuntimeBlock(infiniteDefinition,{});
+  const auto infiniteFlush=infiniteSource.FlushRuntimeOverlay();
+  const auto infiniteId=infiniteSource.LookupBlockName(infiniteDefinition.Name);
+  const auto infiniteInput=InspectDefinitionPublication(infiniteSource);
+  const auto infiniteBound=BoundDefinitionPublication(infiniteInput);
+  UBlockDefinitionStorage infiniteOutput;
+  infiniteSource.PopulateBlockDefinitionStorage(infiniteOutput);
+  const auto publishedInfinite=infiniteOutput.GetCatalogSnapshot();
+  const auto infiniteRow=publishedInfinite->ById.find(infiniteId);
+  const bool infinitePolicyPreserved=infiniteRow!=publishedInfinite->ById.end() &&
+      std::isinf(infiniteRow->second.DigGroups.max_load_factor()) &&
+      infiniteRow->second.DigGroups.max_load_factor()>0.0f;
+  const bool infinitePayloadPreserved=infiniteRow!=publishedInfinite->ById.end() &&
+      infiniteRow->second.Name==infiniteDefinition.Name &&
+      infiniteRow->second.DisplayName==infiniteDefinition.DisplayName &&
+      infiniteRow->second.DigGroups==infiniteDefinition.DigGroups;
+  const auto infiniteTag=publishedInfinite->RetainedPublicationSourceUpper();
+  const bool infinitePass=infiniteId!=BLOCK_AIR && infiniteFlush.PatchedDescriptors.size()==1 &&
+      infiniteFlush.PatchedDescriptors.front().Id==infiniteId &&
+      infinitePolicyPreserved && infinitePayloadPreserved && infiniteInput.reserve_rows==1 &&
+      !infiniteInput.supported && !infiniteInput.overflow && !infiniteBound.supported && infiniteTag==0;
+  report["definition_infinite_hash_profile"]={{"pass",infinitePass},
+      {"source_supported",infiniteInput.supported},{"source_overflow",infiniteInput.overflow},
+      {"source_rows",infiniteInput.rows},{"reserve_rows",infiniteInput.reserve_rows},
+      {"hash_policy_preserved",infinitePolicyPreserved},{"payload_preserved",infinitePayloadPreserved},
+      {"published_tag",infiniteTag}};
+  if(!infinitePass)++failures;
   // A real OS directory error preserves the target too;localized source bound.
   const auto errorRoot=root/"bad_directory";fs::create_directories(errorRoot/"textures");{std::ofstream file(errorRoot/"textures/blocks");file<<"regular file";}
   ResourcePackManifest bad;bad.Id="bad";bad.Root=errorRoot;UBlockMergeRegistry errorMerge;errorMerge.Rebuild({bad},nullptr,16);

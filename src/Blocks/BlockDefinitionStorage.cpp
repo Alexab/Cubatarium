@@ -1,4 +1,5 @@
 #include "WorldGen/Core/CatalogJsonSource.h"
+#include "WorldGen/Core/MergePublicationEnvelope.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include <cstdlib>
 #include <atomic>
@@ -240,9 +241,13 @@ BlockEmissionPublication UBlockDefinitionStorage::TryReplaceEmission(
     return publication;
   }
 
+  // Qualify the new requests from the actual immutable copy operands.
+  const auto source = BoundDefinitionPublication(InspectDefinitionClonePublication(*expected));
   auto successor = std::make_shared<BlockDefinitionCatalog>(*expected);
   successor->ById.at(id).Lighting.Emission = emission;
   successor->GeometryLineage = expected->GeometryLineage;
+  if (source.supported && !source.overflow)
+    successor->PublicationSourceUpper = source.requested_heap_upper;
   std::shared_ptr<const BlockDefinitionCatalog> current(std::move(successor));
   auto observed = expected;
   if (!std::atomic_compare_exchange_strong_explicit(
