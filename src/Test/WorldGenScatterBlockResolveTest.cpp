@@ -469,6 +469,7 @@ static void TestResourceCatalogCensus()
 #include "Test/MergeSourceFixture.h"
 #include "Test/FingerprintSourceFixture.h"
 #include "Test/MergePublicationFixture.h"
+#include "Test/HeadlessDefinitionLoadSourceFixture.h"
 #include "Test/CatalogCompositionFixture.h"
 #include "Test/SettingsCompositionFixture.h"
 #include "Test/TextureConstructionFixture.h"
@@ -476,6 +477,8 @@ static void TestResourceCatalogCensus()
 
 int main(int argc,char **argv)
 {
+  if (argc == 3 && std::string(argv[1]) == "--block-definition-load-source")
+    return cutum::headless_definition_load_source_fixture::Run(argv[2]);
   if (argc == 3 && std::string(argv[1]) == "--block-definition-prepared-source")
     return cutum::block_emission_publication_fixture::RunPreparedSource(argv[2]);
   if (argc == 3 && std::string(argv[1]) == "--block-definition-initial-source")

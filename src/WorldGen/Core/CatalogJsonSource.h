@@ -111,7 +111,8 @@ inline void RetireCatalogJson(nlohmann::json &root,std::vector<nlohmann::json*> 
 struct CatalogJsonRecord
 {
   CatalogJsonSourceShape &Shape;
-  explicit CatalogJsonRecord(CatalogJsonSourceShape &shape):Shape(shape) {
+  CatalogJsonSourceShape *Completed;
+  explicit CatalogJsonRecord(CatalogJsonSourceShape &shape,CatalogJsonSourceShape *completed=nullptr):Shape(shape),Completed(completed) {
     std::lock_guard<std::mutex> lock(CatalogJsonSourceMutex);
     ++CatalogJsonSources.active;CatalogJsonSources.peak_active=std::max(CatalogJsonSources.peak_active,CatalogJsonSources.active);
     const auto index=static_cast<size_t>(shape.kind);
@@ -121,7 +122,11 @@ struct CatalogJsonRecord
     }
   }
   ~CatalogJsonRecord() {
-    Shape=BoundCatalogJsonSource(Shape);LastCatalogJsonSource=Shape;
+    Shape=BoundCatalogJsonSource(Shape);
+    // Same-call stack handoff. No owner, allocation or dependency on a later
+    // unrelated LastCatalogJsonSource update; the managed DOM ABI is unchanged.
+    if(Completed) *Completed=Shape;
+    LastCatalogJsonSource=Shape;
     std::lock_guard<std::mutex> lock(CatalogJsonSourceMutex);--CatalogJsonSources.active;
     auto &count=Shape.success?CatalogJsonSources.completed:CatalogJsonSources.failed;
     if(count<std::numeric_limits<size_t>::max()) ++count;
@@ -222,10 +227,11 @@ public:
   }
 };
 inline CatalogJsonDocument ParseCatalogSourceDocument(std::istream &in,CatalogJsonKind kind,
-                                                      bool rejectTrailing=true)
+                                                      bool rejectTrailing=true,
+                                                      CatalogJsonSourceShape *completed=nullptr)
 {
   CatalogJsonSourceShape shape;shape.kind=kind;
-  detail::CatalogJsonRecord record(shape);
+  detail::CatalogJsonRecord record(shape,completed);
   nlohmann::json root;
   nlohmann::detail::parser<nlohmann::json,detail::CatalogJsonInput> parser{detail::CatalogJsonInput(in,shape)};
 #if JSON_DIAGNOSTIC_POSITIONS
@@ -248,12 +254,13 @@ inline nlohmann::json ParseCatalogSourceJson(std::istream &in,CatalogJsonKind ki
 // construction,including exceptional exits. Match filebuf destruction's
 // non-throwing close policy; preserve the original parser exception/result.
 inline CatalogJsonDocument ParseAndCloseCatalogFileJson(std::ifstream &file,CatalogJsonKind kind,
-                                                        bool rejectTrailing=true)
+                                                        bool rejectTrailing=true,
+                                                        CatalogJsonSourceShape *completed=nullptr)
 {
   struct CloseFile {
     std::ifstream &File;
     ~CloseFile() noexcept {try {File.close();} catch(...) {}}
   } close{file};
-  return ParseCatalogSourceDocument(file,kind,rejectTrailing);
+  return ParseCatalogSourceDocument(file,kind,rejectTrailing,completed);
 }
 } // namespace cutum

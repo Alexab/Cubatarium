@@ -117,19 +117,34 @@ struct DefinitionDirectorySourceDomain
   size_t files{},file_source_sum{},max_path_units{},extra_filesystem_diagnostic_upper{};
   bool supported{true},overflow{};
 };
-inline CatalogCandidateEnvelope BoundDefinitionDirectorySource(const DefinitionDirectorySourceDomain &d)
+// The already accepted directory polynomial split at its typed-payload
+// boundary. The original whole-file composition supplies complete file bounds;
+// the headless retained owner supplies only same-file Block candidate bounds.
+inline constexpr size_t kDefinitionDirectorySourceFixed=65536;
+inline CatalogCandidateEnvelope BoundDefinitionDirectoryPayloadSource(
+    size_t files,size_t source_sum,bool supported=true,bool overflow=false)
 {
-  CatalogCandidateEnvelope out;out.supported=d.supported;out.overflow=d.overflow;
+  CatalogCandidateEnvelope out;out.supported=supported;out.overflow=overflow;
   const auto add=[&](size_t a,size_t b){detail::CandidateAdd(a,b,out.overflow);return a;};
   const auto mul=[&](size_t a,size_t b){if(b && a>SIZE_MAX/b){out.overflow=true;return SIZE_MAX;}return a*b;};
   size_t nodes=0;
 #if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
   nodes=sizeof(std::_List_node<decltype(BlockDefinitionCatalog::ById)::value_type,void*>)+
       sizeof(std::_List_node<decltype(BlockDefinitionCatalog::NameToId)::value_type,void*>);
+#else
+  out.supported=false;
 #endif
-  const auto fs=BoundCatalogFilesystemSource({d.max_path_units,0,0,false});out.supported=out.supported && fs.supported;out.overflow=out.overflow || fs.overflow;
-  out.requested_heap_upper=add(add(add(add(65536,mul(d.file_source_sum,8)),
-      mul(d.files,add(nodes,32*2*sizeof(void*)+256))),fs.combined_heap_upper),d.extra_filesystem_diagnostic_upper);
+  out.requested_heap_upper=add(add(kDefinitionDirectorySourceFixed,mul(source_sum,8)),
+      mul(files,add(nodes,32*2*sizeof(void*)+256)));
+  return out;
+}
+inline CatalogCandidateEnvelope BoundDefinitionDirectorySource(const DefinitionDirectorySourceDomain &d)
+{
+  auto out=BoundDefinitionDirectoryPayloadSource(d.files,d.file_source_sum,d.supported,d.overflow);
+  const auto fs=BoundCatalogFilesystemSource({d.max_path_units,0,0,false});
+  out.supported=out.supported && fs.supported;out.overflow=out.overflow || fs.overflow;
+  detail::CandidateAdd(out.requested_heap_upper,fs.combined_heap_upper,out.overflow);
+  detail::CandidateAdd(out.requested_heap_upper,d.extra_filesystem_diagnostic_upper,out.overflow);
   return out;
 }
 } // namespace cutum

@@ -1,5 +1,6 @@
 #include "WorldGen/Core/CatalogJsonSource.h"
 #include "WorldGen/Core/MergePublicationEnvelope.h"
+#include "WorldGen/Core/HeadlessDefinitionSourceEnvelope.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include <cstdlib>
 #include <atomic>
@@ -127,7 +128,12 @@ UBlockDefinitionStorage::GetByName(const std::string &Name) const
 
 void UBlockDefinitionStorage::Load(const std::string &modelsPath)
 {
+  // Initial source exists before this Load candidate's first allocation.
+  const auto initialSource = BoundInitialDefinitionCatalog();
+  HeadlessDefinitionSourceState source(initialSource);
   auto catalog = std::make_shared<BlockDefinitionCatalog>();
+  if (initialSource.supported && !initialSource.overflow)
+    catalog->PublicationSourceUpper = initialSource.requested_heap_upper;
   try
   {
     for (const auto &entry : fs::directory_iterator(modelsPath))
@@ -142,9 +148,10 @@ void UBlockDefinitionStorage::Load(const std::string &modelsPath)
         continue;
       }
       CatalogJsonDocument d;
+      CatalogJsonSourceShape fileSource;
       try
       {
-        d = ParseAndCloseCatalogFileJson(file,CatalogJsonKind::Definitions);
+        d = ParseAndCloseCatalogFileJson(file,CatalogJsonKind::Definitions,true,&fileSource);
       }
       catch (const json::exception &e)
       {
@@ -152,6 +159,11 @@ void UBlockDefinitionStorage::Load(const std::string &modelsPath)
                   << ": " << e.what() << std::endl;
         continue;
       }
+      // Same-file, read-only source handoff BEFORE def's empty DigGroups,
+      // decoded strings, Types growth, or either fresh catalog map insertion.
+      const auto declaration = source.Admit(fileSource);
+      catalog->PublicationSourceUpper = declaration.supported && !declaration.overflow
+          ? declaration.requested_heap_upper : 0;
       BlockDefinition def;
       def.Name = d.value("name", "");
       def.Id = static_cast<BlockId>(d.value("id", 0));
