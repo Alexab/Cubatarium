@@ -52,14 +52,68 @@ class NaturalWornSourceTest(unittest.TestCase):
         self.assertEqual(oracle.linear_texel(atlas, (.5, .5)), expected)
         self.assertEqual(oracle.linear_texel(atlas, (-1, .5)), [0., 0., 0.])
 
-    def test_level_zero_refuses_minification(self):
+    def test_implicit_quad_distinguishes_magnification_and_minification(self):
         vertices = ((0., 0.), (8., 0.), (0., 8.))
         coords = ((0., 0.), (1., 0.), (0., 1.))
         triangle = tuple((*p, 0., 1., uv) for p, uv in zip(vertices, coords, strict=True))
         row = oracle.Fragment(.5, .25, 0, 0, triangle, (.5, .25, .25))
-        self.assertTrue(oracle.level_zero_magnifies((2, 2), row, (2, 2)))
-        self.assertFalse(oracle.level_zero_magnifies((2, 2), row, (512, 512)))
-        self.assertFalse(oracle.level_zero_magnifies((4, 4), row, (2, 2)))
+        self.assertEqual(oracle.implicit_lod((2, 2), row, (2, 2), 1), (0, 0, 0))
+        self.assertEqual(oracle.implicit_lod((2, 2), row, (512, 512), 9), (6, 6, 6.5))
+        self.assertIsNone(oracle.implicit_lod((4, 4), row, (2, 2), 1))
+
+    def test_srgb_mip_generation_and_trilinear_in_linear_light(self):
+        coarse = (2, 2, bytes((0, 0, 0, 0, 255, 255, 255, 255) * 2))
+        chain = oracle.srgba8_mip_chain(coarse)
+        self.assertEqual(chain[1], (1, 1, bytes((188, 188, 188, 128))))
+        expected = oracle.srgb_decode(188 / 255) * .5
+        self.assertEqual(oracle.trilinear_texel(chain, (.25, .25), .5), [expected] * 3)
+
+    def test_atlas_readback_rejects_wrong_owner_and_marks_changed_mip_footprint(self):
+        clear = {"codes": [], "truncated": False}
+        state = {"active_texture": 33984, "texture_2d": 3, "pixel_pack_buffer": 2, "pack_alignment": 4,
+                 "pack_row_length": 0, "pack_skip_rows": 0, "pack_skip_pixels": 0, "pack_swap_bytes": 0,
+                 "pack_image_height": 0, "pack_skip_images": 0, "pack_lsb_first": 0}
+        identity = {key: n + 1 for n, key in enumerate(oracle.IDS)}
+        chain = [(size, size, bytes((192, 128, 64, 255)) * (size * size))
+                 for size in (512 >> i for i in range(10))]
+        offset = 0
+        levels = []
+        for i, (width, height, data) in enumerate(chain):
+            levels.append({"level": i, "width": width, "height": height, "bytes": len(data),
+                           "internal_format": 0x8C43, "offset": offset, "errors": clear})
+            offset += len(data)
+        record = {**identity, "schema": "natural-worn-atlas-readback.v1", "file": oracle.MIP_FILE,
+                  "format": "concatenated-rgba8-texrow-zero-first", "accepted": True, "texture": 8,
+                  "state_restored": True, "before": state, "after": state.copy(), "bytes": offset,
+                  "levels_read": 10, "levels": levels,
+                  "lod": {"min": -1000, "max": 1000, "bias": 0, "base_level": 0, "max_level": 1000,
+                          "anisotropy": 1, "srgb_decode": 0x8A49},
+                  "errors": {key: clear for key in ("prior", "snapshot", "setup", "profile", "restore", "post_snapshot")}}
+        audit = {**identity, "worn": {"primitives": [{"texture": 7}], "atlas_readback": record,
+                                      "texture_profile": {"max_level": 1000}}}
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            with self.assertRaisesRegex(ValueError, "different texture identity"):
+                oracle.verify_atlas_readback(audit, root, chain, [])
+            record["texture"] = 7
+            payload = bytearray().join(row[2] for row in chain)
+            output = root / oracle.MIP_FILE
+            output.write_bytes(payload)
+            vertex = (0., 0., 0., 1., (.5, .5))
+            row = oracle.Fragment(.5, .25, 0, 0, (vertex,) * 3, (.25, .25, .5))
+            selection = [((20, 20), row, (1., 1., 1.), [0, 0, 0, 255])]
+            positive = oracle.verify_atlas_readback(audit, root, chain, selection)
+            self.assertTrue(positive["selected_rgb_footprints_exact"])
+            self.assertTrue(positive["all_levels_exact"])
+            touched = next(oracle.linear_taps(chain[1][:2], (.5, .5)))[0]
+            payload[levels[1]["offset"] + touched] ^= 1
+            output.write_bytes(payload)
+            result = oracle.verify_atlas_readback(audit, root, chain, selection)
+            self.assertEqual(result["scope_status"], "OPEN_DRIVER_MIP_VARIATION")
+            self.assertEqual(result["levels"][1]["different_bytes"], 1)
+            record["after"]["pixel_pack_buffer"] = 9
+            with self.assertRaisesRegex(ValueError, "state did not restore exactly"):
+                oracle.verify_atlas_readback(audit, root, chain, selection)
 
     def test_wrong_slot_rejected_before_field_or_pixels(self):
         audit = {"worn_range": [21, 22], "actor_range": [0, 22],

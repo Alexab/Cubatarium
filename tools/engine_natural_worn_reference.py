@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from engine_legacy_fp_reference import decode_png_rgba, int_in, require, sha256
+from engine_fp_tool_depth_readback_state import verify_errors
 from engine_legacy_held_carrier_occlusion import (
     DEPTH_FILE as HELD_DEPTH_FILE,
     Hit, body_source_triangles, check_world_depth, nearest, three_spread, verify_depth_profile,
@@ -25,6 +26,7 @@ from engine_modern_fp_tool_reference import (
 ITEM = "leather_head"
 EXTENT = (1600, 900)
 DEPTH_FILE = "natural-worn-body.depth-f32"
+MIP_FILE = "natural-worn-atlas-mips.rgba8"
 SCHEMA = "s5.04.natural-worn-body-native-fixture.v1"
 REQUEST = {k: v for k, v in HELD_REQUEST.items() if k != "require_legacy_held_carrier"}
 REQUEST.update(ids=[ITEM], require_natural_worn=True)
@@ -214,34 +216,81 @@ def raster_worn(geometry, model, mvp, extent, queue_index):
     return found
 
 
-def level_zero_magnifies(pixel, row, texture_extent):
+def implicit_lod(pixel, row, texture_extent, last_level):
     x, y = pixel
     triangle = row.triangle
+    x, y = x & ~1, y & ~1
     weights = tuple(weights_at(triangle, a, b) for a, b in ((x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)))
     if min(map(min, weights)) < 0:
-        return False
+        return None
     uv = tuple(varying(triangle, w, 4) for w in weights)
-    gradients = [math.hypot(*((uv[b][i] - uv[a][i]) * texture_extent[i] for i in range(2)))
+    gradients = [tuple((uv[b][i] - uv[a][i]) * texture_extent[i] for i in range(2))
                  for a, b in ((0, 1), (2, 3), (0, 2), (1, 3))]
-    return max(gradients) < .5
+    # Desktop texture minification section 8.14 permits an approximation of
+    # rho. Keep its admissible component bounds as well as the ideal pair.
+    dx = gradients[pixel[1] & 1]
+    dy = gradients[2 + (pixel[0] & 1)]
+    ideal = max(math.hypot(*dx), math.hypot(*dy))
+    lower = max(abs(v) for v in (*dx, *dy))
+    upper = math.sqrt(2) * max(sum(map(abs, dx)), sum(map(abs, dy)))
+    return tuple(clamp(math.log2(rho), 0, last_level) if rho > 0 else 0
+                 for rho in (ideal, lower, upper))
 
 
-def linear_texel(atlas, uv):
-    width, height, pixels = atlas
+def srgba8_mip_chain(atlas):
+    """The source-only repeated 2x2 linear-light box model for the fixed POT atlas."""
+    levels = [atlas]
+    decode = tuple(srgb_decode(i / 255.) for i in range(256))
+    while levels[-1][:2] != (1, 1):
+        width, height, pixels = levels[-1]
+        require(width == height and width % 2 == 0, "unsupported authored mip extent")
+        half = width // 2
+        data = bytearray(half * half * 4)
+        for y in range(half):
+            for x in range(half):
+                top = 4 * (2 * y * width + 2 * x)
+                indices = (top, top + 4, top + width * 4, top + width * 4 + 4)
+                offset = 4 * (y * half + x)
+                for c in range(3):
+                    linear = sum(decode[pixels[i + c]] for i in indices) * .25
+                    data[offset + c] = math.floor(clamp(srgb_encode(linear)) * 255 + .5)
+                data[offset + 3] = (sum(pixels[i + 3] for i in indices) + 2) // 4
+        levels.append((half, half, bytes(data)))
+    return levels
+
+
+def linear_taps(extent, uv):
+    width, height = extent
     x, y = (u * size - .5 for u, size in zip(uv, (width, height), strict=True))
     lo_x, lo_y = math.floor(x), math.floor(y)
     u, v = x - lo_x, y - lo_y
-    result = [0., 0., 0.]
     for dx, dy, weight in ((0, 0, (1 - u) * (1 - v)), (1, 0, u * (1 - v)),
                            (0, 1, (1 - u) * v), (1, 1, u * v)):
         index = 4 * (clamp(lo_y + dy, 0, height - 1) * width + clamp(lo_x + dx, 0, width - 1))
+        if weight > 0:
+            yield index, weight
+
+
+def linear_texel(atlas, uv):
+    result = [0., 0., 0.]
+    pixels = atlas[2]
+    for index, weight in linear_taps(atlas[:2], uv):
         for i in range(3):
             result[i] += weight * srgb_decode(pixels[index + i] / 255.)
     return result
 
 
-def source_rgba(row, atlas, material, camera, gain):
-    rgb = linear_texel(atlas, varying(row.triangle, row.weights, 4))
+def trilinear_texel(chain, uv, lod):
+    first, last = math.floor(lod), math.ceil(lod)
+    lower = linear_texel(chain[first], uv)
+    if first == last:
+        return lower
+    upper = linear_texel(chain[last], uv)
+    return [a + (b - a) * (lod - first) for a, b in zip(lower, upper, strict=True)]
+
+
+def source_rgba(row, chain, lod, material, camera, gain):
+    rgb = trilinear_texel(chain, varying(row.triangle, row.weights, 4), lod)
     pos = varying(row.triangle, row.weights, 5)
     normal = unit(varying(row.triangle, row.weights, 6))
     light = unit((-.4, .8, .6))
@@ -260,7 +309,7 @@ def source_rgba(row, atlas, material, camera, gain):
     return [*output, 255]
 
 
-def source_selection(audit, geometry, model, mvp, atlas):
+def source_selection(audit, geometry, model, mvp, chain, camera, gain):
     # Validate the native armor instance before adapting to the earlier rigid
     # actor helper's item-instance field. No captured pixel selects a probe.
     body = audit["body"]
@@ -271,26 +320,107 @@ def source_selection(audit, geometry, model, mvp, atlas):
              "held_range": audit["worn_range"]}
     body_geometry = body_source_triangles(actor, actor, *EXTENT)
     nearest_worn = raster_worn(geometry, model, mvp, EXTENT, audit["worn_range"][0])
-    visible, blocked = {}, {}
-    supported = 0
+    visible, blocked, expected = {}, {}, {}
+    source_visible = inside_quads = 0
     for pixel, item in nearest_worn.items():
         if item.margin < PROBE_MARGIN:
             continue
         foreground = nearest(body_geometry, pixel)
         if item.depth + DEPTH_TOLERANCE < (foreground.depth if foreground else 1):
-            supported += 1
-            if level_zero_magnifies(pixel, item, atlas[:2]):
-                visible[pixel] = item
+            source_visible += 1
+            footprint = implicit_lod(pixel, item, chain[0][:2], len(chain) - 1)
+            if footprint is None:
+                continue
+            inside_quads += 1
+            ideal, lower, upper = footprint
+            material = geometry[item.primitive][-1]
+            rgb = source_rgba(item, chain, ideal, material, camera, gain)
+            # Trilinear channel extrema lie at the LOD interval endpoints or
+            # an integer level. Admissibility uses only the authored texture.
+            boundaries = (lower, upper, *range(math.ceil(lower), math.floor(upper) + 1))
+            endpoint_colors = [source_rgba(item, chain, lod, material, camera, gain) for lod in boundaries]
+            if any(abs(a - b) > RGB_TOLERANCE for row in endpoint_colors for a, b in zip(rgb, row, strict=True)):
+                continue
+            visible[pixel] = item
+            expected[pixel] = footprint, rgb
         elif foreground and foreground.margin >= PROBE_MARGIN and foreground.depth + DEPTH_TOLERANCE < item.depth:
             blocked[pixel] = (foreground, item)
-    counts = {"visible_geometry": supported, "level_zero_magnification": len(visible), "body_foreground": len(blocked)}
+    counts = {"visible_geometry": source_visible, "interior_quad": inside_quads, "lod_stable": len(visible),
+              "lod_stable_minified": sum(lod[0] > 0 for lod, _ in expected.values()), "body_foreground": len(blocked)}
     try:
         selected = three_spread(visible)
     except ValueError as error:
         raise ValueError(f"worn source cannot qualify three visible texture probes: {counts}") from error
     require(blocked, f"worn source lacks a distinct earlier actor foreground control: {counts}")
     pixel = max(blocked, key=lambda p: min(x.margin for x in blocked[p]))
-    return [(p, visible[p]) for p in selected], (pixel, *blocked[pixel]), counts
+    return [(p, visible[p], *expected[p]) for p in selected], (pixel, *blocked[pixel]), counts
+
+
+def verify_atlas_readback(audit, folder, chain, selected):
+    worn = audit["worn"]
+    record = worn["atlas_readback"]
+    require_frame_id(audit, record, IDS, "same-frame actual worn atlas")
+    bound = worn["primitives"][0]["texture"]
+    require(int_in(record["texture"], bound, bound),
+            "actual worn atlas readback has a different texture identity")
+    require(record["schema"] == "natural-worn-atlas-readback.v1" and record["accepted"] is True
+            and record["state_restored"] is True and record["file"] == MIP_FILE
+            and record["format"] == "concatenated-rgba8-texrow-zero-first"
+            and int_in(record["levels_read"], 10, 10) and int_in(record["bytes"], 1398100, 1398100),
+            "incomplete actual worn atlas capture")
+    expected_state = {"active_texture", "texture_2d", "pixel_pack_buffer", "pack_alignment",
+                      "pack_row_length", "pack_skip_rows", "pack_skip_pixels", "pack_swap_bytes",
+                      "pack_image_height", "pack_skip_images", "pack_lsb_first"}
+    before, after = record["before"], record["after"]
+    require(set(before) == expected_state == set(after) and before == after
+            and all(type(v) is int and v >= 0 for v in (*before.values(), *after.values()))
+            and before["pack_alignment"] in (1, 2, 4, 8)
+            and all(before[k] in (0, 1) for k in ("pack_swap_bytes", "pack_lsb_first")),
+            "actual texture, PBO or PACK state did not restore exactly")
+    groups = record["errors"]
+    require(set(groups) == {"prior", "snapshot", "setup", "profile", "restore", "post_snapshot"},
+            "incomplete atlas GL error groups")
+    for label, errors in groups.items():
+        verify_errors(errors, [], f"atlas {label}")
+    lod = record["lod"]
+    require(lod == {"min": -1000, "max": 1000, "bias": 0, "base_level": 0,
+                    "max_level": worn["texture_profile"]["max_level"], "anisotropy": 1, "srgb_decode": 0x8A49}
+            and int_in(lod["max_level"], 9, 2**31 - 1), "unsupported actual worn texture LOD parameters")
+    payload = (folder / MIP_FILE).read_bytes()
+    require(len(payload) == record["bytes"], "truncated actual worn atlas payload")
+    offset, comparison, measured = 0, [], []
+    for level, (metadata, (width, height, predicted)) in enumerate(zip(record["levels"], chain, strict=True)):
+        size = len(predicted)
+        require(all(int_in(metadata[k], v, v) for k, v in
+                    {"level": level, "width": width, "height": height, "bytes": size,
+                     "offset": offset, "internal_format": 0x8C43}.items()),
+                "actual worn atlas mip level, format or contiguous offset differs")
+        verify_errors(metadata["errors"], [], f"atlas level {level}")
+        actual = payload[offset:offset + size]
+        differences = [abs(a - b) for a, b in zip(predicted, actual, strict=True)]
+        comparison.append({"level": level, "size": [width, height], "source_box_sha256": sha256(predicted),
+                           "observed_sha256": sha256(actual), "different_bytes": sum(d != 0 for d in differences),
+                           "max_byte_delta": max(differences)})
+        measured.append(actual)
+        offset += size
+    require(offset == len(payload) and measured[0] == chain[0][2],
+            "worn atlas level zero differs from pinned texture")
+    footprints = []
+    for pixel, row, (_, lower, upper), _ in selected:
+        uv = varying(row.triangle, row.weights, 4)
+        needed = [(level, index) for level in range(math.floor(lower), math.ceil(upper) + 1)
+                  for index in sorted({index for index, _ in linear_taps(chain[level][:2], uv)})]
+        changed = [{"level": level, "byte_offset": index, "source_rgb": list(chain[level][2][index:index + 3]),
+                    "observed_rgb": list(measured[level][index:index + 3])}
+                   for level, index in needed if chain[level][2][index:index + 3] != measured[level][index:index + 3]]
+        footprints.append({"pixel_gl": pixel, "texels": len(needed), "different_texels": changed})
+    same_footprints = bool(footprints) and not any(row["different_texels"] for row in footprints)
+    return {"encoded_rgba_sha256": sha256(payload), "filter_model": "repeated 2x2 linear-light box",
+            "all_levels_exact": not any(row["different_bytes"] for row in comparison),
+            "selected_rgb_footprints_exact": same_footprints,
+            "scope_status": ("PASS_SELECTED_SOURCE_FOOTPRINTS" if same_footprints else
+                             "OPEN_DRIVER_MIP_VARIATION" if footprints else "UNTESTED_NO_QUALIFIED_SOURCE_PROBES"),
+            "levels": comparison, "selected_footprints": footprints}
 
 
 def verify_capture(report_path, fixture_path):
@@ -309,10 +439,14 @@ def verify_capture(report_path, fixture_path):
             and int_in(audit["sample_requests"], 1, 1),
             "actual carrier lacks its pure head armor and one natural sample")
     model, mvp, camera, gain, field = qualified_worn(frame, audit, fixture, geometry, section, wear, node)
-    selected, (control, front, hidden), counts = source_selection(audit, geometry, model, mvp, atlas)
-    expected = [source_rgba(row, atlas, geometry[row.primitive][-1], camera, gain) for _, row in selected]
-
+    chain = srgba8_mip_chain(atlas)
     folder = report_path.parent
+    try:
+        selected, (control, front, hidden), counts = source_selection(audit, geometry, model, mvp, chain, camera, gain)
+    except ValueError as error:
+        return {"schema": "natural-worn-reference.v1", "passed": False, "failure": str(error),
+                "field": field, "gain": gain, "atlas": verify_atlas_readback(audit, folder, chain, [])}
+    mip_proof = verify_atlas_readback(audit, folder, chain, selected)
     depth = audit["depth"]
     require_frame_id(audit, depth, IDS, "actual pre-GUI world depth")
     require(depth["file"] == DEPTH_FILE, "wrong pre-GUI depth artifact")
@@ -328,18 +462,23 @@ def verify_capture(report_path, fixture_path):
     width, height, pixels = decode_png_rgba(png)
     require((width, height) == EXTENT, "wrong same-frame worn extent")
     probes = []
-    for (pixel, row), rgb in zip(selected, expected, strict=True):
+    for pixel, row, (ideal, lower, upper), rgb in selected:
         diagnostic = check_world_depth(payload, width, pixel, row)
         x, y = pixel
         offset = 4 * ((height - 1 - y) * width + x)
         observed = list(pixels[offset:offset + 4])
-        require(observed[3] == 255 and all(abs(a - b) <= RGB_TOLERANCE for a, b in zip(rgb[:3], observed[:3], strict=True)),
-                f"worn source RGB differs at {pixel}: expected {rgb}, observed {observed}")
-        probes.append({**diagnostic, "primitive": row.primitive, "expected_rgba": rgb, "observed_rgba": observed})
-    return {"schema": "natural-worn-reference.v1", "passed": True, "field": field, "gain": gain,
+        rgb_pass = observed[3] == 255 and all(abs(a - b) <= RGB_TOLERANCE
+                                             for a, b in zip(rgb[:3], observed[:3], strict=True))
+        probes.append({**diagnostic, "primitive": row.primitive, "expected_rgba": rgb, "observed_rgba": observed,
+                       "rgb_pass": rgb_pass, "source_lod": ideal, "source_lod_interval": [lower, upper]})
+    rgb_pass = all(probe["rgb_pass"] for probe in probes)
+    passed = rgb_pass and mip_proof["selected_rgb_footprints_exact"]
+    return {"schema": "natural-worn-reference.v1", "passed": passed, "field": field, "gain": gain,
+            "failure": None if passed else ("worn source RGB differs" if not rgb_pass else "selected driver mip footprint differs from the independent source model"),
+            "atlas": mip_proof,
             "identity": {k: frame[k] for k in IDS}, "accepted_source_candidates": counts, "probes": probes,
             "foreground_control": control_row, "depth_sha256": sha256(payload), "png_sha256": sha256(png),
-            "scope": "one actual leather_head modern authored-wear instance, with independently qualified source RGB"}
+            "scope": "one actual leather_head modern authored-wear instance, with exact selected mip footprints and source RGB"}
 
 
 def main():

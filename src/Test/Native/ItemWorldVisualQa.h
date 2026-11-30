@@ -24,6 +24,7 @@
 #include "Render/GlIncludes.h"
 #include "Render/Mesh/ChunkMeshCache.h"
 #include "Test/Native/FpToolDepthReadback.h"
+#include "Test/Native/NaturalWornAtlasReadback.h"
 #include "ThirdParty/stb_image_write.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/World.h"
@@ -430,6 +431,19 @@ public:
                      {"stamped_sky_block", vec2(worn.StampedLight)}, {"stamped_fog", worn.StampedFog},
                      {"own_sample_position_present", worn.OwnSamplePositionPresent},
                      {"texture_profile", NaturalTextureJson(worn.Texture)}, {"primitives", std::move(material)}};
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+    const unsigned texture = worn.Issues.Draws.front().Texture;
+    Require(worn.Texture.Observed && texture != 0 && texture == worn.Issues.Draws.back().Texture,
+            "both held-out helmet primitives actually bind one genuine atlas");
+    auto atlas = ReadNaturalWornAtlas(texture, Path.parent_path());
+    atlas.update(identity);
+    if (atlas.at("accepted") != true)
+    {
+      (void)WriteExclusiveFpDepthJson(Path.parent_path() / "natural-worn-atlas-refusal.json", atlas);
+      Require(false, "actual worn atlas mip capture or texture/PACK state restoration failed");
+    }
+    joined["worn"]["atlas_readback"] = std::move(atlas);
+#endif
     auto uvs = Json::array();
     const auto &vertices = torso.Mesh->interleavedPosUv;
     for (size_t i = 0; i + 4 < vertices.size(); i += 5)
