@@ -1,6 +1,8 @@
 #pragma once
 
 #include "Test/GpuPackedAsyncRangeFixture.h"
+#include <filesystem>
+#include <fstream>
 
 namespace cutum::gpu_packed_host_phase_fixture
 {
@@ -41,6 +43,9 @@ inline const char *OwnerName(PaletteOwner owner)
 
 struct Driver
 {
+  explicit Driver(std::ostream &output) : Output(output) {}
+
+  std::ostream &Output;
   Check expect{};
   UGpuMeshPipeline *pipeline{};
   uint64_t job{};
@@ -275,7 +280,7 @@ struct Driver
     const bool measured = row.start.active || after.outcome == Outcome::RingFull;
     const auto &key = is_kick ? after : before;
     const auto boolean = [](bool value) { return value ? "true" : "false"; };
-    auto &out = std::cout;
+    auto &out = Output;
     out << "{\"schema\":\"packed-host-phase.v1\",\"sequence\":" << ++sequence
         << ",\"pipeline\":" << before.pipeline.identity << ",\"context\":" << before.pipeline.context
         << ",\"readback_storage\":" << before.pipeline.storage
@@ -380,12 +385,24 @@ struct Driver
 
 template <class CacheAccess>
 void Run(Check expect, UBlockRegistry &registry, const UBlockDefinitionStorage *definitions,
-         RenderSettings settings, bool histogram)
+         RenderSettings settings, bool histogram, std::filesystem::path output_path = {})
 {
-  Driver driver;
+  if (output_path.empty())
+    output_path = histogram ? "packed-host-phase-histogram.jsonl" : "packed-host-phase-ordinary.jsonl";
+  const auto parent = output_path.parent_path();
+  std::error_code directory_error;
+  if (!parent.empty())
+    std::filesystem::create_directories(parent, directory_error);
+  expect(!directory_error, "packed host phase output directory is available");
+
+  std::ofstream output(output_path, std::ios::binary | std::ios::trunc);
+  expect(output.is_open(), "packed host phase fixture opens a dedicated JSONL receipt");
+  Driver driver(output);
   const gpu_packed_async_range_fixture::PhaseControl control{
       &driver, &Driver::Begin, &Driver::SeedExisting, &Driver::CheckNinth, &Driver::End, true};
   gpu_packed_async_range_fixture::Run<CacheAccess>(expect, registry, definitions, settings,
                                                  histogram, &control);
+  output.flush();
+  expect(output.good(), "all packed host phase records were written to the dedicated JSONL receipt");
 }
 } // namespace cutum::gpu_packed_host_phase_fixture
