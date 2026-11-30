@@ -8,6 +8,7 @@
 #include "Test/GpuPackedKickStorageFixture.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
+#include "World/Lighting/LightCalculationSettlement.h"
 
 namespace cutum
 {
@@ -370,9 +371,7 @@ void RunCacheControls(Check expect, UBlockRegistry &registry,
         [&](uint64_t epoch, const auto &geometry, const auto &light) {
           return resources.Prepare(epoch, geometry, light);
         });
-    const auto admit_packed = [&] {
-      cache.MarkDirtyPriority(coord);
-      const auto revision = cache.GetChunkMeshRevision(coord);
+    const auto settle_light = [&](uint64_t revision) {
       const auto epoch = store.WorldEpoch();
       RelightJobSpec spec;
       spec.min_world_y = world.GetVerticalProfile().MinY;
@@ -389,6 +388,11 @@ void RunCacheControls(Check expect, UBlockRegistry &registry,
       demand.NoteDemand(coord, revision, chunk->GetLightFieldRevision(), 0, 1, epoch, chunk->GetIncarnation());
       demand.NoteLightCalculationSettled(coord, epoch, chunk->GetIncarnation(),
                                          chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
+    };
+    const auto admit_packed = [&] {
+      cache.MarkDirtyPriority(coord);
+      const auto revision = cache.GetChunkMeshRevision(coord);
+      settle_light(revision);
       auto snapshot = CacheAccess::CaptureForSchedule(cache, world, coord, revision);
       expect(snapshot && CacheAccess::AdmitCpuThenAdvanceReceiptFrame(cache, std::move(*snapshot), registry) &&
                  cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)),
@@ -486,6 +490,42 @@ void RunCacheControls(Check expect, UBlockRegistry &registry,
     expect(completed.completed_results == 1 && completed.completed_gpu_snapshots == 0,
            "the terminal packed retry routes through the ordinary CPU worker");
     cache.RebuildDirtyChunksWithStats(world, registry, 8, 0, false, 0);
+    if (cache.IsGeometryAwaitingLight(coord))
+    {
+      const auto *chunk = world.GetChunkManager().GetChunk(coord);
+      const auto geometry = world.CaptureGeometryRenderInputs(coord, catalog);
+      const auto light = world.CaptureRenderLightSnapshot(coord);
+      const auto *record = demand.Find(coord);
+      const bool settled = LightSettlementMatchesCurrentCalculation(
+          record, chunk, store.WorldEpoch(), world, catalog);
+      const auto *held_vertices = CacheAccess::AwaitingLightVertices(cache, coord);
+      expect(cache.GetGeometryAwaitingLightCount() == 1 && held_vertices &&
+                 credits.ResultPendingBytes() > result_base && credits.GpuPendingBytes() == gpu_base &&
+                 cache.GetPublishCount(coord) == publish && allocator.GetSlot(coord) == prior &&
+                 cache.GetDrawnCenterContentRev(coord) == prior_content,
+             "the new CPU result retains its ownership and the old draw until a current field is admitted");
+      std::cout << "mutable_read_cache_light_wait case=" << int(mode)
+                << " recorded_output=" << world.HasRecordedLightSamplingOutput(coord)
+                << " physical_complete=" << world.HasCompleteLightSamplingCalculation(coord, catalog)
+                << " render_snapshot=" << bool(light)
+                << " field_geometry_current=" << (light && light->MatchesGeometry(geometry))
+                << " own_settlement=" << LightSettlementMatchesCurrentChunk(record, chunk, store.WorldEpoch())
+                << " full_settlement=" << settled
+                << " world_block_revision=" << chunk->GetBlockIdRevision()
+                << " settled_block_revision=" << (record ? record->settled_block_id_rev : 0) << '\n';
+      settle_light(failed_revision);
+      const auto completed_light = world.CaptureRenderLightSnapshot(coord);
+      expect(world.HasRecordedLightSamplingOutput(coord) && completed_light &&
+                 completed_light->MatchesGeometry(geometry) &&
+                 LightSettlementMatchesCurrentCalculation(demand.Find(coord), chunk, store.WorldEpoch(), world, catalog),
+             "the relight completion carries the current two-domain padded field and exact settlement");
+      expect(cache.NotifyGeometryLightReady(coord) &&
+                 CacheAccess::AwaitingLightVertices(cache, coord) == held_vertices,
+             "the normal field completion hint identifies the same retained CPU geometry");
+      expect(cache.DrainPendingGpuMeshes(world, registry, 1, 0.0) == 1 &&
+                 cache.GetGeometryAwaitingLightCount() == 0,
+             "the public drain pairs the retained CPU result with the current field exactly once");
+    }
     const auto *batches = cache.DebugGetChunkBatches(coord);
     const auto *chunk = world.GetChunkManager().GetChunk(coord);
     const auto *batch = batches && !batches->empty() ? &batches->front() : nullptr;
