@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "35/42 complete. S4.02 remains current. Preserve the supported known-entry mutable M_BlockMerge Rebuild current retained declaration, typed primary/worldgen setters and same-lock actual-owner handoff. Continue the existing unfed runtime register/synthetic/overlay flush/unregister source feeds before mutation, keeping unknown input0 and operation/aggregate Append peaks separate from retained payload. Bind all nine declared source families to actual runtime owners; default/coallocation counts, shared placeholders, immutable old/current catalogs and wrappers remain separate. C05/C06/E12, numerical admission usefulness and W81 remain open. Parallel S6.02 retains the prior source-medium and map-publication failures; no mutable medium draft is accepted by this checkpoint. Preserve shared5 ms/local8 ms, .01px/1e-6 depth/2RGB gates, observer-OFF/final ordered transparency, S6.03 live controls, S6.04 D03-D07, S6.05-S6.07 and the full original S0-S6 native/backend/performance/memory/wet/transparency/ecology/2k matrix.",
+  "next_action": "35/42 complete. S4.02 remains current. Continue the existing unfed runtime register, synthetic, overlay flush and unregister source feeds before mutation, followed by whole-operation and aggregate Append and all-nine actual-owner bindings. C05/C06/E12, numerical admission usefulness and W81 remain open. S6.02 retains the R3 CPU proofs and one current v2 transport observation with matching resident source stamps, seven visits and a matching independent source checksum. Preserve the historical v1 whole map failure and the current strict world-varying projection failure. Continue the existing source projection gate, independent final ordered transparency and observer-OFF proof. Retain the fixed scene, 5 ms shared and 8 ms local allowances, 0.01 px, 1e-6 depth and 2 RGB gates. S6.03 live controls, S6.04 D03-D07, S6.05-S6.07 and the original full native, backend, performance, memory, wet, transparency, ecology and 2k matrices remain open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -2443,5 +2443,25 @@
     "total_work_packages": 42,
     "new_packages_closed": 0,
     "full_S0_S6_complete": false
+  },
+  "medium_v2_cpu_native_progress_2026_12_01": {
+    "status": "MEDIUM_TRANSPORT_OBSERVED_STRICT_OPTICAL_FAIL",
+    "evidence": {
+      "path": "docs/streaming/S6_02_MEDIUM_V2_CPU_NATIVE_PROGRESS_2026_12_01.json",
+      "size_bytes": 29526,
+      "sha256": "e34da36832496cac237ec8579d061a39ac4e4f05345055568c26a7795982ba19"
+    },
+    "source_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+    "source_sha256": "68494ff2f53842bc1f2c54800628430dec6474c07668f631fa320276824b0fe7",
+    "exe_sha256": "e942cc37b8cfae6b9bb02650f293dd12b2c8537fa54d2ae901536db417c50906",
+    "current_cpu": "EXPECTED_FAULT_AND_FIVE_RELEASE_PASS",
+    "native_v2": "OBSERVATION_ONLY_COMPLETE",
+    "strict_projection": "FAIL",
+    "final_transparency_and_observer_off": "UNTESTED",
+    "S6_02": "OPEN",
+    "completed_work_packages": 35,
+    "total_work_packages": 42,
+    "new_packages_closed": 0,
+    "full_goal_complete": false
   }
 }

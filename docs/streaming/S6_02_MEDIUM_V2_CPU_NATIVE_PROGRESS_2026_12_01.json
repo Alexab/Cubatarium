@@ -1,0 +1,593 @@
+{
+  "schema": "s6.02.medium-v2-current-scoped-progress.v1",
+  "status": "MEDIUM_TRANSPORT_OBSERVED_STRICT_OPTICAL_FAIL",
+  "root_accepted": true,
+  "package": "S6.02",
+  "package_status": "OPEN",
+  "completed": 35,
+  "total": 42,
+  "new_packages_closed": 0,
+  "full_goal_complete": false,
+  "actual": {
+    "canonical_release": {
+      "head": "0a32550e62bbbd5046b00141073918ee66461fa7",
+      "source_sha256": "68494ff2f53842bc1f2c54800628430dec6474c07668f631fa320276824b0fe7",
+      "exe_sha256": "e942cc37b8cfae6b9bb02650f293dd12b2c8537fa54d2ae901536db417c50906",
+      "provenance": {
+        "path": "build/desktop-msvc/s6-wet-medium-v2-r1/release-provenance-r1.json",
+        "size_bytes": 325416,
+        "sha256": "d847741b9a8cac076a50f6c9bf7b312337fb3559c6891583e3729a8815ceaabf"
+      },
+      "executable": {
+        "path": "build/desktop-msvc/s6-wet-medium-v2-r1/verified-Cubatarium-r1.exe",
+        "size_bytes": 21001728,
+        "sha256": "e942cc37b8cfae6b9bb02650f293dd12b2c8537fa54d2ae901536db417c50906"
+      },
+      "build_log": {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/desktop-release-build-r1.log",
+        "size_bytes": 15977,
+        "sha256": "f7b7cb8bcb7c3b6e222cef3be4ee020f21178c1a88c1ff76f1ac306ce5fb75e3"
+      }
+    },
+    "cpu_release": {
+      "verification": {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/independent-cpu-verification-r1.json",
+        "size_bytes": 41600,
+        "sha256": "45bfcb80d09e5872c7be713cd9f74a4f44634aa9dccd059cd669381010df5044"
+      },
+      "first_compile_failure": {
+        "outcome_sha256": "466d72bf27da8c6e483974195264394130b06a4402005fc0f3b860adf267c54c",
+        "build_log_sha256": "497577bda94edba992853baa2cdcf6ed67d927617c80a792825b8cc350db6d26"
+      },
+      "negative": {
+        "target": "decor_mesh_integration_test",
+        "exe_sha256": "86eb227d18819c595c83a9c6035bac7bf5aa83b883639e9ebf8d43ee0191f34d",
+        "app_exit": 1,
+        "first_failure": "decor_mesh_integration_test: exact packed-fluid mutation demotes only its affected pages",
+        "positive_marker_absent": true
+      },
+      "positive_and_regressions": {
+        "focused": {
+          "target": "decor_mesh_integration_test",
+          "exe_sha256": "451976125ffc3bae701a69fa075e93c74f138a1456150a3142ea4658446939ae",
+          "app_exit": 0,
+          "pages": 100,
+          "hot_publications": 42,
+          "actual_release_sizeof": {
+            "volume_inline": 8384,
+            "page_metadata": 64,
+            "change_grid": 104,
+            "clock": 24
+          },
+          "actual_default_clock_requests": 88,
+          "historical_default_clock_requests": 72,
+          "source_derived_clock_growth": 16,
+          "compiled_checks": [
+            "resident authority and committed AIR",
+            "interior and upper world limit",
+            "actual shared and local allowance refusal",
+            "exact physical mutation only",
+            "hot coalesced readiness",
+            "uncertain promotion demotes",
+            "independent live owner refused",
+            "real clear and attach retirement",
+            "expired weak shell disqualifies default scratch"
+          ]
+        },
+        "decor": {
+          "target": "decor_mesh_integration_test",
+          "exe_sha256": "451976125ffc3bae701a69fa075e93c74f138a1456150a3142ea4658446939ae",
+          "role": "decor",
+          "exit_code": 0
+        },
+        "slice": {
+          "target": "fluid_surface_slice_test",
+          "exe_sha256": "87b4d35d1c7fb85fd461014b951b02910a8b52fd9c8ffe09b08aaf9c783f5b13",
+          "role": "slice",
+          "exit_code": 0
+        },
+        "pipeline_retained": {
+          "target": "pipeline_retained_storage_test",
+          "exe_sha256": "ee41f8a11e4883a73b54451ebc132766780f8faada6c6bc0d8b23a24c87df53e",
+          "role": "pipeline_retained",
+          "exit_code": 0
+        },
+        "world_owned": {
+          "target": "world_owned_storage_test",
+          "exe_sha256": "87dbc14012fd2a58d6538c706bf920272066f98c63867e91f6c2bb3f19919d4a",
+          "role": "world_owned",
+          "exit_code": 0
+        }
+      }
+    },
+    "native_v2": {
+      "independent": {
+        "path": "build/desktop-msvc/s6-wet-medium-v2-r1/native-v2-independent-r1.json",
+        "size_bytes": 3347,
+        "sha256": "0df467284b7e9c393f82e57cb75c3c96bb8d896ec37974912f9e46bbe0c3df50"
+      },
+      "selected_source_join": {
+        "path": "build/desktop-msvc/s6-wet-medium-v2-r1/independent-selected-source-join-r2.json",
+        "size_bytes": 4280,
+        "sha256": "8e0c5675aae5108f47c74e22c818c45ebb816565c102d6453177a6827da92ae2"
+      },
+      "terminal": {
+        "path": "build/desktop-msvc/s6-wet-medium-v2-r1/native-execution-r1.json",
+        "size_bytes": 3958,
+        "sha256": "7915a7fdbdcbc64aca790f1473b8066f3db1d2dff65f37c8bccaf72d325aca37"
+      },
+      "app_exit": 0,
+      "driver_exit": 1,
+      "frames": 170,
+      "normal_shutdown": "PASS",
+      "restoration": "RESTORED",
+      "transport": {
+        "consumed_segment": {
+          "availability": 2,
+          "cell_code_fnv32": 324530552,
+          "dry": 2.7687430381774902,
+          "full": 4.429853439331055,
+          "kind": 1,
+          "starts_wet": false,
+          "tag": 1,
+          "visits": 7,
+          "wet": 1.6611106395721436
+        },
+        "entered_water_branch": true,
+        "identity": {
+          "frame_epoch": 1,
+          "pid": 22788,
+          "probe_id": 2,
+          "world": "EngineSmoke_S6WestWetMediumV2R3QA",
+          "world_epoch": 4
+        },
+        "scope": "Actual binding and shader transport. Independent traversal, depth and RGB remain separate.",
+        "status": "MEDIUM_TRANSPORT_VERIFIED_OBSERVATION_ONLY",
+        "tag": 1
+      },
+      "published_current_before_after": [
+        {
+          "role": "here",
+          "coord": [
+            1,
+            -3,
+            3
+          ],
+          "content": 5556,
+          "incarnation": 7,
+          "kind": 2
+        },
+        {
+          "role": "above",
+          "coord": [
+            1,
+            -2,
+            3
+          ],
+          "content": 4416,
+          "incarnation": 9,
+          "kind": 2
+        }
+      ]
+    },
+    "strict_optics": {
+      "diagnosis": {
+        "path": "build/desktop-msvc/s6-wet-medium-v2-r1/native-v2-strict-optical-diagnosis-r1.json",
+        "size_bytes": 20500,
+        "sha256": "3474449b6b6de847c3ef4e334c574c3fba9e794a263443ea741471d94ef20187"
+      },
+      "status": "STRICT_SELECTED_OPTICAL_FAIL_S6_02_OPEN",
+      "screen": "FAIL",
+      "depth": "PASS",
+      "opaque_rgb": "PASS",
+      "transparent_final_rgb": "UNTESTED",
+      "observer_off": "UNTESTED",
+      "gates": {
+        "RGB8": 2,
+        "depth": 1e-06,
+        "path_distance_tolerance": null,
+        "projection_px": 0.01
+      },
+      "projection_residual": [
+        -0.010184251460032101,
+        -0.003119488962511241,
+        -5.542287999649176e-07
+      ],
+      "source_codes": {
+        "visits": 7,
+        "observed_and_source_fnv32": 324530552,
+        "qualification": "CHECKSUM_AGREEMENT_NOT_DIRECT_GPU_SEQUENCE_READBACK"
+      },
+      "historical_v1": {
+        "bytes": 10899,
+        "path": "C:/Projects/Cubatarium/build/desktop-msvc/s6-wet-reference-current-checkpoint/wire-core-polygon-profile-r1/execution-r1/native-polygon-witness-independent-r3.json",
+        "sha256": "7d8dd3b3e64e07a97ac3a62b335281b893449dddf4f64da09584f78045abf450"
+      }
+    },
+    "source_checkpoint": [
+      {
+        "path": "shaders/fshader_greedy.glsl",
+        "sha256": "8593dfe2e7c13b4562733519b754cf1082d378e6ce7300e12671d195134c43de",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "3c0fbb08ba724ee22a431d9b0094169fe2f5393eb3704de7a88f62313d5ce452",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/App/Platform/WindowManager.cpp",
+        "sha256": "449594ba98752e5bd890cda8a4441275caf08dcdecd1bcd0e5a2b23d24facc6d",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "b499a4e6c7841b1a3734e05f28e83e8b45515a7826b2dde3e9e94025068c8009",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Render/Engine/FluidMediumVolume.h",
+        "sha256": "6bf95d5de66fe7c67e8d947fbe13104f3d9e6730d0401b490585d983916cf07c",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "b7af880fd696ce8cefbefe1d528102e6739d9684a7935d46fe4c0f78fb5e75f9",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Render/Engine/FluidSurfaceMap.cpp",
+        "sha256": "08bf3bad4f6c053d429a72fc3fbcf9ff5d3dea7366993dbbc691201e4363acbe",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "4ef6d2c31268d611d17c08bf0253fe7abbfcc05dbc358fc3dc777d19abd4ea0e",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Render/Engine/FluidSurfaceMap.h",
+        "sha256": "e17809e52c9a128d2c9e24268c183c562692a8ab051549216fd52a16f4cef575",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "74f4299f027b47a7f4f59d4a437dc4ba284520e59ad2596c70cba6e44faab728",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Render/Engine/GeometryEngine.cpp",
+        "sha256": "39f09d203f294ac795219e9728b1e9cabf0fb7cd851821fc5d9c75b65ecaa2b3",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "9c298ecba8177cc78ad7df3b1892c622a5b318279246055ef8e2aeeb5775b380",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Render/Engine/GeometryEngine.h",
+        "sha256": "1c3d9ac32e04e208dfd150b3bc617190efcb27a41058511968b53beec147c915",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "aa249b4f3e1cfde802a8b7f7d131fd37987b2066964523c1dd41e58dd02ed001",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Render/Engine/ShaderManager.cpp",
+        "sha256": "f9ed9b13a21ad62d8ea76180a8ab19eab536f6ccf22edcb2726ca26723eb5d53",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "2185b20e7e6084cf7aeaf0d4f95fc1db4f249b195b9177e94e951c424c0717ad",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Render/Engine/UnderwaterFogPass.cpp",
+        "sha256": "00be9d0fc83688ad7793c30b4ea2e0090935fae29069b0863023f8c2ec21c687",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "aaa0e033f525fa780f17ced0acf2cce8bf2099932704c0f5185037f1f6c3567f",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Render/Engine/UnderwaterFogPass.h",
+        "sha256": "f3d0d7e64093af122cb8e7d1453f0b41a0ac1d60eb2ee7c4fc3ef06fbecb3cf3",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "d5b118d8d7d84b58b53b01d3c36ef6a53f9ac8fa6b5e8a4cac05b8b11c430c4c",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Render/Engine/WestWetPacketObservation.h",
+        "sha256": "187ff3ba7d86f0dbb93ab94e5a7b904e475d2562ac631ec19258fb540430b315",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "c305e4670ae4ff1a1f8e37f0bf9a463c617b9540f5aa73b018ad563371bb4ecf",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Render/Mesh/ChunkMeshCache.cpp",
+        "sha256": "cc3ba4b84158f88881b54c52624bb8b8a615333de36d533eca97c9f10281582f",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "1cd7f57899e40f269994efd8e4e4fa66f83a9bd5b31d6b972af9def441af8464",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Render/Mesh/ChunkMeshCache.h",
+        "sha256": "0255c89312a5a9639c7ac0cc91b3791b58110596700f8de7504a5a590b669b88",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "985a9b98c1693e0041b08e0d1e9f68e42420c4a33aebdbc05b8900a5d1159624",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Render/Mesh/FluidSurfaceColumnSlice.cpp",
+        "sha256": "5a09b54cd4ebefed6a89851d63792d0994581a87b00eb49767a742983f22579e",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "2c19a59d1b765b114f05f155f1053ea3332299adb2418410f796795a4234b797",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Render/Pipeline/RenderTextureUnits.h",
+        "sha256": "d6bac0d01e128afdfad505f8b849bd3db40e56ba1d512cf61ef891217306e484",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "3ad4b83373e25d50312214b16f9bcfc197a9d0a9eb33563737aede07660e14db",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Test/DecorMeshIntegrationTest.cpp",
+        "sha256": "42b31ab5861072b7f65277a8b3a016dae5d6fa474685a054c1ab710db254fbc7",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "8d646b64af179814cda1886ef6a89295c22fdd2b66201800d621f897b0d67eea",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/World/Chunks/Chunk.cpp",
+        "sha256": "f51971cda87a06f47fa62676213aa022eea5f95cc396ea8cfaf3d2950ac95ad3",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "f0f908cbd97f32570ffc2fd8495c5054a8db7be22c9b091b8606615938a38865",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/World/Chunks/Chunk.h",
+        "sha256": "ee7443c185f273f2ad8188ab418c386ef886136196f8afbe0e8f3405d922bbcf",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "ea282b55f431115c99d6c9278036b223270907a99f5a265aab2bdb841f084cc5",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/World/Chunks/ChunkManager.cpp",
+        "sha256": "ad0316b0c8580460b1cd44caad2c64baa8c223258d3be5df2097a6609a029a31",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "154ad2d51d547f5176d3c0ffa8b096ce3562912d808873199ef128f59089746a",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/World/Chunks/ChunkManager.h",
+        "sha256": "5449205ff19e12ee26a8f5da8423c0158e0c27a29c293befa17f0f200f4a4d47",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "4c4f207dbc7b2d62a0dde3059508405e41100c0038c19e29c2f3fb655214cfed",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/World/Chunks/FluidMediumChangeGrid.h",
+        "sha256": "f3773bca3d86dd6732df8631d0f686fe3ee96fabb4dc31353230daa543bc0fb7",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "3f1d9a4b627e3839e940858f5117821130d5be26ece5586b7be1907058df7a17",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/World/Core/BlockWorld.cpp",
+        "sha256": "cac24b0ef6d5df4340399a913f3e0cb44c05100c62609285cb4eb8d97035647b",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "6eb08889bd9d8fa81cd10f5f4099df21cf8a7a1dc4718d4dc83e73fd52f936c0",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/World/Core/World.h",
+        "sha256": "a512db25f15f4f487bbe16356041fa6e264ad42f87cfc1f910097dde415813ab",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "142a9e11b0bd374f8fbd28325daa6570a7f4913512bd9f4a53fcaebd63ccabf8",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/World/Core/WorldViewBinding.cpp",
+        "sha256": "8b46c850c5343e1088ce5551e0bd8b88e5a8f6241dec72e3b6b289f8358a86f7",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "b13c1c70c3822e69099315a838d758d7773f0372cbcb6a0749ea8acff932989c",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/World/Fluids/FluidSurfaceColumnSlice.h",
+        "sha256": "883bd7328df0b0226fe5ef9b3adc14cea98e6ab47a2b724d64bb462c81afae32",
+        "git_commit": "0a32550e62bbbd5046b00141073918ee66461fa7",
+        "git_blob_sha256": "4524aa074671dfa6cc325acee8bb1cd7ca5e09041234ebe206b3e1c78189915e",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      }
+    ],
+    "archived_source": [
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/shaders/fshader_greedy.glsl",
+        "size_bytes": 42723,
+        "sha256": "8593dfe2e7c13b4562733519b754cf1082d378e6ce7300e12671d195134c43de"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/App/Platform/WindowManager.cpp",
+        "size_bytes": 100506,
+        "sha256": "449594ba98752e5bd890cda8a4441275caf08dcdecd1bcd0e5a2b23d24facc6d"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/Render/Engine/FluidMediumVolume.h",
+        "size_bytes": 18972,
+        "sha256": "6bf95d5de66fe7c67e8d947fbe13104f3d9e6730d0401b490585d983916cf07c"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/Render/Engine/FluidSurfaceMap.cpp",
+        "size_bytes": 42474,
+        "sha256": "08bf3bad4f6c053d429a72fc3fbcf9ff5d3dea7366993dbbc691201e4363acbe"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/Render/Engine/FluidSurfaceMap.h",
+        "size_bytes": 5351,
+        "sha256": "e17809e52c9a128d2c9e24268c183c562692a8ab051549216fd52a16f4cef575"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/Render/Engine/GeometryEngine.cpp",
+        "size_bytes": 443975,
+        "sha256": "39f09d203f294ac795219e9728b1e9cabf0fb7cd851821fc5d9c75b65ecaa2b3"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/Render/Engine/GeometryEngine.h",
+        "size_bytes": 19772,
+        "sha256": "1c3d9ac32e04e208dfd150b3bc617190efcb27a41058511968b53beec147c915"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/Render/Engine/ShaderManager.cpp",
+        "size_bytes": 16097,
+        "sha256": "f9ed9b13a21ad62d8ea76180a8ab19eab536f6ccf22edcb2726ca26723eb5d53"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/Render/Engine/UnderwaterFogPass.cpp",
+        "size_bytes": 19793,
+        "sha256": "00be9d0fc83688ad7793c30b4ea2e0090935fae29069b0863023f8c2ec21c687"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/Render/Engine/UnderwaterFogPass.h",
+        "size_bytes": 3954,
+        "sha256": "f3d0d7e64093af122cb8e7d1453f0b41a0ac1d60eb2ee7c4fc3ef06fbecb3cf3"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/Render/Engine/WestWetPacketObservation.h",
+        "size_bytes": 45755,
+        "sha256": "187ff3ba7d86f0dbb93ab94e5a7b904e475d2562ac631ec19258fb540430b315"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/Render/Mesh/ChunkMeshCache.cpp",
+        "size_bytes": 664162,
+        "sha256": "cc3ba4b84158f88881b54c52624bb8b8a615333de36d533eca97c9f10281582f"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/Render/Mesh/ChunkMeshCache.h",
+        "size_bytes": 102007,
+        "sha256": "0255c89312a5a9639c7ac0cc91b3791b58110596700f8de7504a5a590b669b88"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/Render/Mesh/FluidSurfaceColumnSlice.cpp",
+        "size_bytes": 23522,
+        "sha256": "5a09b54cd4ebefed6a89851d63792d0994581a87b00eb49767a742983f22579e"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/Render/Pipeline/RenderTextureUnits.h",
+        "size_bytes": 1820,
+        "sha256": "d6bac0d01e128afdfad505f8b849bd3db40e56ba1d512cf61ef891217306e484"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/Test/DecorMeshIntegrationTest.cpp",
+        "size_bytes": 815810,
+        "sha256": "42b31ab5861072b7f65277a8b3a016dae5d6fa474685a054c1ab710db254fbc7"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/World/Chunks/Chunk.cpp",
+        "size_bytes": 7910,
+        "sha256": "f51971cda87a06f47fa62676213aa022eea5f95cc396ea8cfaf3d2950ac95ad3"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/World/Chunks/Chunk.h",
+        "size_bytes": 8239,
+        "sha256": "ee7443c185f273f2ad8188ab418c386ef886136196f8afbe0e8f3405d922bbcf"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/World/Chunks/ChunkManager.cpp",
+        "size_bytes": 18024,
+        "sha256": "ad0316b0c8580460b1cd44caad2c64baa8c223258d3be5df2097a6609a029a31"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/World/Chunks/ChunkManager.h",
+        "size_bytes": 13177,
+        "sha256": "5449205ff19e12ee26a8f5da8423c0158e0c27a29c293befa17f0f200f4a4d47"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/World/Chunks/FluidMediumChangeGrid.h",
+        "size_bytes": 3315,
+        "sha256": "f3773bca3d86dd6732df8631d0f686fe3ee96fabb4dc31353230daa543bc0fb7"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/World/Core/BlockWorld.cpp",
+        "size_bytes": 35389,
+        "sha256": "cac24b0ef6d5df4340399a913f3e0cb44c05100c62609285cb4eb8d97035647b"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/World/Core/World.h",
+        "size_bytes": 101414,
+        "sha256": "a512db25f15f4f487bbe16356041fa6e264ad42f87cfc1f910097dde415813ab"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/World/Core/WorldViewBinding.cpp",
+        "size_bytes": 74860,
+        "sha256": "8b46c850c5343e1088ce5551e0bd8b88e5a8f6241dec72e3b6b289f8358a86f7"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-reference-current-checkpoint/early-cpu-fluid-execution-r1/true-medium-segment-source-next-r1/medium-multipage-execution-r2/positive-source/src/World/Fluids/FluidSurfaceColumnSlice.h",
+        "size_bytes": 4803,
+        "sha256": "883bd7328df0b0226fe5ef9b3adc14cea98e6ab47a2b724d64bb462c81afae32"
+      }
+    ]
+  },
+  "prior_checkpoint": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/mutable-rebuild-checkpoint-r1/post-commit-verification-r1.json",
+    "size_bytes": 747,
+    "sha256": "a498d8c3a46c2f405332505d81e4ec113932d8686272355707291f89b461930e"
+  },
+  "next_action": "35/42 complete. S4.02 remains current. Continue the existing unfed runtime register, synthetic, overlay flush and unregister source feeds before mutation, followed by whole-operation and aggregate Append and all-nine actual-owner bindings. C05/C06/E12, numerical admission usefulness and W81 remain open. S6.02 retains the R3 CPU proofs and one current v2 transport observation with matching resident source stamps, seven visits and a matching independent source checksum. Preserve the historical v1 whole map failure and the current strict world-varying projection failure. Continue the existing source projection gate, independent final ordered transparency and observer-OFF proof. Retain the fixed scene, 5 ms shared and 8 ms local allowances, 0.01 px, 1e-6 depth and 2 RGB gates. S6.03 live controls, S6.04 D03-D07, S6.05-S6.07 and the original full native, backend, performance, memory, wet, transparency, ecology and 2k matrices remain open."
+}

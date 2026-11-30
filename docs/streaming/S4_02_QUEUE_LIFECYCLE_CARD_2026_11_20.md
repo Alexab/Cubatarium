@@ -2319,3 +2319,10 @@ One fresh native app at 6f52c4849 exited 0 after 184 frames in 16.8787 s with no
 S4_02_MUTABLE_REBUILD_RETAINED_SOURCE_2026_12_01.json records one coherent ordinary Rebuild current retained declaration, separate from the prospective operation envelope. The genuine original Rebuild/register bodies produce exactly9 source-only failures among19 checks; restored positive passes19/19 and six existing related routes. The first compile failure from the WinRPC small macro and the identifier-only correction remain preserved. The first independent adapter transport stop and corrected same-raw replay also remain preserved.
 
 Current metadata is40 B, registry632 B/coallocation648 B, mapped node584 B, and inspector profiles600/632/760 B. The source declaration precedes each component write locally; the final owner certificate commits only after success. Repeat/shrink, typed setters, unknown input0, one actual allocation refusal/retry, alias64 and child overflow are proved within this fixed profile. Default object/control, placeholders, immutable catalogs/wrappers and parser/stream/operation peaks remain separate. Unfed writers and whole C05/C06/E12 remain open. No package closes; progress remains35/42.
+
+
+## 2026-12-01 — current S6 medium v2 evidence
+
+S6_02_MEDIUM_V2_CPU_NATIVE_PROGRESS_2026_12_01.json records R3, its allocator-census addition, the first incomplete-header build failure, and the include-only corrected Release control and five passing CPU routes. Named default clock requests increased from 72 to 88 bytes in the fixed profile. The one addressed native run completed and restored its fixture. Its v2 packet joins the actual draw program, resident page stamps, two bound 3D textures and Complete segment with seven visited intervals and a checksum matching the independent source prediction. Direct GPU sequence readback remains open.
+
+Strict projection remains FAIL at X = −0.01018425146 px against 0.01 px. The isolated depth and opaque RGB rows pass. Independent ordered transparency and observer-OFF remain untested. The historical v1 map publication failure is preserved. No package closes. Progress remains 35/42.
