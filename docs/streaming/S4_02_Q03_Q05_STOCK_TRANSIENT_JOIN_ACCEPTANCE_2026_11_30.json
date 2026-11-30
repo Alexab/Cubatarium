@@ -1,0 +1,460 @@
+{
+  "schema": "s4.02.stock-transient-join.acceptance.v1",
+  "date": "2026-11-30",
+  "requirement": "LIMIT-C1.Q03_Q05",
+  "package_status": "OPEN",
+  "full_S0_S6_complete": false,
+  "preregistration": {
+    "path": "docs/streaming/S4_02_Q03_Q05_STOCK_TRANSIENT_JOIN_SLICE_2026_11_30.json",
+    "size_bytes": 3384,
+    "sha256": "97aaaeef6d20041d27de940321248d83586fcab80244f4701f83f464ad1b1c0a"
+  },
+  "prerequisite": {
+    "path": "docs/streaming/S4_02_Q03_Q05_PACKED_ACTIVE_COHORT_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 18118,
+    "sha256": "161e14102c0ee4930875d43296880750fd4dd3e497bec3f9bded8be88e04d00d"
+  },
+  "identity": {
+    "source_baseline": "e7381dab4",
+    "fixture_source": "4be1913df",
+    "strict_verifier_source": "054377240",
+    "release_registration": "53597ec7fe427164f0b2133e68bd4aaba1381305",
+    "platform": "Windows desktop x64 Release, MSVC STL145/202604 and iterator debug0",
+    "fixture_target": "decor_mesh_integration_test",
+    "fixture_cli": "--gpu-packed-stock-transient-driver <dedicated-jsonl>",
+    "boundary": "stock_after_batch_reserve_before_material_move",
+    "source_boundary": "AsyncMeshBuilder.cpp forced stock branch immediately after result.batches.reserve(byBlockId.size()) and before moving a material batch.",
+    "source_refs": [
+      {
+        "path": "src/Render/Mesh/AsyncMeshBuilder.cpp",
+        "size_bytes": 41646,
+        "sha256": "8c4419e96f8a5725a6d4d95aff7571194563d49a61f84a05efef33c8dcfd03d2"
+      },
+      {
+        "path": "src/Render/Mesh/GpuPackedHostPhase.h",
+        "size_bytes": 2990,
+        "sha256": "5d45944291815469f947139419ee444d0371ba9acbe1714c7d02d38d85ad271c"
+      },
+      {
+        "path": "src/Test/GpuPackedStockTransientFixture.h",
+        "size_bytes": 28678,
+        "sha256": "7add3bfabf3c90151e7526e96a1e033c29052b9ad69c145aa5ae3b59271c21dc"
+      },
+      {
+        "path": "src/Test/GpuPackedActiveWorkerFixture.h",
+        "size_bytes": 25660,
+        "sha256": "ef78f2fcce7369402698ac41a6062a3696dfe5cfbf581164ae132d1965911a0b"
+      },
+      {
+        "path": "tools/engine_stock_transient_join.py",
+        "size_bytes": 19204,
+        "sha256": "bb7fea8136daf1f238eb4ed68ab0761471e8f1e198d928c7da46340ff431e0ae"
+      },
+      {
+        "path": "tools/test_engine_stock_transient_join.py",
+        "size_bytes": 15953,
+        "sha256": "268d9a669456611a33bf6ef97bf01494e0f75255dcbe340c8ed1a8dd340dfcce"
+      }
+    ],
+    "immutable_prior_oracles": [
+      {
+        "path": "tools/engine_packed_host_phases.py",
+        "size_bytes": 29313,
+        "sha256": "64721ee41fe85b4077fdcfa642887e076cba17846871470189cf42f6ef8103b5",
+        "baseline_commit": "e7381dab4",
+        "content_unchanged": true
+      },
+      {
+        "path": "tools/engine_packed_active_worker.py",
+        "size_bytes": 20171,
+        "sha256": "de0d4fcd346d7a2480b4cb3a1fddf46e51463458b29fb6246fa6b843a5b41505",
+        "baseline_commit": "e7381dab4",
+        "content_unchanged": true
+      },
+      {
+        "path": "tools/engine_packed_active_cohort.py",
+        "size_bytes": 22334,
+        "sha256": "80d4f75010a7c42ca3c27d60f0779d1db2cabd7c3218db0445feab8397c5b1a4",
+        "baseline_commit": "e7381dab4",
+        "content_unchanged": true
+      }
+    ]
+  },
+  "verification": {
+    "release_build": "PASS per retained root log",
+    "release_ctests": "PASS_7_OF_7",
+    "actual_first_strict_replay": "PASS_SCOPED_NAMED_DENSE_STOCK_TRANSIENT_JOIN",
+    "focused_python_units_passed": 19,
+    "actual_data_negative_controls_passed": 43,
+    "original_bytes_unchanged": true,
+    "working_bytes_exactly_restored": true,
+    "full_checker_receipt_exactly_restored": true,
+    "source_edits_after_first_actual_replay": false,
+    "artifacts": [
+      {
+        "path": "build/desktop-msvc/s4-stock-transient-join/transient-r1.jsonl",
+        "size_bytes": 8170,
+        "sha256": "a75368928a4891a70b92038184301b98cff2df518e6e211532085c0c2f644829"
+      },
+      {
+        "path": "build/desktop-msvc/s4-stock-transient-join/decor-r1.exe",
+        "size_bytes": 9416704,
+        "sha256": "b3ea906e200fad36321ab89885624c03ef9c6bdfdebc0bd9c1a28975edf9c2a6"
+      },
+      {
+        "path": "build/desktop-msvc/s4-stock-transient-join/release-build-r1.log",
+        "size_bytes": 5989,
+        "sha256": "dc9e00cf84a704b3e09d452406bc92a4119d4ce8422e7532b565fb31a61eccf0"
+      },
+      {
+        "path": "build/desktop-msvc/s4-stock-transient-join/ctest-r1.log",
+        "size_bytes": 1299,
+        "sha256": "588d4e0b7dd908010db6ec57cb2ee0abe37a9e70b9814b58e9d1324508ccf407"
+      },
+      {
+        "path": "build/desktop-msvc/s4-stock-transient-join/LastTest-r1.log",
+        "size_bytes": 12685,
+        "sha256": "90fe4f133a5f2d655d4ffd3e4718717a2babedaf952037bd4d0ca2684a84b0a8"
+      },
+      {
+        "path": "build/desktop-msvc/s4-stock-transient-join/validator-unit-r1.log",
+        "size_bytes": 3332,
+        "sha256": "1d71617575f7ee0daf09f9600a5adca05cece71c1f966e286a15507055b8df31"
+      },
+      {
+        "path": "build/desktop-msvc/s4-stock-transient-join/validator-replay-r1.json",
+        "size_bytes": 3378,
+        "sha256": "5e830351263e27d6f59bb839ec1cfe580f512b64bb10cbd36c81c6f8ceacb8ec"
+      },
+      {
+        "path": "build/desktop-msvc/s4-stock-transient-join/validator-replay-r1.log",
+        "size_bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "build/desktop-msvc/s4-stock-transient-join/stock-transient-actual-controls-r1.py",
+        "size_bytes": 10217,
+        "sha256": "6406a1efa77a95de58fd34822156ae9a510f6da0499745164e61551c34362709"
+      },
+      {
+        "path": "build/desktop-msvc/s4-stock-transient-join/stock-transient-actual-controls.py",
+        "size_bytes": 10233,
+        "sha256": "187761f78c71df4ce9a04a270ff02beb2684fc17bbb83a34c1e26a5f8b8546a5"
+      },
+      {
+        "path": "build/desktop-msvc/s4-stock-transient-join/actual-data-controls-r1.log",
+        "size_bytes": 185,
+        "sha256": "38dc0aa91980c924e08bb21eb77b8f7feac2ad3d88a2d5f0bd618e463b6a5e57"
+      },
+      {
+        "path": "build/desktop-msvc/s4-stock-transient-join/actual-data-controls-r1/actual-data-controls.json",
+        "size_bytes": 21890,
+        "sha256": "409ec167edc8d01535a6897d69d62d27501c6852735f238dfa736653ed5e0645"
+      },
+      {
+        "path": "build/desktop-msvc/s4-stock-transient-join/actual-data-controls-r2.log",
+        "size_bytes": 184,
+        "sha256": "f230296d4835baf4284b889c54641d85e9d81ceb8c6b8d2791d19fd601982b50"
+      },
+      {
+        "path": "build/desktop-msvc/s4-stock-transient-join/actual-data-controls-r2/actual-data-controls.json",
+        "size_bytes": 21878,
+        "sha256": "2b67a6c78110220e707feb67a1498a680694885ec1ee7660ca659fd10412da64"
+      }
+    ]
+  },
+  "actual_owner": {
+    "worker": 2266639636032,
+    "job": 3,
+    "coord": [
+      2,
+      0,
+      0
+    ],
+    "gpu_job": 2,
+    "gpu_coord": [
+      0,
+      0,
+      0
+    ],
+    "world_epoch": 1,
+    "capture_policy_generation": 1,
+    "source_revision": 1,
+    "allocation_epoch": 1,
+    "cache": 559479085808,
+    "context": 131072,
+    "authored_material_id": 65000,
+    "authored_quads": 12288,
+    "authored_vertices": 49152,
+    "authored_indices": 73728,
+    "result_batch_size_at_hold": 0,
+    "held_blocks": 9,
+    "held_ordinary_requested_bytes": 3299637,
+    "retained_shaped_geometry_bytes": 2826886,
+    "observed_geometry_allocations": [
+      {
+        "kind": "batches",
+        "id": 2266639320720,
+        "capacity": 1,
+        "element_bytes": 72,
+        "bytes": 72
+      },
+      {
+        "kind": "vertices",
+        "id": 2266694729824,
+        "capacity": 61447,
+        "element_bytes": 40,
+        "bytes": 2457919
+      },
+      {
+        "kind": "indices",
+        "id": 2266646328640,
+        "capacity": 92170,
+        "element_bytes": 4,
+        "bytes": 368719
+      }
+    ],
+    "observed_quads": {
+      "id": 2266645856192,
+      "size": 12288,
+      "capacity": 13122,
+      "element_bytes": 36,
+      "bytes": 472431
+    },
+    "material_hash": {
+      "id": 559489736176,
+      "entries": 1,
+      "buckets": 8,
+      "node_element_bytes": 96,
+      "node_bytes": 192,
+      "bucket_element_bytes": 16,
+      "bucket_bytes": 128,
+      "bytes": 320
+    },
+    "cross_hash": {
+      "id": 559489737640,
+      "entries": 0,
+      "buckets": 8,
+      "node_element_bytes": 48,
+      "node_bytes": 48,
+      "bucket_element_bytes": 16,
+      "bucket_bytes": 128,
+      "bytes": 176
+    },
+    "material_entry": 2266642339696,
+    "geometry_owner_partition": "Live result reserve72 + material-owned vertex2457919 + index368719 + empty cross176 + quads472431 + material hash320 =3299637. Capacities1/61447/92170 and quads13122 are observed, not copied from synthetic unit capacities.",
+    "independent_pinned_layout": "Quad36, batch72, vertex40, index4. Large contiguous request adds39 at4096 payload. Material hash:2nodes*96+8buckets*16=320; empty cross:1sentinel*48+8buckets*16=176.",
+    "hash_identity_scope": "Typed actual map parents/material entry and independently derived exact node/bucket requested aggregate; no private individual hash allocation addresses are exposed or claimed.",
+    "deduplication": "Cross hash aliases retained-shaped geometry and is counted once. One38680-byte PMR task already contains the38400-byte inline snapshot; no second inline heap charge or reservation-as-heap addition. Shared catalog/world roots are aliases, no pointee added here."
+  },
+  "finish_windows": {
+    "same_current_epoch_and_hold_spans_both": true,
+    "held_ordinary_bytes": 3299637,
+    "render_measured_differentials_bytes": [
+      0,
+      1920
+    ],
+    "first_request_refused_bytes": 512,
+    "new_retained_range_bytes": 1152,
+    "range_id": 2266640728416,
+    "compatible_baseline_plus_scratch_bytes": 321736,
+    "named_live_subtotals_bytes": [
+      3621373,
+      3623293
+    ],
+    "single_stock_source_alternative_bytes": 38741351,
+    "source_arithmetic": "321736 +38345857 +73758 =38741351. The stock and ordinary temporary source upper terms replace measured3299637/1920 terms; no historical4815312-byte checkerboard peak is added.",
+    "outside_window_released_attempt_gaps": {
+      "before_first_finish": 2,
+      "between_finishes": 2
+    },
+    "unknown_live_bytes_subtracted": false,
+    "measurement_scope": "Exact named source owner during two measured Finish windows, not whole drain/process maximum."
+  },
+  "actual_move_and_retirement": {
+    "after_move": {
+      "time_ns": 1611866298411100,
+      "allocation_epoch": 1,
+      "job": 3,
+      "geometry_bytes": 2826886,
+      "live_bytes": 2828038,
+      "release_live_bytes": 3300789,
+      "release_attempts": 80,
+      "attempts": 80,
+      "cross_owner": 559489737640,
+      "cross_bytes": 176,
+      "cross_entries": 0,
+      "allocations": [
+        {
+          "kind": "batches",
+          "id": 2266639320720,
+          "capacity": 1,
+          "element_bytes": 72,
+          "bytes": 72
+        },
+        {
+          "kind": "vertices",
+          "id": 2266694729824,
+          "capacity": 61447,
+          "element_bytes": 40,
+          "bytes": 2457919
+        },
+        {
+          "kind": "indices",
+          "id": 2266646328640,
+          "capacity": 92170,
+          "element_bytes": 4,
+          "bytes": 368719
+        }
+      ],
+      "result_credit_present": false,
+      "task_bytes": 38680,
+      "task_allocations": 1
+    },
+    "retired": {
+      "release_ns": 1611866298405200,
+      "allocation_epoch": 1,
+      "job": 3,
+      "coord": [
+        2,
+        0,
+        0
+      ],
+      "world_epoch": 1,
+      "capture_generation": 1,
+      "source_revision": 1,
+      "completion_count": 1,
+      "completion_credit_id": 2266640606976,
+      "completion_credit_bytes": 2832696,
+      "completion_allocations": [
+        {
+          "kind": "batches",
+          "id": 2266639320720,
+          "capacity": 1,
+          "element_bytes": 72,
+          "bytes": 72
+        },
+        {
+          "kind": "vertices",
+          "id": 2266694729824,
+          "capacity": 61447,
+          "element_bytes": 40,
+          "bytes": 2457919
+        },
+        {
+          "kind": "indices",
+          "id": 2266646328640,
+          "capacity": 92170,
+          "element_bytes": 4,
+          "bytes": 368719
+        }
+      ],
+      "task_bytes": 0,
+      "task_allocations": 0,
+      "in_flight": 0,
+      "completed": 0,
+      "result_bytes": 0,
+      "snapshot_bytes": 0,
+      "gpu_bytes": 0,
+      "work_slots": 0,
+      "baseline_result_bytes": 0,
+      "baseline_snapshot_bytes": 0,
+      "baseline_gpu_bytes": 0,
+      "baseline_work_slots": 0,
+      "live_bytes": 0,
+      "live_blocks": 0
+    },
+    "vector_ids_capacities_requested_bytes_preserved": true,
+    "material_to_result_owner_change_is_move_not_copy": true,
+    "exact_live_drop_bytes": 472751,
+    "drop_formula": "3300789 -2828038 =472751 =472431quads +320materialhash. The same known retained A range1152 exists in both release/post-move censuses.",
+    "after_move_formula": "2826886 retained-shaped B geometry +1152 retained A range =2828038; no unknown >= subtraction.",
+    "completion_credit_formula": "6064 +1*72 +61447*40 +92170*4 =2832696. Reservation tracks the independent stock result layout; it is not a second heap term.",
+    "completion_count": 1,
+    "final_tracked_ordinary_live_and_blocks": 0,
+    "final_task_inflight_completed_and_reservations": 0
+  },
+  "parametric_existing_profile": {
+    "raw_cardinality": {
+      "admission": 140698601152968,
+      "mesh_workers": 1,
+      "work_slot_limit_before": 8,
+      "work_slot_limit_held": 8,
+      "work_slot_limit_refusal": 8,
+      "work_slot_limit_retry": 8,
+      "work_slot_limit_after": 8,
+      "running_stock": 1,
+      "work_slots_before": 0,
+      "work_slots_held": 1,
+      "work_slots_after": 0,
+      "per_worker_upper": 38345857
+    },
+    "validated_bounds": {
+      "actual_mesh_workers": 1,
+      "stable_shared_work_slot_limit": 8,
+      "maximum_running_stock_source_cardinality": 1,
+      "compatible_current_work_slot_integer_upper": 1,
+      "measured_running_stock_jobs": 1,
+      "shared_roots_multiplied": false,
+      "cross_world_caps_added": false
+    },
+    "source_contract": "Actual UAsyncMeshBuilder.GetWorkerCount fixes worker slots. EnqueueDetailed acquires one UPipelineAdmission shared work lease before capture/dispatch; captured RAII Dispatch holds it through execution. Pinned stable cap bounds all shared work, so running stock count <=min(actual mesh workers, stable shared work-slot limit). A compatible current global work-slot census gives a further integer upper, not measured stock occupancy.",
+    "scope": "Observed single builder1 actual worker, stable cap8 and1current task lease. Configured counts and compatible current used counts are distinguished. Qualified formula multiplies only38345857 stock geometry term; PMR task/cache/shared roots are counted once. No summed cross-world caps or new worker limit and no3/4/5-worker ladder."
+  },
+  "negative_control_lineage": {
+    "r1_summary": "42/43 named expected diagnostics matched; all43bad copies actually rejected and exactbytes/fullreceipt restored.",
+    "r1_mismatch": "vector-in-packed-baseline replaced the multi-megabyte vertex address with a palette address, causing a legitimate earlier typed-parent payload-overlap rejection instead of the expected later packed-alias diagnostic.",
+    "r2_change": "Artifact mutation only: substitute the short72-byte batch allocation at that address, preserving all source/validator/criteria and the intended exact packed-alias fault.43/43expected rejections then PASS.",
+    "first_runner_and_all_r1_mutated_inputs_rejections_preserved": true,
+    "source_oracle_change_for_controls": false
+  },
+  "observer_storage_outside_named_heap": {
+    "new_atomic_sink_bytes": 8,
+    "existing_atomic_sink_bytes": 8,
+    "fixture_selector_bytes": 8,
+    "held_scratch_bytes": 624,
+    "hold_gate_bytes": 1224,
+    "render_recorder_bytes": 35928,
+    "qualification": "Fixed observer/gate/receipt stack and selector backing are not added as duplicate geometry heap. Gate embeds its held receipt. Stack/TLS/runtime/upstream residency and shared-pointee/process composition remain outside this requested-container join."
+  },
+  "remaining_open": {
+    "true_full_algorithm_maximum_and_overlapping_STL_reallocation_instant": "OPEN",
+    "other_geometries_GLES_remaining_baked_and_other_backends": "OPEN",
+    "C06_E11_shared_pointee_context_allocator_and_cross_world_composition": "OPEN",
+    "E12_runtime_driver_WDDM_and_process_memory": "OPEN",
+    "whole_runtime_memory": "OPEN",
+    "original_full_native_performance_visual_backend_S0_S6_matrices": "OPEN",
+    "S4_02_package": "OPEN"
+  },
+  "status": "SCOPED_NAMED_DENSE_STOCK_TRANSIENT_JOIN_RELEASE_PASS",
+  "root_accepted": true,
+  "retained_proposal": {
+    "path": "build/desktop-msvc/s4-stock-transient-join/acceptance-proposal.json",
+    "size_bytes": 18026,
+    "sha256": "128af6608d8828f77a8708395f607d5af85337f18069d5931f15b84e96ffa9fd"
+  },
+  "canonical_desktop_compile": {
+    "status": "PASS_COMPILE_AND_SOURCE_EXE_IDENTITY",
+    "application_scene_run_performed_this_slice": false,
+    "record": {
+      "path": "build/desktop-msvc/s4-stock-transient-join/desktop-release-provenance-r1.json",
+      "size_bytes": 314045,
+      "sha256": "a360bcf7d9896102f30f2c20b4498a07ff6c3d7dda66d2b3edf9ca4460363363"
+    },
+    "retained_executable": {
+      "path": "build/desktop-msvc/s4-stock-transient-join/verified-Cubatarium-r1.exe",
+      "size_bytes": 20189696,
+      "sha256": "0211d0ca3c8d0adf4051cfcd15f360dc11b6db9ff4b2002abee740e244be7dc1"
+    },
+    "build_log": {
+      "path": "build/desktop-msvc/s4-stock-transient-join/desktop-release-build-r1.log",
+      "size_bytes": 20959,
+      "sha256": "3e505f44ad87c194493b34a461c0650e8f6b3893952e81ae7dbd432c423f2784"
+    },
+    "preservation": {
+      "path": "build/desktop-msvc/s4-stock-transient-join/runtime-preservation-final-r1.json",
+      "size_bytes": 8170,
+      "sha256": "7a7c4e0f22b73fbcba35cfc578c253273923264598ef276547e6f91e62ef337f"
+    }
+  }
+}

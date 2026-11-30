@@ -1,0 +1,179 @@
+{
+  "schema": "s5.04.fp-tool-dig-active-pose-next-slice.v2",
+  "status": "PLAN_ONLY",
+  "existing_open_requirement": {
+    "path": "docs/streaming/S5_04_MODERN_FP_TOOL_TWO_ROOM_OCCLUSION_ACCEPTANCE_2026_11_30.json",
+    "item": "The accepted fixed idle pose leaves motion-driver history and other animation poses open."
+  },
+  "scope": "One standalone actual GL deterministic authored dig_tool event, from a neutral baseline through the authored active snapshot and first fallback pose, with complete timer retirement in the same sequence. The shipped right-hand wood_pickaxe, male/short/chestnut human arms, original rooms and RGB evidence stay fixed.",
+  "source_inputs": [
+    {
+      "path": "content/item_visual_presets.json",
+      "sha256": "113c0b3cca767a65376b5c8babb0ee1066cf9a427c9281d3f6a4a04e0f8a27e4",
+      "selected": "dig_tool"
+    },
+    {
+      "path": "content/items/wood_pickaxe.json",
+      "sha256": "28b79aef86306077ec405869d1e5dc64f75b0611ce696fcf94550abb2f4d60ff",
+      "selected": "visual.swing.dig"
+    },
+    {
+      "path": "models/creatures/human/appearance/male_short.geo.json",
+      "sha256": "a9941d73ce3f369721db98697f5009526e4cf5a7b9c03b623968bdcab299ff96",
+      "selected": "geometry.zombie.v1.8"
+    },
+    {
+      "path": "build/desktop-msvc/s5-modern-fp-tool/fixture.json",
+      "sha256": "59adc48baee6c3330cef9a55f4c47d90cd2141788e4d4b8447bab01b6660f42e",
+      "selected": "immutable shipped geometry and neutral atlas"
+    }
+  ],
+  "actual_branch_ownership": [
+    {
+      "path": "src/Items/FpViewmodelRenderer.cpp",
+      "line": 601,
+      "symbols": "Update and authored one-shot phase advance"
+    },
+    {
+      "path": "src/Items/FpViewmodelRenderer.cpp",
+      "line": 709,
+      "symbols": "BeginPresetAnim and NotifySwing resolve and retain the actual preset snapshot"
+    },
+    {
+      "path": "src/Items/FpViewmodelRenderer.cpp",
+      "line": 792,
+      "symbols": "SampleEasing, ApplyPresetToOffsets and BuildRootMatrix form the pose"
+    },
+    {
+      "path": "src/App/Application.cpp",
+      "line": 2327,
+      "symbols": "Gameplay routes the action through NotifySwing; the standalone uses this same renderer API"
+    },
+    {
+      "path": "src/Items/FpViewmodelRenderer.cpp",
+      "line": 679,
+      "symbols": "Snapshot expiry clears Anim.T and HaveSnapshot on the crossing tick. DigAnim advance and expiry run in the distinct else-if on later ticks. BuildRootMatrix selects its f=0 fallback on the first post-expiry frame."
+    }
+  ],
+  "one_fixed_sequence": {
+    "entry": "One fresh invocation of the existing Release FP driver with a local shader manager and the pinned stock definitions, preset, deployed human source arms and tool asset. One equipped right-hand wood_pickaxe instance, no offhand, carry, use or bow. All Update calls use yaw 90, pitch -12 and speed hint zero.",
+    "rendered_frames": [
+      {
+        "row": "baseline",
+        "elapsed_seconds": 0,
+        "api": "SetActiveItemHint(wood_pickaxe); Update(0); DrawWorldOverlay",
+        "expected": {
+          "animation": -1,
+          "has_snapshot": false,
+          "dig": -1,
+          "pose": "idle; no authored or fallback swing"
+        }
+      },
+      {
+        "row": "active-quarter",
+        "elapsed_seconds": 0.07,
+        "api": "NotifySwing(Dig); Update(.07); DrawWorldOverlay",
+        "expected": {
+          "animation": 0.25,
+          "has_snapshot": true,
+          "dig": 0,
+          "pose": "authored dig_tool"
+        }
+      },
+      {
+        "row": "active-half",
+        "elapsed_seconds": 0.14,
+        "api": "Update(.07); DrawWorldOverlay; NotifySwing(Dig) once more",
+        "expected": {
+          "animation": 0.5,
+          "has_snapshot": true,
+          "dig": 0,
+          "pose": "authored dig_tool; duplicate is ignored"
+        }
+      },
+      {
+        "row": "active-three-quarters",
+        "elapsed_seconds": 0.21,
+        "api": "Update(.07); DrawWorldOverlay",
+        "expected": {
+          "animation": 0.75,
+          "has_snapshot": true,
+          "dig": 0,
+          "pose": "authored dig_tool with original start"
+        }
+      },
+      {
+        "row": "first-post-expiry",
+        "elapsed_seconds": 0.29,
+        "api": "Update(.08); DrawWorldOverlay",
+        "expected": {
+          "animation": -1,
+          "has_snapshot": false,
+          "dig": 0,
+          "dig_button": -1,
+          "pose": "Neutral orientation plus the source fallback's +0.025 Z dislocation at f=0"
+        }
+      }
+    ],
+    "retire_in_same_event": {
+      "api": "After the only post-expiry draw, apply three Update(.10) calls and export the QA-only scheduler values from the actual motion owner after each. These are CPU state observations in the same driver run. Another GL frame is unnecessary.",
+      "elapsed_seconds": [
+        0.39,
+        0.49,
+        0.59
+      ],
+      "expected_dig_clock": [
+        0.35,
+        0.7,
+        -1
+      ],
+      "expected_animation": -1,
+      "expected_has_snapshot": false,
+      "expected_dig_button": -1,
+      "terminal": "The third step crosses f=1 and leaves both authored/fallback clocks inactive. Root-branch state is idle. The GPU matrix evidence remains the baseline, three active rows and first post-expiry row."
+    },
+    "actual_evidence": "Each of the five rendered rows issues the actual 6 source arm cube draws and 5 modern item primitives. Capture the frame/item/source identity, actual snapshot/branch values, and shader-bound arm MVPs and tool model/MVPs. Verify that the authored duplicate action does not restart the original sampled motion history."
+  },
+  "independent_expectation": {
+    "motion_drives": "For the supplied dt sequence, the active phase is elapsed/0.28; the no-sway wield offsets remain (0.12,-0.08). Bob phase is 1.5*elapsed; derive (0.008*sin(bobPhase),0.006*sin(2*bobPhase)) at all sampled and retire steps. Runtime phase/bob/offsets are comparison values only.",
+    "preset": "Parse the exact authored source before reading any observed matrices. At e=sin(pi*t), additions are dx=-0.10*e, dy=0.18*e, dz=0.025*e. Snapshot swing is Ry(20*e)\u00b7Rx(-22*e). Left idle control has no snapshot rotation or authored swing translation.",
+    "pose": "Compute the idle, authored and first fallback roots independently, then apply the raw authored hand profile around the source-derived palm, skeleton cubes and tool pose. Compare actual shader-bound matrices for all five rendered rows using pure shared math from the sealed optical modules, without altering them.",
+    "bounds": "Use the existing matrix bound 128*2^-23. Predeclare 32*2^-23 absolute for the short float32 clock, bob and no-sway drive comparisons. Exact categorical phase start/duplicate/expiry/retirement flags. No threshold changes to any prior optical result.",
+    "baseline": "With no authored or fallback action, right translation is (0.52,-0.86,-0.30) before authored hand offset; left translation mirrors X. Use the pinned source idle orientation, palm fit and tool transform.",
+    "post_expiry": "The .08 tick crosses authored phase 1 but does not simultaneously advance DigAnim. At f=0, the fallback has zero X/Y displacement and identity swing. Its fixed +0.025 Z term makes the right translation (0.52+bobX,-0.86+bobY,-0.275) before hand fitting. Left remains in its matching idle branch. The subsequent three .10 ticks independently follow f+=dt*3.5 and reset f=-1 at >=1; record the actual CPU terminal state."
+  },
+  "controls": {
+    "standalone": "The still-active duplicate Dig must leave t=0.75 in the third active row. The first post-expiry row must select f=0 fallback after the authored snapshot clears, and the final CPU receipt must show both clocks retired.",
+    "copies": [
+      "Misdeclare the third active action phase as restarted",
+      "Substitute a baseline or active authored matrix for the post-expiry right arm/tool pose",
+      "Suppress the post-expiry fallback displacement or leave the retired DigAnim active",
+      "Use an incorrect authored preset/value or wrong source asset identity",
+      "Swap one pair of frame receipts while retaining their captured poses"
+    ],
+    "restoration": "Preserve the original actual receipt and verify byte-exact restoration after each negative. Existing fixed idle optical evidence stays immutable."
+  },
+  "stop": "One standalone Release driver invocation on the fixed sequence, five GPU pose rows and three CPU-only retirement observations, plus their offline controls. Preserve any first failure. No new gameplay rooms or RGB analysis for this pose checkpoint.",
+  "explicitly_open": [
+    "Other action/arm/hand/tool pose trajectories, independent fallback intermediate GPU poses, live gameplay input dispatch and broader motion history.",
+    "Arm shading, carriers/cargo/worn, other consumers, historical pending observation, cave/backend/render/performance/memory matrices and complete S5.04."
+  ],
+  "prior_plan": {
+    "path": "build/desktop-msvc/s5-fp-depth-readback-state/dig-tool-active-pose-next-slice-r1.json",
+    "sha256": "afc09240db11df91845467386d92f467bd26f05f206f78d41a344a95f3774284",
+    "bytes": 5683
+  },
+  "retained_preregistration_proposal": {
+    "path": "build/desktop-msvc/s5-fp-depth-readback-state/dig-tool-active-pose-next-slice-r2.json",
+    "size_bytes": 9160,
+    "sha256": "4bff19cac08c1f347f84156f4398b58438f47f8a2444d2d861ae20fae9dd2647"
+  },
+  "package_status": "OPEN",
+  "full_S0_S6_complete": false,
+  "retained_initial_plan": {
+    "path": "build/desktop-msvc/s5-fp-depth-readback-state/dig-tool-active-pose-next-slice-r1.json",
+    "size_bytes": 5683,
+    "sha256": "afc09240db11df91845467386d92f467bd26f05f206f78d41a344a95f3774284"
+  },
+  "preregistration_amendment": "Complete the same one-event baseline, active snapshots, first post-expiry fallback and all timer retirement in one deterministic sequence; no separate expiry follow-up."
+}

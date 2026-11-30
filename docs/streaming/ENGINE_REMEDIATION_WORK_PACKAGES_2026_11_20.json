@@ -728,7 +728,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02: execute the PLANNED dense checkerboard in-algorithm owner join in S4_02_Q03_Q05_STOCK_TRANSIENT_JOIN_SLICE_2026_11_30.json, immediately after batch reserve and before moving material batches; use actual stable worker/admission cardinality, not a3/4/5-worker test ladder. Parallel S5.04: execute S5_04_FP_DEPTH_READBACK_STATE_SLICE_2026_11_30.json with separate setup/read/restore errors and exact post-restore FBO/PBO/PACK equality in one controlled GL driver. Fixed idle right-hand wood_pickaxe source/field/material/pose/depth/3RGB in each room is accepted on75554d4cd; do not rerun those rooms for state-only proof. Keep original tool-only dark FAIL and both initial profile refusals. Historical pending, arm shading/motion history/other consumers and all prior raw native/performance/manifest FAILs/2k profile remain OPEN. Preserve30/42 and all E11/C06/E12/full S0-S6 criteria; refresh final S6 controls once on final frozen source.",
+  "next_action": "S4.02: execute the one existing CPU Release RQ02 running-mesh A-held/B-active catalog census in S4_02_C06_RQ02_RUNNING_MESH_CATALOG_JOIN_SLICE_2026_11_30.json. Count each actual typed shared catalog once, reject omission/alias/version drift, and prove cancellation/weak expiry; do not repeat stock/cohort/GL geometry counts. Parallel S5.04: one deterministic dig_tool event lifecycle in S5_04_FP_DIG_TOOL_EVENT_LIFECYCLE_SLICE_2026_11_30.json: baseline, three active poses, duplicate event suppression, first post-expiry fallback and timer retirement together, with independent authored source transforms. Keep arm shading, other poses/consumers, fresh full application observer validation, E11/C06/E12, historical pending, 2k profile and all original raw native/performance/manifest FAILs and full S0-S6 matrices OPEN. Preserve30/42 and refresh final S6 controls once on the final frozen source.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -1189,5 +1189,102 @@
       "GL readback restoration, arm shading and motion history"
     ],
     "next_action": "S4.02: execute the PLANNED dense checkerboard in-algorithm owner join in S4_02_Q03_Q05_STOCK_TRANSIENT_JOIN_SLICE_2026_11_30.json, immediately after batch reserve and before moving material batches; use actual stable worker/admission cardinality, not a3/4/5-worker test ladder. Parallel S5.04: execute S5_04_FP_DEPTH_READBACK_STATE_SLICE_2026_11_30.json with separate setup/read/restore errors and exact post-restore FBO/PBO/PACK equality in one controlled GL driver. Fixed idle right-hand wood_pickaxe source/field/material/pose/depth/3RGB in each room is accepted on75554d4cd; do not rerun those rooms for state-only proof. Keep original tool-only dark FAIL and both initial profile refusals. Historical pending, arm shading/motion history/other consumers and all prior raw native/performance/manifest FAILs/2k profile remain OPEN. Preserve30/42 and all E11/C06/E12/full S0-S6 criteria; refresh final S6 controls once on final frozen source."
+  },
+  "stock_transient_readback_progress_2026_11_30": {
+    "status": "DENSE_STOCK_SOURCE_BINDING_AND_SHARED_READBACK_STATE_SCOPES_ACCEPTED_FULL_PLAN_OPEN",
+    "master_baseline_commit": "e7381dab4",
+    "checkpoint": {
+      "path": "docs/streaming/PARALLEL_STOCK_TRANSIENT_READBACK_STATE_RELEASE_CHECKPOINT_2026_11_30.json",
+      "size_bytes": 4563,
+      "sha256": "d30549f57f2e1c55ef4846e578c35aa8ff4c1784306414bc31532323ff8dbbef"
+    },
+    "stock_transient": {
+      "certificate": {
+        "path": "docs/streaming/S4_02_Q03_Q05_STOCK_TRANSIENT_JOIN_ACCEPTANCE_2026_11_30.json",
+        "size_bytes": 18689,
+        "sha256": "8a52c2e8bca2f18950fafb036c4ead9e1b272d38802ac9aa9b2e14cc5cae1a9a"
+      },
+      "held_named_source_bytes": 3299637,
+      "retained_shaped_bytes": 2826886,
+      "quads_and_material_hash_bytes": 472751,
+      "exact_move_drop_bytes": 472751,
+      "finish_additional_peaks": [
+        0,
+        1920
+      ],
+      "maximum_same_window_named_subtotal_bytes": 3623293,
+      "conditional_named_source_alternative_bytes": 38741351,
+      "whole_build_maximum_claimed": false,
+      "source_is_process_cap": false
+    },
+    "qualified_admission_source_binding": {
+      "certificate": {
+        "path": "docs/streaming/S4_02_Q03_Q05_STOCK_ADMISSION_CARDINALITY_2026_11_30.json",
+        "size_bytes": 4278,
+        "sha256": "d131999c350b2d07a48a707d83296ed9ff0789b438fc3680da4c5d2c67c0db73"
+      },
+      "source_only": true,
+      "single_actual_pool_workers": 1,
+      "single_stable_shared_limit": 8,
+      "actual_running_stock": 1,
+      "supplied_eight_worker_source_geometry_component_bytes": 306766856,
+      "hypothetical_two_pools_share_one_cap": true,
+      "actual_cross_world_occupancy_measured": false
+    },
+    "shared_GL_readback_state": {
+      "certificate": {
+        "path": "docs/streaming/S5_04_FP_DEPTH_READBACK_STATE_ACCEPTANCE_2026_11_30.json",
+        "size_bytes": 15347,
+        "sha256": "35bbef1b4c38f48ae9dca6c703e5d3f0104b97f766b97f7b3aa732c8e9b9901c"
+      },
+      "seven_before_after_values_equal": true,
+      "successful_client_depth_samples": 32,
+      "unchanged_PBO_sentinel_bytes": 128,
+      "actual_incomplete_FBO_error": 1286,
+      "separate_error_groups": 6,
+      "stack_receipt_bytes": 544,
+      "independent_auto_receipts": 2,
+      "new_optical_or_full_application_acceptance": false
+    },
+    "verification": {
+      "release_ctests_passed": 9,
+      "additional_auto_CTest_repeat_passed": 1,
+      "manual_standalone_GL_driver": "PASS",
+      "dense_offline_units_passed": 19,
+      "readback_offline_units_passed": 16,
+      "actual_receipt_copy_controls_passed": 51,
+      "source_binding_copy_controls_passed": 18,
+      "source_binding_x64_overflow_rejected": true,
+      "pristine_bytes_and_receipts_restored": true,
+      "new_desktop_scene_runs": 0,
+      "old_optical_outcomes_reinterpreted": false
+    },
+    "work_package_progress": {
+      "completed": 30,
+      "total": 42,
+      "new_packages_closed": 0,
+      "final_stage_reconciliation": "OPEN",
+      "full_S0_S6_complete": false
+    },
+    "next_s4": {
+      "path": "docs/streaming/S4_02_C06_RQ02_RUNNING_MESH_CATALOG_JOIN_SLICE_2026_11_30.json",
+      "size_bytes": 6290,
+      "sha256": "bbac9f863ebc9f57fb9717c87cd9e1cb41f0c694d363ba70d0703329299f1fab"
+    },
+    "next_s5": {
+      "path": "docs/streaming/S5_04_FP_DIG_TOOL_EVENT_LIFECYCLE_SLICE_2026_11_30.json",
+      "size_bytes": 10098,
+      "sha256": "1ff2cc1348f959a5e25a1ddee6afbcfc282465b7801094ecb8f347adec6311f0"
+    },
+    "preserved_open": [
+      "S4.02",
+      "S5.04",
+      "E11/C06/E12",
+      "Arm shading and other poses/consumers",
+      "Fresh application observation and unsupported GL profiles",
+      "Historical pending and2k profile",
+      "Original native/performance/manifest FAILs and full native/visual/memory/backend S0-S6 criteria"
+    ],
+    "next_action": "S4.02: execute the one existing CPU Release RQ02 running-mesh A-held/B-active catalog census in S4_02_C06_RQ02_RUNNING_MESH_CATALOG_JOIN_SLICE_2026_11_30.json. Count each actual typed shared catalog once, reject omission/alias/version drift, and prove cancellation/weak expiry; do not repeat stock/cohort/GL geometry counts. Parallel S5.04: one deterministic dig_tool event lifecycle in S5_04_FP_DIG_TOOL_EVENT_LIFECYCLE_SLICE_2026_11_30.json: baseline, three active poses, duplicate event suppression, first post-expiry fallback and timer retirement together, with independent authored source transforms. Keep arm shading, other poses/consumers, fresh full application observer validation, E11/C06/E12, historical pending, 2k profile and all original raw native/performance/manifest FAILs and full S0-S6 matrices OPEN. Preserve30/42 and refresh final S6 controls once on the final frozen source."
   }
 }
