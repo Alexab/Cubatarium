@@ -173,6 +173,16 @@ inline void Run(UBlockRegistry &registry, const UBlockDefinitionStorage *definit
   static constexpr std::array<uint8_t, 3> rgb_reference[]{{192,128,64}, {1,1,0}, {58,39,19}};
   const glm::ivec3 cell(4, 4, 4), root(0);
   const char *backend_name = gles ? "gles" : "desktop";
+  if (gles)
+  {
+    const auto *version = glGetString(GL_VERSION);
+    const auto *renderer = glGetString(GL_RENDERER);
+    Require(version && renderer &&
+                std::string(reinterpret_cast<const char *>(version)).find("OpenGL ES ") == 0,
+            "portable material proof runs on an actual OpenGL ES context");
+    std::cout << "cross_gles_context version=\"" << version
+              << "\" renderer=\"" << renderer << "\" PASS\n";
+  }
   GLint previous_viewport[4]{}, previous_depth_func{}, previous_unpack{};
   GLfloat previous_depth_range[2]{};
   GLboolean previous_depth_mask{};
