@@ -142,6 +142,17 @@ struct FpHeldBlockAudit
   FpArmMaterialIssue Binder;
 };
 
+/// Fixed observation of the selected procedural held-part draw.
+struct FpProceduralHeldAudit
+{
+  FpHeldBlockAudit Draw;
+  std::string ModelPath, TextureRole;
+  bool SourceRead{false}, FallbackRod{false};
+  size_t ParsedPartCount{0}, PartCount{0}, IssuedParts{0};
+  glm::vec3 PartOffset{0.f}, PartSize{0.f};
+  std::array<int, 3> SelectorRgb{};
+};
+
 /// Borrowed by a single opt-in native QA frame.
 struct FpToolOcclusionAudit
 {
@@ -180,6 +191,7 @@ struct FpViewmodelDrawAudit
   ItemSurfaceFieldFrame *MainHandField{nullptr};
   FpToolOcclusionAudit *ToolOcclusion{nullptr};
   FpHeldBlockAudit *HeldBlock{nullptr};
+  FpProceduralHeldAudit *Procedural{nullptr};
   uint64_t MainHandInstance{0};
   bool BowSupport{false};
   float BowPoseWeight{0};
@@ -299,11 +311,13 @@ private:
   bool EnsureArmSkinMesh(int texW, int texH);
   GLuint SolidTex(unsigned char r, unsigned char g, unsigned char b);
   void DrawParts(UShaderProgram &program, const std::vector<Part> &parts,
-                 const glm::mat4 &mvpBase, GLuint skinAtlas);
+                 const glm::mat4 &mvpBase, GLuint skinAtlas,
+                 FpProceduralHeldAudit *audit = nullptr);
   std::vector<Part> ArmPartsRight() const;
   std::vector<Part> ArmPartsLeft() const;
   std::vector<Part> ToolParts(const std::string &itemId,
-                              const glm::vec3 &socket) const;
+                              const glm::vec3 &socket,
+                              FpProceduralHeldAudit *audit) const;
   void DrawHeld(const InventoryEntryRef *entry, const glm::vec3 &socket,
                 const glm::mat4 &mvpBase, bool light_world_item);
   bool TryDrawGltfHeld(const InventoryEntryRef &entry, const glm::vec3 &socket,

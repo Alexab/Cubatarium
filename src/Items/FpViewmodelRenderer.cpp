@@ -56,6 +56,9 @@ LegacyVisualAssetCache<CreatureGltfMeshAsset> &ViewmodelGltfAssets()
   static LegacyVisualAssetCache<CreatureGltfMeshAsset> cache;
   return cache;
 }
+
+void ObserveFpHeldCubeIssue(FpHeldBlockAudit &audit);
+
 constexpr float kFovDeg = 72.0f;
 constexpr float kNear = 0.05f;
 constexpr float kFar = 10.0f;
@@ -935,7 +938,8 @@ glm::mat4 UFpViewmodelRenderer::BuildRootMatrix(bool mirrorX) const
 
 void UFpViewmodelRenderer::DrawParts(UShaderProgram &program,
                                      const std::vector<Part> &parts,
-                                     const glm::mat4 &mvpBase, GLuint skinAtlas)
+                                     const glm::mat4 &mvpBase, GLuint skinAtlas,
+                                     FpProceduralHeldAudit *audit)
 {
   GLint skinW = 0;
   GLint skinH = 0;
@@ -953,22 +957,27 @@ void UFpViewmodelRenderer::DrawParts(UShaderProgram &program,
     const bool skinPart = p.useSkinAtlas && haveSkin && ArmSkinVao != 0;
     GLuint tex = MetalTex;
     GLuint vao = CubeVao;
+    const char *textureRole = "metal_solid";
     if (skinPart)
     {
       tex = skinAtlas;
       vao = ArmSkinVao;
+      textureRole = "skin_atlas";
     }
     else if (p.g > 140 && p.b < 140)
     {
       tex = SkinTex;
+      textureRole = "skin_solid";
     }
     else if (p.b > 90 && p.r < 90)
     {
       tex = SleeveTex;
+      textureRole = "sleeve_solid";
     }
     else if (p.r > 140 && p.g < 120)
     {
       tex = WoodTex;
+      textureRole = "wood_solid";
     }
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, tex != 0 ? tex : MetalTex);
@@ -978,6 +987,25 @@ void UFpViewmodelRenderer::DrawParts(UShaderProgram &program,
         glm::scale(glm::mat4(1.f), glm::vec3(p.sx, p.sy, p.sz));
     program.SetMat4("mvp_matrix", mvpBase * model);
     glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, nullptr);
+    if (audit)
+    {
+      if (++audit->IssuedParts == 1)
+      {
+        audit->PartOffset = {p.ox, p.oy, p.oz};
+        audit->PartSize = {p.sx, p.sy, p.sz};
+        audit->SelectorRgb = {p.r, p.g, p.b};
+        audit->TextureRole = tex ? textureRole : "metal_solid";
+        auto &draw = audit->Draw;
+        draw.CatalogAtlas = tex ? tex : MetalTex;
+        ObserveFpHeldCubeIssue(draw);
+        draw.Unsupported |= !vao || vao != CubeVao || !draw.CatalogAtlas;
+      }
+      else
+      {
+        // Continue issuing all normal parts. Only the evidence row is bounded.
+        audit->Draw.Overflow = true;
+      }
+    }
     if (ActiveAudit && p.useSkinAtlas)
       ActiveAudit->Arms.push_back(
           {DrawingLeftArm, "legacy_right_arm_atlas", tex, mvpBase * model, 0});
@@ -987,7 +1015,8 @@ void UFpViewmodelRenderer::DrawParts(UShaderProgram &program,
 
 std::vector<UFpViewmodelRenderer::Part>
 UFpViewmodelRenderer::ToolParts(const std::string &itemId,
-                                const glm::vec3 &socket) const
+                                const glm::vec3 &socket,
+                                FpProceduralHeldAudit *audit) const
 {
   std::vector<Part> parts;
   if (!Items || itemId.empty())
@@ -999,7 +1028,13 @@ UFpViewmodelRenderer::ToolParts(const std::string &itemId,
   {
     IUPlatformPaths *paths = IUPlatformPaths::TryGet();
     std::string jsonText;
-    if (paths && paths->ReadAssetText(def->ModelPath, jsonText))
+    const bool sourceRead = paths && paths->ReadAssetText(def->ModelPath, jsonText);
+    if (audit)
+    {
+      audit->ModelPath = def->ModelPath;
+      audit->SourceRead = sourceRead;
+    }
+    if (sourceRead)
     {
       try
       {
@@ -1047,6 +1082,8 @@ UFpViewmodelRenderer::ToolParts(const std::string &itemId,
       }
     }
   }
+  if (audit)
+    audit->ParsedPartCount = parts.size();
   if (parts.empty())
   {
     // Fallback rod: long axis along arm -Z (up from palm), not along the arm.
@@ -1058,6 +1095,8 @@ UFpViewmodelRenderer::ToolParts(const std::string &itemId,
                          socket.z + armOff.z, std::max(0.04f, armSz.x),
                          std::max(0.04f, armSz.y), std::max(0.04f, armSz.z),
                          185, 190, 200});
+    if (audit)
+      audit->FallbackRod = true;
   }
   return parts;
 }
@@ -1072,10 +1111,43 @@ void UFpViewmodelRenderer::DrawHeld(const InventoryEntryRef *entry,
   }
   if (entry->kind == InventoryEntryKind::Item && !entry->broken)
   {
-    if (!TryDrawGltfHeld(*entry, socket, mvpBase, light_world_item))
+    if (TryDrawGltfHeld(*entry, socket, mvpBase, light_world_item))
+      return;
+    auto *audit = ActiveAudit && !DrawingLeftArm ? ActiveAudit->Procedural : nullptr;
+    if (audit && audit->Draw.Requested)
     {
-      DrawParts(*Shader, ToolParts(entry->Id, socket), mvpBase, 0);
+      audit->Draw.Overflow = true;
+      audit = nullptr;
     }
+    const auto parts = ToolParts(entry->Id, socket, audit);
+    const auto program = light_world_item ? GetWorldItemProgram() : Shader;
+    if (audit)
+    {
+      audit->PartCount = parts.size();
+      auto &draw = audit->Draw;
+      draw.Requested = true;
+      draw.Id = entry->Id;
+      draw.Left = DrawingLeftArm;
+      draw.WorldRequested = light_world_item;
+      draw.WorldProgramReady = light_world_item && bool(program);
+      draw.RequestedIntensity = DrawingItemLight;
+      draw.ExpectedProgram = program ? program->GetProgramID() : 0;
+      draw.UnlitProgram = Shader->GetProgramID();
+      draw.RootMvp = mvpBase;
+      draw.Socket = socket;
+      draw.Unsupported = !program || parts.empty();
+    }
+    if (!program)
+      return;
+    if (light_world_item)
+    {
+      program->Use();
+      program->SetInt("texture0", 0);
+      program->SetFloat("uLightIntensity", DrawingItemLight);
+    }
+    DrawParts(*program, parts, mvpBase, 0, audit);
+    if (light_world_item)
+      Shader->Use();
     return;
   }
   if (entry->kind == InventoryEntryKind::Block)
@@ -1618,7 +1690,7 @@ void ObserveFpArmMaterialIssue(FpArmMaterialAudit &audit, size_t issueIndex,
 #endif
 }
 
-void ObserveFpHeldBlockIssue(FpHeldBlockAudit &audit)
+void ObserveFpHeldCubeIssue(FpHeldBlockAudit &audit)
 {
   audit.Issued = true;
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
@@ -1938,7 +2010,7 @@ void UFpViewmodelRenderer::DrawBlockCube(const std::string &typeName,
   glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(sizeof(kFpCubeIndices) / sizeof(unsigned int)),
                  GL_UNSIGNED_INT, nullptr);
   if (audit)
-    ObserveFpHeldBlockIssue(*audit);
+    ObserveFpHeldCubeIssue(*audit);
   glBindVertexArray(0);
   if (light_world_item)
     Shader->Use();
@@ -2053,12 +2125,16 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
     auto *mainHandField = ActiveAudit->MainHandField;
     auto *toolOcclusion = ActiveAudit->ToolOcclusion;
     auto *heldBlock = ActiveAudit->HeldBlock;
+    auto *procedural = ActiveAudit->Procedural;
     *ActiveAudit = {};
     ActiveAudit->MainHandField = mainHandField;
     ActiveAudit->ToolOcclusion = toolOcclusion;
     ActiveAudit->HeldBlock = heldBlock;
+    ActiveAudit->Procedural = procedural;
     if (heldBlock)
       *heldBlock = {};
+    if (procedural)
+      *procedural = {};
   }
   glBindFramebuffer(GL_FRAMEBUFFER, params.TargetFramebuffer);
   glViewport(0, 0, params.FramebufferW, params.FramebufferH);
