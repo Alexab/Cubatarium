@@ -206,7 +206,11 @@ void UBlockDefinitionStorage::ReplaceAll(
     std::unordered_map<BlockId, BlockDefinition> newById,
     std::unordered_map<std::string, BlockId> newNameToId)
 {
-  PublishReplacement(std::move(newById), std::move(newNameToId), 0);
+  // Argument materialization has already happened. Count its owned backings
+  // for the retained version without treating them as new body allocations.
+  const auto source = BoundPreparedDefinitionPublication(newById, newNameToId);
+  PublishReplacement(std::move(newById), std::move(newNameToId),
+                     source.supported && !source.overflow ? source.retained_catalog_upper : 0);
 }
 
 void UBlockDefinitionStorage::PublishReplacement(

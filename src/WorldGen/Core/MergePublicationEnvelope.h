@@ -118,6 +118,47 @@ inline CatalogCandidateEnvelope BoundInitialDefinitionCatalog()
   return out;
 }
 
+struct PreparedDefinitionPublicationEnvelope
+{
+  size_t arguments_backing_upper{};
+  size_t additional_requests_upper{};
+  size_t retained_catalog_upper{};
+  bool supported{}, overflow{};
+};
+
+// The two in-function move assignments use the pinned equal default allocator
+// path. The input nodes and buckets transfer to the empty catalog.
+inline PreparedDefinitionPublicationEnvelope BoundPreparedDefinitionPublication(
+    const decltype(BlockDefinitionCatalog::ById) &byId,
+    const decltype(BlockDefinitionCatalog::NameToId) &nameToId)
+{
+  const auto empty = BoundInitialDefinitionCatalog();
+  if (!empty.supported || empty.overflow)
+    return {};
+
+  StlSourceStorage storage;
+  storage.Hash(byId);
+  storage.Hash(nameToId);
+  for (const auto &entry : byId)
+  {
+    const auto &definition = entry.second;
+    storage.Text(definition.Name);
+    storage.Text(definition.DisplayName);
+    storage.VectorBacking(definition.Types);
+    for (const auto &type : definition.Types)
+      storage.Text(type);
+    storage.Hash(definition.DigGroups);
+    for (const auto &group : definition.DigGroups)
+      storage.Text(group.first);
+  }
+  for (const auto &entry : nameToId)
+    storage.Text(entry.first);
+  const auto arguments = storage.bytes.requested;
+  storage.Add(empty.shared_blocks_bytes);
+  return {arguments, empty.requested_heap_upper, storage.bytes.requested,
+          storage.bytes.supported, storage.bytes.overflow};
+}
+
 struct TexturePublicationDomain
 {
   size_t packs{},png_rows{},max_path_units{},id_max_bytes{},extra_filesystem_diagnostic_upper{};

@@ -245,6 +245,8 @@ inline int Accepted(const char *path)
     const auto b=BoundDefinitionPublication(domain);
     const auto prepare=[](){auto out=std::make_unique<UBlockDefinitionStorage>();BlockDefinition old;old.Id=91;old.Name="prior_definition";old.DisplayName=std::string(8193,'o');out->ReplaceAll({{old.Id,old}},{{old.Name,old.Id}});return out;};
     auto out=prepare();auto prior=out->GetCatalogSnapshot();
+    const auto priorTransfer=BoundPreparedDefinitionPublication(prior->ById,prior->NameToId);
+    const auto priorTag=prior->RetainedPublicationSourceUpper();
     {observation::Scope scope;definitions.PopulateBlockDefinitionStorage(*out);}const auto normal=observation::State;
     const auto currentTag=out->GetCatalogSnapshot()->RetainedPublicationSourceUpper();
     const bool layout=StlSourceStorage::SupportedProfile() && sizeof(void*)==8 &&
@@ -256,19 +258,20 @@ inline int Accepted(const char *path)
     const bool ok=payloadMatchesSource &&
         sourceHasNoRequests && layout && b.supported && !b.overflow && normal.peak<=b.requested_heap_upper &&
         domain.rows==rows && domain.reserve_rows==rows && sourceTagQualified &&
-        prior->RetainedPublicationSourceUpper()==0;
+        priorTransfer.supported && !priorTransfer.overflow && priorTag==priorTransfer.retained_catalog_upper;
     out.reset();prior.reset();if(!ok || observation::State.live || observation::State.blocks)++failures;
     report["definition_cases"].push_back({{"rows",rows},{"reserve_rows",domain.reserve_rows},
         {"copied_heap_upper",domain.copied_heap_upper},{"source_supported",domain.supported},{"source_overflow",domain.overflow},
         {"pass",ok},{"peak",normal.peak},{"retained_live",normal.live},{"retained_blocks",normal.blocks},{"upper",b.requested_heap_upper},
         {"attempts",normal.attempts},{"retained_source_upper",currentTag},{"source_inspection_zero_requests",sourceHasNoRequests},
         {"layout_qualified",layout},{"payload_matches_source",payloadMatchesSource},
-        {"source_tag_qualified",sourceTagQualified},{"input_inline_bytes",sizeof(DefinitionPublicationInput)},
+        {"source_tag_qualified",sourceTagQualified},{"prior_retained_source_upper",priorTag},
+        {"input_inline_bytes",sizeof(DefinitionPublicationInput)},
         {"source_inspector_inline_bytes",sizeof(DefinitionPublicationInspector)},
         {"catalog_inline_bytes",sizeof(BlockDefinitionCatalog)},{"source_coallocation_bytes",b.shared_blocks_bytes}});
     if(ok)for(size_t i=0;i<normal.attempts;++i){out=prepare();prior=out->GetCatalogSnapshot();bool refused=false;
       {observation::Scope scope(i);try{definitions.PopulateBlockDefinitionStorage(*out);}catch(const std::bad_alloc &){refused=true;}}
-      if(!refused || out->GetCatalogSnapshot()!=prior || prior->RetainedPublicationSourceUpper()!=0 ||
+      if(!refused || out->GetCatalogSnapshot()!=prior || prior->RetainedPublicationSourceUpper()!=priorTag ||
          observation::State.live || observation::State.blocks || observation::State.peak>b.requested_heap_upper)++failures;
       {observation::Scope scope;definitions.PopulateBlockDefinitionStorage(*out);}
       if(Definitions(*out->GetCatalogSnapshot())!=wanted || prior->ById.at(91).Name!="prior_definition" ||

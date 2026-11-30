@@ -106,10 +106,11 @@ inline void CheckStorage()
   if (StlSourceStorage::SupportedProfile())
   {
     const auto bound = BoundDefinitionPublication(InspectDefinitionClonePublication(*original));
-    Check(bound.supported && !bound.overflow &&
-              original->RetainedPublicationSourceUpper() == 0 &&
+    const auto transfer = BoundPreparedDefinitionPublication(original->ById, original->NameToId);
+    Check(bound.supported && !bound.overflow && transfer.supported && !transfer.overflow &&
+              original->RetainedPublicationSourceUpper() == transfer.retained_catalog_upper &&
               current->RetainedPublicationSourceUpper() == bound.requested_heap_upper,
-          "the winning version owns the exact source tag without inheriting a tag from the unqualified prior");
+          "the winning version owns the declared clone source and the prior keeps its prepared transfer source");
   }
   Check(original->ById.at(id).Lighting.Emission == 14 &&
             current->ById.at(id).Lighting.Emission == winner.Emission &&
@@ -328,9 +329,202 @@ inline bool CloneWriteExclusive(const std::filesystem::path &path, const CloneJs
   const bool written = std::fwrite(text.data(), 1, text.size(), file) == text.size();
   return std::fclose(file) == 0 && written;
 }
+struct PreparedTransferInputs
+{
+  static constexpr BlockId Id = 41;
+  decltype(BlockDefinitionCatalog::ById) byId;
+  decltype(BlockDefinitionCatalog::NameToId) names;
+
+  PreparedTransferInputs()
+  {
+    BlockDefinition definition;
+    definition.Id = Id;
+    definition.Name = "prepared_definition_with_external_name";
+    definition.DisplayName.assign(8193, 'd');
+    definition.Types.reserve(17);
+    definition.Types.emplace_back(129, 't');
+    definition.DigGroups.reserve(512);
+    definition.DigGroups.emplace(std::string(91, 'g'), 3);
+    // This policy cannot enter the clone source profile. Pure moves retain it.
+    definition.DigGroups.max_load_factor(std::numeric_limits<float>::infinity());
+    byId.reserve(1024);
+    names.reserve(2048);
+    names.emplace(definition.Name, Id);
+    names.emplace("prepared_name_without_definition", Id + 1);
+    byId.emplace(Id, std::move(definition));
+  }
+};
+
+inline int RunPreparedSource(const std::filesystem::path &reportPath)
+{
+  CloneJson report{{"schema", "block-definition-prepared-source.v1"},
+                   {"status", "FAIL"}, {"refusals", CloneJson::array()}};
+  try
+  {
+    Check(!std::filesystem::exists(reportPath), "prepared source report must be fresh");
+    const auto empty = BoundInitialDefinitionCatalog();
+    Check(empty.supported && !empty.overflow &&
+              empty.requested_heap_upper == 792 && empty.shared_blocks_bytes == 160,
+          "the initial allocation recipe must be qualified before the transfer case");
+    const auto emptyMaps = empty.requested_heap_upper - empty.shared_blocks_bytes;
+
+    // Measure the same move construction used to materialize the by-value
+    // operands. Those four new empty-map allocations belong to the caller.
+    observation::Counts materialized;
+    {
+      PreparedTransferInputs caller;
+      std::optional<decltype(caller.byId)> ids;
+      std::optional<decltype(caller.names)> names;
+      {
+        observation::Scope allocation;
+        ids.emplace(std::move(caller.byId));
+        names.emplace(std::move(caller.names));
+        materialized = observation::Snapshot();
+      }
+      Check(caller.byId.empty() && caller.names.empty() &&
+                ids->size() == 1 && names->size() == 2,
+            "argument materialization transfers both complete input tables");
+    }
+    Check(materialized.attempts == 4 && materialized.blocks == 4 &&
+              materialized.peak == emptyMaps && materialized.live == emptyMaps &&
+              !materialized.refusals && !observation::Snapshot().live && !observation::Snapshot().blocks,
+          "the separate caller materialization owns exactly the four moved-from requests");
+    report["caller_materialization"] = CloneCounts(materialized);
+
+    std::optional<UBlockDefinitionStorage> storage;
+    std::optional<PreparedTransferInputs> prepared;
+    observation::Counts oldRequests, entry;
+    {
+      observation::Scope allocation;
+      storage.emplace();
+      oldRequests = observation::Snapshot();
+      prepared.emplace();
+      entry = observation::Snapshot();
+    }
+    auto old = storage->GetCatalogSnapshot();
+    const auto &input = prepared->byId.at(PreparedTransferInputs::Id);
+    const auto *nameEntry = &*prepared->names.find(input.Name);
+    const auto idBuckets = prepared->byId.bucket_count();
+    const auto nameBuckets = prepared->names.bucket_count();
+    const auto digBuckets = input.DigGroups.bucket_count();
+    PreparedDefinitionPublicationEnvelope declared;
+    {
+      CloneMeasuredWindow allocation;
+      declared = BoundPreparedDefinitionPublication(prepared->byId, prepared->names);
+    }
+    const auto preflight = observation::Snapshot();
+    Check(declared.supported && !declared.overflow && !preflight.attempts &&
+              oldRequests.live == empty.requested_heap_upper && old->ById.empty() &&
+              old->RetainedPublicationSourceUpper() == empty.requested_heap_upper &&
+              entry.live == oldRequests.live + declared.arguments_backing_upper &&
+              declared.additional_requests_upper == empty.requested_heap_upper &&
+              declared.retained_catalog_upper == declared.arguments_backing_upper + empty.shared_blocks_bytes,
+          "the preexisting arguments and initial owner match their independent source declarations");
+    report["source"] = {{"arguments_backing_upper", declared.arguments_backing_upper},
+        {"additional_requests_upper", declared.additional_requests_upper},
+        {"retained_catalog_upper", declared.retained_catalog_upper},
+        {"old_initial_upper", old->RetainedPublicationSourceUpper()}, {"preflight", CloneCounts(preflight)},
+        {"catalog_bytes", sizeof(BlockDefinitionCatalog)}, {"coallocation_bytes", empty.shared_blocks_bytes},
+        {"old_initial", CloneCounts(oldRequests)}, {"entry_before_argument_materialization", CloneCounts(entry)}};
+
+    // Capture all pointer operands before the actual public ReplaceAll call.
+    const auto *display = input.DisplayName.data();
+    const auto *types = input.Types.data();
+    const auto *group = &*input.DigGroups.begin();
+    const auto displayCapacity = input.DisplayName.capacity();
+    const auto typeCapacity = input.Types.capacity();
+    {
+      CloneMeasuredWindow allocation;
+      storage->ReplaceAll(std::move(prepared->byId), std::move(prepared->names));
+    }
+    const auto call = observation::Snapshot();
+    auto current = storage->GetCatalogSnapshot();
+    const auto &output = current->ById.at(PreparedTransferInputs::Id);
+    const auto outName = current->NameToId.find(output.Name);
+    const bool identity = &output == &input && outName != current->NameToId.end() && &*outName == nameEntry &&
+        output.DisplayName.data() == display && output.Types.data() == types &&
+        &*output.DigGroups.begin() == group && output.DisplayName.capacity() == displayCapacity &&
+        output.Types.capacity() == typeCapacity && current->ById.bucket_count() == idBuckets &&
+        current->NameToId.bucket_count() == nameBuckets && output.DigGroups.bucket_count() == digBuckets;
+    const bool shape = current->ById.size() == 1 && current->NameToId.size() == 2 &&
+        current->NameToId.at("prepared_name_without_definition") == PreparedTransferInputs::Id + 1 &&
+        old->ById.empty() && old != current && !SameGeometryCatalog(old, current) &&
+        std::isinf(output.DigGroups.max_load_factor()) && !InspectDefinitionClonePublication(*current).supported;
+    const bool phase = call.epoch == entry.epoch && call.attempts == materialized.attempts + 5 &&
+        call.peak == entry.live + materialized.live + declared.additional_requests_upper &&
+        call.live == entry.live + materialized.live + empty.shared_blocks_bytes &&
+        prepared->byId.empty() && prepared->names.empty() && !call.refusals;
+    const auto tag = current->RetainedPublicationSourceUpper();
+    report["call"] = {{"combined_public_call", CloneCounts(call)}, {"normal_identity_verified", identity},
+        {"normal_payload_verified", shape}, {"normal_phase_verified", phase},
+        {"additional_body_attempts", call.attempts - materialized.attempts},
+        {"by_id_buckets", idBuckets}, {"name_to_id_buckets", nameBuckets}, {"dig_buckets", digBuckets},
+        {"display_capacity", displayCapacity}, {"types_capacity", typeCapacity}, {"actual_tag", tag}};
+    Check(identity && shape && phase,
+          "normal replacement transfers prepared backings and new request phases exactly");
+    Check(tag == declared.retained_catalog_upper,
+          "prepared replacement is missing the declared entry-transfer source upper");
+
+    prepared.reset();
+    const auto pair = observation::Snapshot();
+    Check(pair.live == oldRequests.live + declared.retained_catalog_upper,
+          "the old and transferred catalogs coexist without any remaining moved-from map backing");
+    old.reset();
+    const auto currentOnly = observation::Snapshot();
+    Check(currentOnly.live == declared.retained_catalog_upper,
+          "current catalog retains the input backing once plus its own coallocation");
+    current.reset();
+    storage.reset();
+    const auto retired = observation::Snapshot();
+    Check(!retired.live && !retired.blocks, "both catalog owners retire in the same observed epoch");
+    report["retirement"] = {{"both_versions", CloneCounts(pair)},
+                            {"current_only", CloneCounts(currentOnly)}, {"retired", CloneCounts(retired)}};
+
+    for (size_t prefix = 0; prefix < call.attempts; ++prefix)
+    {
+      UBlockDefinitionStorage target;
+      auto previous = target.GetCatalogSnapshot();
+      std::optional<PreparedTransferInputs> arguments(std::in_place);
+      bool refused = false;
+      {
+        observation::Scope allocation(prefix);
+        try { target.ReplaceAll(std::move(arguments->byId), std::move(arguments->names)); }
+        catch (const std::bad_alloc &) { refused = true; }
+      }
+      const auto failed = observation::Snapshot();
+      arguments.reset();
+      const auto clean = observation::Snapshot();
+      report["refusals"].push_back({{"prefix", prefix}, {"entered_body", prefix >= materialized.attempts},
+          {"attempt", CloneCounts(failed)}, {"after_argument_release", CloneCounts(clean)}});
+      Check(refused && failed.attempts == prefix + 1 && failed.refusals == 1 &&
+                !clean.live && !clean.blocks && target.GetCatalogSnapshot() == previous &&
+                previous->RetainedPublicationSourceUpper() == empty.requested_heap_upper,
+            "the actual refusal preserves prior publication and releases new requests");
+    }
+
+    UBlockDefinitionStorage retry;
+    PreparedTransferInputs retryInputs;
+    const auto retrySource = BoundPreparedDefinitionPublication(retryInputs.byId, retryInputs.names);
+    retry.ReplaceAll(std::move(retryInputs.byId), std::move(retryInputs.names));
+    const auto retryTag = retry.GetCatalogSnapshot()->RetainedPublicationSourceUpper();
+    Check(retrySource.supported && !retrySource.overflow &&
+              retrySource.retained_catalog_upper == declared.retained_catalog_upper && retryTag == tag,
+          "the same prepared source retries after all actual refusal prefixes");
+    report["retry_tag"] = retryTag;
+    report["status"] = "PASS_SCOPED_PREPARED_DEFINITION_SOURCE";
+  }
+  catch (const std::exception &error)
+  {
+    report["failure"] = error.what();
+  }
+  const bool written = CloneWriteExclusive(reportPath, report);
+  std::cout << report.at("status").get<std::string>() << " " << reportPath << std::endl;
+  return written && report.at("status") == "PASS_SCOPED_PREPARED_DEFINITION_SOURCE" ? 0 : 1;
+}
+
 inline int RunInitialSource(const std::filesystem::path &reportPath)
 {
-  CloneJson report{{"schema", "block-definition-initial-source.v1"},
+  CloneJson report{{"schema", "block-definition-initial-source.v2"},
                    {"status", "FAIL"}, {"refusals", CloneJson::array()}};
   try
   {
@@ -380,13 +574,10 @@ inline int RunInitialSource(const std::filesystem::path &reportPath)
     {
       BlockDefinitionCatalog raw, detached(*initial), assigned;
       assigned = *initial;
-      UBlockDefinitionStorage direct;
-      direct.ReplaceAll({}, {});
       const bool unqualified = !raw.RetainedPublicationSourceUpper() &&
-          !detached.RetainedPublicationSourceUpper() && !assigned.RetainedPublicationSourceUpper() &&
-          !direct.GetCatalogSnapshot()->RetainedPublicationSourceUpper();
-      report["raw_copy_and_replace_all_unqualified"] = unqualified;
-      Check(unqualified, "raw catalogs and direct replacement do not gain a factory tag");
+          !detached.RetainedPublicationSourceUpper() && !assigned.RetainedPublicationSourceUpper();
+      report["raw_and_copy_unqualified"] = unqualified;
+      Check(unqualified, "raw catalogs and detached copies do not gain a factory tag");
     }
 
     std::weak_ptr<const BlockDefinitionCatalog> weak = initial;
@@ -639,6 +830,7 @@ inline int RunCloneSource(const std::filesystem::path &scratch,
     byId.emplace(extraId, std::move(extra));
     byId.reserve(1024);
     names.reserve(2048);
+    const auto transfer = BoundPreparedDefinitionPublication(byId, names);
     owner.storage->ReplaceAll(std::move(byId), std::move(names));
     UBlockDefinitionStorage::ReleaseThreadReads();
 
@@ -649,8 +841,10 @@ inline int RunCloneSource(const std::filesystem::path &scratch,
     { observation::Scope zero(0); preflight = InspectDefinitionClonePublication(*versions[0]); }
     Check(preflight.supported && !preflight.overflow && !observation::Snapshot().attempts,
           "the clone input inspection makes no ordinary allocation request");
-    Check(versions[0]->RetainedPublicationSourceUpper() == 0,
-          "directly supplied predecessor is outside the ordinary publication tag profile");
+    const auto initialTag = versions[0]->RetainedPublicationSourceUpper();
+    report["prepared_predecessor_retained_source_upper"] = initialTag;
+    Check(transfer.supported && !transfer.overflow && initialTag == transfer.retained_catalog_upper,
+          "direct predecessor carries its own prepared source without implying a clone source");
     const auto mergeOnly = BoundDefinitionPublication(InspectDefinitionPublication(owner.merge));
     report["merge_only_upper"] = mergeOnly.requested_heap_upper;
     report["source_preflight_zero_requests"] = true;
@@ -754,7 +948,7 @@ inline int RunCloneSource(const std::filesystem::path &scratch,
       const auto counts = observation::Snapshot();
       Check(refused && counts.refusals && counts.attempts == prefix + 1 &&
                 !counts.live && !counts.blocks && counts.peak <= firstSource.requested_heap_upper &&
-                trial.GetCatalogSnapshot() == old && old->RetainedPublicationSourceUpper() == 0 &&
+                trial.GetCatalogSnapshot() == old && old->RetainedPublicationSourceUpper() == initialTag &&
                 old->ById.at(owner.id).Lighting.Emission == 14 &&
                 !failed.PreviousCatalog && !failed.CurrentCatalog,
             "each actual prefix preserves the exact predecessor and retires the failed candidate");
@@ -778,8 +972,11 @@ inline int RunCloneSource(const std::filesystem::path &scratch,
     const auto unqualified = unsupported.GetCatalogSnapshot();
     const auto &sourceGroups = unqualified->ById.at(extraId).DigGroups;
     const auto rejectedSource = InspectDefinitionClonePublication(*unqualified);
+    const auto preparedSource = BoundPreparedDefinitionPublication(unqualified->ById, unqualified->NameToId);
     const auto fallback = unsupported.TryReplaceEmission(unqualified, owner.id, 6);
-    Check(!rejectedSource.supported && sourceGroups.load_factor() > sourceGroups.max_load_factor() &&
+    Check(!rejectedSource.supported && preparedSource.supported && !preparedSource.overflow &&
+              unqualified->RetainedPublicationSourceUpper() == preparedSource.retained_catalog_upper &&
+              sourceGroups.load_factor() > sourceGroups.max_load_factor() &&
               fallback.Status == BlockEmissionPublicationStatus::Published &&
               fallback.PreviousCatalog == unqualified &&
               fallback.CurrentCatalog == unsupported.GetCatalogSnapshot() &&
@@ -789,6 +986,7 @@ inline int RunCloneSource(const std::filesystem::path &scratch,
     report["unsupported_nested_rehash"] = {{"old_buckets", sourceGroups.bucket_count()},
         {"new_buckets", fallback.CurrentCatalog->ById.at(extraId).DigGroups.bucket_count()},
         {"source_load", sourceGroups.load_factor()}, {"source_max_load", sourceGroups.max_load_factor()},
+        {"prepared_predecessor_tag", unqualified->RetainedPublicationSourceUpper()},
         {"published_tag", fallback.CurrentCatalog->RetainedPublicationSourceUpper()}};
     report["first_clone_refusal_prefix_count"] = firstAttempts;
     report["status"] = "PASS_SCOPED_EXACT_PREDECESSOR_SOURCE";

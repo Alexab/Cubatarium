@@ -476,6 +476,8 @@ static void TestResourceCatalogCensus()
 
 int main(int argc,char **argv)
 {
+  if (argc == 3 && std::string(argv[1]) == "--block-definition-prepared-source")
+    return cutum::block_emission_publication_fixture::RunPreparedSource(argv[2]);
   if (argc == 3 && std::string(argv[1]) == "--block-definition-initial-source")
     return cutum::block_emission_publication_fixture::RunInitialSource(argv[2]);
   if (argc == 4 && std::string(argv[1]) == "--block-emission-clone-source")
