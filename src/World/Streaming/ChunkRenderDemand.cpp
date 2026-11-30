@@ -172,8 +172,28 @@ UChunkRenderDemandStore::Find(glm::ivec3 coord) const
 
 ChunkRenderDemandRecord &UChunkRenderDemandStore::GetOrCreate(glm::ivec3 coord)
 {
-  ChunkRenderDemandRecord &rec = Records_[coord];
+  const auto inserted = Records_.try_emplace(coord);
+  ChunkRenderDemandRecord &rec = inserted.first->second;
   rec.coord = coord;
+  if (inserted.second)
+  {
+    // An implicitly moved-from store can retain its scalar cursor while
+    // its map is empty. The first actual node always starts its own ring.
+    if (Records_.size() == 1)
+    {
+      rec.maintenance_links = {coord, coord};
+      ReconcileCursorCoord_ = coord;
+      ReconcileCursorValid_ = true;
+    }
+    else
+    {
+      auto &next = Records_.find(ReconcileCursorCoord_)->second;
+      auto &previous = Records_.find(next.maintenance_links.previous)->second;
+      rec.maintenance_links = {previous.coord, next.coord};
+      previous.maintenance_links.next = coord;
+      next.maintenance_links.previous = coord;
+    }
+  }
   return rec;
 }
 
@@ -207,7 +227,9 @@ void UChunkRenderDemandStore::BindIdentity(glm::ivec3 coord,
     const auto sample_lease = rec.world_epoch == world_epoch
                                   ? rec.light_sample_lease
                                   : ChunkRenderDemandRecord::LightSampleLease{};
+    const auto maintenance_links = rec.maintenance_links;
     rec = ChunkRenderDemandRecord{};
+    rec.maintenance_links = maintenance_links;
     rec.light_sample_lease = sample_lease;
     rec.coord = coord;
     rec.world_epoch = world_epoch;
@@ -225,11 +247,21 @@ void UChunkRenderDemandStore::Remove(glm::ivec3 coord)
   if (it != Records_.end())
   {
     UpdateCachedUnsatisfiedBreakdown(SnapshotDemand(it->second), {});
-    Records_.erase(it);
-    if (ReconcileCursorValid_ && coord == ReconcileCursorCoord_)
+    if (Records_.size() == 1)
     {
       ReconcileCursorValid_ = false;
     }
+    else
+    {
+      const auto links = it->second.maintenance_links;
+      Records_.find(links.previous)->second.maintenance_links.next = links.next;
+      Records_.find(links.next)->second.maintenance_links.previous = links.previous;
+      if (coord == ReconcileCursorCoord_)
+      {
+        ReconcileCursorCoord_ = links.next;
+      }
+    }
+    Records_.erase(it);
   }
 }
 
@@ -244,7 +276,9 @@ void UChunkRenderDemandStore::RemoveGeometry(glm::ivec3 coord)
   const auto before = SnapshotDemand(*record);
   const auto lease = record->light_sample_lease;
   const auto epoch = record->world_epoch;
+  const auto maintenance_links = record->maintenance_links;
   *record = ChunkRenderDemandRecord{};
+  record->maintenance_links = maintenance_links;
   record->coord = coord;
   record->world_epoch = epoch;
   record->light_sample_lease = lease;
@@ -261,7 +295,9 @@ void UChunkRenderDemandStore::RequestLightSample(glm::ivec3 coord,
   if (record.world_epoch != world_epoch)
   {
     const auto before = SnapshotDemand(record);
+    const auto maintenance_links = record.maintenance_links;
     record = ChunkRenderDemandRecord{};
+    record.maintenance_links = maintenance_links;
     record.coord = coord;
     record.world_epoch = world_epoch;
     TraceDemandTransition(coord, before, record,
@@ -1150,30 +1186,12 @@ UChunkRenderDemandStore::ReconcileMaintenance(int max_n, double now_ms)
   {
     return stats;
   }
-  auto it = Records_.begin();
-  if (ReconcileCursorValid_)
-  {
-    const auto cursor = Records_.find(ReconcileCursorCoord_);
-    if (cursor != Records_.end())
-    {
-      it = std::next(cursor);
-      if (it == Records_.end())
-      {
-        it = Records_.begin();
-      }
-    }
-    else
-    {
-      ReconcileCursorValid_ = false;
-    }
-  }
   const size_t max_checked =
       std::min(static_cast<size_t>(max_n), Records_.size());
   size_t checked = 0;
-  while (checked < max_checked && it != Records_.end())
+  while (checked < max_checked)
   {
-    const auto current = it;
-    ChunkRenderDemandRecord &rec = it->second;
+    auto &rec = Records_.find(ReconcileCursorCoord_)->second;
     ++stats.checked;
     if (rec.desired_geom_rev != rec.published_geom_rev ||
         rec.desired_light_rev != rec.published_light_rev ||
@@ -1259,14 +1277,8 @@ UChunkRenderDemandStore::ReconcileMaintenance(int max_n, double now_ms)
     {
       ++stats.retained_awaiting;
     }
-    ReconcileCursorCoord_ = current->first;
-    ReconcileCursorValid_ = true;
-    ++it;
+    ReconcileCursorCoord_ = rec.maintenance_links.next;
     ++checked;
-  }
-  if (it == Records_.end())
-  {
-    ReconcileCursorValid_ = false;
   }
   return stats;
 }

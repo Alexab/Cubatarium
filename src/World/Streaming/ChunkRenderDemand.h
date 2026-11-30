@@ -147,6 +147,13 @@ struct ChunkRenderDemandRecord
   uint64_t open_sky_repair_published_geom_rev{0};
   uint64_t open_sky_repair_published_light_rev{0};
   uint64_t open_sky_repair_published_attempt_id{0};
+  // Intrusive coordinates, not extra owning nodes. Rehash-independent;
+  // copied records retain links within their independent copied store.
+  struct MaintenanceLinks
+  {
+    glm::ivec3 previous{0};
+    glm::ivec3 next{0};
+  } maintenance_links;
 };
 
 /// A light field can keep its revision after a block ID change. This checks
@@ -398,6 +405,7 @@ public:
   static constexpr double kStallFailMs = 30000.0;
 
 private:
+  friend struct ChunkRenderDemandMaintenanceTestAccess;
 
   struct DemandSnapshot
   {
@@ -508,6 +516,8 @@ private:
       const std::function<bool(glm::ivec3)> &needs_work);
   uint64_t NextLightSampleLeaseId_{1};
   uint64_t NextAttemptId_{1};
+  // Next-to-visit coordinate in an intrusive circular queue. New records
+  // append immediately before it, behind all current waiters.
   glm::ivec3 ReconcileCursorCoord_{0};
   bool ReconcileCursorValid_{false};
   uint64_t AlreadySatisfiedSkipN_{0};

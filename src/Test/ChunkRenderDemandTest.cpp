@@ -5,9 +5,28 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstddef>
+#include <utility>
 #include <cstdlib>
 #include <limits>
 #include <stdexcept>
+
+namespace cutum
+{
+// No production data or runtime policy. This common-field probe also compiles
+// against the original .cpp, whose cursor names the last-visited anchor.
+struct ChunkRenderDemandMaintenanceTestAccess
+{
+  static glm::ivec3 Cursor(const UChunkRenderDemandStore &store)
+  {
+    return store.ReconcileCursorCoord_;
+  }
+  static size_t Buckets(const UChunkRenderDemandStore &store)
+  {
+    return store.Records_.bucket_count();
+  }
+};
+}
 
 namespace
 {
@@ -21,6 +40,226 @@ void Expect(bool cond, const char *msg)
     std::fprintf(stderr, "FAIL: %s\n", msg);
     ++gFails;
   }
+}
+
+void TestMaintenanceContinuation()
+{
+  using cutum::UChunkRenderDemandStore;
+  using Access = cutum::ChunkRenderDemandMaintenanceTestAccess;
+  static constexpr int target_count = 257, budget = 128, churn_passes = 256;
+  const auto seed = [](UChunkRenderDemandStore &store, glm::ivec3 coord,
+                       uint64_t revision = 1)
+  {
+    store.NoteDemand(coord, revision, revision);
+    store.Find(coord)->attempt_created_ms = 1.0;
+  };
+  const auto bounded = [](const UChunkRenderDemandStore::ReconcileStats &stats)
+  {
+    Expect(stats.checked >= 0 && stats.checked <= budget,
+           "maintenance visits stay within the original 128 budget");
+    Expect(stats.reclaim_coords.size() <= 16,
+           "maintenance keeps the original 16 reclaim bound");
+  };
+  {
+    UChunkRenderDemandStore fixed;
+    for (int i = 0; i < target_count; ++i)
+      seed(fixed, {i, 0, 0});
+    const auto initial_cursor = Access::Cursor(fixed);
+    Expect(fixed.ReconcileMaintenance(0, 1000.0).checked == 0 &&
+               Access::Cursor(fixed) == initial_cursor,
+           "zero maintenance budget preserves continuation");
+    int cancelled = 0, calls = 0, max_checked = 0;
+    size_t max_reclaim = 0;
+    for (int pass = 0; pass < 3; ++pass)
+    {
+      const auto stats = fixed.ReconcileMaintenance(budget, 1000.0);
+      ++calls;
+      bounded(stats);
+      cancelled += stats.orphan_active;
+      max_checked = std::max(max_checked, stats.checked);
+      max_reclaim = std::max(max_reclaim, stats.reclaim_coords.size());
+    }
+    Expect(cancelled == target_count,
+           "257 static records drain within ceil(257/128)=3 calls");
+    for (int i = 0; i < target_count; ++i)
+      Expect(!fixed.Find({i, 0, 0})->has_active_attempt,
+             "static drain visits every original record");
+    std::printf("maintenance_static calls=%d total_cancelled=%d "
+                "max_checked=%d max_reclaim=%zu\n",
+                calls, cancelled, max_checked, max_reclaim);
+  }
+  {
+    UChunkRenderDemandStore churn;
+    bool persistent[target_count];
+    std::fill(std::begin(persistent), std::end(persistent), true);
+    for (int i = 0; i < target_count; ++i)
+      seed(churn, {i, 0, 0});
+    size_t previous_buckets = Access::Buckets(churn);
+    int natural_rehashes = 0, deadline = 3, elapsed = 0;
+    int passes = 0, anchor_erases = 0, max_checked = 0;
+    int deadline_windows = 0, deadline_checks = 0, deadline_failures = 0;
+    size_t max_reclaim = 0;
+    uint64_t revision = 1;
+    int arrival = 0;
+    for (int pass = 0; pass < churn_passes; ++pass)
+    {
+      const auto stats = churn.ReconcileMaintenance(budget, 1000.0);
+      ++passes;
+      bounded(stats);
+      max_checked = std::max(max_checked, stats.checked);
+      max_reclaim = std::max(max_reclaim, stats.reclaim_coords.size());
+      if (++elapsed >= deadline)
+      {
+        ++deadline_windows;
+        for (int i = 0; i < target_count; ++i)
+          if (persistent[i])
+          {
+            const bool target_visited = !churn.Find({i, 0, 0})->has_active_attempt;
+            ++deadline_checks;
+            if (!target_visited) ++deadline_failures;
+            Expect(target_visited,
+                   "persistent targets meet their predeclared fairness deadline");
+          }
+      }
+      // Positive: remove its next anchor. Genuine original .cpp control:
+      // remove its actual last-visited anchor, exercising the old reset.
+      const auto anchor = Access::Cursor(churn);
+      if (anchor.y == 0 && anchor.z == 0 && anchor.x >= 0 &&
+          anchor.x < target_count)
+        persistent[anchor.x] = false;
+      if (churn.Find(anchor)) ++anchor_erases;
+      churn.Remove(anchor);
+      seed(churn, anchor, revision);
+      // Exactly two genuinely new arrivals per pass; no reserve/rehash API.
+      for (int added = 0; added < 2; ++added)
+        seed(churn, {100000 + arrival++, 0, 1}, revision);
+      const auto buckets = Access::Buckets(churn);
+      if (buckets != previous_buckets)
+      {
+        ++natural_rehashes;
+        previous_buckets = buckets;
+        // Re-arm surviving targets at the actual rehash boundary. All
+        // current N waiters precede future arrivals, so ceil(N/128) calls
+        // suffice under the same continued two-arrival/anchor-erase churn.
+        ++revision;
+        for (int i = 0; i < target_count; ++i)
+          if (persistent[i])
+            seed(churn, {i, 0, 0}, revision);
+        deadline = static_cast<int>((churn.Size() + budget - 1) / budget);
+        elapsed = 0;
+      }
+    }
+    Expect(natural_rehashes > 0,
+           "bounded growth exercises natural unordered_map rehash");
+    int survivors = 0;
+    for (int i = 0; i < target_count; ++i)
+      if (persistent[i]) ++survivors;
+    Expect(survivors > 0, "fairness retains original persistent target witnesses");
+    Expect(elapsed >= deadline, "final rehash fairness deadline was exercised");
+    std::printf("maintenance_churn passes=%d arrivals=%d anchor_erases=%d "
+                "natural_rehashes=%d surviving_original_targets=%d "
+                "deadline_windows=%d deadline_checks=%d deadline_failures=%d "
+                "last_deadline_calls=%d last_elapsed_calls=%d "
+                "max_checked=%d max_reclaim=%zu\n",
+                passes, arrival, anchor_erases, natural_rehashes, survivors,
+                deadline_windows, deadline_checks, deadline_failures,
+                deadline, elapsed, max_checked, max_reclaim);
+    const auto original_cursor = Access::Cursor(churn);
+    auto copy = churn;
+    UChunkRenderDemandStore assigned;
+    seed(assigned, {-1, -1, -1});
+    assigned = churn;
+    for (int i = 0; i < target_count; ++i)
+    {
+      seed(copy, {i, 0, 0}, 99);
+      seed(assigned, {i, 0, 0}, 99);
+    }
+    for (int i = 0; i < arrival; ++i)
+    {
+      seed(copy, {100000 + i, 0, 1}, 99);
+      seed(assigned, {100000 + i, 0, 1}, 99);
+    }
+    size_t copy_cancelled = 0, assigned_cancelled = 0;
+    for (size_t pass = 0; pass < (churn.Size() + budget - 1) / budget; ++pass)
+    {
+      const auto copied = copy.ReconcileMaintenance(budget, 1000.0);
+      const auto copied_assignment = assigned.ReconcileMaintenance(budget, 1000.0);
+      bounded(copied);
+      bounded(copied_assignment);
+      copy_cancelled += copied.orphan_active;
+      assigned_cancelled += copied_assignment.orphan_active;
+    }
+    Expect(copy_cancelled == copy.Size() &&
+               assigned_cancelled == assigned.Size(),
+           "copy and assignment retain every independently owned ring node");
+    Expect(Access::Cursor(churn) == original_cursor &&
+               churn.Find({0, 0, 0})->desired_geom_rev != 99,
+           "copy/assignment do not share records or maintenance cursors");
+    copy.Clear();
+    Expect(copy.ReconcileMaintenance(budget, 1000.0).checked == 0,
+           "clear retires the maintenance ring");
+    seed(copy, {7, 7, 7});
+    Expect(copy.ReconcileMaintenance(budget, 1000.0).orphan_active == 1,
+           "first insert after clear starts an independent ring");
+    auto moved = std::move(copy);
+    Expect(moved.Find({7, 7, 7}) != nullptr,
+           "move transfers the actual mapped ring");
+    if (copy.Size() == 0)
+    {
+      seed(copy, {8, 8, 8});
+      Expect(copy.ReconcileMaintenance(budget, 1000.0).orphan_active == 1,
+             "moved-from empty store starts a fresh ring without clear");
+    }
+    UChunkRenderDemandStore moved_assignment;
+    seed(moved_assignment, {-7, -7, -7});
+    moved_assignment = std::move(moved);
+    Expect(moved_assignment.Find({7, 7, 7}) != nullptr,
+           "move assignment replaces the previous ring owner");
+    if (moved.Size() == 0)
+    {
+      seed(moved, {9, 9, 9});
+      Expect(moved.ReconcileMaintenance(budget, 1000.0).orphan_active == 1,
+             "move-assigned empty source also starts its own ring");
+    }
+    moved_assignment.Remove({7, 7, 7});
+    Expect(moved_assignment.Size() == 0 &&
+               moved_assignment.ReconcileMaintenance(budget, 1000.0).checked == 0,
+           "last-node erase retires the ring");
+    seed(moved_assignment, {10, 10, 10});
+    Expect(moved_assignment.ReconcileMaintenance(budget, 1000.0).orphan_active == 1,
+           "insert after last-node erase starts an independent ring");
+  }
+  {
+    UChunkRenderDemandStore identities;
+    for (int i = 0; i < target_count; ++i)
+    {
+      const glm::ivec3 coord{i, 2, 0};
+      seed(identities, coord);
+      identities.BindIdentity(coord, 7, 42);
+      identities.RequestLightSample(coord, 8, 0, 2);
+      identities.RemoveGeometry(coord);
+      seed(identities, coord);
+    }
+    int cancelled = 0;
+    for (int pass = 0; pass < 3; ++pass)
+    {
+      const auto stats = identities.ReconcileMaintenance(budget, 1000.0);
+      bounded(stats);
+      cancelled += stats.orphan_active;
+    }
+    Expect(cancelled == target_count,
+           "identity/world-epoch/geometry resets preserve ring membership");
+  }
+  using Record = cutum::ChunkRenderDemandRecord;
+  // Appended after the previous uint64 tail: this offset is the old complete
+  // record size for the pinned ABI. Measured peaks never become source caps.
+  static_assert(offsetof(Record, maintenance_links) % alignof(Record) == 0,
+                "old record has no new tail-padding ambiguity");
+  std::printf("maintenance layout old_record=%zu new_record=%zu delta=%zu "
+              "links=%zu store=%zu extra_heap_owners=0\n",
+              offsetof(Record, maintenance_links), sizeof(Record),
+              sizeof(Record) - offsetof(Record, maintenance_links),
+              sizeof(Record::MaintenanceLinks), sizeof(UChunkRenderDemandStore));
 }
 
 } // namespace
@@ -41,6 +280,8 @@ int main()
   using cutum::LitApplyPlan;
   using cutum::TryPreferKickOrForceDirty;
   using cutum::UChunkRenderDemandStore;
+
+  TestMaintenanceContinuation();
 
   UChunkRenderDemandStore store;
   store.Clear();
