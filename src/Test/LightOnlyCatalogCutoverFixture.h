@@ -23,6 +23,7 @@
 #include <chrono>
 #include <cmath>
 #include <filesystem>
+#include <functional>
 #include <stdexcept>
 #include <vector>
 
@@ -420,33 +421,90 @@ template<class Counts> Json Counters(const Counts &counts)
           {"geometry_copy_calls", counts.GeometryCopyCalls}, {"geometry_copy_bytes", counts.GeometryCopyBytes}};
 }
 
-inline Json Settle(UWorld &world)
+inline unsigned UnknownGeometryNeighbors(const UBlockWorld &blocks, glm::ivec3 coord)
+{
+  const std::array<glm::ivec3, 6> offsets{{{-1, 0, 0}, {1, 0, 0}, {0, -1, 0},
+                                           {0, 1, 0}, {0, 0, -1}, {0, 0, 1}}};
+  unsigned mask{};
+  for (size_t i = 0; i < offsets.size(); ++i)
+    if (blocks.CaptureInputStamp(coord + offsets[i], false, true).missingEvidence == MissingChunkEvidence::Unknown)
+      mask |= 1u << i;
+  return mask;
+}
+
+inline Json Settle(UWorld &world, Json *receipt = nullptr, const char *phase = "settle",
+                   const std::function<void()> &beforeMeshDrain = {})
 {
   auto &mesh = world.GetMeshService();
   auto &blocks = world.GetBlockWorld();
   auto &registry = world.GetBlockRegistry();
   auto &cache = mesh.GetCache();
   int completed{}, scheduled{}, syncRebuilt{};
+  const auto fail = [&](const char *reason, int tick) -> Json
+  {
+    if (receipt)
+    {
+      Json sectors = Json::array();
+      const auto catalog = registry.GetDefinitionsCatalogSnapshot();
+      blocks.GetChunkManager().ForEachChunk([&](const UChunk &chunk)
+      {
+        const auto coord = chunk.GetCoord();
+        int32_t index{}, size{};
+        const auto queue = cache.GetDirtyQueueTrace(coord, index, size);
+        const auto *demand = cache.GetRenderDemandStore().Find(coord);
+        sectors.push_back({{"coord", Components(coord)}, {"unknown_geometry_faces", UnknownGeometryNeighbors(blocks, coord)},
+            {"current_render_field", bool(blocks.CaptureRenderLightSnapshot(coord))},
+            {"current_light_calculation", blocks.HasCompleteLightSamplingCalculation(coord, catalog)},
+            {"current_light_settlement", world.HasCurrentChunkSliceLightSettlement(coord)},
+            {"field_revision", chunk.GetLightFieldRevision()}, {"demand_epoch", demand ? demand->world_epoch : 0},
+            {"settled_light_revision", demand ? demand->settled_light_rev : 0},
+            {"desired_geometry_revision", demand ? demand->desired_geom_rev : 0},
+            {"dirty_queue_kind", queue}, {"dirty_queue_index", index}, {"dirty_queue_size", size},
+            {"capture_pending", cache.HasPendingCaptureWork(coord)}, {"mesh_inflight", cache.HasInflightMeshBuild(coord)},
+            {"geometry_awaiting_light", cache.IsGeometryAwaitingLight(coord)},
+            {"publications", cache.GetPublishCount(coord)}, {"drawable", cache.HasDrawableGreedyMesh(coord)}});
+      });
+      const auto &defer = cache.GetLastMeshSnapshotDeferStats();
+      (*receipt)["terminal_settle_failure"] = {{"phase", phase}, {"reason", reason}, {"drain_ticks", tick},
+          {"capture_epoch", cache.GetCaptureStore().WorldEpoch()},
+          {"physical_capture", cache.GetCaptureStore().LightInputsPolicy() == MeshLightInputs::PhysicalField},
+          {"emission_pending", world.HasPendingBlockEmissionRefresh()}, {"light_pending", world.HasPendingAsyncRelightWork()},
+          {"mesh_pending", cache.HasPendingAsyncMeshWork()}, {"mesh_completed", cache.GetMeshCompletedSize()},
+          {"dirty", cache.GetDirtyCount()}, {"capture_pending", cache.GetPendingCaptureCount()},
+          {"gpu_pending", cache.GetPendingGpuAppliesCount()}, {"geometry_awaiting_light", cache.GetGeometryAwaitingLightCount()},
+          {"field_refresh_pending", cache.GetPublishedLightRefreshPendingCount()},
+          {"completed", completed}, {"scheduled", scheduled}, {"sync_rebuilt", syncRebuilt},
+          {"last_capture_defer", {{"missing_faces", defer.MissingNeighborFaces}, {"missing_band", defer.MissingCaptureBand},
+              {"dependencies", defer.DependencyChanged}, {"publication_rejected", defer.PublicationRejected},
+              {"store_commit_rejected", defer.StoreCommitRejected}, {"allocation_refused", defer.AllocationRefused},
+              {"budget", defer.RefreshCountBudget}, {"pipeline_bytes", defer.PipelineBytes}}},
+          {"sections", std::move(sectors)}};
+    }
+    throw std::runtime_error(reason);
+  };
   for (int tick = 0; tick < 32; ++tick)
   {
     const bool lightServed = world.DrainPendingBlockEmissionRefresh();
     if (world.HasPendingAsyncRelightWork())
     {
-      Require(world.WaitForPendingRelightJobsFor(std::chrono::seconds(2)),
-              "fixed-scene actual light workers reach idle");
+      if (!world.WaitForPendingRelightJobsFor(std::chrono::seconds(2)))
+        fail("fixed-scene actual light workers do not reach idle", tick + 1);
       world.DrainAsyncRelightResults(32, true, false);
     }
+    if (beforeMeshDrain)
+      beforeMeshDrain();
     const auto stats = mesh.RebuildDirtyChunksWithStats(blocks, registry, 32, 32);
     completed += stats.Completed;
     scheduled += stats.Scheduled;
     syncRebuilt += stats.SyncRebuilt;
-    Require(mesh.WaitForAsyncMeshIdleFor(std::chrono::seconds(2)), "fixed-scene actual mesh workers reach idle");
+    if (!mesh.WaitForAsyncMeshIdleFor(std::chrono::seconds(2)))
+      fail("fixed-scene actual mesh workers do not reach idle", tick + 1);
     if (lightServed && !world.HasPendingAsyncRelightWork() && !cache.HasPendingAsyncMeshWork() &&
         !cache.HasPendingDirty() && !cache.GetPendingCaptureCount() && !cache.GetPendingGpuAppliesCount())
       return {{"drain_ticks", tick + 1}, {"completed", completed}, {"scheduled", scheduled},
               {"sync_rebuilt", syncRebuilt}, {"quiescent", true}};
   }
-  throw std::runtime_error("fixed scene does not settle through actual light and mesh drains");
+  return fail("fixed scene does not settle through actual light and mesh drains", 32);
 }
 
 inline void Run(const fs::path &root, const fs::path &reportPath, Json &report)
@@ -548,8 +606,29 @@ inline void Run(const fs::path &root, const fs::path &reportPath, Json &report)
     const auto live = bindingOwner.lock();
     return live ? live->PrepareForWorld(epoch, geometry, light) : nullptr;
   });
-  mesh.RebuildAll(blocks, registry);
-  receipt["cold_settle"] = Settle(*world);
+  // RebuildAll would clear the cache and bump the capture epoch, then drain
+  // immediately. Install the same ordinary dirty cohort first, record the
+  // verified light settlement on that final epoch, then run the ordinary drain.
+  mesh.RebuildDirtyChunksWithStats(blocks, registry, 0, 0);
+  cache.MarkAllDirtyFromWorld(blocks, true);
+  Require(cache.GetCaptureStore().LightInputsPolicy() == MeshLightInputs::PhysicalField,
+          "cold fixture enters the actual PhysicalField capture policy before requesting geometry");
+  auto &bootstrap = receipt["cold_bootstrap"];
+  bootstrap = {{"capture_epoch", cache.GetCaptureStore().WorldEpoch()}, {"sections", Json::array()}};
+  for (const auto coord : targets)
+  {
+    const auto unknown = UnknownGeometryNeighbors(blocks, coord);
+    const bool certificate = blocks.HasCompleteLightSamplingCalculation(coord, oldCatalog);
+    const bool settledBefore = world->HasCurrentChunkSliceLightSettlement(coord);
+    world->NoteChunkSliceLightCalculationSettled(coord);
+    const bool settled = world->HasCurrentChunkSliceLightSettlement(coord);
+    bootstrap["sections"].push_back({{"coord", Components(coord)}, {"unknown_geometry_faces", unknown},
+        {"current_light_calculation", certificate}, {"settled_before_notification", settledBefore},
+        {"settled_after_notification", settled}});
+    Require(!unknown && certificate && settled,
+            "cold publication has known source neighbors and actual current light settlement in the final mesh epoch");
+  }
+  receipt["cold_settle"] = Settle(*world, &receipt, "cold_baseline");
   Require(cache.HasDrawableGreedyMesh(Section) && !cache.HasLiveGpuDraw(Section) &&
               cache.GetCaptureStore().LightInputsPolicy() == MeshLightInputs::PhysicalField,
           "selected scene warms the actual CPU physical geometry publication to idle");
@@ -578,6 +657,10 @@ inline void Run(const fs::path &root, const fs::path &reportPath, Json &report)
   {
     GeometryWorkObservation work;
     UGeometryWorkObservationScope observe(work);
+    const auto oldLease = cache.GetPublishedRenderLightBinding(Section);
+    Require(oldLease && oldLease->LightSnapshot().LightCatalog() == oldCatalog,
+            "the predecessor is the actual bound catalog before the scalar edit");
+    const auto oldField = oldLease->LightSnapshot();
     const auto publication = core.SetRuntimeBlockEmission(source, 6);
     Require(publication.Status == BlockEmissionPublicationStatus::Published && publication.Id == source &&
                 publication.PreviousEmission == 14 && publication.Emission == 6 &&
@@ -586,7 +669,31 @@ inline void Run(const fs::path &root, const fs::path &reportPath, Json &report)
                 SameGeometryCatalog(publication.PreviousCatalog, publication.CurrentCatalog) &&
                 registry.GetLightEmission(source) == 6 && blocks.GetBlock(Emitter) == source,
             "ordinary typed Core publication changes only the live same-ID emission with preserved geometry lineage");
-    const auto settled = Settle(*world);
+    bool sawStaleBinding = false;
+    const auto verifyStaleBinding = [&]
+    {
+      if (sawStaleBinding)
+        return;
+      const auto currentField = blocks.CaptureRenderLightSnapshot(Section);
+      if (!currentField)
+        return;
+      const auto geometry = blocks.CaptureCurrentGeometryRenderInputs(Section);
+      const auto epoch = cache.GetCaptureStore().WorldEpoch();
+      Require(currentField->LightCatalog() == publication.CurrentCatalog &&
+                  oldField.LightCatalog() == publication.PreviousCatalog &&
+                  currentField->MatchesGeometry(oldLease->GeometryInputs()) &&
+                  oldLease->LightSnapshot().LightCatalog() == oldCatalog &&
+                  oldLease->Matches(epoch, geometry, oldField) &&
+                  !oldLease->Matches(epoch, geometry, *currentField),
+              "before cache refresh the actual old binding retains its old field but rejects new full authority over the same geometry");
+      receipt["stale_binding_before_cache_refresh"] = {{"lease", reinterpret_cast<uintptr_t>(oldLease.get())},
+          {"world_epoch", epoch}, {"old_field_revision", oldField.FieldRevision()},
+          {"current_field_revision", currentField->FieldRevision()}, {"same_geometry", true},
+          {"matches_old_full_field", true}, {"matches_current_full_field", false}};
+      sawStaleBinding = true;
+    };
+    const auto settled = Settle(*world, &receipt, "emission_only", verifyStaleBinding);
+    Require(sawStaleBinding, "the same emission service window sees the stale binding before refreshing it");
     after = ObserveFrame(*world, *textures, *bindings, backend, pass, program, target, probe, receiver, 6, false);
     after["mesh_service"] = settled;
     after["geometry_work"] = Counters(work.Snapshot());
@@ -621,7 +728,7 @@ inline void Run(const fs::path &root, const fs::path &reportPath, Json &report)
     UGeometryWorkObservationScope observe(work);
     Require(world->DelBlockAt(Receivers[1]) && blocks.GetBlock(Receivers[1]) == BLOCK_AIR,
             "ordinary world geometry edit removes only the second floor receiver");
-    const auto settled = Settle(*world);
+    const auto settled = Settle(*world, &receipt, "geometry_edit");
     control = ObserveFrame(*world, *textures, *bindings, backend, pass, program, target, probe, receiver, 6, true);
     control["mesh_service"] = settled;
     control["geometry_work"] = Counters(work.Snapshot());
