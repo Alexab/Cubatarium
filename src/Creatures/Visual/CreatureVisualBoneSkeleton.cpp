@@ -17,6 +17,7 @@
 #include "Game/Inventory/InventoryTypes.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ItemInspectionSource.h"
+#include "Items/NaturalWornBodyFieldAudit.h"
 #include "Pose/BoneSkeleton/BoneSkeletonPoseEngine.h"
 #include "Pose/BoneSkeleton/SkeletalAnimationProfiles.h"
 #include "Pose/HumanBowPose.h"
@@ -292,6 +293,9 @@ void UCreatureVisualBoneSkeleton::SubmitDraw(const CreatureDrawContext &ctx,
       MeshAsset ? MeshAsset->geometry.modelScale : 1.f);
 
   CreatureDrawQueue &queue = *ctx.Queue;
+  auto *natural = UNaturalWornBodyFieldAuditScope::Current;
+  if (natural && (ctx.ArmsOnly || !PoseCreature || PoseCreature->GetId() != natural->Actor))
+    natural = nullptr;
   const auto firstArmRequest = queue.Size();
   for (size_t boneIdx = 0; boneIdx < MeshAsset->boneMeshes.size(); ++boneIdx)
   {
@@ -316,6 +320,37 @@ void UCreatureVisualBoneSkeleton::SubmitDraw(const CreatureDrawContext &ctx,
       req.Mvp = viewProj * boneMat * cube.restLocalMatrix;
       req.Texture = tex;
       req.SkeletalMesh = {MeshAsset, &cube};
+      if (natural && boneMesh.boneName == "body" && &cube == &boneMesh.cubes.front())
+      {
+        auto &torso = natural->Torso;
+        ++torso.Admissions;
+        torso.Mesh = &cube;
+        torso.QueueIndex = queue.Size();
+        torso.Bone = boneMesh.boneName;
+        torso.CubeIndex = 0;
+        const auto *paths = IUPlatformPaths::TryGet();
+        const auto directory = LoadedDirectory.empty() && paths
+                                   ? paths->AssetRoot() / "models/creatures" / SpeciesId
+                                   : std::filesystem::path(LoadedDirectory);
+        torso.GeometryFile = (directory / LoadedFile).lexically_normal().generic_string();
+        torso.GeometryId = MeshAsset->geometry.identifier;
+        torso.AppearanceKey = Appearance.appearanceKey;
+        torso.EffectiveSkin = Appearance.effectiveSkinId;
+        torso.BodyWorld = boneMat * cube.restLocalMatrix;
+        torso.Issue.Mesh = &cube;
+        torso.Issue.SubmittedMvp = req.Mvp;
+        torso.Issue.SubmittedTexture = req.Texture;
+        if (const auto found = Appearance.skinTextureOverrides.find(TextureStem);
+            found != Appearance.skinTextureOverrides.end() && SpeciesId == "human" &&
+            found->second == "human/appearance_male_chestnut" &&
+            creatureTextures.GetTexture(found->second) == tex)
+        {
+          torso.TextureKey = found->second;
+          torso.ResolvedTextureId = tex;
+          if (paths)
+            torso.TexturePath = paths->AssetRoot() / "models/creatures/human/textures/appearance_male_chestnut.png";
+        }
+      }
       queue.Push(std::move(req));
     }
   }

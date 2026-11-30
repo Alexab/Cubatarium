@@ -19,12 +19,14 @@
 #include "Creatures/Visual/CreatureVisibility.h"
 #include "Creatures/Visual/CreatureVisual.h"
 #include "Items/ItemDefinitionStorage.h"
+#include "Items/EffectBillboardFieldAudit.h"
 #include "Items/ItemDrawRequest.h"
 #include "Items/ItemPresentationMath.h"
 #include "Items/ItemSurfaceFieldObservation.h"
 #include "Items/LegacyLooseItemDrawAudit.h"
 #include "Items/LegacyHeldCarrierDrawAudit.h"
 #include "Items/LegacyPhysicalCargoDrawAudit.h"
+#include "Items/NaturalWornBodyFieldAudit.h"
 #include "Pose/CreaturePoseParams.h"
 #include "Pose/IUCreaturePosePresenter.h"
 #include "Render/Camera/Camera.h"
@@ -190,60 +192,107 @@ void RecordCarrierBodyIssue(LegacyHeldCarrierOcclusionAudit &occlusion,
   }
 }
 
+void RecordLegacyDrawMaterial(LegacyLoosePrimitiveDrawAudit &draw,
+                              const BoneSkeletonCubeMeshCpu &mesh)
+{
+  ++draw.Issues;
+  GLint program = 0, boundTexture = 0;
+  glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+  draw.Program = static_cast<GLuint>(program);
+  draw.MeshHash = mesh.GpuHash ? mesh.GpuHash : SkeletalMeshGpuHash(mesh);
+  draw.IndexCount = mesh.indices.size();
+  const GLint samplerLocation =
+      program != 0 ? glGetUniformLocation(draw.Program, "texture0") : -1;
+  bool uniformsPresent = samplerLocation >= 0;
+  if (uniformsPresent)
+  {
+    GLint unit = 0, previous = GL_TEXTURE0;
+    glGetUniformiv(draw.Program, samplerLocation, &unit);
+    glGetIntegerv(GL_ACTIVE_TEXTURE, &previous);
+    glActiveTexture(GL_TEXTURE0 + unit);
+    glGetIntegerv(GL_TEXTURE_BINDING_2D, &boundTexture);
+    glActiveTexture(static_cast<GLenum>(previous));
+  }
+  draw.Texture = static_cast<GLuint>(boundTexture);
+  const auto read = [&](const char *name, float *value)
+  {
+    const GLint location = program != 0 ? glGetUniformLocation(draw.Program, name) : -1;
+    if (location < 0)
+      uniformsPresent = false;
+    else
+      glGetUniformfv(draw.Program, location, value);
+  };
+  read("mvp_matrix", glm::value_ptr(draw.Mvp));
+  read("uCreatureLight", glm::value_ptr(draw.Light));
+  read("uCreatureLitEnabled", &draw.LitEnabled);
+  read("uTint", glm::value_ptr(draw.Tint));
+  read("uCreatureFogFactor", &draw.FogFactor);
+  read("uFogEnabled", &draw.FogEnabled);
+  read("uFogColor", glm::value_ptr(draw.FogColor));
+  read("uEnvMinAmbient", &draw.EnvMinAmbient);
+  read("uEnvDayFactor", &draw.EnvDayFactor);
+  read("uEnvNightFactor", &draw.EnvNightFactor);
+  read("uEnvSkyLightScale", &draw.EnvSkyLightScale);
+  draw.UniformsPresent = uniformsPresent;
+}
+
 template <typename Audit>
 void RecordLegacyPrimitive(Audit &audit, const glm::mat4 &mvp,
                            GLuint texture, const BoneSkeletonCubeMeshCpu &mesh)
 {
   for (auto &draw : audit.Primitives)
   {
-    // These keys were copied from the selected body's own admitted request
-    // range before the queue reordered it for batching.
-    if (draw.Mesh != &mesh || draw.SubmittedTexture != texture ||
-        draw.SubmittedMvp != mvp)
+    // The keys identify an admitted request before the queue reorders it.
+    if (draw.Mesh != &mesh || draw.SubmittedTexture != texture || draw.SubmittedMvp != mvp)
       continue;
-    ++draw.Issues;
-    GLint program = 0, boundTexture = 0;
-    glGetIntegerv(GL_CURRENT_PROGRAM, &program);
-    draw.Program = static_cast<GLuint>(program);
-    draw.MeshHash = mesh.GpuHash ? mesh.GpuHash : SkeletalMeshGpuHash(mesh);
-    draw.IndexCount = mesh.indices.size();
-    const GLint samplerLocation =
-        program != 0 ? glGetUniformLocation(draw.Program, "texture0") : -1;
-    bool uniformsPresent = samplerLocation >= 0;
-    if (uniformsPresent)
-    {
-      GLint unit = 0, previous = GL_TEXTURE0;
-      glGetUniformiv(draw.Program, samplerLocation, &unit);
-      glGetIntegerv(GL_ACTIVE_TEXTURE, &previous);
-      glActiveTexture(GL_TEXTURE0 + unit);
-      glGetIntegerv(GL_TEXTURE_BINDING_2D, &boundTexture);
-      glActiveTexture(static_cast<GLenum>(previous));
-    }
-    draw.Texture = static_cast<GLuint>(boundTexture);
-    const auto read = [&](const char *name, float *value)
-    {
-      const GLint location = program != 0 ? glGetUniformLocation(draw.Program, name) : -1;
-      if (location < 0)
-        uniformsPresent = false;
-      else
-        glGetUniformfv(draw.Program, location, value);
-    };
-    read("mvp_matrix", glm::value_ptr(draw.Mvp));
-    read("uCreatureLight", glm::value_ptr(draw.Light));
-    read("uCreatureLitEnabled", &draw.LitEnabled);
-    read("uTint", glm::value_ptr(draw.Tint));
-    read("uCreatureFogFactor", &draw.FogFactor);
-    read("uFogEnabled", &draw.FogEnabled);
-    read("uFogColor", glm::value_ptr(draw.FogColor));
-    read("uEnvMinAmbient", &draw.EnvMinAmbient);
-    read("uEnvDayFactor", &draw.EnvDayFactor);
-    read("uEnvNightFactor", &draw.EnvNightFactor);
-    read("uEnvSkyLightScale", &draw.EnvSkyLightScale);
-    draw.UniformsPresent = uniformsPresent;
+    RecordLegacyDrawMaterial(draw, mesh);
 #ifdef GL_FRAMEBUFFER_SRGB
     audit.FramebufferSrgb = glIsEnabled(GL_FRAMEBUFFER_SRGB) == GL_TRUE;
 #endif
   }
+}
+
+NaturalActorTextureAudit ObserveActorTexture(GLuint expected, GLuint creatureProgram = 0)
+{
+  NaturalActorTextureAudit texture;
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES) && defined(GL_FRAMEBUFFER_SRGB)
+  GLint unit = 0, bound = 0;
+  glGetIntegerv(GL_ACTIVE_TEXTURE, &unit);
+  glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound);
+  texture.ActiveUnit = unit - GL_TEXTURE0;
+  if (!expected || static_cast<GLuint>(bound) != expected || texture.ActiveUnit != 0)
+    return texture;
+  if (creatureProgram)
+  {
+    const GLint sampler = glGetUniformLocation(creatureProgram, "texture0");
+    GLint samplerUnit = -1;
+    if (sampler >= 0)
+      glGetUniformiv(creatureProgram, sampler, &samplerUnit);
+    if (samplerUnit != 0)
+      return texture;
+  }
+  glGetIntegerv(GL_SAMPLER_BINDING, &texture.SamplerBinding);
+  glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &texture.Width);
+  glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &texture.Height);
+  glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_INTERNAL_FORMAT, &texture.InternalFormat);
+  glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_RED_SIZE, &texture.RedBits);
+  glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_GREEN_SIZE, &texture.GreenBits);
+  glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_BLUE_SIZE, &texture.BlueBits);
+  glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_ALPHA_SIZE, &texture.AlphaBits);
+  glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_RED_TYPE, &texture.RedType);
+  glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, &texture.MinFilter);
+  glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, &texture.MagFilter);
+  glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, &texture.WrapS);
+  glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, &texture.WrapT);
+  glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, &texture.BaseLevel);
+  glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, &texture.MaxLevel);
+  texture.FramebufferSrgb = glIsEnabled(GL_FRAMEBUFFER_SRGB) == GL_TRUE;
+  texture.Observed = true;
+#else
+  (void)expected;
+  (void)creatureProgram;
+#endif
+  return texture;
 }
 
 
@@ -533,6 +582,8 @@ void UCreatureDrawPass::DrawTexturedPart(const glm::mat4 &mvp, GLuint texture,
     RecordCarrierBodyIssue(*audit->Occlusion, mvp, texture, nullptr, mesh);
   if (auto *audit = ULegacyPhysicalCargoDrawAuditScope::Current)
     RecordCarrierBodyIssue(audit->Occlusion, mvp, texture, nullptr, mesh);
+  if (auto *audit = UNaturalWornBodyFieldAuditScope::Current)
+    RecordCarrierBodyIssue(audit->BodyPrefix, mvp, texture, nullptr, mesh);
   glBindVertexArray(0);
 
   creatureShader->Unuse();
@@ -574,6 +625,7 @@ void UCreatureDrawPass::DrawBillboard(const glm::mat4 &mvp, GLuint texture,
   creatureShader->SetFloat("uCreatureLitEnabled", 0.0f);
   glBindVertexArray(creatureBillboardVAO);
   glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+  RecordEffectBillboardFieldIssue();
   glBindVertexArray(0);
   creatureShader->SetFloat("uCreatureLitEnabled", LightingActive ? 1.0f : 0.0f);
   creatureShader->Unuse();
@@ -633,6 +685,16 @@ void UCreatureDrawPass::DrawBoneSkeletonMesh(
   {
     RecordLegacyPrimitive(*audit, mvp, texture, mesh);
     RecordCarrierBodyIssue(audit->Occlusion, mvp, texture, &mesh, CreaturePartMesh::Box);
+  }
+  if (auto *audit = UNaturalWornBodyFieldAuditScope::Current)
+  {
+    RecordCarrierBodyIssue(audit->BodyPrefix, mvp, texture, &mesh, CreaturePartMesh::Box);
+    auto &torso = audit->Torso;
+    if (torso.Mesh == &mesh && torso.Issue.SubmittedMvp == mvp && torso.Issue.SubmittedTexture == texture)
+    {
+      RecordLegacyDrawMaterial(torso.Issue, mesh);
+      torso.Texture = ObserveActorTexture(torso.Issue.Texture, torso.Issue.Program);
+    }
   }
   glBindVertexArray(0);
 
@@ -696,6 +758,9 @@ void UCreatureDrawPass::DrawItemSurface(const ItemDrawRequest &request,
   glEnable(GL_DEPTH_TEST);
   glDisable(GL_CULL_FACE);
   ItemSurfaceFieldFrame *fieldFrame = nullptr;
+  auto *natural = UNaturalWornBodyFieldAuditScope::Current;
+  if (natural && natural->Worn.Request != &request)
+    natural = nullptr;
   if (const auto *scope = UItemSurfaceDrawAuditScope::Current;
       scope && scope->Field && scope->Field->ItemInstance == request.LightSampleInstance &&
       request.LightSamplePosition && own_sample &&
@@ -733,9 +798,41 @@ void UCreatureDrawPass::DrawItemSurface(const ItemDrawRequest &request,
       frame.FogDensity = ItemFogDensity;
     }
   }
+  if (natural)
+  {
+    auto &worn = natural->Worn;
+    ++worn.Flushes;
+    worn.OwnSamplePositionPresent = request.LightSamplePosition.has_value();
+    auto &frame = worn.Issues;
+    frame.WorldEpoch = natural->WorldEpoch;
+    frame.StreamingFrameEpoch = natural->FrameEpoch;
+    frame.PresentationPair = light;
+    frame.ModelPath = request.Path;
+    frame.CpuGain = profile.LightIntensity;
+    frame.DayFactor = env.DayNightFactor;
+    frame.MoonFactor = env.MoonNightFactor;
+    frame.SkyAttenuation = env.WeatherSkyAttenuation;
+    frame.Precipitation = env.PrecipitationIntensity;
+    frame.MinAmbient = world.GetLightingSettings().MinAmbient;
+    frame.ProfileCamera = profile.CameraPosition;
+    frame.ProfileLightDirection = profile.LightDirection;
+    frame.ProfileFogColor = profile.FogColor;
+    frame.ProfileAmbient = profile.Ambient;
+    frame.FogEnabled = ItemFogEnabled;
+    fieldFrame = &frame;
+  }
   const auto drawn =
       ItemRenderer->Draw(request.Asset, request.Path, request.ViewProjection,
                          request.Model, request.State, profile, nullptr, fieldFrame);
+  if (natural)
+  {
+    auto &worn = natural->Worn;
+    worn.DrawCount = drawn;
+    const auto &issues = worn.Issues.Draws;
+    if (!issues.empty() && std::all_of(issues.begin(), issues.end(), [&](const auto &issue)
+        { return issue.Texture == issues.front().Texture && issue.ActiveTextureUnit == 0 && issue.AlbedoUnit == 0; }))
+      worn.Texture = ObserveActorTexture(issues.front().Texture);
+  }
   if (own_sample && UJobStageTrace::VisualBlackTraceEnabled())
   {
     const auto packed = own_sample->packed.value_or(0);
@@ -985,6 +1082,19 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
     audit->PrecipitationIntensity = env.PrecipitationIntensity;
     audit->MinAmbient = world.GetLightingSettings().MinAmbient;
   }
+  if (auto *audit = UNaturalWornBodyFieldAuditScope::Current)
+  {
+    const auto &env = world.GetEnvironmentState();
+    audit->WorldEpoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    audit->FrameEpoch = world.GetStreamingFrameEpoch();
+    audit->Carrier.DistanceFog = render.DistanceFog;
+    audit->Carrier.FogColor = ItemFrameProfile.FogColor;
+    audit->Carrier.DayNightFactor = env.DayNightFactor;
+    audit->Carrier.MoonNightFactor = env.MoonNightFactor;
+    audit->Carrier.WeatherSkyAttenuation = env.WeatherSkyAttenuation;
+    audit->Carrier.PrecipitationIntensity = env.PrecipitationIntensity;
+    audit->Carrier.MinAmbient = world.GetLightingSettings().MinAmbient;
+  }
   if (auto *audit = ULegacyPhysicalCargoDrawAuditScope::Current)
   {
     const auto &env = world.GetEnvironmentState();
@@ -1167,6 +1277,23 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
             ++audit->Stamps;
           }
         }
+        if (auto *audit = UNaturalWornBodyFieldAuditScope::Current;
+            audit && audit->Actor == creature.GetId())
+        {
+          audit->ActorRangeFirst = firstRequest;
+          audit->ActorRangeEnd = Queue.Size();
+          const auto &requests = Queue.InspectRequests();
+          if (audit->Worn.Admissions == 1 && audit->Torso.Admissions == 1 &&
+              firstRequest <= audit->Torso.QueueIndex && audit->Torso.QueueIndex < audit->WornRangeFirst &&
+              audit->WornRangeEnd == Queue.Size() && audit->WornRangeEnd - audit->WornRangeFirst == 1 &&
+              requests[audit->WornRangeFirst].ItemSurface.get() == audit->Worn.Request)
+          {
+            const auto &worn = requests[audit->WornRangeFirst];
+            audit->Worn.StampedLight = worn.Light;
+            audit->Worn.StampedFog = worn.Fog;
+            CaptureCarrierBodyKeys(audit->BodyPrefix, requests, firstRequest, audit->WornRangeFirst);
+          }
+        }
 
         if (labels && !creature.IsPlayerCharacter() &&
             (debugLabels || glm::distance(creature.GetBodyOrigin(),
@@ -1293,6 +1420,8 @@ void UCreatureDrawPass::FlushDrawQueue(UWorld &world, UGeometryEngine &engine,
     CheckCarrierBodyKeys(*audit->Occlusion, Queue.InspectRequests());
   if (auto *audit = ULegacyPhysicalCargoDrawAuditScope::Current)
     CheckCarrierBodyKeys(audit->Occlusion, Queue.InspectRequests());
+  if (auto *audit = UNaturalWornBodyFieldAuditScope::Current)
+    CheckCarrierBodyKeys(audit->BodyPrefix, Queue.InspectRequests());
   if (ItemRenderer)
   {
     UItemSurfaceBatchScope batch(*ItemRenderer);
@@ -1367,6 +1496,16 @@ glm::vec2 UCreatureDrawPass::SampleCreatureLight(UWorld &world,
     heldAudit->SeededBefore = state.Seeded;
     heldAudit->Dt = dt;
   }
+  auto *natural = UNaturalWornBodyFieldAuditScope::Current;
+  if (natural && natural->Actor != creature.GetId())
+    natural = nullptr;
+  if (natural)
+  {
+    natural->CreatureGeneration = generation;
+    natural->Carrier.Before = state.Current;
+    natural->Carrier.SeededBefore = state.Seeded;
+    natural->Carrier.Dt = dt;
+  }
   const glm::vec3 size = creature.GetBounds().currentSizeBlocks;
   const glm::vec3 center =
       creature.GetBodyOrigin() + glm::vec3(0.0f, size.y * 0.5f, 0.0f);
@@ -1378,6 +1517,8 @@ glm::vec2 UCreatureDrawPass::SampleCreatureLight(UWorld &world,
         const bool solid = registry.BlocksMovement(blocks.GetBlock(c));
         if (heldAudit)
           heldAudit->RoundedCellSolid = solid;
+        if (natural)
+          natural->Carrier.RoundedCellSolid = solid;
         return solid;
       });
   // Renew every drawn frame, including while a physical field is pending.
@@ -1407,6 +1548,19 @@ glm::vec2 UCreatureDrawPass::SampleCreatureLight(UWorld &world,
     heldAudit->Physical = world.GetLightingPipeline().GetMode() != LightingMode::Flat;
     heldAudit->Target = state.Target;
     heldAudit->Eased = light;
+  }
+  if (natural)
+  {
+    auto &carrier = natural->Carrier;
+    ++carrier.Requests;
+    carrier.BodyOrigin = creature.GetBodyOrigin();
+    carrier.BodySize = size;
+    carrier.BodyCenter = center;
+    carrier.Cell = cell;
+    carrier.Sample = sample;
+    carrier.Physical = world.GetLightingPipeline().GetMode() != LightingMode::Flat;
+    carrier.Target = state.Target;
+    carrier.Eased = light;
   }
 
   // Drop state of creatures not drawn for a while (cheap, amortized).
