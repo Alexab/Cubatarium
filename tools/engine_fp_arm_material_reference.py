@@ -241,8 +241,12 @@ def verify_arm_material(frame, audit, cubes, runtime_atlas, gain):
     for row, cube in zip(observed, cubes, strict=True):
         require(int_in(row["mesh_hash"], cube.hash, cube.hash),
                 "actual posed arm mesh differs from the authored position/UV source")
+        require(int_in(row["program"], program, program) and int_in(row["texture"], texture, texture),
+                "one of the six posed arm issues does not bind the expected world program and skin")
     issues = material["issues"]
-    require(len(issues) == 3, "expected three actual right-arm material issue receipts")
+    require(len(issues) == 3
+            and exact_fields(material, {"issue_count": 3, "overflow": False, "unsupported": False}),
+            "expected exactly three actual right-arm material issues without omitted or unsupported draws")
     qualified = [verify_arm_issue(row, index, observed[index], cubes[index], program, texture, gain)
                  for index, row in enumerate(issues)]
     return material, qualified, identity
@@ -275,7 +279,8 @@ def validate_readbacks(material, identity):
     require(rgba["viewport"] == [0, 0, width, height]
             and exact_fields(rgba, {"framebuffer": 0, "read_framebuffer": 0})
             and rgba["readback"]["before"]["read_framebuffer"] == 0
-            and int_in(atlas["texture"], material["skin_texture"], material["skin_texture"]),
+            and int_in(atlas["texture"], material["skin_texture"], material["skin_texture"])
+            and int_in(atlas["level"], 0, 0),
             "RGBA pre-GUI framebuffer or authored level-zero atlas does not join the admitted arm")
     return rgba, atlas
 
@@ -331,6 +336,8 @@ def verify_capture(report_path, fixture_path):
             "field": {"eye_cell": audit["light_sample"]["cell"], "packed": audit["light_sample"]["packed"],
                       "field_incarnation": audit["light_sample"]["field_incarnation"],
                       "field_revision": audit["light_sample"]["field_revision"], "independent_intensity": gain},
+            "actual_arm_pose_binding": {"issues": len(cubes), "program": material["expected_program"],
+                                        "skin_texture": material["skin_texture"]},
             "actual_right_arm_issues": qualified_issues, "source_candidate_counts": counts, "probes": probes,
             "foreground_arm_control": {"pixel_gl": hidden, "tool_depth": occluded_tool.depth, "staged_depth": occlusion_depth},
             "maximum_pose_matrix_error": matrix_error,

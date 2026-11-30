@@ -81,28 +81,70 @@ class FpArmMaterialTest(unittest.TestCase):
             with self.subTest(mutate=mutate), self.assertRaisesRegex(ValueError, expected):
                 oracle.verify_arm_issue({**row, **mutate}, 0, posed, cube, 9, 20, .25)
 
-    def test_readback_checks_actual_transfer_target_and_state_restoration(self):
+    def test_both_arm_ranges_join_program_and_skin_without_claiming_left_material_issues(self):
+        row, _ = self.issue()
+        cubes, _ = self.source()
+        ids = {key: index for index, key in enumerate(oracle.IDENTITY, 1)}
+        path = oracle.ROOT / "bin" / oracle.ATLAS_REL
+        poses = [{"mesh_hash": cube.hash, "program": 9, "texture": 20} for cube in cubes]
+        issues = [{**row, "arm_issue_index": index, "source_uv": [v for uv in cube.uvs for v in uv]}
+                  for index, cube in enumerate(cubes[:3])]
+        material = {**ids, "light_world_arms": True, "world_program_ready": True, "expected_program": 9,
+                    "unlit_program": 10, "skin_texture": 20, "skin_texture_key": oracle.SKIN_KEY,
+                    "skin_source_candidate_path": str(path), "requested_intensity": .25, "issue_count": 3,
+                    "overflow": False, "unsupported": False, "issues": issues}
+        capture = {**ids, "occlusion": {"arms": poses, "arm_material": material}}
+        self.assertEqual(len(oracle.verify_arm_material(ids, capture, cubes, path, .25)[1]), 3)
+        for field, value in (("program", 10), ("texture", 21)):
+            wrong = copy.deepcopy(capture)
+            wrong["occlusion"]["arms"][5][field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "six posed arm issues"):
+                oracle.verify_arm_material(ids, wrong, cubes, path, .25)
+        for field, value in (("issue_count", 4), ("overflow", True), ("unsupported", True)):
+            wrong = copy.deepcopy(capture)
+            wrong["occlusion"]["arm_material"][field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "without omitted or unsupported draws"):
+                oracle.verify_arm_material(ids, wrong, cubes, path, .25)
+
+    def transfer(self):
         state = {"read_framebuffer": 0, "read_buffer": 0x0405, "pixel_pack_buffer": 2,
                  "pack_alignment": 4, "pack_row_length": 8, "pack_skip_rows": 2, "pack_skip_pixels": 3,
                  "pack_swap_bytes": 0, "active_texture": 0x84C1, "unit0_texture": 7}
         clear = {"codes": [], "truncated": False}
-        receipt = {"before": state, "after": state.copy(), "before_observed": True, "after_observed": True,
-                   "setup_attempted": True, "read_attempted": True, "restore_attempted": True,
-                   "state_restored": True, "accepted": True, "target_matches": True,
-                   "texture_extent_matches": True, "receipt_inline_bytes": 400,
-                   "errors": {name: clear.copy() for name in
-                              ("prior", "snapshot", "setup", "read", "restore", "post_snapshot")}}
+        return {"before": state, "after": state.copy(), "before_observed": True, "after_observed": True,
+                "setup_attempted": True, "read_attempted": True, "restore_attempted": True,
+                "state_restored": True, "accepted": True, "target_matches": True,
+                "texture_extent_matches": True, "receipt_inline_bytes": 400,
+                "errors": {name: clear.copy() for name in
+                           ("prior", "snapshot", "setup", "read", "restore", "post_snapshot")}}
+
+    def test_readback_checks_actual_transfer_target_and_state_restoration(self):
+        receipt = self.transfer()
         oracle.verify_color_readback(receipt)
         changed_extent = {**receipt, "texture_extent_matches": False}
         with self.assertRaisesRegex(ValueError, "incomplete actual FP arm color"):
             oracle.verify_color_readback(changed_extent)
-        changed_state = {**receipt, "after": {**state, "read_buffer": 0x0404}}
+        changed_state = {**receipt, "after": {**receipt["before"], "read_buffer": 0x0404}}
         with self.assertRaisesRegex(ValueError, "GL state differs"):
             oracle.verify_color_readback(changed_state)
         changed_errors = copy.deepcopy(receipt)
         changed_errors["errors"]["read"]["codes"] = [0x0502]
         with self.assertRaisesRegex(ValueError, "GL error"):
             oracle.verify_color_readback(changed_errors)
+
+    def test_readback_cannot_claim_a_different_level_or_skin(self):
+        ids = {key: index for index, key in enumerate(oracle.IDENTITY, 1)}
+        framebuffer = {**ids, "file": oracle.RGBA_FILE, "format": "rgba8-bottom-up",
+                       "width": 1600, "height": 900, "bytes": 5760000,
+                       "viewport": [0, 0, 1600, 900], "framebuffer": 0, "read_framebuffer": 0,
+                       "readback": self.transfer()}
+        atlas = {**ids, "file": oracle.ATLAS_FILE, "format": "rgba8", "height": 256, "width": 256,
+                 "bytes": 262144, "texture": 20, "level": 0, "readback": self.transfer()}
+        source = {"skin_texture": 20, "rgba": framebuffer, "atlas_readback": atlas}
+        self.assertEqual(oracle.validate_readbacks(source, ids), (framebuffer, atlas))
+        for changed in ({"level": 1}, {"texture": 21}):
+            with self.subTest(changed=changed), self.assertRaisesRegex(ValueError, "level-zero atlas does not join"):
+                oracle.validate_readbacks({**source, "atlas_readback": {**atlas, **changed}}, ids)
 
     def test_exact_frame_identity_and_observed_pixel_gate(self):
         ids = {key: index for index, key in enumerate(oracle.IDENTITY, 1)}
