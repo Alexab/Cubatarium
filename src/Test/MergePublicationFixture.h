@@ -76,11 +76,11 @@ inline bool DefinitionSourceLifecycle(const cutum::UBlockMergeRegistry &larger,
 {
   using namespace cutum;
   constexpr auto firstId=static_cast<BlockId>(kPackBlockIdMin+300);
-  const auto large=BoundDefinitionPublication(InspectDefinitionPublication(larger));
-  const auto small=BoundDefinitionPublication(InspectDefinitionPublication(smaller));
-  if(!large.supported || !small.supported || large.overflow || small.overflow ||
-     large.requested_heap_upper<=small.requested_heap_upper ||
-     large.requested_heap_upper>SIZE_MAX-small.requested_heap_upper)
+  const auto largerEnvelope=BoundDefinitionPublication(InspectDefinitionPublication(larger));
+  const auto smallerEnvelope=BoundDefinitionPublication(InspectDefinitionPublication(smaller));
+  if(!largerEnvelope.supported || !smallerEnvelope.supported || largerEnvelope.overflow || smallerEnvelope.overflow ||
+     largerEnvelope.requested_heap_upper<=smallerEnvelope.requested_heap_upper ||
+     largerEnvelope.requested_heap_upper>SIZE_MAX-smallerEnvelope.requested_heap_upper)
     return false;
 
   // Use the actual thread-local reader to retain the larger publication.
@@ -116,9 +116,9 @@ inline bool DefinitionSourceLifecycle(const cutum::UBlockMergeRegistry &larger,
   const auto pairedBlocks=observation::State.blocks;
   const auto current=out->GetCatalogSnapshot();
   const auto currentTag=current->RetainedPublicationSourceUpper();
-  const auto stagingUpper=large.requested_heap_upper+small.requested_heap_upper;
+  const auto stagingUpper=largerEnvelope.requested_heap_upper+smallerEnvelope.requested_heap_upper;
   const auto retainedMax=std::max(oldTag,currentTag);
-  const bool paired=oldTag==large.requested_heap_upper && currentTag==small.requested_heap_upper &&
+  const bool paired=oldTag==largerEnvelope.requested_heap_upper && currentTag==smallerEnvelope.requested_heap_upper &&
       current!=old && oldRow && oldRow->DisplayName.size()==8193 && current->ById.size()==17 &&
       oldPeak<=oldTag && oldLive<=oldTag && pairedLive>oldLive && combinedPeak<=stagingUpper;
   const auto currentLive=pairedLive>=oldLive?pairedLive-oldLive:0;
@@ -137,7 +137,7 @@ inline bool DefinitionSourceLifecycle(const cutum::UBlockMergeRegistry &larger,
   const auto currentBlocks=pairedBlocks>=oldBlocks?pairedBlocks-oldBlocks:0;
   const auto weakOnlyBlocks=observation::State.blocks>=currentBlocks?
       observation::State.blocks-currentBlocks:0;
-  const bool weakOnly=retired.expired() && weakOnlyBytes==large.shared_blocks_bytes && weakOnlyBlocks==1;
+  const bool weakOnly=retired.expired() && weakOnlyBytes==largerEnvelope.shared_blocks_bytes && weakOnlyBlocks==1;
   retired.reset();
   const bool oldRetired=observation::State.live==currentLive && observation::State.blocks==currentBlocks &&
       current->RetainedPublicationSourceUpper()==currentTag && currentLive<=currentTag;
@@ -161,7 +161,7 @@ inline bool DefinitionSourceLifecycle(const cutum::UBlockMergeRegistry &larger,
   report["weak_only_blocks"]=weakOnlyBlocks;
   report["weak_only_coallocation_bytes"]=weakOnlyBytes;
   report["staging_peak"]=combinedPeak;
-  report["new_version_staging_upper"]=small.requested_heap_upper;
+  report["new_version_staging_upper"]=smallerEnvelope.requested_heap_upper;
   report["staging_upper"]=stagingUpper;
   report["refusal_preserved_catalog_and_tls"]=refusalPreserved;
   report["detached_copies_unqualified"]=copiesUnqualified;
