@@ -21,6 +21,7 @@
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ItemDrawRequest.h"
 #include "Items/ItemPresentationMath.h"
+#include "Items/ItemSurfaceFieldObservation.h"
 #include "Items/LegacyLooseItemDrawAudit.h"
 #include "Pose/CreaturePoseParams.h"
 #include "Pose/IUCreaturePosePresenter.h"
@@ -511,11 +512,13 @@ void UCreatureDrawPass::DrawItemSurface(const ItemDrawRequest &request,
   auto light = ActiveLight;
   std::optional<SceneLightSample> own_sample;
   glm::ivec3 sample_cell(0);
+  bool rounded_cell_solid = false;
   if (request.LightSamplePosition && ItemLocalLight)
   {
     const auto own_light = UWorldItemSystem::RequestDrawLight(
         world, *request.LightSamplePosition);
     sample_cell = own_light.Cell;
+    rounded_cell_solid = own_light.RoundedCellSolid;
     own_sample = own_light.Sample;
     const auto &sample = *own_sample;
     // A previous creature/body light is a presentation fallback only.
@@ -550,9 +553,47 @@ void UCreatureDrawPass::DrawItemSurface(const ItemDrawRequest &request,
   }
   glEnable(GL_DEPTH_TEST);
   glDisable(GL_CULL_FACE);
+  ItemSurfaceFieldFrame *fieldFrame = nullptr;
+  if (const auto *scope = UItemSurfaceDrawAuditScope::Current;
+      scope && scope->Field && scope->Field->ItemInstance == request.LightSampleInstance &&
+      request.LightSamplePosition && own_sample &&
+      scope->Field->Phase(*own_sample, sample_cell))
+  {
+    auto &frame = scope->Field->Frame;
+    ++frame.MatchingRequests;
+    if (frame.Admissions == 1 && frame.MatchingRequests == 1)
+    {
+      fieldFrame = &frame;
+      frame.WorldEpoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+      frame.StreamingFrameEpoch = world.GetStreamingFrameEpoch();
+      frame.SamplePosition = *request.LightSamplePosition;
+      frame.SampleCell = sample_cell;
+      frame.RoundedCellSolid = rounded_cell_solid;
+      frame.OwnSample = *own_sample;
+      frame.Physical = true; // Phase admits only Computed or Transient physical samples.
+      frame.OwnSampleUsed = own_sample->IsReady();
+      frame.PresentationPair = light;
+      frame.ModelPath = request.Path;
+      frame.CpuGain = profile.LightIntensity;
+      frame.DayFactor = env.DayNightFactor;
+      frame.MoonFactor = env.MoonNightFactor;
+      frame.SkyAttenuation = env.WeatherSkyAttenuation;
+      frame.Precipitation = env.PrecipitationIntensity;
+      frame.MinAmbient = world.GetLightingSettings().MinAmbient;
+      frame.ProfileCamera = profile.CameraPosition;
+      frame.ProfileLightDirection = profile.LightDirection;
+      frame.ProfileFogColor = profile.FogColor;
+      frame.ProfileAmbient = profile.Ambient;
+      frame.FogEnabled = ItemFogEnabled;
+      frame.FogHorizontal = ItemFogHorizontal;
+      frame.FogStart = ItemFogStart;
+      frame.FogEnd = ItemFogEnd;
+      frame.FogDensity = ItemFogDensity;
+    }
+  }
   const auto drawn =
       ItemRenderer->Draw(request.Asset, request.Path, request.ViewProjection,
-                         request.Model, request.State, profile);
+                         request.Model, request.State, profile, nullptr, fieldFrame);
   if (own_sample && UJobStageTrace::VisualBlackTraceEnabled())
   {
     const auto packed = own_sample->packed.value_or(0);

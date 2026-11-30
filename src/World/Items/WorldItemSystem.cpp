@@ -14,6 +14,7 @@
 #include "Game/Survival/SurvivalSystems.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ItemPresentationMath.h"
+#include "Items/ItemSurfaceFieldObservation.h"
 #include "Items/ItemSurfaceRenderer.h"
 #include "Items/LegacyLooseItemDrawAudit.h"
 #include "Items/ToolCapabilities.h"
@@ -1309,6 +1310,7 @@ void UWorldItemSystem::Draw(UWorld &world, CreatureDrawQueue &queue,
 {
   size_t submitted_requests = 0, culled_requests = 0, culled_items = 0;
   size_t distance_culled_items = 0;
+  const auto *scope = UItemSurfaceDrawAuditScope::Current;
   auto submit = [&](const WorldItem &i)
   {
     if (!i.creatureId)
@@ -1367,9 +1369,21 @@ void UWorldItemSystem::Draw(UWorld &world, CreatureDrawQueue &queue,
       distance_culled_items += outside_distance ? 1 : 0;
       return;
     }
-    if (!legacy || submitted == 0 || item.carrierId ||
-        item.stack.kind != InventoryEntryKind::Item)
+    if (submitted == 0 || item.carrierId || item.stack.kind != InventoryEntryKind::Item)
       return;
+    if (!legacy)
+    {
+      auto *field = scope ? scope->Field : nullptr;
+      if (field && field->ItemInstance == item.stack.instanceId &&
+          queue.InspectRequests()[first].Kind == CreatureDrawKind::ItemSurface)
+      {
+        ++field->Frame.Admissions;
+        field->Frame.BodyId = item.id;
+        field->Frame.BodyPosition = item.position;
+        field->Frame.OnSupport = !item.flying;
+      }
+      return;
+    }
     WorldItemDrawLight light;
     if (local_light)
     {
@@ -1384,7 +1398,6 @@ void UWorldItemSystem::Draw(UWorld &world, CreatureDrawQueue &queue,
       // A still-visible pending item receives only ambient presentation.
       queue.StampLight(first, presentation);
     }
-    const auto *scope = UItemSurfaceDrawAuditScope::Current;
     auto *audit = scope ? scope->LegacyLoose : nullptr;
     if (!audit || audit->BodyId != item.id)
       return;

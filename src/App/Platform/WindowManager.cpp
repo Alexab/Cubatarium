@@ -31,6 +31,8 @@
 #include "Gui/Core/GuiMetrics.h"
 #include "Gui/Interfaces/IUInventoryViewModel.h"
 #include "Items/ItemGltfTextureCache.h"
+#include "Items/ItemSurfaceFieldObservation.h"
+#include "Items/ItemSurfaceRenderer.h"
 #include "Render/Backend/RenderBackendCaps.h"
 #include "Render/Engine/GeometryEngine.h"
 #include "Render/Engine/ViewEngine.h"
@@ -60,6 +62,7 @@
 #include <iostream>
 #include <limits>
 #include <mutex>
+#include <nlohmann/json.hpp>
 #include <sstream>
 #include <stdexcept>
 #include <thread>
@@ -1008,6 +1011,149 @@ void UWindowManager::ApplyPresentSettings()
                                   " SwapInterval=" + std::to_string(interval));
 }
 
+namespace
+{
+std::unique_ptr<ItemSurfaceFieldObservation> ReadItemSurfaceFieldObservation()
+{
+  const char *path = std::getenv("CUBA_MODERN_ITEM_FIELD_OBSERVE");
+  if (!path || !*path)
+    return {};
+  const char *captures = std::getenv("CUBA_FLIGHT_CAPTURE_DIR");
+  if (!captures || !*captures)
+    throw std::runtime_error("item field observation requires the flight capture directory");
+  std::ifstream input{std::filesystem::path(path)};
+  nlohmann::json request;
+  input >> request;
+  auto observation = std::make_unique<ItemSurfaceFieldObservation>();
+  const auto &instance = request.at("item_instance");
+  const auto &cell = request.at("cell");
+  if (!instance.is_number_unsigned() || instance.get<uint64_t>() == 0 ||
+      !cell.is_array() || cell.size() != 3 ||
+      !std::all_of(cell.begin(), cell.end(), [](const auto &axis)
+      {
+        return axis.is_number_integer() && axis >= std::numeric_limits<int>::min() &&
+               axis <= std::numeric_limits<int>::max();
+      }))
+    throw std::runtime_error("invalid item field observation identity");
+  for (const auto *name : {"modern_item_pending.png", "modern_item_current.png",
+                           "modern_item_field_summary.json"})
+  {
+    const auto output = std::filesystem::path(captures) / name;
+    if (std::filesystem::exists(output) || std::filesystem::exists(output.string() + ".json") ||
+        std::filesystem::exists(output.string() + ".item.json"))
+      throw std::runtime_error("item field observation output already exists");
+  }
+  observation->ItemInstance = instance.get<uint64_t>();
+  observation->Cell = {cell[0].get<int>(), cell[1].get<int>(), cell[2].get<int>()};
+  return observation;
+}
+
+void WriteItemSurfaceFieldObservation(ItemSurfaceFieldObservation &observation,
+                                        ItemSurfaceFieldPhase phase,
+                                        const std::filesystem::path &png,
+                                        const FlightCaptureReceipt &receipt)
+{
+  const auto &frame = observation.Frame;
+  const auto &sample = frame.OwnSample;
+  const auto vector = [](const auto &value)
+  {
+    auto json = nlohmann::json::array();
+    for (glm::length_t axis = 0; axis < value.length(); ++axis)
+      json.push_back(value[axis]);
+    return json;
+  };
+  const auto matrix = [](const glm::mat4 &value)
+  {
+    auto json = nlohmann::json::array();
+    for (int col = 0; col < 4; ++col)
+      for (int row = 0; row < 4; ++row)
+        json.push_back(value[col][row]);
+    return json;
+  };
+  auto draws = nlohmann::json::array();
+  for (const auto &draw : frame.Draws)
+    draws.push_back(
+        {{"primitive", draw.Primitive}, {"node", draw.Node}, {"material", draw.Material},
+         {"index_count", draw.Indices}, {"program", draw.Program}, {"texture", draw.Texture},
+         {"uniforms_present", draw.UniformsPresent}, {"uModel", matrix(draw.Model)},
+         {"uMvp", matrix(draw.Mvp)}, {"uCamera", vector(draw.Camera)},
+         {"uLightDirection", vector(draw.LightDirection)}, {"uFogColor", vector(draw.FogColor)},
+         {"uEmissive", vector(draw.Emissive)}, {"uColor", vector(draw.Color)},
+         {"uLightIntensity", draw.UniformGain}, {"uAmbient", draw.Ambient},
+         {"uFog", draw.Fog}, {"uMetallic", draw.Metallic}, {"uRoughness", draw.Roughness},
+         {"uInspectionMode", draw.InspectionMode}, {"uAlbedo", draw.AlbedoUnit},
+         {"active_texture_unit", draw.ActiveTextureUnit}});
+  const bool pending = phase == ItemSurfaceFieldPhase::Pending;
+  const nlohmann::json report =
+      {{"schema", "modern-loose-item-field-frame.v1"},
+       {"phase", pending ? "pending" : "current"},
+       {"capture_id", receipt.captureId}, {"rendered_frame_sequence", receipt.frameSequence},
+       {"png", png.filename().string()}, {"source", "GL_BACK"},
+       {"camera_position", receipt.position}, {"yaw", receipt.yaw}, {"pitch", receipt.pitch},
+       {"world_epoch", frame.WorldEpoch}, {"streaming_frame_epoch", frame.StreamingFrameEpoch},
+       {"body_id", frame.BodyId}, {"item_instance", observation.ItemInstance},
+       {"on_support", frame.OnSupport},
+       {"body_position", vector(frame.BodyPosition)}, {"sample_position", vector(frame.SamplePosition)},
+       {"asset_path", frame.ModelPath.generic_string()},
+       {"own_sample",
+        {{"cell", vector(frame.SampleCell)}, {"physical", frame.Physical},
+         {"rounded_cell_solid", frame.RoundedCellSolid},
+         {"state", static_cast<int>(sample.state)}, {"ready", sample.IsReady()},
+         {"packed", sample.packed ? nlohmann::json(static_cast<int>(*sample.packed)) : nlohmann::json{}},
+         {"field_incarnation", sample.field_incarnation}, {"field_revision", sample.field_revision}}},
+       {"presentation",
+        {{"source", frame.OwnSampleUsed ? "current_own_sample" : "provisional_queue_light"},
+         {"sky_block", vector(frame.PresentationPair)}, {"cpu_gain", frame.CpuGain}}},
+       {"environment",
+        {{"day_night_factor", frame.DayFactor}, {"moon_night_factor", frame.MoonFactor},
+         {"weather_sky_attenuation", frame.SkyAttenuation},
+         {"precipitation_intensity", frame.Precipitation}, {"min_ambient", frame.MinAmbient}}},
+       {"render_inputs",
+        {{"camera", vector(frame.ProfileCamera)}, {"light_direction", vector(frame.ProfileLightDirection)},
+         {"fog_color", vector(frame.ProfileFogColor)}, {"ambient", frame.ProfileAmbient},
+         {"fog_enabled", frame.FogEnabled}, {"fog_horizontal", frame.FogHorizontal},
+         {"fog_start", frame.FogStart}, {"fog_end", frame.FogEnd}, {"fog_density", frame.FogDensity}}},
+       {"framebuffer_srgb", frame.FramebufferSrgb}, {"actual_draws", std::move(draws)}};
+  auto path = png;
+  path += ".item.json";
+  std::ofstream output(path);
+  output << report.dump(2) << '\n';
+  output.close();
+  if (!output)
+    throw std::runtime_error("unable to write the item field capture witness");
+  (pending ? observation.PendingQueued : observation.CurrentQueued) = true;
+}
+
+void WriteItemSurfaceFieldSummary(const ItemSurfaceFieldObservation &observation)
+{
+  const auto captures = std::filesystem::path(std::getenv("CUBA_FLIGHT_CAPTURE_DIR"));
+  const auto written = [&](const char *name)
+  {
+    const auto png = captures / name;
+    return std::filesystem::is_regular_file(png) &&
+           std::filesystem::is_regular_file(png.string() + ".json") &&
+           std::filesystem::is_regular_file(png.string() + ".item.json");
+  };
+  const nlohmann::json summary =
+      {{"schema", "modern-loose-item-field-observation.v1"},
+       {"item_instance", observation.ItemInstance},
+       {"cell", {observation.Cell.x, observation.Cell.y, observation.Cell.z}},
+       {"pending_queued", observation.PendingQueued}, {"current_queued", observation.CurrentQueued},
+       {"pending_files_present", written("modern_item_pending.png")},
+       {"current_files_present", written("modern_item_current.png")},
+       {"storage_inline",
+        {{"scope_stack", sizeof(UItemSurfaceDrawAuditScope)},
+         {"scope_tls_pointer", sizeof(UItemSurfaceDrawAuditScope::Current)},
+         {"observer", sizeof(ItemSurfaceFieldObservation)}, {"frame", sizeof(ItemSurfaceFieldFrame)},
+         {"primitive", sizeof(ItemSurfaceFieldPrimitive)}}}};
+  std::ofstream output(captures / "modern_item_field_summary.json");
+  output << summary.dump(2) << '\n';
+  output.close();
+  if (!output)
+    throw std::runtime_error("unable to write the item field observation summary");
+}
+} // namespace
+
 void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
 {
   if (!IsInitialized)
@@ -1020,6 +1166,7 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
   ApplyPresentSettings();
   UFramePerfMonitor::EnsureSession();
 
+  auto itemField = ReadItemSurfaceFieldObservation();
   uint64_t rendered_frame_sequence = 0;
   while ((!glfwWindowShouldClose(Window) &&
           !(Application && Application->IsQuitRequested())) &&
@@ -1114,7 +1261,16 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
     const auto render_begin = std::chrono::high_resolution_clock::now();
     {
       UFrameStageWatchdog::Scope stage("window.render");
-      Render();
+      if (itemField && !(itemField->PendingQueued && itemField->CurrentQueued))
+      {
+        itemField->Frame = ItemSurfaceFieldFrame{};
+        UItemSurfaceDrawAuditScope observation(nullptr, nullptr, itemField.get());
+        Render();
+      }
+      else
+      {
+        Render();
+      }
       ++rendered_frame_sequence;
     }
     if (World)
@@ -1226,17 +1382,30 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
                   std::chrono::duration<double>(capture_delay_seconds));
           capture_schedule_initialized = true;
         }
-        if (PendingDiagnosticCapture || capture_now >= next_capture)
+        std::optional<ItemSurfaceFieldPhase> itemPhase;
+        if (itemField && !PendingDiagnosticCapture && camera &&
+            itemField->Frame.Admissions == 1 && itemField->Frame.MatchingRequests == 1 &&
+            !itemField->Frame.Draws.empty() &&
+            itemField->Frame.WorldEpoch == World->GetMeshService().GetCache().GetCaptureStore().WorldEpoch() &&
+            itemField->Frame.StreamingFrameEpoch == World->GetStreamingFrameEpoch())
+          itemPhase = itemField->Phase(itemField->Frame.OwnSample, itemField->Frame.SampleCell);
+        const bool periodic = capture_now >= next_capture;
+        if (PendingDiagnosticCapture || itemPhase || periodic)
         {
-          next_capture =
-              capture_now +
-              std::chrono::duration_cast<std::chrono::steady_clock::duration>(
-                  std::chrono::duration<double>(capture_interval_seconds));
+          if (PendingDiagnosticCapture || periodic)
+            next_capture = capture_now +
+                std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+                    std::chrono::duration<double>(capture_interval_seconds));
           std::ostringstream filename;
           if (PendingDiagnosticCapture)
           {
             filename << "inspection_" << std::setw(4) << std::setfill('0')
                      << *PendingDiagnosticCapture << ".png";
+          }
+          else if (itemPhase)
+          {
+            filename << (*itemPhase == ItemSurfaceFieldPhase::Pending
+                             ? "modern_item_pending.png" : "modern_item_current.png");
           }
           else
           {
@@ -1253,12 +1422,13 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
                 camera ? camera->GetPosition().y
                        : std::numeric_limits<float>::quiet_NaN();
             std::optional<FlightCaptureReceipt> receipt;
-            if (PendingDiagnosticCapture && camera)
+            if ((PendingDiagnosticCapture || itemPhase) && camera)
             {
               const auto position = camera->GetPosition();
-              receipt = FlightCaptureReceipt{*PendingDiagnosticCapture, rendered_frame_sequence,
+              receipt = FlightCaptureReceipt{PendingDiagnosticCapture.value_or(frame_index), rendered_frame_sequence,
                   {position.x, position.y, position.z}, camera->GetYaw(), camera->GetPitch()};
             }
+            const auto itemReceipt = itemPhase ? receipt : std::nullopt;
             if (!QueueFlightCapture(capture_path, frame_index, camera_x, camera_y, GL_BACK,
                                     std::move(receipt)))
             {
@@ -1275,13 +1445,15 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
                 ++DiagnosticCapturesQueued;
                 PendingDiagnosticCapture.reset();
               }
+              if (itemPhase && itemReceipt)
+                WriteItemSurfaceFieldObservation(*itemField, *itemPhase, capture_path, *itemReceipt);
               CubatariumLogInfo("FlightCapture",
                                 "queued index=" + std::to_string(frame_index) +
                                     " source=GL_BACK" +
                                     " camera_x=" + std::to_string(camera_x) +
                                     " camera_y=" + std::to_string(camera_y) +
                                     " path=" + capture_path.string());
-              capture_front_after_swap = flight_capture_front_after_swap;
+              capture_front_after_swap = flight_capture_front_after_swap && !itemPhase;
               if (capture_front_after_swap)
               {
                 front_capture_path = capture_path.parent_path() /
@@ -1337,6 +1509,8 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
   }
 
   StopFlightCapture(captureCheckpoint);
+  if (itemField)
+    WriteItemSurfaceFieldSummary(*itemField);
   UCreaturePassTimingProbe::ShutdownSession();
   UFramePerfMonitor::Shutdown();
 }

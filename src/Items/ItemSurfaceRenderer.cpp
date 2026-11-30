@@ -2,16 +2,70 @@
 #include "Core/Memory/VisualAssetCensus.h"
 
 #include "Items/ItemGltfTextureCache.h"
+#include "Items/ItemSurfaceFieldObservation.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Render/GlIncludes.h"
+#include <glm/gtc/type_ptr.hpp>
 #include <limits>
 #include <stdexcept>
 #include <utility>
 
 namespace cutum
 {
+namespace
+{
+void RecordFieldIssue(ItemSurfaceFieldFrame &frame, size_t index,
+                       const ItemRenderPrimitive &primitive)
+{
+  GLint program = 0, texture = 0, activeUnit = 0;
+  glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+  glGetIntegerv(GL_TEXTURE_BINDING_2D, &texture);
+  glGetIntegerv(GL_ACTIVE_TEXTURE, &activeUnit);
+  auto &draw = frame.Draws.emplace_back();
+  draw.Primitive = index;
+  draw.Node = primitive.Node;
+  draw.Material = primitive.Material;
+  draw.Indices = primitive.Indices.size();
+  draw.Program = static_cast<unsigned>(program);
+  draw.Texture = static_cast<unsigned>(texture);
+  draw.ActiveTextureUnit = activeUnit - GL_TEXTURE0;
+  draw.UniformsPresent = program != 0;
+  const auto location = [&](const char *name)
+  {
+    const auto uniform = program != 0 ? glGetUniformLocation(draw.Program, name) : -1;
+    if (uniform < 0)
+      draw.UniformsPresent = false;
+    return uniform;
+  };
+  const auto read = [&](const char *name, float *value)
+  {
+    if (const auto uniform = location(name); uniform >= 0)
+      glGetUniformfv(draw.Program, uniform, value);
+  };
+  if (const auto uniform = location("uAlbedo"); uniform >= 0)
+    glGetUniformiv(draw.Program, uniform, &draw.AlbedoUnit);
+  if (const auto uniform = location("uInspectionMode"); uniform >= 0)
+    glGetUniformiv(draw.Program, uniform, &draw.InspectionMode);
+  read("uModel", glm::value_ptr(draw.Model));
+  read("uMvp", glm::value_ptr(draw.Mvp));
+  read("uColor", glm::value_ptr(draw.Color));
+  read("uCamera", glm::value_ptr(draw.Camera));
+  read("uLightDirection", glm::value_ptr(draw.LightDirection));
+  read("uFogColor", glm::value_ptr(draw.FogColor));
+  read("uEmissive", glm::value_ptr(draw.Emissive));
+  read("uAmbient", &draw.Ambient);
+  read("uLightIntensity", &draw.UniformGain);
+  read("uFog", &draw.Fog);
+  read("uMetallic", &draw.Metallic);
+  read("uRoughness", &draw.Roughness);
+#ifdef GL_FRAMEBUFFER_SRGB
+  frame.FramebufferSrgb = glIsEnabled(GL_FRAMEBUFFER_SRGB) == GL_TRUE;
+#endif
+}
+} // namespace
+
 ItemSurfaceRenderer::Buffer::Buffer(Buffer &&other) noexcept
     : Vao(std::exchange(other.Vao, 0)), Vbo(std::exchange(other.Vbo, 0)),
       Ebo(std::exchange(other.Ebo, 0))
@@ -116,7 +170,8 @@ ItemSurfaceRenderer::Draw(const std::shared_ptr<const ItemRenderAsset> &asset,
                           const std::filesystem::path &path,
                           const glm::mat4 &viewProjection,
                           const glm::mat4 &model, const ItemVisualState &state,
-                          const ItemPresentationProfile &profile, bool *geometryReady)
+                          const ItemPresentationProfile &profile, bool *geometryReady,
+                          ItemSurfaceFieldFrame *fieldFrame)
 {
   if (geometryReady)
     *geometryReady = false;
@@ -286,6 +341,8 @@ ItemSurfaceRenderer::Draw(const std::shared_ptr<const ItemRenderAsset> &asset,
     glDrawElements(GL_TRIANGLES, GLsizei(primitive.Indices.size()),
                    GL_UNSIGNED_INT,
                    reinterpret_cast<void *>(found->second.IndexByteOffsets[i]));
+    if (fieldFrame)
+      RecordFieldIssue(*fieldFrame, i, primitive);
   }
   if (const auto *audit = UItemSurfaceDrawAuditScope::Current;
       audit && audit->ItemSurfaces)

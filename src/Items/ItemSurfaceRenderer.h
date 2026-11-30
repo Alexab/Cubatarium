@@ -13,6 +13,8 @@ enum class VisualAssetOwner;
 enum class TerrainGpuBufferRole;
 class UShaderProgram;
 struct LegacyLooseItemDrawAudit;
+struct ItemSurfaceFieldFrame;
+struct ItemSurfaceFieldObservation;
 
 struct ItemSurfaceDrawAudit
 {
@@ -27,10 +29,11 @@ class UItemSurfaceDrawAuditScope
 {
 public:
   explicit UItemSurfaceDrawAuditScope(std::vector<ItemSurfaceDrawAudit> *output,
-                                      LegacyLooseItemDrawAudit *legacy = nullptr)
-      : ItemSurfaces(output), LegacyLoose(legacy), Previous(Current)
+                                      LegacyLooseItemDrawAudit *legacy = nullptr,
+                                      ItemSurfaceFieldObservation *field = nullptr)
+      : ItemSurfaces(output), LegacyLoose(legacy), Field(field), Previous(Current)
   {
-    Current = output || legacy ? this : nullptr;
+    Current = output || legacy || field ? this : nullptr;
   }
   ~UItemSurfaceDrawAuditScope() { Current = Previous; }
   UItemSurfaceDrawAuditScope(const UItemSurfaceDrawAuditScope &) = delete;
@@ -39,6 +42,7 @@ public:
   static inline thread_local const UItemSurfaceDrawAuditScope *Current{nullptr};
   std::vector<ItemSurfaceDrawAudit> *const ItemSurfaces;
   LegacyLooseItemDrawAudit *const LegacyLoose;
+  ItemSurfaceFieldObservation *const Field;
 
 private:
   const UItemSurfaceDrawAuditScope *Previous;
@@ -78,7 +82,8 @@ public:
               const std::filesystem::path &path,
               const glm::mat4 &viewProjection, const glm::mat4 &model,
               const ItemVisualState &state = {},
-              const ItemPresentationProfile &profile = {}, bool *geometryReady = nullptr);
+              const ItemPresentationProfile &profile = {}, bool *geometryReady = nullptr,
+              ItemSurfaceFieldFrame *fieldFrame = nullptr);
 
 private:
   friend class UItemSurfaceBatchScope;

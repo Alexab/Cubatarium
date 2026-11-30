@@ -3412,6 +3412,7 @@ void UApplication::UpdateNativeItemsQa(double dt)
         input >> request;
         ItemWorldVisualQa = std::make_unique<UItemWorldVisualQa>(*World, path);
         glfwSetWindowSize(Window, request.at("width"), request.at("height"));
+        ItemWorldVisualQa->RecordFramebufferProfile("resize-request");
         ApplyLiveUiScale(request.at("scale").get<float>());
         Ui.ShowPerformance = false;
         if (Geometry)
@@ -4238,8 +4239,10 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
       auto legacyLoose = ItemWorldVisualQa ? ItemWorldVisualQa->CreateLegacyLooseAudit()
                                           : nullptr;
       {
+        const auto *outerAudit = UItemSurfaceDrawAuditScope::Current;
         UItemSurfaceDrawAuditScope scope(ItemWorldVisualQa ? &worldItems : nullptr,
-                                         legacyLoose.get());
+                                         legacyLoose.get(),
+                                         outerAudit ? outerAudit->Field : nullptr);
         Geometry->Paint(width, height, viewDuration);
       }
       World->RecordFirstRenderedRequiredRing();
