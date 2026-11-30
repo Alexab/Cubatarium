@@ -1384,6 +1384,18 @@ void UWorldItemSystem::Draw(UWorld &world, CreatureDrawQueue &queue,
         field->Frame.BodyId = item.id;
         field->Frame.BodyPosition = item.position;
         field->Frame.OnSupport = !item.flying;
+        if (field->Optical)
+        {
+          field->Frame.BodyAge = item.age;
+          field->Frame.BodyVelocity = item.velocity;
+          field->Frame.Flying = item.flying;
+          field->Frame.Carried = item.carrierId != 0;
+          field->Frame.PhysicalSize = Profile(world, item.stack).size;
+          if (const auto *definitions = world.GetItemDefinitionStorage())
+            if (const auto *definition = definitions->Get(item.stack.Id))
+              field->Frame.GroundScale = definition->Visual.GroundScale;
+          field->Frame.BodyInputsRecorded = true;
+        }
       }
       return;
     }

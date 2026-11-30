@@ -1,6 +1,8 @@
 #pragma once
 
 #include "World/Lighting/SceneLightSample.h"
+#include <cstddef>
+#include <cstdint>
 #include <filesystem>
 #include <glm/glm.hpp>
 #include <optional>
@@ -8,6 +10,32 @@
 
 namespace cutum
 {
+struct ItemRenderAsset;
+struct ItemRenderPrimitive;
+struct ItemSurfaceFieldFrame;
+enum class ItemSurfaceFieldPhase { Pending, Current };
+enum class ItemSurfaceOpticalStage { Before, After };
+
+/// Borrowed only for the duration of one ordinary indexed issue. The renderer
+/// retains its existing asset/buffer owners; the observer must not retain them.
+struct ItemSurfaceOpticalIssue
+{
+  const ItemRenderAsset *Asset{};
+  const ItemRenderPrimitive *Primitive{};
+  size_t PrimitiveIndex{}, Ordinal{}, PrimitiveCount{}, IndexByteOffset{};
+  size_t VertexBytes{}, IndexBytes{};
+  unsigned ExpectedProgram{}, Vao{}, Vbo{}, Ebo{};
+};
+
+struct ItemSurfaceFieldOpticalObserver
+{
+  void *Context{};
+  bool (*Eligible)(void *, ItemSurfaceFieldPhase, const SceneLightSample &,
+                   glm::ivec3, const ItemSurfaceFieldFrame &){};
+  void (*Record)(void *, ItemSurfaceOpticalStage,
+                 const ItemSurfaceFieldFrame &, const ItemSurfaceOpticalIssue &){};
+};
+
 struct ItemSurfaceFieldPrimitive
 {
   size_t Primitive{0}, Node{0}, Material{0}, Indices{0};
@@ -39,10 +67,13 @@ struct ItemSurfaceFieldFrame
   bool Physical{false}, OwnSampleUsed{false}, FramebufferSrgb{false};
   bool OnSupport{false}, RoundedCellSolid{false};
   bool FogEnabled{false}, FogHorizontal{false};
+  // Opt-in raw presentation inputs. They never select or alter a draw/sample.
+  float BodyAge{0.f}, GroundScale{1.f};
+  glm::vec3 BodyVelocity{0.f}, PhysicalSize{0.f};
+  bool BodyInputsRecorded{false}, Flying{false}, Carried{false};
+  const ItemSurfaceFieldOpticalObserver *Optical{};
   std::vector<ItemSurfaceFieldPrimitive> Draws;
 };
-
-enum class ItemSurfaceFieldPhase { Pending, Current };
 
 struct ItemSurfaceFieldObservation
 {
@@ -55,6 +86,7 @@ struct ItemSurfaceFieldObservation
   uint64_t ItemInstance{0};
   glm::ivec3 Cell{0};
   std::optional<CapturedIdentity> PendingQueued, CurrentQueued;
+  const ItemSurfaceFieldOpticalObserver *Optical{};
   ItemSurfaceFieldFrame Frame;
 
   std::optional<ItemSurfaceFieldPhase> Phase(const SceneLightSample &sample,
@@ -62,11 +94,19 @@ struct ItemSurfaceFieldObservation
   {
     if (cell != Cell || sample.field_incarnation == 0)
       return std::nullopt;
+    const auto admit = [&](ItemSurfaceFieldPhase phase)
+        -> std::optional<ItemSurfaceFieldPhase>
+    {
+      if (Optical && Optical->Eligible &&
+          !Optical->Eligible(Optical->Context, phase, sample, cell, Frame))
+        return std::nullopt;
+      return phase;
+    };
     if (!PendingQueued && sample.state == SceneLightState::Transient && !sample.IsReady())
-      return ItemSurfaceFieldPhase::Pending;
+      return admit(ItemSurfaceFieldPhase::Pending);
     if (!CurrentQueued && sample.state == SceneLightState::Computed &&
         sample.field_revision != 0 && sample.IsReady())
-      return ItemSurfaceFieldPhase::Current;
+      return admit(ItemSurfaceFieldPhase::Current);
     return std::nullopt;
   }
 };

@@ -338,11 +338,26 @@ ItemSurfaceRenderer::Draw(const std::shared_ptr<const ItemRenderAsset> &asset,
       lastTexture = texture;
     }
     ++drawn;
+    const auto *optical = fieldFrame ? fieldFrame->Optical : nullptr;
+    const auto recordOptical = [&](ItemSurfaceOpticalStage stage)
+    {
+      if (!optical || !optical->Record)
+        return;
+      const ItemSurfaceOpticalIssue issue{
+          asset.get(), &primitive, i, drawn - 1, count,
+          found->second.IndexByteOffsets[i], found->second.VertexBytes,
+          found->second.IndexBytes, Shader->GetProgramID(),
+          found->second.GeometryBuffer.Vao, found->second.GeometryBuffer.Vbo,
+          found->second.GeometryBuffer.Ebo};
+      optical->Record(optical->Context, stage, *fieldFrame, issue);
+    };
+    recordOptical(ItemSurfaceOpticalStage::Before);
     glDrawElements(GL_TRIANGLES, GLsizei(primitive.Indices.size()),
                    GL_UNSIGNED_INT,
                    reinterpret_cast<void *>(found->second.IndexByteOffsets[i]));
     if (fieldFrame)
       RecordFieldIssue(*fieldFrame, i, primitive);
+    recordOptical(ItemSurfaceOpticalStage::After);
   }
   if (const auto *audit = UItemSurfaceDrawAuditScope::Current;
       audit && audit->ItemSurfaces)
