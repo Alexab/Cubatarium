@@ -14178,7 +14178,8 @@ TestSurfacePhysicalField(cutum::UBlockRegistry &registry,
   program.SetFloat("uLightPreviewOverride", 1);
   program.SetFloat("uLightPreviewFade", 1);
   program.SetFloat("uFluidAlpha", 1);
-  const auto draw = [&](int face, int phase, bool physical, bool invalid)
+  const auto draw = [&](int face, int phase, bool physical, bool invalid,
+                        bool normal_material = false)
   {
     const int normal = face == 0 || face == 2   ? 2
                        : face == 1 || face == 3 ? 0
@@ -14268,11 +14269,56 @@ TestSurfacePhysicalField(cutum::UBlockRegistry &registry,
     glBindTexture(GL_TEXTURE_2D, texture);
     for (unsigned submit = 0; submit < (mdi ? 4u : 1u); ++submit)
     {
-      program.SetBool("uUseSurfaceSectionLightDrawTable", mdi && submit < 2);
+      const bool use_draw_table = mdi && submit < 2;
+      program.SetBool("uUseSurfaceSectionLightDrawTable", use_draw_table);
       const auto uniform_handle =
-          mdi && submit < 2 ? SectionLightDrawTable::Words{} : *handle;
+          use_draw_table ? SectionLightDrawTable::Words{} : *handle;
       glUniform4uiv(program.GetUniformLocation("uSurfaceSectionLightHandle"), 1,
                     uniform_handle.data());
+      GLint atlas_name = 0, table_name = 0;
+      if (normal_material)
+      {
+        const auto scalar = [&](const char *name) {
+          GLint value = -1;
+          glGetUniformiv(program.GetProgramID(), program.GetUniformLocation(name), &value);
+          return value;
+        };
+        GLint active_program = 0, active_vao = 0, active_fbo = 0, texture_name = 0;
+        glGetIntegerv(GL_CURRENT_PROGRAM, &active_program);
+        glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &active_vao);
+        glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &active_fbo);
+        glGetIntegerv(GL_TEXTURE_BINDING_2D, &texture_name);
+        glActiveTexture(GL_TEXTURE7);
+        glGetIntegerv(GL_TEXTURE_BINDING_3D, &atlas_name);
+        glActiveTexture(GL_TEXTURE8);
+        glGetIntegerv(GL_TEXTURE_BINDING_2D, &table_name);
+        glActiveTexture(GL_TEXTURE0);
+        SectionLightDrawTable::Words bound_handle{};
+        std::array<uint32_t, 2> bound_incarnation{};
+        GLfloat debug_mode = -1.f;
+        glGetUniformuiv(program.GetProgramID(), program.GetUniformLocation("uSurfaceSectionLightHandle"), bound_handle.data());
+        glGetUniformuiv(program.GetProgramID(), program.GetUniformLocation("uSectionLightTableIncarnation"), bound_incarnation.data());
+        glGetUniformfv(program.GetProgramID(), program.GetUniformLocation("uEnvLightDebugMode"), &debug_mode);
+        Expect(static_cast<GLuint>(active_program) == program.GetProgramID() &&
+                   static_cast<GLuint>(active_vao) == vao && static_cast<GLuint>(active_fbo) == fbo &&
+                   static_cast<GLuint>(texture_name) == texture && atlas_name && table_name &&
+                   scalar("texture0") == 0 && scalar("uSectionLightAtlas") == 7 &&
+                   scalar("uSectionLightBindings") == 8 && scalar("uUseSurfaceSectionLight") == 1 &&
+                   scalar("uUseSurfaceSectionLightDrawTable") == int(use_draw_table) &&
+                   debug_mode == 0.f && bound_handle == uniform_handle && bound_incarnation == incarnation,
+               "actual material draw uses the prepared physical handle and normal shader mode");
+        if (use_draw_table)
+        {
+          GLint row_buffer = 0, enabled = 0, integer = 0, divisor = 0;
+          glGetVertexAttribiv(7, GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING, &row_buffer);
+          glGetVertexAttribiv(7, GL_VERTEX_ATTRIB_ARRAY_ENABLED, &enabled);
+          glGetVertexAttribiv(7, GL_VERTEX_ATTRIB_ARRAY_INTEGER, &integer);
+          glGetVertexAttribiv(7, GL_VERTEX_ATTRIB_ARRAY_DIVISOR, &divisor);
+          Expect(row_buffer && static_cast<GLuint>(row_buffer) == draw_table.Buffer() &&
+                     enabled && integer && divisor == 1,
+                 "actual MDI vertex array binds the instanced integer field row");
+        }
+      }
       const float clear[] = {0, 0, 0, 0};
       glClearBufferfv(GL_COLOR, 0, clear);
       if (!mdi)
@@ -14282,6 +14328,7 @@ TestSurfacePhysicalField(cutum::UBlockRegistry &registry,
         std::vector<DrawElementsIndirectCommand> commands;
         Expect(mdi_store.BuildIndirectCommandsRange(mdi_cache, 1, 2,
                                                     commands) == 1 &&
+                   (!normal_material || commands[0].baseInstance == 1) &&
                    mdi_store.SubmitIndirectCommands(commands),
                "physical surface uses production CPU indirect command at row1");
       }
@@ -14305,6 +14352,11 @@ TestSurfacePhysicalField(cutum::UBlockRegistry &registry,
       }
       std::array<uint8_t, 64> actual{};
       glReadPixels(0, 0, 16, 1, GL_RGBA, GL_UNSIGNED_BYTE, actual.data());
+      // Independent source signature for the original phase 1, face 4.
+      // Sky 15 contributes .18. Source distance is 24-x; block level is
+      // max(0,x-10), with settled strength .9 and ambient floor .005.
+      constexpr std::array<uint8_t, 16> material_rgb{
+          46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 47, 62, 77};
       for (int x = 0; x < 16; ++x)
       {
         glm::ivec3 cell(center);
@@ -14316,7 +14368,8 @@ TestSurfacePhysicalField(cutum::UBlockRegistry &registry,
         // The test catalog's fire emits14; AIR attenuates by1 per axial step.
         const int block = phase == 1 ? std::max(0, 14 - distance) : 0;
         const std::array<uint8_t, 4> expected =
-            physical && invalid ? std::array<uint8_t, 4>{0, 0, 0, 0}
+            normal_material ? std::array<uint8_t, 4>{material_rgb[x], material_rgb[x], material_rgb[x], 255}
+            : physical && invalid ? std::array<uint8_t, 4>{0, 0, 0, 0}
             : physical ? std::array<uint8_t, 4>{uint8_t(sky * 17),
                                                 uint8_t(block * 17), 0, 255}
                        : std::array<uint8_t, 4>{255, 255, 0, 255};
@@ -14325,6 +14378,7 @@ TestSurfacePhysicalField(cutum::UBlockRegistry &registry,
                                            actual[x * 4 + 3]};
         if (value != expected)
           std::cerr << "surface packed=" << packed << " phase=" << phase
+                    << " normal_material=" << normal_material << " gles=" << gles << " submit=" << submit
                     << " face=" << face << " cell=" << cell.x << ',' << cell.y
                     << ',' << cell.z << " actual=" << int(value[0]) << ','
                     << int(value[1]) << ',' << int(value[3])
@@ -14336,6 +14390,18 @@ TestSurfacePhysicalField(cutum::UBlockRegistry &registry,
       }
       Expect(glGetError() == GL_NO_ERROR,
              "surface physical draw has no GL errors");
+      if (normal_material)
+      {
+        const char *commands[]{"mdi_cpu_command_row1", "mdi_gpu_command_row1",
+                               "direct_indexed", "mdi_legacy_reserved_zero"};
+        std::cout << "surface_normal_material backend=" << (gles ? "gles" : "desktop")
+                  << " command=" << (mdi ? commands[submit] : "direct_arrays")
+                  << " atlas=" << atlas_name << " table=" << table_name
+                  << " draw_table=" << use_draw_table << " rgba_candidates=16"
+                  << " first_rgb=" << int(actual[0]) << " final_rgb="
+                  << int(actual[52]) << ',' << int(actual[56]) << ',' << int(actual[60])
+                  << " alpha=255 PASS\n";
+      }
     }
     if (mdi)
       draw_table.SignalDrawComplete();
@@ -14368,6 +14434,27 @@ TestSurfacePhysicalField(cutum::UBlockRegistry &registry,
       draw(face, phase, true, false);
     if (!packed)
       draw(127, phase, true, false);
+    if (phase == 1 && !packed && !distant)
+    {
+      if (mdi)
+        Expect(glMultiDrawElementsIndirect != nullptr,
+               "actual desktop normal material profile exposes MDI");
+      const bool dither = glIsEnabled(GL_DITHER);
+      const bool framebuffer_srgb = !gles && glIsEnabled(GL_FRAMEBUFFER_SRGB);
+      glDisable(GL_DITHER);
+      if (!gles) glDisable(GL_FRAMEBUFFER_SRGB);
+      program.SetFloat("uEnvLightDebugMode", 0);
+      program.SetFloat("uEnvSkyLightScale", 1);
+      for (const char *uniform : {"uEnvDayFactor", "uEnvNightFactor", "uEnvMinAmbient", "uFogEnabled",
+                                  "uAirFogEnabled", "uUnderwaterFogEnabled", "uEnvWetness",
+                                  "uEnvPrecipIntensity", "uTextureVariation"})
+        program.SetFloat(uniform, 0);
+      draw(4, phase, true, false, true);
+      program.SetFloat("uEnvLightDebugMode", 1);
+      program.SetFloat("uEnvSkyLightScale", 0);
+      if (dither) glEnable(GL_DITHER);
+      if (framebuffer_srgb) glEnable(GL_FRAMEBUFFER_SRGB);
+    }
   }
   draw(4, 2, true, true);
   draw(4, 2, false,
