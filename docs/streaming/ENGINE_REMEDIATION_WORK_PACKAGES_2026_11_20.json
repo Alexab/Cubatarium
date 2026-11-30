@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "35/42 complete. S4.02 remains current. Preserve ordinary block JSON, override JSON/YAML and the private LoadBlocks local Append phase. Continue the existing whole mutable M_BlockMerge composition across actual Append/pending/prior ownership and runtime mutation paths. Bind all nine declared source families to actual current runtime owners. C05/C06/E12 and the W81 provider boundary remain open. Parallel S6.02: actual early shared CPU progression and current local source-to-GPU transport for nine columns are retained. Address the original physical 3D wet/dry traversal requirement identified by the actual above-eye slab overdistance. Keep the separate strict projection and wire-profile failures and observer-OFF/final compositing obligations explicit. Keep the original world, route, shared5 ms and local8 ms admission and strict .01 pixel/1e-6 depth/2 RGB gates. The older wire/projection failures, R4 missing packet and selected deadline cause remain immutable. Original S6.03 live controls, S6.04 remaining D03-D07 gates, S6.05-S6.07 and the full native/backend/performance/memory/wet/transparency/ecology/2k matrix remain in scope.",
+  "next_action": "35/42 complete. S4.02 remains current. Verify the prepared known-entry retained M_BlockMerge Rebuild source declaration against genuine old Rebuild and unfed-writer controls, current Release allocation and owner evidence. Continue unfed mutation and whole-operation/aggregate Append source bindings. Bind all nine declared source families to actual runtime owners. C05/C06/E12 and W81 remain open. Parallel S6.02 retains the measured single-value GL 3.3 Core query and exact authored fluid source decoding. Preserve the full map publication failure at eight pending rebuilds. Prove complete current producer generation and versioned 3D source/texture/tag/shader binding before the unchanged physical wet/dry, projection and optical checks. Preserve the source scene, original route, shared5 ms and local8 ms budgets, .01px/1e-6/2RGB gates, observer-OFF/final ordered transparency, S6.03 live controls, S6.04 remaining D03-D07 gates, S6.05-S6.07 and the full native/backend/performance/memory/wet/transparency/ecology/2k matrix.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -2394,6 +2394,27 @@
     "combined_source_sha256": "24534ade5096b82f7e536a8c7656cdaaa2abab89a8352f6f9284616c24fdb32e",
     "current_release_exe_sha256": "6040eda78da4d3b4e11296ee44a95bfd057c76c9554a67050819a8671e077bb1",
     "native_observation": "ACTUAL_PACKET_PRESENT_UNTESTED_OPTICS",
+    "S4_02": "OPEN",
+    "S6_02": "OPEN",
+    "completed_work_packages": 35,
+    "total_work_packages": 42,
+    "new_packages_closed": 0,
+    "full_S0_S6_complete": false
+  },
+  "c06_refresh_and_gl_query_witness_2026_12_01": {
+    "status": "SCOPED_C06_REFRESH_AND_MEASURED_GL_QUERY_WITNESS_WIRE_AND_OPTICS_OPEN",
+    "evidence": {
+      "path": "docs/streaming/S4_02_C06_REFRESH_S6_GL_QUERY_WITNESS_2026_12_01.json",
+      "size_bytes": 19237,
+      "sha256": "502977b8bc7a98cef5ba8a857fa6814e01411840a6800af9fba0afe6e844e75c"
+    },
+    "source_commit": "6f52c4849ab7a61eaec3d5fbac242951f8fd965a",
+    "source_sha256": "3ba23888fd685f50b8550aa713cf8abacf6fe7c1b3b8e8642d4706bb2098e575",
+    "exe_sha256": "0768b65486821494ec6da087ac597e57589a48a907e98a17d1522960579b8cdb",
+    "c06_refresh": "PASS_SCOPE_CURRENT_TWO_WORLD_C06",
+    "polygon_query": "QUALIFIED_MEASURED_DRAW_WITNESS",
+    "first_wire": "FAIL_SOURCE_MEDIUM_PRESERVED",
+    "corrected_wire": "FAIL_MAP_PUBLICATION_PRESERVED",
     "S4_02": "OPEN",
     "S6_02": "OPEN",
     "completed_work_packages": 35,
