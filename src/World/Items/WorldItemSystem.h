@@ -3,6 +3,7 @@
 #include "Game/Inventory/InventoryDomain.h"
 #include "Game/Inventory/InventoryTypes.h"
 #include "Game/Physics/ThrowMath.h"
+#include "World/Lighting/SceneLightSample.h"
 #include <functional>
 #include <glm/mat4x4.hpp>
 #include <nlohmann/json.hpp>
@@ -28,6 +29,12 @@ struct WorldItem
   InventoryDomain domain{InventoryDomain::Survival};
   InventoryDomain ActionDomain{InventoryDomain::Survival},
       CarrierDomain{InventoryDomain::Survival};
+};
+struct WorldItemDrawLight
+{
+  glm::ivec3 Cell{};
+  bool RoundedCellSolid{false};
+  SceneLightSample Sample;
 };
 class UWorldItemSystem
 {
@@ -58,8 +65,11 @@ public:
                      const InventoryEntryRef &entry, std::string &reason);
   bool CanActivate() const { return Items.size() < 512; }
   void Tick(UWorld &world, float dt);
+  static WorldItemDrawLight RequestDrawLight(UWorld &world, glm::vec3 position,
+                                             uint64_t instance = 0);
   void Draw(UWorld &world, CreatureDrawQueue &queue, const glm::mat4 &viewProj,
-            bool frustum_culling, glm::vec3 camera, float max_distance);
+            bool frustum_culling, glm::vec3 camera, float max_distance,
+            bool local_light);
   void Clear();
   const std::string &GetFeedback() const { return Feedback; }
   size_t Count() const

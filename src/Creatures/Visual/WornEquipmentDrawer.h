@@ -39,7 +39,8 @@ public:
   /// When true, skip TP wield on possessed creatures (FP viewmodel owns it).
   static void SetHidePossessedWield(bool hide);
   static void InspectVisualAssets(VisualAssetCensus &census);
-  static void SubmitLoose(CreatureDrawQueue &queue, const std::string &id,
+  /// Returns true when the old indexed glTF route supplied the loose mesh.
+  static bool SubmitLoose(CreatureDrawQueue &queue, const std::string &id,
                           const glm::mat4 &viewProj, const glm::mat4 &model,
                           glm::vec3 size, unsigned int blockTexture = 0,
                           bool onSupport = true,

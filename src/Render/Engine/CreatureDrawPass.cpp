@@ -15,11 +15,13 @@
 #include "Creatures/Visual/CreatureBonePaletteGpu.h"
 #include "Creatures/Visual/CreatureDrawContext.h"
 #include "Creatures/Visual/CreatureMeshGpuCache.h"
+#include "Creatures/Visual/CreatureMeshGpuHash.h"
 #include "Creatures/Visual/CreatureVisibility.h"
 #include "Creatures/Visual/CreatureVisual.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ItemDrawRequest.h"
 #include "Items/ItemPresentationMath.h"
+#include "Items/LegacyLooseItemDrawAudit.h"
 #include "Pose/CreaturePoseParams.h"
 #include "Pose/IUCreaturePosePresenter.h"
 #include "Render/Camera/Camera.h"
@@ -45,6 +47,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
+#include <glm/gtc/type_ptr.hpp>
 
 namespace cutum
 {
@@ -59,6 +62,62 @@ void UCreatureDrawPass::InspectVisualAssets(VisualAssetCensus &census) const
 
 namespace
 {
+void RecordLegacyLoosePrimitive(LegacyLooseItemDrawAudit &audit,
+                                const glm::mat4 &mvp, GLuint texture,
+                                const BoneSkeletonCubeMeshCpu &mesh)
+{
+  for (auto &draw : audit.Primitives)
+  {
+    // These keys were copied from the selected body's own admitted request
+    // range before the queue reordered it for batching.
+    if (draw.Mesh != &mesh || draw.SubmittedTexture != texture ||
+        draw.SubmittedMvp != mvp)
+      continue;
+    ++draw.Issues;
+    GLint program = 0, boundTexture = 0;
+    glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+    draw.Program = static_cast<GLuint>(program);
+    draw.MeshHash = mesh.GpuHash ? mesh.GpuHash : SkeletalMeshGpuHash(mesh);
+    draw.IndexCount = mesh.indices.size();
+    const GLint samplerLocation =
+        program != 0 ? glGetUniformLocation(draw.Program, "texture0") : -1;
+    bool uniformsPresent = samplerLocation >= 0;
+    if (uniformsPresent)
+    {
+      GLint unit = 0, previous = GL_TEXTURE0;
+      glGetUniformiv(draw.Program, samplerLocation, &unit);
+      glGetIntegerv(GL_ACTIVE_TEXTURE, &previous);
+      glActiveTexture(GL_TEXTURE0 + unit);
+      glGetIntegerv(GL_TEXTURE_BINDING_2D, &boundTexture);
+      glActiveTexture(static_cast<GLenum>(previous));
+    }
+    draw.Texture = static_cast<GLuint>(boundTexture);
+    const auto read = [&](const char *name, float *value)
+    {
+      const GLint location = program != 0 ? glGetUniformLocation(draw.Program, name) : -1;
+      if (location < 0)
+        uniformsPresent = false;
+      else
+        glGetUniformfv(draw.Program, location, value);
+    };
+    read("mvp_matrix", glm::value_ptr(draw.Mvp));
+    read("uCreatureLight", glm::value_ptr(draw.Light));
+    read("uCreatureLitEnabled", &draw.LitEnabled);
+    read("uTint", glm::value_ptr(draw.Tint));
+    read("uCreatureFogFactor", &draw.FogFactor);
+    read("uFogEnabled", &draw.FogEnabled);
+    read("uFogColor", glm::value_ptr(draw.FogColor));
+    read("uEnvMinAmbient", &draw.EnvMinAmbient);
+    read("uEnvDayFactor", &draw.EnvDayFactor);
+    read("uEnvNightFactor", &draw.EnvNightFactor);
+    read("uEnvSkyLightScale", &draw.EnvSkyLightScale);
+    draw.UniformsPresent = uniformsPresent;
+#ifdef GL_FRAMEBUFFER_SRGB
+    audit.FramebufferSrgb = glIsEnabled(GL_FRAMEBUFFER_SRGB) == GL_TRUE;
+#endif
+  }
+}
+
 
 bool UploadCreaturePartMesh(GLuint &vao, GLuint &vbo, GLuint &ebo,
                             const float *texCoords)
@@ -429,6 +488,9 @@ void UCreatureDrawPass::DrawBoneSkeletonMesh(
   glBindVertexArray(vao);
   glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(mesh.indices.size()),
                  GL_UNSIGNED_INT, 0);
+  if (const auto *audit = UItemSurfaceDrawAuditScope::Current;
+      audit && audit->LegacyLoose)
+    RecordLegacyLoosePrimitive(*audit->LegacyLoose, mvp, texture, mesh);
   glBindVertexArray(0);
 
   creatureShader->Unuse();
@@ -451,15 +513,10 @@ void UCreatureDrawPass::DrawItemSurface(const ItemDrawRequest &request,
   glm::ivec3 sample_cell(0);
   if (request.LightSamplePosition && ItemLocalLight)
   {
-    const auto cell = CreatureLightSampleCell(
-        *request.LightSamplePosition,
-        [&](glm::ivec3 c)
-        {
-          return world.GetBlockRegistry().BlocksMovement(
-              world.GetBlockWorld().GetBlock(c));
-        });
-    sample_cell = cell;
-    own_sample = world.RequestSceneLightSample(cell, SceneLightConsumer::Item);
+    const auto light = UWorldItemSystem::RequestDrawLight(
+        world, *request.LightSamplePosition);
+    sample_cell = light.Cell;
+    own_sample = light.Sample;
     const auto &sample = *own_sample;
     // A previous creature/body light is a presentation fallback only.
     if (sample.IsReady())
@@ -716,6 +773,22 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
       .1f,
       creatureFog.Density *
           std::max(.05f, world.GetEnvironmentState().WeatherFogMultiplier));
+  if (const auto *scope = UItemSurfaceDrawAuditScope::Current;
+      scope && scope->LegacyLoose)
+  {
+    auto &audit = *scope->LegacyLoose;
+    const auto &env = world.GetEnvironmentState();
+    audit.WorldEpoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    audit.FrameEpoch = world.GetStreamingFrameEpoch();
+    audit.DistanceFog = render.DistanceFog;
+    audit.FogColor = render.DistanceFog ? ItemFrameProfile.FogColor
+                                       : glm::vec3(.7f, .8f, 1.f);
+    audit.DayNightFactor = env.DayNightFactor;
+    audit.MoonNightFactor = env.MoonNightFactor;
+    audit.WeatherSkyAttenuation = env.WeatherSkyAttenuation;
+    audit.PrecipitationIntensity = env.PrecipitationIntensity;
+    audit.MinAmbient = world.GetLightingSettings().MinAmbient;
+  }
   const bool debugLabels = envLabels || render.CreatureDebugLabels;
   const bool nameLabels = render.CreatureNameLabels;
   const bool labels = debugLabels || nameLabels;
@@ -980,7 +1053,7 @@ void UCreatureDrawPass::FlushDrawQueue(UWorld &world, UGeometryEngine &engine,
   UWorldItemSystem::Instance().Draw(
       world, engine.GetCreatureDrawQueue(), viewProj,
       engine.GetRenderSettings().FrustumCulling,
-      ItemFrameProfile.CameraPosition, ItemDrawDistance);
+      ItemFrameProfile.CameraPosition, ItemDrawDistance, ItemLocalLight);
   if (ItemRenderer)
   {
     UItemSurfaceBatchScope batch(*ItemRenderer);

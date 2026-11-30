@@ -12,6 +12,7 @@ class UShaderManager;
 enum class VisualAssetOwner;
 enum class TerrainGpuBufferRole;
 class UShaderProgram;
+struct LegacyLooseItemDrawAudit;
 
 struct ItemSurfaceDrawAudit
 {
@@ -25,20 +26,22 @@ struct ItemSurfaceDrawAudit
 class UItemSurfaceDrawAuditScope
 {
 public:
-  explicit UItemSurfaceDrawAuditScope(std::vector<ItemSurfaceDrawAudit> *output)
-      : Previous(Current)
+  explicit UItemSurfaceDrawAuditScope(std::vector<ItemSurfaceDrawAudit> *output,
+                                      LegacyLooseItemDrawAudit *legacy = nullptr)
+      : ItemSurfaces(output), LegacyLoose(legacy), Previous(Current)
   {
-    Current = output;
+    Current = output || legacy ? this : nullptr;
   }
   ~UItemSurfaceDrawAuditScope() { Current = Previous; }
   UItemSurfaceDrawAuditScope(const UItemSurfaceDrawAuditScope &) = delete;
   UItemSurfaceDrawAuditScope &
   operator=(const UItemSurfaceDrawAuditScope &) = delete;
-  static inline thread_local std::vector<ItemSurfaceDrawAudit> *Current{
-      nullptr};
+  static inline thread_local const UItemSurfaceDrawAuditScope *Current{nullptr};
+  std::vector<ItemSurfaceDrawAudit> *const ItemSurfaces;
+  LegacyLooseItemDrawAudit *const LegacyLoose;
 
 private:
-  std::vector<ItemSurfaceDrawAudit> *Previous;
+  const UItemSurfaceDrawAuditScope *Previous;
 };
 
 struct ItemPresentationProfile

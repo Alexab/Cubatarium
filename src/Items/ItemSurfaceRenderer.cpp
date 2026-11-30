@@ -287,8 +287,9 @@ ItemSurfaceRenderer::Draw(const std::shared_ptr<const ItemRenderAsset> &asset,
                    GL_UNSIGNED_INT,
                    reinterpret_cast<void *>(found->second.IndexByteOffsets[i]));
   }
-  if (UItemSurfaceDrawAuditScope::Current)
-    UItemSurfaceDrawAuditScope::Current->push_back({path, asset, drawn, model});
+  if (const auto *audit = UItemSurfaceDrawAuditScope::Current;
+      audit && audit->ItemSurfaces)
+    audit->ItemSurfaces->push_back({path, asset, drawn, model});
   glBindVertexArray(0);
 #if !defined(__ANDROID__)
   if (profile.InspectionMode == 6)

@@ -11,8 +11,10 @@
 #include "Items/FpViewmodelRenderer.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ItemSurfaceRenderer.h"
+#include "Items/LegacyLooseItemDrawAudit.h"
 #include "Render/Camera/Camera.h"
 #include "Render/GlIncludes.h"
+#include "Render/Mesh/ChunkMeshCache.h"
 #include "ThirdParty/stb_image_write.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/World.h"
@@ -20,6 +22,7 @@
 #include "World/Lighting/IULightingPipeline.h"
 #include "World/Lighting/LightUtil.h"
 #include "World/Math/GridMath.h"
+#include "World/Mesh/WorldMeshService.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -52,6 +55,8 @@ public:
     Subject = Request.value("subject", "item");
     PinActor = Request.value("pin_actor", true);
     RequireLegacyFp = Request.value("require_legacy_fp", false);
+    RequireLegacyLoose = Request.value("require_legacy_loose", false);
+    ObserveLegacyLoose = RequireLegacyLoose || Request.value("observe_legacy_loose", false);
     if (Ids.empty())
       throw std::runtime_error("World item capture has no IDs");
     auto *actor = world.GetControlledCreature();
@@ -190,6 +195,72 @@ public:
            {"first_node", item.Asset->Nodes.front().Name},
            {"visible_primitives", item.VisiblePrimitives}});
   }
+  std::unique_ptr<LegacyLooseItemDrawAudit> CreateLegacyLooseAudit() const
+  {
+    if (!ObserveLegacyLoose || Done || BodyId <= 0)
+      return {};
+    auto audit = std::make_unique<LegacyLooseItemDrawAudit>();
+    audit->BodyId = BodyId;
+    return audit;
+  }
+  void RecordLegacyLooseAudit(const LegacyLooseItemDrawAudit &audit)
+  {
+    const auto &sample = audit.Sample;
+    auto primitives = nlohmann::json::array();
+    for (const auto &draw : audit.Primitives)
+    {
+      primitives.push_back(
+          {{"body_id", audit.BodyId}, {"item_instance", audit.ItemInstance},
+           {"world_epoch", audit.WorldEpoch}, {"streaming_frame_epoch", audit.FrameEpoch},
+           {"program", draw.Program}, {"texture", draw.Texture},
+           {"mesh_hash", draw.MeshHash}, {"index_count", draw.IndexCount},
+           {"mvp", MatrixJson(draw.Mvp)}, {"issues", draw.Issues},
+           {"uniforms_present", draw.UniformsPresent},
+           {"bound_mvp_matches", draw.Mvp == draw.SubmittedMvp},
+           {"bound_texture_matches", draw.Texture == draw.SubmittedTexture},
+           {"uniform_sky_block", {draw.Light.x, draw.Light.y}},
+           {"uniform_lit_enabled", draw.LitEnabled},
+           {"uniform_tint", {draw.Tint.r, draw.Tint.g, draw.Tint.b, draw.Tint.a}},
+           {"uniform_fog_factor", draw.FogFactor}, {"uniform_fog_enabled", draw.FogEnabled},
+           {"uniform_fog_color", {draw.FogColor.r, draw.FogColor.g, draw.FogColor.b}},
+           {"uniform_env_min_ambient", draw.EnvMinAmbient},
+           {"uniform_env_day_factor", draw.EnvDayFactor},
+           {"uniform_env_night_factor", draw.EnvNightFactor},
+           {"uniform_env_sky_light_scale", draw.EnvSkyLightScale}});
+    }
+    PendingLegacyLoose =
+        {{"audit_sequence", RenderFrameSequence + 1},
+         {"world_epoch", audit.WorldEpoch}, {"streaming_frame_epoch", audit.FrameEpoch},
+         {"body_id", audit.BodyId}, {"item_instance", audit.ItemInstance},
+         {"item_id", audit.ItemId}, {"on_support", audit.OnSupport},
+         {"uncarried", audit.Admissions > 0},
+         {"body_position", {audit.Position.x, audit.Position.y, audit.Position.z}},
+         {"admissions", audit.Admissions}, {"sample_requests", audit.SampleRequests},
+         {"rounded_cell_solid", audit.RoundedCellSolid},
+         {"framebuffer_srgb", audit.FramebufferSrgb},
+         {"light_sample",
+          {{"world_epoch", audit.WorldEpoch}, {"streaming_frame_epoch", audit.FrameEpoch},
+           {"cell", {audit.Cell.x, audit.Cell.y, audit.Cell.z}},
+           {"physical", audit.Physical},
+           {"ready", sample.IsReady()}, {"state", static_cast<int>(sample.state)},
+           {"packed", sample.packed ? nlohmann::json(int(*sample.packed))
+                                    : nlohmann::json{}},
+           {"sky", sample.packed ? nlohmann::json(UnpackSky(*sample.packed))
+                                 : nlohmann::json{}},
+           {"block_light", sample.packed ? nlohmann::json(UnpackBlock(*sample.packed))
+                                         : nlohmann::json{}},
+           {"field_incarnation", sample.field_incarnation},
+           {"field_revision", sample.field_revision}}},
+         {"environment",
+          {{"day_night_factor", audit.DayNightFactor},
+           {"moon_night_factor", audit.MoonNightFactor},
+           {"weather_sky_attenuation", audit.WeatherSkyAttenuation},
+           {"precipitation_intensity", audit.PrecipitationIntensity},
+           {"min_ambient", audit.MinAmbient}}},
+         {"render_inputs", {{"distance_fog", audit.DistanceFog},
+                            {"fog_color", {audit.FogColor.r, audit.FogColor.g, audit.FogColor.b}}}},
+         {"primitives", std::move(primitives)}};
+  }
   void RecordWorldCarry(UWorld &world)
   {
     FpWorldArms = true;
@@ -261,6 +332,7 @@ public:
   {
     const auto captureSequence = ++RenderFrameSequence;
     auto legacyFp = std::exchange(PendingLegacyFp, nlohmann::json{});
+    auto legacyLoose = std::exchange(PendingLegacyLoose, nlohmann::json{});
     if (Done || (!Ready && !(Interaction == "utility" && Stage > 0)) ||
         UtilityPending || Seconds(Started) < 5. ||
         Seconds(ItemStarted) < StageDelay())
@@ -304,8 +376,8 @@ public:
         chunk ? int(chunk->GetLightPackedLocal(cell - coord * CHUNK_SIZE)) : -1;
 
     const auto bodies = UWorldItemSystem::Instance().GetItems();
-    const bool bodyPresent =
-        std::any_of(bodies.begin(), bodies.end(),
+    const auto matchingBody =
+        std::find_if(bodies.begin(), bodies.end(),
                     [&](const auto &body)
                     {
                       return Subject == "creature"
@@ -314,6 +386,7 @@ public:
                                        body.stack.Id == Ids[Index] &&
                                        body.stack.count == 1;
                     });
+    const bool bodyPresent = matchingBody != bodies.end();
     Report["frames"].push_back(
         {{"id", Ids[Index]},
          {"file", name},
@@ -354,6 +427,17 @@ public:
       frame["capture_sequence"] = captureSequence;
       frame["legacy_fp"] = std::move(legacyFp);
       ValidateLegacyFpCapture(frame, active);
+    }
+    if (ObserveLegacyLoose)
+    {
+      frame["capture_sequence"] = captureSequence;
+      frame["world_epoch"] = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+      frame["streaming_frame_epoch"] = world.GetStreamingFrameEpoch();
+      frame["body_id"] = BodyId;
+      frame["item_instance"] = bodyPresent ? matchingBody->stack.instanceId : 0;
+      frame["legacy_loose"] = std::move(legacyLoose);
+      if (RequireLegacyLoose)
+        ValidateLegacyLooseCapture(frame);
     }
     if (Request.value("perspective", "first") != "first" && Subject == "item" &&
         active && !active->empty && active->kind == InventoryEntryKind::Item &&
@@ -512,6 +596,49 @@ private:
     }
     Require(matchingPrimitives == 3,
             "all three legacy fixture primitives were drawn in the requested hand");
+  }
+  void ValidateLegacyLooseCapture(const nlohmann::json &frame)
+  {
+    const auto &audit = frame.at("legacy_loose");
+    Require(audit.is_object() &&
+                audit.at("audit_sequence") == frame.at("capture_sequence") &&
+                audit.at("world_epoch") == frame.at("world_epoch") &&
+                audit.at("streaming_frame_epoch") == frame.at("streaming_frame_epoch"),
+            "legacy loose draws belong to the captured world and frame");
+    Require(frame.at("matching_body").get<bool>() &&
+                audit.at("body_id") == BodyId && audit.at("item_id") == Ids[Index] &&
+                audit.at("item_instance") == frame.at("item_instance") &&
+                audit.at("uncarried").get<bool>() && audit.at("on_support").get<bool>() &&
+                audit.at("item_instance").get<uint64_t>() > 0 &&
+                audit.at("admissions") == 1 && audit.at("sample_requests") == 1,
+            "one admitted legacy loose body requested its own light");
+    const auto &sample = audit.at("light_sample");
+    Require(sample.at("physical").get<bool>() && sample.at("ready").get<bool>() &&
+                sample.at("state") == static_cast<int>(SceneLightState::Computed) &&
+                sample.at("field_incarnation").get<uint64_t>() > 0 &&
+                sample.at("field_revision").get<uint64_t>() > 0,
+            "legacy loose item samples current certified physical light");
+    const auto expected = glm::vec2(sample.at("sky").get<float>(),
+                                    sample.at("block_light").get<float>()) /
+                          float(kMaxLightLevel);
+    const auto &primitives = audit.at("primitives");
+    Require(primitives.size() == 3,
+            "all three legacy loose fixture primitives entered the draw queue");
+    for (const auto &draw : primitives)
+    {
+      const auto &light = draw.at("uniform_sky_block");
+      Require(draw.at("issues") == 1 && draw.at("uniforms_present").get<bool>() &&
+                  draw.at("bound_mvp_matches").get<bool>() &&
+                  draw.at("bound_texture_matches").get<bool>() &&
+                  draw.at("program").get<unsigned>() > 0 &&
+                  draw.at("texture").get<unsigned>() > 0 &&
+                  draw.at("mesh_hash").get<uint64_t>() > 0 &&
+                  draw.at("index_count").get<size_t>() > 0 &&
+                  draw.at("uniform_lit_enabled").get<float>() > .5f &&
+                  std::abs(light[0].get<float>() - expected.x) <= 1e-6f &&
+                  std::abs(light[1].get<float>() - expected.y) <= 1e-6f,
+              "issued legacy loose primitive binds the admitted body light");
+    }
   }
 
   static double Seconds(Clock::time_point time)
@@ -1178,10 +1305,11 @@ private:
   InventoryEntryRef Original;
   glm::ivec3 Base{};
   Clock::time_point Started, ItemStarted;
-  nlohmann::json PendingLegacyFp;
+  nlohmann::json PendingLegacyFp, PendingLegacyLoose;
   uint64_t RenderFrameSequence{0};
   bool Ready{false}, Done{false}, FpContacts{false}, FpWorldArms{false};
-  bool PinActor{true}, RequireLegacyFp{false};
+  bool PinActor{true}, RequireLegacyFp{false}, RequireLegacyLoose{false};
+  bool ObserveLegacyLoose{false};
   float FpRightGap{1e9f}, FpLeftGap{1e9f};
 };
 } // namespace cutum

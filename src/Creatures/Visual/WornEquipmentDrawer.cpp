@@ -1018,7 +1018,7 @@ void WornEquipmentDrawer::InspectVisualAssets(VisualAssetCensus &census)
   EquipmentPartsAssets().Inspect(census, VisualAssetOwner::Equipment);
 }
 
-void WornEquipmentDrawer::SubmitLoose(CreatureDrawQueue &queue,
+bool WornEquipmentDrawer::SubmitLoose(CreatureDrawQueue &queue,
                                       const std::string &id,
                                       const glm::mat4 &vp,
                                       const glm::mat4 &model, glm::vec3 size,
@@ -1032,7 +1032,7 @@ void WornEquipmentDrawer::SubmitLoose(CreatureDrawQueue &queue,
     QueueItemSurface(&queue, surface, surfacePath, vp,
                      model * ItemLooseLocalMatrix(*surface, size, onSupport),
                      true, inputs, {}, light_sample_instance);
-    return;
+    return false;
   }
   if (auto asset = LoadItemGltf(id))
   {
@@ -1047,6 +1047,7 @@ void WornEquipmentDrawer::SubmitLoose(CreatureDrawQueue &queue,
       DrawMeshImmediateOrQueue(&queue, nullptr, vp * world_model, tex,
                                prim.mesh, false, asset, &world_model);
     }
+    return true;
   }
   else
   {
@@ -1068,6 +1069,7 @@ void WornEquipmentDrawer::SubmitLoose(CreatureDrawQueue &queue,
                              blockTexture ? blockTexture : SolidColorTex(id),
                              cube, false, {}, &world_model);
   }
+  return false;
 }
 void WornEquipmentDrawer::SubmitCarried(
     CreatureDrawQueue &queue, const std::string &id, const glm::mat4 &vp,

@@ -14,9 +14,14 @@
 #include "Game/Survival/SurvivalSystems.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ItemPresentationMath.h"
+#include "Items/ItemSurfaceRenderer.h"
+#include "Items/LegacyLooseItemDrawAudit.h"
 #include "Items/ToolCapabilities.h"
+#include "Render/Engine/CreatureLightCache.h"
 #include "World/Core/World.h"
 #include "World/Diagnostics/JobStageTrace.h"
+#include "World/Lighting/IULightingPipeline.h"
+#include "World/Lighting/LightUtil.h"
 #include "World/Math/GridMath.h"
 #include "World/Physics/CollisionReadiness.h"
 #include <climits>
@@ -1280,9 +1285,27 @@ void UWorldItemSystem::ForEachRenderItemMotion(
               item.flying && !item.carrierId ? Gravity : 0);
 }
 
+WorldItemDrawLight UWorldItemSystem::RequestDrawLight(UWorld &world,
+                                                     glm::vec3 position,
+                                                     uint64_t instance)
+{
+  WorldItemDrawLight light;
+  light.Cell = CreatureLightSampleCell(position, [&](glm::ivec3 cell)
+  {
+    light.RoundedCellSolid = world.GetBlockRegistry().BlocksMovement(
+        world.GetBlockWorld().GetBlock(cell));
+    return light.RoundedCellSolid;
+  });
+  light.Sample = world.RequestSceneLightSample(light.Cell,
+                                              SceneLightConsumer::Item,
+                                              instance);
+  return light;
+}
+
 void UWorldItemSystem::Draw(UWorld &world, CreatureDrawQueue &queue,
                             const glm::mat4 &vp, bool frustum_culling,
-                            glm::vec3 camera, float max_distance)
+                            glm::vec3 camera, float max_distance,
+                            bool local_light)
 {
   size_t submitted_requests = 0, culled_requests = 0, culled_items = 0;
   size_t distance_culled_items = 0;
@@ -1314,20 +1337,21 @@ void UWorldItemSystem::Draw(UWorld &world, CreatureDrawQueue &queue,
             world.GetBlockRegistry().GetBlockAtlasTexture(
                 world.GetBlockRegistry().GetIdByTypeName(i.stack.Id)),
             MakeItemVisualInputs(&i.stack), i.stack.instanceId);
-        return;
+        return false;
       }
-      WornEquipmentDrawer::SubmitLoose(
+      return WornEquipmentDrawer::SubmitLoose(
           queue, i.stack.Id, vp, model, Profile(world, i.stack).size,
           world.GetBlockRegistry().GetBlockAtlasTexture(
               world.GetBlockRegistry().GetIdByTypeName(i.stack.Id)),
           !i.flying && !i.carrierId, MakeItemVisualInputs(&i.stack),
           i.stack.instanceId);
     }
+    return false;
   };
   const auto draw = [&](const WorldItem &item)
   {
     const auto first = queue.Size();
-    submit(item);
+    const bool legacy = submit(item);
     const auto submitted = queue.Size() - first;
     submitted_requests += submitted;
     // Test the actual transformed item geometry, including carried parts.
@@ -1341,6 +1365,48 @@ void UWorldItemSystem::Draw(UWorld &world, CreatureDrawQueue &queue,
       culled_requests += submitted;
       ++culled_items;
       distance_culled_items += outside_distance ? 1 : 0;
+      return;
+    }
+    if (!legacy || submitted == 0 || item.carrierId ||
+        item.stack.kind != InventoryEntryKind::Item)
+      return;
+    WorldItemDrawLight light;
+    if (local_light)
+    {
+      light = RequestDrawLight(world, item.position, item.stack.instanceId);
+      glm::vec2 presentation(0.f);
+      if (light.Sample.IsReady())
+      {
+        const auto packed = *light.Sample.packed;
+        presentation = glm::vec2(UnpackSky(packed), UnpackBlock(packed)) /
+                       float(kMaxLightLevel);
+      }
+      // A still-visible pending item receives only ambient presentation.
+      queue.StampLight(first, presentation);
+    }
+    const auto *scope = UItemSurfaceDrawAuditScope::Current;
+    auto *audit = scope ? scope->LegacyLoose : nullptr;
+    if (!audit || audit->BodyId != item.id)
+      return;
+    ++audit->Admissions;
+    audit->ItemInstance = item.stack.instanceId;
+    audit->ItemId = item.stack.Id;
+    audit->Position = item.position;
+    audit->OnSupport = !item.flying;
+    if (local_light)
+    {
+      ++audit->SampleRequests;
+      audit->Physical = world.GetLightingPipeline().GetMode() != LightingMode::Flat;
+      audit->Cell = light.Cell;
+      audit->RoundedCellSolid = light.RoundedCellSolid;
+      audit->Sample = light.Sample;
+    }
+    const auto &requests = queue.InspectRequests();
+    for (size_t n = first; n < requests.size(); ++n)
+    {
+      const auto &request = requests[n];
+      audit->Primitives.push_back(
+          {request.SkeletalMesh.get(), request.Mvp, glm::mat4(1.f), request.Texture});
     }
   };
   for (const auto &i : Items)
