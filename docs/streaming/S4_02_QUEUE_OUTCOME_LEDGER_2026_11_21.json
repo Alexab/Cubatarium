@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "35/42 packages complete; S4.02 remains current and OPEN. Ordinary merge publication and exact immutable emission clone now carry preallocation-derived per-version requested source uppers under pinned hash-copy policy; current ABI144/160, actual owner/refusal/CPU/GPU/startup/shutdown evidence accepted only by S4_02_BLOCKMERGE_DECLARED_SOURCE_ABI144_ACCEPTANCE_2026_11_30.json. Next concrete M_BlockMerge creation route is the UNBUILT initial empty Active factory from m-blockmerge-initial-empty-source-r1.patch/prereg, source-predicted792 bytes/five requests before make_shared. General prepared ReplaceAll requires entry-map ownership versus additional target allocation, headless Load requires its original same-file C05 source handoff, and mutable live Merge/wrappers plus same-domain all-nine-family runtime binding remain OPEN. Original conditional C06 supplied profile stays PROPERTY_ACCEPTED; W81 fallback provider/C05/E12 remains OPEN. In parallel S6.02 one-packet observer proposal is UNBUILT, pending source/normal RGB/operand evidence; S6.04 D03-D07, S6.03/05/06/07 and the full original native/backend/performance/memory/wet/transparency/ecology/requested2k-actual1924x1055 matrix remain required. Preserve historical ABI136/current144 and all first outcomes; no audit restart or invented cap.",
+  "next_action": "35/42 complete; S4.02 remains current and OPEN. Initial empty, prepared ReplaceAll and same-call headless Load source declarations plus current ABI144/160/24 Release compatibility accepted only by S4_02_CATALOG_INITIAL_PREPARED_LOAD_RELEASE_2026_11_30.json. Continue the existing M_BlockMerge live mutable Merge/wrapper source ownership and actual same-domain nine-family runtime binding; preserve full C05/C06/E12, W81 provider boundary and all original requirements. No audit restart or invented cap. Independent S6.02 R2 observer/verifier/prereg is ready but UNBUILT/UNAPPLIED and needs one original actual packet and independent RGB/full3D evidence; original strict .01 FAIL remains. S6.03 five copied controls pass but remaining actual live/backend rows remain OPEN. S6.04 D03 is deferred at its S4 admission/copy/ABI dependency; do not integrate during this freeze. Preserve original S6.05-07 native/performance/memory/backend/wet/transparency/ecology/requested2k matrix and final reconciliation; old ABI136/152 and all first FAIL/UNTESTED outcomes remain immutable.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -2695,6 +2695,25 @@
     "completed_work_packages": 35,
     "total_work_packages": 42,
     "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  },
+  "catalog_initial_prepared_load_progress_2026_11_30": {
+    "status": "PASS_SCOPED_SOURCE_DECLARATIONS_CURRENT_RELEASE",
+    "acceptance": {
+      "path": "docs/streaming/S4_02_CATALOG_INITIAL_PREPARED_LOAD_RELEASE_2026_11_30.json",
+      "size_bytes": 14305,
+      "sha256": "a694a37ab2add0da8a53e026af015d3d25aa71b14a69df2f67d296d7cf9f6417"
+    },
+    "source_commit": "851776274fb3f8f46a2f845fc54311f4134abee7",
+    "source_sha256": "9fa71075fb6ea25244c9c1da37f56d8878ecb274e718b488af214d14ff6a5ad4",
+    "exe_sha256": "12aca27fd0299643ba75dc5c8c0146b9219f2bdd4f1b94a6ea2c1baf63213fba",
+    "completed_work_packages": 35,
+    "total_work_packages": 42,
+    "new_packages_closed": 0,
+    "full_S4_02": "OPEN",
+    "full_M_BlockMerge": "OPEN",
+    "full_C05_C06_E12": "OPEN",
+    "parallel_S6_02_S6_03_preparation": "SCOPED_RESULTS_SAVED",
     "full_S0_S6_complete": false
   }
 }

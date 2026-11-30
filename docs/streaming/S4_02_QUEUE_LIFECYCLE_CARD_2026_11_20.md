@@ -2266,3 +2266,12 @@ S5.07 is COMPLETE by `S5_07_FIELD_LIFECYCLE_ACCEPTANCE_2026_11_30.json`: source 
 Current catalog144/coallocation160 replaces historical136/152 only for the new source. Two-world supplied-domain requested upper11580 and actual typed one-clone peak2928 are independently verified; old ABI136 cards and both genuine-original runtime FAILs remain immutable. SDK small macro first compile FAIL retained; one fixture identifier-only amendment. Current Release CPU/GL/source-field/framebuffer/startup/normal-shutdown compatibility passes; no full matrix/performance acceptance inferred.
 
 35/42 complete; whole S4.02/M_BlockMerge/C05/C06/E12 stays OPEN. Next source path is initial empty Active factory (792/five requests proposal remains UNBUILT), then prepared input transfer/headless same-file/live mutable Merge and the same-domain nine-family binding. Independent water observer remains UNBUILT; all original S6 and final-stage requirements remain.
+
+
+## 2026-11-30: initial, prepared and headless catalog source
+
+S4_02_CATALOG_INITIAL_PREPARED_LOAD_RELEASE_2026_11_30.json accepts only the initial792/five-request factory, prepared ownership transfer (entry and body separate), and same-call headless source declaration before candidate payload. Original producers reproduce the exact missing-source failures; positive paths and independent verification pass. Existing Load62 refusal/retry prefixes, parser16 cases and three stream routes pass; actual17-file request peak/provider scratch and weak-shell-free proof are excluded.
+
+Current source851776274/ABI144-160-24 Release: seven serial CPU/GPU compatibility drivers, complete independent S5 field/RGB/D24 and C05/C06 typed owner models pass. Startup30frames/81columns/1944sections and normal shutdown pass on an isolated World_261 clone; original world/config unchanged and clone archived exactly. Aggregate native UNTESTED, wrapper2 and runner1 remain original results.
+
+Parallel S6.02 observer R2 and six copied controls are prepared; actual packet and full RGB/3D remain open. S6.03 five copied controls restore exactly and62 originals are unchanged; live producer/backend coverage remains open. S6.04 D03 has a direct S4 admission/copy/ABI dependency and is deferred with no code patch.35/42 remains; whole S4.02, M_BlockMerge, C05/C06/E12, S6 and final reconciliation remain open. Continue existing live mutable Merge/wrapper source and nine-family runtime binding without restarting the audit.
