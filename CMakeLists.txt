@@ -2760,6 +2760,12 @@ if(NOT ANDROID AND NOT CUBATARIUM_GLES)
   set_tests_properties(gpu_packed_active_worker_driver_test PROPERTIES
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
     LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
+  add_test(NAME gpu_packed_active_cohort_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-active-cohort-driver
+      "${CMAKE_CURRENT_BINARY_DIR}/s4-packed-active-cohort/cohort.jsonl")
+  set_tests_properties(gpu_packed_active_cohort_driver_test PROPERTIES
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
   set_tests_properties(gpu_packed_host_phase_driver_test
     gpu_packed_host_phase_histogram_driver_test PROPERTIES
     LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
