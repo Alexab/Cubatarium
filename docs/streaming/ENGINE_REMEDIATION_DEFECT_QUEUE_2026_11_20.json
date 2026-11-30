@@ -1146,7 +1146,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 E12 remains OPEN at the existing W81 provider/whole-runtime boundary in S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json. W83 actual busy fast process exit is accepted in its one qualified profile; do not repeat accepted engine scans or enumerate new directories/OS objects, infer file locks or invent provider-byte caps. Use qualified same-host/cache baseline and preregistered original limits for the existing S6.06 frontier; refresh the full original S6 matrix once at final frozen source, retaining prior FAIL/UNTESTED. S5.04 physical legacy cargo is now accepted only for the first fixed ordinary V-grabbed raw_meat profile in S5_04_LEGACY_PHYSICAL_CARGO_FIELD_ACCEPTANCE_2026_11_30.json: actual red/green, one own physical field different from the carrier, three exact RGBA and four D24 points,13 copied negatives/pristine restore. Next independent consumer work is the existing natural worn and creature-body material rows: classify current admission/lighting ownership from existing source, choose one original fixed applicable profile before execution, and join actual source/binder/current field/independent framebuffer with the same strict negative/restore rules; do not repeat held/cargo acceptance or start a room/pose sweep. Keep FP arm policy, other consumers, historical pending,2k profile, E11/C06/E12 residual and every original native/performance/backend/memory/stage criterion OPEN. Preserve30/42.",
+  "next_action": "S4.02 E11/C06/E12 and whole-runtime limits remain OPEN at the existing W81 provider boundary; accepted scan/lifetime/W83 proofs must not be repeated or replaced with OS-object enumeration, inferred file locks or invented byte caps. S6_06_FRONTIER_BASELINE_CAPTURE_CONTRACT_2026_11_30.json now provides prelaunch context+qualification and strict current-route compatibility; actual qualified baseline and numerical comparison limits remain unregistered. Baseline capture itself needs no approval. Use factual host/cache/power/storage and native-observed cache identity; no unknown-to-warm relabel. Final full S6 matrix waits for final frozen source. S5.04 current next is S5_04_NATURAL_WORN_BODY_NATIVE_R1_CHECKPOINT_2026_11_30.json. Preserve both first FAILs. Add bounded same-frame selected-target/actual-line-issue metadata and source-only conservative selection-outline mask for torso; resolve independent portable mip sampling before R2, without deriving expected RGB from live GPU texels, changing originalRGB±2, selecting pixels after color or changing scene/pose/asset. Only after source feasibility and observation gaps are resolved, run one same fixed Release R2 for both material rows. Explicit effect helper is accepted by S5_04_EFFECT_BILLBOARD_FIELD_ACCEPTANCE_2026_11_30.json; do not repeat its12draw/36RGB/12copy proof. Other natural worn/legacy/skinned/rigid, FP arm policy, transparent/UI/static/backend, historical pending,2k profile and every originalS0-S6 requirement remain OPEN. Preserve30/42.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -2014,5 +2014,49 @@
     },
     "S4_02_status": "OPEN",
     "S5_04_status": "OPEN"
+  },
+  "natural_worn_body_effect_baseline_progress_2026_11_30": {
+    "status": "EFFECT_GL_AND_BASELINE_TOOLING_PASS_NATURAL_WORN_BODY_R1_OPEN",
+    "master_baseline_commit": "39aeaadfd921f3a9b286824b5e0f45abc1d58d71",
+    "native_checkpoint": {
+      "path": "docs/streaming/S5_04_NATURAL_WORN_BODY_NATIVE_R1_CHECKPOINT_2026_11_30.json",
+      "size_bytes": 14930,
+      "sha256": "8030fedac35cf2dba79992090025355928abf64b51fc2ce374fa84ada28f6372"
+    },
+    "effect_acceptance": {
+      "path": "docs/streaming/S5_04_EFFECT_BILLBOARD_FIELD_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 2749,
+      "sha256": "2bde829e23d78d853ecd35795837c7acc5ec7dde3b2f588430b227f12027298d"
+    },
+    "baseline_capture_contract": {
+      "path": "docs/streaming/S6_06_FRONTIER_BASELINE_CAPTURE_CONTRACT_2026_11_30.json",
+      "size_bytes": 4375,
+      "sha256": "a58fa57806baba0a54b118e67c1ebef50025b97ce70569176629e11408ca6348"
+    },
+    "native_scene_executions": 1,
+    "native_material_verdicts": {
+      "worn": "FAIL_RETAINED_MIP_MODEL",
+      "torso": "FAIL_RETAINED_SELECTION_OUTLINE"
+    },
+    "worn_RGB_matches": 3,
+    "worn_depth_points": 4,
+    "native_acceptance_claimed": false,
+    "effect_actual_draws": 12,
+    "effect_RGB_probes": 36,
+    "effect_copied_negatives": 12,
+    "joint_offline_tests": 45,
+    "native_parent_exit": 0,
+    "original_worlds_config_and_28_historical_refs_unchanged": true,
+    "preservation": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/runtime-preservation-final.json",
+      "size_bytes": 957,
+      "sha256": "ad993a718970978afedfb4c65acf90c4e7da9b63a3460d5717e76c55d2e67ee6"
+    },
+    "package_progress": {
+      "completed": 30,
+      "total": 42,
+      "final_stage_reconciliation": "OPEN",
+      "full_S0_S6_complete": false
+    }
   }
 }
