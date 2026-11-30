@@ -22,6 +22,11 @@ layout (location = 7) in highp uvec4 aSurfaceRenderLightHandle;
 flat out highp uvec4 vSurfaceRenderLightHandle;
 
 out highp vec3 vWorldPos;
+#ifdef CUBA_WEST_WET_PROJECTION_WITNESS
+uniform vec3 uCameraPos;
+smooth out highp vec3 vWestRelativePosition;
+smooth out highp vec3 vWestSourceWeights;
+#endif
 flat out vec3 vInstanceCell;
 out vec2 vUV;
 flat out int vFaceIndex;
@@ -36,6 +41,10 @@ void main()
 {
     gl_Position = mvp_matrix * vec4(aPos, 1.0);
     vWorldPos = aPos;
+#ifdef CUBA_WEST_WET_PROJECTION_WITNESS
+    vWestRelativePosition = aPos - uCameraPos;
+    vWestSourceWeights = vec3(0.0);
+#endif
     vSurfaceRenderLightHandle = aSurfaceRenderLightHandle;
     vInstanceCell = floor(aPos + vec3(0.50001));
     vUV = aUV;
@@ -48,6 +57,9 @@ void main()
     if (uWestPacketArm != 0) {
         for (int slot = 0; slot < 3; ++slot) {
             if (gl_VertexID == uWestPacketVertices[slot]) {
+#ifdef CUBA_WEST_WET_PROJECTION_WITNESS
+                vWestSourceWeights[slot] = 1.0;
+#endif
                 uint at = uint(40 + slot * 8);
                 if (atomicCompSwap(westWords[at], 0u, 1u) == 0u) {
                     westFloat(at+1u, gl_Position.x); westFloat(at+2u, gl_Position.y);

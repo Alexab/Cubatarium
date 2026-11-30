@@ -540,6 +540,9 @@ struct Frame
     {
       Data["schema"]="west-wet-production-packet.v2";
       Data["limitation"]="full-medium fields are raw production observations, not an optical verdict";
+      const auto *projectionWitness=std::getenv("CUBA_WEST_WET_PROJECTION_WITNESS");
+      if (projectionWitness && projectionWitness[0]=='1' && projectionWitness[1]=='\0')
+        Data["schema"]="west-wet-production-packet.v3";
     }
     const auto lens=camera.GetPerspectiveLens();
     Data["camera_source_inputs"]={{"eye",Vec(camera.GetPosition())},{"render_position",Vec(camera.GetRenderPosition())},
@@ -824,7 +827,8 @@ struct Draw
               {"position",{Float(words[b+5]),Float(words[b+6]),Float(words[b+7])}}});
         }
         F->Data["fragment"]=payload;
-        if (F->Data["schema"]=="west-wet-production-packet.v2")
+        const bool projectionWitness=F->Data["schema"]=="west-wet-production-packet.v3";
+        if (projectionWitness || F->Data["schema"]=="west-wet-production-packet.v2")
         {
           F->Data["medium_segment"]={
               {"availability",words[72]},{"wet",Float(words[73])},
@@ -832,6 +836,17 @@ struct Draw
               {"kind",words[76]},{"starts_wet",words[77]!=0},
               {"visits",words[78]},{"cell_code_fnv32",words[79]},{"tag",words[80]}};
           F->Data["dry_overlap_consumer_available"]=words[72]==2u;
+        }
+        if (projectionWitness)
+        {
+          if (words[81]!=0x50524A31u)
+            F->Data["refusal"]="projection_witness_missing_shader_marker";
+          else
+            F->Data["projection_witness"]={
+                {"schema","west-wet-perspective-carriers.v1"},{"marker",words[81]},
+                {"eye_relative",{Float(words[82]),Float(words[83]),Float(words[84])}},
+                {"source_weights",{Float(words[85]),Float(words[86]),Float(words[87])}},
+                {"eye_relative_plus_camera",{Float(words[88]),Float(words[89]),Float(words[90])}}};
         }
       }
       Restore();

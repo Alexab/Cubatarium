@@ -11,6 +11,10 @@ void westFloat(uint at, float x) { westWords[at] = floatBitsToUint(x); }
 
 
 in highp vec3 vWorldPos;
+#ifdef CUBA_WEST_WET_PROJECTION_WITNESS
+smooth in highp vec3 vWestRelativePosition;
+smooth in highp vec3 vWestSourceWeights;
+#endif
 flat in vec3 vInstanceCell;
 in vec2 vUV;
 flat in int vFaceIndex;
@@ -934,6 +938,15 @@ void main()
             westWords[76] = mediumKind; westWords[77] = mediumStartsWet ? 1u : 0u;
             westWords[78] = mediumVisits; westWords[79] = mediumSignature;
             westWords[80] = mediumComplete ? uFluidMediumTag : 0u;
+#ifdef CUBA_WEST_WET_PROJECTION_WITNESS
+            westWords[81] = 0x50524A31u;
+            highp vec3 relativeWorld = uCameraPos + vWestRelativePosition;
+            for (int axis = 0; axis < 3; ++axis) {
+                westFloat(uint(82 + axis), vWestRelativePosition[axis]);
+                westFloat(uint(85 + axis), vWestSourceWeights[axis]);
+                westFloat(uint(88 + axis), relativeWorld[axis]);
+            }
+#endif
         }
     }
 #endif

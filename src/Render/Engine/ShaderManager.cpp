@@ -98,7 +98,10 @@ bool UShaderProgram::CreateFromFiles(const std::string &vertexPath,
     const std::string version="#version 330 core";
     if (vertexSource.rfind(version,0)!=0 || fragmentSource.rfind(version,0)!=0)
       return false;
-    const std::string diagnostic="#version 430 core\n#define CUBA_WEST_WET_PACKET 1";
+    std::string diagnostic="#version 430 core\n#define CUBA_WEST_WET_PACKET 1";
+    const auto *projectionWitness=std::getenv("CUBA_WEST_WET_PROJECTION_WITNESS");
+    if (projectionWitness && projectionWitness[0]=='1' && projectionWitness[1]=='\0')
+      diagnostic+="\n#define CUBA_WEST_WET_PROJECTION_WITNESS 1";
     vertexSource.replace(0,version.size(),diagnostic);
     fragmentSource.replace(0,version.size(),diagnostic);
   }
