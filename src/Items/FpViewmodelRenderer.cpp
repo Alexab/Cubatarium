@@ -1567,8 +1567,11 @@ bool UFpViewmodelRenderer::TryDrawAuthoredArm(const glm::mat4 &mvpBase,
                : mvpBase;
   bool drew = false;
   for (const auto &[segment, transform] : ArmSegments[side])
-    for (const auto &cube : ArmSource->boneMeshes[segment].cubes)
+  {
+    const auto &bone = ArmSource->boneMeshes[segment];
+    for (size_t cubeIndex = 0; cubeIndex < bone.cubes.size(); ++cubeIndex)
     {
+      const auto &cube = bone.cubes[cubeIndex];
       if (cube.interleavedPosUv.empty() || cube.indices.empty())
         continue;
       const GLuint vao =
@@ -1597,7 +1600,7 @@ bool UFpViewmodelRenderer::TryDrawAuthoredArm(const glm::mat4 &mvpBase,
         GLint buffer = 0;
         glGetVertexAttribiv(0, GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING, &buffer);
         FpArmDrawAudit record{leftHand,
-                              "bone/" + ArmSource->boneMeshes[segment].boneName,
+                              "bone/" + bone.boneName,
                               skinAtlas, mvp, hash};
         record.VertexBuffer = static_cast<GLuint>(buffer);
         record.VertexFloatCount = cube.interleavedPosUv.size();
@@ -1608,9 +1611,27 @@ bool UFpViewmodelRenderer::TryDrawAuthoredArm(const glm::mat4 &mvpBase,
         record.ProgramActive = program != 0;
         record.PalmLocal = HandSocket(leftHand);
         ActiveAudit->Arms.push_back(std::move(record));
+        if (auto *occlusion = ActiveAudit->ToolOcclusion)
+        {
+          auto &issue = occlusion->Arms.emplace_back();
+          issue.Bone = bone.boneName;
+          issue.Cube = cubeIndex;
+          issue.Indices = cube.indices.size();
+          issue.MeshHash = hash;
+          issue.Program = static_cast<GLuint>(program);
+          GLint texture = 0;
+          glGetIntegerv(GL_TEXTURE_BINDING_2D, &texture);
+          issue.Texture = static_cast<GLuint>(texture);
+          issue.Left = leftHand;
+          if (issue.Program)
+            issue.MvpLocation = glGetUniformLocation(issue.Program, "mvp_matrix");
+          if (issue.MvpLocation >= 0)
+            glGetUniformfv(issue.Program, issue.MvpLocation, &issue.BoundMvp[0][0]);
+        }
       }
       drew = true;
     }
+  }
   glBindVertexArray(0);
   return drew;
 }
@@ -1746,8 +1767,10 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
   if (ActiveAudit)
   {
     auto *mainHandField = ActiveAudit->MainHandField;
+    auto *toolOcclusion = ActiveAudit->ToolOcclusion;
     *ActiveAudit = {};
     ActiveAudit->MainHandField = mainHandField;
+    ActiveAudit->ToolOcclusion = toolOcclusion;
   }
   glBindFramebuffer(GL_FRAMEBUFFER, params.TargetFramebuffer);
   glViewport(0, 0, params.FramebufferW, params.FramebufferH);
@@ -1776,6 +1799,32 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
     ActiveAudit->SkinTexture = skinAtlas;
   PrepareArmSource(params.Definition, params.Appearance.get());
   const auto socketR = HandSocket(false), socketL = HandSocket(true);
+  auto *toolOcclusion = ActiveAudit ? ActiveAudit->ToolOcclusion : nullptr;
+  if (toolOcclusion)
+  {
+    auto &witness = *toolOcclusion;
+    witness.Species = ArmSpecies;
+    witness.ArmDirectory = ArmDirectory;
+    witness.ArmFile = ArmFile;
+    witness.Geometry = ArmSource ? ArmSource->geometry.identifier : std::string{};
+    witness.Appearance = params.Appearance ? params.Appearance->appearanceKey : std::string{};
+    witness.Backend = params.Definition ? params.Definition->visual.backend : std::string{};
+    witness.WieldOffset = {Motion.WieldOffsetX, Motion.WieldOffsetY};
+    witness.Bob = {BobX, BobY};
+    witness.BobPhase = Motion.BobPhase;
+    witness.Animation = Motion.Anim.T;
+    witness.Dig = Motion.DigAnim;
+    witness.UsePhase = DrawingUsePhase;
+    witness.BowCharge = DrawingBowCharge;
+    witness.BowWeight = BowPoseWeight;
+    witness.ThrowCharge = params.ThrowCharge;
+    witness.CarryHands = params.CarryHands;
+    witness.HasAnimation = Motion.Anim.HaveSnapshot;
+    witness.UseHeld = DrawingUseHeld;
+    witness.OffhandActive = params.Offhand && !params.Offhand->empty;
+    witness.AuthoredBow = DrawingAuthoredBow;
+    witness.HasArmSource = ArmSource != nullptr;
+  }
 
   Shader->Use();
   Shader->SetInt("texture0", 0);
@@ -1833,6 +1882,8 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
   {
     DrawParts(ArmPartsRight(), pv * rootR, skinAtlas);
   }
+  if (toolOcclusion && toolOcclusion->RecordDepth)
+    toolOcclusion->RecordDepth(toolOcclusion->DepthOwner, FpToolDepthStage::RightArm);
   DrawHeld(params.Active, socketR, pv * rootR, params.LightLegacyWorldItem);
   if (DrawingBowSupport)
   {
@@ -1883,6 +1934,8 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
   if (BowPoseWeight <= .001f)
     DrawHeld(params.Offhand, socketL, pv * rootL, params.LightLegacyWorldItem);
 
+  if (toolOcclusion && toolOcclusion->RecordDepth)
+    toolOcclusion->RecordDepth(toolOcclusion->DepthOwner, FpToolDepthStage::FullViewmodel);
   Shader->Unuse();
 }
 

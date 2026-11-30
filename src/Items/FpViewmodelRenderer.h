@@ -68,6 +68,35 @@ struct FpLegacyItemDrawAudit
   GLuint Program{0}, Texture{0};
   bool Left{false}, WorldLighting{false};
 };
+
+enum class FpToolDepthStage { RightArm, FullViewmodel };
+
+struct FpToolArmIssue
+{
+  std::string Bone;
+  size_t Cube{0}, Indices{0};
+  uint64_t MeshHash{0};
+  GLuint Program{0}, Texture{0};
+  int MvpLocation{-1};
+  glm::mat4 BoundMvp{0.f};
+  bool Left{false};
+};
+
+/// Borrowed by a single opt-in native QA frame.
+struct FpToolOcclusionAudit
+{
+  void *DepthOwner{nullptr};
+  void (*RecordDepth)(void *, FpToolDepthStage){nullptr};
+  std::string Species, ArmDirectory, ArmFile, Geometry, Appearance, Backend;
+  glm::vec2 WieldOffset{0.f}, Bob{0.f};
+  float BobPhase{0.f}, Animation{-1.f}, Dig{-1.f}, UsePhase{0.f};
+  float BowCharge{0.f}, BowWeight{0.f}, ThrowCharge{0.f};
+  int CarryHands{0};
+  bool HasAnimation{false}, UseHeld{false}, OffhandActive{false};
+  bool AuthoredBow{false}, HasArmSource{false};
+  std::vector<FpToolArmIssue> Arms;
+};
+
 struct FpViewmodelDrawAudit
 {
   GLuint SkinTexture{0};
@@ -76,6 +105,7 @@ struct FpViewmodelDrawAudit
   std::vector<FpItemDrawAudit> Items;
   std::vector<FpLegacyItemDrawAudit> LegacyItems;
   ItemSurfaceFieldFrame *MainHandField{nullptr};
+  FpToolOcclusionAudit *ToolOcclusion{nullptr};
   uint64_t MainHandInstance{0};
   bool BowSupport{false};
   float BowPoseWeight{0};

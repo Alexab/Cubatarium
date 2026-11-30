@@ -2,6 +2,7 @@
 #include "App/Application.h"
 #include "App/Platform/InputManager.h"
 #include "Blocks/BlockDefinitionStorage.h"
+#include "Core/Memory/NameStorageSource.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Visual/CarryPresentation.h"
 #include "Creatures/Visual/CreatureEquipmentFit.h"
@@ -29,6 +30,7 @@
 #include <cmath>
 #include <filesystem>
 #include <fstream>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <stdexcept>
@@ -71,6 +73,12 @@ public:
           (light != "interior-lit" && light != "interior-dark"))
         throw std::runtime_error("Modern FP tool capture requires the fixed unpinned wood_pickaxe room");
       ModernFpTool = std::make_unique<ItemSurfaceFieldFrame>();
+    }
+    if (Request.value("require_fp_tool_occlusion", false))
+    {
+      if (!ModernFpTool || Request.at("width") != 1600 || Request.at("height") != 900)
+        throw std::runtime_error("FP tool occlusion capture requires the fixed 1600x900 tool profile");
+      ModernFpOcclusion = std::make_unique<NativeFpToolOcclusion>();
     }
     auto *actor = world.GetControlledCreature();
     auto camera = world.GetCurrentUserCamera();
@@ -315,6 +323,20 @@ public:
   {
     if (Done || !ModernFpTool)
       return;
+    if (ModernFpOcclusion)
+    {
+      auto &owner = *ModernFpOcclusion;
+      if (owner.Started || !Ready || Seconds(Started) < 5. ||
+          Seconds(ItemStarted) < StageDelay())
+        return;
+      owner.Started = true;
+      owner.Audit.DepthOwner = this;
+      owner.Audit.RecordDepth = [](void *context, FpToolDepthStage stage)
+      {
+        static_cast<UItemWorldVisualQa *>(context)->RecordFpToolDepth(stage);
+      };
+      audit.ToolOcclusion = &owner.Audit;
+    }
     ModernFpTool->Draws.clear();
     ModernFpTool->MatchingRequests = 0;
     ModernFpTool->ModelPath.clear();
@@ -414,6 +436,8 @@ public:
         UtilityPending || Seconds(Started) < 5. ||
         Seconds(ItemStarted) < StageDelay())
       return Done;
+    if (ModernFpOcclusion && !ModernFpOcclusion->Started)
+      return false;
     if (width != Request.at("width") || height != Request.at("height"))
     {
       RecordFramebufferProfile("capture-mismatch", width, height);
@@ -577,6 +601,14 @@ public:
   }
 
 private:
+  struct NativeFpToolOcclusion
+  {
+    FpToolOcclusionAudit Audit;
+    std::vector<float> Pixels;
+    nlohmann::json Stages = nlohmann::json::array();
+    bool Started{false};
+  };
+
   using Clock = std::chrono::steady_clock;
   static nlohmann::json Positions(const UCreature &actor, const UCamera &camera)
   {
@@ -655,6 +687,143 @@ private:
 #endif
   }
 
+  void RecordFpToolDepth(FpToolDepthStage stage)
+  {
+#if defined(__ANDROID__)
+    (void)stage;
+    throw std::runtime_error("FP tool depth capture requires the desktop framebuffer profile");
+#else
+    constexpr int width = 1600, height = 900;
+    static_assert(sizeof(float) == 4);
+    auto &owner = *ModernFpOcclusion;
+    const bool beforeTool = stage == FpToolDepthStage::RightArm;
+    if (owner.Stages.size() != (beforeTool ? 0u : 1u))
+      throw std::runtime_error("FP tool depth stages arrived out of order");
+    GLint viewport[4]{}, drawFramebuffer = -1, readFramebuffer = -1,
+          depthFunction = 0, depthBits = 0, componentType = 0,
+          samples = 0, sampleBuffers = 0;
+    GLfloat depthRange[2]{}, clear = 0.f;
+    GLboolean writeDepth = GL_FALSE;
+    glGetIntegerv(GL_VIEWPORT, viewport);
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &drawFramebuffer);
+    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &readFramebuffer);
+    glGetIntegerv(GL_DEPTH_FUNC, &depthFunction);
+    glGetIntegerv(GL_DEPTH_BITS, &depthBits);
+    glGetFramebufferAttachmentParameteriv(GL_DRAW_FRAMEBUFFER, GL_DEPTH,
+                                          GL_FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE,
+                                          &componentType);
+    glGetIntegerv(GL_SAMPLES, &samples);
+    glGetIntegerv(GL_SAMPLE_BUFFERS, &sampleBuffers);
+    glGetFloatv(GL_DEPTH_RANGE, depthRange);
+    glGetFloatv(GL_DEPTH_CLEAR_VALUE, &clear);
+    glGetBooleanv(GL_DEPTH_WRITEMASK, &writeDepth);
+    const bool depthTest = glIsEnabled(GL_DEPTH_TEST) == GL_TRUE;
+    const bool cull = glIsEnabled(GL_CULL_FACE) == GL_TRUE;
+    const bool scissor = glIsEnabled(GL_SCISSOR_TEST) == GL_TRUE;
+    const bool stencil = glIsEnabled(GL_STENCIL_TEST) == GL_TRUE;
+    const bool depthClamp = glIsEnabled(GL_DEPTH_CLAMP) == GL_TRUE;
+    const bool polygonOffset = glIsEnabled(GL_POLYGON_OFFSET_FILL) == GL_TRUE;
+    GLint polygon[2]{};
+    glGetIntegerv(GL_POLYGON_MODE, polygon);
+    if (viewport[0] != 0 || viewport[1] != 0 || viewport[2] != width ||
+        viewport[3] != height || drawFramebuffer != 0 || readFramebuffer != 0 ||
+        !depthTest || writeDepth != GL_TRUE || depthFunction != GL_LESS || cull ||
+        scissor || stencil || depthClamp || polygonOffset ||
+        polygon[0] != GL_FILL || polygon[1] != GL_FILL ||
+        depthBits != 24 || componentType != GL_UNSIGNED_NORMALIZED ||
+        samples != 0 || sampleBuffers != 0 ||
+        depthRange[0] != 0.f || depthRange[1] != 1.f || clear != 1.f)
+      throw std::runtime_error("Unsupported FP tool depth framebuffer profile");
+
+    auto &pixels = owner.Pixels;
+    pixels.resize(size_t(width) * height);
+    std::fill(pixels.begin(), pixels.end(), std::numeric_limits<float>::quiet_NaN());
+    GLint packBuffer = 0, pack[5]{};
+    constexpr GLenum packFields[5] = {GL_PACK_ALIGNMENT, GL_PACK_ROW_LENGTH,
+                                     GL_PACK_SKIP_ROWS, GL_PACK_SKIP_PIXELS,
+                                     GL_PACK_SWAP_BYTES};
+    glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &packBuffer);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(drawFramebuffer));
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+    for (size_t i = 0; i < 5; ++i)
+    {
+      glGetIntegerv(packFields[i], &pack[i]);
+      glPixelStorei(packFields[i], i == 0 ? 1 : 0);
+    }
+    glReadPixels(0, 0, width, height, GL_DEPTH_COMPONENT, GL_FLOAT, pixels.data());
+    for (size_t i = 0; i < 5; ++i)
+      glPixelStorei(packFields[i], pack[i]);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, static_cast<GLuint>(packBuffer));
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(readFramebuffer));
+    if (!std::all_of(pixels.begin(), pixels.end(), [](float value)
+        { return std::isfinite(value) && value >= 0.f && value <= 1.f; }))
+      throw std::runtime_error("FP tool depth readback contains unsupported bytes");
+
+    const char *name = beforeTool ? "fp-right-arm.depth-f32" : "fp-full.depth-f32";
+    const auto bytes = pixels.size() * sizeof(float);
+    const auto outputPath = Path.parent_path() / name;
+    if (std::filesystem::exists(outputPath))
+      throw std::runtime_error("FP tool depth output already exists");
+    std::ofstream output(outputPath, std::ios::binary);
+    output.write(reinterpret_cast<const char *>(pixels.data()), static_cast<std::streamsize>(bytes));
+    output.close();
+    if (!output)
+      throw std::runtime_error("Cannot write FP tool depth evidence");
+    NameStorageEnvelope storage;
+    const auto request = NameStorageBufferRequest(pixels.capacity(), sizeof(float), storage);
+    owner.Stages.push_back(
+        {{"stage", beforeTool ? "right-arm" : "full-viewmodel"}, {"file", name},
+         {"framebuffer", drawFramebuffer}, {"read_framebuffer", readFramebuffer},
+         {"viewport", {0, 0, width, height}},
+         {"capture_sequence", RenderFrameSequence + 1},
+         {"streaming_frame_epoch", World.GetStreamingFrameEpoch()}, {"format", "f32-le-bottom-up"},
+         {"depth_bits", depthBits}, {"component_type", componentType},
+         {"samples", samples}, {"sample_buffers", sampleBuffers},
+         {"depth_range", {depthRange[0], depthRange[1]}}, {"clear_depth", clear},
+         {"depth_func", depthFunction}, {"depth_test", depthTest},
+         {"depth_write", writeDepth == GL_TRUE}, {"face_cull", cull},
+         {"scissor", scissor}, {"stencil", stencil}, {"depth_clamp", depthClamp},
+         {"polygon_offset", polygonOffset}, {"polygon_mode", {polygon[0], polygon[1]}},
+         {"bytes", bytes},
+         {"payload_capacity", pixels.capacity()}, {"float_bytes", sizeof(float)},
+         {"vector_inline_bytes", sizeof(pixels)}, {"requested_buffer_bytes", request},
+         {"arm_issue_count", owner.Audit.Arms.size()}});
+    if (!beforeTool)
+      std::vector<float>{}.swap(pixels);
+#endif
+  }
+
+  nlohmann::json FpToolOcclusionJson(const FpToolOcclusionAudit &witness) const
+  {
+    auto arms = nlohmann::json::array();
+    for (const auto &arm : witness.Arms)
+      arms.push_back({{"hand", arm.Left ? "left" : "right"}, {"bone", arm.Bone},
+                      {"cube", arm.Cube}, {"indices", arm.Indices}, {"mesh_hash", arm.MeshHash},
+                      {"program", arm.Program}, {"texture", arm.Texture},
+                      {"mvp_location", arm.MvpLocation}, {"bound_mvp", MatrixJson(arm.BoundMvp)}});
+    NameStorageEnvelope storage;
+    const auto armRequest = NameStorageBufferRequest(
+        witness.Arms.capacity(), sizeof(FpToolArmIssue), storage);
+    return {{"species", witness.Species}, {"backend", witness.Backend},
+            {"appearance", witness.Appearance}, {"arm_directory", witness.ArmDirectory},
+            {"arm_file", witness.ArmFile}, {"geometry", witness.Geometry},
+            {"has_arm_source", witness.HasArmSource},
+            {"motion", {{"wield_offset", {witness.WieldOffset.x, witness.WieldOffset.y}},
+                        {"bob", {witness.Bob.x, witness.Bob.y}}, {"bob_phase", witness.BobPhase},
+                        {"animation", witness.Animation}, {"has_animation", witness.HasAnimation},
+                        {"dig", witness.Dig}, {"use_phase", witness.UsePhase},
+                        {"use_held", witness.UseHeld}, {"carry_hands", witness.CarryHands},
+                        {"throw_charge", witness.ThrowCharge}, {"bow_charge", witness.BowCharge},
+                        {"bow_weight", witness.BowWeight}, {"authored_bow", witness.AuthoredBow},
+                        {"offhand_active", witness.OffhandActive}}},
+            {"arms", std::move(arms)}, {"stages", ModernFpOcclusion->Stages},
+            {"audit_inline_bytes", sizeof(witness)},
+            {"native_owner_inline_bytes", sizeof(NativeFpToolOcclusion)},
+            {"arm_issue_inline_bytes", sizeof(FpToolArmIssue)},
+            {"arm_issue_capacity", witness.Arms.capacity()},
+            {"arm_issue_requested_bytes", armRequest}};
+  }
+
   void RecordModernFpToolAudit(const FpViewmodelDrawParams &params,
                                const FpViewmodelDrawAudit &audit)
   {
@@ -690,6 +859,8 @@ private:
            {"ambient", draw.Ambient}, {"fog", draw.Fog},
            {"metallic", draw.Metallic}, {"roughness", draw.Roughness}});
     row["primitives"] = std::move(primitives);
+    if (audit.ToolOcclusion)
+      row["occlusion"] = FpToolOcclusionJson(*audit.ToolOcclusion);
     PendingModernFpTool = std::move(row);
   }
 
@@ -718,6 +889,15 @@ private:
                   draw.at("texture").get<GLuint>() != 0 &&
                   draw.at("indices").get<size_t>() != 0,
               "modern tool primitive issued with the actual shader and texture");
+    if (ModernFpOcclusion)
+    {
+      const auto &occlusion = audit.at("occlusion");
+      Require(occlusion.at("has_arm_source").get<bool>() &&
+                  occlusion.at("backend") == "bone_skeleton" &&
+                  occlusion.at("arms").size() == 6 &&
+                  occlusion.at("stages").size() == 2,
+              "modern tool captured both authored arms and both depth stages");
+    }
   }
 
   void ValidateLegacyFpCapture(const nlohmann::json &frame,
@@ -1470,6 +1650,7 @@ private:
   Clock::time_point Started, ItemStarted;
   nlohmann::json PendingLegacyFp, PendingLegacyLoose;
   std::unique_ptr<ItemSurfaceFieldFrame> ModernFpTool;
+  std::unique_ptr<NativeFpToolOcclusion> ModernFpOcclusion;
   nlohmann::json PendingModernFpTool;
   uint64_t RenderFrameSequence{0};
   bool Ready{false}, Done{false}, FpContacts{false}, FpWorldArms{false};
