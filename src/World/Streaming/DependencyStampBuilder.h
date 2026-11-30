@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkManager.h"
@@ -19,8 +20,9 @@ inline DependencyStamp BuildMeshCaptureDependencyStamp(
 {
   DependencyStamp stamp;
   stamp.content_revision = content_revision;
-  stamp.material_catalog_revision =
-      MaterialCatalogRevision(registry.GetDefinitionsCatalogSnapshot());
+  const auto catalog = registry.GetDefinitionsCatalogSnapshot();
+  stamp.material_catalog_revision = light_inputs == MeshLightInputs::PhysicalField
+      ? GeometryCatalogRevision(catalog) : MaterialCatalogRevision(catalog);
   stamp.mesh_light_inputs = light_inputs;
   stamp.capture_policy_generation = capture_policy_generation;
   if (light_inputs == MeshLightInputs::PhysicalField)

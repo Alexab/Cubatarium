@@ -50,6 +50,9 @@ struct DependencyStamp
 {
   uint64_t content_revision{0};
   uint64_t light_revision{0};
+  /// PhysicalField mesh captures use the immutable geometry lineage; Baked
+  /// captures and relight work retain the exact full material catalog identity.
+  /// The policy tag below is part of stamp equality.
   uint64_t material_catalog_revision{0};
   /// Mesh: exact light sample signatures for all adjacent chunks. Relight
   /// dependencies use the same slots for their legacy neighbor revisions.

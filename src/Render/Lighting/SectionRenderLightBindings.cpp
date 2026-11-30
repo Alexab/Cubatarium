@@ -70,6 +70,9 @@ struct SectionRenderLightBindings::Entry final : SectionRenderLightBinding
       if (previous.Volume() != light.Volume() &&
           previous.Volume()->cells != light.Volume()->cells)
         return false;
+      // A new full lighting catalog may certify unchanged bytes/revision.
+      // Update that exact authority too; geometry-lineage compatibility alone
+      // never makes the previous snapshot current.
       UpdateSnapshot(light);
       return true;
     }

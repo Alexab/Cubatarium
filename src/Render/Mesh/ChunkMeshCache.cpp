@@ -3751,7 +3751,11 @@ bool UChunkMeshCache::CanRefreshPublishedLight(
   };
   if (!mesh.RenderGeometryInputs.valid || !mesh.RenderLight)
     return reject("missing_publication_proof");
-  if (mesh.RenderGeometryInputs.catalog != catalog)
+  const bool geometry_catalog_current =
+      CaptureStore.LightInputsPolicy() == MeshLightInputs::PhysicalField
+          ? SameGeometryCatalog(mesh.RenderGeometryInputs.catalog, catalog)
+          : mesh.RenderGeometryInputs.catalog == catalog;
+  if (!geometry_catalog_current)
     return reject("catalog");
   if (MeshRevisions.Current(coord) != mesh.PublishRevs.geom_rev)
     return reject("geometry_revision");
@@ -3823,7 +3827,8 @@ try
   const auto light = world.CaptureRenderLightSnapshot(coord);
   const auto same_data = [&](const SectionRenderLightSnapshot &snapshot)
   {
-    return light && snapshot.FieldIncarnation() == light->FieldIncarnation() &&
+    return light && snapshot.LightCatalog() == light->LightCatalog() &&
+           snapshot.FieldIncarnation() == light->FieldIncarnation() &&
            snapshot.FieldRevision() == light->FieldRevision() &&
            snapshot.Volume() && light->Volume() &&
            (snapshot.Volume() == light->Volume() ||
@@ -3835,7 +3840,8 @@ try
            binding->Matches(epoch, mesh.RenderGeometryInputs, *light) &&
            same_data(binding->LightSnapshot());
   };
-  if (light && light->MatchesGeometry(mesh.RenderGeometryInputs) &&
+  if (light && light->LightCatalog() == catalog &&
+      light->MatchesGeometry(mesh.RenderGeometryInputs) &&
       world.HasCompleteLightSamplingCalculation(coord, catalog) &&
       mesh.MeshedLightRevision == chunk->GetLightFieldRevision() &&
       mesh.PublishRevs.light_rev == chunk->GetLightFieldRevision() &&
@@ -3899,7 +3905,7 @@ bool UChunkMeshCache::QueuePublishedLightHint(glm::ivec3 coord)
   const auto found = GreedyCache.find(coord);
   return RepairGuardWorld && found != GreedyCache.end() &&
          QueuePublishedLightRefresh(*RepairGuardWorld, coord,
-                                    found->second.RenderGeometryInputs.catalog);
+                                    RepairGuardWorld->GetCurrentLightCatalog());
 }
 
 void UChunkMeshCache::DropPublishedLightRefresh(glm::ivec3 coord)
@@ -3960,11 +3966,14 @@ void UChunkMeshCache::FinishPublishedLightRefresh(const UBlockWorld &world,
   const auto light_revision = mesh.PublishRevs.light_rev;
   const auto field_incarnation = mesh.RenderLight->FieldIncarnation();
   const auto field_revision = mesh.RenderLight->FieldRevision();
+  const auto light_catalog = mesh.RenderLight->LightCatalog();
   const auto same_field = [&]()
   {
     const auto *live_chunk = chunks.GetChunk(coord);
     const auto live_field = chunks.GetSectionLightField(coord);
     return live_chunk && live_chunk->GetLightFieldRevision() == light_revision &&
+           world.GetCurrentLightCatalog() == light_catalog &&
+           world.HasCompleteLightSamplingCalculation(coord, light_catalog) &&
            live_field && live_field->GetIncarnation() == field_incarnation &&
            live_field->GetRevision() == field_revision &&
            MeshRevisions.Current(coord) == geometry_revision;
@@ -4092,7 +4101,8 @@ int UChunkMeshCache::DrainPublishedLightRefresh(const UBlockWorld &world,
       continue;
     }
     const auto light = world.CaptureRenderLightSnapshot(coord);
-    if (!light || !light->MatchesGeometry(found->second.RenderGeometryInputs) ||
+    if (!light || light->LightCatalog() != catalog ||
+        !light->MatchesGeometry(found->second.RenderGeometryInputs) ||
         !world.HasCompleteLightSamplingCalculation(coord, catalog))
     {
       continue;
@@ -4140,6 +4150,7 @@ int UChunkMeshCache::DrainPublishedLightRefresh(const UBlockWorld &world,
     }
     const auto latest = world.CaptureRenderLightSnapshot(coord);
     if (!success || !latest ||
+        latest->LightCatalog() != light->LightCatalog() ||
         latest->FieldIncarnation() != light->FieldIncarnation() ||
         latest->FieldRevision() != light->FieldRevision())
     {
@@ -4148,6 +4159,7 @@ int UChunkMeshCache::DrainPublishedLightRefresh(const UBlockWorld &world,
     auto &mesh = current->second;
     const auto *chunk = world.GetChunkManager().GetChunk(coord);
     const bool changed =
+        mesh.RenderLight->LightCatalog() != light->LightCatalog() ||
         mesh.MeshedLightRevision != chunk->GetLightFieldRevision() ||
         mesh.RenderLight->FieldIncarnation() != light->FieldIncarnation() ||
         mesh.RenderLight->FieldRevision() != light->FieldRevision();
@@ -4320,22 +4332,25 @@ bool UChunkMeshCache::IsPublishedMeshCurrentForInputs(
   {
     const auto &mesh = it->second;
     const auto *chunk = world.GetChunkManager().GetChunk(chunk_coord);
+    const auto current_catalog = world.GetCurrentLightCatalog();
     if (!chunk || mesh.ProvisionalLightPreview || !mesh.RenderLight ||
         !HasMeshSatisfyingColumnReady(chunk_coord) ||
         !mesh.RenderGeometryInputs.valid ||
         !mesh.RenderGeometryInputs.Matches(
-            world.CaptureCurrentGeometryRenderInputs(chunk_coord)) ||
+            world.CaptureGeometryRenderInputs(chunk_coord, current_catalog)) ||
         !world.HasCompleteLightSamplingCalculation(
-            chunk_coord, mesh.RenderGeometryInputs.catalog) ||
+            chunk_coord, current_catalog) ||
         mesh.MeshedLightRevision != chunk->GetLightFieldRevision() ||
         mesh.PublishRevs.light_rev != chunk->GetLightFieldRevision())
       return false;
     const auto light = world.CaptureRenderLightSnapshot(chunk_coord);
-    if (!light || !light->MatchesGeometry(mesh.RenderGeometryInputs))
+    if (!light || light->LightCatalog() != current_catalog ||
+        !light->MatchesGeometry(mesh.RenderGeometryInputs))
       return false;
     const auto same_field = [&](const SectionRenderLightSnapshot &snapshot)
     {
-      return snapshot.FieldIncarnation() == light->FieldIncarnation() &&
+      return snapshot.LightCatalog() == light->LightCatalog() &&
+             snapshot.FieldIncarnation() == light->FieldIncarnation() &&
              snapshot.FieldRevision() == light->FieldRevision() &&
              snapshot.Volume() && light->Volume() &&
              (snapshot.Volume() == light->Volume() ||
@@ -5176,6 +5191,7 @@ PublishedLightHaloState UChunkMeshCache::GetPublishedLightHaloState(
     if (!current)
       return PublishedLightHaloState::Unavailable;
     return current->MatchesGeometry(mesh->second.RenderGeometryInputs) &&
+                   current->LightCatalog() == mesh->second.RenderLight->LightCatalog() &&
                    current->FieldIncarnation() ==
                        mesh->second.RenderLight->FieldIncarnation() &&
                    current->FieldRevision() ==
@@ -5757,10 +5773,14 @@ bool UChunkMeshCache::PublishGpuDelivery(const UBlockWorld &world,
     bool stale = false;
     try
     {
+      const auto current_catalog = registry.GetDefinitionsCatalogSnapshot();
+      const bool catalog_current = snapshot.lightInputs == MeshLightInputs::PhysicalField
+          ? SameGeometryCatalog(pending.inputCatalog, current_catalog)
+          : pending.inputCatalog == current_catalog;
       stale = !MeshCaptureOwnerStillCurrent(world, snapshot.sourceWorldEpoch,
                                             snapshot.sourceCaptureGeneration, snapshot.lightInputs) ||
           pending.sourceRevision != MeshRevisions.Current(coord) ||
-          pending.inputCatalog != registry.GetDefinitionsCatalogSnapshot() ||
+          !catalog_current ||
           (snapshot.lightInputs == MeshLightInputs::PhysicalField &&
            !snapshot.InputsStillValid(world));
     }
@@ -9859,6 +9879,10 @@ bool UChunkMeshCache::IsCurrentPhysicalGeometry(
     const UBlockWorld &world, const UBlockRegistry &registry,
     const MeshBuildResult &result) const
 {
+  const auto current_catalog = registry.GetDefinitionsCatalogSnapshot();
+  const bool catalog_current = result.lightInputs == MeshLightInputs::PhysicalField
+      ? SameGeometryCatalog(result.InputCatalog, current_catalog)
+      : result.InputCatalog == current_catalog;
   return PrepareRenderLight && Render.Lighting == LightingMode::Full &&
          world.GetLightingConfigurationIdentity() !=
              static_cast<uint64_t>(LightingMode::Flat) &&
@@ -9868,11 +9892,11 @@ bool UChunkMeshCache::IsCurrentPhysicalGeometry(
          result.InputStampsValid && result.GeometryInputs.valid &&
          (!result.BoundaryOverlay.active ||
           result.BoundaryOverlay.missingNeighborFaces == 0) &&
-         result.InputCatalog == registry.GetDefinitionsCatalogSnapshot() &&
+         result.InputCatalog == result.GeometryInputs.catalog && catalog_current &&
          GeometryMatchesSourceStamps(&result.InputStamps,
                                      result.GeometryInputs) &&
          result.GeometryInputs.Matches(world.CaptureGeometryRenderInputs(
-             result.coord, result.InputCatalog));
+             result.coord, current_catalog));
 }
 
 namespace
@@ -10428,7 +10452,7 @@ int UChunkMeshCache::DrainGeometryAwaitingLight(const UBlockWorld &world,
       const auto *demand = GetRenderDemandStore().Find(coord);
       settled = light && light->MatchesGeometry(ready.GeometryInputs) &&
           LightSettlementMatchesCurrentCalculation(demand, chunk,
-              CaptureStore.WorldEpoch(), world, ready.InputCatalog);
+              CaptureStore.WorldEpoch(), world, light->LightCatalog());
     }
     catch (const std::bad_alloc &)
     {
@@ -10553,7 +10577,9 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
     return;
   }
   const bool catalog_ok =
-      result.InputCatalog == registry.GetDefinitionsCatalogSnapshot();
+      result.InputCatalog == registry.GetDefinitionsCatalogSnapshot() &&
+      (result.lightInputs != MeshLightInputs::PhysicalField ||
+       result.InputCatalog == result.GeometryInputs.catalog);
   const bool current_physical_geometry =
       IsCurrentPhysicalGeometry(world, registry, result);
   const bool completed_physical_geometry = current_physical_geometry &&
@@ -10759,7 +10785,7 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
       settled = light && light->MatchesGeometry(result.GeometryInputs) &&
           LightSettlementMatchesCurrentCalculation(
               GetRenderDemandStore().Find(result.coord), chunk,
-              CaptureStore.WorldEpoch(), world, result.InputCatalog);
+              CaptureStore.WorldEpoch(), world, light->LightCatalog());
     }
     catch (const std::bad_alloc &)
     {
@@ -15226,7 +15252,7 @@ int UChunkMeshCache::DrainSynchronousMeshDelivery(const UBlockWorld &world,
       auto &demand = GetRenderDemandStore();
       demand.NoteDemand(coord, result.sourceRevision, chunk->GetLightFieldRevision(),
                         0, 0.0, result.sourceWorldEpoch, chunk->GetIncarnation());
-      if (world.HasCompleteLightSamplingCalculation(coord, result.InputCatalog))
+      if (world.HasCompleteLightSamplingCalculation(coord, world.GetCurrentLightCatalog()))
         demand.NoteLightCalculationSettled(
             coord, result.sourceWorldEpoch, chunk->GetIncarnation(),
             chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());

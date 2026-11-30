@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Blocks/BlockDefinitionStorage.h"
 #include "World/Chunks/ChunkInputStamp.h"
 #include "World/Lighting/SectionLightVolume.h"
 #include "World/Math/WorldVerticalProfile.h"
@@ -85,7 +86,7 @@ struct SectionGeometryRenderInputs
   {
     if (!valid || !other.valid || coord != other.coord ||
         world_geometry_identity != other.world_geometry_identity ||
-        catalog != other.catalog || profile.MinY != other.profile.MinY ||
+        !SameGeometryCatalog(catalog, other.catalog) || profile.MinY != other.profile.MinY ||
         profile.MaxY != other.profile.MaxY ||
         profile.SeaLevelY != other.profile.SeaLevelY ||
         profile.BedrockTopY != other.profile.BedrockTopY ||
@@ -127,6 +128,12 @@ public:
   SectionRenderLightSnapshot &
   operator=(SectionRenderLightSnapshot &&) = default;
   const SectionGeometryRenderInputs &GeometryInputs() const { return Geometry; }
+  /// Full lighting authority remains exact even when compatible geometry is
+  /// retained across the separately typed emission-only publication.
+  const std::shared_ptr<const BlockDefinitionCatalog> &LightCatalog() const
+  {
+    return Geometry.catalog;
+  }
   const std::shared_ptr<const SectionLightVolume> &Volume() const
   {
     return Data;

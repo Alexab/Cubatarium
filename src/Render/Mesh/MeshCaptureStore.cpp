@@ -18,7 +18,9 @@ bool CompletedLightRequiresRecapture(const UBlockWorld &world,
   // Calculation completion can establish proof without changing field bytes.
   // Raw input stamps cannot detect this transition. Recapture through normal
   // admission instead of attaching a new proof to an older immutable capture.
-  return !snapshot.renderLight &&
+  // Stock PhysicalField captures carry neither baked flag and obtain current
+  // field authority independently at apply; keep that policy boundary explicit.
+  return snapshot.lightInputs == MeshLightInputs::Baked && !snapshot.renderLight &&
          (snapshot.provisionalLightPreview || snapshot.certifiedPaddedLight) &&
          world.CaptureRenderLightSnapshot(snapshot.coord).has_value();
 }

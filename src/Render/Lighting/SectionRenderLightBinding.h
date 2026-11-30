@@ -30,6 +30,7 @@ public:
   {
     return Epoch == epoch && Geometry.Matches(geometry) &&
            Light.MatchesGeometry(geometry) && light.MatchesGeometry(geometry) &&
+           Light.LightCatalog() == light.LightCatalog() &&
            Light.FieldIncarnation() == light.FieldIncarnation() &&
            Light.FieldRevision() == light.FieldRevision() && IsLive();
   }
