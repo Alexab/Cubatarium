@@ -3090,13 +3090,14 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                   }
                   return DiagnosticSegmentState::Clear;
                 };
+                const bool feet_anchored = camera->HasAnchoredFeet();
                 const DiagnosticFlightObservation observation{
                     camera->GetPosition(),
                     camera->GetYaw(),
                     camera->GetPitch(),
                     ingame_sec,
                     world->HasGroundSupport(camera->GetPosition(), capsule),
-                    camera->IsOnGround(),
+                    camera->IsOnGround() && feet_anchored,
                     window.IsDiagnosticCaptureReady()};
                 const auto action = bot_replay
                     ? bot_replay->Tick(diagnostic_bot, observation, probe)
@@ -3149,6 +3150,8 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                       << camera->GetRiderCarryPositionAssignmentCount()
                       << ",\"grounded\":"
                       << (observation.grounded ? "true" : "false")
+                      << ",\"feet_anchored\":"
+                      << (feet_anchored ? "true" : "false")
                       << ",\"walking_ready\":"
                       << (observation.walkingReady ? "true" : "false")
                       << ",\"yaw\":" << camera->GetYaw()
