@@ -2766,6 +2766,12 @@ if(NOT ANDROID AND NOT CUBATARIUM_GLES)
   set_tests_properties(gpu_packed_active_cohort_driver_test PROPERTIES
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
     LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
+  add_test(NAME gpu_packed_stock_transient_driver_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-stock-transient-driver
+      "${CMAKE_CURRENT_BINARY_DIR}/s4-stock-transient-join/transient.jsonl")
+  set_tests_properties(gpu_packed_stock_transient_driver_test PROPERTIES
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
   set_tests_properties(gpu_packed_host_phase_driver_test
     gpu_packed_host_phase_histogram_driver_test PROPERTIES
     LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)
@@ -3996,12 +4002,17 @@ if(NOT ANDROID AND NOT CUBATARIUM_GLES)
     src/Test/BoundSectionLightProbeDriverTest.cpp)
   target_include_directories(bound_section_light_probe_driver_test PRIVATE ${CMAKE_SOURCE_DIR}/src)
   target_link_libraries(bound_section_light_probe_driver_test PRIVATE
-    glm::glm GLEW::GLEW OpenGL::GL glfw)
+    glm::glm GLEW::GLEW OpenGL::GL glfw nlohmann_json::nlohmann_json)
   if(WIN32)
     target_compile_definitions(bound_section_light_probe_driver_test PRIVATE GLEW_STATIC)
   endif()
   add_test(NAME bound_section_light_probe_driver_test COMMAND $<TARGET_FILE:bound_section_light_probe_driver_test>)
   set_tests_properties(bound_section_light_probe_driver_test PROPERTIES LABELS "gpu;integration" SKIP_RETURN_CODE 77 TIMEOUT 30)
+  add_test(NAME fp_tool_depth_readback_state_driver_test
+    COMMAND $<TARGET_FILE:bound_section_light_probe_driver_test> --fp-tool-depth-readback-state-auto
+      "${CMAKE_CURRENT_BINARY_DIR}/s5-fp-depth-readback-state/ctest-runs")
+  set_tests_properties(fp_tool_depth_readback_state_driver_test PROPERTIES
+    LABELS "gpu;integration;regression" SKIP_RETURN_CODE 77 TIMEOUT 30)
   add_executable(greedy_vertex_pool_production_test
     src/Render/Lighting/SectionLightDrawTable.cpp
     src/Test/GreedyVertexPoolProductionTest.cpp

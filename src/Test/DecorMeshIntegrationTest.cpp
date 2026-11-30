@@ -54,6 +54,7 @@
 #include "Test/GpuPackedHostPhaseFixture.h"
 #include "Test/GpuPackedActiveWorkerFixture.h"
 #include "Test/GpuPackedActiveCohortFixture.h"
+#include "Test/GpuPackedStockTransientFixture.h"
 #include "Test/GpuPackedKickStorageFixture.h"
 #include "Test/GpuPackedSyncFinishFixture.h"
 #endif
@@ -15329,6 +15330,8 @@ int main(int argc, char **argv)
       argc == 3 && std::string_view(argv[1]) == "--gpu-packed-active-worker-driver";
   const bool packed_active_cohort_driver =
       argc == 3 && std::string_view(argv[1]) == "--gpu-packed-active-cohort-driver";
+  const bool packed_stock_transient_driver =
+      argc == 3 && std::string_view(argv[1]) == "--gpu-packed-stock-transient-driver";
   const bool packed_host_phase_histogram_driver =
       (argc == 2 || argc == 3) && std::string_view(argv[1]) == "--gpu-packed-host-phase-histogram-driver";
   const bool packed_host_phase_driver = packed_host_phase_histogram_driver ||
@@ -15341,6 +15344,7 @@ int main(int argc, char **argv)
       terrain_buffers_driver || legacy_face_storage_driver || cache_fallback_delivery_driver ||
       packed_kick_storage_driver || packed_sync_finish_driver || packed_async_range_driver || packed_mutable_read_driver ||
       packed_host_phase_driver || packed_active_worker_driver || packed_active_cohort_driver ||
+      packed_stock_transient_driver ||
       light_binding_eviction_driver ||
       (argc == 2 && std::string(argv[1]) == "--light-binding-driver"))
   {
@@ -15357,7 +15361,7 @@ int main(int argc, char **argv)
                            packed_lifecycle_driver || terrain_buffers_driver || legacy_face_storage_driver ||
                            cache_fallback_delivery_driver || packed_kick_storage_driver || packed_sync_finish_driver ||
                            packed_async_range_driver || packed_mutable_read_driver || packed_host_phase_driver ||
-                           packed_active_worker_driver || packed_active_cohort_driver
+                           packed_active_worker_driver || packed_active_cohort_driver || packed_stock_transient_driver
                        ? 4
                        : 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, gles_context ? 1 : 3);
@@ -15385,7 +15389,7 @@ int main(int argc, char **argv)
     if ((visibility_driver || packed_lifecycle_driver || legacy_face_storage_driver ||
          cache_fallback_delivery_driver || packed_kick_storage_driver || packed_sync_finish_driver ||
          packed_async_range_driver || packed_mutable_read_driver || packed_host_phase_driver ||
-         packed_active_worker_driver || packed_active_cohort_driver) &&
+         packed_active_worker_driver || packed_active_cohort_driver || packed_stock_transient_driver) &&
         (!glDispatchCompute || !glMemoryBarrier || !glBindBufferBase))
     {
       glfwDestroyWindow(window);
@@ -15432,6 +15436,14 @@ int main(int argc, char **argv)
       }
       cutum::gpu_packed_async_range_fixture::Run<cutum::ChunkMeshCaptureAdmissionTestAccess>(
           Expect, registry, definitions.get(), MakeFrustumMeshSettings(), packed_histogram_range_driver);
+      glfwDestroyWindow(window);
+      glfwTerminate();
+      return 0;
+    }
+    if (packed_stock_transient_driver)
+    {
+      cutum::gpu_packed_stock_transient_fixture::Run<cutum::ChunkMeshCaptureAdmissionTestAccess>(
+          Expect, registry, definitions.get(), MakeFrustumMeshSettings(), argv[2]);
       glfwDestroyWindow(window);
       glfwTerminate();
       return 0;
