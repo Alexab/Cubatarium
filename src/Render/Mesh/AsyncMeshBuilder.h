@@ -26,8 +26,10 @@ namespace cutum
 class UBlockRegistry;
 class UChunkRenderDemandStore;
 class IUChunkMesher;
+class UAsyncMeshBuilder;
 class StlSourceStorage;
 struct BlockDefinitionCatalog;
+struct GreedyQuad;
 
 enum class MeshEnqueueResult : uint8_t
 {
@@ -80,6 +82,23 @@ struct MeshBuildResult
 void AddMeshCpuBacking(StlSourceStorage &storage, const std::vector<GreedyMeshBatch> &batches,
                       const std::unordered_map<BlockId, std::vector<CrossInstanceGpu>> &cross_centers) noexcept;
 void AddMeshResultBacking(StlSourceStorage &storage, const MeshBuildResult &result) noexcept;
+
+namespace packed_host_phase
+{
+struct StockTransientView
+{
+  const UAsyncMeshBuilder &builder;
+  const ChunkMeshSnapshot &snapshot;
+  const MeshBuildResult &result;
+  const std::vector<GreedyQuad> &quads;
+  const std::unordered_map<BlockId, GreedyMeshBatch> &material_batches;
+};
+
+// Test-only owning-thread observation. The view is borrowed for the call
+// after output reserve and before any material batch moves.
+using StockTransientSink = void (*)(const StockTransientView &) noexcept;
+inline std::atomic<StockTransientSink> ObserveStockTransient{nullptr};
+}
 
 class UAsyncMeshBuilder
 {

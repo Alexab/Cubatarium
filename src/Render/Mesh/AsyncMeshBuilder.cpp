@@ -361,6 +361,14 @@ try
             CollectCrossInstancesFromSnapshot(snapshot, *registryPtr, pinned,
                                               result.crossCenters);
             result.batches.reserve(byBlockId.size());
+            if (force_cpu)
+            {
+              if (const auto observer = packed_host_phase::ObserveStockTransient.load(std::memory_order_acquire))
+              {
+                observer({*this, snapshot, result, quads, byBlockId});
+                if (reject_obsolete()) return;
+              }
+            }
             for (auto &entry : byBlockId)
             {
               entry.second.blockId = entry.first;
