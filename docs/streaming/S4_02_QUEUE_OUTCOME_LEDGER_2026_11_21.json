@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 E11/C06/E12 stays OPEN at existing W81 provider/whole-runtime boundary; preserve accepted source/lifetime/W83 bounds without renewed directory/OS-object enumeration, assumed locks or invented caps. S5.04 procedural held-part world migration and one existing no-asset wood_pickaxe rod native join accepted only by S5_04_FP_PROCEDURAL_FIELD_ACCEPTANCE_2026_11_30.json:actualsourcefallback/36indices/currenteye,3exactRGBA probes,all4texturebytes,7copied controls/exactrestore plus byte-exact archivedreplay. Parsedparts/othervariants remain OPEN; prior arm/block/Full transparency/synchronous queue cards retained. Next finite original consumer S5_04_SKINNED_RAT_BODY_FIELD_SLICE_2026_11_30.json starts source-only ordinary rat glTF palette/pose/current body-cell field/easing/material feasibility before one actual native proof; never substitute FPeye authority or forcepose. All original S0-S6 CPU/GPU/backend/native/RGB/wet/transparency/performance/memory/lifecycle/save-recovery scope,historical9pending and requested2k/actual1924x1055 distinction preserved.30/42 unchanged, final reconciliation OPEN; refresh full matrix once at final frozen source.",
+  "next_action": "S4.02 E11/C06/E12 stays OPEN at existing W81 provider/whole-runtime boundary; accepted source/lifetime/W83 bounds preserved without renewed directory/OS-object enumeration, assumed locks or invented caps. S5.04 one natural skinned rat walk frame accepted only by S5_04_SKINNED_RAT_BODY_FIELD_ACCEPTANCE_2026_11_30.json:owncurrentbodycell0/11/easing,rawglTF sourcepose,actual480v720i GPUstreams/17UBOmatrices,full16384B atlas,3RGB/D24 probes and10copied controls/exactrestore. First sourcefloat32yaw FAIL retained; same capture passes after tools-only arithmetic correction, no new native/tolerance change; native043/currentd0e distinctprovenance recorded. Prior consumer cards unchanged. Next original gap S5_04_UI_STATIC_POLICY_SLICE_2026_11_30.json: concrete UI/static policy+existing GUI/effect proofs and bounded creature-preview framebuffer independence ifneeded; no repeated native scene or invented asset/clip combinatorial matrix. Original rigid-parts/S5.05 backend/S6scenario gates remain. All original S0-S6 scope,historical9pending,requested2k/actual1924x1055 preserved.30/42 unchanged, final reconciliation OPEN; refresh full matrix once at final frozen source.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -2290,6 +2290,51 @@
       "path": "build/desktop-msvc/s5-fp-procedural/runtime-preservation-r1-final.json",
       "size_bytes": 3850,
       "sha256": "6c43378125f9d989ba194b64d28cf02462085a7035bf40968d3873c93e8d7936"
+    },
+    "package_progress": {
+      "completed": 30,
+      "total": 42,
+      "final_stage_reconciliation": "OPEN",
+      "full_S0_S6_complete": false
+    }
+  },
+  "skinned_rat_r1_progress_2026_11_30": {
+    "status": "NATURAL_SKINNED_RAT_BODY_SOURCE_FIELD_GPU_OPTICS_ACCEPTED_FULL_PLAN_OPEN",
+    "master_baseline_commit": "985fd632a950e2ae9261252666a3ad498379a0dd",
+    "acceptance": {
+      "path": "docs/streaming/S5_04_SKINNED_RAT_BODY_FIELD_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 24995,
+      "sha256": "6a201d0fda8d90d72718735620ae9101cbb1806b950bfc109cb653412b70bc3c"
+    },
+    "next_slice": {
+      "path": "docs/streaming/S5_04_UI_STATIC_POLICY_SLICE_2026_11_30.json",
+      "size_bytes": 3040,
+      "sha256": "210ed964f547e617b7936cd12c27fe61b299bf0fc6ed3f8fe37d8481f716abd1"
+    },
+    "native_source": "043023823887b4d2b9282117646d42f57d06886c",
+    "current_release": "d0e80448c8ca17f3c1a21ba7ae864012f943b8cd",
+    "native_runs": 1,
+    "first_reference_FAIL_retained": true,
+    "same_capture_source_correction": "PASS_BINARY32_NO_TOLERANCE_CHANGE",
+    "actual_vertices": 480,
+    "actual_indices": 720,
+    "actual_GPU_palette_matrices": 17,
+    "source_selected_RGBA_probes": 3,
+    "RGB_maximum_residual": 1,
+    "exact_level0_RGBA_bytes": 16384,
+    "copied_negatives": 10,
+    "exact_reference_restore": true,
+    "own_rat_scene_requests_at_capture": 1,
+    "all_scene_light_requests_at_capture": 2,
+    "CPU_ctests": 4,
+    "CPU_palette": "PASS",
+    "GPU_readback_driver": "POSITIVE_REFUSAL_RESTORE_PASS",
+    "legacy_regression_rows": 9,
+    "focused_python_tests": 9,
+    "preservation": {
+      "path": "build/desktop-msvc/s5-skinned-rat/runtime-preservation-r1-final.json",
+      "size_bytes": 5266,
+      "sha256": "9d86cec89ddec516ebfb6f2131425ed115c32f535910ea4a545a83fc8054ba71"
     },
     "package_progress": {
       "completed": 30,

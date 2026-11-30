@@ -1,0 +1,564 @@
+{
+  "schema": "s5.04.skinned-rat-body-field-acceptance.v1",
+  "status": "PASS_SCOPED_NATURAL_SKINNED_BODY_NATIVE_MATERIAL_PARENT_OPEN",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "scope": "One ordinary free rat2 natural walk frame with no active fade, Windows Release1600x900 interior-lit/noFog. Independent source skin, own current physical bodycell/easing, queue/GPU data/palette/material/depth/RGB join. No model, AI, clip, pose, field or camera placement override.",
+  "previous_scoped_acceptance": {
+    "path": "docs/streaming/S5_04_FP_PROCEDURAL_FIELD_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 24296,
+    "sha256": "6a5324241db3a0d0702fb18eb514f3883b09e36aaffe459f35a92535c7e17e60"
+  },
+  "native_source": {
+    "git_sha": "043023823887b4d2b9282117646d42f57d06886c",
+    "source_sha256": "66abe8f3ba90cec473aa2b9250f98acbf12123147d7c048d9665d9b049510975",
+    "exe_sha256": "40d4d23b0a70fcd0c10c1f9554f1e0fa37235f3c278ad9dbcd9ad8b3e62b0feb"
+  },
+  "current_release": {
+    "git_sha": "d0e80448c8ca17f3c1a21ba7ae864012f943b8cd",
+    "source_sha256": "59f1b0362d6650365b86cbe53f4b525d482921757f378da26583c4532e5b980a",
+    "exe_sha256": "633c9a2868e29e06962646398e6329a0ce1f3fcb18a7ed636a04d73d238569ad"
+  },
+  "implementation": {
+    "audit_commit": "296cf39a5",
+    "native_commit": "dd0edc34e",
+    "initial_verifier_commit": "44190b04c",
+    "actual_GPU_driver_commit": "043023823",
+    "source_reader_correction_commit": "d0e80448c",
+    "behavior": "Read-only opt-in TLS witness for one selected creature, preserving ordinary source animation/update, light request/easing, queue admission/stamp and existing indexed draw. No new light request, production GPU read, geometry cap, strong source owner or posed substitute.",
+    "lifecycle": "Queue retains primitive and palette through Paint. Borrowed visual/primitive/palette/Issue.Mesh and callback pointers explicitly cleared after serialization. Camera lens snapshot exposes independent source scalars without changing UCamera layout/behavior.",
+    "observer_inline_bytes": 2944,
+    "native_capture_owner_inline_bytes": 3072,
+    "bounded_readback": "GPU membership uses4000B compilebounded QA-only scratch across exact19200B VBO and2880B EBO streams plus17/1088B UBO prefix under existing96/6144B shader declaration; generic ARRAY/UBO bindings restored. One5.76MB float scratch sequentially used for two D24/afterRGBA/16384B atlas then released. Local observer evidence does not close E11/C06/E12."
+  },
+  "native": {
+    "pid": 18036,
+    "app_exit": 0,
+    "wrapper_exit": 0,
+    "frames": 654,
+    "wall_elapsed_sec": 74.1225,
+    "requested_seconds": 45,
+    "resolution": [
+      1600,
+      900
+    ],
+    "diagnostic_relocations_after_start": 0,
+    "teleport_cruise": false,
+    "metrics_enabled": false,
+    "runs": 1,
+    "first_native_producer": "PASS_ALL_TYPED_SOURCE_QUEUE_FIELD_GPU_GUARDS",
+    "first_independent_reference": "FAIL_SOURCE_FLOAT32_YAW_EXPECTATION_RETAINED",
+    "same_capture_corrected_reference": "PASS_NO_SCENE_POSE_TOLERANCE_OR_NEW_NATIVE_CHANGE",
+    "identity": {
+      "actor_id": 2,
+      "world_epoch": 4,
+      "streaming_frame_epoch": 654,
+      "capture_sequence": 654,
+      "creature_generation": 2
+    }
+  },
+  "independent_reference": {
+    "schema": "skinned-rat-reference.v1",
+    "passed": true,
+    "identity": {
+      "actor_id": 2,
+      "world_epoch": 4,
+      "streaming_frame_epoch": 654,
+      "capture_sequence": 654,
+      "creature_generation": 2
+    },
+    "room_base": [
+      0,
+      3,
+      0
+    ],
+    "field": {
+      "cell": [
+        0,
+        4,
+        0
+      ],
+      "sky": 0,
+      "block_light": 11,
+      "packed": 176,
+      "incarnation": 84,
+      "revision": 4,
+      "eased": [
+        0.0,
+        0.6851780348304178
+      ],
+      "gain": 0.251938162674712,
+      "rounded_cell_solid": false
+    },
+    "source_pose": {
+      "clip": "walk",
+      "clip_time": 0.0008601024746894836,
+      "fade_clip": "",
+      "fade_time": 0.10591847449541092,
+      "fade_weight": 0.0,
+      "body_yaw": 239.29666137695312,
+      "transition_lift": 0.0
+    },
+    "actual_issue": {
+      "program": 58,
+      "texture": 375,
+      "vao": 46,
+      "ebo": 123,
+      "palette_ubo": 8,
+      "vertices": 480,
+      "indices": 720,
+      "palette_live_joints": 17,
+      "geometry_hashes": [
+        6041193156926765157,
+        6925054759587160229,
+        12529726006467511941,
+        2231730959104792453
+      ]
+    },
+    "source_candidate_counts": {
+      "potential_opaque_raster": 2592,
+      "strict_visible_candidates": 626
+    },
+    "probes": [
+      {
+        "pixel_gl": [
+          818,
+          440
+        ],
+        "source_triangle": 8,
+        "margin": 0.3259365950116727,
+        "texel_xy": [
+          11,
+          6
+        ],
+        "authored_rgba": [
+          116,
+          112,
+          105,
+          255
+        ],
+        "expected_rgba": [
+          29,
+          28,
+          26,
+          255
+        ],
+        "observed_rgba": [
+          29,
+          28,
+          26,
+          255
+        ],
+        "depth": {
+          "before": 0.9428916573524475,
+          "after": 0.9349548816680908,
+          "expected_rat": 0.9349549480090884
+        }
+      },
+      {
+        "pixel_gl": [
+          778,
+          554
+        ],
+        "source_triangle": 237,
+        "margin": 0.17463309221862058,
+        "texel_xy": [
+          16,
+          26
+        ],
+        "authored_rgba": [
+          165,
+          129,
+          118,
+          255
+        ],
+        "expected_rgba": [
+          42,
+          33,
+          30,
+          255
+        ],
+        "observed_rgba": [
+          42,
+          32,
+          30,
+          255
+        ],
+        "depth": {
+          "before": 0.949026882648468,
+          "after": 0.9455704092979431,
+          "expected_rat": 0.945570514937827
+        }
+      },
+      {
+        "pixel_gl": [
+          828,
+          340
+        ],
+        "source_triangle": 38,
+        "margin": 0.2207302792211374,
+        "texel_xy": [
+          2,
+          16
+        ],
+        "authored_rgba": [
+          184,
+          133,
+          129,
+          255
+        ],
+        "expected_rgba": [
+          46,
+          34,
+          33,
+          255
+        ],
+        "observed_rgba": [
+          46,
+          33,
+          32,
+          255
+        ],
+        "depth": {
+          "before": 0.9375098943710327,
+          "after": 0.9330955147743225,
+          "expected_rat": 0.9330953548536889
+        }
+      }
+    ],
+    "maximum_matrix_error": 2.859768351015646e-07,
+    "maximum_live_palette_error": 1.3254499042769652e-07,
+    "thresholds": {
+      "matrix": 1.52587890625e-05,
+      "depth": 1.5497207655812417e-05,
+      "rgb": 2,
+      "margin": 0.12,
+      "separation_pixels": 24,
+      "texel_boundary": 0.125
+    },
+    "inputs": {
+      "report_sha256": "affe1e102b9c179e0edb3d490384263a4241f16562f5cd7450ec9c12a40d274a",
+      "fixture_sha256": "7621f74a5a9d88782f1b408a9e6fefae49430716b80c79f1767afd266daca8d1",
+      "room_source_proof_sha256": "bace9958eede86c17018a04bb28189e77d9c995a784a24b7c1609dd315d9f282",
+      "depth_sha256": [
+        "b66b6f1c68794e792970e965e850c569320deb58f6f91b9ea8951e06e5c8987a",
+        "3385080843a893b8559dcf8b9c5db672c343b25a110e8602e7880e5eb7fae3dc"
+      ],
+      "rgba_sha256": "be71dcbfb151d55871025a1c5185f1d24c2065d76c8b4a864f175b66803f6740",
+      "atlas_sha256": "2a7e567e051c2dc0e8e6c1e5b37390d4df6630a504371716c0d0f808bc969153",
+      "source_hashes": {
+        "rat_definition": "ddf2026fcdfa5e77ff0b51e2ad7af70262d11743a72a87e01469f9828492d9f1",
+        "rat_gltf": "e7000906c235448f2d543e6d29d982af1da4fa614109dd49fa870817a65f73b7",
+        "rat_bin": "4f03c30ad696771fdd643a6acb8dc13fa83629a2cbbdde265cff4a4149a6295c",
+        "rat_texture": "e53f7470d8c4663e2937cd4582caefd5e6159db8000892e04f1af7a575c047f6"
+      },
+      "shader_sha256": {
+        "vshader_creature_skinned.glsl": "db13e1cc1302ebdf9409bbe6a8e2d4e9dcd28c9f11586a51283d912361ecb0c4",
+        "fshader_creature_skinned.glsl": "7ce84ae039cbf2a6089ffaacd28506199432f72ef4e7b8bb5f888e0c71d9930e"
+      }
+    }
+  },
+  "field_authority": "Independent source sealed990voxels(522stone,467air,torch14) and468interior BFS cells. Actual ratbodycenter rounds to(0,4,0), sourcechannels0/11, current computed inc84/rev4. Before/Target/dt/generation-aware Eased and same stamped/bound channels agree; separate FPeye0/12 is not used as rat authority.",
+  "GPU_membership": "One source480vertex/720index primitive, source and CPU/GPU stream FNVs all equal for posUV/joints/weights/indices; actual VAO/attributes/element buffer/expected program and sampler/material qualified. All17 actual bound GPU matrices independently match raw glTF hierarchy/IBMs/ordinary clip and source root. No observed GPU palette supplies expected pose.",
+  "optics": "Masked source alpha tested before nearest source-triangle depth. Three probes selected before payloads at original .12margin/24separation/.125texel-boundary gates. Prefix D24 is independently behind source rat depth; after D24 matches rat geometry. Full16384 actual texture bytes equal source PNG, RGB residual<=1 under unchanged±2 and alpha255. Capture immediately brackets actual rat draw before later FP depth clear/GUI.",
+  "source_only_correction": "Original FAIL retained. C++ ComputeBodyYawDeg adds two binary32 values; former Python binary64 sum differed3.814697265625e-6 from recorded239.29666137695312 degrees. Corrected source expected sum by binary32 rounding before rotation, added nonrepresentable-yaw regression. Same native/report/assets/pose/payload/tolerances; no expected values derived from measured RGB. Native043 and currentd0e source input delta exactly two tools/test files, all C++/shader/CMake render inputs unchanged. Current Release provenance rebuilt; no second native. Full final matrix still needs final source.",
+  "actual_GL_driver": {
+    "status": "PASS",
+    "driver": "AMD Radeon (TM) Graphics",
+    "version": "3.3.0 Core Profile Context 22.20.27.09.230330",
+    "scope": "Direct production DrawSkinnedMesh/observer on real rat asset/17palette; actual four stream hashes and UBO prefix membership, distinct generic ARRAY/UBO sentinel identities+bytes preserved. Second actual draw with weights attribute disabled refuses readback and restores attribute; this is separate from native world/source optics.",
+    "cpu_ctests": 4,
+    "cpu_palette_executable": "PASS",
+    "legacy_existing_driver_rows": 9,
+    "focused_python_tests": 9
+  },
+  "negative_controls": {
+    "passed": 10,
+    "names": [
+      "wrong-own-physical-packed",
+      "wrong-bound-eased-light",
+      "wrong-live-palette-matrix",
+      "wrong-live-joint-stream-hash",
+      "wrong-rgba-pack-restore",
+      "wrong-selected-queue-multiplicity",
+      "black-fixed-rat-rgb",
+      "earlier-prefix-occluder",
+      "wrong-final-rat-depth",
+      "wrong-bound-body-atlas-byte"
+    ],
+    "pristine_restored_full_reference_byte_equal": true,
+    "reference_sha256": "37c3851b9ee86131490b578747d61524d44ba4a136bdb31aacbc510b895d3b0c",
+    "originals_unchanged": true
+  },
+  "artifacts": {
+    "native/staging-manifest.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/staging-manifest.json",
+      "size_bytes": 4605,
+      "sha256": "7d35a3dfc8bae94180bd431966681fb8b9ed9f88b86f40647d1cfbee4be0997c"
+    },
+    "native/staging-prereg-r1.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/staging-prereg-r1.json",
+      "size_bytes": 2410,
+      "sha256": "ca381ddd979a8be17917b4cbae958813a6530985530fc18a1ca5f7f735b1c19e"
+    },
+    "native/implementation-prereg-r1.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/implementation-prereg-r1.json",
+      "size_bytes": 3917,
+      "sha256": "765915671fe7c38ad968449aff3c83cd0a511de35236403f9e49f42bf23a0e9d"
+    },
+    "native/request.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/request.json",
+      "size_bytes": 297,
+      "sha256": "5952bb149f7a35d3263041d4c5d82b295b6700e1b62f8d34eaa658790d6625f6"
+    },
+    "native/fixture.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/fixture.json",
+      "size_bytes": 3148,
+      "sha256": "7621f74a5a9d88782f1b408a9e6fefae49430716b80c79f1767afd266daca8d1"
+    },
+    "native/release-provenance.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/release-provenance.json",
+      "size_bytes": 320152,
+      "sha256": "a7b7e25335db9f1c05a9c933205d291f5c2b5bc359b2e0baa342c02a2774a1c5"
+    },
+    "native/verified-Cubatarium.exe": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/verified-Cubatarium.exe",
+      "size_bytes": 20608000,
+      "sha256": "40d4d23b0a70fcd0c10c1f9554f1e0fa37235f3c278ad9dbcd9ad8b3e62b0feb"
+    },
+    "native/runtime-invocation.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/runtime-invocation.json",
+      "size_bytes": 1068,
+      "sha256": "f753205a71e51d67878672db907dcff2225a56994e549f7275b63d33c3bd94be"
+    },
+    "native/flight.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/flight.json",
+      "size_bytes": 6012,
+      "sha256": "50f3446e64c2b9dd43cc9e84eff5cc49fa7b64a9df9f574cfbd566ffd3c13239"
+    },
+    "native/runtime/flight_sim_report.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/runtime/flight_sim_report.json",
+      "size_bytes": 2053,
+      "sha256": "da695bbf8fa42c1fc2ebdad6353897973257b549803dcd9867406cd1a121cf53"
+    },
+    "native/runtime-restoration.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/runtime-restoration.json",
+      "size_bytes": 257,
+      "sha256": "53b3e4198a35a14cd3b3385dbaffccbecdec3e9380c05839d510c2c42d085773"
+    },
+    "native/runtime-archive.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/runtime-archive.json",
+      "size_bytes": 427,
+      "sha256": "c64572db3759aa1b72d3efca1ed7b2d246ab25df71595f2917df59d78bc0e381"
+    },
+    "native/native.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/native.json",
+      "size_bytes": 35385,
+      "sha256": "affe1e102b9c179e0edb3d490384263a4241f16562f5cd7450ec9c12a40d274a"
+    },
+    "native/material-reference-r1.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/material-reference-r1.json",
+      "size_bytes": 107,
+      "sha256": "16fc39a59e3660d8de74387e022a596d19c4747ada0026c0a98406463ddbaba0"
+    },
+    "native/material-reference-r1-source-corrected.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/material-reference-r1-source-corrected.json",
+      "size_bytes": 4513,
+      "sha256": "37c3851b9ee86131490b578747d61524d44ba4a136bdb31aacbc510b895d3b0c"
+    },
+    "native/provider-join-r1.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/provider-join-r1.json",
+      "size_bytes": 2281,
+      "sha256": "fa2738c61dc951b938204b132ba9fea286e102ecc98dd5879a54d8771ea4bf74"
+    },
+    "native/actual-copy-controls-r1/controls-summary.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/actual-copy-controls-r1/controls-summary.json",
+      "size_bytes": 18414,
+      "sha256": "1242774105515b15aa6ebac7c47a015be8799b48ff0286ea9b293c2e458e7b34"
+    },
+    "native/skinned-rat.before.depth-f32": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/skinned-rat.before.depth-f32",
+      "size_bytes": 5760000,
+      "sha256": "b66b6f1c68794e792970e965e850c569320deb58f6f91b9ea8951e06e5c8987a"
+    },
+    "native/skinned-rat.after.depth-f32": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/skinned-rat.after.depth-f32",
+      "size_bytes": 5760000,
+      "sha256": "3385080843a893b8559dcf8b9c5db672c343b25a110e8602e7880e5eb7fae3dc"
+    },
+    "native/skinned-rat.after.rgba8": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/skinned-rat.after.rgba8",
+      "size_bytes": 5760000,
+      "sha256": "be71dcbfb151d55871025a1c5185f1d24c2065d76c8b4a864f175b66803f6740"
+    },
+    "native/skinned-rat.texture-level0.rgba8": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/skinned-rat.texture-level0.rgba8",
+      "size_bytes": 16384,
+      "sha256": "2a7e567e051c2dc0e8e6c1e5b37390d4df6630a504371716c0d0f808bc969153"
+    },
+    "native/rat.png": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/rat.png",
+      "size_bytes": 631772,
+      "sha256": "e782157aed40203108aec9029050776d6eecab056017dcd1f6e2a2291d03f9c6"
+    },
+    "driver-readback-r1.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/driver-readback-r1.json",
+      "size_bytes": 2453,
+      "sha256": "67cc2b981e52ef8feaed62140aac9593a29a56c4d09fc77c3e44aa97cde7ca81"
+    },
+    "driver-readback-r1.log": {
+      "path": "build/desktop-msvc/s5-skinned-rat/driver-readback-r1.log",
+      "size_bytes": 95,
+      "sha256": "d8c397bf693c9d52623a8d15d5c8d846b97dcb08c9d511f171fc1ebce1366e69"
+    },
+    "driver-legacy-regression-r1.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/driver-legacy-regression-r1.json",
+      "size_bytes": 19936,
+      "sha256": "44d2608181541c220527f191a326c63df609d4c527ffbf484618dc84e041f8bf"
+    },
+    "driver-legacy-regression-r1.log": {
+      "path": "build/desktop-msvc/s5-skinned-rat/driver-legacy-regression-r1.log",
+      "size_bytes": 487,
+      "sha256": "3003e352acb4a43de30c15e830d254eb36bf327143d0299d1652ae59e663d127"
+    },
+    "driver-cpu-release-build-r1.log": {
+      "path": "build/desktop-msvc/s5-skinned-rat/driver-cpu-release-build-r1.log",
+      "size_bytes": 20632,
+      "sha256": "2f7c90ee6512c3ff554050177549c9c3d046e0b2f258e5f301c5ab2813802beb"
+    },
+    "cpu-regressions-r1.log": {
+      "path": "build/desktop-msvc/s5-skinned-rat/cpu-regressions-r1.log",
+      "size_bytes": 788,
+      "sha256": "2e0bf05740f5df9c285bfecb9e6429e6b060a7f0d41c01db8941558cc54a5294"
+    },
+    "skinned-palette-cpu-r1.log": {
+      "path": "build/desktop-msvc/s5-skinned-rat/skinned-palette-cpu-r1.log",
+      "size_bytes": 32,
+      "sha256": "ce06c07d7df1d223a5f1573e8a178b603c603b3ccf50ed5a7c85473a4277af46"
+    },
+    "desktop-release-build-r1.log": {
+      "path": "build/desktop-msvc/s5-skinned-rat/desktop-release-build-r1.log",
+      "size_bytes": 15977,
+      "sha256": "56920fe7ea7048f225f4f40bb275b2a2b892a888c595f9b6d1cdd2701ba1c8f5"
+    },
+    "desktop-release-build-source-correction-r1.log": {
+      "path": "build/desktop-msvc/s5-skinned-rat/desktop-release-build-source-correction-r1.log",
+      "size_bytes": 16062,
+      "sha256": "a10de793c1e1932cd187f92acfa27c85d5c7457c52ea1e2aeb74485017903e85"
+    },
+    "current-release-provenance.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/current-release-provenance.json",
+      "size_bytes": 320152,
+      "sha256": "f92e4ffcdbd9ea59fc3d3d7c80da041634a1bd2e6d1cb41704bd639d6a5a76cb"
+    },
+    "focused-python-r1.log": {
+      "path": "build/desktop-msvc/s5-skinned-rat/focused-python-r1.log",
+      "size_bytes": 811,
+      "sha256": "8746d6a4e4b01c0a94c9a2cf9da175d7fe70ef88614f96c15c24d09510e88fcf"
+    },
+    "source-feasibility-original-r1.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/source-feasibility-original-r1.json",
+      "size_bytes": 7422,
+      "sha256": "3b540484d35e81353efbf11fd2c568d45615a37aadb38a6713d747dba3ddd65b"
+    },
+    "source-feasibility-staged-r1.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/source-feasibility-staged-r1.json",
+      "size_bytes": 7484,
+      "sha256": "59e63dc2ea242a1f3c6fda3b58ece75c6e8c0a88d117917c76a72ae30e5c07ad"
+    },
+    "source-body-yaw-correction-r1.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/source-body-yaw-correction-r1.json",
+      "size_bytes": 1670,
+      "sha256": "d12f2e7fb0768dbcb0fb2be1674022eda5c1be1c231d29b1b8ab8fe04ec99ed6"
+    },
+    "actual-copy-controls-r1.py": {
+      "path": "build/desktop-msvc/s5-skinned-rat/actual-copy-controls-r1.py",
+      "size_bytes": 10521,
+      "sha256": "35fca38d28b35596809ba72f0246c043b21b44f8964aa8d56704e3cc7f46595c"
+    },
+    "actual-copy-controls-r1.log": {
+      "path": "build/desktop-msvc/s5-skinned-rat/actual-copy-controls-r1.log",
+      "size_bytes": 160,
+      "sha256": "0990e54d1389618440da734926d631a1474ba6d1e83c513221aace105d802933"
+    },
+    "stage-fixture-r1.py": {
+      "path": "build/desktop-msvc/s5-skinned-rat/stage-fixture-r1.py",
+      "size_bytes": 16924,
+      "sha256": "d2b5622dad44943d540e7a1905f3aa4cedc762e75e06e97c71e273f300ddb723"
+    },
+    "run-native-r1.py": {
+      "path": "build/desktop-msvc/s5-skinned-rat/run-native-r1.py",
+      "size_bytes": 3728,
+      "sha256": "69423db939de21b93167834622f5e75a7b33a4ac537977495c46b2eed191ff27"
+    },
+    "protected-before-r1.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/protected-before-r1.json",
+      "size_bytes": 39421,
+      "sha256": "4f24be23dcd5fcdd49a47c3dfa538c3ff4e1b91d662691cbf7d169535ad6f3ec"
+    },
+    "runtime-preservation-r1-final.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/runtime-preservation-r1-final.json",
+      "size_bytes": 5266,
+      "sha256": "9d86cec89ddec516ebfb6f2131425ed115c32f535910ea4a545a83fc8054ba71"
+    },
+    "staging-r1/protected-inputs.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/staging-r1/protected-inputs.json",
+      "size_bytes": 98929,
+      "sha256": "59ed4800536a603bf6b24db49d612b26e50219d4aa5a73e2061e55f4281b8e09"
+    },
+    "staging-r1/room-source-proof.json": {
+      "path": "build/desktop-msvc/s5-skinned-rat/staging-r1/room-source-proof.json",
+      "size_bytes": 6969,
+      "sha256": "bace9958eede86c17018a04bb28189e77d9c995a784a24b7c1609dd315d9f282"
+    },
+    "native/raw_log_0": {
+      "path": "build/desktop-msvc/s5-skinned-rat/native-r1/runtime/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-141143.18036",
+      "size_bytes": 14819196,
+      "sha256": "0b12f3755375ead746b1781d09dbdb49d5cdc981156aeccd3a883ee0a9e5bbf2"
+    }
+  },
+  "baseline_masters": [
+    {
+      "path": "build/desktop-msvc/s5-skinned-rat/baseline-masters-985fd632a/ENGINE_REMEDIATION_DEFECT_QUEUE_2026_11_20.json",
+      "size_bytes": 179260,
+      "sha256": "cba6de8bc81c976ee9e84b9d614129f80bdd01d5dc52528174b600de8509e63c"
+    },
+    {
+      "path": "build/desktop-msvc/s5-skinned-rat/baseline-masters-985fd632a/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+      "size_bytes": 180497,
+      "sha256": "babbac535ec6bad5adbf8e257b27ced8417e16835745400f60757be54141de5a"
+    },
+    {
+      "path": "build/desktop-msvc/s5-skinned-rat/baseline-masters-985fd632a/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+      "size_bytes": 119881,
+      "sha256": "e75fa71700f19ba1e332c47fc7a5607bd7872eeab0ae660b76b9b0a8aa3c0751"
+    },
+    {
+      "path": "build/desktop-msvc/s5-skinned-rat/baseline-masters-985fd632a/ENGINE_REQUIREMENT_EVIDENCE_INDEX_2026_11_20.json",
+      "size_bytes": 1022592,
+      "sha256": "3143e9552e04d53f08a09212054e0969057a51358b5ca61b9089d457737f8e31"
+    },
+    {
+      "path": "build/desktop-msvc/s5-skinned-rat/baseline-masters-985fd632a/S4_02_QUEUE_LIFECYCLE_CARD_2026_11_20.md",
+      "size_bytes": 1222432,
+      "sha256": "38af31e1221858ff8ab5b7bd00d26fae1fdbd7a3ff5c18646cfe253171a2886b"
+    },
+    {
+      "path": "build/desktop-msvc/s5-skinned-rat/baseline-masters-985fd632a/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
+      "size_bytes": 191075,
+      "sha256": "df1fde462c120dc97e724f701ba323709446596707e7754ce7965224cc0e89c1"
+    }
+  ],
+  "limitations": [
+    "Actual native is one natural walk frame without active fade. Offline idle/walk/fade source feasibility is not native acceptance of all animation transitions, fog, cells, backends or scenarios.",
+    "UI/static source-policy/framebuffer independence and distinct original textured/rigid-parts consumer rows remain OPEN as recorded; no new combinatorial asset/clip matrix is invented from unproven variants.",
+    "No performance or whole-process memory verdict from this no-metrics material run; mandatory original CPU/GPU/backend/native/RGB/wet/transparency/performance/memory scenarios remain.",
+    "S4.02 E11/C06/E12 W81 provider/whole-runtime boundary, original S0-S6 acceptance, historical9pending and requested2k/actual1924x1055 distinction remain OPEN."
+  ],
+  "package_progress": {
+    "completed": 30,
+    "total": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  }
+}
