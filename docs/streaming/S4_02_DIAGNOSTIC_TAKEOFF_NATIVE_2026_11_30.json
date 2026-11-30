@@ -1,0 +1,612 @@
+{
+  "schema": "cubatarium-diagnostic-takeoff-release-evidence.v1",
+  "date": "2026-11-30",
+  "status": "SCOPED_PASS",
+  "scope": "Live Windows Release bot takeoff and ordered one-way open-sky-plane flight with sampled GPU floor and consumer field evidence.",
+  "source_invariant": {
+    "fix_git_sha": "af1a03ecfd0660b6a478c6b5fd0cf897391b2a0f",
+    "adapter": {
+      "path": "src/App/Platform/AppRunner.cpp",
+      "sha256": "38540fe6cb2bdbdbe66d83521de772e8ce2477f3fcad68729e276fff608e4bac"
+    },
+    "controller": {
+      "path": "src/App/Diagnostics/DiagnosticFlightController.cpp",
+      "sha256": "9ece97dc056abb1247c2a4a2afcb6a8bd055eb8a1ee51736683aefdfd628c157"
+    },
+    "walking_motor": {
+      "path": "src/Creatures/Locomotion/CreatureLocomotionController.cpp",
+      "sha256": "ca5f6da547274fbb19171f7f1c616d85129de08392f6bf42e0906e3ac876beaf"
+    },
+    "delayed_readiness_regression": {
+      "path": "src/Test/DiagnosticFlightControllerTest.cpp",
+      "sha256": "6d204c12a2fce2ed1a9060a2f585d1a4e112eb8097cc29c6cf214716fa8479b1"
+    },
+    "changed_declared_source_paths": [
+      "src/App/Platform/AppRunner.cpp"
+    ],
+    "declared_source_file_count": 2666,
+    "old_adapter_sha256": "c958c116de0dc773a5001ded76714bacfb9bc171f7e849b84de4e2eaa958569b",
+    "condition": "Sample HasAnchoredFeet before applying the action. Set walking_ready from IsOnGround and the sampled FeetAnchored state. Emit feet_anchored from the same sample.",
+    "observation_limit": "The sampled trace records the pre-action readiness state and successful lift. It does not retain the exact substep that consumed the old Space edge."
+  },
+  "release": {
+    "configuration": "Release",
+    "desktop_build_command": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "Cubatarium",
+      "--parallel",
+      "8"
+    ],
+    "source_sha256": "e59139c517bdc20ba27eb7e8cdf96ed0afeef666f087a7683dcbf5d1e07dbccb",
+    "provenance": {
+      "path": "build/desktop-msvc/s4-packed-async-range/takeoff-readiness/desktop-release-provenance.json",
+      "sha256": "2fe299940fe6011afddedd5b2b6c4a3955a068e7f97e8788a75789ac922b6be5"
+    },
+    "desktop_build_log": {
+      "path": "build/desktop-msvc/s4-packed-async-range/takeoff-readiness/desktop-release-build.log",
+      "sha256": "dd46f8af21ebda96e9f97e48e38db5e941df3cfb17a85c0f631f910fe9218935"
+    },
+    "verified_executable": {
+      "path": "build/desktop-msvc/s4-packed-async-range/takeoff-readiness/verified-Cubatarium.exe",
+      "sha256": "9d6171d4ae8cd6051b4a7cf4ebbabb54cf8e3ae62c844c455185e2135db653c4"
+    },
+    "native_provenance_verdict": "PASS"
+  },
+  "targeted_release_tests": {
+    "status": "PASS",
+    "passed": 2,
+    "targets": [
+      "diagnostic_flight_controller_test",
+      "diagnostic_flight_replay_test"
+    ],
+    "build_log": {
+      "path": "build/desktop-msvc/s4-packed-async-range/takeoff-readiness/release-build.log",
+      "sha256": "9c73dd8180df01d2701a661a2f13d54d1a891f6d790d92cd54ee36646f13289c"
+    },
+    "ctest_log": {
+      "path": "build/desktop-msvc/s4-packed-async-range/takeoff-readiness/release-ctest.log",
+      "sha256": "9c3519666915a57477e6d5bec05b2fa13051c436df3719dfb5855b94c2627a34"
+    },
+    "last_test_log": {
+      "path": "build/desktop-msvc/s4-packed-async-range/takeoff-readiness/release-last-test.log",
+      "sha256": "0a78b90351428c759ba0a64dfde1411dc2f4fad0c5117c37e23fdaa22629028a"
+    }
+  },
+  "shared_route_inputs": {
+    "fixture": "open-sky-plane",
+    "lighting_mode": "full",
+    "gpu_packed_meshing": true,
+    "render_distance_chunks": 4,
+    "movement_mode": "fly",
+    "starting_eye": [
+      22.0,
+      -58.88,
+      51.0
+    ],
+    "world_source": "World_261",
+    "world_seed": 3940561794,
+    "source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+    "prepared_world_sha256": "932a9523172e74631d2b4d755b277e26e205ef600ddf5a20c4ce2f8c1dac63b4",
+    "config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "bot_route_sha256": "330bf58a1d063740d78d8b50bbddf3d7307af092cd65ff7110e95c21aaa8da7e",
+    "idle_seconds": 0.0,
+    "stop_seconds": 5.0,
+    "observe_bound_light": true
+  },
+  "historical_controls": [
+    {
+      "archive": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-current",
+      "cause": "Diagnostic takeoff blocked at the starting position with item field QA enabled.",
+      "runtime_git_label": "e05a48bef8da20ae4dc5af769c20c1a3a584aa61",
+      "build_git_sha": "e05a48bef8da20ae4dc5af769c20c1a3a584aa61",
+      "build_source_sha256": "d20ae3854bf0a7c23dfa40b27608583a853b416e4198cdd56087a99c92d44809",
+      "build_provenance_sha256": "16d6874de505e0195895c70b860fe087a4aa88da5521c9febde596034b00c90b",
+      "exe_sha256": "c1ebf02de4e91b2a3b143fb99e529df719319cc3ac0b0bb8fbacb169f896a3b6",
+      "item_field_consumer_qa": true,
+      "fly_seconds": 180.0,
+      "wall_timeout_seconds": 480.0,
+      "game_frames": 181,
+      "app_exit": 1,
+      "raw_shutdown_status": "PASS",
+      "aggregate": "FAIL",
+      "route": "FAIL",
+      "first_transition": {
+        "time": 4.01517,
+        "position": [
+          22,
+          -58.88,
+          51
+        ],
+        "state": "blocked",
+        "waypoints_visited": 0,
+        "grounded": true,
+        "walking_ready": true,
+        "up": 0,
+        "reason": "takeoff_blocked"
+      },
+      "last_row": {
+        "time": 8.7767,
+        "position": [
+          22,
+          -58.88,
+          51
+        ],
+        "state": "blocked",
+        "waypoints_visited": 0,
+        "grounded": true,
+        "walking_ready": true,
+        "up": 0,
+        "reason": "takeoff_blocked"
+      },
+      "waypoints_visited": 0,
+      "inspection_requested": 0,
+      "inspection_queued": 0,
+      "inspection_png_files": 0,
+      "inspection_verified": 0,
+      "inspection_status": "UNTESTED",
+      "first_person_status": "FAIL",
+      "duplicate_fp_item_frame_faults": 2,
+      "artifacts": {
+        "route": {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-current/route.json",
+          "sha256": "7983fca796d841d0713c087fb5d092c7dedd243a041f8feb9e462f2213488b19"
+        },
+        "flight_sim_report": {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-current/flight_sim_report.json",
+          "sha256": "1462ac34f278b41ede039610380e1b49d6f66462176182adc0298513ba6a48a0"
+        },
+        "diagnostic_bot": {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-current/diagnostic_bot.jsonl",
+          "sha256": "77907e5a41e4ac7f282a0f3d0fa87f8f036b4065d2654f8c1c21623e9b0498f5"
+        },
+        "smoke_verdict": {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-current/smoke-verdict.json",
+          "sha256": "3d2fbed8313b98b292e03a2e24c4004dae7cf4910848ac971f8e4ecf43160a4c"
+        },
+        "legacy_gates": {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-current/legacy-gates.json",
+          "sha256": "4ee326d9c987c8add197eb24c01ab7645f61e910a952a9435e1c12c5b4372439"
+        },
+        "desktop_normal_shutdown": {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-current/desktop-normal-shutdown.json",
+          "sha256": "b1a7e094c46eaa4b20685133124d99ba9c01264d85db601e5347e823520f7d82"
+        },
+        "item_field_consumer_qa": {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-current/modern-item-field-consumer.json",
+          "sha256": "9b361f8b63e932bc6866324763d750b14faa2e22ba3926f7d7547c9c67f64325"
+        }
+      }
+    },
+    {
+      "archive": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-plain",
+      "cause": "Diagnostic takeoff blocked at the starting position with item field QA disabled.",
+      "runtime_git_label": "c1f7ba36da55883c1d3aab6687cb896b38be8513",
+      "build_git_sha": "e05a48bef8da20ae4dc5af769c20c1a3a584aa61",
+      "build_source_sha256": "d20ae3854bf0a7c23dfa40b27608583a853b416e4198cdd56087a99c92d44809",
+      "build_provenance_sha256": "16d6874de505e0195895c70b860fe087a4aa88da5521c9febde596034b00c90b",
+      "exe_sha256": "c1ebf02de4e91b2a3b143fb99e529df719319cc3ac0b0bb8fbacb169f896a3b6",
+      "item_field_consumer_qa": false,
+      "fly_seconds": 180.0,
+      "wall_timeout_seconds": 480.0,
+      "game_frames": 192,
+      "app_exit": 1,
+      "raw_shutdown_status": "PASS",
+      "aggregate": "FAIL",
+      "route": "FAIL",
+      "first_transition": {
+        "time": 4.03743,
+        "position": [
+          22,
+          -58.88,
+          51
+        ],
+        "state": "blocked",
+        "waypoints_visited": 0,
+        "grounded": true,
+        "walking_ready": true,
+        "up": 0,
+        "reason": "takeoff_blocked"
+      },
+      "last_row": {
+        "time": 8.77204,
+        "position": [
+          22,
+          -58.88,
+          51
+        ],
+        "state": "blocked",
+        "waypoints_visited": 0,
+        "grounded": true,
+        "walking_ready": true,
+        "up": 0,
+        "reason": "takeoff_blocked"
+      },
+      "waypoints_visited": 0,
+      "inspection_requested": 0,
+      "inspection_queued": 0,
+      "inspection_png_files": 0,
+      "inspection_verified": 0,
+      "inspection_status": "UNTESTED",
+      "first_person_status": "UNTESTED",
+      "duplicate_fp_item_frame_faults": 0,
+      "artifacts": {
+        "route": {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-plain/route.json",
+          "sha256": "ef280ce9a31baacb4c46350ab1e8a1d9f4a9b167cc43fbf9d809a00a2e1f18b4"
+        },
+        "flight_sim_report": {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-plain/flight_sim_report.json",
+          "sha256": "2aaf8ecf82460523df6e76275e0bd01d2209f266831b742b0585d38ebc3bd5f0"
+        },
+        "diagnostic_bot": {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-plain/diagnostic_bot.jsonl",
+          "sha256": "c56d63851e12aa0818e8f97016a2ce4ecbae578d2be79f47b68bb21d4d9fea5b"
+        },
+        "smoke_verdict": {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-plain/smoke-verdict.json",
+          "sha256": "6c05de477ed190e84b2e16bd5685472f4f32861b21199ffd1bc20e1bf96cca6f"
+        },
+        "legacy_gates": {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-plain/legacy-gates.json",
+          "sha256": "86b9054a1303de1c5463d5e58644b6d092ec6e9c12a90e807e1ee1dfc0b9fcfb"
+        },
+        "desktop_normal_shutdown": {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-plain/desktop-normal-shutdown.json",
+          "sha256": "032e327c3844044dee4edc4b6d51f5480de5113cefcf8e4cd06aabaa2c521236"
+        }
+      }
+    },
+    {
+      "archive": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored",
+      "cause": "Takeoff succeeded. The 180-second fly budget expired during the second inspection.",
+      "runtime_git_label": "af1a03ecfd0660b6a478c6b5fd0cf897391b2a0f",
+      "build_git_sha": "af1a03ecfd0660b6a478c6b5fd0cf897391b2a0f",
+      "build_source_sha256": "e59139c517bdc20ba27eb7e8cdf96ed0afeef666f087a7683dcbf5d1e07dbccb",
+      "build_provenance_sha256": "2fe299940fe6011afddedd5b2b6c4a3955a068e7f97e8788a75789ac922b6be5",
+      "exe_sha256": "9d6171d4ae8cd6051b4a7cf4ebbabb54cf8e3ae62c844c455185e2135db653c4",
+      "item_field_consumer_qa": false,
+      "fly_seconds": 180.0,
+      "wall_timeout_seconds": 480.0,
+      "game_frames": 1364,
+      "app_exit": 1,
+      "raw_shutdown_status": "PASS",
+      "aggregate": "FAIL",
+      "route": "FAIL",
+      "first_transition": {
+        "time": 0.406129,
+        "position": [
+          22,
+          -58.2106,
+          51
+        ],
+        "state": "travel",
+        "waypoints_visited": 0,
+        "grounded": false,
+        "feet_anchored": false,
+        "walking_ready": false,
+        "up": 0,
+        "reason": ""
+      },
+      "last_row": {
+        "time": 184.615,
+        "position": [
+          -281.808,
+          -39.1109,
+          51
+        ],
+        "state": "inspect",
+        "waypoints_visited": 1,
+        "grounded": false,
+        "feet_anchored": false,
+        "walking_ready": false,
+        "up": 0,
+        "reason": ""
+      },
+      "waypoints_visited": 1,
+      "inspection_requested": 22,
+      "inspection_queued": 22,
+      "inspection_png_files": 22,
+      "inspection_verified": 0,
+      "inspection_status": "FAIL",
+      "first_person_status": "PASS",
+      "duplicate_fp_item_frame_faults": 0,
+      "artifacts": {
+        "route": {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored/route.json",
+          "sha256": "73d17e24d7d76f19886edee3784f99cc60f12892ef07b44d27754c10abeda7dd"
+        },
+        "flight_sim_report": {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored/flight_sim_report.json",
+          "sha256": "06c199aebef6a6fef423c2c1d0824cabac5d21ecbf3c71d57b997f62f53f2d48"
+        },
+        "diagnostic_bot": {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored/diagnostic_bot.jsonl",
+          "sha256": "d8679090d77fb50827b07c642716ab014f96e066ba64f63cf9aa85b331047e96"
+        },
+        "smoke_verdict": {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored/smoke-verdict.json",
+          "sha256": "08fbb92f7c50f2d934c85ab13ef731086d18c1ecf9f3d6f98a443776f4d6242b"
+        },
+        "legacy_gates": {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored/legacy-gates.json",
+          "sha256": "bbd5ee4c97955af2caf0bf214827661074d4e034d33e7e7838784f9ebf4d4c22"
+        },
+        "desktop_normal_shutdown": {
+          "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored/desktop-normal-shutdown.json",
+          "sha256": "5b13afac6bff34b73fae50632735b6cfe439c90e3c422103634bf64f481c03de"
+        }
+      },
+      "production_inspection_replay": {
+        "verified": 0,
+        "requested": 22,
+        "reason": "inspection_route_capture_count_mismatch"
+      }
+    }
+  ],
+  "native": {
+    "archive": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored-300",
+    "status": "PASS",
+    "fly_budget_seconds": 300,
+    "wall_timeout_seconds": 600.0,
+    "item_field_consumer_qa": false,
+    "app_exit": 0,
+    "flight_sim_child_exit_in_smoke": 1,
+    "legacy_proxy_gates_pass": false,
+    "legacy_native_outcome": "success",
+    "raw_shutdown": "PASS",
+    "frames": 1463,
+    "wall_elapsed_seconds": 293.193,
+    "first_row": {
+      "time": 0,
+      "position": [
+        22,
+        -58.88,
+        51
+      ],
+      "state": "takeoff",
+      "waypoints_visited": 0,
+      "grounded": true,
+      "feet_anchored": false,
+      "walking_ready": false,
+      "up": 0,
+      "reason": ""
+    },
+    "first_travel": {
+      "time": 0.365756,
+      "position": [
+        22,
+        -58.1372,
+        51
+      ],
+      "state": "travel",
+      "waypoints_visited": 0,
+      "grounded": false,
+      "feet_anchored": false,
+      "walking_ready": false,
+      "up": 0,
+      "reason": ""
+    },
+    "first_complete": {
+      "time": 200.151,
+      "position": [
+        -281.708,
+        -39.0375,
+        51
+      ],
+      "state": "complete",
+      "waypoints_visited": 2,
+      "grounded": false,
+      "feet_anchored": false,
+      "walking_ready": false,
+      "up": 0,
+      "reason": ""
+    },
+    "last_row": {
+      "time": 204.869,
+      "position": [
+        -281.708,
+        -39.0375,
+        51
+      ],
+      "state": "complete",
+      "waypoints_visited": 2,
+      "grounded": false,
+      "feet_anchored": false,
+      "walking_ready": false,
+      "up": 0,
+      "reason": ""
+    },
+    "sampled_trace_rows": 333,
+    "waypoints": [
+      {
+        "waypoint": 0,
+        "time": 3.56822,
+        "position": [
+          22,
+          -39.4375,
+          51
+        ]
+      },
+      {
+        "waypoint": 1,
+        "time": 184.306,
+        "position": [
+          -281.708,
+          -39.0375,
+          51
+        ]
+      }
+    ],
+    "initial_resident_columns": 185,
+    "chunks_traveled_cheb": 19,
+    "outside_initial_resident_samples": 813,
+    "diagnostic_relocations_after_start": 0,
+    "rider_carry_assignments_after_start": 0,
+    "first_world_paint": {
+      "columns": 81,
+      "expected_columns": 81,
+      "sections": 1944,
+      "expected_sections": 1944,
+      "unknown_sections": 0,
+      "light_unready_sections": 0,
+      "publication_unready_sections": 0
+    },
+    "inspection": {
+      "verified": 26,
+      "requested": 26,
+      "reason": "inspection_views_joined_to_png",
+      "join_strength": "request_readback_frame_pose_png",
+      "queued": 26,
+      "layout_counts": [
+        13,
+        13
+      ],
+      "png_files": 26,
+      "png_receipts": 26,
+      "capture_pair_manifest_sha256": "87d3395876c05f5e3fb83005d352204c0ad4142ae70d3226447765c0bcf0454f",
+      "capture_pair_manifest_digest_input": "UTF-8 concatenation of name, space, lowercase SHA-256 and LF for the 52 inspection PNG and receipt files in filename order."
+    },
+    "opaque_depth": {
+      "checked": 495,
+      "faults": 0,
+      "frame_epochs": 16
+    },
+    "bound_floor": {
+      "checked": 185,
+      "positive_expected": 185,
+      "source_counts": {
+        "cpu": 0,
+        "packed_gpu": 185,
+        "bound_gpu": 185
+      },
+      "frame_epochs": 13,
+      "distinct_floor_cells": 165,
+      "faults": 0,
+      "missing_bound_fields": 0
+    },
+    "air_light_service": {
+      "joined_completed_jobs": 116,
+      "distinct_columns": 77,
+      "minimum_columns": 3,
+      "faults": 0
+    },
+    "camera_field": {
+      "ready_samples": 1463,
+      "observed_paint_frames": 1463,
+      "air_samples": 1429,
+      "distinct_air_sections": 20,
+      "faults": 0
+    },
+    "first_person_field": {
+      "ready_frames": 1463,
+      "paint_frames": 1463,
+      "distinct_air_sections": 20,
+      "faults": 0
+    },
+    "creature_field": {
+      "ready_samples": 285,
+      "frame_epochs": 202,
+      "distinct_sections": 9,
+      "faults": 0
+    },
+    "aggregate_smoke": "UNTESTED",
+    "aggregate_open_components": {
+      "visual": "missing_visual_reference",
+      "performance": "no_approved_performance_baseline"
+    },
+    "component_statuses": {
+      "runtime": "PASS",
+      "route": "PASS",
+      "startup": "PASS",
+      "visual": "UNTESTED",
+      "inspection": "PASS",
+      "route_path": "PASS",
+      "fixture": "PASS",
+      "fixture_opaque_depth": "PASS",
+      "fixture_floor_draw_source_light": "PASS",
+      "fixture_air_light_service": "PASS",
+      "fixture_camera_field_light": "PASS",
+      "fixture_first_person_field_light": "PASS",
+      "fixture_creature_field_light": "PASS",
+      "build_provenance": "PASS",
+      "performance": "UNTESTED",
+      "normal_shutdown": "PASS"
+    },
+    "artifacts": {
+      "route": {
+        "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored-300/route.json",
+        "sha256": "6dadf8784d07bb886823b0efce7f23e55a5c2d37c0b3f82d89b84a3030cef184"
+      },
+      "flight_sim_report": {
+        "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored-300/flight_sim_report.json",
+        "sha256": "d995ae14a2f0dde249cb83e765f43cf5582a56538d6f097270448217c23772a7"
+      },
+      "diagnostic_bot": {
+        "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored-300/diagnostic_bot.jsonl",
+        "sha256": "4b20785f47ef38dbeb04e6cd0bc186a4875d59ea32f4856a24467968d56e2fc2"
+      },
+      "smoke_verdict": {
+        "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored-300/smoke-verdict.json",
+        "sha256": "863a1ecdef15e03c6eabea9724942714518c0ebaf53c1c3ba84d8b5057e0535f"
+      },
+      "legacy_gates": {
+        "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored-300/legacy-gates.json",
+        "sha256": "95249d832e568280cccf44bed731c53ed14077f0e0d8d9c040319ef30ab13dd5"
+      },
+      "desktop_normal_shutdown": {
+        "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored-300/desktop-normal-shutdown.json",
+        "sha256": "44f04901b664bcf87eea5ea921f3e406766a8d0a34207a946ee07b8cc19cfee1"
+      },
+      "bot_route": {
+        "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored-300/bot-route.json",
+        "sha256": "330bf58a1d063740d78d8b50bbddf3d7307af092cd65ff7110e95c21aaa8da7e"
+      },
+      "config_original": {
+        "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored-300/config.original.json",
+        "sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93"
+      },
+      "evidence_report": {
+        "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored-300/evidence-report.json",
+        "sha256": "4410b40aee011f21ef8b040774fb7a23d74e138afa0e9ee38faa1074861bcece"
+      },
+      "ordered_route_path": {
+        "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored-300/ordered-route-path-evidence.json",
+        "sha256": "b005c4fc372bff066bcd2d8cca24e0664a85caf59d5c13a7285e9796a208b8bd"
+      },
+      "opaque_depth": {
+        "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored-300/fixture-depth-reference.json",
+        "sha256": "1b98199a7d60ebc1c2dc44e93dd772ba39ec2a7c7baf26266e8c1a0344285a65"
+      },
+      "bound_floor": {
+        "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored-300/fixture-floor-light-reference.json",
+        "sha256": "e7cdc20ce594095c05aa33c8c77b22c10cc4c1bec6f85d399fe31c4cf1ab47d2"
+      },
+      "camera_field": {
+        "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored-300/fixture-camera-light-reference.json",
+        "sha256": "b27ffa22eca06a6a725015b0082da66535a459dadf631547bf6c57eb22354dfc"
+      },
+      "first_person_field": {
+        "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored-300/fixture-scene-light-reference.json",
+        "sha256": "51c18e0158ac2807524f589355cba140ff4f30dad64c33e8380f1c7060490ba0"
+      },
+      "air_light_service": {
+        "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored-300/fixture-air-light-service.json",
+        "sha256": "d2436ca8b6bc2d45ff6604864fa0cdfb9da2b34bb07168bd1c19a1bb6ed01521"
+      },
+      "creature_field": {
+        "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored-300/fixture-creature-light-reference.json",
+        "sha256": "f4a999bb42783131fbb14a907868f4df4c1c245a2dc85d4e6d1f91ec7d66ed10"
+      },
+      "runner": {
+        "path": "build/desktop-msvc/s4-packed-async-range/native-gpu-plane-anchored-300/runner.log",
+        "sha256": "3165291f1ebe6da6dc67c6ad663999a453b87bb8fe0e9a7c3a99261bc79c60fd"
+      }
+    }
+  },
+  "acceptance_boundary": "The inspection files certify view requests, readback pose, frame and PNG identity. Independent full-screen RGB, matched performance, whole-process bounds, and S4.02 package acceptance remain open."
+}
