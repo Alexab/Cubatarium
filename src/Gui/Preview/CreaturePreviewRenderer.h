@@ -7,6 +7,7 @@
 #include "Creatures/Visual/WornEquipmentDrawer.h"
 #include "Gui/Preview/PreviewRenderResources.h"
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -15,7 +16,9 @@
 #include <unordered_map>
 
 #include <glm/mat4x4.hpp>
+#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 
 typedef unsigned int GLuint;
 
@@ -35,6 +38,36 @@ struct ItemVisualInputs;
 class CreatureDrawQueue;
 struct CreatureGltfMeshAsset;
 struct PreviewRendererStorage;
+
+/// One optional observation of an ordinary skinned preview issue.
+struct CreaturePreviewSkinnedAudit
+{
+  size_t Issues{}, VertexCount{}, IndexCount{}, BoneCount{}, MeshHash{};
+  GLuint Program{}, ExpectedProgram{}, SubmittedTexture{}, Texture{}, VertexArray{};
+  GLuint Framebuffer{}, ColorAttachment{}, PaletteBuffer{};
+  int SamplerUnit{-1}, ActiveUnit{-1}, PaletteBinding{-1}, PaletteDeclaredBytes{};
+  std::array<int, 4> Viewport{};
+  glm::mat4 BoundMvp{0.f};
+  glm::vec2 Light{0.f};
+  glm::vec4 Tint{0.f};
+  float LitEnabled{}, FogEnabled{};
+  bool UniformsPresent{}, Overflow{};
+};
+
+class UCreaturePreviewSkinnedAuditScope
+{
+public:
+  explicit UCreaturePreviewSkinnedAuditScope(CreaturePreviewSkinnedAudit *audit) noexcept
+      : Previous(Current) { Current = audit; }
+  ~UCreaturePreviewSkinnedAuditScope() { Current = Previous; }
+  UCreaturePreviewSkinnedAuditScope(const UCreaturePreviewSkinnedAuditScope &) = delete;
+  UCreaturePreviewSkinnedAuditScope &operator=(const UCreaturePreviewSkinnedAuditScope &) = delete;
+
+  static inline thread_local CreaturePreviewSkinnedAudit *Current{};
+
+private:
+  CreaturePreviewSkinnedAudit *Previous;
+};
 
 class UCreaturePreviewRenderer
 {

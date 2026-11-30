@@ -92,6 +92,72 @@ void UploadPreviewSkinnedBones(class UShaderProgram &shader,
   UploadCreatureBonePaletteGpu(bones);
 }
 
+void ObservePreviewSkinnedDraw(CreaturePreviewSkinnedAudit &audit, GLuint expectedProgram,
+                               GLuint submittedTexture, const GltfPrimitiveCpu &mesh,
+                               size_t indexCount, size_t boneCount)
+{
+  if (++audit.Issues != 1)
+  {
+    audit.Overflow = true;
+    return;
+  }
+  audit.ExpectedProgram = expectedProgram;
+  audit.SubmittedTexture = submittedTexture;
+  audit.VertexCount = mesh.mesh.interleavedPosUv.size() / 5;
+  audit.MeshHash = mesh.GpuHash;
+  audit.IndexCount = indexCount;
+  audit.BoneCount = boneCount;
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  GLint program = 0, texture = 0, unit = 0, vao = 0, framebuffer = 0, attachment = 0;
+  glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+  glGetIntegerv(GL_ACTIVE_TEXTURE, &unit);
+  glGetIntegerv(GL_TEXTURE_BINDING_2D, &texture);
+  glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &vao);
+  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &framebuffer);
+  glGetIntegerv(GL_VIEWPORT, audit.Viewport.data());
+  if (framebuffer)
+    glGetFramebufferAttachmentParameteriv(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                                          GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME, &attachment);
+  audit.Program = static_cast<GLuint>(program);
+  audit.Texture = static_cast<GLuint>(texture);
+  audit.ActiveUnit = unit - GL_TEXTURE0;
+  audit.VertexArray = static_cast<GLuint>(vao);
+  audit.Framebuffer = static_cast<GLuint>(framebuffer);
+  audit.ColorAttachment = static_cast<GLuint>(attachment);
+  if (!audit.Program)
+    return;
+  const GLint sampler = glGetUniformLocation(audit.Program, "texture0");
+  if (sampler >= 0)
+    glGetUniformiv(audit.Program, sampler, &audit.SamplerUnit);
+  bool uniforms = sampler >= 0;
+  const auto read = [&](const char *name, float *out) {
+    const GLint location = glGetUniformLocation(audit.Program, name);
+    if (location < 0)
+      uniforms = false;
+    else
+      glGetUniformfv(audit.Program, location, out);
+  };
+  read("uCreatureLight", &audit.Light[0]);
+  read("uTint", &audit.Tint[0]);
+  read("mvp_matrix", &audit.BoundMvp[0][0]);
+  read("uCreatureLitEnabled", &audit.LitEnabled);
+  read("uFogEnabled", &audit.FogEnabled);
+  audit.UniformsPresent = uniforms;
+  const auto palette = glGetUniformBlockIndex(audit.Program, "BonePalette");
+  if (palette != GL_INVALID_INDEX)
+  {
+    glGetActiveUniformBlockiv(audit.Program, palette, GL_UNIFORM_BLOCK_BINDING, &audit.PaletteBinding);
+    glGetActiveUniformBlockiv(audit.Program, palette, GL_UNIFORM_BLOCK_DATA_SIZE, &audit.PaletteDeclaredBytes);
+    if (audit.PaletteBinding == static_cast<int>(kCreatureBonePaletteBindingPoint))
+    {
+      GLint buffer = 0;
+      glGetIntegeri_v(GL_UNIFORM_BUFFER_BINDING, kCreatureBonePaletteBindingPoint, &buffer);
+      audit.PaletteBuffer = static_cast<GLuint>(buffer);
+    }
+  }
+#endif
+}
+
 } // namespace
 
 UCreaturePreviewRenderer::UCreaturePreviewRenderer(
@@ -433,6 +499,9 @@ public:
     glBindVertexArray(vao);
     glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(indexCount),
                    GL_UNSIGNED_INT, nullptr);
+    if (auto *audit = cutum::UCreaturePreviewSkinnedAuditScope::Current)
+      cutum::ObservePreviewSkinnedDraw(*audit, SkinnedShader->GetProgramID(), texture,
+                                      mesh, indexCount, boneMatrices->size());
     glBindVertexArray(0);
     SkinnedShader->Unuse();
     glBindTexture(GL_TEXTURE_2D, 0);
