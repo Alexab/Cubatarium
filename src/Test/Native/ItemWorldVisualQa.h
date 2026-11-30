@@ -158,6 +158,22 @@ public:
       ModernFpOcclusion = std::make_unique<NativeFpToolOcclusion>();
       ModernFpOcclusion->Block = std::make_unique<FpHeldBlockAudit>();
     }
+    if (Request.value("require_fp_procedural_material", false))
+    {
+      if (ModernFpOcclusion || ModernFpTool || RequireLegacyFp || ObserveLegacyLoose ||
+          RequireLegacyHeldCarrier || RequireLegacyPhysicalCargo || RequireNaturalWorn ||
+          RequireNaturalLegacyWorn || Ids.size() != 1 || Ids.front() != "wood_pickaxe" ||
+          Subject != "item" || PinActor || !Interaction.empty() ||
+          Request.value("perspective", "first") != "first" ||
+          Request.value("hand", "right") != "right" ||
+          Request.value("body", "male") != "male" ||
+          Request.value("mode", "creative") != "creative" ||
+          Request.at("light") != "interior-lit" || Request.at("scale") != 1 ||
+          Request.at("width") != 1600 || Request.at("height") != 900)
+        throw std::runtime_error("FP procedural capture requires the fixed unpinned lit tool profile");
+      ModernFpOcclusion = std::make_unique<NativeFpToolOcclusion>();
+      ModernFpOcclusion->Procedural = std::make_unique<FpProceduralHeldAudit>();
+    }
     auto *actor = world.GetControlledCreature();
     auto camera = world.GetCurrentUserCamera();
     if (!actor || !camera || actor->GetTypeId() != "human")
@@ -759,6 +775,7 @@ public:
       };
       audit.ToolOcclusion = &owner.Audit;
       audit.HeldBlock = owner.Block.get();
+      audit.Procedural = owner.Procedural.get();
     }
     if (!ModernFpTool)
       return;
@@ -806,6 +823,8 @@ public:
       RecordModernFpToolAudit(params, audit);
     if (audit.HeldBlock)
       RecordFpHeldBlockAudit(params, audit);
+    if (audit.Procedural)
+      RecordFpProceduralAudit(params, audit);
     for (const auto &arm : audit.Arms)
     {
       const auto clip = arm.RootMvp * glm::vec4(arm.PalmLocal, 1);
@@ -863,6 +882,7 @@ public:
     auto legacyPhysicalCargo = std::exchange(PendingLegacyPhysicalCargo, nlohmann::json{});
     auto modernFpTool = std::exchange(PendingModernFpTool, nlohmann::json{});
     auto fpHeldBlock = std::exchange(PendingFpHeldBlock, nlohmann::json{});
+    auto fpProcedural = std::exchange(PendingFpProcedural, nlohmann::json{});
     if (Done || (!Ready && !(Interaction == "utility" && Stage > 0)) ||
         UtilityPending || Seconds(Started) < 5. ||
         Seconds(ItemStarted) < StageDelay())
@@ -1002,6 +1022,20 @@ public:
                   frame["fp_held_block"].at("capture_sequence") == captureSequence &&
                   frame["fp_held_block"].at("streaming_frame_epoch") == world.GetStreamingFrameEpoch(),
               "actual held block evidence belongs to this frame and inventory instance");
+    }
+    if (ModernFpOcclusion && ModernFpOcclusion->Procedural)
+    {
+      frame["capture_sequence"] = captureSequence;
+      frame["world_epoch"] = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+      frame["streaming_frame_epoch"] = world.GetStreamingFrameEpoch();
+      frame["active_item_instance"] = active ? active->instanceId : 0;
+      frame["fp_procedural"] = std::move(fpProcedural);
+      Require(frame["fp_procedural"].is_object() && active && !active->empty &&
+                  active->kind == InventoryEntryKind::Item && active->Id == "wood_pickaxe" &&
+                  frame["fp_procedural"].at("item_instance") == active->instanceId &&
+                  frame["fp_procedural"].at("capture_sequence") == captureSequence &&
+                  frame["fp_procedural"].at("streaming_frame_epoch") == world.GetStreamingFrameEpoch(),
+              "actual procedural evidence belongs to this frame and inventory instance");
     }
     if (ObserveLegacyLoose)
     {
@@ -1202,6 +1236,7 @@ private:
     FpToolOcclusionAudit Audit;
     std::unique_ptr<FpArmMaterialAudit> Material;
     std::unique_ptr<FpHeldBlockAudit> Block;
+    std::unique_ptr<FpProceduralHeldAudit> Procedural;
     std::vector<float> Pixels;
     nlohmann::json Stages = nlohmann::json::array();
     nlohmann::json Rgba, Atlas;
@@ -1612,7 +1647,9 @@ private:
       if (owner.Material)
         RecordFpArmMaterialPixels();
       if (owner.Block)
-        RecordFpHeldBlockPixels();
+        RecordFpTexturedHeldPixels(*owner.Block, "fp-block", ".atlas-level0.rgba8");
+      if (owner.Procedural)
+        RecordFpTexturedHeldPixels(owner.Procedural->Draw, "fp-procedural", ".texture-level0.rgba8");
       std::vector<float>{}.swap(pixels);
     }
 #endif
@@ -1770,17 +1807,17 @@ private:
 #endif
   }
 
-  void RecordFpHeldBlockPixels()
+  void RecordFpTexturedHeldPixels(const FpHeldBlockAudit &block, const char *stem,
+                                  const char *textureSuffix)
   {
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
     constexpr int width = 1600, height = 900;
     auto &owner = *ModernFpOcclusion;
-    const auto &block = *owner.Block;
     const auto &binder = block.Binder;
     Require(block.Requested && block.Issued && !block.Left && !block.Overflow &&
                 !block.Unsupported && block.WorldRequested && block.WorldProgramReady &&
                 block.CatalogAtlas != 0 && binder.Texture == block.CatalogAtlas,
-            "one actual ordinary right-hand block issue uses its world-light program");
+            "one actual ordinary right-hand textured issue uses its world-light program");
     Require(owner.Pixels.size() == size_t(width) * height && binder.TextureWidth > 0 &&
                 binder.TextureHeight > 0 && size_t(binder.TextureWidth) <= size_t(width) &&
                 size_t(binder.TextureHeight) <= size_t(height),
@@ -1802,35 +1839,42 @@ private:
                 viewport[2] == width && viewport[3] == height,
             "pre-GUI held block capture uses the admitted native framebuffer");
     const auto rgba = ReadFpArmRgba(0, width, height, storage, capacity);
+    const auto rgbaFile = std::string(stem) + ".pre-gui.rgba8";
+    const auto textureFile = std::string(stem) + textureSuffix;
+    const auto textureRefusal = std::string(stem) +
+        (std::string(textureSuffix) == ".atlas-level0.rgba8" ? "-atlas-refusal.json" : "-texture-refusal.json");
     owner.Rgba = identity;
-    owner.Rgba.update({{"file", "fp-block.pre-gui.rgba8"}, {"format", "rgba8-bottom-up"},
+    owner.Rgba.update({{"file", rgbaFile}, {"format", "rgba8-bottom-up"},
                        {"width", width}, {"height", height}, {"bytes", size_t(width) * height * 4},
                        {"viewport", {viewport[0], viewport[1], viewport[2], viewport[3]}},
                        {"framebuffer", drawFramebuffer}, {"read_framebuffer", readFramebuffer},
                        {"readback", FpArmTransferJson(rgba)}});
     if (!rgba.Accepted())
     {
-      (void)WriteExclusiveFpDepthJson(Path.parent_path() / "fp-block-rgba-refusal.json", owner.Rgba);
+      (void)WriteExclusiveFpDepthJson(Path.parent_path() / (std::string(stem) + "-rgba-refusal.json"), owner.Rgba);
       throw std::runtime_error("FP held block RGBA transfer or state restoration refused");
     }
-    Require(WriteExclusiveFpArmBytes(Path.parent_path() / "fp-block.pre-gui.rgba8", storage, capacity),
+    Require(WriteExclusiveFpArmBytes(Path.parent_path() / rgbaFile, storage, capacity),
             "write fresh complete pre-GUI held block RGBA");
     const auto atlas = ReadFpArmAtlas(block.CatalogAtlas, binder.TextureWidth, binder.TextureHeight,
                                       storage, capacity);
     const auto atlasBytes = size_t(binder.TextureWidth) * size_t(binder.TextureHeight) * 4;
     owner.Atlas = identity;
-    owner.Atlas.update({{"file", "fp-block.atlas-level0.rgba8"}, {"format", "rgba8"},
+    owner.Atlas.update({{"file", textureFile}, {"format", "rgba8"},
                         {"width", binder.TextureWidth}, {"height", binder.TextureHeight},
                         {"bytes", atlasBytes}, {"texture", block.CatalogAtlas},
                         {"level", 0}, {"readback", FpArmTransferJson(atlas)}});
     if (!atlas.Accepted())
     {
-      (void)WriteExclusiveFpDepthJson(Path.parent_path() / "fp-block-atlas-refusal.json", owner.Atlas);
+      (void)WriteExclusiveFpDepthJson(Path.parent_path() / textureRefusal, owner.Atlas);
       throw std::runtime_error("FP held block atlas transfer or state restoration refused");
     }
-    Require(WriteExclusiveFpArmBytes(Path.parent_path() / "fp-block.atlas-level0.rgba8", storage,
+    Require(WriteExclusiveFpArmBytes(Path.parent_path() / textureFile, storage,
                                     atlasBytes), "write fresh complete actual held block atlas level0");
 #else
+    (void)block;
+    (void)stem;
+    (void)textureSuffix;
     throw std::runtime_error("FP held block material capture requires desktop OpenGL");
 #endif
   }
@@ -1865,6 +1909,47 @@ private:
     row["block_material"] = std::move(material);
     row["occlusion"] = FpToolOcclusionJson(*audit.ToolOcclusion);
     PendingFpHeldBlock = std::move(row);
+  }
+
+  void RecordFpProceduralAudit(const FpViewmodelDrawParams &params,
+                               const FpViewmodelDrawAudit &audit)
+  {
+    const auto &procedure = *audit.Procedural;
+    const auto &draw = procedure.Draw;
+    Require(params.Active && !params.Active->empty &&
+                params.Active->kind == InventoryEntryKind::Item &&
+                params.Active->Id == "wood_pickaxe" && draw.Id == params.Active->Id &&
+                draw.Issued && !draw.Left && !procedure.SourceRead && procedure.FallbackRod &&
+                procedure.ParsedPartCount == 0 && procedure.PartCount == 1 && procedure.IssuedParts == 1,
+            "actual ordinary tool uses its existing single-part source-coded rod fallback");
+    auto row = FpLightInputs(params);
+    row.update({{"id", params.Active->Id}, {"hand", "right"},
+                {"capture_sequence", RenderFrameSequence + 1},
+                {"item_instance", params.Active->instanceId},
+                {"world_epoch", World.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()}});
+    auto material = nlohmann::json{
+        {"id", draw.Id}, {"model_path", procedure.ModelPath}, {"texture_role", procedure.TextureRole},
+        {"source_read", procedure.SourceRead}, {"fallback_rod", procedure.FallbackRod},
+        {"parsed_part_count", procedure.ParsedPartCount}, {"part_count", procedure.PartCount},
+        {"issued_parts", procedure.IssuedParts},
+        {"part_offset", {procedure.PartOffset.x, procedure.PartOffset.y, procedure.PartOffset.z}},
+        {"part_extent", {procedure.PartSize.x, procedure.PartSize.y, procedure.PartSize.z}},
+        {"part_rgb", procedure.SelectorRgb},
+        {"requested", draw.Requested}, {"issued", draw.Issued},
+        {"overflow", draw.Overflow}, {"unsupported", draw.Unsupported}, {"left", draw.Left},
+        {"world_requested", draw.WorldRequested}, {"world_program_ready", draw.WorldProgramReady},
+        {"expected_program", draw.ExpectedProgram}, {"unlit_program", draw.UnlitProgram},
+        {"metal_texture", draw.CatalogAtlas}, {"requested_intensity", draw.RequestedIntensity},
+        {"root_mvp", MatrixJson(draw.RootMvp)}, {"bound_mvp", MatrixJson(draw.BoundMvp)},
+        {"mvp_location", draw.MvpLocation}, {"socket", {draw.Socket.x, draw.Socket.y, draw.Socket.z}},
+        {"source_positions", draw.SourcePositions}, {"source_mesh_hash", draw.SourceMeshHash},
+        {"observer_inline_bytes", sizeof(procedure)}, {"binder", FpTexturedIssueJson(draw.Binder)},
+        {"rgba", ModernFpOcclusion->Rgba}, {"texture_readback", ModernFpOcclusion->Atlas}};
+    for (const auto *key : {"world_epoch", "streaming_frame_epoch", "capture_sequence", "actor_id", "item_instance"})
+      material[key] = row.at(key);
+    row["procedural_material"] = std::move(material);
+    row["occlusion"] = FpToolOcclusionJson(*audit.ToolOcclusion);
+    PendingFpProcedural = std::move(row);
   }
 
   nlohmann::json FpToolOcclusionJson(const FpToolOcclusionAudit &witness) const
@@ -2838,6 +2923,7 @@ private:
   std::unique_ptr<NativeFpToolOcclusion> ModernFpOcclusion;
   nlohmann::json PendingModernFpTool;
   nlohmann::json PendingFpHeldBlock;
+  nlohmann::json PendingFpProcedural;
   uint64_t RenderFrameSequence{0};
   bool Ready{false}, Done{false}, FpContacts{false}, FpWorldArms{false};
   bool PinActor{true}, RequireLegacyFp{false}, RequireLegacyLoose{false};
