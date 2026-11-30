@@ -4112,6 +4112,7 @@ void UApplication::DrawPlayerFpViewmodel(int width, int height)
     else if (ItemWorldVisualQa)
     {
       FpViewmodelDrawAudit audit;
+      ItemWorldVisualQa->PrepareFpAudit(audit);
       fpParams.Audit = &audit;
       FpViewmodelRenderer->DrawWorldOverlay(fpParams);
       ItemWorldVisualQa->RecordFpAudit(fpParams, audit);

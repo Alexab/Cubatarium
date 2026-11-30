@@ -30,6 +30,7 @@ struct CreatureDefinition;
 struct CreatureBoneSkeletonMeshAsset;
 struct InventoryEntryRef;
 struct ItemRenderAsset;
+struct ItemSurfaceFieldFrame;
 struct ItemVisualState;
 
 struct FpArmDrawAudit
@@ -74,6 +75,8 @@ struct FpViewmodelDrawAudit
   std::vector<FpArmDrawAudit> Arms;
   std::vector<FpItemDrawAudit> Items;
   std::vector<FpLegacyItemDrawAudit> LegacyItems;
+  ItemSurfaceFieldFrame *MainHandField{nullptr};
+  uint64_t MainHandInstance{0};
   bool BowSupport{false};
   float BowPoseWeight{0};
   glm::vec3 BowSupportTarget{0.f}, BowSupportPalm{0.f};

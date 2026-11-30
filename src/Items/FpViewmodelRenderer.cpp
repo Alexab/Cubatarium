@@ -19,6 +19,7 @@
 #include "Items/ItemGltfTextureCache.h"
 #include "Items/ItemInspectionSource.h"
 #include "Items/ItemPresentationMath.h"
+#include "Items/ItemSurfaceFieldObservation.h"
 #include "Items/ItemSurfaceRenderer.h"
 #include "Items/ItemVisualDefaults.h"
 #include "Items/LegacyVisualAssetCache.h"
@@ -1272,8 +1273,17 @@ bool UFpViewmodelRenderer::TryDrawGltfHeld(const InventoryEntryRef &entry,
                      glm::inverse(DrawingViewProjection) * mvpBase, socket,
                      gripCenter, fitScale * kToolWieldScale * wieldScale);
     mvp = DrawingViewProjection * modelWorld;
+    auto *field = ActiveAudit && !DrawingLeftArm && !inspection
+                      ? ActiveAudit->MainHandField
+                      : nullptr;
+    if (field)
+    {
+      ++field->MatchingRequests;
+      field->ModelPath = absGltf;
+      ActiveAudit->MainHandInstance = entry.instanceId;
+    }
     SurfaceRenderer->Draw(surface, absGltf, DrawingViewProjection, modelWorld,
-                          visualState, profile);
+                          visualState, profile, nullptr, field);
     if (ActiveAudit)
     {
       FpItemDrawAudit record;
@@ -1734,7 +1744,11 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
   DrawingItemLightDirection = params.ItemLightDirection;
   ActiveAudit = params.Audit;
   if (ActiveAudit)
+  {
+    auto *mainHandField = ActiveAudit->MainHandField;
     *ActiveAudit = {};
+    ActiveAudit->MainHandField = mainHandField;
+  }
   glBindFramebuffer(GL_FRAMEBUFFER, params.TargetFramebuffer);
   glViewport(0, 0, params.FramebufferW, params.FramebufferH);
   glClear(GL_DEPTH_BUFFER_BIT);

@@ -10,6 +10,7 @@
 #include "Creatures/Visual/WornEquipmentDrawer.h"
 #include "Items/FpViewmodelRenderer.h"
 #include "Items/ItemDefinitionStorage.h"
+#include "Items/ItemSurfaceFieldObservation.h"
 #include "Items/ItemSurfaceRenderer.h"
 #include "Items/LegacyLooseItemDrawAudit.h"
 #include "Render/Camera/Camera.h"
@@ -60,6 +61,17 @@ public:
     ObserveLegacyLoose = RequireLegacyLoose || Request.value("observe_legacy_loose", false);
     if (Ids.empty())
       throw std::runtime_error("World item capture has no IDs");
+    if (Request.value("require_modern_fp_tool", false))
+    {
+      const auto light = Request.at("light").get<std::string>();
+      if (Ids.size() != 1 || Ids.front() != "wood_pickaxe" ||
+          PinActor || Subject != "item" || !Interaction.empty() ||
+          Request.value("hand", "right") != "right" ||
+          Request.value("perspective", "first") != "first" ||
+          (light != "interior-lit" && light != "interior-dark"))
+        throw std::runtime_error("Modern FP tool capture requires the fixed unpinned wood_pickaxe room");
+      ModernFpTool = std::make_unique<ItemSurfaceFieldFrame>();
+    }
     auto *actor = world.GetControlledCreature();
     auto camera = world.GetCurrentUserCamera();
     if (!actor || !camera || actor->GetTypeId() != "human")
@@ -299,6 +311,16 @@ public:
       (contact.at("hand") == "rightItem" ? FpRightGap : FpLeftGap) = gap;
     }
   }
+  void PrepareFpAudit(FpViewmodelDrawAudit &audit)
+  {
+    if (Done || !ModernFpTool)
+      return;
+    ModernFpTool->Draws.clear();
+    ModernFpTool->MatchingRequests = 0;
+    ModernFpTool->ModelPath.clear();
+    audit.MainHandField = ModernFpTool.get();
+  }
+
   void RecordFpAudit(const FpViewmodelDrawParams &params,
                      const FpViewmodelDrawAudit &audit)
   {
@@ -333,6 +355,8 @@ public:
     }
     if (RequireLegacyFp)
       RecordLegacyFpAudit(params, audit);
+    if (ModernFpTool)
+      RecordModernFpToolAudit(params, audit);
     for (const auto &arm : audit.Arms)
     {
       const auto clip = arm.RootMvp * glm::vec4(arm.PalmLocal, 1);
@@ -385,6 +409,7 @@ public:
     const auto captureSequence = ++RenderFrameSequence;
     auto legacyFp = std::exchange(PendingLegacyFp, nlohmann::json{});
     auto legacyLoose = std::exchange(PendingLegacyLoose, nlohmann::json{});
+    auto modernFpTool = std::exchange(PendingModernFpTool, nlohmann::json{});
     if (Done || (!Ready && !(Interaction == "utility" && Stage > 0)) ||
         UtilityPending || Seconds(Started) < 5. ||
         Seconds(ItemStarted) < StageDelay())
@@ -487,6 +512,15 @@ public:
       frame["legacy_fp"] = std::move(legacyFp);
       ValidateLegacyFpCapture(frame, active);
     }
+    if (ModernFpTool)
+    {
+      frame["capture_sequence"] = captureSequence;
+      frame["world_epoch"] = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+      frame["streaming_frame_epoch"] = world.GetStreamingFrameEpoch();
+      frame["active_item_instance"] = active ? active->instanceId : 0;
+      frame["modern_fp_tool"] = std::move(modernFpTool);
+      ValidateModernFpToolCapture(frame);
+    }
     if (ObserveLegacyLoose)
     {
       frame["capture_sequence"] = captureSequence;
@@ -554,8 +588,7 @@ private:
             {"camera_position", {view.x, view.y, view.z}}};
   }
 
-  void RecordLegacyFpAudit(const FpViewmodelDrawParams &params,
-                           const FpViewmodelDrawAudit &audit)
+  nlohmann::json FpLightInputs(const FpViewmodelDrawParams &params) const
   {
     const auto *actor = World.GetControlledCreature();
     const auto camera = World.GetCurrentUserCamera();
@@ -566,30 +599,11 @@ private:
     // Observe the same certified inputs without refreshing or requesting work.
     const auto sample = World.GetBlockWorld().SampleSceneLight(cell, policy);
     const auto &env = World.GetEnvironmentState();
-    auto primitives = nlohmann::json::array();
-    for (const auto &item : audit.LegacyItems)
-    {
-      const GLint location =
-          item.Program && glIsProgram(item.Program)
-              ? glGetUniformLocation(item.Program, "uLightIntensity")
-              : -1;
-      GLfloat intensity = 0.f;
-      if (location >= 0)
-        glGetUniformfv(item.Program, location, &intensity);
-      primitives.push_back(
-          {{"id", item.Id}, {"left", item.Left}, {"mvp", MatrixJson(item.Mvp)},
-           {"mesh_hash", item.MeshHash}, {"index_count", item.IndexCount},
-           {"program", item.Program}, {"texture", item.Texture},
-           {"world_lighting", item.WorldLighting}, {"uniform_location", location},
-           {"uniform_light_intensity", location >= 0 ? nlohmann::json(intensity)
-                                                      : nlohmann::json{}}});
-    }
-    PendingLegacyFp =
+    return
         {{"audit_sequence", RenderFrameSequence + 1},
          {"streaming_frame_epoch", World.GetStreamingFrameEpoch()},
          {"actor_id", params.ActorId},
          {"positions", Positions(*actor, *camera)},
-         {"world_lighting", params.LightLegacyWorldItem},
          {"item_light_intensity", params.ItemLightIntensity},
          {"light_sample",
           {{"cell", {cell.x, cell.y, cell.z}},
@@ -608,12 +622,102 @@ private:
            {"moon_night_factor", env.MoonNightFactor},
            {"weather_sky_attenuation", env.WeatherSkyAttenuation},
            {"precipitation_intensity", env.PrecipitationIntensity},
-           {"min_ambient", World.GetLightingSettings().MinAmbient}}},
-         {"primitives", std::move(primitives)}};
+           {"min_ambient", World.GetLightingSettings().MinAmbient}}}};
+  }
+
+  void RecordLegacyFpAudit(const FpViewmodelDrawParams &params,
+                           const FpViewmodelDrawAudit &audit)
+  {
+    auto primitives = nlohmann::json::array();
+    for (const auto &item : audit.LegacyItems)
+    {
+      const GLint location =
+          item.Program && glIsProgram(item.Program)
+              ? glGetUniformLocation(item.Program, "uLightIntensity")
+              : -1;
+      GLfloat intensity = 0.f;
+      if (location >= 0)
+        glGetUniformfv(item.Program, location, &intensity);
+      primitives.push_back(
+          {{"id", item.Id}, {"left", item.Left}, {"mvp", MatrixJson(item.Mvp)},
+           {"mesh_hash", item.MeshHash}, {"index_count", item.IndexCount},
+           {"program", item.Program}, {"texture", item.Texture},
+           {"world_lighting", item.WorldLighting}, {"uniform_location", location},
+           {"uniform_light_intensity", location >= 0 ? nlohmann::json(intensity)
+                                                      : nlohmann::json{}}});
+    }
+    PendingLegacyFp = FpLightInputs(params);
+    PendingLegacyFp["world_lighting"] = params.LightLegacyWorldItem;
+    PendingLegacyFp["primitives"] = std::move(primitives);
 #ifdef GL_FRAMEBUFFER_SRGB
     PendingLegacyFp["framebuffer_srgb"] =
         glIsEnabled(GL_FRAMEBUFFER_SRGB) == GL_TRUE;
 #endif
+  }
+
+  void RecordModernFpToolAudit(const FpViewmodelDrawParams &params,
+                               const FpViewmodelDrawAudit &audit)
+  {
+    if (!audit.MainHandField || !params.Active || params.Active->empty ||
+        params.Active->Id != Ids[Index] ||
+        params.Active->instanceId != audit.MainHandInstance)
+      return;
+    const auto &field = *audit.MainHandField;
+    auto row = FpLightInputs(params);
+    row["id"] = params.Active->Id;
+    row["item_instance"] = audit.MainHandInstance;
+    row["hand"] = "right";
+    row["world_epoch"] = World.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    row["model_path"] = field.ModelPath.generic_string();
+    row["matching_requests"] = field.MatchingRequests;
+    row["framebuffer_srgb"] = field.FramebufferSrgb;
+    row["camera_view"] = MatrixJson(World.GetCurrentUserCamera()->GetViewMatrix());
+    auto primitives = nlohmann::json::array();
+    for (const auto &draw : field.Draws)
+      primitives.push_back(
+          {{"primitive", draw.Primitive}, {"node", draw.Node},
+           {"material", draw.Material}, {"indices", draw.Indices},
+           {"program", draw.Program}, {"texture", draw.Texture},
+           {"albedo_unit", draw.AlbedoUnit}, {"active_texture_unit", draw.ActiveTextureUnit},
+           {"uniforms_present", draw.UniformsPresent},
+           {"model", MatrixJson(draw.Model)}, {"mvp", MatrixJson(draw.Mvp)},
+           {"camera", {draw.Camera.x, draw.Camera.y, draw.Camera.z}},
+           {"light_direction", {draw.LightDirection.x, draw.LightDirection.y, draw.LightDirection.z}},
+           {"color", {draw.Color.r, draw.Color.g, draw.Color.b, draw.Color.a}},
+           {"fog_color", {draw.FogColor.r, draw.FogColor.g, draw.FogColor.b}},
+           {"emissive", {draw.Emissive.r, draw.Emissive.g, draw.Emissive.b}},
+           {"uniform_gain", draw.UniformGain}, {"inspection_mode", draw.InspectionMode},
+           {"ambient", draw.Ambient}, {"fog", draw.Fog},
+           {"metallic", draw.Metallic}, {"roughness", draw.Roughness}});
+    row["primitives"] = std::move(primitives);
+    PendingModernFpTool = std::move(row);
+  }
+
+  void ValidateModernFpToolCapture(const nlohmann::json &frame)
+  {
+    const auto &audit = frame.at("modern_fp_tool");
+    Require(audit.is_object() &&
+                audit.at("audit_sequence") == frame.at("capture_sequence") &&
+                audit.at("world_epoch") == frame.at("world_epoch") &&
+                audit.at("streaming_frame_epoch") == frame.at("streaming_frame_epoch") &&
+                audit.at("item_instance").get<uint64_t>() > 0 &&
+                audit.at("item_instance") == frame.at("active_item_instance"),
+            "modern first-person tool audit belongs to the captured equipped instance and frame");
+    const auto &light = audit.at("light_sample");
+    Require(light.at("physical").get<bool>() && light.at("ready").get<bool>() &&
+                light.at("state") == static_cast<int>(SceneLightState::Computed) &&
+                light.at("field_incarnation").get<uint64_t>() > 0 &&
+                light.at("field_revision").get<uint64_t>() > 0,
+            "modern first-person tool uses certified light at the actor eye");
+    const auto &primitives = audit.at("primitives");
+    Require(audit.at("matching_requests") == 1 && primitives.size() == 5,
+            "one modern mining tool issued all five source primitives");
+    for (const auto &draw : primitives)
+      Require(draw.at("uniforms_present").get<bool>() &&
+                  draw.at("program").get<GLuint>() != 0 &&
+                  draw.at("texture").get<GLuint>() != 0 &&
+                  draw.at("indices").get<size_t>() != 0,
+              "modern tool primitive issued with the actual shader and texture");
   }
 
   void ValidateLegacyFpCapture(const nlohmann::json &frame,
@@ -1365,6 +1469,8 @@ private:
   glm::ivec3 Base{};
   Clock::time_point Started, ItemStarted;
   nlohmann::json PendingLegacyFp, PendingLegacyLoose;
+  std::unique_ptr<ItemSurfaceFieldFrame> ModernFpTool;
+  nlohmann::json PendingModernFpTool;
   uint64_t RenderFrameSequence{0};
   bool Ready{false}, Done{false}, FpContacts{false}, FpWorldArms{false};
   bool PinActor{true}, RequireLegacyFp{false}, RequireLegacyLoose{false};
