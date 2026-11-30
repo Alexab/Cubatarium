@@ -25,6 +25,7 @@ class VisualAssetCensus;
 class UItemDefinitionStorage;
 class UBlockDefinitionStorage;
 class UTextureCubeStorage;
+class UTextureCube;
 class UCreatureTextureStorage;
 class UShaderManager;
 class UShaderProgram;
@@ -125,6 +126,22 @@ struct FpArmMaterialAudit
   std::string SkinKey, SkinSourceCandidatePath;
 };
 
+/// Fixed same-draw evidence for an opt-in right-hand block preview.
+struct FpHeldBlockAudit
+{
+  std::string Id, AtlasName;
+  bool Requested{false}, Issued{false}, Overflow{false}, Unsupported{false};
+  bool Left{false}, WorldRequested{false}, WorldProgramReady{false};
+  GLuint ExpectedProgram{0}, UnlitProgram{0}, CatalogAtlas{0};
+  float RequestedIntensity{0.f};
+  glm::mat4 RootMvp{0.f}, BoundMvp{0.f};
+  int MvpLocation{-1};
+  glm::vec3 Socket{0.f};
+  std::array<float, 72> SourcePositions{};
+  uint64_t SourceMeshHash{0};
+  FpArmMaterialIssue Binder;
+};
+
 /// Borrowed by a single opt-in native QA frame.
 struct FpToolOcclusionAudit
 {
@@ -162,6 +179,7 @@ struct FpViewmodelDrawAudit
   std::vector<FpLegacyItemDrawAudit> LegacyItems;
   ItemSurfaceFieldFrame *MainHandField{nullptr};
   FpToolOcclusionAudit *ToolOcclusion{nullptr};
+  FpHeldBlockAudit *HeldBlock{nullptr};
   uint64_t MainHandInstance{0};
   bool BowSupport{false};
   float BowPoseWeight{0};
@@ -296,8 +314,8 @@ private:
                          const glm::vec3 &socket, const glm::vec3 &grip,
                          float scale);
   void DrawBlockCube(const std::string &typeName, const glm::vec3 &socket,
-                     const glm::mat4 &mvpBase);
-  GLuint ResolveBlockAtlas(const std::string &typeName) const;
+                     const glm::mat4 &mvpBase, bool light_world_item);
+  const UTextureCube *ResolveBlockAtlas(const std::string &typeName) const;
   GLuint ResolvePlayerSkin(const std::string &speciesId,
                            const ResolvedCreatureAppearance *appearance) const;
   glm::mat4 BuildRootMatrix(bool mirrorX) const;

@@ -335,147 +335,151 @@ void UFpViewmodelRenderer::Shutdown()
   ArmRequestSeen = false;
 }
 
+namespace
+{
+  constexpr float cubeShift = 1.0f / 6.0f;
+  constexpr float kFpCubeVertices[] = {
+      -0.5f,
+      -0.5f,
+      0.5f,
+      0.0f,
+      1.0f,
+      0.5f,
+      -0.5f,
+      0.5f,
+      cubeShift,
+      1.0f,
+      -0.5f,
+      0.5f,
+      0.5f,
+      0.0f,
+      0.0f,
+      0.5f,
+      0.5f,
+      0.5f,
+      cubeShift,
+      0.0f,
+      0.5f,
+      -0.5f,
+      0.5f,
+      cubeShift,
+      1.0f,
+      0.5f,
+      -0.5f,
+      -0.5f,
+      cubeShift * 2.0f,
+      1.0f,
+      0.5f,
+      0.5f,
+      0.5f,
+      cubeShift,
+      0.0f,
+      0.5f,
+      0.5f,
+      -0.5f,
+      cubeShift * 2.0f,
+      0.0f,
+      0.5f,
+      -0.5f,
+      -0.5f,
+      cubeShift * 2.0f,
+      1.0f,
+      -0.5f,
+      -0.5f,
+      -0.5f,
+      cubeShift * 3.0f,
+      1.0f,
+      0.5f,
+      0.5f,
+      -0.5f,
+      cubeShift * 2.0f,
+      0.0f,
+      -0.5f,
+      0.5f,
+      -0.5f,
+      cubeShift * 3.0f,
+      0.0f,
+      -0.5f,
+      -0.5f,
+      -0.5f,
+      cubeShift * 3.0f,
+      1.0f,
+      -0.5f,
+      -0.5f,
+      0.5f,
+      cubeShift * 4.0f,
+      1.0f,
+      -0.5f,
+      0.5f,
+      -0.5f,
+      cubeShift * 3.0f,
+      0.0f,
+      -0.5f,
+      0.5f,
+      0.5f,
+      cubeShift * 4.0f,
+      0.0f,
+      -0.5f,
+      0.5f,
+      0.5f,
+      cubeShift * 4.0f,
+      0.0f,
+      0.5f,
+      0.5f,
+      0.5f,
+      cubeShift * 5.0f,
+      0.0f,
+      -0.5f,
+      0.5f,
+      -0.5f,
+      cubeShift * 4.0f,
+      1.0f,
+      0.5f,
+      0.5f,
+      -0.5f,
+      cubeShift * 5.0f,
+      1.0f,
+      -0.5f,
+      -0.5f,
+      -0.5f,
+      cubeShift * 5.0f,
+      0.0f,
+      0.5f,
+      -0.5f,
+      -0.5f,
+      1.0f,
+      0.0f,
+      -0.5f,
+      -0.5f,
+      0.5f,
+      cubeShift * 5.0f,
+      1.0f,
+      0.5f,
+      -0.5f,
+      0.5f,
+      1.0f,
+      1.0f,
+  };
+  constexpr unsigned int kFpCubeIndices[] = {
+      0,  1,  2,  2,  1,  3,  4,  5,  6,  6,  5,  7,  8,  9,  10, 10, 9,  11,
+      12, 13, 14, 14, 13, 15, 16, 17, 18, 18, 17, 19, 20, 21, 22, 22, 21, 23,
+  };
+} // namespace
+
 bool UFpViewmodelRenderer::InitCubeMesh()
 {
   if (CubeVao != 0)
   {
     return true;
   }
-  const float cubeShift = 1.0f / 6.0f;
-  const float vertices[] = {
-      -0.5f,
-      -0.5f,
-      0.5f,
-      0.0f,
-      1.0f,
-      0.5f,
-      -0.5f,
-      0.5f,
-      cubeShift,
-      1.0f,
-      -0.5f,
-      0.5f,
-      0.5f,
-      0.0f,
-      0.0f,
-      0.5f,
-      0.5f,
-      0.5f,
-      cubeShift,
-      0.0f,
-      0.5f,
-      -0.5f,
-      0.5f,
-      cubeShift,
-      1.0f,
-      0.5f,
-      -0.5f,
-      -0.5f,
-      cubeShift * 2.0f,
-      1.0f,
-      0.5f,
-      0.5f,
-      0.5f,
-      cubeShift,
-      0.0f,
-      0.5f,
-      0.5f,
-      -0.5f,
-      cubeShift * 2.0f,
-      0.0f,
-      0.5f,
-      -0.5f,
-      -0.5f,
-      cubeShift * 2.0f,
-      1.0f,
-      -0.5f,
-      -0.5f,
-      -0.5f,
-      cubeShift * 3.0f,
-      1.0f,
-      0.5f,
-      0.5f,
-      -0.5f,
-      cubeShift * 2.0f,
-      0.0f,
-      -0.5f,
-      0.5f,
-      -0.5f,
-      cubeShift * 3.0f,
-      0.0f,
-      -0.5f,
-      -0.5f,
-      -0.5f,
-      cubeShift * 3.0f,
-      1.0f,
-      -0.5f,
-      -0.5f,
-      0.5f,
-      cubeShift * 4.0f,
-      1.0f,
-      -0.5f,
-      0.5f,
-      -0.5f,
-      cubeShift * 3.0f,
-      0.0f,
-      -0.5f,
-      0.5f,
-      0.5f,
-      cubeShift * 4.0f,
-      0.0f,
-      -0.5f,
-      0.5f,
-      0.5f,
-      cubeShift * 4.0f,
-      0.0f,
-      0.5f,
-      0.5f,
-      0.5f,
-      cubeShift * 5.0f,
-      0.0f,
-      -0.5f,
-      0.5f,
-      -0.5f,
-      cubeShift * 4.0f,
-      1.0f,
-      0.5f,
-      0.5f,
-      -0.5f,
-      cubeShift * 5.0f,
-      1.0f,
-      -0.5f,
-      -0.5f,
-      -0.5f,
-      cubeShift * 5.0f,
-      0.0f,
-      0.5f,
-      -0.5f,
-      -0.5f,
-      1.0f,
-      0.0f,
-      -0.5f,
-      -0.5f,
-      0.5f,
-      cubeShift * 5.0f,
-      1.0f,
-      0.5f,
-      -0.5f,
-      0.5f,
-      1.0f,
-      1.0f,
-  };
-  const unsigned int indices[] = {
-      0,  1,  2,  2,  1,  3,  4,  5,  6,  6,  5,  7,  8,  9,  10, 10, 9,  11,
-      12, 13, 14, 14, 13, 15, 16, 17, 18, 18, 17, 19, 20, 21, 22, 22, 21, 23,
-  };
   glGenVertexArrays(1, &CubeVao);
   glGenBuffers(1, &CubeVbo);
   glGenBuffers(1, &CubeEbo);
   glBindVertexArray(CubeVao);
   glBindBuffer(GL_ARRAY_BUFFER, CubeVbo);
-  glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+  glBufferData(GL_ARRAY_BUFFER, sizeof(kFpCubeVertices), kFpCubeVertices, GL_STATIC_DRAW);
   glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, CubeEbo);
-  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices,
+  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(kFpCubeIndices), kFpCubeIndices,
                GL_STATIC_DRAW);
   glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), nullptr);
   glEnableVertexAttribArray(0);
@@ -1076,7 +1080,7 @@ void UFpViewmodelRenderer::DrawHeld(const InventoryEntryRef *entry,
   }
   if (entry->kind == InventoryEntryKind::Block)
   {
-    DrawBlockCube(entry->Id, socket, mvpBase);
+    DrawBlockCube(entry->Id, socket, mvpBase, light_world_item);
   }
 }
 
@@ -1401,33 +1405,33 @@ bool UFpViewmodelRenderer::TryDrawGltfHeld(const InventoryEntryRef &entry,
   return drew;
 }
 
-GLuint
+const UTextureCube *
 UFpViewmodelRenderer::ResolveBlockAtlas(const std::string &typeName) const
 {
   if (!Blocks || !Textures || typeName.empty())
   {
-    return 0;
+    return nullptr;
   }
   const BlockDefinition *def = Blocks->GetByName(typeName);
   if (!def)
   {
-    return 0;
+    return nullptr;
   }
   const size_t typeId = Textures->GetTypeIdByName(def->Name);
   const auto &texMap = Textures->GetTextures();
   const auto it = texMap.find(typeId);
   if (it != texMap.end())
   {
-    return it->second.GetTexture();
+    return &it->second;
   }
   for (const auto &kv : texMap)
   {
     if (kv.second.GetName() == def->Name)
     {
-      return kv.second.GetTexture();
+      return &kv.second;
     }
   }
-  return 0;
+  return nullptr;
 }
 
 GLuint UFpViewmodelRenderer::ResolvePlayerSkin(
@@ -1482,34 +1486,13 @@ void ObserveFpArmSkin(FpArmMaterialAudit &audit,
   }
 }
 
-void ObserveFpArmMaterialIssue(FpArmMaterialAudit &audit, size_t issueIndex,
-                               const BoneSkeletonCubeMeshCpu &cube,
-                               const FpToolArmIssue &arm)
-{
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
-  if (audit.IssueCount == audit.Issues.size())
-  {
-    audit.Overflow = true;
-    return;
-  }
-  auto &row = audit.Issues[audit.IssueCount++];
-  row.ArmIssueIndex = issueIndex;
-  if (cube.interleavedPosUv.size() != (row.SourceUv.size() / 2) * 5 ||
-      cube.indices.size() != row.SourceIndices.size())
-  {
-    audit.Unsupported = true;
-    return;
-  }
-  for (size_t vertex = 0; vertex < row.SourceUv.size() / 2; ++vertex)
-  {
-    row.SourceUv[2 * vertex] = cube.interleavedPosUv[5 * vertex + 3];
-    row.SourceUv[2 * vertex + 1] = cube.interleavedPosUv[5 * vertex + 4];
-  }
-  std::copy(cube.indices.begin(), cube.indices.end(), row.SourceIndices.begin());
+void ObserveFpMaterialBinder(FpArmMaterialIssue &row, GLuint program, GLuint texture)
+{
   row.PrimitiveMode = GL_TRIANGLES;
   row.IndexType = GL_UNSIGNED_INT;
-  row.Program = arm.Program;
-  row.Texture = arm.Texture;
+  row.Program = program;
+  row.Texture = texture;
   const auto getName = [](GLenum parameter) {
     GLint value = 0;
     glGetIntegerv(parameter, &value);
@@ -1599,10 +1582,75 @@ void ObserveFpArmMaterialIssue(FpArmMaterialAudit &audit, size_t issueIndex,
   glGetIntegerv(GL_BLEND_DST_ALPHA, &row.BlendDstAlpha);
   glGetIntegerv(GL_BLEND_EQUATION_RGB, &row.BlendEquationRgb);
   glGetIntegerv(GL_BLEND_EQUATION_ALPHA, &row.BlendEquationAlpha);
+}
+#endif
+
+void ObserveFpArmMaterialIssue(FpArmMaterialAudit &audit, size_t issueIndex,
+                               const BoneSkeletonCubeMeshCpu &cube,
+                               const FpToolArmIssue &arm)
+{
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  if (audit.IssueCount == audit.Issues.size())
+  {
+    audit.Overflow = true;
+    return;
+  }
+  auto &row = audit.Issues[audit.IssueCount++];
+  row.ArmIssueIndex = issueIndex;
+  if (cube.interleavedPosUv.size() != (row.SourceUv.size() / 2) * 5 ||
+      cube.indices.size() != row.SourceIndices.size())
+  {
+    audit.Unsupported = true;
+    return;
+  }
+  for (size_t vertex = 0; vertex < row.SourceUv.size() / 2; ++vertex)
+  {
+    row.SourceUv[2 * vertex] = cube.interleavedPosUv[5 * vertex + 3];
+    row.SourceUv[2 * vertex + 1] = cube.interleavedPosUv[5 * vertex + 4];
+  }
+  std::copy(cube.indices.begin(), cube.indices.end(), row.SourceIndices.begin());
+  ObserveFpMaterialBinder(row, arm.Program, arm.Texture);
 #else
   (void)issueIndex;
   (void)cube;
   (void)arm;
+  audit.Unsupported = true;
+#endif
+}
+
+void ObserveFpHeldBlockIssue(FpHeldBlockAudit &audit)
+{
+  audit.Issued = true;
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  static_assert(sizeof(float) == 4 && sizeof(unsigned int) == 4);
+  static_assert(sizeof(kFpCubeVertices) / sizeof(float) == 24 * 5);
+  static_assert(sizeof(kFpCubeIndices) / sizeof(unsigned int) == 36);
+  for (size_t vertex = 0; vertex < 24; ++vertex)
+  {
+    std::copy_n(kFpCubeVertices + vertex * 5, 3, audit.SourcePositions.begin() + vertex * 3);
+    std::copy_n(kFpCubeVertices + vertex * 5 + 3, 2, audit.Binder.SourceUv.begin() + vertex * 2);
+  }
+  std::copy_n(kFpCubeIndices, audit.Binder.SourceIndices.size(), audit.Binder.SourceIndices.begin());
+  audit.SourceMeshHash = 14695981039346656037ull;
+  const auto hashBytes = [&audit](const void *source, size_t bytes) {
+    const auto *data = static_cast<const unsigned char *>(source);
+    for (size_t i = 0; i < bytes; ++i)
+    {
+      audit.SourceMeshHash ^= data[i];
+      audit.SourceMeshHash *= 1099511628211ull;
+    }
+  };
+  hashBytes(kFpCubeVertices, sizeof(kFpCubeVertices));
+  hashBytes(kFpCubeIndices, sizeof(kFpCubeIndices));
+  GLint program = 0, texture = 0;
+  glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+  glGetIntegerv(GL_TEXTURE_BINDING_2D, &texture);
+  ObserveFpMaterialBinder(audit.Binder, static_cast<GLuint>(program), static_cast<GLuint>(texture));
+  if (audit.Binder.Linked)
+    audit.MvpLocation = glGetUniformLocation(audit.Binder.Program, "mvp_matrix");
+  if (audit.MvpLocation >= 0)
+    glGetUniformfv(audit.Binder.Program, audit.MvpLocation, &audit.BoundMvp[0][0]);
+#else
   audit.Unsupported = true;
 #endif
 }
@@ -1825,12 +1873,56 @@ bool UFpViewmodelRenderer::TryDrawAuthoredArm(UShaderProgram &armProgram,
 
 void UFpViewmodelRenderer::DrawBlockCube(const std::string &typeName,
                                          const glm::vec3 &socket,
-                                         const glm::mat4 &mvpBase)
+                                         const glm::mat4 &mvpBase,
+                                         bool light_world_item)
 {
-  const GLuint atlas = ResolveBlockAtlas(typeName);
-  if (atlas == 0 || CubeVao == 0 || !Shader)
+  auto *audit = ActiveAudit && !DrawingLeftArm ? ActiveAudit->HeldBlock : nullptr;
+  if (audit)
   {
+    if (audit->Requested)
+    {
+      audit->Overflow = true;
+      audit = nullptr;
+    }
+    else
+    {
+      audit->Requested = true;
+      audit->Id = typeName;
+      audit->Left = DrawingLeftArm;
+      audit->WorldRequested = light_world_item;
+      audit->RequestedIntensity = DrawingItemLight;
+      audit->UnlitProgram = Shader ? Shader->GetProgramID() : 0;
+      audit->RootMvp = mvpBase;
+      audit->Socket = socket;
+    }
+  }
+  const auto *cube = ResolveBlockAtlas(typeName);
+  const GLuint atlas = cube ? cube->GetTexture() : 0;
+  if (!atlas || !CubeVao || !Shader)
+  {
+    if (audit)
+      audit->Unsupported = true;
     return;
+  }
+  const auto program = light_world_item ? GetWorldItemProgram() : Shader;
+  if (audit)
+  {
+    audit->AtlasName = cube->GetName();
+    audit->CatalogAtlas = atlas;
+    audit->WorldProgramReady = light_world_item && bool(program);
+    audit->ExpectedProgram = program ? program->GetProgramID() : 0;
+  }
+  if (!program)
+  {
+    if (audit)
+      audit->Unsupported = true;
+    return;
+  }
+  if (light_world_item)
+  {
+    program->Use();
+    program->SetInt("texture0", 0);
+    program->SetFloat("uLightIntensity", DrawingItemLight);
   }
   glActiveTexture(GL_TEXTURE0);
   glBindTexture(GL_TEXTURE_2D, atlas);
@@ -1842,9 +1934,14 @@ void UFpViewmodelRenderer::DrawBlockCube(const std::string &typeName,
       glm::rotate(glm::mat4(1.f), glm::radians(28.f), glm::vec3(0.f, 1.f, 0.f));
   const glm::mat4 model = glm::translate(glm::mat4(1.f), socket) * tilt *
                           glm::scale(glm::mat4(1.f), glm::vec3(s, s, s));
-  Shader->SetMat4("mvp_matrix", mvpBase * model);
-  glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, nullptr);
+  program->SetMat4("mvp_matrix", mvpBase * model);
+  glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(sizeof(kFpCubeIndices) / sizeof(unsigned int)),
+                 GL_UNSIGNED_INT, nullptr);
+  if (audit)
+    ObserveFpHeldBlockIssue(*audit);
   glBindVertexArray(0);
+  if (light_world_item)
+    Shader->Use();
 }
 
 // Keep the authored arm length/scale while placing its grip at the payload's
@@ -1955,9 +2052,13 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
   {
     auto *mainHandField = ActiveAudit->MainHandField;
     auto *toolOcclusion = ActiveAudit->ToolOcclusion;
+    auto *heldBlock = ActiveAudit->HeldBlock;
     *ActiveAudit = {};
     ActiveAudit->MainHandField = mainHandField;
     ActiveAudit->ToolOcclusion = toolOcclusion;
+    ActiveAudit->HeldBlock = heldBlock;
+    if (heldBlock)
+      *heldBlock = {};
   }
   glBindFramebuffer(GL_FRAMEBUFFER, params.TargetFramebuffer);
   glViewport(0, 0, params.FramebufferW, params.FramebufferH);
