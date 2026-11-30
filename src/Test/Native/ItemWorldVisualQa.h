@@ -1,6 +1,7 @@
 #pragma once
 #include "App/Application.h"
 #include "App/Platform/InputManager.h"
+#include "App/Platform/IUPlatformPaths.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Core/Memory/NameStorageSource.h"
 #include "Creatures/Core/Creature.h"
@@ -15,6 +16,7 @@
 #include "Items/ItemSurfaceRenderer.h"
 #include "Items/LegacyHeldCarrierDrawAudit.h"
 #include "Items/LegacyLooseItemDrawAudit.h"
+#include "Items/LegacyPhysicalCargoDrawAudit.h"
 #include "Render/Camera/Camera.h"
 #include "Render/GlIncludes.h"
 #include "Render/Mesh/ChunkMeshCache.h"
@@ -66,10 +68,19 @@ public:
     ObserveLegacyLoose = RequireLegacyLoose || Request.value("observe_legacy_loose", false);
     RequireLegacyHeldCarrier = Request.value("require_legacy_held_carrier", false);
     RequireLegacyHeldCarrierOcclusion = Request.value("require_legacy_held_carrier_occlusion", false);
+    RequireLegacyPhysicalCargo = Request.value("require_legacy_physical_cargo", false);
     if (Ids.empty())
       throw std::runtime_error("World item capture has no IDs");
     if (RequireLegacyHeldCarrierOcclusion && !RequireLegacyHeldCarrier)
       throw std::runtime_error("Legacy held carrier occlusion requires the original carrier capture");
+    if (RequireLegacyPhysicalCargo &&
+        (Ids.size() != 1 || Ids.front() != "raw_meat" || PinActor || Subject != "item" ||
+         Interaction != "throw" || RequireLegacyFp || ObserveLegacyLoose || RequireLegacyHeldCarrier ||
+         Request.value("require_modern_fp_tool", false) || Request.value("require_fp_tool_occlusion", false) ||
+         Request.value("hand", "right") != "right" || Request.value("perspective", "first") != "first" ||
+         Request.value("mode", "creative") != "creative" || Request.value("body", "male") != "male" ||
+         Request.at("light") != "interior-lit" || Request.at("width") != 1600 || Request.at("height") != 900))
+      throw std::runtime_error("Legacy physical cargo capture requires the fixed unpinned first-person grabbed stage");
     if (RequireLegacyHeldCarrier &&
         (Ids.size() != 1 || Ids.front() != "raw_meat" || PinActor ||
          Subject != "item" || !Interaction.empty() || RequireLegacyFp ||
@@ -155,8 +166,9 @@ public:
       camera->CycleFpsPerspective();
     camera->ResetAllKeyStatus();
     Report = {{"passed", false},
-              {"scope", RequireLegacyHeldCarrier ? "actual world TP inventory-held carrier rendering"
-                                                 : "actual world FP and physical drop rendering"},
+              {"scope", RequireLegacyPhysicalCargo ? "actual world legacy physical cargo at the grabbed stage"
+                        : RequireLegacyHeldCarrier ? "actual world TP inventory-held carrier rendering"
+                                                   : "actual world FP and physical drop rendering"},
               {"request", Request},
               {"frames", nlohmann::json::array()}};
     if (!PinActor)
@@ -273,6 +285,69 @@ public:
         Seconds(ItemStarted) >= StageDelay())
       audit->Occlusion = std::make_unique<LegacyHeldCarrierOcclusionAudit>();
     return audit;
+  }
+  std::unique_ptr<LegacyPhysicalCargoDrawAudit> CreateLegacyPhysicalCargoAudit() const
+  {
+    if (!RequireLegacyPhysicalCargo || Done || !Ready || Stage != 4 ||
+        Seconds(ItemStarted) < StageDelay())
+      return {};
+    const auto *actor = World.GetControlledCreature();
+    if (!actor || BodyId <= 0 || Original.instanceId == 0)
+      return {};
+    auto audit = std::make_unique<LegacyPhysicalCargoDrawAudit>();
+    audit->BodyId = BodyId;
+    audit->Actor = actor->GetId();
+    audit->ItemInstance = Original.instanceId;
+    audit->AuditSequence = RenderFrameSequence + 1;
+    return audit;
+  }
+  void RecordLegacyPhysicalCargoAudit(const LegacyPhysicalCargoDrawAudit &audit)
+  {
+    using Json = nlohmann::json;
+    const Json identity{{"actor_id", audit.Actor}, {"item_instance", audit.ItemInstance},
+                        {"world_epoch", audit.WorldEpoch}, {"streaming_frame_epoch", audit.FrameEpoch},
+                        {"capture_sequence", audit.AuditSequence}, {"body_id", audit.BodyId}};
+    PendingLegacyPhysicalCargo = identity;
+    auto primitives = Json::array();
+    for (size_t i = 0; i < audit.Primitives.size(); ++i)
+    {
+      const auto &draw = audit.Primitives[i];
+      auto issue = identity;
+      issue.update({{"queue_index", audit.CargoRangeFirst + i}, {"mesh_hash", draw.MeshHash},
+                    {"index_count", draw.IndexCount}, {"issues", draw.Issues},
+                    {"program", draw.Program}, {"texture", draw.Texture}, {"submitted_texture", draw.SubmittedTexture},
+                    {"submitted_mvp", MatrixJson(draw.SubmittedMvp)}, {"bound_mvp", MatrixJson(draw.Mvp)},
+                    {"uniforms_present", draw.UniformsPresent},
+                    {"stamped_sky_block", {audit.StampedLights[i].x, audit.StampedLights[i].y}},
+                    {"stamped_fog", audit.StampedFog[i]},
+                    {"uniform_sky_block", {draw.Light.x, draw.Light.y}}, {"uniform_lit_enabled", draw.LitEnabled},
+                    {"uniform_tint", {draw.Tint.r, draw.Tint.g, draw.Tint.b, draw.Tint.a}},
+                    {"uniform_fog_factor", draw.FogFactor}, {"uniform_fog_enabled", draw.FogEnabled},
+                    {"uniform_fog_color", {draw.FogColor.r, draw.FogColor.g, draw.FogColor.b}},
+                    {"uniform_env_min_ambient", draw.EnvMinAmbient}, {"uniform_env_day_factor", draw.EnvDayFactor},
+                    {"uniform_env_night_factor", draw.EnvNightFactor}, {"uniform_env_sky_light_scale", draw.EnvSkyLightScale}});
+      primitives.push_back(std::move(issue));
+    }
+    const auto &sample = audit.Sample;
+    PendingLegacyPhysicalCargo.update(
+        {{"creature_generation", audit.CreatureGeneration}, {"observer_inline_bytes", sizeof(audit)},
+         {"admissions", audit.Admissions}, {"sample_requests", audit.SampleRequests},
+         {"actor_range", {audit.ActorRangeFirst, audit.ActorRangeEnd}},
+         {"cargo_range", {audit.CargoRangeFirst, audit.CargoRangeEnd}},
+         {"body_position", {audit.BodyPosition.x, audit.BodyPosition.y, audit.BodyPosition.z}},
+         {"rounded_cell_solid", audit.RoundedCellSolid}, {"framebuffer_srgb", audit.FramebufferSrgb},
+         {"sample", {{"cell", {audit.Cell.x, audit.Cell.y, audit.Cell.z}}, {"physical", audit.Physical},
+                     {"ready", sample.IsReady()}, {"state", static_cast<int>(sample.state)},
+                     {"packed", sample.packed ? Json(int(*sample.packed)) : Json{}},
+                     {"field_incarnation", sample.field_incarnation}, {"field_revision", sample.field_revision}}},
+         {"environment", {{"day_night_factor", audit.DayNightFactor}, {"moon_night_factor", audit.MoonNightFactor},
+                          {"weather_sky_attenuation", audit.WeatherSkyAttenuation},
+                          {"precipitation_intensity", audit.PrecipitationIntensity}, {"min_ambient", audit.MinAmbient},
+                          {"distance_fog", audit.DistanceFog}}},
+         {"primitives", std::move(primitives)}});
+    PendingLegacyPhysicalCargo["occlusion"] = RecordLegacyActorOcclusion(
+        identity, audit.Occlusion, audit.ActorRangeFirst, audit.ActorRangeEnd,
+        "legacy-physical-cargo.depth-f32", "legacy-physical-cargo-depth-refusal.json", "legacy-physical-cargo-depth-refusal.v1");
   }
   void RecordLegacyHeldCarrierAudit(const LegacyHeldCarrierDrawAudit &audit)
   {
@@ -522,11 +597,19 @@ public:
     auto legacyFp = std::exchange(PendingLegacyFp, nlohmann::json{});
     auto legacyLoose = std::exchange(PendingLegacyLoose, nlohmann::json{});
     auto legacyHeldCarrier = std::exchange(PendingLegacyHeldCarrier, nlohmann::json{});
+    auto legacyPhysicalCargo = std::exchange(PendingLegacyPhysicalCargo, nlohmann::json{});
     auto modernFpTool = std::exchange(PendingModernFpTool, nlohmann::json{});
     if (Done || (!Ready && !(Interaction == "utility" && Stage > 0)) ||
         UtilityPending || Seconds(Started) < 5. ||
         Seconds(ItemStarted) < StageDelay())
       return Done;
+    if (RequireLegacyPhysicalCargo && Stage < 4)
+    {
+      AdvanceInteraction(world, app);
+      return false;
+    }
+    if (RequireLegacyPhysicalCargo && !legacyPhysicalCargo.contains("occlusion"))
+      return false;
     // Eligibility can change between the start of world Paint and this GUI
     // capture. Wait for the eligible Paint itself in the opt-in mode.
     if (RequireLegacyHeldCarrierOcclusion && !legacyHeldCarrier.contains("occlusion"))
@@ -680,6 +763,49 @@ public:
       frame["legacy_held_carrier"] = std::move(legacyHeldCarrier);
       ValidateLegacyHeldCarrierCapture(frame);
     }
+    if (RequireLegacyPhysicalCargo)
+    {
+      frame["capture_sequence"] = captureSequence;
+      frame["world_epoch"] = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+      frame["streaming_frame_epoch"] = world.GetStreamingFrameEpoch();
+      frame["creature_generation"] = world.GetCreatureGeneration();
+      frame["actor_id"] = actor->GetId();
+      frame["legacy_physical_cargo"] = std::move(legacyPhysicalCargo);
+      Require(bodyPresent && matchingBody->carrierId == actor->GetId() &&
+                  matchingBody->stack.instanceId == Original.instanceId && actor->CarryHandCount == 1 &&
+                  FpWorldArms && !matchingBody->flying && actor->ThrowCharge == 0.f,
+              "ordinary grabbed stage keeps the finite physical body and actual world carry arm route");
+      const auto body = matchingBody->position;
+      auto cell = WorldPosToBlock(body);
+      const auto &blocks = world.GetBlockWorld();
+      const bool solid = world.GetBlockRegistry().BlocksMovement(blocks.GetBlock(cell));
+      if (solid)
+        ++cell.y;
+      const bool physical = world.GetLightingPipeline().GetMode() != LightingMode::Flat;
+      const auto sample = blocks.SampleSceneLight(
+          cell, physical ? SceneLightPolicy::Physical : SceneLightPolicy::Flat);
+      frame["body_id"] = matchingBody->id;
+      frame["item_instance"] = matchingBody->stack.instanceId;
+      frame["carrier_id"] = matchingBody->carrierId;
+      const auto camera = world.GetCurrentUserCamera();
+      const auto *definition = world.GetItemDefinitionStorage()->Get(Ids[Index]);
+      const auto *paths = IUPlatformPaths::TryGet();
+      Require(camera && camera->GetPerspective() == CameraPerspective::FirstPerson && definition && paths,
+              "same ordinary first-person camera and selected item definition are present");
+      const auto size = matchingBody->physical.size;
+      frame["physical_size"] = {size.x, size.y, size.z};
+      frame["ground_scale"] = definition->Visual.GroundScale;
+      frame["model_path"] = (paths->AssetRoot() / definition->ModelPath).generic_string();
+      frame["view_projection"] = MatrixJson(camera->GetProjection() * camera->GetViewMatrix());
+      frame["cargo_field"] = {{"body_position", {body.x, body.y, body.z}},
+                              {"rounded_cell_solid", solid}, {"cell", {cell.x, cell.y, cell.z}},
+                              {"physical", physical}, {"ready", sample.IsReady()},
+                              {"state", static_cast<int>(sample.state)},
+                              {"packed", sample.packed ? nlohmann::json(int(*sample.packed)) : nlohmann::json{}},
+                              {"field_incarnation", sample.field_incarnation},
+                              {"field_revision", sample.field_revision}};
+      ValidateLegacyPhysicalCargoCapture(frame);
+    }
     if (!RequireLegacyHeldCarrier && Request.value("perspective", "first") != "first" && Subject == "item" &&
         active && !active->empty && active->kind == InventoryEntryKind::Item &&
         actor->CarryHandCount == 0)
@@ -699,9 +825,9 @@ public:
       ValidateUtility(world);
     else if (Interaction == "use")
       ValidateUse(world);
-    else if (!Interaction.empty())
+    else if (!Interaction.empty() && !RequireLegacyPhysicalCargo)
       ValidateInteraction(world);
-    if (!Interaction.empty() && AdvanceInteraction(world, app))
+    if (!Interaction.empty() && !RequireLegacyPhysicalCargo && AdvanceInteraction(world, app))
       return false;
     ++Index;
     if (Index == Ids.size())
@@ -813,9 +939,28 @@ private:
 
   nlohmann::json RecordLegacyHeldCarrierOcclusion(const LegacyHeldCarrierDrawAudit &audit)
   {
+    const nlohmann::json identity{{"actor_id", audit.Actor}, {"item_instance", audit.ItemInstance},
+                                 {"world_epoch", audit.WorldEpoch}, {"streaming_frame_epoch", audit.FrameEpoch},
+                                 {"capture_sequence", audit.AuditSequence}};
+    return RecordLegacyActorOcclusion(identity, *audit.Occlusion, audit.ActorRangeFirst, audit.HeldRangeFirst,
+                                      "tp-held-carrier.depth-f32", "tp-held-carrier-depth-refusal.json",
+                                      "tp-held-carrier-depth-refusal.v1", audit.ExpectedInstance == audit.ItemInstance);
+  }
+
+  nlohmann::json RecordLegacyActorOcclusion(const nlohmann::json &identity,
+      const LegacyHeldCarrierOcclusionAudit &bodyAudit, size_t bodyFirst, size_t bodyEnd,
+      const char *depthFile, const char *refusalFile, const char *refusalSchema, bool selected = true)
+  {
 #if defined(__ANDROID__) || defined(CUBATARIUM_GLES)
-    (void)audit;
-    throw std::runtime_error("Legacy held carrier occlusion requires desktop OpenGL");
+    (void)identity;
+    (void)bodyAudit;
+    (void)bodyFirst;
+    (void)bodyEnd;
+    (void)depthFile;
+    (void)refusalFile;
+    (void)refusalSchema;
+    (void)selected;
+    throw std::runtime_error("Legacy actor occlusion requires desktop OpenGL");
 #else
     constexpr int width = 1600, height = 900;
     static_assert(sizeof(float) == 4 && std::numeric_limits<float>::is_iec559);
@@ -824,27 +969,23 @@ private:
       throw std::runtime_error("Legacy held carrier depth capture requires little-endian float storage");
 
     using Json = nlohmann::json;
-    const Json identity{{"actor_id", audit.Actor}, {"item_instance", audit.ItemInstance},
-                        {"world_epoch", audit.WorldEpoch}, {"streaming_frame_epoch", audit.FrameEpoch},
-                        {"capture_sequence", audit.AuditSequence}};
     auto report = identity;
     const auto refuse = [&](const char *reason)
     {
-      report["schema"] = "tp-held-carrier-depth-refusal.v1";
+      report["schema"] = refusalSchema;
       report["reason"] = reason;
-      if (!WriteExclusiveFpDepthJson(Path.parent_path() / "tp-held-carrier-depth-refusal.json", report))
+      if (!WriteExclusiveFpDepthJson(Path.parent_path() / refusalFile, report))
         throw std::runtime_error("Cannot write held carrier occlusion refusal receipt");
       throw std::runtime_error(std::string("Legacy held carrier occlusion refused: ") + reason);
     };
-    const auto &bodyAudit = *audit.Occlusion;
-    report["body_range"] = {audit.ActorRangeFirst, audit.HeldRangeFirst};
+    report["body_range"] = {bodyFirst, bodyEnd};
     report["body"] = Json::array();
     if (bodyAudit.Refusal)
       refuse(bodyAudit.Refusal);
-    if (audit.ExpectedInstance != audit.ItemInstance || audit.HeldRangeFirst <= audit.ActorRangeFirst ||
-        bodyAudit.Body.size() != audit.HeldRangeFirst - audit.ActorRangeFirst ||
-        audit.WorldEpoch != World.GetMeshService().GetCache().GetCaptureStore().WorldEpoch() ||
-        audit.FrameEpoch != World.GetStreamingFrameEpoch() || audit.AuditSequence != RenderFrameSequence + 1)
+    if (!selected || bodyEnd <= bodyFirst || bodyAudit.Body.size() != bodyEnd - bodyFirst ||
+        identity.at("world_epoch") != World.GetMeshService().GetCache().GetCaptureStore().WorldEpoch() ||
+        identity.at("streaming_frame_epoch") != World.GetStreamingFrameEpoch() ||
+        identity.at("capture_sequence") != RenderFrameSequence + 1)
       refuse("no complete rigid carrier prefix issued for this frame and item");
 
     for (const auto &draw : bodyAudit.Body)
@@ -932,8 +1073,7 @@ private:
       refuse("world depth readback, state restoration or client payload could not be qualified");
     }
 
-    constexpr const char *name = "tp-held-carrier.depth-f32";
-    const auto outputPath = Path.parent_path() / name;
+    const auto outputPath = Path.parent_path() / depthFile;
 #if defined(_WIN32)
     auto *file = _wfopen(outputPath.c_str(), L"wbx");
 #else
@@ -945,7 +1085,7 @@ private:
     const auto closed = std::fclose(file);
     if (written != pixels.size() || closed != 0)
       refuse("cannot write the complete world depth payload");
-    depth.update({{"file", name}, {"format", "f32-le-bottom-up"},
+    depth.update({{"file", depthFile}, {"format", "f32-le-bottom-up"},
                   {"bytes", pixels.size() * sizeof(float)}, {"float_bytes", sizeof(float)}});
     report["depth"] = std::move(depth);
     return report;
@@ -1360,6 +1500,36 @@ private:
     }
   }
 
+  void ValidateLegacyPhysicalCargoCapture(const nlohmann::json &frame)
+  {
+    const auto &audit = frame.at("legacy_physical_cargo");
+    const auto &grab = Report.at("physical_grab");
+    for (const char *key : {"capture_sequence", "world_epoch", "streaming_frame_epoch", "creature_generation",
+                            "actor_id", "body_id", "item_instance"})
+      Require(audit.at(key) == frame.at(key), "same-frame ordinary physical cargo identity");
+    Require(grab.at("body_id") == frame.at("body_id") && grab.at("item_instance") == frame.at("item_instance") &&
+                grab.at("before_carrier_id") == 0 && grab.at("after_carrier_id") == frame.at("carrier_id") &&
+                frame.at("carrier_id") == frame.at("actor_id") && audit.at("admissions") == 1 &&
+                audit.at("sample_requests") == 1,
+            "routed V grabbed the admitted single physical cargo with one actual sample request");
+    const auto &sample = audit.at("sample");
+    const auto &captured = frame.at("cargo_field");
+    Require(sample.at("physical").get<bool>() && sample.at("ready").get<bool>() &&
+                sample.at("state") == static_cast<int>(SceneLightState::Computed) &&
+                sample.at("field_incarnation").get<uint64_t>() > 0 && sample.at("field_revision").get<uint64_t>() > 0 &&
+                audit.at("body_position") == captured.at("body_position") &&
+                audit.at("rounded_cell_solid") == captured.at("rounded_cell_solid"),
+            "physical cargo requests its own current certified presentation cell");
+    for (const char *key : {"cell", "physical", "ready", "state", "packed", "field_incarnation", "field_revision"})
+      Require(sample.at(key) == captured.at(key), "the cargo sample remains current at capture");
+    for (const auto &draw : audit.at("primitives"))
+      Require(draw.at("issues") == 1 && draw.at("uniforms_present").get<bool>() &&
+                  draw.at("program").get<unsigned>() > 0 && draw.at("texture").get<unsigned>() > 0 &&
+                  draw.at("texture") == draw.at("submitted_texture") && draw.at("bound_mvp") == draw.at("submitted_mvp") &&
+                  draw.at("stamped_sky_block") == draw.at("uniform_sky_block"),
+              "actual legacy cargo primitive binds its admitted world light and transform");
+  }
+
   static double Seconds(Clock::time_point time)
   {
     return std::chrono::duration<double>(Clock::now() - time).count();
@@ -1677,7 +1847,28 @@ private:
       Pitch = glm::degrees(std::atan2(d.y, glm::length(glm::vec2(d.x, d.z))));
       camera->SetOrientation(Yaw, Pitch);
       actor->SetOrientation(ModelYawFromCameraYaw(Yaw), Pitch);
+      if (RequireLegacyPhysicalCargo)
+      {
+        // This is the existing gameplay V path on the body placed by Stage 2.
+        // The before and after receipts independently identify that object.
+        Report["physical_grab"] = {{"body_id", body->id}, {"item_instance", body->stack.instanceId},
+                                   {"before_carrier_id", body->carrierId}, {"after_carrier_id", 0},
+                                   {"routed_key", "V"}, {"body_position", {center.x, center.y, center.z}}};
+        Require(body->carrierId == 0 && body->stack.instanceId == Original.instanceId,
+                "routed grab starts from the same loose finite item instance");
+      }
       key(GLFW_KEY_V);
+      if (RequireLegacyPhysicalCargo)
+      {
+        const auto after = UWorldItemSystem::Instance().GetItems();
+        const auto grabbed = std::find_if(after.begin(), after.end(),
+                                          [&](const auto &entry) { return entry.id == BodyId; });
+        if (grabbed != after.end())
+          Report["physical_grab"]["after_carrier_id"] = grabbed->carrierId;
+        Require(grabbed != after.end() && grabbed->carrierId == actor->GetId() &&
+                    grabbed->stack.instanceId == Original.instanceId,
+                "normal V grab gives the selected physical body to the controlled actor");
+      }
     }
     else if (Stage == 5)
     {
@@ -2024,7 +2215,7 @@ private:
   InventoryEntryRef Original;
   glm::ivec3 Base{};
   Clock::time_point Started, ItemStarted;
-  nlohmann::json PendingLegacyFp, PendingLegacyLoose, PendingLegacyHeldCarrier;
+  nlohmann::json PendingLegacyFp, PendingLegacyLoose, PendingLegacyHeldCarrier, PendingLegacyPhysicalCargo;
   std::unique_ptr<ItemSurfaceFieldFrame> ModernFpTool;
   std::unique_ptr<NativeFpToolOcclusion> ModernFpOcclusion;
   nlohmann::json PendingModernFpTool;
@@ -2033,6 +2224,7 @@ private:
   bool PinActor{true}, RequireLegacyFp{false}, RequireLegacyLoose{false};
   bool ObserveLegacyLoose{false}, RequireLegacyHeldCarrier{false};
   bool RequireLegacyHeldCarrierOcclusion{false};
+  bool RequireLegacyPhysicalCargo{false};
   float FpRightGap{1e9f}, FpLeftGap{1e9f};
 };
 } // namespace cutum

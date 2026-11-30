@@ -24,6 +24,7 @@
 #include "Items/ItemSurfaceFieldObservation.h"
 #include "Items/LegacyLooseItemDrawAudit.h"
 #include "Items/LegacyHeldCarrierDrawAudit.h"
+#include "Items/LegacyPhysicalCargoDrawAudit.h"
 #include "Pose/CreaturePoseParams.h"
 #include "Pose/IUCreaturePosePresenter.h"
 #include "Render/Camera/Camera.h"
@@ -66,11 +67,11 @@ void UCreatureDrawPass::InspectVisualAssets(VisualAssetCensus &census) const
 
 namespace
 {
-void CaptureCarrierBodyKeys(LegacyHeldCarrierDrawAudit &audit,
-                            const std::vector<CreatureDrawRequest> &requests)
+void CaptureCarrierBodyKeys(LegacyHeldCarrierOcclusionAudit &occlusion,
+                            const std::vector<CreatureDrawRequest> &requests,
+                            size_t first, size_t last)
 {
-  auto &occlusion = *audit.Occlusion;
-  const auto count = audit.HeldRangeFirst - audit.ActorRangeFirst;
+  const auto count = last - first;
   // Bounds apply only to the one fixed diagnostic carrier.
   constexpr size_t maxDraws = 64, maxVertices = 8192, maxIndices = 12288;
   if (count == 0 || count > maxDraws)
@@ -80,7 +81,7 @@ void CaptureCarrierBodyKeys(LegacyHeldCarrierDrawAudit &audit,
   }
   size_t vertices = 0, indices = 0;
   occlusion.Body.reserve(count);
-  for (size_t i = audit.ActorRangeFirst; i < audit.HeldRangeFirst; ++i)
+  for (size_t i = first; i < last; ++i)
   {
     const auto &request = requests[i];
     LegacyHeldCarrierBodyIssue draw;
@@ -530,6 +531,8 @@ void UCreatureDrawPass::DrawTexturedPart(const glm::mat4 &mvp, GLuint texture,
   glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
   if (auto *audit = UHeldLegacyCarrierDrawAuditScope::Current; audit && audit->Occlusion)
     RecordCarrierBodyIssue(*audit->Occlusion, mvp, texture, nullptr, mesh);
+  if (auto *audit = ULegacyPhysicalCargoDrawAuditScope::Current)
+    RecordCarrierBodyIssue(audit->Occlusion, mvp, texture, nullptr, mesh);
   glBindVertexArray(0);
 
   creatureShader->Unuse();
@@ -625,6 +628,11 @@ void UCreatureDrawPass::DrawBoneSkeletonMesh(
     RecordLegacyPrimitive(*audit, mvp, texture, mesh);
     if (audit->Occlusion)
       RecordCarrierBodyIssue(*audit->Occlusion, mvp, texture, &mesh, CreaturePartMesh::Box);
+  }
+  if (auto *audit = ULegacyPhysicalCargoDrawAuditScope::Current)
+  {
+    RecordLegacyPrimitive(*audit, mvp, texture, mesh);
+    RecordCarrierBodyIssue(audit->Occlusion, mvp, texture, &mesh, CreaturePartMesh::Box);
   }
   glBindVertexArray(0);
 
@@ -977,6 +985,19 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
     audit->PrecipitationIntensity = env.PrecipitationIntensity;
     audit->MinAmbient = world.GetLightingSettings().MinAmbient;
   }
+  if (auto *audit = ULegacyPhysicalCargoDrawAuditScope::Current)
+  {
+    const auto &env = world.GetEnvironmentState();
+    audit->WorldEpoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    audit->FrameEpoch = world.GetStreamingFrameEpoch();
+    audit->CreatureGeneration = world.GetCreatureGeneration();
+    audit->DistanceFog = render.DistanceFog;
+    audit->DayNightFactor = env.DayNightFactor;
+    audit->MoonNightFactor = env.MoonNightFactor;
+    audit->WeatherSkyAttenuation = env.WeatherSkyAttenuation;
+    audit->PrecipitationIntensity = env.PrecipitationIntensity;
+    audit->MinAmbient = world.GetLightingSettings().MinAmbient;
+  }
   const bool debugLabels = envLabels || render.CreatureDebugLabels;
   const bool nameLabels = render.CreatureNameLabels;
   const bool labels = debugLabels || nameLabels;
@@ -1020,6 +1041,13 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
             {
               Queue.StampLight(
                   first, SampleCreatureLight(world, creature, dt, localLight));
+              if (auto *audit = ULegacyPhysicalCargoDrawAuditScope::Current;
+                  audit && audit->Actor == creature.GetId())
+              {
+                audit->ActorRangeFirst = first;
+                audit->ActorRangeEnd = Queue.Size();
+                CaptureCarrierBodyKeys(audit->Occlusion, Queue.InspectRequests(), first, Queue.Size());
+              }
               ++Stats.CreaturesDrawn;
               return;
             }
@@ -1128,7 +1156,7 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
           audit->ActorRangeFirst = firstRequest;
           audit->ActorRangeEnd = Queue.Size();
           if (audit->Occlusion)
-            CaptureCarrierBodyKeys(*audit, Queue.InspectRequests());
+            CaptureCarrierBodyKeys(*audit->Occlusion, Queue.InspectRequests(), firstRequest, audit->HeldRangeFirst);
           for (size_t i = 0; i < audit->Primitives.size(); ++i)
           {
             const auto &request = Queue.InspectRequests()[audit->HeldRangeFirst + i];
@@ -1263,6 +1291,8 @@ void UCreatureDrawPass::FlushDrawQueue(UWorld &world, UGeometryEngine &engine,
       ItemFrameProfile.CameraPosition, ItemDrawDistance, ItemLocalLight);
   if (auto *audit = UHeldLegacyCarrierDrawAuditScope::Current; audit && audit->Occlusion)
     CheckCarrierBodyKeys(*audit->Occlusion, Queue.InspectRequests());
+  if (auto *audit = ULegacyPhysicalCargoDrawAuditScope::Current)
+    CheckCarrierBodyKeys(audit->Occlusion, Queue.InspectRequests());
   if (ItemRenderer)
   {
     UItemSurfaceBatchScope batch(*ItemRenderer);
