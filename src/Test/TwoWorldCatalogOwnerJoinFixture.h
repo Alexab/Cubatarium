@@ -178,6 +178,8 @@ struct Graph
   size_t worlds{}, caches{}, builders{}, active_workers{}, task_allocations{}, task_bytes{};
   std::vector<uintptr_t> builder_ids;
   std::vector<uintptr_t> world_ids;
+  std::vector<CatalogRuntimeDomain::PoolRow> selected_mesh_pools;
+  std::vector<CatalogRuntimeDomain::PoolRow> auxiliary_pools;
 };
 
 inline Graph Sample(const std::shared_ptr<UBlockDefinitionStorage> &definitions,
@@ -186,13 +188,27 @@ inline Graph Sample(const std::shared_ptr<UBlockDefinitionStorage> &definitions,
 {
   CatalogApplicationDomain members;
   CatalogRuntimeDomain catalogs;
+  CatalogRuntimeDomain selected;
   size_t task_allocations = 0, task_bytes = 0;
   const auto add = [&](const WorldRow &world, const WorkerRow *worker)
   {
     const auto previous_count = members.member_worlds.size();
+    const auto first_pool = members.pools.size();
     members.World(&world.world);
     if (members.member_worlds.size() == previous_count)
       return;
+    const auto previous_selected = selected.pools.size();
+    world.builder.InspectJobPools(selected);
+    Require(selected.pools.size() == previous_selected + 1,
+            "each real world supplies one distinct selected mesh builder pool");
+    const auto &direct = selected.pools.back();
+    const auto member = std::find_if(members.pools.begin() + first_pool, members.pools.end(),
+                                     [&](const auto &pool) { return pool.identity == direct.identity; });
+    Require(member != members.pools.end() && direct.kind == "mesh" && member->kind == direct.kind &&
+                direct.worker_cap == member->worker_cap && direct.state.workers == member->state.workers &&
+                !direct.state.pending && !member->state.pending &&
+                direct.state.active == member->state.active && direct.state.active == (worker ? 1u : 0u),
+            "selected builder pool joins the actual world visitor and its own idle or held worker");
     Require(world.world.GetBlockRegistry().GetDefinitionsCatalogSnapshot() == definitions->GetCatalogSnapshot(),
             "the actual world registry joins the same current definitions storage");
     // Use a separate block-catalog footprint, while the production visitor
@@ -209,6 +225,9 @@ inline Graph Sample(const std::shared_ptr<UBlockDefinitionStorage> &definitions,
       catalogs.BlockCatalog(catalog);
     }
     const auto storage = world.builder.InspectTaskStorage();
+    Require(storage.live_allocations == (worker ? 1u : 0u) &&
+                (worker ? storage.live_bytes >= sizeof(ChunkMeshSnapshot) : storage.live_bytes == 0),
+            "selected builder task allocation agrees with its own worker gate");
     task_allocations += storage.live_allocations;
     task_bytes += storage.live_bytes;
   };
@@ -218,17 +237,46 @@ inline Graph Sample(const std::shared_ptr<UBlockDefinitionStorage> &definitions,
   Require(members.Supported(), "actual supplied-world membership is supported");
   std::vector<uintptr_t> builder_ids, world_ids;
   size_t active_workers = 0;
-  for (const auto &pool : members.pools)
+  for (const auto &pool : selected.pools)
   {
-    Require(pool.kind == "mesh" && !pool.state.pending, "only actual active/idle mesh pools are supplied");
     builder_ids.push_back(Address(pool.identity));
     active_workers += pool.state.active;
+  }
+  std::vector<CatalogRuntimeDomain::PoolRow> auxiliary_pools;
+  for (const auto &pool : members.pools)
+  {
+    if (std::find(builder_ids.begin(), builder_ids.end(), Address(pool.identity)) != builder_ids.end())
+      continue;
+    Require(!pool.state.pending && !pool.state.active,
+            "all additional pools visited from the actual worlds remain idle");
+    auxiliary_pools.push_back(pool);
   }
   for (const auto *world : members.member_worlds)
     world_ids.push_back(Address(world));
   using Kind = CatalogRuntimeDomain::Kind;
   return {Census(catalogs), members.objects[size_t(Kind::World)], members.objects[size_t(Kind::MeshCache)],
-          members.pools.size(), active_workers, task_allocations, task_bytes, std::move(builder_ids), std::move(world_ids)};
+          selected.pools.size(), active_workers, task_allocations, task_bytes, std::move(builder_ids),
+          std::move(world_ids), std::move(selected.pools), std::move(auxiliary_pools)};
+}
+
+inline bool SameAuxiliaryPoolTopology(const Graph &left, const Graph &right)
+{
+  return std::equal(left.auxiliary_pools.begin(), left.auxiliary_pools.end(),
+                    right.auxiliary_pools.begin(), right.auxiliary_pools.end(),
+                    [](const auto &a, const auto &b) {
+    return a.identity == b.identity && a.kind == b.kind && a.worker_cap == b.worker_cap &&
+           a.state.workers == b.state.workers;
+  });
+}
+
+inline Json DescribePools(const std::vector<CatalogRuntimeDomain::PoolRow> &pools)
+{
+  auto rows = Json::array();
+  for (const auto &pool : pools)
+    rows.push_back({{"identity", Address(pool.identity)}, {"kind", pool.kind},
+                    {"worker_cap", pool.worker_cap}, {"workers", pool.state.workers},
+                    {"active", pool.state.active}, {"pending", pool.state.pending}});
+  return rows;
 }
 
 inline Json Describe(const Graph &graph)
@@ -236,12 +284,15 @@ inline Json Describe(const Graph &graph)
   return {{"catalogs", ReportCensus(graph.catalogs)}, {"worlds", graph.worlds}, {"caches", graph.caches},
           {"builders", graph.builders}, {"builder_pool_ids", graph.builder_ids}, {"world_ids", graph.world_ids},
           {"active_workers", graph.active_workers}, {"task_allocations", graph.task_allocations},
-          {"task_bytes", graph.task_bytes}};
+          {"task_bytes", graph.task_bytes}, {"actual_pool_count", graph.builders + graph.auxiliary_pools.size()},
+          {"selected_mesh_pools", DescribePools(graph.selected_mesh_pools)},
+          {"auxiliary_pools", DescribePools(graph.auxiliary_pools)}};
 }
 
-inline Json DescribeWorker(const WorldRow &world, const WorkerRow &worker)
+inline Json DescribeWorker(const WorldRow &world, const WorkerRow &worker, uintptr_t pool_id)
 {
   return {{"world", Address(&world.world)}, {"cache", Address(&world.cache)}, {"builder", Address(&world.builder)},
+          {"builder_pool", pool_id},
           {"worker_thread", worker.thread}, {"job", worker.job}, {"submit_epoch", worker.epoch},
           {"world_epoch", worker.world_epoch}, {"capture_generation", worker.capture_generation},
           {"snapshot", worker.snapshot}, {"world_geometry", worker.geometry}, {"result", worker.result},
@@ -361,18 +412,26 @@ inline void Run(const std::filesystem::path &report)
               joint.catalogs.catalog_handles == 2 && joint.catalogs.storage.shared_owners == 3 &&
               SameFootprint(joint.catalogs, omit_b.catalogs) && SameFootprint(omit_b.catalogs, duplicate_a.catalogs) &&
               !CoversBoth(omit_b) && !CoversBoth(duplicate_a) && omit_b.task_allocations == 1 &&
+              omit_b.worlds == 1 && omit_b.caches == 1 && omit_b.builders == 1 &&
+              omit_b.builder_ids == std::vector<uintptr_t>{joint.builder_ids[0]} &&
+              omit_b.world_ids == std::vector<uintptr_t>{joint.world_ids[0]} &&
               omit_b.active_workers == 1 && joint.task_bytes >= 2 * sizeof(ChunkMeshSnapshot) &&
-              duplicate_a.builder_ids == omit_b.builder_ids && duplicate_a.world_ids == omit_b.world_ids,
+              duplicate_a.builder_ids == omit_b.builder_ids && duplicate_a.world_ids == omit_b.world_ids &&
+              SameAuxiliaryPoolTopology(omit_b, duplicate_a),
           "omission or duplicate world cannot satisfy membership even with unchanged shared catalog bytes");
 
-  const auto worker_a_json = DescribeWorker(a, worker_a);
-  const auto worker_b_json = DescribeWorker(b, worker_b);
+  Require(before.builder_ids == joint.builder_ids && before.world_ids == joint.world_ids &&
+              SameAuxiliaryPoolTopology(before, joint),
+          "ordinary publication changes held work without changing supplied pools");
+  const auto worker_a_json = DescribeWorker(a, worker_a, joint.builder_ids[0]);
+  const auto worker_b_json = DescribeWorker(b, worker_b, joint.builder_ids[1]);
   CancelAndRetire(a, held.rows[0]);
   const auto after_a = UPipelineAdmission::Get().ReadReservations();
   const auto one = Sample(definitions, a, nullptr, &b, &worker_b);
   Require(MatchesAdmission(after_a, baseline, 1) && b.cache.GetAsyncBuilderInFlightCount() == 1 &&
               !previous.expired() && !current.expired() && SameFootprint(one.catalogs, joint.catalogs) &&
               one.builder_ids == joint.builder_ids && one.world_ids == joint.world_ids &&
+              SameAuxiliaryPoolTopology(one, joint) &&
               one.active_workers == 1 && one.task_allocations == 1 && one.task_bytes < joint.task_bytes,
           "retirement of world one's worker does not retire world two's work or shared old A");
 
@@ -383,7 +442,8 @@ inline void Run(const std::filesystem::path &report)
               Address(definitions->GetCatalogSnapshot().get()) == current_catalog &&
               none.catalogs.Catalogs() == 1 && none.catalogs.Wrappers() == 1 &&
               !none.catalogs.catalog_handles && !none.active_workers && !none.task_allocations && !none.task_bytes &&
-              none.builder_ids == joint.builder_ids && none.world_ids == joint.world_ids,
+              none.builder_ids == joint.builder_ids && none.world_ids == joint.world_ids &&
+              SameAuxiliaryPoolTopology(none, joint),
           "last selected worker retires A pointee and all task credits, with B current");
 
   WriteExclusive(report, {{"schema", "s4.02.c06.two-world-stock-owner-join.v1"}, {"status", "PASS"},
