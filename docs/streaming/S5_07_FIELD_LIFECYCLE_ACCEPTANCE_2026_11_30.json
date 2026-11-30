@@ -1,0 +1,1201 @@
+{
+  "accepted_driver_scope": "One fixed native Windows desktop Release OpenGL normal-material fixture under Full lighting, real CPU geometry and actual pooled GPU draws; same UWorld reload. Page eviction is the existing actual desktop driver.",
+  "canonical_desktop_release": {
+    "status": "PASS",
+    "source_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+    "source_sha256": "dd5f9dcbac5c71c38d11b94935217a4350fe393ed24254a7a88d4406e0991ae8",
+    "exe_sha256": "f43292c378ec06b0720b865a5b8db7ae666dbeec459857cac5a5d023808f4cbe",
+    "provenance": {
+      "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/release-provenance-r2.json",
+      "size_bytes": 323461,
+      "sha256": "bbf6458a65871f7935ebe1ef1ebf111f9fbe42ce854a8878b5c94ea9e17e0556"
+    },
+    "executable": {
+      "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/verified-Cubatarium-r2.exe",
+      "size_bytes": 20827648,
+      "sha256": "f43292c378ec06b0720b865a5b8db7ae666dbeec459857cac5a5d023808f4cbe"
+    },
+    "command": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "Cubatarium",
+      "--parallel",
+      "8"
+    ],
+    "build_log": {
+      "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/desktop-release-build-r2.log",
+      "size_bytes": 15977,
+      "sha256": "68695be6c09c0eb4f082b90415e5c454077cb321026db2586aff9bca4c4c0762"
+    }
+  },
+  "case_evidence": [
+    {
+      "case": "source_removal",
+      "contract_step": 32,
+      "floor_depth": 0.75,
+      "initial_computed_packed": [
+        80,
+        64
+      ],
+      "initial_normal_rgba": [
+        [
+          31,
+          31,
+          31,
+          255
+        ],
+        [
+          25,
+          25,
+          25,
+          255
+        ]
+      ],
+      "removed_normal_rgba": [
+        [
+          1,
+          1,
+          1,
+          255
+        ],
+        [
+          1,
+          1,
+          1,
+          255
+        ]
+      ],
+      "removed_packed": [
+        0,
+        0
+      ],
+      "report_selectors": [
+        "field_lifecycle.baseline",
+        "field_lifecycle.source_removal"
+      ],
+      "source_edit_cell": [
+        5,
+        4,
+        4
+      ],
+      "source_removed_all_8000_root_block_nibbles_zero": true,
+      "status": "PASS"
+    },
+    {
+      "all_skylight_nibbles_unchanged": true,
+      "case": "halo_only",
+      "changed_cell": [
+        17,
+        4,
+        4
+      ],
+      "changed_packed_byte": [
+        0,
+        16
+      ],
+      "contract_step": 32,
+      "floor_depth": 0.75,
+      "framebuffer_rgba": [
+        [
+          1,
+          1,
+          1,
+          255
+        ],
+        [
+          1,
+          1,
+          1,
+          255
+        ]
+      ],
+      "initial_setup": "Ordinary zero-emission placement at [22,4,4], with geometry and fields published before measurement.",
+      "interior_unchanged": 4096,
+      "measured_scalar_transition": [
+        0,
+        6
+      ],
+      "observed_geometry_work": {
+        "cpu_mesh_builds": 0,
+        "geometry_copy_bytes": 0,
+        "geometry_copy_calls": 0,
+        "gpu_geometry_dispatches": 0,
+        "index_write_bytes": 0,
+        "index_write_calls": 0,
+        "mesh_accepted": 0,
+        "mesh_submit_attempts": 0,
+        "mesh_worker_starts": 0,
+        "pool_allocation_attempts": 0,
+        "vertex_write_bytes": 0,
+        "vertex_write_calls": 0
+      },
+      "other_padded_bytes_unchanged": 3903,
+      "report_selectors": [
+        "field_lifecycle.halo_baseline",
+        "field_lifecycle.halo",
+        "field_lifecycle.halo_transition"
+      ],
+      "root_geometry_range_and_payload_unchanged": true,
+      "status": "PASS"
+    },
+    {
+      "case": "material_emission_and_geometry_reuse",
+      "contract_step": 32,
+      "current_replay_wrapper": {
+        "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/verify-cutover-current-r4.py",
+        "sha256": "ce9b5a52807935def5998ff25d71d981b64c82d25df58c96d4ea7c45ccc4e8c5",
+        "size_bytes": 5989
+      },
+      "emission_observed_geometry_work": {
+        "cpu_mesh_builds": 0,
+        "geometry_copy_bytes": 0,
+        "geometry_copy_calls": 0,
+        "gpu_geometry_dispatches": 0,
+        "index_write_bytes": 0,
+        "index_write_calls": 0,
+        "mesh_accepted": 0,
+        "mesh_submit_attempts": 0,
+        "mesh_worker_starts": 0,
+        "pool_allocation_attempts": 0,
+        "vertex_write_bytes": 0,
+        "vertex_write_calls": 0
+      },
+      "geometry_edit_observed_geometry_work": {
+        "cpu_mesh_builds": 1,
+        "geometry_copy_bytes": 0,
+        "geometry_copy_calls": 0,
+        "gpu_geometry_dispatches": 0,
+        "index_write_bytes": 336,
+        "index_write_calls": 2,
+        "mesh_accepted": 0,
+        "mesh_submit_attempts": 0,
+        "mesh_worker_starts": 0,
+        "pool_allocation_attempts": 2,
+        "vertex_write_bytes": 2240,
+        "vertex_write_calls": 2
+      },
+      "historical_current_accepted_r3": {
+        "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-light-only-cutover/execution-r1/cutover-verify-report-r3.json",
+        "sha256": "b995edca30e34b7b2b6357e39eae2aed88b8f080a159105ccfce6c53c894a92d",
+        "size_bytes": 4060
+      },
+      "independent_replay": {
+        "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/cutover-current-reference-r4.json",
+        "sha256": "d0179a455e9cedfb545a804bdf8ed87122a9c6825dd628f9082c98f9c2119cc0",
+        "size_bytes": 6267
+      },
+      "old_binding_rejected_current_full_field": true,
+      "original_acceptance": {
+        "path": "C:/Projects/Cubatarium/docs/streaming/S5_06_LIGHT_ONLY_CATALOG_CUTOVER_ACCEPTANCE_2026_11_30.json",
+        "sha256": "c9242ca515370604c09562af6664dd4fc9e34371fb4a7d84c970fd4633f19870",
+        "size_bytes": 26815
+      },
+      "original_eight_copy_controls": {
+        "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-light-only-cutover/execution-r1/cutover-verify-controls-r3/controls-summary.json",
+        "sha256": "93740b3384d7e9a420a1f1fa11956cdafca70fdca0081485d125ae67b461787e",
+        "size_bytes": 5119
+      },
+      "original_preregistration": {
+        "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-light-only-cutover/execution-r1/preregistration.json",
+        "sha256": "7833e101bd00021216b7b3e47dab17d8268c29165cdabc1ca41ae9a356206310",
+        "size_bytes": 2677
+      },
+      "raw": {
+        "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/cutover-current-r4.json",
+        "sha256": "dded6944296d603f3137e089325840c1bb6768ec1b1a84d288bd1fd55bd82262",
+        "size_bytes": 53801
+      },
+      "run": {
+        "archived_executable": {
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/verified-legacy-field-r2.exe",
+          "sha256": "535af1c211caf3bfc9ab01218e03dc10223435444c4711225ddabd2bac9b09a8",
+          "size_bytes": 13269504
+        },
+        "argv": [
+          "build/desktop-msvc/Release/legacy_fp_item_field_driver_test.exe",
+          "--light-only-catalog-cutover",
+          "C:/Projects/Cubatarium",
+          "build/desktop-msvc/s5-field-lifecycle/execution-r1/cutover-current-r4.json"
+        ],
+        "exit_code": 0,
+        "logs": [
+          {
+            "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/cutover-current-r4-stdout.log",
+            "sha256": "1c5f05749c4320ccee402e2213672efbdb9236e8840bfe4c2ce9ff2785adaef1",
+            "size_bytes": 113
+          },
+          {
+            "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/cutover-current-r4-stderr.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "size_bytes": 0
+          }
+        ],
+        "outcome": {
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/cutover-current-r4-outcome.json",
+          "sha256": "461df12f95368dc9116d0ffb74b29b4b83d9612e2f4e44513f16139eac348e04",
+          "size_bytes": 1262
+        },
+        "source": "ca29f6eff53a9b086f20e2123642a3a2dba274d0"
+      },
+      "same_resident_allocations": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "scalar_14_to_6_observed": {
+        "baseline": [
+          {
+            "depth": 0.75,
+            "expected_depth": 0.75,
+            "expected_rgba": [
+              78,
+              78,
+              78,
+              255
+            ],
+            "pixel": [
+              16,
+              16
+            ],
+            "rgba": [
+              78,
+              78,
+              78,
+              255
+            ]
+          },
+          {
+            "depth": 0.75,
+            "expected_depth": 0.75,
+            "expected_rgba": [
+              72,
+              72,
+              72,
+              255
+            ],
+            "pixel": [
+              16,
+              48
+            ],
+            "rgba": [
+              72,
+              72,
+              72,
+              255
+            ]
+          }
+        ],
+        "emission_only": [
+          {
+            "depth": 0.75,
+            "expected_depth": 0.75,
+            "expected_rgba": [
+              31,
+              31,
+              31,
+              255
+            ],
+            "pixel": [
+              16,
+              16
+            ],
+            "rgba": [
+              31,
+              31,
+              31,
+              255
+            ]
+          },
+          {
+            "depth": 0.75,
+            "expected_depth": 0.75,
+            "expected_rgba": [
+              25,
+              25,
+              25,
+              255
+            ],
+            "pixel": [
+              16,
+              48
+            ],
+            "rgba": [
+              25,
+              25,
+              25,
+              255
+            ]
+          }
+        ],
+        "geometry_edit": [
+          {
+            "depth": 0.75,
+            "expected_depth": 0.75,
+            "expected_rgba": [
+              31,
+              31,
+              31,
+              255
+            ],
+            "pixel": [
+              16,
+              16
+            ],
+            "rgba": [
+              31,
+              31,
+              31,
+              255
+            ]
+          },
+          {
+            "depth": 1.0,
+            "expected_depth": 1.0,
+            "expected_rgba": [
+              17,
+              31,
+              47,
+              255
+            ],
+            "pixel": [
+              16,
+              48
+            ],
+            "rgba": [
+              17,
+              31,
+              47,
+              255
+            ]
+          }
+        ]
+      },
+      "status": "PASS",
+      "unchanged_historical_model": {
+        "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-light-only-cutover/execution-r1/cutover-verify-r3.py",
+        "sha256": "bd22a9a8952d1bc7ac8c7657d004954488999a35eece4cef98a19b36e5e9a76b",
+        "size_bytes": 22447
+      }
+    },
+    {
+      "case": "page_reuse_with_old_pair",
+      "contract_step": 33,
+      "generation_before_after": [
+        0,
+        1
+      ],
+      "logical_page_and_table_image_bytes": 8032,
+      "old_stale_new_field_cells_each": 8000,
+      "prior_field_atlas_acceptance": {
+        "path": "C:/Projects/Cubatarium/docs/streaming/S5_02_ATLAS_BINDING_COMPLETION_2026_11_29.json",
+        "sha256": "71029b9fcb2022058e286e87cf23db920822fc6342d221e16288e3ff5ccae02c",
+        "size_bytes": 7440
+      },
+      "raw_stdout": "section_light_binding_eviction_driver_test: PASS slot=0 old_generation=0 new_generation=1 old_cells=8000 stale_cells=8000 new_cells=8000 logical_image_bytes=8032",
+      "run": {
+        "archived_executable": {
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/verified-decor-r2.exe",
+          "sha256": "4895226eab8d6cab47256425f2c9e9a7f665294f6573036673b4923fbcd04922",
+          "size_bytes": 9835520
+        },
+        "argv": [
+          "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+          "--light-binding-eviction-driver"
+        ],
+        "exit_code": 0,
+        "logs": [
+          {
+            "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/page-reuse-current-r2-stdout.log",
+            "sha256": "9f60ada6151a1fbeb28246848f6ec8cea092a21b887a1377a8d5e3de1eb1eeaa",
+            "size_bytes": 894
+          },
+          {
+            "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/page-reuse-current-r2-stderr.log",
+            "sha256": "df89d753d52fbae94e72e898902c6adf779ed04f256069ebcd80d7889e6ffb83",
+            "size_bytes": 1230
+          }
+        ],
+        "outcome": {
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/page-reuse-current-r2-outcome.json",
+          "sha256": "c1e169af617bee3ca1e035be5092fc754c929d6ca21d4bb61a26cd1d137b7ffd",
+          "size_bytes": 1158
+        },
+        "source": "ca29f6eff53a9b086f20e2123642a3a2dba274d0"
+      },
+      "same_slot": 0,
+      "source_exercised": "TestEvictedLightBindingReuse (existing single-page actual GL driver).",
+      "status": "PASS"
+    },
+    {
+      "case": "same_world_disk_reload_with_old_pair",
+      "contract_step": 33,
+      "current_pixels_after_restoring_current_handle": [
+        {
+          "depth": 0.75,
+          "expected_depth": 0.75,
+          "expected_rgba": [
+            1,
+            1,
+            1,
+            255
+          ],
+          "pixel": [
+            16,
+            16
+          ],
+          "rgba": [
+            1,
+            1,
+            1,
+            255
+          ]
+        },
+        {
+          "depth": 0.75,
+          "expected_depth": 0.75,
+          "expected_rgba": [
+            1,
+            1,
+            1,
+            255
+          ],
+          "pixel": [
+            16,
+            48
+          ],
+          "rgba": [
+            1,
+            1,
+            1,
+            255
+          ]
+        }
+      ],
+      "disk_file_pins": {
+        "-1,0,-1": {
+          "disk_checksum": 571791881887959893,
+          "light_sha256": "18b24b1d3bd3e59868d04d7dcc1e22035f7dee2760e191ba819451b4d4d8b5c7",
+          "terrain_sha256": "5c41df1b2b1d75bd79c6086cfaa281a076f7224bf3eabdbd25d8c8a22e2042df"
+        },
+        "-1,0,0": {
+          "disk_checksum": 13433805048845298853,
+          "light_sha256": "af3566004dca1dca2e93f4cb6a40ee44a0c382e7186f47e274db8aa8505efce8",
+          "terrain_sha256": "b374ba5641c9d5483c1d6bbd46506316a6721b97fa89a6e6a339a9518ed3c222"
+        },
+        "-1,0,1": {
+          "disk_checksum": 6873559977332606916,
+          "light_sha256": "a678dd5a1fe397eebe838370ee8720588c372db150747338f5ff17c759f47f6c",
+          "terrain_sha256": "fa609c96e4a5c81d87a6133c95e386696f488a639c9bd339b894e748d4288286"
+        },
+        "0,0,-1": {
+          "disk_checksum": 10072553066324910173,
+          "light_sha256": "2e3fe81c8931d10befcad6124566e5e2db0eb0495966df3075134fe346dec0fa",
+          "terrain_sha256": "4f14421700d849c63fd706ea4923f8d8486e3c4eab12da65b667094268802183"
+        },
+        "0,0,0": {
+          "disk_checksum": 5359491334982252500,
+          "light_sha256": "5c1dd09842dde6a7d6fc654cd6b11286f24621e031ead8e29b08de5423d0b689",
+          "terrain_sha256": "4ebdf1826dd78f71f5a1f7285431d0d0bdf7a8015f23be7d9ac00fa26db6b4ad"
+        },
+        "0,0,1": {
+          "disk_checksum": 11989664692767774028,
+          "light_sha256": "1cde148539743ab90ab76072d34db87dcd08d830b1bc3444d586a48cc2bfe2dd",
+          "terrain_sha256": "81a90c82ce29921dacecec0880caf6ee296b077ea17e8f064f1e033adbdc2a32"
+        },
+        "1,0,-1": {
+          "disk_checksum": 10046427687440508992,
+          "light_sha256": "5dd980a526ec0724162e7a5493497c01ddf3af6d8d52ad73b0337f92c0c0103e",
+          "terrain_sha256": "cabd51bde30822daa990fba1cd7bdb807133b9ca49fde4af04487433cf7a7519"
+        },
+        "1,0,0": {
+          "disk_checksum": 17276660660986526064,
+          "light_sha256": "d7704c4a254422746e6d363abe82610348915b715b4a16819ca37bdbf9a3a3d4",
+          "terrain_sha256": "44383d2ff9e7f58cde3b55dc6548718138b41dfd18cb0a688c4072bf60ce14d8"
+        },
+        "1,0,1": {
+          "disk_checksum": 1043598095541873027,
+          "light_sha256": "902035d364fe3bbd5a4bacb15c164b4d0f754b2765581d646f197f749f7b4fd2",
+          "terrain_sha256": "9dada04ed1f66e40a92da844473f9b57d2956945fdc46bdd3aa01db5458f95ac"
+        }
+      },
+      "old_field_remained_live_for_own_pair": true,
+      "old_new_table_incarnations": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "old_pair_matches_current": false,
+      "old_retired_current_epochs": [
+        2,
+        3,
+        4
+      ],
+      "pre_post_disk_8000_packed_sha256": "8dd30ea1b40cad503f21faeec9e613fe53ab9fdf638123feef7901e184f72cfc",
+      "pre_reload_raw_result": {
+        "accepted_sections": 0,
+        "new_incarnation": 10,
+        "previous_incarnation": 1,
+        "stale_coord": [
+          -1,
+          0,
+          -1
+        ],
+        "validation": 5
+      },
+      "report_selectors": [
+        "field_lifecycle.reload.retired",
+        "field_lifecycle.reload.retained_pair",
+        "field_lifecycle.reload.late_result",
+        "field_lifecycle.reload.held_pair_own_table",
+        "field_lifecycle.reload.held_handle_on_current_table",
+        "field_lifecycle.reload.restored_current_draw"
+      ],
+      "saved_loaded_validated_columns": 9,
+      "stale_handle_with_current_table": [
+        {
+          "depth": 1.0,
+          "expected_depth": 1.0,
+          "expected_rgba": [
+            17,
+            31,
+            47,
+            255
+          ],
+          "pixel": [
+            16,
+            16
+          ],
+          "rgba": [
+            17,
+            31,
+            47,
+            255
+          ]
+        },
+        {
+          "depth": 1.0,
+          "expected_depth": 1.0,
+          "expected_rgba": [
+            17,
+            31,
+            47,
+            255
+          ],
+          "pixel": [
+            16,
+            48
+          ],
+          "rgba": [
+            17,
+            31,
+            47,
+            255
+          ]
+        }
+      ],
+      "status": "PASS"
+    }
+  ],
+  "contract": {
+    "authority": {
+      "path": "C:/Projects/Cubatarium/docs/streaming/ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
+      "sha256": "f937fb6eca271689c63374240a917d0d072da4163d1773656f0c4292dac8dbb7",
+      "size_bytes": 52951
+    },
+    "execution_steps": [
+      32,
+      33
+    ],
+    "lines": [
+      188,
+      189
+    ]
+  },
+  "current_source_freeze": {
+    "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/runner-source-freeze-r5.json",
+    "sha256": "fd1becfb5f8c2346f15111087ca37a92b84a60478aa4ad68f99e5ffc5c0ee31e",
+    "size_bytes": 245
+  },
+  "first_fixture_source_revision": "b405a822232f0f55bdb663c9e19bae2de97475aa",
+  "fresh_lifecycle_run": {
+    "complete_actual_cpu_gpu_fields": {
+      "actual_bytes_per_cpu_or_gpu_field": 8000,
+      "paired_bytes_equal": true,
+      "phase_count": 5,
+      "phase_sha256": {
+        "baseline": "2ff51d4cf7d4a6530b872b736b82f6c9684ac0c4a9e3cf04ed08ca3c4750feeb",
+        "halo": "8dd30ea1b40cad503f21faeec9e613fe53ab9fdf638123feef7901e184f72cfc",
+        "halo_baseline": "564338c9070af5942ea32e776bf65670191f695e1cd2e1b7cf73520f7c3e877b",
+        "reloaded": "8dd30ea1b40cad503f21faeec9e613fe53ab9fdf638123feef7901e184f72cfc",
+        "source_removal": "564338c9070af5942ea32e776bf65670191f695e1cd2e1b7cf73520f7c3e877b"
+      }
+    },
+    "copy_control_runner": {
+      "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/actual-copy-controls-r2.py",
+      "sha256": "f4d07b78b6341c23baeb83b70c795464d2e9a81765eb0e6dab8fc942a20aa881",
+      "size_bytes": 9457
+    },
+    "independent_model": {
+      "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/verify-field-lifecycle.py",
+      "sha256": "ea2c2898d6e95c6e770dfee6d4c44022cb34f899bc0a605e280aae86cf0cc4d0",
+      "size_bytes": 16848
+    },
+    "independent_reference": {
+      "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/field-reference-r2.json",
+      "sha256": "4bfdc8e45641c4dac08c581ff12c7922750467f5237ea7c49f9af5b161f61f8c",
+      "size_bytes": 3727
+    },
+    "negative_copies_expected_failures": 11,
+    "offline_copy_controls": {
+      "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/actual-copy-controls-r2/controls-summary.json",
+      "sha256": "99072cdaa4d0d14b4b10bc8612a00f09395c7f8a281f1d4bcd56be3508b09e32",
+      "size_bytes": 8784
+    },
+    "originals_unchanged": true,
+    "pristine_reference_byte_exact": true,
+    "raw_driver": {
+      "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/driver-r2.json",
+      "sha256": "a99bb49d4966fc5cd020656ee5244223caeed5d67e5b42e0565e6d594ea43f9f",
+      "size_bytes": 1068310
+    },
+    "runner": {
+      "archived_executable": {
+        "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/verified-legacy-field-r2.exe",
+        "sha256": "535af1c211caf3bfc9ab01218e03dc10223435444c4711225ddabd2bac9b09a8",
+        "size_bytes": 13269504
+      },
+      "argv": [
+        "build/desktop-msvc/Release/legacy_fp_item_field_driver_test.exe",
+        "--field-lifecycle-regression",
+        "C:/Projects/Cubatarium",
+        "build/desktop-msvc/s5-field-lifecycle/execution-r1/driver-r2.json"
+      ],
+      "exit_code": 0,
+      "logs": [
+        {
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/field-lifecycle-second-r2-stdout.log",
+          "sha256": "50fb5a0569d16e91a0851464640f38fbf7ffc93d94f7219deaedfc432793d65b",
+          "size_bytes": 104
+        },
+        {
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/field-lifecycle-second-r2-stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size_bytes": 0
+        }
+      ],
+      "outcome": {
+        "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/field-lifecycle-second-r2-outcome.json",
+        "sha256": "dcc628b39f5634460ec7d888e60e35bab19ab98da69968b5858e53dcbcdaa32d",
+        "size_bytes": 1273
+      },
+      "source": "ca29f6eff53a9b086f20e2123642a3a2dba274d0"
+    }
+  },
+  "full_field_export_observer_revision": "f47babed522cdf96e531ebce9c19180b8c10f953",
+  "original_case_count": 5,
+  "package": "S5.07",
+  "patches": {
+    "applied_fixed_halo_staging": {
+      "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/field-lifecycle-r2.patch",
+      "sha256": "d7c7abff0b0021c8761fbad1eb997595cbe0b65ce1a925e04dd4f7fd8eee5cd4",
+      "size_bytes": 39259
+    },
+    "applied_observer_full_cpu_and_gpu_arrays": {
+      "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/field-lifecycle-r3.patch",
+      "sha256": "f50dd3b130fe28ca3a099a3d3a4c6cffe0037208fe7801b119053b00cd3573a7",
+      "size_bytes": 1441
+    },
+    "preserved_proposal_before_halo_fix": {
+      "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/field-lifecycle-r1.patch",
+      "sha256": "e94b2a9a62aa5ceac6dfaf83ba55fff7c6944735038cdf272e9f0821f4391183",
+      "size_bytes": 36012
+    }
+  },
+  "preserved_first_lifecycle_run": {
+    "actual_driver": {
+      "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/driver-r1.json",
+      "sha256": "31881b1fb5df94201959d97a1b0ea20b8566afaca3a5e8757ed11b8a560c2219",
+      "size_bytes": 67482
+    },
+    "outcome": {
+      "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/field-lifecycle-first-r1-outcome.json",
+      "sha256": "3fda2240b7942034b17c0098f34e26c194e0005c172639b65c367bc1287b1969",
+      "size_bytes": 1266
+    },
+    "scope": "Original run passed native assertions. Summary replay passed typed and disk checks. Full observed CPU/GPU arrays were absent and strict replay failed on the missing field. Historical data remains untouched.",
+    "scoped_replay": {
+      "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/field-reference-summary-r1.json",
+      "sha256": "d1baa20c6293c38277c85a9562105e34f093d7d41e01d6e453d5811135523ba5",
+      "size_bytes": 3105
+    },
+    "strict_missing_raw": {
+      "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/field-reference-missing-raw-r1.json",
+      "sha256": "44b1938a7bbd519b128ec9d845bb0b5633445309e17d149f567c45cce120720d",
+      "size_bytes": 255
+    }
+  },
+  "preserved_prior_checks": {
+    "actual_page_reuse_first": {
+      "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/page-reuse-first-r1-outcome.json",
+      "sha256": "3d740bed9f00ad7c79df7305a2f70a641203cb5686b2bc3271045889b19fa3a7",
+      "size_bytes": 1148
+    },
+    "first_preregistration": {
+      "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/preregistration-r1.json",
+      "sha256": "9e8fd26f25743bc83c13da24dd1a680cf0907aec142543e19bed6d99906156d4",
+      "size_bytes": 324998
+    },
+    "prior_sha_preservation": {
+      "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/prior-preservation-r2.json",
+      "sha256": "1c974f998050bef169303b9d3e68fae71ccf3455d5be8642226039461c143419",
+      "size_bytes": 549
+    }
+  },
+  "related_current_regressions": {
+    "geometry_field": {
+      "archived_executable": {
+        "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/verified-decor-r2.exe",
+        "sha256": "4895226eab8d6cab47256425f2c9e9a7f665294f6573036673b4923fbcd04922",
+        "size_bytes": 9835520
+      },
+      "argv": [
+        "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+        "--gpu-geometry-light-lifecycle-driver"
+      ],
+      "exit_code": 0,
+      "logs": [
+        {
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/geometry-field-current-r2-stdout.log",
+          "sha256": "ee55b8dff6d71a716c5487948f71a4d4ac95a0a2ebf7ea1dca239929e896bfc9",
+          "size_bytes": 1052
+        },
+        {
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/geometry-field-current-r2-stderr.log",
+          "sha256": "dca30fd70fd9b38c287fa7243759f0adfed395909cafcf0c78544a9dc6aefa90",
+          "size_bytes": 8709
+        }
+      ],
+      "outcome": {
+        "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/geometry-field-current-r2-outcome.json",
+        "sha256": "19cc26af1fa8b52cd4d5fe44aa9bae0f5d4c11fa3e1f088e865d9f40b3186319",
+        "size_bytes": 1177
+      },
+      "source": "ca29f6eff53a9b086f20e2123642a3a2dba274d0"
+    },
+    "mesh_boundary_repair": {
+      "archived_executable": {
+        "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/verified-decor-r2.exe",
+        "sha256": "4895226eab8d6cab47256425f2c9e9a7f665294f6573036673b4923fbcd04922",
+        "size_bytes": 9835520
+      },
+      "argv": [
+        "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+        "--mesh-boundary-and-repair"
+      ],
+      "exit_code": 0,
+      "logs": [
+        {
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/boundary-repair-current-r2-stdout.log",
+          "sha256": "c8ff1fd37086ac90a61ff09464520501f69d5a7d603ef89c1ed709cb93cb6858",
+          "size_bytes": 224
+        },
+        {
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/boundary-repair-current-r2-stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size_bytes": 0
+        }
+      ],
+      "outcome": {
+        "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/boundary-repair-current-r2-outcome.json",
+        "sha256": "4a6bcee0bdb28a5099505cf1a1410ca66dd40706f1e2ffdb348130fa64eed284",
+        "size_bytes": 1165
+      },
+      "source": "ca29f6eff53a9b086f20e2123642a3a2dba274d0"
+    },
+    "mesh_publication_notice": {
+      "archived_executable": {
+        "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/verified-decor-r2.exe",
+        "sha256": "4895226eab8d6cab47256425f2c9e9a7f665294f6573036673b4923fbcd04922",
+        "size_bytes": 9835520
+      },
+      "argv": [
+        "build/desktop-msvc/Release/decor_mesh_integration_test.exe",
+        "--mesh-publication-notice"
+      ],
+      "exit_code": 0,
+      "logs": [
+        {
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/publication-current-r2-stdout.log",
+          "sha256": "6f1dc3a136fefe41f34a80d64a764de3a5cac1024ed56dafea781378010e3b7c",
+          "size_bytes": 186
+        },
+        {
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/publication-current-r2-stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size_bytes": 0
+        }
+      ],
+      "outcome": {
+        "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/publication-current-r2-outcome.json",
+        "sha256": "79cce7c7860959035b0104ccb5664d68f0c1dd1da1d0ffdb61ab8107c14e5f49",
+        "size_bytes": 1152
+      },
+      "source": "ca29f6eff53a9b086f20e2123642a3a2dba274d0"
+    },
+    "ordinary_decor_cpu": {
+      "archived_executable": {
+        "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/verified-decor-r2.exe",
+        "sha256": "4895226eab8d6cab47256425f2c9e9a7f665294f6573036673b4923fbcd04922",
+        "size_bytes": 9835520
+      },
+      "argv": [
+        "build/desktop-msvc/Release/decor_mesh_integration_test.exe"
+      ],
+      "exit_code": 0,
+      "logs": [
+        {
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/decor-cpu-current-r2-stdout.log",
+          "sha256": "c0ed9cc0966682bbb5d98befeebc18f8a8d7e225fed4cde1e7e834456a2e44b0",
+          "size_bytes": 9975
+        },
+        {
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/decor-cpu-current-r2-stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size_bytes": 0
+        }
+      ],
+      "outcome": {
+        "path": "C:/Projects/Cubatarium/build/desktop-msvc/s5-field-lifecycle/execution-r1/decor-cpu-current-r2-outcome.json",
+        "sha256": "181eea86a7999dd7620e290f157917ce80e2c380ab3b4d319570b1663ed79ae0",
+        "size_bytes": 1111
+      },
+      "source": "ca29f6eff53a9b086f20e2123642a3a2dba274d0"
+    }
+  },
+  "remaining_beyond_scope": [
+    "S4.02 memory/whole-process, budgets, and untouched source obligations",
+    "S6.05 full backend/world correctness matrix and live negative controls",
+    "S6.06 matched full runtime performance, startup, memory and queue matrix",
+    "Original full S0–S6 goal"
+  ],
+  "remaining_in_32_33_after_canonical_join": [],
+  "schema": "s5.07.field-lifecycle-acceptance.v1",
+  "source_paths": [
+    {
+      "git_sha256": "0763837b4f3cbbcb25088aa2993d745cd62dede9cc0bc8854de8947e56c1a49c",
+      "path": "C:/Projects/Cubatarium/src/Test/FieldLifecycleRegressionFixture.h",
+      "revision": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "sha256": "374bd8fda3cf7d7713a1f9e2a9639464daf56b43eea9708b0ef5eba93fdd593e",
+      "size_bytes": 34650
+    },
+    {
+      "git_sha256": "cd0378263b5f9fff897dcac71ffde3077be1dba2ea194aa04f3477292102575a",
+      "path": "C:/Projects/Cubatarium/src/Test/LegacyFpItemFieldDriverTest.cpp",
+      "revision": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "sha256": "7328c0c14e5a89d859012875f70fdfcd918e7df0f3d0806b9be1c274c831df81",
+      "size_bytes": 30252
+    },
+    {
+      "git_sha256": "7d17829fff19f194dffc404842cc1f731177dbde1ded1f7ae38e1cfbd488d32f",
+      "path": "C:/Projects/Cubatarium/src/Test/LightOnlyCatalogCutoverFixture.h",
+      "revision": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "sha256": "7d17829fff19f194dffc404842cc1f731177dbde1ded1f7ae38e1cfbd488d32f",
+      "size_bytes": 45788
+    },
+    {
+      "git_sha256": "db429226c8c7c142fbaaaaf093db7a9d24bc0e7a573715b01844bea72d6ae4bf",
+      "path": "C:/Projects/Cubatarium/src/Test/DecorMeshIntegrationTest.cpp",
+      "revision": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "sha256": "ebc538f2bbc5eeb6c959fad00a9738d8eb531d6b78f4d98ce3a9c30b463ad8e5",
+      "size_bytes": 792505
+    },
+    {
+      "git_sha256": "ca6ccdb79dca340e370978a0a147db4e21af8628763cf893c5913f346724be7f",
+      "path": "C:/Projects/Cubatarium/src/World/Core/World.cpp",
+      "revision": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "sha256": "cdf32206704dfc0f6e8c47a7494f9d2140771f0803e9951f6734d4b9e6f245ea",
+      "size_bytes": 668792
+    },
+    {
+      "git_sha256": "bd34e84b84ea4cb901cde54f03470d89486fef6f0c2f5746506459f2697b4bb3",
+      "path": "C:/Projects/Cubatarium/src/World/Core/BlockWorld.cpp",
+      "revision": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "sha256": "4be0c1e201d5babf22df381ed42f3b6d9d2c137cc1a73c0497e95a8717291f68",
+      "size_bytes": 35268
+    },
+    {
+      "git_sha256": "e28fd95013347626a07f036840622edc18cefcfe78914bef4d0fef8db100bf69",
+      "path": "C:/Projects/Cubatarium/src/World/IO/ChunkStorageService.cpp",
+      "revision": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "sha256": "5417d7c309f2368248f4d0bdba6338a4b419e35fbce98b63969d27ad1a6b0314",
+      "size_bytes": 47297
+    },
+    {
+      "git_sha256": "40d11d0ace71be06fe2ef2f99812e862d301b8436c3740c6e5982a98ad84d510",
+      "path": "C:/Projects/Cubatarium/src/World/IO/BinaryChunkSerializer.cpp",
+      "revision": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "sha256": "8a8fe98ca42859d5c290b2567a10ee6efdcf2535092d9cb8e6af7fa519a4d43e",
+      "size_bytes": 11822
+    },
+    {
+      "git_sha256": "33e38c289cd86b82c2381e15f46fbe391fe2b85a3b7f06835bbf2aba47c442e6",
+      "path": "C:/Projects/Cubatarium/src/World/Lighting/PersistedSectionLight.h",
+      "revision": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "sha256": "33e38c289cd86b82c2381e15f46fbe391fe2b85a3b7f06835bbf2aba47c442e6",
+      "size_bytes": 19992
+    },
+    {
+      "git_sha256": "9fefce713255e6eacd294880530a8709eb456684c8399e5da3a5ede26729e8d3",
+      "path": "C:/Projects/Cubatarium/src/World/Lighting/RelightInputValidation.h",
+      "revision": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "sha256": "e84967eaa4dc0dcb8f5fec714970ed4b0c3db8a401f8f0dd6359b2f923fc9b62",
+      "size_bytes": 2408
+    },
+    {
+      "git_sha256": "f8e14ae58b6f831334fc0f7e0346a75ac1da4282821bd65433a8284239dbe664",
+      "path": "C:/Projects/Cubatarium/src/Render/Lighting/SectionLightBindingTable.cpp",
+      "revision": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "sha256": "863eefbe45e69703dc54f0ff495f2d527be05191eb976c3d9f46c3bcbda105bf",
+      "size_bytes": 15336
+    },
+    {
+      "git_sha256": "e05f25ac07b2aa14aeaab263b6c7fac82094c46e357a8b5262f4016c1efe9945",
+      "path": "C:/Projects/Cubatarium/src/Render/Lighting/BoundSectionLightProbe.h",
+      "revision": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "sha256": "bd81608728553aa807497a35814454eafd810fe7e41b2dea294bf9e1f609e1ff",
+      "size_bytes": 12748
+    },
+    {
+      "git_sha256": "80e63cd1e2252189fd3960f731500c845c11a358b420579a54f8390a220460b2",
+      "path": "C:/Projects/Cubatarium/shaders/vshader_greedy.glsl",
+      "revision": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "sha256": "b6ee4e665ca6bff85a19ae7b2c4c402b38b034d16e12428c9b9d4e428064bea4",
+      "size_bytes": 1039
+    },
+    {
+      "git_sha256": "979141b04fa91078d636f8c0e4a6197252cd363d3c662a1abe4a941b9882cb51",
+      "path": "C:/Projects/Cubatarium/shaders/fshader_greedy.glsl",
+      "revision": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "sha256": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+      "size_bytes": 32975
+    }
+  ],
+  "source_revision": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+  "status": "COMPLETE_ORIGINAL_PACKAGE_CRITERIA",
+  "working_package_status_modified": true,
+  "package_status": "COMPLETE",
+  "root_accepted": true,
+  "source_checkpoint": [
+    {
+      "path": "src/App/Platform/CatalogRuntimeDomainProbe.h",
+      "sha256": "9a30820f839690d575ffa333f553d99ae96620001cbe1d891226f6a27ca6bfc7",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "d2686e8c2510118199e2b6aaee9b37cf21d76db73126477bcb17250192f19fbe",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Render/Mesh/ChunkMeshCache.cpp",
+      "sha256": "1c6986c9de589119b5a4455a86493d42d27537d846b89530f94838cc5b734756",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "83f8962d43235efc1f33078c45e33e33326808062e88a61fb951da23f5b88f61",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Render/Mesh/ChunkMeshCache.h",
+      "sha256": "15cbaa4f3597e0d536578dbeb99409895f707faf7aa00422c02dcad617f2df01",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "999e42bbc4f2ad533326806f2fa0c24fe6210c4387813e12c5b7676a74d697b0",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Render/Mesh/MeshReconcileSnapshot.h",
+      "sha256": "7c97821b638b93ae4e8a37561b4b52ceeeec167166a5be98c34c0a9370701e4d",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "f57d6118d2c43b7ef38558d3ff25a42c3ade314648444c4b4ae396f022654402",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/ChunkRenderDemandTest.cpp",
+      "sha256": "e859fe8d4f13a51b06f7b0f2f110e125cf62b55426bb5ded1dc8f4a384860bf4",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "cd8079951ea3e2230894fe04fdeb739ab2ca6abd599c36457ddd92f41bec57e3",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/FieldLifecycleRegressionFixture.h",
+      "sha256": "374bd8fda3cf7d7713a1f9e2a9639464daf56b43eea9708b0ef5eba93fdd593e",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "0763837b4f3cbbcb25088aa2993d745cd62dede9cc0bc8854de8947e56c1a49c",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/LegacyFpItemFieldDriverTest.cpp",
+      "sha256": "7328c0c14e5a89d859012875f70fdfcd918e7df0f3d0806b9be1c274c831df81",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "cd0378263b5f9fff897dcac71ffde3077be1dba2ea194aa04f3477292102575a",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/MeshReconcileSnapshotTest.cpp",
+      "sha256": "5790f5de4069f7a94600269f013a8c238bf27df8e528ee5656661f2892043e53",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "93731158c1e809f14d4d41d65314a2c81f5db9bf0505d8bf0536489f54187087",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/TwoWorldCatalogOwnerJoinFixture.h",
+      "sha256": "be2b05b1707ae1ee77dd165d99d6d619c0898750e20ba966468eb23b5215948e",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "a2c5371f48b17ef785427e05b5fa89e0d9b0be60f3b3b964fd4e5f8667fc4907",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/WorldOwnedStorageTest.cpp",
+      "sha256": "29bcd2880969ed8635c613a869d4d6a2e3ee11244e028047783c636b2fbf3481",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "c2e176a28c1a59dde592ffb28137efe5ae336d66a29843c1d702e9e840a99f3b",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/World/Streaming/ChunkRenderDemand.cpp",
+      "sha256": "b78b7309de1784e0992a3924844f2ab3ef0d677025b6d03395c1732df066916b",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "a2a27211ceee2a6a021eeeed6b660b3f5214dd9ca7fc91ad8ae5c4796801d81c",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/World/Streaming/ChunkRenderDemand.h",
+      "sha256": "2aa0226219fbc684aeb9a04debba237c049326b642e59da87be43de775853cf7",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "5af68221db5db570beaa18fd11e12124ceb30651defb8c32a1f1952cd2991421",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "tools/flight_sim_run.py",
+      "sha256": "650e311a633e3fc14bd7da305c6671b2c0429aebbf5172bb6c67d2bc979a4c80",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "f8fbd2c200efcd9372c3468d25e7022dfcb155cadb0df0a896220280146d09f7",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "tools/test_engine_smoke_run.py",
+      "sha256": "f8b14ae248850b0d1ee8972709b87e4b9c188869f7ed0a2c5cd0824f04efdb11",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "72952d01e39fb45a5db6d4f0d12912cf3eec7b050e0e30354659183e5ae5a7f1",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "tools/engine_full_transparent_field_reference.py",
+      "sha256": "ad82cc512b9824ee39e5cf742451980ca5f8dc0ba72b7fe5de89f79fcf2d6e56",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "ad82cc512b9824ee39e5cf742451980ca5f8dc0ba72b7fe5de89f79fcf2d6e56",
+      "raw_join": [
+        "GitBlob",
+        "LF"
+      ]
+    },
+    {
+      "path": "src/Render/Engine/GeometryEngine.cpp",
+      "sha256": "b2b0ec6f0bc5837603f1f440a3a0139b8aed5b5c28cd636b4959bb2002918a31",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "ed090effbf1ecf22306955bb6489a0907734b8957dfd30baa93c2d80bde6da19",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Render/Lighting/BoundSectionLightProbe.h",
+      "sha256": "bd81608728553aa807497a35814454eafd810fe7e41b2dea294bf9e1f609e1ff",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "e05f25ac07b2aa14aeaab263b6c7fac82094c46e357a8b5262f4016c1efe9945",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "shaders/vshader_greedy.glsl",
+      "sha256": "b6ee4e665ca6bff85a19ae7b2c4c402b38b034d16e12428c9b9d4e428064bea4",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "80e63cd1e2252189fd3960f731500c845c11a358b420579a54f8390a220460b2",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "shaders/fshader_greedy.glsl",
+      "sha256": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "979141b04fa91078d636f8c0e4a6197252cd363d3c662a1abe4a941b9882cb51",
+      "raw_join": [
+        "CRLF"
+      ]
+    }
+  ],
+  "completed_work_packages": 35,
+  "total_work_packages": 42,
+  "final_stage_reconciliation": "OPEN",
+  "full_S0_S6_complete": false
+}

@@ -2241,3 +2241,12 @@ S5.06 is COMPLETE: see `S5_06_LIGHT_ONLY_CATALOG_CUTOVER_ACCEPTANCE_2026_11_30.j
 S4.02 remains OPEN. `S4_02_CURRENT_CATALOG_ABI136_CLONE_ACCEPTANCE_2026_11_30.json` accepts only current ABI136 RQ02 arithmetic, typed old/new same-lineage owners and measured clone lifetime: peak2912, conservative predeclared overlap upper33826,12 actual allocation refusals, weak-only152-byte coallocations until final weak release. Current World parent19248 is measured; prior19216/+32 is source ABI deduction only. Other owners/provider/whole C05/C06/E12 are still required.
 
 Release and CPU/desktop/GLES/lifecycle checks passed.33/42 packages complete. Next parallel package is original S5.07; all original S6 native/backend/performance/memory/ecology/final reconciliation gates remain OPEN.
+
+
+## 2026-11-30: S5.07 field lifecycle and independent parallel evidence
+
+S5.07 is COMPLETE by `S5_07_FIELD_LIFECYCLE_ACCEPTANCE_2026_11_30.json`: source removal, halo-only update, typed emission, actual page reuse and same-world reload. Five actual8000-cell CPU/GPU fields and nine real terrain/light archives match independent references;11 copied negatives reject and restore exactly. Current Release cutover/page/geometry lifecycle, CPU, boundary-repair and publication checks pass. Original S6.01 oracle infrastructure is COMPLETE by `S6_01_INDEPENDENT_ORACLE_INFRASTRUCTURE_ACCEPTANCE_2026_11_30.json`, using source-compatible actual opaque prefix/ray/depth/material/light/pose/frame/publication joins and the real stale-probe copy control.35/42 packages complete; final stage acceptance remains OPEN.
+
+`S4_02_C06_TWO_WORLD_CATALOG_OWNER_JOIN_ACCEPTANCE_2026_11_30.json` accepts only two supplied live worlds with real cache mesh jobs and old/current catalog owners, logical cancellation versus retained resources, then actual work/snapshot credits2to1to0.12 fresh copy controls pass; broad S4.02/C05/C06/E12 and W81 remain OPEN.
+
+`S6_04_BOUNDED_MAINTENANCE_PROGRESS_2026_11_30.json` accepts only bounded demand visits128/reclaim16 and resident reconciliation16 with genuine original controls and fairness under arrivals/rehash/erase. Source node additions include sentinel backing, with no process-cap claim. The finite original D03 dirty owner/admission/erase/full-unified-copy path is next; D04-D07 remain explicit. A cursor-only change that retains hidden vector scans is not accepted. All original S6 native/backend/wet/transparency/optical/performance/memory/ecology requirements are preserved.

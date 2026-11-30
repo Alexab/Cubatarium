@@ -1,10 +1,10 @@
 {
   "schema": "engine-remediation-finish-checklist.v1",
   "scope": "Полный S0..S6; дополнение существующего плана, без перезапуска аудита и без изменения полученных verdict",
-  "checkpoint": "3a276a3aa36c3aec9fe39bd6421dc4070edcfe1c",
+  "checkpoint": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
   "current_package": "S4.02",
   "execution_contract": "ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
-  "completed_packages": "S0.01..S0.05, S1.01..S1.05, S2.01..S2.06, S3.01..S3.06, S4.01, S4.03..S4.06, S5.01..S5.06;33/42 packages complete; stage-wide final reconciliation still required",
+  "completed_packages": "S0.01..S0.05, S1.01..S1.05, S2.01..S2.06, S3.01..S3.06, S4.01, S4.03..S4.06, S5.01..S5.07, S6.01;35/42 packages complete; stage-wide final reconciliation still required",
   "execution_rules": [
     "Соблюдать порядок зависимых подшагов. Независимые подшаги выполнять параллельно в отдельных worktree с зафиксированной исходной ревизией, отдельными тестовыми данными и артефактами. После интеграции выполнить затронутые Release-проверки.",
     "Перед кодом записать в карточку пакета: недостающее требование, конкретный production путь, гипотезу, неизменные входы, критерий PASS/FAIL, ожидаемые файлы результата и timeout.",
@@ -1672,8 +1672,8 @@
       "done": "Полный исходный объём доказан; обязательных FAIL/UNTESTED нет. Иначе цель остаётся незавершённой с точным списком зависимостей."
     }
   ],
-  "progress_checkpoint": "S5.06 COMPLETE after source-predicted actual normal framebuffer change with zero mesh/geometry work and a real positive geometry control. Current C06 ABI136, typed clone overlap/retirement, ordinary/fresh admission rollback and Full/Flat automatic retry verified.33/42 complete; S4.02 remains current and OPEN, S5.07 and all original S6/final-stage/matrix gates remain OPEN.",
-  "next_action": "S4.02 remains current and OPEN at the original W81 provider/whole-runtime composition, other owner multiplicities and E12 criteria; no new directory/OS-object audit or invented cap. S5.06 is COMPLETE by S5_06_LIGHT_ONLY_CATALOG_CUTOVER_ACCEPTANCE_2026_11_30.json: actual source-predicted normal framebuffer78to31/72to25, all12 actual geometry counters zero, stale binding rejection and real positive geometry edit. Current ABI136 and actual typed two-owner clone overlap/retirement are scoped accepted by S4_02_CURRENT_CATALOG_ABI136_CLONE_ACCEPTANCE_2026_11_30.json; broad C05/C06/E12 remain OPEN.33/42 packages complete. In parallel execute the existing S5.07 source removal, halo-only update, material emission change, page reuse and reload sequence using real current certificates/bindings and existing lifecycle fixtures. Then run the original full S6 final-source native/backend/performance/memory/startup/motion/outer-ring/cave/wet/transparency/requested2k-actual1924x1055/ecology matrix and final stage reconciliation. Preserve all original S0-S6 gates; refresh full matrix once at final source freeze, without restarting the audit.",
+  "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
+  "next_action": "S4.02 remains current and OPEN: complete original W81 provider boundary, C05/C06 owner composition and E12 without a new asset/OS-object audit or invented cap. S5.07 now COMPLETE by S5_07_FIELD_LIFECYCLE_ACCEPTANCE_2026_11_30.json and original S6.01 oracle infrastructure COMPLETE by S6_01_INDEPENDENT_ORACLE_INFRASTRUCTURE_ACCEPTANCE_2026_11_30.json;35/42 packages complete. S6.04 D01/D02 scoped accepted, D03 shared dirty-owner admission/erase/unified-copy design next, D04-D07 remain explicit finite original obligations. Current Release is source-frozen ca29f6eff. Fresh frontier baseline qualification with corrected rollover collector is separate from candidate acceptance; numerical S6.06 targets remain pending user input. Preserve original S6 oracle/wet/transparency/negative/native/backend/performance/memory/requested2k-actual1924x1055/ecology and stage gates; run full matrix at final source freeze without restarting the audit.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -1689,17 +1689,17 @@
   },
   "prior_progress_checkpoint": "S4.01 COMPLETE: actual section proof ownership, derived scheduling/completion, retained GPU versus current CPU/GPU/Flat publication and AIR/Cross retirement. Current Release Full20/20, Flat1/1, policy2/2 PASS. Parent S4 and full S0..S6 remain OPEN.",
   "work_package_progress": {
-    "completed": 33,
+    "completed": 35,
     "total": 42,
     "final_stage_reconciliation": "OPEN",
     "full_S0_S6_complete": false
   },
   "latest_package_acceptance": {
-    "package": "S5.06",
+    "package": "S5.07",
     "record": {
-      "path": "docs/streaming/S5_06_LIGHT_ONLY_CATALOG_CUTOVER_ACCEPTANCE_2026_11_30.json",
-      "size_bytes": 26815,
-      "sha256": "c9242ca515370604c09562af6664dd4fc9e34371fb4a7d84c970fd4633f19870"
+      "path": "docs/streaming/S5_07_FIELD_LIFECYCLE_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 46305,
+      "sha256": "47e47958ee5673c0b6746054e2210fd03af036c8df90f6c3c0b1ab4db045f6f3"
     }
   },
   "current_native_gate": {
@@ -3339,5 +3339,45 @@
     "total_work_packages": 42,
     "final_stage_reconciliation": "OPEN",
     "full_S0_S6_complete": false
+  },
+  "field_lifecycle_two_world_and_bounded_maintenance_progress_2026_11_30": {
+    "status": "S5_07_COMPLETE_TWO_WORLD_C06_AND_TWO_BOUNDED_MAINTENANCE_DOMAINS_SCOPED_PASS",
+    "S5_07_acceptance": {
+      "path": "docs/streaming/S5_07_FIELD_LIFECYCLE_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 46305,
+      "sha256": "47e47958ee5673c0b6746054e2210fd03af036c8df90f6c3c0b1ab4db045f6f3"
+    },
+    "S4_02_two_world_owner_join": {
+      "path": "docs/streaming/S4_02_C06_TWO_WORLD_CATALOG_OWNER_JOIN_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 32255,
+      "sha256": "21a565b99f1f4723d7cd8748d0fd6483b93b366b6f82d47a1ff56594e487a839"
+    },
+    "S6_04_two_scoped_paths": {
+      "path": "docs/streaming/S6_04_BOUNDED_MAINTENANCE_PROGRESS_2026_11_30.json",
+      "size_bytes": 30669,
+      "sha256": "31e63ac8c3395d046f04644b7260d14ca8b53673e2db9b1300e81952abff9903"
+    },
+    "current_release_source_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+    "current_release_source_sha256": "dd5f9dcbac5c71c38d11b94935217a4350fe393ed24254a7a88d4406e0991ae8",
+    "current_release_exe_sha256": "f43292c378ec06b0720b865a5b8db7ae666dbeec459857cac5a5d023808f4cbe",
+    "full_raw_field_observations": 5,
+    "field_cells_each_CPU_and_GPU": 8000,
+    "field_copy_negative_controls": 11,
+    "current_two_world_copy_negative_controls": 12,
+    "prior_immutable_artifacts_verified": 651,
+    "historical_git_source_pins_verified": 74,
+    "full_S4_02": "OPEN",
+    "full_S5_07": "COMPLETE",
+    "full_S6_04": "OPEN",
+    "completed_work_packages": 35,
+    "total_work_packages": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false,
+    "S6_01_oracle_infrastructure_acceptance": {
+      "path": "docs/streaming/S6_01_INDEPENDENT_ORACLE_INFRASTRUCTURE_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 16022,
+      "sha256": "f2462143663efc66c9b0e23712fdc82c7d73ccd0638811690d2fa9b38fa565e7"
+    },
+    "full_S6_01": "COMPLETE"
   }
 }

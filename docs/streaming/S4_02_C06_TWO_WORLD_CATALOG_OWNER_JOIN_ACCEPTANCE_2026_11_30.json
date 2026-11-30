@@ -1,0 +1,739 @@
+{
+  "schema": "s4.02.c06.two-world-active-catalog-join-acceptance.v1",
+  "status": "PASS_SCOPED_RELEASE_CPU_WHOLE_S4_02_OPEN",
+  "root_accepted": true,
+  "acceptance_scope": "Two supplied live UWorld roots, each with its actual cache-owned stock CPU builder job on the shared old definitions publication, followed by ordinary new definitions publication and ordered independent cancellation and idle retirement.",
+  "authority": [
+    {
+      "path": "docs/streaming/S4_02_C06_RQ02_RUNNING_MESH_CATALOG_JOIN_ACCEPTANCE_2026_11_30.json",
+      "line": 566,
+      "clause": "Actual simultaneous cross-world topology in the supplied runtime domain."
+    },
+    {
+      "path": "docs/streaming/S4_02_CURRENT_CATALOG_ABI136_CLONE_ACCEPTANCE_2026_11_30.json",
+      "clause": "Current 136-byte catalog ABI and separate existing clone evidence."
+    }
+  ],
+  "executed": {
+    "source_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+    "config": "Release",
+    "target": "world_owned_storage_test",
+    "subcommand": "--two-world-catalog-owner-join",
+    "raw_execution_ordinal": 4,
+    "fixture_patch_revision": 4,
+    "current_driver": {
+      "bytes": 17875,
+      "path": "build/desktop-msvc/s4-two-world-owner-join/execution-r1/driver-r4.json",
+      "sha256": "ce8d4c05dc043f5c5137c94403a11e6cad618215653f94a43226c0231ea01637"
+    },
+    "executable": {
+      "bytes": 11569664,
+      "path": "build/desktop-msvc/s4-two-world-owner-join/execution-r1/verified-world-r4.exe",
+      "sha256": "fdd0b82ba5e22c7ea618bcd93e501b24b7652db91dbe5d3771d875e72e19782c"
+    },
+    "build_log": {
+      "bytes": 37165,
+      "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/focused-build-r3.log",
+      "sha256": "ee15e92a794b6936e29c299faa096c4229216a39a13fa5ea3b2e815719d2d65f"
+    },
+    "outcome_and_logs": [
+      {
+        "bytes": 1223,
+        "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/two-world-fourth-r4-outcome.json",
+        "sha256": "512aeaf672653e5d444279677e9a94562564023eb16ac8501be7d3db8389cf7f"
+      },
+      {
+        "bytes": 69,
+        "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/two-world-fourth-r4-stdout.log",
+        "sha256": "ff0a776e95e10ddd056bad2fa0d87578b241a3b49788e33a4b5bb44d552a8700"
+      },
+      {
+        "bytes": 0,
+        "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/two-world-fourth-r4-stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "preregistration": {
+      "bytes": 901,
+      "path": "build/desktop-msvc/s4-two-world-owner-join/execution-r1/preregistration-r1.json",
+      "sha256": "834b96f4e832d97a0459b897ae95c6ac36504ca5cac763bca1e57027bc127b88"
+    },
+    "independent_verifier": {
+      "bytes": 7978,
+      "path": "build/desktop-msvc/s4-two-world-owner-join/execution-r1/verification-c06-two-world-fresh-r2.py",
+      "sha256": "008c961b7512f69818621a827f3b9e0165fe6c25cc135e63bb460e6d2f8cfc38"
+    },
+    "independent_report": {
+      "path": "build/desktop-msvc/s4-two-world-owner-join/execution-r1/verification-c06-two-world-current-r4.json",
+      "sha256": "36ad8194c2b6fe93bb480dde541ffd3ce65c77b420a31be3bc33f5cdea313c86",
+      "bytes": 17651
+    }
+  },
+  "source_at_commit": {
+    "git_blob_sha256": [
+      {
+        "commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+        "git_blob_sha256": "a2c5371f48b17ef785427e05b5fa89e0d9b0be60f3b3b964fd4e5f8667fc4907",
+        "path": "src/Test/TwoWorldCatalogOwnerJoinFixture.h"
+      },
+      {
+        "commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+        "git_blob_sha256": "c2e176a28c1a59dde592ffb28137efe5ae336d66a29843c1d702e9e840a99f3b",
+        "path": "src/Test/WorldOwnedStorageTest.cpp"
+      },
+      {
+        "commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+        "git_blob_sha256": "533c7ce0d5365a3116a1ce88e683d687e9142181af68625e7c11f93a5f8ecdf8",
+        "path": "src/Render/Mesh/AsyncMeshBuilder.cpp"
+      },
+      {
+        "commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+        "git_blob_sha256": "fd08a01b5637f76b0e8a60d268f1c36529a25aaf6cfa23f4ea48c2b110d6edfa",
+        "path": "src/Core/Jobs/JobThreadPool.cpp"
+      },
+      {
+        "commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+        "git_blob_sha256": "e8a23c89bb16210bbaa5e7a4749af7af9e6de184f5fbf14efd857d7c38e8ea15",
+        "path": "src/Core/Jobs/PipelineAdmission.h"
+      },
+      {
+        "commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+        "git_blob_sha256": "d2686e8c2510118199e2b6aaee9b37cf21d76db73126477bcb17250192f19fbe",
+        "path": "src/App/Platform/CatalogRuntimeDomainProbe.h"
+      },
+      {
+        "commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+        "git_blob_sha256": "bd23cdd77f6aeca45b5414966c9803faafb1afb1f3383cd0c48f6261680baa76",
+        "path": "src/Test/RunningMeshCatalogJoinFixture.h"
+      },
+      {
+        "commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+        "git_blob_sha256": "4c8db9b7c93b23ede922430fbbdcd649ad54854220c1a6c6b46756b86ef7eb0c",
+        "path": "src/WorldGen/Core/CatalogConstructionComposition.h"
+      },
+      {
+        "commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+        "git_blob_sha256": "5f502c189a38a3fd7bf85577c263d59253830b1aea0a2605d8276c893d2ddbf4",
+        "path": "src/Test/CatalogQueueOwnersCommon.h"
+      },
+      {
+        "commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+        "git_blob_sha256": "32ee7af72cb993f55616e4f35c63e17ab6aad01f18e9ba25b09fb9c2e3953d84",
+        "path": "src/Blocks/BlockDefinition.h"
+      },
+      {
+        "commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+        "git_blob_sha256": "24cdf60a9e1855ea17deadbb0f6638fb8c125a33205a9d77c13b88d6b956e0e7",
+        "path": "src/Blocks/BlockDefinitionStorage.h"
+      },
+      {
+        "commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+        "git_blob_sha256": "5b43e92ce5c62605fefefa555fcd76a829e643a057a415c0136721170631cb2c",
+        "path": "src/Blocks/BlockDefinitionStorage.cpp"
+      },
+      {
+        "commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+        "git_blob_sha256": "e0b01939b6758d9ae26b3192831e3384b6e90c95ba2db1e50a851baec99e5e39",
+        "path": "src/WorldGen/Core/CatalogStorageCensus.h"
+      }
+    ],
+    "additional_git_blob_oids": [
+      {
+        "path": "src/Render/Lighting/SectionRenderLightBindings.h",
+        "commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+        "git_blob_oid": "6f96283ffb8a1df288fc4afd45d6d9e46023947f"
+      },
+      {
+        "path": "src/Render/Mesh/ChunkMeshCache.cpp",
+        "commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+        "git_blob_oid": "3842d5ebdfe3163fee2436ed58fce564f536280d"
+      },
+      {
+        "path": "src/Render/Mesh/ChunkMeshCache.h",
+        "commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+        "git_blob_oid": "98c67c0221f57bef831816712a7c84737e8ffec7"
+      },
+      {
+        "path": "src/Render/Mesh/MeshReconcileSnapshot.h",
+        "commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+        "git_blob_oid": "17d2111889ae448afe5090a80000565ca1a03cf1"
+      },
+      {
+        "path": "src/Test/MeshReconcileSnapshotTest.cpp",
+        "commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+        "git_blob_oid": "bf05ca727cfdd1643788aa8e5ac4a1e2fc6f0bb2"
+      },
+      {
+        "path": "src/World/Core/World.h",
+        "commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+        "git_blob_oid": "d0a1db15247263922e90a8895395cfc8f7b39291"
+      },
+      {
+        "path": "src/World/Mesh/WorldMeshService.cpp",
+        "commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+        "git_blob_oid": "7bff9fedbbe3a62dbb02722f81392768410abe57"
+      }
+    ],
+    "meaning": "Read source pins from the named immutable commit. Raw evidence pins identify retained artifact bytes under build."
+  },
+  "observed": {
+    "full_supplied_visitor_membership": {
+      "worlds": 2,
+      "caches": 2,
+      "selected_mesh_pools": 2,
+      "auxiliary_capture_pools": 2,
+      "auxiliary_active_and_pending": 0
+    },
+    "original_process_admission_limits": {
+      "work_slots": 8,
+      "snapshot_bytes": 100663296,
+      "result_bytes": 134217728,
+      "gpu_pending_bytes": 268435456
+    },
+    "selected_mesh_pool_each": {
+      "configured_workers": 8,
+      "completed_capacity": 48
+    },
+    "time_order": "Two separate selected workers pause in stock CPU pre-result-credit callbacks before ordinary publication B. The first canceled worker reaches idle before canceling the second.",
+    "active_catalogs_and_wrapper": {
+      "both_held": {
+        "catalog_count": 2,
+        "storage_wrapper_count": 1,
+        "observed_running_catalog_handles": 2
+      },
+      "omit_or_duplicate_first": {
+        "catalog_count": 2,
+        "storage_wrapper_count": 1,
+        "observed_running_catalog_handles": 1,
+        "world_count": 1,
+        "selected_mesh_pool_count": 1
+      }
+    },
+    "cancellation_and_retirement": "After each cache-local cancel, the selected coordinate loses job and retry permission while one task and its worker still retain actual pool depth and credits. After the first worker exits, the second task and old A stay live. Each idle retirement adds one obsolete submission-epoch drop. The executed source assertions checked zero result, retry and publication. The final old A weak pointer is expired and B stays current.",
+    "process_work_slot_sequence": [
+      0,
+      2,
+      1,
+      0
+    ],
+    "process_snapshot_bytes_sequence": [
+      0,
+      76800,
+      38400,
+      0
+    ],
+    "process_result_and_gpu_bytes": 0,
+    "live_task_requested_bytes_per_held_job": [
+      38680,
+      38680
+    ]
+  },
+  "requested_source_bytes": {
+    "compiler_profile": "Pinned Windows x64 Release MSVC ABI, one authored stone entry in each publication.",
+    "exact_named_terms_per_catalog": {
+      "catalog_shell": 136,
+      "mapped_table_values": 344,
+      "external_display_name": 4112,
+      "unordered_nodes_and_buckets": 848,
+      "named_payload": 5440
+    },
+    "conservative_upper_allowances_per_catalog": {
+      "alignment": 234,
+      "sharing_control": 64
+    },
+    "one_catalog_upper": 5738,
+    "storage_wrapper_once": {
+      "wrapper_shell": 24,
+      "sharing_control_upper": 64,
+      "total_upper": 88
+    },
+    "phase_upper": {
+      "before": 5826,
+      "both_held": 11564,
+      "both_retired": 5826,
+      "first_retired": 11564
+    },
+    "source_model_and_same_recipe_layout_refs": [
+      {
+        "bytes": 8774,
+        "path": "build/desktop-msvc/s5-light-only-cutover/execution-r1/running-catalog-report-r1.json",
+        "sha256": "fed962214361b420e675f00e6f33001b0066ba9b3fd22fcb614eca56f002e41a"
+      },
+      {
+        "bytes": 27166,
+        "path": "build/desktop-msvc/s5-light-only-cutover/execution-r1/current-c06-verification-r1.json",
+        "sha256": "ee49abb5e9741499db327c32ebe216fa6cbd34ce68033a3358e831377401aa0b"
+      }
+    ],
+    "limit": "These values cover the typed catalog roots supplied in this fixture. Task backing and reservation bytes are separate observations. No process, allocator peak, global world-count, or expired weak coallocation byte bound is established."
+  },
+  "verifier_controls": {
+    "mode": "Offline copies of the actual fresh Release driver",
+    "expected_rejections": 12,
+    "exact_pristine_replay": true,
+    "originals_unchanged": true,
+    "prior_first_qualified_raw_control_series_preserved": 12
+  },
+  "preserved_first_failures": [
+    {
+      "actual_execution": 1,
+      "status": "FAIL",
+      "cause": "The first fixture expected all returned runtime pools to be selected mesh pools. The actual supplied visitor also exposed capture pools.",
+      "artifacts": [
+        {
+          "bytes": 1216,
+          "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/two-world-first-r1-outcome.json",
+          "sha256": "0dc5ba8e8077d43d0518e259c4ca2569c1a96ae98ea4d4d364924dba574ef1a4"
+        },
+        {
+          "bytes": 0,
+          "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/two-world-first-r1-stdout.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 71,
+          "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/two-world-first-r1-stderr.log",
+          "sha256": "dd9fd0069135ab2f5f19d7986a42c5aad71ff379f2b172553790a7c615592566"
+        }
+      ]
+    },
+    {
+      "actual_execution": 2,
+      "status": "FAIL",
+      "cause": "The second fixture expected overall in-flight depth to become zero at cancellation. The production count includes a physically active task until it exits.",
+      "artifacts": [
+        {
+          "bytes": 1220,
+          "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/two-world-second-r2-outcome.json",
+          "sha256": "c698cd22371045b19777bc51c2d579a6598ac9aef097e0ce49b787daddd4a268"
+        },
+        {
+          "bytes": 0,
+          "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/two-world-second-r2-stdout.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 94,
+          "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/two-world-second-r2-stderr.log",
+          "sha256": "06effa7bcd6c34c6e4fe14fc3bfa0510953ba27f5491256cc350e38c3fcfdf4f"
+        }
+      ]
+    }
+  ],
+  "remaining_open": {
+    "S4_02": true,
+    "C05": true,
+    "C06": true,
+    "E11": true,
+    "E12": true,
+    "full_original_S0_S6": true,
+    "obligations": [
+      "Other reachable caller and application-domain roots and transient overlap across the original profiles.",
+      "Full current process, driver and weak/coallocation backing coverage under the existing memory obligations.",
+      "Original host-matched native, visual, backend and performance matrix."
+    ]
+  },
+  "prior_scoped_pass": {
+    "first_qualified_source": "f47babed522cdf96e531ebce9c19180b8c10f953",
+    "previous_draft": {
+      "path": "build/desktop-msvc/s4-two-world-owner-join/execution-r1/acceptance-card-draft-r3.json",
+      "sha256": "c57ab2c42e61fb0fff9ad61687a92f299a562a90dcb254ee85d8c67bc45381ca",
+      "bytes": 14542
+    },
+    "unchanged_evidence": {
+      "source_commit": "f47babed522cdf96e531ebce9c19180b8c10f953",
+      "config": "Release",
+      "target": "world_owned_storage_test",
+      "subcommand": "--two-world-catalog-owner-join",
+      "raw_execution_ordinal": 3,
+      "fixture_patch_revision": 4,
+      "first_qualified_driver": {
+        "bytes": 17874,
+        "path": "build/desktop-msvc/s4-two-world-owner-join/execution-r1/driver-r3.json",
+        "sha256": "0dee461f37ccb54f9d59c02a8b172114d4276dba7d030ba2ec18393a02848e37"
+      },
+      "executable": {
+        "bytes": 11567104,
+        "path": "build/desktop-msvc/s4-two-world-owner-join/execution-r1/verification-world-owned-storage-r3.exe",
+        "sha256": "d8c3ead8eb8655fa0e07d858c85b1dd1baba590b1ba3c708044d3f699fa9d673"
+      },
+      "build_log": {
+        "bytes": 14453,
+        "path": "build/desktop-msvc/s4-two-world-owner-join/execution-r1/build-r4.log",
+        "sha256": "7543d478832201b2b8cf6f2172c70638590f8962a88566fc349ec787fd3ca508"
+      },
+      "outcome_and_logs": [
+        {
+          "bytes": 1216,
+          "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/two-world-third-r3-outcome.json",
+          "sha256": "897de242547f0ef25542e3aeb4fe03615597c95529eb97a3d7c27d192f62eabe"
+        },
+        {
+          "bytes": 69,
+          "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/two-world-third-r3-stdout.log",
+          "sha256": "ff0a776e95e10ddd056bad2fa0d87578b241a3b49788e33a4b5bb44d552a8700"
+        },
+        {
+          "bytes": 0,
+          "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/two-world-third-r3-stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "preregistration": {
+        "bytes": 901,
+        "path": "build/desktop-msvc/s4-two-world-owner-join/execution-r1/preregistration-r1.json",
+        "sha256": "834b96f4e832d97a0459b897ae95c6ac36504ca5cac763bca1e57027bc127b88"
+      },
+      "independent_verifier": {
+        "bytes": 25030,
+        "path": "build/desktop-msvc/s4-two-world-owner-join/execution-r1/verification-c06-two-world.py",
+        "sha256": "e730b2c12202b34f697cf99372fef8f4e7877f53bb7bbff1f44f8194cb882268"
+      },
+      "independent_report": {
+        "path": "build/desktop-msvc/s4-two-world-owner-join/execution-r1/verification-c06-two-world.json",
+        "bytes": 18577,
+        "sha256": "a859eeb82d2338754bed567ba3a45ade6556c2b1656f035d7ebbae80f2a10391"
+      }
+    },
+    "source_at_commit": {
+      "git_blob_sha256": [
+        {
+          "commit": "f47babed522cdf96e531ebce9c19180b8c10f953",
+          "git_blob_sha256": "a2c5371f48b17ef785427e05b5fa89e0d9b0be60f3b3b964fd4e5f8667fc4907",
+          "path": "src/Test/TwoWorldCatalogOwnerJoinFixture.h"
+        },
+        {
+          "commit": "f47babed522cdf96e531ebce9c19180b8c10f953",
+          "git_blob_sha256": "c2e176a28c1a59dde592ffb28137efe5ae336d66a29843c1d702e9e840a99f3b",
+          "path": "src/Test/WorldOwnedStorageTest.cpp"
+        },
+        {
+          "commit": "f47babed522cdf96e531ebce9c19180b8c10f953",
+          "git_blob_sha256": "533c7ce0d5365a3116a1ce88e683d687e9142181af68625e7c11f93a5f8ecdf8",
+          "path": "src/Render/Mesh/AsyncMeshBuilder.cpp"
+        },
+        {
+          "commit": "f47babed522cdf96e531ebce9c19180b8c10f953",
+          "git_blob_sha256": "fd08a01b5637f76b0e8a60d268f1c36529a25aaf6cfa23f4ea48c2b110d6edfa",
+          "path": "src/Core/Jobs/JobThreadPool.cpp"
+        },
+        {
+          "commit": "f47babed522cdf96e531ebce9c19180b8c10f953",
+          "git_blob_sha256": "e8a23c89bb16210bbaa5e7a4749af7af9e6de184f5fbf14efd857d7c38e8ea15",
+          "path": "src/Core/Jobs/PipelineAdmission.h"
+        },
+        {
+          "commit": "f47babed522cdf96e531ebce9c19180b8c10f953",
+          "git_blob_sha256": "d2686e8c2510118199e2b6aaee9b37cf21d76db73126477bcb17250192f19fbe",
+          "path": "src/App/Platform/CatalogRuntimeDomainProbe.h"
+        },
+        {
+          "commit": "f47babed522cdf96e531ebce9c19180b8c10f953",
+          "git_blob_sha256": "bd23cdd77f6aeca45b5414966c9803faafb1afb1f3383cd0c48f6261680baa76",
+          "path": "src/Test/RunningMeshCatalogJoinFixture.h"
+        },
+        {
+          "commit": "f47babed522cdf96e531ebce9c19180b8c10f953",
+          "git_blob_sha256": "4c8db9b7c93b23ede922430fbbdcd649ad54854220c1a6c6b46756b86ef7eb0c",
+          "path": "src/WorldGen/Core/CatalogConstructionComposition.h"
+        },
+        {
+          "commit": "f47babed522cdf96e531ebce9c19180b8c10f953",
+          "git_blob_sha256": "5f502c189a38a3fd7bf85577c263d59253830b1aea0a2605d8276c893d2ddbf4",
+          "path": "src/Test/CatalogQueueOwnersCommon.h"
+        },
+        {
+          "commit": "f47babed522cdf96e531ebce9c19180b8c10f953",
+          "git_blob_sha256": "32ee7af72cb993f55616e4f35c63e17ab6aad01f18e9ba25b09fb9c2e3953d84",
+          "path": "src/Blocks/BlockDefinition.h"
+        },
+        {
+          "commit": "f47babed522cdf96e531ebce9c19180b8c10f953",
+          "git_blob_sha256": "24cdf60a9e1855ea17deadbb0f6638fb8c125a33205a9d77c13b88d6b956e0e7",
+          "path": "src/Blocks/BlockDefinitionStorage.h"
+        },
+        {
+          "commit": "f47babed522cdf96e531ebce9c19180b8c10f953",
+          "git_blob_sha256": "5b43e92ce5c62605fefefa555fcd76a829e643a057a415c0136721170631cb2c",
+          "path": "src/Blocks/BlockDefinitionStorage.cpp"
+        },
+        {
+          "commit": "f47babed522cdf96e531ebce9c19180b8c10f953",
+          "git_blob_sha256": "e0b01939b6758d9ae26b3192831e3384b6e90c95ba2db1e50a851baec99e5e39",
+          "path": "src/WorldGen/Core/CatalogStorageCensus.h"
+        }
+      ],
+      "additional_git_blob_oids": [
+        {
+          "path": "src/Render/Lighting/SectionRenderLightBindings.h",
+          "git_blob_oid": "6f96283ffb8a1df288fc4afd45d6d9e46023947f",
+          "commit": "f47babed522cdf96e531ebce9c19180b8c10f953"
+        },
+        {
+          "path": "src/Render/Mesh/ChunkMeshCache.cpp",
+          "git_blob_oid": "055d850a2b43ab8f7b0bcc3ec27fa2be8a491c72",
+          "commit": "f47babed522cdf96e531ebce9c19180b8c10f953"
+        },
+        {
+          "path": "src/Render/Mesh/ChunkMeshCache.h",
+          "git_blob_oid": "935761af7cd231ec904094331248f17d84e57ba1",
+          "commit": "f47babed522cdf96e531ebce9c19180b8c10f953"
+        },
+        {
+          "path": "src/World/Core/World.h",
+          "git_blob_oid": "d0a1db15247263922e90a8895395cfc8f7b39291",
+          "commit": "f47babed522cdf96e531ebce9c19180b8c10f953"
+        },
+        {
+          "path": "src/World/Mesh/WorldMeshService.cpp",
+          "git_blob_oid": "7bff9fedbbe3a62dbb02722f81392768410abe57",
+          "commit": "f47babed522cdf96e531ebce9c19180b8c10f953"
+        }
+      ],
+      "meaning": "Read source pins from the named immutable commit. Raw evidence pins identify retained artifact bytes under build."
+    }
+  },
+  "current_release_repetition": {
+    "source_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+    "status": "PASS_SCOPED_RELEASE_CPU",
+    "source_delta_from_previous_executed_checkpoint": [
+      "src/Render/Mesh/ChunkMeshCache.cpp",
+      "src/Render/Mesh/ChunkMeshCache.h",
+      "src/Render/Mesh/MeshReconcileSnapshot.h",
+      "src/Test/MeshReconcileSnapshotTest.cpp"
+    ],
+    "evidence_join": "This run uses the current Release driver binary and actual current checkout source. The older proof and raw failures are separate immutable inputs. No cross-commit runtime acceptance relies on inferred source applicability.",
+    "verifier": {
+      "bytes": 7978,
+      "path": "build/desktop-msvc/s4-two-world-owner-join/execution-r1/verification-c06-two-world-fresh-r2.py",
+      "sha256": "008c961b7512f69818621a827f3b9e0165fe6c25cc135e63bb460e6d2f8cfc38"
+    }
+  },
+  "package": "S4.02",
+  "package_status": "OPEN",
+  "current_desktop_release": {
+    "status": "PASS",
+    "source_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+    "source_sha256": "dd5f9dcbac5c71c38d11b94935217a4350fe393ed24254a7a88d4406e0991ae8",
+    "exe_sha256": "f43292c378ec06b0720b865a5b8db7ae666dbeec459857cac5a5d023808f4cbe",
+    "provenance": {
+      "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/release-provenance-r2.json",
+      "size_bytes": 323461,
+      "sha256": "bbf6458a65871f7935ebe1ef1ebf111f9fbe42ce854a8878b5c94ea9e17e0556"
+    },
+    "executable": {
+      "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/verified-Cubatarium-r2.exe",
+      "size_bytes": 20827648,
+      "sha256": "f43292c378ec06b0720b865a5b8db7ae666dbeec459857cac5a5d023808f4cbe"
+    },
+    "command": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "Cubatarium",
+      "--parallel",
+      "8"
+    ],
+    "build_log": {
+      "path": "build/desktop-msvc/s5-field-lifecycle/execution-r1/desktop-release-build-r2.log",
+      "size_bytes": 15977,
+      "sha256": "68695be6c09c0eb4f082b90415e5c454077cb321026db2586aff9bca4c4c0762"
+    }
+  },
+  "source_checkpoint": [
+    {
+      "path": "src/App/Platform/CatalogRuntimeDomainProbe.h",
+      "sha256": "9a30820f839690d575ffa333f553d99ae96620001cbe1d891226f6a27ca6bfc7",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "d2686e8c2510118199e2b6aaee9b37cf21d76db73126477bcb17250192f19fbe",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Render/Mesh/ChunkMeshCache.cpp",
+      "sha256": "1c6986c9de589119b5a4455a86493d42d27537d846b89530f94838cc5b734756",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "83f8962d43235efc1f33078c45e33e33326808062e88a61fb951da23f5b88f61",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Render/Mesh/ChunkMeshCache.h",
+      "sha256": "15cbaa4f3597e0d536578dbeb99409895f707faf7aa00422c02dcad617f2df01",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "999e42bbc4f2ad533326806f2fa0c24fe6210c4387813e12c5b7676a74d697b0",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Render/Mesh/MeshReconcileSnapshot.h",
+      "sha256": "7c97821b638b93ae4e8a37561b4b52ceeeec167166a5be98c34c0a9370701e4d",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "f57d6118d2c43b7ef38558d3ff25a42c3ade314648444c4b4ae396f022654402",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/ChunkRenderDemandTest.cpp",
+      "sha256": "e859fe8d4f13a51b06f7b0f2f110e125cf62b55426bb5ded1dc8f4a384860bf4",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "cd8079951ea3e2230894fe04fdeb739ab2ca6abd599c36457ddd92f41bec57e3",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/FieldLifecycleRegressionFixture.h",
+      "sha256": "374bd8fda3cf7d7713a1f9e2a9639464daf56b43eea9708b0ef5eba93fdd593e",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "0763837b4f3cbbcb25088aa2993d745cd62dede9cc0bc8854de8947e56c1a49c",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/LegacyFpItemFieldDriverTest.cpp",
+      "sha256": "7328c0c14e5a89d859012875f70fdfcd918e7df0f3d0806b9be1c274c831df81",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "cd0378263b5f9fff897dcac71ffde3077be1dba2ea194aa04f3477292102575a",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/MeshReconcileSnapshotTest.cpp",
+      "sha256": "5790f5de4069f7a94600269f013a8c238bf27df8e528ee5656661f2892043e53",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "93731158c1e809f14d4d41d65314a2c81f5db9bf0505d8bf0536489f54187087",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/TwoWorldCatalogOwnerJoinFixture.h",
+      "sha256": "be2b05b1707ae1ee77dd165d99d6d619c0898750e20ba966468eb23b5215948e",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "a2c5371f48b17ef785427e05b5fa89e0d9b0be60f3b3b964fd4e5f8667fc4907",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Test/WorldOwnedStorageTest.cpp",
+      "sha256": "29bcd2880969ed8635c613a869d4d6a2e3ee11244e028047783c636b2fbf3481",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "c2e176a28c1a59dde592ffb28137efe5ae336d66a29843c1d702e9e840a99f3b",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/World/Streaming/ChunkRenderDemand.cpp",
+      "sha256": "b78b7309de1784e0992a3924844f2ab3ef0d677025b6d03395c1732df066916b",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "a2a27211ceee2a6a021eeeed6b660b3f5214dd9ca7fc91ad8ae5c4796801d81c",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/World/Streaming/ChunkRenderDemand.h",
+      "sha256": "2aa0226219fbc684aeb9a04debba237c049326b642e59da87be43de775853cf7",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "5af68221db5db570beaa18fd11e12124ceb30651defb8c32a1f1952cd2991421",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "tools/flight_sim_run.py",
+      "sha256": "650e311a633e3fc14bd7da305c6671b2c0429aebbf5172bb6c67d2bc979a4c80",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "f8fbd2c200efcd9372c3468d25e7022dfcb155cadb0df0a896220280146d09f7",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "tools/test_engine_smoke_run.py",
+      "sha256": "f8b14ae248850b0d1ee8972709b87e4b9c188869f7ed0a2c5cd0824f04efdb11",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "72952d01e39fb45a5db6d4f0d12912cf3eec7b050e0e30354659183e5ae5a7f1",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "tools/engine_full_transparent_field_reference.py",
+      "sha256": "ad82cc512b9824ee39e5cf742451980ca5f8dc0ba72b7fe5de89f79fcf2d6e56",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "ad82cc512b9824ee39e5cf742451980ca5f8dc0ba72b7fe5de89f79fcf2d6e56",
+      "raw_join": [
+        "GitBlob",
+        "LF"
+      ]
+    },
+    {
+      "path": "src/Render/Engine/GeometryEngine.cpp",
+      "sha256": "b2b0ec6f0bc5837603f1f440a3a0139b8aed5b5c28cd636b4959bb2002918a31",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "ed090effbf1ecf22306955bb6489a0907734b8957dfd30baa93c2d80bde6da19",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "src/Render/Lighting/BoundSectionLightProbe.h",
+      "sha256": "bd81608728553aa807497a35814454eafd810fe7e41b2dea294bf9e1f609e1ff",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "e05f25ac07b2aa14aeaab263b6c7fac82094c46e357a8b5262f4016c1efe9945",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "shaders/vshader_greedy.glsl",
+      "sha256": "b6ee4e665ca6bff85a19ae7b2c4c402b38b034d16e12428c9b9d4e428064bea4",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "80e63cd1e2252189fd3960f731500c845c11a358b420579a54f8390a220460b2",
+      "raw_join": [
+        "CRLF"
+      ]
+    },
+    {
+      "path": "shaders/fshader_greedy.glsl",
+      "sha256": "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a",
+      "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE",
+      "git_commit": "ca29f6eff53a9b086f20e2123642a3a2dba274d0",
+      "git_blob_sha256": "979141b04fa91078d636f8c0e4a6197252cd363d3c662a1abe4a941b9882cb51",
+      "raw_join": [
+        "CRLF"
+      ]
+    }
+  ]
+}
