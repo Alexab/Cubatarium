@@ -14646,6 +14646,7 @@ static void TestWorldDemandIsolation()
 } // namespace
 
 #include "Test/CatalogMeshQueueOwners.h"
+#include "Test/RunningMeshCatalogJoinFixture.h"
 
 static void TestCatalogPublicationRoots(const char *report_path,bool gpu)
 {
@@ -14933,6 +14934,9 @@ int main(int argc, char **argv)
 #endif
   if(argc==3 && std::string(argv[1])=="--catalog-queue-owners"){
     TestCatalogMeshQueueOwners(argv[2]);return 0;
+  }
+  if(argc==3 && std::string(argv[1])=="--catalog-running-mesh-owner-join"){
+    TestRunningMeshCatalogJoin(argv[2]);return 0;
   }
   const std::shared_ptr<cutum::UBlockDefinitionStorage> definitions =
       MakeDefinitions();

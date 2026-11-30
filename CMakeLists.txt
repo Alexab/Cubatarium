@@ -2707,6 +2707,12 @@ add_test(NAME catalog_mesh_queue_owners_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --catalog-queue-owners
         ${CMAKE_CURRENT_BINARY_DIR}/catalog-mesh-queue-owners.json)
 set_tests_properties(catalog_mesh_queue_owners_test PROPERTIES LABELS "integration;catalog" TIMEOUT 120)
+add_test(NAME catalog_running_mesh_owner_join_test
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --catalog-running-mesh-owner-join
+        ${CMAKE_CURRENT_BINARY_DIR}/s4-running-mesh-catalog-join/driver.json)
+set_tests_properties(catalog_running_mesh_owner_join_test PROPERTIES
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    LABELS "integration;catalog;memory;ownership" TIMEOUT 120)
 if(NOT ANDROID AND NOT CUBATARIUM_GLES)
   target_link_libraries(decor_mesh_integration_test glfw)
   target_compile_definitions(decor_mesh_integration_test PRIVATE SECTION_LIGHT_BINDING_DRIVER=1 CUBATARIUM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
@@ -3490,6 +3496,15 @@ if(TARGET CubatariumCompileConfig)
   set_tests_properties(legacy_fp_item_field_driver_test PROPERTIES
     LABELS "gpu;integration;rendering;lighting"
     ENVIRONMENT "CUBA_VISUAL_BLACK_TRACE=1;CUBATARIUM_LOG_DIR=${CMAKE_CURRENT_BINARY_DIR}/s5-legacy-loose/driver-logs"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 120)
+  add_test(NAME fp_dig_tool_event_lifecycle_driver_test
+    COMMAND $<TARGET_FILE:legacy_fp_item_field_driver_test> --fp-dig-tool-event-lifecycle-auto
+      "${CMAKE_SOURCE_DIR}"
+      "${CMAKE_CURRENT_BINARY_DIR}/s5-modern-fp-tool/fixture.json"
+      "${CMAKE_CURRENT_BINARY_DIR}/s5-fp-dig-tool-event-lifecycle/ctest-runs")
+  set_tests_properties(fp_dig_tool_event_lifecycle_driver_test PROPERTIES
+    LABELS "gpu;integration;rendering;regression"
+    ENVIRONMENT "CUBA_VISUAL_BLACK_TRACE=1;CUBATARIUM_LOG_DIR=${CMAKE_CURRENT_BINARY_DIR}/s5-fp-dig-tool-event-lifecycle/driver-logs"
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 120)
   add_test(NAME column_light_reconciliation_test
     COMMAND $<TARGET_FILE:world_owned_storage_test> --column-light-reconciliation)
