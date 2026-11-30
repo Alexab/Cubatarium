@@ -2,13 +2,13 @@
 
 #include "Blocks/BlockRegistry.h"
 #include "Core/Jobs/PipelineAdmission.h"
+#include "Render/Engine/RenderImageStorage.h"
 #include "Render/Lighting/SectionRenderLightBindings.h"
 #include "Render/Mesh/ChunkMeshCache.h"
 #include "Render/Mesh/GpuGreedyMesher.h"
 #include "Test/GpuPackedKickStorageFixture.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
-#include "World/Lighting/LightCalculationSettlement.h"
 
 namespace cutum
 {
@@ -92,7 +92,7 @@ private:
   static void *GLAPIENTRY Map(GLenum target, GLintptr offset, GLsizeiptr bytes, GLbitfield flags)
   {
     auto &d = *Active;
-    if (flags & GL_MAP_PERSISTENT_BIT)
+    if (target == GL_COPY_WRITE_BUFFER && (flags & GL_MAP_PERSISTENT_BIT))
     {
       ++d.persistent_declines;
       return nullptr;
@@ -362,16 +362,33 @@ void RunCacheControls(Check expect, UBlockRegistry &registry,
     const auto emit_program = MutableAccess::EmitProgram(pipeline);
     auto &store = cache.GetCaptureStore();
     auto &demand = cache.GetRenderDemandStore();
+    // The cubic atlas needs a 2x2x2 grid to keep both field revisions live
+    // across the packed-to-CPU publication. Four metadata records suffice.
+    constexpr uint32_t atlas_pages = 8;
     expect(MutableAccess::AllMutable(pipeline) &&
                resources.BeginWorld(store.WorldEpoch(),
                                     world.CaptureGeometryRenderInputs(coord, catalog).world_geometry_identity,
-                                    4, 4u * SectionLightVolume::CellCount, 4),
+                                    4, atlas_pages * SectionLightVolume::CellCount, atlas_pages),
            "the real cache owns mutable readback and a current physical light binding table");
+    {
+      RenderImageCensus images;
+      resources.InspectRenderImages(images);
+      const auto allocated = images.Read();
+      const auto atlas = std::find_if(allocated.images.begin(), allocated.images.end(),
+                                     [](const auto &image) { return image.target == GL_TEXTURE_3D; });
+      expect(allocated.contextAvailable && allocated.failedQueries == 0 &&
+                 atlas != allocated.images.end() && atlas->levels.size() == 1 &&
+                 atlas->levels.front().format == GL_R8UI &&
+                 atlas->logicalBytes == atlas_pages * SectionLightVolume::CellCount,
+             "the real cubic atlas has eight pages and can overlap the old and new field owners");
+    }
     cache.SetPrepareRenderLightFn(
         [&](uint64_t epoch, const auto &geometry, const auto &light) {
           return resources.Prepare(epoch, geometry, light);
         });
-    const auto settle_light = [&](uint64_t revision) {
+    const auto admit_packed = [&] {
+      cache.MarkDirtyPriority(coord);
+      const auto revision = cache.GetChunkMeshRevision(coord);
       const auto epoch = store.WorldEpoch();
       RelightJobSpec spec;
       spec.min_world_y = world.GetVerticalProfile().MinY;
@@ -388,11 +405,6 @@ void RunCacheControls(Check expect, UBlockRegistry &registry,
       demand.NoteDemand(coord, revision, chunk->GetLightFieldRevision(), 0, 1, epoch, chunk->GetIncarnation());
       demand.NoteLightCalculationSettled(coord, epoch, chunk->GetIncarnation(),
                                          chunk->GetLightFieldRevision(), chunk->GetBlockIdRevision());
-    };
-    const auto admit_packed = [&] {
-      cache.MarkDirtyPriority(coord);
-      const auto revision = cache.GetChunkMeshRevision(coord);
-      settle_light(revision);
       auto snapshot = CacheAccess::CaptureForSchedule(cache, world, coord, revision);
       expect(snapshot && CacheAccess::AdmitCpuThenAdvanceReceiptFrame(cache, std::move(*snapshot), registry) &&
                  cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)),
@@ -490,42 +502,6 @@ void RunCacheControls(Check expect, UBlockRegistry &registry,
     expect(completed.completed_results == 1 && completed.completed_gpu_snapshots == 0,
            "the terminal packed retry routes through the ordinary CPU worker");
     cache.RebuildDirtyChunksWithStats(world, registry, 8, 0, false, 0);
-    if (cache.IsGeometryAwaitingLight(coord))
-    {
-      const auto *chunk = world.GetChunkManager().GetChunk(coord);
-      const auto geometry = world.CaptureGeometryRenderInputs(coord, catalog);
-      const auto light = world.CaptureRenderLightSnapshot(coord);
-      const auto *record = demand.Find(coord);
-      const bool settled = LightSettlementMatchesCurrentCalculation(
-          record, chunk, store.WorldEpoch(), world, catalog);
-      const auto *held_vertices = CacheAccess::AwaitingLightVertices(cache, coord);
-      expect(cache.GetGeometryAwaitingLightCount() == 1 && held_vertices &&
-                 credits.ResultPendingBytes() > result_base && credits.GpuPendingBytes() == gpu_base &&
-                 cache.GetPublishCount(coord) == publish && allocator.GetSlot(coord) == prior &&
-                 cache.GetDrawnCenterContentRev(coord) == prior_content,
-             "the new CPU result retains its ownership and the old draw until a current field is admitted");
-      std::cout << "mutable_read_cache_light_wait case=" << int(mode)
-                << " recorded_output=" << world.HasRecordedLightSamplingOutput(coord)
-                << " physical_complete=" << world.HasCompleteLightSamplingCalculation(coord, catalog)
-                << " render_snapshot=" << bool(light)
-                << " field_geometry_current=" << (light && light->MatchesGeometry(geometry))
-                << " own_settlement=" << LightSettlementMatchesCurrentChunk(record, chunk, store.WorldEpoch())
-                << " full_settlement=" << settled
-                << " world_block_revision=" << chunk->GetBlockIdRevision()
-                << " settled_block_revision=" << (record ? record->settled_block_id_rev : 0) << '\n';
-      settle_light(failed_revision);
-      const auto completed_light = world.CaptureRenderLightSnapshot(coord);
-      expect(world.HasRecordedLightSamplingOutput(coord) && completed_light &&
-                 completed_light->MatchesGeometry(geometry) &&
-                 LightSettlementMatchesCurrentCalculation(demand.Find(coord), chunk, store.WorldEpoch(), world, catalog),
-             "the relight completion carries the current two-domain padded field and exact settlement");
-      expect(cache.NotifyGeometryLightReady(coord) &&
-                 CacheAccess::AwaitingLightVertices(cache, coord) == held_vertices,
-             "the normal field completion hint identifies the same retained CPU geometry");
-      expect(cache.DrainPendingGpuMeshes(world, registry, 1, 0.0) == 1 &&
-                 cache.GetGeometryAwaitingLightCount() == 0,
-             "the public drain pairs the retained CPU result with the current field exactly once");
-    }
     const auto *batches = cache.DebugGetChunkBatches(coord);
     const auto *chunk = world.GetChunkManager().GetChunk(coord);
     const auto *batch = batches && !batches->empty() ? &batches->front() : nullptr;
@@ -547,7 +523,7 @@ void RunCacheControls(Check expect, UBlockRegistry &registry,
     const auto result_bytes = credits.ResultPendingBytes();
     const bool published_once = publish_count == publish + 1;
     const bool draw_replaced = current && !live_gpu && !slot && drawn_content == world_content;
-    const bool debt_retired = !dirty && gpu_pending == 0;
+    const bool debt_retired = !dirty && gpu_pending == 0 && cache.GetGeometryAwaitingLightCount() == 0;
     const bool batch_exact = batch_count == 1 && material == stone &&
         vertex_count == kFaceCount * 4 && index_count == kFaceCount * 6;
     const bool gpu_unused = driver.fences == 0 && driver.emits == 0;
@@ -624,6 +600,7 @@ void RunCacheControls(Check expect, UBlockRegistry &registry,
            "one cancelled GPU job and one distinct CPU job account for the publication");
     std::cout << "mutable_read_cache case=" << int(mode) << " failed_job=" << failed_job
               << " cpu_job=" << successor_job << " staging_generation=" << failed_staging_generation
+              << " atlas_pages=" << atlas_pages
               << " publish_delta=1 old_draw_preserved=1 exact_candidate_retired=1\n";
   }
 }
