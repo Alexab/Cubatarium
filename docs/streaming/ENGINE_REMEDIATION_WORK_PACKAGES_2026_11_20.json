@@ -728,7 +728,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 E11/C06/E12 and whole-runtime limits remain OPEN at the existing W81 provider boundary; accepted scan/lifetime/W83 proofs must not be repeated or replaced with OS-object enumeration, inferred file locks or invented byte caps. S6_06_FRONTIER_BASELINE_CAPTURE_CONTRACT_2026_11_30.json now provides prelaunch context+qualification and strict current-route compatibility; actual qualified baseline and numerical comparison limits remain unregistered. Baseline capture itself needs no approval. Use factual host/cache/power/storage and native-observed cache identity; no unknown-to-warm relabel. Final full S6 matrix waits for final frozen source. S5.04 current next is S5_04_NATURAL_WORN_BODY_NATIVE_R1_CHECKPOINT_2026_11_30.json. Preserve both first FAILs. Add bounded same-frame selected-target/actual-line-issue metadata and source-only conservative selection-outline mask for torso; resolve independent portable mip sampling before R2, without deriving expected RGB from live GPU texels, changing originalRGB±2, selecting pixels after color or changing scene/pose/asset. Only after source feasibility and observation gaps are resolved, run one same fixed Release R2 for both material rows. Explicit effect helper is accepted by S5_04_EFFECT_BILLBOARD_FIELD_ACCEPTANCE_2026_11_30.json; do not repeat its12draw/36RGB/12copy proof. Other natural worn/legacy/skinned/rigid, FP arm policy, transparent/UI/static/backend, historical pending,2k profile and every originalS0-S6 requirement remain OPEN. Preserve30/42.",
+  "next_action": "S4.02 E11/C06/E12 remains OPEN at existing W81 provider/whole-runtime boundary. Preserve accepted scan/lifetime/W83 proofs; no repeated directory/OS-object enumeration, inferred file locks or invented byte caps. S6.06 baseline capture tooling exists, but actual qualified same-host/cache baseline and numerical comparison contract remain unregistered; use factual prelaunch host/cache/power/storage/native cache protocol and final frozen source, retaining all old FAIL/UNTESTED. S5.04 natural modern leather_head/body0 R2 is now accepted by S5_04_NATURAL_WORN_BODY_FIELD_ACCEPTANCE_2026_11_30.json: all2 head materials each3sourceRGB,3torsoRGBA, actual outline ownership, independent mip-envelope with originalRGB±2,33typed copied negatives and exact restore. Keep all R1 and supplemental trial failures immutable; do not infer their unidentified closer surface cause. Next finite native consumer is S5_04_LEGACY_NATURAL_WORN_FIELD_SLICE_2026_11_30.json: one real archived4-primitive helmet, normal newQAID+EquipArmor0/default.55fit, actualGL_LINEAR source bilinear-RGBA, no inspection bypass or asset edits. Complete required observer/source oracle before one fixed existing room/front run. Preserve remaining rigid/skinned/FP-arm/transparent/UI/static/wet/backend/historical-pending/2k-profile and every original S0-S6 gate. Preserve30/42.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -1633,6 +1633,40 @@
       "path": "build/desktop-msvc/s5-natural-worn-body/runtime-preservation-final.json",
       "size_bytes": 957,
       "sha256": "ad993a718970978afedfb4c65acf90c4e7da9b63a3460d5717e76c55d2e67ee6"
+    },
+    "package_progress": {
+      "completed": 30,
+      "total": 42,
+      "final_stage_reconciliation": "OPEN",
+      "full_S0_S6_complete": false
+    }
+  },
+  "natural_worn_body_r2_progress_2026_11_30": {
+    "status": "NATURAL_MODERN_WORN_TWO_MATERIALS_AND_TORSO_R2_ACCEPTED_FULL_PLAN_OPEN",
+    "master_baseline_commit": "3766f893e436288588e3bc99e010deb6bb43675e",
+    "acceptance": {
+      "path": "docs/streaming/S5_04_NATURAL_WORN_BODY_FIELD_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 31085,
+      "sha256": "c8faf76ea9bccd8d0ebba14dcedae7d8b13490073654d0a484e154ce2d569f3f"
+    },
+    "next_slice": {
+      "path": "docs/streaming/S5_04_LEGACY_NATURAL_WORN_FIELD_SLICE_2026_11_30.json",
+      "size_bytes": 2953,
+      "sha256": "c555e19837259446ef116b93f69d9356ca4580a5309bd1c485fa322eed661d6f"
+    },
+    "source": "4c9c7e5daea3bc3aeedb88c7562aa5cbcabf168e",
+    "one_native_R2_scene": true,
+    "modern_worn_materials": 2,
+    "RGB_probes_per_material": 3,
+    "total_RGB_probes": 9,
+    "copied_negatives": 33,
+    "original_RGB_tolerance": 2,
+    "joint_offline_tests": 51,
+    "previous_failures_retained": true,
+    "preservation": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/runtime-preservation-r2-final.json",
+      "size_bytes": 977,
+      "sha256": "5da999a8ac1953460a94d54fa978cfdfeb5839e9c2f9f7f34ae0798bcb5d88ff"
     },
     "package_progress": {
       "completed": 30,

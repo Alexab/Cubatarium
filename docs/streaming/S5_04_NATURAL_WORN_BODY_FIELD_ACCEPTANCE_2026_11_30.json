@@ -1,0 +1,1084 @@
+{
+  "schema": "s5.04.natural-worn-body-field-acceptance.v1",
+  "status": "PASS_SCOPED_R2_TWO_WORN_MATERIALS_AND_TORSO_PARENT_OPEN",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "scope": "One fixed unpinned native Windows Release male human, two genuine leather_head modern materials in armor slot0 and ordinary bone-skeleton body/0, same original room/front camera. Three RGB probes per actual material; no scene/pose/asset sweep.",
+  "source": {
+    "git_sha": "4c9c7e5daea3bc3aeedb88c7562aa5cbcabf168e",
+    "source_sha256": "da56642c87218454d16cd153d607563c29c90a9f391455f2b86e231065dd15f3",
+    "exe_sha256": "2f2e46f09af0cc29ef4c3761df1af674269a3aa249462b300edd1c81248a732c",
+    "initial_compile_CXX17_fix": "Only observation storage changed from span to fixed arrays; C++17 and normal draw behavior preserved."
+  },
+  "artifacts": {
+    "native": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/native.json",
+      "size_bytes": 121148,
+      "sha256": "520a476ba6da0043ab069237ba05a768c16e9b625e5b0a760dd8fc42de464483"
+    },
+    "fixture": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/fixture.json",
+      "size_bytes": 1864,
+      "sha256": "a5175516a2e746e78ad8b401775102c4b5d34d17734af84ad558dd918abc28a7"
+    },
+    "prereg": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/staging-prereg-r2.json",
+      "size_bytes": 4984,
+      "sha256": "2b60f536576390d813724ee91f63e2f64ac9d40f31e04c2de1bd5d0ec236a4fa"
+    },
+    "cxx17_amendment": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/cxx17-amendment-before-native.json",
+      "size_bytes": 1302,
+      "sha256": "c9bd2bcbfaef702983efc67dee328a62572abf096462ff258dcd23e2764bb541"
+    },
+    "image": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/leather_head.png",
+      "size_bytes": 819926,
+      "sha256": "fb4c87667b70b29cdfb0ea0b78afe7e6cbdb03418b50ebe03a6016b00fefc354"
+    },
+    "depth": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/natural-worn-body.depth-f32",
+      "size_bytes": 5760000,
+      "sha256": "097271bb8a8a801eea4a4bc89a6b2af4fe8e00545d64f8a37b7281db85635d44"
+    },
+    "mips": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/natural-worn-atlas-mips.rgba8",
+      "size_bytes": 1398100,
+      "sha256": "144edceb7e8144219180e8e75b5e58786558a2a75a7b88ba811907635e8bd65f"
+    },
+    "first_worn_v2_PASS": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/worn-reference-r2.json",
+      "size_bytes": 15550,
+      "sha256": "215786e97e35a8b5db229e0d621d6206e6797aeaf93a448396c8f510e6500a00"
+    },
+    "torso_v2_PASS": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/torso-reference-r2.json",
+      "size_bytes": 4364,
+      "sha256": "ba12876e7fa16df6db315ab922c893349cca348bad7c76f528204548ca4230e4"
+    },
+    "provider_join": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/native-provider-join.json",
+      "size_bytes": 1006,
+      "sha256": "fafc1e9287d3695de53b5a457501f0b84336247c7361a2c44aee02896671ee3e"
+    },
+    "release_provenance": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/release-provenance.json",
+      "size_bytes": 317711,
+      "sha256": "c82dc5ac432aed28d2667edb27054005df2f163a60b08b63613ab87e8dbaba9b"
+    },
+    "verified_executable": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/verified-Cubatarium.exe",
+      "size_bytes": 20360704,
+      "sha256": "2f2e46f09af0cc29ef4c3761df1af674269a3aa249462b300edd1c81248a732c"
+    },
+    "flight": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/flight.json",
+      "size_bytes": 6003,
+      "sha256": "44e516deb68496d3a09412a906266820182f34f93923db1cf899442fa4e6f2e5"
+    },
+    "raw_flight": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/runtime/flight_sim_report.json",
+      "size_bytes": 2047,
+      "sha256": "2fd7b1a661dee3bed85fc058dd483cde98cb48ba9c17eccb2b7ff79fa9685664"
+    },
+    "restoration": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/runtime-restoration.json",
+      "size_bytes": 235,
+      "sha256": "dd1e85648af9b6a11d0bbdb25abbb203e1384bee9d00546e19e6b297967f6b8b"
+    },
+    "archive": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/runtime-archive.json",
+      "size_bytes": 562,
+      "sha256": "f9151d50f42132763a3b6ebbab793b6b6b35c1f3937789ef17266beeccf4d25f"
+    },
+    "material_composition": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/worn-material-coverage-composition-r2.json",
+      "size_bytes": 4365,
+      "sha256": "a12828b446d4a4f8fa47dfcdbb2f2b84fbf07fc3f1772f424257407820630a86"
+    },
+    "material1_joined": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/worn-outline-qualified-reference-r2-joined.json",
+      "size_bytes": 29632,
+      "sha256": "7fd5882bb87c0a960cd345c9731923c5766bc370ef2e3e593e49f61ad08a8890"
+    },
+    "material1_reproducer": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/worn-outline-qualified-coverage-r2-joined.py",
+      "size_bytes": 11834,
+      "sha256": "af799bbe80020d84d737d66aa6c47ac57b038d0bffe0e9d8d4976611f9f981c3"
+    },
+    "torso_controls": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/actual-copy-controls-torso-r2/controls-summary.json",
+      "size_bytes": 20579,
+      "sha256": "07f3c36e94832b85c53307fdd640ff5088b7e51e0f9da66e5b60f7221c285e60"
+    },
+    "worn_first_control_aggregate_13_of14": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/actual-copy-controls-worn-r2/controls-summary.json",
+      "size_bytes": 21809,
+      "sha256": "8e623e66a014ce5417f08fa5e6a8bbeb94ad5cc5c3ab280ba42f8532ff8b2d67"
+    },
+    "worn_addressed_depth_control": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/actual-copy-controls-worn-r2-depth-replay/controls-summary.json",
+      "size_bytes": 4368,
+      "sha256": "e482d30aac338acbaf09694c37d406e00690a5378e4124ace9c64e642262c807"
+    },
+    "material1_controls": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/worn-outline-qualified-r2-controls/controls-summary.json",
+      "size_bytes": 10093,
+      "sha256": "8d052aae9d5101568945bd254dccbbc21c7e62f2ba0855956898ff78f6c70750"
+    },
+    "controls_reproducer": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/actual-copy-controls-r2.py",
+      "size_bytes": 22584,
+      "sha256": "63af19e0ce5a79835b04892e4d04c43168c28977f8d82dcef41d4ce014448a44"
+    },
+    "material1_controls_reproducer": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/worn-outline-qualified-actual-copy-controls-r2.py",
+      "size_bytes": 10990,
+      "sha256": "1f7fbd0eca4a6e80619961014f863b6281114c97720c43d32b009c31d66f3783"
+    },
+    "offline_51": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/combined-offline-tests-r2.log",
+      "size_bytes": 155,
+      "sha256": "deab57957bf2c99474958d0e70adeeaf337d46da3d2a18f94399e6d68270bad6"
+    },
+    "first_compile_FAIL": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/desktop-release-build-r2.log",
+      "size_bytes": 32775,
+      "sha256": "d3e95fc84162b246f0147c6d5fab1adc88821ab1388adf183a194f865349dd94"
+    },
+    "canonical_release_build": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/desktop-release-build-r2-cxx17.log",
+      "size_bytes": 16188,
+      "sha256": "85d0293511a3390dd955a86474f7840783bdf68e271a63a3c17e87b006a5206e"
+    },
+    "driver_build": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/driver-release-build-r2.log",
+      "size_bytes": 14355,
+      "sha256": "11225e552536b5b986131596450129a9d6bd1b5431a8adebc67dbf879048b798"
+    },
+    "preservation": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/runtime-preservation-r2-final.json",
+      "size_bytes": 977,
+      "sha256": "5da999a8ac1953460a94d54fa978cfdfeb5839e9c2f9f7f34ae0798bcb5d88ff"
+    },
+    "retained_R1_checkpoint": {
+      "path": "docs/streaming/S5_04_NATURAL_WORN_BODY_NATIVE_R1_CHECKPOINT_2026_11_30.json",
+      "size_bytes": 14930,
+      "sha256": "8030fedac35cf2dba79992090025355928abf64b51fc2ce374fa84ada28f6372"
+    }
+  },
+  "same_frame": {
+    "actor_id": 1,
+    "armor_instance": 117704282361364481,
+    "world_epoch": 4,
+    "frame_epoch": 642,
+    "capture_sequence": 642,
+    "carrier_sample": {
+      "cell": [
+        0,
+        4,
+        0
+      ],
+      "field_incarnation": 84,
+      "field_revision": 4,
+      "packed": 176,
+      "physical": true,
+      "ready": true,
+      "state": 2
+    },
+    "presentation": {
+      "before": [
+        0.0,
+        0.7333333492279053
+      ],
+      "dt": 0.007387899793684483,
+      "eased": [
+        0.0,
+        0.7333333492279053
+      ],
+      "seeded_before": true,
+      "target": [
+        0.0,
+        0.7333333492279053
+      ]
+    },
+    "actor_range": [
+      0,
+      17
+    ],
+    "body_range": [
+      0,
+      16
+    ],
+    "worn_range": [
+      16,
+      17
+    ],
+    "actual_carrier_queries": 1,
+    "actual_item_queries": 0
+  },
+  "worn": {
+    "accepted_material0": {
+      "reference": {
+        "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/worn-reference-r2.json",
+        "size_bytes": 15550,
+        "sha256": "215786e97e35a8b5db229e0d621d6206e6797aeaf93a448396c8f510e6500a00"
+      },
+      "probes": [
+        {
+          "pixel_gl": [
+            766,
+            454
+          ],
+          "queue_index": 16,
+          "margin": 0.31098125944458693,
+          "expected_depth": 0.9736178894815746,
+          "observed_depth": 0.9736178517341614,
+          "primitive": 0,
+          "expected_rgba": [
+            23,
+            10,
+            3,
+            255
+          ],
+          "observed_rgba": [
+            22,
+            10,
+            3,
+            255
+          ],
+          "rgb_pass": true,
+          "source_lod": 0.18506252565243125,
+          "source_lod_interval": [
+            0,
+            1.1850625256524312
+          ],
+          "nominal_rgb_pass": true,
+          "expected_rgba_interval": {
+            "lower": [
+              22,
+              10,
+              3,
+              255
+            ],
+            "upper": [
+              23,
+              10,
+              3,
+              255
+            ]
+          }
+        },
+        {
+          "pixel_gl": [
+            834,
+            474
+          ],
+          "queue_index": 16,
+          "margin": 0.16216183621937952,
+          "expected_depth": 0.9736178894692369,
+          "observed_depth": 0.9736178517341614,
+          "primitive": 0,
+          "expected_rgba": [
+            25,
+            13,
+            4,
+            255
+          ],
+          "observed_rgba": [
+            25,
+            13,
+            4,
+            255
+          ],
+          "rgb_pass": true,
+          "source_lod": 0.18506299224763037,
+          "source_lod_interval": [
+            0,
+            1.1850629922475844
+          ],
+          "nominal_rgb_pass": true,
+          "expected_rgba_interval": {
+            "lower": [
+              25,
+              12,
+              4,
+              255
+            ],
+            "upper": [
+              25,
+              13,
+              4,
+              255
+            ]
+          }
+        },
+        {
+          "pixel_gl": [
+            796,
+            480
+          ],
+          "queue_index": 16,
+          "margin": 0.18708147460242433,
+          "expected_depth": 0.9737807479337389,
+          "observed_depth": 0.9737793803215027,
+          "primitive": 0,
+          "expected_rgba": [
+            22,
+            10,
+            3,
+            255
+          ],
+          "observed_rgba": [
+            22,
+            10,
+            3,
+            255
+          ],
+          "rgb_pass": true,
+          "source_lod": 3.7589402016611992,
+          "source_lod_interval": [
+            3.7588859155838668,
+            4.2713476256953165
+          ],
+          "nominal_rgb_pass": true,
+          "expected_rgba_interval": {
+            "lower": [
+              22,
+              10,
+              3,
+              255
+            ],
+            "upper": [
+              22,
+              11,
+              4,
+              255
+            ]
+          }
+        }
+      ],
+      "outline_visibility": [
+        {
+          "pixel_gl": [
+            766,
+            454
+          ],
+          "source_D24": 0.9736178894815746,
+          "nominal_rgba": [
+            23,
+            10,
+            3,
+            255
+          ],
+          "covering_but_farther_lines": [
+            {
+              "draw_order": 1,
+              "segment": 3,
+              "whole_segment_depth_lower": 0.9848418238434491
+            }
+          ]
+        },
+        {
+          "pixel_gl": [
+            834,
+            474
+          ],
+          "source_D24": 0.9736178894692369,
+          "nominal_rgba": [
+            25,
+            13,
+            4,
+            255
+          ],
+          "covering_but_farther_lines": [
+            {
+              "draw_order": 1,
+              "segment": 1,
+              "whole_segment_depth_lower": 0.9848418239452262
+            }
+          ]
+        },
+        {
+          "pixel_gl": [
+            796,
+            480
+          ],
+          "source_D24": 0.9737807479337389,
+          "nominal_rgba": [
+            22,
+            10,
+            3,
+            255
+          ],
+          "covering_but_farther_lines": []
+        }
+      ]
+    },
+    "accepted_material1": {
+      "reference": {
+        "path": "build/desktop-msvc/s5-natural-worn-body/worn-outline-qualified-reference-r2-joined.json",
+        "size_bytes": 29632,
+        "sha256": "7fd5882bb87c0a960cd345c9731923c5766bc370ef2e3e593e49f61ad08a8890"
+      },
+      "locator": "$.material_verdicts['1']",
+      "probes": [
+        {
+          "pixel_gl": [
+            772,
+            468
+          ],
+          "queue_index": 16,
+          "margin": 0.13174442824192767,
+          "expected_depth": 0.9725181156373146,
+          "observed_depth": 0.9725180864334106,
+          "primitive": 1,
+          "expected_rgba": [
+            13,
+            5,
+            2,
+            255
+          ],
+          "observed_rgba": [
+            13,
+            5,
+            2,
+            255
+          ],
+          "rgb_pass": true,
+          "source_lod": 0.12656151601317822,
+          "source_lod_interval": [
+            0.12656151601317822,
+            0.6265615168640257
+          ],
+          "nominal_rgb_pass": true,
+          "expected_rgba_interval": {
+            "lower": [
+              13,
+              5,
+              2,
+              255
+            ],
+            "upper": [
+              13,
+              5,
+              2,
+              255
+            ]
+          }
+        },
+        {
+          "pixel_gl": [
+            796,
+            466
+          ],
+          "queue_index": 16,
+          "margin": 0.15860059825198586,
+          "expected_depth": 0.9725181156385994,
+          "observed_depth": 0.9725180864334106,
+          "primitive": 1,
+          "expected_rgba": [
+            12,
+            5,
+            2,
+            255
+          ],
+          "observed_rgba": [
+            12,
+            5,
+            2,
+            255
+          ],
+          "rgb_pass": true,
+          "source_lod": 0.12656151614704217,
+          "source_lod_interval": [
+            0.12656151614704217,
+            0.6265615162553653
+          ],
+          "nominal_rgb_pass": true,
+          "expected_rgba_interval": {
+            "lower": [
+              12,
+              5,
+              2,
+              255
+            ],
+            "upper": [
+              12,
+              5,
+              2,
+              255
+            ]
+          }
+        },
+        {
+          "pixel_gl": [
+            820,
+            468
+          ],
+          "queue_index": 16,
+          "margin": 0.21339674334035647,
+          "expected_depth": 0.9725181156373145,
+          "observed_depth": 0.9725180864334106,
+          "primitive": 1,
+          "expected_rgba": [
+            14,
+            6,
+            3,
+            255
+          ],
+          "observed_rgba": [
+            14,
+            6,
+            3,
+            255
+          ],
+          "rgb_pass": true,
+          "source_lod": 0.12656512020650512,
+          "source_lod_interval": [
+            0.12656512020650512,
+            0.6265651208408174
+          ],
+          "nominal_rgb_pass": true,
+          "expected_rgba_interval": {
+            "lower": [
+              14,
+              6,
+              3,
+              255
+            ],
+            "upper": [
+              14,
+              6,
+              3,
+              255
+            ]
+          }
+        }
+      ]
+    },
+    "actual_primitives": [
+      {
+        "primitive": 0,
+        "material": 0,
+        "indices": 240,
+        "program": 61,
+        "texture": 136
+      },
+      {
+        "primitive": 1,
+        "material": 1,
+        "indices": 168,
+        "program": 61,
+        "texture": 136
+      }
+    ],
+    "own_cell_override": false,
+    "source_rgb_probe_count": 6
+  },
+  "torso": {
+    "reference": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/torso-reference-r2.json",
+      "size_bytes": 4364,
+      "sha256": "ba12876e7fa16df6db315ab922c893349cca348bad7c76f528204548ca4230e4"
+    },
+    "bone": "body",
+    "cube": 0,
+    "texture_key": "human/appearance_male_chestnut",
+    "probes": [
+      {
+        "pixel_gl": [
+          810,
+          368
+        ],
+        "queue_index": 0,
+        "margin": 0.30231972156014375,
+        "expected_depth": 0.9734315320553808,
+        "observed_depth": 0.9734314680099487,
+        "texel_xy_from_top": [
+          10,
+          45
+        ],
+        "atlas_rgba": [
+          35,
+          93,
+          95,
+          255
+        ],
+        "expected_rgba": [
+          9,
+          25,
+          26,
+          255
+        ],
+        "observed_rgba": [
+          9,
+          25,
+          26,
+          255
+        ]
+      },
+      {
+        "pixel_gl": [
+          780,
+          408
+        ],
+        "queue_index": 0,
+        "margin": 0.1342826056214702,
+        "expected_depth": 0.9739184600371312,
+        "observed_depth": 0.9739183783531189,
+        "texel_xy_from_top": [
+          6,
+          40
+        ],
+        "atlas_rgba": [
+          45,
+          103,
+          105,
+          255
+        ],
+        "expected_rgba": [
+          12,
+          28,
+          28,
+          255
+        ],
+        "observed_rgba": [
+          12,
+          28,
+          28,
+          255
+        ]
+      },
+      {
+        "pixel_gl": [
+          780,
+          376
+        ],
+        "queue_index": 0,
+        "margin": 0.14174053907467193,
+        "expected_depth": 0.973528917651731,
+        "observed_depth": 0.9735288619995117,
+        "texel_xy_from_top": [
+          6,
+          44
+        ],
+        "atlas_rgba": [
+          32,
+          90,
+          92,
+          255
+        ],
+        "expected_rgba": [
+          9,
+          24,
+          25,
+          255
+        ],
+        "observed_rgba": [
+          9,
+          24,
+          25,
+          255
+        ]
+      }
+    ],
+    "source_rgb_probe_count": 3,
+    "all_RGBA_exact": true,
+    "selection_line_control": {
+      "pixel_gl": [
+        780,
+        394
+      ],
+      "outline_order": 0,
+      "segment_index": 4,
+      "margin": 0.3968698398329466,
+      "expected_depth": 0.9585850935509855,
+      "hidden_torso_depth": 0.9737480352435186,
+      "observed_depth": 0.9585850238800049
+    }
+  },
+  "outline": {
+    "passes": 1,
+    "actual_line_issues": 2,
+    "source_vertices": 8,
+    "source_indices": 24,
+    "draws": [
+      {
+        "order": 0,
+        "cell": [
+          0,
+          5,
+          2
+        ],
+        "before_body": true,
+        "draw_mode": 1,
+        "index_count": 24,
+        "line_width": 2.0,
+        "depth_func": 513
+      },
+      {
+        "order": 1,
+        "cell": [
+          0,
+          6,
+          -3
+        ],
+        "before_body": true,
+        "draw_mode": 1,
+        "index_count": 24,
+        "line_width": 2.0,
+        "depth_func": 513
+      }
+    ],
+    "source_geometry_precedes_all_color_and_depth_reads": true
+  },
+  "mip_contract": {
+    "name": "source-box-interval-v2",
+    "level0_source_exact": true,
+    "levels_verified": 10,
+    "source_envelope": {
+      "passed": true,
+      "source_interval_all_levels": [
+        {
+          "level": 0,
+          "size": [
+            512,
+            512
+          ],
+          "below": 0,
+          "above": 0,
+          "maximum_below": 0,
+          "maximum_above": 0,
+          "first_exclusion": null
+        },
+        {
+          "level": 1,
+          "size": [
+            256,
+            256
+          ],
+          "below": 0,
+          "above": 0,
+          "maximum_below": 0,
+          "maximum_above": 0,
+          "first_exclusion": null
+        },
+        {
+          "level": 2,
+          "size": [
+            128,
+            128
+          ],
+          "below": 0,
+          "above": 0,
+          "maximum_below": 0,
+          "maximum_above": 0,
+          "first_exclusion": null
+        },
+        {
+          "level": 3,
+          "size": [
+            64,
+            64
+          ],
+          "below": 0,
+          "above": 0,
+          "maximum_below": 0,
+          "maximum_above": 0,
+          "first_exclusion": null
+        },
+        {
+          "level": 4,
+          "size": [
+            32,
+            32
+          ],
+          "below": 0,
+          "above": 0,
+          "maximum_below": 0,
+          "maximum_above": 0,
+          "first_exclusion": null
+        },
+        {
+          "level": 5,
+          "size": [
+            16,
+            16
+          ],
+          "below": 0,
+          "above": 0,
+          "maximum_below": 0,
+          "maximum_above": 0,
+          "first_exclusion": null
+        },
+        {
+          "level": 6,
+          "size": [
+            8,
+            8
+          ],
+          "below": 0,
+          "above": 0,
+          "maximum_below": 0,
+          "maximum_above": 0,
+          "first_exclusion": null
+        },
+        {
+          "level": 7,
+          "size": [
+            4,
+            4
+          ],
+          "below": 0,
+          "above": 0,
+          "maximum_below": 0,
+          "maximum_above": 0,
+          "first_exclusion": null
+        },
+        {
+          "level": 8,
+          "size": [
+            2,
+            2
+          ],
+          "below": 0,
+          "above": 0,
+          "maximum_below": 0,
+          "maximum_above": 0,
+          "first_exclusion": null
+        },
+        {
+          "level": 9,
+          "size": [
+            1,
+            1
+          ],
+          "below": 0,
+          "above": 0,
+          "maximum_below": 0,
+          "maximum_above": 0,
+          "first_exclusion": null
+        }
+      ],
+      "actual_parent_child_consistency": [
+        {
+          "level": 1,
+          "size": [
+            256,
+            256
+          ],
+          "below": 0,
+          "above": 0,
+          "maximum_below": 0,
+          "maximum_above": 0,
+          "first_exclusion": null
+        },
+        {
+          "level": 2,
+          "size": [
+            128,
+            128
+          ],
+          "below": 0,
+          "above": 0,
+          "maximum_below": 0,
+          "maximum_above": 0,
+          "first_exclusion": null
+        },
+        {
+          "level": 3,
+          "size": [
+            64,
+            64
+          ],
+          "below": 0,
+          "above": 0,
+          "maximum_below": 0,
+          "maximum_above": 0,
+          "first_exclusion": null
+        },
+        {
+          "level": 4,
+          "size": [
+            32,
+            32
+          ],
+          "below": 0,
+          "above": 0,
+          "maximum_below": 0,
+          "maximum_above": 0,
+          "first_exclusion": null
+        },
+        {
+          "level": 5,
+          "size": [
+            16,
+            16
+          ],
+          "below": 0,
+          "above": 0,
+          "maximum_below": 0,
+          "maximum_above": 0,
+          "first_exclusion": null
+        },
+        {
+          "level": 6,
+          "size": [
+            8,
+            8
+          ],
+          "below": 0,
+          "above": 0,
+          "maximum_below": 0,
+          "maximum_above": 0,
+          "first_exclusion": null
+        },
+        {
+          "level": 7,
+          "size": [
+            4,
+            4
+          ],
+          "below": 0,
+          "above": 0,
+          "maximum_below": 0,
+          "maximum_above": 0,
+          "first_exclusion": null
+        },
+        {
+          "level": 8,
+          "size": [
+            2,
+            2
+          ],
+          "below": 0,
+          "above": 0,
+          "maximum_below": 0,
+          "maximum_above": 0,
+          "first_exclusion": null
+        },
+        {
+          "level": 9,
+          "size": [
+            1,
+            1
+          ],
+          "below": 0,
+          "above": 0,
+          "maximum_below": 0,
+          "maximum_above": 0,
+          "first_exclusion": null
+        }
+      ],
+      "scope": "conditional 2x2 box with outward UNORM8 quantization"
+    },
+    "RGB_gate": "Original nominal +/-2 AND observed within +/-2 of EVERY independent source interval endpoint; exact opaque output alpha255.",
+    "source_selector_unchanged": true,
+    "GPU_values_used_for_expected_colors_or_selector": false,
+    "scope": "Conditional observed mip-envelope support under the stated LOD/profile. Neither a mandatory OpenGL box kernel nor an exact driver algorithm is claimed. Original exact-v1 stays distinct/default and its FAIL remains."
+  },
+  "controls": {
+    "distinct_validated": 33,
+    "torso": 16,
+    "worn_original_branches": 14,
+    "worn_additional_material": 3,
+    "all_pristine_receipts_byte_equal": true,
+    "originals_unchanged": true,
+    "first_depth_negative_harness_gap": "Initial copied input lacked PNG; only that stored D24 control was replayed with the pristine missing PNG. First13/14 aggregate retained; typed recovery passed."
+  },
+  "strict_geometry": {
+    "probes_per_material": 3,
+    "RGB_probes_total": 9,
+    "margin": 0.12,
+    "separation": 24,
+    "RGB_tolerance": 2,
+    "source_expected_coordinates_chosen_before_readback": true
+  },
+  "QA_memory": {
+    "observer_inline_bytes": 2280,
+    "outline_inline_bytes": 752,
+    "logical_depth_bytes": 5760000,
+    "logical_mip_bytes": 1398100,
+    "scope": "Observed inline sizes/logical raw payloads and restored GL states only; not total heap/driver/CRT/process/E12 budgets."
+  },
+  "runtime": {
+    "process_pid": 9348,
+    "app_exit": 0,
+    "hang_killed": false,
+    "native_frames": 642,
+    "requested_seconds": 45,
+    "diagnostic_relocations": 0,
+    "normal_shutdown_requested": true,
+    "metrics": "UNTESTED_DISABLED",
+    "one_scene_execution_this_wave": true,
+    "one_QA_world_archived": true
+  },
+  "historical_failures_preserved": {
+    "exact_v1_R1_FAIL": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r1/worn-reference-r1.json",
+      "size_bytes": 9739,
+      "sha256": "b9584bf800863cb130269770cbf9f658db80914f56b6c42c5e64c0ffb19355b6"
+    },
+    "torso_R1_missing_line_FAIL": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r1/torso-reference-r1.json",
+      "size_bytes": 257,
+      "sha256": "977de6a0f604a03f1a0165bc0f570b343009e712fcef085efb438c49fe8fca69"
+    },
+    "unmasked_material1_R2_FAIL": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/worn-material1-reference-r2.json",
+      "size_bytes": 9725,
+      "sha256": "a1977618cdc5ae534ab8ab7fb3cc365c991b8470edb82d5b6237645b318dd45b"
+    },
+    "outline_tuple_list_representation_FAIL": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/worn-outline-qualified-reference-r2.json",
+      "size_bytes": 13181,
+      "sha256": "23275b9f9973a075735598945ea285a708dc4c355ab8a23bcff89f8286ce458f"
+    },
+    "alternate_material0_trial": {
+      "passed": false,
+      "reference": {
+        "path": "build/desktop-msvc/s5-natural-worn-body/worn-outline-qualified-reference-r2-joined.json",
+        "size_bytes": 29632,
+        "sha256": "7fd5882bb87c0a960cd345c9731923c5766bc370ef2e3e593e49f61ad08a8890"
+      },
+      "locator": "$.material_verdicts['0']",
+      "cause": "Unattributed closer surface; no exact occluder claim."
+    },
+    "first_worn_depth_negative_missing_PNG": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/actual-copy-controls-worn-r2/controls-summary.json",
+      "size_bytes": 21809,
+      "sha256": "8e623e66a014ce5417f08fa5e6a8bbeb94ad5cc5c3ab280ba42f8532ff8b2d67"
+    }
+  },
+  "regressions": {
+    "joint_offline_tests": 51,
+    "all_pass": true,
+    "legacy_driver": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/driver-regression.json",
+      "size_bytes": 19942,
+      "sha256": "28f99cca22bd41b335562a877864f823e95ad2accb4c94163c91730d0bb926bf"
+    },
+    "cargo_driver": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/driver-cargo.json",
+      "size_bytes": 4831,
+      "sha256": "9d7d196d350ebdb5f24f9a5213970f6cb3532991f6292304093678e54c8d5de5"
+    },
+    "effect_driver": {
+      "path": "build/desktop-msvc/s5-natural-worn-body/native-r2/driver-effect.json",
+      "size_bytes": 20881,
+      "sha256": "3e5f10fe50dfd1e1672546375b2fdcd22c1dd1821a7302d5be28173cdaea8dea"
+    }
+  },
+  "open": [
+    "All other original S5.04 consumers/creature variants/legacy worn/FP arm policy, backend/wet/transparent/UI/static/pending/profile rows.",
+    "S4.02 E11/C06/E12, actual qualified same-host/cache performance baseline and original full S0-S6 native/performance/memory/stage reconciliation."
+  ],
+  "work_package_progress": {
+    "completed": 30,
+    "total": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  },
+  "full_S0_S6_complete": false
+}
