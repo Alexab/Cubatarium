@@ -1,0 +1,543 @@
+{
+  "schema": "s5.04.fp-procedural-field-acceptance.v1",
+  "status": "PASS_SCOPED_GAMEPLAY_PROCEDURAL_HELD_NATIVE_MATERIAL_PARENT_OPEN",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "scope": "Production procedural held parts now use the existing physical actor-eye intensity. Native proof is one ordinary wood_pickaxe source-coded rod/right/idle/interior-lit Windows Release1600x900 frame. DirectGL world0/.25/1 and studio isolation are separate cases.",
+  "previous_scoped_acceptance": {
+    "path": "docs/streaming/S5_04_FP_HELD_BLOCK_FIELD_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 22689,
+    "sha256": "8b5875e83b037666ad2a53865c9f2e61d1e130bc8e20910a4d85757620976a67"
+  },
+  "implementation": {
+    "renderer_commit": "316f887ce",
+    "native_integration_commit": "24074328a",
+    "verifier_commit": "ed6254f8e",
+    "compiled_source": "ed6254f8eddf0f6e7bae20589840dae7999e3072",
+    "source_sha256": "602f018af5aab1e8c2cb08c088168d934bdbf1bd007a1c99fd0799142f2454a4",
+    "exe_sha256": "a31f647808829c2412b6907892abc4244fe831a3555bcf223f751c116882feb8",
+    "migration": "After ordinary glTF path declines, DrawHeld selects existing world-item program and DrawingItemLight for ALL procedural parts, then restores generic shader. Studio default keeps old generic material; no new scene-light request, shader owner or production part cap.",
+    "provenance": "Actual ToolParts records effective model path, original ReadAssetText outcome, parsed count and source fallback branch. Native source_readfalse/fallback_rodtrue/parsed0/part_count1/issued1. Only model path changed in isolated QA item override; original definitions, visual/pose fields and source geometry retained. Missing external.gltf stays absent; no inspection override.",
+    "source_material": "Original immutable cube24vertices/36uint32indices with source FNV and actual VAO/VBO/EBO/layout/binder. Source-coded rod uses unchanged ToolJsonOffset/SizeToArm*.85 and .04min extents. PartRGB185/190/200 selects actual MetalTex180/185/195/255; selector is not sampled color.",
+    "color": "Existing piecewise sRGB decode(source), multiply independently certified physical eye gain, encode; sourcealpha preserved.",
+    "observer_inline_bytes": 1232,
+    "native_capture_owner_inline_bytes": 400,
+    "ownership": "One optional procedural audit; only first issue observed with explicit overflow for further parts, all production parts continue drawing. Existing single5.76MB float scratch reused for two D24 stages, preGUIRGBA and4texturebytes then released. Added pointer changes QA owner inline size; local delta does not certify whole-runtime memory.",
+    "shared_capture_compatibility": "Block filenames/receipt schema and both refusal paths preserved by shared textured-transfer helper; existing arm/block/legacy actual GL regressions PASS."
+  },
+  "native": {
+    "pid": 12452,
+    "app_exit": 0,
+    "wrapper_exit": 0,
+    "frames": 388,
+    "wall_elapsed_sec": 82.3135,
+    "requested_seconds": 45,
+    "resolution": [
+      1600,
+      900
+    ],
+    "diagnostic_relocations_after_start": 0,
+    "teleport_cruise": false,
+    "metrics_enabled": false,
+    "runs": 1,
+    "first_reference": "PASS_WITHOUT_SOURCE_POSE_TOLERANCE_OR_VERIFIER_RETUNE_AFTER_CAPTURE",
+    "identity": {
+      "capture_sequence": 388,
+      "streaming_frame_epoch": 388,
+      "world_epoch": 4,
+      "actor_id": 1,
+      "item_instance": 117704963055026177
+    }
+  },
+  "independent_reference": {
+    "schema": "fp-procedural-reference.v1",
+    "passed": true,
+    "identity": {
+      "capture_sequence": 388,
+      "streaming_frame_epoch": 388,
+      "world_epoch": 4,
+      "actor_id": 1,
+      "item_instance": 117704963055026177
+    },
+    "profile": "ordinary unpinned right-hand world-lit procedural wood_pickaxe rod",
+    "field": {
+      "cell": [
+        0,
+        5,
+        0
+      ],
+      "packed": 192,
+      "field_incarnation": 84,
+      "field_revision": 4,
+      "independent_gain": 0.0673211744448954
+    },
+    "ordinary_issue": {
+      "program": 114,
+      "texture": 129,
+      "vao": 18,
+      "vbo": 33,
+      "ebo": 34,
+      "index_count": 36,
+      "cpu_geometry_index_fnv1a64": 10769351474325007673,
+      "authored_metal_rgba": [
+        180,
+        185,
+        195,
+        255
+      ],
+      "part_selector_rgb": [
+        185,
+        190,
+        200
+      ],
+      "authored_offset": [
+        0.0,
+        -0.5030458508937586,
+        -0.2736909817074158
+      ],
+      "authored_extent": [
+        0.059500000000000004,
+        0.20417469655494888,
+        0.3131256304791939
+      ]
+    },
+    "source_candidate_counts": {
+      "right_arm_raster": 3477,
+      "left_arm_raster": 2530,
+      "rod_raster": 6203,
+      "visible_opaque_candidates": 2546
+    },
+    "probes": [
+      {
+        "pixel_gl": [
+          1104,
+          26
+        ],
+        "face": 3,
+        "margin": 0.330197400527832,
+        "expected_rgba": [
+          49,
+          51,
+          54,
+          255
+        ],
+        "observed_rgba": [
+          49,
+          51,
+          54,
+          255
+        ],
+        "staged_depth": {
+          "expected": [
+            0.9513863557098663,
+            0.9494919552966495
+          ],
+          "actual": [
+            0.9513862133026123,
+            0.9494919776916504
+          ]
+        }
+      },
+      {
+        "pixel_gl": [
+          1082,
+          252
+        ],
+        "face": 2,
+        "margin": 0.120204702916972,
+        "expected_rgba": [
+          49,
+          51,
+          54,
+          255
+        ],
+        "observed_rgba": [
+          49,
+          51,
+          54,
+          255
+        ],
+        "staged_depth": {
+          "expected": [
+            1.0,
+            0.9531999468541893
+          ],
+          "actual": [
+            1.0,
+            0.9531998038291931
+          ]
+        }
+      },
+      {
+        "pixel_gl": [
+          1164,
+          146
+        ],
+        "face": 4,
+        "margin": 0.15668709562376637,
+        "expected_rgba": [
+          49,
+          51,
+          54,
+          255
+        ],
+        "observed_rgba": [
+          49,
+          51,
+          54,
+          255
+        ],
+        "staged_depth": {
+          "expected": [
+            1.0,
+            0.9426237181153271
+          ],
+          "actual": [
+            1.0,
+            0.9426236748695374
+          ]
+        }
+      }
+    ],
+    "maximum_pose_matrix_error": 1.194546205007807e-07,
+    "thresholds": {
+      "rgb": 2,
+      "depth": 1.5497207655812417e-05,
+      "matrix": 1.52587890625e-05,
+      "margin": 0.12,
+      "separation_pixels": 24
+    },
+    "inputs": {
+      "report_sha256": "4ec8cc6a26a81a5f2e720eb2a7d5ed5f0a2fc9e8a26c02b86d67005e82833152",
+      "fixture_sha256": "fc2abed780b57174d7e53ca8f0b096745ba6c06caecd42fa79613d711fdca5cd",
+      "pre_gui_rgba_sha256": "44827904bed539c1d5ab523496af891c22c8d552f1c74eaf81eecbd5de07bdff",
+      "level0_metal_rgba_sha256": "a50a04f6dcc936fecba7917685d23ead9809df733fb5649f929fa795a4c48f4b",
+      "depth_sha256": [
+        "662da0f2248c0515d51336982d48c7019dae4ebec2a518a5d9101886418e4214",
+        "932c0d6dc39419cf99a7b8d73478841ba9233c3cdbcd1181fd1cfcfbcb6abe53"
+      ],
+      "arm_source_sha256": "a9941d73ce3f369721db98697f5009526e4cf5a7b9c03b623968bdcab299ff96",
+      "arm_atlas_sha256": "f9a5f5ac913848f162c6b28386b5ccb4bd9ebfc9b15ce18fa55fab256d5b0f9d",
+      "original_item_definition_sha256": "28b79aef86306077ec405869d1e5dc64f75b0611ce696fcf94550abb2f4d60ff",
+      "staged_item_definition_sha256": "62f8931399cffd4182fa0cf4967e3dcc6bb632ab7db5d1cc1f51f3c82ce7b745",
+      "shader_sha256": {
+        "vshader.glsl": "13a3bf316f000e0f3fb863656f08dd88ac4e96b7e8ddb95d5ffceeab37401dd9",
+        "fshader_fp_legacy_item.glsl": "0b10ae37bda5439d7e69c7a61c102e5137f09454939648162a3ece72489b9733"
+      }
+    }
+  },
+  "readback": "Full1600x900 RGBA8 before GUI, actual selected1x1 normalized RGBA level0, two typed D24 stages; exact5identity fields and PBO/PACK/readFBO/readbuffer/activeunit/unit0binding restoration. Source selection before payload reads:3opaque visible probes margin.12/separation24; constant1x1 needs no texel-boundary exclusion.",
+  "provider": "Captured epoch4/frame388 has one existing fp_item eye request(0,5,0) ready0/12 inc84/rev4 and a separate existing item request(-1,4,2). Two total; no extra FP request. This is not a global provider bound.",
+  "actual_GL_driver": {
+    "status": "PASS",
+    "driver": "AMD Radeon (TM) Graphics",
+    "version": "3.3.0 Core Profile Context 22.20.27.09.230330",
+    "phases": [
+      "world_zero",
+      "world_quarter",
+      "world_one",
+      "studio_after_world"
+    ],
+    "scope": "Direct renderer API with ordinary definition model-only absent path, fallback-arm1280x720 pose and real SolidTex. Three preregistered geometry/RGB/alpha/depth points per phase, world0/.25/1 then studio ignoring .25.",
+    "affected_regressions": {
+      "block_phases": 4,
+      "arm_phases": 4,
+      "legacy_rows": 9,
+      "legacy_provider_controls": "PASS"
+    },
+    "focused_python_tests": 5
+  },
+  "negative_controls": {
+    "passed": 7,
+    "names": [
+      "wrong-procedural-gain",
+      "studio-in-world-issue",
+      "wrong-fallback-source-kind",
+      "wrong-rgba-pack-restore",
+      "black-fixed-rod-rgb",
+      "wrong-fixed-rod-full-depth",
+      "wrong-observed-metal-level0-texel"
+    ],
+    "pristine_restored_full_reference_byte_equal": true,
+    "reference_sha256": "a8d1f9a1792b3d6f644712a2fe85057bdf5e4368c9bd3e2b498462e0f6ca947e",
+    "originals_unchanged": true
+  },
+  "archived_replay": "After normal exit, own world+pack archived and live QA paths removed. Verifier supports same-case archived definition by exact staged SHA. Full archived replay reference byte-identical to first positive and pristine/restored control reference. Controls themselves executed with live QA pack.",
+  "retained_source_only_failures": "Two pre-native preflight outputs retained: comparison of equivalent Windows slash spelling and draft runtime_arm_atlas name versus frozen runtime_arm_skin. Corrected source-reader metadata joins; no asset/pose/RGB/depth tolerance change. Final source-only PASS precedes native.",
+  "artifacts": {
+    "native/staging-manifest.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/staging-manifest.json",
+      "size_bytes": 5243,
+      "sha256": "d7ef3d69fc40989bd5f614871ce78f2af9e5029487bf98e4e7f22caed1b1f369"
+    },
+    "native/staging-prereg-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/staging-prereg-r1.json",
+      "size_bytes": 2940,
+      "sha256": "e9ffecc8e37398f320b18688c0754a868aa21f96167732c4488d7bceee462747"
+    },
+    "native/implementation-prereg-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/implementation-prereg-r1.json",
+      "size_bytes": 4087,
+      "sha256": "679577cdbbae58b86008048be0f4727965f44e5f1c651cd64a670805c9ea3d48"
+    },
+    "native/request.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/request.json",
+      "size_bytes": 304,
+      "sha256": "534925f28a87526ecaab121be910406ae74e168d4922457fe70d1f674d8c168b"
+    },
+    "native/fixture.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/fixture.json",
+      "size_bytes": 2047,
+      "sha256": "fc2abed780b57174d7e53ca8f0b096745ba6c06caecd42fa79613d711fdca5cd"
+    },
+    "native/release-provenance.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/release-provenance.json",
+      "size_bytes": 319553,
+      "sha256": "052d588263f898454c816ea5c36c29942f6253dbc82d718f96dc3b7cb82cb937"
+    },
+    "native/verified-Cubatarium.exe": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/verified-Cubatarium.exe",
+      "size_bytes": 20531712,
+      "sha256": "a31f647808829c2412b6907892abc4244fe831a3555bcf223f751c116882feb8"
+    },
+    "native/runtime-invocation.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/runtime-invocation.json",
+      "size_bytes": 1108,
+      "sha256": "52107e28bafdd05a1bc2decb9ce590a1e796350f7b703e076ad999a24e071bfa"
+    },
+    "native/flight.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/flight.json",
+      "size_bytes": 6034,
+      "sha256": "3300c255ca419eddd1682c69fb10eb56a347b4799f46c76d83e1792edf09d2ab"
+    },
+    "native/runtime/flight_sim_report.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/runtime/flight_sim_report.json",
+      "size_bytes": 2057,
+      "sha256": "95d2f7303a8adcb652d0d96d2432471d01fd76aaaa7d078429ef52f4f8a1485b"
+    },
+    "native/runtime-restoration.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/runtime-restoration.json",
+      "size_bytes": 343,
+      "sha256": "dbc67a728ed4cb66af3f709f712e3313329c8112f9bfd4df707898c2e6e7aeca"
+    },
+    "native/runtime-archive.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/runtime-archive.json",
+      "size_bytes": 788,
+      "sha256": "f6a2a38ed34064b3ff129a5c8d82b380e6c5e1243086766a5f13afba7799c9d8"
+    },
+    "native/native.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/native.json",
+      "size_bytes": 33317,
+      "sha256": "4ec8cc6a26a81a5f2e720eb2a7d5ed5f0a2fc9e8a26c02b86d67005e82833152"
+    },
+    "native/material-reference-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/material-reference-r1.json",
+      "size_bytes": 4040,
+      "sha256": "a8d1f9a1792b3d6f644712a2fe85057bdf5e4368c9bd3e2b498462e0f6ca947e"
+    },
+    "native/provider-join-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/provider-join-r1.json",
+      "size_bytes": 2160,
+      "sha256": "fdcb45544c68f2956e52c75f2afa1740bcc9f123c132c8c551fa0bcac6ae5d82"
+    },
+    "native/actual-copy-controls-r1/controls-summary.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/actual-copy-controls-r1/controls-summary.json",
+      "size_bytes": 12989,
+      "sha256": "5933cb5267215090d1c240d58290ca2897fce82526d7a70a7c18aa93d90d8923"
+    },
+    "native/fp-procedural.pre-gui.rgba8": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/fp-procedural.pre-gui.rgba8",
+      "size_bytes": 5760000,
+      "sha256": "44827904bed539c1d5ab523496af891c22c8d552f1c74eaf81eecbd5de07bdff"
+    },
+    "native/fp-procedural.texture-level0.rgba8": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/fp-procedural.texture-level0.rgba8",
+      "size_bytes": 4,
+      "sha256": "a50a04f6dcc936fecba7917685d23ead9809df733fb5649f929fa795a4c48f4b"
+    },
+    "native/fp-right-arm.depth-f32": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/fp-right-arm.depth-f32",
+      "size_bytes": 5760000,
+      "sha256": "662da0f2248c0515d51336982d48c7019dae4ebec2a518a5d9101886418e4214"
+    },
+    "native/fp-full.depth-f32": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/fp-full.depth-f32",
+      "size_bytes": 5760000,
+      "sha256": "932c0d6dc39419cf99a7b8d73478841ba9233c3cdbcd1181fd1cfcfbcb6abe53"
+    },
+    "native/wood_pickaxe.png": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/wood_pickaxe.png",
+      "size_bytes": 841431,
+      "sha256": "c89c4f5cd1c32fb6d9d37fbc35c89a05a46c7f1d8ef6644f5218f6ca739f8354"
+    },
+    "native/archived-replay-reference-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/archived-replay-reference-r1.json",
+      "size_bytes": 4040,
+      "sha256": "a8d1f9a1792b3d6f644712a2fe85057bdf5e4368c9bd3e2b498462e0f6ca947e"
+    },
+    "native/archived-replay-r1.log": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/archived-replay-r1.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver-material-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/driver-material-r1.json",
+      "size_bytes": 7797,
+      "sha256": "7625cbed8b0c9bfea11f6f133dadd09a2ef823d9f120b1279450c33f4eb78a5b"
+    },
+    "driver-material-r1.log": {
+      "path": "build/desktop-msvc/s5-fp-procedural/driver-material-r1.log",
+      "size_bytes": 240,
+      "sha256": "e33a404517f490a1cb8404ab86c81e52068f2b4c5c8f4783a36d8017e37c7d88"
+    },
+    "driver-block-regression-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/driver-block-regression-r1.json",
+      "size_bytes": 8257,
+      "sha256": "391bea7eb9fae42907269491fa65cf39ab7bfff82cd65eba4e54b5c9bdcd639d"
+    },
+    "driver-block-regression-r1.log": {
+      "path": "build/desktop-msvc/s5-fp-procedural/driver-block-regression-r1.log",
+      "size_bytes": 105,
+      "sha256": "25e918d5a819d6579eb11080a14bf57e48ad30159fd31ff6d4e5722e46df3f39"
+    },
+    "driver-arm-regression-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/driver-arm-regression-r1.json",
+      "size_bytes": 18620,
+      "sha256": "58e357aec59d6651728680ef43940725db0da5234dc07172f45c96b384b4f9a4"
+    },
+    "driver-arm-regression-r1.log": {
+      "path": "build/desktop-msvc/s5-fp-procedural/driver-arm-regression-r1.log",
+      "size_bytes": 147,
+      "sha256": "f1a335a22c604e2e51429e9e19bb8f6b47448ac6b45df54bf4ac50df07c6c63e"
+    },
+    "driver-legacy-regression-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/driver-legacy-regression-r1.json",
+      "size_bytes": 19938,
+      "sha256": "bfb5dab0e0e5002f9f34a0f5174a8a901637c34d73dde93ee3c06bdde35556d2"
+    },
+    "driver-legacy-regression-r1.log": {
+      "path": "build/desktop-msvc/s5-fp-procedural/driver-legacy-regression-r1.log",
+      "size_bytes": 493,
+      "sha256": "9c17d629eed0f6dc653eee876a14f6704a6fa75efcf3cfbb80ec70e58718c06d"
+    },
+    "driver-release-build-r1.log": {
+      "path": "build/desktop-msvc/s5-fp-procedural/driver-release-build-r1.log",
+      "size_bytes": 18222,
+      "sha256": "6c209500a5e22bd52ab6e85b50ec253356df397b0bce98bfcfc2dc03a89d0401"
+    },
+    "desktop-release-build-r1.log": {
+      "path": "build/desktop-msvc/s5-fp-procedural/desktop-release-build-r1.log",
+      "size_bytes": 16062,
+      "sha256": "81f550d94c00f5d1312570160b5a89dfb38432c555dd1a6897dbdda7b1c60b52"
+    },
+    "focused-python-r1.log": {
+      "path": "build/desktop-msvc/s5-fp-procedural/focused-python-r1.log",
+      "size_bytes": 544,
+      "sha256": "fda1a7c9e8080a5ab81217dba02b4a26d4a4b76dc509478a43ccfa96749272e6"
+    },
+    "source-feasibility-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/source-feasibility-r1.json",
+      "size_bytes": 167,
+      "sha256": "be1bf88cf9d3a6f5766aae8262fc0cab312fcef512b038789833fe910a539750"
+    },
+    "source-feasibility-path-normalized-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/source-feasibility-path-normalized-r1.json",
+      "size_bytes": 109,
+      "sha256": "6811f93376dd54de88f8b9192538f1cfeb525907fb2bde2674ac52a7f72ba088"
+    },
+    "source-feasibility-staged-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/source-feasibility-staged-r1.json",
+      "size_bytes": 4935,
+      "sha256": "d0ba7a8c82a4033d60eeada248b3b41b68e691aaacab17a3fda029c70d098997"
+    },
+    "actual-copy-controls-r1.py": {
+      "path": "build/desktop-msvc/s5-fp-procedural/actual-copy-controls-r1.py",
+      "size_bytes": 9816,
+      "sha256": "b4844931ae1e6394496a046783c1e28081d28a526ab5f95f6377ac727f2a1aae"
+    },
+    "actual-copy-controls-r1.log": {
+      "path": "build/desktop-msvc/s5-fp-procedural/actual-copy-controls-r1.log",
+      "size_bytes": 158,
+      "sha256": "42e2b185427c4392bfd30937d2bd8b8430e3cfdc9d50e1245e914ea563ae9c3f"
+    },
+    "stage-fixture-r1.py": {
+      "path": "build/desktop-msvc/s5-fp-procedural/stage-fixture-r1.py",
+      "size_bytes": 15704,
+      "sha256": "fc40a0e3dfb2c93e5127cfb2d8c4211c7fa9a01745e52bfbaeb80479e889d6f3"
+    },
+    "run-native-r1.py": {
+      "path": "build/desktop-msvc/s5-fp-procedural/run-native-r1.py",
+      "size_bytes": 4310,
+      "sha256": "6505e193a881278eb8efd2aad5e194c932110aa57fa6c3e43588c345304efaea"
+    },
+    "protected-before-r1.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/protected-before-r1.json",
+      "size_bytes": 27873,
+      "sha256": "9def8ae0f0bdd7194bddaf0ff4394fd8ddd099bf6ab61da84ac4321af4de7464"
+    },
+    "runtime-preservation-r1-final.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/runtime-preservation-r1-final.json",
+      "size_bytes": 3850,
+      "sha256": "6c43378125f9d989ba194b64d28cf02462085a7035bf40968d3873c93e8d7936"
+    },
+    "staging-r1/protected-inputs.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/staging-r1/protected-inputs.json",
+      "size_bytes": 53459,
+      "sha256": "7d2ae5b4dcf54912935adbac159c71b043f07d30ce8013e7a8c8586f0bff37f8"
+    },
+    "staging-r1/source-procedural-proof.json": {
+      "path": "build/desktop-msvc/s5-fp-procedural/staging-r1/source-procedural-proof.json",
+      "size_bytes": 3539,
+      "sha256": "8437017abb485fdf7b4a79092aedd9c583b0b083423d2650cfec8fc43f09ff09"
+    },
+    "native/raw_log_0": {
+      "path": "build/desktop-msvc/s5-fp-procedural/native-r1/runtime/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261130-134000.12452",
+      "size_bytes": 8838150,
+      "sha256": "8d4db10ab401a907b63fc83b854cd57642cf56b42a89d991b42ff1cf6989a474"
+    }
+  },
+  "baseline_masters": [
+    {
+      "path": "build/desktop-msvc/s5-fp-procedural/baseline-masters-a3e57f487/ENGINE_REMEDIATION_DEFECT_QUEUE_2026_11_20.json",
+      "size_bytes": 177572,
+      "sha256": "cbcd442bf1caaa6dd9f067e4dfd39a2dd49020b6b06e1f582074748a2f14042d"
+    },
+    {
+      "path": "build/desktop-msvc/s5-fp-procedural/baseline-masters-a3e57f487/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+      "size_bytes": 178809,
+      "sha256": "a9cbb5546bf3e56eef1b5b81bf26c9dcb67451a62c086cd3eb1af92f80bcbd7b"
+    },
+    {
+      "path": "build/desktop-msvc/s5-fp-procedural/baseline-masters-a3e57f487/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+      "size_bytes": 118193,
+      "sha256": "a92d035c787af976a1b609c7c57d5ee402f161aee6156f5d388809f33df0da71"
+    },
+    {
+      "path": "build/desktop-msvc/s5-fp-procedural/baseline-masters-a3e57f487/ENGINE_REQUIREMENT_EVIDENCE_INDEX_2026_11_20.json",
+      "size_bytes": 1020277,
+      "sha256": "705a1facee48649bb272161b051745c20327a91659c40e325ec9ceed59182e03"
+    },
+    {
+      "path": "build/desktop-msvc/s5-fp-procedural/baseline-masters-a3e57f487/S4_02_QUEUE_LIFECYCLE_CARD_2026_11_20.md",
+      "size_bytes": 1221055,
+      "sha256": "7188e30ad7feed7b2ffa2528ff8b5b066676abdc7bebb7d192210eb5b881d078"
+    },
+    {
+      "path": "build/desktop-msvc/s5-fp-procedural/baseline-masters-a3e57f487/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
+      "size_bytes": 189387,
+      "sha256": "1927658b23382c9fd85ea077090f0043e799c035ed70f4594a7cd602e42e4de0"
+    }
+  ],
+  "limitations": [
+    "Production procedural branch migrated; direct native proof only ordinary no-asset rod/right/idle/lit room. Parsed JSON parts/material variants, other hands/motions/rooms/skins/backends remain unproven.",
+    "Source CPU cube FNV plus actual immutable-source VAO/binder observation, not general GPU mesh readback. Six source arm issues qualify occlusion, not new direct arm RGB.",
+    "No performance or whole-process memory verdict from this no-metrics material run. Full final-source CPU/GPU/backend/native/RGB/wet/transparency/performance/memory matrix still required.",
+    "S4.02 E11/C06/E12 W81 provider/whole-runtime boundary and original S0-S6 acceptance, historical9pending and requested2k/actual1924x1055 distinction remain OPEN."
+  ],
+  "package_progress": {
+    "completed": 30,
+    "total": 42,
+    "final_stage_reconciliation": "OPEN",
+    "full_S0_S6_complete": false
+  }
+}

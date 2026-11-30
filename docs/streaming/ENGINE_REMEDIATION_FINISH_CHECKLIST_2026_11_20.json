@@ -1661,7 +1661,7 @@
     }
   ],
   "progress_checkpoint": "S4.06 COMPLETE after scoped Release CPU and native save/relocation acceptance.30/42 work packages complete. S4.02 remains current; S5.04..07/S6 and all final stage/matrix gates remain OPEN.",
-  "next_action": "S4.02 E11/C06/E12 stays OPEN at the existing W81 provider/whole-runtime boundary; preserve accepted source/lifetime/W83 bounds without renewed directory/OS-object enumeration, assumed locks or invented caps. S5.04 held-block world migration and one fixed stone native material join are accepted only by S5_04_FP_HELD_BLOCK_FIELD_ACCEPTANCE_2026_11_30.json:actual36index draw/current physical eye field,6source arm occluders,3source-selected exact RGBA probes,all6144atlas bytes,7copied controls/exact restore; source pose/tolerances unchanged. Prior arm/Full-transparency/synchronous-queue cards retained. Next finite consumer S5_04_FP_PROCEDURAL_FALLBACK_FIELD_SLICE_2026_11_30.json:source-only ordinary wood_pickaxe fallback rod feasibility, then procedural held-part world-light migration and one fixed native material proof; parsed variants remain separately OPEN. All original S0-S6 CPU/GPU/backend/native/RGB/wet/transparency/performance/memory/lifecycle/save-recovery scope, historical9pending and requested2k/actual1924x1055 distinction preserved.30/42 unchanged, final-stage reconciliation OPEN; refresh full matrix once at final frozen source.",
+  "next_action": "S4.02 E11/C06/E12 stays OPEN at existing W81 provider/whole-runtime boundary; preserve accepted source/lifetime/W83 bounds without renewed directory/OS-object enumeration, assumed locks or invented caps. S5.04 procedural held-part world migration and one existing no-asset wood_pickaxe rod native join accepted only by S5_04_FP_PROCEDURAL_FIELD_ACCEPTANCE_2026_11_30.json:actualsourcefallback/36indices/currenteye,3exactRGBA probes,all4texturebytes,7copied controls/exactrestore plus byte-exact archivedreplay. Parsedparts/othervariants remain OPEN; prior arm/block/Full transparency/synchronous queue cards retained. Next finite original consumer S5_04_SKINNED_RAT_BODY_FIELD_SLICE_2026_11_30.json starts source-only ordinary rat glTF palette/pose/current body-cell field/easing/material feasibility before one actual native proof; never substitute FPeye authority or forcepose. All original S0-S6 CPU/GPU/backend/native/RGB/wet/transparency/performance/memory/lifecycle/save-recovery scope,historical9pending and requested2k/actual1924x1055 distinction preserved.30/42 unchanged, final reconciliation OPEN; refresh full matrix once at final frozen source.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -2961,6 +2961,48 @@
       "path": "build/desktop-msvc/s5-fp-held-block/runtime-preservation-r1-final.json",
       "size_bytes": 3234,
       "sha256": "cb988d8b1a23adf1490b29a9f541cd6ede429b49a0d90bd961f8655c1b5d0d23"
+    },
+    "package_progress": {
+      "completed": 30,
+      "total": 42,
+      "final_stage_reconciliation": "OPEN",
+      "full_S0_S6_complete": false
+    }
+  },
+  "fp_procedural_r1_progress_2026_11_30": {
+    "status": "PROCEDURAL_HELD_WORLD_MIGRATION_AND_FIXED_ROD_NATIVE_MATERIAL_ACCEPTED_FULL_PLAN_OPEN",
+    "master_baseline_commit": "a3e57f487be0b49b0397e43edea8a799a2bf8f99",
+    "acceptance": {
+      "path": "docs/streaming/S5_04_FP_PROCEDURAL_FIELD_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 24296,
+      "sha256": "6a5324241db3a0d0702fb18eb514f3883b09e36aaffe459f35a92535c7e17e60"
+    },
+    "next_slice": {
+      "path": "docs/streaming/S5_04_SKINNED_RAT_BODY_FIELD_SLICE_2026_11_30.json",
+      "size_bytes": 5341,
+      "sha256": "a1129404b903b3c087f04b6421c4dd531304eaba7daa49be35b82ae415553566"
+    },
+    "native_source": "ed6254f8eddf0f6e7bae20589840dae7999e3072",
+    "native_runs": 1,
+    "first_native_reference": "PASS",
+    "actual_part_count": 1,
+    "actual_index_count": 36,
+    "source_selected_RGBA_probes": 3,
+    "exact_level0_RGBA_bytes": 4,
+    "copied_negatives": 7,
+    "exact_reference_restore": true,
+    "archived_replay_byte_equal": true,
+    "FP_eye_requests_at_capture": 1,
+    "all_scene_light_requests_at_capture": 2,
+    "driver_phases": 4,
+    "block_regression_phases": 4,
+    "arm_regression_phases": 4,
+    "legacy_regression_rows": 9,
+    "focused_python_tests": 5,
+    "preservation": {
+      "path": "build/desktop-msvc/s5-fp-procedural/runtime-preservation-r1-final.json",
+      "size_bytes": 3850,
+      "sha256": "6c43378125f9d989ba194b64d28cf02462085a7035bf40968d3873c93e8d7936"
     },
     "package_progress": {
       "completed": 30,

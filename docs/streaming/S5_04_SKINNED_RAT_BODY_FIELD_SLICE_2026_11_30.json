@@ -1,0 +1,93 @@
+{
+  "schema": "s5.04.skinned-rat-body-next-slice.v1",
+  "status": "SOURCE_POSE_FIELD_FEASIBILITY_PENDING_NATIVE_UNTESTED",
+  "package": "S5.04",
+  "package_status": "OPEN",
+  "previous_scoped_acceptance": {
+    "path": "docs/streaming/S5_04_FP_PROCEDURAL_FIELD_ACCEPTANCE_2026_11_30.json",
+    "size_bytes": 24296,
+    "sha256": "6a5324241db3a0d0702fb18eb514f3883b09e36aaffe459f35a92535c7e17e60"
+  },
+  "authority": [
+    {
+      "path": "docs/streaming/S5_04_LEGACY_PHYSICAL_CARGO_FIELD_SLICE_2026_11_30.json",
+      "size_bytes": 8025,
+      "sha256": "ae75f3a5cc96becaf22c8263f0e4ccfcf21fa8e13e37fc68b3ed91eccaec3a5b"
+    },
+    {
+      "path": "docs/streaming/S5_04_FULL_TRANSPARENT_FIELD_ACCEPTANCE_2026_11_30.json",
+      "size_bytes": 32783,
+      "sha256": "b86fe99740c8d0360b1ec87cec0ef8ac1f7e096ecae7d1d2b4671c4174993071"
+    }
+  ],
+  "consumer": "Existing OPEN skinned/glTF world-creature body material RGB. Candidate ordinary free rat through existing subject=creature/ids=[rat], empty interaction, pin_actor=false. No new mesh, asset override, forced clip, pose or carry.",
+  "existing_source": {
+    "assets": [
+      {
+        "source": {
+          "path": "models/creatures/rat/creature.json",
+          "size_bytes": 2679,
+          "sha256": "ddf2026fcdfa5e77ff0b51e2ad7af70262d11743a72a87e01469f9828492d9f1"
+        },
+        "runtime": {
+          "path": "bin/models/creatures/rat/creature.json",
+          "size_bytes": 2679,
+          "sha256": "ddf2026fcdfa5e77ff0b51e2ad7af70262d11743a72a87e01469f9828492d9f1"
+        }
+      },
+      {
+        "source": {
+          "path": "models/creatures/rat/model.gltf",
+          "size_bytes": 39175,
+          "sha256": "e7000906c235448f2d543e6d29d982af1da4fa614109dd49fa870817a65f73b7"
+        },
+        "runtime": {
+          "path": "bin/models/creatures/rat/model.gltf",
+          "size_bytes": 39175,
+          "sha256": "e7000906c235448f2d543e6d29d982af1da4fa614109dd49fa870817a65f73b7"
+        }
+      },
+      {
+        "source": {
+          "path": "models/creatures/rat/model.bin",
+          "size_bytes": 47896,
+          "sha256": "4f03c30ad696771fdd643a6acb8dc13fa83629a2cbbdde265cff4a4149a6295c"
+        },
+        "runtime": {
+          "path": "bin/models/creatures/rat/model.bin",
+          "size_bytes": 47896,
+          "sha256": "4f03c30ad696771fdd643a6acb8dc13fa83629a2cbbdde265cff4a4149a6295c"
+        }
+      },
+      {
+        "source": {
+          "path": "models/creatures/rat/textures/body.png",
+          "size_bytes": 1104,
+          "sha256": "e53f7470d8c4663e2937cd4582caefd5e6159db8000892e04f1af7a575c047f6"
+        },
+        "runtime": {
+          "path": "bin/models/creatures/rat/textures/body.png",
+          "size_bytes": 1104,
+          "sha256": "e53f7470d8c4663e2937cd4582caefd5e6159db8000892e04f1af7a575c047f6"
+        }
+      }
+    ],
+    "backend": "gltf_skeleton",
+    "primitive_count": 1,
+    "vertices": 480,
+    "indices": 720,
+    "joints": 17,
+    "texture": "64x64 body.png, real normalized GL_RGBA nearest/clamp/noMip upload",
+    "shader": "fshader_creature_skinned:alpha<.05discard, outputalpha1; encoded sourceRGB*tint*creatureLit thenfog. Establish exact source policy, do not assume legacy FP piecewise sRGB.",
+    "ordinary_scene": "Existing native Stage0 SpawnCreature at Base+(0,.501,1.7), ordinary AI/physics and camera aiming at current collisioncenter. Existing human bone-skeleton torso proof does not cover this glTF skin."
+  },
+  "finite_steps": [
+    "Pin raw glTF/BIN restTRS,17inverse binds, material and actual ordinary source clip/time/fade/locomotion facts; independently reconstruct palette/root from body origin/feet/yaw,definition yaw180/scale.6,foot offset/transition lift and current source camera. Observed GPU palette cannot be the expected pose.",
+    "Qualify source-only three visible opaque UV/interior probes with existing .12/24 and depth gates for a naturally applicable frame. AI/clip changes remain ordinary inputs; preserve nonqualifying result rather than tune pose/mesh/material or assume guaranteed visibility.",
+    "Trace rat-own current physical body cell/certificate and generation-aware light cache before/target/dt/eased state to stamped issue/uniform. Independently derive authored room/torch field at that rat cell; actor FP eye0/12 is not the rat authority. Preserve easing and record source semantics.",
+    "Add one bounded selected-identity actual skinned issue witness: geometry/UV/joint/weight hashes,VAO/binder,actualGPUbonepalette/MVP/material,selected real texturelevel0,tint/fog/light,preGUIRGBA andD24. Preserve CPU/GPU ownership/lifecycle and existing tests.",
+    "Only after source feasibility and source freeze: actual Release driver/regressions, canonical provenance, one serialized existing natural-rat native case, independent source/field/palette/material/texture/depth/RGB and copied negative/restore controls. Preserve first result and exact remaining facts."
+  ],
+  "remaining": "All other natural clips/transitions/creatures/materials, UI/static/rigid/parsed-held variants, CPU/GPU/backend/native/performance/memory and every original S0-S6 gate remain OPEN.30/42 unchanged; final full matrix refresh once source frozen.",
+  "full_S0_S6_complete": false
+}
