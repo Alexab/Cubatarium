@@ -1796,6 +1796,8 @@ void UWindowManager::Update()
   using clock = std::chrono::steady_clock;
   if (World)
   {
+    // A loading paint can reuse the same UWorld before another streaming tick.
+    World->GetMeshService().GetCache().ResetEarlyFluidSurfaceBudget();
     PhysicsTelemetry &tele = World->GetPhysicsTelemetryMutable();
     tele.ViewsMs = 0.0;
     tele.DoMovementMs = 0.0;

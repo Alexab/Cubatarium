@@ -1535,6 +1535,15 @@ void UWorld::TickWorldStreamingPhase()
   }
   // N03: BeginFrame before streaming so stream/async share the same deadline.
   cutum::UFrameDeadline::Get().BeginFrame(static_cast<double>(phase_budget));
+  auto &meshCache = GetMeshService().GetCache();
+  if (BlockRegistry && meshCache.PendingCpuFluidSurfaceGround())
+  {
+    if (const auto camera = GetCurrentUserCamera())
+    {
+      meshCache.ResumePendingCpuFluidSurfaceScan(
+          BlockWorld, *BlockRegistry, camera->GetRenderPosition(), StreamingFrameEpoch);
+    }
+  }
   const glm::ivec3 hole_focus =
       UChunkManager::WorldToChunk(GetPreferredLoadFocusBlock());
   GetMeshService().BeginHoleQueryFrame(hole_focus);

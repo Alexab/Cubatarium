@@ -395,7 +395,7 @@ FluidSurfaceCpuBudget::FluidSurfaceCpuBudget(double allowanceMs)
 bool FluidSurfaceCpuBudget::TryStartColumn()
 {
   // Charge the complete top scan and worst contiguous bottom walk up front.
-  constexpr double cost = kMaxReadsPerColumn * kEstimatePerReadMs;
+  constexpr double cost = kColumnEstimateMs;
   const double elapsed =
       std::chrono::duration<double, std::milli>(
           std::chrono::steady_clock::now() - Start_).count();
@@ -480,7 +480,7 @@ std::optional<glm::ivec3> FluidSurfaceCpuBuild::Ground() const
 
 const FluidSurfaceColumnSlice *FluidSurfaceCpuBuild::Step(
     const UBlockWorld &world, const UBlockRegistry &registry, uint64_t worldEpoch,
-    glm::ivec3 ground, int scanHintY, FluidSurfaceCpuBudget &budget)
+    glm::ivec3 ground, int scanHintY, FluidSurfaceCpuBudget &budget, int maxColumns)
 {
   west_wet_progress::CpuStep observation(
       west_wet_progress::Active, ground, NextColumn_, budget.ColumnsStarted());
@@ -512,7 +512,9 @@ const FluidSurfaceColumnSlice *FluidSurfaceCpuBuild::Step(
     NextColumn_ = 0;
   }
 
-  while (NextColumn_ < CHUNK_SIZE * CHUNK_SIZE && budget.TryStartColumn())
+  const int remaining = CHUNK_SIZE * CHUNK_SIZE - NextColumn_;
+  const int end = NextColumn_ + std::clamp(maxColumns, 0, remaining);
+  while (NextColumn_ < end && budget.TryStartColumn())
   {
     const int lx = NextColumn_ % CHUNK_SIZE;
     const int lz = NextColumn_ / CHUNK_SIZE;

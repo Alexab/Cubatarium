@@ -42,6 +42,11 @@ struct OtherScan
 struct Paint
 {
   unsigned RefreshCalls{};
+  glm::ivec3 EarlyGround{0};
+  int EarlyCursorBefore{-1}, EarlyCursorAfter{-1};
+  int EarlyColumns{}, CombinedColumns{};
+  unsigned RefreshesUsingEarlyBudget{};
+  double EarlySharedRemainingMs{-1.0};
   double RefreshSharedBudgetMs{-1.0}, RefreshSharedRemainingMs{-1.0};
   glm::ivec3 ActiveBefore{0}, ActiveAfter{0};
   bool HadActiveBefore{}, HadActiveAfter{};

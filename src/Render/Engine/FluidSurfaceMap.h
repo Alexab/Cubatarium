@@ -49,7 +49,7 @@ public:
   bool Update(UBlockWorld &world, UBlockRegistry &registry, UChunkMeshCache &cache,
               glm::ivec3 cameraBlockXZ, int scanHintY, uint64_t meshRevision,
               double lastWallMs = 0.0, bool cruise_throttle = false,
-              bool enter_throttle = false);
+              bool enter_throttle = false, uint64_t streamingFrameEpoch = 0);
 
   void Bind(int surfaceYUnit, int fluidIndexUnit, int fluidBottomUnit) const;
 
@@ -90,7 +90,7 @@ private:
   bool RefreshStaging(UBlockWorld &world, UBlockRegistry &registry,
                       UChunkMeshCache &cache, glm::ivec3 cameraBlockXZ,
                       int scanHintY, double lastWallMs, bool cruise_throttle,
-                      bool enter_throttle = false);
+                      bool enter_throttle, uint64_t streamingFrameEpoch);
   void UploadFullGpu();
   void UploadDirtyChunkGpu(glm::ivec3 groundChunk);
   void QueueGpuChunk(glm::ivec3 groundChunk);

@@ -18,6 +18,7 @@
 #include <chrono>
 #include <cmath>
 #include <new>
+#include <optional>
 #include <vector>
 
 #include "Render/GlIncludes.h"
@@ -273,7 +274,7 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
                                       UChunkMeshCache &cache,
                                       glm::ivec3 cameraBlockXZ, int scanHintY,
                                       double lastWallMs, bool cruise_throttle,
-                                      bool enter_throttle)
+                                      bool enter_throttle, uint64_t streamingFrameEpoch)
 {
   LastFrameStats = FluidSurfaceMapFrameStats{};
   if (auto *row = west_wet_progress::Active)
@@ -300,20 +301,33 @@ bool UFluidSurfaceMap::RefreshStaging(UBlockWorld &world,
   const bool revisionChanged = LastMeshRevision != cache.GetMeshRevision();
   const auto &fluidSurfaceDirty = cache.GetFluidSurfaceDirtyGroundChunks();
 
+  const bool cooperativeCpu = !PreferGpuFluidColumnScan();
+  auto *earlyBudget = cooperativeCpu
+                          ? cache.GetEarlyFluidSurfaceBudget(streamingFrameEpoch)
+                          : nullptr;
+  std::optional<FluidSurfaceCpuBudget> localBudget;
+  auto &cpuBudget = earlyBudget ? *earlyBudget : localBudget.emplace();
+
   auto finish_cpu = [&]()
   {
     LastFrameStats.CpuMs =
         std::chrono::duration<double, std::milli>(
             std::chrono::high_resolution_clock::now() - cpu_begin)
             .count();
+    if (earlyBudget)
+    {
+      if (auto *row = west_wet_progress::Active)
+      {
+        ++row->RefreshesUsingEarlyBudget;
+        row->CombinedColumns = cpuBudget.ColumnsStarted();
+      }
+    }
     LastFrameStats.DirtyChunksPending =
         static_cast<int>(fluidSurfaceDirty.size()) +
         static_cast<int>(PendingGpuGroundChunks.size()) +
         static_cast<int>(PendingRebuildGroundChunks.size());
   };
 
-  const bool cooperativeCpu = !PreferGpuFluidColumnScan();
-  FluidSurfaceCpuBudget cpuBudget;
   auto patch_one = [&](glm::ivec3 groundChunk, int hintY) -> bool
   {
     const auto step = cache.AdvanceFluidSurfaceSlice(
@@ -784,11 +798,11 @@ bool UFluidSurfaceMap::Update(UBlockWorld &world, UBlockRegistry &registry,
                               UChunkMeshCache &cache, glm::ivec3 cameraBlockXZ,
                               int scanHintY, uint64_t meshRevision,
                               double lastWallMs, bool cruise_throttle,
-                              bool enter_throttle)
+                              bool enter_throttle, uint64_t streamingFrameEpoch)
 {
   (void)meshRevision;
   if (!RefreshStaging(world, registry, cache, cameraBlockXZ, scanHintY,
-                      lastWallMs, cruise_throttle, enter_throttle))
+                      lastWallMs, cruise_throttle, enter_throttle, streamingFrameEpoch))
   {
     Valid = false;
     return false;

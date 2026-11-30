@@ -51,6 +51,7 @@ public:
       FluidSurfaceScanTuning::ScanUp + FluidSurfaceScanTuning::ScanDown + 1;
   static constexpr int kMaxReadsPerColumn = 2 * kScanHeight - 1;
   static constexpr double kEstimatePerReadMs = 0.0004;
+  static constexpr double kColumnEstimateMs = kMaxReadsPerColumn * kEstimatePerReadMs;
 
   explicit FluidSurfaceCpuBudget(double allowanceMs = kSyncBudgetMs);
   bool TryStartColumn();
@@ -69,7 +70,8 @@ public:
   const FluidSurfaceColumnSlice *Step(const UBlockWorld &world,
                                       const UBlockRegistry &registry,
                                       uint64_t worldEpoch, glm::ivec3 ground,
-                                      int scanHintY, FluidSurfaceCpuBudget &budget);
+                                      int scanHintY, FluidSurfaceCpuBudget &budget,
+                                      int maxColumns = CHUNK_SIZE * CHUNK_SIZE);
   std::optional<glm::ivec3> Ground() const;
   int ScanHintY() const { return Source_.ScanHintY; }
   int ScannedColumns() const { return NextColumn_; }

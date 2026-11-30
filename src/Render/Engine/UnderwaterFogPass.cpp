@@ -71,7 +71,8 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
     map_ready = surface_map.Update(
         world.GetBlockWorld(), registry, mesh_service.GetCache(),
         camera_block_xz, eye_block_y, mesh_service.GetMeshRevision(),
-        world.GetLastMovementFrameMs(), cruise_throttle, enter_throttle);
+        world.GetLastMovementFrameMs(), cruise_throttle, enter_throttle,
+        world.GetStreamingFrameEpoch());
   }
 
   const bool partial_submerge =

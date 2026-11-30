@@ -1387,6 +1387,12 @@ public:
   FluidSurfaceSliceStep AdvanceFluidSurfaceSlice(
       const UBlockWorld &world, UBlockRegistry &registry,
       glm::ivec3 groundChunkCoord, int scanHintY, FluidSurfaceCpuBudget &budget);
+  // The platform clears the lease at the next logic frame, including Loading.
+  void ResetEarlyFluidSurfaceBudget() { EarlyFluidSurfaceBudget.reset(); }
+  int ResumePendingCpuFluidSurfaceScan(const UBlockWorld &world,
+                                      const UBlockRegistry &registry,
+                                      glm::vec3 renderEye, uint64_t frameEpoch);
+  FluidSurfaceCpuBudget *GetEarlyFluidSurfaceBudget(uint64_t frameEpoch);
   void AcknowledgeFluidSurfaceStaging(glm::ivec3 groundChunkCoord);
   std::optional<glm::ivec3> PendingCpuFluidSurfaceGround() const
   {
@@ -2125,6 +2131,8 @@ private:
       FluidSurfaceCache;
   std::unordered_set<glm::ivec3, IVec3Hash> FluidSurfaceDirty;
   FluidSurfaceCpuBuild CpuFluidSurfaceBuild;
+  std::optional<FluidSurfaceCpuBudget> EarlyFluidSurfaceBudget;
+  uint64_t EarlyFluidSurfaceBudgetFrame{0};
   void BumpMeshRevisionIfNeeded();
   bool ShouldBumpChunkMeshRevisionOnDirty(glm::ivec3 chunk_coord,
                                           MeshRevisionBumpReason reason) const;

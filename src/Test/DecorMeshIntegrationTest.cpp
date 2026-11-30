@@ -64,6 +64,7 @@
 #include "Test/GpuPackedSyncFinishFixture.h"
 #endif
 #include <nlohmann/json.hpp>
+#include <chrono>
 #include <thread>
 
 #include <algorithm>
@@ -3978,6 +3979,162 @@ static void TestCooperativeFluidCache(
             << sizeof(FluidSurfaceColumnSlice) << " candidate_inline_bytes="
             << sizeof(FluidSurfaceCpuBuild) << " cache_inline_bytes="
             << sizeof(UChunkMeshCache) << '\n';
+}
+
+static void TestEarlyCpuFluidSurfaceBudget(
+    cutum::UBlockRegistry &registry,
+    const cutum::UBlockDefinitionStorage &definitions)
+{
+  using namespace cutum;
+  struct DeadlineRestore
+  {
+    UFrameDeadline Saved = UFrameDeadline::Get();
+    ~DeadlineRestore() { UFrameDeadline::Get() = Saved; }
+  } restore;
+  auto &deadline = UFrameDeadline::Get();
+  constexpr double sharedMs = 5.0;
+  const auto exhaust = [&]
+  {
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    Expect(deadline.Exhausted(), "ordinary late admission reaches the existing deadline");
+  };
+
+  UBlockWorld world;
+  world.SetFluidDefinitions(&definitions);
+  UWorldMeshService service;
+  auto &cache = service.GetCache();
+  const glm::ivec3 ground(1, 0, 3);
+  const glm::ivec3 cell(16, -43, 48);
+  const glm::vec3 eye(cell);
+  world.SetBlock(cell, kWater);
+  service.NotifyFluidSurfaceDirtyAtBlock(world, &registry, cell);
+  const auto advance = [&](FluidSurfaceCpuBudget &budget)
+  {
+    return cache.AdvanceFluidSurfaceSlice(world, registry, ground, cell.y, budget);
+  };
+  const auto expect_pending = [&](const FluidSurfaceSliceStep &step)
+  {
+    Expect(step.State == FluidSurfaceSliceState::Pending && !step.Slice &&
+               cache.PendingCpuFluidSurfaceGround() == ground &&
+               cache.GetFluidSurfaceDirtyGroundChunks().count(ground),
+           "fluid scan retains its actual dirty owner without publication");
+  };
+
+  deadline.BeginFrame(sharedMs);
+  Expect(cache.ResumePendingCpuFluidSurfaceScan(world, registry, eye, 1) == 0 &&
+             !cache.GetEarlyFluidSurfaceBudget(1),
+         "early handoff cannot choose a tile before the ordinary owner");
+  exhaust();
+  FluidSurfaceCpuBudget late;
+  expect_pending(advance(late));
+  Expect(late.ColumnsStarted() == 0 && deadline.CriticalUnitsUsed() == 0,
+         "the late-only schedule scans no column after the shared deadline");
+
+  cache.ResetEarlyFluidSurfaceBudget();
+  deadline.BeginFrame(sharedMs);
+  const int early = cache.ResumePendingCpuFluidSurfaceScan(world, registry, eye, 2);
+  Expect(early > 0 && early <= CHUNK_SIZE,
+         "early resume scans an actual bounded row before the shared deadline");
+  auto *shared = cache.GetEarlyFluidSurfaceBudget(2);
+  Expect(shared && shared->ColumnsStarted() == early &&
+             !cache.GetEarlyFluidSurfaceBudget(1) &&
+             cache.ResumePendingCpuFluidSurfaceScan(world, registry, eye, 2) == 0,
+         "the exact epoch has one shared allowance and no duplicate producer");
+  Expect(cache.PendingCpuFluidSurfaceGround() == ground &&
+             cache.GetFluidSurfaceDirtyGroundChunks().count(ground),
+         "early column progress leaves the ordinary publication owner pending");
+
+  // Mutate a column actually visited early. Leave the old candidate present to
+  // exercise Step's source-stamp revalidation independently of the notification.
+  world.SetBlock(cell, BLOCK_AIR);
+  exhaust();
+  expect_pending(advance(*shared));
+  auto *same = cache.GetEarlyFluidSurfaceBudget(2);
+  Expect(same == shared, "source change must not replace the same-frame allowance");
+  expect_pending(advance(*same));
+  Expect(same->ColumnsStarted() == early && deadline.CriticalUnitsUsed() == 0,
+         "two late calls and a source restart cannot refund the early allowance");
+
+  // Finish the dry source entirely in the early candidate without a late
+  // publication, then invalidate one of its scanned columns before adoption.
+  constexpr int tileColumns = CHUNK_SIZE * CHUNK_SIZE;
+  uint64_t frame = 3;
+  int earlyOnlyColumns = 0;
+  for (; frame < 3 + tileColumns; ++frame)
+  {
+    cache.ResetEarlyFluidSurfaceBudget();
+    deadline.BeginFrame(sharedMs);
+    earlyOnlyColumns += cache.ResumePendingCpuFluidSurfaceScan(world, registry, eye, frame);
+    if (earlyOnlyColumns == tileColumns)
+      break;
+  }
+  auto *completeBudget = cache.GetEarlyFluidSurfaceBudget(frame);
+  Expect(earlyOnlyColumns == tileColumns && completeBudget &&
+             cache.PendingCpuFluidSurfaceGround() == ground &&
+             cache.GetFluidSurfaceDirtyGroundChunks().count(ground),
+         "full early scan still leaves the actual publication owner pending");
+  const int completeCharge = completeBudget->ColumnsStarted();
+  world.SetBlock(cell, kWater);
+  exhaust();
+  expect_pending(advance(*completeBudget));
+  Expect(completeBudget->ColumnsStarted() == completeCharge,
+         "full early candidate is restamped and rejected without new reads after mutation");
+
+  const FluidSurfaceColumnSlice *wet = nullptr;
+  const uint64_t endFrame = ++frame + tileColumns;
+  for (; frame < endFrame; ++frame)
+  {
+    cache.ResetEarlyFluidSurfaceBudget();
+    deadline.BeginFrame(sharedMs);
+    cache.ResumePendingCpuFluidSurfaceScan(world, registry, eye, frame);
+    FluidSurfaceCpuBudget fallback;
+    auto *frameBudget = cache.GetEarlyFluidSurfaceBudget(frame);
+    const auto step = advance(frameBudget ? *frameBudget : fallback);
+    if (step.State == FluidSurfaceSliceState::Completed)
+    {
+      wet = step.Slice;
+      break;
+    }
+    expect_pending(step);
+  }
+  Expect(wet && wet->HasSurface(0, 0) &&
+             cache.GetFluidSurfaceDirtyGroundChunks().count(ground),
+         "late adoption publishes the fresh wet source and rejects the old dry candidate");
+  cache.AcknowledgeFluidSurfaceStaging(ground);
+  Expect(!cache.PendingCpuFluidSurfaceGround() &&
+             !cache.GetFluidSurfaceDirtyGroundChunks().count(ground),
+         "only ordinary staging acknowledgement retires candidate and dirty debt");
+
+  world.SetBlock(cell, BLOCK_AIR);
+  service.NotifyFluidSurfaceDirtyAtBlock(world, &registry, cell);
+  FluidSurfaceCpuBudget seed(0.0);
+  expect_pending(advance(seed));
+  const uint64_t retainedFrame = 1000;
+  cache.ResetEarlyFluidSurfaceBudget();
+  deadline.BeginFrame(sharedMs);
+  cache.ResumePendingCpuFluidSurfaceScan(world, registry, eye, retainedFrame);
+  Expect(cache.GetEarlyFluidSurfaceBudget(retainedFrame),
+         "the persistent world holds a real previous-frame allowance");
+  const auto worldEpoch = cache.GetCaptureStore().WorldEpoch();
+  world.Clear();
+  cache.MarkAllDirty();
+  Expect(cache.GetCaptureStore().WorldEpoch() != worldEpoch &&
+             cache.GetEarlyFluidSurfaceBudget(retainedFrame),
+         "ordinary data or cache invalidation does not refund a live frame");
+  // Same address and nonzero streaming epoch across the real platform boundary.
+  cache.ResetEarlyFluidSurfaceBudget();
+  Expect(!cache.GetEarlyFluidSurfaceBudget(retainedFrame) &&
+             !cache.GetEarlyFluidSurfaceBudget(0),
+         "the next loading paint cannot borrow the previous world's allowance");
+  std::cout << "early_cpu_fluid_surface_budget: PASS early=" << early
+            << " budget_bytes=" << sizeof(FluidSurfaceCpuBudget)
+            << " optional_budget_bytes=" << sizeof(std::optional<FluidSurfaceCpuBudget>)
+            << " optional_budget_align=" << alignof(std::optional<FluidSurfaceCpuBudget>)
+            << " candidate_align=" << alignof(FluidSurfaceCpuBuild)
+            << " cache_bytes=" << sizeof(UChunkMeshCache)
+            << " cache_align=" << alignof(UChunkMeshCache)
+            << " world_mesh_service_bytes=" << sizeof(UWorldMeshService)
+            << " world_mesh_service_align=" << alignof(UWorldMeshService) << '\n';
 }
 
 static void TestFluidMapMutationDelivery(
@@ -15238,6 +15395,11 @@ int main(int argc, char **argv)
       MakeDefinitions();
   cutum::UBlockRegistry registry(nullptr, definitions);
 
+  if (argc == 2 && std::string_view(argv[1]) == "--early-cpu-fluid-surface-budget")
+  {
+    TestEarlyCpuFluidSurfaceBudget(registry, *definitions);
+    return 0;
+  }
   if (argc == 2 && std::string_view(argv[1]) == "--selected-light-publication-hold")
   {
     cutum::selected_light_publication_fixture::Run(registry, definitions.get(), kStone, Expect);

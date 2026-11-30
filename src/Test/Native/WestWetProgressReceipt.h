@@ -98,10 +98,15 @@ public:
       const auto &r=Row_;
       const auto &scan=r.SelectedScan;
       const nlohmann::json row={
-          {"schema","s6.02.west-selected-ground-progress-reject.v2"},
+          {"schema","s6.02.west-selected-ground-progress-reject.v3"},
           {"world",WorldName_},{"world_epoch",cache.GetCaptureStore().WorldEpoch()},
           {"streaming_frame_epoch",world->GetStreamingFrameEpoch()},{"paint",paint},
           {"ground",{1,0,3}},
+          {"early",{{"ground",{r.EarlyGround.x,r.EarlyGround.y,r.EarlyGround.z}},
+              {"cursor_before",r.EarlyCursorBefore},{"cursor_after",r.EarlyCursorAfter},
+              {"columns",r.EarlyColumns},{"shared_remaining_ms",r.EarlySharedRemainingMs},
+              {"refreshes_sharing_allowance",r.RefreshesUsingEarlyBudget},
+              {"combined_columns",r.CombinedColumns}}},
           {"refresh",{{"calls",r.RefreshCalls},{"shared_budget_ms",r.RefreshSharedBudgetMs},
               {"shared_remaining_ms",r.RefreshSharedRemainingMs},
               {"had_active_before",r.HadActiveBefore},

@@ -16799,6 +16799,63 @@ FluidSurfaceSliceStep UChunkMeshCache::AdvanceFluidSurfaceSlice(
   }
 }
 
+FluidSurfaceCpuBudget *UChunkMeshCache::GetEarlyFluidSurfaceBudget(uint64_t frameEpoch)
+{
+  return frameEpoch == EarlyFluidSurfaceBudgetFrame && EarlyFluidSurfaceBudget
+             ? &*EarlyFluidSurfaceBudget
+             : nullptr;
+}
+
+int UChunkMeshCache::ResumePendingCpuFluidSurfaceScan(const UBlockWorld &world,
+                                                     const UBlockRegistry &registry,
+                                                     glm::vec3 renderEye,
+                                                     uint64_t frameEpoch)
+{
+  const auto ground = CpuFluidSurfaceBuild.Ground();
+  if (!ground || frameEpoch == 0 || PreferGpuFluidColumnScan() ||
+      GetEarlyFluidSurfaceBudget(frameEpoch) ||
+      CpuFluidSurfaceBuild.ScannedColumns() == CHUNK_SIZE * CHUNK_SIZE)
+  {
+    return 0;
+  }
+  const int64_t radius = GetRenderDistanceChunks();
+  const int64_t dx = static_cast<int64_t>(ground->x) -
+                     FloorDiv(WorldCoordToBlockIndex(renderEye.x), CHUNK_SIZE);
+  const int64_t dz = static_cast<int64_t>(ground->z) -
+                     FloorDiv(WorldCoordToBlockIndex(renderEye.z), CHUNK_SIZE);
+  if (dx < -radius || dx > radius || dz < -radius || dz > radius)
+  {
+    return 0;
+  }
+
+  const auto &deadline = UFrameDeadline::Get();
+  const double sharedRemaining = deadline.RemainingMs();
+  if (deadline.BudgetMs() <= 0.0 ||
+      sharedRemaining < FluidSurfaceCpuBudget::kColumnEstimateMs)
+  {
+    return 0;
+  }
+
+  auto &budget = EarlyFluidSurfaceBudget.emplace();
+  EarlyFluidSurfaceBudgetFrame = frameEpoch;
+  auto *progress = west_wet_progress::Active;
+  if (progress)
+  {
+    progress->EarlyGround = *ground;
+    progress->EarlyCursorBefore = CpuFluidSurfaceBuild.ScannedColumns();
+    progress->EarlySharedRemainingMs = sharedRemaining;
+  }
+  // Even a full candidate is revalidated and adopted only by the late path.
+  (void)CpuFluidSurfaceBuild.Step(world, registry, CaptureStore.WorldEpoch(), *ground,
+                                  CpuFluidSurfaceBuild.ScanHintY(), budget, CHUNK_SIZE);
+  if (progress)
+  {
+    progress->EarlyCursorAfter = CpuFluidSurfaceBuild.ScannedColumns();
+    progress->EarlyColumns = budget.ColumnsStarted();
+  }
+  return budget.ColumnsStarted();
+}
+
 void UChunkMeshCache::AcknowledgeFluidSurfaceStaging(glm::ivec3 groundChunkCoord)
 {
   if (CpuFluidSurfaceBuild.Ground() == groundChunkCoord &&
