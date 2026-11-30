@@ -4,10 +4,12 @@
 #include "App/Settings/RenderSettings.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Definition/CreatureDefinition.h"
+#include "Creatures/Locomotion/LocomotionTypes.h"
 #include "Creatures/Visual/CreatureDrawRequest.h"
 #include "Creatures/Visual/CreatureRootTransform.h"
 #include "Creatures/Visual/CreatureTextureResolver.h"
 #include "Creatures/Visual/CreatureTextureStorage.h"
+#include "Creatures/Visual/SkinnedCreatureFieldAudit.h"
 #include "Creatures/Visual/Gltf/CreatureAnimationClipMap.h"
 #include "Creatures/Visual/Gltf/CreatureGltfAnimPlayer.h"
 #include "Creatures/Visual/Gltf/CreatureGltfBonePalette.h"
@@ -85,6 +87,25 @@ void UCreatureVisualGltf::UpdatePose(const UCreature &creature,
                                      const CreatureDefinition &animDef,
                                      float dt)
 {
+  auto *audit = USkinnedCreatureFieldAuditScope::Current;
+  if (audit && audit->Actor != creature.GetId())
+    audit = nullptr;
+  if (audit)
+  {
+    ++audit->PoseUpdates;
+    audit->Visual = this;
+    auto &witness = audit->Pose;
+    witness.PreviousTransitionLift = TransitionLift;
+    witness.ActorYaw = creature.GetYaw();
+    witness.DefYawOffset = animDef.visual.modelYawOffsetDeg;
+    witness.DefOffsetY = animDef.visual.gltf.modelOffsetY;
+    witness.LocomotionState = ToString(facts.state);
+    witness.MovementMode = static_cast<int>(facts.mode);
+    witness.HorizontalSpeed = facts.horizontalSpeed;
+    witness.OnGround = facts.onGround;
+    witness.InFluid = facts.inFluid;
+    witness.Delta = dt;
+  }
   BodyOrigin = creature.GetFeetPosition();
   BodyYawDeg = ComputeBodyYawDeg(creature, animDef);
   RefreshDefaultTextureKey(animDef);
@@ -155,6 +176,11 @@ void UCreatureVisualGltf::UpdatePose(const UCreature &creature,
                      ActiveAnimation ? GltfAnimationDuration(*ActiveAnimation)
                                      : 0.f,
                      loop);
+    if (audit)
+    {
+      audit->Pose.Playback = playback;
+      audit->Pose.Loop = loop;
+    }
     if (MeshAsset->hasSkin)
     {
       const GltfAnimationCpu *fadeAnimation =
@@ -201,6 +227,26 @@ void UCreatureVisualGltf::UpdatePose(const UCreature &creature,
           RootAnimMatrix,ModelScale,ModelFeetOffsetY) : 0.f;
   TransitionLift=TransitionGroundClearance.Update(required,supported,dt);
   ModelFeetOffsetY+=TransitionLift;
+  if (audit)
+  {
+    auto &witness = audit->Pose;
+    witness.FeetPosition = BodyOrigin;
+    witness.BodyYaw = BodyYawDeg;
+    witness.ModelScale = ModelScale;
+    witness.BindMinY = MeshAsset ? MeshAsset->bindMinY : 0.f;
+    witness.TransitionLift = TransitionLift;
+    witness.EffectiveFeetOffsetY = ModelFeetOffsetY;
+    witness.HasSkin = MeshAsset && MeshAsset->hasSkin;
+    witness.RootAnim = RootAnimMatrix;
+    witness.Clip = ClipClock.GetClip();
+    witness.ClipTime = ClipClock.GetTime();
+    witness.FadeClip = ClipClock.GetFadeClip();
+    witness.FadeTime = ClipClock.GetFadeTime();
+    witness.FadeWeight = ClipClock.GetFadeWeight();
+    witness.Species = SpeciesId;
+    witness.ModelDirectory = LoadedDirectory;
+    witness.ModelFile = LoadedFile;
+  }
   RememberCreatureQaFootPose(this,creature,facts,dt,BodyYawDeg,ClipClock);
 }
 
@@ -219,6 +265,9 @@ void UCreatureVisualGltf::SubmitDraw(const CreatureDrawContext &ctx,
 
   CreatureDrawQueue &queue = *ctx.Queue;
   const size_t firstRequest = queue.Size();
+  auto *audit = USkinnedCreatureFieldAuditScope::Current;
+  if (audit && audit->Visual != this)
+    audit = nullptr;
   for (const GltfPrimitiveCpu &prim : MeshAsset->primitives)
   {
     const GLuint tex = ResolveCreatureSpeciesTexture(
@@ -249,6 +298,38 @@ void UCreatureVisualGltf::SubmitDraw(const CreatureDrawContext &ctx,
       req.SkeletalMesh = {MeshAsset, &prim.mesh};
     }
     queue.Push(std::move(req));
+    if (audit && queue.InspectRequests().back().Kind == CreatureDrawKind::SkinnedMesh &&
+        ++audit->Admissions == 1)
+    {
+      audit->QueueIndex = queue.Size() - 1;
+      audit->Primitive = &prim;
+      audit->Palette = BoneMatrices.get();
+      audit->Issue.Mesh = &prim.mesh;
+      audit->Issue.SubmittedMvp = mvp;
+      audit->Issue.SubmittedTexture = tex;
+      auto &witness = audit->Pose;
+      witness.BodyWorld = bodyMat;
+      witness.ViewProjection = viewProj;
+      witness.TextureStem = prim.textureStem;
+      const auto override = Appearance.skinTextureOverrides.find(prim.textureStem);
+      if (override != Appearance.skinTextureOverrides.end() &&
+          creatureTextures.GetTexture(override->second) == tex)
+      {
+        witness.TextureKey = override->second;
+      }
+      else
+      {
+        for (const auto &key : {SpeciesId + "/" + prim.textureStem, SpeciesId + "/diffuse",
+                               SpeciesId + "/" + DefaultTextureKey, SpeciesId + "/body"})
+        {
+          if (creatureTextures.GetTexture(key) == tex)
+          {
+            witness.TextureKey = key;
+            break;
+          }
+        }
+      }
+    }
   }
   if(!CreatureQaFootProbePath().empty() && queue.Size()>firstRequest && HasBonePalette && BoneMatrices)
     RecordCreatureQaFootDraw(this,MeshAsset,*BoneMatrices,bodyMat);
