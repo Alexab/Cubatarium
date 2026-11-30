@@ -2749,9 +2749,11 @@ if(NOT ANDROID AND NOT CUBATARIUM_GLES)
   add_test(NAME gpu_packed_mutable_read_driver_test
     COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-mutable-read-driver)
   add_test(NAME gpu_packed_host_phase_driver_test
-    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-host-phase-driver)
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-host-phase-driver
+      "${CMAKE_CURRENT_BINARY_DIR}/s4-packed-host-phase-join/ordinary-phases.jsonl")
   add_test(NAME gpu_packed_host_phase_histogram_driver_test
-    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-host-phase-histogram-driver)
+    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --gpu-packed-host-phase-histogram-driver
+      "${CMAKE_CURRENT_BINARY_DIR}/s4-packed-host-phase-join/histogram-phases.jsonl")
   set_tests_properties(gpu_packed_host_phase_driver_test
     gpu_packed_host_phase_histogram_driver_test PROPERTIES
     LABELS "gpu;integration;memory;streaming" SKIP_RETURN_CODE 77 TIMEOUT 120)

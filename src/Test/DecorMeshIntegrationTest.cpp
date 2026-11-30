@@ -15309,9 +15309,9 @@ int main(int argc, char **argv)
   const bool packed_mutable_read_driver =
       argc == 2 && std::string_view(argv[1]) == "--gpu-packed-mutable-read-driver";
   const bool packed_host_phase_histogram_driver =
-      argc == 2 && std::string_view(argv[1]) == "--gpu-packed-host-phase-histogram-driver";
+      (argc == 2 || argc == 3) && std::string_view(argv[1]) == "--gpu-packed-host-phase-histogram-driver";
   const bool packed_host_phase_driver = packed_host_phase_histogram_driver ||
-      (argc == 2 && std::string_view(argv[1]) == "--gpu-packed-host-phase-driver");
+      ((argc == 2 || argc == 3) && std::string_view(argv[1]) == "--gpu-packed-host-phase-driver");
   const bool packed_async_range_driver = packed_histogram_range_driver ||
       (argc == 2 && std::string_view(argv[1]) == "--gpu-packed-async-range-driver");
   const bool light_binding_eviction_driver =
@@ -15416,7 +15416,8 @@ int main(int argc, char **argv)
     if (packed_host_phase_driver)
     {
       cutum::gpu_packed_host_phase_fixture::Run<cutum::ChunkMeshCaptureAdmissionTestAccess>(
-          Expect, registry, definitions.get(), MakeFrustumMeshSettings(), packed_host_phase_histogram_driver);
+          Expect, registry, definitions.get(), MakeFrustumMeshSettings(), packed_host_phase_histogram_driver,
+          argc == 3 ? std::filesystem::path(argv[2]) : std::filesystem::path{});
       glfwDestroyWindow(window);
       glfwTerminate();
       return 0;
