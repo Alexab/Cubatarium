@@ -3,6 +3,7 @@
 #include "Core/Memory/RootStorageSource.h"
 #include "World/Chunks/ChunkBuffer.h"
 #include "World/Lighting/RelightInputValidation.h"
+#include "World/Lighting/LightPublicationObservation.h"
 #include "World/Math/FluidCellState.h"
 #include "World/Physics/FluidKindPresetUtil.h"
 #include "World/Physics/FluidPermeabilityUtil.h"
@@ -139,6 +140,58 @@ int UBlockWorld::PublishLightCalculation(
       }
     if (!owns_geometry)
       continue;
+    auto *observer = ULightPublicationObservationScope::Current;
+    if (observer && (observer->World != this || observer->Section != data.coord))
+      observer = nullptr;
+    std::optional<LightPublicationWitness> observation_witness;
+    if (observer)
+    {
+      auto &witness = observation_witness.emplace();
+      witness.Section = data.coord;
+      witness.JobId = result.job_id;
+      witness.BuilderEpoch = result.submitEpoch;
+      witness.WorkWorldEpoch = result.work_token.world_epoch;
+      witness.WorkGeneration = result.work_token.generation;
+      witness.Incarnation = field->GetIncarnation();
+      witness.Revision = field->GetRevision();
+      witness.SkyRevision = field->GetSkyRevision();
+      witness.BlockRevision = field->GetBlockRevision();
+      witness.ReadSetCount = context->read_set.size();
+      witness.UnknownInputs = context->unknown_input_chunks;
+      witness.ResidentGeometry = chunk != nullptr;
+      witness.InputsComplete = context->inputs_complete;
+      witness.ContentCertificate = bool(context->content_certificate);
+      witness.IncludedDomains = (result.include_skylight ? 1u : 0u) |
+                                (result.include_block_light ? 2u : 0u);
+      witness.PriorRecordedDomains = (field->LightProofs[0].input ? 1u : 0u) |
+                                     (field->LightProofs[1].input ? 2u : 0u);
+      witness.WasReady = HasCompleteLightSamplingCalculation(data.coord, context->input_catalog);
+      const auto hash = [](const auto &bytes) {
+        uint64_t value = 14695981039346656037ull;
+        for (const auto byte : bytes) { value ^= byte; value *= 1099511628211ull; }
+        return value;
+      };
+      witness.InteriorHash = hash(data.light_packed);
+      if (data.padded_light) witness.PaddedHash = hash(data.padded_light->cells);
+      const auto padded = field->GetPaddedData();
+      for (unsigned domain = 0; domain != 2; ++domain)
+      {
+        const unsigned bit = 1u << domain;
+        const uint8_t mask = domain == 0 ? 0x0f : 0xf0;
+        if (!(witness.IncludedDomains & bit)) continue;
+        bool installed = true;
+        for (int i = 0; i < CHUNK_VOLUME; ++i)
+          installed &= ((field->GetData()[i] ^ data.light_packed[i]) & mask) == 0;
+        if (installed) witness.InstalledDomains |= bit;
+        bool full = data.padded_light && padded && (field->GetPaddedDomains() & bit);
+        if (full)
+          for (size_t i = 0; i < padded->cells.size(); ++i)
+            full &= ((padded->cells[i] ^ data.padded_light->cells[i]) & mask) == 0;
+        if (full) witness.PaddedInstalledDomains |= bit;
+      }
+      if (observer->Defer && observer->Defer(observer->Owner, witness))
+        continue;
+    }
     bool any = false;
     for (int domain = 0; domain < 2; ++domain)
     {
@@ -174,9 +227,12 @@ int UBlockWorld::PublishLightCalculation(
       proof.incarnation = field->GetIncarnation();
       proof.field_revision =
           sky ? field->GetSkyRevision() : field->GetBlockRevision();
+      if (observer) observation_witness->RecordedDomains |= sky ? 1u : 2u;
       any = true;
     }
     recorded += any;
+    if (observer && observer->Recorded)
+      observer->Recorded(observer->Owner, *observation_witness);
   }
   return recorded;
 }

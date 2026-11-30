@@ -1,5 +1,6 @@
 #include "Render/Mesh/GpuFluidColumnScan.h"
 #include "World/Mesh/WorldMeshService.h"
+#include "Test/SelectedLightPublicationFixture.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/Jobs/PipelineAdmission.h"
@@ -15116,6 +15117,12 @@ int main(int argc, char **argv)
   const std::shared_ptr<cutum::UBlockDefinitionStorage> definitions =
       MakeDefinitions();
   cutum::UBlockRegistry registry(nullptr, definitions);
+
+  if (argc == 2 && std::string_view(argv[1]) == "--selected-light-publication-hold")
+  {
+    cutum::selected_light_publication_fixture::Run(registry, definitions.get(), kStone, Expect);
+    return 0;
+  }
 
   if (argc == 2 && std::string_view(argv[1]) == "--mesh-pre-credit-memory")
   {

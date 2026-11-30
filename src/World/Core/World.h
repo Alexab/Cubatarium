@@ -1341,6 +1341,11 @@ public:
                                bool enqueue_background_frontier);
   bool HasPendingAsyncRelightWork() const;
   int GetAsyncRelightInFlightCount() const;
+  /// Owner-thread QA watermark; reading it never submits or retains work.
+  uint64_t GetLastAssignedAsyncRelightJobIdForObservation() const
+  {
+    return NextAsyncRelightJobId;
+  }
   size_t GetRelightCompletedSize() const;
   size_t GetRelightCompletedCapacity() const;
   uint64_t GetRelightCompletedDiscardedOverflow() const;
