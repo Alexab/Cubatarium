@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "35/42 complete. Continue the ready S4.02 same-lock prospective prior handoff on the existing retained M domain. Whole-operation and all-nine composition, default-owner binding, C05/C06/E12 and W81 remain open. S6.02 retains the fixed desktop CPU paired result and the original failures. Observer-off image equivalence, independent final transparent RGB, GPU/GLES/MDI parity, performance, full coverage and D05 remain open, alongside S6.03 live controls, S6.04 D03-D07, S6.05-S6.07 and the remaining original S0-S6 matrices. No package closes in this checkpoint.",
+  "next_action": "35/42 complete. Next bounded S4.02 C05 source feed: normal Rebuild block-file candidate conversion subterm, using the exact completed logical stream supplied to ResourceBlockSourceReceipt::Admit before ParseBlockFromJson; failed/unsupported inputs remain unqualified. Existing ReadMergeSourceDomain is fixture-only/binary census. After this feed, prove full-operation composition and admission with prior payload separate, without treating parser/read/path/override/cache/manifest/simultaneous Append, whole-entry or atomic admission as closed. Preserve all-nine actual owner/default-owner bindings, C05/C06/E12, numerical usefulness and W81 OPEN. The S6 same-binary ON/OFF proposal remains pending; original wet/transparency/fog/air-pocket independent references and0.01px/1e-6depth/2RGB gates, shared5ms/local8ms, S6.03 live controls,S6.04 D03-D07,S6.05-S6.07 and the full original S0-S6 matrices remain unchanged. No package closes in this checkpoint.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -3765,6 +3765,28 @@
       }
     },
     "S6_02": "OPEN",
+    "S4_02": "OPEN",
+    "completed_work_packages": 35,
+    "total_work_packages": 42,
+    "new_packages_closed": 0,
+    "full_goal_complete": false
+  },
+  "mutable_prior_source_handoff_progress_2026_12_01": {
+    "status": "PASS_SCOPED_CURRENT_PRIOR_SOURCE_HANDOFF_RELEASE",
+    "evidence": {
+      "path": "docs/streaming/S4_02_MUTABLE_PRIOR_SOURCE_HANDOFF_2026_12_01.json",
+      "size_bytes": 22227,
+      "sha256": "4dc89b885ccdb3bdc44a03dcb105aeaf8d485868d21f5e2f49ff0128661c80d8"
+    },
+    "source_commit": "1dc29f0b56725cd219469c22293cbbfbe223e778",
+    "source_sha256": "7dd5891a160d741cff42b878f1244e960f5d6945834bd6d2eef7c468df90456d",
+    "exe_sha256": "b977197a8d2023e5b1ce3ed88d26dcdc41b79b41f6109af9b2ff34346d9881b1",
+    "control": "EXPECTED4_OF7_SOURCE_FAILURES",
+    "positive": "PASS7_OF7",
+    "existing_merge_source": "FULL_ORIGINAL_REFUSAL_LADDER_PASS",
+    "existing_consumers": "ASYNC_IO_AND_OWNER_COMPOSITION_CURRENT_RELEASE_PASS",
+    "snapshot": "POINT_IN_TIME_NOT_ATOMIC_ADMISSION",
+    "C05_C06_E12": "OPEN",
     "S4_02": "OPEN",
     "completed_work_packages": 35,
     "total_work_packages": 42,
