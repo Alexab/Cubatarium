@@ -6549,6 +6549,52 @@ void TraceSurfaceDrawState(const std::shared_ptr<UShaderProgram> &shader,
   CubatariumLogInfo("SurfaceLightDrawState", out.str());
 #endif
 }
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+void BindGreedySurfacePoint(UShaderProgram &shader, const glm::mat4 &vp,
+                            bool enrolled)
+{
+  static const bool disabled = []
+  {
+    const auto *value = std::getenv("CUBA_DISABLE_GREEDY_SURFACE_RESOLVER");
+    return value && value[0] == '1' && value[1] == '\0';
+  }();
+  if (!enrolled || disabled)
+  {
+    shader.SetInt("uSurfacePointMode", 0);
+    return;
+  }
+  shader.SetInt("uSurfacePointMode", 2);
+  std::array<GLint, 4> viewport{};
+  std::array<GLfloat, 2> depth{};
+  GLint samples{}, clipOrigin{GL_LOWER_LEFT}, clipDepth{GL_NEGATIVE_ONE_TO_ONE};
+  glGetIntegerv(GL_VIEWPORT, viewport.data());
+  glGetFloatv(GL_DEPTH_RANGE, depth.data());
+  glGetIntegerv(GL_SAMPLE_BUFFERS, &samples);
+  if (GLEW_VERSION_4_5 || GLEW_ARB_clip_control)
+  {
+    glGetIntegerv(GL_CLIP_ORIGIN, &clipOrigin);
+    glGetIntegerv(GL_CLIP_DEPTH_MODE, &clipDepth);
+  }
+  if (viewport[2] <= 0 || viewport[3] <= 0 || samples ||
+      clipOrigin != GL_LOWER_LEFT || clipDepth != GL_NEGATIVE_ONE_TO_ONE ||
+      glIsEnabled(GL_DEPTH_CLAMP) || glIsEnabled(GL_POLYGON_OFFSET_FILL) ||
+      !std::isfinite(depth[0]) || !std::isfinite(depth[1]) || depth[0] == depth[1])
+    return;
+  const glm::dmat4 exactInput(vp);
+  const double determinant = glm::determinant(exactInput);
+  if (!std::isfinite(determinant) || determinant == 0.0)
+    return;
+  const glm::mat4 inverse(glm::inverse(exactInput));
+  for (int col = 0; col != 4; ++col)
+    for (int row = 0; row != 4; ++row)
+      if (!std::isfinite(inverse[col][row]))
+        return;
+  shader.SetVec4("uSurfaceViewport", glm::vec4(viewport[0], viewport[1], viewport[2], viewport[3]));
+  shader.SetVec2("uSurfaceDepthRange", glm::vec2(depth[0], depth[1]));
+  shader.SetMat4("uSurfaceInverseMvp", inverse);
+  shader.SetInt("uSurfacePointMode", 1);
+}
+#endif
 } // namespace
 
 void UGeometryEngine::DrawGreedyGpuBatches(
@@ -6637,6 +6683,12 @@ void UGeometryEngine::DrawGreedyGpuBatches(
   const bool use_mdi = store.SupportsMultiDrawIndirect() &&
                        cache.usesVertexPool && cache.poolVbo != 0 &&
                        cache.poolEbo != 0;
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  BindGreedySurfacePoint(*greedyShader, vp,
+      !use_mdi && WorldInstance && RenderBackends.Mesher &&
+      std::strcmp(store.BackendName(), "cpu_staging") == 0 &&
+      std::strcmp(RenderBackends.Mesher->BackendName(), "cpu_greedy") == 0);
+#endif
   const bool physical_light =
       WorldInstance &&
       WorldInstance->GetLightingPipeline().GetMode() == LightingMode::Full;

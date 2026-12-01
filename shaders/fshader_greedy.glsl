@@ -600,19 +600,93 @@ float waterSurfaceLight(vec2 planePosition)
                  + crest * 0.12 + grainCrest * 0.06, 0.68, 1.32);
 }
 
+#ifdef CUBA_GREEDY_SURFACE_POINT
+flat in highp vec2 vGreedySourcePlane;
+uniform int uSurfacePointMode;
+uniform highp mat4 mvp_matrix;
+uniform highp mat4 uSurfaceInverseMvp;
+uniform highp vec4 uSurfaceViewport;
+uniform highp vec2 uSurfaceDepthRange;
+
+bool finiteSurfacePoint(highp vec3 p) {
+    return !any(isnan(p)) && !any(isinf(p));
+}
+
+bool resolveSourcePlane(highp vec2 xy, int axis, highp float plane,
+                        out highp vec3 point) {
+    // At the actual pixel x/y, each required clip coordinate is ndc * W.
+    // Substitute the exact world-space face coordinate into those two planes.
+    highp vec4 rowW = vec4(mvp_matrix[0].w, mvp_matrix[1].w,
+                          mvp_matrix[2].w, mvp_matrix[3].w);
+    highp vec4 eqX = vec4(mvp_matrix[0].x, mvp_matrix[1].x,
+                         mvp_matrix[2].x, mvp_matrix[3].x) - xy.x * rowW;
+    highp vec4 eqY = vec4(mvp_matrix[0].y, mvp_matrix[1].y,
+                         mvp_matrix[2].y, mvp_matrix[3].y) - xy.y * rowW;
+    int a = (axis + 1) % 3, b = (axis + 2) % 3;
+    highp float det = eqX[a] * eqY[b] - eqX[b] * eqY[a];
+    if (det == 0.0 || isnan(det) || isinf(det))
+        return false;
+    highp float rX = -(eqX.w + eqX[axis] * plane);
+    highp float rY = -(eqY.w + eqY[axis] * plane);
+    point[axis] = plane;
+    point[a] = (rX * eqY[b] - eqX[b] * rY) / det;
+    point[b] = (eqX[a] * rY - rX * eqY[a]) / det;
+    if (!finiteSurfacePoint(point))
+        return false;
+    highp vec4 clip = mvp_matrix * vec4(point, 1.0);
+    return clip.w > 0.0 && !isinf(clip.w) && abs(clip.z) <= clip.w;
+}
+
+highp vec3 resolveGreedySurfacePoint(out uint path) {
+    path = 0u; // Disabled or unenrolled.
+    if (uSurfacePointMode == 0)
+        return vWorldPos;
+    path = 3u; // An unsupported or non-projective sample uses the prior point.
+    if (uSurfacePointMode != 1)
+        return vWorldPos;
+    highp vec2 xy = ((gl_FragCoord.xy - uSurfaceViewport.xy) /
+                    uSurfaceViewport.zw) * 2.0 - 1.0;
+    int axis = int(vGreedySourcePlane.x);
+    highp vec3 point;
+    if (axis >= 0 && axis < 3 &&
+        resolveSourcePlane(xy, axis, vGreedySourcePlane.y, point)) {
+        path = 1u;
+        return point;
+    }
+    // A non-cardinal surface or a ray parallel to its source plane has no
+    // usable axis-plane solve. Unproject this fragment's own depth.
+    highp float z = 2.0 * (gl_FragCoord.z - uSurfaceDepthRange.x) /
+                    (uSurfaceDepthRange.y - uSurfaceDepthRange.x) - 1.0;
+    highp vec4 homogeneous = uSurfaceInverseMvp * vec4(xy, z, 1.0);
+    if (!(homogeneous.w > 0.0) || isinf(homogeneous.w))
+        return vWorldPos;
+    point = homogeneous.xyz / homogeneous.w;
+    if (!finiteSurfacePoint(point))
+        return vWorldPos;
+    path = 2u;
+    return point;
+}
+#endif
+
 void main()
 {
+#ifdef CUBA_GREEDY_SURFACE_POINT
+    uint surfacePointPath;
+    highp vec3 fragmentWorldPos = resolveGreedySurfacePoint(surfacePointPath);
+#else
+    highp vec3 fragmentWorldPos = vWorldPos;
+#endif
     vec2 uv;
     vec2 materialPlane = vec2(0.0);
     vec4 materialFields = vec4(0.5);
     if (vFaceIndex != kCrossFaceIndex && uTextureVariation > 0.001) {
-        materialPlane = materialPlanePosition(vFaceIndex, vWorldPos);
+        materialPlane = materialPlanePosition(vFaceIndex, fragmentWorldPos);
         materialFields = materialVariation(materialPlane);
     }
     if (vFaceIndex == kCrossFaceIndex) {
         uv = crossAtlasUV(vUV);
     } else {
-        uv = atlasUVFromWorldPos(vFaceIndex, vWorldPos);
+        uv = atlasUVFromWorldPos(vFaceIndex, fragmentWorldPos);
     }
     if (uAnimFrameCount > 1) {
         float frameH = 1.0 / float(uAnimFrameCount);
@@ -659,7 +733,7 @@ void main()
     if (uUseSurfaceSectionLight) {
         highp uint physicalLight;
         if (!sectionLightSurfaceFetch(
-                uUseSurfaceSectionLightDrawTable ? vSurfaceRenderLightHandle : uSurfaceSectionLightHandle, vWorldPos,
+                uUseSurfaceSectionLightDrawTable ? vSurfaceRenderLightHandle : uSurfaceSectionLightHandle, fragmentWorldPos,
                                       vFaceIndex, physicalLight)) discard;
         sky01 = float(physicalLight & 15u) / 15.0;
         block01 = float((physicalLight >> 4u) & 15u) / 15.0;
@@ -783,7 +857,7 @@ void main()
     bool mediumStartsWet = false;
     bool mediumComplete = false;
     if (uFluidMediumPathMode != 0) {
-        mediumComplete = traceFluidMedium(uCameraPos, vWorldPos, mediumWet, mediumDry,
+        mediumComplete = traceFluidMedium(uCameraPos, fragmentWorldPos, mediumWet, mediumDry,
                                           mediumFull, mediumKind, mediumStartsWet,
                                           mediumVisits, mediumSignature);
         if (mediumComplete && mediumWet > 0.0 &&
@@ -811,8 +885,8 @@ void main()
         float sy;
         float bottom_block_y;
         uint fi;
-        fluidSurfaceContextAt(vWorldPos.xz, sy, fi, bottom_block_y);
-        int block_index_y = blockIndexYFromFace(vWorldPos.y, vFaceIndex);
+        fluidSurfaceContextAt(fragmentWorldPos.xz, sy, fi, bottom_block_y);
+        int block_index_y = blockIndexYFromFace(fragmentWorldPos.y, vFaceIndex);
         int surface_block_y = int(round(sy - 0.5));
         int bottom_block_index_y = int(round(bottom_block_y));
 #ifdef CUBA_WEST_WET_PACKET
@@ -824,7 +898,7 @@ void main()
             // Camera submerged: the tint still must not reach fragments above
             // their local water surface (the far shore rises out of the water
             // and was fogged like the underwater middle ground).
-            in_fluid_span = vWorldPos.y <= sy + 1.01;
+            in_fluid_span = fragmentWorldPos.y <= sy + 1.01;
         } else if (bottom_block_index_y < 500 &&
                    block_index_y <= surface_block_y) {
             if (block_index_y + 1 >= bottom_block_index_y) {
@@ -837,15 +911,15 @@ void main()
         // and need the same tolerance as the in-span check, otherwise the
         // water plane itself stays unfogged while the floor below is fogged.
         bool under_local_surface =
-            vWorldPos.y < sy ||
-            (uUnderwaterFogSubmerged > 0.5 && vWorldPos.y <= sy + 0.01);
+            fragmentWorldPos.y < sy ||
+            (uUnderwaterFogSubmerged > 0.5 && fragmentWorldPos.y <= sy + 0.01);
 #ifdef CUBA_WEST_WET_PACKET
         westInSpan=in_fluid_span; westUnderSurface=under_local_surface;
 #endif
         if (in_fluid_span && fi > 0u && sy < 1e8 && under_local_surface) {
             frag_underwater = true;
             underwater_fog_color = uUnderwaterFogColors[int(fi)];
-            float dist = length(vWorldPos - uCameraPos);
+            float dist = length(fragmentWorldPos - uCameraPos);
             float min_blend = uUnderwaterFogMinBlend;
             if (uUnderwaterFogSubmerged < 0.5) {
                 // Camera above the surface: the tint comes from the water
@@ -856,8 +930,8 @@ void main()
                 // distance, then weakened — non-monotonic). Keep only the
                 // divide-by-zero guard: a horizontal underwater ray has a
                 // effectively infinite water path and fogs fully.
-                vec3 view_dir = (vWorldPos - uCameraPos) / max(dist, 0.001);
-                dist = (sy - vWorldPos.y) / max(abs(view_dir.y), 0.001);
+                vec3 view_dir = (fragmentWorldPos - uCameraPos) / max(dist, 0.001);
+                dist = (sy - fragmentWorldPos.y) / max(abs(view_dir.y), 0.001);
                 min_blend = 0.0;
             }
 #ifdef CUBA_WEST_WET_PACKET
@@ -871,7 +945,7 @@ void main()
             // distance: near water keeps its depth color, distant water is
             // washed by the normal distance fog like every other surface.
             float real_sky_fog = computeDistanceFogFactor(
-                length(vWorldPos - uCameraPos), uFogStart, uFogEnd,
+                length(fragmentWorldPos - uCameraPos), uFogStart, uFogEnd,
                 uFogMinBlend, uFogDensity);
 #ifdef CUBA_WEST_WET_PACKET
             westRamp=fog_factor; westSky=real_sky_fog;
@@ -889,17 +963,17 @@ void main()
     vec4 westAfterWater=FragColor;
 #endif
     if (uFogEnabled > 0.5) {
-        float dist = length(vWorldPos - uCameraPos);
+        float dist = length(fragmentWorldPos - uCameraPos);
         float fog_factor = computeDistanceFogFactor(
             dist, uFogStart, uFogEnd, uFogMinBlend, uFogDensity);
         FragColor.rgb = mix(FragColor.rgb, uFogColor, fog_factor);
     } else if (uAirFogEnabled > 0.5) {
         float dist;
         if (uFogHorizontal > 0.5) {
-            vec2 delta_xz = vWorldPos.xz - uCameraPos.xz;
+            vec2 delta_xz = fragmentWorldPos.xz - uCameraPos.xz;
             dist = length(delta_xz);
         } else {
-            dist = length(vWorldPos - uCameraPos);
+            dist = length(fragmentWorldPos - uCameraPos);
         }
         // Underwater fragments already yielded to the air fog by the
         // (1 - real_sky_fog) multiplier above; the air fog then washes them
@@ -938,6 +1012,15 @@ void main()
             westWords[76] = mediumKind; westWords[77] = mediumStartsWet ? 1u : 0u;
             westWords[78] = mediumVisits; westWords[79] = mediumSignature;
             westWords[80] = mediumComplete ? uFluidMediumTag : 0u;
+#ifdef CUBA_GREEDY_SURFACE_POINT
+            westWords[91] = 0x53504631u;
+            westWords[92] = surfacePointPath;
+            westFloat(93u, fragmentWorldPos.x);
+            westFloat(94u, fragmentWorldPos.y);
+            westFloat(95u, fragmentWorldPos.z);
+            westWords[96] = uint(int(vGreedySourcePlane.x));
+            westFloat(97u, vGreedySourcePlane.y);
+#endif
 #ifdef CUBA_WEST_WET_PROJECTION_WITNESS
             westWords[81] = 0x50524A31u;
             highp vec3 relativeWorld = uCameraPos + vWestRelativePosition;

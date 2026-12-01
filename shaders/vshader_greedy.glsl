@@ -22,6 +22,9 @@ layout (location = 7) in highp uvec4 aSurfaceRenderLightHandle;
 flat out highp uvec4 vSurfaceRenderLightHandle;
 
 out highp vec3 vWorldPos;
+#ifdef CUBA_GREEDY_SURFACE_POINT
+flat out highp vec2 vGreedySourcePlane;
+#endif
 #ifdef CUBA_WEST_WET_PROJECTION_WITNESS
 uniform vec3 uCameraPos;
 smooth out highp vec3 vWestRelativePosition;
@@ -49,6 +52,14 @@ void main()
     vInstanceCell = floor(aPos + vec3(0.50001));
     vUV = aUV;
     vFaceIndex = int(aFaceIndex + 0.5);
+#ifdef CUBA_GREEDY_SURFACE_POINT
+    // Stock GreedyMeshEmitter has a constant source-axis coordinate for
+    // each indexed face, including lowered fluid tops. Crosses are generic.
+    int axis = (vFaceIndex == 1 || vFaceIndex == 3) ? 0
+             : ((vFaceIndex == 4 || vFaceIndex == 5) ? 1
+             : ((vFaceIndex == 0 || vFaceIndex == 2) ? 2 : -1));
+    vGreedySourcePlane = vec2(float(axis), axis < 0 ? 0.0 : aPos[axis]);
+#endif
     vSkyLight = aSkyLight;
     vBlockLight = aBlockLight;
     vWetness = aWetness;

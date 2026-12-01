@@ -86,24 +86,32 @@ bool UShaderProgram::CreateFromFiles(const std::string &vertexPath,
   }
 
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
-  // Dedicated one-packet desktop diagnostic. No injection for other programs,
-  // strings, GLES, or the ordinary default path.
+  // The indexed desktop pair owns the source plane. Shared packed/Cross
+  // fragment programs and GLES keep their existing interface.
   const auto basename = [](const std::string &path)
   { const auto slash=path.find_last_of("/\\"); return path.substr(slash==std::string::npos?0:slash+1); };
   const auto *packetPath=std::getenv("CUBA_WEST_WET_PACKET_PATH");
   const auto *packetWorld=std::getenv("CUBA_WEST_WET_PACKET_WORLD");
-  if (packetPath && *packetPath && packetWorld && *packetWorld &&
-      basename(vertexPath)=="vshader_greedy.glsl" && basename(fragmentPath)=="fshader_greedy.glsl")
+  if (basename(vertexPath)=="vshader_greedy.glsl" && basename(fragmentPath)=="fshader_greedy.glsl")
   {
+    const bool packet = packetPath && *packetPath && packetWorld && *packetWorld;
     const std::string version="#version 330 core";
-    if (vertexSource.rfind(version,0)!=0 || fragmentSource.rfind(version,0)!=0)
+    if (vertexSource.rfind(version,0)==0 && fragmentSource.rfind(version,0)==0)
+    {
+      std::string preamble = packet ? "#version 430 core\n#define CUBA_WEST_WET_PACKET 1"
+                                    : version;
+      preamble += "\n#define CUBA_GREEDY_SURFACE_POINT 1";
+      if (packet)
+      {
+        const auto *projectionWitness=std::getenv("CUBA_WEST_WET_PROJECTION_WITNESS");
+        if (projectionWitness && projectionWitness[0]=='1' && projectionWitness[1]=='\0')
+          preamble += "\n#define CUBA_WEST_WET_PROJECTION_WITNESS 1";
+      }
+      vertexSource.replace(0,version.size(),preamble);
+      fragmentSource.replace(0,version.size(),preamble);
+    }
+    else if (packet)
       return false;
-    std::string diagnostic="#version 430 core\n#define CUBA_WEST_WET_PACKET 1";
-    const auto *projectionWitness=std::getenv("CUBA_WEST_WET_PROJECTION_WITNESS");
-    if (projectionWitness && projectionWitness[0]=='1' && projectionWitness[1]=='\0')
-      diagnostic+="\n#define CUBA_WEST_WET_PROJECTION_WITNESS 1";
-    vertexSource.replace(0,version.size(),diagnostic);
-    fragmentSource.replace(0,version.size(),diagnostic);
   }
 #endif
   return CreateProgramCandidate(vertexSource, fragmentSource, fragmentPath);

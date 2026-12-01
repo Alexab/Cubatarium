@@ -538,11 +538,8 @@ struct Frame
   {
     if (Probe::UsesMedium(m))
     {
-      Data["schema"]="west-wet-production-packet.v2";
-      Data["limitation"]="full-medium fields are raw production observations, not an optical verdict";
-      const auto *projectionWitness=std::getenv("CUBA_WEST_WET_PROJECTION_WITNESS");
-      if (projectionWitness && projectionWitness[0]=='1' && projectionWitness[1]=='\0')
-        Data["schema"]="west-wet-production-packet.v3";
+      Data["schema"]="west-wet-production-packet.v4";
+      Data["limitation"]="legacy interpolation and the consumed point are distinct raw observations";
     }
     const auto lens=camera.GetPerspectiveLens();
     Data["camera_source_inputs"]={{"eye",Vec(camera.GetPosition())},{"render_position",Vec(camera.GetRenderPosition())},
@@ -709,6 +706,11 @@ struct Draw
       if (Probe::UsesMedium(F->Map))
       {
         d["medium_consumer"]=MediumConsumer(program,F->Map);
+        d["surface_point_bindings"]={
+            {"mode",Uniform(program,"uSurfacePointMode",1,true)},
+            {"viewport",Uniform(program,"uSurfaceViewport",4)},
+            {"depth_range",Uniform(program,"uSurfaceDepthRange",2)},
+            {"inverse_mvp",Uniform(program,"uSurfaceInverseMvp",16)}};
         const auto eye=F->Data["raw_camera"].get<std::array<float,3>>();
         d["medium_sources_before"]=Probe::MediumSources(F->Map,{eye[0],eye[1],eye[2]});
       }
@@ -827,8 +829,9 @@ struct Draw
               {"position",{Float(words[b+5]),Float(words[b+6]),Float(words[b+7])}}});
         }
         F->Data["fragment"]=payload;
-        const bool projectionWitness=F->Data["schema"]=="west-wet-production-packet.v3";
-        if (projectionWitness || F->Data["schema"]=="west-wet-production-packet.v2")
+        const auto *witness=std::getenv("CUBA_WEST_WET_PROJECTION_WITNESS");
+        const bool projectionWitness=witness && witness[0]=='1' && witness[1]=='\0';
+        if (F->Data["schema"]=="west-wet-production-packet.v4")
         {
           F->Data["medium_segment"]={
               {"availability",words[72]},{"wet",Float(words[73])},
@@ -836,6 +839,15 @@ struct Draw
               {"kind",words[76]},{"starts_wet",words[77]!=0},
               {"visits",words[78]},{"cell_code_fnv32",words[79]},{"tag",words[80]}};
           F->Data["dry_overlap_consumer_available"]=words[72]==2u;
+          if (words[91]!=0x53504631u)
+            F->Data["refusal"]="surface_point_missing_shader_marker";
+          else
+            F->Data["surface_point"]={
+                {"schema","greedy-consumed-surface-point.v1"},{"marker",words[91]},
+                {"path",words[92]},
+                {"consumed_world",{Float(words[93]),Float(words[94]),Float(words[95])}},
+                {"source_plane_axis",static_cast<int32_t>(words[96])},
+                {"source_plane_value",Float(words[97])}};
         }
         if (projectionWitness)
         {
