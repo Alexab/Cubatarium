@@ -29,9 +29,29 @@ struct MergeTargetSourceInspector:detail::CatalogStorageInspector
     if constexpr(std::is_same_v<typename T::value_type,Overlay>){Input.runtime_rows=values.size();for(const auto &r:values){Input.runtime_name_max=std::max(Input.runtime_name_max,r.first.Name.size());for(const auto &s:r.second)Input.runtime_stem_max=std::max(Input.runtime_stem_max,s.size());}}
   }
 };
-inline MergeRetainedInput InspectMergeTargetInput(const UBlockMergeRegistry &registry)
+// Independent posthoc comparison ONLY. This walk must not qualify prior
+// inputs or turn an unknown mutable history into a source declaration.
+inline MergeRetainedInput InspectMergeTargetInputForVerification(const UBlockMergeRegistry &registry)
 {
   MergeTargetSourceInspector out;registry.InspectStorage(out);out.Input.supported=out.Result.unordered_model_supported;out.Input.heap_upper=detail::MergeCensusUpper(out.Result,out.Input.overflow);return out.Input;
+}
+// Production-friendly constant-work source handoff. The compatibility name is
+// retained for existing consumers; qualification comes ONLY from the current
+// certificate, never the independent inspector above. Caller keeps inputs
+// stable until use; this snapshot is not an atomic Rebuild admission lease.
+inline MergeRetainedInput InspectMergeTargetInput(const UBlockMergeRegistry &registry)
+{
+  const auto source=registry.GetMergeRetainedSourceSnapshot();MergeRetainedInput out;
+  out.supported=source.current.known&&!source.current.overflow;out.overflow=source.current.overflow;
+  out.heap_upper=source.current.Qualified();out.runtime_rows=source.runtime_rows;
+  if(out.supported&&out.runtime_rows){
+    // Fixed supported MSVC17 char-string SBO is15. Every external runtime
+    // name/stem length is below its owned request, which is within the LIVE
+    // overlay child declaration. Pack/descriptor/worldgen bytes do not enter.
+    const size_t maximum=std::max(size_t{15},source.runtime_child_source_upper);
+    out.runtime_name_max=maximum;out.runtime_stem_max=maximum;
+  }
+  return out;
 }
 inline CatalogCandidateEnvelope MeasureMergeManifests(const std::vector<ResourcePackManifest> &packs)
 {

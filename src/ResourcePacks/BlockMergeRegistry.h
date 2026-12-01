@@ -48,6 +48,13 @@ struct MutableMergeSourceCertificate
   bool known{},overflow{};
   size_t Qualified() const noexcept {return known&&!overflow?retained_payload_upper:0;}
 };
+// Caller-owned point-in-time value. All scalars share ONE owner read epoch;
+// no retained owner/callback/index and no object layout increase.
+struct MutableMergeRetainedSourceSnapshot
+{
+  MutableMergeSourceCertificate current;
+  size_t runtime_rows{},runtime_child_source_upper{};
+};
 // Aggregate after the existing actual-M identity gate; never multiply one
 // owner's declaration by the number of aliases or previous publications.
 struct MutableMergeSourceAggregate
@@ -153,6 +160,11 @@ public:
   }
   MutableMergeSourceCertificate GetMutableSourceCertificate() const {
     std::shared_lock lock(CatalogMutex);return MutableSource;
+  }
+  MutableMergeRetainedSourceSnapshot GetMergeRetainedSourceSnapshot() const {
+    std::shared_lock lock(CatalogMutex);
+    return {MutableSource,RuntimeOverlay.size(),
+      MutableSource.known&&!MutableSource.overflow?MutableComponents.overlay_children:0};
   }
   size_t RetainedMutableSourceUpper() const {
     return GetMutableSourceCertificate().Qualified();

@@ -22,7 +22,63 @@ static cutum::MergeSourceDomain ReadMergeSourceDomain(const std::vector<cutum::R
     }
   }return d;
 }
-static int RunMergeSourceFixture(const char *reportPath)
+// Fixed source-handoff proof. The independent census is a comparison only;
+// it remains useful even when current mutable history is unqualified.
+static nlohmann::json CheckMergeRetainedSourceHandoff(const fs::path &directory)
+{
+  using namespace cutum;using Json=nlohmann::json;
+  struct Probe {MutableMergeRetainedSourceSnapshot snapshot;MergeRetainedInput source;observation::Counts calls;};
+  const auto query=[](const UBlockMergeRegistry &owner){Probe p;
+    {observation::Scope epoch;p.snapshot=owner.GetMergeRetainedSourceSnapshot();p.source=InspectMergeTargetInput(owner);p.calls=observation::Snapshot();}return p;};
+  const auto describe=[](const Probe &p){return Json{{"source_heap_upper",p.source.heap_upper},{"runtime_rows",p.source.runtime_rows},
+    {"runtime_name_upper",p.source.runtime_name_max},{"runtime_stem_upper",p.source.runtime_stem_max},{"supported",p.source.supported},{"overflow",p.source.overflow},
+    {"certificate_known",p.snapshot.current.known},{"certificate_payload",p.snapshot.current.Qualified()},{"certificate_generation",p.snapshot.current.generation},
+    {"same_lock_runtime_rows",p.snapshot.runtime_rows},{"same_lock_overlay_child_source",p.snapshot.runtime_child_source_upper},
+    {"query_attempts",p.calls.attempts},{"query_live",p.calls.live},{"query_blocks",p.calls.blocks}};};
+  UBlockMergeRegistry owner;const auto initial=query(owner);
+  auto cache=std::make_shared<UPlaceholderTextureCache>(directory,16,glm::vec3(.2f),3);owner.Rebuild({},cache,16);
+  BlockDefinition wide;wide.Name="handoff_"+std::string(4097,'n');wide.Types={"solid"};std::array<std::string,6> stems;
+  for(auto &v:stems)v=std::string(2049,'s');owner.RegisterRuntimeBlock(wide,stems);
+  BlockDefinition inlineRow;inlineRow.Name="inline";owner.RegisterRuntimeBlock(inlineRow,{});const auto known=query(owner);
+  const auto independently_measured=InspectMergeTargetInputForVerification(owner);
+  owner.SetWorldgenOwnerPackId(std::string(32769,'w'));const auto nonOverlay=query(owner);
+  (void)cache->GetOrCreateStem("independent_handoff_cache",0,16);const auto shared=query(owner);
+  BlockDefinition unsupported;unsupported.Name="unsupported_handoff";unsupported.DigGroups.max_load_factor(.5f);owner.RegisterRuntimeBlock(unsupported,{});
+  const auto unknown=query(owner);const auto unknown_census=InspectMergeTargetInputForVerification(owner);
+  MergeSourceDomain bad;bad.prior=unknown.source;const auto rejected=BoundMergeSource(bad);
+  owner.Rebuild({},cache,16);const auto after=query(owner);
+  Json report={{"schema","merge-current-retained-prior-handoff.v1"},{"checks",Json::array()}};size_t failures=0;
+  const auto check=[&](bool okay,const char *label){report["checks"].push_back({{"check",label},{"passed",okay}});if(!okay)++failures;};
+  check(initial.source.supported&&!initial.source.overflow&&initial.source.heap_upper==initial.snapshot.current.Qualified()&&initial.source.heap_upper==1256&&
+    initial.source.runtime_rows==0&&initial.source.runtime_name_max==0&&initial.source.runtime_stem_max==0,
+    "initial prior is the current certificate and exact same-lock empty overlay source");
+  const size_t runtimeMaximum=std::max(size_t{15},known.snapshot.runtime_child_source_upper);
+  check(known.source.supported&&known.source.heap_upper==known.snapshot.current.Qualified()&&known.source.runtime_rows==known.snapshot.runtime_rows&&known.source.runtime_rows==2&&
+    known.source.runtime_name_max==runtimeMaximum&&known.source.runtime_stem_max==runtimeMaximum&&
+    independently_measured.runtime_name_max<=runtimeMaximum&&independently_measured.runtime_stem_max<=runtimeMaximum,
+    "two known runtime rows use current overlay child source plus SBO rather than diagnostic census");
+  check(nonOverlay.source.heap_upper>known.source.heap_upper&&nonOverlay.snapshot.runtime_child_source_upper==known.snapshot.runtime_child_source_upper&&
+    nonOverlay.source.runtime_name_max==known.source.runtime_name_max&&nonOverlay.source.runtime_stem_max==known.source.runtime_stem_max,
+    "non-overlay retained text increases full prior without inflating runtime name or stem source");
+  check(shared.source.heap_upper==nonOverlay.source.heap_upper&&shared.source.runtime_name_max==nonOverlay.source.runtime_name_max&&shared.source.runtime_stem_max==nonOverlay.source.runtime_stem_max&&
+    shared.snapshot.current.generation==nonOverlay.snapshot.current.generation,
+    "shared placeholder mutation is a separate owner and never another M prior charge");
+  check(!unknown.source.supported&&unknown.source.heap_upper==0&&unknown.source.runtime_name_max==0&&unknown.source.runtime_stem_max==0&&
+    unknown.source.runtime_rows==unknown.snapshot.runtime_rows&&unknown.source.runtime_rows==3&&!rejected.supported,
+    "unsupported history is unqualified0 and cannot support the additional operation formula");
+  check(!after.source.supported&&after.source.heap_upper==0&&unknown_census.supported&&unknown_census.heap_upper>0,
+    "independent supported census never promotes an unknown Rebuild into source qualification");
+  bool zero=true;for(const auto *p:{&initial,&known,&nonOverlay,&shared,&unknown,&after})zero=zero&&p->calls.attempts==0&&p->calls.live==0&&p->calls.blocks==0;
+  check(zero&&sizeof(MutableMergeRetainedSourceSnapshot)==56&&sizeof(MergeRetainedInput)==40&&sizeof(UBlockMergeRegistry)==704,"constant-work scalar handoff allocates0 with stack snapshot56 and unchanged M704 layout");
+  report["states"]={describe(initial),describe(known),describe(nonOverlay),describe(shared),describe(unknown),describe(after)};
+  report["independent_verifier"]={{"supported",independently_measured.supported},{"name_max",independently_measured.runtime_name_max},{"stem_max",independently_measured.runtime_stem_max},
+    {"heap_upper_diagnostic_only",independently_measured.heap_upper},{"unknown_census_supported",unknown_census.supported},{"unknown_census_heap",unknown_census.heap_upper}};
+  report["failures"]=failures;report["status"]=failures?"FAIL":"PASS_SCOPED_CURRENT_PRIOR_SOURCE_HANDOFF";
+  report["snapshot_stack_bytes"]=sizeof(MutableMergeRetainedSourceSnapshot);report["merge_input_stack_bytes"]=sizeof(MergeRetainedInput);
+  report["scope"]="Prior payload/overlay source scalar handoff only, not complete Rebuild admission. Existing external file/manifest/cache/returned/object/control/immutable owner declarations stay separate; same snapshot input stability remains caller obligation.";
+  return report;
+}
+static int RunMergeSourceFixture(const char *reportPath,bool handoffOnly=false)
 {
   using namespace cutum;using Json=nlohmann::json;
   const auto parent=fs::temp_directory_path()/("cuba_merge_source_"+std::to_string(GetCurrentProcessId()));fs::create_directories(parent);
@@ -32,13 +88,21 @@ static int RunMergeSourceFixture(const char *reportPath)
   {std::ofstream out(packs[0].Root/"texture_overrides.json");out<<R"({"base_unique":{"stem":"json_top","faces":["top"]}})";}
   {std::ofstream out(packs[1].Root/"texture_overrides.yaml");out<<"skip_unique:\n faces: [bottom]\n stem: yaml_bottom\n";}
   UBlockingWorkPump::Clear();{UBlockMergeRegistry warm;warm.Rebuild(packs,nullptr,16);UPlaceholderTextureCache pixels(parent/"warm_cache",16,glm::vec3(0.2f));(void)pixels.GetOrCreateStem("warm",0,16);}std::cout<<size_t{0}<<std::endl;std::cerr<<size_t{0}<<std::endl;
+  const auto handoff=CheckMergeRetainedSourceHandoff(parent/"handoff_cache");
+  if(handoffOnly){
+    if(reportPath){std::ofstream out(reportPath);out<<handoff.dump(2)<<'\n';}
+    std::cout<<handoff.dump()<<std::endl;
+    const auto resolved=fs::weakly_canonical(parent),temp=fs::weakly_canonical(fs::temp_directory_path());
+    if(resolved.parent_path()!=temp||resolved!=temp/parent.filename())return 1;fs::remove_all(resolved);
+    return handoff["failures"].get<size_t>()?1:0;
+  }
   const auto verify=[&](const UBlockMergeRegistry &registry,bool placeholder,bool overlay){
     if(registry.GetCubeDescriptors().size()!=(overlay?7:6))return false;
     std::map<std::string,BlockId> expected={{"base_unique",kPackBlockIdMin+101},{"skip_unique",kPackBlockIdMin+111},{"override_unique",kPackBlockIdMin+121},{"shared",kPackBlockIdMin+120},{"duplicate::shared",kPackBlockIdMin+130},{"duplicate::duplicate_unique",kPackBlockIdMin+131}};
     for(const auto &row:registry.GetCubeDescriptors()){if(row.Name=="overlay_fixture"){if(!overlay) return false;continue;}const auto it=expected.find(row.Name);if(it==expected.end() || it->second!=row.Id)return false;
       for(int face=0;face<6;++face){const auto &s=row.Stems[face];if(placeholder){if(s.rfind("__ph_",0)!=0)return false;}else {const auto wanted=row.Name=="base_unique" && face==4?"json_top":row.Name=="skip_unique" && face==5?"yaml_bottom":"missing";if(s!=wanted)return false;}}}return true;
   };
-  Json report={{"schema","merge-composed-source.v1"},{"cases",Json::array()}};size_t failures=0,prefixes=0;
+  Json report={{"schema","merge-composed-source.v1"},{"cases",Json::array()},{"current_prior_handoff",handoff}};size_t failures=handoff["failures"].get<size_t>(),prefixes=0;
   for(bool placeholder:{false,true}){
     std::shared_ptr<UPlaceholderTextureCache> cache;if(placeholder)cache=std::make_shared<UPlaceholderTextureCache>(parent/"cache_normal",16,glm::vec3(0.2f),3);
     UBlockMergeRegistry empty;const auto domain=ReadMergeSourceDomain(packs,empty,cache,16);const auto bound=BoundMergeSource(domain);std::optional<UBlockMergeRegistry> target;
@@ -64,14 +128,14 @@ static int RunMergeSourceFixture(const char *reportPath)
   const auto combinedPeak=observation::State.peak;size_t composed=entryUpper;detail::CandidateAdd(composed,warmBound.additional_heap_upper,overflow);
   UBlockDefinitionStorage current;target->PopulateBlockDefinitionStorage(current);const auto now=current.GetCatalogSnapshot();
   const bool preserved=escaped.at(kPackBlockIdMin+101).Hardness==1.0f && now->ById.at(kPackBlockIdMin+101).Hardness==78.0f;
-  if(!preserved || !verify(*target,false,true) || overflow || warmBound.overflow || entryObserved>entryUpper || combinedPeak>composed)++failures;
+  if(!preserved || !verify(*target,false,true) || !warmBound.supported || overflow || warmBound.overflow || entryObserved>entryUpper || combinedPeak>composed)++failures;
   target.reset();{auto release=std::move(escaped);}if(observation::State.live || observation::State.blocks)++failures;
   report["prior_current"]={{"old_snapshot_preserved",preserved},{"entry_observed",entryObserved},{"entry_upper",entryUpper},{"combined_peak",combinedPeak},{"combined_upper",composed}};
   MergeSourceDomain huge;huge.prior.supported=true;huge.packs=huge.block_files=huge.manifest_heap_upper=SIZE_MAX;const auto saturated=BoundMergeSource(huge);if(!saturated.overflow)++failures;
   UBlockMergeRegistry negativeTarget;const auto upper=BoundMergeSource(ReadMergeSourceDomain(packs,negativeTarget,nullptr,16)).additional_heap_upper;
   {observation::Scope scope;auto *extra=::operator new(upper+1);::operator delete(extra);}const bool negative=observation::State.peak>upper && !observation::State.live;if(!negative)++failures;
   report["refusal_and_retry_cases"]=prefixes;report["overflow_rejected"]=saturated.overflow;report["negative_control"]=negative;report["failed_cases"]=failures;report["status"]=failures?"FAIL":"PASS";
-  report["scope"]="Stable default MSVC file/stream profile,no work-pump callback. Complete Rebuild additional ordinary-new terms;prior/shared/escaped owners added separately. No filesystem diagnostic faults injected;their accepted explicit source allowance remains caller-supplied. Not process/GPU/CRT cap.";
+  report["scope"]="Stable default MSVC file/stream profile,no work-pump callback. Fixed fixture additional terms from explicit file/manifest/cache inputs;current prior source handoff only,not whole production Rebuild admission. Prior/shared/escaped owners added separately. No filesystem diagnostic faults injected;their accepted explicit source allowance remains caller-supplied. Not process/GPU/CRT cap.";
   const auto resolved=fs::weakly_canonical(parent),temp=fs::weakly_canonical(fs::temp_directory_path());if(resolved.parent_path()!=temp || resolved!=temp/parent.filename())return 1;fs::remove_all(resolved);
   if(reportPath){std::ofstream out(reportPath);out<<report.dump(2)<<'\n';}std::cout<<report.dump()<<std::endl;return failures?1:0;
 }
