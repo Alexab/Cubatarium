@@ -231,7 +231,39 @@ void UBlockMergeRegistry::MergeBlockCatalog(
   }
 
   if (source)
+  {
     source->CheckBlocks(pendingSource.Complete(pending.size()));
+    source->BeginPendingMap(pendingSource.Live(pending));
+  }
+  const auto *mapObserver=pendingObserver?pendingObserver->map:nullptr;
+  size_t admitted=0;
+  const auto publish=[&](const PendingBlock &pb,[[maybe_unused]] const MergedEntry *old) {
+    const auto row=source?source->BeforeMapRow(pb,old):MergePendingMapAdmission{};
+    if (mapObserver&&mapObserver->before)
+      mapObserver->before(mapObserver->context,row);
+    try
+    {
+      MergedEntry entry;
+      entry.Definition = pb.Block.Definition;
+      entry.Definition.Name = pb.RegistryName;
+      entry.Stems = pb.Block.TextureStems;
+      entry.OwnerPackId = pb.Pack->Id;
+      entry.IsQualifiedDuplicate = pb.RegistryName != pb.LocalName;
+      if(source)source->BeforeRow(pb.RegistryName,entry);
+      BlocksByName[pb.RegistryName] = entry;
+    }
+    catch (...)
+    {
+      if (mapObserver&&mapObserver->after)
+        mapObserver->after(mapObserver->context,row,false,BlocksByName.size(),BlocksByName.bucket_count());
+      throw;
+    }
+    ++admitted;
+    if (source)
+      source->CommitMapRow(row);
+    if (mapObserver&&mapObserver->after)
+      mapObserver->after(mapObserver->context,row,true,BlocksByName.size(),BlocksByName.bucket_count());
+  };
   for (const auto &pb : pending)
   {
     const auto existing = BlocksByName.find(pb.RegistryName);
@@ -249,14 +281,7 @@ void UBlockMergeRegistry::MergeBlockCatalog(
       }
       if (pb.Pack->MergeMode == PackMergeMode::Override)
       {
-        MergedEntry entry;
-        entry.Definition = pb.Block.Definition;
-        entry.Definition.Name = pb.RegistryName;
-        entry.Stems = pb.Block.TextureStems;
-        entry.OwnerPackId = pb.Pack->Id;
-        entry.IsQualifiedDuplicate = pb.RegistryName != pb.LocalName;
-        if(source)source->BeforeRow(pb.RegistryName,entry);
-        BlocksByName[pb.RegistryName] = entry;
+        publish(pb,&existing->second);
         continue;
       }
       if (pb.Pack->MergeMode == PackMergeMode::Duplicate)
@@ -271,15 +296,10 @@ void UBlockMergeRegistry::MergeBlockCatalog(
     {
       continue;
     }
-    MergedEntry entry;
-    entry.Definition = pb.Block.Definition;
-    entry.Definition.Name = pb.RegistryName;
-    entry.Stems = pb.Block.TextureStems;
-    entry.OwnerPackId = pb.Pack->Id;
-    entry.IsQualifiedDuplicate = pb.RegistryName != pb.LocalName;
-    if(source)source->BeforeRow(pb.RegistryName,entry);
-    BlocksByName[pb.RegistryName] = entry;
+    publish(pb,nullptr);
   }
+  if (source)
+    source->EndPendingMap(admitted);
 }
 
 void UBlockMergeRegistry::ResolveBlockDefinitions(

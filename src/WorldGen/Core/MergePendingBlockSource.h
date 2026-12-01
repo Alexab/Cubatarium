@@ -17,11 +17,35 @@ struct MergePendingAppendAdmission
   bool growth{},copies_old{},supported{},overflow{};
 };
 
+struct MergePendingLiveSource
+{
+  size_t rows{},array{},children{},names{};
+  bool supported{},overflow{};
+};
+
+struct MergePendingMapAdmission
+{
+  MergePendingLiveSource pending;
+  size_t map_rows{},old_buckets{},next_buckets{},current_map{},replaced_child{};
+  size_t temp_default{},temp_copy{},temp_rename{};
+  size_t new_node{},new_key{},new_buckets{},mapped_default{},mapped_copy{};
+  size_t additional{},compound{};
+  bool inserting{},supported{},overflow{};
+};
+
+struct MergePendingMapObserver
+{
+  void *context{};
+  void (*before)(void *,const MergePendingMapAdmission &) noexcept{};
+  void (*after)(void *,const MergePendingMapAdmission &,bool,size_t,size_t) noexcept{};
+};
+
 struct MergePendingSourceObserver
 {
   void *context{};
   void (*before)(void *,const MergePendingAppendAdmission &) noexcept{};
   void (*after)(void *,const MergePendingAppendAdmission &,bool,size_t,size_t,const void *) noexcept{};
+  const MergePendingMapObserver *map{};
 };
 
 struct MergePendingPhaseSource
@@ -192,6 +216,16 @@ public:
     if (State.supported && !State.overflow)
       PriorPackChildren=Add(PriorPackChildren,Loaded.children_upper,State);
     Loaded={};
+  }
+
+  template<class Pending>
+  MergePendingLiveSource Live(const std::vector<Pending> &pending) const noexcept
+  {
+    auto math=State;
+    const bool match=Rows==pending.size()&&!Loaded.data&&Loaded.rows==0;
+    const auto array=NameStorageBufferRequest(pending.capacity(),sizeof(Pending),math);
+    const bool known=match&&math.supported&&!math.overflow;
+    return {Rows,known?array:0,known?PriorPackChildren:0,known?ParentNames:0,known,math.overflow};
   }
 
   MergePendingPhaseSource Complete(size_t rows) const noexcept

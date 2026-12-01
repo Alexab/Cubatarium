@@ -16,6 +16,7 @@ struct MutableMergeRebuildSource
 {
   using Registry=UBlockMergeRegistry;
   using Entry=Registry::MergedEntry;
+  using Pending=Registry::PendingBlock;
   using Overlay=std::pair<BlockDefinition,std::array<std::string,6>>;
   using Certificate=MutableMergeSourceCertificate;
   enum class Purpose { Rebuild, Mutation };
@@ -27,6 +28,9 @@ struct MutableMergeRebuildSource
   size_t rows{},bindings{};
   size_t overlay_array{},overlay_children{},overlay_copy_children{},removed_shape{},removed_text{};
   bool block_phase{},definition_phase{},override_phase{},atlas_phase{},binding_phase{};
+  MergePendingLiveSource pending_map;
+  size_t pending_map_committed{},pending_map_peak{};
+  bool pending_map_phase{};
 
   static constexpr bool Supported() noexcept
   {
@@ -175,6 +179,160 @@ struct MutableMergeRebuildSource
         pending.complete&&pending.supported&&pending.committed_rows==owner.BlockFileSource.appended_rows&&
         (!pending.committed_rows||pending.compound_upper);
   }
+  size_t AddedText(const std::string *old,const std::string &text) noexcept
+  {
+    return old&&text.size()<=old->capacity()?0:TextCopy(old,text);
+  }
+
+  size_t AddedTypes(const std::vector<std::string> *old,const std::vector<std::string> &types) noexcept
+  {
+    const bool reuse=old&&types.size()<=old->capacity();
+    size_t added=reuse?0:ArrayCopy(old,types);
+    for (size_t i=0;i<types.size();++i)
+      added=Add(added,AddedText(reuse&&i<old->size()?&(*old)[i]:nullptr,types[i]));
+    return added;
+  }
+
+  template<class Map> size_t NodeWidth() noexcept
+  {
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+    return sizeof(std::_List_node<typename Map::value_type,void *>);
+#else
+    math.supported=false;
+    return 0;
+#endif
+  }
+
+  size_t AddedDigGroups(const decltype(BlockDefinition::DigGroups) *old,
+                        const decltype(BlockDefinition::DigGroups) &groups) noexcept
+  {
+    using DigMap=decltype(BlockDefinition::DigGroups);
+    const auto oldBuckets=old?old->bucket_count():size_t{8};
+    const auto next=NextBuckets(oldBuckets,groups.size(),groups.max_load_factor());
+    size_t added=next>oldBuckets?Buffer(next,2*sizeof(void *)):0;
+    const size_t oldCount=old?old->size():0;
+    if (groups.size()>oldCount)
+      added=Add(added,Mul(groups.size()-oldCount,Buffer(1,NodeWidth<DigMap>())));
+    for (const auto &group:groups)
+    {
+      const auto &key=group.first;
+      const auto length=key.size();
+      if (!old)
+        added=Add(added,AddedText(nullptr,key));
+      else if (length>15)
+      {
+        // The intermediate temporary can rehash and reorder its list.
+        // Any slot that allocates has capacity below length. Saturated
+        // growth from length-1 bounds every possible reused and fresh slot.
+        NameStorageSourceLayout textLayout;
+        textLayout.string_sso=15;
+        textLayout.string_max=key.max_size();
+        const auto request=NameStorageStringGrowth(length-1,length,textLayout,math);
+        added=Add(added,request);
+      }
+    }
+    return added;
+  }
+
+  size_t AddedPendingCopy(const Entry *old,const Pending &input,const std::string &definitionName) noexcept
+  {
+    const auto &def=input.Block.Definition;
+    const auto *oldDef=old?&old->Definition:nullptr;
+    size_t n=AddedText(oldDef?&oldDef->Name:nullptr,definitionName);
+    n=Add(n,AddedText(oldDef?&oldDef->DisplayName:nullptr,def.DisplayName));
+    n=Add(n,AddedTypes(oldDef?&oldDef->Types:nullptr,def.Types));
+    n=Add(n,AddedDigGroups(oldDef?&oldDef->DigGroups:nullptr,def.DigGroups));
+    for (size_t i=0;i<input.Block.TextureStems.size();++i)
+      n=Add(n,AddedText(old?&old->Stems[i]:nullptr,input.Block.TextureStems[i]));
+    return Add(n,AddedText(old?&old->OwnerPackId:nullptr,input.Pack->Id));
+  }
+
+  void BeginPendingMap(const MergePendingLiveSource &live) noexcept
+  {
+    pending_map=live;
+    if (known)
+    {
+      math.supported=math.supported&&live.supported;
+      math.overflow=math.overflow||live.overflow;
+    }
+  }
+
+  MergePendingMapAdmission BeforeMapRow(const Pending &input,const Entry *old) noexcept
+  {
+    MergePendingMapAdmission out;
+    out.pending=pending_map;
+    out.map_rows=owner.BlocksByName.size();
+    out.old_buckets=owner.BlocksByName.bucket_count();
+    out.inserting=!old;
+    out.next_buckets=out.old_buckets;
+    if (!known||!math.supported||math.overflow)
+    {
+      out.overflow=math.overflow;
+      return out;
+    }
+    math.supported=rows==out.map_rows&&input.Pack&&(!old||old->RetainedSourceUpper!=0);
+    if (!math.supported)
+      return out;
+
+    out.current_map=Add(block_shape,Add(block_keys,block_rows));
+    out.replaced_child=old?old->RetainedSourceUpper:0;
+    out.temp_default=Hash<decltype(BlockDefinition::DigGroups)>(0,8);
+    const auto &name=input.Block.Definition.Name;
+    out.temp_copy=AddedPendingCopy(nullptr,input,name);
+    // At a fresh string's first assignment, an external length's roundup
+    // (>=31) dominates the SSO15 geometric step (22).
+    const size_t copiedCapacity=name.size()<=15?15:std::min(name.size()|size_t{15},name.max_size());
+    NameStorageSourceLayout textLayout;
+    textLayout.string_sso=15;
+    textLayout.string_max=name.max_size();
+    out.temp_rename=NameStorageStringGrowth(copiedCapacity,input.RegistryName.size(),textLayout,math);
+
+    if (out.inserting)
+    {
+      const auto newRows=Add(out.map_rows,1);
+      out.next_buckets=NextBuckets(out.old_buckets,newRows,owner.BlocksByName.max_load_factor());
+      out.new_node=Buffer(1,NodeWidth<decltype(owner.BlocksByName)>());
+      out.new_key=AddedText(nullptr,input.RegistryName);
+      out.mapped_default=out.temp_default;
+      if (out.next_buckets>out.old_buckets)
+        out.new_buckets=Buffer(out.next_buckets,2*sizeof(void *));
+    }
+    out.mapped_copy=AddedPendingCopy(old,input,input.RegistryName);
+    for (const auto n:{out.temp_default,out.temp_copy,out.temp_rename,out.new_node,
+                       out.new_key,out.new_buckets,out.mapped_default,out.mapped_copy})
+      out.additional=Add(out.additional,n);
+    out.compound=out.additional;
+    for (const auto n:{out.pending.array,out.pending.children,out.pending.names,out.current_map})
+      out.compound=Add(out.compound,n);
+    out.supported=math.supported&&!math.overflow;
+    out.overflow=math.overflow;
+    if (!out.supported)
+      out.additional=out.compound=0;
+    return out;
+  }
+
+  void CommitMapRow(const MergePendingMapAdmission &out) noexcept
+  {
+    if (!known)
+      return;
+    math.overflow=math.overflow||out.overflow;
+    math.supported=math.supported&&out.supported&&out.compound&&
+        owner.BlocksByName.size()==out.map_rows+out.inserting&&owner.BlocksByName.bucket_count()==out.next_buckets;
+    if (math.supported)
+    {
+      ++pending_map_committed;
+      pending_map_peak=std::max(pending_map_peak,out.compound);
+    }
+  }
+
+  void EndPendingMap(size_t admitted) noexcept
+  {
+    pending_map_phase=true;
+    if (known)
+      math.supported=math.supported&&pending_map_committed==admitted&&admitted<=pending_map.rows&&
+          (!admitted||pending_map_peak);
+  }
+
   void BeforeRow(const std::string &key,Entry &input) noexcept
   {
     if(!known)return;const auto found=owner.BlocksByName.find(key);const auto *old=found==owner.BlocksByName.end()?nullptr:&found->second;
@@ -265,7 +423,7 @@ struct MutableMergeRebuildSource
   void Commit() noexcept
   {
     if(!known||!math.supported||math.overflow||generation==UINT64_MAX||rows!=owner.BlocksByName.size()||bindings!=owner.CubeDescs.size())return;
-    if(purpose==Purpose::Rebuild&&(!block_phase||!definition_phase||!override_phase||!atlas_phase||!binding_phase||
+    if(purpose==Purpose::Rebuild&&(!block_phase||!pending_map_phase||!definition_phase||!override_phase||!atlas_phase||!binding_phase||
        !owner.BlockFileSource.complete||!owner.OverrideFileSource.complete))return;
     RefreshKeep();size_t n=Add(packs,keep);
     for(const auto part:{block_shape,block_keys,block_rows,names_shape,names_text,ids_shape,ids_text,descs_array,descs_children})n=Add(n,part);
