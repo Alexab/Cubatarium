@@ -1146,7 +1146,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "35/42 complete. Continue S4.02 with the existing ApplyTextureOverrides returned map to AssignStem overlap under the same Rebuild lock. Preserve the supported parser leaves, current pending-to-map phase and old stem/source lifetime during each real assignment, then compose the existing whole operation, all-nine actual owners and default owner binding. C05/C06/E12, whole-operation admission and W81 remain open. S6.02 retains the V4 fixed optical and same-binary ON/OFF opaque one-pixel observations. The ordered transparent RGB/alpha capture R7 remains a source review prerequisite. Full-image observer-OFF, live OFF consumed point/current binding, GPU/GLES/MDI parity, S6.03 live controls, S6.04 D03-D07, S6.05-S6.07 and the original full native, backend, performance, memory, wet, transparency, ecology and 2k matrices remain open. Preserve the original limits and all historical failures.",
+  "next_action": "35/42 complete. Continue S4.02 by composing the accepted same-call pending parent, map-row and override-application source declarations into the whole Rebuild operation, then actual all-nine/default-owner binding and admission. Keep external file/provider/parser, manifest, shared cache, returned/escaped and object/control owners separate; no posthoc census promotion or history-peak multiplication. Whole C05/C06/E12 and W81 remain open. S6.02 next is the finite focused review of the unexecuted passive transparent-capture R8 safety repair and then actual same-fixture capture; missing material/page/ray joins remain INCOMPLETE. Preserve full-image observer-OFF, live OFF consumed point/current binding, independent final transparent RGB/alpha, GPU/GLES/MDI parity, S6.03 live controls, S6.04 D03-D07, S6.05-S6.07 and all original native/backend/performance/memory/wet/transparency/ecology/2k matrix requirements and historical failures.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -3145,6 +3145,28 @@
     "positive": "6_OF_6_PASS",
     "outer_bucket_refusal_request": 1024,
     "replacement_key_upper": 193,
+    "whole_operation_admission": "OPEN",
+    "S4_02": "OPEN",
+    "C05_C06_E12": "OPEN",
+    "completed_work_packages": 35,
+    "total_work_packages": 42,
+    "new_packages_closed": 0,
+    "full_goal_complete": false
+  },
+  "override_application_source_progress_2026_12_01": {
+    "status": "PASS_SCOPED_OVERRIDE_APPLICATION_CURRENT_RELEASE",
+    "evidence": {
+      "path": "docs/streaming/S4_02_OVERRIDE_APPLICATION_SOURCE_2026_12_01.json",
+      "size_bytes": 13270,
+      "sha256": "c478cbcef3c3493c2634f54fa3c66e018a367bae53d5db9bc4f7751c343d629f"
+    },
+    "source_commit": "b1f8fc4cafa6bc3d12488ca9032daf16555f0e28",
+    "source_sha256": "979867f81e046b05afb1c1578967a4f81bfaa717ced75262751cf7ba46c0a550",
+    "exe_sha256": "cb03a508d05e2f4547eb701660bc7a16f9eca831936cb278dccd3f7f6eef686e",
+    "control": "3_EXECUTED_1_EXPECTED_FAIL_3_UNTESTED",
+    "positive": "6_OF_6_PASS",
+    "stem_growth_request": 144,
+    "stem_reuse_request": 0,
     "whole_operation_admission": "OPEN",
     "S4_02": "OPEN",
     "C05_C06_E12": "OPEN",
