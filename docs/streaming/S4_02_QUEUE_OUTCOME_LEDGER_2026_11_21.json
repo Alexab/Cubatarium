@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "35/42 complete. Next bounded S4.02 C05 source feed: normal Rebuild block-file candidate conversion subterm, using the exact completed logical stream supplied to ResourceBlockSourceReceipt::Admit before ParseBlockFromJson; failed/unsupported inputs remain unqualified. Existing ReadMergeSourceDomain is fixture-only/binary census. After this feed, prove full-operation composition and admission with prior payload separate, without treating parser/read/path/override/cache/manifest/simultaneous Append, whole-entry or atomic admission as closed. Preserve all-nine actual owner/default-owner bindings, C05/C06/E12, numerical usefulness and W81 OPEN. The S6 same-binary ON/OFF proposal remains pending; original wet/transparency/fog/air-pocket independent references and0.01px/1e-6depth/2RGB gates, shared5ms/local8ms, S6.03 live controls,S6.04 D03-D07,S6.05-S6.07 and the full original S0-S6 matrices remain unchanged. No package closes in this checkpoint.",
+  "next_action": "35/42 complete. Continue S4.02 with the real PendingBlock parent Append operand under the existing Rebuild lock, then prospective whole-operation composition, all-nine actual owners and default owner binding. Preserve the accepted same-lock prior handoff. C05/C06/E12 and W81 remain open. S6.02 retains the V4 fixed scoped optical proof and this one same-binary ordinary observer-OFF opaque-pixel comparison. Independent ordered final transparent RGB/alpha, full-image observer-OFF, live OFF consumed point/current binding, GPU/GLES/MDI parity, original S6.03 live controls, S6.04 D03-D07, S6.05-S6.07 and the original native/backend/performance/memory/wet/transparency/ecology/2k matrix remain open. Preserve the original limits and all historical failures.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -3062,6 +3062,36 @@
     "snapshot": "POINT_IN_TIME_NOT_ATOMIC_ADMISSION",
     "C05_C06_E12": "OPEN",
     "S4_02": "OPEN",
+    "completed_work_packages": 35,
+    "total_work_packages": 42,
+    "new_packages_closed": 0,
+    "full_goal_complete": false
+  },
+  "west_ordinary_observer_off_progress_2026_12_01": {
+    "status": "PASS_SCOPED_SAME_RELEASE_OBSERVER_ON_OFF_OPAQUE_PIXEL",
+    "evidence": {
+      "path": "docs/streaming/S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+      "size_bytes": 15072,
+      "sha256": "9addb5caccfbbc9cef8b47bfd5a05d25bfa8de53ca69df017f55338f337ddbeb"
+    },
+    "source_commit": "da089ef77f5e8df0d6cd57fb9e0e75a12eebf566",
+    "source_sha256": "7dd5891a160d741cff42b878f1244e960f5d6945834bd6d2eef7c468df90456d",
+    "exe_sha256": "fed21e78513e7f67712ea7228de159df1ebde1b1b1d80a69ca5429a96c2893fd",
+    "same_release_rgb": [
+      148,
+      93,
+      75
+    ],
+    "rgb_delta_off_to_on": [
+      0,
+      0,
+      0
+    ],
+    "post_transparent_rgba": "OBSERVATION_ONLY",
+    "full_observer_off_image": "OPEN",
+    "S6_02": "OPEN",
+    "S4_02": "OPEN",
+    "C05_C06_E12": "OPEN",
     "completed_work_packages": 35,
     "total_work_packages": 42,
     "new_packages_closed": 0,

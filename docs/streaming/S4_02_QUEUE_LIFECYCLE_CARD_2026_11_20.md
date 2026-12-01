@@ -2350,3 +2350,8 @@ The original import and inverse-reader failures remain recorded. The accepted re
 ## 2026-12-01 — same-lock current prior source handoff
 
 S4_02_MUTABLE_PRIOR_SOURCE_HANDOFF_2026_12_01.json records the current M certificate/overlay scalar snapshot before BoundMergeSource prior use, with the old census retained only as an independent verifier. The exact old inline producer yields the four preregistered source failures among seven checks; restored positive passes seven. The previous complete merge-source refusal/retry ladder and existing async-I/O/owner-composition consumer compatibility receipts remain separate. Snapshot56/input40 are actual raw values; M704 is the unchanged compiled predicate and coallocation720 remains the inherited source profile, not a new measurement. This is a point-in-time prior operand, not complete Rebuild admission or an atomic capture/use lease. Whole operation/source feeds/all-nine/default owner, C05/C06/E12 and remaining S0-S6 matrices stay OPEN. No package closes; progress remains35/42.
+
+
+## 2026-12-01 — ordinary observer ON/OFF fixed West pixel
+
+S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json records one ON and one OFF run on the same canonical Windows Release. At pixel (640,360) in the 1280×720 fixture, both first metadata-matched probes (streaming frame 1, probe 2) measured opaque RGB (148,93,75), with zero channel delta and both samples within the original independent RGB tolerance of 2. The measured post-transparent RGBA (112,128,146,191) remains diagnostic. Live OFF program/uniform and current 3D source binding, consumed-point projection, full-image equivalence, independent final transparent RGB/alpha and GPU/GLES/MDI parity remain OPEN. Prior S4.02 source evidence remains pinned. Progress remains 35/42.
