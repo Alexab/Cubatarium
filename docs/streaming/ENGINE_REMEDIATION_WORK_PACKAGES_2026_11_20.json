@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "35/42 complete. Continue S4.02 with the real PendingBlock parent Append operand under the existing Rebuild lock, then prospective whole-operation composition, all-nine actual owners and default owner binding. Preserve the accepted same-lock prior handoff. C05/C06/E12 and W81 remain open. S6.02 retains the V4 fixed scoped optical proof and this one same-binary ordinary observer-OFF opaque-pixel comparison. Independent ordered final transparent RGB/alpha, full-image observer-OFF, live OFF consumed point/current binding, GPU/GLES/MDI parity, original S6.03 live controls, S6.04 D03-D07, S6.05-S6.07 and the original native/backend/performance/memory/wet/transparency/ecology/2k matrix remain open. Preserve the original limits and all historical failures.",
+  "next_action": "35/42 complete. Continue S4.02 with the existing MergeBlockCatalog pending-to-map phase under the same Rebuild lock. Declare the transient MergedEntry construction and map insertion or replacement while the PendingBlock vector remains live, then compose the existing whole operation, all-nine actual owners and default owner binding. Preserve the accepted same-lock prior handoff and real parent Append. C05/C06/E12, whole-operation admission and W81 remain open. S6.02 retains the V4 fixed optical and same-binary ON/OFF opaque one-pixel observations. The ordered transparent RGB/alpha capture proposal is pending. Full-image observer-OFF, live OFF consumed point/current binding, GPU/GLES/MDI parity, S6.03 live controls, S6.04 D03-D07, S6.05-S6.07 and the original full native, backend, performance, memory, wet, transparency, ecology and 2k matrices remain open. Preserve the original limits and all historical failures.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -2696,6 +2696,27 @@
     "post_transparent_rgba": "OBSERVATION_ONLY",
     "full_observer_off_image": "OPEN",
     "S6_02": "OPEN",
+    "S4_02": "OPEN",
+    "C05_C06_E12": "OPEN",
+    "completed_work_packages": 35,
+    "total_work_packages": 42,
+    "new_packages_closed": 0,
+    "full_goal_complete": false
+  },
+  "pending_parent_append_source_progress_2026_12_01": {
+    "status": "PASS_SCOPED_PENDING_PARENT_APPEND_CURRENT_RELEASE",
+    "evidence": {
+      "path": "docs/streaming/S4_02_PENDING_PARENT_APPEND_SOURCE_2026_12_01.json",
+      "size_bytes": 21312,
+      "sha256": "2256badb800a3ce09a61fdf20a751bdd65e3803676295f472fcda840bb9722ec"
+    },
+    "source_commit": "b834ae306ca1cf20153886763e8e427f050d1a79",
+    "source_sha256": "37edd8df80ff4f1b82e87422d6104de0f40b5e49b65a3ce2f863509c69113a2f",
+    "exe_sha256": "77420f998d39739db1aa25e038cb9e307ccdbc8a59952998040960c94c0225f3",
+    "control": "3_EXECUTED_1_EXPECTED_FAIL_4_UNTESTED",
+    "positive": "7_OF_7_PASS",
+    "existing_merge_refusal_and_retry": 2955,
+    "whole_operation_admission": "OPEN",
     "S4_02": "OPEN",
     "C05_C06_E12": "OPEN",
     "completed_work_packages": 35,

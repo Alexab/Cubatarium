@@ -2355,3 +2355,8 @@ S4_02_MUTABLE_PRIOR_SOURCE_HANDOFF_2026_12_01.json records the current M certifi
 ## 2026-12-01 — ordinary observer ON/OFF fixed West pixel
 
 S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json records one ON and one OFF run on the same canonical Windows Release. At pixel (640,360) in the 1280×720 fixture, both first metadata-matched probes (streaming frame 1, probe 2) measured opaque RGB (148,93,75), with zero channel delta and both samples within the original independent RGB tolerance of 2. The measured post-transparent RGBA (112,128,146,191) remains diagnostic. Live OFF program/uniform and current 3D source binding, consumed-point projection, full-image equivalence, independent final transparent RGB/alpha and GPU/GLES/MDI parity remain OPEN. Prior S4.02 source evidence remains pinned. Progress remains 35/42.
+
+
+## 2026-12-01 — ordinary PendingBlock parent Append
+
+S4_02_PENDING_PARENT_APPEND_SOURCE_2026_12_01.json records the same-call LoadBlocks retained source transfer into the real parent Append before row construction. The ordinary null-observer path qualifies. The genuine undeclared control executes three checks with two payload passes and one expected source failure. Four later checks remain untested in that control. The restored Release passes seven checks, including old-array refusal, local retirement and retry. The precise local source equations and existing private Append and full Merge refusal/retry regressions pass. The current consumer compatibility routes and canonical Release are separately pinned. Whole operation, admission, all-nine/default-owner binding, C05/C06/E12 and W81 remain open. Progress remains 35/42.
