@@ -78,6 +78,7 @@ struct MutableMergeRetainedComponents
 };
 struct MutableMergeRebuildSource;
 struct MergePendingSourceObserver;
+struct MergeOverrideApplyObserver;
 
 struct BlockMergeSourceLayout
 {
@@ -229,7 +230,8 @@ private:
       MutableMergeRebuildSource *source,const MergePendingSourceObserver *pendingObserver);
   void ResolveBlockDefinitions(const std::vector<ResourcePackManifest> &sorted, MutableMergeRebuildSource *source=nullptr);
   void ResolveTextureAtlas(const std::vector<ResourcePackManifest> &sorted, MutableMergeRebuildSource *source=nullptr);
-  void ApplyTextureOverrides(const std::vector<ResourcePackManifest> &sorted, MutableMergeRebuildSource *source=nullptr);
+  void ApplyTextureOverrides(const std::vector<ResourcePackManifest> &sorted,
+      MutableMergeRebuildSource *source,const MergeOverrideApplyObserver *observer);
   void RegisterTextureSources(UTextureBaseStorage &out) const;
 
   std::string ResolveStemInPack(const std::string &stem,

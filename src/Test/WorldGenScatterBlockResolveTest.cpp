@@ -469,6 +469,7 @@ static void TestResourceCatalogCensus()
 #include "Test/MergeSourceFixture.h"
 #include "Test/MergePendingBlockSourceFixture.h"
 #include "Test/MergePendingMapSourceFixture.h"
+#include "Test/MergeOverrideApplySourceFixture.h"
 #include "Test/FingerprintSourceFixture.h"
 #include "Test/MergePublicationFixture.h"
 #include "Test/HeadlessDefinitionLoadSourceFixture.h"
@@ -488,6 +489,8 @@ int main(int argc,char **argv)
     return cutum::mutable_stock_source_fixture::Run(argv[2]);
   if(argc==3&&std::string(argv[1])=="--mutable-merge-retained-source")
     return cutum::mutable_merge_retained_fixture::Run(argv[2]);
+  if (argc==3 && std::string(argv[1])=="--merge-override-apply-source")
+    return cutum::merge_override_apply_fixture::Run(argv[2]);
   if (argc==3 && std::string(argv[1])=="--merge-pending-map-source")
     return cutum::merge_pending_map_source_fixture::Run(argv[2]);
   if (argc==3 && std::string(argv[1])=="--merge-pending-parent-source")

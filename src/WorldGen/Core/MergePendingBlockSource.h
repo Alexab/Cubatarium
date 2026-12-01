@@ -40,12 +40,15 @@ struct MergePendingMapObserver
   void (*after)(void *,const MergePendingMapAdmission &,bool,size_t,size_t) noexcept{};
 };
 
+struct MergeOverrideApplyObserver;
+
 struct MergePendingSourceObserver
 {
   void *context{};
   void (*before)(void *,const MergePendingAppendAdmission &) noexcept{};
   void (*after)(void *,const MergePendingAppendAdmission &,bool,size_t,size_t,const void *) noexcept{};
   const MergePendingMapObserver *map{};
+  const MergeOverrideApplyObserver *override_apply{};
 };
 
 struct MergePendingPhaseSource

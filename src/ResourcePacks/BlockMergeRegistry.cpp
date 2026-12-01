@@ -141,7 +141,7 @@ void UBlockMergeRegistry::Rebuild(
   ResolveBlockDefinitions(sorted,&source);
   StallStageMark("merge.ResolveBlockDefinitions");
   UBlockingWorkPump::Pump("Applying texture overrides", 0.5f);
-  ApplyTextureOverrides(sorted,&source);
+  ApplyTextureOverrides(sorted,&source,pendingObserver?pendingObserver->override_apply:nullptr);
   OverrideFileSource.complete=true; // Separate operation input receipt. Full retained source commits last.
   StallStageMark("merge.ApplyTextureOverrides");
   UBlockingWorkPump::Pump("Resolving texture atlas", 0.75f);
@@ -314,33 +314,64 @@ void UBlockMergeRegistry::ResolveBlockDefinitions(
 }
 
 void UBlockMergeRegistry::ApplyTextureOverrides(
-    const std::vector<ResourcePackManifest> &sorted,MutableMergeRebuildSource *source)
+    const std::vector<ResourcePackManifest> &sorted,MutableMergeRebuildSource *source,
+    const MergeOverrideApplyObserver *observer)
 {
+  size_t applied=0;
   for (const auto &pack : sorted)
   {
-    const auto overrides = UResourcePack::LoadTextureOverrideMap(pack,&OverrideFileSource);
-    if(source)source->CheckOverrides();
-    for (const auto &[blockName, faceOverrides] : overrides)
+    const auto before=OverrideFileSource;
+    const auto overrides=UResourcePack::LoadTextureOverrideMap(pack,&OverrideFileSource);
+    const auto map=ReadMergeOverrideMapSource(before,OverrideFileSource,overrides.empty());
+    if (source)
     {
-      auto it = BlocksByName.find(blockName);
-      if (it == BlocksByName.end())
-      {
+      source->CheckOverrides();
+      source->ObserveOverrideMap(map);
+    }
+    for (const auto &[blockName,faceOverrides] : overrides)
+    {
+      // Exact borrowed key, including any authored namespace. No string
+      // qualification or temporary name is constructed by this lookup.
+      auto it=BlocksByName.find(blockName);
+      if (it==BlocksByName.end())
         continue;
-      }
       for (const auto &ov : faceOverrides)
       {
         for (int face : ov.Faces)
         {
-          if (face >= 0 && face < 6)
+          if (face<0 || face>=6)
+            continue;
+          const auto index=static_cast<size_t>(face);
+          const auto admission=source?source->BeforeOverrideFace(map,it->second,index,blockName,ov.Stem):MergeOverrideApplyAdmission{};
+          if (observer&&observer->before)
+            observer->before(observer->context,admission);
+          try
           {
-            if(source)source->AssignStem(it->second,static_cast<size_t>(face),ov.Stem);
-            else it->second.Stems[static_cast<size_t>(face)] = ov.Stem;
+            if (source)
+              source->AssignStem(it->second,index,ov.Stem);
+            else
+              it->second.Stems[index]=ov.Stem;
           }
+          catch (...)
+          {
+            if (observer&&observer->after)
+              observer->after(observer->context,admission,false,it->second.Stems[index]);
+            throw;
+          }
+          ++applied;
+          if (source)
+            source->CommitOverrideFace(admission);
+          if (observer&&observer->after)
+            observer->after(observer->context,admission,true,it->second.Stems[index]);
         }
       }
     }
   }
-  if(source)source->CheckOverrides();
+  if (source)
+  {
+    source->CheckOverrides();
+    source->EndOverrideApply(applied);
+  }
 }
 
 std::string

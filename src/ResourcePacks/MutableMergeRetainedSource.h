@@ -2,6 +2,8 @@
 #include "ResourcePacks/BlockMergeRegistry.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "WorldGen/Core/MergePendingBlockSource.h"
+#include "WorldGen/Core/MergeOverrideApplySource.h"
+#include "ResourcePacks/BlockNameUtil.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -31,6 +33,8 @@ struct MutableMergeRebuildSource
   MergePendingLiveSource pending_map;
   size_t pending_map_committed{},pending_map_peak{};
   bool pending_map_phase{};
+  size_t override_apply_committed{},override_apply_peak{};
+  bool override_apply_phase{};
 
   static constexpr bool Supported() noexcept
   {
@@ -408,6 +412,62 @@ struct MutableMergeRebuildSource
   }
   void CheckOverrides() noexcept
   {override_phase=true;if(known&&(!owner.OverrideFileSource.supported||owner.OverrideFileSource.overflow))math.supported=false;}
+  void ObserveOverrideMap(const MergeOverrideMapSource &map) noexcept
+  {
+    if (!known)
+      return;
+    math.supported=math.supported&&map.supported;
+    math.overflow=math.overflow||map.overflow;
+  }
+
+  MergeOverrideApplyAdmission BeforeOverrideFace(const MergeOverrideMapSource &map,const Entry &entry,size_t face,
+      const std::string &key,const std::string &stem) noexcept
+  {
+    MergeOverrideApplyAdmission out;
+    out.map=map;
+    const auto &old=entry.Stems[face];
+    out.old_stem_capacity=old.capacity();
+    out.new_stem_length=stem.size();
+    out.namespaced=IsQualifiedBlockName(key);
+    if (!known||!math.supported||math.overflow||!map.supported||!map.map_children_upper)
+    {
+      out.overflow=math.overflow||map.overflow;
+      return out;
+    }
+
+    // The existing face backing is already part of the current M row ledger.
+    // Keep that old source once, and add only a real growing copy request.
+    out.current_map=Add(block_shape,Add(block_keys,block_rows));
+    out.old_stem_bytes=TextNow(old);
+    out.additional=AddedText(&old,stem);
+    out.compound=Add(Add(out.current_map,map.map_children_upper),out.additional);
+    out.supported=math.supported&&!math.overflow;
+    out.overflow=math.overflow;
+    if (!out.supported)
+      out.additional=out.compound=0;
+    return out;
+  }
+
+  void CommitOverrideFace(const MergeOverrideApplyAdmission &out) noexcept
+  {
+    if (!known)
+      return;
+    math.supported=math.supported&&out.supported&&out.compound;
+    math.overflow=math.overflow||out.overflow;
+    if (math.supported)
+    {
+      ++override_apply_committed;
+      override_apply_peak=std::max(override_apply_peak,out.compound);
+    }
+  }
+
+  void EndOverrideApply(size_t applied) noexcept
+  {
+    override_apply_phase=true;
+    if (known)
+      math.supported=math.supported&&applied==override_apply_committed&&(!applied||override_apply_peak);
+  }
+
   void BeforeBinding(const std::string &name,const MergedCubeDesc &desc) noexcept
   {
     if(!known)return;++bindings;names_shape=HashNext(owner.NameToId,bindings);ids_shape=HashNext(owner.IdToName,bindings);
@@ -423,7 +483,7 @@ struct MutableMergeRebuildSource
   void Commit() noexcept
   {
     if(!known||!math.supported||math.overflow||generation==UINT64_MAX||rows!=owner.BlocksByName.size()||bindings!=owner.CubeDescs.size())return;
-    if(purpose==Purpose::Rebuild&&(!block_phase||!pending_map_phase||!definition_phase||!override_phase||!atlas_phase||!binding_phase||
+    if(purpose==Purpose::Rebuild&&(!block_phase||!pending_map_phase||!definition_phase||!override_phase||!override_apply_phase||!atlas_phase||!binding_phase||
        !owner.BlockFileSource.complete||!owner.OverrideFileSource.complete))return;
     RefreshKeep();size_t n=Add(packs,keep);
     for(const auto part:{block_shape,block_keys,block_rows,names_shape,names_text,ids_shape,ids_text,descs_array,descs_children})n=Add(n,part);
