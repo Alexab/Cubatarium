@@ -5267,13 +5267,19 @@
       "status": "PASS_SCOPED_PENDING_PARENT_APPEND_CURRENT_RELEASE",
       "certificate": "S4_02_PENDING_PARENT_APPEND_SOURCE_2026_12_01.json",
       "sha256": "2256badb800a3ce09a61fdf20a751bdd65e3803676295f472fcda840bb9722ec"
+    },
+    {
+      "id": "S4.02.PENDING_TO_MAP_SOURCE",
+      "status": "PASS_SCOPED_PENDING_TO_MAP_CURRENT_RELEASE",
+      "certificate": "S4_02_PENDING_TO_MAP_SOURCE_2026_12_01.json",
+      "sha256": "e6b55561ee71e15c67fda69ca84fcf387cb0b82c31d22f6f9f996b25a58a2d8e"
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "35/42 complete. Continue S4.02 with the existing MergeBlockCatalog pending-to-map phase under the same Rebuild lock. Declare the transient MergedEntry construction and map insertion or replacement while the PendingBlock vector remains live, then compose the existing whole operation, all-nine actual owners and default owner binding. Preserve the accepted same-lock prior handoff and real parent Append. C05/C06/E12, whole-operation admission and W81 remain open. S6.02 retains the V4 fixed optical and same-binary ON/OFF opaque one-pixel observations. The ordered transparent RGB/alpha capture proposal is pending. Full-image observer-OFF, live OFF consumed point/current binding, GPU/GLES/MDI parity, S6.03 live controls, S6.04 D03-D07, S6.05-S6.07 and the original full native, backend, performance, memory, wet, transparency, ecology and 2k matrices remain open. Preserve the original limits and all historical failures.",
+  "next_action": "35/42 complete. Continue S4.02 with the existing ApplyTextureOverrides returned map to AssignStem overlap under the same Rebuild lock. Preserve the supported parser leaves, current pending-to-map phase and old stem/source lifetime during each real assignment, then compose the existing whole operation, all-nine actual owners and default owner binding. C05/C06/E12, whole-operation admission and W81 remain open. S6.02 retains the V4 fixed optical and same-binary ON/OFF opaque one-pixel observations. The ordered transparent RGB/alpha capture R7 remains a source review prerequisite. Full-image observer-OFF, live OFF consumed point/current binding, GPU/GLES/MDI parity, S6.03 live controls, S6.04 D03-D07, S6.05-S6.07 and the original full native, backend, performance, memory, wet, transparency, ecology and 2k matrices remain open. Preserve the original limits and all historical failures.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -7424,6 +7430,28 @@
     "control": "3_EXECUTED_1_EXPECTED_FAIL_4_UNTESTED",
     "positive": "7_OF_7_PASS",
     "existing_merge_refusal_and_retry": 2955,
+    "whole_operation_admission": "OPEN",
+    "S4_02": "OPEN",
+    "C05_C06_E12": "OPEN",
+    "completed_work_packages": 35,
+    "total_work_packages": 42,
+    "new_packages_closed": 0,
+    "full_goal_complete": false
+  },
+  "pending_to_map_source_progress_2026_12_01": {
+    "status": "PASS_SCOPED_PENDING_TO_MAP_CURRENT_RELEASE",
+    "evidence": {
+      "path": "docs/streaming/S4_02_PENDING_TO_MAP_SOURCE_2026_12_01.json",
+      "size_bytes": 30084,
+      "sha256": "e6b55561ee71e15c67fda69ca84fcf387cb0b82c31d22f6f9f996b25a58a2d8e"
+    },
+    "source_commit": "c6b7264c65d3f17b933b5d44e685b211117bfb3e",
+    "source_sha256": "c7cf90c27324894c7c7c6942671ed12aae19bcd727d3848140ce81731825e109",
+    "exe_sha256": "d1027ee23f3c39efcd1703911a599509c5643f82dd5785105d8492c95b0f77de",
+    "control": "3_EXECUTED_1_EXPECTED_FAIL_3_UNTESTED",
+    "positive": "6_OF_6_PASS",
+    "outer_bucket_refusal_request": 1024,
+    "replacement_key_upper": 193,
     "whole_operation_admission": "OPEN",
     "S4_02": "OPEN",
     "C05_C06_E12": "OPEN",

@@ -2360,3 +2360,8 @@ S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json records one ON and one OFF run
 ## 2026-12-01 — ordinary PendingBlock parent Append
 
 S4_02_PENDING_PARENT_APPEND_SOURCE_2026_12_01.json records the same-call LoadBlocks retained source transfer into the real parent Append before row construction. The ordinary null-observer path qualifies. The genuine undeclared control executes three checks with two payload passes and one expected source failure. Four later checks remain untested in that control. The restored Release passes seven checks, including old-array refusal, local retirement and retry. The precise local source equations and existing private Append and full Merge refusal/retry regressions pass. The current consumer compatibility routes and canonical Release are separately pinned. Whole operation, admission, all-nine/default-owner binding, C05/C06/E12 and W81 remain open. Progress remains 35/42.
+
+
+## 2026-12-01 — ordinary PendingBlock to map row source
+
+S4_02_PENDING_TO_MAP_SOURCE_2026_12_01.json records the actual same-lock source declaration before temporary MergedEntry construction. The undeclared control executes three checks with two payload passes and one expected source failure. Three later checks are untested in the control. The restored Release passes six checks. The detached 65-key witness observes 512 to 128 buckets and reordered keys. The live replacement declares the order-independent 193-byte allowance. The real ninth-row rehash refusal preserves the old 8-row/8-bucket map, and retirement, fresh retry and unknown source checks pass. R1 source HOLD and the pre-build metadata-only digest correction are preserved. Whole operation, admission, C05/C06/E12 and the remaining original matrices stay open. Progress remains 35/42.
