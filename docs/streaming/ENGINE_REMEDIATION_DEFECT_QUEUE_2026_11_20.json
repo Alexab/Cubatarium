@@ -1146,7 +1146,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "35/42 complete. Preserve V3 as a completed negative differential: exact original geometry and raw0..80 reproduced, both auxiliary carriers still fail the original0.01px gate; no production resolver has been applied or accepted. Continue the existing bounded S6.02 source/production resolver prerequisite without relaxing0.01px/1e-6depth/2RGB, changing scene/profile or treating opaque RGB as the full wet/transparency/fog reference. S4.02 remains open: preserve the supported current retained M certificate and continue its same-lock prospective prior handoff, whole-operation/all-nine source composition and default-owner obligations. C05/C06/E12,W81,numerical usefulness,S6.03 live controls,S6.04 D03-D07, S6.05-S6.07 and the full original S0-S6 matrices remain open. No package closes in this checkpoint.",
+  "next_action": "35/42 complete. Continue the ready S4.02 same-lock prospective prior handoff on the existing retained M domain. Whole-operation and all-nine composition, default-owner binding, C05/C06/E12 and W81 remain open. S6.02 retains the fixed desktop CPU paired result and the original failures. Observer-off image equivalence, independent final transparent RGB, GPU/GLES/MDI parity, performance, full coverage and D05 remain open, alongside S6.03 live controls, S6.04 D03-D07, S6.05-S6.07 and the remaining original S0-S6 matrices. No package closes in this checkpoint.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -2913,6 +2913,144 @@
     "native_app": "EXIT0_161FRAMES_NORMAL_SHUTDOWN_PASS_RESTORED",
     "driver_exit": 1,
     "canonical_release": "PASS",
+    "S6_02": "OPEN",
+    "S4_02": "OPEN",
+    "completed_work_packages": 35,
+    "total_work_packages": 42,
+    "new_packages_closed": 0,
+    "full_goal_complete": false
+  },
+  "ordinary_surface_resolver_v4_progress_2026_12_01": {
+    "status": "PASS_SCOPED_ACTUAL_SURFACE_RESOLVER_CONTRAST",
+    "evidence": {
+      "path": "docs/streaming/S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json",
+      "size_bytes": 32303,
+      "sha256": "b27ae7f1e547495d58b108a1eef0cd25503b1092d53c98c8a602ef0c569f1fc0"
+    },
+    "source_commit": "a115454060843e433a38aa654b8d66735d29bbc2",
+    "source_sha256": "0a0e618a061f02ba6f1189766c2264994ccc37afbb08ac9dfe81d3469d358f8f",
+    "exe_sha256": "cfb78815b1ce1f2520e8c919c43d8a267657bd17f24a4ddac7b13c89673d2db4",
+    "canonical_release": "PASS",
+    "gl_regression": "PASS",
+    "scoped_actual": {
+      "control_consumed": {
+        "binding_mode": 0,
+        "gates": {
+          "depth": "PASS",
+          "screen": "FAIL"
+        },
+        "path": 0,
+        "plane": [
+          1,
+          -43.5
+        ],
+        "raw_bits": [
+          1099956288,
+          3257794560,
+          1112539161
+        ],
+        "reprojection_residual_xyz": [
+          -0.010184251460032101,
+          -0.003119488962511241,
+          -5.542287999649176e-07
+        ],
+        "world": [
+          18.0001220703125,
+          -43.5,
+          52.00009536743164
+        ]
+      },
+      "enabled_consumed": {
+        "binding_mode": 1,
+        "gates": {
+          "depth": "PASS",
+          "screen": "PASS"
+        },
+        "path": 1,
+        "plane": [
+          1,
+          -43.5
+        ],
+        "raw_bits": [
+          1099956219,
+          3257794560,
+          1112539136
+        ],
+        "reprojection_residual_xyz": [
+          -6.973378094699001e-05,
+          -1.798421766352476e-05,
+          -5.943057401758267e-08
+        ],
+        "world": [
+          17.999990463256836,
+          -43.5,
+          52
+        ]
+      },
+      "enabled_legacy_screen": "FAIL",
+      "enabled_opaque_rgb": {
+        "expected": [
+          147.60606911516976,
+          92.67754555027382,
+          74.57963559780943
+        ],
+        "gate": "PASS",
+        "residual": [
+          0.3939308848302403,
+          0.3224544497261803,
+          0.4203644021905717
+        ]
+      },
+      "enabled_medium": {
+        "actual_minus_source": {
+          "dry": -8.104966120470181e-07,
+          "full": 8.250803628762071e-06,
+          "wet": 9.299718820132696e-06
+        },
+        "actual_segment": {
+          "availability": 2,
+          "cell_code_fnv32": 324530552,
+          "dry": 2.7687134742736816,
+          "full": 4.429949760437012,
+          "kind": 1,
+          "starts_wet": false,
+          "tag": 1,
+          "visits": 7,
+          "wet": 1.6612365245819092
+        },
+        "distance_tolerance": null,
+        "page": {
+          "above": {
+            "content": 4416,
+            "incarnation": 9,
+            "kind": 2
+          },
+          "coord": [
+            1,
+            -3,
+            3
+          ],
+          "here": {
+            "content": 5556,
+            "incarnation": 7,
+            "kind": 2
+          }
+        },
+        "program_and_page_join": "PASS",
+        "source_code_signature": 324530552,
+        "source_distances": {
+          "dry": 2.7687142847702937,
+          "full": 4.429941509633383,
+          "wet": 1.661227224863089
+        },
+        "source_visits": 7
+      },
+      "independent_ray_verdict": {
+        "path": "build/desktop-msvc/s6-greedy-surface-resolver-independent-r1/paired-ray-verification-r1.json",
+        "size_bytes": 12250,
+        "sha256": "62c487881081c5622730d3b5cbe5851643d4e2a3ae3394fa4dd9e24c17552ef5"
+      }
+    },
     "S6_02": "OPEN",
     "S4_02": "OPEN",
     "completed_work_packages": 35,

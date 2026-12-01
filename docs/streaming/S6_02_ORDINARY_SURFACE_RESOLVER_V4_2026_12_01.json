@@ -1,0 +1,897 @@
+{
+  "schema": "s6.02.ordinary-surface-resolver-v4-scoped-observation.v1",
+  "status": "PASS_SCOPED_ACTUAL_SURFACE_RESOLVER_CONTRAST",
+  "package": "S6.02",
+  "package_status": "OPEN",
+  "completed": 35,
+  "total": 42,
+  "new_packages_closed": 0,
+  "full_goal_complete": false,
+  "actual": {
+    "canonical_release": {
+      "head": "a115454060843e433a38aa654b8d66735d29bbc2",
+      "source_sha256": "0a0e618a061f02ba6f1189766c2264994ccc37afbb08ac9dfe81d3469d358f8f",
+      "exe_sha256": "cfb78815b1ce1f2520e8c919c43d8a267657bd17f24a4ddac7b13c89673d2db4",
+      "provenance": {
+        "path": "build/desktop-msvc/s6-wet-surface-v4-r1/release-provenance-r1.json",
+        "size_bytes": 325531,
+        "sha256": "7b037b33b4747ee8f55fb137d5909b30598c75271d202fc61bf958c15e7f6160"
+      },
+      "executable": {
+        "path": "build/desktop-msvc/s6-wet-surface-v4-r1/verified-Cubatarium-r1.exe",
+        "size_bytes": 21011456,
+        "sha256": "cfb78815b1ce1f2520e8c919c43d8a267657bd17f24a4ddac7b13c89673d2db4"
+      },
+      "build_log": {
+        "path": "build/desktop-msvc/s6-greedy-surface-resolver-execution-r1/desktop-release-build-r1.log",
+        "size_bytes": 16105,
+        "sha256": "fa662601756d422554b1efb893235045a6b1feed507aa8d08c990e934f875a4e"
+      }
+    },
+    "source_freeze": {
+      "path": "build/desktop-msvc/s6-wet-surface-v4-r1/source-freeze-r1.json",
+      "size_bytes": 323843,
+      "sha256": "b3a065564aecdb91a8610b43c86efb168e6a5799e84cf1eba907827fa836bf90"
+    },
+    "source_checkpoint": [
+      {
+        "path": "shaders/fshader_greedy.glsl",
+        "sha256": "d8f4aca72839cd1b21512216f9c404b12ac2dec3392c064770686beef3c304e4",
+        "git_commit": "a115454060843e433a38aa654b8d66735d29bbc2",
+        "git_blob_sha256": "bebdd8feaeb14987a5dad33c1c1d31658707c030995c7b4e3b84b2cd59a48716",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "shaders/vshader_greedy.glsl",
+        "sha256": "01901b5aa1b4cbb13d34ca3d2650529f6845038c1a0e8ae0f6be8e94c7d246c6",
+        "git_commit": "a115454060843e433a38aa654b8d66735d29bbc2",
+        "git_blob_sha256": "0cbf56c0bb6a38b23890135a34ffefaf6bc531f014f64c83278a2e5c9c53b463",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Render/Engine/GeometryEngine.cpp",
+        "sha256": "fc962c5460a53f6474d73c939db3f04cb8317e1f34f941876a50995f4a10e21c",
+        "git_commit": "a115454060843e433a38aa654b8d66735d29bbc2",
+        "git_blob_sha256": "3e6d8978a4e362389501f73a85c59eaac9efa647341f1f9c8a01a85114d5406e",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Render/Engine/ShaderManager.cpp",
+        "sha256": "202353d08924b5af0ddd0e47cc97ca31b82ba772426e273d8dd497c4cd3b5c33",
+        "git_commit": "a115454060843e433a38aa654b8d66735d29bbc2",
+        "git_blob_sha256": "2bb7c2bb9d17326810f9b029d21e51967d125d81bb39897d998025a374a68b6b",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      },
+      {
+        "path": "src/Render/Engine/WestWetPacketObservation.h",
+        "sha256": "2b3ddb79fc857fe746f6740d457863429a1992a6544c2c16ecf178887e5bd1eb",
+        "git_commit": "a115454060843e433a38aa654b8d66735d29bbc2",
+        "git_blob_sha256": "1eac3d2b222a9c660ac05cb7b39d8bb1923b90e33e6d017dc0a46e2ca7152222",
+        "raw_join": [
+          "CRLF"
+        ],
+        "identity": "PINNED_HISTORICAL_SOURCE_NOT_IMMUTABLE_CURRENT_WORKTREE"
+      }
+    ],
+    "archived_source": [
+      {
+        "path": "build/desktop-msvc/s6-wet-surface-v4-r1/positive-source/shaders/fshader_greedy.glsl",
+        "size_bytes": 46866,
+        "sha256": "d8f4aca72839cd1b21512216f9c404b12ac2dec3392c064770686beef3c304e4"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-surface-v4-r1/positive-source/shaders/vshader_greedy.glsl",
+        "size_bytes": 2915,
+        "sha256": "01901b5aa1b4cbb13d34ca3d2650529f6845038c1a0e8ae0f6be8e94c7d246c6"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-surface-v4-r1/positive-source/src/Render/Engine/GeometryEngine.cpp",
+        "size_bytes": 446190,
+        "sha256": "fc962c5460a53f6474d73c939db3f04cb8317e1f34f941876a50995f4a10e21c"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-surface-v4-r1/positive-source/src/Render/Engine/ShaderManager.cpp",
+        "size_bytes": 16555,
+        "sha256": "202353d08924b5af0ddd0e47cc97ca31b82ba772426e273d8dd497c4cd3b5c33"
+      },
+      {
+        "path": "build/desktop-msvc/s6-wet-surface-v4-r1/positive-source/src/Render/Engine/WestWetPacketObservation.h",
+        "size_bytes": 47334,
+        "sha256": "2b3ddb79fc857fe746f6740d457863429a1992a6544c2c16ecf178887e5bd1eb"
+      }
+    ],
+    "proposal_reviewed_inputs": [
+      {
+        "path": "build/desktop-msvc/s6-greedy-surface-resolver-proposal-r1/ordinary-greedy-surface-resolver-r1.patch",
+        "size_bytes": 19714,
+        "sha256": "e0e93f6fe1e35c56849a23af7600f31f7531594c0984ceacf72d6186029eed92"
+      },
+      {
+        "path": "build/desktop-msvc/s6-greedy-surface-resolver-proposal-r1/source-pins-r1.json",
+        "size_bytes": 2352,
+        "sha256": "e1d9f17c49b45adbdeaf05b4e57591f1f91cb88f1779be6004b45ceb0c78aadb"
+      },
+      {
+        "path": "build/desktop-msvc/s6-greedy-surface-resolver-proposal-r1/integration-handoff-r1.json",
+        "size_bytes": 6656,
+        "sha256": "b61f9cc2d7721e346b53b81be168fc9936d13b316453a32b5e657dc4f92d90f6"
+      },
+      {
+        "path": "build/desktop-msvc/s6-greedy-surface-resolver-proposal-r1/cpu-preflight-r1.json",
+        "size_bytes": 1841,
+        "sha256": "4c3e6f89601dd35e4b17847c9229e51c1efd28f1d5e980e8a0a4869290df102b"
+      },
+      {
+        "path": "build/desktop-msvc/s6-greedy-surface-resolver-proposal-r1/test_surface_resolver_cpu_r1.py",
+        "size_bytes": 10008,
+        "sha256": "25a2dcd90d1cfb924cc01677c11fb2269f38c49b04e7727433c3b334736b5f9d"
+      }
+    ],
+    "cpu_fixed_model_tests": 7,
+    "gl_regression": {
+      "receipt": {
+        "path": "build/desktop-msvc/s6-wet-surface-v4-r1/gl-r1/result.json",
+        "size_bytes": 1796,
+        "sha256": "d81c7e28871f2cce6780ccf219dbcf147332be0b55f4c62493b99f501f6fd738"
+      },
+      "build": {
+        "path": "build/desktop-msvc/s6-wet-surface-v4-r1/gl-build-r1/result.json",
+        "size_bytes": 1068,
+        "sha256": "a73c797caa14e3446f50f271c0a03ea98b65843a1116bfdc09d927136437b7b4"
+      },
+      "exit": 0,
+      "material_visibility_cases": 768,
+      "mismatches": 0,
+      "fixture_scope": "Desktop Greedy, Cross and packed actual program links, physical-field draws and material parity. Resolver live binding remains the separate paired native test."
+    },
+    "paired_prereg": {
+      "path": "build/desktop-msvc/s6-wet-surface-v4-r1/paired-native-launch-prereg-r1.json",
+      "size_bytes": 6872,
+      "sha256": "6a2d2d9cea93e9dc6a1f72b8a471350afed3f1d8b6d50fc20e777b5090593d24"
+    },
+    "paired_terminal": {
+      "path": "build/desktop-msvc/s6-wet-surface-v4-r1/paired-native-execution-r1.json",
+      "size_bytes": 999,
+      "sha256": "151e29bb7ea6bc882732ae6e1e2d753a67918ea10ceb8725b1f13604e5efd030"
+    },
+    "first_decoder": {
+      "path": "build/desktop-msvc/s6-wet-surface-v4-r1/first-reader-invocation-failure-r2.json",
+      "size_bytes": 973,
+      "sha256": "a3e5e70b728cd2c21e7392296e0f7f413e3b36884cc8d154845ff46d09bd9225"
+    },
+    "independent_decoder": {
+      "path": "build/desktop-msvc/s6-wet-surface-v4-r1/paired-independent-r3.json",
+      "size_bytes": 18841,
+      "sha256": "1f2926ed0aa24dcb60653c1b0a38fc4b0f477323af2f70477ef37deba33ecb03"
+    },
+    "reader_correction_chain": {
+      "original_reader": {
+        "path": "build/desktop-msvc/s6-wet-surface-v4-r1/verify_resolver_pair_r1.py",
+        "size_bytes": 19036,
+        "sha256": "111a2aa7151da29aedb8462191a0e9807fec9af2e2d21b35841b05ea13651ea2"
+      },
+      "import_failure": {
+        "path": "build/desktop-msvc/s6-wet-surface-v4-r1/first-reader-invocation-failure-r2.json",
+        "size_bytes": 973,
+        "sha256": "a3e5e70b728cd2c21e7392296e0f7f413e3b36884cc8d154845ff46d09bd9225"
+      },
+      "import_adapter": {
+        "path": "build/desktop-msvc/s6-wet-surface-v4-checkpoint-r1/verify_resolver_pair_r2.py",
+        "size_bytes": 2099,
+        "sha256": "f1b44b5d5c97c5e0f0981a291022b83c2719c3179759b1e9a8d47cc66a4e63c4"
+      },
+      "import_amendment": {
+        "path": "build/desktop-msvc/s6-wet-surface-v4-checkpoint-r1/reader-import-isolation-r2.json",
+        "size_bytes": 1559,
+        "sha256": "03d1e0b590f9cb4065507a0dbd70a884a2af8f2121a74181358e93361873f02e"
+      },
+      "rational_inverse_fail": {
+        "path": "build/desktop-msvc/s6-wet-surface-v4-r1/paired-independent-r2.json",
+        "size_bytes": 13005,
+        "sha256": "a753db2bc2c6c145ea7078992c85cb7310317e3d7df67ee59e113942bfd74048"
+      },
+      "inverse_model_amendment": {
+        "path": "build/desktop-msvc/s6-wet-surface-v4-checkpoint-r1/reader-inverse-model-amendment-r3.json",
+        "size_bytes": 2314,
+        "sha256": "e8a7909b508c7dd0160762653b42049aa4d159c8a63b3d6ba407b18e34b7b781"
+      },
+      "inverse_diagnosis": {
+        "path": "build/desktop-msvc/s6-wet-surface-v4-checkpoint-r1/enabled-inverse-binding-diagnosis-r1.json",
+        "size_bytes": 3745,
+        "sha256": "d837d8c4c5c8bdb86009da753983756f62e2e770f3945ded7601f5c64f6e3968"
+      },
+      "glm_source_replay": {
+        "path": "build/desktop-msvc/s6-wet-surface-v4-checkpoint-r1/replay_bound_glm_inverse_r1.py",
+        "size_bytes": 4759,
+        "sha256": "51e4027561bc63763b4148faa15e7b30242c4e06f3521b9efe4da61847002769"
+      },
+      "exact_glm_reader": {
+        "path": "build/desktop-msvc/s6-wet-surface-v4-checkpoint-r1/verify_resolver_pair_r3.py",
+        "size_bytes": 3458,
+        "sha256": "81844b4fa1da4d3db7d718eb105e181070913a64c93ec3497ba85562c389a76c"
+      },
+      "independent_ray_reader": {
+        "path": "build/desktop-msvc/s6-greedy-surface-resolver-independent-r1/verify_surface_pair_r3.py",
+        "size_bytes": 11936,
+        "sha256": "0cb6a4cbf786acdb84c7db82e8484bfa700014562513b597c61d12785b40b36c"
+      },
+      "independent_ray_verdict": {
+        "path": "build/desktop-msvc/s6-greedy-surface-resolver-independent-r1/paired-ray-verification-r1.json",
+        "size_bytes": 12250,
+        "sha256": "62c487881081c5622730d3b5cbe5851643d4e2a3ae3394fa4dd9e24c17552ef5"
+      }
+    },
+    "actual_processes": [
+      {
+        "role": "control",
+        "app_exit": 0,
+        "driver_exit": 1,
+        "frames": 157,
+        "pid": 12284,
+        "normal_shutdown": "PASS",
+        "restoration": "RESTORED",
+        "outcome": {
+          "path": "build/desktop-msvc/s6-wet-surface-v4-r1/control-r1/native-execution-r1.json",
+          "size_bytes": 4056,
+          "sha256": "e2489bf98485a263116c9100e3d4d0458ec33da13358f60cfdeafba730e9a576"
+        },
+        "packet": {
+          "path": "build/desktop-msvc/s6-wet-surface-v4-r1/control-r1/native-west-first-r1/west-wet-production-packet.json",
+          "size_bytes": 95022,
+          "sha256": "4d312e46db73297aa18a4781bbc39414296ac1125b37734b354a1cdd8b618a4b"
+        },
+        "progress": {
+          "path": "build/desktop-msvc/s6-wet-surface-v4-r1/control-r1/native-west-first-r1/west-wet-progress.jsonl",
+          "size_bytes": 511371,
+          "sha256": "c7e50e6660e873055de4d25c48b7566b452356ec436ad2d3604cf41187ffa5ba"
+        }
+      },
+      {
+        "role": "enabled",
+        "app_exit": 0,
+        "driver_exit": 1,
+        "frames": 138,
+        "pid": 19008,
+        "normal_shutdown": "PASS",
+        "restoration": "RESTORED",
+        "outcome": {
+          "path": "build/desktop-msvc/s6-wet-surface-v4-r1/enabled-r1/native-execution-r1.json",
+          "size_bytes": 4056,
+          "sha256": "cf7909d3cbf030502df88b7acb142bd4c9c159929fb31c2b0de74fefa1b4d1cd"
+        },
+        "packet": {
+          "path": "build/desktop-msvc/s6-wet-surface-v4-r1/enabled-r1/native-west-first-r1/west-wet-production-packet.json",
+          "size_bytes": 95271,
+          "sha256": "a71933153a6b16a8a36e580db516190881af540d00bac923059935dd981eb2ab"
+        },
+        "progress": {
+          "path": "build/desktop-msvc/s6-wet-surface-v4-r1/enabled-r1/native-west-first-r1/west-wet-progress.jsonl",
+          "size_bytes": 471249,
+          "sha256": "a370786b8d105cbeb052c23f963af583beaf558b77cd3fadfa7555551bcd29a1"
+        }
+      }
+    ],
+    "case_results": {
+      "control": {
+        "actual_consumed": {
+          "binding_mode": 0,
+          "gates": {
+            "depth": "PASS",
+            "screen": "FAIL"
+          },
+          "path": 0,
+          "plane": [
+            1,
+            -43.5
+          ],
+          "raw_bits": [
+            1099956288,
+            3257794560,
+            1112539161
+          ],
+          "reprojection_residual_xyz": [
+            -0.010184251460032101,
+            -0.003119488962511241,
+            -5.542287999649176e-07
+          ],
+          "world": [
+            18.0001220703125,
+            -43.5,
+            52.00009536743164
+          ]
+        },
+        "actual_inputs": {
+          "atlas_logs": [
+            {
+              "bytes": 1165789,
+              "path": "C:/Projects/Cubatarium/build/desktop-msvc/s6-wet-surface-v4-r1/control-r1/native-west-first-r1/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261201-031331.12284",
+              "sha256": "5888c263e6697210f15a5f0e28a5de62067509f1a1c40625d006d2b09b73a3ce"
+            }
+          ],
+          "normal_perf": {
+            "bytes": 28655442,
+            "path": "C:/Projects/Cubatarium/build/desktop-msvc/s6-wet-surface-v4-r1/control-r1/native-west-first-r1/logs/perf_20261201-031333_12284.jsonl",
+            "sha256": "957022ddd68df14a86bb6d56a942f1d866bdbe7a972b7a7552d1a9bbd4ac09ca"
+          }
+        },
+        "actual_mvp": [
+          -0.13724030554294586,
+          -0.35589486360549927,
+          -0.9024672508239746,
+          -0.9021148681640625,
+          1.0058283805847168e-07,
+          0.930226743221283,
+          -0.3671286702156067,
+          -0.3669853210449219,
+          -0.5455010533332825,
+          0.08953826129436493,
+          0.2270478904247284,
+          0.226959228515625,
+          30.83984375,
+          42.22113037109375,
+          -7.300550937652588,
+          -7.097739219665527
+        ],
+        "actual_viewport": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "app_exit": 0,
+        "camera": {
+          "aspect_ratio": 1.7777777910232544,
+          "eye": [
+            22.0,
+            -41.880001068115234,
+            51.0
+          ],
+          "far_plane": 512.0,
+          "first_person": true,
+          "fov_degrees": 90.0,
+          "front": [
+            -0.9021145701408386,
+            -0.36698585748672485,
+            0.22695966064929962
+          ],
+          "isometric": false,
+          "near_plane": 0.10000000149011612,
+          "pitch": -21.52984619140625,
+          "render_position": [
+            22.0,
+            -41.880001068115234,
+            51.0
+          ],
+          "right": [
+            -0.2439832240343094,
+            0.0,
+            -0.9697794914245605
+          ],
+          "up": [
+            -0.35589540004730225,
+            0.9302265644073486,
+            0.08953840285539627
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "yaw": 165.8782501220703
+        },
+        "current_medium": {
+          "actual_minus_source": {
+            "dry": 2.8753407196546732e-05,
+            "full": -8.807030232826918e-05,
+            "wet": -0.0001165852909454923
+          },
+          "actual_segment": {
+            "availability": 2,
+            "cell_code_fnv32": 324530552,
+            "dry": 2.7687430381774902,
+            "full": 4.429853439331055,
+            "kind": 1,
+            "starts_wet": false,
+            "tag": 1,
+            "visits": 7,
+            "wet": 1.6611106395721436
+          },
+          "distance_tolerance": null,
+          "page": {
+            "above": {
+              "content": 4416,
+              "incarnation": 9,
+              "kind": 2
+            },
+            "coord": [
+              1,
+              -3,
+              3
+            ],
+            "here": {
+              "content": 5556,
+              "incarnation": 7,
+              "kind": 2
+            }
+          },
+          "program_and_page_join": "PASS",
+          "source_code_signature": 324530552,
+          "source_distances": {
+            "dry": 2.7687142847702937,
+            "full": 4.429941509633383,
+            "wet": 1.661227224863089
+          },
+          "source_visits": 7
+        },
+        "current_program": 25,
+        "driver_exit": 1,
+        "flight": {
+          "bytes": 2250,
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s6-wet-surface-v4-r1/control-r1/native-west-first-r1/flight_sim_report.json",
+          "sha256": "a6112d52f08df59b8530b08e77d709ba9be60d871b93d8c4205fcfdd37632d21"
+        },
+        "frames": 157,
+        "identity": {
+          "frame_epoch": 1,
+          "pid": 12284,
+          "probe_id": 2,
+          "world": "EngineSmoke_S6WestSurfaceV4ControlR1QA",
+          "world_epoch": 4
+        },
+        "issued_source_vertices": [
+          [
+            15.5,
+            -43.5,
+            47.5
+          ],
+          [
+            15.5,
+            -43.5,
+            57.5
+          ],
+          [
+            31.5,
+            -43.5,
+            57.5
+          ]
+        ],
+        "legacy": {
+          "bytes": 40490,
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s6-wet-surface-v4-r1/control-r1/native-west-first-r1/legacy-gates.json",
+          "sha256": "f6b764f3aff4488e6e8676288a6938385ce1aa21f831a63b5dfe4bcfcf6fed75"
+        },
+        "legacy_diagnostic": {
+          "gates": {
+            "depth": "PASS",
+            "screen": "FAIL"
+          },
+          "raw_bits": [
+            1099956288,
+            3257794560,
+            1112539161
+          ],
+          "reprojection_residual_xyz": [
+            -0.010184251460032101,
+            -0.003119488962511241,
+            -5.542287999649176e-07
+          ],
+          "world": [
+            18.0001220703125,
+            -43.5,
+            52.00009536743164
+          ]
+        },
+        "normal_shutdown": "PASS",
+        "opaque_rgb": {
+          "expected": [
+            147.60606911516976,
+            92.67754555027382,
+            74.57963559780943
+          ],
+          "gate": "PASS",
+          "residual": [
+            0.3939308848302403,
+            0.3224544497261803,
+            0.4203644021905717
+          ]
+        },
+        "ordinary_same_paint": {
+          "after_depth": 0.9776173233985901,
+          "after_transparency_rgba8": [
+            108,
+            124,
+            144,
+            191
+          ],
+          "before_depth": 0.9985781908035278,
+          "metric_nonzero_world_epoch": false,
+          "opaque_rgba8": [
+            148,
+            93,
+            75,
+            255
+          ],
+          "status": "PASS"
+        },
+        "outcome": {
+          "bytes": 4056,
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s6-wet-surface-v4-r1/control-r1/native-execution-r1.json",
+          "sha256": "e2489bf98485a263116c9100e3d4d0458ec33da13358f60cfdeafba730e9a576"
+        },
+        "packet": {
+          "bytes": 95022,
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s6-wet-surface-v4-r1/control-r1/native-west-first-r1/west-wet-production-packet.json",
+          "sha256": "4d312e46db73297aa18a4781bbc39414296ac1125b37734b354a1cdd8b618a4b"
+        },
+        "progress": {
+          "bytes": 511371,
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s6-wet-surface-v4-r1/control-r1/native-west-first-r1/west-wet-progress.jsonl",
+          "sha256": "c7e50e6660e873055de4d25c48b7566b452356ec436ad2d3604cf41187ffa5ba"
+        },
+        "raw_geometry_operand_words": [
+          1142956032,
+          1135886336,
+          1064977697,
+          1046947807,
+          1,
+          1077102784,
+          1056728448,
+          1085205023,
+          1085619894,
+          1098383360,
+          3257794560,
+          1111359488,
+          1,
+          3223967264,
+          1068610880,
+          1089966561,
+          1090379574,
+          1098383360,
+          3257794560,
+          1113980928,
+          1,
+          3231395696,
+          3230255752,
+          3235282512,
+          3234857674,
+          1107034112,
+          3257794560,
+          1113980928
+        ],
+        "restoration": "RESTORED",
+        "shutdown": {
+          "bytes": 1598197,
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s6-wet-surface-v4-r1/control-r1/native-west-first-r1/desktop-normal-shutdown.json",
+          "sha256": "0ae0bbdb65ac46196f16b277213282d9e62b7f9d099099cdae90dfa5c56f0f3c"
+        },
+        "status": "PASS_SCOPED_ROLE"
+      },
+      "enabled": {
+        "actual_consumed": {
+          "binding_mode": 1,
+          "gates": {
+            "depth": "PASS",
+            "screen": "PASS"
+          },
+          "path": 1,
+          "plane": [
+            1,
+            -43.5
+          ],
+          "raw_bits": [
+            1099956219,
+            3257794560,
+            1112539136
+          ],
+          "reprojection_residual_xyz": [
+            -6.973378094699001e-05,
+            -1.798421766352476e-05,
+            -5.943057401758267e-08
+          ],
+          "world": [
+            17.999990463256836,
+            -43.5,
+            52.0
+          ]
+        },
+        "actual_inputs": {
+          "atlas_logs": [
+            {
+              "bytes": 1082856,
+              "path": "C:/Projects/Cubatarium/build/desktop-msvc/s6-wet-surface-v4-r1/enabled-r1/native-west-first-r1/logs/Cubatarium.exe.RYZEN7-5825U.User.log.INFO.20261201-031414.19008",
+              "sha256": "9ad6d4b027f7316aa3a88ee8be845e5721da0e5eb8bca7cf448b6b35dbacc7ed"
+            }
+          ],
+          "normal_perf": {
+            "bytes": 27802712,
+            "path": "C:/Projects/Cubatarium/build/desktop-msvc/s6-wet-surface-v4-r1/enabled-r1/native-west-first-r1/logs/perf_20261201-031415_19008.jsonl",
+            "sha256": "d3d8a0a62d116e0c1eb70d46b23ded3a4f25c9aa6ba4f8adae0cb0811e96c1ae"
+          }
+        },
+        "actual_mvp": [
+          -0.13724030554294586,
+          -0.35589486360549927,
+          -0.9024672508239746,
+          -0.9021148681640625,
+          1.0058283805847168e-07,
+          0.930226743221283,
+          -0.3671286702156067,
+          -0.3669853210449219,
+          -0.5455010533332825,
+          0.08953826129436493,
+          0.2270478904247284,
+          0.226959228515625,
+          30.83984375,
+          42.22113037109375,
+          -7.300550937652588,
+          -7.097739219665527
+        ],
+        "actual_viewport": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "app_exit": 0,
+        "camera": {
+          "aspect_ratio": 1.7777777910232544,
+          "eye": [
+            22.0,
+            -41.880001068115234,
+            51.0
+          ],
+          "far_plane": 512.0,
+          "first_person": true,
+          "fov_degrees": 90.0,
+          "front": [
+            -0.9021145701408386,
+            -0.36698585748672485,
+            0.22695966064929962
+          ],
+          "isometric": false,
+          "near_plane": 0.10000000149011612,
+          "pitch": -21.52984619140625,
+          "render_position": [
+            22.0,
+            -41.880001068115234,
+            51.0
+          ],
+          "right": [
+            -0.2439832240343094,
+            0.0,
+            -0.9697794914245605
+          ],
+          "up": [
+            -0.35589540004730225,
+            0.9302265644073486,
+            0.08953840285539627
+          ],
+          "world_up": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "yaw": 165.8782501220703
+        },
+        "current_medium": {
+          "actual_minus_source": {
+            "dry": -8.104966120470181e-07,
+            "full": 8.250803628762071e-06,
+            "wet": 9.299718820132696e-06
+          },
+          "actual_segment": {
+            "availability": 2,
+            "cell_code_fnv32": 324530552,
+            "dry": 2.7687134742736816,
+            "full": 4.429949760437012,
+            "kind": 1,
+            "starts_wet": false,
+            "tag": 1,
+            "visits": 7,
+            "wet": 1.6612365245819092
+          },
+          "distance_tolerance": null,
+          "page": {
+            "above": {
+              "content": 4416,
+              "incarnation": 9,
+              "kind": 2
+            },
+            "coord": [
+              1,
+              -3,
+              3
+            ],
+            "here": {
+              "content": 5556,
+              "incarnation": 7,
+              "kind": 2
+            }
+          },
+          "program_and_page_join": "PASS",
+          "source_code_signature": 324530552,
+          "source_distances": {
+            "dry": 2.7687142847702937,
+            "full": 4.429941509633383,
+            "wet": 1.661227224863089
+          },
+          "source_visits": 7
+        },
+        "current_program": 25,
+        "driver_exit": 1,
+        "flight": {
+          "bytes": 2250,
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s6-wet-surface-v4-r1/enabled-r1/native-west-first-r1/flight_sim_report.json",
+          "sha256": "2bbb2853858276e9d17a270160b67e9c14d5ad8b5a0b6c241eab5e7750252db7"
+        },
+        "frames": 138,
+        "identity": {
+          "frame_epoch": 1,
+          "pid": 19008,
+          "probe_id": 2,
+          "world": "EngineSmoke_S6WestSurfaceV4EnabledR1QA",
+          "world_epoch": 4
+        },
+        "issued_source_vertices": [
+          [
+            15.5,
+            -43.5,
+            47.5
+          ],
+          [
+            15.5,
+            -43.5,
+            57.5
+          ],
+          [
+            31.5,
+            -43.5,
+            57.5
+          ]
+        ],
+        "legacy": {
+          "bytes": 40424,
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s6-wet-surface-v4-r1/enabled-r1/native-west-first-r1/legacy-gates.json",
+          "sha256": "b46d0a856c4cfe0cc7f76aee101602b388711f7145d9eeab9dc169a18c888a40"
+        },
+        "legacy_diagnostic": {
+          "gates": {
+            "depth": "PASS",
+            "screen": "FAIL"
+          },
+          "raw_bits": [
+            1099956288,
+            3257794560,
+            1112539161
+          ],
+          "reprojection_residual_xyz": [
+            -0.010184251460032101,
+            -0.003119488962511241,
+            -5.542287999649176e-07
+          ],
+          "world": [
+            18.0001220703125,
+            -43.5,
+            52.00009536743164
+          ]
+        },
+        "normal_shutdown": "PASS",
+        "opaque_rgb": {
+          "expected": [
+            147.60606911516976,
+            92.67754555027382,
+            74.57963559780943
+          ],
+          "gate": "PASS",
+          "residual": [
+            0.3939308848302403,
+            0.3224544497261803,
+            0.4203644021905717
+          ]
+        },
+        "ordinary_same_paint": {
+          "after_depth": 0.9776173233985901,
+          "after_transparency_rgba8": [
+            112,
+            128,
+            146,
+            191
+          ],
+          "before_depth": 0.9985781908035278,
+          "metric_nonzero_world_epoch": false,
+          "opaque_rgba8": [
+            148,
+            93,
+            75,
+            255
+          ],
+          "status": "PASS"
+        },
+        "outcome": {
+          "bytes": 4056,
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s6-wet-surface-v4-r1/enabled-r1/native-execution-r1.json",
+          "sha256": "cf7909d3cbf030502df88b7acb142bd4c9c159929fb31c2b0de74fefa1b4d1cd"
+        },
+        "packet": {
+          "bytes": 95271,
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s6-wet-surface-v4-r1/enabled-r1/native-west-first-r1/west-wet-production-packet.json",
+          "sha256": "a71933153a6b16a8a36e580db516190881af540d00bac923059935dd981eb2ab"
+        },
+        "progress": {
+          "bytes": 471249,
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s6-wet-surface-v4-r1/enabled-r1/native-west-first-r1/west-wet-progress.jsonl",
+          "sha256": "a370786b8d105cbeb052c23f963af583beaf558b77cd3fadfa7555551bcd29a1"
+        },
+        "raw_geometry_operand_words": [
+          1142956032,
+          1135886336,
+          1064977697,
+          1046947807,
+          1,
+          1077102784,
+          1056728448,
+          1085205023,
+          1085619894,
+          1098383360,
+          3257794560,
+          1111359488,
+          1,
+          3223967264,
+          1068610880,
+          1089966561,
+          1090379574,
+          1098383360,
+          3257794560,
+          1113980928,
+          1,
+          3231395696,
+          3230255752,
+          3235282512,
+          3234857674,
+          1107034112,
+          3257794560,
+          1113980928
+        ],
+        "restoration": "RESTORED",
+        "shutdown": {
+          "bytes": 1598204,
+          "path": "C:/Projects/Cubatarium/build/desktop-msvc/s6-wet-surface-v4-r1/enabled-r1/native-west-first-r1/desktop-normal-shutdown.json",
+          "sha256": "42600721dfd980440e3d5d492de57f9e0188986823b4eacbdb0491edf151c58b"
+        },
+        "status": "PASS_SCOPED_ROLE"
+      }
+    },
+    "strict_gates": {
+      "world_varying_projection_pixels": 0.01,
+      "depth": 1e-06,
+      "rgb": 2
+    },
+    "same_draw_geometry": true,
+    "qualified_scope": "Fixed ordinary west desktop CPU draw. The same Release executable and draw geometry show resolver mode 0 reproducing the legacy screen failure and mode 1 consuming the source-plane point with the original screen, depth and opaque RGB gates satisfied. The current program, page and seven-cell signature join for both runs. Distance residuals are reported without a distance tolerance.",
+    "open_criteria": [
+      "observer-OFF image equivalence",
+      "independent final transparent RGB",
+      "GPU/GLES/MDI parity",
+      "performance",
+      "full coverage and D05"
+    ]
+  },
+  "prior_checkpoint": {
+    "path": "build/desktop-msvc/s6-wet-projection-v3-r1/checkpoint-r1/post-commit-verification-r1.json",
+    "size_bytes": 853,
+    "sha256": "f7c4331efeb39783a6b78b4d2d7cb86cff3f6c252771eea47721d6aaedc63323"
+  },
+  "next_action": "35/42 complete. Continue the ready S4.02 same-lock prospective prior handoff on the existing retained M domain. Whole-operation and all-nine composition, default-owner binding, C05/C06/E12 and W81 remain open. S6.02 retains the fixed desktop CPU paired result and the original failures. Observer-off image equivalence, independent final transparent RGB, GPU/GLES/MDI parity, performance, full coverage and D05 remain open, alongside S6.03 live controls, S6.04 D03-D07, S6.05-S6.07 and the remaining original S0-S6 matrices. No package closes in this checkpoint."
+}
