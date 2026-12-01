@@ -48,6 +48,12 @@ public:
     a.compound_upper=add(add(add(a.old_array_upper,Payload),a.incoming_source_upper),a.additional_upper);
     return a;
   }
+  ResourceBlockLoadedRowsSource Loaded(const ResourceBlockSourceReceipt &receipt) const noexcept
+  {
+    const bool overflow=Overflow||receipt.overflow||receipt.append_overflow;
+    const bool known=Supported&&receipt.supported&&!overflow;
+    return {Data,Rows,Capacity,known?Payload:0,known,overflow};
+  }
   void Commit(const std::vector<ResourcePackBlock> &blocks,const ResourceBlockAppendAdmission &a,
       ResourceBlockSourceReceipt &receipt) noexcept
   {
@@ -195,8 +201,11 @@ void ResourceBlockSourceReceipt::ObserveAppend(const ResourceBlockAppendAdmissio
 
 std::vector<ResourcePackBlock>
 UResourcePack::LoadBlocks(const ResourcePackManifest &manifest,
-    ResourceBlockSourceReceipt *source,const ResourceBlockSourceObserver *observer)
+    ResourceBlockSourceReceipt *source,const ResourceBlockSourceObserver *observer,
+    ResourceBlockLoadedRowsSource *loadedSource)
 {
+  if (loadedSource)
+    *loadedSource={};
   ResourceBlockSourceReceipt local;
   auto &receipt=source?*source:local;
   std::vector<ResourcePackBlock> blocks;
@@ -204,6 +213,8 @@ UResourcePack::LoadBlocks(const ResourcePackManifest &manifest,
   const fs::path blocksDir = manifest.Root / "blocks";
   if (!fs::exists(blocksDir))
   {
+    if (loadedSource)
+      *loadedSource=append_source.Loaded(receipt);
     return blocks;
   }
   for (const auto &entry : fs::directory_iterator(blocksDir))
@@ -253,6 +264,8 @@ UResourcePack::LoadBlocks(const ResourcePackManifest &manifest,
                 << e.what() << std::endl;
     }
   }
+  if (loadedSource)
+    *loadedSource=append_source.Loaded(receipt);
   return blocks;
 }
 

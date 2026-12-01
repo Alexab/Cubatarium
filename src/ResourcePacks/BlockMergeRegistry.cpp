@@ -111,7 +111,7 @@ void UBlockMergeRegistry::SetWorldgenOwnerPackId(const std::string &id)
 void UBlockMergeRegistry::Rebuild(
     const std::vector<ResourcePackManifest> &packs,
     std::shared_ptr<UPlaceholderTextureCache> placeholder,
-    int placeholderTileSize)
+    int placeholderTileSize,const MergePendingSourceObserver *pendingObserver)
 {
   std::unique_lock lock(CatalogMutex);
   MutableMergeRebuildSource source(*this);
@@ -134,7 +134,7 @@ void UBlockMergeRegistry::Rebuild(
             { return a.EffectivePriority < b.EffectivePriority; });
 
   UBlockingWorkPump::Pump("Merging block catalog", 0.0f);
-  MergeBlockCatalog(sorted,&source);
+  MergeBlockCatalog(sorted,&source,pendingObserver);
   BlockFileSource.complete=true; // Only this leaf phase, not whole Rebuild.
   StallStageMark("merge.MergeBlockCatalog");
   UBlockingWorkPump::Pump("Resolving block definitions", 0.25f);
@@ -187,29 +187,51 @@ BlockMergeSourceLayout UBlockMergeRegistry::SourceLayout() noexcept
 }
 
 void UBlockMergeRegistry::MergeBlockCatalog(
-    const std::vector<ResourcePackManifest> &sorted,MutableMergeRebuildSource *source)
+    const std::vector<ResourcePackManifest> &sorted,MutableMergeRebuildSource *source,
+    const MergePendingSourceObserver *pendingObserver)
 {
   // sorted is immutable and outlives every pending row in this call.
   std::vector<PendingBlock> pending;
 
+  MergePendingBlockSource pendingSource;
   for (const auto &pack : sorted)
   {
-    for (auto &block : UResourcePack::LoadBlocks(pack,&BlockFileSource))
+    ResourceBlockLoadedRowsSource loadedSource;
+    auto blocks=UResourcePack::LoadBlocks(pack,&BlockFileSource,nullptr,&loadedSource);
+    pendingSource.BeginPack(blocks,loadedSource);
+    for (auto &block : blocks)
     {
-      PendingBlock pb;
-      pb.LocalName = block.Definition.Name;
-      pb.RegistryName = block.Definition.Name;
-      pb.Block = std::move(block);
-      pb.Pack = &pack;
-      if (pack.MergeMode == PackMergeMode::Duplicate)
+      const auto append=pendingSource.Before(pending,block,pack);
+      if (pendingObserver && pendingObserver->before)
+        pendingObserver->before(pendingObserver->context,append);
+      try
       {
-        pb.RegistryName = MakeQualifiedBlockName(pack.Id, pb.LocalName);
+        PendingBlock pb;
+        pb.LocalName = block.Definition.Name;
+        pb.RegistryName = block.Definition.Name;
+        pb.Block = std::move(block);
+        pb.Pack = &pack;
+        if (pack.MergeMode == PackMergeMode::Duplicate)
+        {
+          pb.RegistryName = MakeQualifiedBlockName(pack.Id, pb.LocalName);
+        }
+        pending.push_back(std::move(pb));
       }
-      pending.push_back(std::move(pb));
+      catch (...)
+      {
+        if (pendingObserver && pendingObserver->after)
+          pendingObserver->after(pendingObserver->context,append,false,pending.size(),pending.capacity(),pending.data());
+        throw;
+      }
+      pendingSource.Commit(pending,append);
+      if (pendingObserver && pendingObserver->after)
+        pendingObserver->after(pendingObserver->context,append,true,pending.size(),pending.capacity(),pending.data());
     }
+    pendingSource.EndPack();
   }
 
-  if(source)source->CheckBlocks();
+  if (source)
+    source->CheckBlocks(pendingSource.Complete(pending.size()));
   for (const auto &pb : pending)
   {
     const auto existing = BlocksByName.find(pb.RegistryName);

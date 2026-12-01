@@ -10,6 +10,14 @@ namespace cutum
 // Merge,DOM/provider,prior pack/pending roots or arbitrary public mutation.
 // One fixed receipt per Merge. No retained callback, names, DOM or input owner.
 struct ResourcePackBlock;
+// Borrowed same-call output for the parent append. The vector owns the data.
+// Only successful committed row children are counted, excluding array/peak.
+struct ResourceBlockLoadedRowsSource
+{
+  const ResourcePackBlock *data{};
+  size_t rows{},capacity{},children_upper{};
+  bool supported{},overflow{};
+};
 struct ResourceBlockAppendAdmission
 {
   size_t size{},capacity{},next_capacity{},retained_payload_upper{},incoming_source_upper{};

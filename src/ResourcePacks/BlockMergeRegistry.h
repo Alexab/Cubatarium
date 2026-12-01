@@ -77,6 +77,7 @@ struct MutableMergeRetainedComponents
   size_t overlay_children{},overlay_copy_children{},removed_text{};
 };
 struct MutableMergeRebuildSource;
+struct MergePendingSourceObserver;
 
 struct BlockMergeSourceLayout
 {
@@ -91,7 +92,8 @@ public:
   static BlockMergeSourceLayout SourceLayout() noexcept;
   void Rebuild(const std::vector<ResourcePackManifest> &packs,
                std::shared_ptr<UPlaceholderTextureCache> placeholder,
-               int placeholderTileSize);
+               int placeholderTileSize,
+               const MergePendingSourceObserver *pendingObserver=nullptr);
 
   BlockId ResolveName(const std::string &name);
   BlockId ResolveBlockName(const std::string &name);
@@ -223,7 +225,8 @@ private:
     std::array<bool,6> PlaceholderWarned{};
   };
 
-  void MergeBlockCatalog(const std::vector<ResourcePackManifest> &sorted, MutableMergeRebuildSource *source=nullptr);
+  void MergeBlockCatalog(const std::vector<ResourcePackManifest> &sorted,
+      MutableMergeRebuildSource *source,const MergePendingSourceObserver *pendingObserver);
   void ResolveBlockDefinitions(const std::vector<ResourcePackManifest> &sorted, MutableMergeRebuildSource *source=nullptr);
   void ResolveTextureAtlas(const std::vector<ResourcePackManifest> &sorted, MutableMergeRebuildSource *source=nullptr);
   void ApplyTextureOverrides(const std::vector<ResourcePackManifest> &sorted, MutableMergeRebuildSource *source=nullptr);

@@ -1,6 +1,7 @@
 #pragma once
 #include "ResourcePacks/BlockMergeRegistry.h"
 #include "Core/Memory/StlSourceStorage.h"
+#include "WorldGen/Core/MergePendingBlockSource.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -164,8 +165,16 @@ struct MutableMergeRebuildSource
   void BeforePacks(const std::vector<ResourcePackManifest> &input) noexcept
   {if(!known)return;packs=ArrayCopy(&owner.ActivePacks,input);const bool reuse=input.size()<=owner.ActivePacks.capacity();
     for(size_t i=0;i<input.size();++i)packs=Add(packs,ManifestCopy(reuse&&i<owner.ActivePacks.size()?&owner.ActivePacks[i]:nullptr,input[i]));}
-  void CheckBlocks() noexcept
-  {block_phase=true;if(known&&(!owner.BlockFileSource.supported||owner.BlockFileSource.overflow))math.supported=false;}
+  void CheckBlocks(const MergePendingPhaseSource &pending) noexcept
+  {
+    block_phase=true;
+    if (!known)
+      return;
+    math.overflow=math.overflow||pending.overflow;
+    math.supported=math.supported&&owner.BlockFileSource.supported&&!owner.BlockFileSource.overflow&&
+        pending.complete&&pending.supported&&pending.committed_rows==owner.BlockFileSource.appended_rows&&
+        (!pending.committed_rows||pending.compound_upper);
+  }
   void BeforeRow(const std::string &key,Entry &input) noexcept
   {
     if(!known)return;const auto found=owner.BlocksByName.find(key);const auto *old=found==owner.BlocksByName.end()?nullptr:&found->second;
