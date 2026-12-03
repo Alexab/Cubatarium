@@ -482,6 +482,7 @@ static void TestResourceCatalogCensus()
 #include "Test/ManagedCatalogDomSourceFixture.h"
 #include "Test/ManagedCatalogOwnerSourceFixture.h"
 #include "Test/ManagedFilesFamilyQualificationFixture.h"
+#include "Test/PackRegistryInputSourceFixture.h"
 #include "Test/FingerprintSourceFixture.h"
 #include "Test/MergePublicationFixture.h"
 #include "Test/HeadlessDefinitionLoadSourceFixture.h"
@@ -497,6 +498,8 @@ static void TestResourceCatalogCensus()
 
 int main(int argc,char **argv)
 {
+  if(argc==3&&std::string(argv[1])=="--pack-registry-input-source")
+    return cutum::pack_registry_input_source_fixture::Run(argv[2]);
   if(argc==3&&std::string(argv[1])=="--managed-files-family")
     return cutum::managed_files_family_qualification_fixture::Run(argv[2]);
   if(argc==3&&std::string(argv[1])=="--managed-owner-source")

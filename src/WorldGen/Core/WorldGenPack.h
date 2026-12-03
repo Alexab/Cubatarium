@@ -5,6 +5,8 @@
 #include "WorldGen/Sampling/AquiferSampler.h"
 #include "WorldGen/Sampling/BiomeDefinitionRegistry.h"
 #include "WorldGen/Sampling/BiomeSampler.h"
+#include "WorldGen/Core/ImmutableCatalogInputSource.h"
+#include <mutex>
 #include <memory>
 #include <limits>
 #include <utility>
@@ -299,11 +301,12 @@ struct WorldGenPack
 
 enum class WorldGenPackDocument {Root, Pipeline, Height, Climate, Ores,
   Valleys, Lakes, Ravines, Caves, Aquifers};
+struct PackRegistryRetainedSource;
 // Borrowed DOM application shared by file loaders and source/semantic checks.
 void ApplyWorldGenPackDocument(WorldGenPackDocument kind,
-    const nlohmann::json &json, WorldGenPack &pack);
+    const nlohmann::json &json, WorldGenPack &pack,PackRegistryRetainedSource *source=nullptr);
 BiomePackDefinition CompileWorldGenBiomeCatalog(const nlohmann::json &json,
-    const std::string &biomeId);
+    const std::string &biomeId,NameStorageEnvelope *completedSource=nullptr);
 
 struct WorldGenPackBiomeIndex
 {
@@ -311,7 +314,7 @@ struct WorldGenPackBiomeIndex
   std::vector<BiomeHandle> Surface;
   std::vector<BiomeHandle> Cave;
 };
-WorldGenPackBiomeIndex CompileWorldGenPackBiomeIndex(const WorldGenPack &pack);
+WorldGenPackBiomeIndex CompileWorldGenPackBiomeIndex(const WorldGenPack &pack,NameStorageEnvelope *registrySource=nullptr);
 
 class UWorldGenPack
 {
@@ -324,6 +327,8 @@ public:
   /// Prefer GetSnapshot() for cross-thread / long-lived readers.
   static const WorldGenPack &Get();
   static std::shared_ptr<const WorldGenPack> GetSnapshot();
+  static CatalogInputSourcePublication<WorldGenPack> GetInputSourceSnapshot();
+  static size_t InputSourcePublicationInlineBytes() noexcept;
   static std::shared_ptr<const WorldGenPack> GetThreadReadSnapshot();
   static void ReleaseThreadRead() noexcept;
   static const std::string &GetActiveDirectoryForCensus() {return ActivePackDir;}
@@ -355,9 +360,13 @@ public:
 
 private:
   static std::shared_ptr<const WorldGenPack> &ThreadReadKeep();
-  static void Publish(std::shared_ptr<const WorldGenPack> pack);
+  static std::shared_ptr<const WorldGenPack> MakeInitial();
+  static void CaptureInputSource(ImmutableCatalogInputSource &out,const std::shared_ptr<const WorldGenPack> &root,const NameStorageEnvelope &body) noexcept;
+  static void Publish(std::shared_ptr<const WorldGenPack> pack,const ImmutableCatalogInputSource &source);
   // Published via atomic load/store for cross-thread readers.
   static std::shared_ptr<const WorldGenPack> Active;
+  static ImmutableCatalogInputSource ActiveSource;
+  static std::mutex ActiveSourceMutex;
   static std::string ActivePackDir;
 };
 

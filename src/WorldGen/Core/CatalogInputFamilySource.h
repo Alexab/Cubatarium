@@ -30,6 +30,7 @@ inline CatalogInputVersionSource ReadBlockMergeInputFamily(const std::shared_ptr
 inline CatalogInputVersionSource ReadFeaturesRefsInputFamily(const CatalogInputSourcePublication<ObjectFeatureConfig> &features,
     const CatalogInputSourcePublication<WorldGenRefsCatalog> &refs);
 inline CatalogInputVersionSource ReadManagedFilesInputFamily(const std::shared_ptr<const ManagedCatalogDocument> &root,CatalogJsonKind expected);
+inline CatalogInputVersionSource ReadPackRegistryInputFamily(const CatalogInputSourcePublication<WorldGenPack> &pack);
 
 // One typed input version,not a declaration of the whole live-owner domain.
 // No strong payload lease or allocation history is retained. The weak key is
@@ -40,6 +41,7 @@ class CatalogInputVersionSource
   friend CatalogInputVersionSource ReadBlockMergeInputFamily(const std::shared_ptr<const UBlockMergeRegistry> &);
   friend CatalogInputVersionSource ReadFeaturesRefsInputFamily(const CatalogInputSourcePublication<ObjectFeatureConfig> &,const CatalogInputSourcePublication<WorldGenRefsCatalog> &);
   friend CatalogInputVersionSource ReadManagedFilesInputFamily(const std::shared_ptr<const ManagedCatalogDocument> &,CatalogJsonKind);
+  friend CatalogInputVersionSource ReadPackRegistryInputFamily(const CatalogInputSourcePublication<WorldGenPack> &);
   std::weak_ptr<const void> Control;
   std::weak_ptr<const void> PeerControl;
   std::weak_ptr<const void> ChildControl;
@@ -89,6 +91,23 @@ class CatalogInputVersionSource
     if(!root)return;const auto body=root->InputSource(root,expected);if(!body.supported||body.overflow)return;
     Control=root;Target=root.get();Family=CatalogInputFamily::ManagedFiles;Reader=ReadManaged;Captured=Reader(Target,*this);
   }
+  static CatalogInputSourceObservation ReadPack(const void *p,const CatalogInputVersionSource &self)
+  {
+    const auto &root=*static_cast<const WorldGenPack *>(p);const auto image=root.BiomeMapImage;
+    const size_t decoder=image?image->DecodedRequestBytes():0;
+    NameStorageEnvelope body{self.ImmutableBody,StlSourceStorage::SupportedProfile(),false};
+    body.supported=body.supported&&(!image||(image->Data()&&decoder>=image->ByteCount()&&decoder));
+    // Included once in the main retained bound;the companion field identifies
+    // that decoder component,it is not a second retained owner to add again.
+    NameStorageAdd(body,decoder);
+    return {{1,root.BiomeRegistry?1u:0u,reinterpret_cast<uintptr_t>(image.get())},{body.requested,decoder,body.supported&&!body.overflow,body.overflow}};
+  }
+  void CapturePack(const CatalogInputSourcePublication<WorldGenPack> &pack)
+  {
+    const auto body=pack.source.ReadFor(pack.root,ImmutableCatalogInputSource::Kind::Pack);if(!body.supported||body.overflow)return;
+    Control=pack.root;Target=pack.root.get();PeerControl=pack.root->BiomeRegistry;PeerTarget=pack.root->BiomeRegistry.get();ChildControl=pack.root->BiomeMapImage;
+    ImmutableBody=body.requested;Family=CatalogInputFamily::PackRegistry;Reader=ReadPack;Captured=Reader(Target,*this);
+  }
 public:
   CatalogInputFamily InputFamily() const noexcept {return Family;}
   const void *ObjectIdentity() const noexcept {return Target;}
@@ -130,6 +149,10 @@ inline CatalogInputVersionSource ReadFeaturesRefsInputFamily(const CatalogInputS
 inline CatalogInputVersionSource ReadManagedFilesInputFamily(const std::shared_ptr<const ManagedCatalogDocument> &root,CatalogJsonKind expected)
 {
   CatalogInputVersionSource out;out.CaptureManaged(root,expected);return out;
+}
+inline CatalogInputVersionSource ReadPackRegistryInputFamily(const CatalogInputSourcePublication<WorldGenPack> &pack)
+{
+  CatalogInputVersionSource out;out.CapturePack(pack);return out;
 }
 
 // Bounded stack metadata for one selected input version per named family.
