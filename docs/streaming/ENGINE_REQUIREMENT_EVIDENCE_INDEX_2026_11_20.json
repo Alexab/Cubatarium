@@ -5497,13 +5497,20 @@
       "certificate": "S4_02_A05_P1_DIRTY_BACKING_SOURCE_2026_12_04.json",
       "sha256": "1fd955a83236dfcb7b58664a01b3044611d5bfde751bcd14df39c0b118e90c80",
       "full_A05_qualified": false
+    },
+    {
+      "id": "S4.02.A05.N09.RESIDENCY_SOURCE",
+      "status": "PASS_SCOPED_A05_N09_RESIDENCY_AND_ADMISSION_SOURCE",
+      "certificate": "S4_02_A05_N09_RESIDENCY_SOURCE_2026_12_04.json",
+      "sha256": "e8a3b45915f95280208b0c2f6a70e430f5e10e2b009d3d9cffb3fbd671d4274b",
+      "full_A05_qualified": false
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "35/42 packages;A01/A02 accepted with required committed witnesses;23 execution cards remain. A05 now IN_PROGRESS:registered full32-case/four-step live-domain contract. P1 D01-D08 accepted only with committed P1 witness:actual12 Dirty backing cells,all8 reserve refusal prefixes,same-epoch retry,retained clear/lazy/copy/move histories,read-only allocate0,one genuine age-map source omission,exact restore,actual cache reserve bridge/destruction0,and2 unchanged original Release consumers. Historical3 report guard/writer stops and1 historical-control-binary reader stop retained and independently resolved from original source/exit0/terminal OK/sealed binary hashes;no engine hypothesis failed. P1 is current backing only,not numeric globalN/admission/A05 closure. A05.P2_FULL_N N09-N16:bind all7 actual producer/owner classes and current epochs to a complete supported numeric domain,starting with resident/decoded AIR/physical slices and admitted generation output footprint. Reuse accepted Q01 admission/entry/handoff/lifecycle certificates at exact dependencies. Current counts,history peaks,ReserveCapacity and deferred256 are not global N caps. Then P3 record304*(N+1)/pressure/readmission/retirement and P4 Dirty/deferred/RAA full-domain/current-successor/Release/canonical/native/full32 acceptance. A05 and LIMIT-C1.Q01/Q02 remain OPEN. Actual18-owner/default/control domain A03/A04/E12,LIMIT and all A/V/S0-S6/stage exits remain required. C_MATRIX,V12 numeric prelaunch and A10 finite provider criterion OPEN before forecast. No new desktop/native/canonical acceptance in this increment;exact canonical required before later native/final acceptance. Root sequential,no agents without acute necessity;no W81/OS enumeration or audit restart.",
+  "next_action": "35/42 packages;A01/A02 accepted;23 execution cards remain. A05 IN_PROGRESS:full original32 cases;P1 D01-D08 accepted and reused at exact unchanged sites. N09 accepted only with committed N09 witness:all8 subcases,actual7-cell resident geometry/loaded AIR/decoded terrain/field/free-list source,weak current-clock mutation/foreign/replacement/expiry guards,allocate0/no strong lease,real checked ordinary threshold/admission consumer,required entry51 beyond ordinary50,one genuine missing row control/exact restore,and2 unchanged original Release consumers. Historical unvalidated partial entry fixture FAIL preserved;only fixture corrected to actual CCHK4 decoded whole frame,production and assertions unchanged. A05 now9/32 cases;P2 1/8,wholeN still unqualified. A05.P2_FULL_N N10:bind actual per-request maximum supported generation output footprint and actual requested/active/ready/returned owner counts. Use preserved original settings plus the actual scheduled content/configured pipeline,not current world-only settings or RuntimeText storage versions. Carry and validate source proof through ready/pressure-return/retry/install/cancel/retire;recaptured content invalidates old extent proof. Unknown/unmodeled strategy and overflow remain unsupported. Request1024/result8/metadata configured caps are not output-footprint bounds. Then N11-N16 full owner union/epoch/entry/direct-edit/record-only/boundary;P3 record304*(N+1) and P4 full Dirty/deferred/RAA/Release/native/full32 remain required. Actual18-owner/default/control domain A03/A04/E12,LIMIT and all A/V/S0-S6/stage exits remain required. C_MATRIX,V12 numeric prelaunch and A10 finite provider criterion OPEN before forecast. No new desktop/native/canonical acceptance;canonical before later native/final acceptance. Root sequential,no agents without acute necessity;no W81/OS enumeration or audit restart.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -7710,8 +7717,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 107838,
-      "sha256": "0368e8e2b3127bc572957cb0395c4f172d4df02cfb1a149a369f2874e81e5c91"
+      "size_bytes": 109496,
+      "sha256": "4cdafa3233c28c0950f22bf87f94333cb2b2d4913bdb5104ce4d1c5942b07319"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -7722,7 +7729,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05.P2_FULL_N N09-N16;P1 D01-D08 actual Dirty backing accepted only with committed witness;A05 full32 still OPEN,23cards remain",
+    "next_primary": "A05.N10 actual generation footprint/settings/content source and owner limits;N09 accepted only with committed witness,A05 9/32,P2 1/8,23cards remain",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -8580,6 +8587,34 @@
       "path": "build/desktop-msvc/s4-blockmerge-source/a05-p1-dirty-backing-execution-r2/checkpoint-r1/p1-acceptance.json",
       "schema": "a05-p1-committed-acceptance.v1",
       "status": "PASS_COMMITTED_SCOPED_DIRTY_BACKING_P1"
+    }
+  },
+  "a05_n09_residency_source_progress_2026_12_04": {
+    "status": "PASS_SCOPED_A05_N09_RESIDENCY_AND_ADMISSION_SOURCE",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N09_RESIDENCY_SOURCE_2026_12_04.json",
+      "size_bytes": 12756,
+      "sha256": "e8a3b45915f95280208b0c2f6a70e430f5e10e2b009d3d9cffb3fbd671d4274b"
+    },
+    "contract": {
+      "path": "docs/streaming/S4_02_A05_N09_RESIDENCY_SOURCE_CONTRACT_2026_12_04.json",
+      "size_bytes": 4812,
+      "sha256": "1e38b0c673a0199e987a3eca55a379e1476604695ea0a417262ee08de0ee313c"
+    },
+    "N09_subcases": "8/8",
+    "A05_cases": "9/32",
+    "P2_cases": "1/8",
+    "whole_N_qualified": false,
+    "A05_still_open": true,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n09-residency-source-execution-r2/checkpoint-r1/n09-acceptance.json",
+      "schema": "a05-n09-committed-acceptance.v1",
+      "status": "PASS_COMMITTED_SCOPED_N09_RESIDENCY_SOURCE"
+    },
+    "N10_next_source_map": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n09-residency-source-execution-r2/n10-producer-map.json",
+      "size_bytes": 2620,
+      "sha256": "0f615d02ed39515f1700fc652616b07c416784be333286cc25c810f1f32c837d"
     }
   }
 }

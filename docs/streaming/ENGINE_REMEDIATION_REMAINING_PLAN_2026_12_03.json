@@ -1554,7 +1554,9 @@
       "source_refs": [
         "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
         "docs/streaming/S4_02_A05_LIVE_DOMAIN_SOURCE_CONTRACT_2026_12_04.json",
-        "docs/streaming/S4_02_A05_P1_DIRTY_BACKING_SOURCE_2026_12_04.json"
+        "docs/streaming/S4_02_A05_P1_DIRTY_BACKING_SOURCE_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N09_RESIDENCY_SOURCE_CONTRACT_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N09_RESIDENCY_SOURCE_2026_12_04.json"
       ],
       "case_ids": [
         "LIMIT-C1.Q01",
@@ -1637,17 +1639,62 @@
             "status": "PASS_COMMITTED_SCOPED_DIRTY_BACKING_P1"
           },
           "next": "P2_FULL_N_N09_N16"
+        },
+        {
+          "increment": "N09 actual resident/AIR source and real ordinary admission threshold",
+          "status": "PASS_SCOPED_A05_N09_RESIDENCY_AND_ADMISSION_SOURCE",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A05_N09_RESIDENCY_SOURCE_2026_12_04.json",
+            "size_bytes": 12756,
+            "sha256": "e8a3b45915f95280208b0c2f6a70e430f5e10e2b009d3d9cffb3fbd671d4274b"
+          },
+          "source_commit": "3772b99d4cb36b118cca7bd59298f06342acdd9c",
+          "original_case_pass": "N09",
+          "subcases_pass": [
+            "N09.01",
+            "N09.02",
+            "N09.03",
+            "N09.04",
+            "N09.05",
+            "N09.06",
+            "N09.07",
+            "N09.08"
+          ],
+          "A05_cases_complete": 9,
+          "A05_cases_total": 32,
+          "whole_N_qualified": false,
+          "historical_fixture_failure": {
+            "kind": "UNVALIDATED_PARTIAL_FIXTURE_CLAIMED_LOADED",
+            "attempt": "execution-r1",
+            "engine_behavior": "correctly rejected partial data",
+            "map": "fixture single raw voxel -> callback Loaded -> real completeness fails -> partial column retired -> expected retained-data assertion FAIL",
+            "correction": "actual CCHK4 Serialize/Deserialize and ApplyTerrainSliceLoad supplies complete validated entry frame;production and assertions unchanged",
+            "failure": {
+              "path": "build/desktop-msvc/s4-blockmerge-source/a05-n09-residency-source-execution-r1/positive-focused-r1/raw.json",
+              "size_bytes": 2275,
+              "sha256": "15717db91092f4077419fe5f68e0433ff13625128d8fd5abe1e18ae0e4cf22f7"
+            },
+            "fixture_only_delta": true,
+            "failed_fixture_hypotheses": 1,
+            "failed_engine_hypotheses": 0
+          },
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n09-residency-source-execution-r2/checkpoint-r1/n09-acceptance.json",
+            "schema": "a05-n09-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_N09_RESIDENCY_SOURCE"
+          },
+          "next": "N10_ACTUAL_GENERATION_SOURCE_AND_OWNER_LIMITS"
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "PASS_SCOPED_A05_P1_ACTUAL_DIRTY_BACKING",
+        "status": "IN_PROGRESS_P2_N09_ACCEPTED_N10_NEXT",
         "certificate": {
-          "path": "docs/streaming/S4_02_A05_P1_DIRTY_BACKING_SOURCE_2026_12_04.json",
-          "size_bytes": 12001,
-          "sha256": "1fd955a83236dfcb7b58664a01b3044611d5bfde751bcd14df39c0b118e90c80"
+          "path": "docs/streaming/S4_02_A05_N09_RESIDENCY_SOURCE_2026_12_04.json",
+          "size_bytes": 12756,
+          "sha256": "e8a3b45915f95280208b0c2f6a70e430f5e10e2b009d3d9cffb3fbd671d4274b"
         },
         "contract": {
           "path": "docs/streaming/S4_02_A05_LIVE_DOMAIN_SOURCE_CONTRACT_2026_12_04.json",
@@ -1656,7 +1703,7 @@
         },
         "steps_complete": 1,
         "steps_total": 4,
-        "cases_complete": 8,
+        "cases_complete": 9,
         "cases_total": 32,
         "completed_cases": [
           "D01",
@@ -1666,10 +1713,10 @@
           "D05",
           "D06",
           "D07",
-          "D08"
+          "D08",
+          "N09"
         ],
         "remaining_cases": [
-          "N09",
           "N10",
           "N11",
           "N12",
@@ -1696,13 +1743,31 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N09_RESIDENT_THEN_N10_GENERATION",
+        "current_substep": "N10_ACTUAL_GENERATION_SOURCE_AND_OWNER_LIMITS",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n09-residency-source-execution-r2/checkpoint-r1/n09-acceptance.json",
+          "schema": "a05-n09-committed-acceptance.v1",
+          "status": "PASS_COMMITTED_SCOPED_N09_RESIDENCY_SOURCE"
+        },
+        "P1_accepted_receipt": {
+          "path": "docs/streaming/S4_02_A05_P1_DIRTY_BACKING_SOURCE_2026_12_04.json",
+          "size_bytes": 12001,
+          "sha256": "1fd955a83236dfcb7b58664a01b3044611d5bfde751bcd14df39c0b118e90c80"
+        },
+        "P1_required_committed_witness": {
           "path": "build/desktop-msvc/s4-blockmerge-source/a05-p1-dirty-backing-execution-r2/checkpoint-r1/p1-acceptance.json",
           "schema": "a05-p1-committed-acceptance.v1",
           "status": "PASS_COMMITTED_SCOPED_DIRTY_BACKING_P1"
+        },
+        "last_completed_case": "N09",
+        "P2_cases_complete": 1,
+        "P2_cases_total": 8,
+        "N10_source_map": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n09-residency-source-execution-r2/n10-producer-map.json",
+          "size_bytes": 2620,
+          "sha256": "0f615d02ed39515f1700fc652616b07c416784be333286cc25c810f1f32c837d"
         }
       },
       "metrics_p1_increment_only": {
@@ -1719,6 +1784,24 @@
         "report_protocol_stops": 3,
         "readback_protocol_stops": 1,
         "engine_failed_hypotheses": 0,
+        "agent_count_launched": 0
+      },
+      "metrics_n09_increment_only": {
+        "scope": "Measured N09 attempts only;P1 reused,no forecast",
+        "coding_active_seconds": null,
+        "case_count_expected": 8,
+        "case_count_pass": 8,
+        "final_expected_fail_controls": 1,
+        "historical_expected_fail_controls": 1,
+        "case_count_N09_untested": 0,
+        "A05_cases_complete": 9,
+        "A05_cases_total": 32,
+        "A05_cases_remaining": 23,
+        "build_seconds": 119.79511909978464,
+        "verification_seconds": 1.3346103003714234,
+        "failed_fixture_hypotheses": 1,
+        "failed_engine_hypotheses": 0,
+        "readback_protocol_stops": 1,
         "agent_count_launched": 0
       }
     },
