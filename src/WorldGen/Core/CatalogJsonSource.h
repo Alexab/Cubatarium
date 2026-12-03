@@ -84,6 +84,53 @@ inline auto GetCatalogJsonSourceSnapshot()
 {std::lock_guard<std::mutex> lock(detail::CatalogJsonSourceMutex);return detail::CatalogJsonSources;}
 inline auto GetLastCatalogJsonSource() {return detail::LastCatalogJsonSource;}
 
+// Optional same-call stack window. It publishes one prospective byte-domain
+// bound per physical refill, before any buffered character reaches the lexer.
+// The ordinary logical-byte/shape counter is unchanged. No owning input copy,
+// TLS observer, per-byte observer or retained history is introduced.
+struct CatalogJsonReadWindow
+{
+  static constexpr size_t Capacity=4096;
+  std::array<char,Capacity> data;
+  size_t position{},available{},admitted_bytes{};
+  void *context{};
+  void (*before_window)(void *,const CatalogJsonSourceShape &) noexcept{};
+  CatalogJsonKind kind{CatalogJsonKind::Pack};
+  bool overflow{},eof{};
+  static CatalogJsonSourceShape Bound(size_t bytes,CatalogJsonKind kind,bool overflow=false) noexcept
+  {
+    CatalogJsonSourceShape shape;shape.kind=kind;shape.bytes=bytes;shape.overflow=overflow;
+    size_t units=bytes;detail::JsonSourceAdd(units,1,shape.overflow);
+    // Each count is independently dominated by the admitted byte prefix plus
+    // the initial root. BoundCatalogJsonSource retains its existing typed
+    // object/node, lexer, destruction-path and error allowances.
+    shape.values=shape.objects=shape.arrays=shape.keys=shape.strings=shape.string_bytes=shape.max_depth=units;
+    shape.success=false;
+    return BoundCatalogJsonSource(shape);
+  }
+  void Begin(CatalogJsonKind inputKind) noexcept
+  {
+    position=available=admitted_bytes=0;overflow=eof=false;kind=inputKind;
+    if(before_window)before_window(context,Bound(0,kind));
+  }
+  template<class Source> auto Read(Source &source)
+  {
+    if(position==available&&!eof)
+    {
+      position=available=0;
+      while(available<Capacity)
+      {
+        const auto value=source.get_character();
+        if(value==std::char_traits<char>::eof()){eof=true;break;}
+        data[available++]=std::char_traits<char>::to_char_type(value);
+      }
+      detail::JsonSourceAdd(admitted_bytes,available,overflow);
+      if(before_window)before_window(context,Bound(admitted_bytes,kind,overflow));
+    }
+    return position<available?std::char_traits<char>::to_int_type(data[position++]):std::char_traits<char>::eof();
+  }
+};
+
 namespace detail
 {
 inline void RetireCatalogJson(nlohmann::json &root,std::vector<nlohmann::json*> &path) noexcept
@@ -141,12 +188,13 @@ class CatalogJsonInput
 {
   nlohmann::detail::input_stream_adapter Source;
   CatalogJsonSourceShape &Shape;
+  CatalogJsonReadWindow *Window;
 public:
   using char_type=char;
-  CatalogJsonInput(std::istream &in,CatalogJsonSourceShape &shape):Source(in),Shape(shape) {}
+  CatalogJsonInput(std::istream &in,CatalogJsonSourceShape &shape,CatalogJsonReadWindow *window=nullptr):Source(in),Shape(shape),Window(window) {}
   CatalogJsonInput(CatalogJsonInput &&)=default;
   auto get_character() {
-    const auto value=Source.get_character();
+    const auto value=Window?Window->Read(Source):Source.get_character();
     if(value!=std::char_traits<char>::eof()) JsonSourceAdd(Shape.bytes,1,Shape.overflow);
     return value;
   }
@@ -228,12 +276,14 @@ public:
 };
 inline CatalogJsonDocument ParseCatalogSourceDocument(std::istream &in,CatalogJsonKind kind,
                                                       bool rejectTrailing=true,
-                                                      CatalogJsonSourceShape *completed=nullptr)
+                                                      CatalogJsonSourceShape *completed=nullptr,
+                                                      CatalogJsonReadWindow *window=nullptr)
 {
   CatalogJsonSourceShape shape;shape.kind=kind;
+  if(window)window->Begin(kind);
   detail::CatalogJsonRecord record(shape,completed);
   nlohmann::json root;
-  nlohmann::detail::parser<nlohmann::json,detail::CatalogJsonInput> parser{detail::CatalogJsonInput(in,shape)};
+  nlohmann::detail::parser<nlohmann::json,detail::CatalogJsonInput> parser{detail::CatalogJsonInput(in,shape,window)};
 #if JSON_DIAGNOSTIC_POSITIONS
   // Preserve library lexer position metadata; this source model is unsupported
   // in that configuration, rather than silently losing positions.
@@ -255,12 +305,13 @@ inline nlohmann::json ParseCatalogSourceJson(std::istream &in,CatalogJsonKind ki
 // non-throwing close policy; preserve the original parser exception/result.
 inline CatalogJsonDocument ParseAndCloseCatalogFileJson(std::ifstream &file,CatalogJsonKind kind,
                                                         bool rejectTrailing=true,
-                                                        CatalogJsonSourceShape *completed=nullptr)
+                                                        CatalogJsonSourceShape *completed=nullptr,
+                                                        CatalogJsonReadWindow *window=nullptr)
 {
   struct CloseFile {
     std::ifstream &File;
     ~CloseFile() noexcept {try {File.close();} catch(...) {}}
   } close{file};
-  return ParseCatalogSourceDocument(file,kind,rejectTrailing,completed);
+  return ParseCatalogSourceDocument(file,kind,rejectTrailing,completed,window);
 }
 } // namespace cutum

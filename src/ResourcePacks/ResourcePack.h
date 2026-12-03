@@ -47,6 +47,7 @@ struct ResourcePackManifest
 struct ResourceBlockSourceReceipt;
 struct ResourceBlockSourceObserver;
 struct ResourceBlockLoadedRowsSource;
+struct ResourceBlockLoadOperationConsumer;
 
 struct ResourcePackBlock
 {
@@ -73,7 +74,8 @@ public:
   LoadBlocks(const ResourcePackManifest &manifest,
       ResourceBlockSourceReceipt *source=nullptr,
       const ResourceBlockSourceObserver *observer=nullptr,
-      ResourceBlockLoadedRowsSource *loadedSource=nullptr);
+      ResourceBlockLoadedRowsSource *loadedSource=nullptr,
+      const ResourceBlockLoadOperationConsumer *operationConsumer=nullptr);
 
   static std::filesystem::path
   TexturePath(const ResourcePackManifest &manifest, const std::string &stem);

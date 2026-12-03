@@ -3,6 +3,7 @@
 #include "ResourcePacks/ResourceBlockSource.h"
 #include "WorldGen/Core/CatalogCandidateSourceEnvelope.h"
 #include "WorldGen/Core/ResourceBlockAppendSourceEnvelope.h"
+#include "WorldGen/Core/ResourceBlockLoadOperationSource.h"
 #include "ResourcePacks/TextureOverrides.h"
 #include "Render/Textures/TextureBase.h"
 #include <fstream>
@@ -63,6 +64,17 @@ public:
     Rows=blocks.size();Capacity=blocks.capacity();Data=blocks.data();
     detail::CandidateAdd(receipt.appended_rows,1,receipt.append_overflow);
     receipt.append_overflow=receipt.append_overflow||Overflow;
+  }
+};
+struct ResourceBlockJsonOperationContext
+{
+  ResourceBlockLoadOperationSource &operation;
+  LocalResourceBlockAppendSource &append;
+  const ResourceBlockSourceReceipt &receipt;
+  static void BeforeWindow(void *ctx,const CatalogJsonSourceShape &shape) noexcept
+  {
+    auto &source=*static_cast<ResourceBlockJsonOperationContext *>(ctx);
+    source.operation.Before(ResourceBlockLoadStep::JsonWindow,source.append.Loaded(source.receipt),&shape);
   }
 };
 } // namespace
@@ -202,7 +214,7 @@ void ResourceBlockSourceReceipt::ObserveAppend(const ResourceBlockAppendAdmissio
 std::vector<ResourcePackBlock>
 UResourcePack::LoadBlocks(const ResourcePackManifest &manifest,
     ResourceBlockSourceReceipt *source,const ResourceBlockSourceObserver *observer,
-    ResourceBlockLoadedRowsSource *loadedSource)
+    ResourceBlockLoadedRowsSource *loadedSource,const ResourceBlockLoadOperationConsumer *operationConsumer)
 {
   if (loadedSource)
     *loadedSource={};
@@ -210,14 +222,19 @@ UResourcePack::LoadBlocks(const ResourcePackManifest &manifest,
   auto &receipt=source?*source:local;
   std::vector<ResourcePackBlock> blocks;
   LocalResourceBlockAppendSource append_source(blocks);
+  ResourceBlockLoadOperationSource loadOperation(manifest,operationConsumer);
+  loadOperation.Before(ResourceBlockLoadStep::Scan,append_source.Loaded(receipt));
   const fs::path blocksDir = manifest.Root / "blocks";
   if (!fs::exists(blocksDir))
   {
     if (loadedSource)
       *loadedSource=append_source.Loaded(receipt);
+    loadOperation.Complete(append_source.Loaded(receipt),receipt);
     return blocks;
   }
-  for (const auto &entry : fs::directory_iterator(blocksDir))
+  fs::directory_iterator entries(blocksDir);
+  loadOperation.After(true);
+  for (const auto &entry : entries)
   {
     if (entry.path().extension() != ".json")
     {
@@ -232,14 +249,20 @@ UResourcePack::LoadBlocks(const ResourcePackManifest &manifest,
     CatalogJsonSourceShape completed;
     try
     {
-      const auto d = ParseAndCloseCatalogFileJson(file,CatalogJsonKind::ResourceBlocks,true,&completed);
+      ResourceBlockJsonOperationContext context{loadOperation,append_source,receipt};
+      CatalogJsonReadWindow window;window.context=&context;window.before_window=ResourceBlockJsonOperationContext::BeforeWindow;
+      const auto d=ParseAndCloseCatalogFileJson(file,CatalogJsonKind::ResourceBlocks,true,&completed,
+          operationConsumer?&window:nullptr);
+      loadOperation.After(true);
       // Same exact closed logical stream, BEFORE any BlockDefinition scratch,
       // strings/maps/defaults or aggregate Append/vector reallocation.
       receipt.Admit(completed);
       const auto retained_row_source=BoundResourceBlockRetainedRowSource(completed);
+      loadOperation.Before(ResourceBlockLoadStep::Conversion,append_source.Loaded(receipt),&completed,&retained_row_source);
       if(observer && observer->before_candidate)
         observer->before_candidate(observer->context,receipt,completed,!file.is_open());
       ParsedBlockJson parsed = ParseBlockFromJson(d, true);
+      loadOperation.After(true);
       if (!parsed.Valid)
       {
         std::cerr << "UResourcePack: skip invalid block " << entry.path()
@@ -248,9 +271,11 @@ UResourcePack::LoadBlocks(const ResourcePackManifest &manifest,
       }
       const auto phase=append_source.Before(blocks,retained_row_source,receipt);
       receipt.ObserveAppend(phase); // Prospective source BEFORE adoption/growth.
+      loadOperation.Before(ResourceBlockLoadStep::Append,append_source.Loaded(receipt),&completed,nullptr,&phase);
       if(observer&&observer->before_append)observer->before_append(observer->context,receipt,phase);
-      try {AppendResourcePackBlock(blocks,std::move(parsed));}
+      try {AppendResourcePackBlock(blocks,std::move(parsed));loadOperation.After(true);}
       catch(...) {
+        loadOperation.After(false);
         if(observer&&observer->after_append)observer->after_append(observer->context,receipt,phase,blocks,false);
         throw;
       }
@@ -259,6 +284,7 @@ UResourcePack::LoadBlocks(const ResourcePackManifest &manifest,
     }
     catch (const json::exception &e)
     {
+      loadOperation.After(false);
       if(!completed.success)receipt.supported=false;
       std::cerr << "UResourcePack: parse error " << entry.path() << ": "
                 << e.what() << std::endl;
@@ -266,6 +292,7 @@ UResourcePack::LoadBlocks(const ResourcePackManifest &manifest,
   }
   if (loadedSource)
     *loadedSource=append_source.Loaded(receipt);
+  loadOperation.Complete(append_source.Loaded(receipt),receipt);
   return blocks;
 }
 

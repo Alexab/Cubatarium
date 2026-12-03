@@ -79,6 +79,7 @@ struct MutableMergeRetainedComponents
 struct MutableMergeRebuildSource;
 struct MergeRebuildOperationReceipt;
 struct MergeManifestObserver;
+struct MergeOperationPhaseObserver;
 struct MergePendingSourceObserver;
 struct MergeOverrideApplyObserver;
 
@@ -98,7 +99,8 @@ public:
                int placeholderTileSize,
                const MergePendingSourceObserver *pendingObserver=nullptr,
                MergeRebuildOperationReceipt *operationSource=nullptr,
-               const MergeManifestObserver *operationObserver=nullptr);
+               const MergeManifestObserver *operationObserver=nullptr,
+               const MergeOperationPhaseObserver *phaseObserver=nullptr);
 
   BlockId ResolveName(const std::string &name);
   BlockId ResolveBlockName(const std::string &name);

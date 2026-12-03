@@ -112,11 +112,13 @@ void UBlockMergeRegistry::Rebuild(
     const std::vector<ResourcePackManifest> &packs,
     std::shared_ptr<UPlaceholderTextureCache> placeholder,
     int placeholderTileSize,const MergePendingSourceObserver *pendingObserver,
-    MergeRebuildOperationReceipt *operationSource,const MergeManifestObserver *operationObserver)
+    MergeRebuildOperationReceipt *operationSource,const MergeManifestObserver *operationObserver,
+    const MergeOperationPhaseObserver *phaseObserver)
 {
   std::unique_lock lock(CatalogMutex);
   if(operationSource)*operationSource={};
   MutableMergeRebuildSource source(*this);
+  source.SetPhaseObserver(phaseObserver);
   source.BeginManifestOperation(packs,operationSource); // Actual entry/input feed before owned assignment.
   source.BeforePacks(packs); // declared before copy/retained-capacity growth
   BlockFileSource={}; // Fresh phase; no previous tag/history multiplication.
@@ -159,6 +161,7 @@ void UBlockMergeRegistry::Rebuild(
             [](const ResourcePackManifest &a, const ResourcePackManifest &b)
             { return a.EffectivePriority < b.EffectivePriority; });
 
+  source.BeginLoadPending(sorted.size()); // Actual loader/pending operation declaration.
   UBlockingWorkPump::Pump("Merging block catalog", 0.0f);
   MergeBlockCatalog(sorted,&source,pendingObserver);
   BlockFileSource.complete=true; // Only this leaf phase, not whole Rebuild.
@@ -223,11 +226,15 @@ void UBlockMergeRegistry::MergeBlockCatalog(
   for (const auto &pack : sorted)
   {
     ResourceBlockLoadedRowsSource loadedSource;
-    auto blocks=UResourcePack::LoadBlocks(pack,&BlockFileSource,nullptr,&loadedSource);
+    MutableMergeRebuildSource::LoadBridge bridge;
+    if(source)bridge=source->BeginLoader(pendingSource.Live(pending));
+    const auto consumer=bridge.Consumer();
+    auto blocks=UResourcePack::LoadBlocks(pack,&BlockFileSource,nullptr,&loadedSource,source?&consumer:nullptr);
     pendingSource.BeginPack(blocks,loadedSource);
     for (auto &block : blocks)
     {
       const auto append=pendingSource.Before(pending,block,pack);
+      const auto whole=source?source->BeforeParentOperation(append):MergeOperationPhaseAdmission{};
       if (pendingObserver && pendingObserver->before)
         pendingObserver->before(pendingObserver->context,append);
       try
@@ -245,11 +252,13 @@ void UBlockMergeRegistry::MergeBlockCatalog(
       }
       catch (...)
       {
+        if(source)source->CompleteParentOperation(whole,false);
         if (pendingObserver && pendingObserver->after)
           pendingObserver->after(pendingObserver->context,append,false,pending.size(),pending.capacity(),pending.data());
         throw;
       }
       pendingSource.Commit(pending,append);
+      if(source)source->CompleteParentOperation(whole,true);
       if (pendingObserver && pendingObserver->after)
         pendingObserver->after(pendingObserver->context,append,true,pending.size(),pending.capacity(),pending.data());
     }
@@ -258,7 +267,9 @@ void UBlockMergeRegistry::MergeBlockCatalog(
 
   if (source)
   {
-    source->CheckBlocks(pendingSource.Complete(pending.size()));
+    const auto complete=pendingSource.Complete(pending.size());
+    source->CheckBlocks(complete);
+    source->EndLoadPending(complete);
     source->BeginPendingMap(pendingSource.Live(pending));
   }
   const auto *mapObserver=pendingObserver?pendingObserver->map:nullptr;

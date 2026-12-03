@@ -4,6 +4,7 @@
 #include "WorldGen/Core/MergePendingBlockSource.h"
 #include "WorldGen/Core/MergeOverrideApplySource.h"
 #include "WorldGen/Core/MergeRebuildOperationSource.h"
+#include "WorldGen/Core/ResourceBlockLoadOperationSource.h"
 #include "ResourcePacks/BlockNameUtil.h"
 #include <algorithm>
 #include <cmath>
@@ -39,6 +40,9 @@ struct MutableMergeRebuildSource
   MergeRebuildOperationReceipt operation;
   MergeRebuildOperationReceipt *operation_output{};
   bool manifest_declared{},manifest_active_committed{};
+  const MergeOperationPhaseObserver *phase_observer{};
+  size_t load_expected{},load_started{},load_completed{},parent_commits{};
+  bool load_declared{};
 
   static constexpr bool Supported() noexcept
   {
@@ -256,6 +260,95 @@ struct MutableMergeRebuildSource
     }
     else if (manifest_active_committed)
       operation.coverage|=MergeRebuildOperationReceipt::Manifests;
+    PublishOperation();
+  }
+  size_t CurrentOwnedSource() noexcept
+  {
+    RefreshKeep();size_t n=Add(packs,keep);
+    for(const auto part:{block_shape,block_keys,block_rows,names_shape,names_text,ids_shape,ids_text,descs_array,descs_children})n=Add(n,part);
+    return n;
+  }
+  void SetPhaseObserver(const MergeOperationPhaseObserver *observer) noexcept {phase_observer=observer;}
+  void BeginLoadPending(size_t packCount) noexcept
+  {
+    load_expected=packCount;load_declared=true;
+    operation.prefix_supported=known&&math.supported&&!math.overflow&&operation.QualifiedManifest();
+    operation.prefix_peak=operation.manifest_peak;PublishOperation();
+  }
+  MergeOperationPhaseAdmission BeforeLoadLocal(const MergePendingLiveSource &prior,
+      const ResourceBlockLoadOperationAdmission &a) noexcept
+  {
+    MergeOperationPhaseAdmission out;
+    out.stage=static_cast<MergeOperationPhase>(static_cast<int>(a.step));
+    out.path_units=a.path_units;out.filesystem_source=a.filesystem_source;out.stream_source=a.stream_source;
+    out.loaded_array=a.loaded_array;out.loaded_children=a.loaded_children;out.json_source=a.json_source;
+    out.incoming_source=a.incoming_source;out.append_additional=a.append_additional;out.read_bytes=a.read_bytes;
+    out.prior_array=prior.array;out.prior_children=prior.children;out.prior_names=prior.names;
+    out.local_compound=a.compound;out.overflow=a.overflow||prior.overflow||math.overflow;
+    if(load_declared&&known&&operation.prefix_supported&&a.supported&&prior.supported&&!out.overflow)
+    {
+      out.current_m=CurrentOwnedSource();out.input_extra=operation.input_extra;out.sorted=operation.sorted_additional;
+      size_t n=Add(out.current_m,Add(out.input_extra,out.sorted));
+      for(const auto part:{out.prior_array,out.prior_children,out.prior_names,out.local_compound})n=Add(n,part);
+      out.supported=math.supported&&!math.overflow;out.overflow=math.overflow;
+      if(out.supported)out.compound=n;
+    }
+    if(load_declared){operation.prefix_supported=operation.prefix_supported&&out.supported;operation.overflow=operation.overflow||out.overflow;}
+    ObserveLoadPrefix(out);return out;
+  }
+  void ObserveLoadPrefix(const MergeOperationPhaseAdmission &out) noexcept
+  {
+    if(out.supported)
+    {
+      operation.load_pending_peak=std::max(operation.load_pending_peak,out.compound);
+      operation.prefix_peak=std::max(operation.prefix_peak,out.compound);
+    }
+    PublishOperation();if(phase_observer&&phase_observer->before)phase_observer->before(phase_observer->context,out);
+  }
+  void AfterLoadPhase(const MergeOperationPhaseAdmission &out,bool success) noexcept
+  {if(phase_observer&&phase_observer->after)phase_observer->after(phase_observer->context,out,success);}
+  struct LoadBridge
+  {
+    MutableMergeRebuildSource *source{};MergePendingLiveSource prior;MergeOperationPhaseAdmission last;
+    static void Before(void *ctx,const ResourceBlockLoadOperationAdmission &a) noexcept
+    {auto &b=*static_cast<LoadBridge *>(ctx);b.last=b.source->BeforeLoadLocal(b.prior,a);}
+    static void After(void *ctx,const ResourceBlockLoadOperationAdmission &,bool success) noexcept
+    {auto &b=*static_cast<LoadBridge *>(ctx);b.source->AfterLoadPhase(b.last,success);}
+    static void Complete(void *ctx,bool supported,bool overflow) noexcept
+    {
+      auto &b=*static_cast<LoadBridge *>(ctx);auto &s=*b.source;++s.load_completed;
+      s.operation.prefix_supported=s.operation.prefix_supported&&supported;
+      s.operation.overflow=s.operation.overflow||overflow;s.PublishOperation();
+    }
+    ResourceBlockLoadOperationConsumer Consumer() noexcept
+    {return {this,Before,After,Complete};}
+  };
+  LoadBridge BeginLoader(const MergePendingLiveSource &prior) noexcept
+  {++load_started;return {this,prior,{}};}
+  MergeOperationPhaseAdmission BeforeParentOperation(const MergePendingAppendAdmission &a) noexcept
+  {
+    MergeOperationPhaseAdmission out;out.stage=MergeOperationPhase::ParentAppend;
+    out.prior_array=a.old_array;out.prior_children=a.prior_pack_children;out.prior_names=a.parent_names;
+    out.loaded_array=a.loaded_array;out.loaded_children=a.loaded_children;out.append_additional=a.additional;
+    out.local_compound=a.compound;out.overflow=a.overflow||math.overflow;
+    if(load_declared&&known&&operation.prefix_supported&&a.supported&&!out.overflow)
+    {
+      out.current_m=CurrentOwnedSource();out.input_extra=operation.input_extra;out.sorted=operation.sorted_additional;
+      const auto n=Add(Add(out.current_m,Add(out.input_extra,out.sorted)),a.compound);
+      out.supported=math.supported&&!math.overflow;out.overflow=math.overflow;if(out.supported)out.compound=n;
+    }
+    if(load_declared){operation.prefix_supported=operation.prefix_supported&&out.supported;operation.overflow=operation.overflow||out.overflow;}
+    ObserveLoadPrefix(out);return out;
+  }
+  void CompleteParentOperation(const MergeOperationPhaseAdmission &out,bool success) noexcept
+  {if(success)++parent_commits;AfterLoadPhase(out,success);}
+  void EndLoadPending(const MergePendingPhaseSource &pending) noexcept
+  {
+    const bool complete=load_declared&&operation.prefix_supported&&!operation.overflow&&math.supported&&!math.overflow&&
+      load_started==load_expected&&load_completed==load_expected&&pending.complete&&pending.supported&&!pending.overflow&&
+      pending.committed_rows==parent_commits&&pending.committed_rows==owner.BlockFileSource.appended_rows;
+    operation.prefix_supported=complete;
+    if(complete)operation.coverage|=MergeRebuildOperationReceipt::LoadPending;
     PublishOperation();
   }
   void BeforePacks(const std::vector<ResourcePackManifest> &input) noexcept
@@ -571,7 +664,7 @@ struct MutableMergeRebuildSource
   void Commit() noexcept
   {
     if(!known||!math.supported||math.overflow||generation==UINT64_MAX||rows!=owner.BlocksByName.size()||bindings!=owner.CubeDescs.size())return;
-    if(purpose==Purpose::Rebuild&&(!operation.QualifiedManifest()||!block_phase||!pending_map_phase||!definition_phase||!override_phase||!override_apply_phase||!atlas_phase||!binding_phase||
+    if(purpose==Purpose::Rebuild&&(!operation.QualifiedPrefix()||!block_phase||!pending_map_phase||!definition_phase||!override_phase||!override_apply_phase||!atlas_phase||!binding_phase||
        !owner.BlockFileSource.complete||!owner.OverrideFileSource.complete))return;
     RefreshKeep();size_t n=Add(packs,keep);
     for(const auto part:{block_shape,block_keys,block_rows,names_shape,names_text,ids_shape,ids_text,descs_array,descs_children})n=Add(n,part);

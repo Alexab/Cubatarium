@@ -75,12 +75,12 @@ struct Probe
 inline Json Receipt(const MergeRebuildOperationReceipt &r)
 {return {{"entry_registry",r.entry_registry},{"input_manifests",r.input_manifests},{"input_extra",r.input_extra},
   {"old_active",r.old_active},{"active_retained",r.active_retained},{"active_additional",r.active_additional},
-  {"sorted_additional",r.sorted_additional},{"manifest_peak",r.manifest_peak},{"coverage",r.coverage},
+  {"sorted_additional",r.sorted_additional},{"manifest_peak",r.manifest_peak},{"coverage",r.coverage},{"load_pending_peak",r.load_pending_peak},{"prefix_peak",r.prefix_peak},{"prefix_supported",r.prefix_supported},{"prefix_qualified",r.QualifiedPrefix()},
   {"manifest_supported",r.manifest_supported},{"overflow",r.overflow},{"whole_supported",r.whole_supported},
   {"complete",r.complete},{"whole_upper",r.whole_upper},{"whole_qualified",r.Qualified()},{"manifest_qualified",r.QualifiedManifest()}};}
 inline bool Valid(const Probe &p,const MergeRebuildOperationReceipt &r,bool alias)
 {
-  if(p.count!=2||p.overflow||r.coverage!=MergeRebuildOperationReceipt::Manifests||!r.QualifiedManifest()||
+  if(p.count!=2||p.overflow||r.coverage!=MergeRebuildOperationReceipt::ImplementedPrefix||!r.QualifiedManifest()||
       r.Qualified()||r.complete||r.whole_supported||r.whole_upper||r.overflow||r.input_alias!=alias)return false;
   const auto &a=p.events[0],&s=p.events[1];
   return a.finished&&s.finished&&a.success&&s.success&&a.source.supported&&s.source.supported&&
@@ -109,7 +109,7 @@ inline int Run(const char *reportPath)
 {
   if(!reportPath||!*reportPath)return 1;
   const fs::path output(reportPath);if(fs::exists(output))return 1;
-  Json report={{"schema","merge-rebuild-manifest-operation-source.v1"},{"checks",Json::array()}};size_t failures=0;
+  Json report={{"schema","merge-rebuild-manifest-operation-source.v2"},{"checks",Json::array()}};size_t failures=0;
   const auto check=[&](bool okay,const char *label){report["checks"].push_back({{"check",label},{"passed",okay}});
     if(!okay){++failures;if(!report.contains("first_failure"))report["first_failure"]=label;}};
   try{
