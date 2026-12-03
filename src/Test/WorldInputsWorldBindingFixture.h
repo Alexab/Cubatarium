@@ -37,6 +37,7 @@ inline int Run(const char *reportPath)
     WorldGenSets sets;WorldGenObjectEntry entry;entry.ObjectName=std::string(257,'s');entry.Biomes={"plains"};entry.Spacing=17;sets.VegetationSections["world"].Entries={entry};sets.Terrain["surface"].Block="stone";
     world.SetWorldGenSets(sets);const auto &context=WorldOwnedStorageProbe::Context(world);const auto installed=world.GetWorldGenInputState().GetInputSourceSnapshot();
     require(installed.payload.supported&&readonly.GetWorldGenSets().VegetationSections.at("world").Entries[0].ObjectName==entry.ObjectName&&context.ObjectFeatures==&readonly.GetResolvedObjectFeatures()&&WorldOwnedStorageProbe::Source(world).borrowed_context_matches,"actual_set_rebuild_and_primary_borrow_same_resolved_value");
+    world.SetWorldName("WorldInputs source fixture"); // Init-only create has not reached PostCreate's name publication.
     const auto file=root/"world_data.json";WorldInputsWorldBindingProbe::Save(world,file.string());Json written;{std::ifstream input(file);input>>written;}
     require(written.at("worldgen_sets").at("objects").at("vegetation").contains("world"),"actual_save_world_data_writes_private_settings");
     written["worldgen_sets"]["terrain"]["surface"]["block"]=std::string(257,'l');{std::ofstream stream(file);stream<<written.dump();}
