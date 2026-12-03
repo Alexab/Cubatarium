@@ -31,7 +31,7 @@ inline CatalogCandidateEnvelope BoundPrefabDirectorySource(const PrefabDirectory
   const auto mul=[&](size_t a,size_t b){if(b && a>SIZE_MAX/b){out.overflow=true;return SIZE_MAX;}return a*b;};
   size_t row=0;
 #if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
-  row=sizeof(std::_List_node<std::pair<const std::string,std::shared_ptr<WorldObjectDefinition>>,void*>)+16*2*sizeof(void*)+64+256;
+  row=sizeof(std::_List_node<std::pair<const std::string,PrefabStoredDefinition>,void*>)+16*2*sizeof(void*)+64+256;
 #else
   out.supported=false;
 #endif
@@ -72,7 +72,7 @@ inline CatalogCandidateEnvelope BoundPrefabRebindSource(const PrefabRebindInput 
   CatalogCandidateEnvelope out;out.supported=d.supported;out.overflow=d.overflow;
   const auto add=[&](size_t a,size_t b){detail::CandidateAdd(a,b,out.overflow);return a;};
   const auto mul=[&](size_t a,size_t b){if(b && a>SIZE_MAX/b){out.overflow=true;return SIZE_MAX;}return a*b;};
-  using Pending=std::pair<std::shared_ptr<WorldObjectDefinition>*,std::shared_ptr<WorldObjectDefinition>>;
+  using Pending=PrefabRebindPending;
   size_t node=0;
 #if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
   node=sizeof(std::_List_node<std::string,void*>);

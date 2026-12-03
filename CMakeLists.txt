@@ -3181,6 +3181,8 @@ cubatarium_add_test(NAME worldgen_scatter_test
 
 cubatarium_add_test(NAME worldgen_scatter_block_resolve_test
     SOURCES
+        src/App/Platform/Log.cpp
+        src/World/Objects/ObjectLibrary.cpp
         src/Core/Jobs/PipelineAdmission.cpp
         src/Blocks/BlockRegistry.cpp
         src/Blocks/BlockDefinition.cpp
@@ -3205,7 +3207,7 @@ cubatarium_add_test(NAME worldgen_scatter_block_resolve_test
         src/WorldGen/Core/WorldGenContentPinTls.cpp
         src/WorldGen/Features/ObjectFeatureConfig.cpp
         src/Test/WorldGenScatterBlockResolveTest.cpp
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json OpenGL::GL GLEW::GLEW)
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json OpenGL::GL GLEW::GLEW glog::glog)
 add_test(NAME catalog_owner_composition_test
     COMMAND $<TARGET_FILE:worldgen_scatter_block_resolve_test> --catalog-owner-composition
         ${CMAKE_CURRENT_BINARY_DIR}/catalog-owner-composition.json)

@@ -31,6 +31,8 @@ inline CatalogInputVersionSource ReadFeaturesRefsInputFamily(const CatalogInputS
     const CatalogInputSourcePublication<WorldGenRefsCatalog> &refs);
 inline CatalogInputVersionSource ReadManagedFilesInputFamily(const std::shared_ptr<const ManagedCatalogDocument> &root,CatalogJsonKind expected);
 inline CatalogInputVersionSource ReadPackRegistryInputFamily(const CatalogInputSourcePublication<WorldGenPack> &pack);
+inline CatalogInputVersionSource ReadPrefabLibraryInputFamily(const std::shared_ptr<const UObjectLibrary> &root);
+inline CatalogInputVersionSource ReadPrefabDefinitionInputFamily(const CatalogInputSourcePublication<WorldObjectDefinition> &definition);
 
 // One typed input version,not a declaration of the whole live-owner domain.
 // No strong payload lease or allocation history is retained. The weak key is
@@ -42,6 +44,8 @@ class CatalogInputVersionSource
   friend CatalogInputVersionSource ReadFeaturesRefsInputFamily(const CatalogInputSourcePublication<ObjectFeatureConfig> &,const CatalogInputSourcePublication<WorldGenRefsCatalog> &);
   friend CatalogInputVersionSource ReadManagedFilesInputFamily(const std::shared_ptr<const ManagedCatalogDocument> &,CatalogJsonKind);
   friend CatalogInputVersionSource ReadPackRegistryInputFamily(const CatalogInputSourcePublication<WorldGenPack> &);
+  friend CatalogInputVersionSource ReadPrefabLibraryInputFamily(const std::shared_ptr<const UObjectLibrary> &);
+  friend CatalogInputVersionSource ReadPrefabDefinitionInputFamily(const CatalogInputSourcePublication<WorldObjectDefinition> &);
   std::weak_ptr<const void> Control;
   std::weak_ptr<const void> PeerControl;
   std::weak_ptr<const void> ChildControl;
@@ -108,6 +112,20 @@ class CatalogInputVersionSource
     Control=pack.root;Target=pack.root.get();PeerControl=pack.root->BiomeRegistry;PeerTarget=pack.root->BiomeRegistry.get();ChildControl=pack.root->BiomeMapImage;
     ImmutableBody=body.requested;Family=CatalogInputFamily::PackRegistry;Reader=ReadPack;Captured=Reader(Target,*this);
   }
+  static CatalogInputSourceObservation ReadLibrary(const void *p,const CatalogInputVersionSource &)
+  {
+    const auto s=static_cast<const UObjectLibrary*>(p)->GetInputFamilySourceSnapshot();
+    return {{s.revision,0,0},{s.payload.requested,0,s.payload.supported&&!s.payload.overflow,s.payload.overflow}};
+  }
+  void CaptureLibrary(const std::shared_ptr<const UObjectLibrary> &root)
+  {if(!root)return;Control=root;Target=root.get();Family=CatalogInputFamily::PrefabLibrary;Reader=ReadLibrary;Captured=Reader(Target,*this);}
+  static CatalogInputSourceObservation ReadDefinition(const void *,const CatalogInputVersionSource &self)
+  {return {{1,0,0},{self.ImmutableBody,0,StlSourceStorage::SupportedProfile(),false}};}
+  void CaptureDefinition(const CatalogInputSourcePublication<WorldObjectDefinition> &definition)
+  {
+    const auto body=definition.source.ReadFor(definition.root,ImmutableCatalogInputSource::Kind::Prefab);if(!body.supported||body.overflow)return;
+    Control=definition.root;Target=definition.root.get();ImmutableBody=body.requested;Family=CatalogInputFamily::PrefabLibrary;Reader=ReadDefinition;Captured=Reader(Target,*this);
+  }
 public:
   CatalogInputFamily InputFamily() const noexcept {return Family;}
   const void *ObjectIdentity() const noexcept {return Target;}
@@ -154,6 +172,10 @@ inline CatalogInputVersionSource ReadPackRegistryInputFamily(const CatalogInputS
 {
   CatalogInputVersionSource out;out.CapturePack(pack);return out;
 }
+inline CatalogInputVersionSource ReadPrefabLibraryInputFamily(const std::shared_ptr<const UObjectLibrary> &root)
+{CatalogInputVersionSource out;out.CaptureLibrary(root);return out;}
+inline CatalogInputVersionSource ReadPrefabDefinitionInputFamily(const CatalogInputSourcePublication<WorldObjectDefinition> &definition)
+{CatalogInputVersionSource out;out.CaptureDefinition(definition);return out;}
 
 // Bounded stack metadata for one selected input version per named family.
 // The producer factories establish tags;caller-supplied scalar maxima do not.

@@ -483,6 +483,7 @@ static void TestResourceCatalogCensus()
 #include "Test/ManagedCatalogOwnerSourceFixture.h"
 #include "Test/ManagedFilesFamilyQualificationFixture.h"
 #include "Test/PackRegistryInputSourceFixture.h"
+#include "Test/PrefabLibraryInputSourceFixture.h"
 #include "Test/FingerprintSourceFixture.h"
 #include "Test/MergePublicationFixture.h"
 #include "Test/HeadlessDefinitionLoadSourceFixture.h"
@@ -498,6 +499,8 @@ static void TestResourceCatalogCensus()
 
 int main(int argc,char **argv)
 {
+  if(argc==3&&std::string(argv[1])=="--prefab-library-input-source")
+    return cutum::prefab_library_input_source_fixture::Run(argv[2]);
   if(argc==3&&std::string(argv[1])=="--pack-registry-input-source")
     return cutum::pack_registry_input_source_fixture::Run(argv[2]);
   if(argc==3&&std::string(argv[1])=="--managed-files-family")

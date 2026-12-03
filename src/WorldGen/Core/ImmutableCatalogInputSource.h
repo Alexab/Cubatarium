@@ -6,6 +6,7 @@ namespace cutum
 class UObjectFeatureConfigStorage;
 class UWorldGenRefs;
 class UWorldGenPack;
+class UObjectLibrary;
 // Opaque birth record for a fresh immutable compiler result. No registry of
 // historical objects,owning payload lease or output graph inspection.
 class ImmutableCatalogInputSource
@@ -13,8 +14,9 @@ class ImmutableCatalogInputSource
   friend class UObjectFeatureConfigStorage;
   friend class UWorldGenRefs;
   friend class UWorldGenPack;
+  friend class UObjectLibrary;
 public:
-  enum class Kind {Unknown,Features,Refs,Pack};
+  enum class Kind {Unknown,Features,Refs,Pack,Prefab};
 private:
   std::weak_ptr<const void> Control;
   const void *Target{};

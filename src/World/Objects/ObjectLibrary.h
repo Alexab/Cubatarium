@@ -3,6 +3,8 @@
 
 #include "ResourcePacks/ResourcePack.h"
 #include "World/Math/BlockTypes.h"
+#include "WorldGen/Core/ImmutableCatalogInputSource.h"
+#include "WorldGen/Core/PrefabRetainedSource.h"
 #include <filesystem>
 #include <glm/glm.hpp>
 #include <memory>
@@ -55,6 +57,20 @@ struct WorldObjectDefinition
 };
 
 class UBlockRegistry;
+struct PrefabStoredDefinition
+{
+  std::shared_ptr<WorldObjectDefinition> definition;
+  ImmutableCatalogInputSource source;
+};
+struct PrefabRebindPending
+{
+  PrefabStoredDefinition *slot{};
+  PrefabStoredDefinition next;
+};
+struct PrefabLibraryInputSourceSnapshot
+{
+  uint64_t revision{};NameStorageEnvelope payload;size_t definitions{};
+};
 
 // Builds one candidate; registry/input are borrowed. Unknown-type diagnostics
 // keep the same caller-owned deduplication set used by LoadFile.
@@ -62,7 +78,8 @@ WorldObjectDefinition CompilePrefabCatalog(const nlohmann::json &data,
     UBlockRegistry &registry, const std::string &path,
     const std::string &registerName, ObjectOrigin origin,
     const std::string &sourcePackId,
-    std::unordered_set<std::string> &loggedUnknownTypes);
+    std::unordered_set<std::string> &loggedUnknownTypes,
+    NameStorageEnvelope *completedSource=nullptr,PrefabDiagnosticRetainedSource *diagnosticSource=nullptr);
 
 class UObjectLibrary
 {
@@ -76,6 +93,8 @@ public:
   /// Thread-safe; returned immutable definition survives reload and rebind.
   std::shared_ptr<const WorldObjectDefinition>
   GetShared(const std::string &Name) const;
+  CatalogInputSourcePublication<WorldObjectDefinition> GetInputSourceSnapshot(const std::string &Name) const;
+  PrefabLibraryInputSourceSnapshot GetInputFamilySourceSnapshot() const;
   /// Convenience for main-thread short reads. Holds a TLS shared_ptr keep-alive.
   const WorldObjectDefinition *Get(const std::string &Name) const;
   static std::shared_ptr<const WorldObjectDefinition> GetThreadReadSnapshot() {return ThreadReadKeep();}
@@ -89,11 +108,14 @@ public:
   template<class Inspector> void InspectStorage(Inspector &out) const {
     std::shared_lock lock(ObjectsMutex);
     out.Map(Objects);out.Map(LoggedUnknownTypes);
-    for(const auto &entry:Objects) {out.Text(entry.first);out.Prefab(entry.second);}
+    for(const auto &entry:Objects) {out.Text(entry.first);out.Prefab(entry.second.definition);}
     for(const auto &name:LoggedUnknownTypes) out.Text(name);
   }
 
 private:
+  static void CaptureDefinitionSource(ImmutableCatalogInputSource &out,const std::shared_ptr<WorldObjectDefinition> &root,const NameStorageEnvelope &body) noexcept;
+  static std::shared_ptr<WorldObjectDefinition> CloneForRebind(const WorldObjectDefinition &root,NameStorageEnvelope &body);
+  void InstallDefinition(const std::shared_ptr<WorldObjectDefinition> &root,const ImmutableCatalogInputSource &source);
   static std::shared_ptr<const WorldObjectDefinition> &ThreadReadKeep() {
     thread_local std::shared_ptr<const WorldObjectDefinition> keep;return keep;
   }
@@ -107,12 +129,15 @@ private:
                               const std::string &namePrefix, ObjectOrigin origin,
                               UBlockRegistry &registry);
 
-  std::unordered_map<std::string, std::shared_ptr<WorldObjectDefinition>>
+  std::unordered_map<std::string, PrefabStoredDefinition>
       Objects;
   std::unordered_set<std::string> LoggedUnknownTypes;
   // Serialize complete writer operations while readers can keep old versions.
   mutable std::mutex MutationMutex;
   mutable std::shared_mutex ObjectsMutex;
+  PrefabIndexRetainedSource EntrySource;
+  PrefabDiagnosticRetainedSource DiagnosticSource;
+  uint64_t InputRevision{1};
 };
 
 } // namespace cutum
