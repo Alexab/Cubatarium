@@ -467,20 +467,44 @@
           "family_mask_unchanged": 47,
           "next": "WI3",
           "scope": "23 original cases covered across WI1/WI2 phases;typed5 remaining and full28-case final invocation pending. All3 setup FAIL preserved."
+        },
+        {
+          "increment": "WorldInputs WI3-WI4 full original28-case typed source acceptance",
+          "status": "PASS_SCOPED_WORLD_INPUTS_FULL28_WITH_CANONICAL_AND_COMPATIBILITY",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A02_WORLD_INPUTS_SOURCE_2026_12_03.json",
+            "size_bytes": 45827,
+            "sha256": "066f6b76d7e30a14b80291c234e044cf74dfd6da7c185adaf7108f0281abfb2a"
+          },
+          "source_commit": "2cf02bc0ae69cb9ba4c463ba127a43912d6777d7",
+          "family_case_pass": [
+            "PackRegistry",
+            "FeaturesRefs",
+            "BlockMerge",
+            "PrefabLibrary",
+            "WorldInputs",
+            "ManagedFiles"
+          ],
+          "family_cases_remaining": [
+            "CpuTexture",
+            "GpuPublication",
+            "RuntimeText"
+          ],
+          "full_binding_qualified": false
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "family_source_progress": {
-        "completed": 5,
-        "remaining": 4,
-        "family_mask": 47,
+        "completed": 6,
+        "remaining": 3,
+        "family_mask": 63,
         "all_families": 511,
         "certificate": {
-          "path": "docs/streaming/S4_02_A02_PREFAB_LIBRARY_INPUT_SOURCE_2026_12_03.json",
-          "size_bytes": 51434,
-          "sha256": "de00d7386410d9bcfd11cfa27288c3e018041d158ee99f45cbc434a44566fb20"
+          "path": "docs/streaming/S4_02_A02_WORLD_INPUTS_SOURCE_2026_12_03.json",
+          "size_bytes": 45827,
+          "sha256": "066f6b76d7e30a14b80291c234e044cf74dfd6da7c185adaf7108f0281abfb2a"
         },
         "accepted_sources": {
           "BlockMerge": {
@@ -507,6 +531,11 @@
             "path": "docs/streaming/S4_02_A02_PREFAB_LIBRARY_INPUT_SOURCE_2026_12_03.json",
             "size_bytes": 51434,
             "sha256": "de00d7386410d9bcfd11cfa27288c3e018041d158ee99f45cbc434a44566fb20"
+          },
+          "WorldInputs": {
+            "path": "docs/streaming/S4_02_A02_WORLD_INPUTS_SOURCE_2026_12_03.json",
+            "size_bytes": 45827,
+            "sha256": "066f6b76d7e30a14b80291c234e044cf74dfd6da7c185adaf7108f0281abfb2a"
           }
         },
         "full_binding_qualified": false
@@ -678,34 +707,30 @@
         "timing_note": "Coding active duration not instrumented;no estimate invented."
       },
       "world_inputs_execution_contract": {
-        "status": "EXECUTION_IN_PROGRESS_WI2_SCOPED_PASS",
+        "status": "COMPLETE_ALL4_STEPS_ORIGINAL28_CASES",
         "contract": {
           "path": "docs/streaming/S4_02_A02_WORLD_INPUTS_SOURCE_CONTRACT_2026_12_03.json",
           "size_bytes": 22998,
           "sha256": "ace3be86b052906d5bfb3ec384fb4e34b4d5ce8701bb9b1e2c09ab2240773200"
         },
-        "current_step": "WI3",
+        "current_step": "COMPLETE",
         "steps_total": 4,
-        "steps_complete": 2,
+        "steps_complete": 4,
         "cases_total": 28,
-        "cases_run": 23,
-        "family_acceptance_unchanged": true,
-        "scoped_phase_predicates_pass": 23,
+        "cases_run": 28,
+        "family_acceptance_unchanged": false,
+        "scoped_phase_predicates_pass": 28,
         "partial_cases": [],
         "certificate": {
-          "path": "docs/streaming/S4_02_A02_WORLD_INPUTS_WI2_WORLD_BINDING_2026_12_03.json",
-          "size_bytes": 44609,
-          "sha256": "3824ded1205167979ccca4a887f0104ca367de696e27cc08b2de9d5cac5c5129"
+          "path": "docs/streaming/S4_02_A02_WORLD_INPUTS_SOURCE_2026_12_03.json",
+          "size_bytes": 45827,
+          "sha256": "066f6b76d7e30a14b80291c234e044cf74dfd6da7c185adaf7108f0281abfb2a"
         },
-        "phase_cases_covered": 23,
-        "remaining_original_cases": [
-          "W19",
-          "W20",
-          "W23",
-          "W25",
-          "W28"
-        ],
-        "full28case_invocation_executed": false
+        "phase_cases_covered": 28,
+        "remaining_original_cases": [],
+        "full28case_invocation_executed": true,
+        "WorldInputs_family_qualified": true,
+        "A02_still_open": true
       }
     },
     {
