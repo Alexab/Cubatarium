@@ -1,0 +1,896 @@
+{
+  "schema": "s4.02.a01.IIIa.atlas-operation-source.v1",
+  "status": "PASS_SCOPED_ATLAS_CURRENT_RELEASE_WITH_COMPATIBILITY",
+  "date": "2026-12-03",
+  "source_commit": "5801b3faba340e71eae5f18fe4dd3dae78b34cab",
+  "source_sha256": "2a246826447ace136699101511f43af1b3e7a77be3b0386dea1aa237d1749f4a",
+  "accepted_increment": "Actual atlas family:current pack-owner index,memo,raw/resolved/key strings,filesystem operands,stem assignment,warning and real placeholder producer join. Both required atlas passes accepted.",
+  "coverage": 63,
+  "all_coverage": 255,
+  "whole_qualification": 0,
+  "Runtime_IDs": "OPEN",
+  "A01": "OPEN",
+  "C05_C06_E12": "OPEN",
+  "completed_packages": 35,
+  "total_packages": 42,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "acceptance": {
+    "focused_checks": 10,
+    "cases": [
+      {
+        "id": "external_stem_no_cache",
+        "passes": 1,
+        "atlas_peak": 6488,
+        "observed_peak": 4096,
+        "manifest_cache": [
+          0,
+          0
+        ],
+        "old_cache_entry": 0,
+        "input_cache_entry": 0,
+        "placeholders": 0
+      },
+      {
+        "id": "owner_texture_and_memo_hit",
+        "passes": 1,
+        "atlas_peak": 19956,
+        "observed_peak": 5168,
+        "manifest_cache": [
+          0,
+          0
+        ],
+        "old_cache_entry": 0,
+        "input_cache_entry": 0,
+        "placeholders": 0
+      },
+      {
+        "id": "cross_pack_fallback",
+        "passes": 1,
+        "atlas_peak": 20076,
+        "observed_peak": 5288,
+        "manifest_cache": [
+          0,
+          0
+        ],
+        "old_cache_entry": 0,
+        "input_cache_entry": 0,
+        "placeholders": 0
+      },
+      {
+        "id": "missing_stem_no_placeholder",
+        "passes": 1,
+        "atlas_peak": 20076,
+        "observed_peak": 5288,
+        "manifest_cache": [
+          0,
+          0
+        ],
+        "old_cache_entry": 0,
+        "input_cache_entry": 0,
+        "placeholders": 0
+      },
+      {
+        "id": "cold_placeholder_eviction",
+        "passes": 1,
+        "atlas_peak": 65847,
+        "observed_peak": 8344,
+        "manifest_cache": [
+          760,
+          760
+        ],
+        "old_cache_entry": 0,
+        "input_cache_entry": 760,
+        "placeholders": 6
+      },
+      {
+        "id": "warm_placeholder",
+        "passes": 1,
+        "atlas_peak": 78935,
+        "observed_peak": 5288,
+        "manifest_cache": [
+          8392,
+          8392
+        ],
+        "old_cache_entry": 0,
+        "input_cache_entry": 8392,
+        "placeholders": 6
+      },
+      {
+        "id": "old_cache_sole_owner_swap",
+        "passes": 1,
+        "atlas_peak": 75519,
+        "observed_peak": 11864,
+        "manifest_cache": [
+          68307,
+          760
+        ],
+        "old_cache_entry": 67547,
+        "input_cache_entry": 760,
+        "placeholders": 6
+      },
+      {
+        "id": "same_cache_alias",
+        "passes": 1,
+        "atlas_peak": 75519,
+        "observed_peak": 11864,
+        "manifest_cache": [
+          760,
+          760
+        ],
+        "old_cache_entry": 0,
+        "input_cache_entry": 760,
+        "placeholders": 6
+      },
+      {
+        "id": "runtime_second_atlas_pass",
+        "passes": 2,
+        "atlas_peak": 82503,
+        "observed_peak": 15512,
+        "manifest_cache": [
+          760,
+          760
+        ],
+        "old_cache_entry": 0,
+        "input_cache_entry": 760,
+        "placeholders": 12
+      }
+    ],
+    "selected_real_refusal_targets": 8,
+    "refusal_steps": [
+      "Containers",
+      "OwnerInsert",
+      "RawCopy",
+      "LookupKey",
+      "MemoInsert",
+      "ResolvedReturn",
+      "StemAssign",
+      "Placeholder"
+    ],
+    "related_routes": 9,
+    "consumer_cases": 2,
+    "expected_control": [
+      true,
+      true,
+      false
+    ],
+    "expected_control_remaining": {
+      "count": 7,
+      "status": "UNTESTED"
+    },
+    "exact_current_phase_equations": "Current M+Iextra+sorted+distinct cache payload+current temporaries+new requests;max over phases,never sum old local peaks.",
+    "cache_rejoin": "Actual Get before snapshot overrides in-progress invalid cache;after identity/generation/payload matches actual current cache and subsequent assignment.",
+    "old_sole_cache": "Before swap both distinct payloads;after swap sole-old payload retires.",
+    "alias": "Same cache payload once before/after swap.",
+    "second_pass": "RuntimeOverlay nonempty requires and executes two atlas passes."
+  },
+  "layout": {
+    "M": 704,
+    "atlas_admission": 184,
+    "atlas_frame": 272,
+    "atlas_observer": 24,
+    "generic_admission": 176,
+    "manifest_admission": 80,
+    "operation_receipt": 144
+  },
+  "ownership_policy": "No new strong/weak lease or persistent M field. Cache payload is explicit distinct domain;M object/control,cache object/control and complete input/escaped-owner binding remain A02-A04. Old externally retained distinct cache is an immutable entry-owner contribution under stable-input/no-unbounded-work-pump source profile;full alias-domain admission is not closed here.",
+  "memory_domain": "Default MSVC ordinary-new normal filesystem/stream source semantics only. Unsupported FS diagnostic/provider/CRT/stack domains and E12 remain OPEN. No practical process/RAM/asset quota introduced.",
+  "version_seams": {
+    "manifest": "v4/receipt144/admission80/current mask63",
+    "IIa": "v3/receipt144/generic176/current mask63/all6 phase maxima",
+    "IIb": "v2/receipt144/generic176/current mask63/all6 phase maxima",
+    "historical_artifacts": "All preserved;unchanged original payload and phase predicates explicitly projected by compatibility adapters."
+  },
+  "historical_failure": {
+    "status": "RESOLVED_COMPILE_MEMBER_CALL",
+    "first_failure": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r1/control-r1/build/outcome.json",
+      "size_bytes": 651110,
+      "sha256": "b8ef0e7a414a3fd74c6e65afb957a771c6ac1a518edd33dfc74eee95b67c56ba"
+    },
+    "correction": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/correction-prereg.json",
+      "size_bytes": 1499,
+      "sha256": "3cc9f7a2e2d7f1507a89848dd1524621af9668c1d8e6f272c9a37a32e78edb59"
+    },
+    "cause": "Two NodeWidth calls used class scope for an instance method.",
+    "fix": "Call through source instance;formulas,gates and case membership unchanged.",
+    "exact_source_restore_after_first_fail": true
+  },
+  "current_release": {
+    "exe": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/canonical-release/verified-Cubatarium.exe",
+      "size_bytes": 21151744,
+      "sha256": "a1d95999f7fa42228f56c6253ab5d9d1b4adf6d9505eb9ab943e5d3b9713ef2d"
+    },
+    "provenance": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/canonical-release/release-provenance.json",
+      "size_bytes": 328001,
+      "sha256": "d2cc29cfb257769312f42519b270cf1ce205310c144447e657395260b2fc28fc"
+    },
+    "build_receipt": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/canonical-release/outcome.json",
+      "size_bytes": 1879,
+      "sha256": "339342f815db860bbfe618268802238f994df8ad646f5321e46efc73d29352f8"
+    }
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/independent-verification.json",
+    "size_bytes": 37908,
+    "sha256": "fed99e7c5e2ce9668aff03896eaf42e8d9236c38aaa7fa7bedb36a395170120e"
+  },
+  "independent_reader": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/independent_reader.py",
+    "size_bytes": 10324,
+    "sha256": "91562957e5572c81b73456cf21e37838873b35905edc7f398f42288b2222b124"
+  },
+  "compatibility": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-compatibility-r2/compatibility-outcome-r1.json",
+    "size_bytes": 2006727,
+    "sha256": "7eff8d84966bcadc13118e0350ceed8d1bb04955e3c9f56b48b0aa9bba93e229"
+  },
+  "protected_refs": [
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r1/proposed/src/ResourcePacks/BlockMergeRegistry.cpp",
+      "size_bytes": 39768,
+      "sha256": "77c0971074593d0d7de63b87d4bea899a50af33322e47766793b0578f9cb96ef"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r1/proposed/src/ResourcePacks/BlockMergeRegistry.h",
+      "size_bytes": 12250,
+      "sha256": "d1e00e69c33229862708299cdc30751d9b5688b05baf38d97907eab7fe6f62a8"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/proposed/src/ResourcePacks/MergeAtlasSourceFrame.h",
+      "size_bytes": 7049,
+      "sha256": "0e37059fcdd1321ca03ec85eee8c8f19d85f98cb61e009cca45d477e3ac86324"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r1/proposed/src/ResourcePacks/MutableMergeRetainedSource.h",
+      "size_bytes": 51186,
+      "sha256": "bb8b7300053d4c9ae3ee0341d37c1f9decdeb963bb4aee4b6468e7f7a0a533ba"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r1/proposed/src/Test/MergeRebuildAtlasSourceFixture.h",
+      "size_bytes": 14999,
+      "sha256": "6fcc351af701dfe1bebdbe3c771d8e95e0443398e995613bd7b3ba8ef9a3b4f0"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r1/proposed/src/Test/MergeRebuildLoadPendingSourceFixture.h",
+      "size_bytes": 13709,
+      "sha256": "df1523fc45ef0ca304f9bbc41a39e9d00d5400a54b1e99e37cb616d6169e8933"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r1/proposed/src/Test/MergeRebuildManifestSourceFixture.h",
+      "size_bytes": 14551,
+      "sha256": "d1d9eefeee6ac81a6f9e141239d6d0f1cea3ff53c055a739128577b4218c3e9c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r1/proposed/src/Test/MergeRebuildRowOverrideSourceFixture.h",
+      "size_bytes": 12687,
+      "sha256": "56f4e7b233712b63c0addc6c637ade851d792925c54b4ecfef15b1065de17e56"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r1/proposed/src/Test/WorldGenScatterBlockResolveTest.cpp",
+      "size_bytes": 34818,
+      "sha256": "4f31314e25b339698f31aad00c2d30b1c3b661127713d4a4ac0159ddcf88c822"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r1/proposed/src/WorldGen/Core/MergeAtlasOperationSource.h",
+      "size_bytes": 956,
+      "sha256": "1b1c6aa93be5dad6e8532e9d300ba38aeead5dc93d779ba6d90525100a148f35"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r1/proposed/src/WorldGen/Core/MergeRebuildOperationSource.h",
+      "size_bytes": 3134,
+      "sha256": "b8f895c3cbf732186fb2efc16628791df84b719112d19bdf5e4a820be3bde48c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/source-freeze.json",
+      "size_bytes": 330454,
+      "sha256": "512c2fd3ef5a80f885df0c5133edebb8e92cca292737ca54869acc46549c0c54"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/controlled-BlockMergeRegistry.cpp",
+      "size_bytes": 39752,
+      "sha256": "4efd2fab747cbe85133300e3893301e3d949c91575f07cae157fa118b3ef9413"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/run_atlas.py",
+      "size_bytes": 13469,
+      "sha256": "676158481d2c1dc84a7dcbeaf1d813ce7e9f180192229d5be61911425cd61469"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/source-review.json",
+      "size_bytes": 6280,
+      "sha256": "2e35fa6e1f59909c4f8d9ccaa0afe37478728bbe2153276b5849808d974d7444"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r1/controlled-BlockMergeRegistry.cpp",
+      "size_bytes": 39752,
+      "sha256": "4efd2fab747cbe85133300e3893301e3d949c91575f07cae157fa118b3ef9413"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/preregistration.json",
+      "size_bytes": 7206,
+      "sha256": "cefaa647ae8d06a842d2a692d722be4de44b1a09c9c4766ea8753b9b2915d779"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/outcome.json",
+      "size_bytes": 328729,
+      "sha256": "0d21bbee59fd966021c72b128c2e920e9dffa071c5f03adca3501fd7caaae53b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/build/outcome.json",
+      "size_bytes": 651397,
+      "sha256": "e192b3b9bba3da5dd6bb19432747e26f416454bf309e38397389f52ff548b1d4"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/build/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 2378240,
+      "sha256": "d7f6a406c4d1a6001a34ac175d0ef1e7c1cb24a58708d4b85542c59c1eba8a0b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/build/stdout.log",
+      "size_bytes": 301,
+      "sha256": "d68a566b8d21d42e7d9c8db5878af493da275d397484a352d60c04d0121b1f93"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/build/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/control-r1/restoration.json",
+      "size_bytes": 325511,
+      "sha256": "2f06c528d9e033209444892e202baa381d59ca22d9f4122b77c32bce2ca8da54"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/control-r1/focused/outcome.json",
+      "size_bytes": 653125,
+      "sha256": "3f77ede6344f29ea2c376fe376fea279346c4d89bb1103e4cf09928724017154"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/control-r1/build/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 2377728,
+      "sha256": "f2912428309cf5f20af2424e642a81fd456d34b10d43804f68ab3804ef4b7c47"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/control-r1/build/outcome.json",
+      "size_bytes": 651393,
+      "sha256": "becfa32b52e372243b7e7a88ae424bf91e10cae72cddd53719bfcd483453d41e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/control-r1/build/stdout.log",
+      "size_bytes": 301,
+      "sha256": "d68a566b8d21d42e7d9c8db5878af493da275d397484a352d60c04d0121b1f93"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/control-r1/build/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/control-r1/focused/raw.json",
+      "size_bytes": 16114,
+      "sha256": "f70f4ad57023d4d1d414260e268ee545e544c79edaeb74197d20ea9187bd2fbe"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/control-r1/focused/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/control-r1/focused/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/focused/outcome.json",
+      "size_bytes": 652530,
+      "sha256": "e9eeedf61fddf3802bd6d02160e4264613f90e01b95a13ad05a078761238e30a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/focused/raw.json",
+      "size_bytes": 312357,
+      "sha256": "0f827bad333ca308fe1fe3064e872f80284d33a630db87f73abebffb5eddd680"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/focused/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/focused/stderr.log",
+      "size_bytes": 5920,
+      "sha256": "1a99f7b44b2167ab95c337397cefb7cea56fd8448dc6d22d4932a90e70c9c49b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/rows/outcome.json",
+      "size_bytes": 652630,
+      "sha256": "d0450d01d449706b5a0ccdb7744de144f2df1e36af14ad8854cef40040419ac5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/rows/raw.json",
+      "size_bytes": 107403,
+      "sha256": "44d09307416b10681fead0ddd8c8967ba8899713383666ea6be0dcc867bd7c72"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/rows/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/rows/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/loader/outcome.json",
+      "size_bytes": 652560,
+      "sha256": "2b95475bafc65d3f7e7f9b58bb6dfa00c79b8dcf2599793401f6e3ef13f308fc"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/loader/raw.json",
+      "size_bytes": 27389,
+      "sha256": "a702c4d9f1938e9d7ce60fa3122b8dba1bd1226f611d99d01b8f63eb99fe2946"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/loader/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/loader/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/manifest/outcome.json",
+      "size_bytes": 652628,
+      "sha256": "43e188dccd10ca70e7d75dc6b38547151bba1ad84cfbfb78732a70d90d485dff"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/manifest/raw.json",
+      "size_bytes": 10587,
+      "sha256": "f9dd668581c210fb1491c7f6ae84d68727290252f67f986e881987f702800bc5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/manifest/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/manifest/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/cache/outcome.json",
+      "size_bytes": 652515,
+      "sha256": "89ce74c03ec27f49f6918bd0a385538d78d62446a13e66bcbdc00fd68fed6330"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/cache/raw.json",
+      "size_bytes": 148209,
+      "sha256": "44a64076f9700f87fa8d7b98943eb51d818ceaa041f480f0bf94d13a75eb1b86"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/cache/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/cache/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/placeholder/outcome.json",
+      "size_bytes": 652282,
+      "sha256": "97b079ffc95af2b886ad0bc34b92b3c20b398a527242aee845794e1fd04d9553"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/placeholder/raw.json",
+      "size_bytes": 2976,
+      "sha256": "a38e265268a65f94d881bd0076b34f2a1325833fce5538aacdb96efa0043a147"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/placeholder/stdout.log",
+      "size_bytes": 2048,
+      "sha256": "1f91936c90ecd6b3d448ea9d1019a6aac36880fcc62594b10351a406f20a7138"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/placeholder/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/merge/outcome.json",
+      "size_bytes": 652217,
+      "sha256": "31c9d4e71744595db20eb70fec2219a67d9106f6bf9bdd3e431313b096cc42af"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/merge/raw.json",
+      "size_bytes": 6207,
+      "sha256": "670d3b1607bdbbb763f4420adbaa141a1a3834c1b9fe05d7f14f2aea0137f906"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/merge/stdout.log",
+      "size_bytes": 4468,
+      "sha256": "caf88e6e2b044bbc8cfaf4434525d0443ed5ea43d95611e7e9fc1e8e3ae4e396"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/merge/stderr.log",
+      "size_bytes": 199,
+      "sha256": "1c57047ec44296d1525487450e382884d65d4274847fc2fc3ec7401e02c64ce3"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/retained/outcome.json",
+      "size_bytes": 652450,
+      "sha256": "129ff3ff7890fb3d058fd6e565eed2ad7d5378a0b19808f64203597e830bd031"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/retained/raw.json",
+      "size_bytes": 9137,
+      "sha256": "757323bafe4e7b2e00ff024ae85d10d8234024ad77cf1b6856eba5ee6ce3cec2"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/retained/stdout.log",
+      "size_bytes": 84,
+      "sha256": "0cce66b6a44987732154c2abba13cc80efd2804c4ea737805af53e8af93552e5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/retained/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/stock/outcome.json",
+      "size_bytes": 652447,
+      "sha256": "52b13c49a6e7a746faf672684df5033a8f53d66541c0b678ad6b2083ae1b0a5e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/stock/raw.json",
+      "size_bytes": 22332,
+      "sha256": "826e3308bd60a360ea9fb34eab50e7b491f3b8af23cb1ebc7f675bba405539f4"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/stock/stdout.log",
+      "size_bytes": 73,
+      "sha256": "5e8601bcc1065136243783346b632b92a5017a55537d8abf4ca4ff679060979c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/stock/stderr.log",
+      "size_bytes": 118,
+      "sha256": "633b35934109583b818cac283155e36ba70513fb72f95fc3c089bc94c7f9e080"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/owner/outcome.json",
+      "size_bytes": 652188,
+      "sha256": "d59a8ee23a8675df97e4c49f9479aa8547cb161ddb05b1cb2c17b86988400673"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/owner/raw.json",
+      "size_bytes": 4962,
+      "sha256": "c0134dd80ac38331cd360c4e4366f2a9a1f77571900ab2467b84d2c4372cdf8b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/owner/stdout.log",
+      "size_bytes": 95872,
+      "sha256": "30690f0e39e59ace3068be3bc231e0bb99bfcd4e4f814a9ccb2c1089deca9a7b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/positive-r1/owner/stderr.log",
+      "size_bytes": 17101,
+      "sha256": "89cebcd50bd5d97169aa2abf6ac70824165b126940b9f761dcf5c22d35f1c809"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/canonical-release/outcome.json",
+      "size_bytes": 1879,
+      "sha256": "339342f815db860bbfe618268802238f994df8ad646f5321e46efc73d29352f8"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/canonical-release/stdout.log",
+      "size_bytes": 18494,
+      "sha256": "b88ba9780933c079288d43898328485e0d3771d11da124646350422cacdf6cbc"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/canonical-release/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/canonical-release/verified-Cubatarium.exe",
+      "size_bytes": 21151744,
+      "sha256": "a1d95999f7fa42228f56c6253ab5d9d1b4adf6d9505eb9ab943e5d3b9713ef2d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/canonical-release/release-provenance.json",
+      "size_bytes": 328001,
+      "sha256": "d2cc29cfb257769312f42519b270cf1ce205310c144447e657395260b2fc28fc"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-compatibility-r2/compatibility-outcome-r1.json",
+      "size_bytes": 2006727,
+      "sha256": "7eff8d84966bcadc13118e0350ceed8d1bb04955e3c9f56b48b0aa9bba93e229"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/sdk-source-archive-r2/vector",
+      "size_bytes": 169028,
+      "sha256": "b254d6fc250164a9f4e71ea66e2c1e9401cb2bf8b0056550fd92135518450b51"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/sdk-source-archive-r2/xstring",
+      "size_bytes": 170303,
+      "sha256": "ab80a6b60196246d1c8653e6d55f78e3cbaaf4207860a37cf6996cdc833eea7a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/sdk-source-archive-r2/type_traits",
+      "size_bytes": 117009,
+      "sha256": "c04ca6a9f8e48aaa077714c8a34cb52f00216d5de9e0d05065642c19cf41c1d5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-manifests-proposal-r1/sdk-source-archive-r1/algorithm",
+      "size_bytes": 576016,
+      "sha256": "37280fad4a6522ecaac9307f2e0daeafe5d5e25a40a994d61b744181d669dd38"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-manifests-proposal-r1/sdk-source-archive-r1/filesystem",
+      "size_bytes": 192087,
+      "sha256": "443c33b031b1a1794429227d4bcc1970524117ad8d6e3991f38ec0764ea0efd1"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-manifests-proposal-r1/sdk-source-archive-r1/xutility",
+      "size_bytes": 352139,
+      "sha256": "44344065c26095b03a7228d2c733d41532ae99a56bbadf052baba64d22e39a9d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-load-pending-proposal-r1/sdk-source-archive-r1/xfilesystem_abi.h",
+      "size_bytes": 17564,
+      "sha256": "f1b10e1d823eae8a4624ed86e247548637d957dadc2f68222bad12ca17d3ec98"
+    },
+    {
+      "path": "build/desktop-msvc/vcpkg_installed/x64-windows-static/include/nlohmann/detail/input/input_adapters.hpp",
+      "size_bytes": 19635,
+      "sha256": "01fa7af8fdd1ba7b1c12089bf92783f70d09a93db7564e4df70544fc85304de6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-load-pending-proposal-r1/sdk-source-archive-r1/json_input_adapters.hpp",
+      "size_bytes": 19635,
+      "sha256": "01fa7af8fdd1ba7b1c12089bf92783f70d09a93db7564e4df70544fc85304de6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-compatibility-r2/async_io_storage-r1/async_io_storage_test.exe",
+      "size_bytes": 3984896,
+      "sha256": "eff9369f5b3a2ec1ca4e0432d41e50c0c98bd0fcdcca27fd0575adb11c1600c4"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-compatibility-r2/async-io-build-r1/outcome.json",
+      "size_bytes": 651528,
+      "sha256": "afdc04d5e2a5c10233751b1ea4bbf5d49edd9ba0b078f7935a63c2936ddd3e4d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-compatibility-r2/async-io-build-r1/async_io_storage_test.exe",
+      "size_bytes": 3984896,
+      "sha256": "eff9369f5b3a2ec1ca4e0432d41e50c0c98bd0fcdcca27fd0575adb11c1600c4"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-compatibility-r2/async-io-build-r1/stdout.log",
+      "size_bytes": 14551,
+      "sha256": "fbf877eb65e15fdb7fd33f9af1f2d51912d40842d0ed1848f7aeb1800f4a3a6f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-compatibility-r2/async-io-build-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-compatibility-r2/async_io_storage-r1/raw.json",
+      "size_bytes": 244024,
+      "sha256": "40090623b83f7b769de800581a39b4a71f0397b928543bee77af2331cdde1c67"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-compatibility-r2/async_io_storage-r1/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-compatibility-r2/async_io_storage-r1/stderr.log",
+      "size_bytes": 125,
+      "sha256": "da06238e220d843019f5c16e555c6e00461d018c28c396e9a78a153a9ae146e8"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-compatibility-r2/async_io_storage-r1/outcome.json",
+      "size_bytes": 652221,
+      "sha256": "cdb07a93927a9f8a1c040356fe99ac1d0b569feefc7570fb82d3299c4488e5a4"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-compatibility-r2/catalog_owner_composition-r1/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 2378240,
+      "sha256": "d7f6a406c4d1a6001a34ac175d0ef1e7c1cb24a58708d4b85542c59c1eba8a0b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-compatibility-r2/catalog_owner_composition-r1/raw.json",
+      "size_bytes": 4962,
+      "sha256": "c0134dd80ac38331cd360c4e4366f2a9a1f77571900ab2467b84d2c4372cdf8b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-compatibility-r2/catalog_owner_composition-r1/stdout.log",
+      "size_bytes": 95872,
+      "sha256": "30690f0e39e59ace3068be3bc231e0bb99bfcd4e4f814a9ccb2c1089deca9a7b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-compatibility-r2/catalog_owner_composition-r1/stderr.log",
+      "size_bytes": 17101,
+      "sha256": "89cebcd50bd5d97169aa2abf6ac70824165b126940b9f761dcf5c22d35f1c809"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-compatibility-r2/catalog_owner_composition-r1/outcome.json",
+      "size_bytes": 652257,
+      "sha256": "4e0553eab08418ed34bebb8c0295295511b4d7fa27ba511cbb017ec6a8d80cb6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-compatibility-r2/prereg.json",
+      "size_bytes": 739,
+      "sha256": "fa0121602b2ae6786719a6f8385c6441bb0a939edfa24da019818656eeea19fd"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r2/correction-prereg.json",
+      "size_bytes": 1499,
+      "sha256": "3cc9f7a2e2d7f1507a89848dd1524621af9668c1d8e6f272c9a37a32e78edb59"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r1/control-r1/build/outcome.json",
+      "size_bytes": 651110,
+      "sha256": "b8ef0e7a414a3fd74c6e65afb957a771c6ac1a518edd33dfc74eee95b67c56ba"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r1/source-freeze.json",
+      "size_bytes": 330454,
+      "sha256": "0fa8ff459d3db070d6a32cff775ab5cfef49a21c40389bd5e4543b97cb1549f4"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r1/proposed/src/ResourcePacks/MergeAtlasSourceFrame.h",
+      "size_bytes": 7087,
+      "sha256": "c9d5bec4ff1a3e713246cb0dc8203e277ddd9f7fc05c5630148840336ee2ebae"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r1/run_atlas.py",
+      "size_bytes": 13469,
+      "sha256": "676158481d2c1dc84a7dcbeaf1d813ce7e9f180192229d5be61911425cd61469"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r1/source-review.json",
+      "size_bytes": 6173,
+      "sha256": "7307a942b25452ce0202f205b23f27bae33397ea9494e508ef66d22212527a85"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r1/preregistration.json",
+      "size_bytes": 7206,
+      "sha256": "cefaa647ae8d06a842d2a692d722be4de44b1a09c9c4766ea8753b9b2915d779"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r1/control-r1/build/stdout.log",
+      "size_bytes": 4811,
+      "sha256": "b731e56f9e8b425a0ac857e50eccbe59d380c7f690e03dcc410000d971816561"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r1/control-r1/build/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-atlas-operation-execution-r1/control-r1/restoration.json",
+      "size_bytes": 325252,
+      "sha256": "edab84255f351f025b0dbb7e8bbfb69dc28bdb5ee641deac838f76138acdc8ff"
+    }
+  ],
+  "historical_source_pins": {
+    "src/ResourcePacks/BlockMergeRegistry.cpp": {
+      "commit": "5801b3faba340e71eae5f18fe4dd3dae78b34cab",
+      "git_blob_lf_sha256": "9b359bf8c1719be110851e31816cfcc8063eb155ca6a8a156a033ea913c2a396",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-atlas-operation-execution-r1\\proposed\\src\\ResourcePacks\\BlockMergeRegistry.cpp",
+        "sha256": "77c0971074593d0d7de63b87d4bea899a50af33322e47766793b0578f9cb96ef",
+        "bytes": 39768
+      }
+    },
+    "src/ResourcePacks/BlockMergeRegistry.h": {
+      "commit": "5801b3faba340e71eae5f18fe4dd3dae78b34cab",
+      "git_blob_lf_sha256": "a9d95c5ccf49051949166955b6341bc1ee593c8f2b5891ef6141c92a09950e3a",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-atlas-operation-execution-r1\\proposed\\src\\ResourcePacks\\BlockMergeRegistry.h",
+        "sha256": "d1e00e69c33229862708299cdc30751d9b5688b05baf38d97907eab7fe6f62a8",
+        "bytes": 12250
+      }
+    },
+    "src/ResourcePacks/MergeAtlasSourceFrame.h": {
+      "commit": "5801b3faba340e71eae5f18fe4dd3dae78b34cab",
+      "git_blob_lf_sha256": "0e37059fcdd1321ca03ec85eee8c8f19d85f98cb61e009cca45d477e3ac86324",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-atlas-operation-execution-r2\\proposed\\src\\ResourcePacks\\MergeAtlasSourceFrame.h",
+        "sha256": "0e37059fcdd1321ca03ec85eee8c8f19d85f98cb61e009cca45d477e3ac86324",
+        "bytes": 7049
+      }
+    },
+    "src/ResourcePacks/MutableMergeRetainedSource.h": {
+      "commit": "5801b3faba340e71eae5f18fe4dd3dae78b34cab",
+      "git_blob_lf_sha256": "fd57af01faee1c3318471ede732aaea40aac5f7a3adb4230f36d145749a2a25a",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-atlas-operation-execution-r1\\proposed\\src\\ResourcePacks\\MutableMergeRetainedSource.h",
+        "sha256": "bb8b7300053d4c9ae3ee0341d37c1f9decdeb963bb4aee4b6468e7f7a0a533ba",
+        "bytes": 51186
+      }
+    },
+    "src/Test/MergeRebuildAtlasSourceFixture.h": {
+      "commit": "5801b3faba340e71eae5f18fe4dd3dae78b34cab",
+      "git_blob_lf_sha256": "6fcc351af701dfe1bebdbe3c771d8e95e0443398e995613bd7b3ba8ef9a3b4f0",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-atlas-operation-execution-r1\\proposed\\src\\Test\\MergeRebuildAtlasSourceFixture.h",
+        "sha256": "6fcc351af701dfe1bebdbe3c771d8e95e0443398e995613bd7b3ba8ef9a3b4f0",
+        "bytes": 14999
+      }
+    },
+    "src/Test/MergeRebuildLoadPendingSourceFixture.h": {
+      "commit": "5801b3faba340e71eae5f18fe4dd3dae78b34cab",
+      "git_blob_lf_sha256": "d83fb20379816804e3d03e9a9c819f24b401c56726246caa1fea32f29cdbaeec",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-atlas-operation-execution-r1\\proposed\\src\\Test\\MergeRebuildLoadPendingSourceFixture.h",
+        "sha256": "df1523fc45ef0ca304f9bbc41a39e9d00d5400a54b1e99e37cb616d6169e8933",
+        "bytes": 13709
+      }
+    },
+    "src/Test/MergeRebuildManifestSourceFixture.h": {
+      "commit": "5801b3faba340e71eae5f18fe4dd3dae78b34cab",
+      "git_blob_lf_sha256": "a308a623fba4add00c733c1878ef214821647c9e6ae1cf27698f238927c4c92c",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-atlas-operation-execution-r1\\proposed\\src\\Test\\MergeRebuildManifestSourceFixture.h",
+        "sha256": "d1d9eefeee6ac81a6f9e141239d6d0f1cea3ff53c055a739128577b4218c3e9c",
+        "bytes": 14551
+      }
+    },
+    "src/Test/MergeRebuildRowOverrideSourceFixture.h": {
+      "commit": "5801b3faba340e71eae5f18fe4dd3dae78b34cab",
+      "git_blob_lf_sha256": "56f4e7b233712b63c0addc6c637ade851d792925c54b4ecfef15b1065de17e56",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-atlas-operation-execution-r1\\proposed\\src\\Test\\MergeRebuildRowOverrideSourceFixture.h",
+        "sha256": "56f4e7b233712b63c0addc6c637ade851d792925c54b4ecfef15b1065de17e56",
+        "bytes": 12687
+      }
+    },
+    "src/Test/WorldGenScatterBlockResolveTest.cpp": {
+      "commit": "5801b3faba340e71eae5f18fe4dd3dae78b34cab",
+      "git_blob_lf_sha256": "8a6022b8650a33e955c3d7525c799ab451b24a63a76728e4d0d454a8fbcc317d",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-atlas-operation-execution-r1\\proposed\\src\\Test\\WorldGenScatterBlockResolveTest.cpp",
+        "sha256": "4f31314e25b339698f31aad00c2d30b1c3b661127713d4a4ac0159ddcf88c822",
+        "bytes": 34818
+      }
+    },
+    "src/WorldGen/Core/MergeAtlasOperationSource.h": {
+      "commit": "5801b3faba340e71eae5f18fe4dd3dae78b34cab",
+      "git_blob_lf_sha256": "1b1c6aa93be5dad6e8532e9d300ba38aeead5dc93d779ba6d90525100a148f35",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-atlas-operation-execution-r1\\proposed\\src\\WorldGen\\Core\\MergeAtlasOperationSource.h",
+        "sha256": "1b1c6aa93be5dad6e8532e9d300ba38aeead5dc93d779ba6d90525100a148f35",
+        "bytes": 956
+      }
+    },
+    "src/WorldGen/Core/MergeRebuildOperationSource.h": {
+      "commit": "5801b3faba340e71eae5f18fe4dd3dae78b34cab",
+      "git_blob_lf_sha256": "63a26b1d628a2a3c31a172f4c1ea53c7509f742d55ec5d4c58afc6b8a57697b0",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\rebuild-atlas-operation-execution-r1\\proposed\\src\\WorldGen\\Core\\MergeRebuildOperationSource.h",
+        "sha256": "b8f895c3cbf732186fb2efc16628791df84b719112d19bdf5e4a820be3bde48c",
+        "bytes": 3134
+      }
+    }
+  },
+  "source_pin_policy": "Historical Git commit/blob LF pins and immutable archives;current source paths may change in later increments.",
+  "remaining": [
+    "III runtime overlay producer and IDs/descriptors,then IV original full8case A01 acceptance mask255.",
+    "All A02-A11,V01-V14 and original S0-S6 stage exits unchanged."
+  ]
+}
