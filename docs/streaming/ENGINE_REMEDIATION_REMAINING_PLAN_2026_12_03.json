@@ -648,6 +648,20 @@
         "failed_runtime_hypotheses": 0,
         "compile_failures_preserved": 1,
         "timing_note": "Coding active duration not instrumented;no estimate invented."
+      },
+      "world_inputs_execution_contract": {
+        "status": "PREREGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+        "contract": {
+          "path": "docs/streaming/S4_02_A02_WORLD_INPUTS_SOURCE_CONTRACT_2026_12_03.json",
+          "size_bytes": 22998,
+          "sha256": "ace3be86b052906d5bfb3ec384fb4e34b4d5ce8701bb9b1e2c09ab2240773200"
+        },
+        "current_step": "WI1",
+        "steps_total": 4,
+        "steps_complete": 0,
+        "cases_total": 28,
+        "cases_run": 0,
+        "family_acceptance_unchanged": true
       }
     },
     {
