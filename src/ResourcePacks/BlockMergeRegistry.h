@@ -6,6 +6,7 @@
 #include "ResourcePacks/ResourcePack.h"
 #include "ResourcePacks/ResourceBlockSource.h"
 #include "ResourcePacks/TextureOverrideSource.h"
+#include "WorldGen/Core/RuntimeTextInputSource.h"
 #include <array>
 #include <memory>
 #include <optional>
@@ -159,6 +160,10 @@ public:
   }
   // Calling-thread borrowed source;no catalog lookup or publication is made.
   static const std::string &CallingThreadTypeNameForStorage() noexcept {return CallingThreadMutableTypeName();}
+  static RuntimeTextInputSourceSnapshot GetCallingThreadNameInputSourceSnapshot() noexcept
+  {return ReadRuntimeLabelInputSource(CallingThreadMutableTypeName());}
+  static void ReleaseCallingThreadTypeName() noexcept
+  {std::string{}.swap(CallingThreadMutableTypeName());}
 
   const std::vector<MergedCubeDesc> &GetCubeDescriptors() const
   {

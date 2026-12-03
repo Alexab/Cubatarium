@@ -2,6 +2,7 @@
 
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
+#include "ResourcePacks/BlockMergeRegistry.h"
 #include "World/Objects/ObjectLibrary.h"
 #include "WorldGen/Core/WorldGenPack.h"
 #include "WorldGen/Core/WorldGenRefs.h"
@@ -21,6 +22,7 @@ inline void ReleaseCallingThreadCatalogReads() noexcept
   UObjectLibrary::ReleaseThreadRead();
   UBlockDefinitionStorage::ReleaseThreadReads();
   UBlockRegistry::ReleaseThreadName();
+  UBlockMergeRegistry::ReleaseCallingThreadTypeName();
 }
 
 class UCatalogThreadReadsScope

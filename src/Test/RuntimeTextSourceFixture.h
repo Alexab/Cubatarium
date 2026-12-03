@@ -6,6 +6,8 @@
 namespace cutum::runtime_text_source_fixture
 {
 using Json=nlohmann::json;namespace fs=std::filesystem;
+inline void ReleaseNames() noexcept
+{UBlockRegistry::ReleaseThreadName();UBlockMergeRegistry::ReleaseCallingThreadTypeName();}
 // Keep the observer's original zero-live/zero-block precondition. Report a
 // finite fixture diagnostic rather than terminating before the JSON receipt.
 class CheckedScope
@@ -48,11 +50,11 @@ template<class Populate,class Oracle>Json ObserveSettings(Populate populate,Orac
 }
 inline Json ObserveName(UBlockRegistry &registry,BlockId id,const std::string &expected)
 {
-  UBlockRegistry::ReleaseThreadName();observation::Counts counts;bool values=false;
+  ReleaseNames();observation::Counts counts;bool values=false;
   {CheckedScope epoch;values=registry.GetTypeNameById(id)==expected;counts=observation::Snapshot();}
   const auto source=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot();
-  const bool exact=source.payload.supported&&!source.payload.overflow&&source.payload.requested==counts.live&&source.requests[3]==Request(UBlockRegistry::GetThreadNameForCensus());
-  UBlockRegistry::ReleaseThreadName();const bool zero=!observation::Snapshot().live&&!observation::Snapshot().blocks;
+  const bool exact=source.payload.supported&&!source.payload.overflow&&source.payload.requested==counts.live&&source.requests[3]==Request(UBlockRegistry::GetThreadNameForCensus())&&source.requests[0]==Request(UBlockMergeRegistry::CallingThreadTypeNameForStorage());
+  ReleaseNames();const bool zero=!observation::Snapshot().live&&!observation::Snapshot().blocks;
   return {{"pass",exact&&values&&zero},{"source",source.payload.requested},{"ordinary",counts.live},{"attempts",counts.attempts},{"values",values},{"retired",zero},{"incarnation",source.incarnation}};
 }
 inline int Run(const char *reportPath)
@@ -119,11 +121,11 @@ inline int Run(const char *reportPath)
     std::unordered_map<BlockId,BlockDefinition> byId;std::unordered_map<std::string,BlockId> names;
     for(const auto &[id,name]:std::array<std::pair<BlockId,std::string>,2>{{{501,std::string(8193,'n')},{502,"short"}}}){BlockDefinition value;value.Id=id;value.Name=name;byId.emplace(id,value);names.emplace(name,id);}definitions->ReplaceAll(std::move(byId),std::move(names));registry.Reload();
     const auto name=std::string(8193,'n');const auto normal=ObserveName(registry,501,name);bool shortRetains=false;
-    UBlockRegistry::ReleaseThreadName();{CheckedScope epoch;registry.GetTypeNameById(501);const auto large=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot();registry.GetTypeNameById(502);const auto smallSource=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot();shortRetains=UBlockRegistry::GetThreadNameForCensus()=="short"&&smallSource.payload.supported&&smallSource.payload.requested==large.payload.requested&&smallSource.payload.requested==observation::Snapshot().live;}
-    UBlockRegistry::ReleaseThreadName();const bool nameZero=!observation::Snapshot().live&&!observation::Snapshot().blocks;
+    ReleaseNames();{CheckedScope epoch;registry.GetTypeNameById(501);const auto large=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot();registry.GetTypeNameById(502);const auto smallSource=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot();shortRetains=UBlockRegistry::GetThreadNameForCensus()=="short"&&smallSource.payload.supported&&smallSource.payload.requested==large.payload.requested&&smallSource.payload.requested==observation::Snapshot().live;}
+    ReleaseNames();const bool nameZero=!observation::Snapshot().live&&!observation::Snapshot().blocks;
     const auto folder=output.parent_path()/(output.stem().string()+"-owned-files");if(!fs::create_directory(folder))throw std::runtime_error("fresh RuntimeText source files");
     auto merge=catalog_input_family_source_fixture::Prepare(folder/"merge");registry.SetMergeRegistry(merge.root);const auto descriptor=merge.root->GetCubeDescriptors().at(0);
-    const auto mergeName=ObserveName(registry,descriptor.Id,descriptor.Name);registry.SetMergeRegistry(nullptr);merge.Retire();
+    const auto mergeName=ObserveName(registry,descriptor.Id,descriptor.Name);registry.SetMergeRegistry(nullptr);
     check("R11",observed("actual_definition_name",normal)&&observed("actual_merge_name",mergeName)&&shortRetains&&nameZero);
 
     bool refusals=true;report["TLS_refusals"]=Json::array();
@@ -132,12 +134,32 @@ inline int Run(const char *reportPath)
       {CheckedScope epoch(offset);try{registry.GetTypeNameById(501);}catch(const std::bad_alloc &){caught=true;}}
       const auto kept=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot();const bool preserve=UBlockRegistry::GetThreadNameForCensus()=="short"&&kept.payload.requested==before.payload.requested&&kept.identity==before.identity&&kept.incarnation==before.incarnation&&!observation::Snapshot().live;
       bool retry=false;{CheckedScope epoch;retry=registry.GetTypeNameById(501)==name&&UBlockRegistry::GetCallingThreadNameInputSourceSnapshot().payload.requested==observation::Snapshot().live;}
-      UBlockRegistry::ReleaseThreadName();const bool zero=!observation::Snapshot().live&&!observation::Snapshot().blocks;
+      ReleaseNames();const bool zero=!observation::Snapshot().live&&!observation::Snapshot().blocks;
       refusals=refusals&&caught&&preserve&&retry&&zero;report["TLS_refusals"].push_back({{"offset",offset},{"caught",caught},{"preserved",preserve},{"retry",retry},{"retired",zero}});
     }
     registry.GetTypeNameById(502);const auto before=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot();bool noWrite=false,zeroRequests=false;
-    {CheckedScope epoch(0);noWrite=registry.GetTypeNameById(65000).empty()&&UBlockRegistry::GetThreadNameForCensus()=="short"&&UBlockRegistry::GetCallingThreadNameInputSourceSnapshot().identity==before.identity;UBlockRegistry::ReleaseThreadName();const auto empty=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot();zeroRequests=empty.payload.supported&&!empty.payload.requested&&empty.incarnation==before.incarnation&&!observation::Snapshot().attempts;}
-    check("R12",normal["attempts"].get<size_t>()>0&&refusals&&noWrite&&zeroRequests);
+    {CheckedScope epoch(0);noWrite=registry.GetTypeNameById(65000).empty()&&UBlockRegistry::GetThreadNameForCensus()=="short"&&UBlockRegistry::GetCallingThreadNameInputSourceSnapshot().identity==before.identity;ReleaseNames();const auto empty=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot();zeroRequests=empty.payload.supported&&!empty.payload.requested&&empty.incarnation==before.incarnation&&!observation::Snapshot().attempts;}
+    registry.SetMergeRegistry(merge.root);report["merge_TLS_refusals"]=Json::array();bool mergeRefusals=true;
+    for(size_t offset=0;offset<mergeName["attempts"].get<size_t>();++offset){
+      ReleaseNames();bool caught=false;
+      {CheckedScope epoch(offset);try{registry.GetTypeNameById(descriptor.Id);}catch(const std::bad_alloc &){caught=true;}}
+      const auto partial=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot();
+      const bool partialExact=partial.payload.supported&&partial.payload.requested==observation::Snapshot().live&&
+        partial.requests[0]==Request(UBlockMergeRegistry::CallingThreadTypeNameForStorage())&&partial.requests[3]==Request(UBlockRegistry::GetThreadNameForCensus());
+      const bool expectedPair=UBlockRegistry::GetThreadNameForCensus().empty()&&
+        (offset==0?UBlockMergeRegistry::CallingThreadTypeNameForStorage().empty():UBlockMergeRegistry::CallingThreadTypeNameForStorage()==descriptor.Name);
+      // Resume the SAME epoch for retry. The completed first copy remains
+      // owned and observed;never reset or forgive its retained allocation.
+      {std::lock_guard lock(observation::StateMutex);observation::State.active=true;observation::State.fail_after=SIZE_MAX;}
+      const bool retry=registry.GetTypeNameById(descriptor.Id)==descriptor.Name;
+      {std::lock_guard lock(observation::StateMutex);observation::State.active=false;}
+      const bool retryExact=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot().payload.requested==observation::Snapshot().live;
+      ReleaseCallingThreadCatalogReads();const bool zero=!observation::Snapshot().live&&!observation::Snapshot().blocks;
+      mergeRefusals=mergeRefusals&&caught&&partialExact&&expectedPair&&retry&&retryExact&&zero;
+      report["merge_TLS_refusals"].push_back({{"offset",offset},{"caught",caught},{"partial_source_exact",partialExact},{"expected_pair",expectedPair},{"retry",retry},{"retry_exact",retryExact},{"retired",zero}});
+    }
+    registry.SetMergeRegistry(nullptr);merge.Retire();
+    check("R12",normal["attempts"].get<size_t>()>0&&mergeName["attempts"].get<size_t>()==2&&refusals&&mergeRefusals&&noWrite&&zeroRequests);
     report["TLS"]={{"large_to_short_retains",shortRetains},{"nonwriting_lookup",noWrite},{"release_zero_requests",zeroRequests},{"global_key_bytes",UBlockRegistry::ThreadNameSourceGlobalInlineBytes()},{"tls_key_bytes",UBlockRegistry::ThreadNameSourceTlsInlineBytes()}};
   }catch(const std::exception &error){++failures;report["exception"]=error.what();}
   report["status"]=failures?"FAIL":"PASS_SCOPED_RT1_FIXED_CURRENT_TEXT_SOURCE";report["failures"]=failures;report["family_qualified"]=false;

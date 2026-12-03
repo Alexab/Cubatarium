@@ -192,6 +192,12 @@ RuntimeTextInputSourceSnapshot UBlockRegistry::GetCallingThreadNameInputSourceSn
   static std::atomic<uint64_t> clock{0};
   static thread_local const uint64_t incarnation=IssueRuntimeTextThreadIncarnation(clock);
   const auto &name=ThreadNameKeep();auto out=ReadRuntimeLabelInputSource(name);
+  // The actual merge lookup first copies into its own calling-thread string,
+  // then the registry copies that value. Both backings survive the query.
+  const auto merge=UBlockMergeRegistry::GetCallingThreadNameInputSourceSnapshot();
+  out.requests[0]=merge.payload.requested;NameStorageAdd(out.payload,merge.payload.requested);
+  out.payload.supported=out.payload.supported&&merge.payload.supported;
+  out.payload.overflow=out.payload.overflow||merge.payload.overflow;
   out.identity=reinterpret_cast<uintptr_t>(&name);out.incarnation=incarnation;
   out.payload.supported=out.payload.supported&&incarnation!=0;return out;
 }

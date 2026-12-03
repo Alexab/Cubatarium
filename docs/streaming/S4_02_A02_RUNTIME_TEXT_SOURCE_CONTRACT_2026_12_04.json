@@ -46,5 +46,6 @@
   "timeout_seconds":{"each_build_or_execution":1200,"canonical_build":2400,"consumers":900},
   "artifacts":"build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt1-execution-r1 then append-only RT2/RT3;source freeze/control/restoration/build/raw/outcome/independent reader/receipt/index/ledger/commit witness",
   "agent_policy":"Sequential root;no agents launched",
+  "dependency_refinement":"RT1 r2 proved that registry merge-name queries retain two separate actual TLS strings. Include both once in RuntimeText source and quiescent release;R11/R12 retain exact equality and all actual refusal/retry/retirement gates. See S4_02_A02_RUNTIME_TEXT_RT1_NAME_OWNER_MAP_2026_12_04.json. Total30 cases and full scope unchanged.",
   "completion":"All original family scope and30cases,expected controls and required committed witness. Ninth family/card acceptance does not close A03/A04/E12/full S0-S6 or stage exits."
 }
