@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "35/42 packages;25 execution cards remain open. A01.I manifests is accepted at14260:10focused checks+7related routes, expected3-check original control, canonical Release, I/O+owner consumers and independent reader pass. Next A01.II: compose real same-call loader/file/parser, parent/map, definition and override live phase feeds, then III atlas/memo/placeholder/runtime/IDs and IV full eight-case acceptance. Whole remains unqualified0; coverage1/255 does not close A01/C05/C06/E12. Parallel: review/finalize proposed50-case C_MATRIX/84functional phase slots, bind missing adapters/inputs without reducing scope; V12 numerical protocol/A10 finite provider criterion remain open. V02 R8 source review accepted but patch/app/state checks unexecuted. Preserve complete RemainingPlan2026_12_03, all original S0–S6 acceptance and historical failures.",
+  "next_action": "35/42 packages;25 execution cards remain open. Next sequential root action A01.IIa: finish focused review of same-call loader/file/parser and parent Pending draft, then apply, Release-check finite eight cases and preserve receipts. A01.I remains accepted; whole coverage1/255 and qualification0 until subsequent increments. R8 production+driver applied; nine actual GL4.3 state cases and canonical Release PASS at a6884af4b. Ordinary requested3.3 context actually3.3, so native R8 source capture has a known4.3 precondition dependency and remains NOT_RUN; do not silently upgrade profile or claim V02/V03 complete. M_SAVE exact input snapshots sealed PASS for W261/W164; C_MATRIX50cases/84slots remains proposed, other adapters/inputs, V12 numerical protocol and A10 finite provider criterion remain open. Ecology fixture and frontier baseline already qualified; reuse accepted receipts. No agents without acute necessity. No accepted work re-audit.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -3225,5 +3225,22 @@
     "total_packages": 42,
     "new_packages_closed": 0,
     "new_execution_cards_closed": 0
+  },
+  "r8_actual_gl_and_m_save_progress_2026_12_03": {
+    "R8": {
+      "path": "docs/streaming/S6_R8_ACTUAL_GL_STATE_PROGRESS_2026_12_03.json",
+      "size_bytes": 11753,
+      "sha256": "dfec3a0146d4e50df6cb84e873290464c696de2860938b167354964ce114e116"
+    },
+    "M_SAVE": {
+      "path": "docs/streaming/S6_MATRIX_M_SAVE_SEAL_PROGRESS_2026_12_03.json",
+      "size_bytes": 3361,
+      "sha256": "5ecac502e14a5e00b0e2d5b3e653c31532ac75d28115f5b53516206eb9c5bfcf"
+    },
+    "completed_packages": 35,
+    "total_packages": 42,
+    "execution_cards_remaining": 25,
+    "new_packages_closed": 0,
+    "agent_policy": "Sequential root work; no agents started. User requires acute necessity for parallel agents."
   }
 }

@@ -1,0 +1,83 @@
+{
+  "schema": "s6.matrix-m-save-seal-progress.v1",
+  "status": "PASS_SEALED_SOURCE_INPUTS_ONLY",
+  "date": "2026-12-03",
+  "head_during_seal": "202c8c267e93fc5fac7a99a8aa3c127084db11cd",
+  "started_utc": "2026-12-03T10:18:28.920517+00:00",
+  "finished_utc": "2026-12-03T10:42:35.198281+00:00",
+  "worlds": {
+    "W261": {
+      "world": "World_261",
+      "seed": 3940561794,
+      "sealed_source_path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-m-save-snapshots-20261203-r1\\worlds\\World_261",
+      "natural_saved_pose": {
+        "position": [
+          21.53299331665039,
+          68.583251953125,
+          51.19837188720703
+        ],
+        "yaw": -43.75,
+        "pitch": -8.25
+      },
+      "fingerprint_before": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "fingerprint_copied": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "file_count": 1554,
+      "directory_count": 2,
+      "total_bytes": 21568042
+    },
+    "W164": {
+      "world": "World_164",
+      "seed": 3650471197,
+      "sealed_source_path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-m-save-snapshots-20261203-r1\\worlds\\World_164",
+      "natural_saved_pose": {
+        "position": [
+          -47.991424560546875,
+          54.59577178955078,
+          -28.111970901489258
+        ],
+        "yaw": 461.75,
+        "pitch": -10.75
+      },
+      "fingerprint_before": "c4d2747399bc981a49239645307c53419c1164716018535ab93d11ef21b8bb4c",
+      "fingerprint_copied": "c4d2747399bc981a49239645307c53419c1164716018535ab93d11ef21b8bb4c",
+      "file_count": 87978,
+      "directory_count": 2,
+      "total_bytes": 751200520
+    }
+  },
+  "total_world_files": 89532,
+  "total_world_bytes": 772768562,
+  "original_sources_unchanged": true,
+  "scope": "Sealed input snapshots only. No native route start witness, effective-case config approval, performance qualification or C_MATRIX closure. Natural W164 saved focus is(-3,-2), not historical runbook(7,3).",
+  "C_MATRIX": "PROPOSED_50_CASES_84_PHASE_SLOTS_NOT_FROZEN",
+  "V01": "OPEN",
+  "packages_closed": 0,
+  "full_S0_S6_complete": false,
+  "protected_refs": [
+    {
+      "path": "build/desktop-msvc/s6-m-save-seal-execution-r1/execution-r1/outcome.json",
+      "size_bytes": 3856750,
+      "sha256": "8ec871c04947b14283dadfaa23ff3a57c458fa143fbdc1797d039aca8465a99e"
+    },
+    {
+      "path": "build/desktop-msvc/s6-m-save-seal-execution-r1/execution-r1/sealed-manifest-reference.json",
+      "size_bytes": 223,
+      "sha256": "1f8dc8e9dbddd846efed35cf06bf76559fee10bfde2d00b44bbebd379755d8f0"
+    },
+    {
+      "path": "build/desktop-msvc/s6-m-save-snapshots-20261203-r1/source-input-manifest.json",
+      "size_bytes": 3856750,
+      "sha256": "8ec871c04947b14283dadfaa23ff3a57c458fa143fbdc1797d039aca8465a99e"
+    },
+    {
+      "path": "build/desktop-msvc/s6-m-save-seal-execution-r1/seal_m_save.py",
+      "size_bytes": 16774,
+      "sha256": "ce9cc29e016c32b95617ecf6ba86aa5ba9c6113b421ddcc53327882f34fb5922"
+    },
+    {
+      "path": "build/desktop-msvc/s6-complete-matrix-membership-proposal-r1/complete-matrix-membership-proposal-r2.json",
+      "size_bytes": 179178,
+      "sha256": "eae3cbc8f1e14b1e055df8f5039719399256af268cb6b4c67414f8fdc665d0fd"
+    }
+  ]
+}
