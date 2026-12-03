@@ -2,11 +2,15 @@
 #include "WorldGen/Core/WorldGenInputState.h"
 #include "WorldGen/Core/SourceInputStorageCensus.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
+#include "Test/PrefabLibraryInputSourceFixture.h"
 #include <optional>
 #include <fstream>
 namespace cutum::world_inputs_source_fixture
 {
 using Json=nlohmann::json;
+using WorldCaseRunner=int(*)(const char*,Json*);
+inline int RunFull(const char*,WorldCaseRunner=nullptr);
+inline int RunBoundary(const char*,Json* = nullptr);
 // Exact independent field oracle reused from the accepted settings fixture.
 static bool SameRule(const ObjectFeatureRule &a,const ObjectFeatureRule &b)
 {
@@ -99,7 +103,7 @@ static bool Verify(const ObjectFeatureConfig &actual,const ObjectFeatureConfig &
     actual.structureMinSpacing==expected.structureMinSpacing && !actual.Diagnostics.Snapshot();
 }
 
-inline int RunResolved(const char *reportPath)
+inline int RunResolved(const char *reportPath,Json *captured=nullptr)
 {
   const std::filesystem::path output(reportPath);if(std::filesystem::exists(output))return 2;
   Json report={{"schema","world-inputs-resolved-source.v1"},{"phase","WI2"},{"observations",Json::array()},{"cases",Json::array()}};size_t failures=0;
@@ -158,13 +162,14 @@ inline int RunResolved(const char *reportPath)
     check("W26",sizeof(WorldGenSets)==392&&sizeof(WorldGenObjectEntry)==448&&sizeof(ObjectFeatureConfig)==176&&sizeof(WorldGenInputState)==680&&sizeof(CatalogInputVersionSource)==136&&sizeof(CatalogSourcedInputProfiles)==1240);
     report["layout"]={{"state",sizeof(WorldGenInputState)},{"public_values",sizeof(WorldGenSets)+sizeof(ObjectFeatureConfig)},{"inline_metadata",sizeof(WorldGenInputState)-sizeof(WorldGenSets)-sizeof(ObjectFeatureConfig)}};
   }catch(const std::exception &e){++failures;report["exception"]=e.what();}
-  report["status"]=failures?"FAIL":"PASS_SCOPED_WI2_RESOLVED_PRODUCERS";report["failures"]=failures;report["W27"]="SEPARATE_ACTUAL_WORLD_CONSUMER";report["family_qualified"]=false;std::ofstream file(output);file<<report.dump(2)<<'\n';return !file?2:failures?1:0;
+  report["status"]=failures?"FAIL":"PASS_SCOPED_WI2_RESOLVED_PRODUCERS";report["failures"]=failures;report["W27"]="SEPARATE_ACTUAL_WORLD_CONSUMER";report["family_qualified"]=false;if(captured)*captured=report;std::ofstream file(output);file<<report.dump(2)<<'\n';return !file?2:failures?1:0;
 }
 
-inline int Run(const char *reportPath,const char *phase)
+inline int Run(const char *reportPath,const char *phase,Json *captured=nullptr)
 {
   if(!reportPath||!phase)return 2;
-  if(std::string(phase)=="WI2")return RunResolved(reportPath);
+  if(std::string(phase)=="CONTROL")return RunBoundary(reportPath,captured);
+  if(std::string(phase)=="WI2")return RunResolved(reportPath,captured);
   if(std::string(phase)!="WI1")return 2;
   const std::filesystem::path output(reportPath);if(std::filesystem::exists(output))return 2;
   Json report={{"schema","world-inputs-source.v1"},{"phase","WI1"},{"cases",Json::array()},{"observations",Json::array()}};
@@ -249,6 +254,93 @@ inline int Run(const char *reportPath,const char *phase)
     report["cases"].push_back({{"id",id},{"status",status}});}
   report["failures"]=failures;report["status"]=failures?"FAIL":"PASS_SCOPED_WI1_SETTINGS_PRODUCERS";report["family_qualified"]=false;report["A02"]="5/9_UNCHANGED";
   report["scope"]="Actual private settings producers only. Resolved data,real UWorld integration,typed version binding and final W21 resolver refusal/full family acceptance remain WI2-WI4.";
+  if(captured)*captured=report;
   std::ofstream out(output);out<<report.dump(2)<<'\n';if(!out)return 2;std::cout<<report.dump()<<'\n';return failures?1:0;
 }
+
+inline Json TypedInput(const std::string &name)
+{return {{"schema_version",3},{"objects",{{"vegetation",{{"typed",{{"entries",Json::array({{{"object",name},{"biomes",Json::array({"plains",std::string(257,'b')})},{"sub_biomes",Json::array({"woodland"})}}})}}}}}}},{"terrain",{{"surface",{{"block",std::string(513,'t')}}}}}};}
+inline WorldGenSets TypedOracle(const std::string &name)
+{WorldGenSets sets;WorldGenObjectEntry entry;entry.ObjectName=name;entry.Biomes={"plains",std::string(257,'b')};entry.SubBiomes={"woodland"};sets.VegetationSections["typed"].Entries={entry};sets.Terrain["surface"].Block=std::string(513,'t');return sets;}
+inline int RunBoundary(const char *reportPath,Json *captured)
+{
+  const std::filesystem::path output(reportPath);if(std::filesystem::exists(output))return 2;Json report={{"schema","world-inputs-source-boundary.v1"},{"checks",Json::array()}};size_t failures=0;
+  const auto check=[&](const char *name,bool good){report["checks"].push_back({{"check",name},{"pass",good}});if(!good)++failures;};
+  try{const std::string name(129,'q');const auto input=TypedInput(name);const auto expected=TypedOracle(name);auto root=std::make_shared<WorldGenInputState>();std::string error;
+    check("ordinary_private_parse_complete_fields",root->ParseSettings(input,error)&&SameSets(root->Settings(),expected));
+    check("repeated_private_parse_complete_fields",root->ParseSettings(input,error)&&SameSets(root->Settings(),expected));
+    auto profile=ReadWorldInputsInputFamily(root);const auto source=profile.Current();
+    check("actual_entry_emission_qualifies_WorldInputs",source.supported&&!source.overflow&&profile.InputFamily()==CatalogInputFamily::WorldInputs);
+    report["source"]=catalog_input_family_source_fixture::Envelope(source);report["source_bit"]=source.supported?16:0;
+  }catch(const std::exception &e){++failures;report["exception"]=e.what();}
+  report["status"]=failures?"FAIL":"PASS_SOURCE_BOUNDARY";report["failures"]=failures;report["remaining25"]="NOT_RUN_BOUNDARY_ONLY";
+  if(captured)*captured=report;std::ofstream file(output);file<<report.dump(2)<<'\n';return !file?2:failures?1:0;
+}
+inline int RunTyped(const char *reportPath,Json *captured)
+{
+  namespace prior=catalog_input_family_source_fixture;namespace pf=prefab_composition_fixture;namespace pack=pack_registry_input_source_fixture;
+  const std::filesystem::path output(reportPath);if(std::filesystem::exists(output))return 2;Json report={{"schema","world-inputs-typed-source.v1"},{"cases",Json::array()}};size_t failures=0;
+  const auto check=[&](const char *id,bool good){report["cases"].push_back({{"id",id},{"pass",good}});if(!good)++failures;};
+  try{
+    const auto folder=output.parent_path()/(output.stem().string()+"-owned-files");if(!std::filesystem::create_directory(folder))throw std::runtime_error("fresh typed source root");
+    std::string error;auto old=std::make_shared<WorldGenInputState>();old->ParseSettings(TypedInput("old"),error);auto oldSource=ReadWorldInputsInputFamily(old);
+    auto next=std::make_shared<WorldGenInputState>();next->ParseSettings(TypedInput("new"),error);auto nextSource=ReadWorldInputsInputFamily(next);const auto originalStamp=nextSource.Stamp();
+    next->AssignCopy(TypedOracle("replacement"));auto current=ReadWorldInputsInputFamily(next);
+    check("W19",oldSource.Current().supported&&SameSets(old->Settings(),TypedOracle("old"))&&!nextSource.Current().supported&&current.Current().supported&&SameSets(next->Settings(),TypedOracle("replacement")));
+    CatalogSourcedInputProfiles alias;const auto added=alias.Add(CatalogInputFamily::WorldInputs,current),repeated=alias.Add(CatalogInputFamily::WorldInputs,current);
+    auto wrongControl=std::shared_ptr<const WorldGenInputState>(next.get(),[](const WorldGenInputState*){});auto wrong=ReadWorldInputsInputFamily(wrongControl);CatalogSourcedInputProfiles conflict;conflict.Add(CatalogInputFamily::WorldInputs,current);const auto rejected=conflict.Add(CatalogInputFamily::WorldInputs,wrong);
+    CatalogSourcedInputProfiles wrongFamily;const bool family=wrongFamily.Add(CatalogInputFamily::PackRegistry,current)==CatalogSourcedInputProfiles::Result::Rejected;
+    auto stamp=current.Stamp();++stamp.revision;auto childStamp=current.Stamp();childStamp.child_identity^=1;
+    auto exposed=std::make_shared<WorldGenInputState>();exposed->EditSettings().Terrain["unfed"].Block="unfed";exposed->AssignCopy(old->Settings());
+    ObjectFeatureConfig global;ObjectFeatureRule rule;rule.ObjectName="typed_diagnostic";rule.Tree.TrunkBlock=std::string(129,'d');global.Decoration={rule};
+    next->RebuildResolved(global,2);auto diagnostic=next->ResolvedFeatures().Diagnostics.Get(next->ResolvedFeatures().Decoration);auto diagnosticProfile=ReadWorldInputsInputFamily(next);ObjectFeatureRuleCounters cell;cell.placed=7;diagnostic->Accumulate(&cell,1);diagnostic->MarkMissing(0);const bool numeric=diagnosticProfile.Current().supported;
+    std::vector<ObjectFeatureRule> foreign(2);auto invalidDiagnostic=next->ResolvedFeatures().Diagnostics.Get(foreign);auto invalidSource=ReadWorldInputsInputFamily(next);const bool foreignRejected=!invalidSource.Current().supported&&!diagnosticProfile.Current().supported;
+    invalidDiagnostic.reset();diagnostic.reset();next->ResolvedFeatures().Diagnostics.Get(next->ResolvedFeatures().Decoration);current=ReadWorldInputsInputFamily(next);
+    auto transient=std::make_shared<WorldGenInputState>();auto expired=ReadWorldInputsInputFamily(transient);transient.reset();
+    const bool identity=added==CatalogSourcedInputProfiles::Result::Added&&repeated==CatalogSourcedInputProfiles::Result::Alias&&alias.CurrentFamilies()==0&&rejected==CatalogSourcedInputProfiles::Result::Rejected&&!conflict.CurrentFamilies()&&family&&!current.Current(stamp).supported&&!current.Current(childStamp).supported&&!ReadWorldInputsInputFamily({}).Current().supported&&!ReadWorldInputsInputFamily(exposed).Current().supported&&!expired.Current().supported&&numeric&&foreignRejected;
+    // The earlier alias capture intentionally expires when this mutable owner changes.
+    check("W20",identity);report["identity"]={{"conflicting_controls_rejected",rejected==CatalogSourcedInputProfiles::Result::Rejected},{"numeric_update_valid",numeric},{"foreign_diagnostic_rejected",foreignRejected},{"expired_rejected",!expired.Current().supported}};
+    bool retirement=false;size_t owned{},factory{},tails{};{
+      std::shared_ptr<WorldGenInputState> owner;CatalogInputVersionSource profile;observation::Counts count;
+      {observation::Scope epoch;owner=std::make_shared<WorldGenInputState>();owner->ParseSettings(TypedInput(std::string(129,'s')),error);owner->RebuildResolved(global,2);owner->ResolvedFeatures().Diagnostics.Get(owner->ResolvedFeatures().Decoration);profile=ReadWorldInputsInputFamily(owner);count=observation::Snapshot();}
+      owned=profile.Current().requested_heap_upper;factory=sizeof(std::_Ref_count_obj2<WorldGenInputState>);const bool exact=profile.Current().supported&&owned+factory==count.live;
+      owner.reset();tails=observation::Snapshot().live;const bool weak=!profile.Current().supported&&tails==factory+sizeof(std::_Ref_count_obj2<ObjectFeatureDiagnosticCatalog>);profile={};const auto end=observation::Snapshot();retirement=exact&&weak&&!end.live&&!end.blocks;
+    }check("W22",retirement);report["retirement"]={{"pass",retirement},{"owned_source",owned},{"root_factory_separate",factory},{"weak_tails",tails},{"diagnostic_factory_already_in_owned",176}};
+    UBlockingWorkPump::Clear();auto merge=prior::Prepare(folder/"merge");pack::MakeInput(folder/"pack",true);if(!UWorldGenPack::LoadFromDirectory((folder/"pack").string()))throw std::runtime_error("actual frame pack load");VisualLoaderSource visual(VisualLoaderKind::Rigid);auto document=visual.ReadManagedDocument(folder/"pack/pack.json",CatalogJsonKind::Pack);
+    auto defs=std::make_shared<UBlockDefinitionStorage>();pf::Define(*defs,101);UBlockRegistry registry(nullptr,defs);pf::Write(folder/"prefab/item.json",pf::RichObject(0));auto library=std::make_shared<UObjectLibrary>();library->LoadMerged(folder/"prefab",{},registry);
+    CatalogSourcedInputProfiles six;six.Add(CatalogInputFamily::PackRegistry,ReadPackRegistryInputFamily(UWorldGenPack::GetInputSourceSnapshot()));six.Add(CatalogInputFamily::FeaturesRefs,ReadFeaturesRefsInputFamily(UObjectFeatureConfigStorage::GetInputSourceSnapshot(),UWorldGenRefs::GetInputSourceSnapshot()));six.Add(CatalogInputFamily::BlockMerge,ReadBlockMergeInputFamily(merge.root));six.Add(CatalogInputFamily::PrefabLibrary,ReadPrefabLibraryInputFamily(library));six.Add(CatalogInputFamily::WorldInputs,current);six.Add(CatalogInputFamily::ManagedFiles,ReadManagedFilesInputFamily(document,CatalogJsonKind::Pack));
+    CatalogOwnerProfileBinding legacy;for(size_t i=0;i<static_cast<size_t>(CatalogOwnerRow::Count);++i)legacy.Cover(static_cast<CatalogOwnerRow>(i));for(size_t i=0;i<9;++i)legacy.Supply(static_cast<CatalogInputFamily>(i),current.Current());legacy.runtime_history_known=true;
+    const auto counts=BoundCatalogOwnerSource(catalog_composition_fixture::OwnerCountProfile());const auto partial=BindSourcedCatalogOwnerProfiles(counts,legacy,six,current.Current(),0);
+    check("W25",six.CurrentFamilies()==63&&!partial.supported&&!partial.requested_heap_upper);report["binding"]={{"actual_mask",six.CurrentFamilies()},{"all",511},{"supported",partial.supported},{"upper",partial.requested_heap_upper}};
+    bool noRequests=false;size_t requests{};{observation::Scope epoch(0);auto capturedSource=ReadWorldInputsInputFamily(next);CatalogSourcedInputProfiles frame;const auto a=frame.Add(CatalogInputFamily::WorldInputs,capturedSource),b=frame.Add(CatalogInputFamily::WorldInputs,capturedSource);const auto now=capturedSource.Current();const auto refused=BindSourcedCatalogOwnerProfiles(counts,legacy,frame,now,0);requests=observation::Snapshot().attempts;noRequests=now.supported&&a==CatalogSourcedInputProfiles::Result::Added&&b==CatalogSourcedInputProfiles::Result::Alias&&!refused.supported&&!requests&&!observation::Snapshot().refusals;}
+    check("W23",noRequests&&!observation::Snapshot().live&&!observation::Snapshot().blocks);report["metadata_requests"]=requests;report["layout"]={{"profile",sizeof(CatalogInputVersionSource)},{"frame",sizeof(CatalogSourcedInputProfiles)},{"state",sizeof(WorldGenInputState)}};merge.Retire();
+  }catch(const std::exception &e){++failures;report["exception"]=e.what();}
+  report["status"]=failures?"FAIL":"PASS_SCOPED_WORLD_INPUTS_TYPED_SOURCE";report["failures"]=failures;if(captured)*captured=report;std::ofstream file(output);file<<report.dump(2)<<'\n';return !file?2:failures?1:0;
+}
+inline int RunFull(const char *reportPath,WorldCaseRunner worldCase)
+{
+  const std::filesystem::path output(reportPath);if(std::filesystem::exists(output))return 2;Json report={{"schema","world-inputs-full-source.v1"},{"cases",Json::array()}};size_t failures=0;
+  const auto child=[&](const char *suffix){return output.parent_path()/(output.stem().string()+suffix+".json");};
+  Json boundary,one,two,typed,world;const auto boundaryFile=child("-boundary");const int boundaryCode=RunBoundary(boundaryFile.string().c_str(),&boundary);report["boundary"]=boundary;
+  if(boundaryCode){report["status"]="FAIL_BOUNDARY";report["failures"]=1;report["remaining25"]="NOT_RUN_BOUNDARY_FAILURE";std::ofstream file(output);file<<report.dump(2)<<'\n';return 1;}
+  const auto oneFile=child("-WI1"),twoFile=child("-WI2"),typedFile=child("-typed"),worldFile=child("-world");
+  const bool first=Run(oneFile.string().c_str(),"WI1",&one)==0,second=RunResolved(twoFile.string().c_str(),&two)==0,third=RunTyped(typedFile.string().c_str(),&typed)==0;
+  const bool liveWorld=worldCase&&worldCase(worldFile.string().c_str(),&world)==0;
+  const auto phaseCase=[&](size_t n){return first&&one["cases"][n-1]["status"]=="PASS_SCOPED_WI1";};
+  const auto otherCase=[&](const Json &rows,const std::string &id){for(const auto &row:rows)if(row["id"]==id)return row["pass"].get<bool>();return false;};
+  for(size_t n=1;n<=28;++n){char id[8];std::snprintf(id,sizeof(id),"W%02zu",n);bool good=phaseCase(n);
+    if(n>=13&&n<=16)good=second&&otherCase(two["cases"],id);
+    if(n==19||n==20||n==22||n==23||n==25)good=third&&otherCase(typed["cases"],id);
+    if(n==21)good=first&&second&&one["cases"][20]["status"]=="PARTIAL_WI1_4_OF_5_ROUTES_RESOLVER_PENDING"&&otherCase(two["cases"],"W21_RESOLVER");
+    if(n==26)good=second&&otherCase(two["cases"],id);
+    if(n==27)good=liveWorld;
+    if(n==28)good=boundaryCode==0;
+    const bool pending=n==27&&!worldCase;if(!good&&!pending)++failures;
+    report["cases"].push_back({{"id",id},{"status",pending?"PENDING_SAME_SOURCE_ACTUAL_WORLD":good?"PASS":"FAIL"}});
+  }
+  report["phase_reports"]={{"WI1",one},{"WI2",two},{"typed",typed},{"world",world}};
+  report["status"]=failures?"FAIL":liveWorld?"PASS_SCOPED_WORLD_INPUTS_FULL28_SOURCE":"PASS_SCOPED_WORLD_INPUTS_CPU27_PENDING_WORLD";report["failures"]=failures;report["full28_pass"]=!failures&&liveWorld;report["family_qualified"]=false;report["negative_old_emission_control_required"]=true;report["canonical_required"]=true;
+  std::ofstream file(output);file<<report.dump(2)<<'\n';return !file?2:failures?1:0;
+}
+
 } // namespace cutum::world_inputs_source_fixture

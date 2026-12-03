@@ -2,6 +2,7 @@
 #include "World/Core/WorldCooperativeOps.h"
 #include "Core/Progress/IUProgressSink.h"
 #include "WorldGen/Core/SourceInputStorageCensus.h"
+#include "WorldGen/Core/CatalogInputFamilySource.h"
 #include <fstream>
 
 namespace cutum
@@ -13,7 +14,7 @@ struct WorldInputsWorldBindingProbe
 };
 namespace world_inputs_world_binding_fixture
 {
-inline int Run(const char *reportPath)
+inline int Run(const char *reportPath,nlohmann::json *captured=nullptr)
 {
   using Json=nlohmann::json;const std::filesystem::path output(reportPath);
   if(std::filesystem::exists(output))return 2;Json report={{"schema","world-inputs-world-binding.v1"},{"cases",Json::array()}};
@@ -34,6 +35,9 @@ inline int Run(const char *reportPath)
     require(created.payload.supported&&readonly.GetWorldGenSets().VegetationSections.count("default")==1&&readonly.GetResolvedObjectFeatures().Vegetation.size()==1,"actual_cooperative_create_init_uses_sourced_defaults");
     const auto before=world.GetWorldGenInputState().GetInputSourceSnapshot();(void)readonly.GetWorldGenSets().Terrain.size();(void)readonly.GetResolvedObjectFeatures().Structures.size();
     require(world.GetWorldGenInputState().GetInputSourceSnapshot().revision==before.revision&&world.GetWorldGenInputState().GetInputSourceSnapshot().payload.supported,"const_world_reads_keep_source");
+    {auto containing=std::make_shared<UWorld>(nullptr,nullptr);auto inlineOwner=std::shared_ptr<const WorldGenInputState>(containing,&containing->GetWorldGenInputState());
+      auto typed=ReadWorldInputsInputFamily(inlineOwner);const bool known=typed.Current().supported&&typed.ObjectIdentity()==inlineOwner.get();inlineOwner.reset();containing.reset();
+      require(known&&!typed.Current().supported,"typed_inline_state_uses_real_containing_world_control");}
     WorldGenSets sets;WorldGenObjectEntry entry;entry.ObjectName=std::string(257,'s');entry.Biomes={"plains"};entry.Spacing=17;sets.VegetationSections["world"].Entries={entry};sets.Terrain["surface"].Block="stone";
     world.SetWorldGenSets(sets);const auto &context=WorldOwnedStorageProbe::Context(world);const auto installed=world.GetWorldGenInputState().GetInputSourceSnapshot();
     require(installed.payload.supported&&readonly.GetWorldGenSets().VegetationSections.at("world").Entries[0].ObjectName==entry.ObjectName&&context.ObjectFeatures==&readonly.GetResolvedObjectFeatures()&&WorldOwnedStorageProbe::Source(world).borrowed_context_matches,"actual_set_rebuild_and_primary_borrow_same_resolved_value");
@@ -63,7 +67,7 @@ inline int Run(const char *reportPath)
     report["status"]="PASS_SCOPED_WI2_ACTUAL_WORLD_BINDING";report["W27"]="PASS_ACTUAL_CREATE_LOAD_SET_SAVE_CONST_EDIT_PRIMARY_PATHS";report["family_qualified"]=false;
     report["state_inline"]=sizeof(WorldGenInputState);report["world_inline"]=sizeof(UWorld);
   }catch(const std::exception &e){report["status"]="FAIL";report["exception"]=e.what();}
-  std::ofstream file(output);file<<report.dump(2)<<'\n';return !file?2:report["status"]=="PASS_SCOPED_WI2_ACTUAL_WORLD_BINDING"?0:1;
+  if(captured)*captured=report;std::ofstream file(output);file<<report.dump(2)<<'\n';return !file?2:report["status"]=="PASS_SCOPED_WI2_ACTUAL_WORLD_BINDING"?0:1;
 }
 } // namespace world_inputs_world_binding_fixture
 } // namespace cutum

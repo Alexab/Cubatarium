@@ -4,6 +4,7 @@
 #include "Test/OrdinaryNewObservation.h"
 #include "Test/WorldOwnedStorageFixture.h"
 #include "Test/WorldInputsWorldBindingFixture.h"
+#include "Test/WorldInputsSourceFixture.h"
 #include "Test/TwoWorldCatalogOwnerJoinFixture.h"
 #include <fstream>
 #include <iostream>
@@ -81,6 +82,8 @@ int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;
   const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
+    if(argc==3&&std::string(argv[1])=="--world-inputs-full-source")
+      return world_inputs_source_fixture::RunFull(argv[2],world_inputs_world_binding_fixture::Run);
     if(argc==3&&std::string(argv[1])=="--world-inputs-source")
       return world_inputs_world_binding_fixture::Run(argv[2]);
     if(argc>1 && std::string(argv[1])=="--two-world-catalog-owner-join"){

@@ -500,6 +500,8 @@ static void TestResourceCatalogCensus()
 
 int main(int argc,char **argv)
 {
+  if(argc==3&&std::string(argv[1])=="--world-inputs-source")
+    return cutum::world_inputs_source_fixture::RunFull(argv[2]);
   if(argc==4&&std::string(argv[1])=="--world-inputs-source")
     return cutum::world_inputs_source_fixture::Run(argv[2],argv[3]);
   if(argc==3&&std::string(argv[1])=="--prefab-library-input-source")
