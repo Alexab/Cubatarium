@@ -414,20 +414,45 @@
           ],
           "full_binding_qualified": false,
           "fixture_compile_failures_preserved": 2
+        },
+        {
+          "increment": "PrefabLibrary current index and escaped immutable definition per-typed-input source",
+          "status": "PASS_SCOPED_PREFAB_LIBRARY_INPUT_WITH_COMPATIBILITY",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A02_PREFAB_LIBRARY_INPUT_SOURCE_2026_12_03.json",
+            "size_bytes": 51434,
+            "sha256": "de00d7386410d9bcfd11cfa27288c3e018041d158ee99f45cbc434a44566fb20"
+          },
+          "source_commit": "3e8410752f1dcb44f303b2c377b533fd472dec4b",
+          "family_case_pass": [
+            "PackRegistry",
+            "FeaturesRefs",
+            "BlockMerge",
+            "PrefabLibrary",
+            "ManagedFiles"
+          ],
+          "family_cases_remaining": [
+            "WorldInputs",
+            "CpuTexture",
+            "GpuPublication",
+            "RuntimeText"
+          ],
+          "full_binding_qualified": false,
+          "compile_failure_preserved": 1
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "family_source_progress": {
-        "completed": 4,
-        "remaining": 5,
-        "family_mask": 39,
+        "completed": 5,
+        "remaining": 4,
+        "family_mask": 47,
         "all_families": 511,
         "certificate": {
-          "path": "docs/streaming/S4_02_A02_PACK_REGISTRY_INPUT_SOURCE_2026_12_03.json",
-          "size_bytes": 54605,
-          "sha256": "67e5f30ad7df2f7f1a8c7989717b761093dca48d5d8a8a5eb4f5358f83426749"
+          "path": "docs/streaming/S4_02_A02_PREFAB_LIBRARY_INPUT_SOURCE_2026_12_03.json",
+          "size_bytes": 51434,
+          "sha256": "de00d7386410d9bcfd11cfa27288c3e018041d158ee99f45cbc434a44566fb20"
         },
         "accepted_sources": {
           "BlockMerge": {
@@ -449,6 +474,11 @@
             "path": "docs/streaming/S4_02_A02_PACK_REGISTRY_INPUT_SOURCE_2026_12_03.json",
             "size_bytes": 54605,
             "sha256": "67e5f30ad7df2f7f1a8c7989717b761093dca48d5d8a8a5eb4f5358f83426749"
+          },
+          "PrefabLibrary": {
+            "path": "docs/streaming/S4_02_A02_PREFAB_LIBRARY_INPUT_SOURCE_2026_12_03.json",
+            "size_bytes": 51434,
+            "sha256": "de00d7386410d9bcfd11cfa27288c3e018041d158ee99f45cbc434a44566fb20"
           }
         },
         "full_binding_qualified": false
@@ -589,6 +619,34 @@
         "positive_attempts": 1,
         "failed_runtime_hypotheses": 0,
         "fixture_compile_failures_preserved": 2,
+        "timing_note": "Coding active duration not instrumented;no estimate invented."
+      },
+      "metrics_prefab_library_increment_only": {
+        "scope": "Measured PrefabLibrary source increment including one const-pointer compilation correction",
+        "coding_active_seconds": null,
+        "focused_checks": 20,
+        "related_routes": 6,
+        "consumer_cases": 2,
+        "producer_summaries": {
+          "prefab_candidate": {
+            "cases": 9,
+            "refusal_prefixes": 616
+          },
+          "prefab_owner": {
+            "phases": 2,
+            "refusal_prefixes": 688,
+            "concurrent_reader": true
+          },
+          "candidate": {
+            "cases": 19,
+            "refusal_prefixes": 1708
+          }
+        },
+        "build_seconds": 456.4115736002568,
+        "verification_seconds": 11.859867299441248,
+        "positive_attempts": 1,
+        "failed_runtime_hypotheses": 0,
+        "compile_failures_preserved": 1,
         "timing_note": "Coding active duration not instrumented;no estimate invented."
       }
     },

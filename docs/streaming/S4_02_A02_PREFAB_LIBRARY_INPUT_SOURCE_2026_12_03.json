@@ -1,0 +1,1011 @@
+{
+  "schema": "s4.02.a02.prefab-library-input-source.v1",
+  "status": "PASS_SCOPED_PREFAB_LIBRARY_INPUT_WITH_COMPATIBILITY",
+  "date": "2026-12-03",
+  "source_commit": "3e8410752f1dcb44f303b2c377b533fd472dec4b",
+  "source_sha256": "a95ba54608de5d12dbb6460fc2bbf369cc50a6695c4b852198f96d2e2ca4795f",
+  "accepted_increment": "Original A02 PrefabLibrary per-typed-input source,current mutable library index and escaped immutable definitions across ordinary load/reload/rebind.",
+  "A01": "COMPLETE_REUSED",
+  "A02": "OPEN",
+  "C05_C06_E12": "OPEN",
+  "completed_packages": 35,
+  "total_packages": 42,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "execution_cards_remaining": 24,
+  "full_S0_S6_complete": false,
+  "family_mask": 47,
+  "all_families": 511,
+  "completed_families": 5,
+  "remaining_families": 4,
+  "full_binding_qualified": false,
+  "family_table": [
+    {
+      "id": "PackRegistry",
+      "status": "PASS_SCOPED_ACTUAL_PACK_REGISTRY_IMAGE_SOURCE",
+      "producer_owner": "WorldGenPack/Registry published immutable roots",
+      "remaining_source": "Actual pack/registry retained birth/current image source accepted. Full live owner population/default admission remains A03/A04/C05/C06/E12."
+    },
+    {
+      "id": "FeaturesRefs",
+      "status": "PASS_SCOPED_ACTUAL_PAIRED_BIRTH_AND_DIAGNOSTIC_SOURCE",
+      "producer_owner": "ObjectFeatureConfig/diagnostics and WorldGenRefs published roots",
+      "remaining_source": "Accepted feature/refs births,coherent publications,current diagnostic child. Full owner domain and object/control accounting remain A03/A04/E12."
+    },
+    {
+      "id": "BlockMerge",
+      "status": "PASS_SCOPED_CURRENT_PER_VERSION_PAYLOAD_SOURCE",
+      "producer_owner": "UBlockMergeRegistry plus current distinct placeholder child",
+      "remaining_source": "Accepted current M/cache source snapshots;root generation,child identity/generation;no census."
+    },
+    {
+      "id": "PrefabLibrary",
+      "status": "PASS_SCOPED_ACTUAL_INDEX_AND_ESCAPED_DEFINITION_SOURCE",
+      "producer_owner": "UObjectLibrary current/escaped immutable definitions",
+      "remaining_source": "Actual load/rebind current index and immutable escaped definition sources accepted. Full live owner population/default admission remains A03/A04/C05/C06/E12."
+    },
+    {
+      "id": "WorldInputs",
+      "status": "UNTESTED_SOURCE_NOT_IMPLEMENTED",
+      "producer_owner": "WorldGenSets/world settings owners",
+      "remaining_source": "Parse/default/upgrade and actual copy/replacement histories;unfed public mutation remains unknown."
+    },
+    {
+      "id": "ManagedFiles",
+      "status": "PASS_SCOPED_ACTUAL_DOM_PATH_OWNER_SOURCE",
+      "producer_owner": "ManagedCatalogDocument actual immutable DOM/path/retirement owner,used by real rigid loader",
+      "remaining_source": "Original per-typed-owner A02 source and J01-J04 accepted;all-live owner population/default admission remains A03/A04/C05/C06/E12."
+    },
+    {
+      "id": "CpuTexture",
+      "status": "UNTESTED_SOURCE_NOT_IMPLEMENTED",
+      "producer_owner": "UTextureBaseStorage/CPU atlas/decoded cache owners",
+      "remaining_source": "Actual register/decode/atlas source and retained capacities;decoder ownership once."
+    },
+    {
+      "id": "GpuPublication",
+      "status": "UNTESTED_SOURCE_NOT_IMPLEMENTED",
+      "producer_owner": "UTextureCubeStorage publication CPU metadata",
+      "remaining_source": "Actual descriptor stage/publication version;GL image ownership/per-backend gates remain required independently."
+    },
+    {
+      "id": "RuntimeText",
+      "status": "UNTESTED_SOURCE_NOT_IMPLEMENTED",
+      "producer_owner": "ProceduralSettings/context/selector/owner-label values",
+      "remaining_source": "Actual prospective copy/replacement capacities per typed value;counts only in A03/A04."
+    }
+  ],
+  "acceptance": {
+    "focused_checks": 20,
+    "related_routes": [
+      "pack",
+      "managed",
+      "features",
+      "blockmerge",
+      "whole",
+      "settings"
+    ],
+    "consumer_cases": [
+      "async_io_storage",
+      "catalog_owner_composition"
+    ],
+    "producer_summaries": {
+      "prefab_candidate": {
+        "cases": 9,
+        "refusal_prefixes": 616
+      },
+      "prefab_owner": {
+        "phases": 2,
+        "refusal_prefixes": 688,
+        "concurrent_reader": true
+      },
+      "candidate": {
+        "cases": 19,
+        "refusal_prefixes": 1708
+      }
+    },
+    "constructed": {
+      "attempts": 251,
+      "definitions": 3,
+      "factory": 960,
+      "live_observed": 2848,
+      "pass": true,
+      "retired": true,
+      "source": {
+        "decoder": 0,
+        "overflow": false,
+        "payload_upper": 1888,
+        "supported": true
+      },
+      "weak_factory_only": true
+    },
+    "overlay": {
+      "attempts": 270,
+      "definitions": 1,
+      "factory": 512,
+      "live_observed": 1424,
+      "pass": true,
+      "retired": true,
+      "source": {
+        "decoder": 0,
+        "overflow": false,
+        "payload_upper": 912,
+        "supported": true
+      },
+      "weak_factory_only": true
+    },
+    "wide": {
+      "attempts": 6553,
+      "definitions": 1,
+      "factory": 512,
+      "live_observed": 115310,
+      "pass": true,
+      "retired": true,
+      "source": {
+        "decoder": 0,
+        "overflow": false,
+        "payload_upper": 114798,
+        "supported": true
+      },
+      "weak_factory_only": true
+    },
+    "diagnostic": {
+      "factory": 960,
+      "live_observed": 2944,
+      "pass": true,
+      "source": {
+        "decoder": 0,
+        "overflow": false,
+        "payload_upper": 1984,
+        "supported": true
+      }
+    },
+    "real_final_request_refusals": [
+      {
+        "baseline_requests": 96,
+        "offset": 95,
+        "passed": true,
+        "preserved": true,
+        "retry": true,
+        "route": 0
+      },
+      {
+        "baseline_requests": 17,
+        "offset": 16,
+        "passed": true,
+        "preserved": true,
+        "retry": true,
+        "route": 1
+      }
+    ],
+    "control": {
+      "actual_checks": [
+        true,
+        true,
+        false
+      ],
+      "remaining17": "UNTESTED_EXPECTED_CONTROL_BOUNDARY",
+      "ordinary_definition_semantics_preserved": true,
+      "actual_mask": 39,
+      "prefab_source_bit": 0,
+      "index_and_escaped_source_unqualified": true,
+      "exact_source_restoration": true
+    },
+    "layout": {
+      "birth": 48,
+      "definition": 208,
+      "library": 272,
+      "pending": 72,
+      "source_frame": 1240,
+      "stored_entry": 64,
+      "version_source": 136,
+      "voxel": 48
+    },
+    "independent_refs_checked": 123
+  },
+  "operation_source_rules": [
+    "Fresh actual prefab compiler feeds retained tag and voxel child data at successful insertion. Finish reads fixed strings and actual vector shapes only;no completed graph census,test reread,parser/candidate peak or allocation history.",
+    "Private opaque definition birth records live beside existing owning map entries. GetShared remains compatible;new coherent definition+source getter can carry actual old record when escaping. Published map values are const definitions.",
+    "Index source maintains retained current definition/key payload and actual diagnostic-key text through real insertion,replacement and diagnostic-copy producers. Snapshot reads O(1) current hash shapes/counts under the existing lock. Revision advances only at successful load/rebind commit.",
+    "Rebind clones actual fields and vectors while declaring each new destination capacity;it does not reuse old spare-capacity totals. All changed definitions/diagnostic copy/pending metadata finish before first install. Old escaped definitions remain immutable and source-valid;old current-index revision invalidates.",
+    "Current library index and an escaped definition are alternative typed owners within family8. Multiple live owner population/alias union/default admission remains A03/A04;this step does not claim that whole domain.",
+    "Normal index payload1888 plus actual factories960 equals live2848. Overlay current payload912+factories512 equals1424;overwritten definitions excluded. Wide257tags/513long-type voxels payload114798+factories512 equals115310. Diagnostic insertion/copy/dedup payload1984+factories960 equals2944.",
+    "No-op rebind preserves revision/identity and allocates0. Source capture/revalidation allocates0. Actual last load96/request95 and rebind17/request16 refusals preserve prior complete index/payload/source/revision and retire;identical retries succeed.",
+    "Definition208 and ObjectVoxel48 unchanged;existing birth48/profile136/frame1240 unchanged. Library272 includes new56-byte instance scalars/revision. Existing map stored value64 includes48 opaque metadata;actual object node increases48 including sentinel. Pending rows72 are modeled by exact types in directory/rebind bounds. No auxiliary metadata map.",
+    "Unknown cannot become known by rereading output or by partial replacement. Revision overflow saturates and invalidates source;unknown/unfed definition copies,swapped records,wrong controls/versions and conflicting index controls refuse.",
+    "Genuine actual LoadFile definition birth omission preserves ordinary data and existing4 families but makes both index/escaped source unqualified:mask39,expected failure at source predicate only;remaining17 control predicates expected UNTESTED. Exact original CPP restored before positive.",
+    "Original full prefab candidate/owner binding/refusal/retry/no-op/filesystem/concurrent-reader suites reused after changing actual producers and exact node/pending models;full candidate suite also passes. One const-pointer compilation failure preserved with no CPU execution claimed;stored immutable pointers corrected without data layout change.",
+    "Original per-typed-owner A02 acceptance only. Selected5 families47 still refuse missing4 with0 upper despite complete legacy maxima;all18 actual owner rows/default admission remain A03/A04 after A05-A08. Original full S0-S6 scope retained."
+  ],
+  "new_inline_source_for_E12": {
+    "library_instance_delta": 56,
+    "current_library_instance": 272,
+    "stored_value_delta": 48,
+    "current_stored_value": 64,
+    "current_pending_row": 72,
+    "definition_layout_delta": 0,
+    "new_auxiliary_metadata_allocations": 0,
+    "scope": "Actual per-instance/node/pending metadata only;no full live-owner/process closure."
+  },
+  "metrics_this_increment_only": {
+    "scope": "Measured PrefabLibrary source increment including one const-pointer compilation correction",
+    "coding_active_seconds": null,
+    "focused_checks": 20,
+    "related_routes": 6,
+    "consumer_cases": 2,
+    "producer_summaries": {
+      "prefab_candidate": {
+        "cases": 9,
+        "refusal_prefixes": 616
+      },
+      "prefab_owner": {
+        "phases": 2,
+        "refusal_prefixes": 688,
+        "concurrent_reader": true
+      },
+      "candidate": {
+        "cases": 19,
+        "refusal_prefixes": 1708
+      }
+    },
+    "build_seconds": 456.4115736002568,
+    "verification_seconds": 11.859867299441248,
+    "positive_attempts": 1,
+    "failed_runtime_hypotheses": 0,
+    "compile_failures_preserved": 1,
+    "timing_note": "Coding active duration not instrumented;no estimate invented."
+  },
+  "historical_compile_failure": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r1/control-r1/build/outcome.json",
+    "size_bytes": 654902,
+    "sha256": "d3b3c7fb16b9216bb02e8a606b97b281f123d0d050928e9cbb88107f8e1c9ae6"
+  },
+  "evidence": {
+    "freeze": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/source-freeze.json",
+      "size_bytes": 331518,
+      "sha256": "2a97156c5fb4ccd686113823c11a1be2e522a8ec4fc8f37abc490e2dae5a7114"
+    },
+    "positive": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/outcome.json",
+      "size_bytes": 329853,
+      "sha256": "98b4c81e87330c7584ec3cd01021eb649050ad002bf2eb61c76bee6726c1cc21"
+    },
+    "canonical": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/canonical-release/outcome.json",
+      "size_bytes": 1892,
+      "sha256": "9a62fb293c54348b77aca8314f4c7aeb2db61451d24a4fb2cdd8949488ed23a4"
+    },
+    "compatibility": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-compatibility-r2/compatibility-outcome-r1.json",
+      "size_bytes": 2018708,
+      "sha256": "eaa6c3a77e7f7810be4a26f4adfb1b348a8aff12d3d8c2c42f1a0763bd703eff"
+    },
+    "producer_regression": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/producer-regression/outcome.json",
+      "size_bytes": 328251,
+      "sha256": "589230d5faa5baa736779c6a2b679a2f6a362082db8b14ea5480273e7915275a"
+    },
+    "independent": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/independent-verification.json",
+      "size_bytes": 42587,
+      "sha256": "8e61655d1da840c70411f0bbad726efd7bf46872a93415147da284f2898a63c2"
+    },
+    "source_patch": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/source-change.patch",
+      "size_bytes": 45519,
+      "sha256": "0791292325b918d35ce6ee30d02021433df50e290d77de7c1070913e55a0135b"
+    },
+    "prior_plan_snapshot": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/checkpoint-r1/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
+      "size_bytes": 66200,
+      "sha256": "a9b40902b74f3d0bdb6bf79fcfc51bd5e0a78afe694383b847bc9a7355db6675"
+    }
+  },
+  "protected_refs": [
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/proposed/CMakeLists.txt",
+      "size_bytes": 195603,
+      "sha256": "56b73a8eae4bae0adc862f648b38021b72261540377e87959985b7a1593ecc98"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/proposed/src/World/Objects/ObjectLibrary.h",
+      "size_bytes": 5432,
+      "sha256": "88a5d85acb458aa5e3797df63b66ee977ddb82d4e7af1e1036ee8f3fc4160d9c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/proposed/src/World/Objects/ObjectLibrary.cpp",
+      "size_bytes": 18483,
+      "sha256": "73c96f70ec3a782b6bc592ee0d27647c409a5ba2255e372e49639b84683922fe"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/proposed/src/WorldGen/Core/ImmutableCatalogInputSource.h",
+      "size_bytes": 1369,
+      "sha256": "9b3f7b5ceb946cf586b00fa020938278835c2c9300ba73d1d421671aadbda131"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/proposed/src/WorldGen/Core/PrefabRetainedSource.h",
+      "size_bytes": 2029,
+      "sha256": "48fe7ead53a68c94ee830bbb47940f23baefc65ce93f0aecf5476ca650ea0f3d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/proposed/src/WorldGen/Core/PrefabConstructionComposition.h",
+      "size_bytes": 4951,
+      "sha256": "77603d2ddc7f8792335f861d9889d8bd2ee7736dae5e8022694b634cebd03631"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/proposed/src/WorldGen/Core/CatalogInputFamilySource.h",
+      "size_bytes": 14998,
+      "sha256": "9b67f20f9124a537e1770689b7cabafd59ebc49712473894940a65dd4456e1d9"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/proposed/src/Test/PrefabLibraryInputSourceFixture.h",
+      "size_bytes": 17880,
+      "sha256": "a9dd0db723fe209fd2e146d486e2ecfa10c204296e8e1654dca9be6eb3779f5e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/proposed/src/Test/WorldGenScatterBlockResolveTest.cpp",
+      "size_bytes": 36525,
+      "sha256": "d143ed0625a8dbf2a0512f1b9b698355b03d03837162104b5ea3319ec5a3783c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r1/control-r1/build/outcome.json",
+      "size_bytes": 654902,
+      "sha256": "d3b3c7fb16b9216bb02e8a606b97b281f123d0d050928e9cbb88107f8e1c9ae6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r1/source-freeze.json",
+      "size_bytes": 331518,
+      "sha256": "1a665f6394dd7952c348772b37e639947f7799bd1cc51011f986a0ac8eb0242e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r1/proposed/CMakeLists.txt",
+      "size_bytes": 195603,
+      "sha256": "56b73a8eae4bae0adc862f648b38021b72261540377e87959985b7a1593ecc98"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r1/proposed/src/World/Objects/ObjectLibrary.h",
+      "size_bytes": 5414,
+      "sha256": "acb37abbc0d150e206303437f618c9950ece55d2c903c68af08484b762f3abd0"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r1/proposed/src/World/Objects/ObjectLibrary.cpp",
+      "size_bytes": 18390,
+      "sha256": "c20f78f2a1d13f9f80c2146e14da6e8ee5001e934bec95a0ff2b1636efa7bb06"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r1/proposed/src/WorldGen/Core/ImmutableCatalogInputSource.h",
+      "size_bytes": 1369,
+      "sha256": "9b3f7b5ceb946cf586b00fa020938278835c2c9300ba73d1d421671aadbda131"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r1/proposed/src/WorldGen/Core/PrefabRetainedSource.h",
+      "size_bytes": 2029,
+      "sha256": "48fe7ead53a68c94ee830bbb47940f23baefc65ce93f0aecf5476ca650ea0f3d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r1/proposed/src/WorldGen/Core/PrefabConstructionComposition.h",
+      "size_bytes": 4951,
+      "sha256": "77603d2ddc7f8792335f861d9889d8bd2ee7736dae5e8022694b634cebd03631"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r1/proposed/src/WorldGen/Core/CatalogInputFamilySource.h",
+      "size_bytes": 14998,
+      "sha256": "9b67f20f9124a537e1770689b7cabafd59ebc49712473894940a65dd4456e1d9"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r1/proposed/src/Test/PrefabLibraryInputSourceFixture.h",
+      "size_bytes": 17880,
+      "sha256": "a9dd0db723fe209fd2e146d486e2ecfa10c204296e8e1654dca9be6eb3779f5e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r1/proposed/src/Test/WorldGenScatterBlockResolveTest.cpp",
+      "size_bytes": 36525,
+      "sha256": "d143ed0625a8dbf2a0512f1b9b698355b03d03837162104b5ea3319ec5a3783c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r1/controlled-ObjectLibrary.cpp",
+      "size_bytes": 18363,
+      "sha256": "579d2b67aa01602fe1b9512239509fc8ecd432628faa8aef5a8b0e493bc0a91c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r1/run_prefab_library.py",
+      "size_bytes": 10066,
+      "sha256": "50d93b6db7e1c0103ce9497d1dbda3480b7aa9b6eef8197e56799dd312c42623"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r1/source-review.json",
+      "size_bytes": 4610,
+      "sha256": "210c7bcf558447e817d359a12d583377469482009272d5af2e618cdadb22f4ce"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r1/preregistration.json",
+      "size_bytes": 8093,
+      "sha256": "75e8bc913a7ba23bc13d8d4e5959741b3e78a0dcb33cd5d24bb2998ca9ac119a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r1/control-r1/build/stdout.log",
+      "size_bytes": 13616,
+      "sha256": "8322a8608eb480d29a9d22046604daba805a246b15819bd042f2d79552947581"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r1/control-r1/build/stderr.log",
+      "size_bytes": 1832,
+      "sha256": "31ab266d8e3e69ac1036db56c0c05f5af3186eb150ae004b3f44841be2c66750"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r1/control-r1/restoration.json",
+      "size_bytes": 327212,
+      "sha256": "42197a8206cf20605223a33955fd291712b81996ad508034ebd151004cb0e7d8"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/source-freeze.json",
+      "size_bytes": 331518,
+      "sha256": "2a97156c5fb4ccd686113823c11a1be2e522a8ec4fc8f37abc490e2dae5a7114"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/controlled-ObjectLibrary.cpp",
+      "size_bytes": 18456,
+      "sha256": "7ccee54d6a12ba88f8a920e4ab903b1c932d182c8f7798e55b812a8c1b420aef"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/run_prefab_library.py",
+      "size_bytes": 10066,
+      "sha256": "50d93b6db7e1c0103ce9497d1dbda3480b7aa9b6eef8197e56799dd312c42623"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/source-review.json",
+      "size_bytes": 4657,
+      "sha256": "04acfc443054829dde1a37ebb13b0fffc254d5f4dd0b960c49f9acf7c9b1fed8"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/preregistration.json",
+      "size_bytes": 8998,
+      "sha256": "16711bda82c54e93b136b288682acb018ec888a7b46f81bffc380c0c83804584"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/outcome.json",
+      "size_bytes": 329853,
+      "sha256": "98b4c81e87330c7584ec3cd01021eb649050ad002bf2eb61c76bee6726c1cc21"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/build/outcome.json",
+      "size_bytes": 655189,
+      "sha256": "c587e5af1d6defaee0114387c43a6081f41439447628d61443891265ffe01f74"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/build/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 2914304,
+      "sha256": "80a363cabe7613f7adfdbc11751445a6e6c2edab26a8e3c2b9895ac2db83eaf0"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/build/stdout.log",
+      "size_bytes": 6219,
+      "sha256": "13e37e17d5b74c16e2e6de117a87f06e9c976b17288c7d5d6a68c5b5c571a5b4"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/build/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/control-r1/restoration.json",
+      "size_bytes": 327472,
+      "sha256": "259e49324c597220e2b3c78233a7b0e479434c2db9f59562bdbbbfb4448d4e2e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/control-r1/focused/outcome.json",
+      "size_bytes": 657651,
+      "sha256": "d03ad63147142dc6b05adbf6c5d8f8536b6a7e0a2c7800231a3179b03e08ca83"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/control-r1/build/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 2914304,
+      "sha256": "31a60654163036b4d234fe0ac5717708f152651c4f193aed431803d72bb6b964"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/control-r1/build/outcome.json",
+      "size_bytes": 655184,
+      "sha256": "af7a6896b30342eea7e74cd4b04c9b9e4c6754b401ed337c0cae2b046b228f3f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/control-r1/build/stdout.log",
+      "size_bytes": 6275,
+      "sha256": "40ecd728aa70c44c465363fc84e9e6c4bddcf570570b28f7a128d28f6c151d62"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/control-r1/build/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/control-r1/focused/raw.json",
+      "size_bytes": 1094,
+      "sha256": "fb33084c0f6801710f2e6e234b4a892dcb5baf1c541041b375963b5846d86d42"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/control-r1/focused/stdout.log",
+      "size_bytes": 358,
+      "sha256": "109c620d872e3b05dd4a2f26a398c094ab9cf70e9ec8a499ac1ecbb0529a3251"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/control-r1/focused/stderr.log",
+      "size_bytes": 584,
+      "sha256": "9bf8b0b9414d0e4704a86d9b898f98229b3fe62f99e5f3d25d895fa9516376af"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/focused/outcome.json",
+      "size_bytes": 656290,
+      "sha256": "735fed42e5bc274bf81e927a366d63d1a0127d3ac56104c2b44c951ada330988"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/focused/raw.json",
+      "size_bytes": 4994,
+      "sha256": "ab7a3a9fa684c55e1c555b0d2c5025a41327d9ff3f4308bf30224b6db7366f7f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/focused/stdout.log",
+      "size_bytes": 2525,
+      "sha256": "9acffe4c6eb33b13cf50b3780bf77363772af7678380ba2fe0a3673992cc0135"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/focused/stderr.log",
+      "size_bytes": 3370,
+      "sha256": "19d5dc4f1a3a3f0a71f3605e1b49e8fd068b35dcdbcd2f98d7c1964c5384f4d1"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/pack/outcome.json",
+      "size_bytes": 656268,
+      "sha256": "7d63659d6ef4dfc4e11dd1e03c7cda701dc148a0e5f814c3f0df6d47f44f5b3d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/pack/raw.json",
+      "size_bytes": 4867,
+      "sha256": "83a8c43f8dd61a1b8ccf78d192ee268f97c0a0fe48fe407571780d48457dfdb5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/pack/stdout.log",
+      "size_bytes": 982,
+      "sha256": "121923664ead27562c2d5322466d04d10949091ad498d4c0e20794df98704f94"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/pack/stderr.log",
+      "size_bytes": 300,
+      "sha256": "c49092a7e6a017f538e5d09c708e5ba2c6e91dcca3178ed681712df1352db19c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/managed/outcome.json",
+      "size_bytes": 656325,
+      "sha256": "8731208af37ba1bcc4ba68f0cf843f86d0bbfabe8c361b506bafab232b3d1f22"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/managed/raw.json",
+      "size_bytes": 1660,
+      "sha256": "ec38bf35f9c453fc9257756ef2c12a4a5a66bc78948e5b39f6291ea7378fab50"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/managed/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/managed/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/features/outcome.json",
+      "size_bytes": 656613,
+      "sha256": "7542950b7579e3e546ba2a854029035c26cfdf65f6a0f96164ea0b44543de8fd"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/features/raw.json",
+      "size_bytes": 4416,
+      "sha256": "d09811c68827e3bc5cc433aa12f2eb10511912f8b96fb0d95e8671fa25e29f41"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/features/stdout.log",
+      "size_bytes": 418,
+      "sha256": "64a7eb8317b68faeccee2026bb4e0dc65bea136f99d995e92df6cb8e89137a29"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/features/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/blockmerge/outcome.json",
+      "size_bytes": 656538,
+      "sha256": "145088580ae54b5256a865f2087770ca5315fd741580a8f2de3909effb2bd30c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/blockmerge/raw.json",
+      "size_bytes": 4171,
+      "sha256": "20da9e87b89d79c7ecf788a693a21093b1566e7e2066f122d1ca890bd67871cd"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/blockmerge/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/blockmerge/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/whole/outcome.json",
+      "size_bytes": 656412,
+      "sha256": "22592e1b8febe9ee390c357d4411d65ec75cf9bab790b389f53451339514e3be"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/whole/raw.json",
+      "size_bytes": 51187,
+      "sha256": "7ff4871bfeb26082b68197a1eb1b9dbac67b66c58a885fd8260bdc99dfc213bc"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/whole/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/whole/stderr.log",
+      "size_bytes": 9240,
+      "sha256": "4189ad0c6800ccec44e91a6062d6a897cf661295907709235a7f0d8b9b6d4a9a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/settings/outcome.json",
+      "size_bytes": 656112,
+      "sha256": "ed2b35b12d72ce23436bd25c5d46394f916c7ba53e1f5254db9bdafd0ccf567e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/settings/raw.json",
+      "size_bytes": 3875,
+      "sha256": "eec37dcf871473518b6973c8b1608c975611a4bf9a221c8f026da4a53b006005"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/settings/stdout.log",
+      "size_bytes": 173977,
+      "sha256": "fd2fbf0eb11c5431a6ad2dc4a3413ea3bba258f1da3549dd8c9a3e77870d6542"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/positive-r1/settings/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/canonical-release/outcome.json",
+      "size_bytes": 1892,
+      "sha256": "9a62fb293c54348b77aca8314f4c7aeb2db61451d24a4fb2cdd8949488ed23a4"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/canonical-release/stdout.log",
+      "size_bytes": 23286,
+      "sha256": "e043943adf2d49a818bc5890f2fbfae29f370cc5aaf21dbc13504dd68712413d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/canonical-release/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/canonical-release/verified-Cubatarium.exe",
+      "size_bytes": 21189632,
+      "sha256": "0d99ada677450c54f3924f0fd73ca7cca7ca9263167720b0e1fce37b04637b47"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/canonical-release/release-provenance.json",
+      "size_bytes": 329966,
+      "sha256": "9a258f9fc86fda41f8a4517e4be055e86469c83a9520b2cfa7145406408d03ff"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-compatibility-r2/compatibility-outcome-r1.json",
+      "size_bytes": 2018708,
+      "sha256": "eaa6c3a77e7f7810be4a26f4adfb1b348a8aff12d3d8c2c42f1a0763bd703eff"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/sdk-source-archive-r2/vector",
+      "size_bytes": 169028,
+      "sha256": "b254d6fc250164a9f4e71ea66e2c1e9401cb2bf8b0056550fd92135518450b51"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/sdk-source-archive-r2/xstring",
+      "size_bytes": 170303,
+      "sha256": "ab80a6b60196246d1c8653e6d55f78e3cbaaf4207860a37cf6996cdc833eea7a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/sdk-source-archive-r2/type_traits",
+      "size_bytes": 117009,
+      "sha256": "c04ca6a9f8e48aaa077714c8a34cb52f00216d5de9e0d05065642c19cf41c1d5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-manifests-proposal-r1/sdk-source-archive-r1/algorithm",
+      "size_bytes": 576016,
+      "sha256": "37280fad4a6522ecaac9307f2e0daeafe5d5e25a40a994d61b744181d669dd38"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-manifests-proposal-r1/sdk-source-archive-r1/filesystem",
+      "size_bytes": 192087,
+      "sha256": "443c33b031b1a1794429227d4bcc1970524117ad8d6e3991f38ec0764ea0efd1"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-manifests-proposal-r1/sdk-source-archive-r1/xutility",
+      "size_bytes": 352139,
+      "sha256": "44344065c26095b03a7228d2c733d41532ae99a56bbadf052baba64d22e39a9d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-load-pending-proposal-r1/sdk-source-archive-r1/xfilesystem_abi.h",
+      "size_bytes": 17564,
+      "sha256": "f1b10e1d823eae8a4624ed86e247548637d957dadc2f68222bad12ca17d3ec98"
+    },
+    {
+      "path": "build/desktop-msvc/vcpkg_installed/x64-windows-static/include/nlohmann/detail/input/input_adapters.hpp",
+      "size_bytes": 19635,
+      "sha256": "01fa7af8fdd1ba7b1c12089bf92783f70d09a93db7564e4df70544fc85304de6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-load-pending-proposal-r1/sdk-source-archive-r1/json_input_adapters.hpp",
+      "size_bytes": 19635,
+      "sha256": "01fa7af8fdd1ba7b1c12089bf92783f70d09a93db7564e4df70544fc85304de6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-compatibility-r2/async_io_storage-r1/async_io_storage_test.exe",
+      "size_bytes": 4005376,
+      "sha256": "57f707cdb4d19389f1195656f614b7389b884260ed9e7ea0a057476d7061955f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-compatibility-r2/async-io-build-r1/outcome.json",
+      "size_bytes": 655431,
+      "sha256": "ae18c75e8bf346562c1582dabb5547d7ac1283b38184f0ce0dbeca54e6d5edfb"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-compatibility-r2/async-io-build-r1/async_io_storage_test.exe",
+      "size_bytes": 4005376,
+      "sha256": "57f707cdb4d19389f1195656f614b7389b884260ed9e7ea0a057476d7061955f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-compatibility-r2/async-io-build-r1/stdout.log",
+      "size_bytes": 14551,
+      "sha256": "38607d226583fafbc5d275037d1462245046b01c679d3e1a04203dfe43484866"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-compatibility-r2/async-io-build-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-compatibility-r2/async_io_storage-r1/raw.json",
+      "size_bytes": 240805,
+      "sha256": "064dd798d35879090a1d96451f311bd4409a726c34b80d146de66968ca2b5baa"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-compatibility-r2/async_io_storage-r1/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-compatibility-r2/async_io_storage-r1/stderr.log",
+      "size_bytes": 125,
+      "sha256": "b3736e19e527e915ee632fcbafa18ba8778372e93632f880415af76747a35a1a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-compatibility-r2/async_io_storage-r1/outcome.json",
+      "size_bytes": 656126,
+      "sha256": "d513432d040f91a1f05a88f3a48dc61a69a457f5c9c47b3e6c2da6219f49eb32"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-compatibility-r2/catalog_owner_composition-r1/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 2914304,
+      "sha256": "80a363cabe7613f7adfdbc11751445a6e6c2edab26a8e3c2b9895ac2db83eaf0"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-compatibility-r2/catalog_owner_composition-r1/raw.json",
+      "size_bytes": 4962,
+      "sha256": "c0134dd80ac38331cd360c4e4366f2a9a1f77571900ab2467b84d2c4372cdf8b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-compatibility-r2/catalog_owner_composition-r1/stdout.log",
+      "size_bytes": 95872,
+      "sha256": "30690f0e39e59ace3068be3bc231e0bb99bfcd4e4f814a9ccb2c1089deca9a7b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-compatibility-r2/catalog_owner_composition-r1/stderr.log",
+      "size_bytes": 17101,
+      "sha256": "89cebcd50bd5d97169aa2abf6ac70824165b126940b9f761dcf5c22d35f1c809"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-compatibility-r2/catalog_owner_composition-r1/outcome.json",
+      "size_bytes": 656163,
+      "sha256": "98fe59bc8a820b3afa4639acb6a6083cfd980f434d1cb0719ab1fd25879a402e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/producer-regression/outcome.json",
+      "size_bytes": 328251,
+      "sha256": "589230d5faa5baa736779c6a2b679a2f6a362082db8b14ea5480273e7915275a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/producer-regression/build/outcome.json",
+      "size_bytes": 328003,
+      "sha256": "6cd5005e07deed85fa82b50bbe64f74e25705bb42efa9509dd50eadbe600f3df"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/producer-regression/build/worldgen_sets_source_envelope_test.exe",
+      "size_bytes": 1973760,
+      "sha256": "dc7a145ce49165f49d53b5e45d64c8e5a4b577820ee0f797819947d68b4fe346"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/producer-regression/build/stdout.log",
+      "size_bytes": 1345,
+      "sha256": "37abe095b434f16d7107f78c54cf38954b293e4bca803acf5b7ae05887c7429d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/producer-regression/build/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/producer-regression/prefab_candidate/outcome.json",
+      "size_bytes": 328725,
+      "sha256": "0b8c92c3c79531c49acd03c04516bbc40f6fb22438586751c690553af5b5048a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/producer-regression/prefab_candidate/raw.json",
+      "size_bytes": 2215,
+      "sha256": "a4ea5cdb93792df2815c4beabb14ddf5d18cb4a0c4b4ded59fae757dc77ba86c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/producer-regression/prefab_candidate/stdout.log",
+      "size_bytes": 1497,
+      "sha256": "07edd4e5d0e57524ff9cad116f4cb41d545d6028664d9780f17f8520389bce95"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/producer-regression/prefab_candidate/stderr.log",
+      "size_bytes": 3173935,
+      "sha256": "7b2a74e70b2bd7f02de47d6d920cfd54847d3079027885d147c8c2ed1dd10ea2"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/producer-regression/prefab_owner/outcome.json",
+      "size_bytes": 328743,
+      "sha256": "1d6886396043801742fb00d8ba185208bdcc9cf42f149e7906814c9884ae4d69"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/producer-regression/prefab_owner/raw.json",
+      "size_bytes": 2599,
+      "sha256": "5bb5580e89b0aea3d54f97e0d0f11e7003832e70b32359d200444ac645606e3c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/producer-regression/prefab_owner/stdout.log",
+      "size_bytes": 142143,
+      "sha256": "794d9a09aa84dbf81e7d25e42615655a38a027d3f7dfb51539edff082efa1f26"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/producer-regression/prefab_owner/stderr.log",
+      "size_bytes": 938870,
+      "sha256": "fa630b9c42f7592d55eef819c85b252bb305b0d22a6918ed3c2cb42af4b1991f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/producer-regression/candidate/outcome.json",
+      "size_bytes": 328688,
+      "sha256": "50510a4563e13f39e28ed6eee81e6dc656dc408968b261e25762eb5e586a0421"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/producer-regression/candidate/raw.json",
+      "size_bytes": 6416,
+      "sha256": "0bfbc9b6d079e0f849f39480d4c26ba729cdbcf7e58b894b1e9af3d655512c0f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/producer-regression/candidate/stdout.log",
+      "size_bytes": 4256,
+      "sha256": "5ee2248f25c7dd0f09a1fb1bef2322fe3d99e808f56ffe9e0c832ea854058af1"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/producer-regression/candidate/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/producer_regression.py",
+      "size_bytes": 3221,
+      "sha256": "b429953bd59bae79da19c71d1c7e3792ce3f2b874285ab8a0bc3f1b7cc4fc61e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/independent_reader.py",
+      "size_bytes": 12580,
+      "sha256": "5040005479e01751357125de0767cbec0e78496781497d1ba8b918c85f8aded4"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-prefab-library-input-execution-r2/source-change.patch",
+      "size_bytes": 45519,
+      "sha256": "0791292325b918d35ce6ee30d02021433df50e290d77de7c1070913e55a0135b"
+    }
+  ],
+  "historical_source_pins": {
+    "CMakeLists.txt": {
+      "commit": "3e8410752f1dcb44f303b2c377b533fd472dec4b",
+      "git_blob_lf_sha256": "dcec246080b8aee44b8ab8c8f53da191d61f1c1f7a3f316b34e9fa07acd0b6e1",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-prefab-library-input-execution-r2\\proposed\\CMakeLists.txt",
+        "sha256": "56b73a8eae4bae0adc862f648b38021b72261540377e87959985b7a1593ecc98",
+        "bytes": 195603
+      }
+    },
+    "src/World/Objects/ObjectLibrary.h": {
+      "commit": "3e8410752f1dcb44f303b2c377b533fd472dec4b",
+      "git_blob_lf_sha256": "b52809802e54491b2f5d77053935fb94d9a18e69d037760656546a3f87c47a9b",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-prefab-library-input-execution-r2\\proposed\\src\\World\\Objects\\ObjectLibrary.h",
+        "sha256": "88a5d85acb458aa5e3797df63b66ee977ddb82d4e7af1e1036ee8f3fc4160d9c",
+        "bytes": 5432
+      }
+    },
+    "src/World/Objects/ObjectLibrary.cpp": {
+      "commit": "3e8410752f1dcb44f303b2c377b533fd472dec4b",
+      "git_blob_lf_sha256": "38c426c0f4eec8a3a5042b47016ae17ac4fe30d05f56f9c030cadd264921339f",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-prefab-library-input-execution-r2\\proposed\\src\\World\\Objects\\ObjectLibrary.cpp",
+        "sha256": "73c96f70ec3a782b6bc592ee0d27647c409a5ba2255e372e49639b84683922fe",
+        "bytes": 18483
+      }
+    },
+    "src/WorldGen/Core/ImmutableCatalogInputSource.h": {
+      "commit": "3e8410752f1dcb44f303b2c377b533fd472dec4b",
+      "git_blob_lf_sha256": "9b3f7b5ceb946cf586b00fa020938278835c2c9300ba73d1d421671aadbda131",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-prefab-library-input-execution-r2\\proposed\\src\\WorldGen\\Core\\ImmutableCatalogInputSource.h",
+        "sha256": "9b3f7b5ceb946cf586b00fa020938278835c2c9300ba73d1d421671aadbda131",
+        "bytes": 1369
+      }
+    },
+    "src/WorldGen/Core/PrefabRetainedSource.h": {
+      "commit": "3e8410752f1dcb44f303b2c377b533fd472dec4b",
+      "git_blob_lf_sha256": "48fe7ead53a68c94ee830bbb47940f23baefc65ce93f0aecf5476ca650ea0f3d",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-prefab-library-input-execution-r2\\proposed\\src\\WorldGen\\Core\\PrefabRetainedSource.h",
+        "sha256": "48fe7ead53a68c94ee830bbb47940f23baefc65ce93f0aecf5476ca650ea0f3d",
+        "bytes": 2029
+      }
+    },
+    "src/WorldGen/Core/PrefabConstructionComposition.h": {
+      "commit": "3e8410752f1dcb44f303b2c377b533fd472dec4b",
+      "git_blob_lf_sha256": "77603d2ddc7f8792335f861d9889d8bd2ee7736dae5e8022694b634cebd03631",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-prefab-library-input-execution-r2\\proposed\\src\\WorldGen\\Core\\PrefabConstructionComposition.h",
+        "sha256": "77603d2ddc7f8792335f861d9889d8bd2ee7736dae5e8022694b634cebd03631",
+        "bytes": 4951
+      }
+    },
+    "src/WorldGen/Core/CatalogInputFamilySource.h": {
+      "commit": "3e8410752f1dcb44f303b2c377b533fd472dec4b",
+      "git_blob_lf_sha256": "9b67f20f9124a537e1770689b7cabafd59ebc49712473894940a65dd4456e1d9",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-prefab-library-input-execution-r2\\proposed\\src\\WorldGen\\Core\\CatalogInputFamilySource.h",
+        "sha256": "9b67f20f9124a537e1770689b7cabafd59ebc49712473894940a65dd4456e1d9",
+        "bytes": 14998
+      }
+    },
+    "src/Test/PrefabLibraryInputSourceFixture.h": {
+      "commit": "3e8410752f1dcb44f303b2c377b533fd472dec4b",
+      "git_blob_lf_sha256": "a9dd0db723fe209fd2e146d486e2ecfa10c204296e8e1654dca9be6eb3779f5e",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-prefab-library-input-execution-r2\\proposed\\src\\Test\\PrefabLibraryInputSourceFixture.h",
+        "sha256": "a9dd0db723fe209fd2e146d486e2ecfa10c204296e8e1654dca9be6eb3779f5e",
+        "bytes": 17880
+      }
+    },
+    "src/Test/WorldGenScatterBlockResolveTest.cpp": {
+      "commit": "3e8410752f1dcb44f303b2c377b533fd472dec4b",
+      "git_blob_lf_sha256": "cfde8191defa625147546833151b2f0913e394f878da6baeeb3807653e4409bc",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-prefab-library-input-execution-r2\\proposed\\src\\Test\\WorldGenScatterBlockResolveTest.cpp",
+        "sha256": "d143ed0625a8dbf2a0512f1b9b698355b03d03837162104b5ea3319ec5a3783c",
+        "bytes": 36525
+      }
+    }
+  },
+  "source_pin_policy": "Historical Git commit/blob LF pins and immutable archives;current source and live plan may evolve.",
+  "remaining": [
+    "A02 four input families:WorldInputs,CpuTexture,GpuPublication,RuntimeText. Next WorldInputs actual parse/default/upgrade and copy/replacement histories.",
+    "A05-A08 then A03 full18 actual owner rows and A04 default admission;all original C05/C06/E12 obligations preserved.",
+    "All other A/V cards and original full S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch and A10 finite provider criterion before forecasting;do not resume W81 OS/disk enumeration."
+  ]
+}

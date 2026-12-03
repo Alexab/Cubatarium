@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "35/42 packages;A01 COMPLETE and24 execution cards remain open. A02 PackRegistry actual per-typed-publication source accepted at035becec00:same-call retained pack/biome writes,actual registry constructor/private coherent root source,current decoder included once. Accepted PackRegistry+FeaturesRefs+BlockMerge+ManagedFiles mask39/511,4/9;missing5 all-family binding stays unsupported with0 upper.18 focused predicates,5related routes,canonical Release,2compat consumers,original candidate/index/biome-map production suites,independent reader PASS. Ordinary7328+decoder44=source6308+factory920+directory144;wide329460+12320=340716+920+144. Registry constructor enabled/disabled46/46;metadata0;root760/registry88/image24/birth48/profile136/frame1240 unchanged;new static128/local ledgers32 pending E12. Actual final ordinary request refusal preserves prior root/source/directory and exact retry;decoder fallback/partial optional ore source exact. Two historical fixture-include compilation failures preserved;producer-owner-consumer map before third attempt;first runtime positivePASS. Next root action:A02 PrefabLibrary actual UObjectLibrary Load/LoadMerged/RebindBlockIds index and escaped immutable WorldObjectDefinition per-version retained source. Inspect those real writers,preregister finite old/new/default/rebind/alias/wrong identity/unknown/overflow/refusal/retry/capacity cases before code;no posthoc graph census,history peak or test reread source. Other remaining families WorldInputs,CpuTexture,GpuPublication,RuntimeText;A02 stillOPEN. A05-A08 then A03 all18 actual owner rows and A04 default admission;other A/V and full S0-S6 unchanged. R8 actual GL4.3 state accepted,ordinary3.3 native prerequisite/V02/V03 remain OPEN. M_SAVE sealed;C_MATRIX50cases/84slots proposed,V12 numerical/A10 provider contracts open. No audit restart or W81 OS/disk enumeration. Root sequential,no agents without acute necessity.",
+  "next_action": "35/42 packages;A01 COMPLETE and24 execution cards remain open. A02 PrefabLibrary actual current index and escaped immutable definition source accepted at3e8410752f:actual tag/voxel/copy/diagnostic writes,private birth beside owning map entry,O(1) current shapes and revision. Accepted PackRegistry+FeaturesRefs+BlockMerge+PrefabLibrary+ManagedFiles mask47/511,5/9;missing4 full binding unsupported with0 upper.20 focused predicates,6related routes,canonical Release,2compat consumers,original full prefab candidate/owner binding/refusal/concurrency/source suites and candidate suite,independent reader PASS. Normal1888+factories960=live2848;overlay912+512=1424;wide257tags/513long-type voxels114798+512=115310;diagnostic1984+960=2944. Capture/no-op0 requests;load96/request95 and rebind17/request16 refusals preserve prior complete source/index and exact retry. Definition208/voxel48/birth48/profile136/frame1240 unchanged;library272 adds56 instance metadata,map entry64 adds48,node/pending72 exact model terms updated;full E12/default-owner reconciliation remainsOPEN. One const-pointer compilation failure preserved. Next root action:A02 WorldInputs actual WorldGenSets/world settings typed value sources,cover real ParseWorldGenSets/BuildDefaultWorldGenSets/UpgradeLegacyWorldGenSetMetadata and actual copy/replacement capacity histories. Inspect real owner/copy paths and preregister finite default/parse/upgrade/copy/replacement/old-new/alias/unknown/overflow/refusal/retry cases before code;unfed public mutation must remain unknown. No posthoc graph census,history peak or test reread source. Other remaining families CpuTexture,GpuPublication,RuntimeText;A02 stillOPEN. A05-A08 then A03 all18 actual owner rows and A04 default admission;other A/V and full S0-S6 unchanged. R8 actual GL4.3 state accepted,ordinary3.3 native prerequisite/V02/V03 remain OPEN. M_SAVE sealed;C_MATRIX50cases/84slots proposed,V12 numerical/A10 provider contracts open. No audit restart or W81 OS/disk enumeration. Root sequential,no agents without acute necessity.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -3166,8 +3166,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 66200,
-      "sha256": "a9b40902b74f3d0bdb6bf79fcfc51bd5e0a78afe694383b847bc9a7355db6675"
+      "size_bytes": 68449,
+      "sha256": "e9430323762808dccdaa3424f729a848505ff3787537163b3589f3b08b73166b"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -3178,7 +3178,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A02 PrefabLibrary actual load/rebind index and escaped definition source",
+    "next_primary": "A02 WorldInputs actual parse/default/upgrade/copy/replacement sources",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -3478,6 +3478,27 @@
     "new_packages_closed": 0,
     "new_execution_cards_closed": 0,
     "next_increment": "A02 PrefabLibrary actual load/rebind index and escaped definition source",
+    "agents": "Root sequential;no agents started."
+  },
+  "a02_prefab_library_input_source_progress_2026_12_03": {
+    "status": "PASS_SCOPED_PREFAB_LIBRARY_INPUT_WITH_COMPATIBILITY",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A02_PREFAB_LIBRARY_INPUT_SOURCE_2026_12_03.json",
+      "size_bytes": 51434,
+      "sha256": "de00d7386410d9bcfd11cfa27288c3e018041d158ee99f45cbc434a44566fb20"
+    },
+    "A02": "OPEN",
+    "family_mask": 47,
+    "all_families": 511,
+    "completed_families": 5,
+    "remaining_families": 4,
+    "full_binding_qualified": false,
+    "completed_packages": 35,
+    "total_packages": 42,
+    "execution_cards_remaining": 24,
+    "new_packages_closed": 0,
+    "new_execution_cards_closed": 0,
+    "next_increment": "A02 WorldInputs actual parse/default/upgrade/copy/replacement sources",
     "agents": "Root sequential;no agents started."
   }
 }
