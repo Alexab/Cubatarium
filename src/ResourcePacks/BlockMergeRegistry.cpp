@@ -114,13 +114,14 @@ void UBlockMergeRegistry::Rebuild(
     std::shared_ptr<UPlaceholderTextureCache> placeholder,
     int placeholderTileSize,const MergePendingSourceObserver *pendingObserver,
     MergeRebuildOperationReceipt *operationSource,const MergeManifestObserver *operationObserver,
-    const MergeOperationPhaseObserver *phaseObserver,const MergeAtlasObserver *atlasObserver)
+    const MergeOperationPhaseObserver *phaseObserver,const MergeAtlasObserver *atlasObserver,const MergeTailObserver *tailObserver)
 {
   std::unique_lock lock(CatalogMutex);
   if(operationSource)*operationSource={};
   MutableMergeRebuildSource source(*this);
   source.SetPhaseObserver(phaseObserver);
   source.SetAtlasObserver(atlasObserver);
+  source.SetTailObserver(tailObserver);
   source.BeginAtlasOperation(placeholder); // Actual atlas/cache entry declaration.
   source.BeginManifestOperation(packs,operationSource); // Actual entry/input feed before owned assignment.
   source.BeforePacks(packs); // declared before copy/retained-capacity growth
@@ -182,25 +183,32 @@ void UBlockMergeRegistry::Rebuild(
   ResolveTextureAtlas(sorted,&source);
   StallStageMark("merge.ResolveTextureAtlas");
 
+  source.BeginRuntimeIdsOperation(); // Actual runtime/IDs producer declaration.
+  const auto runtimeBegin=source.BeforeTail(MergeTailStep::RuntimeBegin);
+  source.AfterTail(runtimeBegin,true);
   for (const auto &rt : RuntimeOverlay)
   {
+    source.VisitRuntimeOverlay();
     if (BlocksByName.find(rt.first.Name) != BlocksByName.end())
     {
       continue;
     }
-    MergedEntry entry;
-    entry.Definition = rt.first;
-    entry.Stems = rt.second;
-    entry.OwnerPackId = "runtime";
-    source.BeforeRow(rt.first.Name,entry);
-    BlocksByName[rt.first.Name] = entry;
+    const auto admission=source.BeforeRuntimeRow(rt.first,rt.second);
+    try {
+      MergedEntry entry;
+      entry.Definition=rt.first;entry.Stems=rt.second;entry.OwnerPackId="runtime";
+      source.BeforeRow(rt.first.Name,entry);BlocksByName[rt.first.Name]=entry;
+    }catch(...){source.AfterTail(admission,false);throw;}
+    source.AfterTail(admission,true);
   }
+  source.EndRuntimeOverlay();
   if (!RuntimeOverlay.empty())
   {
     ResolveTextureAtlas(sorted,&source);
   }
 
   AssignRuntimeIds(&source);
+  source.RetireIdTemporaries();
   RuntimeOverlayDirty = false;
   source.Commit();
 }
@@ -557,29 +565,36 @@ void UBlockMergeRegistry::ResolveTextureAtlas(
 
 void UBlockMergeRegistry::AssignRuntimeIds(MutableMergeRebuildSource *source)
 {
+  const bool tail=source&&source->TailActive();
+  const auto clear=tail?source->BeforeTail(MergeTailStep::IdsClear):MergeTailAdmission{};
   if(source)source->BeforeClearBindings();
   NameToId.clear();
   LongestBoundNameBytes = 0;
   IdToName.clear();
   CubeDescs.clear();
+  if(tail)source->AfterTail(clear,true);
 
-  const auto registerBlock = [this,source](const std::string &name, MergedEntry &entry,
+  const auto registerBlock = [this,source,tail](const std::string &name, MergedEntry &entry,
                                     BlockId id) -> bool
   {
     if (IdToName.count(id))
     {
+      const auto warning=tail?source->BeforeIdWarning(name):MergeTailAdmission{};
       std::cerr << "BlockMergeRegistry: duplicate block id " << id << " for '"
                 << name << "' and '" << IdToName.at(id) << "'" << std::endl;
+      if(tail)source->AfterTail(warning,true);
       return false;
     }
     MergedCubeDesc desc;
-    desc.Name = name;
-    desc.Id = id;
-    desc.Stems = entry.Stems;
-    desc.AnimFrames = std::max(1, entry.Definition.Animation.FrameCount);
+    const auto copy=tail?source->BeforeDescriptorCopy(name,entry):MergeTailAdmission{};
+    try {desc.Name=name;desc.Id=id;desc.Stems=entry.Stems;desc.AnimFrames=std::max(1,entry.Definition.Animation.FrameCount);}
+    catch(...){if(tail)source->AfterTail(copy,false);throw;}
+    if(tail){source->DescriptorCopied(desc);source->AfterTail(copy,true);}
+    const auto publish=tail?source->BeforeIdBinding(name,id):MergeTailAdmission{};
     if(source)source->BeforeBinding(name,desc);
-    PublishBlockBinding(name, std::move(desc), NameToId, IdToName, CubeDescs,
-                        [&] { entry.Definition.Id = id; });
+    try {PublishBlockBinding(name,std::move(desc),NameToId,IdToName,CubeDescs,[&]{entry.Definition.Id=id;});}
+    catch(...){if(tail){source->AfterTail(publish,false);source->DescriptorRetired();}throw;}
+    if(tail){source->AfterTail(publish,true);source->DescriptorRetired();}
     LongestBoundNameBytes = std::max(LongestBoundNameBytes, name.size());
     return true;
   };
@@ -608,9 +623,14 @@ void UBlockMergeRegistry::AssignRuntimeIds(MutableMergeRebuildSource *source)
     {
       continue;
     }
-    missingPackIds.push_back(pair.first);
+    const auto append=tail?source->BeforeMissingAppend(missingPackIds,pair.first):MergeTailAdmission{};
+    try {missingPackIds.push_back(pair.first);}
+    catch(...){if(tail)source->AfterTail(append,false);throw;}
+    if(tail){source->MissingAppended(missingPackIds);source->AfterTail(append,true);}
   }
+  const auto sort=tail?source->BeforeTail(MergeTailStep::MissingSort):MergeTailAdmission{};
   std::sort(missingPackIds.begin(), missingPackIds.end());
+  if(tail)source->AfterTail(sort,true);
 
   BlockId fallbackId = kPackBlockIdMin;
   for (const auto &idPair : IdToName)
@@ -625,12 +645,16 @@ void UBlockMergeRegistry::AssignRuntimeIds(MutableMergeRebuildSource *source)
     }
     if (fallbackId > kPackBlockIdMax)
     {
+      const auto warning=tail?source->BeforeIdWarning(name):MergeTailAdmission{};
       std::cerr << "BlockMergeRegistry: no pack id available for '" << name
                 << "'" << std::endl;
+      if(tail)source->AfterTail(warning,true);
       continue;
     }
+    const auto warning=tail?source->BeforeIdWarning(name):MergeTailAdmission{};
     std::cerr << "BlockMergeRegistry: missing stable id for '" << name
               << "', assigned fallback " << fallbackId << std::endl;
+    if(tail)source->AfterTail(warning,true);
     registerBlock(name, BlocksByName[name], fallbackId);
     ++fallbackId;
   }
@@ -647,6 +671,7 @@ void UBlockMergeRegistry::AssignRuntimeIds(MutableMergeRebuildSource *source)
     registerBlock(pair.first, pair.second, runtimeId);
   }
   if(source)source->binding_phase=true;
+  if(tail){const auto finish=source->BeforeTail(MergeTailStep::IdsFinish);source->AfterTail(finish,true);source->EndIdsOperation();}
 }
 
 bool UBlockMergeRegistry::IsPackOwnedEntry(const MergedEntry &entry)

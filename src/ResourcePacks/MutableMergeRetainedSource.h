@@ -7,6 +7,7 @@
 #include "WorldGen/Core/ResourceBlockLoadOperationSource.h"
 #include "WorldGen/Core/TextureOverrideLoadOperationSource.h"
 #include "WorldGen/Core/MergeAtlasOperationSource.h"
+#include "WorldGen/Core/MergeTailOperationSource.h"
 #include "ResourcePacks/BlockNameUtil.h"
 #include <algorithm>
 #include <cmath>
@@ -53,6 +54,10 @@ struct MutableMergeRebuildSource
   uintptr_t atlas_old_cache_identity{},atlas_input_cache_identity{};
   size_t atlas_expected{},atlas_started{},atlas_completed{};
   bool atlas_declared{},atlas_cache_swapped{},atlas_old_escaped{},atlas_cache_supported{true};
+  const MergeTailObserver *tail_observer{};
+  bool tail_declared{},runtime_complete{};
+  size_t runtime_expected{},runtime_visited{},runtime_attempted{},runtime_committed{},id_committed{};
+  size_t missing_live{},missing_text{},descriptor_live{},missing_count{},missing_capacity{};
 
   static constexpr bool Supported() noexcept
   {
@@ -540,6 +545,95 @@ struct MutableMergeRebuildSource
     if(operation.prefix_supported&&atlas_completed==atlas_expected)operation.coverage|=MergeRebuildOperationReceipt::Atlas;
     PublishOperation();
   }
+  bool TailActive() const noexcept {return purpose==Purpose::Rebuild;}
+  void SetTailObserver(const MergeTailObserver *observer) noexcept {tail_observer=observer;}
+  MergeTailAdmission BeforeTail(MergeTailStep step,size_t additional=0,size_t id=0) noexcept
+  {
+    MergeTailAdmission out;out.step=step;out.additional=additional;out.id=id;
+    if(!TailActive())return out;
+    out.current_m=CurrentOwnedSource();out.input_extra=operation.input_extra;out.sorted=operation.sorted_additional;out.cache_domain=CacheDomain();
+    out.missing_live=missing_live;out.descriptor_live=descriptor_live;out.missing_count=missing_count;out.missing_capacity=missing_capacity;
+    out.rows_before=owner.BlocksByName.size();out.bindings_before=owner.CubeDescs.size();
+    out.runtime_expected=runtime_expected;out.runtime_visited=runtime_visited;out.runtime_attempted=runtime_attempted;out.runtime_committed=runtime_committed;out.id_committed=id_committed;
+    const bool runtime=step==MergeTailStep::RuntimeBegin||step==MergeTailStep::RuntimeRow;
+    out.supported=tail_declared&&known&&operation.prefix_supported&&math.supported&&!math.overflow&&atlas_cache_supported&&
+      (runtime?(operation.coverage&31)==31&&atlas_completed>=1:(operation.coverage&127)==127&&runtime_complete&&atlas_completed==atlas_expected);
+    out.local_compound=Add(Add(missing_live,descriptor_live),additional);out.overflow=math.overflow;
+    if(out.supported){out.compound=Add(Add(out.current_m,Add(out.input_extra,out.sorted)),Add(out.cache_domain,out.local_compound));out.supported=math.supported&&!math.overflow;out.overflow=math.overflow;}
+    operation.prefix_supported=operation.prefix_supported&&out.supported;operation.overflow=operation.overflow||out.overflow;
+    if(out.supported){auto &peak=runtime?operation.runtime_peak:operation.ids_peak;peak=std::max(peak,out.compound);operation.prefix_peak=std::max(operation.prefix_peak,out.compound);}else out.compound=0;
+    PublishOperation();if(tail_observer&&tail_observer->before)tail_observer->before(tail_observer->context,out);return out;
+  }
+  void AfterTail(const MergeTailAdmission &out,bool success) noexcept
+  {
+    if(!TailActive())return;if(!success)operation.prefix_supported=false;
+    if(success&&out.step==MergeTailStep::RuntimeRow)++runtime_committed;
+    if(success&&out.step==MergeTailStep::BindingPublish)++id_committed;
+    PublishOperation();if(tail_observer&&tail_observer->after)tail_observer->after(tail_observer->context,out,success);
+  }
+  void BeginRuntimeIdsOperation() noexcept
+  {tail_declared=true;runtime_expected=owner.RuntimeOverlay.size();}
+  void VisitRuntimeOverlay() noexcept {++runtime_visited;}
+  size_t AddedRuntimeCopy(const BlockDefinition &definition,const std::array<std::string,6> &stems) noexcept
+  {
+    size_t n=AddedText(nullptr,definition.Name);n=Add(n,AddedText(nullptr,definition.DisplayName));
+    n=Add(n,AddedTypes(nullptr,definition.Types));n=Add(n,AddedDigGroups(nullptr,definition.DigGroups));
+    for(const auto &stem:stems)n=Add(n,AddedText(nullptr,stem));return n; // "runtime" is the supported SBO7 owner ID.
+  }
+  MergeTailAdmission BeforeRuntimeRow(const BlockDefinition &definition,const std::array<std::string,6> &stems) noexcept
+  {
+    ++runtime_attempted;const auto initial=Hash<decltype(BlockDefinition::DigGroups)>(0,8),copy=AddedRuntimeCopy(definition,stems);
+    size_t added=Add(Add(initial,copy),Add(initial,copy)); // Distinct temporary and mapped default/copy owners.
+    added=Add(added,Add(Buffer(1,NodeWidth<decltype(owner.BlocksByName)>()),AddedText(nullptr,definition.Name)));
+    const auto next=NextBuckets(owner.BlocksByName.bucket_count(),Add(owner.BlocksByName.size(),1),owner.BlocksByName.max_load_factor());
+    if(next>owner.BlocksByName.bucket_count())added=Add(added,Buffer(next,2*sizeof(void*)));
+    return BeforeTail(MergeTailStep::RuntimeRow,added);
+  }
+  void EndRuntimeOverlay() noexcept
+  {
+    runtime_complete=tail_declared&&runtime_visited==runtime_expected&&runtime_attempted==runtime_committed&&rows==owner.BlocksByName.size();
+    operation.prefix_supported=operation.prefix_supported&&runtime_complete;
+    if(operation.prefix_supported)operation.coverage|=MergeRebuildOperationReceipt::RuntimeOverlay;PublishOperation();
+  }
+  MergeTailAdmission BeforeDescriptorCopy(const std::string &name,const Entry &entry) noexcept
+  {
+    size_t added=AddedText(nullptr,name);for(const auto &stem:entry.Stems)added=Add(added,AddedText(nullptr,stem));
+    return BeforeTail(MergeTailStep::DescriptorCopy,added);
+  }
+  void DescriptorCopied(const MergedCubeDesc &desc) noexcept
+  {descriptor_live=TextNow(desc.Name);for(const auto &stem:desc.Stems)descriptor_live=Add(descriptor_live,TextNow(stem));}
+  void DescriptorRetired() noexcept {descriptor_live=0;}
+  template<class Map>size_t AddedBindingTable(const Map &map,const std::string &text) noexcept
+  {
+    size_t added=Add(Buffer(1,NodeWidth<Map>()),AddedText(nullptr,text));
+    const auto next=NextBuckets(map.bucket_count(),Add(map.size(),1),map.max_load_factor());
+    if(next>map.bucket_count())added=Add(added,Buffer(next,2*sizeof(void*)));return added;
+  }
+  MergeTailAdmission BeforeIdBinding(const std::string &name,BlockId id) noexcept
+  {
+    size_t added=Add(AddedBindingTable(owner.NameToId,name),AddedBindingTable(owner.IdToName,name));
+    const auto cap=owner.CubeDescs.capacity(),n=Add(owner.CubeDescs.size(),1);
+    if(n>cap){if(cap>SIZE_MAX-cap/2){math.overflow=true;math.supported=false;}else added=Add(added,Buffer(std::max(n,cap+cap/2),sizeof(MergedCubeDesc)));}
+    if(owner.NameToId.count(name)||owner.IdToName.count(id))math.supported=false;
+    return BeforeTail(MergeTailStep::BindingPublish,added,id);
+  }
+  MergeTailAdmission BeforeMissingAppend(const std::vector<std::string> &list,const std::string &name) noexcept
+  {
+    size_t added=AddedText(nullptr,name);const auto cap=list.capacity(),n=Add(list.size(),1);
+    if(n>cap){if(cap>SIZE_MAX-cap/2){math.overflow=true;math.supported=false;}else added=Add(added,Buffer(std::max(n,cap+cap/2),sizeof(std::string)));}
+    return BeforeTail(MergeTailStep::MissingAppend,added);
+  }
+  void MissingAppended(const std::vector<std::string> &list) noexcept
+  {missing_text=Add(missing_text,TextNow(list.back()));missing_count=list.size();missing_capacity=list.capacity();missing_live=Add(Buffer(list.capacity(),sizeof(std::string)),missing_text);}
+  MergeTailAdmission BeforeIdWarning(const std::string &name) noexcept
+  {return BeforeTail(MergeTailStep::Warning,Add(16384,Mul(Add(name.size(),128),64)));}
+  void EndIdsOperation() noexcept
+  {
+    operation.prefix_supported=operation.prefix_supported&&tail_declared&&runtime_complete&&binding_phase&&id_committed==owner.CubeDescs.size()&&
+      owner.NameToId.size()==id_committed&&owner.IdToName.size()==id_committed&&bindings==id_committed;
+    if(operation.prefix_supported)operation.coverage|=MergeRebuildOperationReceipt::Ids;PublishOperation();
+  }
+  void RetireIdTemporaries() noexcept {missing_live=missing_text=missing_count=missing_capacity=descriptor_live=0;}
   void BeforePacks(const std::vector<ResourcePackManifest> &input) noexcept
   {if(!known)return;packs=ArrayCopy(&owner.ActivePacks,input);const bool reuse=input.size()<=owner.ActivePacks.capacity();
     for(size_t i=0;i<input.size();++i)packs=Add(packs,ManifestCopy(reuse&&i<owner.ActivePacks.size()?&owner.ActivePacks[i]:nullptr,input[i]));}

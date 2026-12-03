@@ -20,6 +20,7 @@ namespace cutum
 {
 struct MergeAtlasSourceFrame;
 struct MergeAtlasObserver;
+struct MergeTailObserver;
 
 class UBlockDefinitionStorage;
 class UTextureBaseStorage;
@@ -103,7 +104,8 @@ public:
                MergeRebuildOperationReceipt *operationSource=nullptr,
                const MergeManifestObserver *operationObserver=nullptr,
                const MergeOperationPhaseObserver *phaseObserver=nullptr,
-               const MergeAtlasObserver *atlasObserver=nullptr);
+               const MergeAtlasObserver *atlasObserver=nullptr,
+               const MergeTailObserver *tailObserver=nullptr);
 
   BlockId ResolveName(const std::string &name);
   BlockId ResolveBlockName(const std::string &name);

@@ -5,8 +5,8 @@
 
 namespace cutum
 {
-// The implemented families end at atlas. Runtime overlay and IDs remain
-// separate unqualified obligations until their real feeds join.
+// Every source family is implemented. Whole-operation qualification remains
+// separate until the complete IV contract is enabled and accepted.
 struct MergeRebuildOperationReceipt
 {
   enum Coverage : uint32_t { Manifests=1, LoadPending=2, MapRows=4, Definitions=8,
@@ -16,11 +16,12 @@ struct MergeRebuildOperationReceipt
   size_t load_pending_peak{},prefix_peak{};
   size_t map_rows_peak{},definitions_peak{},overrides_peak{};
   size_t atlas_peak{},cache_entry_peak{};
+  size_t runtime_peak{},ids_peak{};
   uint32_t coverage{};
   bool input_alias{},manifest_supported{},overflow{},whole_supported{},complete{},prefix_supported{};
   size_t Qualified() const noexcept
   {return whole_supported&&complete&&!overflow&&coverage==All?whole_upper:0;}
-  static constexpr uint32_t ImplementedPrefix=Manifests|LoadPending|MapRows|Definitions|Overrides|Atlas;
+  static constexpr uint32_t ImplementedPrefix=All;
   size_t QualifiedPrefix() const noexcept
   {return prefix_supported&&!overflow&&(coverage&ImplementedPrefix)==ImplementedPrefix?prefix_peak:0;}
   size_t QualifiedManifest() const noexcept

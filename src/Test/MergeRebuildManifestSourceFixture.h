@@ -77,6 +77,7 @@ inline Json Receipt(const MergeRebuildOperationReceipt &r)
   {"old_active",r.old_active},{"active_retained",r.active_retained},{"active_additional",r.active_additional},
   {"sorted_additional",r.sorted_additional},{"manifest_peak",r.manifest_peak},{"coverage",r.coverage},{"load_pending_peak",r.load_pending_peak},{"prefix_peak",r.prefix_peak},{"prefix_supported",r.prefix_supported},{"prefix_qualified",r.QualifiedPrefix()},
   {"atlas_peak",r.atlas_peak},{"cache_entry_peak",r.cache_entry_peak},
+  {"runtime_peak",r.runtime_peak},{"ids_peak",r.ids_peak},
   {"manifest_supported",r.manifest_supported},{"overflow",r.overflow},{"whole_supported",r.whole_supported},
   {"complete",r.complete},{"whole_upper",r.whole_upper},{"whole_qualified",r.Qualified()},{"manifest_qualified",r.QualifiedManifest()}};}
 inline bool Valid(const Probe &p,const MergeRebuildOperationReceipt &r,bool alias)
@@ -110,7 +111,7 @@ inline int Run(const char *reportPath)
 {
   if(!reportPath||!*reportPath)return 1;
   const fs::path output(reportPath);if(fs::exists(output))return 1;
-  Json report={{"schema","merge-rebuild-manifest-operation-source.v4"},{"checks",Json::array()}};size_t failures=0;
+  Json report={{"schema","merge-rebuild-manifest-operation-source.v5"},{"checks",Json::array()}};size_t failures=0;
   const auto check=[&](bool okay,const char *label){report["checks"].push_back({{"check",label},{"passed",okay}});
     if(!okay){++failures;if(!report.contains("first_failure"))report["first_failure"]=label;}};
   try{

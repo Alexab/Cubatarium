@@ -77,14 +77,14 @@ inline bool Payload(const Scene &s)
   return seen==1;
 }
 inline bool Qualified(const MergeRebuildOperationReceipt &r)
-{return r.coverage==63&&r.prefix_supported&&!r.overflow&&r.QualifiedPrefix()==r.prefix_peak&&r.atlas_peak>0&&
-  r.prefix_peak==std::max({r.manifest_peak,r.load_pending_peak,r.map_rows_peak,r.definitions_peak,r.overrides_peak,r.atlas_peak})&&
+{return r.coverage==MergeRebuildOperationReceipt::ImplementedPrefix&&r.prefix_supported&&!r.overflow&&r.QualifiedPrefix()==r.prefix_peak&&r.atlas_peak>0&&
+  r.prefix_peak==std::max({r.manifest_peak,r.load_pending_peak,r.map_rows_peak,r.definitions_peak,r.overrides_peak,r.atlas_peak,r.runtime_peak,r.ids_peak})&&
   !r.whole_supported&&!r.complete&&!r.whole_upper&&!r.Qualified();}
 inline void Retire(Scene &scene) {scene.owner.reset();scene.cache.reset();}
 inline int Run(const char *reportPath)
 {
   if(!reportPath||!*reportPath)return 1;const fs::path output(reportPath);if(fs::exists(output))return 1;
-  Json report={{"schema","merge-rebuild-atlas-operation-source.v1"},{"checks",Json::array()}};size_t failures=0;
+  Json report={{"schema","merge-rebuild-atlas-operation-source.v2"},{"checks",Json::array()}};size_t failures=0;
   const auto check=[&](bool good,const char *label){report["checks"].push_back({{"check",label},{"passed",good}});if(!good){++failures;if(!report.contains("first_failure"))report["first_failure"]=label;}};
   try
   {
@@ -97,7 +97,7 @@ inline int Run(const char *reportPath)
     Retire(scene);auto end=observation::Snapshot();retired=retired&&!end.live&&!end.blocks;
     check(normalPayload,"witnessed atlas preserves exact descriptors and stem policy");
     const bool declared=ordinaryKnown&&normalKnown&&Qualified(ordinarySource)&&Qualified(source)&&normal.supported&&retired;
-    check(declared,"actual atlas declaration and same-call inputs qualify implemented prefix63 only");
+    check(declared,"actual atlas declaration and same-call inputs qualify implemented families255 only");
     report["normal"]=normal.Rows();report["normal_source"]=prior::Receipt(source);report["ordinary_source"]=prior::Receipt(ordinarySource);report["ordinary_known_without_observer"]=ordinaryKnown;report["witnessed_known"]=normalKnown;
     report["layout"]={{"M",sizeof(UBlockMergeRegistry)},{"operation_receipt",sizeof(MergeRebuildOperationReceipt)},{"generic_admission",sizeof(MergeOperationPhaseAdmission)},{"manifest_admission",sizeof(MergeManifestAdmission)},{"atlas_admission",sizeof(MergeAtlasAdmission)},{"atlas_frame",sizeof(MergeAtlasSourceFrame)},{"atlas_observer",sizeof(MergeAtlasObserver)}};
     if(declared)
@@ -134,8 +134,8 @@ inline int Run(const char *reportPath)
     }
   }
   catch(const std::exception &error){report["exception"]=error.what();check(false,"fixture completed");}
-  report["failures"]=failures;report["status"]=failures?"FAIL":"PASS_SCOPED_ATLAS_PREFIX_RUNTIME_IDS_OPEN";
-  report["scope"]="Actual atlas family only,implemented63/255 and whole0. Runtime overlay and IDs producers plus IV full original8case A01 acceptance remain OPEN. Cache object/control and full domain ownership remain A02-A04 obligations.";
+  report["failures"]=failures;report["status"]=failures?"FAIL":"PASS_SCOPED_ATLAS_PREFIX_A01_IV_OPEN";
+  report["scope"]="Atlas regression slice,implemented255/255 and whole0. IV full original8case A01 acceptance remains OPEN. Cache object/control and full domain ownership remain A02-A04 obligations.";
   std::ofstream out(output,std::ios::binary);out<<report.dump(2)<<'\n';out.close();return !out||failures?1:0;
 }
 } // namespace cutum::merge_rebuild_atlas_fixture
