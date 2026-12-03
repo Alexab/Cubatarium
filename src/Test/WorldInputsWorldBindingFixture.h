@@ -20,11 +20,17 @@ inline int Run(const char *reportPath)
   const auto require=[&](bool good,const char *label){report["cases"].push_back({{"case",label},{"pass",good}});if(!good)throw std::runtime_error(label);};
   try{
     const auto root=output.parent_path()/(output.stem().string()+"-owned-world");require(std::filesystem::create_directory(root),"fresh_owned_world_folder");
-    auto content=WorldOwnedFixtureContent(0);auto features=std::make_shared<ObjectFeatureConfig>();ObjectFeatureRule rule;rule.ObjectName=std::string(129,'w');rule.BiomeKeys={"plains"};rule.Biomes={BiomeId::Plains};
-    features->Vegetation=features->GroundCover=features->Decoration=features->Structures={rule};content.Features=features;UWorldGenContentPinScope pin(content);
+    auto content=WorldOwnedFixtureContent(0);Json featureData;
+    for(const char *name:{"vegetation","ground_cover","decoration","structures"})
+      featureData[name]=Json::array({{{"object",std::string(129,'w')},{"biomes",Json::array({"plains"})}}});
+    const auto featureFile=root/"features.json";{std::ofstream stream(featureFile);stream<<featureData.dump();}
+    if(!UObjectFeatureConfigStorage::LoadFromFile(featureFile))throw std::runtime_error("actual world feature initialization");
+    const auto features=UObjectFeatureConfigStorage::GetSnapshot();content.Features=features;UWorldGenContentPinScope pin(content);
     auto definitions=MakePipelineStorageDefinitions();UWorld world(nullptr,nullptr);WorldOwnedStorageProbe::Prepare(world,definitions,WorldOwnedFixtureSettings(0));world.SetWorldFolderPath(root.string());
     UWorldCooperativeSession create;UNullProgressSink sink;create.BeginCreate(world,"WorldInputs source fixture",false);create.Tick(world,sink,1);create.CancelBackgroundWorkers();create.Cancel();
     const auto &readonly=static_cast<const UWorld&>(world);const auto created=world.GetWorldGenInputState().GetInputSourceSnapshot();
+    report["create_source"]={{"supported",created.payload.supported},{"active_loaded",UObjectFeatureConfigStorage::IsLoaded()},
+      {"sections",readonly.GetWorldGenSets().VegetationSections.size()},{"resolved",readonly.GetResolvedObjectFeatures().Vegetation.size()}};
     require(created.payload.supported&&readonly.GetWorldGenSets().VegetationSections.count("default")==1&&readonly.GetResolvedObjectFeatures().Vegetation.size()==1,"actual_cooperative_create_init_uses_sourced_defaults");
     const auto before=world.GetWorldGenInputState().GetInputSourceSnapshot();(void)readonly.GetWorldGenSets().Terrain.size();(void)readonly.GetResolvedObjectFeatures().Structures.size();
     require(world.GetWorldGenInputState().GetInputSourceSnapshot().revision==before.revision&&world.GetWorldGenInputState().GetInputSourceSnapshot().payload.supported,"const_world_reads_keep_source");
@@ -38,6 +44,17 @@ inline int Run(const char *reportPath)
     require(loaded.payload.supported&&readonly.GetWorldGenSets().Terrain.at("surface").Block==std::string(257,'l')&&readonly.GetResolvedObjectFeatures().Vegetation[0].ObjectName==entry.ObjectName,"actual_load_world_data_parses_and_resolves_same_state");
     const WorldGenSets *inputs[]={&readonly.GetWorldGenSets()};const auto census=MeasureSourceInputStorage(inputs,1);const auto settingsSource=world.GetWorldGenInputState().SettingsPayload();
     require(settingsSource.supported&&settingsSource.requested==census.RequestedHeapComponents(),"world_settings_source_matches_independent_current_storage");
+    WorldGenSets ordered;ordered.VegetationSections.rehash(8);
+    for(size_t n=0;n<4096&&ordered.VegetationSections.size()<6;++n){const auto key="section"+std::to_string(n);
+      if(ordered.VegetationSections.bucket(key)==0){auto row=entry;row.ObjectName=key;ordered.VegetationSections[key].Entries={row};}}
+    if(ordered.VegetationSections.size()!=6)throw std::runtime_error("six finite collision keys unavailable");
+    const auto standardCopy=ordered;const auto expectedOrder=ResolveObjectFeatures(standardCopy,*features,world.GetProceduralSettings().WorldGenProfileVersion);
+    world.SetWorldGenSets(ordered);bool sameOrder=readonly.GetResolvedObjectFeatures().Vegetation.size()==expectedOrder.Vegetation.size();
+    report["rule_order"]={{"expected",Json::array()},{"actual",Json::array()}};
+    for(const auto &row:expectedOrder.Vegetation)report["rule_order"]["expected"].push_back(row.ObjectName);
+    for(const auto &row:readonly.GetResolvedObjectFeatures().Vegetation)report["rule_order"]["actual"].push_back(row.ObjectName);
+    for(size_t n=0;sameOrder&&n<expectedOrder.Vegetation.size();++n)sameOrder=readonly.GetResolvedObjectFeatures().Vegetation[n].ObjectName==expectedOrder.Vegetation[n].ObjectName;
+    require(sameOrder,"multisection_copy_keeps_original_iteration_and_rule_order");
     auto &escaped=world.GetWorldGenSets();escaped.Ores["edited"].Enabled=false;world.SetWorldGenSets(escaped);world.RebuildResolvedObjectFeatures();
     require(!world.GetWorldGenInputState().GetInputSourceSnapshot().payload.supported,"actual_mutable_edit_rebuild_keeps_lifetime_latch");
     escaped.Terrain["late"].Block="late_mutation";world.SetWorldGenSets(sets);
