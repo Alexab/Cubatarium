@@ -4,6 +4,7 @@
 #include <memory>
 #include <mutex>
 #include <vector>
+#include "Core/Memory/StlSourceStorage.h"
 
 namespace cutum
 {
@@ -32,6 +33,11 @@ public:
   size_t CapacityBytes() const noexcept {
     return Totals.capacity()*sizeof(ObjectFeatureRuleCounters)+
         WarningAliases.capacity()*sizeof(size_t)+Warned.capacity()*sizeof(uint8_t);
+  }
+  // These private backings have constructor-fixed shapes. Numeric updates
+  // neither grow them nor change the immutable diagnostic revision.
+  NameStorageEnvelope InputSourcePayload() const noexcept {
+    StlSourceStorage source;source.VectorBacking(Totals);source.VectorBacking(WarningAliases);source.VectorBacking(Warned);return source.bytes;
   }
   void Accumulate(const ObjectFeatureRuleCounters *cells,size_t count) noexcept;
   std::vector<ObjectFeatureRuleCounters> CopyTotals() const;

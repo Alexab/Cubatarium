@@ -478,6 +478,7 @@ static void TestResourceCatalogCensus()
 #include "Test/MergeRebuildRuntimeIdsSourceFixture.h"
 #include "Test/MergeRebuildWholeSourceFixture.h"
 #include "Test/CatalogInputFamilySourceFixture.h"
+#include "Test/FeaturesRefsInputFamilySourceFixture.h"
 #include "Test/FingerprintSourceFixture.h"
 #include "Test/MergePublicationFixture.h"
 #include "Test/HeadlessDefinitionLoadSourceFixture.h"
@@ -493,6 +494,8 @@ static void TestResourceCatalogCensus()
 
 int main(int argc,char **argv)
 {
+  if(argc==3&&std::string(argv[1])=="--features-refs-input-source")
+    return cutum::features_refs_input_source_fixture::Run(argv[2]);
   if(argc==3&&std::string(argv[1])=="--catalog-input-family-source")
     return cutum::catalog_input_family_source_fixture::Run(argv[2]);
   if(argc==3&&std::string(argv[1])=="--merge-rebuild-whole-source")

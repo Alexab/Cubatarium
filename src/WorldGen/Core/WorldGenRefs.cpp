@@ -1,5 +1,6 @@
 #include "WorldGen/Core/CatalogJsonSource.h"
 #include "WorldGen/Core/WorldGenRefs.h"
+#include "WorldGen/Core/FeaturesRefsRetainedSource.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
 #include "WorldGen/Core/WorldGenContentPinTls.h"
 #include <atomic>
@@ -12,10 +13,16 @@ namespace cutum
 
 std::shared_ptr<const WorldGenRefsCatalog> UWorldGenRefs::Active =
     std::make_shared<WorldGenRefsCatalog>();
+ImmutableCatalogInputSource UWorldGenRefs::ActiveSource=[] {
+  RefsInputSource body;ImmutableCatalogInputSource source;CaptureInputSource(source,Active,body.Finish(*Active));return source;
+}();
+std::mutex UWorldGenRefs::ActiveSourceMutex;
 
-std::shared_ptr<const WorldGenRefsCatalog> CompileWorldGenRefsCatalog(const nlohmann::json &root)
+std::shared_ptr<const WorldGenRefsCatalog> CompileWorldGenRefsCatalog(const nlohmann::json &root,ImmutableCatalogInputSource *completedSource)
 {
+  if(completedSource)*completedSource={};
   if (!root.contains("slots") || !root["slots"].is_object()) return {};
+  RefsInputSource source;
   auto next = std::make_shared<WorldGenRefsCatalog>();
   for (const auto &[slotName, slotVal] : root["slots"].items())
   {
@@ -42,14 +49,17 @@ std::shared_ptr<const WorldGenRefsCatalog> CompileWorldGenRefsCatalog(const nloh
     {
       spec.FallbackSlot = slotVal["fallback_slot"].get<std::string>();
     }
+    source.BeforeRow(slotName,spec); // Fresh key and slot children before adoption.
     (*next)[slotName] = std::move(spec);
   }
+  if(!next->empty()&&completedSource)UWorldGenRefs::CaptureInputSource(*completedSource,next,source.Finish(*next));
   return next->empty() ? std::shared_ptr<const WorldGenRefsCatalog>{} : next;
 }
 
 bool UWorldGenRefs::LoadFromFile(const std::filesystem::path &path)
 {
   std::shared_ptr<const WorldGenRefsCatalog> next;
+  ImmutableCatalogInputSource nextSource;
   std::ifstream in(path);
   if (!in.is_open())
   {
@@ -64,7 +74,7 @@ bool UWorldGenRefs::LoadFromFile(const std::filesystem::path &path)
       std::cerr << "WorldGenRefs: missing slots object in " << path << std::endl;
       return false;
     }
-    next = CompileWorldGenRefsCatalog(root);
+    next = CompileWorldGenRefsCatalog(root,&nextSource);
   }
   catch (const nlohmann::json::exception &e)
   {
@@ -73,9 +83,17 @@ bool UWorldGenRefs::LoadFromFile(const std::filesystem::path &path)
     return false;
   }
   if (!next) return false;
-  std::atomic_store_explicit(&Active,std::move(next),std::memory_order_release);
+  {std::lock_guard<std::mutex> lock(ActiveSourceMutex);ActiveSource=nextSource;
+    std::atomic_store_explicit(&Active,std::move(next),std::memory_order_release);}
   return true;
 }
+
+void UWorldGenRefs::CaptureInputSource(ImmutableCatalogInputSource &out,const std::shared_ptr<const WorldGenRefsCatalog> &root,const NameStorageEnvelope &body) noexcept
+{out.Declare(root,ImmutableCatalogInputSource::Kind::Refs,body);}
+CatalogInputSourcePublication<WorldGenRefsCatalog> UWorldGenRefs::GetInputSourceSnapshot()
+{std::lock_guard<std::mutex> lock(ActiveSourceMutex);return {GetSnapshot(),ActiveSource};}
+size_t UWorldGenRefs::InputSourcePublicationInlineBytes() noexcept
+{return sizeof(Active)+sizeof(ActiveSource)+sizeof(ActiveSourceMutex);}
 
 std::shared_ptr<const WorldGenRefsCatalog> UWorldGenRefs::GetSnapshot()
 {

@@ -28,7 +28,7 @@ inline Json Stamp(const CatalogInputSourceStamp &s) {return {{"root_revision",s.
 inline int Run(const char *reportPath)
 {
   if(!reportPath||!*reportPath)return 1;const fs::path output(reportPath);if(fs::exists(output))return 1;
-  Json report={{"schema","catalog-input-family-source.v1"},{"checks",Json::array()}};size_t failures=0;
+  Json report={{"schema","catalog-input-family-source.v2"},{"checks",Json::array()}};size_t failures=0;
   const auto check=[&](bool good,const char *label){report["checks"].push_back({{"check",label},{"passed",good}});if(!good){++failures;if(!report.contains("first_failure"))report["first_failure"]=label;}};
   try
   {

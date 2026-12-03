@@ -1,6 +1,8 @@
 #pragma once
 #include "WorldGen/Core/CatalogOwnerProfileBinding.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
+#include "WorldGen/Features/ObjectFeatureConfig.h"
+#include "WorldGen/Core/WorldGenRefs.h"
 #include <array>
 #include <cstdint>
 #include <memory>
@@ -24,6 +26,8 @@ inline RetainedCatalogEnvelope ComposeBlockMergeInputPayload(size_t root,size_t 
 }
 class CatalogInputVersionSource;
 inline CatalogInputVersionSource ReadBlockMergeInputFamily(const std::shared_ptr<const UBlockMergeRegistry> &root);
+inline CatalogInputVersionSource ReadFeaturesRefsInputFamily(const CatalogInputSourcePublication<ObjectFeatureConfig> &features,
+    const CatalogInputSourcePublication<WorldGenRefsCatalog> &refs);
 
 // One typed input version,not a declaration of the whole live-owner domain.
 // No strong payload lease or allocation history is retained. The weak key is
@@ -32,12 +36,17 @@ inline CatalogInputVersionSource ReadBlockMergeInputFamily(const std::shared_ptr
 class CatalogInputVersionSource
 {
   friend CatalogInputVersionSource ReadBlockMergeInputFamily(const std::shared_ptr<const UBlockMergeRegistry> &);
+  friend CatalogInputVersionSource ReadFeaturesRefsInputFamily(const CatalogInputSourcePublication<ObjectFeatureConfig> &,const CatalogInputSourcePublication<WorldGenRefsCatalog> &);
   std::weak_ptr<const void> Control;
+  std::weak_ptr<const void> PeerControl;
+  std::weak_ptr<const void> ChildControl;
   const void *Target{};
+  const void *PeerTarget{};
   CatalogInputFamily Family{CatalogInputFamily::Count};
   CatalogInputSourceObservation Captured;
-  CatalogInputSourceObservation (*Reader)(const void *){};
-  static CatalogInputSourceObservation ReadMerge(const void *p)
+  size_t ImmutableBody{};
+  CatalogInputSourceObservation (*Reader)(const void *,const CatalogInputVersionSource &){};
+  static CatalogInputSourceObservation ReadMerge(const void *p,const CatalogInputVersionSource &)
   {
     const auto s=static_cast<const UBlockMergeRegistry *>(p)->GetInputFamilySourceSnapshot();
     const bool child=bool(s.cache_identity);
@@ -49,18 +58,44 @@ class CatalogInputVersionSource
   }
   void CaptureBlockMerge(const std::shared_ptr<const UBlockMergeRegistry> &root)
   {
-    if(!root)return;Control=root;Target=root.get();Family=CatalogInputFamily::BlockMerge;Reader=ReadMerge;Captured=Reader(Target);
+    if(!root)return;Control=root;Target=root.get();Family=CatalogInputFamily::BlockMerge;Reader=ReadMerge;Captured=Reader(Target,*this);
+  }
+  static CatalogInputSourceObservation ReadFeatures(const void *p,const CatalogInputVersionSource &self)
+  {
+    const auto &root=*static_cast<const ObjectFeatureConfig *>(p);const auto diag=root.Diagnostics.Snapshot();
+    NameStorageEnvelope sum{self.ImmutableBody,StlSourceStorage::SupportedProfile(),false};
+    if(diag){const auto body=diag->InputSourcePayload();sum.supported=sum.supported&&body.supported;sum.overflow=sum.overflow||body.overflow;NameStorageAdd(sum,body.requested);}
+    return {{1,diag?diag->revision:0,reinterpret_cast<uintptr_t>(diag.get())},{sum.requested,0,sum.supported&&!sum.overflow,sum.overflow}};
+  }
+  void CaptureFeaturesRefs(const CatalogInputSourcePublication<ObjectFeatureConfig> &features,const CatalogInputSourcePublication<WorldGenRefsCatalog> &refs)
+  {
+    auto a=features.source.ReadFor(features.root,ImmutableCatalogInputSource::Kind::Features);
+    const auto b=refs.source.ReadFor(refs.root,ImmutableCatalogInputSource::Kind::Refs);
+    a.supported=a.supported&&b.supported;a.overflow=a.overflow||b.overflow;NameStorageAdd(a,b.requested);if(!a.supported||a.overflow)return;
+    Control=features.root;Target=features.root.get();PeerControl=refs.root;PeerTarget=refs.root.get();ImmutableBody=a.requested;
+    ChildControl=features.root->Diagnostics.Snapshot(); // Keep weak child identity distinct until this version retires.
+    Family=CatalogInputFamily::FeaturesRefs;Reader=ReadFeatures;Captured=Reader(Target,*this);
   }
 public:
   CatalogInputFamily InputFamily() const noexcept {return Family;}
   const void *ObjectIdentity() const noexcept {return Target;}
+  const void *PeerObjectIdentity() const noexcept {return PeerTarget;}
+  bool SameObjects(const CatalogInputVersionSource &other) const noexcept {return Target==other.Target&&PeerTarget==other.PeerTarget;}
   CatalogInputSourceStamp Stamp() const noexcept {return Captured.stamp;}
   bool SameControl(const CatalogInputVersionSource &other) const noexcept
-  {return !Control.owner_before(other.Control)&&!other.Control.owner_before(Control);}
+  {return !Control.owner_before(other.Control)&&!other.Control.owner_before(Control)&&!PeerControl.owner_before(other.PeerControl)&&!other.PeerControl.owner_before(PeerControl)&&!ChildControl.owner_before(other.ChildControl)&&!other.ChildControl.owner_before(ChildControl);}
+  bool SharesIdentity(const CatalogInputVersionSource &other) const noexcept
+  {
+    const auto same=[](const void *a,const std::weak_ptr<const void> &ak,const void *b,const std::weak_ptr<const void> &bk) {
+      return a&&b&&(a==b||(!ak.owner_before(bk)&&!bk.owner_before(ak)));};
+    return same(Target,Control,other.Target,other.Control)||same(Target,Control,other.PeerTarget,other.PeerControl)||
+      same(PeerTarget,PeerControl,other.Target,other.Control)||same(PeerTarget,PeerControl,other.PeerTarget,other.PeerControl);
+  }
   RetainedCatalogEnvelope Current(const CatalogInputSourceStamp &expected) const
   {
-    auto owner=Control.lock();if(!Reader||!owner||owner.get()!=Target||!(expected==Captured.stamp))return {};
-    const auto now=Reader(owner.get());
+    auto owner=Control.lock();auto peer=PeerControl.lock();if(!Reader||!owner||owner.get()!=Target||!(expected==Captured.stamp)||
+      (PeerTarget&&(!peer||peer.get()!=PeerTarget)))return {};
+    const auto now=Reader(owner.get(),*this);
     if(!(now.stamp==Captured.stamp)||!now.payload.supported||now.payload.overflow||
       !Captured.payload.supported||Captured.payload.overflow||now.payload.requested_heap_upper!=Captured.payload.requested_heap_upper)
       return {0,0,false,now.payload.overflow||Captured.payload.overflow};
@@ -73,6 +108,11 @@ inline CatalogInputVersionSource ReadBlockMergeInputFamily(const std::shared_ptr
   CatalogInputVersionSource out;
   out.CaptureBlockMerge(root); // Actual typed per-version source capture.
   return out;
+}
+inline CatalogInputVersionSource ReadFeaturesRefsInputFamily(const CatalogInputSourcePublication<ObjectFeatureConfig> &features,
+    const CatalogInputSourcePublication<WorldGenRefsCatalog> &refs)
+{
+  CatalogInputVersionSource out;out.CaptureFeaturesRefs(features,refs);return out;
 }
 
 // Bounded stack metadata for one selected input version per named family.
@@ -91,11 +131,11 @@ public:
     if(i>=Profiles.size()||source.InputFamily()!=expected||!now.supported){Conflict=true;return Result::Rejected;}
     const auto bit=uint64_t{1}<<i;
     if(Members&bit){const auto &old=Profiles[i];
-      if(old.ObjectIdentity()==source.ObjectIdentity()&&old.SameControl(source)&&old.Stamp()==source.Stamp()&&old.Current().supported)
+      if(old.SameObjects(source)&&old.SameControl(source)&&old.Stamp()==source.Stamp()&&old.Current().supported)
         return Result::Alias;
       Conflict=true;return Result::Rejected;}
     for(size_t j=0;j<Profiles.size();++j)if((Members&(uint64_t{1}<<j))&&
-      (Profiles[j].ObjectIdentity()==source.ObjectIdentity()||Profiles[j].SameControl(source))){Conflict=true;return Result::Rejected;}
+      Profiles[j].SharesIdentity(source)){Conflict=true;return Result::Rejected;}
     Profiles[i]=source;Members|=bit;return Result::Added;
   }
   uint64_t CurrentFamilies() const

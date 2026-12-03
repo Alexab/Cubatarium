@@ -1,6 +1,7 @@
 #pragma once
 #include "WorldGen/Features/ObjectFeatureDiagnosticState.h"
 #include "WorldGen/Core/WorldGenWriteExtent.h"
+#include "WorldGen/Core/ImmutableCatalogInputSource.h"
 
 #include "WorldGen/Sampling/BiomeRegistry.h"
 #include "WorldGen/Sampling/BiomeSampler.h"
@@ -247,7 +248,7 @@ struct ObjectFeatureConfig
 };
 
 // Pure DOM-to-candidate stage. Publication/file ownership stays with caller.
-std::shared_ptr<const ObjectFeatureConfig> CompileObjectFeatureCatalog(const nlohmann::json &root);
+std::shared_ptr<const ObjectFeatureConfig> CompileObjectFeatureCatalog(const nlohmann::json &root,ImmutableCatalogInputSource *completedSource=nullptr);
 
 class UObjectFeatureConfigStorage
 {
@@ -255,13 +256,19 @@ public:
   static bool LoadFromFile(const std::filesystem::path &path);
   static const ObjectFeatureConfig &Get();
   static std::shared_ptr<const ObjectFeatureConfig> GetSnapshot();
+  static CatalogInputSourcePublication<ObjectFeatureConfig> GetInputSourceSnapshot();
+  static size_t InputSourcePublicationInlineBytes() noexcept;
   static std::shared_ptr<const ObjectFeatureConfig> GetThreadReadSnapshot();
   static void ReleaseThreadRead() noexcept;
   static bool IsLoaded();
 
 private:
+  friend std::shared_ptr<const ObjectFeatureConfig> CompileObjectFeatureCatalog(const nlohmann::json &,ImmutableCatalogInputSource *);
+  static void CaptureInputSource(ImmutableCatalogInputSource &out,const std::shared_ptr<const ObjectFeatureConfig> &root,const NameStorageEnvelope &body) noexcept;
   static std::shared_ptr<const ObjectFeatureConfig> &ThreadReadKeep();
   static std::shared_ptr<const ObjectFeatureConfig> Active;
+  static ImmutableCatalogInputSource ActiveSource;
+  static std::mutex ActiveSourceMutex;
 };
 
 SubBiomeId SubBiomeIdFromString(const std::string &name);

@@ -1,5 +1,6 @@
 #include "WorldGen/Core/CatalogJsonSource.h"
 #include "WorldGen/Features/ObjectFeatureConfig.h"
+#include "WorldGen/Core/FeaturesRefsRetainedSource.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
 #include "WorldGen/Core/WorldGenContentPinTls.h"
 #include "WorldGen/Sampling/BiomeRegistry.h"
@@ -17,6 +18,10 @@ namespace cutum
 
 std::shared_ptr<const ObjectFeatureConfig> UObjectFeatureConfigStorage::Active =
     std::make_shared<ObjectFeatureConfig>();
+ImmutableCatalogInputSource UObjectFeatureConfigStorage::ActiveSource=[] {
+  ImmutableCatalogInputSource source;CaptureInputSource(source,Active,StlSourceStorage{}.bytes);return source;
+}();
+std::mutex UObjectFeatureConfigStorage::ActiveSourceMutex;
 
 namespace
 {
@@ -195,7 +200,7 @@ void ParseDistributionProfile(const nlohmann::json &root,
 }
 
 bool ParseRuleArray(const nlohmann::json &arr,
-                    std::vector<ObjectFeatureRule> &out)
+                    std::vector<ObjectFeatureRule> &out,FeatureRulesInputSource &source)
 {
   if (!arr.is_array())
   {
@@ -351,13 +356,14 @@ bool ParseRuleArray(const nlohmann::json &arr,
     {
       continue;
     }
+    source.BeforeRule(rule); // Fresh typed children before actual adoption.
     out.push_back(std::move(rule));
   }
   return true;
 }
 
 void ParseCaveFeatureArray(const nlohmann::json &arr,
-                           std::vector<CaveFeatureRule> &out)
+                          std::vector<CaveFeatureRule> &out,FeatureRulesInputSource &source)
 {
   if (!arr.is_array())
   {
@@ -409,6 +415,7 @@ void ParseCaveFeatureArray(const nlohmann::json &arr,
     rule.SeedOffset = item.value("seed_offset", 0U);
     if (!rule.BlockName.empty())
     {
+      source.BeforeCave(rule);
       out.push_back(std::move(rule));
     }
   }
@@ -631,16 +638,18 @@ std::shared_ptr<ObjectFeatureDiagnosticCatalog> ObjectFeatureDiagnosticStorage::
   return state;
 }
 
-std::shared_ptr<const ObjectFeatureConfig> CompileObjectFeatureCatalog(const nlohmann::json &root)
+std::shared_ptr<const ObjectFeatureConfig> CompileObjectFeatureCatalog(const nlohmann::json &root,ImmutableCatalogInputSource *completedSource)
 {
+  if(completedSource)*completedSource={};
   if (!root.is_object()) return {};
+  FeatureRulesInputSource source;
   auto next = std::make_shared<ObjectFeatureConfig>();
   const auto parseRules = [&](const char *name, auto &rules)
   {
     const auto member = root.find(name);
     if (member != root.end())
     {
-      ParseRuleArray(*member, rules);
+      ParseRuleArray(*member, rules,source);
     }
   };
   parseRules("vegetation", next->Vegetation);
@@ -650,7 +659,7 @@ std::shared_ptr<const ObjectFeatureConfig> CompileObjectFeatureCatalog(const nlo
   const auto caves = root.find("cave_features");
   if (caves != root.end())
   {
-    ParseCaveFeatureArray(*caves, next->CaveFeatures);
+    ParseCaveFeatureArray(*caves, next->CaveFeatures,source);
   }
   if (root.contains("spatial_distribution") &&
       root["spatial_distribution"].is_object())
@@ -671,6 +680,7 @@ std::shared_ptr<const ObjectFeatureConfig> CompileObjectFeatureCatalog(const nlo
     next->structureMinSpacing = std::max(32, sp.value("min_spacing", 128));
   }
   (void)next->Diagnostics.Get(next->Decoration);
+  if(completedSource)UObjectFeatureConfigStorage::CaptureInputSource(*completedSource,next,source.Finish(*next)); // Actual feature birth source emission.
   return next;
 }
 
@@ -678,6 +688,7 @@ bool UObjectFeatureConfigStorage::LoadFromFile(
     const std::filesystem::path &path)
 {
   std::shared_ptr<const ObjectFeatureConfig> next;
+  ImmutableCatalogInputSource nextSource;
   std::ifstream in(path);
   if (!in.is_open())
   {
@@ -687,7 +698,7 @@ bool UObjectFeatureConfigStorage::LoadFromFile(
   try
   {
     const auto root = ParseAndCloseCatalogFileJson(in,CatalogJsonKind::Features);
-    next = CompileObjectFeatureCatalog(root);
+    next = CompileObjectFeatureCatalog(root,&nextSource);
     if (!next)
     {
       std::cerr << "ObjectFeatureConfig: expected object in " << path << std::endl;
@@ -707,9 +718,17 @@ bool UObjectFeatureConfigStorage::LoadFromFile(
   // so callers never observe an exception after the active version changed.
   std::cout << "ObjectFeatureConfig: loaded " << rule_count << " rules from "
             << path << std::endl;
-  std::atomic_store_explicit(&Active,std::move(next),std::memory_order_release);
+  {std::lock_guard<std::mutex> lock(ActiveSourceMutex);ActiveSource=nextSource;
+    std::atomic_store_explicit(&Active,std::move(next),std::memory_order_release);}
   return true;
 }
+
+void UObjectFeatureConfigStorage::CaptureInputSource(ImmutableCatalogInputSource &out,const std::shared_ptr<const ObjectFeatureConfig> &root,const NameStorageEnvelope &body) noexcept
+{out.Declare(root,ImmutableCatalogInputSource::Kind::Features,body);}
+CatalogInputSourcePublication<ObjectFeatureConfig> UObjectFeatureConfigStorage::GetInputSourceSnapshot()
+{std::lock_guard<std::mutex> lock(ActiveSourceMutex);return {GetSnapshot(),ActiveSource};}
+size_t UObjectFeatureConfigStorage::InputSourcePublicationInlineBytes() noexcept
+{return sizeof(Active)+sizeof(ActiveSource)+sizeof(ActiveSourceMutex);}
 
 std::shared_ptr<const ObjectFeatureConfig>
 UObjectFeatureConfigStorage::GetSnapshot()
