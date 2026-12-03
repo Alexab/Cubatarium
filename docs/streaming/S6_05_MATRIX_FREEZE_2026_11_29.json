@@ -1,0 +1,1351 @@
+{
+  "schema": "engine-s6-05-matrix-freeze.v1",
+  "base_revision": "1fc1ed900db2e49977a8df43ed762f93d6ae735b",
+  "freeze_status": "CORE_FROZEN_FULL_MEMBERSHIP_UNSPECIFIED",
+  "authorities": {
+    "tools/engine_smoke_matrix_v1.json": "7216bf907a55bcd97d5f8afa2c344df2d85892b17d71e9ad4918de38548d9b3c",
+    "docs/streaming/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json": "592a4b7efaabca3c4c7b9b980e8d96e2bcea06d3774e4f67e076dcce5db2df48",
+    "docs/streaming/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json": "eb1aedda6458c70d98f68cc28125e01a2e2b00cd3fa0041aafd23753a44a35ce",
+    "docs/streaming/ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md": "142ea751fb4e101e957354595542d6a20aaa1e4305a0a2f6fa934bf2a7d36f30",
+    "docs/streaming/ENGINE_REQUIREMENT_EVIDENCE_INDEX_2026_11_20.json": "85877005f5253ceaf4d5fda62ffe642f39875ecea10a5e131ddb824aec653baf",
+    "docs/streaming/ENGINE_REMEDIATION_DEFECT_QUEUE_2026_11_20.json": "1d7ffc46fb33480b61e06df06a73f795ea04a7015c9b88f6e344b0b6b557e365",
+    "tools/engine_smoke_run.py": "6efabf627f7edfa9f2acdc52fb5a92d57c6f4886f896da74a42776aed08af09f",
+    "tools/engine_smoke_matrix.py": "26752490d84c17e377413abd89d52be1635f27f13bfc618639caac8c2f36e6cb",
+    "tools/engine_verdict_contract.py": "d67ccfac4bc8d5971dda5674a71077ccf0d42be0b697daf3288b1982482fb078",
+    "tools/engine_smoke_fixtures.py": "d1feb3887b5c1e07e109b5b3f00c5aafc3ff8f1d1fa15131f78cb44f8ecce4ed",
+    "tools/manual_flight_world164_product_174657.json": "11331b47c71fe20ea3dc259b81e7bd81e28ad6c9c725f3e1b0294789a676330c"
+  },
+  "s6_05_checklist": [
+    "\u0414\u043e \u0437\u0430\u043f\u0443\u0441\u043a\u0430 \u0437\u0430\u0444\u0438\u043a\u0441\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u043a\u043e\u043d\u0435\u0447\u043d\u044b\u0439 \u0441\u043f\u0438\u0441\u043e\u043a \u0441\u0442\u0440\u043e\u043a matrix: seed/save/backend/route/expected verdict/timeout, \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u044f \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0443\u044e\u0449\u0443\u044e \u0443\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043d\u043d\u0443\u044e \u043c\u0430\u0442\u0440\u0438\u0446\u0443.",
+    "\u0412\u044b\u043f\u043e\u043b\u043d\u0438\u0442\u044c cold start, frontier, return/reload, dry/wet/air-pocket \u0438 source edit/removal \u043d\u0430 \u0442\u0440\u0435\u0431\u0443\u0435\u043c\u044b\u0445 seeds/\u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u044f\u0445.",
+    "\u041f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u043a\u0430\u0442\u044c \u0442\u043e\u043b\u044c\u043a\u043e \u0441\u0442\u0440\u043e\u043a\u0438, \u0437\u0430\u0442\u0440\u043e\u043d\u0443\u0442\u044b\u0435 \u043f\u043e\u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0438\u043c \u0438\u0441\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u0435\u043c; \u043f\u0440\u0438 \u043e\u0431\u0449\u0435\u043c \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0438 \u043a\u043e\u043d\u0442\u0440\u0430\u043a\u0442\u0430 \u044f\u0432\u043d\u043e \u043f\u0435\u0440\u0435\u0447\u0438\u0441\u043b\u0438\u0442\u044c \u0437\u0430\u0442\u0440\u043e\u043d\u0443\u0442\u044b\u0435 \u0441\u0442\u0440\u043e\u043a\u0438."
+  ],
+  "core_scope": "Core Release regression matrix; not full S6 seed/backend/performance/wet-RGB/transparency acceptance",
+  "core_command": [
+    "python",
+    "tools/engine_smoke_matrix.py",
+    "--matrix",
+    "tools/engine_smoke_matrix_v1.json",
+    "--world",
+    "World_261",
+    "--artifacts",
+    "build/desktop-msvc/core-matrix-UNIQUE"
+  ],
+  "core_matrix_index_sha256": "39b7461fed568bde071bf1323bdff2eada401f1226b118876cf7f63c975103fa",
+  "core_saved_profile": {
+    "name": "World_261",
+    "seed": 3940561794,
+    "world_data_sha256": "392ab3cfb93a6d72857c99a13d4d2e6b1e300d7b2b9a4b79ca58ef7cb1b5785c",
+    "users_sha256": "d3f3e7975bf7065a1b3d6eff3f81b1c52abc6ca6e4fc0edb10c900c089914fa1",
+    "saved_pose": {
+      "position": [
+        21.53299331665039,
+        68.583251953125,
+        51.19837188720703
+      ],
+      "yaw": -43.75,
+      "pitch": -8.25
+    },
+    "save_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75"
+  },
+  "core_runtime_config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+  "core_runtime_config_archive": "build/desktop-msvc/s4-terrain-io-background-storage/frontier/config.original.json",
+  "matrix_receipts": [
+    "matrix.json",
+    "index.json"
+  ],
+  "release_provenance": "build/desktop-msvc/release-provenance.json",
+  "approved_core_rows": [
+    {
+      "id": "startup",
+      "covers": [
+        "cold"
+      ],
+      "seed": 3940561794,
+      "save": "World_261",
+      "save_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "backend": {
+        "platform": "Windows desktop OpenGL",
+        "build": "Release",
+        "lighting": "full",
+        "async_meshing": true,
+        "gpu_packed_meshing": true,
+        "actual_backend": null
+      },
+      "run_options": {
+        "render_distance": 4,
+        "idle_seconds": 5,
+        "stop_seconds": 20,
+        "fly_seconds": 65,
+        "minimum_chunks": 8,
+        "process_timeout": 600,
+        "startup_only": true
+      },
+      "route": {
+        "style": "startup_observation",
+        "fixture": null,
+        "saved_or_prepared_eye": [
+          21.53299331665039,
+          68.583251953125,
+          51.19837188720703
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json"
+      },
+      "timeout_wall_seconds": 600,
+      "expected_verdict": {
+        "status": "PASS",
+        "source": "existing matrix index and smoke verdict contract",
+        "required_components": [
+          "build_provenance",
+          "inspection",
+          "performance",
+          "route",
+          "runtime",
+          "startup",
+          "visual"
+        ],
+        "observed": null
+      },
+      "receipt_prefix": "startup",
+      "required_artifacts": [
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "evidence-report.json",
+        "legacy-gates.json",
+        "smoke-verdict.json",
+        "runner.log",
+        "diagnostic_bot.jsonl",
+        "logs/perf_*.jsonl",
+        "logs/*.log.INFO.*"
+      ]
+    },
+    {
+      "id": "frontier",
+      "covers": [
+        "frontier"
+      ],
+      "seed": 3940561794,
+      "save": "World_261",
+      "save_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "backend": {
+        "platform": "Windows desktop OpenGL",
+        "build": "Release",
+        "lighting": "full",
+        "async_meshing": true,
+        "gpu_packed_meshing": true,
+        "actual_backend": null
+      },
+      "run_options": {
+        "render_distance": 4,
+        "idle_seconds": 5,
+        "stop_seconds": 20,
+        "fly_seconds": 300,
+        "minimum_chunks": 8,
+        "process_timeout": 600
+      },
+      "route": {
+        "style": "frontier",
+        "fixture": null,
+        "saved_or_prepared_eye": [
+          21.53299331665039,
+          68.583251953125,
+          51.19837188720703
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            -176.0,
+            6,
+            2.1553783664993418e-14
+          ]
+        ],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json"
+      },
+      "timeout_wall_seconds": 600,
+      "expected_verdict": {
+        "status": "PASS",
+        "source": "existing matrix index and smoke verdict contract",
+        "required_components": [
+          "build_provenance",
+          "inspection",
+          "performance",
+          "route",
+          "route_path",
+          "runtime",
+          "startup",
+          "visual"
+        ],
+        "observed": null
+      },
+      "receipt_prefix": "frontier",
+      "required_artifacts": [
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "evidence-report.json",
+        "legacy-gates.json",
+        "smoke-verdict.json",
+        "runner.log",
+        "diagnostic_bot.jsonl",
+        "logs/perf_*.jsonl",
+        "logs/*.log.INFO.*",
+        "ordered-route-path-evidence.json"
+      ]
+    },
+    {
+      "id": "roundtrip",
+      "covers": [
+        "return",
+        "reload"
+      ],
+      "seed": 3940561794,
+      "save": "World_261",
+      "save_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "backend": {
+        "platform": "Windows desktop OpenGL",
+        "build": "Release",
+        "lighting": "full",
+        "async_meshing": true,
+        "gpu_packed_meshing": true,
+        "actual_backend": null
+      },
+      "run_options": {
+        "render_distance": 4,
+        "idle_seconds": 5,
+        "stop_seconds": 20,
+        "fly_seconds": 600,
+        "minimum_chunks": 16,
+        "process_timeout": 900,
+        "round_trip": true
+      },
+      "route": {
+        "style": "round_trip",
+        "fixture": null,
+        "saved_or_prepared_eye": [
+          21.53299331665039,
+          68.583251953125,
+          51.19837188720703
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            -304.0,
+            6,
+            3.7229262694079536e-14
+          ],
+          [
+            0,
+            6,
+            0
+          ]
+        ],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json"
+      },
+      "timeout_wall_seconds": 900,
+      "expected_verdict": {
+        "status": "PASS",
+        "source": "existing matrix index and smoke verdict contract",
+        "required_components": [
+          "build_provenance",
+          "inspection",
+          "performance",
+          "route",
+          "route_path",
+          "runtime",
+          "startup",
+          "visual"
+        ],
+        "observed": null
+      },
+      "receipt_prefix": "roundtrip",
+      "required_artifacts": [
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "evidence-report.json",
+        "legacy-gates.json",
+        "smoke-verdict.json",
+        "runner.log",
+        "diagnostic_bot.jsonl",
+        "logs/perf_*.jsonl",
+        "logs/*.log.INFO.*",
+        "ordered-route-path-evidence.json",
+        "round-trip-evidence.json",
+        "round-trip-residency.log"
+      ]
+    },
+    {
+      "id": "rgb-air-packed",
+      "covers": [
+        "dry"
+      ],
+      "seed": 3940561794,
+      "save": "World_261",
+      "save_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "backend": {
+        "platform": "Windows desktop OpenGL",
+        "build": "Release",
+        "lighting": "full",
+        "async_meshing": true,
+        "gpu_packed_meshing": true,
+        "actual_backend": null
+      },
+      "run_options": {
+        "render_distance": 4,
+        "idle_seconds": 5,
+        "stop_seconds": 20,
+        "fly_seconds": 300,
+        "minimum_chunks": 8,
+        "process_timeout": 600,
+        "fixture_scene": "dry-rgb-air-border",
+        "observe_bound_light": true
+      },
+      "route": {
+        "style": "frontier",
+        "fixture": "dry-rgb-air-border",
+        "saved_or_prepared_eye": [
+          22.0,
+          -46.88,
+          51.0
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            -176.0,
+            6,
+            2.1553783664993418e-14
+          ]
+        ],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json"
+      },
+      "timeout_wall_seconds": 600,
+      "expected_verdict": {
+        "status": "PASS",
+        "source": "existing matrix index and smoke verdict contract",
+        "required_components": [
+          "build_provenance",
+          "inspection",
+          "performance",
+          "route",
+          "route_path",
+          "runtime",
+          "startup",
+          "visual"
+        ],
+        "observed": null
+      },
+      "receipt_prefix": "rgb-air-packed",
+      "required_artifacts": [
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "evidence-report.json",
+        "legacy-gates.json",
+        "smoke-verdict.json",
+        "runner.log",
+        "diagnostic_bot.jsonl",
+        "logs/perf_*.jsonl",
+        "logs/*.log.INFO.*",
+        "ordered-route-path-evidence.json",
+        "fixture.json",
+        "fixture-depth-reference.json",
+        "fixture-floor-light-reference.json",
+        "fixture-floor-rgb-reference.json",
+        "fixture-air-light-service.json",
+        "fixture-camera-light-reference.json"
+      ]
+    },
+    {
+      "id": "rgb-air-sync",
+      "covers": [
+        "dry"
+      ],
+      "seed": 3940561794,
+      "save": "World_261",
+      "save_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "backend": {
+        "platform": "Windows desktop OpenGL",
+        "build": "Release",
+        "lighting": "full",
+        "async_meshing": false,
+        "gpu_packed_meshing": false,
+        "actual_backend": null
+      },
+      "run_options": {
+        "render_distance": 4,
+        "idle_seconds": 5,
+        "stop_seconds": 20,
+        "fly_seconds": 300,
+        "minimum_chunks": 8,
+        "process_timeout": 600,
+        "fixture_scene": "dry-rgb-air-border",
+        "observe_bound_light": true,
+        "synchronous_meshing": true,
+        "unpacked_meshing": true
+      },
+      "route": {
+        "style": "frontier",
+        "fixture": "dry-rgb-air-border",
+        "saved_or_prepared_eye": [
+          22.0,
+          -46.88,
+          51.0
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            -176.0,
+            6,
+            2.1553783664993418e-14
+          ]
+        ],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json"
+      },
+      "timeout_wall_seconds": 600,
+      "expected_verdict": {
+        "status": "PASS",
+        "source": "existing matrix index and smoke verdict contract",
+        "required_components": [
+          "build_provenance",
+          "inspection",
+          "performance",
+          "route",
+          "route_path",
+          "runtime",
+          "startup",
+          "synchronous_meshing",
+          "visual"
+        ],
+        "observed": null
+      },
+      "receipt_prefix": "rgb-air-sync",
+      "required_artifacts": [
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "evidence-report.json",
+        "legacy-gates.json",
+        "smoke-verdict.json",
+        "runner.log",
+        "diagnostic_bot.jsonl",
+        "logs/perf_*.jsonl",
+        "logs/*.log.INFO.*",
+        "ordered-route-path-evidence.json",
+        "fixture.json",
+        "fixture-depth-reference.json",
+        "fixture-floor-light-reference.json",
+        "fixture-floor-rgb-reference.json",
+        "fixture-air-light-service.json",
+        "fixture-camera-light-reference.json",
+        "movement_diagnostics.json"
+      ]
+    },
+    {
+      "id": "wet-cave",
+      "covers": [
+        "wet"
+      ],
+      "seed": 3940561794,
+      "save": "World_261",
+      "save_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "backend": {
+        "platform": "Windows desktop OpenGL",
+        "build": "Release",
+        "lighting": "full",
+        "async_meshing": true,
+        "gpu_packed_meshing": true,
+        "actual_backend": null
+      },
+      "run_options": {
+        "render_distance": 4,
+        "idle_seconds": 5,
+        "stop_seconds": 20,
+        "fly_seconds": 300,
+        "minimum_chunks": 8,
+        "process_timeout": 600,
+        "fixture_scene": "wet-negative-cave"
+      },
+      "route": {
+        "style": "frontier",
+        "fixture": "wet-negative-cave",
+        "saved_or_prepared_eye": [
+          22.0,
+          -41.88,
+          51.0
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            -176.0,
+            6,
+            2.1553783664993418e-14
+          ]
+        ],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json"
+      },
+      "timeout_wall_seconds": 600,
+      "expected_verdict": {
+        "status": "PASS",
+        "source": "existing matrix index and smoke verdict contract",
+        "required_components": [
+          "build_provenance",
+          "inspection",
+          "performance",
+          "route",
+          "route_path",
+          "runtime",
+          "startup",
+          "visual"
+        ],
+        "observed": null
+      },
+      "receipt_prefix": "wet-cave",
+      "required_artifacts": [
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "evidence-report.json",
+        "legacy-gates.json",
+        "smoke-verdict.json",
+        "runner.log",
+        "diagnostic_bot.jsonl",
+        "logs/perf_*.jsonl",
+        "logs/*.log.INFO.*",
+        "ordered-route-path-evidence.json",
+        "fixture.json",
+        "fixture-depth-reference.json"
+      ]
+    },
+    {
+      "id": "read-fault",
+      "covers": [
+        "dry",
+        "return",
+        "reload",
+        "read_fault"
+      ],
+      "seed": 3940561794,
+      "save": "World_261",
+      "save_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "backend": {
+        "platform": "Windows desktop OpenGL",
+        "build": "Release",
+        "lighting": "full",
+        "async_meshing": true,
+        "gpu_packed_meshing": true,
+        "actual_backend": null
+      },
+      "run_options": {
+        "render_distance": 4,
+        "idle_seconds": 5,
+        "stop_seconds": 20,
+        "fly_seconds": 600,
+        "minimum_chunks": 16,
+        "process_timeout": 900,
+        "fixture_scene": "dry-rgb-air-border",
+        "observe_bound_light": true,
+        "round_trip": true,
+        "secondary_residency_column": [
+          1,
+          5
+        ],
+        "probe_disk_read_failure": true,
+        "prepare_read_failure_air": true
+      },
+      "route": {
+        "style": "round_trip",
+        "fixture": "dry-rgb-air-border",
+        "saved_or_prepared_eye": [
+          22.0,
+          -46.88,
+          51.0
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            -304.0,
+            6,
+            3.7229262694079536e-14
+          ],
+          [
+            0,
+            6,
+            0
+          ]
+        ],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json"
+      },
+      "timeout_wall_seconds": 900,
+      "expected_verdict": {
+        "status": "PASS",
+        "source": "existing matrix index and smoke verdict contract",
+        "required_components": [
+          "build_provenance",
+          "disk_read_failure",
+          "inspection",
+          "performance",
+          "route",
+          "route_path",
+          "runtime",
+          "startup",
+          "visual"
+        ],
+        "observed": null
+      },
+      "receipt_prefix": "read-fault",
+      "required_artifacts": [
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "evidence-report.json",
+        "legacy-gates.json",
+        "smoke-verdict.json",
+        "runner.log",
+        "diagnostic_bot.jsonl",
+        "logs/perf_*.jsonl",
+        "logs/*.log.INFO.*",
+        "ordered-route-path-evidence.json",
+        "round-trip-evidence.json",
+        "round-trip-residency.log",
+        "fixture.json",
+        "fixture-depth-reference.json",
+        "fixture-floor-light-reference.json",
+        "fixture-floor-rgb-reference.json",
+        "fixture-air-light-service.json",
+        "fixture-camera-light-reference.json",
+        "read-failure-fixture.json",
+        "disk-read-failure-evidence.json"
+      ]
+    }
+  ],
+  "historical_route_candidates": [
+    {
+      "id": "air-pocket-load",
+      "covers": [
+        "air_pocket"
+      ],
+      "archive": "build/desktop-msvc/s2-air-pocket-rd4-20261120-native",
+      "native_build": "3ad31abe63a3966998be4bd31b8d871897bb1aa9",
+      "source_seed": 3940561794,
+      "source_save": "World_261",
+      "archived_source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "current_source_metadata_sha256": "392ab3cfb93a6d72857c99a13d4d2e6b1e300d7b2b9a4b79ca58ef7cb1b5785c",
+      "backend": {
+        "platform": "Windows desktop OpenGL",
+        "build": "Release",
+        "lighting": "full",
+        "async_meshing": true,
+        "gpu_packed_meshing": true,
+        "actual_backend": null
+      },
+      "route": {
+        "mode": "startup_observation",
+        "fixture": "air-pocket-negative-cave",
+        "relative": true,
+        "waypoints": [],
+        "world_actions": null,
+        "prepared_eye": [
+          22.0,
+          -41.88,
+          51.0
+        ],
+        "retained_save_pose": {
+          "position": [
+            21.53299331665039,
+            68.583251953125,
+            51.19837188720703
+          ],
+          "yaw": -43.75,
+          "pitch": -8.25
+        },
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "render_distance": 4,
+        "fly_seconds": 65.0,
+        "idle_seconds": 5.0,
+        "stop_seconds": 20.0,
+        "minimum_chunks": 8
+      },
+      "timeout_wall_seconds": 600.0,
+      "approved_expected_verdict": null,
+      "historical_verdict": {
+        "status": "UNTESTED",
+        "components": {
+          "runtime": "PASS",
+          "startup": "PASS",
+          "observation": "PASS",
+          "route": "UNTESTED",
+          "inspection": "UNTESTED",
+          "visual": "UNTESTED",
+          "fixture_opaque_depth": "UNTESTED",
+          "build_provenance": "PASS",
+          "performance": "UNTESTED",
+          "air_pocket_load": "UNTESTED"
+        }
+      },
+      "historical_targeted_verdicts": {
+        "air-pocket-load-evidence.json": {
+          "status": "PASS",
+          "reason": "saved_air_pocket_pose_retained_with_wet_neighbors"
+        }
+      },
+      "archived_raw_trace": "logs/perf_20261120-191213_4628.jsonl",
+      "artifacts_sha256": {
+        "air-pocket-load-evidence.json": "73ab1973f3f3c1f93b1dbe0d3d44d5467531c000a35c408b853bc27532fa3fe5",
+        "bot-route.json": "aebb79e5e6c4ac84a1cc57c8f2cc43add38a6b6f9a91166bb204ec1237899be8",
+        "config.air-pocket.json": "a040bcead7dde4ee439f03feb06374266af113b4a4cf7f46432496cce879ccaa",
+        "config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+        "diagnostic_bot.jsonl": "ed24e1d14c8bcfa10e44962ff4dc9c0ad0878515f3c849c27e94669e30cc6449",
+        "evidence-report.json": "e588e8ff0594f356eb07b527fab1fad09e689c44dcc642ed6a1f8bbdcc39b8f1",
+        "flight_sim_report.json": "ce085a9e5d74e52fc60e28010ded279026c3df64cb042eca0201c9804eb0f1b2",
+        "legacy-gates.json": "125d11326c82cfdb279a2d77a406d9aeb838fd17d82238356951ce0c063c025b",
+        "route.json": "22f323d62497af763bd52315bc1d5e4f3ca6acd288d1087d2d7e7746a086fdb7",
+        "runner.log": "5f81f79f6b845cef2141ef721aa4846650adcf9455aef22b2d4ebbe4485285c0",
+        "smoke-verdict.json": "bf8453e091439eb2c6ec80deb7d26a03820470b89360207efd2f855100c75b8b",
+        "fixture.json": "dc02392fd9859205a036fc2a5b5d44fd9e53dfe70f737747cc06405028b37f4d"
+      }
+    },
+    {
+      "id": "source-edit-return",
+      "covers": [
+        "source_edit",
+        "return"
+      ],
+      "archive": "build/desktop-msvc/engine-edited-air-source-return-owned-20261120-native",
+      "native_build": "9602e29a3e46c701c903713a0b9e3f336d92e2e7",
+      "source_seed": 3940561794,
+      "source_save": "EngineSmoke_653fd326296d470292b820582e3b44f9",
+      "archived_source_world_sha256": "beb8e9d6d3fc086fe64f74b474d17c63cf39da3af2afee5488c37d5d302650af",
+      "current_source_metadata_sha256": "b8448fa1d19067cd9266a4671427ee62c1ad06e574f28613cef9d5200222432a",
+      "backend": {
+        "platform": "Windows desktop OpenGL",
+        "build": "Release",
+        "lighting": "full",
+        "async_meshing": true,
+        "gpu_packed_meshing": true,
+        "actual_backend": null
+      },
+      "route": {
+        "mode": "round_trip",
+        "fixture": null,
+        "relative": true,
+        "waypoints": [
+          {
+            "position": [
+              0,
+              6,
+              0
+            ],
+            "inspect": true
+          },
+          {
+            "position": [
+              -304.0,
+              6,
+              3.7229262694079536e-14
+            ],
+            "inspect": true
+          },
+          {
+            "position": [
+              0,
+              6,
+              0
+            ],
+            "inspect": true
+          }
+        ],
+        "world_actions": {
+          "schema": "engine-native-world-actions.v1",
+          "entries": [
+            {
+              "cell": [
+                22,
+                -49,
+                51
+              ],
+              "expected": "stone",
+              "replacement": "glowstone"
+            }
+          ]
+        },
+        "prepared_eye": null,
+        "retained_save_pose": {
+          "position": [
+            22.0,
+            -46.88,
+            51.0
+          ],
+          "yaw": 180.0,
+          "pitch": 0.0
+        },
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "render_distance": 3,
+        "fly_seconds": 600.0,
+        "idle_seconds": 5,
+        "stop_seconds": 20,
+        "minimum_chunks": 16
+      },
+      "timeout_wall_seconds": 900.0,
+      "approved_expected_verdict": null,
+      "historical_verdict": {
+        "status": "UNTESTED",
+        "components": {
+          "runtime": "PASS",
+          "route": "PASS",
+          "startup": "PASS",
+          "visual": "UNTESTED",
+          "inspection": "PASS",
+          "world_actions": "PASS"
+        }
+      },
+      "historical_targeted_verdicts": {
+        "world-actions-evidence.json": {
+          "status": "PASS",
+          "reason": "edited_material_survived_fresh_disk_return"
+        },
+        "air-round-trip-evidence.json": {
+          "status": "PASS",
+          "reason": "motor_return_with_fresh_disk_cohort"
+        },
+        "source-addition-camera-diagnostic.json": {
+          "status": "PASS"
+        }
+      },
+      "archived_raw_trace": "logs/perf_20261120-043114_19572.jsonl",
+      "artifacts_sha256": {
+        "air-round-trip-evidence.json": "ea269c70d3226be1f43e94b530f0a5dfef6a3539864d1a6b2c368c7c342772cb",
+        "bot-route.json": "6cf04ef0910a7939c633451df36af5f7ece8773fd6b7132777a40fc6e824d0fb",
+        "config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+        "diagnostic_bot.jsonl": "56d467b40c3353235dfbcff647e30bddf615273d49b78e30ac07bf65c1761bd0",
+        "evidence-report.json": "bcd71c9e22e77ac3a3b89b056b5c1c36162e8b5f718d340b052b150aba9fcc30",
+        "flight_sim_report.json": "7969b80327b18225a7e0ecc0c527a10a316a878fca35df1b415d8328d3de0e9d",
+        "legacy-gates.json": "1c34c55cb181454460bac96e57ace2b4d8fabaeba998403d2ba089d2428b421c",
+        "route.json": "850b367e7f76eb55e19f90511c2a6014b75db58792b965f5cab9824a762b3a36",
+        "runner.log": "dab6b548c12e2119e3839ae116a1aee37a4b2ae84e33142edbbffa54a8a42aba",
+        "smoke-verdict.json": "44f5f0d11700dadff697e3c366a99e306bd8ff1083a03d132bb917187e16d045",
+        "source-addition-camera-diagnostic.json": "d3398568a9f69d18742c60f1161802c7fe3cad93778198943d3b6d3acdb4babe",
+        "world-actions-evidence.json": "6185b1803eac91b7613c03ce0bc22d7f0a7f997bafb173ee93df811f23b38023"
+      }
+    },
+    {
+      "id": "source-edit-cold-reload",
+      "covers": [
+        "cold",
+        "reload",
+        "source_edit"
+      ],
+      "archive": "build/desktop-msvc/engine-edited-air-source-cold-owned-20261120-native",
+      "native_build": "9602e29a3e46c701c903713a0b9e3f336d92e2e7",
+      "source_seed": 3940561794,
+      "source_save": "EngineSmoke_155577fd9b054afb933ea18c186ba61f",
+      "archived_source_world_sha256": "3cdc7f158c549a8b9870ac164fd4bd30103fa1943b3b8ac219cdd362717f6d82",
+      "current_source_metadata_sha256": "b8448fa1d19067cd9266a4671427ee62c1ad06e574f28613cef9d5200222432a",
+      "backend": {
+        "platform": "Windows desktop OpenGL",
+        "build": "Release",
+        "lighting": "full",
+        "async_meshing": true,
+        "gpu_packed_meshing": true,
+        "actual_backend": null
+      },
+      "route": {
+        "mode": "startup_observation",
+        "fixture": null,
+        "relative": true,
+        "waypoints": [],
+        "world_actions": {
+          "schema": "engine-native-world-actions.v1",
+          "entries": [
+            {
+              "cell": [
+                22,
+                -49,
+                51
+              ],
+              "expected": "glowstone"
+            }
+          ]
+        },
+        "prepared_eye": null,
+        "retained_save_pose": {
+          "position": [
+            22.0,
+            -46.88,
+            51.0
+          ],
+          "yaw": 180.0,
+          "pitch": 0.0
+        },
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "render_distance": 3,
+        "fly_seconds": 600.0,
+        "idle_seconds": 5,
+        "stop_seconds": 20,
+        "minimum_chunks": 16
+      },
+      "timeout_wall_seconds": 900.0,
+      "approved_expected_verdict": null,
+      "historical_verdict": {
+        "status": "PASS",
+        "components": {
+          "runtime": "PASS",
+          "startup": "PASS",
+          "observation": "PASS",
+          "route": "UNTESTED",
+          "inspection": "UNTESTED",
+          "visual": "UNTESTED",
+          "fixture_opaque_depth": "UNTESTED",
+          "world_actions": "PASS"
+        }
+      },
+      "historical_targeted_verdicts": {
+        "world-actions-evidence.json": {
+          "status": "PASS",
+          "reason": "cold_material_probe_and_disk_agree"
+        },
+        "source-addition-camera-diagnostic.json": {
+          "status": "PASS"
+        }
+      },
+      "archived_raw_trace": "logs/perf_20261120-043710_12716.jsonl",
+      "artifacts_sha256": {
+        "bot-route.json": "35bd84ccc5c754c8fef892fd101bb5c166190aa418771a38f08e4f34eb1a7449",
+        "cold-air-residency.log": "71af554ce0e2a331415b353f83a50f99b562c3ed317192e6a40d6109ddfacb22",
+        "config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+        "diagnostic_bot.jsonl": "87dfdfeabe349d2e6a612b80f3abcd2878fd5dd97349c5fc13f218742f11e67b",
+        "evidence-report.json": "dd4ad27a1861b0233ff680af39903d3918bafaf379067c73e72fae0fe3b64b09",
+        "flight_sim_report.json": "ef0d73de0c7855974f941c49052ac9f2276bf3faf0797bef1be34550e6971f27",
+        "legacy-gates.json": "62f14a8d8649aa61b48f780ce21c5b88934fac1231ebcfdc945f196e1c73df7e",
+        "route.json": "1d561da3f048f93b5302a21bb8dc88652729932d800344bc01cfd57d5c92a3a1",
+        "runner.log": "c7b3de7c61f6409d5bd6d7830e95fd6e81160a02685ed60136320c53c92ef733",
+        "smoke-verdict.json": "bf651f82675f7a054b76f915aa3a76c8f1057a1492f147eefa03175a8e0a29b5",
+        "source-addition-camera-diagnostic.json": "d300d824587928879332cc8ae919512d81ead83438965b4eaaefc7467a0588f0",
+        "world-actions-evidence.json": "d2a9f1304d589cb350bdd093bb67ca3110aca687714121ba5fd2b69da4490029"
+      }
+    },
+    {
+      "id": "source-removal-return",
+      "covers": [
+        "source_removal",
+        "return"
+      ],
+      "archive": "build/desktop-msvc/engine-air-source-removal-20261120-native",
+      "native_build": "d070036e45a37ecf26f9764b7f15f15a2e32e10f",
+      "source_seed": 3940561794,
+      "source_save": "EngineSmoke_155577fd9b054afb933ea18c186ba61f",
+      "archived_source_world_sha256": "3cdc7f158c549a8b9870ac164fd4bd30103fa1943b3b8ac219cdd362717f6d82",
+      "current_source_metadata_sha256": "b8448fa1d19067cd9266a4671427ee62c1ad06e574f28613cef9d5200222432a",
+      "backend": {
+        "platform": "Windows desktop OpenGL",
+        "build": "Release",
+        "lighting": "full",
+        "async_meshing": true,
+        "gpu_packed_meshing": true,
+        "actual_backend": null
+      },
+      "route": {
+        "mode": "round_trip",
+        "fixture": null,
+        "relative": true,
+        "waypoints": [
+          {
+            "position": [
+              0,
+              6,
+              0
+            ],
+            "inspect": true
+          },
+          {
+            "position": [
+              -304.0,
+              6,
+              3.7229262694079536e-14
+            ],
+            "inspect": true
+          },
+          {
+            "position": [
+              0,
+              6,
+              0
+            ],
+            "inspect": true
+          }
+        ],
+        "world_actions": {
+          "schema": "engine-native-world-actions.v1",
+          "entries": [
+            {
+              "cell": [
+                22,
+                -49,
+                51
+              ],
+              "expected": "glowstone",
+              "replacement": "air"
+            }
+          ]
+        },
+        "prepared_eye": null,
+        "retained_save_pose": {
+          "position": [
+            22.0,
+            -46.88,
+            51.0
+          ],
+          "yaw": 180.0,
+          "pitch": 0.0
+        },
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "render_distance": 3,
+        "fly_seconds": 600.0,
+        "idle_seconds": 5,
+        "stop_seconds": 20,
+        "minimum_chunks": 16
+      },
+      "timeout_wall_seconds": 900.0,
+      "approved_expected_verdict": null,
+      "historical_verdict": {
+        "status": "UNTESTED",
+        "components": {
+          "runtime": "PASS",
+          "route": "PASS",
+          "startup": "PASS",
+          "visual": "UNTESTED",
+          "inspection": "PASS",
+          "world_actions": "PASS"
+        }
+      },
+      "historical_targeted_verdicts": {
+        "world-actions-evidence.json": {
+          "status": "PASS",
+          "reason": "edited_material_survived_fresh_disk_return"
+        },
+        "air-round-trip-evidence.json": {
+          "status": "PASS",
+          "reason": "motor_return_with_fresh_disk_cohort"
+        },
+        "source-acceptance.json": {
+          "status": "PASS"
+        },
+        "source-camera-reference.json": {
+          "status": "PASS",
+          "reason": "frame_bound_declared_source_transport"
+        }
+      },
+      "archived_raw_trace": "logs/perf_20261120-050006_10636.jsonl",
+      "artifacts_sha256": {
+        "air-round-trip-evidence.json": "a444696a8e56c7007cdbfa67667c79898f741848fa0f0aa041045a7b01f3bbb6",
+        "bot-route.json": "075bcae6b9221c416536c5bd9899c72f93824b5f75f208bd6243c841b7de58de",
+        "config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+        "diagnostic_bot.jsonl": "3db37142be7e612c06fcaf62b61069e11ec7a3a2680b200e01cdf1b0fd61c905",
+        "evidence-report.json": "3e2fcaa7375cbe505bcdb207dba16a0b69fe4223aeee5dcbcb883dab08e2858a",
+        "flight_sim_report.json": "6797d553a2db7a88d0a2655e248a8f4532f844466319a0b04921185b0c44e8b3",
+        "legacy-gates.json": "0e0f33a38c59f30652334da54748311780f5d74223fd3e1ef2265beac1426959",
+        "route.json": "5169892d2afbd8375cda394225c92ab8898e6635d7c8bef232ca44758866c618",
+        "runner.log": "7383134a4b49a4f4c2c97fd879a0a2dc7d66ba1a45c4cc17ada983711d7565e8",
+        "smoke-verdict.json": "70957f0c8975476f0f797158a9281de7cdd404dfa2d3c210d0dd61ecf64b8ff2",
+        "source-acceptance.json": "83626a52677f798dc7f8ff85087c6918c9a74c0aa8a625113ea26190eb1cfddd",
+        "source-camera-reference.json": "0522bdbb23ece9ffefcf95ef2846a21e2945790cec0a78548e899608839887c3",
+        "world-actions-evidence.json": "c027a28f4b2bcc19a8be58c1615558ac749a4e75dee483ac90ec047a71f85ee1"
+      }
+    },
+    {
+      "id": "source-removal-cold-reload",
+      "covers": [
+        "cold",
+        "reload",
+        "source_removal"
+      ],
+      "archive": "build/desktop-msvc/engine-air-source-removal-cold-restored-20261120-native",
+      "native_build": "bd7719760e74ec69f45ebd040dfda264ceb23292",
+      "source_seed": 3940561794,
+      "source_save": "EngineSmoke_30549409357e401f888ca9477ce36c9d",
+      "archived_source_world_sha256": "05e8be1512666deccf290a44ba0b7cbd560514eefb31f7154674b66d9a1d2c9c",
+      "current_source_metadata_sha256": "b8448fa1d19067cd9266a4671427ee62c1ad06e574f28613cef9d5200222432a",
+      "backend": {
+        "platform": "Windows desktop OpenGL",
+        "build": "Release",
+        "lighting": "full",
+        "async_meshing": true,
+        "gpu_packed_meshing": true,
+        "actual_backend": null
+      },
+      "route": {
+        "mode": "startup_observation",
+        "fixture": null,
+        "relative": true,
+        "waypoints": [],
+        "world_actions": {
+          "schema": "engine-native-world-actions.v1",
+          "entries": [
+            {
+              "cell": [
+                22,
+                -49,
+                51
+              ],
+              "expected": "air"
+            }
+          ]
+        },
+        "prepared_eye": null,
+        "retained_save_pose": {
+          "position": [
+            22.0,
+            -46.88,
+            51.0
+          ],
+          "yaw": 180.0,
+          "pitch": 0.0
+        },
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "render_distance": 3,
+        "fly_seconds": 600.0,
+        "idle_seconds": 5,
+        "stop_seconds": 20,
+        "minimum_chunks": 16
+      },
+      "timeout_wall_seconds": 900.0,
+      "approved_expected_verdict": null,
+      "historical_verdict": {
+        "status": "PASS",
+        "components": {
+          "runtime": "PASS",
+          "startup": "PASS",
+          "observation": "PASS",
+          "route": "UNTESTED",
+          "inspection": "UNTESTED",
+          "visual": "UNTESTED",
+          "fixture_opaque_depth": "UNTESTED",
+          "world_actions": "PASS"
+        }
+      },
+      "historical_targeted_verdicts": {
+        "world-actions-evidence.json": {
+          "status": "PASS",
+          "reason": "cold_material_probe_and_disk_agree"
+        },
+        "source-acceptance.json": {
+          "status": "PASS"
+        },
+        "source-camera-reference.json": {
+          "status": "PASS",
+          "reason": "frame_bound_declared_source_transport"
+        }
+      },
+      "archived_raw_trace": "logs/perf_20261120-051912_6448.jsonl",
+      "artifacts_sha256": {
+        "bot-route.json": "876faabb54e6ebe6621646131395c8643fe6b4e2e9c83d859bc32103939a2174",
+        "cold-air-residency.log": "fb5eb716839186091a38e1bc834c8aa3083ecef37c76cab7a737298b0c4171a7",
+        "config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+        "diagnostic_bot.jsonl": "90a7fe9a508c96467f313204ef822baf37ad606f42f512fbd5711a002c1b7e1d",
+        "evidence-report.json": "10fd9fab4206d55054dda004e7daa973c061db350287a9fa8bced81ea3bd0954",
+        "flight_sim_report.json": "e03e950412e5150add487a4189cb8b4ce907c73a395ad19291b13d54c488665d",
+        "legacy-gates.json": "23f446bb5ece711088d80ecef6e587a339a3ae951dcce67f529cda1cc805f006",
+        "route.json": "0918ceb8ad4ecbf5948e24388fd5f0b27a857ec369cb109b29e5ed2013b9a398",
+        "runner.log": "0f8dcf25de6fef67e8af9d2e6efab6e7a8618c17770a3e905f0376579747b7d3",
+        "smoke-verdict.json": "78fd14dcda186cc2b75fddd3824a761986cbebbf2d13221c25f93df78cc3dceb",
+        "source-acceptance.json": "1a7187cd28e991f743256962f623e847b71d5bfd300895c23fdee979c9a075cf",
+        "source-camera-reference.json": "b1b78c80d17ba0177b3c541a2d49ad6d6ca9a8d6a2384cb31a32ebc0350603ff",
+        "world-actions-evidence.json": "13351ac919760d197a6ed9694d24be064d1b525940ad12ba6647f21f6fb3f26d"
+      }
+    }
+  ],
+  "coverage": {
+    "air_pocket": {
+      "approved": [],
+      "candidates": [
+        "air-pocket-load"
+      ]
+    },
+    "cold": {
+      "approved": [
+        "startup"
+      ],
+      "candidates": [
+        "source-edit-cold-reload",
+        "source-removal-cold-reload"
+      ]
+    },
+    "dry": {
+      "approved": [
+        "rgb-air-packed",
+        "rgb-air-sync",
+        "read-fault"
+      ],
+      "candidates": []
+    },
+    "frontier": {
+      "approved": [
+        "frontier"
+      ],
+      "candidates": []
+    },
+    "reload": {
+      "approved": [
+        "roundtrip",
+        "read-fault"
+      ],
+      "candidates": [
+        "source-edit-cold-reload",
+        "source-removal-cold-reload"
+      ]
+    },
+    "return": {
+      "approved": [
+        "roundtrip",
+        "read-fault"
+      ],
+      "candidates": [
+        "source-edit-return",
+        "source-removal-return"
+      ]
+    },
+    "source_edit": {
+      "approved": [],
+      "candidates": [
+        "source-edit-return",
+        "source-edit-cold-reload"
+      ]
+    },
+    "source_removal": {
+      "approved": [],
+      "candidates": [
+        "source-removal-return",
+        "source-removal-cold-reload"
+      ]
+    },
+    "wet": {
+      "approved": [
+        "wet-cave"
+      ],
+      "candidates": []
+    }
+  },
+  "alternate_save_candidate": {
+    "name": "World_164",
+    "seed": 3650471197,
+    "world_data_sha256": "927694e1df197de2e5f9b387829fde26fb4f112eb454cf863db6989c256fd905",
+    "users_sha256": "e1294ea835f142b868aaa5526a920fdbe0fcc0820bf7b72fd4d30e1d59aef22c",
+    "saved_pose": {
+      "position": [
+        -47.991424560546875,
+        54.59577178955078,
+        -28.111970901489258
+      ],
+      "yaw": 461.75,
+      "pitch": -10.75
+    },
+    "existing_runbook": "tools/manual_flight_world164_product_174657.json",
+    "approved_for_s6_05": false,
+    "runbook_start_focus": [
+      7,
+      3
+    ],
+    "current_saved_focus": [
+      -3,
+      -2
+    ],
+    "runbook_flight_options": {
+      "scenario": "product-174657",
+      "FaceYawDeg": 180,
+      "FacePitchDeg": 0,
+      "IdleBeforeFlySec": 15,
+      "FlyPhaseSec": 90,
+      "StopPhaseSec": 20,
+      "HoldForward": true,
+      "HoldSpace": true,
+      "TeleportCruise": false,
+      "Resume": true,
+      "PinLocusWorld": [
+        120.0,
+        57.3,
+        56.0
+      ],
+      "PinFocusChunk": [
+        7,
+        3
+      ],
+      "FogPullInEnabled": false,
+      "phase_id": "product_174657_proxy_v2"
+    }
+  },
+  "ecology": {
+    "id": "worldgen-ecology-coral-range-fixture-mismatch",
+    "status": "OPEN_EXISTING_FIXTURE_MISMATCH",
+    "observed": "Full worldgen_vegetation_placement_integration_test fails TestConfiguredGroundCoverEcology before first buffer consumer: mtg_coral_cyan authored above_sea_level[-48,-1], oracle expects[-48,-4]. Content and test were unchanged at detection; ChunkBuffer not used on failed path. Not classified whether content or oracle should change.",
+    "historical_artifact": "build/desktop-msvc/s4-generation-buffer-format-unit-output-20261121.log",
+    "historical_artifact_sha256": "cb30a942926abfa1c20feb90dad713b861e209aeddea25a0eae1f6d5f7fd6722",
+    "release_target": "worldgen_vegetation_placement_integration_test",
+    "timeout_wall_seconds": null
+  },
+  "unresolved_dependencies": {
+    "full_membership": "Approved finite combinations of seed, save, backend and route beyond the seven core rows are absent.",
+    "backend_selection": "The core matrix binds desktop config requests. Approved additional platforms, lighting/meshing/draw modes and actual backend witnesses per row are unspecified.",
+    "additional_seeds_saves": "An approved second or later seed/save set, source fingerprints and corresponding acceptance routes are unspecified.",
+    "supplemental_rows": "Promote selected air-pocket, source edit, removal and cold reload candidates only with approved combinations, retained authoring inputs and required component verdicts.",
+    "aggregate_gate": "Current engine_smoke_run marks performance UNTESTED with no_approved_performance_baseline and startup_only marks route, inspection and visual UNTESTED. Keep existing verdict behavior and the separate S6.06 protocol.",
+    "ecology": "Resolve the existing authored coral range and oracle disagreement before accepting the full ecology regression."
+  }
+}
