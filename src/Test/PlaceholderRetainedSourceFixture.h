@@ -78,10 +78,11 @@ inline int Run(const char *reportPath)
     {UPlaceholderTextureCache warm(root/"warm-provider",16,glm::vec3(.2f));(void)warm.GetOrCreateStem("warm",0,16);}
     const std::string name(40,'o');UPlaceholderTextureCache ordinary(root/"ordinary",16,glm::vec3(.2f));const auto ordinaryStem=ordinary.GetOrCreateStem(name,0,16);
     check(ordinaryStem.size()==13&&ordinaryStem.rfind("__ph_",0)==0&&Pixels(ordinary,ordinaryStem,16),"ordinary null-consumer cache preserves exact stems and pixel policy");
-    UPlaceholderTextureCache witnessed(root/"witnessed",16,glm::vec3(.2f));Probe normal;const PlaceholderOperationConsumer consumer{&normal,Probe::Before,Probe::After};std::string stem;
-    {observation::Scope epoch;stem=witnessed.GetOrCreateStem(name,0,16,&consumer);}auto counts=observation::Snapshot();
-    check(stem==ordinaryStem&&Pixels(witnessed,stem,16),"witnessed cache preserves exact stems and pixel policy");
-    const bool declared=ordinary.GetRetainedSourceSnapshot().known&&normal.Good(witnessed,name.size(),16)&&Exact(witnessed);
+    auto witnessed=std::make_unique<UPlaceholderTextureCache>(root/"witnessed",16,glm::vec3(.2f));Probe normal;const PlaceholderOperationConsumer consumer{&normal,Probe::Before,Probe::After};std::string stem;
+    {observation::Scope epoch;stem=witnessed->GetOrCreateStem(name,0,16,&consumer);}auto counts=observation::Snapshot();
+    check(stem==ordinaryStem&&Pixels(*witnessed,stem,16),"witnessed cache preserves exact stems and pixel policy");
+    const bool declared=ordinary.GetRetainedSourceSnapshot().known&&normal.Good(*witnessed,name.size(),16)&&Exact(*witnessed);
+    witnessed.reset();stem.clear(); // Retire the measured owner before another isolated epoch.
     check(declared,"constructor and actual same-call producer qualify source without diagnostic initialization");
     report["normal"]=normal.Row();report["ordinary_source"]=Snapshot(ordinary.GetRetainedSourceSnapshot());
     report["layout"]={{"M",sizeof(UBlockMergeRegistry)},{"cache_old_layout",sizeof(OldLayout)},{"cache",sizeof(UPlaceholderTextureCache)},
