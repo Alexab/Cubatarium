@@ -35,9 +35,9 @@
   },
   "progress": {
     "execution_steps_total": 25,
-    "execution_steps_complete": 1,
-    "note": "25 finite execution cards;A01 accepted by full original8-case Release receipt.24 remain. Package completion remains35/42;this is not a time percentage.",
-    "execution_steps_remaining": 24
+    "execution_steps_complete": 2,
+    "note": "25 finite execution cards;A01 original8-case and A02 all9 input families accepted only with required committed RuntimeText full30 witness.23 remain. Package completion remains35/42;this is not a time percentage.",
+    "execution_steps_remaining": 23
   },
   "corrections": [
     {
@@ -266,7 +266,7 @@
       "id": "A02",
       "package": "S4.02",
       "title": "Связать девять input families с реальными источниками",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETE",
       "depends_on": [
         "A01"
       ],
@@ -290,7 +290,11 @@
         "GpuPublication",
         "RuntimeText"
       ],
-      "closure_receipt": null,
+      "closure_receipt": {
+        "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_INPUT_SOURCE_2026_12_04.json",
+        "size_bytes": 36959,
+        "sha256": "8de78385b436ea6a5e43614f2b93a4488f4b411699616add17f670c6141ee8c8"
+      },
       "attempt_log": [
         {
           "increment": "BlockMerge current typed per-version source",
@@ -741,20 +745,49 @@
           "family_mask_unchanged": 255,
           "next": "RT3_FINAL_DEPENDENCIES_CANONICAL_AND_COMMITTED_ACCEPTANCE",
           "scope": "All13 RT2/current RT1 PASS. Actual9 selected inputs verified with explicit counts/history;whole actual18-owner/default admission remains A03/A04. No RuntimeText family acceptance until RT3."
+        },
+        {
+          "increment": "RuntimeText RT3 full original30 and A02 all9 per-input family acceptance",
+          "status": "PASS_SCOPED_RUNTIME_TEXT_FULL30_AND_A02_NINE_INPUT_FAMILIES",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_INPUT_SOURCE_2026_12_04.json",
+            "size_bytes": 36959,
+            "sha256": "8de78385b436ea6a5e43614f2b93a4488f4b411699616add17f670c6141ee8c8"
+          },
+          "source_commit": "04398241c0301e2fb84757a585437ccd370da44b",
+          "family_case_pass": [
+            "PackRegistry",
+            "FeaturesRefs",
+            "BlockMerge",
+            "PrefabLibrary",
+            "WorldInputs",
+            "ManagedFiles",
+            "CpuTexture",
+            "GpuPublication",
+            "RuntimeText"
+          ],
+          "family_cases_remaining": [],
+          "full_binding_qualified": false,
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt3-full-execution-r1/checkpoint-r1/full30-acceptance.json",
+            "schema": "runtime-text-full30-acceptance.v1",
+            "status": "PASS_FULL30_COMMITTED_RUNTIME_TEXT_AND_A02_NINE_FAMILIES_WITH_CANONICAL"
+          },
+          "next": "A05_FULL_LIVE_DOMAIN_Q01_Q02"
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "family_source_progress": {
-        "completed": 8,
-        "remaining": 1,
-        "family_mask": 255,
+        "completed": 9,
+        "remaining": 0,
+        "family_mask": 511,
         "all_families": 511,
         "certificate": {
-          "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_INPUT_SOURCE_2026_12_04.json",
-          "size_bytes": 22050,
-          "sha256": "f4a50a714eb00fa33645a8a27d82e25be0e01d197f03dc6b808e2bdfe16c916e"
+          "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_INPUT_SOURCE_2026_12_04.json",
+          "size_bytes": 36959,
+          "sha256": "8de78385b436ea6a5e43614f2b93a4488f4b411699616add17f670c6141ee8c8"
         },
         "accepted_sources": {
           "BlockMerge": {
@@ -796,6 +829,11 @@
             "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_INPUT_SOURCE_2026_12_04.json",
             "size_bytes": 22050,
             "sha256": "f4a50a714eb00fa33645a8a27d82e25be0e01d197f03dc6b808e2bdfe16c916e"
+          },
+          "RuntimeText": {
+            "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_INPUT_SOURCE_2026_12_04.json",
+            "size_bytes": 36959,
+            "sha256": "8de78385b436ea6a5e43614f2b93a4488f4b411699616add17f670c6141ee8c8"
           }
         },
         "full_binding_qualified": false
@@ -1299,22 +1337,22 @@
         "timing_note": "Measured commands only;coding time not instrumented,no forecast inferred"
       },
       "runtime_text_execution_contract": {
-        "status": "EXECUTION_IN_PROGRESS_RT2_SCOPED_PASS_RT3_PENDING",
+        "status": "COMPLETE_ALL3_STEPS_ORIGINAL30_CASES",
         "contract": {
           "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_SOURCE_CONTRACT_2026_12_04.json",
           "size_bytes": 7899,
           "sha256": "dc3671638e81fc57887d0f61af4a34cc96e326c0585a6a8a5f406503025d5655"
         },
         "certificate": {
-          "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_RT2_SOURCE_2026_12_04.json",
-          "size_bytes": 16095,
-          "sha256": "0c7f7db3e0aab727c0664e6f9c27c9cbe91019b63db861a2a0fd84a15d95da44"
+          "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_INPUT_SOURCE_2026_12_04.json",
+          "size_bytes": 36959,
+          "sha256": "8de78385b436ea6a5e43614f2b93a4488f4b411699616add17f670c6141ee8c8"
         },
-        "current_step": "RT3",
-        "current_substep": "FINAL_DEPENDENCIES_CANONICAL_AND_COMMITTED_ACCEPTANCE",
-        "steps_complete": 2,
+        "current_step": "COMPLETE",
+        "current_substep": "COMPLETE",
+        "steps_complete": 3,
         "steps_total": 3,
-        "cases_complete": 25,
+        "cases_complete": 30,
         "cases_total": 30,
         "completed_original_cases": [
           "R01",
@@ -1341,23 +1379,28 @@
           "R22",
           "R23",
           "R24",
-          "R25"
-        ],
-        "remaining_original_cases": [
+          "R25",
           "R26",
           "R27",
           "R28",
           "R29",
           "R30"
         ],
-        "family_acceptance_unchanged": true,
-        "RuntimeText_family_qualified": false,
-        "A02_still_open": true,
-        "phase_gates_complete": 13,
-        "phase_gates_total": 13,
-        "last_completed_step": "RT2",
-        "current_step_cases_complete": 0,
-        "current_step_cases_total": 5
+        "remaining_original_cases": [],
+        "family_acceptance_unchanged": false,
+        "RuntimeText_family_qualified": true,
+        "A02_still_open": false,
+        "phase_gates_complete": 5,
+        "phase_gates_total": 5,
+        "last_completed_step": "RT3",
+        "current_step_cases_complete": 5,
+        "current_step_cases_total": 5,
+        "full30case_invocation_executed": true,
+        "required_postcommit_witness": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt3-full-execution-r1/checkpoint-r1/full30-acceptance.json",
+          "schema": "runtime-text-full30-acceptance.v1",
+          "status": "PASS_FULL30_COMMITTED_RUNTIME_TEXT_AND_A02_NINE_FAMILIES_WITH_CANONICAL"
+        }
       },
       "metrics_runtime_text_rt1_increment_only": {
         "scope": "Measured final RT1 fixed current text source only",
@@ -1395,6 +1438,29 @@
         "build_seconds": 93.26094180019572,
         "verification_seconds": 3.399581199977547,
         "timing_note": "Final r2 automated times only;historical compile FAIL retained. Coding time not instrumented,no forecast inferred"
+      },
+      "metrics_runtime_text_rt3_increment_only": {
+        "scope": "Measured final RT3 RuntimeText/A02 acceptance only;RT1/RT2 and other8 family histories accepted separately",
+        "coding_active_seconds": null,
+        "full_original_cases": 30,
+        "precommit_cases": 29,
+        "commit_witness_case": 1,
+        "original_CPU": {
+          "phases": 4,
+          "ordinary_prefixes": 225,
+          "decoder_prefixes": 36,
+          "candidate_cases": 9
+        },
+        "original_GL_prefixes": 627,
+        "WorldInputs_cases": 28,
+        "GPU_runtime_source_cases": 31,
+        "runtime_inline_cells": 24,
+        "worker_scenarios": 3,
+        "original_consumers": 2,
+        "failed_engine_hypotheses": 0,
+        "build_seconds": 175.54859510040842,
+        "verification_seconds": 10.207862800220028,
+        "timing_note": "Measured commands only;coding time not instrumented,no forecast inferred"
       }
     },
     {

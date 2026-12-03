@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "35/42 packages;A01 COMPLETE,24 execution cards remain. A02 accepted8/9 mask255/511 unchanged. RuntimeText RT1 all12 and RT2 all13 PASS,25/30,2/3 steps. Five actual weak typed settings/context/world/populator/calling-thread registry sources:complete per-field request footprint validation,11 changed fields/3 compensated-total changes,kind/control/alias/unfed/expiry/no strong leases,foreign/retired/sequential thread incarnation guards. All5 observed lifetimes retire actual strong roots,then explicit TLS pair if applicable,then weak factories408/664/19376/72/280 and zero. Metadata0requests/profile136/frame1240/24inline cells. Actual9 selected input mask511 supports binder only with existing explicit supplied458copies/63name thread count/history conditions;actual18-owner/default/domain admission remains OPEN A03/A04,not whole qualification. Each9 missing family/18 missing row,unknown source/count/history,stale source,overflow,containing-control/shared CPU-GPU base overlaps reject. Existing Current/SharesIdentity/frame guards unchanged. Genuine typed settings omission preserves ordinary values/RT1 snapshot but refuses typed source;exact restore PASS. Fresh RT1 all12 PASS. r1 missing test-only include compile FAIL retained/resolved;full r2 rerun PASS. Next RT3 R26 final WorldInputs/CpuTexture/GpuPublication/runtime-inline/TLS-retirement dependencies,R27 canonical exact Release/provenance,R28 original2consumers,R29 independent full30/both controls,R30 committed receipt/index/ledger/plan witness. Application binary historical until RT3. Full A03/A04/18owners/default admission/C05/C06/E12/LIMIT-C1 and all S0-S6/stage exits retained;C_MATRIX,V12 numeric prelaunch and A10 finite provider criterion OPEN before forecast. No W81 enumeration/audit restart;root sequential,no agents without acute necessity.",
+  "next_action": "35/42 packages;A01 and A02 COMPLETE only with required committed full30 RuntimeText/A02 witness;23 execution cards remain. A02 accepted9/9 mask511:PackRegistry,FeaturesRefs,BlockMerge,PrefabLibrary,WorldInputs,ManagedFiles,CpuTexture,GpuPublication,RuntimeText. RuntimeText all30/30 and3/3 steps:fixed actual default-string source/all capacity histories,two actual TLS names,complete footprint versions/five weak typed kinds/control/alias/unfed/expiry/local-thread/lifetime guards. Actual9 selected-input example supports binder under explicit count/history conditions;each9 missing family/18 missing row,unknown/stale/overflow and actual overlap controls reject. Fresh R01-R25 and dependent WorldInputs28/CPU29+4pipeline/all source phases/original225ordinary+36decoder/9candidates/GPU31+complete original GL627/runtime-inline24cells/worker normal-cancel-refusal-9reuse rounds/explicit escaped-pinned owners/runtime-domain PASS. Canonical exact Release/current source+EXE provenance and original2consumers PASS;both genuine controls reused at exact unchanged production sites. Current per-input family acceptance is NOT actual18-owner/default/control domain or whole process admission;A03/A04/E12 remain OPEN. Next A05 full Q01/Q02 live-domain finite contract and complete N for existing304*(N+1),including resident/admitted outputs/coldIO/startup/cooperative/direct-edit/record-only/boundary owners;A03 waits A05-A08,A04 waits A03. All other A/V/S0-S6 requirements and stage exits retained. C_MATRIX,V12 numeric prelaunch and A10 finite provider criterion OPEN before forecast. No W81 enumeration/audit restart;root sequential,no agents without acute necessity.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -3892,8 +3892,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 99146,
-      "sha256": "958dcd8d84d49167d64fd9bbf9fbea79744e478c5f58b5274f5c2f5be951ab99"
+      "size_bytes": 102279,
+      "sha256": "9687b7b279fc26b44376f863adc970ed7d788296511b346984c946be9ed967a0"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -3904,7 +3904,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A02 RuntimeText RT3 final dependencies/canonical/consumers/full30 committed witness;RT1+RT2 PASS25/30,8/9 families unchanged",
+    "next_primary": "A05 finite full live-domain Q01/Q02 source contract;A01+A02 complete,RuntimeText full30/all9 families only with committed witness;23cards remain",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -4586,22 +4586,22 @@
     "next": "RuntimeText"
   },
   "a02_runtime_text_execution_contract_2026_12_04": {
-    "status": "EXECUTION_IN_PROGRESS_RT2_SCOPED_PASS_RT3_PENDING",
+    "status": "COMPLETE_ALL3_STEPS_ORIGINAL30_CASES",
     "contract": {
       "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_SOURCE_CONTRACT_2026_12_04.json",
       "size_bytes": 7899,
       "sha256": "dc3671638e81fc57887d0f61af4a34cc96e326c0585a6a8a5f406503025d5655"
     },
     "certificate": {
-      "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_RT2_SOURCE_2026_12_04.json",
-      "size_bytes": 16095,
-      "sha256": "0c7f7db3e0aab727c0664e6f9c27c9cbe91019b63db861a2a0fd84a15d95da44"
+      "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_INPUT_SOURCE_2026_12_04.json",
+      "size_bytes": 36959,
+      "sha256": "8de78385b436ea6a5e43614f2b93a4488f4b411699616add17f670c6141ee8c8"
     },
-    "current_step": "RT3",
-    "current_substep": "FINAL_DEPENDENCIES_CANONICAL_AND_COMMITTED_ACCEPTANCE",
-    "steps_complete": 2,
+    "current_step": "COMPLETE",
+    "current_substep": "COMPLETE",
+    "steps_complete": 3,
     "steps_total": 3,
-    "cases_complete": 25,
+    "cases_complete": 30,
     "cases_total": 30,
     "completed_original_cases": [
       "R01",
@@ -4628,23 +4628,28 @@
       "R22",
       "R23",
       "R24",
-      "R25"
-    ],
-    "remaining_original_cases": [
+      "R25",
       "R26",
       "R27",
       "R28",
       "R29",
       "R30"
     ],
-    "family_acceptance_unchanged": true,
-    "RuntimeText_family_qualified": false,
-    "A02_still_open": true,
-    "phase_gates_complete": 13,
-    "phase_gates_total": 13,
-    "last_completed_step": "RT2",
-    "current_step_cases_complete": 0,
-    "current_step_cases_total": 5
+    "remaining_original_cases": [],
+    "family_acceptance_unchanged": false,
+    "RuntimeText_family_qualified": true,
+    "A02_still_open": false,
+    "phase_gates_complete": 5,
+    "phase_gates_total": 5,
+    "last_completed_step": "RT3",
+    "current_step_cases_complete": 5,
+    "current_step_cases_total": 5,
+    "full30case_invocation_executed": true,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt3-full-execution-r1/checkpoint-r1/full30-acceptance.json",
+      "schema": "runtime-text-full30-acceptance.v1",
+      "status": "PASS_FULL30_COMMITTED_RUNTIME_TEXT_AND_A02_NINE_FAMILIES_WITH_CANONICAL"
+    }
   },
   "a02_runtime_text_rt1_source_progress_2026_12_04": {
     "status": "PASS_SCOPED_RT1_ALL12_WITH_RUNTIME_INLINE",
@@ -4675,5 +4680,25 @@
     "family_mask": 255,
     "A02": "OPEN_8_OF_9_UNCHANGED",
     "next": "RT3_FINAL_DEPENDENCIES_CANONICAL_AND_COMMITTED_ACCEPTANCE"
+  },
+  "a02_runtime_text_input_source_progress_2026_12_04": {
+    "status": "PASS_SCOPED_RUNTIME_TEXT_FULL30_AND_A02_NINE_INPUT_FAMILIES",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_INPUT_SOURCE_2026_12_04.json",
+      "size_bytes": 36959,
+      "sha256": "8de78385b436ea6a5e43614f2b93a4488f4b411699616add17f670c6141ee8c8"
+    },
+    "source_commit": "04398241c0301e2fb84757a585437ccd370da44b",
+    "family_mask": 511,
+    "family_qualified": true,
+    "cases": 30,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt3-full-execution-r1/checkpoint-r1/full30-acceptance.json",
+      "schema": "runtime-text-full30-acceptance.v1",
+      "status": "PASS_FULL30_COMMITTED_RUNTIME_TEXT_AND_A02_NINE_FAMILIES_WITH_CANONICAL"
+    },
+    "A02": "COMPLETE_9_OF_9_WITH_REQUIRED_COMMITTED_WITNESS",
+    "execution_cards_remaining": 23,
+    "next": "A05_FULL_LIVE_DOMAIN_Q01_Q02"
   }
 }
