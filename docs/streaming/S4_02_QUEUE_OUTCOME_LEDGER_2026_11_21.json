@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "35/42 packages;A01 COMPLETE,24 execution cards remain. A02 accepted6/9 mask63/511 unchanged. CpuTexture CP1 and full CP2 scoped PASS:27/32 original cases complete;C28-C32 pending. Actual typed sources for base storage/decoded batch/private owned atlas/private owned legacy descriptor use weak root control and actual current snapshot,subtype kind1..4 in existing stamp. All4 owner version/alias/control/null/expired/wrong-kind guards,exact ordinary+decoder/source+defaultfactory equalities,cross-thread retirement weak factory72/128/88/120 then0,0request metadata and raw copies/identical-address/control projections unknown PASS. Actual7-family127 still unsupported0 without GpuPublication/RuntimeText despite legacy supplied maxima. All16 CP2c gates,genuine missing-capture control/exact restore,original CPU225ordinary+36decoder prefixes,9candidates,all18 CP2b/all12 CP2a/all14 CP1,WorldInputs CPU27 and original complete GL607 prefixes PASS. Profile136/frame1240 unchanged. Next CP3 C28 actual merge/placeholder/registration consumers same source owner,C29-C30 full original CPU/GL,C31 canonical Release/provenance and2consumers,C32 independent full32 receipt before CpuTexture family7/9. Application binary historical until CP3. Full A03/A04/18owners/default admission/C05/C06/E12/LIMIT-C1 and all other A/V/S0-S6 scope retained;stage exits open. C_MATRIX,V12 numeric prelaunch and A10 finite provider criterion OPEN before forecast. No W81 OS/disk enumeration or audit restart;sequential root,no agents without acute necessity.",
+  "next_action": "35/42 packages;A01 COMPLETE,24 execution cards remain. A02 accepted7/9 mask127/511:PackRegistry,FeaturesRefs,BlockMerge,PrefabLibrary,WorldInputs,ManagedFiles,CpuTexture. CpuTexture full original32/32 and3/3 steps accepted only with required committed full32 witness:actual base/batch/private atlas/legacy producer sources,all4 weak typed variants/current version/control/alias/unfed/expiry guards,4 real merge/placeholder/registration consumers,full original CPU225ordinary+36decoder prefixes/9candidates,complete actual GL607 prefixes,canonical Release/provenance/current EXE and original async-I/O/catalog2consumers PASS. Source/1ba8495eab remains canonical identity;documentation commits do not change source snapshot. All5 genuine prior source controls reused only at exact unchanged production source sites. C1128 Release /bigobj and native fixture path field failures resolved/preserved;UTF8 readonly-verifier issue resolved/preserved. Actual7 still unsupported0 without GpuPublication/RuntimeText;legacy maxima cannot fill missing sources. Next A02 GpuPublication finite actual producer/owner/source contract and acceptance,then RuntimeText. Full A03/A04/18owners/default admission/C05/C06/E12/LIMIT-C1 and other A/V/S0-S6 scope retained;stage exits open. C_MATRIX,V12 numeric prelaunch and A10 finite provider criterion OPEN before forecast. No W81 OS/disk enumeration or audit restart;sequential root,no agents without acute necessity.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -3166,8 +3166,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 81113,
-      "sha256": "b993f7b6a379f9d5bbcec1de0c8f4eefa387849468d1f170dbd9f2e22ffba5ef"
+      "size_bytes": 83923,
+      "sha256": "c31fa277bee8120291e75563eedbefd6dd8640721860c8d30c735933bdaf7cc5"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -3178,7 +3178,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A02 CpuTexture CP3 full32/canonical/consumers acceptance;CP1+CP2 27/32,6/9 families unchanged",
+    "next_primary": "A02 GpuPublication finite actual source contract,then RuntimeText;CpuTexture full32 accepted7/9 by committed witness",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -3550,33 +3550,27 @@
     "agents": "Root sequential;no agents started."
   },
   "a02_cpu_texture_execution_contract_2026_12_03": {
-    "status": "EXECUTION_IN_PROGRESS_CP2_COMPLETE_CP3_PENDING",
+    "status": "COMPLETE_ALL3_STEPS_ORIGINAL32_CASES",
     "contract": {
       "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_SOURCE_CONTRACT_2026_12_03.json",
       "size_bytes": 10788,
       "sha256": "760bcd401cffa186893d68d657007ebed78fdc6394286629d65a4b717f2611a3"
     },
     "certificate": {
-      "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP2C_TYPED_SOURCE_2026_12_03.json",
-      "size_bytes": 13483,
-      "sha256": "f36ce6ae9bb01e09ea4988a975b68535379f30da04cc79c234215be0fe893726"
+      "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_INPUT_SOURCE_2026_12_03.json",
+      "size_bytes": 28634,
+      "sha256": "df4a7dd917eb77fd05ea132a6f36aa1fc02f166b4cc39b7853ab877a2fb27077"
     },
-    "current_step": "CP3",
-    "steps_complete": 2,
+    "current_step": "COMPLETE",
+    "steps_complete": 3,
     "steps_total": 3,
-    "cases_complete": 27,
+    "cases_complete": 32,
     "cases_total": 32,
-    "remaining_cases": [
-      "C28",
-      "C29",
-      "C30",
-      "C31",
-      "C32"
-    ],
-    "family_acceptance_unchanged": true,
-    "CpuTexture_family_qualified": false,
+    "remaining_cases": [],
+    "family_acceptance_unchanged": false,
+    "CpuTexture_family_qualified": true,
     "A02_still_open": true,
-    "current_substep": "CP3_FULL_ACCEPTANCE",
+    "current_substep": "COMPLETE",
     "partial_cases": [],
     "substeps": {
       "CP2a_BATCH": {
@@ -3636,7 +3630,13 @@
       }
     },
     "CP2_status": "COMPLETE_ALL13_ORIGINAL_CASES_BY_CP2A_B_C",
-    "CP3_status": "C28-C32_PENDING"
+    "CP3_status": "COMPLETE_FULL32_WITH_REQUIRED_COMMITTED_WITNESS",
+    "full32case_invocation_executed": true,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp3-full-execution-r3/checkpoint-r1/full32-acceptance.json",
+      "schema": "cpu-texture-full32-acceptance.v1",
+      "status": "PASS_FULL32_COMMITTED_CPU_TEXTURE_WITH_CANONICAL_AND_COMPATIBILITY"
+    }
   },
   "a02_cpu_texture_cp2a_batch_source_progress_2026_12_03": {
     "status": "PASS_SCOPED_CP2A_BATCH_WITH_ORIGINAL_CPU_GL",
@@ -3702,5 +3702,24 @@
     "observed_actual7_guard_mask": 127,
     "family_qualified": false,
     "next": "CP3_FULL_ACCEPTANCE"
+  },
+  "a02_cpu_texture_input_source_progress_2026_12_03": {
+    "status": "PASS_SCOPED_CPU_TEXTURE_FULL32_WITH_CANONICAL_AND_COMPATIBILITY",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_INPUT_SOURCE_2026_12_03.json",
+      "size_bytes": 28634,
+      "sha256": "df4a7dd917eb77fd05ea132a6f36aa1fc02f166b4cc39b7853ab877a2fb27077"
+    },
+    "source_commit": "1ba8495eab19d43eb8dc73fbc9d3f51c57d7a480",
+    "family_mask": 127,
+    "family_qualified": true,
+    "cases": 32,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp3-full-execution-r3/checkpoint-r1/full32-acceptance.json",
+      "schema": "cpu-texture-full32-acceptance.v1",
+      "status": "PASS_FULL32_COMMITTED_CPU_TEXTURE_WITH_CANONICAL_AND_COMPATIBILITY"
+    },
+    "A02": "OPEN_7_OF_9",
+    "next": "GpuPublication_then_RuntimeText"
   }
 }

@@ -548,20 +548,49 @@
           "observed_actual7_guard_mask": 127,
           "next": "CP3_FULL_ACCEPTANCE",
           "scope": "16 typed gates/all4 owners;C22-C25/C27 complete. Full original CP2 C15-C27 complete by CP2a/b/c. CPU/GL and accepted producer/WorldInputs dependencies PASS;no CpuTexture family acceptance until CP3."
+        },
+        {
+          "increment": "CpuTexture CP3 full original32-case family acceptance",
+          "status": "PASS_SCOPED_CPU_TEXTURE_FULL32_WITH_CANONICAL_AND_COMPATIBILITY",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_INPUT_SOURCE_2026_12_03.json",
+            "size_bytes": 28634,
+            "sha256": "df4a7dd917eb77fd05ea132a6f36aa1fc02f166b4cc39b7853ab877a2fb27077"
+          },
+          "source_commit": "1ba8495eab19d43eb8dc73fbc9d3f51c57d7a480",
+          "family_case_pass": [
+            "BlockMerge",
+            "FeaturesRefs",
+            "ManagedFiles",
+            "PackRegistry",
+            "PrefabLibrary",
+            "WorldInputs",
+            "CpuTexture"
+          ],
+          "family_cases_remaining": [
+            "GpuPublication",
+            "RuntimeText"
+          ],
+          "full_binding_qualified": false,
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp3-full-execution-r3/checkpoint-r1/full32-acceptance.json",
+            "schema": "cpu-texture-full32-acceptance.v1",
+            "status": "PASS_FULL32_COMMITTED_CPU_TEXTURE_WITH_CANONICAL_AND_COMPATIBILITY"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "family_source_progress": {
-        "completed": 6,
-        "remaining": 3,
-        "family_mask": 63,
+        "completed": 7,
+        "remaining": 2,
+        "family_mask": 127,
         "all_families": 511,
         "certificate": {
-          "path": "docs/streaming/S4_02_A02_WORLD_INPUTS_SOURCE_2026_12_03.json",
-          "size_bytes": 45827,
-          "sha256": "066f6b76d7e30a14b80291c234e044cf74dfd6da7c185adaf7108f0281abfb2a"
+          "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_INPUT_SOURCE_2026_12_03.json",
+          "size_bytes": 28634,
+          "sha256": "df4a7dd917eb77fd05ea132a6f36aa1fc02f166b4cc39b7853ab877a2fb27077"
         },
         "accepted_sources": {
           "BlockMerge": {
@@ -593,6 +622,11 @@
             "path": "docs/streaming/S4_02_A02_WORLD_INPUTS_SOURCE_2026_12_03.json",
             "size_bytes": 45827,
             "sha256": "066f6b76d7e30a14b80291c234e044cf74dfd6da7c185adaf7108f0281abfb2a"
+          },
+          "CpuTexture": {
+            "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_INPUT_SOURCE_2026_12_03.json",
+            "size_bytes": 28634,
+            "sha256": "df4a7dd917eb77fd05ea132a6f36aa1fc02f166b4cc39b7853ab877a2fb27077"
           }
         },
         "full_binding_qualified": false
@@ -790,33 +824,27 @@
         "A02_still_open": true
       },
       "cpu_texture_execution_contract": {
-        "status": "EXECUTION_IN_PROGRESS_CP2_COMPLETE_CP3_PENDING",
+        "status": "COMPLETE_ALL3_STEPS_ORIGINAL32_CASES",
         "contract": {
           "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_SOURCE_CONTRACT_2026_12_03.json",
           "size_bytes": 10788,
           "sha256": "760bcd401cffa186893d68d657007ebed78fdc6394286629d65a4b717f2611a3"
         },
         "certificate": {
-          "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP2C_TYPED_SOURCE_2026_12_03.json",
-          "size_bytes": 13483,
-          "sha256": "f36ce6ae9bb01e09ea4988a975b68535379f30da04cc79c234215be0fe893726"
+          "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_INPUT_SOURCE_2026_12_03.json",
+          "size_bytes": 28634,
+          "sha256": "df4a7dd917eb77fd05ea132a6f36aa1fc02f166b4cc39b7853ab877a2fb27077"
         },
-        "current_step": "CP3",
-        "steps_complete": 2,
+        "current_step": "COMPLETE",
+        "steps_complete": 3,
         "steps_total": 3,
-        "cases_complete": 27,
+        "cases_complete": 32,
         "cases_total": 32,
-        "remaining_cases": [
-          "C28",
-          "C29",
-          "C30",
-          "C31",
-          "C32"
-        ],
-        "family_acceptance_unchanged": true,
-        "CpuTexture_family_qualified": false,
+        "remaining_cases": [],
+        "family_acceptance_unchanged": false,
+        "CpuTexture_family_qualified": true,
         "A02_still_open": true,
-        "current_substep": "CP3_FULL_ACCEPTANCE",
+        "current_substep": "COMPLETE",
         "partial_cases": [],
         "substeps": {
           "CP2a_BATCH": {
@@ -876,7 +904,13 @@
           }
         },
         "CP2_status": "COMPLETE_ALL13_ORIGINAL_CASES_BY_CP2A_B_C",
-        "CP3_status": "C28-C32_PENDING"
+        "CP3_status": "COMPLETE_FULL32_WITH_REQUIRED_COMMITTED_WITNESS",
+        "full32case_invocation_executed": true,
+        "required_postcommit_witness": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp3-full-execution-r3/checkpoint-r1/full32-acceptance.json",
+          "schema": "cpu-texture-full32-acceptance.v1",
+          "status": "PASS_FULL32_COMMITTED_CPU_TEXTURE_WITH_CANONICAL_AND_COMPATIBILITY"
+        }
       },
       "metrics_cpu_texture_cp2a_increment_only": {
         "scope": "Measured CP2a actual decode-batch source only",
@@ -941,6 +975,28 @@
         "positive_attempts": 1,
         "failed_hypotheses": 0,
         "timing_note": "Coding active duration not instrumented;no estimate invented."
+      },
+      "metrics_cpu_texture_cp3_increment_only": {
+        "scope": "Measured final CpuTexture CP3 full acceptance only;CP1/CP2 histories accepted separately",
+        "coding_active_seconds": null,
+        "pipeline_cases": 4,
+        "full_original_cases": 32,
+        "runtime_source_cases": 31,
+        "commit_witness_case": 1,
+        "original_CPU": {
+          "phases": 4,
+          "ordinary_prefixes": 225,
+          "decoder_prefixes": 36,
+          "candidate_cases": 9
+        },
+        "original_GL_prefixes": 607,
+        "consumer_cases": 2,
+        "resolved_compile_failures": 1,
+        "resolved_fixture_field_failures": 1,
+        "resolved_readonly_verifier_encoding_failures": 1,
+        "build_seconds": 177.78637770027854,
+        "verification_seconds": 10.247475899755955,
+        "timing_note": "Final r3 automated times only;historical FAIL logs/times preserved. Coding active duration not instrumented;no estimate invented."
       }
     },
     {
