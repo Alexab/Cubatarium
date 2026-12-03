@@ -5279,13 +5279,19 @@
       "status": "PASS_SCOPED_OVERRIDE_APPLICATION_CURRENT_RELEASE",
       "certificate": "S4_02_OVERRIDE_APPLICATION_SOURCE_2026_12_01.json",
       "sha256": "c478cbcef3c3493c2634f54fa3c66e018a367bae53d5db9bc4f7751c343d629f"
+    },
+    {
+      "id": "S6.05.ROOT_HISTORICAL_CORE_VERIFIER",
+      "status": "PASS_SCOPED_HISTORICAL_CORE_PORTABILITY",
+      "certificate": "S6_05_MATRIX_PORT_R8_REVIEW_PROGRESS_2026_12_03.json",
+      "sha256": "a81bee72ffcde8f4efa6eeaa012b2100643a9a7103aceff09f41b6bdff3a7c0a"
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "Current execution plan: ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json (25 remaining cards; original35/42 packages unchanged). S4: A01→A02→A05→A06/A07/A08→A03→A04→A09→A10→A11. Start A01 case/command freeze, then whole ordinary Rebuild source. Parallel: V01 full tracked matrix membership, V12 prelaunch budgets/protocol, A10 finite provider proof method, and V02 focused unbuilt R8 review. No renewed full audit or OS/disk enumeration. Reuse accepted scoped proofs, resolved ecology fixture and qualified frontier baseline. V01/V12/A10 contracts must be fixed before a defensible completion forecast. Preserve every original S0–S6 acceptance, all current mandatory matrix obligations and historical FAILs.",
+  "next_action": "35/42 packages;25 execution cards remain open. A01 next: review/apply first genuine preallocation entry+ActivePacks/sorted source increment, then II–IV whole operation; do not close A01 on manifest phase alone. V01 root historical core verifier now passed2actual positives+3copied negatives with unchanged equality gates and canonical Release; full membership remains open. V02 R8 focused source safety review accepted, patch still unapplied and Release/GL verification pending. Continue independent V01 membership/V12 numeric protocol/A10 finite provider contract preparation, preserve complete RemainingPlan2026_12_03 and all original S0–S6 acceptance.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -7513,5 +7519,22 @@
     ],
     "forecast": "UNBASELINED_UNTIL_C_MATRIX_C_PERFORMANCE_C_PROVIDER_FIXED",
     "chat_goal_observed_status": "usageLimited"
+  },
+  "matrix_port_r8_review_progress_2026_12_03": {
+    "status": "PASS_SCOPED_PORTABILITY_AND_SOURCE_REVIEW_ONLY",
+    "evidence": {
+      "path": "docs/streaming/S6_05_MATRIX_PORT_R8_REVIEW_PROGRESS_2026_12_03.json",
+      "size_bytes": 12867,
+      "sha256": "a81bee72ffcde8f4efa6eeaa012b2100643a9a7103aceff09f41b6bdff3a7c0a"
+    },
+    "source_commit": "80ef1e182cac063507942ce2a6e020fb16a4a029",
+    "source_sha256": "69205989313d39f8f69b3a655587a912289fa6896300c40fd769b69b69867a7d",
+    "V01": "OPEN_ROOT_VERIFIER_PREREQUISITE_PASS",
+    "V02": "OPEN_SOURCE_REVIEW_ACCEPTED_RELEASE_GL_PENDING",
+    "A01": "PREREGISTERING_IMPLEMENTATION",
+    "completed_packages": 35,
+    "total_packages": 42,
+    "new_packages_closed": 0,
+    "new_execution_cards_closed": 0
   }
 }
