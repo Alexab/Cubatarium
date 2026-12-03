@@ -1146,7 +1146,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "35/42 packages;A01 COMPLETE and24 execution cards remain open. A02 FeaturesRefs actual immutable births/current diagnostic child accepted atac7eabf795 together with prior BlockMerge:family mask6/511,2/9 families,full binding unqualified.15focused checks,2real late constructor refusals/exact retry,4related routes,canonical Release,I/O+owner consumers,full original candidate regression and independent reader PASS. Preadoption typed temporary source feeds,private actual birth/control records and coherent publication;old independent versions remain valid,diagnostic replacement invalidates,weak child identity retained. Constructed data13900+448 factory bytes exactly observed14348;wide129/257 data504531+448=504979. Existing feature/refs/diagnostic data layout unchanged;birth48/profile136/frame1240 fixed metadata;metadata adds0 ordinary requests. New static source/mutex extra256 bytes explicitly pending E12 reconciliation. Next root action:A02 remaining PackRegistry,PrefabLibrary,WorldInputs,ManagedFiles,CpuTexture,GpuPublication,RuntimeText actual per-version feeds with finite cases/gates/inputs before code. A02 staysOPEN. Then A05-A08 before A03 all18 owner rows/A04 default-owner admission;other A/V cards and full S0-S6 unchanged. No audit restart,test reread,posthoc census or old peak source. R8 actual GL4.3 state accepted,ordinary3.3 native prerequisite/V02/V03 remain OPEN. M_SAVE sealed;C_MATRIX50cases/84slots proposed,V12 numerical/A10 provider contracts open. Reuse ecology/frontier receipts. No agents without acute necessity.",
+  "next_action": "35/42 packages;A01 COMPLETE and24 execution cards remain open. A02 accepted families still FeaturesRefs+BlockMerge:mask6/511,2/9;ManagedFiles actual SAX DOM producer substep PASS ate7e9b9bccf.13 focused checks/11 finite DOM cases,real last parse request refusal+exact retry,5 related routes,canonical Release,2 consumers and original JSON/catalog-file suites PASS. Current DOM data fed at real insertions and duplicate retirement;body+retirement arena equals actual retained ordinary requests,metadata adds0 requests;document40 unchanged. ManagedFiles staysOPEN:next connect actual document owner,path backing,root/control identity and mutation/version rules without completed-DOM census or parser peak. Preregister finite cases,gates,commands,timeouts and artifacts before code. Remaining7 families and A02 stayOPEN. Then A05-A08 before A03 all18 owner rows/A04 default-owner admission;other A/V cards and full S0-S6 unchanged. R8 actual GL4.3 state accepted,ordinary3.3 native prerequisite/V02/V03 remain OPEN. M_SAVE sealed;C_MATRIX50cases/84slots proposed,V12 numerical/A10 provider contracts open. Reuse accepted receipts;no audit restart or W81 OS/disk enumeration. Root sequential,no agents without acute necessity.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -3179,8 +3179,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 57776,
-      "sha256": "68be2365129bb9acb7d0d03ce8fa68d9b28e9074f627605b1264eafa43b3daa8"
+      "size_bytes": 59305,
+      "sha256": "3bcf5b315a5bd7032d2ac25b85443b03ad1d9112e1c53f2e5c9a9430d965bd1e"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -3191,7 +3191,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A02 remaining7 actual per-version input-family sources",
+    "next_primary": "A02 ManagedFiles owner/path/control/version integration",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -3403,6 +3403,28 @@
     "new_packages_closed": 0,
     "new_execution_cards_closed": 0,
     "next_increment": "A02 remaining7 actual per-version input-family sources",
+    "agents": "Root sequential;no agents started."
+  },
+  "a02_managed_dom_producer_source_progress_2026_12_03": {
+    "status": "PASS_SCOPED_MANAGED_DOM_PRODUCER_ONLY",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A02_MANAGED_DOM_PRODUCER_SOURCE_2026_12_03.json",
+      "size_bytes": 38491,
+      "sha256": "c77217e90d875ac7c3f196055478bfe1131d5cc9674e6b7bcce5dd75ccb82a5a"
+    },
+    "A02": "OPEN",
+    "ManagedFiles": "OPEN_owner_path_binding",
+    "family_mask": 6,
+    "all_families": 511,
+    "completed_families": 2,
+    "remaining_families": 7,
+    "full_binding_qualified": false,
+    "completed_packages": 35,
+    "total_packages": 42,
+    "execution_cards_remaining": 24,
+    "new_packages_closed": 0,
+    "new_execution_cards_closed": 0,
+    "next_increment": "A02 ManagedFiles owner/path/control/version integration",
     "agents": "Root sequential;no agents started."
   }
 }

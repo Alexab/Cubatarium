@@ -1,0 +1,831 @@
+{
+  "schema": "s4.02.a02.managed-dom-source.v1",
+  "status": "PASS_SCOPED_MANAGED_DOM_PRODUCER_ONLY",
+  "date": "2026-12-03",
+  "source_commit": "e7e9b9bccf7591fa331da67c712aae898c76f1db",
+  "source_sha256": "fc1c5302983efaef23b90be78d339deff1ed6bd04a0fc89a1a4303e39b6767e9",
+  "accepted_increment": "Actual SAX insertion and destructive duplicate retirement feed a same-call current retained DOM payload. Producer substep only;mutable document owner/path binding remains OPEN.",
+  "A01": "COMPLETE_REUSED",
+  "A02": "OPEN",
+  "ManagedFiles": "OPEN_owner_path_binding",
+  "C05_C06_E12": "OPEN",
+  "completed_packages": 35,
+  "total_packages": 42,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "execution_cards_remaining": 24,
+  "full_S0_S6_complete": false,
+  "family_mask": 6,
+  "all_families": 511,
+  "completed_families": 2,
+  "remaining_families": 7,
+  "full_binding_qualified": false,
+  "family_table": [
+    {
+      "id": "PackRegistry",
+      "status": "UNTESTED_SOURCE_NOT_IMPLEMENTED",
+      "producer_owner": "WorldGenPack/Registry published immutable roots",
+      "remaining_source": "Same-call pack/registry/image publication metadata;keep prior accepted parser/decoder bounds."
+    },
+    {
+      "id": "FeaturesRefs",
+      "status": "PASS_SCOPED_ACTUAL_PAIRED_BIRTH_AND_DIAGNOSTIC_SOURCE",
+      "producer_owner": "ObjectFeatureConfig/diagnostics and WorldGenRefs published roots",
+      "remaining_source": "Accepted feature/refs births,coherent publications,current diagnostic child. Full owner domain and object/control accounting remain A03/A04/E12."
+    },
+    {
+      "id": "BlockMerge",
+      "status": "PASS_SCOPED_CURRENT_PER_VERSION_PAYLOAD_SOURCE",
+      "producer_owner": "UBlockMergeRegistry plus current distinct placeholder child",
+      "remaining_source": "Accepted current M/cache source snapshots;root generation,child identity/generation;no census."
+    },
+    {
+      "id": "PrefabLibrary",
+      "status": "UNTESTED_SOURCE_NOT_IMPLEMENTED",
+      "producer_owner": "UObjectLibrary current/escaped immutable definitions",
+      "remaining_source": "Actual LoadMerged/Rebind writer and per-definition version/retained source."
+    },
+    {
+      "id": "WorldInputs",
+      "status": "UNTESTED_SOURCE_NOT_IMPLEMENTED",
+      "producer_owner": "WorldGenSets/world settings owners",
+      "remaining_source": "Parse/default/upgrade and actual copy/replacement histories;unfed public mutation remains unknown."
+    },
+    {
+      "id": "ManagedFiles",
+      "status": "UNTESTED_SOURCE_NOT_IMPLEMENTED",
+      "producer_owner": "CatalogJsonDocument/path/retirement arena",
+      "remaining_source": "Same-call parser source/managed owner and capacity history;no test reread."
+    },
+    {
+      "id": "CpuTexture",
+      "status": "UNTESTED_SOURCE_NOT_IMPLEMENTED",
+      "producer_owner": "UTextureBaseStorage/CPU atlas/decoded cache owners",
+      "remaining_source": "Actual register/decode/atlas source and retained capacities;decoder ownership once."
+    },
+    {
+      "id": "GpuPublication",
+      "status": "UNTESTED_SOURCE_NOT_IMPLEMENTED",
+      "producer_owner": "UTextureCubeStorage publication CPU metadata",
+      "remaining_source": "Actual descriptor stage/publication version;GL image ownership/per-backend gates remain required independently."
+    },
+    {
+      "id": "RuntimeText",
+      "status": "UNTESTED_SOURCE_NOT_IMPLEMENTED",
+      "producer_owner": "ProceduralSettings/context/selector/owner-label values",
+      "remaining_source": "Actual prospective copy/replacement capacities per typed value;counts only in A03/A04."
+    }
+  ],
+  "acceptance": {
+    "focused_checks": 13,
+    "finite_dom_cases": [
+      {
+        "arena": 0,
+        "disabled_requests": 4,
+        "enabled_requests": 4,
+        "live_observed": 0,
+        "name": "null",
+        "pass": true,
+        "retirement_requests": 0,
+        "source": {
+          "overflow": false,
+          "requested": 0,
+          "supported": true
+        }
+      },
+      {
+        "arena": 8,
+        "disabled_requests": 7,
+        "enabled_requests": 7,
+        "live_observed": 104,
+        "name": "empty_object",
+        "pass": true,
+        "retirement_requests": 0,
+        "source": {
+          "overflow": false,
+          "requested": 96,
+          "supported": true
+        }
+      },
+      {
+        "arena": 8,
+        "disabled_requests": 6,
+        "enabled_requests": 6,
+        "live_observed": 32,
+        "name": "empty_array",
+        "pass": true,
+        "retirement_requests": 0,
+        "source": {
+          "overflow": false,
+          "requested": 24,
+          "supported": true
+        }
+      },
+      {
+        "arena": 0,
+        "disabled_requests": 7,
+        "enabled_requests": 7,
+        "live_observed": 32,
+        "name": "scalar_string",
+        "pass": true,
+        "retirement_requests": 0,
+        "source": {
+          "overflow": false,
+          "requested": 32,
+          "supported": true
+        }
+      },
+      {
+        "arena": 8,
+        "disabled_requests": 17,
+        "enabled_requests": 17,
+        "live_observed": 296,
+        "name": "BOM_CRLF_unicode",
+        "pass": true,
+        "retirement_requests": 0,
+        "source": {
+          "overflow": false,
+          "requested": 288,
+          "supported": true
+        }
+      },
+      {
+        "arena": 0,
+        "disabled_requests": 41,
+        "enabled_requests": 41,
+        "live_observed": 8279,
+        "name": "long8193_string",
+        "pass": true,
+        "retirement_requests": 0,
+        "source": {
+          "overflow": false,
+          "requested": 8279,
+          "supported": true
+        }
+      },
+      {
+        "arena": 8,
+        "disabled_requests": 1048,
+        "enabled_requests": 1048,
+        "live_observed": 57672,
+        "name": "wide257_object",
+        "pass": true,
+        "retirement_requests": 0,
+        "source": {
+          "overflow": false,
+          "requested": 57664,
+          "supported": true
+        }
+      },
+      {
+        "arena": 8,
+        "disabled_requests": 30,
+        "enabled_requests": 30,
+        "live_observed": 86391,
+        "name": "wide4097_array",
+        "pass": true,
+        "retirement_requests": 0,
+        "source": {
+          "overflow": false,
+          "requested": 86383,
+          "supported": true
+        }
+      },
+      {
+        "arena": 8551,
+        "disabled_requests": 2126,
+        "enabled_requests": 2126,
+        "live_observed": 49511,
+        "name": "deep1024",
+        "pass": true,
+        "retirement_requests": 0,
+        "source": {
+          "overflow": false,
+          "requested": 40960,
+          "supported": true
+        }
+      },
+      {
+        "arena": 16,
+        "disabled_requests": 561,
+        "enabled_requests": 561,
+        "live_observed": 248,
+        "name": "duplicate_large_to_small",
+        "pass": true,
+        "retirement_requests": 0,
+        "source": {
+          "overflow": false,
+          "requested": 232,
+          "supported": true
+        }
+      },
+      {
+        "arena": 8551,
+        "disabled_requests": 2129,
+        "enabled_requests": 2129,
+        "live_observed": 8727,
+        "name": "duplicate_nested_to_scalar",
+        "pass": true,
+        "retirement_requests": 0,
+        "source": {
+          "overflow": false,
+          "requested": 176,
+          "supported": true
+        }
+      }
+    ],
+    "real_late_refusal": {
+      "baseline_requests": 561,
+      "offset": 560,
+      "output_cleared": true,
+      "passed": true,
+      "retry": true
+    },
+    "related_routes": [
+      "features",
+      "blockmerge",
+      "whole",
+      "owner",
+      "settings"
+    ],
+    "consumer_cases": [
+      "async_io_storage",
+      "catalog_owner_composition"
+    ],
+    "control": {
+      "actual_checks": [
+        true,
+        true,
+        false
+      ],
+      "remaining10": "UNTESTED_EXPECTED_CONTROL_BOUNDARY",
+      "exact_source_restoration": true
+    },
+    "layout": {
+      "document": 40,
+      "json": 16,
+      "source_frame": 1240,
+      "version_source": 136
+    },
+    "independent_refs_checked": 92
+  },
+  "operation_source_rules": [
+    "Freshly installed JSON value self requests are read at actual SAX insertion. Current parent array backing is replaced at the same insertion event. No final DOM graph census or parser/TLS/history peak.",
+    "New keys feed actual node and key backing once. Replaced duplicate subtrees decrement self/key/container requests at the already existing allocation-free destructive retirement walk;no second traversal.",
+    "Only the successful real SAX parser emits retained output. Output is reset before fallible construction. Real final parsing request refusal leaves unknown output and retires partial data;identical retry succeeds.",
+    "Body plus actual managed retirement arena equals observed retained ordinary-new requests on all11 finite cases. Source bookkeeping adds0 requests compared with disabled output. Deep1024 retirement performs0 new requests.",
+    "Entire existing CatalogJsonDocument class unchanged,compiled size40. Existing mutable API and default caller semantics preserved. Source metadata profile136/frame1240 remains unchanged.",
+    "Output describes only the freshly returned DOM. It does not certify later mutation,root/control identity,path backing,multiple managed documents or their owner admission. ManagedFiles remainsOPEN and accepted family membership stays2/9 mask6/511.",
+    "New SAX fields are fixed stack metadata only;no heap metadata graph. Full stack/process/default-owner reconciliation remains E12/A03/A04.",
+    "Original JSON semantic/error/stream model and catalog file-lifetime persistent refusal suites reused after changing their actual parser. No native/GL run needed for this producer-only step."
+  ],
+  "metrics_this_increment_only": {
+    "scope": "Measured automated managed DOM producer increment only",
+    "coding_active_seconds": null,
+    "focused_checks": 13,
+    "finite_dom_cases": 11,
+    "actual_refusals": 1,
+    "positive_attempts": 1,
+    "failed_hypotheses": 0,
+    "timing_note": "Coding active duration not instrumented;no estimate invented."
+  },
+  "evidence": {
+    "freeze": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/source-freeze.json",
+      "size_bytes": 328587,
+      "sha256": "8565ceacdc5b6b33cfec95f3b63027f49698fe48c7cee8fb0618166b335570df"
+    },
+    "positive": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/outcome.json",
+      "size_bytes": 328695,
+      "sha256": "5bb398e053fce75893cb64690b978cce54314cca6180b089099b9b291aca281b"
+    },
+    "canonical": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/canonical-release/outcome.json",
+      "size_bytes": 1882,
+      "sha256": "2c5f47f8ae93fc0f74df110256e4d86886be8b7ce53f3725eacf04c9424113bd"
+    },
+    "compatibility": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-compatibility-r1/compatibility-outcome-r1.json",
+      "size_bytes": 2013456,
+      "sha256": "2517b9349b42abb6f32c72c6ccd8eb8b96d1f006d70b0113344fa49b7bcabb89"
+    },
+    "parser_regression": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/parser-regression/outcome.json",
+      "size_bytes": 327078,
+      "sha256": "5c7a6ad5348b5d7d9b374634bdbe39861adadcd1ff082ee91887347492848f3f"
+    },
+    "independent": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/independent-verification.json",
+      "size_bytes": 29674,
+      "sha256": "1b8f79f6233ccfbc4c4fa5e9e858c1bb7b17aefe9eb34b0276c6425583c19b6a"
+    },
+    "source_patch": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/source-change.patch",
+      "size_bytes": 22668,
+      "sha256": "55ab02c1a1210e299626844432d2c6e6b4d9e58f847859b64de3491fede35cf5"
+    },
+    "prior_plan_snapshot": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/checkpoint-r1/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
+      "size_bytes": 57776,
+      "sha256": "68be2365129bb9acb7d0d03ce8fa68d9b28e9074f627605b1264eafa43b3daa8"
+    }
+  },
+  "protected_refs": [
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/proposed/src/WorldGen/Core/CatalogJsonSource.h",
+      "size_bytes": 20242,
+      "sha256": "a81697bad77b685f6e7e238b5760b1b1397f98765b8b48c17bf8253e423a1fd8"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/proposed/src/Test/ManagedCatalogDomSourceFixture.h",
+      "size_bytes": 9692,
+      "sha256": "996307eb9616de4d21924e7dd2a460182e91a93f142e4ea75e6eff1a648f989b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/proposed/src/Test/WorldGenScatterBlockResolveTest.cpp",
+      "size_bytes": 35762,
+      "sha256": "3d17763881adf7e21b456309a4b52e6541ad33611142f8a6e204fd62b5812384"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/source-freeze.json",
+      "size_bytes": 328587,
+      "sha256": "8565ceacdc5b6b33cfec95f3b63027f49698fe48c7cee8fb0618166b335570df"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/controlled-CatalogJsonSource.h",
+      "size_bytes": 20211,
+      "sha256": "6c448fcff3d632c954ca801d03ff8c860e9c8b052d036750b422c1ce1e450997"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/run_managed_dom.py",
+      "size_bytes": 8945,
+      "sha256": "f3b1b264acbf37d309c97347e072b480b106fbc64434d5aad2d2b499f05d34c9"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/source-review.json",
+      "size_bytes": 1962,
+      "sha256": "fe743c9fd6e487fde019627c59fa95002069a939ff816bd722048b932339c124"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/preregistration.json",
+      "size_bytes": 4656,
+      "sha256": "9e73e29f7107824b9bff730d46315fb76e254f536469d2492bc228b9a456af85"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/outcome.json",
+      "size_bytes": 328695,
+      "sha256": "5bb398e053fce75893cb64690b978cce54314cca6180b089099b9b291aca281b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/build/outcome.json",
+      "size_bytes": 653480,
+      "sha256": "d065a64c3375e6e6aee0a21f78722a6d3b133f488d2b9cc552248d462357ccd1"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/build/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 2624000,
+      "sha256": "e8858eb58c5932d70caeb05aff1c0bb52a339243caf0af52607742956f2761c8"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/build/stdout.log",
+      "size_bytes": 5971,
+      "sha256": "a4fdad79a8272bf981c3504d060044d21503e509a8b48496009ea07d702bedfe"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/build/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/control-r1/restoration.json",
+      "size_bytes": 326617,
+      "sha256": "3766d34aedecd675f824c75b9c960d93074a71682e0397c3206e32639fb9036f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/control-r1/focused/outcome.json",
+      "size_bytes": 655287,
+      "sha256": "acdc4d216d3502e19c668c2795fee1199b9ff77412d2cb6eaabf48ee2270f273"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/control-r1/build/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 2624000,
+      "sha256": "32c67cdc373fc7e925ee96d642e70577d2b308d22cffeecee9b79cfe3b9de2dd"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/control-r1/build/outcome.json",
+      "size_bytes": 653476,
+      "sha256": "34ef88557954bd2b372335d6c343a5882c27c828891eae37b843bc4c53d33bab"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/control-r1/build/stdout.log",
+      "size_bytes": 5971,
+      "sha256": "a4fdad79a8272bf981c3504d060044d21503e509a8b48496009ea07d702bedfe"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/control-r1/build/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/control-r1/focused/raw.json",
+      "size_bytes": 887,
+      "sha256": "71a5b8109d591c5c0e10342561e6809e2767681a0ecb4fe0ccf591b517ad5fd0"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/control-r1/focused/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/control-r1/focused/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/focused/outcome.json",
+      "size_bytes": 654605,
+      "sha256": "a5fd6030327b893dbaa4a230b816703c34d1cff30884616a27ba7ef8fa9a7de7"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/focused/raw.json",
+      "size_bytes": 5520,
+      "sha256": "94a04003481a917c4473feb3764f214becaa141fa5768e8b4cc96defe0b00e32"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/focused/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/focused/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/features/outcome.json",
+      "size_bytes": 654897,
+      "sha256": "a3c6d4c99d1cf7f64382fc06b8205aa8f0744ad7970b62149e107e1396f07f43"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/features/raw.json",
+      "size_bytes": 4416,
+      "sha256": "7a04e2edc01478a820b23f3cc1d1a16eae68304e7b478fc4aeeecf9f51d0f03b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/features/stdout.log",
+      "size_bytes": 414,
+      "sha256": "24bdf022abff9fadb77b1b74dc2ec1cdae8b4abcca0f50851c236e06bb8acd38"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/features/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/blockmerge/outcome.json",
+      "size_bytes": 654819,
+      "sha256": "ef547a99db79a736d6ac1bb4e3832921568e133c7ad20771b0b1a91734095454"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/blockmerge/raw.json",
+      "size_bytes": 4171,
+      "sha256": "ebb3d708d7ce5e19849a790eab72fcd7dfd591a16baf7d0e57588bb638535cdd"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/blockmerge/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/blockmerge/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/whole/outcome.json",
+      "size_bytes": 654694,
+      "sha256": "3bf0320cdfa43d3bdaca9de86e47cfb91a8ab9a822591e5f58330c380f334313"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/whole/raw.json",
+      "size_bytes": 51187,
+      "sha256": "38db4fc9f2215c61bf797c0e25a703bb575513d6f19c618244fee9c6216f8c51"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/whole/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/whole/stderr.log",
+      "size_bytes": 9240,
+      "sha256": "4189ad0c6800ccec44e91a6062d6a897cf661295907709235a7f0d8b9b6d4a9a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/owner/outcome.json",
+      "size_bytes": 654387,
+      "sha256": "6313314db7bfa186a0db8d1ba02638994ec7921b810f3dbfef1220fa7a902d08"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/owner/raw.json",
+      "size_bytes": 4962,
+      "sha256": "c0134dd80ac38331cd360c4e4366f2a9a1f77571900ab2467b84d2c4372cdf8b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/owner/stdout.log",
+      "size_bytes": 95872,
+      "sha256": "30690f0e39e59ace3068be3bc231e0bb99bfcd4e4f814a9ccb2c1089deca9a7b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/owner/stderr.log",
+      "size_bytes": 17101,
+      "sha256": "89cebcd50bd5d97169aa2abf6ac70824165b126940b9f761dcf5c22d35f1c809"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/settings/outcome.json",
+      "size_bytes": 654392,
+      "sha256": "9b0b883a6c1152840789f25f2b4f9dffee5d538428fd697eee2eb81f5cbbb7c8"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/settings/raw.json",
+      "size_bytes": 3875,
+      "sha256": "eec37dcf871473518b6973c8b1608c975611a4bf9a221c8f026da4a53b006005"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/settings/stdout.log",
+      "size_bytes": 173977,
+      "sha256": "fd2fbf0eb11c5431a6ad2dc4a3413ea3bba258f1da3549dd8c9a3e77870d6542"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/positive-r1/settings/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/canonical-release/outcome.json",
+      "size_bytes": 1882,
+      "sha256": "2c5f47f8ae93fc0f74df110256e4d86886be8b7ce53f3725eacf04c9424113bd"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/canonical-release/stdout.log",
+      "size_bytes": 18846,
+      "sha256": "a7b89f477fa5459472026a3428c405d1eec23385358ae4c7520e5e83546b7c64"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/canonical-release/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/canonical-release/verified-Cubatarium.exe",
+      "size_bytes": 21175296,
+      "sha256": "2423d78eac5cc23a75db9efbf9654e1d44d83dcfdc1ee20d3bd8361ea8014fce"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/canonical-release/release-provenance.json",
+      "size_bytes": 329110,
+      "sha256": "36d0024e62002bc3eefd0e078c9c7111ef464a206d1adcf9b325da7662b6a1e6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-compatibility-r1/compatibility-outcome-r1.json",
+      "size_bytes": 2013456,
+      "sha256": "2517b9349b42abb6f32c72c6ccd8eb8b96d1f006d70b0113344fa49b7bcabb89"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/sdk-source-archive-r2/vector",
+      "size_bytes": 169028,
+      "sha256": "b254d6fc250164a9f4e71ea66e2c1e9401cb2bf8b0056550fd92135518450b51"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/sdk-source-archive-r2/xstring",
+      "size_bytes": 170303,
+      "sha256": "ab80a6b60196246d1c8653e6d55f78e3cbaaf4207860a37cf6996cdc833eea7a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/sdk-source-archive-r2/type_traits",
+      "size_bytes": 117009,
+      "sha256": "c04ca6a9f8e48aaa077714c8a34cb52f00216d5de9e0d05065642c19cf41c1d5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-manifests-proposal-r1/sdk-source-archive-r1/algorithm",
+      "size_bytes": 576016,
+      "sha256": "37280fad4a6522ecaac9307f2e0daeafe5d5e25a40a994d61b744181d669dd38"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-manifests-proposal-r1/sdk-source-archive-r1/filesystem",
+      "size_bytes": 192087,
+      "sha256": "443c33b031b1a1794429227d4bcc1970524117ad8d6e3991f38ec0764ea0efd1"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-manifests-proposal-r1/sdk-source-archive-r1/xutility",
+      "size_bytes": 352139,
+      "sha256": "44344065c26095b03a7228d2c733d41532ae99a56bbadf052baba64d22e39a9d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-load-pending-proposal-r1/sdk-source-archive-r1/xfilesystem_abi.h",
+      "size_bytes": 17564,
+      "sha256": "f1b10e1d823eae8a4624ed86e247548637d957dadc2f68222bad12ca17d3ec98"
+    },
+    {
+      "path": "build/desktop-msvc/vcpkg_installed/x64-windows-static/include/nlohmann/detail/input/input_adapters.hpp",
+      "size_bytes": 19635,
+      "sha256": "01fa7af8fdd1ba7b1c12089bf92783f70d09a93db7564e4df70544fc85304de6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-load-pending-proposal-r1/sdk-source-archive-r1/json_input_adapters.hpp",
+      "size_bytes": 19635,
+      "sha256": "01fa7af8fdd1ba7b1c12089bf92783f70d09a93db7564e4df70544fc85304de6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-compatibility-r1/async_io_storage-r1/async_io_storage_test.exe",
+      "size_bytes": 4003328,
+      "sha256": "0eb1cf8045bf44aa63b960547b3ea8ac46005cfdb2a4b59c0649483202c435e3"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-compatibility-r1/async-io-build-r1/outcome.json",
+      "size_bytes": 653724,
+      "sha256": "1893bac1d2953e70681d70f6070e9ef1c2c763e4641a3e0200a99ed36c3a53e5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-compatibility-r1/async-io-build-r1/async_io_storage_test.exe",
+      "size_bytes": 4003328,
+      "sha256": "0eb1cf8045bf44aa63b960547b3ea8ac46005cfdb2a4b59c0649483202c435e3"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-compatibility-r1/async-io-build-r1/stdout.log",
+      "size_bytes": 14551,
+      "sha256": "11f397d3aabb07c6303875f8f11f3c6b0f1ebd5fe49fe2af72c378151e14e8d1"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-compatibility-r1/async-io-build-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-compatibility-r1/async_io_storage-r1/raw.json",
+      "size_bytes": 243349,
+      "sha256": "bce5e5100094a0d44117077a99e3ada5ced2e8a764742eaecab419ca5521b2a5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-compatibility-r1/async_io_storage-r1/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-compatibility-r1/async_io_storage-r1/stderr.log",
+      "size_bytes": 125,
+      "sha256": "0a7197b3b87bf70afa201ad236225e6be2d06df81c9d96994997a0ba88d7059d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-compatibility-r1/async_io_storage-r1/outcome.json",
+      "size_bytes": 654413,
+      "sha256": "df59bd9aa2b362b9a294ecb6899dddeac403e81a45b6f61fc171b2d4d08cb1e7"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-compatibility-r1/catalog_owner_composition-r1/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 2624000,
+      "sha256": "e8858eb58c5932d70caeb05aff1c0bb52a339243caf0af52607742956f2761c8"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-compatibility-r1/catalog_owner_composition-r1/raw.json",
+      "size_bytes": 4962,
+      "sha256": "c0134dd80ac38331cd360c4e4366f2a9a1f77571900ab2467b84d2c4372cdf8b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-compatibility-r1/catalog_owner_composition-r1/stdout.log",
+      "size_bytes": 95872,
+      "sha256": "30690f0e39e59ace3068be3bc231e0bb99bfcd4e4f814a9ccb2c1089deca9a7b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-compatibility-r1/catalog_owner_composition-r1/stderr.log",
+      "size_bytes": 17101,
+      "sha256": "89cebcd50bd5d97169aa2abf6ac70824165b126940b9f761dcf5c22d35f1c809"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-compatibility-r1/catalog_owner_composition-r1/outcome.json",
+      "size_bytes": 654448,
+      "sha256": "c1f9aba606b72702b579347f4d552c69381d7c1e343371bda432642e70723f05"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/parser-regression/outcome.json",
+      "size_bytes": 327078,
+      "sha256": "5c7a6ad5348b5d7d9b374634bdbe39861adadcd1ff082ee91887347492848f3f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/parser-regression/build/outcome.json",
+      "size_bytes": 327583,
+      "sha256": "c63ba5ea7480884a45f34f880596602b8031a2a8d9f8fa543a0a0061e102fb40"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/parser-regression/build/worldgen_sets_source_envelope_test.exe",
+      "size_bytes": 1963008,
+      "sha256": "5793d6849887514b3f30d9acf5a6acc6fb8ba74080973807d0a17dfc90d6b6c9"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/parser-regression/build/catalog_json_source_envelope_test.exe",
+      "size_bytes": 412672,
+      "sha256": "86e826340c9cbeff7fead916bd310a43020cc804323562b5dab2b5198bd98df9"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/parser-regression/build/stdout.log",
+      "size_bytes": 950,
+      "sha256": "e4180ed673de787165ee8bc8e294203f38c58ab8535e89ff6fed03f91b717991"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/parser-regression/build/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/parser-regression/catalog_files/outcome.json",
+      "size_bytes": 327836,
+      "sha256": "fc567543efe0a2fbee09223714f17d9d8c892974f39db6be006779dafe170197"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/parser-regression/catalog_files/raw.json",
+      "size_bytes": 3581,
+      "sha256": "78b0ff265719266a41223526db7a64f32ccfa3dc038273710148f104726c9c83"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/parser-regression/catalog_files/stdout.log",
+      "size_bytes": 2553,
+      "sha256": "502a6d7c3dcaf4403254e474d8f919ca177c8423048acecd00f12b54275e6a12"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/parser-regression/catalog_files/stderr.log",
+      "size_bytes": 61180,
+      "sha256": "a7ec3fea0fd2e98e688a23b466c8740192f1e955a8df238f7e5ff68ee2a16e14"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/parser-regression/json_parser/outcome.json",
+      "size_bytes": 327647,
+      "sha256": "4584dd1706066ddbb3b661d665bda863755a2f7e75b7cb4b914f922c39a12578"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/parser-regression/json_parser/raw.json",
+      "size_bytes": 4456,
+      "sha256": "846fc38749a53c556643cd38126f9dc1f3c508bbc9127af4b9aabbbcf8d97d3b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/parser-regression/json_parser/stdout.log",
+      "size_bytes": 4456,
+      "sha256": "846fc38749a53c556643cd38126f9dc1f3c508bbc9127af4b9aabbbcf8d97d3b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/parser-regression/json_parser/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/parser_regression.py",
+      "size_bytes": 2728,
+      "sha256": "8b4a95857a7c48aa3a3db2caab6e32215580f195b271ff49228139fef2a54478"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/independent_reader.py",
+      "size_bytes": 9517,
+      "sha256": "feb3b96f7c3dcadf2281fd92b068172fabce1385d6fc3457ae06d05cfdf7d67e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-managed-dom-source-execution-r1/source-change.patch",
+      "size_bytes": 22668,
+      "sha256": "55ab02c1a1210e299626844432d2c6e6b4d9e58f847859b64de3491fede35cf5"
+    }
+  ],
+  "historical_source_pins": {
+    "src/WorldGen/Core/CatalogJsonSource.h": {
+      "commit": "e7e9b9bccf7591fa331da67c712aae898c76f1db",
+      "git_blob_lf_sha256": "e2b70d0d22edc9674bfb3d9fc154d26b77289ee061ab53832f92904733ad7c83",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-managed-dom-source-execution-r1\\proposed\\src\\WorldGen\\Core\\CatalogJsonSource.h",
+        "sha256": "a81697bad77b685f6e7e238b5760b1b1397f98765b8b48c17bf8253e423a1fd8",
+        "bytes": 20242
+      }
+    },
+    "src/Test/ManagedCatalogDomSourceFixture.h": {
+      "commit": "e7e9b9bccf7591fa331da67c712aae898c76f1db",
+      "git_blob_lf_sha256": "996307eb9616de4d21924e7dd2a460182e91a93f142e4ea75e6eff1a648f989b",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-managed-dom-source-execution-r1\\proposed\\src\\Test\\ManagedCatalogDomSourceFixture.h",
+        "sha256": "996307eb9616de4d21924e7dd2a460182e91a93f142e4ea75e6eff1a648f989b",
+        "bytes": 9692
+      }
+    },
+    "src/Test/WorldGenScatterBlockResolveTest.cpp": {
+      "commit": "e7e9b9bccf7591fa331da67c712aae898c76f1db",
+      "git_blob_lf_sha256": "8de933958062f2ef1109056fe7f845c94944eee9cda8b2dd37c01e90ed37df66",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a02-managed-dom-source-execution-r1\\proposed\\src\\Test\\WorldGenScatterBlockResolveTest.cpp",
+        "sha256": "3d17763881adf7e21b456309a4b52e6541ad33611142f8a6e204fd62b5812384",
+        "bytes": 35762
+      }
+    }
+  },
+  "source_pin_policy": "Historical Git commit/blob LF pins and immutable archives;current source and live plan may evolve.",
+  "remaining": [
+    "A02 ManagedFiles actual owner/path/control/version integration;fresh mutable DOM output alone is insufficient.",
+    "A02 other remaining source families and all original negative controls;all18 actual owner rows/default admission remain A03/A04.",
+    "All other A/V cards and original full S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch and A10 finite provider criterion before forecasting;do not resume W81 OS/disk enumeration."
+  ]
+}

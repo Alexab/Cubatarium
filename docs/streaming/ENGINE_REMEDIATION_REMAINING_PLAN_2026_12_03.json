@@ -339,6 +339,19 @@
             "RuntimeText"
           ],
           "full_binding_qualified": false
+        },
+        {
+          "increment": "ManagedFiles actual DOM producer substep",
+          "status": "PASS_SCOPED_MANAGED_DOM_PRODUCER_ONLY",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A02_MANAGED_DOM_PRODUCER_SOURCE_2026_12_03.json",
+            "size_bytes": 38491,
+            "sha256": "c77217e90d875ac7c3f196055478bfe1131d5cc9674e6b7bcce5dd75ccb82a5a"
+          },
+          "source_commit": "e7e9b9bccf7591fa331da67c712aae898c76f1db",
+          "new_family_cases_pass": [],
+          "ManagedFiles": "OPEN_owner_path_binding",
+          "full_binding_qualified": false
         }
       ],
       "actual_active_seconds": null,
@@ -388,6 +401,28 @@
         "actual_refusals": 2,
         "candidate_refusal_prefixes": 1708,
         "candidate_cases": 19,
+        "positive_attempts": 1,
+        "failed_hypotheses": 0,
+        "timing_note": "Coding active duration not instrumented;no estimate invented."
+      },
+      "managed_files_dom_producer_progress": {
+        "status": "PASS_PRODUCER_ONLY",
+        "certificate": {
+          "path": "docs/streaming/S4_02_A02_MANAGED_DOM_PRODUCER_SOURCE_2026_12_03.json",
+          "size_bytes": 38491,
+          "sha256": "c77217e90d875ac7c3f196055478bfe1131d5cc9674e6b7bcce5dd75ccb82a5a"
+        },
+        "focused_checks": 13,
+        "finite_dom_cases": 11,
+        "owner_path_binding": "OPEN",
+        "family_case_complete": false
+      },
+      "metrics_managed_dom_increment_only": {
+        "scope": "Measured automated managed DOM producer increment only",
+        "coding_active_seconds": null,
+        "focused_checks": 13,
+        "finite_dom_cases": 11,
+        "actual_refusals": 1,
         "positive_attempts": 1,
         "failed_hypotheses": 0,
         "timing_note": "Coding active duration not instrumented;no estimate invented."
