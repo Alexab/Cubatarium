@@ -997,6 +997,22 @@
         "build_seconds": 177.78637770027854,
         "verification_seconds": 10.247475899755955,
         "timing_note": "Final r3 automated times only;historical FAIL logs/times preserved. Coding active duration not instrumented;no estimate invented."
+      },
+      "gpu_publication_execution_contract": {
+        "status": "REGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+        "contract": {
+          "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_SOURCE_CONTRACT_2026_12_03.json",
+          "size_bytes": 12589,
+          "sha256": "4b7b493244bb25e344a2f5cb5811f6b74bb910192b7ced729c8d1fce215782b2"
+        },
+        "current_step": "GP1",
+        "steps_complete": 0,
+        "steps_total": 3,
+        "cases_complete": 0,
+        "cases_total": 36,
+        "family_acceptance_unchanged": true,
+        "GpuPublication_family_qualified": false,
+        "A02_still_open": true
       }
     },
     {

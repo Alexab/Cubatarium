@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "35/42 packages;A01 COMPLETE,24 execution cards remain. A02 accepted7/9 mask127/511:PackRegistry,FeaturesRefs,BlockMerge,PrefabLibrary,WorldInputs,ManagedFiles,CpuTexture. CpuTexture full original32/32 and3/3 steps accepted only with required committed full32 witness:actual base/batch/private atlas/legacy producer sources,all4 weak typed variants/current version/control/alias/unfed/expiry guards,4 real merge/placeholder/registration consumers,full original CPU225ordinary+36decoder prefixes/9candidates,complete actual GL607 prefixes,canonical Release/provenance/current EXE and original async-I/O/catalog2consumers PASS. Source/1ba8495eab remains canonical identity;documentation commits do not change source snapshot. All5 genuine prior source controls reused only at exact unchanged production source sites. C1128 Release /bigobj and native fixture path field failures resolved/preserved;UTF8 readonly-verifier issue resolved/preserved. Actual7 still unsupported0 without GpuPublication/RuntimeText;legacy maxima cannot fill missing sources. Next A02 GpuPublication finite actual producer/owner/source contract and acceptance,then RuntimeText. Full A03/A04/18owners/default admission/C05/C06/E12/LIMIT-C1 and other A/V/S0-S6 scope retained;stage exits open. C_MATRIX,V12 numeric prelaunch and A10 finite provider criterion OPEN before forecast. No W81 OS/disk enumeration or audit restart;sequential root,no agents without acute necessity.",
+  "next_action": "GpuPublication contract36 cases/GP1-GP3 registered before code. GP1 actual cube/prepared/root metadata producer sources and full realGL/source controls;GP2 weak typed transitive dependencies/control/actual8missing1 guard;GP3 affected CPU/fullGL/canonical/2consumers/full36 committed acceptance. A02 remains7/9 mask127/511;35/42 packages,24cards;all original S0-S6/A03-A04/18owners/default admission/C05/C06/E12/LIMIT-C1 and stage exits retained. CpuTexture full32 receipt and required committed witness remain accepted. No full audit restart/W81 enumeration;root sequential,no agents without acute necessity.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -2772,8 +2772,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 83923,
-      "sha256": "c31fa277bee8120291e75563eedbefd6dd8640721860c8d30c735933bdaf7cc5"
+      "size_bytes": 84564,
+      "sha256": "40c6cd16296f34779a7f61f32dcba367cfee62b1bb8fbb4535a082825d3bc98a"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -2784,7 +2784,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A02 GpuPublication finite actual source contract,then RuntimeText;CpuTexture full32 accepted7/9 by committed witness",
+    "next_primary": "A02 GpuPublication GP1 of finite36-case/3-step contract;CpuTexture accepted,7/9 families unchanged",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -3327,5 +3327,21 @@
     },
     "A02": "OPEN_7_OF_9",
     "next": "GpuPublication_then_RuntimeText"
+  },
+  "a02_gpu_publication_execution_contract_2026_12_03": {
+    "status": "REGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+    "contract": {
+      "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_SOURCE_CONTRACT_2026_12_03.json",
+      "size_bytes": 12589,
+      "sha256": "4b7b493244bb25e344a2f5cb5811f6b74bb910192b7ced729c8d1fce215782b2"
+    },
+    "current_step": "GP1",
+    "steps_complete": 0,
+    "steps_total": 3,
+    "cases_complete": 0,
+    "cases_total": 36,
+    "family_acceptance_unchanged": true,
+    "GpuPublication_family_qualified": false,
+    "A02_still_open": true
   }
 }

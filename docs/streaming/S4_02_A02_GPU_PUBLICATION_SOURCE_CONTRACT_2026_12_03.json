@@ -1,0 +1,307 @@
+{
+  "schema": "s4.02.a02.gpu-publication-source-contract.v1",
+  "status": "REGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+  "utc": "2026-12-03T20:21:57.061871+00:00",
+  "head": "376e776d269dd71e296f89b46930cfdf58ad0475",
+  "scope": "Full GpuPublication per-typed-input owner source for actual texture publication/current metadata,including source-fed prepared copies and transitive bases/definition publication when known. All A02 nine families/A03-A04 full18owners/default admission/C05/C06/E12/LIMIT-C1 and entire S0-S6 retained. GPU/driver allocation/accounting and backend-lease population remain original E12/A03/A04/S6 requirements;CPU source must not claim GL allocation bytes.",
+  "preimages": {
+    "src/Render/Textures/TextureCube.h": "7eb3bb5733fa633914bdb890e4ebce104ca785e21554a5ba5b33826702b95bfb",
+    "src/Render/Textures/TextureCube.cpp": "4aab79d3af977f9baf23ae191b40416a20ed1fc85f28dcff2af153e505ec5e6b",
+    "src/WorldGen/Core/CatalogInputFamilySource.h": "a2cc7f4298f625c057ef957ba1b67b0d0d0631757b824b56d18cf69ae1fc1f11",
+    "src/Test/TexturePublicationDriverTest.cpp": "08556714e1b98780bc972274d76dd51011960e9b63873befedae8179cd9e4e95"
+  },
+  "new_paths": [
+    "src/Test/GpuPublicationSourceFixture.h"
+  ],
+  "cases": [
+    {
+      "id": "G01",
+      "gate": "Fresh actual empty texture storage current two-tree source/default factory separate",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G02",
+      "gate": "Actual cube long name/stem constructor emits each copied stored string and fixed vector/name backing",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G03",
+      "gate": "Actual cube copy/assignment/move preserve destination source and ordinary numeric/borrowed GL name semantics",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G04",
+      "gate": "Actual storage copy/assignment/move preserve destination capacities,current versions and donor source",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G05",
+      "gate": "Actual descriptor replacement installs prepared row/name sources with full native GL pixel oracle",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G06",
+      "gate": "Actual patch clone emits new copied row/name sources without completed graph census",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G07",
+      "gate": "Actual rename and obsolete alias removal update current source",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G08",
+      "gate": "Duplicate IDs retain last valid descriptor and correct current row source",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G09",
+      "gate": "Duplicate names retain original last-alias semantics and independent texture rows",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G10",
+      "gate": "Same-size in-place actual GL update keeps names and updates metadata/pixels",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G11",
+      "gate": "Resize publication uses new name,retires old name and keeps exact current metadata",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G12",
+      "gate": "Single/batched removal updates alias/row payload and current tree nodes",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G13",
+      "gate": "Patch/removal overlap preserves final ordinary semantics/current source",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G14",
+      "gate": "Empty Build clears,empty Patch/removal absent no-op;0requests,current versions",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G15",
+      "gate": "Invalid/missing/oversized/filesystem failure before commit preserves source/version",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G16",
+      "gate": "Actual final ordinary publication request refusal preserves prior source/pixels and identical retry",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G17",
+      "gate": "Actual decoder refusal preserves prior publication source and retry/retirement",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G18",
+      "gate": "Actual late GL transfer failure rolls back pixels and keeps source/version",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G19",
+      "gate": "Real UI callback throw preserves current root source and identical retry",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G20",
+      "gate": "Actual legacy file loader publishes same private metadata source and complete values",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G21",
+      "gate": "Clear retains only actual current two-tree backing;CPU/GL retirement proof",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G22",
+      "gate": "Complete unchanged original GL publication suite all actual ordinary/decoder prefixes and rollback/recovery/peak/pixels",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G23",
+      "gate": "Snapshot fail-after0/checked revision+arithmetic overflow and all inline/node metadata deltas explicit",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G24",
+      "gate": "Genuine actual successful prepared cube-row source omission preserves both full semantic checks but refuses source;exact restore",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G25",
+      "gate": "Typed transitive base source/current base-only version invalidation and default factory included once",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G26",
+      "gate": "Typed actual immutable definition publication declared source/factory and child-only update invalidation,including same geometry lineage",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G27",
+      "gate": "Definition wrapper rebinding/control and same-owner no-op semantics",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G28",
+      "gate": "Typed root aliases/control/wrong family/kind/version/null/expired and weak root+child-only factory tails",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G29",
+      "gate": "Unfed mutable/detached definition and raw cube copies cannot borrow source",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G30",
+      "gate": "Actual8-family255 missing RuntimeText still unqualified0 despite all supplied maxima",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G31",
+      "gate": "Typed capture/current/add/alias/binder metadata fail-after0 allocate0;overflow refusal",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G32",
+      "gate": "Fresh CpuTexture full dependency validation at changed inline/node layout,all original CPU29 producer gates",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G33",
+      "gate": "Complete original actual GL suite at final frozen source and unchanged original pixel/rollback/recovery oracles",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G34",
+      "gate": "Canonical exact Windows Release build/source+EXE provenance",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G35",
+      "gate": "Original async-I/O and catalog owner consumers pass,current canonical unchanged",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G36",
+      "gate": "Independent full original36 case mapping/receipt/index/ledger/commit witness;A02 becomes8/9 only then",
+      "status": "NOT_RUN"
+    }
+  ],
+  "steps": [
+    {
+      "id": "GP1",
+      "status": "NOT_STARTED",
+      "cases": [
+        "G01",
+        "G02",
+        "G03",
+        "G04",
+        "G05",
+        "G06",
+        "G07",
+        "G08",
+        "G09",
+        "G10",
+        "G11",
+        "G12",
+        "G13",
+        "G14",
+        "G15",
+        "G16",
+        "G17",
+        "G18",
+        "G19",
+        "G20",
+        "G21",
+        "G22",
+        "G23",
+        "G24"
+      ],
+      "work": "Actual cube stored-string writers,current root/prepared metadata copy/install/remove/clear sources and real GL/refusal/rollback proof."
+    },
+    {
+      "id": "GP2",
+      "status": "NOT_STARTED",
+      "cases": [
+        "G25",
+        "G26",
+        "G27",
+        "G28",
+        "G29",
+        "G30",
+        "G31"
+      ],
+      "work": "Actual weak typed source/current dependency/control/lifetime and actual8-family missing1 guard."
+    },
+    {
+      "id": "GP3",
+      "status": "NOT_STARTED",
+      "cases": [
+        "G32",
+        "G33",
+        "G34",
+        "G35",
+        "G36"
+      ],
+      "work": "Affected CpuTexture dependency regression/full GL/canonical/2consumers/independent complete36 acceptance."
+    }
+  ],
+  "design": [
+    "Actual UTextureCube constructor/copy writes strings one at a time and records each installed child text. Read fixed name/vector/current scalar children only;no completed graph census or caller-supplied scalar adoption. Public raw atlas/legacy/pixel/base layouts unchanged.",
+    "Actual private TexturePublication row/name copy/insert/replace/remove sites update scalar metadata and row/alias completeness counts. Commit swaps both actual maps and their source metadata nonthrowingly;root version advances only for actual publication/removal/rebinding. No allocation after first GL mutation.",
+    "Actual current UTextureCubeStorage two-tree shape plus private aggregate is O(1). Copy constructors declare actual fresh destination writes,move transfers provenance,clear retires payload and preserves real tree sentinels. Source/revision overflow remains unknown.",
+    "GP2 weak typed root includes current actual base source and qualified immutable block-definition publication when present,with default factory terms explicit and decoder included once. Missing declaration/escaped mutable source remains unsupported. A null dependency contributes zero.",
+    "Internal typed publication family is requested CPU data only. Ordinary GL names/ownership/reuse/rollback/pixel/pack/unpack/legacy error behavior unchanged. Existing true GL dispatch and oracles retained.",
+    "Expected inline metadata deltas are cube+24,root+48,prepared stage+32;measure actual layout/default factories in Release. These remain explicit requested-data terms;no E12/global quota closure."
+  ],
+  "control": {
+    "change": "Omit only actual successful prepared new cube row source emission;map row,alias,GL calls and all pixel bytes unchanged.",
+    "expected": "Two independent full GL semantics/pixel checks true,root source known false,rc1,no later GP1 cases. Exact source restore before positive."
+  },
+  "commands": {
+    "focused_build": "cmake --build build/desktop-msvc --config Release --target texture_publication_driver_test --parallel 8",
+    "focused_GP1": "texture_publication_driver_test --gpu-publication-source <fresh report>",
+    "original_GL": "texture_publication_driver_test <fresh report>",
+    "CPU_build": "cmake --build build/desktop-msvc --config Release --target worldgen_scatter_block_resolve_test --parallel 8",
+    "CPU_dependency": "worldgen_scatter_block_resolve_test --cpu-texture-full-source <fresh report>",
+    "canonical": "python -B tools/release_build_with_provenance.py",
+    "canonical_wrapped": "cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8",
+    "consumers": [
+      "async_io_storage_test <fresh report>",
+      "worldgen_scatter_block_resolve_test --catalog-owner-composition <fresh report>"
+    ]
+  },
+  "timeouts_seconds": {
+    "build": 1200,
+    "focused_GL": 1200,
+    "original_GL": 1200,
+    "CPU_dependency": 1200,
+    "canonical": 2400,
+    "consumers": 900,
+    "independent": 300
+  },
+  "artifacts": [
+    "preimages/postimages/patch/frozen source",
+    "genuine row emission control/exact restore",
+    "perprocess PID/argv/cwd/exit/timeout/raw/EXE/source before-after",
+    "finite GP1 cases/current payload/weak tails/late refusal/retry/GL pixel oracle",
+    "unchanged original GL/affected CPU dependency suites",
+    "GP2/GP3 explicitly pending until proved",
+    "independent scoped receipts/current plan/index/ledger/commit/full36 witness"
+  ],
+  "A02": "7/9_UNCHANGED_UNTIL_FULL36_ACCEPTANCE",
+  "agent_policy": "Root sequential,no agents;source frozen;Release builds/actual GL/runtime serial;performance isolated;no native/game/performance run.",
+  "immutable_before_code_artifact": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp1-execution-r1/preregistration.json",
+    "size_bytes": 12322,
+    "sha256": "d982d100ccb9cd99460ec73f9dddd7b3ee71fa4495e8f3a2734efdb51805a7cd"
+  }
+}
