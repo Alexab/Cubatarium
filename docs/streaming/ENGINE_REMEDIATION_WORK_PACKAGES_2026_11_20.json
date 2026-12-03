@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "35/42 packages;25 execution cards remain open. A01 I/II and actual atlas family accepted at5801b3fab:prefix63/255,whole0. Atlas10focused checks,9scenes,8real first-request refusals/exact fresh retry,9related routes,canonical Release,I/O+owner consumers and independent reader PASS. Actual owner index,memo,raw/resolved/key strings,FS,assignment/warning and placeholder producer are composed;alias once,sole-old cache retires at swap,Get after generation/payload rejoins following assignment,required2pass runtime scene verified. M704 unchanged;receipt144/generic176/manifest80/atlas184/frame272 explicit. First compile FAIL preserved/resolved. Next sequential root action:III actual runtime overlay temp/map insertion and IDs/descriptors/fallback vectors;finite cases/gates/commands/timeouts/artifacts before code. Then IV full original8case A01 acceptance mask255. No past peaks,census initialization or test rereads. A02-A04 retain full input/object/control/shared/escaped-owner admission;normal stable-input source profile only,E12/provider scope OPEN. R8 actual GL4.3 state accepted,ordinary3.3 native prerequisite/V02/V03 remain OPEN. M_SAVE sealed;C_MATRIX50cases/84slots proposed,V12 numerical/A10 provider contracts open. All S0-S6 scope retained;reuse ecology/frontier receipts. No agents without acute necessity;no audit restart.",
+  "next_action": "35/42 packages;25 execution cards remain open. A01 I/II/III all eight source families accepted atb58d63b32a:implemented255/255,whole0. Runtime/IDs10focused checks,10finite scenes,8real refusals including every5 first-publication allocations with map/descriptor rollback and fresh exact retry,8related routes,canonical Release,I/O+owner consumers and independent reader PASS. Runtime temporary/map copy,descriptor copies,ID map publication/backing and missing-name vector are same-call prospective phases;sort0 requests. M704 unchanged;receipt160/generic176/manifest80/tail168/observer24 explicit. First fixture FAIL preserved/resolved by omitting missing id field;production unchanged. Next sequential root action:preregister IV full original8case A01 whole-operation acceptance;verify complete operation before enabling whole qualification. No accepted audit restart,past peaks,census initialization or test rereads. A02-A04 retain full input/object/control/shared/escaped-owner admission;normal stable-input source profile only,E12/provider scope OPEN. R8 actual GL4.3 state accepted,ordinary3.3 native prerequisite/V02/V03 remain OPEN. M_SAVE sealed;C_MATRIX50cases/84slots proposed,V12 numerical/A10 provider contracts open. All S0-S6 scope retained;reuse ecology/frontier receipts. No agents without acute necessity.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -2915,6 +2915,23 @@
     "execution_cards_remaining": 25,
     "new_packages_closed": 0,
     "next_increment": "III runtime overlay and IDs/descriptors,then IV",
+    "agents": "Root sequential;no agents started."
+  },
+  "a01_runtime_ids_operation_source_progress_2026_12_03": {
+    "status": "PASS_SCOPED_RUNTIME_IDS_CURRENT_RELEASE_WITH_COMPATIBILITY",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A01_RUNTIME_IDS_OPERATION_SOURCE_2026_12_03.json",
+      "size_bytes": 44744,
+      "sha256": "23d0b90baa26362f92d55af2f5aa988ad573b92a24a563fc643a23fd79cedcb6"
+    },
+    "coverage": 255,
+    "all_coverage": 255,
+    "whole_qualification": 0,
+    "completed_packages": 35,
+    "total_packages": 42,
+    "execution_cards_remaining": 25,
+    "new_packages_closed": 0,
+    "next_increment": "IV full original8case A01 whole-operation acceptance",
     "agents": "Root sequential;no agents started."
   }
 }
