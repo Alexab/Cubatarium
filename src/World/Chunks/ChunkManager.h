@@ -4,6 +4,7 @@
 #include "World/Chunks/BlockQuery.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/LoadedAirSlice.h"
+#include "World/Chunks/TerrainResidencySource.h"
 #include "World/Math/BlockTypes.h"
 #include "Core/Memory/SharedCountingAllocator.h"
 #include <deque>
@@ -172,6 +173,24 @@ public:
   }
   /// O(1) resident chunk count (loaded map size, not free-list).
   size_t GetResidentChunkCount() const { return Chunks.size(); }
+  TerrainResidencySource GetTerrainResidencySourceSnapshot() const noexcept
+  {
+    TerrainResidencySource out;out.owner=this;out.clock=GetInputRevisionIdentity();out.revision=GetInputRevision();
+    out.Add(TerrainResidencyCell::GeometryChunks,Chunks.size());
+    out.Add(TerrainResidencyCell::LoadedAirSlices,LoadedAirSlices.size());
+    out.Add(TerrainResidencyCell::DecodedSlices,DecodedTerrainSlices.size());
+    out.Add(TerrainResidencyCell::TerrainColumns,ResidentColumnTerrainCounts.size()); // Actual resident terrain source row.
+    out.Add(TerrainResidencyCell::GeometryColumns,ResidentColumnChunkCounts.size());
+    out.Add(TerrainResidencyCell::LightFields,LightFields.size());
+    out.Add(TerrainResidencyCell::FreeList,FreeList.size());
+    return out;
+  }
+  bool IsTerrainResidencySourceCurrent(const TerrainResidencySource &source) const noexcept
+  {
+    if(!source.Complete()||source.owner!=this||source.revision!=GetInputRevision())return false;
+    const auto identity=GetInputRevisionIdentity();
+    return !source.clock.owner_before(identity)&&!identity.owner_before(source.clock);
+  }
   /// Changes for every resident data/light mutation and residency transition.
   /// Keeps a revision counter's identity distinct across manager replacement.
   std::shared_ptr<const uint64_t> GetInputRevisionIdentity() const

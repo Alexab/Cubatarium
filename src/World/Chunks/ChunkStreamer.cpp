@@ -472,17 +472,14 @@ bool UChunkStreamer::AdvanceTerrainColumnGeneration(glm::ivec3 chunkCoord,
 
 size_t UChunkStreamer::GetTerrainColumnAdmissionLimit() const
 {
-  const auto square = [](uint64_t radius) -> size_t {
-    const auto side = 2 * radius + 1;
-    const auto max = std::numeric_limits<size_t>::max();
-    return side > max / side ? max : static_cast<size_t>(side * side);
-  };
-  // Reserve the keep ring, a one-column advance in each direction and the
-  // independent consumer data lease. Their centers may differ.
-  const auto keep = square(uint64_t(KeepRenderDistance) + UnloadMargin + 1);
-  const auto required = RequiredData.radius >= 0 ? square(RequiredData.radius) : 0;
-  const auto max = std::numeric_limits<size_t>::max();
-  return required > max - keep ? max : keep + required;
+  return GetTerrainColumnAdmissionSourceSnapshot().ordinary_threshold;
+}
+
+TerrainColumnAdmissionSource UChunkStreamer::GetTerrainColumnAdmissionSourceSnapshot() const noexcept
+{
+  // Same actual inputs as the admission consumer, with checked saturation.
+  // RequiredData may have a center independent of the ordinary keep ring.
+  return TerrainColumnAdmissionSource::Read(this,KeepRenderDistance,UnloadMargin,RequiredData,RequiredDataForEntry);
 }
 
 bool UChunkStreamer::IsTerrainColumnAdmissionFull() const

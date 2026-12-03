@@ -161,6 +161,9 @@ public:
   int GetVisualRenderDistance() const { return VisualRenderDistance; }
   int GetKeepRenderDistance() const { return KeepRenderDistance; }
   size_t GetTerrainColumnAdmissionLimit() const;
+  TerrainColumnAdmissionSource GetTerrainColumnAdmissionSourceSnapshot() const noexcept;
+  bool IsTerrainColumnAdmissionSourceCurrent(const TerrainColumnAdmissionSource &source) const noexcept
+  {return source.supported&&source.Same(GetTerrainColumnAdmissionSourceSnapshot());}
   bool IsTerrainColumnAdmissionFull() const;
   void SetRequiredDataDomain(glm::ivec3 center, int radius, bool entry_reserve = false)
   {

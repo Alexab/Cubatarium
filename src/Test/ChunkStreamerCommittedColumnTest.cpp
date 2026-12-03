@@ -1,3 +1,5 @@
+#include "Test/OrdinaryNewObservation.h"
+#include "Test/TerrainResidencySourceFixture.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/FrameDeadline.h"
@@ -543,8 +545,10 @@ static void TestAirOnlyColumnLifecycle()
          "clear retires the data column counter too");
 }
 
-int main()
+int main(int argc,char **argv)
 {
+  if(argc==3&&std::string(argv[1])=="--terrain-residency-source")
+    return cutum::terrain_residency_source_fixture::Run(argv[2]);
   TestBoundedAdmissionUnderSaveVeto();
   TestSynchronousGenerationResidency();
   TestAirOnlyColumnLifecycle();
