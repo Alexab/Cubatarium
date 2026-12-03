@@ -42,7 +42,7 @@ struct MergeAtlasSourceFrame
   bool BeforeOwner(const Owners &map,const std::string &id) noexcept
   {
     if(!source)return false;const bool fresh=map.find(id)==map.end();size_t added=0;
-    if(fresh){added=Add(source->Buffer(1,MutableMergeRebuildSource::NodeWidth<Owners>()),Fresh(id.size()));
+    if(fresh){added=Add(source->Buffer(1,source->NodeWidth<Owners>()),Fresh(id.size()));
       const auto next=source->NextBuckets(map.bucket_count(),Add(map.size(),1),map.max_load_factor());if(next>map.bucket_count())added=Add(added,source->Buffer(next,2*sizeof(void*)));}
     Before(MergeAtlasStep::OwnerInsert,added);return fresh;
   }
@@ -70,7 +70,7 @@ struct MergeAtlasSourceFrame
   }
   void BeforeMemo(const Memo &map,const std::string &value) noexcept
   {
-    if(!source)return;size_t added=Add(source->Buffer(1,MutableMergeRebuildSource::NodeWidth<Memo>()),Fresh(value.size()));
+    if(!source)return;size_t added=Add(source->Buffer(1,source->NodeWidth<Memo>()),Fresh(value.size()));
     const auto next=source->NextBuckets(map.bucket_count(),Add(map.size(),1),map.max_load_factor());
     if(next>map.bucket_count())added=Add(added,source->Buffer(next,2*sizeof(void*)));Before(MergeAtlasStep::MemoInsert,added);
   }
