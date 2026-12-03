@@ -266,7 +266,7 @@
       "id": "A02",
       "package": "S4.02",
       "title": "Связать девять input families с реальными источниками",
-      "status": "READY_TO_PREREGISTER",
+      "status": "IN_PROGRESS",
       "depends_on": [
         "A01"
       ],
@@ -291,10 +291,58 @@
         "RuntimeText"
       ],
       "closure_receipt": null,
-      "attempt_log": [],
+      "attempt_log": [
+        {
+          "increment": "BlockMerge current typed per-version source",
+          "status": "PASS_SCOPED_BLOCKMERGE_INPUT_SOURCE_WITH_COMPATIBILITY",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A02_BLOCKMERGE_INPUT_SOURCE_2026_12_03.json",
+            "size_bytes": 33366,
+            "sha256": "70b81fb16eba6cb21f800e815e28ee89d7b70f20fcb110ba938392193eba8bac"
+          },
+          "source_commit": "640db02e9c13d4a02388c87607e1b57ac655a9cc",
+          "family_case_pass": [
+            "BlockMerge"
+          ],
+          "family_cases_remaining": [
+            "PackRegistry",
+            "FeaturesRefs",
+            "PrefabLibrary",
+            "WorldInputs",
+            "ManagedFiles",
+            "CpuTexture",
+            "GpuPublication",
+            "RuntimeText"
+          ],
+          "full_binding_qualified": false
+        }
+      ],
       "actual_active_seconds": null,
       "build_seconds": null,
-      "verification_seconds": null
+      "verification_seconds": null,
+      "family_source_progress": {
+        "completed": 1,
+        "remaining": 8,
+        "family_mask": 4,
+        "all_families": 511,
+        "certificate": {
+          "path": "docs/streaming/S4_02_A02_BLOCKMERGE_INPUT_SOURCE_2026_12_03.json",
+          "size_bytes": 33366,
+          "sha256": "70b81fb16eba6cb21f800e815e28ee89d7b70f20fcb110ba938392193eba8bac"
+        },
+        "full_binding_qualified": false
+      },
+      "metrics_first_increment_only": {
+        "scope": "Measured automated first BlockMerge-family increment only",
+        "coding_active_seconds": null,
+        "build_seconds": 189.9410633998923,
+        "verification_seconds": 55.07409360026941,
+        "focused_checks": 14,
+        "actual_refusals": 1,
+        "positive_attempts": 1,
+        "failed_hypotheses": 0,
+        "timing_note": "Coding active duration not instrumented;no estimate invented."
+      }
     },
     {
       "id": "A03",

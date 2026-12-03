@@ -5339,13 +5339,19 @@
       "status": "PASS_A01_FULL_ORIGINAL8CASE_WITH_COMPATIBILITY",
       "certificate": "S4_02_A01_WHOLE_OPERATION_SOURCE_2026_12_03.json",
       "sha256": "ceac94b3ba142636c1f1a1ccc6910f8e185ea5bbd9b4502827a4010c83a99c53"
+    },
+    {
+      "id": "S4.02.A02.BLOCKMERGE_INPUT_SOURCE",
+      "status": "PASS_SCOPED_BLOCKMERGE_INPUT_SOURCE_WITH_COMPATIBILITY",
+      "certificate": "S4_02_A02_BLOCKMERGE_INPUT_SOURCE_2026_12_03.json",
+      "sha256": "70b81fb16eba6cb21f800e815e28ee89d7b70f20fcb110ba938392193eba8bac"
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "35/42 packages;A01 COMPLETE by full original8-case Release receipt at507a7fa9c7.24/25 execution cards remain open;no package or stage exit closed by this increment. All8 same-call Rebuild payload families now compose into a whole bound only after actual final commit;normal bound366762 bytes vs observed whole-epoch12040.7combined scenes,7real phase refusals/exact fresh retry,9related routes,canonical Release,I/O+owner consumers and independent reader PASS. Actual unknown entry,installed foreign callback and overflow remain whole0;callback semantics retained,not provider acceptance. Next sequential root action:A02 finite9 actual input-family source profiles,then A05-A08 before A03 all18 owner rows/A04 default-owner admission. Reuse accepted A01 components;no audit restart,test reread,posthoc census or old peak source. C05/C06/E12 and full S0-S6 remain OPEN. R8 actual GL4.3 state accepted,ordinary3.3 native prerequisite/V02/V03 remain OPEN. M_SAVE sealed;C_MATRIX50cases/84slots proposed,V12 numerical/A10 provider contracts open. All S0-S6 scope retained;reuse ecology/frontier receipts. No agents without acute necessity.",
+  "next_action": "35/42 packages;A01 COMPLETE and24 execution cards remain open. A02 first BlockMerge actual per-version payload source accepted at640db02e9c:family mask4/511,1/9 families,full binding unqualified.14focused checks,real publication allocation refusal/fresh exact owner retry,6related routes,canonical Release,I/O+owner consumers and independent reader PASS. Actual M+child current source once;root and independent child generations/control identity checked;aliases once,wrong family/version/control,expired owner and unknown lineage refuse. Warm empty retained source48412 vs cold1256 vs full171148;no past operation peak. Metadata allocates0,M704/cache232 unchanged. Guarded binder clears legacy manual maxima;missing8 sources cannot qualify. Next sequential root action:A02 remaining PackRegistry,FeaturesRefs,PrefabLibrary,WorldInputs,ManagedFiles,CpuTexture,GpuPublication,RuntimeText actual per-version source feeds with finite cases/gates/inputs before code. A02 staysOPEN. Then A05-A08 before A03 all18 owner rows/A04 default-owner admission;other A/V cards and full S0-S6 unchanged. No audit restart,test reread,posthoc census or old peak source. R8 actual GL4.3 state accepted,ordinary3.3 native prerequisite/V02/V03 remain OPEN. M_SAVE sealed;C_MATRIX50cases/84slots proposed,V12 numerical/A10 provider contracts open. Reuse ecology/frontier receipts. No agents without acute necessity.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -7552,8 +7558,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 53931,
-      "sha256": "3f559b8ebd424bd5128bcecd3397dc4e99f95a126e17482b5045ba2475dea1f9"
+      "size_bytes": 55745,
+      "sha256": "0ae3f63f728ea14e103a9811b0c478fd34447bdb6349409f11adc919ea8efd96"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -7564,7 +7570,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A02 pre-registration ->9 actual input-family profiles",
+    "next_primary": "A02 remaining8 actual per-version input-family sources",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -7734,6 +7740,27 @@
     "case_count_pass": 8,
     "case_count_untested": 0,
     "next_increment": "A02 all9 actual input-family sources",
+    "agents": "Root sequential;no agents started."
+  },
+  "a02_blockmerge_input_source_progress_2026_12_03": {
+    "status": "PASS_SCOPED_BLOCKMERGE_INPUT_SOURCE_WITH_COMPATIBILITY",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A02_BLOCKMERGE_INPUT_SOURCE_2026_12_03.json",
+      "size_bytes": 33366,
+      "sha256": "70b81fb16eba6cb21f800e815e28ee89d7b70f20fcb110ba938392193eba8bac"
+    },
+    "A02": "OPEN",
+    "family_mask": 4,
+    "all_families": 511,
+    "completed_families": 1,
+    "remaining_families": 8,
+    "full_binding_qualified": false,
+    "completed_packages": 35,
+    "total_packages": 42,
+    "execution_cards_remaining": 24,
+    "new_packages_closed": 0,
+    "new_execution_cards_closed": 0,
+    "next_increment": "A02 remaining8 actual per-version input-family sources",
     "agents": "Root sequential;no agents started."
   }
 }
