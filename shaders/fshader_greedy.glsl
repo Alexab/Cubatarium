@@ -668,6 +668,25 @@ highp vec3 resolveGreedySurfacePoint(out uint path) {
 }
 #endif
 
+
+#ifdef CUBA_WEST_TRANSPARENT_PACKET
+layout(std430,binding=1) buffer WestTransparentWords { uint wtWords[2052]; };
+uniform int uWestTransparentArm;
+uniform ivec2 uWestTransparentPixel;
+const uint wtInvalid=0xffffffffu;
+uint wtBegin(vec3 consumed,vec2 uv,vec4 unlit) {
+  if(uWestTransparentArm==0||ivec2(gl_FragCoord.xy)!=uWestTransparentPixel)return wtInvalid;
+  uint slot=atomicAdd(wtWords[0],1u);if(slot>=64u){atomicOr(wtWords[1],1u);return wtInvalid;}
+  uint b=4u+32u*slot;wtWords[b]=uint(gl_PrimitiveID);wtWords[b+1u]=0u;wtWords[b+2u]=uint(vFaceIndex);wtWords[b+3u]=uint(gl_FrontFacing);
+  wtWords[b+4u]=floatBitsToUint(gl_FragCoord.x);wtWords[b+5u]=floatBitsToUint(gl_FragCoord.y);wtWords[b+6u]=floatBitsToUint(gl_FragCoord.z);wtWords[b+7u]=floatBitsToUint(gl_FragCoord.w);
+  for(uint i=0u;i<3u;++i){wtWords[b+8u+i]=floatBitsToUint(consumed[i]);wtWords[b+11u+i]=floatBitsToUint(vWorldPos[i]);}
+  wtWords[b+14u]=floatBitsToUint(uv.x);wtWords[b+15u]=floatBitsToUint(uv.y);
+  wtWords[b+16u]=floatBitsToUint(vSkyLight);wtWords[b+17u]=floatBitsToUint(vBlockLight);wtWords[b+18u]=floatBitsToUint(vWetness);wtWords[b+19u]=floatBitsToUint(vLightPreview);
+  for(uint i=0u;i<4u;++i)wtWords[b+20u+i]=floatBitsToUint(unlit[i]);return slot;
+}
+void wtEnd(uint slot,uint stage,vec4 color){if(slot==wtInvalid)return;uint b=4u+32u*slot;wtWords[b+1u]=stage;for(uint i=0u;i<4u;++i)wtWords[b+24u+i]=floatBitsToUint(color[i]);}
+#endif
+
 void main()
 {
 #ifdef CUBA_GREEDY_SURFACE_POINT
@@ -728,13 +747,21 @@ void main()
                              + (fineGrain - 0.5) * grainAmplitude;
         }
     }
+#ifdef CUBA_WEST_TRANSPARENT_PACKET
+    uint wtSlot=wtBegin(fragmentWorldPos,uv,FragColor);
+#endif
     float sky01 = clamp(vSkyLight, 0.0, 1.0);
     float block01 = clamp(vBlockLight, 0.0, 1.0);
     if (uUseSurfaceSectionLight) {
         highp uint physicalLight;
         if (!sectionLightSurfaceFetch(
                 uUseSurfaceSectionLightDrawTable ? vSurfaceRenderLightHandle : uSurfaceSectionLightHandle, fragmentWorldPos,
-                                      vFaceIndex, physicalLight)) discard;
+                                      vFaceIndex, physicalLight)) {
+#ifdef CUBA_WEST_TRANSPARENT_PACKET
+            wtEnd(wtSlot,1u,FragColor);
+#endif
+            discard;
+        }
         sky01 = float(physicalLight & 15u) / 15.0;
         block01 = float((physicalLight >> 4u) & 15u) / 15.0;
     }
@@ -814,6 +841,9 @@ void main()
         } else {
             FragColor = vec4(1.0, 0.0, 1.0, 1.0); // magenta: reaches color pass
         }
+#ifdef CUBA_WEST_TRANSPARENT_PACKET
+        wtEnd(wtSlot,6u,FragColor);
+#endif
         return;
     }
     // Water surfaces render through the transparent pass with a tuned
@@ -821,12 +851,21 @@ void main()
     // and level-step planes into solid navy walls.
     FragColor.a *= uFluidAlpha;
     if (uAlphaCutout != 0 && FragColor.a < 0.1) {
+#ifdef CUBA_WEST_TRANSPARENT_PACKET
+            wtEnd(wtSlot,2u,FragColor);
+#endif
         discard;
     }
     if (uGreedyShaderMode == kGreedyModeShellDepth && FragColor.a < uShellAlphaThreshold) {
+#ifdef CUBA_WEST_TRANSPARENT_PACKET
+            wtEnd(wtSlot,3u,FragColor);
+#endif
         discard;
     }
     if (uGreedyShaderMode == kGreedyModeFuzzyOnly && FragColor.a >= uShellAlphaThreshold) {
+#ifdef CUBA_WEST_TRANSPARENT_PACKET
+            wtEnd(wtSlot,4u,FragColor);
+#endif
         discard;
     }
     if (uOpaqueDepthGuard > 0.5 && uGreedyShaderMode != kGreedyModeShellDepth &&
@@ -834,11 +873,17 @@ void main()
         vec2 depthUv = gl_FragCoord.xy / uOpaqueDepthScreenSize;
         float opaqueDepth = texture(uOpaqueDepthMap, depthUv).r;
         if (gl_FragCoord.z > opaqueDepth + uOpaqueDepthBias) {
+#ifdef CUBA_WEST_TRANSPARENT_PACKET
+            wtEnd(wtSlot,5u,FragColor);
+#endif
             discard;
         }
     }
     if (uDebugTransparentFragmentMarker > 0.5) {
         FragColor = vec4(1.0, 0.0, 1.0, 1.0);
+#ifdef CUBA_WEST_TRANSPARENT_PACKET
+        wtEnd(wtSlot,7u,FragColor);
+#endif
         return;
     }
 #ifdef CUBA_WEST_WET_PACKET
@@ -1032,5 +1077,8 @@ void main()
 #endif
         }
     }
+#endif
+#ifdef CUBA_WEST_TRANSPARENT_PACKET
+    wtEnd(wtSlot,8u,FragColor);
 #endif
 }

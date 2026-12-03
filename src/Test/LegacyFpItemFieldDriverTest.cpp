@@ -1,3 +1,4 @@
+#include "Test/WestTransparentStateDriverFixture.h"
 #include "App/Platform/DesktopPlatformPaths.h"
 #include "App/Platform/Log.h"
 #include "Creatures/Visual/Gltf/CreatureGltfLoader.h"
@@ -450,6 +451,8 @@ static fs::path CreateDigEventRun(const fs::path &directory)
 
 int main(int argc, char **argv)
 {
+  if(argc==4&&std::string_view(argv[1])=="--west-transparent-state")
+    return cutum::west_transparent_state_fixture::Run(argv[0],argv[2],argv[3]);
   const std::string_view option = argc >= 4 ? argv[1] : "";
   const bool autoDig = option == "--fp-dig-tool-event-lifecycle-auto";
   const bool autoCargo = option == "--legacy-cargo-light-auto";

@@ -37,6 +37,7 @@
 #include "Render/Engine/FluidUnderwaterFogLogic.h"
 #include "Render/Engine/FullTransparentFieldAudit.h"
 #include "Render/Engine/WestWetPacketObservation.h"
+#include "Render/Engine/WestTransparentPacketObservation.h"
 #include "Render/Engine/FramebufferSurfaceCell.h"
 #include "Render/Engine/GreedyGpuBackend.h"
 #include "Render/Engine/HorizonFogColor.h"
@@ -5740,6 +5741,7 @@ void UGeometryEngine::DrawCubeGeometry()
       CaptureOpaquePixelProbe(pixel_probe_capture);
     }
     west_wet_packet_scope.AfterOpaque();
+    west_transparent_packet::Scope west_transparent_packet_scope;
     // Skip full-FB depth copy when nothing transparent needs soft particles.
     if (!filtered_transparent.empty())
     {
@@ -5782,6 +5784,7 @@ void UGeometryEngine::DrawCubeGeometry()
           coverage_vp, coverage_view, coverage_projection, pixel_probe_capture,
           LastOpaquePackedDrawTrace);
     }
+    west_transparent_packet_scope.Finish();
     west_wet_packet_scope.Finish();
     if (full_transparency && !full_transparency->Logged)
       FinishFullTransparentField(*WorldInstance, *full_transparency, pixel_probe_capture);
@@ -6623,6 +6626,7 @@ void UGeometryEngine::DrawGreedyGpuBatches(
       camera_position = camera->GetRenderPosition();
     }
   }
+  if(!west_transparent_guard::AllowProgramUse(greedyShader->GetProgramID()))return;
   greedyShader->Use();
   greedyShader->SetMat4("mvp_matrix", vp);
   greedyShader->SetInt("texture0", 0);
@@ -6683,6 +6687,7 @@ void UGeometryEngine::DrawGreedyGpuBatches(
   const bool use_mdi = store.SupportsMultiDrawIndirect() &&
                        cache.usesVertexPool && cache.poolVbo != 0 &&
                        cache.poolEbo != 0;
+  west_transparent_packet::Backend(transparentPass,store.BackendName(),use_mdi);
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
   BindGreedySurfacePoint(*greedyShader, vp,
       !use_mdi && WorldInstance && RenderBackends.Mesher &&
@@ -7301,7 +7306,10 @@ void UGeometryEngine::DrawGreedyGpuBatches(
       }
       if (!prepare_direct_surface_light(gpu))
         continue;
+      west_transparent_packet::Draw transparent_packet_draw(gpu.blockId,gpu.chunkCoord,gpu.batchIndex,transparentPass,greedyShader->GetProgramID(),gpu.vbo,gpu.ebo,0,0,gpu.indexCountGl,store.BackendName(),gpu.renderLightBinding.get());
+      if(!transparent_packet_draw.SafeForDraw()){transparent_packet_draw.Refuse();continue;}
       glDrawElements(GL_TRIANGLES, gpu.indexCountGl, GL_UNSIGNED_INT, nullptr);
+      transparent_packet_draw.Finish();
       capture_cpu_light(gpu, std::nullopt);
       note_surface_submit(2, gpu);
       note_fluid_single_submit(gpu, 4u);
@@ -7403,9 +7411,12 @@ void UGeometryEngine::DrawGreedyGpuBatches(
           gpu.blockId, gpu.chunkCoord, transparentPass, greedyShader->GetProgramID(),
           vbo, ebo, gpu.pooled ? gpu.vboByteOffset : 0,
           gpu.pooled ? gpu.eboByteOffset : 0, gpu.indexCountGl, store.BackendName());
+      west_transparent_packet::Draw transparent_packet_draw(gpu.blockId,gpu.chunkCoord,gpu.batchIndex,transparentPass,greedyShader->GetProgramID(),vbo,ebo,gpu.pooled?gpu.vboByteOffset:0,gpu.pooled?gpu.eboByteOffset:0,gpu.indexCountGl,store.BackendName(),gpu.renderLightBinding.get());
+      if(!transparent_packet_draw.SafeForDraw()){transparent_packet_draw.Refuse();continue;}
       glDrawElements(
           GL_TRIANGLES, gpu.indexCountGl, GL_UNSIGNED_INT,
           reinterpret_cast<void *>(gpu.pooled ? gpu.eboByteOffset : 0));
+      transparent_packet_draw.Finish();
       west_wet_draw.Finish();
       capture_cpu_light(gpu, std::nullopt);
       if (field_witness)
@@ -8393,6 +8404,8 @@ size_t UGeometryEngine::DrawPackedGpuMeshes(
     }
   }
   const UGpuMeshPipeline *pipeline = cache.GetGpuMeshPipeline();
+  if (pipeline && pipeline->IsReady() && !chunk_refs.empty())
+    west_transparent_packet::Unsupported(transparent_pass,"unsupported_packed_renderer_scope");
   if (!pipeline || !pipeline->IsReady() || chunk_refs.empty())
   {
     return 0;
@@ -8963,6 +8976,7 @@ void UGeometryEngine::PrepareTransparent(
 void UGeometryEngine::DrawPreparedTransparent(GreedyShaderMode mode,
                                               float shellAlpha)
 {
+  west_transparent_packet::Pass(mode,shellAlpha);
   if (auto *paint = full_transparent_field::Active)
     ++paint->PassIndex;
   if (!PreparedTransparentTextures || GreedyGpuTransparent.batches.empty())

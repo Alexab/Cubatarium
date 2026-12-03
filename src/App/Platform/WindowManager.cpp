@@ -38,6 +38,7 @@
 #include "Test/Native/WestWetProgressReceipt.h"
 #include "Render/Backend/RenderBackendCaps.h"
 #include "Render/Engine/GeometryEngine.h"
+#include "Render/Engine/WestTransparentContextGuard.h"
 #include "Render/Engine/ViewEngine.h"
 #include "Render/Gl/PersistentComputeStorage.h"
 #include "Render/Mesh/GpuMeshPipeline.h"
@@ -865,7 +866,9 @@ bool UWindowManager::Initialize(int width, int height, const char *title,
   if (glewInit() != GLEW_OK)
   {
     CubatariumLogError("Window", "Failed to initialize GLEW");
+    const auto retired_transparent_context=reinterpret_cast<uintptr_t>(Window);
     glfwDestroyWindow(Window);
+    west_transparent_guard::ContextDestroyed(retired_transparent_context);
     Window = nullptr;
     glfwTerminate();
     return false;
@@ -873,6 +876,7 @@ bool UWindowManager::Initialize(int width, int height, const char *title,
   RefreshRenderBackendCapsFromGl();
 #endif
 
+  west_transparent_guard::ContextCreated(reinterpret_cast<uintptr_t>(Window));
   // Настройка OpenGL
   InitializeOpenGL();
 
@@ -2668,7 +2672,9 @@ void UWindowManager::Shutdown(DesktopShutdownCheckpoint *checkpoint)
 
   if (Window)
   {
+    const auto retired_transparent_context=reinterpret_cast<uintptr_t>(Window);
     glfwDestroyWindow(Window);
+    west_transparent_guard::ContextDestroyed(retired_transparent_context);
     Window = nullptr;
   }
 

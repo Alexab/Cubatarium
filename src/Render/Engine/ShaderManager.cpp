@@ -103,6 +103,9 @@ bool UShaderProgram::CreateFromFiles(const std::string &vertexPath,
       preamble += "\n#define CUBA_GREEDY_SURFACE_POINT 1";
       if (packet)
       {
+        const auto *transparentPacket=std::getenv("CUBA_WEST_TRANSPARENT_PACKET_PATH");
+        if (transparentPacket && *transparentPacket)
+          preamble += "\n#define CUBA_WEST_TRANSPARENT_PACKET 1";
         const auto *projectionWitness=std::getenv("CUBA_WEST_WET_PROJECTION_WITNESS");
         if (projectionWitness && projectionWitness[0]=='1' && projectionWitness[1]=='\0')
           preamble += "\n#define CUBA_WEST_WET_PROJECTION_WITNESS 1";
