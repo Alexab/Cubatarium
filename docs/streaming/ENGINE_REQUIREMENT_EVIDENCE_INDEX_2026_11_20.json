@@ -5453,13 +5453,19 @@
       "status": "PASS_SCOPED_GP1_PRODUCTION_IMPLEMENTATION_COMPATIBILITY_ONLY",
       "certificate": "S4_02_A02_GPU_PUBLICATION_GP1_IMPLEMENTATION_2026_12_03.json",
       "sha256": "c48ac4d5e7c592738500990942ef52110923859e5718f7e3b729c3806a9a379f"
+    },
+    {
+      "id": "S4.02.A02.GPU_PUBLICATION_GP1_SOURCE",
+      "status": "PASS_SCOPED_GP1_ALL24_WITH_ORIGINAL_GL_CPU_DEPENDENCY",
+      "certificate": "S4_02_A02_GPU_PUBLICATION_GP1_SOURCE_2026_12_04.json",
+      "sha256": "f1fb8aa4f4444498e3db0b58d49e53204d6c7f1ea950e5d4f9784dc05531b800"
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "GpuPublication finite36/GP1-GP3 scope unchanged. GP1 actual cube/prepared/current-root metadata producer implementation saved;original full realGL627actual refusal/retry prefixes and CPU29+4pipeline dependency PASS;G22 complete. New own-source exact bytes/version/rollback/unknown/genuine omitted-row control cases NOT_RUN:implement focused fixture G01-G21/G23-G24 next and complete all24 GP1 gates. Then GP2 transitive base/definition/weak typed/control/actual8missing1 source,GP3 current full36/canonical Release/2consumers/committed acceptance. Current application binary historical after source change. A02 remains7/9 mask127/511;35/42 packages,24cards;all original A03/A04/18owners/default admission/C05/C06/E12/LIMIT-C1 and entire S0-S6/stage exits retained. CpuTexture accepted receipt preserved;affected CPU compatibility revalidated. No W81 enumeration/audit restart;root sequential,no agents without acute necessity.",
+  "next_action": "35/42 packages;A01 COMPLETE,24 execution cards remain. A02 accepted7/9 mask127/511 unchanged. GpuPublication GP1 all24 own-source cases PASS:actual cube/prepared/current-root metadata producers,ten strict ordinary retained request equalities,copy/move/rename/duplicate/resize/removal/legacy/current two-tree source,ordinary33/offset32 and decoder6/offset5 refusal/source+pixel/version preservation/identical retry/retirement,both native lateGL rollback modes and UI callback recovery,0request metadata/overflow and exact layout/counters. Genuine prepared row omission keeps two independent complete native GL semantic roots valid but refuses source;exact restore PASS. Original complete GL627 prefixes/oracles/hooks and affected CPU29+4pipeline/225ordinary+36decoder suites PASS. First conservative-upper-as-exact test oracle FAIL preserved/resolved with exact graph;production unchanged. Cube112/root112/stage296,factory128,node152/alias72 explicit;GpuPublication cases24/36,step1/3. Next GP2 actual weak typed root/transitive base+definition/default factory/control/version/expiry/actual8-family255 missingRuntimeText guard;then GP3 final full36/canonical Release/2consumers/committed acceptance. Current application binary historical until GP3. Full A03/A04/18owners/default admission/C05/C06/E12/LIMIT-C1 and all other A/V/S0-S6/stage exits retained;C_MATRIX,V12 numeric prelaunch and A10 finite provider criterion OPEN before forecast. No W81 enumeration/audit restart;root sequential,no agents without acute necessity.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -7666,8 +7672,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 86528,
-      "sha256": "a3adead67e8d793cb46b9cce27388e2f654caac564541c6c115af3f08fa65a41"
+      "size_bytes": 88966,
+      "sha256": "b29f00b8d75c72843758387060face1d312376d9b21aed8cbaff9c8d8b84e14f"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -7678,7 +7684,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A02 GpuPublication GP1 source/control fixture:production implementation saved;originalGL627+CPU29 PASS only,1/36;family7/9 unchanged",
+    "next_primary": "A02 GpuPublication GP2 weak typed transitive source;GP1 all24 PASS,24/36,7/9 families unchanged",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -8223,30 +8229,27 @@
     "next": "GpuPublication_then_RuntimeText"
   },
   "a02_gpu_publication_execution_contract_2026_12_03": {
-    "status": "EXECUTION_IN_PROGRESS_GP1_IMPLEMENTED_COMPATIBILITY_PASS",
+    "status": "EXECUTION_IN_PROGRESS_GP1_SCOPED_PASS_GP2_PENDING",
     "contract": {
       "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_SOURCE_CONTRACT_2026_12_03.json",
       "size_bytes": 12589,
       "sha256": "4b7b493244bb25e344a2f5cb5811f6b74bb910192b7ced729c8d1fce215782b2"
     },
-    "current_step": "GP1",
-    "steps_complete": 0,
+    "current_step": "GP2",
+    "steps_complete": 1,
     "steps_total": 3,
-    "cases_complete": 1,
+    "cases_complete": 24,
     "cases_total": 36,
     "family_acceptance_unchanged": true,
     "GpuPublication_family_qualified": false,
     "A02_still_open": true,
     "certificate": {
-      "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_GP1_IMPLEMENTATION_2026_12_03.json",
-      "size_bytes": 6833,
-      "sha256": "c48ac4d5e7c592738500990942ef52110923859e5718f7e3b729c3806a9a379f"
+      "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_GP1_SOURCE_2026_12_04.json",
+      "size_bytes": 16204,
+      "sha256": "f1fb8aa4f4444498e3db0b58d49e53204d6c7f1ea950e5d4f9784dc05531b800"
     },
-    "current_substep": "OWN_SOURCE_FIXTURE_AND_GENUINE_CONTROL",
+    "current_substep": "TYPED_TRANSITIVE_SOURCE_AND_LIFETIME",
     "completed_original_cases": [
-      "G22"
-    ],
-    "remaining_original_cases": [
       "G01",
       "G02",
       "G03",
@@ -8268,8 +8271,11 @@
       "G19",
       "G20",
       "G21",
+      "G22",
       "G23",
-      "G24",
+      "G24"
+    ],
+    "remaining_original_cases": [
       "G25",
       "G26",
       "G27",
@@ -8283,9 +8289,13 @@
       "G35",
       "G36"
     ],
-    "phase_steps_complete": 0,
-    "phase_gates_complete": 1,
-    "phase_gates_total": 24
+    "phase_steps_complete": 1,
+    "phase_gates_complete": 24,
+    "phase_gates_total": 24,
+    "phase_gate_scope": "LAST_ACCEPTED_GP1",
+    "last_completed_step": "GP1",
+    "current_step_cases_complete": 0,
+    "current_step_cases_total": 7
   },
   "a02_gpu_publication_gp1_implementation_progress_2026_12_03": {
     "status": "PASS_SCOPED_GP1_PRODUCTION_IMPLEMENTATION_COMPATIBILITY_ONLY",
@@ -8300,5 +8310,20 @@
     ],
     "GpuPublication_family_qualified": false,
     "next": "GP1 own-source focused cases and genuine control"
+  },
+  "a02_gpu_publication_gp1_source_progress_2026_12_04": {
+    "status": "PASS_SCOPED_GP1_ALL24_WITH_ORIGINAL_GL_CPU_DEPENDENCY",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_GP1_SOURCE_2026_12_04.json",
+      "size_bytes": 16204,
+      "sha256": "f1fb8aa4f4444498e3db0b58d49e53204d6c7f1ea950e5d4f9784dc05531b800"
+    },
+    "source_commit": "0b06192da8b7de5393e93292eff6526faeda666e",
+    "cases_complete": 24,
+    "cases_total": 36,
+    "GpuPublication_family_qualified": false,
+    "family_mask": 127,
+    "A02": "OPEN_7_OF_9_UNCHANGED",
+    "next": "GP2_TYPED_TRANSITIVE_SOURCE_AND_LIFETIME"
   }
 }
