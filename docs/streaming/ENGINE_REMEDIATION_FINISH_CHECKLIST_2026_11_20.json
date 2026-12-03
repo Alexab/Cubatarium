@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "35/42 packages;A01 COMPLETE and24 execution cards remain open. A02 PrefabLibrary actual current index and escaped immutable definition source accepted at3e8410752f:actual tag/voxel/copy/diagnostic writes,private birth beside owning map entry,O(1) current shapes and revision. Accepted PackRegistry+FeaturesRefs+BlockMerge+PrefabLibrary+ManagedFiles mask47/511,5/9;missing4 full binding unsupported with0 upper.20 focused predicates,6related routes,canonical Release,2compat consumers,original full prefab candidate/owner binding/refusal/concurrency/source suites and candidate suite,independent reader PASS. Normal1888+factories960=live2848;overlay912+512=1424;wide257tags/513long-type voxels114798+512=115310;diagnostic1984+960=2944. Capture/no-op0 requests;load96/request95 and rebind17/request16 refusals preserve prior complete source/index and exact retry. Definition208/voxel48/birth48/profile136/frame1240 unchanged;library272 adds56 instance metadata,map entry64 adds48,node/pending72 exact model terms updated;full E12/default-owner reconciliation remainsOPEN. One const-pointer compilation failure preserved. Next root action:A02 WorldInputs actual WorldGenSets/world settings typed value sources,cover real ParseWorldGenSets/BuildDefaultWorldGenSets/UpgradeLegacyWorldGenSetMetadata and actual copy/replacement capacity histories. Inspect real owner/copy paths and preregister finite default/parse/upgrade/copy/replacement/old-new/alias/unknown/overflow/refusal/retry cases before code;unfed public mutation must remain unknown. No posthoc graph census,history peak or test reread source. Other remaining families CpuTexture,GpuPublication,RuntimeText;A02 stillOPEN. A05-A08 then A03 all18 actual owner rows and A04 default admission;other A/V and full S0-S6 unchanged. R8 actual GL4.3 state accepted,ordinary3.3 native prerequisite/V02/V03 remain OPEN. M_SAVE sealed;C_MATRIX50cases/84slots proposed,V12 numerical/A10 provider contracts open. No audit restart or W81 OS/disk enumeration. Root sequential,no agents without acute necessity. WorldInputs producer/owner/install/consumer map now recorded in S4_02_A02_WORLD_INPUTS_SOURCE_CONTRACT_2026_12_03.json;4 sequential steps WI1-WI4 and28 finite cases registered before code. Next WI1 implementation. No WorldInputs PASS or family-count increase claimed.",
+  "next_action": "35/42 packages;A01 COMPLETE,24 execution cards remain. A02 accepted5/9 mask47/511 unchanged:PackRegistry,FeaturesRefs,BlockMerge,PrefabLibrary,ManagedFiles. WorldInputs WI1 private settings producers scoped PASS at3024ae1619:actual parse/default/copy/move/upgrade retained writes,private lifetime-latched mutable escape,partial-mutation invalidation and constant six-map snapshot.14 retained request equalities,16 phase predicates,4 actual final-request refusal/retry/retirement routes and original238+27+328 regression prefixes PASS. W21 resolver route and11 later cases remain explicitly pending. Private state648 adds80 inline metadata over unchanged settings392+resolved176;no auxiliary metadata map. New state not yet integrated into UWorld;resolved source and typed family proof incomplete. Next WI2 actual resolved selected copies/legacy replacements/diagnostics and real UWorld default/load/set/edit/reset/persistence/pipeline wiring,including fifth resolver refusal. Then WI3 full28-case typed-source/control/alias/version acceptance and actual63 partial guard;WI4 canonical Release and changed-world/palette/consumer checks before WorldInputs family6/9 acceptance. Current desktop binary/provenance is historical until canonical rebuild. A02,C05/C06/E12,A03 all18 owner rows,A04 default admission and all other A/V/S0-S6 scope unchanged. C_MATRIX,V12 numeric prelaunch and A10 finite provider criterion remain OPEN;no W81 OS/disk enumeration or audit restart. Root sequential;no agents launched.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -3892,8 +3892,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 68998,
-      "sha256": "1d36c526471e57eb2231c7514e105b545dac9c3e7e75e3350a48b601b7feba45"
+      "size_bytes": 70098,
+      "sha256": "bd681838d2dc868dae07ec3e046dd2307a2f7e69eae071b67d2c51011773d4ed"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -3904,7 +3904,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A02 WorldInputs WI1:private settings state and actual parse/default/copy/upgrade sources;28-case contract preregistered",
+    "next_primary": "A02 WorldInputs WI2 actual resolved producers and UWorld integration;WI1 scoped PASS,5/9 families unchanged",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -4228,18 +4228,27 @@
     "agents": "Root sequential;no agents started."
   },
   "a02_world_inputs_execution_contract_2026_12_03": {
-    "status": "PREREGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+    "status": "EXECUTION_IN_PROGRESS_WI1_SCOPED_PASS",
     "contract": {
       "path": "docs/streaming/S4_02_A02_WORLD_INPUTS_SOURCE_CONTRACT_2026_12_03.json",
       "size_bytes": 22998,
       "sha256": "ace3be86b052906d5bfb3ec384fb4e34b4d5ce8701bb9b1e2c09ab2240773200"
     },
-    "current_step": "WI1",
-    "steps_complete": 0,
+    "current_step": "WI2",
+    "steps_complete": 1,
     "steps_total": 4,
-    "cases_run": 0,
+    "cases_run": 17,
     "cases_total": 28,
     "accepted_families": 5,
-    "family_mask": 47
+    "family_mask": 47,
+    "scoped_phase_predicates_pass": 16,
+    "partial_cases": [
+      "W21 resolver refusal pending"
+    ],
+    "certificate": {
+      "path": "docs/streaming/S4_02_A02_WORLD_INPUTS_WI1_PRODUCERS_2026_12_03.json",
+      "size_bytes": 24642,
+      "sha256": "99cd964b010be03c01c35727759a54082170856065821747eb924011cb9b4063"
+    }
   }
 }

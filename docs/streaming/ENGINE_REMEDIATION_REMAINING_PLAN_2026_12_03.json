@@ -439,6 +439,20 @@
           ],
           "full_binding_qualified": false,
           "compile_failure_preserved": 1
+        },
+        {
+          "increment": "WorldInputs WI1 actual private settings producers",
+          "status": "PASS_SCOPED_WI1_SETTINGS_PRODUCERS_WITH_ORIGINAL_REGRESSION",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A02_WORLD_INPUTS_WI1_PRODUCERS_2026_12_03.json",
+            "size_bytes": 24642,
+            "sha256": "99cd964b010be03c01c35727759a54082170856065821747eb924011cb9b4063"
+          },
+          "source_commit": "3024ae16197a4668c6164363fb63df814418f1cd",
+          "family_case_pass": false,
+          "family_mask_unchanged": 47,
+          "next": "WI2",
+          "scope": "16 phase predicates,partial W21,11 later cases not run;no WorldInputs family acceptance."
         }
       ],
       "actual_active_seconds": null,
@@ -650,18 +664,27 @@
         "timing_note": "Coding active duration not instrumented;no estimate invented."
       },
       "world_inputs_execution_contract": {
-        "status": "PREREGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+        "status": "EXECUTION_IN_PROGRESS_WI1_SCOPED_PASS",
         "contract": {
           "path": "docs/streaming/S4_02_A02_WORLD_INPUTS_SOURCE_CONTRACT_2026_12_03.json",
           "size_bytes": 22998,
           "sha256": "ace3be86b052906d5bfb3ec384fb4e34b4d5ce8701bb9b1e2c09ab2240773200"
         },
-        "current_step": "WI1",
+        "current_step": "WI2",
         "steps_total": 4,
-        "steps_complete": 0,
+        "steps_complete": 1,
         "cases_total": 28,
-        "cases_run": 0,
-        "family_acceptance_unchanged": true
+        "cases_run": 17,
+        "family_acceptance_unchanged": true,
+        "scoped_phase_predicates_pass": 16,
+        "partial_cases": [
+          "W21 resolver refusal pending"
+        ],
+        "certificate": {
+          "path": "docs/streaming/S4_02_A02_WORLD_INPUTS_WI1_PRODUCERS_2026_12_03.json",
+          "size_bytes": 24642,
+          "sha256": "99cd964b010be03c01c35727759a54082170856065821747eb924011cb9b4063"
+        }
       }
     },
     {
