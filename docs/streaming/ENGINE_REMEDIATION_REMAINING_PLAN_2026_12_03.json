@@ -365,20 +365,44 @@
           "new_family_cases_pass": [],
           "ManagedFiles": "OPEN_joint_family_gates_pending",
           "full_binding_qualified": false
+        },
+        {
+          "increment": "ManagedFiles final J01-J04 per-typed-owner family acceptance",
+          "status": "PASS_SCOPED_MANAGEDFILES_FAMILY_WITH_COMPATIBILITY",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A02_MANAGEDFILES_INPUT_SOURCE_2026_12_03.json",
+            "size_bytes": 45131,
+            "sha256": "4785489e825327b33ce2071ef558edca80538d0c8cf3daacea834bb758fca6f2"
+          },
+          "source_commit": "bf3f8c3c8be680825ec689d33ac31dbc3fa576dc",
+          "family_case_pass": [
+            "FeaturesRefs",
+            "BlockMerge",
+            "ManagedFiles"
+          ],
+          "family_cases_remaining": [
+            "PackRegistry",
+            "PrefabLibrary",
+            "WorldInputs",
+            "CpuTexture",
+            "GpuPublication",
+            "RuntimeText"
+          ],
+          "full_binding_qualified": false
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "family_source_progress": {
-        "completed": 2,
-        "remaining": 7,
-        "family_mask": 6,
+        "completed": 3,
+        "remaining": 6,
+        "family_mask": 38,
         "all_families": 511,
         "certificate": {
-          "path": "docs/streaming/S4_02_A02_FEATURES_REFS_INPUT_SOURCE_2026_12_03.json",
-          "size_bytes": 41195,
-          "sha256": "2149b57f9ac6f76074b6d5129a4ccedd3bc46eeb6c2733730b77162531eb62f1"
+          "path": "docs/streaming/S4_02_A02_MANAGEDFILES_INPUT_SOURCE_2026_12_03.json",
+          "size_bytes": 45131,
+          "sha256": "4785489e825327b33ce2071ef558edca80538d0c8cf3daacea834bb758fca6f2"
         },
         "accepted_sources": {
           "BlockMerge": {
@@ -390,6 +414,11 @@
             "path": "docs/streaming/S4_02_A02_FEATURES_REFS_INPUT_SOURCE_2026_12_03.json",
             "size_bytes": 41195,
             "sha256": "2149b57f9ac6f76074b6d5129a4ccedd3bc46eeb6c2733730b77162531eb62f1"
+          },
+          "ManagedFiles": {
+            "path": "docs/streaming/S4_02_A02_MANAGEDFILES_INPUT_SOURCE_2026_12_03.json",
+            "size_bytes": 45131,
+            "sha256": "4785489e825327b33ce2071ef558edca80538d0c8cf3daacea834bb758fca6f2"
           }
         },
         "full_binding_qualified": false
@@ -427,8 +456,13 @@
         },
         "focused_checks": 13,
         "finite_dom_cases": 11,
-        "owner_path_binding": "OPEN",
-        "family_case_complete": false
+        "owner_path_binding": "PASS_PER_TYPED_OWNER_BY_LATEST_RECEIPT",
+        "family_case_complete": true,
+        "qualification_certificate": {
+          "path": "docs/streaming/S4_02_A02_MANAGEDFILES_INPUT_SOURCE_2026_12_03.json",
+          "size_bytes": 45131,
+          "sha256": "4785489e825327b33ce2071ef558edca80538d0c8cf3daacea834bb758fca6f2"
+        }
       },
       "metrics_managed_dom_increment_only": {
         "scope": "Measured automated managed DOM producer increment only",
@@ -449,14 +483,14 @@
         },
         "focused_checks": 16,
         "capacity_cases": 4,
-        "family_case_complete": false,
-        "remaining_gates": [
-          "J01:Real BlockMerge+FeaturesRefs+ManagedFiles selected frame38/511;exact alias remains38 without duplicate payload.",
-          "J02:All legacy scalar family maxima supplied but actual frame38 must still refuse missing6 inputs with zero upper.",
-          "J03:Unknown/wrong control/kind/version source cannot provide bit32;reuse actual private birth omission control and16 existing owner predicates without treating ordinary payload as source.",
-          "J04:Checked overflow/new-source-overflow refuses without huge allocation and cannot qualify all-family binding."
-        ],
-        "scope_rule": "Original A02 per-typed-owner acceptance unchanged. Full owner population remains A03/A04."
+        "family_case_complete": true,
+        "remaining_gates": [],
+        "scope_rule": "Original A02 per-typed-owner acceptance unchanged. Full owner population remains A03/A04.",
+        "qualification_certificate": {
+          "path": "docs/streaming/S4_02_A02_MANAGEDFILES_INPUT_SOURCE_2026_12_03.json",
+          "size_bytes": 45131,
+          "sha256": "4785489e825327b33ce2071ef558edca80538d0c8cf3daacea834bb758fca6f2"
+        }
       },
       "metrics_managed_owner_increment_only": {
         "scope": "Measured automated managed owner increment only",
@@ -467,6 +501,35 @@
         "positive_attempts": 1,
         "failed_engine_hypotheses": 0,
         "orchestration_gate_failures_preserved": 1,
+        "timing_note": "Coding active duration not instrumented;no estimate invented."
+      },
+      "managed_files_family_qualification": {
+        "status": "PASS_SCOPED_PER_TYPED_OWNER",
+        "certificate": {
+          "path": "docs/streaming/S4_02_A02_MANAGEDFILES_INPUT_SOURCE_2026_12_03.json",
+          "size_bytes": 45131,
+          "sha256": "4785489e825327b33ce2071ef558edca80538d0c8cf3daacea834bb758fca6f2"
+        },
+        "completed_gates": [
+          "J01",
+          "J02",
+          "J03",
+          "J04"
+        ],
+        "full_owner_population": "OPEN_A03_A04"
+      },
+      "metrics_managed_family_increment_only": {
+        "scope": "Measured final ManagedFiles family qualification only;producer work accepted separately",
+        "coding_active_seconds": null,
+        "focused_checks": 4,
+        "related_routes": 6,
+        "consumer_cases": 2,
+        "current_owner_checks": 16,
+        "current_dom_checks": 13,
+        "build_seconds": 113.82435480039567,
+        "verification_seconds": 7.888618100201711,
+        "positive_attempts": 1,
+        "failed_engine_hypotheses": 0,
         "timing_note": "Coding active duration not instrumented;no estimate invented."
       }
     },
