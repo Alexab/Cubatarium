@@ -3,6 +3,7 @@
 #include "Core/Memory/StlSourceStorage.h"
 #include "Test/OrdinaryNewObservation.h"
 #include <array>
+#include <climits>
 #include <fstream>
 #include <stdexcept>
 
