@@ -632,6 +632,29 @@
           "family_mask_unchanged": 127,
           "next": "GP2_TYPED_TRANSITIVE_SOURCE_AND_LIFETIME",
           "scope": "All24 GP1 gates and unchanged originalGL627/CPU29+4pipeline PASS. GP2/GP3 remain,no GpuPublication family acceptance."
+        },
+        {
+          "increment": "GpuPublication GP2 full7 typed transitive source acceptance",
+          "status": "PASS_SCOPED_GP2_ALL7_WITH_GP1_ORIGINAL_GL",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_GP2_SOURCE_2026_12_04.json",
+            "size_bytes": 10123,
+            "sha256": "543b94e12f2e11ae98de9446ba5e00bc9c09603085f2517e4bab6f11769debe9"
+          },
+          "source_commit": "81337305fcf842e61dc72a472e82881aadc6d0d6",
+          "newly_complete_original_cases": [
+            "G25",
+            "G26",
+            "G27",
+            "G28",
+            "G29",
+            "G30",
+            "G31"
+          ],
+          "family_case_pass": false,
+          "family_mask_unchanged": 127,
+          "next": "GP3_FINAL_DEPENDENCIES_CANONICAL_AND_COMMITTED_ACCEPTANCE",
+          "scope": "All7 GP2 gates and fresh GP1 all24/originalGL627 PASS. GP3 remains,no GpuPublication family acceptance."
         }
       ],
       "actual_active_seconds": null,
@@ -1054,26 +1077,26 @@
         "timing_note": "Final r3 automated times only;historical FAIL logs/times preserved. Coding active duration not instrumented;no estimate invented."
       },
       "gpu_publication_execution_contract": {
-        "status": "EXECUTION_IN_PROGRESS_GP1_SCOPED_PASS_GP2_PENDING",
+        "status": "EXECUTION_IN_PROGRESS_GP2_SCOPED_PASS_GP3_PENDING",
         "contract": {
           "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_SOURCE_CONTRACT_2026_12_03.json",
           "size_bytes": 12589,
           "sha256": "4b7b493244bb25e344a2f5cb5811f6b74bb910192b7ced729c8d1fce215782b2"
         },
-        "current_step": "GP2",
-        "steps_complete": 1,
+        "current_step": "GP3",
+        "steps_complete": 2,
         "steps_total": 3,
-        "cases_complete": 24,
+        "cases_complete": 31,
         "cases_total": 36,
         "family_acceptance_unchanged": true,
         "GpuPublication_family_qualified": false,
         "A02_still_open": true,
         "certificate": {
-          "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_GP1_SOURCE_2026_12_04.json",
-          "size_bytes": 16204,
-          "sha256": "f1fb8aa4f4444498e3db0b58d49e53204d6c7f1ea950e5d4f9784dc05531b800"
+          "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_GP2_SOURCE_2026_12_04.json",
+          "size_bytes": 10123,
+          "sha256": "543b94e12f2e11ae98de9446ba5e00bc9c09603085f2517e4bab6f11769debe9"
         },
-        "current_substep": "TYPED_TRANSITIVE_SOURCE_AND_LIFETIME",
+        "current_substep": "FINAL_DEPENDENCIES_CANONICAL_AND_COMMITTED_ACCEPTANCE",
         "completed_original_cases": [
           "G01",
           "G02",
@@ -1098,29 +1121,29 @@
           "G21",
           "G22",
           "G23",
-          "G24"
-        ],
-        "remaining_original_cases": [
+          "G24",
           "G25",
           "G26",
           "G27",
           "G28",
           "G29",
           "G30",
-          "G31",
+          "G31"
+        ],
+        "remaining_original_cases": [
           "G32",
           "G33",
           "G34",
           "G35",
           "G36"
         ],
-        "phase_steps_complete": 1,
-        "phase_gates_complete": 24,
-        "phase_gates_total": 24,
-        "phase_gate_scope": "LAST_ACCEPTED_GP1",
-        "last_completed_step": "GP1",
+        "phase_steps_complete": 2,
+        "phase_gates_complete": 7,
+        "phase_gates_total": 7,
+        "phase_gate_scope": "LAST_ACCEPTED_GP2",
+        "last_completed_step": "GP2",
         "current_step_cases_complete": 0,
-        "current_step_cases_total": 7
+        "current_step_cases_total": 5
       },
       "metrics_gpu_publication_gp1_increment_only": {
         "scope": "Measured final GP1 focused current-source acceptance only",
@@ -1143,6 +1166,22 @@
         "build_seconds": 21.205524200107902,
         "verification_seconds": 2.671445300336927,
         "timing_note": "Final r2 automated times only;first fixture FAIL preserved. Coding active duration not instrumented;no estimate invented."
+      },
+      "metrics_gpu_publication_gp2_increment_only": {
+        "scope": "Measured final GP2 transitive typed source only",
+        "coding_active_seconds": null,
+        "focused_checks": 7,
+        "retained_equalities": 3,
+        "genuine_typed_capture_omission_controls": 1,
+        "original_GL_prefixes": 627,
+        "metadata_requests": 0,
+        "profile_bytes": 136,
+        "frame_bytes": 1240,
+        "build_seconds": 50.7079465999268,
+        "verification_seconds": 2.2361711002886295,
+        "failed_engine_hypotheses": 0,
+        "positive_attempts": 1,
+        "timing_note": "Measured commands only;coding time not instrumented,no forecast inferred"
       }
     },
     {
