@@ -1,0 +1,466 @@
+{
+  "schema": "s4.02.a02.runtime-text-rt2-source.v1",
+  "status": "PASS_SCOPED_RT2_ALL13_WITH_RT1",
+  "date": "2026-12-04",
+  "source_commit": "61a8364e0b532845a440bc15fd98bacff884a623",
+  "source_sha256": "2f96e3035316185f67ab598468899482709b21e48c78cc92cb42376f32e65d37",
+  "contract": {
+    "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_SOURCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 7899,
+    "sha256": "dc3671638e81fc57887d0f61af4a34cc96e326c0585a6a8a5f406503025d5655"
+  },
+  "preregistration": {
+    "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_RT2_IMPLEMENTATION_2026_12_04.json",
+    "size_bytes": 4888,
+    "sha256": "fe22b3c48d4c81bb0bfc2ca397ea9aba6c6eab6e457408fbe53b56d6f45ca4ee"
+  },
+  "prior_RT1": {
+    "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_RT1_SOURCE_2026_12_04.json",
+    "size_bytes": 14067,
+    "sha256": "daa678f9b4c87eb0f9654961a190ac7197f78632723ce5ee394afa555559c221"
+  },
+  "accepted_increment": "Original RT2 R13-R25 five weak typed settings/context/world/populator/calling-thread registry sources;complete current field footprint versions,control/kind/alias/unfed/expiry/no-lease,TLS incarnation/lifetime and actual9 selected-input binding controls. RT3 remains mandatory for ninth-family/card acceptance.",
+  "RT1": "COMPLETE_ALL12_REUSED_AND_DEPENDENCY_PASS",
+  "RT2": "COMPLETE_ALL13",
+  "RT3": "R26-R30_PENDING",
+  "RuntimeText_family_qualified": false,
+  "whole_domain_qualified": false,
+  "A01": "COMPLETE_REUSED",
+  "A02": "IN_PROGRESS_8_OF_9_UNCHANGED",
+  "family_mask": 255,
+  "completed_packages": 35,
+  "total_packages": 42,
+  "execution_cards_remaining": 24,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "phase_steps_complete": 2,
+  "phase_steps_total": 3,
+  "cases": [
+    {
+      "id": "R13",
+      "pass": true
+    },
+    {
+      "id": "R14",
+      "pass": true
+    },
+    {
+      "id": "R15",
+      "pass": true
+    },
+    {
+      "id": "R16",
+      "pass": true
+    },
+    {
+      "id": "R17",
+      "pass": true
+    },
+    {
+      "id": "R18",
+      "pass": true
+    },
+    {
+      "id": "R19",
+      "pass": true
+    },
+    {
+      "id": "R20",
+      "pass": true
+    },
+    {
+      "id": "R21",
+      "pass": true
+    },
+    {
+      "id": "R22",
+      "pass": true
+    },
+    {
+      "id": "R23",
+      "pass": true
+    },
+    {
+      "id": "R24",
+      "pass": true
+    },
+    {
+      "id": "R25",
+      "pass": true
+    }
+  ],
+  "original_cases_complete": 25,
+  "original_cases_total": 30,
+  "completed_original_cases": [
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "R06",
+    "R07",
+    "R08",
+    "R09",
+    "R10",
+    "R11",
+    "R12",
+    "R13",
+    "R14",
+    "R15",
+    "R16",
+    "R17",
+    "R18",
+    "R19",
+    "R20",
+    "R21",
+    "R22",
+    "R23",
+    "R24",
+    "R25"
+  ],
+  "remaining_original_cases": [
+    "R26",
+    "R27",
+    "R28",
+    "R29",
+    "R30"
+  ],
+  "acceptance": {
+    "variants": [
+      {
+        "alias": true,
+        "control": true,
+        "independent": true,
+        "kind": 1,
+        "metadata_zero_requests": true,
+        "no_strong_lease": true,
+        "payload": 12462,
+        "root_factory_separate": 408,
+        "snapshot": true,
+        "wrong_family_kind_stamp": true
+      },
+      {
+        "alias": true,
+        "control": true,
+        "independent": true,
+        "kind": 2,
+        "metadata_zero_requests": true,
+        "no_strong_lease": true,
+        "payload": 12606,
+        "root_factory_separate": 664,
+        "snapshot": true,
+        "wrong_family_kind_stamp": true
+      },
+      {
+        "alias": true,
+        "control": true,
+        "independent": true,
+        "kind": 3,
+        "metadata_zero_requests": true,
+        "no_strong_lease": true,
+        "payload": 12606,
+        "root_factory_separate": 19376,
+        "snapshot": true,
+        "wrong_family_kind_stamp": true
+      },
+      {
+        "alias": true,
+        "control": true,
+        "independent": true,
+        "kind": 4,
+        "metadata_zero_requests": true,
+        "no_strong_lease": true,
+        "payload": 144,
+        "root_factory_separate": 72,
+        "snapshot": true,
+        "wrong_family_kind_stamp": true
+      },
+      {
+        "alias": true,
+        "control": true,
+        "independent": true,
+        "kind": 5,
+        "metadata_zero_requests": true,
+        "no_strong_lease": true,
+        "payload": 64,
+        "root_factory_separate": 280,
+        "snapshot": true,
+        "wrong_family_kind_stamp": true
+      }
+    ],
+    "lifetimes": [
+      {
+        "additional_non_text_root_contents": 0,
+        "expected_first_tail": 408,
+        "first_tail": 408,
+        "kind": 1,
+        "null_expired": true,
+        "ordinary": 12870,
+        "pass": true,
+        "root_factory_separate": 408,
+        "source": 12462,
+        "weak_factory_tail": 408,
+        "zero": true
+      },
+      {
+        "additional_non_text_root_contents": 0,
+        "expected_first_tail": 664,
+        "first_tail": 664,
+        "kind": 2,
+        "null_expired": true,
+        "ordinary": 13270,
+        "pass": true,
+        "root_factory_separate": 664,
+        "source": 12606,
+        "weak_factory_tail": 664,
+        "zero": true
+      },
+      {
+        "additional_non_text_root_contents": 88206,
+        "expected_first_tail": 19376,
+        "first_tail": 19376,
+        "kind": 3,
+        "null_expired": true,
+        "ordinary": 120188,
+        "pass": true,
+        "root_factory_separate": 19376,
+        "source": 12606,
+        "weak_factory_tail": 19376,
+        "zero": true
+      },
+      {
+        "additional_non_text_root_contents": 0,
+        "expected_first_tail": 72,
+        "first_tail": 72,
+        "kind": 4,
+        "null_expired": true,
+        "ordinary": 216,
+        "pass": true,
+        "root_factory_separate": 72,
+        "source": 144,
+        "weak_factory_tail": 72,
+        "zero": true
+      },
+      {
+        "additional_non_text_root_contents": 2536,
+        "expected_first_tail": 344,
+        "first_tail": 344,
+        "kind": 5,
+        "null_expired": true,
+        "ordinary": 2880,
+        "pass": true,
+        "root_factory_separate": 280,
+        "source": 64,
+        "weak_factory_tail": 280,
+        "zero": true
+      }
+    ],
+    "threads": {
+      "first_incarnation": 3,
+      "foreign_rejected": true,
+      "foreign_zero_requests": true,
+      "original_worker_current": true,
+      "reentry_rejected": true,
+      "retired_worker_rejected": true,
+      "second_incarnation": 4
+    },
+    "layout": {
+      "TLS_key": 8,
+      "clock": 8,
+      "frame": 1240,
+      "inline_cells": 24,
+      "profile": 136
+    },
+    "field_changes": [
+      {
+        "field": 0,
+        "owner": "settings",
+        "pass": true
+      },
+      {
+        "field": 1,
+        "owner": "settings",
+        "pass": true
+      },
+      {
+        "field": 2,
+        "owner": "settings",
+        "pass": true
+      },
+      {
+        "field": 0,
+        "owner": "context",
+        "pass": true
+      },
+      {
+        "field": 1,
+        "owner": "context",
+        "pass": true
+      },
+      {
+        "field": 2,
+        "owner": "context",
+        "pass": true
+      },
+      {
+        "field": 3,
+        "owner": "context",
+        "pass": true
+      },
+      {
+        "field": 0,
+        "owner": "world",
+        "pass": true
+      },
+      {
+        "field": 1,
+        "owner": "world",
+        "pass": true
+      },
+      {
+        "field": 2,
+        "owner": "world",
+        "pass": true
+      },
+      {
+        "field": 3,
+        "owner": "world",
+        "pass": true
+      }
+    ],
+    "compensated_changes": [
+      {
+        "pass": true,
+        "unchanged_total": 12462
+      },
+      {
+        "pass": true,
+        "unchanged_total": 12462
+      },
+      {
+        "pass": true,
+        "unchanged_total": 12606
+      }
+    ],
+    "selected_binding": {
+      "actual_mask": 511,
+      "all": 511,
+      "name_threads_supplied": 63,
+      "qualified": true,
+      "real_request_inline_owner": true,
+      "runtime_copies_supplied": 458,
+      "scope": "Actual nine per-selected-input payloads and existing explicit supplied count/history example only. Root/control allocations and actual18-owner/default domain admission remain A03/A04/E12;no whole engine or process qualification.",
+      "selected_payload_sum": 33002,
+      "upper": 21920658
+    },
+    "negative_binding": {
+      "missing_each18": true,
+      "missing_each9": true,
+      "overflow_refused": true,
+      "stale_rejected": true,
+      "unknown_history": true,
+      "unknown_source": true
+    },
+    "actual_containing_control_overlap": {
+      "rejected": true,
+      "runtime_supported": true,
+      "world_inputs_supported": true
+    },
+    "shared_CPU_GPU_base_overlap_rejected": true,
+    "expected_control": "Actual settings typed factory capture omitted only. Complete ordinary actual ChunkPopulateRequest inline settings and RT1 exact fixed snapshot PASS,typed source FAIL,exit1,no later cases. Exact production header restored before all positive builds.",
+    "source_model": "Fixed settings/context/world/populator capture uses three individual request footprints plus exact total;no hashes,graph census or semantic-content generation. Calling-thread registry source aliases actual local name address under actual registry control,reads LOCAL metadata only and validates unique thread incarnation/address plus both actual name requests. Never dereferences captured TLS pointer.",
+    "lifetime_scope": "Settings/context/populator source+separate default factory exactly equals observed requests. World/registry also have separately observed non-text contents,not claimed as RuntimeText. Actual root strong retirement,explicit TLS pair quiescence if applicable,weak factory tail and zero observed for all5. Default factories408/664/19376/72/280 explicit;whole actual owner/control/allocator admission remains A03/A04/E12.",
+    "selected_example_scope": "Actual9 mask511 with real inline ChunkPopulateRequest settings source and current other8 typed input roots. Existing explicit supplied count/history example458copies/63name threads retained. Selected payload sum supports binder under those conditions;actual full18-owner/default domain admission and whole engine/process bound are NOT established.",
+    "negative_controls": "Every9 missing family and18 missing owner row,unknown count/source/history,stale runtime input,overflow and actual containing/shared-base aliases refuse qualification. Existing SharesIdentity/Current/frame/admission code bitwise unchanged.",
+    "RT1_dependency_cases": 12,
+    "preserved_compile_failure": "r1 World typed11 and RT1 all12 PASS;scatter C3861 missing explicit CatalogThreadReads include corrected in test-only header. All13/current RT1/fresh control rerun at r2;no production change or weaker criterion."
+  },
+  "artifacts": {
+    "preregistration.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt2-execution-r2/preregistration.json",
+      "size_bytes": 592,
+      "sha256": "2903c44fa6ab5e2c04ca63fb3bdd48900e7fe7fe53bc052c52179f436523417c"
+    },
+    "run_rt2.py": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt2-execution-r2/run_rt2.py",
+      "size_bytes": 7088,
+      "sha256": "c14254c9322e250c1a48e118cd60228fd34a4f1f989ef2762b04ea9f5b4f0a2a"
+    },
+    "source-freeze.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt2-execution-r2/source-freeze.json",
+      "size_bytes": 329844,
+      "sha256": "5008a290eb6f4767b317c0caba0bd51b4c3f4e4eed95ace568c7563db17c9889"
+    },
+    "control-r1/restoration.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt2-execution-r2/control-r1/restoration.json",
+      "size_bytes": 329085,
+      "sha256": "3dbf096591d55e09541a0a7acfbb19e22282f4d97c0b720d5f51313c8d1864a0"
+    },
+    "positive-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt2-execution-r2/positive-outcome.json",
+      "size_bytes": 329630,
+      "sha256": "449e67b7abea7ca96d603338a89adf0cc4444879697c68ef1f678de311cd7995"
+    },
+    "positive-typed-r1/raw.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt2-execution-r2/positive-typed-r1/raw.json",
+      "size_bytes": 5990,
+      "sha256": "6ad342f7e397a0193a9dedc6f16ebe00d61f6a33ea26b792941347a753e6f8db"
+    },
+    "positive-nine-r1/raw.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt2-execution-r2/positive-nine-r1/raw.json",
+      "size_bytes": 2627,
+      "sha256": "0bf22ea9bc07b99e7ca3f07d08180e3af67f5af74b1ef1abd317ae87e62c50f7"
+    },
+    "RT1-dependency-r1/raw.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt2-execution-r2/RT1-dependency-r1/raw.json",
+      "size_bytes": 4906,
+      "sha256": "ed55df5eb3e4e5b2be95903ec94a6c7701c8cfab5ffdcf0631ddcd4439f9ddeb"
+    },
+    "independent_reader.py": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt2-execution-r2/independent_reader.py",
+      "size_bytes": 8818,
+      "sha256": "a5c640f57c8dd46f5a758855cf8b94f612a3c44f039d97638778e5882e1eae66"
+    },
+    "independent-verification.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt2-execution-r2/independent-verification.json",
+      "size_bytes": 15927,
+      "sha256": "0a1ec31ec990ee0323448a813664cb2d0ee3f218fba5a9d1c5c2c2770c6b7500"
+    },
+    "independent-reader-r1/outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt2-execution-r2/independent-reader-r1/outcome.json",
+      "size_bytes": 1249,
+      "sha256": "7666b907df6d75a887668e3f9ab5a9d463d92e9a64b56fbb7ad84feea608bff6"
+    }
+  },
+  "historical_failure": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt2-execution-r1/positive-cpu-build-r1/outcome.json",
+    "size_bytes": 329717,
+    "sha256": "b106d52f7a79363e631a5d90d09c8d819e2cad20322a5bef625b094930475865"
+  },
+  "protected_ref_count": 36,
+  "metrics": {
+    "scope": "Measured final RT2 weak typed source only",
+    "coding_active_seconds": null,
+    "focused_checks": 13,
+    "typed_owner_variants": 5,
+    "field_change_cases": 11,
+    "compensated_total_cases": 3,
+    "lifetime_cases": 5,
+    "genuine_typed_capture_omission_controls": 1,
+    "missing_family_controls": 9,
+    "missing_owner_row_controls": 18,
+    "RT1_dependency_cases": 12,
+    "metadata_requests": 0,
+    "profile_bytes": 136,
+    "frame_bytes": 1240,
+    "resolved_fixture_compile_failures": 1,
+    "build_seconds": 93.26094180019572,
+    "verification_seconds": 3.399581199977547,
+    "timing_note": "Final r2 automated times only;historical compile FAIL retained. Coding time not instrumented,no forecast inferred"
+  },
+  "canonical": "Historical after RuntimeText production changes;RT3 canonical Release/provenance and original2consumers mandatory. No native game/performance run.",
+  "scope_preserved": "All30 RuntimeText cases/all9 A02 families,18 actual owners/default admission/A03/A04/C05/C06/E12/LIMIT-C1 and entire S0-S6/stage exits remain required. Accepted work not re-audited.",
+  "next_action": "RT3 R26 affected WorldInputs/CpuTexture/GpuPublication/runtime-inline/TLS-retirement dependencies at final source;R27 canonical exact Release/provenance;R28 original2consumers;R29 independent full30 mapping with both genuine controls;R30 receipt/index/ledger/plan/committed full30 witness.",
+  "agent_policy": "Sequential root work;no agents launched"
+}

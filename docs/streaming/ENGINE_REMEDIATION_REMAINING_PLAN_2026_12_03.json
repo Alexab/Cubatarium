@@ -712,6 +712,35 @@
           "family_mask_unchanged": 255,
           "next": "RT2_TYPED_FIXED_FOOTPRINT_AND_TLS_LIFETIME",
           "scope": "All12 RT1 and affected runtime-inline controls PASS. RT2/RT3 remain,no RuntimeText family acceptance."
+        },
+        {
+          "increment": "RuntimeText RT2 full13 weak typed and selected nine-family source acceptance",
+          "status": "PASS_SCOPED_RT2_ALL13_WITH_RT1",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_RT2_SOURCE_2026_12_04.json",
+            "size_bytes": 16095,
+            "sha256": "0c7f7db3e0aab727c0664e6f9c27c9cbe91019b63db861a2a0fd84a15d95da44"
+          },
+          "source_commit": "61a8364e0b532845a440bc15fd98bacff884a623",
+          "newly_complete_original_cases": [
+            "R13",
+            "R14",
+            "R15",
+            "R16",
+            "R17",
+            "R18",
+            "R19",
+            "R20",
+            "R21",
+            "R22",
+            "R23",
+            "R24",
+            "R25"
+          ],
+          "family_case_pass": false,
+          "family_mask_unchanged": 255,
+          "next": "RT3_FINAL_DEPENDENCIES_CANONICAL_AND_COMMITTED_ACCEPTANCE",
+          "scope": "All13 RT2/current RT1 PASS. Actual9 selected inputs verified with explicit counts/history;whole actual18-owner/default admission remains A03/A04. No RuntimeText family acceptance until RT3."
         }
       ],
       "actual_active_seconds": null,
@@ -1270,22 +1299,22 @@
         "timing_note": "Measured commands only;coding time not instrumented,no forecast inferred"
       },
       "runtime_text_execution_contract": {
-        "status": "EXECUTION_IN_PROGRESS_RT1_SCOPED_PASS_RT2_PENDING",
+        "status": "EXECUTION_IN_PROGRESS_RT2_SCOPED_PASS_RT3_PENDING",
         "contract": {
           "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_SOURCE_CONTRACT_2026_12_04.json",
           "size_bytes": 7899,
           "sha256": "dc3671638e81fc57887d0f61af4a34cc96e326c0585a6a8a5f406503025d5655"
         },
         "certificate": {
-          "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_RT1_SOURCE_2026_12_04.json",
-          "size_bytes": 14067,
-          "sha256": "daa678f9b4c87eb0f9654961a190ac7197f78632723ce5ee394afa555559c221"
+          "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_RT2_SOURCE_2026_12_04.json",
+          "size_bytes": 16095,
+          "sha256": "0c7f7db3e0aab727c0664e6f9c27c9cbe91019b63db861a2a0fd84a15d95da44"
         },
-        "current_step": "RT2",
-        "current_substep": "TYPED_FIXED_FOOTPRINT_AND_TLS_LIFETIME",
-        "steps_complete": 1,
+        "current_step": "RT3",
+        "current_substep": "FINAL_DEPENDENCIES_CANONICAL_AND_COMMITTED_ACCEPTANCE",
+        "steps_complete": 2,
         "steps_total": 3,
-        "cases_complete": 12,
+        "cases_complete": 25,
         "cases_total": 30,
         "completed_original_cases": [
           "R01",
@@ -1299,9 +1328,7 @@
           "R09",
           "R10",
           "R11",
-          "R12"
-        ],
-        "remaining_original_cases": [
+          "R12",
           "R13",
           "R14",
           "R15",
@@ -1314,7 +1341,9 @@
           "R22",
           "R23",
           "R24",
-          "R25",
+          "R25"
+        ],
+        "remaining_original_cases": [
           "R26",
           "R27",
           "R28",
@@ -1324,11 +1353,11 @@
         "family_acceptance_unchanged": true,
         "RuntimeText_family_qualified": false,
         "A02_still_open": true,
-        "phase_gates_complete": 12,
-        "phase_gates_total": 12,
-        "last_completed_step": "RT1",
+        "phase_gates_complete": 13,
+        "phase_gates_total": 13,
+        "last_completed_step": "RT2",
         "current_step_cases_complete": 0,
-        "current_step_cases_total": 13
+        "current_step_cases_total": 5
       },
       "metrics_runtime_text_rt1_increment_only": {
         "scope": "Measured final RT1 fixed current text source only",
@@ -1346,6 +1375,26 @@
         "build_seconds": 548.4071725001559,
         "verification_seconds": 0.5393163000699133,
         "timing_note": "Final r3 automated times only;historical FAIL preserved. Coding time not instrumented,no forecast inferred"
+      },
+      "metrics_runtime_text_rt2_increment_only": {
+        "scope": "Measured final RT2 weak typed source only",
+        "coding_active_seconds": null,
+        "focused_checks": 13,
+        "typed_owner_variants": 5,
+        "field_change_cases": 11,
+        "compensated_total_cases": 3,
+        "lifetime_cases": 5,
+        "genuine_typed_capture_omission_controls": 1,
+        "missing_family_controls": 9,
+        "missing_owner_row_controls": 18,
+        "RT1_dependency_cases": 12,
+        "metadata_requests": 0,
+        "profile_bytes": 136,
+        "frame_bytes": 1240,
+        "resolved_fixture_compile_failures": 1,
+        "build_seconds": 93.26094180019572,
+        "verification_seconds": 3.399581199977547,
+        "timing_note": "Final r2 automated times only;historical compile FAIL retained. Coding time not instrumented,no forecast inferred"
       }
     },
     {
