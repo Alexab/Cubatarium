@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "35/42 packages;A01 COMPLETE and24 execution cards remain open. A02 accepted families still FeaturesRefs+BlockMerge:mask6/511,2/9;ManagedFiles actual SAX DOM producer substep PASS ate7e9b9bccf.13 focused checks/11 finite DOM cases,real last parse request refusal+exact retry,5 related routes,canonical Release,2 consumers and original JSON/catalog-file suites PASS. Current DOM data fed at real insertions and duplicate retirement;body+retirement arena equals actual retained ordinary requests,metadata adds0 requests;document40 unchanged. ManagedFiles staysOPEN:next connect actual document owner,path backing,root/control identity and mutation/version rules without completed-DOM census or parser peak. Preregister finite cases,gates,commands,timeouts and artifacts before code. Remaining7 families and A02 stayOPEN. Then A05-A08 before A03 all18 owner rows/A04 default-owner admission;other A/V cards and full S0-S6 unchanged. R8 actual GL4.3 state accepted,ordinary3.3 native prerequisite/V02/V03 remain OPEN. M_SAVE sealed;C_MATRIX50cases/84slots proposed,V12 numerical/A10 provider contracts open. Reuse accepted receipts;no audit restart or W81 OS/disk enumeration. Root sequential,no agents without acute necessity.",
+  "next_action": "35/42 packages;A01 COMPLETE and24 execution cards remain open. A02 accepted families still FeaturesRefs+BlockMerge:mask6/511,2/9. ManagedFiles actual immutable owner/root/path/control plus real rigid loader producer/consumer PASS atb181c6d227.16 focused predicates,4 capacity cases including deep1024/native8193,real last factory refusal+prior owner preserved+closed file+exact retry,7 related routes,canonical Release,2 compatibility consumers,existing actual rigid CPU consumer and original JSON/catalog-file suites PASS. SAX136 restored without weakening original dependent fixtures;Document40/profile136/frame1240 unchanged;local source ledger32 and owner112/factory128 measured;metadata0 and weak tail128 only. Next root action:preregister then execute exactly J01-J04 ManagedFiles family qualification:actual selected frame38/511 with aliases;legacy supplied maxima cannot replace missing6 families;unknown/wrong control/kind/version cannot provide bit32;checked overflow refuses. On PASS mark ManagedFiles third family only. Original A02 is one typed input/owner per family;all-live owner population and default admission remain A03/A04 after A05-A08. Do not add all legacy caller migration as a new A02 exit or falsely certify those callers. Other A/V cards and full S0-S6 unchanged;no audit restart,test reread,posthoc census or history peak. R8 actual GL4.3 state accepted,ordinary3.3 native prerequisite/V02/V03 remain OPEN. M_SAVE sealed;C_MATRIX50cases/84slots proposed,V12 numerical/A10 provider contracts open. Root sequential,no agents without acute necessity.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -3892,8 +3892,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 59305,
-      "sha256": "3bcf5b315a5bd7032d2ac25b85443b03ad1d9112e1c53f2e5c9a9430d965bd1e"
+      "size_bytes": 61639,
+      "sha256": "9577cb333fb5f78450cbcc7742ef2e6453e48b1cb538d82609931b19c7ae1d7a"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -3904,7 +3904,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A02 ManagedFiles owner/path/control/version integration",
+    "next_primary": "A02 ManagedFiles finite J01-J04 family qualification",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -4138,6 +4138,29 @@
     "new_packages_closed": 0,
     "new_execution_cards_closed": 0,
     "next_increment": "A02 ManagedFiles owner/path/control/version integration",
+    "agents": "Root sequential;no agents started."
+  },
+  "a02_managed_owner_source_progress_2026_12_03": {
+    "status": "PASS_SCOPED_MANAGED_OWNER_RIGID_PATH_ONLY",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A02_MANAGED_OWNER_SOURCE_2026_12_03.json",
+      "size_bytes": 48869,
+      "sha256": "b60101682a6c6335e760504f1ffe9302c40299a0cadad491551242556ea6620f"
+    },
+    "A02": "OPEN",
+    "ManagedFiles": "OPEN_joint_family_gates_pending",
+    "selected_managed_source_bit": 32,
+    "family_mask": 6,
+    "all_families": 511,
+    "completed_families": 2,
+    "remaining_families": 7,
+    "full_binding_qualified": false,
+    "completed_packages": 35,
+    "total_packages": 42,
+    "execution_cards_remaining": 24,
+    "new_packages_closed": 0,
+    "new_execution_cards_closed": 0,
+    "next_increment": "A02 ManagedFiles finite J01-J04 family qualification",
     "agents": "Root sequential;no agents started."
   }
 }

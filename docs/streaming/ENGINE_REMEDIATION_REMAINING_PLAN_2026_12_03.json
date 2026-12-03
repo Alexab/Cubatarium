@@ -352,6 +352,19 @@
           "new_family_cases_pass": [],
           "ManagedFiles": "OPEN_owner_path_binding",
           "full_binding_qualified": false
+        },
+        {
+          "increment": "ManagedFiles actual immutable document/path owner and rigid consumer",
+          "status": "PASS_SCOPED_MANAGED_OWNER_RIGID_PATH_ONLY",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A02_MANAGED_OWNER_SOURCE_2026_12_03.json",
+            "size_bytes": 48869,
+            "sha256": "b60101682a6c6335e760504f1ffe9302c40299a0cadad491551242556ea6620f"
+          },
+          "source_commit": "b181c6d227366ec36f6fb992adf9f88ce2e64891",
+          "new_family_cases_pass": [],
+          "ManagedFiles": "OPEN_joint_family_gates_pending",
+          "full_binding_qualified": false
         }
       ],
       "actual_active_seconds": null,
@@ -425,6 +438,35 @@
         "actual_refusals": 1,
         "positive_attempts": 1,
         "failed_hypotheses": 0,
+        "timing_note": "Coding active duration not instrumented;no estimate invented."
+      },
+      "managed_files_owner_progress": {
+        "status": "PASS_ONE_OWNER_PRODUCER_AND_RIGID_CONSUMER",
+        "certificate": {
+          "path": "docs/streaming/S4_02_A02_MANAGED_OWNER_SOURCE_2026_12_03.json",
+          "size_bytes": 48869,
+          "sha256": "b60101682a6c6335e760504f1ffe9302c40299a0cadad491551242556ea6620f"
+        },
+        "focused_checks": 16,
+        "capacity_cases": 4,
+        "family_case_complete": false,
+        "remaining_gates": [
+          "J01:Real BlockMerge+FeaturesRefs+ManagedFiles selected frame38/511;exact alias remains38 without duplicate payload.",
+          "J02:All legacy scalar family maxima supplied but actual frame38 must still refuse missing6 inputs with zero upper.",
+          "J03:Unknown/wrong control/kind/version source cannot provide bit32;reuse actual private birth omission control and16 existing owner predicates without treating ordinary payload as source.",
+          "J04:Checked overflow/new-source-overflow refuses without huge allocation and cannot qualify all-family binding."
+        ],
+        "scope_rule": "Original A02 per-typed-owner acceptance unchanged. Full owner population remains A03/A04."
+      },
+      "metrics_managed_owner_increment_only": {
+        "scope": "Measured automated managed owner increment only",
+        "coding_active_seconds": null,
+        "focused_checks": 16,
+        "capacity_cases": 4,
+        "actual_factory_refusals": 1,
+        "positive_attempts": 1,
+        "failed_engine_hypotheses": 0,
+        "orchestration_gate_failures_preserved": 1,
         "timing_note": "Coding active duration not instrumented;no estimate invented."
       }
     },
