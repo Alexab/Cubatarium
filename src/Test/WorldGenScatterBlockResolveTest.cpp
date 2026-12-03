@@ -474,6 +474,7 @@ static void TestResourceCatalogCensus()
 #include "Test/MergeRebuildLoadPendingSourceFixture.h"
 #include "Test/MergeRebuildRowOverrideSourceFixture.h"
 #include "Test/PlaceholderRetainedSourceFixture.h"
+#include "Test/MergeRebuildAtlasSourceFixture.h"
 #include "Test/FingerprintSourceFixture.h"
 #include "Test/MergePublicationFixture.h"
 #include "Test/HeadlessDefinitionLoadSourceFixture.h"
@@ -489,6 +490,8 @@ static void TestResourceCatalogCensus()
 
 int main(int argc,char **argv)
 {
+  if(argc==3&&std::string(argv[1])=="--merge-rebuild-atlas-source")
+    return cutum::merge_rebuild_atlas_fixture::Run(argv[2]);
   if(argc==3&&std::string(argv[1])=="--placeholder-retained-source")
     return cutum::placeholder_retained_fixture::Run(argv[2]);
   if(argc==3&&std::string(argv[1])=="--merge-rebuild-rows-overrides-source")

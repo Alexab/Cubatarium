@@ -2,6 +2,7 @@
 #include "Core/StallTimer.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
 #include "ResourcePacks/MutableMergeRetainedSource.h"
+#include "ResourcePacks/MergeAtlasSourceFrame.h"
 #include "Core/Memory/GenerationString.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "Blocks/BlockDefinitionStorage.h"
@@ -113,12 +114,14 @@ void UBlockMergeRegistry::Rebuild(
     std::shared_ptr<UPlaceholderTextureCache> placeholder,
     int placeholderTileSize,const MergePendingSourceObserver *pendingObserver,
     MergeRebuildOperationReceipt *operationSource,const MergeManifestObserver *operationObserver,
-    const MergeOperationPhaseObserver *phaseObserver)
+    const MergeOperationPhaseObserver *phaseObserver,const MergeAtlasObserver *atlasObserver)
 {
   std::unique_lock lock(CatalogMutex);
   if(operationSource)*operationSource={};
   MutableMergeRebuildSource source(*this);
   source.SetPhaseObserver(phaseObserver);
+  source.SetAtlasObserver(atlasObserver);
+  source.BeginAtlasOperation(placeholder); // Actual atlas/cache entry declaration.
   source.BeginManifestOperation(packs,operationSource); // Actual entry/input feed before owned assignment.
   source.BeforePacks(packs); // declared before copy/retained-capacity growth
   BlockFileSource={}; // Fresh phase; no previous tag/history multiplication.
@@ -134,6 +137,7 @@ void UBlockMergeRegistry::Rebuild(
   source.CommitManifestPhase(activeAdmission);
   if(operationObserver&&operationObserver->after)operationObserver->after(operationObserver->context,activeAdmission,true);
   PlaceholderCache = std::move(placeholder);
+  source.AfterPlaceholderSwap();
   PlaceholderTileSize = placeholderTileSize;
   BlocksByName.clear();
   NameToId.clear();
@@ -427,39 +431,60 @@ void UBlockMergeRegistry::ApplyTextureOverrides(
 std::string
 UBlockMergeRegistry::ResolveStemInPack(const std::string &stem,
                                        const ResourcePackManifest &pack,
-                                       std::unordered_map<std::string,bool> &memo) const
+                                       std::unordered_map<std::string,bool> &memo,MergeAtlasSourceFrame *atlas) const
 {
+  std::optional<MergeAtlasSourceFrame::LookupScope> lookup;
+  if(atlas)lookup.emplace(*atlas);
+  const auto returned=[&](const std::string &text){
+    if(atlas)atlas->BeforeReturn(text.size());std::string result(text);if(atlas)atlas->Returned(result);return result;};
   if (stem.empty())
   {
-    return {};
+    return returned(stem);
   }
   if (stem.find('/') != std::string::npos)
   {
-    return stem;
+    return returned(stem);
   }
-  const std::string key = pack.Id + '\n' + stem;
+  const auto joinedLength=[](const std::string &a,const std::string &b){const auto max=std::string{}.max_size();
+    if(a.size()>=max||b.size()>max-a.size()-1)throw std::length_error("atlas lookup text length overflow");return a.size()+1+b.size();};
+  const auto joined=[&](char separator){std::string value;value.reserve(joinedLength(pack.Id,stem));value.append(pack.Id).append(1,separator).append(stem);return value;};
+  if(atlas)atlas->BeforeKey(joinedLength(pack.Id,stem));
+  const std::string key=joined('\n');
+  if(atlas)atlas->Key(key);
   auto hit = memo.find(key);
   if(hit==memo.end())
-    hit=memo.emplace(key,fs::exists(UResourcePack::TexturePath(pack,stem))).first;
+  {
+    if(atlas)atlas->BeforeFile(pack,stem);
+    const bool present=fs::exists(UResourcePack::TexturePath(pack,stem));
+    if(atlas)atlas->After(true);
+    if(atlas)atlas->BeforeMemo(memo,key);
+    const auto inserted=memo.emplace(key,present);hit=inserted.first;
+    if(atlas)atlas->MemoInserted(memo,key,inserted.second);
+  }
   const bool exists=hit->second;
   if (exists)
   {
-    return PackQualifiedTextureStem(pack.Id, stem);
+    if(atlas)atlas->BeforeReturn(joinedLength(pack.Id,stem));
+    auto result=joined('/');if(atlas)atlas->Returned(result);return result;
   }
-  return {};
+  return returned(std::string{});
 }
 
 void UBlockMergeRegistry::ResolveTextureAtlas(
     const std::vector<ResourcePackManifest> &sorted,MutableMergeRebuildSource *source)
 {
+  MergeAtlasSourceFrame atlas(source);
+  atlas.BeforeContainers();
   // Borrow only during this call; persistent entries keep owned IDs/stems.
   std::unordered_map<std::string, const ResourcePackManifest *> packById;
+  std::unordered_map<std::string, bool> stem_exists;
+  atlas.Containers(packById,stem_exists);
   for (const auto &pack : sorted)
   {
+    const bool fresh=atlas.BeforeOwner(packById,pack.Id);
     packById[pack.Id] = &pack;
+    atlas.Owner(packById,pack.Id,fresh);
   }
-
-  std::unordered_map<std::string, bool> stem_exists;
 
   size_t processed = 0;
   for (auto &pair : BlocksByName)
@@ -478,8 +503,11 @@ void UBlockMergeRegistry::ResolveTextureAtlas(
     const ResourcePackManifest &ownerPack = *packIt->second;
     for (int face = 0; face < 6; ++face)
     {
+      MergeAtlasSourceFrame::FaceScope faceSource(atlas,static_cast<size_t>(face));
+      atlas.BeforeRaw(pair.second.Stems[static_cast<size_t>(face)]);
       const std::string rawStem = pair.second.Stems[static_cast<size_t>(face)];
-      std::string resolved = ResolveStemInPack(rawStem, ownerPack,stem_exists);
+      atlas.Raw(rawStem);
+      std::string resolved = ResolveStemInPack(rawStem, ownerPack,stem_exists,&atlas);
       if (resolved.empty())
       {
         for (const auto &pack : sorted)
@@ -488,7 +516,7 @@ void UBlockMergeRegistry::ResolveTextureAtlas(
           {
             continue;
           }
-          resolved = ResolveStemInPack(rawStem, pack,stem_exists);
+          resolved = ResolveStemInPack(rawStem, pack,stem_exists,&atlas);
           if (!resolved.empty())
           {
             break;
@@ -497,26 +525,34 @@ void UBlockMergeRegistry::ResolveTextureAtlas(
       }
       if (!resolved.empty())
       {
+        atlas.BeforeAssign(pair.second,static_cast<size_t>(face),resolved);
         if(source)source->AssignStem(pair.second,static_cast<size_t>(face),resolved);
         else pair.second.Stems[static_cast<size_t>(face)] = resolved;
+        atlas.After(true);
       }
       else if (PlaceholderCache)
       {
         if (!pair.second.PlaceholderWarned[static_cast<size_t>(face)])
         {
+          atlas.BeforeWarning(pair.first,pair.second.OwnerPackId,rawStem);
           std::cerr << "BlockMergeRegistry: placeholder texture stem for '"
                     << pair.first << "' face " << face
                     << " (owner=" << pair.second.OwnerPackId
                     << ", stem=" << rawStem << ")" << std::endl;
           pair.second.PlaceholderWarned[static_cast<size_t>(face)]=true;
+          atlas.After(true);
         }
-        auto replacement=PlaceholderCache->GetOrCreateStem(pair.first,face,PlaceholderTileSize);
+        const auto consumer=atlas.Consumer();
+        auto replacement=PlaceholderCache->GetOrCreateStem(pair.first,face,PlaceholderTileSize,atlas.source?&consumer:nullptr);
+        atlas.BeforeAssign(pair.second,static_cast<size_t>(face),replacement,true);
         if(source)source->AssignStemMove(pair.second,static_cast<size_t>(face),std::move(replacement));
         else pair.second.Stems[static_cast<size_t>(face)]=std::move(replacement);
+        atlas.After(true);
       }
     }
   }
   if(source)source->atlas_phase=true;
+  atlas.Finish();
 }
 
 void UBlockMergeRegistry::AssignRuntimeIds(MutableMergeRebuildSource *source)

@@ -18,6 +18,8 @@
 
 namespace cutum
 {
+struct MergeAtlasSourceFrame;
+struct MergeAtlasObserver;
 
 class UBlockDefinitionStorage;
 class UTextureBaseStorage;
@@ -100,7 +102,8 @@ public:
                const MergePendingSourceObserver *pendingObserver=nullptr,
                MergeRebuildOperationReceipt *operationSource=nullptr,
                const MergeManifestObserver *operationObserver=nullptr,
-               const MergeOperationPhaseObserver *phaseObserver=nullptr);
+               const MergeOperationPhaseObserver *phaseObserver=nullptr,
+               const MergeAtlasObserver *atlasObserver=nullptr);
 
   BlockId ResolveName(const std::string &name);
   BlockId ResolveBlockName(const std::string &name);
@@ -242,7 +245,8 @@ private:
 
   std::string ResolveStemInPack(const std::string &stem,
                                 const ResourcePackManifest &pack,
-                                std::unordered_map<std::string,bool> &memo) const;
+                                std::unordered_map<std::string,bool> &memo,
+                                MergeAtlasSourceFrame *atlas=nullptr) const;
   void AssignRuntimeIds(MutableMergeRebuildSource *source=nullptr);
   std::optional<BlockId> FindBoundBlockName(const std::string &name) const;
   BlockId CreateSyntheticBlock(const std::string &name);

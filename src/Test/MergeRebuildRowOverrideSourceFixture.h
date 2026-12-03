@@ -40,13 +40,13 @@ struct Probe
   {Json rows=Json::array();for(size_t i=0;i<stats.size();++i){const auto &s=stats[i];rows.push_back({{"stage",i},{"before_count",s.before},{"after_count",s.after},{"max_observed_peak",s.peak},{"requests",s.requests},{"max_bytes",s.max_bytes},{"first",Source(s.first)},{"last",Source(s.last)}});}return rows;}
 };
 inline bool Qualified(const MergeRebuildOperationReceipt &r)
-{return r.coverage==31&&r.prefix_supported&&!r.overflow&&r.QualifiedPrefix()==r.prefix_peak&&r.prefix_peak>0&&
-  r.prefix_peak==std::max({r.manifest_peak,r.load_pending_peak,r.map_rows_peak,r.definitions_peak,r.overrides_peak})&&
+{return r.coverage==MergeRebuildOperationReceipt::ImplementedPrefix&&r.prefix_supported&&!r.overflow&&r.QualifiedPrefix()==r.prefix_peak&&r.prefix_peak>0&&
+  r.prefix_peak==std::max({r.manifest_peak,r.load_pending_peak,r.map_rows_peak,r.definitions_peak,r.overrides_peak,r.atlas_peak})&&
   r.map_rows_peak&&r.definitions_peak&&r.overrides_peak&&!r.whole_supported&&!r.complete&&!r.whole_upper&&!r.Qualified();}
 inline int Run(const char *reportPath)
 {
   if(!reportPath||!*reportPath)return 1;const fs::path output(reportPath);if(fs::exists(output))return 1;
-  Json report={{"schema","merge-rebuild-rows-overrides-operation-source.v1"},{"checks",Json::array()}};size_t failures=0;
+  Json report={{"schema","merge-rebuild-rows-overrides-operation-source.v2"},{"checks",Json::array()}};size_t failures=0;
   const auto check=[&](bool good,const char *label){report["checks"].push_back({{"check",label},{"passed",good}});if(!good){++failures;if(!report.contains("first_failure"))report["first_failure"]=label;}};
   try
   {
@@ -78,7 +78,7 @@ inline int Run(const char *reportPath)
     auto end=observation::Snapshot();retired=retired&&!end.live&&!end.blocks;
     check(normalPayload,"witnessed IIb preserves exact merged rows and final face stems");
     const bool declared=ordinaryKnown&&normalKnown&&Qualified(ordinarySource)&&Qualified(source)&&normal.supported&&retired;
-    check(declared,"actual ordered map definition override feeds qualify only implemented prefix31");
+    check(declared,"actual ordered map definition override feeds qualify within implemented prefix63");
     report["normal"]=normal.Rows();report["normal_source"]=prior::Receipt(source);report["ordinary_source"]=prior::Receipt(ordinarySource);report["ordinary_known_without_observer"]=ordinaryKnown;report["witnessed_known"]=normalKnown;
     report["layout"]={{"M",sizeof(UBlockMergeRegistry)},{"pending_observer",sizeof(MergePendingSourceObserver)},{"operation_receipt",sizeof(MergeRebuildOperationReceipt)},{"phase_admission",sizeof(MergeOperationPhaseAdmission)},{"override_admission",sizeof(TextureOverrideLoadAdmission)},{"override_source_stack",sizeof(TextureOverrideLoadOperationSource)},{"override_consumer",sizeof(TextureOverrideLoadOperationConsumer)}};
     if(declared)
@@ -102,7 +102,7 @@ inline int Run(const char *reportPath)
       }
       report["refusals"]=denials;check(deniedAll,"first actual map JSON YAML and face allocation refusals retire phase owners and never qualify");
       UBlockMergeRegistry retry;MergeRebuildOperationReceipt retrySource;retry.Rebuild(packs,nullptr,16,nullptr,&retrySource);
-      check(payload(retry)&&retry.GetMutableSourceCertificate().known&&Qualified(retrySource),"fresh exact retry restores payload and only implemented prefix31");
+      check(payload(retry)&&retry.GetMutableSourceCertificate().known&&Qualified(retrySource),"fresh exact retry restores payload and only implemented prefix63");
       UBlockMergeRegistry bad;BlockDefinition d;d.Name="unsupported_IIb_entry";d.DigGroups.max_load_factor(.5f);bad.RegisterRuntimeBlock(d,{});MergeRebuildOperationReceipt unknown;bad.Rebuild(packs,nullptr,16,nullptr,&unknown);
       check(!bad.GetMutableSourceCertificate().known&&!unknown.QualifiedPrefix()&&!unknown.Qualified(),"unsupported entry never becomes qualified through completed rows or final census");report["unsupported_source"]=prior::Receipt(unknown);
       NameStorageEnvelope sum{SIZE_MAX,true,false};NameStorageAdd(sum,1);const auto j=CatalogJsonReadWindow::Bound(SIZE_MAX,CatalogJsonKind::Overrides);const auto y=BoundTextureOverrideYamlSource({SIZE_MAX,SIZE_MAX,SIZE_MAX,false});
@@ -112,7 +112,7 @@ inline int Run(const char *reportPath)
   }
   catch(const std::exception &error){report["exception"]=error.what();check(false,"fixture completed");}
   report["failures"]=failures;report["status"]=failures?"FAIL":"PASS_SCOPED_ROWS_DEFINITIONS_OVERRIDES_PREFIX_A01_OPEN";
-  report["scope"]="IIb only,implemented prefix31/255 and whole0. Original A01 eight-case full acceptance is IV; atlas/memo/placeholder/runtime/IDs remain III.";
+  report["scope"]="IIb regression slice,implemented prefix63/255 including atlas and whole0. Original full A01 acceptance remains IV;runtime overlay/IDs remain III.";
   std::ofstream file(output,std::ios::binary);file<<report.dump(2)<<'\n';file.close();return !file||failures?1:0;
 }
 } // namespace cutum::merge_rebuild_rows_overrides_fixture

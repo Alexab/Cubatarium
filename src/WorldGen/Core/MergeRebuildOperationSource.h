@@ -5,8 +5,8 @@
 
 namespace cutum
 {
-// The implemented prefix ends at override application. Atlas, runtime overlay
-// and IDs remain separate unqualified obligations until their real feeds join.
+// The implemented families end at atlas. Runtime overlay and IDs remain
+// separate unqualified obligations until their real feeds join.
 struct MergeRebuildOperationReceipt
 {
   enum Coverage : uint32_t { Manifests=1, LoadPending=2, MapRows=4, Definitions=8,
@@ -15,11 +15,12 @@ struct MergeRebuildOperationReceipt
   size_t active_additional{},sorted_additional{},manifest_peak{},whole_upper{};
   size_t load_pending_peak{},prefix_peak{};
   size_t map_rows_peak{},definitions_peak{},overrides_peak{};
+  size_t atlas_peak{},cache_entry_peak{};
   uint32_t coverage{};
   bool input_alias{},manifest_supported{},overflow{},whole_supported{},complete{},prefix_supported{};
   size_t Qualified() const noexcept
   {return whole_supported&&complete&&!overflow&&coverage==All?whole_upper:0;}
-  static constexpr uint32_t ImplementedPrefix=Manifests|LoadPending|MapRows|Definitions|Overrides;
+  static constexpr uint32_t ImplementedPrefix=Manifests|LoadPending|MapRows|Definitions|Overrides|Atlas;
   size_t QualifiedPrefix() const noexcept
   {return prefix_supported&&!overflow&&(coverage&ImplementedPrefix)==ImplementedPrefix?prefix_peak:0;}
   size_t QualifiedManifest() const noexcept
@@ -34,6 +35,7 @@ struct MergeOperationPhaseAdmission
   size_t path_units{},filesystem_source{},stream_source{},loaded_array{},loaded_children{},json_source{};
   size_t incoming_source{},append_additional{},read_bytes{},local_compound{},compound{};
   size_t source_lines{},source_commas{};
+  size_t cache_domain{};
   bool supported{},overflow{};
 };
 struct MergeOperationPhaseObserver
@@ -49,6 +51,7 @@ struct MergeManifestAdmission
   MergeManifestPhase phase{};
   size_t entry_registry{},input_manifests{},input_extra{},old_active{},active_retained{};
   size_t additional{},compound{};
+  size_t cache_domain{};
   bool input_alias{},supported{},overflow{};
 };
 inline NameStorageEnvelope ComposeMergeManifestPhase(size_t entry,size_t input,size_t added,

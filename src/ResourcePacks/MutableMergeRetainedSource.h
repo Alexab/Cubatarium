@@ -6,6 +6,7 @@
 #include "WorldGen/Core/MergeRebuildOperationSource.h"
 #include "WorldGen/Core/ResourceBlockLoadOperationSource.h"
 #include "WorldGen/Core/TextureOverrideLoadOperationSource.h"
+#include "WorldGen/Core/MergeAtlasOperationSource.h"
 #include "ResourcePacks/BlockNameUtil.h"
 #include <algorithm>
 #include <cmath>
@@ -46,6 +47,12 @@ struct MutableMergeRebuildSource
   bool load_declared{};
   bool rows_definitions_overrides_declared{};
   size_t definitions_committed{},override_load_started{},override_load_completed{};
+  const MergeAtlasObserver *atlas_observer{};
+  const UPlaceholderTextureCache *atlas_input_cache{};
+  PlaceholderRetainedSourceSnapshot atlas_old_cache_entry,atlas_input_cache_entry;
+  uintptr_t atlas_old_cache_identity{},atlas_input_cache_identity{};
+  size_t atlas_expected{},atlas_started{},atlas_completed{};
+  bool atlas_declared{},atlas_cache_swapped{},atlas_old_escaped{},atlas_cache_supported{true};
 
   static constexpr bool Supported() noexcept
   {
@@ -201,6 +208,55 @@ struct MutableMergeRebuildSource
   }
   void PublishOperation() noexcept
   {if(operation_output)*operation_output=operation;}
+  void SetAtlasObserver(const MergeAtlasObserver *observer) noexcept {atlas_observer=observer;}
+  void BeginAtlasOperation(const std::shared_ptr<UPlaceholderTextureCache> &input) noexcept
+  {
+    atlas_declared=true;atlas_expected=owner.RuntimeOverlay.empty()?1:2;atlas_input_cache=input.get();
+    atlas_input_cache_identity=reinterpret_cast<uintptr_t>(input.get());
+    atlas_old_cache_identity=reinterpret_cast<uintptr_t>(owner.PlaceholderCache.get());
+    atlas_old_escaped=owner.PlaceholderCache&&owner.PlaceholderCache.use_count()>1&&atlas_old_cache_identity!=atlas_input_cache_identity;
+    if(owner.PlaceholderCache)atlas_old_cache_entry=owner.PlaceholderCache->GetRetainedSourceSnapshot();
+    if(input)atlas_input_cache_entry=input->GetRetainedSourceSnapshot();
+    operation.cache_entry_peak=CacheDomain();
+  }
+  size_t CacheDomain(size_t *current=nullptr,size_t *old=nullptr,uintptr_t *identity=nullptr,uint64_t *generation_out=nullptr,
+      const PlaceholderOperationAdmission *override_entry=nullptr) noexcept
+  {
+    if(current)*current=0;if(old)*old=0;if(identity)*identity=0;if(generation_out)*generation_out=0;
+    if(!atlas_declared)return 0;size_t total=0;
+    const auto include=[&](const PlaceholderRetainedSourceSnapshot &s) {
+      atlas_cache_supported=atlas_cache_supported&&s.known&&!s.overflow;math.overflow=math.overflow||s.overflow;
+      return Add(s.structural_heap_upper,s.pixel_heap_upper);
+    };
+    if(!atlas_cache_swapped)
+    {
+      if(owner.PlaceholderCache){const auto s=owner.PlaceholderCache->GetRetainedSourceSnapshot();
+        atlas_cache_supported=atlas_cache_supported&&s.generation==atlas_old_cache_entry.generation;const auto n=include(s);total=Add(total,n);if(old)*old=n;}
+      if(atlas_input_cache&&atlas_input_cache_identity!=atlas_old_cache_identity){const auto s=atlas_input_cache->GetRetainedSourceSnapshot();
+        atlas_cache_supported=atlas_cache_supported&&s.generation==atlas_input_cache_entry.generation;const auto n=include(s);total=Add(total,n);if(current)*current=n;}
+    }
+    else
+    {
+      // Old externally retained data is an immutable ENTRY owner under this
+      // stable-input profile, not another current-M charge or old phase peak.
+      if(atlas_old_escaped){const auto n=include(atlas_old_cache_entry);total=Add(total,n);if(old)*old=n;}
+      if(owner.PlaceholderCache)
+      {
+        const auto id=reinterpret_cast<uintptr_t>(owner.PlaceholderCache.get());
+        PlaceholderRetainedSourceSnapshot s;
+        if(override_entry){atlas_cache_supported=atlas_cache_supported&&override_entry->owner_identity==id;s=override_entry->entry;}
+        else s=owner.PlaceholderCache->GetRetainedSourceSnapshot();
+        const auto n=include(s);total=Add(total,n);if(current)*current=n;if(identity)*identity=id;if(generation_out)*generation_out=s.generation;
+      }
+      else if(override_entry)atlas_cache_supported=false;
+    }
+    return total;
+  }
+  void AfterPlaceholderSwap() noexcept
+  {
+    if(atlas_declared)atlas_cache_supported=atlas_cache_supported&&reinterpret_cast<uintptr_t>(owner.PlaceholderCache.get())==atlas_input_cache_identity;
+    atlas_cache_swapped=true;
+  }
   void BeginManifestOperation(const std::vector<ResourcePackManifest> &input,
       MergeRebuildOperationReceipt *output) noexcept
   {
@@ -227,7 +283,7 @@ struct MutableMergeRebuildSource
       operation.sorted_additional=Add(operation.sorted_additional,ManifestCopy(nullptr,p));
     }
     operation.input_extra=operation.input_alias?0:operation.input_manifests;
-    operation.manifest_supported=math.supported&&!math.overflow;
+    operation.manifest_supported=math.supported&&!math.overflow&&atlas_cache_supported;
     operation.overflow=math.overflow;
     manifest_declared=true;
     PublishOperation();
@@ -239,6 +295,7 @@ struct MutableMergeRebuildSource
     out.input_manifests=operation.input_manifests;out.input_extra=operation.input_extra;
     out.old_active=operation.old_active;out.active_retained=operation.active_retained;
     out.input_alias=operation.input_alias;
+    out.cache_domain=CacheDomain();
     out.overflow=operation.overflow||math.overflow;
     if (!manifest_declared||!known||!operation.manifest_supported||!math.supported||math.overflow||
         (phase==MergeManifestPhase::SortedCopy&&!manifest_active_committed))
@@ -246,7 +303,8 @@ struct MutableMergeRebuildSource
     const auto entry=phase==MergeManifestPhase::ActiveAssignment?operation.entry_registry:
         Add(operation.entry_registry-operation.old_active,operation.active_retained);
     out.additional=phase==MergeManifestPhase::ActiveAssignment?operation.active_additional:operation.sorted_additional;
-    auto compound=ComposeMergeManifestPhase(entry,operation.input_extra,out.additional,math.supported,math.overflow);
+    auto compound=ComposeMergeManifestPhase(entry,operation.input_extra,out.additional,math.supported&&atlas_cache_supported,math.overflow);
+    NameStorageAdd(compound,out.cache_domain);
     Merge(compound);out.supported=compound.supported&&!compound.overflow;out.overflow=compound.overflow;
     if(out.supported)out.compound=compound.requested;else out.additional=0;
     return out;
@@ -292,8 +350,9 @@ struct MutableMergeRebuildSource
     {
       out.current_m=CurrentOwnedSource();out.input_extra=operation.input_extra;out.sorted=operation.sorted_additional;
       size_t n=Add(out.current_m,Add(out.input_extra,out.sorted));
+      out.cache_domain=CacheDomain();n=Add(n,out.cache_domain);
       for(const auto part:{out.prior_array,out.prior_children,out.prior_names,out.local_compound})n=Add(n,part);
-      out.supported=math.supported&&!math.overflow;out.overflow=math.overflow;
+      out.supported=math.supported&&atlas_cache_supported&&!math.overflow;out.overflow=math.overflow;
       if(out.supported)out.compound=n;
     }
     if(load_declared){operation.prefix_supported=operation.prefix_supported&&out.supported;operation.overflow=operation.overflow||out.overflow;}
@@ -337,8 +396,8 @@ struct MutableMergeRebuildSource
     if(load_declared&&known&&operation.prefix_supported&&a.supported&&!out.overflow)
     {
       out.current_m=CurrentOwnedSource();out.input_extra=operation.input_extra;out.sorted=operation.sorted_additional;
-      const auto n=Add(Add(out.current_m,Add(out.input_extra,out.sorted)),a.compound);
-      out.supported=math.supported&&!math.overflow;out.overflow=math.overflow;if(out.supported)out.compound=n;
+      out.cache_domain=CacheDomain();const auto n=Add(Add(out.current_m,Add(out.input_extra,out.sorted)),Add(a.compound,out.cache_domain));
+      out.supported=math.supported&&atlas_cache_supported&&!math.overflow;out.overflow=math.overflow;if(out.supported)out.compound=n;
     }
     if(load_declared){operation.prefix_supported=operation.prefix_supported&&out.supported;operation.overflow=operation.overflow||out.overflow;}
     ObserveLoadPrefix(out);return out;
@@ -362,8 +421,8 @@ struct MutableMergeRebuildSource
         (operation.coverage&required)==required)
     {
       out.current_m=CurrentOwnedSource();out.input_extra=operation.input_extra;out.sorted=operation.sorted_additional;
-      out.compound=Add(Add(out.current_m,Add(out.input_extra,out.sorted)),out.local_compound);
-      out.supported=math.supported&&!math.overflow;out.overflow=math.overflow;
+      out.cache_domain=CacheDomain();out.compound=Add(Add(out.current_m,Add(out.input_extra,out.sorted)),Add(out.local_compound,out.cache_domain));
+      out.supported=math.supported&&atlas_cache_supported&&!math.overflow;out.overflow=math.overflow;
     }
     else out.supported=false;
     operation.prefix_supported=operation.prefix_supported&&out.supported;operation.overflow=operation.overflow||out.overflow;
@@ -449,6 +508,37 @@ struct MutableMergeRebuildSource
     CompleteII(MergeRebuildOperationReceipt::Manifests|MergeRebuildOperationReceipt::LoadPending|
       MergeRebuildOperationReceipt::MapRows|MergeRebuildOperationReceipt::Definitions,MergeRebuildOperationReceipt::Overrides,
       override_apply_phase&&override_load_started==packCount&&override_load_completed==packCount);
+  }
+  size_t BeginAtlasPass() noexcept {return atlas_started++;}
+  MergeAtlasAdmission BeforeAtlas(MergeAtlasAdmission out,const PlaceholderOperationAdmission *cache_entry=nullptr) noexcept
+  {
+    out.cache_domain=CacheDomain(&out.current_cache_payload,&out.old_cache_payload,&out.cache_identity,&out.cache_generation,cache_entry);
+    out.current_m=CurrentOwnedSource();out.input_extra=operation.input_extra;out.sorted=operation.sorted_additional;
+    out.overflow=out.overflow||math.overflow;
+    out.supported=out.supported&&atlas_declared&&known&&operation.prefix_supported&&atlas_cache_supported&&math.supported&&!out.overflow&&
+      (operation.coverage&31)==31&&out.pass<atlas_expected;
+    if(out.supported)
+    {
+      out.compound=Add(Add(out.current_m,Add(out.input_extra,out.sorted)),Add(out.cache_domain,out.local_compound));
+      out.supported=math.supported&&!math.overflow;out.overflow=math.overflow;
+    }
+    operation.prefix_supported=operation.prefix_supported&&out.supported;operation.overflow=operation.overflow||out.overflow;
+    if(out.supported){operation.atlas_peak=std::max(operation.atlas_peak,out.compound);operation.prefix_peak=std::max(operation.prefix_peak,out.compound);}
+    else out.compound=0;
+    PublishOperation();if(atlas_observer&&atlas_observer->before)atlas_observer->before(atlas_observer->context,out);return out;
+  }
+  void AfterAtlas(const MergeAtlasAdmission &out,bool success) noexcept
+  {
+    if(!success)operation.prefix_supported=false;PublishOperation();
+    if(atlas_observer&&atlas_observer->after)atlas_observer->after(atlas_observer->context,out,success);
+  }
+  void EndAtlasPass(bool completed) noexcept
+  {
+    if(completed)++atlas_completed;
+    operation.prefix_supported=operation.prefix_supported&&atlas_declared&&completed&&known&&math.supported&&!math.overflow&&atlas_cache_supported&&
+      atlas_completed==atlas_started&&atlas_started<=atlas_expected;
+    if(operation.prefix_supported&&atlas_completed==atlas_expected)operation.coverage|=MergeRebuildOperationReceipt::Atlas;
+    PublishOperation();
   }
   void BeforePacks(const std::vector<ResourcePackManifest> &input) noexcept
   {if(!known)return;packs=ArrayCopy(&owner.ActivePacks,input);const bool reuse=input.size()<=owner.ActivePacks.capacity();

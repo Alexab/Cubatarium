@@ -66,7 +66,7 @@ struct Probe
     for(size_t i=0;i<count;++i){const auto &e=events[i];const auto &a=e.source;
       out.push_back({{"phase",static_cast<int>(a.phase)},{"entry_registry",a.entry_registry},{"input_manifests",a.input_manifests},
         {"input_extra",a.input_extra},{"old_active",a.old_active},{"active_retained",a.active_retained},{"additional",a.additional},
-        {"compound",a.compound},{"input_alias",a.input_alias},{"supported",a.supported},{"overflow",a.overflow},
+        {"compound",a.compound},{"cache_domain",a.cache_domain},{"input_alias",a.input_alias},{"supported",a.supported},{"overflow",a.overflow},
         {"before_live",e.before},{"after_live",e.after},{"observed_delta",e.delta},{"requests",e.requests},
         {"finished",e.finished},{"success",e.success}});}
     return out;
@@ -76,6 +76,7 @@ inline Json Receipt(const MergeRebuildOperationReceipt &r)
 {return {{"entry_registry",r.entry_registry},{"input_manifests",r.input_manifests},{"input_extra",r.input_extra},
   {"old_active",r.old_active},{"active_retained",r.active_retained},{"active_additional",r.active_additional},
   {"sorted_additional",r.sorted_additional},{"manifest_peak",r.manifest_peak},{"coverage",r.coverage},{"load_pending_peak",r.load_pending_peak},{"prefix_peak",r.prefix_peak},{"prefix_supported",r.prefix_supported},{"prefix_qualified",r.QualifiedPrefix()},
+  {"atlas_peak",r.atlas_peak},{"cache_entry_peak",r.cache_entry_peak},
   {"manifest_supported",r.manifest_supported},{"overflow",r.overflow},{"whole_supported",r.whole_supported},
   {"complete",r.complete},{"whole_upper",r.whole_upper},{"whole_qualified",r.Qualified()},{"manifest_qualified",r.QualifiedManifest()}};}
 inline bool Valid(const Probe &p,const MergeRebuildOperationReceipt &r,bool alias)
@@ -109,7 +110,7 @@ inline int Run(const char *reportPath)
 {
   if(!reportPath||!*reportPath)return 1;
   const fs::path output(reportPath);if(fs::exists(output))return 1;
-  Json report={{"schema","merge-rebuild-manifest-operation-source.v3"},{"checks",Json::array()}};size_t failures=0;
+  Json report={{"schema","merge-rebuild-manifest-operation-source.v4"},{"checks",Json::array()}};size_t failures=0;
   const auto check=[&](bool okay,const char *label){report["checks"].push_back({{"check",label},{"passed",okay}});
     if(!okay){++failures;if(!report.contains("first_failure"))report["first_failure"]=label;}};
   try{
