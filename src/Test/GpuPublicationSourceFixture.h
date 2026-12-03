@@ -5,8 +5,25 @@ namespace cutum::gpu_publication_source_fixture
 using Json=nlohmann::json;using Store=UTextureCubeStorage;namespace tf=texture_publication_fixture;
 inline bool Same(const TexturePublicationInputSourceSnapshot &a,const TexturePublicationInputSourceSnapshot &b)
 {return a.revision==b.revision&&a.payload.requested==b.payload.requested&&a.payload.supported==b.payload.supported&&a.payload.overflow==b.payload.overflow;}
+// Test-only complete graph oracle. The existing MergeCensusUpper intentionally
+// adds alignment allowance for small/SSO backings,so it is not an exact census.
+struct ExactMetadataWalk:TextureMetadataSourceInspector
+{
+  size_t largeRequests{};
+  template<class C,class T,class A>void Text(const std::basic_string<C,T,A> &text)
+  {
+    detail::CatalogStorageInspector::Text(text);const auto data=reinterpret_cast<uintptr_t>(text.data()),object=reinterpret_cast<uintptr_t>(&text);
+    if((data<object||data-object>=sizeof(text))&&(text.capacity()+1)*sizeof(C)>=4096)++largeRequests;
+  }
+  template<class T,class A>void Vector(const std::vector<T,A> &values)
+  {detail::CatalogStorageInspector::Vector(values);if(values.capacity()*sizeof(T)>=4096)++largeRequests;}
+};
 inline bool Exact(const Store &s)
-{const auto n=s.GetPublicationInputSourceSnapshot();bool overflow=false;const auto expected=InspectTextureMetadataSource(s,overflow);return n.payload.supported&&!n.payload.overflow&&!overflow&&n.payload.requested==expected;}
+{
+  const auto n=s.GetPublicationInputSourceSnapshot();ExactMetadataWalk walk;s.InspectStorage(walk);const auto &c=walk.Result;
+  const auto expected=c.known_storage_bytes+c.msvc_tree_extra_bytes+walk.largeRequests*39;
+  return n.payload.supported&&!n.payload.overflow&&!c.overflow&&!c.tables&&!c.lists&&!c.shared_owners&&!c.object_bytes&&n.payload.requested==expected;
+}
 inline bool Pixel(const Store &s,const MergedCubeDesc &d,int width,int height,int stage,BlockId alias=0)
 {
   const auto found=s.GetTextures().find(d.Id);if(found==s.GetTextures().end())return false;const auto &cube=found->second;
