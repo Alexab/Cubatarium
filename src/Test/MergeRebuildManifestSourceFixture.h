@@ -83,7 +83,7 @@ inline Json Receipt(const MergeRebuildOperationReceipt &r)
 inline bool Valid(const Probe &p,const MergeRebuildOperationReceipt &r,bool alias)
 {
   if(p.count!=2||p.overflow||r.coverage!=MergeRebuildOperationReceipt::ImplementedPrefix||!r.QualifiedManifest()||
-      r.Qualified()||r.complete||r.whole_supported||r.whole_upper||r.overflow||r.input_alias!=alias)return false;
+      !r.Qualified()||!r.complete||!r.whole_supported||r.whole_upper<r.prefix_peak||r.overflow||r.input_alias!=alias)return false;
   const auto &a=p.events[0],&s=p.events[1];
   return a.finished&&s.finished&&a.success&&s.success&&a.source.supported&&s.source.supported&&
     !a.source.overflow&&!s.source.overflow&&a.delta<=a.source.additional&&s.delta<=s.source.additional&&
@@ -111,7 +111,7 @@ inline int Run(const char *reportPath)
 {
   if(!reportPath||!*reportPath)return 1;
   const fs::path output(reportPath);if(fs::exists(output))return 1;
-  Json report={{"schema","merge-rebuild-manifest-operation-source.v5"},{"checks",Json::array()}};size_t failures=0;
+  Json report={{"schema","merge-rebuild-manifest-operation-source.v6"},{"checks",Json::array()}};size_t failures=0;
   const auto check=[&](bool okay,const char *label){report["checks"].push_back({{"check",label},{"passed",okay}});
     if(!okay){++failures;if(!report.contains("first_failure"))report["first_failure"]=label;}};
   try{
@@ -128,7 +128,7 @@ inline int Run(const char *reportPath)
     check(normalPayload,"witnessed Rebuild preserves every manifest field");
     const bool declared=ordinaryKnown&&normalKnown&&Valid(normal,source,false)&&retired&&
       source.entry_registry==1256&&source.old_active==0&&normal.events[0].source.additional&&normal.events[1].source.additional;
-    check(declared,"actual assignment and sorted copy consume prospective manifest declarations while whole remains unqualified");
+    check(declared,"actual assignment and sorted copy consume prospective manifest declarations within whole qualification");
     report["ordinary_known_without_observer"]=ordinaryKnown;report["witnessed_known"]=normalKnown;
     report["normal"]=normal.Rows();report["normal_source"]=Receipt(source);
     report["layout"]={{"M",sizeof(UBlockMergeRegistry)},{"manifest",sizeof(ResourcePackManifest)},
@@ -163,7 +163,7 @@ inline int Run(const char *reportPath)
       }
       check(deniedOkay,"real first assignment and sorted-copy allocation refusals preserve phase owners and retire exactly");report["refusals"]=denials;
       UBlockMergeRegistry retry;MergeRebuildOperationReceipt retrySource;retry.Rebuild(input,nullptr,16,nullptr,&retrySource);
-      check(Payload(retry,input)&&retry.GetMutableSourceCertificate().known&&retrySource.QualifiedManifest()&&!retrySource.Qualified(),"fresh exact retry restores payload and only manifest qualification");
+      check(Payload(retry,input)&&retry.GetMutableSourceCertificate().known&&retrySource.QualifiedManifest()&&retrySource.Qualified(),"fresh exact retry restores payload and whole operation qualification");
       UBlockMergeRegistry bad;BlockDefinition d;d.Name="unsupported_manifest_entry";d.DigGroups.max_load_factor(.5f);bad.RegisterRuntimeBlock(d,{});
       Probe unknown;MergeRebuildOperationReceipt unknownSource;const MergeManifestObserver uobs{&unknown,Probe::Before,Probe::After};
       bad.Rebuild(input,nullptr,16,nullptr,&unknownSource,&uobs);
@@ -175,8 +175,8 @@ inline int Run(const char *reportPath)
       check(retired,"all isolated manifest epochs retire every observed request");
     }
   }catch(const std::exception &error){report["exception"]=error.what();check(false,"fixture completed");}
-  report["failures"]=failures;report["status"]=failures?"FAIL":"PASS_SCOPED_MANIFEST_PHASE_A01_OPEN";
-  report["scope"]="A01.I production manifest assignment/sorted copy only. Whole operation remains unqualified until coverage LoadPending,MapRows,Definitions,Overrides,Atlas,RuntimeOverlay,Ids is implemented. No whole A01/C05/C06/E12 closure.";
+  report["failures"]=failures;report["status"]=failures?"FAIL":"PASS_MANIFEST_PHASE_WITH_WHOLE_SOURCE";
+  report["scope"]="A01.I regression slice for assignment/sorted copy. Whole source requires actual final commit and all8 families. Original phase checks retained;C05/C06/E12 and object/control/input admission remain separate obligations.";
   std::ofstream file(output,std::ios::binary);file<<report.dump(2)<<'\n';file.close();return !file||failures?1:0;
 }
 } // namespace cutum::merge_rebuild_manifest_fixture

@@ -120,6 +120,7 @@ void UBlockMergeRegistry::Rebuild(
   if(operationSource)*operationSource={};
   MutableMergeRebuildSource source(*this);
   source.SetPhaseObserver(phaseObserver);
+  source.BeginWholeOperation(); // Actual full-operation entry declaration.
   source.SetAtlasObserver(atlasObserver);
   source.SetTailObserver(tailObserver);
   source.BeginAtlasOperation(placeholder); // Actual atlas/cache entry declaration.
@@ -211,6 +212,7 @@ void UBlockMergeRegistry::Rebuild(
   source.RetireIdTemporaries();
   RuntimeOverlayDirty = false;
   source.Commit();
+  source.CompleteWholeOperation(); // Only after every temporary phase and final commit.
 }
 
 BlockMergeSourceLayout UBlockMergeRegistry::SourceLayout() noexcept

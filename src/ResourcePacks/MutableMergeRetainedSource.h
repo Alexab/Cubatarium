@@ -1,6 +1,7 @@
 #pragma once
 #include "ResourcePacks/BlockMergeRegistry.h"
 #include "Core/Memory/StlSourceStorage.h"
+#include "Core/UiPump.h"
 #include "WorldGen/Core/MergePendingBlockSource.h"
 #include "WorldGen/Core/MergeOverrideApplySource.h"
 #include "WorldGen/Core/MergeRebuildOperationSource.h"
@@ -58,6 +59,7 @@ struct MutableMergeRebuildSource
   bool tail_declared{},runtime_complete{};
   size_t runtime_expected{},runtime_visited{},runtime_attempted{},runtime_committed{},id_committed{};
   size_t missing_live{},missing_text{},descriptor_live{},missing_count{},missing_capacity{};
+  bool whole_declared{},whole_context_supported{};
 
   static constexpr bool Supported() noexcept
   {
@@ -213,6 +215,27 @@ struct MutableMergeRebuildSource
   }
   void PublishOperation() noexcept
   {if(operation_output)*operation_output=operation;}
+  void BeginWholeOperation() noexcept
+  {whole_declared=true;whole_context_supported=!UBlockingWorkPump::HasInstalledHandler();}
+  void CompleteWholeOperation() noexcept
+  {
+    if(purpose!=Purpose::Rebuild)return;
+    const bool finished=whole_declared&&whole_context_supported&&!UBlockingWorkPump::HasInstalledHandler()&&
+      known&&owner.MutableSource.known&&!owner.MutableSource.overflow&&generation!=UINT64_MAX&&owner.MutableSource.generation==generation+1&&
+      operation.QualifiedPrefix()&&operation.coverage==MergeRebuildOperationReceipt::All&&
+      manifest_active_committed&&load_started==load_expected&&load_completed==load_expected&&
+      block_phase&&pending_map_phase&&definition_phase&&override_phase&&override_apply_phase&&atlas_phase&&binding_phase&&
+      atlas_completed==atlas_expected&&runtime_complete&&tail_declared&&id_committed==bindings&&
+      !missing_live&&!descriptor_live&&owner.BlockFileSource.complete&&owner.OverrideFileSource.complete;
+    const auto current=CurrentOwnedSource(),cache=CacheDomain();
+    const auto final=ComposeMergeWholeFinal(current,operation.input_extra,operation.sorted_additional,cache,
+      finished&&math.supported&&atlas_cache_supported,math.overflow||operation.overflow);
+    operation.overflow=operation.overflow||final.overflow;
+    operation.whole_supported=finished&&final.supported&&!final.overflow;
+    operation.complete=operation.whole_supported;
+    operation.whole_upper=operation.whole_supported?std::max(operation.prefix_peak,final.requested):0;
+    PublishOperation();
+  }
   void SetAtlasObserver(const MergeAtlasObserver *observer) noexcept {atlas_observer=observer;}
   void BeginAtlasOperation(const std::shared_ptr<UPlaceholderTextureCache> &input) noexcept
   {

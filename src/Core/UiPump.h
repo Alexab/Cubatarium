@@ -27,6 +27,10 @@ public:
 
   static void Clear() { Get().Fn = nullptr; }
 
+  // A foreign handler can perform arbitrary work. Source qualification may
+  // inspect its presence without copying, invoking or disabling the handler.
+  static bool HasInstalledHandler() noexcept { return bool(Get().Fn); }
+
   /// `fraction` < 0 means "unknown".
   static void Pump(const char *label, float fraction = -1.0f)
   {

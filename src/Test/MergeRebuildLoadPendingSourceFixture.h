@@ -98,11 +98,11 @@ inline bool Payload(const UBlockMergeRegistry &owner,const std::string &wide)
 inline bool Qualified(const MergeRebuildOperationReceipt &r)
 {return r.coverage==MergeRebuildOperationReceipt::ImplementedPrefix&&r.prefix_supported&&!r.overflow&&r.QualifiedPrefix()==r.prefix_peak&&r.prefix_peak>0&&
   r.load_pending_peak>0&&r.prefix_peak==std::max({r.manifest_peak,r.load_pending_peak,r.map_rows_peak,r.definitions_peak,r.overrides_peak,r.atlas_peak,r.runtime_peak,r.ids_peak})&&
-  !r.whole_supported&&!r.complete&&!r.whole_upper&&!r.Qualified();}
+  r.whole_supported&&r.complete&&r.whole_upper>=r.prefix_peak&&r.Qualified()==r.whole_upper;}
 inline int Run(const char *reportPath)
 {
   if(!reportPath||!*reportPath)return 1;const fs::path output(reportPath);if(fs::exists(output))return 1;
-  Json report={{"schema","merge-rebuild-load-pending-operation-source.v4"},{"checks",Json::array()}};size_t failures=0;
+  Json report={{"schema","merge-rebuild-load-pending-operation-source.v5"},{"checks",Json::array()}};size_t failures=0;
   const auto check=[&](bool okay,const char *label){report["checks"].push_back({{"check",label},{"passed",okay}});if(!okay){++failures;if(!report.contains("first_failure"))report["first_failure"]=label;}};
   try{
     const auto root=output.parent_path()/(output.stem().string()+"-owned-files");if(fs::exists(root))throw std::runtime_error("fresh source directory required");
@@ -157,8 +157,8 @@ inline int Run(const char *reportPath)
       check(retired,"all isolated loader and parent epochs retire every observed request");
     }
   }catch(const std::exception &error){report["exception"]=error.what();check(false,"fixture completed");}
-  report["failures"]=failures;report["status"]=failures?"FAIL":"PASS_SCOPED_LOAD_PENDING_PREFIX_A01_II_OPEN";
-  report["scope"]="IIa regression slice observes the original five loader/Pending stages. Current implemented mask255 includes all eight source families; phase maxima compose by max and whole remains0. Original full A01 acceptance remains IV.";
+  report["failures"]=failures;report["status"]=failures?"FAIL":"PASS_LOAD_PENDING_WITH_WHOLE_SOURCE";
+  report["scope"]="IIa regression slice observes the original five loader/Pending stages. Current mask255 includes all8 families;whole requires actual final commit. Original phase checks retained;other ownership/provider obligations remain open.";
   std::ofstream file(output,std::ios::binary);file<<report.dump(2)<<'\n';file.close();return !file||failures?1:0;
 }
 } // namespace cutum::merge_rebuild_load_pending_fixture

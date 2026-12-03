@@ -85,7 +85,7 @@ inline bool Payload(const Scene &s)
 inline bool Qualified(const MergeRebuildOperationReceipt &r)
 {return r.coverage==255&&r.prefix_supported&&!r.overflow&&r.runtime_peak>0&&r.ids_peak>0&&r.QualifiedPrefix()==r.prefix_peak&&
   r.prefix_peak==std::max({r.manifest_peak,r.load_pending_peak,r.map_rows_peak,r.definitions_peak,r.overrides_peak,r.atlas_peak,r.runtime_peak,r.ids_peak})&&
-  !r.whole_supported&&!r.complete&&!r.whole_upper&&!r.Qualified();}
+  r.whole_supported&&r.complete&&r.whole_upper>=r.prefix_peak&&r.Qualified()==r.whole_upper;}
 inline bool RuntimeCounts(const Scene &s,const Probe &p)
 {
   const auto &a=p.stats[size_t(MergeTailStep::IdsClear)].first;
@@ -102,7 +102,7 @@ inline bool IdCounts(const Scene &s,const Probe &p)
 inline int Run(const char *reportPath)
 {
   if(!reportPath||!*reportPath)return 1;const fs::path output(reportPath);if(fs::exists(output))return 1;
-  Json report={{"schema","merge-rebuild-runtime-ids-operation-source.v1"},{"checks",Json::array()}};size_t failures=0;
+  Json report={{"schema","merge-rebuild-runtime-ids-operation-source.v2"},{"checks",Json::array()}};size_t failures=0;
   const auto check=[&](bool good,const char *label){report["checks"].push_back({{"check",label},{"passed",good}});if(!good){++failures;if(!report.contains("first_failure"))report["first_failure"]=label;}};
   try
   {
@@ -156,8 +156,8 @@ inline int Run(const char *reportPath)
     }
   }
   catch(const std::exception &error){report["exception"]=error.what();check(false,"fixture completed");}
-  report["failures"]=failures;report["status"]=failures?"FAIL":"PASS_SCOPED_RUNTIME_IDS_PREFIX_A01_IV_OPEN";
-  report["scope"]="Actual RuntimeOverlay and IDs producers,implemented255/255 and whole0. IV full original8case A01 acceptance remains OPEN. Other cards and stage exits remain OPEN.";
+  report["failures"]=failures;report["status"]=failures?"FAIL":"PASS_RUNTIME_IDS_WITH_WHOLE_SOURCE";
+  report["scope"]="RuntimeOverlay and IDs regression slice,implemented255/255;whole requires actual final commit. Other cards and stage exits remain OPEN.";
   std::ofstream out(output,std::ios::binary);out<<report.dump(2)<<'\n';out.close();return !out||failures?1:0;
 }
 } // namespace cutum::merge_rebuild_runtime_ids_fixture

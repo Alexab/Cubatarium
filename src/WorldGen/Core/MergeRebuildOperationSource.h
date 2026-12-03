@@ -5,8 +5,8 @@
 
 namespace cutum
 {
-// Every source family is implemented. Whole-operation qualification remains
-// separate until the complete IV contract is enabled and accepted.
+// Current requested payload for all eight same-call source families. Foreign
+// callback/provider and external object/control ownership are separate inputs.
 struct MergeRebuildOperationReceipt
 {
   enum Coverage : uint32_t { Manifests=1, LoadPending=2, MapRows=4, Definitions=8,
@@ -20,13 +20,20 @@ struct MergeRebuildOperationReceipt
   uint32_t coverage{};
   bool input_alias{},manifest_supported{},overflow{},whole_supported{},complete{},prefix_supported{};
   size_t Qualified() const noexcept
-  {return whole_supported&&complete&&!overflow&&coverage==All?whole_upper:0;}
+  {return whole_supported&&complete&&prefix_supported&&manifest_supported&&!overflow&&coverage==All&&prefix_peak&&whole_upper>=prefix_peak?whole_upper:0;}
   static constexpr uint32_t ImplementedPrefix=All;
   size_t QualifiedPrefix() const noexcept
   {return prefix_supported&&!overflow&&(coverage&ImplementedPrefix)==ImplementedPrefix?prefix_peak:0;}
   size_t QualifiedManifest() const noexcept
   {return manifest_supported&&!overflow&&(coverage&Manifests)?manifest_peak:0;}
 };
+
+inline NameStorageEnvelope ComposeMergeWholeFinal(size_t current_m,size_t input_extra,
+    size_t sorted,size_t cache_domain,bool supported,bool overflow) noexcept
+{
+  NameStorageEnvelope out{current_m,supported&&!overflow,overflow};
+  NameStorageAdd(out,input_extra);NameStorageAdd(out,sorted);NameStorageAdd(out,cache_domain);return out;
+}
 enum class MergeOperationPhase { LoadScan, JsonWindow, BlockConversion, LocalAppend, ParentAppend,
   MapRow, DefinitionName, OverrideScan, OverrideJsonWindow, OverrideJsonConversion, OverrideYamlPrefix, OverrideFace };
 struct MergeOperationPhaseAdmission

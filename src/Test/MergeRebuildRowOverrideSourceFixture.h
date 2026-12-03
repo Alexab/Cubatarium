@@ -42,11 +42,11 @@ struct Probe
 inline bool Qualified(const MergeRebuildOperationReceipt &r)
 {return r.coverage==MergeRebuildOperationReceipt::ImplementedPrefix&&r.prefix_supported&&!r.overflow&&r.QualifiedPrefix()==r.prefix_peak&&r.prefix_peak>0&&
   r.prefix_peak==std::max({r.manifest_peak,r.load_pending_peak,r.map_rows_peak,r.definitions_peak,r.overrides_peak,r.atlas_peak,r.runtime_peak,r.ids_peak})&&
-  r.map_rows_peak&&r.definitions_peak&&r.overrides_peak&&!r.whole_supported&&!r.complete&&!r.whole_upper&&!r.Qualified();}
+  r.map_rows_peak&&r.definitions_peak&&r.overrides_peak&&r.whole_supported&&r.complete&&r.whole_upper>=r.prefix_peak&&r.Qualified()==r.whole_upper;}
 inline int Run(const char *reportPath)
 {
   if(!reportPath||!*reportPath)return 1;const fs::path output(reportPath);if(fs::exists(output))return 1;
-  Json report={{"schema","merge-rebuild-rows-overrides-operation-source.v3"},{"checks",Json::array()}};size_t failures=0;
+  Json report={{"schema","merge-rebuild-rows-overrides-operation-source.v4"},{"checks",Json::array()}};size_t failures=0;
   const auto check=[&](bool good,const char *label){report["checks"].push_back({{"check",label},{"passed",good}});if(!good){++failures;if(!report.contains("first_failure"))report["first_failure"]=label;}};
   try
   {
@@ -102,7 +102,7 @@ inline int Run(const char *reportPath)
       }
       report["refusals"]=denials;check(deniedAll,"first actual map JSON YAML and face allocation refusals retire phase owners and never qualify");
       UBlockMergeRegistry retry;MergeRebuildOperationReceipt retrySource;retry.Rebuild(packs,nullptr,16,nullptr,&retrySource);
-      check(payload(retry)&&retry.GetMutableSourceCertificate().known&&Qualified(retrySource),"fresh exact retry restores payload and only implemented families255");
+      check(payload(retry)&&retry.GetMutableSourceCertificate().known&&Qualified(retrySource),"fresh exact retry restores payload and whole qualification");
       UBlockMergeRegistry bad;BlockDefinition d;d.Name="unsupported_IIb_entry";d.DigGroups.max_load_factor(.5f);bad.RegisterRuntimeBlock(d,{});MergeRebuildOperationReceipt unknown;bad.Rebuild(packs,nullptr,16,nullptr,&unknown);
       check(!bad.GetMutableSourceCertificate().known&&!unknown.QualifiedPrefix()&&!unknown.Qualified(),"unsupported entry never becomes qualified through completed rows or final census");report["unsupported_source"]=prior::Receipt(unknown);
       NameStorageEnvelope sum{SIZE_MAX,true,false};NameStorageAdd(sum,1);const auto j=CatalogJsonReadWindow::Bound(SIZE_MAX,CatalogJsonKind::Overrides);const auto y=BoundTextureOverrideYamlSource({SIZE_MAX,SIZE_MAX,SIZE_MAX,false});
@@ -111,8 +111,8 @@ inline int Run(const char *reportPath)
     }
   }
   catch(const std::exception &error){report["exception"]=error.what();check(false,"fixture completed");}
-  report["failures"]=failures;report["status"]=failures?"FAIL":"PASS_SCOPED_ROWS_DEFINITIONS_OVERRIDES_PREFIX_A01_OPEN";
-  report["scope"]="IIb regression slice,implemented255/255 including all eight source families and whole0. Original full A01 acceptance remains IV.";
+  report["failures"]=failures;report["status"]=failures?"FAIL":"PASS_ROWS_OVERRIDES_WITH_WHOLE_SOURCE";
+  report["scope"]="IIb regression slice,implemented255/255 including all8 families;whole requires actual final commit. Original phase checks retained;other ownership/provider obligations remain open.";
   std::ofstream file(output,std::ios::binary);file<<report.dump(2)<<'\n';file.close();return !file||failures?1:0;
 }
 } // namespace cutum::merge_rebuild_rows_overrides_fixture
