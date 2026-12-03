@@ -7,6 +7,7 @@
 #include "WorldGen/Core/WorldGenInputState.h"
 #include "Render/Textures/TextureCube.h"
 #include "Blocks/BlockDefinitionStorage.h"
+#include "Blocks/BlockRegistry.h"
 #include <array>
 #include <cstdint>
 #include <memory>
@@ -49,6 +50,11 @@ inline CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr
 inline CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const UTextureCubeStorage::OwnedCubeAtlasPixels> &root);
 inline CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const OwnedLegacyCubeDescriptor> &root);
 inline CatalogInputVersionSource ReadGpuPublicationInputFamily(const std::shared_ptr<const UTextureCubeStorage> &root);
+inline CatalogInputVersionSource ReadRuntimeTextInputFamily(const std::shared_ptr<const ProceduralSettings> &root);
+inline CatalogInputVersionSource ReadRuntimeTextInputFamily(const std::shared_ptr<const WorldGenContext> &root);
+inline CatalogInputVersionSource ReadRuntimeTextInputFamily(const std::shared_ptr<const UWorld> &root);
+inline CatalogInputVersionSource ReadRuntimeTextInputFamily(const std::shared_ptr<const UPipelineChunkPopulator> &root);
+inline CatalogInputVersionSource ReadRuntimeTextInputFamily(const std::shared_ptr<const UBlockRegistry> &root);
 
 // One typed input version,not a declaration of the whole live-owner domain.
 // No strong payload lease or allocation history is retained. The weak key is
@@ -68,6 +74,11 @@ class CatalogInputVersionSource
   friend CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const UTextureCubeStorage::OwnedCubeAtlasPixels> &);
   friend CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const OwnedLegacyCubeDescriptor> &);
   friend CatalogInputVersionSource ReadGpuPublicationInputFamily(const std::shared_ptr<const UTextureCubeStorage> &);
+  friend CatalogInputVersionSource ReadRuntimeTextInputFamily(const std::shared_ptr<const ProceduralSettings> &);
+  friend CatalogInputVersionSource ReadRuntimeTextInputFamily(const std::shared_ptr<const WorldGenContext> &);
+  friend CatalogInputVersionSource ReadRuntimeTextInputFamily(const std::shared_ptr<const UWorld> &);
+  friend CatalogInputVersionSource ReadRuntimeTextInputFamily(const std::shared_ptr<const UPipelineChunkPopulator> &);
+  friend CatalogInputVersionSource ReadRuntimeTextInputFamily(const std::shared_ptr<const UBlockRegistry> &);
   std::weak_ptr<const void> Control;
   std::weak_ptr<const void> PeerControl;
   std::weak_ptr<const void> ChildControl;
@@ -200,6 +211,37 @@ class CatalogInputVersionSource
     if(root->BlockDefinitions)ChildControl=root->BlockDefinitions->GetCatalogSnapshot();
     Family=CatalogInputFamily::GpuPublication;Reader=ReadGpuPublication;Captured=Reader(Target,*this);
   }
+  template<class T,uint64_t Kind>static CatalogInputSourceObservation ReadRuntimeText(const void *p,const CatalogInputVersionSource &self)
+  {
+    const auto source=ReadRuntimeTextInputSource(*static_cast<const T*>(p));
+    // Three individual requests plus the exact sum validate all four fields.
+    // These are storage footprint versions,not gameplay semantic versions.
+    return {{Kind,source.requests[0],source.requests[1]},
+      {source.payload.requested,0,source.payload.supported&&!source.payload.overflow&&source.requests[2]==self.ImmutableBody,source.payload.overflow}};
+  }
+  template<class T,uint64_t Kind>void CaptureRuntimeText(const std::shared_ptr<const T> &root)
+  {
+    if(!root)return;const auto source=ReadRuntimeTextInputSource(*root);
+    Control=root;Target=root.get();ImmutableBody=source.requests[2];Family=CatalogInputFamily::RuntimeText;
+    Reader=ReadRuntimeText<T,Kind>;Captured=Reader(Target,*this);
+  }
+  static CatalogInputSourceObservation ReadRuntimeName(const void *,const CatalogInputVersionSource &self)
+  {
+    // Never dereference Target:its originating thread may have retired.
+    // This accessor reads LOCAL TLS only;generic Current validates its unique
+    // incarnation/address against the captured stamp before accepting it.
+    const auto source=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot();
+    return {{5,source.incarnation,source.identity},{source.payload.requested,0,
+      source.payload.supported&&!source.payload.overflow&&source.incarnation&&
+      source.identity==reinterpret_cast<uintptr_t>(self.Target)&&source.requests[0]==self.ImmutableBody,source.payload.overflow}};
+  }
+  void CaptureRuntimeName(const std::shared_ptr<const UBlockRegistry> &root)
+  {
+    if(!root)return;const auto source=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot();
+    std::shared_ptr<const void> alias(root,reinterpret_cast<const void*>(source.identity));
+    Control=alias;Target=alias.get();ImmutableBody=source.requests[0];Family=CatalogInputFamily::RuntimeText;
+    Reader=ReadRuntimeName;Captured=Reader(Target,*this);
+  }
 public:
   CatalogInputFamily InputFamily() const noexcept {return Family;}
   const void *ObjectIdentity() const noexcept {return Target;}
@@ -277,6 +319,26 @@ inline CatalogInputVersionSource ReadGpuPublicationInputFamily(const std::shared
 inline CatalogInputVersionSource ReadGpuPublicationInputFamily(const std::shared_ptr<const UTextureCube> &)
 {return {};}
 inline CatalogInputVersionSource ReadGpuPublicationInputFamily(const std::shared_ptr<const BlockDefinitionCatalog> &)
+{return {};}
+inline CatalogInputVersionSource ReadRuntimeTextInputFamily(const std::shared_ptr<const ProceduralSettings> &root)
+{
+  CatalogInputVersionSource out;
+  out.CaptureRuntimeText<ProceduralSettings,1>(root); // Actual typed runtime settings source capture.
+  return out;
+}
+inline CatalogInputVersionSource ReadRuntimeTextInputFamily(const std::shared_ptr<const WorldGenContext> &root)
+{CatalogInputVersionSource out;out.CaptureRuntimeText<WorldGenContext,2>(root);return out;}
+inline CatalogInputVersionSource ReadRuntimeTextInputFamily(const std::shared_ptr<const UWorld> &root)
+{CatalogInputVersionSource out;out.CaptureRuntimeText<UWorld,3>(root);return out;}
+inline CatalogInputVersionSource ReadRuntimeTextInputFamily(const std::shared_ptr<const UPipelineChunkPopulator> &root)
+{CatalogInputVersionSource out;out.CaptureRuntimeText<UPipelineChunkPopulator,4>(root);return out;}
+inline CatalogInputVersionSource ReadRuntimeTextInputFamily(const std::shared_ptr<const UBlockRegistry> &root)
+{CatalogInputVersionSource out;out.CaptureRuntimeName(root);return out;}
+inline CatalogInputVersionSource ReadRuntimeTextInputFamily(const std::shared_ptr<const std::string> &)
+{return {};}
+inline CatalogInputVersionSource ReadRuntimeTextInputFamily(const std::shared_ptr<const WorldGenSets> &)
+{return {};}
+inline CatalogInputVersionSource ReadRuntimeTextInputFamily(const std::shared_ptr<const RuntimeTextInputSourceSnapshot> &)
 {return {};}
 
 // Bounded stack metadata for one selected input version per named family.

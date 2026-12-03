@@ -6,6 +6,7 @@
 #include "Test/WorldInputsWorldBindingFixture.h"
 #include "Test/WorldInputsSourceFixture.h"
 #include "Test/RuntimeTextSourceFixture.h"
+#include "Test/RuntimeTextTypedSourceFixture.h"
 #include "Test/TwoWorldCatalogOwnerJoinFixture.h"
 #include <fstream>
 #include <iostream>
@@ -83,6 +84,8 @@ int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;
   const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
+    if(argc==3&&std::string(argv[1])=="--runtime-text-typed-source")
+      return runtime_text_typed_source_fixture::Run(argv[2]);
     if(argc==3&&std::string(argv[1])=="--runtime-text-source")
       return runtime_text_source_fixture::Run(argv[2]);
     if(argc==3&&std::string(argv[1])=="--world-inputs-full-source")
