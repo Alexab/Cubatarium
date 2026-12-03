@@ -514,6 +514,7 @@ inline int Accepted(const char *path)
 }
 }
 #include "Test/GpuPublicationSourceFixture.h"
+#include "Test/GpuPublicationTypedSourceFixture.h"
 namespace cutum
 {
 void ObserveTextureCreated(unsigned int name)noexcept{texture_publication_fixture::Record(name);}
@@ -538,7 +539,9 @@ int main(int argc,char **argv)
   GLFWwindow *window=glfwCreateWindow(32,32,"Texture publication verification",nullptr,nullptr);if(!window){glfwTerminate();return 77;}glfwMakeContextCurrent(window);glewExperimental=GL_TRUE;if(glewInit()!=GLEW_OK){glfwDestroyWindow(window);glfwTerminate();return 77;}while(glGetError()!=GL_NO_ERROR){}
   glPixelStorei(GL_PACK_ALIGNMENT,1);glPixelStorei(GL_UNPACK_ALIGNMENT,1);int result=1;
   try{
-    if(argc==3 && std::string(argv[1])=="--gpu-publication-source")
+    if(argc==3 && std::string(argv[1])=="--gpu-publication-typed-source")
+      result=cutum::gpu_publication_typed_source_fixture::Run(argv[2]);
+    else if(argc==3 && std::string(argv[1])=="--gpu-publication-source")
       result=cutum::gpu_publication_source_fixture::Run(argv[2]);
     else if(argc>1 && std::string(argv[1])=="--baseline")
       result=texture_publication_fixture::Baseline(argc>2?argv[2]:nullptr);

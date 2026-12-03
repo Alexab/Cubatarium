@@ -6,6 +6,7 @@
 #include "WorldGen/Core/ManagedCatalogDocument.h"
 #include "WorldGen/Core/WorldGenInputState.h"
 #include "Render/Textures/TextureCube.h"
+#include "Blocks/BlockDefinitionStorage.h"
 #include <array>
 #include <cstdint>
 #include <memory>
@@ -27,6 +28,13 @@ inline RetainedCatalogEnvelope ComposeBlockMergeInputPayload(size_t root,size_t 
   NameStorageEnvelope n{root,known&&!overflow,overflow};NameStorageAdd(n,child);
   return {n.requested,0,n.supported&&!n.overflow,n.overflow};
 }
+inline RetainedCatalogEnvelope ComposeGpuPublicationInputPayload(size_t own,size_t base,size_t factories,
+    size_t definitions,size_t decoder,bool known,bool overflow) noexcept
+{
+  NameStorageEnvelope n{own,known&&!overflow,overflow};
+  NameStorageAdd(n,base);NameStorageAdd(n,factories);NameStorageAdd(n,definitions);
+  return {n.requested,decoder,n.supported&&!n.overflow&&decoder<=n.requested,n.overflow};
+}
 class CatalogInputVersionSource;
 inline CatalogInputVersionSource ReadBlockMergeInputFamily(const std::shared_ptr<const UBlockMergeRegistry> &root);
 inline CatalogInputVersionSource ReadFeaturesRefsInputFamily(const CatalogInputSourcePublication<ObjectFeatureConfig> &features,
@@ -40,6 +48,7 @@ inline CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr
 inline CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const UTextureCubeStorage::AtlasDecodeBatch> &root);
 inline CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const UTextureCubeStorage::OwnedCubeAtlasPixels> &root);
 inline CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const OwnedLegacyCubeDescriptor> &root);
+inline CatalogInputVersionSource ReadGpuPublicationInputFamily(const std::shared_ptr<const UTextureCubeStorage> &root);
 
 // One typed input version,not a declaration of the whole live-owner domain.
 // No strong payload lease or allocation history is retained. The weak key is
@@ -58,6 +67,7 @@ class CatalogInputVersionSource
   friend CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const UTextureCubeStorage::AtlasDecodeBatch> &);
   friend CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const UTextureCubeStorage::OwnedCubeAtlasPixels> &);
   friend CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const OwnedLegacyCubeDescriptor> &);
+  friend CatalogInputVersionSource ReadGpuPublicationInputFamily(const std::shared_ptr<const UTextureCubeStorage> &);
   std::weak_ptr<const void> Control;
   std::weak_ptr<const void> PeerControl;
   std::weak_ptr<const void> ChildControl;
@@ -160,6 +170,36 @@ class CatalogInputVersionSource
     if(!root)return;Control=root;Target=root.get();Family=CatalogInputFamily::CpuTexture;
     Reader=ReadCpuTexture<T,Kind>;Captured=Reader(Target,*this);
   }
+  static CatalogInputSourceObservation ReadGpuPublication(const void *p,const CatalogInputVersionSource &self)
+  {
+    const auto &root=*static_cast<const UTextureCubeStorage*>(p);
+    const auto own=root.GetPublicationInputSourceSnapshot();
+    const auto &base=root.TextureBaseStorageInstance;
+    const auto bases=base?base->GetInputSourceSnapshot():CpuTextureInputSourceSnapshot{};
+    const auto catalog=root.BlockDefinitions?root.BlockDefinitions->GetCatalogSnapshot():nullptr;
+    // The immutable declaration already includes its catalog factory. Read only
+    // current producer metadata;never traverse maps or decoded data here.
+    const size_t definitions=catalog?catalog->RetainedPublicationSourceUpper():0;
+    StlSourceStorage factories;
+    if(base)factories.SharedObject<UTextureBaseStorage>();
+    if(root.BlockDefinitions)factories.SharedObject<UBlockDefinitionStorage>();
+    const bool baseKey=base.get()==self.PeerTarget&&
+      !base.owner_before(self.PeerControl)&&!self.PeerControl.owner_before(base);
+    const bool childKey=!catalog.owner_before(self.ChildControl)&&!self.ChildControl.owner_before(catalog);
+    const bool known=own.revision&&own.payload.supported&&factories.bytes.supported&&baseKey&&childKey&&
+      (!base||(bases.revision&&bases.payload.supported))&&(!root.BlockDefinitions||(catalog&&definitions));
+    const bool overflow=own.payload.overflow||factories.bytes.overflow||(base&&bases.payload.overflow);
+    return {{own.revision,base?bases.revision:0,reinterpret_cast<uintptr_t>(catalog.get())},
+      ComposeGpuPublicationInputPayload(own.payload.requested,base?bases.payload.requested:0,
+        factories.bytes.requested,definitions,base?bases.decoder_request_bytes:0,known,overflow)};
+  }
+  void CaptureGpuPublication(const std::shared_ptr<const UTextureCubeStorage> &root)
+  {
+    if(!root)return;Control=root;Target=root.get();PeerControl=root->TextureBaseStorageInstance;
+    PeerTarget=root->TextureBaseStorageInstance.get();
+    if(root->BlockDefinitions)ChildControl=root->BlockDefinitions->GetCatalogSnapshot();
+    Family=CatalogInputFamily::GpuPublication;Reader=ReadGpuPublication;Captured=Reader(Target,*this);
+  }
 public:
   CatalogInputFamily InputFamily() const noexcept {return Family;}
   const void *ObjectIdentity() const noexcept {return Target;}
@@ -227,6 +267,16 @@ inline CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr
 inline CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const UTextureCubeStorage::CubeAtlasPixels> &)
 {return {};}
 inline CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const LegacyCubeDescriptor> &)
+{return {};}
+inline CatalogInputVersionSource ReadGpuPublicationInputFamily(const std::shared_ptr<const UTextureCubeStorage> &root)
+{
+  CatalogInputVersionSource out;
+  out.CaptureGpuPublication(root); // Actual typed GPU publication source capture.
+  return out;
+}
+inline CatalogInputVersionSource ReadGpuPublicationInputFamily(const std::shared_ptr<const UTextureCube> &)
+{return {};}
+inline CatalogInputVersionSource ReadGpuPublicationInputFamily(const std::shared_ptr<const BlockDefinitionCatalog> &)
 {return {};}
 
 // Bounded stack metadata for one selected input version per named family.

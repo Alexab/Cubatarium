@@ -1,0 +1,31 @@
+{
+  "schema": "s4.02.a02.gpu-publication-gp2-preregistration.v1",
+  "status": "REGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+  "baseline_head": "4f420936344b21aeaa0452f6ca0639197e7ebef1",
+  "scope": "Original G25-G31 only. GP1 G01-G24 accepted and preserved. GP3 G32-G36 remains mandatory;GpuPublication family stays unqualified7/9 until GP3. All original S0-S6/A03/A04/E12 and remaining cards retained.",
+  "producer_map": "Actual prepared texture metadata -> root current source;actual base writers -> base current source;actual definition publication -> immutable declared upper -> typed weak version source -> sourced input frame -> existing owner binder. No completed graph census or historical peaks in production.",
+  "production_paths": ["src/WorldGen/Core/CatalogInputFamilySource.h"],
+  "test_paths": ["src/Test/GpuPublicationTypedSourceFixture.h", "src/Test/GpuPublicationEightFamiliesFixture.h", "src/Test/TexturePublicationDriverTest.cpp", "src/Test/WorldGenScatterBlockResolveTest.cpp"],
+  "cases": [
+    {"id":"G25","gate":"Typed actual base transitive source;default base factory once;child-only base mutation invalidates old source/frame without root mutation;independent root stays current;native full pixels preserved"},
+    {"id":"G26","gate":"Typed actual immutable definition declared source and wrapper factory once;catalog factory already in declaration;emission-only successor invalidates despite unchanged geometry lineage and unchanged texture/base revisions"},
+    {"id":"G27","gate":"Definition wrapper rebinding with shared catalog invalidates;exact same pointer/control alias rebind is allocation-free no-op"},
+    {"id":"G28","gate":"Actual root aliases,independent roots/control conflicts,wrong family/all stamp fields,null/expired;default/ReplaceAll transitive live requests;cross-thread strong retirement leaves only root/base/catalog weak shells then zero"},
+    {"id":"G29","gate":"Unfed definition publication remains unsupported;detached mutable catalog/cube copies and raw projections cannot borrow source;known rebind requires fresh capture"},
+    {"id":"G30","gate":"Actual eight-family mask255;shared CPU/GPU base overlap rejected;legacy all maxima still cannot fill missing RuntimeText;whole binding unsupported0"},
+    {"id":"G31","gate":"Typed capture/current/add/alias/binder fail-after0 metadata requests0;checked payload/revision overflow refusal;profile136/frame1240 unchanged"}
+  ],
+  "control": "Omit only actual typed GpuPublication capture in factory. Native pixels and existing own source remain valid;typed boundary fails with exit1 before G25-G31. Exact restoration before positive builds.",
+  "commands": [
+    "Source C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1 before all checks",
+    "cmake --build build/desktop-msvc --config Release --target texture_publication_driver_test --parallel 8",
+    "Release texture_publication_driver_test.exe --gpu-publication-typed-source <fresh-report>",
+    "cmake --build build/desktop-msvc --config Release --target worldgen_scatter_block_resolve_test --parallel 8",
+    "Release worldgen_scatter_block_resolve_test.exe --gpu-publication-eight-families <fresh-report>",
+    "Release texture_publication_driver_test.exe --gpu-publication-source <fresh-GP1-regression-report>"
+  ],
+  "timeout_seconds": {"build":1200,"each_execution":1200},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp2-execution-r1;append-only failed attempts;source freeze,control/restoration,build/raw/outcome,independent verification,receipt/index/ledger/commit witness",
+  "acceptance": "All seven original cases pass,expected control fails only typed capture boundary,all original GP1 gates and original native GL oracles preserved. GP2=31/36,2/3 steps only. GP3 fresh CpuTexture/full GL/canonical/provenance/2consumers/full36 receipt remains.",
+  "ownership_scope": "Pinned default MSVC allocator per-selected-input source. Root factory separate;base and definition-wrapper factories once;immutable catalog factory included once in declared upper. Arbitrary external deleter/allocator backing and complete live owner admission remain A03/A04/E12. No GL/driver allocation byte claim. Quiescent typed capture/validation contract retained."
+}

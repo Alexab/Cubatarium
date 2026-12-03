@@ -501,10 +501,13 @@ static void TestResourceCatalogCensus()
 #include "Test/CpuTextureOwnedSourceFixture.h"
 #include "Test/CpuTextureTypedSourceFixture.h"
 #include "Test/CpuTextureFullSourceFixture.h"
+#include "Test/GpuPublicationEightFamiliesFixture.h"
 #include "Test/PipelineWeakShellFixture.h"
 
 int main(int argc,char **argv)
 {
+  if(argc==3&&std::string(argv[1])=="--gpu-publication-eight-families")
+    return cutum::gpu_publication_eight_families_fixture::Run(argv[2]);
   if(argc==3&&std::string(argv[1])=="--cpu-texture-full-source")
     return cutum::cpu_texture_full_source_fixture::Run(argv[2]);
   if(argc==3&&std::string(argv[1])=="--cpu-texture-typed-source")
