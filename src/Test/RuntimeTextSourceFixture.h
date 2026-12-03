@@ -6,6 +6,20 @@
 namespace cutum::runtime_text_source_fixture
 {
 using Json=nlohmann::json;namespace fs=std::filesystem;
+// Keep the observer's original zero-live/zero-block precondition. Report a
+// finite fixture diagnostic rather than terminating before the JSON receipt.
+class CheckedScope
+{
+  std::optional<observation::Scope> Epoch;
+public:
+  explicit CheckedScope(size_t failure=SIZE_MAX)
+  {
+    const auto before=observation::Snapshot();
+    if(before.active||before.live||before.blocks)
+      throw std::runtime_error("nonempty observed epoch before next case:live="+std::to_string(before.live)+",blocks="+std::to_string(before.blocks));
+    Epoch.emplace(failure);
+  }
+};
 inline void Author(ProceduralSettings &value)
 {value.SeedText.assign(8193,'s');value.WorldGenPackId.assign(61,'p');value.WorldGenPresetId.assign(4097,'r');}
 inline bool Values(const ProceduralSettings &value)
@@ -27,7 +41,7 @@ inline bool Exact(const RuntimeTextInputSourceSnapshot &source,const ProceduralS
 template<class Populate,class Oracle>Json ObserveSettings(Populate populate,Oracle oracle)
 {
   std::optional<ProceduralSettings> owner;observation::Counts counts;bool operation=false;
-  {observation::Scope epoch;owner.emplace();operation=populate(*owner);counts=observation::Snapshot();}
+  {CheckedScope epoch;owner.emplace();operation=populate(*owner);counts=observation::Snapshot();}
   const auto source=ReadRuntimeTextInputSource(*owner);const bool exact=Exact(source,*owner)&&source.payload.requested==counts.live;
   const bool values=oracle(*owner);owner.reset();const bool zero=!observation::Snapshot().live&&!observation::Snapshot().blocks;
   return {{"pass",operation&&exact&&values&&zero},{"source",source.payload.requested},{"ordinary",counts.live},{"fields",source.requests},{"attempts",counts.attempts},{"values",values},{"retired",zero}};
@@ -35,7 +49,7 @@ template<class Populate,class Oracle>Json ObserveSettings(Populate populate,Orac
 inline Json ObserveName(UBlockRegistry &registry,BlockId id,const std::string &expected)
 {
   UBlockRegistry::ReleaseThreadName();observation::Counts counts;bool values=false;
-  {observation::Scope epoch;values=registry.GetTypeNameById(id)==expected;counts=observation::Snapshot();}
+  {CheckedScope epoch;values=registry.GetTypeNameById(id)==expected;counts=observation::Snapshot();}
   const auto source=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot();
   const bool exact=source.payload.supported&&!source.payload.overflow&&source.payload.requested==counts.live&&source.requests[3]==Request(UBlockRegistry::GetThreadNameForCensus());
   UBlockRegistry::ReleaseThreadName();const bool zero=!observation::Snapshot().live&&!observation::Snapshot().blocks;
@@ -54,11 +68,11 @@ inline int Run(const char *reportPath)
     for(const auto &[label,pass]:std::array<std::pair<const char*,bool>,3>{{{"complete_string_values",values},{"independent_external_backing",backing},{"exact_fixed_source",known}}})
       report["boundary_checks"].push_back({{"check",label},{"pass",pass}});
     if(!values||!backing||!known){report["status"]="FAIL_BOUNDARY";report["failures"]=1;report["remaining"]="NOT_RUN_EXPECTED_CONTROL_BOUNDARY";std::ofstream stream(output);stream<<report.dump(2)<<'\n';return stream?1:2;}
-    bool defaults=false;{observation::Scope epoch(0);ProceduralSettings value;const auto source=ReadRuntimeTextInputSource(value);defaults=source.payload.supported&&!source.payload.requested&&!observation::Snapshot().attempts;}
+    bool defaults=false;{CheckedScope epoch(0);ProceduralSettings value;const auto source=ReadRuntimeTextInputSource(value);defaults=source.payload.supported&&!source.payload.requested&&!observation::Snapshot().attempts;}
     check("R01",defaults);
     check("R02",observed("three_long_settings",ObserveSettings([](auto &v){Author(v);return true;},Values)));
     bool retained=false;const bool spare=observed("spare_short_empty_settings",ObserveSettings([&](auto &v){Author(v);v.SeedText.reserve(262144);v.SeedText.clear();v.WorldGenPackId="p";v.WorldGenPresetId="";retained=ReadRuntimeTextInputSource(v).payload.requested>262144;return retained;},[](const auto &v){return v.SeedText.empty()&&v.WorldGenPackId=="p"&&v.WorldGenPresetId.empty();}));
-    bool release=false;{observation::Scope epoch;ProceduralSettings v;Author(v);ReleaseRuntimeSettingsText(v);release=ReadRuntimeTextInputSource(v).payload.supported&&!ReadRuntimeTextInputSource(v).payload.requested&&!observation::Snapshot().live;}
+    bool release=false;{CheckedScope epoch;ProceduralSettings v;Author(v);ReleaseRuntimeSettingsText(v);release=ReadRuntimeTextInputSource(v).payload.supported&&!ReadRuntimeTextInputSource(v).payload.requested&&!observation::Snapshot().live;}
     check("R03",spare&&retained&&release);
     const bool copy=observed("settings_copy",ObserveSettings([&](auto &v){v=ProceduralSettings(boundary);return true;},Values));
     const bool assignment=observed("settings_copy_assignment_retains_capacity",ObserveSettings([&](auto &v){v.SeedText.reserve(262144);v=boundary;return v.SeedText.capacity()>=262144;},Values));check("R04",copy&&assignment);
@@ -68,7 +82,7 @@ inline int Run(const char *reportPath)
     std::atomic<uint64_t> exhausted{UINT64_MAX};check("R06",overflow.payload.overflow&&!overflow.payload.supported&&!unknown.payload.supported&&IssueRuntimeTextThreadIncarnation(exhausted)==0&&!std::is_constructible_v<CatalogInputVersionSource,RuntimeTextInputSourceSnapshot>);
 
     std::optional<UWorld> world;world.emplace(nullptr,nullptr);observation::Counts worldCounts;std::string ownerLabel(137,'o');bool worldValues=false;
-    {observation::Scope epoch;world->SetProceduralSettings(boundary,false);world->SetResourcePackSelection({}, {},ownerLabel);worldCounts=observation::Snapshot();}
+    {CheckedScope epoch;world->SetProceduralSettings(boundary,false);world->SetResourcePackSelection({}, {},ownerLabel);worldCounts=observation::Snapshot();}
     auto worldSource=ReadRuntimeTextInputSource(*world);const bool worldExact=Exact(worldSource,world->GetProceduralSettings(),&world->GetWorldgenOwnerPackId())&&worldSource.payload.requested==worldCounts.live;
     ProceduralSettings small;small.SeedText="short";world->SetProceduralSettings(small,false);world->SetResourcePackSelection({}, {},"owner");
     worldSource=ReadRuntimeTextInputSource(*world);worldValues=world->GetProceduralSettings().SeedText=="short"&&world->GetWorldgenOwnerPackId()=="owner"&&worldSource.payload.requested==worldCounts.live;
@@ -77,7 +91,7 @@ inline int Run(const char *reportPath)
 
     auto definitions=MakePipelineStorageDefinitions();UBlockRegistry registry(nullptr,definitions);UBlockWorld blockWorld;
     std::optional<WorldGenContext> context;observation::Counts contextCounts;
-    {observation::Scope epoch;context.emplace(blockWorld,registry,boundary);context->WorldgenOwnerPackId=ownerLabel;contextCounts=observation::Snapshot();}
+    {CheckedScope epoch;context.emplace(blockWorld,registry,boundary);context->WorldgenOwnerPackId=ownerLabel;contextCounts=observation::Snapshot();}
     const auto contextSource=ReadRuntimeTextInputSource(*context);const bool contextExact=Exact(contextSource,context->Settings,&context->WorldgenOwnerPackId)&&contextSource.payload.requested==contextCounts.live&&Values(context->Settings);
     context->Settings=ProceduralSettings(boundary);const bool refresh=Exact(ReadRuntimeTextInputSource(*context),context->Settings,&context->WorldgenOwnerPackId);
     ReleaseRuntimeSettingsText(context->Settings);std::string{}.swap(context->WorldgenOwnerPackId);const bool contextRelease=!ReadRuntimeTextInputSource(*context).payload.requested;
@@ -85,7 +99,7 @@ inline int Run(const char *reportPath)
     report["context"]={{"source",contextSource.payload.requested},{"ordinary",contextCounts.live},{"exact",contextExact},{"refresh",refresh},{"release",contextRelease}};
 
     std::optional<UColumnSampleBuilder> sample;observation::Counts sampleCounts;
-    {observation::Scope epoch;sample.emplace(nullptr,nullptr,boundary);sampleCounts=observation::Snapshot();}
+    {CheckedScope epoch;sample.emplace(nullptr,nullptr,boundary);sampleCounts=observation::Snapshot();}
     ProceduralSettings stripped=boundary;ReleaseRuntimeSettingsText(stripped);UColumnSampleBuilder neutral(nullptr,nullptr,stripped);
     const auto a=sample->Build(9,-12),b=neutral.Build(9,-12);const auto sampleSource=sample->GetRuntimeTextInputSourceSnapshot();
     const bool sampleValues=a.RawSurfaceY==b.RawSurfaceY&&a.SurfaceY==b.SurfaceY&&a.PreliminarySurfaceY==b.PreliminarySurfaceY&&a.MacroHeight01==b.MacroHeight01&&Values(boundary);
@@ -93,11 +107,11 @@ inline int Run(const char *reportPath)
     report["sampling"]={{"source",sampleSource.payload.requested},{"ordinary",sampleCounts.live},{"copy_then_release_attempts",sampleCounts.attempts},{"sampling_values",sampleValues}};sample.reset();
 
     std::optional<UPipelineChunkPopulator> populator;observation::Counts populatorCounts;
-    {observation::Scope epoch;populator.emplace(registry,nullptr,ownerLabel);populatorCounts=observation::Snapshot();}
+    {CheckedScope epoch;populator.emplace(registry,nullptr,ownerLabel);populatorCounts=observation::Snapshot();}
     auto populatorSource=ReadRuntimeTextInputSource(*populator);const bool label=populatorSource.payload.supported&&populatorSource.payload.requested==populatorCounts.live&&populatorSource.requests[3]==Request(ownerLabel);
     std::optional<UPipelineChunkPopulator> copyPopulator;populator.reset();bool retired=!observation::Snapshot().live;
     UPipelineChunkPopulator original(registry,nullptr,ownerLabel);
-    {observation::Scope epoch;copyPopulator.emplace(original);populatorCounts=observation::Snapshot();}
+    {CheckedScope epoch;copyPopulator.emplace(original);populatorCounts=observation::Snapshot();}
     populatorSource=ReadRuntimeTextInputSource(*copyPopulator);const bool copied=populatorSource.payload.supported&&populatorSource.payload.requested==populatorCounts.live;copyPopulator.reset();
     check("R10",label&&copied&&retired&&!observation::Snapshot().live&&!observation::Snapshot().blocks);
     report["populator"]={{"source",populatorSource.payload.requested},{"ordinary",populatorCounts.live},{"constructor",label},{"copy",copied}};
@@ -105,7 +119,7 @@ inline int Run(const char *reportPath)
     std::unordered_map<BlockId,BlockDefinition> byId;std::unordered_map<std::string,BlockId> names;
     for(const auto &[id,name]:std::array<std::pair<BlockId,std::string>,2>{{{501,std::string(8193,'n')},{502,"short"}}}){BlockDefinition value;value.Id=id;value.Name=name;byId.emplace(id,value);names.emplace(name,id);}definitions->ReplaceAll(std::move(byId),std::move(names));registry.Reload();
     const auto name=std::string(8193,'n');const auto normal=ObserveName(registry,501,name);bool shortRetains=false;
-    UBlockRegistry::ReleaseThreadName();{observation::Scope epoch;registry.GetTypeNameById(501);const auto large=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot();registry.GetTypeNameById(502);const auto smallSource=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot();shortRetains=UBlockRegistry::GetThreadNameForCensus()=="short"&&smallSource.payload.supported&&smallSource.payload.requested==large.payload.requested&&smallSource.payload.requested==observation::Snapshot().live;}
+    UBlockRegistry::ReleaseThreadName();{CheckedScope epoch;registry.GetTypeNameById(501);const auto large=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot();registry.GetTypeNameById(502);const auto smallSource=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot();shortRetains=UBlockRegistry::GetThreadNameForCensus()=="short"&&smallSource.payload.supported&&smallSource.payload.requested==large.payload.requested&&smallSource.payload.requested==observation::Snapshot().live;}
     UBlockRegistry::ReleaseThreadName();const bool nameZero=!observation::Snapshot().live&&!observation::Snapshot().blocks;
     const auto folder=output.parent_path()/(output.stem().string()+"-owned-files");if(!fs::create_directory(folder))throw std::runtime_error("fresh RuntimeText source files");
     auto merge=catalog_input_family_source_fixture::Prepare(folder/"merge");registry.SetMergeRegistry(merge.root);const auto descriptor=merge.root->GetCubeDescriptors().at(0);
@@ -115,14 +129,14 @@ inline int Run(const char *reportPath)
     bool refusals=true;report["TLS_refusals"]=Json::array();
     for(size_t offset=0;offset<normal["attempts"].get<size_t>();++offset){
       registry.GetTypeNameById(502);const auto before=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot();bool caught=false;
-      {observation::Scope epoch(offset);try{registry.GetTypeNameById(501);}catch(const std::bad_alloc &){caught=true;}}
+      {CheckedScope epoch(offset);try{registry.GetTypeNameById(501);}catch(const std::bad_alloc &){caught=true;}}
       const auto kept=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot();const bool preserve=UBlockRegistry::GetThreadNameForCensus()=="short"&&kept.payload.requested==before.payload.requested&&kept.identity==before.identity&&kept.incarnation==before.incarnation&&!observation::Snapshot().live;
-      bool retry=false;{observation::Scope epoch;retry=registry.GetTypeNameById(501)==name&&UBlockRegistry::GetCallingThreadNameInputSourceSnapshot().payload.requested==observation::Snapshot().live;}
+      bool retry=false;{CheckedScope epoch;retry=registry.GetTypeNameById(501)==name&&UBlockRegistry::GetCallingThreadNameInputSourceSnapshot().payload.requested==observation::Snapshot().live;}
       UBlockRegistry::ReleaseThreadName();const bool zero=!observation::Snapshot().live&&!observation::Snapshot().blocks;
       refusals=refusals&&caught&&preserve&&retry&&zero;report["TLS_refusals"].push_back({{"offset",offset},{"caught",caught},{"preserved",preserve},{"retry",retry},{"retired",zero}});
     }
     registry.GetTypeNameById(502);const auto before=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot();bool noWrite=false,zeroRequests=false;
-    {observation::Scope epoch(0);noWrite=registry.GetTypeNameById(65000).empty()&&UBlockRegistry::GetThreadNameForCensus()=="short"&&UBlockRegistry::GetCallingThreadNameInputSourceSnapshot().identity==before.identity;UBlockRegistry::ReleaseThreadName();const auto empty=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot();zeroRequests=empty.payload.supported&&!empty.payload.requested&&empty.incarnation==before.incarnation&&!observation::Snapshot().attempts;}
+    {CheckedScope epoch(0);noWrite=registry.GetTypeNameById(65000).empty()&&UBlockRegistry::GetThreadNameForCensus()=="short"&&UBlockRegistry::GetCallingThreadNameInputSourceSnapshot().identity==before.identity;UBlockRegistry::ReleaseThreadName();const auto empty=UBlockRegistry::GetCallingThreadNameInputSourceSnapshot();zeroRequests=empty.payload.supported&&!empty.payload.requested&&empty.incarnation==before.incarnation&&!observation::Snapshot().attempts;}
     check("R12",normal["attempts"].get<size_t>()>0&&refusals&&noWrite&&zeroRequests);
     report["TLS"]={{"large_to_short_retains",shortRetains},{"nonwriting_lookup",noWrite},{"release_zero_requests",zeroRequests},{"global_key_bytes",UBlockRegistry::ThreadNameSourceGlobalInlineBytes()},{"tls_key_bytes",UBlockRegistry::ThreadNameSourceTlsInlineBytes()}};
   }catch(const std::exception &error){++failures;report["exception"]=error.what();}
