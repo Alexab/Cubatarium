@@ -307,7 +307,7 @@ struct Draw{
        {"surface_point_bindings",{{"mode",Uniform(program,"uSurfacePointMode",1,true)},{"inverse",Uniform(program,"uSurfaceInverseMvp",16)}}}};
       if(!PixelOkay(Row["before"])||!NestedOkay(Row["state"])||QueryFailed||!NoError()){C->Fault("before_issue_query_or_restore_error");return;}
       Row["opaque_guard_before"]=OpaqueGuard(program);if(Row["opaque_guard_before"]["status"]=="INCOMPLETE")C->Fault("opaque_guard_operand_missing");
-      GLint current=0;glGetIntegerv(GL_CURRENT_PROGRAM,&current);if(GLuint(current)!=program||std::strcmp(store,"cpu_staging")||count<=0||count%3||size_t(count)>MaxIndices){C->Fault("unsupported_direct_draw_shape");return;}
+      GLint sourceProgram=0;glGetIntegerv(GL_CURRENT_PROGRAM,&sourceProgram);if(GLuint(sourceProgram)!=program||std::strcmp(store,"cpu_staging")||count<=0||count%3||size_t(count)>MaxIndices){C->Fault("unsupported_direct_draw_shape");return;}
       const auto *cpu=C->Floor.World.GetMeshService().GetCache().TryGetGreedyBatch({coord,batch,block});
       if(!cpu||cpu->indices.size()!=size_t(count)||cpu->vertices.empty()||cpu->vertices.size()>MaxVertices||cpu->renderLightBinding.get()!=binding){C->Fault("source_batch_owner_or_bound_mismatch");return;}
       const auto physical=Uniform(program,"uUseSurfaceSectionLight",1,true);if(physical.is_null()||physical[0].get<int>()!=0)C->Fault("INCOMPLETE_physical_atlas_membership_not_supported_by_this_Flat_slice");
