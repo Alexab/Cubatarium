@@ -5,6 +5,7 @@
 #include "WorldGen/Core/WorldGenRefs.h"
 #include "WorldGen/Core/ManagedCatalogDocument.h"
 #include "WorldGen/Core/WorldGenInputState.h"
+#include "Render/Textures/TextureCube.h"
 #include <array>
 #include <cstdint>
 #include <memory>
@@ -35,6 +36,10 @@ inline CatalogInputVersionSource ReadPackRegistryInputFamily(const CatalogInputS
 inline CatalogInputVersionSource ReadPrefabLibraryInputFamily(const std::shared_ptr<const UObjectLibrary> &root);
 inline CatalogInputVersionSource ReadPrefabDefinitionInputFamily(const CatalogInputSourcePublication<WorldObjectDefinition> &definition);
 inline CatalogInputVersionSource ReadWorldInputsInputFamily(const std::shared_ptr<const WorldGenInputState> &root);
+inline CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const UTextureBaseStorage> &root);
+inline CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const UTextureCubeStorage::AtlasDecodeBatch> &root);
+inline CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const UTextureCubeStorage::OwnedCubeAtlasPixels> &root);
+inline CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const OwnedLegacyCubeDescriptor> &root);
 
 // One typed input version,not a declaration of the whole live-owner domain.
 // No strong payload lease or allocation history is retained. The weak key is
@@ -49,6 +54,10 @@ class CatalogInputVersionSource
   friend CatalogInputVersionSource ReadPrefabLibraryInputFamily(const std::shared_ptr<const UObjectLibrary> &);
   friend CatalogInputVersionSource ReadPrefabDefinitionInputFamily(const CatalogInputSourcePublication<WorldObjectDefinition> &);
   friend CatalogInputVersionSource ReadWorldInputsInputFamily(const std::shared_ptr<const WorldGenInputState> &);
+  friend CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const UTextureBaseStorage> &);
+  friend CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const UTextureCubeStorage::AtlasDecodeBatch> &);
+  friend CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const UTextureCubeStorage::OwnedCubeAtlasPixels> &);
+  friend CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const OwnedLegacyCubeDescriptor> &);
   std::weak_ptr<const void> Control;
   std::weak_ptr<const void> PeerControl;
   std::weak_ptr<const void> ChildControl;
@@ -139,6 +148,18 @@ class CatalogInputVersionSource
     if(!root)return;Control=root;Target=root.get();ChildControl=root->ResolvedFeatures().Diagnostics.Snapshot();
     Family=CatalogInputFamily::WorldInputs;Reader=ReadWorldInputs;Captured=Reader(Target,*this);
   }
+  template<class T,uint64_t Kind>static CatalogInputSourceObservation ReadCpuTexture(const void *p,const CatalogInputVersionSource &)
+  {
+    const auto s=static_cast<const T*>(p)->GetInputSourceSnapshot();
+    // The decoder component is already part of the retained payload.
+    return {{s.revision,Kind,0},{s.payload.requested,s.decoder_request_bytes,
+      s.payload.supported&&!s.payload.overflow&&s.revision&&s.decoder_request_bytes<=s.payload.requested,s.payload.overflow}};
+  }
+  template<class T,uint64_t Kind>void CaptureCpuTexture(const std::shared_ptr<const T> &root)
+  {
+    if(!root)return;Control=root;Target=root.get();Family=CatalogInputFamily::CpuTexture;
+    Reader=ReadCpuTexture<T,Kind>;Captured=Reader(Target,*this);
+  }
 public:
   CatalogInputFamily InputFamily() const noexcept {return Family;}
   const void *ObjectIdentity() const noexcept {return Target;}
@@ -191,6 +212,22 @@ inline CatalogInputVersionSource ReadPrefabDefinitionInputFamily(const CatalogIn
 {CatalogInputVersionSource out;out.CaptureDefinition(definition);return out;}
 inline CatalogInputVersionSource ReadWorldInputsInputFamily(const std::shared_ptr<const WorldGenInputState> &root)
 {CatalogInputVersionSource out;out.CaptureWorldInputs(root);return out;}
+inline CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const UTextureBaseStorage> &root)
+{
+  CatalogInputVersionSource out;
+  out.CaptureCpuTexture<UTextureBaseStorage,1>(root); // Actual typed CPU base source capture.
+  return out;
+}
+inline CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const UTextureCubeStorage::AtlasDecodeBatch> &root)
+{CatalogInputVersionSource out;out.CaptureCpuTexture<UTextureCubeStorage::AtlasDecodeBatch,2>(root);return out;}
+inline CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const UTextureCubeStorage::OwnedCubeAtlasPixels> &root)
+{CatalogInputVersionSource out;out.CaptureCpuTexture<UTextureCubeStorage::OwnedCubeAtlasPixels,3>(root);return out;}
+inline CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const OwnedLegacyCubeDescriptor> &root)
+{CatalogInputVersionSource out;out.CaptureCpuTexture<OwnedLegacyCubeDescriptor,4>(root);return out;}
+inline CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const UTextureCubeStorage::CubeAtlasPixels> &)
+{return {};}
+inline CatalogInputVersionSource ReadCpuTextureInputFamily(const std::shared_ptr<const LegacyCubeDescriptor> &)
+{return {};}
 
 // Bounded stack metadata for one selected input version per named family.
 // The producer factories establish tags;caller-supplied scalar maxima do not.
