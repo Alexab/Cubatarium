@@ -99,7 +99,14 @@ inline int Run(const char *path)
     const auto limit=fullStreamer.GetTerrainColumnAdmissionLimit();Require(limit==50,"actual small ordinary threshold");
     for(int i=0;i<static_cast<int>(limit);++i)fullManager.EnsureChunk({100+i,-4,9});
     int calls=0;fullStreamer.SetCallbacks([&](glm::ivec3 column,uint64_t){++calls;
-      if(column==glm::ivec3(0)){full.SetBlock({0,-64,0},8);return TerrainColumnRead::Loaded;}
+      if(column==glm::ivec3(0))
+      {
+        // Loaded means a validated whole slice, not a single edited voxel.
+        const glm::ivec3 coord(0,-4,0);UChunk disk(coord);disk.SetBlockLocal({0,0,0},8);UBinaryChunkSerializer codec;
+        const auto decoded=codec.Deserialize(codec.Serialize(coord,disk).bytes,coord,registry);
+        Require(ApplyTerrainSliceLoad(full,coord,&decoded,nullptr,{{0,0,0},11},11,false),"actual entry decoded frame installation");
+        return TerrainColumnRead::Loaded;
+      }
       return TerrainColumnRead::Absent;},nullptr,nullptr,nullptr);
     UFrameDeadline::Get().BeginFrame(0);fullStreamer.EnsureDataColumns({glm::ivec3(0)},1);
     Require(fullStreamer.IsTerrainColumnAdmissionFull()&&!calls&&fullManager.GetResidentTerrainColumnCount()==limit,"actual cold request held at capacity");
