@@ -1,4 +1,5 @@
 #pragma once
+#include "WorldGen/Core/RuntimeTextInputSource.h"
 
 #include "WorldGen/Sampling/BiomeSampler.h"
 #include "WorldGen/Sampling/ClimateSampler.h"
@@ -43,6 +44,8 @@ public:
   size_t GetRetainedSeedTextCapacityBytes() const;
   size_t GetRetainedSettingsTextCapacityBytes() const;
   size_t GetRetainedSettingsAlignmentSlack() const noexcept;
+  RuntimeTextInputSourceSnapshot GetRuntimeTextInputSourceSnapshot() const noexcept
+  {return ReadRuntimeTextInputSource(Settings);}
 
 private:
   const UOverworldHeightSampler *HeightSampler;

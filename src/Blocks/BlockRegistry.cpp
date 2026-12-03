@@ -187,6 +187,15 @@ std::string &UBlockRegistry::ThreadNameKeep()
 const std::string &UBlockRegistry::GetThreadNameForCensus()
 {return ThreadNameKeep();}
 
+RuntimeTextInputSourceSnapshot UBlockRegistry::GetCallingThreadNameInputSourceSnapshot() noexcept
+{
+  static std::atomic<uint64_t> clock{0};
+  static thread_local const uint64_t incarnation=IssueRuntimeTextThreadIncarnation(clock);
+  const auto &name=ThreadNameKeep();auto out=ReadRuntimeLabelInputSource(name);
+  out.identity=reinterpret_cast<uintptr_t>(&name);out.incarnation=incarnation;
+  out.payload.supported=out.payload.supported&&incarnation!=0;return out;
+}
+
 void UBlockRegistry::ReleaseThreadName() noexcept
 {std::string{}.swap(ThreadNameKeep());}
 

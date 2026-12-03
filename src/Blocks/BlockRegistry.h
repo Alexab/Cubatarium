@@ -2,6 +2,7 @@
 #define BLOCKREGISTRY_H
 
 #include "Blocks/BlockDefinition.h"
+#include "WorldGen/Core/RuntimeTextInputSource.h"
 #include "World/Math/BlockTypes.h"
 #include <memory>
 #include <shared_mutex>
@@ -46,6 +47,9 @@ public:
   BlockId GetPackBlockIdByTypeName(const std::string &Name) const;
   const std::string &GetTypeNameById(BlockId Id) const;
   static const std::string &GetThreadNameForCensus();
+  static RuntimeTextInputSourceSnapshot GetCallingThreadNameInputSourceSnapshot() noexcept;
+  static constexpr size_t ThreadNameSourceTlsInlineBytes() noexcept {return sizeof(uint64_t);}
+  static constexpr size_t ThreadNameSourceGlobalInlineBytes() noexcept {return sizeof(std::atomic<uint64_t>);}
   static void ReleaseThreadName() noexcept;
 
   bool IsSolid(BlockId Id) const;

@@ -6,8 +6,9 @@
 namespace cutum
 {
 enum class RuntimeInlineCell {LogAdapter,Population,StbiProcess,JsonProcess,StallFlag,
+  RegistryNameClock,
   Pipeline,PopulationClock,Readers,BlockProfiles,MergeName,ActiveBudget,ActiveShared,
-  ActiveStbi,StbiFailure,JsonShape,Pin,WorkerRole,Features,StageClock,EnvironmentVector,ActiveBudgetSource,PopulationObserver,Count};
+  ActiveStbi,StbiFailure,JsonShape,Pin,WorkerRole,Features,StageClock,EnvironmentVector,ActiveBudgetSource,PopulationObserver,RegistryNameKey,Count};
 struct PipelineRuntimeInlineLayout
 {
   size_t whole{},global{},clocks{};

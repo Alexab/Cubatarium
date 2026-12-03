@@ -1,4 +1,5 @@
 #pragma once
+#include "WorldGen/Core/RuntimeTextInputSource.h"
 #include "Core/Memory/GenerationAllocator.h"
 
 #include "World/Chunks/ChunkBuffer.h"
@@ -161,6 +162,7 @@ public:
   ChunkPopulateResult Populate(const ChunkPopulateRequest &request) override;
 
 private:
+  friend RuntimeTextInputSourceSnapshot ReadRuntimeTextInputSource(const UPipelineChunkPopulator &) noexcept;
   UBlockRegistry &Registry;
   UObjectLibrary *Objects;
   std::string WorldgenOwnerPackId;

@@ -42,6 +42,7 @@
 #include "World/Core/FluidColumnSurfaceQuery.h"
 #include "World/Core/RuntimeTuning.h"
 #include "World/Core/World.h"
+#include "WorldGen/Core/RuntimeTextInputSource.h"
 #include "World/Core/WorldThreadState.h"
 #include "World/Core/WorldOwnedCallbacks.h"
 #include "World/Core/WorldFluidFacade.h"
@@ -480,6 +481,9 @@ void WorldColumnMeshDirtyCallback::operator()(int x,int z,int min_y,int max_y)co
   owner->MeshService->MarkColumnMeshDirty(x,z,min_y,max_y);
 }
 void WorldPopulationInvalidationCallback::operator()(glm::ivec3 coord)const {owner->ChunkPopulationPending_.Push(coord);}
+
+RuntimeTextInputSourceSnapshot ReadRuntimeTextInputSource(const UWorld &world) noexcept
+{return ReadRuntimeTextInputSource(world.GetProceduralSettings(),&world.GetWorldgenOwnerPackId());}
 
 UWorld::UWorld(std::shared_ptr<UTextureCubeStorage> texture_cube,
                std::shared_ptr<UViewEngine> views)

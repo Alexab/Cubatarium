@@ -26,7 +26,9 @@ inline RuntimeInlineLayout GetRuntimeCoreInlineLayout() noexcept
   out.Set(RuntimeInlineCell::PopulationClock,pipeline.clocks);
   out.Set(RuntimeInlineCell::Readers,4*sizeof(std::shared_ptr<const void>)+UBlockDefinitionStorage::ThreadReadInlineBytes()+sizeof(std::string));
   out.Set(RuntimeInlineCell::BlockProfiles,sizeof(BlockPhysicsProfile)+sizeof(FluidViewProfile)+sizeof(BlockAnimationSpec));
+  out.Set(RuntimeInlineCell::RegistryNameClock,UBlockRegistry::ThreadNameSourceGlobalInlineBytes());
   out.Set(RuntimeInlineCell::MergeName,sizeof(std::string));
+  out.Set(RuntimeInlineCell::RegistryNameKey,UBlockRegistry::ThreadNameSourceTlsInlineBytes());
   out.Set(RuntimeInlineCell::ActiveBudget,sizeof(ActiveBufferBudget));
   out.Set(RuntimeInlineCell::ActiveShared,sizeof(ActiveScopedSharedResource));
   out.Set(RuntimeInlineCell::ActiveStbi,sizeof(detail::ActiveStbiLedger));

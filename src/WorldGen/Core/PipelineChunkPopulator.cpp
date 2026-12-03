@@ -459,6 +459,9 @@ UPipelineChunkPopulator::UPipelineChunkPopulator(
 {
 }
 
+RuntimeTextInputSourceSnapshot ReadRuntimeTextInputSource(const UPipelineChunkPopulator &owner) noexcept
+{return ReadRuntimeLabelInputSource(owner.WorldgenOwnerPackId);}
+
 static void FinishPopulationCacheStats(
     UComposableWorldGenerator *composable,
     CoarseHeightCacheStats &coarse_cache_stats,
