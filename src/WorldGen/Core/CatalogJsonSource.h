@@ -6,6 +6,7 @@
 #include <limits>
 #include <mutex>
 #include <nlohmann/json.hpp>
+#include "Core/Memory/StlSourceStorage.h"
 
 namespace cutum
 {
@@ -133,9 +134,42 @@ struct CatalogJsonReadWindow
 
 namespace detail
 {
-inline void RetireCatalogJson(nlohmann::json &root,std::vector<nlohmann::json*> &path) noexcept
+// Only the freshly installed value's own requests. Children are fed by their
+// actual SAX insertion events, never by a census of the completed document.
+inline NameStorageEnvelope CatalogJsonSelf(const nlohmann::json &value) noexcept
 {
-  if(!root.is_structured()) {root=nullptr;return;}
+  using Json=nlohmann::json;StlSourceStorage out;
+  if(value.is_object()){out.Add(sizeof(Json::object_t));out.Tree(value.get_ref<const Json::object_t&>());}
+  else if(value.is_array()){out.Add(sizeof(Json::array_t));out.VectorBacking(value.get_ref<const Json::array_t&>());}
+  else if(value.is_string()){out.Add(sizeof(Json::string_t));out.Text(value.get_ref<const Json::string_t&>());}
+  else if(value.is_binary()){out.Add(sizeof(Json::binary_t));out.VectorBacking(value.get_binary());}
+  return out.bytes;
+}
+inline void AddCatalogJsonSource(NameStorageEnvelope &current,const NameStorageEnvelope &part) noexcept
+{
+  current.supported=current.supported&&part.supported;
+  current.overflow=current.overflow||part.overflow;NameStorageAdd(current,part.requested);
+}
+inline void SubtractCatalogJsonSource(NameStorageEnvelope &current,const NameStorageEnvelope &part) noexcept
+{
+  current.supported=current.supported&&part.supported;
+  current.overflow=current.overflow||part.overflow;
+  if(part.requested>current.requested){current.supported=false;current.requested=0;}
+  else current.requested-=part.requested;
+}
+inline NameStorageEnvelope CatalogJsonKey(const nlohmann::json::object_t::key_type &key) noexcept
+{
+  StlSourceStorage out;
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+  using Node=std::_Tree_node<nlohmann::json::object_t::value_type,void*>;
+  out.Add(sizeof(Node));out.Text(key);
+#endif
+  return out.bytes;
+}
+inline void RetireCatalogJson(nlohmann::json &root,std::vector<nlohmann::json*> &path,
+                              NameStorageEnvelope *current=nullptr) noexcept
+{
+  if(!root.is_structured()) {if(current)SubtractCatalogJsonSource(*current,CatalogJsonSelf(root));root=nullptr;return;}
   // Unsupported diagnostic-position builds keep the previous library policy.
   // Supported SAX parsing reserves this path before admitting each container.
   if(path.capacity()==0) return;
@@ -146,13 +180,16 @@ inline void RetireCatalogJson(nlohmann::json &root,std::vector<nlohmann::json*> 
       auto &array=value.get_ref<nlohmann::json::array_t&>();
       auto &child=array.back();
       if(child.is_structured() && !child.empty()) path.push_back(&child);
-      else array.pop_back();
+      else {if(current)SubtractCatalogJsonSource(*current,CatalogJsonSelf(child));array.pop_back();}
     } else if(value.is_object() && !value.empty()) {
       auto &object=value.get_ref<nlohmann::json::object_t&>();
       auto it=std::prev(object.end());
       if(it->second.is_structured() && !it->second.empty()) path.push_back(&it->second);
-      else object.erase(it);
-    } else {value=nullptr;path.pop_back();}
+      else {
+        if(current){SubtractCatalogJsonSource(*current,CatalogJsonSelf(it->second));SubtractCatalogJsonSource(*current,CatalogJsonKey(it->first));}
+        object.erase(it);
+      }
+    } else {if(current)SubtractCatalogJsonSource(*current,CatalogJsonSelf(value));value=nullptr;path.pop_back();}
   }
 }
 struct CatalogJsonRecord
@@ -208,7 +245,20 @@ class CatalogJsonSax
   Json *Member{};
   std::vector<Json*> Containers,Retirement;
   size_t Depth{};
-  void Value() {JsonSourceAdd(Shape.values,1,Shape.overflow);}
+  bool TrackRetained{};
+  NameStorageEnvelope Retained,PreviousArray;
+  NameStorageEnvelope ParentArray() const noexcept {
+    StlSourceStorage out;
+    if(!Containers.empty()&&Containers.back()->is_array())out.VectorBacking(Containers.back()->get_ref<const Json::array_t&>());
+    return out.bytes;
+  }
+  Json *Installed() noexcept {return Containers.empty()?&Root:Containers.back()->is_array()?&Containers.back()->back():Member;}
+  void Value() {JsonSourceAdd(Shape.values,1,Shape.overflow);if(TrackRetained)PreviousArray=ParentArray();}
+  void InstalledValue() noexcept {
+    if(!TrackRetained)return;
+    SubtractCatalogJsonSource(Retained,PreviousArray);AddCatalogJsonSource(Retained,ParentArray());
+    AddCatalogJsonSource(Retained,CatalogJsonSelf(*Installed()));
+  }
   void Text(const Json::string_t &value) {JsonSourceAdd(Shape.string_bytes,value.size(),Shape.overflow);}
   void Enter() {
     JsonSourceAdd(Depth,1,Shape.overflow);Shape.max_depth=std::max(Shape.max_depth,Depth);Value();
@@ -218,30 +268,33 @@ class CatalogJsonSax
     }
   }
   void Entered() {
-    Json *value=Containers.empty()?&Root:Containers.back()->is_array()?&Containers.back()->back():Member;
-    Containers.push_back(value);
+    Containers.push_back(Installed());
   }
 public:
-  CatalogJsonSax(Json &root,CatalogJsonSourceShape &shape):Builder(root,true),Shape(shape),Root(root) {}
+  CatalogJsonSax(Json &root,CatalogJsonSourceShape &shape,bool trackRetained=false):Builder(root,true),Shape(shape),Root(root),
+    TrackRetained(trackRetained),Retained{0,trackRetained&&kCatalogJsonSourceModelSupported&&StlSourceStorage::SupportedProfile(),false} {}
+  NameStorageEnvelope RetainedPayload() const noexcept {return Retained;}
   void RetireRoot() noexcept {RetireCatalogJson(Root,Retirement);}
   std::vector<Json*> TakeRetirementPath() noexcept {return std::move(Retirement);}
-  bool null() {Value();return Builder.null();}
-  bool boolean(bool v) {Value();return Builder.boolean(v);}
-  bool number_integer(Json::number_integer_t v) {Value();return Builder.number_integer(v);}
-  bool number_unsigned(Json::number_unsigned_t v) {Value();return Builder.number_unsigned(v);}
-  bool number_float(Json::number_float_t v,const Json::string_t &text) {Value();return Builder.number_float(v,text);}
-  bool string(Json::string_t &v) {Value();JsonSourceAdd(Shape.strings,1,Shape.overflow);Text(v);return Builder.string(v);}
-  bool binary(Json::binary_t &v) {Value();return Builder.binary(v);}
-  bool start_object(size_t n) {Enter();JsonSourceAdd(Shape.objects,1,Shape.overflow);const bool ok=Builder.start_object(n);Entered();return ok;}
+  bool null() {Value();const bool ok=Builder.null();InstalledValue();return ok;}
+  bool boolean(bool v) {Value();const bool ok=Builder.boolean(v);InstalledValue();return ok;}
+  bool number_integer(Json::number_integer_t v) {Value();const bool ok=Builder.number_integer(v);InstalledValue();return ok;}
+  bool number_unsigned(Json::number_unsigned_t v) {Value();const bool ok=Builder.number_unsigned(v);InstalledValue();return ok;}
+  bool number_float(Json::number_float_t v,const Json::string_t &text) {Value();const bool ok=Builder.number_float(v,text);InstalledValue();return ok;}
+  bool string(Json::string_t &v) {Value();JsonSourceAdd(Shape.strings,1,Shape.overflow);Text(v);const bool ok=Builder.string(v);InstalledValue();return ok;}
+  bool binary(Json::binary_t &v) {Value();const bool ok=Builder.binary(v);InstalledValue();return ok;}
+  bool start_object(size_t n) {Enter();JsonSourceAdd(Shape.objects,1,Shape.overflow);const bool ok=Builder.start_object(n);InstalledValue();Entered();return ok;}
   bool key(Json::string_t &v) {
     JsonSourceAdd(Shape.keys,1,Shape.overflow);Text(v);
     auto &object=Containers.back()->get_ref<Json::object_t&>();
     const auto previous=object.find(v);
-    if(previous!=object.end()) RetireCatalogJson(previous->second,Retirement);
-    const bool ok=Builder.key(v);Member=&object.find(v)->second;return ok;
+    const bool fresh=previous==object.end();
+    if(!fresh) RetireCatalogJson(previous->second,Retirement,TrackRetained?&Retained:nullptr);
+    const bool ok=Builder.key(v);const auto installed=object.find(v);Member=&installed->second;
+    if(fresh&&TrackRetained)AddCatalogJsonSource(Retained,CatalogJsonKey(installed->first));return ok;
   }
   bool end_object() {--Depth;Containers.pop_back();return Builder.end_object();}
-  bool start_array(size_t n) {Enter();JsonSourceAdd(Shape.arrays,1,Shape.overflow);const bool ok=Builder.start_array(n);Entered();return ok;}
+  bool start_array(size_t n) {Enter();JsonSourceAdd(Shape.arrays,1,Shape.overflow);const bool ok=Builder.start_array(n);InstalledValue();Entered();return ok;}
   bool end_array() {--Depth;Containers.pop_back();return Builder.end_array();}
   template<class Exception> bool parse_error(size_t position,const std::string &token,const Exception &error)
   {return Builder.parse_error(position,token,error);}
@@ -277,8 +330,12 @@ public:
 inline CatalogJsonDocument ParseCatalogSourceDocument(std::istream &in,CatalogJsonKind kind,
                                                       bool rejectTrailing=true,
                                                       CatalogJsonSourceShape *completed=nullptr,
-                                                      CatalogJsonReadWindow *window=nullptr)
+                                                      CatalogJsonReadWindow *window=nullptr,
+                                                      NameStorageEnvelope *retainedPayload=nullptr)
 {
+  // Fresh parse output only. Mutation, owner/path binding and parser work are
+  // different domains; this value does not certify an existing mutable DOM.
+  if(retainedPayload)*retainedPayload={};
   CatalogJsonSourceShape shape;shape.kind=kind;
   if(window)window->Begin(kind);
   detail::CatalogJsonRecord record(shape,completed);
@@ -291,9 +348,10 @@ inline CatalogJsonDocument ParseCatalogSourceDocument(std::istream &in,CatalogJs
   shape.success=true;
   return CatalogJsonDocument{std::move(root),{}};
 #else
-  detail::CatalogJsonSax sax(root,shape);
+  detail::CatalogJsonSax sax(root,shape,retainedPayload!=nullptr);
   try {parser.sax_parse(&sax,rejectTrailing);} catch(...) {sax.RetireRoot();throw;}
   shape.success=true;
+  if(retainedPayload)*retainedPayload=sax.RetainedPayload(); // Actual successful SAX retained-source emission.
   return CatalogJsonDocument{std::move(root),sax.TakeRetirementPath()};
 #endif
 }
@@ -306,12 +364,13 @@ inline nlohmann::json ParseCatalogSourceJson(std::istream &in,CatalogJsonKind ki
 inline CatalogJsonDocument ParseAndCloseCatalogFileJson(std::ifstream &file,CatalogJsonKind kind,
                                                         bool rejectTrailing=true,
                                                         CatalogJsonSourceShape *completed=nullptr,
-                                                        CatalogJsonReadWindow *window=nullptr)
+                                                        CatalogJsonReadWindow *window=nullptr,
+                                                        NameStorageEnvelope *retainedPayload=nullptr)
 {
   struct CloseFile {
     std::ifstream &File;
     ~CloseFile() noexcept {try {File.close();} catch(...) {}}
   } close{file};
-  return ParseCatalogSourceDocument(file,kind,rejectTrailing,completed,window);
+  return ParseCatalogSourceDocument(file,kind,rejectTrailing,completed,window,retainedPayload);
 }
 } // namespace cutum
