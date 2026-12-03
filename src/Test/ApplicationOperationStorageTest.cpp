@@ -470,6 +470,11 @@ static void CheckDeathScreenActions()
 int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
+    if(argc==3&&std::string(argv[1])=="--rigid-model-source") {
+      const auto result=shared_visual_source_fixture::CheckRigidModels(argv[2]);
+      Json receipt={{"schema","rigid-model-source-consumer.v1"},{"status",result.at("status")},{"rigid_model_source",result}};
+      std::ofstream out(argv[2],std::ios::binary);out<<receipt.dump(2)<<'\n';out.close();return !out||result.at("status")!="PASS"?1:0;
+    }
     const auto statusCatalog=shared_visual_source_fixture::CheckStatusCatalog(argc>1?argv[1]:"application-operation-storage.json");
     RootSourceGlContext gl;UWorld world(nullptr,nullptr);UCore core(nullptr,nullptr,nullptr,nullptr,nullptr,nullptr,nullptr);UApplication application(nullptr,nullptr,nullptr,nullptr,nullptr,nullptr,nullptr);
     auto guiGpuStorage = gui_gpu_storage_fixture::Run();

@@ -2,6 +2,7 @@
 
 #include "Core/Memory/StlSourceStorage.h"
 #include "WorldGen/Core/CatalogJsonSource.h"
+#include "WorldGen/Core/ManagedCatalogDocument.h"
 #include <cstdint>
 #include <filesystem>
 #include <optional>
@@ -112,6 +113,8 @@ public:
 
   std::optional<CatalogJsonDocument> ReadDocument(const std::filesystem::path &path,
       CatalogJsonKind kind, bool rejectTrailing = true);
+  std::shared_ptr<const ManagedCatalogDocument> ReadManagedDocument(const std::filesystem::path &path,
+      CatalogJsonKind kind,bool rejectTrailing=true);
 
   template<class T> void BinaryTable(const std::vector<T> &buffers) noexcept
   {
@@ -211,6 +214,18 @@ private:
   std::ifstream Input;
   bool Opened{}, Configured{};
 };
+
+inline std::shared_ptr<const ManagedCatalogDocument> VisualLoaderSource::ReadManagedDocument(
+    const std::filesystem::path &path,CatalogJsonKind kind,bool rejectTrailing)
+{
+  VisualModelInputFile input(path,*this);if(!input)return {};
+  try
+  {
+    auto data=ManagedCatalogDocument::ReadAndCloseFile(input.Stream(),path,kind,rejectTrailing);
+    RecordDocument(input.Close());return data;
+  }
+  catch(...){RecordDocument(input.Close());throw;}
+}
 
 inline std::optional<CatalogJsonDocument> VisualLoaderSource::ReadDocument(
     const std::filesystem::path &path, CatalogJsonKind kind, bool rejectTrailing)

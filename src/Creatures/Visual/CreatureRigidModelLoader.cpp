@@ -17,10 +17,10 @@ std::shared_ptr<const CreatureRigidModelParts> ReadParts(const std::string &path
 {
   VisualLoaderSource load(VisualLoaderKind::Rigid);
   const std::filesystem::path modelPath(path);
-  std::optional<CatalogJsonDocument> document;
+  std::shared_ptr<const ManagedCatalogDocument> document;
   try
   {
-    document = load.ReadDocument(modelPath, CatalogJsonKind::Definitions);
+    document = load.ReadManagedDocument(modelPath, CatalogJsonKind::Definitions);
   }
   catch (const nlohmann::json::exception &ex)
   {
@@ -34,7 +34,7 @@ std::shared_ptr<const CreatureRigidModelParts> ReadParts(const std::string &path
     return {};
   }
 
-  const auto &data = *document;
+  const auto &data = document->Data();
   const auto source = data.find("parts");
   if (source == data.end() || !source->is_array())
   {

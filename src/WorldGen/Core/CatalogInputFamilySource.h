@@ -3,6 +3,7 @@
 #include "ResourcePacks/BlockMergeRegistry.h"
 #include "WorldGen/Features/ObjectFeatureConfig.h"
 #include "WorldGen/Core/WorldGenRefs.h"
+#include "WorldGen/Core/ManagedCatalogDocument.h"
 #include <array>
 #include <cstdint>
 #include <memory>
@@ -28,6 +29,7 @@ class CatalogInputVersionSource;
 inline CatalogInputVersionSource ReadBlockMergeInputFamily(const std::shared_ptr<const UBlockMergeRegistry> &root);
 inline CatalogInputVersionSource ReadFeaturesRefsInputFamily(const CatalogInputSourcePublication<ObjectFeatureConfig> &features,
     const CatalogInputSourcePublication<WorldGenRefsCatalog> &refs);
+inline CatalogInputVersionSource ReadManagedFilesInputFamily(const std::shared_ptr<const ManagedCatalogDocument> &root,CatalogJsonKind expected);
 
 // One typed input version,not a declaration of the whole live-owner domain.
 // No strong payload lease or allocation history is retained. The weak key is
@@ -37,6 +39,7 @@ class CatalogInputVersionSource
 {
   friend CatalogInputVersionSource ReadBlockMergeInputFamily(const std::shared_ptr<const UBlockMergeRegistry> &);
   friend CatalogInputVersionSource ReadFeaturesRefsInputFamily(const CatalogInputSourcePublication<ObjectFeatureConfig> &,const CatalogInputSourcePublication<WorldGenRefsCatalog> &);
+  friend CatalogInputVersionSource ReadManagedFilesInputFamily(const std::shared_ptr<const ManagedCatalogDocument> &,CatalogJsonKind);
   std::weak_ptr<const void> Control;
   std::weak_ptr<const void> PeerControl;
   std::weak_ptr<const void> ChildControl;
@@ -76,6 +79,16 @@ class CatalogInputVersionSource
     ChildControl=features.root->Diagnostics.Snapshot(); // Keep weak child identity distinct until this version retires.
     Family=CatalogInputFamily::FeaturesRefs;Reader=ReadFeatures;Captured=Reader(Target,*this);
   }
+  static CatalogInputSourceObservation ReadManaged(const void *p,const CatalogInputVersionSource &)
+  {
+    const auto &root=*static_cast<const ManagedCatalogDocument *>(p);const auto n=root.Payload();
+    return {{1,static_cast<uint64_t>(root.InputKind())+1,0},{n.requested,0,n.supported&&!n.overflow,n.overflow}};
+  }
+  void CaptureManaged(const std::shared_ptr<const ManagedCatalogDocument> &root,CatalogJsonKind expected)
+  {
+    if(!root)return;const auto body=root->InputSource(root,expected);if(!body.supported||body.overflow)return;
+    Control=root;Target=root.get();Family=CatalogInputFamily::ManagedFiles;Reader=ReadManaged;Captured=Reader(Target,*this);
+  }
 public:
   CatalogInputFamily InputFamily() const noexcept {return Family;}
   const void *ObjectIdentity() const noexcept {return Target;}
@@ -113,6 +126,10 @@ inline CatalogInputVersionSource ReadFeaturesRefsInputFamily(const CatalogInputS
     const CatalogInputSourcePublication<WorldGenRefsCatalog> &refs)
 {
   CatalogInputVersionSource out;out.CaptureFeaturesRefs(features,refs);return out;
+}
+inline CatalogInputVersionSource ReadManagedFilesInputFamily(const std::shared_ptr<const ManagedCatalogDocument> &root,CatalogJsonKind expected)
+{
+  CatalogInputVersionSource out;out.CaptureManaged(root,expected);return out;
 }
 
 // Bounded stack metadata for one selected input version per named family.
