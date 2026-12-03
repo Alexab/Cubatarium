@@ -1,0 +1,904 @@
+{
+  "schema": "s4.02.a01.IIIa.i-current-placeholder-source.v1",
+  "status": "PASS_SCOPED_CURRENT_PLACEHOLDER_SOURCE_CURRENT_RELEASE_WITH_COMPATIBILITY",
+  "date": "2026-12-03",
+  "source_commit": "9c379554a626f8930d047e2a2f2397bcd85d7e5b",
+  "source_sha256": "19ee5c96a478c5b694cae13e754fcef8657416a638285d2613b19bcfa7974cc8",
+  "accepted_increment": "Mandatory cache producer prerequisite for III atlas. Constructor initializes typed source;current same-call Get producer supplies O(1) current retained source before/after actual mutations. Atlas consumer is not connected yet.",
+  "A01_prefix": 31,
+  "all_coverage": 255,
+  "whole_qualification": 0,
+  "Atlas_consumer": "OPEN",
+  "A01": "OPEN",
+  "C05_C06_E12": "OPEN",
+  "completed_packages": 35,
+  "total_packages": 42,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "acceptance": {
+    "focused_checks": 10,
+    "cases": [
+      {
+        "id": "cold16",
+        "allocation_prefixes": 17,
+        "entry": {
+          "generation": 0,
+          "known": true,
+          "overflow": false,
+          "path_units": 158,
+          "pixel_count": 0,
+          "pixels": 0,
+          "qualified": 776,
+          "structural": 776
+        },
+        "after": {
+          "generation": 1,
+          "known": true,
+          "overflow": false,
+          "path_units": 158,
+          "pixel_count": 1,
+          "pixels": 1024,
+          "qualified": 2000,
+          "structural": 976
+        },
+        "additional_upper": 52647,
+        "observed_difference": 1472
+      },
+      {
+        "id": "warm_long_key",
+        "allocation_prefixes": 1,
+        "entry": {
+          "generation": 1,
+          "known": true,
+          "overflow": false,
+          "path_units": 165,
+          "pixel_count": 1,
+          "pixels": 1024,
+          "qualified": 2064,
+          "structural": 1040
+        },
+        "after": {
+          "generation": 2,
+          "known": true,
+          "overflow": false,
+          "path_units": 165,
+          "pixel_count": 1,
+          "pixels": 1024,
+          "qualified": 2064,
+          "structural": 1040
+        },
+        "additional_upper": 57639,
+        "observed_difference": 48
+      },
+      {
+        "id": "disk16",
+        "allocation_prefixes": 12,
+        "entry": {
+          "generation": 0,
+          "known": true,
+          "overflow": false,
+          "path_units": 158,
+          "pixel_count": 0,
+          "pixels": 0,
+          "qualified": 776,
+          "structural": 776
+        },
+        "after": {
+          "generation": 1,
+          "known": true,
+          "overflow": false,
+          "path_units": 158,
+          "pixel_count": 1,
+          "pixels": 1024,
+          "qualified": 2000,
+          "structural": 976
+        },
+        "additional_upper": 52647,
+        "observed_difference": 1424
+      },
+      {
+        "id": "evict16",
+        "allocation_prefixes": 20,
+        "entry": {
+          "generation": 1,
+          "known": true,
+          "overflow": false,
+          "path_units": 159,
+          "pixel_count": 1,
+          "pixels": 1024,
+          "qualified": 2000,
+          "structural": 976
+        },
+        "after": {
+          "generation": 2,
+          "known": true,
+          "overflow": false,
+          "path_units": 159,
+          "pixel_count": 1,
+          "pixels": 1024,
+          "qualified": 2000,
+          "structural": 976
+        },
+        "additional_upper": 54375,
+        "observed_difference": 1672
+      },
+      {
+        "id": "rehash65",
+        "allocation_prefixes": 19,
+        "entry": {
+          "generation": 64,
+          "known": true,
+          "overflow": false,
+          "path_units": 160,
+          "pixel_count": 64,
+          "pixels": 65536,
+          "qualified": 80920,
+          "structural": 15384
+        },
+        "after": {
+          "generation": 65,
+          "known": true,
+          "overflow": false,
+          "path_units": 160,
+          "pixel_count": 65,
+          "pixels": 66560,
+          "qualified": 96558,
+          "structural": 29998
+        },
+        "additional_upper": 169767,
+        "observed_difference": 17686
+      },
+      {
+        "id": "collision_shared_eviction",
+        "allocation_prefixes": 12,
+        "entry": {
+          "generation": 1,
+          "known": true,
+          "overflow": false,
+          "path_units": 177,
+          "pixel_count": 1,
+          "pixels": 1024,
+          "qualified": 2096,
+          "structural": 1072
+        },
+        "after": {
+          "generation": 2,
+          "known": true,
+          "overflow": false,
+          "path_units": 177,
+          "pixel_count": 1,
+          "pixels": 1024,
+          "qualified": 2096,
+          "structural": 1072
+        },
+        "additional_upper": 58919,
+        "observed_difference": 1504
+      },
+      {
+        "id": "tile129",
+        "allocation_prefixes": 17,
+        "entry": {
+          "generation": 0,
+          "known": true,
+          "overflow": false,
+          "path_units": 159,
+          "pixel_count": 0,
+          "pixels": 0,
+          "qualified": 776,
+          "structural": 776
+        },
+        "after": {
+          "generation": 1,
+          "known": true,
+          "overflow": false,
+          "path_units": 159,
+          "pixel_count": 1,
+          "pixels": 66603,
+          "qualified": 67579,
+          "structural": 976
+        },
+        "additional_upper": 118315,
+        "observed_difference": 67051
+      },
+      {
+        "id": "long_key8193",
+        "allocation_prefixes": 18,
+        "entry": {
+          "generation": 0,
+          "known": true,
+          "overflow": false,
+          "path_units": 164,
+          "pixel_count": 0,
+          "pixels": 0,
+          "qualified": 792,
+          "structural": 792
+        },
+        "after": {
+          "generation": 1,
+          "known": true,
+          "overflow": false,
+          "path_units": 164,
+          "pixel_count": 1,
+          "pixels": 1024,
+          "qualified": 10263,
+          "structural": 9239
+        },
+        "additional_upper": 577319,
+        "observed_difference": 9719
+      }
+    ],
+    "allocation_prefixes": 116,
+    "related_routes": 6,
+    "consumer_cases": 2,
+    "expected_control": [
+      true,
+      true,
+      false
+    ],
+    "expected_control_remaining": {
+      "count": 7,
+      "status": "UNTESTED"
+    },
+    "independent_current_walk_and_full_owner_live_memory": "EXACT",
+    "hash_collision": "One distinct pixel payload;last LRU key retires it.",
+    "rollback": "Actual current bucket capacity and individually updated children remain truthful,including bucket growth retained by failed insertion.",
+    "unknown_history": "Old constructor control remains unknown despite preserved payload;success/census cannot initialize source.",
+    "overflow": "Checked combined source and pixel overflow reject without huge allocations."
+  },
+  "layout": {
+    "M": 704,
+    "admission": 72,
+    "cache": 232,
+    "cache_coallocation": 248,
+    "cache_old_layout": 200,
+    "consumer": 24,
+    "metadata": 32,
+    "snapshot": 48
+  },
+  "ownership_policy": "Cache payload,cache object/control,M payload,caller input and returned value remain distinct. Metadata adds32 bytes to cache object,not to M. New snapshot48/admission72/consumer24 are stack/borrowed source metadata. A02/A03/A04 retain full-domain/alias admission obligations.",
+  "memory_domain": "Accepted default MSVC ordinary-new source profile. Additional Get requests use current retained snapshot via ReadPlaceholderSourceInput;prior pixels are not copied/added to that additional term. Provider/CRT/process caps and E12 remain OPEN.",
+  "historical_failure": {
+    "status": "RESOLVED_TEST_FIXTURE_LIFETIME",
+    "first_failure": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/positive-r1/focused/outcome.json",
+      "size_bytes": 651454,
+      "sha256": "c238f60f6f784e5427938e1a729e614092194cb41812e151254d601b664beaa2"
+    },
+    "correction": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/correction-prereg.json",
+      "size_bytes": 2039,
+      "sha256": "a49e90662837209b6626681214db99ff9adddb7d25a8ac6f8d513b0f8f581661"
+    },
+    "cause": "Initial witnessed cache retained observed allocations into the next observation::Scope;the fixture scope guard aborted.",
+    "fix": "Retire measured witness before next isolated epoch;production source files unchanged.",
+    "positive_evidence": "All8 cases,116 actual allocation prefixes/exact retry and6 related routes pass on corrected frozen Release.",
+    "first_control_and_failure_artifacts_preserved": true
+  },
+  "current_release": {
+    "exe": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/canonical-release/verified-Cubatarium.exe",
+      "size_bytes": 21136384,
+      "sha256": "6e90338a62c055b23116a76327665c2782417781c27933ec96b8d35aa87228d9"
+    },
+    "provenance": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/canonical-release/release-provenance.json",
+      "size_bytes": 327637,
+      "sha256": "403c4fc0f1057fa0e337edd7ed1715a1b50f9a4658276ffd14ecae587bbca532"
+    },
+    "build_receipt": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/canonical-release/outcome.json",
+      "size_bytes": 1922,
+      "sha256": "2d5f18436d89f805faca8d67df7f82bda6e1efcd4082d84f10187691b97a623f"
+    }
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/independent-verification.json",
+    "size_bytes": 37111,
+    "sha256": "2fbd203ba9f2dc14231c09c2cbf8a831a7272b887444e6aa5a7f9e4d07bc3e37"
+  },
+  "independent_reader": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/independent_reader.py",
+    "size_bytes": 8401,
+    "sha256": "064f7e9512f7781a60ffd949ce808238192830fd7a9b1f3acbbc3c9c69e857d8"
+  },
+  "compatibility": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-compatibility-r2/compatibility-outcome-r1.json",
+    "size_bytes": 2004676,
+    "sha256": "e6c40decec4f6eeee903ae177c1ba19e094427e8aaababae531b275398455331"
+  },
+  "protected_refs": [
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/proposed/src/ResourcePacks/PlaceholderRetainedSource.h",
+      "size_bytes": 1114,
+      "sha256": "2789d1a61849ab0f1509081c2ab1e8be4c2489e4212d534888dbb8a84b36c318"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/proposed/src/ResourcePacks/PlaceholderTextureCache.cpp",
+      "size_bytes": 14400,
+      "sha256": "ae8338c9c24d900684ad1c1ea6109550da87e31d2ad2c31db617628f08f81f21"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/proposed/src/ResourcePacks/PlaceholderTextureCache.h",
+      "size_bytes": 2983,
+      "sha256": "b1ec83ee644e16c8f8b7162e5d5b0b6a5d334a58b2fb06e36376a1a57b41f602"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/proposed/src/Test/PlaceholderRetainedSourceFixture.h",
+      "size_bytes": 13875,
+      "sha256": "665bb0ceaf04ca2fdd36885e3e0f658cc646e939893852da53f1460c71693112"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/proposed/src/Test/WorldGenScatterBlockResolveTest.cpp",
+      "size_bytes": 34637,
+      "sha256": "b059c9a63f8c9330b293496890cd3bbaecc5ff95495ca810e03e1d5fdad7da09"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/proposed/src/WorldGen/Core/PlaceholderSourceEnvelope.h",
+      "size_bytes": 4286,
+      "sha256": "7e2f340efb6c06c84d4be0ce0d492e7dde53ff2390b35bb3ca24cb68b1893599"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/source-freeze.json",
+      "size_bytes": 328302,
+      "sha256": "bca8ac4e1b2906b404c676e769e4330197de51b16612d68fdcef9a6a4eacde8d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/controlled-PlaceholderTextureCache.cpp",
+      "size_bytes": 14396,
+      "sha256": "ce2413d34df1eb9ae45f6ba647482d9f6bde546cd7bc9274a27c67263289f49a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/run_placeholder.py",
+      "size_bytes": 11696,
+      "sha256": "600eaf7ea53b4fb5978f29d148c124e60d24a55c0d334900ceb96ed843eee846"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/source-review-r2.json",
+      "size_bytes": 4513,
+      "sha256": "f636439c699d3b1a46914f59fa3da57196ec5d198be2db2f3bfb9f7dc67fb06d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/controlled-PlaceholderTextureCache.cpp",
+      "size_bytes": 14396,
+      "sha256": "ce2413d34df1eb9ae45f6ba647482d9f6bde546cd7bc9274a27c67263289f49a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/preregistration.json",
+      "size_bytes": 5722,
+      "sha256": "466054a7a8026af52178bd25847df99f7fcac149505b712d3884d095f81a1b22"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/outcome.json",
+      "size_bytes": 327583,
+      "sha256": "40e63809e4ef37513cfa38f26aa39b49b53d7cb46e514a1e7b6c923e7a73fd2e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/build/outcome.json",
+      "size_bytes": 650717,
+      "sha256": "1f0b3a0afc7a93bd97782c9d7e6c0e1c0b37cff65a9c850a96af7814ade1ddd6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/build/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 2316288,
+      "sha256": "7b123b3bcc7e82109a1868963d2ba7f7281ffb7613926f97630eb6cac96c9c15"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/build/stdout.log",
+      "size_bytes": 306,
+      "sha256": "150dceeaffaca407c0f997503e2cb31d7385fdf616bcaf455dab80f65a10d0a2"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/build/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/control-r1/restoration.json",
+      "size_bytes": 325172,
+      "sha256": "54610fa939586da3275842b31a14f5e3fcfe11d935c7b83c8a371df7b9147084"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/control-r1/focused/outcome.json",
+      "size_bytes": 652514,
+      "sha256": "c1faee946ef20aba7449810bf3e2c753961234ebaeaa5fe8d2691645def0538f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/control-r1/build/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 2316288,
+      "sha256": "399ded6f34aa3cf8a3482a983781effc44ac22dd884ca81605eea14596913c6e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/control-r1/build/outcome.json",
+      "size_bytes": 650713,
+      "sha256": "4196af48b333587b505f4145278044a0467e86ca913c6119bba0d8a44a3fb2c8"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/control-r1/build/stdout.log",
+      "size_bytes": 306,
+      "sha256": "150dceeaffaca407c0f997503e2cb31d7385fdf616bcaf455dab80f65a10d0a2"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/control-r1/build/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/control-r1/focused/raw.json",
+      "size_bytes": 1944,
+      "sha256": "c3e53b904b58a807ffb573a47a33791d20263f2490084b7e411df01fb35d760c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/control-r1/focused/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/control-r1/focused/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/focused/outcome.json",
+      "size_bytes": 651876,
+      "sha256": "3ace42d6f3ee2879fa75f462a4997a96875728d8a2de5e2c7d0aa9e459e5cc19"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/focused/raw.json",
+      "size_bytes": 148211,
+      "sha256": "59f86365751167f7b16677c3116563ca9067609bdda22494adeeae46401882a2"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/focused/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/focused/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/placeholder/outcome.json",
+      "size_bytes": 651631,
+      "sha256": "dc6bf1f5c3c35960272ab93f51248cbc60f7630d6af720cb7145f714f2752218"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/placeholder/raw.json",
+      "size_bytes": 2976,
+      "sha256": "a38e265268a65f94d881bd0076b34f2a1325833fce5538aacdb96efa0043a147"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/placeholder/stdout.log",
+      "size_bytes": 2048,
+      "sha256": "1f91936c90ecd6b3d448ea9d1019a6aac36880fcc62594b10351a406f20a7138"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/placeholder/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/recovery/outcome.json",
+      "size_bytes": 651568,
+      "sha256": "48b775ee4fadf6491ae010592bc6b4d10af95bccd618f0bcac4d29052849fc2e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/recovery/raw.json",
+      "size_bytes": 6796,
+      "sha256": "5018d06bd9cbeab23ea189d3af1fc0dd68e3e39930f125fe814cf42ea585d583"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/recovery/stdout.log",
+      "size_bytes": 3684,
+      "sha256": "4acd42c3a98158cbd3779d54b07dfee6006567c4b83316985bd3813f6ab90c7e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/recovery/stderr.log",
+      "size_bytes": 44,
+      "sha256": "46758de42149b463c053edb60fdd3b0d0be3a63ec12d4f60d8a19ebed15de644"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/merge/outcome.json",
+      "size_bytes": 651565,
+      "sha256": "4476ff36ce8afa90b57615a2cb94e284bfb6be7bdcec09df4ea117c2ea2e6682"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/merge/raw.json",
+      "size_bytes": 6207,
+      "sha256": "670d3b1607bdbbb763f4420adbaa141a1a3834c1b9fe05d7f14f2aea0137f906"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/merge/stdout.log",
+      "size_bytes": 4468,
+      "sha256": "caf88e6e2b044bbc8cfaf4434525d0443ed5ea43d95611e7e9fc1e8e3ae4e396"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/merge/stderr.log",
+      "size_bytes": 147,
+      "sha256": "11e44b02d7e1e15f762492b8c2ef605eb500f59c4f29e4c1894a4451d49ae57e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/stock/outcome.json",
+      "size_bytes": 651796,
+      "sha256": "44454bd9121adc053c7d94a6cb9864765401f092220fe480a2899fb8a3847a7e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/stock/raw.json",
+      "size_bytes": 22332,
+      "sha256": "dc3d41c62853b75403faeceae4f589dda6c3c15c2a1d15df25fa99af2092ec2a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/stock/stdout.log",
+      "size_bytes": 73,
+      "sha256": "5e8601bcc1065136243783346b632b92a5017a55537d8abf4ca4ff679060979c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/stock/stderr.log",
+      "size_bytes": 118,
+      "sha256": "633b35934109583b818cac283155e36ba70513fb72f95fc3c089bc94c7f9e080"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/rows/outcome.json",
+      "size_bytes": 651879,
+      "sha256": "b0aba52ccda14940dde8d430d6130a5117d6ed938bd797c839f04453116c1409"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/rows/raw.json",
+      "size_bytes": 103395,
+      "sha256": "ca34c3866b19c7b414aca91d86a9695487c68018925f0b92d89f377bc4b0a869"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/rows/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/rows/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/owner/outcome.json",
+      "size_bytes": 651537,
+      "sha256": "36ece93fd4f604dbc4bc65ed8036329b3e7974645a5d4a7397f25e1b957d4245"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/owner/raw.json",
+      "size_bytes": 4962,
+      "sha256": "c0134dd80ac38331cd360c4e4366f2a9a1f77571900ab2467b84d2c4372cdf8b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/owner/stdout.log",
+      "size_bytes": 95872,
+      "sha256": "30690f0e39e59ace3068be3bc231e0bb99bfcd4e4f814a9ccb2c1089deca9a7b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/positive-r1/owner/stderr.log",
+      "size_bytes": 17101,
+      "sha256": "89cebcd50bd5d97169aa2abf6ac70824165b126940b9f761dcf5c22d35f1c809"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/canonical-release/outcome.json",
+      "size_bytes": 1922,
+      "sha256": "2d5f18436d89f805faca8d67df7f82bda6e1efcd4082d84f10187691b97a623f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/canonical-release/stdout.log",
+      "size_bytes": 18525,
+      "sha256": "cf28e8d2843e9037d3b99a51fe48c2471d64942033a8c6e0b383c22f90fd7270"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/canonical-release/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/canonical-release/verified-Cubatarium.exe",
+      "size_bytes": 21136384,
+      "sha256": "6e90338a62c055b23116a76327665c2782417781c27933ec96b8d35aa87228d9"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/canonical-release/release-provenance.json",
+      "size_bytes": 327637,
+      "sha256": "403c4fc0f1057fa0e337edd7ed1715a1b50f9a4658276ffd14ecae587bbca532"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-compatibility-r2/compatibility-outcome-r1.json",
+      "size_bytes": 2004676,
+      "sha256": "e6c40decec4f6eeee903ae177c1ba19e094427e8aaababae531b275398455331"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/sdk-source-archive-r2/vector",
+      "size_bytes": 169028,
+      "sha256": "b254d6fc250164a9f4e71ea66e2c1e9401cb2bf8b0056550fd92135518450b51"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/sdk-source-archive-r2/xstring",
+      "size_bytes": 170303,
+      "sha256": "ab80a6b60196246d1c8653e6d55f78e3cbaaf4207860a37cf6996cdc833eea7a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-pending-to-map-execution-r2/sdk-source-archive-r2/type_traits",
+      "size_bytes": 117009,
+      "sha256": "c04ca6a9f8e48aaa077714c8a34cb52f00216d5de9e0d05065642c19cf41c1d5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-manifests-proposal-r1/sdk-source-archive-r1/algorithm",
+      "size_bytes": 576016,
+      "sha256": "37280fad4a6522ecaac9307f2e0daeafe5d5e25a40a994d61b744181d669dd38"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-manifests-proposal-r1/sdk-source-archive-r1/filesystem",
+      "size_bytes": 192087,
+      "sha256": "443c33b031b1a1794429227d4bcc1970524117ad8d6e3991f38ec0764ea0efd1"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-manifests-proposal-r1/sdk-source-archive-r1/xutility",
+      "size_bytes": 352139,
+      "sha256": "44344065c26095b03a7228d2c733d41532ae99a56bbadf052baba64d22e39a9d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-load-pending-proposal-r1/sdk-source-archive-r1/xfilesystem_abi.h",
+      "size_bytes": 17564,
+      "sha256": "f1b10e1d823eae8a4624ed86e247548637d957dadc2f68222bad12ca17d3ec98"
+    },
+    {
+      "path": "build/desktop-msvc/vcpkg_installed/x64-windows-static/include/nlohmann/detail/input/input_adapters.hpp",
+      "size_bytes": 19635,
+      "sha256": "01fa7af8fdd1ba7b1c12089bf92783f70d09a93db7564e4df70544fc85304de6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-operation-load-pending-proposal-r1/sdk-source-archive-r1/json_input_adapters.hpp",
+      "size_bytes": 19635,
+      "sha256": "01fa7af8fdd1ba7b1c12089bf92783f70d09a93db7564e4df70544fc85304de6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-compatibility-r2/async_io_storage-r1/async_io_storage_test.exe",
+      "size_bytes": 3970048,
+      "sha256": "14c5698581423b9af0acb94929ef2737ba9789f45cfcca88f3b8e3620dbe6dbc"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-compatibility-r2/async-io-build-r1/outcome.json",
+      "size_bytes": 650835,
+      "sha256": "11af182db048190d40e989a57224eaa7ec6da07bb1b0d265d825ee723a3790c2"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-compatibility-r2/async-io-build-r1/async_io_storage_test.exe",
+      "size_bytes": 3970048,
+      "sha256": "14c5698581423b9af0acb94929ef2737ba9789f45cfcca88f3b8e3620dbe6dbc"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-compatibility-r2/async-io-build-r1/stdout.log",
+      "size_bytes": 14551,
+      "sha256": "67d1c466011c6090c4c3866853154daa905c995bed56094c074ab2d10299b1c0"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-compatibility-r2/async-io-build-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-compatibility-r2/async_io_storage-r1/raw.json",
+      "size_bytes": 244032,
+      "sha256": "81788f9166cd9df29bdf4b917876e1e9dd2dc49ba68bcf88337f38c18ffafdb6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-compatibility-r2/async_io_storage-r1/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-compatibility-r2/async_io_storage-r1/stderr.log",
+      "size_bytes": 125,
+      "sha256": "46fed3d5697c6737662f37567b1f5f5fe5c993411bde6687c3fef49a509f0860"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-compatibility-r2/async_io_storage-r1/outcome.json",
+      "size_bytes": 651556,
+      "sha256": "09c578b225b9d4596d7d5f7a7692e7e2a168c3b43b7b0c4d8a7aad5e2e33ee67"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-compatibility-r2/catalog_owner_composition-r1/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 2316288,
+      "sha256": "7b123b3bcc7e82109a1868963d2ba7f7281ffb7613926f97630eb6cac96c9c15"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-compatibility-r2/catalog_owner_composition-r1/raw.json",
+      "size_bytes": 4962,
+      "sha256": "c0134dd80ac38331cd360c4e4366f2a9a1f77571900ab2467b84d2c4372cdf8b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-compatibility-r2/catalog_owner_composition-r1/stdout.log",
+      "size_bytes": 95872,
+      "sha256": "30690f0e39e59ace3068be3bc231e0bb99bfcd4e4f814a9ccb2c1089deca9a7b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-compatibility-r2/catalog_owner_composition-r1/stderr.log",
+      "size_bytes": 17101,
+      "sha256": "89cebcd50bd5d97169aa2abf6ac70824165b126940b9f761dcf5c22d35f1c809"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-compatibility-r2/catalog_owner_composition-r1/outcome.json",
+      "size_bytes": 651591,
+      "sha256": "c648c92b28bd0396411cfed5aac7e244393a159aba5f70284c295b0130f17954"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-compatibility-r2/prereg.json",
+      "size_bytes": 771,
+      "sha256": "832cd1b8f27a9681131c35ee6d66c3c076fc30db1a4498cc4fe424ce9c09a534"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r2/correction-prereg.json",
+      "size_bytes": 2039,
+      "sha256": "a49e90662837209b6626681214db99ff9adddb7d25a8ac6f8d513b0f8f581661"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/positive-r1/focused/outcome.json",
+      "size_bytes": 651454,
+      "sha256": "c238f60f6f784e5427938e1a729e614092194cb41812e151254d601b664beaa2"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/positive-r1/build/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 2315776,
+      "sha256": "e49e5b78aef9d3462758b1dd40ad0439540cb139c69a52b55b3e6528a0b0e106"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/positive-r1/build/outcome.json",
+      "size_bytes": 650717,
+      "sha256": "f4eea1d790792deb1bfadb6a79a79486c0a6d397ef3d0056d049e37a90d7c443"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/source-freeze.json",
+      "size_bytes": 328305,
+      "sha256": "5d93de402c9f2d745df011dd196b5d166e0e95e27db129afca91cf1d68b06978"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/proposed-r2/src/Test/PlaceholderRetainedSourceFixture.h",
+      "size_bytes": 13752,
+      "sha256": "2ef72b1490e930093946b4c71155ca65d9befd3a807fbc6d2a1631dad01ac50b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/run_placeholder.py",
+      "size_bytes": 11696,
+      "sha256": "600eaf7ea53b4fb5978f29d148c124e60d24a55c0d334900ceb96ed843eee846"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/source-review-r2.json",
+      "size_bytes": 4354,
+      "sha256": "0610afe5d0fad7e6926ec5d43355f12d84e28a3d4359923ba6ed5b8293412699"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/preregistration.json",
+      "size_bytes": 5722,
+      "sha256": "466054a7a8026af52178bd25847df99f7fcac149505b712d3884d095f81a1b22"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/positive-r1/build/stdout.log",
+      "size_bytes": 306,
+      "sha256": "150dceeaffaca407c0f997503e2cb31d7385fdf616bcaf455dab80f65a10d0a2"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/positive-r1/build/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/positive-r1/focused/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/positive-r1/focused/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/control-r1/restoration.json",
+      "size_bytes": 325172,
+      "sha256": "23aac7f24e5c89f815b3aaf92aaf6f6355310e60fbe7fa49a905dfa985980bf1"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/control-r1/focused/outcome.json",
+      "size_bytes": 652515,
+      "sha256": "31b0e2b01241389cd53304189a980ec8e7e07f773bdb6c8f7152bcfed38b8064"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/control-r1/build/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 2315776,
+      "sha256": "dfca4f85f3fe470b32759cc884cd7bcea756471b4ae33e6fd19f01222a22811d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/control-r1/build/outcome.json",
+      "size_bytes": 650713,
+      "sha256": "fe40867198d7cc59b5be442bb0def3df4cc272e01a191d51442d029c4647183f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/control-r1/build/stdout.log",
+      "size_bytes": 402,
+      "sha256": "918a35404749d8b74d4f4937450e19c43f909deeaeaa8a66f59fcca7a0dba673"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/control-r1/build/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/control-r1/focused/raw.json",
+      "size_bytes": 1943,
+      "sha256": "a4a27fd69079a5d48197def16b70d59a2a8c293818d5e712959574e246dd3634"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/control-r1/focused/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/placeholder-retained-operation-execution-r1/control-r1/focused/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "historical_source_pins": {
+    "src/ResourcePacks/PlaceholderRetainedSource.h": {
+      "commit": "9c379554a626f8930d047e2a2f2397bcd85d7e5b",
+      "git_blob_lf_sha256": "2789d1a61849ab0f1509081c2ab1e8be4c2489e4212d534888dbb8a84b36c318",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\placeholder-retained-operation-execution-r1\\proposed\\src\\ResourcePacks\\PlaceholderRetainedSource.h",
+        "sha256": "2789d1a61849ab0f1509081c2ab1e8be4c2489e4212d534888dbb8a84b36c318",
+        "bytes": 1114
+      }
+    },
+    "src/ResourcePacks/PlaceholderTextureCache.cpp": {
+      "commit": "9c379554a626f8930d047e2a2f2397bcd85d7e5b",
+      "git_blob_lf_sha256": "f2882d74b76079d9ffc940bfd7df2078fd9d699fbfc959f109657faa64046422",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\placeholder-retained-operation-execution-r1\\proposed\\src\\ResourcePacks\\PlaceholderTextureCache.cpp",
+        "sha256": "ae8338c9c24d900684ad1c1ea6109550da87e31d2ad2c31db617628f08f81f21",
+        "bytes": 14400
+      }
+    },
+    "src/ResourcePacks/PlaceholderTextureCache.h": {
+      "commit": "9c379554a626f8930d047e2a2f2397bcd85d7e5b",
+      "git_blob_lf_sha256": "3f1b139a567491a7c27f01a9d54f506dd2812aee96ba93855804719c8da1953d",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\placeholder-retained-operation-execution-r1\\proposed\\src\\ResourcePacks\\PlaceholderTextureCache.h",
+        "sha256": "b1ec83ee644e16c8f8b7162e5d5b0b6a5d334a58b2fb06e36376a1a57b41f602",
+        "bytes": 2983
+      }
+    },
+    "src/Test/PlaceholderRetainedSourceFixture.h": {
+      "commit": "9c379554a626f8930d047e2a2f2397bcd85d7e5b",
+      "git_blob_lf_sha256": "665bb0ceaf04ca2fdd36885e3e0f658cc646e939893852da53f1460c71693112",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\placeholder-retained-operation-execution-r2\\proposed\\src\\Test\\PlaceholderRetainedSourceFixture.h",
+        "sha256": "665bb0ceaf04ca2fdd36885e3e0f658cc646e939893852da53f1460c71693112",
+        "bytes": 13875
+      }
+    },
+    "src/Test/WorldGenScatterBlockResolveTest.cpp": {
+      "commit": "9c379554a626f8930d047e2a2f2397bcd85d7e5b",
+      "git_blob_lf_sha256": "04e556604b0ebfe0b81847e4588fce814edcc06b56a2686f7e8b466e77303c7d",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\placeholder-retained-operation-execution-r1\\proposed\\src\\Test\\WorldGenScatterBlockResolveTest.cpp",
+        "sha256": "b059c9a63f8c9330b293496890cd3bbaecc5ff95495ca810e03e1d5fdad7da09",
+        "bytes": 34637
+      }
+    },
+    "src/WorldGen/Core/PlaceholderSourceEnvelope.h": {
+      "commit": "9c379554a626f8930d047e2a2f2397bcd85d7e5b",
+      "git_blob_lf_sha256": "7e2f340efb6c06c84d4be0ce0d492e7dde53ff2390b35bb3ca24cb68b1893599",
+      "archived_source": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\placeholder-retained-operation-execution-r1\\proposed\\src\\WorldGen\\Core\\PlaceholderSourceEnvelope.h",
+        "sha256": "7e2f340efb6c06c84d4be0ce0d492e7dde53ff2390b35bb3ca24cb68b1893599",
+        "bytes": 4286
+      }
+    }
+  },
+  "source_pin_policy": "Historical Git commit/blob LF pins and immutable archives;current source paths may change in later increments.",
+  "remaining": [
+    "IIIa atlas consumer:pack-owner index,memo,raw/resolved strings,filesystem lookup and new cache producer,with exact distinct-owner composition.",
+    "III runtime overlay and IDs/descriptors,then IV original full eight-case A01 acceptance mask255.",
+    "All A02-A11,V01-V14 and original S0-S6 stage exits unchanged."
+  ]
+}
