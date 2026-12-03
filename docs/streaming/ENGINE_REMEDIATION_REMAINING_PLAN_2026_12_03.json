@@ -1,0 +1,992 @@
+{
+  "schema": "engine-remediation-remaining-plan.v1",
+  "date": "2026-12-03",
+  "status": "RECONCILED_PLAN_NOT_IMPLEMENTATION_ACCEPTANCE",
+  "scope": "Декомпозиция оставшегося исходного S0–S6, без сокращения приёмки и без повторного полного аудита.",
+  "baseline": {
+    "branch": "codex/engine-streaming-remediation2",
+    "head": "65f39bc2f535244fa7642fec4a07d12f517f05f1",
+    "source_commit": "b1f8fc4cafa6bc3d12488ca9032daf16555f0e28",
+    "source_sha256": "979867f81e046b05afb1c1578967a4f81bfaa717ced75262751cf7ba46c0a550",
+    "completed_packages": 35,
+    "total_packages": 42,
+    "open_packages": [
+      "S4.02",
+      "S6.02",
+      "S6.03",
+      "S6.04",
+      "S6.05",
+      "S6.06",
+      "S6.07"
+    ],
+    "final_stage_reconciliation": "OPEN",
+    "tracked_clean_before_planning": true,
+    "new_builds": 0,
+    "new_tests": 0,
+    "new_native_runs": 0,
+    "current_release_provenance_verified_read_only": true,
+    "reconciliation_check": "Selected current evidence/source/provenance checks only; historical50628-reference verifier was not rerun."
+  },
+  "authority": {
+    "requirements": "docs/streaming/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+    "checklist": "docs/streaming/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+    "ledger": "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
+    "rule": "Эта текущая очередь заменяет порядок исполнения устаревших исторических next-action абзацев; исходные требования/принятые receipts и их scope сохраняют силу."
+  },
+  "progress": {
+    "execution_steps_total": 25,
+    "execution_steps_complete": 0,
+    "note": "25 — управляемые карточки оставшегося исполнения, а не дополнительные исходные пакеты и не процент времени. Сверка плана завершена; ни один технический шаг не закрыт планированием."
+  },
+  "corrections": [
+    {
+      "claim": "ecology fixture mismatch remains open",
+      "actual": "RESOLVED_TEST_FIXTURE; full original Release integration test already PASS20.47s",
+      "source": "docs/streaming/S6_05_ECOLOGY_FIXTURE_ORACLE_2026_11_29.json"
+    },
+    {
+      "claim": "frontier baseline not qualified",
+      "actual": "Qualified baseline exists; candidate budgets/approval remain open",
+      "source": "docs/streaming/S6_06_FRONTIER_BASELINE_QUALIFICATION_2026_11_30.json"
+    },
+    {
+      "claim": "only M_BlockMerge remains in S4.02",
+      "actual": "LIMIT-C1 still CHECK in eight subrows; Q04 needs explicit REUSE mapping; C05/C06/E12 remain open",
+      "source": "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json"
+    },
+    {
+      "claim": "2–4 days for S4.02 and 1–2 weeks for S6 are evidence-backed deadlines",
+      "actual": "These earlier rough estimates are not maintained as a forecast. Full matrix cardinality, prelaunch performance thresholds and provider proof contract are unresolved."
+    }
+  ],
+  "missing_contracts": [
+    {
+      "id": "C_PROVIDER",
+      "step": "A10",
+      "status": "UNSPECIFIED_FINAL_PROOF_METHOD",
+      "deliverable": "Конечная таблица исходное обязательство→поддерживаемый domain→метод доказательства→PASS/FAIL для provider/UNATTRIBUTED. Никакого нового перечисления OS/disk objects и никакого снижения исходного критерия.",
+      "source": "docs/streaming/S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json"
+    },
+    {
+      "id": "C_MATRIX",
+      "step": "V01",
+      "status": "FULL_MEMBERSHIP_UNSPECIFIED",
+      "deliverable": "Полный tracked manifest с фиксированными scenario/profile IDs, seed/save/backend/route/pose и исходными functional timeout, включая2k и профили длинных прогонов. Сохранить core7+disposition5 historical candidates. Performance длительности и число повторов фиксирует V12.",
+      "source": "build/s6-05-matrix-freeze/docs/streaming/S6_05_MATRIX_FREEZE_2026_11_29.json"
+    },
+    {
+      "id": "C_PERFORMANCE",
+      "step": "V12",
+      "status": "NUMERIC_PRELAUNCH_APPROVAL_PENDING",
+      "deliverable": "Утверждённые frontier maximum_ms/maximum_baseline_ratio/minimum_steady_periods, остальные метрики и run protocol до candidate.",
+      "source": "docs/streaming/S6_06_FRONTIER_BASELINE_QUALIFICATION_2026_11_30.json"
+    }
+  ],
+  "execution_policy": {
+    "each_step_before_code": [
+      "Сверить SATISFIED_BY и оставить только фактический пробел.",
+      "Зафиксировать producer/owner/consumer, source preimages, конечные case IDs, входы, неизменные пороги, expected control/positive outcomes, команды, timeout и ожидаемые артефакты.",
+      "Проверить готовность среды и зависимостей; неизвестная обязательная реализация/среда не становится PASS."
+    ],
+    "retry_rule": "Одна репродукция и одна проверка исправления на гипотезу. После двух неудачных гипотез — карта producer→queue→owner→install→consumer с последним доказанным звеном. Третий прежний прогон запрещён без новой локализующей диагностики/записанной гипотезы; независимые шаги продолжаются.",
+    "done_rule": "Все case IDs и acceptance данной карточки имеют явные verdict/артефакты; затронутые regression проверки пройдены; scope сохранён; receipt→index/ledger→локальный commit. После достаточного PASS карточка закрывается и без новой зависимости не переоткрывается.",
+    "change_control": "Посторонний дефект попадает в существующую очередь. Исполнение текущей карточки меняется только при доказанном блокировании её исходного критерия либо угрозе данным. Изменение scope/case membership имеет requirement ID и причину.",
+    "reuse": "Не повторять уже принятые parser/decoder/ordinary conversion leaves, retained mutable writers, prior/parent/map/override source proofs, supplied-profile C06 arithmetic, D01/D02, W82/W83 и исправление ecology без изменившейся зависимости.",
+    "fixed_conditions": "Не менять одновременно source, fixture, backend и критерий. Все прежние FAIL сохраняются; UNTESTED/INCOMPLETE не повышаются до PASS.",
+    "player_save_policy": "Временное восстановление выполняется автоматически без сообщений игроку; fatal переводит в меню с выбором действий и полным транзакционным переносом мира.",
+    "release_only": true,
+    "environment": "C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "desktop_build": [
+      "python",
+      "-B",
+      "tools/release_build_with_provenance.py"
+    ],
+    "desktop_build_wrapped": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "Cubatarium",
+      "--parallel",
+      "8"
+    ],
+    "native_tool": "tools/flight_sim_run.py",
+    "native_executable": "bin/Cubatarium.exe",
+    "allowed_existing_wrapper": "tools/engine_smoke_run.py",
+    "merge": "git merge --no-ff; merge only if required by authorized integration work"
+  },
+  "scheduling": {
+    "default_S4_order": [
+      "A01",
+      "A02",
+      "A05",
+      "A06",
+      "A07",
+      "A08",
+      "A03",
+      "A04",
+      "A09",
+      "A10",
+      "A11"
+    ],
+    "default_S6_order": [
+      "V01",
+      "V12",
+      "V02",
+      "V03",
+      "V04",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10",
+      "V05",
+      "V11",
+      "V13",
+      "V14"
+    ],
+    "early_contracts": [
+      "V01",
+      "V12",
+      "A10"
+    ],
+    "immediate_primary": "A01",
+    "immediate_parallel": [
+      "V01 contract/manifest preparation",
+      "V12 numeric protocol proposal",
+      "A10 finite acceptance-method proposal",
+      "V02 read-only focused review"
+    ],
+    "shared_code_dependencies": [
+      "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
+      "V08/D05 depends on A06 and prelaunch wall-budget/protocol.",
+      "V09/D06 preserves accepted persistence ownership."
+    ],
+    "parallelism": "Независимые read-only обзоры, предложения и анализ неизменных артефактов допускаются параллельно; tracked source edits интегрируются владельцем последовательно либо через изолированные worktrees.",
+    "resource_exclusion": "Один MSBuild и один native/GL/GPU runtime за раз; performance прогоны полностью изолированы. Источники frozen на протяжении сборки/проверяемого snapshot.",
+    "final_run_policy": "Финальные V05/V11/V13 выполнять после исходниковых зависимостей на frozen source; менять и повторять только затронутые строки."
+  },
+  "forecast": {
+    "status": "NOT_YET_BASELINED",
+    "previous_calendar_ranges": "RETRACTED_AS_UNSUPPORTED_WORKING_ESTIMATES",
+    "prerequisite_steps": [
+      "V01",
+      "V12",
+      "A10"
+    ],
+    "readiness_rule": "Известны конечные matrix rows/repeats, команды/timeout/среды, численные пороги и способ provider proof. Для ещё неизвестной реализации отдельно зафиксирован диапазон, а не выдуманная точная длительность.",
+    "method": "Показывать выполнено/всего карточек и case IDs, критический путь зависимостей, объём source изменений и число незаданных контрактов. Длительности coding/build/verification измерять отдельно. Для serial runtime суммировать frozen runs×repeats и overhead; для независимого анализа учитывать max параллельных веток. Прогноз диапазоном с явными допущениями, уточнять после каждого закрытого шага.",
+    "no_percent_from_package_count": true,
+    "next_forecast_point": "После фиксации C_MATRIX, C_PERFORMANCE и C_PROVIDER; до этого возможен только план ближайших завершённых результатов, не достоверная дата окончания.",
+    "metrics_per_step": [
+      "case_count_expected",
+      "case_count_pass",
+      "case_count_expected_fail_controls",
+      "case_count_untested",
+      "source_commit",
+      "receipt_sha256",
+      "coding_active_seconds",
+      "build_seconds",
+      "verification_seconds",
+      "hypotheses_attempted",
+      "blocking_contracts"
+    ]
+  },
+  "steps": [
+    {
+      "id": "A01",
+      "package": "S4.02",
+      "title": "Составить source bound всей обычной операции Rebuild",
+      "status": "READY_TO_PREREGISTER",
+      "depends_on": [],
+      "acceptance": [
+        "Принятые parent Append, pending→map и override-apply receipts поданы из того же production вызова до соответствующих выделений; обычный null-observer путь поддержан.",
+        "Совместная верхняя граница состоит из entry owners, одновременно живых phase overlaps и новых requests; явно включены sorted/manifest, временные definitions, atlas/memo, runtime overlay, ID/descriptors и прежние retained components.",
+        "Неизвестный источник, неподдерживаемая история и overflow дают unqualified 0, а не posthoc KNOWN.",
+        "Настоящий прежний producer даёт ожидаемый source FAIL при сохранной семантике; положительный вариант проходит отказ выделения, точный повтор и retirement. Локальный compound не объявляется whole-operation bound."
+      ],
+      "source_refs": [
+        "docs/streaming/S4_02_OVERRIDE_APPLICATION_SOURCE_2026_12_01.json",
+        "docs/streaming/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json"
+      ],
+      "case_ids": [
+        "ordinary_null_observer",
+        "genuine_old_source_control",
+        "unsupported_history",
+        "overflow",
+        "selected_allocation_refusal",
+        "fresh_exact_retry",
+        "whole_epoch_retirement",
+        "related_compatibility"
+      ],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "A02",
+      "package": "S4.02",
+      "title": "Связать девять input families с реальными источниками",
+      "status": "WAITING_DEPENDENCIES",
+      "depends_on": [
+        "A01"
+      ],
+      "acceptance": [
+        "У каждой из девяти существующих строк есть source-derived профиль реального обычного пути на один типизированный input/owner, его версия и capacity history. Это не приёмка совокупного числа владельцев: умножение и full-domain связь закрываются отдельно A03 после A05–A08.",
+        "Отсутствующее семейство, unknown/overflow, неверная версия, повторный alias/control обнаруживаются отрицательными контролями.",
+        "Исторический supplied-profile binder переиспользован; его арифметика не разрабатывается заново."
+      ],
+      "source_refs": [
+        "src/WorldGen/Core/CatalogOwnerProfileBinding.h",
+        "docs/streaming/S4_02_C06_FINAL_PROFILE_BINDINGS_CERTIFICATE_2026_11_26.json"
+      ],
+      "case_ids": [
+        "PackRegistry",
+        "FeaturesRefs",
+        "BlockMerge",
+        "PrefabLibrary",
+        "WorldInputs",
+        "ManagedFiles",
+        "CpuTexture",
+        "GpuPublication",
+        "RuntimeText"
+      ],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "A03",
+      "package": "S4.02",
+      "title": "Связать C06 с actual domain из 18 owner rows",
+      "status": "WAITING_DEPENDENCIES",
+      "depends_on": [
+        "A02",
+        "A05",
+        "A06",
+        "A07",
+        "A08"
+      ],
+      "acceptance": [
+        "Все 18 owner rows получили реальные world/pool/caller/thread/completion/cooperative/publication/save/escaped/construction параметры.",
+        "Конечность counts/capacities доказана на producer ingress и lifetime; нулевая completion capacity не выдаётся за cap.",
+        "Общие владельцы учитываются однократно; saturation→resume и retirement возвращают кредиты. Двухмировой пример без фактического домена не закрывает шаг."
+      ],
+      "source_refs": [
+        "src/WorldGen/Core/CatalogOwnerProfileBinding.h",
+        "docs/streaming/S4_02_C06_FINAL_PROFILE_BINDINGS_CERTIFICATE_2026_11_26.json",
+        "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json"
+      ],
+      "case_ids": [
+        "G01",
+        "G02",
+        "G03",
+        "G04",
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "RQ01",
+        "RQ02",
+        "RQ03",
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "P01"
+      ],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "A04",
+      "package": "S4.02",
+      "title": "Присоединить общий профиль к обычному default-owner пути",
+      "status": "WAITING_DEPENDENCIES",
+      "depends_on": [
+        "A01",
+        "A02",
+        "A03"
+      ],
+      "acceptance": [
+        "A01–A03 соединены в настоящем production вызове; source profile проверяется до заявляемой операции.",
+        "Object/control, shared placeholder, returned и escaped owners учтены ровно по одному; неизвестная история не повышается независимым census.",
+        "Контроли omission/alias/version drift и отказ/восстановление проходят на одном Release; scope остаётся source-profile semantics. Новая глобальная RAM/asset quota самовольно не вводится."
+      ],
+      "source_refs": [
+        "docs/streaming/S4_02_OVERRIDE_APPLICATION_SOURCE_2026_12_01.json",
+        "docs/streaming/S4_02_C06_FINAL_PROFILE_BINDINGS_CERTIFICATE_2026_11_26.json",
+        "src/WorldGen/Core/CatalogOwnerProfileBinding.h"
+      ],
+      "case_ids": [],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "A05",
+      "package": "S4.02",
+      "title": "Закрыть полный live-domain Q01/Q02",
+      "status": "WAITING_DEPENDENCIES",
+      "depends_on": [
+        "A02"
+      ],
+      "acceptance": [
+        "Численно ограничен полный N: resident, admitted generation output, cold IO result, startup/cooperative/direct-edit/record-only/boundary owners.",
+        "Для Dirty/deferred/RAA учтены backing, pressure, readmission и retirement; deferred256 не заменяет глобальный Dirty.",
+        "Существующая формула Q01 304*(N+1) используется с доказанным N. Уже принятые refusal/lifecycle receipts переиспользуются по точным зависимостям."
+      ],
+      "source_refs": [
+        "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json"
+      ],
+      "case_ids": [
+        "LIMIT-C1.Q01",
+        "LIMIT-C1.Q02"
+      ],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "A06",
+      "package": "S4.02",
+      "title": "Соединить capture/pool/CPU retry/GPU tails",
+      "status": "WAITING_DEPENDENCIES",
+      "depends_on": [
+        "A05"
+      ],
+      "acceptance": [
+        "Соединены реальные capture512, snapshot96MiB, result128MiB, shared work8, pool256, runtime positive completed capacities и returned/worker/packed tails.",
+        "Каждый legacy Enqueue связан с конечным producer envelope; OverflowCoords/DiscardedCoords получили numeric envelope и terminal outcome.",
+        "Q04 REUSE привязан к конкретному принятому receipt; GPU256MiB/slots/readback отделены от preallocated store/fields. Существующие caps не повышены."
+      ],
+      "source_refs": [
+        "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json"
+      ],
+      "case_ids": [
+        "LIMIT-C1.Q03_Q05",
+        "LIMIT-C1.Q04",
+        "LIMIT-C1.Q06"
+      ],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "A07",
+      "package": "S4.02",
+      "title": "Соединить relight и IO counts/bytes",
+      "status": "WAITING_DEPENDENCIES",
+      "depends_on": [
+        "A05"
+      ],
+      "acceptance": [
+        "Для relight FIFO/maps/bands, load/save/flag queued-running-completed/returned и pending/retry получены совместные counts/bytes от реальных ingress/retention.",
+        "Index/registry, codec scratch, old/current overlap соединены с A05; нет потерянных shared credits и двойного счёта.",
+        "Pressure→resume даёт progress; cancel/reset/world retirement возвращают credits. Dirty-save удерживается до актуальной записи, ранее принятое silent transient/fatal menu поведение сохранено."
+      ],
+      "source_refs": [
+        "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json"
+      ],
+      "case_ids": [
+        "LIMIT-C1.Q08",
+        "LIMIT-C1.Q10"
+      ],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "A08",
+      "package": "S4.02",
+      "title": "Закрыть generation, seed/seal и face repair storage",
+      "status": "WAITING_DEPENDENCIES",
+      "depends_on": [
+        "A05"
+      ],
+      "acceptance": [
+        "Requested/Active/Ready/pool имеет конечный профиль output footprint, включая cross-column writes.",
+        "Seed/seal/face-repair pending storage ограничен ingress/residency, dedupe/retirement и admission; drain budget не выдан за memory cap.",
+        "Составной saturation→resume и world retirement покрывает четыре семейства; принятые отдельные lifecycle случаи не повторяются без изменившейся зависимости."
+      ],
+      "source_refs": [
+        "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json"
+      ],
+      "case_ids": [
+        "LIMIT-C1.Q09",
+        "LIMIT-C1.Q11_Q12"
+      ],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "A09",
+      "package": "S4.02",
+      "title": "Свести оставшийся engine-owned E12",
+      "status": "WAITING_DEPENDENCIES",
+      "depends_on": [
+        "A04",
+        "A06",
+        "A07",
+        "A08"
+      ],
+      "acceptance": [
+        "Зафиксирован конечный перечень residual owners из существующих W01–W83: logger, launch/stack/TLS/FLS, allocator shells, renderer scratch, temporary GL/GUI/upload и old/current candidates.",
+        "У каждой обязательной строки есть принятый certificate/source proof или исполненный принятый owner/lifetime receipt. Перечень недостающих тестов является только подготовкой; запланированный, но не выполненный тест оставляет A09 OPEN.",
+        "Новые W84/W85 не добавляются по одному обнаруженному имени объекта; новые блокирующие находки привязываются к исходному требованию с явной причиной."
+      ],
+      "source_refs": [
+        "docs/streaming/S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json",
+        "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json"
+      ],
+      "case_ids": [],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "A10",
+      "package": "S4.02",
+      "title": "Закрыть конечный provider/platform контракт и matched totals",
+      "status": "NEEDS_ACCEPTANCE_CONTRACT",
+      "depends_on": [
+        "A09"
+      ],
+      "acceptance": [
+        "До реализации для provider-internal/UNATTRIBUTED доменов записаны точное исходное обязательство, способ доказательства и поддерживаемый профиль; отсутствие доказательства не объявляется PASS.",
+        "Существующие PSAPI/WDDM/stack/CRT/TLS/handle наблюдения сведены в совпадающие фазы. Engine requested bytes, physical process totals и kernel/driver charges различимы; двойного счёта нет.",
+        "Соблюдён W81 finite stop: новые перечисления дисковых/OS объектов и повторные directory scans не являются следующим шагом; runtime file locking не утверждается без evidence.",
+        "Контракт утверждён до приёмки; source proof не заменён одним наблюдаемым пиком процесса и исходный объём E12 не сокращён."
+      ],
+      "source_refs": [
+        "docs/streaming/S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json",
+        "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json"
+      ],
+      "case_ids": [],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "A11",
+      "package": "S4.02",
+      "title": "Принять S4.02 по полной таблице обязательств",
+      "status": "WAITING_DEPENDENCIES",
+      "depends_on": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10"
+      ],
+      "acceptance": [
+        "Все обязательные LIMIT-C1 подстроки и C05/C06/E11/E12 связаны с итоговыми положительными verdict/receipt; обязательных CHECK/BLOCKED/UNTESTED не осталось. Один конечный follow-up без выполнения не закрывает строку.",
+        "31 ledger row и 10 source limits сверены, Q04 reuse сопоставлен явно. Принятая работа имеет terminal outcome и актуальный successor.",
+        "На frozen Release проходят совместные source/counter/retirement и необходимые затронутые native regression случаи.",
+        "Полные S6.05/S6.06 матрицы остаются отдельными обязательствами; они не дублируются бесконечно внутри S4.02 и не считаются принятыми startup-образцом."
+      ],
+      "source_refs": [
+        "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
+        "docs/streaming/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+        "docs/streaming/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json"
+      ],
+      "case_ids": [],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "V01",
+      "package": "S6.05",
+      "title": "Закрепить полный исполнимый manifest матрицы",
+      "status": "NEEDS_MATRIX_MEMBERSHIP",
+      "depends_on": [],
+      "acceptance": [
+        "Конечный machine-readable manifest и verifier доступны из основного tracked репозитория. Archived tools/engine_s6_matrix_freeze.py не выдаётся за существующий root tool.",
+        "Сохранены семь core rows и пять historical candidates с отдельным disposition; для каждой обязательной строки заданы seed/save/backend/route/pose/expected verdict/timeout/artifacts.",
+        "Незаполненные дополнительные seed/save/backend, wet/transparency/ecology/2k и scenario/profile IDs длительных прогонов перечислены и окончательно специфицированы без сокращения исходного scope. Численные длительности и повторы измерений принадлежат V12; V01 закрывает membership, а не performance protocol.",
+        "После freeze новые строки добавляются только со ссылкой на исходное требование либо доказанную блокирующую зависимость; plain count не заменяет coverage map."
+      ],
+      "source_refs": [
+        "build/s6-05-matrix-freeze/docs/streaming/S6_05_MATRIX_FREEZE_2026_11_29.json",
+        "docs/streaming/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+        "docs/streaming/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json"
+      ],
+      "case_ids": [
+        "startup",
+        "frontier",
+        "roundtrip",
+        "rgb-air-packed",
+        "rgb-air-sync",
+        "wet-cave",
+        "read-fault",
+        "air-pocket-load",
+        "source-edit-return",
+        "source-edit-cold-reload",
+        "source-removal-return",
+        "source-removal-cold-reload"
+      ],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "V02",
+      "package": "S6.02",
+      "title": "Завершить focused R8 review и safety verification",
+      "status": "READY_FOR_FOCUSED_REVIEW",
+      "depends_on": [],
+      "acceptance": [
+        "Закрыты три blocker: sticky disarm/quarantine до фактического уничтожения контекста; PBO и восемь PACK значений подтверждены до каждого host transfer; обязательный texture level0 положителен.",
+        "Нормальный env-OFF путь сохранён; некорректный захват явно отказан до опасного draw/transfer. Перед apply сверены source preimages.",
+        "Ограниченный review имеет конечный verdict; после принятия пройдены Release/GL state проверки. Сам apply-check не считается исполнением или S6.02 PASS."
+      ],
+      "source_refs": [
+        "build/desktop-msvc/s6-wet-ordered-transparency-capture-r8/prereg-r8.json",
+        "build/desktop-msvc/s6-wet-ordered-transparency-capture-r8/source-preflight-r8.json"
+      ],
+      "case_ids": [
+        "sticky_disarm_context_lifetime",
+        "verified_pack_before_each_transfer",
+        "positive_required_texture_level0",
+        "ordinary_env_off",
+        "unsupported_incomplete"
+      ],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "V03",
+      "package": "S6.02",
+      "title": "Получить прозрачные operands и независимый ordered replay",
+      "status": "WAITING_DEPENDENCIES",
+      "depends_on": [
+        "V02"
+      ],
+      "acceptance": [
+        "Из того же кадра получены authored material/stem/file, current page stamps/ray coverage и реальный порядок pass/issue/primitive; SSBO reservation order не используется как порядок композиции.",
+        "Независимо вычислены final RGB и alpha по источникам, а не подбором по framebuffer. Пропуск/перестановка/неверные texture/alpha/field/frame обнаружены controls.",
+        "Missing source, unsupported path, overflow и отсутствие semantic joins остаются INCOMPLETE."
+      ],
+      "source_refs": [
+        "build/desktop-msvc/s6-wet-ordered-transparency-capture-r8/prereg-r8.json",
+        "docs/streaming/S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json",
+        "docs/streaming/S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json"
+      ],
+      "case_ids": [],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "V04",
+      "package": "S6.02",
+      "title": "Принять полный optics набор и backend parity",
+      "status": "WAITING_DEPENDENCIES",
+      "depends_on": [
+        "V01",
+        "V03"
+      ],
+      "acceptance": [
+        "У каждой frozen wet/fog/transparency/air-pocket сцены и перехода есть самостоятельный независимый reference и verdict.",
+        "Получены full-image ON/OFF и live OFF consumed point/binding; одна точка не заменяет изображение.",
+        "Требуемые CPU/direct, GPU Full/MDI и GLES строки имеют фактические dispatch/draw/binding/framebuffer evidence; CPU stub не заменяет GPU.",
+        "Сохранены исходные 0.01px, 1e-6 depth, RGB±2. Новая wet-distance tolerance не вводится; расстояния сравниваются с точным описанием остатка."
+      ],
+      "source_refs": [
+        "build/s6-05-matrix-freeze/docs/streaming/S6_05_MATRIX_FREEZE_2026_11_29.json",
+        "docs/streaming/S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json",
+        "docs/streaming/S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+        "docs/streaming/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json"
+      ],
+      "case_ids": [],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "V05",
+      "package": "S6.03",
+      "title": "Принять шесть live controls на финальном источнике",
+      "status": "WAITING_DEPENDENCIES",
+      "depends_on": [
+        "V04",
+        "V06",
+        "V07",
+        "V08",
+        "V09",
+        "V10",
+        "A11"
+      ],
+      "acceptance": [
+        "Для каждого из шести controls сохранена последовательность healthy PASS → отдельный ожидаемый FAIL конкретного свойства → точное восстановление PASS.",
+        "Historical common-release evidence переиспользовано при совпадении зависимостей. Единственное необходимое обновление выполняется после финальной заморозки producer/consumer.",
+        "Контроли не смешиваются с изменением fixture/backend/acceptance; неверное binding/reference отвергается до позитивной атрибуции."
+      ],
+      "source_refs": [
+        "docs/streaming/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+        "docs/streaming/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json"
+      ],
+      "case_ids": [
+        "hidden_face",
+        "zero_blocklight",
+        "stale_removal",
+        "air_without_field",
+        "wrong_binding",
+        "corrupt_reference"
+      ],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "V06",
+      "package": "S6.04",
+      "title": "D03: ограничить dirty maintenance",
+      "status": "WAITING_DEPENDENCIES",
+      "depends_on": [
+        "A04",
+        "A05"
+      ],
+      "acceptance": [
+        "До кода записана ownership/admission/mutation схема, совместимая с S4.02.",
+        "Численно ограничены examined и copied, а не только removals; нет скрытой полной копии unified-vector на границе прохода.",
+        "All-live/continuous-arrival/mutation случаи доказывают fair traversal и завершение доступной работы."
+      ],
+      "source_refs": [
+        "docs/streaming/S6_04_BOUNDED_MAINTENANCE_PROGRESS_2026_11_30.json"
+      ],
+      "case_ids": [
+        "D03_DIRTY_MAINTENANCE_PREFIX"
+      ],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "V07",
+      "package": "S6.04",
+      "title": "D04: ограничить dirty ordering",
+      "status": "WAITING_DEPENDENCIES",
+      "depends_on": [
+        "V06"
+      ],
+      "acceptance": [
+        "Устранена либо доказательно ограничена работа full sort/partition.",
+        "Сохранены urgent/order semantics; измеримы worst-case visited/copied и upper service delay под непрерывным ingress.",
+        "Selection threshold96 не трактуется как visitation cap; порядок и fairness проверены на тех же конечных входах."
+      ],
+      "source_refs": [
+        "docs/streaming/S6_04_BOUNDED_MAINTENANCE_PROGRESS_2026_11_30.json"
+      ],
+      "case_ids": [
+        "D04_DIRTY_ORDERING"
+      ],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "V08",
+      "package": "S6.04",
+      "title": "D05: подтвердить атомарный synchronous capture cost",
+      "status": "WAITING_DEPENDENCIES",
+      "depends_on": [
+        "A06",
+        "V12"
+      ],
+      "acceptance": [
+        "Существующие fixed-grain/source receipts сопоставлены с исходным wall-budget условием на заранее зафиксированной нагрузке.",
+        "Если атомарный capture превышает исходное условие, закрыто конкретное ограниченное исправление и повторено только затронутое измерение.",
+        "Фиксированный CHUNK_VOLUME и budget между captures не объявляются доказательством времени одного capture."
+      ],
+      "source_refs": [
+        "docs/streaming/S6_04_BOUNDED_MAINTENANCE_PROGRESS_2026_11_30.json"
+      ],
+      "case_ids": [
+        "D05_SYNCHRONOUS_CAPTURE_ATOMIC_COST"
+      ],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "V09",
+      "package": "S6.04",
+      "title": "D06: проверить условие light-flags snapshot",
+      "status": "READY_TO_RECONCILE",
+      "depends_on": [],
+      "acceptance": [
+        "На заранее заданной нагрузке прямо проверен исходный порог10ms.",
+        "При превышении реализован и проверен bounded versioned snapshot с сохранной persistence ownership.",
+        "При отсутствии превышения сохранено прямое измерение условия; произвольная перепись persistence не требуется."
+      ],
+      "source_refs": [
+        "docs/streaming/S6_04_BOUNDED_MAINTENANCE_PROGRESS_2026_11_30.json"
+      ],
+      "case_ids": [
+        "D06_LIGHT_FLAGS_FULLSET_SNAPSHOT_CONDITIONAL"
+      ],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "V10",
+      "package": "S6.04",
+      "title": "D07: зафиксировать diagnostic census cost",
+      "status": "READY_TO_RECONCILE",
+      "depends_on": [],
+      "acceptance": [
+        "Финальный inventory фиксирует cost/cadence sampled250ms/cached/StopConverged и существующие dispositions.",
+        "Зафиксирован единый diagnostic protocol/cadence и его связь с историческим baseline. Фактическое равенство нагрузок baseline/candidate доказывает V13; rate limiting не выдаётся за bounded-per-call.",
+        "D01/D02 и другие уже принятые maintenance receipts не переоткрыты без изменившейся зависимости."
+      ],
+      "source_refs": [
+        "docs/streaming/S6_04_BOUNDED_MAINTENANCE_PROGRESS_2026_11_30.json"
+      ],
+      "case_ids": [
+        "D07_DIAGNOSTIC_CENSUS_EXISTING_DISPOSITION"
+      ],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "V11",
+      "package": "S6.05",
+      "title": "Выполнить замороженную native матрицу",
+      "status": "WAITING_DEPENDENCIES",
+      "depends_on": [
+        "V01",
+        "V04",
+        "V05",
+        "V12",
+        "A11"
+      ],
+      "acceptance": [
+        "Каждая обязательная строка manifest имеет настоящий Release receipt, backend witness, no relocation, component verdicts и точное восстановление world/config.",
+        "Полнота проверена по manifest; повторяются только строки с изменившейся зависимостью, все прежние FAIL сохранены.",
+        "Ecology RESOLVED_TEST_FIXTURE evidence используется как REUSE, а не как новая открытая ошибка.",
+        "2k остаётся отдельным обязательным профилем до фактического framebuffer/viewport/DPI подтверждения. Отсутствующая среда даёт открытое требование, не PASS.",
+        "Функциональное закрытие V11 сохраняет performance как UNTESTED/PENDING_V13 до отдельной приёмки V13. Сам факт наличия component receipt не повышает performance до PASS."
+      ],
+      "source_refs": [
+        "build/s6-05-matrix-freeze/docs/streaming/S6_05_MATRIX_FREEZE_2026_11_29.json",
+        "docs/streaming/S6_05_ECOLOGY_FIXTURE_ORACLE_2026_11_29.json",
+        "docs/streaming/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json"
+      ],
+      "case_ids": [],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "V12",
+      "package": "S6.06",
+      "title": "Утвердить численные критерии и matched protocol",
+      "status": "NEEDS_NUMERIC_APPROVAL",
+      "depends_on": [
+        "V01"
+      ],
+      "acceptance": [
+        "До candidate запуска утверждены maximum_ms, maximum_baseline_ratio, minimum_steady_periods для frontier и бюджеты frame latency/startup/memory/queues.",
+        "Зафиксированы host/cache/power/storage/diagnostic profile, длительность и повторы длинных прогонов.",
+        "Квалифицированный baseline переиспользован только при совпадающем protocol; значения не выбираются по результату candidate.",
+        "Исходные уже утверждённые пороги сохранены; незаданные значения явно представлены как unresolved, а не придуманы исполнителем."
+      ],
+      "source_refs": [
+        "docs/streaming/S6_06_FRONTIER_BASELINE_QUALIFICATION_2026_11_30.json",
+        "docs/streaming/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json"
+      ],
+      "case_ids": [],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "V13",
+      "package": "S6.06",
+      "title": "Принять matched candidate и длительные измерения",
+      "status": "WAITING_DEPENDENCIES",
+      "depends_on": [
+        "V11",
+        "V12"
+      ],
+      "acceptance": [
+        "Все предусмотренные frozen нагрузки измерены на одинаковых hardware/profile/diagnostic load.",
+        "Соблюдены оба frontier лимита и остальные заранее заданные бюджеты; startup, latency distribution, memory и queues имеют отдельные verdicts.",
+        "Наблюдаемые пики процесса не заменяют source proof C05/C06/E12. Native/performance/GL процессы не конкурируют."
+      ],
+      "source_refs": [
+        "docs/streaming/S6_06_FRONTIER_BASELINE_QUALIFICATION_2026_11_30.json",
+        "docs/streaming/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json"
+      ],
+      "case_ids": [],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    },
+    {
+      "id": "V14",
+      "package": "S6.07",
+      "title": "Закрыть итоговую приёмку S0–S6",
+      "status": "WAITING_DEPENDENCIES",
+      "depends_on": [
+        "A11",
+        "V04",
+        "V05",
+        "V06",
+        "V07",
+        "V08",
+        "V09",
+        "V10",
+        "V11",
+        "V12",
+        "V13"
+      ],
+      "acceptance": [
+        "Каждое исходное requirement связано с commit/artifact/backend/verdict; mandatory FAIL/UNTESTED отсутствуют.",
+        "Проверены stage exits S0–S6, совместимость миров, persisted certificates, бот без teleport, исходные save recovery и все native/performance/memory/parity/2k требования.",
+        "42/42 package flags сами по себе не закрывают цель. Финальные evidence index/checkpoint и локальные коммиты сохранены; интеграция ветки, если требуется, только no-ff."
+      ],
+      "source_refs": [
+        "docs/streaming/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+        "docs/streaming/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json"
+      ],
+      "case_ids": [],
+      "closure_receipt": null,
+      "attempt_log": [],
+      "actual_active_seconds": null,
+      "build_seconds": null,
+      "verification_seconds": null
+    }
+  ],
+  "draft_review": {
+    "S4": "Applied: actual count dependency ordering, per-input versus full-domain distinction, A09 executed-proof closure, exact Q04 ID, A01 case freeze readiness.",
+    "S6": "Applied: V10 protocol before actual V13 equality; V01 membership separate from V12 duration/repeats; V11 performance remains pending V13.",
+    "new_scope_added": false
+  },
+  "reconciliation_source_refs": [
+    {
+      "path": "docs/streaming/S4_02_OVERRIDE_APPLICATION_SOURCE_2026_12_01.json",
+      "size_bytes": 13270,
+      "sha256": "c478cbcef3c3493c2634f54fa3c66e018a367bae53d5db9bc4f7751c343d629f"
+    },
+    {
+      "path": "docs/streaming/S4_02_C06_FINAL_PROFILE_BINDINGS_CERTIFICATE_2026_11_26.json",
+      "size_bytes": 62718,
+      "sha256": "1c6d521ee36c00a22049d5aa17c962f2bf24068ba62437999e29562c734c0d34"
+    },
+    {
+      "path": "docs/streaming/S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json",
+      "size_bytes": 10662,
+      "sha256": "4c9c9e969363d5095227c443ecb78230c3bea7d6da7dfe11d6785eaa102ef41f"
+    },
+    {
+      "path": "docs/streaming/S6_04_BOUNDED_MAINTENANCE_PROGRESS_2026_11_30.json",
+      "size_bytes": 30669,
+      "sha256": "31e63ac8c3395d046f04644b7260d14ca8b53673e2db9b1300e81952abff9903"
+    },
+    {
+      "path": "docs/streaming/S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json",
+      "size_bytes": 32303,
+      "sha256": "b27ae7f1e547495d58b108a1eef0cd25503b1092d53c98c8a602ef0c569f1fc0"
+    },
+    {
+      "path": "docs/streaming/S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+      "size_bytes": 15072,
+      "sha256": "9addb5caccfbbc9cef8b47bfd5a05d25bfa8de53ca69df017f55338f337ddbeb"
+    },
+    {
+      "path": "docs/streaming/S6_05_ECOLOGY_FIXTURE_ORACLE_2026_11_29.json",
+      "size_bytes": 6936,
+      "sha256": "cc8c6825694132ca0e02810059c97fd969e702320bdebd4242387b472d2f9799"
+    },
+    {
+      "path": "docs/streaming/S6_06_FRONTIER_BASELINE_QUALIFICATION_2026_11_30.json",
+      "size_bytes": 20963,
+      "sha256": "291517a80d089ea054f17aa43dcbe2ba93f0f04078a940b172631a68c8d27071"
+    },
+    {
+      "path": "build/s6-05-matrix-freeze/docs/streaming/S6_05_MATRIX_FREEZE_2026_11_29.json",
+      "size_bytes": 44937,
+      "sha256": "2ea8550bb82f546f1b69855086f4e095b38ed7ab08958bb65288ba0ecfe984b3"
+    },
+    {
+      "path": "build/desktop-msvc/s6-wet-ordered-transparency-capture-r8/prereg-r8.json",
+      "size_bytes": 19028,
+      "sha256": "d86001c0915309f99c9fed89f16ab870986d5d156a59e7fe330b7f28ae80e3d1"
+    },
+    {
+      "path": "build/desktop-msvc/s6-wet-ordered-transparency-capture-r8/source-preflight-r8.json",
+      "size_bytes": 782,
+      "sha256": "c5da8d07aaf6ed15a307cdaef8bccfb268b6dcecff6f53d3d6e919eec8391427"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/merge-override-apply-checkpoint-r2/post-commit-verification-r2.json",
+      "size_bytes": 740,
+      "sha256": "8c1c235684300537f1cc6b3fec0b710581812c3bc45df7af72f61b9d5b04e1de"
+    }
+  ]
+}

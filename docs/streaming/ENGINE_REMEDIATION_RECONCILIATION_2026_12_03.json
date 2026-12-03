@@ -1,0 +1,104 @@
+{
+  "schema": "engine-remediation-limited-reconciliation.v1",
+  "date": "2026-12-03",
+  "status": "PASS_PLAN_AND_STATE_RECONCILIATION_ONLY",
+  "baseline_head": "65f39bc2f535244fa7642fec4a07d12f517f05f1",
+  "branch": "codex/engine-streaming-remediation2",
+  "source_sha256": "979867f81e046b05afb1c1578967a4f81bfaa717ced75262751cf7ba46c0a550",
+  "release_exe_sha256": "cb03a508d05e2f4547eb701660bc7a16f9eca831936cb278dccd3f7f6eef686e",
+  "current_release_provenance_read_only": "PASS",
+  "baseline_masters": {
+    "ENGINE_REMEDIATION_DEFECT_QUEUE_2026_11_20.json": {
+      "path": "docs/streaming/ENGINE_REMEDIATION_DEFECT_QUEUE_2026_11_20.json",
+      "size_bytes": 216549,
+      "sha256": "f79fa568b002c99379b37cf7daa8f2dd4d0db9894731e923444cf75430aecbf4"
+    },
+    "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json": {
+      "path": "docs/streaming/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+      "size_bytes": 218502,
+      "sha256": "69ec323964886329426089836ffae2d856ec75a36e3bc471786b44898db50088"
+    },
+    "ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json": {
+      "path": "docs/streaming/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+      "size_bytes": 157751,
+      "sha256": "3f9d84971335b510889c930477eef0fd68c7b3eea0c72ad859f17f5ba441b3d7"
+    },
+    "ENGINE_REQUIREMENT_EVIDENCE_INDEX_2026_11_20.json": {
+      "path": "docs/streaming/ENGINE_REQUIREMENT_EVIDENCE_INDEX_2026_11_20.json",
+      "size_bytes": 1074107,
+      "sha256": "ebdad41523cd10ed411d943bcaa4b9cc727248e09ba88567d69cc9bf56c06365"
+    },
+    "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json": {
+      "path": "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
+      "size_bytes": 228364,
+      "sha256": "f627976596eaeb157393b9b02c7e3a38c76e80f5160c8bbe2c2d6f685634fc92"
+    }
+  },
+  "previous_next_action": "35/42 complete. Continue S4.02 by composing the accepted same-call pending parent, map-row and override-application source declarations into the whole Rebuild operation, then actual all-nine/default-owner binding and admission. Keep external file/provider/parser, manifest, shared cache, returned/escaped and object/control owners separate; no posthoc census promotion or history-peak multiplication. Whole C05/C06/E12 and W81 remain open. S6.02 next is the finite focused review of the unexecuted passive transparent-capture R8 safety repair and then actual same-fixture capture; missing material/page/ray joins remain INCOMPLETE. Preserve full-image observer-OFF, live OFF consumed point/current binding, independent final transparent RGB/alpha, GPU/GLES/MDI parity, S6.03 live controls, S6.04 D03-D07, S6.05-S6.07 and all original native/backend/performance/memory/wet/transparency/ecology/2k matrix requirements and historical failures.",
+  "new_master_refs": {
+    "ENGINE_REMEDIATION_DEFECT_QUEUE_2026_11_20.json": {
+      "path": "docs/streaming/ENGINE_REMEDIATION_DEFECT_QUEUE_2026_11_20.json",
+      "size_bytes": 217374,
+      "sha256": "e5ea26622018239e04fcf48b7f54f2ba35cd9d03933fdb78fdf9d4507a7cccea"
+    },
+    "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json": {
+      "path": "docs/streaming/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+      "size_bytes": 219327,
+      "sha256": "dd99b9d412854ac459b92acd617b26af06e6436a115d088d9ed2b6320d180056"
+    },
+    "ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json": {
+      "path": "docs/streaming/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
+      "size_bytes": 158576,
+      "sha256": "932c478979fd35f2f0a473dc085b1fb3fd8d7da4f0d5b54f634ce9617fdea550"
+    },
+    "ENGINE_REQUIREMENT_EVIDENCE_INDEX_2026_11_20.json": {
+      "path": "docs/streaming/ENGINE_REQUIREMENT_EVIDENCE_INDEX_2026_11_20.json",
+      "size_bytes": 1074932,
+      "sha256": "0b575d5c446c3e460b6fe912176e119b82ca3600559bf6293c86faccff211c07"
+    },
+    "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json": {
+      "path": "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
+      "size_bytes": 229189,
+      "sha256": "9acfb567fd6a24ab86b71d3430eb5fce3e19e19768ddd89f8f4da0b0f28e426a"
+    }
+  },
+  "plan": {
+    "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
+    "size_bytes": 51498,
+    "sha256": "5d29c0a82bf6c1c37a091a15e8397c826f8bab33a5f0714366c58fb715107c7f"
+  },
+  "goal_text": {
+    "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
+    "size_bytes": 10324,
+    "sha256": "9ad61c1c34a81fafe84111fbb47f9c6269219a4a699090bad1784209947a89c7"
+  },
+  "preservation": {
+    "all_old_master_fields_preserved_except_next_action": true,
+    "package_statuses_unchanged": true,
+    "index_entries_prefix_unchanged": 491,
+    "ledger_rows_unchanged": 31,
+    "source_limits_unchanged": 10,
+    "historical_evidence_not_modified": true,
+    "application_sources_not_modified": true
+  },
+  "new_builds": 0,
+  "new_tests": 0,
+  "new_native_runs": 0,
+  "completed_packages": 35,
+  "total_packages": 42,
+  "execution_steps": 25,
+  "execution_steps_closed_by_planning": 0,
+  "goal_service": {
+    "observed_status": "usageLimited",
+    "objective_update": "NOT_SUPPORTED_BY_AVAILABLE_UPDATE_GOAL_SCHEMA",
+    "create_replacement": "NOT_ATTEMPTED_EXISTING_UNFINISHED_GOAL",
+    "resume": "NOT_ATTEMPTED_USAGE_LIMIT_IS_USER_CONTROLLED",
+    "reason": "Доступный update_goal меняет только status complete/paused/blocked. Перезапись objective и возобновление usageLimited им не поддерживаются; исходная цель не помечена ложно выполненной и не заменена новой."
+  },
+  "draft_review_amendments": {
+    "S4": "Applied: actual count dependency ordering, per-input versus full-domain distinction, A09 executed-proof closure, exact Q04 ID, A01 case freeze readiness.",
+    "S6": "Applied: V10 protocol before actual V13 equality; V01 membership separate from V12 duration/repeats; V11 performance remains pending V13.",
+    "new_scope_added": false
+  },
+  "scope": "One bounded reconciliation of unfinished work; no repeated full source, OS, file-object or historical-artifact audit. No technical package acceptance is inferred from this planning commit."
+}
