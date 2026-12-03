@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "35/42 packages;25 execution cards remain open. Next sequential root action A01.IIa: finish focused review of same-call loader/file/parser and parent Pending draft, then apply, Release-check finite eight cases and preserve receipts. A01.I remains accepted; whole coverage1/255 and qualification0 until subsequent increments. R8 production+driver applied; nine actual GL4.3 state cases and canonical Release PASS at a6884af4b. Ordinary requested3.3 context actually3.3, so native R8 source capture has a known4.3 precondition dependency and remains NOT_RUN; do not silently upgrade profile or claim V02/V03 complete. M_SAVE exact input snapshots sealed PASS for W261/W164; C_MATRIX50cases/84slots remains proposed, other adapters/inputs, V12 numerical protocol and A10 finite provider criterion remain open. Ecology fixture and frontier baseline already qualified; reuse accepted receipts. No agents without acute necessity. No accepted work re-audit.",
+  "next_action": "35/42 packages;25 execution cards remain open. A01.I and IIa accepted:current same-call loader/file/parser/private append/parent Pending prefix coverage3/255,whole0 at ca70479ef; eight focused+eight related routes, expected genuine control and exact restore, canonical Release, I/O+owner consumers and independent reader PASS. Next sequential root action IIb: compose MapRows/Definitions/Overrides from actual live feeds; mask31 before II accepted, then III atlas/memo/placeholder/runtime/IDs and IV full eight-case A01 qualification. No prior loader peaks, test rereads, final census or source-only claims substitute. R8 nine actual GL4.3 state cases accepted, ordinary context actual3.3 creates explicit native capture prerequisite; V02/V03 remain OPEN. M_SAVE W261/W164 snapshots sealed; proposed C_MATRIX50cases/84slots still not frozen, missing adapters and V12 numerical/A10 provider contracts remain open. Preserve all remaining S0-S6 scope. Ecology fixture/frontier baseline accepted:reuse receipts. No agents without acute necessity; no full re-audit.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -3242,5 +3242,22 @@
     "execution_cards_remaining": 25,
     "new_packages_closed": 0,
     "agent_policy": "Sequential root work; no agents started. User requires acute necessity for parallel agents."
+  },
+  "a01_load_pending_operation_progress_2026_12_03": {
+    "status": "PASS_SCOPED_LOAD_PENDING_CURRENT_RELEASE_WITH_COMPATIBILITY",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A01_LOAD_PENDING_OPERATION_SOURCE_2026_12_03.json",
+      "size_bytes": 39329,
+      "sha256": "75290494e84d043b98e12050ec428e46a2cf58f1fe754552f1a7212e88383972"
+    },
+    "coverage": 3,
+    "all_coverage": 255,
+    "whole_qualification": 0,
+    "completed_packages": 35,
+    "total_packages": 42,
+    "execution_cards_remaining": 25,
+    "new_packages_closed": 0,
+    "next_increment": "A01.IIb:MapRows,Definitions,Overrides",
+    "agents": "Root sequential; no agents started."
   }
 }
