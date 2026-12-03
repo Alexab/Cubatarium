@@ -1010,6 +1010,8 @@ public:
     return LastRebuildTickStats;
   }
   size_t GetDirtyCount() const { return Dirty.GetCount(); }
+  ChunkDirtyStorageSource GetDirtyStorageSourceSnapshot() const noexcept
+  {return Dirty.GetStorageSourceSnapshot();}
   bool HasScreenRayRepairPin(glm::ivec3 chunk_coord) const
   {
     return Dirty.IsScreenRayRemesh(chunk_coord) ||

@@ -2,6 +2,7 @@
 #define CHUNKDIRTYSET_H
 
 #include "World/Chunks/ChunkManager.h"
+#include "Render/Mesh/ChunkDirtyStorageSource.h"
 #include <glm/glm.hpp>
 #include <cstdint>
 #include <functional>
@@ -56,6 +57,25 @@ public:
   size_t GetCount() const { return FirstMeshQ.size() + RemeshQ.size(); }
   size_t GetFirstMeshCount() const { return FirstMeshQ.size(); }
   size_t GetRemeshCount() const { return RemeshQ.size(); }
+  // Quiescent owning-thread view. Snapshotting never calls EnsureUnified.
+  // Inline UChunkDirtySet storage belongs to its containing owner separately.
+  ChunkDirtyStorageSource GetStorageSourceSnapshot() const noexcept
+  {
+    ChunkDirtyStorageSource out;out.owner=this;out.unified_current=!UnifiedDirty;
+    out.Vector(ChunkDirtyStorageCell::FirstMeshQueue,FirstMeshQ);
+    out.Vector(ChunkDirtyStorageCell::RemeshQueue,RemeshQ);
+    out.Vector(ChunkDirtyStorageCell::UnifiedQueue,Queue);
+    out.Hash(ChunkDirtyStorageCell::FirstMeshMembership,FirstMeshSet);
+    out.Hash(ChunkDirtyStorageCell::ScreenRayFirstMesh,ScreenRayFirstMeshSet);
+    out.Hash(ChunkDirtyStorageCell::RemeshMembership,RemeshSet);
+    out.Hash(ChunkDirtyStorageCell::PriorityRemesh,PriorityRemeshSet);
+    out.Hash(ChunkDirtyStorageCell::ScreenRayRemesh,ScreenRayRemeshSet);
+    out.Hash(ChunkDirtyStorageCell::DeferredPriority,DeferredPriorityRemeshSet);
+    out.Hash(ChunkDirtyStorageCell::DeferredScreenRay,DeferredScreenRayRemeshSet);
+    out.Hash(ChunkDirtyStorageCell::ColumnCounts,ColumnCounts);
+    out.Hash(ChunkDirtyStorageCell::EnqueueFrames,EnqueueFrameByCoord); // Actual Dirty age-map source row.
+    return out;
+  }
   bool empty() const { return FirstMeshQ.empty() && RemeshQ.empty(); }
   bool Contains(glm::ivec3 coord) const
   {

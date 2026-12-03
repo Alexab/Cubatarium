@@ -1212,6 +1212,12 @@ cubatarium_add_test(NAME world_mesh_service_test
         src/Test/WorldMeshServiceTest.cpp
     LIBRARIES glm::glm)
 
+cubatarium_add_test(NAME chunk_dirty_storage_source_test
+    SOURCES
+        src/Render/Mesh/ChunkDirtySet.cpp
+        src/Test/ChunkDirtyStorageSourceTest.cpp
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+
 cubatarium_add_test(NAME chunk_mesh_revision_test
     SOURCES
         src/Render/Mesh/ChunkMeshRevisionRegistry.cpp
