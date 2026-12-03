@@ -59,7 +59,7 @@ struct WorldObjectDefinition
 class UBlockRegistry;
 struct PrefabStoredDefinition
 {
-  std::shared_ptr<WorldObjectDefinition> definition;
+  std::shared_ptr<const WorldObjectDefinition> definition;
   ImmutableCatalogInputSource source;
 };
 struct PrefabRebindPending
@@ -113,9 +113,9 @@ public:
   }
 
 private:
-  static void CaptureDefinitionSource(ImmutableCatalogInputSource &out,const std::shared_ptr<WorldObjectDefinition> &root,const NameStorageEnvelope &body) noexcept;
+  static void CaptureDefinitionSource(ImmutableCatalogInputSource &out,const std::shared_ptr<const WorldObjectDefinition> &root,const NameStorageEnvelope &body) noexcept;
   static std::shared_ptr<WorldObjectDefinition> CloneForRebind(const WorldObjectDefinition &root,NameStorageEnvelope &body);
-  void InstallDefinition(const std::shared_ptr<WorldObjectDefinition> &root,const ImmutableCatalogInputSource &source);
+  void InstallDefinition(const std::shared_ptr<const WorldObjectDefinition> &root,const ImmutableCatalogInputSource &source);
   static std::shared_ptr<const WorldObjectDefinition> &ThreadReadKeep() {
     thread_local std::shared_ptr<const WorldObjectDefinition> keep;return keep;
   }

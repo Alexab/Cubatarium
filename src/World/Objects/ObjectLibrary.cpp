@@ -269,10 +269,10 @@ bool UObjectLibrary::LoadFile(const std::string &path, UBlockRegistry &registry,
   }
 }
 
-void UObjectLibrary::CaptureDefinitionSource(ImmutableCatalogInputSource &out,const std::shared_ptr<WorldObjectDefinition> &root,const NameStorageEnvelope &body) noexcept
+void UObjectLibrary::CaptureDefinitionSource(ImmutableCatalogInputSource &out,const std::shared_ptr<const WorldObjectDefinition> &root,const NameStorageEnvelope &body) noexcept
 {out.Declare(root,ImmutableCatalogInputSource::Kind::Prefab,body);}
 
-void UObjectLibrary::InstallDefinition(const std::shared_ptr<WorldObjectDefinition> &root,const ImmutableCatalogInputSource &source)
+void UObjectLibrary::InstallDefinition(const std::shared_ptr<const WorldObjectDefinition> &root,const ImmutableCatalogInputSource &source)
 {
   auto found=Objects.find(root->Name);const bool fresh=found==Objects.end();
   const auto before=fresh?NameStorageEnvelope{0,StlSourceStorage::SupportedProfile(),false}:found->second.source.ReadFor(found->second.definition,ImmutableCatalogInputSource::Kind::Prefab);
@@ -352,9 +352,10 @@ void UObjectLibrary::RebindBlockIds(UBlockRegistry &registry)
       {
         pending.reserve(Objects.size());
       }
-      ImmutableCatalogInputSource source;CaptureDefinitionSource(source,updated,updatedBody);
+      const std::shared_ptr<const WorldObjectDefinition> published=updated;
+      ImmutableCatalogInputSource source;CaptureDefinitionSource(source,published,updatedBody);
       const auto before=pair.second.source.ReadFor(pair.second.definition,ImmutableCatalogInputSource::Kind::Prefab);
-      const auto after=source.ReadFor(updated,ImmutableCatalogInputSource::Kind::Prefab);nextEntries.Install(before,after);
+      const auto after=source.ReadFor(published,ImmutableCatalogInputSource::Kind::Prefab);nextEntries.Install(before,after);
       pending.push_back({&pair.second,{std::move(updated),source}});
     }
   }
