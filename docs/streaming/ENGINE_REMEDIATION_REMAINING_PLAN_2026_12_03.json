@@ -1542,7 +1542,7 @@
       "id": "A05",
       "package": "S4.02",
       "title": "Закрыть полный live-domain Q01/Q02",
-      "status": "WAITING_DEPENDENCIES",
+      "status": "IN_PROGRESS",
       "depends_on": [
         "A02"
       ],
@@ -1552,17 +1552,175 @@
         "Существующая формула Q01 304*(N+1) используется с доказанным N. Уже принятые refusal/lifecycle receipts переиспользуются по точным зависимостям."
       ],
       "source_refs": [
-        "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json"
+        "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
+        "docs/streaming/S4_02_A05_LIVE_DOMAIN_SOURCE_CONTRACT_2026_12_04.json",
+        "docs/streaming/S4_02_A05_P1_DIRTY_BACKING_SOURCE_2026_12_04.json"
       ],
       "case_ids": [
         "LIMIT-C1.Q01",
         "LIMIT-C1.Q02"
       ],
       "closure_receipt": null,
-      "attempt_log": [],
+      "attempt_log": [
+        {
+          "increment": "P1 actual12-cell Dirty backing + actual cache bridge + original2 consumers",
+          "status": "PASS_SCOPED_A05_P1_ACTUAL_DIRTY_BACKING",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A05_P1_DIRTY_BACKING_SOURCE_2026_12_04.json",
+            "size_bytes": 12001,
+            "sha256": "1fd955a83236dfcb7b58664a01b3044611d5bfde751bcd14df39c0b118e90c80"
+          },
+          "source_commit": "7a3a048f7107c5744aed64c773faa5413d3c09a8",
+          "cases_pass": [
+            "D01",
+            "D02",
+            "D03",
+            "D04",
+            "D05",
+            "D06",
+            "D07",
+            "D08"
+          ],
+          "cases_remaining": [
+            "N09",
+            "N10",
+            "N11",
+            "N12",
+            "N13",
+            "N14",
+            "N15",
+            "N16",
+            "R17",
+            "R18",
+            "R19",
+            "R20",
+            "R21",
+            "R22",
+            "R23",
+            "R24",
+            "J25",
+            "J26",
+            "J27",
+            "J28",
+            "J29",
+            "J30",
+            "J31",
+            "J32"
+          ],
+          "whole_N_qualified": false,
+          "protocol_history": [
+            {
+              "kind": "EXCLUSIVE_REPORT_WRITER_REFUSED_OVERWRITE",
+              "attempt": "execution-r1",
+              "native_executed": false,
+              "engine_failed": false,
+              "map": "control source -> Release build PASS -> binary archive -> exclusive receipt writer FileExistsError -> no execution -> exact finally restoration"
+            },
+            {
+              "kind": "ORIGINAL_OK_REJECTED_BY_PASS_TOKEN",
+              "attempt": "execution-r2/positive",
+              "native_executed": true,
+              "engine_failed": false,
+              "map": "original mesh Expect predicates -> terminal OK -> exit0/frozen source -> generic PASS-token validator false -> historical report FAIL"
+            },
+            {
+              "kind": "FLOW_METRICS_REJECTED_BY_WHOLE_STDOUT_EQUALITY",
+              "attempt": "completion-r1",
+              "native_executed": true,
+              "engine_failed": false,
+              "map": "original flow Expect predicates -> four metrics lines -> terminal OK -> exit0/frozen source -> whole-stdout equality false -> historical report FAIL"
+            }
+          ],
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-p1-dirty-backing-execution-r2/checkpoint-r1/p1-acceptance.json",
+            "schema": "a05-p1-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_DIRTY_BACKING_P1"
+          },
+          "next": "P2_FULL_N_N09_N16"
+        }
+      ],
       "actual_active_seconds": null,
       "build_seconds": null,
-      "verification_seconds": null
+      "verification_seconds": null,
+      "live_domain_execution_contract": {
+        "status": "PASS_SCOPED_A05_P1_ACTUAL_DIRTY_BACKING",
+        "certificate": {
+          "path": "docs/streaming/S4_02_A05_P1_DIRTY_BACKING_SOURCE_2026_12_04.json",
+          "size_bytes": 12001,
+          "sha256": "1fd955a83236dfcb7b58664a01b3044611d5bfde751bcd14df39c0b118e90c80"
+        },
+        "contract": {
+          "path": "docs/streaming/S4_02_A05_LIVE_DOMAIN_SOURCE_CONTRACT_2026_12_04.json",
+          "size_bytes": 10105,
+          "sha256": "2a56d4845cdbc083129d5643af6365d3577ab02fd144888ceabe86b59acfb4d9"
+        },
+        "steps_complete": 1,
+        "steps_total": 4,
+        "cases_complete": 8,
+        "cases_total": 32,
+        "completed_cases": [
+          "D01",
+          "D02",
+          "D03",
+          "D04",
+          "D05",
+          "D06",
+          "D07",
+          "D08"
+        ],
+        "remaining_cases": [
+          "N09",
+          "N10",
+          "N11",
+          "N12",
+          "N13",
+          "N14",
+          "N15",
+          "N16",
+          "R17",
+          "R18",
+          "R19",
+          "R20",
+          "R21",
+          "R22",
+          "R23",
+          "R24",
+          "J25",
+          "J26",
+          "J27",
+          "J28",
+          "J29",
+          "J30",
+          "J31",
+          "J32"
+        ],
+        "last_completed_step": "P1_DIRTY_BACKING",
+        "current_step": "P2_FULL_N",
+        "current_substep": "N09_RESIDENT_THEN_N10_GENERATION",
+        "whole_N_qualified": false,
+        "A05_still_open": true,
+        "required_postcommit_witness": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-p1-dirty-backing-execution-r2/checkpoint-r1/p1-acceptance.json",
+          "schema": "a05-p1-committed-acceptance.v1",
+          "status": "PASS_COMMITTED_SCOPED_DIRTY_BACKING_P1"
+        }
+      },
+      "metrics_p1_increment_only": {
+        "scope": "Measured P1 commands only;no forecast or full A05 time estimate",
+        "coding_active_seconds": null,
+        "case_count_expected": 8,
+        "case_count_pass": 8,
+        "case_count_expected_fail_controls": 1,
+        "case_count_P1_untested": 0,
+        "A05_cases_remaining": 24,
+        "ordinary_reserve_refusal_prefixes": 8,
+        "build_seconds": 176.76292260037735,
+        "verification_seconds": 0.45678129978477955,
+        "report_protocol_stops": 3,
+        "readback_protocol_stops": 1,
+        "engine_failed_hypotheses": 0,
+        "agent_count_launched": 0
+      }
     },
     {
       "id": "A06",

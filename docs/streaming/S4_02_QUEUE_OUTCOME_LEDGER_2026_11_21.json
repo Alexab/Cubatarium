@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "35/42 packages;A01 and A02 COMPLETE only with required committed full30 RuntimeText/A02 witness;23 execution cards remain. A02 accepted9/9 mask511:PackRegistry,FeaturesRefs,BlockMerge,PrefabLibrary,WorldInputs,ManagedFiles,CpuTexture,GpuPublication,RuntimeText. RuntimeText all30/30 and3/3 steps:fixed actual default-string source/all capacity histories,two actual TLS names,complete footprint versions/five weak typed kinds/control/alias/unfed/expiry/local-thread/lifetime guards. Actual9 selected-input example supports binder under explicit count/history conditions;each9 missing family/18 missing row,unknown/stale/overflow and actual overlap controls reject. Fresh R01-R25 and dependent WorldInputs28/CPU29+4pipeline/all source phases/original225ordinary+36decoder/9candidates/GPU31+complete original GL627/runtime-inline24cells/worker normal-cancel-refusal-9reuse rounds/explicit escaped-pinned owners/runtime-domain PASS. Canonical exact Release/current source+EXE provenance and original2consumers PASS;both genuine controls reused at exact unchanged production sites. Current per-input family acceptance is NOT actual18-owner/default/control domain or whole process admission;A03/A04/E12 remain OPEN. Next A05 full Q01/Q02 live-domain finite contract and complete N for existing304*(N+1),including resident/admitted outputs/coldIO/startup/cooperative/direct-edit/record-only/boundary owners;A03 waits A05-A08,A04 waits A03. All other A/V/S0-S6 requirements and stage exits retained. C_MATRIX,V12 numeric prelaunch and A10 finite provider criterion OPEN before forecast. No W81 enumeration/audit restart;root sequential,no agents without acute necessity.",
+  "next_action": "35/42 packages;A01/A02 accepted with required committed witnesses;23 execution cards remain. A05 now IN_PROGRESS:registered full32-case/four-step live-domain contract. P1 D01-D08 accepted only with committed P1 witness:actual12 Dirty backing cells,all8 reserve refusal prefixes,same-epoch retry,retained clear/lazy/copy/move histories,read-only allocate0,one genuine age-map source omission,exact restore,actual cache reserve bridge/destruction0,and2 unchanged original Release consumers. Historical3 report guard/writer stops and1 historical-control-binary reader stop retained and independently resolved from original source/exit0/terminal OK/sealed binary hashes;no engine hypothesis failed. P1 is current backing only,not numeric globalN/admission/A05 closure. A05.P2_FULL_N N09-N16:bind all7 actual producer/owner classes and current epochs to a complete supported numeric domain,starting with resident/decoded AIR/physical slices and admitted generation output footprint. Reuse accepted Q01 admission/entry/handoff/lifecycle certificates at exact dependencies. Current counts,history peaks,ReserveCapacity and deferred256 are not global N caps. Then P3 record304*(N+1)/pressure/readmission/retirement and P4 Dirty/deferred/RAA full-domain/current-successor/Release/canonical/native/full32 acceptance. A05 and LIMIT-C1.Q01/Q02 remain OPEN. Actual18-owner/default/control domain A03/A04/E12,LIMIT and all A/V/S0-S6/stage exits remain required. C_MATRIX,V12 numeric prelaunch and A10 finite provider criterion OPEN before forecast. No new desktop/native/canonical acceptance in this increment;exact canonical required before later native/final acceptance. Root sequential,no agents without acute necessity;no W81/OS enumeration or audit restart.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -3166,8 +3166,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 102279,
-      "sha256": "9687b7b279fc26b44376f863adc970ed7d788296511b346984c946be9ed967a0"
+      "size_bytes": 107838,
+      "sha256": "0368e8e2b3127bc572957cb0395c4f172d4df02cfb1a149a369f2874e81e5c91"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -3178,7 +3178,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05 finite full live-domain Q01/Q02 source contract;A01+A02 complete,RuntimeText full30/all9 families only with committed witness;23cards remain",
+    "next_primary": "A05.P2_FULL_N N09-N16;P1 D01-D08 actual Dirty backing accepted only with committed witness;A05 full32 still OPEN,23cards remain",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -3974,5 +3974,68 @@
     "A02": "COMPLETE_9_OF_9_WITH_REQUIRED_COMMITTED_WITNESS",
     "execution_cards_remaining": 23,
     "next": "A05_FULL_LIVE_DOMAIN_Q01_Q02"
+  },
+  "a05_p1_dirty_backing_source_progress_2026_12_04": {
+    "status": "PASS_SCOPED_A05_P1_ACTUAL_DIRTY_BACKING",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_P1_DIRTY_BACKING_SOURCE_2026_12_04.json",
+      "size_bytes": 12001,
+      "sha256": "1fd955a83236dfcb7b58664a01b3044611d5bfde751bcd14df39c0b118e90c80"
+    },
+    "contract": {
+      "path": "docs/streaming/S4_02_A05_LIVE_DOMAIN_SOURCE_CONTRACT_2026_12_04.json",
+      "size_bytes": 10105,
+      "sha256": "2a56d4845cdbc083129d5643af6365d3577ab02fd144888ceabe86b59acfb4d9"
+    },
+    "steps_complete": 1,
+    "steps_total": 4,
+    "cases_complete": 8,
+    "cases_total": 32,
+    "completed_cases": [
+      "D01",
+      "D02",
+      "D03",
+      "D04",
+      "D05",
+      "D06",
+      "D07",
+      "D08"
+    ],
+    "remaining_cases": [
+      "N09",
+      "N10",
+      "N11",
+      "N12",
+      "N13",
+      "N14",
+      "N15",
+      "N16",
+      "R17",
+      "R18",
+      "R19",
+      "R20",
+      "R21",
+      "R22",
+      "R23",
+      "R24",
+      "J25",
+      "J26",
+      "J27",
+      "J28",
+      "J29",
+      "J30",
+      "J31",
+      "J32"
+    ],
+    "last_completed_step": "P1_DIRTY_BACKING",
+    "current_step": "P2_FULL_N",
+    "current_substep": "N09_RESIDENT_THEN_N10_GENERATION",
+    "whole_N_qualified": false,
+    "A05_still_open": true,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-p1-dirty-backing-execution-r2/checkpoint-r1/p1-acceptance.json",
+      "schema": "a05-p1-committed-acceptance.v1",
+      "status": "PASS_COMMITTED_SCOPED_DIRTY_BACKING_P1"
+    }
   }
 }
