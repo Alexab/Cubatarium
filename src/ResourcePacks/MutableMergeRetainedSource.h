@@ -5,6 +5,7 @@
 #include "WorldGen/Core/MergeOverrideApplySource.h"
 #include "WorldGen/Core/MergeRebuildOperationSource.h"
 #include "WorldGen/Core/ResourceBlockLoadOperationSource.h"
+#include "WorldGen/Core/TextureOverrideLoadOperationSource.h"
 #include "ResourcePacks/BlockNameUtil.h"
 #include <algorithm>
 #include <cmath>
@@ -43,6 +44,8 @@ struct MutableMergeRebuildSource
   const MergeOperationPhaseObserver *phase_observer{};
   size_t load_expected{},load_started{},load_completed{},parent_commits{};
   bool load_declared{};
+  bool rows_definitions_overrides_declared{};
+  size_t definitions_committed{},override_load_started{},override_load_completed{};
 
   static constexpr bool Supported() noexcept
   {
@@ -351,6 +354,102 @@ struct MutableMergeRebuildSource
     if(complete)operation.coverage|=MergeRebuildOperationReceipt::LoadPending;
     PublishOperation();
   }
+  void BeginRowDefinitionsOverrides() noexcept {rows_definitions_overrides_declared=true;}
+  MergeOperationPhaseAdmission PrepareII(MergeOperationPhaseAdmission out,uint32_t required) noexcept
+  {
+    out.overflow=out.overflow||math.overflow;
+    if(rows_definitions_overrides_declared&&known&&operation.prefix_supported&&out.supported&&!out.overflow&&
+        (operation.coverage&required)==required)
+    {
+      out.current_m=CurrentOwnedSource();out.input_extra=operation.input_extra;out.sorted=operation.sorted_additional;
+      out.compound=Add(Add(out.current_m,Add(out.input_extra,out.sorted)),out.local_compound);
+      out.supported=math.supported&&!math.overflow;out.overflow=math.overflow;
+    }
+    else out.supported=false;
+    operation.prefix_supported=operation.prefix_supported&&out.supported;operation.overflow=operation.overflow||out.overflow;
+    if(out.supported)
+    {
+      size_t *peak=out.stage==MergeOperationPhase::MapRow?&operation.map_rows_peak:
+        out.stage==MergeOperationPhase::DefinitionName?&operation.definitions_peak:&operation.overrides_peak;
+      *peak=std::max(*peak,out.compound);operation.prefix_peak=std::max(operation.prefix_peak,out.compound);
+    }
+    else out.compound=0;
+    PublishOperation();if(phase_observer&&phase_observer->before)phase_observer->before(phase_observer->context,out);
+    return out;
+  }
+  void AfterII(const MergeOperationPhaseAdmission &out,bool success) noexcept
+  {
+    if(!success)operation.prefix_supported=false;
+    if(success&&out.stage==MergeOperationPhase::DefinitionName)++definitions_committed;
+    PublishOperation();AfterLoadPhase(out,success);
+  }
+  void CompleteII(uint32_t required,uint32_t bit,bool completed) noexcept
+  {
+    operation.prefix_supported=operation.prefix_supported&&rows_definitions_overrides_declared&&known&&math.supported&&
+      !math.overflow&&!operation.overflow&&(operation.coverage&required)==required&&completed;
+    if(operation.prefix_supported)operation.coverage|=bit;
+    PublishOperation();
+  }
+  MergeOperationPhaseAdmission BeforeMapOperation(const MergePendingMapAdmission &a) noexcept
+  {
+    MergeOperationPhaseAdmission out;out.stage=MergeOperationPhase::MapRow;
+    out.prior_array=a.pending.array;out.prior_children=a.pending.children;out.prior_names=a.pending.names;
+    out.incoming_source=a.additional;out.local_compound=Add(Add(out.prior_array,out.prior_children),Add(out.prior_names,a.additional));
+    out.supported=a.supported;out.overflow=a.overflow;
+    return PrepareII(out,MergeRebuildOperationReceipt::Manifests|MergeRebuildOperationReceipt::LoadPending);
+  }
+  MergeOperationPhaseAdmission BeforeDefinitionOperation(const Entry &entry,const std::string &name) noexcept
+  {
+    MergeOperationPhaseAdmission out;out.stage=MergeOperationPhase::DefinitionName;
+    out.incoming_source=AddedText(&entry.Definition.Name,name);out.local_compound=out.incoming_source;
+    out.supported=known&&math.supported;out.overflow=math.overflow;
+    return PrepareII(out,MergeRebuildOperationReceipt::Manifests|MergeRebuildOperationReceipt::LoadPending|MergeRebuildOperationReceipt::MapRows);
+  }
+  void EndDefinitionOperation() noexcept
+  {
+    CompleteII(MergeRebuildOperationReceipt::Manifests|MergeRebuildOperationReceipt::LoadPending|MergeRebuildOperationReceipt::MapRows,
+      MergeRebuildOperationReceipt::Definitions,definition_phase&&definitions_committed==owner.BlocksByName.size());
+  }
+  MergeOperationPhaseAdmission BeforeOverrideLoadOperation(const TextureOverrideLoadAdmission &a) noexcept
+  {
+    MergeOperationPhaseAdmission out;
+    out.stage=static_cast<MergeOperationPhase>(static_cast<int>(MergeOperationPhase::OverrideScan)+static_cast<int>(a.step));
+    out.path_units=a.path_units;out.filesystem_source=a.filesystem_source;out.stream_source=a.stream_source;
+    out.json_source=a.json_source;out.incoming_source=Add(a.empty_map_source,a.conversion_source);out.read_bytes=a.bytes;
+    out.source_lines=a.lines;out.source_commas=a.commas;out.local_compound=a.compound;out.supported=a.supported;out.overflow=a.overflow;
+    return PrepareII(out,MergeRebuildOperationReceipt::Manifests|MergeRebuildOperationReceipt::LoadPending|
+      MergeRebuildOperationReceipt::MapRows|MergeRebuildOperationReceipt::Definitions);
+  }
+  struct OverrideLoadBridge
+  {
+    MutableMergeRebuildSource *source{};MergeOperationPhaseAdmission last;
+    static void Before(void *ctx,const TextureOverrideLoadAdmission &a) noexcept
+    {auto &b=*static_cast<OverrideLoadBridge *>(ctx);b.last=b.source->BeforeOverrideLoadOperation(a);}
+    static void After(void *ctx,const TextureOverrideLoadAdmission &,bool success) noexcept
+    {auto &b=*static_cast<OverrideLoadBridge *>(ctx);b.source->AfterII(b.last,success);}
+    static void Complete(void *ctx,bool supported,bool overflow) noexcept
+    {
+      auto &source=*static_cast<OverrideLoadBridge *>(ctx)->source;++source.override_load_completed;
+      source.operation.prefix_supported=source.operation.prefix_supported&&supported;
+      source.operation.overflow=source.operation.overflow||overflow;source.PublishOperation();
+    }
+    TextureOverrideLoadOperationConsumer Consumer() noexcept {return {this,Before,After,Complete};}
+  };
+  OverrideLoadBridge BeginOverrideLoader() noexcept {++override_load_started;return {this,{}};}
+  MergeOperationPhaseAdmission BeforeOverrideFaceOperation(const MergeOverrideApplyAdmission &a) noexcept
+  {
+    MergeOperationPhaseAdmission out;out.stage=MergeOperationPhase::OverrideFace;
+    out.loaded_children=a.map.map_children_upper;out.incoming_source=a.additional;
+    out.local_compound=Add(out.loaded_children,out.incoming_source);out.supported=a.supported;out.overflow=a.overflow;
+    return PrepareII(out,MergeRebuildOperationReceipt::Manifests|MergeRebuildOperationReceipt::LoadPending|
+      MergeRebuildOperationReceipt::MapRows|MergeRebuildOperationReceipt::Definitions);
+  }
+  void EndOverrideOperation(size_t packCount) noexcept
+  {
+    CompleteII(MergeRebuildOperationReceipt::Manifests|MergeRebuildOperationReceipt::LoadPending|
+      MergeRebuildOperationReceipt::MapRows|MergeRebuildOperationReceipt::Definitions,MergeRebuildOperationReceipt::Overrides,
+      override_apply_phase&&override_load_started==packCount&&override_load_completed==packCount);
+  }
   void BeforePacks(const std::vector<ResourcePackManifest> &input) noexcept
   {if(!known)return;packs=ArrayCopy(&owner.ActivePacks,input);const bool reuse=input.size()<=owner.ActivePacks.capacity();
     for(size_t i=0;i<input.size();++i)packs=Add(packs,ManifestCopy(reuse&&i<owner.ActivePacks.size()?&owner.ActivePacks[i]:nullptr,input[i]));}
@@ -516,6 +615,8 @@ struct MutableMergeRebuildSource
     if (known)
       math.supported=math.supported&&pending_map_committed==admitted&&admitted<=pending_map.rows&&
           (!admitted||pending_map_peak);
+    CompleteII(MergeRebuildOperationReceipt::Manifests|MergeRebuildOperationReceipt::LoadPending,
+      MergeRebuildOperationReceipt::MapRows,pending_map_phase&&pending_map_committed==admitted);
   }
 
   void BeforeRow(const std::string &key,Entry &input) noexcept

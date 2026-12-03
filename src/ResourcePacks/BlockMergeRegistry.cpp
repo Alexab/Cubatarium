@@ -162,6 +162,7 @@ void UBlockMergeRegistry::Rebuild(
             { return a.EffectivePriority < b.EffectivePriority; });
 
   source.BeginLoadPending(sorted.size()); // Actual loader/pending operation declaration.
+  source.BeginRowDefinitionsOverrides(); // Actual ordered IIb operation declaration.
   UBlockingWorkPump::Pump("Merging block catalog", 0.0f);
   MergeBlockCatalog(sorted,&source,pendingObserver);
   BlockFileSource.complete=true; // Only this leaf phase, not whole Rebuild.
@@ -276,6 +277,7 @@ void UBlockMergeRegistry::MergeBlockCatalog(
   size_t admitted=0;
   const auto publish=[&](const PendingBlock &pb,[[maybe_unused]] const MergedEntry *old) {
     const auto row=source?source->BeforeMapRow(pb,old):MergePendingMapAdmission{};
+    const auto whole=source?source->BeforeMapOperation(row):MergeOperationPhaseAdmission{};
     if (mapObserver&&mapObserver->before)
       mapObserver->before(mapObserver->context,row);
     try
@@ -291,6 +293,7 @@ void UBlockMergeRegistry::MergeBlockCatalog(
     }
     catch (...)
     {
+      if(source)source->AfterII(whole,false);
       if (mapObserver&&mapObserver->after)
         mapObserver->after(mapObserver->context,row,false,BlocksByName.size(),BlocksByName.bucket_count());
       throw;
@@ -298,6 +301,7 @@ void UBlockMergeRegistry::MergeBlockCatalog(
     ++admitted;
     if (source)
       source->CommitMapRow(row);
+    if(source)source->AfterII(whole,true);
     if (mapObserver&&mapObserver->after)
       mapObserver->after(mapObserver->context,row,true,BlocksByName.size(),BlocksByName.bucket_count());
   };
@@ -344,10 +348,12 @@ void UBlockMergeRegistry::ResolveBlockDefinitions(
 {
   for (auto &pair : BlocksByName)
   {
-    if(source)source->AssignName(pair.second,pair.first);
-    else pair.second.Definition.Name = pair.first;
+    const auto admission=source?source->BeforeDefinitionOperation(pair.second,pair.first):MergeOperationPhaseAdmission{};
+    try {if(source)source->AssignName(pair.second,pair.first);else pair.second.Definition.Name=pair.first;}
+    catch(...) {if(source)source->AfterII(admission,false);throw;}
+    if(source)source->AfterII(admission,true);
   }
-  if(source)source->definition_phase=true;
+  if(source){source->definition_phase=true;source->EndDefinitionOperation();}
 }
 
 void UBlockMergeRegistry::ApplyTextureOverrides(
@@ -358,7 +364,10 @@ void UBlockMergeRegistry::ApplyTextureOverrides(
   for (const auto &pack : sorted)
   {
     const auto before=OverrideFileSource;
-    const auto overrides=UResourcePack::LoadTextureOverrideMap(pack,&OverrideFileSource);
+    MutableMergeRebuildSource::OverrideLoadBridge bridge;
+    if(source)bridge=source->BeginOverrideLoader();
+    const auto consumer=bridge.Consumer();
+    const auto overrides=UResourcePack::LoadTextureOverrideMap(pack,&OverrideFileSource,nullptr,source?&consumer:nullptr);
     const auto map=ReadMergeOverrideMapSource(before,OverrideFileSource,overrides.empty());
     if (source)
     {
@@ -380,6 +389,7 @@ void UBlockMergeRegistry::ApplyTextureOverrides(
             continue;
           const auto index=static_cast<size_t>(face);
           const auto admission=source?source->BeforeOverrideFace(map,it->second,index,blockName,ov.Stem):MergeOverrideApplyAdmission{};
+          const auto whole=source?source->BeforeOverrideFaceOperation(admission):MergeOperationPhaseAdmission{};
           if (observer&&observer->before)
             observer->before(observer->context,admission);
           try
@@ -391,6 +401,7 @@ void UBlockMergeRegistry::ApplyTextureOverrides(
           }
           catch (...)
           {
+            if(source)source->AfterII(whole,false);
             if (observer&&observer->after)
               observer->after(observer->context,admission,false,it->second.Stems[index]);
             throw;
@@ -398,6 +409,7 @@ void UBlockMergeRegistry::ApplyTextureOverrides(
           ++applied;
           if (source)
             source->CommitOverrideFace(admission);
+          if(source)source->AfterII(whole,true);
           if (observer&&observer->after)
             observer->after(observer->context,admission,true,it->second.Stems[index]);
         }
@@ -408,6 +420,7 @@ void UBlockMergeRegistry::ApplyTextureOverrides(
   {
     source->CheckOverrides();
     source->EndOverrideApply(applied);
+    source->EndOverrideOperation(sorted.size());
   }
 }
 

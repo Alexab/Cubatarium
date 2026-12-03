@@ -22,8 +22,10 @@ using TextureOverrideMap =
 
 struct TextureOverrideSourceReceipt;
 struct TextureOverrideSourceObserver;
+struct TextureOverrideLoadOperationConsumer;
 TextureOverrideMap LoadTextureOverrides(const std::filesystem::path &packRoot,
-    TextureOverrideSourceReceipt *source=nullptr,const TextureOverrideSourceObserver *observer=nullptr);
+    TextureOverrideSourceReceipt *source=nullptr,const TextureOverrideSourceObserver *observer=nullptr,
+    const TextureOverrideLoadOperationConsumer *operation=nullptr);
 TextureOverrideMap CompileTextureOverridesJson(const nlohmann::json &root);
 // Existing supported YAML subset; same streaming/partial-result policy.
 TextureOverrideMap ParseTextureOverridesYaml(std::istream &in);

@@ -82,7 +82,8 @@ public:
 
   static TextureOverrideMap
   LoadTextureOverrideMap(const ResourcePackManifest &manifest,
-      TextureOverrideSourceReceipt *source=nullptr,const TextureOverrideSourceObserver *observer=nullptr);
+      TextureOverrideSourceReceipt *source=nullptr,const TextureOverrideSourceObserver *observer=nullptr,
+      const TextureOverrideLoadOperationConsumer *operation=nullptr);
 
   static void RegisterTextures(const ResourcePackManifest &manifest,
                                class UTextureBaseStorage &storage);

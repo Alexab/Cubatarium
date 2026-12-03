@@ -26,6 +26,7 @@ inline Json Source(const MergeOperationPhaseAdmission &a)
 inline Json Receipt(const MergeRebuildOperationReceipt &r)
 {
   return {{"coverage",r.coverage},{"manifest_peak",r.manifest_peak},{"load_pending_peak",r.load_pending_peak},
+    {"map_rows_peak",r.map_rows_peak},{"definitions_peak",r.definitions_peak},{"overrides_peak",r.overrides_peak},
     {"prefix_peak",r.prefix_peak},{"prefix_supported",r.prefix_supported},{"prefix_qualified",r.QualifiedPrefix()},
     {"overflow",r.overflow},{"whole_upper",r.whole_upper},{"whole_supported",r.whole_supported},
     {"complete",r.complete},{"whole_qualified",r.Qualified()}};
@@ -41,7 +42,7 @@ struct Probe
   static void Before(void *ctx,const MergeOperationPhaseAdmission &a) noexcept
   {
     auto &p=*static_cast<Probe *>(ctx);const auto i=static_cast<size_t>(a.stage);
-    if(i>=p.stats.size()){p.all_supported=false;return;}
+    if(i>=p.stats.size())return; // This fixture observes its original five loader/Pending stages.
     auto &s=p.stats[i];if(!s.before_count)s.first=a;++s.before_count;s.last=a;s.max_prefix=std::max(s.max_prefix,a.read_bytes);
     p.all_supported=p.all_supported&&a.supported&&!a.overflow;
     std::lock_guard lock(observation::StateMutex);
@@ -54,6 +55,7 @@ struct Probe
   static void After(void *ctx,const MergeOperationPhaseAdmission &a,bool success) noexcept
   {
     auto &p=*static_cast<Probe *>(ctx);const auto i=static_cast<size_t>(a.stage);
+    if(i>=p.stats.size())return;
     std::lock_guard lock(observation::StateMutex);
     if(i<p.stats.size()){
       auto &s=p.stats[i];++s.after_count;s.max_peak=std::max(s.max_peak,observation::State.peak);
@@ -92,12 +94,13 @@ inline bool Payload(const UBlockMergeRegistry &owner,const std::string &wide)
   return good;
 }
 inline bool Qualified(const MergeRebuildOperationReceipt &r)
-{return r.coverage==3&&r.prefix_supported&&!r.overflow&&r.QualifiedPrefix()==r.prefix_peak&&r.prefix_peak>0&&
-  r.load_pending_peak>0&&r.prefix_peak==std::max(r.manifest_peak,r.load_pending_peak)&&!r.whole_supported&&!r.complete&&!r.whole_upper&&!r.Qualified();}
+{return r.coverage==MergeRebuildOperationReceipt::ImplementedPrefix&&r.prefix_supported&&!r.overflow&&r.QualifiedPrefix()==r.prefix_peak&&r.prefix_peak>0&&
+  r.load_pending_peak>0&&r.prefix_peak==std::max({r.manifest_peak,r.load_pending_peak,r.map_rows_peak,r.definitions_peak,r.overrides_peak})&&
+  !r.whole_supported&&!r.complete&&!r.whole_upper&&!r.Qualified();}
 inline int Run(const char *reportPath)
 {
   if(!reportPath||!*reportPath)return 1;const fs::path output(reportPath);if(fs::exists(output))return 1;
-  Json report={{"schema","merge-rebuild-load-pending-operation-source.v1"},{"checks",Json::array()}};size_t failures=0;
+  Json report={{"schema","merge-rebuild-load-pending-operation-source.v2"},{"checks",Json::array()}};size_t failures=0;
   const auto check=[&](bool okay,const char *label){report["checks"].push_back({{"check",label},{"passed",okay}});if(!okay){++failures;if(!report.contains("first_failure"))report["first_failure"]=label;}};
   try{
     const auto root=output.parent_path()/(output.stem().string()+"-owned-files");if(fs::exists(root))throw std::runtime_error("fresh source directory required");
@@ -120,7 +123,7 @@ inline int Run(const char *reportPath)
     for(const auto &s:normal.stats)declared=declared&&s.before_count&&s.after_count;
     declared=declared&&normal.stats[0].before_count==3&&normal.stats[1].before_count==7&&normal.stats[1].after_count==3&&
       normal.stats[1].max_prefix>CatalogJsonReadWindow::Capacity&&normal.stats[2].before_count==3&&normal.stats[3].before_count==3&&normal.stats[4].before_count==3;
-    check(declared,"same-call scan window conversion append and parent feeds qualify only implemented prefix three");
+    check(declared,"same-call scan window conversion append and parent feeds qualify within implemented prefix31");
     report["ordinary_known_without_observer"]=ordinaryKnown;report["witnessed_known"]=normalKnown;
     report["normal"]=normal.Rows();report["normal_source"]=Receipt(source);report["logical_source_bytes"]=bytes;report["authored_logical_bytes"]=logical;report["authored_physical_bytes"]=physical;
     report["layout"]={{"M",sizeof(UBlockMergeRegistry)},{"pending_observer",sizeof(MergePendingSourceObserver)},
@@ -153,7 +156,7 @@ inline int Run(const char *reportPath)
     }
   }catch(const std::exception &error){report["exception"]=error.what();check(false,"fixture completed");}
   report["failures"]=failures;report["status"]=failures?"FAIL":"PASS_SCOPED_LOAD_PENDING_PREFIX_A01_II_OPEN";
-  report["scope"]="IIa only: actual loader plus pending source, coverage3 and whole0. MapRows,Definitions,Overrides remain IIb; Atlas/RuntimeOverlay/Ids remain III. Original A01 eight case IDs and full closure remain IV.";
+  report["scope"]="IIa regression slice observes the original five loader/Pending stages. Current implemented mask31 includes IIb; all five phase maxima compose by max and whole remains0. Atlas/RuntimeOverlay/Ids remain III; original full A01 acceptance remains IV.";
   std::ofstream file(output,std::ios::binary);file<<report.dump(2)<<'\n';file.close();return !file||failures?1:0;
 }
 } // namespace cutum::merge_rebuild_load_pending_fixture

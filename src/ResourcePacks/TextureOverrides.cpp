@@ -1,6 +1,7 @@
 #include "WorldGen/Core/CatalogJsonSource.h"
 #include "ResourcePacks/TextureOverrides.h"
 #include "WorldGen/Core/TextureOverrideSourceInput.h"
+#include "WorldGen/Core/TextureOverrideLoadOperationSource.h"
 #include <cctype>
 #include <fstream>
 #include <iostream>
@@ -20,6 +21,19 @@ void TextureOverrideSourceReceipt::Append(const TextureOverrideSourceReceipt &so
 }
 namespace
 {
+
+struct OverrideOperationContext
+{
+  TextureOverrideLoadOperationSource &operation;
+  const TextureOverrideSourceObserver *observer;
+  static void Before(void *ctx,const TextureOverrideSourceReceipt &source,bool json,size_t bytes,size_t lines,size_t commas,bool completed) noexcept
+  {
+    auto &self=*static_cast<OverrideOperationContext *>(ctx);
+    self.operation.Published(source,json,bytes,lines,commas,completed);
+    if(self.observer&&self.observer->before_allocation)
+      self.observer->before_allocation(self.observer->context,source,json,bytes,lines,commas,completed);
+  }
+};
 
 std::vector<int> FaceIndicesFromName(const std::string &face)
 {
@@ -138,7 +152,8 @@ void ParseOverrideEntry(const nlohmann::json &entry,
 }
 
 TextureOverrideMap LoadFromJson(const std::filesystem::path &path,
-    TextureOverrideSourceReceipt &receipt,const TextureOverrideSourceObserver *observer)
+    TextureOverrideSourceReceipt &receipt,const TextureOverrideSourceObserver *observer,
+    TextureOverrideLoadOperationSource *operation)
 {
   detail::TextureOverrideFileSource source(receipt,true,observer);
   TextureOverrideMap result;
@@ -150,7 +165,8 @@ TextureOverrideMap LoadFromJson(const std::filesystem::path &path,
   CatalogJsonSourceShape completed;
   try
   {
-    const auto root = ParseAndCloseCatalogFileJson(in,CatalogJsonKind::Overrides,true,&completed);
+    CatalogJsonReadWindow window;window.context=operation;window.before_window=TextureOverrideLoadOperationSource::BeforeJsonWindow;
+    const auto root = ParseAndCloseCatalogFileJson(in,CatalogJsonKind::Overrides,true,&completed,operation?&window:nullptr);
     source.JsonCompleted(completed);
     return CompileTextureOverridesJson(root);
   }
@@ -283,18 +299,25 @@ TextureOverrideMap ParseTextureOverridesYaml(std::istream &in)
 }
 
 TextureOverrideMap LoadTextureOverrides(const std::filesystem::path &packRoot,
-    TextureOverrideSourceReceipt *source,const TextureOverrideSourceObserver *observer)
+    TextureOverrideSourceReceipt *source,const TextureOverrideSourceObserver *observer,
+    const TextureOverrideLoadOperationConsumer *operationConsumer)
 {
   TextureOverrideSourceReceipt local;auto &receipt=source?*source:local;
+  TextureOverrideLoadOperationSource operation(packRoot,receipt,operationConsumer);
+  OverrideOperationContext context{operation,observer};
+  const TextureOverrideSourceObserver bridge{&context,OverrideOperationContext::Before};
+  const auto *feed=operationConsumer?&bridge:observer;
   const auto jsonPath = packRoot / "texture_overrides.json";
   const auto yamlPath = packRoot / "texture_overrides.yaml";
   if (std::filesystem::exists(jsonPath))
   {
-    return LoadFromJson(jsonPath,receipt,observer);
+    operation.ExpectJson();
+    return LoadFromJson(jsonPath,receipt,feed,operationConsumer?&operation:nullptr);
   }
   if (std::filesystem::exists(yamlPath))
   {
-    return LoadFromYaml(yamlPath,receipt,observer);
+    operation.ExpectYaml();
+    return LoadFromYaml(yamlPath,receipt,feed);
   }
   return {};
 }

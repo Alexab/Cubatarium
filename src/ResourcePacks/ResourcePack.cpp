@@ -318,9 +318,10 @@ fs::path UResourcePack::TexturePath(const ResourcePackManifest &manifest,
 
 TextureOverrideMap
 UResourcePack::LoadTextureOverrideMap(const ResourcePackManifest &manifest,
-    TextureOverrideSourceReceipt *source,const TextureOverrideSourceObserver *observer)
+    TextureOverrideSourceReceipt *source,const TextureOverrideSourceObserver *observer,
+    const TextureOverrideLoadOperationConsumer *operation)
 {
-  return LoadTextureOverrides(manifest.Root,source,observer);
+  return LoadTextureOverrides(manifest.Root,source,observer,operation);
 }
 
 void UResourcePack::RegisterTextures(const ResourcePackManifest &manifest,
