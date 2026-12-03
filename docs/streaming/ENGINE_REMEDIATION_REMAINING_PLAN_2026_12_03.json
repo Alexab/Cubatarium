@@ -1,7 +1,7 @@
 {
   "schema": "engine-remediation-remaining-plan.v1",
   "date": "2026-12-03",
-  "status": "RECONCILED_PLAN_NOT_IMPLEMENTATION_ACCEPTANCE",
+  "status": "EXECUTION_IN_PROGRESS",
   "scope": "Декомпозиция оставшегося исходного S0–S6, без сокращения приёмки и без повторного полного аудита.",
   "baseline": {
     "branch": "codex/engine-streaming-remediation2",
@@ -35,8 +35,9 @@
   },
   "progress": {
     "execution_steps_total": 25,
-    "execution_steps_complete": 0,
-    "note": "25 — управляемые карточки оставшегося исполнения, а не дополнительные исходные пакеты и не процент времени. Сверка плана завершена; ни один технический шаг не закрыт планированием."
+    "execution_steps_complete": 1,
+    "note": "25 finite execution cards;A01 accepted by full original8-case Release receipt.24 remain. Package completion remains35/42;this is not a time percentage.",
+    "execution_steps_remaining": 24
   },
   "corrections": [
     {
@@ -152,7 +153,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "A01",
+    "immediate_primary": "A02",
     "immediate_parallel": [
       "V01 contract/manifest preparation",
       "V12 numeric protocol proposal",
@@ -166,7 +167,8 @@
     ],
     "parallelism": "Независимые read-only обзоры, предложения и анализ неизменных артефактов допускаются параллельно; tracked source edits интегрируются владельцем последовательно либо через изолированные worktrees.",
     "resource_exclusion": "Один MSBuild и один native/GL/GPU runtime за раз; performance прогоны полностью изолированы. Источники frozen на протяжении сборки/проверяемого snapshot.",
-    "final_run_policy": "Финальные V05/V11/V13 выполнять после исходниковых зависимостей на frozen source; менять и повторять только затронутые строки."
+    "final_run_policy": "Финальные V05/V11/V13 выполнять после исходниковых зависимостей на frozen source; менять и повторять только затронутые строки.",
+    "agent_policy": "Root sequential;do not launch agents without acute necessity,per latest user instruction."
   },
   "forecast": {
     "status": "NOT_YET_BASELINED",
@@ -199,7 +201,7 @@
       "id": "A01",
       "package": "S4.02",
       "title": "Составить source bound всей обычной операции Rebuild",
-      "status": "READY_TO_PREREGISTER",
+      "status": "COMPLETE",
       "depends_on": [],
       "acceptance": [
         "Принятые parent Append, pending→map и override-apply receipts поданы из того же production вызова до соответствующих выделений; обычный null-observer путь поддержан.",
@@ -221,17 +223,50 @@
         "whole_epoch_retirement",
         "related_compatibility"
       ],
-      "closure_receipt": null,
-      "attempt_log": [],
+      "closure_receipt": {
+        "path": "docs/streaming/S4_02_A01_WHOLE_OPERATION_SOURCE_2026_12_03.json",
+        "size_bytes": 42323,
+        "sha256": "ceac94b3ba142636c1f1a1ccc6910f8e185ea5bbd9b4502827a4010c83a99c53"
+      },
+      "attempt_log": [
+        {
+          "stage": "IV",
+          "status": "PASS_A01_FULL_ORIGINAL8CASE_WITH_COMPATIBILITY",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A01_WHOLE_OPERATION_SOURCE_2026_12_03.json",
+            "size_bytes": 42323,
+            "sha256": "ceac94b3ba142636c1f1a1ccc6910f8e185ea5bbd9b4502827a4010c83a99c53"
+          },
+          "source_commit": "507a7fa9c7957571f6d113f95242c1ceff769f0e",
+          "case_count_expected": 8,
+          "case_count_pass": 8,
+          "expected_fail_controls": 1,
+          "untested": 0
+        }
+      ],
       "actual_active_seconds": null,
-      "build_seconds": null,
-      "verification_seconds": null
+      "build_seconds": 141.53793700039387,
+      "verification_seconds": 56.3240154995583,
+      "completion_metrics_IV_only": {
+        "case_count_expected": 8,
+        "case_count_pass": 8,
+        "case_count_expected_fail_controls": 1,
+        "case_count_untested": 0,
+        "source_commit": "507a7fa9c7957571f6d113f95242c1ceff769f0e",
+        "coding_active_seconds": null,
+        "build_seconds": 141.53793700039387,
+        "verification_seconds": 56.3240154995583,
+        "positive_attempts": 1,
+        "failed_hypotheses": 0,
+        "blocking_contracts": [],
+        "timing_scope": "Measured automated IV build/verification process durations only;coding active time and total I-III active work were not instrumented and are not invented."
+      }
     },
     {
       "id": "A02",
       "package": "S4.02",
       "title": "Связать девять input families с реальными источниками",
-      "status": "WAITING_DEPENDENCIES",
+      "status": "READY_TO_PREREGISTER",
       "depends_on": [
         "A01"
       ],

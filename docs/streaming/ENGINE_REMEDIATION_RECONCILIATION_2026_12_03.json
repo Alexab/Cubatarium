@@ -63,7 +63,7 @@
     }
   },
   "plan": {
-    "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
+    "path": "build/desktop-msvc/s4-blockmerge-source/rebuild-whole-operation-execution-r1/checkpoint-r1/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
     "size_bytes": 51498,
     "sha256": "5d29c0a82bf6c1c37a091a15e8397c826f8bab33a5f0714366c58fb715107c7f"
   },
@@ -100,5 +100,6 @@
     "S6": "Applied: V10 protocol before actual V13 equality; V01 membership separate from V12 duration/repeats; V11 performance remains pending V13.",
     "new_scope_added": false
   },
-  "scope": "One bounded reconciliation of unfinished work; no repeated full source, OS, file-object or historical-artifact audit. No technical package acceptance is inferred from this planning commit."
+  "scope": "One bounded reconciliation of unfinished work; no repeated full source, OS, file-object or historical-artifact audit. No technical package acceptance is inferred from this planning commit.",
+  "historical_plan_pin_note": "This initial reconciliation proves the original plan snapshot archived here. The live remaining plan now records executed card completions;original planning requirements/case membership are unchanged."
 }

@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "35/42 packages;25 execution cards remain open. A01 I/II/III all eight source families accepted atb58d63b32a:implemented255/255,whole0. Runtime/IDs10focused checks,10finite scenes,8real refusals including every5 first-publication allocations with map/descriptor rollback and fresh exact retry,8related routes,canonical Release,I/O+owner consumers and independent reader PASS. Runtime temporary/map copy,descriptor copies,ID map publication/backing and missing-name vector are same-call prospective phases;sort0 requests. M704 unchanged;receipt160/generic176/manifest80/tail168/observer24 explicit. First fixture FAIL preserved/resolved by omitting missing id field;production unchanged. Next sequential root action:preregister IV full original8case A01 whole-operation acceptance;verify complete operation before enabling whole qualification. No accepted audit restart,past peaks,census initialization or test rereads. A02-A04 retain full input/object/control/shared/escaped-owner admission;normal stable-input source profile only,E12/provider scope OPEN. R8 actual GL4.3 state accepted,ordinary3.3 native prerequisite/V02/V03 remain OPEN. M_SAVE sealed;C_MATRIX50cases/84slots proposed,V12 numerical/A10 provider contracts open. All S0-S6 scope retained;reuse ecology/frontier receipts. No agents without acute necessity.",
+  "next_action": "35/42 packages;A01 COMPLETE by full original8-case Release receipt at507a7fa9c7.24/25 execution cards remain open;no package or stage exit closed by this increment. All8 same-call Rebuild payload families now compose into a whole bound only after actual final commit;normal bound366762 bytes vs observed whole-epoch12040.7combined scenes,7real phase refusals/exact fresh retry,9related routes,canonical Release,I/O+owner consumers and independent reader PASS. Actual unknown entry,installed foreign callback and overflow remain whole0;callback semantics retained,not provider acceptance. Next sequential root action:A02 finite9 actual input-family source profiles,then A05-A08 before A03 all18 owner rows/A04 default-owner admission. Reuse accepted A01 components;no audit restart,test reread,posthoc census or old peak source. C05/C06/E12 and full S0-S6 remain OPEN. R8 actual GL4.3 state accepted,ordinary3.3 native prerequisite/V02/V03 remain OPEN. M_SAVE sealed;C_MATRIX50cases/84slots proposed,V12 numerical/A10 provider contracts open. All S0-S6 scope retained;reuse ecology/frontier receipts. No agents without acute necessity.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -2769,22 +2769,22 @@
     "full_goal_complete": false
   },
   "execution_plan_2026_12_03": {
-    "status": "CURRENT_EXECUTION_DECOMPOSITION_NOT_ACCEPTANCE",
+    "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 51498,
-      "sha256": "5d29c0a82bf6c1c37a091a15e8397c826f8bab33a5f0714366c58fb715107c7f"
+      "size_bytes": 53931,
+      "sha256": "3f559b8ebd424bd5128bcecd3397dc4e99f95a126e17482b5045ba2475dea1f9"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
       "size_bytes": 10324,
       "sha256": "9ad61c1c34a81fafe84111fbb47f9c6269219a4a699090bad1784209947a89c7"
     },
-    "remaining_steps": 25,
+    "remaining_steps": 24,
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A01 pre-registration → whole Rebuild source",
+    "next_primary": "A02 pre-registration ->9 actual input-family profiles",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -2792,7 +2792,8 @@
       "V02 focused R8 review"
     ],
     "forecast": "UNBASELINED_UNTIL_C_MATRIX_C_PERFORMANCE_C_PROVIDER_FIXED",
-    "chat_goal_observed_status": "usageLimited"
+    "chat_goal_observed_status": "usageLimited",
+    "completed_execution_steps": 1
   },
   "matrix_port_r8_review_progress_2026_12_03": {
     "status": "PASS_SCOPED_PORTABILITY_AND_SOURCE_REVIEW_ONLY",
@@ -2932,6 +2933,27 @@
     "execution_cards_remaining": 25,
     "new_packages_closed": 0,
     "next_increment": "IV full original8case A01 whole-operation acceptance",
+    "agents": "Root sequential;no agents started."
+  },
+  "a01_whole_operation_source_completion_2026_12_03": {
+    "status": "PASS_A01_FULL_ORIGINAL8CASE_WITH_COMPATIBILITY",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A01_WHOLE_OPERATION_SOURCE_2026_12_03.json",
+      "size_bytes": 42323,
+      "sha256": "ceac94b3ba142636c1f1a1ccc6910f8e185ea5bbd9b4502827a4010c83a99c53"
+    },
+    "A01": "COMPLETE",
+    "coverage": 255,
+    "whole_qualification": 366762,
+    "completed_packages": 35,
+    "total_packages": 42,
+    "execution_cards_remaining": 24,
+    "new_packages_closed": 0,
+    "new_execution_cards_closed": 1,
+    "case_count_expected": 8,
+    "case_count_pass": 8,
+    "case_count_untested": 0,
+    "next_increment": "A02 all9 actual input-family sources",
     "agents": "Root sequential;no agents started."
   }
 }
