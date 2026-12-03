@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "35/42 packages;25 execution cards remain open. A01 next: review/apply first genuine preallocation entry+ActivePacks/sorted source increment, then II–IV whole operation; do not close A01 on manifest phase alone. V01 root historical core verifier now passed2actual positives+3copied negatives with unchanged equality gates and canonical Release; full membership remains open. V02 R8 focused source safety review accepted, patch still unapplied and Release/GL verification pending. Continue independent V01 membership/V12 numeric protocol/A10 finite provider contract preparation, preserve complete RemainingPlan2026_12_03 and all original S0–S6 acceptance.",
+  "next_action": "35/42 packages;25 execution cards remain open. A01.I manifests is accepted at14260:10focused checks+7related routes, expected3-check original control, canonical Release, I/O+owner consumers and independent reader pass. Next A01.II: compose real same-call loader/file/parser, parent/map, definition and override live phase feeds, then III atlas/memo/placeholder/runtime/IDs and IV full eight-case acceptance. Whole remains unqualified0; coverage1/255 does not close A01/C05/C06/E12. Parallel: review/finalize proposed50-case C_MATRIX/84functional phase slots, bind missing adapters/inputs without reducing scope; V12 numerical protocol/A10 finite provider criterion remain open. V02 R8 source review accepted but patch/app/state checks unexecuted. Preserve complete RemainingPlan2026_12_03, all original S0–S6 acceptance and historical failures.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -3200,6 +3200,27 @@
     "V01": "OPEN_ROOT_VERIFIER_PREREQUISITE_PASS",
     "V02": "OPEN_SOURCE_REVIEW_ACCEPTED_RELEASE_GL_PENDING",
     "A01": "PREREGISTERING_IMPLEMENTATION",
+    "completed_packages": 35,
+    "total_packages": 42,
+    "new_packages_closed": 0,
+    "new_execution_cards_closed": 0
+  },
+  "a01_manifest_operation_progress_2026_12_03": {
+    "status": "PASS_SCOPED_MANIFEST_I_CURRENT_RELEASE_WITH_COMPATIBILITY",
+    "evidence": {
+      "path": "docs/streaming/S4_02_A01_MANIFEST_OPERATION_SOURCE_2026_12_03.json",
+      "size_bytes": 301837,
+      "sha256": "7f12f26ab019052ff38ce2e73879c093432fbc943b2cfbd0be7581a6741a7c49"
+    },
+    "source_commit": "14260b2a9c90ad7861dd5524a90d8e8211469990",
+    "source_sha256": "24d2581a97ade09a3c5ec74d275c9d79c56fe3342fec57d3ac147737a7b75b22",
+    "A01_I": "ACCEPTED",
+    "A01": "OPEN",
+    "whole_qualification": 0,
+    "coverage": 1,
+    "all_coverage": 255,
+    "compiled_receipt_bytes": 88,
+    "compiled_admission_bytes": 72,
     "completed_packages": 35,
     "total_packages": 42,
     "new_packages_closed": 0,
