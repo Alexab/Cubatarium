@@ -3208,6 +3208,9 @@ cubatarium_add_test(NAME worldgen_scatter_block_resolve_test
         src/WorldGen/Features/ObjectFeatureConfig.cpp
         src/Test/WorldGenScatterBlockResolveTest.cpp
     LIBRARIES glm::glm nlohmann_json::nlohmann_json OpenGL::GL GLEW::GLEW glog::glog)
+if(CUBATARIUM_MSVC_DESKTOP)
+  target_compile_options(worldgen_scatter_block_resolve_test PRIVATE "$<$<CONFIG:Release>:/bigobj>")
+endif()
 add_test(NAME catalog_owner_composition_test
     COMMAND $<TARGET_FILE:worldgen_scatter_block_resolve_test> --catalog-owner-composition
         ${CMAKE_CURRENT_BINARY_DIR}/catalog-owner-composition.json)
