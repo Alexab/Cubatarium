@@ -498,10 +498,13 @@ static void TestResourceCatalogCensus()
 #include "Test/TextureConstructionFixture.h"
 #include "Test/CpuTextureBaseSourceFixture.h"
 #include "Test/CpuTextureBatchSourceFixture.h"
+#include "Test/CpuTextureOwnedSourceFixture.h"
 #include "Test/PipelineWeakShellFixture.h"
 
 int main(int argc,char **argv)
 {
+  if(argc==3&&std::string(argv[1])=="--cpu-texture-owned-source")
+    return cutum::cpu_texture_owned_source_fixture::Run(argv[2]);
   if(argc==3&&std::string(argv[1])=="--cpu-texture-batch-source")
     return cutum::cpu_texture_batch_source_fixture::Run(argv[2]);
   if(argc==3&&std::string(argv[1])=="--cpu-texture-base-source")

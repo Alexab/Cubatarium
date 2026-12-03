@@ -27,6 +27,27 @@ struct LegacyCubeDescriptor
 std::optional<LegacyCubeDescriptor> CompileLegacyCubeDescriptor(const nlohmann::json &data);
 std::optional<LegacyCubeDescriptor> LoadLegacyCubeDescriptorFile(const std::string &path);
 
+class OwnedLegacyCubeDescriptor
+{
+  LegacyCubeDescriptor Value;
+  NameStorageEnvelope TextureSource{0,StlSourceStorage::SupportedProfile(),false};
+  size_t SourceRows{};uint64_t Revision{1};bool RevisionOverflow{};
+  void RecordTextureSource() noexcept;
+  void Swap(OwnedLegacyCubeDescriptor &other) noexcept;
+  friend std::optional<LegacyCubeDescriptor> CompileLegacyCubeDescriptor(const nlohmann::json &);
+  friend std::optional<LegacyCubeDescriptor> LoadLegacyCubeDescriptorFile(const std::string &);
+public:
+  OwnedLegacyCubeDescriptor()=default;
+  OwnedLegacyCubeDescriptor(const OwnedLegacyCubeDescriptor &other);
+  OwnedLegacyCubeDescriptor &operator=(const OwnedLegacyCubeDescriptor &other);
+  OwnedLegacyCubeDescriptor(OwnedLegacyCubeDescriptor &&other) noexcept;
+  OwnedLegacyCubeDescriptor &operator=(OwnedLegacyCubeDescriptor &&other) noexcept;
+  const LegacyCubeDescriptor &Get()const noexcept{return Value;}
+  CpuTextureInputSourceSnapshot GetInputSourceSnapshot()const noexcept;
+  static std::optional<OwnedLegacyCubeDescriptor> Compile(const nlohmann::json &data);
+  static std::optional<OwnedLegacyCubeDescriptor> LoadFile(const std::string &path);
+};
+
 class UTextureCube
 {
 public:
@@ -139,6 +160,31 @@ public:
     int Frames{0};
     std::vector<unsigned char> Rgba;
   };
+
+  class OwnedCubeAtlasPixels
+  {
+    friend class UTextureCubeStorage;
+    CubeAtlasPixels Pixels;
+    NameStorageEnvelope Source{0,StlSourceStorage::SupportedProfile(),false};
+    uint64_t Revision{1};bool RevisionOverflow{},SourceDeclared{true};
+    void BeginMutation() noexcept;
+    void CompleteMutation() noexcept;
+    void Swap(OwnedCubeAtlasPixels &other) noexcept;
+  public:
+    OwnedCubeAtlasPixels()=default;
+    OwnedCubeAtlasPixels(const OwnedCubeAtlasPixels &other);
+    OwnedCubeAtlasPixels &operator=(const OwnedCubeAtlasPixels &other);
+    OwnedCubeAtlasPixels(OwnedCubeAtlasPixels &&other) noexcept;
+    OwnedCubeAtlasPixels &operator=(OwnedCubeAtlasPixels &&other) noexcept;
+    const CubeAtlasPixels &Get()const noexcept{return Pixels;}
+    CpuTextureInputSourceSnapshot GetInputSourceSnapshot()const noexcept;
+    void ResizePixels(size_t count);
+    void Clear() noexcept;
+  };
+  OwnedCubeAtlasPixels BuildOwnedCubeAtlasPixels(const std::string &name,
+      const std::vector<std::string> &textures,int strip,AtlasDecodeBatch *batch=nullptr)const;
+  bool RebuildOwnedCubeAtlasPixels(OwnedCubeAtlasPixels &atlas,const std::string &name,
+      const std::vector<std::string> &textures,int strip,AtlasDecodeBatch *batch=nullptr)const;
 
   CubeAtlasPixels
   BuildCubeAtlasPixels(const std::string &cube_type_name,

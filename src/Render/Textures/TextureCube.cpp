@@ -162,7 +162,7 @@ struct UTextureCubeStorage::TexturePublication
   std::map<std::string,size_t> NextNames;
   std::map<size_t,Pending> Rows;
   AtlasDecodeBatch Batch;
-  CubeAtlasPixels Scratch;
+  OwnedCubeAtlasPixels Scratch;
 
   TexturePublication(UTextureCubeStorage &storage,bool replace)
       :Storage(storage),Replace(replace),Definitions(storage.BlockDefinitions?storage.BlockDefinitions->GetCatalogSnapshot():nullptr)
@@ -210,8 +210,8 @@ struct UTextureCubeStorage::TexturePublication
   }
   void Fill(const Pending &row)
   {
-    const bool ok=Storage.BuildCubeAtlasPixelsInto(Scratch,row.Target->GetName(),row.Target->GetTextureNames(),row.StripFrames,&Batch,true);
-    if(!ok || Scratch.Width!=row.Width || Scratch.Height!=row.Height || Scratch.Frames!=row.Frames)
+    const bool ok=Storage.RebuildOwnedCubeAtlasPixels(Scratch,row.Target->GetName(),row.Target->GetTextureNames(),row.StripFrames,&Batch);
+    if(!ok || Scratch.Get().Width!=row.Width || Scratch.Get().Height!=row.Height || Scratch.Get().Frames!=row.Frames)
       throw std::logic_error("Texture sources changed during publication");
   }
   static bool WriteReusedAtlas(const Pending &row, const unsigned char *pixels, bool observe) noexcept
@@ -260,7 +260,7 @@ struct UTextureCubeStorage::TexturePublication
 
       // One upload scratch serves every row. Capture all reusable images before
       // any upload so rollback needs no allocation or decoding.
-      Scratch.Rgba.resize(maximum);
+      Scratch.ResizePixels(maximum);
       std::vector<unsigned char> previousPixels(previousBytes);
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
       if (!previousPixels.empty())
@@ -279,7 +279,7 @@ struct UTextureCubeStorage::TexturePublication
       }
 #endif
       const UGlPixelUnpackScope unpack;
-      for(auto &entry:Rows){auto &row=entry.second;if(!row.ReuseName){Fill(row);row.NewName=Storage.UploadCubeAtlas(Scratch);row.Target->SetTexture(row.NewName);}}
+      for(auto &entry:Rows){auto &row=entry.second;if(!row.ReuseName){Fill(row);row.NewName=Storage.UploadCubeAtlas(Scratch.Get());row.Target->SetTexture(row.NewName);}}
       try
       {
         for (auto &[id, row] : Rows)
@@ -288,7 +288,7 @@ struct UTextureCubeStorage::TexturePublication
             continue;
           Fill(row);
           row.UpdateAttempted = true;
-          if (!WriteReusedAtlas(row, Scratch.Rgba.data(), true))
+          if (!WriteReusedAtlas(row, Scratch.Get().Rgba.data(), true))
             throw std::runtime_error("GL texture update failed");
           row.Target->SetTexture(row.ReuseName);
         }
@@ -333,8 +333,8 @@ void UTextureCubeStorage::Load(const std::string &textures_path)
     for(const auto &entry:fs::directory_iterator(textures_path)){
       if(entry.path().extension().string()!=".json")continue;
       UBlockingWorkPump::Pump("Building block textures");
-      auto value=LoadLegacyCubeDescriptorFile(entry.path().string());
-      if(value){const int strip=value->Textures.size()==6?prepared.StripByName(value->Name):0;prepared.Prepare(value->Name,value->Id,value->Textures,strip);}
+      auto owner=OwnedLegacyCubeDescriptor::LoadFile(entry.path().string());
+      if(owner){const auto &value=owner->Get();const int strip=value.Textures.size()==6?prepared.StripByName(value.Name):0;prepared.Prepare(value.Name,value.Id,value.Textures,strip);}
     }
     prepared.Publish();
   }catch(const fs::filesystem_error &error){std::cerr<<error.what();}
@@ -520,6 +520,43 @@ void UTextureCubeStorage::RemoveCubeDescriptors(
   }
 }
 
+void UTextureCubeStorage::OwnedCubeAtlasPixels::BeginMutation() noexcept
+{SourceDeclared=false;AdvanceCpuTextureRevision(Revision,RevisionOverflow);}
+void UTextureCubeStorage::OwnedCubeAtlasPixels::CompleteMutation() noexcept
+{StlSourceStorage s;s.VectorBacking(Pixels.Rgba);Source=s.bytes;SourceDeclared=true;}
+CpuTextureInputSourceSnapshot UTextureCubeStorage::OwnedCubeAtlasPixels::GetInputSourceSnapshot()const noexcept
+{auto s=Source;s.overflow=s.overflow||RevisionOverflow;s.supported=s.supported&&SourceDeclared&&!s.overflow;return {Revision,s};}
+void UTextureCubeStorage::OwnedCubeAtlasPixels::ResizePixels(size_t count)
+{
+  BeginMutation();try{Pixels.Rgba.resize(count);}catch(...){CompleteMutation();throw;}CompleteMutation();
+}
+void UTextureCubeStorage::OwnedCubeAtlasPixels::Clear() noexcept
+{BeginMutation();Pixels.Width=Pixels.Height=Pixels.Frames=0;Pixels.Rgba.clear();CompleteMutation();}
+UTextureCubeStorage::OwnedCubeAtlasPixels::OwnedCubeAtlasPixels(const OwnedCubeAtlasPixels &other):Pixels(other.Pixels)
+{CompleteMutation();}
+void UTextureCubeStorage::OwnedCubeAtlasPixels::Swap(OwnedCubeAtlasPixels &other) noexcept
+{
+  if(this==&other)return;BeginMutation();other.BeginMutation();std::swap(Pixels,other.Pixels);CompleteMutation();other.CompleteMutation();
+}
+UTextureCubeStorage::OwnedCubeAtlasPixels &UTextureCubeStorage::OwnedCubeAtlasPixels::operator=(const OwnedCubeAtlasPixels &other)
+{if(this!=&other){OwnedCubeAtlasPixels candidate(other);Swap(candidate);}return *this;}
+UTextureCubeStorage::OwnedCubeAtlasPixels::OwnedCubeAtlasPixels(OwnedCubeAtlasPixels &&other) noexcept:Pixels(std::move(other.Pixels))
+{CompleteMutation();other.Clear();}
+UTextureCubeStorage::OwnedCubeAtlasPixels &UTextureCubeStorage::OwnedCubeAtlasPixels::operator=(OwnedCubeAtlasPixels &&other) noexcept
+{if(this!=&other){OwnedCubeAtlasPixels candidate(std::move(other));Swap(candidate);}return *this;}
+UTextureCubeStorage::OwnedCubeAtlasPixels UTextureCubeStorage::BuildOwnedCubeAtlasPixels(
+    const std::string &name,const std::vector<std::string> &textures,int strip,AtlasDecodeBatch *batch)const
+{OwnedCubeAtlasPixels atlas;RebuildOwnedCubeAtlasPixels(atlas,name,textures,strip,batch);return atlas;}
+bool UTextureCubeStorage::RebuildOwnedCubeAtlasPixels(OwnedCubeAtlasPixels &atlas,
+    const std::string &name,const std::vector<std::string> &textures,int strip,AtlasDecodeBatch *batch)const
+{
+  atlas.BeginMutation();bool result;
+  try{result=BuildCubeAtlasPixelsInto(atlas.Pixels,name,textures,strip,batch,true);}
+  catch(...){atlas.CompleteMutation();throw;}
+  atlas.CompleteMutation(); // Actual owned atlas builder current source completion.
+  return result;
+}
+
 UTextureCubeStorage::CubeAtlasPixels UTextureCubeStorage::BuildCubeAtlasPixels(
     const std::string &cube_type_name,
     const std::vector<std::string> &texture_names, int stripFrameCount) const
@@ -644,19 +681,48 @@ GLuint UTextureCubeStorage::UploadCubeAtlas(const CubeAtlasPixels &atlas)
   pending.Name=0;return name;
 }
 
-std::optional<LegacyCubeDescriptor> CompileLegacyCubeDescriptor(const json &d)
+void OwnedLegacyCubeDescriptor::RecordTextureSource() noexcept
+{StlSourceStorage s;s.Text(Value.Textures.back());AddCpuTextureSource(TextureSource,s.bytes);++SourceRows;}
+CpuTextureInputSourceSnapshot OwnedLegacyCubeDescriptor::GetInputSourceSnapshot()const noexcept
 {
-  LegacyCubeDescriptor value;
+  StlSourceStorage s;s.Text(Value.Name);s.VectorBacking(Value.Textures);AddCpuTextureSource(s.bytes,TextureSource);
+  s.bytes.overflow=s.bytes.overflow||RevisionOverflow;s.bytes.supported=s.bytes.supported&&!s.bytes.overflow&&SourceRows==Value.Textures.size();return {Revision,s.bytes};
+}
+OwnedLegacyCubeDescriptor::OwnedLegacyCubeDescriptor(const OwnedLegacyCubeDescriptor &other)
+{
+  Value.Name=other.Value.Name;Value.Id=other.Value.Id;Value.Textures.reserve(other.Value.Textures.size());
+  for(const auto &text:other.Value.Textures){Value.Textures.push_back(text);RecordTextureSource();}
+}
+void OwnedLegacyCubeDescriptor::Swap(OwnedLegacyCubeDescriptor &other) noexcept
+{
+  if(this==&other)return;std::swap(Value,other.Value);std::swap(TextureSource,other.TextureSource);std::swap(SourceRows,other.SourceRows);
+  AdvanceCpuTextureRevision(Revision,RevisionOverflow);AdvanceCpuTextureRevision(other.Revision,other.RevisionOverflow);
+}
+OwnedLegacyCubeDescriptor &OwnedLegacyCubeDescriptor::operator=(const OwnedLegacyCubeDescriptor &other)
+{if(this!=&other){OwnedLegacyCubeDescriptor candidate(other);Swap(candidate);}return *this;}
+OwnedLegacyCubeDescriptor::OwnedLegacyCubeDescriptor(OwnedLegacyCubeDescriptor &&other) noexcept
+ :Value(std::move(other.Value)),TextureSource(other.TextureSource),SourceRows(other.SourceRows)
+{
+  other.TextureSource={0,StlSourceStorage::SupportedProfile(),false};other.SourceRows=0;other.Value.Id=0;
+  AdvanceCpuTextureRevision(other.Revision,other.RevisionOverflow);
+}
+OwnedLegacyCubeDescriptor &OwnedLegacyCubeDescriptor::operator=(OwnedLegacyCubeDescriptor &&other) noexcept
+{if(this!=&other){OwnedLegacyCubeDescriptor candidate(std::move(other));Swap(candidate);}return *this;}
+std::optional<OwnedLegacyCubeDescriptor> OwnedLegacyCubeDescriptor::Compile(const json &d)
+{
+  OwnedLegacyCubeDescriptor owner;auto &value=owner.Value;
   value.Name=d.value("name","");
   // Preserve the legacy int default/conversion before the size_t ID cast.
   value.Id=d.value("id",0);
   const auto textures=d.find("textures");
   if(value.Name.empty() || value.Id==0 || textures==d.end() || textures->empty() || !textures->is_array())return {};
-  for(const auto &texture:*textures)value.Textures.push_back(texture.get<std::string>());
-  return value;
+  for(const auto &texture:*textures){value.Textures.push_back(texture.get<std::string>());
+    owner.RecordTextureSource(); // Actual successful owned legacy texture row source emission.
+  }
+  return owner;
 }
 
-std::optional<LegacyCubeDescriptor> LoadLegacyCubeDescriptorFile(const std::string &file_name)
+std::optional<OwnedLegacyCubeDescriptor> OwnedLegacyCubeDescriptor::LoadFile(const std::string &file_name)
 {
   std::ifstream file(file_name);
   if (!file.is_open())
@@ -668,7 +734,7 @@ std::optional<LegacyCubeDescriptor> LoadLegacyCubeDescriptorFile(const std::stri
   try
   {
     const auto d = ParseAndCloseCatalogFileJson(file,CatalogJsonKind::LegacyCube);
-    return CompileLegacyCubeDescriptor(d);
+    return Compile(d);
   }
   catch (const json::exception &e)
   {
@@ -676,5 +742,10 @@ std::optional<LegacyCubeDescriptor> LoadLegacyCubeDescriptorFile(const std::stri
     return {};
   }
 }
+
+std::optional<LegacyCubeDescriptor> CompileLegacyCubeDescriptor(const json &data)
+{auto value=OwnedLegacyCubeDescriptor::Compile(data);if(!value)return {};return std::move(value->Value);}
+std::optional<LegacyCubeDescriptor> LoadLegacyCubeDescriptorFile(const std::string &path)
+{auto value=OwnedLegacyCubeDescriptor::LoadFile(path);if(!value)return {};return std::move(value->Value);}
 
 } // namespace cutum
