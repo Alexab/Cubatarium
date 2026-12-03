@@ -577,6 +577,22 @@
             "schema": "cpu-texture-full32-acceptance.v1",
             "status": "PASS_FULL32_COMMITTED_CPU_TEXTURE_WITH_CANONICAL_AND_COMPATIBILITY"
           }
+        },
+        {
+          "increment": "GpuPublication GP1 actual source implementation/compatibility only",
+          "status": "PASS_SCOPED_GP1_PRODUCTION_IMPLEMENTATION_COMPATIBILITY_ONLY",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_GP1_IMPLEMENTATION_2026_12_03.json",
+            "size_bytes": 6833,
+            "sha256": "c48ac4d5e7c592738500990942ef52110923859e5718f7e3b729c3806a9a379f"
+          },
+          "source_commit": "fd79dd725da19e3bcbd2e57c66c1d31b6717c685",
+          "newly_complete_original_cases": [
+            "G22"
+          ],
+          "family_case_pass": false,
+          "family_mask_unchanged": 127,
+          "next": "GP1 own-source cases/genuine control,then GP2/GP3"
         }
       ],
       "actual_active_seconds": null,
@@ -999,7 +1015,7 @@
         "timing_note": "Final r3 automated times only;historical FAIL logs/times preserved. Coding active duration not instrumented;no estimate invented."
       },
       "gpu_publication_execution_contract": {
-        "status": "REGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+        "status": "EXECUTION_IN_PROGRESS_GP1_IMPLEMENTED_COMPATIBILITY_PASS",
         "contract": {
           "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_SOURCE_CONTRACT_2026_12_03.json",
           "size_bytes": 12589,
@@ -1008,11 +1024,60 @@
         "current_step": "GP1",
         "steps_complete": 0,
         "steps_total": 3,
-        "cases_complete": 0,
+        "cases_complete": 1,
         "cases_total": 36,
         "family_acceptance_unchanged": true,
         "GpuPublication_family_qualified": false,
-        "A02_still_open": true
+        "A02_still_open": true,
+        "certificate": {
+          "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_GP1_IMPLEMENTATION_2026_12_03.json",
+          "size_bytes": 6833,
+          "sha256": "c48ac4d5e7c592738500990942ef52110923859e5718f7e3b729c3806a9a379f"
+        },
+        "current_substep": "OWN_SOURCE_FIXTURE_AND_GENUINE_CONTROL",
+        "completed_original_cases": [
+          "G22"
+        ],
+        "remaining_original_cases": [
+          "G01",
+          "G02",
+          "G03",
+          "G04",
+          "G05",
+          "G06",
+          "G07",
+          "G08",
+          "G09",
+          "G10",
+          "G11",
+          "G12",
+          "G13",
+          "G14",
+          "G15",
+          "G16",
+          "G17",
+          "G18",
+          "G19",
+          "G20",
+          "G21",
+          "G23",
+          "G24",
+          "G25",
+          "G26",
+          "G27",
+          "G28",
+          "G29",
+          "G30",
+          "G31",
+          "G32",
+          "G33",
+          "G34",
+          "G35",
+          "G36"
+        ],
+        "phase_steps_complete": 0,
+        "phase_gates_complete": 1,
+        "phase_gates_total": 24
       }
     },
     {

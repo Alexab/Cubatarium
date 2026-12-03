@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "GpuPublication contract36 cases/GP1-GP3 registered before code. GP1 actual cube/prepared/root metadata producer sources and full realGL/source controls;GP2 weak typed transitive dependencies/control/actual8missing1 guard;GP3 affected CPU/fullGL/canonical/2consumers/full36 committed acceptance. A02 remains7/9 mask127/511;35/42 packages,24cards;all original S0-S6/A03-A04/18owners/default admission/C05/C06/E12/LIMIT-C1 and stage exits retained. CpuTexture full32 receipt and required committed witness remain accepted. No full audit restart/W81 enumeration;root sequential,no agents without acute necessity.",
+  "next_action": "GpuPublication finite36/GP1-GP3 scope unchanged. GP1 actual cube/prepared/current-root metadata producer implementation saved;original full realGL627actual refusal/retry prefixes and CPU29+4pipeline dependency PASS;G22 complete. New own-source exact bytes/version/rollback/unknown/genuine omitted-row control cases NOT_RUN:implement focused fixture G01-G21/G23-G24 next and complete all24 GP1 gates. Then GP2 transitive base/definition/weak typed/control/actual8missing1 source,GP3 current full36/canonical Release/2consumers/committed acceptance. Current application binary historical after source change. A02 remains7/9 mask127/511;35/42 packages,24cards;all original A03/A04/18owners/default admission/C05/C06/E12/LIMIT-C1 and entire S0-S6/stage exits retained. CpuTexture accepted receipt preserved;affected CPU compatibility revalidated. No W81 enumeration/audit restart;root sequential,no agents without acute necessity.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -3892,8 +3892,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 84564,
-      "sha256": "40c6cd16296f34779a7f61f32dcba367cfee62b1bb8fbb4535a082825d3bc98a"
+      "size_bytes": 86528,
+      "sha256": "a3adead67e8d793cb46b9cce27388e2f654caac564541c6c115af3f08fa65a41"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -3904,7 +3904,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A02 GpuPublication GP1 of finite36-case/3-step contract;CpuTexture accepted,7/9 families unchanged",
+    "next_primary": "A02 GpuPublication GP1 source/control fixture:production implementation saved;originalGL627+CPU29 PASS only,1/36;family7/9 unchanged",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -4449,7 +4449,7 @@
     "next": "GpuPublication_then_RuntimeText"
   },
   "a02_gpu_publication_execution_contract_2026_12_03": {
-    "status": "REGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+    "status": "EXECUTION_IN_PROGRESS_GP1_IMPLEMENTED_COMPATIBILITY_PASS",
     "contract": {
       "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_SOURCE_CONTRACT_2026_12_03.json",
       "size_bytes": 12589,
@@ -4458,10 +4458,73 @@
     "current_step": "GP1",
     "steps_complete": 0,
     "steps_total": 3,
-    "cases_complete": 0,
+    "cases_complete": 1,
     "cases_total": 36,
     "family_acceptance_unchanged": true,
     "GpuPublication_family_qualified": false,
-    "A02_still_open": true
+    "A02_still_open": true,
+    "certificate": {
+      "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_GP1_IMPLEMENTATION_2026_12_03.json",
+      "size_bytes": 6833,
+      "sha256": "c48ac4d5e7c592738500990942ef52110923859e5718f7e3b729c3806a9a379f"
+    },
+    "current_substep": "OWN_SOURCE_FIXTURE_AND_GENUINE_CONTROL",
+    "completed_original_cases": [
+      "G22"
+    ],
+    "remaining_original_cases": [
+      "G01",
+      "G02",
+      "G03",
+      "G04",
+      "G05",
+      "G06",
+      "G07",
+      "G08",
+      "G09",
+      "G10",
+      "G11",
+      "G12",
+      "G13",
+      "G14",
+      "G15",
+      "G16",
+      "G17",
+      "G18",
+      "G19",
+      "G20",
+      "G21",
+      "G23",
+      "G24",
+      "G25",
+      "G26",
+      "G27",
+      "G28",
+      "G29",
+      "G30",
+      "G31",
+      "G32",
+      "G33",
+      "G34",
+      "G35",
+      "G36"
+    ],
+    "phase_steps_complete": 0,
+    "phase_gates_complete": 1,
+    "phase_gates_total": 24
+  },
+  "a02_gpu_publication_gp1_implementation_progress_2026_12_03": {
+    "status": "PASS_SCOPED_GP1_PRODUCTION_IMPLEMENTATION_COMPATIBILITY_ONLY",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_GP1_IMPLEMENTATION_2026_12_03.json",
+      "size_bytes": 6833,
+      "sha256": "c48ac4d5e7c592738500990942ef52110923859e5718f7e3b729c3806a9a379f"
+    },
+    "source_commit": "fd79dd725da19e3bcbd2e57c66c1d31b6717c685",
+    "case_complete": [
+      "G22"
+    ],
+    "GpuPublication_family_qualified": false,
+    "next": "GP1 own-source focused cases and genuine control"
   }
 }
