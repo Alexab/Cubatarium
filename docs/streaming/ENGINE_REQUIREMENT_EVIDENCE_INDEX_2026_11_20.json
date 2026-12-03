@@ -5417,13 +5417,19 @@
       "status": "PASS_SCOPED_CP1_BASE_SOURCE_WITH_ORIGINAL_CPU_GL",
       "certificate": "S4_02_A02_CPU_TEXTURE_CP1_BASE_SOURCE_2026_12_03.json",
       "sha256": "44dfd0fb10e8cbc74fbb3da0a61093f2a1924aa744ed85a64e7649e2320d7613"
+    },
+    {
+      "id": "S4.02.A02.CPU_TEXTURE_CP2A_BATCH_SOURCE",
+      "status": "PASS_SCOPED_CP2A_BATCH_WITH_ORIGINAL_CPU_GL",
+      "certificate": "S4_02_A02_CPU_TEXTURE_CP2A_BATCH_SOURCE_2026_12_03.json",
+      "sha256": "dd49145b15f77d7a322895325a63013caee2ad3610db27b44ff4c1547bfb022e"
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "35/42 packages;A01 COMPLETE,24 execution cards remain. A02 accepted6/9 mask63/511 unchanged:PackRegistry,FeaturesRefs,BlockMerge,PrefabLibrary,WorldInputs,ManagedFiles. CpuTexture CP1 scoped PASS at9d14b05564:actual base registration/replacement/copy/move/clear/swap and prepared node transfer private source;constant current tree shape,per-owner revision,both donor/target sources and0allocation merge. Public base104/pixel32 unchanged;storage56 adds40 inline metadata,default root factory72 separate. All14 CP1 gates,5 exact retained request equalities,both actual last request4/offset3 refusals and exact retries,genuine pixel-row source omission/control/restore PASS. Original4-phase CPU suite225 ordinary+36 decoder refusal prefixes and9 candidates,old/current/returned pixel/cache/concurrency/retirement invariants and unchanged actual GL publication607 current prefixes PASS;related WorldInputs/Prefab/whole-source routes PASS. No CpuTexture family acceptance yet. Next CP2 actual decoded batch ownership/key/control/request source plus private actual atlas/legacy descriptor producer/copy/replacement/disposal histories;public unfed mutable outputs remain unknown. Then CP3 full typed source/version/alias/control/expiry,actual7-family127 missing2 guard,full32-case receipt and canonical Release/consumers before family7/9. Current canonical application binary is historical until final CPU texture rebuild. All A03/A04/C05/C06/E12/full18 owners/default admission and other A/V/S0-S6 scope unchanged. C_MATRIX,V12 numeric prelaunch and A10 finite provider criterion OPEN before forecast;no W81 OS/disk enumeration or audit restart. Root sequential,no agents without acute necessity.",
+  "next_action": "35/42 packages;A01 COMPLETE,24 execution cards remain. A02 accepted6/9 mask63/511 unchanged. CpuTexture CP1 and CP2a scoped PASS:19/32 original cases complete;C21/C25 partial. Actual decoded batch sources include filename key backing,shared decoder control32 and normalized request48 once;current snapshot560 equals512 ordinary+48 decoder. Alias/negative cache/current Clear buckets,old/fresh cache bytes,0request snapshot,actual ordinary6/offset5 and decoder3/offset2 refusals,retirement/exact retries and genuine missing-row control/exact restore PASS. Unchanged original4-phase CPU225 ordinary+36 decoder prefixes,9candidates,all14 CP1 cases,WorldInputs CPU27 and original complete GL607 prefixes PASS. Next CP2b private actual owned atlas and legacy descriptor producers/copies/replacement/disposal;then CP2c typed identity/version/alias/control/expiry/public-unfed controls and actual7-family127 missing2 guard. CP3 full32-case receipt,canonical Release and2consumers before CpuTexture family7/9. Application binary historical until CP3. Full A03/A04/18owners/default admission/C05/C06/E12/LIMIT-C1 and all other A/V/S0-S6 scope retained;stage exits open. C_MATRIX,V12 numeric prelaunch and A10 finite provider criterion OPEN before forecast. No W81 OS/disk enumeration or audit restart;sequential root,no agents without acute necessity.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -7630,8 +7636,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 73884,
-      "sha256": "9b75ae2233af2763656d4580633a20935cf71f002fd2aaf040253d8ba2ec9c7a"
+      "size_bytes": 77023,
+      "sha256": "95e8c50a9aa0f41072c74dc54f7dbb5753a8ad9696b9a3a8d7f142ef9de91360"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -7642,7 +7648,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A02 CpuTexture CP2 actual decode-batch/owned-atlas/legacy output sources;CP1 scoped PASS,6/9 families unchanged",
+    "next_primary": "A02 CpuTexture CP2b actual private owned atlas/legacy sources;CP1+CP2a19/32,6/9 families unchanged",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -8014,25 +8020,108 @@
     "agents": "Root sequential;no agents started."
   },
   "a02_cpu_texture_execution_contract_2026_12_03": {
-    "status": "EXECUTION_IN_PROGRESS_CP1_SCOPED_PASS",
+    "status": "EXECUTION_IN_PROGRESS_CP2A_SCOPED_PASS",
     "contract": {
       "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_SOURCE_CONTRACT_2026_12_03.json",
       "size_bytes": 10788,
       "sha256": "760bcd401cffa186893d68d657007ebed78fdc6394286629d65a4b717f2611a3"
     },
     "certificate": {
-      "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP1_BASE_SOURCE_2026_12_03.json",
-      "size_bytes": 25371,
-      "sha256": "44dfd0fb10e8cbc74fbb3da0a61093f2a1924aa744ed85a64e7649e2320d7613"
+      "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP2A_BATCH_SOURCE_2026_12_03.json",
+      "size_bytes": 11967,
+      "sha256": "dd49145b15f77d7a322895325a63013caee2ad3610db27b44ff4c1547bfb022e"
     },
     "current_step": "CP2",
     "steps_complete": 1,
     "steps_total": 3,
-    "cases_complete": 14,
+    "cases_complete": 19,
     "cases_total": 32,
-    "remaining_cases": "C15-C32_PENDING",
+    "remaining_cases": [
+      "C19",
+      "C21",
+      "C22",
+      "C23",
+      "C24",
+      "C25",
+      "C26",
+      "C27",
+      "C28",
+      "C29",
+      "C30",
+      "C31",
+      "C32"
+    ],
     "family_acceptance_unchanged": true,
     "CpuTexture_family_qualified": false,
-    "A02_still_open": true
+    "A02_still_open": true,
+    "current_substep": "CP2b_OWNED_ATLAS_LEGACY",
+    "partial_cases": [
+      "C21",
+      "C25"
+    ],
+    "substeps": {
+      "CP2a_BATCH": {
+        "status": "COMPLETE_SCOPED",
+        "certificate": {
+          "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP2A_BATCH_SOURCE_2026_12_03.json",
+          "size_bytes": 11967,
+          "sha256": "dd49145b15f77d7a322895325a63013caee2ad3610db27b44ff4c1547bfb022e"
+        },
+        "gates_pass": 12,
+        "original_cases_complete": [
+          "C15",
+          "C16",
+          "C17",
+          "C18",
+          "C20"
+        ],
+        "original_cases_partial": [
+          "C21",
+          "C25"
+        ]
+      },
+      "CP2b_OWNED_ATLAS_LEGACY": {
+        "status": "NOT_STARTED",
+        "original_cases": [
+          "C19",
+          "C21_partial",
+          "C25_partial",
+          "C26",
+          "C27"
+        ]
+      },
+      "CP2c_TYPED_CONTROLS": {
+        "status": "NOT_STARTED",
+        "original_cases": [
+          "C22",
+          "C23",
+          "C24",
+          "C25_partial"
+        ]
+      }
+    }
+  },
+  "a02_cpu_texture_cp2a_batch_source_progress_2026_12_03": {
+    "status": "PASS_SCOPED_CP2A_BATCH_WITH_ORIGINAL_CPU_GL",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP2A_BATCH_SOURCE_2026_12_03.json",
+      "size_bytes": 11967,
+      "sha256": "dd49145b15f77d7a322895325a63013caee2ad3610db27b44ff4c1547bfb022e"
+    },
+    "source_commit": "d22f81fcb14790f7d1455007743b211098ddb52c",
+    "new_original_cases_complete": [
+      "C15",
+      "C16",
+      "C17",
+      "C18",
+      "C20"
+    ],
+    "partial_original_cases": [
+      "C21",
+      "C25"
+    ],
+    "family_mask": 63,
+    "family_qualified": false,
+    "next": "CP2b_OWNED_ATLAS_LEGACY"
   }
 }
