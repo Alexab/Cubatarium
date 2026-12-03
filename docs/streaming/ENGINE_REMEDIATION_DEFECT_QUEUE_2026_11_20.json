@@ -1146,7 +1146,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "35/42 packages;A01 COMPLETE and24 execution cards remain open. A02 ManagedFiles original per-typed-owner family accepted atbf3f8c3c8b:actual SAX DOM/private owner/native path/retirement source and ordinary rigid producer/consumer reused;J01-J04 current Release PASS. Accepted FeaturesRefs+BlockMerge+ManagedFiles mask38/511,3/9;missing6 all-family binding stays unsupported with0 upper. Aliases do not duplicate current6968 data;unknown/control/kind/version and checked overflow refuse. Actual private birth omission preserves ordinary payload,producesmask6 and fails onlyJ01;all4checks execute;exact restore. Current16owner/13DOM predicates,6related routes,canonical Release,2compat consumers,independent reader PASS;production bytes unchanged. Next root action:A02 PackRegistry actual WorldGenPack+BiomeRegistry+BiomeMapImage per-typed-publication source;inspect real LoadFromDirectory/CompileWorldGenPackBiomeIndex/DecodeWorldGenBiomeMapImage feeds,preregister finite old/new/default/image-fallback/wrong identity/unknown/overflow/refusal/retry/capacity cases before code. Reuse accepted parser/decoder/candidate bounds;no posthoc graph census,history peak or test reread source. Other remaining families PrefabLibrary,WorldInputs,CpuTexture,GpuPublication,RuntimeText;A02 stillOPEN. A05-A08 then A03 all18 actual owner rows and A04 default admission;other A/V and full S0-S6 unchanged. R8 actual GL4.3 state accepted,ordinary3.3 native prerequisite/V02/V03 remain OPEN. M_SAVE sealed;C_MATRIX50cases/84slots proposed,V12 numerical/A10 provider contracts open. No audit restart or W81 OS/disk enumeration. Root sequential,no agents without acute necessity.",
+  "next_action": "35/42 packages;A01 COMPLETE and24 execution cards remain open. A02 PackRegistry actual per-typed-publication source accepted at035becec00:same-call retained pack/biome writes,actual registry constructor/private coherent root source,current decoder included once. Accepted PackRegistry+FeaturesRefs+BlockMerge+ManagedFiles mask39/511,4/9;missing5 all-family binding stays unsupported with0 upper.18 focused predicates,5related routes,canonical Release,2compat consumers,original candidate/index/biome-map production suites,independent reader PASS. Ordinary7328+decoder44=source6308+factory920+directory144;wide329460+12320=340716+920+144. Registry constructor enabled/disabled46/46;metadata0;root760/registry88/image24/birth48/profile136/frame1240 unchanged;new static128/local ledgers32 pending E12. Actual final ordinary request refusal preserves prior root/source/directory and exact retry;decoder fallback/partial optional ore source exact. Two historical fixture-include compilation failures preserved;producer-owner-consumer map before third attempt;first runtime positivePASS. Next root action:A02 PrefabLibrary actual UObjectLibrary Load/LoadMerged/RebindBlockIds index and escaped immutable WorldObjectDefinition per-version retained source. Inspect those real writers,preregister finite old/new/default/rebind/alias/wrong identity/unknown/overflow/refusal/retry/capacity cases before code;no posthoc graph census,history peak or test reread source. Other remaining families WorldInputs,CpuTexture,GpuPublication,RuntimeText;A02 stillOPEN. A05-A08 then A03 all18 actual owner rows and A04 default admission;other A/V and full S0-S6 unchanged. R8 actual GL4.3 state accepted,ordinary3.3 native prerequisite/V02/V03 remain OPEN. M_SAVE sealed;C_MATRIX50cases/84slots proposed,V12 numerical/A10 provider contracts open. No audit restart or W81 OS/disk enumeration. Root sequential,no agents without acute necessity.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -3179,8 +3179,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 63911,
-      "sha256": "a9cc17023444ab4cff757d27c6bc24910c9cf45cf70a8188feffccc8b52696c6"
+      "size_bytes": 66200,
+      "sha256": "a9b40902b74f3d0bdb6bf79fcfc51bd5e0a78afe694383b847bc9a7355db6675"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -3191,7 +3191,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A02 PackRegistry actual pack/registry/image publication source",
+    "next_primary": "A02 PrefabLibrary actual load/rebind index and escaped definition source",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -3470,6 +3470,27 @@
     "new_packages_closed": 0,
     "new_execution_cards_closed": 0,
     "next_increment": "A02 PackRegistry actual pack/registry/image publication source",
+    "agents": "Root sequential;no agents started."
+  },
+  "a02_pack_registry_input_source_progress_2026_12_03": {
+    "status": "PASS_SCOPED_PACK_REGISTRY_INPUT_WITH_COMPATIBILITY",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A02_PACK_REGISTRY_INPUT_SOURCE_2026_12_03.json",
+      "size_bytes": 54605,
+      "sha256": "67e5f30ad7df2f7f1a8c7989717b761093dca48d5d8a8a5eb4f5358f83426749"
+    },
+    "A02": "OPEN",
+    "family_mask": 39,
+    "all_families": 511,
+    "completed_families": 4,
+    "remaining_families": 5,
+    "full_binding_qualified": false,
+    "completed_packages": 35,
+    "total_packages": 42,
+    "execution_cards_remaining": 24,
+    "new_packages_closed": 0,
+    "new_execution_cards_closed": 0,
+    "next_increment": "A02 PrefabLibrary actual load/rebind index and escaped definition source",
     "agents": "Root sequential;no agents started."
   }
 }

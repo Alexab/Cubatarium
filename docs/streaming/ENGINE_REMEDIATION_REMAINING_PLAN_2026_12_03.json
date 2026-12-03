@@ -389,20 +389,45 @@
             "RuntimeText"
           ],
           "full_binding_qualified": false
+        },
+        {
+          "increment": "PackRegistry actual pack/registry/image per-typed-publication source",
+          "status": "PASS_SCOPED_PACK_REGISTRY_INPUT_WITH_COMPATIBILITY",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A02_PACK_REGISTRY_INPUT_SOURCE_2026_12_03.json",
+            "size_bytes": 54605,
+            "sha256": "67e5f30ad7df2f7f1a8c7989717b761093dca48d5d8a8a5eb4f5358f83426749"
+          },
+          "source_commit": "035becec00d09ab39204afd426c07f9269b89660",
+          "family_case_pass": [
+            "PackRegistry",
+            "FeaturesRefs",
+            "BlockMerge",
+            "ManagedFiles"
+          ],
+          "family_cases_remaining": [
+            "PrefabLibrary",
+            "WorldInputs",
+            "CpuTexture",
+            "GpuPublication",
+            "RuntimeText"
+          ],
+          "full_binding_qualified": false,
+          "fixture_compile_failures_preserved": 2
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "family_source_progress": {
-        "completed": 3,
-        "remaining": 6,
-        "family_mask": 38,
+        "completed": 4,
+        "remaining": 5,
+        "family_mask": 39,
         "all_families": 511,
         "certificate": {
-          "path": "docs/streaming/S4_02_A02_MANAGEDFILES_INPUT_SOURCE_2026_12_03.json",
-          "size_bytes": 45131,
-          "sha256": "4785489e825327b33ce2071ef558edca80538d0c8cf3daacea834bb758fca6f2"
+          "path": "docs/streaming/S4_02_A02_PACK_REGISTRY_INPUT_SOURCE_2026_12_03.json",
+          "size_bytes": 54605,
+          "sha256": "67e5f30ad7df2f7f1a8c7989717b761093dca48d5d8a8a5eb4f5358f83426749"
         },
         "accepted_sources": {
           "BlockMerge": {
@@ -419,6 +444,11 @@
             "path": "docs/streaming/S4_02_A02_MANAGEDFILES_INPUT_SOURCE_2026_12_03.json",
             "size_bytes": 45131,
             "sha256": "4785489e825327b33ce2071ef558edca80538d0c8cf3daacea834bb758fca6f2"
+          },
+          "PackRegistry": {
+            "path": "docs/streaming/S4_02_A02_PACK_REGISTRY_INPUT_SOURCE_2026_12_03.json",
+            "size_bytes": 54605,
+            "sha256": "67e5f30ad7df2f7f1a8c7989717b761093dca48d5d8a8a5eb4f5358f83426749"
           }
         },
         "full_binding_qualified": false
@@ -530,6 +560,35 @@
         "verification_seconds": 7.888618100201711,
         "positive_attempts": 1,
         "failed_engine_hypotheses": 0,
+        "timing_note": "Coding active duration not instrumented;no estimate invented."
+      },
+      "metrics_pack_registry_increment_only": {
+        "scope": "Measured PackRegistry source increment,including two fixture include compile failures",
+        "coding_active_seconds": null,
+        "focused_checks": 18,
+        "related_routes": 5,
+        "consumer_cases": 2,
+        "producer_summaries": {
+          "candidate": {
+            "cases": 19,
+            "refusal_prefixes": 1708
+          },
+          "registry_index": {
+            "cases": 5,
+            "refusal_prefixes": 407
+          },
+          "biome_map": {
+            "cases": 3,
+            "owner_refusals": 3,
+            "decoder_refusals": 12
+          }
+        },
+        "build_seconds": 403.07804609974846,
+        "fixture_compile_rework_seconds": 47.8286862000823,
+        "verification_seconds": 9.404224100057036,
+        "positive_attempts": 1,
+        "failed_runtime_hypotheses": 0,
+        "fixture_compile_failures_preserved": 2,
         "timing_note": "Coding active duration not instrumented;no estimate invented."
       }
     },
