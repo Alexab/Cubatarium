@@ -1,6 +1,7 @@
 #include "ResourcePacks/PlaceholderTextureCache.h"
 #include "ResourcePacks/PlaceholderPixelLayout.h"
 #include "Core/ColorUtil.h"
+#include "Core/Memory/StlSourceStorage.h"
 #include <algorithm>
 #include <cctype>
 #include <filesystem>
@@ -11,6 +12,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <type_traits>
+#include <exception>
 
 namespace cutum
 {
@@ -94,7 +96,59 @@ UPlaceholderTextureCache::UPlaceholderTextureCache(
 {
   std::error_code ec;
   std::filesystem::create_directories(CacheDir, ec);
+  InitializeRetainedSource(); // Actual cache-owned source initialization.
 }
+
+void UPlaceholderTextureCache::InitializeRetainedSource() noexcept
+{RetainedSource.known=StlSourceStorage::SupportedProfile();}
+
+size_t UPlaceholderTextureCache::TextSource(const std::string &value) noexcept
+{StlSourceStorage source;source.Text(value);return source.bytes.requested;}
+size_t UPlaceholderTextureCache::PixelSource(const TexturePixelData &value) noexcept
+{StlSourceStorage source;source.VectorBacking(value.Rgba);return source.bytes.requested;}
+void UPlaceholderTextureCache::ReplaceRetained(size_t &total,size_t old,size_t next) noexcept
+{
+  if(old>total){RetainedSource.overflow=true;return;}
+  NameStorageEnvelope sum{total-old,true,false};NameStorageAdd(sum,next);total=sum.requested;
+  RetainedSource.overflow=RetainedSource.overflow||sum.overflow;
+}
+void UPlaceholderTextureCache::RetireListText(const std::pair<std::string,std::string> &value) noexcept
+{ReplaceRetained(RetainedSource.text,TextSource(value.first),0);ReplaceRetained(RetainedSource.text,TextSource(value.second),0);}
+PlaceholderRetainedSourceSnapshot UPlaceholderTextureCache::GetRetainedSourceSnapshot() const noexcept
+{
+  StlSourceStorage source;source.Text(CacheDir.native());source.Hash(StemPixels);source.Hash(LruIt);source.List(LruOrder);
+  source.Add(RetainedSource.text);
+  PlaceholderRetainedSourceSnapshot out;out.structural_heap_upper=source.bytes.requested;out.pixel_heap_upper=RetainedSource.pixels;
+  out.path_units=CacheDir.native().size();out.pixel_count=StemPixels.size();out.generation=RetainedSource.generation;
+  out.overflow=RetainedSource.overflow||source.bytes.overflow;
+  out.known=RetainedSource.known&&source.bytes.supported&&!out.overflow;return out;
+}
+class UPlaceholderTextureCache::SourceEpoch
+{
+  UPlaceholderTextureCache &owner;
+  const PlaceholderOperationConsumer *consumer;
+  PlaceholderOperationAdmission admission;
+  int exceptions;
+public:
+  SourceEpoch(UPlaceholderTextureCache &value,const std::string &name,int face,int tile,const PlaceholderOperationConsumer *input) noexcept
+    :owner(value),consumer(input),exceptions(std::uncaught_exceptions())
+  {
+    admission.entry=owner.GetRetainedSourceSnapshot();admission.owner_identity=reinterpret_cast<uintptr_t>(&owner);
+    admission.block_name_bytes=name.size();admission.face_index=face;admission.tile_size=tile;
+    owner.RetainedSource.known=false; // Before any callback or fallible Get work.
+    if(consumer&&consumer->before)consumer->before(consumer->context,admission);
+  }
+  ~SourceEpoch() noexcept
+  {
+    if(owner.RetainedSource.generation==UINT64_MAX)owner.RetainedSource.overflow=true;
+    else ++owner.RetainedSource.generation;
+    // Rollback can retain a grown bucket vector. Actual O(1) hash shapes and
+    // individually updated children describe that current owner exactly.
+    owner.RetainedSource.known=admission.entry.known&&!owner.RetainedSource.overflow;
+    if(consumer&&consumer->after)consumer->after(consumer->context,admission,
+      std::uncaught_exceptions()==exceptions,owner.GetRetainedSourceSnapshot());
+  }
+};
 
 void UPlaceholderTextureCache::EvictIfNeeded()
 {
@@ -109,9 +163,16 @@ void UPlaceholderTextureCache::EvictIfNeeded()
     {
       std::error_code ec;
       std::filesystem::remove(PlaceholderFilePath(CacheDir, victim.second), ec);
-      StemPixels.erase(victim.second);
+      const auto pixel=StemPixels.find(victim.second);
+      if(pixel!=StemPixels.end())
+      {
+        ReplaceRetained(RetainedSource.text,TextSource(pixel->first),0);
+        ReplaceRetained(RetainedSource.pixels,PixelSource(pixel->second),0);
+        StemPixels.erase(pixel);
+      }
     }
     LruIt.erase(victim.first);
+    RetireListText(victim);
     LruOrder.pop_back();
   }
 }
@@ -245,8 +306,9 @@ UPlaceholderTextureCache::Rasterize(const std::string &blockName, int faceIndex,
 
 std::string
 UPlaceholderTextureCache::GetOrCreateStem(const std::string &blockName,
-                                          int faceIndex, int tileSize)
+                                          int faceIndex, int tileSize,const PlaceholderOperationConsumer *consumer)
 {
+  SourceEpoch source(*this,blockName,faceIndex,tileSize,consumer);
   auto key = MakeKey(blockName, faceIndex, tileSize);
   const auto it = LruIt.find(key);
   if (it != LruIt.end())
@@ -270,18 +332,23 @@ UPlaceholderTextureCache::GetOrCreateStem(const std::string &blockName,
   bool newPixel=false,newLru=false,listNode=false;
   try {
     const auto inserted=StemPixels.try_emplace(stem);pixel=inserted.first;newPixel=inserted.second;
+    if(newPixel)ReplaceRetained(RetainedSource.text,0,TextSource(pixel->first));
     LruOrder.emplace_front(std::move(key),stem);listNode=true;
+    ReplaceRetained(RetainedSource.text,0,TextSource(LruOrder.front().first));
+    ReplaceRetained(RetainedSource.text,0,TextSource(LruOrder.front().second));
     const auto indexed=LruIt.emplace(LruOrder.front().first,LruOrder.begin());
     lru=indexed.first;newLru=indexed.second;
     // With a consistent cache one new key can evict at most one old key.
     // All allocation-capable file/path work precedes that victim's removal.
     EvictIfNeeded();
     static_assert(std::is_nothrow_move_assignable_v<TexturePixelData>);
+    ReplaceRetained(RetainedSource.pixels,PixelSource(pixel->second),PixelSource(pixels));
     pixel->second=std::move(pixels);
   } catch (...) {
     if(newLru)LruIt.erase(lru);
-    if(listNode)LruOrder.pop_front();
-    if(newPixel)StemPixels.erase(pixel);
+    if(listNode){RetireListText(LruOrder.front());LruOrder.pop_front();}
+    if(newPixel){ReplaceRetained(RetainedSource.text,TextSource(pixel->first),0);
+      ReplaceRetained(RetainedSource.pixels,PixelSource(pixel->second),0);StemPixels.erase(pixel);}
     throw;
   }
   return result;

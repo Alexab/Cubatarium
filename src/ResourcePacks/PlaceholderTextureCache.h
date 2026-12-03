@@ -2,6 +2,7 @@
 #define PLACEHOLDERTEXTURECACHE_H
 
 #include "Render/Textures/TextureBase.h"
+#include "ResourcePacks/PlaceholderRetainedSource.h"
 #include <filesystem>
 #include <glm/glm.hpp>
 #include <list>
@@ -22,7 +23,9 @@ public:
   UPlaceholderTextureCache &operator=(const UPlaceholderTextureCache &) = delete;
 
   std::string GetOrCreateStem(const std::string &blockName, int faceIndex,
-                              int tileSize);
+                              int tileSize,const PlaceholderOperationConsumer *consumer=nullptr);
+  PlaceholderRetainedSourceSnapshot GetRetainedSourceSnapshot() const noexcept;
+  static constexpr size_t SourceMetadataBytes() noexcept {return sizeof(RetainedState);}
   void RegisterAll(UTextureBaseStorage &storage) const;
   size_t GetEntryCount() const { return LruIt.size(); }
   size_t GetMaxEntries() const { return MaxEntries; }
@@ -35,6 +38,18 @@ public:
   }
 
 private:
+  class SourceEpoch;
+  struct RetainedState
+  {
+    size_t text{},pixels{};
+    uint64_t generation{};
+    bool known{},overflow{};
+  };
+  void InitializeRetainedSource() noexcept;
+  void ReplaceRetained(size_t &total,size_t old,size_t next) noexcept;
+  static size_t TextSource(const std::string &value) noexcept;
+  static size_t PixelSource(const TexturePixelData &value) noexcept;
+  void RetireListText(const std::pair<std::string,std::string> &value) noexcept;
   void EvictIfNeeded();
 
   std::string MakeKey(const std::string &blockName, int faceIndex,
@@ -53,6 +68,7 @@ private:
   using LruEntries = std::list<std::pair<std::string, std::string>>;
   LruEntries LruOrder;
   std::unordered_map<std::string_view, LruEntries::iterator> LruIt;
+  RetainedState RetainedSource;
 };
 
 } // namespace cutum

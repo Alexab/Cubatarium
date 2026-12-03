@@ -10,6 +10,14 @@ struct PlaceholderSourceInput
   bool supported{},overflow{};
   size_t pixel_count{};
 };
+// Production same-call source, not a census of the cache or an old peak.
+inline PlaceholderSourceInput ReadPlaceholderSourceInput(const PlaceholderRetainedSourceSnapshot &source) noexcept
+{
+  PlaceholderSourceInput out;out.structural_heap_upper=source.structural_heap_upper;out.pixel_heap_upper=source.pixel_heap_upper;
+  NameStorageEnvelope sum{source.structural_heap_upper,source.known&&!source.overflow,source.overflow};NameStorageAdd(sum,source.pixel_heap_upper);
+  out.path_units=source.path_units;out.pixel_count=source.pixel_count;out.supported=sum.supported&&!sum.overflow;out.overflow=sum.overflow;
+  return out;
+}
 inline PlaceholderSourceInput MeasurePlaceholderSourceInput(const UPlaceholderTextureCache &cache)
 {
   struct Inspector:detail::CatalogStorageInspector {
