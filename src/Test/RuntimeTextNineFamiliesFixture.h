@@ -1,6 +1,7 @@
 #pragma once
 #include "Test/WorldInputsSourceFixture.h"
 #include "WorldGen/Core/IUChunkPopulator.h"
+#include "WorldGen/Core/CatalogThreadReads.h"
 namespace cutum::runtime_text_nine_families_fixture
 {
 inline bool Qualified(const CatalogCandidateEnvelope &value){return value.supported&&!value.overflow;}
