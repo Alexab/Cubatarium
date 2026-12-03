@@ -111,15 +111,26 @@ void UBlockMergeRegistry::SetWorldgenOwnerPackId(const std::string &id)
 void UBlockMergeRegistry::Rebuild(
     const std::vector<ResourcePackManifest> &packs,
     std::shared_ptr<UPlaceholderTextureCache> placeholder,
-    int placeholderTileSize,const MergePendingSourceObserver *pendingObserver)
+    int placeholderTileSize,const MergePendingSourceObserver *pendingObserver,
+    MergeRebuildOperationReceipt *operationSource,const MergeManifestObserver *operationObserver)
 {
   std::unique_lock lock(CatalogMutex);
+  if(operationSource)*operationSource={};
   MutableMergeRebuildSource source(*this);
+  source.BeginManifestOperation(packs,operationSource); // Actual entry/input feed before owned assignment.
   source.BeforePacks(packs); // declared before copy/retained-capacity growth
   BlockFileSource={}; // Fresh phase; no previous tag/history multiplication.
   OverrideFileSource={};
   TierAMissingLogged.fill(false);
-  ActivePacks = packs;
+  const auto activeAdmission=source.BeforeManifestPhase(MergeManifestPhase::ActiveAssignment);
+  if(operationObserver&&operationObserver->before)operationObserver->before(operationObserver->context,activeAdmission);
+  try {ActivePacks=packs;}
+  catch(...) {
+    if(operationObserver&&operationObserver->after)operationObserver->after(operationObserver->context,activeAdmission,false);
+    throw;
+  }
+  source.CommitManifestPhase(activeAdmission);
+  if(operationObserver&&operationObserver->after)operationObserver->after(operationObserver->context,activeAdmission,true);
   PlaceholderCache = std::move(placeholder);
   PlaceholderTileSize = placeholderTileSize;
   BlocksByName.clear();
@@ -128,7 +139,22 @@ void UBlockMergeRegistry::Rebuild(
   IdToName.clear();
   CubeDescs.clear();
 
-  std::vector<ResourcePackManifest> sorted = packs;
+  // Pinned single-thread sort moves manifest-owned buffers without allocating.
+  static_assert(std::is_nothrow_move_constructible_v<ResourcePackManifest>);
+  static_assert(std::is_nothrow_move_assignable_v<ResourcePackManifest>);
+  auto sorted=[&] {
+    const auto admission=source.BeforeManifestPhase(MergeManifestPhase::SortedCopy);
+    if(operationObserver&&operationObserver->before)operationObserver->before(operationObserver->context,admission);
+    try {
+      std::vector<ResourcePackManifest> value(packs);
+      source.CommitManifestPhase(admission);
+      if(operationObserver&&operationObserver->after)operationObserver->after(operationObserver->context,admission,true);
+      return value;
+    } catch(...) {
+      if(operationObserver&&operationObserver->after)operationObserver->after(operationObserver->context,admission,false);
+      throw;
+    }
+  }();
   std::sort(sorted.begin(), sorted.end(),
             [](const ResourcePackManifest &a, const ResourcePackManifest &b)
             { return a.EffectivePriority < b.EffectivePriority; });

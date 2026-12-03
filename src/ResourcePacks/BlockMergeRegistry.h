@@ -77,6 +77,8 @@ struct MutableMergeRetainedComponents
   size_t overlay_children{},overlay_copy_children{},removed_text{};
 };
 struct MutableMergeRebuildSource;
+struct MergeRebuildOperationReceipt;
+struct MergeManifestObserver;
 struct MergePendingSourceObserver;
 struct MergeOverrideApplyObserver;
 
@@ -94,7 +96,9 @@ public:
   void Rebuild(const std::vector<ResourcePackManifest> &packs,
                std::shared_ptr<UPlaceholderTextureCache> placeholder,
                int placeholderTileSize,
-               const MergePendingSourceObserver *pendingObserver=nullptr);
+               const MergePendingSourceObserver *pendingObserver=nullptr,
+               MergeRebuildOperationReceipt *operationSource=nullptr,
+               const MergeManifestObserver *operationObserver=nullptr);
 
   BlockId ResolveName(const std::string &name);
   BlockId ResolveBlockName(const std::string &name);

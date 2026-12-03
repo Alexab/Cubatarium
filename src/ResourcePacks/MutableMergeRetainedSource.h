@@ -3,6 +3,7 @@
 #include "Core/Memory/StlSourceStorage.h"
 #include "WorldGen/Core/MergePendingBlockSource.h"
 #include "WorldGen/Core/MergeOverrideApplySource.h"
+#include "WorldGen/Core/MergeRebuildOperationSource.h"
 #include "ResourcePacks/BlockNameUtil.h"
 #include <algorithm>
 #include <cmath>
@@ -35,6 +36,9 @@ struct MutableMergeRebuildSource
   bool pending_map_phase{};
   size_t override_apply_committed{},override_apply_peak{};
   bool override_apply_phase{};
+  MergeRebuildOperationReceipt operation;
+  MergeRebuildOperationReceipt *operation_output{};
+  bool manifest_declared{},manifest_active_committed{};
 
   static constexpr bool Supported() noexcept
   {
@@ -143,6 +147,7 @@ struct MutableMergeRebuildSource
       Certificate::Kind kind=Certificate::Kind::Rebuild) noexcept:owner(value),purpose(mode),publish_kind(kind)
   {
     const auto entry=owner.MutableSource;known=entry.known&&!entry.overflow&&Supported();generation=entry.generation;
+    operation.entry_registry=entry.Qualified();operation.overflow=entry.overflow;
     owner.InvalidateMutableSource(); // before every fallible owned mutation
     if(!known)return;
     const auto &current=owner.MutableComponents;
@@ -169,7 +174,90 @@ struct MutableMergeRebuildSource
     for(const auto part:{overlay_array,overlay_children,removed_shape,removed_text})keep=Add(keep,part);
   }
   ~MutableMergeRebuildSource() noexcept
-  {if(!owner.MutableSource.known)owner.MutableSource.overflow=owner.MutableSource.overflow||math.overflow;}
+  {PublishOperation();if(!owner.MutableSource.known)owner.MutableSource.overflow=owner.MutableSource.overflow||math.overflow;}
+  size_t ManifestNow(const ResourcePackManifest &p) noexcept
+  {
+    size_t n=Add(TextNow(p.Id),TextNow(p.Name));n=Add(n,TextNow(p.License));
+    n=Add(n,TextNow(p.MinGameVersion));n=Add(n,TextNow(p.Root.native()));
+    n=Add(n,TextVectorNow(p.Depends));return Add(n,TextVectorNow(p.Conflicts));
+  }
+  size_t AddedManifestCopy(const ResourcePackManifest *old,const ResourcePackManifest &p) noexcept
+  {
+    size_t n=Add(AddedText(old?&old->Id:nullptr,p.Id),AddedText(old?&old->Name:nullptr,p.Name));
+    n=Add(n,AddedText(old?&old->License:nullptr,p.License));
+    n=Add(n,AddedText(old?&old->MinGameVersion:nullptr,p.MinGameVersion));
+    const auto *oldRoot=old?&old->Root.native():nullptr;
+    if (!oldRoot||p.Root.native().size()>oldRoot->capacity())
+      n=Add(n,TextCopy(oldRoot,p.Root.native()));
+    n=Add(n,AddedTypes(old?&old->Depends:nullptr,p.Depends));
+    return Add(n,AddedTypes(old?&old->Conflicts:nullptr,p.Conflicts));
+  }
+  void PublishOperation() noexcept
+  {if(operation_output)*operation_output=operation;}
+  void BeginManifestOperation(const std::vector<ResourcePackManifest> &input,
+      MergeRebuildOperationReceipt *output) noexcept
+  {
+    operation_output=output;
+    operation.input_alias=&input==&owner.ActivePacks;
+    operation.old_active=packs;
+    if (!known||!math.supported||math.overflow||operation.old_active>operation.entry_registry)
+    {PublishOperation();return;}
+    operation.input_manifests=Buffer(input.capacity(),sizeof(ResourcePackManifest));
+    operation.sorted_additional=Buffer(input.size(),sizeof(ResourcePackManifest));
+    const bool reuse=input.size()<=owner.ActivePacks.capacity();
+    operation.active_retained=ArrayCopy(&owner.ActivePacks,input);
+    if (!reuse)
+      operation.active_additional=operation.active_retained;
+    for (size_t i=0;i<input.size();++i)
+    {
+      const auto &p=input[i];
+      const auto *old=reuse&&i<owner.ActivePacks.size()?&owner.ActivePacks[i]:nullptr;
+      operation.input_manifests=Add(operation.input_manifests,ManifestNow(p));
+      operation.active_retained=Add(operation.active_retained,ManifestCopy(old,p));
+      operation.active_additional=Add(operation.active_additional,AddedManifestCopy(old,p));
+      // Copy construction gives the vector size capacity and fresh nested
+      // strings/vectors; it does not clone input spare capacities.
+      operation.sorted_additional=Add(operation.sorted_additional,ManifestCopy(nullptr,p));
+    }
+    operation.input_extra=operation.input_alias?0:operation.input_manifests;
+    operation.manifest_supported=math.supported&&!math.overflow;
+    operation.overflow=math.overflow;
+    manifest_declared=true;
+    PublishOperation();
+  }
+  MergeManifestAdmission BeforeManifestPhase(MergeManifestPhase phase) noexcept
+  {
+    MergeManifestAdmission out;
+    out.phase=phase;out.entry_registry=operation.entry_registry;
+    out.input_manifests=operation.input_manifests;out.input_extra=operation.input_extra;
+    out.old_active=operation.old_active;out.active_retained=operation.active_retained;
+    out.input_alias=operation.input_alias;
+    out.overflow=operation.overflow||math.overflow;
+    if (!manifest_declared||!known||!operation.manifest_supported||!math.supported||math.overflow||
+        (phase==MergeManifestPhase::SortedCopy&&!manifest_active_committed))
+      return out;
+    const auto entry=phase==MergeManifestPhase::ActiveAssignment?operation.entry_registry:
+        Add(operation.entry_registry-operation.old_active,operation.active_retained);
+    out.additional=phase==MergeManifestPhase::ActiveAssignment?operation.active_additional:operation.sorted_additional;
+    auto compound=ComposeMergeManifestPhase(entry,operation.input_extra,out.additional,math.supported,math.overflow);
+    Merge(compound);out.supported=compound.supported&&!compound.overflow;out.overflow=compound.overflow;
+    if(out.supported)out.compound=compound.requested;else out.additional=0;
+    return out;
+  }
+  void CommitManifestPhase(const MergeManifestAdmission &a) noexcept
+  {
+    if (!manifest_declared||!a.supported||a.overflow||!a.compound||!known||!math.supported||math.overflow)
+    {operation.manifest_supported=false;PublishOperation();return;}
+    operation.manifest_peak=std::max(operation.manifest_peak,a.compound);
+    if (a.phase==MergeManifestPhase::ActiveAssignment)
+    {
+      manifest_active_committed=packs==operation.active_retained;
+      operation.manifest_supported=manifest_active_committed;
+    }
+    else if (manifest_active_committed)
+      operation.coverage|=MergeRebuildOperationReceipt::Manifests;
+    PublishOperation();
+  }
   void BeforePacks(const std::vector<ResourcePackManifest> &input) noexcept
   {if(!known)return;packs=ArrayCopy(&owner.ActivePacks,input);const bool reuse=input.size()<=owner.ActivePacks.capacity();
     for(size_t i=0;i<input.size();++i)packs=Add(packs,ManifestCopy(reuse&&i<owner.ActivePacks.size()?&owner.ActivePacks[i]:nullptr,input[i]));}
@@ -483,7 +571,7 @@ struct MutableMergeRebuildSource
   void Commit() noexcept
   {
     if(!known||!math.supported||math.overflow||generation==UINT64_MAX||rows!=owner.BlocksByName.size()||bindings!=owner.CubeDescs.size())return;
-    if(purpose==Purpose::Rebuild&&(!block_phase||!pending_map_phase||!definition_phase||!override_phase||!override_apply_phase||!atlas_phase||!binding_phase||
+    if(purpose==Purpose::Rebuild&&(!operation.QualifiedManifest()||!block_phase||!pending_map_phase||!definition_phase||!override_phase||!override_apply_phase||!atlas_phase||!binding_phase||
        !owner.BlockFileSource.complete||!owner.OverrideFileSource.complete))return;
     RefreshKeep();size_t n=Add(packs,keep);
     for(const auto part:{block_shape,block_keys,block_rows,names_shape,names_text,ids_shape,ids_text,descs_array,descs_children})n=Add(n,part);

@@ -1,0 +1,43 @@
+#pragma once
+#include "Core/Memory/NameStorageSource.h"
+#include <cstddef>
+#include <cstdint>
+
+namespace cutum
+{
+// A01.I is the manifest phase ONLY. Subsequent coverage bits are intentionally
+// absent until the real loader, map, definition, atlas and binding feeds join.
+struct MergeRebuildOperationReceipt
+{
+  enum Coverage : uint32_t { Manifests=1, LoadPending=2, MapRows=4, Definitions=8,
+    Overrides=16, Atlas=32, RuntimeOverlay=64, Ids=128, All=255 };
+  size_t entry_registry{},input_manifests{},input_extra{},old_active{},active_retained{};
+  size_t active_additional{},sorted_additional{},manifest_peak{},whole_upper{};
+  uint32_t coverage{};
+  bool input_alias{},manifest_supported{},overflow{},whole_supported{},complete{};
+  size_t Qualified() const noexcept
+  {return whole_supported&&complete&&!overflow&&coverage==All?whole_upper:0;}
+  size_t QualifiedManifest() const noexcept
+  {return manifest_supported&&!overflow&&(coverage&Manifests)?manifest_peak:0;}
+};
+enum class MergeManifestPhase { ActiveAssignment, SortedCopy };
+struct MergeManifestAdmission
+{
+  MergeManifestPhase phase{};
+  size_t entry_registry{},input_manifests{},input_extra{},old_active{},active_retained{};
+  size_t additional{},compound{};
+  bool input_alias{},supported{},overflow{};
+};
+inline NameStorageEnvelope ComposeMergeManifestPhase(size_t entry,size_t input,size_t added,
+    bool supported,bool overflow) noexcept
+{
+  NameStorageEnvelope out{entry,supported&&!overflow,overflow};
+  NameStorageAdd(out,input);NameStorageAdd(out,added);return out;
+}
+struct MergeManifestObserver
+{
+  void *context{};
+  void (*before)(void *,const MergeManifestAdmission &) noexcept{};
+  void (*after)(void *,const MergeManifestAdmission &,bool) noexcept{};
+};
+} // namespace cutum
