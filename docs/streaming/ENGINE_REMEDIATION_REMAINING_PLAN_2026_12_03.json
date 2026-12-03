@@ -684,6 +684,34 @@
             "schema": "gpu-publication-full36-acceptance.v1",
             "status": "PASS_FULL36_COMMITTED_GPU_PUBLICATION_WITH_CANONICAL_AND_COMPATIBILITY"
           }
+        },
+        {
+          "increment": "RuntimeText RT1 full12 fixed current source acceptance",
+          "status": "PASS_SCOPED_RT1_ALL12_WITH_RUNTIME_INLINE",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_RT1_SOURCE_2026_12_04.json",
+            "size_bytes": 14067,
+            "sha256": "daa678f9b4c87eb0f9654961a190ac7197f78632723ce5ee394afa555559c221"
+          },
+          "source_commit": "edb6792ae3ad57d50bb58c1a9badcbf48e3ee475",
+          "newly_complete_original_cases": [
+            "R01",
+            "R02",
+            "R03",
+            "R04",
+            "R05",
+            "R06",
+            "R07",
+            "R08",
+            "R09",
+            "R10",
+            "R11",
+            "R12"
+          ],
+          "family_case_pass": false,
+          "family_mask_unchanged": 255,
+          "next": "RT2_TYPED_FIXED_FOOTPRINT_AND_TLS_LIFETIME",
+          "scope": "All12 RT1 and affected runtime-inline controls PASS. RT2/RT3 remain,no RuntimeText family acceptance."
         }
       ],
       "actual_active_seconds": null,
@@ -1240,6 +1268,84 @@
         "build_seconds": 146.79536379990168,
         "verification_seconds": 9.105395199730992,
         "timing_note": "Measured commands only;coding time not instrumented,no forecast inferred"
+      },
+      "runtime_text_execution_contract": {
+        "status": "EXECUTION_IN_PROGRESS_RT1_SCOPED_PASS_RT2_PENDING",
+        "contract": {
+          "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_SOURCE_CONTRACT_2026_12_04.json",
+          "size_bytes": 7899,
+          "sha256": "dc3671638e81fc57887d0f61af4a34cc96e326c0585a6a8a5f406503025d5655"
+        },
+        "certificate": {
+          "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_RT1_SOURCE_2026_12_04.json",
+          "size_bytes": 14067,
+          "sha256": "daa678f9b4c87eb0f9654961a190ac7197f78632723ce5ee394afa555559c221"
+        },
+        "current_step": "RT2",
+        "current_substep": "TYPED_FIXED_FOOTPRINT_AND_TLS_LIFETIME",
+        "steps_complete": 1,
+        "steps_total": 3,
+        "cases_complete": 12,
+        "cases_total": 30,
+        "completed_original_cases": [
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "R09",
+          "R10",
+          "R11",
+          "R12"
+        ],
+        "remaining_original_cases": [
+          "R13",
+          "R14",
+          "R15",
+          "R16",
+          "R17",
+          "R18",
+          "R19",
+          "R20",
+          "R21",
+          "R22",
+          "R23",
+          "R24",
+          "R25",
+          "R26",
+          "R27",
+          "R28",
+          "R29",
+          "R30"
+        ],
+        "family_acceptance_unchanged": true,
+        "RuntimeText_family_qualified": false,
+        "A02_still_open": true,
+        "phase_gates_complete": 12,
+        "phase_gates_total": 12,
+        "last_completed_step": "RT1",
+        "current_step_cases_complete": 0,
+        "current_step_cases_total": 13
+      },
+      "metrics_runtime_text_rt1_increment_only": {
+        "scope": "Measured final RT1 fixed current text source only",
+        "coding_active_seconds": null,
+        "focused_checks": 12,
+        "retained_equalities": 8,
+        "actual_world_context_private_populator_checks": 3,
+        "genuine_preset_omission_controls": 1,
+        "definition_name_refusal_prefixes": 1,
+        "merge_two_copy_refusal_prefixes": 2,
+        "resolved_source_dependency_omissions": 1,
+        "preserved_failed_attempts": 2,
+        "diagnostic_fixture_changes": 1,
+        "resolved_readonly_verifier_path_failures": 1,
+        "build_seconds": 548.4071725001559,
+        "verification_seconds": 0.5393163000699133,
+        "timing_note": "Final r3 automated times only;historical FAIL preserved. Coding time not instrumented,no forecast inferred"
       }
     },
     {

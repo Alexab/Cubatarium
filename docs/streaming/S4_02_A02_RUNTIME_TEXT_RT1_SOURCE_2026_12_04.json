@@ -1,0 +1,400 @@
+{
+  "schema": "s4.02.a02.runtime-text-rt1-source.v1",
+  "status": "PASS_SCOPED_RT1_ALL12_WITH_RUNTIME_INLINE",
+  "date": "2026-12-04",
+  "source_commit": "edb6792ae3ad57d50bb58c1a9badcbf48e3ee475",
+  "source_sha256": "aebce8fd0b5959256034b29b477016945260c38bac438cd9bd9fdbd08ae03b9e",
+  "contract": {
+    "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_SOURCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 7899,
+    "sha256": "dc3671638e81fc57887d0f61af4a34cc96e326c0585a6a8a5f406503025d5655"
+  },
+  "owner_map": {
+    "path": "docs/streaming/S4_02_A02_RUNTIME_TEXT_RT1_NAME_OWNER_MAP_2026_12_04.json",
+    "size_bytes": 2088,
+    "sha256": "8456ee8e3c70017cc3f23b2423284d9f5b800a6594aa61ff4ded928514f20af2"
+  },
+  "accepted_increment": "Original RT1 R01-R12 actual fixed current settings/world/context/private populator/sampling/TLS string request sources. Both actual synchronous merge+registry TLS name buffers included once;quiescent catalog boundary retires both. Current shape/version weak factories and final family acceptance remain RT2/RT3.",
+  "RT1": "COMPLETE_ALL12",
+  "RT2": "R13-R25_PENDING",
+  "RT3": "R26-R30_PENDING",
+  "RuntimeText_family_qualified": false,
+  "A01": "COMPLETE_REUSED",
+  "A02": "IN_PROGRESS_8_OF_9_UNCHANGED",
+  "family_mask": 255,
+  "completed_packages": 35,
+  "total_packages": 42,
+  "execution_cards_remaining": 24,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "phase_steps_complete": 1,
+  "phase_steps_total": 3,
+  "cases": [
+    {
+      "id": "R01",
+      "pass": true
+    },
+    {
+      "id": "R02",
+      "pass": true
+    },
+    {
+      "id": "R03",
+      "pass": true
+    },
+    {
+      "id": "R04",
+      "pass": true
+    },
+    {
+      "id": "R05",
+      "pass": true
+    },
+    {
+      "id": "R06",
+      "pass": true
+    },
+    {
+      "id": "R07",
+      "pass": true
+    },
+    {
+      "id": "R08",
+      "pass": true
+    },
+    {
+      "id": "R09",
+      "pass": true
+    },
+    {
+      "id": "R10",
+      "pass": true
+    },
+    {
+      "id": "R11",
+      "pass": true
+    },
+    {
+      "id": "R12",
+      "pass": true
+    }
+  ],
+  "original_cases_complete": 12,
+  "original_cases_total": 30,
+  "remaining_original_cases": [
+    "R13",
+    "R14",
+    "R15",
+    "R16",
+    "R17",
+    "R18",
+    "R19",
+    "R20",
+    "R21",
+    "R22",
+    "R23",
+    "R24",
+    "R25",
+    "R26",
+    "R27",
+    "R28",
+    "R29",
+    "R30"
+  ],
+  "acceptance": {
+    "observations": [
+      {
+        "label": "three_long_settings",
+        "value": {
+          "attempts": 3,
+          "fields": [
+            8247,
+            64,
+            4151,
+            0
+          ],
+          "ordinary": 12462,
+          "pass": true,
+          "retired": true,
+          "source": 12462,
+          "values": true
+        }
+      },
+      {
+        "label": "spare_short_empty_settings",
+        "value": {
+          "attempts": 4,
+          "fields": [
+            262199,
+            64,
+            4151,
+            0
+          ],
+          "ordinary": 266414,
+          "pass": true,
+          "retired": true,
+          "source": 266414,
+          "values": true
+        }
+      },
+      {
+        "label": "settings_copy",
+        "value": {
+          "attempts": 3,
+          "fields": [
+            8247,
+            64,
+            4151,
+            0
+          ],
+          "ordinary": 12462,
+          "pass": true,
+          "retired": true,
+          "source": 12462,
+          "values": true
+        }
+      },
+      {
+        "label": "settings_copy_assignment_retains_capacity",
+        "value": {
+          "attempts": 3,
+          "fields": [
+            262199,
+            64,
+            4151,
+            0
+          ],
+          "ordinary": 266414,
+          "pass": true,
+          "retired": true,
+          "source": 266414,
+          "values": true
+        }
+      },
+      {
+        "label": "settings_move",
+        "value": {
+          "attempts": 3,
+          "fields": [
+            8247,
+            64,
+            4151,
+            0
+          ],
+          "ordinary": 12462,
+          "pass": true,
+          "retired": true,
+          "source": 12462,
+          "values": true
+        }
+      },
+      {
+        "label": "settings_swap",
+        "value": {
+          "attempts": 5,
+          "fields": [
+            8247,
+            64,
+            4151,
+            0
+          ],
+          "ordinary": 12462,
+          "pass": true,
+          "retired": true,
+          "source": 12462,
+          "values": true
+        }
+      },
+      {
+        "label": "actual_definition_name",
+        "value": {
+          "attempts": 1,
+          "incarnation": 1,
+          "ordinary": 8247,
+          "pass": true,
+          "retired": true,
+          "source": 8247,
+          "values": true
+        }
+      },
+      {
+        "label": "actual_merge_name",
+        "value": {
+          "attempts": 2,
+          "incarnation": 1,
+          "ordinary": 64,
+          "pass": true,
+          "retired": true,
+          "source": 64,
+          "values": true
+        }
+      }
+    ],
+    "world": {
+      "exact": true,
+      "ordinary": 12606,
+      "retained_assignment": true,
+      "source": 12606
+    },
+    "context": {
+      "exact": true,
+      "ordinary": 12606,
+      "refresh": true,
+      "release": true,
+      "source": 12606
+    },
+    "sampling": {
+      "copy_then_release_attempts": 3,
+      "ordinary": 0,
+      "sampling_values": true,
+      "source": 0
+    },
+    "populator": {
+      "constructor": true,
+      "copy": true,
+      "ordinary": 144,
+      "source": 144
+    },
+    "TLS": {
+      "global_key_bytes": 8,
+      "large_to_short_retains": true,
+      "nonwriting_lookup": true,
+      "release_zero_requests": true,
+      "tls_key_bytes": 8
+    },
+    "TLS_refusals": [
+      {
+        "caught": true,
+        "offset": 0,
+        "preserved": true,
+        "retired": true,
+        "retry": true
+      }
+    ],
+    "merge_TLS_refusals": [
+      {
+        "caught": true,
+        "expected_pair": true,
+        "offset": 0,
+        "partial_source_exact": true,
+        "retired": true,
+        "retry": true,
+        "retry_exact": true
+      },
+      {
+        "caught": true,
+        "expected_pair": true,
+        "offset": 1,
+        "partial_source_exact": true,
+        "retired": true,
+        "retry": true,
+        "retry_exact": true
+      }
+    ],
+    "runtime_inline": {
+      "cells": 24,
+      "clock_bytes": 8,
+      "key_bytes": 8,
+      "existing_allocation_free_and_unknown_controls": "PASS"
+    },
+    "expected_control": "Actual fixed preset request emission omitted only. Complete ordinary strings and independent external backing PASS,exact source FAIL,exit1,no later cases. Exact production header restored before all positive builds.",
+    "source_model": "Fixed actual default string request metadata at current source fields;all capacities/history states;no graph/census/peak. Gameplay semantic versions are distinct.",
+    "two_name_owner_correction": "First merge query copies into private merge TLS string,then registry copies into independent private registry TLS string. r2 observed ordinary64/source32 and remaining32. Added actual merge source,joined both current requests and actual quiescent release. Both actual allocation refusal prefixes verified:partial first copy remains owned and observed,same epoch resumes identical retry,then both retire0. No supplied scalar fit,threshold reduction or silent exclusion.",
+    "observer_diagnostic": "Initial observer abort was reported as finite exception preserving the same zero-live/zero-block fresh-epoch precondition. All first10 cases had passed;r1/r2 failures retained.",
+    "version_rule": "These sources bound current default string allocation requests. Per-field storage footprint versions are distinct from gameplay semantic versions;content changes retaining all field requests are permitted. Arbitrary external owners/counts/control backing remain A03/A04/E12.",
+    "metadata": "No owning-field layout growth. New numeric thread incarnation8 and global clock8 occupy separate runtime-inline cells;existing string/readers cells unchanged.24 cells fully supplied,old allocation-free/coverage/overflow controls PASS.",
+    "scope_rule": "Fixed default-allocator string fields only;no graph/census/peak. RT2 five weak typed owner kinds/version/control/expiry/actual9-source binding and RT3 full30/current canonical/consumers/committed acceptance still mandatory."
+  },
+  "artifacts": {
+    "preregistration.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt1-execution-r3/preregistration.json",
+      "size_bytes": 792,
+      "sha256": "3dbd9e662481dfe0dee4816c21089c53be098236d032aebef696af013648c406"
+    },
+    "run_rt1.py": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt1-execution-r3/run_rt1.py",
+      "size_bytes": 6249,
+      "sha256": "dc81375a9815e43b97ebd4406e9b779758376133f6bb57f7af6029d549aa9e4e"
+    },
+    "source-freeze.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt1-execution-r3/source-freeze.json",
+      "size_bytes": 329595,
+      "sha256": "ec8a49eb04bc010f29fef86b0535945f857f0ce27ddb8e7a5db59a935bd3145c"
+    },
+    "control-r1/restoration.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt1-execution-r3/control-r1/restoration.json",
+      "size_bytes": 328847,
+      "sha256": "546a0de723e30387994d70ac65a378e92353e18294b53d89af91eebb97d09aa8"
+    },
+    "positive-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt1-execution-r3/positive-outcome.json",
+      "size_bytes": 329147,
+      "sha256": "dc62572bced7f4a114e533a3a186a6051cc4faf4c0cfa347e840868d113e3935"
+    },
+    "positive-text-r1/raw.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt1-execution-r3/positive-text-r1/raw.json",
+      "size_bytes": 4906,
+      "sha256": "ed55df5eb3e4e5b2be95903ec94a6c7701c8cfab5ffdcf0631ddcd4439f9ddeb"
+    },
+    "inline-dependency-r1/raw.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt1-execution-r3/inline-dependency-r1/raw.json",
+      "size_bytes": 1187,
+      "sha256": "98a24ab6549062ef2301f434413ea7dcec3c84ec07b7907c2904efce09f059ed"
+    },
+    "independent_reader.py": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt1-execution-r3/independent_reader.py",
+      "size_bytes": 6912,
+      "sha256": "7479ce9e24e7fe27d2405af9a2300ae610eecbe5fcf57ea09b50b7af1ed7c70d"
+    },
+    "independent-verification.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt1-execution-r3/independent-verification.json",
+      "size_bytes": 13143,
+      "sha256": "24185e2bde7c287aeb6f05b5efbbc5cec0dbb71d2d1359849043cc7135ea781c"
+    },
+    "independent-reader-r2/outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt1-execution-r3/independent-reader-r2/outcome.json",
+      "size_bytes": 1249,
+      "sha256": "8a8746fb34fba19b29daa861b9080a10ef4d00d89d259cb20505473ae5cccfc4"
+    }
+  },
+  "historical_failures": {
+    "build\\desktop-msvc\\s4-blockmerge-source\\a02-runtime-text-rt1-execution-r1\\positive-text-r1\\outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt1-execution-r1/positive-text-r1/outcome.json",
+      "size_bytes": 658853,
+      "sha256": "d1bbcb3da2b5ba35cc6588d278db237a8af42ea7880cbf156d92911424dd772f"
+    },
+    "build\\desktop-msvc\\s4-blockmerge-source\\a02-runtime-text-rt1-execution-r2\\positive-text-r1\\raw.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt1-execution-r2/positive-text-r1/raw.json",
+      "size_bytes": 4159,
+      "sha256": "9b6117a69f02fb0d9d3ff1884b79ccfa3eae61b593f2f96e730bcf3c5e2d31da"
+    },
+    "readonly_reader_path_failure": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-runtime-text-rt1-execution-r3/independent-reader-r1/failure.json",
+      "size_bytes": 479,
+      "sha256": "5b2e6f1e78c2ea9f6ae9b06e67f8ca072aa875ae3a3658821a273be1eec69937"
+    }
+  },
+  "protected_ref_count": 31,
+  "metrics": {
+    "scope": "Measured final RT1 fixed current text source only",
+    "coding_active_seconds": null,
+    "focused_checks": 12,
+    "retained_equalities": 8,
+    "actual_world_context_private_populator_checks": 3,
+    "genuine_preset_omission_controls": 1,
+    "definition_name_refusal_prefixes": 1,
+    "merge_two_copy_refusal_prefixes": 2,
+    "resolved_source_dependency_omissions": 1,
+    "preserved_failed_attempts": 2,
+    "diagnostic_fixture_changes": 1,
+    "resolved_readonly_verifier_path_failures": 1,
+    "build_seconds": 548.4071725001559,
+    "verification_seconds": 0.5393163000699133,
+    "timing_note": "Final r3 automated times only;historical FAIL preserved. Coding time not instrumented,no forecast inferred"
+  },
+  "canonical": "Historical after RuntimeText production changes;RT3 canonical Release/provenance and original2consumers mandatory. No native game/performance run.",
+  "scope_preserved": "All30 RuntimeText cases/all9 A02 families,18 actual owners/default admission/A03/A04/C05/C06/E12/LIMIT-C1 and entire S0-S6/stage exits remain required. Accepted work not re-audited.",
+  "next_action": "RT2 R13-R25 five weak typed variants,complete per-field current footprint guards,control/alias/expiry/TLS incarnation and actual9-family binding controls. Then RT3 R26-R30 affected dependencies,canonical Release/2consumers/full30 committed witness.",
+  "agent_policy": "Sequential root work;no agents launched"
+}
