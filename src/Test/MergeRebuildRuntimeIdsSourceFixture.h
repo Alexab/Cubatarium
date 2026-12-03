@@ -52,6 +52,7 @@ inline Scene Prepare(const fs::path &root,int mode)
     BlockId id=BlockId(100+i);if(mode==2)id=0;if(mode==3)id=100;if(mode==8)id=i==0?kPackBlockIdMax:0;
     std::array<std::string,6> stems;stems.fill(Stem());
     Json row={{"name",Name(i)},{"id",id},{"types",Json::array({"solid"})},{"textures",stems}};
+    if(!id)row.erase("id"); // Missing stable ID is accepted; explicit ID0 is rejected by the loader.
     std::ofstream out(s.packs[0].Root/"blocks"/(std::to_string(i)+".json"),std::ios::binary);out<<row.dump()<<'\n';out.close();if(!out)throw std::runtime_error("write tail fixture");
     if(mode!=8||i==0)s.expected.emplace_back(Name(i),mode==2?BlockId(1+i):id);
   }
