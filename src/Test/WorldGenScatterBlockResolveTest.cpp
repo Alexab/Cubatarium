@@ -496,10 +496,13 @@ static void TestResourceCatalogCensus()
 #include "Test/SettingsCompositionFixture.h"
 #include "Test/WorldInputsSourceFixture.h"
 #include "Test/TextureConstructionFixture.h"
+#include "Test/CpuTextureBaseSourceFixture.h"
 #include "Test/PipelineWeakShellFixture.h"
 
 int main(int argc,char **argv)
 {
+  if(argc==3&&std::string(argv[1])=="--cpu-texture-base-source")
+    return cutum::cpu_texture_base_source_fixture::Run(argv[2]);
   if(argc==3&&std::string(argv[1])=="--world-inputs-source")
     return cutum::world_inputs_source_fixture::RunFull(argv[2]);
   if(argc==4&&std::string(argv[1])=="--world-inputs-source")
