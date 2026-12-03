@@ -519,6 +519,20 @@
           "family_mask_unchanged": 63,
           "next": "CP2b_OWNED_ATLAS_LEGACY",
           "scope": "12 batch gates;C15-C18/C20 complete,C21/C25 partial. Original CPU/GL and accepted CP1/WorldInputs dependencies PASS;no CpuTexture family acceptance."
+        },
+        {
+          "increment": "CpuTexture CP2b actual owned atlas and legacy descriptor retained sources",
+          "status": "PASS_SCOPED_CP2B_OWNED_WITH_ORIGINAL_CPU_GL",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP2B_OWNED_SOURCE_2026_12_03.json",
+            "size_bytes": 15301,
+            "sha256": "9965fc8aeb11ee5093fe69d9bde5fcf3db0cee52a825c4012dd2b152dc42e4da"
+          },
+          "source_commit": "5b33531ad9ad527d74a4c0a7e8efff40eb11b4a2",
+          "family_case_pass": false,
+          "family_mask_unchanged": 63,
+          "next": "CP2c_TYPED_CONTROLS",
+          "scope": "18 owned producer gates;C19/C21/C26 complete,C25/C27 partial. Production scratch/legacy loader use actual private owned data;unchanged original CPU/GL and accepted CP2a/CP1/WorldInputs dependencies PASS;no CpuTexture family acceptance."
         }
       ],
       "actual_active_seconds": null,
@@ -761,30 +775,27 @@
         "A02_still_open": true
       },
       "cpu_texture_execution_contract": {
-        "status": "EXECUTION_IN_PROGRESS_CP2A_SCOPED_PASS",
+        "status": "EXECUTION_IN_PROGRESS_CP2B_SCOPED_PASS",
         "contract": {
           "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_SOURCE_CONTRACT_2026_12_03.json",
           "size_bytes": 10788,
           "sha256": "760bcd401cffa186893d68d657007ebed78fdc6394286629d65a4b717f2611a3"
         },
         "certificate": {
-          "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP2A_BATCH_SOURCE_2026_12_03.json",
-          "size_bytes": 11967,
-          "sha256": "dd49145b15f77d7a322895325a63013caee2ad3610db27b44ff4c1547bfb022e"
+          "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP2B_OWNED_SOURCE_2026_12_03.json",
+          "size_bytes": 15301,
+          "sha256": "9965fc8aeb11ee5093fe69d9bde5fcf3db0cee52a825c4012dd2b152dc42e4da"
         },
         "current_step": "CP2",
         "steps_complete": 1,
         "steps_total": 3,
-        "cases_complete": 19,
+        "cases_complete": 22,
         "cases_total": 32,
         "remaining_cases": [
-          "C19",
-          "C21",
           "C22",
           "C23",
           "C24",
           "C25",
-          "C26",
           "C27",
           "C28",
           "C29",
@@ -795,10 +806,10 @@
         "family_acceptance_unchanged": true,
         "CpuTexture_family_qualified": false,
         "A02_still_open": true,
-        "current_substep": "CP2b_OWNED_ATLAS_LEGACY",
+        "current_substep": "CP2c_TYPED_CONTROLS",
         "partial_cases": [
-          "C21",
-          "C25"
+          "C25",
+          "C27"
         ],
         "substeps": {
           "CP2a_BATCH": {
@@ -822,12 +833,20 @@
             ]
           },
           "CP2b_OWNED_ATLAS_LEGACY": {
-            "status": "NOT_STARTED",
-            "original_cases": [
+            "status": "COMPLETE_SCOPED",
+            "certificate": {
+              "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP2B_OWNED_SOURCE_2026_12_03.json",
+              "size_bytes": 15301,
+              "sha256": "9965fc8aeb11ee5093fe69d9bde5fcf3db0cee52a825c4012dd2b152dc42e4da"
+            },
+            "gates_pass": 18,
+            "original_cases_complete": [
               "C19",
-              "C21_partial",
-              "C25_partial",
-              "C26",
+              "C21",
+              "C26"
+            ],
+            "original_cases_partial": [
+              "C25",
               "C27"
             ]
           },
@@ -837,7 +856,8 @@
               "C22",
               "C23",
               "C24",
-              "C25_partial"
+              "C25",
+              "C27"
             ]
           }
         }
@@ -859,6 +879,28 @@
         "original_GL_prefixes": 607,
         "build_seconds": 58.478678699815646,
         "verification_seconds": 2.7497650999575853,
+        "positive_attempts": 1,
+        "failed_hypotheses": 0,
+        "timing_note": "Coding active duration not instrumented;no estimate invented."
+      },
+      "metrics_cpu_texture_cp2b_increment_only": {
+        "scope": "Measured CP2b actual private owned atlas and legacy descriptor sources only",
+        "coding_active_seconds": null,
+        "focused_checks": 18,
+        "original_cases_newly_complete": 3,
+        "original_cases_partial": 2,
+        "actual_refusals": 3,
+        "genuine_controls": 2,
+        "related_routes": 1,
+        "original_CPU": {
+          "phases": 4,
+          "ordinary_prefixes": 225,
+          "decoder_prefixes": 36,
+          "candidate_cases": 9
+        },
+        "original_GL_prefixes": 607,
+        "build_seconds": 57.68825850007124,
+        "verification_seconds": 3.1022290003020316,
         "positive_attempts": 1,
         "failed_hypotheses": 0,
         "timing_note": "Coding active duration not instrumented;no estimate invented."
