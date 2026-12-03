@@ -215,6 +215,13 @@ void UBlockMergeRegistry::Rebuild(
   source.CompleteWholeOperation(); // Only after every temporary phase and final commit.
 }
 
+BlockMergeInputFamilySnapshot UBlockMergeRegistry::GetInputFamilySourceSnapshot() const
+{
+  std::shared_lock lock(CatalogMutex);
+  return {MutableSource,PlaceholderCache?PlaceholderCache->GetRetainedSourceSnapshot():PlaceholderRetainedSourceSnapshot{},
+    reinterpret_cast<uintptr_t>(PlaceholderCache.get())};
+}
+
 BlockMergeSourceLayout UBlockMergeRegistry::SourceLayout() noexcept
 {
   BlockMergeSourceLayout out;

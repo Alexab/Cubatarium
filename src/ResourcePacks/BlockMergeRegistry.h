@@ -58,6 +58,14 @@ struct MutableMergeRetainedSourceSnapshot
   MutableMergeSourceCertificate current;
   size_t runtime_rows{},runtime_child_source_upper{};
 };
+// Current per-version input source. Cache payload is a distinct child of M;
+// read all three identities/generations under the same catalog read epoch.
+struct BlockMergeInputFamilySnapshot
+{
+  MutableMergeSourceCertificate current;
+  PlaceholderRetainedSourceSnapshot cache;
+  uintptr_t cache_identity{};
+};
 // Aggregate after the existing actual-M identity gate; never multiply one
 // owner's declaration by the number of aliases or previous publications.
 struct MutableMergeSourceAggregate
@@ -180,6 +188,7 @@ public:
     return {MutableSource,RuntimeOverlay.size(),
       MutableSource.known&&!MutableSource.overflow?MutableComponents.overlay_children:0};
   }
+  BlockMergeInputFamilySnapshot GetInputFamilySourceSnapshot() const;
   size_t RetainedMutableSourceUpper() const {
     return GetMutableSourceCertificate().Qualified();
   }
