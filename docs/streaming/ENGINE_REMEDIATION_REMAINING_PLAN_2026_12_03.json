@@ -315,20 +315,56 @@
             "RuntimeText"
           ],
           "full_binding_qualified": false
+        },
+        {
+          "increment": "FeaturesRefs actual immutable births and diagnostic child",
+          "status": "PASS_SCOPED_FEATURES_REFS_INPUT_WITH_COMPATIBILITY",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A02_FEATURES_REFS_INPUT_SOURCE_2026_12_03.json",
+            "size_bytes": 41195,
+            "sha256": "2149b57f9ac6f76074b6d5129a4ccedd3bc46eeb6c2733730b77162531eb62f1"
+          },
+          "source_commit": "ac7eabf795dee505e4f042fa7aeb7185c96165ab",
+          "family_case_pass": [
+            "FeaturesRefs",
+            "BlockMerge"
+          ],
+          "family_cases_remaining": [
+            "PackRegistry",
+            "PrefabLibrary",
+            "WorldInputs",
+            "ManagedFiles",
+            "CpuTexture",
+            "GpuPublication",
+            "RuntimeText"
+          ],
+          "full_binding_qualified": false
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "family_source_progress": {
-        "completed": 1,
-        "remaining": 8,
-        "family_mask": 4,
+        "completed": 2,
+        "remaining": 7,
+        "family_mask": 6,
         "all_families": 511,
         "certificate": {
-          "path": "docs/streaming/S4_02_A02_BLOCKMERGE_INPUT_SOURCE_2026_12_03.json",
-          "size_bytes": 33366,
-          "sha256": "70b81fb16eba6cb21f800e815e28ee89d7b70f20fcb110ba938392193eba8bac"
+          "path": "docs/streaming/S4_02_A02_FEATURES_REFS_INPUT_SOURCE_2026_12_03.json",
+          "size_bytes": 41195,
+          "sha256": "2149b57f9ac6f76074b6d5129a4ccedd3bc46eeb6c2733730b77162531eb62f1"
+        },
+        "accepted_sources": {
+          "BlockMerge": {
+            "path": "docs/streaming/S4_02_A02_BLOCKMERGE_INPUT_SOURCE_2026_12_03.json",
+            "size_bytes": 33366,
+            "sha256": "70b81fb16eba6cb21f800e815e28ee89d7b70f20fcb110ba938392193eba8bac"
+          },
+          "FeaturesRefs": {
+            "path": "docs/streaming/S4_02_A02_FEATURES_REFS_INPUT_SOURCE_2026_12_03.json",
+            "size_bytes": 41195,
+            "sha256": "2149b57f9ac6f76074b6d5129a4ccedd3bc46eeb6c2733730b77162531eb62f1"
+          }
         },
         "full_binding_qualified": false
       },
@@ -339,6 +375,19 @@
         "verification_seconds": 55.07409360026941,
         "focused_checks": 14,
         "actual_refusals": 1,
+        "positive_attempts": 1,
+        "failed_hypotheses": 0,
+        "timing_note": "Coding active duration not instrumented;no estimate invented."
+      },
+      "metrics_features_refs_increment_only": {
+        "scope": "Measured automated FeaturesRefs source increment only",
+        "coding_active_seconds": null,
+        "build_seconds": 415.9481907002628,
+        "verification_seconds": 10.045963800279424,
+        "focused_checks": 15,
+        "actual_refusals": 2,
+        "candidate_refusal_prefixes": 1708,
+        "candidate_cases": 19,
         "positive_attempts": 1,
         "failed_hypotheses": 0,
         "timing_note": "Coding active duration not instrumented;no estimate invented."
