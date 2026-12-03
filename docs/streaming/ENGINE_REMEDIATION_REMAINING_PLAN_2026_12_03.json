@@ -533,6 +533,21 @@
           "family_mask_unchanged": 63,
           "next": "CP2c_TYPED_CONTROLS",
           "scope": "18 owned producer gates;C19/C21/C26 complete,C25/C27 partial. Production scratch/legacy loader use actual private owned data;unchanged original CPU/GL and accepted CP2a/CP1/WorldInputs dependencies PASS;no CpuTexture family acceptance."
+        },
+        {
+          "increment": "CpuTexture CP2c actual typed input sources,finalCP2",
+          "status": "PASS_SCOPED_CP2C_TYPED_WITH_ORIGINAL_CPU_GL",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP2C_TYPED_SOURCE_2026_12_03.json",
+            "size_bytes": 13483,
+            "sha256": "f36ce6ae9bb01e09ea4988a975b68535379f30da04cc79c234215be0fe893726"
+          },
+          "source_commit": "cafa7ede288a32ed4004f0c870167a4a1450acdc",
+          "family_case_pass": false,
+          "family_mask_unchanged": 63,
+          "observed_actual7_guard_mask": 127,
+          "next": "CP3_FULL_ACCEPTANCE",
+          "scope": "16 typed gates/all4 owners;C22-C25/C27 complete. Full original CP2 C15-C27 complete by CP2a/b/c. CPU/GL and accepted producer/WorldInputs dependencies PASS;no CpuTexture family acceptance until CP3."
         }
       ],
       "actual_active_seconds": null,
@@ -775,28 +790,23 @@
         "A02_still_open": true
       },
       "cpu_texture_execution_contract": {
-        "status": "EXECUTION_IN_PROGRESS_CP2B_SCOPED_PASS",
+        "status": "EXECUTION_IN_PROGRESS_CP2_COMPLETE_CP3_PENDING",
         "contract": {
           "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_SOURCE_CONTRACT_2026_12_03.json",
           "size_bytes": 10788,
           "sha256": "760bcd401cffa186893d68d657007ebed78fdc6394286629d65a4b717f2611a3"
         },
         "certificate": {
-          "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP2B_OWNED_SOURCE_2026_12_03.json",
-          "size_bytes": 15301,
-          "sha256": "9965fc8aeb11ee5093fe69d9bde5fcf3db0cee52a825c4012dd2b152dc42e4da"
+          "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP2C_TYPED_SOURCE_2026_12_03.json",
+          "size_bytes": 13483,
+          "sha256": "f36ce6ae9bb01e09ea4988a975b68535379f30da04cc79c234215be0fe893726"
         },
-        "current_step": "CP2",
-        "steps_complete": 1,
+        "current_step": "CP3",
+        "steps_complete": 2,
         "steps_total": 3,
-        "cases_complete": 22,
+        "cases_complete": 27,
         "cases_total": 32,
         "remaining_cases": [
-          "C22",
-          "C23",
-          "C24",
-          "C25",
-          "C27",
           "C28",
           "C29",
           "C30",
@@ -806,11 +816,8 @@
         "family_acceptance_unchanged": true,
         "CpuTexture_family_qualified": false,
         "A02_still_open": true,
-        "current_substep": "CP2c_TYPED_CONTROLS",
-        "partial_cases": [
-          "C25",
-          "C27"
-        ],
+        "current_substep": "CP3_FULL_ACCEPTANCE",
+        "partial_cases": [],
         "substeps": {
           "CP2a_BATCH": {
             "status": "COMPLETE_SCOPED",
@@ -851,8 +858,15 @@
             ]
           },
           "CP2c_TYPED_CONTROLS": {
-            "status": "NOT_STARTED",
-            "original_cases": [
+            "status": "COMPLETE_SCOPED",
+            "certificate": {
+              "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP2C_TYPED_SOURCE_2026_12_03.json",
+              "size_bytes": 13483,
+              "sha256": "f36ce6ae9bb01e09ea4988a975b68535379f30da04cc79c234215be0fe893726"
+            },
+            "gates_pass": 16,
+            "owner_variants": 4,
+            "original_cases_complete": [
               "C22",
               "C23",
               "C24",
@@ -860,7 +874,9 @@
               "C27"
             ]
           }
-        }
+        },
+        "CP2_status": "COMPLETE_ALL13_ORIGINAL_CASES_BY_CP2A_B_C",
+        "CP3_status": "C28-C32_PENDING"
       },
       "metrics_cpu_texture_cp2a_increment_only": {
         "scope": "Measured CP2a actual decode-batch source only",
@@ -901,6 +917,27 @@
         "original_GL_prefixes": 607,
         "build_seconds": 57.68825850007124,
         "verification_seconds": 3.1022290003020316,
+        "positive_attempts": 1,
+        "failed_hypotheses": 0,
+        "timing_note": "Coding active duration not instrumented;no estimate invented."
+      },
+      "metrics_cpu_texture_cp2c_increment_only": {
+        "scope": "Measured final CP2c typed CpuTexture bindings only",
+        "coding_active_seconds": null,
+        "focused_checks": 16,
+        "owner_variants": 4,
+        "original_cases_newly_complete": 5,
+        "genuine_controls": 1,
+        "related_routes": 1,
+        "original_CPU": {
+          "phases": 4,
+          "ordinary_prefixes": 225,
+          "decoder_prefixes": 36,
+          "candidate_cases": 9
+        },
+        "original_GL_prefixes": 607,
+        "build_seconds": 55.75719190039672,
+        "verification_seconds": 2.927822000114247,
         "positive_attempts": 1,
         "failed_hypotheses": 0,
         "timing_note": "Coding active duration not instrumented;no estimate invented."
