@@ -470,6 +470,13 @@ static void CheckDeathScreenActions()
 int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
+    if(argc==3&&std::string(argv[1])=="--world-inputs-palette") {
+      if(std::filesystem::exists(argv[2]))return 2;RootSourceGlContext gl;
+      Json receipt={{"schema","world-inputs-palette-consumer.v1"},{"status","PASS"},
+        {"storage",worldgen_palette_storage_fixture::Run()},{"owners",worldgen_palette_storage_fixture::RunOwnerCensus()},
+        {"compact",worldgen_palette_storage_fixture::RunCompactLayout()}};
+      std::ofstream out(argv[2]);out<<receipt.dump(2)<<'\n';return out?0:2;
+    }
     if(argc==3&&std::string(argv[1])=="--rigid-model-source") {
       const auto result=shared_visual_source_fixture::CheckRigidModels(argv[2]);
       Json receipt={{"schema","rigid-model-source-consumer.v1"},{"status",result.at("status")},{"rigid_model_source",result}};

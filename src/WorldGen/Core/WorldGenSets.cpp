@@ -14,8 +14,9 @@ namespace cutum
 namespace
 {
 
-ObjectFeatureRule ToFeatureRule(const WorldGenObjectEntry &entry)
+ObjectFeatureRule ToFeatureRule(const WorldGenObjectEntry &entry,NameStorageEnvelope *completed=nullptr)
 {
+  WorldGenResolvedRuleSource source;
   ObjectFeatureRule rule;
   rule.ObjectName = entry.ObjectName;
   rule.Spacing = entry.Spacing;
@@ -35,6 +36,7 @@ ObjectFeatureRule ToFeatureRule(const WorldGenObjectEntry &entry)
   for (const auto &b : entry.Biomes)
   {
     rule.BiomeKeys.push_back(b);
+    source.Key(rule.BiomeKeys.back());
     const BiomeId biome = BiomeIdFromString(b);
     if (biome != BiomeId::Invalid)
     {
@@ -45,7 +47,19 @@ ObjectFeatureRule ToFeatureRule(const WorldGenObjectEntry &entry)
   {
     rule.SubBiomes.push_back(SubBiomeIdFromString(s));
   }
+  if(completed)*completed=source.Finish(rule);
   return rule;
+}
+
+ObjectFeatureRule CopyResolvedFeatureRule(const ObjectFeatureRule &old,NameStorageEnvelope &completed)
+{
+  ObjectFeatureRule rule;WorldGenResolvedRuleSource source;
+  rule.ObjectName=old.ObjectName;rule.Biomes=old.Biomes;rule.Spacing=old.Spacing;rule.Weight=old.Weight;
+  rule.ChancePerColumn=old.ChancePerColumn;rule.SeedOffset=old.SeedOffset;rule.PlacementYOffset=old.PlacementYOffset;
+  rule.SubBiomes=old.SubBiomes;rule.Mode=old.Mode;rule.Scatter=old.Scatter;rule.Surface=old.Surface;
+  rule.Tree=old.Tree;rule.Shrub=old.Shrub;rule.Ecology=old.Ecology;
+  rule.BiomeKeys.reserve(old.BiomeKeys.size());for(const auto &key:old.BiomeKeys){rule.BiomeKeys.push_back(key);source.Key(rule.BiomeKeys.back());}
+  completed=source.Finish(rule);return rule;
 }
 
 WorldGenObjectEntry FromFeatureRule(const ObjectFeatureRule &rule,NameStorageEnvelope *completed=nullptr)
@@ -412,7 +426,7 @@ void ParseObjectPool(
 
 void AppendPool(
     std::vector<ObjectFeatureRule> &out,
-    const std::unordered_map<std::string, WorldGenObjectSection> &sections)
+    const std::unordered_map<std::string, WorldGenObjectSection> &sections,WorldGenResolvedRetainedSource *source)
 {
   size_t count = 0;
   for (const auto &pair : sections)
@@ -439,19 +453,19 @@ void AppendPool(
       {
         if (!entry.Scatter.BlockName.empty())
         {
-          out.push_back(ToFeatureRule(entry));
+          NameStorageEnvelope body;out.push_back(ToFeatureRule(entry,&body));if(source)source->Rule(body);
         }
       }
       else if (!entry.ObjectName.empty())
       {
-        out.push_back(ToFeatureRule(entry));
+        NameStorageEnvelope body;out.push_back(ToFeatureRule(entry,&body));if(source)source->Rule(body);
       }
     }
   }
 }
 
 void RestoreLegacyFeatureMetadata(std::vector<ObjectFeatureRule> &rules,
-                                  const std::vector<ObjectFeatureRule> &global)
+                                  const std::vector<ObjectFeatureRule> &global,WorldGenResolvedRetainedSource *source)
 {
   for (ObjectFeatureRule &rule : rules)
   {
@@ -486,10 +500,12 @@ void RestoreLegacyFeatureMetadata(std::vector<ObjectFeatureRule> &rules,
     {
       continue;
     }
+    const auto before=WorldInputProfileText(rule);
     rule.Tree = authored->Tree;
     rule.Shrub = authored->Shrub;
     rule.Ecology = authored->Ecology;
     rule.Surface = authored->Surface;
+    if(source){SubtractWorldInputSource(source->children,before);AddWorldInputSource(source->children,WorldInputProfileText(rule));}
   }
 }
 
@@ -709,23 +725,25 @@ static WorldGenSets BuildDefaultWorldGenSetsImpl(WorldGenSetsRetainedSource *sou
 
 WorldGenSets BuildDefaultWorldGenSets(){return BuildDefaultWorldGenSetsImpl(nullptr);}
 
-ObjectFeatureConfig ResolveObjectFeatures(const WorldGenSets &sets,
+static ObjectFeatureConfig ResolveObjectFeaturesImpl(const WorldGenSets &sets,
                                           const ObjectFeatureConfig &global,
-                                          int worldgenProfileVersion)
+                                          int worldgenProfileVersion,WorldGenResolvedRetainedSource *source)
 {
   // Select each source before copying: an overridden global pool must never
   // be built and discarded. Diagnostics on a copied builder start fresh.
   ObjectFeatureConfig resolved;
-  resolved.CaveFeatures = global.CaveFeatures;
+  resolved.CaveFeatures.reserve(global.CaveFeatures.size());
+  for(const auto &rule:global.CaveFeatures){resolved.CaveFeatures.push_back(rule);if(source)source->Cave(resolved.CaveFeatures.back());}
   resolved.VegetationDistribution = global.VegetationDistribution;
   resolved.GroundCoverDistribution = global.GroundCoverDistribution;
   resolved.structureCellSize = global.structureCellSize;
   resolved.structureChancePerCell = global.structureChancePerCell;
   resolved.structureMinSpacing = global.structureMinSpacing;
-  const auto resolvePool = [](auto &target, const auto &sections, const auto &fallback)
+  const auto resolvePool = [source](auto &target, const auto &sections, const auto &fallback)
   {
-    if (sections.empty()) target = fallback;
-    else AppendPool(target, sections);
+    if (sections.empty()) {target.reserve(fallback.size());for(const auto &old:fallback){NameStorageEnvelope body;
+      target.push_back(CopyResolvedFeatureRule(old,body));if(source)source->Rule(body);}}
+    else AppendPool(target, sections,source);
   };
   resolvePool(resolved.Vegetation, sets.VegetationSections, global.Vegetation);
   resolvePool(resolved.GroundCover, sets.GroundCoverSections, global.GroundCover);
@@ -733,13 +751,16 @@ ObjectFeatureConfig ResolveObjectFeatures(const WorldGenSets &sets,
   resolvePool(resolved.Structures, sets.StructureSections, global.Structures);
   if (sets.SchemaVersion == 1 && worldgenProfileVersion >= 2)
   {
-    RestoreLegacyFeatureMetadata(resolved.Vegetation, global.Vegetation);
-    RestoreLegacyFeatureMetadata(resolved.GroundCover, global.GroundCover);
-    RestoreLegacyFeatureMetadata(resolved.Decoration, global.Decoration);
-    RestoreLegacyFeatureMetadata(resolved.Structures, global.Structures);
+    RestoreLegacyFeatureMetadata(resolved.Vegetation, global.Vegetation,source);
+    RestoreLegacyFeatureMetadata(resolved.GroundCover, global.GroundCover,source);
+    RestoreLegacyFeatureMetadata(resolved.Decoration, global.Decoration,source);
+    RestoreLegacyFeatureMetadata(resolved.Structures, global.Structures,source);
   }
   return resolved;
 }
+
+ObjectFeatureConfig ResolveObjectFeatures(const WorldGenSets &sets,const ObjectFeatureConfig &global,int profile)
+{return ResolveObjectFeaturesImpl(sets,global,profile,nullptr);}
 
 static void UpgradeLegacyWorldGenSetMetadataImpl(WorldGenSets &sets,
                                       const ObjectFeatureConfig &global,
@@ -793,11 +814,13 @@ static WorldGenSets CopyWorldGenSetsInput(const WorldGenSets &input,WorldGenSets
   return out;
 }
 
-void WorldGenInputState::BeginSettingsMutation() noexcept
+void WorldGenInputState::AdvanceSourceRevision() noexcept
 {
   NameStorageEnvelope clock{0,true,RevisionOverflow};AdvanceWorldInputRevision(Revision,clock);
-  RevisionOverflow=clock.overflow;SetsSource.children.supported=false;
+  RevisionOverflow=clock.overflow;
 }
+void WorldGenInputState::BeginSettingsMutation() noexcept
+{AdvanceSourceRevision();SetsSource.children.supported=false;}
 void WorldGenInputState::InstallSettings(WorldGenSets &&sets,const WorldGenSetsRetainedSource &source)
 {
   BeginSettingsMutation();Sets=std::move(sets);SetsSource=source;
@@ -816,12 +839,18 @@ void WorldGenInputState::AssignCopy(const WorldGenSets &input)
 void WorldGenInputState::MoveSettingsFrom(WorldGenInputState &&input)
 {
   if(this==&input)return;auto source=input.SetsSource;const bool exposed=input.Exposed;
-  input.BeginSettingsMutation();Exposed=Exposed||exposed||input.RevisionOverflow;InstallSettings(std::move(input.Sets),source);
+  input.BeginSettingsMutation();Exposed=Exposed||exposed;RevisionOverflow=RevisionOverflow||input.RevisionOverflow;InstallSettings(std::move(input.Sets),source);
 }
 void WorldGenInputState::UpgradeSettings(const ObjectFeatureConfig &global,int profile)
 {
   if(profile<2||Sets.SchemaVersion>=3)return;
   auto source=SetsSource;BeginSettingsMutation();UpgradeLegacyWorldGenSetMetadataImpl(Sets,global,profile,&source);SetsSource=source;
+}
+void WorldGenInputState::RebuildResolved(const ObjectFeatureConfig &global,int profile)
+{
+  WorldGenResolvedRetainedSource source;auto next=ResolveObjectFeaturesImpl(Sets,global,profile,&source);
+  static_assert(std::is_nothrow_move_assignable_v<ObjectFeatureConfig>);
+  AdvanceSourceRevision();Resolved=std::move(next);ResolvedSource=source;
 }
 
 bool ValidateWorldGenSets(const WorldGenSets &sets, std::string &error)

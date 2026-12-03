@@ -1936,7 +1936,7 @@ void UWorldCooperativeSession::HandlePhaseInit(UWorld &world,
     {
       world.ObjectLibrary->RebindBlockIds(*world.BlockRegistry);
     }
-    world.WorldGenSetsData = BuildDefaultWorldGenSets();
+    world.WorldGenInputs.AssignDefaults();
     world.RebuildResolvedObjectFeatures();
     world.RebuildWorldGenPipeline();
     world.BlockWorld.Clear();
@@ -3505,7 +3505,7 @@ void UWorldCooperativeSession::HandlePhasePostCreate(UWorld &world,
     return;
   }
   world.WorldName = TargetWorldName;
-  world.WorldGenSetsData = BuildDefaultWorldGenSets();
+  world.WorldGenInputs.AssignDefaults();
   world.RebuildResolvedObjectFeatures();
   world.RebuildWorldGenPipeline();
   world.AllowProceduralFill = world.IsStreamingEnabled();

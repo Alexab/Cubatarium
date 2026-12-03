@@ -76,9 +76,96 @@ inline bool CensusExact(const WorldGenInputState &state)
   const auto source=state.SettingsPayload();const WorldGenSets *sets[]={&state.Settings()};const auto census=MeasureSourceInputStorage(sets,1);
   return source.supported&&!source.overflow&&!census.overflow&&source.requested==census.RequestedHeapComponents();
 }
+static bool Verify(const ObjectFeatureConfig &actual,const ObjectFeatureConfig &expected)
+{
+  const auto pool=[](const auto &a,const auto &b) {
+    return a.size()==b.size() && std::equal(a.begin(),a.end(),b.begin(),SameRule);
+  };
+  return pool(actual.Vegetation,expected.Vegetation) && pool(actual.GroundCover,expected.GroundCover) &&
+    pool(actual.Decoration,expected.Decoration) && pool(actual.Structures,expected.Structures) &&
+    actual.CaveFeatures.size()==1 && actual.CaveFeatures[0].BiomeKeyName==expected.CaveFeatures[0].BiomeKeyName &&
+    actual.CaveFeatures[0].BlockName==expected.CaveFeatures[0].BlockName &&
+    actual.CaveFeatures[0].Biome==expected.CaveFeatures[0].Biome && actual.CaveFeatures[0].Kind==expected.CaveFeatures[0].Kind &&
+    actual.CaveFeatures[0].Radius==expected.CaveFeatures[0].Radius && actual.CaveFeatures[0].MaxHeight==expected.CaveFeatures[0].MaxHeight &&
+    actual.CaveFeatures[0].SeedOffset==expected.CaveFeatures[0].SeedOffset &&
+    actual.CaveFeatures[0].Chance==expected.CaveFeatures[0].Chance &&
+    actual.VegetationDistribution.RegionalNoiseScale==expected.VegetationDistribution.RegionalNoiseScale &&
+    actual.VegetationDistribution.MinDensityMultiplier==expected.VegetationDistribution.MinDensityMultiplier &&
+    actual.VegetationDistribution.MaxDensityMultiplier==expected.VegetationDistribution.MaxDensityMultiplier &&
+    actual.GroundCoverDistribution.RegionalNoiseScale==expected.GroundCoverDistribution.RegionalNoiseScale &&
+    actual.GroundCoverDistribution.MinDensityMultiplier==expected.GroundCoverDistribution.MinDensityMultiplier &&
+    actual.GroundCoverDistribution.MaxDensityMultiplier==expected.GroundCoverDistribution.MaxDensityMultiplier &&
+    actual.structureCellSize==expected.structureCellSize && actual.structureChancePerCell==expected.structureChancePerCell &&
+    actual.structureMinSpacing==expected.structureMinSpacing && !actual.Diagnostics.Snapshot();
+}
+
+inline int RunResolved(const char *reportPath)
+{
+  const std::filesystem::path output(reportPath);if(std::filesystem::exists(output))return 2;
+  Json report={{"schema","world-inputs-resolved-source.v1"},{"phase","WI2"},{"observations",Json::array()},{"cases",Json::array()}};size_t failures=0;
+  const auto check=[&](const char *id,bool good){report["cases"].push_back({{"id",id},{"pass",good}});if(!good)++failures;};
+  try{
+    (void)BiomeIdFromString("plains");ObjectFeatureConfig global;ObjectFeatureRule rule;rule.ObjectName="selected";rule.Biomes={BiomeId::Plains};rule.BiomeKeys={"plains"};rule.SubBiomes={SubBiomeIdFromString("none")};
+    rule.Spacing=17;rule.Weight=7;rule.ChancePerColumn=13;rule.SeedOffset=29;rule.PlacementYOffset=-4;
+    rule.Tree.TrunkBlock=std::string(129,'t');rule.Shrub.AccentBlock=std::string(257,'a');rule.Ecology.MinElevation=-47;rule.Ecology.MaxElevation=61;
+    global.Vegetation=global.GroundCover=global.Decoration=global.Structures={rule};CaveFeatureRule cave;cave.BiomeKeyName=std::string(95,'k');cave.BlockName=std::string(151,'c');cave.Chance=77;global.CaveFeatures={cave};
+    global.VegetationDistribution={0.3f,0.4f,0.9f};global.GroundCoverDistribution={0.2f,0.6f,1.4f};global.structureCellSize=83;global.structureChancePerCell=19;global.structureMinSpacing=151;
+    const auto observe=[&](const char *label,const WorldGenSets &sets,const ObjectFeatureConfig &input,const ObjectFeatureConfig &expected,int profile,size_t ceiling=SIZE_MAX){
+      std::optional<WorldGenInputState> state;bool good=true;observation::Counts count;
+      {observation::Scope epoch(SIZE_MAX,ceiling);try{state.emplace();state->AssignCopy(sets);state->RebuildResolved(input,profile);}catch(const std::bad_alloc &){good=false;}count=observation::Snapshot();}
+      NameStorageEnvelope source;if(good){source=state->GetInputSourceSnapshot().payload;good=source.supported&&!source.overflow&&source.requested==count.live&&Verify(state->ResolvedFeatures(),expected);}
+      state.reset();const auto end=observation::Snapshot();good=good&&!end.live&&!end.blocks;
+      report["observations"].push_back({{"label",label},{"pass",good},{"source",source.requested},{"live",count.live},{"attempts",count.attempts},{"retired",!end.live&&!end.blocks}});return good;
+    };
+    bool combinations=true;
+    for(int schema=1;schema<=3;++schema)for(int mask=0;mask<16;++mask){WorldGenSets sets;sets.SchemaVersion=schema;WorldGenObjectEntry e;e.ObjectName=rule.ObjectName;e.Biomes={"plains"};e.SubBiomes={"none"};
+      e.Spacing=rule.Spacing;e.Weight=rule.Weight;e.ChancePerColumn=rule.ChancePerColumn;e.SeedOffset=rule.SeedOffset;e.PlacementYOffset=rule.PlacementYOffset;e.Tree=rule.Tree;e.Shrub=rule.Shrub;e.Ecology=rule.Ecology;
+      auto input=global;const auto select=[&](int bit,auto &sections,auto &fallback){if(mask&(1<<bit)){sections["selected"].Entries={e,WorldGenObjectEntry{}};fallback[0].ObjectName=std::string(256*1024,'z');}};
+      select(0,sets.VegetationSections,input.Vegetation);select(1,sets.GroundCoverSections,input.GroundCover);select(2,sets.DecorationSections,input.Decoration);select(3,sets.StructureSections,input.Structures);
+      const auto label="schema"+std::to_string(schema)+"_mask"+std::to_string(mask);combinations=observe(label.c_str(),sets,input,global,2,64*1024)&&combinations;
+    }check("W13",combinations);
+    bool selection=true;{
+      WorldGenSets sets;sets.VegetationSections["invalid"].Entries={WorldGenObjectEntry{}};auto input=global;input.Vegetation[0].ObjectName=std::string(256*1024,'z');auto expected=global;expected.Vegetation.clear();selection=observe("invalid_pool_suppresses_fallback",sets,input,expected,2,64*1024);
+    }check("W14",selection&&combinations);
+    bool legacy=true;{
+      WorldGenSets sets;sets.SchemaVersion=1;WorldGenObjectEntry e;e.ObjectName="selected";e.Spacing=41;e.Biomes={"custom"};e.Mode=ObjectFeatureRuleMode::Object;sets.VegetationSections["legacy"].Entries={e};
+      auto input=global;input.Vegetation[0].Mode=ObjectFeatureRuleMode::ProceduralTree;input.Vegetation[0].Tree.TrunkBlock=std::string(8193,'u');input.Vegetation[0].Shrub.AccentBlock=std::string(4097,'j');
+      auto expected=global;ObjectFeatureRule r;r.ObjectName=e.ObjectName;r.Spacing=e.Spacing;r.BiomeKeys=e.Biomes;r.Mode=input.Vegetation[0].Mode;r.Tree=input.Vegetation[0].Tree;r.Shrub=input.Vegetation[0].Shrub;r.Ecology=input.Vegetation[0].Ecology;r.Surface=input.Vegetation[0].Surface;expected.Vegetation={r};legacy=observe("legacy_object_replacement",sets,input,expected,2);
+      sets.VegetationSections.clear();e.Mode=ObjectFeatureRuleMode::ScatterBlocks;e.Scatter.BlockName="stone";e.ObjectName.clear();sets.DecorationSections["scatter"].Entries={e};input=global;auto authored=rule;authored.Mode=e.Mode;authored.Scatter.BlockName="stone";authored.Tree.TrunkBlock=std::string(7001,'s');input.Decoration.push_back(authored);
+      expected=global;r=ObjectFeatureRule{};r.Mode=e.Mode;r.Scatter=e.Scatter;r.Spacing=e.Spacing;r.BiomeKeys=e.Biomes;r.Tree=authored.Tree;r.Shrub=authored.Shrub;r.Ecology=authored.Ecology;r.Surface=authored.Surface;expected.Decoration={r};legacy=observe("legacy_scatter_replacement",sets,input,expected,2)&&legacy;
+    }check("W15",legacy);
+    bool diagnostic=true;{
+      std::optional<WorldGenInputState> state;std::shared_ptr<ObjectFeatureDiagnosticCatalog> child;WorldGenInputSourceSnapshot initial,numeric,replacement;size_t before{},after{};
+      {observation::Scope epoch;state.emplace();state->RebuildResolved(global,2);const auto &resolved=state->ResolvedFeatures();child=resolved.Diagnostics.Get(resolved.Decoration);initial=state->GetInputSourceSnapshot();
+        diagnostic=initial.payload.supported&&initial.diagnostic_factory==sizeof(std::_Ref_count_obj2<ObjectFeatureDiagnosticCatalog>)&&initial.payload.requested==observation::Snapshot().live;
+        ObjectFeatureRuleCounters cell;cell.placed=3;child->Accumulate(&cell,1);child->MarkMissing(0);before=observation::Snapshot().attempts;observation::State.fail_after=before;numeric=state->GetInputSourceSnapshot();after=observation::Snapshot().attempts;observation::State.fail_after=SIZE_MAX;
+        diagnostic=diagnostic&&numeric.revision==initial.revision&&numeric.diagnostic_revision==initial.diagnostic_revision&&numeric.diagnostic_identity==initial.diagnostic_identity&&numeric.payload.requested==initial.payload.requested&&before==after;
+        state->RebuildResolved(global,2);replacement=state->GetInputSourceSnapshot();diagnostic=diagnostic&&replacement.revision!=initial.revision&&!replacement.diagnostic_identity;child.reset();diagnostic=diagnostic&&replacement.payload.requested==observation::Snapshot().live;
+      }
+      state.reset();diagnostic=diagnostic&&!observation::Snapshot().live&&!observation::Snapshot().blocks;
+      report["diagnostic"]={{"pass",diagnostic},{"factory_included_once",initial.diagnostic_factory},{"capture_requests",after-before},{"revision_before",initial.revision},{"revision_after",replacement.revision}};
+    }check("W16",diagnostic);
+    bool refusal=true;{
+      WorldGenSets sets;auto next=global;next.Vegetation[0].ObjectName=std::string(5001,'n');next.Decoration[0].Tree.TrunkBlock=std::string(8193,'p');std::optional<WorldGenInputState> state;state.emplace();state->RebuildResolved(global,2);observation::Counts baseline;
+      {observation::Scope epoch;state->RebuildResolved(next,2);baseline=observation::Snapshot();}state.reset();bool retired=!observation::Snapshot().live&&!observation::Snapshot().blocks;
+      state.emplace();state->RebuildResolved(global,2);const auto old=state->GetInputSourceSnapshot();bool caught=false;
+      {observation::Scope epoch(baseline.attempts-1);try{state->RebuildResolved(next,2);}catch(const std::bad_alloc &){caught=true;}}
+      const auto kept=state->GetInputSourceSnapshot();const bool preserved=caught&&Verify(state->ResolvedFeatures(),global)&&kept.revision==old.revision&&kept.payload.requested==old.payload.requested&&kept.payload.supported;
+      retired=retired&&!observation::Snapshot().live&&!observation::Snapshot().blocks;
+      {observation::Scope epoch;state->RebuildResolved(next,2);}const bool retry=Verify(state->ResolvedFeatures(),next)&&state->GetInputSourceSnapshot().payload.supported;state.reset();retired=retired&&!observation::Snapshot().live&&!observation::Snapshot().blocks;
+      refusal=baseline.attempts>0&&preserved&&retry&&retired;report["resolver_refusal"]={{"attempts",baseline.attempts},{"offset",baseline.attempts-1},{"caught",caught},{"preserved",preserved},{"retry",retry},{"retired",retired},{"pass",refusal}};
+    }check("W21_RESOLVER",refusal);
+    check("W26",sizeof(WorldGenSets)==392&&sizeof(WorldGenObjectEntry)==448&&sizeof(ObjectFeatureConfig)==176&&sizeof(WorldGenInputState)==680&&sizeof(CatalogInputVersionSource)==136&&sizeof(CatalogSourcedInputProfiles)==1240);
+    report["layout"]={{"state",sizeof(WorldGenInputState)},{"public_values",sizeof(WorldGenSets)+sizeof(ObjectFeatureConfig)},{"inline_metadata",sizeof(WorldGenInputState)-sizeof(WorldGenSets)-sizeof(ObjectFeatureConfig)}};
+  }catch(const std::exception &e){++failures;report["exception"]=e.what();}
+  report["status"]=failures?"FAIL":"PASS_SCOPED_WI2_RESOLVED_PRODUCERS";report["failures"]=failures;report["W27"]="SEPARATE_ACTUAL_WORLD_CONSUMER";report["family_qualified"]=false;std::ofstream file(output);file<<report.dump(2)<<'\n';return !file?2:failures?1:0;
+}
+
 inline int Run(const char *reportPath,const char *phase)
 {
-  if(!reportPath||!phase||std::string(phase)!="WI1")return 2;
+  if(!reportPath||!phase)return 2;
+  if(std::string(phase)=="WI2")return RunResolved(reportPath);
+  if(std::string(phase)!="WI1")return 2;
   const std::filesystem::path output(reportPath);if(std::filesystem::exists(output))return 2;
   Json report={{"schema","world-inputs-source.v1"},{"phase","WI1"},{"cases",Json::array()},{"observations",Json::array()}};
   size_t failures=0;std::array<bool,28> executed{},passed{};const auto check=[&](size_t n,bool good){executed[n-1]=true;passed[n-1]=good;if(!good)++failures;};

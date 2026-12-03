@@ -575,8 +575,9 @@ UWorldGenPaletteScreen::StoredTerrainBlock(const std::string &slotName) const
   {
     return {};
   }
-  const auto it = World->GetWorldGenSets().Terrain.find(slotName);
-  if (it == World->GetWorldGenSets().Terrain.end())
+  const auto &sets=static_cast<const UWorld&>(*World).GetWorldGenSets();
+  const auto it = sets.Terrain.find(slotName);
+  if (it == sets.Terrain.end())
   {
     return {};
   }
@@ -825,7 +826,7 @@ void UWorldGenPaletteScreen::RebuildMainContent()
   }
   else if (RequestedTab == 2)
   {
-    const auto &ores = World->GetWorldGenSets().Ores;
+    const auto &ores = static_cast<const UWorld&>(*World).GetWorldGenSets().Ores;
     const auto blocks = CollectCatalogEntries(ContentKind::Block);
     rows.reserve(std::size(kOreSlots));
     for (const char *name : kOreSlots)
@@ -1231,7 +1232,7 @@ void UWorldGenPaletteScreen::SaveSets()
   {
     return;
   }
-  World->SetWorldGenSets(World->GetWorldGenSets());
+  World->SetWorldGenSets(static_cast<const UWorld&>(*World).GetWorldGenSets());
   World->SaveWorldGenSetsToDisk();
 }
 
@@ -1242,7 +1243,7 @@ void UWorldGenPaletteScreen::OnResetSection()
     return;
   }
   WorldGenSets defaults = BuildDefaultWorldGenSets();
-  WorldGenSets sets = World->GetWorldGenSets();
+  WorldGenSets sets = static_cast<const UWorld&>(*World).GetWorldGenSets();
   if (ActiveTab == 0)
   {
     switch (ObjectPoolTab)

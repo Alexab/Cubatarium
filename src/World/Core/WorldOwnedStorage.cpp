@@ -25,7 +25,7 @@ struct WorldOwnedStorageInspector {
         out.generation=pipeline->InspectRetainedStorageForWorld(known,&world);
         const auto &ctx=pipeline->GetContext();
         out.borrowed_context_matches=&ctx.World==&world.BlockWorld && &ctx.Registry==world.BlockRegistry.get() &&
-          ctx.Objects==world.ObjectLibrary && (!ctx.ObjectFeatures || ctx.ObjectFeatures==&world.ResolvedObjectFeatures);
+          ctx.Objects==world.ObjectLibrary && (!ctx.ObjectFeatures || ctx.ObjectFeatures==&world.GetResolvedObjectFeatures());
         out.callbacks[0]=InspectKnownOwnerCallback<WorldColumnMeshDirtyCallback>(ctx.OnColumnMeshDirty,&world,known);
       }
     }

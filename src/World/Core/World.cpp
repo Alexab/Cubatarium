@@ -11228,9 +11228,9 @@ void UWorld::SetProceduralSettings(const ProceduralSettings &settings,
   }
 }
 
-void UWorld::SetWorldGenSets(WorldGenSets sets)
+void UWorld::SetWorldGenSets(const WorldGenSets &sets)
 {
-  WorldGenSetsData = std::move(sets);
+  WorldGenInputs.AssignCopy(sets);
   RebuildResolvedObjectFeatures();
   RebuildWorldGenPipeline();
 }
@@ -11249,10 +11249,8 @@ void UWorld::RebuildResolvedObjectFeatures()
   if (UObjectFeatureConfigStorage::IsLoaded())
   {
     const ObjectFeatureConfig &global = UObjectFeatureConfigStorage::Get();
-    UpgradeLegacyWorldGenSetMetadata(WorldGenSetsData, global,
-                                     ProceduralTemplate.WorldGenProfileVersion);
-    ResolvedObjectFeatures = ResolveObjectFeatures(
-        WorldGenSetsData, global, ProceduralTemplate.WorldGenProfileVersion);
+    WorldGenInputs.UpgradeSettings(global,ProceduralTemplate.WorldGenProfileVersion);
+    WorldGenInputs.RebuildResolved(global,ProceduralTemplate.WorldGenProfileVersion);
   }
 }
 
@@ -11272,12 +11270,13 @@ void UWorld::RebuildWorldGenPipelineFromResolvedSources()
   WorldGenContext ctx{BlockWorld, *BlockRegistry, ProceduralTemplate,
                       ObjectLibrary};
   ctx.WorldgenOwnerPackId = WorldgenOwnerPackId;
-  if (!ResolvedObjectFeatures.Vegetation.empty() ||
-      !ResolvedObjectFeatures.GroundCover.empty() ||
-      !ResolvedObjectFeatures.Decoration.empty() ||
-      !ResolvedObjectFeatures.Structures.empty())
+  const auto &resolved=GetResolvedObjectFeatures();
+  if (!resolved.Vegetation.empty() ||
+      !resolved.GroundCover.empty() ||
+      !resolved.Decoration.empty() ||
+      !resolved.Structures.empty())
   {
-    ctx.ObjectFeatures = &ResolvedObjectFeatures;
+    ctx.ObjectFeatures = &resolved;
   }
   ctx.OnColumnMeshDirty = WorldColumnMeshDirtyCallback{this};
   WorldGen = UProceduralWorldGenFactory::Create(ctx);

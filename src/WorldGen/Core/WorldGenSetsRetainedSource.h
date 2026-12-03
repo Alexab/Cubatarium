@@ -21,7 +21,7 @@ inline void AdvanceWorldInputRevision(uint64_t &revision,NameStorageEnvelope &so
   if(revision==UINT64_MAX){source.supported=false;source.overflow=true;}
   else ++revision;
 }
-inline NameStorageEnvelope WorldInputProfileText(const WorldGenObjectEntry &entry) noexcept
+template<class Rule> inline NameStorageEnvelope WorldInputProfileText(const Rule &entry) noexcept
 {
   StlSourceStorage s;s.Text(entry.Tree.TrunkBlock);s.Text(entry.Tree.LeavesBlock);
   s.Text(entry.Shrub.StemBlock);s.Text(entry.Shrub.LeavesBlock);s.Text(entry.Shrub.AccentBlock);return s.bytes;
@@ -67,6 +67,33 @@ struct WorldGenSetsRetainedSource
     AddWorldInputSource(s.bytes,children);
     s.bytes.supported=s.bytes.supported&&rows==std::array<size_t,6>{sets.VegetationSections.size(),sets.GroundCoverSections.size(),
       sets.DecorationSections.size(),sets.StructureSections.size(),sets.Terrain.size(),sets.Ores.size()};return s.bytes;
+  }
+};
+struct WorldGenResolvedRuleSource
+{
+  NameStorageEnvelope text{0,StlSourceStorage::SupportedProfile(),false};size_t keys{};
+  void Key(const std::string &key) noexcept
+  {StlSourceStorage s;s.Text(key);AddWorldInputSource(text,s.bytes);++keys;}
+  NameStorageEnvelope Finish(const ObjectFeatureRule &rule) const noexcept
+  {
+    StlSourceStorage s;s.Text(rule.ObjectName);s.Text(rule.Scatter.BlockName);
+    AddWorldInputSource(s.bytes,WorldInputProfileText(rule));s.VectorBacking(rule.Biomes);
+    s.VectorBacking(rule.BiomeKeys);s.VectorBacking(rule.SubBiomes);AddWorldInputSource(s.bytes,text);
+    s.bytes.supported=s.bytes.supported&&keys==rule.BiomeKeys.size();return s.bytes;
+  }
+};
+struct WorldGenResolvedRetainedSource
+{
+  NameStorageEnvelope children{0,StlSourceStorage::SupportedProfile(),false};size_t rules{},caves{};
+  void Rule(const NameStorageEnvelope &body) noexcept {AddWorldInputSource(children,body);++rules;}
+  void Cave(const CaveFeatureRule &rule) noexcept
+  {StlSourceStorage s;s.Text(rule.BiomeKeyName);s.Text(rule.BlockName);AddWorldInputSource(children,s.bytes);++caves;}
+  NameStorageEnvelope Finish(const ObjectFeatureConfig &resolved) const noexcept
+  {
+    StlSourceStorage s;s.VectorBacking(resolved.Vegetation);s.VectorBacking(resolved.GroundCover);
+    s.VectorBacking(resolved.Decoration);s.VectorBacking(resolved.Structures);s.VectorBacking(resolved.CaveFeatures);
+    AddWorldInputSource(s.bytes,children);s.bytes.supported=s.bytes.supported&&
+      rules==resolved.Vegetation.size()+resolved.GroundCover.size()+resolved.Decoration.size()+resolved.Structures.size()&&caves==resolved.CaveFeatures.size();return s.bytes;
   }
 };
 } // namespace cutum

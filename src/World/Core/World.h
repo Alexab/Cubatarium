@@ -50,7 +50,7 @@
 #include "World/Core/WorldOwnedStorage.h"
 #include "World/Streaming/StickyRemeshColumns.h"
 #include "WorldGen/Core/ProceduralSettings.h"
-#include "WorldGen/Core/WorldGenSets.h"
+#include "WorldGen/Core/WorldGenInputState.h"
 #include "WorldGen/Features/ObjectFeatureConfig.h"
 #include <algorithm>
 #include <array>
@@ -737,13 +737,14 @@ public:
     return ItemDefinitions;
   }
 
-  WorldGenSets &GetWorldGenSets() { return WorldGenSetsData; }
-  const WorldGenSets &GetWorldGenSets() const { return WorldGenSetsData; }
-  void SetWorldGenSets(WorldGenSets sets);
+  WorldGenSets &GetWorldGenSets() { return WorldGenInputs.EditSettings(); }
+  const WorldGenSets &GetWorldGenSets() const { return WorldGenInputs.Settings(); }
+  const WorldGenInputState &GetWorldGenInputState() const noexcept { return WorldGenInputs; }
+  void SetWorldGenSets(const WorldGenSets &sets);
   void SaveWorldGenSetsToDisk();
   const ObjectFeatureConfig &GetResolvedObjectFeatures() const
   {
-    return ResolvedObjectFeatures;
+    return WorldGenInputs.ResolvedFeatures();
   }
   void RebuildResolvedObjectFeatures();
   void RebuildWorldGenPipeline();
@@ -1650,7 +1651,7 @@ public:
   const UWorldStreaming *GetStreamingService() const { return Streaming.get(); }
   template<class Inspector> void InspectCatalogDomain(Inspector &out) const {
     out.BlockStorage(BlockDefinitions,"world");out.Merge(BlockMergeRegistry);out.TextureCubes(TextureCubeInstance);
-    out.Registry(BlockRegistry.get());out.FeaturesValue(ResolvedObjectFeatures);
+    out.Registry(BlockRegistry.get());out.FeaturesValue(GetResolvedObjectFeatures());
     out.MeshService(MeshService.get());out.Streaming(Streaming.get());out.Persistence(Persistence.get());
     out.Relight(AsyncRelight.get());out.Coop(CoopSession.get());
     if (ReturnedRelightResult) out.RelightResult(*ReturnedRelightResult);
@@ -1734,6 +1735,7 @@ private:
   friend void RunTerrainSaveFailureProbe(UCore &core);
   friend struct StreamingSchedulerReinitProbe;
   friend struct WorldOwnedStorageProbe;
+  friend struct WorldInputsWorldBindingProbe;
   friend struct WorldOwnedStorageInspector;
   friend struct MemberCallbackStorageInspector;
   friend struct CallbackRootSourceProbe;
@@ -1885,8 +1887,7 @@ private:
   std::unique_ptr<UWorldViewBinding> ViewBinding;
   UObjectLibrary *ObjectLibrary{nullptr};
   UItemDefinitionStorage *ItemDefinitions{nullptr};
-  WorldGenSets WorldGenSetsData;
-  ObjectFeatureConfig ResolvedObjectFeatures;
+  WorldGenInputState WorldGenInputs;
 
   std::shared_ptr<UBlockDefinitionStorage> BlockDefinitions;
   std::shared_ptr<class UBlockMergeRegistry> BlockMergeRegistry;

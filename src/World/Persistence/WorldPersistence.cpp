@@ -6900,8 +6900,7 @@ void UWorldPersistence::LoadWorldData(UWorld &world,
     if (d.contains("worldgen_sets") && d["worldgen_sets"].is_object())
     {
       std::string wg_error;
-      if (!ParseWorldGenSets(d["worldgen_sets"], world.WorldGenSetsData,
-                             wg_error))
+      if (!world.WorldGenInputs.ParseSettings(d["worldgen_sets"],wg_error))
       {
         std::cerr << "LoadWorldData: worldgen_sets error: " << wg_error
                   << std::endl;
@@ -6909,7 +6908,7 @@ void UWorldPersistence::LoadWorldData(UWorld &world,
       else
       {
         std::string val_error;
-        if (!ValidateWorldGenSets(world.WorldGenSetsData, val_error))
+        if (!ValidateWorldGenSets(world.WorldGenInputs.Settings(), val_error))
         {
           std::cerr << "LoadWorldData: worldgen_sets validation: " << val_error
                     << std::endl;
@@ -7093,7 +7092,7 @@ void UWorldPersistence::SaveWorldData(UWorld &world,
   {
     world_data["catalog_fingerprint"] = world.CatalogFingerprint;
   }
-  WriteWorldGenSets(world_data, world.WorldGenSetsData);
+  WriteWorldGenSets(world_data, world.WorldGenInputs.Settings());
   if (auto camera = world.GetCurrentUserCamera())
   {
     world.SetViewSettings(camera->CaptureWorldViewSettings());
