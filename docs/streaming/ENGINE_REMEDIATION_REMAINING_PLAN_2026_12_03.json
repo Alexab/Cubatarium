@@ -453,6 +453,20 @@
           "family_mask_unchanged": 47,
           "next": "WI2",
           "scope": "16 phase predicates,partial W21,11 later cases not run;no WorldInputs family acceptance."
+        },
+        {
+          "increment": "WorldInputs WI2 actual resolved producers and UWorld wiring",
+          "status": "PASS_SCOPED_WI2_RESOLVED_AND_ACTUAL_WORLD_WITH_ORIGINAL_REGRESSION",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A02_WORLD_INPUTS_WI2_WORLD_BINDING_2026_12_03.json",
+            "size_bytes": 44609,
+            "sha256": "3824ded1205167979ccca4a887f0104ca367de696e27cc08b2de9d5cac5c5129"
+          },
+          "source_commit": "3e672e8443d5926d158cc96d210f62f9d3c17aed",
+          "family_case_pass": false,
+          "family_mask_unchanged": 47,
+          "next": "WI3",
+          "scope": "23 original cases covered across WI1/WI2 phases;typed5 remaining and full28-case final invocation pending. All3 setup FAIL preserved."
         }
       ],
       "actual_active_seconds": null,
@@ -664,27 +678,34 @@
         "timing_note": "Coding active duration not instrumented;no estimate invented."
       },
       "world_inputs_execution_contract": {
-        "status": "EXECUTION_IN_PROGRESS_WI1_SCOPED_PASS",
+        "status": "EXECUTION_IN_PROGRESS_WI2_SCOPED_PASS",
         "contract": {
           "path": "docs/streaming/S4_02_A02_WORLD_INPUTS_SOURCE_CONTRACT_2026_12_03.json",
           "size_bytes": 22998,
           "sha256": "ace3be86b052906d5bfb3ec384fb4e34b4d5ce8701bb9b1e2c09ab2240773200"
         },
-        "current_step": "WI2",
+        "current_step": "WI3",
         "steps_total": 4,
-        "steps_complete": 1,
+        "steps_complete": 2,
         "cases_total": 28,
-        "cases_run": 17,
+        "cases_run": 23,
         "family_acceptance_unchanged": true,
-        "scoped_phase_predicates_pass": 16,
-        "partial_cases": [
-          "W21 resolver refusal pending"
-        ],
+        "scoped_phase_predicates_pass": 23,
+        "partial_cases": [],
         "certificate": {
-          "path": "docs/streaming/S4_02_A02_WORLD_INPUTS_WI1_PRODUCERS_2026_12_03.json",
-          "size_bytes": 24642,
-          "sha256": "99cd964b010be03c01c35727759a54082170856065821747eb924011cb9b4063"
-        }
+          "path": "docs/streaming/S4_02_A02_WORLD_INPUTS_WI2_WORLD_BINDING_2026_12_03.json",
+          "size_bytes": 44609,
+          "sha256": "3824ded1205167979ccca4a887f0104ca367de696e27cc08b2de9d5cac5c5129"
+        },
+        "phase_cases_covered": 23,
+        "remaining_original_cases": [
+          "W19",
+          "W20",
+          "W23",
+          "W25",
+          "W28"
+        ],
+        "full28case_invocation_executed": false
       }
     },
     {

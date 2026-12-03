@@ -1,0 +1,1126 @@
+{
+  "schema": "s4.02.a02.world-inputs-wi2-world-binding.v1",
+  "status": "PASS_SCOPED_WI2_RESOLVED_AND_ACTUAL_WORLD_WITH_ORIGINAL_REGRESSION",
+  "date": "2026-12-03",
+  "source_commit": "3e672e8443d5926d158cc96d210f62f9d3c17aed",
+  "source_sha256": "eaed383a37ff0dfbfee18f8760a71ce76ccc59a392c7b3783154bccf0bbe4a42",
+  "accepted_increment": "WI2 actual resolved retained-source producers and existing UWorld settings/resolved ownership wiring;includes real create Init/load/set/save/primary/const/edit paths and unchanged palette helpers. Typed input-family reader,full28-case final acceptance and canonical desktop check remain WI3/WI4.",
+  "contract": {
+    "path": "docs/streaming/S4_02_A02_WORLD_INPUTS_SOURCE_CONTRACT_2026_12_03.json",
+    "size_bytes": 22998,
+    "sha256": "ace3be86b052906d5bfb3ec384fb4e34b4d5ce8701bb9b1e2c09ab2240773200"
+  },
+  "A01": "COMPLETE_REUSED",
+  "A02": "IN_PROGRESS_5_OF_9_UNCHANGED",
+  "family_mask": 47,
+  "WorldInputs_family_qualified": false,
+  "completed_packages": 35,
+  "total_packages": 42,
+  "execution_cards_remaining": 24,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "phase_steps_complete": 2,
+  "phase_steps_total": 4,
+  "phase_cases_covered": 23,
+  "original_cases_total": 28,
+  "remaining_original_cases": [
+    "W19",
+    "W20",
+    "W23",
+    "W25",
+    "W28"
+  ],
+  "full28case_invocation_executed": false,
+  "acceptance": {
+    "resolved_observations": [
+      {
+        "attempts": 51,
+        "label": "schema1_mask0",
+        "live": 5256,
+        "pass": true,
+        "retired": true,
+        "source": 5256
+      },
+      {
+        "attempts": 57,
+        "label": "schema1_mask1",
+        "live": 6704,
+        "pass": true,
+        "retired": true,
+        "source": 6704
+      },
+      {
+        "attempts": 57,
+        "label": "schema1_mask2",
+        "live": 6704,
+        "pass": true,
+        "retired": true,
+        "source": 6704
+      },
+      {
+        "attempts": 63,
+        "label": "schema1_mask3",
+        "live": 8152,
+        "pass": true,
+        "retired": true,
+        "source": 8152
+      },
+      {
+        "attempts": 57,
+        "label": "schema1_mask4",
+        "live": 6704,
+        "pass": true,
+        "retired": true,
+        "source": 6704
+      },
+      {
+        "attempts": 63,
+        "label": "schema1_mask5",
+        "live": 8152,
+        "pass": true,
+        "retired": true,
+        "source": 8152
+      },
+      {
+        "attempts": 63,
+        "label": "schema1_mask6",
+        "live": 8152,
+        "pass": true,
+        "retired": true,
+        "source": 8152
+      },
+      {
+        "attempts": 69,
+        "label": "schema1_mask7",
+        "live": 9600,
+        "pass": true,
+        "retired": true,
+        "source": 9600
+      },
+      {
+        "attempts": 57,
+        "label": "schema1_mask8",
+        "live": 6704,
+        "pass": true,
+        "retired": true,
+        "source": 6704
+      },
+      {
+        "attempts": 63,
+        "label": "schema1_mask9",
+        "live": 8152,
+        "pass": true,
+        "retired": true,
+        "source": 8152
+      },
+      {
+        "attempts": 63,
+        "label": "schema1_mask10",
+        "live": 8152,
+        "pass": true,
+        "retired": true,
+        "source": 8152
+      },
+      {
+        "attempts": 69,
+        "label": "schema1_mask11",
+        "live": 9600,
+        "pass": true,
+        "retired": true,
+        "source": 9600
+      },
+      {
+        "attempts": 63,
+        "label": "schema1_mask12",
+        "live": 8152,
+        "pass": true,
+        "retired": true,
+        "source": 8152
+      },
+      {
+        "attempts": 69,
+        "label": "schema1_mask13",
+        "live": 9600,
+        "pass": true,
+        "retired": true,
+        "source": 9600
+      },
+      {
+        "attempts": 69,
+        "label": "schema1_mask14",
+        "live": 9600,
+        "pass": true,
+        "retired": true,
+        "source": 9600
+      },
+      {
+        "attempts": 75,
+        "label": "schema1_mask15",
+        "live": 11048,
+        "pass": true,
+        "retired": true,
+        "source": 11048
+      },
+      {
+        "attempts": 51,
+        "label": "schema2_mask0",
+        "live": 5256,
+        "pass": true,
+        "retired": true,
+        "source": 5256
+      },
+      {
+        "attempts": 57,
+        "label": "schema2_mask1",
+        "live": 6704,
+        "pass": true,
+        "retired": true,
+        "source": 6704
+      },
+      {
+        "attempts": 57,
+        "label": "schema2_mask2",
+        "live": 6704,
+        "pass": true,
+        "retired": true,
+        "source": 6704
+      },
+      {
+        "attempts": 63,
+        "label": "schema2_mask3",
+        "live": 8152,
+        "pass": true,
+        "retired": true,
+        "source": 8152
+      },
+      {
+        "attempts": 57,
+        "label": "schema2_mask4",
+        "live": 6704,
+        "pass": true,
+        "retired": true,
+        "source": 6704
+      },
+      {
+        "attempts": 63,
+        "label": "schema2_mask5",
+        "live": 8152,
+        "pass": true,
+        "retired": true,
+        "source": 8152
+      },
+      {
+        "attempts": 63,
+        "label": "schema2_mask6",
+        "live": 8152,
+        "pass": true,
+        "retired": true,
+        "source": 8152
+      },
+      {
+        "attempts": 69,
+        "label": "schema2_mask7",
+        "live": 9600,
+        "pass": true,
+        "retired": true,
+        "source": 9600
+      },
+      {
+        "attempts": 57,
+        "label": "schema2_mask8",
+        "live": 6704,
+        "pass": true,
+        "retired": true,
+        "source": 6704
+      },
+      {
+        "attempts": 63,
+        "label": "schema2_mask9",
+        "live": 8152,
+        "pass": true,
+        "retired": true,
+        "source": 8152
+      },
+      {
+        "attempts": 63,
+        "label": "schema2_mask10",
+        "live": 8152,
+        "pass": true,
+        "retired": true,
+        "source": 8152
+      },
+      {
+        "attempts": 69,
+        "label": "schema2_mask11",
+        "live": 9600,
+        "pass": true,
+        "retired": true,
+        "source": 9600
+      },
+      {
+        "attempts": 63,
+        "label": "schema2_mask12",
+        "live": 8152,
+        "pass": true,
+        "retired": true,
+        "source": 8152
+      },
+      {
+        "attempts": 69,
+        "label": "schema2_mask13",
+        "live": 9600,
+        "pass": true,
+        "retired": true,
+        "source": 9600
+      },
+      {
+        "attempts": 69,
+        "label": "schema2_mask14",
+        "live": 9600,
+        "pass": true,
+        "retired": true,
+        "source": 9600
+      },
+      {
+        "attempts": 75,
+        "label": "schema2_mask15",
+        "live": 11048,
+        "pass": true,
+        "retired": true,
+        "source": 11048
+      },
+      {
+        "attempts": 51,
+        "label": "schema3_mask0",
+        "live": 5256,
+        "pass": true,
+        "retired": true,
+        "source": 5256
+      },
+      {
+        "attempts": 57,
+        "label": "schema3_mask1",
+        "live": 6704,
+        "pass": true,
+        "retired": true,
+        "source": 6704
+      },
+      {
+        "attempts": 57,
+        "label": "schema3_mask2",
+        "live": 6704,
+        "pass": true,
+        "retired": true,
+        "source": 6704
+      },
+      {
+        "attempts": 63,
+        "label": "schema3_mask3",
+        "live": 8152,
+        "pass": true,
+        "retired": true,
+        "source": 8152
+      },
+      {
+        "attempts": 57,
+        "label": "schema3_mask4",
+        "live": 6704,
+        "pass": true,
+        "retired": true,
+        "source": 6704
+      },
+      {
+        "attempts": 63,
+        "label": "schema3_mask5",
+        "live": 8152,
+        "pass": true,
+        "retired": true,
+        "source": 8152
+      },
+      {
+        "attempts": 63,
+        "label": "schema3_mask6",
+        "live": 8152,
+        "pass": true,
+        "retired": true,
+        "source": 8152
+      },
+      {
+        "attempts": 69,
+        "label": "schema3_mask7",
+        "live": 9600,
+        "pass": true,
+        "retired": true,
+        "source": 9600
+      },
+      {
+        "attempts": 57,
+        "label": "schema3_mask8",
+        "live": 6704,
+        "pass": true,
+        "retired": true,
+        "source": 6704
+      },
+      {
+        "attempts": 63,
+        "label": "schema3_mask9",
+        "live": 8152,
+        "pass": true,
+        "retired": true,
+        "source": 8152
+      },
+      {
+        "attempts": 63,
+        "label": "schema3_mask10",
+        "live": 8152,
+        "pass": true,
+        "retired": true,
+        "source": 8152
+      },
+      {
+        "attempts": 69,
+        "label": "schema3_mask11",
+        "live": 9600,
+        "pass": true,
+        "retired": true,
+        "source": 9600
+      },
+      {
+        "attempts": 63,
+        "label": "schema3_mask12",
+        "live": 8152,
+        "pass": true,
+        "retired": true,
+        "source": 8152
+      },
+      {
+        "attempts": 69,
+        "label": "schema3_mask13",
+        "live": 9600,
+        "pass": true,
+        "retired": true,
+        "source": 9600
+      },
+      {
+        "attempts": 69,
+        "label": "schema3_mask14",
+        "live": 9600,
+        "pass": true,
+        "retired": true,
+        "source": 9600
+      },
+      {
+        "attempts": 75,
+        "label": "schema3_mask15",
+        "live": 11048,
+        "pass": true,
+        "retired": true,
+        "source": 11048
+      },
+      {
+        "attempts": 47,
+        "label": "invalid_pool_suppresses_fallback",
+        "live": 4848,
+        "pass": true,
+        "retired": true,
+        "source": 4848
+      },
+      {
+        "attempts": 53,
+        "label": "legacy_object_replacement",
+        "live": 17786,
+        "pass": true,
+        "retired": true,
+        "source": 17786
+      },
+      {
+        "attempts": 53,
+        "label": "legacy_scatter_replacement",
+        "live": 12707,
+        "pass": true,
+        "retired": true,
+        "source": 12707
+      }
+    ],
+    "WI1_observations_rechecked": 14,
+    "actual_world_cases": [
+      {
+        "case": "fresh_owned_world_folder",
+        "pass": true
+      },
+      {
+        "case": "actual_cooperative_create_init_uses_sourced_defaults",
+        "pass": true
+      },
+      {
+        "case": "const_world_reads_keep_source",
+        "pass": true
+      },
+      {
+        "case": "actual_set_rebuild_and_primary_borrow_same_resolved_value",
+        "pass": true
+      },
+      {
+        "case": "actual_save_world_data_writes_private_settings",
+        "pass": true
+      },
+      {
+        "case": "actual_load_world_data_parses_and_resolves_same_state",
+        "pass": true
+      },
+      {
+        "case": "world_settings_source_matches_independent_current_storage",
+        "pass": true
+      },
+      {
+        "case": "multisection_copy_keeps_original_iteration_and_rule_order",
+        "pass": true
+      },
+      {
+        "case": "actual_mutable_edit_rebuild_keeps_lifetime_latch",
+        "pass": true
+      },
+      {
+        "case": "same_address_replacement_does_not_requalify_escaped_state",
+        "pass": true
+      }
+    ],
+    "actual_create_prerequisites": {
+      "active_loaded": true,
+      "resolved": 1,
+      "sections": 1,
+      "supported": true
+    },
+    "same_bucket_rule_order": {
+      "actual": [
+        "section4",
+        "section17",
+        "section22",
+        "section35",
+        "section40",
+        "section48"
+      ],
+      "expected": [
+        "section4",
+        "section17",
+        "section22",
+        "section35",
+        "section40",
+        "section48"
+      ]
+    },
+    "original_world_checks": 48,
+    "original_world_refusal_prefixes": 352,
+    "original_source_prefixes": {
+      "settings": 238,
+      "resolved": 27,
+      "binding": 328
+    },
+    "diagnostic": {
+      "capture_requests": 0,
+      "factory_included_once": 176,
+      "pass": true,
+      "revision_after": 3,
+      "revision_before": 2
+    },
+    "fifth_resolver_refusal": {
+      "attempts": 28,
+      "caught": true,
+      "offset": 27,
+      "pass": true,
+      "preserved": true,
+      "retired": true,
+      "retry": true
+    },
+    "layout": {
+      "inline_metadata": 112,
+      "public_values": 568,
+      "state": 680
+    },
+    "world_inline": 19360,
+    "palette_statuses": {
+      "storage": "PASS",
+      "owners": "PASS",
+      "compact": "PASS"
+    },
+    "independent_refs_checked": 95
+  },
+  "implementation_rules": [
+    "The existing two world values are now the two private fields of one inline WorldGenInputState. No duplicate settings/resolved snapshot or extra payload owner. Const world and palette reads preserve qualification;mutable settings references keep the existing lifetime latch.",
+    "Actual ToFeatureRule biome-key insertion,selected global fallback field/vector copies,cave admission and legacy fixed-string replacement feed retained storage. Completion reads only constant5 resolved vector shapes and private scalar counts;no final child graph census,test reread,parser/candidate peak or historical maximum.",
+    "RebuildResolved prepares a complete independent candidate and its source first. A failed allocation preserves the prior complete resolved value/source/revision;successful no-throw move assignment advances the private revision. The fifth real refusal is28 requests/offset27;exact retry and retirement pass.",
+    "UWorld default create/reset uses AssignDefaults;LoadWorldData uses private ParseSettings;SaveWorldData uses const private settings;SetWorldGenSets takes const input and performs exactly the actual private copy before install. This avoids an additional untracked by-value parameter copy. Real primary pipeline borrows the same private resolved object.",
+    "Default create source is verified after one real cooperative Init Tick only,then cancelled before generation. Metadata source is verified through real load/save methods on a fresh fixture-owned folder. These cases are not a full native world/gameplay/performance matrix.",
+    "Diagnostics fixed backing plus actual176-byte nested shared factory are included once in the current owned WorldInputs source. The factory field is an already-included component;do not add it again in A03/A04. Containing UWorld/state coallocation remains separate. Numeric updates keep identity/revision/source;resolved replacement changes revision and clears the old derived child;capture allocates0.",
+    "Existing public settings392/entry448/resolved176 and source profile136/frame1240 are unchanged. Private state680 contains the same568 data bytes plus112 metadata:settings ledger64,resolved ledger32,clock8,flags/padding8. Current actual whole UWorld inline19360 is recorded;full E12 still OPEN.",
+    "Independent complete field oracle reused unchanged.48 original schema/source combinations plus3 selected/fallback/legacy cases satisfy exact observed retained request equality and retirement. WI1 all14 observed settings equalities and its4 late refusal routes rechecked on this final source.",
+    "Existing whole world source suite passes48 equality checks and352 refusal+retry prefixes. Original settings238,resolved27 and eight-phase settings/file owner binding328 prefixes pass. Three unchanged palette helpers pass on the same archived Release EXE from the runtime root containing shaders.",
+    "Six keys in one of eight hash buckets compare actual private-copy resolved rule order with the old standard-copy plus resolver route. Expected and actual six-name order match exactly. The private map copy algorithm remains byte-for-byte unchanged from WI1;no speculative order adjustment was made.",
+    "Three setup FAIL are preserved:world r1 supplied a pin without active catalog required by IsLoaded;world r2 stopped create at Init before PostCreate publishes WorldName,so metadata validator correctly returned early;palette r1 used isolated CPU cwd without shaders. Fixed through actual feature LoadFromFile,public SetWorldName and correct runtime cwd. Source algorithm and acceptance thresholds were not relaxed. A producer/owner/install/consumer map was recorded before the third world run."
+  ],
+  "evidence": {
+    "freeze": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/source-freeze.json",
+      "size_bytes": 331953,
+      "sha256": "91f454700057e3f8d3a6ceed1504ec9a6573dbfdf10decbb363be7d86bd8a74e"
+    },
+    "review": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/source-review.json",
+      "size_bytes": 2254,
+      "sha256": "3136cd6fc145aa00f4e5a024e7b0348beb5240ac2f25f52a65aed6772a7a1786"
+    },
+    "patch": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/source-change.patch",
+      "size_bytes": 46646,
+      "sha256": "99cab9541e31e2ae1e48c14cbf5d53bd9e6a8333de4b540ad2c8b0bd534fd489"
+    },
+    "cpu": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/cpu-outcome.json",
+      "size_bytes": 327834,
+      "sha256": "4b053a8a77c501719984edd52dcfc3aabdf4eef4131ffe4199c21c070207c426"
+    },
+    "world": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/world-outcome.json",
+      "size_bytes": 327852,
+      "sha256": "26551e2d738bed04784cc925a346b1d2ec5d16cd711b76d7655be1feedbc6694"
+    },
+    "palette": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/palette-outcome.json",
+      "size_bytes": 327566,
+      "sha256": "6b250be9a8155cea5270ae623d2e91fe1042c69460aaff87e68d071f31841900"
+    },
+    "regression": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/regression-outcome.json",
+      "size_bytes": 328122,
+      "sha256": "9121a97b514cff1391b64b59975515820d1c7970f164b682bc0c8b8c75c266f7"
+    },
+    "independent": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/independent-verification.json",
+      "size_bytes": 25058,
+      "sha256": "e09091613d9b0c0bde41417b47f3a2bdc6320536250f8e32fd0c0a0047b3dfbc"
+    },
+    "independent_process": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/independent-reader-r1/outcome.json",
+      "size_bytes": 1455,
+      "sha256": "1289763735f69e490d9d80d0402206ed423a6cb602d4891d9f1d4394e48ddb9e"
+    },
+    "palette_cwd_correction": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/palette-cwd-correction-preregistration.json",
+      "size_bytes": 1163,
+      "sha256": "ae11cae9b1ee6c328ee376b5f65d15e59bae007d08b4a1808c704260fa5e560f"
+    }
+  },
+  "preregistrations": [
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r1/preregistration.json",
+      "size_bytes": 5794,
+      "sha256": "0f2e5aa883efdf63a843a4505dc4765a616c94d5097c625f2b6c2f2824e04c79"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r2/preregistration.json",
+      "size_bytes": 1295,
+      "sha256": "4f43573f53a077a0a0d9b7ee87bdb2e58a4b1c63017e868aa2d15f348b4669d2"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/preregistration.json",
+      "size_bytes": 2513,
+      "sha256": "aad19910ca811a6b6158c4ddc74953f630ca8b068d1b9fee52a45918769df854"
+    }
+  ],
+  "historical_setup_failures": [
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r1/world-r1/outcome.json",
+      "size_bytes": 656451,
+      "sha256": "b2676cd6204d2f044b6a8794ee0ac33db962de66f3469ae67b498c2921fce170"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r2/world-r1/outcome.json",
+      "size_bytes": 656453,
+      "sha256": "cd6677ec1d9bade1c7d56fcce4d8e9d322ad495cbc8d7020f650dd32ab6e13f9"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/palette-r1/outcome.json",
+      "size_bytes": 656248,
+      "sha256": "b77d89b69c6a81f4228808fc068e9d0e2be0ce1a70c6e10ba2c7d499644a44a0"
+    }
+  ],
+  "protected_refs": [
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/cpu-build-r1/worldgen_scatter_block_resolve_test.exe",
+      "size_bytes": 3041792,
+      "sha256": "ef89404ab6d4c05b3dab815e1e6642151b25656243864c92994f2917c1fa3374"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/cpu-build-r1/outcome.json",
+      "size_bytes": 328474,
+      "sha256": "77368175ac00b45ad2c650ac2520988b5705de8a851553eec6aa59d925a5d53d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/cpu-build-r1/stdout.log",
+      "size_bytes": 648,
+      "sha256": "8998291aba69f644cb205b6cb62caa23aaecc4a877d06364bd59d35ed4cecbd6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/cpu-build-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/focused-r1/raw.json",
+      "size_bytes": 9210,
+      "sha256": "dca289ca30681dfde0afc9f4440fc69faf3e73f789d6b02576c14351e2fdcf9d"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/focused-r1/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/focused-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/wi1-r1/raw.json",
+      "size_bytes": 7072,
+      "sha256": "dab79aba4f0655ada7d7241e12038b19122c99e2514691826139226a0881190b"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/wi1-r1/stdout.log",
+      "size_bytes": 4348,
+      "sha256": "6c462826a29347b863cc41d888aba19200e7c66e412887e1aa131198f2f0d2f5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/wi1-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/world-build-r1/world_owned_storage_test.exe",
+      "size_bytes": 13967360,
+      "sha256": "b71ad35922519d5bdcd909ac0c123a7dcb25698b175890737ae99d45efecd01a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/world-build-r1/outcome.json",
+      "size_bytes": 328450,
+      "sha256": "18d781379e0f8904647718cae6133651b20a0e8319b5c1bea7d90af6a2bdeb93"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/world-build-r1/stdout.log",
+      "size_bytes": 14453,
+      "sha256": "a40c585705b3ac7542cb92bc76738c1da2020ba72cfb0c3f6fd9f727d1b270f8"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/world-build-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/world-r1/raw.json",
+      "size_bytes": 1725,
+      "sha256": "f1714b5d8b56bd095d23bf9be9dd2c27da14d45123c8d22169585ce03241c691"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/world-r1/stdout.log",
+      "size_bytes": 477,
+      "sha256": "b6d22f52e0fb427aa42d6d802138d5662b7cfe2cb4bfa57aa848111a046c6e49"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/world-r1/stderr.log",
+      "size_bytes": 549,
+      "sha256": "19808a7333a1a66e00b4516689e0cf494ba6d9308b7a1deb3cad7857ed069fbe"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/world-original-r1/raw.json",
+      "size_bytes": 15602,
+      "sha256": "2097e28ffab4e5a4f910b4237f726a531439d130385852a2ad84f4620fecee27"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/world-original-r1/stdout.log",
+      "size_bytes": 46171,
+      "sha256": "eb1ed18eb8acfe2f40418b2f9b1ab5d516ac2bac46c032f2ba1aa2d47f83b405"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/world-original-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/palette-build-r1/application_operation_storage_test.exe",
+      "size_bytes": 15200256,
+      "sha256": "bb0f38f83c5a338487aac4401190b19cddc05eb67c3b95bfd10107c449844191"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/palette-build-r1/outcome.json",
+      "size_bytes": 328485,
+      "sha256": "a2c74e908fa459ca5c43c6f0e703b48cae9bdb36a093676000b9a82ce2391a0a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/palette-build-r1/stdout.log",
+      "size_bytes": 16262,
+      "sha256": "ac59198defa11b4c732f3c4749952136b43c06e213b02fe0ec7f56a2061e0c22"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/palette-build-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/palette-r2/raw.json",
+      "size_bytes": 1686,
+      "sha256": "fe8c627c3ba98462bfe5ec1a98100118b27ce2586531ffc08bdb0fd63859b339"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/palette-r2/stdout.log",
+      "size_bytes": 333,
+      "sha256": "fd443a56395c585767106c71c2b21286274c945a7caa98d3f19864273ec28cfa"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/palette-r2/stderr.log",
+      "size_bytes": 8078,
+      "sha256": "f5364e013e919463ea9db3f36951fbc4fe003d65e92cde7434b95c2d4bf8b9c2"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/producer-build-r1/worldgen_sets_source_envelope_test.exe",
+      "size_bytes": 1981952,
+      "sha256": "6c1e1ff2037bb6aae2161eb2c0cb9444f91a8a3cce7a7200f81b9b9225c8036a"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/producer-build-r1/outcome.json",
+      "size_bytes": 328485,
+      "sha256": "b348ff612990b8451d96de0ffa362e3f309268a863c4520b752e1926b5a27acb"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/producer-build-r1/stdout.log",
+      "size_bytes": 527,
+      "sha256": "fee43df3e6be3f4310063a4b64b78ad62ef032d31184af02f05168243991c2ad"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/producer-build-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/settings-r1/raw.json",
+      "size_bytes": 5624,
+      "sha256": "82339138fd35e9be502c28a64501c2b97617e414347078537362665e631eb26c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/settings-r1/stdout.log",
+      "size_bytes": 3736,
+      "sha256": "db36bf84c195d66caf88a9c308be7ad583df325873848827bd7a57923e5d3eef"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/settings-r1/stderr.log",
+      "size_bytes": 212,
+      "sha256": "a7cbde71648206da0a2de19bdc97ed71feae98351ae7e158c914269932e204e1"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/resolved-r1/raw.json",
+      "size_bytes": 12459,
+      "sha256": "bf2a125576a4664af82bdb5dba8a3c9f50d183e26020912935ca03ce348ea8a3"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/resolved-r1/stdout.log",
+      "size_bytes": 7615,
+      "sha256": "03eeacbafeb75e0788bfcfc2693317f6297835a3fa60bcc418c07df43dbe0548"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/resolved-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/binding-r1/raw.json",
+      "size_bytes": 3875,
+      "sha256": "eec37dcf871473518b6973c8b1608c975611a4bf9a221c8f026da4a53b006005"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/binding-r1/stdout.log",
+      "size_bytes": 173977,
+      "sha256": "fd2fbf0eb11c5431a6ad2dc4a3413ea3bba258f1da3549dd8c9a3e77870d6542"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/binding-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r1/world-build-r1/world_owned_storage_test.exe",
+      "size_bytes": 13937152,
+      "sha256": "53ddf868f952516748d6881afe8254a3c2764b5ca3aeefc935590b0de053f083"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r1/world-build-r1/outcome.json",
+      "size_bytes": 328449,
+      "sha256": "a32e10390abf224647e6729fb5262bd650348e61e8416aec44bc6f2e2acd1bc9"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r1/world-build-r1/stdout.log",
+      "size_bytes": 20621,
+      "sha256": "a82c937edfc7a753e3cd9945fb8575b3076164b18023ae662ca0364114c50442"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r1/world-build-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r1/world-r1/raw.json",
+      "size_bytes": 348,
+      "sha256": "a5acdefae5c15d619ca63799a3908028715c7d9edf534f27e6394a90d46b0684"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r1/world-r1/stdout.log",
+      "size_bytes": 96,
+      "sha256": "a23049b7c43b901e491ce8993ae003fb43413f6a4246c2ebc0f8d2f110b37e96"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r1/world-r1/stderr.log",
+      "size_bytes": 477,
+      "sha256": "39dad3d928c5f8debaf5a00031c305968a55aade4147e86f8b1645e29cc4ec32"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r2/world-build-r1/world_owned_storage_test.exe",
+      "size_bytes": 13967360,
+      "sha256": "65d74598fe8b268dbba78b87158696c6f672ce1f41dd9dac32b6b5bda6b425c6"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r2/world-build-r1/outcome.json",
+      "size_bytes": 328450,
+      "sha256": "3172e6943b4f5152ae1986586f5d7f622d49aaf54de7ab410d9b1d0314a543cb"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r2/world-build-r1/stdout.log",
+      "size_bytes": 14453,
+      "sha256": "5b5368bc32d92f5de2ec282eac6898995cda084852319fe4f98be4ecfd0cf2b2"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r2/world-build-r1/stderr.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r2/world-r1/raw.json",
+      "size_bytes": 869,
+      "sha256": "a9191ae41b665944819b061a645c3d07e5a2b7d33406e2e2ec828bc48c52147c"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r2/world-r1/stdout.log",
+      "size_bytes": 333,
+      "sha256": "caa4ba65161d966ecacb74c0b26f803dc6f2587c5585f467c7117d6b0a94a667"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r2/world-r1/stderr.log",
+      "size_bytes": 477,
+      "sha256": "13e3f3535af62f816cf82649e3c1c55dd1ca9f53afc7020dfde8e2644d480936"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/palette-r1/stdout.log",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/palette-r1/stderr.log",
+      "size_bytes": 495,
+      "sha256": "02518f08b3685b9381e0d133b14858d47098485cd4ac0f99d30ec4cea7baa21f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/source-freeze.json",
+      "size_bytes": 331953,
+      "sha256": "91f454700057e3f8d3a6ceed1504ec9a6573dbfdf10decbb363be7d86bd8a74e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/preregistration.json",
+      "size_bytes": 2513,
+      "sha256": "aad19910ca811a6b6158c4ddc74953f630ca8b068d1b9fee52a45918769df854"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/postimages/src/Gui/Screens/WorldGenPaletteScreen.cpp",
+      "size_bytes": 41871,
+      "sha256": "cf37cc2ac948feb916589c25ad45b6c92624a378c8b1d3a7aa3a874ffc700e46"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/postimages/src/Test/ApplicationOperationStorageTest.cpp",
+      "size_bytes": 36484,
+      "sha256": "d07dab71e6b35be10ce10e6ac8973730bbe235e09192658d23a17c7e62d380a8"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/postimages/src/Test/WorldInputsSourceFixture.h",
+      "size_bytes": 31283,
+      "sha256": "e689af627fd5cc71d4a66e4dcd073a57e3d1e23f5cd036633a4a8959b62f1242"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/postimages/src/Test/WorldInputsWorldBindingFixture.h",
+      "size_bytes": 7432,
+      "sha256": "8dfba8deacba7560b53153cf8adb19d4c622b75f474b6eeba4f00d3bcee83130"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/postimages/src/Test/WorldOwnedStorageTest.cpp",
+      "size_bytes": 10509,
+      "sha256": "ea4718e157c16b7e60fabba884b2de6684401cc888966182db564611e7bedefb"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/postimages/src/World/Core/World.cpp",
+      "size_bytes": 668675,
+      "sha256": "962208bec8d3347e5939860e57108fd12c3fe6f72083037bf40bc40c18f995d5"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/postimages/src/World/Core/World.h",
+      "size_bytes": 101564,
+      "sha256": "cbcaf436453b6fb213f0b7cda38f91b04aed742280c9ba3bef0db0f79138a4c4"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/postimages/src/World/Core/WorldCooperativeOps.cpp",
+      "size_bytes": 134846,
+      "sha256": "76f032d3bfe038dba61eae098f8e0e6ade18f71df2c91352e91bee1663504e50"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/postimages/src/World/Core/WorldOwnedStorage.cpp",
+      "size_bytes": 4581,
+      "sha256": "efa1863d438e7eea69f29a8253b349c6cd95908f10decdc2d434ff21a4cf2f07"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/postimages/src/World/Persistence/WorldPersistence.cpp",
+      "size_bytes": 297733,
+      "sha256": "80629d51acab9e8b6d2bee2498199ed143bfe4696406d16f73d0d925b76436c4"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/postimages/src/WorldGen/Core/WorldGenInputState.h",
+      "size_bytes": 2859,
+      "sha256": "d61aa8f146473bc46be620d985fb7400cf1f475405b86ef2d0f18a352823f0fb"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/postimages/src/WorldGen/Core/WorldGenSets.cpp",
+      "size_bytes": 34518,
+      "sha256": "e77dc57dc2a7a5321575acad77ce4b99e638e0187e02be509f87c77b52600eea"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/postimages/src/WorldGen/Core/WorldGenSetsRetainedSource.h",
+      "size_bytes": 5187,
+      "sha256": "94e09b751100b7d8fbe9cd63ab36610d29c597cf533212e8a7138fc2aaa8344f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/source-review.json",
+      "size_bytes": 2254,
+      "sha256": "3136cd6fc145aa00f4e5a024e7b0348beb5240ac2f25f52a65aed6772a7a1786"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r1/preregistration.json",
+      "size_bytes": 5794,
+      "sha256": "0f2e5aa883efdf63a843a4505dc4765a616c94d5097c625f2b6c2f2824e04c79"
+    },
+    {
+      "path": "docs/streaming/S4_02_A02_WORLD_INPUTS_SOURCE_CONTRACT_2026_12_03.json",
+      "size_bytes": 22998,
+      "sha256": "ace3be86b052906d5bfb3ec384fb4e34b4d5ce8701bb9b1e2c09ab2240773200"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r2/preregistration.json",
+      "size_bytes": 1295,
+      "sha256": "4f43573f53a077a0a0d9b7ee87bdb2e58a4b1c63017e868aa2d15f348b4669d2"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/source-change.patch",
+      "size_bytes": 46646,
+      "sha256": "99cab9541e31e2ae1e48c14cbf5d53bd9e6a8333de4b540ad2c8b0bd534fd489"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/run_wi2.py",
+      "size_bytes": 5735,
+      "sha256": "f77670c682bb1cddb91dd7ae4efa08eec9b0f77fff3a32a2c32782e03263dee3"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/run_wi2_palette_cwd_r2.py",
+      "size_bytes": 5780,
+      "sha256": "549fafe4f14026fa157e48553ae960abcb832221f77aa96f6b4dd486d31df51f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/palette-cwd-correction-preregistration.json",
+      "size_bytes": 1163,
+      "sha256": "ae11cae9b1ee6c328ee376b5f65d15e59bae007d08b4a1808c704260fa5e560f"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/palette-r1/outcome.json",
+      "size_bytes": 656248,
+      "sha256": "b77d89b69c6a81f4228808fc068e9d0e2be0ce1a70c6e10ba2c7d499644a44a0"
+    },
+    {
+      "path": "shaders/vshader_2d.glsl",
+      "size_bytes": 357,
+      "sha256": "e779c1eb2100d8a96cc1f91cfbb7a330bf98d30f7500f9d0c17412263a5947ce"
+    },
+    {
+      "path": "shaders/fshader_2d.glsl",
+      "size_bytes": 110,
+      "sha256": "050cb5e2d43ec49630a045f5ffc41946049d3ad70cf39abf2b27b218c12c482e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/independent_reader.py",
+      "size_bytes": 9922,
+      "sha256": "4f2424bf0cd7e83d92f26ee253a3b9d2a309ffec109f398ecf9845c59faf0b9e"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/cpu-outcome.json",
+      "size_bytes": 327834,
+      "sha256": "4b053a8a77c501719984edd52dcfc3aabdf4eef4131ffe4199c21c070207c426"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/focused-r1/outcome.json",
+      "size_bytes": 656945,
+      "sha256": "16aa914d8267e8ef2d292a948095dd54e9fefdd0d7d36eb715ea999d463a1a16"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/wi1-r1/outcome.json",
+      "size_bytes": 656496,
+      "sha256": "d4731b3c301bb29be420ad3f58ab4393077697b19f21ca81d77f0e2f9dfaf3eb"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/world-outcome.json",
+      "size_bytes": 327852,
+      "sha256": "26551e2d738bed04784cc925a346b1d2ec5d16cd711b76d7655be1feedbc6694"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/world-r1/outcome.json",
+      "size_bytes": 656507,
+      "sha256": "a1903e831f659f4c46e9ac42723a3b769d08f4a4860a9f6ab298d4102093d406"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/world-original-r1/outcome.json",
+      "size_bytes": 656494,
+      "sha256": "973dad18621c4c25c3a45258ca55d61bf63354f8892de9ccafbf46ddd7fb98c8"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/palette-outcome.json",
+      "size_bytes": 327566,
+      "sha256": "6b250be9a8155cea5270ae623d2e91fe1042c69460aaff87e68d071f31841900"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/palette-r2/outcome.json",
+      "size_bytes": 656406,
+      "sha256": "773c6d0751420704521873d816b77ab112467e5fa7419211b62407b934477b57"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/regression-outcome.json",
+      "size_bytes": 328122,
+      "sha256": "9121a97b514cff1391b64b59975515820d1c7970f164b682bc0c8b8c75c266f7"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/settings-r1/outcome.json",
+      "size_bytes": 656523,
+      "sha256": "63923066182f6bbbf6bc00b195daff3266daed3ed033c11389751477b62d9b44"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/resolved-r1/outcome.json",
+      "size_bytes": 656499,
+      "sha256": "52af8ed8e48902499e09c883ca36d8ed23064bef9e3b7b98d60b8ff65918ddfd"
+    },
+    {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a02-world-inputs-wi2-execution-r3/binding-r1/outcome.json",
+      "size_bytes": 656514,
+      "sha256": "57cb9c90235f206e24b6a8c6821be7d451b769dad206d64c325f9ad51a4c3fb3"
+    }
+  ],
+  "next_action": "WI3:typed WorldInputs source reader and actual source/control/revision/diagnostic/old-new/alias/expired checks,0request capture,63/511 missing3 guard,genuine actual W28 missing-emission control/exact restore,full original28-case positive on frozen source. Then WI4 canonical Release/provenance and affected consumers before sixth-family acceptance. A02 remains5/9;all18 owners/default admission/C05/C06/E12/full S0-S6 remain OPEN."
+}
