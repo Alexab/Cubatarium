@@ -655,20 +655,49 @@
           "family_mask_unchanged": 127,
           "next": "GP3_FINAL_DEPENDENCIES_CANONICAL_AND_COMMITTED_ACCEPTANCE",
           "scope": "All7 GP2 gates and fresh GP1 all24/originalGL627 PASS. GP3 remains,no GpuPublication family acceptance."
+        },
+        {
+          "increment": "GpuPublication GP3 full original36 family acceptance",
+          "status": "PASS_SCOPED_GPU_PUBLICATION_FULL36_WITH_CANONICAL_AND_COMPATIBILITY",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_INPUT_SOURCE_2026_12_04.json",
+            "size_bytes": 22050,
+            "sha256": "f4a50a714eb00fa33645a8a27d82e25be0e01d197f03dc6b808e2bdfe16c916e"
+          },
+          "source_commit": "2d207375a3a11374561a542a64ff4524d9a75f76",
+          "family_case_pass": [
+            "BlockMerge",
+            "FeaturesRefs",
+            "ManagedFiles",
+            "PackRegistry",
+            "PrefabLibrary",
+            "WorldInputs",
+            "CpuTexture",
+            "GpuPublication"
+          ],
+          "family_cases_remaining": [
+            "RuntimeText"
+          ],
+          "full_binding_qualified": false,
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/checkpoint-r1/full36-acceptance.json",
+            "schema": "gpu-publication-full36-acceptance.v1",
+            "status": "PASS_FULL36_COMMITTED_GPU_PUBLICATION_WITH_CANONICAL_AND_COMPATIBILITY"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "family_source_progress": {
-        "completed": 7,
-        "remaining": 2,
-        "family_mask": 127,
+        "completed": 8,
+        "remaining": 1,
+        "family_mask": 255,
         "all_families": 511,
         "certificate": {
-          "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_INPUT_SOURCE_2026_12_03.json",
-          "size_bytes": 28634,
-          "sha256": "df4a7dd917eb77fd05ea132a6f36aa1fc02f166b4cc39b7853ab877a2fb27077"
+          "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_INPUT_SOURCE_2026_12_04.json",
+          "size_bytes": 22050,
+          "sha256": "f4a50a714eb00fa33645a8a27d82e25be0e01d197f03dc6b808e2bdfe16c916e"
         },
         "accepted_sources": {
           "BlockMerge": {
@@ -705,6 +734,11 @@
             "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_INPUT_SOURCE_2026_12_03.json",
             "size_bytes": 28634,
             "sha256": "df4a7dd917eb77fd05ea132a6f36aa1fc02f166b4cc39b7853ab877a2fb27077"
+          },
+          "GpuPublication": {
+            "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_INPUT_SOURCE_2026_12_04.json",
+            "size_bytes": 22050,
+            "sha256": "f4a50a714eb00fa33645a8a27d82e25be0e01d197f03dc6b808e2bdfe16c916e"
           }
         },
         "full_binding_qualified": false
@@ -1077,26 +1111,26 @@
         "timing_note": "Final r3 automated times only;historical FAIL logs/times preserved. Coding active duration not instrumented;no estimate invented."
       },
       "gpu_publication_execution_contract": {
-        "status": "EXECUTION_IN_PROGRESS_GP2_SCOPED_PASS_GP3_PENDING",
+        "status": "COMPLETE_ALL3_STEPS_ORIGINAL36_CASES",
         "contract": {
           "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_SOURCE_CONTRACT_2026_12_03.json",
           "size_bytes": 12589,
           "sha256": "4b7b493244bb25e344a2f5cb5811f6b74bb910192b7ced729c8d1fce215782b2"
         },
-        "current_step": "GP3",
-        "steps_complete": 2,
+        "current_step": "COMPLETE",
+        "steps_complete": 3,
         "steps_total": 3,
-        "cases_complete": 31,
+        "cases_complete": 36,
         "cases_total": 36,
-        "family_acceptance_unchanged": true,
-        "GpuPublication_family_qualified": false,
+        "family_acceptance_unchanged": false,
+        "GpuPublication_family_qualified": true,
         "A02_still_open": true,
         "certificate": {
-          "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_GP2_SOURCE_2026_12_04.json",
-          "size_bytes": 10123,
-          "sha256": "543b94e12f2e11ae98de9446ba5e00bc9c09603085f2517e4bab6f11769debe9"
+          "path": "docs/streaming/S4_02_A02_GPU_PUBLICATION_INPUT_SOURCE_2026_12_04.json",
+          "size_bytes": 22050,
+          "sha256": "f4a50a714eb00fa33645a8a27d82e25be0e01d197f03dc6b808e2bdfe16c916e"
         },
-        "current_substep": "FINAL_DEPENDENCIES_CANONICAL_AND_COMMITTED_ACCEPTANCE",
+        "current_substep": "COMPLETE",
         "completed_original_cases": [
           "G01",
           "G02",
@@ -1128,22 +1162,27 @@
           "G28",
           "G29",
           "G30",
-          "G31"
-        ],
-        "remaining_original_cases": [
+          "G31",
           "G32",
           "G33",
           "G34",
           "G35",
           "G36"
         ],
-        "phase_steps_complete": 2,
-        "phase_gates_complete": 7,
-        "phase_gates_total": 7,
-        "phase_gate_scope": "LAST_ACCEPTED_GP2",
-        "last_completed_step": "GP2",
-        "current_step_cases_complete": 0,
-        "current_step_cases_total": 5
+        "remaining_original_cases": [],
+        "phase_steps_complete": 3,
+        "phase_gates_complete": 5,
+        "phase_gates_total": 5,
+        "phase_gate_scope": "LAST_ACCEPTED_GP3",
+        "last_completed_step": "GP3",
+        "current_step_cases_complete": 5,
+        "current_step_cases_total": 5,
+        "full36case_invocation_executed": true,
+        "required_postcommit_witness": {
+          "path": "build/desktop-msvc/s4-blockmerge-source/a02-gpu-publication-gp3-full-execution-r1/checkpoint-r1/full36-acceptance.json",
+          "schema": "gpu-publication-full36-acceptance.v1",
+          "status": "PASS_FULL36_COMMITTED_GPU_PUBLICATION_WITH_CANONICAL_AND_COMPATIBILITY"
+        }
       },
       "metrics_gpu_publication_gp1_increment_only": {
         "scope": "Measured final GP1 focused current-source acceptance only",
@@ -1181,6 +1220,25 @@
         "verification_seconds": 2.2361711002886295,
         "failed_engine_hypotheses": 0,
         "positive_attempts": 1,
+        "timing_note": "Measured commands only;coding time not instrumented,no forecast inferred"
+      },
+      "metrics_gpu_publication_gp3_increment_only": {
+        "scope": "Measured final GP3 family acceptance only;GP1/GP2 accepted separately",
+        "coding_active_seconds": null,
+        "full_original_cases": 36,
+        "runtime_source_cases": 35,
+        "commit_witness_case": 1,
+        "original_CPU": {
+          "phases": 4,
+          "ordinary_prefixes": 225,
+          "decoder_prefixes": 36,
+          "candidate_cases": 9
+        },
+        "original_GL_prefixes": 627,
+        "consumer_cases": 2,
+        "failed_engine_hypotheses": 0,
+        "build_seconds": 146.79536379990168,
+        "verification_seconds": 9.105395199730992,
         "timing_note": "Measured commands only;coding time not instrumented,no forecast inferred"
       }
     },
