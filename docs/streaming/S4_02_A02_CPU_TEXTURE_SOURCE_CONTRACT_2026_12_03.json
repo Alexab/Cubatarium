@@ -1,0 +1,287 @@
+{
+  "schema": "s4.02.a02.cpu-texture-source-contract.v1",
+  "status": "REGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+  "utc": "2026-12-03T18:47:52.885895+00:00",
+  "head": "1cd2346dead4317367457c01ef9fe275534deb0b",
+  "scope": "Full original CpuTexture per-typed-input owner family. Base registrations,decoded batch,returned atlas and legacy descriptor histories. Entire9-family/18-owner/S0-S6 scope unchanged. No family acceptance until all registered gates pass.",
+  "preimages": {
+    "src/Render/Textures/TextureBase.h": "eb8d2a9504178c00329075bb008ed74683eb4d8a81e54ff368190c1c8139403c",
+    "src/Render/Textures/TextureBase.cpp": "a8c003a5ffe17e0acf40408d875479ae8ae914c95022c9cee8b4d921e9bd311b",
+    "src/WorldGen/Core/CatalogInputFamilySource.h": "196bf74caaef8cf6fc9212ac96cbc7ae8d271ff2815344e6b5dc79b0f7ff8ded",
+    "src/Test/WorldGenScatterBlockResolveTest.cpp": "3c506d4ee190afaebdb6397761e75e31849781530f9e6531605953778d10cd95",
+    "src/Render/Textures/TextureCube.h": "71449e821e11f013eb909071406d551e84905ef5346f0815f0e8eccc978093e1",
+    "src/Render/Textures/TextureCube.cpp": "d66323f9610fad62e97e6b4a4d5f86561c5b9274b0bf062d3aacad47e3a83a40"
+  },
+  "new_paths": [
+    "src/Core/Memory/CpuTextureRetainedSource.h",
+    "src/Test/CpuTextureBaseSourceFixture.h"
+  ],
+  "cases": [
+    {
+      "id": "C01",
+      "gate": "Fresh empty base tree has current known source",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C02",
+      "gate": "Actual path registration preserves long name/file/key payload",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C03",
+      "gate": "Actual moved pixel registration accounts current spare vector capacity and complete bytes",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C04",
+      "gate": "Pixel/path replacements retire only prior value payload",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C05",
+      "gate": "Clear/swap/self operations preserve exact sources and current revisions without allocations",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C06",
+      "gate": "Prepared unique/duplicate node merge updates both current owners with no allocations and retains moved-from semantics",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C07",
+      "gate": "Actual copy constructor/assignment feed fresh destination key/value capacities and preserve source",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C08",
+      "gate": "Actual move constructor/assignment transfer known payload,leave valid empty donor and invalidate affected prior versions",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C09",
+      "gate": "Actual directory png registration and filesystem failure preserve ordinary semantics",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C10",
+      "gate": "Real final registration request refusal preserves prior source/value/revision and identical retry succeeds",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C11",
+      "gate": "Original directory full-prefix refusal/rollback/retry suite passes unchanged",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C12",
+      "gate": "Genuine omitted new pixel-row emission preserves pixel bytes but refuses source;exact restore before positive",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C13",
+      "gate": "Snapshot under fail-after0 allocates0 and no external scalar can establish source",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C14",
+      "gate": "Public pixel/base layout unchanged;actual private metadata delta/root factory explicit",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C15",
+      "gate": "Real decoded batch insertion/current hash shape source",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C16",
+      "gate": "Repeated filenames/aliases retain one actual decoder owner",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C17",
+      "gate": "Negative cache records key only and does not invent decoder bytes",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C18",
+      "gate": "Actual normalized decoder request/control components included once",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C19",
+      "gate": "Private actual CPU atlas builder/resize/copy/replacement/disposal sources and complete pixel oracle",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C20",
+      "gate": "Independent old/new/fresh batch histories and no cross-builder cache",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C21",
+      "gate": "Real ordinary/decoder refusal and exact retry/retirement for batch and atlas",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C22",
+      "gate": "Typed source versions/aliases/control/expired owners retain no payload lease",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C23",
+      "gate": "Unfed mutable public outputs/wrong kind/version/control refuse",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C24",
+      "gate": "Actual7 families127/511 still reject missing GpuPublication/RuntimeText despite legacy maxima",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C25",
+      "gate": "Checked source/revision overflow and0request metadata",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C26",
+      "gate": "Actual owned legacy descriptor parse/file/copy retained source and ordinary semantics",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C27",
+      "gate": "Unfed public descriptor/atlas copies cannot borrow source",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C28",
+      "gate": "Actual merge/placeholder/registration consumers use same source owner",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C29",
+      "gate": "Original four CPU texture construction phases/pixel/ordinary/decoder/parallel suites pass",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C30",
+      "gate": "Changed base/copy ownership preserves original actual GL publication suite",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C31",
+      "gate": "Canonical Release/provenance and original2 consumers pass",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "C32",
+      "gate": "Independent full-case receipt/index/ledger/commit preserves A02 and full S0-S6 scope",
+      "status": "NOT_RUN"
+    }
+  ],
+  "steps": [
+    {
+      "id": "CP1",
+      "status": "NOT_STARTED",
+      "cases": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14"
+      ],
+      "work": "Actual base storage registration/replacement/copy/move/clear/swap/prepared-node transfer sources;C11 original CPU suite dependency revalidation."
+    },
+    {
+      "id": "CP2",
+      "status": "NOT_STARTED",
+      "cases": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C26",
+        "C27"
+      ],
+      "work": "Actual batch/decoder/atlas/legacy output sources with private or immutable owned publication;public unfed mutable data remains unknown."
+    },
+    {
+      "id": "CP3",
+      "status": "NOT_STARTED",
+      "cases": [
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C32"
+      ],
+      "work": "Typed family/profile integration plus full original CPU/GL/canonical/consumer/independent acceptance."
+    }
+  ],
+  "CP1_design": [
+    "UTextureBase and TexturePixelData layouts stay unchanged. Fixed immutable base fields may declare actual Name/FileName/pixel vector backing in O(1).",
+    "Private tree aggregate is updated at actual successful key/value installation. Snapshot reads scalar child data,current tree size/sentinel only. No completed graph census,posthoc test reread or construction peak as source.",
+    "Existing implicit copy/move are replaced by actual source-fed constructors/assignments so copied capacities cannot borrow prior root totals.",
+    "Prepared merge processes actual transfer/replacement nodes without allocations and updates both source owners,including moved-from duplicate values. No posthoc target scan.",
+    "Revision is per owner,does not follow map swap,and saturates to unknown/overflow. Clear can establish a known current empty payload unless owner clock exhausted. No auxiliary map or new per-node metadata."
+  ],
+  "CP1_control": {
+    "change": "Omit only actual new RegisterPixels row-source emission,not pixel data installation.",
+    "expected": "Two semantic checks true,third current source predicate false,rc1;remaining CP1 predicates not run;exact original CPP restore in finally."
+  },
+  "commands": {
+    "CP1_build": "cmake --build build/desktop-msvc --config Release --target worldgen_scatter_block_resolve_test --parallel 8",
+    "CP1_focused": "worldgen_scatter_block_resolve_test --cpu-texture-base-source <fresh report>",
+    "original_CPU": "worldgen_scatter_block_resolve_test --texture-owner-binding <fresh report>",
+    "original_GL_build": "cmake --build build/desktop-msvc --config Release --target texture_publication_driver_test --parallel 8",
+    "original_GL": "texture_publication_driver_test <fresh report>",
+    "related": [
+      "--world-inputs-source",
+      "--prefab-library-input-source",
+      "--merge-rebuild-whole-source"
+    ],
+    "canonical": "python -B tools/release_build_with_provenance.py",
+    "consumers": [
+      "async_io_storage_test <fresh report>",
+      "worldgen_scatter_block_resolve_test --catalog-owner-composition <fresh report>"
+    ]
+  },
+  "timeouts_seconds": {
+    "build": 1200,
+    "focused": 600,
+    "CPU_suite": 1200,
+    "GL_suite": 1200,
+    "canonical": 2400,
+    "consumers": 900
+  },
+  "artifacts": [
+    "preimages/postimages/patch/freeze",
+    "actual old row-emission control and exact restore",
+    "per-process logs/PID/argv/cwd/exit/timeout/raw/EXE/source before-after",
+    "CP1 finite predicates plus original CPU and GL regression",
+    "remaining CP2/CP3 explicitly pending",
+    "independent reader,scoped receipt/plan/index/ledger/commit"
+  ],
+  "A02": "6/9_UNCHANGED_UNTIL_FULL_ACCEPTANCE",
+  "agent_policy": "Root sequential,no agents;source frozen and builds/runtime/GL serialized;Release only.",
+  "immutable_before_code_artifact": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a02-cpu-texture-cp1-execution-r1/preregistration.json",
+    "size_bytes": 10525,
+    "sha256": "6f21491b9ad105814105791a8496d0b6386127a582f87a8a5fab9a3b9bebb7ca"
+  }
+}

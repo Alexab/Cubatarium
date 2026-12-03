@@ -1146,7 +1146,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "35/42 packages;A01 COMPLETE,24 execution cards remain. A02 WorldInputs original28-case per-typed-input source accepted at2cf02bc0ae:actual settings+resolved retained producers,one private inline state connected to real UWorld create/load/set/save/rebuild/primary pipeline,const reads and lifetime-latched mutable edits. Accepted PackRegistry+FeaturesRefs+BlockMerge+PrefabLibrary+WorldInputs+ManagedFiles mask63/511,6/9;missing3 full binding unsupported with0 upper despite legacy maxima. Full actual-world W01-W28 PASS,65 retained request equalities,all5 real final-request refusals/retries,weak root+diagnostic tails872 then0,metadata capture/bind0requests. Genuine source-emission omission preserves complete data but source bit16 absent;accepted5 route47 passes same controlled EXE;exact source restore. Current-source related7 routes,whole-world48 checks/352 prefixes,exact canonical Release/provenance and2 consumers PASS. State680 adds112 inline over settings392+resolved176;entry448/profile136/frame1240 unchanged;nested diagnostic176 factory included once. Full owner/default admission/process/native/performance/E12 proof remainsOPEN. Prior WI1/WI2 receipts/setup FAIL retained;unchanged source/palette dependencies reused by hash. Next root action:A02 CpuTexture actual texture/base/cube typed owner sources;inspect ordinary constructors/publication/replacement/pixel disposal paths and preregister finite source/version/alias/unknown/overflow/refusal/retry/retirement gates before code. Remaining families GpuPublication and RuntimeText. Then A05-A08,A03 all18 actual owner rows,A04 default admission;all other A/V and full S0-S6 scope unchanged. C_MATRIX,V12 numeric prelaunch and A10 finite provider criterion OPEN before forecast;no W81 OS/disk enumeration or audit restart. Root sequential,no agents without acute necessity.",
+  "next_action": "35/42 packages;A01 COMPLETE,24 execution cards remain. A02 accepted6/9 mask63/511 unchanged:PackRegistry,FeaturesRefs,BlockMerge,PrefabLibrary,WorldInputs,ManagedFiles. CpuTexture CP1 scoped PASS at9d14b05564:actual base registration/replacement/copy/move/clear/swap and prepared node transfer private source;constant current tree shape,per-owner revision,both donor/target sources and0allocation merge. Public base104/pixel32 unchanged;storage56 adds40 inline metadata,default root factory72 separate. All14 CP1 gates,5 exact retained request equalities,both actual last request4/offset3 refusals and exact retries,genuine pixel-row source omission/control/restore PASS. Original4-phase CPU suite225 ordinary+36 decoder refusal prefixes and9 candidates,old/current/returned pixel/cache/concurrency/retirement invariants and unchanged actual GL publication607 current prefixes PASS;related WorldInputs/Prefab/whole-source routes PASS. No CpuTexture family acceptance yet. Next CP2 actual decoded batch ownership/key/control/request source plus private actual atlas/legacy descriptor producer/copy/replacement/disposal histories;public unfed mutable outputs remain unknown. Then CP3 full typed source/version/alias/control/expiry,actual7-family127 missing2 guard,full32-case receipt and canonical Release/consumers before family7/9. Current canonical application binary is historical until final CPU texture rebuild. All A03/A04/C05/C06/E12/full18 owners/default admission and other A/V/S0-S6 scope unchanged. C_MATRIX,V12 numeric prelaunch and A10 finite provider criterion OPEN before forecast;no W81 OS/disk enumeration or audit restart. Root sequential,no agents without acute necessity.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -3179,8 +3179,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 72206,
-      "sha256": "4a28839500124dfefcc110177975128bfd481b8305ae1d19e1321883c1bff4dc"
+      "size_bytes": 73884,
+      "sha256": "9b75ae2233af2763656d4580633a20935cf71f002fd2aaf040253d8ba2ec9c7a"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -3191,7 +3191,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A02 CpuTexture actual per-typed-input owner source;WorldInputs full28/WI4 accepted,6/9 families",
+    "next_primary": "A02 CpuTexture CP2 actual decode-batch/owned-atlas/legacy output sources;CP1 scoped PASS,6/9 families unchanged",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -3561,5 +3561,27 @@
     "new_execution_cards_closed": 0,
     "next_increment": "A02 CpuTexture actual typed owner source",
     "agents": "Root sequential;no agents started."
+  },
+  "a02_cpu_texture_execution_contract_2026_12_03": {
+    "status": "EXECUTION_IN_PROGRESS_CP1_SCOPED_PASS",
+    "contract": {
+      "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_SOURCE_CONTRACT_2026_12_03.json",
+      "size_bytes": 10788,
+      "sha256": "760bcd401cffa186893d68d657007ebed78fdc6394286629d65a4b717f2611a3"
+    },
+    "certificate": {
+      "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP1_BASE_SOURCE_2026_12_03.json",
+      "size_bytes": 25371,
+      "sha256": "44dfd0fb10e8cbc74fbb3da0a61093f2a1924aa744ed85a64e7649e2320d7613"
+    },
+    "current_step": "CP2",
+    "steps_complete": 1,
+    "steps_total": 3,
+    "cases_complete": 14,
+    "cases_total": 32,
+    "remaining_cases": "C15-C32_PENDING",
+    "family_acceptance_unchanged": true,
+    "CpuTexture_family_qualified": false,
+    "A02_still_open": true
   }
 }

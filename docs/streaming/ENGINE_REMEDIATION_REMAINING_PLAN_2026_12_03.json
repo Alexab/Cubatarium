@@ -491,6 +491,20 @@
             "RuntimeText"
           ],
           "full_binding_qualified": false
+        },
+        {
+          "increment": "CpuTexture CP1 actual base registration/copy/transfer source",
+          "status": "PASS_SCOPED_CP1_BASE_SOURCE_WITH_ORIGINAL_CPU_GL",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP1_BASE_SOURCE_2026_12_03.json",
+            "size_bytes": 25371,
+            "sha256": "44dfd0fb10e8cbc74fbb3da0a61093f2a1924aa744ed85a64e7649e2320d7613"
+          },
+          "source_commit": "9d14b055648016a029d7fa180ef7a34a8efc4867",
+          "family_case_pass": false,
+          "family_mask_unchanged": 63,
+          "next": "CP2",
+          "scope": "14 base-owner predicates and unchanged original CPU/GL/source dependency suites;no CpuTexture family acceptance."
         }
       ],
       "actual_active_seconds": null,
@@ -730,6 +744,28 @@
         "remaining_original_cases": [],
         "full28case_invocation_executed": true,
         "WorldInputs_family_qualified": true,
+        "A02_still_open": true
+      },
+      "cpu_texture_execution_contract": {
+        "status": "EXECUTION_IN_PROGRESS_CP1_SCOPED_PASS",
+        "contract": {
+          "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_SOURCE_CONTRACT_2026_12_03.json",
+          "size_bytes": 10788,
+          "sha256": "760bcd401cffa186893d68d657007ebed78fdc6394286629d65a4b717f2611a3"
+        },
+        "certificate": {
+          "path": "docs/streaming/S4_02_A02_CPU_TEXTURE_CP1_BASE_SOURCE_2026_12_03.json",
+          "size_bytes": 25371,
+          "sha256": "44dfd0fb10e8cbc74fbb3da0a61093f2a1924aa744ed85a64e7649e2320d7613"
+        },
+        "current_step": "CP2",
+        "steps_complete": 1,
+        "steps_total": 3,
+        "cases_complete": 14,
+        "cases_total": 32,
+        "remaining_cases": "C15-C32_PENDING",
+        "family_acceptance_unchanged": true,
+        "CpuTexture_family_qualified": false,
         "A02_still_open": true
       }
     },
