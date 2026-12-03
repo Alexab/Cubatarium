@@ -1,5 +1,6 @@
 #pragma once
 #include "Test/ManagedFilesFamilyQualificationFixture.h"
+#include "Test/CatalogCompositionFixture.h"
 #include "WorldGen/Core/PackRegistryRetainedSource.h"
 namespace cutum::pack_registry_input_source_fixture
 {
