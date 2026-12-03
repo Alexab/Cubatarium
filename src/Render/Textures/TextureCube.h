@@ -87,15 +87,22 @@ public:
   {
     friend class UTextureCubeStorage;
     std::unordered_map<std::string,LoadedStem> Stems;
+    NameStorageEnvelope Source{0,StlSourceStorage::SupportedProfile(),false};
+    size_t SourceRows{},DecoderRequests{};
+    uint64_t SourceRevision{1};bool RevisionOverflow{};
+    void Remember(const std::string &filename,const LoadedStem &loaded);
+    void DeclareStoredSource(const std::string &filename,const LoadedStem &loaded) noexcept;
   public:
     AtlasDecodeBatch()=default;
     AtlasDecodeBatch(const AtlasDecodeBatch &)=delete;
     AtlasDecodeBatch &operator=(const AtlasDecodeBatch &)=delete;
+    CpuTextureInputSourceSnapshot GetInputSourceSnapshot() const noexcept;
+    void Clear() noexcept;
     template<class Inspector>void InspectStorage(Inspector &out)const {
       out.Map(Stems);for(const auto &entry:Stems){out.Text(entry.first);out.DecodedTexture(entry.second.Owner);}
     }
   };
-  struct AtlasDecodeSourceLayout {size_t cache_node_bytes{},control_request_upper{};bool supported{};};
+  struct AtlasDecodeSourceLayout {size_t cache_node_bytes{},control_request_upper{},control_request_bytes{};bool supported{};};
   static AtlasDecodeSourceLayout GetAtlasDecodeSourceLayout();
   struct PublicationSourceLayout {size_t stage_bytes{},row_node_bytes{},cube_node_bytes{},name_node_bytes{};bool supported{};};
   static PublicationSourceLayout GetPublicationSourceLayout();

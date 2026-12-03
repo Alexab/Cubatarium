@@ -5,6 +5,7 @@ namespace cutum
 struct CpuTextureInputSourceSnapshot
 {
   uint64_t revision{};NameStorageEnvelope payload;
+  size_t decoder_request_bytes{}; // Already included in payload.requested.
 };
 inline void AddCpuTextureSource(NameStorageEnvelope &out,const NameStorageEnvelope &part) noexcept
 {out.supported=out.supported&&part.supported;out.overflow=out.overflow||part.overflow;NameStorageAdd(out,part.requested);}

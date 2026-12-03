@@ -408,7 +408,7 @@ UTextureCubeStorage::LoadedStem UTextureCubeStorage::LoadStemRgba(
   {
     if (batch)
     {
-      batch->Stems[base.GetFileName()] = out; // remember the failure
+      batch->Remember(base.GetFileName(),out); // remember the failure
     }
     return out;
   }
@@ -424,9 +424,37 @@ UTextureCubeStorage::LoadedStem UTextureCubeStorage::LoadStemRgba(
   out.Ok = true;
   if (batch)
   {
-    batch->Stems[base.GetFileName()] = out;
+    batch->Remember(base.GetFileName(),out);
   }
   return out;
+}
+
+void UTextureCubeStorage::AtlasDecodeBatch::DeclareStoredSource(const std::string &filename,const LoadedStem &loaded) noexcept
+{
+  StlSourceStorage row;row.Text(filename);
+  if(loaded.Owner){const auto allocation=InspectStbiAllocation(loaded.Owner.get());
+    row.bytes.supported=row.bytes.supported&&allocation.request_bytes&&allocation.payload_bytes>=loaded.Rgba.size();
+    const auto layout=GetAtlasDecodeSourceLayout();row.bytes.supported=row.bytes.supported&&layout.supported;
+    row.Add(layout.control_request_bytes);row.Add(allocation.request_bytes);
+    NameStorageEnvelope decoder{DecoderRequests,true,false};NameStorageAdd(decoder,allocation.request_bytes);DecoderRequests=decoder.requested;
+    row.bytes.overflow=row.bytes.overflow||decoder.overflow;row.bytes.supported=row.bytes.supported&&!decoder.overflow;
+  }
+  AddCpuTextureSource(Source,row.bytes);++SourceRows;AdvanceCpuTextureRevision(SourceRevision,RevisionOverflow);
+}
+void UTextureCubeStorage::AtlasDecodeBatch::Remember(const std::string &filename,const LoadedStem &loaded)
+{
+  const auto stored=Stems.try_emplace(filename,loaded);
+  if(stored.second)DeclareStoredSource(stored.first->first,stored.first->second); // Actual successful decoded batch row source emission.
+}
+CpuTextureInputSourceSnapshot UTextureCubeStorage::AtlasDecodeBatch::GetInputSourceSnapshot() const noexcept
+{
+  StlSourceStorage s;s.Hash(Stems);AddCpuTextureSource(s.bytes,Source);s.bytes.overflow=s.bytes.overflow||RevisionOverflow;
+  s.bytes.supported=s.bytes.supported&&!s.bytes.overflow&&SourceRows==Stems.size();return {SourceRevision,s.bytes,DecoderRequests};
+}
+void UTextureCubeStorage::AtlasDecodeBatch::Clear() noexcept
+{
+  if(Stems.empty())return;Stems.clear();Source={0,StlSourceStorage::SupportedProfile(),false};SourceRows=DecoderRequests=0;
+  AdvanceCpuTextureRevision(SourceRevision,RevisionOverflow);
 }
 
 UTextureCubeStorage::AtlasDecodeSourceLayout UTextureCubeStorage::GetAtlasDecodeSourceLayout()
@@ -437,6 +465,7 @@ UTextureCubeStorage::AtlasDecodeSourceLayout UTextureCubeStorage::GetAtlasDecode
   out.cache_node_bytes=sizeof(std::_List_node<decltype(AtlasDecodeBatch::Stems)::value_type,void*>);
   static_assert(sizeof(std::_Ref_count_resource<unsigned char *,decltype(&stbi_image_free)>)<=64);
   out.control_request_upper=64;
+  out.control_request_bytes=sizeof(std::_Ref_count_resource<unsigned char*,decltype(&stbi_image_free)>);
 #endif
   return out;
 }
