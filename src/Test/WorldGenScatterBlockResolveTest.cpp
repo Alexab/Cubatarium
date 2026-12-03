@@ -494,11 +494,14 @@ static void TestResourceCatalogCensus()
 #include "Test/TextureOverrideInputSourceFixture.h"
 #include "Test/CatalogCompositionFixture.h"
 #include "Test/SettingsCompositionFixture.h"
+#include "Test/WorldInputsSourceFixture.h"
 #include "Test/TextureConstructionFixture.h"
 #include "Test/PipelineWeakShellFixture.h"
 
 int main(int argc,char **argv)
 {
+  if(argc==4&&std::string(argv[1])=="--world-inputs-source")
+    return cutum::world_inputs_source_fixture::Run(argv[2],argv[3]);
   if(argc==3&&std::string(argv[1])=="--prefab-library-input-source")
     return cutum::prefab_library_input_source_fixture::Run(argv[2]);
   if(argc==3&&std::string(argv[1])=="--pack-registry-input-source")
