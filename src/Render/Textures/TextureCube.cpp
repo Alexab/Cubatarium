@@ -88,12 +88,31 @@ UTextureCube::UTextureCube()
 
 UTextureCube::UTextureCube(const std::string &Name, size_t type_id,
                            const std::vector<std::string> &texture_names)
-    : Name(Name), TypeId(type_id), TextureNames(texture_names),
-      NumTextureFrames((TextureNames.size() / 6) < 1 ? 1
-                                                     : TextureNames.size() / 6),
+    : Name(Name), TypeId(type_id),
+      NumTextureFrames((texture_names.size() / 6) < 1 ? 1
+                                                     : texture_names.size() / 6),
       TextureId(0), Texture(0)
 {
+  TextureNames.reserve(texture_names.size());
+  for(const auto &stem:texture_names){TextureNames.push_back(stem);RecordStoredStemSource();}
 }
+
+void UTextureCube::RecordStoredStemSource() noexcept
+{StlSourceStorage s;s.Text(TextureNames.back());AddCpuTextureSource(StemSource,s.bytes);++StemSourceRows;}
+NameStorageEnvelope UTextureCube::InputSourcePayload()const noexcept
+{
+  StlSourceStorage s;s.Text(Name);s.VectorBacking(TextureNames);AddCpuTextureSource(s.bytes,StemSource);
+  s.bytes.supported=s.bytes.supported&&!s.bytes.overflow&&StemSourceRows==TextureNames.size();return s.bytes;
+}
+UTextureCube::UTextureCube(const UTextureCube &other):UTextureCube(other.Name,other.TypeId,other.TextureNames)
+{TextureId=other.TextureId;Texture=other.Texture;NumTextureFrames=other.NumTextureFrames;}
+void UTextureCube::Swap(UTextureCube &other) noexcept
+{
+  Name.swap(other.Name);TextureNames.swap(other.TextureNames);std::swap(TypeId,other.TypeId);std::swap(TextureId,other.TextureId);
+  std::swap(Texture,other.Texture);std::swap(NumTextureFrames,other.NumTextureFrames);std::swap(StemSource,other.StemSource);std::swap(StemSourceRows,other.StemSourceRows);
+}
+UTextureCube &UTextureCube::operator=(const UTextureCube &other)
+{if(this!=&other){UTextureCube candidate(other);Swap(candidate);}return *this;}
 
 const std::string &UTextureCube::GetName() const { return Name; }
 
@@ -127,10 +146,54 @@ UTextureCubeStorage::UTextureCubeStorage(
 {
 }
 
+namespace
+{
+void AddCubeSource(NameStorageEnvelope &source,size_t &rows,const UTextureCube &cube) noexcept
+{AddCpuTextureSource(source,cube.InputSourcePayload());++rows;}
+void RemoveCubeSource(NameStorageEnvelope &source,size_t &rows,const UTextureCube &cube) noexcept
+{SubtractCpuTextureSource(source,cube.InputSourcePayload());if(rows)--rows;else source.supported=false;}
+void AddAliasSource(NameStorageEnvelope &source,size_t &rows,const std::string &key) noexcept
+{StlSourceStorage s;s.Text(key);AddCpuTextureSource(source,s.bytes);++rows;}
+void RemoveAliasSource(NameStorageEnvelope &source,size_t &rows,const std::string &key) noexcept
+{StlSourceStorage s;s.Text(key);SubtractCpuTextureSource(source,s.bytes);if(rows)--rows;else source.supported=false;}
+}
+UTextureCubeStorage::UTextureCubeStorage(const UTextureCubeStorage &other)
+ :TextureBaseStorageInstance(other.TextureBaseStorageInstance),BlockDefinitions(other.BlockDefinitions)
+{
+  for(const auto &row:other.Textures){const auto stored=Textures.emplace(row.first,row.second);AddCubeSource(PublicationSource,PublicationCubeRows,stored.first->second);}
+  for(const auto &row:other.TexturesNames){const auto stored=TexturesNames.emplace(row.first,row.second);AddAliasSource(PublicationSource,PublicationAliasRows,stored.first->first);}
+}
+void UTextureCubeStorage::SwapPublication(UTextureCubeStorage &other) noexcept
+{
+  if(this==&other)return;TextureBaseStorageInstance.swap(other.TextureBaseStorageInstance);BlockDefinitions.swap(other.BlockDefinitions);
+  Textures.swap(other.Textures);TexturesNames.swap(other.TexturesNames);std::swap(PublicationSource,other.PublicationSource);
+  std::swap(PublicationCubeRows,other.PublicationCubeRows);std::swap(PublicationAliasRows,other.PublicationAliasRows);
+  AdvanceCpuTextureRevision(PublicationRevision,PublicationRevisionOverflow);AdvanceCpuTextureRevision(other.PublicationRevision,other.PublicationRevisionOverflow);
+}
+UTextureCubeStorage &UTextureCubeStorage::operator=(const UTextureCubeStorage &other)
+{if(this!=&other){UTextureCubeStorage candidate(other);SwapPublication(candidate);}return *this;}
+UTextureCubeStorage::UTextureCubeStorage(UTextureCubeStorage &&other)
+ :TextureBaseStorageInstance(std::move(other.TextureBaseStorageInstance)),BlockDefinitions(std::move(other.BlockDefinitions)),
+  Textures(std::move(other.Textures)),TexturesNames(std::move(other.TexturesNames)),PublicationSource(other.PublicationSource),
+  PublicationCubeRows(other.PublicationCubeRows),PublicationAliasRows(other.PublicationAliasRows)
+{
+  other.PublicationSource={0,StlSourceStorage::SupportedProfile(),false};other.PublicationCubeRows=other.PublicationAliasRows=0;
+  AdvanceCpuTextureRevision(other.PublicationRevision,other.PublicationRevisionOverflow);
+}
+UTextureCubeStorage &UTextureCubeStorage::operator=(UTextureCubeStorage &&other)
+{if(this!=&other){UTextureCubeStorage candidate(std::move(other));SwapPublication(candidate);}return *this;}
+TexturePublicationInputSourceSnapshot UTextureCubeStorage::GetPublicationInputSourceSnapshot()const noexcept
+{
+  StlSourceStorage s;s.Tree(Textures);s.Tree(TexturesNames);AddCpuTextureSource(s.bytes,PublicationSource);
+  s.bytes.overflow=s.bytes.overflow||PublicationRevisionOverflow;s.bytes.supported=s.bytes.supported&&!s.bytes.overflow&&PublicationCubeRows==Textures.size()&&PublicationAliasRows==TexturesNames.size();return {PublicationRevision,s.bytes};
+}
+
 void UTextureCubeStorage::SetBlockDefinitions(
     std::shared_ptr<UBlockDefinitionStorage> definitions)
 {
+  if(BlockDefinitions.get()==definitions.get()&&!BlockDefinitions.owner_before(definitions)&&!definitions.owner_before(BlockDefinitions))return;
   BlockDefinitions = std::move(definitions);
+  AdvanceCpuTextureRevision(PublicationRevision,PublicationRevisionOverflow);
 }
 
 void UTextureCubeStorage::GenerateCubeTextures() {}
@@ -163,11 +226,16 @@ struct UTextureCubeStorage::TexturePublication
   std::map<size_t,Pending> Rows;
   AtlasDecodeBatch Batch;
   OwnedCubeAtlasPixels Scratch;
+  NameStorageEnvelope MetadataSource{0,StlSourceStorage::SupportedProfile(),false};
+  size_t CubeSourceRows{},AliasSourceRows{};
 
   TexturePublication(UTextureCubeStorage &storage,bool replace)
       :Storage(storage),Replace(replace),Definitions(storage.BlockDefinitions?storage.BlockDefinitions->GetCatalogSnapshot():nullptr)
   {
-    if(!Replace){NextTextures=storage.Textures;NextNames=storage.TexturesNames;}
+    if(!Replace){
+      for(const auto &row:storage.Textures){const auto stored=NextTextures.emplace(row.first,row.second);AddCubeSource(MetadataSource,CubeSourceRows,stored.first->second);}
+      for(const auto &row:storage.TexturesNames){const auto stored=NextNames.emplace(row.first,row.second);AddAliasSource(MetadataSource,AliasSourceRows,stored.first->first);}
+    }
   }
   int StripById(BlockId id,int fallback)const
   {
@@ -183,8 +251,8 @@ struct UTextureCubeStorage::TexturePublication
   void Remove(BlockId id)
   {
     const auto target=NextTextures.find(static_cast<size_t>(id));if(target==NextTextures.end())return;
-    const auto alias=NextNames.find(target->second.GetName());if(alias!=NextNames.end() && alias->second==id)NextNames.erase(alias);
-    NextTextures.erase(target);HasRemovals=true;
+    const auto alias=NextNames.find(target->second.GetName());if(alias!=NextNames.end() && alias->second==id){RemoveAliasSource(MetadataSource,AliasSourceRows,alias->first);NextNames.erase(alias);}
+    RemoveCubeSource(MetadataSource,CubeSourceRows,target->second);NextTextures.erase(target);HasRemovals=true;
   }
   void Prepare(const std::string &name,size_t id,const std::vector<std::string> &stems,int strip)
   {
@@ -199,11 +267,15 @@ struct UTextureCubeStorage::TexturePublication
     const auto previous=NextTextures.find(id);
     if(previous!=NextTextures.end() && previous->second.GetName()!=name){
       const auto alias=NextNames.find(previous->second.GetName());
-      if(alias!=NextNames.end() && alias->second==id)NextNames.erase(alias);
+      if(alias!=NextNames.end() && alias->second==id){RemoveAliasSource(MetadataSource,AliasSourceRows,alias->first);NextNames.erase(alias);}
     }
-    NextNames.insert_or_assign(name,id);
+    const auto named=NextNames.insert_or_assign(name,id);if(named.second)AddAliasSource(MetadataSource,AliasSourceRows,named.first->first);
     const bool existed=previous!=NextTextures.end();
-    auto target=NextTextures.insert_or_assign(id,cube).first;
+    decltype(NextTextures)::iterator target;
+    if(existed){const auto before=previous->second.InputSourcePayload();previous->second=cube;SubtractCpuTextureSource(MetadataSource,before);AddCpuTextureSource(MetadataSource,previous->second.InputSourcePayload());target=previous;}
+    else {target=NextTextures.emplace(id,cube).first;
+      AddCubeSource(MetadataSource,CubeSourceRows,target->second); // Actual successful prepared cube row source emission.
+    }
     const auto pending=Rows.try_emplace(id);auto &row=pending.first->second;
     if(pending.second)row.AllowReuse=existed;
     row.Target=&target->second;row.Width=layout.Width;row.Height=layout.Height;row.Frames=layout.Frames;row.StripFrames=strip;
@@ -307,6 +379,8 @@ struct UTextureCubeStorage::TexturePublication
     static_assert(noexcept(Storage.Textures.swap(NextTextures)));
     static_assert(noexcept(Storage.TexturesNames.swap(NextNames)));
     Storage.Textures.swap(NextTextures);Storage.TexturesNames.swap(NextNames);
+    std::swap(Storage.PublicationSource,MetadataSource);std::swap(Storage.PublicationCubeRows,CubeSourceRows);std::swap(Storage.PublicationAliasRows,AliasSourceRows);
+    AdvanceCpuTextureRevision(Storage.PublicationRevision,Storage.PublicationRevisionOverflow);
     for(auto &entry:Rows)entry.second.NewName=0;
     for(const auto &old:NextTextures){const auto name=old.second.GetTexture();const auto current=Storage.Textures.find(old.first);
       if(name && (current==Storage.Textures.end() || current->second.GetTexture()!=name))glDeleteTextures(1,&name);
@@ -357,6 +431,7 @@ size_t UTextureCubeStorage::GetTypeIdByName(const std::string &Name) const
 
 void UTextureCubeStorage::Clear()
 {
+  const bool changed=!Textures.empty()||!TexturesNames.empty();
   for (auto &entry : Textures)
   {
     const GLuint tex = entry.second.GetTexture();
@@ -367,6 +442,8 @@ void UTextureCubeStorage::Clear()
   }
   Textures.clear();
   TexturesNames.clear();
+  PublicationSource={0,StlSourceStorage::SupportedProfile(),false};PublicationCubeRows=PublicationAliasRows=0;
+  if(changed)AdvanceCpuTextureRevision(PublicationRevision,PublicationRevisionOverflow);
 }
 
 UTextureCubeStorage::LoadedStem UTextureCubeStorage::LoadStemRgba(
@@ -501,6 +578,7 @@ void UTextureCubeStorage::PublishDescriptors(const std::vector<MergedCubeDesc> &
 void UTextureCubeStorage::RemoveCubeDescriptors(
     const std::vector<BlockId> &blockIds)
 {
+  bool changed=false;
   for (const BlockId blockId : blockIds)
   {
     const size_t typeId = static_cast<size_t>(blockId);
@@ -515,9 +593,10 @@ void UTextureCubeStorage::RemoveCubeDescriptors(
       glDeleteTextures(1, &tex);
     }
     const auto alias=TexturesNames.find(it->second.GetName());
-    if(alias!=TexturesNames.end() && alias->second==typeId)TexturesNames.erase(alias);
-    Textures.erase(it);
+    if(alias!=TexturesNames.end() && alias->second==typeId){RemoveAliasSource(PublicationSource,PublicationAliasRows,alias->first);TexturesNames.erase(alias);}
+    RemoveCubeSource(PublicationSource,PublicationCubeRows,it->second);Textures.erase(it);changed=true;
   }
+  if(changed)AdvanceCpuTextureRevision(PublicationRevision,PublicationRevisionOverflow);
 }
 
 void UTextureCubeStorage::OwnedCubeAtlasPixels::BeginMutation() noexcept

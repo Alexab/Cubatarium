@@ -54,9 +54,10 @@ public:
   UTextureCube();
   UTextureCube(const std::string &Name, size_t type_id,
                const std::vector<std::string> &texture_names);
-  UTextureCube(const UTextureCube &) = default;
+  UTextureCube(const UTextureCube &other);
 
-  UTextureCube &operator=(const UTextureCube &) = default;
+  UTextureCube &operator=(const UTextureCube &other);
+  NameStorageEnvelope InputSourcePayload()const noexcept;
 
   const std::string &GetName() const;
   size_t GetTypeId() const;
@@ -81,7 +82,14 @@ private:
   size_t NumTextureFrames;
 
   GLuint Texture;
+  NameStorageEnvelope StemSource{0,StlSourceStorage::SupportedProfile(),false};
+  size_t StemSourceRows{};
+  void RecordStoredStemSource() noexcept;
+  void Swap(UTextureCube &other) noexcept;
 };
+
+struct TexturePublicationInputSourceSnapshot
+{uint64_t revision{};NameStorageEnvelope payload;};
 
 class UTextureCubeStorage
 {
@@ -128,6 +136,11 @@ public:
   struct PublicationSourceLayout {size_t stage_bytes{},row_node_bytes{},cube_node_bytes{},name_node_bytes{};bool supported{};};
   static PublicationSourceLayout GetPublicationSourceLayout();
   UTextureCubeStorage(std::shared_ptr<UTextureBaseStorage> base_textures);
+  UTextureCubeStorage(const UTextureCubeStorage &other);
+  UTextureCubeStorage &operator=(const UTextureCubeStorage &other);
+  UTextureCubeStorage(UTextureCubeStorage &&other);
+  UTextureCubeStorage &operator=(UTextureCubeStorage &&other);
+  TexturePublicationInputSourceSnapshot GetPublicationInputSourceSnapshot()const noexcept;
 
   void
   SetBlockDefinitions(std::shared_ptr<UBlockDefinitionStorage> definitions);
@@ -194,6 +207,7 @@ public:
       const std::vector<std::string> &texture_names,int stripFrameCount,
       AtlasDecodeBatch &batch) const;
 private:
+  friend class CatalogInputVersionSource;
   struct TexturePublication;
   void PublishDescriptors(const std::vector<MergedCubeDesc> &descriptors,bool replace,
                           const std::vector<BlockId> *removed=nullptr);
@@ -211,6 +225,10 @@ private:
 
   std::map<size_t, UTextureCube> Textures;
   std::map<std::string, size_t> TexturesNames;
+  NameStorageEnvelope PublicationSource{0,StlSourceStorage::SupportedProfile(),false};
+  size_t PublicationCubeRows{},PublicationAliasRows{};
+  uint64_t PublicationRevision{1};bool PublicationRevisionOverflow{};
+  void SwapPublication(UTextureCubeStorage &other) noexcept;
 };
 
 } // namespace cutum
