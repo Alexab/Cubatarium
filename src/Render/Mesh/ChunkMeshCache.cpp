@@ -5386,6 +5386,20 @@ void UChunkMeshCache::DrainMeshDependencyInvalidations(
                    : UJobStageTrace::MeshRevisionBumpReasonName(
                          pending_reason->second);
     }
+    std::string admission_context;
+    if (std::string_view(event) == "admission_failed")
+    {
+      admission_context =
+          " current_inputs=" + std::to_string(IsPublishedMeshCurrentForInputs(coord, world)) +
+          " resident_gate=" + std::to_string(ShouldAdmitDirtyCoord(coord)) +
+          " guard_world_matches=" + std::to_string(RepairGuardWorld == &world) +
+          " awaiting_owner=" + std::to_string(GeometryAwaitingLight_.count(coord) != 0) +
+          " returned_owner=" + std::to_string(std::any_of(ReturnedMeshResults_.begin(), ReturnedMeshResults_.end(),
+              [&](const auto &result) { return result.coord == coord; })) +
+          " field_hint_owner=" + std::to_string(PublishedLightRefreshPending_.count(coord) != 0) +
+          " enter_quiesce=" + std::to_string(EnterLitQuiesce) +
+          " enter_gpu_drain=" + std::to_string(EnterGpuQuiesceDrain);
+    }
     CubatariumLogInfo(
         "RelightAudit",
         std::string("mesh_dependency event=") + event + " frame_epoch=" +
@@ -5401,7 +5415,7 @@ void UChunkMeshCache::DrainMeshDependencyInvalidations(
             " dep_backlog=" +
             std::to_string(PendingMeshDependencyInvalidations_.size()) +
             " reason=" + reason +
-            " applied=" + std::to_string(LastMeshDependencyAppliedN_));
+            " applied=" + std::to_string(LastMeshDependencyAppliedN_) + admission_context);
   };
   for (const glm::ivec3 coord : candidates)
   {
