@@ -5504,13 +5504,21 @@
       "certificate": "S4_02_A05_N09_RESIDENCY_SOURCE_2026_12_04.json",
       "sha256": "e8a3b45915f95280208b0c2f6a70e430f5e10e2b009d3d9cffb3fbd671d4274b",
       "full_A05_qualified": false
+    },
+    {
+      "id": "S4.02.A05.N10.I.GENERATION_SOURCE",
+      "status": "PASS_SCOPED_A05_N10_I_ACTUAL_PREWRITE_GENERATION_SOURCE",
+      "certificate": "S4_02_A05_N10_I_GENERATION_SOURCE_2026_12_04.json",
+      "sha256": "0c081cb5901a500f57b1270de6b217128b3ca129d7e941f151ac243283182ab7",
+      "full_N10_qualified": false,
+      "full_A05_qualified": false
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "35/42 packages;A01/A02 accepted;23 execution cards remain. A05 IN_PROGRESS:full original32 cases;P1 D01-D08 accepted and reused at exact unchanged sites. N09 accepted only with committed N09 witness:all8 subcases,actual7-cell resident geometry/loaded AIR/decoded terrain/field/free-list source,weak current-clock mutation/foreign/replacement/expiry guards,allocate0/no strong lease,real checked ordinary threshold/admission consumer,required entry51 beyond ordinary50,one genuine missing row control/exact restore,and2 unchanged original Release consumers. Historical unvalidated partial entry fixture FAIL preserved;only fixture corrected to actual CCHK4 decoded whole frame,production and assertions unchanged. A05 now9/32 cases;P2 1/8,wholeN still unqualified. A05.P2_FULL_N N10:bind actual per-request maximum supported generation output footprint and actual requested/active/ready/returned owner counts. Use preserved original settings plus the actual scheduled content/configured pipeline,not current world-only settings or RuntimeText storage versions. Carry and validate source proof through ready/pressure-return/retry/install/cancel/retire;recaptured content invalidates old extent proof. Unknown/unmodeled strategy and overflow remain unsupported. Request1024/result8/metadata configured caps are not output-footprint bounds. Then N11-N16 full owner union/epoch/entry/direct-edit/record-only/boundary;P3 record304*(N+1) and P4 full Dirty/deferred/RAA/Release/native/full32 remain required. Actual18-owner/default/control domain A03/A04/E12,LIMIT and all A/V/S0-S6/stage exits remain required. C_MATRIX,V12 numeric prelaunch and A10 finite provider criterion OPEN before forecast. No new desktop/native/canonical acceptance;canonical before later native/final acceptance. Root sequential,no agents without acute necessity;no W81/OS enumeration or audit restart.",
+  "next_action": "35/42 packages;A01/A02 accepted;23 execution cards remain. A05 IN_PROGRESS9/32 original cases:accepted P1 D01-D08/N09 retained. N10_I accepted only with committed phase witness:G01-G04 actual pre-write configured/pinned pipeline extent,private buffer-owned checked column source,all6 public writer/owner-reset guards,data preserved,copy/move/clear/query0,ordinary/budget equality38056 and retirement0,old/new actual prefab source24/1,one genuine declaration omission/exact restore,and2 selected affected original Release consumers. Storage shell growth is charged through existing sizeof(Storage);buffer16/result64 inline unchanged. Initial unsuitable fixture-control input FAIL preserved;only fixture seed/origin/refs/features/default-pack inputs corrected to original accepted deterministic case,production/assertions unchanged. N10 remains4/8 and OPEN;wholeN unqualified. N10_II G05/G06 actual scheduler owner limits and source transfer through all8 result owners/old settings/recaptured content/retry/cancel/retire;then G07/G08 full N10 acceptance All remaining N11-N16/P3/P4/actual18-owner/default/C05/C06/E12/LIMIT and full A/V/S0-S6/stage exits required. C_MATRIX,V12 numeric prelaunch and A10 finite provider criterion OPEN before forecast. No new desktop/native/canonical acceptance;canonical before later native/final acceptance. Root sequential,no agents without acute necessity;no W81/OS enumeration or audit restart.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -7717,8 +7725,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 109496,
-      "sha256": "4cdafa3233c28c0950f22bf87f94333cb2b2d4913bdb5104ce4d1c5942b07319"
+      "size_bytes": 113786,
+      "sha256": "fda22f46005ada72d061ce515b757c8122657b586d22a238e288d09e9c671417"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -7729,7 +7737,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05.N10 actual generation footprint/settings/content source and owner limits;N09 accepted only with committed witness,A05 9/32,P2 1/8,23cards remain",
+    "next_primary": "A05.N10_II G05 actual scheduler owner limits/G06 source transfer;N10_I4/8 accepted only with committed phase witness;N10 OPEN,A05 9/32,23cards remain",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -8616,5 +8624,45 @@
       "size_bytes": 2620,
       "sha256": "0f615d02ed39515f1700fc652616b07c416784be333286cc25c810f1f32c837d"
     }
+  },
+  "a05_n10_i_generation_source_progress_2026_12_04": {
+    "status": "IN_PROGRESS_N10_I_ACCEPTED_II_NEXT",
+    "contract": {
+      "path": "docs/streaming/S4_02_A05_N10_GENERATION_SOURCE_CONTRACT_2026_12_04.json",
+      "size_bytes": 5553,
+      "sha256": "fe3af5d8f8da4952d91cac0e5c423df8c3963fe7ebd5cc7572951b13b424b4a4"
+    },
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N10_I_GENERATION_SOURCE_2026_12_04.json",
+      "size_bytes": 8427,
+      "sha256": "0c081cb5901a500f57b1270de6b217128b3ca129d7e941f151ac243283182ab7"
+    },
+    "cases_complete": 4,
+    "cases_total": 8,
+    "completed_cases": [
+      "G01",
+      "G02",
+      "G03",
+      "G04"
+    ],
+    "remaining_cases": [
+      "G05",
+      "G06",
+      "G07",
+      "G08"
+    ],
+    "phases_complete": 1,
+    "phases_total": 3,
+    "last_completed_phase": "N10_I",
+    "current_phase": "N10_II",
+    "current_substep": "G05_ACTUAL_SCHEDULER_OWNER_LIMITS_THEN_G06_TRANSFER",
+    "N10_complete": false,
+    "whole_N_qualified": false,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-i-generation-source-execution-r2/checkpoint-r1/n10-i-acceptance.json",
+      "schema": "a05-n10-i-committed-acceptance.v1",
+      "status": "PASS_COMMITTED_SCOPED_N10_I_GENERATION_SOURCE"
+    },
+    "A05_cases": "9/32_UNCHANGED"
   }
 }

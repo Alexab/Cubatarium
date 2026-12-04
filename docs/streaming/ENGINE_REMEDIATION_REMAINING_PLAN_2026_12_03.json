@@ -1556,7 +1556,9 @@
         "docs/streaming/S4_02_A05_LIVE_DOMAIN_SOURCE_CONTRACT_2026_12_04.json",
         "docs/streaming/S4_02_A05_P1_DIRTY_BACKING_SOURCE_2026_12_04.json",
         "docs/streaming/S4_02_A05_N09_RESIDENCY_SOURCE_CONTRACT_2026_12_04.json",
-        "docs/streaming/S4_02_A05_N09_RESIDENCY_SOURCE_2026_12_04.json"
+        "docs/streaming/S4_02_A05_N09_RESIDENCY_SOURCE_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N10_GENERATION_SOURCE_CONTRACT_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N10_I_GENERATION_SOURCE_2026_12_04.json"
       ],
       "case_ids": [
         "LIMIT-C1.Q01",
@@ -1684,13 +1686,52 @@
             "status": "PASS_COMMITTED_SCOPED_N09_RESIDENCY_SOURCE"
           },
           "next": "N10_ACTUAL_GENERATION_SOURCE_AND_OWNER_LIMITS"
+        },
+        {
+          "increment": "N10_I actual pre-write generation source and all writer validation",
+          "status": "PASS_SCOPED_A05_N10_I_ACTUAL_PREWRITE_GENERATION_SOURCE",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A05_N10_I_GENERATION_SOURCE_2026_12_04.json",
+            "size_bytes": 8427,
+            "sha256": "0c081cb5901a500f57b1270de6b217128b3ca129d7e941f151ac243283182ab7"
+          },
+          "source_commit": "ba102d9b070dabe24bcabc2a2a209d30b8687031",
+          "N10_cases": "4/8",
+          "A05_cases": "9/32_UNCHANGED",
+          "N10_complete": false,
+          "whole_N_qualified": false,
+          "historical_fixture_failure": {
+            "kind": "CONTROL_FIXTURE_DID_NOT_PRODUCE_WIDE_OBJECT",
+            "attempt": "execution-r1",
+            "failed_boundary": [
+              false,
+              true,
+              false
+            ],
+            "installed_columns": 1,
+            "correction": "match already accepted original write-extents seed/origin/refs/features/default-pack inputs;negative coordinates remain explicit Flat/LegacyHash routes;production and assertions unchanged",
+            "failure": {
+              "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-i-generation-source-execution-r1/control-r1/run/raw.json",
+              "size_bytes": 538,
+              "sha256": "a593fa7bfdb3e4c3b4255cfe34a59b5369a3ad7bb6f642781ded9f44ea40e145"
+            },
+            "fixture_only_delta": true,
+            "failed_fixture_hypotheses": 1,
+            "failed_engine_hypotheses": 0
+          },
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-i-generation-source-execution-r2/checkpoint-r1/n10-i-acceptance.json",
+            "schema": "a05-n10-i-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_N10_I_GENERATION_SOURCE"
+          },
+          "next": "N10_II_G05_OWNER_LIMITS_G06_SOURCE_TRANSFER"
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N09_ACCEPTED_N10_NEXT",
+        "status": "IN_PROGRESS_P2_N10_I_ACCEPTED_II_NEXT",
         "certificate": {
           "path": "docs/streaming/S4_02_A05_N09_RESIDENCY_SOURCE_2026_12_04.json",
           "size_bytes": 12756,
@@ -1743,7 +1784,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N10_ACTUAL_GENERATION_SOURCE_AND_OWNER_LIMITS",
+        "current_substep": "N10_II_G05_OWNER_LIMITS_G06_SOURCE_TRANSFER",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -1768,6 +1809,45 @@
           "path": "build/desktop-msvc/s4-blockmerge-source/a05-n09-residency-source-execution-r2/n10-producer-map.json",
           "size_bytes": 2620,
           "sha256": "0f615d02ed39515f1700fc652616b07c416784be333286cc25c810f1f32c837d"
+        },
+        "generation_source_execution": {
+          "status": "IN_PROGRESS_N10_I_ACCEPTED_II_NEXT",
+          "contract": {
+            "path": "docs/streaming/S4_02_A05_N10_GENERATION_SOURCE_CONTRACT_2026_12_04.json",
+            "size_bytes": 5553,
+            "sha256": "fe3af5d8f8da4952d91cac0e5c423df8c3963fe7ebd5cc7572951b13b424b4a4"
+          },
+          "certificate": {
+            "path": "docs/streaming/S4_02_A05_N10_I_GENERATION_SOURCE_2026_12_04.json",
+            "size_bytes": 8427,
+            "sha256": "0c081cb5901a500f57b1270de6b217128b3ca129d7e941f151ac243283182ab7"
+          },
+          "cases_complete": 4,
+          "cases_total": 8,
+          "completed_cases": [
+            "G01",
+            "G02",
+            "G03",
+            "G04"
+          ],
+          "remaining_cases": [
+            "G05",
+            "G06",
+            "G07",
+            "G08"
+          ],
+          "phases_complete": 1,
+          "phases_total": 3,
+          "last_completed_phase": "N10_I",
+          "current_phase": "N10_II",
+          "current_substep": "G05_ACTUAL_SCHEDULER_OWNER_LIMITS_THEN_G06_TRANSFER",
+          "N10_complete": false,
+          "whole_N_qualified": false,
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-i-generation-source-execution-r2/checkpoint-r1/n10-i-acceptance.json",
+            "schema": "a05-n10-i-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_N10_I_GENERATION_SOURCE"
+          }
         }
       },
       "metrics_p1_increment_only": {
@@ -1799,6 +1879,22 @@
         "A05_cases_remaining": 23,
         "build_seconds": 119.79511909978464,
         "verification_seconds": 1.3346103003714234,
+        "failed_fixture_hypotheses": 1,
+        "failed_engine_hypotheses": 0,
+        "readback_protocol_stops": 1,
+        "agent_count_launched": 0
+      },
+      "metrics_n10_i_increment_only": {
+        "scope": "Measured N10_I attempts only;no forecast",
+        "coding_active_seconds": null,
+        "case_count_expected": 4,
+        "case_count_pass": 4,
+        "N10_cases_total": 8,
+        "final_expected_fail_controls": 1,
+        "historical_unsuitable_control_inputs": 1,
+        "phase_I_cases_untested": 0,
+        "build_seconds": 240.142811300233,
+        "verification_seconds": 0.5875678998418152,
         "failed_fixture_hypotheses": 1,
         "failed_engine_hypotheses": 0,
         "readback_protocol_stops": 1,
