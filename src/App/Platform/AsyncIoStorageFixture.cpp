@@ -240,6 +240,14 @@ struct AsyncIoStorageProbe
             {"warmup_requested", s.warmup_requested}};
   }
 
+  static nlohmann::json Admission(const UAsyncChunkIO &io)
+  {
+    const auto source=io.ReadAdmissionSource();
+    Require(source.Complete() && io.IsAdmissionSourceBound(source),"actual IO admission source bound to all four producers");
+    return {{"covered",source.covered},{"limits",source.limits},{"admitted",source.admitted},
+            {"completed",source.completed},{"total_limit",*source.TotalSlotsUpper()}};
+  }
+
   static nlohmann::json CheckWorkerTrace(const WorkerTrace &trace)
   {
     using Kind = AsyncIoJobKind;
@@ -354,6 +362,7 @@ struct AsyncIoStorageProbe
       Require(request(absent, 1 + i), "absent result fills an admitted slot");
     Require(io.GetOutstandingLoadCount() == cap && io.GetLoadResultQueueDepth() == cap - 1 &&
                 !request(coord, cap + 1), "queued and ready readers share the same limit");
+    const auto full_source=Admission(io);
     gate.released.store(true);
     Require(io.WaitIdleFor(std::chrono::seconds(5)), "queued reader drains before deadline");
     const auto full_slots = Inspect(io).completed_slots_bytes;
@@ -365,6 +374,7 @@ struct AsyncIoStorageProbe
     Require(returned.size() == cap && returned.back().success && io.GetOutstandingLoadCount() == cap &&
                 delivered_slots.bytes.requested == full_slots[0] && !request(coord, cap + 1),
             "drained results retain their credits and a separate delivery vector");
+    const auto returned_source=Admission(io);
     returned.pop_back();
     Require(request(coord, cap + 1) && io.WaitIdleFor(std::chrono::seconds(5)) &&
                 io.GetOutstandingLoadCount() == cap, "one released result admits exactly one successor");
@@ -375,6 +385,7 @@ struct AsyncIoStorageProbe
     io.NoteLoadCancellation();
     Require(io.DiscardCancelledLoads() == cap - 1 && io.GetOutstandingLoadCount() == 1,
             "cancellation releases ready results while the escaped load stays charged");
+    const auto escaped_source=Admission(io);
     const auto after_cancel_slots = Inspect(io).completed_slots_bytes;
     Require(after_cancel_slots == cold_slots,
             "cancellation retains the prepared ring while the delivery vector is alive");
@@ -382,6 +393,8 @@ struct AsyncIoStorageProbe
     held = {};
     Require(io.GetOutstandingLoadCount() == 0, "last returned result releases the last load credit");
     return {{"status", "PASS"}, {"limit", cap}, {"queued_while_full", 1},
+            {"source_full",full_source},{"source_returned",returned_source},
+            {"source_escaped",escaped_source},{"source_retired",Admission(io)},
             {"ready_while_full", cap - 1}, {"escaped_demand", held_demand}, {"outstanding_after", 0},
             {"queued_path_backing", queued_path_backing}, {"cold_slot_requests", cold_slots},
             {"full_slot_requests", full_slots}, {"after_cancel_slot_requests", after_cancel_slots},
@@ -523,7 +536,9 @@ struct AsyncIoStorageProbe
                 !io.RequestDiskIndexWarmup(storage, folder(1)) &&
                 io.GetOutstandingIndexWarmupCount() == 1,
             "only one blocked index warmup can own a path");
+    const auto full_source=Admission(io);
     io.CancelPending();
+    const auto cancelled_source=Admission(io);
     Require(io.GetOutstandingIndexWarmupCount() == 0 && storage.InspectDiskIndexStorage().folders == 0 &&
                 io.RequestDiskIndexWarmup(storage, folder(0)),
             "cancelling a queued warmup releases its path and permits retry");
@@ -560,6 +575,7 @@ struct AsyncIoStorageProbe
                 storage.IsChunkSliceAbsentOnDisk(folder(0), {column.x, -2, column.z}),
             "removal invalidates the reconstructed index");
     return {{"status", "PASS"}, {"folder_limit", cap}, {"visited_folders", cap + 1},
+            {"source_full",full_source},{"source_cancelled",cancelled_source},{"source_retired",Admission(io)},
             {"cancelled_retry", true}, {"evicted_folder_rebuilt", true},
             {"outstanding_after", io.GetOutstandingIndexWarmupCount()}, {"packed_tables", joined.tables},
             {"packed_slices", joined.slices}, {"packed_slice_bytes", joined.slice_requested}};
@@ -1327,6 +1343,7 @@ struct AsyncIoStorageProbe
     Require(io.GetOutstandingWriteCount() == limit && !padded.expired() &&
                 !io.RequestSave(first_coord, storage, folder, world, registry, {first_coord, 1}, limit + 1),
             "full admission preserves the live field and refuses another capture");
+    const auto queued_source=Admission(io);
 
     std::vector<AsyncIoStorageIdentity> scratch(3 * limit + 16);
     const auto capacity = io.InspectRetainedIo(scratch.data(), scratch.size());
@@ -1364,6 +1381,7 @@ struct AsyncIoStorageProbe
     Require(results.size() == limit && io.GetOutstandingWriteCount() == limit &&
                 std::all_of(results.begin(), results.end(), [](const auto &done) { return done.success; }),
             "every distinct detached snapshot saves while returned receipts retain their credits");
+    const auto returned_source=Admission(io);
     StlSourceStorage delivered, texts;
     delivered.Buffer(results.capacity(), sizeof(AsyncChunkSaveRequest));
     for (const auto &result : results)
@@ -1383,6 +1401,7 @@ struct AsyncIoStorageProbe
     const std::vector<uint8_t> actual{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
     Require(actual == expected, "the worker writes the saved block, fluid, light and weather after world retirement");
     return {{"status", "PASS"}, {"limit", limit}, {"chunk_owners", chunks}, {"field_owners", fields},
+            {"source_queued",queued_source},{"source_returned",returned_source},{"source_retired",Admission(io)},
             {"snapshot_bytes", bytes_per_snapshot}, {"queued_bytes", snapshot_bytes},
             {"padded_retired_before_write", true}, {"completed_without_snapshot", true},
             {"retired_credits", true}, {"physical_byte_match", true},
@@ -1529,6 +1548,70 @@ struct AsyncIoStorageProbe
             {"launch_request_per_worker", launch}, {"launch_requests", workers * launch},
             {"stack_reservation_bytes", reserve}, {"stack_committed_bytes", commit},
             {"follows_normal_destruction", true}, {"native_exit_observed", reserve != 0}};
+  }
+
+  static nlohmann::json RunAdmissionSource(const std::filesystem::path &root,
+                                          AsyncIoAdmissionQueryProbe query)
+  {
+    namespace fs=std::filesystem;
+    Require(fs::create_directories(root),"admission source fixture requires fresh output");
+    AsyncIoAdmissionSource expired;
+    size_t query_requests=SIZE_MAX;
+    {
+      Gate gate;UAsyncChunkIO io;Release resume{gate};
+      Park(io,gate,true);
+      const auto source=io.ReadAdmissionSource();
+      Require(source.limits==std::array<size_t,4>{256,256,1,1} && source.covered==15 &&
+        source.admitted==std::array<size_t,4>{} && source.completed==std::array<size_t,3>{} &&
+        source.TotalSlotsUpper()==514 && io.IsAdmissionSourceBound(source),"default actual four-family limits");
+      auto missing=source;missing.covered&=~1u;
+      auto overflow=source;overflow.limits[0]=SIZE_MAX;
+      auto below=source;below.admitted[0]=257;
+      auto zero=source;zero.limits[0]=0;
+      auto uncovered=source;uncovered.completed[0]=1;
+      auto forged=source;forged.limits[0]=257;
+      Require(!missing.Complete() && !overflow.TotalSlotsUpper() && !below.Complete() &&
+        !zero.Complete() && !uncovered.Complete() && !io.IsAdmissionSourceBound(forged),"unknown/missing/overflow/below-live/forged limits reject");
+      {
+        UAsyncChunkIO foreign;
+        Require(!foreign.IsAdmissionSourceBound(source),"source from another actual IO owner rejects");
+      }
+      Require(query && query(io,query_requests) && !query_requests,"eight refused-allocation source queries retain no strong owners");
+      expired=source;
+    }
+    Require(!expired.Complete(),"weak source does not keep retired IO counter payloads alive");
+
+    auto definitions=std::make_shared<UBlockDefinitionStorage>();BlockDefinition stone;
+    stone.Physics=BlockPhysicsProfile::Solid();definitions->ReplaceAll({{8,stone}},{{"stone",8}});
+    UBlockRegistry registry(nullptr,definitions);UChunkStorageService storage;UBlockWorld world;
+    world.SetBlock({1,2,3},8);const glm::ivec3 coord(0);
+    auto snapshot=world.GetChunkManager().MakeTerrainSaveSnapshot(coord);
+    const auto folder=(root/"reads").string();
+    Require(snapshot && storage.SaveChunk(coord,*snapshot,folder,registry),"save owned binary read fixture");
+    const auto loads=CheckLoadCredits(folder,coord,storage,registry);
+    const auto writes=CheckSaveSnapshotQueue(root/"writes");
+    const auto warmup=CheckIndexWarmup(root/"warmup",registry);
+    nlohmann::json flag_full,flag_returned,flag_retired;
+    {
+      UAsyncChunkIO io;
+      Require(fs::create_directories(root/"flags"),"create owned flag fixture directory");
+      Require(io.RequestSaveColumnLightFlags((root/"flags").string(),1,{}) &&
+        io.WaitForColumnLightFlagsSaveIdleFor(std::chrono::seconds(5)),"actual one-slot flag write completion");
+      flag_full=Admission(io);
+      Require(io.GetOutstandingFlagSaveCount()==1 && !io.RequestSaveColumnLightFlags((root/"flags").string(),2,{}),"held flag result refuses second writer");
+      auto results=io.DrainColumnLightFlagsSaves();
+      Require(results.size()==1 && results[0].success,"actual flag write succeeded");
+      auto alias=results;results.clear();flag_returned=Admission(io);
+      Require(io.GetOutstandingFlagSaveCount()==1,"returned flag aliases share one credit");
+      alias.clear();flag_retired=Admission(io);
+      Require(!io.GetOutstandingFlagSaveCount(),"last physical flag owner retires credit");
+    }
+    return {{"schema","async-io-admission-source-n11-i.v1"},
+      {"status","PASS_SCOPED_N11_I_ACTUAL_IO_CREDIT_SOURCE"},{"cases",3},{"query_count",8},{"query_requests",query_requests},
+      {"source_limits",{256,256,1,1}},{"source_total_limit",514},{"model_guards",true},{"foreign_and_expired_rejected",true},
+      {"loads",loads},{"writes",writes},{"warmup",warmup},
+      {"flag_full",flag_full},{"flag_returned",flag_returned},{"flag_retired",flag_retired},
+      {"N11_complete",false},{"whole_N_qualified",false}};
   }
 
   static nlohmann::json Run(const std::filesystem::path &root)
@@ -1722,5 +1805,11 @@ struct AsyncIoStorageProbe
 nlohmann::json RunAsyncIoStorageProbe(const std::filesystem::path &root)
 {
   return AsyncIoStorageProbe::Run(root);
+}
+
+nlohmann::json RunAsyncIoAdmissionSourceProbe(const std::filesystem::path &root,
+                                            AsyncIoAdmissionQueryProbe query)
+{
+  return AsyncIoStorageProbe::RunAdmissionSource(root,query);
 }
 } // namespace cutum

@@ -30,6 +30,25 @@
 
 namespace
 {
+bool CheckAdmissionSourceQueries(const cutum::UAsyncChunkIO &io,size_t &attempts)
+{
+  std::array<cutum::AsyncIoAdmissionSource,8> sources;
+  const auto initial=io.ReadAdmissionSource();
+  std::array<long,4> refs{};
+  for(size_t i=0;i<refs.size();++i)refs[i]=initial.owners[i].use_count();
+  bool okay=true;
+  {
+    observation::Scope refuse(0);
+    for(auto &source:sources)
+    {
+      source=io.ReadAdmissionSource();okay&=source.Complete() && io.IsAdmissionSourceBound(source);
+      for(size_t i=0;i<refs.size();++i)okay&=source.owners[i].use_count()==refs[i];
+    }
+    attempts=observation::Snapshot().attempts;
+  }
+  return okay && !attempts;
+}
+
 nlohmann::json CheckFlagWriter(const std::filesystem::path &root)
 {
   using cutum::UAsyncChunkIO;
@@ -424,6 +443,25 @@ int main(int argc, char **argv)
 {
   try
   {
+    if(argc==3 && std::string(argv[1])=="--admission-source")
+    {
+      const std::filesystem::path report=argv[2];
+      std::array<bool,3> boundary{};
+      {
+        cutum::UAsyncChunkIO io;const auto source=io.ReadAdmissionSource();
+        boundary={cutum::UAsyncChunkIO::kMaxOutstandingLoads==256 && !io.GetOutstandingLoadCount(),
+          source.admitted==std::array<size_t,4>{},source.Complete() && io.IsAdmissionSourceBound(source)};
+      }
+      if(boundary!=std::array<bool,3>{true,true,true})
+      {
+        nlohmann::json failed={{"schema","async-io-admission-source-n11-i.v1"},{"status","FAIL"},
+          {"boundary_checks",boundary},{"exception","actual load credit-cap source boundary"},{"N11_complete",false}};
+        std::ofstream out(report);out<<failed.dump(2)<<'\n';return 1;
+      }
+      const auto stamp=std::chrono::steady_clock::now().time_since_epoch().count();
+      auto result=cutum::RunAsyncIoAdmissionSourceProbe(report.string()+".data-"+std::to_string(stamp),CheckAdmissionSourceQueries);
+      result["boundary_checks"]=boundary;std::ofstream out(report);out<<result.dump(2)<<'\n';return out?0:1;
+    }
     const std::filesystem::path report = argc > 1 ? argv[1] : "async-io-storage.json";
     const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
     const auto folder = report.string() + ".data-" + std::to_string(stamp);

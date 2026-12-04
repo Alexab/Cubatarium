@@ -200,6 +200,29 @@ std::shared_ptr<AsyncIoCredit> UAsyncChunkIO::ReserveFlagSave()
   return ReserveIoCredits(OutstandingFlagSaves, kMaxOutstandingFlagSaves, 1);
 }
 
+AsyncIoAdmissionSource UAsyncChunkIO::ReadAdmissionSource() const
+{
+  AsyncIoAdmissionSource out;out.io=this;
+  out.owners={OutstandingLoads,OutstandingWrites,OutstandingFlagSaves,OutstandingIndexWarmups};
+  out.admitted={GetOutstandingLoadCount(),GetOutstandingWriteCount(),GetOutstandingFlagSaveCount(),GetOutstandingIndexWarmupCount()};
+  out.limits[0]=kMaxOutstandingLoads;out.covered|=1; // Actual load credit-cap source.
+  out.limits[1]=kMaxOutstandingWrites;out.covered|=2;
+  out.limits[2]=kMaxOutstandingFlagSaves;out.covered|=4;
+  out.limits[3]=kMaxOutstandingIndexWarmups;out.covered|=8;
+  out.completed={CompletedLoads.Size(),CompletedSaves.Size(),CompletedColumnLightFlagsSaves.Size()};
+  return out;
+}
+
+bool UAsyncChunkIO::IsAdmissionSourceBound(const AsyncIoAdmissionSource &source) const noexcept
+{
+  if(source.io!=this || !source.Complete() || source.limits!=std::array<size_t,4>{
+      kMaxOutstandingLoads,kMaxOutstandingWrites,kMaxOutstandingFlagSaves,kMaxOutstandingIndexWarmups})return false;
+  const std::array counters{&OutstandingLoads,&OutstandingWrites,&OutstandingFlagSaves,&OutstandingIndexWarmups};
+  for(size_t i=0;i<counters.size();++i)
+    if(source.owners[i].owner_before(*counters[i]) || counters[i]->owner_before(source.owners[i]))return false;
+  return true;
+}
+
 struct UAsyncChunkIO::SaveFlagsJob
 {
   std::shared_ptr<AsyncIoCredit> credit;
@@ -426,7 +449,7 @@ bool UAsyncChunkIO::RequestDiskIndexWarmup(
 {
   if (worldFolder.empty())
     return false;
-  auto credit = ReserveIoCredits(OutstandingIndexWarmups, 1, 1);
+  auto credit = ReserveIoCredits(OutstandingIndexWarmups, kMaxOutstandingIndexWarmups, 1);
   if (!credit)
     return false;
   EnqueueBackgroundIo(IndexWarmupJob{std::move(credit), this, storage, worldFolder});

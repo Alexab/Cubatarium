@@ -6,6 +6,7 @@
 #include "World/Chunks/ChunkGenerationToken.h"
 #include "World/IO/ChunkStorageTypes.h"
 #include "World/IO/AsyncIoStorage.h"
+#include "World/IO/AsyncIoAdmissionSource.h"
 #include "World/IO/ReadyDataAdmission.h"
 #include "World/Lighting/PersistedSectionLightTypes.h"
 #include <algorithm>
@@ -220,6 +221,10 @@ public:
   static constexpr size_t kMaxOutstandingLoads = 256;
   static constexpr size_t kMaxOutstandingWrites = 256;
   static constexpr size_t kMaxOutstandingFlagSaves = 1;
+  static constexpr size_t kMaxOutstandingIndexWarmups = 1;
+  AsyncIoAdmissionSource ReadAdmissionSource() const;
+  // Requires this live submitting owner; does not certify a world/frame epoch.
+  bool IsAdmissionSourceBound(const AsyncIoAdmissionSource &source) const noexcept;
   size_t GetOutstandingLoadCount() const noexcept
   { return OutstandingLoads->load(std::memory_order_relaxed); }
   size_t GetOutstandingWriteCount() const noexcept
