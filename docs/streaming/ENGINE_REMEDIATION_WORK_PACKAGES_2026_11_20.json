@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "35/42 packages;A01/A02 accepted;23 execution cards remain. N10 full8 accepted only with required committed witness linking all26 fresh original Release consumers plus independent cold9,and3 genuine source negative controls with same-legacy cold isolation. A05 becomes10/32,P2 becomes2/8,whole N/A05 remain OPEN. Actual generation request1024/configured metadata/retained8 and source footprint24->1,old settings/recaptured content,same owner transfer/refusal/cancel/retire,query0;source-counter factory304/11 kinds and buffer equality38088 verified. Original all4 transient ControlMemory0 refusal predicates,all24 runtime inline rows,full vegetation and qualified exact-seed parity (original historical file immutable;proven legacy hybrid2-value correction;independent cold90 equality),codec/storage/worker/returned/runtime/shutdown PASS unchanged. Historical FAILs preserved. NEXT N11:actual cold IO results/plans/retries/save-veto/resident overlap. All N12-N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/A-V/S0-S6/stage exits retained;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new desktop/native/canonical acceptance;canonical before later native/final acceptance. Root sequential,no agents without acute necessity;no W81/OS scan or audit restart.",
+  "next_action": "35/42 packages;A01/A02 accepted;23 execution cards remain. N10 full8 remains accepted at sealed witness. N11_I accepted only with committed phase witness:actual IO credit caps256loads/256writes/1flags/1warmup from real reservation sources and weak existing counter identity,full ready/returned/requeue/cancel/alias/last-owner retirement;8 source queries allocate0 and add no strong owners;no IO instance fields/counters/TLS added. Genuine actual load-cap omission expectedFAIL with exact restore;fresh original full async IO consumer PASS.514 is credit-slot upper,not a column N or process bound. N11 OPEN3/8,A05 still10/32. NEXT N11_II:I04 actual plans32/combined cooldown256/resident lane;I05 save/ACK/receipt/pending-marker producer binding and resident overlap (manual uncredited marks cannot qualify from current count);I06 validated slice footprint/partial/AIR/cancel/world replacement. Then I07/I08 full N11 acceptance. All N12-N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/A-V/S0-S6/stage exits retained;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. Root sequential,no agents without acute necessity;Release only,no W81/OS scan/full audit restart;canonical before later native/final acceptance.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -2772,8 +2772,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 125702,
-      "sha256": "1386651e80a4f6eacfe10846f48a1ac91fd8104a69855bffa7285fc685ad09e8"
+      "size_bytes": 128929,
+      "sha256": "10c14c22b953c474ef94fcdf0b9252b4e64a8e37751457454b259d34b5003bcd"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -2784,7 +2784,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05.N11 cold IO result/plan/retry/save-veto cardinality and resident overlap;N10 full8 only with required committed witness,A05 10/32,23cards remain",
+    "next_primary": "A05.N11_II I04 plans/retries,I05 save/pending-mark protocol,I06 validated install/resident overlap;N11 3/8 only with committed phase witness,A05 10/32,23cards remain",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -3780,6 +3780,29 @@
       "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/checkpoint-r1/n10-full-acceptance.json",
       "schema": "a05-n10-full-committed-acceptance.v1",
       "status": "PASS_COMMITTED_FULL8_N10_GENERATION_SOURCE"
+    }
+  },
+  "a05_n11_i_io_admission_source_progress_2026_12_04": {
+    "status": "PASS_SCOPED_N11_I_ACTUAL_IO_CREDIT_SOURCE",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N11_I_IO_ADMISSION_SOURCE_2026_12_04.json",
+      "size_bytes": 5359,
+      "sha256": "9f35ab3720b8e82406139fef22ac9a421343e710b6d16ff7c89bb1055cb31fec"
+    },
+    "contract": {
+      "path": "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_CONTRACT_2026_12_04.json",
+      "size_bytes": 5215,
+      "sha256": "5d54dd3ee0bc84c61259e49af9ad851114a47102b86585c99c03d174c79ec68a"
+    },
+    "N11_cases": "3/8",
+    "N11_phases": "1/3",
+    "N11_complete": false,
+    "A05_cases": "10/32_UNCHANGED",
+    "whole_N_qualified": false,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-i-io-admission-source-execution-r1/checkpoint-r1/n11-i-acceptance.json",
+      "schema": "a05-n11-i-committed-acceptance.v1",
+      "status": "PASS_COMMITTED_SCOPED_N11_I_IO_ADMISSION_SOURCE"
     }
   }
 }

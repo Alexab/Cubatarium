@@ -1570,7 +1570,9 @@
         "docs/streaming/S4_02_A05_N10_III_PARITY_DIAGNOSTIC_CONTRACT_2026_12_04.json",
         "docs/streaming/S4_02_A05_N10_III_PARITY_ORACLE_CONTRACT_2026_12_04.json",
         "docs/streaming/S4_02_A05_N10_III_PARITY_ORACLE_QUALIFICATION_2026_12_04.json",
-        "docs/streaming/S4_02_A05_N10_GENERATION_SOURCE_2026_12_04.json"
+        "docs/streaming/S4_02_A05_N10_GENERATION_SOURCE_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_CONTRACT_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N11_I_IO_ADMISSION_SOURCE_2026_12_04.json"
       ],
       "case_ids": [
         "LIMIT-C1.Q01",
@@ -1822,13 +1824,33 @@
             "status": "PASS_COMMITTED_FULL8_N10_GENERATION_SOURCE"
           },
           "next": "N11_COLD_IO_RESULT_PLAN_RETRY_SAVE_VETO_AND_RESIDENT_OVERLAP"
+        },
+        {
+          "increment": "N11_I actual four-family IO credit source",
+          "status": "PASS_SCOPED_N11_I_ACTUAL_IO_CREDIT_SOURCE",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A05_N11_I_IO_ADMISSION_SOURCE_2026_12_04.json",
+            "size_bytes": 5359,
+            "sha256": "9f35ab3720b8e82406139fef22ac9a421343e710b6d16ff7c89bb1055cb31fec"
+          },
+          "source_commit": "dedf25b8824d602bb32f258cedf56474f94165e6",
+          "N11_cases": "3/8",
+          "N11_complete": false,
+          "A05_cases": "10/32_UNCHANGED",
+          "whole_N_qualified": false,
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-i-io-admission-source-execution-r1/checkpoint-r1/n11-i-acceptance.json",
+            "schema": "a05-n11-i-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_N11_I_IO_ADMISSION_SOURCE"
+          },
+          "next": "N11_II_I04_I05_I06"
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N11_NEXT",
+        "status": "IN_PROGRESS_P2_N11_I_ACCEPTED_II_NEXT",
         "certificate": {
           "path": "docs/streaming/S4_02_A05_N10_GENERATION_SOURCE_2026_12_04.json",
           "size_bytes": 21273,
@@ -1881,7 +1903,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N11_COLD_IO_RESULT_PLAN_RETRY_SAVE_VETO_AND_RESIDENT_OVERLAP",
+        "current_substep": "N11_II_PERSISTENCE_PLAN_SAVE_METADATA_AND_RESIDENT_OVERLAP",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -2030,6 +2052,45 @@
           "path": "build/desktop-msvc/s4-blockmerge-source/a05-n09-residency-source-execution-r2/checkpoint-r1/n09-acceptance.json",
           "schema": "a05-n09-committed-acceptance.v1",
           "status": "PASS_COMMITTED_SCOPED_N09_RESIDENCY_SOURCE"
+        },
+        "io_source_execution": {
+          "status": "IN_PROGRESS_N11_I_ACCEPTED_II_NEXT",
+          "contract": {
+            "path": "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_CONTRACT_2026_12_04.json",
+            "size_bytes": 5215,
+            "sha256": "5d54dd3ee0bc84c61259e49af9ad851114a47102b86585c99c03d174c79ec68a"
+          },
+          "certificate": {
+            "path": "docs/streaming/S4_02_A05_N11_I_IO_ADMISSION_SOURCE_2026_12_04.json",
+            "size_bytes": 5359,
+            "sha256": "9f35ab3720b8e82406139fef22ac9a421343e710b6d16ff7c89bb1055cb31fec"
+          },
+          "cases_complete": 3,
+          "cases_total": 8,
+          "completed_cases": [
+            "I01",
+            "I02",
+            "I03"
+          ],
+          "remaining_cases": [
+            "I04",
+            "I05",
+            "I06",
+            "I07",
+            "I08"
+          ],
+          "phases_complete": 1,
+          "phases_total": 3,
+          "last_completed_phase": "N11_I",
+          "current_phase": "N11_II",
+          "current_substep": "I04_PLAN_AND_RETRY_SOURCE_I05_SAVE_MARK_PROTOCOL_I06_INSTALL_RESIDENT_OVERLAP",
+          "N11_complete": false,
+          "whole_N_qualified": false,
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-i-io-admission-source-execution-r1/checkpoint-r1/n11-i-acceptance.json",
+            "schema": "a05-n11-i-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_N11_I_IO_ADMISSION_SOURCE"
+          }
         }
       },
       "metrics_p1_increment_only": {
@@ -2113,6 +2174,19 @@
         "reused_exact_source_expected_fail_controls": 0,
         "build_seconds": 86.0558301997371,
         "verification_seconds": 30.074896599864587,
+        "agent_count_launched": 0,
+        "forecast": null
+      },
+      "metrics_n11_i_increment_only": {
+        "scope": "Measured first N11 source phase only;not forecast",
+        "coding_active_seconds": null,
+        "N11_cases_expected_this_phase": 3,
+        "N11_cases_pass_this_phase": 3,
+        "N11_cases_untested_this_phase": 0,
+        "genuine_expected_fail_controls": 1,
+        "original_full_consumer": "PASS",
+        "build_seconds": 182.2619082001038,
+        "verification_seconds": 6.783208699896932,
         "agent_count_launched": 0,
         "forecast": null
       }
