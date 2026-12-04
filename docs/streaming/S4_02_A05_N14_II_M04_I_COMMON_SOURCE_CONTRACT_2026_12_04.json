@@ -1,0 +1,25 @@
+{
+  "schema":"s4.02.a05.n14-m04-i-common-source-contract.v1",
+  "status":"REGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+  "parent":"docs/streaming/S4_02_A05_N14_II_M04_RECORD_BIRTH_CONTRACT_2026_12_04.json",
+  "inventory":"docs/streaming/S4_02_A05_N14_II_M04_WRITER_INVENTORY_2026_12_04.json",
+  "scope":"M04.I B01/B02 common creation contribution only. World/MarkRelit/flow/coordinator/diagnostic semantic producer domains B03-B05,full B06-B08 and whole M04 remain OPEN. N14 remains3/8,A05 13/32,P2 5/8.",
+  "mechanism":"Actual UWorld construction privately binds its own record store to its real manager input-clock identity and frame. Every actual public store API supplies its actual key/protocol to a shared new-key path. That path declares before allocator insertion;existing keys and existing noncreating branches do not declare. Query reads fixed declaration state,not a record census. Immutable last-input provenance is an observation of the actual call,not a label supplied by the test. Fixed per-store state is priced in root/object sizeof;ColumnRecord/StoredRecord and304*(N+1) stay unchanged.",
+  "checks":[
+    {"id":"D1","gate":"Actual bound world/store source and raw new-key allocation boundary. Independent existing data/physical nodes and before-allocation input witness survive genuine omission of the actual Raw getter source row;only complete source qualification fails [true,true,false]."},
+    {"id":"D2","gate":"All11 APIs with cold and existing keys preserve exact real arguments and fields. Existing-key rewrites/coalescing allocate0 and declare0. Missing Absent stage and zero debt mask create0;missing ClearFaceDebt keeps original creating semantics."},
+    {"id":"D3","gate":"For each of11 cold API paths,real original node allocation prefixes are refused with old data/record intact. Before-allocation test observer reads only real source fields and actual store state;no production test hook or owning callback is added. Source declaration remains conservative and original retry succeeds."},
+    {"id":"D4","gate":"Actual erase/recreate/clear separates physical lifetime and declaration interval. Unbound standalone source remains unsupported even when its allocator bytes are known. Actual root/store/world/clock/frame association,foreign/stale/expired/same-address/missing/forged/checked sum and source exhaustion controls reject supported zero."},
+    {"id":"D5","gate":"Eight current/stale/empty/unknown passive queries allocate0 under persistent ordinary refusal and preserve strong counts. Record payload and allocator node/sentinel304 unchanged. Fixed added per-store bytes equal world/root/coallocation size delta,with no added allocation requests or hidden nodes."},
+    {"id":"D6","gate":"Fresh focused plus restored focused,actual omitted Raw row and exact source restoration,original world/root/ColumnFlow consumers at same final frozen Release source. Independent raw/source/allocator reader and scoped receipt/index/ledger/commit witness. M04 remains OPEN B03-B08;no global/default producer N qualification."}
+  ],
+  "commands":[
+    ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test root_storage_source_test column_flow_scheduler_test --parallel 8",
+    "world_owned_storage_test.exe --column-record-birth-source <fresh-report>",
+    "world_owned_storage_test.exe <fresh-original-world-report>;root_storage_source_test.exe <fresh-report>;column_flow_scheduler_test.exe"
+  ],
+  "timeouts_seconds":{"each_build_test_or_reader":1200},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m04-record-birth-execution-r1;append-only after source changes;inventory/freeze/build/before-allocation/11API/refusal/omission/restoration/current-consumers/independent/checkpoint/commit witness",
+  "preserved":"Complete parent M04 B01-B08 and full N14 M05-M08,N15/N16/P3/P4 and original A-V/S0-S6 remain. Source attempts since actual clear are a current common creation contribution,not a configured finite future envelope;M06 must still supply all checked producer/transient bounds. No new tolerances,audit restart,W81/OS scan or agents. Release only,build/native/GL serial."
+}
