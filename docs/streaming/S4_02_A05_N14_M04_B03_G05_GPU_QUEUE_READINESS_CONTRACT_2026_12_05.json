@@ -1,0 +1,24 @@
+{
+  "schema":"s4.02.b03.g05.real-gpu-queue-readiness.v1",
+  "status":"REGISTERED_BEFORE_OBSERVATION_CODE_NOT_ACCEPTED",
+  "source_head":"cf3c79a12e19613483c12411481c085468a0afea",
+  "accepted_G04":"docs/streaming/S4_02_A05_N14_M04_B03_G04_PLANNER_PROGRESS_2026_12_05.json",
+  "purpose":"Observe the actual prerequisite for original G05 R02/R03/R04 without inventing queue entries,driver calls,classification flags or publication IDs. This is a finite readiness observation,not G05 acceptance or a replacement for its full original fault/native gates.",
+  "producer_queue_owner_install_consumer":"Real closed Full/Flat calculation and current baked predecessor -> actual backend factory from queried GL caps -> normal async capture/worker/completed result -> real ApplyMeshResult/EnsureGpuPipeline/IsReady -> PendingGpuApplies -> actual MarkRelit snapshot/planner/Execute -> real drain/current publication. Keep the immutable predecessor until an actual successor is installed.",
+  "finite_cases":[
+    {"id":"normal/full","steps":"Use the existing physical enclosure unchanged;enable real async/packed settings and bind the actual selected mesher. Admit one real repair request,wait for a real completed worker result with zero apply/consume budgets,then drain that result normally into the GPU queue. Observe queued/inflight/Dirty/program state,one actual MarkRelit call,and real consumer. Do not require stall if the actual planner skips an inflight owner."},
+    {"id":"completed-repair/full","steps":"Same actual setup/worker. After the worker result is genuinely completed and before applying it,call the public RequeueDirtyPriority API once without changing the source revision. Apply the result normally;observe whether the existing retry owner and real queued GPU work coexist. Only if the actual state has both may real repeated MarkRelit calls demonstrate stall/PreferKick. No record counters,queue flags or inputs are assigned."},
+    {"id":"normal/flat","steps":"Actual CPU-Flat backend selection with explicit force-CPU runner setting. Observe its genuine non-GPU disposition and consumer;do not make Flat produce a Full-only GPU/stall condition."}
+  ],
+  "observations":["queried GL/GLSL/caps and actual backend name","real GPU pipeline readiness,queued/kicked counts and target ownership","actual completed worker/result/source revisions before/after retry","actual Dirty/inflight/RAA and immutable predecessor/data","actual R02 stall and R04 progress counters for first/repeated notifications","actual consumer/current publication and queued owner retirement"],
+  "gates":"Fresh GL process per case;unchanged source/head/executable during checks;actual positive queue/program prerequisite must be observed before any G05 refusal suite. Backend labels or ComputeDispatchCount alone do not prove GPU execution. Failure/unreached remains INCOMPLETE with raw state;do not loosen thresholds or fabricate an owner to make a case run.",
+  "allowed_changes":"One new allocator-free shared observation fixture and a new explicit world_owned_storage_test CLI selector. Existing accepted shared case bodies and all production code stay unchanged. No application allocator hook,PMR replacement,new production field,cached diagnostic flag or backend-capability override.",
+  "commands":[". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1","cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8","world_owned_storage_test.exe --relit-gpu-readiness normal full <fresh-json>","world_owned_storage_test.exe --relit-gpu-readiness completed-repair full <fresh-json>","world_owned_storage_test.exe --relit-gpu-readiness normal flat <fresh-json>"],
+  "timeouts_seconds":{"build_or_process_wrapper":1200,"physical_original_limit":10,"observation_loop_budget":8},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-gpu-readiness-execution-r1",
+  "next_after_observation":"Use actual first divergence/state to register the full finite G05 branch/profile/cutoff/native contract. R03 still requires actual enter OpenSky application and exact current demand. Reuse accepted G04 R04 proof where sufficient. Reconcile R03 same-key dominance from the sole production Execute caller in G06;never inject a cross-key plan. Distinct sync baked geometry-hash/registry-domain and other executor readers stay OPEN for M04/B05.",
+  "scope":"Accepted G01-G04/C02/C03 preserved;G05/G06,C04/B03,M04/N14/A05 and full S0-S6 remain OPEN.35/42 packages,23 cards,A05 13/32,N14 3/8,M04 2/8,B03 2/6. No audit restart,W81/OS scan,new tolerances or agents. Release only;build/GL/native serial.",
+  "G05_complete":false,
+  "C04_complete":false,
+  "B03_complete":false
+}
