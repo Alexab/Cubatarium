@@ -1,0 +1,292 @@
+{
+  "schema": "s4.02.a05.n13-ii-e04-e05.producer-source.v1",
+  "status": "PASS_SCOPED_N13_E04_E05_PRODUCERS_REQUIRES_COMMITTED_WITNESS",
+  "date": "2026-12-04",
+  "source_commit": "6c3b9233411fe46719913ecc19c1a0285a2370f6",
+  "source_sha256": "2cd7484935aa3bdf5e67239d6b77a49e6029958f51164f0665b9931cb4e9aaad",
+  "original_contract": {
+    "path": "docs/streaming/S4_02_A05_N13_DIRECT_MUTATION_CONTRACT_2026_12_04.json",
+    "size_bytes": 9166,
+    "sha256": "af0099aae3ed69c7bf5a26e0b57421a1b4e7c4c07a8e572c9370ef2f28b25e10"
+  },
+  "producer_contract": {
+    "path": "docs/streaming/S4_02_A05_N13_II_PRODUCER_SOURCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 5124,
+    "sha256": "a512d1eb8a4081d46ca5457d45962079db479258f150de1159dd3014b3962759"
+  },
+  "falling_fix_contract": {
+    "path": "docs/streaming/S4_02_A05_N13_II_FALLING_PREPARATION_FIX_2026_12_04.json",
+    "size_bytes": 2743,
+    "sha256": "2b0ad8744f7f421ffb87fd0f867e189de436589ba9b73c2aca912182709c56d5"
+  },
+  "prefab_reader_contract": {
+    "path": "docs/streaming/S4_02_A05_N13_II_PREFAB_CURRENT_READER_2026_12_04.json",
+    "size_bytes": 2312,
+    "sha256": "8bc50b0b11e65f6726b326df124a424453f19977e98af0b61a8c5c28935cb8e7"
+  },
+  "prior_I_certificate": {
+    "path": "docs/streaming/S4_02_A05_N13_I_COMMON_CREATION_SOURCE_2026_12_04.json",
+    "size_bytes": 11600,
+    "sha256": "e765b04a679f9c25fbd51a1423eeace8d67ca625ab9d03b66034ae4f0feabc4b"
+  },
+  "prior_I_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/checkpoint-r1/n13-i-acceptance.json",
+    "schema": "a05-n13-i-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N13_I_COMMON_CREATION_SOURCE"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-producer-source-execution-r3/checkpoint-r1/n13-ii-e04-e05-acceptance.json",
+    "schema": "a05-n13-ii-e04-e05-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N13_E04_E05_ACTUAL_PRODUCERS"
+  },
+  "accepted_increment": "Actual immutable old/new signed prefab placement,all3 cold prefix refusals,same/foreign/no-op callbacks and removal bind only actual destination managers. Actual falling definition/registry overloads exposed source-cell clearing before cold destination preparation;both now EnsureChunk before changing original cell. The identical producer fixture proves old block0 in historical failed baseline versus42 retained on refusal and successful ordinary retry in both fixed overloads. Actual fluid fill and material reactions preserve cold/decoded AIR/decor/solid/liquid/permeable/packed-fluid/fire semantics. Existing prefab regression is corrected to read current GetShared publications after rebind and additionally prove old/failed predecessor immutability;production library unchanged. All8 producer groups,current common source and all4 original regressions pass.",
+  "original_cases": [
+    {
+      "id": "E04",
+      "status": "PASS"
+    },
+    {
+      "id": "E05",
+      "status": "PASS"
+    }
+  ],
+  "subchecks": [
+    {
+      "id": "P1",
+      "status": "PASS"
+    },
+    {
+      "id": "P2",
+      "status": "PASS"
+    },
+    {
+      "id": "P3",
+      "status": "PASS"
+    },
+    {
+      "id": "P4",
+      "status": "PASS"
+    },
+    {
+      "id": "P5",
+      "status": "PASS"
+    },
+    {
+      "id": "P6",
+      "status": "PASS"
+    },
+    {
+      "id": "P7",
+      "status": "PASS"
+    },
+    {
+      "id": "P8",
+      "status": "PASS"
+    },
+    {
+      "id": "P9",
+      "status": "PASS"
+    },
+    {
+      "id": "P10",
+      "status": "REQUIRES_COMMITTED_WITNESS"
+    }
+  ],
+  "producer_groups": {
+    "P1": {
+      "actual_source": {
+        "actual_resident_columns": 4,
+        "columns_upper": 4,
+        "complete": true,
+        "covered": 3,
+        "declarations": [
+          4,
+          0
+        ],
+        "epoch": 1,
+        "input_revision": 8,
+        "revision": 5
+      },
+      "old_new_voxels": [
+        3,
+        1
+      ],
+      "old_snapshot_retained": true,
+      "preallocation_declarations_current": true,
+      "preallocation_observations": 3
+    },
+    "P2": {
+      "callback_calls": 9,
+      "foreign_source_rejected_at_nominal": true,
+      "foreign_target_upper": 3,
+      "nominal_target_upper": 0,
+      "noop_actual_upper": 0,
+      "noop_stats": 3,
+      "same_target_upper": 3
+    },
+    "P3": {
+      "creation_upper": 1,
+      "old_content_stale": true,
+      "removed": 3,
+      "solid_preserved": true
+    },
+    "P4": {
+      "actual_final_columns": 3,
+      "actual_refusal_prefixes": 3,
+      "all_authored_values_preserved": true,
+      "retry_upper": 4
+    },
+    "P5": {
+      "floor_noop": true,
+      "ordinary_upper": 2,
+      "overloads": [
+        {
+          "old_block_after_refusal": 42,
+          "ordinary_before_allocation": true,
+          "preserved": true,
+          "refused": true,
+          "registry_overload": false,
+          "retried": true,
+          "source_upper_after_refusal": 2
+        },
+        {
+          "old_block_after_refusal": 42,
+          "ordinary_before_allocation": true,
+          "preserved": true,
+          "refused": true,
+          "registry_overload": true,
+          "retried": true,
+          "source_upper_after_refusal": 2
+        }
+      ],
+      "retry_upper": 3
+    },
+    "P6": {
+      "cold_fill_upper": 0,
+      "decoded_air_fill_upper": 1,
+      "decoded_lineage_preserved": true,
+      "decor_kind_and_level": true,
+      "materialized_upper": 2,
+      "permeable_preserves_fluid": true,
+      "solid_and_air_clear_fluid": true
+    },
+    "P7": {
+      "cold_contact_upper": 2,
+      "decoded_contact_then_materialization_upper": 4,
+      "fire_conversion": true,
+      "reacted_contacts": 1,
+      "shadow_noop": true,
+      "unknown_neighbor_preserved": true
+    },
+    "P8": {
+      "query_attempts": 0,
+      "query_count": 8,
+      "strong_owners_preserved": true
+    }
+  },
+  "current_routes": {
+    "producer": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-producer-source-execution-r3/final-producer-r1/outcome.json",
+        "size_bytes": 667958,
+        "sha256": "40fc503fd6173e1d81e26a0672c9a1951517dc4c0036a06749f8efaecee0ea55"
+      },
+      "status": "PASS_CURRENT_RELEASE_ROUTE"
+    },
+    "common": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-producer-source-execution-r3/final-common-r1/outcome.json",
+        "size_bytes": 667934,
+        "sha256": "9d0ec0ddad9194330bd425e8039521745ec4705b5b983772fd3605d7bfbfd61f"
+      },
+      "status": "PASS_CURRENT_RELEASE_ROUTE"
+    },
+    "prefab": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-producer-source-execution-r3/final-prefab-r1/outcome.json",
+        "size_bytes": 667489,
+        "sha256": "d5934f2daf3d806d1f7cd6dba349379abddf93373caee28c000e132a3f30578b"
+      },
+      "status": "PASS_CURRENT_RELEASE_ROUTE"
+    },
+    "falling": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-producer-source-execution-r3/final-falling-r1/outcome.json",
+        "size_bytes": 667499,
+        "sha256": "c28f646747b04b648a75172d69755581ec44606d337c282518c4d6ae5e89ccae"
+      },
+      "status": "PASS_CURRENT_RELEASE_ROUTE"
+    },
+    "fluid": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-producer-source-execution-r3/final-fluid-r1/outcome.json",
+        "size_bytes": 667475,
+        "sha256": "aab4f88d58811fbf5e9e8cb6de82a06f93a1c3a3b71e16036ef81fc01eb1c81f"
+      },
+      "status": "PASS_CURRENT_RELEASE_ROUTE"
+    },
+    "material": {
+      "outcome": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-producer-source-execution-r3/final-material-r1/outcome.json",
+        "size_bytes": 667499,
+        "sha256": "d2cf4cd53de2434b6f16a8b0ab0b720641e7fc7a9e7a819094e2e16bb8149e5c"
+      },
+      "status": "PASS_CURRENT_RELEASE_ROUTE"
+    }
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-producer-source-execution-r3/independent-verification.json",
+    "size_bytes": 19263,
+    "sha256": "b9fb240d88dbdcbc0f070a6fad81bcf4bf4ab27cb3c27803a9b68ee4f8be00c0"
+  },
+  "historical_falling_baseline": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-producer-source-execution-r1/baseline-run-r1/outcome.json",
+    "size_bytes": 667981,
+    "sha256": "235646b3664ca33cd629d5957a3f52c4bbfed2d48ac36d697f828b5e8bef186c"
+  },
+  "historical_prefab_reader_failure": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-producer-source-execution-r2/final-prefab-r1/outcome.json",
+    "size_bytes": 667519,
+    "sha256": "b4596bf93ec43b905819444104210354b68d033a01bfb37fbfb83d7bae0260c4"
+  },
+  "metrics": {
+    "scope": "N13 E04/E05 only;E06 and full N13 remain required",
+    "original_cases_expected": 2,
+    "original_cases_pass": 2,
+    "producer_groups": 8,
+    "current_Release_routes": 6,
+    "original_regressions": 4,
+    "falling_overloads": 2,
+    "all_prefab_refusal_prefixes": 3,
+    "historical_data_loss_proved": true,
+    "same_fixture_fixed_old_block": 42,
+    "current_common_source_positive": true,
+    "common_production_dependencies_unchanged": true,
+    "new_per_column_fields": 0,
+    "canonical_current_source_verified": false,
+    "desktop_native_run": false,
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "N13_cases": "5/8",
+  "N13_complete": false,
+  "A05_cases": "12/32",
+  "A05_P2_cases": "4/8",
+  "whole_N_qualified": false,
+  "whole_default18_or_process_qualified": false,
+  "canonical_current_source_verified": false,
+  "desktop_native_run": false,
+  "full_native_visual_performance_qualified": false,
+  "full_S0_S6_complete": false,
+  "remaining_original_cases": [
+    "E06",
+    "E07",
+    "E08"
+  ],
+  "scope_preserved": "No complete N13 source interval/pending producer domain/global N/default18/process/transaction/performance claim. E06,E07 current canonical/native/full original routes,E08 remain mandatory. Arbitrary external callback exceptions are not qualified by the narrow falling preparation fix. Accepted N13.I/N12/N11/N10/P1 remain pinned;full S0-S6 unchanged.",
+  "next_action": "35/42 packages;23 cards;A05 remains12/32,P2 4/8. N13 E01-E05 accepted only with scoped committed witnesses,N13 still OPEN5/8,phases1/3. Actual signed prefab/load/reload/held old versions/callback targets/removal/all3 cold prefix refusals pass. Actual both falling-rule overloads now prepare lower terrain before clearing original cell;unchanged fixture proves prior loss0 versus preserved42 and ordinary retry. Actual fluid/decor/solid/AIR/water/lava/fire/unknown-contact controls pass. Common source dependencies unchanged and current positive qualified;all4 original regressions PASS. Historical falling baseline and stale prefab-reader FAIL preserved. NEXT N13.II E06 actual streaming/nonstreaming/cooperative handoff and source intervals;then E07 full affected/current canonical/native,E08 full N13. Common declarations are not a configured global cap or proof of arbitrary pending inputs. N14-N16/P3/P4/A03/A04/all A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no agents."
+}

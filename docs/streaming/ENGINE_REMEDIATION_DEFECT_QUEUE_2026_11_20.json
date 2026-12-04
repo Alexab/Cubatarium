@@ -1146,7 +1146,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "35/42 packages;23 cards;A05 remains12/32,P2 4/8. N12 full8 acceptance retained at pinned source. N13.I common terrain creation source E01-E03 accepted only with committed witness:both actual geometry/decoded-AIR branches declare before allocation;fixed40 bytes per manager,no per-column growth;refusal/retry/clear/lifetime/current-source and zero-allocation queries proved. N13 OPEN3/8,phaseI1/3. NEXT N13.II E04 actual signed prefab/removal/explicit callback target,then E05 falling/fluid/material rules,E06 streaming/nonstreaming/cooperative handoff. Common producer declarations since clear are not a configured admission ceiling,full N13/global N/default18/process proof. E07 original affected/full current canonical/native and E08 full N13 acceptance remain. N14-N16/P3/P4/A03/A04/all A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no agents.",
+  "next_action": "35/42 packages;23 cards;A05 remains12/32,P2 4/8. N13 E01-E05 accepted only with scoped committed witnesses,N13 still OPEN5/8,phases1/3. Actual signed prefab/load/reload/held old versions/callback targets/removal/all3 cold prefix refusals pass. Actual both falling-rule overloads now prepare lower terrain before clearing original cell;unchanged fixture proves prior loss0 versus preserved42 and ordinary retry. Actual fluid/decor/solid/AIR/water/lava/fire/unknown-contact controls pass. Common source dependencies unchanged and current positive qualified;all4 original regressions PASS. Historical falling baseline and stale prefab-reader FAIL preserved. NEXT N13.II E06 actual streaming/nonstreaming/cooperative handoff and source intervals;then E07 full affected/current canonical/native,E08 full N13. Common declarations are not a configured global cap or proof of arbitrary pending inputs. N14-N16/P3/P4/A03/A04/all A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no agents.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -3179,8 +3179,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 168578,
-      "sha256": "df82cf9f03ad440f1181cab4b168e098787a21c0b634bf7b35f2ebe40a78df92"
+      "size_bytes": 172143,
+      "sha256": "260f25aac1992138e27313ce69751f3bc2b70f0b1231848a38d125469cd8d023"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -3191,7 +3191,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05.N13.II E04 actual prefab writers and callback target controls,then E05 real physics/material,E06 streaming/nonstreaming handoff. N13.I scoped3/8 with committed witness;A05 remains12/32,P2 4/8,23cards remain",
+    "next_primary": "A05.N13.II E06 actual streaming/nonstreaming/cooperative handoff and source intervals;E04/E05 scoped accepted with committed witness,N13 still5/8,A05 12/32,P2 4/8,23cards remain",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -4501,6 +4501,24 @@
       "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/checkpoint-r1/n13-i-acceptance.json",
       "schema": "a05-n13-i-committed-acceptance.v1",
       "status": "PASS_COMMITTED_SCOPED_N13_I_COMMON_CREATION_SOURCE"
+    }
+  },
+  "a05_n13_ii_e04_e05_progress_2026_12_04": {
+    "status": "PASS_SCOPED_N13_E04_E05_PRODUCERS_REQUIRES_COMMITTED_WITNESS",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N13_II_E04_E05_PRODUCER_SOURCE_2026_12_04.json",
+      "size_bytes": 11518,
+      "sha256": "a89a0a229f7825893f05f3034d5af67f111e52d5fe3f64d475e53e9462b10533"
+    },
+    "N13_cases": "5/8",
+    "N13_complete": false,
+    "A05_cases": "12/32",
+    "A05_P2_cases": "4/8",
+    "whole_N_qualified": false,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-producer-source-execution-r3/checkpoint-r1/n13-ii-e04-e05-acceptance.json",
+      "schema": "a05-n13-ii-e04-e05-committed-acceptance.v1",
+      "status": "PASS_COMMITTED_SCOPED_N13_E04_E05_ACTUAL_PRODUCERS"
     }
   }
 }
