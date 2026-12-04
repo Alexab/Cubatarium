@@ -11292,8 +11292,21 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
       (!result.BoundaryOverlay.active ||
        result.BoundaryOverlay.missingNeighborFaces == 0) &&
       current_computed_candidate;
+  // Flat has no Full field-settlement obligation. Its first geometry still
+  // needs the exact current capture and revision; an existing demand must
+  // match, while an absent one is bound by the normal publication below.
+  const bool current_flat_geometry_candidate =
+      world.GetLightingConfigurationIdentity() ==
+          static_cast<uint64_t>(LightingMode::Flat) &&
+      result.lightInputs == MeshLightInputs::Baked &&
+      result.InputStampsValid && !refresh_after_accept_stale &&
+      stale_reason == MeshApplyStaleInputReason::Ok &&
+      (!slice_demand || demand_identity_current) &&
+      result.sourceRevision != 0 && result.sourceRevision == expected_revision &&
+      result.sourceRevision >= (slice_demand ? slice_demand->desired_geom_rev : 0);
   if (!had_mesh && !result.ProvisionalLightPreview &&
-      !current_computed_candidate && !verified_no_surface)
+      !current_computed_candidate && !current_flat_geometry_candidate &&
+      !verified_no_surface)
   {
     release_apply_owner();
     if (kChunkDemandShadow())

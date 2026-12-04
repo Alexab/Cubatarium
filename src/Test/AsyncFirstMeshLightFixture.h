@@ -45,6 +45,10 @@ inline Json Inspect(Fixture &f)
   },&recent);
   out["recent_jobs"]=std::move(recent.rows);out["completed_results"]=cache.GetMeshCompletedSize();
   out["awaiting_light"]=cache.IsGeometryAwaitingLight(f.coord);
+  const auto *demand=w.GetRenderDemandStore().Find(f.coord);
+  out["demand_present"]=demand!=nullptr;
+  out["demand_identity_current"]=demand&&chunk&&demand->world_epoch==cache.GetCaptureStore().WorldEpoch()&&demand->incarnation==chunk->GetIncarnation();
+  out["desired_geom"]=demand?demand->desired_geom_rev:0;
   return out;
 }
 inline void Configure(Fixture &f,const std::string &kind)
