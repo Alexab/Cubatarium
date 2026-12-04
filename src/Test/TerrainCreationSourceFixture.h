@@ -52,9 +52,9 @@ struct TerrainCreationSourceProbe
     const auto decoded=Air(registry,air_coord);
     world.SetBlock(first,8);Require(manager.InstallLoadedAirSlice(decoded,{{4,0,-5},7},7,false),"actual boundary AIR install");
     const auto source=manager.ReadTerrainCreationSource();
-    const std::array<bool,3> boundary{source.declarations==std::array<uint64_t,2>{1,1},
+    const std::array<bool,3> boundary{manager.GetResidentChunkCount()==1&&manager.GetResidentGeometryColumnCount()==1&&manager.HasDecodedTerrainSlice(air_coord),
       world.GetBlock(first)==8&&manager.HasLoadedAirSlice(air_coord)&&manager.HasDecodedTerrainSlice(air_coord)&&manager.GetResidentTerrainColumnCount()==2,
-      source.ColumnsUpper()==2&&manager.IsTerrainCreationSourceCurrent(source)};
+      source.declarations==std::array<uint64_t,2>{1,1}&&source.ColumnsUpper()==2&&manager.IsTerrainCreationSourceCurrent(source)};
     if(boundary!=std::array<bool,3>{true,true,true})return {{"schema","terrain-creation-source-n13-i.v1"},{"status","FAIL"},
       {"exception","actual common terrain creation source boundary"},{"boundary_checks",boundary},{"boundary_data_preserved",boundary[1]},
       {"source",View(manager)},{"N13_complete",false}};

@@ -103,6 +103,16 @@ FluidCellState UChunkManager::GetFluidState(glm::ivec3 worldPos) const
   return it->second->GetFluidLocal(WorldToLocal(worldPos));
 }
 
+TerrainCreationSource UChunkManager::ReadTerrainCreationSource() const noexcept
+{
+  TerrainCreationSource out;out.manager=this;out.clock=GetInputRevisionIdentity();
+  out.input_revision=GetInputRevision();out.epoch=TerrainCreation.GetEpoch();
+  out.revision=TerrainCreation.GetRevision();out.overflow=TerrainCreation.HasOverflow();
+  out.declarations[0]=TerrainCreation.Get(TerrainCreationCell::Geometry);out.covered|=1;
+  out.declarations[1]=TerrainCreation.Get(TerrainCreationCell::DecodedAir);out.covered|=2; // Actual decoded AIR creation source row.
+  return out;
+}
+
 void UChunkManager::SetBlock(glm::ivec3 worldPos, BlockId Id)
 {
   const glm::ivec3 chunkCoord = WorldToChunk(worldPos);

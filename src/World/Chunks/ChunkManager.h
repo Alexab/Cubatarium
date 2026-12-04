@@ -193,15 +193,7 @@ public:
     const auto identity=GetInputRevisionIdentity();
     return !source.clock.owner_before(identity)&&!identity.owner_before(source.clock);
   }
-  TerrainCreationSource ReadTerrainCreationSource() const noexcept
-  {
-    TerrainCreationSource out;out.manager=this;out.clock=GetInputRevisionIdentity();
-    out.input_revision=GetInputRevision();out.epoch=TerrainCreation.GetEpoch();
-    out.revision=TerrainCreation.GetRevision();out.overflow=TerrainCreation.HasOverflow();
-    out.declarations[0]=TerrainCreation.Get(TerrainCreationCell::Geometry);out.covered|=1;
-    out.declarations[1]=TerrainCreation.Get(TerrainCreationCell::DecodedAir);out.covered|=2; // Actual decoded AIR creation source row.
-    return out;
-  }
+  TerrainCreationSource ReadTerrainCreationSource() const noexcept;
   bool IsTerrainCreationSourceCurrent(const TerrainCreationSource &source) const noexcept
   {return source.Complete()&&source.Same(ReadTerrainCreationSource());}
   /// Changes for every resident data/light mutation and residency transition.
