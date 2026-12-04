@@ -45,9 +45,11 @@ struct Fixture
   }
   ChunkPopulateRequest Request(ProceduralGenerator mode=ProceduralGenerator::Overworld)
   {
-    ChunkPopulateRequest r{};r.chunkCoord={-2,0,-1};r.token={r.chunkCoord,17};r.settings.Generator=mode;
+    // Same deterministic fire-patch seed/origin as the accepted original
+    // generation-write-extents fixture; authored offsets cross signed XZ.
+    ChunkPopulateRequest r{};r.chunkCoord={0,0,0};r.token={r.chunkCoord,17};r.settings.Generator=mode;
     auto &s=r.settings;s.MinHeight=0;s.MaxHeight=64;s.SeaLevel=0;s.TerrainBackendMode=TerrainBackend::Heightmap;
-    s.WorldGenProfileVersion=3;s.Seed=410021;s.Ravines.enabled=false;
+    s.WorldGenProfileVersion=3;s.Ravines.enabled=false;
     s.FillWater=s.FillLava=false;s.FillFire=true;
     s.EnableTrees=s.EnableGroundCover=s.EnableDecoration=s.EnableStructures=s.EnableOres=s.EnableCaves=false;
     r.content=CaptureWorldGenContentSnapshot();return r;
@@ -79,7 +81,8 @@ int main(int argc,char **argv)
     Json variants=Json::array();variants.push_back({{"mode","Overworld"},{"installed",installed}});
     for(auto mode:{ProceduralGenerator::Flat,ProceduralGenerator::Heightmap})
     {
-      auto r=fixture.Request(mode);auto result=fixture.populator.Populate(r);const auto actual=Installed(result.buffer);
+      auto r=fixture.Request(mode);r.chunkCoord={-2,0,-1};r.token={r.chunkCoord,17};
+      auto result=fixture.populator.Populate(r);const auto actual=Installed(result.buffer);
       const auto s=result.buffer.GetGenerationColumnWriteSource();Require(s.Supported()&&s.columns_upper==1&&
         actual["contained"].get<bool>()&&actual["columns"].get<size_t>()<=1,"actual Flat/LegacyHash worker source");
       variants.push_back({{"mode",mode==ProceduralGenerator::Flat?"Flat":"LegacyHash"},{"installed",actual}});
