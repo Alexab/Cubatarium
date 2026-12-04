@@ -1146,7 +1146,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "35/42 packages;23 cards;A05 remains11/32,P2 3/8. K01/K02 and N11 full8/N10/P1/N09/A01/A02 retained. K03 checked grid and actual cumulative direct prewrite source accepted only with committed witness;N12 OPEN3/8,phaseI2/2,phaseII1/4. NEXT K04 actual captured cooperative queued/active/ready/returned/escaped output source and last owner;then K05 entry/handoff/retarget,K06 lifecycle/current world/epoch,K07/K08 full N12 acceptance. Direct declarations do not qualify worker/entry/global N. All N13-N16/P3/P4/A03/A04 actual18/default/C05/C06/E12/LIMIT/A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No audit restart/W81 scan/new tolerances;Release only,root sequential,no agents;canonical before later native/final acceptance.",
+  "next_action": "35/42 packages;23 cards;A05 remains11/32,P2 3/8. K04 actual cooperative physical8 output families,last moved/copied buffer ownership,sticky invalidation,captured inputs,retry/cancel/preinstall source and exact protocol12 accounting accepted only with committed witness. N12 OPEN4/8,phaseI2/2,phaseII2/4. NEXT K05 actual startup/predecessor/entry/streamer handoff and retarget leases;then K06 operation/world/frame/quiesce/replacement lifecycle,K07/K08 full N12 acceptance. All accepted K01-K03/N10/N11/P1/N09/A01/A02 retained. No global N/default18/C05/C06/E12/LIMIT or whole N12 from scoped K04. Full N13-N16/P3/P4/A03/A04/A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,root sequential,no agents;canonical before later native/final acceptance.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -3179,8 +3179,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 151149,
-      "sha256": "aaf7f20df24f67c168261db1a0c4e7e9340db9e1cc77807532365f1fe9308561"
+      "size_bytes": 154050,
+      "sha256": "5061b3f2cda29e7a94aecaafe904f724ce6219a1dc60c2edfe056bcd1896ca00"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -3191,7 +3191,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05.N12II K04 actual captured cooperative output source and last owner;then K05-K08. N12I complete2/2,N12II1/4,N12 3/8,A05 11/32,23cards remain",
+    "next_primary": "A05.N12II K05 actual startup/entry/streamer handoff and retarget leases;then K06-K08. N12 4/8,phaseII2/4,A05 11/32,23cards remain",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -4379,6 +4379,31 @@
       "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r3/checkpoint-r1/k03-acceptance.json",
       "schema": "a05-n12-k03-committed-acceptance.v1",
       "status": "PASS_COMMITTED_SCOPED_N12_K03_DIRECT_WRITE_SOURCE"
+    }
+  },
+  "a05_n12_ii_k04_worker_output_progress_2026_12_04": {
+    "status": "PASS_SCOPED_N12_II_K04_WORKER_OUTPUT_SOURCE",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N12_II_K04_WORKER_OUTPUT_SOURCE_2026_12_04.json",
+      "size_bytes": 20547,
+      "sha256": "d2b0f3375c2282d2e64a1a9a72faf557d6b27b6d3aad3b742c1595bc78571b0f"
+    },
+    "contract": {
+      "path": "docs/streaming/S4_02_A05_N12_II_K04_WORKER_OUTPUT_CONTRACT_2026_12_04.json",
+      "size_bytes": 7204,
+      "sha256": "8cb15bba092ca3c9a3ae923cf4198819c2feaa86b820373bc8c40f3f32ceb933"
+    },
+    "N12_cases": "4/8",
+    "N12_phases": "1/3",
+    "N12_I_cases": "2/2",
+    "N12_II_cases": "2/4",
+    "N12_complete": false,
+    "A05_cases": "11/32_UNCHANGED",
+    "whole_N_qualified": false,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/checkpoint-r1/k04-acceptance.json",
+      "schema": "a05-n12-k04-committed-acceptance.v1",
+      "status": "PASS_COMMITTED_SCOPED_N12_K04_WORKER_OUTPUT_SOURCE"
     }
   }
 }
