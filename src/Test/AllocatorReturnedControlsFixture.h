@@ -3,13 +3,19 @@
 #include <nlohmann/json.hpp>
 #include <stdexcept>
 #include <type_traits>
+#include <utility>
 
 namespace cutum {
+struct ReturnedControlsOrdinaryObserver {
+  void (*begin)(){};
+  std::pair<size_t,size_t> (*end)(){};
+};
 struct AllocatorReturnedControlsProbe {
-  static nlohmann::json Run(){
+  static nlohmann::json Run(ReturnedControlsOrdinaryObserver ordinary={}){
     using Json=nlohmann::json;using Kind=AllocatorOwnerCensus::Kind;
     const auto idx=[](Kind kind){return static_cast<size_t>(kind);};
     const auto require=[](bool value,const char *message){if(!value)throw std::runtime_error(message);};
+    require(bool(ordinary.begin)==bool(ordinary.end),"complete optional ordinary factory observer");
     if(!GetAllocatorOwnerLayout().supported)return {{"schema","allocator-returned-controls.v1"},{"status","UNSUPPORTED"}};
     struct Populator final: IUChunkPopulator {
       ChunkPopulateResult Populate(const ChunkPopulateRequest &request)override{
@@ -33,13 +39,14 @@ struct AllocatorReturnedControlsProbe {
     const auto measure_control=[&](auto *type){
       using T=std::remove_pointer_t<decltype(type)>;
       auto resource=std::make_shared<UConcurrentAllocationCountingResource>();
-      allocation_probe::measured_requests=allocation_probe::measured_bytes=0;
-      allocation_probe::measure=true;
-      auto value=std::allocate_shared<T>(USharedCountingAllocator<T>{resource});
-      allocation_probe::measure=false;
-      const auto bytes=allocation_probe::measured_bytes;
-      require(allocation_probe::measured_requests==1 && bytes &&
-        resource->GetSnapshot().live_bytes==bytes,"one actual counted control factory allocation");
+      if(ordinary.begin)ordinary.begin();
+      std::shared_ptr<T> value;
+      try {value=std::allocate_shared<T>(USharedCountingAllocator<T>{resource});}
+      catch(...){if(ordinary.end)ordinary.end();throw;}
+      const auto observed=ordinary.end?ordinary.end():std::pair<size_t,size_t>{};
+      const auto bytes=resource->GetSnapshot().live_bytes;
+      require(bytes && (!ordinary.end || (observed.first==1 && observed.second==bytes)),
+        "actual counted factory matches optional independent ordinary allocation");
       value.reset();require(resource->GetSnapshot().live_bytes==0,"measured control factory retires0");
       return bytes;
     };
@@ -124,7 +131,8 @@ struct AllocatorReturnedControlsProbe {
       {"last_result_releases_settings",true},
       {"weak_additional",shells.additional_requests},{"weak_covered",shells.covered_requests},
       {"measured_job_control_bytes",job_control_bytes},{"measured_guard_control_bytes",guard_control_bytes},
-      {"measured_factory_requests",2},{"measured_control_factory_retirement0",true},
+      {"ordinary_factory_observed",bool(ordinary.end)},
+      {"measured_factory_requests",ordinary.end?2:0},{"measured_control_factory_retirement0",true},
       {"after_weak_guard_control_requests",job_control_bytes},{"remaining_additional",remaining.additional_requests},{"remaining_covered",remaining.covered_requests},
       {"final_additional",final.additional_requests},{"missing_caller_rejected",true},{"missing_late_reassigned_history_rejected",true},
       {"caller_aliases_and_foreign_counter_controls",true},
@@ -132,5 +140,5 @@ struct AllocatorReturnedControlsProbe {
       {"scope","Actual drained generation completion,buffer/job/result guard after scheduler destruction,and caller-owned weak coallocation histories. Stable weak slots and known factory origin required;no detached-producer/runtime/process verdict."}};
   }
 };
-inline nlohmann::json RunAllocatorReturnedControlsProbe(){return AllocatorReturnedControlsProbe::Run();}
+inline nlohmann::json RunAllocatorReturnedControlsProbe(ReturnedControlsOrdinaryObserver ordinary={}){return AllocatorReturnedControlsProbe::Run(ordinary);}
 }

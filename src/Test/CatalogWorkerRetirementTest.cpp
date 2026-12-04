@@ -644,7 +644,9 @@ int main(int argc,char **argv)
   }
   if(argc==3 && std::string(argv[1])=="--returned-controls"){
     try {
-      const auto result=RunAllocatorReturnedControlsProbe();
+      const auto result=RunAllocatorReturnedControlsProbe({
+        [](){allocation_probe::measured_requests=allocation_probe::measured_bytes=0;allocation_probe::measure=true;},
+        [](){allocation_probe::measure=false;return std::pair<size_t,size_t>{allocation_probe::measured_requests,allocation_probe::measured_bytes};}});
       std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';std::cout<<result.dump()<<std::endl;return out&&result["status"]=="PASS"?0:1;
     }catch(const std::exception &e){std::cerr<<e.what()<<std::endl;return 1;}
   }
