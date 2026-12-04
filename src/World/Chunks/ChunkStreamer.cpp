@@ -5,6 +5,7 @@
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkLoadPriority.h"
 #include "World/Chunks/TerrainColumnUtil.h"
+#include "World/IO/TerrainSliceInstallDomain.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/RuntimeTuning.h"
 #include "World/Math/GridMath.h"

@@ -66,6 +66,7 @@
 #include "WorldGen/Core/WorldGenContentPin.h"
 #include "WorldGen/Core/ProceduralSettings.h"
 #include "WorldGen/Pipelines/ComposableWorldGenerator.h"
+#include "WorldGen/Pipelines/WorldGenStageRunner.h"
 #include "WorldGen/Stages/WorldGenStages.h"
 #include <algorithm>
 #include <array>
