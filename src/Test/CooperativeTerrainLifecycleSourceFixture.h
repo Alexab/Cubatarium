@@ -11,6 +11,7 @@ struct CooperativeTerrainLifecycleSourceProbe
   static Json RunMetadata(const std::filesystem::path &report);
   static Json RunRetrySample(const std::filesystem::path &report);
   static Json RunRecordBirth(const std::filesystem::path &report);
+  static Json RunWorldRecordWriters(const std::filesystem::path &report);
   static void Require(bool okay,const char *why){if(!okay)throw std::runtime_error(why);}
   struct IoIdle
   {
