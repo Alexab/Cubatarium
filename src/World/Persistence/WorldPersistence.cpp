@@ -225,7 +225,11 @@ void LogWorldColumnSave(const char *outcome, glm::ivec3 coord,
                               std::to_string(coord.z) + ") " + details;
   if (always)
   {
-    CubatariumLogError("WorldColumnSave", message);
+    // These are recoverable save/read-admission diagnostics. The resident
+    // owner remains authoritative while the normal retry policy runs. The
+    // error adapter opens a synchronous player dialog on Windows, so it must
+    // not block this path. Fatal storage decisions belong to the save flow.
+    CubatariumLogInfo("WorldColumnSave", message);
   }
   else
   {

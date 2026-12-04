@@ -1,5 +1,6 @@
 #pragma once
 #include "Test/TerrainReadAdmissionSourceFixture.h"
+#include "App/Platform/Log.h"
 
 namespace cutum
 {
@@ -131,6 +132,7 @@ struct TerrainSaveAdmissionSourceProbe
     }
     {
       UWorld world(nullptr,nullptr);TerrainReadAdmissionSourceProbe::Configure(world,root/"retry");
+      CubatariumSetSuppressErrorDialogs(false); // Verify production retry without masking dialogs.
       auto &p=*world.Persistence;auto &io=*p.AsyncChunkIo;const glm::ivec3 ground(9,0,2);Install(world,ground,true);
       const auto path=std::filesystem::path(UChunkStorageService::ColumnLightFilePath(p.WorldFolderPath,ground));
       std::filesystem::create_directories(path.parent_path());Require(std::filesystem::create_directory(path),"fixture-only target directory creates real write failure");
@@ -151,6 +153,7 @@ struct TerrainSaveAdmissionSourceProbe
       {"source_query_count",8},{"source_query_requests",query_attempts},{"strong_owner_counts_unchanged",true},{"model_guards",true},
       {"manual_and_credit_provenance_controls",true},{"stale_and_duplicate_ack_controls",true},{"ram_overlap_preserved",true},
       {"actual_write_failure_and_quiet_retry",true},{"edited_stamp_preserved",true},{"foreign_ingress_and_folder_epoch_rejected",true},{"world_retirement_rejected",true},
+      {"error_dialog_suppression_disabled",true},
       {"fixture_clock_control","Only existing failed receipt retry deadline expired after default delay refusal."},{"N11_complete",false},{"whole_N_qualified",false}};
   }
 };
