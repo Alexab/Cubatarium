@@ -210,6 +210,7 @@ UBinaryChunkSerializer::Deserialize(const std::vector<uint8_t> &bytes,
                                     const IoCodecProbe *probe) const
 {
   UChunkBuffer buffer;
+  if(!TerrainSliceInstallDomain::Addressable(chunkCoord,CHUNK_SIZE))return buffer;
   if (bytes.size() < 4 + 1 + 12 + 2 || bytes.size() > kMaxFrameBytes)
   {
     return buffer;

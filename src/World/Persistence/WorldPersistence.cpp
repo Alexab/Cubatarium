@@ -5627,6 +5627,7 @@ void UWorldPersistence::AbortAsyncChunkIo(UWorld &world)
 bool UWorldPersistence::AbortAsyncChunkIoFor(
     UWorld &world, const std::chrono::milliseconds timeout, ChunkIoDrainIntent intent)
 {
+  NoteTerrainIoWorld(world);
   PendingSectionLightRestores.Clear();
   const auto abort_started = std::chrono::steady_clock::now();
   bool cancelled_loads = false;
@@ -6245,6 +6246,7 @@ std::size_t UWorldPersistence::RetireCancelledAirLoad(
 void UWorldPersistence::CancelAsyncTerrainColumnLoad(
     UWorld &world, glm::ivec3 ground_coord, bool retain_for_column_save)
 {
+  NoteTerrainIoWorld(world);
   if (ground_coord.y != 0)
   {
     ground_coord.y = 0;
@@ -6287,6 +6289,7 @@ void UWorldPersistence::CancelAsyncTerrainColumnLoad(
 int UWorldPersistence::CancelAsyncTerrainColumnLoadsOutsideRadius(
     UWorld &world, glm::ivec3 center, int radius_chunks)
 {
+  NoteTerrainIoWorld(world);
   center.y = 0;
   const int radius = std::max(0, radius_chunks);
   int cancelled = 0;
@@ -6421,6 +6424,26 @@ bool UWorldPersistence::IsTerrainSaveAdmissionSourceBound(const UWorld &world,
   const auto identity=world.GetBlockWorld().GetChunkManager().GetInputRevisionIdentity();
   if(source.world_identity.owner_before(identity) || identity.owner_before(source.world_identity))return false;
   return !AsyncChunkIo || AsyncChunkIo->IsAdmissionSourceBound(source.io);
+}
+
+TerrainIoInstallSource UWorldPersistence::ReadTerrainIoInstallSource(const UWorld &world) const
+{
+  return {ReadTerrainReadAdmissionSource(world),ReadTerrainSaveAdmissionSource(world),
+          world.GetBlockWorld().GetChunkManager().GetTerrainResidencySourceSnapshot(),TerrainSliceInstallDomain::Read()};
+}
+
+bool UWorldPersistence::IsTerrainIoInstallSourceCurrent(const UWorld &world,
+    const TerrainIoInstallSource &source) const
+{
+  if(!source.Complete() || !source.install.Same(TerrainSliceInstallDomain::Read()) ||
+     !IsTerrainReadAdmissionSourceBound(world,source.reads) || !IsTerrainSaveAdmissionSourceBound(world,source.saves) ||
+     !world.GetBlockWorld().GetChunkManager().IsTerrainResidencySourceCurrent(source.resident))return false;
+  const auto current=ReadTerrainIoInstallSource(world);
+  return source.reads.plans==current.reads.plans && source.reads.cooldowns==current.reads.cooldowns &&
+         source.saves.batches==current.saves.batches && source.saves.markers==current.saves.markers &&
+         source.saves.receipts==current.saves.receipts && source.reads.io.admitted==current.reads.io.admitted &&
+         source.reads.io.completed==current.reads.io.completed && source.saves.io.admitted==current.saves.io.admitted &&
+         source.saves.io.completed==current.saves.io.completed;
 }
 
 UWorldPersistence::IoAdmissionSnapshot UWorldPersistence::ReadIoAdmission() const

@@ -4,6 +4,7 @@
 #include "World/Chunks/LoadedAirSlice.h"
 #include "World/Chunks/GenerationColumnWriteSource.h"
 #include "World/Chunks/GenerationColumnSourcePublication.h"
+#include "World/IO/TerrainSliceInstallDomain.h"
 #include "World/Core/IUBlockWriter.h"
 #include "Core/Memory/BufferAllocationBudget.h"
 #include <memory>
@@ -87,6 +88,17 @@ public:
   {
     return Payload && Payload->State.DecodedFrameValid && Payload->State.DecodedCoord == coord &&
         !Payload->State.HasWorldGenOwnerChunk;
+  }
+  TerrainSliceWriteSource ReadDecodedTerrainWriteSource(glm::ivec3 coord) const noexcept
+  {
+    return {this,coord,TerrainSliceInstallDomain::Read(),HasDecodedTerrainFrame(coord),
+            TerrainSliceInstallDomain::Addressable(coord,CHUNK_SIZE)};
+  }
+  bool IsDecodedTerrainWriteSourceCurrent(const TerrainSliceWriteSource &source) const noexcept
+  {
+    return source.Complete() && source.buffer==this && HasDecodedTerrainFrame(source.coord) &&
+           source.domain.Same(TerrainSliceInstallDomain::Read()) &&
+           TerrainSliceInstallDomain::Addressable(source.coord,CHUNK_SIZE);
   }
 
 private:

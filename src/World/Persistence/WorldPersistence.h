@@ -15,6 +15,7 @@
 #include "World/Persistence/TerrainRelightMarkers.h"
 #include "World/Persistence/TerrainReadAdmissionSource.h"
 #include "World/Persistence/TerrainSaveAdmissionSource.h"
+#include "World/Persistence/TerrainIoInstallSource.h"
 #include "World/Streaming/ColumnRetirementOrder.h"
 #include <array>
 #include <atomic>
@@ -124,6 +125,8 @@ public:
   TerrainSaveAdmissionSource ReadTerrainSaveAdmissionSource(const UWorld &world) const;
   bool IsTerrainSaveAdmissionSourceBound(const UWorld &world,
                                          const TerrainSaveAdmissionSource &source) const;
+  TerrainIoInstallSource ReadTerrainIoInstallSource(const UWorld &world) const;
+  bool IsTerrainIoInstallSourceCurrent(const UWorld &world,const TerrainIoInstallSource &source) const;
   MemberCallbackStorageSnapshot InspectStoredLightObserver(bool known) const noexcept;
 
   template<class Inspector> void InspectCatalogDomain(Inspector &out) const {
@@ -343,6 +346,7 @@ private:
   friend void RunTerrainSaveFailureProbe(UCore &core);
   friend struct TerrainReadAdmissionSourceProbe;
   friend struct TerrainSaveAdmissionSourceProbe;
+  friend struct TerrainIoInstallSourceProbe;
   void NoteTerrainIoWorld(const UWorld &world) noexcept
   { TerrainIoSourcesWorldKnown=TerrainIoSourcesWorldKnown && WorldContext==&world; }
   bool TerrainIoSourcesWorldKnown{true};

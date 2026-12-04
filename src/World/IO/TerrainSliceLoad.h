@@ -82,7 +82,8 @@ ApplyTerrainSliceLoad(UBlockWorld &world, glm::ivec3 coord,
                       uint64_t current_sequence, bool cancelled,
                       TerrainSliceLoadOwnership *ownership = nullptr)
 {
-  if (cancelled || !token.IsValidFor({coord.x, 0, coord.z}, current_sequence))
+  if (cancelled || !TerrainSliceInstallDomain::Addressable(coord,CHUNK_SIZE) ||
+      !token.IsValidFor({coord.x, 0, coord.z}, current_sequence))
     return false;
   auto &manager = world.GetChunkManager();
   const auto install_air = [&](const LoadedAirSlice &air)

@@ -143,6 +143,7 @@ private:
   friend struct AsyncIoStorageProbe;
   friend struct TerrainReadAdmissionSourceProbe;
   friend struct TerrainSaveAdmissionSourceProbe;
+  friend struct TerrainIoInstallSourceProbe;
   friend class UChunkStorageService;
   friend struct AsyncIoStorageInspector;
   friend class UWorldPersistence;

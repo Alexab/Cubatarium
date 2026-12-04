@@ -502,7 +502,7 @@ UJsonChunkSerializer::Deserialize(const std::vector<uint8_t> &bytes,
                                   UBlockRegistry &registry,
                                   const IoCodecProbe *probe) const
 {
-  if (bytes.empty())
+  if (bytes.empty() || !TerrainSliceInstallDomain::Addressable(chunkCoord,CHUNK_SIZE))
     return {};
   StlSourceStorage input;
   input.Buffer(bytes.capacity(), sizeof(uint8_t));
@@ -515,7 +515,7 @@ UChunkBuffer UJsonChunkSerializer::DeserializeStream(std::istream &file, glm::iv
                                                       UBlockRegistry &registry, const IoCodecProbe *probe,
                                                       bool withholdFrame) const
 {
-  if (!file)
+  if (!file || !TerrainSliceInstallDomain::Addressable(chunkCoord,CHUNK_SIZE))
     return {};
   return DecodeJson(chunkCoord, registry, 0, probe,
       [&](ChunkJsonReader &reader) {

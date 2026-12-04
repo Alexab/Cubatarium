@@ -1737,6 +1737,7 @@ private:
   friend struct WorldOwnedStorageProbe;
   friend struct TerrainReadAdmissionSourceProbe;
   friend struct TerrainSaveAdmissionSourceProbe;
+  friend struct TerrainIoInstallSourceProbe;
   friend struct WorldInputsWorldBindingProbe;
   friend struct WorldOwnedStorageInspector;
   friend struct MemberCallbackStorageInspector;

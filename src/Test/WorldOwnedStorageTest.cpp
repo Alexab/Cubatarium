@@ -11,6 +11,7 @@
 #include "Test/TwoWorldCatalogOwnerJoinFixture.h"
 #include "Test/TerrainReadAdmissionSourceFixture.h"
 #include "Test/TerrainSaveAdmissionSourceFixture.h"
+#include "Test/TerrainIoInstallSourceFixture.h"
 #include <fstream>
 #include <iostream>
 
@@ -87,6 +88,13 @@ int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;
   const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
+    if(argc==3&&std::string(argv[1])=="--terrain-io-install-source")
+    {
+      Json result;
+      try {result=cutum::TerrainIoInstallSourceProbe::Run(argv[2]);}
+      catch(const std::exception &error){result={{"schema","terrain-io-install-i06.v1"},{"status","FAIL"},{"exception",error.what()},{"N11_complete",false}};}
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
     if(argc==3&&std::string(argv[1])=="--terrain-save-admission-source")
     {
       const auto result=cutum::TerrainSaveAdmissionSourceProbe::Run(argv[2]);
