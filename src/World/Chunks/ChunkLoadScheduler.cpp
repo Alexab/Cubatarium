@@ -8,6 +8,7 @@
 #include "World/Streaming/RequiredWorldDomain.h"
 #include "World/Streaming/WorldColumnRequestId.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
+#include <typeinfo>
 #include "WorldGen/Core/CatalogThreadReads.h"
 #include "WorldGen/Core/IUWorldGenPipeline.h"
 #include "WorldGen/Core/PopulationAllocatorObserver.h"
