@@ -34,13 +34,15 @@ struct WorldRecordWriterAllocationWitness
 };
 
 inline CooperativeTerrainLifecycleSourceProbe::Json
-CooperativeTerrainLifecycleSourceProbe::RunWorldRecordWriters(const std::filesystem::path &report)
+CooperativeTerrainLifecycleSourceProbe::RunWorldRecordWriters(const std::filesystem::path &report,int selected,int prefix)
 {
   (void)report;using Watch=WorldRecordWriterAllocationWitness;
   Json out={{"schema","column-record-world-writers-b03.v1"},{"status","FAIL"},
     {"scenarios",Json::array()},{"B03_complete",false},{"M04_complete",false},{"N14_complete",false},{"whole_N_qualified",false}};
   try
   {
+    Require(selected>=-1&&selected<8&&prefix>=-1&&prefix<64&&(selected>=0||prefix<0),"finite isolated World writer scenario/prefix");
+    out["selected_scenario"]=selected;out["selected_prefix"]=prefix;out["isolated_case"]=selected>=0;
     const glm::ivec2 target(-20,30),retained(90,-90);const glm::ivec3 ground(target.x,0,target.y),data(1000,1,-1000);
     const char *names[]={"emerge-cold","emerge-cold-valid-cache","emerge-existing-valid-cache","render-ready-existing-valid-cache",
       "pending-cold","pending-cold-valid-cache","pending-expand","pending-expand-clamped-valid-cache"};
@@ -76,12 +78,12 @@ CooperativeTerrainLifecycleSourceProbe::RunWorldRecordWriters(const std::filesys
         if(scan!=1||r->legal_dark_settled||r->visual_obligation!=VisualObligation::LightRepair)return false;}
       return true;};
     size_t prefixes=0,failures=0;bool all=true;
-    for(int kind=0;kind<8;++kind)
+    for(int kind=selected<0?0:selected;kind<(selected<0?8:selected+1);++kind)
     {
-      size_t requests=0,nodes=0;std::array<size_t,64> sizes{};bool baseline=false;
-      {UWorld w(nullptr,nullptr);setup(w,kind);Watch watch{w,target};{Watch::Scope observed(watch);invoke(w,kind);}requests=watch.attempts;nodes=watch.node_requests;sizes=watch.sizes;baseline=complete(w,kind)&&watch.source_before;}
+      size_t requests=0,nodes=0;std::array<size_t,64> sizes{};bool baseline=true;
+      if(prefix<0){UWorld w(nullptr,nullptr);setup(w,kind);Watch watch{w,target};{Watch::Scope observed(watch);invoke(w,kind);}requests=watch.attempts;nodes=watch.node_requests;sizes=watch.sizes;baseline=complete(w,kind)&&watch.source_before;}
       Require(requests<64,"finite observed B03 operation allocation prefix count");Json rows=Json::array();
-      for(size_t cutoff=0;cutoff<requests;++cutoff)
+      for(size_t cutoff=prefix<0?0:static_cast<size_t>(prefix);cutoff<(prefix<0?(selected<0?requests:0):static_cast<size_t>(prefix+1));++cutoff)
       {
         bool refused=false,old_kept=false,after_consistent=false,retried=false,source_before=false;size_t attempts=0,node_requests=0;
         {
@@ -94,7 +96,7 @@ CooperativeTerrainLifecycleSourceProbe::RunWorldRecordWriters(const std::filesys
         rows.push_back({{"prefix",cutoff},{"refused",refused},{"attempts",attempts},{"retained_data_and_intent",old_kept},{"state_and_telemetry_consistent",after_consistent},{"source_before_node",source_before},{"node_requests",node_requests},{"same_input_retry_complete",retried},{"passed",passed}});
       }
       all&=baseline;Json request_sizes=Json::array();for(size_t i=0;i<requests;++i)request_sizes.push_back(sizes[i]);
-      out["scenarios"].push_back({{"id",kind},{"name",names[kind]},{"baseline_complete",baseline},{"baseline_requests",requests},{"request_sizes",request_sizes},{"baseline_record_node_requests",nodes},{"prefixes",rows}});
+      out["scenarios"].push_back({{"id",kind},{"name",names[kind]},{"baseline_measured",prefix<0},{"baseline_complete",baseline},{"baseline_requests",requests},{"request_sizes",request_sizes},{"baseline_record_node_requests",nodes},{"prefixes",rows}});
     }
     out["allocation_prefixes"]=prefixes;out["failed_prefixes"]=failures;out["C02_complete"]=all;
     if(all)out["status"]="PASS_C02_WORLD_RETRY_REQUIRES_REMAINING_B03_QUALIFICATION";

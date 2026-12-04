@@ -1,0 +1,14 @@
+{
+  "schema":"s4.02.a05.n14-m04-b03.prefix-isolation.v1",
+  "status":"REGISTERED_BEFORE_FIXTURE_CORRECTION_NOT_ACCEPTED",
+  "parent":"docs/streaming/S4_02_A05_N14_II_M04_II_B03_WORLD_WRITERS_CONTRACT_2026_12_04.json",
+  "historical_compile_failure":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-ii-b03-world-writers-execution-r1/baseline-build-r1/outcome.json",
+  "historical_runtime_failure":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-ii-b03-world-writers-execution-r2/baseline-run-r1/outcome.json",
+  "observation":"All8 positive scenarios completed at original production source. Combined process measured81 allocation prefixes and13 failed predicates. Eleven predicates involve reached ordinary refusal and incomplete identical retry;two later prefixes were not reached because process-wide first-use initialization had already happened during positive measurement. Keep the complete raw FAIL;do not count unreached prefixes as production failures or omit their original first-use paths.",
+  "correction":"The same real fixture setup/operation/assertions gains a selected-scenario/selected-prefix entry. Run each positive scenario in a fresh process,then every measured prefix of that scenario in its own fresh process at identical Release EXE/source. A prefix process must not first perform the positive operation. This preserves first-use allocations and makes each measured original prefix reachable. No production changes or threshold changes in this correction.",
+  "commands":[". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1","cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8","world_owned_storage_test.exe --column-record-world-writers-case <scenario0..7> <-1-for-positive-or-prefix0..63> <fresh-report>"],
+  "gates":["8 fresh-process positive results;each observed operation has fewer than64 requests","Each measured cutoff in its own fresh process reaches exactly cutoff+1 attempts and one actual refusal;old data/intent/range and source checks remain independent","Original production baseline preserves all genuine FAIL outcomes;then identical isolated cases and all required affected consumers at final fixed source","B03 stays OPEN until parent C01-C06,all11 World/MarkRelit callsites and required actual native branches pass"],
+  "timeouts_seconds":{"each_build_or_process":1200},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-ii-b03-world-writers-execution-r3;8 baseline and at most512 sequential prefix process reports with exact EXE/source/terminal verdict;append-only after code changes",
+  "scope_preserved":"No B03/M04/N14/card/package count changes. Full original S0-S6 remains. No parallel agents or concurrent builds/native/GL."
+}
