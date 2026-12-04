@@ -1580,7 +1580,10 @@
         "docs/streaming/S4_02_A05_N11_II_I05_SAVE_RETRY_LOG_MAP_2026_12_04.json",
         "docs/streaming/S4_02_A05_N11_II_I05_SAVE_ADMISSION_SOURCE_2026_12_04.json",
         "docs/streaming/S4_02_A05_N11_II_I06_INSTALL_OWNERSHIP_CONTRACT_2026_12_04.json",
-        "docs/streaming/S4_02_A05_N11_II_I06_INSTALL_OWNERSHIP_SOURCE_2026_12_04.json"
+        "docs/streaming/S4_02_A05_N11_II_I06_INSTALL_OWNERSHIP_SOURCE_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N11_III_FULL_ACCEPTANCE_CONTRACT_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N11_III_IDLE_ROOT_BINDING_ADDENDUM_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_SOURCE_2026_12_04.json"
       ],
       "case_ids": [
         "LIMIT-C1.Q01",
@@ -1916,17 +1919,38 @@
             "status": "PASS_COMMITTED_SCOPED_N11_I06_INSTALL_OWNERSHIP_SOURCE"
           },
           "next": "N11_III_I07_I08"
+        },
+        {
+          "increment": "N11III full I07/I08 acceptance and actual default IO owner join",
+          "status": "PASS_FULL8_N11_IO_OWNERSHIP_SOURCE",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_SOURCE_2026_12_04.json",
+            "size_bytes": 25565,
+            "sha256": "61851f58f161b6e464a5d74d7d685c1fb885212ebb5acb70f5a3102c8916f208"
+          },
+          "source_commit": "ece7c45e0a8d536be4af7254c61b54dd174abc72",
+          "N11_cases": "8/8_REQUIRES_COMMITTED_WITNESS",
+          "N11_phases": "3/3",
+          "N11_complete": true,
+          "A05_cases": "11/32_REQUIRES_COMMITTED_WITNESS",
+          "whole_N_qualified": false,
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/checkpoint-r1/n11-full-acceptance.json",
+            "schema": "a05-n11-full-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_FULL8_N11_IO_OWNERSHIP_SOURCE"
+          },
+          "next": "N12_STARTUP_COOPERATIVE_HANDOFF_RETARGET_PREEXISTING_TERRAIN_WRITE_DOMAIN"
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N11_II_COMPLETE_III_I07_NEXT",
+        "status": "IN_PROGRESS_P2_N11_FULL8_ACCEPTED_N12_NEXT",
         "certificate": {
-          "path": "docs/streaming/S4_02_A05_N10_GENERATION_SOURCE_2026_12_04.json",
-          "size_bytes": 21273,
-          "sha256": "6f4e6697da953a1647ccf2b2d17182b30aa43c237af0af42117e371dea355bc6"
+          "path": "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_SOURCE_2026_12_04.json",
+          "size_bytes": 25565,
+          "sha256": "61851f58f161b6e464a5d74d7d685c1fb885212ebb5acb70f5a3102c8916f208"
         },
         "contract": {
           "path": "docs/streaming/S4_02_A05_LIVE_DOMAIN_SOURCE_CONTRACT_2026_12_04.json",
@@ -1935,7 +1959,7 @@
         },
         "steps_complete": 1,
         "steps_total": 4,
-        "cases_complete": 10,
+        "cases_complete": 11,
         "cases_total": 32,
         "completed_cases": [
           "D01",
@@ -1947,10 +1971,10 @@
           "D07",
           "D08",
           "N09",
-          "N10"
+          "N10",
+          "N11"
         ],
         "remaining_cases": [
-          "N11",
           "N12",
           "N13",
           "N14",
@@ -1975,13 +1999,13 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N11_III_I07_AFFECTED_DEFAULT_OWNERS_THEN_I08",
+        "current_substep": "N12_STARTUP_COOPERATIVE_HANDOFF_RETARGET_PREEXISTING_TERRAIN_WRITE_DOMAIN",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
-          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/checkpoint-r1/n10-full-acceptance.json",
-          "schema": "a05-n10-full-committed-acceptance.v1",
-          "status": "PASS_COMMITTED_FULL8_N10_GENERATION_SOURCE"
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/checkpoint-r1/n11-full-acceptance.json",
+          "schema": "a05-n11-full-committed-acceptance.v1",
+          "status": "PASS_COMMITTED_FULL8_N11_IO_OWNERSHIP_SOURCE"
         },
         "P1_accepted_receipt": {
           "path": "docs/streaming/S4_02_A05_P1_DIRTY_BACKING_SOURCE_2026_12_04.json",
@@ -1993,8 +2017,8 @@
           "schema": "a05-p1-committed-acceptance.v1",
           "status": "PASS_COMMITTED_SCOPED_DIRTY_BACKING_P1"
         },
-        "last_completed_case": "N10",
-        "P2_cases_complete": 2,
+        "last_completed_case": "N11",
+        "P2_cases_complete": 3,
         "P2_cases_total": 8,
         "N10_source_map": {
           "path": "build/desktop-msvc/s4-blockmerge-source/a05-n09-residency-source-execution-r2/n10-producer-map.json",
@@ -2126,18 +2150,18 @@
           "status": "PASS_COMMITTED_SCOPED_N09_RESIDENCY_SOURCE"
         },
         "io_source_execution": {
-          "status": "IN_PROGRESS_N11_II_COMPLETE_III_I07_NEXT",
+          "status": "PASS_FULL8_N11_IO_OWNERSHIP_SOURCE_REQUIRES_COMMITTED_WITNESS",
           "contract": {
             "path": "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_CONTRACT_2026_12_04.json",
             "size_bytes": 5215,
             "sha256": "5d54dd3ee0bc84c61259e49af9ad851114a47102b86585c99c03d174c79ec68a"
           },
           "certificate": {
-            "path": "docs/streaming/S4_02_A05_N11_II_I06_INSTALL_OWNERSHIP_SOURCE_2026_12_04.json",
-            "size_bytes": 7441,
-            "sha256": "55e998596295b59abd80ed731c56062dc37ba240fd70b1bb7990df1ba7cdd486"
+            "path": "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_SOURCE_2026_12_04.json",
+            "size_bytes": 25565,
+            "sha256": "61851f58f161b6e464a5d74d7d685c1fb885212ebb5acb70f5a3102c8916f208"
           },
-          "cases_complete": 6,
+          "cases_complete": 8,
           "cases_total": 8,
           "completed_cases": [
             "I01",
@@ -2145,25 +2169,24 @@
             "I03",
             "I04",
             "I05",
-            "I06"
-          ],
-          "remaining_cases": [
+            "I06",
             "I07",
             "I08"
           ],
-          "phases_complete": 2,
+          "remaining_cases": [],
+          "phases_complete": 3,
           "phases_total": 3,
-          "last_completed_phase": "N11_II",
-          "current_phase": "N11_III",
-          "current_substep": "I07_FULL_AFFECTED_PERSISTENCE_IO_RETAINED_DEFAULT_OWNERS_THEN_I08_ALL8_ACCEPTANCE",
-          "N11_complete": false,
+          "last_completed_phase": "N11_III",
+          "current_phase": null,
+          "current_substep": null,
+          "N11_complete": true,
           "whole_N_qualified": false,
           "required_postcommit_witness": {
-            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i06-install-ownership-execution-r1/checkpoint-r1/i06-acceptance.json",
-            "schema": "a05-n11-i06-committed-acceptance.v1",
-            "status": "PASS_COMMITTED_SCOPED_N11_I06_INSTALL_OWNERSHIP_SOURCE"
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/checkpoint-r1/n11-full-acceptance.json",
+            "schema": "a05-n11-full-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_FULL8_N11_IO_OWNERSHIP_SOURCE"
           },
-          "last_completed_case": "I06",
+          "last_completed_case": "I08",
           "phaseII_cases_complete": 3,
           "phaseII_cases_total": 3,
           "phaseI_accepted_receipt": {
@@ -2206,7 +2229,7 @@
             "size_bytes": 2552,
             "sha256": "1d85b8879a89849caf22deb9b0c0211bbf9754da29bd7d79f00204123b10186a"
           },
-          "phaseIII_cases_complete": 0,
+          "phaseIII_cases_complete": 2,
           "phaseIII_cases_total": 2,
           "I05_accepted_receipt": {
             "path": "docs/streaming/S4_02_A05_N11_II_I05_SAVE_ADMISSION_SOURCE_2026_12_04.json",
@@ -2222,6 +2245,26 @@
             "path": "docs/streaming/S4_02_A05_N11_II_I06_INSTALL_OWNERSHIP_CONTRACT_2026_12_04.json",
             "size_bytes": 5736,
             "sha256": "3e1b39692eb9659f5527ef9e8ff5e7e886f1440db82560d679e0374e1c9a0fb2"
+          },
+          "I06_accepted_receipt": {
+            "path": "docs/streaming/S4_02_A05_N11_II_I06_INSTALL_OWNERSHIP_SOURCE_2026_12_04.json",
+            "size_bytes": 7441,
+            "sha256": "55e998596295b59abd80ed731c56062dc37ba240fd70b1bb7990df1ba7cdd486"
+          },
+          "I06_required_committed_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i06-install-ownership-execution-r1/checkpoint-r1/i06-acceptance.json",
+            "schema": "a05-n11-i06-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_N11_I06_INSTALL_OWNERSHIP_SOURCE"
+          },
+          "phaseIII_contract": {
+            "path": "docs/streaming/S4_02_A05_N11_III_FULL_ACCEPTANCE_CONTRACT_2026_12_04.json",
+            "size_bytes": 6094,
+            "sha256": "7882358300d9c5e2b47170fd6025812779ee0657c58321f3255a5296c5b64b4d"
+          },
+          "phaseIII_idle_root_addendum": {
+            "path": "docs/streaming/S4_02_A05_N11_III_IDLE_ROOT_BINDING_ADDENDUM_2026_12_04.json",
+            "size_bytes": 2285,
+            "sha256": "da6a28f900c7811c65ed1879f662d34d04c7564b9564a36a85611eee60054486"
           }
         }
       },
@@ -2386,6 +2429,23 @@
         ],
         "build_seconds": 265.0451297000982,
         "verification_seconds": 11.813612800091505,
+        "agent_count_launched": 0,
+        "forecast": null
+      },
+      "metrics_n11_full_increment_only": {
+        "scope": "Measured final N11 phase only;no forecast",
+        "coding_active_seconds": null,
+        "N11_cases_expected": 8,
+        "N11_cases_pass": 8,
+        "positive_routes_expected": 26,
+        "positive_routes_pass": 26,
+        "positive_routes_untested": 0,
+        "genuine_expected_fail_controls": 4,
+        "historical_failed_attempts": 1,
+        "historical_failure_closed": "Explicit current submitting-world/root association now qualifies idle physical IO join;generic borrowed-root semantics preserved",
+        "exact_restores": 4,
+        "build_seconds": 216.4098952000495,
+        "verification_seconds": 13.679178200662136,
         "agent_count_launched": 0,
         "forecast": null
       }
