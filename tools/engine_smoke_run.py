@@ -438,6 +438,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         flow_only: bool = False, probe_first_paint_debt: bool = False,
         normal_shutdown: bool = False, probe_generation_shutdown: bool = False,
         probe_column_record_writers: bool = False,
+        column_record_writer_case: str = "settled",
         probe_fast_generation_exit: bool = False,
         hidden_face_phase: str | None = None, zero_blocklight_phase: str | None = None) -> dict:
     if hidden_face_phase is not None and zero_blocklight_phase is not None:
@@ -450,6 +451,9 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         raise ValueError("Generation shutdown probe requires startup-only isolation and normal shutdown")
     if type(probe_column_record_writers) is not bool or (probe_column_record_writers and not (startup_only and normal_shutdown)):
         raise ValueError("Column record writer probe requires startup-only isolation and normal shutdown")
+    if (column_record_writer_case not in ("settled", "focus", "relit-dark", "relit-bright") or
+            (column_record_writer_case != "settled" and not probe_column_record_writers)):
+        raise ValueError("Column record writer case requires an explicit matching probe")
     if type(probe_fast_generation_exit) is not bool or (probe_fast_generation_exit and (
             not startup_only or normal_shutdown or probe_generation_shutdown or
             world != "World_261" or fixture_scene is not None)):
@@ -675,6 +679,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             env["CUBA_FLIGHT_QA_GENERATION_SHUTDOWN"] = str(artifacts / "generation-shutdown.json")
         if probe_column_record_writers:
             env["CUBA_FLIGHT_QA_RECORD_WRITERS"] = str(artifacts / "record-writer-probe")
+            env["CUBA_FLIGHT_QA_RECORD_WRITER_CASE"] = column_record_writer_case
         fast_generation_exit_run_id = uuid.uuid4().hex if probe_fast_generation_exit else None
         if probe_fast_generation_exit:
             env["CUBA_FLIGHT_QA_FAST_GENERATION_EXIT"] = str(artifacts / "fast-generation-exit.json")
@@ -815,6 +820,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
                  "normal_shutdown": normal_shutdown,
                  "probe_generation_shutdown": probe_generation_shutdown,
                  "probe_column_record_writers": probe_column_record_writers,
+                 "column_record_writer_case": column_record_writer_case,
                  "probe_fast_generation_exit": probe_fast_generation_exit,
                  "fast_generation_exit_run_id": fast_generation_exit_run_id,
                  "walking": walking, "record_replay": record_replay,
@@ -1130,9 +1136,15 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             profile = probe.get("profile") if isinstance(probe, dict) else None
             application = probe.get("application", {}) if isinstance(probe, dict) else {}
             gl = probe.get("gl", {}) if isinstance(probe, dict) else {}
+            settled = column_record_writer_case == "settled"
+            expected_schema = "b03-actual-settled-native-case.v1" if settled else "b03-actual-enclosure-native-case.v1"
+            expected_status = ("PASS_FOCUSED_SETTLED_PHYSICAL_BRANCH_REQUIRES_FULL_B03_MATRIX" if settled else
+                               "PASS_FOCUSED_ENCLOSURE_PHYSICAL_BRANCH_REQUIRES_FULL_G03_G04_MATRIX")
             passed = (isinstance(probe, dict) and
-                      probe.get("schema") == "b03-actual-settled-native-case.v1" and
-                      probe.get("status") == "PASS_FOCUSED_SETTLED_PHYSICAL_BRANCH_REQUIRES_FULL_B03_MATRIX" and
+                      probe.get("schema") == expected_schema and probe.get("status") == expected_status and
+                      probe.get("C03_complete") is False and probe.get("B03_complete") is False and
+                      (settled or (probe.get("case") == column_record_writer_case and
+                                   probe.get("repeat_birth_unchanged") is True)) and
                       profile in ("flat", "full") and isinstance(application, dict) and
                       application.get("requested_profile") == profile == application.get("active_pipeline") and
                       isinstance(gl, dict) and gl.get("probed") is True and
@@ -1142,7 +1154,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
                           for key in ("admission", "repeat", "consumer")))
             verdict["components"]["column_record_writers"] = {
                 "status": "PASS" if passed else "FAIL", "artifact": probe_artifact,
-                "scope": "G01/G02 focused settled writer only;full C03/B03 remain open"}
+                "case": column_record_writer_case,
+                "scope": "Selected physical writer case only;full G03/G04/C03/C04/B03 remain open"}
         if probe_fast_generation_exit:
             required.append("fast_generation_exit")
             from engine_fast_generation_exit import verify_artifacts
@@ -1223,6 +1236,8 @@ def main() -> int:
                         help="verify normal close with active generation in an isolated test world")
     parser.add_argument("--probe-column-record-writers", action="store_true",
                         help="verify the physical settled record writer in the active lighting profile")
+    parser.add_argument("--column-record-writer-case", choices=["settled", "focus", "relit-dark", "relit-bright"],
+                        default="settled", help="select the physical writer case for the explicit probe")
     parser.add_argument("--probe-fast-generation-exit", action="store_true",
                         help="verify fast process exit with active generation in the isolated World_261 profile")
     parser.add_argument("--fixture-scene", choices=["air-pocket-negative-cave", "dry-negative-cave", "dry-custom-profile-cave", "wet-negative-cave", "dry-wide-negative-cave", "dry-lit-negative-cave", "dry-rgb-negative-cave", "dry-rgb-air-border", "open-sky-plane", "open-sky-cross", "open-sky-items", "open-sky-falling-creature"])
@@ -1263,6 +1278,7 @@ def main() -> int:
                   normal_shutdown=args.normal_shutdown,
                   probe_generation_shutdown=args.probe_generation_shutdown,
                   probe_column_record_writers=args.probe_column_record_writers,
+                  column_record_writer_case=args.column_record_writer_case,
                   probe_fast_generation_exit=args.probe_fast_generation_exit,
                   probe_first_paint_debt=args.probe_first_paint_debt,
                   observe_bound_light=args.observe_bound_light,
