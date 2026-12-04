@@ -138,7 +138,10 @@ struct CooperativeTerrainHandoffSourceProbe
     {observation::Scope deny(0);TerrainIngressState state;state.BeginTransition(&state,world.BlockWorld.GetChunkManager(),{},false);state.Publish(world.BlockWorld.GetChunkManager(),Rect{0,0,0,0});okay=state.Read(world.BlockWorld.GetChunkManager()).Complete();state_requests=observation::Snapshot().attempts;}
     Require(okay&&!state_requests,"fixed ingress metadata construction and declaration allocate0");
     const glm::ivec3 custom(-151,0,171);streamer.SetRequiredDataDomain(custom,0,true);
-    streamer.SetCallbacks([&](glm::ivec3 coord,uint64_t){world.BlockWorld.SetBlock(coord*CHUNK_SIZE+glm::ivec3(1),8);return TerrainColumnRead::Loaded;},nullptr,nullptr,nullptr);
+    streamer.SetCallbacks([&](glm::ivec3 coord,uint64_t){UChunk frame(coord);frame.SetBlockLocal({1,1,1},8);UBinaryChunkSerializer codec;
+      const auto decoded=codec.Deserialize(codec.Serialize(coord,frame).bytes,coord,*world.BlockRegistry);
+      Require(ApplyTerrainSliceLoad(world.BlockWorld,coord,&decoded,nullptr,{coord,123},123,false),"actual custom codec frame installs a complete owned column");
+      return TerrainColumnRead::Loaded;},nullptr,nullptr,nullptr);
     UFrameDeadline::Get().BeginFrame(0);streamer.EnsureDataColumns({custom},1);
     Require(world.BlockWorld.GetBlock(custom*CHUNK_SIZE+glm::ivec3(1))==8&&!world.Streaming->ReadCooperativeTerrainHandoffSource(world).ColumnsUpper(),"actual custom callback keeps data and rejects default source");
     world.InitStreamerCallbacks();Require(!world.Streaming->ReadCooperativeTerrainHandoffSource(world).ColumnsUpper(),"restoring a default callback cannot erase unknown prior ingress");
