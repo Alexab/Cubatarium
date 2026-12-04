@@ -7775,6 +7775,10 @@ bool UWorld::QueueSettledDrawGateMeshRepair(glm::ivec3 chunk_coord,
     return false;
   }
   auto retry_it = SettledDrawGateMeshRepairRetries.find(chunk_coord);
+  // Counts are bounded to1..8. The otherwise unused high bit marks a durable
+  // admission which must finish before the normal retry backoff can apply.
+  constexpr uint8_t kAdmissionIncomplete = 0x80;
+  constexpr uint8_t kAttemptCountMask = 0x0f;
   if (retry_it != SettledDrawGateMeshRepairRetries.end())
   {
     if (retry_it->second.incarnation != chunk->GetIncarnation() ||
@@ -7783,66 +7787,76 @@ bool UWorld::QueueSettledDrawGateMeshRepair(glm::ivec3 chunk_coord,
       SettledDrawGateMeshRepairRetries.erase(retry_it);
       retry_it = SettledDrawGateMeshRepairRetries.end();
     }
-    else if (StreamingFrameEpoch < retry_it->second.next_retry_epoch)
+    else if (!(retry_it->second.attempts & kAdmissionIncomplete) &&
+             StreamingFrameEpoch < retry_it->second.next_retry_epoch)
     {
       return true;
     }
   }
   const bool has_retry_ticket =
       retry_it != SettledDrawGateMeshRepairRetries.end();
-  uint8_t attempts = 1;
-  if (has_retry_ticket)
-  {
-    attempts = static_cast<uint8_t>(
-        std::min<int>(static_cast<int>(retry_it->second.attempts) + 1, 8));
-  }
-  const uint64_t retry_delay = std::min<uint64_t>(
-      8ull << std::min<int>(static_cast<int>(attempts) - 1, 3), 64ull);
-  const auto stamp_retry = [&]()
-  {
-    SettledDrawGateMeshRepairRetries[chunk_coord] = {
-        chunk->GetIncarnation(), field_light_rev,
-        StreamingFrameEpoch + retry_delay, attempts};
-  };
-  if (cache.IsChunkMeshDirty(chunk_coord) ||
+  const bool admission_incomplete = has_retry_ticket &&
+      (retry_it->second.attempts & kAdmissionIncomplete);
+  const bool active_work = cache.IsChunkMeshDirty(chunk_coord) ||
       MeshService->HasInflightMeshBuild(chunk_coord) ||
       cache.IsRemeshAfterApplyPending(chunk_coord) ||
       cache.IsPendingGpuApply(chunk_coord) ||
       cache.IsPendingGpuQueued(chunk_coord) ||
       cache.IsPendingGpuKickedOrDispatched(chunk_coord) ||
       cache.IsGpuExtractInFlight(chunk_coord) ||
-      cache.HasPendingCaptureWork(chunk_coord))
-  {
+      cache.HasPendingCaptureWork(chunk_coord);
+  // Healthy accepted work and work belonging to another producer retain
+  // their original behavior. Only our unfinished admission is resumed.
+  if (active_work && !admission_incomplete)
     return has_retry_ticket;
-  }
-
-  // Force the next capture to read the already-settled current field. A cached
-  // dark snapshot can otherwise bake the same stale vertex light again.
-  cache.InvalidateMeshCapture(chunk_coord);
-  MeshService->MarkDirty(chunk_coord,
-                         MeshRevisionBumpReason::SettledDrawGateRepair);
-  if (!cache.IsChunkMeshDirty(chunk_coord))
+  uint8_t attempts = 1;
+  if (has_retry_ticket)
   {
-    if (has_retry_ticket)
+    const uint8_t previous = retry_it->second.attempts & kAttemptCountMask;
+    attempts = admission_incomplete ? previous : static_cast<uint8_t>(
+        std::min<int>(static_cast<int>(previous) + 1, 8));
+  }
+  const uint64_t retry_delay = std::min<uint64_t>(
+      8ull << std::min<int>(static_cast<int>(attempts) - 1, 3), 64ull);
+  ColumnRecord &column_record = GetColumnRecords().GetOrCreate(
+      glm::ivec2(chunk_coord.x, chunk_coord.z),MakeColumnRecordBirthProducer(
+          ColumnRecordProducerKind::WorldSettledRepair,chunk,chunk_coord,field_light_rev,1));
+  const auto [ticket, inserted] = SettledDrawGateMeshRepairRetries.try_emplace(
+      chunk_coord,SettledDrawGateMeshRepairRetry{chunk->GetIncarnation(),field_light_rev,
+          StreamingFrameEpoch,static_cast<uint8_t>(attempts | kAdmissionIncomplete)});
+  auto &retry = ticket->second;
+  retry = {chunk->GetIncarnation(),field_light_rev,StreamingFrameEpoch,
+      static_cast<uint8_t>(attempts | kAdmissionIncomplete)};
+  const auto stamp_retry = [&]()
+  {
+    retry = {chunk->GetIncarnation(),field_light_rev,
+        StreamingFrameEpoch + retry_delay,attempts};
+  };
+  if (!active_work)
+  {
+    // Force the next capture to read the already-settled current field. Keep
+    // the durable incomplete marker if any subsequent allocation is refused.
+    cache.InvalidateMeshCapture(chunk_coord);
+    MeshService->MarkDirty(chunk_coord,
+                           MeshRevisionBumpReason::SettledDrawGateRepair);
+    if (!cache.IsChunkMeshDirty(chunk_coord))
     {
-      stamp_retry();
+      if (inserted)
+        SettledDrawGateMeshRepairRetries.erase(chunk_coord);
+      else if (!admission_incomplete)
+        stamp_retry();
+      return has_retry_ticket;
     }
-    return has_retry_ticket;
-  }
-  stamp_retry();
-  if (out_queued)
-  {
-    *out_queued = true;
+    if (out_queued)
+      *out_queued = true;
   }
   (void)cache.PrioritizeVisibleLightRepairRemesh(chunk_coord);
-  ColumnRecord &column_record =
-      GetColumnRecords().GetOrCreate(glm::ivec2(chunk_coord.x, chunk_coord.z),MakeColumnRecordBirthProducer(
-          ColumnRecordProducerKind::WorldSettledRepair,chunk,chunk_coord,field_light_rev,1));
+  SetColumnEmergeState(glm::ivec3(chunk_coord.x, 0, chunk_coord.z),
+                       ColumnEmergeState::Meshing);
   column_record.legal_dark_settled = false;
   column_record.visual = ColumnVisualState::NeedRemesh;
   column_record.visual_obligation = VisualObligation::GeomRepair;
-  SetColumnEmergeState(glm::ivec3(chunk_coord.x, 0, chunk_coord.z),
-                       ColumnEmergeState::Meshing);
+  stamp_retry();
   return true;
 }
 

@@ -87,11 +87,15 @@ struct ColumnRecordNativeWriterProbe
     const bool binding_kept=f.mode==LightingMode::Flat||(old&&current&&old->IsLive()&&!f.predecessor.owner_before(current)&&!current.owner_before(f.predecessor));
     const bool data_kept=w.BlockWorld.GetBlock({8,-48,8})==8&&w.BlockWorld.GetBlock({8,-40,8})==8&&w.BlockWorld.GetChunkManager().GetChunk(f.coord)->GetLightFieldRevision()==f.current_light;
     const bool predecessor_kept=binding_kept&&cache.GetPublishCount(f.coord)==f.publication&&w.GetMeshService().HasDrawableGreedyMesh(f.coord);
-    const bool marker=w.SettledDrawGateMeshRepairRetries.find(f.coord)!=w.SettledDrawGateMeshRepairRetries.end();
+    const auto retry=w.SettledDrawGateMeshRepairRetries.find(f.coord);
+    const bool marker=retry!=w.SettledDrawGateMeshRepairRetries.end();
+    const auto retry_attempts=marker?retry->second.attempts:0;
+    const uint64_t next_retry_epoch=marker?retry->second.next_retry_epoch:0;
+    const bool backoff_ready=marker&&retry_attempts>=1&&retry_attempts<=8&&next_retry_epoch>w.StreamingFrameEpoch;
     const bool provenance=source.last_producer_valid&&source.ProducerAttemptsUpper().has_value()&&origin.kind==ColumnRecordProducerKind::WorldSettledRepair&&origin.world==&w&&origin.owner==&w.GetMeshService()&&origin.input==w.BlockWorld.GetChunkManager().GetChunk(f.coord)&&origin.position==f.coord&&origin.light_revision==f.current_light&&origin.protocol==f.current_light;
     const bool record_ready=record&&record->visual==ColumnVisualState::NeedRemesh&&record->visual_obligation==VisualObligation::GeomRepair&&record->emerge==ColumnEmergeState::Meshing&&w.GetColumnEmergeState({0,0,0})==ColumnEmergeState::Meshing;
-    const bool complete=f.mode==LightingMode::Full?(result&&marker&&w.GetMeshService().IsChunkMeshDirty(f.coord)&&record_ready&&provenance):(!result&&!marker&&!record&&source.AttemptsUpper()==0);
-    return {{"complete",complete&&data_kept&&predecessor_kept},{"data_preserved",data_kept},{"predecessor_preserved",predecessor_kept},{"returned",result},{"record_present",record!=nullptr},{"record_ready",record_ready},{"retry_marker",marker},{"dirty",w.GetMeshService().IsChunkMeshDirty(f.coord)},{"actual_provenance",provenance},{"producer_kind",static_cast<unsigned>(origin.kind)},{"publication",cache.GetPublishCount(f.coord)},{"published_light",f.published_light},{"current_light",f.current_light}};
+    const bool complete=f.mode==LightingMode::Full?(result&&marker&&backoff_ready&&w.GetMeshService().IsChunkMeshDirty(f.coord)&&record_ready&&provenance):(!result&&!marker&&!record&&source.AttemptsUpper()==0);
+    return {{"complete",complete&&data_kept&&predecessor_kept},{"data_preserved",data_kept},{"predecessor_preserved",predecessor_kept},{"returned",result},{"record_present",record!=nullptr},{"record_ready",record_ready},{"retry_marker",marker},{"retry_attempts",retry_attempts},{"next_retry_epoch",next_retry_epoch},{"backoff_ready",backoff_ready},{"dirty",w.GetMeshService().IsChunkMeshDirty(f.coord)},{"actual_provenance",provenance},{"producer_kind",static_cast<unsigned>(origin.kind)},{"publication",cache.GetPublishCount(f.coord)},{"published_light",f.published_light},{"current_light",f.current_light}};
   }
   static Json Finish(Fixture &f)
   {
