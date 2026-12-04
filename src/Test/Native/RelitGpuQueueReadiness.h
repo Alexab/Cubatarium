@@ -79,7 +79,8 @@ struct RelitGpuQueueReadiness
       Json setup;Native::ConfigureEnclosure(p,"relit-dark",profile=="full"?LightingMode::Full:LightingMode::Flat,setup);
       if(partial_column)
       {
-        w.ProceduralTemplate.MaxHeight=-1;w.GetBlockWorld().SetVerticalProfile({-64,-1,-40});
+        auto procedural=w.GetProceduralSettings();procedural.MaxHeight=-1;
+        w.SetProceduralSettings(procedural,false);
         Native::ComputeEnclosure(p);
       }
       auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();
