@@ -1013,20 +1013,6 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
           in.column_settled = false;
         }
 
-        if (IsEnvironmentFlagEnabled("CUBATARIUM_RELIT_PLANNER_INPUT_DIAGNOSTIC"))
-        {
-          CubatariumLogInfo("RelitPlannerInput",
-              "terminal world=" + std::to_string(reinterpret_cast<uintptr_t>(this)) +
-              " column=" + std::to_string(key.x) + "," + std::to_string(key.y) +
-              " lit_or_lighting=" + std::to_string(lit_or_lighting) +
-              " equal_rev_dark=" + std::to_string(equal_rev_fd) +
-              " stale=" + std::to_string(any_still_stale) +
-              " open_sky=" + std::to_string(open_sky) +
-              " repair_pending=" + std::to_string(open_sky_repair_pending) +
-              " repair_once=" + std::to_string(in.light_repair_once) +
-              " settled=" + std::to_string(in.column_settled) +
-              " legal_dark=" + std::to_string(rec.legal_dark_settled));
-        }
         // Record the terminal decision while the enter-gate OpenSky marker is
         // still available. The later visible-demand trace can run after
         // EndEnterLitGate resets that transient map and would otherwise miss
@@ -1104,27 +1090,6 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
 
       const auto plan_t0 = Clock::now();
       LitApplyPlan plan = PlanColumnInstall(in);
-      if (IsEnvironmentFlagEnabled("CUBATARIUM_RELIT_PLANNER_INPUT_DIAGNOSTIC"))
-      {
-        CubatariumLogInfo("RelitPlannerInput",
-            "plan world=" + std::to_string(reinterpret_cast<uintptr_t>(this)) +
-            " column=" + std::to_string(key.x) + "," + std::to_string(key.y) +
-            " path=" + std::to_string(static_cast<unsigned>(plan.path)) +
-            " primary=" + std::to_string(in.is_primary) +
-            " primary_only=" + std::to_string(in.primary_only) +
-            " consume=" + std::to_string(in.consume_mode) +
-            " enter=" + std::to_string(in.enter_gate) +
-            " quiesce=" + std::to_string(in.enter_quiesce) +
-            " settled=" + std::to_string(in.column_settled) +
-            " fm_ticket=" + std::to_string(in.has_fm_ticket) +
-            " repair_ticket=" + std::to_string(in.has_repair_ticket) +
-            " force_stale=" + std::to_string(in.force_stale_ticket) +
-            " priority_dirty=" + std::to_string(plan.mark_dirty_priority.size()) +
-            " ordinary_dirty=" + std::to_string(plan.mark_dirty.size()) +
-            " prefer_kick=" + std::to_string(plan.prefer_kick_gpu.size()) +
-            " raa=" + std::to_string(plan.request_raa.size()) +
-            " enqueue_first=" + std::to_string(plan.enqueue_first_mesh));
-      }
       if (IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
       {
         for (const ColumnChunkSnapshot &snap : in.relit_chunks)
