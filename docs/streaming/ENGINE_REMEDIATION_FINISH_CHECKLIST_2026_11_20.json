@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "35/42 packages;23 cards. Original N12 complete8/8 only with required committed witness;A05 now12/32,P2 4/8 and still OPEN. NEXT N13 actual direct-edit/nonstreaming/physics producer source and ownership,then N14-N16 complete full N;P3 R17-R24 and P4 J25-J32 remain. K01-K06 immutable receipts retained and all39 original Release routes+3 cleanup+original reconciliation requalified at current source;fresh exact canonical Release and original physical native cases in Flat/Full PASS within declared scope. Source/config restored. Native global motion/inspection/visual/performance UNTESTED outside this startup scope;full required S0-S6 matrix remains mandatory. All A03/A04/A-V/actual18/default/C05/C06/E12/LIMIT/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no agents.",
+  "next_action": "35/42 packages;23 cards;A05 remains12/32,P2 4/8. N12 full8 acceptance retained at pinned source. N13.I common terrain creation source E01-E03 accepted only with committed witness:both actual geometry/decoded-AIR branches declare before allocation;fixed40 bytes per manager,no per-column growth;refusal/retry/clear/lifetime/current-source and zero-allocation queries proved. N13 OPEN3/8,phaseI1/3. NEXT N13.II E04 actual signed prefab/removal/explicit callback target,then E05 falling/fluid/material rules,E06 streaming/nonstreaming/cooperative handoff. Common producer declarations since clear are not a configured admission ceiling,full N13/global N/default18/process proof. E07 original affected/full current canonical/native and E08 full N13 acceptance remain. N14-N16/P3/P4/A03/A04/all A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no agents.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -3892,8 +3892,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 165085,
-      "sha256": "0dc4e3d031cd42db1bafe343150a1043b8e6f171b5242726089e1c70b9c7ee5d"
+      "size_bytes": 168578,
+      "sha256": "df82cf9f03ad440f1181cab4b168e098787a21c0b634bf7b35f2ebe40a78df92"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -3904,7 +3904,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05.N13 actual direct-edit/nonstreaming/physics producer source and ownership. Original N12 full8 accepted only with committed witness;A05 12/32,P2 4/8,23cards remain",
+    "next_primary": "A05.N13.II E04 actual prefab writers and callback target controls,then E05 real physics/material,E06 streaming/nonstreaming handoff. N13.I scoped3/8 with committed witness;A05 remains12/32,P2 4/8,23cards remain",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -5191,6 +5191,29 @@
       "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/checkpoint-r1/n12-full-acceptance.json",
       "schema": "a05-n12-full-committed-acceptance.v1",
       "status": "PASS_COMMITTED_FULL8_N12_STARTUP_COOPERATIVE_SOURCE"
+    }
+  },
+  "a05_n13_i_creation_source_progress_2026_12_04": {
+    "status": "PASS_SCOPED_N13_I_COMMON_CREATION_SOURCE_REQUIRES_COMMITTED_WITNESS",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N13_I_COMMON_CREATION_SOURCE_2026_12_04.json",
+      "size_bytes": 11600,
+      "sha256": "e765b04a679f9c25fbd51a1423eeace8d67ca625ab9d03b66034ae4f0feabc4b"
+    },
+    "contract": {
+      "path": "docs/streaming/S4_02_A05_N13_DIRECT_MUTATION_CONTRACT_2026_12_04.json",
+      "size_bytes": 9166,
+      "sha256": "af0099aae3ed69c7bf5a26e0b57421a1b4e7c4c07a8e572c9370ef2f28b25e10"
+    },
+    "N13_cases": "3/8",
+    "N13_complete": false,
+    "A05_cases": "12/32",
+    "A05_P2_cases": "4/8",
+    "whole_N_qualified": false,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-i-creation-source-execution-r2/checkpoint-r1/n13-i-acceptance.json",
+      "schema": "a05-n13-i-committed-acceptance.v1",
+      "status": "PASS_COMMITTED_SCOPED_N13_I_COMMON_CREATION_SOURCE"
     }
   }
 }
