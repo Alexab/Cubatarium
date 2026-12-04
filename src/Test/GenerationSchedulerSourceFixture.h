@@ -67,7 +67,7 @@ struct GenerationSchedulerSourceProbe
     }
   };
   static void Wait(UChunkLoadScheduler &s)
-  {Require(s.WaitForWorkersIdle(std::chrono::seconds(10)),"actual scheduler workers finish");}
+  {Require(s.Pool.WaitIdleFor(std::chrono::seconds(10)),"actual scheduler workers finish without draining ready ownership");}
   static GenerationColumnSourceObserver Observer(UChunkLoadScheduler &s,glm::ivec3 coord)
   {
     GenerationColumnSourceObserver out;
@@ -87,9 +87,10 @@ struct GenerationSchedulerSourceProbe
       if(coord==recycled){const auto &p=s.QueuedRequests.at(coord);token=p.token.sequence;requested=p.requestedAt;}
       Require(s.StartQueuedGenerationWorkers(1)==1,"actual rich worker start");Wait(s);
     }
-    const auto full=s.GetGenerationOwnerSourceSnapshot();auto old=Observer(s,recycled);
+    const auto full=s.GetGenerationOwnerSourceSnapshot();
     Require(full.CountsComplete()&&full.OutputSourcesComplete()&&full.retained==8&&full.ready==8&&full.source.known==8&&
       full.source.columns_sum==192&&full.source.columns_max==24,"all8 actual production source leases ready");
+    auto old=Observer(s,recycled);
     Require(s.RequestLoad(cold,-2,flat)&&s.RequestLoad(resident,-1,flat),"cold/resident continuation admitted");
     const auto limit=chunks.GetResidentTerrainColumnCount();s.Tick(world,1,1,0,false,limit);
     const auto pressure=s.GetGenerationOwnerSourceSnapshot();
