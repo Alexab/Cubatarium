@@ -5697,13 +5697,23 @@
       "full_M04_qualified": false,
       "full_N14_qualified": false,
       "full_A05_qualified": false
+    },
+    {
+      "id": "S4.02.A05.N14.M04.B03.WORLD_RETRY_DEPENDENCY",
+      "status": "PASS_SCOPED_WORLD_RETRY_DEPENDENCY_REQUIRES_COMMITTED_PROGRESS_WITNESS",
+      "certificate": "S4_02_A05_N14_M04_B03_WORLD_RETRY_PROGRESS_2026_12_04.json",
+      "sha256": "e1a3aaabfac2379606bcf757cb3f6e36dde1c5bc790b1bc64899f2c8d628d2f1",
+      "full_B03_qualified": false,
+      "full_M04_qualified": false,
+      "full_N14_qualified": false,
+      "full_A05_qualified": false
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "35/42 packages;23 cards;A05 remains13/32,P2 5/8;N13 full8 and M01-M03 accepted,N14 remains3/8,phases1/3. M04.I common birth B01/B02 accepted2/8,phase1/3 only with scoped committed witness. Actual bound world/store source declares before real new-key node insertion for all11 APIs;exact actual arguments and no-op branches retained. Eleven real ordinary node refusals preserve existing data/record and conservative declaration,then original retries succeed. Genuine actual Raw getter omission gives[true,true,false],data/nodes intact;exact restoration. Four current Release routes and independent49-artifact reader PASS. Eight current/stale/empty/unknown passive queries allocate0;11 forged controls reject;node/sentinel304 unchanged,actual fixed store state200 bytes,world19600/coallocated19616 with no added allocation requests or per-record fields. This is a current common creation contribution,not a future/configured producer ceiling. Byte claim is current Windows MSVC host only;full B06 must gate byte provider to actual supported allocator ABI. NEXT M04.II B03 actual World/MarkRelit writers,B04 actual flow/default scheduler/4 intents/refusal/replay,B05 actual coordinator/publication/debt/neighbor and gated probe provenance;then M04.III B06 lifecycle/ABI/byte,B07 final14 current routes and native if required,B08 full M04 witness. Full M04 and N14 M05-M08,N15/N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain OPEN. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no parallel agents without acute necessity.",
+  "next_action": "35/42 packages;23 cards;A05 remains13/32,P2 5/8;N13 full8 and M01-M03 accepted,N14 remains3/8,phase1/3;M04.I B01/B02 remains2/8,phase1/3. B03 World retry dependency proven only with scoped committed progress witness:8 fresh-process positive scenarios and83 actual original allocation cutoffs at unchanged original production reproduce11 genuine consistency/retry FAIL;identical fixture at corrected source passes all83. Actual ordinary refusal and exception propagation observed separately;4 real optional environment-cache fallback refusals complete normally on each source. Same original allocation request multisets;only2 production files changed. Emerge stages actual record and dirty work before map/mirror/telemetry commit;pending-light stages coverage copy/new scan/current invalidations and emerge before coverage publication,retaining previous accepted work on refusal. Eight current affected Release routes and independent793-artifact reader PASS;pending endpoint checker used a wrong stdout label,original exit0 and exact original OK label reviewed without rerun,checker FAIL preserved. Actual304-byte node/sentinel,fixed source200,world19600/coallocated19616 and root construction/refusal/query results unchanged. NEXT continue full original B03 real invoking owner/input/protocol association and all5 World+6 MarkRelit branches,C01/C03-C06 plus complete C02/no-op/current-producer proof;required real Flat/Full native branches still OPEN. Then B04 actual4 intents/default scheduler/refusal/replay,B05 coordinator/publication/debt/neighbor/diagnostic,B06 lifecycle/ABI/byte,B07 final14 current routes,B08 full M04. This dependency receipt does not accept C02,B03,full M04/N14 or another card/package. Full M05-M08,N15/N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no new agents.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -7910,8 +7920,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 194517,
-      "sha256": "fde15af828ae45a11f2cca58334e4be1804533e0b1602bdb5a0905d69249cd49"
+      "size_bytes": 197829,
+      "sha256": "dc88b4da665d3b10e01d4229e051c637e1e2cc31ecf76ff5db5c49127309d92e"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -7922,7 +7932,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05.N14.II M04.II B03-B05 actual high-level record writer provenance;M04.I2/8 only,N14 3/8 OPEN,A05 13/32,P2 5/8,23cards remain",
+    "next_primary": "A05.N14.M04.II B03 full real World/MarkRelit writer provenance and native branches;retry dependency proved,C02/B03 OPEN,M04 2/8,N14 3/8,A05 13/32,23cards remain",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -9402,6 +9412,29 @@
       "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m04-record-birth-execution-r1/checkpoint-r1/n14-m04-i-acceptance.json",
       "schema": "a05-n14-m04-i-committed-acceptance.v1",
       "status": "PASS_COMMITTED_SCOPED_N14_M04_I_COMMON_BIRTH_SOURCE"
+    }
+  },
+  "a05_n14_m04_b03_world_retry_dependency_progress_2026_12_04": {
+    "status": "PASS_SCOPED_WORLD_RETRY_DEPENDENCY_REQUIRES_COMMITTED_PROGRESS_WITNESS",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_WORLD_RETRY_PROGRESS_2026_12_04.json",
+      "size_bytes": 10475,
+      "sha256": "e1a3aaabfac2379606bcf757cb3f6e36dde1c5bc790b1bc64899f2c8d628d2f1"
+    },
+    "C02_retry_dependency_proven": true,
+    "C02_complete": false,
+    "B03_complete": false,
+    "M04_cases": "2/8",
+    "M04_complete": false,
+    "N14_cases": "3/8",
+    "N14_complete": false,
+    "A05_cases": "13/32",
+    "A05_P2_cases": "5/8",
+    "whole_N_qualified": false,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-ii-b03-world-writers-execution-r5/checkpoint-r1/b03-world-retry-acceptance.json",
+      "schema": "b03-world-retry-committed-progress.v1",
+      "status": "PASS_COMMITTED_SCOPED_WORLD_RETRY_DEPENDENCY_B03_OPEN"
     }
   }
 }

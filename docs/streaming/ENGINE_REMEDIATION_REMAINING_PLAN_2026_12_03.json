@@ -1629,7 +1629,11 @@
         "docs/streaming/S4_02_A05_N14_II_M04_RECORD_BIRTH_CONTRACT_2026_12_04.json",
         "docs/streaming/S4_02_A05_N14_II_M04_I_COMMON_SOURCE_CONTRACT_2026_12_04.json",
         "docs/streaming/S4_02_A05_N14_II_M04_WRITER_INVENTORY_2026_12_04.json",
-        "docs/streaming/S4_02_A05_N14_II_M04_I_COMMON_BIRTH_SOURCE_2026_12_04.json"
+        "docs/streaming/S4_02_A05_N14_II_M04_I_COMMON_BIRTH_SOURCE_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N14_II_M04_II_B03_WORLD_WRITERS_CONTRACT_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N14_M04_B03_PREFIX_ISOLATION_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N14_M04_B03_REFUSAL_MAP_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N14_M04_B03_WORLD_RETRY_PROGRESS_2026_12_04.json"
       ],
       "case_ids": [
         "LIMIT-C1.Q01",
@@ -2314,13 +2318,35 @@
             "status": "PASS_COMMITTED_SCOPED_N14_M04_I_COMMON_BIRTH_SOURCE"
           },
           "next": "M04.II B03-B05 actual high-level writer provenance"
+        },
+        {
+          "increment": "M04.II B03 actual World record/range retry dependency",
+          "status": "PASS_SCOPED_WORLD_RETRY_DEPENDENCY_REQUIRES_COMMITTED_PROGRESS_WITNESS",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A05_N14_M04_B03_WORLD_RETRY_PROGRESS_2026_12_04.json",
+            "size_bytes": 10475,
+            "sha256": "e1a3aaabfac2379606bcf757cb3f6e36dde1c5bc790b1bc64899f2c8d628d2f1"
+          },
+          "source_commit": "aad397f875bfd55f30027ba236c005e6fe3905a5",
+          "original_failed_prefixes": 11,
+          "current_failed_prefixes": 0,
+          "C02_complete": false,
+          "B03_complete": false,
+          "M04_cases": "2/8",
+          "N14_cases": "3/8",
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-ii-b03-world-writers-execution-r5/checkpoint-r1/b03-world-retry-acceptance.json",
+            "schema": "b03-world-retry-committed-progress.v1",
+            "status": "PASS_COMMITTED_SCOPED_WORLD_RETRY_DEPENDENCY_B03_OPEN"
+          },
+          "next": "Full original B03 owner/input/protocol and11 real writer branches"
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N14_M04_I_COMMON_SOURCE_ACCEPTED_M04_II_NEXT",
+        "status": "IN_PROGRESS_P2_N14_M04_II_B03_RETRY_DEPENDENCY_VERIFIED_B03_OPEN",
         "certificate": {
           "path": "docs/streaming/S4_02_A05_N13_DIRECT_MUTATION_SOURCE_2026_12_04.json",
           "size_bytes": 31218,
@@ -2373,7 +2399,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M04_II_B03_ACTUAL_WORLD_MARKRELIT_WRITER_PROVENANCE_BEFORE_INSERT",
+        "current_substep": "N14_II_M04_II_B03_REAL_WORLD_MARKRELIT_OWNER_INPUT_PROTOCOL_AND_BRANCH_PROOF",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -2874,7 +2900,7 @@
           "phaseIII_cases_total": 2
         },
         "record_only_source_execution": {
-          "status": "IN_PROGRESS_M04_I_B01_B02_ACCEPTED_M04_II_B03_NEXT",
+          "status": "IN_PROGRESS_M04_II_B03_RETRY_DEPENDENCY_VERIFIED_B03_OPEN",
           "contract": {
             "path": "docs/streaming/S4_02_A05_N14_RECORD_ONLY_CONTRACT_2026_12_04.json",
             "size_bytes": 7993,
@@ -2904,7 +2930,7 @@
           "last_completed_case": "M03",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M04_II_B03_ACTUAL_WORLD_MARKRELIT_WRITER_PROVENANCE_BEFORE_INSERT",
+          "current_substep": "M04_II_B03_REAL_WORLD_MARKRELIT_OWNER_INPUT_PROTOCOL_AND_BRANCH_PROOF",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -2960,7 +2986,7 @@
             "sha256": "d45542248d416fe007608aa8149b9c9f9ca42f6a8528a99ca94cfe005a1d187e"
           },
           "record_birth_source_execution": {
-            "status": "IN_PROGRESS_M04_I_B01_B02_ACCEPTED_WITH_REQUIRED_WITNESS_B03_NEXT",
+            "status": "IN_PROGRESS_B03_WORLD_RETRY_DEPENDENCY_VERIFIED_FULL_WRITER_PROVENANCE_OPEN",
             "contract": {
               "path": "docs/streaming/S4_02_A05_N14_II_M04_RECORD_BIRTH_CONTRACT_2026_12_04.json",
               "size_bytes": 13065,
@@ -3005,12 +3031,29 @@
             "last_completed_case": "B02",
             "last_completed_phase": "M04.I",
             "current_phase": "M04.II",
-            "current_substep": "B03_ACTUAL_WORLD_MARKRELIT_WRITER_PROVENANCE_BEFORE_INSERT",
+            "current_substep": "B03_REAL_WORLD_MARKRELIT_OWNER_INPUT_PROTOCOL_AND_BRANCH_PROOF",
             "B01_complete": true,
             "B02_complete": true,
             "M04_complete": false,
             "N14_complete": false,
-            "whole_N_qualified": false
+            "whole_N_qualified": false,
+            "world_retry_dependency": {
+              "status": "PASS_SCOPED_WORLD_RETRY_DEPENDENCY_REQUIRES_COMMITTED_PROGRESS_WITNESS",
+              "certificate": {
+                "path": "docs/streaming/S4_02_A05_N14_M04_B03_WORLD_RETRY_PROGRESS_2026_12_04.json",
+                "size_bytes": 10475,
+                "sha256": "e1a3aaabfac2379606bcf757cb3f6e36dde1c5bc790b1bc64899f2c8d628d2f1"
+              },
+              "required_postcommit_witness": {
+                "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-ii-b03-world-writers-execution-r5/checkpoint-r1/b03-world-retry-acceptance.json",
+                "schema": "b03-world-retry-committed-progress.v1",
+                "status": "PASS_COMMITTED_SCOPED_WORLD_RETRY_DEPENDENCY_B03_OPEN"
+              },
+              "C02_retry_dependency_proven": true,
+              "C02_complete": false,
+              "B03_complete": false,
+              "M04_complete": false
+            }
           }
         }
       },
@@ -3545,6 +3588,26 @@
         "raw_refs_verified": 49,
         "scope": "M04.I B01/B02 common creation contribution only;B03-B08 and full M04 OPEN",
         "byte_ABI": "current Windows MSVC tested allocator layout only;provider ABI gating still required B06",
+        "agent_count_launched": 0,
+        "forecast": null
+      },
+      "metrics_n14_m04_b03_retry_only": {
+        "positive_processes_each_source": 8,
+        "original_prefixes_each_source": 83,
+        "original_genuine_failed_prefixes": 11,
+        "current_failed_prefixes": 0,
+        "same_original_request_multisets": true,
+        "same_fixture_old_and_new": true,
+        "optional_cache_refusal_fallbacks_each_source": 4,
+        "affected_routes": 8,
+        "physical_node_bytes": 304,
+        "physical_sentinel_bytes": 304,
+        "fixed_store_source_bytes": 200,
+        "new_per_record_fields": 0,
+        "world_bytes": 19600,
+        "world_coallocated_bytes": 19616,
+        "raw_refs_verified": 793,
+        "scope": "World record/range retry dependency only;not complete C02 or B03",
         "agent_count_launched": 0,
         "forecast": null
       }
