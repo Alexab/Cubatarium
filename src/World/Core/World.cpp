@@ -495,6 +495,7 @@ UWorld::UWorld(std::shared_ptr<UTextureCubeStorage> texture_cube,
       Environment(*this), Collision(BlockWorld, &Environment),
       LightingPipeline(ULightingPipelineFactory::Create(LightingMode::Full))
 {
+  ColumnRecords.BindBirthSource(this,&BlockWorld.GetChunkManager(),BlockWorld.GetChunkManager().GetInputRevisionIdentity(),&StreamingFrameEpoch);
   if (TextureCubeInstance)
   {
     BlockRegistry =

@@ -8,6 +8,7 @@
 #include "World/Streaming/ColumnVisualState.h"
 #include "World/Streaming/ColumnFlowScheduler.h"
 #include "World/Streaming/VisualObligationPolicy.h"
+#include "World/Streaming/ColumnRecordBirthSource.h"
 #include <cstdint>
 #include <array>
 #include <algorithm>
@@ -157,10 +158,23 @@ public:
   }
   ColumnRecord &GetOrCreate(glm::ivec2 xz)
   {
-    auto [it, inserted] = Records.try_emplace(PackColumnKey(xz));
-    if (inserted)
-      Retirement.Append(it->second.retirement, xz, Records.size());
-    return it->second;
+    return GetOrCreateFor({xz,ColumnRecordBirthCell::Raw});
+  }
+
+  static constexpr size_t GetBirthSourceInlineBytes() noexcept {return sizeof(ColumnRecordBirthState);}
+  ColumnRecordBirthSource ReadBirthSource() const noexcept
+  {
+    ColumnRecordBirthSource out;out.store=this;out.world=Birth.world;out.manager=Birth.manager;out.clock=Birth.clock;
+    if(const auto clock=Birth.clock.lock()){out.input_revision=*clock;out.frame=Birth.frame?*Birth.frame:0;out.bound=Birth.world&&Birth.manager&&Birth.frame;}
+    out.epoch=Birth.epoch;out.revision=Birth.revision;out.last=Birth.last;out.last_frame=Birth.last_frame;
+    out.live_nodes=Records.size();out.overflow=Birth.overflow;out.has_last=Birth.has_last;
+    for(unsigned i=0;i<static_cast<unsigned>(ColumnRecordBirthCell::Count);++i)
+      if(const auto count=QueryBirthCell(static_cast<ColumnRecordBirthCell>(i))){out.declarations[i]=*count;out.covered|=1u<<i;}
+    return out;
+  }
+  bool IsBirthSourceCurrent(const ColumnRecordBirthSource &source) const noexcept
+  {
+    return source.Known()&&source.Same(ReadBirthSource());
   }
 
   const ColumnRecord *Find(glm::ivec2 xz) const
@@ -171,7 +185,7 @@ public:
 
   ColumnFlowIntent &NoteFlowIntent(const ColumnWorkItem &item, uint64_t epoch)
   {
-    auto &record = GetOrCreate(item.column);
+    auto &record = GetOrCreateFor({item.column,ColumnRecordBirthCell::Intent,static_cast<int>(item.kind),item.cy,item.priority,epoch,item.scan_full_focus});
     if (record.flow_intent_epoch != epoch ||
         record.flow_intent_generation != FlowIntentGeneration)
     {
@@ -216,29 +230,29 @@ public:
   {
     if (stage == ColumnJobStage::Absent && !Find(column))
       return;
-    auto &record = GetOrCreate(column);
+    auto &record = GetOrCreateFor({column,ColumnRecordBirthCell::Stage,static_cast<int>(stage)});
     record.flow_job_stage = stage;
     record.flow_job_stage_generation = FlowIntentGeneration;
   }
 
   void SetEmerge(glm::ivec2 xz, ColumnEmergeState state)
   {
-    GetOrCreate(xz).emerge = state;
+    GetOrCreateFor({xz,ColumnRecordBirthCell::Emerge,static_cast<int>(state)}).emerge = state;
   }
 
   void SetDesired(glm::ivec2 xz, ColumnDesiredStage stage)
   {
-    GetOrCreate(xz).desired = stage;
+    GetOrCreateFor({xz,ColumnRecordBirthCell::Desired,static_cast<int>(stage)}).desired = stage;
   }
 
   void SetVisual(glm::ivec2 xz, ColumnVisualState state)
   {
-    GetOrCreate(xz).visual = state;
+    GetOrCreateFor({xz,ColumnRecordBirthCell::Visual,static_cast<int>(state)}).visual = state;
   }
 
   void NotePublishProgress(glm::ivec2 xz)
   {
-    ColumnRecord &rec = GetOrCreate(xz);
+    ColumnRecord &rec = GetOrCreateFor({xz,ColumnRecordBirthCell::Publish});
     if (rec.publish_progress_frames < 8)
     {
       ++rec.publish_progress_frames;
@@ -253,13 +267,13 @@ public:
 
   void NotePreferKickStall(glm::ivec2 xz)
   {
-    ColumnRecord &rec = GetOrCreate(xz);
+    ColumnRecord &rec = GetOrCreateFor({xz,ColumnRecordBirthCell::Stall});
     ++rec.prefer_kick_stall_frames;
   }
 
   void NoteFaceDebt(glm::ivec2 xz, int face = -1)
   {
-    ColumnRecord &rec = GetOrCreate(xz);
+    ColumnRecord &rec = GetOrCreateFor({xz,ColumnRecordBirthCell::FaceDebt,face});
     if (face >= 0)
     {
       // Free fn in ColumnVisualState.h — not the store ApplyFaceDebtMask.
@@ -287,7 +301,7 @@ public:
     {
       return;
     }
-    ColumnRecord &rec = GetOrCreate(xz);
+    ColumnRecord &rec = GetOrCreateFor({xz,ColumnRecordBirthCell::FaceMask,mask});
     rec.face_debt_mask =
         static_cast<uint8_t>(rec.face_debt_mask | mask);
     if (rec.face_debt_frames < 255)
@@ -312,7 +326,7 @@ public:
 
   void ClearFaceDebt(glm::ivec2 xz, int face = -1)
   {
-    ColumnRecord &rec = GetOrCreate(xz);
+    ColumnRecord &rec = GetOrCreateFor({xz,ColumnRecordBirthCell::ClearDebt,face});
     if (face >= 0)
     {
       rec.face_debt_mask = ClearFaceDebtMask(rec.face_debt_mask, face);
@@ -341,6 +355,7 @@ public:
     Retirement.Clear();
     Records.clear();
     InvalidateFlowIntents();
+    Birth.Cleared();
   }
 
   size_t Size() const { return Records.size(); }
@@ -385,6 +400,38 @@ public:
   }
 
 private:
+  friend class UWorld;
+  friend struct CooperativeTerrainLifecycleSourceProbe;
+  void BindBirthSource(const void *world,const void *manager,const std::shared_ptr<const uint64_t> &clock,const uint64_t *frame) noexcept
+  {Birth.world=world;Birth.manager=manager;Birth.clock=clock;Birth.frame=frame;}
+  std::optional<uint64_t> QueryBirthCell(ColumnRecordBirthCell cell) const noexcept
+  {
+    switch(cell)
+    {
+    case ColumnRecordBirthCell::Raw:return Birth.declarations[0]; // Actual raw record birth source row.
+    case ColumnRecordBirthCell::Intent:return Birth.declarations[1];
+    case ColumnRecordBirthCell::Stage:return Birth.declarations[2];
+    case ColumnRecordBirthCell::Emerge:return Birth.declarations[3];
+    case ColumnRecordBirthCell::Desired:return Birth.declarations[4];
+    case ColumnRecordBirthCell::Visual:return Birth.declarations[5];
+    case ColumnRecordBirthCell::Publish:return Birth.declarations[6];
+    case ColumnRecordBirthCell::Stall:return Birth.declarations[7];
+    case ColumnRecordBirthCell::FaceDebt:return Birth.declarations[8];
+    case ColumnRecordBirthCell::FaceMask:return Birth.declarations[9];
+    case ColumnRecordBirthCell::ClearDebt:return Birth.declarations[10];
+    default:return std::nullopt;
+    }
+  }
+  ColumnRecord &GetOrCreateFor(const ColumnRecordBirthInput &input)
+  {
+    const auto key=PackColumnKey(input.column);const auto found=Records.lower_bound(key);
+    if(found!=Records.end()&&found->first==key)return found->second;
+    Birth.Declare(input); // Actual declaration before first fallible record node insertion.
+    const auto inserted=Records.try_emplace(found,key);
+    Retirement.Append(inserted->second.retirement,input.column,Records.size());
+    return inserted->second;
+  }
+  ColumnRecordBirthState Birth;
   struct StoredRecord : ColumnRecord
   {
     UColumnRetirementOrder::Link retirement;

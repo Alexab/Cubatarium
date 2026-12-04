@@ -11,6 +11,9 @@ namespace observation
 {
 struct Counts {size_t epoch{},live{},blocks{},peak{},attempts{},refusals{},max_request{},fail_after{SIZE_MAX},max_single{SIZE_MAX};bool active{};};
 inline Counts State;
+// Fixture-only read-only witness at the real ordinary allocation boundary.
+// The observer must not allocate or call Snapshot while Allocate holds the lock.
+inline void (*BeforeAttempt)(size_t) noexcept = nullptr;
 inline std::mutex StateMutex;
 inline Counts Snapshot() { std::lock_guard lock(StateMutex); return State; }
 struct alignas(std::max_align_t) Header {size_t bytes,epoch;};
@@ -19,6 +22,7 @@ void *Allocate(size_t bytes) {
   if(bytes>SIZE_MAX-Prefix) throw std::bad_alloc{};
   std::lock_guard lock(StateMutex);
   const size_t epoch=State.active?State.epoch:0;
+  if(BeforeAttempt)BeforeAttempt(bytes);
   if(epoch) {
     State.max_request=std::max(State.max_request,bytes);
     const auto index=State.attempts++;
