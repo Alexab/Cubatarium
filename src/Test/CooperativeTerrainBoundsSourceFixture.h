@@ -42,9 +42,9 @@ struct CooperativeTerrainBoundsSourceProbe
     if(boundary!=std::array<bool,3>{true,true,true})return {{"schema","cooperative-terrain-bounds-k01.v1"},{"status","FAIL"},
       {"boundary_checks",boundary},{"boundary_data_preserved",data},{"exception","actual cooperative spatial-disk cardinality source boundary"},{"N12_complete",false}};
 
-    const std::array<Rect,6> small{Rect{},Rect{-2,-2,-1,-1},Rect{-3,1,-2,2},Rect{-1,3,0,2},Rect{0,2,-3,1},Rect{2,4,2,4}};
+    const std::array<Rect,6> rectangles{Rect{},Rect{-2,-2,-1,-1},Rect{-3,1,-2,2},Rect{-1,3,0,2},Rect{0,2,-3,1},Rect{2,4,2,4}};
     size_t oracle_cases=0;
-    for(const auto &a:small)for(const auto &b:small)
+    for(const auto &a:rectangles)for(const auto &b:rectangles)
     {
       std::set<std::pair<int64_t,int64_t>> cells;
       for(const auto &r:std::array<Rect,2>{a,b})for(auto x=r.min_x;x<=r.max_x;++x)for(auto z=r.min_z;z<=r.max_z;++z)cells.emplace(x,z);
