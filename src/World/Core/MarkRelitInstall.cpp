@@ -25,6 +25,7 @@
 #include <chrono>
 #include <climits>
 #include <cstdlib>
+#include <exception>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -32,6 +33,32 @@ namespace cutum
 {
 namespace
 {
+
+// Attempt/deadline are a reservation, not an executable queue owner. Keep a
+// failed planning/admission call from parking the same input until its SLA.
+struct LightRepairAttemptRollback
+{
+  ColumnRecord *record{};
+  uint64_t previous_attempt{};
+  double previous_deadline{};
+  int uncaught{std::uncaught_exceptions()};
+  void Arm(ColumnRecord &value) noexcept
+  {
+    if (record)
+      return;
+    record = &value;
+    previous_attempt = value.visual_attempt_id;
+    previous_deadline = value.visual_deadline_ms;
+  }
+  ~LightRepairAttemptRollback()
+  {
+    if (record && std::uncaught_exceptions() > uncaught)
+    {
+      record->visual_attempt_id = previous_attempt;
+      record->visual_deadline_ms = previous_deadline;
+    }
+  }
+};
 
 struct YBand
 {
@@ -112,6 +139,7 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
     return;
   }
   UWorldMeshService *const mesh = MeshService.get();
+  LightRepairAttemptRollback attempt_rollback;
   const bool audit_relight =
       IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT");
   const auto birth_protocol=ColumnRecordProducerProtocol::Plan(plan);
@@ -259,6 +287,7 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
                     orec.visual_deadline_ms, now_ms))
             {
               static uint64_t next_lr_attempt = 1;
+              attempt_rollback.Arm(orec);
               orec.visual_attempt_id = next_lr_attempt++;
               orec.visual_deadline_ms = StampLightRepairDeadlineMs(now_ms);
               // Fall through to MarkDirty below (do not return).
@@ -739,6 +768,7 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
       }
 
       const auto primary_t0 = Clock::now();
+      LightRepairAttemptRollback attempt_rollback;
       LitApplyColumnInput in{};
       in.column = key;
       in.is_primary = true;
@@ -962,6 +992,7 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
               }
               in.light_repair_once = true;
               static uint64_t next_visual_attempt = 1;
+              attempt_rollback.Arm(rec);
               rec.visual_attempt_id = next_visual_attempt++;
               rec.visual_deadline_ms = StampLightRepairDeadlineMs(now_ms);
               ++PhysicsTelemetryData.MarkRelitScheduleN;
@@ -1001,6 +1032,7 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
               }
               in.light_repair_once = true;
               static uint64_t next_stale_attempt = 1;
+              attempt_rollback.Arm(rec);
               rec.visual_attempt_id = next_stale_attempt++;
               rec.visual_deadline_ms = StampLightRepairDeadlineMs(now_ms);
               ++PhysicsTelemetryData.MarkRelitScheduleN;

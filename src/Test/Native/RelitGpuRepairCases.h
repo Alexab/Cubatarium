@@ -14,6 +14,7 @@ struct RelitGpuRepairCases
     Ready::Fixture scene;std::string kind,path;bool full{};
     Clock::time_point deadline=Clock::now()+std::chrono::seconds(8);
     Json setup,before;ColumnRecordBirthSource birth;
+    int last_invocations{},last_consume{};double last_exec_ms{};
   };
   static bool IsRepair(const Fixture &f){return f.kind.rfind("open-sky",0)==0;}
   static void Tick(Fixture &f,int drain,int schedule,bool skip_gpu)
@@ -24,6 +25,8 @@ struct RelitGpuRepairCases
   }
   static void Operation(Fixture &f)
   {
+    const auto &stats=f.scene.physical.world.GetPhysicsTelemetry();f.last_invocations=stats.MarkRelitInvokedN;
+    f.last_consume=stats.MarkRelitPathPrimaryConsumeN;f.last_exec_ms=stats.MarkRelitExecMs;
     UFrameDeadline::Get().BeginFrame(50);
     Native::NotifyEnclosure(f.scene.physical,f.path=="consume",f.path=="consume",true);
   }
@@ -123,6 +126,10 @@ struct RelitGpuRepairCases
     const bool owner=(!f.before["dirty"].get<bool>()||out["dirty"].get<bool>())&&
       (!f.before["queued"].get<bool>()||out["queued"].get<bool>());
     const auto source=w.GetColumnRecords().ReadBirthSource();
+    const auto &stats=w.GetPhysicsTelemetry();
+    const bool entered=stats.MarkRelitExecMs>f.last_exec_ms;
+    const int consume_entries=stats.MarkRelitPathPrimaryConsumeN-f.last_consume;
+    const bool path_observed=stats.MarkRelitInvokedN==f.last_invocations+1&&entered&&consume_entries==int(f.path=="consume");
     const bool source_ok=source.Known()&&source.last_producer_valid&&source.ProducerAttemptsUpper().has_value()&&
       w.GetColumnRecords().IsProducerSourceCurrent(source);
     bool disposition=false;
@@ -143,8 +150,9 @@ struct RelitGpuRepairCases
       out["visual_deadline"]==f.before["visual_deadline"]&&out["source_geom"]==f.before["source_geom"]&&
       (f.kind=="open-sky-live"?(out["queued"].get<bool>()&&out["inflight"].get<bool>()):out["dirty"].get<bool>());
     out["predecessor_preserved"]=prior;out["accepted_owner_preserved"]=owner;out["source_current"]=source_ok;
+    out["entered_execute"]=entered;out["consume_path_entries"]=consume_entries;out["actual_path_observed"]=path_observed;
     out["data_and_field_preserved"]=out["data_preserved"].get<bool>()&&out["meshed_light"]==f.before["meshed_light"];
-    out["complete"]=prior&&owner&&source_ok&&out["data_and_field_preserved"].get<bool>()&&disposition;
+    out["complete"]=prior&&owner&&source_ok&&path_observed&&out["data_and_field_preserved"].get<bool>()&&disposition;
     return out;
   }
   static void RequirePositive(Fixture &f,const Json &out)

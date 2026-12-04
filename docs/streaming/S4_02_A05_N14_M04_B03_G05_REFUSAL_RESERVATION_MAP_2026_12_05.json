@@ -1,0 +1,27 @@
+{
+  "schema":"s4.02.b03.g05.refusal-reservation-map.v1",
+  "status":"ACTUAL_PREFIX_FAILURE_AND_FINITE_CORRECTION_REGISTERED_BEFORE_CODE",
+  "tested_head":"2b7ae77f5",
+  "membership":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-full-execution-r1/positive-membership.json",
+  "positive_cases":32,
+  "original_prefixes":777,
+  "maximum_requests_per_call":48,
+  "failure":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-full-execution-r1/focused-prefix-failure.json",
+  "case":{"kind":"open-sky","path":"standard","profile":"full","prefix":29,"original_positions":39},
+  "actual":"Original positions0..28 PASS. Position29 propagates actual bad_alloc after terminal stamps attempt1/deadline3000ms but before Dirty admission. Both after-operation and immediate same-input retry retain the real GPU predecessor/publication2,field1,block data and two durable Flow intents. Dirty=false,progress0 and no live CPU/GPU owner;the retry cannot satisfy the original operation because the uncompleted reservation is still unexpired. This is a genuine original refusal failure,not a changed timeout or missing GPU prerequisite.",
+  "producer_queue_owner_install_consumer":[
+    {"node":"producer","source":"MarkRelit terminal equal-rev OpenSky branch","fact":"Actual ShouldRemint permits first attempt;terminal stamps attempt/deadline before PlanColumnInstall allocates its work vector."},
+    {"node":"queue","source":"PlanColumnInstall -> ExecuteLitApplyPlan -> real MarkDirtyPriority","fact":"Position29 allocation throws before a Dirty owner is admitted;normal same-call handoff fix cannot run to completion."},
+    {"node":"owner","source":"ColumnRecord visual_attempt_id/visual_deadline_ms","fact":"These fields are a reservation and SLA,not an executable pipeline owner. A thrown call must not retain an uncompleted reservation that prevents the same input retry."},
+    {"node":"install","source":"real existing GPU publication2 and demand event2/target1","fact":"Installed mesh,field and demand remain valid and preserved;do not erase a record,queue,attempt history or real publication to manufacture recovery."},
+    {"node":"consumer","source":"same real notification and actual cache worker/queue/kick","fact":"Retry must re-admit the retained obligation and reach a newer current publication without an artificial wait or deadline reset by the fixture."}
+  ],
+  "finite_correction":"Use a stack-only attempt rollback guard over the entire primary MarkRelit planning/execution scope. Arm before a real terminal attempt/deadline change and restore only the prior attempt/deadline on exception. Preserve actual Dirty/pipeline owners,data,field,publication,OpenSky debt and source. Apply the same guard to the executor's own real attempt-mint branch. No new world/record fields or heap requests,no source/rank/SLA weakening and no fixture reset.",
+  "verification":"Fresh source/attempt artifacts. Re-run all32 positives against the exact original per-case request sizes/counts,then all original777 cutoffs including position29 and same-input retry/consumer. Add explicit actual planner-entry/Consume telemetry outside the measured operation's allocation boundary so a requested path is not mistaken for an observed path. Preserve the genuine FAIL and all original membership;full native/launcher/G05/G06 parent gates remain required.",
+  "commands":[". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1","cmake --build build/desktop-msvc --config Release --target world_owned_storage_test root_storage_source_test column_emerge_bump_test relight_result_install_test --parallel 8","world_owned_storage_test.exe --relit-gpu-repair <kind> <standard|consume> <full|flat> <-1|original-cutoff> <fresh-json>"],
+  "timeouts_seconds":{"build_or_process_or_reader":1200,"physical_case":10,"shared_deadline":8},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-full-execution-r2",
+  "runtime_provenance":"Hash the complete source before/after each build and complete test phase. At every physical process verify exact frozen HEAD,clean worktree and archived/current Release executable SHA before/after launch. This avoids rereading the entire source tree for each of777 calls;the actual compiled binary and tracked runtime inputs remain frozen. No case,position,physical deadline or result gate is removed.",
+  "G05_complete":false,"C04_complete":false,"B03_complete":false,
+  "scope":"Full original S0-S6 retained;35/42 packages,23 cards,A05 13/32,N14 3/8,M04 2/8,B03 2/6. Accepted G01-G04/C02/C03/handoff preserved. No audit restart,agents,W81/OS scan,Debug or new tolerances."
+}
