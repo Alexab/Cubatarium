@@ -3,6 +3,8 @@
 #include "Core/Progress/IUProgressSink.h"
 #include "World/Core/CooperativeTerrainBounds.h"
 #include "World/Core/CooperativeTerrainInputSource.h"
+#include "World/Core/CooperativeGenerationGrid.h"
+#include "World/Core/CooperativeTerrainDirectSource.h"
 #include "World/IO/ColumnSaveReceipt.h"
 #include <chrono>
 #include <climits>
@@ -36,7 +38,10 @@ class UWorldCooperativeSession
   friend void RunTerrainSaveFailureProbe(UCore &core);
   friend struct CooperativeTerrainBoundsSourceProbe;
   friend struct CooperativeTerrainInputSourceProbe;
+  friend struct CooperativeTerrainDirectSourceProbe;
 public:
+  CooperativeTerrainDirectSource ReadTerrainDirectSource(const UWorld &world) const noexcept;
+  bool IsTerrainDirectSourceCurrent(const UWorld &world,const CooperativeTerrainDirectSource &source) const noexcept;
   CooperativeTerrainInputSource ReadTerrainInputSource(const UWorld &world) const noexcept;
   bool IsTerrainInputSourceCurrent(const UWorld &world,const CooperativeTerrainInputSource &source) const noexcept;
   struct GenerationPoolDomain {const void *identity{nullptr};std::size_t workers{},pending{},active{};};
@@ -93,6 +98,16 @@ private:
     bool WorldBound{},LegacyKnown{},SpatialKnown{},SpatialPlan{};
   };
   FInputState Input;
+  void PublishDirectWriteSource(UWorld &world);
+  struct FDirectState
+  {
+    TerrainColumnRectangle Envelope;
+    WorldGenWriteExtent LastExtent;
+    uintptr_t LastProducer{};
+    uint64_t Revision{},Attempts{},Published{};
+    bool Unknown{};
+  };
+  FDirectState Direct;
   void DrainPreparedViewMeshes(UWorld &world,
                                EnterWarmupStepSample &step_sample,
                                int meshBudget, int gateIters);
@@ -284,6 +299,7 @@ private:
   FStreamingWarmupState StreamingWarmup;
   struct FGenState
   {
+    bool GridReady{false};
     int GenCenterX{0};
     int GenCenterZ{0};
     int GenPatchMinX{0};

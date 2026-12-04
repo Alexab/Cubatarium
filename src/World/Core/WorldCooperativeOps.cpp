@@ -34,6 +34,7 @@
 #include "WorldGen/Core/WorldGenContentPin.h"
 #include "WorldGen/Core/CooperativePopulateDispatch.h"
 #include "WorldGen/Core/WorldGenSets.h"
+#include "WorldGen/Pipelines/WorldGenStageRunner.h"
 #include "WorldGen/Stages/WorldGenStages.h"
 #include "glog/logging.h"
 #include <algorithm>
@@ -149,6 +150,12 @@ constexpr int kMeshWarmupMaxWallMs = 75000;
 /// Hidden-window flight-sim: RelightColumns can stall >2min on World_164.
 constexpr int kRelightColumnsMaxWallMs = 60000;
 constexpr int kStreamUnloadMarginChunks = 1;
+
+int CooperativeGenerationSampleBudget(int budget)
+{
+  if(budget<0 || budget>INT_MAX/CHUNK_SIZE)throw std::length_error("Cooperative generation budget overflow");
+  return budget*CHUNK_SIZE;
+}
 
 glm::ivec3 ResolveSpatialLoadCenter(const UWorld &world)
 {
@@ -1205,6 +1212,11 @@ void UWorldCooperativeSession::ScanSaveChunkCoords(UWorld &world)
 void UWorldCooperativeSession::InitGenerationGrid(
     UWorld &world, const bool center_on_load_focus)
 {
+  Gen.GridReady=false;
+  const auto focus=center_on_load_focus?world.GetPreferredLoadFocusBlock():glm::ivec3(0);
+  const int collision=world.PhysicsFlags.EnableCollisionReadinessGate?world.PhysicsBudgetConfig.CollisionSafetyRadiusChunks:1;
+  const auto plan=CooperativeGenerationGrid::From(focus.x,focus.z,world.RenderDistanceChunks,collision,kStreamUnloadMarginChunks);
+  if(!plan)throw std::length_error("Cooperative generation grid exceeds coordinate or progress domain");
   if (!world.WorldGen)
   {
     world.RebuildWorldGenPipeline();
@@ -1213,52 +1225,27 @@ void UWorldCooperativeSession::InitGenerationGrid(
   {
     world.ObjectLibrary->RebindBlockIds(*world.BlockRegistry);
   }
-  if (center_on_load_focus)
-  {
-    const glm::ivec3 focus_block = world.GetPreferredLoadFocusBlock();
-    Gen.GenCenterX = focus_block.x;
-    Gen.GenCenterZ = focus_block.z;
-  }
-  else
-  {
-    Gen.GenCenterX = 0;
-    Gen.GenCenterZ = 0;
-  }
-  const int collision_shell_chunks =
-      world.PhysicsFlags.EnableCollisionReadinessGate
-          ? std::max(1, world.PhysicsBudgetConfig.CollisionSafetyRadiusChunks)
-          : 1;
-  const int patch_radius_chunks = std::max(1, world.RenderDistanceChunks) +
-                                  collision_shell_chunks +
-                                  kStreamUnloadMarginChunks;
-  const int patch_radius_blocks = patch_radius_chunks * CHUNK_SIZE;
-  const int half = patch_radius_blocks;
-  const int min_x = Gen.GenCenterX - half;
-  const int max_x = Gen.GenCenterX + half;
-  const int min_z = Gen.GenCenterZ - half;
-  const int max_z = Gen.GenCenterZ + half;
+  Gen.GenCenterX=focus.x;Gen.GenCenterZ=focus.z;
+  const int min_x=int(plan->blocks.min_x),max_x=int(plan->blocks.max_x),min_z=int(plan->blocks.min_z),max_z=int(plan->blocks.max_z);
   Gen.GenPatchMinX = min_x;
   Gen.GenPatchMaxX = max_x;
   Gen.GenPatchMinZ = min_z;
   Gen.GenPatchMaxZ = max_z;
 
   Gen.GenColumnQueue.clear();
-  Gen.GenColumnQueue.reserve(
-      static_cast<size_t>((max_x - min_x + 1) * (max_z - min_z + 1)));
-  for (int x = min_x; x <= max_x; ++x)
+  Gen.GenColumnQueue.reserve(static_cast<size_t>(plan->samples));
+  for (int64_t x = min_x; x <= max_x; ++x)
   {
-    for (int z = min_z; z <= max_z; ++z)
+    for (int64_t z = min_z; z <= max_z; ++z)
     {
-      Gen.GenColumnQueue.push_back({x, z});
+      Gen.GenColumnQueue.push_back({int(x), int(z)});
     }
   }
   std::sort(Gen.GenColumnQueue.begin(), Gen.GenColumnQueue.end(),
             [this](const GenColumnEntry &a, const GenColumnEntry &b)
             {
-              const int da = (a.X - Gen.GenCenterX) * (a.X - Gen.GenCenterX) +
-                             (a.Z - Gen.GenCenterZ) * (a.Z - Gen.GenCenterZ);
-              const int db = (b.X - Gen.GenCenterX) * (b.X - Gen.GenCenterX) +
-                             (b.Z - Gen.GenCenterZ) * (b.Z - Gen.GenCenterZ);
+              const int64_t ax=int64_t(a.X)-Gen.GenCenterX,az=int64_t(a.Z)-Gen.GenCenterZ,bx=int64_t(b.X)-Gen.GenCenterX,bz=int64_t(b.Z)-Gen.GenCenterZ;
+              const int64_t da=ax*ax+az*az,db=bx*bx+bz*bz;
               return da < db;
             });
 
@@ -1275,8 +1262,7 @@ void UWorldCooperativeSession::InitGenerationGrid(
   const int max_cx = static_cast<int>(chunk_bounds.max_x);
   const int min_cz = static_cast<int>(chunk_bounds.min_z);
   const int max_cz = static_cast<int>(chunk_bounds.max_z);
-  Gen.GenChunkQueue.reserve(
-      static_cast<size_t>((max_cx - min_cx + 1) * (max_cz - min_cz + 1)));
+  Gen.GenChunkQueue.reserve(static_cast<size_t>(*plan->columns.CheckedCount()));
   for (int cx = min_cx; cx <= max_cx; ++cx)
   {
     for (int cz = min_cz; cz <= max_cz; ++cz)
@@ -1287,13 +1273,13 @@ void UWorldCooperativeSession::InitGenerationGrid(
   std::sort(Gen.GenChunkQueue.begin(), Gen.GenChunkQueue.end(),
             [this](const GenChunkEntry &a, const GenChunkEntry &b)
             {
-              const int ax = a.Cx * CHUNK_SIZE + CHUNK_SIZE / 2;
-              const int az = a.Cz * CHUNK_SIZE + CHUNK_SIZE / 2;
-              const int bx = b.Cx * CHUNK_SIZE + CHUNK_SIZE / 2;
-              const int bz = b.Cz * CHUNK_SIZE + CHUNK_SIZE / 2;
-              const int da = (ax - Gen.GenCenterX) * (ax - Gen.GenCenterX) +
+              const int64_t ax = int64_t(a.Cx) * CHUNK_SIZE + CHUNK_SIZE / 2;
+              const int64_t az = int64_t(a.Cz) * CHUNK_SIZE + CHUNK_SIZE / 2;
+              const int64_t bx = int64_t(b.Cx) * CHUNK_SIZE + CHUNK_SIZE / 2;
+              const int64_t bz = int64_t(b.Cz) * CHUNK_SIZE + CHUNK_SIZE / 2;
+              const int64_t da = (ax - Gen.GenCenterX) * (ax - Gen.GenCenterX) +
                              (az - Gen.GenCenterZ) * (az - Gen.GenCenterZ);
-              const int db = (bx - Gen.GenCenterX) * (bx - Gen.GenCenterX) +
+              const int64_t db = (bx - Gen.GenCenterX) * (bx - Gen.GenCenterX) +
                              (bz - Gen.GenCenterZ) * (bz - Gen.GenCenterZ);
               return da < db;
             });
@@ -1302,8 +1288,9 @@ void UWorldCooperativeSession::InitGenerationGrid(
     // Parallel generation commits complete chunks, so its progress numerator
     // advances by CHUNK_SIZE squared per result rather than one column entry.
     Gen.GenTotalColumns =
-        static_cast<int>(Gen.GenChunkQueue.size() * CHUNK_SIZE * CHUNK_SIZE);
+        static_cast<int>(plan->worker_samples);
   }
+  Gen.GridReady=true;
 }
 
 void UWorldCooperativeSession::EnsureParallelGenerationInfrastructure(
@@ -1371,7 +1358,7 @@ bool UWorldCooperativeSession::AdvanceParallelGeneration(UWorld &world,
 
   int scheduled = 0;
   while (Gen.GenChunkScheduleIndex < Gen.GenChunkQueue.size() &&
-         ParallelGen->InFlight < max_inflight && scheduled < budget * 2)
+         ParallelGen->InFlight < max_inflight && scheduled < int64_t(budget) * 2)
   {
     const GenChunkEntry &entry = Gen.GenChunkQueue[Gen.GenChunkScheduleIndex++];
     ChunkPopulateRequest request;
@@ -1470,6 +1457,7 @@ bool UWorldCooperativeSession::LoadOneChunkFile(
 
 bool UWorldCooperativeSession::AdvanceGeneration(UWorld &world, int budget)
 {
+  NoteInputWorld(world);
   if (!world.WorldGen)
   {
     return true;
@@ -1478,9 +1466,18 @@ bool UWorldCooperativeSession::AdvanceGeneration(UWorld &world, int budget)
   // a heavy column (caves, water) made a single frame unbounded. Wall cap.
   const auto tick_start = std::chrono::steady_clock::now();
   constexpr double kMaxWallMs = 40.0;
+  std::optional<UWorldGenContentPinScope> pin;
+  if(budget>0 && Gen.GenColumnIndex<Gen.GenColumnQueue.size())
+  {
+    if(!GetPinnedWorldGenContent())pin.emplace(CaptureWorldGenContentSnapshot());
+    if(Direct.Attempts==UINT64_MAX || Direct.Revision==UINT64_MAX)Direct.Unknown=true;
+    else {++Direct.Attempts;++Direct.Revision;}
+    PublishDirectWriteSource(world); // Actual cooperative direct prewrite source.
+  }
   int processed = 0;
   while (processed < budget && Gen.GenColumnIndex < Gen.GenColumnQueue.size())
   {
+    if(Gen.GenDoneColumns==INT_MAX)throw std::length_error("Cooperative direct progress overflow");
     const GenColumnEntry &entry = Gen.GenColumnQueue[Gen.GenColumnIndex++];
     world.WorldGen->GenerateColumn(entry.X, entry.Z);
     ++Gen.GenDoneColumns;
@@ -1494,6 +1491,44 @@ bool UWorldCooperativeSession::AdvanceGeneration(UWorld &world, int budget)
     }
   }
   return Gen.GenColumnIndex >= Gen.GenColumnQueue.size();
+}
+
+void UWorldCooperativeSession::PublishDirectWriteSource(UWorld &world)
+{
+  if(Direct.Published==UINT64_MAX){Direct.Unknown=true;return;}
+  ++Direct.Published;Direct.LastProducer=reinterpret_cast<uintptr_t>(world.WorldGen.get());
+  const auto *actual=dynamic_cast<const UComposableWorldGenerator*>(world.WorldGen.get());
+  if(!Gen.GridReady || !actual || typeid(*actual)!=typeid(UComposableWorldGenerator) ||
+     &actual->GetContext().World!=&world.BlockWorld || &actual->GetContext().Registry!=world.BlockRegistry.get() ||
+     !actual->InspectRetainedStorageForWorld(true,&world).supported){Direct.Unknown=true;return;}
+  std::optional<WorldGenWriteExtents> extents;
+  try {extents=GetWorldGenWriteExtents(*actual);}catch(...){Direct.Unknown=true;return;}
+  if(!extents){Direct.Unknown=true;return;}
+  Direct.LastExtent=extents->synchronous_sample;
+  const auto rectangle=TerrainColumnRectangle::ExpandedBlocks(Gen.GenPatchMinX,Gen.GenPatchMaxX,Gen.GenPatchMinZ,Gen.GenPatchMaxZ,Direct.LastExtent,false);
+  if(!rectangle){Direct.Unknown=true;throw std::length_error("Cooperative direct write domain is unaddressable");}
+  if(Direct.Published==1)Direct.Envelope=*rectangle;
+  else {Direct.Envelope.min_x=std::min(Direct.Envelope.min_x,rectangle->min_x);Direct.Envelope.max_x=std::max(Direct.Envelope.max_x,rectangle->max_x);
+    Direct.Envelope.min_z=std::min(Direct.Envelope.min_z,rectangle->min_z);Direct.Envelope.max_z=std::max(Direct.Envelope.max_z,rectangle->max_z);}
+}
+
+CooperativeTerrainDirectSource UWorldCooperativeSession::ReadTerrainDirectSource(const UWorld &world) const noexcept
+{
+  const auto input=ReadTerrainInputSource(world);CooperativeTerrainDirectSource out;
+  out.owner=this;out.world=&world;out.clock=input.clock;out.epoch=input.epoch;out.initialized=input.initialized;
+  out.active=Active;out.kind=int(Kind);out.phase=int(CurrentPhase);out.world_bound=input.world_bound;
+  out.envelope=Direct.Envelope;out.last_extent=Direct.LastExtent;out.last_producer=Direct.LastProducer;
+  out.revision=Direct.Revision;out.attempts=Direct.Attempts;out.published=Direct.Published;out.unknown=Direct.Unknown;return out;
+}
+
+bool UWorldCooperativeSession::IsTerrainDirectSourceCurrent(const UWorld &world,const CooperativeTerrainDirectSource &s) const noexcept
+{
+  if(!s.Complete())return false;const auto c=ReadTerrainDirectSource(world);
+  return c.Complete() && s.owner==c.owner && s.world==c.world && !s.clock.owner_before(c.clock) && !c.clock.owner_before(s.clock) &&
+    s.epoch==c.epoch && s.revision==c.revision && s.attempts==c.attempts && s.published==c.published && s.last_producer==c.last_producer &&
+    s.envelope.min_x==c.envelope.min_x && s.envelope.max_x==c.envelope.max_x && s.envelope.min_z==c.envelope.min_z && s.envelope.max_z==c.envelope.max_z &&
+    s.last_extent.min_x==c.last_extent.min_x && s.last_extent.max_x==c.last_extent.max_x && s.last_extent.min_z==c.last_extent.min_z && s.last_extent.max_z==c.last_extent.max_z &&
+    s.initialized==c.initialized && s.active==c.active && s.world_bound==c.world_bound && s.unknown==c.unknown && s.kind==c.kind && s.phase==c.phase;
 }
 
 bool UWorldCooperativeSession::SealFluidInGenerationPatchRow(UWorld &world)
@@ -2812,9 +2847,10 @@ void UWorldCooperativeSession::HandlePhaseProceduralFill(UWorld &world,
                                                          int budget)
 {
   const bool use_parallel = UseParallelChunkGeneration(world);
+  const int sample_budget=CooperativeGenerationSampleBudget(budget);
   const bool generation_done =
-      use_parallel ? AdvanceParallelGeneration(world, budget * CHUNK_SIZE)
-                   : AdvanceGeneration(world, budget * CHUNK_SIZE);
+      use_parallel ? AdvanceParallelGeneration(world, sample_budget)
+                   : AdvanceGeneration(world, sample_budget);
   if (generation_done)
   {
     if (!ProceduralFillLoadPath || world.Users.empty())
@@ -3540,9 +3576,10 @@ void UWorldCooperativeSession::HandlePhaseGenerateColumns(UWorld &world,
                                                           int budget)
 {
   const bool use_parallel = UseParallelChunkGeneration(world);
+  const int sample_budget=CooperativeGenerationSampleBudget(budget);
   const bool generation_done =
-      use_parallel ? AdvanceParallelGeneration(world, budget * CHUNK_SIZE)
-                   : AdvanceGeneration(world, budget * CHUNK_SIZE);
+      use_parallel ? AdvanceParallelGeneration(world, sample_budget)
+                   : AdvanceGeneration(world, sample_budget);
   if (generation_done)
   {
     // UX U2/S1: spawn resolution moved to the ResolveSpawn phase.

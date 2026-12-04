@@ -1740,6 +1740,7 @@ private:
   friend struct TerrainIoInstallSourceProbe;
   friend struct CooperativeTerrainBoundsSourceProbe;
   friend struct CooperativeTerrainInputSourceProbe;
+  friend struct CooperativeTerrainDirectSourceProbe;
   friend struct WorldInputsWorldBindingProbe;
   friend struct WorldOwnedStorageInspector;
   friend struct MemberCallbackStorageInspector;
