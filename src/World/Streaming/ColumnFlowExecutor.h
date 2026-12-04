@@ -107,6 +107,10 @@ public:
   /// True if column has a live ColumnFlow repair/admit/promote ticket queued
   /// or is inside post-dispatch cooldown.
   bool HasRepairTicket(glm::ivec2 column) const;
+  /// A staging world's same XZ cannot borrow the active world's queue owner.
+  bool HasTicketForWorld(const UWorld &world, glm::ivec2 column,
+                         ColumnWorkKind kind) const;
+  bool HasRepairTicketForWorld(const UWorld &world, glm::ivec2 column) const;
   /// True when a ticket owns repair/admission for this exact column.
   /// PromoteRelight is a region-wide queue-maintenance pass and is not a
   /// per-column repair owner for visible-black attribution.

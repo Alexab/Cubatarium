@@ -2,6 +2,7 @@
 #include "Test/Native/RelitPlannerCases.h"
 #include "Test/FocusRepairLifecycleFixture.h"
 #include "World/Streaming/ColumnRecordProducerProtocol.h"
+#include "World/Streaming/ColumnFlowExecutor.h"
 
 namespace cutum::relit_planner_fixture
 {
@@ -106,6 +107,55 @@ inline Json Run(const std::string &kind,const std::string &profile,int prefix)
     out["consumer"]=Shared::Consume(fixture);Native::Require(out["consumer"]["complete"],"actual current planner successor and terminal pending coverage");
     const auto &caps=GetActiveRenderBackendCaps();out["gl"]={{"version",caps.GlVersion},{"renderer",caps.GlRenderer},{"probed",caps.ProbeCompleted}};
     out["status"]="PASS_REAL_RELIT_PLANNER_REQUIRES_NATIVE_AND_COMMITTED_G04";
+  }
+  catch(const std::exception &error){out["exception"]=error.what();}
+  return out;
+}
+inline Json WorldIsolation(const std::string &kind,const std::string &profile)
+{
+  Json out={{"schema","b03-real-world-scoped-relit-ticket.v1"},{"status","FAIL"},
+    {"case",kind},{"profile",profile},{"G04_complete",false},{"C04_complete",false},{"B03_complete",false}};
+  try
+  {
+    Native::Require(profile=="full"||profile=="flat","finite actual world-isolation profile");
+    Native::Require(kind=="first"||kind=="relight"||kind=="seam"||kind=="promote","finite actual admitted work kind");
+    Native::Deadline deadline;auto &flow=GetColumnFlowExecutor();
+    struct Reset{UColumnFlowExecutor &flow;~Reset(){flow.BindDecideWorld(nullptr);flow.Clear();}} reset{flow};
+    flow.BindDecideWorld(nullptr);flow.Clear();UWorld owner(nullptr,nullptr);Shared::Fixture fixture;
+    Shared::Configure(fixture,"current",profile=="full"?LightingMode::Full:LightingMode::Flat);auto &other=fixture.physical.world;
+    const glm::ivec2 column(0);const auto work=kind=="first"?ColumnWorkKind::FirstMesh:
+      (kind=="relight"?ColumnWorkKind::RelightThenMesh:(kind=="seam"?ColumnWorkKind::RemeshSeam:ColumnWorkKind::PromoteRelight));
+    flow.BindDecideWorld(&owner);flow.EnqueueForWorld(owner,column,work,70);ColumnWorkItem before;
+    const bool admitted=flow.Scheduler().GetLiveTicket(column,before)&&before.kind==work&&flow.Scheduler().LiveCount()==1;
+    out["actual_owner_admitted"]=admitted;Native::Require(admitted,"real first-world EnqueueForWorld admitted one executable ticket");
+    const auto birth=owner.GetColumnRecords().ReadBirthSource();bool queries=true;size_t query_requests=SIZE_MAX;
+    const auto count=observation::Snapshot().attempts;
+    {
+      focus_repair_lifecycle_fixture::PassiveRefusalScope denied;
+      for(int n=0;n<8;++n)queries&=flow.HasTicketForWorld(owner,column,work)&&flow.HasRepairTicketForWorld(owner,column)&&
+        !flow.HasTicketForWorld(other,column,work)&&!flow.HasRepairTicketForWorld(other,column);
+      query_requests=observation::Snapshot().attempts-count;
+    }
+    out["scoped_queries_complete"]=queries;out["query_requests"]=query_requests;
+    Shared::Operation(fixture);out["admission"]=Shared::Inspect(fixture);out["consumer"]=Shared::Consume(fixture);
+    ColumnWorkItem after;const bool same_ticket=flow.Scheduler().GetLiveTicket(column,after)&&
+      before.column==after.column&&before.kind==after.kind&&before.priority==after.priority&&before.cy==after.cy&&
+      before.scan_full_focus==after.scan_full_focus&&before.generation==after.generation&&flow.Scheduler().LiveCount()==1;
+    out["owner_ticket_and_source_preserved"]=same_ticket&&owner.GetColumnRecords().ReadBirthSource().Same(birth);
+    flow.RetireWorld(&other);const bool foreign_retirement=flow.HasTicketForWorld(owner,column,work)&&flow.HasRepairTicketForWorld(owner,column);
+    flow.BindDecideWorld(&other);const bool replacement_cleared=!flow.Scheduler().LiveCount()&&
+      !flow.HasRepairTicketForWorld(owner,column)&&!flow.HasRepairTicketForWorld(other,column);
+    flow.EnqueueForWorld(other,column,work,70);const bool new_owner=flow.HasTicketForWorld(other,column,work)&&
+      flow.HasRepairTicketForWorld(other,column)&&!flow.HasRepairTicketForWorld(owner,column);
+    flow.RetireWorld(&owner);const bool old_retirement=flow.HasTicketForWorld(other,column,work);
+    flow.RetireWorld(&other);const bool own_retirement=!flow.Scheduler().LiveCount()&&!flow.HasRepairTicketForWorld(other,column);
+    out["lifecycle"]={{"foreign_retirement_preserved",foreign_retirement},{"replacement_cleared",replacement_cleared},
+      {"new_owner_admitted",new_owner},{"old_retirement_preserved",old_retirement},{"own_retirement_cleared",own_retirement}};
+    const bool unchanged=out["admission"]["complete"]&&out["admission"]["data_preserved"]&&out["admission"]["predecessor_preserved"]&&
+      !out["admission"]["dirty"].get<bool>()&&out["admission"]["publish_progress"]==0&&out["consumer"]["complete"];
+    Native::Require(queries&&!query_requests&&out["owner_ticket_and_source_preserved"]&&foreign_retirement&&replacement_cleared&&
+      new_owner&&old_retirement&&own_retirement&&unchanged,"same-XZ foreign ticket cannot change current publication or its real owner");
+    out["status"]="PASS_ACTUAL_WORLD_SCOPED_RELIT_TICKET_NOT_FULL_G04";
   }
   catch(const std::exception &error){out["exception"]=error.what();}
   return out;

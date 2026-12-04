@@ -583,6 +583,19 @@ bool UColumnFlowExecutor::HasRepairTicket(glm::ivec2 column) const
   return SchedulerState.ContainsColumn(column);
 }
 
+bool UColumnFlowExecutor::HasTicketForWorld(const UWorld &world,
+                                           glm::ivec2 column,
+                                           ColumnWorkKind kind) const
+{
+  return decide_world_ == &world && SchedulerState.Contains(column, kind);
+}
+
+bool UColumnFlowExecutor::HasRepairTicketForWorld(const UWorld &world,
+                                                 glm::ivec2 column) const
+{
+  return decide_world_ == &world && HasRepairTicket(column);
+}
+
 bool UColumnFlowExecutor::HasTargetedRepairTicket(glm::ivec2 column) const
 {
   return SchedulerState.Contains(column, ColumnWorkKind::RelightThenMesh) ||
