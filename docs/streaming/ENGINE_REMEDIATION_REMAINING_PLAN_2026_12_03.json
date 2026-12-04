@@ -1574,7 +1574,11 @@
         "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_CONTRACT_2026_12_04.json",
         "docs/streaming/S4_02_A05_N11_I_IO_ADMISSION_SOURCE_2026_12_04.json",
         "docs/streaming/S4_02_A05_N11_II_I04_READ_ADMISSION_CONTRACT_2026_12_04.json",
-        "docs/streaming/S4_02_A05_N11_II_I04_READ_ADMISSION_SOURCE_2026_12_04.json"
+        "docs/streaming/S4_02_A05_N11_II_I04_READ_ADMISSION_SOURCE_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N11_II_I05_SAVE_ADMISSION_CONTRACT_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N11_II_I05_SAVE_PRESSURE_ADDENDUM_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N11_II_I05_SAVE_RETRY_LOG_MAP_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N11_II_I05_SAVE_ADMISSION_SOURCE_2026_12_04.json"
       ],
       "case_ids": [
         "LIMIT-C1.Q01",
@@ -1867,13 +1871,34 @@
             "status": "PASS_COMMITTED_SCOPED_N11_I04_READ_ADMISSION_SOURCE"
           },
           "next": "N11_II_I05_THEN_I06"
+        },
+        {
+          "increment": "N11II I05 actual save admission/ACK/marker provenance and resident overlap",
+          "status": "PASS_SCOPED_N11_II_I05_ACTUAL_SAVE_ADMISSION_SOURCE",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A05_N11_II_I05_SAVE_ADMISSION_SOURCE_2026_12_04.json",
+            "size_bytes": 8515,
+            "sha256": "44d6eeb2daa033d3014a44d0c708d556f148a51e8194e77c831ddacd0f82f69f"
+          },
+          "source_commit": "302228815497f4c3438910a0d517d6f8f7d83676",
+          "N11_cases": "5/8",
+          "N11_II_cases": "2/3",
+          "N11_complete": false,
+          "A05_cases": "10/32_UNCHANGED",
+          "whole_N_qualified": false,
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i05-save-admission-execution-r3/checkpoint-r1/i05-acceptance.json",
+            "schema": "a05-n11-i05-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_N11_I05_SAVE_ADMISSION_SOURCE"
+          },
+          "next": "N11_II_I06_THEN_I07_I08"
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N11_II_I04_ACCEPTED_I05_NEXT",
+        "status": "IN_PROGRESS_P2_N11_II_I05_ACCEPTED_I06_NEXT",
         "certificate": {
           "path": "docs/streaming/S4_02_A05_N10_GENERATION_SOURCE_2026_12_04.json",
           "size_bytes": 21273,
@@ -1926,7 +1951,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N11_II_I05_SAVE_METADATA_MARK_PROVENANCE_THEN_I06_INSTALL_RESIDENT_OVERLAP",
+        "current_substep": "N11_II_I06_INSTALL_RESIDENT_OVERLAP",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -2077,27 +2102,27 @@
           "status": "PASS_COMMITTED_SCOPED_N09_RESIDENCY_SOURCE"
         },
         "io_source_execution": {
-          "status": "IN_PROGRESS_N11_II_I04_ACCEPTED_I05_NEXT",
+          "status": "IN_PROGRESS_N11_II_I05_ACCEPTED_I06_NEXT",
           "contract": {
             "path": "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_CONTRACT_2026_12_04.json",
             "size_bytes": 5215,
             "sha256": "5d54dd3ee0bc84c61259e49af9ad851114a47102b86585c99c03d174c79ec68a"
           },
           "certificate": {
-            "path": "docs/streaming/S4_02_A05_N11_II_I04_READ_ADMISSION_SOURCE_2026_12_04.json",
-            "size_bytes": 6592,
-            "sha256": "405f23b09d813673a5e28517bb82dfcb16536e6590032fdd5967b1a7cb219b35"
+            "path": "docs/streaming/S4_02_A05_N11_II_I05_SAVE_ADMISSION_SOURCE_2026_12_04.json",
+            "size_bytes": 8515,
+            "sha256": "44d6eeb2daa033d3014a44d0c708d556f148a51e8194e77c831ddacd0f82f69f"
           },
-          "cases_complete": 4,
+          "cases_complete": 5,
           "cases_total": 8,
           "completed_cases": [
             "I01",
             "I02",
             "I03",
-            "I04"
+            "I04",
+            "I05"
           ],
           "remaining_cases": [
-            "I05",
             "I06",
             "I07",
             "I08"
@@ -2106,16 +2131,16 @@
           "phases_total": 3,
           "last_completed_phase": "N11_I",
           "current_phase": "N11_II",
-          "current_substep": "I05_SAVE_ACK_RECEIPT_PENDING_MARK_PROVENANCE_THEN_I06_INSTALL_RESIDENT_OVERLAP",
+          "current_substep": "I06_ACTUAL_VALIDATED_INSTALL_PARTIAL_AIR_CANCEL_WORLD_ASSOCIATION_RESIDENT_FOOTPRINT",
           "N11_complete": false,
           "whole_N_qualified": false,
           "required_postcommit_witness": {
-            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i04-read-admission-execution-r1/checkpoint-r1/i04-acceptance.json",
-            "schema": "a05-n11-i04-committed-acceptance.v1",
-            "status": "PASS_COMMITTED_SCOPED_N11_I04_READ_ADMISSION_SOURCE"
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i05-save-admission-execution-r3/checkpoint-r1/i05-acceptance.json",
+            "schema": "a05-n11-i05-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_N11_I05_SAVE_ADMISSION_SOURCE"
           },
-          "last_completed_case": "I04",
-          "phaseII_cases_complete": 1,
+          "last_completed_case": "I05",
+          "phaseII_cases_complete": 2,
           "phaseII_cases_total": 3,
           "phaseI_accepted_receipt": {
             "path": "docs/streaming/S4_02_A05_N11_I_IO_ADMISSION_SOURCE_2026_12_04.json",
@@ -2131,6 +2156,31 @@
             "path": "docs/streaming/S4_02_A05_N11_II_I04_READ_ADMISSION_CONTRACT_2026_12_04.json",
             "size_bytes": 4658,
             "sha256": "fed7478e3dc1864b689c932315bf4b28be3f4915f9d51392668d14c40fa97d31"
+          },
+          "I04_accepted_receipt": {
+            "path": "docs/streaming/S4_02_A05_N11_II_I04_READ_ADMISSION_SOURCE_2026_12_04.json",
+            "size_bytes": 6592,
+            "sha256": "405f23b09d813673a5e28517bb82dfcb16536e6590032fdd5967b1a7cb219b35"
+          },
+          "I04_required_committed_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i04-read-admission-execution-r1/checkpoint-r1/i04-acceptance.json",
+            "schema": "a05-n11-i04-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_N11_I04_READ_ADMISSION_SOURCE"
+          },
+          "I05_contract": {
+            "path": "docs/streaming/S4_02_A05_N11_II_I05_SAVE_ADMISSION_CONTRACT_2026_12_04.json",
+            "size_bytes": 3944,
+            "sha256": "a68ebabe11a5984df2b4125ff68191682e444ea83f61502057694b699f5b64ae"
+          },
+          "I05_pressure_addendum": {
+            "path": "docs/streaming/S4_02_A05_N11_II_I05_SAVE_PRESSURE_ADDENDUM_2026_12_04.json",
+            "size_bytes": 2062,
+            "sha256": "f793aad880b8a10f1c915afe2a0e138a44e0b47fb21eb27b706d4f152d8f128c"
+          },
+          "I05_retry_log_map": {
+            "path": "docs/streaming/S4_02_A05_N11_II_I05_SAVE_RETRY_LOG_MAP_2026_12_04.json",
+            "size_bytes": 2552,
+            "sha256": "1d85b8879a89849caf22deb9b0c0211bbf9754da29bd7d79f00204123b10186a"
           }
         }
       },
@@ -2244,6 +2294,33 @@
         ],
         "build_seconds": 212.24766830005683,
         "verification_seconds": 8.650811300147325,
+        "agent_count_launched": 0,
+        "forecast": null
+      },
+      "metrics_n11_i05_increment_only": {
+        "scope": "Measured I05 increment only;no forecast",
+        "coding_active_seconds": null,
+        "I05_subchecks_expected": 6,
+        "I05_subchecks_pass": 6,
+        "I05_subchecks_untested": 0,
+        "genuine_expected_fail_controls": 1,
+        "historical_failed_attempts": 2,
+        "historical_failures_closed": [
+          "decoded AIR two-credit pressure qualification",
+          "recoverable save log opened blocking modal;actual retry now diagnostic-only with dialog suppression disabled"
+        ],
+        "positive_routes": 6,
+        "original_full_consumers": [
+          "world_owned_storage_test",
+          "async_io_storage_test",
+          "root_storage_source_test"
+        ],
+        "fresh_affected_consumers": [
+          "I04 read source",
+          "I01-I03 IO source"
+        ],
+        "build_seconds": 68.15436060004868,
+        "verification_seconds": 10.809668599627912,
         "agent_count_launched": 0,
         "forecast": null
       }

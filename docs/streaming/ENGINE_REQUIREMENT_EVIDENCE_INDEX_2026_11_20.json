@@ -5552,13 +5552,21 @@
       "sha256": "405f23b09d813673a5e28517bb82dfcb16536e6590032fdd5967b1a7cb219b35",
       "full_N11_qualified": false,
       "full_A05_qualified": false
+    },
+    {
+      "id": "S4.02.A05.N11.II.I05.SAVE_ADMISSION_SOURCE",
+      "status": "PASS_SCOPED_N11_II_I05_ACTUAL_SAVE_ADMISSION_SOURCE",
+      "certificate": "S4_02_A05_N11_II_I05_SAVE_ADMISSION_SOURCE_2026_12_04.json",
+      "sha256": "44d6eeb2daa033d3014a44d0c708d556f148a51e8194e77c831ddacd0f82f69f",
+      "full_N11_qualified": false,
+      "full_A05_qualified": false
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "35/42 packages;A01/A02 accepted;23 execution cards remain. N10 full8 and N11I I01-I03 remain accepted. N11II I04 accepted only with committed witness:actual plan32/combined cooldown256 producer source and IO/world/folder binding;31 cold then resident32nd,33rd refuse;real invalid frame failures/retries produce256 cooldown owners,257th refuse;default defer/actual expiry/same-coordinate successor/cancel preserve resident data. Fixture extends only actual-created cooldown deadlines for pressure,never inserts owners or alters caps.8 read-only metadata queries allocate0;no new engine instance fields. Genuine actual combined-cap omission expectedFAIL/exact restore;fresh full original World/IO consumers PASS.512 read obligations are not column N. N11 OPEN4/8,phaseII1/3,A05 still10/32. NEXT I05 actual save/ACK/receipt/pending-mark provenance and resident overlap;manual uncredited marks cannot qualify from count-fitting. Then I06 validated install/partial/AIR/cancel/world association,then I07/I08 full N11. All N12-N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/A-V/S0-S6/stage exits retained;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. Root sequential,no agents without acute necessity;Release only,no W81/OS scan/full audit restart;canonical before later native/final acceptance.",
+  "next_action": "35/42 packages;A01/A02 accepted;23 execution cards remain. N10 full8 and N11 I01-I04 remain accepted. N11II I05 accepted only with committed witness:actual save batch256/receipt256/authenticated pending-mark256 producer sources. Public manual and null/zero/wrong-family/foreign/mixed credit markers retain veto but never imply bounded admission. Actual geometry2credits;returned/ready ACKs keep credit and pending/RAM;stale/duplicate/foreign ACKs cannot complete newer save.128 actual decoded AIR frame/light saves fill256 credits,129th defers;two waves create256 cached receipts,257th reuses;Tick retires pending/credits,completed receipts reuse within256. Real write failure preserves RAM;removed blocking modal from recoverable save diagnostic,verified suppression=false;quiet default retry delay,actual same-coordinate retry and edited stamp.8 fixed queries allocate0 and add no strong owners. One weak counter tag+bool per storage and one sticky world provenance flag per Persistence;actual full world/root ordinary bytes PASS. Genuine receipt-cap row omission expectedFAIL/exact restore;fresh affected read/IO and full original World/IO/root PASS.768 overlapping save metadata obligations are not global N. N11 OPEN5/8,phaseII2/3,A05 still10/32. NEXT I06 actual validated install/partial/AIR/cancel/world association and resident footprint;then I07/I08 full N11. All N12-N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/A-V/S0-S6/stage exits retained;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. Root sequential,no agents without acute necessity;Release only,no W81/OS scan/full audit restart;canonical before later native/final acceptance.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -7765,8 +7773,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 131745,
-      "sha256": "447083007316b8ecbafabd74f28845ddc0b6b02fb4f42481297073c840a3f22f"
+      "size_bytes": 135547,
+      "sha256": "dd173b5bec587d61e70d3495aed3b9e4deb881717ee74bea030aa321896e9b1b"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -7777,7 +7785,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05.N11II I05 save/ACK/receipt/pending-mark provenance then I06 install/resident overlap;I04 accepted only with committed witness,N11 4/8,A05 10/32,23cards remain",
+    "next_primary": "A05.N11II I06 actual install/resident footprint then I07/I08;I05 accepted only with committed witness,N11 5/8,A05 10/32,23cards remain",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -8820,6 +8828,30 @@
       "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i04-read-admission-execution-r1/checkpoint-r1/i04-acceptance.json",
       "schema": "a05-n11-i04-committed-acceptance.v1",
       "status": "PASS_COMMITTED_SCOPED_N11_I04_READ_ADMISSION_SOURCE"
+    }
+  },
+  "a05_n11_ii_i05_save_admission_source_progress_2026_12_04": {
+    "status": "PASS_SCOPED_N11_II_I05_ACTUAL_SAVE_ADMISSION_SOURCE",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N11_II_I05_SAVE_ADMISSION_SOURCE_2026_12_04.json",
+      "size_bytes": 8515,
+      "sha256": "44d6eeb2daa033d3014a44d0c708d556f148a51e8194e77c831ddacd0f82f69f"
+    },
+    "contract": {
+      "path": "docs/streaming/S4_02_A05_N11_II_I05_SAVE_ADMISSION_CONTRACT_2026_12_04.json",
+      "size_bytes": 3944,
+      "sha256": "a68ebabe11a5984df2b4125ff68191682e444ea83f61502057694b699f5b64ae"
+    },
+    "N11_cases": "5/8",
+    "N11_phases": "1/3",
+    "N11_II_cases": "2/3",
+    "N11_complete": false,
+    "A05_cases": "10/32_UNCHANGED",
+    "whole_N_qualified": false,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i05-save-admission-execution-r3/checkpoint-r1/i05-acceptance.json",
+      "schema": "a05-n11-i05-committed-acceptance.v1",
+      "status": "PASS_COMMITTED_SCOPED_N11_I05_SAVE_ADMISSION_SOURCE"
     }
   }
 }
