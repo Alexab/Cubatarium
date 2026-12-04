@@ -60,13 +60,13 @@ struct FocusRepairLifecycleCases
     const bool provenance=source.last_producer_valid&&source.Known()&&source.ProducerAttemptsUpper().has_value()&&
       origin.kind==ColumnRecordProducerKind::WorldFocusRepair&&origin.world==&w&&origin.owner==&mesh&&origin.input&&origin.position==p.coord&&
       chunk&&origin.incarnation==chunk->GetIncarnation()&&origin.epoch==cache.GetCaptureStore().WorldEpoch()&&origin.light_revision==p.current_light&&
-      origin.frame==w.GetStreamingFrameEpoch()&&origin.input_revision==source.input_revision&&origin.source_revision+1==source.revision&&origin.items==1&&origin.protocol==1&&origin.min_y==-48&&origin.max_y==-33;
+      origin.frame==w.GetStreamingFrameEpoch()&&origin.input_revision==source.input_revision&&origin.source_revision+1==source.revision&&origin.items==1&&origin.protocol==p.current_light&&origin.min_y==-48&&origin.max_y==-33;
     const bool work=mesh.IsChunkMeshDirty(p.coord)||mesh.IsRemeshAfterApplyPending(p.coord)||mesh.HasInflightMeshBuild(p.coord)||mesh.IsPendingGpuApply(p.coord);
     const bool full=p.mode==LightingMode::Full;
     const bool complete=full?(record&&provenance&&record->visual_obligation==VisualObligation::LightRepair&&record->visual_attempt_id>0&&work&&source.producer_declarations>f.declarations_before):
       (!record&&source.producer_declarations==f.declarations_before&&source.ProducerAttemptsUpper().value_or(UINT64_MAX)==0);
     return {{"complete",complete&&data&&prior},{"data_preserved",data},{"predecessor_preserved",prior},{"admitted",admitted},
-      {"record_present",record!=nullptr},{"actual_provenance",provenance},{"producer_kind",static_cast<unsigned>(origin.kind)},
+      {"record_present",record!=nullptr},{"actual_provenance",provenance},{"producer_kind",static_cast<unsigned>(origin.kind)},{"producer_protocol",origin.protocol},
       {"declarations",source.producer_declarations},{"declarations_before",f.declarations_before},{"executable_owner",work},
       {"visual_obligation",record?static_cast<unsigned>(record->visual_obligation):0},{"visual_attempt",record?record->visual_attempt_id:0},
       {"publication",cache.GetPublishCount(p.coord)},{"published_light",p.published_light},{"current_light",p.current_light}};

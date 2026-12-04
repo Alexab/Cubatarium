@@ -1,12 +1,38 @@
 #pragma once
 #include "App/Core.h"
 #include "Test/Native/ColumnRecordWriterCases.h"
+#include "Test/Native/FocusRepairLifecycleCases.h"
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 
 namespace cutum
 {
+inline ColumnRecordNativeWriterProbe::Json RunFocusLifecycleColumnRecordWriterCase(const std::string &kind,LightingMode mode)
+{
+  using Native=ColumnRecordNativeWriterProbe;using Shared=FocusRepairLifecycleCases;
+  Native::Json out={{"schema","b03-actual-focus-lifecycle-native-case.v1"},{"status","FAIL"},{"case",kind},
+    {"profile",mode==LightingMode::Full?"full":"flat"},{"G03_complete",false},{"C03_complete",false},{"B03_complete",false}};
+  try
+  {
+    Native::Require(kind=="focus-cold"||kind=="focus-lifecycle","finite native focus lifecycle selector");
+    Native::Deadline deadline;Shared::Fixture fixture;
+    try{Shared::Configure(fixture,kind=="focus-cold"?"cold":"lifecycle",mode);}
+    catch(...){out["physical_setup"]=fixture.physical_setup;out["lifecycle_trace"]=fixture.lifecycle_trace;throw;}
+    out["physical_setup"]=fixture.physical_setup;out["lifecycle_trace"]=fixture.lifecycle_trace;
+    out["admission"]=Shared::Inspect(fixture,Shared::Operation(fixture));
+    Native::Require(out["admission"]["complete"],"actual native cold focus admission");
+    const auto birth=fixture.physical.world.GetColumnRecords().ReadBirthSource();
+    out["repeat"]=Shared::Inspect(fixture,Shared::Operation(fixture));
+    out["repeat_birth_unchanged"]=fixture.physical.world.GetColumnRecords().ReadBirthSource().Same(birth);
+    Native::Require(out["repeat"]["complete"]&&out["repeat_birth_unchanged"],"actual native equivalent focus projection");
+    out["consumer"]=Shared::Consume(fixture);Native::Require(out["consumer"]["complete"],"actual native focus current successor");
+    const auto &caps=GetActiveRenderBackendCaps();out["gl"]={{"version",caps.GlVersion},{"renderer",caps.GlRenderer},{"probed",caps.ProbeCompleted}};
+    out["status"]="PASS_FOCUSED_COLD_LIFECYCLE_REQUIRES_COMMITTED_G03";
+  }
+  catch(const std::exception &error){out["exception"]=error.what();}
+  return out;
+}
 inline ColumnRecordNativeWriterProbe::Json RunEnclosureColumnRecordWriterCase(const std::string &kind,LightingMode mode)
 {
   using Native=ColumnRecordNativeWriterProbe;
@@ -39,7 +65,8 @@ inline void RunColumnRecordWritersProbe(UCore &core,const UWorld &activeWorld)
   const auto mode=activeWorld.GetLightingPipeline().GetMode();
   const char *selected=std::getenv("CUBA_FLIGHT_QA_RECORD_WRITER_CASE");
   const std::string kind=selected&&*selected?selected:"settled";
-  auto result=kind=="settled"?ColumnRecordNativeWriterProbe::NativeSettled(mode):RunEnclosureColumnRecordWriterCase(kind,mode);
+  auto result=kind=="settled"?ColumnRecordNativeWriterProbe::NativeSettled(mode):
+    (kind=="focus-cold"||kind=="focus-lifecycle"?RunFocusLifecycleColumnRecordWriterCase(kind,mode):RunEnclosureColumnRecordWriterCase(kind,mode));
   result["application"]={{"requested_profile",core.GetRenderSettings().Lighting==LightingMode::Full?"full":"flat"},
                          {"active_pipeline",mode==LightingMode::Full?"full":"flat"}};
   std::ofstream out(root/"report.json");out<<result.dump(2)<<'\n';out.close();

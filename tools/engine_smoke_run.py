@@ -451,7 +451,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         raise ValueError("Generation shutdown probe requires startup-only isolation and normal shutdown")
     if type(probe_column_record_writers) is not bool or (probe_column_record_writers and not (startup_only and normal_shutdown)):
         raise ValueError("Column record writer probe requires startup-only isolation and normal shutdown")
-    if (column_record_writer_case not in ("settled", "focus", "relit-dark", "relit-bright") or
+    if (column_record_writer_case not in ("settled", "focus", "relit-dark", "relit-bright", "focus-cold", "focus-lifecycle") or
             (column_record_writer_case != "settled" and not probe_column_record_writers)):
         raise ValueError("Column record writer case requires an explicit matching probe")
     if type(probe_fast_generation_exit) is not bool or (probe_fast_generation_exit and (
@@ -1137,12 +1137,31 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             application = probe.get("application", {}) if isinstance(probe, dict) else {}
             gl = probe.get("gl", {}) if isinstance(probe, dict) else {}
             settled = column_record_writer_case == "settled"
+            focus_lifecycle = column_record_writer_case in ("focus-cold", "focus-lifecycle")
             expected_schema = "b03-actual-settled-native-case.v1" if settled else "b03-actual-enclosure-native-case.v1"
             expected_status = ("PASS_FOCUSED_SETTLED_PHYSICAL_BRANCH_REQUIRES_FULL_B03_MATRIX" if settled else
                                "PASS_FOCUSED_ENCLOSURE_PHYSICAL_BRANCH_REQUIRES_FULL_G03_G04_MATRIX")
+            focus_physical_passed = True
+            if focus_lifecycle:
+                expected_schema = "b03-actual-focus-lifecycle-native-case.v1"
+                expected_status = "PASS_FOCUSED_COLD_LIFECYCLE_REQUIRES_COMMITTED_G03"
+                physical = probe.get("physical_setup", {}) if isinstance(probe, dict) else {}
+                lifecycle = column_record_writer_case == "focus-lifecycle"
+                focus_physical_passed = (isinstance(physical, dict) and
+                    type(physical.get("unfinished_census")) is int and physical["unfinished_census"] > 0 and
+                    physical.get("pending_light") is False and physical.get("upstream_record") is False and
+                    physical.get("sibling_data_resident") is True and physical.get("sibling_mesh_retired") is True and
+                    physical.get("baked_capture") is True and physical.get("private_field_binding") is False and
+                    physical.get("stale_dark") is (profile == "full") and
+                    physical.get("lifecycle_executed") is lifecycle and physical.get("lifecycle_complete") is True and
+                    physical.get("incarnation_changed") is lifecycle and
+                    physical.get("resident_owner_mask") == (2 if lifecycle else 0) and
+                    physical.get("empty_owner_mask") == 0 and
+                    physical.get("retired_records") == (1 if lifecycle and profile == "full" else 0))
             passed = (isinstance(probe, dict) and
                       probe.get("schema") == expected_schema and probe.get("status") == expected_status and
                       probe.get("C03_complete") is False and probe.get("B03_complete") is False and
+                      focus_physical_passed and
                       (settled or (probe.get("case") == column_record_writer_case and
                                    probe.get("repeat_birth_unchanged") is True)) and
                       profile in ("flat", "full") and isinstance(application, dict) and
@@ -1236,7 +1255,7 @@ def main() -> int:
                         help="verify normal close with active generation in an isolated test world")
     parser.add_argument("--probe-column-record-writers", action="store_true",
                         help="verify the physical settled record writer in the active lighting profile")
-    parser.add_argument("--column-record-writer-case", choices=["settled", "focus", "relit-dark", "relit-bright"],
+    parser.add_argument("--column-record-writer-case", choices=["settled", "focus", "relit-dark", "relit-bright", "focus-cold", "focus-lifecycle"],
                         default="settled", help="select the physical writer case for the explicit probe")
     parser.add_argument("--probe-fast-generation-exit", action="store_true",
                         help="verify fast process exit with active generation in the isolated World_261 profile")

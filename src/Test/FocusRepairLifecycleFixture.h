@@ -22,7 +22,7 @@ struct Watch
         origin.world==&world&&origin.owner==&world.GetMeshService()&&origin.input&&origin.position==p.coord&&origin.light_revision==p.current_light&&
         chunk&&origin.incarnation==chunk->GetIncarnation()&&origin.epoch==world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()&&
         origin.frame==world.GetStreamingFrameEpoch()&&origin.input_revision==source.input_revision&&origin.source_revision+1==source.revision&&
-        origin.items==1&&origin.protocol==1&&origin.min_y==-48&&origin.max_y==-33;
+        origin.items==1&&origin.protocol==p.current_light&&origin.min_y==-48&&origin.max_y==-33;
       if(origin.kind==ColumnRecordProducerKind::WorldFocusRepair&&origin.input)
       {
         const auto &probe=*static_cast<const UChunkMeshCache::LitApplyMeshProbe *>(origin.input);
