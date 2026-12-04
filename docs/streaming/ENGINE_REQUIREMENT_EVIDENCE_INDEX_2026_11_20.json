@@ -5785,13 +5785,23 @@
       "G04_qualified": true,
       "C04_qualified": false,
       "full_B03_qualified": false
+    },
+    {
+      "id": "S4.02.A05.N14.M04.B03.G05_HANDOFF_SCOPED",
+      "status": "PASS_SCOPED_G05_HANDOFF_REQUIRES_COMMITTED_WITNESS_FULL_G05_OPEN",
+      "certificate": "S4_02_A05_N14_M04_B03_G05_HANDOFF_PROGRESS_2026_12_05.json",
+      "sha256": "8e1c917fbc11ee1d51986b87dd84f18bcea472d55dc1515693c800172cc0115b",
+      "G05_handoff_scoped_qualified": true,
+      "G05_qualified": false,
+      "C04_qualified": false,
+      "full_B03_qualified": false
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "A05.N14.M04.II B03:G04 accepted only with committed witness:original Standard/current/stale/pre-owned Dirty/pending/partial Full/Flat ten cases,all250 original cutoff positions,nine Release routes,native10/six required components and strict launcher controls. A real foreign-world same-XZ queue ticket was the native discrepancy:actual same-call trace and genuine old caller give Full4 FAIL/Flat4 preserved. Two actual MarkRelit reads now require existing executor world identity;world8 verifies unchanged current publication,actual owner/generation/source,zero-allocation queries and world replacement/retirement. Temporary diagnostic logs removed;original250 membership restored. Separate observed sync baked geometry-revision hash vs mesh-registry domain and other world-unqualified readers remain explicitly OPEN for M04/B05 reconciliation. Next G05:actual GPU queued/stall,open-sky equal-rev repair and progress R02/R03/R04;then G06 all11 inventory/final-head and C01/C04-C06. No synthetic queues/flags/cold dominated calls. G01-G04 accepted;G05/G06 and full C04/B03 remain OPEN. B03 2/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards and all B04-B08/M05-M08/N15-N16/P3/P4/A-V/S0-S6 retained.",
+  "next_action": "A05.N14.M04.II B03:G05 same-call OpenSky handoff corrected and scoped verified at ab2176bc4:one genuine old-engine FAIL,one actual GPU repair/current successor,three original GPU/Flat compatibility cases and nine affected Release routes. Terminal reservation now reaches real Dirty/R04 progress without a second attempt;immediate repeat coalesces;publication2->3 and OpenSky debt cleared with real GPU residency. This is not full G05 acceptance. Next register exact remaining branch/profile membership,measure each actual operation with the existing ordinary-new observer,execute every original refusal prefix with real owner/data/immutable predecessor and same-input retry;then shared canonical native Full/Flat and strict launcher/independent receipts. After full G05 continue G06 all11 inventory/final-head and C01/C04-C06. Accepted G01-G04/C02/C03 remain;B03 2/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards and all B04-B08/M05-M08/N15-N16/P3/P4/A-V/S0-S6 retained. Separate M04/B05 revision-domain reconciliation remains open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -9695,5 +9705,21 @@
       "size_bytes": 10196
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g04-planner-native-execution-r2/checkpoint-r1/b03-g04-planner-acceptance.json"
+  },
+  "a05_n14_m04_b03_g05_handoff_progress_2026_12_05": {
+    "status": "PASS_SCOPED_G05_HANDOFF_REQUIRES_COMMITTED_WITNESS_FULL_G05_OPEN",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_G05_HANDOFF_PROGRESS_2026_12_05.json",
+      "sha256": "8e1c917fbc11ee1d51986b87dd84f18bcea472d55dc1515693c800172cc0115b",
+      "size_bytes": 4820
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-handoff-candidate-r1/checkpoint-r1/g05-handoff-increment-acceptance.json",
+    "G05_handoff_scoped_qualified": true,
+    "G05_complete": false,
+    "C04_complete": false,
+    "B03_complete": false,
+    "M04_cases": "2/8",
+    "N14_cases": "3/8",
+    "A05_cases": "13/32"
   }
 }

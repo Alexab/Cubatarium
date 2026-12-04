@@ -1,0 +1,80 @@
+{
+  "schema": "s4.02.a05.n14.m04.b03.g05.handoff-progress.v1",
+  "status": "PASS_SCOPED_G05_HANDOFF_REQUIRES_COMMITTED_WITNESS_FULL_G05_OPEN",
+  "date": "2026-12-05",
+  "source_commit": "ab2176bc42a78197a1bbb9227f24ef878a671e92",
+  "source_sha256": "8156e73fc66d211a21001acb65f7ae443a4a24f63468e29aa536705aef8dbf6a",
+  "accepted_increment": "Same-call terminal LightRepair reservation now authorizes its actual primary-column executor admission without a second mint or bypass of a live pipeline. No record/world fields or queue owners added. False-reservation protocol unchanged;true reservation included in the actual producer protocol. Full G05 refusal/native qualification remains open.",
+  "metrics": {
+    "genuine_old_engine_failures": 1,
+    "positive_handoff_cases": 1,
+    "gpu_flat_compatibility_cases": 3,
+    "affected_release_routes": 9
+  },
+  "actual_repair_metrics": {
+    "attempt_before": 0,
+    "attempt_after": 1,
+    "progress_before": 0,
+    "progress_after": 1,
+    "publication_before": 2,
+    "publication_after": 3,
+    "geometry_before": 2,
+    "geometry_after": 3,
+    "light_unchanged": 1,
+    "open_sky_pending_after": false,
+    "gpu_token_before": 25769803776,
+    "gpu_token_after": 25769803777,
+    "physical_ms": 227.5276
+  },
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_G05_HANDOFF_MAP_AND_REGRESSION_2026_12_05.json",
+    "sha256": "086fd4f0fda9157f319a614d9b421cfad650276ce7214d1bfa01c55c03ee6a2a",
+    "size_bytes": 8125
+  },
+  "scoped_receipt": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-handoff-candidate-r1/handoff-increment-receipt.json",
+    "sha256": "8c2eb46b6ea421fb5707a2a636ea87810edbe47b1932a89be157769ca76629bb",
+    "size_bytes": 26333
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-handoff-candidate-r1/independent-verification.json",
+    "sha256": "937048493c42eab8610eab398fee9318b3c4d990e2a43d906b42effde7ad6a8d",
+    "size_bytes": 11451
+  },
+  "genuine_control": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-handoff-control-r1/regression-verification.json",
+    "sha256": "277f5e9c9c5d25dfd1b7174a661a49c3629a2216d804b4dbfa594460e1ef0f0e",
+    "size_bytes": 1375
+  },
+  "accepted_G04": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_G04_PLANNER_PROGRESS_2026_12_05.json",
+    "sha256": "82183b2cab50fb41e9e180cb99951f3ace9aca1f12066ae3f15c8dea974364b1",
+    "size_bytes": 10196
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-handoff-candidate-r1/checkpoint-r1/g05-handoff-increment-acceptance.json",
+  "G05_handoff_scoped_qualified": true,
+  "G05_complete": false,
+  "G06_complete": false,
+  "C04_complete": false,
+  "B03_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "full_native_visual_performance_qualified": false,
+  "full_S0_S6_complete": false,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "A05_cases": "13/32",
+  "N14_cases": "3/8",
+  "M04_cases": "2/8",
+  "B03_contract_cases": "2/6",
+  "limitations": [
+    "One real controlled handoff regression plus three existing compatibility cases is not full G05 allocation-refusal/native qualification.",
+    "The isolated actual-world fixture does not establish active-world full recovery,all graphics backends,visual references or performance.",
+    "Accepted old G04 receipts remain source-pinned;new production source must satisfy the remaining full G05/G06 gates.",
+    "C_MATRIX,V12 numeric prelaunch conditions and A10 final provider proof remain unresolved;no completion forecast.",
+    "No W81/OS scan,agents,Debug build or full audit restart."
+  ],
+  "next_action": "A05.N14.M04.II B03:G05 same-call OpenSky handoff corrected and scoped verified at ab2176bc4:one genuine old-engine FAIL,one actual GPU repair/current successor,three original GPU/Flat compatibility cases and nine affected Release routes. Terminal reservation now reaches real Dirty/R04 progress without a second attempt;immediate repeat coalesces;publication2->3 and OpenSky debt cleared with real GPU residency. This is not full G05 acceptance. Next register exact remaining branch/profile membership,measure each actual operation with the existing ordinary-new observer,execute every original refusal prefix with real owner/data/immutable predecessor and same-input retry;then shared canonical native Full/Flat and strict launcher/independent receipts. After full G05 continue G06 all11 inventory/final-head and C01/C04-C06. Accepted G01-G04/C02/C03 remain;B03 2/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards and all B04-B08/M05-M08/N15-N16/P3/P4/A-V/S0-S6 retained. Separate M04/B05 revision-domain reconciliation remains open."
+}

@@ -2469,7 +2469,7 @@
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N14_M04_II_B03_G01_G02_ACCEPTED_B03_OPEN",
+        "status": "IN_PROGRESS_P2_N14_M04_II_B03_G05_HANDOFF_VERIFIED_FULL_G05_OPEN",
         "certificate": {
           "path": "docs/streaming/S4_02_A05_N13_DIRECT_MUTATION_SOURCE_2026_12_04.json",
           "size_bytes": 31218,
@@ -3023,7 +3023,7 @@
           "phaseIII_cases_total": 2
         },
         "record_only_source_execution": {
-          "status": "IN_PROGRESS_M04_II_B03_G01_G02_ACCEPTED_C03_B03_OPEN",
+          "status": "IN_PROGRESS_M04_II_B03_G05_HANDOFF_VERIFIED_FULL_G05_OPEN",
           "contract": {
             "path": "docs/streaming/S4_02_A05_N14_RECORD_ONLY_CONTRACT_2026_12_04.json",
             "size_bytes": 7993,
@@ -3109,7 +3109,7 @@
             "sha256": "d45542248d416fe007608aa8149b9c9f9ca42f6a8528a99ca94cfe005a1d187e"
           },
           "record_birth_source_execution": {
-            "status": "IN_PROGRESS_B03_G01_G02_ACCEPTED_C03_B03_OPEN",
+            "status": "IN_PROGRESS_B03_G05_HANDOFF_VERIFIED_FULL_G05_OPEN",
             "contract": {
               "path": "docs/streaming/S4_02_A05_N14_II_M04_RECORD_BIRTH_CONTRACT_2026_12_04.json",
               "size_bytes": 13065,
@@ -3154,7 +3154,7 @@
             "last_completed_case": "B02",
             "last_completed_phase": "M04.I",
             "current_phase": "M04.II",
-            "current_substep": "B03_G05_ACTUAL_GPU_OPEN_SKY_DARK_PROGRESS_THEN_G06",
+            "current_substep": "B03_G05_REFUSAL_NATIVE_QUALIFICATION_THEN_G06",
             "B01_complete": true,
             "B02_complete": true,
             "M04_complete": false,
@@ -3361,6 +3361,22 @@
                 "size_bytes": 10196
               },
               "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g04-planner-native-execution-r2/checkpoint-r1/b03-g04-planner-acceptance.json"
+            },
+            "g05_handoff_progress": {
+              "status": "PASS_SCOPED_G05_HANDOFF_REQUIRES_COMMITTED_WITNESS_FULL_G05_OPEN",
+              "certificate": {
+                "path": "docs/streaming/S4_02_A05_N14_M04_B03_G05_HANDOFF_PROGRESS_2026_12_05.json",
+                "sha256": "8e1c917fbc11ee1d51986b87dd84f18bcea472d55dc1515693c800172cc0115b",
+                "size_bytes": 4820
+              },
+              "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-handoff-candidate-r1/checkpoint-r1/g05-handoff-increment-acceptance.json",
+              "G05_handoff_scoped_qualified": true,
+              "G05_complete": false,
+              "C04_complete": false,
+              "B03_complete": false,
+              "M04_cases": "2/8",
+              "N14_cases": "3/8",
+              "A05_cases": "13/32"
             }
           }
         }
@@ -4089,7 +4105,8 @@
         "new_object_fields": 0,
         "raw_refs_verified": 2458,
         "agent_count_launched": 0
-      }
+      },
+      "next_action": "A05.N14.M04.II B03:G05 same-call OpenSky handoff corrected and scoped verified at ab2176bc4:one genuine old-engine FAIL,one actual GPU repair/current successor,three original GPU/Flat compatibility cases and nine affected Release routes. Terminal reservation now reaches real Dirty/R04 progress without a second attempt;immediate repeat coalesces;publication2->3 and OpenSky debt cleared with real GPU residency. This is not full G05 acceptance. Next register exact remaining branch/profile membership,measure each actual operation with the existing ordinary-new observer,execute every original refusal prefix with real owner/data/immutable predecessor and same-input retry;then shared canonical native Full/Flat and strict launcher/independent receipts. After full G05 continue G06 all11 inventory/final-head and C01/C04-C06. Accepted G01-G04/C02/C03 remain;B03 2/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards and all B04-B08/M05-M08/N15-N16/P3/P4/A-V/S0-S6 retained. Separate M04/B05 revision-domain reconciliation remains open."
     },
     {
       "id": "A06",
@@ -4717,5 +4734,21 @@
       "size_bytes": 740,
       "sha256": "8c1c235684300537f1cc6b3fec0b710581812c3bc45df7af72f61b9d5b04e1de"
     }
-  ]
+  ],
+  "a05_n14_m04_b03_g05_handoff_progress_2026_12_05": {
+    "status": "PASS_SCOPED_G05_HANDOFF_REQUIRES_COMMITTED_WITNESS_FULL_G05_OPEN",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_G05_HANDOFF_PROGRESS_2026_12_05.json",
+      "sha256": "8e1c917fbc11ee1d51986b87dd84f18bcea472d55dc1515693c800172cc0115b",
+      "size_bytes": 4820
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-handoff-candidate-r1/checkpoint-r1/g05-handoff-increment-acceptance.json",
+    "G05_handoff_scoped_qualified": true,
+    "G05_complete": false,
+    "C04_complete": false,
+    "B03_complete": false,
+    "M04_cases": "2/8",
+    "N14_cases": "3/8",
+    "A05_cases": "13/32"
+  }
 }
