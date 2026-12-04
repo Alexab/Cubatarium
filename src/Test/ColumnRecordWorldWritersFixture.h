@@ -83,7 +83,7 @@ CooperativeTerrainLifecycleSourceProbe::RunWorldRecordWriters(const std::filesys
       size_t requests=0,nodes=0;std::array<size_t,64> sizes{};bool baseline=true;
       if(prefix<0){UWorld w(nullptr,nullptr);setup(w,kind);Watch watch{w,target};{Watch::Scope observed(watch);invoke(w,kind);}requests=watch.attempts;nodes=watch.node_requests;sizes=watch.sizes;baseline=complete(w,kind)&&watch.source_before;}
       Require(requests<64,"finite observed B03 operation allocation prefix count");Json rows=Json::array();
-      for(size_t cutoff=prefix<0?0:static_cast<size_t>(prefix);cutoff<(prefix<0?(selected<0?requests:0):static_cast<size_t>(prefix+1));++cutoff)
+      for(size_t cutoff=prefix<0?0:static_cast<size_t>(prefix);cutoff<(prefix<0?0:static_cast<size_t>(prefix+1));++cutoff)
       {
         bool refused=false,old_kept=false,after_consistent=false,retried=false,source_before=false;size_t attempts=0,node_requests=0;
         {
@@ -98,8 +98,8 @@ CooperativeTerrainLifecycleSourceProbe::RunWorldRecordWriters(const std::filesys
       all&=baseline;Json request_sizes=Json::array();for(size_t i=0;i<requests;++i)request_sizes.push_back(sizes[i]);
       out["scenarios"].push_back({{"id",kind},{"name",names[kind]},{"baseline_measured",prefix<0},{"baseline_complete",baseline},{"baseline_requests",requests},{"request_sizes",request_sizes},{"baseline_record_node_requests",nodes},{"prefixes",rows}});
     }
-    out["allocation_prefixes"]=prefixes;out["failed_prefixes"]=failures;out["C02_complete"]=all;
-    if(all)out["status"]="PASS_C02_WORLD_RETRY_REQUIRES_REMAINING_B03_QUALIFICATION";
+    out["allocation_prefixes"]=prefixes;out["failed_prefixes"]=failures;out["checked_rows_passed"]=all;out["C02_complete"]=false;
+    if(all)out["status"]="PASS_FOCUSED_C02_CASE_REQUIRES_ISOLATED_SET_AND_FULL_B03";
     else out["exception"]="actual World state or accepted range does not complete consistently after original allocation refusal and identical retry";
   }
   catch(const std::exception &error){out["exception"]=error.what();}
