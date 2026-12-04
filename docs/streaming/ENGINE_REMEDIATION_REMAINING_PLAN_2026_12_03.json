@@ -1593,7 +1593,15 @@
         "docs/streaming/S4_02_A05_N12_II_K04_WORKER_OUTPUT_CONTRACT_2026_12_04.json",
         "docs/streaming/S4_02_A05_N12_II_K04_WORKER_OUTPUT_SOURCE_2026_12_04.json",
         "docs/streaming/S4_02_A05_N12_II_K05_ENTRY_HANDOFF_CONTRACT_2026_12_04.json",
-        "docs/streaming/S4_02_A05_N12_II_K05_ENTRY_HANDOFF_SOURCE_2026_12_04.json"
+        "docs/streaming/S4_02_A05_N12_II_K05_ENTRY_HANDOFF_SOURCE_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N12_II_K06_LIFECYCLE_CONTRACT_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N12_II_K06_QUIESCE_FIXTURE_ADDENDUM_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N12_II_K06_FLAGS_POOL_BARRIER_ADDENDUM_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N12_II_K06_CLEANUP_MEASUREMENT_ADDENDUM_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N12_II_K06_SCRATCH_CLEANUP_CONTRACT_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N12_II_K06_SCRATCH_RELEASE_FIX_CONTRACT_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N12_II_K06_K04_TERMINAL_DIAGNOSTIC_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N12_II_K06_LIFECYCLE_SOURCE_2026_12_04.json"
       ],
       "case_ids": [
         "LIMIT-C1.Q01",
@@ -2058,13 +2066,35 @@
             "status": "PASS_COMMITTED_SCOPED_N12_K05_ENTRY_HANDOFF_SOURCE"
           },
           "next": "N12_II_K06_THEN_K07_K08"
+        },
+        {
+          "increment": "N12II K06 actual operation/world/frame/entry/quiesce replacement and abort/cancel/retry associations",
+          "status": "PASS_SCOPED_N12_II_K06_LIFECYCLE_SOURCE",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A05_N12_II_K06_LIFECYCLE_SOURCE_2026_12_04.json",
+            "size_bytes": 24684,
+            "sha256": "b92c4298b4412ddffe5512c0ca171e22e5c0e23853e82cdd24425182e6bb5551"
+          },
+          "source_commit": "03405103277ccf87a698ef80f69b47f0212d368c",
+          "N12_cases": "6/8",
+          "N12_I_cases": "2/2",
+          "N12_II_cases": "4/4",
+          "N12_complete": false,
+          "A05_cases": "11/32_UNCHANGED",
+          "whole_N_qualified": false,
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/checkpoint-r1/k06-acceptance.json",
+            "schema": "a05-n12-k06-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_N12_K06_LIFECYCLE_SOURCE"
+          },
+          "next": "N12_III_K07_THEN_K08"
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N12_II_K05_ACCEPTED_K06_NEXT",
+        "status": "IN_PROGRESS_P2_N12_II_K06_ACCEPTED_N12_III_K07_NEXT",
         "certificate": {
           "path": "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_SOURCE_2026_12_04.json",
           "size_bytes": 25565,
@@ -2117,7 +2147,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N12_II_K06_LIFECYCLE_THEN_K07_K08_FULL_ACCEPTANCE",
+        "current_substep": "N12_III_K07_ORIGINAL_CONSUMERS_THEN_K08_FULL_N12_ACCEPTANCE",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -2386,44 +2416,44 @@
           }
         },
         "cooperative_source_execution": {
-          "status": "IN_PROGRESS_N12_II_K05_ACCEPTED_K06_NEXT",
+          "status": "IN_PROGRESS_N12_II_K06_ACCEPTED_N12_III_K07_NEXT",
           "contract": {
             "path": "docs/streaming/S4_02_A05_N12_STARTUP_COOPERATIVE_CONTRACT_2026_12_04.json",
             "size_bytes": 7334,
             "sha256": "ffafbef446bcf0265c7fa515f83a54d6450d58f3e5706264b2b1313fe2afc87a"
           },
           "certificate": {
-            "path": "docs/streaming/S4_02_A05_N12_II_K05_ENTRY_HANDOFF_SOURCE_2026_12_04.json",
-            "size_bytes": 20577,
-            "sha256": "c8db180b9b3aa0f334996515bb1524d3ad0b969d613aa09c6494df1c16ef7d78"
+            "path": "docs/streaming/S4_02_A05_N12_II_K06_LIFECYCLE_SOURCE_2026_12_04.json",
+            "size_bytes": 24684,
+            "sha256": "b92c4298b4412ddffe5512c0ca171e22e5c0e23853e82cdd24425182e6bb5551"
           },
-          "cases_complete": 5,
+          "cases_complete": 6,
           "cases_total": 8,
           "completed_cases": [
             "K01",
             "K02",
             "K03",
             "K04",
-            "K05"
+            "K05",
+            "K06"
           ],
           "remaining_cases": [
-            "K06",
             "K07",
             "K08"
           ],
-          "phases_complete": 1,
+          "phases_complete": 2,
           "phases_total": 3,
-          "last_completed_case": "K05",
-          "current_phase": "N12_II",
-          "current_substep": "K06_OPERATION_WORLD_FRAME_ENTRY_QUIESCE_REPLACEMENT_ASSOCIATIONS",
+          "last_completed_case": "K06",
+          "current_phase": "N12_III",
+          "current_substep": "K07_AFFECTED_ORIGINAL_RELEASE_CONSUMERS_THEN_K08_FULL_N12_ACCEPTANCE",
           "phaseI_cases_complete": 2,
           "phaseI_cases_total": 2,
           "N12_complete": false,
           "whole_N_qualified": false,
           "required_postcommit_witness": {
-            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k05-entry-handoff-execution-r5/checkpoint-r1/k05-acceptance.json",
-            "schema": "a05-n12-k05-committed-acceptance.v1",
-            "status": "PASS_COMMITTED_SCOPED_N12_K05_ENTRY_HANDOFF_SOURCE"
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/checkpoint-r1/k06-acceptance.json",
+            "schema": "a05-n12-k06-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_N12_K06_LIFECYCLE_SOURCE"
           },
           "prior_K01_accepted_source": {
             "certificate": {
@@ -2438,9 +2468,9 @@
             }
           },
           "increment_contract": {
-            "path": "docs/streaming/S4_02_A05_N12_II_K05_ENTRY_HANDOFF_CONTRACT_2026_12_04.json",
-            "size_bytes": 7798,
-            "sha256": "06fac737cabd9b90a8826670b4e7bf0e4aabbc6c176e5e3ab0e736a9611ec0f4"
+            "path": "docs/streaming/S4_02_A05_N12_II_K06_LIFECYCLE_CONTRACT_2026_12_04.json",
+            "size_bytes": 7196,
+            "sha256": "f621aa30a315b553e6a3456d42ae392006334734245893e3cf7c6fc4eb8de563"
           },
           "prior_K02_accepted_source": {
             "certificate": {
@@ -2454,7 +2484,7 @@
               "status": "PASS_COMMITTED_SCOPED_N12_K02_INPUT_PREDECESSOR_SOURCE"
             }
           },
-          "phaseII_cases_complete": 3,
+          "phaseII_cases_complete": 4,
           "phaseII_cases_total": 4,
           "prior_K03_accepted_source": {
             "certificate": {
@@ -2478,6 +2508,18 @@
               "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k04-worker-output-execution-r6/checkpoint-r1/k04-acceptance.json",
               "schema": "a05-n12-k04-committed-acceptance.v1",
               "status": "PASS_COMMITTED_SCOPED_N12_K04_WORKER_OUTPUT_SOURCE"
+            }
+          },
+          "prior_K05_accepted_source": {
+            "certificate": {
+              "path": "docs/streaming/S4_02_A05_N12_II_K05_ENTRY_HANDOFF_SOURCE_2026_12_04.json",
+              "size_bytes": 20577,
+              "sha256": "c8db180b9b3aa0f334996515bb1524d3ad0b969d613aa09c6494df1c16ef7d78"
+            },
+            "required_postcommit_witness": {
+              "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k05-entry-handoff-execution-r5/checkpoint-r1/k05-acceptance.json",
+              "schema": "a05-n12-k05-committed-acceptance.v1",
+              "status": "PASS_COMMITTED_SCOPED_N12_K05_ENTRY_HANDOFF_SOURCE"
             }
           }
         }
@@ -2746,6 +2788,38 @@
         "query_count": 8,
         "query_requests": 0,
         "fixed_state_requests": 0,
+        "new_per_column_fields": 0,
+        "original_N10_consumers": 26,
+        "fresh_I06_overlap_modes": 4,
+        "fresh_default_IO_join": true,
+        "independent_cold9": true,
+        "agent_count_launched": 0,
+        "forecast": null
+      },
+      "metrics_n12_k06_increment_only": {
+        "scope": "Whole K06 only,all original L1-L8 and deterministic cleanup dependency;no global N or forecast",
+        "cleanup_dependency_routes": 3,
+        "cleanup_baseline_expected_terminal_controls": 1,
+        "cleanup_explicit_refusal_controls": 1,
+        "prepared_metadata_bytes": 1240,
+        "preparation_refused_prefixes": 16,
+        "cleanup_cycles": 8,
+        "cleanup_allocation_attempts": 0,
+        "subchecks_expected": 8,
+        "subchecks_pass": 8,
+        "subchecks_untested": 0,
+        "positive_routes": 39,
+        "genuine_expected_fail_controls": 1,
+        "control_mode": "FRESH_GENUINE_CURRENT_WORLD_LIFECYCLE_ROW_OMISSION",
+        "historical_failed_attempts": 5,
+        "historical_failures_closed": "R6 initial measurement FAIL retained;corrected exemplar retires actual manager before live0 assertion. Initial3 focused quiesce fixture failures retained and closed by observing all3 actual IO pools. Historical affected K04 terminal retained;exact timing identity not claimed. A separate actual destructor reproduction establishes bad_alloc from fresh-container reconstruction. Current prepared swap/free path passes unchanged direct refusal,actual formerly fatal destructor,all preparation rollback prefixes and8 quota-safe denied cleanup cycles,plus original39 Release routes. All historical artifacts retained.",
+        "physical_limit": 8,
+        "operation_reset_kinds": 3,
+        "session_inline_bytes": 1280,
+        "budgeted_quiesce_ticks": 6,
+        "quiesce_worker_pools": 3,
+        "query_count_each": 8,
+        "query_requests_each": 0,
         "new_per_column_fields": 0,
         "original_N10_consumers": 26,
         "fresh_I06_overlap_modes": 4,
