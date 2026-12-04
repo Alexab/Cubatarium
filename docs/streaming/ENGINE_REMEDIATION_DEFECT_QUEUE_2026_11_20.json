@@ -1146,7 +1146,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "35/42 packages;23 cards;A05 remains12/32,P2 4/8. N13 E01-E05 accepted only with scoped committed witnesses,N13 still OPEN5/8,phases1/3. Actual signed prefab/load/reload/held old versions/callback targets/removal/all3 cold prefix refusals pass. Actual both falling-rule overloads now prepare lower terrain before clearing original cell;unchanged fixture proves prior loss0 versus preserved42 and ordinary retry. Actual fluid/decor/solid/AIR/water/lava/fire/unknown-contact controls pass. Common source dependencies unchanged and current positive qualified;all4 original regressions PASS. Historical falling baseline and stale prefab-reader FAIL preserved. NEXT N13.II E06 actual streaming/nonstreaming/cooperative handoff and source intervals;then E07 full affected/current canonical/native,E08 full N13. Common declarations are not a configured global cap or proof of arbitrary pending inputs. N14-N16/P3/P4/A03/A04/all A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no agents.",
+  "next_action": "35/42 packages;23 cards;A05 remains12/32,P2 4/8. N13 E01-E06 accepted only with scoped committed witnesses,N13 still OPEN6/8,phases2/3. Actual direct terrain declarations bind world/service/manager/registry/streamer/frame/entry/operation/retarget/lifecycle without new owner fields or getter census. Nonstreaming edited direct data has known contribution while unknown peer handoff remains unknown;both sources remain separate. Actual cooperative8 escaped families survive handoff/retarget/quiesce;actual clear retires direct0 while8 escaped remain,then last retirement removes credits;actual same-address replacement/exhaustion/zero-allocation/omission/exact restore and6 affected Release routes PASS. NEXT N13.III E07 full affected original routes and current exact canonical Release/native qualification,then E08 independent full8 N13 receipt/index/ledger/commit witness. Full N/default18/process/configured capacity and arbitrary pending input ownership remain N14-N16/P3/P4/A03/A04/all A-V/S0-S6/stage exits;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no agents.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -3179,8 +3179,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 172143,
-      "sha256": "260f25aac1992138e27313ce69751f3bc2b70f0b1231848a38d125469cd8d023"
+      "size_bytes": 175112,
+      "sha256": "9b6e5a32608b17598d9b99e3b3088a55edef77280420a4cf89076c49a73aa183"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -3191,7 +3191,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05.N13.II E06 actual streaming/nonstreaming/cooperative handoff and source intervals;E04/E05 scoped accepted with committed witness,N13 still5/8,A05 12/32,P2 4/8,23cards remain",
+    "next_primary": "A05.N13.III E07 full affected/current canonical/native then E08 full8 N13 acceptance;E06 scoped committed witness,N13 still6/8,phases2/3,A05 12/32,P2 4/8,23cards remain",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -4519,6 +4519,30 @@
       "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-producer-source-execution-r3/checkpoint-r1/n13-ii-e04-e05-acceptance.json",
       "schema": "a05-n13-ii-e04-e05-committed-acceptance.v1",
       "status": "PASS_COMMITTED_SCOPED_N13_E04_E05_ACTUAL_PRODUCERS"
+    }
+  },
+  "a05_n13_e06_direct_handoff_progress_2026_12_04": {
+    "status": "PASS_SCOPED_N13_E06_DIRECT_WORLD_HANDOFF_REQUIRES_COMMITTED_WITNESS",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N13_II_E06_DIRECT_WORLD_HANDOFF_2026_12_04.json",
+      "size_bytes": 12399,
+      "sha256": "66a98c7e7bfd08734f57aee281b17c18b1c8df88ab23b851810b05aa64490fa0"
+    },
+    "contract": {
+      "path": "docs/streaming/S4_02_A05_N13_II_E06_HANDOFF_CONTRACT_2026_12_04.json",
+      "size_bytes": 5824,
+      "sha256": "65c6f830194175676ed6289fbd7a4132ea2c4f696ced7a20af037fbb7071c54c"
+    },
+    "N13_cases": "6/8",
+    "N13_phases": "2/3",
+    "N13_complete": false,
+    "A05_cases": "12/32",
+    "A05_P2_cases": "4/8",
+    "whole_N_qualified": false,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/checkpoint-r1/e06-acceptance.json",
+      "schema": "a05-n13-e06-committed-acceptance.v1",
+      "status": "PASS_COMMITTED_SCOPED_N13_E06_DIRECT_WORLD_HANDOFF"
     }
   }
 }
