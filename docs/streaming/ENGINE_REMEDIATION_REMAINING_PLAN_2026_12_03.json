@@ -1587,7 +1587,9 @@
         "docs/streaming/S4_02_A05_N12_STARTUP_COOPERATIVE_CONTRACT_2026_12_04.json",
         "docs/streaming/S4_02_A05_N12_I_K01_CHECKED_COOPERATIVE_BOUNDS_SOURCE_2026_12_04.json",
         "docs/streaming/S4_02_A05_N12_I_K02_INPUT_PREDECESSOR_CONTRACT_2026_12_04.json",
-        "docs/streaming/S4_02_A05_N12_I_K02_INPUT_PREDECESSOR_SOURCE_2026_12_04.json"
+        "docs/streaming/S4_02_A05_N12_I_K02_INPUT_PREDECESSOR_SOURCE_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N12_II_K03_DIRECT_WRITE_CONTRACT_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N12_II_K03_DIRECT_WRITE_SOURCE_2026_12_04.json"
       ],
       "case_ids": [
         "LIMIT-C1.Q01",
@@ -1986,13 +1988,35 @@
             "status": "PASS_COMMITTED_SCOPED_N12_K02_INPUT_PREDECESSOR_SOURCE"
           },
           "next": "N12_II_K03_THEN_K04_K08"
+        },
+        {
+          "increment": "N12II K03 actual direct prewrite source and checked generation grid",
+          "status": "PASS_SCOPED_N12_II_K03_DIRECT_WRITE_SOURCE",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A05_N12_II_K03_DIRECT_WRITE_SOURCE_2026_12_04.json",
+            "size_bytes": 11790,
+            "sha256": "4c128ef53df5c34cf9b78ec53a7696d3fb66d29507a6e0b8c649687054cd48a5"
+          },
+          "source_commit": "33647c0233589ae772f7b617a820398be5ece0ba",
+          "N12_cases": "3/8",
+          "N12_I_cases": "2/2",
+          "N12_II_cases": "1/4",
+          "N12_complete": false,
+          "A05_cases": "11/32_UNCHANGED",
+          "whole_N_qualified": false,
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r3/checkpoint-r1/k03-acceptance.json",
+            "schema": "a05-n12-k03-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_N12_K03_DIRECT_WRITE_SOURCE"
+          },
+          "next": "N12_II_K04_THEN_K05_K08"
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N12_I_COMPLETE_K03_NEXT",
+        "status": "IN_PROGRESS_P2_N12_II_K03_ACCEPTED_K04_NEXT",
         "certificate": {
           "path": "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_SOURCE_2026_12_04.json",
           "size_bytes": 25565,
@@ -2045,7 +2069,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N12_II_K03_DIRECT_THEN_K04_K06_OUTPUTS_HANDOFF_LIFECYCLE",
+        "current_substep": "N12_II_K04_CAPTURED_OUTPUTS_THEN_K05_K06_HANDOFF_LIFECYCLE",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -2314,25 +2338,25 @@
           }
         },
         "cooperative_source_execution": {
-          "status": "IN_PROGRESS_N12_I_COMPLETE_K03_NEXT",
+          "status": "IN_PROGRESS_N12_II_K03_ACCEPTED_K04_NEXT",
           "contract": {
             "path": "docs/streaming/S4_02_A05_N12_STARTUP_COOPERATIVE_CONTRACT_2026_12_04.json",
             "size_bytes": 7334,
             "sha256": "ffafbef446bcf0265c7fa515f83a54d6450d58f3e5706264b2b1313fe2afc87a"
           },
           "certificate": {
-            "path": "docs/streaming/S4_02_A05_N12_I_K02_INPUT_PREDECESSOR_SOURCE_2026_12_04.json",
-            "size_bytes": 10180,
-            "sha256": "34cc7d38fcd8dfec21229e5446d87206a135e73c7c28cbc2d687d4bcf5432ede"
+            "path": "docs/streaming/S4_02_A05_N12_II_K03_DIRECT_WRITE_SOURCE_2026_12_04.json",
+            "size_bytes": 11790,
+            "sha256": "4c128ef53df5c34cf9b78ec53a7696d3fb66d29507a6e0b8c649687054cd48a5"
           },
-          "cases_complete": 2,
+          "cases_complete": 3,
           "cases_total": 8,
           "completed_cases": [
             "K01",
-            "K02"
+            "K02",
+            "K03"
           ],
           "remaining_cases": [
-            "K03",
             "K04",
             "K05",
             "K06",
@@ -2341,17 +2365,17 @@
           ],
           "phases_complete": 1,
           "phases_total": 3,
-          "last_completed_case": "K02",
+          "last_completed_case": "K03",
           "current_phase": "N12_II",
-          "current_substep": "K03_ACTUAL_SYNCHRONOUS_COOPERATIVE_PREWRITE_CONFIGURATION_AND_EXTENT_SOURCE",
+          "current_substep": "K04_ACTUAL_CAPTURED_COOPERATIVE_OUTPUT_SOURCE_AND_LAST_OWNER",
           "phaseI_cases_complete": 2,
           "phaseI_cases_total": 2,
           "N12_complete": false,
           "whole_N_qualified": false,
           "required_postcommit_witness": {
-            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k02-input-predecessor-execution-r2/checkpoint-r1/k02-acceptance.json",
-            "schema": "a05-n12-k02-committed-acceptance.v1",
-            "status": "PASS_COMMITTED_SCOPED_N12_K02_INPUT_PREDECESSOR_SOURCE"
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r3/checkpoint-r1/k03-acceptance.json",
+            "schema": "a05-n12-k03-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_N12_K03_DIRECT_WRITE_SOURCE"
           },
           "prior_K01_accepted_source": {
             "certificate": {
@@ -2366,10 +2390,24 @@
             }
           },
           "increment_contract": {
-            "path": "docs/streaming/S4_02_A05_N12_I_K02_INPUT_PREDECESSOR_CONTRACT_2026_12_04.json",
-            "size_bytes": 5442,
-            "sha256": "dd7ada088972110fa10f6f850ecc2ff17fa2d417f9a535fe67de3dbf41eade4a"
-          }
+            "path": "docs/streaming/S4_02_A05_N12_II_K03_DIRECT_WRITE_CONTRACT_2026_12_04.json",
+            "size_bytes": 5486,
+            "sha256": "179a806b7887f109a9b2863d02b793d42aaaa3cc740b767742bc88553b72d4b1"
+          },
+          "prior_K02_accepted_source": {
+            "certificate": {
+              "path": "docs/streaming/S4_02_A05_N12_I_K02_INPUT_PREDECESSOR_SOURCE_2026_12_04.json",
+              "size_bytes": 10180,
+              "sha256": "34cc7d38fcd8dfec21229e5446d87206a135e73c7c28cbc2d687d4bcf5432ede"
+            },
+            "required_postcommit_witness": {
+              "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k02-input-predecessor-execution-r2/checkpoint-r1/k02-acceptance.json",
+              "schema": "a05-n12-k02-committed-acceptance.v1",
+              "status": "PASS_COMMITTED_SCOPED_N12_K02_INPUT_PREDECESSOR_SOURCE"
+            }
+          },
+          "phaseII_cases_complete": 1,
+          "phaseII_cases_total": 4
         }
       },
       "metrics_p1_increment_only": {
@@ -2586,6 +2624,20 @@
         "positive_routes": 8,
         "build_seconds": 63.042012699879706,
         "verification_seconds": 8.154522400116548,
+        "agent_count_launched": 0,
+        "forecast": null
+      },
+      "metrics_n12_k03_increment_only": {
+        "scope": "Measured K03 increment only;no forecast",
+        "K03_subchecks_expected": 8,
+        "K03_subchecks_pass": 8,
+        "K03_subchecks_untested": 0,
+        "genuine_expected_fail_controls": 1,
+        "historical_failed_attempts": 2,
+        "historical_failure_closed": "C3538 split;after owner map,manual contexts resolve block slots as normal factory does. Production and gates unchanged",
+        "positive_routes": 10,
+        "build_seconds": 65.87318280013278,
+        "verification_seconds": 9.462101199897006,
         "agent_count_launched": 0,
         "forecast": null
       }

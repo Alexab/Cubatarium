@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "35/42 packages;A01/A02 accepted;23 execution cards remain. N11 full8/N10/P1/N09/K01 retained. N12I K02 accepted only with committed witness:actual Begin captures predecessor before Init;incremental scan unknown until complete,3 legacy candidates retained after real load;actual signed spatial25 + predecessor1=26 and real disk/async plans;cancel/new epoch/foreign world/expired identity/overflow controls;8 source queries allocate0 and factory fixed metadata matches ordinary requests. Genuine actual predecessor row omission expectedFAIL with captured N0/data preserved,exact restore;8 fresh Release routes PASS. N12 OPEN2/8,phaseI2/2,phases1/3,A05 still11/32,P2 3/8. NEXT N12II K03 actual synchronous cooperative prewrite configuration/extent source;then K04 captured worker outputs,K05 startup/entry/handoff/retarget,K06 lifecycle/current world,K07/K08 full N12 acceptance. Input source alone does not qualify output/global N. All N13-N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/A-V/S0-S6/stage exits retained;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. Root sequential,no agents without acute necessity;Release only,no W81/OS scan/full audit restart;canonical before later native/final acceptance.",
+  "next_action": "35/42 packages;23 cards;A05 remains11/32,P2 3/8. K01/K02 and N11 full8/N10/P1/N09/A01/A02 retained. K03 checked grid and actual cumulative direct prewrite source accepted only with committed witness;N12 OPEN3/8,phaseI2/2,phaseII1/4. NEXT K04 actual captured cooperative queued/active/ready/returned/escaped output source and last owner;then K05 entry/handoff/retarget,K06 lifecycle/current world/epoch,K07/K08 full N12 acceptance. Direct declarations do not qualify worker/entry/global N. All N13-N16/P3/P4/A03/A04 actual18/default/C05/C06/E12/LIMIT/A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No audit restart/W81 scan/new tolerances;Release only,root sequential,no agents;canonical before later native/final acceptance.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -3166,8 +3166,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 148519,
-      "sha256": "92263807efc93fd859c434c305bf8548fa11b47d91ea8d3adaa112204e175528"
+      "size_bytes": 151149,
+      "sha256": "aaf7f20df24f67c168261db1a0c4e7e9340db9e1cc77807532365f1fe9308561"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -3178,7 +3178,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05.N12II K03 actual synchronous cooperative prewrite configuration/extent;then K04-K08. N12I complete2/2,N12 2/8,A05 11/32,23cards remain",
+    "next_primary": "A05.N12II K04 actual captured cooperative output source and last owner;then K05-K08. N12I complete2/2,N12II1/4,N12 3/8,A05 11/32,23cards remain",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -4341,6 +4341,31 @@
       "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k02-input-predecessor-execution-r2/checkpoint-r1/k02-acceptance.json",
       "schema": "a05-n12-k02-committed-acceptance.v1",
       "status": "PASS_COMMITTED_SCOPED_N12_K02_INPUT_PREDECESSOR_SOURCE"
+    }
+  },
+  "a05_n12_ii_k03_direct_write_progress_2026_12_04": {
+    "status": "PASS_SCOPED_N12_II_K03_DIRECT_WRITE_SOURCE",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N12_II_K03_DIRECT_WRITE_SOURCE_2026_12_04.json",
+      "size_bytes": 11790,
+      "sha256": "4c128ef53df5c34cf9b78ec53a7696d3fb66d29507a6e0b8c649687054cd48a5"
+    },
+    "contract": {
+      "path": "docs/streaming/S4_02_A05_N12_II_K03_DIRECT_WRITE_CONTRACT_2026_12_04.json",
+      "size_bytes": 5486,
+      "sha256": "179a806b7887f109a9b2863d02b793d42aaaa3cc740b767742bc88553b72d4b1"
+    },
+    "N12_cases": "3/8",
+    "N12_phases": "1/3",
+    "N12_I_cases": "2/2",
+    "N12_II_cases": "1/4",
+    "N12_complete": false,
+    "A05_cases": "11/32_UNCHANGED",
+    "whole_N_qualified": false,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r3/checkpoint-r1/k03-acceptance.json",
+      "schema": "a05-n12-k03-committed-acceptance.v1",
+      "status": "PASS_COMMITTED_SCOPED_N12_K03_DIRECT_WRITE_SOURCE"
     }
   }
 }
