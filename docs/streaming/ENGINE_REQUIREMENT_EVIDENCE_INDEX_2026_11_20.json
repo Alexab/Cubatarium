@@ -5672,13 +5672,21 @@
       "sha256": "f4ef96c96ddafadfb152832a4a952c8c6fb5242db4f29b847ee50228376688f2",
       "full_N14_qualified": false,
       "full_A05_qualified": false
+    },
+    {
+      "id": "S4.02.A05.N14.M02.METADATA_OWNER_GUARDS",
+      "status": "PASS_SCOPED_N14_M02_METADATA_OWNERS_REQUIRES_COMMITTED_WITNESS",
+      "certificate": "S4_02_A05_N14_II_M02_METADATA_SOURCE_2026_12_04.json",
+      "sha256": "96350d45b83d84e65c2944e1eb69a7921ef21922e7ac10047768229e09bceade",
+      "full_N14_qualified": false,
+      "full_A05_qualified": false
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "35/42 packages;23 cards;A05 remains13/32,P2 5/8. N13 full8 remains accepted at its pinned source. N14.I M01 accepted only with scoped committed witness:all5 real coarse retention guards share production evaluator;actual geometry/codec AIR,pending generation,accepted relight and cold IO protect real records;actual cancellation/ACK/last removal permits real sweep.10 signed-interest controls,13 forged controls,actual frame/foreign/expired/same-address contexts,eight passive queries allocate0,304-byte node/sentinel unchanged. Genuine omitted actual Terrain row gives boundary[true,true,false],data retained,exact restore;four current affected Release routes and independent46 refs PASS. N14 remains1/8,phases1/3,full N14 OPEN. NEXT N14.II M02 actual read/save/veto,deferred relight,FIFO/visible reservations/markers overlap-transfer-retirement;then M03 retry/sample leases,M04 births/flow/publish/debt,M05 signed boundary and lifecycle,M06 checked producer/transient bounds;M07-M08 full qualification/commit witness. Full N15/N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no parallel agents without acute necessity.",
+  "next_action": "35/42 packages;23 cards;A05 remains13/32,P2 5/8. N13 full8 and M01 retained. N14 M02 accepted only with scoped committed witness:all6 actual metadata guards share normal production evaluators;actual read/save batch/save veto/deferred/FIFO/visible reservation,all4 marker kinds,real geometry/AIR and returned ACKs,real FIFO96/reserve8 pressure/refusal/nearer replacement and2 actual transfers;overlap29->28->24->16->0 retains one real record until last owner.18 forged and6 signed-origin controls,eight current/empty/active/unknown queries allocate0,304-byte node/sentinel unchanged. Genuine omitted actual Visible row gives boundary[true,true,false],real reserve/marker/record retained,exact restore;ten current affected Release routes and independent raw/source checks PASS. Historical r1 fixture compilation FAIL preserved;only fixture macro/private-helper correction,production criteria unchanged. N14 remains2/8,phases1/3,full N14 OPEN. NEXT N14.II M03 actual retry jobs and known-AIR/light-sample render-demand epoch/frame/lifetime protection through completion/refusal/cancel/overflow/clear;then M04 record births/flow/publish/debt,M05 signed boundary and lifecycle,M06 checked producer/transient bounds;M07-M08 final full qualification/commit witness. M02 current lane counts are not complete producer ceilings or global N. Full N15/N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no parallel agents without acute necessity.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -7885,8 +7893,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 181906,
-      "sha256": "51eefb7e0797ca343eaeee26b60fae0dea7599588bdec1ab8303e02bd4db4534"
+      "size_bytes": 185644,
+      "sha256": "f4a73d27345e9cd3a5c61fbdefdedc8f2005e2c23ab75f6020b820734f9eb1bf"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -7897,7 +7905,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05.N14.II M02 all actual metadata retention guards;M01 scoped1/8 only,N14 OPEN,A05 13/32,P2 5/8,23cards remain",
+    "next_primary": "A05.N14.II M03 actual retry and known-AIR/light-sample leases;M01/M02 scoped2/8 only,N14 OPEN,A05 13/32,P2 5/8,23cards remain",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -9298,6 +9306,31 @@
       "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-i-coarse-guards-execution-r1/checkpoint-r1/n14-i-acceptance.json",
       "schema": "a05-n14-i-committed-acceptance.v1",
       "status": "PASS_COMMITTED_SCOPED_N14_I_COARSE_GUARDS"
+    }
+  },
+  "a05_n14_ii_m02_metadata_source_progress_2026_12_04": {
+    "status": "PASS_SCOPED_N14_M02_METADATA_OWNERS_REQUIRES_COMMITTED_WITNESS",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N14_II_M02_METADATA_SOURCE_2026_12_04.json",
+      "size_bytes": 10319,
+      "sha256": "96350d45b83d84e65c2944e1eb69a7921ef21922e7ac10047768229e09bceade"
+    },
+    "contract": {
+      "path": "docs/streaming/S4_02_A05_N14_II_M02_METADATA_CONTRACT_2026_12_04.json",
+      "size_bytes": 9295,
+      "sha256": "33e0faad3951ade90363998af80831b7857f606728801e6b499a0cb551185c44"
+    },
+    "N14_cases": "2/8",
+    "N14_phases": "1/3",
+    "M02_complete": true,
+    "N14_complete": false,
+    "A05_cases": "13/32",
+    "A05_P2_cases": "5/8",
+    "whole_N_qualified": false,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m02-metadata-execution-r2/checkpoint-r1/n14-m02-acceptance.json",
+      "schema": "a05-n14-m02-committed-acceptance.v1",
+      "status": "PASS_COMMITTED_SCOPED_N14_M02_METADATA_OWNERS"
     }
   }
 }
