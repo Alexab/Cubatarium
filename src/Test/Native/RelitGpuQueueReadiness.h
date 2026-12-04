@@ -67,7 +67,7 @@ struct RelitGpuQueueReadiness
       {"open_sky_baseline",demand->open_sky_repair_baseline_geom_rev}};
     return out;
   }
-  static Json Run(const std::string &kind,const std::string &profile,bool observe_open_sky=false,bool partial_column=false)
+  static Json Run(const std::string &kind,const std::string &profile,bool observe_open_sky=false,bool partial_column=false,bool verify_handoff=false)
   {
     Json out={{"schema","b03-real-gpu-queue-readiness.v1"},{"status","OBSERVED_NOT_ACCEPTED"},
       {"case",kind},{"profile",profile},{"G05_complete",false},{"C04_complete",false},{"B03_complete",false}};
@@ -141,16 +141,41 @@ struct RelitGpuQueueReadiness
         observations["after_enter"]=OpenSkyState(fixture);
         UFrameDeadline::Get().BeginFrame(50);w.RelightTerrainColumn(0,0,-64,-17,true);
         observations["after_relight"]=OpenSkyState(fixture);
+        out["open_sky_observation"]=observations;
+        if(verify_handoff)
+        {
+          const auto &before=observations["before"];const auto &after=observations["after_relight"];
+          Native::Require(profile=="full"&&out["queue_ready"].get<bool>()&&before["current"].get<bool>()&&
+            before["gpu_live_draw"].get<bool>()&&before["gpu_token"].get<uint64_t>()!=0&&before["fully_dark"].get<bool>()&&
+            before["source_geom"]==before["published_geom"]&&before["column_lit_ready"].get<bool>(),
+            "G05 handoff actual current GPU dark predecessor prerequisite");
+          Native::Require(after["demand"]["open_sky_pending"].get<bool>()&&after["demand"]["open_sky_event"].get<uint64_t>()!=0&&
+            after["visual_attempt"].get<uint64_t>()!=0&&after["visual_deadline"].get<double>()>0&&
+            after["data_preserved"].get<bool>()&&after["publication"]==before["publication"]&&
+            after["gpu_token"]==before["gpu_token"],"G05 handoff actual reserved attempt and retained GPU predecessor");
+          Native::Require(after["dirty"].get<bool>()&&after["progress"].get<unsigned>()>before["progress"].get<unsigned>(),
+            "G05 same-call OpenSky reservation must admit real Dirty and publish progress");
+        }
         UFrameDeadline::Get().BeginFrame(50);Native::NotifyEnclosure(p,false,false,true);
         observations["immediate_notification"]=OpenSkyState(fixture);
-        if(profile=="full")
+        out["open_sky_observation"]=observations;
+        if(verify_handoff)
+        {
+          const auto &after=observations["after_relight"];const auto &repeat=observations["immediate_notification"];
+          Native::Require(repeat["dirty"].get<bool>()&&repeat["visual_attempt"]==after["visual_attempt"]&&
+            repeat["visual_deadline"]==after["visual_deadline"]&&repeat["progress"]==after["progress"]&&
+            repeat["source_geom"]==after["source_geom"]&&repeat["publication"]==after["publication"]&&
+            repeat["gpu_token"]==after["gpu_token"]&&repeat["data_preserved"].get<bool>(),
+            "G05 immediate repeat preserves the existing Dirty owner and reserved attempt");
+        }
+        if(profile=="full"&&!verify_handoff)
         {
           const auto wait_begin=Clock::now();std::this_thread::sleep_for(std::chrono::milliseconds(3100));
           observations["real_wait_ms"]=std::chrono::duration<double,std::milli>(Clock::now()-wait_begin).count();
           UFrameDeadline::Get().BeginFrame(50);Native::NotifyEnclosure(p,false,false,true);
           observations["after_real_SLA"]=OpenSkyState(fixture);
         }
-        if(partial_column)
+        if(partial_column||verify_handoff)
         {
           size_t repair_ticks=0;const auto before_publication=observations["before"]["publication"].get<uint32_t>();
           while(repair_ticks<2048&&Clock::now()<deadline&&
@@ -164,9 +189,19 @@ struct RelitGpuQueueReadiness
           observations["repair_consumer"]=OpenSkyState(fixture);
         }
         out["open_sky_observation"]=std::move(observations);
+        if(verify_handoff)
+        {
+          const auto &before=out["open_sky_observation"]["before"];
+          const auto &after=out["open_sky_observation"]["repair_consumer"];
+          Native::Require(after["current"].get<bool>()&&after["gpu_live_draw"].get<bool>()&&after["gpu_resident"].get<bool>()&&
+            after["gpu_token"].get<uint64_t>()!=0&&after["publication"].get<uint32_t>()>before["publication"].get<uint32_t>()&&
+            !after["dirty"].get<bool>()&&!after["inflight"].get<bool>()&&!after["pending_gpu"].get<bool>()&&
+            after["data_preserved"].get<bool>(),"G05 admitted repair reaches a real current GPU successor and retires work");
+          out["status"]="PASS_SAME_CALL_OPEN_SKY_HANDOFF_NOT_G05_ACCEPTANCE";
+        }
       }
     }
-    catch(const std::exception &error){out["exception"]=error.what();}
+    catch(const std::exception &error){out["exception"]=error.what();if(verify_handoff)out["status"]="FAIL";}
     out["elapsed_ms"]=std::chrono::duration<double,std::milli>(Clock::now()-started).count();return out;
   }
 };
