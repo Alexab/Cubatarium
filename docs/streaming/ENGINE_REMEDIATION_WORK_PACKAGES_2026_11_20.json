@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "A05.N14.M04.II B03:async Flat scheduling/install defect fixed and verified by4 real cases including Full calculation safety and real stale-geometry rejection;current FirstMesh6/6,dependency3/12,9 Release routes and all six untraced canonical Full/CPU-Flat enclosure cases PASS. Original native failures and incomplete fixture attempts preserved;no repeat startup diagnostics without a new actual regression. Continue original G03 cold/lifecycle dispositions using actual producer/queue/owner map;warm W04 and R05/R06 physical/native proofs do not establish all branches. Then original G04 remaining planner/stall/dark/progress,G05 actual GPU/open-sky/dark/progress,G06 all11 inventory/final-head,and C01/C03-C06. Accepted G01/G02/C02 and prior scoped proofs unchanged;B03 1/6,M04 2/8,N14 3/8,A05 13/32,35/42,23 cards and all B04-B08/N14/N15/N16/P3/P4/A-V/S0-S6 retained.",
+  "next_action": "A05.N14.M04.II B03:G03/C03 accepted with actual cold Full W04 source before304-byte allocation,Flat noncreation,real resident-retention/normal record retirement/new-incarnation reload,four cases/all105 original cutoffs,nine Release routes and four canonical Full/Flat native cases. Actual cutoff17 crash localized to a second fixture measurement epoch,corrected without changing engine runtime or forgetting retained allocation accounting;historical failures preserved. Reuse accepted G01/G02/C02 and scoped async startup/native6 proofs. Continue original G04 remaining planner/stall/dark/progress,then G05 actual GPU/open-sky/dark/progress and G06 all11 inventory/final-head;C01/C04-C06 remain OPEN. B03 2/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards and all B04-B08/M05-M08/N15-N16/P3/P4/A-V/S0-S6 retained.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -2772,8 +2772,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "sha256": "11f50eae9d678772de0cfb0d0efe9728ed05d73eec5bc5354a5b2cd0fd2bed21",
-      "size_bytes": 216961
+      "sha256": "633b0768ed1d3940413004c7fab252cfe958e257eac56fddc34214d1a9adc589",
+      "size_bytes": 220586
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -2784,7 +2784,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05.N14.M04.II B03 original G03 cold/lifecycle then G04-G06;async Flat fix/native6 PASS;35/42,23 cards retained",
+    "next_primary": "A05.N14.M04.II B03 G04 remaining branches;G03/C03 PASS;B03 2/6,35/42,23 cards retained",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -4397,5 +4397,41 @@
     "M04_cases": "2/8",
     "N14_cases": "3/8",
     "A05_cases": "13/32"
+  },
+  "a05_n14_m04_b03_g03_cold_lifecycle_progress_2026_12_04": {
+    "status": "PASS_G03_C03_REQUIRES_COMMITTED_WITNESS_B03_OPEN",
+    "completed_native_writer_cases": [
+      "G01",
+      "G02",
+      "G03"
+    ],
+    "remaining_native_writer_cases": [
+      "G04",
+      "G05",
+      "G06"
+    ],
+    "completed_B03_contract_cases": [
+      "C02",
+      "C03"
+    ],
+    "remaining_B03_contract_cases": [
+      "C01",
+      "C04",
+      "C05",
+      "C06"
+    ],
+    "B03_contract_cases": "2/6",
+    "G03_complete": true,
+    "C03_complete": true,
+    "B03_complete": false,
+    "M04_cases": "2/8",
+    "N14_cases": "3/8",
+    "A05_cases": "13/32",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_G03_COLD_LIFECYCLE_PROGRESS_2026_12_04.json",
+      "sha256": "299050a29d87c0b6105ea9a43a1661dcb6f4a1200dca21b8234bdc90bc820f8e",
+      "size_bytes": 8129
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g03-cold-lifecycle-native-execution-r1/checkpoint-r1/b03-g03-cold-lifecycle-acceptance.json"
   }
 }
