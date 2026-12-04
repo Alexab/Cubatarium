@@ -1,0 +1,151 @@
+#pragma once
+#include "Test/TerrainReadAdmissionSourceFixture.h"
+
+namespace cutum
+{
+struct TerrainSaveAdmissionSourceProbe
+{
+  using Json=nlohmann::json;
+  using Clock=std::chrono::steady_clock;
+  static void Require(bool okay,const char *message){if(!okay)throw std::runtime_error(message);}
+  static void Install(UWorld &world,glm::ivec3 ground,bool geometry=false)
+  {
+    const glm::ivec3 coord(ground.x,-4,ground.z);UChunk chunk(coord);
+    if(geometry)chunk.SetBlockLocal({1,1,1},8);
+    UBinaryChunkSerializer codec;
+    const auto decoded=codec.Deserialize(codec.Serialize(coord,chunk).bytes,coord,*world.BlockRegistry);
+    Require(ApplyTerrainSliceLoad(world.BlockWorld,coord,&decoded,nullptr,{ground,4},4,false),"actual validated signed terrain installed before save");
+  }
+  static Json View(const UWorldPersistence &p,const UWorld &world)
+  {
+    const auto s=p.ReadTerrainSaveAdmissionSource(world);
+    Require(s.Complete()&&p.IsTerrainSaveAdmissionSourceBound(world,s),"save source bound to actual owner and producer");
+    return {{"batches",s.batches},{"markers",s.markers},{"receipts",s.receipts},
+      {"batch_limit",s.batch_limit},{"marker_limit",s.marker_limit},{"receipt_limit",s.receipt_limit},
+      {"covered",s.covered},{"save_obligations_upper",*s.SaveObligationsUpper()},
+      {"physical_writes",s.io_enabled?s.io.admitted[1]:0},{"ready_acks",s.io_enabled?s.io.completed[1]:0}};
+  }
+  static void Finish(UWorld &world)
+  {
+    auto &p=*world.Persistence;Require(p.AsyncChunkIo->WaitIdleFor(std::chrono::seconds(10)),"actual save workers finish");
+    p.TickAsyncChunkIo(world,256,1000.0);
+    Require(p.PendingAsyncColumnSaveSlices.empty() && !p.AsyncChunkIo->GetOutstandingWriteCount(),"actual ACK consumer retires batch and physical credit");
+  }
+  static Json Run(const std::filesystem::path &report)
+  {
+    UWorld boundary_world(nullptr,nullptr);auto &bp=*boundary_world.Persistence;
+    const auto bs=bp.ReadTerrainSaveAdmissionSource(boundary_world);
+    const std::array<bool,3> boundary{UAsyncChunkIO::kMaxOutstandingWrites==256,
+      !bs.batches&&!bs.markers&&!bs.receipts,
+      bs.Complete()&&bp.IsTerrainSaveAdmissionSourceBound(boundary_world,bs)};
+    if(boundary!=std::array<bool,3>{true,true,true})return {{"schema","terrain-save-admission-i05.v1"},{"status","FAIL"},
+      {"boundary_checks",boundary},{"exception","actual unload-save receipt-cap source boundary"},{"N11_complete",false}};
+    const auto root=std::filesystem::path(report.string()+".data-"+std::to_string(Clock::now().time_since_epoch().count()));
+    Require(std::filesystem::create_directories(root),"fresh save-admission fixture output");
+    Json geometry,returned,pressure,ready,consumed,reused,failure,retried;size_t query_attempts=SIZE_MAX;
+    TerrainSaveAdmissionSource retired_world;
+    {
+      UWorld world(nullptr,nullptr);TerrainReadAdmissionSourceProbe::Configure(world,root/"geometry");
+      auto &p=*world.Persistence;auto &io=*p.AsyncChunkIo;auto &storage=*p.ChunkStorage;
+      const glm::ivec3 ground(-7,0,5),coord(-7,-4,5);Install(world,ground,true);
+      const auto original=world.BlockWorld.GetChunkManager().CaptureTerrainSaveState(coord);
+      TerrainReadAdmissionSourceProbe::Gate gate;TerrainReadAdmissionSourceProbe::Resume resume{gate};
+      TerrainReadAdmissionSourceProbe::Park(io,gate);
+      const auto base=p.ReadTerrainSaveAdmissionSource(world);
+      auto missing=base;missing.covered&=~2u;auto zero=base;zero.receipt_limit=0;
+      auto overflow=base;overflow.receipt_limit=SIZE_MAX;auto excessive=base;excessive.batches=257;
+      auto forged=base;forged.receipt_limit=257;
+      Require(!missing.Complete()&&!zero.Complete()&&!overflow.SaveObligationsUpper()&&!excessive.Complete()&&
+        !p.IsTerrainSaveAdmissionSourceBound(world,forged),"missing zero overflow and forged save limits reject");
+      UWorld other(nullptr,nullptr);Require(!p.IsTerrainSaveAdmissionSourceBound(other,base),"foreign save world rejects");
+      const auto world_refs=base.world_identity.use_count();const auto write_refs=base.io.owners[1].use_count();bool query_okay=true;
+      {
+        std::array<TerrainSaveAdmissionSource,8> sources;observation::Scope refuse(0);
+        for(auto &s:sources){s=p.ReadTerrainSaveAdmissionSource(world);query_okay&=s.Complete()&&p.IsTerrainSaveAdmissionSourceBound(world,s);}
+        query_attempts=observation::Snapshot().attempts;
+      }
+      Require(query_okay&&!query_attempts&&base.world_identity.use_count()==world_refs&&base.io.owners[1].use_count()==write_refs,
+        "eight fixed save source queries allocate0 and retain no strong owners");
+      Require(!p.TrySaveTerrainColumnForUnload(world,ground),"real geometry unload waits for actual save");
+      geometry=View(p,world);Require(geometry["physical_writes"]==2&&geometry["batches"]==1&&geometry["markers"]==1&&geometry["receipts"]==1,"one signed geometry slice and light reserve2 actual credits");
+      Require(!p.TrySaveTerrainColumnForUnload(world,ground)&&storage.IsColumnSavePending(ground),"pending geometry retains RAM veto");
+      gate.release.store(true);Require(io.WaitIdleFor(std::chrono::seconds(10)),"geometry writes complete");
+      auto acks=io.DrainSaves();Require(acks.size()==2&&acks[0].success&&acks[1].success,"two genuine geometry ACKs");
+      returned=View(p,world);Require(returned["physical_writes"]==2&&returned["ready_acks"]==0&&returned["markers"]==1,"returned ACK vector retains actual write credit and pending marker");
+      for(int kind=0;kind<3;++kind){auto wrong=acks[0];wrong.success=false;
+        if(kind==0)++wrong.saveBatchId;else if(kind==1)wrong.worldFolder+="-foreign";else ++wrong.coord.x;
+        io.CompletedSaves.Push(std::move(wrong));}
+      p.TickAsyncChunkIo(world,256,1000.0);
+      Require(p.PendingAsyncColumnSaveSlices.size()==1&&storage.IsColumnSavePending(ground)&&!p.UnloadSaveReceipts.at(ground).complete,"foreign batch folder and operation-column ACKs cannot retire actual save");
+      io.CompletedSaves.Push(acks[0]);io.CompletedSaves.Push(acks[0]);p.TickAsyncChunkIo(world,256,1000.0);
+      Require(p.PendingAsyncColumnSaveSlices.size()==1&&!p.UnloadSaveReceipts.at(ground).complete,"duplicate genuine operation cannot acknowledge remaining operation");
+      io.CompletedSaves.Push(std::move(acks[1]));acks.clear();p.TickAsyncChunkIo(world,256,1000.0);
+      Require(!storage.IsColumnSavePending(ground)&&!io.GetOutstandingWriteCount()&&p.UnloadSaveReceipts.at(ground).success&&
+        p.TrySaveTerrainColumnForUnload(world,ground)&&original==world.BlockWorld.GetChunkManager().CaptureTerrainSaveState(coord),"only complete actual ACK and unchanged resident stamp permit unload");
+      const auto before=p.ReadTerrainSaveAdmissionSource(world);
+      storage.MarkColumnSavePending({100,0,0});Require(storage.IsColumnSavePending({100,0,0})&&
+        !p.ReadTerrainSaveAdmissionSource(world).Complete()&&!p.IsTerrainSaveAdmissionSourceBound(world,before),"single public manual marker is unknown even below cap and invalidates prior source");
+      storage.ClearColumnSavePending({100,0,0});Require(p.ReadTerrainSaveAdmissionSource(world).Complete(),"last manual marker clear restores known-empty source");
+      const auto check_bad=[&](const std::shared_ptr<AsyncIoCredit> &credit){storage.MarkColumnSavePendingForIo({101,0,0},io,credit);
+        Require(storage.IsColumnSavePending({101,0,0})&&!p.ReadTerrainSaveAdmissionSource(world).Complete(),"unauthenticated marker remains veto with unknown bound");storage.ClearColumnSavePending({101,0,0});};
+      check_bad({});check_bad(io.ReserveTerrainWrites(0));check_bad(io.ReserveFlagSave());
+      {
+        UAsyncChunkIO foreign;auto foreign_credit=foreign.ReserveTerrainWrites(1);check_bad(foreign_credit);
+        auto own=io.ReserveTerrainWrites(1);storage.MarkColumnSavePendingForIo({102,0,0},io,own);
+        Require(p.ReadTerrainSaveAdmissionSource(world).Complete(),"authenticated actual write owner supports marker");
+        storage.MarkColumnSavePendingForIo({103,0,0},foreign,foreign_credit);
+        Require(!p.ReadTerrainSaveAdmissionSource(world).Complete(),"mixed actual IO owners are unknown");
+        storage.ClearColumnSavePending({103,0,0});Require(!p.ReadTerrainSaveAdmissionSource(world).Complete(),"mixed provenance remains unknown until all markers retire");
+        storage.ClearColumnSavePending({102,0,0});
+      }
+      const auto old_folder=p.ReadTerrainSaveAdmissionSource(world);p.SetWorldFolderPath((root/"replacement").string());
+      Require(!p.IsTerrainSaveAdmissionSourceBound(world,old_folder),"folder epoch rejects previous save source");
+      retired_world=p.ReadTerrainSaveAdmissionSource(world);
+      const auto old_read=p.ReadTerrainReadAdmissionSource(world);p.RequestAsyncTerrainColumnSave(other,{0,0,0});
+      Require(!p.ReadTerrainSaveAdmissionSource(world).Complete()&&!p.IsTerrainSaveAdmissionSourceBound(world,retired_world)&&
+        !p.IsTerrainReadAdmissionSourceBound(world,old_read),"actual foreign-world ingress invalidates save/read provenance without changing game IO behavior");
+    }
+    Require(!retired_world.Complete(),"retired world source cannot qualify replacement");
+    {
+      UWorld world(nullptr,nullptr);TerrainReadAdmissionSourceProbe::Configure(world,root/"pressure");
+      auto &p=*world.Persistence;auto &io=*p.AsyncChunkIo;auto &manager=world.BlockWorld.GetChunkManager();
+      for(int x=0;x<257;++x)Install(world,{x,0,1});
+      const auto resident=manager.GetResidentTerrainColumnCount();const auto state=manager.CaptureTerrainSaveState({0,-4,1});
+      TerrainReadAdmissionSourceProbe::Gate gate;TerrainReadAdmissionSourceProbe::Resume resume{gate};TerrainReadAdmissionSourceProbe::Park(io,gate);
+      for(int x=0;x<256;++x)Require(!p.TrySaveTerrainColumnForUnload(world,{x,0,1}),"actual field-only saves await ACK");
+      pressure=View(p,world);Require(pressure["batches"]==256&&pressure["markers"]==256&&pressure["receipts"]==256&&pressure["physical_writes"]==256,"real field-only saves reach each actual256 producer cap");
+      Require(!p.TrySaveTerrainColumnForUnload(world,{256,0,1})&&!p.PendingAsyncColumnSaveSlices.count({256,0,1})&&
+        manager.GetResidentTerrainColumnCount()==resident,"257th save refuses and save admission installs no resident column");
+      gate.release.store(true);Require(io.WaitIdleFor(std::chrono::seconds(10)),"256 actual field-only writes complete");
+      ready=View(p,world);Require(ready["ready_acks"]==256&&ready["batches"]==256&&ready["markers"]==256,"ready but unconsumed ACKs preserve pending veto");
+      Finish(world);consumed=View(p,world);Require(consumed["batches"]==0&&consumed["markers"]==0&&consumed["receipts"]==256&&consumed["physical_writes"]==0,"actual Tick clears only pending owners and retains capped cached receipts");
+      Require(!p.TrySaveTerrainColumnForUnload(world,{256,0,1})&&p.PendingAsyncColumnSaveSlices.count({256,0,1})&&p.UnloadSaveReceipts.size()==256,"completed receipt reuse admits257th without growing cache beyond256");
+      reused=View(p,world);Finish(world);
+      Require(p.TrySaveTerrainColumnForUnload(world,{256,0,1})&&manager.GetResidentTerrainColumnCount()==resident&&state==manager.CaptureTerrainSaveState({0,-4,1}),"valid ACK permits unload while original RAM population and incarnation stay unchanged");
+    }
+    {
+      UWorld world(nullptr,nullptr);TerrainReadAdmissionSourceProbe::Configure(world,root/"retry");
+      auto &p=*world.Persistence;auto &io=*p.AsyncChunkIo;const glm::ivec3 ground(9,0,2);Install(world,ground,true);
+      const auto path=std::filesystem::path(UChunkStorageService::ColumnLightFilePath(p.WorldFolderPath,ground));
+      std::filesystem::create_directories(path.parent_path());Require(std::filesystem::create_directory(path),"fixture-only target directory creates real write failure");
+      Require(!p.TrySaveTerrainColumnForUnload(world,ground),"failed write starts as actual pending save");Finish(world);
+      failure=View(p,world);const auto &failed=p.UnloadSaveReceipts.at(ground);
+      Require(failed.complete&&!failed.success&&!p.TrySaveTerrainColumnForUnload(world,ground)&&!io.GetOutstandingWriteCount()&&
+        world.BlockWorld.GetBlock({9*CHUNK_SIZE+1,-63,2*CHUNK_SIZE+1})==8,"failed actual ACK keeps RAM and default retry delay without user prompt");
+      Require(std::filesystem::remove(path),"remove only empty fixture target directory");
+      p.UnloadSaveReceipts.at(ground).retryAfter=Clock::now()-std::chrono::seconds(2);
+      Require(!p.TrySaveTerrainColumnForUnload(world,ground),"actual expired failed receipt retries same coordinate");Finish(world);
+      retried=View(p,world);Require(p.UnloadSaveReceipts.at(ground).success,"correct retry receives real success ACK");
+      world.BlockWorld.SetBlock({9*CHUNK_SIZE+1,-63,2*CHUNK_SIZE+1},0);
+      Require(!p.TrySaveTerrainColumnForUnload(world,ground)&&p.PendingAsyncColumnSaveSlices.count(ground),"edited stamp cannot acknowledge later resident edits");Finish(world);
+      Require(p.TrySaveTerrainColumnForUnload(world,ground)&&world.BlockWorld.GetBlock({9*CHUNK_SIZE+1,-63,2*CHUNK_SIZE+1})==0,"new actual ACK acknowledges exact edited stamp");
+    }
+    return {{"schema","terrain-save-admission-i05.v1"},{"status","PASS_SCOPED_N11_II_I05_SAVE_ADMISSION"},{"boundary_checks",boundary},
+      {"geometry",geometry},{"returned",returned},{"pressure",pressure},{"ready",ready},{"consumed",consumed},{"reused",reused},{"failure",failure},{"retried",retried},
+      {"source_query_count",8},{"source_query_requests",query_attempts},{"strong_owner_counts_unchanged",true},{"model_guards",true},
+      {"manual_and_credit_provenance_controls",true},{"stale_and_duplicate_ack_controls",true},{"ram_overlap_preserved",true},
+      {"actual_write_failure_and_quiet_retry",true},{"edited_stamp_preserved",true},{"foreign_ingress_and_folder_epoch_rejected",true},{"world_retirement_rejected",true},
+      {"fixture_clock_control","Only existing failed receipt retry deadline expired after default delay refusal."},{"N11_complete",false},{"whole_N_qualified",false}};
+  }
+};
+}

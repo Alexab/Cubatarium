@@ -26,6 +26,8 @@ inline constexpr int kNoChunkSliceOnDisk = std::numeric_limits<int>::min();
 class UBlockRegistry;
 class UBlockWorld;
 class UChunk;
+class UAsyncChunkIO;
+struct AsyncIoCredit;
 
 struct ColumnLightCaptureStats
 {
@@ -170,6 +172,12 @@ public:
 
 private:
   friend class UWorldPersistence;
+  friend struct TerrainSaveAdmissionSourceProbe;
+  // Only the actual producer can attribute a marker to its reserved credit.
+  // Public/manual marks still veto unloading but cannot supply an IO bound.
+  void MarkColumnSavePendingForIo(glm::ivec3 groundCoord,const UAsyncChunkIO &io,
+                                 const std::shared_ptr<AsyncIoCredit> &credit);
+  bool PendingSaveSourceBound(const UAsyncChunkIO *io) const noexcept;
   /// Caller has just completed all reads without failure. Each indexed frame
   /// must also have a complete resident base; allocations cannot clear a fault.
   bool ResolveTerrainColumnRead(UBlockWorld &world,
@@ -244,6 +252,8 @@ private:
   UJsonChunkSerializer JsonSerializer;
   UBinaryChunkSerializer BinarySerializer;
   std::unordered_set<glm::ivec3, IVec3Hash> PendingSaveColumns;
+  std::weak_ptr<std::atomic<size_t>> PendingSaveWriteOwner;
+  bool PendingSaveProvenanceKnown{true};
   mutable std::mutex HighestChunkSliceCacheMutex;
   mutable uint64_t DiskIndexAccessSequence{0};
   mutable std::unordered_map<std::string, DiskTerrainColumnIndex>

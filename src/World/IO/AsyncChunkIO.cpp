@@ -195,6 +195,16 @@ std::shared_ptr<AsyncIoCredit> UAsyncChunkIO::ReserveTerrainWrites(size_t count)
   return ReserveIoCredits(OutstandingWrites, kMaxOutstandingWrites, count);
 }
 
+std::weak_ptr<std::atomic<size_t>> UAsyncChunkIO::TerrainWriteOwner(
+    const std::shared_ptr<AsyncIoCredit> &credit) const noexcept
+{
+  if(!credit || !credit->slots || credit->slots>kMaxOutstandingWrites ||
+     credit->outstanding.get()!=OutstandingWrites.get() ||
+     credit->outstanding.owner_before(OutstandingWrites) ||
+     OutstandingWrites.owner_before(credit->outstanding))return {};
+  return OutstandingWrites;
+}
+
 std::shared_ptr<AsyncIoCredit> UAsyncChunkIO::ReserveFlagSave()
 {
   return ReserveIoCredits(OutstandingFlagSaves, kMaxOutstandingFlagSaves, 1);

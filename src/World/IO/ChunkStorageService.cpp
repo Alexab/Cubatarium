@@ -1,4 +1,5 @@
 #include "World/IO/ChunkStorageService.h"
+#include "World/IO/AsyncChunkIO.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "WorldGen/Core/CatalogFilesystemSourceEnvelope.h"
 #include "Blocks/BlockRegistry.h"
@@ -1301,8 +1302,34 @@ void UChunkStorageService::MarkColumnSavePending(glm::ivec3 groundCoord)
   {
     groundCoord.y = 0;
   }
-  if (PendingSaveColumns.insert(groundCoord).second)
+  const bool changed=PendingSaveProvenanceKnown;
+  PendingSaveProvenanceKnown=false;
+  PendingSaveWriteOwner.reset();
+  if (PendingSaveColumns.insert(groundCoord).second || changed)
     KnownAirEvidenceRevision.fetch_add(1, std::memory_order_release);
+}
+
+void UChunkStorageService::MarkColumnSavePendingForIo(glm::ivec3 ground,
+    const UAsyncChunkIO &io,const std::shared_ptr<AsyncIoCredit> &credit)
+{
+  ground.y=0;
+  const auto owner=io.TerrainWriteOwner(credit);
+  const bool known=!owner.expired() && (PendingSaveColumns.empty() ||
+      (PendingSaveProvenanceKnown && !PendingSaveWriteOwner.owner_before(owner) &&
+       !owner.owner_before(PendingSaveWriteOwner)));
+  const bool changed=PendingSaveProvenanceKnown!=known;
+  PendingSaveProvenanceKnown=known;
+  if(known)PendingSaveWriteOwner=owner;else PendingSaveWriteOwner.reset();
+  if(PendingSaveColumns.insert(ground).second || changed)
+    KnownAirEvidenceRevision.fetch_add(1,std::memory_order_release);
+}
+
+bool UChunkStorageService::PendingSaveSourceBound(const UAsyncChunkIO *io) const noexcept
+{
+  if(PendingSaveColumns.empty())return true;
+  if(!io || !PendingSaveProvenanceKnown || PendingSaveWriteOwner.expired())return false;
+  return !PendingSaveWriteOwner.owner_before(io->OutstandingWrites) &&
+         !io->OutstandingWrites.owner_before(PendingSaveWriteOwner);
 }
 
 void UChunkStorageService::ClearColumnSavePending(glm::ivec3 groundCoord)
@@ -1313,6 +1340,10 @@ void UChunkStorageService::ClearColumnSavePending(glm::ivec3 groundCoord)
   }
   if (PendingSaveColumns.erase(groundCoord))
     KnownAirEvidenceRevision.fetch_add(1, std::memory_order_release);
+  if(PendingSaveColumns.empty())
+  {
+    PendingSaveWriteOwner.reset();PendingSaveProvenanceKnown=true;
+  }
 }
 
 } // namespace cutum

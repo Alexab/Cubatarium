@@ -4834,6 +4834,7 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
     std::optional<std::size_t> terrain_limit, const RequiredDataLease *entry_reserve,
     ChunkIoDrainIntent intent)
 {
+  NoteTerrainIoWorld(world);
   const auto tick_started = std::chrono::steady_clock::now();
   AsyncChunkIoTickMetrics metrics;
   if (!ChunkStorage)
@@ -5760,6 +5761,7 @@ void UWorldPersistence::ExpireTerrainReadCooldowns(std::chrono::steady_clock::ti
 TerrainColumnRead UWorldPersistence::RequestAsyncTerrainColumnLoad(
     UWorld &world, glm::ivec3 ground_coord, uint64_t demand_id)
 {
+  NoteTerrainIoWorld(world);
   EnsureChunkIoInitialized();
   if (!AsyncChunkIo || !ChunkStorage || !world.BlockRegistry)
   {
@@ -5974,6 +5976,7 @@ void UWorldPersistence::ObserveReadFailureSaveProbe(UWorld &world,
 bool UWorldPersistence::TrySaveTerrainColumnForUnload(UWorld &world,
                                                      glm::ivec3 ground)
 {
+  NoteTerrainIoWorld(world);
   ground.y = 0;
   if (!world.BlockRegistry || !ChunkStorage ||
       world.BlockWorld.GetChunkManager().HasUnresolvedTerrainColumnRead(ground))
@@ -6068,6 +6071,7 @@ bool UWorldPersistence::TrySaveTerrainColumnForUnload(UWorld &world,
 bool UWorldPersistence::RequestAsyncTerrainColumnSave(UWorld &world,
                                                       glm::ivec3 ground_coord)
 {
+  NoteTerrainIoWorld(world);
   const auto request_started = std::chrono::steady_clock::now();
   if (!AsyncChunkIo || !ChunkStorage || !world.BlockRegistry)
   {
@@ -6167,7 +6171,7 @@ bool UWorldPersistence::RequestAsyncTerrainColumnSave(UWorld &world,
   const auto enqueue_started = std::chrono::steady_clock::now();
   try
   {
-    ChunkStorage->MarkColumnSavePending(ground_coord);
+    ChunkStorage->MarkColumnSavePendingForIo(ground_coord,*AsyncChunkIo,credit);
     AsyncChunkIo->QueueTerrainColumnSave(std::move(credit), ground_coord,
         first_cy, highest_to_save, max_cy, *ChunkStorage, WorldFolderPath,
         world.BlockWorld, std::move(light), batch_id);
@@ -6356,7 +6360,7 @@ size_t UWorldPersistence::GetTerrainColumnIoOwnerCountUpperBound() const
 TerrainReadAdmissionSource UWorldPersistence::ReadTerrainReadAdmissionSource(const UWorld &world) const
 {
   TerrainReadAdmissionSource out;out.persistence=this;out.world=&world;
-  out.world_bound=WorldContext==&world;
+  out.world_bound=WorldContext==&world && TerrainIoSourcesWorldKnown;
   out.world_identity=world.GetBlockWorld().GetChunkManager().GetInputRevisionIdentity();
   out.storage_identity=ChunkStorage?ChunkStorage->GetKnownAirEvidenceIdentity():0;
   out.folder_revision=LightCompleteRevision;
@@ -6370,10 +6374,46 @@ TerrainReadAdmissionSource UWorldPersistence::ReadTerrainReadAdmissionSource(con
 bool UWorldPersistence::IsTerrainReadAdmissionSourceBound(const UWorld &world,
     const TerrainReadAdmissionSource &source) const
 {
-  if(!source.Complete() || source.persistence!=this || source.world!=&world || WorldContext!=&world ||
+  if(!source.Complete() || source.persistence!=this || source.world!=&world || WorldContext!=&world || !TerrainIoSourcesWorldKnown ||
      !ChunkStorage || source.storage_identity!=ChunkStorage->GetKnownAirEvidenceIdentity() ||
      source.folder_revision!=LightCompleteRevision || source.plan_limit!=kMaxPendingTerrainColumnLoads ||
      source.owner_limit!=kMaxTerrainReadOwners || source.io_enabled!=bool(AsyncChunkIo))return false;
+  const auto identity=world.GetBlockWorld().GetChunkManager().GetInputRevisionIdentity();
+  if(source.world_identity.owner_before(identity) || identity.owner_before(source.world_identity))return false;
+  return !AsyncChunkIo || AsyncChunkIo->IsAdmissionSourceBound(source.io);
+}
+
+TerrainSaveAdmissionSource UWorldPersistence::ReadTerrainSaveAdmissionSource(const UWorld &world) const
+{
+  TerrainSaveAdmissionSource out;out.persistence=this;out.world=&world;
+  out.world_bound=WorldContext==&world && TerrainIoSourcesWorldKnown;
+  out.world_identity=world.GetBlockWorld().GetChunkManager().GetInputRevisionIdentity();
+  if(ChunkStorage)
+  {
+    out.storage_identity=ChunkStorage->GetKnownAirEvidenceIdentity();
+    out.storage_revision=ChunkStorage->GetKnownAirEvidenceRevision();
+    out.markers=ChunkStorage->PendingSaveColumns.size();
+    out.markers_bound=ChunkStorage->PendingSaveSourceBound(AsyncChunkIo.get());
+  }
+  out.folder_revision=LightCompleteRevision;
+  out.batches=PendingAsyncColumnSaveSlices.size();out.receipts=UnloadSaveReceipts.size();
+  out.batch_limit=UAsyncChunkIO::kMaxOutstandingWrites;out.covered|=1;
+  out.receipt_limit=UAsyncChunkIO::kMaxOutstandingWrites;out.covered|=2; // Actual unload-save receipt-cap source.
+  if(out.markers_bound){out.marker_limit=UAsyncChunkIO::kMaxOutstandingWrites;out.covered|=4;}
+  out.io_enabled=bool(AsyncChunkIo);if(AsyncChunkIo)out.io=AsyncChunkIo->ReadAdmissionSource();
+  return out;
+}
+
+bool UWorldPersistence::IsTerrainSaveAdmissionSourceBound(const UWorld &world,
+    const TerrainSaveAdmissionSource &source) const
+{
+  if(!source.Complete() || source.persistence!=this || source.world!=&world || WorldContext!=&world ||
+     !TerrainIoSourcesWorldKnown || !ChunkStorage ||
+     source.storage_identity!=ChunkStorage->GetKnownAirEvidenceIdentity() ||
+     source.storage_revision!=ChunkStorage->GetKnownAirEvidenceRevision() ||
+     source.folder_revision!=LightCompleteRevision || source.batch_limit!=UAsyncChunkIO::kMaxOutstandingWrites ||
+     source.marker_limit!=UAsyncChunkIO::kMaxOutstandingWrites || source.receipt_limit!=UAsyncChunkIO::kMaxOutstandingWrites ||
+     source.io_enabled!=bool(AsyncChunkIo) || !ChunkStorage->PendingSaveSourceBound(AsyncChunkIo.get()))return false;
   const auto identity=world.GetBlockWorld().GetChunkManager().GetInputRevisionIdentity();
   if(source.world_identity.owner_before(identity) || identity.owner_before(source.world_identity))return false;
   return !AsyncChunkIo || AsyncChunkIo->IsAdmissionSourceBound(source.io);

@@ -14,6 +14,7 @@
 #include "World/Lighting/SectionLightRestoreQueue.h"
 #include "World/Persistence/TerrainRelightMarkers.h"
 #include "World/Persistence/TerrainReadAdmissionSource.h"
+#include "World/Persistence/TerrainSaveAdmissionSource.h"
 #include "World/Streaming/ColumnRetirementOrder.h"
 #include <array>
 #include <atomic>
@@ -120,6 +121,9 @@ public:
   TerrainReadAdmissionSource ReadTerrainReadAdmissionSource(const UWorld &world) const;
   bool IsTerrainReadAdmissionSourceBound(const UWorld &world,
                                          const TerrainReadAdmissionSource &source) const;
+  TerrainSaveAdmissionSource ReadTerrainSaveAdmissionSource(const UWorld &world) const;
+  bool IsTerrainSaveAdmissionSourceBound(const UWorld &world,
+                                         const TerrainSaveAdmissionSource &source) const;
   MemberCallbackStorageSnapshot InspectStoredLightObserver(bool known) const noexcept;
 
   template<class Inspector> void InspectCatalogDomain(Inspector &out) const {
@@ -338,6 +342,10 @@ private:
 
   friend void RunTerrainSaveFailureProbe(UCore &core);
   friend struct TerrainReadAdmissionSourceProbe;
+  friend struct TerrainSaveAdmissionSourceProbe;
+  void NoteTerrainIoWorld(const UWorld &world) noexcept
+  { TerrainIoSourcesWorldKnown=TerrainIoSourcesWorldKnown && WorldContext==&world; }
+  bool TerrainIoSourcesWorldKnown{true};
   DiskAirCancellationProbe AirCancellationProbe;
   DiskReadFailureProbe ReadFailureProbe;
   std::optional<glm::ivec3> ReadFailureEditCell;

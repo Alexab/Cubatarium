@@ -1,0 +1,19 @@
+{
+  "schema":"s4.02.a05.n11-ii.i05.save-admission-contract.v1",
+  "status":"REGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+  "baseline_head":"b2ecea2bf4592fd08e3509ed07bf1922b3368d98",
+  "scope":"Original N11.I05 only. I06 installs/partial/AIR/world association and I07/I08 remain mandatory. A05 remains10/32;N11 may advance4/8 to5/8 only.",
+  "producer_map":"TrySaveForUnload captures current resident stamp -> receipt admission256 -> RequestSave reserves actual write credits256 -> private authenticated pending marker plus batch completion -> actual snapshots/workers -> exact folder/column/batch/operation ACK -> Tick completes matching receipt and clears pending mark -> unchanged resident stamp permits unload. Failed ACK keeps resident authority and automatic retry delay. Manual markers remain a veto but have unknown admission provenance.",
+  "cases":[
+    {"id":"W1","gate":"Fixed metadata source binds actual world/storage/folder/IO owners and producer caps for batches,markers,unload receipts. Known inactive empty,missing/zero/overflow/foreign/expired controls. Eight queries under persistent ordinary-new refusal with real workers parked;no strong payload lease or census."},
+    {"id":"W2","gate":"Real validated signed-height geometry save costs2 write credits. Actual ACKs held outside completion queue retain physical credits and pending/RAM veto. Wrong folder,batch,column and duplicate operation ACKs cannot complete the actual newer batch."},
+    {"id":"W3","gate":"256 distinct actual decoded AIR columns produce field-only writes:256 credits,batches,authenticated markers and unload receipts;257th refuses. Ready but unconsumed ACKs preserve pending/RAM. Actual Tick retires pending/credits;cached completed receipts remain capped256 and reusable. Save does not install additional resident terrain."},
+    {"id":"W4","gate":"Public manual marker and null/zero/wrong-family/foreign/mixed credit controls cannot qualify by count-fitting. They retain pending veto. Clearing the entire set restores known-empty provenance;no per-column extra source metadata."},
+    {"id":"W5","gate":"Controlled fixture-only failed write produces actual failed ACK,automatic retry delay and unchanged RAM. Correct retry ACK plus current stamp permits unload;edited stamp cannot acknowledge later edits. Folder epoch/world retirement reject stale sources. No player-facing internal retry prompt."},
+    {"id":"W6","gate":"Genuine omission of actual receipt-cap source row leaves producer cap unchanged and fails exact boundary;exact restore. Fresh focused Release plus affected read/IO sources and original full World/IO/root source consumers;independent reader,scoped receipt,index/ledger,commit witness."}
+  ],
+  "commands":["LOCAL_ENV.ps1 first","cmake --build build/desktop-msvc --config Release --target world_owned_storage_test async_io_storage_test root_storage_source_test --parallel 8","Release/world_owned_storage_test.exe --terrain-save-admission-source <report>","Release/world_owned_storage_test.exe --terrain-read-admission-source <report>","Release/async_io_storage_test.exe --admission-source <report>","Release/world_owned_storage_test.exe <report>","Release/async_io_storage_test.exe <report>","Release/root_storage_source_test.exe <report>"],
+  "timeouts_seconds":{"each_build":1200,"each_test":1200},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i05-save-admission-execution-r1;append-only failed attempts,source/control/exact restoration,archived binaries,raw transitions,independent reader,receipt and committed witness. Only newly created fixture files.",
+  "preserved":"35/42 packages;23 cards;all original A/V/S0-S6 and stage exits remain. I01-I04 accepted,not re-audited. No whole N,18-owner,C05/C06/E12/LIMIT or canonical/native acceptance from this increment. C_MATRIX,V12 numeric prelaunch,A10 finite provider proof remain before forecast. No OS enumeration,new tolerance,Debug or parallel agents."
+}

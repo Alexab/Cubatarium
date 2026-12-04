@@ -142,6 +142,8 @@ private:
   friend void RunTerrainSaveFailureProbe(UCore &core);
   friend struct AsyncIoStorageProbe;
   friend struct TerrainReadAdmissionSourceProbe;
+  friend struct TerrainSaveAdmissionSourceProbe;
+  friend class UChunkStorageService;
   friend struct AsyncIoStorageInspector;
   friend class UWorldPersistence;
   std::shared_ptr<AsyncSaveWriteProbeGate> SaveWriteProbeGate;
@@ -410,6 +412,8 @@ private:
       UChunkStorageService &, const std::string &, std::string &, const IoCodecProbe *)>;
 
   std::shared_ptr<AsyncIoCredit> ReserveTerrainWrites(size_t count);
+  std::weak_ptr<std::atomic<size_t>> TerrainWriteOwner(
+      const std::shared_ptr<AsyncIoCredit> &credit) const noexcept;
   std::shared_ptr<AsyncIoCredit> ReserveFlagSave();
   void QueueColumnLightFlagsSave(std::shared_ptr<AsyncIoCredit> credit,
       std::string worldFolder, uint64_t revision, std::vector<glm::ivec2> columns,
