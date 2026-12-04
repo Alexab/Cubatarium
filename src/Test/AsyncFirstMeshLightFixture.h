@@ -66,7 +66,9 @@ inline Json Pump(Fixture &f,uint32_t previous)
     w.GetMeshService().RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),4,4,false,0,0.0,false);
     ++ticks;
     if(w.GetMeshService().GetCache().GetPublishCount(f.coord)>previous){published=true;break;}
-    std::this_thread::yield();
+    // Keep the registered count/wall limits, but give the actual worker a
+    // scheduling interval. Only its observed publication completes the pump.
+    std::this_thread::sleep_for(std::chrono::milliseconds(1));
   }
   return {{"ticks",ticks},{"elapsed_ms",std::chrono::duration<double,std::milli>(Clock::now()-start).count()},
           {"publication_observed",published},{"actual",Inspect(f)}};

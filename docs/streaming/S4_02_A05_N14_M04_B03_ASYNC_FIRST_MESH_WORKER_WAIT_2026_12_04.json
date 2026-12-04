@@ -1,0 +1,10 @@
+{
+  "schema": "s4.02.a05.n14-m04-b03.async-first-mesh-worker-wait.v1",
+  "status": "REGISTERED_AFTER_ACTUAL_ASYNC_PREREQUISITE_NOT_MET",
+  "parent": "docs/streaming/S4_02_A05_N14_M04_B03_ASYNC_FIRST_MESH_PROTOCOL_2026_12_04.json",
+  "evidence": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-execution-r2/flat-cross/raw.json",
+  "observation": "Fixed-code first run consumes the2048 poll count in3.2999ms with actual inflight=true,publication0. It has not reached the publication assertion and is not evidence that the production fix failed. Original baseline reached actual publication in both Flat cases and the genuine Full control;retain all reports unchanged.",
+  "fixture_correction": "Between actual async pump calls wait1ms for worker scheduling instead of a tight yield loop. Publication-count/currentness/data/Full-settlement gates remain the sole evidence of completion. Original maximum2048 ticks,5000ms wall,50ms frame budget,4/4 drain/schedule and no sync rebuild remain unchanged. No production code,queues,classifications,field values or native timeout change.",
+  "commands": "Same parent Release commands and original3 cases in a fresh attempt. Reuse original reached-publication baseline as scoped evidence;preserve r2 prerequisite failure.",
+  "scope": "Fixture worker-wait correction only,not an engine fix or tolerance relaxation. Full parent contract,all affected6+12 allocation cutoffs/native6 and S0-S6 remain required. No agents;build/GL/native serial."
+}
