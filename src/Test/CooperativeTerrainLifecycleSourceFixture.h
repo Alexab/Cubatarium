@@ -102,7 +102,11 @@ struct CooperativeTerrainLifecycleSourceProbe
     previous=View(world);world.Persistence->AbortAsyncChunkIoFor(world,std::chrono::milliseconds(0));Require(!world.Streaming->IsCooperativeTerrainHandoffSourceCurrent(world,previous),"actual repeated IO abort changes lifecycle even at equal counts");
     UBackgroundQuiesceState background;previous=View(world);world.BeginBackgroundQuiesce(background);Require(!world.Streaming->IsCooperativeTerrainHandoffSourceCurrent(world,previous),"actual begin budgeted quiesce invalidates old association before first tick");
     int ticks=0;while(!world.TickBackgroundQuiesce(background,std::chrono::milliseconds(0))&&++ticks<32){}
-    Require(ticks<32&&world.IsBackgroundQuiesceFinished()&&View(world).quiesce_finished&&world.BlockWorld.GetBlock(edit)==8,"actual budgeted quiesce finishes within finite phase count with data intact");
+    if(!(ticks<32&&world.IsBackgroundQuiesceFinished()&&View(world).quiesce_finished&&world.BlockWorld.GetBlock(edit)==8))
+      throw std::runtime_error("actual budgeted quiesce finishes within finite phase count with data intact "+Json{
+        {"ticks",ticks},{"phase",int(background.phase)},{"drain_io_passes",background.drainIoPasses},
+        {"wait_relight_passes",background.waitRelightPasses},{"wait_mesh_passes",background.waitMeshPasses},
+        {"finished",world.IsBackgroundQuiesceFinished()},{"edited_block",world.BlockWorld.GetBlock(edit)}}.dump());
     previous=View(world);world.EnsureStreamingActiveAfterBackgroundQuiesce();Require(View(world).streamer_enabled&&!world.Streaming->IsCooperativeTerrainHandoffSourceCurrent(world,previous),"actual save-resume rebinds current enabled state");
     previous=View(world);Require(world.Streaming->TryRetireTerrainWorkForWorldReplace()&&!world.Streaming->IsCooperativeTerrainHandoffSourceCurrent(world,previous)&&world.BlockWorld.GetBlock(edit)==8,"actual replacement retirement keeps terrain while invalidating old producer association");
     View(world);world.EnsureStreamingActiveAfterBackgroundQuiesce();View(world);
