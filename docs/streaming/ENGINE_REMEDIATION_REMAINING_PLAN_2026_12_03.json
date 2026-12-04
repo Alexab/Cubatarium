@@ -1633,7 +1633,9 @@
         "docs/streaming/S4_02_A05_N14_II_M04_II_B03_WORLD_WRITERS_CONTRACT_2026_12_04.json",
         "docs/streaming/S4_02_A05_N14_M04_B03_PREFIX_ISOLATION_2026_12_04.json",
         "docs/streaming/S4_02_A05_N14_M04_B03_REFUSAL_MAP_2026_12_04.json",
-        "docs/streaming/S4_02_A05_N14_M04_B03_WORLD_RETRY_PROGRESS_2026_12_04.json"
+        "docs/streaming/S4_02_A05_N14_M04_B03_WORLD_RETRY_PROGRESS_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N14_M04_B03_PRODUCER_CARRIER_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N14_M04_B03_PRODUCER_SOURCE_PROGRESS_2026_12_04.json"
       ],
       "case_ids": [
         "LIMIT-C1.Q01",
@@ -2340,13 +2342,34 @@
             "status": "PASS_COMMITTED_SCOPED_WORLD_RETRY_DEPENDENCY_B03_OPEN"
           },
           "next": "Full original B03 owner/input/protocol and11 real writer branches"
+        },
+        {
+          "increment": "M04.II B03 actual producer source and original C02 gate",
+          "status": "PASS_SCOPED_B03_PRODUCER_SOURCE_C02_REQUIRES_COMMITTED_WITNESS",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A05_N14_M04_B03_PRODUCER_SOURCE_PROGRESS_2026_12_04.json",
+            "size_bytes": 11901,
+            "sha256": "516be7778f60226dafb83aa6fe2560800b3ecfa6eaf2d112f5709dac53acf3a2"
+          },
+          "source_commit": "aff20139022f65b0f635f052b4c2e759706ae9ff",
+          "B03_contract_cases": "1/6",
+          "C02_complete": true,
+          "B03_complete": false,
+          "M04_cases": "2/8",
+          "N14_cases": "3/8",
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-producer-execution-r1/checkpoint-r1/b03-producer-source-acceptance.json",
+            "schema": "b03-producer-source-committed-progress.v1",
+            "status": "PASS_COMMITTED_SCOPED_B03_PRODUCER_SOURCE_C02_B03_OPEN"
+          },
+          "next": "Full original B03 remaining C01/C03-C06 actual writer/native qualification"
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N14_M04_II_B03_RETRY_DEPENDENCY_VERIFIED_B03_OPEN",
+        "status": "IN_PROGRESS_P2_N14_M04_II_B03_C02_ACCEPTED_B03_OPEN",
         "certificate": {
           "path": "docs/streaming/S4_02_A05_N13_DIRECT_MUTATION_SOURCE_2026_12_04.json",
           "size_bytes": 31218,
@@ -2399,7 +2422,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M04_II_B03_REAL_WORLD_MARKRELIT_OWNER_INPUT_PROTOCOL_AND_BRANCH_PROOF",
+        "current_substep": "N14_II_M04_II_B03_REMAINING_REAL_WORLD_MARKRELIT_NATIVE_WRITER_PROOF",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -2900,7 +2923,7 @@
           "phaseIII_cases_total": 2
         },
         "record_only_source_execution": {
-          "status": "IN_PROGRESS_M04_II_B03_RETRY_DEPENDENCY_VERIFIED_B03_OPEN",
+          "status": "IN_PROGRESS_M04_II_B03_C02_ACCEPTED_B03_OPEN",
           "contract": {
             "path": "docs/streaming/S4_02_A05_N14_RECORD_ONLY_CONTRACT_2026_12_04.json",
             "size_bytes": 7993,
@@ -2930,7 +2953,7 @@
           "last_completed_case": "M03",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M04_II_B03_REAL_WORLD_MARKRELIT_OWNER_INPUT_PROTOCOL_AND_BRANCH_PROOF",
+          "current_substep": "M04_II_B03_REMAINING_REAL_WORLD_MARKRELIT_NATIVE_WRITER_PROOF",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -2986,7 +3009,7 @@
             "sha256": "d45542248d416fe007608aa8149b9c9f9ca42f6a8528a99ca94cfe005a1d187e"
           },
           "record_birth_source_execution": {
-            "status": "IN_PROGRESS_B03_WORLD_RETRY_DEPENDENCY_VERIFIED_FULL_WRITER_PROVENANCE_OPEN",
+            "status": "IN_PROGRESS_B03_C02_ACCEPTED_WORLD_MARKRELIT_NATIVE_BRANCHES_OPEN",
             "contract": {
               "path": "docs/streaming/S4_02_A05_N14_II_M04_RECORD_BIRTH_CONTRACT_2026_12_04.json",
               "size_bytes": 13065,
@@ -3031,7 +3054,7 @@
             "last_completed_case": "B02",
             "last_completed_phase": "M04.I",
             "current_phase": "M04.II",
-            "current_substep": "B03_REAL_WORLD_MARKRELIT_OWNER_INPUT_PROTOCOL_AND_BRANCH_PROOF",
+            "current_substep": "B03_C01_C03_C04_C05_C06_ACTUAL_WRITER_AND_NATIVE_BRANCH_PROOF",
             "B01_complete": true,
             "B02_complete": true,
             "M04_complete": false,
@@ -3051,6 +3074,33 @@
               },
               "C02_retry_dependency_proven": true,
               "C02_complete": false,
+              "B03_complete": false,
+              "M04_complete": false
+            },
+            "world_producer_source_progress": {
+              "status": "PASS_SCOPED_B03_PRODUCER_SOURCE_C02_REQUIRES_COMMITTED_WITNESS",
+              "certificate": {
+                "path": "docs/streaming/S4_02_A05_N14_M04_B03_PRODUCER_SOURCE_PROGRESS_2026_12_04.json",
+                "size_bytes": 11901,
+                "sha256": "516be7778f60226dafb83aa6fe2560800b3ecfa6eaf2d112f5709dac53acf3a2"
+              },
+              "required_postcommit_witness": {
+                "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-producer-execution-r1/checkpoint-r1/b03-producer-source-acceptance.json",
+                "schema": "b03-producer-source-committed-progress.v1",
+                "status": "PASS_COMMITTED_SCOPED_B03_PRODUCER_SOURCE_C02_B03_OPEN"
+              },
+              "B03_contract_cases": "1/6",
+              "completed_B03_contract_cases": [
+                "C02"
+              ],
+              "remaining_B03_contract_cases": [
+                "C01",
+                "C03",
+                "C04",
+                "C05",
+                "C06"
+              ],
+              "C02_complete": true,
               "B03_complete": false,
               "M04_complete": false
             }
@@ -3608,6 +3658,36 @@
         "world_coallocated_bytes": 19616,
         "raw_refs_verified": 793,
         "scope": "World record/range retry dependency only;not complete C02 or B03",
+        "agent_count_launched": 0,
+        "forecast": null
+      },
+      "metrics_n14_m04_b03_producer_only": {
+        "focused_positive_runs": 2,
+        "actual_producer_omission_controls": 1,
+        "omission_boundary": [
+          true,
+          true,
+          false
+        ],
+        "exact_source_restoration": true,
+        "wired_original_writer_rows": 11,
+        "native_writer_rows_fully_qualified": false,
+        "original_positive_processes": 8,
+        "original_refusal_prefixes": 83,
+        "affected_routes": 9,
+        "queries_each_state": 8,
+        "passive_query_requests": 0,
+        "actual_noop_denied_requests": 0,
+        "fixed_store_source_bytes": 344,
+        "fixed_store_source_delta": 144,
+        "world_bytes": 19744,
+        "world_coallocated_bytes": 19760,
+        "record_node_bytes": 304,
+        "record_sentinel_bytes": 304,
+        "new_per_record_fields": 0,
+        "new_heap_owners": 0,
+        "raw_refs_verified": 796,
+        "scope": "Original B03 C02 actual World producer/no-op/range/refusal gate only;full B03 OPEN",
         "agent_count_launched": 0,
         "forecast": null
       }
