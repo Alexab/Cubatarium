@@ -161,6 +161,7 @@ private:
   std::optional<bool> QueryColumnRetentionOwnerCell(ColumnRetentionOwnerCell cell,const UWorld &world,
       glm::ivec2 column,glm::ivec3 focus,int radius) const noexcept;
   friend struct CooperativeTerrainLifecycleSourceProbe;
+  friend struct FocusRepairLifecycleCases;
   uint64_t TerrainLifecycleRevision{1};
   NameStorageEnvelope AppendTerrainStorageCensus(const UWorld &world, glm::ivec3 focus,
       std::ostream &out,
