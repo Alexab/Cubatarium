@@ -3629,6 +3629,12 @@ add_test(NAME catalog_cooperative_owners_test
         ${CMAKE_CURRENT_BINARY_DIR}/catalog-cooperative-owners.json)
 set_tests_properties(catalog_cooperative_owners_test PROPERTIES LABELS "integration;catalog" TIMEOUT 120)
 
+cubatarium_add_test(NAME generation_column_source_test
+    SOURCES ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES} src/Test/GenerationColumnSourceTest.cpp
+    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json glog::glog
+    WIN32_LIBRARIES dbghelp)
+
 cubatarium_add_test(NAME worldgen_vegetation_placement_integration_test
     SOURCES
         ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES}

@@ -2,6 +2,7 @@
 
 #include "World/Chunks/ChunkManager.h"
 #include "World/Chunks/LoadedAirSlice.h"
+#include "World/Chunks/GenerationColumnWriteSource.h"
 #include "World/Core/IUBlockWriter.h"
 #include "Core/Memory/BufferAllocationBudget.h"
 #include <memory>
@@ -73,6 +74,8 @@ public:
   std::optional<glm::ivec3> FindNewTerrainColumn(const UChunkManager &chunks) const;
   bool AddsTerrainColumn(const UChunkManager &chunks) const
   { return FindNewTerrainColumn(chunks).has_value(); }
+  GenerationColumnWriteSource GetGenerationColumnWriteSource() const noexcept
+  {return Payload?Payload->State.GenerationSource:GenerationColumnWriteSource{};}
   void ApplyTo(UBlockWorld &world) const;
   /// Fast path for buffers known to contain one chunk (disk slice loads).
   void ApplyToChunk(UBlockWorld &world, glm::ivec3 chunkCoord) const;
@@ -86,6 +89,17 @@ public:
   }
 
 private:
+  friend class UPipelineChunkPopulator;
+  void DeclareGenerationColumnSource(const std::optional<WorldGenWriteExtent> &extent) noexcept
+  {
+    if(!Payload)return;
+    auto &state=Payload->State;
+    // Declaration may only precede all terrain/light/weather writes.
+    if(state.HasWorldGenOwnerChunk&&!state.HasBounds&&!state.HasChunkLight&&!state.HasChunkWeather&&
+       Payload->Blocks.empty()&&Payload->FluidPacked.empty()&&Payload->LightPacked.empty())
+      state.GenerationSource=GenerationColumnWriteSource::From(state.WorldGenOwnerChunk,extent);
+    else state.GenerationSource={};
+  }
   friend struct AsyncIoStorageInspector;
   friend class UBinaryChunkSerializer;
   friend class AllocatorOwnerCensus;
@@ -105,6 +119,7 @@ private:
     int MinY{0}, MaxY{-1};
     glm::ivec3 WorldGenOwnerChunk{0};
     bool HasWorldGenOwnerChunk{false};
+    GenerationColumnWriteSource GenerationSource;
   };
   struct Storage
   {

@@ -663,6 +663,8 @@ UPipelineChunkPopulator::Populate(const ChunkPopulateRequest &request)
       genWorld, result.buffer, request.chunkCoord, Registry,
       CollectFloraFeatureBlockRanks(Registry, objects, WorldgenOwnerPackId,
                                     pin.Get().Features.get()));
+  const auto write_extents=composable?GetWorldGenWriteExtents(*composable):std::nullopt;
+  result.buffer.DeclareGenerationColumnSource(write_extents?std::optional{write_extents->worker_sample}:std::nullopt); // Actual pre-write generation source.
 
   const int base_x = request.chunkCoord.x * CHUNK_SIZE;
   const int base_z = request.chunkCoord.z * CHUNK_SIZE;
