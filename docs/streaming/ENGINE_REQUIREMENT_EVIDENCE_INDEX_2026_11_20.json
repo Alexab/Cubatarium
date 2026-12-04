@@ -5795,13 +5795,23 @@
       "G05_qualified": false,
       "C04_qualified": false,
       "full_B03_qualified": false
+    },
+    {
+      "id": "S4.02.A05.N14.M04.B03.G05_UNIT_ORIGINAL32_777",
+      "status": "PASS_G05_UNIT_REQUIRES_COMMITTED_WITNESS_NATIVE_G05_OPEN",
+      "certificate": "S4_02_A05_N14_M04_B03_G05_UNIT_PROGRESS_2026_12_05.json",
+      "sha256": "ca7ff8dedc203fb4aea8cea55cdf422bf46c3c6afd71af3cc4791656f3abfaab",
+      "G05_unit_qualified": true,
+      "G05_qualified": false,
+      "C04_qualified": false,
+      "full_B03_qualified": false
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "A05.N14.M04.II B03:G05 same-call OpenSky handoff corrected and scoped verified at ab2176bc4:one genuine old-engine FAIL,one actual GPU repair/current successor,three original GPU/Flat compatibility cases and nine affected Release routes. Terminal reservation now reaches real Dirty/R04 progress without a second attempt;immediate repeat coalesces;publication2->3 and OpenSky debt cleared with real GPU residency. This is not full G05 acceptance. Next register exact remaining branch/profile membership,measure each actual operation with the existing ordinary-new observer,execute every original refusal prefix with real owner/data/immutable predecessor and same-input retry;then shared canonical native Full/Flat and strict launcher/independent receipts. After full G05 continue G06 all11 inventory/final-head and C01/C04-C06. Accepted G01-G04/C02/C03 remain;B03 2/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards and all B04-B08/M05-M08/N15-N16/P3/P4/A-V/S0-S6 retained. Separate M04/B05 revision-domain reconciliation remains open.",
+  "next_action": "A05.N14.M04.II B03:G05 phases I/II scoped accepted only with committed unit witness:all32 real Full/Flat x Standard/Consume cases,all777 exact original ordinary-allocation refusal positions,zero-request passive source/strong-owner/retained accounting,actual current GPU/Flat consumers,and nine affected Release routes. Genuine original OpenSky standard/full cutoff29 failed with a stamped reservation and no Dirty;stack-only exception rollback now restores only prior attempt/deadline so identical immediate retry succeeds. All original per-case request sizes/counts unchanged(max48<64),all data/immutable publications/preexisting owners preserved and actual planner path observed. Next G05.III:append shared native32 application adapter and strict launcher acceptance controls;canonical Release provenance,all32 original native profiles/cases with six required components,original220s and bounded75-file/config restoration. Then phaseIV full G05 independent receipt/index/ledger/commit/witness and G06 all11 inventory/final-head/C01/C04-C06. Preserve accepted source-pinned unit proof unless actual production/shared dependencies change. G05/C04/B03 remain OPEN;B03 2/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards and all B04-B08/M05-M08/N15-N16/P3/P4/A-V/S0-S6 retained. Separate M04/B05 revision-domain reconciliation,C_MATRIX,V12 numeric prelaunch and A10 final proof remain OPEN.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -9715,6 +9725,33 @@
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-handoff-candidate-r1/checkpoint-r1/g05-handoff-increment-acceptance.json",
     "G05_handoff_scoped_qualified": true,
+    "G05_complete": false,
+    "C04_complete": false,
+    "B03_complete": false,
+    "M04_cases": "2/8",
+    "N14_cases": "3/8",
+    "A05_cases": "13/32"
+  },
+  "a05_n14_m04_b03_g05_unit_progress_2026_12_05": {
+    "status": "PASS_G05_UNIT_REQUIRES_COMMITTED_WITNESS_NATIVE_G05_OPEN",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_G05_UNIT_PROGRESS_2026_12_05.json",
+      "sha256": "ca7ff8dedc203fb4aea8cea55cdf422bf46c3c6afd71af3cc4791656f3abfaab",
+      "size_bytes": 6469
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-full-execution-r2/checkpoint-r1/g05-unit-increment-acceptance.json",
+    "original_positive_cases": 32,
+    "original_refusal_positions": 777,
+    "affected_release_routes": 9,
+    "phases_complete": [
+      "I",
+      "II"
+    ],
+    "remaining_phases": [
+      "III",
+      "IV"
+    ],
+    "G05_unit_qualified": true,
     "G05_complete": false,
     "C04_complete": false,
     "B03_complete": false,
