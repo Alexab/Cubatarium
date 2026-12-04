@@ -104,7 +104,14 @@ struct CooperativeTerrainWorkerSourceProbe
     Require(UObjectFeatureTypeRegistry::Register("cooperative_source_gate",mode)&&UObjectFeaturePlacementStrategyRegistry::Register(mode,strategy),"register actual declared fixture feature");
     LoadGate(root/"gate-features.json","cooperative_source_gate",mode);auto captured=UObjectFeatureConfigStorage::GetSnapshot();std::weak_ptr<const ObjectFeatureConfig> weak_features=captured;
     auto gated=Rich(simple);world.SetProceduralSettings(gated);op.InitGenerationGrid(world,false);op.AdvanceParallelGeneration(world,4);gate.WaitFor(op.ParallelGen->Pool.GetWorkerCount());
-    const auto active=op.ReadTerrainWorkerSource(world);Require(active.Complete()&&active.outputs.known==active.workers&&active.outputs.preparing==8-active.workers&&active.OutputColumnsUpper()==active.workers,"actual active prewrite-known and queued preparing0 source");
+    const auto active=op.ReadTerrainWorkerSource(world);
+    if(!(active.Complete()&&active.outputs.known==active.workers&&active.outputs.preparing==8-active.workers&&active.OutputColumnsUpper()==active.workers))
+      return {{"schema","cooperative-terrain-worker-k04.v1"},{"status","FAIL"},{"N12_complete",false},{"exception","actual active prewrite-known and queued preparing0 source"},
+        {"active_checkpoint",{{"complete",active.Complete()},{"upper_supported",bool(active.OutputColumnsUpper())},{"upper",active.OutputColumnsUpper().value_or(UINT64_MAX)},
+          {"leased",active.outputs.leased},{"known",active.outputs.known},{"preparing",active.outputs.preparing},{"unknown",active.outputs.unknown},{"empty",active.outputs.empty},
+          {"sum",active.outputs.columns_sum},{"max",active.outputs.columns_max},{"overflow",active.outputs.overflow},{"revision",active.outputs.revision},
+          {"workers",active.workers},{"pending",active.pending},{"active",active.active},{"ready",active.ready},{"inflight",active.inflight},
+          {"queue_rows",active.queue_rows},{"queue_index",active.queue_index},{"covered",active.covered},{"installed_known",active.installed_known},{"installed_count",active.installed.CheckedCount().value_or(UINT64_MAX)}}}};
     size_t active_queries=SIZE_MAX;bool active_queries_okay=true;const auto active_root_owners=op.WorkerSources.use_count();const auto active_input_owners=captured.use_count();
     {observation::Scope deny(0);for(int i=0;i<8;++i){const auto s=op.ReadTerrainWorkerSource(world);active_queries_okay&=s.OutputColumnsUpper()==s.workers&&op.IsTerrainWorkerSourceCurrent(world,s);}active_queries=observation::Snapshot().attempts;}
     Require(active_queries_okay&&!active_queries&&op.WorkerSources.use_count()==active_root_owners&&captured.use_count()==active_input_owners,"eight active and queued source queries allocate0 and preserve physical/input owners");
