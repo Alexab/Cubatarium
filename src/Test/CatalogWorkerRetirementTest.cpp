@@ -36,6 +36,8 @@ void *operator new[](size_t n,const std::nothrow_t &)noexcept{try{return ::opera
 void operator delete(void *p,const std::nothrow_t &)noexcept{std::free(p);}
 void operator delete[](void *p,const std::nothrow_t &)noexcept{std::free(p);}
 
+#include "Test/GenerationSchedulerSourceFixture.h"
+
 namespace cutum
 {
 struct CatalogWorkerRetirementProbe
@@ -607,6 +609,8 @@ Json RuntimeDomain()
 }
 int main(int argc,char **argv)
 {
+  if(argc==3&&std::string_view(argv[1])=="--generation-scheduler-source")
+    return cutum::GenerationSchedulerSourceProbe::Run(argv[2]);
   if (argc == 3 && std::string_view(argv[1]) == "--generation-buffer-ownership")
   {
     const auto result = CatalogWorkerRetirementProbe::GenerationBufferOwnership();

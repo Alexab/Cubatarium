@@ -33,6 +33,8 @@ struct ChunkPopulateRequest
   UObjectLibrary *objects{nullptr};
   /// Captured on schedule thread; pinned for the whole Populate job.
   WorldGenContentSnapshot content;
+  // Weak exact retained-result lease. No extra TLS or input/payload owner.
+  GenerationColumnSourceObserver outputSource;
   std::function<bool()> shouldCancel;
 };
 

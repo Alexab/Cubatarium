@@ -3,6 +3,7 @@
 #include "World/Chunks/ChunkManager.h"
 #include "World/Chunks/LoadedAirSlice.h"
 #include "World/Chunks/GenerationColumnWriteSource.h"
+#include "World/Chunks/GenerationColumnSourcePublication.h"
 #include "World/Core/IUBlockWriter.h"
 #include "Core/Memory/BufferAllocationBudget.h"
 #include <memory>
@@ -90,6 +91,13 @@ public:
 
 private:
   friend class UPipelineChunkPopulator;
+  void BindGenerationColumnSourceObserver(const GenerationColumnSourceObserver &source)
+  {if(Payload)Payload->SourceObserver=source;}
+  void NoteGenerationColumnWrite(glm::ivec3 column)
+  {
+    auto &source=Payload->State.GenerationSource;source.ObserveColumn(column);
+    if(!source.Supported())Payload->SourceObserver.Unknown();
+  }
   void DeclareGenerationColumnSource(const std::optional<WorldGenWriteExtent> &extent) noexcept
   {
     if(!Payload)return;
@@ -99,6 +107,7 @@ private:
        Payload->Blocks.empty()&&Payload->FluidPacked.empty()&&Payload->LightPacked.empty())
       state.GenerationSource=GenerationColumnWriteSource::From(state.WorldGenOwnerChunk,extent);
     else state.GenerationSource={};
+    Payload->SourceObserver.Publish(state.GenerationSource);
   }
   friend struct AsyncIoStorageInspector;
   friend class UBinaryChunkSerializer;
@@ -124,6 +133,9 @@ private:
   struct Storage
   {
     FrameState State;
+    // A weak exact lease ticket,never an input/payload owner. Independent
+    // copies intentionally do not copy this publication binding.
+    GenerationColumnSourceObserver SourceObserver;
     BufferBudgetContext Budget;
     UBufferAllocationResource Memory;
     std::pmr::unordered_map<glm::ivec3,BlockId,IVec3Hash> Blocks{&Memory};

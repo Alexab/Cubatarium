@@ -149,7 +149,7 @@ bool UChunkBuffer::OwnsStorageIn(const UBufferAllocationBudget &budget) const
 void UChunkBuffer::SetBlock(glm::ivec3 worldPos, BlockId id)
 {
   EnsureStorage();
-  Payload->State.GenerationSource.ObserveColumn(UChunkManager::WorldToChunk(worldPos));
+  NoteGenerationColumnWrite(UChunkManager::WorldToChunk(worldPos));
   Payload->State.DecodedFrameValid = false;
   if (id == BLOCK_AIR)
   {
@@ -173,7 +173,7 @@ void UChunkBuffer::SetBlock(glm::ivec3 worldPos, BlockId id)
 void UChunkBuffer::SetFluidPacked(glm::ivec3 worldPos, uint8_t packed)
 {
   EnsureStorage();
-  Payload->State.GenerationSource.ObserveColumn(UChunkManager::WorldToChunk(worldPos));
+  NoteGenerationColumnWrite(UChunkManager::WorldToChunk(worldPos));
   Payload->State.DecodedFrameValid = false;
   if (packed == 0)
   {
@@ -186,7 +186,7 @@ void UChunkBuffer::SetFluidPacked(glm::ivec3 worldPos, uint8_t packed)
 void UChunkBuffer::SetLightPacked(glm::ivec3 worldPos, uint8_t packed)
 {
   EnsureStorage();
-  Payload->State.GenerationSource.ObserveColumn(UChunkManager::WorldToChunk(worldPos));
+  NoteGenerationColumnWrite(UChunkManager::WorldToChunk(worldPos));
   Payload->State.DecodedFrameValid = false;
   // Zero is an explicit light removal when applying over resident data.
   Payload->LightPacked[worldPos] = packed;
@@ -198,7 +198,7 @@ void UChunkBuffer::SetChunkLightData(
   EnsureStorage();
   Payload->State.DecodedFrameValid = false;
   Payload->State.HasChunkLight = true;
-  Payload->State.GenerationSource.ObserveColumn(chunkCoord);
+  NoteGenerationColumnWrite(chunkCoord);
   Payload->State.ChunkLightCoord = chunkCoord;
   Payload->State.ChunkLight = light;
 }
@@ -209,7 +209,7 @@ void UChunkBuffer::SetChunkWeatherState(glm::ivec3 chunkCoord, float wetness,
   EnsureStorage();
   Payload->State.DecodedFrameValid = false;
   Payload->State.HasChunkWeather = true;
-  Payload->State.GenerationSource.ObserveColumn(chunkCoord);
+  NoteGenerationColumnWrite(chunkCoord);
   Payload->State.ChunkWeatherCoord = chunkCoord;
   Payload->State.ChunkWetness =
       std::clamp(std::isfinite(wetness) ? wetness : 0.0f, 0.0f, 1.0f);
@@ -229,6 +229,7 @@ void UChunkBuffer::SetWorldGenOwnerChunk(glm::ivec3 chunkCoord,const UBlockRegis
 {
   EnsureStorage();
   Payload->State.GenerationSource={};
+  Payload->SourceObserver.Unknown();
   Payload->State.DecodedFrameValid = false;
   Payload->State.WorldGenOwnerChunk = chunkCoord;
   Payload->State.HasWorldGenOwnerChunk = true;

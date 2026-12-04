@@ -199,6 +199,8 @@ UChunkLoadScheduler::UChunkLoadScheduler(IUChunkPopulator &populator,
 {
   // The retained-result lease covers queued/running/Ready/Tick owners, so
   // this lossless queue never needs more than these preallocated slots.
+  static_assert(GenerationColumnSourceBank::Capacity==kMaxRetainedGenerationResults);
+  GenerationSources=std::allocate_shared<GenerationColumnSourceBank>(USharedCountingAllocator<GenerationColumnSourceBank>{ControlMemory});
   Completed.ReserveStorage(kMaxRetainedGenerationResults);
 }
 
@@ -575,6 +577,8 @@ bool UChunkLoadScheduler::ScheduleWorker(
   try { result_slot = std::allocate_shared<ResultSlotGuard>(USharedCountingAllocator<ResultSlotGuard>{ControlMemory}); }
   catch(...) { RetainedResults->fetch_sub(1,std::memory_order_relaxed); throw; }
   result_slot->count = RetainedResults;
+  result_slot->source=GenerationSources;
+  result_slot->ticket=GenerationSources->Acquire(typeid(Populator)==typeid(UPipelineChunkPopulator));
   if (!UPipelineAdmission::Get().TryAcquireWorkSlot()) return false;
   struct WorkSlotGuard
   {
@@ -602,6 +606,7 @@ bool UChunkLoadScheduler::ScheduleWorker(
   populateRequest.shouldCancel = [this, coord, start_sequence]()
   { return Tokens.Current(coord).sequence != start_sequence; };
   populateRequest.content = CaptureWorldGenContentSnapshot();
+  populateRequest.outputSource={GenerationSources,result_slot->ticket};
   const auto requested_at = request.requestedAt;
   const auto scheduled_at = std::chrono::steady_clock::now();
   const int priority = request.priority;
@@ -695,6 +700,9 @@ bool UChunkLoadScheduler::ScheduleWorker(
             "discarded=" + std::to_string(pending.result.discarded ? 1 : 0) +
                 " generation_ms=" + std::to_string(pending.generationMs));
         } catch(const std::bad_alloc &) {} // diagnostics cannot discard the retry/result
+        if(!pending.result.buffer.GetOwnedAllocationBytes())
+          result_slot->source->ReturnedNoStorage(result_slot->ticket);
+        else result_slot->source->Publish(result_slot->ticket,pending.result.buffer.GetGenerationColumnWriteSource(),true);
         Completed.Push(std::move(pending));
       };
   // Keep the full callable and its shared control block in tracked storage.
@@ -1163,6 +1171,19 @@ int UChunkLoadScheduler::GetCompletedReadyCount() const
 size_t UChunkLoadScheduler::GetCompletedReadyPayloadBytes() const
 {
   return InspectReadyStorage().backing.requested;
+}
+
+UChunkLoadScheduler::GenerationOwnerSource UChunkLoadScheduler::GetGenerationOwnerSourceSnapshot() const
+{
+  GenerationOwnerSource out;out.owner=this;
+  out.request_capacity=kMaxActiveGenerationRequests;out.covered|=1;
+  out.state_capacity=MetadataCapacity;out.covered|=2; // Actual configured generation state-capacity source.
+  out.result_capacity=kMaxRetainedGenerationResults;out.covered|=4;
+  out.queued=Queue.size();out.queue_index=QueuedRequests.size();out.active=ActiveTokens.size();out.states=States.size();out.covered|=8;
+  out.retained=GetRetainedGenerationResultCount();out.covered|=16;
+  out.ready=Completed.Size();out.covered|=32;
+  out.source=GenerationSources->Read();out.covered|=64;
+  return out;
 }
 
 UChunkLoadScheduler::ReadyStorageSnapshot UChunkLoadScheduler::InspectReadyStorage() const

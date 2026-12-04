@@ -70,6 +70,22 @@ public:
       const std::function<bool(glm::ivec3)> &has_owner,size_t budget=32);
   size_t GetRetainedGenerationResultCount() const
   { return RetainedResults->load(std::memory_order_relaxed); }
+  struct GenerationOwnerSource
+  {
+    const void *owner{};size_t request_capacity{},state_capacity{},result_capacity{},queued{},queue_index{},active{},states{},retained{},ready{};
+    GenerationColumnSourceBank::Summary source;uint32_t covered{};
+    bool CountsComplete() const
+    {return owner&&covered==127&&queued==queue_index&&queued<=active&&active<=request_capacity&&states<=state_capacity&&
+      retained<=result_capacity&&ready<=retained&&source.leased<=result_capacity&&!source.overflow;}
+    bool OutputSourcesComplete() const
+    {
+      // Counter reservation precedes bank acquisition/work; bank release
+      // follows payload destruction and precedes counter release. A gap owns
+      // no output,unlike a live Unknown slot,which always rejects qualification.
+      return CountsComplete()&&source.leased<=retained&&!source.unknown;
+    }
+  };
+  GenerationOwnerSource GetGenerationOwnerSourceSnapshot() const;
   using MarkChunkDirtyFn =
       std::function<void(glm::ivec3 coord, int minY, int maxY,
                          bool fluidSealed)>;
@@ -136,6 +152,7 @@ private:
   friend struct GenerationProducerRetirementProbe;
   friend struct StreamingSchedulerReinitProbe;
   friend struct CatalogWorkerRetirementProbe;
+  friend struct GenerationSchedulerSourceProbe;
   friend void RunTerrainSaveFailureProbe(UCore &core);
   struct SettingsBudgetState
   {
@@ -181,7 +198,9 @@ private:
   struct ResultSlotGuard
   {
     std::shared_ptr<std::atomic<size_t>> count;
-    ~ResultSlotGuard() { count->fetch_sub(1,std::memory_order_relaxed); }
+    std::shared_ptr<GenerationColumnSourceBank> source;
+    GenerationColumnSourceBank::Ticket ticket;
+    ~ResultSlotGuard() {if(source)source->Release(ticket);if(count)count->fetch_sub(1,std::memory_order_relaxed);}
   };
   struct PendingResult
   {
@@ -247,6 +266,7 @@ private:
   // Independent of the shared compute slot, which ends with the worker.
   std::shared_ptr<std::atomic<size_t>> RetainedResults{
       std::make_shared<std::atomic<size_t>>(0)};
+  std::shared_ptr<GenerationColumnSourceBank> GenerationSources;
   // Completed must outlive Pool (members destroy in reverse declaration order).
   UCompletedJobQueue<PendingResult> Completed;
   std::atomic<unsigned> PopulationWorkingStorageWitnesses{0};
