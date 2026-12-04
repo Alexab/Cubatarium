@@ -5753,13 +5753,27 @@
       "G03_qualified": false,
       "G04_qualified": false,
       "full_B03_qualified": false
+    },
+    {
+      "id": "S4.02.A05.N14.M04.B03.ASYNC_FLAT_NATIVE",
+      "status": "PASS_SCOPED_ASYNC_FLAT_NATIVE_REQUIRES_COMMITTED_WITNESS",
+      "certificate": "S4_02_A05_N14_M04_B03_ASYNC_FLAT_PREVIEW_PROGRESS_2026_12_04.json",
+      "sha256": "52f6efe9f1dc21e29a3d0815e3c552ca068088ad3e7f29ccac0a219323b74952",
+      "required_first_mesh_qualified": true,
+      "async_flat_first_publication_qualified": true,
+      "full_real_settlement_control": true,
+      "actual_stale_geometry_rejection": true,
+      "focused_native_enclosure_matrix_pass": true,
+      "G03_qualified": false,
+      "G04_qualified": false,
+      "full_B03_qualified": false
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "A05.N14.M04.II B03:required-ring FirstMesh retirement fixed;6 real cases/all6 original cutoffs,current dependency3/12,9 Release routes and untraced Full focus native PASS. Original-deadline CPU-Flat remains FAIL;selected section now has65 observed distinct actual publications101..433,field0/provisional1. Follow registered ASYNC_FLAT_PREVIEW contract:assert actual Flat mode/configuration;real late cross and greedy sections through async capture/builder/drain plus Full uncomputed-to-calculated safety control;save baseline before changing the Full-settlement override. No untraced native repeat before that regression/fix. Then original six native cases and G03 cold/lifecycle,G04 remaining branches,G05/G06,C01/C03-C06. Accepted G01/G02/C02 and scoped dependency proof unchanged;B03 1/6,M04 2/8,N14 3/8,A05 13/32,35/42,23 cards and all B04-B08/N14/N15/N16/P3/P4/A-V/S0-S6 retained.",
+  "next_action": "A05.N14.M04.II B03:async Flat scheduling/install defect fixed and verified by4 real cases including Full calculation safety and real stale-geometry rejection;current FirstMesh6/6,dependency3/12,9 Release routes and all six untraced canonical Full/CPU-Flat enclosure cases PASS. Original native failures and incomplete fixture attempts preserved;no repeat startup diagnostics without a new actual regression. Continue original G03 cold/lifecycle dispositions using actual producer/queue/owner map;warm W04 and R05/R06 physical/native proofs do not establish all branches. Then original G04 remaining planner/stall/dark/progress,G05 actual GPU/open-sky/dark/progress,G06 all11 inventory/final-head,and C01/C03-C06. Accepted G01/G02/C02 and prior scoped proofs unchanged;B03 1/6,M04 2/8,N14 3/8,A05 13/32,35/42,23 cards and all B04-B08/N14/N15/N16/P3/P4/A-V/S0-S6 retained.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -7966,8 +7980,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "sha256": "5c6e56b7d653cb465b0e176f68d45d74d8cc012bfd987970127e6676fed3c828",
-      "size_bytes": 212937
+      "sha256": "11f50eae9d678772de0cfb0d0efe9728ed05d73eec5bc5354a5b2cd0fd2bed21",
+      "size_bytes": 216961
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -7978,7 +7992,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05.N14.M04.II B03 real async Flat preview baseline/control before fix;required FirstMesh6/6/current3/12/9 PASS,Full native PASS,Flat OPEN;35/42,23 cards retained",
+    "next_primary": "A05.N14.M04.II B03 original G03 cold/lifecycle then G04-G06;async Flat fix/native6 PASS;35/42,23 cards retained",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -9561,6 +9575,28 @@
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-required-first-mesh-native-execution-r1/checkpoint-r1/b03-required-first-mesh-acceptance.json",
     "required_first_mesh_qualified": true,
     "focused_native_enclosure_matrix_pass": false,
+    "G03_complete": false,
+    "G04_complete": false,
+    "C03_complete": false,
+    "C04_complete": false,
+    "B03_complete": false,
+    "M04_cases": "2/8",
+    "N14_cases": "3/8",
+    "A05_cases": "13/32"
+  },
+  "a05_n14_m04_b03_async_flat_preview_progress_2026_12_04": {
+    "status": "PASS_SCOPED_ASYNC_FLAT_NATIVE_REQUIRES_COMMITTED_WITNESS",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_ASYNC_FLAT_PREVIEW_PROGRESS_2026_12_04.json",
+      "sha256": "52f6efe9f1dc21e29a3d0815e3c552ca068088ad3e7f29ccac0a219323b74952",
+      "size_bytes": 11456
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-native-execution-r1/checkpoint-r1/b03-async-flat-preview-acceptance.json",
+    "required_first_mesh_qualified": true,
+    "async_flat_first_publication_qualified": true,
+    "full_real_settlement_control": true,
+    "actual_stale_geometry_rejection": true,
+    "focused_native_enclosure_matrix_pass": true,
     "G03_complete": false,
     "G04_complete": false,
     "C03_complete": false,
