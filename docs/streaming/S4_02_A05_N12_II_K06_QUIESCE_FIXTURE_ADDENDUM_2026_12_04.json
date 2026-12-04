@@ -1,0 +1,16 @@
+{
+  "schema": "s4.02.a05.n12-ii.k06.quiesce-fixture-addendum.v1",
+  "status": "REGISTERED_BEFORE_FIX_NOT_ACCEPTED",
+  "prior_attempts": [
+    "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r1/focused-run-r1/outcome.json",
+    "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r2/focused-run-r1/outcome.json"
+  ],
+  "observed": "Both Release builds pass. R1 focused FAIL is preserved. R2 adds failure diagnostics only and preserves the same FAIL: after32 zero-budget calls,drain_io_passes26,phase6 Finalize,relight waits0,mesh waits0,edited block8 intact. The fixture supplied no scheduling interval for the actual asynchronous light-flags writer. No production quiesce defect or successful K06 acceptance is inferred.",
+  "producer_queue_owner_install_consumer_map": "Actual terrain disk receipt -> TickAsyncChunkIo applies the registered slice and dirties persistent light metadata -> actual light-flags background writer owns its job/result until genuine completion/ACK -> synchronous quiesce and abort retain immutable writes -> each zero-budget budgeted quiesce Tick polls/drains real owned results -> actual finite phases -> Finalize sets the world latch. A tight CPU loop is not a worker-completion barrier. Waiting for the actual existing worker pool never consumes its results,changes the source packet,clears the queue,sets the phase or fabricates an ACK.",
+  "change": "Only K06 fixture: after each nonterminal real zero-budget Tick,call the existing K05 Ready(world) helper. It uses the actual IO WaitIdleFor10s without draining output receipts. The next actual production Tick remains the sole consumer and phase driver. Keep ticks<32 unchanged;keep all physical bank,data,lifecycle,expiry,refusal and allocation predicates unchanged. Add explicit diagnostics already recorded in R2;no engine change for this fixture correction.",
+  "finite_cases": "Repeat all L1-L6 at the new committed source;then genuine current world lifecycle ownership omission with boundary[true,true,false],data intact,exact restore;then all39 original Release routes and independent L1-L8 receipt plus committed witness. A focused PASS alone never accepts K06.",
+  "timeouts_seconds": {"each_build":1200,"each_test":1200,"existing_io_worker_wait":10,"worker_gate":15},
+  "unchanged_gates": {"budgeted_quiesce_ticks_less_than":32,"physical_worker_families":8,"query_count_each":8,"query_allocations":0},
+  "next_artifact_root": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r3",
+  "scope_preserved": "N12 remains5/8,K06 unaccepted,A05 remains11/32. All full S0-S6 requirements and original acceptance thresholds remain. No parallel agents or new native/performance claim."
+}
