@@ -1,0 +1,17 @@
+{
+  "schema":"s4.02.a05.n14-m03.fixture-anchor.v1",
+  "status":"REGISTERED_BEFORE_CORRECTED_BUILD_NOT_ACCEPTED",
+  "historical_attempt":"build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m03-retry-sample-execution-r1/focused-run-r1/outcome.json",
+  "historical_head":"fa98d6c06",
+  "observed":"Release build PASS;R01,R02,R03 PASS. R04 stopped at actual transferred request retains original producer shape. The fixture expected the edited cell Y=-47,but UWorld::EnqueueAsyncTerrainColumnRelight builds block_positions from world_x,min_y,world_z,so the actual signed anchor is Y=-48. All original live requests were still present.",
+  "primary_source":"src/World/Core/World.cpp:UWorld::EnqueueAsyncTerrainColumnRelight;spec.block_positions={glm::ivec3(world_x,min_y,world_z)}",
+  "finite_correction":[
+    "Use the exact original production anchor min_y=-48;retain all other request-shape predicates. Add raw immutable transferred request observations before assertion.",
+    "Include eight stale-packet validations inside each existing persistent ordinary-allocation refusal query loop,so R06 explicitly measures the registered stale path as well as current/empty/unknown paths.",
+    "No production change,no capacity/tolerance/input/parity change. Preserve r1 FAIL and original six groups,two actual controls,and15 current Release routes under fresh append-only execution-r2 source freeze."
+  ],
+  "production_change":false,
+  "acceptance_scope_change":false,
+  "M03_complete":false,
+  "N14_complete":false
+}
