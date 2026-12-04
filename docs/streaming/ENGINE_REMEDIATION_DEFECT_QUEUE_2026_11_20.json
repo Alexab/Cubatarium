@@ -1146,7 +1146,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "35/42 packages;23 cards;A05 remains12/32,P2 4/8. N13 E01-E06 accepted only with scoped committed witnesses,N13 still OPEN6/8,phases2/3. Actual direct terrain declarations bind world/service/manager/registry/streamer/frame/entry/operation/retarget/lifecycle without new owner fields or getter census. Nonstreaming edited direct data has known contribution while unknown peer handoff remains unknown;both sources remain separate. Actual cooperative8 escaped families survive handoff/retarget/quiesce;actual clear retires direct0 while8 escaped remain,then last retirement removes credits;actual same-address replacement/exhaustion/zero-allocation/omission/exact restore and6 affected Release routes PASS. NEXT N13.III E07 full affected original routes and current exact canonical Release/native qualification,then E08 independent full8 N13 receipt/index/ledger/commit witness. Full N/default18/process/configured capacity and arbitrary pending input ownership remain N14-N16/P3/P4/A03/A04/all A-V/S0-S6/stage exits;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no agents.",
+  "next_action": "35/42 packages;23 cards. Original N13 complete8/8 only with required committed witness;A05 now13/32,P2 5/8 and still OPEN. NEXT N14 actual record-only light/marker/flow/boundary owners and all retention guards,then N15 checked full union,N16 actual frame/entry/world/default association;P3 R17-R24 and P4 J25-J32 remain. Accepted N13.I/E04-E05/E06 and N12/N11/N10/P1/N09/A01/A02 retained;all50 current Release routes,fresh K06/E06 omission controls,original cleanup/refusal/parity predicates,current exact canonical and Flat/Full native scope PASS. Historical falling data-loss and stale prefab-reader FAIL preserved. Numeric direct declarations are not a configured ceiling or global/pending-producer domain. Actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain;global native motion/inspection/visual/performance UNTESTED outside startup scope and mandatory in full matrix. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no agents.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -3179,8 +3179,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 175112,
-      "sha256": "9b6e5a32608b17598d9b99e3b3088a55edef77280420a4cf89076c49a73aa183"
+      "size_bytes": 178410,
+      "sha256": "d1d22b1e2771f91d9d4673ea03d710bbf63da551dbe6bc0cc55cda9a5359983a"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -3191,7 +3191,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05.N13.III E07 full affected/current canonical/native then E08 full8 N13 acceptance;E06 scoped committed witness,N13 still6/8,phases2/3,A05 12/32,P2 4/8,23cards remain",
+    "next_primary": "A05.N14 actual record-only light/marker/flow/boundary owners and all retention guards;N13 full8 only with required committed witness,A05 13/32,P2 5/8,23cards remain",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -4543,6 +4543,30 @@
       "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1/checkpoint-r1/e06-acceptance.json",
       "schema": "a05-n13-e06-committed-acceptance.v1",
       "status": "PASS_COMMITTED_SCOPED_N13_E06_DIRECT_WORLD_HANDOFF"
+    }
+  },
+  "a05_n13_full8_source_progress_2026_12_04": {
+    "status": "PASS_FULL8_N13_DIRECT_MUTATION_SOURCE_REQUIRES_COMMITTED_WITNESS",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N13_DIRECT_MUTATION_SOURCE_2026_12_04.json",
+      "size_bytes": 31218,
+      "sha256": "64c507b0d10d2fe8fda0c282e6272bdd452064c3212f21c84595a46db2709361"
+    },
+    "full_acceptance_contract": {
+      "path": "docs/streaming/S4_02_A05_N13_III_FULL_ACCEPTANCE_CONTRACT_2026_12_04.json",
+      "size_bytes": 7347,
+      "sha256": "ef24a68f47dbb3f91611fdb1da2e4bf4cc59a1ba4ce8c4ad62f3c97279c42296"
+    },
+    "N13_cases": "8/8",
+    "N13_phases": "3/3",
+    "N13_complete": true,
+    "A05_cases": "13/32",
+    "A05_P2_cases": "5/8",
+    "whole_N_qualified": false,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n13-iii-full-acceptance-execution-r1/checkpoint-r1/n13-full-acceptance.json",
+      "schema": "a05-n13-full-committed-acceptance.v1",
+      "status": "PASS_COMMITTED_FULL8_N13_DIRECT_MUTATION_SOURCE"
     }
   }
 }
