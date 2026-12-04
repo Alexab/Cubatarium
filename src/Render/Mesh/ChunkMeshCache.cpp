@@ -13475,7 +13475,11 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         ++LastMeshDirtyScheduleSkipSnapshotN;
         return std::next(it);
       }
+      // Flat capture already carries its actual geometry-only decision. Only
+      // Full first publications need the additional light-settlement gate.
       if (snapshot.lightInputs == MeshLightInputs::Baked &&
+          world.GetLightingConfigurationIdentity() !=
+              static_cast<uint64_t>(LightingMode::Flat) &&
           Dirty.IsFirstMesh(*it) && !HasDrawableGreedyMesh(*it))
       {
         const UChunk *chunk = world.GetChunkManager().GetChunk(*it);
