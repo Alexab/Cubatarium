@@ -114,8 +114,9 @@ struct CooperativeTerrainWorkerSourceProbe
           {"sum",active.outputs.columns_sum},{"max",active.outputs.columns_max},{"overflow",active.outputs.overflow},{"revision",active.outputs.revision},
           {"workers",active.workers},{"pending",active.pending},{"active",active.active},{"ready",active.ready},{"inflight",active.inflight},
           {"queue_rows",active.queue_rows},{"queue_index",active.queue_index},{"covered",active.covered},{"installed_known",active.installed_known},{"installed_count",active.installed.CheckedCount().value_or(UINT64_MAX)}}}};
+    const uint64_t active_upper=*active.OutputColumnsUpper();
     size_t active_queries=SIZE_MAX;bool active_queries_okay=true;const auto active_root_owners=op.WorkerSources.use_count();const auto active_input_owners=captured.use_count();
-    {observation::Scope deny(0);for(int i=0;i<8;++i){const auto s=op.ReadTerrainWorkerSource(world);active_queries_okay&=s.OutputColumnsUpper()==active.OutputColumnsUpper()&&op.IsTerrainWorkerSourceCurrent(world,s);}active_queries=observation::Snapshot().attempts;}
+    {observation::Scope deny(0);for(int i=0;i<8;++i){const auto s=op.ReadTerrainWorkerSource(world);active_queries_okay&=s.OutputColumnsUpper()==active_upper&&op.IsTerrainWorkerSourceCurrent(world,s);}active_queries=observation::Snapshot().attempts;}
     Require(active_queries_okay&&!active_queries&&op.WorkerSources.use_count()==active_root_owners&&captured.use_count()==active_input_owners,"eight active and queued source queries allocate0 and preserve physical/input owners");
     auto newer=simple;newer.Seed=999;world.SetProceduralSettings(newer);Require(UObjectFeatureConfigStorage::LoadFromFile("content/object_features.json"),"publish later catalog while actual jobs retain captured input");
     gate.Release();Wait(op);Require(!gate.timeout&&!strategy->wrong_seed&&View(op,world,8).outputs.known==8&&!weak_features.expired(),"actual queued jobs preserve old settings and captured content");
@@ -178,7 +179,7 @@ struct CooperativeTerrainWorkerSourceProbe
       {"factory_bytes",factory},{"factory_model",model},{"allocator_protocol_kinds",AllocatorSourceKinds},{"source_query_count",8},{"source_query_requests",attempts},
       {"active_source_query_count",8},{"active_source_query_requests",active_queries},
       {"active_workers",active.workers},{"active_jobs",active.active},{"active_ready",active.ready},{"active_pending",active.pending},
-      {"active_known",active.outputs.known},{"active_preparing",active.outputs.preparing},{"active_upper",active.OutputColumnsUpper().value_or(UINT64_MAX)},
+      {"active_known",active.outputs.known},{"active_preparing",active.outputs.preparing},{"active_upper",active_upper},
       {"empty_buffer_move_copy_late_write_last_owner",true},{"buffer_inline_bytes",sizeof(UChunkBuffer)},{"result_inline_bytes",sizeof(ChunkPopulateResult)},
       {"new_per_column_fields",0},{"entry_handoff_source_qualified",false},{"N12_complete",false},{"whole_N_qualified",false}};
   }
