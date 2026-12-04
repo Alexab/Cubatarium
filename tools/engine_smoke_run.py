@@ -437,6 +437,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         flat_publication: bool = False, face_repair_only: bool = False,
         flow_only: bool = False, probe_first_paint_debt: bool = False,
         normal_shutdown: bool = False, probe_generation_shutdown: bool = False,
+        probe_column_record_writers: bool = False,
         probe_fast_generation_exit: bool = False,
         hidden_face_phase: str | None = None, zero_blocklight_phase: str | None = None) -> dict:
     if hidden_face_phase is not None and zero_blocklight_phase is not None:
@@ -447,6 +448,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         raise ValueError("CPU backend selection must be explicit")
     if type(probe_generation_shutdown) is not bool or (probe_generation_shutdown and not (startup_only and normal_shutdown)):
         raise ValueError("Generation shutdown probe requires startup-only isolation and normal shutdown")
+    if type(probe_column_record_writers) is not bool or (probe_column_record_writers and not (startup_only and normal_shutdown)):
+        raise ValueError("Column record writer probe requires startup-only isolation and normal shutdown")
     if type(probe_fast_generation_exit) is not bool or (probe_fast_generation_exit and (
             not startup_only or normal_shutdown or probe_generation_shutdown or
             world != "World_261" or fixture_scene is not None)):
@@ -670,6 +673,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             env["CUBA_FLIGHT_QA_FIRST_PAINT_DEBT"] = "1"
         if probe_generation_shutdown:
             env["CUBA_FLIGHT_QA_GENERATION_SHUTDOWN"] = str(artifacts / "generation-shutdown.json")
+        if probe_column_record_writers:
+            env["CUBA_FLIGHT_QA_RECORD_WRITERS"] = str(artifacts / "record-writer-probe")
         fast_generation_exit_run_id = uuid.uuid4().hex if probe_fast_generation_exit else None
         if probe_fast_generation_exit:
             env["CUBA_FLIGHT_QA_FAST_GENERATION_EXIT"] = str(artifacts / "fast-generation-exit.json")
@@ -809,6 +814,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
                  "sprint": sprint, "startup_only": startup_only, "round_trip": round_trip,
                  "normal_shutdown": normal_shutdown,
                  "probe_generation_shutdown": probe_generation_shutdown,
+                 "probe_column_record_writers": probe_column_record_writers,
                  "probe_fast_generation_exit": probe_fast_generation_exit,
                  "fast_generation_exit_run_id": fast_generation_exit_run_id,
                  "walking": walking, "record_replay": record_replay,
@@ -1114,6 +1120,29 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
                           for report in (probe.get("runner"), probe.get("direct"))))
             verdict["components"]["generation_shutdown"] = {
                 "status": "PASS" if passed else "FAIL", "artifact": probe_artifact}
+        if probe_column_record_writers:
+            required.append("column_record_writers")
+            probe_artifact = "record-writer-probe/report.json"
+            try:
+                probe = json.loads((artifacts / probe_artifact).read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                probe = {}
+            profile = probe.get("profile") if isinstance(probe, dict) else None
+            application = probe.get("application", {}) if isinstance(probe, dict) else {}
+            gl = probe.get("gl", {}) if isinstance(probe, dict) else {}
+            passed = (isinstance(probe, dict) and
+                      probe.get("schema") == "b03-actual-settled-native-case.v1" and
+                      probe.get("status") == "PASS_FOCUSED_SETTLED_PHYSICAL_BRANCH_REQUIRES_FULL_B03_MATRIX" and
+                      profile in ("flat", "full") and isinstance(application, dict) and
+                      application.get("requested_profile") == profile == application.get("active_pipeline") and
+                      isinstance(gl, dict) and gl.get("probed") is True and
+                      isinstance(gl.get("version"), str) and bool(gl["version"]) and
+                      isinstance(gl.get("renderer"), str) and bool(gl["renderer"]) and
+                      all(isinstance(probe.get(key), dict) and probe[key].get("complete") is True
+                          for key in ("admission", "repeat", "consumer")))
+            verdict["components"]["column_record_writers"] = {
+                "status": "PASS" if passed else "FAIL", "artifact": probe_artifact,
+                "scope": "G01/G02 focused settled writer only;full C03/B03 remain open"}
         if probe_fast_generation_exit:
             required.append("fast_generation_exit")
             from engine_fast_generation_exit import verify_artifacts
@@ -1192,6 +1221,8 @@ def main() -> int:
                         help="require native desktop teardown and the resource retirement report")
     parser.add_argument("--probe-generation-shutdown", action="store_true",
                         help="verify normal close with active generation in an isolated test world")
+    parser.add_argument("--probe-column-record-writers", action="store_true",
+                        help="verify the physical settled record writer in the active lighting profile")
     parser.add_argument("--probe-fast-generation-exit", action="store_true",
                         help="verify fast process exit with active generation in the isolated World_261 profile")
     parser.add_argument("--fixture-scene", choices=["air-pocket-negative-cave", "dry-negative-cave", "dry-custom-profile-cave", "wet-negative-cave", "dry-wide-negative-cave", "dry-lit-negative-cave", "dry-rgb-negative-cave", "dry-rgb-air-border", "open-sky-plane", "open-sky-cross", "open-sky-items", "open-sky-falling-creature"])
@@ -1231,6 +1262,7 @@ def main() -> int:
                   flow_only=args.flow_only,
                   normal_shutdown=args.normal_shutdown,
                   probe_generation_shutdown=args.probe_generation_shutdown,
+                  probe_column_record_writers=args.probe_column_record_writers,
                   probe_fast_generation_exit=args.probe_fast_generation_exit,
                   probe_first_paint_debt=args.probe_first_paint_debt,
                   observe_bound_light=args.observe_bound_light,

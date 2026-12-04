@@ -1,0 +1,13 @@
+{
+  "schema":"s4.02.a05.n14-m04-b03.native-launch-binding.v1",
+  "status":"REGISTERED_BEFORE_LAUNCHER_CODE",
+  "baseline_head":"8191e6347",
+  "parent":"docs/streaming/S4_02_A05_N14_M04_B03_NATIVE_PROFILE_BINDING_2026_12_04.json",
+  "observed":"engine_smoke_run.py deliberately removes inherited CUBA_FLIGHT_* and CUBATARIUM_FORCE_CPU before constructing the native environment. No native run has been attempted with an inherited-only switch. Preserve that isolation policy.",
+  "change":"Add explicit --probe-column-record-writers,valid only with startup-only and normal-shutdown. Set its fresh artifact path after environment sanitization;record the request in route.json and require a native report component. Flat uses existing --force-cpu-backends,not an inherited override.",
+  "cases":["G01 Full native requested/active/shared profile agree;real cold and repeated admission and current successor","G02 CPU Flat native requested/active/shared profile agree;noncreating no-light-debt branch and actual geometry successor","Launcher component rejects absent,failed,incomplete,wrong-schema or mode-inconsistent report;not requested grants no new acceptance"],
+  "gates":"Existing runtime/startup/normal-shutdown/generation-shutdown/build-provenance plus the focused component PASS;no unexpected component FAIL. Preserve exact code/provenance/config/environment/bounded source and all original unit refusal gates. Capture actual capabilities. No terrain-save request and no claim of unrequested visual/performance acceptance.",
+  "commands":"Original parent native command plus --probe-column-record-writers;Flat also --force-cpu-backends. Same Release build/provenance command,220-second native and1200-second wrapper deadlines.",
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-native-writers-execution-r3",
+  "scope":"G01/G02 scoped progress only. C03/B03/M04/N14/A05 and all original remaining S0-S6 gates stay OPEN. No audit restart,W81 scan,new tolerances or agents. Release/build/GL/native serial."
+}
