@@ -5776,13 +5776,22 @@
       "G03_qualified": true,
       "C03_qualified": true,
       "full_B03_qualified": false
+    },
+    {
+      "id": "S4.02.A05.N14.M04.B03.G04_PLANNER_NATIVE",
+      "status": "PASS_G04_PLANNER_REQUIRES_COMMITTED_WITNESS_C04_B03_OPEN",
+      "certificate": "S4_02_A05_N14_M04_B03_G04_PLANNER_PROGRESS_2026_12_05.json",
+      "sha256": "82183b2cab50fb41e9e180cb99951f3ace9aca1f12066ae3f15c8dea974364b1",
+      "G04_qualified": true,
+      "C04_qualified": false,
+      "full_B03_qualified": false
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "A05.N14.M04.II B03:G03/C03 accepted with actual cold Full W04 source before304-byte allocation,Flat noncreation,real resident-retention/normal record retirement/new-incarnation reload,four cases/all105 original cutoffs,nine Release routes and four canonical Full/Flat native cases. Actual cutoff17 crash localized to a second fixture measurement epoch,corrected without changing engine runtime or forgetting retained allocation accounting;historical failures preserved. Reuse accepted G01/G02/C02 and scoped async startup/native6 proofs. Continue original G04 remaining planner/stall/dark/progress,then G05 actual GPU/open-sky/dark/progress and G06 all11 inventory/final-head;C01/C04-C06 remain OPEN. B03 2/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards and all B04-B08/M05-M08/N15-N16/P3/P4/A-V/S0-S6 retained.",
+  "next_action": "A05.N14.M04.II B03:G04 accepted only with committed witness:original Standard/current/stale/pre-owned Dirty/pending/partial Full/Flat ten cases,all250 original cutoff positions,nine Release routes,native10/six required components and strict launcher controls. A real foreign-world same-XZ queue ticket was the native discrepancy:actual same-call trace and genuine old caller give Full4 FAIL/Flat4 preserved. Two actual MarkRelit reads now require existing executor world identity;world8 verifies unchanged current publication,actual owner/generation/source,zero-allocation queries and world replacement/retirement. Temporary diagnostic logs removed;original250 membership restored. Separate observed sync baked geometry-revision hash vs mesh-registry domain and other world-unqualified readers remain explicitly OPEN for M04/B05 reconciliation. Next G05:actual GPU queued/stall,open-sky equal-rev repair and progress R02/R03/R04;then G06 all11 inventory/final-head and C01/C04-C06. No synthetic queues/flags/cold dominated calls. G01-G04 accepted;G05/G06 and full C04/B03 remain OPEN. B03 2/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards and all B04-B08/M05-M08/N15-N16/P3/P4/A-V/S0-S6 retained.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -7989,8 +7998,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "sha256": "633b0768ed1d3940413004c7fab252cfe958e257eac56fddc34214d1a9adc589",
-      "size_bytes": 220586
+      "sha256": "0e1dae52e43a8e20329213e619b63651d9bd4a62daddb810714111a78a49a3b4",
+      "size_bytes": 224716
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -8001,7 +8010,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05.N14.M04.II B03 G04 remaining branches;G03/C03 PASS;B03 2/6,35/42,23 cards retained",
+    "next_primary": "A05.N14.M04.II B03 G05 actual GPU/stall/open-sky/progress;G04 PASS,C04 OPEN;B03 2/6,35/42,23 cards retained",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -9650,5 +9659,41 @@
       "size_bytes": 8129
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g03-cold-lifecycle-native-execution-r1/checkpoint-r1/b03-g03-cold-lifecycle-acceptance.json"
+  },
+  "a05_n14_m04_b03_g04_planner_progress_2026_12_05": {
+    "status": "PASS_G04_PLANNER_REQUIRES_COMMITTED_WITNESS_C04_B03_OPEN",
+    "completed_native_writer_cases": [
+      "G01",
+      "G02",
+      "G03",
+      "G04"
+    ],
+    "remaining_native_writer_cases": [
+      "G05",
+      "G06"
+    ],
+    "completed_B03_contract_cases": [
+      "C02",
+      "C03"
+    ],
+    "remaining_B03_contract_cases": [
+      "C01",
+      "C04",
+      "C05",
+      "C06"
+    ],
+    "B03_contract_cases": "2/6",
+    "G04_complete": true,
+    "C04_complete": false,
+    "B03_complete": false,
+    "M04_cases": "2/8",
+    "N14_cases": "3/8",
+    "A05_cases": "13/32",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_G04_PLANNER_PROGRESS_2026_12_05.json",
+      "sha256": "82183b2cab50fb41e9e180cb99951f3ace9aca1f12066ae3f15c8dea974364b1",
+      "size_bytes": 10196
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g04-planner-native-execution-r2/checkpoint-r1/b03-g04-planner-acceptance.json"
   }
 }
