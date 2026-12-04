@@ -7,6 +7,21 @@ struct CooperativeTerrainLifecycleSourceProbe
 {
   using Json=nlohmann::json;using Session=UWorldCooperativeSession;
   static void Require(bool okay,const char *why){if(!okay)throw std::runtime_error(why);}
+  struct IoIdle
+  {
+    bool idle{true},flags{false};size_t pools{};
+    void Pool(const char *name,const UJobThreadPool &pool,size_t)
+    {const auto s=pool.GetSnapshot();idle&=!s.pending&&!s.active;flags|=std::string_view(name)=="io-light-flags";++pools;}
+    void Io(const UAsyncChunkIO *io){if(io)io->InspectJobPools(*this);}
+    template<class T>void BlockCatalog(const T &){}
+  };
+  static size_t ReadyAllIo(UWorld &world)
+  {
+    const auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(15);
+    for(;;){IoIdle s;world.Persistence->InspectCatalogDomain(s);Require(s.flags,"actual dedicated flags worker pool is covered");
+      if(s.idle)return s.pools;Require(std::chrono::steady_clock::now()<deadline,"all actual IO workers complete within existing deadline");
+      std::this_thread::sleep_for(std::chrono::milliseconds(1));}
+  }
   static CooperativeTerrainHandoffSource View(UWorld &world)
   {
     const auto s=world.Streaming->ReadCooperativeTerrainHandoffSource(world);
@@ -101,8 +116,8 @@ struct CooperativeTerrainLifecycleSourceProbe
     Require(!paused.streamer_enabled&&!paused.generation.retained&&!world.Streaming->IsCooperativeTerrainHandoffSourceCurrent(world,ready)&&world.BlockWorld.GetBlock(edit)==8,"actual synchronous quiesce retires accepted ready ownership and preserves edited data");
     previous=View(world);world.Persistence->AbortAsyncChunkIoFor(world,std::chrono::milliseconds(0));Require(!world.Streaming->IsCooperativeTerrainHandoffSourceCurrent(world,previous),"actual repeated IO abort changes lifecycle even at equal counts");
     UBackgroundQuiesceState background;previous=View(world);world.BeginBackgroundQuiesce(background);Require(!world.Streaming->IsCooperativeTerrainHandoffSourceCurrent(world,previous),"actual begin budgeted quiesce invalidates old association before first tick");
-    int ticks=0;while(!world.TickBackgroundQuiesce(background,std::chrono::milliseconds(0))&&++ticks<32)
-      CooperativeTerrainHandoffSourceProbe::Ready(world); // Wait for actual workers; only the next real Tick consumes ACKs and advances phases.
+    int ticks=0;size_t quiesce_pools=0;while(!world.TickBackgroundQuiesce(background,std::chrono::milliseconds(0))&&++ticks<32)
+      quiesce_pools=ReadyAllIo(world); // Observe every actual worker pool; only the next real Tick consumes ACKs and advances phases.
     if(!(ticks<32&&world.IsBackgroundQuiesceFinished()&&View(world).quiesce_finished&&world.BlockWorld.GetBlock(edit)==8))
       throw std::runtime_error("actual budgeted quiesce finishes within finite phase count with data intact "+Json{
         {"ticks",ticks},{"phase",int(background.phase)},{"drain_io_passes",background.drainIoPasses},
@@ -130,6 +145,7 @@ struct CooperativeTerrainLifecycleSourceProbe
     return {{"schema","cooperative-terrain-lifecycle-k06.v1"},{"status","PASS_FOCUSED_K06_REQUIRES_AFFECTED_CONSUMERS_AND_COMMITTED_WITNESS"},{"boundary_checks",boundary},{"boundary_data_preserved",true},
       {"cases",{{"L1",true},{"L2",true},{"L3",true},{"L4",true},{"L5",true},{"L6",true}}},{"physical_limit",8},{"operation_reset_kinds",reset_cases},{"operation_refusal_preserved_bank",refused},
       {"same_bank_across_operations",true},{"foreign_root_recovery",true},{"all_frame_entry_pause_flags",true},{"saturating_exhaustion_controls",true},{"budgeted_quiesce_ticks",ticks},
+      {"quiesce_worker_pools",quiesce_pools},{"dedicated_flags_pool_observed",true},
       {"expired_world_escaped_families",8},{"registry_replacement_rejected",true},{"active_query_count",8},{"inactive_query_count",8},{"unknown_query_count",8},
       {"active_query_requests",active_attempts},{"inactive_query_requests",empty_attempts},{"unknown_query_requests",unknown_attempts},{"session_inline_bytes",sizeof(Session)},
       {"new_per_column_fields",0},{"N12_complete",false},{"whole_N_qualified",false}};
