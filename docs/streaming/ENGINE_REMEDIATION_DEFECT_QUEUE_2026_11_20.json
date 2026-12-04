@@ -1146,7 +1146,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "35/42 packages;23 cards;A05 remains13/32,P2 5/8;N13 full8 and M01-M03 accepted,N14 remains3/8,phase1/3;M04.I B01/B02 remains2/8,phase1/3. Original B03 C02 now accepted1/6 only with committed progress witness:private actual UWorld factory mints immutable borrowed origin from its real map/MeshService/input/clock/frame/store revision and actual position/protocol/band/count;all5 World+6 MarkRelit original source callsites wired,including dominant staged Emerge birth. Actual plan/snapshot/input fingerprints observe real typed inputs without allocation;never input leases or numeric envelopes. Default/foreign/same-key stale token reuse remains unknown semantic contribution while physical data/common accounting survive. Actual same-state/Denied/late LitReady and8 current/stale/empty/unknown queries allocate0. All83 original isolated refusal cutoffs,9 current affected Release routes and independent796-artifact reader PASS. Genuine producer-argument omission at actual PrepareEmerge yields[true,true,false],data/common source intact,exact restore and second focused PASS. Fixed store source344 bytes(+144),world19744/coallocated19760 directly priced with original constructor/refusal/query counts and304-byte nodes/sentinel,no per-record fields or new heap owners. NEXT finish full B03 remaining C01/C03/C04/C05/C06:current11-row inventory and actual World focus/settled plus MarkRelit plan/stall/real Dirty/dark drawable/terminal branches,required genuine Flat/Full native coverage at final source;no synthetic GPU flags/handles. Then B04 actual4 intents/default scheduler/refusal/replay,B05 coordinator/publication/debt/neighbor/diagnostic,B06 lifecycle/ABI/byte,B07 final14 current routes,B08 full M04. C02 or source wiring alone does not accept B03/full M04/N14. Declaration counts are current conservative contributions,not configured future/default/global N. Full M05-M08,N15/N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no new agents.",
+  "next_action": "35/42 packages;23 cards;A05 remains13/32,P2 5/8;N13 full8/M01-M03 accepted,N14 3/8 phase1/3;M04.I B01/B02 remains2/8 phase1/3;B03 C02 accepted1/6. G01/G02 W05 actual settled repair now accepted only with committed progress witness:real GL Full/CPU-Flat shared physical fixture and canonical native actual requested/active lighting profile,retained weakly witnessed predecessor1/light1,actual successor2/light2 Full or2/light1 Flat. Original4 genuine failure cutoffs6-9 become0 across all10 original isolated refusals;same allocation multiset,attempt1..8/backoff committed only after complete admission,no new per-record fields/heap owners. Existing retry byte high bit marks incomplete admission;healthy inflight/backoff rules preserved. Final-source9 affected Release routes,canonical exact Release provenance,two native profiles with6 required components each and14 actual-launcher parser controls PASS. Unrequested route/visual/performance remain UNTESTED and do not qualify full native matrix. NEXT G03 actual World focus/stale-dark witness;G04 actual entirely-dark and bright snapshot/terminal/dominated-plan branches;G05 actual queued GPU stall/open-sky/dark/progress;G06 all11 original rows and full B03 C01/C03-C06 with final original83 C02 cutoffs/native/independent receipt. G01/G02 do not accept C03/B03/M04/N14/A05. Then B04 actual4 intents/default scheduler/refusal/replay,B05 coordinator/publication/debt/neighbor/diagnostic,B06 lifecycle/ABI/byte,B07 final14 current routes,B08 full M04. Full M05-M08,N15/N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6 and stage exits remain. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/GL/native serial,no agents.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -3179,8 +3179,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 201383,
-      "sha256": "6f80332f014d22f88f7a61cbe48670af9b627f54d8f2ac5b020b7202df2890ec"
+      "size_bytes": 205219,
+      "sha256": "12279cff6713c6a0fb399d19970de9671127e5016b2e53f27452fc6f5be31c26"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -3191,7 +3191,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05.N14.M04.II B03 remaining C01/C03-C06 actual World/MarkRelit writer/native proof;C02 accepted1/6,B03 OPEN,M04 2/8,N14 3/8,A05 13/32,23cards remain",
+    "next_primary": "A05.N14.M04.II B03 G03-G06 actual focus/MarkRelit branches;G01/G02 scoped PASS,C03/B03 OPEN,M04 2/8,N14 3/8,A05 13/32,23cards remain",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -4717,6 +4717,32 @@
       "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-producer-execution-r1/checkpoint-r1/b03-producer-source-acceptance.json",
       "schema": "b03-producer-source-committed-progress.v1",
       "status": "PASS_COMMITTED_SCOPED_B03_PRODUCER_SOURCE_C02_B03_OPEN"
+    }
+  },
+  "a05_n14_m04_b03_settled_native_progress_2026_12_04": {
+    "status": "PASS_SCOPED_G01_G02_REQUIRES_COMMITTED_PROGRESS_WITNESS",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_SETTLED_NATIVE_PROGRESS_2026_12_04.json",
+      "size_bytes": 12638,
+      "sha256": "c08404aa80282855082fd9e0f2130e0c07014df485021261c6115088c5947d34"
+    },
+    "completed_native_writer_cases": [
+      "G01",
+      "G02"
+    ],
+    "C03_complete": false,
+    "B03_complete": false,
+    "M04_cases": "2/8",
+    "M04_complete": false,
+    "N14_cases": "3/8",
+    "N14_complete": false,
+    "A05_cases": "13/32",
+    "A05_P2_cases": "5/8",
+    "whole_N_qualified": false,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-native-writers-execution-r3/checkpoint-r1/b03-settled-native-acceptance.json",
+      "schema": "b03-settled-native-committed-progress.v1",
+      "status": "PASS_COMMITTED_SCOPED_G01_G02_C03_B03_OPEN"
     }
   }
 }

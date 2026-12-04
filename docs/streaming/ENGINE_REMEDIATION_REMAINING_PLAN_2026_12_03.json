@@ -1635,7 +1635,12 @@
         "docs/streaming/S4_02_A05_N14_M04_B03_REFUSAL_MAP_2026_12_04.json",
         "docs/streaming/S4_02_A05_N14_M04_B03_WORLD_RETRY_PROGRESS_2026_12_04.json",
         "docs/streaming/S4_02_A05_N14_M04_B03_PRODUCER_CARRIER_2026_12_04.json",
-        "docs/streaming/S4_02_A05_N14_M04_B03_PRODUCER_SOURCE_PROGRESS_2026_12_04.json"
+        "docs/streaming/S4_02_A05_N14_M04_B03_PRODUCER_SOURCE_PROGRESS_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N14_M04_B03_NATIVE_WRITERS_CONTRACT_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N14_M04_B03_SETTLED_ADMISSION_ORDER_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N14_M04_B03_NATIVE_PROFILE_BINDING_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N14_M04_B03_NATIVE_LAUNCH_BINDING_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N14_M04_B03_SETTLED_NATIVE_PROGRESS_2026_12_04.json"
       ],
       "case_ids": [
         "LIMIT-C1.Q01",
@@ -2363,13 +2368,34 @@
             "status": "PASS_COMMITTED_SCOPED_B03_PRODUCER_SOURCE_C02_B03_OPEN"
           },
           "next": "Full original B03 remaining C01/C03-C06 actual writer/native qualification"
+        },
+        {
+          "increment": "M04.II B03 G01/G02 actual settled writer and resumable admission",
+          "status": "PASS_SCOPED_G01_G02_REQUIRES_COMMITTED_PROGRESS_WITNESS",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A05_N14_M04_B03_SETTLED_NATIVE_PROGRESS_2026_12_04.json",
+            "size_bytes": 12638,
+            "sha256": "c08404aa80282855082fd9e0f2130e0c07014df485021261c6115088c5947d34"
+          },
+          "source_commit": "d0ca829e4f4c47d5f303739713b1ceb2831c0722",
+          "B03_contract_cases": "1/6",
+          "C03_complete": false,
+          "B03_complete": false,
+          "M04_cases": "2/8",
+          "N14_cases": "3/8",
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-native-writers-execution-r3/checkpoint-r1/b03-settled-native-acceptance.json",
+            "schema": "b03-settled-native-committed-progress.v1",
+            "status": "PASS_COMMITTED_SCOPED_G01_G02_C03_B03_OPEN"
+          },
+          "next": "G03-G06 actual focus/MarkRelit branches and full original B03"
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N14_M04_II_B03_C02_ACCEPTED_B03_OPEN",
+        "status": "IN_PROGRESS_P2_N14_M04_II_B03_G01_G02_ACCEPTED_B03_OPEN",
         "certificate": {
           "path": "docs/streaming/S4_02_A05_N13_DIRECT_MUTATION_SOURCE_2026_12_04.json",
           "size_bytes": 31218,
@@ -2422,7 +2448,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M04_II_B03_REMAINING_REAL_WORLD_MARKRELIT_NATIVE_WRITER_PROOF",
+        "current_substep": "N14_II_M04_II_B03_FOCUS_MARKRELIT_ACTUAL_NATIVE_WRITER_PROOF",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -2923,7 +2949,7 @@
           "phaseIII_cases_total": 2
         },
         "record_only_source_execution": {
-          "status": "IN_PROGRESS_M04_II_B03_C02_ACCEPTED_B03_OPEN",
+          "status": "IN_PROGRESS_M04_II_B03_G01_G02_ACCEPTED_C03_B03_OPEN",
           "contract": {
             "path": "docs/streaming/S4_02_A05_N14_RECORD_ONLY_CONTRACT_2026_12_04.json",
             "size_bytes": 7993,
@@ -2953,7 +2979,7 @@
           "last_completed_case": "M03",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M04_II_B03_REMAINING_REAL_WORLD_MARKRELIT_NATIVE_WRITER_PROOF",
+          "current_substep": "M04_II_B03_FOCUS_MARKRELIT_ACTUAL_NATIVE_WRITER_PROOF",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -3009,7 +3035,7 @@
             "sha256": "d45542248d416fe007608aa8149b9c9f9ca42f6a8528a99ca94cfe005a1d187e"
           },
           "record_birth_source_execution": {
-            "status": "IN_PROGRESS_B03_C02_ACCEPTED_WORLD_MARKRELIT_NATIVE_BRANCHES_OPEN",
+            "status": "IN_PROGRESS_B03_G01_G02_ACCEPTED_C03_B03_OPEN",
             "contract": {
               "path": "docs/streaming/S4_02_A05_N14_II_M04_RECORD_BIRTH_CONTRACT_2026_12_04.json",
               "size_bytes": 13065,
@@ -3054,7 +3080,7 @@
             "last_completed_case": "B02",
             "last_completed_phase": "M04.I",
             "current_phase": "M04.II",
-            "current_substep": "B03_C01_C03_C04_C05_C06_ACTUAL_WRITER_AND_NATIVE_BRANCH_PROOF",
+            "current_substep": "B03_G03_G04_G05_G06_FOCUS_MARKRELIT_ACTUAL_NATIVE_BRANCH_PROOF",
             "B01_complete": true,
             "B02_complete": true,
             "M04_complete": false,
@@ -3101,6 +3127,32 @@
                 "C06"
               ],
               "C02_complete": true,
+              "B03_complete": false,
+              "M04_complete": false
+            },
+            "settled_native_progress": {
+              "status": "PASS_SCOPED_G01_G02_REQUIRES_COMMITTED_PROGRESS_WITNESS",
+              "certificate": {
+                "path": "docs/streaming/S4_02_A05_N14_M04_B03_SETTLED_NATIVE_PROGRESS_2026_12_04.json",
+                "size_bytes": 12638,
+                "sha256": "c08404aa80282855082fd9e0f2130e0c07014df485021261c6115088c5947d34"
+              },
+              "required_postcommit_witness": {
+                "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-native-writers-execution-r3/checkpoint-r1/b03-settled-native-acceptance.json",
+                "schema": "b03-settled-native-committed-progress.v1",
+                "status": "PASS_COMMITTED_SCOPED_G01_G02_C03_B03_OPEN"
+              },
+              "completed_native_writer_cases": [
+                "G01",
+                "G02"
+              ],
+              "remaining_native_writer_cases": [
+                "G03",
+                "G04",
+                "G05",
+                "G06"
+              ],
+              "C03_complete": false,
               "B03_complete": false,
               "M04_complete": false
             }
@@ -3688,6 +3740,38 @@
         "new_heap_owners": 0,
         "raw_refs_verified": 796,
         "scope": "Original B03 C02 actual World producer/no-op/range/refusal gate only;full B03 OPEN",
+        "agent_count_launched": 0,
+        "forecast": null
+      },
+      "metrics_n14_m04_b03_settled_native_only": {
+        "actual_original_failures": 4,
+        "positive_profiles": 2,
+        "original_refusal_prefixes": 10,
+        "affected_routes": 9,
+        "native_profiles": 2,
+        "native_components_per_profile": 6,
+        "launcher_controls": 14,
+        "fixed_store_source_bytes": 344,
+        "world_bytes": 19744,
+        "world_coallocated_bytes": 19760,
+        "record_node_bytes": 304,
+        "record_sentinel_bytes": 304,
+        "new_per_record_fields": 0,
+        "new_heap_owners": 0,
+        "raw_refs_verified": 294,
+        "native_capabilities": {
+          "full": {
+            "probed": true,
+            "renderer": "AMD Radeon (TM) Graphics",
+            "version": "3.3.0 Core Profile Context 22.20.27.09.230330"
+          },
+          "flat": {
+            "probed": true,
+            "renderer": "AMD Radeon (TM) Graphics",
+            "version": "3.3.0 Core Profile Context 22.20.27.09.230330"
+          }
+        },
+        "scope": "G01/G02 actual W05 settled writer only;original C03/B03 OPEN",
         "agent_count_launched": 0,
         "forecast": null
       }
