@@ -22,6 +22,29 @@ struct CooperativeTerrainWorkerSourceProbe
     ~TerminalDiagnostic(){std::set_terminate(previous);}
   };
   static void Require(bool okay,const char *why){if(!okay)throw std::runtime_error(why);}
+  static Json ScratchCleanupRefusal(bool destructor)
+  {
+    TerminalDiagnostic diagnostic;DiagnosticStage=destructor?"deterministic actual scratch destructor refusal":"deterministic actual explicit metadata release refusal";
+    UBlockWorld scratch,edited;edited.SetBlock({1,1,1},8);
+    const auto baseline=scratch.GetChunkManager().GetMetadataAllocationSnapshot().live_bytes;
+    std::optional<UPopulationScratchBudget> scope;scope.emplace(scratch.GetChunkManager(),BufferBudgetContext{});
+    for(int i=0;i<64;++i)scratch.SetBlock({i*CHUNK_SIZE,-40,0},8);
+    const auto full=scratch.GetChunkManager().GetMetadataAllocationSnapshot().live_bytes;bool refused=false;size_t attempts=SIZE_MAX;
+    if(destructor)
+    {
+      {observation::Scope deny(0);scope.reset();attempts=observation::Snapshot().attempts;}
+    }
+    else
+    {
+      scratch.Clear();{observation::Scope deny(0);try{scratch.GetChunkManager().ReleaseEmptyMetadataStorage();}catch(const std::bad_alloc &){refused=true;}attempts=observation::Snapshot().attempts;}
+      scope.reset();
+    }
+    const auto after=scratch.GetChunkManager().GetMetadataAllocationSnapshot().live_bytes;
+    Require(full>baseline&&after==baseline&&edited.GetBlock({1,1,1})==8,"deterministic scratch cleanup preserves data and returns metadata to baseline");
+    Require(destructor?!attempts:refused&&attempts,"actual destructor must allocate0;explicit fresh-container release control must actually refuse");
+    return {{"schema","cooperative-scratch-cleanup-refusal.v1"},{"status",destructor?"PASS_ACTUAL_DESTRUCTOR_ALLOCATION_FREE":"EXPECTED_EXPLICIT_RELEASE_ALLOCATION_REFUSAL"},
+      {"destructor",destructor},{"baseline_bytes",baseline},{"full_bytes",full},{"after_bytes",after},{"refused",refused},{"allocation_attempts",attempts},{"edited_block",8},{"K06_accepted",false}};
+  }
   static void Wait(Session &op){Require(op.ParallelGen&&op.ParallelGen->Pool.WaitIdleFor(std::chrono::seconds(15)),"actual cooperative workers finite idle");}
   static CooperativeTerrainWorkerSource View(Session &op,const UWorld &world,uint64_t upper)
   {const auto s=op.ReadTerrainWorkerSource(world);Require(s.OutputColumnsUpper()==upper&&op.IsTerrainWorkerSourceCurrent(world,s),"actual same-call cooperative worker source");return s;}

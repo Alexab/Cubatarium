@@ -1,0 +1,16 @@
+{
+  "schema":"s4.02.a05.n12-ii.k06.scratch-cleanup-dependency.v1",
+  "status":"REGISTERED_BEFORE_DETERMINISTIC_DIAGNOSTIC_NOT_ACCEPTED",
+  "prior_evidence":"R4 original K04 exits3221226505 during the real refusal/retry segment;identical binary repeat passes. R5 only allocation-free terminal diagnostics change;all5 registered diagnostic repeats pass,so no exact cause is claimed from those runs.",
+  "candidate_source":"UPopulationScratchBudget::~UPopulationScratchBudget calls Manager.ReleaseEmptyMetadataStorage(). That actual function constructs fresh STL containers before swapping,including MSVC unordered-container sentinels. Ordinary-new failure can therefore escape an implicitly noexcept destructor. The contract first requires an actual deterministic reproduction,not a timing inference.",
+  "producer_queue_owner_install_consumer_map":"Actual Populate -> stack-owned UPopulationScratchBudget and quota credits -> actual scratch manager metadata/terrain -> normal return or allocation unwind -> scope destructor clears scratch data/detaches callbacks -> ReleaseEmptyMetadataStorage constructs fresh empty containers -> ordinary allocation refusal -> potential terminate before credit release -> worker closure cannot retry. Any remedy must prepare necessary empty backing before fallible work and use a nonallocating destruction path,with all retained metadata/credits still represented. Catch-and-forget with uncharged retained capacity is not accepted.",
+  "cases":[
+    {"id":"Q1","gate":"Actual cleared scratch manager ReleaseEmptyMetadataStorage under persistent ordinary-new refusal yields a caught bad_alloc with observed refusal;unrelated edited terrain stays8. This explicit API control is a diagnostic expectation,not a successful cleanup claim."},
+    {"id":"Q2","gate":"Actual populated UPopulationScratchBudget destruction under persistent refusal. Baseline separate Release process must reproduce the terminal and print stage/exception. After a registered correction,the same command must finish,retain unrelated edited terrain8,return scratch metadata to fresh baseline and release all scratch quota/owner debt. No threshold weakening or disabling refusal."},
+    {"id":"Q3","gate":"Only after actual Q1/Q2 evidence,define exact production correction and before-code finite cases for allocation-free release,constructor rollback,quota and repeated cleanup. Preserve original K04 P1-P8 checks and all original N10 scratch metadata/field/budget/byte equations."},
+    {"id":"Q4","gate":"Fresh all39 K06 affected Release routes plus new deterministic dependency gates,independent all L1-L8 map,receipt/index/ledger/commit witness. Until then K06/N12 remain OPEN5/8,A05 unchanged11/32;K07/K08 and whole S0-S6 remain mandatory."}
+  ],
+  "commands":["LOCAL_ENV.ps1 first","cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel8","world_owned_storage_test --cooperative-scratch-release-refusal <fresh-report>","world_owned_storage_test --cooperative-scratch-destructor-refusal <fresh-report>"],
+  "timeouts_seconds":{"each_build":1200,"each_process":1200,"existing_worker_gate":15},
+  "preserved":"No engine correction before deterministic evidence. No native/performance claim,no agents,no broader audit. All prior FAIL/PASS artifacts stay immutable."
+}
