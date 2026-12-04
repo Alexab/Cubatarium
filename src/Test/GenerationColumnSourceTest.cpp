@@ -29,6 +29,9 @@ struct Fixture
   UBlockRegistry registry;UObjectLibrary objects;UPipelineChunkPopulator populator;
   Fixture():registry(nullptr,definitions),populator(registry,&objects,{})
   {
+    Require(UWorldGenRefs::LoadFromFile("content/worldgen_refs.json")&&
+      UObjectFeatureConfigStorage::LoadFromFile("content/object_features.json")&&
+      UWorldGenPack::LoadPackId("default"),"same production content inputs as original write-extents fixture");
     BlockDefinition stone;stone.Name="stone";stone.Physics=BlockPhysicsProfile::Solid();
     definitions->ReplaceAll({{7,stone}},{{"stone",7},{"bedrock",7},{"dirt",7},{"grass",7}});Load(true);
   }
