@@ -2,6 +2,7 @@
 #include "Test/CooperativeTerrainDirectSourceFixture.h"
 #include "World/Core/CooperativeParallelGenState.h"
 #include "WorldGen/Core/AllocatorOwnerCensus.h"
+#include "WorldGen/Core/PopulationScratchBudget.h"
 #include <condition_variable>
 #include <cstdio>
 
