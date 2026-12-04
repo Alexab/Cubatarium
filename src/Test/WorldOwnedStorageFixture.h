@@ -256,12 +256,17 @@ struct WorldOwnedStorageProbe {
     const bool dirty_after_bake = cache.IsChunkMeshDirty(dark);
     world.MarkRelitChunksForMesh({dark}, true, {dark_column}, false, false, true);
     const bool dirty_after_install = cache.IsChunkMeshDirty(dark);
+    const bool ordinary_successor_requested = !dirty_after_install;
+    if (ordinary_successor_requested)
+      world.MeshService->MarkDirty(dark);
+    const bool dirty_before_consume = cache.IsChunkMeshDirty(dark);
+    if (!dirty_before_consume)
+      throw std::runtime_error("ordinary legal-dark fixture must own its actual requested mesh successor");
     const auto prior_dark_publications = cache.GetPublishCount(dark);
-    if (dirty_after_install)
-      cache.RebuildChunkImmediate(world.BlockWorld, *world.BlockRegistry, dark);
+    cache.RebuildChunkImmediate(world.BlockWorld, *world.BlockRegistry, dark);
     const auto terminal_dark_publications = cache.GetPublishCount(dark);
     if (cache.IsChunkMeshDirty(dark) || cache.IsPendingGpuApply(dark) || cache.HasCpuMeshBuildInFlight(dark) ||
-        (dirty_after_install && terminal_dark_publications <= prior_dark_publications))
+        terminal_dark_publications <= prior_dark_publications)
       throw std::runtime_error("ordinary legal-dark fixture requires an actual terminal mesh successor before maintenance");
     const auto *record = world.GetColumnRecords().Find(dark_column);
     const bool legal_dark = record && record->legal_dark_settled;
@@ -306,7 +311,8 @@ struct WorldOwnedStorageProbe {
     return {{"field_missing", field_missing}, {"settlement_missing", settlement_missing},
             {"ready_to_consume", ready_to_consume}, {"published_once", true},
             {"ordinary_legal_dark_mesh_preparation", {{"dirty_after_bake", dirty_after_bake}, {"dirty_after_install", dirty_after_install},
-                {"successor_consumed", dirty_after_install}, {"prior_publications", prior_dark_publications},
+                {"ordinary_successor_requested", ordinary_successor_requested}, {"dirty_before_consume", dirty_before_consume},
+                {"successor_consumed", true}, {"prior_publications", prior_dark_publications},
                 {"terminal_publications", terminal_dark_publications}, {"terminal_clean", true}}},
             {"ordinary_sticky_ticks", ordinary}, {"ordinary_legal_dark_ticks", dark_passes}};
   }
