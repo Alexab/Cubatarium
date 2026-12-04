@@ -2441,7 +2441,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                                      geometry_engine->GetShaderManager());
               RunCreatureQaWorldUserProbe(*core, *world);
               RunStreamingGenerationShutdownProbe(*core);
-              RunColumnRecordWritersProbe(*core);
+              RunColumnRecordWritersProbe(*core, *world);
               RunTerrainSaveFailureProbe(*core);
               RunSaveErrorUiProbe(*application, *core, window);
             }
