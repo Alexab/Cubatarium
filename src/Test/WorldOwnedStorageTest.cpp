@@ -111,6 +111,12 @@ int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;
   const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
+    if(argc==4&&std::string(argv[1])=="--relit-open-sky-readiness")
+    {
+      RootSourceGlContext context;RefreshRenderBackendCapsFromGl();
+      const auto result=cutum::RelitGpuQueueReadiness::Run("normal",argv[2],true);
+      std::ofstream out(argv[3]);out<<result.dump(2)<<'\n';return out?0:1;
+    }
     if(argc==5&&std::string(argv[1])=="--relit-gpu-readiness")
     {
       RootSourceGlContext context;RefreshRenderBackendCapsFromGl();

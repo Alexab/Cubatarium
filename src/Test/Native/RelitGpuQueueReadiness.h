@@ -48,7 +48,25 @@ struct RelitGpuQueueReadiness
       {"prefer_kick_calls",w.GetPhysicsTelemetry().MarkRelitPreferKickN},
       {"skip_inflight_calls",w.GetPhysicsTelemetry().MarkRelitSkipInflightN}};
   }
-  static Json Run(const std::string &kind,const std::string &profile)
+  static Json OpenSkyState(Fixture &f)
+  {
+    auto &w=f.physical.world;Json out=State(f);const auto *demand=w.GetRenderDemandStore().Find(f.physical.coord);
+    const auto *record=w.GetColumnRecords().Find({0,0});size_t intents=0;
+    if(record)for(const auto &intent:record->flow_intent)intents+=intent.pending;
+    out["enter_gate"]=w.IsEnterLitGateActive();out["pending_light"]=w.IsPendingLightBeforeMesh({0,0});
+    out["emerge"]=static_cast<unsigned>(w.GetColumnEmergeState({0,0,0}));out["flow_intents"]=intents;
+    out["legal_dark"]=record&&record->legal_dark_settled;
+    out["visual_obligation"]=record?static_cast<unsigned>(record->visual_obligation):0;
+    out["visual_attempt"]=record?record->visual_attempt_id:0;out["visual_deadline"]=record?record->visual_deadline_ms:0.0;
+    if(demand)out["demand"]={{"desired_geom",demand->desired_geom_rev},{"published_geom",demand->published_geom_rev},
+      {"desired_light",demand->desired_light_rev},{"published_light",demand->published_light_rev},
+      {"retained",demand->retained_awaiting_successor},{"epoch",demand->world_epoch},{"incarnation",demand->incarnation},
+      {"open_sky_event",demand->open_sky_repair_event_id},{"open_sky_pending",demand->open_sky_repair_pending},
+      {"open_sky_published",demand->open_sky_repair_published},{"open_sky_target",demand->open_sky_repair_target_light_rev},
+      {"open_sky_baseline",demand->open_sky_repair_baseline_geom_rev}};
+    return out;
+  }
+  static Json Run(const std::string &kind,const std::string &profile,bool observe_open_sky=false)
   {
     Json out={{"schema","b03-real-gpu-queue-readiness.v1"},{"status","OBSERVED_NOT_ACCEPTED"},
       {"case",kind},{"profile",profile},{"G05_complete",false},{"C04_complete",false},{"B03_complete",false}};
@@ -110,6 +128,23 @@ struct RelitGpuQueueReadiness
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
       }
       out["consume_ticks"]=consume_ticks;out["observed_kick_calls"]=kick_calls;out["consumer"]=State(fixture);
+      if(observe_open_sky)
+      {
+        Json observations;observations["before"]=OpenSkyState(fixture);w.BeginEnterLitGate();
+        observations["after_enter"]=OpenSkyState(fixture);
+        UFrameDeadline::Get().BeginFrame(50);w.RelightTerrainColumn(0,0,-64,-17,true);
+        observations["after_relight"]=OpenSkyState(fixture);
+        UFrameDeadline::Get().BeginFrame(50);Native::NotifyEnclosure(p,false,false,true);
+        observations["immediate_notification"]=OpenSkyState(fixture);
+        if(profile=="full")
+        {
+          const auto wait_begin=Clock::now();std::this_thread::sleep_for(std::chrono::milliseconds(3100));
+          observations["real_wait_ms"]=std::chrono::duration<double,std::milli>(Clock::now()-wait_begin).count();
+          UFrameDeadline::Get().BeginFrame(50);Native::NotifyEnclosure(p,false,false,true);
+          observations["after_real_SLA"]=OpenSkyState(fixture);
+        }
+        out["open_sky_observation"]=std::move(observations);
+      }
     }
     catch(const std::exception &error){out["exception"]=error.what();}
     out["elapsed_ms"]=std::chrono::duration<double,std::milli>(Clock::now()-started).count();return out;
