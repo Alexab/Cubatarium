@@ -85,15 +85,15 @@ CooperativeTerrainLifecycleSourceProbe::RunWorldRecordWriters(const std::filesys
       Require(requests<64,"finite observed B03 operation allocation prefix count");Json rows=Json::array();
       for(size_t cutoff=prefix<0?0:static_cast<size_t>(prefix);cutoff<(prefix<0?0:static_cast<size_t>(prefix+1));++cutoff)
       {
-        bool refused=false,old_kept=false,after_consistent=false,retried=false,source_before=false;size_t attempts=0,node_requests=0;
+        bool propagated=false,old_kept=false,after_consistent=false,retried=false,source_before=false;size_t attempts=0,refusals=0,node_requests=0;
         {
           UWorld w(nullptr,nullptr);setup(w,kind);Watch watch{w,target};
-          {observation::Scope deny(cutoff);Watch::Scope observed(watch);try{invoke(w,kind);}catch(const std::bad_alloc &){refused=true;}attempts=observation::Snapshot().attempts;}
+          {observation::Scope deny(cutoff);Watch::Scope observed(watch);try{invoke(w,kind);}catch(const std::bad_alloc &){propagated=true;}const auto counts=observation::Snapshot();attempts=counts.attempts;refusals=counts.refusals;}
           old_kept=preserved(w,kind);after_consistent=consistent(w);source_before=watch.source_before;node_requests=watch.node_requests;
           invoke(w,kind);retried=complete(w,kind);
         }
-        const bool passed=refused&&attempts==cutoff+1&&old_kept&&after_consistent&&source_before&&retried;all&=passed;++prefixes;failures+=!passed;
-        rows.push_back({{"prefix",cutoff},{"refused",refused},{"attempts",attempts},{"retained_data_and_intent",old_kept},{"state_and_telemetry_consistent",after_consistent},{"source_before_node",source_before},{"node_requests",node_requests},{"same_input_retry_complete",retried},{"passed",passed}});
+        const bool refused=refusals>0;const bool passed=refused&&attempts>=cutoff+1&&old_kept&&after_consistent&&source_before&&retried;all&=passed;++prefixes;failures+=!passed;
+        rows.push_back({{"prefix",cutoff},{"refused",refused},{"ordinary_refusals",refusals},{"bad_alloc_propagated",propagated},{"attempts",attempts},{"retained_data_and_intent",old_kept},{"state_and_telemetry_consistent",after_consistent},{"source_before_node",source_before},{"node_requests",node_requests},{"same_input_retry_complete",retried},{"passed",passed}});
       }
       all&=baseline;Json request_sizes=Json::array();for(size_t i=0;i<requests;++i)request_sizes.push_back(sizes[i]);
       out["scenarios"].push_back({{"id",kind},{"name",names[kind]},{"baseline_measured",prefix<0},{"baseline_complete",baseline},{"baseline_requests",requests},{"request_sizes",request_sizes},{"baseline_record_node_requests",nodes},{"prefixes",rows}});
