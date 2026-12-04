@@ -16,6 +16,7 @@
 #include "World/Persistence/TerrainReadAdmissionSource.h"
 #include "World/Persistence/TerrainSaveAdmissionSource.h"
 #include "World/Persistence/TerrainIoInstallSource.h"
+#include "World/Persistence/ColumnMetadataOwnerSource.h"
 #include "World/Streaming/ColumnRetirementOrder.h"
 #include <array>
 #include <atomic>
@@ -306,6 +307,9 @@ public:
       AsyncIoStorageIdentity *scratch, size_t scratch_count) const;
   /// Indexed owner checks only; no FIFO position scans.
   bool HasTerrainColumnMetadataOwner(glm::ivec3 ground_coord) const;
+  ColumnMetadataOwnerSource ReadColumnMetadataOwnerSource(const UWorld &world,glm::ivec3 ground) const noexcept;
+  bool IsColumnMetadataOwnerSourceCurrent(const UWorld &world,glm::ivec3 ground,
+      const ColumnMetadataOwnerSource &source) const noexcept;
 
   int LoadTerrainColumn(glm::ivec3 coord, UBlockWorld &block_world,
                         UBlockRegistry &registry, int max_height,
@@ -336,6 +340,8 @@ public:
                                    uint64_t *saved_revision = nullptr);
 
 private:
+  std::optional<bool> QueryColumnMetadataOwnerCell(ColumnMetadataOwnerCell cell,glm::ivec3 ground) const noexcept;
+  std::optional<bool> QueryQueuedMetadataOwnerCell(ColumnMetadataOwnerCell cell,glm::ivec2 world_key) const noexcept;
   friend class UWorldCooperativeSession;
   uint64_t WriteSessionLightFlags(const std::string &folder);
   bool SessionLightFlagsCurrent(uint64_t revision) const noexcept;

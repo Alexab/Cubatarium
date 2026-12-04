@@ -9,6 +9,8 @@ struct TerrainSaveAdmissionSourceProbe
   using Json=nlohmann::json;
   using Clock=std::chrono::steady_clock;
   static void Require(bool okay,const char *message){if(!okay)throw std::runtime_error(message);}
+  static void RestoreActualSaveAcks(UWorld &world,std::vector<AsyncChunkSaveRequest> &acks)
+  {for(auto &ack:acks)world.Persistence->AsyncChunkIo->CompletedSaves.Push(std::move(ack));acks.clear();}
   static void Install(UWorld &world,glm::ivec3 ground,bool geometry=false)
   {
     const glm::ivec3 coord(ground.x,-4,ground.z);UChunk chunk(coord);

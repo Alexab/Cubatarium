@@ -14,6 +14,8 @@ struct TerrainReadAdmissionSourceProbe
   using Clock=std::chrono::steady_clock;
   static void Require(bool okay,const char *message){if(!okay)throw std::runtime_error(message);}
   static UAsyncChunkIO &ActualIo(UWorld &world) { return *world.Persistence->AsyncChunkIo; }
+  static bool PrioritizeMetadataRelight(UWorld &world,glm::ivec3 center,int radius)
+  {return world.Persistence->PrioritizeNearestTerrainColumnRelight(world,center,radius,96,true);}
   struct Gate {
     std::atomic<size_t> entered{0};std::atomic<bool> release{false};
     void Run(){++entered;const auto end=Clock::now()+std::chrono::seconds(15);

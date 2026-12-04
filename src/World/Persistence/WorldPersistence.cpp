@@ -1805,10 +1805,25 @@ void UWorldPersistence::CollectTerrainRelightMarkerKeys(size_t budget,
   RelightMarkers.CollectRetirementKeys(budget, keys);
 }
 
+std::optional<bool> UWorldPersistence::QueryQueuedMetadataOwnerCell(ColumnMetadataOwnerCell cell,glm::ivec2 world_key) const noexcept
+{
+  switch(cell)
+  {
+  case ColumnMetadataOwnerCell::Fifo: return PendingTerrainColumnRelightKeys.count(world_key)!=0;
+  case ColumnMetadataOwnerCell::Visible: return DeferredVisibleDrawGateRelightYBands.count(world_key)!=0; // Actual visible reservation retention guard.
+  default:return std::nullopt;
+  }
+}
+
 bool UWorldPersistence::HasQueuedTerrainRelightOwner(glm::ivec2 world_key) const
 {
-  return PendingTerrainColumnRelightKeys.count(world_key) ||
-         DeferredVisibleDrawGateRelightYBands.count(world_key);
+  // Preserve FIFO-first short circuit. Unknown guard coverage retains work.
+  for(const auto cell:{ColumnMetadataOwnerCell::Fifo,ColumnMetadataOwnerCell::Visible})
+  {
+    const auto owner=QueryQueuedMetadataOwnerCell(cell,world_key);
+    if(!owner||*owner)return true;
+  }
+  return false;
 }
 
 int UWorldPersistence::EraseTerrainRelightMarkers(glm::ivec2 world_key)
@@ -6353,12 +6368,33 @@ bool UWorldPersistence::IsTerrainColumnDiskLoadPending(
   return PendingAsyncColumnLoadSlices.count(ground_coord) > 0;
 }
 
+std::optional<bool> UWorldPersistence::QueryColumnMetadataOwnerCell(ColumnMetadataOwnerCell cell,glm::ivec3 ground) const noexcept
+{
+  ground.y=0;
+  switch(cell)
+  {
+  case ColumnMetadataOwnerCell::Read:return PendingAsyncColumnLoadSlices.count(ground)!=0;
+  case ColumnMetadataOwnerCell::SaveBatch:return PendingAsyncColumnSaveSlices.count(ground)!=0;
+  case ColumnMetadataOwnerCell::SaveVeto:return ChunkStorage&&ChunkStorage->IsColumnSavePending(ground);
+  case ColumnMetadataOwnerCell::Deferred:return DeferredFarRelightColumns.count({ground.x,ground.z})!=0;
+  case ColumnMetadataOwnerCell::Fifo:
+  case ColumnMetadataOwnerCell::Visible:
+    if(const auto key=RelightBlockOrigin({ground.x,ground.z}))return QueryQueuedMetadataOwnerCell(cell,*key);
+    // A block-key queue cannot contain an unrepresentable column origin.
+    // Full source qualification still rejects this unsupported input domain.
+    return false;
+  default:return std::nullopt;
+  }
+}
+
 bool UWorldPersistence::HasTerrainColumnIoOwner(glm::ivec3 ground) const
 {
-  ground.y = 0;
-  return PendingAsyncColumnLoadSlices.count(ground) ||
-         PendingAsyncColumnSaveSlices.count(ground) ||
-         (ChunkStorage && ChunkStorage->IsColumnSavePending(ground));
+  for(unsigned i=0;i<3;++i)
+  {
+    const auto owner=QueryColumnMetadataOwnerCell(static_cast<ColumnMetadataOwnerCell>(i),ground);
+    if(!owner||*owner)return true;
+  }
+  return false;
 }
 
 size_t UWorldPersistence::GetTerrainColumnIoOwnerCountUpperBound() const
@@ -6506,11 +6542,43 @@ UWorldPersistence::TerrainIoMemorySnapshot UWorldPersistence::InspectTerrainIoMe
 
 bool UWorldPersistence::HasTerrainColumnMetadataOwner(glm::ivec3 ground) const
 {
-  const glm::ivec2 column(ground.x, ground.z);
-  if (HasTerrainColumnIoOwner(ground) || DeferredFarRelightColumns.count(column))
+  if(HasTerrainColumnIoOwner(ground))
     return true;
-  const auto key = RelightBlockOrigin(column);
-  return key && HasQueuedTerrainRelightOwner(*key);
+  const auto deferred=QueryColumnMetadataOwnerCell(ColumnMetadataOwnerCell::Deferred,ground);
+  if(!deferred||*deferred)return true;
+  const auto key=RelightBlockOrigin({ground.x,ground.z});
+  return key&&HasQueuedTerrainRelightOwner(*key);
+}
+
+ColumnMetadataOwnerSource UWorldPersistence::ReadColumnMetadataOwnerSource(const UWorld &world,glm::ivec3 ground) const noexcept
+{
+  ground.y=0;ColumnMetadataOwnerSource out;out.world=&world;out.persistence=this;out.storage=ChunkStorage.get();out.ground=ground;
+  const auto &manager=world.BlockWorld.GetChunkManager();out.clock=manager.GetInputRevisionIdentity();out.input_revision=manager.GetInputRevision();
+  out.frame=world.GetStreamingFrameEpoch();out.folder_revision=LightCompleteRevision;
+  out.owned_service=WorldContext==&world&&world.Persistence.get()==this&&TerrainIoSourcesWorldKnown;
+  out.save_veto_provenance_known=ChunkStorage&&ChunkStorage->PendingSaveSourceBound(AsyncChunkIo.get());
+  if(ChunkStorage){out.storage_identity=ChunkStorage->GetKnownAirEvidenceIdentity();out.storage_revision=ChunkStorage->GetKnownAirEvidenceRevision();}
+  for(unsigned i=0;i<static_cast<unsigned>(ColumnMetadataOwnerCell::Count);++i)
+    if(const auto owner=QueryColumnMetadataOwnerCell(static_cast<ColumnMetadataOwnerCell>(i),ground))
+    {out.covered|=1u<<i;if(*owner)out.owners|=1u<<i;}
+  const auto key=RelightBlockOrigin({ground.x,ground.z});out.block_origin_representable=bool(key);
+  if(key)
+  {
+    for(unsigned i=0;i<3;++i)if(RelightMarkers.FindBand(*key,static_cast<RelightBandKind>(i)))out.marker_kinds|=1u<<i;
+    if(RelightMarkers.HasBoundary(*key))out.marker_kinds|=8;
+  }
+  out.lanes={PendingAsyncColumnLoadSlices.size(),PendingAsyncColumnSaveSlices.size(),
+    ChunkStorage?ChunkStorage->PendingSaveColumns.size():0,DeferredFarRelightColumns.size(),
+    PendingTerrainColumnRelightKeys.size(),DeferredVisibleDrawGateRelightYBands.size()};
+  out.fifo_entries=PendingTerrainColumnRelights.size()+PendingTerrainColumnRelightsPriority.size();
+  out.markers={RelightMarkers.MarkerCount(),RelightMarkers.ColumnCount(),RelightMarkers.GetAllocationSnapshot().live_bytes};
+  return out;
+}
+
+bool UWorldPersistence::IsColumnMetadataOwnerSourceCurrent(const UWorld &world,glm::ivec3 ground,
+    const ColumnMetadataOwnerSource &source) const noexcept
+{
+  return source.Known()&&source.Same(ReadColumnMetadataOwnerSource(world,ground));
 }
 
 int UWorldPersistence::LoadTerrainColumn(glm::ivec3 coord,
