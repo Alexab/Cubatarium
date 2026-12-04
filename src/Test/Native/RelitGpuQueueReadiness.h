@@ -24,6 +24,7 @@ struct RelitGpuQueueReadiness
     UChunkMeshCache::LitApplyMeshProbe probe{};mesh.FillLitApplyMeshProbe(p.coord,probe);
     const auto *pipeline=cache.GetGpuMeshPipeline();const auto pub=cache.GetMeshPublishRevs(p.coord);
     const auto *record=w.GetColumnRecords().Find({0,0});const auto source=w.GetColumnRecords().ReadBirthSource();
+    const auto work=cache.ObserveSectionWork(p.coord);
     const auto *batches=cache.DebugGetChunkBatches(p.coord);
     const bool prior=batches&&!batches->empty()&&batches->front().vertices.data()==p.vertices&&
       batches->front().indices.data()==p.indices&&Native::EnclosureMeshDigest(p)==p.predecessor_digest&&
@@ -32,6 +33,8 @@ struct RelitGpuQueueReadiness
       {"pending_gpu",mesh.IsPendingGpuApply(p.coord)},{"queued_count",mesh.GetPendingGpuQueuedCount()},
       {"kicked_count",mesh.GetPendingGpuKickedCount()},{"dirty",mesh.IsChunkMeshDirty(p.coord)},
       {"inflight",mesh.HasInflightMeshBuild(p.coord)},{"cpu_owner",cache.HasCpuMeshBuildInFlight(p.coord)},
+      {"scheduled_this_frame",cache.WasScheduledThisFrame(p.coord)},{"work_owner",work.owner},
+      {"work_next",work.next_transition},{"redundant_repair_skips",cache.GetRedundantRepairSkipCount()},
       {"raa",mesh.IsRemeshAfterApplyPending(p.coord)},{"completed",cache.GetMeshCompletedSize()},
       {"publication",cache.GetPublishCount(p.coord)},{"source_geom",mesh.GetChunkMeshRevision(p.coord)},
       {"published_geom",pub.geom_rev},{"published_light",pub.light_rev},{"meshed_light",probe.meshed_light_rev},
@@ -72,11 +75,25 @@ struct RelitGpuQueueReadiness
         mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),0,
           cache.HasInflightMeshBuild(p.coord)?0:1,false,0,0.0,true);
         ++ticks;std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        if(profile=="flat"&&!cache.GetMeshCompletedSize()&&!cache.HasInflightMeshBuild(p.coord)&&
+          !mesh.IsChunkMeshDirty(p.coord)&&w.HasCurrentChunkSlicePublication(p.coord))break;
       }
       out["worker_ticks"]=ticks;out["worker_completed"]=State(fixture);
-      Native::Require(cache.GetMeshCompletedSize()>0,"actual completed async worker before application");
-      if(kind=="completed-repair")cache.RequeueDirtyPriority(p.coord,MeshRevisionBumpReason::PriorityRelitInstallRepair);
-      out["before_apply"]=State(fixture);mesh.DrainAsyncMeshResults(w.GetBlockWorld(),w.GetBlockRegistry(),1);
+      const bool had_worker=cache.GetMeshCompletedSize()>0;
+      const bool skipped_current=profile=="flat"&&!had_worker&&!cache.HasInflightMeshBuild(p.coord)&&
+        !mesh.IsChunkMeshDirty(p.coord)&&w.HasCurrentChunkSlicePublication(p.coord);
+      Native::Require(had_worker||skipped_current,"actual completed worker or genuine Flat current no-work disposition");
+      out["worker_skipped_current"]=skipped_current;
+      if(kind=="completed-repair"&&had_worker)
+      {
+        UFrameDeadline::Get().BeginFrame(50);
+        mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),0,1,false,0,0.0,true);
+        out["before_requeue"]=State(fixture);
+        cache.RequeueDirtyPriority(p.coord,MeshRevisionBumpReason::PriorityRelitInstallRepair);
+      }
+      out["before_apply"]=State(fixture);
+      if(had_worker)mesh.DrainAsyncMeshResults(w.GetBlockWorld(),w.GetBlockRegistry(),1);
+      out["applied_result"]=had_worker;
       out["after_apply"]=State(fixture);out["queue_ready"]=mesh.IsPendingGpuQueued(p.coord)&&out["after_apply"]["pipeline_ready"].get<bool>();
       Json notifications=Json::array();
       for(int n=0;n<(kind=="completed-repair"?9:1);++n)
@@ -85,7 +102,7 @@ struct RelitGpuQueueReadiness
       }
       out["notifications"]=std::move(notifications);size_t consume_ticks=0;int kick_calls=0;
       while(consume_ticks<2048&&Clock::now()<deadline&&
-        (!w.HasCurrentChunkSlicePublication(p.coord)||cache.GetPublishCount(p.coord)==p.publication))
+        (!w.HasCurrentChunkSlicePublication(p.coord)||(had_worker&&cache.GetPublishCount(p.coord)==p.publication)))
       {
         UFrameDeadline::Get().BeginFrame(50);
         mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),4,4,false,0,0.0,false);
