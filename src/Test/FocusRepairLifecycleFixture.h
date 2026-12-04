@@ -1,34 +1,29 @@
 #pragma once
 #include "Test/Native/FocusRepairLifecycleCases.h"
 #include "Test/OrdinaryNewObservation.h"
-#ifdef _WIN32
-#include <Windows.h>
-#endif
-#include <cstdio>
-#include <exception>
 
 namespace cutum::focus_repair_lifecycle_fixture
 {
 using Shared=FocusRepairLifecycleCases;
 using Native=ColumnRecordNativeWriterProbe;
 using Json=nlohmann::json;
-struct TerminalDiagnostic
+struct PassiveRefusalScope
 {
-  static inline void *refusal_frames[48]{};
-  static inline unsigned refusal_count{};
-  std::terminate_handler previous{std::set_terminate([]{
-    std::fprintf(stderr,"G03 terminate attempts=%zu refusals=%zu active=%d\n",observation::State.attempts,observation::State.refusals,int(observation::State.active));
-    try{if(const auto e=std::current_exception())std::rethrow_exception(e);}
-    catch(const std::exception &e){std::fprintf(stderr,"G03 terminal exception=%s\n",e.what());}catch(...){std::fputs("G03 nonstandard terminal exception\n",stderr);}
-#ifdef _WIN32
-    std::fprintf(stderr,"G03 image_base=%p\n",GetModuleHandleW(nullptr));
-    for(unsigned n=0;n<refusal_count;++n)std::fprintf(stderr,"G03 refusal_frame[%u]=%p\n",n,refusal_frames[n]);
-    void *frames[48]{};const auto count=CaptureStackBackTrace(0,48,frames,nullptr);
-    for(unsigned n=0;n<count;++n)std::fprintf(stderr,"G03 terminate_frame[%u]=%p\n",n,frames[n]);
-#endif
-    std::fflush(stderr);std::_Exit(86);
-  })};
-  ~TerminalDiagnostic(){std::set_terminate(previous);}
+  bool prior_active{};size_t prior_failure{};
+  PassiveRefusalScope()
+  {
+    std::lock_guard lock(observation::StateMutex);auto &s=observation::State;
+    prior_active=s.active;prior_failure=s.fail_after;
+    // Retained work still owns allocations from the first observed epoch.
+    // Rearm refusal without discarding that epoch,its counters or live owners.
+    if(!s.epoch)s.epoch=1;
+    s.active=true;s.fail_after=s.attempts;
+  }
+  ~PassiveRefusalScope()
+  {
+    std::lock_guard lock(observation::StateMutex);
+    observation::State.active=prior_active;observation::State.fail_after=prior_failure;
+  }
 };
 struct Watch
 {
@@ -37,10 +32,6 @@ struct Watch
   static void Observe(size_t bytes) noexcept
   {
     auto *w=Active;if(!w)return;if(w->attempts<w->sizes.size())w->sizes[w->attempts]=bytes;++w->attempts;
-#ifdef _WIN32
-    if(observation::State.active&&observation::State.attempts>=observation::State.fail_after&&!TerminalDiagnostic::refusal_count)
-      TerminalDiagnostic::refusal_count=CaptureStackBackTrace(0,48,TerminalDiagnostic::refusal_frames,nullptr);
-#endif
     auto &p=w->fixture.physical;auto &world=p.world;const auto &store=world.GetColumnRecords();const auto source=store.ReadBirthSource();
     if(bytes==304&&!store.Find({0,0})&&source.has_last&&source.last.column==glm::ivec2(0)&&source.last.api==ColumnRecordBirthCell::Raw&&source.last_producer_valid)
     {
@@ -65,7 +56,6 @@ inline Json Run(const std::string &kind,const std::string &profile,int prefix)
     {"G03_complete",false},{"C03_complete",false},{"B03_complete",false}};
   try
   {
-    TerminalDiagnostic diagnostic;
     Native::Require((profile=="full"||profile=="flat")&&prefix>=-1&&prefix<64,"finite focus case/profile/cutoff");
     Native::Deadline deadline;Shared::Fixture fixture;
     try{Shared::Configure(fixture,kind,profile=="full"?LightingMode::Full:LightingMode::Flat);}
@@ -94,8 +84,12 @@ inline Json Run(const std::string &kind,const std::string &profile,int prefix)
     if(prefix<0)Native::Require(accepted.Same(birth),"successful equivalent call declares0");
     Native::Require(watch.source_before&&out["after_operation"]["data_preserved"]&&out["after_operation"]["predecessor_preserved"]&&out["same_input_retry"]["complete"]&&out["equivalent_key"]["complete"]&&out["equivalent_birth_unchanged"],"actual cold source/refusal/predecessor/identical retry");
     auto &world=fixture.physical.world;auto &store=world.GetColumnRecords();const auto before=store.ReadBirthSource();const auto clock=world.GetBlockWorld().GetChunkManager().GetInputRevisionIdentity();const auto strong=clock.use_count();bool passive=true;size_t queries=SIZE_MAX;
-    {observation::Scope denied(0);for(int n=0;n<8;++n){const auto s=store.ReadBirthSource();passive&=s.Same(before)&&store.IsProducerSourceCurrent(s)&&clock.use_count()==strong;}queries=observation::Snapshot().attempts;}
-    out["passive_requests"]=queries;out["passive_source_and_strong_owners_unchanged"]=passive;Native::Require(passive&&!queries,"eight passive focus source reads allocate0 and preserve strong owners");
+    const auto retained_before=observation::Snapshot();
+    {PassiveRefusalScope denied;for(int n=0;n<8;++n){const auto s=store.ReadBirthSource();passive&=s.Same(before)&&store.IsProducerSourceCurrent(s)&&clock.use_count()==strong;}queries=observation::Snapshot().attempts-retained_before.attempts;}
+    const auto retained_after=observation::Snapshot();
+    const bool retained=retained_before.live==retained_after.live&&retained_before.blocks==retained_after.blocks&&retained_before.epoch==retained_after.epoch;
+    out["retained_before_passive_bytes"]=retained_before.live;out["retained_before_passive_blocks"]=retained_before.blocks;out["passive_retained_accounting_unchanged"]=retained;
+    out["passive_requests"]=queries;out["passive_source_and_strong_owners_unchanged"]=passive;Native::Require(passive&&retained&&!queries,"eight passive focus source reads allocate0 and preserve strong and retained owners");
     out["consumer"]=Shared::Consume(fixture);Native::Require(out["consumer"]["complete"],"actual focus current successor");
     const auto &caps=GetActiveRenderBackendCaps();out["gl"]={{"version",caps.GlVersion},{"renderer",caps.GlRenderer},{"probed",caps.ProbeCompleted}};
     out["status"]="PASS_REAL_COLD_FOCUS_LIFECYCLE_REQUIRES_NATIVE_AND_COMMITTED_G03";
