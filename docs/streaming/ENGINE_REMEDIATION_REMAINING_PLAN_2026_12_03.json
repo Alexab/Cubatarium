@@ -1642,7 +1642,9 @@
         "docs/streaming/S4_02_A05_N14_M04_B03_NATIVE_LAUNCH_BINDING_2026_12_04.json",
         "docs/streaming/S4_02_A05_N14_M04_B03_SETTLED_NATIVE_PROGRESS_2026_12_04.json",
         "docs/streaming/S4_02_A05_N14_M04_B03_ENCLOSURE_DEPENDENCY_PROGRESS_2026_12_04.json",
-        "docs/streaming/S4_02_A05_N14_M04_B03_FLAT_DIRTY_OWNER_CONTRACT_2026_12_04.json"
+        "docs/streaming/S4_02_A05_N14_M04_B03_FLAT_DIRTY_OWNER_CONTRACT_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N14_M04_B03_REQUIRED_FIRST_MESH_PROGRESS_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N14_M04_B03_ASYNC_FLAT_PREVIEW_CONTRACT_2026_12_04.json"
       ],
       "case_ids": [
         "LIMIT-C1.Q01",
@@ -2405,6 +2407,19 @@
           "B03_complete": false,
           "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-dependency-retirement-native-execution-r1/checkpoint-partial-r1/b03-enclosure-dependency-acceptance.json",
           "next": "A05.N14.M04.II B03:bounded current-dependency retirement verified(3 cases/12 original cutoffs/9 Release routes);native Full focus and relit-dark PASS,Flat selected-section trace PASS but2 ordinary Flat startup FAIL remain. First execute registered low-volume Dirty-owner diagnostic for(-2,4,1),without CUBA_TRACE_CHUNK and unchanged220s;prove actual removal path before regression/fix. Do not repeat untraced startup without new localization. Current relit-bright Full/Flat NOT_RUN. Then finish original G03 cold/lifecycle dispositions,G04 remaining branches,G05 GPU/open-sky/dark/progress,G06 inventory/final-head;C03/C04/B03 OPEN. Preserve accepted G01/G02/C02,B03 1/6,M04 2/8,N14 3/8,A05 13/32,35/42,23 cards and all B04-B08/N14/A-V/S0-S6."
+        },
+        {
+          "increment": "M04.II B03 required-ring FirstMesh fix and actual remaining Flat preview barrier",
+          "status": "PASS_SCOPED_REQUIRED_FIRST_MESH_REQUIRES_COMMITTED_WITNESS_FLAT_PREVIEW_OPEN",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A05_N14_M04_B03_REQUIRED_FIRST_MESH_PROGRESS_2026_12_04.json",
+            "sha256": "04829fe75de7ed8249a719fccb99a22976119e8c1f64b53305bb949072a8700d",
+            "size_bytes": 9820
+          },
+          "source_commit": "3667c43bdc1711765c1baaaab256988c8532c802",
+          "B03_complete": false,
+          "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-required-first-mesh-native-execution-r1/checkpoint-r1/b03-required-first-mesh-acceptance.json",
+          "next": "A05.N14.M04.II B03:required-ring FirstMesh retirement fixed;6 real cases/all6 original cutoffs,current dependency3/12,9 Release routes and untraced Full focus native PASS. Original-deadline CPU-Flat remains FAIL;selected section now has65 observed distinct actual publications101..433,field0/provisional1. Follow registered ASYNC_FLAT_PREVIEW contract:assert actual Flat mode/configuration;real late cross and greedy sections through async capture/builder/drain plus Full uncomputed-to-calculated safety control;save baseline before changing the Full-settlement override. No untraced native repeat before that regression/fix. Then original six native cases and G03 cold/lifecycle,G04 remaining branches,G05/G06,C01/C03-C06. Accepted G01/G02/C02 and scoped dependency proof unchanged;B03 1/6,M04 2/8,N14 3/8,A05 13/32,35/42,23 cards and all B04-B08/N14/N15/N16/P3/P4/A-V/S0-S6 retained."
         }
       ],
       "actual_active_seconds": null,
@@ -3096,7 +3111,7 @@
             "last_completed_case": "B02",
             "last_completed_phase": "M04.I",
             "current_phase": "M04.II",
-            "current_substep": "B03_FLAT_STARTUP_EXACT_DIRTY_OWNER_THEN_G03_G06",
+            "current_substep": "B03_ASYNC_FLAT_PREVIEW_REAL_BASELINE_THEN_G03_G06",
             "B01_complete": true,
             "B02_complete": true,
             "M04_complete": false,
@@ -3182,6 +3197,25 @@
               "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-dependency-retirement-native-execution-r1/checkpoint-partial-r1/b03-enclosure-dependency-acceptance.json",
               "dependency_retirement_qualified": true,
               "stable_flat_startup_qualified": false,
+              "G03_complete": false,
+              "G04_complete": false,
+              "C03_complete": false,
+              "C04_complete": false,
+              "B03_complete": false,
+              "M04_cases": "2/8",
+              "N14_cases": "3/8",
+              "A05_cases": "13/32"
+            },
+            "required_first_mesh_progress": {
+              "status": "PASS_SCOPED_REQUIRED_FIRST_MESH_REQUIRES_COMMITTED_WITNESS_FLAT_PREVIEW_OPEN",
+              "certificate": {
+                "path": "docs/streaming/S4_02_A05_N14_M04_B03_REQUIRED_FIRST_MESH_PROGRESS_2026_12_04.json",
+                "sha256": "04829fe75de7ed8249a719fccb99a22976119e8c1f64b53305bb949072a8700d",
+                "size_bytes": 9820
+              },
+              "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-required-first-mesh-native-execution-r1/checkpoint-r1/b03-required-first-mesh-acceptance.json",
+              "required_first_mesh_qualified": true,
+              "focused_native_enclosure_matrix_pass": false,
               "G03_complete": false,
               "G04_complete": false,
               "C03_complete": false,
@@ -3828,6 +3862,31 @@
         "raw_refs_verified": 891,
         "historical_enclosure_unit_cases": 6,
         "historical_enclosure_original_cutoffs": 140,
+        "historical_enclosure_head": "d740da8716b816dd5309ee4ebf6269525b147281",
+        "historical_enclosure_not_current_full_qualification": true,
+        "agent_count_launched": 0
+      },
+      "metrics_n14_m04_b03_required_first_mesh": {
+        "required_first_mesh_cases": 6,
+        "required_first_mesh_original_failures": 4,
+        "required_first_mesh_original_cutoffs": 6,
+        "dependency_positive_cases": 3,
+        "dependency_original_cutoffs": 12,
+        "affected_release_routes": 9,
+        "original_drop_cap": 6,
+        "original_dependency_progress_cap": 4,
+        "historical_enclosure_cases": 6,
+        "historical_enclosure_cutoffs": 140,
+        "native_cases": 1,
+        "native_components_per_case": 6,
+        "launcher_controls": 22,
+        "fixed_store_source_bytes": 344,
+        "world_bytes": 19744,
+        "world_coallocated_bytes": 19760,
+        "record_node_bytes": 304,
+        "record_sentinel_bytes": 304,
+        "new_object_fields": 0,
+        "raw_refs_verified": 1079,
         "historical_enclosure_head": "d740da8716b816dd5309ee4ebf6269525b147281",
         "historical_enclosure_not_current_full_qualification": true,
         "agent_count_launched": 0
