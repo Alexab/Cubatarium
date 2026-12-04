@@ -52,6 +52,8 @@ struct TerrainIoInstallSourceProbe
   }
   static void Wait(UWorld &world)
   {Require(world.Persistence->AsyncChunkIo->WaitIdleFor(std::chrono::seconds(10)),"actual IO worker completion within finite deadline");}
+  static void Park(UWorld &world,TerrainReadAdmissionSourceProbe::Gate &gate)
+  {TerrainReadAdmissionSourceProbe::Park(*world.Persistence->AsyncChunkIo,gate);}
   static void ReleaseCancelled(UWorld &world)
   {
     Wait(world);auto &io=*world.Persistence->AsyncChunkIo;io.NoteLoadCancellation();io.DiscardCancelledLoads();

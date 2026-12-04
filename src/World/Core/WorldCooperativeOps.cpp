@@ -3,6 +3,7 @@
 #include "Blocks/BlockRegistry.h"
 #include "Core/Jobs/JobThreadBudget.h"
 #include "Core/Jobs/JobThreadPool.h"
+#include "Core/Memory/RootStorageSource.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkGenerationToken.h"
 #include "World/Chunks/ChunkManager.h"
@@ -807,10 +808,8 @@ void UWorldCooperativeSession::RecordPhaseTiming(const UWorld &world)
                  ? ComputeWorkerThreadCount(JobPoolKind::CoopGeneration)
                  : 1)
           : 0;
-  const int spatial_total =
-      Spatial.SpatialRadius > 0
-          ? (2 * Spatial.SpatialRadius + 1) * (2 * Spatial.SpatialRadius + 1)
-          : 0;
+  const auto spatial_rectangle=SpatialInputRectangle(Spatial.SpatialCenter,Spatial.SpatialRadius);
+  const int spatial_total=Spatial.SpatialRadius>0 && spatial_rectangle ? int(*spatial_rectangle->CheckedCount()) : 0;
 
   std::string line =
       std::string("kind=") + kind + " phase=" + TimedPhaseId +
@@ -881,6 +880,9 @@ bool UWorldCooperativeSession::ForceCapEnterGameVisual(UWorld &world,
 
 void UWorldCooperativeSession::Cancel()
 {
+  CompletedChunkFileCount=std::max(CompletedChunkFileCount,ChunkFiles.size());
+  Input.LegacyKnown=true;
+  if(!Input.SpatialKnown){Input.SpatialRectangle={};Input.SpatialKnown=true;}
   Active = false;
   CurrentPhase = Phase::Done;
   ChunkScanCursor = {};
@@ -946,6 +948,7 @@ void UWorldCooperativeSession::BeginLoad(UWorld &world,
   ParallelGen = nullptr;
   Kind = WorldCoopKind::Load;
   Active = true;
+  BeginInputSource(world);
   RuntimeAsyncChunkGeneration = runtime_async_chunk_generation;
   RuntimeAsyncChunkIo = runtime_async_chunk_io;
   RuntimeMaxChunkCommitsPerFrame = runtime_max_chunk_commits_per_frame;
@@ -966,6 +969,7 @@ void UWorldCooperativeSession::BeginSave(UWorld &world,
   ParallelGen = nullptr;
   Kind = WorldCoopKind::Save;
   Active = true;
+  BeginInputSource(world);
   ResumeStreamingAfterSave = resume_streaming_after_save;
   FolderPath = world_folder_path;
   CurrentPhase = Phase::Init;
@@ -1036,6 +1040,7 @@ void UWorldCooperativeSession::BeginCreate(UWorld &world,
   ParallelGen = nullptr;
   Kind = WorldCoopKind::Create;
   Active = true;
+  BeginInputSource(world);
   PrepareCreateVisuals = prepare_visuals;
   TargetWorldName = world_name;
   CurrentPhase = Phase::Init;
@@ -1063,7 +1068,79 @@ bool UWorldCooperativeSession::ScanChunkFilesBatch(double maxWallMs)
     if (elapsed_ms >= maxWallMs)
       break;
   }
-  return ChunkScanCursor == end;
+  const bool complete=ChunkScanCursor==end;
+  if(complete){CompletedChunkFileCount=ChunkFiles.size();Input.LegacyKnown=true;}
+  return complete;
+}
+
+void UWorldCooperativeSession::BeginInputSource(const UWorld &world) noexcept
+{
+  const auto &manager=world.BlockWorld.GetChunkManager();
+  Input.World=&world;Input.Clock=manager.GetInputRevisionIdentity();
+  Input.Epoch=NewRootStorageEpoch();Input.Kind=Kind;Input.WorldBound=true;
+  Input.PredecessorRevision=manager.GetInputRevision();
+  Input.PredecessorColumns=manager.GetResidentTerrainColumnCount();
+  Input.LegacyKnown=Input.SpatialKnown=Kind!=WorldCoopKind::Load;
+}
+
+void UWorldCooperativeSession::NoteInputWorld(const UWorld &world) noexcept
+{
+  const auto clock=world.BlockWorld.GetChunkManager().GetInputRevisionIdentity();
+  if(Input.World!=&world || Input.Clock.expired() || Input.Clock.owner_before(clock) || clock.owner_before(Input.Clock))
+    Input.WorldBound=false;
+}
+
+std::optional<TerrainColumnRectangle> UWorldCooperativeSession::SpatialInputRectangle(glm::ivec3 center,int radius) noexcept
+{
+  if(radius<0)return std::nullopt;
+  const int64_t x=center.x,z=center.z,r=radius;
+  const TerrainColumnRectangle rectangle{x-r,x+r,z-r,z+r};
+  const auto count=rectangle.CheckedCount();
+  // Both the actual queue coordinates and its int progress total must fit.
+  if(rectangle.min_x<INT_MIN || rectangle.max_x>INT_MAX || rectangle.min_z<INT_MIN || rectangle.max_z>INT_MAX ||
+     !count || *count>INT_MAX)return std::nullopt;
+  return rectangle;
+}
+
+void UWorldCooperativeSession::SealSpatialInput()
+{
+  Input.SpatialKnown=false;
+  const auto rectangle=SpatialInputRectangle(Spatial.SpatialCenter,Spatial.SpatialRadius);
+  if(!rectangle)throw std::length_error("Cooperative spatial input exceeds coordinate or progress domain");
+  Input.SpatialRectangle=*rectangle;Input.SpatialPlan=true;Input.SpatialKnown=true;
+}
+
+CooperativeTerrainInputSource UWorldCooperativeSession::ReadTerrainInputSource(const UWorld &world) const noexcept
+{
+  CooperativeTerrainInputSource out;out.owner=this;out.world=&world;
+  const auto clock=world.BlockWorld.GetChunkManager().GetInputRevisionIdentity();out.clock=clock;
+  out.initialized=Input.World!=nullptr;out.active=Active;out.kind=int(Kind);out.phase=int(CurrentPhase);
+  out.epoch=Input.Epoch;out.predecessor_revision=Input.PredecessorRevision;
+  out.predecessor_columns=Input.PredecessorColumns;out.covered|=1; // Actual cooperative predecessor input source.
+  out.legacy_candidates=CompletedChunkFileCount;out.candidate_paths=ChunkFiles.size();out.candidate_index=ChunkFileIndex;out.covered|=2;
+  out.spatial=Input.SpatialRectangle;out.spatial_plan=Input.SpatialPlan;
+  out.spatial_rows=Spatial.SpatialColumnQueue.size();out.spatial_index=Spatial.SpatialColumnQueueIndex;
+  out.spatial_async_rows=Spatial.SpatialAsyncColumns.size();out.spatial_visited=Spatial.SpatialColumnsVisited;out.covered|=4;
+  out.world_bound=!out.initialized?!Active:Input.WorldBound && Input.World==&world && Input.Kind==Kind &&
+    !Input.Clock.expired() && !Input.Clock.owner_before(clock) && !clock.owner_before(Input.Clock);
+  out.legacy_known=!out.initialized || Input.LegacyKnown;out.spatial_known=!out.initialized || Input.SpatialKnown;
+  if(Input.SpatialPlan){const auto current=SpatialInputRectangle(Spatial.SpatialCenter,Spatial.SpatialRadius);
+    out.spatial_known&=current && current->min_x==out.spatial.min_x && current->max_x==out.spatial.max_x &&
+      current->min_z==out.spatial.min_z && current->max_z==out.spatial.max_z;}
+  return out;
+}
+
+bool UWorldCooperativeSession::IsTerrainInputSourceCurrent(const UWorld &world,const CooperativeTerrainInputSource &s) const noexcept
+{
+  if(!s.Complete())return false;
+  const auto c=ReadTerrainInputSource(world);
+  return c.Complete() && s.owner==c.owner && s.world==c.world && !s.clock.owner_before(c.clock) && !c.clock.owner_before(s.clock) &&
+    s.epoch==c.epoch && s.predecessor_revision==c.predecessor_revision && s.predecessor_columns==c.predecessor_columns &&
+    s.legacy_candidates==c.legacy_candidates && s.candidate_paths==c.candidate_paths && s.candidate_index==c.candidate_index &&
+    s.spatial.min_x==c.spatial.min_x && s.spatial.max_x==c.spatial.max_x && s.spatial.min_z==c.spatial.min_z && s.spatial.max_z==c.spatial.max_z &&
+    s.spatial_rows==c.spatial_rows && s.spatial_index==c.spatial_index && s.spatial_async_rows==c.spatial_async_rows && s.spatial_visited==c.spatial_visited &&
+    s.covered==c.covered && s.kind==c.kind && s.phase==c.phase && s.initialized==c.initialized && s.active==c.active &&
+    s.world_bound==c.world_bound && s.legacy_known==c.legacy_known && s.spatial_known==c.spatial_known && s.spatial_plan==c.spatial_plan;
 }
 
 CooperativeTerrainBounds UWorldCooperativeSession::GetTerrainColumnBounds(
@@ -1356,6 +1433,7 @@ bool UWorldCooperativeSession::AdvanceParallelGeneration(UWorld &world,
 bool UWorldCooperativeSession::LoadOneChunkFile(
     UWorld &world, const std::filesystem::path &path)
 {
+  NoteInputWorld(world);
   const std::string stem = path.stem().string();
   const size_t u1 = stem.find('_');
   const size_t u2 = stem.find('_', u1 + 1);
@@ -1462,6 +1540,7 @@ bool UWorldCooperativeSession::Tick(UWorld &world, IUProgressSink &sink,
                                      int chunkBudget, WorldSaveRelocation *relocation)
 try
 {
+  NoteInputWorld(world);
   if (!Active || Failed)
   {
     return true;
@@ -1519,7 +1598,9 @@ try
     world.GetChunkStorage().ApplyStorageMarkerFromDisk(FolderPath);
     Spatial.SpatialStreamingLoad =
         world.IsStreamingEnabled() && world.HasPersistedSave;
-    Spatial.SpatialRadius = world.RenderDistanceChunks + 1;
+    const int64_t spatial_radius=int64_t(world.RenderDistanceChunks)+1;
+    if(spatial_radius<0 || spatial_radius>INT_MAX)throw std::length_error("Cooperative spatial radius overflow");
+    Spatial.SpatialRadius = int(spatial_radius);
     Spatial.SpatialCenter = ResolveSpatialLoadCenter(world);
     CurrentPhase = Phase::ScanChunks;
     Report(sink, "entities", -1.f, "Loading entities...");
@@ -1969,6 +2050,8 @@ void UWorldCooperativeSession::HandlePhaseLoadChunks(UWorld &world,
                                                      IUProgressSink &sink,
                                                      int budget)
 {
+  NoteInputWorld(world);
+  if(!Spatial.SpatialStreamingLoad){Input.SpatialRectangle={};Input.SpatialKnown=true;}
   int loaded = 0;
   while (ChunkFileIndex < ChunkFiles.size() && loaded < budget)
   {
@@ -2002,6 +2085,7 @@ void UWorldCooperativeSession::HandlePhaseLoadChunks(UWorld &world,
     world.AllowProceduralFill = world.IsStreamingEnabled();
     if (Spatial.SpatialStreamingLoad && world.LoadedFromChunkSave)
     {
+      SealSpatialInput();
       Spatial.SpatialColumnQueue.clear();
       Spatial.SpatialAsyncColumns.clear();
       Spatial.SpatialColumnQueueIndex = 0;
@@ -2028,6 +2112,7 @@ void UWorldCooperativeSession::HandlePhaseLoadChunks(UWorld &world,
     }
     else
     {
+      Input.SpatialRectangle={};Input.SpatialKnown=true;
       BeginMeshWarmup(world);
     }
   }
@@ -2038,8 +2123,10 @@ void UWorldCooperativeSession::HandlePhaseSpatialChunks(UWorld &world,
                                                         IUProgressSink &sink,
                                                         int budget)
 {
-  const int total =
-      (2 * Spatial.SpatialRadius + 1) * (2 * Spatial.SpatialRadius + 1);
+  NoteInputWorld(world);
+  const auto rectangle=SpatialInputRectangle(Spatial.SpatialCenter,Spatial.SpatialRadius);
+  if(!rectangle)throw std::length_error("Cooperative spatial progress overflow");
+  const int total=int(*rectangle->CheckedCount());
   int queued = 0;
   while (Spatial.SpatialColumnQueueIndex < Spatial.SpatialColumnQueue.size() &&
          queued < budget)

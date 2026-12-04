@@ -2,6 +2,7 @@
 
 #include "Core/Progress/IUProgressSink.h"
 #include "World/Core/CooperativeTerrainBounds.h"
+#include "World/Core/CooperativeTerrainInputSource.h"
 #include "World/IO/ColumnSaveReceipt.h"
 #include <chrono>
 #include <climits>
@@ -34,7 +35,10 @@ class UWorldCooperativeSession
 {
   friend void RunTerrainSaveFailureProbe(UCore &core);
   friend struct CooperativeTerrainBoundsSourceProbe;
+  friend struct CooperativeTerrainInputSourceProbe;
 public:
+  CooperativeTerrainInputSource ReadTerrainInputSource(const UWorld &world) const noexcept;
+  bool IsTerrainInputSourceCurrent(const UWorld &world,const CooperativeTerrainInputSource &source) const noexcept;
   struct GenerationPoolDomain {const void *identity{nullptr};std::size_t workers{},pending{},active{};};
   GenerationPoolDomain GetGenerationPoolDomain() const;
   template<class Inspector> void InspectCatalogDomain(Inspector &out) const {
@@ -75,6 +79,20 @@ public:
   bool IsEnterVisualWarmupActive() const;
 
 private:
+  void BeginInputSource(const UWorld &world) noexcept;
+  void NoteInputWorld(const UWorld &world) noexcept;
+  static std::optional<TerrainColumnRectangle> SpatialInputRectangle(glm::ivec3 center,int radius) noexcept;
+  void SealSpatialInput();
+  struct FInputState
+  {
+    const UWorld *World{};
+    std::weak_ptr<const uint64_t> Clock;
+    uint64_t Epoch{},PredecessorRevision{},PredecessorColumns{};
+    TerrainColumnRectangle SpatialRectangle;
+    WorldCoopKind Kind{WorldCoopKind::Load};
+    bool WorldBound{},LegacyKnown{},SpatialKnown{},SpatialPlan{};
+  };
+  FInputState Input;
   void DrainPreparedViewMeshes(UWorld &world,
                                EnterWarmupStepSample &step_sample,
                                int meshBudget, int gateIters);

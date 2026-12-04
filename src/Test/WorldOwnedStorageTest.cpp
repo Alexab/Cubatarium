@@ -13,6 +13,7 @@
 #include "Test/TerrainSaveAdmissionSourceFixture.h"
 #include "Test/TerrainIoInstallSourceFixture.h"
 #include "Test/CooperativeTerrainBoundsSourceFixture.h"
+#include "Test/CooperativeTerrainInputSourceFixture.h"
 #include <fstream>
 #include <iostream>
 
@@ -89,6 +90,13 @@ int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;
   const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
+    if(argc==3&&std::string(argv[1])=="--cooperative-terrain-input-source")
+    {
+      Json result;
+      try {result=cutum::CooperativeTerrainInputSourceProbe::Run(argv[2]);}
+      catch(const std::exception &error){result={{"schema","cooperative-terrain-input-k02.v1"},{"status","FAIL"},{"exception",error.what()},{"N12_complete",false}};}
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
     if(argc==3&&std::string(argv[1])=="--cooperative-terrain-bounds-source")
     {
       Json result;
