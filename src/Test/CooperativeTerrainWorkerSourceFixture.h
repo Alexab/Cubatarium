@@ -3,12 +3,24 @@
 #include "World/Core/CooperativeParallelGenState.h"
 #include "WorldGen/Core/AllocatorOwnerCensus.h"
 #include <condition_variable>
+#include <cstdio>
 
 namespace cutum
 {
 struct CooperativeTerrainWorkerSourceProbe
 {
   using Json=nlohmann::json;using Session=UWorldCooperativeSession;
+  inline static std::atomic<const char *> DiagnosticStage{"not started"};
+  inline static std::atomic<const char *> DiagnosticWorker{"not started"};
+  struct TerminalDiagnostic
+  {
+    std::terminate_handler previous{std::set_terminate([]{
+      std::fprintf(stderr,"K04 terminate stage=%s worker=%s\n",DiagnosticStage.load(),DiagnosticWorker.load());
+      try{if(const auto e=std::current_exception())std::rethrow_exception(e);}
+      catch(const std::exception &e){std::fprintf(stderr,"K04 terminal exception=%s\n",e.what());}catch(...){std::fputs("K04 nonstandard terminal exception\n",stderr);}
+      std::fflush(stderr);std::abort();})};
+    ~TerminalDiagnostic(){std::set_terminate(previous);}
+  };
   static void Require(bool okay,const char *why){if(!okay)throw std::runtime_error(why);}
   static void Wait(Session &op){Require(op.ParallelGen&&op.ParallelGen->Pool.WaitIdleFor(std::chrono::seconds(15)),"actual cooperative workers finite idle");}
   static CooperativeTerrainWorkerSource View(Session &op,const UWorld &world,uint64_t upper)
@@ -44,6 +56,7 @@ struct CooperativeTerrainWorkerSourceProbe
   }
   static Json Run(const std::filesystem::path &report)
   {
+    TerminalDiagnostic diagnostic;DiagnosticStage="initial";
     Require(UWorldGenRefs::LoadFromFile("content/worldgen_refs.json")&&UObjectFeatureConfigStorage::LoadFromFile("content/object_features.json")&&UWorldGenPack::LoadPackId("default"),"production worker fixture content");
     const auto root=std::filesystem::path(report.string()+".data-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));Require(std::filesystem::create_directories(root),"fresh worker evidence folder");
     UObjectLibrary objects;UWorld world(nullptr,nullptr);CooperativeTerrainInputSourceProbe::Configure(world);world.ObjectLibrary=&objects;
@@ -124,14 +137,15 @@ struct CooperativeTerrainWorkerSourceProbe
     op.ParallelGen->Completed.DrainAll().clear();View(op,world,0);
 
     // Production dispatch retries an actual ordinary-new refusal with the same captured input.
+    DiagnosticStage="retry infrastructure";
     struct RefuseOnce final:UPipelineChunkPopulator
     {Gate &gate;std::atomic<int> calls{0};std::atomic<bool> wrong{false};RefuseOnce(UBlockRegistry &r,UObjectLibrary *o,Gate &g):UPipelineChunkPopulator(r,o,{}),gate(g){}
-      ChunkPopulateResult Populate(const ChunkPopulateRequest &r)override{const int n=++calls;if(r.settings.Seed!=41)wrong=true;if(n==1){gate.Pause();observation::Scope deny(0);return UPipelineChunkPopulator::Populate(r);}return UPipelineChunkPopulator::Populate(r);}};
+      ChunkPopulateResult Populate(const ChunkPopulateRequest &r)override{const int n=++calls;if(r.settings.Seed!=41)wrong=true;if(n==1){gate.Pause();DiagnosticWorker="inside ordinary-new refusal";observation::Scope deny(0);return UPipelineChunkPopulator::Populate(r);}DiagnosticWorker="normal retry or second request";return UPipelineChunkPopulator::Populate(r);}};
     Gate retry_gate;Resume retry_resume{retry_gate,&op};auto retry_settings=simple;retry_settings.Seed=41;retry_settings.SeedText=std::string(4096,'r');world.SetProceduralSettings(retry_settings);op.InitGenerationGrid(world,false);Require(op.EnsureParallelGenerationInfrastructure(world),"actual retry infrastructure");
     auto retry=std::make_unique<RefuseOnce>(*world.BlockRegistry,&objects,retry_gate);auto *retry_ptr=retry.get();op.ParallelGen->Populator=std::move(retry);op.AdvanceParallelGeneration(world,1);retry_gate.WaitFor(1);
-    world.SetProceduralSettings(newer);retry_gate.Release();Wait(op);Require(retry_ptr->calls>=3&&!retry_ptr->wrong&&!retry_gate.timeout,"same immutable captured request retries real ordinary allocation refusal");
+    DiagnosticStage="retry concurrent setting change";world.SetProceduralSettings(newer);DiagnosticStage="retry worker completion";retry_gate.Release();Wait(op);Require(retry_ptr->calls>=3&&!retry_ptr->wrong&&!retry_gate.timeout,"same immutable captured request retries real ordinary allocation refusal");
     auto retried=op.ParallelGen->Completed.DrainAll();Require(retried.size()==2&&op.WorkerSources->bank.Read().known==2,"actual returned retry outputs publish final source");retried.clear();
-    op.InitGenerationGrid(world,false);Require(op.EnsureParallelGenerationInfrastructure(world),"fresh default producer after retry");const auto before_index=op.Gen.GenChunkScheduleIndex;bool refused=false;
+    DiagnosticStage="submission refusal preparation";op.InitGenerationGrid(world,false);Require(op.EnsureParallelGenerationInfrastructure(world),"fresh default producer after retry");const auto before_index=op.Gen.GenChunkScheduleIndex;bool refused=false;
     {observation::Scope deny(0);try{op.AdvanceParallelGeneration(world,1);}catch(const std::bad_alloc &){refused=true;}}
     Require(refused&&op.Gen.GenChunkScheduleIndex==before_index&&!op.WorkerSources->bank.Read().leased,"submission refusal releases ticket and preserves actual grid demand");
     {auto loan=GenerationColumnSourceLease::TryCreate(op.WorkerSources,true);ChunkPopulateRequest invalid;invalid.chunkCoord={INT_MAX,0,0};invalid.outputSource=GenerationColumnSourceObserver(loan);bool rejected=false;
@@ -143,6 +157,7 @@ struct CooperativeTerrainWorkerSourceProbe
       auto revision=std::make_shared<GenerationResultSourceOwner>();revision->bank.Revision=UINT64_MAX;
       Require(!GenerationColumnSourceLease::TryCreate(revision,true)&&revision->bank.Read().overflow&&!revision->bank.Read().leased,"actual exhausted bank revision refuses without wrapping");}
 
+    DiagnosticStage="post-refusal install and retirement";
     // Successful actual consumer records the declaration before installation.
     op.AdvanceParallelGeneration(world,1);Wait(op);op.Gen.GenChunkScheduleIndex=op.Gen.GenChunkQueue.size();op.AdvanceParallelGeneration(world,1);Wait(op);
     const auto installed=op.ReadTerrainWorkerSource(world);Require(installed.Complete()&&installed.outputs.leased==0&&*installed.installed.CheckedCount()>0&&installed.OutputColumnsUpper()==installed.installed.CheckedCount(),"actual applied worker domain remains after last result release");
