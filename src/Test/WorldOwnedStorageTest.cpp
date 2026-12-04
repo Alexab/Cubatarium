@@ -23,6 +23,7 @@
 #include "Test/DirectTerrainWorldSourceFixture.h"
 #include "Test/ColumnRetentionOwnerSourceFixture.h"
 #include "Test/ColumnMetadataOwnerSourceFixture.h"
+#include "Test/ColumnRetrySampleSourceFixture.h"
 #include <fstream>
 #include <iostream>
 
@@ -99,6 +100,11 @@ int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;
   const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
+    if(argc==3&&std::string(argv[1])=="--column-retry-sample-source")
+    {
+      const auto result=cutum::CooperativeTerrainLifecycleSourceProbe::RunRetrySample(argv[2]);
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
     if(argc==3&&std::string(argv[1])=="--column-metadata-owner-source")
     {
       const auto result=cutum::CooperativeTerrainLifecycleSourceProbe::RunMetadata(argv[2]);

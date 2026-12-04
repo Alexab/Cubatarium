@@ -55,6 +55,14 @@ public:
   bool Empty() const { return Jobs.empty(); }
   bool IsSuspended() const { return Suspended; }
   size_t Size() const { return Jobs.size(); }
+  // Borrow only immutable members. A packet must recheck membership before
+  // dereferencing a pointer retained across a queue transfer or retirement.
+  const RelightJobSpec *FindJob(uint64_t id) const noexcept
+  {
+    if(!id)return nullptr;
+    for(const auto &job:Jobs)if(job.job_id==id)return &job;
+    return nullptr;
+  }
   bool ContainsColumnRequest(const RelightJobSpec &request) const
   {
     return ContainsColumnRelightRequest(Jobs, request);

@@ -14,6 +14,7 @@
 #include "World/Streaming/RequiredWorldDomain.h"
 #include "World/Streaming/CooperativeTerrainHandoffSource.h"
 #include "World/Streaming/ColumnRetentionOwnerSource.h"
+#include "World/Streaming/ColumnRetrySampleSource.h"
 #include "World/Streaming/StreamIngressPolicy.h"
 #include "World/Streaming/StreamingPressure.h"
 #include "World/View/FogRangeSmoother.h"
@@ -36,6 +37,7 @@ namespace cutum
 class UColumnFlowExecutor;
 
 class UWorld;
+struct RelightJobSpec;
 struct FastGenerationExitObservation;
 class UCore;
 class UWorldMeshService;
@@ -68,6 +70,10 @@ public:
       glm::ivec3 focus,int radius) const noexcept;
   bool IsColumnRetentionOwnerSourceCurrent(const UWorld &world,glm::ivec2 column,glm::ivec3 focus,
       int radius,const ColumnRetentionOwnerSource &source) const noexcept;
+  ColumnRetrySampleSource ReadColumnRetrySampleSource(const UWorld &world,uint64_t job_id,
+      glm::ivec3 focus,int radius) const noexcept;
+  bool IsColumnRetrySampleSourceCurrent(const UWorld &world,uint64_t job_id,glm::ivec3 focus,int radius,
+      const ColumnRetrySampleSource &source) const noexcept;
   UChunkGenerationRegistry &GetChunkGenTokens() { return ChunkGenTokens; }
   const UChunkGenerationRegistry &GetChunkGenTokens() const
   {
@@ -149,6 +155,9 @@ public:
   }
 
 private:
+  std::optional<bool> QueryColumnRetryOwnerCell(ColumnRetryOwnerCell cell,const UWorld &world,
+      const RelightJobSpec &job,glm::ivec3 focus,int radius) const noexcept;
+  bool CanRetireTerrainRetry(const UWorld &world,const RelightJobSpec &job,glm::ivec3 focus,int radius) const noexcept;
   std::optional<bool> QueryColumnRetentionOwnerCell(ColumnRetentionOwnerCell cell,const UWorld &world,
       glm::ivec2 column,glm::ivec3 focus,int radius) const noexcept;
   friend struct CooperativeTerrainLifecycleSourceProbe;

@@ -6270,6 +6270,76 @@ bool UWorldStreaming::IsColumnRetentionOwnerSourceCurrent(const UWorld &world,gl
   return source.Known()&&source.Same(ReadColumnRetentionOwnerSource(world,column,focus,radius));
 }
 
+std::optional<bool> UWorldStreaming::QueryColumnRetryOwnerCell(ColumnRetryOwnerCell cell,const UWorld &world,
+    const RelightJobSpec &job,glm::ivec3 focus,int radius) const noexcept
+{
+  const auto has_sample=[&](glm::ivec3 section){return world.GetRenderDemandStore().HasLightSampleDemand(section,
+    world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch(),world.GetStreamingFrameEpoch());};
+  switch(cell)
+  {
+  case ColumnRetryOwnerCell::ExplicitLifetime:return !job.follows_terrain_column_lifetime;
+  case ColumnRetryOwnerCell::EmptyInput:return job.block_positions.empty();
+  case ColumnRetryOwnerCell::Coarse:
+    if(job.block_positions.empty())return false;
+    {const auto c=UChunkManager::WorldToChunk(job.block_positions.front());return HasColumnWorkRetentionOwner(world,{c.x,c.z},focus,radius);}
+  case ColumnRetryOwnerCell::Metadata:
+    if(job.block_positions.empty())return false;
+    if(!world.Persistence)return std::nullopt;
+    {const auto c=UChunkManager::WorldToChunk(job.block_positions.front());return world.Persistence->HasTerrainColumnMetadataOwner({c.x,0,c.z});}
+  case ColumnRetryOwnerCell::KnownAir: if(!world.MeshService)return false;return std::any_of(job.known_air_output_sections.begin(),job.known_air_output_sections.end(),has_sample); // Actual known AIR retry retention guard.
+  case ColumnRetryOwnerCell::LightSample: if(!world.MeshService)return false;return std::any_of(job.light_sample_output_sections.begin(),job.light_sample_output_sections.end(),has_sample); // Actual light sample retry retention guard.
+  default:return std::nullopt;
+  }
+}
+
+bool UWorldStreaming::CanRetireTerrainRetry(const UWorld &world,const RelightJobSpec &job,glm::ivec3 focus,int radius) const noexcept
+{
+  // Preserve the production lifetime/input/coarse/metadata/AIR/sample order.
+  // Missing coverage retains the exact request at its real queue owner.
+  for(unsigned i=0;i<static_cast<unsigned>(ColumnRetryOwnerCell::Count);++i)
+  {
+    const auto owner=QueryColumnRetryOwnerCell(static_cast<ColumnRetryOwnerCell>(i),world,job,focus,radius);
+    if(!owner||*owner)return false;
+  }
+  return true;
+}
+
+ColumnRetrySampleSource UWorldStreaming::ReadColumnRetrySampleSource(const UWorld &world,uint64_t job_id,
+    glm::ivec3 focus,int radius) const noexcept
+{
+  ColumnRetrySampleSource out;out.world=&world;out.streaming=this;out.queue=&world.DeferredRelightRetries;
+  const auto &manager=world.BlockWorld.GetChunkManager();out.clock=manager.GetInputRevisionIdentity();out.input_revision=manager.GetInputRevision();
+  out.job_id=job_id;out.focus=focus;out.radius=radius;out.frame=world.GetStreamingFrameEpoch();out.streaming_revision=TerrainLifecycleRevision;
+  out.owned_service=world.GetStreamingService()==this;out.retry_count=world.DeferredRelightRetries.Size();out.suspended=world.DeferredRelightRetries.IsSuspended();
+  if(world.MeshService){out.mesh=world.MeshService.get();out.demand=&world.GetRenderDemandStore();
+    out.world_epoch=world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();out.lease_serial=world.GetRenderDemandStore().LightSampleLeaseSerial();}
+  const auto *job=world.DeferredRelightRetries.FindJob(job_id);out.job=job;out.member=job!=nullptr;
+  out.empty=!job_id&&world.DeferredRelightRetries.Empty();out.peers_known=out.empty;
+  if(!job)return out;
+  out.positions=job->block_positions.size();out.air_outputs=job->known_air_output_sections.size();out.sample_outputs=job->light_sample_output_sections.size();
+  out.peers_known=job->block_positions.empty();
+  if(!job->block_positions.empty()&&world.Persistence){const auto c=UChunkManager::WorldToChunk(job->block_positions.front());
+    out.peers_known=ReadColumnRetentionOwnerSource(world,{c.x,c.z},focus,radius).Known()&&
+      world.Persistence->ReadColumnMetadataOwnerSource(world,{c.x,0,c.z}).Known();}
+  for(unsigned i=0;i<static_cast<unsigned>(ColumnRetryOwnerCell::Count);++i)
+    if(const auto owner=QueryColumnRetryOwnerCell(static_cast<ColumnRetryOwnerCell>(i),world,*job,focus,radius))
+    {out.covered|=1u<<i;if(*owner)out.owners|=1u<<i;}
+  if(world.MeshService)
+  {
+    const auto active=[&](glm::ivec3 c){return world.GetRenderDemandStore().HasLightSampleDemand(c,out.world_epoch,out.frame);};
+    out.protected_outputs={static_cast<size_t>(std::count_if(job->known_air_output_sections.begin(),job->known_air_output_sections.end(),active)),
+      static_cast<size_t>(std::count_if(job->light_sample_output_sections.begin(),job->light_sample_output_sections.end(),active))};
+  }
+  return out;
+}
+
+bool UWorldStreaming::IsColumnRetrySampleSourceCurrent(const UWorld &world,uint64_t job_id,glm::ivec3 focus,int radius,
+    const ColumnRetrySampleSource &source) const noexcept
+{
+  // Read by ID first;never dereference a caller's potentially retired member.
+  return source.Known()&&source.Same(ReadColumnRetrySampleSource(world,job_id,focus,radius));
+}
+
 UWorldStreaming::RecordRetirementResult UWorldStreaming::RetireUnownedColumnRecords(
     UWorld &world, UColumnFlowExecutor &flow, glm::ivec3 center,
     int retention_radius, size_t budget, bool limit_history)
@@ -6344,21 +6414,7 @@ UWorldStreaming::RecordRetirementResult UWorldStreaming::RetireUnownedColumnReco
 
   const auto retries = world.DeferredRelightRetries.RetireTerrainColumns(visit_budget,
       [&](const RelightJobSpec &job) {
-        if (job.block_positions.empty())
-          return false;
-        const auto ground = UChunkManager::WorldToChunk(job.block_positions.front());
-        if (has_current_owner({ground.x, ground.z}) ||
-            persistence.HasTerrainColumnMetadataOwner({ground.x, 0, ground.z}))
-          return false;
-        if (!world.MeshService)
-          return true;
-        const auto epoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
-        const auto &demand = world.GetRenderDemandStore();
-        const auto has_sample = [&](glm::ivec3 section) {
-          return demand.HasLightSampleDemand(section, epoch, world.GetStreamingFrameEpoch());
-        };
-        return std::none_of(job.known_air_output_sections.begin(), job.known_air_output_sections.end(), has_sample) &&
-               std::none_of(job.light_sample_output_sections.begin(), job.light_sample_output_sections.end(), has_sample);
+        return CanRetireTerrainRetry(world,job,center,retention_radius);
       });
   result.retry_visited = retries.visited;
   result.retry_retired = retries.retired;

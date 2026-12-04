@@ -206,6 +206,8 @@ public:
       const std::function<void(glm::ivec3)> &visit,
       const std::function<bool(glm::ivec3)> &needs_work = {});
   size_t GetLightSampleQueueSize() const { return LightSampleQueue_.size(); }
+  // Existing producer identity;observing it adds no owner or per-row state.
+  uint64_t LightSampleLeaseSerial() const noexcept {return NextLightSampleLeaseId_;}
 
   /// Raise or coalesce desire. AlreadySatisfied when published meets desired.
   DemandResult NoteDemand(glm::ivec3 coord, uint64_t desired_geom_rev,
