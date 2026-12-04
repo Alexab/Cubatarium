@@ -52,8 +52,10 @@ struct CooperativeTerrainWorkerSourceProbe
     UBlockWorld scratch,edited;edited.SetBlock({1,1,1},8);auto &manager=scratch.GetChunkManager();
     const auto baseline=manager.GetMetadataAllocationSnapshot().live_bytes;const auto metadata=manager.GetMetadataAllocationResource();const auto refs=metadata.use_count();
     size_t requests=0,prepared=0;
-    {observation::Scope measured;std::optional<UPopulationScratchBudget> scope;scope.emplace(manager,BufferBudgetContext{});
-      prepared=manager.GetMetadataAllocationSnapshot().live_bytes-baseline;scope.reset();requests=observation::Snapshot().attempts;}
+    {observation::Scope measured;{
+      UBlockWorld exemplar;auto &actual=exemplar.GetChunkManager();const auto initial=actual.GetMetadataAllocationSnapshot().live_bytes;
+      const auto before=observation::Snapshot().attempts;std::optional<UPopulationScratchBudget> scope;scope.emplace(actual,BufferBudgetContext{});
+      requests=observation::Snapshot().attempts-before;prepared=actual.GetMetadataAllocationSnapshot().live_bytes-initial;scope.reset();}}
     Require(requests&&prepared==baseline&&!observation::Snapshot().live&&!observation::Snapshot().blocks,"fixed prepared backing is visible in actual metadata resource and all temporary requests retire");
     for(size_t cutoff=0;cutoff<requests;++cutoff)
     {
