@@ -3112,6 +3112,36 @@ int UChunkMeshCache::DropRemeshDirtyBeyondRadius(glm::ivec3 center_chunk,
     }
     return false;
   };
+  const auto trace_dirty_owner = [&](glm::ivec3 coord, const char *event)
+  {
+    static const auto target = []() -> std::optional<glm::ivec3>
+    {
+      const char *value = std::getenv("CUBA_TRACE_DIRTY_OWNER");
+      int x = 0, y = 0, z = 0;
+      if (value && std::sscanf(value, "%d,%d,%d", &x, &y, &z) == 3)
+        return glm::ivec3(x, y, z);
+      return {};
+    }();
+    static unsigned emitted = 0;
+    if (!target || coord != *target || emitted >= 64)
+      return;
+    ++emitted;
+    const auto published = GetMeshPublishRevs(coord);
+    std::ostringstream message;
+    message << "event=" << event << " coord=(" << coord.x << "," << coord.y
+            << "," << coord.z << ") origin=drop_remesh_beyond_radius"
+            << " center=(" << center_chunk.x << "," << center_chunk.y << ","
+            << center_chunk.z << ") keep_radius=" << keep_radius
+            << " keep_cy=" << keep_cy << " remesh_only=" << remesh_only
+            << " first_mesh=" << Dirty.IsFirstMesh(coord)
+            << " priority_remesh=" << Dirty.IsPriorityRemesh(coord)
+            << " drawable=" << HasDrawableGreedyMesh(coord)
+            << " published_draw=" << HasPublishedSectionDraw(coord)
+            << " provisional=" << HasProvisionalLightPreview(coord)
+            << " geometry_revision=" << MeshRevisions.Current(coord)
+            << " published_geometry_revision=" << published.geom_rev;
+    CubatariumLogInfo("DirtyOwner", message.str());
+  };
   const auto has_live_light_repair_ticket = [this](glm::ivec3 coord)
   { return IsLightRepairRemesh && IsLightRepairRemesh(coord); };
   int dropped = 0;
@@ -3127,6 +3157,7 @@ int UChunkMeshCache::DropRemeshDirtyBeyondRadius(glm::ivec3 center_chunk,
       ++it;
       continue;
     }
+    trace_dirty_owner(*it, "visit");
     // A visible LightRepair obligation can live in the ordinary remesh lane
     // while its column ticket remains active. Pruning by queue class alone
     // repeatedly erased those slices after stop, then the visual census
@@ -3147,6 +3178,7 @@ int UChunkMeshCache::DropRemeshDirtyBeyondRadius(glm::ivec3 center_chunk,
       ++it;
       continue;
     }
+    trace_dirty_owner(*it, "drop");
     RemeshAfterApply.erase(*it);
     it = Dirty.RemoveAt(it);
     ++dropped;
