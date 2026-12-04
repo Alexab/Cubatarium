@@ -1,0 +1,129 @@
+{
+  "schema": "s4.02.a05.n11-ii.i04.read-admission-source.v1",
+  "status": "PASS_SCOPED_N11_II_I04_ACTUAL_READ_ADMISSION_SOURCE",
+  "date": "2026-12-04",
+  "source_commit": "60629ec35655c4fdb62ddd95d2fdc8bfa5331100",
+  "source_sha256": "306a8d9eb5e2d2f04645c19edb91b293c8c32e622bc52a01820cc6774370048b",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N11_II_I04_READ_ADMISSION_CONTRACT_2026_12_04.json",
+    "size_bytes": 4658,
+    "sha256": "fed7478e3dc1864b689c932315bf4b28be3f4915f9d51392668d14c40fa97d31"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i04-read-admission-execution-r1/checkpoint-r1/i04-acceptance.json",
+    "schema": "a05-n11-i04-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N11_I04_READ_ADMISSION_SOURCE"
+  },
+  "acceptance_precondition": "This I04 receipt and4/8 N11 case count require committed witness linking all6 subchecks,current source/builds,actual request/retry/expiry/data transitions,original full World/IO consumers,and committed receipt/plan/index/ledger. N11 remains OPEN;phaseII only1/3,A05 unchanged10/32.",
+  "accepted_increment": "Fixed read-only source binds actual Persistence32-plan and256 combined active/cooldown producer caps,existing IO admission source,weak world identity,storage identity and folder revision. Current counts are observations,not producer bounds. Inactive IO is explicitly known-empty and getter never initializes it. No new instance fields/counters or payload leases. Missing/zero/overflow/below-live/forged/foreign/retired/folder-stale sources reject. Actual31 cold plans retain the reserved lane;resident request takes32nd;33rd refuses. Real invalid saved frames traverse existing read/decode/finalize retry logic and produce256 cooldown owners;257th refuses. Existing coordinate defers during default cooldown,then actual expiry admits it again;resident data survives cancellation.",
+  "accepted_N11_case": "I04",
+  "I04_subchecks": [
+    {
+      "id": "R1",
+      "status": "PASS"
+    },
+    {
+      "id": "R2",
+      "status": "PASS"
+    },
+    {
+      "id": "R3",
+      "status": "PASS"
+    },
+    {
+      "id": "R4",
+      "status": "PASS"
+    },
+    {
+      "id": "R5",
+      "status": "PASS"
+    },
+    {
+      "id": "R6",
+      "status": "PASS"
+    }
+  ],
+  "N11_cases_complete": 4,
+  "N11_cases_total": 8,
+  "N11_phases_complete": 1,
+  "N11_phases_total": 3,
+  "N11_II_cases_complete": 1,
+  "N11_II_cases_total": 3,
+  "N11_complete": false,
+  "remaining_N11_cases": [
+    "I05",
+    "I06",
+    "I07",
+    "I08"
+  ],
+  "A05_cases_complete": 10,
+  "A05_cases_total": 32,
+  "A05_new_original_cases_closed": 0,
+  "prior_phaseI_receipt": {
+    "path": "docs/streaming/S4_02_A05_N11_I_IO_ADMISSION_SOURCE_2026_12_04.json",
+    "size_bytes": 5359,
+    "sha256": "9f35ab3720b8e82406139fef22ac9a421343e710b6d16ff7c89bb1055cb31fec"
+  },
+  "prior_phaseI_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-i-io-admission-source-execution-r1/checkpoint-r1/n11-i-acceptance.json",
+    "schema": "a05-n11-i-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N11_I_IO_ADMISSION_SOURCE"
+  },
+  "acceptance": {
+    "actual_plan_limit": 32,
+    "actual_combined_plan_cooldown_limit": 256,
+    "ordinary_cold_plan_limit": 31,
+    "resident_reserved_plan_accepted": true,
+    "actual_failed_read_cooldowns": 256,
+    "read_obligations_upper": 512,
+    "obligation_upper_is_not_column_or_global_N": true,
+    "query_count": 8,
+    "query_requests": 0,
+    "engine_instance_fields_added": 0,
+    "world_and_folder_epoch_binding": true,
+    "world_retirement_rejected": true,
+    "source_omission": "EXPECTED_FAIL_ACTUAL_COMBINED_CAP_ROW_WITH_DATA_PRESERVED",
+    "exact_restore": true,
+    "original_full_world_consumer": "PASS_EXACT_ORDINARY_BYTES_REFUSAL_RETRY_FINAL0",
+    "original_full_io_consumer": "PASS",
+    "original_data_retained": true
+  },
+  "fixture_clock_control": "Only already production-created cooldown deadlines extended for pressure;actual default defer and actual future-clock expiry separately checked",
+  "clock_control_limits": "Only already production-created cooldown timestamps were extended after each actual failure wave to make cap pressure independent of filesystem speed. No owners inserted by fixture,no cap modified,no observed count used as bound. Default same-key defer and real expiry function tested separately.",
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i04-read-admission-execution-r1/independent-verification.json",
+    "size_bytes": 11337,
+    "sha256": "469dbdc5b61fb2a7dec38317f3ee5728840a419525d284591067954b090cad94"
+  },
+  "protected_refs_count": 35,
+  "metrics": {
+    "scope": "Measured I04 increment only;no forecast",
+    "coding_active_seconds": null,
+    "I04_subchecks_expected": 6,
+    "I04_subchecks_pass": 6,
+    "I04_subchecks_untested": 0,
+    "genuine_expected_fail_controls": 1,
+    "original_full_consumers": [
+      "world_owned_storage_test",
+      "async_io_storage_test"
+    ],
+    "build_seconds": 212.24766830005683,
+    "verification_seconds": 8.650811300147325,
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "A05": "IN_PROGRESS",
+  "LIMIT-C1.Q01": "CHECK",
+  "LIMIT-C1.Q02": "CHECK",
+  "whole_N_qualified": false,
+  "whole_domain_qualified": false,
+  "canonical_current_source_verified": false,
+  "desktop_native_run": false,
+  "scope_preserved": "I04 read obligations512 are not complete column N. I05 save/ACK/receipt/pending-mark producer provenance and resident overlap and I06 validated install footprint/partial/AIR/cancel/world association remain mandatory,then I07/I08 full N11. Public uncredited markers cannot qualify from current count. Accepted I01-I03/N10/A01/A02/P1/N09 retained. Full N12-N16/P3/P4/A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81/OS scan/full audit restart. Canonical exact Windows Release/provenance before later native/final acceptance.",
+  "next_action": "N11II I05 actual save/ACK/receipt/pending-marker provenance and resident overlap;public manual uncredited markers cannot qualify from current count. Then I06 validated install footprint/partial/AIR/cancel/world association and I07/I08 full N11. All S0-S6 retained.",
+  "agent_policy": "Sequential root,no agents without acute necessity"
+}

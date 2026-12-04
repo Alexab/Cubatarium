@@ -1572,7 +1572,9 @@
         "docs/streaming/S4_02_A05_N10_III_PARITY_ORACLE_QUALIFICATION_2026_12_04.json",
         "docs/streaming/S4_02_A05_N10_GENERATION_SOURCE_2026_12_04.json",
         "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_CONTRACT_2026_12_04.json",
-        "docs/streaming/S4_02_A05_N11_I_IO_ADMISSION_SOURCE_2026_12_04.json"
+        "docs/streaming/S4_02_A05_N11_I_IO_ADMISSION_SOURCE_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N11_II_I04_READ_ADMISSION_CONTRACT_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N11_II_I04_READ_ADMISSION_SOURCE_2026_12_04.json"
       ],
       "case_ids": [
         "LIMIT-C1.Q01",
@@ -1844,13 +1846,34 @@
             "status": "PASS_COMMITTED_SCOPED_N11_I_IO_ADMISSION_SOURCE"
           },
           "next": "N11_II_I04_I05_I06"
+        },
+        {
+          "increment": "N11II I04 actual read-plan and combined cooldown source",
+          "status": "PASS_SCOPED_N11_II_I04_ACTUAL_READ_ADMISSION_SOURCE",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A05_N11_II_I04_READ_ADMISSION_SOURCE_2026_12_04.json",
+            "size_bytes": 6592,
+            "sha256": "405f23b09d813673a5e28517bb82dfcb16536e6590032fdd5967b1a7cb219b35"
+          },
+          "source_commit": "60629ec35655c4fdb62ddd95d2fdc8bfa5331100",
+          "N11_cases": "4/8",
+          "N11_II_cases": "1/3",
+          "N11_complete": false,
+          "A05_cases": "10/32_UNCHANGED",
+          "whole_N_qualified": false,
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i04-read-admission-execution-r1/checkpoint-r1/i04-acceptance.json",
+            "schema": "a05-n11-i04-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_N11_I04_READ_ADMISSION_SOURCE"
+          },
+          "next": "N11_II_I05_THEN_I06"
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N11_I_ACCEPTED_II_NEXT",
+        "status": "IN_PROGRESS_P2_N11_II_I04_ACCEPTED_I05_NEXT",
         "certificate": {
           "path": "docs/streaming/S4_02_A05_N10_GENERATION_SOURCE_2026_12_04.json",
           "size_bytes": 21273,
@@ -1903,7 +1926,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N11_II_PERSISTENCE_PLAN_SAVE_METADATA_AND_RESIDENT_OVERLAP",
+        "current_substep": "N11_II_I05_SAVE_METADATA_MARK_PROVENANCE_THEN_I06_INSTALL_RESIDENT_OVERLAP",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -2054,26 +2077,26 @@
           "status": "PASS_COMMITTED_SCOPED_N09_RESIDENCY_SOURCE"
         },
         "io_source_execution": {
-          "status": "IN_PROGRESS_N11_I_ACCEPTED_II_NEXT",
+          "status": "IN_PROGRESS_N11_II_I04_ACCEPTED_I05_NEXT",
           "contract": {
             "path": "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_CONTRACT_2026_12_04.json",
             "size_bytes": 5215,
             "sha256": "5d54dd3ee0bc84c61259e49af9ad851114a47102b86585c99c03d174c79ec68a"
           },
           "certificate": {
-            "path": "docs/streaming/S4_02_A05_N11_I_IO_ADMISSION_SOURCE_2026_12_04.json",
-            "size_bytes": 5359,
-            "sha256": "9f35ab3720b8e82406139fef22ac9a421343e710b6d16ff7c89bb1055cb31fec"
+            "path": "docs/streaming/S4_02_A05_N11_II_I04_READ_ADMISSION_SOURCE_2026_12_04.json",
+            "size_bytes": 6592,
+            "sha256": "405f23b09d813673a5e28517bb82dfcb16536e6590032fdd5967b1a7cb219b35"
           },
-          "cases_complete": 3,
+          "cases_complete": 4,
           "cases_total": 8,
           "completed_cases": [
             "I01",
             "I02",
-            "I03"
+            "I03",
+            "I04"
           ],
           "remaining_cases": [
-            "I04",
             "I05",
             "I06",
             "I07",
@@ -2083,13 +2106,31 @@
           "phases_total": 3,
           "last_completed_phase": "N11_I",
           "current_phase": "N11_II",
-          "current_substep": "I04_PLAN_AND_RETRY_SOURCE_I05_SAVE_MARK_PROTOCOL_I06_INSTALL_RESIDENT_OVERLAP",
+          "current_substep": "I05_SAVE_ACK_RECEIPT_PENDING_MARK_PROVENANCE_THEN_I06_INSTALL_RESIDENT_OVERLAP",
           "N11_complete": false,
           "whole_N_qualified": false,
           "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i04-read-admission-execution-r1/checkpoint-r1/i04-acceptance.json",
+            "schema": "a05-n11-i04-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_N11_I04_READ_ADMISSION_SOURCE"
+          },
+          "last_completed_case": "I04",
+          "phaseII_cases_complete": 1,
+          "phaseII_cases_total": 3,
+          "phaseI_accepted_receipt": {
+            "path": "docs/streaming/S4_02_A05_N11_I_IO_ADMISSION_SOURCE_2026_12_04.json",
+            "size_bytes": 5359,
+            "sha256": "9f35ab3720b8e82406139fef22ac9a421343e710b6d16ff7c89bb1055cb31fec"
+          },
+          "phaseI_required_committed_witness": {
             "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-i-io-admission-source-execution-r1/checkpoint-r1/n11-i-acceptance.json",
             "schema": "a05-n11-i-committed-acceptance.v1",
             "status": "PASS_COMMITTED_SCOPED_N11_I_IO_ADMISSION_SOURCE"
+          },
+          "I04_contract": {
+            "path": "docs/streaming/S4_02_A05_N11_II_I04_READ_ADMISSION_CONTRACT_2026_12_04.json",
+            "size_bytes": 4658,
+            "sha256": "fed7478e3dc1864b689c932315bf4b28be3f4915f9d51392668d14c40fa97d31"
           }
         }
       },
@@ -2187,6 +2228,22 @@
         "original_full_consumer": "PASS",
         "build_seconds": 182.2619082001038,
         "verification_seconds": 6.783208699896932,
+        "agent_count_launched": 0,
+        "forecast": null
+      },
+      "metrics_n11_i04_increment_only": {
+        "scope": "Measured I04 increment only;no forecast",
+        "coding_active_seconds": null,
+        "I04_subchecks_expected": 6,
+        "I04_subchecks_pass": 6,
+        "I04_subchecks_untested": 0,
+        "genuine_expected_fail_controls": 1,
+        "original_full_consumers": [
+          "world_owned_storage_test",
+          "async_io_storage_test"
+        ],
+        "build_seconds": 212.24766830005683,
+        "verification_seconds": 8.650811300147325,
         "agent_count_launched": 0,
         "forecast": null
       }
