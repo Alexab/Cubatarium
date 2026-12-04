@@ -22,7 +22,7 @@ struct WorldRecordWriterAllocationWitness
     {
       ++w->node_requests;
       w->source_before&=source.Known()&&source.world==&w->world&&source.store==&store&&
-        source.manager==&w->world.BlockWorld.GetChunkManager()&&source.last.api==ColumnRecordBirthCell::Emerge&&
+        source.manager==&w->world.GetBlockWorld().GetChunkManager()&&source.last.api==ColumnRecordBirthCell::Emerge&&
         source.last_frame==w->world.GetStreamingFrameEpoch()&&source.AttemptsUpper()>store.Size();
     }
   }
