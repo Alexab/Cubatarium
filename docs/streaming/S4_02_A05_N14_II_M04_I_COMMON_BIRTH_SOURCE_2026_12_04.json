@@ -1,0 +1,167 @@
+{
+  "schema": "s4.02.a05.n14-m04-i.common-birth-source.v1",
+  "status": "PASS_SCOPED_N14_M04_I_B01_B02_REQUIRES_COMMITTED_WITNESS",
+  "date": "2026-12-04",
+  "source_commit": "b6e11a9dbdba14c7a8fce0b94ce69fd7809e597b",
+  "source_sha256": "9964e82c95bc6dd748a66eac5c137b128716daec4094748a995bfa1d709bc2e0",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N14_II_M04_I_COMMON_SOURCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 4221,
+    "sha256": "4613c3250314ca244235e3f5df516860f69bd89fabcf2215c93a771c0e1d7a37"
+  },
+  "parent_contract": {
+    "path": "docs/streaming/S4_02_A05_N14_II_M04_RECORD_BIRTH_CONTRACT_2026_12_04.json",
+    "size_bytes": 13065,
+    "sha256": "68fcff58dd22b280a3e6763639ac71daa5d3a96206f79f1243e97224af7b6dbf"
+  },
+  "writer_inventory": {
+    "path": "docs/streaming/S4_02_A05_N14_II_M04_WRITER_INVENTORY_2026_12_04.json",
+    "size_bytes": 11383,
+    "sha256": "85c307f8c995732807fa250fde774fceae6dc4f8d4cac6cb2e714cca87b9fcef"
+  },
+  "prior_M03_certificate": {
+    "path": "docs/streaming/S4_02_A05_N14_II_M03_RETRY_SAMPLE_SOURCE_2026_12_04.json",
+    "size_bytes": 13127,
+    "sha256": "4dcee0760869b3273a5b9f1d72d9984de019259d3daf24447aac65832cb55d73"
+  },
+  "prior_M03_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m03-retry-sample-execution-r2/checkpoint-r1/n14-m03-acceptance.json",
+    "schema": "a05-n14-m03-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N14_M03_RETRY_SAMPLE_OWNERS"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m04-record-birth-execution-r1/checkpoint-r1/n14-m04-i-acceptance.json",
+    "schema": "a05-n14-m04-i-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N14_M04_I_COMMON_BIRTH_SOURCE"
+  },
+  "accepted_increment": "B01/B02 only:common actual bound UWorld/store/manager/input-clock/frame birth contribution before real node insertion. All11 APIs retain actual input/field behavior,new/existing/no-op branches,real node refusal and retry. Fixed declaration state does not enumerate nodes to produce its upper contribution;live-node comparison is only a sanity check. Actual input witness is observed at the real allocation boundary through a test-only ordinary-new observer,with no production test hook or owning callback. Physical store membership,retirement and source epoch remain distinct. The declaration sum since actual clear is a conservative current common contribution,not a configured finite future envelope. B03-B08 remain OPEN;actual high-level writer semantic domains and final full M04 not yet qualified.",
+  "original_case": "N14",
+  "subcase": "M04.I",
+  "groups": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D6"
+  ],
+  "current_routes": {
+    "focused": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m04-record-birth-execution-r1\\restored-focused-r1\\outcome.json",
+      "sha256": "8bd45db0e0564ef7f288284bd4eb313fd12b1e4adc7d81030bd8abb47e9510dd",
+      "bytes": 670667
+    },
+    "world": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m04-record-birth-execution-r1\\restored-world-r1\\outcome.json",
+      "sha256": "2e33f641c817b9fb519e6591d1fa64df4ef9c9b5c80dbcf0be0d72374a00b653",
+      "bytes": 670603
+    },
+    "root": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m04-record-birth-execution-r1\\restored-root-r1\\outcome.json",
+      "sha256": "6c4757dcaae07954929b96353d1611de0d302eb64b318e9cbbf4e3e3a434bf07",
+      "bytes": 670599
+    },
+    "flow": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m04-record-birth-execution-r1\\restored-flow-r1\\outcome.json",
+      "sha256": "7b40e641f731e7bc35f6f632648e2e46ff2e924a59887807372c82eee9460277",
+      "bytes": 670200
+    }
+  },
+  "source_freeze": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m04-record-birth-execution-r1/source-freeze.json",
+    "size_bytes": 336780,
+    "sha256": "294b1ecd7a0baa6a1bf42d923a6871f920d5fe73e0e59e1d59b1e6c0cbf0252e"
+  },
+  "genuine_omission_control": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m04-record-birth-execution-r1/control-r1/run/outcome.json",
+    "size_bytes": 670654,
+    "sha256": "14dc3c092e6716f97feabbac1d4422e8ce706b3954aa307a2b6f5379efd7301a"
+  },
+  "exact_restoration": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m04-record-birth-execution-r1/control-r1/restoration.json",
+    "size_bytes": 334631,
+    "sha256": "2b467f32938d3ba556d4d0387d1adaf9c6f15bf26f3cd6183ee4ea587b643fe2"
+  },
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m04-record-birth-execution-r1/independent-verification.json",
+    "size_bytes": 14899,
+    "sha256": "1eac77a327c5effaf0ef38eb81fa723a2a0a122c5b290fd0d793b88232971cc4"
+  },
+  "independent_reader_execution": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m04-record-birth-execution-r1/independent-reader-r1/outcome.json",
+    "size_bytes": 669828,
+    "sha256": "d481106a99bba951c2405a5c910b03c9ceb9627bc1819a764694a9aa9e51ca6d"
+  },
+  "metrics": {
+    "store_api_rows": 11,
+    "node_refusal_prefixes": 11,
+    "runtime_writer_inventory": 28,
+    "probe_writer_inventory": 12,
+    "focused_passes": 2,
+    "affected_routes": 4,
+    "genuine_omission_controls": 1,
+    "omission_boundary": [
+      true,
+      true,
+      false
+    ],
+    "exact_source_restoration": true,
+    "queries_each_state": 8,
+    "ordinary_query_requests": 0,
+    "forged_controls": 11,
+    "record_node_bytes": 304,
+    "record_sentinel_bytes": 304,
+    "fixed_store_source_bytes": 200,
+    "new_per_record_fields": 0,
+    "new_heap_owners": 0,
+    "world_bytes": 19600,
+    "world_coallocated_bytes": 19616,
+    "raw_refs_verified": 49,
+    "scope": "M04.I B01/B02 common creation contribution only;B03-B08 and full M04 OPEN",
+    "byte_ABI": "current Windows MSVC tested allocator layout only;provider ABI gating still required B06",
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "packages": "35/42",
+  "cards_remaining": 23,
+  "N14_cases": "3/8",
+  "N14_phases": "1/3",
+  "M04_cases": "2/8",
+  "M04_phases": "1/3",
+  "B01_complete": true,
+  "B02_complete": true,
+  "M04_complete": false,
+  "N14_complete": false,
+  "A05_cases": "13/32",
+  "A05_P2_cases": "5/8",
+  "whole_N_qualified": false,
+  "whole_default18_or_process_qualified": false,
+  "canonical_current_source_verified": false,
+  "desktop_native_run": false,
+  "full_native_visual_performance_qualified": false,
+  "full_S0_S6_complete": false,
+  "remaining_M04_cases": [
+    "B03",
+    "B04",
+    "B05",
+    "B06",
+    "B07",
+    "B08"
+  ],
+  "remaining_N14_cases": [
+    "M04",
+    "M05",
+    "M06",
+    "M07",
+    "M08"
+  ],
+  "limitations": [
+    "Current Windows MSVC allocator node/sentinel304 only;NodeBytesUpper requires explicit supported-ABI gating in full B06 before any portable/default/global qualification.",
+    "Inventory28 runtime and12 gated probe callsites is navigation/coverage,not production producer bound. B03-B05 actual higher-level invoking owner/input/protocol joins still required.",
+    "No canonical desktop/native/visual/performance qualification in this increment.",
+    "Full M05 signed boundary/lifecycle,M06 finite checked producer/transient union,N15/N16/P3/P4 and original A-V/S0-S6 requirements and thresholds remain."
+  ],
+  "next_action": "35/42 packages;23 cards;A05 remains13/32,P2 5/8;N13 full8 and M01-M03 accepted,N14 remains3/8,phases1/3. M04.I common birth B01/B02 accepted2/8,phase1/3 only with scoped committed witness. Actual bound world/store source declares before real new-key node insertion for all11 APIs;exact actual arguments and no-op branches retained. Eleven real ordinary node refusals preserve existing data/record and conservative declaration,then original retries succeed. Genuine actual Raw getter omission gives[true,true,false],data/nodes intact;exact restoration. Four current Release routes and independent49-artifact reader PASS. Eight current/stale/empty/unknown passive queries allocate0;11 forged controls reject;node/sentinel304 unchanged,actual fixed store state200 bytes,world19600/coallocated19616 with no added allocation requests or per-record fields. This is a current common creation contribution,not a future/configured producer ceiling. Byte claim is current Windows MSVC host only;full B06 must gate byte provider to actual supported allocator ABI. NEXT M04.II B03 actual World/MarkRelit writers,B04 actual flow/default scheduler/4 intents/refusal/replay,B05 actual coordinator/publication/debt/neighbor and gated probe provenance;then M04.III B06 lifecycle/ABI/byte,B07 final14 current routes and native if required,B08 full M04 witness. Full M04 and N14 M05-M08,N15/N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain OPEN. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no parallel agents without acute necessity."
+}

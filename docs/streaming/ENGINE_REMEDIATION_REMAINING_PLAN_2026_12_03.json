@@ -1625,7 +1625,11 @@
         "docs/streaming/S4_02_A05_N14_II_M02_METADATA_SOURCE_2026_12_04.json",
         "docs/streaming/S4_02_A05_N14_II_M03_RETRY_SAMPLE_CONTRACT_2026_12_04.json",
         "docs/streaming/S4_02_A05_N14_II_M03_FIXTURE_ANCHOR_2026_12_04.json",
-        "docs/streaming/S4_02_A05_N14_II_M03_RETRY_SAMPLE_SOURCE_2026_12_04.json"
+        "docs/streaming/S4_02_A05_N14_II_M03_RETRY_SAMPLE_SOURCE_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N14_II_M04_RECORD_BIRTH_CONTRACT_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N14_II_M04_I_COMMON_SOURCE_CONTRACT_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N14_II_M04_WRITER_INVENTORY_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N14_II_M04_I_COMMON_BIRTH_SOURCE_2026_12_04.json"
       ],
       "case_ids": [
         "LIMIT-C1.Q01",
@@ -2287,13 +2291,36 @@
             "status": "PASS_COMMITTED_SCOPED_N14_M03_RETRY_SAMPLE_OWNERS"
           },
           "next": "N14.II M04-M06"
+        },
+        {
+          "increment": "N14.II M04.I B01/B02 common record birth source",
+          "status": "PASS_SCOPED_N14_M04_I_B01_B02_REQUIRES_COMMITTED_WITNESS",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A05_N14_II_M04_I_COMMON_BIRTH_SOURCE_2026_12_04.json",
+            "size_bytes": 9280,
+            "sha256": "caa522c0cade4f66d7b30a0e807f76572238aa8bba9930f4e6f503952375f49d"
+          },
+          "source_commit": "b6e11a9dbdba14c7a8fce0b94ce69fd7809e597b",
+          "M04_cases": "2/8",
+          "M04_phases": "1/3",
+          "M04_complete": false,
+          "N14_cases": "3/8",
+          "N14_complete": false,
+          "A05_cases": "13/32",
+          "A05_P2_cases": "5/8",
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m04-record-birth-execution-r1/checkpoint-r1/n14-m04-i-acceptance.json",
+            "schema": "a05-n14-m04-i-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_N14_M04_I_COMMON_BIRTH_SOURCE"
+          },
+          "next": "M04.II B03-B05 actual high-level writer provenance"
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N14_M03_ACCEPTED_M04_NEXT",
+        "status": "IN_PROGRESS_P2_N14_M04_I_COMMON_SOURCE_ACCEPTED_M04_II_NEXT",
         "certificate": {
           "path": "docs/streaming/S4_02_A05_N13_DIRECT_MUTATION_SOURCE_2026_12_04.json",
           "size_bytes": 31218,
@@ -2346,7 +2373,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M04_ACTUAL_RECORD_BIRTH_FLOW_PUBLISH_DEBT_PRODUCERS_BEFORE_INSERT",
+        "current_substep": "N14_II_M04_II_B03_ACTUAL_WORLD_MARKRELIT_WRITER_PROVENANCE_BEFORE_INSERT",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -2847,7 +2874,7 @@
           "phaseIII_cases_total": 2
         },
         "record_only_source_execution": {
-          "status": "IN_PROGRESS_M03_ACCEPTED_WITH_REQUIRED_WITNESS_M04_NEXT",
+          "status": "IN_PROGRESS_M04_I_B01_B02_ACCEPTED_M04_II_B03_NEXT",
           "contract": {
             "path": "docs/streaming/S4_02_A05_N14_RECORD_ONLY_CONTRACT_2026_12_04.json",
             "size_bytes": 7993,
@@ -2877,7 +2904,7 @@
           "last_completed_case": "M03",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M04_ACTUAL_RECORD_BIRTH_FLOW_PUBLISH_DEBT_PRODUCERS_BEFORE_INSERT",
+          "current_substep": "M04_II_B03_ACTUAL_WORLD_MARKRELIT_WRITER_PROVENANCE_BEFORE_INSERT",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -2931,6 +2958,59 @@
             "path": "docs/streaming/S4_02_A05_N14_II_M03_FIXTURE_ANCHOR_2026_12_04.json",
             "size_bytes": 1511,
             "sha256": "d45542248d416fe007608aa8149b9c9f9ca42f6a8528a99ca94cfe005a1d187e"
+          },
+          "record_birth_source_execution": {
+            "status": "IN_PROGRESS_M04_I_B01_B02_ACCEPTED_WITH_REQUIRED_WITNESS_B03_NEXT",
+            "contract": {
+              "path": "docs/streaming/S4_02_A05_N14_II_M04_RECORD_BIRTH_CONTRACT_2026_12_04.json",
+              "size_bytes": 13065,
+              "sha256": "68fcff58dd22b280a3e6763639ac71daa5d3a96206f79f1243e97224af7b6dbf"
+            },
+            "common_source_contract": {
+              "path": "docs/streaming/S4_02_A05_N14_II_M04_I_COMMON_SOURCE_CONTRACT_2026_12_04.json",
+              "size_bytes": 4221,
+              "sha256": "4613c3250314ca244235e3f5df516860f69bd89fabcf2215c93a771c0e1d7a37"
+            },
+            "writer_inventory": {
+              "path": "docs/streaming/S4_02_A05_N14_II_M04_WRITER_INVENTORY_2026_12_04.json",
+              "size_bytes": 11383,
+              "sha256": "85c307f8c995732807fa250fde774fceae6dc4f8d4cac6cb2e714cca87b9fcef"
+            },
+            "certificate": {
+              "path": "docs/streaming/S4_02_A05_N14_II_M04_I_COMMON_BIRTH_SOURCE_2026_12_04.json",
+              "size_bytes": 9280,
+              "sha256": "caa522c0cade4f66d7b30a0e807f76572238aa8bba9930f4e6f503952375f49d"
+            },
+            "required_postcommit_witness": {
+              "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m04-record-birth-execution-r1/checkpoint-r1/n14-m04-i-acceptance.json",
+              "schema": "a05-n14-m04-i-committed-acceptance.v1",
+              "status": "PASS_COMMITTED_SCOPED_N14_M04_I_COMMON_BIRTH_SOURCE"
+            },
+            "cases_complete": 2,
+            "cases_total": 8,
+            "completed_cases": [
+              "B01",
+              "B02"
+            ],
+            "remaining_cases": [
+              "B03",
+              "B04",
+              "B05",
+              "B06",
+              "B07",
+              "B08"
+            ],
+            "phases_complete": 1,
+            "phases_total": 3,
+            "last_completed_case": "B02",
+            "last_completed_phase": "M04.I",
+            "current_phase": "M04.II",
+            "current_substep": "B03_ACTUAL_WORLD_MARKRELIT_WRITER_PROVENANCE_BEFORE_INSERT",
+            "B01_complete": true,
+            "B02_complete": true,
+            "M04_complete": false,
+            "N14_complete": false,
+            "whole_N_qualified": false
           }
         }
       },
@@ -3435,6 +3515,36 @@
         "scope": "M03 exact retry/sample current classification only;not complete producer bounds or full N14",
         "stale_queries_each_state": 8,
         "historical_fixture_anchor_failure_preserved": true,
+        "agent_count_launched": 0,
+        "forecast": null
+      },
+      "metrics_n14_m04_i_only": {
+        "store_api_rows": 11,
+        "node_refusal_prefixes": 11,
+        "runtime_writer_inventory": 28,
+        "probe_writer_inventory": 12,
+        "focused_passes": 2,
+        "affected_routes": 4,
+        "genuine_omission_controls": 1,
+        "omission_boundary": [
+          true,
+          true,
+          false
+        ],
+        "exact_source_restoration": true,
+        "queries_each_state": 8,
+        "ordinary_query_requests": 0,
+        "forged_controls": 11,
+        "record_node_bytes": 304,
+        "record_sentinel_bytes": 304,
+        "fixed_store_source_bytes": 200,
+        "new_per_record_fields": 0,
+        "new_heap_owners": 0,
+        "world_bytes": 19600,
+        "world_coallocated_bytes": 19616,
+        "raw_refs_verified": 49,
+        "scope": "M04.I B01/B02 common creation contribution only;B03-B08 and full M04 OPEN",
+        "byte_ABI": "current Windows MSVC tested allocator layout only;provider ABI gating still required B06",
         "agent_count_launched": 0,
         "forecast": null
       }
