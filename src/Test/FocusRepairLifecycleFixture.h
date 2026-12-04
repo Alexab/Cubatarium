@@ -23,7 +23,7 @@ struct Watch
         chunk&&origin.incarnation==chunk->GetIncarnation()&&origin.epoch==world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()&&
         origin.frame==world.GetStreamingFrameEpoch()&&origin.input_revision==source.input_revision&&origin.source_revision+1==source.revision&&
         origin.items==1&&origin.protocol==1&&origin.min_y==-48&&origin.max_y==-33;
-      if(origin.input)
+      if(origin.kind==ColumnRecordProducerKind::WorldFocusRepair&&origin.input)
       {
         const auto &probe=*static_cast<const UChunkMeshCache::LitApplyMeshProbe *>(origin.input);
         w->source_before&=probe.has_drawable&&probe.fully_dark&&probe.meshed_light_rev==p.published_light&&p.current_light>p.published_light;
