@@ -112,13 +112,19 @@ struct TerrainSaveAdmissionSourceProbe
       for(int x=0;x<257;++x)Install(world,{x,0,1});
       const auto resident=manager.GetResidentTerrainColumnCount();const auto state=manager.CaptureTerrainSaveState({0,-4,1});
       TerrainReadAdmissionSourceProbe::Gate gate;TerrainReadAdmissionSourceProbe::Resume resume{gate};TerrainReadAdmissionSourceProbe::Park(io,gate);
-      for(int x=0;x<256;++x)Require(!p.TrySaveTerrainColumnForUnload(world,{x,0,1}),"actual field-only saves await ACK");
-      pressure=View(p,world);Require(pressure["batches"]==256&&pressure["markers"]==256&&pressure["receipts"]==256&&pressure["physical_writes"]==256,"real field-only saves reach each actual256 producer cap");
-      Require(!p.TrySaveTerrainColumnForUnload(world,{256,0,1})&&!p.PendingAsyncColumnSaveSlices.count({256,0,1})&&
-        manager.GetResidentTerrainColumnCount()==resident,"257th save refuses and save admission installs no resident column");
-      gate.release.store(true);Require(io.WaitIdleFor(std::chrono::seconds(10)),"256 actual field-only writes complete");
-      ready=View(p,world);Require(ready["ready_acks"]==256&&ready["batches"]==256&&ready["markers"]==256,"ready but unconsumed ACKs preserve pending veto");
-      Finish(world);consumed=View(p,world);Require(consumed["batches"]==0&&consumed["markers"]==0&&consumed["receipts"]==256&&consumed["physical_writes"]==0,"actual Tick clears only pending owners and retains capped cached receipts");
+      // Full decoded AIR retains its frame metadata as well as light:2 credits.
+      // Do not change the production save format to fit a one-credit fixture.
+      for(int x=0;x<128;++x)Require(!p.TrySaveTerrainColumnForUnload(world,{x,0,1}),"actual decoded AIR saves await ACK");
+      pressure=View(p,world);Require(pressure["batches"]==128&&pressure["markers"]==128&&pressure["receipts"]==128&&pressure["physical_writes"]==256,"128 decoded AIR saves fill actual256 physical credits");
+      Require(!p.TrySaveTerrainColumnForUnload(world,{128,0,1})&&!p.PendingAsyncColumnSaveSlices.count({128,0,1})&&
+        manager.GetResidentTerrainColumnCount()==resident,"129th save refuses and save admission installs no resident column");
+      gate.release.store(true);Require(io.WaitIdleFor(std::chrono::seconds(10)),"256 actual AIR frame/light writes complete");
+      ready=View(p,world);Require(ready["ready_acks"]==256&&ready["batches"]==128&&ready["markers"]==128,"ready but unconsumed ACKs preserve pending veto");
+      Finish(world);const auto first=View(p,world);Require(first["batches"]==0&&first["markers"]==0&&first["receipts"]==128&&first["physical_writes"]==0,"first wave retires actual pending/physical owners");
+      for(int x=128;x<256;++x)Require(!p.TrySaveTerrainColumnForUnload(world,{x,0,1}),"second actual decoded AIR wave awaits ACK");
+      const auto second=View(p,world);Require(second["batches"]==128&&second["markers"]==128&&second["receipts"]==256&&second["physical_writes"]==256,"second real wave reaches receipt256 while physical writes stay256");
+      Finish(world);consumed=View(p,world);Require(consumed["batches"]==0&&consumed["markers"]==0&&consumed["receipts"]==256&&consumed["physical_writes"]==0,"actual Tick clears pending owners and retains capped cached receipts");
+      pressure["after_first_consume"]=first;pressure["second_wave"]=second;
       Require(!p.TrySaveTerrainColumnForUnload(world,{256,0,1})&&p.PendingAsyncColumnSaveSlices.count({256,0,1})&&p.UnloadSaveReceipts.size()==256,"completed receipt reuse admits257th without growing cache beyond256");
       reused=View(p,world);Finish(world);
       Require(p.TrySaveTerrainColumnForUnload(world,{256,0,1})&&manager.GetResidentTerrainColumnCount()==resident&&state==manager.CaptureTerrainSaveState({0,-4,1}),"valid ACK permits unload while original RAM population and incarnation stay unchanged");
