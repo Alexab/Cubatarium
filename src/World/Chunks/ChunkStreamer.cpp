@@ -133,7 +133,7 @@ void MarkTerrainColumnMeshDirty(const UChunkStreamer::MarkDirtyFn &markDirtyFn,
 UChunkStreamer::UChunkStreamer(UBlockWorld &world, UBlockRegistry &registry,
                                uint32_t Seed, int baseY, int MaxHeight,
                                int MinHeight)
-    : World(world), Registry(registry), Seed(Seed), BaseY(baseY),
+    : World(world), Registry(registry), RegistryIdentity(registry.GetLifetimeIdentity()), Seed(Seed), BaseY(baseY),
       MinHeight(MinHeight), MaxHeight(MaxHeight)
 {
 }

@@ -15779,6 +15779,7 @@ bool UWorld::BlocksAsyncRelightDrain() const
 
 void UWorld::BeginBackgroundQuiesce(UBackgroundQuiesceState &state)
 {
+  if(Streaming)Streaming->NoteTerrainLifecycleTransition();
   DeferredRelightRetries.Suspend();
   state = UBackgroundQuiesceState{};
   BackgroundQuiesceFinished = false;
@@ -15788,6 +15789,7 @@ bool UWorld::TickBackgroundQuiesce(UBackgroundQuiesceState &state,
                                    const std::chrono::milliseconds step_timeout,
                                    IUProgressSink *sink)
 {
+  if(Streaming)Streaming->NoteTerrainLifecycleTransition();
   auto report = [&](const char *phase_id, float fraction, const char *message)
   {
     if (sink)

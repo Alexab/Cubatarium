@@ -43,7 +43,9 @@ class UWorldCooperativeSession
   friend struct CooperativeTerrainDirectSourceProbe;
   friend struct CooperativeTerrainWorkerSourceProbe;
   friend struct CooperativeTerrainHandoffSourceProbe;
+  friend struct CooperativeTerrainLifecycleSourceProbe;
 public:
+  uint64_t GetTerrainLifecycleRevision() const noexcept {return TerrainLifecycleRevision;}
   CooperativeTerrainWorkerSource ReadTerrainWorkerSource(const UWorld &world) const noexcept;
   bool IsTerrainWorkerSourceCurrent(const UWorld &world,const CooperativeTerrainWorkerSource &source) const noexcept;
   CooperativeTerrainDirectSource ReadTerrainDirectSource(const UWorld &world) const noexcept;
@@ -90,6 +92,9 @@ public:
   bool IsEnterVisualWarmupActive() const;
 
 private:
+  void ResetForOperation();
+  void AdvanceTerrainLifecycle() noexcept;
+  uint64_t TerrainLifecycleRevision{};
   void BeginInputSource(const UWorld &world) noexcept;
   void NoteInputWorld(const UWorld &world) noexcept;
   static std::optional<TerrainColumnRectangle> SpatialInputRectangle(glm::ivec3 center,int radius) noexcept;
@@ -115,6 +120,8 @@ private:
   };
   FDirectState Direct;
   std::shared_ptr<GenerationResultSourceOwner> WorkerSources;
+  const UWorld *WorkerWorld{};
+  std::weak_ptr<const uint64_t> WorkerClock;
   TerrainColumnRectangle WorkerInstalled;
   uint64_t WorkerInstallRevision{};
   bool WorkerInstalledKnown{true};

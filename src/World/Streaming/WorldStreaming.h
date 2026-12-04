@@ -45,6 +45,7 @@ struct RenderSettings;
 class UWorldStreaming
 {
 public:
+  void NoteTerrainLifecycleTransition() noexcept {if(TerrainLifecycleRevision!=UINT64_MAX)++TerrainLifecycleRevision;}
   CooperativeTerrainHandoffSource ReadCooperativeTerrainHandoffSource(const UWorld &world) const noexcept;
   bool IsCooperativeTerrainHandoffSourceCurrent(const UWorld &world,const CooperativeTerrainHandoffSource &source) const noexcept;
   MemberCallbackStorageSnapshot InspectStoredCallbacks(UWorld &world,bool known) const noexcept;
@@ -69,7 +70,7 @@ public:
   }
 
   void SetRenderDistance(int distance);
-  void SetStreamingEnabled(bool enabled) { StreamingEnabled = enabled; }
+  void SetStreamingEnabled(bool enabled) { if(StreamingEnabled!=enabled)NoteTerrainLifecycleTransition();StreamingEnabled = enabled; }
   bool IsStreamingEnabled() const { return StreamingEnabled; }
 
   void InitStreamerCallbacks(UWorld &world);
@@ -143,6 +144,8 @@ public:
   }
 
 private:
+  friend struct CooperativeTerrainLifecycleSourceProbe;
+  uint64_t TerrainLifecycleRevision{1};
   NameStorageEnvelope AppendTerrainStorageCensus(const UWorld &world, glm::ivec3 focus,
       std::ostream &out,
       std::unordered_set<const SectionLightVolume *> *padded_owners = nullptr) const;

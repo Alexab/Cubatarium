@@ -5629,6 +5629,7 @@ void UWorldPersistence::AbortAsyncChunkIo(UWorld &world)
 bool UWorldPersistence::AbortAsyncChunkIoFor(
     UWorld &world, const std::chrono::milliseconds timeout, ChunkIoDrainIntent intent)
 {
+  if(world.Persistence.get()==this&&world.Streaming)world.Streaming->NoteTerrainLifecycleTransition();
   NoteTerrainIoWorld(world);
   PendingSectionLightRestores.Clear();
   const auto abort_started = std::chrono::steady_clock::now();

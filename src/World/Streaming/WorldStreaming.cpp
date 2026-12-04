@@ -300,6 +300,7 @@ UWorldStreaming::~UWorldStreaming()
 
 void UWorldStreaming::StopChunkGenerationAndJoin() noexcept
 {
+  NoteTerrainLifecycleTransition();
   if (Streamer)
     Streamer->SetEnabled(false);
   try
@@ -4168,19 +4169,40 @@ CooperativeTerrainHandoffSource UWorldStreaming::ReadCooperativeTerrainHandoffSo
   out.callbacks_known=callbacks.Supported((uint64_t{1}<<14)-1)&&callbacks.rows[static_cast<size_t>(MemberCallbackCell::Load)].present&&
     callbacks.rows[static_cast<size_t>(MemberCallbackCell::Generate)].present;out.covered|=32;
   out.entry_session=world.IsEnterSessionActive();out.entry_gate=world.IsEnterLitGateActive();
+  out.owned_service=world.Streaming.get()==this&&(!Streamer||(world.BlockRegistry&&&Streamer->Registry==world.BlockRegistry.get()&&!Streamer->RegistryIdentity.expired()&&!Streamer->RegistryIdentity.owner_before(world.BlockRegistry->GetLifetimeIdentity())&&!world.BlockRegistry->GetLifetimeIdentity().owner_before(Streamer->RegistryIdentity)));out.covered|=64; // Actual current world lifecycle ownership source.
+  out.persistence=world.Persistence.get();out.registry=world.BlockRegistry.get();
+  if(world.BlockRegistry)out.registry_lifetime=world.BlockRegistry->GetLifetimeIdentity();
+  out.frame=world.GetStreamingFrameEpoch();out.streaming_revision=TerrainLifecycleRevision;
+  out.operation_revision=world.CoopSession?world.CoopSession->GetTerrainLifecycleRevision():0;
+  out.entry_phase=int(world.GetEnterSessionPhase());out.streaming_enabled=StreamingEnabled;out.streamer_enabled=Streamer&&Streamer->IsEnabled();
+  out.fill_allowed=world.AllowProceduralFill;out.quiesce_finished=world.IsBackgroundQuiesceFinished();
+  out.scheduler_replacement=ChunkSchedulerReplacementPending;out.world_retirement=ChunkGenerationWorldRetirementPending;
+  out.populator=ChunkPopulator.get();out.has_worldgen=bool(world.WorldGen);
+  // This count proves only explicit inactivity, never a nonempty bound.
+  out.resident_columns=world.BlockWorld.GetChunkManager().GetResidentTerrainColumnCount();
+  out.inactive_empty=!Streamer&&!ChunkScheduler&&!ChunkPopulator&&!world.WorldGen&&!out.resident_columns&&
+    (!world.CoopSession||(!world.CoopSession->Active&&out.input.InputColumnsUpper()==0&&out.direct.ColumnsUpper()==0&&out.worker.OutputColumnsUpper()==0))&&
+    out.io.Complete()&&!out.io.reads.plans&&!out.io.reads.cooldowns&&!out.io.saves.batches&&!out.io.saves.markers&&!out.io.saves.receipts;
+  for(const auto n:out.io.reads.io.admitted)if(n)out.inactive_empty=false;
+  for(const auto n:out.io.saves.io.admitted)if(n)out.inactive_empty=false;
   return out;
 }
 
 bool UWorldStreaming::IsCooperativeTerrainHandoffSourceCurrent(const UWorld &world,const CooperativeTerrainHandoffSource &s) const noexcept
 {
-  if(!s.ColumnsUpper()||s.streaming!=this||s.world!=&world||!Streamer||s.streamer!=Streamer.get()||
-     s.manager!=&world.BlockWorld.GetChunkManager()||!Streamer->IsTerrainIngressSourceCurrent(s.ingress)||
-     !Streamer->IsTerrainColumnAdmissionSourceCurrent(s.admission)||!world.Persistence||!world.Persistence->IsTerrainIoInstallSourceCurrent(world,s.io))return false;
+  if(!s.ColumnsUpper()||s.streaming!=this||world.Streaming.get()!=this||s.world!=&world||
+     s.manager!=&world.BlockWorld.GetChunkManager()||s.persistence!=world.Persistence.get()||!world.Persistence||!world.Persistence->IsTerrainIoInstallSourceCurrent(world,s.io))return false;
   if(s.cooperative&&(!world.CoopSession||s.operation!=world.CoopSession.get()||!world.CoopSession->IsTerrainInputSourceCurrent(world,s.input)||
     !world.CoopSession->IsTerrainDirectSourceCurrent(world,s.direct)||!world.CoopSession->IsTerrainWorkerSourceCurrent(world,s.worker)))return false;
   const auto c=ReadCooperativeTerrainHandoffSource(world);
   if(!c.Complete()||s.cooperative!=c.cooperative||s.generation_enabled!=c.generation_enabled||s.blocks_streaming!=c.blocks_streaming||
-     s.entry_session!=c.entry_session||s.entry_gate!=c.entry_gate||s.ColumnsUpper()!=c.ColumnsUpper())return false;
+     s.entry_session!=c.entry_session||s.entry_gate!=c.entry_gate||s.ColumnsUpper()!=c.ColumnsUpper()||s.registry!=c.registry||
+     s.registry_lifetime.owner_before(c.registry_lifetime)||c.registry_lifetime.owner_before(s.registry_lifetime)||
+     s.frame!=c.frame||s.streaming_revision!=c.streaming_revision||s.operation_revision!=c.operation_revision||s.entry_phase!=c.entry_phase||
+     s.streaming_enabled!=c.streaming_enabled||s.streamer_enabled!=c.streamer_enabled||s.fill_allowed!=c.fill_allowed||s.quiesce_finished!=c.quiesce_finished||
+     s.scheduler_replacement!=c.scheduler_replacement||s.world_retirement!=c.world_retirement||s.populator!=c.populator||s.has_worldgen!=c.has_worldgen||s.inactive_empty!=c.inactive_empty)return false;
+  if(s.inactive_empty)return c.inactive_empty;
+  if(!Streamer||s.streamer!=Streamer.get()||!Streamer->IsTerrainIngressSourceCurrent(s.ingress)||!Streamer->IsTerrainColumnAdmissionSourceCurrent(s.admission))return false;
   if(!s.generation_enabled)return true;
   const auto &a=s.generation;const auto &b=c.generation;
   return a.owner==b.owner&&a.request_capacity==b.request_capacity&&a.state_capacity==b.state_capacity&&a.result_capacity==b.result_capacity&&
@@ -6324,6 +6346,7 @@ UWorldStreaming::RecordRetirementResult UWorldStreaming::RetireUnownedColumnReco
 
 bool UWorldStreaming::TryRetireTerrainWorkForWorldReplace()
 {
+  NoteTerrainLifecycleTransition();
   if (Streamer)
     Streamer->SetEnabled(false);
   ChunkSchedulerReplacementPending = false;
@@ -6346,6 +6369,7 @@ bool UWorldStreaming::TryRetireTerrainWorkForWorldReplace()
 void UWorldStreaming::QuiesceBackgroundWork(
     UWorld &world, const std::chrono::milliseconds async_io_timeout)
 {
+  NoteTerrainLifecycleTransition();
   if (Streamer)
   {
     Streamer->SetEnabled(false);
@@ -6371,6 +6395,7 @@ void UWorldStreaming::QuiesceBackgroundWork(
 
 void UWorldStreaming::CancelChunkGeneration(const char *reason)
 {
+  NoteTerrainLifecycleTransition();
   ChunkSchedulerReplacementPending=false;
   if (!ChunkScheduler)
   {
@@ -6384,6 +6409,7 @@ void UWorldStreaming::AbandonWorkersForProcessExit(
     const std::chrono::milliseconds timeout,
     FastGenerationExitObservation *observation)
 {
+  NoteTerrainLifecycleTransition();
   if (Streamer)
   {
     Streamer->SetEnabled(false);
@@ -6413,6 +6439,7 @@ void UWorldStreaming::AbandonWorkersForProcessExit(
 void UWorldStreaming::PauseChunkGeneration(
     const std::chrono::milliseconds worker_wait)
 {
+  NoteTerrainLifecycleTransition();
   ChunkSchedulerReplacementPending=false;
   if (!ChunkScheduler)
   {
@@ -6427,6 +6454,7 @@ void UWorldStreaming::PauseChunkGeneration(
 
 void UWorldStreaming::ResumeStreamerAfterQuiesce()
 {
+  NoteTerrainLifecycleTransition();
   if (Streamer && StreamingEnabled && !ChunkSchedulerReplacementPending &&
       !ChunkGenerationWorldRetirementPending)
   {

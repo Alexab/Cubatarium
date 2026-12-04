@@ -292,6 +292,7 @@ private:
 
   UBlockWorld &World;
   UBlockRegistry &Registry;
+  std::weak_ptr<const void> RegistryIdentity;
   uint32_t Seed;
   int BaseY;
   int MinHeight;

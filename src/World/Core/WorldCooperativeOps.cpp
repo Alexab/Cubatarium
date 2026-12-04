@@ -886,6 +886,7 @@ void UWorldCooperativeSession::Cancel()
 
 void UWorldCooperativeSession::CancelBackgroundWorkers()
 {
+  AdvanceTerrainLifecycle();
   if (ParallelGen)
   {
     ParallelGen->Cancelled.store(true,std::memory_order_release);
@@ -928,6 +929,25 @@ bool UWorldCooperativeSession::IsEnterVisualWarmupActive() const
          CurrentPhase <= Phase::PrepareView;
 }
 
+void UWorldCooperativeSession::AdvanceTerrainLifecycle() noexcept
+{
+  if(TerrainLifecycleRevision==UINT64_MAX)Input.WorldBound=false;
+  else ++TerrainLifecycleRevision;
+}
+
+void UWorldCooperativeSession::ResetForOperation()
+{
+  // Keep the SAME physical bank through operation resets. Escaped results
+  // and buffer copies may still own its credits after the old pool joins.
+  const auto retained=WorkerSources;
+  const auto *retained_world=WorkerWorld;
+  const auto retained_clock=WorkerClock;
+  delete ParallelGen;ParallelGen=nullptr;
+  try {*this=UWorldCooperativeSession{};}
+  catch(...) {WorkerSources=retained;WorkerWorld=retained_world;WorkerClock=retained_clock;throw;}
+  WorkerSources=retained;WorkerWorld=retained_world;WorkerClock=retained_clock;
+}
+
 void UWorldCooperativeSession::BeginLoad(UWorld &world,
                                          const std::string &world_folder_path)
 {
@@ -937,9 +957,7 @@ void UWorldCooperativeSession::BeginLoad(UWorld &world,
   const bool runtime_async_chunk_io = runtime_settings.AsyncChunkIo;
   const int runtime_max_chunk_commits_per_frame =
       runtime_settings.MaxChunkCommitsPerFrame;
-  delete ParallelGen;
-  *this = UWorldCooperativeSession{};
-  ParallelGen = nullptr;
+  ResetForOperation();
   Kind = WorldCoopKind::Load;
   Active = true;
   BeginInputSource(world);
@@ -958,9 +976,7 @@ void UWorldCooperativeSession::BeginSave(UWorld &world,
                                          const std::string &world_folder_path,
                                          bool resume_streaming_after_save)
 {
-  delete ParallelGen;
-  *this = UWorldCooperativeSession{};
-  ParallelGen = nullptr;
+  ResetForOperation();
   Kind = WorldCoopKind::Save;
   Active = true;
   BeginInputSource(world);
@@ -1029,9 +1045,7 @@ void UWorldCooperativeSession::BeginCreate(UWorld &world,
                                            const std::string &world_name,
                                            const bool prepare_visuals)
 {
-  delete ParallelGen;
-  *this = UWorldCooperativeSession{};
-  ParallelGen = nullptr;
+  ResetForOperation();
   Kind = WorldCoopKind::Create;
   Active = true;
   BeginInputSource(world);
@@ -1283,7 +1297,13 @@ void UWorldCooperativeSession::InitGenerationGrid(
 bool UWorldCooperativeSession::EnsureParallelGenerationInfrastructure(
     UWorld &world)
 {
-  if(!WorkerSources)WorkerSources=std::make_shared<GenerationResultSourceOwner>();
+  const auto clock=world.BlockWorld.GetChunkManager().GetInputRevisionIdentity();
+  if(WorkerSources&&(WorkerWorld!=&world||WorkerClock.expired()||WorkerClock.owner_before(clock)||clock.owner_before(WorkerClock)))
+  {
+    if(WorkerSources->bank.Read().leased)return false;
+    WorkerSources.reset();WorkerWorld=nullptr;WorkerClock.reset();
+  }
+  if(!WorkerSources){WorkerSources=std::make_shared<GenerationResultSourceOwner>();WorkerWorld=&world;WorkerClock=clock;}
   if (!ParallelGen)
   {
     ParallelGen = new CooperativeParallelGenState();
@@ -1436,7 +1456,8 @@ CooperativeTerrainWorkerSource UWorldCooperativeSession::ReadTerrainWorkerSource
 {
   const auto input=ReadTerrainInputSource(world);CooperativeTerrainWorkerSource out;
   out.owner=this;out.world=&world;out.clock=input.clock;out.epoch=input.epoch;out.operation_initialized=input.initialized;
-  out.active_operation=Active;out.kind=int(Kind);out.phase=int(CurrentPhase);out.world_bound=input.world_bound;out.covered|=1;
+  out.active_operation=Active;out.kind=int(Kind);out.phase=int(CurrentPhase);out.world_bound=input.world_bound&&
+    (!WorkerSources||(WorkerWorld==&world&&!WorkerClock.expired()&&!WorkerClock.owner_before(input.clock)&&!input.clock.owner_before(WorkerClock)));out.covered|=1;
   out.physical_limit=GenerationColumnSourceBank::Capacity;out.covered|=2;
   out.initialized=bool(WorkerSources);out.root=WorkerSources;
   if(WorkerSources)out.outputs=WorkerSources->bank.Read();out.covered|=4; // Actual cooperative retained output source.

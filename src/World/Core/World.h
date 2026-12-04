@@ -1656,7 +1656,7 @@ public:
     out.Relight(AsyncRelight.get());out.Coop(CoopSession.get());
     if (ReturnedRelightResult) out.RelightResult(*ReturnedRelightResult);
   }
-  void AdvanceStreamingFrameEpoch() { ++StreamingFrameEpoch; }
+  void AdvanceStreamingFrameEpoch() { if(StreamingFrameEpoch!=UINT64_MAX)++StreamingFrameEpoch; }
   /// Split unfinished focus by movement/view forward (dot>=0 ahead, else
   /// behind).
   void CountUnfinishedVisualByFacing(glm::ivec3 focus_ground_chunk,
@@ -1743,6 +1743,7 @@ private:
   friend struct CooperativeTerrainDirectSourceProbe;
   friend struct CooperativeTerrainWorkerSourceProbe;
   friend struct CooperativeTerrainHandoffSourceProbe;
+  friend struct CooperativeTerrainLifecycleSourceProbe;
   friend struct WorldInputsWorldBindingProbe;
   friend struct WorldOwnedStorageInspector;
   friend struct MemberCallbackStorageInspector;
