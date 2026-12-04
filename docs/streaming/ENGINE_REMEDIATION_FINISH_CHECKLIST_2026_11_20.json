@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "35/42 packages;A01/A02 accepted;23 execution cards remain. A05 still9/32 original cases. N10_I G01-G04 accepted;N10_II G05/G06 accepted only with committed phase witness:actual request1024/metadata configured/retained8 limits,fixed8 source slots on SAME persistent retained-counter owner,actual weak producer declaration/invalidation,all8 ready/borrowed-Tick/returned/old-settings/recaptured-content/refusal/cancel/last-owner retirement/stale-ticket/expiry,query0. New canonical counter+bank coallocation304 bytes measured once under existing ResultCounter kind;11-kind packet protocol retained. This304 factory is separate from Q01 node304*(N+1). Transient ControlMemory0 remains original hard condition;all4 refused-prefix original tests PASS. Fresh G01-G04 buffer/source ordinary equality38088 and affected original11-kind allocator graph PASS;buffer16/result64 inline unchanged. Historical fixture shutdown-wait FAIL and actual persistent-bank-in-transient-resource regression FAIL retained;producer-owner map before second fix,original thresholds/predicates unchanged. N10 now6/8 but OPEN. N10_III G07 full affected original generation/codec/owner/worker/returned/runtime source consumers;G08 independent full8/commit witness;only then original N10 closes. N11-N16/P3/P4 and full S0-S6 remain required. All A03/A04 actual18/default/C05/C06/E12/LIMIT/A-V/S0-S6/stage exits retained;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new desktop/native/canonical acceptance;canonical before later native/final acceptance. Root sequential,no agents without acute necessity;no W81/OS scan or audit restart.",
+  "next_action": "35/42 packages;A01/A02 accepted;23 execution cards remain. A05 9/32,N10 6/8 phaseII accepted,N10 III OPEN. Current Release full15-target build PASS;all26 original routes executed:25PASS,only T18 worldgen_populate_parity_probe FAIL block_hash against immutable original9-case baseline;0UNTESTED. Two fresh genuine producer/metadata controls expectedFAIL with exact restores. Returned-controls fixture now measures independent ordinary job40/guard80=120 and preserves all original lifetime/alias/history/packet/reset/retirement checks;T06 PASS. Prior obsolete88 and C++17/shared-native-include compile failures retained. NEXT finite P01 capture9 actual diagnostics before original fatal compare;P02 prove generator/input/environment cause with <=2 hypotheses then map;P03 minimal proven correction with exact original9-case parity;P04 final same-source26/control/full8 committed witness. Do not change baseline/tolerances or close G07/G08/N10/N11 prematurely. All N11-N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/A-V/S0-S6/stage exits retained;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. Root sequential,no agents without acute necessity;Release only,no W81/OS scan/full audit restart.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -3892,8 +3892,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 118460,
-      "sha256": "8686d7c5b4dc46db173d0e10db22e03e563ffb721e94666f4166f392a17633e6"
+      "size_bytes": 121003,
+      "sha256": "5ba7e914d039ceeaa343665d7c269186323e607b4a5c5809b2936fdb21b76958"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -3904,7 +3904,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05.N10_III G07 full affected originals/G08 full8 commit witness;N10 6/8 phaseII accepted only with committed witness,N10 OPEN,A05 9/32,23cards remain",
+    "next_primary": "A05.N10_III G07 T18 strict parity diagnostic P01-P04;25/26 original routes PASS,1 parityFAIL,N10 6/8 and A05 9/32 remain OPEN",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -4859,5 +4859,19 @@
       "schema": "a05-n10-ii-committed-acceptance.v1",
       "status": "PASS_COMMITTED_SCOPED_N10_II_SCHEDULER_SOURCE"
     }
+  },
+  "a05_n10_iii_release_regression_checkpoint_2026_12_04": {
+    "status": "INCOMPLETE_PARITY_BASELINE_DRIFT_N10_OPEN",
+    "checkpoint": {
+      "path": "docs/streaming/S4_02_A05_N10_III_RELEASE_REGRESSION_CHECKPOINT_2026_12_04.json",
+      "size_bytes": 14374,
+      "sha256": "3764782418a9b658eb325ced7a0439377567f8e376f1dd980456766f93a6f36c"
+    },
+    "routes": "25_PASS_1_FAIL_0_UNTESTED",
+    "expected_fail_controls": 2,
+    "N10_cases": "6/8_UNCHANGED",
+    "A05_cases": "9/32_UNCHANGED",
+    "N10_complete": false,
+    "whole_N_qualified": false
   }
 }

@@ -1561,7 +1561,11 @@
         "docs/streaming/S4_02_A05_N10_I_GENERATION_SOURCE_2026_12_04.json",
         "docs/streaming/S4_02_A05_N10_II_SCHEDULER_SOURCE_CONTRACT_2026_12_04.json",
         "docs/streaming/S4_02_A05_N10_II_OWNER_MAP_ADDENDUM_2026_12_04.json",
-        "docs/streaming/S4_02_A05_N10_II_SCHEDULER_SOURCE_2026_12_04.json"
+        "docs/streaming/S4_02_A05_N10_II_SCHEDULER_SOURCE_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N10_III_FULL_ACCEPTANCE_CONTRACT_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N10_III_RETURNED_CONTROLS_ADDENDUM_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N10_III_FIXTURE_INCLUDE_MAP_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N10_III_RELEASE_REGRESSION_CHECKPOINT_2026_12_04.json"
       ],
       "case_ids": [
         "LIMIT-C1.Q01",
@@ -1772,13 +1776,31 @@
             "status": "PASS_COMMITTED_SCOPED_N10_II_SCHEDULER_SOURCE"
           },
           "next": "N10_III_G07_G08"
+        },
+        {
+          "increment": "N10 III original Release full regression checkpoint",
+          "status": "INCOMPLETE_PARITY_BASELINE_DRIFT_N10_OPEN",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A05_N10_III_RELEASE_REGRESSION_CHECKPOINT_2026_12_04.json",
+            "size_bytes": 14374,
+            "sha256": "3764782418a9b658eb325ced7a0439377567f8e376f1dd980456766f93a6f36c"
+          },
+          "source_commit": "d7ef017029cf529fafe4eb7ef97d2ffd13c8642d",
+          "routes_pass": 25,
+          "routes_fail": 1,
+          "routes_untested": 0,
+          "expected_fail_controls": 2,
+          "N10_cases": "6/8_UNCHANGED",
+          "A05_cases": "9/32_UNCHANGED",
+          "N10_complete": false,
+          "next": "G07_T18_PARITY_DIAGNOSTIC_P01_P04"
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N10_II_ACCEPTED_III_NEXT",
+        "status": "IN_PROGRESS_P2_N10_III_PARITY_FAIL",
         "certificate": {
           "path": "docs/streaming/S4_02_A05_N09_RESIDENCY_SOURCE_2026_12_04.json",
           "size_bytes": 12756,
@@ -1831,7 +1853,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N10_III_G07_FULL_ORIGINALS_G08_FULL8_ACCEPTANCE",
+        "current_substep": "N10_III_G07_T18_PARITY_DIAGNOSTIC_THEN_G08_FULL8",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -1858,7 +1880,7 @@
           "sha256": "0f615d02ed39515f1700fc652616b07c416784be333286cc25c810f1f32c837d"
         },
         "generation_source_execution": {
-          "status": "IN_PROGRESS_N10_II_ACCEPTED_III_NEXT",
+          "status": "IN_PROGRESS_N10_III_PARITY_FAIL",
           "contract": {
             "path": "docs/streaming/S4_02_A05_N10_GENERATION_SOURCE_CONTRACT_2026_12_04.json",
             "size_bytes": 5553,
@@ -1887,7 +1909,7 @@
           "phases_total": 3,
           "last_completed_phase": "N10_II",
           "current_phase": "N10_III",
-          "current_substep": "G07_FULL_AFFECTED_ORIGINALS_THEN_G08_FULL8_COMMITTED_ACCEPTANCE",
+          "current_substep": "G07_T18_CAPTURE9_ACTUAL_HASHES_DIAGNOSE_STRICT_PARITY_THEN_G08",
           "N10_complete": false,
           "whole_N_qualified": false,
           "required_postcommit_witness": {
@@ -1914,7 +1936,30 @@
             "path": "docs/streaming/S4_02_A05_N10_II_OWNER_MAP_ADDENDUM_2026_12_04.json",
             "size_bytes": 2606,
             "sha256": "f4a52b5dc35b83c272e8aa2b3c6f37731bfde1c994249620f423945474483d11"
-          }
+          },
+          "release_regression_checkpoint": {
+            "path": "docs/streaming/S4_02_A05_N10_III_RELEASE_REGRESSION_CHECKPOINT_2026_12_04.json",
+            "size_bytes": 14374,
+            "sha256": "3764782418a9b658eb325ced7a0439377567f8e376f1dd980456766f93a6f36c"
+          },
+          "parity_next_steps": [
+            {
+              "id": "P01",
+              "gate": "Capture all9 actual case hashes/counts as diagnostic --report before original strict comparison;preserve existing fail exit,all original10 compared keys and immutable baseline. No --write-baseline."
+            },
+            {
+              "id": "P02",
+              "gate": "Determine generator/input/environment cause with exact source/input identity and at most2 concrete hypotheses;after2 unsuccessful hypotheses first map actual input->generator->buffer->hash->baseline before another fix. No old baseline replacement or tolerance."
+            },
+            {
+              "id": "P03",
+              "gate": "Minimal proven correction;all9 original parity cases strictly equal baseline. Preserve failing report and source attribution."
+            },
+            {
+              "id": "P04",
+              "gate": "Complete final same-source26 original routes and genuine controls under registered gates,then full8 independent receipt/index/ledger/commit witness. N11 follows only after N10 acceptance."
+            }
+          ]
         }
       },
       "metrics_p1_increment_only": {
