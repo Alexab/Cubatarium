@@ -98,8 +98,9 @@ struct CooperativeTerrainInputSourceProbe
     {
       op.BeginLoad(world,root.string());op.Spatial.SpatialStreamingLoad=true;op.Spatial.SpatialCenter=plan.first;op.Spatial.SpatialRadius=plan.second;
       world.HasPersistedSave=true;Require(op.ScanChunkFilesBatch(0),"empty actual legacy branch before invalid spatial plan");bool refused=false;
+      const auto retained_capacity=op.Spatial.SpatialColumnQueue.capacity();
       try{op.HandlePhaseLoadChunks(world,sink,1);}catch(const std::length_error &){refused=true;}
-      Require(refused&&op.Spatial.SpatialColumnQueue.capacity()==0&&!op.ReadTerrainInputSource(world).Complete(),"invalid spatial plan rejects before queue allocation/arithmetic");++invalid_plans;
+      Require(refused&&op.Spatial.SpatialColumnQueue.empty()&&op.Spatial.SpatialColumnQueue.capacity()==retained_capacity&&!op.ReadTerrainInputSource(world).Complete(),"invalid spatial plan rejects before queue allocation/arithmetic");++invalid_plans;
     }
     world.HasPersistedSave=false;op.BeginSave(world,"unused-input-source");const auto base=View(op,world,world.BlockWorld.GetChunkManager().GetResidentTerrainColumnCount());
     auto missing=base;missing.covered&=~1u;auto zero=base;zero.epoch=0;auto overflow=base;overflow.predecessor_columns=UINT64_MAX;overflow.legacy_candidates=1;
