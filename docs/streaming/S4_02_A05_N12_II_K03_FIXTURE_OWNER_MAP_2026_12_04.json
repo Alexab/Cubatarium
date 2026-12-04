@@ -1,0 +1,13 @@
+{
+  "schema":"s4.02.a05.n12-ii.k03.fixture-owner-map.v1",
+  "status":"MAP_RECORDED_BEFORE_NEXT_CORRECTION_AFTER_TWO_FAILED_ATTEMPTS",
+  "historical_failures":["build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r1/control-r1/build/outcome.json","build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r2/positive-focused-r1/outcome.json"],
+  "current_failure":"actual foreign context target cannot qualify submitting world source",
+  "producer":"Fixture manually constructs UComposableWorldGenerator with WorldGenContext pointing to target.BlockWorld and target.BlockRegistry. WorldGenContext constructor and UComposableWorldGenerator constructor do not resolve block slots;normal UProceduralWorldGenFactory::Create calls ctx.ResolveBlockIds first. Manual fixture context therefore still has AIR bedrock/stone/grass slots.",
+  "queue":"Actual InitGenerationGrid creates checked97x97 sample queue;actual AdvanceGeneration budget1 consumes signed focus first. Same-call source publication runs before actual GenerateColumn.",
+  "owner":"Submitting world uniquely owns exact generator;generator context deliberately references other target world/registry. Production publication correctly marks source unknown for this foreign target.",
+  "install":"Actual ColumnGenerationService invokes FillFlatColumn on target context;FillFlatColumn returns when required block slots are AIR. No target voxel was installed because fixture omitted normal context resolution.",
+  "consumer":"Fixture requires unsupported submitting-world source AND actual target grass9. Source rejection is valid;target data assertion cannot hold with unresolved manual context. This is a fixture construction omission,not grounds to weaken either gate.",
+  "next_correction":"Resolve block IDs in explicitly authored manual custom/derived/foreign contexts before constructing their pipeline,matching the factory precondition. Keep actual source rejection and target grass9 gates. Production source unchanged. Append-only r3 with both historical FAILs pinned,fresh control/exact restore,ten Release routes,independent reader,scoped receipt/index/ledger/commit witness.",
+  "preserved":"K01/K02/N10/N11 accepted;whole K03 C1-C8 unchanged. K04-K08 and full S0-S6 remain. No audit restart,new tolerance or whole N12/global N claim."
+}

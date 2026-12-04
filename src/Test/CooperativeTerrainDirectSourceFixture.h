@@ -8,6 +8,8 @@ struct CooperativeTerrainDirectSourceProbe
 {
   using Json=nlohmann::json;using Session=UWorldCooperativeSession;using Rect=TerrainColumnRectangle;
   static void Require(bool okay,const char *message){if(!okay)throw std::runtime_error(message);}
+  static WorldGenContext Context(UBlockWorld &world,UBlockRegistry &registry,const ProceduralSettings &settings)
+  {WorldGenContext ctx(world,registry,settings);ctx.ResolveBlockIds();return ctx;}
   static CooperativeTerrainDirectSource View(Session &op,const UWorld &world,uint64_t count)
   {const auto s=op.ReadTerrainDirectSource(world);Require(s.ColumnsUpper()==count&&op.IsTerrainDirectSourceCurrent(world,s),"actual retained cooperative direct source");return s;}
   static void Finish(Session &op,UWorld &world)
@@ -71,11 +73,11 @@ struct CooperativeTerrainDirectSourceProbe
     struct Custom final:IUWorldGenPipeline
     {Session &session;UWorld &world;bool before{};Custom(WorldGenContext ctx,Session &s,UWorld &w):IUWorldGenPipeline(std::move(ctx)),session(s),world(w){}
       void GenerateColumn(int,int)override{const auto s=session.ReadTerrainDirectSource(world);before=!s.Complete()&&s.attempts==s.published;Ctx.World.SetBlock({4000,15,4000},8);}int SurfaceYAt(int,int)const override{return 15;}};
-    op.BeginLoad(world,"unused-direct-source");world.WorldGen=std::make_unique<Custom>(WorldGenContext(world.BlockWorld,*world.BlockRegistry,simple),op,world);op.InitGenerationGrid(world,true);op.AdvanceGeneration(world,1);
+    op.BeginLoad(world,"unused-direct-source");world.WorldGen=std::make_unique<Custom>(Context(world.BlockWorld,*world.BlockRegistry,simple),op,world);op.InitGenerationGrid(world,true);op.AdvanceGeneration(world,1);
     Require(!op.ReadTerrainDirectSource(world).Complete()&&static_cast<Custom*>(world.WorldGen.get())->before&&world.BlockWorld.GetBlock({4000,15,4000})==8,"custom actual producer source unknown before data writes without dropping data");
     struct Derived final:UComposableWorldGenerator{using UComposableWorldGenerator::UComposableWorldGenerator;void GenerateColumn(int x,int z)override{UComposableWorldGenerator::GenerateColumn(x,z);GetContext().World.SetBlock({4016,15,4000},8);}};
     op.BeginLoad(world,"unused-direct-source");ComposableWorldGenConfig config;config.TerrainMode=ComposableTerrainMode::Flat;
-    world.WorldGen=std::make_unique<Derived>(WorldGenContext(world.BlockWorld,*world.BlockRegistry,simple),config);op.InitGenerationGrid(world,true);op.AdvanceGeneration(world,1);
+    world.WorldGen=std::make_unique<Derived>(Context(world.BlockWorld,*world.BlockRegistry,simple),config);op.InitGenerationGrid(world,true);op.AdvanceGeneration(world,1);
     Require(!op.ReadTerrainDirectSource(world).Complete()&&world.BlockWorld.GetBlock({4016,15,4000})==8,"derived override is not accepted as exact builtin producer");
     world.SetProceduralSettings(simple);op.BeginLoad(world,"unused-direct-source");auto *generator=dynamic_cast<UComposableWorldGenerator*>(world.WorldGen.get());Require(generator!=nullptr,"actual callback producer");
     generator->GetContext().OnColumnMeshDirty=[&](int,int,int,int){world.BlockWorld.SetBlock({4032,15,4000},8);};op.InitGenerationGrid(world,true);op.AdvanceGeneration(world,1);
@@ -93,7 +95,7 @@ struct CooperativeTerrainDirectSourceProbe
     features.Decoration.front().Mode=excessive_mode;op.BeginLoad(world,"unused-direct-source");op.InitGenerationGrid(world,true);rejected=false;
     try{op.AdvanceGeneration(world,1);}catch(const std::length_error &){rejected=true;}
     Require(rejected&&!op.Gen.GenColumnIndex&&!op.ReadTerrainDirectSource(world).Complete()&&world.BlockWorld.GetBlock(edit)==8,"known unaddressable declaration refuses before producer call and preserves data");
-    UWorld target(nullptr,nullptr);CooperativeTerrainInputSourceProbe::Configure(target);world.WorldGen=std::make_unique<UComposableWorldGenerator>(WorldGenContext(target.BlockWorld,*target.BlockRegistry,simple),config);
+    UWorld target(nullptr,nullptr);CooperativeTerrainInputSourceProbe::Configure(target);world.WorldGen=std::make_unique<UComposableWorldGenerator>(Context(target.BlockWorld,*target.BlockRegistry,simple),config);
     op.BeginLoad(world,"unused-direct-source");op.InitGenerationGrid(world,true);op.AdvanceGeneration(world,1);
     Require(!op.ReadTerrainDirectSource(world).Complete()&&target.BlockWorld.GetBlock({-1,3,-17})==9,"actual foreign context target cannot qualify submitting world source");
 
