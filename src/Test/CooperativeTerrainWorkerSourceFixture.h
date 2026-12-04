@@ -105,7 +105,9 @@ struct CooperativeTerrainWorkerSourceProbe
     LoadGate(root/"gate-features.json","cooperative_source_gate",mode);auto captured=UObjectFeatureConfigStorage::GetSnapshot();std::weak_ptr<const ObjectFeatureConfig> weak_features=captured;
     auto gated=Rich(simple);world.SetProceduralSettings(gated);op.InitGenerationGrid(world,false);op.AdvanceParallelGeneration(world,4);gate.WaitFor(op.ParallelGen->Pool.GetWorkerCount());
     const auto active=op.ReadTerrainWorkerSource(world);
-    if(!(active.Complete()&&active.outputs.known==active.workers&&active.outputs.preparing==8-active.workers&&active.OutputColumnsUpper()==active.workers))
+    if(!(active.Complete()&&active.active==active.workers&&active.pending>0&&active.outputs.leased==8&&
+      active.outputs.known==active.active+active.ready&&active.outputs.preparing==active.pending&&active.outputs.known+active.outputs.preparing==8&&
+      active.outputs.columns_max==1&&active.OutputColumnsUpper()==active.outputs.known))
       return {{"schema","cooperative-terrain-worker-k04.v1"},{"status","FAIL"},{"N12_complete",false},{"exception","actual active prewrite-known and queued preparing0 source"},
         {"active_checkpoint",{{"complete",active.Complete()},{"upper_supported",bool(active.OutputColumnsUpper())},{"upper",active.OutputColumnsUpper().value_or(UINT64_MAX)},
           {"leased",active.outputs.leased},{"known",active.outputs.known},{"preparing",active.outputs.preparing},{"unknown",active.outputs.unknown},{"empty",active.outputs.empty},
@@ -113,7 +115,7 @@ struct CooperativeTerrainWorkerSourceProbe
           {"workers",active.workers},{"pending",active.pending},{"active",active.active},{"ready",active.ready},{"inflight",active.inflight},
           {"queue_rows",active.queue_rows},{"queue_index",active.queue_index},{"covered",active.covered},{"installed_known",active.installed_known},{"installed_count",active.installed.CheckedCount().value_or(UINT64_MAX)}}}};
     size_t active_queries=SIZE_MAX;bool active_queries_okay=true;const auto active_root_owners=op.WorkerSources.use_count();const auto active_input_owners=captured.use_count();
-    {observation::Scope deny(0);for(int i=0;i<8;++i){const auto s=op.ReadTerrainWorkerSource(world);active_queries_okay&=s.OutputColumnsUpper()==s.workers&&op.IsTerrainWorkerSourceCurrent(world,s);}active_queries=observation::Snapshot().attempts;}
+    {observation::Scope deny(0);for(int i=0;i<8;++i){const auto s=op.ReadTerrainWorkerSource(world);active_queries_okay&=s.OutputColumnsUpper()==active.OutputColumnsUpper()&&op.IsTerrainWorkerSourceCurrent(world,s);}active_queries=observation::Snapshot().attempts;}
     Require(active_queries_okay&&!active_queries&&op.WorkerSources.use_count()==active_root_owners&&captured.use_count()==active_input_owners,"eight active and queued source queries allocate0 and preserve physical/input owners");
     auto newer=simple;newer.Seed=999;world.SetProceduralSettings(newer);Require(UObjectFeatureConfigStorage::LoadFromFile("content/object_features.json"),"publish later catalog while actual jobs retain captured input");
     gate.Release();Wait(op);Require(!gate.timeout&&!strategy->wrong_seed&&View(op,world,8).outputs.known==8&&!weak_features.expired(),"actual queued jobs preserve old settings and captured content");
@@ -175,6 +177,8 @@ struct CooperativeTerrainWorkerSourceProbe
       {"physical_limit",8},{"flat_ready_columns",8},{"old_wide_sum",192},{"old_new_sum",169},{"all_six_copy_writers",true},{"actual_retry_captured_seed",41},
       {"factory_bytes",factory},{"factory_model",model},{"allocator_protocol_kinds",AllocatorSourceKinds},{"source_query_count",8},{"source_query_requests",attempts},
       {"active_source_query_count",8},{"active_source_query_requests",active_queries},
+      {"active_workers",active.workers},{"active_jobs",active.active},{"active_ready",active.ready},{"active_pending",active.pending},
+      {"active_known",active.outputs.known},{"active_preparing",active.outputs.preparing},{"active_upper",active.OutputColumnsUpper().value_or(UINT64_MAX)},
       {"empty_buffer_move_copy_late_write_last_owner",true},{"buffer_inline_bytes",sizeof(UChunkBuffer)},{"result_inline_bytes",sizeof(ChunkPopulateResult)},
       {"new_per_column_fields",0},{"entry_handoff_source_qualified",false},{"N12_complete",false},{"whole_N_qualified",false}};
   }
