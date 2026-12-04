@@ -102,15 +102,26 @@ inline Json DrainStale(Fixture &f)
 {
   using Clock=std::chrono::steady_clock;
   auto &w=f.physical.world;auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();
+  const auto built_target=[&]()
+  {
+    struct Built{glm::ivec3 coord;uint64_t job{};} built{f.coord};
+    UJobStageTrace::ForEachNewest(1024,[](const JobStageSpan &span,void *opaque)
+    {
+      auto &b=*static_cast<Built *>(opaque);
+      if(!b.job&&glm::ivec3(span.cx,span.cy,span.cz)==b.coord&&span.stage==JobStage::Built)b.job=span.job_id;
+    },&built);
+    return built.job;
+  };
   const auto start=Clock::now();size_t ticks=0;
-  while(ticks<2048&&Clock::now()-start<std::chrono::milliseconds(5000)&&cache.GetMeshCompletedSize()==0)
+  while(ticks<2048&&Clock::now()-start<std::chrono::milliseconds(5000)&&
+        (cache.GetMeshCompletedSize()==0||built_target()==0))
   {
     UFrameDeadline::Get().BeginFrame(50);
     mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),0,4,false,0,0.0,false);
     ++ticks;std::this_thread::sleep_for(std::chrono::milliseconds(1));
   }
-  Json out={{"completed_before_edit",cache.GetMeshCompletedSize()}, {"ticks",ticks}};
-  Native::Require(cache.GetMeshCompletedSize()>0&&cache.GetPublishCount(f.coord)==0,"actual completed first result before real edit");
+  Json out={{"completed_before_edit",cache.GetMeshCompletedSize()}, {"built_target_job",built_target()},{"ticks",ticks}};
+  Native::Require(cache.GetMeshCompletedSize()>0&&built_target()!=0&&cache.GetPublishCount(f.coord)==0,"actual target built before real edit");
   w.GetBlockWorld().SetBlock(f.coord*16+glm::ivec3(9,8,8),f.block);
   cache.MarkDirtyPriority(f.coord,MeshRevisionBumpReason::PriorityWorldCoreRepair);
   UFrameDeadline::Get().BeginFrame(50);
