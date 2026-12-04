@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "35/42 packages;A01/A02 accepted;23 execution cards remain. A05 9/32,N10 6/8 phaseII accepted,N10 III OPEN. Current Release full15-target build PASS;all26 original routes executed:25PASS,only T18 worldgen_populate_parity_probe FAIL block_hash against immutable original9-case baseline;0UNTESTED. Two fresh genuine producer/metadata controls expectedFAIL with exact restores. Returned-controls fixture now measures independent ordinary job40/guard80=120 and preserves all original lifetime/alias/history/packet/reset/retirement checks;T06 PASS. Prior obsolete88 and C++17/shared-native-include compile failures retained. NEXT finite P01 capture9 actual diagnostics before original fatal compare;P02 prove generator/input/environment cause with <=2 hypotheses then map;P03 minimal proven correction with exact original9-case parity;P04 final same-source26/control/full8 committed witness. Do not change baseline/tolerances or close G07/G08/N10/N11 prematurely. All N11-N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/A-V/S0-S6/stage exits retained;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. Root sequential,no agents without acute necessity;Release only,no W81/OS scan/full audit restart.",
+  "next_action": "35/42 packages;A01/A02 accepted;23 execution cards remain. N10 full8 accepted only with required committed witness linking all26 fresh original Release consumers plus independent cold9,and3 genuine source negative controls with same-legacy cold isolation. A05 becomes10/32,P2 becomes2/8,whole N/A05 remain OPEN. Actual generation request1024/configured metadata/retained8 and source footprint24->1,old settings/recaptured content,same owner transfer/refusal/cancel/retire,query0;source-counter factory304/11 kinds and buffer equality38088 verified. Original all4 transient ControlMemory0 refusal predicates,all24 runtime inline rows,full vegetation and qualified exact-seed parity (original historical file immutable;proven legacy hybrid2-value correction;independent cold90 equality),codec/storage/worker/returned/runtime/shutdown PASS unchanged. Historical FAILs preserved. NEXT N11:actual cold IO results/plans/retries/save-veto/resident overlap. All N12-N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/A-V/S0-S6/stage exits retained;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new desktop/native/canonical acceptance;canonical before later native/final acceptance. Root sequential,no agents without acute necessity;no W81/OS scan or audit restart.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -3166,8 +3166,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 121003,
-      "sha256": "5ba7e914d039ceeaa343665d7c269186323e607b4a5c5809b2936fdb21b76958"
+      "size_bytes": 125702,
+      "sha256": "1386651e80a4f6eacfe10846f48a1ac91fd8104a69855bffa7285fc685ad09e8"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -3178,7 +3178,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05.N10_III G07 T18 strict parity diagnostic P01-P04;25/26 original routes PASS,1 parityFAIL,N10 6/8 and A05 9/32 remain OPEN",
+    "next_primary": "A05.N11 cold IO result/plan/retry/save-veto cardinality and resident overlap;N10 full8 only with required committed witness,A05 10/32,23cards remain",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -4147,5 +4147,33 @@
     "A05_cases": "9/32_UNCHANGED",
     "N10_complete": false,
     "whole_N_qualified": false
+  },
+  "a05_n10_full_generation_source_progress_2026_12_04": {
+    "status": "PASS_N10_FULL8_REQUIRES_COMMITTED_WITNESS",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N10_GENERATION_SOURCE_2026_12_04.json",
+      "size_bytes": 21273,
+      "sha256": "6f4e6697da953a1647ccf2b2d17182b30aa43c237af0af42117e371dea355bc6"
+    },
+    "contract": {
+      "path": "docs/streaming/S4_02_A05_N10_GENERATION_SOURCE_CONTRACT_2026_12_04.json",
+      "size_bytes": 5553,
+      "sha256": "fe3af5d8f8da4952d91cac0e5c423df8c3963fe7ebd5cc7572951b13b424b4a4"
+    },
+    "full_acceptance_contract": {
+      "path": "docs/streaming/S4_02_A05_N10_III_FINAL_EXACT_SEED_CONTRACT_2026_12_04.json",
+      "size_bytes": 10415,
+      "sha256": "3d27ac067c14b674c74a14fe708c528c74215994fee96fd0010170b7a3e1c2a6"
+    },
+    "N10_cases": "8/8_WITH_REQUIRED_COMMITTED_WITNESS",
+    "N10_phases": "3/3",
+    "N10_complete_with_witness": true,
+    "A05_cases": "10/32_WITH_REQUIRED_COMMITTED_WITNESS",
+    "whole_N_qualified": false,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/checkpoint-r1/n10-full-acceptance.json",
+      "schema": "a05-n10-full-committed-acceptance.v1",
+      "status": "PASS_COMMITTED_FULL8_N10_GENERATION_SOURCE"
+    }
   }
 }

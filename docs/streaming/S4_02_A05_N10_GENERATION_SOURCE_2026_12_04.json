@@ -1,0 +1,527 @@
+{
+  "schema": "s4.02.a05.n10.generation-source.v1",
+  "status": "PASS_N10_FULL8_REQUIRES_COMMITTED_WITNESS",
+  "date": "2026-12-04",
+  "source_commit": "285f4328140bea07174460087ad6cb71609c7847",
+  "source_sha256": "79b962e8f0f10de4b40844543d0c88bb9745ebb7c544565669af0e42054b6de5",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N10_GENERATION_SOURCE_CONTRACT_2026_12_04.json",
+    "size_bytes": 5553,
+    "sha256": "fe3af5d8f8da4952d91cac0e5c423df8c3963fe7ebd5cc7572951b13b424b4a4"
+  },
+  "full_acceptance_contract": {
+    "path": "docs/streaming/S4_02_A05_N10_III_FINAL_EXACT_SEED_CONTRACT_2026_12_04.json",
+    "size_bytes": 10415,
+    "sha256": "3d27ac067c14b674c74a14fe708c528c74215994fee96fd0010170b7a3e1c2a6"
+  },
+  "required_postcommit_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/checkpoint-r1/n10-full-acceptance.json",
+    "schema": "a05-n10-full-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_FULL8_N10_GENERATION_SOURCE"
+  },
+  "acceptance_precondition": "This receipt,all completed/count flags in the plan/index,and N10 closure are valid only with the required PASS committed full8 witness. Independent precommit result has G01-G07 PASS and G08 ready/commit pending. Witness must prove receipt/plan/index/ledger committed,clean unchanged tested source,all26 fresh original routes plus independent cold9,and all3 genuine negative controls with legacy-cold isolation.",
+  "accepted_increment": "Original A05.N10 only:actual pre-write generation output footprint plus actual request/metadata/result source owners and exact lifecycle;fresh complete original consumers preserve byte accounting,parity,buffer/codec/storage,workers/returned owners/runtime and shutdown. Not full N or A05.",
+  "N10_cases_complete_with_witness": 8,
+  "N10_cases_total": 8,
+  "N10_phases_complete_with_witness": 3,
+  "N10_phases_total": 3,
+  "case_map_before_commit": [
+    {
+      "id": "G01",
+      "status": "PASS",
+      "evidence": [
+        "T01"
+      ]
+    },
+    {
+      "id": "G02",
+      "status": "PASS",
+      "evidence": [
+        "T01"
+      ]
+    },
+    {
+      "id": "G03",
+      "status": "PASS",
+      "evidence": [
+        "T01"
+      ]
+    },
+    {
+      "id": "G04",
+      "status": "PASS",
+      "evidence": [
+        "T01"
+      ]
+    },
+    {
+      "id": "G05",
+      "status": "PASS",
+      "evidence": [
+        "T02"
+      ]
+    },
+    {
+      "id": "G06",
+      "status": "PASS",
+      "evidence": [
+        "T02"
+      ]
+    },
+    {
+      "id": "G07",
+      "status": "PASS",
+      "evidence": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T14",
+        "T15",
+        "T16",
+        "T17",
+        "T18",
+        "T19",
+        "T20",
+        "T21",
+        "T22",
+        "T23",
+        "T24",
+        "T25",
+        "T26",
+        "T27"
+      ]
+    },
+    {
+      "id": "G08",
+      "status": "READY_REQUIRES_COMMITTED_WITNESS",
+      "evidence": "independent mapping + receipt/index/ledger/commit then exact committed full8 witness"
+    }
+  ],
+  "fresh_routes": [
+    {
+      "id": "T01",
+      "target": "generation_column_source_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T01-r1/outcome.json",
+        "size_bytes": 662267,
+        "sha256": "c3af0b001de07e133c3c0cedb3a68f88ab3afed4226eb1a8aaf0986d9404c362"
+      }
+    },
+    {
+      "id": "T02",
+      "target": "catalog_worker_retirement_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T02-r1/outcome.json",
+        "size_bytes": 662346,
+        "sha256": "75794ae2f8d30f56a2de5106afbab6761db35e236727ec17cd59852affacdb7b"
+      }
+    },
+    {
+      "id": "T03",
+      "target": "catalog_worker_retirement_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T03-r1/outcome.json",
+        "size_bytes": 662308,
+        "sha256": "80ecd9a9c529879cac29bc6cc8679164f32453d2261817a8184d822af072f8e2"
+      }
+    },
+    {
+      "id": "T04",
+      "target": "catalog_worker_retirement_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T04-r1/outcome.json",
+        "size_bytes": 662271,
+        "sha256": "f4685906b079ec2e851272df95772cfa57e845a556116c2b1659184d471e7a4b"
+      }
+    },
+    {
+      "id": "T05",
+      "target": "catalog_worker_retirement_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T05-r1/outcome.json",
+        "size_bytes": 662278,
+        "sha256": "da3ca0b99a7ca1b9d5ac3220185c8089b4a8a9c5b2d5dad1c64e6bb32621cc53"
+      }
+    },
+    {
+      "id": "T06",
+      "target": "catalog_worker_retirement_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T06-r1/outcome.json",
+        "size_bytes": 662276,
+        "sha256": "2f2812c0748b7d4275261885e733b0ea803c336dd5a94a8274a0f780f1e8bfdd"
+      }
+    },
+    {
+      "id": "T07",
+      "target": "catalog_worker_retirement_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T07-r1/outcome.json",
+        "size_bytes": 662282,
+        "sha256": "c1e565d4784bc7ae921fe28565ea0739d2ddd5cff5de0d1bb2f4313e12093936"
+      }
+    },
+    {
+      "id": "T08",
+      "target": "catalog_worker_retirement_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T08-r1/outcome.json",
+        "size_bytes": 662273,
+        "sha256": "c8f48b2e9a0b19f72a98c00545db1baec96734035a66a0ee7694ef72049e6253"
+      }
+    },
+    {
+      "id": "T09",
+      "target": "catalog_worker_retirement_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T09-r1/outcome.json",
+        "size_bytes": 662298,
+        "sha256": "a575b47c6548ace38262165fa822b9d6069fa0870389ce6f2f9814a0da1eee2a"
+      }
+    },
+    {
+      "id": "T10",
+      "target": "catalog_worker_retirement_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T10-r1/outcome.json",
+        "size_bytes": 662296,
+        "sha256": "66a9a1fbda407e7561cd66f22e1350dc506e4250df7b570dcaeac8c4e9553ff6"
+      }
+    },
+    {
+      "id": "T11",
+      "target": "catalog_worker_retirement_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T11-r1/outcome.json",
+        "size_bytes": 662277,
+        "sha256": "d0b0fb122da1482de473ff288b4f0b8ef8839393bdbeeb9e914ad78ac6963923"
+      }
+    },
+    {
+      "id": "T12",
+      "target": "catalog_worker_retirement_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T12-r1/outcome.json",
+        "size_bytes": 662269,
+        "sha256": "91c9fbd164b0c8ccf9bbe560dbe13a372fbd92218806115157c5961293ff4d01"
+      }
+    },
+    {
+      "id": "T13",
+      "target": "allocator_owner_source_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T13-r1/outcome.json",
+        "size_bytes": 662208,
+        "sha256": "0bf8f02747cf765782df8d603114ff168de3e3a8f0a72dfdcd523f89ba51ec01"
+      }
+    },
+    {
+      "id": "T14",
+      "target": "allocator_owner_source_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T14-r1/outcome.json",
+        "size_bytes": 662241,
+        "sha256": "3b25b12eedd0ed67f0ec532f9d6ad1757dc848c6a5879c0a0e566eb49e493bb5"
+      }
+    },
+    {
+      "id": "T15",
+      "target": "runtime_inline_source_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T15-r1/outcome.json",
+        "size_bytes": 662203,
+        "sha256": "ae235fa85351ade3b53c53de6390553000d8324c3eb3cf237d52ab7300ea6af4"
+      }
+    },
+    {
+      "id": "T16",
+      "target": "chunk_buffer_capture_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T16-r1/outcome.json",
+        "size_bytes": 661827,
+        "sha256": "f811abf04e0a1e25b834b3e6d717a09c54878bfc0927f2fbd9daf4244c1852f6"
+      }
+    },
+    {
+      "id": "T17",
+      "target": "worldgen_vegetation_placement_integration_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T17-r1/outcome.json",
+        "size_bytes": 661989,
+        "sha256": "b4f5c6d2588dd71ecc088d124bd799d8cdd9c7c01ae0922d860a11d2f1df4f7c"
+      }
+    },
+    {
+      "id": "T18",
+      "target": "worldgen_populate_parity_probe",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T18-r1/outcome.json",
+        "size_bytes": 662518,
+        "sha256": "ba0b12f1ae83261298317f71be1b833912d6de75139d8c7c3c57b62cc2fd0dfc"
+      }
+    },
+    {
+      "id": "T19",
+      "target": "fluid_worldgen_chunk_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T19-r1/outcome.json",
+        "size_bytes": 661830,
+        "sha256": "6420fd4cbab32d953f5844209180cc92236b71f544252469643eb0ae151eaa73"
+      }
+    },
+    {
+      "id": "T20",
+      "target": "negative_height_storage_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T20-r1/outcome.json",
+        "size_bytes": 661842,
+        "sha256": "ae7ca9eb24d2d85899cb1e077fe880a1cd9948039cd92ac62eb85a96fb4f1402"
+      }
+    },
+    {
+      "id": "T21",
+      "target": "fluid_chunk_io_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T21-r1/outcome.json",
+        "size_bytes": 661796,
+        "sha256": "b4952b47e43c1999a7c61312a2df169cee8825f68b4b07a0ddb0a1195b4cfadf"
+      }
+    },
+    {
+      "id": "T22",
+      "target": "ready_data_admission_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T22-r1/outcome.json",
+        "size_bytes": 661829,
+        "sha256": "c75fce915ab10043a5fecad0e1f62968540e430c79909769db68a610dcfefb41"
+      }
+    },
+    {
+      "id": "T23",
+      "target": "chunk_streamer_committed_column_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T23-r1/outcome.json",
+        "size_bytes": 661881,
+        "sha256": "abc6c4359c74d05cfdacef5c46c8e2823e804f3a2ee017e4ea3b9cae48b7cc70"
+      }
+    },
+    {
+      "id": "T24",
+      "target": "completed_job_queue_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T24-r1/outcome.json",
+        "size_bytes": 661822,
+        "sha256": "3557fc1da3edb3809c318f28fbe1f53423ff072837fecb23d24943438630e399"
+      }
+    },
+    {
+      "id": "T25",
+      "target": "normal_shutdown_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T25-r1/outcome.json",
+        "size_bytes": 661800,
+        "sha256": "77c7ecbe40dba9b7f3e86ec61c1310f0c640930df8c52fe11cbebea4033b8503"
+      }
+    },
+    {
+      "id": "T26",
+      "target": "async_io_storage_test",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T26-r1/outcome.json",
+        "size_bytes": 662257,
+        "sha256": "fea302dab69c9d8e770fee46a144055d627a057091a6a0527fe4aae73fce0b31"
+      }
+    },
+    {
+      "id": "T27",
+      "target": "worldgen_populate_parity_probe",
+      "status": "PASS",
+      "receipt": {
+        "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/route-T27-r1/outcome.json",
+        "size_bytes": 662451,
+        "sha256": "3c5454eec10f5d95212555ce61bc8bad9244a7659bdbee42b0771552f8bd2d3d"
+      }
+    }
+  ],
+  "original_routes": 26,
+  "positive_routes_total": 27,
+  "extra_cold_reference9": "PASS_EXACT90_CURRENT_WARM_EQUALITY",
+  "original_routes_expected": 26,
+  "original_routes_pass": 26,
+  "targets": 15,
+  "negative_controls": {
+    "producer_declaration": "PASS_EXPECTED_FAIL_FRESH_CURRENT_SOURCE",
+    "metadata_capacity": "PASS_EXPECTED_FAIL_FRESH_CURRENT_SOURCE",
+    "legacy_settings_key": "PASS_EXPECTED_FAIL_ONLY_CASE6_HYBRID",
+    "legacy_cold_isolation": "PASS_EXACT90_QUALIFIED_WITH_NO_PREDECESSOR",
+    "both_fresh_current_source": true,
+    "exact_restoration": true
+  },
+  "prior_phaseI_receipt": {
+    "path": "docs/streaming/S4_02_A05_N10_I_GENERATION_SOURCE_2026_12_04.json",
+    "size_bytes": 8427,
+    "sha256": "0c081cb5901a500f57b1270de6b217128b3ca129d7e941f151ac243283182ab7"
+  },
+  "prior_phaseI_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-i-generation-source-execution-r2/checkpoint-r1/n10-i-acceptance.json",
+    "schema": "a05-n10-i-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N10_I_GENERATION_SOURCE"
+  },
+  "prior_phaseII_receipt": {
+    "path": "docs/streaming/S4_02_A05_N10_II_SCHEDULER_SOURCE_2026_12_04.json",
+    "size_bytes": 9599,
+    "sha256": "4f6238c839db738670e8a8aeda5ab8b6391027db8361be8ab453b15d7c4e6d0c"
+  },
+  "prior_phaseII_committed_witness": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-ii-scheduler-source-execution-r3/checkpoint-r1/n10-ii-acceptance.json",
+    "schema": "a05-n10-ii-committed-acceptance.v1",
+    "status": "PASS_COMMITTED_SCOPED_N10_II_SCHEDULER_SOURCE"
+  },
+  "acceptance": {
+    "actual_request_limit": 1024,
+    "actual_new_1025th_request": "REFUSED_EXISTING_IDENTITY_PRESERVED",
+    "metadata_capacity": "ACTUAL_CONFIGURED;BELOW_LIVE_UNSUPPORTED",
+    "retained_source_slots": 8,
+    "source_counter_owner_factory_bytes": 304,
+    "source_protocol_kinds": 11,
+    "new_buffer_ordinary_budget_bytes": 38088,
+    "buffer_inline": 16,
+    "result_inline": 64,
+    "query_requests": 0,
+    "old_new_prefab_bounds": [
+      24,
+      1
+    ],
+    "all8_source_sum": 192,
+    "pressure7_source_sum": 168,
+    "batch_and_recaptured_source_sum": 169,
+    "immutable_old_seed": 41,
+    "original_transient_controls_zero": "ALL4_REFUSED_PREFIXES_PASS",
+    "original_full_vegetation_and_parity": "PASS_QUALIFIED_EXACT_SEED_AND_IMMUTABLE_HISTORICAL_BASELINE",
+    "all24_runtime_inline_rows": "PASS_NO_EXTRA_TLS_OWNER",
+    "all_original_criteria_unchanged": true,
+    "returned_control_factory_bytes": [
+      40,
+      80
+    ],
+    "returned_controls_exact_covered": 120
+  },
+  "immutable_parity_baseline": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Test\\Data\\WorldGenPopulateParityBaseline.json",
+    "sha256": "1f72aa6d6c4fac5c9dc28472f671ed4a30eae86ff0b850b6236480f567eed6c7",
+    "bytes": 5535
+  },
+  "qualified_exact_seed_baseline": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Test\\Data\\WorldGenPopulateParityExactSeedBaseline.json",
+    "sha256": "446539fd81bd9dfbd89c39b97a71943bece8c14d7b1924031d59f87e8b249798",
+    "bytes": 6175
+  },
+  "exact_seed_oracle_qualification": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N10_III_PARITY_ORACLE_QUALIFICATION_2026_12_04.json",
+    "sha256": "a780c4e326682429388592a1555b9547e1131d62bc9faf94789b3e443f6f5d0d",
+    "bytes": 2244
+  },
+  "qualified_original_values_corrected": 2,
+  "oracle_resolution": "Historical Nov4 case6 contains old XOR seed/caves cache collision,causally reproduced on actual old equality branch. Independent cold9 equals current exact-key warm9 in all90 fields. Historical file immutable;separate qualified version changes only2 values,other88 unchanged. Accepted exact-input key fix retained;strict comparison body,settings and hash loop unchanged;old-key warm mustFAIL while coldPASS under same source.",
+  "independent_verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-iii-full-acceptance-execution-r5/independent-verification.json",
+    "size_bytes": 81100,
+    "sha256": "4be93a8c82da49d2aa8700b313b4272e28f68ff99157c8d0f53a60a00f74fd19"
+  },
+  "protected_refs_count": 262,
+  "returned_controls_failure_preserved": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n10-iii-full-acceptance-execution-r1\\route-T06-r1\\outcome.json",
+    "sha256": "58c3b23b908b753099092a94b2279b3fa6a9c2026b40140d75562163d71be88b",
+    "bytes": 661596
+  },
+  "fixture_compile_failure_preserved": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n10-iii-full-acceptance-execution-r2\\control-metadata-r1\\build\\outcome.json",
+    "sha256": "c0455f26ef193eb4e9685a513c9855573dbcde97082b7dfa8f1f3fac3f7349e1",
+    "bytes": 660648
+  },
+  "native_fixture_compile_failure_preserved": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n10-iii-full-acceptance-execution-r3\\full-build-r1\\outcome.json",
+    "sha256": "c06d2d7ad49ec581b72b8f08fa3205cd1ddacfeba8a8482f3ba1151db01073ed",
+    "bytes": 661115
+  },
+  "fixture_include_map": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N10_III_FIXTURE_INCLUDE_MAP_2026_12_04.json",
+    "sha256": "be50be29fadd715753af40a0efb3fe858a863da7270701c70048f0292fdfbd8e",
+    "bytes": 2262
+  },
+  "returned_controls_addendum": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N10_III_RETURNED_CONTROLS_ADDENDUM_2026_12_04.json",
+    "sha256": "fde6577317572256258caf4345ab24a34d9b58d577a2af0f06af56e6926199df",
+    "bytes": 3364
+  },
+  "historical_failures": "Final R1 returned-controls obsolete88 fixture FAIL and R2 C++20-lambda syntax and R3 native include-path CLI-observer coupling compile FAIL preserved;explicit include map before third fix;ordinary callbacks injected only by CLI;C++17 generic lambda now used;only measured current factory widths120 replace old88,all original lifecycle criteria retained. Prior phaseI fixture seed report and phaseII shutdown-wait fixture/persistent-bank-in-transient-ControlMemory regression preserved by accepted phase witnesses;no FAIL receipt rewritten and original tests unchanged.",
+  "metrics": {
+    "scope": "Measured final N10 III G07/G08 pass only;prior phases and historical FAILs remain sealed",
+    "coding_active_seconds": null,
+    "original_routes_expected": 26,
+    "original_routes_pass": 26,
+    "original_routes_untested": 0,
+    "fresh_expected_fail_controls": 3,
+    "legacy_cold_isolation_pass": 1,
+    "positive_routes_total": 27,
+    "reused_exact_source_expected_fail_controls": 0,
+    "build_seconds": 86.0558301997371,
+    "verification_seconds": 30.074896599864587,
+    "agent_count_launched": 0,
+    "forecast": null
+  },
+  "A05_cases_complete_with_witness": 10,
+  "A05_cases_total": 32,
+  "A05_new_original_cases_closed_with_witness": 1,
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "completed_packages": 35,
+  "total_packages": 42,
+  "execution_cards_remaining": 23,
+  "A05": "IN_PROGRESS",
+  "LIMIT-C1.Q01": "CHECK",
+  "LIMIT-C1.Q02": "CHECK",
+  "whole_N_qualified": false,
+  "whole_domain_qualified": false,
+  "canonical_current_source_verified": false,
+  "desktop_native_run": false,
+  "scope_preserved": "All remaining N11-N16/R17-R24/J25-J32,A03/A04 actual18/default/C05/C06/E12/LIMIT and all A/V/S0-S6/stage exits remain required. Counter root304 is distinct from Q01 map node304*(N+1). Existing original criteria retained;no new tolerance/audit restart/W81 scan. Canonical exact Windows Release/provenance before later native/final acceptance;source publication runtime cost remains S6 performance scope. C_MATRIX,V12 numeric prelaunch and A10 finite provider proof remain OPEN before forecast.",
+  "next_action": "N11 actual cold IO ownership/cardinality. N12-N16/P3/P4 and full A/V/S0-S6/stage exits remain required;no full audit restart.",
+  "agent_policy": "Sequential root,no agents launched,no parallel agents without acute necessity"
+}
