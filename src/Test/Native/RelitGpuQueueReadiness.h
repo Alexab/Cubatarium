@@ -54,6 +54,7 @@ struct RelitGpuQueueReadiness
     const auto *record=w.GetColumnRecords().Find({0,0});size_t intents=0;
     if(record)for(const auto &intent:record->flow_intent)intents+=intent.pending;
     out["enter_gate"]=w.IsEnterLitGateActive();out["pending_light"]=w.IsPendingLightBeforeMesh({0,0});
+    out["column_lit_ready"]=w.IsColumnLitReady({0,0,0});
     out["emerge"]=static_cast<unsigned>(w.GetColumnEmergeState({0,0,0}));out["flow_intents"]=intents;
     out["legal_dark"]=record&&record->legal_dark_settled;
     out["visual_obligation"]=record?static_cast<unsigned>(record->visual_obligation):0;
@@ -66,7 +67,7 @@ struct RelitGpuQueueReadiness
       {"open_sky_baseline",demand->open_sky_repair_baseline_geom_rev}};
     return out;
   }
-  static Json Run(const std::string &kind,const std::string &profile,bool observe_open_sky=false)
+  static Json Run(const std::string &kind,const std::string &profile,bool observe_open_sky=false,bool partial_column=false)
   {
     Json out={{"schema","b03-real-gpu-queue-readiness.v1"},{"status","OBSERVED_NOT_ACCEPTED"},
       {"case",kind},{"profile",profile},{"G05_complete",false},{"C04_complete",false},{"B03_complete",false}};
@@ -76,6 +77,11 @@ struct RelitGpuQueueReadiness
       Native::Require((kind=="normal"||kind=="completed-repair")&&(profile=="full"||profile=="flat"),"finite actual GPU readiness selector");
       Native::Deadline frame;Fixture fixture;auto &p=fixture.physical;auto &w=p.world;
       Json setup;Native::ConfigureEnclosure(p,"relit-dark",profile=="full"?LightingMode::Full:LightingMode::Flat,setup);
+      if(partial_column)
+      {
+        w.ProceduralTemplate.MaxHeight=-1;w.GetBlockWorld().SetVerticalProfile({-64,-1,-40});
+        Native::ComputeEnclosure(p);
+      }
       auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();
       auto settings=cache.GetRenderSettings();settings.AsyncMeshing=true;settings.GpuPackedMeshing=true;
       w.SetRenderSettings(settings);const auto &caps=GetActiveRenderBackendCaps();
@@ -142,6 +148,19 @@ struct RelitGpuQueueReadiness
           observations["real_wait_ms"]=std::chrono::duration<double,std::milli>(Clock::now()-wait_begin).count();
           UFrameDeadline::Get().BeginFrame(50);Native::NotifyEnclosure(p,false,false,true);
           observations["after_real_SLA"]=OpenSkyState(fixture);
+        }
+        if(partial_column)
+        {
+          size_t repair_ticks=0;const auto before_publication=observations["before"]["publication"].get<uint32_t>();
+          while(repair_ticks<2048&&Clock::now()<deadline&&
+            (!w.HasCurrentChunkSlicePublication(p.coord)||cache.GetPublishCount(p.coord)<=before_publication))
+          {
+            UFrameDeadline::Get().BeginFrame(50);
+            mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),4,4,false,0,0.0,false);
+            ++repair_ticks;std::this_thread::sleep_for(std::chrono::milliseconds(1));
+          }
+          observations["repair_consumer_ticks"]=repair_ticks;
+          observations["repair_consumer"]=OpenSkyState(fixture);
         }
         out["open_sky_observation"]=std::move(observations);
       }
