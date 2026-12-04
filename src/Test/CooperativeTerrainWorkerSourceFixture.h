@@ -40,13 +40,14 @@ struct CooperativeTerrainWorkerSourceProbe
     const auto root=std::filesystem::path(report.string()+".data-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));Require(std::filesystem::create_directories(root),"fresh worker evidence folder");
     UObjectLibrary objects;UWorld world(nullptr,nullptr);CooperativeTerrainInputSourceProbe::Configure(world);world.ObjectLibrary=&objects;
     const auto simple=world.GetProceduralSettings();const glm::ivec3 edit(-2000,15,2000);world.BlockWorld.SetBlock(edit,8);
-    Session op;View(op,world,0);op.BeginLoad(world,"unused-worker-source");op.InitGenerationGrid(world,true);op.AdvanceParallelGeneration(world,4);Wait(op);
+    Session op;op.BeginLoad(world,"unused-worker-source");op.InitGenerationGrid(world,true);op.AdvanceParallelGeneration(world,4);Wait(op);
     UBlockWorld sample;op.ParallelGen->Completed.InspectValues([&](const auto &result){result.buffer.ApplyTo(sample);});
     const auto actual=op.WorkerSources->bank.Read();const auto first=op.ReadTerrainWorkerSource(world);
     const bool data=sample.HasAnyNonAir()&&world.BlockWorld.GetBlock(edit)==8;
     const std::array<bool,3> boundary{actual.leased==8&&actual.known==8&&op.ParallelGen->Completed.Size()==8&&op.Gen.GenChunkScheduleIndex==8,
       data,first.OutputColumnsUpper()==8&&op.IsTerrainWorkerSourceCurrent(world,first)};
     if(boundary!=std::array<bool,3>{true,true,true})return {{"schema","cooperative-terrain-worker-k04.v1"},{"status","FAIL"},{"boundary_checks",boundary},{"boundary_data_preserved",data},{"exception","actual cooperative retained output source boundary"},{"N12_complete",false}};
+    Session inactive;View(inactive,world,0);
 
     auto returned=op.ParallelGen->Completed.DrainAll();View(op,world,8);const auto *old_root=op.WorkerSources.get();
     op.InitGenerationGrid(world,true);op.AdvanceParallelGeneration(world,1);
