@@ -6353,6 +6353,32 @@ size_t UWorldPersistence::GetTerrainColumnIoOwnerCountUpperBound() const
          (ChunkStorage ? ChunkStorage->PendingSaveColumns.size() : 0);
 }
 
+TerrainReadAdmissionSource UWorldPersistence::ReadTerrainReadAdmissionSource(const UWorld &world) const
+{
+  TerrainReadAdmissionSource out;out.persistence=this;out.world=&world;
+  out.world_bound=WorldContext==&world;
+  out.world_identity=world.GetBlockWorld().GetChunkManager().GetInputRevisionIdentity();
+  out.storage_identity=ChunkStorage?ChunkStorage->GetKnownAirEvidenceIdentity():0;
+  out.folder_revision=LightCompleteRevision;
+  out.plans=PendingAsyncColumnLoadSlices.size();out.cooldowns=FailedColumnRetryAfter.size();
+  out.plan_limit=kMaxPendingTerrainColumnLoads;out.covered|=1;
+  out.owner_limit=kMaxTerrainReadOwners;out.covered|=2; // Actual combined terrain read-owner cap source.
+  out.io_enabled=bool(AsyncChunkIo);if(AsyncChunkIo)out.io=AsyncChunkIo->ReadAdmissionSource();
+  return out;
+}
+
+bool UWorldPersistence::IsTerrainReadAdmissionSourceBound(const UWorld &world,
+    const TerrainReadAdmissionSource &source) const
+{
+  if(!source.Complete() || source.persistence!=this || source.world!=&world || WorldContext!=&world ||
+     !ChunkStorage || source.storage_identity!=ChunkStorage->GetKnownAirEvidenceIdentity() ||
+     source.folder_revision!=LightCompleteRevision || source.plan_limit!=kMaxPendingTerrainColumnLoads ||
+     source.owner_limit!=kMaxTerrainReadOwners || source.io_enabled!=bool(AsyncChunkIo))return false;
+  const auto identity=world.GetBlockWorld().GetChunkManager().GetInputRevisionIdentity();
+  if(source.world_identity.owner_before(identity) || identity.owner_before(source.world_identity))return false;
+  return !AsyncChunkIo || AsyncChunkIo->IsAdmissionSourceBound(source.io);
+}
+
 UWorldPersistence::IoAdmissionSnapshot UWorldPersistence::ReadIoAdmission() const
 {
   if (!AsyncChunkIo)

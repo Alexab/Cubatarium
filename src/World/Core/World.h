@@ -1735,6 +1735,7 @@ private:
   friend void RunTerrainSaveFailureProbe(UCore &core);
   friend struct StreamingSchedulerReinitProbe;
   friend struct WorldOwnedStorageProbe;
+  friend struct TerrainReadAdmissionSourceProbe;
   friend struct WorldInputsWorldBindingProbe;
   friend struct WorldOwnedStorageInspector;
   friend struct MemberCallbackStorageInspector;

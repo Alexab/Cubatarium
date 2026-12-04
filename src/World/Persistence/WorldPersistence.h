@@ -13,6 +13,7 @@
 #include "World/IO/ColumnSaveReceipt.h"
 #include "World/Lighting/SectionLightRestoreQueue.h"
 #include "World/Persistence/TerrainRelightMarkers.h"
+#include "World/Persistence/TerrainReadAdmissionSource.h"
 #include "World/Streaming/ColumnRetirementOrder.h"
 #include <array>
 #include <atomic>
@@ -116,6 +117,9 @@ struct AsyncChunkIoTickMetrics
 class UWorldPersistence
 {
 public:
+  TerrainReadAdmissionSource ReadTerrainReadAdmissionSource(const UWorld &world) const;
+  bool IsTerrainReadAdmissionSourceBound(const UWorld &world,
+                                         const TerrainReadAdmissionSource &source) const;
   MemberCallbackStorageSnapshot InspectStoredLightObserver(bool known) const noexcept;
 
   template<class Inspector> void InspectCatalogDomain(Inspector &out) const {
@@ -333,6 +337,7 @@ private:
   auto MakeStoredUWorldPersistence0();
 
   friend void RunTerrainSaveFailureProbe(UCore &core);
+  friend struct TerrainReadAdmissionSourceProbe;
   DiskAirCancellationProbe AirCancellationProbe;
   DiskReadFailureProbe ReadFailureProbe;
   std::optional<glm::ivec3> ReadFailureEditCell;

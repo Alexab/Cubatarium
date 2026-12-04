@@ -141,6 +141,7 @@ class UAsyncChunkIO
 private:
   friend void RunTerrainSaveFailureProbe(UCore &core);
   friend struct AsyncIoStorageProbe;
+  friend struct TerrainReadAdmissionSourceProbe;
   friend struct AsyncIoStorageInspector;
   friend class UWorldPersistence;
   std::shared_ptr<AsyncSaveWriteProbeGate> SaveWriteProbeGate;
