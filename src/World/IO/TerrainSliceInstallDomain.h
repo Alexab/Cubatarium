@@ -14,13 +14,7 @@ struct TerrainSliceInstallDomain
 {
   size_t decoded_columns{},absent_columns{};
   unsigned covered{};
-  static TerrainSliceInstallDomain Read() noexcept
-  {
-    TerrainSliceInstallDomain out;
-    out.decoded_columns=1;out.covered|=1; // Actual validated decoded-slice install source.
-    out.absent_columns=1;out.covered|=2;
-    return out;
-  }
+  static TerrainSliceInstallDomain Read() noexcept;
   bool Complete() const noexcept
   {return covered==3 && decoded_columns==1 && absent_columns==1;}
   bool Same(const TerrainSliceInstallDomain &other) const noexcept

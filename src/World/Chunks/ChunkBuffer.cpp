@@ -59,6 +59,14 @@ bool ShouldApplyCrossChunkBlock(
 
 } // namespace
 
+TerrainSliceInstallDomain TerrainSliceInstallDomain::Read() noexcept
+{
+  TerrainSliceInstallDomain out;
+  out.decoded_columns=1;out.covered|=1; // Actual validated decoded-slice install source.
+  out.absent_columns=1;out.covered|=2;
+  return out;
+}
+
 UBlockWorldWriter::UBlockWorldWriter(UBlockWorld &world) : World(world) {}
 
 void UBlockWorldWriter::SetBlock(glm::ivec3 worldPos, BlockId id)
