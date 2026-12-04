@@ -9,6 +9,36 @@
 
 namespace cutum
 {
+inline ColumnRecordNativeWriterProbe::Json ObserveRelitPlannerNativeState(const RelitPlannerCases::Fixture &fixture)
+{
+  using Json=ColumnRecordNativeWriterProbe::Json;const auto &w=fixture.physical.world;const auto &mesh=w.GetMeshService();const auto &cache=mesh.GetCache();
+  Json rows=Json::array();
+  for(int cy=-4;cy<=-2;++cy)
+  {
+    const glm::ivec3 coord(0,cy,0);const auto *chunk=w.GetBlockWorld().GetChunkManager().GetChunk(coord);
+    const auto *demand=w.GetRenderDemandStore().Find(coord);const auto published=cache.GetMeshPublishRevs(coord);bool entry=false,signature=false;
+    const auto halo=cache.GetPublishedLightHaloState(coord,w.GetBlockWorld(),&entry,&signature);
+    Json row={{"cy",cy},{"chunk",chunk!=nullptr},{"incarnation",chunk?chunk->GetIncarnation():0},
+      {"field",chunk?chunk->GetLightFieldRevision():0},{"source_geom",mesh.GetChunkMeshRevision(coord)},
+      {"publication",cache.GetPublishCount(coord)},{"published_geom",published.geom_rev},{"published_light",published.light_rev},
+      {"meshed_light",cache.GetMeshedLightRevision(coord)},{"halo",static_cast<unsigned>(halo)},{"halo_entry",entry},{"halo_signature",signature},
+      {"inputs_current",cache.IsPublishedMeshCurrentForInputs(coord,w.GetBlockWorld())},{"slice_current",w.HasCurrentChunkSlicePublication(coord)},
+      {"settled",w.HasCurrentChunkSliceLightSettlement(coord)},{"dirty",mesh.IsChunkMeshDirty(coord)},
+      {"drawable",mesh.HasDrawableGreedyMesh(coord)},{"satisfying",mesh.HasMeshSatisfyingColumnReady(coord)},
+      {"preview",cache.HasProvisionalLightPreview(coord)},{"raa",mesh.IsRemeshAfterApplyPending(coord)},
+      {"inflight",mesh.HasInflightMeshBuild(coord)},{"gpu_pending",mesh.IsPendingGpuApply(coord)},
+      {"gpu_extract",mesh.IsGpuExtractInFlight(coord)},{"capture_pending",cache.HasPendingCaptureWork(coord)},{"demand",demand!=nullptr}};
+    if(demand)row["demand_state"]={{"epoch",demand->world_epoch},{"incarnation",demand->incarnation},
+      {"desired_geom",demand->desired_geom_rev},{"published_geom",demand->published_geom_rev},
+      {"desired_light",demand->desired_light_rev},{"published_light",demand->published_light_rev},
+      {"desired_coverage",demand->desired_coverage_gen},{"published_coverage",demand->published_coverage_gen}};
+    rows.push_back(std::move(row));
+  }
+  const auto &caps=GetActiveRenderBackendCaps();
+  return {{"sections",std::move(rows)},{"world_epoch",cache.GetCaptureStore().WorldEpoch()},
+    {"lighting_identity",w.GetBlockWorld().GetLightingConfigurationIdentity()},{"authority",kChunkDemandShadow()},
+    {"force_cpu",caps.ForceCpuBackends},{"compute",caps.HasCompute},{"ssbo",caps.HasSsbo},{"gl_version",caps.GlVersion}};
+}
 inline ColumnRecordNativeWriterProbe::Json RunRelitPlannerColumnRecordWriterCase(const std::string &kind,LightingMode mode)
 {
   using Native=ColumnRecordNativeWriterProbe;using Shared=RelitPlannerCases;
@@ -18,13 +48,15 @@ inline ColumnRecordNativeWriterProbe::Json RunRelitPlannerColumnRecordWriterCase
   {
     Native::Require(kind.rfind("planner-",0)==0,"explicit native planner selector");
     Native::Deadline deadline;Shared::Fixture fixture;Shared::Configure(fixture,kind.substr(8),mode);
-    out["physical_setup"]=fixture.setup;Shared::Operation(fixture);out["admission"]=Shared::Inspect(fixture);
+    out["physical_setup"]=fixture.setup;out["native_before"]=ObserveRelitPlannerNativeState(fixture);
+    Shared::Operation(fixture);out["admission"]=Shared::Inspect(fixture);out["native_after"]=ObserveRelitPlannerNativeState(fixture);
     Native::Require(out["admission"]["complete"],"actual native planner admission");
     const auto birth=fixture.physical.world.GetColumnRecords().ReadBirthSource();
     Shared::Operation(fixture);out["repeat"]=Shared::Inspect(fixture);
     out["repeat_birth_unchanged"]=fixture.physical.world.GetColumnRecords().ReadBirthSource().Same(birth);
     Native::Require(out["repeat"]["complete"]&&out["repeat_birth_unchanged"],"actual native hot planner projection");
-    out["consumer"]=Shared::Consume(fixture);Native::Require(out["consumer"]["complete"],"actual native planner current successor and coverage");
+    out["consumer"]=Shared::Consume(fixture);out["native_consumer"]=ObserveRelitPlannerNativeState(fixture);
+    Native::Require(out["consumer"]["complete"],"actual native planner current successor and coverage");
     const auto &caps=GetActiveRenderBackendCaps();out["gl"]={{"version",caps.GlVersion},{"renderer",caps.GlRenderer},{"probed",caps.ProbeCompleted}};
     out["status"]="PASS_FOCUSED_RELIT_PLANNER_REQUIRES_COMMITTED_G04";
   }
