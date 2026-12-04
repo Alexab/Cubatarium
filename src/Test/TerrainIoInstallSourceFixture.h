@@ -1,6 +1,9 @@
 #pragma once
 #include "Test/TerrainReadAdmissionSourceFixture.h"
 #include "World/IO/JsonChunkSerializer.h"
+#include "Core/Memory/RootStorageSource.h"
+#include "World/Core/WorldOwnedStorage.h"
+#include "WorldGen/Core/CatalogConstructionComposition.h"
 #include <climits>
 
 namespace cutum
@@ -101,6 +104,82 @@ struct TerrainIoInstallSourceProbe
       !TerrainSliceInstallDomain::Addressable({INT_MAX,0,0},CHUNK_SIZE)&&
       !TerrainSliceInstallDomain::Columns(SIZE_MAX,2)&&!TerrainSliceInstallDomain::Columns(1,0),"checked exact coordinate and cardinality boundaries");
     return {{"formats",decoded},{"legacy_versions_and_json",legacy},{"mutated_foreign_unknown_and_token_controls",true},{"coordinate_overflow_rejected",true}};
+  }
+  static Json RunDefaultOwnerJoin(const std::filesystem::path &report)
+  {
+    const auto root=std::filesystem::path(report.string()+".data-"+std::to_string(Clock::now().time_since_epoch().count()));
+    auto owner=std::make_shared<UWorld>(nullptr,nullptr);auto &world=*owner;
+    Configure(world,root);const glm::ivec3 read_ground(-7,0,5),save_ground(-6,0,5);Frames(world,read_ground);Frames(world,save_ground);
+    UBinaryChunkSerializer codec;
+    for(int cy=-4;cy<=-1;++cy)
+    {
+      const glm::ivec3 coord(save_ground.x,cy,save_ground.z);UChunk chunk(coord);if(cy==-4)chunk.SetBlockLocal({1,1,1},8);
+      const auto frame=codec.Deserialize(codec.Serialize(coord,chunk).bytes,coord,*world.BlockRegistry);
+      Require(ApplyTerrainSliceLoad(world.BlockWorld,coord,&frame,nullptr,{save_ground,4},4,false),"default world owns real complete resident save input");
+    }
+    auto &p=*world.Persistence;auto &io=*p.AsyncChunkIo;
+    Require(p.RequestAsyncTerrainColumnLoad(world,read_ground,6001)==TerrainColumnRead::Pending&&!p.TrySaveTerrainColumnForUnload(world,save_ground),"default persistence admits actual cold read and resident save");Wait(world);
+    AllocatorSourcePhase phase(NewRootStorageEpoch(),0),root_phase(NewRootStorageEpoch(),1);
+    const auto parent=CaptureSharedRootStorage(owner,root_phase,true);const auto world_source=world.InspectOwnedGeneratorsAndCallbacks(nullptr,nullptr,true);
+    std::array<size_t,RootStorageClasses> expected{};expected[static_cast<size_t>(RootStorageClass::World)]=1;
+    std::vector<const RootStorageSnapshot*> root_views{&parent};std::vector<const WorldOwnedStorageSnapshot*> world_views{&world_source};
+    for(int i=0;i<64;++i){root_views.push_back(&parent);world_views.push_back(&world_source);}
+    const auto roots_join=JoinRootStorage(root_phase,root_views,expected,true,true);
+    const auto worlds_join=JoinWorldOwnedStorage(world_views,1,true,true);
+    Require(parent.supported&&world_source.supported&&roots_join.supported&&roots_join.requested==parent.requested&&worlds_join.supported,"actual default root/world factories deduplicate64 aliases");
+    auto reads=io.DrainLoads();auto saves=io.DrainSaves();Require(reads.size()==4&&saves.size()==5,"actual default owners return4 reads and5 full-profile save ACKs");
+    const AsyncIoReturnedBatches returned{&reads,&saves,nullptr};
+    const auto borrowed=io.InspectBorrowedIoRoots(phase,*p.ChunkStorage,*world.BlockRegistry);
+    std::array<AsyncIoStorageIdentity,64> identities{},scratch{};
+    const auto sample=[&](const AsyncIoReturnedBatches *cohorts,size_t count){
+      const auto queues=io.InspectRetainedIo(identities.data(),identities.size(),&phase,cohorts,count);
+      return JoinAsyncIoWorkers(phase,borrowed,queues,identities.data(),queues.shared_blocks,nullptr,0,scratch.data(),scratch.size());};
+    const auto joined=sample(&returned,1);const auto domain=p.ReadTerrainIoInstallSource(world);
+    const auto memory=p.InspectTerrainIoMemory(world.BlockWorld.GetChunkManager(),identities.data(),identities.size());
+    Require(joined.supported&&joined.admitted_slots==std::array<size_t,4>{4,5,0,0}&&joined.returned_slots&&joined.returned_backing&&
+      domain.Complete()&&p.IsTerrainIoInstallSourceCurrent(world,domain)&&domain.reads.io.admitted==joined.admitted_slots&&
+      domain.reads.plans==1&&domain.saves.batches==1&&domain.saves.markers==1&&domain.saves.receipts==1&&
+      memory.pending_reads==1&&memory.pending_saves==1&&memory.save_receipts==1&&memory.resident_save_holds==1,
+      "actual default IO byte join matches producer credits and separate resident save veto without count-derived cap");
+    CatalogResourceRoots catalog_roots;catalog_roots.registry=world.BlockRegistry.get();
+    const auto registry=MeasureCatalogStorage(nullptr,0,nullptr,0,{},catalog_roots);const auto catalog=BoundRetainedCatalogRequests(registry);
+    NameStorageEnvelope combined{joined.requested,joined.supported&&catalog.supported,catalog.overflow};NameStorageAdd(combined,catalog.requested_heap_upper);
+    Require(combined.supported&&!combined.overflow&&registry.Objects(CatalogObjectKind::Registry)==1&&
+      borrowed.registry==reinterpret_cast<uintptr_t>(world.BlockRegistry.get()),"actual borrowed registry catalog graph is composed once");
+    Require(!sample(nullptr,0).supported,"omitting actual delivered owners cannot qualify unmatched physical credits");
+    const std::array repeated{returned,returned};Require(!sample(repeated.data(),repeated.size()).supported,"duplicate caller cohort cannot be counted twice");
+    auto wrong=borrowed;++wrong.storage;
+    const auto queues=io.InspectRetainedIo(identities.data(),identities.size(),&phase,&returned,1);
+    Require(!JoinAsyncIoWorkers(phase,wrong,queues,identities.data(),queues.shared_blocks,nullptr,0,scratch.data(),scratch.size()).supported,"foreign actual storage root cannot bind IO join");
+    const auto owner_count=owner.use_count(),clock_refs=domain.reads.world_identity.use_count();size_t attempts=SIZE_MAX;bool query_okay=true;
+    {
+      observation::Scope refuse(0);
+      for(int i=0;i<8;++i)
+      {
+        const auto current=p.ReadTerrainIoInstallSource(world);const auto physical=sample(&returned,1);
+        const auto parent_join=JoinRootStorage(root_phase,root_views,expected,true,true);
+        const auto world_join=JoinWorldOwnedStorage(world_views,1,true,true);
+        query_okay&=current.Complete()&&p.IsTerrainIoInstallSourceCurrent(world,current)&&physical.supported&&
+          physical.admitted_slots==joined.admitted_slots&&physical.requested==joined.requested&&
+          parent_join.supported&&parent_join.requested==parent.requested&&world_join.supported&&world_join.requested==worlds_join.requested;
+      }
+      attempts=observation::Snapshot().attempts;
+    }
+    Require(query_okay&&!attempts&&owner.use_count()==owner_count&&domain.reads.world_identity.use_count()==clock_refs,"eight default IO/root/world queries allocate0 and preserve strong owners");
+    Require(!p.TrySaveTerrainColumnForUnload(world,save_ground)&&p.ChunkStorage->IsColumnSavePending(save_ground),"returned ACKs still veto unload until actual consumer");
+    p.CancelAsyncTerrainColumnLoad(world,read_ground);reads.clear();io.CompletedSaves.PushRange(saves.data(),saves.size());saves.clear();p.TickAsyncChunkIo(world,16,1000.0);
+    Require(!p.PendingAsyncColumnLoadSlices.size()&&!p.PendingAsyncColumnSaveSlices.size()&&!io.GetOutstandingLoadCount()&&!io.GetOutstandingWriteCount()&&
+      p.TrySaveTerrainColumnForUnload(world,save_ground)&&world.BlockWorld.GetBlock({save_ground.x*CHUNK_SIZE+1,-63,save_ground.z*CHUNK_SIZE+1})==8,
+      "actual default cancel/ACK consumer releases metadata and credits while resident data stays authoritative");
+    const auto final=View(world);phase.Close();Require(!sample(&returned,1).supported,"closed epoch cannot reuse old physical source");root_phase.Close();
+    Require(!JoinRootStorage(root_phase,root_views,expected,true,true).supported,"closed ordinary root epoch rejected");
+    return {{"schema","terrain-io-default-owner-join-n11.v1"},{"status","PASS_SCOPED_N11_III_DEFAULT_OWNER_IO_JOIN"},
+      {"actual_admitted_slots",joined.admitted_slots},{"actual_returned",{reads.capacity(),saves.capacity()}},{"io_requested",joined.requested},
+      {"registry_upper",catalog.requested_heap_upper},{"io_and_registry_upper",combined.requested},{"default_root_requested",parent.requested},
+      {"default_world_component_requested",worlds_join.requested},{"aliases",64},{"missing_duplicate_foreign_closed_controls",true},
+      {"resident_save_holds",memory.resident_save_holds},{"source_query_count",8},{"source_query_requests",attempts},{"strong_owner_counts_unchanged",true},
+      {"exact_current_default_io_producers",true},{"actual_cancel_ack_retirement_and_ram",true},{"after_actual_consumers",final},
+      {"whole_default18_or_process_qualified",false},{"whole_N_qualified",false},{"N11_complete",false}};
   }
   static Json Run(const std::filesystem::path &report)
   {
