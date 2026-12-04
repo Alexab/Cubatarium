@@ -2721,48 +2721,58 @@ void UWorld::NotePendingLightBeforeMesh(glm::ivec3 ground, int min_y, int max_y,
   if (inserted)
     PendingLightHistoryWindow.NoteAdmission(PendingLightBeforeMesh.size());
   auto &coverage = range->second;
+  auto prepared = coverage;
+  std::optional<std::list<glm::ivec2>::iterator> new_scan;
   PendingLightCoverage::SectionMask added = 0;
   try
   {
-    added = coverage.RequestIf(min_y, max_y, [&](int cy)
+    added = prepared.RequestIf(min_y, max_y, [&](int cy)
     {
       return !HasCurrentColumnLightCoverage(key, cy * CHUNK_SIZE,
                                            cy * CHUNK_SIZE + CHUNK_SIZE - 1);
     });
+    if (!added)
+    {
+      if (inserted)
+        PendingLightBeforeMesh.erase(range);
+      return;
+    }
     if (inserted && added)
-      coverage.repair_scan_entry = PendingLightRepairScan.insert(PendingLightRepairScan.end(), key);
+    {
+      new_scan = PendingLightRepairScan.insert(PendingLightRepairScan.end(), key);
+      prepared.repair_scan_entry = *new_scan;
+    }
+    // Keep accepted coverage unchanged while downstream work can still fail.
+    // A same-band retry must not mistake partial preparation for completion.
+    NoteUnfinishedColumnDirty(key);
+    PendingLightCoverage::VisitSections(added, [&](int cy) {
+      const glm::ivec3 coord(ground.x, cy, ground.z);
+      if (MeshService && !HasCurrentChunkSliceLightSettlement(coord))
+      {
+        if (const UChunk *chunk = BlockWorld.GetChunkManager().GetChunk(coord))
+          GetRenderDemandStore().InvalidateLightCalculationSettlement(
+              coord, MeshService->GetCache().GetCaptureStore().WorldEpoch(),
+              chunk->GetIncarnation());
+      }
+    });
+    SetColumnEmergeState(ground, ColumnEmergeState::Lighting);
   }
   catch (...)
   {
+    if (new_scan)
+      PendingLightRepairScan.erase(*new_scan);
     if (inserted)
       PendingLightBeforeMesh.erase(range);
     throw;
   }
   // The initial visibility snapshot and scheduling throttles never own new
   // obligations. Even while an older job runs, expanded coverage stays here.
-  if (!added)
-  {
-    if (inserted)
-      PendingLightBeforeMesh.erase(range);
-    return;
-  }
-  SetColumnEmergeState(ground, ColumnEmergeState::Lighting);
+  coverage = prepared;
   auto &record = ColumnRecords.GetOrCreate(key);
   record.legal_dark_settled = false;
   record.visual_obligation = VisualObligation::LightRepair;
   if (record.visual_attempt_id == 0)
     record.visual_deadline_ms = 0;
-  PendingLightCoverage::VisitSections(added, [&](int cy) {
-    const glm::ivec3 coord(ground.x, cy, ground.z);
-    if (MeshService && !HasCurrentChunkSliceLightSettlement(coord))
-    {
-      if (const UChunk *chunk = BlockWorld.GetChunkManager().GetChunk(coord))
-        GetRenderDemandStore().InvalidateLightCalculationSettlement(
-            coord, MeshService->GetCache().GetCaptureStore().WorldEpoch(),
-            chunk->GetIncarnation());
-    }
-  });
-  NoteUnfinishedColumnDirty(key);
   if (Persistence)
     Persistence->SetColumnLightComplete(key, false, "new_light_coverage");
   if (IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
@@ -3209,19 +3219,19 @@ void UWorld::SetColumnEmergeState(glm::ivec3 ground, ColumnEmergeState state)
     return;
   }
   const glm::ivec2 ground_xz(ground.x, ground.z);
-  const auto existing = ColumnEmergeStates.find(ground_xz);
-  if (existing != ColumnEmergeStates.end())
+  // All fallible preparation precedes the authoritative state/telemetry
+  // change. An empty staged record cannot turn the identical retry into Noop.
+  ColumnRecords.PrepareEmerge(ground_xz, state);
+  NoteUnfinishedColumnDirty(ground_xz);
+  const auto [entry, inserted] = ColumnEmergeStates.try_emplace(ground_xz, state);
+  if (!inserted)
   {
-    AdjustColumnEmergeTelemetryCount(existing->second, -1);
+    AdjustColumnEmergeTelemetryCount(entry->second, -1);
+    entry->second = state;
   }
-  ColumnEmergeStates[ground_xz] = state;
   AdjustColumnEmergeTelemetryCount(state, 1);
   // Phase 2 dual-write: ColumnRecord mirrors emerge SoT.
   ColumnRecords.SetEmerge(glm::ivec2(ground.x, ground.z), state);
-  // Emerge state participates in the focus-column readiness classification.
-  // Recheck this column and seam neighbors instead of reusing a stale Ready
-  // entry after a streamed column changes state.
-  NoteUnfinishedColumnDirty(glm::ivec2(ground.x, ground.z));
   if (state == ColumnEmergeState::RenderReady)
   {
     ColumnRecords.GetOrCreate(glm::ivec2(ground.x, ground.z)).inflight_job = 0;

@@ -404,6 +404,10 @@ private:
   friend struct CooperativeTerrainLifecycleSourceProbe;
   void BindBirthSource(const void *world,const void *manager,const std::shared_ptr<const uint64_t> &clock,const uint64_t *frame) noexcept
   {Birth.world=world;Birth.manager=manager;Birth.clock=clock;Birth.frame=frame;}
+  // Stage the actual Emerge input without publishing its state. UWorld may
+  // still need a map node/dirty notification before committing both mirrors.
+  ColumnRecord &PrepareEmerge(glm::ivec2 xz,ColumnEmergeState state)
+  {return GetOrCreateFor({xz,ColumnRecordBirthCell::Emerge,static_cast<int>(state)});}
   std::optional<uint64_t> QueryBirthCell(ColumnRecordBirthCell cell) const noexcept
   {
     switch(cell)
