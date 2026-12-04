@@ -126,7 +126,16 @@ struct CooperativeTerrainHandoffSourceProbe
     auto good=View(world);auto missing=good;missing.covered&=~2u;auto zero=good;zero.ingress.epoch=0;
     auto overflow=good;overflow.ingress.predecessor_columns=UINT64_MAX;
     Require(!missing.Complete()&&!zero.Complete()&&!overflow.ColumnsUpper(),"missing epoch and checked full sum overflow reject");
+    auto forged=good;++forged.ingress.predecessor_columns;
+    auto forged_epoch=good;++forged_epoch.ingress.epoch;
+    Require(!world.Streaming->IsCooperativeTerrainHandoffSourceCurrent(world,forged)&&!world.Streaming->IsCooperativeTerrainHandoffSourceCurrent(world,forged_epoch),"actual forged predecessor and nonzero epoch cannot bind current handoff");
     UWorld foreign(nullptr,nullptr);Require(!world.Streaming->IsCooperativeTerrainHandoffSourceCurrent(foreign,good),"foreign world cannot bind handoff source");
+    CooperativeTerrainHandoffSource expired;std::optional<UWorld> replacement;replacement.emplace(nullptr,nullptr);
+    Configure(*replacement,root/"retiring");replacement->Streaming->GetStreamer()->SetRequiredDataDomain({0,0,0},0,false);
+    expired=View(*replacement);const auto *old_address=&*replacement;replacement.reset();
+    Require(expired.clock.expired()&&!expired.Complete(),"passive handoff packet retains no retired world or manager");
+    replacement.emplace(nullptr,nullptr);Configure(*replacement,root/"replacement");replacement->Streaming->GetStreamer()->SetRequiredDataDomain({0,0,0},0,false);
+    Require(&*replacement==old_address&&View(*replacement).Complete()&&!replacement->Streaming->IsCooperativeTerrainHandoffSourceCurrent(*replacement,expired),"actual same-address supported world cannot reuse expired handoff packet");replacement.reset();
     TerrainIngressState unknown;unknown.BeginTransition(&unknown,world.BlockWorld.GetChunkManager(),{},false);unknown.Publish(world.BlockWorld.GetChunkManager(),std::nullopt);
     Require(!unknown.Read(world.BlockWorld.GetChunkManager()).ColumnsUpper(),"unmodeled producer invalidates ingress before source use");
     TerrainIngressState unaddressable;unaddressable.BeginTransition(&unaddressable,world.BlockWorld.GetChunkManager(),{},false);
@@ -149,6 +158,7 @@ struct CooperativeTerrainHandoffSourceProbe
       {"boundary_data_preserved",true},{"cases",{{"H1",true},{"H2",true},{"H3",true},{"H4",true},{"H5",true},{"H6",true}}},
       {"entry_threshold",limit},{"entry_actual_columns",limit+1},{"cooperative_escaped_families",8},{"async",async_detail},
       {"query_count",8},{"query_requests",attempts},{"fixed_state_requests",state_requests},{"fixed_state_bytes",sizeof(TerrainIngressState)},{"parent_streamer_bytes",sizeof(UChunkStreamer)},
+      {"forged_stale_expired_controls",true},
       {"new_per_column_fields",0},{"N12_complete",false},{"whole_N_qualified",false}};
   }
 };
