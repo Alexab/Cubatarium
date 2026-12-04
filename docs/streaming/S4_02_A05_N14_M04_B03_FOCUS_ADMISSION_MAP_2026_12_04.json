@@ -1,0 +1,17 @@
+{
+  "schema":"s4.02.a05.n14-m04-b03.focus-admission-map.v1",
+  "status":"MAP_AFTER_TWO_PHYSICAL_BASELINES_BEFORE_FURTHER_FIXTURE_CHANGE",
+  "baseline":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-enclosure-execution-r2/positive-membership.json",
+  "observed":"Five physical cases PASS. Full closed baked mesh has actual sky0,fully_dark=true and no private field;roof opening makes an actual stale-dark witness and field1->2. With every sibling already published,the near column remains drawable and CountUnfinishedVisualNear returns0;Admit therefore returns0 without allocations. This is an unmet admission prerequisite,not evidence of failed W04 recovery.",
+  "producer_queue_owner_install_consumer":{
+    "producer":"Actual roof geometry mutation invalidates current light proof;NotePendingLightBeforeMesh can then admit real bounded central-slice debt before actual recomputation",
+    "queue":"CountUnfinishedVisualNear classifies actual partially meshed PendingLight column as MissingMesh;its real unfinished_keys feed AdmitUnfinishedVisualDemand",
+    "owner":"Same UWorld/pending coverage/real missing sibling images and stale central drawable;the legitimate upstream pending/emerge path already owns the same ColumnRecord",
+    "install":"Central slice is first by real focus distance. W04 projects LightRepair and admits Dirty on the existing record. Equivalent-key projection must declare0;never erase that upstream record to fabricate a cold W04",
+    "consumer":"Actual same-input retry must retain pending ranges,central predecessor and accepted Dirty work;real current successor publication follows"
+  },
+  "next_fixture":"For focus only,publish the central drawable while actual roof/floor sibling publication remains pending. After the physical roof edit,request actual pending-light debt before recomputation for Full only. Run the normal census and admission,require actual existing-record LightRepair/Dirty and unchanged birth declaration source. Flat stays physically bright with no Full-light debt. Other four MarkRelit cases remain unchanged.",
+  "preserved":"r1 and r2 FAIL remain. The cold/no-admission near-column disposition is preserved and does not qualify W04. This mapped real warm path does not prove that every possible W04 cold lifecycle path is unreachable;full original G03/C03/C01 remains OPEN until its actual required dispositions and native prerequisites are proved. No production census/writer/classification changes merely to make a fixture pass.",
+  "commands":"Same registered six enclosure Release commands and original cutoff membership;fresh a05-n14-m04-b03-enclosure-execution-r3,1200-second build/test limits. Same actual native/independent gates before G03/G04 acceptance.",
+  "scope":"Full G03-G06/B03/B04-B08/N14/A-V/S0-S6 retained;G01/G02/C02 accepted,35/42 packages,23 cards. No audit restart,W81 scan,new tolerance or agents. Release/build/GL/native serial."
+}
