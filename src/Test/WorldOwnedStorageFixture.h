@@ -281,7 +281,19 @@ struct WorldOwnedStorageProbe {
                              {"retired", cleared}, {"legal_dark_still_pending", world.IsPendingLightBeforeMesh(dark_column)}});
     }
     if (world.IsPendingLightBeforeMesh(dark_column))
-      throw std::runtime_error("ordinary legal-dark target starved under continuous ingress");
+    {
+      const auto focus = UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
+      const auto &range = world.PendingLightBeforeMesh.at(dark_column);
+      const auto *current = world.GetColumnRecords().Find(dark_column);
+      const nlohmann::json detail{{"passes", dark_passes}, {"focus", {focus.x, focus.y, focus.z}},
+          {"radius", world.GetStreamingFocusRadius()}, {"ticket_min_y", range.min_y}, {"ticket_max_y", range.max_y},
+          {"legal_dark", current && current->legal_dark_settled}, {"mesh_current", cache.IsPublishedMeshCurrentForInputs(dark, world.BlockWorld)},
+          {"dirty", cache.IsChunkMeshDirty(dark)}, {"dirty_band", world.MeshService->HasDirtyInColumnBand(dark_column, range.min_y, range.max_y)},
+          {"gpu_pending", cache.IsPendingGpuApply(dark)}, {"inflight", cache.HasCpuMeshBuildInFlight(dark)},
+          {"field_current", world.HasCurrentColumnLightCoverage(dark_column, -48, -33)},
+          {"blocker", world.ObserveRequiredPresentationBlocker(dark)}};
+      throw std::runtime_error("ordinary legal-dark target starved under continuous ingress: " + detail.dump());
+    }
     return {{"field_missing", field_missing}, {"settlement_missing", settlement_missing},
             {"ready_to_consume", ready_to_consume}, {"published_once", true},
             {"ordinary_sticky_ticks", ordinary}, {"ordinary_legal_dark_ticks", dark_passes}};
