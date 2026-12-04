@@ -1601,7 +1601,12 @@
         "docs/streaming/S4_02_A05_N12_II_K06_SCRATCH_CLEANUP_CONTRACT_2026_12_04.json",
         "docs/streaming/S4_02_A05_N12_II_K06_SCRATCH_RELEASE_FIX_CONTRACT_2026_12_04.json",
         "docs/streaming/S4_02_A05_N12_II_K06_K04_TERMINAL_DIAGNOSTIC_2026_12_04.json",
-        "docs/streaming/S4_02_A05_N12_II_K06_LIFECYCLE_SOURCE_2026_12_04.json"
+        "docs/streaming/S4_02_A05_N12_II_K06_LIFECYCLE_SOURCE_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N12_III_FULL_ACCEPTANCE_CONTRACT_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N12_III_NATIVE_RECONCILIATION_DIAGNOSTIC_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N12_III_TERMINAL_MESH_FIXTURE_CONTRACT_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N12_III_TERMINAL_SUCCESSOR_COVERAGE_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N12_STARTUP_COOPERATIVE_SOURCE_2026_12_04.json"
       ],
       "case_ids": [
         "LIMIT-C1.Q01",
@@ -2088,17 +2093,38 @@
             "status": "PASS_COMMITTED_SCOPED_N12_K06_LIFECYCLE_SOURCE"
           },
           "next": "N12_III_K07_THEN_K08"
+        },
+        {
+          "increment": "Original N12 all8 full startup/cooperative source acceptance",
+          "status": "PASS_FULL8_N12_STARTUP_COOPERATIVE_SOURCE_REQUIRES_COMMITTED_WITNESS",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A05_N12_STARTUP_COOPERATIVE_SOURCE_2026_12_04.json",
+            "size_bytes": 31215,
+            "sha256": "a565e91c47d5cd784bb1c7cb5ad32f8df0456cb66ee790991c17be1cad0020cd"
+          },
+          "source_commit": "d474831ea29177eeda4420d378b5932a73f287dd",
+          "N12_cases": "8/8",
+          "N12_complete": true,
+          "A05_cases": "12/32",
+          "A05_P2_cases": "4/8",
+          "whole_N_qualified": false,
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/checkpoint-r1/n12-full-acceptance.json",
+            "schema": "a05-n12-full-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_FULL8_N12_STARTUP_COOPERATIVE_SOURCE"
+          },
+          "next": "N13"
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N12_II_K06_ACCEPTED_N12_III_K07_NEXT",
+        "status": "IN_PROGRESS_P2_N13_NEXT_N12_FULL8_ACCEPTED",
         "certificate": {
-          "path": "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_SOURCE_2026_12_04.json",
-          "size_bytes": 25565,
-          "sha256": "61851f58f161b6e464a5d74d7d685c1fb885212ebb5acb70f5a3102c8916f208"
+          "path": "docs/streaming/S4_02_A05_N12_STARTUP_COOPERATIVE_SOURCE_2026_12_04.json",
+          "size_bytes": 31215,
+          "sha256": "a565e91c47d5cd784bb1c7cb5ad32f8df0456cb66ee790991c17be1cad0020cd"
         },
         "contract": {
           "path": "docs/streaming/S4_02_A05_LIVE_DOMAIN_SOURCE_CONTRACT_2026_12_04.json",
@@ -2107,7 +2133,7 @@
         },
         "steps_complete": 1,
         "steps_total": 4,
-        "cases_complete": 11,
+        "cases_complete": 12,
         "cases_total": 32,
         "completed_cases": [
           "D01",
@@ -2120,10 +2146,10 @@
           "D08",
           "N09",
           "N10",
-          "N11"
+          "N11",
+          "N12"
         ],
         "remaining_cases": [
-          "N12",
           "N13",
           "N14",
           "N15",
@@ -2147,13 +2173,13 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N12_III_K07_ORIGINAL_CONSUMERS_THEN_K08_FULL_N12_ACCEPTANCE",
+        "current_substep": "N13_ACTUAL_DIRECT_EDIT_NONSTREAMING_PHYSICS_SOURCE",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
-          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/checkpoint-r1/n11-full-acceptance.json",
-          "schema": "a05-n11-full-committed-acceptance.v1",
-          "status": "PASS_COMMITTED_FULL8_N11_IO_OWNERSHIP_SOURCE"
+          "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/checkpoint-r1/n12-full-acceptance.json",
+          "schema": "a05-n12-full-committed-acceptance.v1",
+          "status": "PASS_COMMITTED_FULL8_N12_STARTUP_COOPERATIVE_SOURCE"
         },
         "P1_accepted_receipt": {
           "path": "docs/streaming/S4_02_A05_P1_DIRTY_BACKING_SOURCE_2026_12_04.json",
@@ -2165,8 +2191,8 @@
           "schema": "a05-p1-committed-acceptance.v1",
           "status": "PASS_COMMITTED_SCOPED_DIRTY_BACKING_P1"
         },
-        "last_completed_case": "N11",
-        "P2_cases_complete": 3,
+        "last_completed_case": "N12",
+        "P2_cases_complete": 4,
         "P2_cases_total": 8,
         "N10_source_map": {
           "path": "build/desktop-msvc/s4-blockmerge-source/a05-n09-residency-source-execution-r2/n10-producer-map.json",
@@ -2416,18 +2442,18 @@
           }
         },
         "cooperative_source_execution": {
-          "status": "IN_PROGRESS_N12_II_K06_ACCEPTED_N12_III_K07_NEXT",
+          "status": "COMPLETE_WITH_REQUIRED_COMMITTED_FULL8_WITNESS",
           "contract": {
             "path": "docs/streaming/S4_02_A05_N12_STARTUP_COOPERATIVE_CONTRACT_2026_12_04.json",
             "size_bytes": 7334,
             "sha256": "ffafbef446bcf0265c7fa515f83a54d6450d58f3e5706264b2b1313fe2afc87a"
           },
           "certificate": {
-            "path": "docs/streaming/S4_02_A05_N12_II_K06_LIFECYCLE_SOURCE_2026_12_04.json",
-            "size_bytes": 24684,
-            "sha256": "b92c4298b4412ddffe5512c0ca171e22e5c0e23853e82cdd24425182e6bb5551"
+            "path": "docs/streaming/S4_02_A05_N12_STARTUP_COOPERATIVE_SOURCE_2026_12_04.json",
+            "size_bytes": 31215,
+            "sha256": "a565e91c47d5cd784bb1c7cb5ad32f8df0456cb66ee790991c17be1cad0020cd"
           },
-          "cases_complete": 6,
+          "cases_complete": 8,
           "cases_total": 8,
           "completed_cases": [
             "K01",
@@ -2435,25 +2461,24 @@
             "K03",
             "K04",
             "K05",
-            "K06"
-          ],
-          "remaining_cases": [
+            "K06",
             "K07",
             "K08"
           ],
-          "phases_complete": 2,
+          "remaining_cases": [],
+          "phases_complete": 3,
           "phases_total": 3,
-          "last_completed_case": "K06",
-          "current_phase": "N12_III",
-          "current_substep": "K07_AFFECTED_ORIGINAL_RELEASE_CONSUMERS_THEN_K08_FULL_N12_ACCEPTANCE",
+          "last_completed_case": "K08",
+          "current_phase": null,
+          "current_substep": null,
           "phaseI_cases_complete": 2,
           "phaseI_cases_total": 2,
-          "N12_complete": false,
+          "N12_complete": true,
           "whole_N_qualified": false,
           "required_postcommit_witness": {
-            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/checkpoint-r1/k06-acceptance.json",
-            "schema": "a05-n12-k06-committed-acceptance.v1",
-            "status": "PASS_COMMITTED_SCOPED_N12_K06_LIFECYCLE_SOURCE"
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/checkpoint-r1/n12-full-acceptance.json",
+            "schema": "a05-n12-full-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_FULL8_N12_STARTUP_COOPERATIVE_SOURCE"
           },
           "prior_K01_accepted_source": {
             "certificate": {
@@ -2521,7 +2546,27 @@
               "schema": "a05-n12-k05-committed-acceptance.v1",
               "status": "PASS_COMMITTED_SCOPED_N12_K05_ENTRY_HANDOFF_SOURCE"
             }
-          }
+          },
+          "prior_K06_accepted_source": {
+            "certificate": {
+              "path": "docs/streaming/S4_02_A05_N12_II_K06_LIFECYCLE_SOURCE_2026_12_04.json",
+              "size_bytes": 24684,
+              "sha256": "b92c4298b4412ddffe5512c0ca171e22e5c0e23853e82cdd24425182e6bb5551"
+            },
+            "required_postcommit_witness": {
+              "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/checkpoint-r1/k06-acceptance.json",
+              "schema": "a05-n12-k06-committed-acceptance.v1",
+              "status": "PASS_COMMITTED_SCOPED_N12_K06_LIFECYCLE_SOURCE"
+            }
+          },
+          "last_completed_phase": "N12_III",
+          "full_acceptance_contract": {
+            "path": "docs/streaming/S4_02_A05_N12_III_FULL_ACCEPTANCE_CONTRACT_2026_12_04.json",
+            "size_bytes": 7029,
+            "sha256": "dc09e674a4f1b07e4683bac15e8116a5cce77488b55d58eb3526bbd5f1d93267"
+          },
+          "phaseIII_cases_complete": 2,
+          "phaseIII_cases_total": 2
         }
       },
       "metrics_p1_increment_only": {
@@ -2825,6 +2870,34 @@
         "fresh_I06_overlap_modes": 4,
         "fresh_default_IO_join": true,
         "independent_cold9": true,
+        "agent_count_launched": 0,
+        "forecast": null
+      },
+      "metrics_n12_full8_only": {
+        "scope": "Full original N12 K01-K08 only;no whole N/default18/process/full S0-S6",
+        "cases_expected": 8,
+        "cases_pass": 8,
+        "cases_untested": 0,
+        "phases_complete": 3,
+        "phases_total": 3,
+        "original_Release_routes": 39,
+        "cleanup_dependency_routes": 3,
+        "original_reconciliation_routes": 1,
+        "total_current_unit_routes": 43,
+        "genuine_current_source_omission_controls": 1,
+        "current_cleanup_explicit_refusal_controls": 1,
+        "current_canonical_release": true,
+        "native_profiles": [
+          "flat",
+          "full"
+        ],
+        "native_physical_cases_per_profile": 2,
+        "native_scope_components": "runtime,startup,normal_shutdown,generation_shutdown,build_provenance,observation,terrain_save_failure,save_error_ui",
+        "exact_source_config_restoration": true,
+        "native_successor_consumed_profiles": 2,
+        "ordinary_maintenance_passes": 4,
+        "visits_per_lane_max": 32,
+        "section_checks_max": 1536,
         "agent_count_launched": 0,
         "forecast": null
       }

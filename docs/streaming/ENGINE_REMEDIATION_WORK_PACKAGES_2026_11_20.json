@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "35/42 packages;23 cards;A05 remains11/32,P2 3/8. K06 lifecycle component accepted only with committed witness:one actual physical8 cooperative output bank across all Begin/reset/refusal/cancel/retry;foreign root blocks admission until last retirement;actual world-owned service/persistence/registry/frame/full entry/quiesce/replacement associations;inactive empty0 and actual expiry/same-address controls;active/inactive/unknown queries allocate0. N12 OPEN6/8,phaseI2/2,phaseII4/4,phases2/3. NEXT N12_III K07 then K08 complete full N12 acceptance;N13-N16/P3/P4/A03/A04/all A-V/S0-S6/stage exits remain. All accepted K01-K05,N10,N11,P1,N09,A01,A02 retained with fresh39 affected Release routes. No global N/default18/full frame union or native/performance acceptance. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,root sequential,no agents;canonical before later native/final acceptance.",
+  "next_action": "35/42 packages;23 cards. Original N12 complete8/8 only with required committed witness;A05 now12/32,P2 4/8 and still OPEN. NEXT N13 actual direct-edit/nonstreaming/physics producer source and ownership,then N14-N16 complete full N;P3 R17-R24 and P4 J25-J32 remain. K01-K06 immutable receipts retained and all39 original Release routes+3 cleanup+original reconciliation requalified at current source;fresh exact canonical Release and original physical native cases in Flat/Full PASS within declared scope. Source/config restored. Native global motion/inspection/visual/performance UNTESTED outside this startup scope;full required S0-S6 matrix remains mandatory. All A03/A04/A-V/actual18/default/C05/C06/E12/LIMIT/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no agents.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -2772,8 +2772,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 161482,
-      "sha256": "6d63a0e89a3715bca1b696548e7a2cfe0151df575cc3ac72ff244968c95f0e30"
+      "size_bytes": 165085,
+      "sha256": "0dc4e3d031cd42db1bafe343150a1043b8e6f171b5242726089e1c70b9c7ee5d"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -2784,7 +2784,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05.N12III K07 original affected Release consumers and K08 full N12 acceptance. N12 6/8,phaseII4/4,phases2/3,A05 11/32,23cards remain",
+    "next_primary": "A05.N13 actual direct-edit/nonstreaming/physics producer source and ownership. Original N12 full8 accepted only with committed witness;A05 12/32,P2 4/8,23cards remain",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -4047,6 +4047,30 @@
       "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k06-lifecycle-execution-r7/checkpoint-r1/k06-acceptance.json",
       "schema": "a05-n12-k06-committed-acceptance.v1",
       "status": "PASS_COMMITTED_SCOPED_N12_K06_LIFECYCLE_SOURCE"
+    }
+  },
+  "a05_n12_full8_source_progress_2026_12_04": {
+    "status": "PASS_FULL8_N12_STARTUP_COOPERATIVE_SOURCE_REQUIRES_COMMITTED_WITNESS",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N12_STARTUP_COOPERATIVE_SOURCE_2026_12_04.json",
+      "size_bytes": 31215,
+      "sha256": "a565e91c47d5cd784bb1c7cb5ad32f8df0456cb66ee790991c17be1cad0020cd"
+    },
+    "contract": {
+      "path": "docs/streaming/S4_02_A05_N12_III_FULL_ACCEPTANCE_CONTRACT_2026_12_04.json",
+      "size_bytes": 7029,
+      "sha256": "dc09e674a4f1b07e4683bac15e8116a5cce77488b55d58eb3526bbd5f1d93267"
+    },
+    "N12_cases": "8/8",
+    "N12_phases": "3/3",
+    "N12_complete": true,
+    "A05_cases": "12/32",
+    "A05_P2_cases": "4/8",
+    "whole_N_qualified": false,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-iii-full-acceptance-execution-r3/checkpoint-r1/n12-full-acceptance.json",
+      "schema": "a05-n12-full-committed-acceptance.v1",
+      "status": "PASS_COMMITTED_FULL8_N12_STARTUP_COOPERATIVE_SOURCE"
     }
   }
 }
