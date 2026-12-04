@@ -2,12 +2,35 @@
 #include "App/Core.h"
 #include "Test/Native/ColumnRecordWriterCases.h"
 #include "Test/Native/FocusRepairLifecycleCases.h"
+#include "Test/Native/RelitPlannerCases.h"
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 
 namespace cutum
 {
+inline ColumnRecordNativeWriterProbe::Json RunRelitPlannerColumnRecordWriterCase(const std::string &kind,LightingMode mode)
+{
+  using Native=ColumnRecordNativeWriterProbe;using Shared=RelitPlannerCases;
+  Native::Json out={{"schema","b03-actual-relit-planner-native-case.v1"},{"status","FAIL"},{"case",kind},
+    {"profile",mode==LightingMode::Full?"full":"flat"},{"G04_complete",false},{"C04_complete",false},{"C03_complete",false},{"B03_complete",false}};
+  try
+  {
+    Native::Require(kind.rfind("planner-",0)==0,"explicit native planner selector");
+    Native::Deadline deadline;Shared::Fixture fixture;Shared::Configure(fixture,kind.substr(8),mode);
+    out["physical_setup"]=fixture.setup;Shared::Operation(fixture);out["admission"]=Shared::Inspect(fixture);
+    Native::Require(out["admission"]["complete"],"actual native planner admission");
+    const auto birth=fixture.physical.world.GetColumnRecords().ReadBirthSource();
+    Shared::Operation(fixture);out["repeat"]=Shared::Inspect(fixture);
+    out["repeat_birth_unchanged"]=fixture.physical.world.GetColumnRecords().ReadBirthSource().Same(birth);
+    Native::Require(out["repeat"]["complete"]&&out["repeat_birth_unchanged"],"actual native hot planner projection");
+    out["consumer"]=Shared::Consume(fixture);Native::Require(out["consumer"]["complete"],"actual native planner current successor and coverage");
+    const auto &caps=GetActiveRenderBackendCaps();out["gl"]={{"version",caps.GlVersion},{"renderer",caps.GlRenderer},{"probed",caps.ProbeCompleted}};
+    out["status"]="PASS_FOCUSED_RELIT_PLANNER_REQUIRES_COMMITTED_G04";
+  }
+  catch(const std::exception &error){out["exception"]=error.what();}
+  return out;
+}
 inline ColumnRecordNativeWriterProbe::Json RunFocusLifecycleColumnRecordWriterCase(const std::string &kind,LightingMode mode)
 {
   using Native=ColumnRecordNativeWriterProbe;using Shared=FocusRepairLifecycleCases;
@@ -66,7 +89,8 @@ inline void RunColumnRecordWritersProbe(UCore &core,const UWorld &activeWorld)
   const char *selected=std::getenv("CUBA_FLIGHT_QA_RECORD_WRITER_CASE");
   const std::string kind=selected&&*selected?selected:"settled";
   auto result=kind=="settled"?ColumnRecordNativeWriterProbe::NativeSettled(mode):
-    (kind=="focus-cold"||kind=="focus-lifecycle"?RunFocusLifecycleColumnRecordWriterCase(kind,mode):RunEnclosureColumnRecordWriterCase(kind,mode));
+    (kind.rfind("planner-",0)==0?RunRelitPlannerColumnRecordWriterCase(kind,mode):
+      (kind=="focus-cold"||kind=="focus-lifecycle"?RunFocusLifecycleColumnRecordWriterCase(kind,mode):RunEnclosureColumnRecordWriterCase(kind,mode)));
   result["application"]={{"requested_profile",core.GetRenderSettings().Lighting==LightingMode::Full?"full":"flat"},
                          {"active_pipeline",mode==LightingMode::Full?"full":"flat"}};
   std::ofstream out(root/"report.json");out<<result.dump(2)<<'\n';out.close();

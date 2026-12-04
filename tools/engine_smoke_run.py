@@ -451,7 +451,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         raise ValueError("Generation shutdown probe requires startup-only isolation and normal shutdown")
     if type(probe_column_record_writers) is not bool or (probe_column_record_writers and not (startup_only and normal_shutdown)):
         raise ValueError("Column record writer probe requires startup-only isolation and normal shutdown")
-    if (column_record_writer_case not in ("settled", "focus", "relit-dark", "relit-bright", "focus-cold", "focus-lifecycle") or
+    if (column_record_writer_case not in ("settled", "focus", "relit-dark", "relit-bright", "focus-cold", "focus-lifecycle",
+                                         "planner-current", "planner-stale", "planner-owned", "planner-pending", "planner-partial") or
             (column_record_writer_case != "settled" and not probe_column_record_writers)):
         raise ValueError("Column record writer case requires an explicit matching probe")
     if type(probe_fast_generation_exit) is not bool or (probe_fast_generation_exit and (
@@ -1138,6 +1139,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             gl = probe.get("gl", {}) if isinstance(probe, dict) else {}
             settled = column_record_writer_case == "settled"
             focus_lifecycle = column_record_writer_case in ("focus-cold", "focus-lifecycle")
+            relit_planner = column_record_writer_case in (
+                "planner-current", "planner-stale", "planner-owned", "planner-pending", "planner-partial")
             expected_schema = "b03-actual-settled-native-case.v1" if settled else "b03-actual-enclosure-native-case.v1"
             expected_status = ("PASS_FOCUSED_SETTLED_PHYSICAL_BRANCH_REQUIRES_FULL_B03_MATRIX" if settled else
                                "PASS_FOCUSED_ENCLOSURE_PHYSICAL_BRANCH_REQUIRES_FULL_G03_G04_MATRIX")
@@ -1158,10 +1161,36 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
                     physical.get("resident_owner_mask") == (2 if lifecycle else 0) and
                     physical.get("empty_owner_mask") == 0 and
                     physical.get("retired_records") == (1 if lifecycle and profile == "full" else 0))
+            planner_physical_passed = True
+            if relit_planner:
+                expected_schema = "b03-actual-relit-planner-native-case.v1"
+                expected_status = "PASS_FOCUSED_RELIT_PLANNER_REQUIRES_COMMITTED_G04"
+                physical = probe.get("physical_setup", {}) if isinstance(probe, dict) else {}
+                kind = column_record_writer_case[8:]
+                opened = kind in ("stale", "owned", "pending")
+                pending = kind == "pending"
+                consumer = probe.get("consumer", {}) if isinstance(probe, dict) else {}
+                planner_physical_passed = (isinstance(physical, dict) and physical.get("kind") == kind and
+                    physical.get("baked_capture") is True and physical.get("private_field_binding") is False and
+                    physical.get("roof_open") is opened and physical.get("fully_dark") is (profile == "full") and
+                    physical.get("stale_dark") is (opened and profile == "full") and
+                    physical.get("owned_before") is (kind == "owned") and
+                    physical.get("pending_before") is (pending and profile == "full") and
+                    physical.get("upstream_record") is (pending and profile == "full") and
+                    physical.get("finalize") is pending and physical.get("primary_only") is pending and
+                    physical.get("visible") is (kind != "partial") and
+                    probe.get("G04_complete") is False and probe.get("C04_complete") is False and
+                    isinstance(consumer, dict) and consumer.get("current_publication") is True and
+                    consumer.get("terminal_pending_cleared") is True and consumer.get("pending") is False and
+                    (not pending or consumer.get("emerge_state") == 5) and
+                    all(isinstance(probe.get(key), dict) and probe[key].get("entered_execute") is (kind != "partial") and
+                        probe[key].get("progress_honest") is True and probe[key].get("accepted_owner_preserved") is True and
+                        (kind != "owned" or probe[key].get("dirty") is True)
+                        for key in ("admission", "repeat")))
             passed = (isinstance(probe, dict) and
                       probe.get("schema") == expected_schema and probe.get("status") == expected_status and
                       probe.get("C03_complete") is False and probe.get("B03_complete") is False and
-                      focus_physical_passed and
+                      focus_physical_passed and planner_physical_passed and
                       (settled or (probe.get("case") == column_record_writer_case and
                                    probe.get("repeat_birth_unchanged") is True)) and
                       profile in ("flat", "full") and isinstance(application, dict) and
@@ -1255,7 +1284,8 @@ def main() -> int:
                         help="verify normal close with active generation in an isolated test world")
     parser.add_argument("--probe-column-record-writers", action="store_true",
                         help="verify the physical settled record writer in the active lighting profile")
-    parser.add_argument("--column-record-writer-case", choices=["settled", "focus", "relit-dark", "relit-bright", "focus-cold", "focus-lifecycle"],
+    parser.add_argument("--column-record-writer-case", choices=["settled", "focus", "relit-dark", "relit-bright", "focus-cold", "focus-lifecycle",
+                                                               "planner-current", "planner-stale", "planner-owned", "planner-pending", "planner-partial"],
                         default="settled", help="select the physical writer case for the explicit probe")
     parser.add_argument("--probe-fast-generation-exit", action="store_true",
                         help="verify fast process exit with active generation in the isolated World_261 profile")

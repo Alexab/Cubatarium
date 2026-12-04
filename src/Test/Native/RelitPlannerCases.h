@@ -78,9 +78,10 @@ struct RelitPlannerCases
     if(p.roof_open)for(int cy=-4;cy<=-2;++cy)mesh.RebuildChunkImmediate(w.GetBlockWorld(),w.GetBlockRegistry(),{0,cy,0});
     if(f.kind=="pending")Native::NotifyEnclosure(p,true,true,true);
     bool current=true;for(int cy=-4;cy<=-2;++cy)current&=w.HasCurrentChunkSlicePublication({0,cy,0});
-    const bool terminal=f.kind!="pending"||(!w.IsPendingLightBeforeMesh({0,0})&&w.GetColumnEmergeState({0,0,0})==ColumnEmergeState::LitReady);
+    const auto emerge=w.GetColumnEmergeState({0,0,0});
+    const bool terminal=f.kind!="pending"||(!w.IsPendingLightBeforeMesh({0,0})&&emerge==ColumnEmergeState::Meshing);
     return {{"complete",current&&terminal&&cache.GetPublishCount(p.coord)==p.publication+unsigned(p.roof_open)},
-      {"current_publication",current},{"terminal_pending_cleared",terminal},{"pending",w.IsPendingLightBeforeMesh({0,0})},
+      {"current_publication",current},{"terminal_pending_cleared",terminal},{"pending",w.IsPendingLightBeforeMesh({0,0})},{"emerge_state",static_cast<unsigned>(emerge)},
       {"publication",cache.GetPublishCount(p.coord)},{"published_light",cache.GetMeshPublishRevs(p.coord).light_rev},
       {"current_light",p.current_light},{"data_preserved",w.GetBlockWorld().GetBlock({8,-40,8})==8}};
   }
