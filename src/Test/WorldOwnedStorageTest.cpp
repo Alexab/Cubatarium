@@ -94,6 +94,11 @@ int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;
   const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
+    if(argc==3&&std::string(argv[1])=="--cooperative-scratch-cleanup-rollback")
+    {
+      const auto result=cutum::CooperativeTerrainWorkerSourceProbe::ScratchCleanupRollback();
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out?0:1;
+    }
     if(argc==3&&(std::string(argv[1])=="--cooperative-scratch-release-refusal"||std::string(argv[1])=="--cooperative-scratch-destructor-refusal"))
     {
       const auto result=cutum::CooperativeTerrainWorkerSourceProbe::ScratchCleanupRefusal(std::string(argv[1])=="--cooperative-scratch-destructor-refusal");

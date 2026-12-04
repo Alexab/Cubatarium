@@ -2,6 +2,7 @@
 #include "Core/Memory/BufferAllocationBudget.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Chunks/Chunk.h"
+#include <optional>
 #include <stdexcept>
 
 namespace cutum
@@ -22,7 +23,7 @@ class UPopulationScratchBudget
 public:
   UPopulationScratchBudget(UChunkManager &manager,BufferBudgetContext context)
       : Manager(manager),Context(std::move(context)),Metadata(manager.GetMetadataAllocationResource()),
-        Fields(std::make_shared<UConcurrentAllocationCountingResource>()),FieldScope(Fields)
+        Fields(std::make_shared<UConcurrentAllocationCountingResource>()),FieldScope(Fields),EmptyMetadata(std::in_place,manager)
   {
     if(Manager.GetResidentChunkCount()!=0 || Manager.GetFreeListSize()!=0)
       throw std::logic_error("Population scratch budget requires a cleared manager");
@@ -41,9 +42,9 @@ public:
     Manager.SetBeforeChunkAllocationFn({});
     Metadata->SetBeforeAllocationFn({});
     Manager.Clear();
-    // Fresh empty sentinels are fixed manager overhead, not active-job debt.
-    // Reset after detaching quota callbacks so recovery cannot refuse itself.
-    Manager.ReleaseEmptyMetadataStorage();
+    // Preparation can refuse during construction; destruction only swaps and frees.
+    Manager.ReleaseEmptyMetadataStorage(*EmptyMetadata);
+    EmptyMetadata.reset();
     if(Context.budget && Credit) Context.budget->Release(*Context.job,Credit);
   }
   UPopulationScratchBudget(const UPopulationScratchBudget &)=delete;
@@ -70,6 +71,7 @@ private:
   std::shared_ptr<UConcurrentAllocationCountingResource> Metadata;
   std::shared_ptr<UConcurrentAllocationCountingResource> Fields;
   UScopedSharedAllocationResource FieldScope;
+  std::optional<UChunkManager::EmptyMetadataStorage> EmptyMetadata;
   size_t Credit{0};
   void Reserve(size_t bytes) {
     if(!Context.budget) return;

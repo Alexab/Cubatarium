@@ -37,6 +37,7 @@ class UChunkManager
   friend struct WorldOwnedStorageInspector;
   friend class AllocatorOwnerCensus;
 public:
+  class EmptyMetadataStorage;
   std::shared_ptr<UConcurrentAllocationCountingResource> GetMetadataAllocationResource() const
   {return Chunks.get_allocator().resource;}
   UAllocationCountingResource::Snapshot GetMetadataAllocationSnapshot() const
@@ -251,6 +252,9 @@ public:
   static glm::ivec3 WorldToLocal(glm::ivec3 world_pos);
 
 private:
+  friend class UPopulationScratchBudget;
+  // Replacement was prepared before fallible scratch work.
+  void ReleaseEmptyMetadataStorage(EmptyMetadataStorage &replacement) noexcept;
   friend class UBlockWorld;
   friend class UChunkBuffer;
   friend class UChunkStorageService;
@@ -306,6 +310,25 @@ private:
   RecycleList FreeList{RecycleList::allocator_type{MetadataMemory}};
   size_t MaxFreeListChunks{256};
   std::function<void()> BeforeChunkAllocation;
+};
+
+class UChunkManager::EmptyMetadataStorage
+{
+  friend class UChunkManager;
+public:
+  explicit EmptyMetadataStorage(const UChunkManager &manager);
+  EmptyMetadataStorage(const EmptyMetadataStorage &)=delete;
+  EmptyMetadataStorage &operator=(const EmptyMetadataStorage &)=delete;
+private:
+  decltype(UChunkManager::Chunks) Chunks;
+  decltype(UChunkManager::LightFields) LightFields;
+  decltype(UChunkManager::LoadedAirSlices) LoadedAirSlices;
+  decltype(UChunkManager::DecodedTerrainSlices) DecodedTerrainSlices;
+  decltype(UChunkManager::UnresolvedTerrainColumnReads) UnresolvedTerrainColumnReads;
+  decltype(UChunkManager::AbsentLightFieldScan) AbsentLightFieldScan;
+  decltype(UChunkManager::ResidentColumnChunkCounts) ResidentColumnChunkCounts;
+  decltype(UChunkManager::ResidentColumnTerrainCounts) ResidentColumnTerrainCounts;
+  decltype(UChunkManager::FreeList) FreeList;
 };
 
 } // namespace cutum

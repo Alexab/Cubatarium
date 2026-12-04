@@ -34,6 +34,21 @@ bool UChunkManager::VisitResidentChunks(
 }
 
 
+UChunkManager::EmptyMetadataStorage::EmptyMetadataStorage(const UChunkManager &manager)
+    : Chunks(manager.Chunks.get_allocator()),LightFields(manager.LightFields.get_allocator()),
+      LoadedAirSlices(manager.LoadedAirSlices.get_allocator()),DecodedTerrainSlices(manager.DecodedTerrainSlices.get_allocator()),
+      UnresolvedTerrainColumnReads(manager.UnresolvedTerrainColumnReads.get_allocator()),AbsentLightFieldScan(manager.AbsentLightFieldScan.get_allocator()),
+      ResidentColumnChunkCounts(manager.ResidentColumnChunkCounts.get_allocator()),ResidentColumnTerrainCounts(manager.ResidentColumnTerrainCounts.get_allocator()),
+      FreeList(manager.FreeList.get_allocator()) {}
+
+void UChunkManager::ReleaseEmptyMetadataStorage(EmptyMetadataStorage &replacement) noexcept
+{
+  Chunks.swap(replacement.Chunks);LightFields.swap(replacement.LightFields);LoadedAirSlices.swap(replacement.LoadedAirSlices);
+  DecodedTerrainSlices.swap(replacement.DecodedTerrainSlices);UnresolvedTerrainColumnReads.swap(replacement.UnresolvedTerrainColumnReads);
+  AbsentLightFieldScan.swap(replacement.AbsentLightFieldScan);ResidentColumnChunkCounts.swap(replacement.ResidentColumnChunkCounts);
+  ResidentColumnTerrainCounts.swap(replacement.ResidentColumnTerrainCounts);FreeList.swap(replacement.FreeList);
+}
+
 void UChunkManager::ReleaseEmptyMetadataStorage()
 {
   if(!Chunks.empty() || !LightFields.empty() || !LoadedAirSlices.empty() ||
@@ -41,15 +56,8 @@ void UChunkManager::ReleaseEmptyMetadataStorage()
       !AbsentLightFieldScan.empty() || !ResidentColumnChunkCounts.empty() ||
       !ResidentColumnTerrainCounts.empty() || !FreeList.empty())
     throw std::logic_error("Metadata storage release requires cleared chunk manager");
-  const auto release=[](auto &storage) {
-    using Storage=std::decay_t<decltype(storage)>;
-    Storage empty(storage.get_allocator());
-    storage.swap(empty);
-  };
-  release(Chunks); release(LightFields); release(LoadedAirSlices);
-  release(DecodedTerrainSlices); release(UnresolvedTerrainColumnReads);
-  release(AbsentLightFieldScan); release(ResidentColumnChunkCounts);
-  release(ResidentColumnTerrainCounts); release(FreeList);
+  EmptyMetadataStorage replacement(*this);
+  ReleaseEmptyMetadataStorage(replacement);
 }
 
 glm::ivec3 UChunkManager::WorldToChunk(glm::ivec3 worldPos)

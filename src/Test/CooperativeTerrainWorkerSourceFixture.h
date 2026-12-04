@@ -46,6 +46,38 @@ struct CooperativeTerrainWorkerSourceProbe
     return {{"schema","cooperative-scratch-cleanup-refusal.v1"},{"status",destructor?"PASS_ACTUAL_DESTRUCTOR_ALLOCATION_FREE":"EXPECTED_EXPLICIT_RELEASE_ALLOCATION_REFUSAL"},
       {"destructor",destructor},{"baseline_bytes",baseline},{"full_bytes",full},{"after_bytes",after},{"refused",refused},{"allocation_attempts",attempts},{"edited_block",8},{"K06_accepted",false}};
   }
+  static Json ScratchCleanupRollback()
+  {
+    TerminalDiagnostic diagnostic;DiagnosticStage="scratch preparation rollback and denied cleanup";
+    UBlockWorld scratch,edited;edited.SetBlock({1,1,1},8);auto &manager=scratch.GetChunkManager();
+    const auto baseline=manager.GetMetadataAllocationSnapshot().live_bytes;const auto metadata=manager.GetMetadataAllocationResource();const auto refs=metadata.use_count();
+    size_t requests=0,prepared=0;
+    {observation::Scope measured;std::optional<UPopulationScratchBudget> scope;scope.emplace(manager,BufferBudgetContext{});
+      prepared=manager.GetMetadataAllocationSnapshot().live_bytes-baseline;scope.reset();requests=observation::Snapshot().attempts;}
+    Require(requests&&prepared==baseline&&!observation::Snapshot().live&&!observation::Snapshot().blocks,"fixed prepared backing is visible in actual metadata resource and all temporary requests retire");
+    for(size_t cutoff=0;cutoff<requests;++cutoff)
+    {
+      bool refused=false;{observation::Scope deny(cutoff);try{UPopulationScratchBudget scope(manager,{});}catch(const std::bad_alloc &){refused=true;}}
+      Require(refused&&manager.GetMetadataAllocationSnapshot().live_bytes==baseline&&metadata.use_count()==refs&&!ActiveScopedSharedResource&&
+        !observation::Snapshot().live&&!observation::Snapshot().blocks,"every actual preparation refusal rolls back backing,field resource and owners");
+      {UPopulationScratchBudget retry(manager,{});scratch.SetBlock({0,0,0},8);}
+      Require(manager.GetMetadataAllocationSnapshot().live_bytes==baseline,"the same scratch manager retries after every refused preparation prefix");
+    }
+    auto budget=std::make_shared<UBufferAllocationBudget>(256*1024);auto peer=std::make_shared<BufferBudgetJob>();budget->Reserve(*peer,64*1024);size_t cleanup_attempts=0;
+    for(int i=0;i<8;++i)
+    {
+      auto job=std::make_shared<BufferBudgetJob>();std::optional<UPopulationScratchBudget> scope;scope.emplace(manager,BufferBudgetContext{budget,job});
+      const std::weak_ptr<UConcurrentAllocationCountingResource> fields=scope->GetFieldAllocationResource();scratch.SetBlock({i*CHUNK_SIZE,-40,0},8);
+      Require(budget->UsedBytes()>64*1024,"actual populated scratch owns quota before cleanup");
+      {observation::Scope deny(0);scope.reset();cleanup_attempts+=observation::Snapshot().attempts;}
+      Require(!cleanup_attempts&&manager.GetMetadataAllocationSnapshot().live_bytes==baseline&&metadata.use_count()==refs&&fields.expired()&&
+        budget->UsedBytes()==64*1024&&!ActiveScopedSharedResource&&edited.GetBlock({1,1,1})==8,"denied cleanup frees actual backing and fields before returning quota while preserving unrelated data");
+    }
+    budget->Release(*peer,64*1024);Require(!budget->UsedBytes()&&budget->PeakBytes()<=256*1024,"unchanged scratch and peer quota limits");
+    return {{"schema","cooperative-scratch-cleanup-rollback.v1"},{"status","PASS_PREPARATION_ROLLBACK_AND_ALLOCATION_FREE_CLEANUP"},
+      {"preparation_requests",requests},{"refused_prefixes",requests},{"prepared_metadata_bytes",prepared},{"baseline_bytes",baseline},{"after_bytes",manager.GetMetadataAllocationSnapshot().live_bytes},
+      {"cleanup_cycles",8},{"cleanup_allocation_attempts",cleanup_attempts},{"quota_final_bytes",0},{"quota_limit_bytes",256*1024},{"strong_owners_unchanged",true},{"edited_block",8},{"K06_accepted",false}};
+  }
   static void Wait(Session &op){Require(op.ParallelGen&&op.ParallelGen->Pool.WaitIdleFor(std::chrono::seconds(15)),"actual cooperative workers finite idle");}
   static CooperativeTerrainWorkerSource View(Session &op,const UWorld &world,uint64_t upper)
   {const auto s=op.ReadTerrainWorkerSource(world);Require(s.OutputColumnsUpper()==upper&&op.IsTerrainWorkerSourceCurrent(world,s),"actual same-call cooperative worker source");return s;}
