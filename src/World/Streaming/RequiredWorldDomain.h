@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <glm/glm.hpp>
+#include <limits>
 #include <vector>
 
 namespace cutum
@@ -45,9 +46,10 @@ struct RequiredDataLease
   {
     if (radius < 0)
       return ordinary_radius;
-    const int offset =
-        std::max(std::abs(origin.x - center.x), std::abs(origin.z - center.z));
-    return std::max(ordinary_radius, radius + offset);
+    const int64_t offset =
+        std::max(std::abs(int64_t(origin.x) - center.x), std::abs(int64_t(origin.z) - center.z));
+    const int64_t retained=std::max(int64_t(ordinary_radius),int64_t(radius)+offset);
+    return static_cast<int>(std::min(retained,int64_t((std::numeric_limits<int>::max)())));
   }
 };
 

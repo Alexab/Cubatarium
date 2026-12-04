@@ -4,6 +4,7 @@
 #include "Creatures/Player/PlayerCapsule.h"
 #include "World/Chunks/ChunkLoadPriority.h"
 #include "World/Chunks/ChunkManager.h"
+#include "World/Chunks/TerrainIngressSource.h"
 #include "World/IO/ChunkStorageTypes.h"
 #include "World/Math/BlockTypes.h"
 #include "World/Streaming/RequiredWorldDomain.h"
@@ -97,6 +98,7 @@ struct StreamingFrameStats
 
 class UChunkStreamer
 {
+  friend struct CooperativeTerrainHandoffSourceProbe;
   friend class UWorldStreaming;
 public:
   UChunkStreamer(const UChunkStreamer &) = delete;
@@ -122,10 +124,10 @@ public:
   void SetWorldFolder(const std::string &path);
   void SetCallbacks(LoadChunkFn loadFn, SaveChunkFn saveFn,
                     MarkDirtyFn markDirtyFn, GenerateColumnFn generateColumnFn,
-                    UnloadChunkFn unloadFn = nullptr);
+                    UnloadChunkFn unloadFn = nullptr,bool known_ingress_source = false);
   void SetAsyncGeneration(bool enabled) { AsyncGeneration = enabled; }
   void SetAsyncCallbacks(RequestAsyncChunkFn requestFn,
-                         IsChunkCommittedFn isCommittedFn);
+                         IsChunkCommittedFn isCommittedFn,bool known_ingress_source = false);
   void SetColumnPendingCallback(IsColumnPendingFn fn);
   void SetColumnPendingLightCallback(IsColumnPendingLightFn fn);
   void SetGenerationLightingHooks(std::function<void(bool)> defer_relight,
@@ -165,14 +167,14 @@ public:
   bool IsTerrainColumnAdmissionSourceCurrent(const TerrainColumnAdmissionSource &source) const noexcept
   {return source.supported&&source.Same(GetTerrainColumnAdmissionSourceSnapshot());}
   bool IsTerrainColumnAdmissionFull() const;
-  void SetRequiredDataDomain(glm::ivec3 center, int radius, bool entry_reserve = false)
-  {
-    RequiredData = {glm::ivec3(center.x, 0, center.z), radius};
-    RequiredDataForEntry = entry_reserve;
-  }
+  void SetRequiredDataDomain(glm::ivec3 center, int radius, bool entry_reserve = false);
+  TerrainIngressSource GetTerrainIngressSource() const noexcept;
+  bool IsTerrainIngressSourceCurrent(const TerrainIngressSource &source) const noexcept;
+  TerrainIngressState *PrepareTerrainIngress() noexcept;
+  void RecordTerrainIngress(const std::optional<TerrainColumnRectangle> &source) noexcept;
   const RequiredDataLease *GetEntryTerrainReserve() const
   { return RequiredDataForEntry ? &RequiredData : nullptr; }
-  void ClearEntryTerrainReserve() { RequiredDataForEntry = false; }
+  void ClearEntryTerrainReserve() { SetRequiredDataDomain(RequiredData.center,RequiredData.radius,false); }
   int GetAsyncRequestRetentionRadius(glm::ivec3 origin) const
   {
     return RequiredData.RetentionRadiusAround(
@@ -296,6 +298,7 @@ private:
   int MaxHeight;
   RequiredDataLease RequiredData;
   bool RequiredDataForEntry{false};
+  TerrainIngressState TerrainIngress;
   int VisualRenderDistance{4};
   int KeepRenderDistance{6};
   int KeepPrefetchMargin{2};

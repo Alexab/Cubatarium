@@ -12,6 +12,7 @@
 #include "World/Physics/ChunkPhysicsSeed.h"
 #include "World/Streaming/MemoryBudgetController.h"
 #include "World/Streaming/RequiredWorldDomain.h"
+#include "World/Streaming/CooperativeTerrainHandoffSource.h"
 #include "World/Streaming/StreamIngressPolicy.h"
 #include "World/Streaming/StreamingPressure.h"
 #include "World/View/FogRangeSmoother.h"
@@ -44,6 +45,8 @@ struct RenderSettings;
 class UWorldStreaming
 {
 public:
+  CooperativeTerrainHandoffSource ReadCooperativeTerrainHandoffSource(const UWorld &world) const noexcept;
+  bool IsCooperativeTerrainHandoffSourceCurrent(const UWorld &world,const CooperativeTerrainHandoffSource &source) const noexcept;
   MemberCallbackStorageSnapshot InspectStoredCallbacks(UWorld &world,bool known) const noexcept;
 
   UWorldStreaming();

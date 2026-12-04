@@ -147,8 +147,9 @@ void UChunkStreamer::SetWorldFolder(const std::string &path)
 void UChunkStreamer::SetCallbacks(LoadChunkFn loadFn, SaveChunkFn saveFn,
                                   MarkDirtyFn markDirtyFn,
                                   GenerateColumnFn generateColumnFn,
-                                  UnloadChunkFn unloadFn)
+                                  UnloadChunkFn unloadFn,bool known_ingress_source)
 {
+  if(!known_ingress_source)RecordTerrainIngress(std::nullopt);
   OnLoadChunk = std::move(loadFn);
   OnSaveChunk = std::move(saveFn);
   OnMarkDirty = std::move(markDirtyFn);
@@ -157,8 +158,9 @@ void UChunkStreamer::SetCallbacks(LoadChunkFn loadFn, SaveChunkFn saveFn,
 }
 
 void UChunkStreamer::SetAsyncCallbacks(RequestAsyncChunkFn requestFn,
-                                       IsChunkCommittedFn isCommittedFn)
+                                       IsChunkCommittedFn isCommittedFn,bool known_ingress_source)
 {
+  if(!known_ingress_source)RecordTerrainIngress(std::nullopt);
   OnRequestAsyncChunk = std::move(requestFn);
   OnIsChunkCommitted = std::move(isCommittedFn);
 }
@@ -367,6 +369,8 @@ bool UChunkStreamer::AdvanceTerrainColumnGeneration(glm::ivec3 chunkCoord,
                                                     int max_sub_columns,
                                                     bool only_empty_columns)
 {
+  if(!TerrainSliceInstallDomain::Addressable({chunkCoord.x,0,chunkCoord.z},CHUNK_SIZE))
+  {RecordTerrainIngress(std::nullopt);return false;}
   if (World.GetChunkManager().HasUnresolvedTerrainColumnRead(chunkCoord))
     return false;
   if (!OnGenerateColumn || max_sub_columns <= 0)
@@ -469,6 +473,28 @@ bool UChunkStreamer::AdvanceTerrainColumnGeneration(glm::ivec3 chunkCoord,
   }
   return complete;
 }
+
+void UChunkStreamer::SetRequiredDataDomain(glm::ivec3 center,int radius,bool entry_reserve)
+{
+  const RequiredDataLease next{glm::ivec3(center.x,0,center.z),radius};
+  TerrainIngress.BeginTransition(this,World.GetChunkManager(),next,entry_reserve);
+  RequiredData=next;RequiredDataForEntry=entry_reserve;
+}
+
+TerrainIngressState *UChunkStreamer::PrepareTerrainIngress() noexcept
+{
+  TerrainIngress.BeginTransition(this,World.GetChunkManager(),RequiredData,RequiredDataForEntry);
+  return &TerrainIngress;
+}
+
+void UChunkStreamer::RecordTerrainIngress(const std::optional<TerrainColumnRectangle> &source) noexcept
+{PrepareTerrainIngress()->Publish(World.GetChunkManager(),source);}
+
+TerrainIngressSource UChunkStreamer::GetTerrainIngressSource() const noexcept
+{return TerrainIngress.Read(World.GetChunkManager());}
+
+bool UChunkStreamer::IsTerrainIngressSourceCurrent(const TerrainIngressSource &source) const noexcept
+{return source.Complete()&&source.Same(GetTerrainIngressSource());}
 
 size_t UChunkStreamer::GetTerrainColumnAdmissionLimit() const
 {

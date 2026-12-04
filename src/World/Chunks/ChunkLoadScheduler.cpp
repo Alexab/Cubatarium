@@ -1,4 +1,5 @@
 #include "World/Chunks/ChunkLoadScheduler.h"
+#include "World/Chunks/TerrainIngressSource.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"
 #include "App/Platform/Log.h"
@@ -774,7 +775,8 @@ void UChunkLoadScheduler::Tick(UBlockWorld &world, int maxCommitsPerFrame,
                                double maxApplyMsPerFrame,
                                bool allowBoundedReadyDrain,
                                std::optional<std::size_t> terrainLimit,
-                               const RequiredDataLease *entryReserve)
+                               const RequiredDataLease *entryReserve,
+                               TerrainIngressState *terrainIngress)
 {
   LastTickApplyMs = 0.0;
   LastCommitsThisFrame = 0;
@@ -936,6 +938,7 @@ void UChunkLoadScheduler::Tick(UBlockWorld &world, int maxCommitsPerFrame,
             ? priorityRefreshIt->second
             : 0;
     const auto apply_t0 = std::chrono::high_resolution_clock::now();
+    if(terrainIngress)terrainIngress->Publish(chunks,pending.result.buffer.GetGenerationColumnWriteSource()); // Actual generation ingress preinstall source.
     pending.result.buffer.ApplyTo(world);
     States[pending.result.coord].state = ChunkLoadState::Committed;
     ActiveTokens.erase(pending.result.coord);

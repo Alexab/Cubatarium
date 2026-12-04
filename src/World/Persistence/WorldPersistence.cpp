@@ -5151,6 +5151,7 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
       }
       else if (load.success && world.BlockRegistry && load.decodedBuffer)
       {
+        if(world.Streaming&&world.Streaming->GetStreamer())world.Streaming->GetStreamer()->RecordTerrainIngress(TerrainColumnRectangle{ground.x,ground.x,ground.z,ground.z}); // Actual decoded IO ingress preinstall source.
         chunk_input_changed = ApplyTerrainSliceLoad(
             world.BlockWorld, load.coord, load.decodedBuffer.get(), nullptr,
             load.token, current_sequence, result_cancelled,
@@ -5165,6 +5166,7 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
         // Revalidate exact absence now, not just the worker's old observation.
         const auto air = ChunkStorage->ReadKnownAbsentTerrainSlice(
             WorldFolderPath, load.coord);
+        if(air&&world.Streaming&&world.Streaming->GetStreamer())world.Streaming->GetStreamer()->RecordTerrainIngress(TerrainColumnRectangle{ground.x,ground.x,ground.z,ground.z}); // Actual absent IO ingress preinstall source.
         chunk_input_changed =
             air &&
             ApplyTerrainSliceLoad(world.BlockWorld, load.coord, nullptr, &*air,

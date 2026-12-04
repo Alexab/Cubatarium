@@ -25,6 +25,7 @@ class UBlockWorld;
 class UChunkMeshCache;
 class UCore;
 struct RequiredDataLease;
+class TerrainIngressState;
 
 enum class ChunkLoadState
 {
@@ -119,7 +120,8 @@ public:
             double maxApplyMsPerFrame = 0.0,
             bool allowBoundedReadyDrain = false,
             std::optional<std::size_t> terrainLimit = std::nullopt,
-            const RequiredDataLease *entryReserve = nullptr);
+            const RequiredDataLease *entryReserve = nullptr,
+            TerrainIngressState *terrainIngress = nullptr);
   /// Admit already-requested generation work without applying completed
   /// results. Used by bounded fallback paths that cannot run a full Tick.
   int StartQueuedGenerationWorkers(int maxStarts,

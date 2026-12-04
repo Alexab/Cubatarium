@@ -42,6 +42,7 @@ class UWorldCooperativeSession
   friend struct CooperativeTerrainInputSourceProbe;
   friend struct CooperativeTerrainDirectSourceProbe;
   friend struct CooperativeTerrainWorkerSourceProbe;
+  friend struct CooperativeTerrainHandoffSourceProbe;
 public:
   CooperativeTerrainWorkerSource ReadTerrainWorkerSource(const UWorld &world) const noexcept;
   bool IsTerrainWorkerSourceCurrent(const UWorld &world,const CooperativeTerrainWorkerSource &source) const noexcept;

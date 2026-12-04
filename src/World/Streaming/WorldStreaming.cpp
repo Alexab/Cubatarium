@@ -17,6 +17,7 @@
 #include "World/Core/BlockWorld.h"
 #include "World/Core/RuntimeTuning.h"
 #include "World/Core/World.h"
+#include "World/Core/WorldCooperativeOps.h"
 #include "World/Diagnostics/DrawOracle.h"
 #include "World/Diagnostics/FramePerfMonitor.h"
 #include "World/Diagnostics/JobStageTrace.h"
@@ -62,6 +63,7 @@
 #include "World/View/DistanceFog.h"
 #include "World/View/ViewRayMath.h"
 #include "WorldGen/Core/IUWorldGenPipeline.h"
+#include "WorldGen/Core/WorldGenContentPin.h"
 #include "WorldGen/Core/ProceduralSettings.h"
 #include "WorldGen/Pipelines/ComposableWorldGenerator.h"
 #include "WorldGen/Stages/WorldGenStages.h"
@@ -782,6 +784,7 @@ auto UWorldStreaming::MakeStoredInitStreamerCallbacks0(UWorld &world)
           return persistence.RequestAsyncTerrainColumnLoad(world, coord, demand_id);
         }
         const auto t0 = std::chrono::high_resolution_clock::now();
+        if(Streamer)Streamer->RecordTerrainIngress(TerrainColumnRectangle{coord.x,coord.x,coord.z,coord.z}); // Actual synchronous disk ingress source.
         const int loaded = persistence.LoadTerrainColumn(
                                 coord, world.BlockWorld, *world.BlockRegistry,
                                 settings.MaxHeight, settings.MinHeight);
@@ -993,6 +996,17 @@ auto UWorldStreaming::MakeStoredInitStreamerCallbacks2(UWorld &world)
             SyncCoarseCacheGround = ground;
           }
         }
+        std::optional<UWorldGenContentPinScope> source_pin;
+        if(!GetPinnedWorldGenContent())source_pin.emplace(CaptureWorldGenContentSnapshot());
+        std::optional<TerrainColumnRectangle> declared;
+        if(composable&&typeid(*composable)==typeid(UComposableWorldGenerator)&&
+           &composable->GetContext().World==&world.BlockWorld&& &composable->GetContext().Registry==world.BlockRegistry.get()&&
+           composable->InspectRetainedStorageForWorld(true,&world).supported)
+        {
+          try {if(const auto extent=GetWorldGenWriteExtents(*composable))declared=TerrainColumnRectangle::ExpandedBlocks(x,x,z,z,extent->synchronous_sample,false);}
+          catch(...){}
+        }
+        if(Streamer)Streamer->RecordTerrainIngress(declared); // Actual synchronous generation ingress source.
         const auto t0 = std::chrono::high_resolution_clock::now();
         world.WorldGen->GenerateColumn(x, z);
         FrameStreamingGenMs +=
@@ -4140,6 +4154,40 @@ void UWorldStreaming::PublishFluidSealMutations(
   }
 }
 
+CooperativeTerrainHandoffSource UWorldStreaming::ReadCooperativeTerrainHandoffSource(const UWorld &world) const noexcept
+{
+  CooperativeTerrainHandoffSource out;out.streaming=this;out.world=&world;out.manager=&world.BlockWorld.GetChunkManager();
+  out.clock=world.BlockWorld.GetChunkManager().GetInputRevisionIdentity();out.covered|=1;
+  out.streamer=Streamer.get();if(Streamer){out.ingress=Streamer->GetTerrainIngressSource();out.admission=Streamer->GetTerrainColumnAdmissionSourceSnapshot();}out.covered|=2;
+  if(world.CoopSession){out.cooperative=true;out.operation=world.CoopSession.get();out.input=world.CoopSession->ReadTerrainInputSource(world);
+    out.direct=world.CoopSession->ReadTerrainDirectSource(world);out.worker=world.CoopSession->ReadTerrainWorkerSource(world);out.blocks_streaming=world.CoopSession->BlocksStreamingTick();}out.covered|=4;
+  if(ChunkScheduler){out.generation_enabled=true;out.generation=ChunkScheduler->GetGenerationOwnerSourceSnapshot();}out.covered|=8;
+  if(world.Persistence){out.io_owner=true;out.io=world.Persistence->ReadTerrainIoInstallSource(world);}out.covered|=16;
+  const auto callbacks=InspectStoredCallbacks(*const_cast<UWorld*>(&world),true);
+  out.callbacks_known=callbacks.Supported((uint64_t{1}<<14)-1)&&callbacks.rows[static_cast<size_t>(MemberCallbackCell::Load)].present&&
+    callbacks.rows[static_cast<size_t>(MemberCallbackCell::Generate)].present;out.covered|=32;
+  out.entry_session=world.IsEnterSessionActive();out.entry_gate=world.IsEnterLitGateActive();
+  return out;
+}
+
+bool UWorldStreaming::IsCooperativeTerrainHandoffSourceCurrent(const UWorld &world,const CooperativeTerrainHandoffSource &s) const noexcept
+{
+  if(!s.ColumnsUpper()||s.streaming!=this||s.world!=&world||!Streamer||s.streamer!=Streamer.get()||
+     s.manager!=&world.BlockWorld.GetChunkManager()||!Streamer->IsTerrainIngressSourceCurrent(s.ingress)||
+     !Streamer->IsTerrainColumnAdmissionSourceCurrent(s.admission)||!world.Persistence||!world.Persistence->IsTerrainIoInstallSourceCurrent(world,s.io))return false;
+  if(s.cooperative&&(!world.CoopSession||s.operation!=world.CoopSession.get()||!world.CoopSession->IsTerrainInputSourceCurrent(world,s.input)||
+    !world.CoopSession->IsTerrainDirectSourceCurrent(world,s.direct)||!world.CoopSession->IsTerrainWorkerSourceCurrent(world,s.worker)))return false;
+  const auto c=ReadCooperativeTerrainHandoffSource(world);
+  if(!c.Complete()||s.cooperative!=c.cooperative||s.generation_enabled!=c.generation_enabled||s.blocks_streaming!=c.blocks_streaming||
+     s.entry_session!=c.entry_session||s.entry_gate!=c.entry_gate||s.ColumnsUpper()!=c.ColumnsUpper())return false;
+  if(!s.generation_enabled)return true;
+  const auto &a=s.generation;const auto &b=c.generation;
+  return a.owner==b.owner&&a.request_capacity==b.request_capacity&&a.state_capacity==b.state_capacity&&a.result_capacity==b.result_capacity&&
+    a.queued==b.queued&&a.queue_index==b.queue_index&&a.active==b.active&&a.states==b.states&&a.retained==b.retained&&a.ready==b.ready&&
+    a.source.revision==b.source.revision&&a.source.leased==b.source.leased&&a.source.known==b.source.known&&a.source.preparing==b.source.preparing&&
+    a.source.unknown==b.source.unknown&&a.source.empty==b.source.empty&&a.source.columns_sum==b.source.columns_sum&&a.source.columns_max==b.source.columns_max&&a.source.overflow==b.source.overflow;
+}
+
 std::optional<std::size_t> UWorldStreaming::RefreshTerrainAdmission(UWorld &world)
 {
   if (!Streamer)
@@ -4284,7 +4332,8 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
         ChunkScheduler->Tick(world.BlockWorld, /*maxCommitsPerFrame=*/1,
                              /*maxGenerationStartsPerFrame=*/0,
                              /*maxApplyMsPerFrame=*/0.0,
-                             /*allowBoundedReadyDrain=*/false, terrain_limit);
+                             /*allowBoundedReadyDrain=*/false, terrain_limit,nullptr,
+                             Streamer?Streamer->PrepareTerrainIngress():nullptr);
         world.PhysicsTelemetryData.AsyncChunkSchedulerTickMs +=
             std::chrono::duration<double, std::milli>(
                 std::chrono::high_resolution_clock::now() - bounded_tick_t0)
@@ -4583,7 +4632,8 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
     // snapshot here is stale by the time Completed.DrainAll() runs.
     const auto scheduler_t0 = std::chrono::high_resolution_clock::now();
     ChunkScheduler->Tick(world.BlockWorld, chunk_budget.MaxChunkCommits,
-                         chunk_budget.MaxLoadOps, 0.0, moving_any, terrain_limit, entry_reserve);
+                         chunk_budget.MaxLoadOps, 0.0, moving_any, terrain_limit, entry_reserve,
+                         Streamer?Streamer->PrepareTerrainIngress():nullptr);
     world.PhysicsTelemetryData.AsyncChunkSchedulerTickMs +=
         std::chrono::duration<double, std::milli>(
             std::chrono::high_resolution_clock::now() - scheduler_t0)
@@ -6600,13 +6650,13 @@ void UWorldStreaming::InitStreamerCallbacks(UWorld &world)
       nullptr, // Save admission/completion is owned by the unload callback.
       MakeStoredInitStreamerCallbacks1(world),
       MakeStoredInitStreamerCallbacks2(world),
-      MakeStoredInitStreamerCallbacks3(world));
+      MakeStoredInitStreamerCallbacks3(world),true);
   Streamer->SetUnloadColumnCallback(
       MakeStoredInitStreamerCallbacks4(world));
   Streamer->SetAsyncGeneration(procedural.AsyncChunkGeneration);
   Streamer->SetAsyncCallbacks(
       MakeStoredInitStreamerCallbacks5(world),
-      MakeStoredInitStreamerCallbacks6(world));
+      MakeStoredInitStreamerCallbacks6(world),true);
   Streamer->SetColumnPendingCallback(
       MakeStoredInitStreamerCallbacks7(world));
   Streamer->SetColumnPendingLightCallback(
