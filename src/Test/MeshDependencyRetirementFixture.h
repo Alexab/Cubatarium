@@ -24,23 +24,23 @@ inline void Configure(Fixture &f,const std::string &kind)
   for(int n=0;n<count;++n)
   {
     const glm::ivec3 coord(n*3,-3,0);f.coords.push_back(coord);
-    if(n)w.BlockWorld.SetBlock(coord*16+glm::ivec3(8,8,8),8);
+    if(n)w.GetBlockWorld().SetBlock(coord*16+glm::ivec3(8,8,8),8);
   }
   if(kind=="batch")
   {
-    w.GetLightingPipeline().FillAllLoadedChunks(w.BlockWorld);
-    for(auto coord:f.coords){w.NoteChunkSliceLightCalculationSettled(coord);mesh.RebuildChunkImmediate(w.BlockWorld,*w.BlockRegistry,coord);}
+    w.GetLightingPipeline().FillAllLoadedChunks(w.GetBlockWorld());
+    for(auto coord:f.coords){w.NoteChunkSliceLightCalculationSettled(coord);mesh.RebuildChunkImmediate(w.GetBlockWorld(),w.GetBlockRegistry(),coord);}
   }
   for(auto coord:f.coords)
   {
-    Native::Require(cache.IsPublishedMeshCurrentForInputs(coord,w.BlockWorld)&&mesh.HasDrawableGreedyMesh(coord),"actual current dependency prerequisite");
+    Native::Require(cache.IsPublishedMeshCurrentForInputs(coord,w.GetBlockWorld())&&mesh.HasDrawableGreedyMesh(coord),"actual current dependency prerequisite");
     const auto *batches=cache.DebugGetChunkBatches(coord);Native::Require(batches&&!batches->empty()&&!batches->front().vertices.empty(),"actual retained CPU predecessor");
     f.publications.push_back(cache.GetPublishCount(coord));f.vertices.push_back(batches->front().vertices.data());f.revisions.push_back(mesh.GetChunkMeshRevision(coord));
   }
   if(kind=="stale")
   {
-    w.BlockWorld.SetBlock({9,-40,8},8);
-    Native::Require(!cache.IsPublishedMeshCurrentForInputs(f.coords.front(),w.BlockWorld),"actual geometry change invalidates publication proof");
+    w.GetBlockWorld().SetBlock({9,-40,8},8);
+    Native::Require(!cache.IsPublishedMeshCurrentForInputs(f.coords.front(),w.GetBlockWorld()),"actual geometry change invalidates publication proof");
   }
   for(auto coord:f.coords)
   {
@@ -52,7 +52,7 @@ inline void Configure(Fixture &f,const std::string &kind)
 inline void Operation(Fixture &f)
 {
   auto &w=f.physical.world;
-  w.GetMeshService().RebuildDirtyChunksWithStats(w.BlockWorld,*w.BlockRegistry,0,0,false,0,0.0,true);
+  w.GetMeshService().RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),0,0,false,0,0.0,true);
 }
 inline Json Inspect(Fixture &f)
 {
@@ -62,13 +62,13 @@ inline Json Inspect(Fixture &f)
   {
     const auto coord=f.coords[n];const auto *batches=cache.DebugGetChunkBatches(coord);
     retained&=cache.GetPublishCount(coord)==f.publications[n]&&batches&&!batches->empty()&&batches->front().vertices.data()==f.vertices[n]&&mesh.HasDrawableGreedyMesh(coord);
-    data&=w.BlockWorld.GetBlock(coord*16+glm::ivec3(8,8,8))==8;
-    current&=cache.IsPublishedMeshCurrentForInputs(coord,w.BlockWorld);
+    data&=w.GetBlockWorld().GetBlock(coord*16+glm::ivec3(8,8,8))==8;
+    current&=cache.IsPublishedMeshCurrentForInputs(coord,w.GetBlockWorld());
     work|=mesh.IsChunkMeshDirty(coord)||mesh.IsRemeshAfterApplyPending(coord)||mesh.HasInflightMeshBuild(coord)||mesh.IsPendingGpuApply(coord);
     revisions&=mesh.GetChunkMeshRevision(coord)==f.revisions[n];
   }
-  data&=w.BlockWorld.GetBlock({8,-48,8})==8&&w.BlockWorld.GetBlock({8,-40,8})==8;
-  if(f.kind=="stale")data&=w.BlockWorld.GetBlock({9,-40,8})==8;
+  data&=w.GetBlockWorld().GetBlock({8,-48,8})==8&&w.GetBlockWorld().GetBlock({8,-40,8})==8;
+  if(f.kind=="stale")data&=w.GetBlockWorld().GetBlock({9,-40,8})==8;
   return {{"data_preserved",data},{"predecessor_preserved",retained},{"all_current",current},{"executable_owner",work},
     {"mesh_revisions_unchanged",revisions},{"backlog",cache.GetMeshDependencyInvalidationBacklogN()},
     {"redundant_repair_skips",cache.GetRedundantRepairSkipCount()}};
@@ -99,7 +99,7 @@ inline Json Run(const std::string &kind,int prefix)
     else Native::Require(out["retry"]["predecessor_preserved"]&&out["retry"]["mesh_revisions_unchanged"]&&!out["retry"]["executable_owner"],"settled current publications remain unchanged");
     if(kind=="stale")
     {
-      auto &w=f.physical.world;w.GetMeshService().RebuildChunkImmediate(w.BlockWorld,*w.BlockRegistry,f.coords.front());
+      auto &w=f.physical.world;w.GetMeshService().RebuildChunkImmediate(w.GetBlockWorld(),w.GetBlockRegistry(),f.coords.front());
       Native::Require(w.HasCurrentChunkSlicePublication(f.coords.front()),"real stale dependency successor publication");out["actual_current_successor"]=true;
     }
     const auto &caps=GetActiveRenderBackendCaps();out["gl"]={{"version",caps.GlVersion},{"renderer",caps.GlRenderer},{"probed",caps.ProbeCompleted}};
