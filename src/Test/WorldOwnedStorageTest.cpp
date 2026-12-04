@@ -30,6 +30,7 @@
 #include "Test/ColumnRecordNativeWriterFixture.h"
 #include "Test/MeshDependencyRetirementFixture.h"
 #include "Test/RequiredFirstMeshFixture.h"
+#include "Test/AsyncFirstMeshLightFixture.h"
 #include "Test/RootSourceGlContext.h"
 #include <fstream>
 #include <iostream>
@@ -107,6 +108,12 @@ int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;
   const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
+    if(argc==4&&std::string(argv[1])=="--async-first-mesh-light")
+    {
+      RootSourceGlContext context;RefreshRenderBackendCapsFromGl();
+      const auto result=cutum::async_first_mesh_light_fixture::Run(argv[2]);
+      std::ofstream out(argv[3]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
     if(argc==5&&std::string(argv[1])=="--required-first-mesh")
     {
       RootSourceGlContext context;RefreshRenderBackendCapsFromGl();
