@@ -127,6 +127,8 @@ public:
                                          const TerrainSaveAdmissionSource &source) const;
   TerrainIoInstallSource ReadTerrainIoInstallSource(const UWorld &world) const;
   bool IsTerrainIoInstallSourceCurrent(const UWorld &world,const TerrainIoInstallSource &source) const;
+  bool IsTerrainIoRootBindingCurrent(const UWorld &world,const TerrainIoInstallSource &source,
+      const AllocatorSourcePhase &phase,const AsyncIoRootBinding &binding) const;
   MemberCallbackStorageSnapshot InspectStoredLightObserver(bool known) const noexcept;
 
   template<class Inspector> void InspectCatalogDomain(Inspector &out) const {

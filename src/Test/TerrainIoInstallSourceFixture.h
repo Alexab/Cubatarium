@@ -137,7 +137,7 @@ struct TerrainIoInstallSourceProbe
     const auto joined=sample(&returned,1);const auto domain=p.ReadTerrainIoInstallSource(world);
     const auto memory=p.InspectTerrainIoMemory(world.BlockWorld.GetChunkManager(),identities.data(),identities.size());
     Require(joined.supported&&joined.admitted_slots==std::array<size_t,4>{4,5,0,0}&&joined.returned_slots&&joined.returned_backing&&
-      domain.Complete()&&p.IsTerrainIoInstallSourceCurrent(world,domain)&&domain.reads.io.admitted==joined.admitted_slots&&
+      domain.Complete()&&p.IsTerrainIoRootBindingCurrent(world,domain,phase,borrowed)&&domain.reads.io.admitted==joined.admitted_slots&&
       domain.reads.plans==1&&domain.saves.batches==1&&domain.saves.markers==1&&domain.saves.receipts==1&&
       memory.pending_reads==1&&memory.pending_saves==1&&memory.save_receipts==1&&memory.resident_save_holds==1,
       "actual default IO byte join matches producer credits and separate resident save veto without count-derived cap");
@@ -148,9 +148,13 @@ struct TerrainIoInstallSourceProbe
       borrowed.registry==reinterpret_cast<uintptr_t>(world.BlockRegistry.get()),"actual borrowed registry catalog graph is composed once");
     Require(!sample(nullptr,0).supported,"omitting actual delivered owners cannot qualify unmatched physical credits");
     const std::array repeated{returned,returned};Require(!sample(repeated.data(),repeated.size()).supported,"duplicate caller cohort cannot be counted twice");
-    auto wrong=borrowed;++wrong.storage;
-    const auto queues=io.InspectRetainedIo(identities.data(),identities.size(),&phase,&returned,1);
-    Require(!JoinAsyncIoWorkers(phase,wrong,queues,identities.data(),queues.shared_blocks,nullptr,0,scratch.data(),scratch.size()).supported,"foreign actual storage root cannot bind IO join");
+    for(int field=0;field<5;++field)
+    {
+      auto wrong=borrowed;
+      if(field==0)++wrong.storage;else if(field==1)++wrong.registry;else if(field==2)++wrong.registry_lifetime;else if(field==3)++wrong.io;else ++wrong.epoch;
+      Require(!p.IsTerrainIoRootBindingCurrent(world,domain,phase,wrong),"foreign actual storage registry lifetime IO or phase cannot bind default world join");
+    }
+    UWorld foreign_world(nullptr,nullptr);Require(!p.IsTerrainIoRootBindingCurrent(foreign_world,domain,phase,borrowed),"foreign submitting world cannot bind default IO roots");
     const auto owner_count=owner.use_count(),clock_refs=domain.reads.world_identity.use_count();size_t attempts=SIZE_MAX;bool query_okay=true;
     {
       observation::Scope refuse(0);
@@ -159,7 +163,7 @@ struct TerrainIoInstallSourceProbe
         const auto current=p.ReadTerrainIoInstallSource(world);const auto physical=sample(&returned,1);
         const auto parent_join=JoinRootStorage(root_phase,root_views,expected,true,true);
         const auto world_join=JoinWorldOwnedStorage(world_views,1,true,true);
-        query_okay&=current.Complete()&&p.IsTerrainIoInstallSourceCurrent(world,current)&&physical.supported&&
+        query_okay&=current.Complete()&&p.IsTerrainIoRootBindingCurrent(world,current,phase,borrowed)&&physical.supported&&
           physical.admitted_slots==joined.admitted_slots&&physical.requested==joined.requested&&
           parent_join.supported&&parent_join.requested==parent.requested&&world_join.supported&&world_join.requested==worlds_join.requested;
       }
@@ -171,7 +175,8 @@ struct TerrainIoInstallSourceProbe
     Require(!p.PendingAsyncColumnLoadSlices.size()&&!p.PendingAsyncColumnSaveSlices.size()&&!io.GetOutstandingLoadCount()&&!io.GetOutstandingWriteCount()&&
       p.TrySaveTerrainColumnForUnload(world,save_ground)&&world.BlockWorld.GetBlock({save_ground.x*CHUNK_SIZE+1,-63,save_ground.z*CHUNK_SIZE+1})==8,
       "actual default cancel/ACK consumer releases metadata and credits while resident data stays authoritative");
-    const auto final=View(world);phase.Close();Require(!sample(&returned,1).supported,"closed epoch cannot reuse old physical source");root_phase.Close();
+    const auto final=View(world);const auto final_source=p.ReadTerrainIoInstallSource(world);phase.Close();
+    Require(!sample(&returned,1).supported&&!p.IsTerrainIoRootBindingCurrent(world,final_source,phase,borrowed),"closed epoch cannot reuse old physical/world source");root_phase.Close();
     Require(!JoinRootStorage(root_phase,root_views,expected,true,true).supported,"closed ordinary root epoch rejected");
     return {{"schema","terrain-io-default-owner-join-n11.v1"},{"status","PASS_SCOPED_N11_III_DEFAULT_OWNER_IO_JOIN"},
       {"actual_admitted_slots",joined.admitted_slots},{"actual_returned",{reads.capacity(),saves.capacity()}},{"io_requested",joined.requested},
@@ -179,6 +184,7 @@ struct TerrainIoInstallSourceProbe
       {"default_world_component_requested",worlds_join.requested},{"aliases",64},{"missing_duplicate_foreign_closed_controls",true},
       {"resident_save_holds",memory.resident_save_holds},{"source_query_count",8},{"source_query_requests",attempts},{"strong_owner_counts_unchanged",true},
       {"exact_current_default_io_producers",true},{"actual_cancel_ack_retirement_and_ram",true},{"after_actual_consumers",final},
+      {"idle_world_io_storage_registry_lifetime_binding",true},
       {"whole_default18_or_process_qualified",false},{"whole_N_qualified",false},{"N11_complete",false}};
   }
   static Json Run(const std::filesystem::path &report)

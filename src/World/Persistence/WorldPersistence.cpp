@@ -6446,6 +6446,20 @@ bool UWorldPersistence::IsTerrainIoInstallSourceCurrent(const UWorld &world,
          source.saves.io.completed==current.saves.io.completed;
 }
 
+bool UWorldPersistence::IsTerrainIoRootBindingCurrent(const UWorld &world,
+    const TerrainIoInstallSource &source,const AllocatorSourcePhase &phase,
+    const AsyncIoRootBinding &binding) const
+{
+  // Idle/returned batches need no borrowed storage reference. Their physical
+  // IO join still needs an independent submitting-world/root association.
+  return IsTerrainIoInstallSourceCurrent(world,source) && AsyncChunkIo && ChunkStorage && world.BlockRegistry &&
+         phase.IsOpen() && phase.epoch && binding.epoch==phase.epoch &&
+         binding.io==reinterpret_cast<uintptr_t>(AsyncChunkIo.get()) &&
+         binding.storage==reinterpret_cast<uintptr_t>(ChunkStorage.get()) &&
+         binding.registry==reinterpret_cast<uintptr_t>(world.BlockRegistry.get()) &&
+         binding.registry_lifetime==reinterpret_cast<uintptr_t>(world.BlockRegistry->GetLifetimeIdentity().get());
+}
+
 UWorldPersistence::IoAdmissionSnapshot UWorldPersistence::ReadIoAdmission() const
 {
   if (!AsyncChunkIo)
