@@ -71,8 +71,8 @@ struct GenerationSchedulerSourceProbe
   static GenerationColumnSourceObserver Observer(UChunkLoadScheduler &s,glm::ivec3 coord)
   {
     GenerationColumnSourceObserver out;
-    s.Completed.InspectStorage([](size_t){},[&](const auto &p){if(p.result.coord==coord)out={s.GenerationSources,p.resultSlot->ticket};});
-    Require(!out.bank.expired(),"actual retained result observer ticket");return out;
+    s.Completed.InspectStorage([](size_t){},[&](const auto &p){if(p.result.coord==coord)out={s.ResultSources,p.resultSlot->ticket};});
+    Require(!out.owner.expired(),"actual retained result observer ticket");return out;
   }
   static Json Pressure(Fixture &f)
   {
@@ -154,19 +154,25 @@ struct GenerationSchedulerSourceProbe
       for(int i=0;i<8;++i)Require(s.GetGenerationOwnerSourceSnapshot().CountsComplete(),"persistent-refusal source metadata");
       allocation_probe::refuse=false;Require(!allocation_probe::attempts,"scheduler source requests0");
       pass("G05.4",{{"queries",8},{"query_requests",0},{"actual_omission_boundary",true}});s.CancelAllPending();
-      auto resource=std::make_shared<UConcurrentAllocationCountingResource>();auto reference=std::allocate_shared<GenerationColumnSourceBank>(USharedCountingAllocator<GenerationColumnSourceBank>{resource});
-      const auto bankBytes=resource->GetSnapshot().live_bytes;Require(bankBytes&&s.ControlMemory->GetSnapshot().live_bytes==bankBytes,"fixed bank root charged through actual ControlMemory");
-      Fixture fixture;auto bank=std::make_shared<GenerationColumnSourceBank>();auto ticket=bank->Acquire(true);
-      ChunkPopulateRequest r{};r.settings=Fixture::Settings();r.content=CaptureWorldGenContentSnapshot();r.outputSource={bank,ticket};
+      allocation_probe::measured_requests=allocation_probe::measured_bytes=0;allocation_probe::measure=true;
+      auto reference=std::make_shared<GenerationResultSourceOwner>();allocation_probe::measure=false;
+      const auto bankBytes=allocation_probe::measured_bytes;
+      Require(allocation_probe::measured_requests==1&&bankBytes==AllocatorOwnerCensus::RequestWidths()[8]&&
+        !s.ControlMemory->GetSnapshot().live_bytes&&s.RetainedResults.get()==&s.ResultSources->count&&
+        s.GenerationSources.get()==&s.ResultSources->bank&&!s.RetainedResults.owner_before(s.GenerationSources)&&
+        !s.GenerationSources.owner_before(s.RetainedResults),"same actual persistent counter/source coallocation charged once,transient controls0");
+      Fixture fixture;auto root=std::make_shared<GenerationResultSourceOwner>();
+      auto bank=std::shared_ptr<GenerationColumnSourceBank>(root,&root->bank);auto ticket=bank->Acquire(true);
+      ChunkPopulateRequest r{};r.settings=Fixture::Settings();r.content=CaptureWorldGenContentSnapshot();r.outputSource={root,ticket};
       const auto preparing=bank->Read();Require(preparing.leased==1&&preparing.preparing==1&&!preparing.columns_sum,"trusted no-output-before-declaration state");
       auto actual=fixture.real.Populate(r);const auto declared=bank->Read();Require(declared.known==1&&declared.columns_sum==24,"actual producer publishes before output writes");
       UChunkBuffer copy(actual.buffer);copy.SetBlock({1000,0,0},7);Require(bank->Read().known==1,"independent copy has no publisher binding");
       actual.buffer.SetBlock({1000,0,0},7);const auto invalid=bank->Read();Require(invalid.unknown==1&&!invalid.known,"actual public writer publishes unknown");
       UBlockWorld preserved;actual.buffer.ApplyTo(preserved);Require(preserved.GetBlock({1000,0,0})==7,"source invalidation preserves actual data");
-      auto observer=GenerationColumnSourceObserver(bank,ticket);bank->Release(ticket);auto successor=bank->Acquire(true);
+      auto observer=GenerationColumnSourceObserver(root,ticket);bank->Release(ticket);auto successor=bank->Acquire(true);
       bank->Publish(successor,GenerationColumnWriteSource::From({},WorldGenWriteExtent{}));observer.Unknown();
-      Require(bank->Read().known==1&&bank->Read().columns_sum==1,"exact old observer ticket rejected after reuse");bank->Release(successor);bank.reset();
-      Require(observer.bank.expired(),"weak observer does not retain bank");observer.Unknown();
+      Require(bank->Read().known==1&&bank->Read().columns_sum==1,"exact old observer ticket rejected after reuse");bank->Release(successor);bank.reset();root.reset();
+      Require(observer.owner.expired(),"weak observer does not retain bank");observer.Unknown();
       pass("G05.3",{{"preparing",preparing.preparing},{"declared",declared.columns_sum},{"actual_invalidated",invalid.unknown},{"weak_and_ticket_controls",true}});
       auto pressure=Pressure(fixture);pass("G05.2",{{"tracked_bank_bytes",bankBytes},{"fixed_slots",8},{"full",pressure["full"]},{"batch",pressure["batch"]}});
       pass("G06.1",pressure);pass("G06.2",{{"old_seed",41},{"recaptured_bound",1},{"stale_observer_rejected",true}});

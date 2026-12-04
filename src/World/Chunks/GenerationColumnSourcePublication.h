@@ -1,6 +1,7 @@
 #pragma once
 #include "World/Chunks/GenerationColumnWriteSource.h"
 #include <array>
+#include <atomic>
 #include <memory>
 #include <mutex>
 
@@ -74,16 +75,22 @@ private:
   mutable std::mutex Mutex;std::array<Slot,Capacity> Slots{};bool Overflow{};
 };
 
+struct GenerationResultSourceOwner
+{
+  std::atomic<size_t> count{0};
+  GenerationColumnSourceBank bank;
+};
+
 struct GenerationColumnSourceObserver
 {
-  std::weak_ptr<GenerationColumnSourceBank> bank;
+  std::weak_ptr<GenerationResultSourceOwner> owner;
   uint64_t serial{};uint8_t index{255};bool unknown_sent{};
   GenerationColumnSourceObserver()=default;
-  GenerationColumnSourceObserver(const std::shared_ptr<GenerationColumnSourceBank> &owner,GenerationColumnSourceBank::Ticket ticket)
-    :bank(owner),serial(ticket.serial),index(ticket.index){}
+  GenerationColumnSourceObserver(const std::shared_ptr<GenerationResultSourceOwner> &source,GenerationColumnSourceBank::Ticket ticket)
+    :owner(source),serial(ticket.serial),index(ticket.index){}
   void Publish(const GenerationColumnWriteSource &source)
-  {unknown_sent=!source.Supported();if(auto owner=bank.lock())owner->Publish({serial,index},source);}
+  {unknown_sent=!source.Supported();if(auto root=owner.lock())root->bank.Publish({serial,index},source);}
   void Unknown()
-  {if(unknown_sent)return;unknown_sent=true;if(auto owner=bank.lock())owner->Unknown({serial,index});}
+  {if(unknown_sent)return;unknown_sent=true;if(auto root=owner.lock())root->bank.Unknown({serial,index});}
 };
 }

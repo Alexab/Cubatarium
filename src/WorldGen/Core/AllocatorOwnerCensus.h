@@ -67,7 +67,7 @@ public:
   }
   static SourceHistory RememberResource(const std::weak_ptr<UConcurrentAllocationCountingResource> &slot){return Remember(slot,Kind::Resource,NormalBytes<UConcurrentAllocationCountingResource>());}
   static SourceHistory RememberBudget(const std::weak_ptr<UBufferAllocationBudget> &slot){return Remember(slot,Kind::Budget,NormalBytes<UBufferAllocationBudget>());}
-  static SourceHistory RememberResultCounter(const std::weak_ptr<std::atomic<size_t>> &slot){return Remember(slot,Kind::ResultCounter,NormalBytes<std::atomic<size_t>>());}
+  static SourceHistory RememberResultCounter(const std::weak_ptr<std::atomic<size_t>> &slot){return Remember(slot,Kind::ResultCounter,NormalBytes<GenerationResultSourceOwner>());}
   static SourceHistory RememberCountedJob(const std::weak_ptr<BufferBudgetJob> &slot,const std::weak_ptr<UConcurrentAllocationCountingResource> &origin){return Remember(slot,Kind::JobCounted,CountedBytes<BufferBudgetJob>(),Borrow(origin));}
   static SourceHistory RememberResultGuard(const std::weak_ptr<UChunkLoadScheduler::ResultSlotGuard> &slot,const std::weak_ptr<UConcurrentAllocationCountingResource> &origin){return Remember(slot,Kind::ResultGuard,CountedBytes<UChunkLoadScheduler::ResultSlotGuard>(),Borrow(origin));}
   static SourceHistory RememberResource(std::weak_ptr<UConcurrentAllocationCountingResource> &&)=delete;
@@ -92,9 +92,9 @@ public:
       const std::weak_ptr<UConcurrentAllocationCountingResource> &origin){
     for(const auto &pending:results){
       CountedWeakOrigin(pending.resultSlot,Kind::ResultGuard,origin,true);
-      if(pending.resultSlot)Observe(pending.resultSlot->count,Kind::ResultCounter,NormalBytes<std::atomic<size_t>>(),false);
+      if(pending.resultSlot)Observe(pending.resultSlot->count,Kind::ResultCounter,NormalBytes<GenerationResultSourceOwner>(),false);
       Settings(pending.request.settings);
-      if(const auto *owners=BufferOwners(pending.result.buffer)){CountedWeakOrigin(owners->job,Kind::JobCounted,origin,true);Context(*owners);}
+      if(const auto *owners=BufferOwners(pending.result.buffer)){CountedWeakOrigin(owners->job,Kind::JobCounted,origin,true);Buffer(pending.result.buffer);}
     }
   }
   void Context(const BufferBudgetContext &context){
@@ -104,7 +104,8 @@ public:
     const auto at=Find(owner);
     if(at==Rows.size() || (Rows[at].kind!=Kind::JobDefault && Rows[at].kind!=Kind::JobCounted))UnknownOwner();
   }
-  void Buffer(const UChunkBuffer &buffer){if(buffer.Payload)Context(buffer.Payload->Budget);}
+  void Buffer(const UChunkBuffer &buffer){if(buffer.Payload){Context(buffer.Payload->Budget);
+    Observe(buffer.Payload->SourceObserver.owner,Kind::ResultCounter,NormalBytes<GenerationResultSourceOwner>(),false);}}
   void StbiOutput(const void *pointer){if(pointer)Ledger(detail::StbiHeader(pointer)->Owner);}
   void CallingThread(){
     const auto &source=ActiveBufferBudgetJobSource;
@@ -171,7 +172,7 @@ public:
   static std::array<size_t,KindCount> RequestWidths(){
     const auto base=GetAllocatorOwnerLayout();std::array<size_t,KindCount> out{};
     for(size_t i=0;i<base.requests.size();++i)out[i]=base.requests[i];
-    out[7]=NormalBytes<UChunkLoadScheduler::SettingsBudgetState>();out[8]=NormalBytes<std::atomic<size_t>>();
+    out[7]=NormalBytes<UChunkLoadScheduler::SettingsBudgetState>();out[8]=NormalBytes<GenerationResultSourceOwner>();
     out[9]=NormalBytes<UChunkLoadScheduler::OwnedSettings>();out[10]=CountedBytes<UChunkLoadScheduler::ResultSlotGuard>();return out;
   }
   void ExportInto(AllocatorSourcePacket &packet,const AllocatorSourcePhase &phase,size_t participant,bool complete_domain)const{
@@ -198,12 +199,12 @@ private:
     if(pool.pending || pool.active!=worker_views){UnknownOwner();return;}
     Resource(scheduler.ControlMemory);Observe(scheduler.BufferBudget,Kind::Budget,NormalBytes<UBufferAllocationBudget>(),false);
     Observe(scheduler.SettingsBudget,Kind::SettingsBudget,NormalBytes<UChunkLoadScheduler::SettingsBudgetState>(),false);
-    Observe(scheduler.RetainedResults,Kind::ResultCounter,NormalBytes<std::atomic<size_t>>(),false);
+    Observe(scheduler.ResultSources,Kind::ResultCounter,NormalBytes<GenerationResultSourceOwner>(),false);
     for(const auto &entry:scheduler.Queue)Settings(entry.settings);
     for(const auto &entry:scheduler.QueuedRequests)Settings(entry.second.settings);
     scheduler.Completed.InspectValues([&](const auto &pending){
       Counted(pending.resultSlot,Kind::ResultGuard,scheduler.ControlMemory,true);
-      if(pending.resultSlot)Observe(pending.resultSlot->count,Kind::ResultCounter,NormalBytes<std::atomic<size_t>>(),false);
+      if(pending.resultSlot)Observe(pending.resultSlot->count,Kind::ResultCounter,NormalBytes<GenerationResultSourceOwner>(),false);
       Settings(pending.request.settings);
       if(pending.result.buffer.Payload){
         CountedJob(pending.result.buffer.Payload->Budget.job,scheduler.ControlMemory,true);Buffer(pending.result.buffer);

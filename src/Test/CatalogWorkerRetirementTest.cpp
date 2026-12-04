@@ -24,8 +24,8 @@
 
 // Ordinary-new refusal is thread-local. Concurrent worker setup is never
 // charged to a single-thread observer or rejected by another thread's test.
-namespace allocation_probe {thread_local bool refuse{};thread_local size_t attempts{},admitted_before_refusal{};}
-void *operator new(size_t n){if(allocation_probe::refuse && ++allocation_probe::attempts>allocation_probe::admitted_before_refusal)throw std::bad_alloc{};if(auto *p=std::malloc(std::max(n,size_t{1})))return p;throw std::bad_alloc{};}
+namespace allocation_probe {thread_local bool refuse{},measure{};thread_local size_t attempts{},admitted_before_refusal{},measured_requests{},measured_bytes{};}
+void *operator new(size_t n){if(allocation_probe::measure){++allocation_probe::measured_requests;allocation_probe::measured_bytes+=n;}if(allocation_probe::refuse && ++allocation_probe::attempts>allocation_probe::admitted_before_refusal)throw std::bad_alloc{};if(auto *p=std::malloc(std::max(n,size_t{1})))return p;throw std::bad_alloc{};}
 void *operator new[](size_t n){return ::operator new(n);}
 void operator delete(void *p)noexcept{std::free(p);}
 void operator delete[](void *p)noexcept{std::free(p);}

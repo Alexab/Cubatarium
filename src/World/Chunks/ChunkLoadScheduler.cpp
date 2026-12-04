@@ -201,7 +201,6 @@ UChunkLoadScheduler::UChunkLoadScheduler(IUChunkPopulator &populator,
   // The retained-result lease covers queued/running/Ready/Tick owners, so
   // this lossless queue never needs more than these preallocated slots.
   static_assert(GenerationColumnSourceBank::Capacity==kMaxRetainedGenerationResults);
-  GenerationSources=std::allocate_shared<GenerationColumnSourceBank>(USharedCountingAllocator<GenerationColumnSourceBank>{ControlMemory});
   Completed.ReserveStorage(kMaxRetainedGenerationResults);
 }
 
@@ -607,7 +606,7 @@ bool UChunkLoadScheduler::ScheduleWorker(
   populateRequest.shouldCancel = [this, coord, start_sequence]()
   { return Tokens.Current(coord).sequence != start_sequence; };
   populateRequest.content = CaptureWorldGenContentSnapshot();
-  populateRequest.outputSource={GenerationSources,result_slot->ticket};
+  populateRequest.outputSource={ResultSources,result_slot->ticket};
   const auto requested_at = request.requestedAt;
   const auto scheduled_at = std::chrono::steady_clock::now();
   const int priority = request.priority;

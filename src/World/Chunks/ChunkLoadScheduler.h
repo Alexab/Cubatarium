@@ -264,9 +264,9 @@ private:
   UChunkGenerationRegistry &Tokens;
   // A result keeps its slot while queued/running/ready or held by Tick.
   // Independent of the shared compute slot, which ends with the worker.
-  std::shared_ptr<std::atomic<size_t>> RetainedResults{
-      std::make_shared<std::atomic<size_t>>(0)};
-  std::shared_ptr<GenerationColumnSourceBank> GenerationSources;
+  std::shared_ptr<GenerationResultSourceOwner> ResultSources{std::make_shared<GenerationResultSourceOwner>()};
+  std::shared_ptr<std::atomic<size_t>> RetainedResults{ResultSources,&ResultSources->count};
+  std::shared_ptr<GenerationColumnSourceBank> GenerationSources{ResultSources,&ResultSources->bank};
   // Completed must outlive Pool (members destroy in reverse declaration order).
   UCompletedJobQueue<PendingResult> Completed;
   std::atomic<unsigned> PopulationWorkingStorageWitnesses{0};
