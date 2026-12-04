@@ -13,6 +13,7 @@ struct TerrainReadAdmissionSourceProbe
   using Json=nlohmann::json;
   using Clock=std::chrono::steady_clock;
   static void Require(bool okay,const char *message){if(!okay)throw std::runtime_error(message);}
+  static UAsyncChunkIO &ActualIo(UWorld &world) { return *world.Persistence->AsyncChunkIo; }
   struct Gate {
     std::atomic<size_t> entered{0};std::atomic<bool> release{false};
     void Run(){++entered;const auto end=Clock::now()+std::chrono::seconds(15);

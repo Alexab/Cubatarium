@@ -6220,17 +6220,54 @@ int UWorldStreaming::GetColumnWorkRetentionRadius(const UWorld &world, glm::ivec
   return std::max(terrain_radius, world.GetRequiredPresentationRadius() + 1);
 }
 
-bool UWorldStreaming::HasColumnWorkRetentionOwner(const UWorld &world, glm::ivec2 column,
-                                                   glm::ivec3 focus, int radius) const
+std::optional<bool> UWorldStreaming::QueryColumnRetentionOwnerCell(ColumnRetentionOwnerCell cell,
+    const UWorld &world,glm::ivec2 column,glm::ivec3 focus,int radius) const noexcept
 {
-  const int64_t distance = std::max(std::abs(int64_t(column.x) - focus.x),
-                                    std::abs(int64_t(column.y) - focus.z));
   const glm::ivec3 ground(column.x, 0, column.y);
-  return distance <= std::max(0, radius) ||
-         world.GetBlockWorld().GetChunkManager().HasResidentTerrainColumn(ground) ||
-         (ChunkScheduler && ChunkScheduler->IsPending(ground)) ||
-         world.IsAsyncRelightColumnInFlight(column) ||
-         world.Persistence->HasTerrainColumnIoOwner(ground);
+  switch(cell)
+  {
+  case ColumnRetentionOwnerCell::Interest:
+    return std::max(std::abs(int64_t(column.x)-focus.x),std::abs(int64_t(column.y)-focus.z))<=std::max(0,radius);
+  case ColumnRetentionOwnerCell::Terrain: return world.GetBlockWorld().GetChunkManager().HasResidentTerrainColumn(ground); // Actual resident terrain retention guard.
+  case ColumnRetentionOwnerCell::Generation: return ChunkScheduler&&ChunkScheduler->IsPending(ground);
+  case ColumnRetentionOwnerCell::Relight: return world.IsAsyncRelightColumnInFlight(column);
+  case ColumnRetentionOwnerCell::Io:
+    if(world.Persistence)return world.Persistence->HasTerrainColumnIoOwner(ground);
+    return std::nullopt;
+  default:return std::nullopt;
+  }
+}
+
+bool UWorldStreaming::HasColumnWorkRetentionOwner(const UWorld &world,glm::ivec2 column,
+    glm::ivec3 focus,int radius) const
+{
+  // Keep the original cheap-to-expensive short-circuit order. A missing
+  // source is conservative retention,never permission to retire a key.
+  for(unsigned i=0;i<static_cast<unsigned>(ColumnRetentionOwnerCell::Count);++i)
+  {
+    const auto owner=QueryColumnRetentionOwnerCell(static_cast<ColumnRetentionOwnerCell>(i),world,column,focus,radius);
+    if(!owner||*owner)return true;
+  }
+  return false;
+}
+
+ColumnRetentionOwnerSource UWorldStreaming::ReadColumnRetentionOwnerSource(const UWorld &world,
+    glm::ivec2 column,glm::ivec3 focus,int radius) const noexcept
+{
+  ColumnRetentionOwnerSource out;out.world=&world;out.streaming=this;out.manager=&world.BlockWorld.GetChunkManager();
+  out.persistence=world.Persistence.get();out.clock=world.BlockWorld.GetChunkManager().GetInputRevisionIdentity();
+  out.input_revision=world.BlockWorld.GetChunkManager().GetInputRevision();out.frame=world.GetStreamingFrameEpoch();
+  out.streaming_revision=TerrainLifecycleRevision;out.column=column;out.focus=focus;out.radius=radius;out.owned_service=world.GetStreamingService()==this;
+  for(unsigned i=0;i<static_cast<unsigned>(ColumnRetentionOwnerCell::Count);++i)
+    if(const auto owner=QueryColumnRetentionOwnerCell(static_cast<ColumnRetentionOwnerCell>(i),world,column,focus,radius))
+    {out.covered|=1u<<i;if(*owner)out.owners|=1u<<i;}
+  return out;
+}
+
+bool UWorldStreaming::IsColumnRetentionOwnerSourceCurrent(const UWorld &world,glm::ivec2 column,
+    glm::ivec3 focus,int radius,const ColumnRetentionOwnerSource &source) const noexcept
+{
+  return source.Known()&&source.Same(ReadColumnRetentionOwnerSource(world,column,focus,radius));
 }
 
 UWorldStreaming::RecordRetirementResult UWorldStreaming::RetireUnownedColumnRecords(

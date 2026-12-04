@@ -13,6 +13,7 @@
 #include "World/Streaming/MemoryBudgetController.h"
 #include "World/Streaming/RequiredWorldDomain.h"
 #include "World/Streaming/CooperativeTerrainHandoffSource.h"
+#include "World/Streaming/ColumnRetentionOwnerSource.h"
 #include "World/Streaming/StreamIngressPolicy.h"
 #include "World/Streaming/StreamingPressure.h"
 #include "World/View/FogRangeSmoother.h"
@@ -63,6 +64,10 @@ public:
   int GetColumnWorkRetentionRadius(const UWorld &world, glm::ivec3 focus) const;
   bool HasColumnWorkRetentionOwner(const UWorld &world, glm::ivec2 column,
                                    glm::ivec3 focus, int radius) const;
+  ColumnRetentionOwnerSource ReadColumnRetentionOwnerSource(const UWorld &world,glm::ivec2 column,
+      glm::ivec3 focus,int radius) const noexcept;
+  bool IsColumnRetentionOwnerSourceCurrent(const UWorld &world,glm::ivec2 column,glm::ivec3 focus,
+      int radius,const ColumnRetentionOwnerSource &source) const noexcept;
   UChunkGenerationRegistry &GetChunkGenTokens() { return ChunkGenTokens; }
   const UChunkGenerationRegistry &GetChunkGenTokens() const
   {
@@ -144,6 +149,8 @@ public:
   }
 
 private:
+  std::optional<bool> QueryColumnRetentionOwnerCell(ColumnRetentionOwnerCell cell,const UWorld &world,
+      glm::ivec2 column,glm::ivec3 focus,int radius) const noexcept;
   friend struct CooperativeTerrainLifecycleSourceProbe;
   uint64_t TerrainLifecycleRevision{1};
   NameStorageEnvelope AppendTerrainStorageCensus(const UWorld &world, glm::ivec3 focus,
