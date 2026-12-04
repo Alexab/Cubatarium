@@ -1558,7 +1558,10 @@
         "docs/streaming/S4_02_A05_N09_RESIDENCY_SOURCE_CONTRACT_2026_12_04.json",
         "docs/streaming/S4_02_A05_N09_RESIDENCY_SOURCE_2026_12_04.json",
         "docs/streaming/S4_02_A05_N10_GENERATION_SOURCE_CONTRACT_2026_12_04.json",
-        "docs/streaming/S4_02_A05_N10_I_GENERATION_SOURCE_2026_12_04.json"
+        "docs/streaming/S4_02_A05_N10_I_GENERATION_SOURCE_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N10_II_SCHEDULER_SOURCE_CONTRACT_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N10_II_OWNER_MAP_ADDENDUM_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N10_II_SCHEDULER_SOURCE_2026_12_04.json"
       ],
       "case_ids": [
         "LIMIT-C1.Q01",
@@ -1725,13 +1728,57 @@
             "status": "PASS_COMMITTED_SCOPED_N10_I_GENERATION_SOURCE"
           },
           "next": "N10_II_G05_OWNER_LIMITS_G06_SOURCE_TRANSFER"
+        },
+        {
+          "increment": "N10_II G05/G06 actual source bank on existing retained owner + full result lifecycle",
+          "status": "PASS_SCOPED_A05_N10_II_ACTUAL_SOURCE_AND_OWNER_LIMITS",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A05_N10_II_SCHEDULER_SOURCE_2026_12_04.json",
+            "size_bytes": 9599,
+            "sha256": "4f6238c839db738670e8a8aeda5ab8b6391027db8361be8ab453b15d7c4e6d0c"
+          },
+          "source_commit": "0d6aa31b722f9e47543fb788ea4679dd61aaa72d",
+          "N10_cases": "6/8",
+          "A05_cases": "9/32_UNCHANGED",
+          "N10_complete": false,
+          "whole_N_qualified": false,
+          "history": [
+            {
+              "attempt": "r1",
+              "kind": "FIXTURE_SHUTDOWN_WAIT_DRAINED_READY",
+              "map": "producer -> ready -> shutdown-oriented wait drains -> owner released -> no observer",
+              "resolution": "worker-only Pool.WaitIdleFor from accepted original test;fixture only",
+              "raw": {
+                "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-ii-scheduler-source-execution-r1/positive-focused-r1/raw.json",
+                "size_bytes": 2274,
+                "sha256": "cf9673f00f4c58a0212959755dcb9e15e2d26cba3270ae581a17e790d9add149"
+              }
+            },
+            {
+              "attempt": "r2",
+              "kind": "PERSISTENT_BANK_IN_TRANSIENT_CONTROL_RESOURCE",
+              "map": "fixed bank -> ControlMemory stays nonzero -> all4 original exact retry predicates reject",
+              "resolution": "same existing persistent result-counter coallocation includes bank;transient controls return0;actual full root width304 and observer canonical owner in unchanged11-kind source protocol",
+              "raw": {
+                "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-ii-scheduler-source-execution-r2/original-refusal-r1/raw.json",
+                "size_bytes": 1462,
+                "sha256": "7e42255fe3b6b6959702c39da926829edbc2d46d284c60f8f427fc304ef6477e"
+              }
+            }
+          ],
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-ii-scheduler-source-execution-r3/checkpoint-r1/n10-ii-acceptance.json",
+            "schema": "a05-n10-ii-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_N10_II_SCHEDULER_SOURCE"
+          },
+          "next": "N10_III_G07_G08"
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N10_I_ACCEPTED_II_NEXT",
+        "status": "IN_PROGRESS_P2_N10_II_ACCEPTED_III_NEXT",
         "certificate": {
           "path": "docs/streaming/S4_02_A05_N09_RESIDENCY_SOURCE_2026_12_04.json",
           "size_bytes": 12756,
@@ -1784,7 +1831,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N10_II_G05_OWNER_LIMITS_G06_SOURCE_TRANSFER",
+        "current_substep": "N10_III_G07_FULL_ORIGINALS_G08_FULL8_ACCEPTANCE",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -1811,42 +1858,62 @@
           "sha256": "0f615d02ed39515f1700fc652616b07c416784be333286cc25c810f1f32c837d"
         },
         "generation_source_execution": {
-          "status": "IN_PROGRESS_N10_I_ACCEPTED_II_NEXT",
+          "status": "IN_PROGRESS_N10_II_ACCEPTED_III_NEXT",
           "contract": {
             "path": "docs/streaming/S4_02_A05_N10_GENERATION_SOURCE_CONTRACT_2026_12_04.json",
             "size_bytes": 5553,
             "sha256": "fe3af5d8f8da4952d91cac0e5c423df8c3963fe7ebd5cc7572951b13b424b4a4"
           },
           "certificate": {
-            "path": "docs/streaming/S4_02_A05_N10_I_GENERATION_SOURCE_2026_12_04.json",
-            "size_bytes": 8427,
-            "sha256": "0c081cb5901a500f57b1270de6b217128b3ca129d7e941f151ac243283182ab7"
+            "path": "docs/streaming/S4_02_A05_N10_II_SCHEDULER_SOURCE_2026_12_04.json",
+            "size_bytes": 9599,
+            "sha256": "4f6238c839db738670e8a8aeda5ab8b6391027db8361be8ab453b15d7c4e6d0c"
           },
-          "cases_complete": 4,
+          "cases_complete": 6,
           "cases_total": 8,
           "completed_cases": [
             "G01",
             "G02",
             "G03",
-            "G04"
+            "G04",
+            "G05",
+            "G06"
           ],
           "remaining_cases": [
-            "G05",
-            "G06",
             "G07",
             "G08"
           ],
-          "phases_complete": 1,
+          "phases_complete": 2,
           "phases_total": 3,
-          "last_completed_phase": "N10_I",
-          "current_phase": "N10_II",
-          "current_substep": "G05_ACTUAL_SCHEDULER_OWNER_LIMITS_THEN_G06_TRANSFER",
+          "last_completed_phase": "N10_II",
+          "current_phase": "N10_III",
+          "current_substep": "G07_FULL_AFFECTED_ORIGINALS_THEN_G08_FULL8_COMMITTED_ACCEPTANCE",
           "N10_complete": false,
           "whole_N_qualified": false,
           "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-ii-scheduler-source-execution-r3/checkpoint-r1/n10-ii-acceptance.json",
+            "schema": "a05-n10-ii-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_N10_II_SCHEDULER_SOURCE"
+          },
+          "phaseI_accepted_receipt": {
+            "path": "docs/streaming/S4_02_A05_N10_I_GENERATION_SOURCE_2026_12_04.json",
+            "size_bytes": 8427,
+            "sha256": "0c081cb5901a500f57b1270de6b217128b3ca129d7e941f151ac243283182ab7"
+          },
+          "phaseI_required_committed_witness": {
             "path": "build/desktop-msvc/s4-blockmerge-source/a05-n10-i-generation-source-execution-r2/checkpoint-r1/n10-i-acceptance.json",
             "schema": "a05-n10-i-committed-acceptance.v1",
             "status": "PASS_COMMITTED_SCOPED_N10_I_GENERATION_SOURCE"
+          },
+          "phaseII_contract": {
+            "path": "docs/streaming/S4_02_A05_N10_II_SCHEDULER_SOURCE_CONTRACT_2026_12_04.json",
+            "size_bytes": 5013,
+            "sha256": "ae54962d1d72fe54bb3c492128598f5af7688d386eed9d52f2a991f08f08c420"
+          },
+          "owner_map_addendum": {
+            "path": "docs/streaming/S4_02_A05_N10_II_OWNER_MAP_ADDENDUM_2026_12_04.json",
+            "size_bytes": 2606,
+            "sha256": "f4a52b5dc35b83c272e8aa2b3c6f37731bfde1c994249620f423945474483d11"
           }
         }
       },
@@ -1899,6 +1966,25 @@
         "failed_engine_hypotheses": 0,
         "readback_protocol_stops": 1,
         "agent_count_launched": 0
+      },
+      "metrics_n10_ii_increment_only": {
+        "scope": "Measured final phaseII pass only;prior two attempts separately preserved",
+        "coding_active_seconds": null,
+        "phase_checks_expected": 8,
+        "phase_checks_pass": 8,
+        "expected_fail_controls": 1,
+        "phase_checks_untested": 0,
+        "build_seconds": 51.240690800128505,
+        "verification_seconds": 0.6216280998196453,
+        "prior_fixture_failures": 1,
+        "prior_engine_accounting_regressions": 1,
+        "before_second_fix_producer_owner_map": {
+          "path": "docs/streaming/S4_02_A05_N10_II_OWNER_MAP_ADDENDUM_2026_12_04.json",
+          "size_bytes": 2606,
+          "sha256": "f4a52b5dc35b83c272e8aa2b3c6f37731bfde1c994249620f423945474483d11"
+        },
+        "agent_count_launched": 0,
+        "forecast": null
       }
     },
     {
