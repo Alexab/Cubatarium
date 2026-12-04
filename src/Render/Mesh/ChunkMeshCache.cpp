@@ -5364,8 +5364,8 @@ void UChunkMeshCache::DrainMeshDependencyInvalidations(
               return key(a) < key(b);
             });
 
-  // This only transfers durable dependency debt into the existing dirty owner;
-  // mesh admission and capture/GPU work remain governed by the normal budgets.
+  // Bound both transfers to an executable owner and retirement of already
+  // current publications. Mesh admission/capture/GPU budgets stay unchanged.
   const int enqueue_budget =
       std::clamp(std::max(1, max_schedule_per_frame) * 2, 4, 16);
   int enqueued = 0;
@@ -5468,6 +5468,16 @@ void UChunkMeshCache::DrainMeshDependencyInvalidations(
       {
         OnMeshDependencyAppliedFn_(coord);
       }
+    }
+    else if (IsPublishedMeshCurrentForInputs(coord, world))
+    {
+      // MarkDirtyPriority preserves equivalent revision/demand adoption before
+      // returning without work. That proven-current result also settles this
+      // dependency;keeping it queued would retry the same no-op indefinitely.
+      PendingMeshDependencyInvalidations_.erase(coord);
+      ++enqueued;
+      trace_dependency("settled_current", coord,
+                       UJobStageTrace::MeshRevisionBumpReasonName(reason));
     }
     else
     {
