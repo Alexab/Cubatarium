@@ -32,6 +32,7 @@
 #include "Test/RequiredFirstMeshFixture.h"
 #include "Test/AsyncFirstMeshLightFixture.h"
 #include "Test/FocusRepairLifecycleFixture.h"
+#include "Test/RelitPlannerFixture.h"
 #include "Test/RootSourceGlContext.h"
 #include <fstream>
 #include <iostream>
@@ -109,6 +110,12 @@ int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;
   const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
+    if(argc==6&&std::string(argv[1])=="--relit-planner")
+    {
+      RootSourceGlContext context;RefreshRenderBackendCapsFromGl();
+      const auto result=cutum::relit_planner_fixture::Run(argv[2],argv[3],std::stoi(argv[4]));
+      std::ofstream out(argv[5]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
     if(argc==6&&std::string(argv[1])=="--focus-repair-lifecycle")
     {
       RootSourceGlContext context;RefreshRenderBackendCapsFromGl();

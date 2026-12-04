@@ -219,6 +219,10 @@ struct ColumnRecordNativeWriterProbe
     if(f.kind=="focus")return f.world.AdmitUnfinishedVisualDemand(1);
     f.world.MarkRelitChunksForMesh({f.coord},true,{{0,0}},false,true,true);return 1;
   }
+  static void NotifyEnclosure(Enclosure &f,bool finalize,bool primary_only,bool visible)
+  {
+    f.world.MarkRelitChunksForMesh({f.coord},true,{{0,0}},finalize,primary_only,visible);
+  }
   static Json InspectEnclosure(Enclosure &f,int returned)
   {
     auto &w=f.world;auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();
