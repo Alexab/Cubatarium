@@ -3158,6 +3158,19 @@ int UChunkMeshCache::DropRemeshDirtyBeyondRadius(glm::ivec3 center_chunk,
       continue;
     }
     trace_dirty_owner(*it, "visit");
+    // The eye shell is smaller than the required first-paint ring. An actual
+    // FirstMesh ticket in that ring must keep its executable owner, including
+    // cross-only predecessors and sections outside the preferred Y band.
+    // Retire farther work with the existing policy and drop budget below.
+    if (MeshFocusValid && RenderDistanceChunks >= 0 && Dirty.IsFirstMesh(*it) &&
+        std::max(std::abs(static_cast<int64_t>(it->x) - MeshFocusGroundChunk.x),
+                 std::abs(static_cast<int64_t>(it->z) - MeshFocusGroundChunk.z)) <=
+            static_cast<int64_t>(RenderDistanceChunks))
+    {
+      trace_dirty_owner(*it, "retain_required_first_mesh");
+      ++it;
+      continue;
+    }
     // A visible LightRepair obligation can live in the ordinary remesh lane
     // while its column ticket remains active. Pruning by queue class alone
     // repeatedly erased those slices after stop, then the visual census

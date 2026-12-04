@@ -1313,7 +1313,9 @@ public:
   /// Drop Dirty beyond keep shell (Chebyshev horiz + optional |cy|).
   /// remesh_only: only drop entries that already have greedy mesh (or are in
   /// RemeshAfterApply) — safe on cruise; idle F2 fd_end uses remesh_only=false
-  /// to also clear first-mesh/air Dirty outside the eye shell.
+  /// to also clear first-mesh/air Dirty outside the eye shell. Actual FirstMesh
+  /// owners in the known configured render ring survive either maintenance
+  /// mode until their required publication can be produced.
   int DropRemeshDirtyBeyondRadius(glm::ivec3 center_chunk, int keep_radius,
                                   int keep_cy = kNoChunkSlice,
                                   bool remesh_only = false);
