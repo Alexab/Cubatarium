@@ -155,6 +155,7 @@ void UChunkManager::Clear()
   ResidentColumnChunkCounts.clear();
   ResidentColumnTerrainCounts.clear();
   FreeList.clear();
+  TerrainCreation.Cleared();
   if (OnTerrainRetired)
     OnTerrainRetired(std::nullopt);
 }
@@ -227,6 +228,7 @@ bool UChunkManager::InstallLoadedAirSlice(const LoadedAirSlice &slice,
   if (cancelled || !token.IsValidFor({coord.x, 0, coord.z}, current_sequence) ||
       HasChunk(coord) || HasLoadedAirSlice(coord))
     return false;
+  TerrainCreation.Declare(TerrainCreationCell::DecodedAir);
   // Never inherit a computed proof from an earlier field-only owner. Loading
   // legacy light bytes is not a new physical calculation.
   auto field = MakeScopedShared<SectionLightField>();
@@ -487,6 +489,7 @@ UChunk &UChunkManager::GetOrCreateChunk(glm::ivec3 chunkCoord)
   {
     return *it->second;
   }
+  TerrainCreation.Declare(TerrainCreationCell::Geometry);
   if(BeforeChunkAllocation) BeforeChunkAllocation();
   std::unique_ptr<UChunk> chunk;
   if (!FreeList.empty())

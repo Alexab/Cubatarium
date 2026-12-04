@@ -5,6 +5,7 @@
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/LoadedAirSlice.h"
 #include "World/Chunks/TerrainResidencySource.h"
+#include "World/Chunks/TerrainCreationSource.h"
 #include "World/Math/BlockTypes.h"
 #include "Core/Memory/SharedCountingAllocator.h"
 #include <deque>
@@ -192,6 +193,17 @@ public:
     const auto identity=GetInputRevisionIdentity();
     return !source.clock.owner_before(identity)&&!identity.owner_before(source.clock);
   }
+  TerrainCreationSource ReadTerrainCreationSource() const noexcept
+  {
+    TerrainCreationSource out;out.manager=this;out.clock=GetInputRevisionIdentity();
+    out.input_revision=GetInputRevision();out.epoch=TerrainCreation.GetEpoch();
+    out.revision=TerrainCreation.GetRevision();out.overflow=TerrainCreation.HasOverflow();
+    out.declarations[0]=TerrainCreation.Get(TerrainCreationCell::Geometry);out.covered|=1;
+    out.declarations[1]=TerrainCreation.Get(TerrainCreationCell::DecodedAir);out.covered|=2; // Actual decoded AIR creation source row.
+    return out;
+  }
+  bool IsTerrainCreationSourceCurrent(const TerrainCreationSource &source) const noexcept
+  {return source.Complete()&&source.Same(ReadTerrainCreationSource());}
   /// Changes for every resident data/light mutation and residency transition.
   /// Keeps a revision counter's identity distinct across manager replacement.
   std::shared_ptr<const uint64_t> GetInputRevisionIdentity() const
@@ -286,6 +298,7 @@ private:
       std::make_shared<ChunkInputRevisionClock>()};
   std::shared_ptr<uint64_t> GeometryInputRevision{
       std::make_shared<uint64_t>(0)};
+  TerrainCreationState TerrainCreation;
   std::shared_ptr<UConcurrentAllocationCountingResource> MetadataMemory{
       std::make_shared<UConcurrentAllocationCountingResource>()};
   template<class T> using ColumnMap=std::unordered_map<glm::ivec3,T,IVec3Hash,
