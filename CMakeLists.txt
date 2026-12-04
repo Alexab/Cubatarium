@@ -335,6 +335,7 @@ set(SOURCES
     src/World/Lighting/LightingSeedBackendFactory.cpp
     src/World/Persistence/WorldPersistence.cpp
     src/World/Streaming/WorldStreaming.cpp
+    src/World/Streaming/DirectTerrainWorldSource.cpp
     src/World/Streaming/MemoryBudgetController.cpp
     src/World/Streaming/ChunkEmergeCoordinator.cpp
     src/World/Streaming/ColumnFlowScheduler.cpp
@@ -3693,6 +3694,7 @@ set(PHYSICS_UWORLD_TEST_SOURCES
     src/World/Environment/WorldEnvironment.cpp
     src/World/Mesh/WorldMeshService.cpp
     src/World/Streaming/WorldStreaming.cpp
+    src/World/Streaming/DirectTerrainWorldSource.cpp
     src/World/Streaming/MemoryBudgetController.cpp
     src/World/Streaming/ChunkEmergeCoordinator.cpp
     src/World/Streaming/ColumnFlowScheduler.cpp

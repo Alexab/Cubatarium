@@ -1,0 +1,31 @@
+{
+  "schema":"s4.02.a05.n13-ii-e06-handoff-contract.v1",
+  "status":"REGISTERED_BEFORE_CODE_NOT_ACCEPTED",
+  "baseline_head":"6d422342de42c93fd2f5bb028204abb4be8ed460",
+  "original_case":"E06 actual streaming/nonstreaming/cooperative handoff and source intervals",
+  "scope":"Bind the accepted actual common terrain-creation contribution to actual current world/service/frame/entry/operation/retarget/lifetime. Preserve that cumulative declaration interval until actual clear;no getter recapture or source census. Other pending generation/IO/cooperative producers retain their original separate sources and qualification;direct contribution never turns unknown peer work into zero or claims the full N union. All E07/E08,N14-N16/P3/P4 and full S0-S6 remain mandatory.",
+  "design":"New DirectTerrainWorldSource has only a borrowed fixed snapshot,no new world/container/per-column state or retained strong owners. Production reader obtains actual world-owned streaming context through existing GetStreamingService and ReadCooperativeTerrainHandoffSource,and actual manager creation source. Its numeric value is ONLY direct/installed creation declarations since actual clear. peer_handoff_complete explicitly reports existing N12 source qualification and is never a numeric zero substitution. Bind manager/clock,service/registry/persistence/operation/streamer identities,weak registry lifetime,frame/lifecycle/entry/operation phase,required admission lease and ingress revision,streaming/fill/quiesce/replacement flags. Missing row/forged/stale/expired bindings reject at actual reader. A known direct contribution may coexist with unsupported peer handoff;complete global admission remains N15/N16.",
+  "cases":[
+    {"id":"H1","gate":"Actual UWorld without streamer creates/edits signed terrain and exposes predeclared contribution. Boundary separates real data/physical source rows/current world binding;queries do not reset or census contributions."},
+    {"id":"H2","gate":"Actual enable/disable,registry/streamer initialization and same-world entry phase changes preserve old terrain and cumulative creation interval,while old context packets reject. No unknown nonempty world is reported as empty."},
+    {"id":"H3","gate":"Actual required-domain center/radius/entry retarget changes association,retains predecessor contribution;unchanged required lease and eight passive queries do not recapture live input or advance any producer."},
+    {"id":"H4","gate":"Actual cooperative direct generation and8 escaped worker families survive BeginPrepareEnter/retarget. Direct creation interval retains old edited/installed data;independent existing N12 sources retain all actual worker owners and are never replaced with the direct contribution."},
+    {"id":"H5","gate":"Real quiesce/abort/resume/world-retirement context changes reject old packets with data retained. Unknown callback ingress keeps peer_handoff_complete false while direct data remains explicitly bounded;no global/peer bound or empty-zero claim follows."},
+    {"id":"H6","gate":"Actual Clear retires installed direct contribution to0 with new clear epoch even while8 escaped worker families remain independently retained. Actual last result retirement releases old bank only when last owner ends. Same-address UWorld replacement expires old clock/registry and rejects old packet;new empty world has its own known direct0."},
+    {"id":"H7","gate":"Eight passive current/unknown-peer/empty source queries under persistent ordinary allocation refusal allocate0 and preserve strong owners/data. Forged manager/count/epoch/frame/registry/required lease/coverage/peer flag rejects;real frame/lifecycle exhaustion remains unsupported. No new per-column fields or heap source state."},
+    {"id":"H8","gate":"Genuine omission of actual world-owned binding row in new production reader leaves physical creators/data intact but boundary[true,true,false] rejects;exact restore. Fresh original current common/producer and N12 handoff/lifecycle Release routes,independent all8 proof,receipt/index/ledger/plan/commit witness. At most N13 becomes6/8 and phaseII complete;A05 remains12/32,P2 4/8. E07/E08/full N13 still required."}
+  ],
+  "commands":[
+    ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test root_storage_source_test --parallel 8",
+    "build/desktop-msvc/Release/world_owned_storage_test.exe --terrain-direct-handoff-source <fresh-report>",
+    "build/desktop-msvc/Release/world_owned_storage_test.exe --terrain-creation-source <fresh-report>",
+    "build/desktop-msvc/Release/world_owned_storage_test.exe --terrain-direct-producer-source <fresh-report>",
+    "build/desktop-msvc/Release/world_owned_storage_test.exe --cooperative-terrain-handoff-source <fresh-report>",
+    "build/desktop-msvc/Release/world_owned_storage_test.exe --cooperative-terrain-lifecycle-source <fresh-report>",
+    "build/desktop-msvc/Release/root_storage_source_test.exe <fresh-report>"
+  ],
+  "timeouts_seconds":{"each_build":1200,"each_test":1200,"worker_ready":15,"independent_reader":1200},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n13-ii-e06-handoff-execution-r1 then append-only changed-source attempts;freeze/build/raw/omission/exact-restoration/independent/checkpoint/commit witness",
+  "preserved":"N13 currently5/8;A05 12/32,P2 4/8,packages35/42,cards23. No configured cap/full pending-producer domain/global N/default18/process/visual/performance acceptance. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion open before forecast. No new tolerances,audit restart,W81/OS scan or agents. Release only,source frozen during checks,build/native/GL serial;current canonical/native/full original routes remain E07 and original full S0-S6."
+}

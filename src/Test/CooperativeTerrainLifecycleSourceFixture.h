@@ -6,6 +6,7 @@ namespace cutum
 struct CooperativeTerrainLifecycleSourceProbe
 {
   using Json=nlohmann::json;using Session=UWorldCooperativeSession;
+  static Json RunDirect(const std::filesystem::path &report);
   static void Require(bool okay,const char *why){if(!okay)throw std::runtime_error(why);}
   struct IoIdle
   {
