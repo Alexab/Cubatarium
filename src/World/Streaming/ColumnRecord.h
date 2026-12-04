@@ -156,9 +156,9 @@ public:
   {
     return Memory.GetSnapshot();
   }
-  ColumnRecord &GetOrCreate(glm::ivec2 xz)
+  ColumnRecord &GetOrCreate(glm::ivec2 xz,const ColumnRecordBirthProducer &origin={})
   {
-    return GetOrCreateFor({xz,ColumnRecordBirthCell::Raw});
+    return GetOrCreateFor({xz,ColumnRecordBirthCell::Raw},origin);
   }
 
   static constexpr size_t GetBirthSourceInlineBytes() noexcept {return sizeof(ColumnRecordBirthState);}
@@ -167,6 +167,7 @@ public:
     ColumnRecordBirthSource out;out.store=this;out.world=Birth.world;out.manager=Birth.manager;out.clock=Birth.clock;
     if(const auto clock=Birth.clock.lock()){out.input_revision=*clock;out.frame=Birth.frame?*Birth.frame:0;out.bound=Birth.world&&Birth.manager&&Birth.frame;}
     out.epoch=Birth.epoch;out.revision=Birth.revision;out.last=Birth.last;out.last_frame=Birth.last_frame;
+    out.producer=Birth.producer;out.producer_declarations=Birth.producer_declarations;out.last_producer_valid=Birth.last_producer_valid;
     out.live_nodes=Records.size();out.overflow=Birth.overflow;out.has_last=Birth.has_last;
     for(unsigned i=0;i<static_cast<unsigned>(ColumnRecordBirthCell::Count);++i)
       if(const auto count=QueryBirthCell(static_cast<ColumnRecordBirthCell>(i))){out.declarations[i]=*count;out.covered|=1u<<i;}
@@ -176,6 +177,8 @@ public:
   {
     return source.Known()&&source.Same(ReadBirthSource());
   }
+  bool IsProducerSourceCurrent(const ColumnRecordBirthSource &source) const noexcept
+  {return source.ProducerAttemptsUpper().has_value()&&source.Same(ReadBirthSource());}
 
   const ColumnRecord *Find(glm::ivec2 xz) const
   {
@@ -183,9 +186,9 @@ public:
     return it == Records.end() ? nullptr : &it->second;
   }
 
-  ColumnFlowIntent &NoteFlowIntent(const ColumnWorkItem &item, uint64_t epoch)
+  ColumnFlowIntent &NoteFlowIntent(const ColumnWorkItem &item, uint64_t epoch,const ColumnRecordBirthProducer &origin={})
   {
-    auto &record = GetOrCreateFor({item.column,ColumnRecordBirthCell::Intent,static_cast<int>(item.kind),item.cy,item.priority,epoch,item.scan_full_focus});
+    auto &record = GetOrCreateFor({item.column,ColumnRecordBirthCell::Intent,static_cast<int>(item.kind),item.cy,item.priority,epoch,item.scan_full_focus},origin);
     if (record.flow_intent_epoch != epoch ||
         record.flow_intent_generation != FlowIntentGeneration)
     {
@@ -226,33 +229,33 @@ public:
         ? record->flow_job_stage : ColumnJobStage::Absent;
   }
 
-  void SetFlowJobStage(glm::ivec2 column, ColumnJobStage stage)
+  void SetFlowJobStage(glm::ivec2 column, ColumnJobStage stage,const ColumnRecordBirthProducer &origin={})
   {
     if (stage == ColumnJobStage::Absent && !Find(column))
       return;
-    auto &record = GetOrCreateFor({column,ColumnRecordBirthCell::Stage,static_cast<int>(stage)});
+    auto &record = GetOrCreateFor({column,ColumnRecordBirthCell::Stage,static_cast<int>(stage)},origin);
     record.flow_job_stage = stage;
     record.flow_job_stage_generation = FlowIntentGeneration;
   }
 
-  void SetEmerge(glm::ivec2 xz, ColumnEmergeState state)
+  void SetEmerge(glm::ivec2 xz, ColumnEmergeState state,const ColumnRecordBirthProducer &origin={})
   {
-    GetOrCreateFor({xz,ColumnRecordBirthCell::Emerge,static_cast<int>(state)}).emerge = state;
+    GetOrCreateFor({xz,ColumnRecordBirthCell::Emerge,static_cast<int>(state)},origin).emerge = state;
   }
 
-  void SetDesired(glm::ivec2 xz, ColumnDesiredStage stage)
+  void SetDesired(glm::ivec2 xz, ColumnDesiredStage stage,const ColumnRecordBirthProducer &origin={})
   {
-    GetOrCreateFor({xz,ColumnRecordBirthCell::Desired,static_cast<int>(stage)}).desired = stage;
+    GetOrCreateFor({xz,ColumnRecordBirthCell::Desired,static_cast<int>(stage)},origin).desired = stage;
   }
 
-  void SetVisual(glm::ivec2 xz, ColumnVisualState state)
+  void SetVisual(glm::ivec2 xz, ColumnVisualState state,const ColumnRecordBirthProducer &origin={})
   {
-    GetOrCreateFor({xz,ColumnRecordBirthCell::Visual,static_cast<int>(state)}).visual = state;
+    GetOrCreateFor({xz,ColumnRecordBirthCell::Visual,static_cast<int>(state)},origin).visual = state;
   }
 
-  void NotePublishProgress(glm::ivec2 xz)
+  void NotePublishProgress(glm::ivec2 xz,const ColumnRecordBirthProducer &origin={})
   {
-    ColumnRecord &rec = GetOrCreateFor({xz,ColumnRecordBirthCell::Publish});
+    ColumnRecord &rec = GetOrCreateFor({xz,ColumnRecordBirthCell::Publish},origin);
     if (rec.publish_progress_frames < 8)
     {
       ++rec.publish_progress_frames;
@@ -265,15 +268,15 @@ public:
     }
   }
 
-  void NotePreferKickStall(glm::ivec2 xz)
+  void NotePreferKickStall(glm::ivec2 xz,const ColumnRecordBirthProducer &origin={})
   {
-    ColumnRecord &rec = GetOrCreateFor({xz,ColumnRecordBirthCell::Stall});
+    ColumnRecord &rec = GetOrCreateFor({xz,ColumnRecordBirthCell::Stall},origin);
     ++rec.prefer_kick_stall_frames;
   }
 
-  void NoteFaceDebt(glm::ivec2 xz, int face = -1)
+  void NoteFaceDebt(glm::ivec2 xz, int face = -1,const ColumnRecordBirthProducer &origin={})
   {
-    ColumnRecord &rec = GetOrCreateFor({xz,ColumnRecordBirthCell::FaceDebt,face});
+    ColumnRecord &rec = GetOrCreateFor({xz,ColumnRecordBirthCell::FaceDebt,face},origin);
     if (face >= 0)
     {
       // Free fn in ColumnVisualState.h — not the store ApplyFaceDebtMask.
@@ -295,13 +298,13 @@ public:
     }
   }
 
-  void ApplyFaceDebtMask(glm::ivec2 xz, uint8_t mask)
+  void ApplyFaceDebtMask(glm::ivec2 xz, uint8_t mask,const ColumnRecordBirthProducer &origin={})
   {
     if (mask == 0)
     {
       return;
     }
-    ColumnRecord &rec = GetOrCreateFor({xz,ColumnRecordBirthCell::FaceMask,mask});
+    ColumnRecord &rec = GetOrCreateFor({xz,ColumnRecordBirthCell::FaceMask,mask},origin);
     rec.face_debt_mask =
         static_cast<uint8_t>(rec.face_debt_mask | mask);
     if (rec.face_debt_frames < 255)
@@ -324,9 +327,9 @@ public:
     return (rec->face_debt_mask & static_cast<uint8_t>(1u << face)) != 0;
   }
 
-  void ClearFaceDebt(glm::ivec2 xz, int face = -1)
+  void ClearFaceDebt(glm::ivec2 xz, int face = -1,const ColumnRecordBirthProducer &origin={})
   {
-    ColumnRecord &rec = GetOrCreateFor({xz,ColumnRecordBirthCell::ClearDebt,face});
+    ColumnRecord &rec = GetOrCreateFor({xz,ColumnRecordBirthCell::ClearDebt,face},origin);
     if (face >= 0)
     {
       rec.face_debt_mask = ClearFaceDebtMask(rec.face_debt_mask, face);
@@ -406,8 +409,8 @@ private:
   {Birth.world=world;Birth.manager=manager;Birth.clock=clock;Birth.frame=frame;}
   // Stage the actual Emerge input without publishing its state. UWorld may
   // still need a map node/dirty notification before committing both mirrors.
-  ColumnRecord &PrepareEmerge(glm::ivec2 xz,ColumnEmergeState state)
-  {return GetOrCreateFor({xz,ColumnRecordBirthCell::Emerge,static_cast<int>(state)});}
+  ColumnRecord &PrepareEmerge(glm::ivec2 xz,ColumnEmergeState state,const ColumnRecordBirthProducer &origin={})
+  {return GetOrCreateFor({xz,ColumnRecordBirthCell::Emerge,static_cast<int>(state)},origin);}
   std::optional<uint64_t> QueryBirthCell(ColumnRecordBirthCell cell) const noexcept
   {
     switch(cell)
@@ -426,11 +429,11 @@ private:
     default:return std::nullopt;
     }
   }
-  ColumnRecord &GetOrCreateFor(const ColumnRecordBirthInput &input)
+  ColumnRecord &GetOrCreateFor(const ColumnRecordBirthInput &input,const ColumnRecordBirthProducer &origin)
   {
     const auto key=PackColumnKey(input.column);const auto found=Records.lower_bound(key);
     if(found!=Records.end()&&found->first==key)return found->second;
-    Birth.Declare(input); // Actual declaration before first fallible record node insertion.
+    Birth.Declare(input,origin); // Actual declaration before first fallible record node insertion.
     const auto inserted=Records.try_emplace(found,key);
     Retirement.Append(inserted->second.retirement,input.column,Records.size());
     return inserted->second;

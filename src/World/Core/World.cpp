@@ -2706,6 +2706,32 @@ int UWorld::AdmitFocusVisibleMissing(int max_columns, glm::vec2 forward_xz,
 
 void UWorld::ClearAdmitFocusMarkBuffer() { AdmitFocusMarkBuffer_.clear(); }
 
+ColumnRecordBirthProducer UWorld::MakeColumnRecordBirthProducer(
+    ColumnRecordProducerKind kind,const void *input,glm::ivec3 position,
+    uint64_t protocol,uint64_t items,int min_y,int max_y) const noexcept
+{
+  ColumnRecordProducerData data;
+  data.kind=kind;data.world=this;data.input=input;data.position=position;
+  data.clock=BlockWorld.GetChunkManager().GetInputRevisionIdentity();
+  if(const auto clock=data.clock.lock())data.input_revision=*clock;
+  data.frame=StreamingFrameEpoch;data.source_revision=ColumnRecords.Birth.revision;
+  data.protocol=protocol;data.items=items;data.min_y=min_y;data.max_y=max_y;
+  if(kind==ColumnRecordProducerKind::WorldPending)data.owner=&PendingLightBeforeMesh;
+  else if(kind==ColumnRecordProducerKind::WorldEmerge||kind==ColumnRecordProducerKind::WorldRenderReady)
+    data.owner=&ColumnEmergeStates;
+  else
+  {
+    if(!MeshService)return {};
+    data.owner=MeshService.get();
+    data.epoch=MeshService->GetCache().GetCaptureStore().WorldEpoch();
+    if(const UChunk *chunk=BlockWorld.GetChunkManager().GetChunk(position))
+    {data.incarnation=chunk->GetIncarnation();data.light_revision=chunk->GetLightFieldRevision();}
+    if((kind==ColumnRecordProducerKind::WorldFocusRepair||kind==ColumnRecordProducerKind::WorldSettledRepair)&&!data.incarnation)
+      return {};
+  }
+  return ColumnRecordBirthProducer(std::move(data));
+}
+
 void UWorld::NotePendingLightBeforeMesh(glm::ivec3 ground, int min_y, int max_y,
                                         const char *audit_source)
 {
@@ -2768,7 +2794,8 @@ void UWorld::NotePendingLightBeforeMesh(glm::ivec3 ground, int min_y, int max_y,
   // The initial visibility snapshot and scheduling throttles never own new
   // obligations. Even while an older job runs, expanded coverage stays here.
   coverage = prepared;
-  auto &record = ColumnRecords.GetOrCreate(key);
+  auto &record = ColumnRecords.GetOrCreate(key,MakeColumnRecordBirthProducer(
+      ColumnRecordProducerKind::WorldPending,&coverage,ground,added,coverage.Size(),min_y,max_y));
   record.legal_dark_settled = false;
   record.visual_obligation = VisualObligation::LightRepair;
   if (record.visual_attempt_id == 0)
@@ -3221,7 +3248,9 @@ void UWorld::SetColumnEmergeState(glm::ivec3 ground, ColumnEmergeState state)
   const glm::ivec2 ground_xz(ground.x, ground.z);
   // All fallible preparation precedes the authoritative state/telemetry
   // change. An empty staged record cannot turn the identical retry into Noop.
-  ColumnRecords.PrepareEmerge(ground_xz, state);
+  const auto origin=MakeColumnRecordBirthProducer(ColumnRecordProducerKind::WorldEmerge,
+      &ground,ground,static_cast<uint64_t>(state),1);
+  ColumnRecords.PrepareEmerge(ground_xz, state, origin); // Actual World Emerge producer before node allocation.
   NoteUnfinishedColumnDirty(ground_xz);
   const auto [entry, inserted] = ColumnEmergeStates.try_emplace(ground_xz, state);
   if (!inserted)
@@ -3231,10 +3260,11 @@ void UWorld::SetColumnEmergeState(glm::ivec3 ground, ColumnEmergeState state)
   }
   AdjustColumnEmergeTelemetryCount(state, 1);
   // Phase 2 dual-write: ColumnRecord mirrors emerge SoT.
-  ColumnRecords.SetEmerge(glm::ivec2(ground.x, ground.z), state);
+  ColumnRecords.SetEmerge(glm::ivec2(ground.x, ground.z), state, origin);
   if (state == ColumnEmergeState::RenderReady)
   {
-    ColumnRecords.GetOrCreate(glm::ivec2(ground.x, ground.z)).inflight_job = 0;
+    ColumnRecords.GetOrCreate(glm::ivec2(ground.x, ground.z),MakeColumnRecordBirthProducer(
+        ColumnRecordProducerKind::WorldRenderReady,&ground,ground,static_cast<uint64_t>(state),1)).inflight_job = 0;
   }
 }
 
@@ -6438,7 +6468,8 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
                                             open_sky_repair_published) ||
             stale_dark_faces)
         {
-          ColumnRecord &orec = ColumnRecords.GetOrCreate(glm::ivec2(cx, cz));
+          ColumnRecord &orec = ColumnRecords.GetOrCreate(glm::ivec2(cx, cz),MakeColumnRecordBirthProducer(
+              ColumnRecordProducerKind::WorldFocusRepair,&probe,coord,desired_light,1,cy*CHUNK_SIZE,(cy+1)*CHUNK_SIZE-1));
           orec.legal_dark_settled = false;
           orec.visual_obligation = VisualObligation::LightRepair;
           const bool live_pipeline = LightRepairHasLivePipeline(
@@ -7805,7 +7836,8 @@ bool UWorld::QueueSettledDrawGateMeshRepair(glm::ivec3 chunk_coord,
   }
   (void)cache.PrioritizeVisibleLightRepairRemesh(chunk_coord);
   ColumnRecord &column_record =
-      GetColumnRecords().GetOrCreate(glm::ivec2(chunk_coord.x, chunk_coord.z));
+      GetColumnRecords().GetOrCreate(glm::ivec2(chunk_coord.x, chunk_coord.z),MakeColumnRecordBirthProducer(
+          ColumnRecordProducerKind::WorldSettledRepair,chunk,chunk_coord,field_light_rev,1));
   column_record.legal_dark_settled = false;
   column_record.visual = ColumnVisualState::NeedRemesh;
   column_record.visual_obligation = VisualObligation::GeomRepair;

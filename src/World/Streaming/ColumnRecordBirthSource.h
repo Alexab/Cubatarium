@@ -5,10 +5,57 @@
 #include <glm/glm.hpp>
 #include <memory>
 #include <optional>
+#include <utility>
 
 namespace cutum
 {
 enum class ColumnRecordBirthCell : unsigned { Raw, Intent, Stage, Emerge, Desired, Visual, Publish, Stall, FaceDebt, FaceMask, ClearDebt, Count };
+
+enum class ColumnRecordProducerKind : unsigned
+{
+  Unknown,WorldPending,WorldEmerge,WorldRenderReady,WorldFocusRepair,WorldSettledRepair,
+  PlanEntry,PlanStall,PlanDarkRepair,PlanProgress,RelitSnapshot,RelitTerminal,Count
+};
+
+struct ColumnRecordProducerData
+{
+  ColumnRecordProducerKind kind{ColumnRecordProducerKind::Unknown};
+  const void *world{},*owner{},*input{};
+  std::weak_ptr<const uint64_t> clock;
+  glm::ivec3 position{0};
+  uint64_t frame{},input_revision{},source_revision{},epoch{},incarnation{},light_revision{},protocol{},items{};
+  int min_y{},max_y{};
+  bool Same(const ColumnRecordProducerData &s) const noexcept
+  {
+    return kind==s.kind&&world==s.world&&owner==s.owner&&input==s.input&&position==s.position&&
+      !clock.owner_before(s.clock)&&!s.clock.owner_before(clock)&&frame==s.frame&&input_revision==s.input_revision&&
+      source_revision==s.source_revision&&epoch==s.epoch&&incarnation==s.incarnation&&light_revision==s.light_revision&&
+      protocol==s.protocol&&items==s.items&&min_y==s.min_y&&max_y==s.max_y;
+  }
+};
+
+// Immutable observation of a real invocation. Input addresses are never
+// dereferenced here and are not leases of a plan/snapshot past its call.
+class ColumnRecordBirthProducer
+{
+public:
+  ColumnRecordBirthProducer()=default;
+  const ColumnRecordProducerData &View() const noexcept {return Data;}
+  bool Same(const ColumnRecordBirthProducer &s) const noexcept {return Data.Same(s.Data);}
+  bool Matches(const void *world,const std::weak_ptr<const uint64_t> &clock,uint64_t frame,
+               uint64_t input_revision,uint64_t revision,glm::ivec2 column) const noexcept
+  {
+    return Data.kind>ColumnRecordProducerKind::Unknown&&Data.kind<ColumnRecordProducerKind::Count&&
+      Data.world==world&&Data.world&&Data.owner&&Data.input&&!Data.clock.expired()&&
+      !Data.clock.owner_before(clock)&&!clock.owner_before(Data.clock)&&Data.frame==frame&&frame!=UINT64_MAX&&
+      Data.input_revision==input_revision&&Data.source_revision==revision&&revision&&revision!=UINT64_MAX&&
+      glm::ivec2(Data.position.x,Data.position.z)==column;
+  }
+private:
+  friend class UWorld;
+  explicit ColumnRecordBirthProducer(ColumnRecordProducerData data) noexcept :Data(std::move(data)){}
+  ColumnRecordProducerData Data;
+};
 
 struct ColumnRecordBirthInput
 {
@@ -31,10 +78,12 @@ struct ColumnRecordBirthSource
   std::weak_ptr<const uint64_t> clock;
   std::array<uint64_t,11> declarations{};
   ColumnRecordBirthInput last;
+  ColumnRecordBirthProducer producer;
+  uint64_t producer_declarations{};
   uint64_t frame{},input_revision{},epoch{},revision{},last_frame{};
   size_t live_nodes{}; // consistency check only;never the source upper bound
   unsigned covered{};
-  bool bound{},overflow{},has_last{};
+  bool bound{},overflow{},has_last{},last_producer_valid{};
   std::optional<uint64_t> AttemptsUpper() const noexcept
   {
     if(!store||!world||!manager||clock.expired()||!bound||overflow||covered!=2047||!epoch||epoch==UINT64_MAX||
@@ -44,6 +93,14 @@ struct ColumnRecordBirthSource
     return total>=live_nodes?std::optional<uint64_t>{total}:std::nullopt;
   }
   bool Known() const noexcept {return AttemptsUpper().has_value();}
+  // Complete classification of declarations so far,not a future admission
+  // envelope or a claim that the last plan/snapshot is still a live owner.
+  std::optional<uint64_t> ProducerAttemptsUpper() const noexcept
+  {
+    const auto n=AttemptsUpper();
+    if(!n||producer_declarations!=*n||(has_last&&!last_producer_valid))return std::nullopt;
+    return n;
+  }
   std::optional<size_t> NodeBytesUpper() const noexcept
   {
     const auto n=AttemptsUpper();
@@ -54,7 +111,8 @@ struct ColumnRecordBirthSource
   {
     return store==s.store&&world==s.world&&manager==s.manager&&!clock.owner_before(s.clock)&&!s.clock.owner_before(clock)&&
       declarations==s.declarations&&last.Same(s.last)&&frame==s.frame&&input_revision==s.input_revision&&epoch==s.epoch&&
-      revision==s.revision&&last_frame==s.last_frame&&live_nodes==s.live_nodes&&covered==s.covered&&bound==s.bound&&overflow==s.overflow&&has_last==s.has_last;
+      revision==s.revision&&last_frame==s.last_frame&&live_nodes==s.live_nodes&&covered==s.covered&&bound==s.bound&&overflow==s.overflow&&has_last==s.has_last&&
+      producer.Same(s.producer)&&producer_declarations==s.producer_declarations&&last_producer_valid==s.last_producer_valid;
   }
 };
 
@@ -67,11 +125,18 @@ struct ColumnRecordBirthState
   std::weak_ptr<const uint64_t> clock;
   std::array<uint64_t,11> declarations{};
   ColumnRecordBirthInput last;
+  ColumnRecordBirthProducer producer;
+  uint64_t producer_declarations{};
   uint64_t epoch{1},revision{1},last_frame{};
-  bool overflow{},has_last{};
+  bool overflow{},has_last{},last_producer_valid{};
   void Advance(uint64_t &v) noexcept {if(v==UINT64_MAX)overflow=true;else ++v;}
-  void Declare(const ColumnRecordBirthInput &input) noexcept
+  void Declare(const ColumnRecordBirthInput &input,const ColumnRecordBirthProducer &origin) noexcept
   {
+    const auto current=clock.lock();
+    const auto now=frame&&current?*frame:0;
+    last_producer_valid=current&&origin.Matches(world,clock,now,*current,revision,input.column);
+    producer=origin;
+    if(last_producer_valid)Advance(producer_declarations);
     Advance(revision);last=input;has_last=true;last_frame=frame&&!clock.expired()?*frame:0;
     const auto i=static_cast<unsigned>(input.api);
     if(i>=declarations.size()){overflow=true;return;}
@@ -80,6 +145,7 @@ struct ColumnRecordBirthState
   void Cleared() noexcept
   {
     Advance(epoch);Advance(revision);declarations={};last={};has_last=false;last_frame=0;
+    producer={};producer_declarations=0;last_producer_valid=false;
     overflow=epoch==UINT64_MAX||revision==UINT64_MAX;
   }
 };

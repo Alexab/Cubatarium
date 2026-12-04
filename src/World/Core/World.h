@@ -1827,6 +1827,9 @@ private:
   /// FZ2.7-B3: apply planner output (MarkRelit refactor).
   void ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &column,
                            const glm::ivec3 &ground, bool finalize_gate);
+  ColumnRecordBirthProducer MakeColumnRecordBirthProducer(
+      ColumnRecordProducerKind kind,const void *input,glm::ivec3 position,
+      uint64_t protocol,uint64_t items,int min_y=0,int max_y=0) const noexcept;
   void EnsurePlayerOnGround();
   std::optional<size_t> GetFreeTerrainColumnsForEdit() const;
   bool CanEditTerrainAt(glm::ivec3 block_pos) const;

@@ -10,6 +10,7 @@
 #include "World/Streaming/ChunkRenderDemand.h"
 #include "World/Streaming/ColumnFlowExecutor.h"
 #include "World/Streaming/ColumnRecord.h"
+#include "World/Streaming/ColumnRecordProducerProtocol.h"
 #include "World/Streaming/ColumnVisualState.h"
 #include "World/Streaming/EnterVisualWarmupPolicy.h"
 #include "World/Streaming/MeshLightStalePolicy.h"
@@ -112,7 +113,14 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
   UWorldMeshService *const mesh = MeshService.get();
   const bool audit_relight =
       IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT");
-  ColumnRecord &col_rec = GetColumnRecords().GetOrCreate(column);
+  const auto birth_protocol=ColumnRecordProducerProtocol::Plan(plan);
+  const auto plan_origin=[&](ColumnRecordProducerKind kind,glm::ivec3 position,int admitted=0)
+  {
+    auto protocol=birth_protocol;protocol.Position(ground);protocol.Add(finalize_gate);protocol.Add(static_cast<uint32_t>(admitted));
+    return protocol.known?MakeColumnRecordBirthProducer(kind,&plan,position,protocol.value,protocol.items):ColumnRecordBirthProducer{};
+  };
+  const glm::ivec3 birth_position(column.x,ground.y,column.y);
+  ColumnRecord &col_rec = GetColumnRecords().GetOrCreate(column,plan_origin(ColumnRecordProducerKind::PlanEntry,birth_position));
   for (const glm::ivec3 &coord : plan.prefer_kick_gpu)
   {
     mesh->PreferKickPendingGpuQueued(coord);
@@ -122,7 +130,7 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
   // Publishing (v3 honesty / dd7871ab). Progress only after Dirty admit below.
   if (plan.note_prefer_kick_stall)
   {
-    GetColumnRecords().NotePreferKickStall(column);
+    GetColumnRecords().NotePreferKickStall(column,plan_origin(ColumnRecordProducerKind::PlanStall,birth_position));
   }
   for (const glm::ivec3 &coord : plan.request_raa)
   {
@@ -230,7 +238,7 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
           mesh->GetCache().InvalidateMeshCapture(coord);
           if (open_sky)
           {
-            ColumnRecord &orec = GetColumnRecords().GetOrCreate(col_xz);
+            ColumnRecord &orec = GetColumnRecords().GetOrCreate(col_xz,plan_origin(ColumnRecordProducerKind::PlanDarkRepair,coord));
             orec.legal_dark_settled = false;
             orec.visual_obligation = VisualObligation::LightRepair;
             const bool live_pipeline = LightRepairHasLivePipeline(
@@ -515,7 +523,7 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
     // Progress honesty: only when ≥1 Dirty actually admitted.
     if (dirty_admitted_n > 0)
     {
-      GetColumnRecords().NotePublishProgress(column);
+      GetColumnRecords().NotePublishProgress(column,plan_origin(ColumnRecordProducerKind::PlanProgress,birth_position,dirty_admitted_n));
       if (col_rec.visual == ColumnVisualState::NeedRelight ||
           col_rec.visual == ColumnVisualState::NeedRemesh ||
           col_rec.visual == ColumnVisualState::Ready)
@@ -766,7 +774,9 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
         }
         if (snap.fully_dark && snap.has_drawable)
         {
-          ColumnRecord &rec = GetColumnRecords().GetOrCreate(key);
+          ColumnRecordProducerProtocol protocol;protocol.Count(1);protocol.Snapshot(snap);
+          ColumnRecord &rec = GetColumnRecords().GetOrCreate(key,MakeColumnRecordBirthProducer(
+              ColumnRecordProducerKind::RelitSnapshot,&snap,snap.coord,protocol.value,protocol.items));
           if (rec.visual == ColumnVisualState::Ready ||
               rec.visual == ColumnVisualState::PublishedEmpty)
           {
@@ -846,7 +856,9 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
       // - still_stale → LightRepair (keep PL, Relight/Dirty via force_stale)
       // REPLACE cooldown equal-rev force_stale (A24) — LightRepair owns remesh.
       {
-        ColumnRecord &rec = GetColumnRecords().GetOrCreate(key);
+        const auto protocol=ColumnRecordProducerProtocol::Input(in);
+        ColumnRecord &rec = GetColumnRecords().GetOrCreate(key,protocol.known?MakeColumnRecordBirthProducer(
+            ColumnRecordProducerKind::RelitTerminal,&in,ground,protocol.value,protocol.items,in.lit_band.min_y,in.lit_band.max_y):ColumnRecordBirthProducer{});
         const bool open_sky = EnterVisualGateCtrl.WasOpenSkyApplied(key);
         const uint64_t open_sky_event =
             EnterVisualGateCtrl.OpenSkyEventId(key);
