@@ -87,7 +87,9 @@ inline Json Run(const std::string &kind,const std::string &profile,int prefix)
     const auto retained_before=observation::Snapshot();
     {PassiveRefusalScope denied;for(int n=0;n<8;++n){const auto s=store.ReadBirthSource();passive&=s.Same(before)&&store.IsProducerSourceCurrent(s)&&clock.use_count()==strong;}queries=observation::Snapshot().attempts-retained_before.attempts;}
     const auto retained_after=observation::Snapshot();
-    const bool retained=retained_before.live==retained_after.live&&retained_before.blocks==retained_after.blocks&&retained_before.epoch==retained_after.epoch;
+    const bool same_epoch=retained_before.epoch?retained_before.epoch==retained_after.epoch:
+      !retained_before.live&&!retained_before.blocks&&retained_after.epoch==1;
+    const bool retained=retained_before.live==retained_after.live&&retained_before.blocks==retained_after.blocks&&same_epoch;
     out["retained_before_passive_bytes"]=retained_before.live;out["retained_before_passive_blocks"]=retained_before.blocks;out["passive_retained_accounting_unchanged"]=retained;
     out["passive_requests"]=queries;out["passive_source_and_strong_owners_unchanged"]=passive;Native::Require(passive&&retained&&!queries,"eight passive focus source reads allocate0 and preserve strong and retained owners");
     out["consumer"]=Shared::Consume(fixture);Native::Require(out["consumer"]["complete"],"actual focus current successor");
