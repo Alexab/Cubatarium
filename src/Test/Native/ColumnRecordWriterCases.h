@@ -9,6 +9,7 @@
 #include "Core/FrameDeadline.h"
 #include <nlohmann/json.hpp>
 #include <array>
+#include <cstring>
 #include <stdexcept>
 
 namespace cutum
@@ -112,8 +113,23 @@ struct ColumnRecordNativeWriterProbe
     std::string kind;
     bool roof_open{};
     int census{};
+    const void *vertices{},*indices{};
+    uint64_t predecessor_digest{};
     Json physical_setup;
   };
+  static uint64_t EnclosureMeshDigest(const Enclosure &f)
+  {
+    uint64_t digest=14695981039346656037ull;
+    const auto mix=[&](uint32_t bits){for(unsigned n=0;n<4;++n){digest^=(bits>>(n*8))&255u;digest*=1099511628211ull;}};
+    if(const auto *batches=f.world.GetMeshService().GetCache().DebugGetChunkBatches(f.coord))for(const auto &batch:*batches)
+    {
+      mix(batch.blockId);mix(static_cast<uint32_t>(batch.vertices.size()));mix(static_cast<uint32_t>(batch.indices.size()));
+      for(const auto &v:batch.vertices)for(float value:{v.px,v.py,v.pz,v.faceIndex,v.u,v.v,v.skyLight,v.blockLight,v.wetness,v.lightPreview})
+      {uint32_t bits{};std::memcpy(&bits,&value,sizeof(bits));mix(bits);}
+      for(uint32_t index:batch.indices)mix(index);
+    }
+    return digest;
+  }
   static void ComputeEnclosure(Enclosure &f)
   {
     auto &w=f.world;
@@ -140,7 +156,7 @@ struct ColumnRecordNativeWriterProbe
     for(int y=-32;y<=-17;++y)f.world.BlockWorld.SetBlock({8,y,8},0);
     f.roof_open=true;ComputeEnclosure(f);
   }
-  static void ConfigureEnclosure(Enclosure &f,const std::string &kind,LightingMode mode)
+  static void ConfigureEnclosure(Enclosure &f,const std::string &kind,LightingMode mode,Json &observations)
   {
     Require(kind=="focus"||kind=="relit-dark"||kind=="relit-bright","B03 finite enclosure case");
     f.kind=kind;f.mode=mode;auto &w=f.world;
@@ -157,20 +173,21 @@ struct ColumnRecordNativeWriterProbe
     w.BlockWorld.SetBlock({8,-40,8},8);
     if(kind=="relit-bright")OpenEnclosureRoof(f);else ComputeEnclosure(f);
     auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();
-    if(mode==LightingMode::Full)
-    {
-      const auto light=w.BlockWorld.CaptureRenderLightSnapshot(f.coord);
-      Require(light&&f.bindings.BeginWorld(cache.GetCaptureStore().WorldEpoch(),light->GeometryInputs().world_geometry_identity,16,8u*SectionLightVolume::CellCount,8),"B03 actual enclosure light binding owner");
-      cache.SetPrepareRenderLightFn([&f](uint64_t epoch,const SectionGeometryRenderInputs &geometry,const SectionRenderLightSnapshot &light){return f.bindings.Prepare(epoch,geometry,light);});
-    }
+    // Keep the actual new service's baked/bootstrap policy. G01/G02 cover the
+    // separate physical-field owner;neutral field vertices cannot witness a
+    // baked dark predecessor.
     for(int cy=-4;cy<=-2;++cy)mesh.RebuildChunkImmediate(w.BlockWorld,*w.BlockRegistry,{0,cy,0});
     UChunkMeshCache::LitApplyMeshProbe probe{};mesh.FillLitApplyMeshProbe(f.coord,probe);
-    f.physical_setup={{"has_drawable",probe.has_drawable},{"fully_dark",probe.fully_dark},{"has_lit_face",mesh.ChunkHasLitDrawableFace(f.coord)},{"field",f.current_light},{"roof_open",f.roof_open}};
+    f.physical_setup={{"has_drawable",probe.has_drawable},{"fully_dark",probe.fully_dark},{"has_lit_face",mesh.ChunkHasLitDrawableFace(f.coord)},{"field",f.current_light},{"roof_open",f.roof_open},
+      {"baked_capture",cache.GetCaptureStore().LightInputsPolicy()==MeshLightInputs::Baked},{"private_field_binding",bool(cache.GetPublishedRenderLightBinding(f.coord))},
+      {"physical_sky_above_block",w.BlockWorld.GetChunkManager().GetChunk(f.coord)->GetSkyLightLocal({8,9,8})}};
+    observations=f.physical_setup;
     Require(probe.has_drawable&&!probe.is_dirty,"B03 real enclosure initial drawable");
     Require((mode==LightingMode::Full&&kind!="relit-bright")?probe.fully_dark:(!probe.fully_dark&&mesh.ChunkHasLitDrawableFace(f.coord)),"B03 actual dark or bright physical enclosure");
     f.publication=cache.GetPublishCount(f.coord);f.published_light=cache.GetMeshPublishRevs(f.coord).light_rev;
-    f.predecessor=cache.GetPublishedRenderLightBinding(f.coord);
-    if(mode==LightingMode::Full)Require(!f.predecessor.expired(),"B03 real enclosure predecessor without fixture strong pin");
+    const auto *batches=cache.DebugGetChunkBatches(f.coord);
+    Require(batches&&!batches->empty()&&!batches->front().vertices.empty()&&!batches->front().indices.empty(),"B03 actual baked predecessor storage");
+    f.vertices=batches->front().vertices.data();f.indices=batches->front().indices.data();f.predecessor_digest=EnclosureMeshDigest(f);
     if(kind=="focus")
     {
       OpenEnclosureRoof(f);
@@ -180,6 +197,7 @@ struct ColumnRecordNativeWriterProbe
       Require(mode==LightingMode::Full?stale:!stale,"B03 actual opening stale-dark witness");
       f.census=w.CountUnfinishedVisualNear({0,0,0},0);f.physical_setup["unfinished_census"]=f.census;
     }
+    observations=f.physical_setup;
     Require(w.ColumnRecords.Size()==0&&!mesh.IsChunkMeshDirty(f.coord),"B03 real cold enclosure record precondition");
   }
   static ColumnRecordProducerKind EnclosureOrigin(const Enclosure &f)
@@ -187,6 +205,8 @@ struct ColumnRecordNativeWriterProbe
     return f.kind=="focus"?ColumnRecordProducerKind::WorldFocusRepair:
       (f.mode==LightingMode::Full&&f.kind=="relit-dark"?ColumnRecordProducerKind::RelitSnapshot:ColumnRecordProducerKind::RelitTerminal);
   }
+  static glm::ivec3 EnclosureSourcePosition(const Enclosure &f)
+  {return EnclosureOrigin(f)==ColumnRecordProducerKind::RelitTerminal?glm::ivec3(0):f.coord;}
   static int EnclosureOperation(Enclosure &f)
   {
     if(f.kind=="focus")return f.world.AdmitUnfinishedVisualDemand(1);
@@ -196,13 +216,14 @@ struct ColumnRecordNativeWriterProbe
   {
     auto &w=f.world;auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();
     const auto *record=w.ColumnRecords.Find({0,0});const auto source=w.ColumnRecords.ReadBirthSource();const auto &origin=source.producer.View();
-    const auto old=f.predecessor.lock();const auto current=cache.GetPublishedRenderLightBinding(f.coord);
-    const bool binding_kept=f.mode==LightingMode::Flat||(old&&current&&old->IsLive()&&!f.predecessor.owner_before(current)&&!current.owner_before(f.predecessor));
-    const bool predecessor=binding_kept&&cache.GetPublishCount(f.coord)==f.publication&&mesh.HasDrawableGreedyMesh(f.coord);
+    const auto *batches=cache.DebugGetChunkBatches(f.coord);
+    const bool storage_kept=batches&&!batches->empty()&&batches->front().vertices.data()==f.vertices&&batches->front().indices.data()==f.indices&&EnclosureMeshDigest(f)==f.predecessor_digest;
+    const bool predecessor=storage_kept&&cache.GetPublishCount(f.coord)==f.publication&&mesh.HasDrawableGreedyMesh(f.coord);
     const bool data=w.BlockWorld.GetBlock({8,-40,8})==8&&w.BlockWorld.GetBlock({8,-24,8})==(f.roof_open?0:8)&&w.BlockWorld.GetChunkManager().GetChunk(f.coord)->GetLightFieldRevision()==f.current_light;
-    const bool provenance=source.last_producer_valid&&source.ProducerAttemptsUpper().has_value()&&origin.kind==EnclosureOrigin(f)&&origin.world==&w&&origin.owner==&mesh&&origin.input&&origin.position==f.coord&&origin.light_revision==f.current_light;
-    const bool focus=f.kind=="focus";const bool complete=focus?(f.mode==LightingMode::Full?(record&&provenance&&record->visual_obligation==VisualObligation::LightRepair&&record->visual_attempt_id>0&&mesh.IsChunkMeshDirty(f.coord)):(!record&&source.AttemptsUpper()==0)):(record&&provenance&&source.AttemptsUpper()==1&&w.PhysicsTelemetryData.MarkRelitInvokedN>0);
-    return {{"complete",complete&&data&&predecessor},{"data_preserved",data},{"predecessor_preserved",predecessor},{"returned",returned},{"record_present",record!=nullptr},{"actual_provenance",provenance},{"producer_kind",static_cast<unsigned>(origin.kind)},{"declarations",source.AttemptsUpper().value_or(UINT64_MAX)},{"dirty",mesh.IsChunkMeshDirty(f.coord)},{"legal_dark",record&&record->legal_dark_settled},{"visual_obligation",record?static_cast<unsigned>(record->visual_obligation):0},{"publication",cache.GetPublishCount(f.coord)},{"published_light",f.published_light},{"current_light",f.current_light}};
+    const uint64_t source_light=EnclosureOrigin(f)==ColumnRecordProducerKind::RelitTerminal?0:f.current_light;
+    const bool provenance=source.last_producer_valid&&source.ProducerAttemptsUpper().has_value()&&origin.kind==EnclosureOrigin(f)&&origin.world==&w&&origin.owner==&mesh&&origin.input&&origin.position==EnclosureSourcePosition(f)&&origin.light_revision==source_light;
+    const bool focus=f.kind=="focus";const bool complete=focus?(f.mode==LightingMode::Full?(record&&provenance&&record->visual_obligation==VisualObligation::LightRepair&&record->visual_attempt_id>0&&mesh.IsChunkMeshDirty(f.coord)):(!record&&source.AttemptsUpper()==0)):(record&&provenance&&source.AttemptsUpper().value_or(0)>=1&&source.live_nodes==1&&w.PhysicsTelemetryData.MarkRelitInvokedN>0);
+    return {{"complete",complete&&data&&predecessor},{"data_preserved",data},{"predecessor_preserved",predecessor},{"returned",returned},{"record_present",record!=nullptr},{"actual_provenance",provenance},{"producer_kind",static_cast<unsigned>(origin.kind)},{"source_position",{origin.position.x,origin.position.y,origin.position.z}},{"source_light_revision",origin.light_revision},{"declarations",source.AttemptsUpper().value_or(UINT64_MAX)},{"dirty",mesh.IsChunkMeshDirty(f.coord)},{"legal_dark",record&&record->legal_dark_settled},{"visual_obligation",record?static_cast<unsigned>(record->visual_obligation):0},{"publication",cache.GetPublishCount(f.coord)},{"published_light",f.published_light},{"current_light",f.current_light}};
   }
   static Json FinishEnclosure(Enclosure &f)
   {

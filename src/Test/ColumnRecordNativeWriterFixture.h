@@ -80,8 +80,18 @@ struct EnclosureRecordAllocationWitness
       ++w->node_requests;const auto &origin=source.producer.View();
       w->source_before&=source.last_producer_valid&&source.Known()&&source.ProducerAttemptsUpper().has_value()&&
         source.last.api==ColumnRecordBirthCell::Raw&&origin.kind==ColumnRecordNativeWriterProbe::EnclosureOrigin(w->fixture)&&
-        origin.world==&world&&origin.owner==&world.GetMeshService()&&origin.input&&origin.position==w->fixture.coord&&
-        origin.light_revision==w->fixture.current_light&&origin.source_revision+1==source.revision;
+        origin.world==&world&&origin.owner==&world.GetMeshService()&&origin.input&&origin.position==ColumnRecordNativeWriterProbe::EnclosureSourcePosition(w->fixture)&&
+        origin.light_revision==(origin.kind==ColumnRecordProducerKind::RelitTerminal?0:w->fixture.current_light)&&origin.source_revision+1==source.revision;
+      if(origin.kind==ColumnRecordProducerKind::RelitTerminal&&origin.input)
+      {
+        const auto &input=*static_cast<const LitApplyColumnInput *>(origin.input);
+        w->source_before&=input.column==glm::ivec2(0)&&input.relit_chunks.size()==1&&input.relit_chunks.front().coord==w->fixture.coord&&input.relit_chunks.front().light_field_rev==w->fixture.current_light;
+      }
+      else if(origin.kind==ColumnRecordProducerKind::RelitSnapshot&&origin.input)
+      {
+        const auto &input=*static_cast<const ColumnChunkSnapshot *>(origin.input);
+        w->source_before&=input.coord==w->fixture.coord&&input.light_field_rev==w->fixture.current_light&&input.fully_dark&&input.has_drawable;
+      }
     }
   }
   struct Scope
@@ -99,7 +109,7 @@ CooperativeTerrainLifecycleSourceProbe::RunEnclosureRecordWriter(const std::stri
   try
   {
     Require((profile=="full"||profile=="flat")&&prefix>=-1&&prefix<64,"finite B03 enclosure profile/prefix");
-    Native::Deadline deadline;Native::Enclosure fixture;Native::ConfigureEnclosure(fixture,kind,profile=="full"?LightingMode::Full:LightingMode::Flat);out["physical_setup"]=fixture.physical_setup;
+    Native::Deadline deadline;Native::Enclosure fixture;Native::ConfigureEnclosure(fixture,kind,profile=="full"?LightingMode::Full:LightingMode::Flat,out["physical_setup"]);
     Watch watch{fixture};int result=0;bool propagated=false;size_t refusals=0,attempts=0;
     if(prefix<0){Watch::Scope observed(watch);result=Native::EnclosureOperation(fixture);attempts=watch.attempts;}
     else
