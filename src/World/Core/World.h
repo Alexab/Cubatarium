@@ -1744,6 +1744,7 @@ private:
   friend struct CooperativeTerrainWorkerSourceProbe;
   friend struct CooperativeTerrainHandoffSourceProbe;
   friend struct CooperativeTerrainLifecycleSourceProbe;
+  friend struct ColumnRecordNativeWriterProbe;
   friend struct WorldInputsWorldBindingProbe;
   friend struct WorldOwnedStorageInspector;
   friend struct MemberCallbackStorageInspector;

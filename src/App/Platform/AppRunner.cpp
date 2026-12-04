@@ -27,6 +27,7 @@
 #include "App/Platform/CreatureQaWorldUserProbe.h"
 #include "App/Platform/SaveErrorUiProbe.h"
 #include "App/Platform/TerrainSaveFailureProbe.h"
+#include "App/Platform/ColumnRecordWritersProbe.h"
 #include "App/Platform/CatalogRuntimeDomainProbe.h"
 #include "Game/CreatureVisualQaPlacement.h"
 
@@ -2440,6 +2441,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                                      geometry_engine->GetShaderManager());
               RunCreatureQaWorldUserProbe(*core, *world);
               RunStreamingGenerationShutdownProbe(*core);
+              RunColumnRecordWritersProbe(*core);
               RunTerrainSaveFailureProbe(*core);
               RunSaveErrorUiProbe(*application, *core, window);
             }
