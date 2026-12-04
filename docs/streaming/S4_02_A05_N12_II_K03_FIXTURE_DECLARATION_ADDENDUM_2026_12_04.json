@@ -1,0 +1,8 @@
+{
+  "schema":"s4.02.a05.n12-ii.k03.fixture-declaration-addendum.v1",
+  "status":"REGISTERED_BEFORE_CORRECTED_FIXTURE_VERIFICATION",
+  "historical_fail":"build/desktop-msvc/s4-blockmerge-source/a05-n12-ii-k03-direct-write-execution-r1/control-r1/build/outcome.json",
+  "compiler_error":"C3538:in a declarator-list auto must always deduce to the same type;shared_ptr use_count long and vector index size_t were declared together",
+  "correction":"Split fixture strong-count and index declarations. Production K03 source and C1-C8 gates unchanged. Historical build FAIL and exact source restoration retained.",
+  "next":"Append-only r2,fresh frozen source,actual prewrite omission/exact restore,ten Release routes,independent reader,scoped receipt/index/ledger/commit witness. Full K04-K08 and S0-S6 retained;no global N or whole N12 claim."
+}
