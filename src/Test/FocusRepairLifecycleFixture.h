@@ -1,12 +1,35 @@
 #pragma once
 #include "Test/Native/FocusRepairLifecycleCases.h"
 #include "Test/OrdinaryNewObservation.h"
+#ifdef _WIN32
+#include <Windows.h>
+#endif
+#include <cstdio>
+#include <exception>
 
 namespace cutum::focus_repair_lifecycle_fixture
 {
 using Shared=FocusRepairLifecycleCases;
 using Native=ColumnRecordNativeWriterProbe;
 using Json=nlohmann::json;
+struct TerminalDiagnostic
+{
+  static inline void *refusal_frames[48]{};
+  static inline unsigned refusal_count{};
+  std::terminate_handler previous{std::set_terminate([]{
+    std::fprintf(stderr,"G03 terminate attempts=%zu refusals=%zu active=%d\n",observation::State.attempts,observation::State.refusals,int(observation::State.active));
+    try{if(const auto e=std::current_exception())std::rethrow_exception(e);}
+    catch(const std::exception &e){std::fprintf(stderr,"G03 terminal exception=%s\n",e.what());}catch(...){std::fputs("G03 nonstandard terminal exception\n",stderr);}
+#ifdef _WIN32
+    std::fprintf(stderr,"G03 image_base=%p\n",GetModuleHandleW(nullptr));
+    for(unsigned n=0;n<refusal_count;++n)std::fprintf(stderr,"G03 refusal_frame[%u]=%p\n",n,refusal_frames[n]);
+    void *frames[48]{};const auto count=CaptureStackBackTrace(0,48,frames,nullptr);
+    for(unsigned n=0;n<count;++n)std::fprintf(stderr,"G03 terminate_frame[%u]=%p\n",n,frames[n]);
+#endif
+    std::fflush(stderr);std::_Exit(86);
+  })};
+  ~TerminalDiagnostic(){std::set_terminate(previous);}
+};
 struct Watch
 {
   Shared::Fixture &fixture;std::array<size_t,64> sizes{};size_t attempts{},node_requests{};bool source_before{true};
@@ -14,6 +37,10 @@ struct Watch
   static void Observe(size_t bytes) noexcept
   {
     auto *w=Active;if(!w)return;if(w->attempts<w->sizes.size())w->sizes[w->attempts]=bytes;++w->attempts;
+#ifdef _WIN32
+    if(observation::State.active&&observation::State.attempts>=observation::State.fail_after&&!TerminalDiagnostic::refusal_count)
+      TerminalDiagnostic::refusal_count=CaptureStackBackTrace(0,48,TerminalDiagnostic::refusal_frames,nullptr);
+#endif
     auto &p=w->fixture.physical;auto &world=p.world;const auto &store=world.GetColumnRecords();const auto source=store.ReadBirthSource();
     if(bytes==304&&!store.Find({0,0})&&source.has_last&&source.last.column==glm::ivec2(0)&&source.last.api==ColumnRecordBirthCell::Raw&&source.last_producer_valid)
     {
@@ -38,6 +65,7 @@ inline Json Run(const std::string &kind,const std::string &profile,int prefix)
     {"G03_complete",false},{"C03_complete",false},{"B03_complete",false}};
   try
   {
+    TerminalDiagnostic diagnostic;
     Native::Require((profile=="full"||profile=="flat")&&prefix>=-1&&prefix<64,"finite focus case/profile/cutoff");
     Native::Deadline deadline;Shared::Fixture fixture;
     try{Shared::Configure(fixture,kind,profile=="full"?LightingMode::Full:LightingMode::Flat);}
