@@ -19,7 +19,6 @@
 #include "Test/CatalogQueueOwnersCommon.h"
 #include "Test/AllocatorOwnerGraphFixture.h"
 #include "Test/AllocatorWorkerThreadFixture.h"
-#include "Test/AllocatorReturnedControlsFixture.h"
 #include "Test/GenerationProducerRetirementFixture.h"
 
 // Ordinary-new refusal is thread-local. Concurrent worker setup is never
@@ -36,6 +35,7 @@ void *operator new[](size_t n,const std::nothrow_t &)noexcept{try{return ::opera
 void operator delete(void *p,const std::nothrow_t &)noexcept{std::free(p);}
 void operator delete[](void *p,const std::nothrow_t &)noexcept{std::free(p);}
 
+#include "Test/AllocatorReturnedControlsFixture.h"
 #include "Test/GenerationSchedulerSourceFixture.h"
 
 namespace cutum

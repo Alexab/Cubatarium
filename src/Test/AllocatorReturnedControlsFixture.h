@@ -27,6 +27,25 @@ struct AllocatorReturnedControlsProbe {
     std::weak_ptr<UChunkLoadScheduler::ResultSlotGuard> guard=returned[0].resultSlot;
     std::weak_ptr<std::atomic<size_t>> counter=returned[0].resultSlot->count;
     const auto widths=AllocatorOwnerCensus::RequestWidths();
+    // Measure the actual factories separately from the source width model.
+    // ResultSlotGuard also owns the generation source lease and ticket now.
+    const auto measure_control=[&]<class T>(){
+      auto resource=std::make_shared<UConcurrentAllocationCountingResource>();
+      allocation_probe::measured_requests=allocation_probe::measured_bytes=0;
+      allocation_probe::measure=true;
+      auto value=std::allocate_shared<T>(USharedCountingAllocator<T>{resource});
+      allocation_probe::measure=false;
+      const auto bytes=allocation_probe::measured_bytes;
+      require(allocation_probe::measured_requests==1 && bytes &&
+        resource->GetSnapshot().live_bytes==bytes,"one actual counted control factory allocation");
+      value.reset();require(resource->GetSnapshot().live_bytes==0,"measured control factory retires0");
+      return bytes;
+    };
+    const auto job_control_bytes=measure_control.template operator()<BufferBudgetJob>();
+    const auto guard_control_bytes=measure_control.template operator()<UChunkLoadScheduler::ResultSlotGuard>();
+    require(job_control_bytes==widths[idx(Kind::JobCounted)] &&
+      guard_control_bytes==widths[idx(Kind::ResultGuard)],"ordinary factory requests equal source widths");
+    const auto covered_controls=job_control_bytes+guard_control_bytes;
     const auto settings_bytes=widths[idx(Kind::SettingsValue)];
     const auto settings_budget_bytes=widths[idx(Kind::SettingsBudget)];
     const size_t buffer_and_result_controls = widths[idx(Kind::Resource)] + widths[idx(Kind::Budget)] +
@@ -43,14 +62,15 @@ struct AllocatorReturnedControlsProbe {
     AllocatorOwnerCensus omitted(64),complete(64);omitted.Scheduler(*scheduler);
     complete.SchedulerWithReturned(*scheduler,returned,origin);const auto owned=complete.Result(true);
     require(!omitted.Result(true).supported && owned.supported && owned.additional_requests==additional_with_settings &&
-      owned.covered_requests==88 && owned.blocks[idx(Kind::SettingsValue)]==1 && owned.blocks[idx(Kind::SettingsBudget)]==1,
+      owned.covered_requests==covered_controls && origin.lock()->GetSnapshot().live_bytes==covered_controls &&
+      owned.blocks[idx(Kind::SettingsValue)]==1 && owned.blocks[idx(Kind::SettingsBudget)]==1,
       "returned batch required for scheduler retained-slot equality");
     {
       UChunkLoadScheduler::PendingResult alias;alias.resultSlot=returned[0].resultSlot;
       alias.request.settings=returned[0].request.settings;returned.push_back(std::move(alias));
       AllocatorOwnerCensus aliases(64);aliases.SchedulerWithReturned(*scheduler,returned,origin);
       require(aliases.Result(true).supported && aliases.Result(true).additional_requests==additional_with_settings &&
-        aliases.Result(true).covered_requests==88,"caller guard and settings aliases count once");
+        aliases.Result(true).covered_requests==covered_controls,"caller guard and settings aliases count once");
       returned.pop_back();
       std::vector<UChunkLoadScheduler::PendingResult> foreign(1);
       foreign[0].resultSlot=std::make_shared<UChunkLoadScheduler::ResultSlotGuard>();
@@ -62,7 +82,7 @@ struct AllocatorReturnedControlsProbe {
     }
     scheduler.reset();AllocatorOwnerCensus escaped(64);escaped.ReturnedResults(returned,origin);
     const auto live=escaped.Result(true);require(live.supported && live.additional_requests==additional_with_settings &&
-      live.covered_requests==88 && !origin.expired() && !job.expired() && counter_witness->load()==1 &&
+      live.covered_requests==covered_controls && !origin.expired() && !job.expired() && counter_witness->load()==1 &&
       !settings_owner.expired() && !settings_budget.expired(),"returned owners and exact request survive scheduler facade");
     returned.clear();require(budget_witness->UsedBytes()==0 && counter_witness->load()==0,"returned last payload releases quota and result credit");
     require(settings_owner.expired() && settings_budget.expired(),"last result retires the immutable request and its settings budget");
@@ -77,14 +97,14 @@ struct AllocatorReturnedControlsProbe {
     AllocatorOwnerCensus weak(64);observe(weak);const auto shells=weak.Result(true);
     AllocatorSourcePhase phase(8102,1);AllocatorSourcePacket packet(64);weak.ExportInto(packet,phase,0,true);
     const auto joined=JoinAllocatorSourcePackets(phase,{&packet},true);phase.Close();
-    require(shells.supported && joined.supported && shells.additional_requests==buffer_and_result_controls && shells.covered_requests==88 &&
+    require(shells.supported && joined.supported && shells.additional_requests==buffer_and_result_controls && shells.covered_requests==covered_controls &&
       shells.weak_only[idx(Kind::Budget)]==1 && shells.weak_only[idx(Kind::JobCounted)]==1 &&
       shells.weak_only[idx(Kind::ResultCounter)]==1 && shells.weak_only[idx(Kind::ResultGuard)]==1 &&
-      origin.lock()->GetSnapshot().live_bytes==88,"known weak coallocation histories bind actual88 requested control bytes");
-    for(int i=0;i<64;++i)observe(weak);require(weak.Result(true).additional_requests==buffer_and_result_controls && weak.Result(true).covered_requests==88,"weak-history aliases deduplicate");
+      origin.lock()->GetSnapshot().live_bytes==covered_controls,"known weak coallocation histories bind exact measured control bytes");
+    for(int i=0;i<64;++i)observe(weak);require(weak.Result(true).additional_requests==buffer_and_result_controls && weak.Result(true).covered_requests==covered_controls,"weak-history aliases deduplicate");
     AllocatorOwnerCensus late(16);late.History(AllocatorOwnerCensus::RememberCountedJob(job,origin),true);
     require(!late.Result(true).supported,"history cannot be invented after payload expiration");
-    guard.reset();require(origin.lock()->GetSnapshot().live_bytes==40,"last weak result guard retires48 bytes");
+    guard.reset();require(origin.lock()->GetSnapshot().live_bytes==job_control_bytes,"last weak result guard retires its measured bytes");
     job.reset();require(origin.expired(),"last weak job retires allocator payload");
     AllocatorOwnerCensus remainder(64);observe(remainder);const auto remaining=remainder.Result(true);
     AllocatorSourcePhase remaining_phase(8103,1);AllocatorSourcePacket remaining_packet(64);remainder.ExportInto(remaining_packet,remaining_phase,0,true);
@@ -101,7 +121,9 @@ struct AllocatorReturnedControlsProbe {
       {"retained_settings_value_bytes",settings_bytes},{"retained_settings_budget_bytes",settings_budget_bytes},
       {"last_result_releases_settings",true},
       {"weak_additional",shells.additional_requests},{"weak_covered",shells.covered_requests},
-      {"after_weak_guard_control_requests",40},{"remaining_additional",remaining.additional_requests},{"remaining_covered",remaining.covered_requests},
+      {"measured_job_control_bytes",job_control_bytes},{"measured_guard_control_bytes",guard_control_bytes},
+      {"measured_factory_requests",2},{"measured_control_factory_retirement0",true},
+      {"after_weak_guard_control_requests",job_control_bytes},{"remaining_additional",remaining.additional_requests},{"remaining_covered",remaining.covered_requests},
       {"final_additional",final.additional_requests},{"missing_caller_rejected",true},{"missing_late_reassigned_history_rejected",true},
       {"caller_aliases_and_foreign_counter_controls",true},
       {"expired_packet_history_supported",joined.supported},{"inspector_extends_no_source_lifetime",true},{"quota_and_result_credit0",true},
