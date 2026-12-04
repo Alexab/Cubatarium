@@ -32,7 +32,7 @@ inline ColumnRecordNativeWriterProbe::Json ObserveState(const RelitPlannerCases:
     rows.push_back(std::move(row));
   }
   const auto &caps=GetActiveRenderBackendCaps();
-  return {{"sections",std::move(rows)},{"world_epoch",cache.GetCaptureStore().WorldEpoch()},
+  return {{"world_address",reinterpret_cast<uintptr_t>(&w)},{"sections",std::move(rows)},{"world_epoch",cache.GetCaptureStore().WorldEpoch()},
     {"lighting_identity",w.GetBlockWorld().GetLightingConfigurationIdentity()},{"authority",kChunkDemandShadow()},
     {"force_cpu",caps.ForceCpuBackends},{"compute",caps.HasCompute},{"ssbo",caps.HasSsbo},{"gl_version",caps.GlVersion}};
 }
