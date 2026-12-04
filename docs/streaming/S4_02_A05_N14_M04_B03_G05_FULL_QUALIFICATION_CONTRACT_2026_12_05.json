@@ -1,0 +1,49 @@
+{
+  "schema": "s4.02.b03.g05.full-qualification.v1",
+  "status": "REGISTERED_BEFORE_SHARED_CASE_CODE_NOT_ACCEPTED",
+  "baseline_head": "ec1a827c0ef2eb9206a75b9b8be668ebc6949670",
+  "accepted_handoff": "docs/streaming/S4_02_A05_N14_M04_B03_G05_HANDOFF_PROGRESS_2026_12_05.json",
+  "accepted_handoff_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-handoff-candidate-r1/checkpoint-r1/g05-handoff-increment-acceptance.json",
+  "previous_goal_turn": "PROGRESS:real old-engine failure,production same-call handoff correction,actual GPU successor/debt completion,three compatibility cases,nine Release routes and committed receipt/index/ledger. Full G05 remains open.",
+  "cases": [
+    {"id":"queued","full":"Actual completed CPU result applied into a ready GPU queue without Dirty. Real notification skips inflight;no stall or publish progress."},
+    {"id":"stall-first","full":"Actual next scheduling frame and public no-bump RequeueDirtyPriority before completed-result apply create real Dirty+GPU queue. First notification advances stall to1,not progress."},
+    {"id":"stall-limit","full":"Same actual owner;seven unmeasured real notifications prepare stall7. Measured eighth advances to8 without a kick or progress."},
+    {"id":"stall-kick","full":"Same actual owner;eight unmeasured real notifications prepare stall8. Measured ninth PreferKicks that real pending job without publish progress."},
+    {"id":"open-sky","full":"Consume initial real GPU result to current dark publication,invoke real notification to establish legal-dark source,then actual BeginEnterLitGate. Measured real notification must carry the terminal reservation into Dirty/R03/R04;no artificial field/revision/event/deadline."},
+    {"id":"open-sky-repeat","full":"After the actual first OpenSky admission,measure the immediate real notification. Preserve the existing Dirty owner,attempt,deadline and progress without another mesh revision."},
+    {"id":"open-sky-live","full":"After actual first OpenSky admission,let the actual worker finish and apply its result into the real GPU queue. Measured notification must coalesce with that live pipeline,not mint another attempt or progress."},
+    {"id":"open-sky-sla","full":"After actual first admission,perform a real zero-budget scheduling tick and wait real3100ms. No CPU/GPU job is started for the Dirty-only owner. Measured expired-SLA notification must admit the actual retry while preserving prior publication,data and field revision."}
+  ],
+  "cross_product": {
+    "profiles":["full","flat"],
+    "paths":["standard","consume"],
+    "total":32,
+    "standard":"Actual MarkRelit adapter with finalize=false,primary_only=false,visible=true.",
+    "consume":"Actual MarkRelit adapter with finalize=true,primary_only=true,visible=true;actual production classifier chooses Consume.",
+    "flat":"Use the real Flat factory and CPU backend. Current no-delta work may retire without a worker;there is no Full-only GPU/dark/OpenSky debt. Run the same applicable real APIs and prove the noncreating/no-progress counterpart. Do not invent a Full condition for Flat."
+  },
+  "shared_execution": "New allocator-free shared physical setup,operation,inspection and real mesh consumer,using the existing enclosure and actual backend factory. The unit-only wrapper observes/refuses ordinary new around exactly one actual MarkRelit operation;canonical application invokes the same shared cases without an allocator hook. Accepted G01-G04 and handoff shared bodies remain intact.",
+  "phases": [
+    {"id":"I","gate":"All32 positive cases with real prerequisites,branch disposition,data/immutable predecessor/source/owner and actual current consumer. Record exact request sizes and counts;each count must be below original64. Freeze this first successful membership;never replace it with a smaller easier operation after refusal failure."},
+    {"id":"II","gate":"For every measured original position run a fresh GL process with that cutoff. Actual refusal must be reached. Preserve block data,real publication and any preexisting Dirty/GPU owner;the same real input retry must satisfy the original operation and consumer. Do not clear owners,reset record state,inject time or skip failed positions. Propagation and optional-cache refusal remain distinct. Eight passive source reads allocate0 and preserve source,strong input-clock owners and retained allocator accounting."},
+    {"id":"III","gate":"On final frozen code run all nine original affected Release routes and all32 shared canonical Full/Flat native cases. Each native runtime/startup/normal-shutdown/generation-shutdown/build-provenance/focused component PASS with original220s,strict no-relocation and exact bounded75-file/config restoration. Strict launcher acceptance must reject wrong case/path/profile/schema/status,missing physical queue/current/demand/source joins,unprobed capabilities and incomplete reports."},
+    {"id":"IV","gate":"Independent hash/source/process/branch/refusal/native/control reader;receipt -> evidence index/ledger -> commit -> committed witness. Only all original G05 gates qualify G05. C04/B03/G06 and full S0-S6 remain open for their parent requirements."}
+  ],
+  "source_rules": "Observe typed borrowed input only at its actual allocation boundary under its actual producer tag. R01/R02/R03/R04 are same-key dominated by R05/R06 or real upstream enter/pending producers;never erase a record to invent a cold call. Stall alone never increments publish progress. No synthetic GPU handle,flags,publication IDs,deadline/clock injection,private field binding,global executor rebinding or production allocator hook.",
+  "commands": [
+    ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test root_storage_source_test column_emerge_bump_test relight_result_install_test --parallel 8",
+    "world_owned_storage_test.exe --relit-gpu-repair <kind> <standard|consume> <full|flat> <-1|original-cutoff> <fresh-json>",
+    "python -B tools/release_build_with_provenance.py;exact cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8",
+    "python -B tools/engine_smoke_run.py --world EngineSmoke_N12Qualification_20261204_r1 --startup-only --normal-shutdown --probe-generation-shutdown --fixture-scene open-sky-plane --minimum-chunks 16 --render-distance 4 --fly-seconds 300 --idle-seconds 5 --stop-seconds 20 --process-timeout 220 --artifacts <fresh>"
+  ],
+  "timeouts_seconds":{"unit_build_or_process_or_reader":1200,"canonical_build":2400,"native_wrapper":1200,"native_process":220,"physical_case":10,"shared_deadline":8,"actual_SLA_wait_ms":3100},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-full-execution-r1;fresh attempts after source changes;all historical FAIL/control artifacts retained",
+  "failure_policy":"Save actual FAIL and first divergence before correction. After two failed hypotheses update producer->queue->owner->install->consumer map before another variation. No threshold relaxation or repeated untraced native launch without a new dependency.",
+  "scope":"Full original S0-S6 retained;35/42 packages,23 cards,A05 13/32,N14 3/8,M04 2/8,B03 2/6. Accepted G01-G04/C02/C03/handoff unchanged. After G05 continue G06/C01/C04-C06,B04-B08,M05-M08,N15-N16,P3/P4,A-V and all stage exits. Separate M04/B05 revision-domain reconciliation,C_MATRIX,V12 numeric prelaunch and A10 final proof remain open. No W81/OS scan,agents,Debug or audit restart.",
+  "G05_complete":false,
+  "C04_complete":false,
+  "B03_complete":false,
+  "full_S0_S6_complete":false
+}
