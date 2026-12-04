@@ -2,6 +2,7 @@
 #include "WorldGen/Core/AllocatorOwnerCensus.h"
 #include <nlohmann/json.hpp>
 #include <stdexcept>
+#include <type_traits>
 
 namespace cutum {
 struct AllocatorReturnedControlsProbe {
@@ -29,7 +30,8 @@ struct AllocatorReturnedControlsProbe {
     const auto widths=AllocatorOwnerCensus::RequestWidths();
     // Measure the actual factories separately from the source width model.
     // ResultSlotGuard also owns the generation source lease and ticket now.
-    const auto measure_control=[&]<class T>(){
+    const auto measure_control=[&](auto *type){
+      using T=std::remove_pointer_t<decltype(type)>;
       auto resource=std::make_shared<UConcurrentAllocationCountingResource>();
       allocation_probe::measured_requests=allocation_probe::measured_bytes=0;
       allocation_probe::measure=true;
@@ -41,8 +43,8 @@ struct AllocatorReturnedControlsProbe {
       value.reset();require(resource->GetSnapshot().live_bytes==0,"measured control factory retires0");
       return bytes;
     };
-    const auto job_control_bytes=measure_control.template operator()<BufferBudgetJob>();
-    const auto guard_control_bytes=measure_control.template operator()<UChunkLoadScheduler::ResultSlotGuard>();
+    const auto job_control_bytes=measure_control(static_cast<BufferBudgetJob*>(nullptr));
+    const auto guard_control_bytes=measure_control(static_cast<UChunkLoadScheduler::ResultSlotGuard*>(nullptr));
     require(job_control_bytes==widths[idx(Kind::JobCounted)] &&
       guard_control_bytes==widths[idx(Kind::ResultGuard)],"ordinary factory requests equal source widths");
     const auto covered_controls=job_control_bytes+guard_control_bytes;
