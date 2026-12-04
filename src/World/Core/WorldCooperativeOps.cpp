@@ -101,6 +101,21 @@ UWorldCooperativeSession::GenerationPoolDomain UWorldCooperativeSession::GetGene
   return {&ParallelGen->Pool,state.workers,state.pending,state.active};
 }
 
+std::optional<uint64_t> CooperativeTerrainBounds::CombinedUpper(bool parallel_generation) const noexcept
+{
+  static_assert(sizeof(size_t)<=sizeof(uint64_t));
+  const auto &generation=parallel_generation?worker:synchronous;
+  if(!spatial_known || !generation)return std::nullopt;
+  const auto disk=spatial_disk.CheckedCount(); // Actual cooperative spatial-disk cardinality source.
+  const auto generated=generation->CheckedCount(),overlap=generation->Intersect(spatial_disk).CheckedCount();
+  if(!disk || !generated || !overlap || *overlap>*generated || *overlap>*disk)return std::nullopt;
+  const auto novel=*generated-*overlap;
+  if(novel>UINT64_MAX-*disk)return std::nullopt;
+  const auto combined=*disk+novel,legacy=static_cast<uint64_t>(legacy_file_candidates);
+  if(legacy>UINT64_MAX-combined)return std::nullopt;
+  return legacy+combined;
+}
+
 namespace
 {
 
@@ -1061,6 +1076,7 @@ CooperativeTerrainBounds UWorldCooperativeSession::GetTerrainColumnBounds(
     const int64_t x = Spatial.SpatialCenter.x;
     const int64_t z = Spatial.SpatialCenter.z;
     const int64_t radius = Spatial.SpatialRadius;
+    bounds.spatial_known=radius>=0;
     bounds.spatial_disk = {x - radius, x + radius, z - radius, z + radius};
   }
   if (Gen.GenColumnQueue.empty() && Gen.GenChunkQueue.empty())
@@ -1071,19 +1087,10 @@ CooperativeTerrainBounds UWorldCooperativeSession::GetTerrainColumnBounds(
   if (!extents)
     return bounds;
 
-  const auto &sync = extents->synchronous_sample;
   const int64_t x0 = Gen.GenPatchMinX, x1 = Gen.GenPatchMaxX;
   const int64_t z0 = Gen.GenPatchMinZ, z1 = Gen.GenPatchMaxZ;
-  bounds.synchronous = TerrainColumnRectangle::FromBlocks(
-      x0 + sync.min_x, x1 + sync.max_x, z0 + sync.min_z, z1 + sync.max_z);
-
-  const auto &worker = extents->worker_sample;
-  const auto aligned = TerrainColumnRectangle::FromBlocks(x0, x1, z0, z1);
-  bounds.worker = TerrainColumnRectangle::FromBlocks(
-      aligned.min_x * CHUNK_SIZE + worker.min_x,
-      aligned.max_x * CHUNK_SIZE + CHUNK_SIZE - 1 + worker.max_x,
-      aligned.min_z * CHUNK_SIZE + worker.min_z,
-      aligned.max_z * CHUNK_SIZE + CHUNK_SIZE - 1 + worker.max_z);
+  bounds.synchronous=TerrainColumnRectangle::ExpandedBlocks(x0,x1,z0,z1,extents->synchronous_sample,false);
+  bounds.worker=TerrainColumnRectangle::ExpandedBlocks(x0,x1,z0,z1,extents->worker_sample,true);
   return bounds;
 }
 

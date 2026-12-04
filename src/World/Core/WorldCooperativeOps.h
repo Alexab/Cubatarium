@@ -33,6 +33,7 @@ enum class WorldCoopKind
 class UWorldCooperativeSession
 {
   friend void RunTerrainSaveFailureProbe(UCore &core);
+  friend struct CooperativeTerrainBoundsSourceProbe;
 public:
   struct GenerationPoolDomain {const void *identity{nullptr};std::size_t workers{},pending{},active{};};
   GenerationPoolDomain GetGenerationPoolDomain() const;
