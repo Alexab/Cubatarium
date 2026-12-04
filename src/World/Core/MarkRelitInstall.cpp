@@ -748,9 +748,9 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
       in.lit_band.max_y = band.max_y;
       {
         const auto flow_t0 = Clock::now();
-        in.has_fm_ticket = GetColumnFlowExecutor().Scheduler().Contains(
-            key, ColumnWorkKind::FirstMesh);
-        in.has_repair_ticket = GetColumnFlowExecutor().HasRepairTicket(key);
+        in.has_fm_ticket = GetColumnFlowExecutor().HasTicketForWorld(
+            *this,key,ColumnWorkKind::FirstMesh);
+        in.has_repair_ticket = GetColumnFlowExecutor().HasRepairTicketForWorld(*this,key);
         PhysicsTelemetryData.MarkRelitFlowQueryMs +=
             ElapsedMs(flow_t0, Clock::now());
       }
