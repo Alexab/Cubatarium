@@ -81,6 +81,16 @@ struct CooperativeTerrainWorkerSourceProbe
     Require(!op.Gen.GenChunkScheduleIndex&&View(op,world,192).outputs.leased==8,"current narrow extent cannot replace eight older wide output sources");
     wide.front().buffer.Clear();wide.front().cooperativeSourceLease.reset();op.AdvanceParallelGeneration(world,1);Wait(op);View(op,world,169);wide.clear();op.ParallelGen->Completed.DrainAll().clear();View(op,world,0);
 
+    struct Empty final:IUChunkPopulator{ChunkPopulateResult Populate(const ChunkPopulateRequest &r)override{ChunkPopulateResult result;result.coord=r.chunkCoord;result.token=r.token;return result;}} empty;
+    op.InitGenerationGrid(world,false);Require(op.EnsureParallelGenerationInfrastructure(world),"actual empty-output dispatch infrastructure");
+    {ChunkPopulateRequest request;request.chunkCoord={0,0,0};request.outputSource=GenerationColumnSourceObserver(GenerationColumnSourceLease::TryCreate(op.WorkerSources,false));
+      EnqueueCooperativePopulate(op.ParallelGen->Pool,&empty,request,&op.ParallelGen->Completed);}
+    Wait(op);auto empty_results=op.ParallelGen->Completed.DrainAll();Require(empty_results.size()==1&&View(op,world,0).outputs.empty==1,"actual explicit empty result is known0 while physically owned");
+    const std::weak_ptr<GenerationColumnSourceLease> empty_loan=empty_results.front().cooperativeSourceLease;UChunkBuffer moved_empty(std::move(empty_results.front().buffer)),copied_empty(moved_empty);empty_results.clear();
+    Require(!empty_loan.expired()&&View(op,world,0).outputs.leased==1,"moved and copied empty buffers retain physical loan after result retires");
+    copied_empty.SetBlock({40000,15,40000},8);Require(!op.ReadTerrainWorkerSource(world).OutputColumnsUpper()&&copied_empty.GetBlock({40000,15,40000})==8,"first later empty-buffer writer binds and invalidates source before use");
+    copied_empty.Clear();moved_empty.Clear();Require(empty_loan.expired()&&View(op,world,0).outputs.leased==0,"last empty buffer owner retires source family");
+
     // Real producer checkpoint: known active declarations plus queued no-output inputs.
     Gate gate;Resume resume{gate,&op};const auto mode=static_cast<ObjectFeatureRuleMode>(196);auto strategy=std::make_shared<FeatureGate>(gate);
     Require(UObjectFeatureTypeRegistry::Register("cooperative_source_gate",mode)&&UObjectFeaturePlacementStrategyRegistry::Register(mode,strategy),"register actual declared fixture feature");
@@ -152,6 +162,7 @@ struct CooperativeTerrainWorkerSourceProbe
       {"physical_limit",8},{"flat_ready_columns",8},{"old_wide_sum",192},{"old_new_sum",169},{"all_six_copy_writers",true},{"actual_retry_captured_seed",41},
       {"factory_bytes",factory},{"factory_model",model},{"allocator_protocol_kinds",AllocatorSourceKinds},{"source_query_count",8},{"source_query_requests",attempts},
       {"active_source_query_count",8},{"active_source_query_requests",active_queries},
+      {"empty_buffer_move_copy_late_write_last_owner",true},{"buffer_inline_bytes",sizeof(UChunkBuffer)},{"result_inline_bytes",sizeof(ChunkPopulateResult)},
       {"new_per_column_fields",0},{"entry_handoff_source_qualified",false},{"N12_complete",false},{"whole_N_qualified",false}};
   }
 };

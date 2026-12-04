@@ -1,0 +1,9 @@
+{
+  "schema":"s4.02.a05.n12-ii.k04.empty-buffer-ownership-addendum.v1",
+  "status":"REGISTERED_BEFORE_EMPTY_BUFFER_IMPLEMENTATION",
+  "evidence":"Code review after r2 four controls PASS;no K04 acceptance yet. RetainCooperativeSourceLease only assigned Payload->SourceObserver when storage existed. Moving an empty returned buffer and retiring the result shell could therefore retire its loan before later writes to that same escaped buffer.",
+  "producer_map":"Captured request -> explicit empty returned result -> result shell + inline buffer loan -> move/copy empty buffer -> later EnsureStorage binds observer BEFORE any writer -> unsupported new writes mark family unknown -> final Clear/destruction retires loan. Nonempty storage observer retains the same loan;all are aliases of one physical ticket.",
+  "change":"Add one optional shared loan to UChunkBuffer shell,copy/move it with actual buffer,bind newly created storage from this loan. Explicit Clear/assignment retires or invalidates old source authority before replacing data. No new allocation is needed to attach a loan to empty storage;cancel and allocation refusal remain finite. No new per-column field/TLS owner/input/content/world lease.",
+  "gates":"Actual empty-return production dispatch,move buffer away from result,release result,known0 while empty,real later block writer invalidates source before further use,data preserved,last buffer owner retires ticket. Current shell/storage/request/result and protocol factory widths measured exactly;no old-width tolerance. Original P1-P8 unchanged plus this dependency case.",
+  "execution":"Append-only r3,fresh four controls and cold isolation,34 Release positive routes,independent all8 reader,receipt/index/ledger/commit witness. r1 early control FAIL and r2 four controls/exact restores immutable. A05 stays11/32;K04 not accepted until all gates. Full K05-K08/S0-S6 remain."
+}

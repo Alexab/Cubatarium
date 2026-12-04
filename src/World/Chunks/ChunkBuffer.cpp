@@ -129,14 +129,23 @@ void UChunkBuffer::StorageDelete::operator()(Storage *storage) const noexcept
 }
 
 UChunkBuffer::UChunkBuffer(const UChunkBuffer &other)
-    : Payload(other.Payload ? CreateStorage(other.Payload.get()) : StoragePtr{}) {}
+    : Payload(other.Payload ? CreateStorage(other.Payload.get()) : StoragePtr{}),CooperativeLoan(other.CooperativeLoan) {}
 
 UChunkBuffer &UChunkBuffer::operator=(const UChunkBuffer &other)
 {
   if(this!=&other) {
     auto copy=other.Payload ? CreateStorage(other.Payload.get()) : StoragePtr{};
+    if(CooperativeLoan && CooperativeLoan!=other.CooperativeLoan)CooperativeLoan->Unknown();
     Payload=std::move(copy);
+    CooperativeLoan=other.CooperativeLoan;
   }
+  return *this;
+}
+
+UChunkBuffer &UChunkBuffer::operator=(UChunkBuffer &&other) noexcept
+{
+  if(this!=&other){if(CooperativeLoan && CooperativeLoan!=other.CooperativeLoan)CooperativeLoan->Unknown();
+    Payload=std::move(other.Payload);CooperativeLoan=std::move(other.CooperativeLoan);}
   return *this;
 }
 
@@ -490,7 +499,9 @@ UChunkBuffer::GetDecodedAirSlice(glm::ivec3 coord) const
 
 void UChunkBuffer::Clear()
 {
+  if(CooperativeLoan)CooperativeLoan->Unknown();
   Payload.reset();
+  CooperativeLoan.reset();
 }
 
 } // namespace cutum

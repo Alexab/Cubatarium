@@ -44,7 +44,7 @@ public:
   UChunkBuffer(const UChunkBuffer &other);
   UChunkBuffer &operator=(const UChunkBuffer &other);
   UChunkBuffer(UChunkBuffer &&) noexcept = default;
-  UChunkBuffer &operator=(UChunkBuffer &&) noexcept = default;
+  UChunkBuffer &operator=(UChunkBuffer &&other) noexcept;
   UAllocationCountingResource::Snapshot GetAllocationSnapshot() const;
   size_t GetOwnedAllocationBytes() const;
   bool OwnsStorageIn(const UBufferAllocationBudget &budget) const;
@@ -109,11 +109,11 @@ public:
 private:
   friend void EnqueueCooperativePopulate(UJobThreadPool &,IUChunkPopulator *,const ChunkPopulateRequest &,UCompletedJobQueue<ChunkPopulateResult> *);
   void RetainCooperativeSourceLease(const std::shared_ptr<GenerationColumnSourceLease> &lease)
-  {if(Payload)Payload->SourceObserver=GenerationColumnSourceObserver(lease);}
+  {CooperativeLoan=lease;if(Payload)Payload->SourceObserver=GenerationColumnSourceObserver(lease);}
   friend class UWorldCooperativeSession;
   friend class UPipelineChunkPopulator;
   void BindGenerationColumnSourceObserver(const GenerationColumnSourceObserver &source)
-  {if(Payload)Payload->SourceObserver=source;}
+  {CooperativeLoan=source.lifetime;if(Payload)Payload->SourceObserver=source;}
   void NoteGenerationColumnWrite(glm::ivec3 column)
   {
     auto &source=Payload->State.GenerationSource;source.ObserveColumn(column);
@@ -169,8 +169,11 @@ private:
   struct StorageDelete { void operator()(Storage *storage) const noexcept; };
   using StoragePtr=std::unique_ptr<Storage,StorageDelete>;
   StoragePtr Payload;
+  // Empty returned buffers must keep the same physical family as their result
+  // shell. Later storage construction binds this loan before the first write.
+  std::shared_ptr<GenerationColumnSourceLease> CooperativeLoan;
   static StoragePtr CreateStorage(const Storage *source=nullptr);
-  void EnsureStorage() { if(!Payload) Payload=CreateStorage(); }
+  void EnsureStorage() { if(!Payload){Payload=CreateStorage();if(CooperativeLoan)Payload->SourceObserver=GenerationColumnSourceObserver(CooperativeLoan);} }
   void MarkDecodedFrame(glm::ivec3 coord)
   {
     EnsureStorage(); Payload->State.DecodedCoord=coord; Payload->State.DecodedFrameValid=true;

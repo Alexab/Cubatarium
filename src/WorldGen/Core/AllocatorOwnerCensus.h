@@ -112,7 +112,7 @@ public:
   {Observe(slot,Kind::CooperativeLease,NormalBytes<GenerationColumnSourceLease>(),false);if(slot)CooperativeRoot(slot->owner);}
   void WeakCooperativeLease(const std::weak_ptr<GenerationColumnSourceLease> &slot)
   {Observe(slot,Kind::CooperativeLease,NormalBytes<GenerationColumnSourceLease>(),false);}
-  void Buffer(const UChunkBuffer &buffer){if(buffer.Payload){Context(buffer.Payload->Budget);
+  void Buffer(const UChunkBuffer &buffer){CooperativeLease(buffer.CooperativeLoan);if(buffer.Payload){Context(buffer.Payload->Budget);
     CooperativeLease(buffer.Payload->SourceObserver.lifetime);
     Observe(buffer.Payload->SourceObserver.owner,Kind::ResultCounter,NormalBytes<GenerationResultSourceOwner>(),false);}}
   void StbiOutput(const void *pointer){if(pointer)Ledger(detail::StbiHeader(pointer)->Owner);}
