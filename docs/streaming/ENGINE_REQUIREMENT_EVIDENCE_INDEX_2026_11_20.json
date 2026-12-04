@@ -5576,13 +5576,21 @@
       "sha256": "61851f58f161b6e464a5d74d7d685c1fb885212ebb5acb70f5a3102c8916f208",
       "full_N11_qualified": true,
       "full_A05_qualified": false
+    },
+    {
+      "id": "S4.02.A05.N12.I.K01.CHECKED_COOPERATIVE_BOUNDS",
+      "status": "PASS_SCOPED_N12_I_K01_CHECKED_COOPERATIVE_BOUNDS",
+      "certificate": "S4_02_A05_N12_I_K01_CHECKED_COOPERATIVE_BOUNDS_SOURCE_2026_12_04.json",
+      "sha256": "1d188e3c1a2d78a307c38f45d6ee128ddea14b386032d23e7e380ef56460abe0",
+      "full_N12_qualified": false,
+      "full_A05_qualified": false
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "35/42 packages;A01/A02 accepted;23 execution cards remain. N11 full8 accepted only with required committed witness:all original credit-family/plan/retry/save-veto/install/partial/AIR/cancel/world/last-physical sources,actual default-world IO/root/catalog join,26 current positive Release routes and4 current genuine missing-source expected FAIL/exact restores. Explicit current idle IO/storage/registry/lifetime/world binding closes recorded F1 gap;accepted I01-I06 production bodies unchanged. Existing accepted N10/P1/N09 and N11 scoped receipts/failures retained;no historical whole-source substitution. Actual4 read/5 write default IO credits,borrowed returned cohorts,64 default root aliases and8 fixed queries allocate0;resident data remains authoritative. N11 complete8/8,phases3/3,A05 original11/32,P2 only3/8,global N/Q01/Q02/default18/process still OPEN. NEXT N12 startup/cooperative/handoff/retarget/preexisting terrain/write domain;then N13 direct edits,N14 all record/boundary owners,N15 checked full union,N16 current/default associations;fullP3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/A-V/S0-S6/stage exits retained. C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. Root sequential,no agents without acute necessity;Release only,no W81/OS scan/full audit restart;canonical before later native/final acceptance.",
+  "next_action": "35/42 packages;A01/A02 accepted;23 execution cards remain. N11 full8/N10/P1/N09 retained. N12I K01 accepted only with committed witness:checked signed rectangle/union/legacy sums/direct-worker aligned expansion;unknown/full-axis/product/sum/offset overflow refuses instead of wrapping.36 independent grid unions;actual incremental3-file legacy inputs load2 saved columns and release paths;actual signed Flat grid49/legacy52/spatial25-union49/wide110-120 unchanged.8 valid/unknown/overflow source queries allocate0;no new engine/session fields. Genuine actual disk count row omission expectedFAIL,data preserved,exact restore;fresh full original World/root/IO/signed storage/required domain PASS. K01 arithmetic/current input helper is not complete input/predecessor or output source. N12 OPEN1/8,phaseI1/2,A05 still11/32,P2 3/8. NEXT K02 actual same-call legacy/spatial input and predecessor source;then K03 direct,K04 queued/active/ready/returned/escaped cooperative source,K05 startup/entry/handoff/retarget,K06 lifecycle/current world,K07/K08 full N12 acceptance. All N13-N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/A-V/S0-S6/stage exits retained;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. Root sequential,no agents without acute necessity;Release only,no W81/OS scan/full audit restart;canonical before later native/final acceptance.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -7789,8 +7797,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 141891,
-      "sha256": "6ba06e81d6cc453f1251a19476f710cd278b50af6c18c87048359832cd9ec171"
+      "size_bytes": 145717,
+      "sha256": "d1bc5a5e67011acf8794876566e4ebbaa95dbb5960d9419e53cdc0fedc2ff7ba"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -7801,7 +7809,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05.N12 startup/cooperative/handoff/retarget/preexisting terrain/write domain;N11 full8 only with committed witness,A05 11/32,P2 3/8,23cards remain",
+    "next_primary": "A05.N12I K02 actual legacy/spatial input and predecessor source;then K03-K08. K01 accepted only with committed witness,N12 1/8,A05 11/32,23cards remain",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -8916,6 +8924,30 @@
       "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-iii-full-acceptance-execution-r2/checkpoint-r1/n11-full-acceptance.json",
       "schema": "a05-n11-full-committed-acceptance.v1",
       "status": "PASS_COMMITTED_FULL8_N11_IO_OWNERSHIP_SOURCE"
+    }
+  },
+  "a05_n12_i_k01_checked_cooperative_bounds_progress_2026_12_04": {
+    "status": "PASS_SCOPED_N12_I_K01_CHECKED_COOPERATIVE_BOUNDS",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N12_I_K01_CHECKED_COOPERATIVE_BOUNDS_SOURCE_2026_12_04.json",
+      "size_bytes": 7084,
+      "sha256": "1d188e3c1a2d78a307c38f45d6ee128ddea14b386032d23e7e380ef56460abe0"
+    },
+    "contract": {
+      "path": "docs/streaming/S4_02_A05_N12_STARTUP_COOPERATIVE_CONTRACT_2026_12_04.json",
+      "size_bytes": 7334,
+      "sha256": "ffafbef446bcf0265c7fa515f83a54d6450d58f3e5706264b2b1313fe2afc87a"
+    },
+    "N12_cases": "1/8",
+    "N12_phases": "0/3",
+    "N12_I_cases": "1/2",
+    "N12_complete": false,
+    "A05_cases": "11/32_UNCHANGED",
+    "whole_N_qualified": false,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k01-checked-cooperative-bounds-execution-r2/checkpoint-r1/k01-acceptance.json",
+      "schema": "a05-n12-k01-committed-acceptance.v1",
+      "status": "PASS_COMMITTED_SCOPED_N12_K01_CHECKED_COOPERATIVE_BOUNDS"
     }
   }
 }

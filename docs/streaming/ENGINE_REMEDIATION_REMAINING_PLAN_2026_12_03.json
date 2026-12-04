@@ -1583,7 +1583,9 @@
         "docs/streaming/S4_02_A05_N11_II_I06_INSTALL_OWNERSHIP_SOURCE_2026_12_04.json",
         "docs/streaming/S4_02_A05_N11_III_FULL_ACCEPTANCE_CONTRACT_2026_12_04.json",
         "docs/streaming/S4_02_A05_N11_III_IDLE_ROOT_BINDING_ADDENDUM_2026_12_04.json",
-        "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_SOURCE_2026_12_04.json"
+        "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_SOURCE_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N12_STARTUP_COOPERATIVE_CONTRACT_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N12_I_K01_CHECKED_COOPERATIVE_BOUNDS_SOURCE_2026_12_04.json"
       ],
       "case_ids": [
         "LIMIT-C1.Q01",
@@ -1940,13 +1942,34 @@
             "status": "PASS_COMMITTED_FULL8_N11_IO_OWNERSHIP_SOURCE"
           },
           "next": "N12_STARTUP_COOPERATIVE_HANDOFF_RETARGET_PREEXISTING_TERRAIN_WRITE_DOMAIN"
+        },
+        {
+          "increment": "N12I K01 checked cooperative rectangle/union/aligned extent source",
+          "status": "PASS_SCOPED_N12_I_K01_CHECKED_COOPERATIVE_BOUNDS",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A05_N12_I_K01_CHECKED_COOPERATIVE_BOUNDS_SOURCE_2026_12_04.json",
+            "size_bytes": 7084,
+            "sha256": "1d188e3c1a2d78a307c38f45d6ee128ddea14b386032d23e7e380ef56460abe0"
+          },
+          "source_commit": "ef967146d2722d3cbae91a1dd4585acbe0c56f29",
+          "N12_cases": "1/8",
+          "N12_I_cases": "1/2",
+          "N12_complete": false,
+          "A05_cases": "11/32_UNCHANGED",
+          "whole_N_qualified": false,
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k01-checked-cooperative-bounds-execution-r2/checkpoint-r1/k01-acceptance.json",
+            "schema": "a05-n12-k01-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_N12_K01_CHECKED_COOPERATIVE_BOUNDS"
+          },
+          "next": "N12_I_K02_THEN_K03_K08"
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N11_FULL8_ACCEPTED_N12_NEXT",
+        "status": "IN_PROGRESS_P2_N12_I_K01_ACCEPTED_K02_NEXT",
         "certificate": {
           "path": "docs/streaming/S4_02_A05_N11_IO_OWNERSHIP_SOURCE_2026_12_04.json",
           "size_bytes": 25565,
@@ -1999,7 +2022,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N12_STARTUP_COOPERATIVE_HANDOFF_RETARGET_PREEXISTING_TERRAIN_WRITE_DOMAIN",
+        "current_substep": "N12_I_K02_INPUT_PREDECESSOR_SOURCE_THEN_K03_K06_WRITES_HANDOFF_LIFECYCLE",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -2266,6 +2289,47 @@
             "size_bytes": 2285,
             "sha256": "da6a28f900c7811c65ed1879f662d34d04c7564b9564a36a85611eee60054486"
           }
+        },
+        "cooperative_source_execution": {
+          "status": "IN_PROGRESS_N12_I_K01_ACCEPTED_K02_NEXT",
+          "contract": {
+            "path": "docs/streaming/S4_02_A05_N12_STARTUP_COOPERATIVE_CONTRACT_2026_12_04.json",
+            "size_bytes": 7334,
+            "sha256": "ffafbef446bcf0265c7fa515f83a54d6450d58f3e5706264b2b1313fe2afc87a"
+          },
+          "certificate": {
+            "path": "docs/streaming/S4_02_A05_N12_I_K01_CHECKED_COOPERATIVE_BOUNDS_SOURCE_2026_12_04.json",
+            "size_bytes": 7084,
+            "sha256": "1d188e3c1a2d78a307c38f45d6ee128ddea14b386032d23e7e380ef56460abe0"
+          },
+          "cases_complete": 1,
+          "cases_total": 8,
+          "completed_cases": [
+            "K01"
+          ],
+          "remaining_cases": [
+            "K02",
+            "K03",
+            "K04",
+            "K05",
+            "K06",
+            "K07",
+            "K08"
+          ],
+          "phases_complete": 0,
+          "phases_total": 3,
+          "last_completed_case": "K01",
+          "current_phase": "N12_I",
+          "current_substep": "K02_SAME_CALL_LEGACY_SPATIAL_INPUT_AND_PREDECESSOR_SOURCE",
+          "phaseI_cases_complete": 1,
+          "phaseI_cases_total": 2,
+          "N12_complete": false,
+          "whole_N_qualified": false,
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n12-i-k01-checked-cooperative-bounds-execution-r2/checkpoint-r1/k01-acceptance.json",
+            "schema": "a05-n12-k01-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_N12_K01_CHECKED_COOPERATIVE_BOUNDS"
+          }
         }
       },
       "metrics_p1_increment_only": {
@@ -2446,6 +2510,28 @@
         "exact_restores": 4,
         "build_seconds": 216.4098952000495,
         "verification_seconds": 13.679178200662136,
+        "agent_count_launched": 0,
+        "forecast": null
+      },
+      "metrics_n12_k01_increment_only": {
+        "scope": "Measured K01 increment only;no forecast",
+        "coding_active_seconds": null,
+        "K01_subchecks_expected": 8,
+        "K01_subchecks_pass": 8,
+        "K01_subchecks_untested": 0,
+        "genuine_expected_fail_controls": 1,
+        "historical_failed_attempts": 1,
+        "historical_failure_closed": "Fixture variable small collided with Windows macro;renamed only,no gate or production change",
+        "positive_routes": 6,
+        "original_full_consumers": [
+          "world_owned_storage_test",
+          "root_storage_source_test",
+          "async_io_storage_test",
+          "negative_height_storage_test",
+          "required_data_coverage_test"
+        ],
+        "build_seconds": 68.42607579985633,
+        "verification_seconds": 8.10100069991313,
         "agent_count_launched": 0,
         "forecast": null
       }
