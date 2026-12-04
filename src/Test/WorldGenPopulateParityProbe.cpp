@@ -225,6 +225,12 @@ int main(int argc, char **argv)
     }
   }
 
+  if (argc > 2 && std::string(argv[1]) == "--report")
+  {
+    std::ofstream out(argv[2]);
+    FluidTest::Expect(out.good(), kTestName, "cannot write report");
+    out << report.dump(2) << '\n';
+  }
   const fs::path baseline = repo_root / "src" / "Test" / "Data" /
                             "WorldGenPopulateParityBaseline.json";
   if (argc > 2 && std::string(argv[1]) == "--write-baseline")
@@ -244,12 +250,6 @@ int main(int argc, char **argv)
     {
       CheckParity(report["cases"][i], expected["cases"][i]);
     }
-  }
-  if (argc > 2 && std::string(argv[1]) == "--report")
-  {
-    std::ofstream out(argv[2]);
-    FluidTest::Expect(out.good(), kTestName, "cannot write report");
-    out << report.dump(2) << '\n';
   }
   std::cout << report.dump(2) << std::endl;
   std::cout << kTestName << ": all tests passed\n";
