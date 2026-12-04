@@ -2,6 +2,13 @@
   "schema": "s4.02.b03.g05.open-sky-handoff-map.v1",
   "status": "SOURCE_MAP_AND_FINITE_REGRESSION_REGISTERED_BEFORE_CODE",
   "mapped_head": "5f7ce72a4",
+  "genuine_baseline": {
+    "tested_head": "3bfe273fe",
+    "verification": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-handoff-control-r1/regression-verification.json",
+    "status": "PASS_GENUINE_OLD_HANDOFF_FAILURE_CONTROL",
+    "actual_failure": "G05 same-call OpenSky reservation must admit real Dirty and publish progress",
+    "actual": "Before event:current real GPU mesh,publication2/source2/field1,dark,no pending owner. Real enter/relight:event2,pending target1,attempt1,deadline3000ms,publication and GPU token preserved,but Dirty=false/progress0. Physical209.7555ms,exit1,not killed. This is the named handoff regression;active-world recovery scope is still separate."
+  },
   "previous_goal_turn": "Status-only report;no implementation progress claimed. Continue the existing G05 without reopening accepted G01-G04.",
   "failed_hypotheses": [
     {
@@ -58,7 +65,7 @@
       "Physical process remains within original10s;missing prerequisites or unreached consumer is FAIL,never converted to PASS by the wrapper."
     ],
     "allowed_test_change": "Add one explicit shared regression mode to RelitGpuQueueReadiness and world_owned_storage_test. Keep accepted G01-G04 shared bodies and production unchanged for the genuine baseline.",
-    "candidate_boundary": "Only after genuine baseline FAIL,carry the existing same-call terminal reservation into its sole ExecuteLitApplyPlan call. Consume that reservation for the same primary column only,without minting a second attempt,and never bypass an actual live pipeline. No new record/world/object fields,new queue owner,relaxed SLA or changed admission rank.",
+    "candidate_boundary": "Only after genuine baseline FAIL,carry the existing same-call terminal reservation into its sole ExecuteLitApplyPlan call. Consume that reservation for the same primary column only,without minting a second attempt,and never bypass an actual live pipeline. Include a true reservation in the actual producer protocol;the false/no-reservation path preserves its existing protocol. No new record/world/object fields,new queue owner,relaxed SLA or changed admission rank.",
     "commands": [
       ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
       "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",

@@ -1827,7 +1827,8 @@ private:
                               bool visible_draw_gate_repair = false);
   /// FZ2.7-B3: apply planner output (MarkRelit refactor).
   void ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &column,
-                           const glm::ivec3 &ground, bool finalize_gate);
+                           const glm::ivec3 &ground, bool finalize_gate,
+                           bool light_repair_reserved);
   ColumnRecordBirthProducer MakeColumnRecordBirthProducer(
       ColumnRecordProducerKind kind,const void *input,glm::ivec3 position,
       uint64_t protocol,uint64_t items,int min_y=0,int max_y=0) const noexcept;

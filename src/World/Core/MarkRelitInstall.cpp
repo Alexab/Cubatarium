@@ -104,7 +104,8 @@ ColumnChunkSnapshot BuildLitApplyChunkSnapshot(
 } // namespace
 
 void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &column,
-                                 const glm::ivec3 &ground, bool finalize_gate)
+                                 const glm::ivec3 &ground, bool finalize_gate,
+                                 bool light_repair_reserved)
 {
   if (!MeshService)
   {
@@ -116,7 +117,9 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
   const auto birth_protocol=ColumnRecordProducerProtocol::Plan(plan);
   const auto plan_origin=[&](ColumnRecordProducerKind kind,glm::ivec3 position,int admitted=0)
   {
-    auto protocol=birth_protocol;protocol.Position(ground);protocol.Add(finalize_gate);protocol.Add(static_cast<uint32_t>(admitted));
+    auto protocol=birth_protocol;protocol.Position(ground);protocol.Add(finalize_gate);
+    if(light_repair_reserved)protocol.Add(light_repair_reserved);
+    protocol.Add(static_cast<uint32_t>(admitted));
     return protocol.known?MakeColumnRecordBirthProducer(kind,&plan,position,protocol.value,protocol.items):ColumnRecordBirthProducer{};
   };
   const glm::ivec3 birth_position(column.x,ground.y,column.y);
@@ -246,7 +249,12 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
                 mesh->IsPendingGpuApply(coord),
                 mesh->HasInflightMeshBuild(coord));
             const double now_ms = VisualObligationNowMs();
-            if (ShouldRemintLightRepairDirty(
+            // Terminal already reserved this call's attempt before planning.
+            // Consume it without treating its fresh deadline as another owner.
+            // A real pipeline still owns its work and is never bypassed.
+            const bool consume_reserved_attempt =
+                light_repair_reserved && col_xz == column && !live_pipeline;
+            if (!consume_reserved_attempt && ShouldRemintLightRepairDirty(
                     /*obligation=*/true, live_pipeline, orec.visual_attempt_id,
                     orec.visual_deadline_ms, now_ms))
             {
@@ -255,7 +263,7 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
               orec.visual_deadline_ms = StampLightRepairDeadlineMs(now_ms);
               // Fall through to MarkDirty below (do not return).
             }
-            else
+            else if (!consume_reserved_attempt)
             {
               ++PhysicsTelemetryData.MarkRelitScheduleN;
               return;
@@ -1186,7 +1194,8 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
         }
       }
       const auto exec_t0 = Clock::now();
-      ExecuteLitApplyPlan(plan, key, ground, finalize_pending_gate);
+      ExecuteLitApplyPlan(plan, key, ground, finalize_pending_gate,
+                          in.light_repair_once);
       PhysicsTelemetryData.MarkRelitExecMs += ElapsedMs(exec_t0, Clock::now());
       PhysicsTelemetryData.MarkRelitPrimaryColumnMs +=
           ElapsedMs(primary_t0, Clock::now());
