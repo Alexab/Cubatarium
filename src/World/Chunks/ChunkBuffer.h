@@ -19,6 +19,11 @@ namespace cutum
 
 class UBlockWorld;
 class UBlockRegistry;
+class UJobThreadPool;
+class IUChunkPopulator;
+struct ChunkPopulateRequest;
+struct ChunkPopulateResult;
+template<class T> class UCompletedJobQueue;
 
 class UBlockWorldWriter : public IUBlockWriter
 {
@@ -102,6 +107,10 @@ public:
   }
 
 private:
+  friend void EnqueueCooperativePopulate(UJobThreadPool &,IUChunkPopulator *,const ChunkPopulateRequest &,UCompletedJobQueue<ChunkPopulateResult> *);
+  void RetainCooperativeSourceLease(const std::shared_ptr<GenerationColumnSourceLease> &lease)
+  {if(Payload)Payload->SourceObserver=GenerationColumnSourceObserver(lease);}
+  friend class UWorldCooperativeSession;
   friend class UPipelineChunkPopulator;
   void BindGenerationColumnSourceObserver(const GenerationColumnSourceObserver &source)
   {if(Payload)Payload->SourceObserver=source;}

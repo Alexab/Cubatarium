@@ -11,6 +11,7 @@
 #include "World/Core/BlockWorld.h"
 #include "World/Core/RuntimeTuning.h"
 #include "World/Core/World.h"
+#include "World/Core/CooperativeParallelGenState.h"
 #include "World/Core/WorldLoadDiagnostics.h"
 #include "World/Diagnostics/EnterLitDiagnostics.h"
 #include "World/Fluids/FluidColumnSummary.h"
@@ -80,21 +81,6 @@ void ParkSpawnRingMeshWhileRelightDeferred(UWorld &world)
 }
 
 } // namespace
-
-struct CooperativeParallelGenState
-{
-  CooperativeParallelGenState()
-      : Pool(ComputeWorkerThreadCount(JobPoolKind::CoopGeneration),
-             "CoopGeneration")
-  {
-  }
-
-  std::unique_ptr<UPipelineChunkPopulator> Populator;
-  UObjectLibrary *PopulatorObjectLibrary{nullptr};
-  UJobThreadPool Pool;
-  UCompletedJobQueue<ChunkPopulateResult> Completed;
-  size_t InFlight{0};
-};
 
 UWorldCooperativeSession::GenerationPoolDomain UWorldCooperativeSession::GetGenerationPoolDomain() const
 {
@@ -902,6 +888,7 @@ void UWorldCooperativeSession::CancelBackgroundWorkers()
 {
   if (ParallelGen)
   {
+    ParallelGen->Cancelled.store(true,std::memory_order_release);
     ParallelGen->Pool.CancelPendingJobs();
     (void)ParallelGen->Completed.DrainAll();
     ParallelGen->InFlight = 0;
@@ -1293,26 +1280,33 @@ void UWorldCooperativeSession::InitGenerationGrid(
   Gen.GridReady=true;
 }
 
-void UWorldCooperativeSession::EnsureParallelGenerationInfrastructure(
+bool UWorldCooperativeSession::EnsureParallelGenerationInfrastructure(
     UWorld &world)
 {
+  if(!WorkerSources)WorkerSources=std::make_shared<GenerationResultSourceOwner>();
   if (!ParallelGen)
   {
     ParallelGen = new CooperativeParallelGenState();
   }
   if (!ParallelGen->Populator ||
-      ParallelGen->PopulatorObjectLibrary != world.ObjectLibrary)
+      ParallelGen->PopulatorObjectLibrary != world.ObjectLibrary || ParallelGen->PopulatorRegistry!=world.BlockRegistry.get())
   {
+    const auto work=ParallelGen->Pool.GetSnapshot();
+    if(work.pending || work.active)return false;
     ParallelGen->Populator = std::make_unique<UPipelineChunkPopulator>(
         *world.BlockRegistry, world.ObjectLibrary, world.WorldgenOwnerPackId);
     ParallelGen->PopulatorObjectLibrary = world.ObjectLibrary;
+    ParallelGen->PopulatorRegistry=world.BlockRegistry.get();
   }
+  return !ParallelGen->Cancelled.load(std::memory_order_acquire);
 }
 
 bool UWorldCooperativeSession::AdvanceParallelGeneration(UWorld &world,
                                                          int budget)
 {
-  EnsureParallelGenerationInfrastructure(world);
+  NoteInputWorld(world);
+  if(!Input.WorldBound || Input.World!=&world)return false;
+  if(!EnsureParallelGenerationInfrastructure(world))return false;
   if (!ParallelGen || !ParallelGen->Populator)
   {
     return AdvanceGeneration(world, budget);
@@ -1320,8 +1314,7 @@ bool UWorldCooperativeSession::AdvanceParallelGeneration(UWorld &world,
 
   world.SetCooperativeBulkGenerating(true);
   const ProceduralSettings settings = world.GetProceduralSettings();
-  const std::size_t max_inflight =
-      ComputeWorkerThreadCount(JobPoolKind::CoopGeneration) * 2;
+  const std::size_t max_inflight = ParallelGen->Pool.GetWorkerCount()*2;
   UChunkGenerationRegistry *tokens =
       world.Streaming ? &world.Streaming->GetChunkGenTokens() : nullptr;
 
@@ -1348,6 +1341,8 @@ bool UWorldCooperativeSession::AdvanceParallelGeneration(UWorld &world,
         continue;
       }
     }
+    if(Gen.GenDoneColumns>INT_MAX-CHUNK_SIZE*CHUNK_SIZE)throw std::length_error("Cooperative worker progress overflow");
+    RecordWorkerInstallSource(result); // Actual cooperative worker preinstall source.
     result.buffer.ApplyTo(world.BlockWorld);
     Gen.GenDoneColumns += CHUNK_SIZE * CHUNK_SIZE;
     if (ParallelGen->InFlight > 0)
@@ -1360,33 +1355,37 @@ bool UWorldCooperativeSession::AdvanceParallelGeneration(UWorld &world,
   while (Gen.GenChunkScheduleIndex < Gen.GenChunkQueue.size() &&
          ParallelGen->InFlight < max_inflight && scheduled < int64_t(budget) * 2)
   {
-    const GenChunkEntry &entry = Gen.GenChunkQueue[Gen.GenChunkScheduleIndex++];
+    auto lease=GenerationColumnSourceLease::TryCreate(WorkerSources,typeid(*ParallelGen->Populator)==typeid(UPipelineChunkPopulator));
+    if(!lease)break;
+    const GenChunkEntry &entry = Gen.GenChunkQueue[Gen.GenChunkScheduleIndex];
     ChunkPopulateRequest request;
     request.chunkCoord = glm::ivec3(entry.Cx, 0, entry.Cz);
     request.settings = settings;
+    const auto *cancelled=&ParallelGen->Cancelled;
     if (tokens)
     {
       request.token = tokens->Current(request.chunkCoord);
       const uint64_t start_sequence = request.token.sequence;
       const glm::ivec3 coord = request.chunkCoord;
-      request.shouldCancel = [tokens, coord, start_sequence]()
-      { return tokens->Current(coord).sequence != start_sequence; };
+      request.shouldCancel = [tokens, coord, start_sequence,cancelled]()
+      { return cancelled->load(std::memory_order_acquire) || tokens->Current(coord).sequence != start_sequence; };
     }
     else
     {
       request.token.coord = request.chunkCoord;
       request.token.sequence = 1;
+      request.shouldCancel=[cancelled]{return cancelled->load(std::memory_order_acquire);};
     }
     request.columnOrigin = glm::ivec2(Gen.GenCenterX, Gen.GenCenterZ);
     request.hasColumnOrigin = true;
     request.objects = world.ObjectLibrary;
     request.content = CaptureWorldGenContentSnapshot();
-    ++ParallelGen->InFlight;
-    ++scheduled;
+    request.outputSource=GenerationColumnSourceObserver(lease);
     UPipelineChunkPopulator *populator = ParallelGen->Populator.get();
     UCompletedJobQueue<ChunkPopulateResult> *completed =
         &ParallelGen->Completed;
     EnqueueCooperativePopulate(ParallelGen->Pool,populator,request,completed);
+    ++ParallelGen->InFlight;++scheduled;++Gen.GenChunkScheduleIndex;
   }
 
   const bool queue_empty =
@@ -1415,6 +1414,52 @@ bool UWorldCooperativeSession::AdvanceParallelGeneration(UWorld &world,
     return true;
   }
   return false;
+}
+
+void UWorldCooperativeSession::RecordWorkerInstallSource(const ChunkPopulateResult &result)
+{
+  if(WorkerInstallRevision==UINT64_MAX)WorkerInstalledKnown=false;else ++WorkerInstallRevision;
+  const auto &lease=result.cooperativeSourceLease;
+  if(!lease || !WorkerSources || lease->owner.owner_before(WorkerSources) || WorkerSources.owner_before(lease->owner) || lease->Invalidated())
+  {WorkerInstalledKnown=false;return;}
+  if(!result.buffer.Payload)return;
+  if(result.buffer.Payload->SourceObserver.lifetime!=lease){WorkerInstalledKnown=false;return;}
+  const auto s=result.buffer.GetGenerationColumnWriteSource();
+  if(!s.Supported()){WorkerInstalledKnown=false;return;}
+  const TerrainColumnRectangle rectangle{s.min_x,s.max_x,s.min_z,s.max_z};
+  if(!WorkerInstalled.CheckedCount() || !*WorkerInstalled.CheckedCount())WorkerInstalled=rectangle;
+  else {WorkerInstalled.min_x=std::min(WorkerInstalled.min_x,rectangle.min_x);WorkerInstalled.max_x=std::max(WorkerInstalled.max_x,rectangle.max_x);
+    WorkerInstalled.min_z=std::min(WorkerInstalled.min_z,rectangle.min_z);WorkerInstalled.max_z=std::max(WorkerInstalled.max_z,rectangle.max_z);}
+}
+
+CooperativeTerrainWorkerSource UWorldCooperativeSession::ReadTerrainWorkerSource(const UWorld &world) const noexcept
+{
+  const auto input=ReadTerrainInputSource(world);CooperativeTerrainWorkerSource out;
+  out.owner=this;out.world=&world;out.clock=input.clock;out.epoch=input.epoch;out.operation_initialized=input.initialized;
+  out.active_operation=Active;out.kind=int(Kind);out.phase=int(CurrentPhase);out.world_bound=input.world_bound;out.covered|=1;
+  out.physical_limit=GenerationColumnSourceBank::Capacity;out.covered|=2;
+  out.initialized=bool(WorkerSources);out.root=WorkerSources;
+  if(WorkerSources)out.outputs=WorkerSources->bank.Read();out.covered|=4; // Actual cooperative retained output source.
+  out.installed=WorkerInstalled;out.installed_known=WorkerInstalledKnown;out.install_revision=WorkerInstallRevision;out.covered|=8;
+  out.queue_rows=Gen.GenChunkQueue.size();out.queue_index=Gen.GenChunkScheduleIndex;
+  if(ParallelGen){const auto pool=ParallelGen->Pool.GetSnapshot();out.pool_initialized=true;out.workers=pool.workers;out.pending=pool.pending;out.active=pool.active;
+    out.ready=ParallelGen->Completed.Size();out.inflight=ParallelGen->InFlight;}
+  return out;
+}
+
+bool UWorldCooperativeSession::IsTerrainWorkerSourceCurrent(const UWorld &world,const CooperativeTerrainWorkerSource &s) const noexcept
+{
+  if(!s.Complete())return false;const auto c=ReadTerrainWorkerSource(world);
+  return c.Complete() && s.owner==c.owner && s.world==c.world && !s.clock.owner_before(c.clock) && !c.clock.owner_before(s.clock) &&
+    !s.root.owner_before(c.root) && !c.root.owner_before(s.root) && s.epoch==c.epoch && s.install_revision==c.install_revision &&
+    s.outputs.revision==c.outputs.revision && s.outputs.leased==c.outputs.leased && s.outputs.known==c.outputs.known &&
+    s.outputs.preparing==c.outputs.preparing && s.outputs.unknown==c.outputs.unknown && s.outputs.empty==c.outputs.empty &&
+    s.outputs.columns_sum==c.outputs.columns_sum && s.outputs.columns_max==c.outputs.columns_max && s.outputs.overflow==c.outputs.overflow &&
+    s.installed.min_x==c.installed.min_x && s.installed.max_x==c.installed.max_x && s.installed.min_z==c.installed.min_z && s.installed.max_z==c.installed.max_z &&
+    s.physical_limit==c.physical_limit && s.workers==c.workers && s.pending==c.pending && s.active==c.active && s.ready==c.ready && s.inflight==c.inflight &&
+    s.queue_rows==c.queue_rows && s.queue_index==c.queue_index && s.covered==c.covered && s.kind==c.kind && s.phase==c.phase &&
+    s.initialized==c.initialized && s.operation_initialized==c.operation_initialized && s.active_operation==c.active_operation &&
+    s.world_bound==c.world_bound && s.installed_known==c.installed_known && s.pool_initialized==c.pool_initialized;
 }
 
 bool UWorldCooperativeSession::LoadOneChunkFile(

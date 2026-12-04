@@ -147,6 +147,7 @@ struct ChunkPopulateResult
   /// IntraChunkSeal already applied in gen buffer (V_fluid: skip pocket seal on
   /// commit). LiveShoreAir still deferred via DeferredShoreSealQueue.
   bool fluidSealed{false};
+  std::shared_ptr<GenerationColumnSourceLease> cooperativeSourceLease;
 };
 
 class IUChunkPopulator

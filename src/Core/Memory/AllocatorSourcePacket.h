@@ -7,7 +7,7 @@
 #include <vector>
 
 namespace cutum {
-inline constexpr size_t AllocatorSourceKinds=11;
+inline constexpr size_t AllocatorSourceKinds=12;
 struct AllocatorSourceNode {
   uintptr_t object{},origin{};size_t kind{},bytes{};bool covered{};
   bool operator==(const AllocatorSourceNode &b)const{return object==b.object && origin==b.origin && kind==b.kind && bytes==b.bytes && covered==b.covered;}

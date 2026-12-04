@@ -5,6 +5,7 @@
 #include "World/Core/CooperativeTerrainInputSource.h"
 #include "World/Core/CooperativeGenerationGrid.h"
 #include "World/Core/CooperativeTerrainDirectSource.h"
+#include "World/Core/CooperativeTerrainWorkerSource.h"
 #include "World/IO/ColumnSaveReceipt.h"
 #include <chrono>
 #include <climits>
@@ -20,6 +21,7 @@ namespace cutum
 class WorldSaveRelocation;
 struct EnterWarmupStepSample;
 struct BlockDefinitionCatalog;
+struct ChunkPopulateResult;
 
 class UWorld;
 class UCore;
@@ -39,7 +41,10 @@ class UWorldCooperativeSession
   friend struct CooperativeTerrainBoundsSourceProbe;
   friend struct CooperativeTerrainInputSourceProbe;
   friend struct CooperativeTerrainDirectSourceProbe;
+  friend struct CooperativeTerrainWorkerSourceProbe;
 public:
+  CooperativeTerrainWorkerSource ReadTerrainWorkerSource(const UWorld &world) const noexcept;
+  bool IsTerrainWorkerSourceCurrent(const UWorld &world,const CooperativeTerrainWorkerSource &source) const noexcept;
   CooperativeTerrainDirectSource ReadTerrainDirectSource(const UWorld &world) const noexcept;
   bool IsTerrainDirectSourceCurrent(const UWorld &world,const CooperativeTerrainDirectSource &source) const noexcept;
   CooperativeTerrainInputSource ReadTerrainInputSource(const UWorld &world) const noexcept;
@@ -108,6 +113,11 @@ private:
     bool Unknown{};
   };
   FDirectState Direct;
+  std::shared_ptr<GenerationResultSourceOwner> WorkerSources;
+  TerrainColumnRectangle WorkerInstalled;
+  uint64_t WorkerInstallRevision{};
+  bool WorkerInstalledKnown{true};
+  void RecordWorkerInstallSource(const ChunkPopulateResult &result);
   void DrainPreparedViewMeshes(UWorld &world,
                                EnterWarmupStepSample &step_sample,
                                int meshBudget, int gateIters);
@@ -254,7 +264,7 @@ private:
     int X;
     int Z;
   };
-  void EnsureParallelGenerationInfrastructure(UWorld &world);
+  bool EnsureParallelGenerationInfrastructure(UWorld &world);
   bool AdvanceParallelGeneration(UWorld &world, int budget);
 
   struct FSpatialState

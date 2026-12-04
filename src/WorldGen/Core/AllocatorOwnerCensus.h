@@ -22,7 +22,7 @@ class AllocatorOwnerCensus
   };
 public:
   enum class Kind:size_t {Resource,Ledger,Budget,JobDefault,JobCounted,LightDefault,LightCounted,
-    SettingsBudget,ResultCounter,SettingsValue,ResultGuard,Count};
+    SettingsBudget,ResultCounter,SettingsValue,ResultGuard,CooperativeLease,Count};
   static constexpr size_t KindCount=static_cast<size_t>(Kind::Count);
   // The caller's weak slot must stay at a stable address and must not be
   // reassigned to another owner while this history is used. Reset-to-empty
@@ -104,7 +104,16 @@ public:
     const auto at=Find(owner);
     if(at==Rows.size() || (Rows[at].kind!=Kind::JobDefault && Rows[at].kind!=Kind::JobCounted))UnknownOwner();
   }
+  void CooperativeRoot(const std::shared_ptr<GenerationResultSourceOwner> &slot)
+  {Observe(slot,Kind::ResultCounter,NormalBytes<GenerationResultSourceOwner>(),false);}
+  void WeakCooperativeRoot(const std::weak_ptr<GenerationResultSourceOwner> &slot)
+  {Observe(slot,Kind::ResultCounter,NormalBytes<GenerationResultSourceOwner>(),false);}
+  void CooperativeLease(const std::shared_ptr<GenerationColumnSourceLease> &slot)
+  {Observe(slot,Kind::CooperativeLease,NormalBytes<GenerationColumnSourceLease>(),false);if(slot)CooperativeRoot(slot->owner);}
+  void WeakCooperativeLease(const std::weak_ptr<GenerationColumnSourceLease> &slot)
+  {Observe(slot,Kind::CooperativeLease,NormalBytes<GenerationColumnSourceLease>(),false);}
   void Buffer(const UChunkBuffer &buffer){if(buffer.Payload){Context(buffer.Payload->Budget);
+    CooperativeLease(buffer.Payload->SourceObserver.lifetime);
     Observe(buffer.Payload->SourceObserver.owner,Kind::ResultCounter,NormalBytes<GenerationResultSourceOwner>(),false);}}
   void StbiOutput(const void *pointer){if(pointer)Ledger(detail::StbiHeader(pointer)->Owner);}
   void CallingThread(){
@@ -173,7 +182,8 @@ public:
     const auto base=GetAllocatorOwnerLayout();std::array<size_t,KindCount> out{};
     for(size_t i=0;i<base.requests.size();++i)out[i]=base.requests[i];
     out[7]=NormalBytes<UChunkLoadScheduler::SettingsBudgetState>();out[8]=NormalBytes<GenerationResultSourceOwner>();
-    out[9]=NormalBytes<UChunkLoadScheduler::OwnedSettings>();out[10]=CountedBytes<UChunkLoadScheduler::ResultSlotGuard>();return out;
+    out[9]=NormalBytes<UChunkLoadScheduler::OwnedSettings>();out[10]=CountedBytes<UChunkLoadScheduler::ResultSlotGuard>();
+    out[11]=NormalBytes<GenerationColumnSourceLease>();return out;
   }
   void ExportInto(AllocatorSourcePacket &packet,const AllocatorSourcePhase &phase,size_t participant,bool complete_domain)const{
     static_assert(KindCount==AllocatorSourceKinds);packet.nodes.clear();packet.epoch=phase.epoch;packet.participant=participant;
