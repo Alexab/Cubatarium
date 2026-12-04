@@ -11,6 +11,9 @@ struct TerrainSaveAdmissionSourceProbe
   static void Require(bool okay,const char *message){if(!okay)throw std::runtime_error(message);}
   static void RestoreActualSaveAcks(UWorld &world,std::vector<AsyncChunkSaveRequest> &acks)
   {for(auto &ack:acks)world.Persistence->AsyncChunkIo->CompletedSaves.Push(std::move(ack));acks.clear();}
+  static std::shared_ptr<AsyncIoCredit> HoldAuthenticatedVeto(UWorld &world,glm::ivec3 ground)
+  {auto &io=*world.Persistence->AsyncChunkIo;auto credit=io.ReserveTerrainWrites(1);
+    Require(bool(credit),"real save-veto credit reserved");world.Persistence->ChunkStorage->MarkColumnSavePendingForIo(ground,io,credit);return credit;}
   static void Install(UWorld &world,glm::ivec3 ground,bool geometry=false)
   {
     const glm::ivec3 coord(ground.x,-4,ground.z);UChunk chunk(coord);

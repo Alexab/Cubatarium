@@ -92,13 +92,13 @@ CooperativeTerrainLifecycleSourceProbe::RunMetadata(const std::filesystem::path 
       const auto target=block(center);Require(p.EnqueueVisibleRelight(target.x,target.y,-80,-33,ground(center),32,protected_keys),"same actual visible target merges");auto s=current(w,center,32);const auto merged=p.GetTerrainColumnRelightQueueInfo(target);
       Require(s.lanes[4]==96&&s.lanes[5]==8&&merged.min_world_y==-80&&merged.max_world_y==-33,"coalesced exact visible band and original96/8 capacities");
       const auto refused=block({-90,50});uint8_t outcome=0;Require(!p.EnqueueVisibleRelight(refused.x,refused.y,-64,-49,ground(center),32,protected_keys,&outcome)&&outcome==2&&read(w,center).lanes[5]==8,"farther ninth actual target refused without growing8");
-      const glm::ivec2 near(-60,51),victim(-67,50);const auto nk=block(near);Require(p.EnqueueVisibleRelight(nk.x,nk.y,-64,-49,ground(center),32,protected_keys,&outcome)&&outcome==14,"actual nearer visible target replaces farther reservation");
+      const glm::ivec2 closer_target(-60,51),victim(-67,50);const auto nk=block(closer_target);Require(p.EnqueueVisibleRelight(nk.x,nk.y,-64,-49,ground(center),32,protected_keys,&outcome)&&outcome==14,"actual nearer visible target replaces farther reservation");
       Require(current(w,victim,8).lanes[5]==8&&p.GetTerrainColumnRelightQueueInfo(block(victim)).deferred_far,"real displaced accepted band remains deferred");
-      p.CancelTerrainColumnRelight(block(protected_keys[0]));Require(TerrainReadAdmissionSourceProbe::PrioritizeMetadataRelight(w,ground(near),0),"actual reserved target promotion through real consumer");
-      birth(w,near);s=current(w,near,16|32);Require(s.marker_kinds==3&&s.lanes[4]==96,"actual promoted target has FIFO and reserved owner with queued/draw-gate bands");
-      p.EnqueueBoundaryDependencyRelight(w,nk.x,nk.y,-64,-49);p.NoteVisibleFirstMeshRelight(nk,-64,-49);s=current(w,near,16|32);Require(s.marker_kinds==15,"all four actual marker kinds coexist");
-      p.RetireTerrainRelightMarkers(near);Require(sweep(w).retired==0&&w.GetColumnRecords().Find(near)&&read(w,near).marker_kinds==15,"actual overlapping visible/FIFO protects all marker kinds and record");
-      p.CancelTerrainColumnRelight(nk);current(w,near,0);Require(sweep(w).retired==1&&!w.GetColumnRecords().Find(near)&&!read(w,near).marker_kinds,"actual promoted visible cancellation and last owner retirement");p.ClearPendingRelights("m02-visible-finished");
+      p.CancelTerrainColumnRelight(block(protected_keys[0]));Require(TerrainReadAdmissionSourceProbe::PrioritizeMetadataRelight(w,ground(closer_target),0),"actual reserved target promotion through real consumer");
+      birth(w,closer_target);s=current(w,closer_target,16|32);Require(s.marker_kinds==3&&s.lanes[4]==96,"actual promoted target has FIFO and reserved owner with queued/draw-gate bands");
+      p.EnqueueBoundaryDependencyRelight(w,nk.x,nk.y,-64,-49);p.NoteVisibleFirstMeshRelight(nk,-64,-49);s=current(w,closer_target,16|32);Require(s.marker_kinds==15,"all four actual marker kinds coexist");
+      p.RetireTerrainRelightMarkers(closer_target);Require(sweep(w).retired==0&&w.GetColumnRecords().Find(closer_target)&&read(w,closer_target).marker_kinds==15,"actual overlapping visible/FIFO protects all marker kinds and record");
+      p.CancelTerrainColumnRelight(nk);current(w,closer_target,0);Require(sweep(w).retired==1&&!w.GetColumnRecords().Find(closer_target)&&!read(w,closer_target).marker_kinds,"actual promoted visible cancellation and last owner retirement");p.ClearPendingRelights("m02-visible-finished");
       pass("Q4",{{"actual_fifo_capacity",96},{"actual_visible_capacity",8},{"same_target_merged_band",{-80,-33}},{"farther_ninth_refused",true},{"nearer_replacement_outcome",14},{"displaced_band_remains_deferred",true},{"actual_promoted_owner_bits",48},{"all_four_marker_kinds",15},{"last_owner_retirement",true}});
     }
     {
@@ -113,7 +113,7 @@ CooperativeTerrainLifecycleSourceProbe::RunMetadata(const std::filesystem::path 
     {
       UWorld w(nullptr,nullptr);TerrainReadAdmissionSourceProbe::Configure(w,root/"overlap");auto &p=*w.Persistence;auto &io=TerrainReadAdmissionSourceProbe::ActualIo(w);const glm::ivec2 col(-22,32);const auto key=block(col);birth(w,col);TerrainReadAdmissionSourceProbe::BadFrame(w,ground(col));
       TerrainReadAdmissionSourceProbe::Gate gate;TerrainReadAdmissionSourceProbe::Resume resume{gate};TerrainReadAdmissionSourceProbe::Park(io,gate);Require(p.RequestAsyncTerrainColumnLoad(w,ground(col),92002)==TerrainColumnRead::Pending,"actual overlapping read plan");
-      auto credit=io.ReserveTerrainWrites(1);Require(bool(credit),"real authenticated save-veto credit");w.GetChunkStorage().MarkColumnSavePendingForIo(ground(col),io,credit);
+      auto credit=TerrainSaveAdmissionSourceProbe::HoldAuthenticatedVeto(w,ground(col));
       p.DeferFarRelightColumn(col,-64,-49,true,"m02-overlap");p.EnqueueTerrainColumnRelight(key.x,key.y,true,-64,-49);p.NoteVisibleFirstMeshRelight(key,-64,-49);auto s=current(w,col,1|4|8|16);
       Require(w.GetColumnRecords().Size()==1&&sweep(w).retired==0&&w.GetColumnRecords().Find(col),"multiple actual metadata owners retain one record");
       p.CancelAsyncTerrainColumnLoad(w,ground(col));gate.release.store(true);TerrainIoInstallSourceProbe::ReleaseCancelled(w);current(w,col,4|8|16);Require(!p.IsColumnMetadataOwnerSourceCurrent(w,ground(col),s)&&sweep(w).retired==0,"actual read removal leaves other owners and rejects prior source");

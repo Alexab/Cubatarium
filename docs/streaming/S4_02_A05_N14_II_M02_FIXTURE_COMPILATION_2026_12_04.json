@@ -1,0 +1,16 @@
+{
+  "schema":"s4.02.a05.n14-m02.fixture-compilation.v1",
+  "status":"REGISTERED_BEFORE_CORRECTED_BUILD_NOT_ACCEPTED",
+  "historical_attempt":"build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m02-metadata-execution-r1/focused-build-r1/outcome.json",
+  "historical_head":"6fc730b09",
+  "observed":"Release compilation stopped in ColumnMetadataOwnerSourceFixture before any runtime route. Windows near macro consumed a local identifier. Direct calls to ReserveTerrainWrites and MarkColumnSavePendingForIo were inaccessible from the existing lifecycle fixture friend.",
+  "finite_correction":[
+    "Rename only fixture local near to closer_target.",
+    "Reuse existing TerrainSaveAdmissionSourceProbe friend for the same real ReserveTerrainWrites(1) and MarkColumnSavePendingForIo calls,as in accepted N11. No new engine friend or manufactured credit/owner map.",
+    "Preserve production evaluator,all Q1-Q8 predicates,all96/8/read/write capacities and ten Release routes. New source freeze and append-only execution-r2;retain original FAIL."
+  ],
+  "production_change":false,
+  "acceptance_scope_change":false,
+  "N14_complete":false,
+  "next":"Rebuild Release,execute focused Q1-Q6,actual omitted visible guard control,exact restore,all ten current routes,independent Q7/Q8 receipt and committed witness."
+}
