@@ -1,0 +1,18 @@
+{
+  "schema":"s4.02.a05.n10-iii.parity-oracle-contract.v1",
+  "status":"REGISTERED_BEFORE_COLD_REFERENCE_NOT_ACCEPTED",
+  "baseline_head":"ff8e87a7c75be6fa8866a98e320115b8c7079c2f",
+  "scope":"Resolve proven historical oracle corruption while preserving accepted exact-input cache correctness and all original9 scenarios/10 exact comparisons. No N10/A05 closure until full final G07/G08.",
+  "causal_evidence":"a05-n10-iii-parity-diagnostic-execution-r1/hypothesis-1-r1:temporary actual cache branch equality restored to original Nov4 lossy XOR;all90 fields then exactly reproduce historical baseline. Source restored exactly. Old seed777003/cavesfalse == seed777001/cavestrue due XOR bit1. Current exact input key was fixed in5a14a15314778037f14d083549231dce876ffc42 and its accepted original vegetation suite still asserts old-key collisions must rebuild. Restoring hybrid generation would violate that existing requirement.",
+  "historical_baseline":{"path":"src/Test/Data/WorldGenPopulateParityBaseline.json","sha256":"1f72aa6d6c4fac5c9dc28472f671ed4a30eae86ff0b850b6236480f567eed6c7","immutable":true},
+  "steps":[
+    {"id":"C1","gate":"Add --cold-report path using one fresh joined thread per original case,so production TLS pipeline has no predecessor. Same RunCase,settings,hash loop,nine scenarios,ten exact fields and pre-compare report;no gameplay source changes. Build Release parity target;run cold against unchanged legacy expected FAIL and compare all90 cold fields to existing warm exact-key result. Cold must independently equal current warm in all90 fields,with ONLY historical case6 block_hash/nonempty_blocks different from immutable historical baseline."},
+    {"id":"C2","gate":"Only after C1:version a separate corrected full9-case exact-seed baseline derived from qualified cold source,with provenance/source/input/cold/warm/legacy-control hashes. Preserve historical file byte-for-byte;all other88 compared values unchanged. Change test expected-file selection to qualified version;CheckParity body unchanged. No tolerance,removed case or restored legacy bug."},
+    {"id":"C3","gate":"Final current warm original9 and independent cold9 must both strictly PASS corrected expected file. Genuine old-key source negative:actual original XOR branch again yields exact historical hybrid and must FAIL corrected baseline only at two case6 fields;cold under same old-key source still PASS,isolating warm cache collision. Exact restores mandatory."},
+    {"id":"C4","gate":"Re-register final G07 original26 routes plus cold9 reference and genuine legacy source negative in addition to original producer/metadata controls. All original criteria retained except proven-corrupt oracle row versioning;full all8 committed N10 witness required before N11. No package/card/global N acceptance from C1-C3 alone."}
+  ],
+  "commands":["LOCAL_ENV.ps1 first","cmake --build build/desktop-msvc --config Release --target worldgen_populate_parity_probe --parallel 8","Release/worldgen_populate_parity_probe.exe --cold-report <fresh>/cold.json","Release/worldgen_populate_parity_probe.exe --report <fresh>/warm.json"],
+  "timeouts_seconds":{"each_build":1200,"each_test":1200},
+  "artifacts":"Append-only a05-n10-iii-parity-cold-reference-execution-r1 and final new full-acceptance attempt;all diagnostic/historical FAILs and original baseline retained. Frozen source,build archive,raw/thread-isolated comparison,source controls/restores and independent reader.",
+  "preserved":"A01/A02/P1/N09/N10I/II production accepted work;A05 9/32,N10 6/8 until final witness;all S0-S6/A-V/LIMIT/stage exits;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No Debug/W81/full audit restart/new tolerances. Sequential root,no agents."
+}

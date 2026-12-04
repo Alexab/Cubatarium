@@ -22,6 +22,7 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <unordered_map>
 #include <vector>
 
@@ -213,6 +214,7 @@ int main(int argc, char **argv)
       repo_root / "resource_packs" / "cubatarium_cc0_base");
   cutum::UBlockRegistry registry(nullptr, definitions);
   cutum::UPipelineChunkPopulator populator(registry, nullptr, "cubatarium_cc0_base");
+  const bool cold = argc > 2 && std::string(argv[1]) == "--cold-report";
 
   json report{{"schema", "worldgen_populate_parity_probe.v1"},
               {"scope", "target XZ, full MinHeight..MaxHeight block/fluid/light"},
@@ -221,11 +223,22 @@ int main(int argc, char **argv)
   {
     for (uint32_t seed : kSeeds)
     {
-      report["cases"].push_back(RunCase(populator, seed, profile));
+      if (cold)
+      {
+        // A fresh worker has no predecessor pipeline to reuse or collide with.
+        json result;
+        std::thread worker([&] { result = RunCase(populator, seed, profile); });
+        worker.join();
+        report["cases"].push_back(std::move(result));
+      }
+      else
+      {
+        report["cases"].push_back(RunCase(populator, seed, profile));
+      }
     }
   }
 
-  if (argc > 2 && std::string(argv[1]) == "--report")
+  if (argc > 2 && (std::string(argv[1]) == "--report" || cold))
   {
     std::ofstream out(argv[2]);
     FluidTest::Expect(out.good(), kTestName, "cannot write report");
