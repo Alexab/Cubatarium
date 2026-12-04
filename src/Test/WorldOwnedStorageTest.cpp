@@ -28,6 +28,7 @@
 #include "Test/ColumnRecordWorldWritersFixture.h"
 #include "Test/ColumnRecordWriterProvenanceFixture.h"
 #include "Test/ColumnRecordNativeWriterFixture.h"
+#include "Test/MeshDependencyRetirementFixture.h"
 #include "Test/RootSourceGlContext.h"
 #include <fstream>
 #include <iostream>
@@ -105,6 +106,12 @@ int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;
   const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
+    if(argc==5&&std::string(argv[1])=="--mesh-dependency-retirement")
+    {
+      RootSourceGlContext context;RefreshRenderBackendCapsFromGl();
+      const auto result=cutum::mesh_dependency_retirement_fixture::Run(argv[2],std::stoi(argv[3]));
+      std::ofstream out(argv[4]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
     if(argc==6&&std::string(argv[1])=="--column-record-native-writer")
     {
       RootSourceGlContext context;RefreshRenderBackendCapsFromGl();
