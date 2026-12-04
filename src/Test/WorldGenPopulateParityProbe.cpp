@@ -245,7 +245,7 @@ int main(int argc, char **argv)
     out << report.dump(2) << '\n';
   }
   const fs::path baseline = repo_root / "src" / "Test" / "Data" /
-                            "WorldGenPopulateParityBaseline.json";
+                            "WorldGenPopulateParityExactSeedBaseline.json";
   if (argc > 2 && std::string(argv[1]) == "--write-baseline")
   {
     std::ofstream out(argv[2]);
