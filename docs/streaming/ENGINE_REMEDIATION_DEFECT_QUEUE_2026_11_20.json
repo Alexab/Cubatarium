@@ -1146,7 +1146,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "35/42 packages;A01/A02 accepted;23 execution cards remain. N10 full8 and N11 I01-I04 remain accepted. N11II I05 accepted only with committed witness:actual save batch256/receipt256/authenticated pending-mark256 producer sources. Public manual and null/zero/wrong-family/foreign/mixed credit markers retain veto but never imply bounded admission. Actual geometry2credits;returned/ready ACKs keep credit and pending/RAM;stale/duplicate/foreign ACKs cannot complete newer save.128 actual decoded AIR frame/light saves fill256 credits,129th defers;two waves create256 cached receipts,257th reuses;Tick retires pending/credits,completed receipts reuse within256. Real write failure preserves RAM;removed blocking modal from recoverable save diagnostic,verified suppression=false;quiet default retry delay,actual same-coordinate retry and edited stamp.8 fixed queries allocate0 and add no strong owners. One weak counter tag+bool per storage and one sticky world provenance flag per Persistence;actual full world/root ordinary bytes PASS. Genuine receipt-cap row omission expectedFAIL/exact restore;fresh affected read/IO and full original World/IO/root PASS.768 overlapping save metadata obligations are not global N. N11 OPEN5/8,phaseII2/3,A05 still10/32. NEXT I06 actual validated install/partial/AIR/cancel/world association and resident footprint;then I07/I08 full N11. All N12-N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/A-V/S0-S6/stage exits retained;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. Root sequential,no agents without acute necessity;Release only,no W81/OS scan/full audit restart;canonical before later native/final acceptance.",
+  "next_action": "35/42 packages;A01/A02 accepted;23 execution cards remain. N10 full8 and N11 I01-I05 remain accepted. N11II I06 accepted only with committed witness:actual validated decoded/indexed AIR one-target install domain,private codec frame authority,no new buffer/plan/engine fields. Checked coordinate addressability before actual codec/apply arithmetic. O(1) current read/save/IO/resident source;8 queries allocate0,no strong owner. Actual signed binary/JSON profiles,legacy CCHK1-3/sparse JSON,partial AIR,pre-existing/edit/retain/geometry overlap;partial save refuses. Actual invalid frame retry transfers exact3 AIR receipts;cancel or repaired recovery preserves data. Folder/new same-coordinate/id successor rejects old results;escaped physical owners remain included after plan retirement,last alias and world destruction. Foreign cancel/outside/abort invalidates source association. Conservative32 partial/256 physical/1280 overlapping terrain-IO obligations are not global N. Genuine decoded-install source row omission expectedFAIL with geometry preserved/exact restore;fresh affected read/save/IO and full original World/IO/root/negative-height PASS. N11 OPEN6/8,phaseII3/3,phases2/3,A05 still10/32. NEXT N11III I07 full affected persistence/IO/retained/default owner consumers,then I08 all8 acceptance. All N12-N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/A-V/S0-S6/stage exits retained;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. Root sequential,no agents without acute necessity;Release only,no W81/OS scan/full audit restart;canonical before later native/final acceptance.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -3179,8 +3179,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 135547,
-      "sha256": "dd173b5bec587d61e70d3495aed3b9e4deb881717ee74bea030aa321896e9b1b"
+      "size_bytes": 138655,
+      "sha256": "a13adaa2824e6fa724a5a40a61fe0fd7a82288975c999c767f0f103af0cb83e4"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -3191,7 +3191,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05.N11II I06 actual install/resident footprint then I07/I08;I05 accepted only with committed witness,N11 5/8,A05 10/32,23cards remain",
+    "next_primary": "A05.N11III I07 full affected original persistence/IO/retained/default owners then I08 all8 acceptance;I06 accepted only with committed witness,N11 6/8,A05 10/32,23cards remain",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -4258,6 +4258,30 @@
       "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i05-save-admission-execution-r3/checkpoint-r1/i05-acceptance.json",
       "schema": "a05-n11-i05-committed-acceptance.v1",
       "status": "PASS_COMMITTED_SCOPED_N11_I05_SAVE_ADMISSION_SOURCE"
+    }
+  },
+  "a05_n11_ii_i06_install_ownership_source_progress_2026_12_04": {
+    "status": "PASS_SCOPED_N11_II_I06_ACTUAL_INSTALL_OWNERSHIP_SOURCE",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N11_II_I06_INSTALL_OWNERSHIP_SOURCE_2026_12_04.json",
+      "size_bytes": 7441,
+      "sha256": "55e998596295b59abd80ed731c56062dc37ba240fd70b1bb7990df1ba7cdd486"
+    },
+    "contract": {
+      "path": "docs/streaming/S4_02_A05_N11_II_I06_INSTALL_OWNERSHIP_CONTRACT_2026_12_04.json",
+      "size_bytes": 5736,
+      "sha256": "3e1b39692eb9659f5527ef9e8ff5e7e886f1440db82560d679e0374e1c9a0fb2"
+    },
+    "N11_cases": "6/8",
+    "N11_phases": "2/3",
+    "N11_II_cases": "3/3",
+    "N11_complete": false,
+    "A05_cases": "10/32_UNCHANGED",
+    "whole_N_qualified": false,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n11-ii-i06-install-ownership-execution-r1/checkpoint-r1/i06-acceptance.json",
+      "schema": "a05-n11-i06-committed-acceptance.v1",
+      "status": "PASS_COMMITTED_SCOPED_N11_I06_INSTALL_OWNERSHIP_SOURCE"
     }
   }
 }
