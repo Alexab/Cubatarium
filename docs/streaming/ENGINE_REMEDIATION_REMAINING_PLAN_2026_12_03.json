@@ -1617,7 +1617,9 @@
         "docs/streaming/S4_02_A05_N13_II_E06_HANDOFF_CONTRACT_2026_12_04.json",
         "docs/streaming/S4_02_A05_N13_II_E06_DIRECT_WORLD_HANDOFF_2026_12_04.json",
         "docs/streaming/S4_02_A05_N13_III_FULL_ACCEPTANCE_CONTRACT_2026_12_04.json",
-        "docs/streaming/S4_02_A05_N13_DIRECT_MUTATION_SOURCE_2026_12_04.json"
+        "docs/streaming/S4_02_A05_N13_DIRECT_MUTATION_SOURCE_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N14_RECORD_ONLY_CONTRACT_2026_12_04.json",
+        "docs/streaming/S4_02_A05_N14_I_COARSE_GUARD_SOURCE_2026_12_04.json"
       ],
       "case_ids": [
         "LIMIT-C1.Q01",
@@ -2206,13 +2208,34 @@
             "status": "PASS_COMMITTED_FULL8_N13_DIRECT_MUTATION_SOURCE"
           },
           "next": "N14"
+        },
+        {
+          "increment": "N14.I M01 actual coarse retention guards",
+          "status": "PASS_SCOPED_N14_I_COARSE_GUARDS_REQUIRES_COMMITTED_WITNESS",
+          "receipt": {
+            "path": "docs/streaming/S4_02_A05_N14_I_COARSE_GUARD_SOURCE_2026_12_04.json",
+            "size_bytes": 7393,
+            "sha256": "f4ef96c96ddafadfb152832a4a952c8c6fb5242db4f29b847ee50228376688f2"
+          },
+          "source_commit": "b87edddc395390163824c961d04dc2e8cb0c79a8",
+          "N14_cases": "1/8",
+          "N14_phases": "1/3",
+          "N14_complete": false,
+          "A05_cases": "13/32",
+          "A05_P2_cases": "5/8",
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-i-coarse-guards-execution-r1/checkpoint-r1/n14-i-acceptance.json",
+            "schema": "a05-n14-i-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_N14_I_COARSE_GUARDS"
+          },
+          "next": "N14.II M02-M06"
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N14_NEXT_N13_FULL8_ACCEPTED",
+        "status": "IN_PROGRESS_P2_N14_I_M01_ACCEPTED_M02_NEXT",
         "certificate": {
           "path": "docs/streaming/S4_02_A05_N13_DIRECT_MUTATION_SOURCE_2026_12_04.json",
           "size_bytes": 31218,
@@ -2265,7 +2288,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_ACTUAL_RECORD_ONLY_LIGHT_MARKER_FLOW_BOUNDARY_OWNERS",
+        "current_substep": "N14_II_M02_METADATA_IO_SAVE_VETO_DEFERRED_FIFO_VISIBLE_MARKERS",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -2764,6 +2787,47 @@
           },
           "phaseIII_cases_complete": 2,
           "phaseIII_cases_total": 2
+        },
+        "record_only_source_execution": {
+          "status": "IN_PROGRESS_M01_ACCEPTED_WITH_REQUIRED_WITNESS_M02_NEXT",
+          "contract": {
+            "path": "docs/streaming/S4_02_A05_N14_RECORD_ONLY_CONTRACT_2026_12_04.json",
+            "size_bytes": 7993,
+            "sha256": "7d87ca122106761c52692cd89f0a82c5a3b96bb5c0cbd020899099c85cbffd30"
+          },
+          "certificate": {
+            "path": "docs/streaming/S4_02_A05_N14_I_COARSE_GUARD_SOURCE_2026_12_04.json",
+            "size_bytes": 7393,
+            "sha256": "f4ef96c96ddafadfb152832a4a952c8c6fb5242db4f29b847ee50228376688f2"
+          },
+          "cases_complete": 1,
+          "cases_total": 8,
+          "completed_cases": [
+            "M01"
+          ],
+          "remaining_cases": [
+            "M02",
+            "M03",
+            "M04",
+            "M05",
+            "M06",
+            "M07",
+            "M08"
+          ],
+          "phases_complete": 1,
+          "phases_total": 3,
+          "last_completed_case": "M01",
+          "last_completed_phase": "N14.I",
+          "current_phase": "N14.II",
+          "current_substep": "M02_METADATA_IO_SAVE_VETO_DEFERRED_FIFO_VISIBLE_MARKERS",
+          "M01_complete": true,
+          "N14_complete": false,
+          "whole_N_qualified": false,
+          "required_postcommit_witness": {
+            "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-i-coarse-guards-execution-r1/checkpoint-r1/n14-i-acceptance.json",
+            "schema": "a05-n14-i-committed-acceptance.v1",
+            "status": "PASS_COMMITTED_SCOPED_N14_I_COARSE_GUARDS"
+          }
         }
       },
       "metrics_p1_increment_only": {
@@ -3182,6 +3246,28 @@
         "ordinary_maintenance_passes": 4,
         "visits_per_lane_max": 32,
         "section_checks_max": 1536,
+        "agent_count_launched": 0,
+        "forecast": null
+      },
+      "metrics_n14_i_only": {
+        "actual_coarse_owner_rows": 5,
+        "signed_interest_cases": 10,
+        "focused_passes": 2,
+        "affected_routes": 4,
+        "genuine_omission_controls": 1,
+        "omission_boundary": [
+          true,
+          true,
+          false
+        ],
+        "exact_source_restoration": true,
+        "queries_each_state": 8,
+        "ordinary_query_requests": 0,
+        "record_node_bytes": 304,
+        "record_sentinel_bytes": 304,
+        "new_per_record_fields": 0,
+        "raw_refs_verified": 46,
+        "scope": "M01 five coarse guards only;not metadata/flow/boundary producer domain or full N14",
         "agent_count_launched": 0,
         "forecast": null
       }
