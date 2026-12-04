@@ -34,6 +34,14 @@ struct CooperativeTerrainWorkerSourceProbe
     s.WorldGenProfileVersion=3;s.TerrainBackendMode=TerrainBackend::Heightmap;s.Ravines.enabled=false;s.FillWater=s.FillLava=s.FillFire=false;
     s.EnableTrees=s.EnableGroundCover=s.EnableStructures=s.EnableOres=s.EnableCaves=false;s.EnableDecoration=true;return s;
   }
+  static void LoadGate(const std::filesystem::path &path,const char *name,ObjectFeatureRuleMode mode)
+  {
+    Json biomes=Json::array();for(int i=0;i<=static_cast<int>(BiomeId::DeepDark);++i)biomes.push_back(BiomeIdToString(static_cast<BiomeId>(i)));
+    {std::ofstream out(path);out<<Json{{"decoration",Json::array({{{"mode",name},{"object","probe"},{"biomes",biomes},{"spacing",1},{"chance_per_column",1},{"weight",1}}})}};}
+    Require(UObjectFeatureConfigStorage::LoadFromFile(path),"actual authored gate catalog loads");
+    const auto source=UObjectFeatureConfigStorage::GetSnapshot();
+    Require(source&&source->Decoration.size()==1&&source->Decoration.front().Mode==mode&&source->Decoration.front().BiomeKeys.size()==biomes.size(),"actual authored gate rule adopted before worker admission");
+  }
   static Json Run(const std::filesystem::path &report)
   {
     Require(UWorldGenRefs::LoadFromFile("content/worldgen_refs.json")&&UObjectFeatureConfigStorage::LoadFromFile("content/object_features.json")&&UWorldGenPack::LoadPackId("default"),"production worker fixture content");
@@ -94,8 +102,7 @@ struct CooperativeTerrainWorkerSourceProbe
     // Real producer checkpoint: known active declarations plus queued no-output inputs.
     Gate gate;Resume resume{gate,&op};const auto mode=static_cast<ObjectFeatureRuleMode>(196);auto strategy=std::make_shared<FeatureGate>(gate);
     Require(UObjectFeatureTypeRegistry::Register("cooperative_source_gate",mode)&&UObjectFeaturePlacementStrategyRegistry::Register(mode,strategy),"register actual declared fixture feature");
-    const auto feature_file=root/"gate-features.json";{std::ofstream out(feature_file);out<<R"({"decoration":[{"mode":"cooperative_source_gate","object":"probe","spacing":1,"chance_per_column":1,"weight":1}]})";}
-    Require(UObjectFeatureConfigStorage::LoadFromFile(feature_file),"actual same-call captured authored feature catalog");auto captured=UObjectFeatureConfigStorage::GetSnapshot();std::weak_ptr<const ObjectFeatureConfig> weak_features=captured;
+    LoadGate(root/"gate-features.json","cooperative_source_gate",mode);auto captured=UObjectFeatureConfigStorage::GetSnapshot();std::weak_ptr<const ObjectFeatureConfig> weak_features=captured;
     auto gated=Rich(simple);world.SetProceduralSettings(gated);op.InitGenerationGrid(world,false);op.AdvanceParallelGeneration(world,4);gate.WaitFor(op.ParallelGen->Pool.GetWorkerCount());
     const auto active=op.ReadTerrainWorkerSource(world);Require(active.Complete()&&active.outputs.known==active.workers&&active.outputs.preparing==8-active.workers&&active.OutputColumnsUpper()==active.workers,"actual active prewrite-known and queued preparing0 source");
     size_t active_queries=SIZE_MAX;bool active_queries_okay=true;const auto active_root_owners=op.WorkerSources.use_count();const auto active_input_owners=captured.use_count();
@@ -135,8 +142,7 @@ struct CooperativeTerrainWorkerSourceProbe
     // Actual queue/state destruction while a physical worker remains active.
     Gate cancel_gate;Resume cancel_resume{cancel_gate};const auto cancel_mode=static_cast<ObjectFeatureRuleMode>(197);auto cancel_strategy=std::make_shared<FeatureGate>(cancel_gate);
     Require(UObjectFeatureTypeRegistry::Register("cooperative_cancel_gate",cancel_mode)&&UObjectFeaturePlacementStrategyRegistry::Register(cancel_mode,cancel_strategy),"register actual cancel feature");
-    const auto cancel_file=root/"cancel-features.json";{std::ofstream out(cancel_file);out<<R"({"decoration":[{"mode":"cooperative_cancel_gate","object":"probe","spacing":1,"weight":1}]})";}
-    Require(UObjectFeatureConfigStorage::LoadFromFile(cancel_file),"actual cancellation input");world.SetProceduralSettings(gated);auto retiring=std::make_unique<Session>();retiring->BeginLoad(world,"unused-worker-source");retiring->InitGenerationGrid(world,false);retiring->AdvanceParallelGeneration(world,4);cancel_gate.WaitFor(retiring->ParallelGen->Pool.GetWorkerCount());
+    LoadGate(root/"cancel-features.json","cooperative_cancel_gate",cancel_mode);world.SetProceduralSettings(gated);auto retiring=std::make_unique<Session>();retiring->BeginLoad(world,"unused-worker-source");retiring->InitGenerationGrid(world,false);retiring->AdvanceParallelGeneration(world,4);cancel_gate.WaitFor(retiring->ParallelGen->Pool.GetWorkerCount());
     const auto pending=retiring->ReadTerrainWorkerSource(world);retiring->Cancel();const auto cancelled=retiring->ReadTerrainWorkerSource(world);Require(cancelled.outputs.leased==cancelled.workers&&cancelled.pending==0&&!retiring->IsTerrainWorkerSourceCurrent(world,pending),"actual queued cancellation retires only queued credits");
     std::weak_ptr<GenerationResultSourceOwner> retired_root=retiring->WorkerSources;std::thread retire([owner=std::move(retiring)]()mutable{owner.reset();});cancel_gate.Release();retire.join();Require(!cancel_gate.timeout&&retired_root.expired(),"real pool joins before completion/populator destruction and all credits retire");
     Require(UObjectFeatureConfigStorage::LoadFromFile("content/object_features.json"),"restore current fixture content after captured jobs finish");world.SetProceduralSettings(simple);
