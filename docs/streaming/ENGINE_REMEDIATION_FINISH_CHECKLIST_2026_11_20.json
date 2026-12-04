@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "35/42 packages;23 cards;A05 remains13/32,P2 5/8. N13 full8 and M01 retained. N14 M02 accepted only with scoped committed witness:all6 actual metadata guards share normal production evaluators;actual read/save batch/save veto/deferred/FIFO/visible reservation,all4 marker kinds,real geometry/AIR and returned ACKs,real FIFO96/reserve8 pressure/refusal/nearer replacement and2 actual transfers;overlap29->28->24->16->0 retains one real record until last owner.18 forged and6 signed-origin controls,eight current/empty/active/unknown queries allocate0,304-byte node/sentinel unchanged. Genuine omitted actual Visible row gives boundary[true,true,false],real reserve/marker/record retained,exact restore;ten current affected Release routes and independent raw/source checks PASS. Historical r1 fixture compilation FAIL preserved;only fixture macro/private-helper correction,production criteria unchanged. N14 remains2/8,phases1/3,full N14 OPEN. NEXT N14.II M03 actual retry jobs and known-AIR/light-sample render-demand epoch/frame/lifetime protection through completion/refusal/cancel/overflow/clear;then M04 record births/flow/publish/debt,M05 signed boundary and lifecycle,M06 checked producer/transient bounds;M07-M08 final full qualification/commit witness. M02 current lane counts are not complete producer ceilings or global N. Full N15/N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no parallel agents without acute necessity.",
+  "next_action": "35/42 packages;23 cards;A05 remains13/32,P2 5/8. N13 full8 and M01/M02 retained. N14 M03 accepted only with scoped committed witness:actual immutable world retry membership binds source to submitting world/service/queue/job/cache/current epoch/frame and existing sample producer serial. Six shared actual retirement guard rows include2 distinct AIR/sample rows;3 real producer shapes isolate geometry sample,AIR+sample and complete-AIR-only. Real slot/ordinary refusal preserves exact request and refunds credit,then actual world resubmit/compute/install succeeds. Actual before-start cancel and4 completed requests with overflow2+resize1+cancel1 transfer each exactly once. Actual frame0/endpoint3/expiry4/renew/remove-geometry/recreation/epoch/saturation/quiesce/resume/world clear/explicit request/destruction/same-address controls pass;8 current/stale/empty/unknown queries allocate0,304-byte record model unchanged. Both actual omitted sample rows give boundary[true,true,false],requests/current demand retained,exact restore;15 current affected Release routes and independent raw/source checks PASS. Historical r1 wrong fixture Y-anchor FAIL preserved;only fixture expectation/stale measurement corrected. N14 remains3/8,phases1/3,full N14 OPEN. NEXT N14.II M04 all actual record-only births/flow intent/stage/emerge/visual/publish/debt/marker/face-boundary writers carry producer source before insertion;preserve304*(N+1),no per-record growth and no lost accepted work under refusal. Then M05 signed boundary and lifecycle,M06 checked producer/transient bounds;M07-M08 final full qualification/commit witness. M03 classification/current observations are not complete producer ceilings or global N. Full N15/N16/P3/P4,A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6/stage exits remain;C_MATRIX,V12 numeric prelaunch,A10 finite provider criterion OPEN before forecast. No new tolerances/W81 scan/audit restart;Release only,all builds/native/GL serial,no parallel agents without acute necessity.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -3892,8 +3892,8 @@
     "status": "CURRENT_EXECUTION_PLAN_WITH_A01_ACCEPTANCE",
     "plan": {
       "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
-      "size_bytes": 185644,
-      "sha256": "f4a73d27345e9cd3a5c61fbdefdedc8f2005e2c23ab75f6020b820734f9eb1bf"
+      "size_bytes": 189593,
+      "sha256": "d3a799cc3bf2cac52342fd654866d4978952fe043dbc1f83d4e461c630486a11"
     },
     "goal_text": {
       "path": "docs/streaming/ENGINE_REMEDIATION_CURRENT_GOAL_2026_12_03.json",
@@ -3904,7 +3904,7 @@
     "completed_packages": 35,
     "total_packages": 42,
     "new_package_acceptances": 0,
-    "next_primary": "A05.N14.II M03 actual retry and known-AIR/light-sample leases;M01/M02 scoped2/8 only,N14 OPEN,A05 13/32,P2 5/8,23cards remain",
+    "next_primary": "A05.N14.II M04 actual record-only/flow/publish/debt producers before insert;M01-M03 scoped3/8 only,N14 OPEN,A05 13/32,P2 5/8,23cards remain",
     "parallel_preparation": [
       "V01 matrix membership",
       "V12 performance protocol",
@@ -5330,6 +5330,31 @@
       "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m02-metadata-execution-r2/checkpoint-r1/n14-m02-acceptance.json",
       "schema": "a05-n14-m02-committed-acceptance.v1",
       "status": "PASS_COMMITTED_SCOPED_N14_M02_METADATA_OWNERS"
+    }
+  },
+  "a05_n14_ii_m03_retry_sample_source_progress_2026_12_04": {
+    "status": "PASS_SCOPED_N14_M03_RETRY_SAMPLE_OWNERS_REQUIRES_COMMITTED_WITNESS",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N14_II_M03_RETRY_SAMPLE_SOURCE_2026_12_04.json",
+      "size_bytes": 13127,
+      "sha256": "4dcee0760869b3273a5b9f1d72d9984de019259d3daf24447aac65832cb55d73"
+    },
+    "contract": {
+      "path": "docs/streaming/S4_02_A05_N14_II_M03_RETRY_SAMPLE_CONTRACT_2026_12_04.json",
+      "size_bytes": 10838,
+      "sha256": "4f126e43d26870612323fcdf5f6327f05a047b94117d3718b389f4b48bf4ac88"
+    },
+    "N14_cases": "3/8",
+    "N14_phases": "1/3",
+    "M03_complete": true,
+    "N14_complete": false,
+    "A05_cases": "13/32",
+    "A05_P2_cases": "5/8",
+    "whole_N_qualified": false,
+    "required_postcommit_witness": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-ii-m03-retry-sample-execution-r2/checkpoint-r1/n14-m03-acceptance.json",
+      "schema": "a05-n14-m03-committed-acceptance.v1",
+      "status": "PASS_COMMITTED_SCOPED_N14_M03_RETRY_SAMPLE_OWNERS"
     }
   }
 }
