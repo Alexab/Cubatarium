@@ -19,7 +19,7 @@ inline Json Inspect(Fixture &f)
   auto &w=f.physical.world;auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();
   const auto *chunk=w.GetBlockWorld().GetChunkManager().GetChunk(f.coord);
   const auto published=cache.GetMeshPublishRevs(f.coord);
-  return {{"publication",cache.GetPublishCount(f.coord)},
+  Json out={{"publication",cache.GetPublishCount(f.coord)},
           {"field_light",chunk?chunk->GetLightFieldRevision():0},
           {"source_geom",mesh.GetChunkMeshRevision(f.coord)},
           {"published_geom",published.geom_rev},{"published_light",published.light_rev},
@@ -34,10 +34,22 @@ inline Json Inspect(Fixture &f)
           {"baked_capture",cache.GetCaptureStore().LightInputsPolicy()==MeshLightInputs::Baked},
           {"actual_flat_pipeline",w.GetLightingPipeline().GetMode()==LightingMode::Flat},
           {"actual_flat_configuration",w.GetBlockWorld().GetLightingConfigurationIdentity()==static_cast<uint64_t>(LightingMode::Flat)}};
+  struct Recent{glm::ivec3 coord;Json rows=Json::array();} recent{f.coord};
+  UJobStageTrace::ForEachNewest(1024,[](const JobStageSpan &span,void *opaque)
+  {
+    auto &r=*static_cast<Recent *>(opaque);
+    if(glm::ivec3(span.cx,span.cy,span.cz)!=r.coord||r.rows.size()>=12)return;
+    r.rows.push_back({{"job",span.job_id},{"stage",UJobStageTrace::StageName(span.stage)},
+      {"reason",UJobStageTrace::TerminalReasonName(span.terminal_reason)},
+      {"source_geom",span.source_geom_rev},{"published_geom",span.published_geom_rev}});
+  },&recent);
+  out["recent_jobs"]=std::move(recent.rows);out["completed_results"]=cache.GetMeshCompletedSize();
+  out["awaiting_light"]=cache.IsGeometryAwaitingLight(f.coord);
+  return out;
 }
 inline void Configure(Fixture &f,const std::string &kind)
 {
-  Native::Require(kind=="flat-cross"||kind=="flat-greedy"||kind=="full-cross","finite async first-mesh case");
+  Native::Require(kind=="flat-cross"||kind=="flat-greedy"||kind=="full-cross"||kind=="flat-stale-cross","finite async first-mesh case");
   f.mode=kind=="full-cross"?LightingMode::Full:LightingMode::Flat;f.block=kind=="flat-greedy"?8:10;
   Native::Configure(f.physical,LightingMode::Flat);
   Native::Require(Native::Finish(f.physical)["complete"],"real baseline predecessor");
@@ -86,12 +98,35 @@ inline void CalculateFull(Fixture &f)
   Native::Require(w.HasCurrentChunkSliceLightSettlement(f.coord),"actual current Full settlement");
   w.GetMeshService().GetCache().MarkDirtyPriority(f.coord,MeshRevisionBumpReason::PriorityWorldCoreRepair);
 }
+inline Json DrainStale(Fixture &f)
+{
+  using Clock=std::chrono::steady_clock;
+  auto &w=f.physical.world;auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();
+  const auto start=Clock::now();size_t ticks=0;
+  while(ticks<2048&&Clock::now()-start<std::chrono::milliseconds(5000)&&cache.GetMeshCompletedSize()==0)
+  {
+    UFrameDeadline::Get().BeginFrame(50);
+    mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),0,4,false,0,0.0,false);
+    ++ticks;std::this_thread::sleep_for(std::chrono::milliseconds(1));
+  }
+  Json out={{"completed_before_edit",cache.GetMeshCompletedSize()}, {"ticks",ticks}};
+  Native::Require(cache.GetMeshCompletedSize()>0&&cache.GetPublishCount(f.coord)==0,"actual completed first result before real edit");
+  w.GetBlockWorld().SetBlock(f.coord*16+glm::ivec3(9,8,8),f.block);
+  cache.MarkDirtyPriority(f.coord,MeshRevisionBumpReason::PriorityWorldCoreRepair);
+  UFrameDeadline::Get().BeginFrame(50);
+  mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),4,0,false,0,0.0,false);
+  out["after"]=Inspect(f);out["second_block_preserved"]=w.GetBlockWorld().GetBlock(f.coord*16+glm::ivec3(9,8,8))==f.block;
+  Native::Require(out["after"]["publication"]==0&&out["after"]["data_preserved"]&&out["second_block_preserved"],"stale actual geometry cannot become a first publication");
+  return out;
+}
 inline Json Run(const std::string &kind)
 {
   Json out={{"schema","async-first-mesh-light.v1"},{"status","FAIL"},{"case",kind},{"B03_complete",false}};
   try
   {
-    Native::Deadline deadline;Fixture f;Configure(f,kind);out["before"]=Inspect(f);out["initial"]=Pump(f,0);
+    Native::Deadline deadline;Fixture f;Configure(f,kind);out["before"]=Inspect(f);
+    if(kind=="flat-stale-cross")out["stale_control"]=DrainStale(f);
+    out["initial"]=Pump(f,0);
     const auto &initial=out["initial"]["actual"];
     Native::Require(out["initial"]["publication_observed"]&&initial["baked_capture"]&&initial["data_preserved"]&&initial["published_draw"],"actual async baked publication and retained draw/data");
     if(f.mode==LightingMode::Flat)
