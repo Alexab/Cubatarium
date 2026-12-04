@@ -21,6 +21,17 @@ struct CooperativeTerrainHandoffSourceProbe
   }
   static void Ready(UWorld &world)
   {if(world.Persistence->ReadTerrainIoInstallSource(world).reads.io_enabled)TerrainIoInstallSourceProbe::Wait(world);}
+  static void ReadyGeneration(UChunkLoadScheduler &scheduler)
+  {
+    struct Idle {
+      bool idle{true};
+      void Pool(const char *,const UJobThreadPool &pool,size_t)
+      {const auto s=pool.GetSnapshot();idle&=!s.pending&&!s.active;}
+    };
+    const auto end=std::chrono::steady_clock::now()+std::chrono::seconds(15);
+    for(;;){Idle state;scheduler.InspectJobPools(state);if(state.idle)return;
+      Require(std::chrono::steady_clock::now()<end,"actual retained-ready generation pool finite completion");std::this_thread::sleep_for(std::chrono::milliseconds(1));}
+  }
   static void Configure(UWorld &world,const std::filesystem::path &root)
   {
     CooperativeTerrainInputSourceProbe::Configure(world);Require(std::filesystem::create_directories(root),"fresh handoff fixture folder");
@@ -83,7 +94,7 @@ struct CooperativeTerrainHandoffSourceProbe
     auto *scheduler=world.Streaming->GetChunkScheduler();Require(scheduler!=nullptr,"actual default streaming scheduler");
     const glm::ivec3 scheduled(-91,0,111);Require(scheduler->RequestLoad(scheduled,1,world.GetProceduralSettings()),"actual handoff generation request");
     scheduler->Tick(world.BlockWorld,0,1,0.0,false,std::nullopt,nullptr,streamer.PrepareTerrainIngress());
-    Require(scheduler->WaitForWorkersIdle(std::chrono::seconds(15)),"actual scheduler worker finite completion");
+    ReadyGeneration(*scheduler);
     const auto queued=View(world);Require(queued.generation.source.known==1&&queued.generation.ready==1,"actual old ready generation output in default handoff source");
     streamer.SetRequiredDataDomain({-121,0,141},0,true);const auto pre_commit=streamer.GetTerrainIngressSource();
     scheduler->Tick(world.BlockWorld,1,0,0.0,false,streamer.GetTerrainColumnAdmissionLimit(),streamer.GetEntryTerrainReserve(),streamer.PrepareTerrainIngress());
