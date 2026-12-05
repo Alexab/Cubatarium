@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "A05.N14.M04.II.B03.C06: Original canonical native53 attempt at frozen source8eab3e46/Release06da5ce1 stopped on first unexpected failure. Actual34 cases/all204 required components PASS;case U35-g05-open-sky-consume-flat hit original220-second first-paint timeout before selected probe;18 cases unexecuted. Independent447-reference attempt proof validates actual raw/unit/route/provenance and exact75/config/source restoration. Preserve all34 PASS and original FAIL35;no aggregate native/C03/C04/C06/B03 acceptance. Existing RequiredPresentationWitness already contains the needed evidence:final configured ring zero missing/unknown/light-unready sections,two publication blockers(3,4,1)/(-2,3,6),Flat physical_field_required=false/field0,drawable predecessors,actual completed CPU jobs repeatedly retired dark_mesh_rejected,geometry generations advance over old publication. Correlated capture stop5/fifo107 is not a proven root cause. Next finite step under FIRST_PAINT_FLAT_REGRESSION contract:use existing archived source/job/owner map;distinguish stale-geometry dark rejection from current-candidate commit,reproduce actual current Flat field0 remesh over predecessor before production fix;four fixed F1-F4 current Flat/Full uncomputed-to-computed/Flat stale/sync counterparts,existing affected async4 controls,original input/identity/revision floors. No blind native retry,new instrumentation unless existing witnesses miss a required operand,no disabling readiness or Full settlement,no timing relaxation. After evidenced correction/dependency dispositions freeze new original53 attempt;then original final8 C02/all83,current9 routes/source omission+restore and exact41 physical/11 logical inventory/owner proof,independent full C01-C06/B03 receipt,index/ledger/plan,commit/witness. Prepared final83 driver not executed. Accepted unit74/1283 actual,original1290 logical+4 additional sites,G01 Full physical proof,native4/strict160/legacy1803/371 retained subject to real dependency effects. B03 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/OS-disk enumeration.",
+  "next_action": "A05.N14.M04.II.B03.C06: Local first-paint Flat failure corrected at b805f1ab7 after genuine unchanged-engine counterexamples. Actual CPU current job retirement had source_geom==desired_geom and DarkMeshRejected;Full uncomputed guard and escaped stale control behaved correctly. Same immutable fixture now passes all F1-F4:current async Flat field0 remesh,current synchronous Flat field0 remesh,Full retained predecessor until real calculation,and escaped stale Flat rejection/current successor. Original async4 also PASS at frozen fixed source;independent reader verifies exact two current-candidate renderer decisions and unchanged stale/Full bodies,no new fields/heap owners. Original r1 compile FAIL,r2 pipeline prerequisite failures,r3 old semantic counterexamples and native53 attempt34 PASS/one first-paint FAIL/18 unexecuted retained. This scoped local4+4 receipt does not requalify native53,current C03/C04/C06/B03/G06/fullB05 or all older changed renderer consumers. Next finite step:register exact dependency dispositions before reusing affected unit74/1290 logical+4 additional current sites,G01 Full,native4/strict160/legacy1803/371;do not blindly rerun accepted unaffected work. Rebuild canonical Release/provenance for the real source change,freeze new original native53 membership and unchanged75/config/deadlines/six components;execute original failed U35 first as regression confirmation,then all other required members under same frozen code with explicit reuse/requalification dispositions. Preserve original IDs/acceptance;no blind retry or timeout relaxation. Then final original8 C02/all83,current9 routes/source omission+restore and exact41 physical/11 logical inventory/source/owner map,independent full C01-C06/B03 receipt,index/ledger/plan,commit/witness. Prepared final83 driver not executed. B03 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/OS-disk enumeration.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -4934,6 +4934,33 @@
       "bytes": 4540
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-native53-current-r1/checkpoint-attempt-r1/native53-attempt.json",
+    "B03_contract_cases": "4/6"
+  },
+  "a05_n14_m04_b03_c06_first_paint_flat_fix_progress_2026_12_05": {
+    "status": "PASS_SCOPED_FLAT_CURRENT_REMESH4_ORIGINAL_ASYNC4_NATIVE_OPEN",
+    "regression_cases_pass": 4,
+    "original_async_cases_pass": 4,
+    "baseline_current_flat_counterexamples": 2,
+    "full_uncomputed_control_pass": true,
+    "escaped_flat_stale_control_pass": true,
+    "sync_flat_current_pass": true,
+    "only_renderer_decisions_changed": true,
+    "fixture_changed_after_baseline": false,
+    "original_stale_and_Full_bodies_preserved": true,
+    "new_heap_owners_or_fields": 0,
+    "canonical_rebuilt": false,
+    "native_cases_executed": 0,
+    "native53_complete": false,
+    "C04_complete": false,
+    "C06_complete": false,
+    "B03_complete": false,
+    "B05_complete": false,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_C06_FIRST_PAINT_FLAT_FIX_PROGRESS_2026_12_05.json",
+      "sha256": "b40637c3d9cc09a9e804540e66d4f5f78b7ce1ca400981d629a956d3577f1969",
+      "bytes": 5171
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-first-paint-flat-fixed-r1/checkpoint-r1/first-paint-flat-fix-acceptance.json",
     "B03_contract_cases": "4/6"
   }
 }
