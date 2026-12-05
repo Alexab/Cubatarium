@@ -2469,7 +2469,7 @@
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N14_M04_II_B03_C04_CURRENT_RENDERER_FAULTS_NATIVE_OPEN",
+        "status": "IN_PROGRESS_P2_N14_M04_II_B03_C04_NATIVE_OPEN",
         "certificate": {
           "path": "docs/streaming/S4_02_A05_N13_DIRECT_MUTATION_SOURCE_2026_12_04.json",
           "size_bytes": 31218,
@@ -3023,7 +3023,7 @@
           "phaseIII_cases_total": 2
         },
         "record_only_source_execution": {
-          "status": "IN_PROGRESS_M04_II_B03_C04_CURRENT_RENDERER_FAULTS_NATIVE_OPEN",
+          "status": "IN_PROGRESS_M04_II_B03_C04_NATIVE_OPEN",
           "contract": {
             "path": "docs/streaming/S4_02_A05_N14_RECORD_ONLY_CONTRACT_2026_12_04.json",
             "size_bytes": 7993,
@@ -3109,7 +3109,7 @@
             "sha256": "d45542248d416fe007608aa8149b9c9f9ca42f6a8528a99ca94cfe005a1d187e"
           },
           "record_birth_source_execution": {
-            "status": "IN_PROGRESS_B03_C04_LIFECYCLE_DONE_CURRENT_RENDERER_FAULTS_NATIVE_OPEN",
+            "status": "IN_PROGRESS_B03_C04_FINALIZATION_OWNERSHIP_DONE_NATIVE_OPEN",
             "contract": {
               "path": "docs/streaming/S4_02_A05_N14_II_M04_RECORD_BIRTH_CONTRACT_2026_12_04.json",
               "size_bytes": 13065,
@@ -3154,7 +3154,7 @@
             "last_completed_case": "B02",
             "last_completed_phase": "M04.I",
             "current_phase": "M04.II",
-            "current_substep": "B03_C04_CURRENT_RENDERER_FAULTS_NATIVE4_STRICT_THEN_C06",
+            "current_substep": "B03_C04_NATIVE4_STRICT_THEN_C06",
             "B01_complete": true,
             "B02_complete": true,
             "M04_complete": false,
@@ -3589,6 +3589,33 @@
                 "notification_positions": 98,
                 "finalization_positions": 273
               },
+              "native_C04_cases_executed": 0,
+              "C04_complete": false,
+              "C06_complete": false,
+              "B03_complete": false,
+              "B05_complete": false,
+              "B03_contract_cases": "4/6"
+            },
+            "c04_current_renderer_fault_progress": {
+              "status": "PASS_CURRENT_ORIGINAL371_FULL_FINALIZATION_OWNERSHIP_NATIVE_C04_OPEN",
+              "certificate": {
+                "path": "docs/streaming/S4_02_A05_N14_M04_B03_C04_CURRENT_RENDERER_FAULT_PROGRESS_2026_12_05.json",
+                "sha256": "ac0baf92f215f4071525b507c4344a79f340c7029de1b724a806b878af933cfb",
+                "size_bytes": 6583
+              },
+              "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r3/checkpoint-current-renderer-faults-r1/current-renderer-faults-acceptance.json",
+              "current_original_notification_positions_pass": 98,
+              "current_original_finalization_positions_pass": 273,
+              "total_current_original_positions_pass": 371,
+              "scoped_lifecycle_cases_complete": [
+                "L1",
+                "L2",
+                "L3",
+                "L4",
+                "L5",
+                "L6"
+              ],
+              "full_finalization_ownership_gate_complete": true,
               "native_C04_cases_executed": 0,
               "C04_complete": false,
               "C06_complete": false,
@@ -4324,7 +4351,7 @@
         "raw_refs_verified": 2458,
         "agent_count_launched": 0
       },
-      "next_action": "A05.N14.M04.II.B03.C04:actual L2 ready32/newcomer/count/time,L4 all3 completed cancel domains/late shared credit,L5 completed folder switch/new cancellation/old result and L6 optional queue withdrawal/round clamp/current3 publications PASS on31eb78b8c source. Observed existing B05 work-revision dependency corrected only in synchronous greedy producer:actual registry generation,nonzero cold initialization,physical-only in-flight behavior preserved;Full/Flat real4 admissions/current publication PASS. Current original notification4 retains40/12/36/10 exact ordered arrays. Current finalization72/164/37 physical positives/current consumers PASS;shorter artifact root112 changed path-buffer bytes,explicit root118 equal to original restores all original exact arrays;preserve shorter-root FAIL. Current affected9 routes/all83 C02 positions,N11 read/save/install/default plus field5 and original invalid-restores3 PASS. Next finite D03:requalify original98 notification and273 finalization fault positions on current renderer with exact frozen memberships,using registered equal-length finalization root protocol;do not reread/replace original positions. Then canonical native4 using shared actual setup/operation/consumer and strict acceptance-reader negative controls;independent original C04 then final C06/fullB03 receipt/index/ledger/commit/witness. Current finalization ownership gate remains OPEN pending current affected fault proof;all lifecycle cases now have scoped evidence. C01/C02/C03/C05 accepted4/6,C04/C06/B03/G06 and fullB05 OPEN;M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all original B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6,actual unknown B04/default. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no audit restart/agents/W81 OS scans/new tolerances."
+      "next_action": "A05.N14.M04.II.B03.C04:current renderer-dependent original notification98 and finalization273 refusal positions ALL371 PASS on source78a29dc18e16173d11ee4d5776e176f2e9104e8f1826244ad864788d608c2fd3. Current actual7 positives preserve every original ordered byte array40/12/36/10 and72/164/37;finalization uses actual original-length118 report/world root. Every original refusal reaches the actual ordinary-new denial,retains data/predecessor/sole pending or executable successor,identical retry and actual current3 publications or repaired4 terrain slices. F1/F2/F3 and all L1-L6 completed-owner finalization gate now independently verified;current L1 real restore2+1/L3 complete replay join each F1 process,prior L2/L4/L5/L6 exactly same whole source/EXE accepted atb6888e9a4. Exact dependency reuse also retains current2 sync Full/Flat,9 routes/all83 C02,N11four+field and invalid3;no new build or repeated audit. Next:canonical native4 trusted-sticky-standard/consume xFull/Flat via shared actual save/load setup/operation/consumer;register finite adapter/launcher/strict reader controls before code. Preserve actual profile,world/input/epoch/incarnation/field/current-publication joins,all6 required native components,strict-no-relocation,normal shutdown and exact75-file/config restoration. Strict controls must reject missing trusted admission,wrong world/input,wrong profile,missing retained owner/premature erase,stale field/publication and consumer absence;unsupported/unreached remains incomplete. Then independent original C04 and final C06/fullB03 receipt/index/ledger/commit/witness;reuse unchanged actual unit dependencies,do not automatically rerun371 after app-only adapters. Before fullB03,D04 must explicitly resolve actual physical-versus-baked producer/consumer dependencies of accepted G01-G05:ConfigureEnclosure uses the changed baked synchronous bootstrap,so physical-branch equivalence alone cannot authorize blanket reuse. Requalify only genuinely affected rows or provide their exact dependency proof;do not restart the accepted whole audit. C01/C02/C03/C05 accepted4/6,C04/C06/B03/G06/fullB05 OPEN;M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all original B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6,actual unknown B04/default. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no audit restart/agents/W81 OS scans/new tolerances."
     },
     {
       "id": "A06",
@@ -5180,6 +5207,33 @@
       "notification_positions": 98,
       "finalization_positions": 273
     },
+    "native_C04_cases_executed": 0,
+    "C04_complete": false,
+    "C06_complete": false,
+    "B03_complete": false,
+    "B05_complete": false,
+    "B03_contract_cases": "4/6"
+  },
+  "a05_n14_m04_b03_c04_current_renderer_fault_progress_2026_12_05": {
+    "status": "PASS_CURRENT_ORIGINAL371_FULL_FINALIZATION_OWNERSHIP_NATIVE_C04_OPEN",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_C04_CURRENT_RENDERER_FAULT_PROGRESS_2026_12_05.json",
+      "sha256": "ac0baf92f215f4071525b507c4344a79f340c7029de1b724a806b878af933cfb",
+      "size_bytes": 6583
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r3/checkpoint-current-renderer-faults-r1/current-renderer-faults-acceptance.json",
+    "current_original_notification_positions_pass": 98,
+    "current_original_finalization_positions_pass": 273,
+    "total_current_original_positions_pass": 371,
+    "scoped_lifecycle_cases_complete": [
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L5",
+      "L6"
+    ],
+    "full_finalization_ownership_gate_complete": true,
     "native_C04_cases_executed": 0,
     "C04_complete": false,
     "C06_complete": false,
