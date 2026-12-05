@@ -12,6 +12,24 @@ struct Watch
   {if(auto *w=Active){if(w->attempts<w->sizes.size())w->sizes[w->attempts]=bytes;++w->attempts;}}
   struct Scope{explicit Scope(Watch &w){Active=&w;observation::BeforeAttempt=Observe;}~Scope(){Active=nullptr;observation::BeforeAttempt=nullptr;}};
 };
+struct SetupBirthWatch
+{
+  UWorld &world;Json &trace;uint64_t revision{};std::array<unsigned,16> cells{};std::array<unsigned,16> kinds{};size_t count{};
+  static inline SetupBirthWatch *Active{};
+  static void Observe(size_t bytes) noexcept
+  {
+    auto *w=Active;if(!w||bytes!=304)return;const auto &store=w->world.GetColumnRecords();
+    const auto source=store.ReadBirthSource();if(store.Find({0,0})||!source.has_last||source.last.column!=glm::ivec2(0)||source.revision<=w->revision)return;
+    w->revision=source.revision;if(w->count<w->cells.size()){w->cells[w->count]=static_cast<unsigned>(source.last.api);w->kinds[w->count]=static_cast<unsigned>(source.producer.View().kind);++w->count;}
+  }
+  explicit SetupBirthWatch(UWorld &w,Json &out):world(w),trace(out){Active=this;observation::BeforeAttempt=Observe;}
+  ~SetupBirthWatch()
+  {
+    Active=nullptr;observation::BeforeAttempt=nullptr;Json rows=Json::array();
+    for(size_t n=0;n<count;++n)rows.push_back({{"store_api_cell",cells[n]},{"semantic_producer_kind",kinds[n]}});
+    trace["actual_setup_before_node_cells"]=std::move(rows);
+  }
+};
 inline Json Run(const std::string &path,const std::string &profile,int prefix,const std::filesystem::path &report)
 {
   Json out={{"schema","b03-real-trusted-sticky-prefix.v1"},{"status","FAIL"},{"path",path},{"profile",profile},{"prefix",prefix},
@@ -21,8 +39,9 @@ inline Json Run(const std::string &path,const std::string &profile,int prefix,co
   {
     Native::Require((profile=="full"||profile=="flat")&&prefix>=-1&&prefix<64,"finite trusted sticky profile/cutoff");
     Native::Deadline deadline;Shared::Fixture fixture;
-    Shared::Configure(fixture,path,profile=="full"?LightingMode::Full:LightingMode::Flat,
-      std::filesystem::path(report.string()+".data"),out["setup_trace"]);
+    {SetupBirthWatch setup_watch(fixture.physical.world,out["setup_trace"]);
+      Shared::Configure(fixture,path,profile=="full"?LightingMode::Full:LightingMode::Flat,
+        std::filesystem::path(report.string()+".data"),out["setup_trace"]);}
     out["physical_setup"]=fixture.setup;Watch watch;size_t attempts{},refusals{};bool propagated=false;
     if(prefix<0){Watch::Scope observed(watch);Shared::Operation(fixture);attempts=watch.attempts;}
     else

@@ -63,11 +63,14 @@ struct RelitTrustedStickyCases
     Native::Require(io.IsColumnLightComplete({0,0}),"actual finalized source authorizes light-complete metadata");
     Native::Require(io.RequestAsyncTerrainColumnSave(w,{0,0,0}),"actual complete source column save admission");Drain(f);
     trace["source_save_acknowledged"]=io.IsAsyncChunkIoQuiescent();
+    trace["after_save_ack"]=State(f);
     f.incarnation_before=w.GetBlockWorld().GetChunkManager().GetChunk(p.coord)->GetIncarnation();
     // Real resident retirement precedes the public read. Keep the immutable
     // rendered predecessor so admission cannot be mistaken for publication.
     for(int cy=-4;cy<=-2;++cy)w.GetBlockWorld().GetChunkManager().RemoveChunk({0,cy,0});
+    trace["after_resident_retirement"]=State(f);
     w.ClearColumnEmergeState({0,0});
+    trace["before_actual_load"]=State(f);
     const auto admitted=io.RequestAsyncTerrainColumnLoad(w,{0,0,0},4242);
     trace["load_admission"]=static_cast<unsigned>(admitted);
     Native::Require(admitted==TerrainColumnRead::Pending,"actual saved-column async load admitted");Drain(f);
