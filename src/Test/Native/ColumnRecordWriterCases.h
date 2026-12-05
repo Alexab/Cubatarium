@@ -4,12 +4,15 @@
 #include "World/Lighting/IULightingPipeline.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
 #include "World/Lighting/RelightResultInstall.h"
+#include "World/Persistence/WorldPersistence.h"
+#include "World/Streaming/WorldStreaming.h"
 #include "Render/Lighting/SectionRenderLightBindings.h"
 #include "Render/Backend/RenderBackendCaps.h"
 #include "Core/FrameDeadline.h"
 #include <nlohmann/json.hpp>
 #include <array>
 #include <cstring>
+#include <filesystem>
 #include <stdexcept>
 
 namespace cutum
@@ -206,6 +209,18 @@ struct ColumnRecordNativeWriterProbe
     f.admission_birth=w.ColumnRecords.ReadBirthSource();
     Require(w.ColumnRecords.Size()==(kind=="focus"&&mode==LightingMode::Full?1:0)&&!mesh.IsChunkMeshDirty(f.coord),"B03 real enclosure record prerequisite");
     if(kind=="focus"&&mode==LightingMode::Full)Require(f.census>0&&w.IsPendingLightBeforeMesh({0,0}),"B03 actual pending/missing-sibling focus admission prerequisite");
+  }
+  static UWorldPersistence &Persistence(UWorld &world)
+  {return *world.Persistence;}
+  static void EnableFixturePersistence(Enclosure &f,const std::filesystem::path &root)
+  {
+    auto &w=f.world;
+    Require(std::filesystem::create_directories(root),"fresh owned physical IO fixture directory");
+    w.ProceduralTemplate.AsyncChunkIo=true;
+    w.Persistence->SetChunkWriteFormat(ChunkWriteFormat::Binary);
+    w.Persistence->SetWorldFolderPath(root.string());
+    w.Streaming->EnsureStreamer(w.BlockWorld,*w.BlockRegistry,0,w.ProceduralTemplate);
+    Require(w.Streaming->GetStreamer()!=nullptr,"actual trusted-load streamer prerequisite");
   }
   static ColumnRecordProducerKind EnclosureOrigin(const Enclosure &f)
   {
