@@ -1,0 +1,154 @@
+{
+  "status": "PASS_SCOPED_LIFECYCLE46_CURRENT_G03_UNIT98_ORIGINAL105_NATIVE_OPEN",
+  "source_sha256": "8eab3e46eab4c964f6df2607de1dd06f9ae2edad18d85127224f065cc4b641db",
+  "current_lifecycle_positives": 2,
+  "actual_lifecycle_refusals": 46,
+  "original_lifecycle_logical_obligations": 49,
+  "lifecycle_guarded_absence_obligations": 3,
+  "original_flat_slot_mapping": [
+    {
+      "original_flat": 0,
+      "current_flat": 0,
+      "disposition": "SAME_ORDERED_OPERATION_SOURCE"
+    },
+    {
+      "original_flat": 1,
+      "current_flat": 1,
+      "disposition": "SAME_ORDERED_OPERATION_SOURCE"
+    },
+    {
+      "original_flat": 2,
+      "current_flat": 2,
+      "disposition": "SAME_ORDERED_OPERATION_SOURCE"
+    },
+    {
+      "original_flat": 3,
+      "current_flat": 3,
+      "disposition": "SAME_ORDERED_OPERATION_SOURCE"
+    },
+    {
+      "original_flat": 4,
+      "current_flat": 4,
+      "disposition": "SAME_ORDERED_OPERATION_SOURCE"
+    },
+    {
+      "original_flat": 5,
+      "current_flat": 5,
+      "disposition": "SAME_ORDERED_OPERATION_SOURCE"
+    },
+    {
+      "original_flat": 6,
+      "current_flat": 6,
+      "disposition": "SAME_ORDERED_OPERATION_SOURCE"
+    },
+    {
+      "original_flat": 7,
+      "current_flat": 7,
+      "disposition": "SAME_ORDERED_OPERATION_SOURCE"
+    },
+    {
+      "original_flat": 8,
+      "current_flat": 8,
+      "disposition": "SAME_ORDERED_OPERATION_SOURCE"
+    },
+    {
+      "original_flat": 9,
+      "current_flat": 9,
+      "disposition": "SAME_ORDERED_OPERATION_SOURCE"
+    },
+    {
+      "original_flat": 10,
+      "current_flat": 10,
+      "disposition": "SAME_ORDERED_OPERATION_SOURCE"
+    },
+    {
+      "original_flat": 11,
+      "current_flat": 11,
+      "disposition": "SAME_ORDERED_OPERATION_SOURCE"
+    },
+    {
+      "original_flat": 12,
+      "current_flat": 12,
+      "disposition": "SAME_ORDERED_OPERATION_SOURCE"
+    },
+    {
+      "original_flat": 13,
+      "current_flat": 13,
+      "disposition": "SAME_ORDERED_OPERATION_SOURCE"
+    },
+    {
+      "original_flat": 14,
+      "current_flat": "GUARDED_NO_REDUNDANT_REQUEST",
+      "accepted_actual_cold_site": 15,
+      "same_reachable_current_cold_full_refusal": 18,
+      "disposition": "CORRECTED_REVISION_ELIMINATES_REDUNDANT_REMESH"
+    },
+    {
+      "original_flat": 15,
+      "current_flat": "GUARDED_NO_REDUNDANT_REQUEST",
+      "accepted_actual_cold_site": 16,
+      "same_reachable_current_cold_full_refusal": 19,
+      "disposition": "CORRECTED_REVISION_ELIMINATES_REDUNDANT_REMESH"
+    },
+    {
+      "original_flat": 16,
+      "current_flat": 16,
+      "disposition": "SAME_COLUMN_INITIALIZATION_TRANSFERRED"
+    },
+    {
+      "original_flat": 17,
+      "current_flat": "GUARDED_NO_REDUNDANT_REQUEST",
+      "accepted_actual_cold_site": 18,
+      "same_reachable_current_cold_full_refusal": 21,
+      "disposition": "CORRECTED_REVISION_ELIMINATES_REDUNDANT_REMESH"
+    },
+    {
+      "original_flat": 18,
+      "current_flat": 14,
+      "disposition": "SAME_REQUIRED_FIRSTMESH_SITE"
+    },
+    {
+      "original_flat": 19,
+      "current_flat": 15,
+      "disposition": "SAME_REQUIRED_FIRSTMESH_SITE"
+    },
+    {
+      "original_flat": 20,
+      "current_flat": 17,
+      "disposition": "SAME_REQUIRED_FIRSTMESH_SITE"
+    }
+  ],
+  "current_G03_unit_cases": 4,
+  "current_G03_actual_refusals": 98,
+  "original_G03_logical_obligations": 105,
+  "G03_guarded_absence_obligations": 7,
+  "current_G03_unit_dependency_complete": true,
+  "current_G03_native_complete": false,
+  "full_G03_complete": false,
+  "C04_complete": false,
+  "C06_complete": false,
+  "B03_complete": false,
+  "B05_complete": false,
+  "schema": "s4.02.b03.c06.g03-lifecycle-progress.v1",
+  "date": "2026-12-05",
+  "tested_head": "6b5ff9154badf663c4cbbb9eb778749b4a7bccfd",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-g03-lifecycle-current-r1\\independent-verification.json",
+    "sha256": "e8c69aaee0fde6f780a3f7624e58fc4ab2a5f6d077a77ba9b2cdb718a11c856a",
+    "bytes": 65995
+  },
+  "observation_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_C06_G03_LIFECYCLE_OBSERVATION_2026_12_05.json",
+    "sha256": "e473eb7e5a48194a0277d076366acfffd886d5eb4ba5c68bed6e1317dbe98ffe",
+    "bytes": 2631
+  },
+  "prefix_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_C06_G03_LIFECYCLE_PREFIX_CONTRACT_2026_12_05.json",
+    "sha256": "c4b10029ff2a7b282d8b3ea6796bbeb06599cf184d242c00a40aa53abd0c28b4",
+    "bytes": 4925
+  },
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g03-lifecycle-current-r1/checkpoint-lifecycle-r1/lifecycle-acceptance.json",
+  "next_action": "A05.N14.M04.II.B03.C06: All4 current G03 cold/lifecycle unit dependencies now qualified at exact source8eab3e46. Full cold/lifecycle original32/28 unchanged;Flat cold24->20 and lifecycle21->18 explicitly mapped.98 actual current cutoff processes plus7 guarded no-redundant-request obligations retain all105 original logical positions;do not report105 current failures or silently remove original IDs. Both actual lifecycle profiles retain resident owners,normal record retirement,new incarnation,reload,immutable predecessor,data,same-input retry/equivalent/passive-accounting and actual current consumer. Accepted Cold counterfactual/site proof reused at unchanged complete source;no repeated diagnostics,source edits or builds. G03 native4 and full G03/C04/C06/B03/G06/fullB05 remain OPEN. Next finite step:register and observe original G04 current/stale/owned/pending/partial xFull/Flat10 positive cases and exact original250 positions before any new cutoff extension;resolve actual changed sites from real producer->queue->owner->install->consumer,retain accepted current G03 receipts. Then original G05/async/required/retirement/world cases,current53 native routes,final8 C02/all83,exact41-physical/11-logical inventory/source omission+restore and independent full C04/C06/B03 acceptance. Existing current nine Release routes/source control/native4/371 reused only at exact actual dependencies;no S0-S6 audit restart. Original68 positive case IDs,1150 logical refusal obligations,53 native cases preserved. C01/C02/C03/C05 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/OS-disk enumeration."
+}
