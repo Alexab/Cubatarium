@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "A05.N14.M04.II.B03.C04:production IO ordering fix d7e1d23f42bc37ccf529aea52993395970ca297d saved. Original Standard/Consume x Full/Flat positives4 PASS;all98 original notification allocation cutoffs PASS;N11 read/save/install/default plus field ownership5 PASS. Existing diagnostic trace proves actual restore2+1 before disk finalization,no target flag clear,and real trusted sticky/current consumer. Actual host compiler prices pending node+8 bytes,max32 rows+256 bytes,local ready array384;World/persistence inline unchanged,full B06 ABI remains OPEN. Verified partial progress only,C04 not accepted. Next:three actual missing/corrupt/foreign persisted-input controls;actual finalization refusal and bounded/fair/cancel/duplicate/folder-switch staging controls;canonical native4 plus strict reader controls;current affected9 routes/all83 C02 cutoffs;independent original C04 then C06/fullB03 receipt/index/ledger/commit/witness. Preserve real unknown neighbor Intent/B04 and known current W02 Emerge. C01/C02/C03/C05 accepted4/6;C04/C06/B03/G06 OPEN,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. All original B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6 retained. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no completion forecast. Sequential root,Release only,no audit restart/agents/W81 OS scans/new tolerances.",
+  "next_action": "A05.N14.M04.II.B03.C04:original invalid-restores3 now PASS on d4c8bda91 current Release source,with actual missing/corrupt loader rejection,foreign saved geometry content_mismatch (restore2/reject1),no false Full trust,data/predecessor retained,actual FIFO recovery and current3 publication. Original4 positives pass with unchanged40/12/36/10 ordered requests;production and original shared bodies byte-identical to prior accepted IO-ordering source. Prior all98 notification cutoffs remain pinned;this is not a new98 execution. Next original C04 dependency:actual completed-owner finalization allocation refusal and bounded/fair staging,cancel/duplicate/folder-switch/empty optional queue controls;then canonical native4/strict acceptance-reader controls,current final affected9 routes/all83 C02 cutoffs and independent C04 then C06/fullB03 receipt/index/ledger/commit/witness. Keep C01/C02/C03/C05 accepted4/6;C04/C06/B03/G06 OPEN,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6 and real unknown B04/default source. C_MATRIX,V12 numeric prelaunch,A10 final proof remain unresolved. Sequential root,Release only,no audit restart/agents/W81 OS scans/new tolerances or forecast.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -5027,6 +5027,20 @@
     "original_notification_cutoffs_pass": 98,
     "current_IO_and_field_routes_pass": 5,
     "native_C04_cases_executed": 0,
+    "C04_complete": false,
+    "C06_complete": false,
+    "B03_complete": false,
+    "B03_contract_cases": "4/6"
+  },
+  "a05_n14_m04_b03_c04_invalid_restore_progress_2026_12_05": {
+    "status": "PASS_SCOPED_ORIGINAL_THREE_INVALID_RESTORES_C04_OPEN",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_C04_INVALID_RESTORE_PROGRESS_2026_12_05.json",
+      "sha256": "e310e3609d264077bc6aa19862fc8c35f78e7270a79145e37bf2df5c29d5533a",
+      "size_bytes": 5774
+    },
+    "original_invalid_restore_controls_pass": 3,
+    "original_positive_cases_pass": 4,
     "C04_complete": false,
     "C06_complete": false,
     "B03_complete": false,
