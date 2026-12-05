@@ -3154,7 +3154,7 @@
             "last_completed_case": "B02",
             "last_completed_phase": "M04.I",
             "current_phase": "M04.II",
-            "current_substep": "B03_C06_LEGACY_FOCUS_FLAT24_REAL_SITE_MAPPING_BEFORE_NATIVE53",
+            "current_substep": "B03_C06_CANONICAL_NATIVE53_THEN_FINAL_SOURCE_AGGREGATE",
             "B01_complete": true,
             "B02_complete": true,
             "M04_complete": false,
@@ -3775,6 +3775,31 @@
                 "bytes": 6480
               },
               "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-legacy-enclosure-current-r1/checkpoint-r1/legacy-acceptance.json",
+              "B03_contract_cases": "4/6"
+            },
+            "c06_legacy_focus_current_progress": {
+              "status": "PASS_CURRENT_LEGACY_UNIT6_ACTUAL140_ORIGINAL140_PLUS4_NEW_NATIVE_OPEN",
+              "diagnostic_variants": 4,
+              "ordinary_focus_positives": 1,
+              "current_focus_actual_refusals": 24,
+              "legacy_current_unit_cases": 6,
+              "legacy_current_actual_refusals": 140,
+              "legacy_original_logical_obligations": 140,
+              "legacy_mapped_original_actual_positions": 136,
+              "legacy_original_guarded_absence_obligations": 4,
+              "legacy_additional_actual_current_sites": 4,
+              "legacy_unit_dependency_complete": true,
+              "current_native_complete": false,
+              "C04_complete": false,
+              "C06_complete": false,
+              "B03_complete": false,
+              "B05_complete": false,
+              "certificate": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_C06_LEGACY_FOCUS_CURRENT_PROGRESS_2026_12_05.json",
+                "sha256": "dc14e9f0b3c1fa9e8513760f4fc4d4a3118e9f8e51b4271f0fddb01a4374f1fe",
+                "bytes": 10001
+              },
+              "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-legacy-focus-diagnostic-r1/checkpoint-r1/legacy-focus-acceptance.json",
               "B03_contract_cases": "4/6"
             }
           }
@@ -4505,7 +4530,7 @@
         "raw_refs_verified": 2458,
         "agent_count_launched": 0
       },
-      "next_action": "A05.N14.M04.II.B03.C06: Accepted registered affected cohort68 remains complete exactly as scoped at bacbfcfb1:68 current positives,1143 actual current refusals+7 explicit accepted G03 guarded absences=1150 original logical positions,all IDs retained. Scoped dependency reconciliation found older original enclosure6/140 outside that finite cohort:their accepted source6ae0846a at d740da871 uses the old baked sync content/light hash,where current8eab3e46 uses real MeshRevisions generation. G06 C03 explicitly retains this original evidence;unchanged fixture body alone cannot reuse old140. All6 original current functional positives PASS. Five preserve exact arrays and all original116 actual cutoffs now PASS. Original focus/flat remains OPEN:count24 unchanged but ordered sizes differ,actual central dirty changes true->false and admission count2 unchanged. No changed-row fault extension or size-only site inference;all original24 IDs/old evidence retained. Next finite step:register actual legacy focus Full/Flat current/old-sync-only causal stack/site plus per-slice owner/revision observations,using existing isolated allocation callback and fixed static buffers only. No queue/registry getters inside allocation callback;state reads before/after,prewarm Windows unwinding,reentrant0 and exact uninstrumented arrays required. Keep canonical untouched;finally restore exact two source bytes/whole8eab snapshot and normal Release unit rebuild. Reuse accepted G03 causal/source-site receipts only where actual legacy input/owner correspondence is proven. Then freeze explicit original24/new-current-slot map and actual current refusal obligations before extending focus/flat. Do not recover old arrays by reverting the renderer fix or adding dummy work. Legacy full140,C03/C04/C06/B03/G06/fullB05 aggregate remain OPEN. After this original legacy dependency,freeze/run original canonical native53 (47 settled/focus/planner/GPU selectors +6 focus/relit-dark/relit-bright Full/Flat),all six required components/actual profile/queried GL/current consumer/strict-no-relocation/exact75-file+config restoration. Existing current canonical EXE/source/provenance reused unless real dependency changes. Then final8 C02/all83,current9 routes/source omission+restore and exact41-physical/11-logical inventory/source/owner map,independent full C04/C06/B03 receipt,index/ledger/plan,commit/witness. Protect accepted cohort68/G01 physical/native4/strict160/legacy1803/371,do not restart S0-S6 audit. C01/C02/C03/C05 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/OS-disk enumeration."
+      "next_action": "A05.N14.M04.II.B03.C06: Original older enclosure6 current unit dependency now qualified at exact restored8eab3e46. Accepted unchanged5/116 real cutoffs reused;legacy focus/flat current ordinary positive+all24 actual cutoffs PASS. Four real current/old-sync-only Full/Flat controls preserve exact respective arrays and actual data/predecessor/source/retry/current consumer,reentrant0,fixed static stack buffers. MAP/site/per-slice proof shows old central hash3/work1 remints unneeded priority Remesh plus lower FirstMesh;correct work1/publication1 skips central and admits both missing lower/upper FirstMesh owners. Explicit original24 map retains20 reachable positions and4 guarded original central-request absences,with identical actual profile-independent owner/rollback sites denied at accepted current legacy Full16/17/18/20. ColumnCounts initialization transfers to lower FirstMesh. Four additional actual current positions18-21 are required upper FirstMesh queue growth24/membership32/age40/revision40;never substitute them for old IDs or infer mapping from equal counts. Current legacy actual140=116+24;original legacy140=136 mapped reachable+4 guarded;additional current4 sites are included in actual140. All original IDs and histories retained. Exact original header/renderer bytes/whole source restored,normal Release unit rebuilt,canonical unchanged;no permanent engine/test code change. Accepted cohort68 remains unchanged as scoped:1143 actual+7 guarded=1150 original logical obligations. Combined current unit cohorts comprise74 original positives,1283 actual current refusals,1290 original logical obligations (1279 reachable original+11 guarded) and4 additional current sites. No native/C03/C04/C06/B03/G06/fullB05 aggregate acceptance from unit cohorts. Next finite step:freeze canonical native53 original membership,47 settled/focus/planner/GPU selectors plus6 focus/relit-dark/relit-bright Full/Flat. Use unchanged canonical Release EXE/source/provenance,all six original required components,actual requested/active profile and queried GL,real retained owner/current consumer,strict-no-relocation and exact75-file/config restoration. Compare invariant setup and within-report joins,not process-specific identities/timings. Do not rerun accepted unit cohorts/G01 physical/native4/strict160/legacy1803/371 without actual dependency change. Then final8 C02/all83,current9 routes/source omission+restore and exact41-physical/11-logical inventory/source/owner map at frozen final code,independent full C04/C06/B03 receipt,index/ledger/plan,commit/witness. C01/C02/C03/C05 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/OS-disk enumeration."
     },
     {
       "id": "A06",
@@ -5547,6 +5572,31 @@
       "bytes": 6480
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-legacy-enclosure-current-r1/checkpoint-r1/legacy-acceptance.json",
+    "B03_contract_cases": "4/6"
+  },
+  "a05_n14_m04_b03_c06_legacy_focus_current_progress_2026_12_05": {
+    "status": "PASS_CURRENT_LEGACY_UNIT6_ACTUAL140_ORIGINAL140_PLUS4_NEW_NATIVE_OPEN",
+    "diagnostic_variants": 4,
+    "ordinary_focus_positives": 1,
+    "current_focus_actual_refusals": 24,
+    "legacy_current_unit_cases": 6,
+    "legacy_current_actual_refusals": 140,
+    "legacy_original_logical_obligations": 140,
+    "legacy_mapped_original_actual_positions": 136,
+    "legacy_original_guarded_absence_obligations": 4,
+    "legacy_additional_actual_current_sites": 4,
+    "legacy_unit_dependency_complete": true,
+    "current_native_complete": false,
+    "C04_complete": false,
+    "C06_complete": false,
+    "B03_complete": false,
+    "B05_complete": false,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_C06_LEGACY_FOCUS_CURRENT_PROGRESS_2026_12_05.json",
+      "sha256": "dc14e9f0b3c1fa9e8513760f4fc4d4a3118e9f8e51b4271f0fddb01a4374f1fe",
+      "bytes": 10001
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-legacy-focus-diagnostic-r1/checkpoint-r1/legacy-focus-acceptance.json",
     "B03_contract_cases": "4/6"
   }
 }

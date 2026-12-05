@@ -1,0 +1,38 @@
+{
+  "schema":"s4.02.b03.c06.legacy-focus-diagnostic-contract.v1",
+  "status":"REGISTERED_BEFORE_DIAGNOSTIC_CODE_AND_EXECUTION",
+  "date":"2026-12-05",
+  "baseline_head":"7ffe64282b1e283de7dba989f44878ff71fbad50",
+  "source_sha256":"8eab3e46eab4c964f6df2607de1dd06f9ae2edad18d85127224f065cc4b641db",
+  "parent_contract":"docs/streaming/S4_02_A05_N14_M04_B03_C06_LEGACY_ENCLOSURE_CURRENT_CONTRACT_2026_12_05.json",
+  "trigger":"Legacy focus/flat original/current count24 is equal but ordered arrays differ. Original central dirty=true,current false,admitted2 in both. All6 original functional cases pass;unchanged5/original116 cutoffs accepted. focus/flat original24 remains OPEN before mapping.",
+  "finite_cases":[
+    {"id":"D1","producer":"current","case":"focus","profile":"flat","expected_count":24,"reference":"current legacy focus-flat positive array"},
+    {"id":"D2","producer":"current","case":"focus","profile":"full","expected_count":26,"reference":"current legacy focus-full positive array"},
+    {"id":"D3","producer":"old-sync-fragment-only","case":"focus","profile":"flat","expected_count":24,"reference":"original accepted legacy focus-flat array"},
+    {"id":"D4","producer":"old-sync-fragment-only","case":"focus","profile":"full","expected_count":26,"reference":"original accepted legacy focus-full array"}
+  ],
+  "producer_queue_owner_install_consumer":{
+    "producer":"Actual baked ConfigureEnclosure/RebuildChunkImmediate geometry publication;compare only old content/light hash versus corrected work generation.",
+    "queue":"Actual AdmitUnfinishedVisualDemand ranks real resident slices and uses published/current work revisions and real demand.",
+    "owner":"Real per-slice Dirty FirstMesh/Remesh owners. Observe three registered resident slices before/after,never set owner flags.",
+    "install_consumer":"Original same-input retry and FinishEnclosure actual current successor/data/predecessor predicates stay unchanged.",
+    "unproven":"Which original requests are absent,transferred,or replaced by genuinely required sibling work. Prove from actual stacks/owner transitions,not size-only matching."
+  },
+  "diagnostic_only":"Temporarily instrument only existing isolated EnclosureRecordAllocationWitness in src/Test/ColumnRecordNativeWriterFixture.h. Reuse proven fixed static64x24 address buffers and existing BeforeAttempt callback,prewarm Windows unwinding before observation,require reentrant_callbacks0. No queue/registry getter or JSON allocation inside callback. Read actual per-slice revision/publication/Dirty/queue state only before/after. Release linker MAP resolves own addresses locally. No new application/global allocator hook,fixture substitution,dummy work or weakened predicate.",
+  "gates":[
+    "All4 real cases pass exact original functional/schema/profile/case/physical/data/predecessor/source/retry/current-consumer gates and exact respective uninstrumented arrays. No current/old membership accepted from count alone.",
+    "Between variants only the exact registered renderer sync fragment differs;diagnostic header identical. Full control retained. Exact source/HEAD/EXE frozen at each build/process;archive actual EXE/MAP/raw/logs and source variants.",
+    "Finally restore exact original header and renderer bytes and whole source8eab3e46,rebuild ordinary Release world_owned_storage_test,and prove canonical Cubatarium.exe unchanged. No native application runs while temporary source exists.",
+    "Map all24 original Flat obligation IDs plus every current allocation site,including any genuinely new required-owner sites,before authorizing any changed-row cutoff. Keep unchanged116 and accepted cohort68 receipts at unchanged dependencies;do not rerun or close parents from this diagnostic."
+  ],
+  "commands":{
+    "environment":". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8;temporary LINK=/MAP:<own variant artifact>/world_owned_storage_test.map only for diagnostic builds",
+    "run":"build/desktop-msvc/Release/world_owned_storage_test.exe --column-record-native-writer focus <flat|full> -1 <fresh raw.json>;CUBATARIUM_LEGACY_FOCUS_ALLOCATION_DIAGNOSTIC=1;Full clears force-CPU,Flat sets1;trace/audit cleared only for process scope",
+    "driver":"python -B build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-legacy-focus-diagnostic-r1/run_diagnostic.py"
+  },
+  "timeout_seconds":{"each_build_or_case":1200,"physical_frame":10,"whole_driver":7200},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-legacy-focus-diagnostic-r1: immutable originals/exact variants/pre-run registration,Release EXE/MAP/build logs,4 raw reports,own-symbol/site/owner mapping,exact finally restoration and normal Release rebuild,independent receipt and committed witness.",
+  "scope_preserved":"Original full S0-S6 retained;cohort68/1150 stays accepted,older original enclosure6/140 stays required,focus/flat24 open. No native case beyond original53 added.35/42 packages,23 cards,A05 13/32,B03 accepted4/6 unchanged;all native/C03/C04/C06/B03/fullB05 aggregate open. Root sequential,Release only,no agents/OS-disk enumeration."
+}
