@@ -5884,13 +5884,23 @@
       "C04_qualified": false,
       "full_B03_qualified": false,
       "full_B05_qualified": false
+    },
+    {
+      "id": "S4.02.A05.N14.M04.B03.C06_G03_COLD_PROGRESS",
+      "status": "PASS_SCOPED_G03_COLD_CAUSAL_SITE_MAPPING_52_ACTUAL_PREFIXES_C06_OPEN",
+      "certificate": "S4_02_A05_N14_M04_B03_C06_G03_COLD_PROGRESS_2026_12_05.json",
+      "sha256": "f3f913c37270910d7aaf9156835719a1744c44002e67b44a05f58e4fad2e0758",
+      "C04_qualified": false,
+      "C06_qualified": false,
+      "full_B03_qualified": false,
+      "full_B05_qualified": false
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "A05.N14.M04.II.B03:C04 native four trusted-sticky Standard/Consume xFull/Flat now PASS on451601915 source. All6 original required components PASS in every actual canonical route,actual trusted-load telemetry/world/store/persistence/epoch/incarnation/field/current3 publication joins,real retained owner/predecessor/repeat/equivalent and sticky retirement,strict-no-relocation,normal shutdown and exact75-file/config restoration. Actual acceptance AST controls160 PASS,including expected contradictory FAIL and missing/unsupported INCOMPLETE->UNTESTED;all original legacy63+GPU1740=1803 reader controls preserved in exact original order/expectations. G07 had mislabeled combined1803 as GPU-only;registered clarification preserves full original membership and historical guard failure. Current Release unit relink and all7 original positive ordered memberships40/12/36/10,72/164/37/current consumers PASS. Original371/F1-F3/L1-L6 reused at exact unchanged production/shared dependencies;no new371 execution. Scoped native4/strict-reader gates complete;full C04/C06/B03/G06/fullB05 still OPEN for current-source aggregate/dependency qualification. Next finite C06 step:freeze G01-G05 actual producer/queue/owner/install/consumer dependency table against their exact accepted source manifests. Changed baked synchronous bootstrap in ConfigureEnclosure affects G03/G04/G05 prerequisites;do not authorize blanket reuse from physical-only equivalence or unchanged fixture bodies. Resolve exact scoped effects or requalify original affected case/prefix/native memberships,all cases preserved. Protect truly unchanged source rows;no S0-S6 audit restart. Then current final9 Release routes/all83 C02 and required actual source/control/restore proof at one final frozen code source;independent original C04 then C06/fullB03 receipt/index/ledger/commit/witness. Reuse these native4/current7 only where complete actual source/dependencies remain unchanged;do not rerun without a real dependency. C01/C02/C03/C05 accepted4/6,C04/C06/B03/G06/fullB05 OPEN;M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all original B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6,actual unknown B04/default. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/W81 OS scans/new tolerances.",
+  "next_action": "A05.N14.M04.II.B03.C06: Cold Full/Flat dependency mismatch is now localized and scoped unit proof complete at exact current source8eab3e46. Real current/old-sync-only contrast4 cases preserves arrays Full32/32 and Flat20/24,original data/predecessor/retry/current consumer. Old content/light hash3 versus work generation1 minted a redundant central priority Remesh;current1/1 admits only the truly missing upper FirstMesh. Explicit original Flat24-slot map preserves every ID:four redundant Remesh allocations become guarded no-request obligations with exact reachable current Full17/18/19/21 site/rollback proof;ColumnCounts initialization transfers to the required FirstMesh. Ordinary restored Release positives2 and actual52 cutoffs PASS;do not report56 current refusal processes or blanket1150->1146 replacement. Historical U03 FAIL,observer r1 stack-overflow and first prefix-driver bookkeeping failure preserved;source/canonical bytes restored,independent268-reference receipt. No new engine code change. Next finite step:register and observe original G03 lifecycle Full/Flat positives (old28/21) at the current restored source before any new cutoff extension;resolve actual changed sites with explicit dependency/owner map,retain cold receipts at unchanged dependencies. Then remaining original G04/G05/async/required/retirement/world cases,current53 native routes and final8 C02/all83,exact41-physical/11-logical inventory/source omission+restore and independent full C04/C06/B03 acceptance. Existing current nine Release routes/source control/native4/371 reused only at exact actual dependencies;do not restart S0-S6 audit. Original68 positive case IDs,1150 logical refusal obligations,53 native cases preserved. Full G03/C04/C06/B03/G06/fullB05 OPEN;C01/C02/C03/C05 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/OS-disk enumeration.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -10071,6 +10081,26 @@
     "original_combined_controls": 1803,
     "current_unit_positive_bridge": 7,
     "original371_reexecuted": false,
+    "C04_complete": false,
+    "C06_complete": false,
+    "B03_complete": false,
+    "B05_complete": false,
+    "B03_contract_cases": "4/6"
+  },
+  "a05_n14_m04_b03_c06_g03_cold_progress_2026_12_05": {
+    "status": "PASS_SCOPED_G03_COLD_CAUSAL_SITE_MAPPING_52_ACTUAL_PREFIXES_C06_OPEN",
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_C06_G03_COLD_PROGRESS_2026_12_05.json",
+      "sha256": "f3f913c37270910d7aaf9156835719a1744c44002e67b44a05f58e4fad2e0758",
+      "bytes": 7728
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g03-diagnostic-r2/checkpoint-cold-r1/cold-acceptance.json",
+    "diagnostic_variants": 4,
+    "ordinary_positives": 2,
+    "actual_current_refusal_positions": 52,
+    "original_cold_logical_obligations": 56,
+    "guarded_no_redundant_request_obligations": 4,
+    "full_G03_complete": false,
     "C04_complete": false,
     "C06_complete": false,
     "B03_complete": false,
