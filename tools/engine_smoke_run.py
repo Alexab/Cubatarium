@@ -24,6 +24,7 @@ from engine_smoke_verdict import classify, read_startup_warmup_evidence
 from analyze_mesh_publication import analyze as analyze_mesh_publication
 from flight_sim_fixed_day import fixed_day_payload
 from engine_gpu_repair_probe import CASES as GPU_REPAIR_CASES, validate_gpu_repair_report
+from engine_trusted_sticky_probe import CASES as TRUSTED_STICKY_CASES, evaluate_trusted_sticky_report
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -453,7 +454,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
     if type(probe_column_record_writers) is not bool or (probe_column_record_writers and not (startup_only and normal_shutdown)):
         raise ValueError("Column record writer probe requires startup-only isolation and normal shutdown")
     if (column_record_writer_case not in ("settled", "focus", "relit-dark", "relit-bright", "focus-cold", "focus-lifecycle",
-                                          "planner-current", "planner-stale", "planner-owned", "planner-pending", "planner-partial") + GPU_REPAIR_CASES or
+                                          "planner-current", "planner-stale", "planner-owned", "planner-pending", "planner-partial") + GPU_REPAIR_CASES + TRUSTED_STICKY_CASES or
             (column_record_writer_case != "settled" and not probe_column_record_writers)):
         raise ValueError("Column record writer case requires an explicit matching probe")
     if type(probe_fast_generation_exit) is not bool or (probe_fast_generation_exit and (
@@ -645,6 +646,11 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         gpu_repair_profile = None
         if probe_column_record_writers and column_record_writer_case.startswith("gpu-"):
             gpu_repair_profile = json.loads((runtime / "config.json").read_bytes()).get("render", {}).get("lighting_mode")
+        trusted_sticky_profile = None
+        if probe_column_record_writers and column_record_writer_case in TRUSTED_STICKY_CASES:
+            trusted_sticky_profile = json.loads((runtime / "config.json").read_bytes()).get("render", {}).get("lighting_mode")
+            if trusted_sticky_profile not in ("full", "flat"):
+                raise ValueError("Trusted saved-column probe requires an explicit Full/Flat profile")
         env = os.environ.copy()
         env.pop("CUBATARIUM_FORCE_CPU", None)
         if force_cpu_backends:
@@ -1146,6 +1152,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             relit_planner = column_record_writer_case in (
                 "planner-current", "planner-stale", "planner-owned", "planner-pending", "planner-partial")
             gpu_repair = column_record_writer_case.startswith("gpu-")
+            trusted_sticky = column_record_writer_case.startswith("trusted-sticky-")
             expected_schema = "b03-actual-settled-native-case.v1" if settled else "b03-actual-enclosure-native-case.v1"
             expected_status = ("PASS_FOCUSED_SETTLED_PHYSICAL_BRANCH_REQUIRES_FULL_B03_MATRIX" if settled else
                                "PASS_FOCUSED_ENCLOSURE_PHYSICAL_BRANCH_REQUIRES_FULL_G03_G04_MATRIX")
@@ -1197,10 +1204,16 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
                 expected_schema = "b03-actual-gpu-repair-native-case.v1"
                 expected_status = "PASS_FOCUSED_GPU_REPAIR_REQUIRES_COMMITTED_G05"
                 gpu_physical_passed = validate_gpu_repair_report(probe, column_record_writer_case, gpu_repair_profile)
+            trusted_result = None
+            if trusted_sticky:
+                expected_schema = "b03-actual-trusted-sticky-native-case.v1"
+                expected_status = "PASS_FOCUSED_TRUSTED_STICKY_REQUIRES_COMMITTED_C04"
+                trusted_result = evaluate_trusted_sticky_report(probe, column_record_writer_case, trusted_sticky_profile)
             passed = (isinstance(probe, dict) and
                       probe.get("schema") == expected_schema and probe.get("status") == expected_status and
                       probe.get("C03_complete") is False and probe.get("B03_complete") is False and
                       focus_physical_passed and planner_physical_passed and gpu_physical_passed and
+                      (not trusted_sticky or trusted_result["status"] == "PASS") and
                       (settled or (probe.get("case") == column_record_writer_case and
                                    probe.get("repeat_birth_unchanged") is True)) and
                       profile in ("flat", "full") and isinstance(application, dict) and
@@ -1211,10 +1224,14 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
                       all(isinstance(probe.get(key), dict) and probe[key].get("complete") is True
                           for key in ("admission", "repeat", "consumer")))
             verdict["components"]["column_record_writers"] = {
-                "status": "PASS" if passed else "FAIL", "artifact": probe_artifact,
+                "status": ("UNTESTED" if trusted_sticky and trusted_result["status"] == "INCOMPLETE" else
+                           "PASS" if passed else "FAIL"), "artifact": probe_artifact,
                 "case": column_record_writer_case,
-                "scope": ("Selected GPU repair case only;full G05/C04/B03 remain open" if gpu_repair else
+                "scope": ("Selected trusted saved-column case only;full C04/C06/B03 remain open" if trusted_sticky else
+                          "Selected GPU repair case only;full G05/C04/B03 remain open" if gpu_repair else
                           "Selected physical writer case only;full G03/G04/C03/C04/B03 remain open")}
+            if trusted_sticky:
+                verdict["components"]["column_record_writers"]["physical_evidence"] = trusted_result
         if probe_fast_generation_exit:
             required.append("fast_generation_exit")
             from engine_fast_generation_exit import verify_artifacts
@@ -1296,7 +1313,7 @@ def main() -> int:
     parser.add_argument("--probe-column-record-writers", action="store_true",
                         help="verify the physical settled record writer in the active lighting profile")
     parser.add_argument("--column-record-writer-case", choices=["settled", "focus", "relit-dark", "relit-bright", "focus-cold", "focus-lifecycle",
-                                                               "planner-current", "planner-stale", "planner-owned", "planner-pending", "planner-partial"] + list(GPU_REPAIR_CASES),
+                                                               "planner-current", "planner-stale", "planner-owned", "planner-pending", "planner-partial"] + list(GPU_REPAIR_CASES) + list(TRUSTED_STICKY_CASES),
                         default="settled", help="select the physical writer case for the explicit probe")
     parser.add_argument("--probe-fast-generation-exit", action="store_true",
                         help="verify fast process exit with active generation in the isolated World_261 profile")

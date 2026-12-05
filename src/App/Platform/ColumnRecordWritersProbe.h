@@ -4,12 +4,97 @@
 #include "Test/Native/FocusRepairLifecycleCases.h"
 #include "Test/Native/RelitPlannerCases.h"
 #include "Test/Native/RelitGpuRepairCases.h"
+#include "Test/Native/RelitTrustedStickyCases.h"
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 
 namespace cutum
 {
+inline ColumnRecordNativeWriterProbe::Json ObserveTrustedStickyNativeState(RelitTrustedStickyCases::Fixture &fixture)
+{
+  using Native=ColumnRecordNativeWriterProbe;using Json=Native::Json;
+  auto &w=fixture.physical.world;auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();
+  auto &persistence=Native::Persistence(w);Json sections=Json::array();
+  for(int cy=-4;cy<=-2;++cy)
+  {
+    const glm::ivec3 coord(0,cy,0);const auto *chunk=w.GetBlockWorld().GetChunkManager().GetChunk(coord);
+    const auto *demand=w.GetRenderDemandStore().Find(coord);const auto published=cache.GetMeshPublishRevs(coord);
+    Json row={{"coord",{0,cy,0}},{"chunk",chunk!=nullptr},{"incarnation",chunk?chunk->GetIncarnation():0},
+      {"content",chunk?chunk->GetContentRevision():0},{"field",chunk?chunk->GetLightFieldRevision():0},
+      {"registry_geom",mesh.GetChunkMeshRevision(coord)},{"publication",cache.GetPublishCount(coord)},
+      {"published_geom",published.geom_rev},{"published_light",published.light_rev},
+      {"inputs_current",cache.IsPublishedMeshCurrentForInputs(coord,w.GetBlockWorld())},
+      {"current",w.HasCurrentChunkSlicePublication(coord)},{"settled",w.HasCurrentChunkSliceLightSettlement(coord)},
+      {"satisfying",mesh.HasMeshSatisfyingColumnReady(coord)},{"dirty",mesh.IsChunkMeshDirty(coord)},
+      {"preview",cache.HasProvisionalLightPreview(coord)},{"raa",mesh.IsRemeshAfterApplyPending(coord)},
+      {"inflight",mesh.HasInflightMeshBuild(coord)},{"gpu_pending",mesh.IsPendingGpuApply(coord)},
+      {"gpu_extract",mesh.IsGpuExtractInFlight(coord)},{"capture_pending",cache.HasPendingCaptureWork(coord)},
+      {"demand_present",demand!=nullptr}};
+    if(demand)row["demand"]={{"epoch",demand->world_epoch},{"incarnation",demand->incarnation},
+      {"desired_geom",demand->desired_geom_rev},{"published_geom",demand->published_geom_rev},
+      {"desired_light",demand->desired_light_rev},{"published_light",demand->published_light_rev},
+      {"desired_coverage",demand->desired_coverage_gen},{"published_coverage",demand->published_coverage_gen}};
+    sections.push_back(std::move(row));
+  }
+  return {{"world_address",reinterpret_cast<uintptr_t>(&w)},
+    {"store_address",reinterpret_cast<uintptr_t>(&w.GetColumnRecords())},
+    {"persistence_address",reinterpret_cast<uintptr_t>(&persistence)},
+    {"world_epoch",cache.GetCaptureStore().WorldEpoch()},
+    {"lighting_identity",w.GetBlockWorld().GetLightingConfigurationIdentity()},
+    {"authority",kChunkDemandShadow()},{"disk_trusted",w.GetPhysicsTelemetry().DiskLightTrustedN},
+    {"pending_disk_load",persistence.IsTerrainColumnDiskLoadPending({0,0,0})},
+    {"io_quiescent",persistence.IsAsyncChunkIoQuiescent()},
+    {"column_sticky",w.IsColumnStickyRemesh({0,0})},{"sections",std::move(sections)}};
+}
+inline ColumnRecordNativeWriterProbe::Json RunTrustedStickyColumnRecordWriterCase(
+    const std::string &kind,LightingMode mode,const std::filesystem::path &root)
+{
+  using Native=ColumnRecordNativeWriterProbe;using Shared=RelitTrustedStickyCases;
+  Native::Json out={{"schema","b03-actual-trusted-sticky-native-case.v1"},{"status","FAIL"},{"case",kind},
+    {"profile",mode==LightingMode::Full?"full":"flat"},{"C04_complete",false},{"C03_complete",false},
+    {"B03_complete",false},{"setup_trace",Native::Json::object()}};
+  const auto started=std::chrono::steady_clock::now();
+  try
+  {
+    Native::Require(kind=="trusted-sticky-standard"||kind=="trusted-sticky-consume","finite native trusted-load selector");
+    const std::string path=kind.substr(std::string("trusted-sticky-").size());out["path"]=path;
+    Native::Deadline deadline;Shared::Fixture fixture;
+    const int trusted_before=fixture.physical.world.GetPhysicsTelemetry().DiskLightTrustedN;
+    Shared::Configure(fixture,path,mode,root/"trusted-column",out["setup_trace"]);
+    out["physical_setup"]=fixture.setup;out["incarnation_before_load"]=fixture.incarnation_before;
+    out["incarnation_after_load"]=fixture.incarnation_after;
+    const int trusted_after=fixture.physical.world.GetPhysicsTelemetry().DiskLightTrustedN;
+    out["disk_trusted_before"]=trusted_before;out["disk_trusted_after"]=trusted_after;
+    out["disk_trusted_delta"]=trusted_after-trusted_before;
+    Native::Require(mode!=LightingMode::Full||(trusted_after==trusted_before+1&&fixture.sticky_before),
+      "actual native Full trusted-load branch creates retained sticky work");
+    out["native_before"]=ObserveTrustedStickyNativeState(fixture);
+    Shared::Operation(fixture);out["admission"]=Shared::Inspect(fixture);
+    out["native_after"]=ObserveTrustedStickyNativeState(fixture);
+    Native::Require(out["admission"]["complete"],"actual native trusted-load notification retains data predecessor and owner");
+    auto &store=fixture.physical.world.GetColumnRecords();const auto birth=store.ReadBirthSource();
+    Shared::Operation(fixture);out["repeat"]=Shared::Inspect(fixture);
+    out["repeat_birth_unchanged"]=store.ReadBirthSource().Same(birth);
+    out["native_repeat"]=ObserveTrustedStickyNativeState(fixture);
+    Native::Require(out["repeat"]["complete"]&&out["repeat_birth_unchanged"],"actual native trusted-load identical retry");
+    Shared::Operation(fixture);out["equivalent_key"]=Shared::Inspect(fixture);
+    out["equivalent_birth_unchanged"]=store.ReadBirthSource().Same(birth);
+    out["native_equivalent"]=ObserveTrustedStickyNativeState(fixture);
+    Native::Require(out["equivalent_key"]["complete"]&&out["equivalent_birth_unchanged"],"actual native trusted-load equivalent key");
+    out["consumer"]=Shared::Consume(fixture);out["native_consumer"]=ObserveTrustedStickyNativeState(fixture);
+    Native::Require(out["consumer"]["complete"],"actual native trusted-load current3 publication and real sticky retirement");
+    const auto &caps=GetActiveRenderBackendCaps();const auto *glsl=glGetString(GL_SHADING_LANGUAGE_VERSION);
+    out["gl"]={{"version",caps.GlVersion},{"renderer",caps.GlRenderer},{"probed",caps.ProbeCompleted},
+      {"glsl",glsl?reinterpret_cast<const char *>(glsl):""},{"force_cpu",caps.ForceCpuBackends},
+      {"compute",caps.HasCompute},{"ssbo",caps.HasSsbo}};
+    out["status"]="PASS_FOCUSED_TRUSTED_STICKY_REQUIRES_COMMITTED_C04";
+  }
+  catch(const std::exception &error){out["exception"]=error.what();}
+  out["elapsed_ms"]=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-started).count();
+  if(out["elapsed_ms"].get<double>()>=10000){out["status"]="FAIL";out["exception"]="C04 native physical deadline";}
+  return out;
+}
 inline ColumnRecordNativeWriterProbe::Json RunGpuRepairColumnRecordWriterCase(const std::string &kind,LightingMode mode)
 {
   using Native=ColumnRecordNativeWriterProbe;using Shared=RelitGpuRepairCases;
@@ -148,7 +233,8 @@ inline void RunColumnRecordWritersProbe(UCore &core,const UWorld &activeWorld)
   const auto mode=activeWorld.GetLightingPipeline().GetMode();
   const char *selected=std::getenv("CUBA_FLIGHT_QA_RECORD_WRITER_CASE");
   const std::string kind=selected&&*selected?selected:"settled";
-  auto result=kind=="settled"?ColumnRecordNativeWriterProbe::NativeSettled(mode):
+  auto result=kind.rfind("trusted-sticky-",0)==0?RunTrustedStickyColumnRecordWriterCase(kind,mode,root):
+    kind=="settled"?ColumnRecordNativeWriterProbe::NativeSettled(mode):
     (kind.rfind("gpu-",0)==0?RunGpuRepairColumnRecordWriterCase(kind,mode):
       (kind.rfind("planner-",0)==0?RunRelitPlannerColumnRecordWriterCase(kind,mode):
         (kind=="focus-cold"||kind=="focus-lifecycle"?RunFocusLifecycleColumnRecordWriterCase(kind,mode):RunEnclosureColumnRecordWriterCase(kind,mode))));
