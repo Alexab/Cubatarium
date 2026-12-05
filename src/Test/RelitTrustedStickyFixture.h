@@ -14,19 +14,19 @@ struct Watch
 };
 struct SetupBirthWatch
 {
-  UWorld &world;Json &trace;uint64_t revision{};std::array<unsigned,16> cells{};std::array<unsigned,16> kinds{};size_t count{};
+  UWorld &world;Json &trace;uint64_t revision{};std::array<unsigned,16> cells{};std::array<unsigned,16> kinds{};std::array<glm::ivec2,16> columns{};size_t count{};
   static inline SetupBirthWatch *Active{};
   static void Observe(size_t bytes) noexcept
   {
     auto *w=Active;if(!w||bytes!=304)return;const auto &store=w->world.GetColumnRecords();
-    const auto source=store.ReadBirthSource();if(store.Find({0,0})||!source.has_last||source.last.column!=glm::ivec2(0)||source.revision<=w->revision)return;
-    w->revision=source.revision;if(w->count<w->cells.size()){w->cells[w->count]=static_cast<unsigned>(source.last.api);w->kinds[w->count]=static_cast<unsigned>(source.producer.View().kind);++w->count;}
+    const auto source=store.ReadBirthSource();if(!source.has_last||store.Find(source.last.column)||source.revision<=w->revision)return;
+    w->revision=source.revision;if(w->count<w->cells.size()){w->cells[w->count]=static_cast<unsigned>(source.last.api);w->kinds[w->count]=static_cast<unsigned>(source.producer.View().kind);w->columns[w->count]=source.last.column;++w->count;}
   }
   explicit SetupBirthWatch(UWorld &w,Json &out):world(w),trace(out){Active=this;observation::BeforeAttempt=Observe;}
   ~SetupBirthWatch()
   {
     Active=nullptr;observation::BeforeAttempt=nullptr;Json rows=Json::array();
-    for(size_t n=0;n<count;++n)rows.push_back({{"store_api_cell",cells[n]},{"semantic_producer_kind",kinds[n]}});
+    for(size_t n=0;n<count;++n)rows.push_back({{"store_api_cell",cells[n]},{"semantic_producer_kind",kinds[n]},{"column",{columns[n].x,columns[n].y}}});
     trace["actual_setup_before_node_cells"]=std::move(rows);
   }
 };
@@ -68,7 +68,11 @@ inline Json Run(const std::string &path,const std::string &profile,int prefix,co
       out["equivalent_birth_unchanged"],"actual trusted sticky retained work/data/predecessor and identical retry");
     const auto source=store.ReadBirthSource();const auto clock=fixture.physical.world.GetBlockWorld().GetChunkManager().GetInputRevisionIdentity();
     const auto strong=clock.use_count();const auto before_query=observation::Snapshot();bool passive=true;
-    {focus_repair_lifecycle_fixture::PassiveRefusalScope denied;for(int n=0;n<8;++n){const auto s=store.ReadBirthSource();passive&=s.Same(source)&&store.IsProducerSourceCurrent(s)&&clock.use_count()==strong;}}
+    const bool semantic_supported=source.ProducerAttemptsUpper().has_value();
+    out["whole_store_semantic_source_supported"]=semantic_supported;
+    // Other open writer families may have declared an explicit unknown. A
+    // passive query must preserve that unknown,never turn it into zero.
+    {focus_repair_lifecycle_fixture::PassiveRefusalScope denied;for(int n=0;n<8;++n){const auto s=store.ReadBirthSource();passive&=s.Same(source)&&s.ProducerAttemptsUpper().has_value()==semantic_supported&&store.IsProducerSourceCurrent(s)==semantic_supported&&clock.use_count()==strong;}}
     const auto after_query=observation::Snapshot();const bool epoch=before_query.epoch?before_query.epoch==after_query.epoch:!before_query.live&&!before_query.blocks&&after_query.epoch==1;
     out["passive_requests"]=after_query.attempts-before_query.attempts;
     out["passive_retained_accounting_unchanged"]=epoch&&before_query.live==after_query.live&&before_query.blocks==after_query.blocks;
