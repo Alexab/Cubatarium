@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "A05.N14.M04.II.B03.C06: Original older enclosure6 current unit dependency now qualified at exact restored8eab3e46. Accepted unchanged5/116 real cutoffs reused;legacy focus/flat current ordinary positive+all24 actual cutoffs PASS. Four real current/old-sync-only Full/Flat controls preserve exact respective arrays and actual data/predecessor/source/retry/current consumer,reentrant0,fixed static stack buffers. MAP/site/per-slice proof shows old central hash3/work1 remints unneeded priority Remesh plus lower FirstMesh;correct work1/publication1 skips central and admits both missing lower/upper FirstMesh owners. Explicit original24 map retains20 reachable positions and4 guarded original central-request absences,with identical actual profile-independent owner/rollback sites denied at accepted current legacy Full16/17/18/20. ColumnCounts initialization transfers to lower FirstMesh. Four additional actual current positions18-21 are required upper FirstMesh queue growth24/membership32/age40/revision40;never substitute them for old IDs or infer mapping from equal counts. Current legacy actual140=116+24;original legacy140=136 mapped reachable+4 guarded;additional current4 sites are included in actual140. All original IDs and histories retained. Exact original header/renderer bytes/whole source restored,normal Release unit rebuilt,canonical unchanged;no permanent engine/test code change. Accepted cohort68 remains unchanged as scoped:1143 actual+7 guarded=1150 original logical obligations. Combined current unit cohorts comprise74 original positives,1283 actual current refusals,1290 original logical obligations (1279 reachable original+11 guarded) and4 additional current sites. No native/C03/C04/C06/B03/G06/fullB05 aggregate acceptance from unit cohorts. Next finite step:freeze canonical native53 original membership,47 settled/focus/planner/GPU selectors plus6 focus/relit-dark/relit-bright Full/Flat. Use unchanged canonical Release EXE/source/provenance,all six original required components,actual requested/active profile and queried GL,real retained owner/current consumer,strict-no-relocation and exact75-file/config restoration. Compare invariant setup and within-report joins,not process-specific identities/timings. Do not rerun accepted unit cohorts/G01 physical/native4/strict160/legacy1803/371 without actual dependency change. Then final8 C02/all83,current9 routes/source omission+restore and exact41-physical/11-logical inventory/source/owner map at frozen final code,independent full C04/C06/B03 receipt,index/ledger/plan,commit/witness. C01/C02/C03/C05 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/OS-disk enumeration.",
+  "next_action": "A05.N14.M04.II.B03.C06: Original canonical native53 attempt at frozen source8eab3e46/Release06da5ce1 stopped on first unexpected failure. Actual34 cases/all204 required components PASS;case U35-g05-open-sky-consume-flat hit original220-second first-paint timeout before selected probe;18 cases unexecuted. Independent447-reference attempt proof validates actual raw/unit/route/provenance and exact75/config/source restoration. Preserve all34 PASS and original FAIL35;no aggregate native/C03/C04/C06/B03 acceptance. Existing RequiredPresentationWitness already contains the needed evidence:final configured ring zero missing/unknown/light-unready sections,two publication blockers(3,4,1)/(-2,3,6),Flat physical_field_required=false/field0,drawable predecessors,actual completed CPU jobs repeatedly retired dark_mesh_rejected,geometry generations advance over old publication. Correlated capture stop5/fifo107 is not a proven root cause. Next finite step under FIRST_PAINT_FLAT_REGRESSION contract:use existing archived source/job/owner map;distinguish stale-geometry dark rejection from current-candidate commit,reproduce actual current Flat field0 remesh over predecessor before production fix;four fixed F1-F4 current Flat/Full uncomputed-to-computed/Flat stale/sync counterparts,existing affected async4 controls,original input/identity/revision floors. No blind native retry,new instrumentation unless existing witnesses miss a required operand,no disabling readiness or Full settlement,no timing relaxation. After evidenced correction/dependency dispositions freeze new original53 attempt;then original final8 C02/all83,current9 routes/source omission+restore and exact41 physical/11 logical inventory/owner proof,independent full C01-C06/B03 receipt,index/ledger/plan,commit/witness. Prepared final83 driver not executed. Accepted unit74/1283 actual,original1290 logical+4 additional sites,G01 Full physical proof,native4/strict160/legacy1803/371 retained subject to real dependency effects. B03 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/OS-disk enumeration.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -5302,6 +5302,32 @@
       "bytes": 10001
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-legacy-focus-diagnostic-r1/checkpoint-r1/legacy-focus-acceptance.json",
+    "B03_contract_cases": "4/6"
+  },
+  "a05_n14_m04_b03_c06_native53_attempt_2026_12_05": {
+    "status": "INCOMPLETE_FIRST_PAINT_STARTUP_FAILURE",
+    "native_cases_expected": 53,
+    "native_cases_passed": 34,
+    "native_cases_failed": 1,
+    "native_cases_unexecuted": 18,
+    "required_component_passes_in_completed_cases": 204,
+    "failed_case": "U35-g05-open-sky-consume-flat",
+    "failed_probe_reached": false,
+    "source_world_and_config_restored": true,
+    "source_unchanged": true,
+    "canonical_rebuilt": false,
+    "current_native_dependency_complete": false,
+    "C03_current_dependency_complete": false,
+    "C04_complete": false,
+    "C06_complete": false,
+    "B03_complete": false,
+    "B05_complete": false,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_C06_NATIVE53_ATTEMPT_2026_12_05.json",
+      "sha256": "7bbec52f93ae3a4db34d76af50e9997e87d8a2d35a07e6f59ce0a049d40dd4d9",
+      "bytes": 4540
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-native53-current-r1/checkpoint-attempt-r1/native53-attempt.json",
     "B03_contract_cases": "4/6"
   }
 }
