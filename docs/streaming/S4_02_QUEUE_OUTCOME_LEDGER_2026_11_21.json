@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "A05.N14.M04.II.B03.C06: All4 current G03 cold/lifecycle unit dependencies now qualified at exact source8eab3e46. Full cold/lifecycle original32/28 unchanged;Flat cold24->20 and lifecycle21->18 explicitly mapped.98 actual current cutoff processes plus7 guarded no-redundant-request obligations retain all105 original logical positions;do not report105 current failures or silently remove original IDs. Both actual lifecycle profiles retain resident owners,normal record retirement,new incarnation,reload,immutable predecessor,data,same-input retry/equivalent/passive-accounting and actual current consumer. Accepted Cold counterfactual/site proof reused at unchanged complete source;no repeated diagnostics,source edits or builds. G03 native4 and full G03/C04/C06/B03/G06/fullB05 remain OPEN. Next finite step:register and observe original G04 current/stale/owned/pending/partial xFull/Flat10 positive cases and exact original250 positions before any new cutoff extension;resolve actual changed sites from real producer->queue->owner->install->consumer,retain accepted current G03 receipts. Then original G05/async/required/retirement/world cases,current53 native routes,final8 C02/all83,exact41-physical/11-logical inventory/source omission+restore and independent full C04/C06/B03 acceptance. Existing current nine Release routes/source control/native4/371 reused only at exact actual dependencies;no S0-S6 audit restart. Original68 positive case IDs,1150 logical refusal obligations,53 native cases preserved. C01/C02/C03/C05 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/OS-disk enumeration.",
+  "next_action": "A05.N14.M04.II.B03.C06: All original G04 current/stale/owned/pending/partial xFull/Flat10 current unit positives preserve exact original ordered arrays/counts37/14,50/14,47/15,26/19,16/12. All original250 actual refusal positions PASS at exact unchanged source8eab3e46/ordinary Release EXE,actual before-node producer or upstream dominance/partial noncreation,real pre-existing owner,data/immutable predecessor,same-input retry/equivalent/passive-accounting,current successor and terminal pending coverage. No G04 membership substitutions or guarded absence obligations. Independent1062-reference receipt. Accepted G03 current unit4/98 actual+7 explicitly guarded=105 original obligations retained without rerun. G03 native4,G04 native10 and full G03/G04/C04/C06/B03/G06/fullB05 remain OPEN. Next finite step:register and observe original G05 queued/stall/kick/OpenSky eight kinds xStandard/Consume xFull/Flat32 positives and original777 positions before new cutoff extension;resolve any actual dependency changes with exact producer->queue->owner->install->consumer/site map. Then original async/required/retirement/world cases,current53 native routes,final8 C02/all83,exact41-physical/11-logical inventory/source omission+restore and independent full C04/C06/B03 acceptance. Reuse accepted current G03/G04/native4/371/current nine Release routes/source control only at exact actual dependencies;no S0-S6 audit restart. Original68 positive case IDs,1150 logical refusal obligations,53 native cases preserved. C01/C02/C03/C05 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/OS-disk enumeration.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -5185,6 +5185,28 @@
       "bytes": 6689
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g03-lifecycle-current-r1/checkpoint-lifecycle-r1/lifecycle-acceptance.json",
+    "B03_contract_cases": "4/6"
+  },
+  "a05_n14_m04_b03_c06_g04_current_progress_2026_12_05": {
+    "status": "PASS_CURRENT_ORIGINAL_G04_UNIT10_250_NATIVE_OPEN",
+    "current_G04_unit_cases": 10,
+    "current_G04_actual_refusals": 250,
+    "original_G04_logical_obligations": 250,
+    "new_guarded_absence_obligations": 0,
+    "all_original_ordered_arrays_unchanged": true,
+    "current_G04_unit_dependency_complete": true,
+    "current_G04_native_complete": false,
+    "full_G04_complete": false,
+    "C04_complete": false,
+    "C06_complete": false,
+    "B03_complete": false,
+    "B05_complete": false,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_C06_G04_CURRENT_PROGRESS_2026_12_05.json",
+      "sha256": "d326a62586f854742a04944d78136254a56f9e471f0f4556e27778415935387a",
+      "bytes": 3517
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g04-current-r1/checkpoint-r1/g04-acceptance.json",
     "B03_contract_cases": "4/6"
   }
 }
