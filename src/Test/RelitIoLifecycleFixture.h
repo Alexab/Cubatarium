@@ -161,25 +161,16 @@ inline MeshSnapshot Mesh(UWorld &w,glm::ivec3 coord)
 }
 inline bool SameMesh(const MeshSnapshot &a,const MeshSnapshot &b)
 {return a.vertices==b.vertices&&a.indices==b.indices&&a.publication==b.publication&&a.digest==b.digest;}
-inline void ComputeColumn(UWorld &w,int x)
-{
-  RelightJobSpec spec;spec.min_world_y=-64;spec.max_world_y=-17;
-  auto snapshot=UChunkRelightSnapshot::CaptureSections(w.GetBlockWorld(),spec,{{x,-4,0},{x,-3,0},{x,-2,0}});
-  const auto catalog=w.GetBlockRegistry().GetDefinitionsCatalogSnapshot();snapshot.SetInputCatalog(catalog);const auto result=snapshot.Compute(w.GetBlockRegistry());
-  Native::Require(result.inputs_complete&&result.chunks.size()==3,"actual two-column Full computation");for(const auto &chunk:result.chunks)InstallComputedLight(w.GetBlockWorld(),chunk,true,true);
-  Native::Require(w.GetBlockWorld().RecordLightCalculation(result,catalog)==3,"actual two-column Full certificates");
-  for(int cy=-4;cy<=-2;++cy)w.NoteChunkSliceLightCalculationSettled({x,cy,0});
-}
 inline void OptionalWithdrawal(const Path &root,Json &out)
 {
   Shared::Fixture f;Json physical;Native::ConfigureEnclosure(f.physical,"relit-dark",LightingMode::Full,physical);auto &w=f.physical.world;auto &p=Persistence(w);
   auto settings=w.GetProceduralSettings();settings.AsyncRelight=false;w.SetProceduralSettings(settings,false);Native::EnableFixturePersistence(f.physical,root);Shared::Drain(f);
   const std::array<glm::ivec3,6> walls{{{3,-3,0},{5,-3,0},{4,-4,0},{4,-2,0},{4,-3,-1},{4,-3,1}}};
   for(const auto &section:walls)for(int y=0;y<16;++y)for(int z=0;z<16;++z)for(int x=0;x<16;++x)w.GetBlockWorld().SetBlock(section*16+glm::ivec3(x,y,z),8);
-  w.GetBlockWorld().SetBlock({4*16+8,-40,8},8);ComputeColumn(w,0);ComputeColumn(w,4);
+  w.GetBlockWorld().SetBlock({4*16+8,-40,8},8);
   for(int x:{0,4})
   {
-    w.NotePendingLightBeforeMesh({x,0,0},-64,-17,"two-real-columns-source-save");w.MarkRelitChunksForMesh({{x,-3,0}},true,{{x,0}},true,true,true);
+    w.RelightTerrainColumn(x*16,0,-64,-17,false);
     for(int cy=-4;cy<=-2;++cy)w.GetMeshService().RebuildChunkImmediate(w.GetBlockWorld(),w.GetBlockRegistry(),{x,cy,0});
     Native::Require(p.IsColumnLightComplete({x,0})&&p.RequestAsyncTerrainColumnSave(w,{x,0,0}),"actual two-column complete save admission");Shared::Drain(f);
   }
