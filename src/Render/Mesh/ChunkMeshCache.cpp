@@ -11292,7 +11292,7 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
       (!result.BoundaryOverlay.active ||
        result.BoundaryOverlay.missingNeighborFaces == 0) &&
       current_computed_candidate;
-  // Flat has no Full field-settlement obligation. Its first geometry still
+  // Flat has no Full field-settlement obligation. Its current geometry still
   // needs the exact current capture and revision; an existing demand must
   // match, while an absent one is bound by the normal publication below.
   const bool current_flat_geometry_candidate =
@@ -11322,6 +11322,7 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
                                  had_lit_mesh, had_live_lit_gpu,
                                  prior_lit_age) &&
       !settled_current_dark_candidate &&
+      !current_flat_geometry_candidate &&
       !(result.ProvisionalLightPreview && !had_mesh))
   {
     release_apply_owner();
@@ -16338,12 +16339,23 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
             source_chunk ? source_chunk->GetLightFieldRevision() : 0,
             slice_demand ? slice_demand->settled_light_rev : 0,
             slice_demand ? slice_demand->desired_light_rev : 0);
+    const bool current_flat_geometry_candidate =
+        new_dark &&
+        world.GetLightingConfigurationIdentity() ==
+            static_cast<uint64_t>(LightingMode::Flat) &&
+        sync_snap.lightInputs == MeshLightInputs::Baked &&
+        sync_snap.inputStampsValid &&
+        sync_catalog == registry.GetDefinitionsCatalogSnapshot() &&
+        sync_snap.InputsStillValid(world, CacheNeighborVisuallyDrawable, this) &&
+        (!slice_demand || demand_identity_current) &&
+        sync_rev != 0 && sync_rev == current_geom_rev &&
+        sync_rev >= (slice_demand ? slice_demand->desired_geom_rev : 0);
     // First mesh (!had_mesh): never SoftDefer-reject dark place — otherwise
     // side-wall / far-focus edits stay invisible until Capture clears the gate.
     if (ShouldRejectDarkMeshCommit(new_dark, defer_until_lit && had_mesh,
                                    had_lit_mesh, had_live_lit_gpu,
                                    prior_lit_age) &&
-        !settled_current_dark_candidate)
+        !settled_current_dark_candidate && !current_flat_geometry_candidate)
     {
       bool requeue = false;
       // SoftDefer+had_mesh: wait MarkRelit (no Dirty thrash — manual 195432).
