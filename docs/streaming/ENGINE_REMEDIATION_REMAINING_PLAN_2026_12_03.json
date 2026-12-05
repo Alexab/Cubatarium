@@ -3154,7 +3154,7 @@
             "last_completed_case": "B02",
             "last_completed_phase": "M04.I",
             "current_phase": "M04.II",
-            "current_substep": "B03_C06_CANONICAL_NATIVE53_THEN_FINAL_SOURCE_AGGREGATE",
+            "current_substep": "B03_C06_LEGACY_FOCUS_FLAT24_REAL_SITE_MAPPING_BEFORE_NATIVE53",
             "B01_complete": true,
             "B02_complete": true,
             "M04_complete": false,
@@ -3753,6 +3753,28 @@
                 "bytes": 7390
               },
               "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-remaining-current-r1/checkpoint-r1/remaining-acceptance.json",
+              "B03_contract_cases": "4/6"
+            },
+            "c06_legacy_enclosure_current_progress": {
+              "status": "PASS_SCOPED_LEGACY6_OBSERVATION_AND_UNCHANGED116_FOCUS_FLAT24_OPEN",
+              "legacy_current_positive_cases": 6,
+              "legacy_membership_unchanged_cases": 5,
+              "legacy_membership_changed_cases": 1,
+              "legacy_original_positions": 140,
+              "legacy_current_original_refusals_passed": 116,
+              "legacy_remaining_original_positions": 24,
+              "legacy_full_dependency_complete": false,
+              "current_native_complete": false,
+              "C04_complete": false,
+              "C06_complete": false,
+              "B03_complete": false,
+              "B05_complete": false,
+              "certificate": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_C06_LEGACY_ENCLOSURE_CURRENT_PROGRESS_2026_12_05.json",
+                "sha256": "e64a86fbcaaccf29509e578dc1d333075b71e2bafb433e53e2bc2bf3af68b12a",
+                "bytes": 6480
+              },
+              "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-legacy-enclosure-current-r1/checkpoint-r1/legacy-acceptance.json",
               "B03_contract_cases": "4/6"
             }
           }
@@ -4483,7 +4505,7 @@
         "raw_refs_verified": 2458,
         "agent_count_launched": 0
       },
-      "next_action": "A05.N14.M04.II.B03.C06: All68 original affected current unit positive IDs now accounted at exact source8eab3e46. New remaining async4/required6/retirement3/world-isolation8 positives21 and all18 original actual count-only refusal positions PASS. Real late async draw/current or Full preliminary->calculated successor,escaped stale rejection,required FirstMesh/cross/vertical/batch preservation and original outside/remesh bounded retirement,actual4-row dependency maintenance and same-XZ world-owned ticket/lifecycle isolation pass original gates. Actual current G02 Flat0-allocation/noncreating positive reused with full source/build/archive/ancestor proof;no new G02 process or EXE identity claim across relinks. Accepted G03/G04/G05 receipts reused at unchanged complete source,not rerun. Complete affected unit coverage:1143 actual current refusals +exactly7 accepted G03 guarded absence obligations =1150 original logical positions,all68 original IDs retained. Do not report1150 current refusal processes or remove original positions. Only current affected unit dependency stage complete;all53 current canonical native cases,C04/C06/B03/G06/fullB05 aggregate remain OPEN. Next finite step:freeze canonical native53 membership from original47 settled/focus/planner/GPU selectors plus original focus/relit-dark/relit-bright xFull/Flat6,enforce six actual required components/profile/queried GL/current consumer/strict-no-relocation and exact75-file/config restoration. Reuse unchanged canonical Release EXE/source/provenance;build only for a real dependency change. Use within-report identities and invariant setup predicates,not cross-process token/timing equality. Retain accepted G01 Full exact physical-branch proof and current trusted native4/strict160/legacy1803/371 at exact dependencies without rerun. Then final8 C02/all83,current nine routes/source omission+restore and exact41-physical/11-logical inventory/source/owner map at frozen final code,independent full C04/C06/B03 receipt,index/ledger/plan,commit/witness. C01/C02/C03/C05 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/OS-disk enumeration."
+      "next_action": "A05.N14.M04.II.B03.C06: Accepted registered affected cohort68 remains complete exactly as scoped at bacbfcfb1:68 current positives,1143 actual current refusals+7 explicit accepted G03 guarded absences=1150 original logical positions,all IDs retained. Scoped dependency reconciliation found older original enclosure6/140 outside that finite cohort:their accepted source6ae0846a at d740da871 uses the old baked sync content/light hash,where current8eab3e46 uses real MeshRevisions generation. G06 C03 explicitly retains this original evidence;unchanged fixture body alone cannot reuse old140. All6 original current functional positives PASS. Five preserve exact arrays and all original116 actual cutoffs now PASS. Original focus/flat remains OPEN:count24 unchanged but ordered sizes differ,actual central dirty changes true->false and admission count2 unchanged. No changed-row fault extension or size-only site inference;all original24 IDs/old evidence retained. Next finite step:register actual legacy focus Full/Flat current/old-sync-only causal stack/site plus per-slice owner/revision observations,using existing isolated allocation callback and fixed static buffers only. No queue/registry getters inside allocation callback;state reads before/after,prewarm Windows unwinding,reentrant0 and exact uninstrumented arrays required. Keep canonical untouched;finally restore exact two source bytes/whole8eab snapshot and normal Release unit rebuild. Reuse accepted G03 causal/source-site receipts only where actual legacy input/owner correspondence is proven. Then freeze explicit original24/new-current-slot map and actual current refusal obligations before extending focus/flat. Do not recover old arrays by reverting the renderer fix or adding dummy work. Legacy full140,C03/C04/C06/B03/G06/fullB05 aggregate remain OPEN. After this original legacy dependency,freeze/run original canonical native53 (47 settled/focus/planner/GPU selectors +6 focus/relit-dark/relit-bright Full/Flat),all six required components/actual profile/queried GL/current consumer/strict-no-relocation/exact75-file+config restoration. Existing current canonical EXE/source/provenance reused unless real dependency changes. Then final8 C02/all83,current9 routes/source omission+restore and exact41-physical/11-logical inventory/source/owner map,independent full C04/C06/B03 receipt,index/ledger/plan,commit/witness. Protect accepted cohort68/G01 physical/native4/strict160/legacy1803/371,do not restart S0-S6 audit. C01/C02/C03/C05 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/OS-disk enumeration."
     },
     {
       "id": "A06",
@@ -5503,6 +5525,28 @@
       "bytes": 7390
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-remaining-current-r1/checkpoint-r1/remaining-acceptance.json",
+    "B03_contract_cases": "4/6"
+  },
+  "a05_n14_m04_b03_c06_legacy_enclosure_current_progress_2026_12_05": {
+    "status": "PASS_SCOPED_LEGACY6_OBSERVATION_AND_UNCHANGED116_FOCUS_FLAT24_OPEN",
+    "legacy_current_positive_cases": 6,
+    "legacy_membership_unchanged_cases": 5,
+    "legacy_membership_changed_cases": 1,
+    "legacy_original_positions": 140,
+    "legacy_current_original_refusals_passed": 116,
+    "legacy_remaining_original_positions": 24,
+    "legacy_full_dependency_complete": false,
+    "current_native_complete": false,
+    "C04_complete": false,
+    "C06_complete": false,
+    "B03_complete": false,
+    "B05_complete": false,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_C06_LEGACY_ENCLOSURE_CURRENT_PROGRESS_2026_12_05.json",
+      "sha256": "e64a86fbcaaccf29509e578dc1d333075b71e2bafb433e53e2bc2bf3af68b12a",
+      "bytes": 6480
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-legacy-enclosure-current-r1/checkpoint-r1/legacy-acceptance.json",
     "B03_contract_cases": "4/6"
   }
 }
