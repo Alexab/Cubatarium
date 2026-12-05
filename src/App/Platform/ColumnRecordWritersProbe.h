@@ -3,12 +3,40 @@
 #include "Test/Native/ColumnRecordWriterCases.h"
 #include "Test/Native/FocusRepairLifecycleCases.h"
 #include "Test/Native/RelitPlannerCases.h"
+#include "Test/Native/RelitGpuRepairCases.h"
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 
 namespace cutum
 {
+inline ColumnRecordNativeWriterProbe::Json RunGpuRepairColumnRecordWriterCase(const std::string &kind,LightingMode mode)
+{
+  using Native=ColumnRecordNativeWriterProbe;using Shared=RelitGpuRepairCases;
+  Native::Json out={{"schema","b03-actual-gpu-repair-native-case.v1"},{"status","FAIL"},{"case",kind},
+    {"profile",mode==LightingMode::Full?"full":"flat"},{"G05_complete",false},{"C04_complete",false},
+    {"C03_complete",false},{"B03_complete",false}};
+  const auto started=Shared::Clock::now();
+  try
+  {
+    Native::Require(kind.rfind("gpu-",0)==0,"explicit native GPU repair selector");
+    const auto separator=kind.rfind('-');const auto operation=kind.substr(4,separator-4);const auto path=kind.substr(separator+1);
+    Native::Deadline deadline;Shared::Fixture fixture;Shared::Configure(fixture,operation,path,mode);
+    out["operation"]=operation;out["path"]=path;out["physical_setup"]=fixture.setup;out["before"]=fixture.before;
+    Shared::Operation(fixture);out["admission"]=Shared::Inspect(fixture);Shared::RequirePositive(fixture,out["admission"]);
+    auto &store=fixture.scene.physical.world.GetColumnRecords();const auto accepted=store.ReadBirthSource();
+    Shared::Operation(fixture);out["repeat"]=Shared::Inspect(fixture);out["repeat_birth_unchanged"]=store.ReadBirthSource().Same(accepted);
+    Native::Require(out["repeat"]["complete"].get<bool>()&&out["repeat_birth_unchanged"].get<bool>(),"actual native GPU repair repeat/source");
+    Shared::Operation(fixture);out["equivalent_key"]=Shared::Inspect(fixture);out["equivalent_birth_unchanged"]=store.ReadBirthSource().Same(accepted);
+    Native::Require(out["equivalent_key"]["complete"].get<bool>()&&out["equivalent_birth_unchanged"].get<bool>(),"actual native GPU repair equivalent/source");
+    out["consumer"]=Shared::Consume(fixture);Native::Require(out["consumer"]["complete"].get<bool>(),"actual native current GPU or Flat consumer");
+    out["gl"]=fixture.setup["gl"];out["status"]="PASS_FOCUSED_GPU_REPAIR_REQUIRES_COMMITTED_G05";
+  }
+  catch(const std::exception &error){out["exception"]=error.what();}
+  out["elapsed_ms"]=std::chrono::duration<double,std::milli>(Shared::Clock::now()-started).count();
+  if(out["elapsed_ms"].get<double>()>=10000){out["status"]="FAIL";out["exception"]="G05 native physical deadline";}
+  return out;
+}
 inline ColumnRecordNativeWriterProbe::Json ObserveRelitPlannerNativeState(const RelitPlannerCases::Fixture &fixture)
 {
   using Json=ColumnRecordNativeWriterProbe::Json;const auto &w=fixture.physical.world;const auto &mesh=w.GetMeshService();const auto &cache=mesh.GetCache();
@@ -121,8 +149,9 @@ inline void RunColumnRecordWritersProbe(UCore &core,const UWorld &activeWorld)
   const char *selected=std::getenv("CUBA_FLIGHT_QA_RECORD_WRITER_CASE");
   const std::string kind=selected&&*selected?selected:"settled";
   auto result=kind=="settled"?ColumnRecordNativeWriterProbe::NativeSettled(mode):
-    (kind.rfind("planner-",0)==0?RunRelitPlannerColumnRecordWriterCase(kind,mode):
-      (kind=="focus-cold"||kind=="focus-lifecycle"?RunFocusLifecycleColumnRecordWriterCase(kind,mode):RunEnclosureColumnRecordWriterCase(kind,mode)));
+    (kind.rfind("gpu-",0)==0?RunGpuRepairColumnRecordWriterCase(kind,mode):
+      (kind.rfind("planner-",0)==0?RunRelitPlannerColumnRecordWriterCase(kind,mode):
+        (kind=="focus-cold"||kind=="focus-lifecycle"?RunFocusLifecycleColumnRecordWriterCase(kind,mode):RunEnclosureColumnRecordWriterCase(kind,mode))));
   result["application"]={{"requested_profile",core.GetRenderSettings().Lighting==LightingMode::Full?"full":"flat"},
                          {"active_pipeline",mode==LightingMode::Full?"full":"flat"}};
   std::ofstream out(root/"report.json");out<<result.dump(2)<<'\n';out.close();

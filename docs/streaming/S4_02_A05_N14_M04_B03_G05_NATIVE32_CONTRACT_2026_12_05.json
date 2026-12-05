@@ -1,0 +1,26 @@
+{
+  "schema":"s4.02.b03.g05.native32-contract.v1",
+  "status":"REGISTERED_BEFORE_NATIVE_ADAPTER_CODE_NOT_ACCEPTED",
+  "baseline_head":"0138fcc1a0a013474f129a1e79166575926a320c",
+  "previous_goal_turn":"PROGRESS:all32 original positives,all777 unchanged original allocation positions and nine Release routes accepted with committed source-bound unit witness. A real original cutoff29 failure was corrected by stack-only reservation rollback. No native G05 acceptance yet.",
+  "parent":"docs/streaming/S4_02_A05_N14_M04_B03_G05_FULL_QUALIFICATION_CONTRACT_2026_12_05.json",
+  "accepted_unit":"docs/streaming/S4_02_A05_N14_M04_B03_G05_UNIT_PROGRESS_2026_12_05.json",
+  "accepted_unit_witness":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-full-execution-r2/checkpoint-r1/g05-unit-increment-acceptance.json",
+  "finite_matrix":{"kinds":["queued","stall-first","stall-limit","stall-kick","open-sky","open-sky-repeat","open-sky-live","open-sky-sla"],"paths":["standard","consume"],"profiles":["full","flat"],"selector":"gpu-<kind>-<path>","total":32},
+  "allowed_delta":"Append an opt-in case adapter to App/Platform/ColumnRecordWritersProbe.h using the exact accepted RelitGpuRepairCases setup/operation/inspection/consumer. Add strict Python report validation and integrate it into the actual engine_smoke_run acceptance block and explicit choices. No edits to accepted production engine/shared/unit fixture/shaders/CMake. Prove this dependency boundary before reusing accepted32/777 evidence;actual dependent changes require appropriate revalidation.",
+  "native_gates":[
+    "Canonical Release build wrapper,exact required cmake command,current complete source snapshot/HEAD/executable provenance. No Debug.",
+    "Each native selector/profile uses the same accepted physical setup and operation,observes the actual Execute/Consume path and preserves real source,data,field,publication and preexisting owners through repeat/equivalent calls.",
+    "Full:queried GL/GLSL and real GPU factory,ready program/queued owner,actual current GPU-resident successor. Backend label or counter alone is insufficient. Flat:actual CPU factory/current no-work counterpart without invented Full debt.",
+    "Actual demand epoch/incarnation and published geometry/light join every before/admission/repeat/consumer observation. Full OpenSky event/target/baseline is real and consumer completes that exact debt. A real3100ms interval is mandatory for each SLA case.",
+    "All six original required components(runtime,startup,normal_shutdown,generation_shutdown,build_provenance,column_record_writers) PASS;no unexpected component FAIL. Overall UNTESTED for unrequested visual/performance components does not grant their qualification.",
+    "Original bounded75-file EngineSmoke_N12Qualification_20261204_r1 source/fingerprint,isolated copy,strict-no-relocation,explicit Full versus force-CPU Flat,exact per-case config/source restoration. Do not rerun save audit or enumerate other worlds/OS objects."
+  ],
+  "strict_controls":"Execute the actual opt-in acceptance AST block from engine_smoke_run.run with the actual validator helper. Seed controls from all32 actual canonical reports. Valid reports pass;wrong case/kind/path/profile/configured profile,application profile,schema/status,unprobed GL/empty GLSL,missing queue/program/physical/source/owner/current/demand joins,wrong stall/kick/progress,missing SLA interval and aggregate overclaims must FAIL. Preserve existing63 G04 controls. Missing or malformed reports must fail closed. No copied simplified acceptance expression.",
+  "commands":[". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1","python -B tools/release_build_with_provenance.py;exact cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8","python -B tools/engine_smoke_run.py --world EngineSmoke_N12Qualification_20261204_r1 --artifacts <fresh> --startup-only --normal-shutdown --probe-generation-shutdown --probe-column-record-writers --column-record-writer-case gpu-<kind>-<path> --fixture-scene open-sky-plane --minimum-chunks 16 --render-distance 4 --fly-seconds 300 --idle-seconds 5 --stop-seconds 20 --process-timeout 220;Flat adds --force-cpu-backends"],
+  "timeouts_seconds":{"canonical_build":2400,"native_wrapper_or_reader":1200,"native_process":220,"physical_shared_case":10,"actual_SLA_wait_ms":3100},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-native32-execution-r1",
+  "after":"All32 native/strict controls/current affected routes and independent source/dependency/refusal/native joins -> full G05 receipt/index/ledger/commit/witness -> G06 original11-row/final-head/C01/C04-C06. No full B03 or S0-S6 claim from G05 alone.",
+  "scope":"Full original S0-S6 retained;35/42 packages,23 cards,A05 13/32,N14 3/8,M04 2/8,B03 2/6. Accepted G01-G04/C02/C03/handoff/unit proofs preserved. Separate M04/B05 revision-domain reconciliation,C_MATRIX,V12 numeric prelaunch and A10 final proof remain OPEN. No audit restart,agents,W81/OS scan,new tolerances or completion forecast.",
+  "G05_complete":false,"C04_complete":false,"B03_complete":false,"full_S0_S6_complete":false
+}
