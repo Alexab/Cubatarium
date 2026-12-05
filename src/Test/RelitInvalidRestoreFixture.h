@@ -29,7 +29,8 @@ inline void Save(Shared::Fixture &f,const Path &root,bool opened,Json &trace)
   auto &w=f.physical.world;auto &io=Native::Persistence(w);
   // This control exercises the ordinary synchronous recovery consumer. The
   // original Standard/Consume notification profiles remain unchanged.
-  w.ProceduralTemplate.AsyncRelight=false;Native::EnableFixturePersistence(f.physical,root);Shared::Drain(f);
+  auto settings=w.GetProceduralSettings();settings.AsyncRelight=false;w.SetProceduralSettings(settings,false);
+  Native::EnableFixturePersistence(f.physical,root);Shared::Drain(f);
   w.NotePendingLightBeforeMesh({0,0,0},-64,-17,"invalid-restore-source-save");
   Native::NotifyEnclosure(f.physical,true,true,true);Shared::Drain(f);
   Native::Require(io.IsColumnLightComplete({0,0}),"actual Full source authorizes complete metadata");
