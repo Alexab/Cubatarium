@@ -111,7 +111,8 @@ inline void Configure(Fixture &f, const std::string &kind, Json &out)
   Native::Configure(f.physical, LightingMode::Flat);
   Native::Require(Native::Finish(f.physical)["complete"], "actual original baseline world publication");
   auto &w = f.physical.world; auto &mesh = w.GetMeshService(); auto &cache = mesh.GetCache();
-  w.ProceduralTemplate.MinHeight = -64; w.ProceduralTemplate.MaxHeight = -17;
+  auto profile = w.GetProceduralSettings(); profile.MinHeight = -64; profile.MaxHeight = -17;
+  w.SetProceduralSettings(profile, false);
   w.GetBlockWorld().SetVerticalProfile({-64, -17, -40});
   auto settings = cache.GetRenderSettings(); settings.Lighting = f.mode; settings.LightingModeExplicit = true;
   settings.AsyncMeshing = !f.synchronous; settings.GpuPackedMeshing = false; w.SetRenderSettings(settings);
