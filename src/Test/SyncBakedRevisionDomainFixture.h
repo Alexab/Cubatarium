@@ -24,7 +24,14 @@ inline Json Run(const std::string &profile)
     const auto initial=view();out["actual_initial_publication"]=initial;out["physical_setup"]=physical;
     Native::Require(initial["registry_geom"]!=0&&initial["registry_geom"]==initial["published_geom"]&&initial["current"]&&
       initial["cached_inputs_current"],"cold real synchronous publication binds nonzero actual registry generation");
-    for(int n=0;n<4;++n)mesh.MarkTerrainChunkMeshDirtySeamed({0,0,0},-64,-17,false,MeshRevisionBumpReason::PersistenceTerrainLoad);
+    Json admissions=Json::array();
+    for(int n=0;n<4;++n)
+    {
+      mesh.MarkTerrainChunkMeshDirtySeamed({0,0,0},-64,-17,false,MeshRevisionBumpReason::PersistenceTerrainLoad);
+      admissions.push_back(view());
+      if(n<3)mesh.RebuildChunkImmediate(w.GetBlockWorld(),w.GetBlockRegistry(),coord);
+    }
+    out["actual_dirty_admissions"]=admissions;
     const auto dirty=view();out["after_four_actual_dirty_admissions"]=dirty;
     Native::Require(dirty["registry_geom"].get<uint64_t>()>=initial["registry_geom"].get<uint64_t>()+4&&
       dirty["published_geom"]==initial["published_geom"]&&!bool(dirty["current"])&&
