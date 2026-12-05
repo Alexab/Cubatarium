@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "A05.N14.M04.II B03:G05 phases I/II scoped accepted only with committed unit witness:all32 real Full/Flat x Standard/Consume cases,all777 exact original ordinary-allocation refusal positions,zero-request passive source/strong-owner/retained accounting,actual current GPU/Flat consumers,and nine affected Release routes. Genuine original OpenSky standard/full cutoff29 failed with a stamped reservation and no Dirty;stack-only exception rollback now restores only prior attempt/deadline so identical immediate retry succeeds. All original per-case request sizes/counts unchanged(max48<64),all data/immutable publications/preexisting owners preserved and actual planner path observed. Next G05.III:append shared native32 application adapter and strict launcher acceptance controls;canonical Release provenance,all32 original native profiles/cases with six required components,original220s and bounded75-file/config restoration. Then phaseIV full G05 independent receipt/index/ledger/commit/witness and G06 all11 inventory/final-head/C01/C04-C06. Preserve accepted source-pinned unit proof unless actual production/shared dependencies change. G05/C04/B03 remain OPEN;B03 2/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards and all B04-B08/M05-M08/N15-N16/P3/P4/A-V/S0-S6 retained. Separate M04/B05 revision-domain reconciliation,C_MATRIX,V12 numeric prelaunch and A10 final proof remain OPEN.",
+  "next_action": "A05.N14.M04.II B03:G05 accepted only with committed full witness:original32 actual Full/Flat x Standard/Consume queue/stall/kick/OpenSky/repeat/live/SLA cases,all777 unchanged original refusal positions,real retry/data/owner/predecessor/current GPU-or-Flat consumers;native32 all six original required components and exact bounded75-file/config restoration;current32 request-profile bridge and nine affected Release routes;actual prelaunch52,original legacy63 and strict GPU launcher controls. Unit production/shared/compiler/shader dependencies byte-identical across the native-only adapter. Genuine handoff and cutoff29 reservation failures preserved;normal and exception paths corrected without new world/record fields or thresholds. Next G06:register exact current5 World+6 MarkRelit owner/input/dominance graph and retain full28 runtime+12 gated inventory;reconcile R03 same-key dominance from sole production Execute caller;qualify C01/C04/C05/C06 including genuine source omission/foreign/missing/stale/passive/ABI-boundary controls,83 original C02 cutoffs and current final-head nine routes. Reuse accepted G01-G05 native/source evidence only where exact dependencies remain unchanged. Then independent B03 receipt/index/ledger/commit/witness;B03 may advance only when all original C01-C06 pass. B03 2/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards and all B04-B08/M05-M08/N15-N16/P3/P4/A-V/S0-S6 retained. Separate M04/B05 revision-domain reconciliation,C_MATRIX,V12 numeric prelaunch and A10 final proof remain OPEN.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -5627,6 +5627,47 @@
     ],
     "G05_unit_qualified": true,
     "G05_complete": false,
+    "C04_complete": false,
+    "B03_complete": false,
+    "M04_cases": "2/8",
+    "N14_cases": "3/8",
+    "A05_cases": "13/32"
+  },
+  "a05_n14_m04_b03_g05_gpu_repair_progress_2026_12_05": {
+    "status": "PASS_G05_GPU_REPAIR_REQUIRES_COMMITTED_WITNESS_C04_B03_OPEN",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_G05_GPU_REPAIR_PROGRESS_2026_12_05.json",
+      "sha256": "f16d326b2cf0476ab406a820486c0f83d5ecd4f05c0b7b30ea1394143157a37a",
+      "size_bytes": 8608
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-native32-execution-r2/checkpoint-r1/g05-gpu-repair-acceptance.json",
+    "completed_native_writer_cases": [
+      "G01",
+      "G02",
+      "G03",
+      "G04",
+      "G05"
+    ],
+    "remaining_native_writer_cases": [
+      "G06"
+    ],
+    "completed_B03_contract_cases": [
+      "C02",
+      "C03"
+    ],
+    "remaining_B03_contract_cases": [
+      "C01",
+      "C04",
+      "C05",
+      "C06"
+    ],
+    "B03_contract_cases": "2/6",
+    "original_unit_cases": 32,
+    "original_refusal_positions": 777,
+    "native_cases": 32,
+    "current_unit_bridge_cases": 32,
+    "affected_release_routes": 9,
+    "G05_complete": true,
     "C04_complete": false,
     "B03_complete": false,
     "M04_cases": "2/8",
