@@ -51,8 +51,11 @@ inline void Ready32(const Path &root,Json &out)
 {
   UWorld w(nullptr,nullptr);Install::Configure(w,root);auto &p=Persistence(w);auto &io=Probe::ActualIo(w);
   for(int x=0;x<34;++x)Install::Frames(w,{x,0,0});
+  Native::Require(p.RequestAsyncTerrainColumnLoad(w,{31,0,0},9031)==TerrainColumnRead::Pending,"actual reserved-column preload");
+  Wait(w);p.TickAsyncChunkIo(w,16,1000.0);
+  Native::Require(!p.IsTerrainColumnDiskLoadPending({31,0,0})&&AllLoaded(w,{31,0,0},true),"reserved resident owns an actual validated base,not an overwritten local edit");
+  out["actual_resident_preload"]=View(w,{31,0,0});
   for(int x=0;x<31;++x)Native::Require(p.RequestAsyncTerrainColumnLoad(w,{x,0,0},10000+x)==TerrainColumnRead::Pending,"actual31 cold pending owners");
-  w.GetBlockWorld().SetBlock({31*16+1,-63,1},8);
   Native::Require(p.RequestAsyncTerrainColumnLoad(w,{31,0,0},10031)==TerrainColumnRead::Pending,"actual resident reserved32nd owner");
   w.GetBlockWorld().SetBlock({32*16+1,-63,1},8);
   Native::Require(p.RequestAsyncTerrainColumnLoad(w,{32,0,0},10032)==TerrainColumnRead::Deferred&&Probe::PendingOwnerCount(w)==32,"actual33rd owner deferred at32");
@@ -135,15 +138,18 @@ inline void FolderSwitch(const Path &root,Json &out)
   const auto before=View(w,ground);const auto source=p.ReadTerrainIoInstallSource(w);Native::Require(before["remaining"]==0&&before["installed_air"]==3,"old completed owner retains actual3 AIR and geometry");
   Native::Require(std::filesystem::create_directories(new_folder),"fresh own new-folder destination");p.SetWorldFolderPath(new_folder.string());
   Native::Require(cancellation->load()&&!p.IsTerrainIoInstallSourceCurrent(w,source)&&!p.IsTerrainColumnDiskLoadPending(ground),"actual folder switch cancels completed old owner and invalidates source");
+  Native::Require(w.GetBlockWorld().GetBlock({-79,-63,49})==8,"folder metadata switch preserves authoritative old resident geometry");
+  for(int cy=-4;cy<=-1;++cy)w.GetBlockWorld().GetChunkManager().RemoveChunk({ground.x,cy,ground.z});
   Install::Frames(w,ground,2);Wait(w);Native::Require(p.RequestAsyncTerrainColumnLoad(w,ground,4242)==TerrainColumnRead::Pending,"same real coordinate and demand ID admitted in new folder");
   const auto admitted=View(w,ground);Native::Require(admitted["demand"]==before["demand"]&&admitted["cancellation"]!=before["cancellation"],"new actual cancellation distinguishes identical demand ID");Wait(w);
   Probe::ActualIo(w).RequeueLoads(&replay,1);p.TickAsyncChunkIo(w,16,1000.0);const auto complete=View(w,ground);
   Native::Require(!complete["present"]&&complete["physical_reads"]==1&&AllLoaded(w,ground,true)&&
-    w.GetBlockWorld().GetBlock({-79,-63,49})==0&&w.GetBlockWorld().GetBlock({-78,-63,49})==8,"new actual frames win over old late replay while last old physical alias remains");
+    w.GetBlockWorld().GetBlock({-79,-63,49})==0&&w.GetBlockWorld().GetBlock({-78,-63,49})==8,"new actual frames own retired residency;old late replay cannot modify them while its alias remains");
   for(size_t n=0;n<4;++n)Native::Require(relit_invalid_restore_fixture::Read(old_paths[n])==original[n],"old owned binary frames unchanged by switch and replay");
   credit.reset();const auto final=View(w,ground);Native::Require(final["physical_reads"]==0,"last old physical alias released after new completion");
   out={{"before_switch",before},{"new_admission",admitted},{"old_cancellation_published",true},{"old_source_invalidated",true},
-    {"new_complete_with_old_alias",complete},{"last_release",final},{"new_bottom_local_x",2},{"old_bottom_local_x_absent",true},{"old_binary_frames_unchanged",true}};
+    {"new_complete_with_old_alias",complete},{"last_release",final},{"new_bottom_local_x",2},{"old_bottom_local_x_absent",true},{"old_binary_frames_unchanged",true},
+    {"old_resident_data_preserved_at_folder_switch",true},{"actual_old4_resident_sections_retired_before_new_read",true}};
 }
 struct MeshSnapshot{const void *vertices{},*indices{};uint64_t publication{},digest{};};
 inline MeshSnapshot Mesh(UWorld &w,glm::ivec3 coord)
@@ -161,6 +167,13 @@ inline MeshSnapshot Mesh(UWorld &w,glm::ivec3 coord)
 }
 inline bool SameMesh(const MeshSnapshot &a,const MeshSnapshot &b)
 {return a.vertices==b.vertices&&a.indices==b.indices&&a.publication==b.publication&&a.digest==b.digest;}
+inline Json LightState(UWorld &w,int x)
+{
+  auto &p=Persistence(w);size_t sections=0;const auto catalog=w.GetBlockRegistry().GetDefinitionsCatalogSnapshot();
+  for(int cy=-4;cy<=-2;++cy)sections+=w.GetBlockWorld().HasCompleteLightSamplingCalculation({x,cy,0},catalog)?1:0;
+  return {{"column",x},{"current_sections",sections},{"current_column_coverage",w.HasCurrentColumnLightCoverage({x,0},-64,-17)},
+    {"strict_complete",p.IsColumnLightComplete({x,0})},{"pending",w.IsPendingLightBeforeMesh({x,0})},{"sticky",w.IsColumnStickyRemesh({x,0})}};
+}
 inline void OptionalWithdrawal(const Path &root,Json &out)
 {
   Shared::Fixture f;Json physical;Native::ConfigureEnclosure(f.physical,"relit-dark",LightingMode::Full,physical);auto &w=f.physical.world;auto &p=Persistence(w);
@@ -170,9 +183,14 @@ inline void OptionalWithdrawal(const Path &root,Json &out)
   w.GetBlockWorld().SetBlock({4*16+8,-40,8},8);
   for(int x:{0,4})
   {
+    Json trace={{"before_public_relight",LightState(w,x)}};
     w.RelightTerrainColumn(x*16,0,-64,-17,false);
+    trace["after_public_relight"]=LightState(w,x);
     for(int cy=-4;cy<=-2;++cy)w.GetMeshService().RebuildChunkImmediate(w.GetBlockWorld(),w.GetBlockRegistry(),{x,cy,0});
-    Native::Require(p.IsColumnLightComplete({x,0})&&p.RequestAsyncTerrainColumnSave(w,{x,0,0}),"actual two-column complete save admission");Shared::Drain(f);
+    trace["after_actual_mesh_publication"]=LightState(w,x);const bool complete=p.IsColumnLightComplete({x,0});
+    const bool admitted=complete&&p.RequestAsyncTerrainColumnSave(w,{x,0,0});trace["save_admission"]=admitted;
+    out["source_save_steps"].push_back(trace);
+    Native::Require(complete&&admitted,"actual two-column complete save admission");Shared::Drain(f);
   }
   const auto predecessor_a=Mesh(w,{0,-3,0}),predecessor_b=Mesh(w,{4,-3,0});const int trusted_before=w.GetPhysicsTelemetry().DiskLightTrustedN;
   Native::Require(p.IsColumnLightComplete({0,0})&&p.IsColumnLightComplete({4,0}),"both actual saved metadata and Full coverage complete");
