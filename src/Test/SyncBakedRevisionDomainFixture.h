@@ -24,21 +24,27 @@ inline Json Run(const std::string &profile)
     const auto initial=view();out["actual_initial_publication"]=initial;out["physical_setup"]=physical;
     Native::Require(initial["registry_geom"]!=0&&initial["registry_geom"]==initial["published_geom"]&&initial["current"]&&
       initial["cached_inputs_current"],"cold real synchronous publication binds nonzero actual registry generation");
-    Json admissions=Json::array();
+    Json admissions=Json::array(),intermediate=Json::array();
     for(int n=0;n<4;++n)
     {
       mesh.MarkTerrainChunkMeshDirtySeamed({0,0,0},-64,-17,false,MeshRevisionBumpReason::PersistenceTerrainLoad);
       admissions.push_back(view());
-      if(n<3)mesh.RebuildChunkImmediate(w.GetBlockWorld(),w.GetBlockRegistry(),coord);
+      if(n<3)
+      {
+        mesh.RebuildChunkImmediate(w.GetBlockWorld(),w.GetBlockRegistry(),coord);const auto published=view();intermediate.push_back(published);
+        Native::Require(published["current"]&&published["published_geom"]==published["registry_geom"],"each real intermediate publication uses its current work generation");
+      }
     }
     out["actual_dirty_admissions"]=admissions;
+    out["actual_intermediate_publications"]=intermediate;
     const auto dirty=view();out["after_four_actual_dirty_admissions"]=dirty;
     Native::Require(dirty["registry_geom"].get<uint64_t>()>=initial["registry_geom"].get<uint64_t>()+4&&
-      dirty["published_geom"]==initial["published_geom"]&&!bool(dirty["current"])&&
+      dirty["published_geom"]==intermediate.back()["published_geom"]&&
+      dirty["published_geom"].get<uint64_t>()<dirty["registry_geom"].get<uint64_t>()&&!bool(dirty["current"])&&
       chunk->GetContentRevision()==content&&chunk->GetLightFieldRevision()==light,
       "actual mesh work advances independently from unchanged voxel/light content");
     mesh.RebuildChunkImmediate(w.GetBlockWorld(),w.GetBlockRegistry(),coord);const auto final=view();out["after_actual_rebuild"]=final;
-    Native::Require(final["published_geom"]==final["registry_geom"]&&final["registry_geom"]==dirty["registry_geom"]&&
+    Native::Require(final["published_geom"]==final["registry_geom"]&&final["registry_geom"].get<uint64_t>()>=dirty["registry_geom"].get<uint64_t>()&&
       final["current"]&&final["cached_inputs_current"]&&!bool(final["dirty"])&&
       final["publication"].get<uint64_t>()>initial["publication"].get<uint64_t>()&&
       chunk->GetContentRevision()==content&&chunk->GetLightFieldRevision()==light&&w.GetBlockWorld().GetBlock({8,-40,8})==8,

@@ -16211,7 +16211,7 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
   if (Render.GreedyMeshing)
   {
     std::unordered_map<BlockId, GreedyMeshBatch> byBlockId;
-    if (HasInflightMeshBuild(chunkCoord) ||
+    if ((physical_publication && HasInflightMeshBuild(chunkCoord)) ||
         MeshRevisions.Current(chunkCoord) == 0)
       InvalidateInFlightMeshBuild(chunkCoord);
     // Sysreset v2: sync rebuild must see BoundaryOverlay (heal sticky faces).
