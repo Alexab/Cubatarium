@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "A05.N14.M04.II.B03.C04:current renderer-dependent original notification98 and finalization273 refusal positions ALL371 PASS on source78a29dc18e16173d11ee4d5776e176f2e9104e8f1826244ad864788d608c2fd3. Current actual7 positives preserve every original ordered byte array40/12/36/10 and72/164/37;finalization uses actual original-length118 report/world root. Every original refusal reaches the actual ordinary-new denial,retains data/predecessor/sole pending or executable successor,identical retry and actual current3 publications or repaired4 terrain slices. F1/F2/F3 and all L1-L6 completed-owner finalization gate now independently verified;current L1 real restore2+1/L3 complete replay join each F1 process,prior L2/L4/L5/L6 exactly same whole source/EXE accepted atb6888e9a4. Exact dependency reuse also retains current2 sync Full/Flat,9 routes/all83 C02,N11four+field and invalid3;no new build or repeated audit. Next:canonical native4 trusted-sticky-standard/consume xFull/Flat via shared actual save/load setup/operation/consumer;register finite adapter/launcher/strict reader controls before code. Preserve actual profile,world/input/epoch/incarnation/field/current-publication joins,all6 required native components,strict-no-relocation,normal shutdown and exact75-file/config restoration. Strict controls must reject missing trusted admission,wrong world/input,wrong profile,missing retained owner/premature erase,stale field/publication and consumer absence;unsupported/unreached remains incomplete. Then independent original C04 and final C06/fullB03 receipt/index/ledger/commit/witness;reuse unchanged actual unit dependencies,do not automatically rerun371 after app-only adapters. Before fullB03,D04 must explicitly resolve actual physical-versus-baked producer/consumer dependencies of accepted G01-G05:ConfigureEnclosure uses the changed baked synchronous bootstrap,so physical-branch equivalence alone cannot authorize blanket reuse. Requalify only genuinely affected rows or provide their exact dependency proof;do not restart the accepted whole audit. C01/C02/C03/C05 accepted4/6,C04/C06/B03/G06/fullB05 OPEN;M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all original B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6,actual unknown B04/default. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no audit restart/agents/W81 OS scans/new tolerances.",
+  "next_action": "A05.N14.M04.II.B03:C04 native four trusted-sticky Standard/Consume xFull/Flat now PASS on451601915 source. All6 original required components PASS in every actual canonical route,actual trusted-load telemetry/world/store/persistence/epoch/incarnation/field/current3 publication joins,real retained owner/predecessor/repeat/equivalent and sticky retirement,strict-no-relocation,normal shutdown and exact75-file/config restoration. Actual acceptance AST controls160 PASS,including expected contradictory FAIL and missing/unsupported INCOMPLETE->UNTESTED;all original legacy63+GPU1740=1803 reader controls preserved in exact original order/expectations. G07 had mislabeled combined1803 as GPU-only;registered clarification preserves full original membership and historical guard failure. Current Release unit relink and all7 original positive ordered memberships40/12/36/10,72/164/37/current consumers PASS. Original371/F1-F3/L1-L6 reused at exact unchanged production/shared dependencies;no new371 execution. Scoped native4/strict-reader gates complete;full C04/C06/B03/G06/fullB05 still OPEN for current-source aggregate/dependency qualification. Next finite C06 step:freeze G01-G05 actual producer/queue/owner/install/consumer dependency table against their exact accepted source manifests. Changed baked synchronous bootstrap in ConfigureEnclosure affects G03/G04/G05 prerequisites;do not authorize blanket reuse from physical-only equivalence or unchanged fixture bodies. Resolve exact scoped effects or requalify original affected case/prefix/native memberships,all cases preserved. Protect truly unchanged source rows;no S0-S6 audit restart. Then current final9 Release routes/all83 C02 and required actual source/control/restore proof at one final frozen code source;independent original C04 then C06/fullB03 receipt/index/ledger/commit/witness. Reuse these native4/current7 only where complete actual source/dependencies remain unchanged;do not rerun without a real dependency. C01/C02/C03/C05 accepted4/6,C04/C06/B03/G06/fullB05 OPEN;M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all original B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6,actual unknown B04/default. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/W81 OS scans/new tolerances.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -4725,6 +4725,27 @@
     ],
     "full_finalization_ownership_gate_complete": true,
     "native_C04_cases_executed": 0,
+    "C04_complete": false,
+    "C06_complete": false,
+    "B03_complete": false,
+    "B05_complete": false,
+    "B03_contract_cases": "4/6"
+  },
+  "a05_n14_m04_b03_c04_native4_progress_2026_12_05": {
+    "status": "PASS_SCOPED_NATIVE4_STRICT160_LEGACY1803_UNIT7_C04_C06_DEPENDENCIES_OPEN",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_C04_NATIVE4_PROGRESS_2026_12_05.json",
+      "sha256": "ff4fab7683dde7cb0e6ec2b0fb64513a7428d1394bfd7587ea6cab0609be7c76",
+      "size_bytes": 8068
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-native4-execution-r1/checkpoint-native4-r1/native4-acceptance.json",
+    "native_C04_cases_executed": 4,
+    "scoped_native4_gate_complete": true,
+    "strict_native_reader_gate_complete": true,
+    "current_native_controls": 160,
+    "original_combined_controls": 1803,
+    "current_unit_positive_bridge": 7,
+    "original371_reexecuted": false,
     "C04_complete": false,
     "C06_complete": false,
     "B03_complete": false,
