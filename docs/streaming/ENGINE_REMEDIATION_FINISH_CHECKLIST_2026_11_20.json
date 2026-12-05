@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "A05.N14.M04.II.B03.C06: All original G05 queued/stall/kick/OpenSky eight kinds xStandard/Consume xFull/Flat32 current unit positives preserve every exact original array/count. All777 original actual refusal positions PASS at exact unchanged source8eab3e46/ordinary Release EXE. Actual Full compute/SSBO/gpu_greedy ready queue and live current GPU successor;Flat actual current no-queue counterpart. Typed before-node source,main-thread operation,no active/completed CPU worker,original stall/ninth-kick/repeat/live/SLA dispositions,real3100ms wait and unchanged8-second fixture bounds,retained data/field/CPU-or-GPU predecessor/accepted owners,same-input retry/equivalent/passive-accounting and actual current consumer all pass. No G05 membership substitutions or guarded absence obligations. Accepted current G03 unit4/98 actual+7 explicitly guarded=105 logical and G04 unit10/250 retained without rerun. G03 native4,G04 native10,G05 native32 and full G03/G04/G05/C04/C06/B03/G06/fullB05 remain OPEN. Next finite step:register remaining original async4/required6/retirement3/world-isolation8 positives and original required6/retirement12 positions,plus explicit reuse of current G02 Flat0-allocation positive at unchanged source. Freeze exact original schemas/counts before faults;do not invent size arrays for count-only schemas. Then all53 current canonical native cases,final8 C02/all83,exact41-physical/11-logical inventory/source omission+restore and independent full C04/C06/B03 receipt/index/ledger/commit/witness. Existing native4/371/current nine Release routes/source control reused only at exact actual dependencies;no S0-S6 audit restart. Original68 positive case IDs,1150 logical refusal obligations,53 native cases preserved. C01/C02/C03/C05 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/OS-disk enumeration.",
+  "next_action": "A05.N14.M04.II.B03.C06: All68 original affected current unit positive IDs now accounted at exact source8eab3e46. New remaining async4/required6/retirement3/world-isolation8 positives21 and all18 original actual count-only refusal positions PASS. Real late async draw/current or Full preliminary->calculated successor,escaped stale rejection,required FirstMesh/cross/vertical/batch preservation and original outside/remesh bounded retirement,actual4-row dependency maintenance and same-XZ world-owned ticket/lifecycle isolation pass original gates. Actual current G02 Flat0-allocation/noncreating positive reused with full source/build/archive/ancestor proof;no new G02 process or EXE identity claim across relinks. Accepted G03/G04/G05 receipts reused at unchanged complete source,not rerun. Complete affected unit coverage:1143 actual current refusals +exactly7 accepted G03 guarded absence obligations =1150 original logical positions,all68 original IDs retained. Do not report1150 current refusal processes or remove original positions. Only current affected unit dependency stage complete;all53 current canonical native cases,C04/C06/B03/G06/fullB05 aggregate remain OPEN. Next finite step:freeze canonical native53 membership from original47 settled/focus/planner/GPU selectors plus original focus/relit-dark/relit-bright xFull/Flat6,enforce six actual required components/profile/queried GL/current consumer/strict-no-relocation and exact75-file/config restoration. Reuse unchanged canonical Release EXE/source/provenance;build only for a real dependency change. Use within-report identities and invariant setup predicates,not cross-process token/timing equality. Retain accepted G01 Full exact physical-branch proof and current trusted native4/strict160/legacy1803/371 at exact dependencies without rerun. Then final8 C02/all83,current nine routes/source omission+restore and exact41-physical/11-logical inventory/source/owner map at frozen final code,independent full C04/C06/B03 receipt,index/ledger/plan,commit/witness. C01/C02/C03/C05 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/OS-disk enumeration.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -5958,6 +5958,29 @@
       "bytes": 4450
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g05-current-r1/checkpoint-r1/g05-acceptance.json",
+    "B03_contract_cases": "4/6"
+  },
+  "a05_n14_m04_b03_c06_remaining_current_progress_2026_12_05": {
+    "status": "PASS_CURRENT_AFFECTED_UNIT68_1143_ORIGINAL1150_NATIVE_OPEN",
+    "new_current_positives": 21,
+    "new_actual_refusals": 18,
+    "G02_current_positive_reused": true,
+    "current_affected_unit_cases": 68,
+    "current_affected_unit_actual_refusals": 1143,
+    "original_affected_unit_logical_obligations": 1150,
+    "accepted_G03_guarded_absence_obligations": 7,
+    "current_affected_unit_dependency_complete": true,
+    "current_native_complete": false,
+    "C04_complete": false,
+    "C06_complete": false,
+    "B03_complete": false,
+    "B05_complete": false,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_C06_REMAINING_CURRENT_PROGRESS_2026_12_05.json",
+      "sha256": "ac77515576884cd94d908a69654cb3c762eb98d915110807998e0d3932de5fa1",
+      "bytes": 7390
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-remaining-current-r1/checkpoint-r1/remaining-acceptance.json",
     "B03_contract_cases": "4/6"
   }
 }

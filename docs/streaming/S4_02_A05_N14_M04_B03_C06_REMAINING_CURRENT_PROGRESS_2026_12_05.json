@@ -1,0 +1,95 @@
+{
+  "status": "PASS_CURRENT_AFFECTED_UNIT68_1143_ORIGINAL1150_NATIVE_OPEN",
+  "new_current_positives": 21,
+  "new_actual_refusals": 18,
+  "G02_current_positive_reused": true,
+  "current_affected_unit_cases": 68,
+  "current_affected_unit_actual_refusals": 1143,
+  "original_affected_unit_logical_obligations": 1150,
+  "accepted_G03_guarded_absence_obligations": 7,
+  "current_affected_unit_dependency_complete": true,
+  "current_native_complete": false,
+  "C04_complete": false,
+  "C06_complete": false,
+  "B03_complete": false,
+  "B05_complete": false,
+  "G02_reuse": {
+    "outcome": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-current-dependencies-execution-r1\\units\\U01-g02-settled-flat\\positive\\outcome.json",
+      "sha256": "b7716f9050c06d632a3eb0ff020172af678c08fc677aaad50ad293b69ccc380a",
+      "bytes": 2502
+    },
+    "source_freeze": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-current-dependencies-execution-r1\\source-freeze.json",
+      "sha256": "45b4560f11e68516097f144b7ca5eba9d2b7d0426fa6bb746f5548229c0590c5",
+      "bytes": 342118
+    },
+    "reason": "Complete production/shared source is identical;actual original current positive/old archive/Release build and ancestor lineage pinned. No EXE byte-identity claim across diagnostic/relink builds;no repeated G02 engine process."
+  },
+  "coverage": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-remaining-current-r1\\unit-coverage68.json",
+    "sha256": "4bde2efff1028a84b3ec80ed10469bf9b9a343650dc7bbe432b739a5833f024f",
+    "bytes": 47724
+  },
+  "accepted_group_reuse": {
+    "g03": {
+      "witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-g03-lifecycle-current-r1\\checkpoint-lifecycle-r1\\lifecycle-acceptance.json",
+        "sha256": "8c4619167974a3c420f47812743bae857291369acd7cc82e4c077bc5d457b364",
+        "bytes": 1096
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-g03-lifecycle-current-r1\\independent-verification.json",
+        "sha256": "e8c69aaee0fde6f780a3f7624e58fc4ab2a5f6d077a77ba9b2cdb718a11c856a",
+        "bytes": 65995
+      },
+      "not_reexecuted": true
+    },
+    "g04": {
+      "witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-g04-current-r1\\checkpoint-r1\\g04-acceptance.json",
+        "sha256": "77f4ee9cf455fbc63c558663eb6c065cd0e2ae26e912fac71e44111e901bee1d",
+        "bytes": 1128
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-g04-current-r1\\independent-verification.json",
+        "sha256": "f5b19a9b54f73b095b2d77e5bd1c6773f844e54747dfcc38b7dbca97e96dfe1c",
+        "bytes": 307314
+      },
+      "not_reexecuted": true
+    },
+    "g05": {
+      "witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-g05-current-r1\\checkpoint-r1\\g05-acceptance.json",
+        "sha256": "853c090da8c80a6949a5234eaad32b3676399b3c9ce9de633505a9f64a5aa4d0",
+        "bytes": 1232
+      },
+      "verification": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-g05-current-r1\\independent-verification-r2.json",
+        "sha256": "766b6404b0b2b3d4150b72160fe248fe4a3cbbd8ac6f4f584e42a2b5f64a723d",
+        "bytes": 996563
+      },
+      "not_reexecuted": true
+    }
+  },
+  "schema": "s4.02.b03.c06.remaining-current-progress.v1",
+  "date": "2026-12-05",
+  "tested_head": "fdc4e38cbca50f20801f200141b92db6f562b5ec",
+  "source_sha256": "8eab3e46eab4c964f6df2607de1dd06f9ae2edad18d85127224f065cc4b641db",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-remaining-current-r1\\independent-verification.json",
+    "sha256": "d6a561b0e2ecf7970dde91698dedf915dedfbb60c476324870dfbaaf7f4aa9d0",
+    "bytes": 78016
+  },
+  "scope_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_C06_REMAINING_CURRENT_CONTRACT_2026_12_05.json",
+    "sha256": "cd3520986b0b2250be201c9e62bddfe5f939b56d6a4c63f4d92e8b79094659b6",
+    "bytes": 6615
+  },
+  "scope": "Current affected unit dependency stage only. Original68 positive IDs and1150 logical obligations retained as1143 real current refusals plus7 previously accepted G03 guarded absence obligations. Canonical native53/full C04/C06/B03 remain OPEN. No engine/test source change.",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-remaining-current-r1/checkpoint-r1/remaining-acceptance.json",
+  "next_action": "A05.N14.M04.II.B03.C06: All68 original affected current unit positive IDs now accounted at exact source8eab3e46. New remaining async4/required6/retirement3/world-isolation8 positives21 and all18 original actual count-only refusal positions PASS. Real late async draw/current or Full preliminary->calculated successor,escaped stale rejection,required FirstMesh/cross/vertical/batch preservation and original outside/remesh bounded retirement,actual4-row dependency maintenance and same-XZ world-owned ticket/lifecycle isolation pass original gates. Actual current G02 Flat0-allocation/noncreating positive reused with full source/build/archive/ancestor proof;no new G02 process or EXE identity claim across relinks. Accepted G03/G04/G05 receipts reused at unchanged complete source,not rerun. Complete affected unit coverage:1143 actual current refusals +exactly7 accepted G03 guarded absence obligations =1150 original logical positions,all68 original IDs retained. Do not report1150 current refusal processes or remove original positions. Only current affected unit dependency stage complete;all53 current canonical native cases,C04/C06/B03/G06/fullB05 aggregate remain OPEN. Next finite step:freeze canonical native53 membership from original47 settled/focus/planner/GPU selectors plus original focus/relit-dark/relit-bright xFull/Flat6,enforce six actual required components/profile/queried GL/current consumer/strict-no-relocation and exact75-file/config restoration. Reuse unchanged canonical Release EXE/source/provenance;build only for a real dependency change. Use within-report identities and invariant setup predicates,not cross-process token/timing equality. Retain accepted G01 Full exact physical-branch proof and current trusted native4/strict160/legacy1803/371 at exact dependencies without rerun. Then final8 C02/all83,current nine routes/source omission+restore and exact41-physical/11-logical inventory/source/owner map at frozen final code,independent full C04/C06/B03 receipt,index/ledger/plan,commit/witness. C01/C02/C03/C05 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/OS-disk enumeration."
+}
