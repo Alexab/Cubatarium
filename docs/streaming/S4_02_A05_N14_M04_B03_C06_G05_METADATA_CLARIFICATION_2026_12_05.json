@@ -1,0 +1,18 @@
+{
+  "schema":"s4.02.b03.c06.g05-positive-status-label-clarification.v1",
+  "status":"REGISTERED_BEFORE_CORRECTED_READER_NO_MEMBERSHIP_CHANGE",
+  "date":"2026-12-05",
+  "contract":"docs/streaming/S4_02_A05_N14_M04_B03_C06_G05_CURRENT_CONTRACT_2026_12_05.json",
+  "affected_artifact":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g05-current-r1/positive-membership.json",
+  "actual_saved_status_label":"PASS_CURRENT_ORIGINAL_G05_ALL10_POSITIVES_AND_ARRAYS",
+  "actual_expected_cases":32,
+  "actual_executed_cases":32,
+  "actual_unique_original_case_ids":"U16..U47,all original eight kinds xStandard/Consume xFull/Flat",
+  "actual_original_positions":777,
+  "cause":"The G05 driver was adapted from G04. Its real loop/finite membership gate and expected/executed counts are32,but the literal ALL10 status label was retained. Both producer and fault-phase guard use this same inherited string. The first independent reader expected an ALL32 label and stopped before case verification. Original driver/artifacts and reader failure are preserved byte-for-byte.",
+  "correction":"Corrected independent reader explicitly recognizes this exact saved label only with expected32,executed32,len32,all32 exact original IDs/selectors/counts/arrays and all777 real original denial reports. It replays every original functional/GL/owner/source/current-consumer gate. The inherited accepted_G03 metadata key actually references the byte-pinned accepted G04 witness;verify its actual status/source rather than infer identity from that key.",
+  "preserved_failure":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-g05-current-r1/independent-reader-run-r1/outcome.json",
+  "scope_change":false,
+  "engine_reexecution_required":false,
+  "rule":"No positive or cutoff omitted,reclassified or renumbered;no expected result/tolerance changed. No source/EXE/driver/artifact rewrite or repeated engine test. C04/C06/B03/native gates remain OPEN."
+}
