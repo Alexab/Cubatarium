@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "A05.N14.M04.II B03:G05 accepted only with committed full witness:original32 actual Full/Flat x Standard/Consume queue/stall/kick/OpenSky/repeat/live/SLA cases,all777 unchanged original refusal positions,real retry/data/owner/predecessor/current GPU-or-Flat consumers;native32 all six original required components and exact bounded75-file/config restoration;current32 request-profile bridge and nine affected Release routes;actual prelaunch52,original legacy63 and strict GPU launcher controls. Unit production/shared/compiler/shader dependencies byte-identical across the native-only adapter. Genuine handoff and cutoff29 reservation failures preserved;normal and exception paths corrected without new world/record fields or thresholds. Next G06:register exact current5 World+6 MarkRelit owner/input/dominance graph and retain full28 runtime+12 gated inventory;reconcile R03 same-key dominance from sole production Execute caller;qualify C01/C04/C05/C06 including genuine source omission/foreign/missing/stale/passive/ABI-boundary controls,83 original C02 cutoffs and current final-head nine routes. Reuse accepted G01-G05 native/source evidence only where exact dependencies remain unchanged. Then independent B03 receipt/index/ledger/commit/witness;B03 may advance only when all original C01-C06 pass. B03 2/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards and all B04-B08/M05-M08/N15-N16/P3/P4/A-V/S0-S6 retained. Separate M04/B05 revision-domain reconciliation,C_MATRIX,V12 numeric prelaunch and A10 final proof remain OPEN.",
+  "next_action": "A05.N14.M04.II B03:original C01/C05 current-source qualification accepted only with committed witness. All original40 inventory rows retained plus actual W02 PrepareEmerge =41physical/11logical;actual owner/input/dominance graph,R03 same primary key and unchanged ColumnRecord/StoredRecord payloads. Genuine real World producer omission boundary[true,true,false],data/work preserved;exact restoration[true,true,true],foreign/missing/stale/default/passive0/host304-fixed344 controls. Current9 Release routes,8 C02 positives/all83 original cutoffs,affected G01/G03/G04 original16/all365 cutoffs/world8/native16x6 components pass;accepted G05 entire source byte-identical,native32/unit777/current32/controls reused. Original C04 still owes actual sticky-task producer and current successor:MarkRelit does not populate planner.sticky_owned,and these physical probe worlds do not exercise trusted-disk FinalizeAsyncTerrainColumnLoad -> NoteStickyRemeshAfterLight. Next use the registered original C04 real-trusted-load Full/Flat x Standard/Consume membership;no fixture-set classification or direct sticky erase. Save actual prerequisite/failure,retain data/work/predecessor under original measured cutoffs and identical retry;prove real consumer retirement. Then original C04 and final C06 independent full B03 receipt/index/ledger/commit/witness. B03 C01/C02/C03/C05=4/6,C04/C06 OPEN,G06 OPEN;M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. All B04-B08/M05-M08/N15-N16/P3/P4/A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6 retained;M04/B05 revision-domain,C_MATRIX,V12 numeric prelaunch and A10 final proof remain OPEN. No audit restart,agents,W81/OS scan,Debug,new tolerances or completion forecast.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -5673,5 +5673,52 @@
     "M04_cases": "2/8",
     "N14_cases": "3/8",
     "A05_cases": "13/32"
+  },
+  "a05_n14_m04_b03_g06_c01_c05_progress_2026_12_05": {
+    "status": "PASS_C01_C05_REQUIRES_COMMITTED_WITNESS_C04_C06_B03_OPEN",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_G06_C01_C05_PROGRESS_2026_12_05.json",
+      "sha256": "b09dab1c06a30f04f9961a07423dc7230a9a332325e1a75739888d8996815154",
+      "size_bytes": 10060
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g06-final-execution-r1/checkpoint-r1/g06-c01-c05-acceptance.json",
+    "completed_B03_contract_cases": [
+      "C01",
+      "C02",
+      "C03",
+      "C05"
+    ],
+    "remaining_B03_contract_cases": [
+      "C04",
+      "C06"
+    ],
+    "B03_contract_cases": "4/6",
+    "completed_native_writer_cases": [
+      "G01",
+      "G02",
+      "G03",
+      "G04",
+      "G05"
+    ],
+    "remaining_native_writer_cases": [
+      "G06"
+    ],
+    "C01_complete": true,
+    "C05_complete": true,
+    "C04_complete": false,
+    "C06_complete": false,
+    "G06_complete": false,
+    "B03_complete": false,
+    "M04_cases": "2/8",
+    "N14_cases": "3/8",
+    "A05_cases": "13/32",
+    "remaining_actual_consumer_requirement": {
+      "original_gate": "C04",
+      "status": "UNPROVEN_REAL_STICKY_SUCCESSOR",
+      "source_fact": "MarkRelit never assigns LitApplyColumnInput.sticky_owned;its default false is not proof of an actual sticky task. The physical G01/G03/G04/G05 probe worlds do not exercise the trusted-disk FinalizeAsyncTerrainColumnLoad -> NoteStickyRemeshAfterLight producer.",
+      "required": "Use the actual trusted-load producer,current field/mesh and actual scheduler/remesh completion to demonstrate retained sticky work and its correct current successor. Do not assign a test classification or borrow unrelated aggregate startup success.",
+      "already_proven": "Current actual pending Standard/Consume and executable Dirty/GPU successor paths remain accepted. This finding does not reopen them.",
+      "parent_effect": "C04 and final C06/B03 stay OPEN until this existing requirement is proved."
+    }
   }
 }

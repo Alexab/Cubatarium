@@ -1,0 +1,468 @@
+{
+  "schema": "b03-g06-current-owner-input-dominance.v1",
+  "status": "MAPPED_ORIGINAL11_REQUIRES_NATIVE_AND_INDEPENDENT_ACCEPTANCE",
+  "head": "3b1173b68e2e3f819b434b5c28b5874602b59a27",
+  "source_sha256": "9dc8d0ff9b8169433d4d7ff476b576d7e80cbc7b23921c6705e2a63171882c0f",
+  "current_physical_rows": 41,
+  "original_rows_retained": 40,
+  "logical_B03_rows": [
+    {
+      "id": "W01",
+      "source": {
+        "path": "src/World/Core/World.cpp",
+        "line": 2797,
+        "api": "GetOrCreate",
+        "text": "auto &record = ColumnRecords.GetOrCreate(key,MakeColumnRecordBirthProducer(",
+        "category": "runtime",
+        "original_row": {
+          "path": "src/World/Core/World.cpp",
+          "line": 2749,
+          "api": "GetOrCreate",
+          "text": "auto &record = ColumnRecords.GetOrCreate(key);"
+        }
+      },
+      "owner": "actual UWorld pending range/map and repair scan",
+      "actual_input": "same clamped signed key/band/current coverage",
+      "dominance": "Actual SetColumnEmergeState Lighting W02 prepares the same key before pending projection;hot GetOrCreate declares0.",
+      "effect_and_consumer": "Range/scan/record pending projection retained across all83 actual allocation cutoffs;identical retry completes.",
+      "evidence": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g06-final-execution-r1\\positive-provenance-r1\\raw.json",
+          "sha256": "2a1f0a760e1fae5d3a12da465eff82515e1b79b800d64052f2618a2e8c6e66f2",
+          "bytes": 1483
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g06-final-execution-r1\\isolated-outcome.json",
+          "sha256": "2d93ebf78ad3246c7535569d0a240a6c0cb867a7e7f8e40f64ecb7d2a73be5cd",
+          "bytes": 364468
+        }
+      ]
+    },
+    {
+      "id": "W02",
+      "source": {
+        "path": "src/World/Core/World.cpp",
+        "line": 3263,
+        "api": "SetEmerge",
+        "text": "ColumnRecords.SetEmerge(glm::ivec2(ground.x, ground.z), state, origin);",
+        "category": "runtime",
+        "original_row": {
+          "path": "src/World/Core/World.cpp",
+          "line": 3219,
+          "api": "SetEmerge",
+          "text": "ColumnRecords.SetEmerge(glm::ivec2(ground.x, ground.z), state);"
+        },
+        "prepared_by": {
+          "path": "src/World/Core/World.cpp",
+          "line": 3253,
+          "api": "PrepareEmerge"
+        }
+      },
+      "owner": "actual UWorld/store/ColumnEmergeStates manager/clock/frame",
+      "actual_input": "normalized actual ground and legal state/bump;borrowed stack ground read before node insertion",
+      "dominance": "PrepareEmerge is separate physical fallible ingress of this same producer before dirty/map/telemetry commit;SetEmerge reuses prepared key.",
+      "effect_and_consumer": "Cold before-node actual WorldEmerge source;denied/noop allocate0;real map/record/telemetry consistent after retry.",
+      "evidence": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g06-final-execution-r1\\positive-provenance-r1\\raw.json",
+          "sha256": "2a1f0a760e1fae5d3a12da465eff82515e1b79b800d64052f2618a2e8c6e66f2",
+          "bytes": 1483
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g06-final-execution-r1\\isolated-outcome.json",
+          "sha256": "2d93ebf78ad3246c7535569d0a240a6c0cb867a7e7f8e40f64ecb7d2a73be5cd",
+          "bytes": 364468
+        }
+      ]
+    },
+    {
+      "id": "W03",
+      "source": {
+        "path": "src/World/Core/World.cpp",
+        "line": 3266,
+        "api": "GetOrCreate",
+        "text": "ColumnRecords.GetOrCreate(glm::ivec2(ground.x, ground.z),MakeColumnRecordBirthProducer(",
+        "category": "runtime",
+        "original_row": {
+          "path": "src/World/Core/World.cpp",
+          "line": 3226,
+          "api": "GetOrCreate",
+          "text": "ColumnRecords.GetOrCreate(glm::ivec2(ground.x, ground.z)).inflight_job = 0;"
+        }
+      },
+      "owner": "same W02 world/store/map owner",
+      "actual_input": "same accepted RenderReady key/state and actual inflight field",
+      "dominance": "W02 PrepareEmerge and SetEmerge dominate;hot projection declares0.",
+      "effect_and_consumer": "Actual inflight_job resets0;late LitReady stays noncreating.",
+      "evidence": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g06-final-execution-r1\\positive-provenance-r1\\raw.json",
+          "sha256": "2a1f0a760e1fae5d3a12da465eff82515e1b79b800d64052f2618a2e8c6e66f2",
+          "bytes": 1483
+        }
+      ]
+    },
+    {
+      "id": "W04",
+      "source": {
+        "path": "src/World/Core/World.cpp",
+        "line": 6471,
+        "api": "GetOrCreate",
+        "text": "ColumnRecord &orec = ColumnRecords.GetOrCreate(glm::ivec2(cx, cz),MakeColumnRecordBirthProducer(",
+        "category": "runtime",
+        "original_row": {
+          "path": "src/World/Core/World.cpp",
+          "line": 6430,
+          "api": "GetOrCreate",
+          "text": "ColumnRecord &orec = ColumnRecords.GetOrCreate(glm::ivec2(cx, cz));"
+        }
+      },
+      "owner": "actual focus UWorld/MeshService/current chunk epoch/incarnation",
+      "actual_input": "real stale-dark drawable/current light/demand and unfinished focus slice",
+      "dominance": "Cold when no upstream pending record;equivalent-key projection declares0.",
+      "effect_and_consumer": "Actual Dirty/LightRepair owner retains data and immutable predecessor;identical retry and current publication;lifecycle reload keeps original ownership.",
+      "evidence": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g06-final-execution-r1\\dependency-bridge-r2\\g03\\cold-full\\positive\\raw.json",
+          "sha256": "f8819a0ee48fc3eaf5d5c01253658a38462c35a4a682287a6daeb7b3638ffd7c",
+          "bytes": 3299
+        }
+      ]
+    },
+    {
+      "id": "W05",
+      "source": {
+        "path": "src/World/Core/World.cpp",
+        "line": 7821,
+        "api": "GetOrCreate",
+        "text": "ColumnRecord &column_record = GetColumnRecords().GetOrCreate(",
+        "category": "runtime",
+        "original_row": {
+          "path": "src/World/Core/World.cpp",
+          "line": 7797,
+          "api": "GetOrCreate",
+          "text": "GetColumnRecords().GetOrCreate(glm::ivec2(chunk_coord.x, chunk_coord.z));"
+        }
+      },
+      "owner": "actual settled UWorld/MeshService/current chunk epoch/incarnation",
+      "actual_input": "real newer settled Full field versus immutable prior publication;Flat no-light-debt disposition",
+      "dominance": "Cold Full repair and equivalent retry;no fabricated GPU handle or Flat light debt.",
+      "effect_and_consumer": "Actual retry entry/backoff,Dirty,Meshing record and current successor;retry marker retires only on real current publication.",
+      "evidence": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g06-final-execution-r1\\dependency-bridge-r2\\g01\\settled-full\\positive\\raw.json",
+          "sha256": "4d0cdce8ec4bf677dc11f264ea44bf9a35d8915446abd07471a830b1d8830ea0",
+          "bytes": 1810
+        }
+      ]
+    },
+    {
+      "id": "R01",
+      "source": {
+        "path": "src/World/Core/MarkRelitInstall.cpp",
+        "line": 154,
+        "api": "GetOrCreate",
+        "text": "ColumnRecord &col_rec = GetColumnRecords().GetOrCreate(column,plan_origin(ColumnRecordProducerKind::PlanEntry,birth_position));",
+        "category": "runtime",
+        "original_row": {
+          "path": "src/World/Core/MarkRelitInstall.cpp",
+          "line": 115,
+          "api": "GetOrCreate",
+          "text": "ColumnRecord &col_rec = GetColumnRecords().GetOrCreate(column);"
+        }
+      },
+      "owner": "actual invoking UWorld/MeshService and stack LitApplyPlan",
+      "actual_input": "same-call PlanColumnInstall output,primary column/ground/finalize/reservation protocol",
+      "dominance": "Real R05 snapshot or R06 terminal dominates entry for same key;null service returns before any store call.",
+      "effect_and_consumer": "Entered Execute with no second declaration;real plan work/consumer effects are observed.",
+      "evidence": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g06-final-execution-r1\\dependency-bridge-r2\\g04\\current-full\\positive\\raw.json",
+          "sha256": "656186d6bb401b7bcbf52c443c1af581579741731ba3ca318d032dc55c08a28c",
+          "bytes": 3590
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g06-final-execution-r1\\dependency-bridge-r2\\g04\\current-flat\\positive\\raw.json",
+          "sha256": "545cb1642504ff4a76388297cb14287bb8c246588573362d64c3737604f40613",
+          "bytes": 3368
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g06-final-execution-r1\\dependency-bridge-r2\\g04\\pending-full\\positive\\raw.json",
+          "sha256": "c0b370c9733bcf5728be1484904e15728ea9ec701ecf4f45b45d421d98ee6398",
+          "bytes": 3456
+        }
+      ]
+    },
+    {
+      "id": "R02",
+      "source": {
+        "path": "src/World/Core/MarkRelitInstall.cpp",
+        "line": 164,
+        "api": "NotePreferKickStall",
+        "text": "GetColumnRecords().NotePreferKickStall(column,plan_origin(ColumnRecordProducerKind::PlanStall,birth_position));",
+        "category": "runtime",
+        "original_row": {
+          "path": "src/World/Core/MarkRelitInstall.cpp",
+          "line": 125,
+          "api": "NotePreferKickStall",
+          "text": "GetColumnRecords().NotePreferKickStall(column);"
+        }
+      },
+      "owner": "same actual plan/world/mesh owner",
+      "actual_input": "actual note_prefer_kick_stall plan generated from real queued GPU work",
+      "dominance": "R01 same-key entry dominates;no independent cold birth.",
+      "effect_and_consumer": "Actual stall1 with progress0;original stall-limit/kick/consume profiles and refusal prefixes retained in accepted G05.",
+      "evidence": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g05-native32-execution-r2\\native-gpu-stall-first-standard-full-r1\\run\\record-writer-probe\\report.json",
+          "sha256": "7b366df2845adbfa6556c438814f65d4772b5ebba9a5b11c845ec3b9c53408e6",
+          "bytes": 13730
+        }
+      ]
+    },
+    {
+      "id": "R03",
+      "source": {
+        "path": "src/World/Core/MarkRelitInstall.cpp",
+        "line": 272,
+        "api": "GetOrCreate",
+        "text": "ColumnRecord &orec = GetColumnRecords().GetOrCreate(col_xz,plan_origin(ColumnRecordProducerKind::PlanDarkRepair,coord));",
+        "category": "runtime",
+        "original_row": {
+          "path": "src/World/Core/MarkRelitInstall.cpp",
+          "line": 233,
+          "api": "GetOrCreate",
+          "text": "ColumnRecord &orec = GetColumnRecords().GetOrCreate(col_xz);"
+        }
+      },
+      "owner": "same actual plan/world/mesh and current demand/publication",
+      "actual_input": "actual AlreadySatisfied dark-repair/open-sky coordinate from primary snapshots",
+      "dominance": "Sole production Execute caller;all input snapshots match primary x/z. R01 dominates the same key. Original candidate-may-differ note is superseded by this actual source graph.",
+      "effect_and_consumer": "Actual reserved same-call attempt admits real Dirty without minting another attempt;immutable predecessor survives and exact OpenSky successor clears demand debt.",
+      "evidence": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g05-native32-execution-r2\\native-gpu-open-sky-standard-full-r1\\run\\record-writer-probe\\report.json",
+          "sha256": "ff1df2cd0886a83141a00f1f834bbeac6e21da599e3e502287e80d8a5e75cfcb",
+          "bytes": 16123
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "source": {
+        "path": "src/World/Core/MarkRelitInstall.cpp",
+        "line": 563,
+        "api": "NotePublishProgress",
+        "text": "GetColumnRecords().NotePublishProgress(column,plan_origin(ColumnRecordProducerKind::PlanProgress,birth_position,dirty_admitted_n));",
+        "category": "runtime",
+        "original_row": {
+          "path": "src/World/Core/MarkRelitInstall.cpp",
+          "line": 518,
+          "api": "NotePublishProgress",
+          "text": "GetColumnRecords().NotePublishProgress(column);"
+        }
+      },
+      "owner": "same actual plan/world/mesh owner",
+      "actual_input": "actual dirty_admitted_n greater than0 and primary key",
+      "dominance": "R01 dominates;no independent cold birth.",
+      "effect_and_consumer": "Only admitted Dirty increments progress;stall never qualifies progress;actual GPU successor publication is joined to current epoch/incarnation/field/demand.",
+      "evidence": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g05-native32-execution-r2\\native-gpu-open-sky-standard-full-r1\\run\\record-writer-probe\\report.json",
+          "sha256": "ff1df2cd0886a83141a00f1f834bbeac6e21da599e3e502287e80d8a5e75cfcb",
+          "bytes": 16123
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g05-native32-execution-r2\\native-gpu-stall-first-standard-full-r1\\run\\record-writer-probe\\report.json",
+          "sha256": "7b366df2845adbfa6556c438814f65d4772b5ebba9a5b11c845ec3b9c53408e6",
+          "bytes": 13730
+        }
+      ]
+    },
+    {
+      "id": "R05",
+      "source": {
+        "path": "src/World/Core/MarkRelitInstall.cpp",
+        "line": 816,
+        "api": "GetOrCreate",
+        "text": "ColumnRecord &rec = GetColumnRecords().GetOrCreate(key,MakeColumnRecordBirthProducer(",
+        "category": "runtime",
+        "original_row": {
+          "path": "src/World/Core/MarkRelitInstall.cpp",
+          "line": 769,
+          "api": "GetOrCreate",
+          "text": "ColumnRecord &rec = GetColumnRecords().GetOrCreate(key);"
+        }
+      },
+      "owner": "actual current UWorld/MeshService and borrowed ColumnChunkSnapshot",
+      "actual_input": "real completed/install-certified field and drawable fully-dark current chunk snapshot",
+      "dominance": "Reachable cold snapshot in Full;hot in real upstream pending case.",
+      "effect_and_consumer": "Original before-node typed witness proves actual source;terminal/plan hot projections retain its declaration and immutable owner.",
+      "evidence": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g06-final-execution-r1\\dependency-bridge-r2\\g04\\current-full\\positive\\raw.json",
+          "sha256": "656186d6bb401b7bcbf52c443c1af581579741731ba3ca318d032dc55c08a28c",
+          "bytes": 3590
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g06-final-execution-r1\\dependency-bridge-r2\\g04\\pending-full\\positive\\raw.json",
+          "sha256": "c0b370c9733bcf5728be1484904e15728ea9ec701ecf4f45b45d421d98ee6398",
+          "bytes": 3456
+        }
+      ]
+    },
+    {
+      "id": "R06",
+      "source": {
+        "path": "src/World/Core/MarkRelitInstall.cpp",
+        "line": 898,
+        "api": "GetOrCreate",
+        "text": "ColumnRecord &rec = GetColumnRecords().GetOrCreate(key,protocol.known?MakeColumnRecordBirthProducer(",
+        "category": "runtime",
+        "original_row": {
+          "path": "src/World/Core/MarkRelitInstall.cpp",
+          "line": 849,
+          "api": "GetOrCreate",
+          "text": "ColumnRecord &rec = GetColumnRecords().GetOrCreate(key);"
+        }
+      },
+      "owner": "actual UWorld/MeshService and borrowed LitApplyColumnInput",
+      "actual_input": "real terminal input after actual snapshots including legal-dark/open-sky/field/epoch",
+      "dominance": "Reachable cold terminal in Flat;Full dark snapshot or pending upstream dominates.",
+      "effect_and_consumer": "Actual terminal source or unchanged dominant source;real pending only clears at required current coverage/publication,legal darkness creates no fabricated light work.",
+      "evidence": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g06-final-execution-r1\\dependency-bridge-r2\\g04\\current-flat\\positive\\raw.json",
+          "sha256": "545cb1642504ff4a76388297cb14287bb8c246588573362d64c3737604f40613",
+          "bytes": 3368
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g06-final-execution-r1\\dependency-bridge-r2\\g04\\pending-full\\positive\\raw.json",
+          "sha256": "c0b370c9733bcf5728be1484904e15728ea9ec701ecf4f45b45d421d98ee6398",
+          "bytes": 3456
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g05-native32-execution-r2\\native-gpu-open-sky-standard-full-r1\\run\\record-writer-probe\\report.json",
+          "sha256": "ff1df2cd0886a83141a00f1f834bbeac6e21da599e3e502287e80d8a5e75cfcb",
+          "bytes": 16123
+        }
+      ]
+    }
+  ],
+  "unchanged_record_payloads": {
+    "struct ColumnRecord": {
+      "sha256": "d96a76a651cc299ada50cac1c43ab2dfc3bd054ee2167c83bb24727aa5c3c29a",
+      "unchanged_from": "9d6939825367875cef97dae11e002edde61f1d1f"
+    },
+    "struct StoredRecord : ColumnRecord": {
+      "sha256": "19317a4626f99587e4bc3d9473a467092da718ea2ee372bc35da86a22ad0804c",
+      "unchanged_from": "9d6939825367875cef97dae11e002edde61f1d1f"
+    }
+  },
+  "G05_full_source_identical": true,
+  "R03_same_primary_key": true,
+  "planner_sticky_hook_populated_by_production": false,
+  "remaining_actual_consumer_requirement": {
+    "original_gate": "C04",
+    "status": "UNPROVEN_REAL_STICKY_SUCCESSOR",
+    "source_fact": "MarkRelit never assigns LitApplyColumnInput.sticky_owned;its default false is not proof of an actual sticky task. The physical G01/G03/G04/G05 probe worlds do not exercise the trusted-disk FinalizeAsyncTerrainColumnLoad -> NoteStickyRemeshAfterLight producer.",
+    "required": "Use the actual trusted-load producer,current field/mesh and actual scheduler/remesh completion to demonstrate retained sticky work and its correct current successor. Do not assign a test classification or borrow unrelated aggregate startup success.",
+    "already_proven": "Current actual pending Standard/Consume and executable Dirty/GPU successor paths remain accepted. This finding does not reopen them.",
+    "parent_effect": "C04 and final C06/B03 stay OPEN until this existing requirement is proved."
+  },
+  "refs": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g05-native32-execution-r2\\checkpoint-r1\\g05-gpu-repair-acceptance.json",
+      "sha256": "86589b373a0f4bbf98f632e959cfbfbdeec18a9c85144323ed40a0db2455e548",
+      "bytes": 1753568
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g05-native32-execution-r2\\source-freeze.json",
+      "sha256": "6e27a6a7b0f9099d6fdfaa905567c02b9719d15f75247528e7fa614c1d2125ab",
+      "bytes": 342788
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_G06_CURRENT_INVENTORY_2026_12_05.json",
+      "sha256": "7cf79862f622e93a58b1dbaf6fd61e8cb8277c6948c57e048ab57fc45e6e766b",
+      "bytes": 27618
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g06-final-execution-r1\\make_owner_map.py",
+      "sha256": "a3de630858a360b8535a439fae65b7036b52ef1a649f4df8b5ca2edd30e74ccb",
+      "bytes": 10056
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g06-final-execution-r1\\positive-provenance-r1\\raw.json",
+      "sha256": "2a1f0a760e1fae5d3a12da465eff82515e1b79b800d64052f2618a2e8c6e66f2",
+      "bytes": 1483
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g06-final-execution-r1\\isolated-outcome.json",
+      "sha256": "2d93ebf78ad3246c7535569d0a240a6c0cb867a7e7f8e40f64ecb7d2a73be5cd",
+      "bytes": 364468
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g06-final-execution-r1\\dependency-bridge-r2\\g03\\cold-full\\positive\\raw.json",
+      "sha256": "f8819a0ee48fc3eaf5d5c01253658a38462c35a4a682287a6daeb7b3638ffd7c",
+      "bytes": 3299
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g06-final-execution-r1\\dependency-bridge-r2\\g01\\settled-full\\positive\\raw.json",
+      "sha256": "4d0cdce8ec4bf677dc11f264ea44bf9a35d8915446abd07471a830b1d8830ea0",
+      "bytes": 1810
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g06-final-execution-r1\\dependency-bridge-r2\\g04\\current-full\\positive\\raw.json",
+      "sha256": "656186d6bb401b7bcbf52c443c1af581579741731ba3ca318d032dc55c08a28c",
+      "bytes": 3590
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g06-final-execution-r1\\dependency-bridge-r2\\g04\\current-flat\\positive\\raw.json",
+      "sha256": "545cb1642504ff4a76388297cb14287bb8c246588573362d64c3737604f40613",
+      "bytes": 3368
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g06-final-execution-r1\\dependency-bridge-r2\\g04\\pending-full\\positive\\raw.json",
+      "sha256": "c0b370c9733bcf5728be1484904e15728ea9ec701ecf4f45b45d421d98ee6398",
+      "bytes": 3456
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g05-native32-execution-r2\\native-gpu-stall-first-standard-full-r1\\run\\record-writer-probe\\report.json",
+      "sha256": "7b366df2845adbfa6556c438814f65d4772b5ebba9a5b11c845ec3b9c53408e6",
+      "bytes": 13730
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-g05-native32-execution-r2\\native-gpu-open-sky-standard-full-r1\\run\\record-writer-probe\\report.json",
+      "sha256": "ff1df2cd0886a83141a00f1f834bbeac6e21da599e3e502287e80d8a5e75cfcb",
+      "bytes": 16123
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.cpp",
+      "sha256": "e6de0eb3c403db379eb8e78052d4c1f42678f7914a4f3b3ee034074f89a8e8d5",
+      "bytes": 672949
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\MarkRelitInstall.cpp",
+      "sha256": "802b4b3fa830dcb0c0c0f7cb0cac69e72caa2b90daccafe851c2dedcf2529f4b",
+      "bytes": 57078
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnRecord.h",
+      "sha256": "c078760c5d20ea8987583fa6612518c16dbcf34d24e35a1325a7f89efaf2fd1d",
+      "bytes": 17030
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnRecordProducerProtocol.h",
+      "sha256": "2a88e4588845ffe91c68a4324713629f952742bcc4a6664021bfb6d9a7adf3c5",
+      "bytes": 3096
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\RelightInstallPlanner.h",
+      "sha256": "b73494e21eb7632459369eac3ef10b377a6c8e93071c47ec9546597e37ea8c18",
+      "bytes": 21635
+    }
+  ],
+  "C04_complete": false,
+  "G06_complete": false,
+  "B03_complete": false
+}
