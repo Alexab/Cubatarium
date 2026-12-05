@@ -238,6 +238,10 @@ struct ColumnRecordNativeWriterProbe
   {
     f.world.MarkRelitChunksForMesh({f.coord},true,{{0,0}},finalize,primary_only,visible);
   }
+  static void NotifyCalculatedColumn(UWorld &world,glm::ivec3 coord)
+  {
+    world.MarkRelitChunksForMesh({coord},true,{{coord.x,coord.z}},true,true,true);
+  }
   static Json InspectEnclosure(Enclosure &f,int returned)
   {
     auto &w=f.world;auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();

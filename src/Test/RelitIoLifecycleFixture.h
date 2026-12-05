@@ -187,7 +187,10 @@ inline void OptionalWithdrawal(const Path &root,Json &out)
     w.RelightTerrainColumn(x*16,0,-64,-17,false);
     trace["after_public_relight"]=LightState(w,x);
     for(int cy=-4;cy<=-2;++cy)w.GetMeshService().RebuildChunkImmediate(w.GetBlockWorld(),w.GetBlockRegistry(),{x,cy,0});
-    trace["after_actual_mesh_publication"]=LightState(w,x);const bool complete=p.IsColumnLightComplete({x,0});
+    trace["after_actual_mesh_publication"]=LightState(w,x);
+    Native::Require(w.HasCurrentColumnLightCoverage({x,0},-64,-17),"actual current calculation precedes saved-source notification");
+    w.NotePendingLightBeforeMesh({x,0,0},-64,-17,"two-real-columns-current-calculation");Native::NotifyCalculatedColumn(w,{x,-3,0});
+    trace["after_actual_finalized_source_notification"]=LightState(w,x);const bool complete=p.IsColumnLightComplete({x,0});
     const bool admitted=complete&&p.RequestAsyncTerrainColumnSave(w,{x,0,0});trace["save_admission"]=admitted;
     out["source_save_steps"].push_back(trace);
     Native::Require(complete&&admitted,"actual two-column complete save admission");Shared::Drain(f);
