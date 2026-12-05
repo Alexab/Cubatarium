@@ -31,6 +31,7 @@
 #include "Test/MeshDependencyRetirementFixture.h"
 #include "Test/RequiredFirstMeshFixture.h"
 #include "Test/AsyncFirstMeshLightFixture.h"
+#include "Test/FirstPaintRemeshFixture.h"
 #include "Test/FocusRepairLifecycleFixture.h"
 #include "Test/RelitPlannerFixture.h"
 #include "Test/RelitTrustedStickyFixture.h"
@@ -200,6 +201,12 @@ int main(int argc,char **argv){
       RootSourceGlContext context;RefreshRenderBackendCapsFromGl();
       const auto result=cutum::focus_repair_lifecycle_fixture::Run(argv[2],argv[3],std::stoi(argv[4]));
       std::ofstream out(argv[5]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
+    if(argc==4&&std::string(argv[1])=="--first-paint-remesh")
+    {
+      RootSourceGlContext context;RefreshRenderBackendCapsFromGl();
+      const auto result=cutum::first_paint_remesh_fixture::Run(argv[2]);
+      std::ofstream out(argv[3]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
     }
     if(argc==4&&std::string(argv[1])=="--async-first-mesh-light")
     {
