@@ -16211,15 +16211,14 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
   if (Render.GreedyMeshing)
   {
     std::unordered_map<BlockId, GreedyMeshBatch> byBlockId;
-    if (physical_publication && (HasInflightMeshBuild(chunkCoord) ||
-                                 MeshRevisions.Current(chunkCoord) == 0))
+    if (HasInflightMeshBuild(chunkCoord) ||
+        MeshRevisions.Current(chunkCoord) == 0)
       InvalidateInFlightMeshBuild(chunkCoord);
     // Sysreset v2: sync rebuild must see BoundaryOverlay (heal sticky faces).
-    const uint64_t sync_rev =
-        physical_publication
-            ? MeshRevisions.Current(chunkCoord)
-            : static_cast<uint64_t>(chunk->GetContentRevision()) ^
-                  (static_cast<uint64_t>(chunk->GetLightFieldRevision()) << 1);
+    // Publication/demand revisions use the registry's work generation. Content
+    // and light provenance remain in the independently validated snapshot;
+    // their hash is not comparable to an admitted mesh-work revision.
+    const uint64_t sync_rev = MeshRevisions.Current(chunkCoord);
     const auto sync_catalog = registry.GetDefinitionsCatalogSnapshot();
     const auto sync_epoch = CaptureStore.WorldEpoch();
     const auto sync_capture_generation = CaptureStore.CapturePolicyGeneration();

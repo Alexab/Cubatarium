@@ -37,6 +37,7 @@
 #include "Test/RelitInvalidRestoreFixture.h"
 #include "Test/RelitIoFinalizeFixture.h"
 #include "Test/RelitIoLifecycleFixture.h"
+#include "Test/SyncBakedRevisionDomainFixture.h"
 #include "Test/Native/RelitGpuQueueReadiness.h"
 #include "Test/RelitGpuRepairFixture.h"
 #include "Test/RootSourceGlContext.h"
@@ -157,6 +158,12 @@ int main(int argc,char **argv){
       RootSourceGlContext context;RefreshRenderBackendCapsFromGl();
       const auto result=cutum::relit_planner_fixture::Diagnose(argv[2],argv[3]);
       std::ofstream out(argv[4]);out<<result.dump(2)<<'\n';return out?0:1;
+    }
+    if(argc==4&&std::string(argv[1])=="--sync-baked-revision-domain")
+    {
+      RootSourceGlContext context;RefreshRenderBackendCapsFromGl();
+      const auto result=cutum::sync_baked_revision_domain_fixture::Run(argv[2]);
+      std::ofstream out(argv[3]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
     }
     if(argc==4&&std::string(argv[1])=="--relit-io-lifecycle")
     {

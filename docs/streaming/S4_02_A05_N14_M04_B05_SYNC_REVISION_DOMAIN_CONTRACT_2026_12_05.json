@@ -1,0 +1,30 @@
+{
+  "schema":"s4.02.a05.n14.m04.b05-sync-revision-domain-contract.v1",
+  "status":"REGISTERED_BEFORE_ENGINE_CHANGE_NOT_ACCEPTED",
+  "baseline_head":"1b25d8d84",
+  "blocking_original_case":"B03.C04 finalization ownership L6 consumer;original separate M04/B05 revision-domain requirement is now an observed dependency. Do not restart accepted audit or claim whole B05 accepted.",
+  "actual_old_failure":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-finalization-lifecycle-execution-r6/optional-withdrawal/raw.json",
+  "actual_old_state":"Middle(4,-3,0):publication2,published_geom3,registry_geom4,published/actual light1,current cached inputs and light settlement true,demand desired geom0/published3,coverage0/0,no dirty/capture/mesh/GPU owners,mesh ready true. Only publication-current check fails. Top/bottom content hashes4098 happen to exceed registry4 and pass;this is not evidence that content hashes share the registry revision domain. Data/A predecessor/sticky retirement and actual queue4->3->1->0/round4->1->0 all pass.",
+  "source_map":"Real Dirty admissions -> MeshRevisions.Current work generation -> synchronous RebuildChunk captured geometry/light proofs -> legacy baked sync_rev currently content_revision XOR(light_revision<<1) -> PublishRevs.geom_rev and demand publication -> CurrentSlicePublicationInputsReadyForWarmup compares MeshRegistry revision against this unrelated value. Physical synchronous and asynchronous results already use registry revision. Correct the producer,not the current-publication predicate.",
+  "implementation_constraints":[
+    "Use the actual current MeshRevisions generation for every synchronous greedy snapshot/source/publication,including baked Full and Flat. Initialize a cold generation through the existing real invalidation path;retain current in-flight cancellation semantics.",
+    "Do not remove or relax registry/demand/current-input/current-light checks,raise content revisions or modify fixture voxels to make an unrelated hash larger. Keep actual geometry/light/catalog/epoch/input-stamp/halo proof independent of the work generation.",
+    "No new World/ColumnRecord fields,payload owners,ABI layout changes or file formats. Preserve original data/immutable predecessor and fallible publication handoff safeguards. Keep physical policy behavior equivalent."
+  ],
+  "finite_gates":[
+    {"id":"D01","membership":"Original L2/L4/L5/L6 actual lifecycle cases and strict log joins,including L4 all3 domains,ready32+newcomer order/count/time and exact L6 real queue/round/trust/current3 publication. Old actual L6 FAIL remains pinned."},
+    {"id":"D02","membership":"New focused Full and Flat real closed enclosure:nonzero actual registry generation and matching initial synchronous publication;four genuine public Dirty admissions without voxel/light mutation;current check false before rebuild;actual rebuild publishes exactly current registry generation and current inputs/light,advances publication and restores current predicate. Actual data/calculation unchanged;all original thresholds."},
+    {"id":"D03","membership":"Current original notification4 first ordered membership40/12/36/10 and finalization F1/F2/F3 first72/164/37 bridge. Measure any genuine changed membership before extending the required fault list;never discard original positions or narrow request caps. Renderer-affected refusal/publication dependencies require explicit final-source requalification;unchanged actual non-render dependencies may be reused with exact source proof."},
+    {"id":"D04","membership":"Current original affected9 Release routes and all83 C02 cutoffs;N11 read/save/install/default and field ownership;exact physical-branch equivalence/source/ABI proof. Canonical native4/strict controls and original C04/C06/B03 acceptance remain mandatory;scope of other accepted G01-G05 reuse/requalification must follow actual changed producer/consumer dependencies."}
+  ],
+  "commands":{
+    "environment":". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "release_build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test root_storage_source_test column_emerge_bump_test relight_result_install_test section_light_field_ownership_test --parallel 8",
+    "focused":"world_owned_storage_test.exe --sync-baked-revision-domain <full|flat> <fresh-report>",
+    "lifecycle":"world_owned_storage_test.exe --relit-io-lifecycle <original-selector> <fresh-report>",
+    "desktop":"python -B tools/release_build_with_provenance.py;exact cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8;canonical flight_sim_run.py/bin/Cubatarium.exe or existing engine_smoke_run.py only"
+  },
+  "timeouts_seconds":{"unit_build":1200,"each_unit":1200,"physical_lifecycle":10,"native_process":220,"native_wrapper":1200,"desktop_build":2400},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-sync-revision-domain-execution-r1;fresh frozen source/EXE attempt after changes. Actual old failure,current2 focused/full original4 lifecycle/membership/regression/fault/native receipts;no overwritten FAIL or posthoc qualification.",
+  "scope_preserved":"Full S0-S6 and every A/V/B/N requirement retained.35/42 packages,23 cards,A05 13/32,N14 3/8,M04 2/8,B03 4/6 unchanged until original full acceptance. C04/C06/B03/fullB05 remain OPEN. This observed dependency justifies its scoped correction now;no blanket B05/default18/LIMIT/E12/provider or S6 acceptance. Root sequential,Release only,no agents,no OS/disk census,no weaker thresholds or unsupported forecast."
+}
