@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "A05.N14.M04.II B03:original C01/C05 current-source qualification accepted only with committed witness. All original40 inventory rows retained plus actual W02 PrepareEmerge =41physical/11logical;actual owner/input/dominance graph,R03 same primary key and unchanged ColumnRecord/StoredRecord payloads. Genuine real World producer omission boundary[true,true,false],data/work preserved;exact restoration[true,true,true],foreign/missing/stale/default/passive0/host304-fixed344 controls. Current9 Release routes,8 C02 positives/all83 original cutoffs,affected G01/G03/G04 original16/all365 cutoffs/world8/native16x6 components pass;accepted G05 entire source byte-identical,native32/unit777/current32/controls reused. Original C04 still owes actual sticky-task producer and current successor:MarkRelit does not populate planner.sticky_owned,and these physical probe worlds do not exercise trusted-disk FinalizeAsyncTerrainColumnLoad -> NoteStickyRemeshAfterLight. Next use the registered original C04 real-trusted-load Full/Flat x Standard/Consume membership;no fixture-set classification or direct sticky erase. Save actual prerequisite/failure,retain data/work/predecessor under original measured cutoffs and identical retry;prove real consumer retirement. Then original C04 and final C06 independent full B03 receipt/index/ledger/commit/witness. B03 C01/C02/C03/C05=4/6,C04/C06 OPEN,G06 OPEN;M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. All B04-B08/M05-M08/N15-N16/P3/P4/A03/A04 actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6 retained;M04/B05 revision-domain,C_MATRIX,V12 numeric prelaunch and A10 final proof remain OPEN. No audit restart,agents,W81/OS scan,Debug,new tolerances or completion forecast.",
+  "next_action": "A05.N14.M04.II B03 original C04:real trusted sticky baseline now recorded in source31319bb29;actual Flat Standard/Consume both PASS and all original12+10 refusal positions PASS,real sticky/data/predecessor/identical retry/current publication and maintenance retirement. Full Standard/Consume original producer prerequisites FAIL and are preserved:valid saved metadata+disk_light1 are followed by Finalize before persisted-field Drain,so strict IsColumnLightComplete lacks current restored coverage,queues unnecessary target relight and clears flag;actual successful2+1 restores follow and leave current coverage true/flag false. Do not weaken the trust predicate. Follow registered C04_IO_ORDERING_CONTRACT:stage completed owners safely until single restore pass/current validation,retain original budgets/pending32/fairness/cancel/duplicate/folder-switch/refusal protection and no new payload/World/record fields;then original four positives/all original observed cutoffs,three actual invalid-restore controls,current N11 four ownership routes+field ownership+9 B03 routes/all83 C02 cutoffs,canonical native4/strict controls,independent original C04 then final C06/full B03 receipt/index/ledger/commit/witness. Real before-node trace identifies current W02 Emerge as known;unknown whole-store contribution is neighbor[1,0] default Intent/B04,not a current B03 cold-source gap. Preserve that unknown/passive0,never supported zero,and keep B04/default/M04 source proof OPEN. C01/C02/C03/C05 remain accepted4/6;C04/C06/B03/G06 OPEN,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. All B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6 retained;M04/B05 revision-domain,C_MATRIX,V12 numeric prelaunch and A10 final proof remain OPEN. Root sequential,Release only,no audit restart/agents/W81 OS scans/new tolerances or forecast.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -5719,6 +5719,27 @@
       "required": "Use the actual trusted-load producer,current field/mesh and actual scheduler/remesh completion to demonstrate retained sticky work and its correct current successor. Do not assign a test classification or borrow unrelated aggregate startup success.",
       "already_proven": "Current actual pending Standard/Consume and executable Dirty/GPU successor paths remain accepted. This finding does not reopen them.",
       "parent_effect": "C04 and final C06/B03 stay OPEN until this existing requirement is proved."
+    }
+  },
+  "a05_n14_m04_b03_c04_trusted_sticky_baseline_2026_12_05": {
+    "status": "OBSERVED_FLAT22_PASS_FULL_RESTORE_ORDERING_FIX_OPEN_NOT_C04_ACCEPTANCE",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_C04_TRUSTED_STICKY_BASELINE_2026_12_05.json",
+      "sha256": "15233e8a75778668848f29e61f1f4be4aa50f3e340ed3a40167f95ddcb8ccb1e",
+      "size_bytes": 5978
+    },
+    "actual_Flat_unit_profiles_pass": 2,
+    "actual_Flat_original_cutoffs_pass": 22,
+    "Full_original_prerequisites_failed": 2,
+    "C04_native_cases_executed": 0,
+    "B03_contract_cases": "4/6",
+    "C04_complete": false,
+    "C06_complete": false,
+    "B03_complete": false,
+    "next_engine_change_contract": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_C04_IO_ORDERING_CONTRACT_2026_12_05.json",
+      "sha256": "d56f5976a590df4f41e0a9caef2912e73cb0270081735616e14f612b649cd9fc",
+      "size_bytes": 7195
     }
   }
 }
