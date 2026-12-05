@@ -217,14 +217,37 @@ inline void OptionalWithdrawal(const Path &root,Json &out)
   Native::Require(!complete["present"]&&complete["restore_tickets"]==0&&complete["plans"]==0&&complete["physical_reads"]==0&&
     w.HasCurrentColumnLightCoverage({4,0},-64,-17)&&p.IsColumnLightComplete({4,0})&&w.GetPhysicsTelemetry().DiskLightTrustedN==trusted_before+1,
     "actual last restore permits Full trust and retires completed owner without empty-queue hold");
+  const auto publication_state=[&]{
+    Json slices=Json::array();auto &cache=w.GetMeshService().GetCache();
+    for(int cy=-4;cy<=-2;++cy)
+    {
+      const glm::ivec3 coord(4,cy,0);const auto revisions=cache.GetMeshPublishRevs(coord);
+      slices.push_back({{"coord",{4,cy,0}},{"current",w.HasCurrentChunkSlicePublication(coord)},
+        {"publication",cache.GetPublishCount(coord)},{"published_geom",revisions.geom_rev},{"published_light",revisions.light_rev},
+        {"actual_light",w.GetBlockWorld().GetChunkManager().GetChunk(coord)->GetLightFieldRevision()}});
+    }
+    const auto *record=w.GetColumnRecords().Find({4,0});
+    return Json{{"slices",slices},{"light",LightState(w,4)},{"record_present",record!=nullptr},
+      {"legal_dark_settled",record&&record->legal_dark_settled},{"cancelled_A_predecessor_unchanged",SameMesh(predecessor_a,Mesh(w,{0,-3,0}))}};
+  };
+  out["consumer_before_current_field_notification"]=publication_state();
+  Native::NotifyCalculatedColumn(w,{4,-3,0});out["consumer_after_current_field_notification"]=publication_state();
   for(int cy=-4;cy<=-2;++cy)w.GetMeshService().RebuildChunkImmediate(w.GetBlockWorld(),w.GetBlockRegistry(),{4,cy,0});
+  out["consumer_after_actual_mesh_publication"]=publication_state();
   const int retired=w.ClearPendingLightAfterMeshCommitted(8);bool current=true;
   for(int cy=-4;cy<=-2;++cy)current&=w.HasCurrentChunkSlicePublication({4,cy,0});
-  Native::Require(current&&!w.IsColumnStickyRemesh({4,0})&&w.GetMeshService().GetCache().GetPublishCount({4,-3,0})>predecessor_b.publication&&
-    SameMesh(predecessor_a,Mesh(w,{0,-3,0}))&&w.GetBlockWorld().GetBlock({8,-40,8})==8&&w.GetBlockWorld().GetBlock({72,-40,8})==8,
+  const bool sticky_retired=!w.IsColumnStickyRemesh({4,0});
+  const bool published_again=w.GetMeshService().GetCache().GetPublishCount({4,-3,0})>predecessor_b.publication;
+  const bool predecessor_a_preserved=SameMesh(predecessor_a,Mesh(w,{0,-3,0}));
+  const bool data_a=w.GetBlockWorld().GetBlock({8,-40,8})==8,data_b=w.GetBlockWorld().GetBlock({72,-40,8})==8;
+  const bool consumed=current&&sticky_retired&&published_again&&predecessor_a_preserved&&data_a&&data_b;
+  out["consumer"]={{"complete",consumed},{"all3_current_publications",current},{"sticky_retired",sticky_retired},
+    {"B_published_again",published_again},{"A_predecessor_preserved",predecessor_a_preserved},{"A_data_preserved",data_a},{"B_data_preserved",data_b},
+    {"maintenance_retired",retired},{"both_predecessors_retained_until_publication",true},
+    {"cancelled_column_geometry_and_predecessor_preserved",predecessor_a_preserved&&data_a},
+    {"trusted_delta",w.GetPhysicsTelemetry().DiskLightTrustedN-trusted_before},{"after_actual_maintenance",publication_state()}};
+  Native::Require(consumed,
     "actual remaining-column current3 publication and real maintenance retirement preserve cancelled geometry/predecessor");
-  out["consumer"]={{"complete",true},{"all3_current_publications",current},{"maintenance_retired",retired},{"both_predecessors_retained_until_publication",true},
-    {"cancelled_column_geometry_and_predecessor_preserved",true},{"trusted_delta",w.GetPhysicsTelemetry().DiskLightTrustedN-trusted_before}};
 }
 inline Json Run(const std::string &kind,const Path &report)
 {
