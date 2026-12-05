@@ -222,9 +222,21 @@ inline void OptionalWithdrawal(const Path &root,Json &out)
     for(int cy=-4;cy<=-2;++cy)
     {
       const glm::ivec3 coord(4,cy,0);const auto revisions=cache.GetMeshPublishRevs(coord);
-      slices.push_back({{"coord",{4,cy,0}},{"current",w.HasCurrentChunkSlicePublication(coord)},
+      auto &mesh=w.GetMeshService();const auto *demand=w.GetRenderDemandStore().Find(coord);
+      Json slice={{"coord",{4,cy,0}},{"current",w.HasCurrentChunkSlicePublication(coord)},
         {"publication",cache.GetPublishCount(coord)},{"published_geom",revisions.geom_rev},{"published_light",revisions.light_rev},
-        {"actual_light",w.GetBlockWorld().GetChunkManager().GetChunk(coord)->GetLightFieldRevision()}});
+        {"actual_light",w.GetBlockWorld().GetChunkManager().GetChunk(coord)->GetLightFieldRevision()},
+        {"registry_geom_revision",mesh.GetChunkMeshRevision(coord)},{"mesh_satisfies_ready",mesh.HasMeshSatisfyingColumnReady(coord)},
+        {"dirty",mesh.IsChunkMeshDirty(coord)},{"provisional",cache.HasProvisionalLightPreview(coord)},
+        {"remesh_after_apply",mesh.IsRemeshAfterApplyPending(coord)},{"mesh_inflight",mesh.HasInflightMeshBuild(coord)},
+        {"gpu_apply",mesh.IsPendingGpuApply(coord)},{"gpu_extract",mesh.IsGpuExtractInFlight(coord)},
+        {"capture_pending",cache.HasPendingCaptureWork(coord)},
+        {"current_light_settlement",w.HasCurrentChunkSliceLightSettlement(coord)},
+        {"published_inputs_current",cache.IsPublishedMeshCurrentForInputs(coord,w.GetBlockWorld())},{"demand_present",demand!=nullptr}};
+      if(demand)slice["demand"]={{"desired_geom",demand->desired_geom_rev},{"published_geom",demand->published_geom_rev},
+        {"desired_light",demand->desired_light_rev},{"published_light",demand->published_light_rev},
+        {"desired_coverage",demand->desired_coverage_gen},{"published_coverage",demand->published_coverage_gen}};
+      slices.push_back(std::move(slice));
     }
     const auto *record=w.GetColumnRecords().Find({4,0});
     return Json{{"slices",slices},{"light",LightState(w,4)},{"record_present",record!=nullptr},
