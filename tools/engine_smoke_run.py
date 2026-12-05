@@ -453,7 +453,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
     if type(probe_column_record_writers) is not bool or (probe_column_record_writers and not (startup_only and normal_shutdown)):
         raise ValueError("Column record writer probe requires startup-only isolation and normal shutdown")
     if (column_record_writer_case not in ("settled", "focus", "relit-dark", "relit-bright", "focus-cold", "focus-lifecycle",
-                                         "planner-current", "planner-stale", "planner-owned", "planner-pending", "planner-partial") or
+                                          "planner-current", "planner-stale", "planner-owned", "planner-pending", "planner-partial") + GPU_REPAIR_CASES or
             (column_record_writer_case != "settled" and not probe_column_record_writers)):
         raise ValueError("Column record writer case requires an explicit matching probe")
     if type(probe_fast_generation_exit) is not bool or (probe_fast_generation_exit and (
