@@ -1,0 +1,116 @@
+{
+  "schema": "s4.02.a05.n14.m04.b03.c04-finalization-fault-progress.v1",
+  "status": "PASS_SCOPED_F1_F3_273_L1_L3_FULL_LIFECYCLE_NATIVE_C04_OPEN",
+  "date": "2026-12-05",
+  "source_commit": "1f83af62f8bbe22993faf9c0d922ea651f2f90a3",
+  "source_sha256": "17c081565738301c9db3be73ea04980417f05be25a5ea475bab1e20b56b2cf8b",
+  "contract": {
+    "path": "docs/streaming/S4_02_A05_N14_M04_B03_C04_FINALIZATION_OWNERSHIP_CONTRACT_2026_12_05.json",
+    "sha256": "d2203ab0e1b2e15399c15ea04b70a60c3617813cd5eab332a33eb019a8bca08c",
+    "size_bytes": 8084
+  },
+  "verification": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-finalization-ownership-execution-r2/finalization-fault-verification.json",
+    "sha256": "aac20f2db30b8d3f62cf032d5286c2d5cd0bdc8f223b59354a9dbd70bacefbf4",
+    "size_bytes": 389586
+  },
+  "artifacts": {
+    "source-freeze.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-finalization-ownership-execution-r2/source-freeze.json",
+      "sha256": "6021063b7efd14f70695a69ecfd135fb2b257f013b47397ce25fbb0662dce5ab",
+      "size_bytes": 338378
+    },
+    "build-r1/outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-finalization-ownership-execution-r2/build-r1/outcome.json",
+      "sha256": "6eacbea1ccd0f1a32a58caec2ee41c16d2b99ce4785b25d94cb4cc5b9988e7b6",
+      "size_bytes": 1342
+    },
+    "baseline-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-finalization-ownership-execution-r2/baseline-outcome.json",
+      "sha256": "757433ef80543c5ee921807ba3631e3920a0efcca76bac79ee79ece0bcd5e693",
+      "size_bytes": 5199
+    },
+    "frozen-prefix-membership.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-finalization-ownership-execution-r2/frozen-prefix-membership.json",
+      "sha256": "7c8911b7b34ceec5afcd63a500783c7ed96030acbc3b9a330cc683321bf1689f",
+      "size_bytes": 5156
+    },
+    "all-prefixes-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-finalization-ownership-execution-r2/all-prefixes-outcome.json",
+      "sha256": "1b7c05fbb8292852817da2f7f1a12713256ad7475de904078e8018ec1345fc68",
+      "size_bytes": 86342
+    },
+    "current-dependencies-outcome.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-finalization-ownership-execution-r2/current-dependencies-outcome.json",
+      "sha256": "2d9cac2be535800b866174e883ef318c28e91cf8f91388d2fa3b40b65e68872d",
+      "size_bytes": 3968
+    },
+    "lifecycle-preparation.json": {
+      "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-finalization-ownership-execution-r2/lifecycle-preparation.json",
+      "sha256": "be1133a508fab22ab8349962a4b94d1141f65ae8e8baf51102a6c8f689b75e0d",
+      "size_bytes": 4332
+    }
+  },
+  "preserved_first_fixture_observation": {
+    "path": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-finalization-ownership-execution-r1/baseline-outcome.json",
+    "sha256": "0385949d2cfb4c0e897bee38313a1fc8402343fa1487069fce040a6c7dc1b2d8",
+    "size_bytes": 4620
+  },
+  "original_fault_cases": [
+    {
+      "case": "trusted",
+      "positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c04-finalization-ownership-execution-r2\\trusted\\positive\\outcome.json",
+        "sha256": "0d2aad11c7a84eacf850e56f452f21f7fd22ba1bdec1566e00e699f43094ee46",
+        "bytes": 1972
+      },
+      "all_original_fault_positions_pass": 72,
+      "physical_prefix_count": 72
+    },
+    {
+      "case": "recovery",
+      "positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c04-finalization-ownership-execution-r2\\recovery\\positive\\outcome.json",
+        "sha256": "bac3daf7f6d9c4cea18cf3ae3a1f42710bea3fd445ee5ecb028eeced2a09f124",
+        "bytes": 1978
+      },
+      "all_original_fault_positions_pass": 164,
+      "physical_prefix_count": 164
+    },
+    {
+      "case": "retry",
+      "positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c04-finalization-ownership-execution-r2\\retry\\positive\\outcome.json",
+        "sha256": "c141a14dd8367553f22858389c4a5843f5ce10292438e6c8ddf81d5bba59fb38",
+        "bytes": 1963
+      },
+      "all_original_fault_positions_pass": 37,
+      "physical_prefix_count": 37
+    }
+  ],
+  "original_finalization_prefixes_pass": 273,
+  "scoped_lifecycle_cases_pass": [
+    "L1",
+    "L3"
+  ],
+  "remaining_lifecycle_cases": [
+    "L2",
+    "L4",
+    "L5",
+    "L6"
+  ],
+  "full_finalization_ownership_gate_complete": false,
+  "current_original_notification_positives_pass": 4,
+  "current_N11_IO_routes_pass": 4,
+  "current_field_ownership_pass": 1,
+  "all_production_and_original_shared_bodies_unchanged": true,
+  "native_C04_cases_executed": 0,
+  "C04_complete": false,
+  "C06_complete": false,
+  "B03_complete": false,
+  "B03_contract_cases": "4/6",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "full_S0_S6_complete": false,
+  "next_action": "A05.N14.M04.II.B03.C04:original finalization F1 trusted72,F2 recovery164,F3 retry37 all273 actual observed refusal positions PASS on1f83af62f source. Every physical process retains data/predecessor and sole pending node or real executable successor,identical Tick retry and current3 publication or repaired4 terrain slices;F3 retains3 actual AIR install receipts across in-place demand transfer. Actual L1 bounded restore2+1 and L3 exact completed-result replay observed/verified. Current original4 notification positives retain40/12/36/10 ordered membership;N11 read/save/install/default plus field ownership PASS. Only test additions/read-only existing friend observations;all production/original shared bodies unchanged. Full finalization ownership gate remains OPEN for L2 actual ready32/newcomer fairness,L4 completed cancel/AIR/edit/late credit,L5 completed folder switch/new cancellation/old late result,L6 real optional-ticket withdrawal/shrunk round count. Follow registered contract and saved lifecycle-preparation;no direct pending-counter edits/fabricated source. Then canonical native4/strict reader controls,current final affected9 routes/all83 C02 cutoffs and independent original C04 then C06/fullB03 receipt/index/ledger/commit/witness. Preserve invalid-restores3 accepted at exact unchanged dependencies and prior98 notification refusal proof;no new98 execution claimed. C01/C02/C03/C05 accepted4/6;C04/C06/B03/G06 OPEN,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. All original B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6 retained,real unknown B04/default unchanged. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no audit restart/agents/W81 OS scans/new tolerances or forecast."
+}

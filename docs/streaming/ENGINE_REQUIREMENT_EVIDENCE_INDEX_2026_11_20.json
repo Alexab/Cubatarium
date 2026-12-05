@@ -5849,13 +5849,21 @@
       "sha256": "e310e3609d264077bc6aa19862fc8c35f78e7270a79145e37bf2df5c29d5533a",
       "C04_qualified": false,
       "full_B03_qualified": false
+    },
+    {
+      "id": "S4.02.A05.N14.M04.B03.C04_FINALIZATION_FAULT_PROGRESS",
+      "status": "PASS_SCOPED_F1_F3_273_L1_L3_C04_OPEN",
+      "certificate": "S4_02_A05_N14_M04_B03_C04_FINALIZATION_FAULT_PROGRESS_2026_12_05.json",
+      "sha256": "8f867c0e608d59de1b06bf614e5f6532f59063a3a97e0642f6cac7cd5f4031fb",
+      "C04_qualified": false,
+      "full_B03_qualified": false
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "A05.N14.M04.II.B03.C04:original invalid-restores3 now PASS on d4c8bda91 current Release source,with actual missing/corrupt loader rejection,foreign saved geometry content_mismatch (restore2/reject1),no false Full trust,data/predecessor retained,actual FIFO recovery and current3 publication. Original4 positives pass with unchanged40/12/36/10 ordered requests;production and original shared bodies byte-identical to prior accepted IO-ordering source. Prior all98 notification cutoffs remain pinned;this is not a new98 execution. Next original C04 dependency:actual completed-owner finalization allocation refusal and bounded/fair staging,cancel/duplicate/folder-switch/empty optional queue controls;then canonical native4/strict acceptance-reader controls,current final affected9 routes/all83 C02 cutoffs and independent C04 then C06/fullB03 receipt/index/ledger/commit/witness. Keep C01/C02/C03/C05 accepted4/6;C04/C06/B03/G06 OPEN,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6 and real unknown B04/default source. C_MATRIX,V12 numeric prelaunch,A10 final proof remain unresolved. Sequential root,Release only,no audit restart/agents/W81 OS scans/new tolerances or forecast.",
+  "next_action": "A05.N14.M04.II.B03.C04:original finalization F1 trusted72,F2 recovery164,F3 retry37 all273 actual observed refusal positions PASS on1f83af62f source. Every physical process retains data/predecessor and sole pending node or real executable successor,identical Tick retry and current3 publication or repaired4 terrain slices;F3 retains3 actual AIR install receipts across in-place demand transfer. Actual L1 bounded restore2+1 and L3 exact completed-result replay observed/verified. Current original4 notification positives retain40/12/36/10 ordered membership;N11 read/save/install/default plus field ownership PASS. Only test additions/read-only existing friend observations;all production/original shared bodies unchanged. Full finalization ownership gate remains OPEN for L2 actual ready32/newcomer fairness,L4 completed cancel/AIR/edit/late credit,L5 completed folder switch/new cancellation/old late result,L6 real optional-ticket withdrawal/shrunk round count. Follow registered contract and saved lifecycle-preparation;no direct pending-counter edits/fabricated source. Then canonical native4/strict reader controls,current final affected9 routes/all83 C02 cutoffs and independent original C04 then C06/fullB03 receipt/index/ledger/commit/witness. Preserve invalid-restores3 accepted at exact unchanged dependencies and prior98 notification refusal proof;no new98 execution claimed. C01/C02/C03/C05 accepted4/6;C04/C06/B03/G06 OPEN,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. All original B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6 retained,real unknown B04/default unchanged. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no audit restart/agents/W81 OS scans/new tolerances or forecast.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -9937,6 +9945,30 @@
     },
     "original_invalid_restore_controls_pass": 3,
     "original_positive_cases_pass": 4,
+    "C04_complete": false,
+    "C06_complete": false,
+    "B03_complete": false,
+    "B03_contract_cases": "4/6"
+  },
+  "a05_n14_m04_b03_c04_finalization_fault_progress_2026_12_05": {
+    "status": "PASS_SCOPED_F1_F3_273_L1_L3_FULL_LIFECYCLE_NATIVE_C04_OPEN",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_C04_FINALIZATION_FAULT_PROGRESS_2026_12_05.json",
+      "sha256": "8f867c0e608d59de1b06bf614e5f6532f59063a3a97e0642f6cac7cd5f4031fb",
+      "size_bytes": 6968
+    },
+    "original_finalization_prefixes_pass": 273,
+    "scoped_lifecycle_cases_pass": [
+      "L1",
+      "L3"
+    ],
+    "remaining_lifecycle_cases": [
+      "L2",
+      "L4",
+      "L5",
+      "L6"
+    ],
+    "full_finalization_ownership_gate_complete": false,
     "C04_complete": false,
     "C06_complete": false,
     "B03_complete": false,
