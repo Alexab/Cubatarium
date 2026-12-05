@@ -409,6 +409,9 @@ private:
     bool had_disk_read_failure{false};
     bool had_invalid_token{false};
     bool had_disk_light{false};
+    bool has_persisted_light{false};
+    // At most one existing restore-queue round before ordinary recovery.
+    uint16_t restore_visits_remaining{0};
     int retry_generation{0};
   };
 
@@ -424,7 +427,8 @@ private:
                                      PendingAsyncColumnLoadState &state);
 
   void FinalizeAsyncTerrainColumnLoad(UWorld &world, glm::ivec3 ground_coord,
-                                      PendingAsyncColumnLoadState state);
+                                      PendingAsyncColumnLoadState &state);
+  std::size_t DrainPendingSectionLightRestores(UWorld &world);
   void EnqueueTerrainColumnRelightImpl(int world_x, int world_z, bool priority,
                                        int min_y, int max_y,
                                        bool visible_admission,

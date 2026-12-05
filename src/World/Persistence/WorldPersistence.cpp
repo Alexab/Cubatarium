@@ -54,6 +54,7 @@
 #include <cstdlib>
 #include <queue>
 #include <tuple>
+#include <type_traits>
 #include <unordered_set>
 #include <utility>
 
@@ -4443,7 +4444,7 @@ void UWorldPersistence::ClearPendingRelights(const char *reason)
 }
 
 void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
-    UWorld &world, glm::ivec3 ground_coord, PendingAsyncColumnLoadState state)
+    UWorld &world, glm::ivec3 ground_coord, PendingAsyncColumnLoadState &state)
 {
   const auto finalize_started = std::chrono::steady_clock::now();
   if (ground_coord.y != 0)
@@ -4549,7 +4550,7 @@ void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
             " complete=" + (complete ? "1" : "0") + " elapsed_ms=" +
             std::to_string(load_ms) + async_io_trace_details());
     PendingAsyncColumnLoadState retry_state;
-    retry_state.installed_terrain = std::move(state.installed_terrain);
+    retry_state.cancellation = std::make_shared<std::atomic<bool>>(false);
     if (state.cancellation)
       state.cancellation->store(true, std::memory_order_release);
     PendingSectionLightRestores.CancelColumn(ground_coord);
@@ -4557,7 +4558,6 @@ void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
       world.Streaming->GetChunkGenTokens().Bump(ground_coord);
     retry_state.demand_id = NextWorldColumnRequestId();
     retry_state.highest_cy_on_disk = state.highest_cy_on_disk;
-    retry_state.cancellation = std::make_shared<std::atomic<bool>>(false);
     retry_state.requested_at = state.requested_at;
     retry_state.disk_discovery_ms = state.disk_discovery_ms;
     retry_state.retry_generation = state.retry_generation + 1;
@@ -4578,13 +4578,23 @@ void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
     retry_state.apply_max_ms = state.apply_max_ms;
     retry_state.deserialize_apply_ms = state.deserialize_apply_ms;
     retry_state.deserialize_apply_max_ms = state.deserialize_apply_max_ms;
-    BeginTerrainColumnRead(world, ground_coord, retry_state, false);
-    TraceChunkResidency("disk_column_retry", ground_coord, ground_coord,
-                        state.demand_id, &world.BlockWorld.GetChunkManager());
-    TraceChunkResidency("disk_column_queued", ground_coord, ground_coord,
-                        retry_state.demand_id,
-                        &world.BlockWorld.GetChunkManager());
-    PendingAsyncColumnLoadSlices.emplace(ground_coord, std::move(retry_state));
+    try
+    {
+      BeginTerrainColumnRead(world, ground_coord, retry_state, false);
+      TraceChunkResidency("disk_column_retry", ground_coord, ground_coord,
+                          state.demand_id, &world.BlockWorld.GetChunkManager());
+      TraceChunkResidency("disk_column_queued", ground_coord, ground_coord,
+                          retry_state.demand_id,
+                          &world.BlockWorld.GetChunkManager());
+    }
+    catch (...)
+    {
+      retry_state.cancellation->store(true, std::memory_order_release);
+      throw; // The original map row still owns its exact installed terrain.
+    }
+    static_assert(std::is_nothrow_move_assignable_v<PendingAsyncColumnLoadState>);
+    retry_state.installed_terrain = std::move(state.installed_terrain);
+    state = std::move(retry_state);
     return;
   }
 
@@ -4848,6 +4858,60 @@ void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
     ReadFailureRecoverySaveDemand = state.demand_id;
 }
 
+std::size_t UWorldPersistence::DrainPendingSectionLightRestores(UWorld &world)
+{
+  if (!world.BlockRegistry || !world.Streaming)
+    return 0;
+  const auto stats = PendingSectionLightRestores.Drain(
+      world.BlockWorld, world.BlockRegistry->GetDefinitionsCatalogSnapshot(),
+      [&](glm::ivec3 coord, uint64_t owner)
+      {
+        return world.Streaming->GetChunkGenTokens()
+                   .Current({coord.x, 0, coord.z})
+                   .sequence == owner;
+      },
+      [&](glm::ivec3 coord)
+      { world.NoteChunkSliceLightCalculationSettled(coord); });
+  if (stats.restored || stats.rejected || stats.cancelled)
+  {
+    std::string rejection_details;
+    for (size_t n = 0; n < stats.reasons.size(); ++n)
+      if (stats.reasons[n])
+        rejection_details +=
+            " reject_" +
+            std::string(SectionLightRestoreFailureName(
+                static_cast<SectionLightRestoreFailure>(n))) +
+            "=" + std::to_string(stats.reasons[n]);
+    CubatariumLogInfo(
+        "PersistedLight",
+        "restored=" + std::to_string(stats.restored) +
+            " rejected=" + std::to_string(stats.rejected) +
+            " cancelled=" + std::to_string(stats.cancelled) + " pending=" +
+            std::to_string(PendingSectionLightRestores.Size()) + " bytes=" +
+            std::to_string(PendingSectionLightRestores.RetainedBytes()) +
+            rejection_details);
+    if (stats.first_rejected)
+    {
+      const auto &[coord, d] = *stats.first_rejected;
+      const auto xyz = [](glm::ivec3 v)
+      {
+        return std::to_string(v.x) + "," + std::to_string(v.y) + "," +
+               std::to_string(v.z);
+      };
+      CubatariumLogInfo("PersistedLightReject",
+                        "target=" + xyz(coord) + " reason=" +
+                            SectionLightRestoreFailureName(d.reason) +
+                            " has_input=" + std::to_string(d.has_input) +
+                            " input=" + xyz(d.input_coord) +
+                            " known=" + std::to_string(d.current_known) +
+                            " expected=" + std::to_string(d.expected) +
+                            " current=" + std::to_string(d.current));
+    }
+  }
+  return stats.restored + stats.rejected + stats.cancelled +
+         stats.waiting + stats.current;
+}
+
 AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
     UWorld &world, std::size_t max_slice_applies_override, double max_apply_ms,
     std::optional<std::size_t> terrain_limit, const RequiredDataLease *entry_reserve,
@@ -4899,6 +4963,7 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
         " results_n=" + std::to_string(metrics.light_flags_result_count);
     CubatariumLogInfo("StreamingDetail", message);
   }
+  bool light_restores_drained = false;
   if (AsyncChunkIo && world.ProceduralTemplate.AsyncChunkIo)
   {
     if (AirCancellationProbe.Enabled())
@@ -5079,6 +5144,8 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
                 " cancelled=" + (result_cancelled ? "1" : "0"));
         continue;
       }
+      if (state.remaining_results == 0)
+        continue; // This completed owner is waiting for restore/finalization.
       if (!state.consumed_slices.insert(load.coord).second)
       {
         TraceChunkResidency("disk_result_duplicate", load.coord, ground,
@@ -5151,7 +5218,9 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
       const bool token_valid = load.token.IsValidFor(ground, current_sequence);
       if (token_valid && load.columnLight && !result_cancelled)
         for (const auto &receipt : *load.columnLight)
-          PendingSectionLightRestores.Offer(receipt, load.token.sequence);
+          state.has_persisted_light =
+              PendingSectionLightRestores.Offer(receipt, load.token.sequence) ||
+              state.has_persisted_light;
 
       const auto world_apply_started = std::chrono::steady_clock::now();
       const auto owned_air_before =
@@ -5302,14 +5371,14 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
         continue;
       }
 
-      auto finished = std::move(state);
-      PendingAsyncColumnLoadSlices.erase(pending_it);
-      const auto finalize_started = std::chrono::steady_clock::now();
-      FinalizeAsyncTerrainColumnLoad(world, ground, std::move(finished));
-      metrics.column_finalize_ms +=
-          std::chrono::duration<double, std::milli>(
-              std::chrono::steady_clock::now() - finalize_started)
-              .count();
+      // Keep the sole demand/install owner for one fair optional-cache round.
+      // A cache miss still takes ordinary recovery,never grants readiness.
+      static_assert(SectionLightRestoreQueue::MaxCount <= UINT16_MAX);
+      state.restore_visits_remaining = static_cast<uint16_t>(
+          state.has_persisted_light && !state.had_disk_read_failure &&
+                  !state.had_invalid_token
+              ? PendingSectionLightRestores.Size()
+              : 0);
 
       if (apply_budget_expired())
       {
@@ -5359,6 +5428,62 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
     // Applied and discarded results release credits before the next wave.
     // Deferred plans remain in their original column owners while full.
     completed_loads.clear();
+
+    // One existing bounded restore pass, not one sweep per completed column.
+    const std::size_t restore_visits = DrainPendingSectionLightRestores(world);
+    light_restores_drained = true;
+    std::array<glm::ivec3, kMaxPendingTerrainColumnLoads> ready_columns{};
+    std::size_t ready_count = 0;
+    for (auto &[ground, pending] : PendingAsyncColumnLoadSlices)
+    {
+      if (pending.remaining_results != 0)
+        continue;
+      // Cancellation/replacement can remove tickets before their turn. An
+      // empty optional queue must never retain a completed IO owner forever.
+      pending.restore_visits_remaining = static_cast<uint16_t>(
+          std::min<std::size_t>(pending.restore_visits_remaining,
+              PendingSectionLightRestores.Size() + restore_visits));
+      pending.restore_visits_remaining -= static_cast<uint16_t>(
+          std::min<std::size_t>(pending.restore_visits_remaining, restore_visits));
+      if (pending.restore_visits_remaining == 0 && ready_count < ready_columns.size())
+        ready_columns[ready_count++] = ground;
+    }
+    // New completions cannot repeatedly overtake an older retained owner.
+    std::sort(ready_columns.begin(), ready_columns.begin() + ready_count,
+              [&](glm::ivec3 a, glm::ivec3 b)
+              {
+                const auto ta = PendingAsyncColumnLoadSlices.at(a).requested_at;
+                const auto tb = PendingAsyncColumnLoadSlices.at(b).requested_at;
+                return std::tie(ta, a.x, a.z) < std::tie(tb, b.x, b.z);
+              });
+    std::size_t finalized = 0;
+    for (std::size_t n = 0; n < ready_count && finalized < max_slice_applies; ++n)
+    {
+      const bool expired = (applied_slices > 0 || finalized > 0) &&
+          std::chrono::duration<double, std::milli>(
+              std::chrono::steady_clock::now() - apply_started).count() >=
+              effective_apply_budget_ms;
+      if (expired)
+      {
+        metrics.apply_time_budget_hit = true;
+        break;
+      }
+      const auto ground = ready_columns[n];
+      const auto pending = PendingAsyncColumnLoadSlices.find(ground);
+      if (pending == PendingAsyncColumnLoadSlices.end() || pending->second.remaining_results != 0)
+        continue;
+      const auto finalize_started = std::chrono::steady_clock::now();
+      // A refused handoff leaves the actual map owner available for retry.
+      FinalizeAsyncTerrainColumnLoad(world, ground, pending->second);
+      if (pending->second.remaining_results == 0)
+        PendingAsyncColumnLoadSlices.erase(ground);
+      ++finalized;
+      const double finalize_ms = std::chrono::duration<double, std::milli>(
+          std::chrono::steady_clock::now() - finalize_started).count();
+      metrics.column_finalize_ms += finalize_ms;
+      metrics.result_processing_ms += finalize_ms;
+    }
+    // Includes retry rows just prepared above, as in the original handoff.
     PumpTerrainColumnReads(world);
 
     const auto save_drain_started = std::chrono::steady_clock::now();
@@ -5439,55 +5564,8 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
             std::chrono::steady_clock::now() - save_drain_started)
             .count();
   }
-  if (world.BlockRegistry && world.Streaming)
-  {
-    const auto stats = PendingSectionLightRestores.Drain(
-        world.BlockWorld, world.BlockRegistry->GetDefinitionsCatalogSnapshot(),
-        [&](glm::ivec3 coord, uint64_t owner)
-        {
-          return world.Streaming->GetChunkGenTokens()
-                     .Current({coord.x, 0, coord.z})
-                     .sequence == owner;
-        },
-        [&](glm::ivec3 coord)
-        { world.NoteChunkSliceLightCalculationSettled(coord); });
-    if (stats.restored || stats.rejected || stats.cancelled)
-    {
-      std::string rejection_details;
-      for (size_t n = 0; n < stats.reasons.size(); ++n)
-        if (stats.reasons[n])
-          rejection_details +=
-              " reject_" +
-              std::string(SectionLightRestoreFailureName(
-                  static_cast<SectionLightRestoreFailure>(n))) +
-              "=" + std::to_string(stats.reasons[n]);
-      CubatariumLogInfo(
-          "PersistedLight",
-          "restored=" + std::to_string(stats.restored) +
-              " rejected=" + std::to_string(stats.rejected) +
-              " cancelled=" + std::to_string(stats.cancelled) + " pending=" +
-              std::to_string(PendingSectionLightRestores.Size()) + " bytes=" +
-              std::to_string(PendingSectionLightRestores.RetainedBytes()) +
-              rejection_details);
-      if (stats.first_rejected)
-      {
-        const auto &[coord, d] = *stats.first_rejected;
-        const auto xyz = [](glm::ivec3 v)
-        {
-          return std::to_string(v.x) + "," + std::to_string(v.y) + "," +
-                 std::to_string(v.z);
-        };
-        CubatariumLogInfo("PersistedLightReject",
-                          "target=" + xyz(coord) + " reason=" +
-                              SectionLightRestoreFailureName(d.reason) +
-                              " has_input=" + std::to_string(d.has_input) +
-                              " input=" + xyz(d.input_coord) +
-                              " known=" + std::to_string(d.current_known) +
-                              " expected=" + std::to_string(d.expected) +
-                              " current=" + std::to_string(d.current));
-      }
-    }
-  }
+  if (!light_restores_drained)
+    DrainPendingSectionLightRestores(world);
   if (ReadFailureRecoverySaveDemand && ReadFailureEditCell &&
       intent == ChunkIoDrainIntent::Ordinary)
   {
