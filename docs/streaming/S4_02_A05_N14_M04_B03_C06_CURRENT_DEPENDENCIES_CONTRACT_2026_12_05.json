@@ -1,0 +1,58 @@
+{
+  "schema": "s4.02.a05.n14.m04.b03.c06-current-dependencies-contract.v1",
+  "status": "REGISTERED_BEFORE_CURRENT_REQUALIFICATION_NOT_ACCEPTED",
+  "date": "2026-12-05",
+  "baseline_head": "8620fbb0fe0d116013760ca2a8996fa75efbff1b",
+  "baseline_source_sha256": "8eab3e46eab4c964f6df2607de1dd06f9ae2edad18d85127224f065cc4b641db",
+  "parent_contract": "docs/streaming/S4_02_A05_N14_M04_B03_G06_FINAL_CONTRACT_2026_12_05.json",
+  "accepted_native4": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-native4-execution-r1/checkpoint-native4-r1/native4-acceptance.json",
+  "scope": "Finish original B03 C01-C06 at the current source. Resolve only actual dependencies of the changed baked synchronous revision publisher and IO finalization. Preserve every accepted original case and historical FAIL;do not restart the S0-S6 audit or infer unchanged behavior from unchanged fixture bodies alone.",
+  "dependency_dispositions": [
+    {"id": "D01", "family": "G01 Full", "action": "REUSE_WITH_EXACT_BRANCH_PROOF", "reason": "Actual Configure sets PrepareRenderLightFn and requires a live real private field binding. The physical_publication=true synchronous guard/revision expression is algebraically identical before/after31eb78b8c;all code below that producer and actual World settled repair/capture/field/owner code is unchanged since latest G06 qualification. IO changes touch completed pending owners;this fixture never enables persistence or admits IO. Prove these source facts and retain original Full10 prefixes/native Full. Do not infer this policy from the profile name alone."},
+    {"id": "D02", "family": "G02 Flat", "action": "REQUALIFY_ORIGINAL", "positive_cases": 1, "original_prefixes": 0, "native_cases": 1, "reason": "Same shared settled fixture leaves capture baked in Flat;the initial and final synchronous publishers changed. Preserve actual noncreating Flat repair disposition."},
+    {"id": "D03", "family": "G03 cold/lifecycle Full/Flat", "action": "REQUALIFY_ORIGINAL", "positive_cases": 4, "original_prefixes": 105, "native_cases": 4, "reason": "ConfigureEnclosure constructs a baked immutable predecessor used by actual cold/lifecycle readiness and current successor checks."},
+    {"id": "D04", "family": "G04 planner current/stale/owned/pending/partial Full/Flat", "action": "REQUALIFY_ORIGINAL", "positive_cases": 10, "original_prefixes": 250, "native_cases": 10, "reason": "Actual snapshot/planner/Execute and consumer inspect the changed baked predecessor/publication. Preserve all original paths and actual pending/current effects."},
+    {"id": "D05", "family": "G05 GPU/Flat queue/stall/kick/OpenSky Standard/Consume", "action": "REQUALIFY_ORIGINAL", "positive_cases": 32, "original_prefixes": 777, "native_cases": 32, "reason": "Every initial scene uses the changed baked synchronous bootstrap before real GPU or Flat work. The old complete source snapshot differs;do not reuse old32/777/native32 solely because measured operation bodies are unchanged."},
+    {"id": "D06", "family": "Async FirstMesh/required queue/dependency retirement", "action": "REQUALIFY_ORIGINAL", "async_positive_cases": 4, "required_positive_cases": 6, "required_original_prefixes": 6, "retirement_positive_cases": 3, "retirement_original_prefixes": 12, "native_cases": 6, "reason": "All fixtures call Native::Configure(Flat)/Finish or configure baked enclosure prerequisites. Preserve original async4,required6/6,retirement3/12 and original focus/relit-dark/relit-bright xFull/Flat native6."},
+    {"id": "D07", "family": "Actual world-qualified first/relight/seam/promote Full/Flat", "action": "REQUALIFY_ORIGINAL", "positive_cases": 8, "original_prefixes": 0, "reason": "Retain actual world-owned ticket queries/lifecycle/passive behavior and current published consumer against the changed renderer;never replace a real ticket with a fixture-set owner flag."},
+    {"id": "D08", "family": "C04 trusted native4/strict160/legacy1803/current unit7 and original371/F1-F3/L1-L6", "action": "REUSE_EXACT_CURRENT_SOURCE_AND_EXE", "reason": "Current complete source is identical to accepted native4 source8eab3e46 and its source-dependent371 proof;HEAD8620fbb0f changes documentation only. Verify source/EXE/config/manifest witnesses. No repeated native4/371/current7 without a real dependency change."}
+  ],
+  "finite_current_requalification": {
+    "unit_positive_processes": 68,
+    "unit_original_refusal_positions": 1150,
+    "native_processes": 53,
+    "native_required_components_per_case": 6,
+    "membership_authority": [
+      "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-native-writers-execution-r3/positive-membership.json",
+      "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g03-cold-lifecycle-execution-r4/positive-membership.json",
+      "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g04-planner-execution-r4/positive-membership.json",
+      "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-full-execution-r2/positive-membership.json",
+      "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-execution-r5/baseline-outcome.json",
+      "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-required-execution-r1/positive-membership.json",
+      "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-dependency-execution-r1/positive-membership.json",
+      "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g06-final-execution-r1/dependency-bridge-r2/world-isolation-outcome.json"
+    ],
+    "rule": "Freeze every original case ID/profile/path/ordered request-size array before execution. Current positives must reach the same real prerequisites and preserve original membership. Any genuine changed membership is observed and registered before extensions;no original position is removed or silently replaced. Stop the affected family after an unexpected failure. No third unchanged hypothesis without producer->queue->owner->install->consumer localization."
+  },
+  "final_gates": [
+    {"id": "F01", "required": "Current exact41 physical source rows:29 runtime and12 gated,all original40 retained;11 logical W01-W05/R01-R06,PrepareEmerge remains W02 ingress. Current actual owner/input/dominance/effect/consumer map,including sole same-key R03 Execute caller and genuine trusted sticky producer."},
+    {"id": "F02", "required": "All finite D02-D07 unit/required/native cases and every original refusal position pass at one frozen source. Reuse D01/D08 only with the explicit exact dependency proof above. Preserve actual old data/immutable predecessor/retained owner/same-input retry/current consumer and original thresholds."},
+    {"id": "F03", "required": "Current9 affected Release routes and8 original C02 positives/all83 original cutoffs after final source. Existing P1-P3 foreign/missing/stale/default/forged/passive checks pass;passive requests0 and strong-owner accounting unchanged."},
+    {"id": "F04", "required": "Genuine World.cpp PrepareEmerge producer-argument omission:exit1,raw FAIL,independent data/work preserved and exact boundary[true,true,false]. Restore exact source bytes in finally,rebuild Release and require[true,true,true]. Keep control build/FAIL/restoration;no native work during the controlled source variant."},
+    {"id": "F05", "required": "Actual supported Full/Flat native routes use bin/Cubatarium.exe through engine_smoke_run.py/flight_sim_run.py,all six required components PASS,no unexpected FAIL,actual GL query/profile/normal shutdown/strict-no-relocation and exact75-file/config restoration. Compare invariant setup subset and within-report joins,not process-specific identities across unit/native runs."},
+    {"id": "F06", "required": "Host ColumnRecord/StoredRecord node/sentinel304,source fixed344,World19744/coallocated19760 preserved;no added record fields or heap owners. Retain accepted completed-IO pending-node+8 host pricing separately;full supported ABI remains B06. No untested ABI PASS."},
+    {"id": "F07", "required": "Independent current raw/source/inventory/allocation-prefix/actual-consumer/control/restore reader resolves all original C01-C06. Only then original B03 receipt -> index/ledger/plan -> scoped commit -> committed witness. A native/unit subset or parent counter alone cannot accept B03."}
+  ],
+  "commands": {
+    "environment": ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "release_build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test root_storage_source_test column_emerge_bump_test relight_result_install_test --parallel 8",
+    "desktop_if_source_or_exe_changed": "python -B tools/release_build_with_provenance.py;exact cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8",
+    "native": "python -B tools/engine_smoke_run.py --world EngineSmoke_N12Qualification_20261204_r1 --artifacts <fresh> --startup-only --normal-shutdown --probe-generation-shutdown --probe-column-record-writers --column-record-writer-case <original selector> --fixture-scene open-sky-plane --minimum-chunks 16 --render-distance 4 --fly-seconds 300 --idle-seconds 5 --stop-seconds 20 --process-timeout 220;render.lighting_mode=<original full|flat>;--force-cpu-backends only for Flat",
+    "isolated": "world_owned_storage_test.exe --column-record-world-writers-case <original0..7> <-1|all original cutoffs> <fresh report>",
+    "unit": "Original registered world_owned_storage_test CLI selectors with exact original case/profile/path and positive/cutoff indices;no aliases for different fixtures"
+  },
+  "timeouts_seconds": {"each_build_test_or_reader": 1200, "canonical_build": 2400, "native_process": 220, "native_wrapper": 1200, "original_physical_completion": 10},
+  "execution_policy": "Root sequential,no agents. Release only,sources frozen,builds/native/GL serialized,performance isolated. Existing exact current canonical Release and unit EXEs may be reused with whole source/provenance identity;no unnecessary rebuild. Fresh attempt after actual source change and preserve every historical FAIL. No W81/OS/disk enumeration or M_SAVE rescan.",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-current-dependencies-execution-r1;frozen original memberships/source/EXEs/dependency table,current inventory,per-process raw/logs/retry/current consumer,native route/config/source restore,current9+83,genuine source omission/control restore,independent receipt and committed witness",
+  "scope_preserved": "Full original S0-S6 and25 execution cards retained. At registration35/42 packages,23 cards,A05 13/32,N14 3/8,M04 2/8,B03 C01/C02/C03/C05 accepted4/6;C04/C06/B03/G06/fullB05 remain OPEN. After full B03 only that original M04 case may advance;B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V and all stage exits remain. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast."
+}
