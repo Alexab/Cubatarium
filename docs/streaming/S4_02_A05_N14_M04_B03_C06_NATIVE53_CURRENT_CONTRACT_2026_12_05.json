@@ -1,0 +1,60 @@
+{
+  "schema": "s4.02.b03.c06.current-native53-contract.v1",
+  "date": "2026-12-05",
+  "status": "REGISTERED_BEFORE_CURRENT_NATIVE53_EXECUTION",
+  "baseline_head": "dfc5bb1a2577494ab91ca8854110e6c309b137e8",
+  "source_sha256": "8eab3e46eab4c964f6df2607de1dd06f9ae2edad18d85127224f065cc4b641db",
+  "scope": "Original affected canonical native53 only. Requalify actual application dependencies of current accepted unit68 plus older enclosure6. No new case, reduced acceptance, restarted audit or aggregate C03/C04/C06/B03/B05 claim.",
+  "membership": {
+    "registered_unit_membership": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-current-dependencies-execution-r1/unit-membership.json",
+    "current_unit_coverage": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-remaining-current-r1/unit-coverage68.json",
+    "groups": [
+      {"group": "g02", "selectors": ["settled"], "profiles": ["flat"], "cases": 1},
+      {"group": "g03", "selectors": ["focus-cold", "focus-lifecycle"], "profiles": ["full", "flat"], "cases": 4},
+      {"group": "g04", "selectors": ["planner-current", "planner-stale", "planner-owned", "planner-pending", "planner-partial"], "profiles": ["full", "flat"], "cases": 10},
+      {"group": "g05", "operations": ["queued", "stall-first", "stall-limit", "stall-kick", "open-sky", "open-sky-repeat", "open-sky-live", "open-sky-sla"], "paths": ["standard", "consume"], "selector_format": "gpu-<operation>-<path>", "profiles": ["full", "flat"], "cases": 32},
+      {"group": "legacy-enclosure", "selectors": ["focus", "relit-dark", "relit-bright"], "profiles": ["full", "flat"], "cases": 6}
+    ],
+    "total": 53,
+    "old_native_refs": [
+      "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g06-final-execution-r1/native-dependency-bridge/registration.json",
+      "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-g05-native32-execution-r2/native-outcome.json",
+      "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-async-flat-preview-native-execution-r1/native-outcome.json"
+    ],
+    "legacy_current_units": "Use accepted current legacy5 unchanged positives and ordinary restored current-focus-prefixes/positive/raw.json for focus/flat, never a diagnostic executable.",
+    "G01_full": "Reuse accepted exact physical-true-branch dependency proof;not a 54th rerun."
+  },
+  "canonical_reuse": {
+    "build_outcome": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c04-native4-execution-r1/canonical-build-r1/outcome.json",
+    "exe": "bin/Cubatarium.exe",
+    "sha256": "06da5ce1a73ebfb30ec5b537c64a75bddc4c090033f22d969e1b3a34e323bd6c",
+    "bytes": 21528576,
+    "provenance_sha256": "43d35b8b9f37f1bcdc3eeb9a5f57633f9183f37a3c750948ebf4897c4b33afe6",
+    "rule": "Require complete actual source equal accepted build source and exact live/archive EXE and provenance. Documentation-only HEAD advance is allowed and recorded. No rebuild unless a real dependency changes."
+  },
+  "inputs": {
+    "world": "bin/worlds/EngineSmoke_N12Qualification_20261204_r1",
+    "files": 75,
+    "fingerprint": "122b3d40771a0042dfb84ac038a699f483acf79b5daed9456bcbe82b63d2570e",
+    "config": "bin/config.json",
+    "config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "rule": "Hash only this explicit accepted bounded75 source, not other saves or OS/disk objects. Preserve exact config bytes. Full sets lighting_mode=full;Flat sets flat and appends --force-cpu-backends. Clear only CUBA_TRACE_CHUNK and CUBA_TRACE_DIRTY_OWNER in the wrapper process and restore their prior values."
+  },
+  "commands": {
+    "environment": ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "case": "python -B tools/engine_smoke_run.py --world EngineSmoke_N12Qualification_20261204_r1 --artifacts <fresh-case>/run --startup-only --normal-shutdown --probe-generation-shutdown --probe-column-record-writers --column-record-writer-case <selector> --fixture-scene open-sky-plane --minimum-chunks 16 --render-distance 4 --fly-seconds 300 --idle-seconds 5 --stop-seconds 20 --process-timeout 220 [--force-cpu-backends only Flat]",
+    "driver": "python -B build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-native53-current-r1/run_native.py <prepare|run>"
+  },
+  "timeouts_seconds": {"wrapper": 1200, "native_process": 220, "original_physical": 10, "original_gpu_fixture": 8, "original_open_sky_sla_ms": 3100},
+  "gates": [
+    "Before launch freeze exact clean HEAD, complete production/shared/test/tool source, driver/contract, all53 original IDs and their current ordinary unit refs, old native refs, accepted current unit witnesses, canonical build/EXE/provenance, bounded75 manifest and exact original config.",
+    "Each actual smoke report must PASS runtime,startup,normal_shutdown,generation_shutdown,build_provenance,column_record_writers. Overall may only PASS(exit0) or original scoped UNTESTED(exit2);no component FAIL. Unrequested UNTESTED components do not qualify full S0-S6.",
+    "Require exact original native schema/status/selector/profile,actual requested=active profile and queried nonempty GL renderer/version. Admission/repeat preserve data and predecessor;actual consumer completes. Retained owners,repeat/equivalent birth,current publication/light,planner pending/progress,legacy provenance and GPU token/epoch/path/queue/live-draw joins must pass original gates.",
+    "For GPU use unchanged strict engine_gpu_repair_probe validator. Compare invariant physical setup to current units:all setup keys for G03/G04;all physical keys except runtime field identity for GPU/legacy. Field identities and other process addresses/incarnations/tokens/ticks are joined within each report, never compared across processes. No value is ignored to make a failing invariant pass.",
+    "Require route EXE hash=current canonical archive,actual frozen git HEAD,source world fingerprint,Release provenance PASS with exact complete source,--strict-no-relocation,all four requested route booleans,exact case selector and no terrain-save-failure probe.",
+    "Finally restore exact original config bytes and verify all75 world files,complete source,HEAD,EXE and pinned inputs unchanged. Stop batch on first unexpected failure;preserve raw reports,stdout/stderr,route,smoke,process exit/timeout/restoration and outcome. No automatic retry or overwrite.",
+    "After all53,independently read exact membership/raw/smoke/route/current-unit/source/provenance/restoration joins and accepted dependency witnesses. Record scoped receipt,index/ledger/remaining-plan,commit and postcommit witness. Parent gates stay OPEN until original final83/current9/source/inventory and full B03 aggregation."
+  ],
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-native53-current-r1",
+  "preserved": "Accepted unit74/1283 actual,original1290 logical+4 additional current sites;G01 physical proof,current trusted native4/strict160/legacy1803/current371 retained without rerun at unchanged dependencies. B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits retained.35/42 packages,23 cards,A05 13/32,N14 3/8,M04 2/8 unchanged. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents."
+}
