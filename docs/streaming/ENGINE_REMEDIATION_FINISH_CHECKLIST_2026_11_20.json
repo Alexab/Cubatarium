@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "A05.N14.M04.II.B03.C04:original finalization F1 trusted72,F2 recovery164,F3 retry37 all273 actual observed refusal positions PASS on1f83af62f source. Every physical process retains data/predecessor and sole pending node or real executable successor,identical Tick retry and current3 publication or repaired4 terrain slices;F3 retains3 actual AIR install receipts across in-place demand transfer. Actual L1 bounded restore2+1 and L3 exact completed-result replay observed/verified. Current original4 notification positives retain40/12/36/10 ordered membership;N11 read/save/install/default plus field ownership PASS. Only test additions/read-only existing friend observations;all production/original shared bodies unchanged. Full finalization ownership gate remains OPEN for L2 actual ready32/newcomer fairness,L4 completed cancel/AIR/edit/late credit,L5 completed folder switch/new cancellation/old late result,L6 real optional-ticket withdrawal/shrunk round count. Follow registered contract and saved lifecycle-preparation;no direct pending-counter edits/fabricated source. Then canonical native4/strict reader controls,current final affected9 routes/all83 C02 cutoffs and independent original C04 then C06/fullB03 receipt/index/ledger/commit/witness. Preserve invalid-restores3 accepted at exact unchanged dependencies and prior98 notification refusal proof;no new98 execution claimed. C01/C02/C03/C05 accepted4/6;C04/C06/B03/G06 OPEN,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. All original B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6 retained,real unknown B04/default unchanged. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no audit restart/agents/W81 OS scans/new tolerances or forecast.",
+  "next_action": "A05.N14.M04.II.B03.C04:actual L2 ready32/newcomer/count/time,L4 all3 completed cancel domains/late shared credit,L5 completed folder switch/new cancellation/old result and L6 optional queue withdrawal/round clamp/current3 publications PASS on31eb78b8c source. Observed existing B05 work-revision dependency corrected only in synchronous greedy producer:actual registry generation,nonzero cold initialization,physical-only in-flight behavior preserved;Full/Flat real4 admissions/current publication PASS. Current original notification4 retains40/12/36/10 exact ordered arrays. Current finalization72/164/37 physical positives/current consumers PASS;shorter artifact root112 changed path-buffer bytes,explicit root118 equal to original restores all original exact arrays;preserve shorter-root FAIL. Current affected9 routes/all83 C02 positions,N11 read/save/install/default plus field5 and original invalid-restores3 PASS. Next finite D03:requalify original98 notification and273 finalization fault positions on current renderer with exact frozen memberships,using registered equal-length finalization root protocol;do not reread/replace original positions. Then canonical native4 using shared actual setup/operation/consumer and strict acceptance-reader negative controls;independent original C04 then final C06/fullB03 receipt/index/ledger/commit/witness. Current finalization ownership gate remains OPEN pending current affected fault proof;all lifecycle cases now have scoped evidence. C01/C02/C03/C05 accepted4/6,C04/C06/B03/G06 and fullB05 OPEN;M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all original B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/S0-S6,actual unknown B04/default. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no audit restart/agents/W81 OS scans/new tolerances.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -5794,6 +5794,34 @@
     "C04_complete": false,
     "C06_complete": false,
     "B03_complete": false,
+    "B03_contract_cases": "4/6"
+  },
+  "a05_n14_m04_b03_c04_sync_revision_lifecycle_progress_2026_12_05": {
+    "status": "PASS_SCOPED_L2_L4_L5_L6_SYNC_FULL_FLAT_CURRENT_DEPENDENCIES_C04_OPEN",
+    "certificate": {
+      "path": "docs/streaming/S4_02_A05_N14_M04_B03_C04_SYNC_REVISION_LIFECYCLE_PROGRESS_2026_12_05.json",
+      "sha256": "4b985b9db5ff7bd0c60bdf151aa8b867ea6814a1602d1188717ccf27757a33fc",
+      "size_bytes": 7474
+    },
+    "focused_revision_domain_cases_pass": 2,
+    "scoped_lifecycle_cases_pass": [
+      "L2",
+      "L4",
+      "L5",
+      "L6"
+    ],
+    "remaining_lifecycle_cases": [],
+    "current_affected_release_routes_pass": 9,
+    "current_C02_refusal_positions_pass": 83,
+    "current_fault_requalification_pending": {
+      "notification_positions": 98,
+      "finalization_positions": 273
+    },
+    "native_C04_cases_executed": 0,
+    "C04_complete": false,
+    "C06_complete": false,
+    "B03_complete": false,
+    "B05_complete": false,
     "B03_contract_cases": "4/6"
   }
 }
