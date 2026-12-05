@@ -20,6 +20,7 @@
     {"id":"L6","selector":"optional-withdrawal","gate":"Use actual optional-ticket cancellation/replacement while completed owners remain. Cancel another production-created column's tickets after the retained owner's queue-round count was captured. Empty/shrunk optional queue cannot retain completed IO forever or grant Full readiness;ordinary recovery remains authoritative. Never directly set a pending counter or use timeout as readiness."}
   ],
   "implementation_order":"F1-F3 first. L1/L3 are observed during their real staging and require explicit receipts. L2/L4-L6 remain OPEN until their independent actual cases run. Partial progress does not accept this full gate,C04,C06,B03 or a parent card.",
+  "first_fixture_observation":"Execution-r1 F1/F2 passed with first reached72/164 ordinary requests. F3 stopped at an incorrect fixture expectation,not an engine finalization verdict:LoadJob read success means bytes were read;BinaryChunkSerializer may return a buffer without validated frame authority. Actual ApplyTerrainSliceLoad then refuses it and records the real disk-read failure. Preserve this FAIL. Correct only the fixture's observation/order of actual validated-frame results;do not edit success,buffer,token or cancellation. The unchanged F1/F2 first ordered memberships must bridge exactly after this correction.",
   "commands":{
     "environment":". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
     "build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",

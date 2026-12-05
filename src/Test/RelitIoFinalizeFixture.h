@@ -71,7 +71,8 @@ inline void Stage(Fixture &f,std::vector<AsyncChunkLoadResult> &results)
 {
   auto &w=f.World();auto &p=f.Persistence();auto &io=Probe::ActualIo(w);const bool trusted=f.kind=="trusted";
   std::stable_sort(results.begin(),results.end(),[&](const auto &a,const auto &b){
-    return f.kind=="retry"?a.success>b.success:bool(a.columnLight)<bool(b.columnLight);});
+    const auto valid=[](const auto &r){return r.success&&r.decodedBuffer&&r.decodedBuffer->HasDecodedTerrainFrame(r.coord);};
+    return f.kind=="retry"?valid(a)>valid(b):bool(a.columnLight)<bool(b.columnLight);});
   AsyncChunkLoadResult replay;
   if(trusted)
   {
@@ -111,8 +112,14 @@ inline void Configure(Fixture &f,const std::string &kind,const Path &report)
     UChunkStorageService paths;const auto frame=paths.ChunkFilePath(root.string(),{-5,-4,3},ChunkDiskFormat::Binary);
     const auto bytes=relit_invalid_restore_fixture::Read(frame);relit_invalid_restore_fixture::Write(frame,"X");
     Native::Require(p.RequestAsyncTerrainColumnLoad(w,f.ground,4242)==TerrainColumnRead::Pending,"actual corrupt-frame demand admitted");Install::Wait(w);
-    auto results=Probe::ActualIo(w).DrainLoads();Native::Require(results.size()==4&&
-      std::count_if(results.begin(),results.end(),[](const auto &x){return !x.success;})==1,"actual3 AIR results and one real worker read failure");
+    auto results=Probe::ActualIo(w).DrainLoads();Json returned=Json::array();size_t valid=0;
+    for(const auto &x:results)
+    {
+      const bool decoded=x.success&&x.decodedBuffer&&x.decodedBuffer->HasDecodedTerrainFrame(x.coord);valid+=decoded?1:0;
+      returned.push_back({{"coord",{x.coord.x,x.coord.y,x.coord.z}},{"read_success",x.success},{"validated_frame",decoded}});
+    }
+    f.setup["actual_worker_returns"]=returned;
+    Native::Require(results.size()==4&&valid==3,"actual3 validated AIR results and one real invalid decoded frame");
     relit_invalid_restore_fixture::Write(frame,bytes);f.setup["actual_failed_frame_repaired_before_finalizer"]=true;Stage(f,results);
     Native::Require(Probe::PendingOwner(w,f.ground).installed_terrain.GetAirInstallCount()==3,"sole completed owner retains actual3 AIR install receipts");
   }
@@ -163,7 +170,8 @@ inline Json Run(const std::string &kind,int prefix,const Path &report)
   const auto started=std::chrono::steady_clock::now();
   try
   {
-    Native::Require(prefix>=-1,"finite nonnegative observed cutoff or positive selector");Native::Deadline deadline;Fixture f;Configure(f,kind,report);
+    Native::Require(prefix>=-1,"finite nonnegative observed cutoff or positive selector");Native::Deadline deadline;Fixture f;
+    try{Configure(f,kind,report);}catch(...){out["setup"]=f.setup;throw;}
     out["setup"]=f.setup;const auto before=Pending(f);out["before_operation"]=before;
     auto &w=f.World();auto &p=f.Persistence();Parked parked(Probe::ActualIo(w));Watch watch;size_t attempts{},refusals{};bool propagated=false;
     AsyncChunkIoTickMetrics metrics;
