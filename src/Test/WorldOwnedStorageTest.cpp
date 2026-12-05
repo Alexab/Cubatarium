@@ -35,6 +35,7 @@
 #include "Test/RelitPlannerFixture.h"
 #include "Test/RelitTrustedStickyFixture.h"
 #include "Test/RelitInvalidRestoreFixture.h"
+#include "Test/RelitIoFinalizeFixture.h"
 #include "Test/Native/RelitGpuQueueReadiness.h"
 #include "Test/RelitGpuRepairFixture.h"
 #include "Test/RootSourceGlContext.h"
@@ -155,6 +156,12 @@ int main(int argc,char **argv){
       RootSourceGlContext context;RefreshRenderBackendCapsFromGl();
       const auto result=cutum::relit_planner_fixture::Diagnose(argv[2],argv[3]);
       std::ofstream out(argv[4]);out<<result.dump(2)<<'\n';return out?0:1;
+    }
+    if(argc==5&&std::string(argv[1])=="--relit-io-finalize")
+    {
+      RootSourceGlContext context;RefreshRenderBackendCapsFromGl();
+      const auto result=cutum::relit_io_finalize_fixture::Run(argv[2],std::stoi(argv[3]),argv[4]);
+      std::ofstream out(argv[4]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
     }
     if(argc==4&&std::string(argv[1])=="--relit-invalid-restore")
     {

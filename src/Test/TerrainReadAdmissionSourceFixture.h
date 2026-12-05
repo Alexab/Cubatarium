@@ -14,6 +14,12 @@ struct TerrainReadAdmissionSourceProbe
   using Clock=std::chrono::steady_clock;
   static void Require(bool okay,const char *message){if(!okay)throw std::runtime_error(message);}
   static UAsyncChunkIO &ActualIo(UWorld &world) { return *world.Persistence->AsyncChunkIo; }
+  static const auto &PendingOwner(const UWorld &world,glm::ivec3 ground)
+  {return world.Persistence->PendingAsyncColumnLoadSlices.at(ground);}
+  static size_t PendingOwnerCount(const UWorld &world)
+  {return world.Persistence->PendingAsyncColumnLoadSlices.size();}
+  static size_t PendingRestoreCount(const UWorld &world)
+  {return world.Persistence->PendingSectionLightRestores.Size();}
   static bool PrioritizeMetadataRelight(UWorld &world,glm::ivec3 center,int radius)
   {return world.Persistence->PrioritizeNearestTerrainColumnRelight(world,center,radius,96,true);}
   struct Gate {
