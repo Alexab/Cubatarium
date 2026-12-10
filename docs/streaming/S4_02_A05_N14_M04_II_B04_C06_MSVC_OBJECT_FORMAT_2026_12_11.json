@@ -1,0 +1,15 @@
+{
+  "schema":"s4.02.original-b04-c06-msvc-object-format-clarification.v1",
+  "status":"REGISTERED_AFTER_COMPILER_LIMIT_BEFORE_REBUILD_NOT_ACCEPTED",
+  "date":"2026-12-11",
+  "parent_contract":"S4_02_A05_N14_M04_II_B04_C06_SOURCE_CONTEXT_CONTROLS_2026_12_10.json",
+  "failed_source_head":"11a84b67f",
+  "failed_build":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-c06-source-context-r1/initial-build/outcome.json",
+  "observed":"MSVC C1128 at WorldOwnedStorageTest.cpp:number of sections exceeded object file format limit;compiler explicitly requires /bigobj. Build exited1 before any new context/control execution. Preserve actual build stdout/stderr and source freeze.",
+  "correction":"CMake target_compile_options(world_owned_storage_test PRIVATE $<$<CONFIG:Release>:/bigobj>) only under MSVC. No Debug build/run;no engine library or desktop target compile option change. Existing AppRunner/worldgen diagnostic targets already use the same object-format option separately.",
+  "dependency_gate":"Independently remove only this target-private five-line CMake addition and recover the exact prior CMakeLists. All actual engine,shared source/allocator/19-operation and original4 fixtures remain unchanged from the accepted dispatch repair;only new opt-in context fixture/declarations/selector and unit object-format flag differ. A relinked unit EXE is not described as byte-identical;actual new context/control/restoration runs and their own build/EXE provenance remain required.",
+  "execution":"Fresh append-only r2 source freeze;ordinary Release build and K01-K08,then genuine F04 omission Release build/original4 expectedFAIL,exact restoration in finally,ordinary Release rebuild/K01-K08/original4 PASS. Original19/40 repair receipt retained by explicit unchanged dependency proof;no unnecessary replay.",
+  "timeouts_seconds":{"build_test_reader":1200,"real_completion":10},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-c06-source-context-r2",
+  "scope_preserved":"Original B04 C01-C08 and full S0-S6 unchanged. This compiler-format correction accepts no context case,B04,parent,package or card. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened runtime criteria."
+}
