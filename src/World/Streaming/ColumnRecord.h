@@ -221,6 +221,7 @@ public:
 
   // Retire the admission domain in O(1), without scanning world records.
   void InvalidateFlowIntents() { ++FlowIntentGeneration; }
+  uint64_t GetFlowIntentGeneration() const noexcept { return FlowIntentGeneration; }
 
   ColumnJobStage GetFlowJobStage(glm::ivec2 column) const
   {
@@ -404,6 +405,7 @@ public:
 
 private:
   friend class UWorld;
+  friend class UColumnFlowExecutor;
   friend struct CooperativeTerrainLifecycleSourceProbe;
   void BindBirthSource(const void *world,const void *manager,const std::shared_ptr<const uint64_t> &clock,const uint64_t *frame) noexcept
   {Birth.world=world;Birth.manager=manager;Birth.clock=clock;Birth.frame=frame;}

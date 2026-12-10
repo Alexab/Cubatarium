@@ -1,5 +1,6 @@
 #pragma once
 #include "World/Streaming/RelightInstallPlanner.h"
+#include "World/Streaming/ColumnFlowScheduler.h"
 #include <cstdint>
 
 namespace cutum
@@ -12,6 +13,15 @@ struct ColumnRecordProducerProtocol
   void Add(uint64_t n) noexcept {for(unsigned i=0;i<8;++i){value^=(n>>(i*8))&255u;value*=1099511628211ull;}}
   void Position(glm::ivec3 p) noexcept {Add(static_cast<uint32_t>(p.x));Add(static_cast<uint32_t>(p.y));Add(static_cast<uint32_t>(p.z));}
   void Count(size_t n) noexcept {Add(n);if(n>UINT64_MAX-items)known=false;else items+=n;}
+  static ColumnRecordProducerProtocol FlowItem(const ColumnWorkItem &item,
+                                               uint64_t epoch,uint64_t generation) noexcept
+  {
+    ColumnRecordProducerProtocol out;
+    out.Position({item.column.x,item.cy,item.column.y});
+    out.Add(static_cast<unsigned>(item.kind));out.Add(static_cast<uint32_t>(item.priority));
+    out.Add(item.scan_full_focus);out.Add(item.generation);out.Add(epoch);out.Add(generation);out.Count(1);
+    return out;
+  }
   void Snapshot(const ColumnChunkSnapshot &s) noexcept
   {
     Position(s.coord);Add(s.has_greedy);Add(s.has_drawable);Add(s.is_dirty);Add(s.raa_pending);Add(s.gpu_pending);

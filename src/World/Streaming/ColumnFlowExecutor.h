@@ -3,6 +3,7 @@
 #include "World/Streaming/ColumnFlowScheduler.h"
 #include "World/Streaming/ColumnJobGraph.h"
 #include "World/Streaming/ColumnVisualSnapshot.h"
+#include "World/Streaming/ColumnRecordBirthSource.h"
 
 #include <chrono>
 #include <cstdint>
@@ -16,6 +17,7 @@ namespace cutum
 
 class UWorld;
 class UCore;
+struct ColumnRecordProducerProtocol;
 
 /// V4 single owner for focus column Admit / Recover / Promote / idle pending.
 /// ChunkEmergeCoordinator must not call World Admit/Recover/Promote directly —
@@ -175,6 +177,11 @@ public:
 
 private:
   friend void RunTerrainSaveFailureProbe(UCore &core);
+  ColumnRecordBirthProducer MakeRecordBirthProducer(UWorld &world,
+      ColumnRecordProducerKind kind,const void *input,glm::ivec3 position,
+      const ColumnRecordProducerProtocol &protocol) const noexcept;
+  ColumnRecordBirthProducer MakeItemBirthProducer(UWorld &world,
+      ColumnRecordProducerKind kind,const ColumnWorkItem &input) const noexcept;
   void AdvanceColumn(UWorld &world, const ColumnWorkItem &work,
                      glm::ivec3 focus_ground_horiz, int focus_radius,
                      int admit_batch);

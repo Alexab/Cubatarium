@@ -3,6 +3,7 @@
 #include "World/Streaming/ColumnDesiredStage.h"
 #include "World/Streaming/ColumnEmergeState.h"
 #include "World/Streaming/ColumnRecordCoordinator.h"
+#include "World/Streaming/ColumnRecordProducerProtocol.h"
 #include "World/Streaming/ColumnTicketMap.h"
 #include "World/Streaming/ColumnVisualState.h"
 
@@ -38,6 +39,41 @@ UColumnFlowExecutor gExecutor;
 } // namespace
 
 UColumnFlowExecutor &GetColumnFlowExecutor() { return gExecutor; }
+
+ColumnRecordBirthProducer UColumnFlowExecutor::MakeRecordBirthProducer(
+    UWorld &world,ColumnRecordProducerKind kind,const void *input,
+    glm::ivec3 position,const ColumnRecordProducerProtocol &protocol) const noexcept
+{
+  const auto &store=world.GetColumnRecords();
+  // Borrow the existing fixed binding directly. Minting an invocation origin
+  // must not enumerate record nodes or reconstruct the source's cell totals.
+  const auto &birth=store.Birth;
+  const auto clock=birth.clock.lock();
+  const auto generation=store.GetFlowIntentGeneration();
+  if(!protocol.known||!protocol.items||!input||!clock||
+     birth.world!=&world||birth.manager!=&world.GetBlockWorld().GetChunkManager()||
+     !birth.frame||birth.overflow||!birth.revision||birth.revision==UINT64_MAX||
+     kind<ColumnRecordProducerKind::FlowStage||kind>ColumnRecordProducerKind::FlowFocus||
+     !generation||generation==UINT64_MAX)return {};
+  ColumnRecordProducerData data;
+  data.kind=kind;data.world=&world;data.owner=this;data.input=input;data.position=position;
+  data.clock=birth.clock;data.frame=world.GetStreamingFrameEpoch();
+  data.input_revision=*clock;data.source_revision=birth.revision;
+  data.epoch=world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+  data.incarnation=generation;data.protocol=protocol.value;data.items=protocol.items;
+  data.min_y=position.y;data.max_y=position.y;
+  return ColumnRecordBirthProducer(std::move(data));
+}
+
+ColumnRecordBirthProducer UColumnFlowExecutor::MakeItemBirthProducer(
+    UWorld &world,ColumnRecordProducerKind kind,const ColumnWorkItem &input) const noexcept
+{
+  const auto protocol=ColumnRecordProducerProtocol::FlowItem(input,
+      world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch(),
+      world.GetColumnRecords().GetFlowIntentGeneration());
+  return MakeRecordBirthProducer(world,kind,&input,
+      {input.column.x,input.cy,input.column.y},protocol);
+}
 
 void UColumnFlowExecutor::BeginFrame()
 {
@@ -116,7 +152,11 @@ bool UColumnFlowExecutor::ForgetColumnWork(glm::ivec2 column)
   {
     auto &records = decide_world_->GetColumnRecords();
     forgot_work = records.GetFlowJobStage(column) != ColumnJobStage::Absent || forgot_work;
-    records.SetFlowJobStage(column, ColumnJobStage::Absent);
+    ColumnRecordProducerProtocol protocol;protocol.Position({column.x,0,column.y});
+    protocol.Add(static_cast<unsigned>(ColumnJobStage::Absent));protocol.Count(1);
+    records.SetFlowJobStage(column, ColumnJobStage::Absent,
+        MakeRecordBirthProducer(*decide_world_,ColumnRecordProducerKind::FlowRetirement,
+            &column,{column.x,0,column.y},protocol));
   }
 
   if (promote_pending_ && promote_column_.x == column.x &&
@@ -177,7 +217,11 @@ ColumnJobStage UColumnFlowExecutor::GetColumnJobStage(glm::ivec2 column) const
 void UColumnFlowExecutor::SetColumnJobStage(UWorld &world, glm::ivec2 column,
                                             ColumnJobStage stage)
 {
-  world.GetColumnRecords().SetFlowJobStage(column, stage);
+  ColumnRecordProducerProtocol protocol;protocol.Position({column.x,0,column.y});
+  protocol.Add(static_cast<unsigned>(stage));protocol.Count(1);
+  world.GetColumnRecords().SetFlowJobStage(column, stage,
+      MakeRecordBirthProducer(world,ColumnRecordProducerKind::FlowStage,
+          &stage,{column.x,0,column.y},protocol));
 }
 
 bool UColumnFlowExecutor::SyncColumnJobStageFromWorld(UWorld &world,
@@ -254,7 +298,12 @@ bool UColumnFlowExecutor::SyncColumnJobStageFromWorld(UWorld &world,
     }
   }
 
-  ColumnRecord &rec = world.GetColumnRecords().GetOrCreate(column);
+  ColumnRecordProducerProtocol protocol;protocol.Position(ground);
+  protocol.Add(truth.has_chunk);protocol.Add(truth.pending_light);protocol.Add(truth.lit_ready);
+  protocol.Add(truth.meshing);protocol.Add(truth.gpu_pending);protocol.Add(truth.render_ready);
+  protocol.Add(truth.published_gpu_handle);protocol.Count(1);
+  ColumnRecord &rec = world.GetColumnRecords().GetOrCreate(column,
+      MakeRecordBirthProducer(world,ColumnRecordProducerKind::FlowTruth,&truth,ground,protocol));
   const ColumnJobStage from_record =
       UColumnRecordCoordinator::SyncFromWorldTruth(rec, truth);
   const ColumnJobStage legacy = DeriveColumnJobStage(
@@ -386,7 +435,8 @@ const ColumnRecord &RecordForDecide(UWorld &world, glm::ivec2 column)
 void UColumnFlowExecutor::EnqueueForWorld(UWorld &world, const ColumnWorkItem &item)
 {
   const auto epoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
-  world.GetColumnRecords().NoteFlowIntent(item, epoch);
+  world.GetColumnRecords().NoteFlowIntent(item, epoch,
+      MakeItemBirthProducer(world,ColumnRecordProducerKind::FlowWorldIntent,item));
   // A callback for another/staging world must not retarget the active queue.
   // Its intent is picked up when that world's consumer binds normally.
   if (decide_world_ == &world)
@@ -397,7 +447,8 @@ bool UColumnFlowExecutor::TransferToScheduler(UWorld &world, const ColumnWorkIte
 {
   auto item = incoming;
   const auto epoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
-  auto &intent = world.GetColumnRecords().NoteFlowIntent(item, epoch);
+  auto &intent = world.GetColumnRecords().NoteFlowIntent(item, epoch,
+      MakeItemBirthProducer(world,ColumnRecordProducerKind::FlowTransfer,incoming));
   item.cy = intent.cy;
   item.priority = intent.priority;
   item.scan_full_focus = intent.scan_full_focus;
@@ -498,7 +549,8 @@ void UColumnFlowExecutor::Enqueue(const ColumnWorkItem &incoming)
   if (decide_world_)
   {
     const auto epoch = decide_world_->GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
-    intent = &decide_world_->GetColumnRecords().NoteFlowIntent(item, epoch);
+    intent = &decide_world_->GetColumnRecords().NoteFlowIntent(item, epoch,
+        MakeItemBirthProducer(*decide_world_,ColumnRecordProducerKind::FlowEnqueue,incoming));
     item.cy = intent->cy;
     item.priority = intent->priority;
     item.scan_full_focus = intent->scan_full_focus;
@@ -654,7 +706,13 @@ void UColumnFlowExecutor::AdvanceColumn(UWorld &world,
     const bool dark = work.kind == ColumnWorkKind::RemeshSeam;
     const ColumnDesiredStage desired = DesiredStageFromTicket(
         ticket, world.GetColumnEmergeState(ground), missing, pending, dark);
-    auto &rec = world.GetColumnRecords().GetOrCreate(work.column);
+    auto protocol=ColumnRecordProducerProtocol::FlowItem(work,
+        world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch(),
+        world.GetColumnRecords().GetFlowIntentGeneration());
+    protocol.Add(static_cast<unsigned>(desired));
+    auto &rec = world.GetColumnRecords().GetOrCreate(work.column,
+        MakeRecordBirthProducer(world,ColumnRecordProducerKind::FlowWork,&work,
+            {work.column.x,work.cy,work.column.y},protocol));
     rec.desired = desired;
     // Every flow ticket requests admission, including FirstMesh and seam
     // repair. It is not a worker job. A refused/no-op admission must not
@@ -1003,7 +1061,16 @@ void UColumnFlowExecutor::TickDerived(
     const ColumnDesiredStage desired = DesiredStageFromTicket(
         ticket, world.GetColumnEmergeState(glm::ivec3(focus.x, 0, focus.y)),
         true, false, false);
-    world.GetColumnRecords().SetDesired(focus, desired);
+    auto protocol=ColumnRecordProducerProtocol::FlowItem(item,
+        world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch(),
+        world.GetColumnRecords().GetFlowIntentGeneration());
+    protocol.Add(static_cast<unsigned>(desired));protocol.Position(focus_ground_horiz);
+    protocol.Add(static_cast<uint32_t>(focus_radius));protocol.Add(moving);
+    protocol.Add(missing_visible_mesh);protocol.Add(visual_holes);protocol.Add(idle_remesh_debt);
+    protocol.Add(static_cast<uint32_t>(admit_n));
+    world.GetColumnRecords().SetDesired(focus, desired,
+        MakeRecordBirthProducer(world,ColumnRecordProducerKind::FlowFocus,&item,
+            {focus.x,item.cy,focus.y},protocol));
   }
 
   // A pending-light column may already have a FirstMesh ticket from an older

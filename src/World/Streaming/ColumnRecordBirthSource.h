@@ -14,7 +14,8 @@ enum class ColumnRecordBirthCell : unsigned { Raw, Intent, Stage, Emerge, Desire
 enum class ColumnRecordProducerKind : unsigned
 {
   Unknown,WorldPending,WorldEmerge,WorldRenderReady,WorldFocusRepair,WorldSettledRepair,
-  PlanEntry,PlanStall,PlanDarkRepair,PlanProgress,RelitSnapshot,RelitTerminal,Count
+  PlanEntry,PlanStall,PlanDarkRepair,PlanProgress,RelitSnapshot,RelitTerminal,
+  FlowStage,FlowRetirement,FlowTruth,FlowWorldIntent,FlowTransfer,FlowEnqueue,FlowWork,FlowFocus,Count
 };
 
 struct ColumnRecordProducerData
@@ -53,6 +54,7 @@ public:
   }
 private:
   friend class UWorld;
+  friend class UColumnFlowExecutor;
   explicit ColumnRecordBirthProducer(ColumnRecordProducerData data) noexcept :Data(std::move(data)){}
   ColumnRecordProducerData Data;
 };
