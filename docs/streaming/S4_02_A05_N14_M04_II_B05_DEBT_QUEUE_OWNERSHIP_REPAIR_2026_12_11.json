@@ -1,0 +1,29 @@
+{
+  "schema":"s4.02.original-b05-debt-queue-ownership-repair.v1",
+  "status":"REGISTERED_AFTER_ACTUAL_ORIGINAL_O10_2_FAILURE_BEFORE_ENGINE_FIX",
+  "date":"2026-12-11",
+  "parent_contract":"S4_02_A05_N14_M04_II_B05_ORIGINAL108_REFUSALS_2026_12_11.json",
+  "actual_attempt":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-original108-r1/refusal-attempt.json",
+  "actual_failed_case":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-original108-r1/refusals/O10/2/outcome.json",
+  "failing_source_head":"5dfa7ee21e65dc2d91fc8d48d56ca19dcde3f70d",
+  "producer_queue_owner_install_consumer":{
+    "producer":"Actual original O10 legacy stored face-debt callback via UChunkMeshCache::NoteFaceDebt,real world/chunk and bound coordinator.",
+    "accepted_state":"Actual column debt63 observed before refused allocation and still63 after refusal;data/common/typed source and unrelated accepted record remain intact.",
+    "queue":"EnqueueFaceDebtRepair inserts into PendingFaceDebtRepairSet_ before fallible PendingFaceDebtRepairs_.push_back.",
+    "failed_install":"Original third ordinary allocation refused:request sequence[304,32,64,12],cutoff2. Set admission already succeeded,deque append did not.",
+    "owner_gap":"Actual set1/queue0;retry sees set membership and skips append. Real queue_owns_input false and same_input_retry_complete false despite preserved debt63.",
+    "consumer":"DrainFaceDebtRepairs consumes deque entries;the set marker alone is not executable queue ownership."
+  },
+  "repair":"Save iterator/inserted result of actual set insertion. Only for a newly inserted entry,try the original deque push. If it throws,erase only that exact newly inserted set entry by iterator and rethrow. Preserve accepted debt/data,existing queue entries and all source/consumer behavior. No queue clear,new map/field/owner,history scan,synthetic ticket,source replacement or altered capacity.",
+  "finite_validation":[
+    "Freeze exact single-function source inverse and unchanged original31 fixture/ordinary arrays/actual108 membership.",
+    "Actual original O10/2 first at corrected current Release source,using unchanged witness and input;observed accepted debt63 must survive,identical retry must own real queue1/set1.",
+    "Current original31 positives preserve all pinned request sequences and effects. No positive/cutoff membership shrink.",
+    "Original12 already passed slots may be source-qualified only with exact unchanged failure paths (hold/unbound/deferred,or O10 pre-deque failures) and identical successful path. Reuse actual correction receipt at its original slot without replay. Execute all remaining original95 positions as fresh processes.",
+    "Independent raw/source/allocator/accepted-state/queue/retry reader and scoped receipt/index/ledger/plan/commit/witness;full20 physical operations and whole51/B05 stay OPEN."
+  ],
+  "commands":{"environment":". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1","build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8","case":"world_owned_storage_test.exe --column-coordinator-record-writers-case <original-index> <original-cutoff> <fresh-report>","environment_values":{"CUBATARIUM_FORCE_CPU":"1"}},
+  "timeout_seconds":1200,
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-debt-repair-r1;actual failure ownership map,frozen source/current Release,original O10/2 correction,current31 unchanged positives,original108 disposition/current96-prior12 qualified slots,independent reader,scoped receipt and committed witness",
+  "scope_preserved":"Repair accepts nothing. Original108 positions and all51 operations retained;prior12 PASS/original FAIL/unexecuted95 preserved. B05/M04/N14/A05/S0-S6 remain OPEN,M04 4/8,35/42 packages,23 cards. No audit restart,new acceptance levels or relaxed thresholds. Root sequential,Release only,no agents,no OS/disk enumeration."
+}
