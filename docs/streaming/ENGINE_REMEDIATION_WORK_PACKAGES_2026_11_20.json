@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "A05.N14.M04.II.B04:Original dispatch custody failure14/3 repaired at current source with unchanged original actual fixture. Scheduler const PeekOne observes actual ticket;real FlowTransfer origin prepares durable current-world kind intent while queue still owns it,before dequeue. Deferred/cooldown work stays durable until successful transfer. Actual dispatch uses stack backup;failed admission merges exact retained scope/priority into current matching epoch/generation and rolls back incomplete cooldown/expiry without allocation. Newly submitted same-kind work is not overwritten;unserved wider scope remains retained. No new record/store/executor fields or heap owners. Original all41 physical rows retained plus genuine F05 before-dequeue preparation=42 physical,30 runtime+12 gated;logical B04 stays8 and original B03 logical11 retained. Original19 current positives PASS,every original request count/ordered array unchanged. All40 original refusal positions actual PASS,including formerly failing14/3 and previously unexecuted13;one successful14/3 correction reused without replay. Six actual affected Release/source/layout regressions PASS,total65 distinct processes;node/sentinel304,fixed source344,world19744/coallocated19760 unchanged. Independent312-reference receipt and required committed repair witness;historical14/3 FAIL and case18 timer preparation failure retained. Source proof reconstructs entire original other behavior by removing only registered custody guard and const Peek;original deadline/admission/AdvanceColumn/telemetry policy unchanged. No whole B04 yet. NEXT original C06:genuine actual F04 producer-argument omission with independent data/common source retained and expected semantic FAIL,exact source restoration;finite actual foreign/missing/stale/frame/epoch/generation/owner/context and8 passive query/strong-count/layout controls. Then C07 final source-bound affected Release/full fixture and required actual Flat/Full native dependency proof at frozen source;resolve new Flow classifications and custody dependency honestly,no old EXE relabeled current,no unnecessary full native53 replay. C08 independent original C01-C08/B04 receipt/index/ledger/plan/commit/witness only after all original gates PASS. B04 OPEN,M04 stays3/8 B01-B03,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve B05-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents/OS-disk enumeration,audit restart or weakened thresholds.",
+  "next_action": "A05.N14.M04.II.B04:Original C06 source/context/omission gate accepted only with committed scoped witness. Actual K01-K08 PASS before and after genuine F04 omission/exact restoration:23 immutable context forgeries reject actual currentness;real frame/input mutation/erase+old-token reuse/foreign/missing origin/clear/rebind/epoch/flow generations/exhaustion/unbound/weak expiry/same-address replacement retain required data but cannot borrow unsupported source. Twelve passive states each8 iterations=96 per context execution allocate0 and preserve strong clock owners. Genuine actual F04 producer-argument omission built Release and original4 exited1/rawFAIL with all4 semantic contributions missing while common before-node accounting,data/exact intent,one304-byte request/inactive-world guard/same-key declaration0 stay true;exact source bytes restored in finally,ordinary Release rebuilt,K01-K08 and unchanged original4 PASS. Node/sentinel304,source344,world19744/coallocated19760,record240/intent16 unchanged,current host only;full portable ABI stays M04 B06. Independent50-reference actual process/source/build/control/restoration/context proof. Initial C1128 object-section build failure retained;MSVC target-private Release /bigobj added only to world_owned_storage_test,exact old CMake and original19/4/main bodies independently reconstructed. Engine/shared/19/40 producer/consumer/fixture dependencies unchanged from accepted dispatch repair;new unit EXE not relabeled identical and no unnecessary19/40 replay. C06 complete,but B04 C07/C08 still OPEN. NEXT C07 freeze actual required current-source dependency table and final affected Release/full19 fixture commands;genuinely changed Flow classification/custody dependencies need explicit actual Flat/Full native qualification or exact scoped source proof,not blanket reuse or full native53 audit restart. Canonical before native uses release_build_with_provenance.py/exact desktop Release command;only qualified bounded75 fixture and original physical prerequisites,actual GL queries and exact config/source restoration. Preserve missing/unrequested full optics/performance as OPEN. Then C08 independent original C01-C08/F01-F08 plus real F05 preparation/raw/allocator/queue/consumer/control/restoration and committed full B04 receipt;only then M04 becomes4/8. B04 OPEN,M04 stays3/8 B01-B03,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve B05-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents/OS-disk enumeration,audit restart or weakened thresholds.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -5193,5 +5193,57 @@
       "bytes": 5350
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-dispatch-repair-r1/checkpoint-repair-r1/b04-dispatch-repair.json"
+  },
+  "a05_n14_m04_b04_c06_source_context_progress_2026_12_11": {
+    "context_cases_passed": [
+      "K01",
+      "K02",
+      "K03",
+      "K04",
+      "K05",
+      "K06",
+      "K07",
+      "K08"
+    ],
+    "forged_contexts_rejected": 23,
+    "passive_states": 12,
+    "passive_iterations_per_state": 8,
+    "passive_iterations_per_context_execution": 96,
+    "passive_ordinary_requests": 0,
+    "passive_strong_owners_preserved": true,
+    "actual_exhausted_states": 4,
+    "actual_expiry_and_same_address_replacement": true,
+    "genuine_control_cases": 4,
+    "actual_control_exit": 1,
+    "data_and_exact_intents_preserved_under_omission": true,
+    "common_source_preserved_under_omission": true,
+    "semantic_source_missing_under_omission": true,
+    "source_restored_exactly": true,
+    "restored_original4_positive": true,
+    "current_context_executions": 2,
+    "actual_processes": 4,
+    "original19_40_engine_and_fixture_dependencies_unchanged": true,
+    "unit_private_Release_bigobj_only": true,
+    "historical_compiler_limit_preserved": true,
+    "record_node_bytes": 304,
+    "record_sentinel_bytes": 304,
+    "fixed_store_source_bytes": 344,
+    "world_bytes": 19744,
+    "world_coallocated_bytes": 19760,
+    "new_per_record_fields": 0,
+    "new_heap_owners": 0,
+    "B04_C06_complete": true,
+    "B04_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "full_supported_ABI_qualified": false,
+    "status": "PASS_ORIGINAL_B04_C06_CONTEXTS_GENUINE_OMISSION_EXACT_RESTORE_B04_OPEN",
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B04_C06_SOURCE_CONTEXT_PROGRESS_2026_12_11.json",
+      "sha256": "8c2ee78b76e5406361a1e7c33ae9994689f317d7f632bbd057bb2ceba7424c59",
+      "bytes": 5737
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-c06-source-context-r2/checkpoint-c06-r1/b04-c06-source-context.json"
   }
 }
