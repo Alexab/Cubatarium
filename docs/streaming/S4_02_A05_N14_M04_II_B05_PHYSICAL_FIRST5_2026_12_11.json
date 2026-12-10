@@ -1,0 +1,24 @@
+{
+  "schema":"s4.02.original-b05-physical-first5-execution.v1",
+  "status":"REGISTERED_BEFORE_FIXTURE_IMPLEMENTATION_NOT_ACCEPTED",
+  "date":"2026-12-11",
+  "parent_contract":"S4_02_A05_N14_M04_II_B05_ACTUAL_OPERATIONS_2026_12_11.json",
+  "baseline_head":"fec2cf3c387ca4431018ef306438671d37cdd434",
+  "cases":["O03","O06","O07","O08","O09"],
+  "gates":{
+    "O03":"Reuse actual Full focus enclosure/roof opening and actual unfinished-visual admission to produce live LightRepair. Install normal coordinator callbacks. Actual cache HoldSoftDeferFirstMesh twice must preserve record identity,original LightRepair obligation/attempt/deadline,accepted data/predecessor and birth declaration. Real current lit successor must complete.",
+    "O06_O09":"Actual registered solid geometry and computed/settled light;normal coordinator installed before first physical mesh publication. Full/Flat x legacy/default. Inspect actual current drawable publication,lit-face and LitDrawable obligation,typed source before any cold node,normal first coverage,legacy-clear/default sole-writer distinction. For default retain actual debt on a separate Y slice via real cache debt API. No record removal,callback replacement,readiness injection or synthetic GL handle.",
+    "allocation_membership":"Observe every ordinary allocation in the exact operation,freeze measured ordered arrays before any refusal. O03 hold and O06-O09 physical rebuild remain distinct original operations. Original31/108 accepted receipts preserved. Later one fresh process per measured cutoff with unchanged input and actual accepted data/predecessor debt/intent retention before retry.",
+    "native":"Same shared physical setup/operation/consumer compiled into opt-in canonical application probe. Real GL driver/capabilities required;unit GL results alone do not claim native acceptance. Existing qualified75 world only."
+  },
+  "commands":{
+    "environment":". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "unit_build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "unit_case":"world_owned_storage_test.exe --column-coordinator-physical-writer <original-zero-based-index> <-1|measured-cutoff> <fresh-report>",
+    "canonical_build":"python -B tools/release_build_with_provenance.py",
+    "native":"tools/engine_smoke_run.py -> tools/flight_sim_run.py -> bin/Cubatarium.exe;CUBA_FLIGHT_QA_RECORD_WRITER_CASE=coordinator-O03|O06|O07|O08|O09"
+  },
+  "timeouts_seconds":{"unit_build":1200,"unit_case":120,"physical_completion":10,"canonical_build":2400,"native_wrapper":1200,"native_process":220},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-physical-first5-r1:source freeze,build provenance,isolated raw/stdout/stderr/process metadata,measured original request arrays,source review,independent reader,scoped receipt/index/ledger/commit witness. Preserve actual FAIL attempts.",
+  "scope_preserved":"Only next5 of remaining20 original physical operations. All51 original IDs,all cutoffs,C06/C07/C08,remaining15 physical operations and full B05 stay required. This contract accepts nothing;M04 4/8,N14 3/8,A05 13/32,35/42 packages,23 cards and all S0-S6 stage exits unchanged. Release only,sequential root,no agents,no OS/disk enumeration,no audit restart or relaxed gates."
+}
