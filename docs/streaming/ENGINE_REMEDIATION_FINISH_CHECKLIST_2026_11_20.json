@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "A05.N14.M04.II.B04 original C01-C08 complete only with committed full B04 witness. All8 logical Flow writers plus actual F05 pre-dequeue preparation qualified;current full42 physical rows=original41 retained+real queue-owned preparation,30 runtime/12 gated. Original19 actual cases/all40 exact allocation cutoffs and same-input retry PASS;default1024 pressure/all4 exact intent kinds,partial same-column admission,replay/retarget/rebind/retirement and actual monotonic ticket/flow generations preserved. Actual14/3 failure repaired without losing accepted work;old FAIL and prior unexecuted13 now completed retained. Genuine F04 source omission all4 semantic FAIL with data/common source/exact intent intact;exact restoration and current contexts K01-K08 PASS,23 forged contexts reject,12 passive states*8=96 zero-allocation iterations/strong owners preserved. Node/sentinel304,source344,world19744/coallocated19760,no per-record fields or extra heap owners;portable ABI still B06. Final6 Release routes/full19 and precise B03 dependencies qualified:original74 unit cases/57 native physical IDs retained,current actual canonical Full/Flat2 with real GL and active dispatch plus55 exact isolated physical source qualifications;historical EXE/startup/source identities never relabeled current. Independent997-reference C01-C08/source/raw/allocator/queue/consumer/control/restoration proof;historical baseline source bytes exactly re-created via original Git checkout filters and archived separately,not compared to intentionally fixed current file. M04 now4/8 B01-B04 only,phases1/3,N14 stays3/8,A05 13/32,35/42 packages,23 cards. NEXT B05 register actual ChunkEmergeCoordinator soft-defer/first-mesh,focus,publication,face debt/mask/clear/neighbor repair and all gated diagnostic source rows from current42 inventory;freeze actual producer->queue->owner->install->consumer,real input/source preimages,finite cases/cutoffs/commands/timeouts/artifacts before code. Preserve current publication/debt and predecessor;no synthetic handles/flags,source checklist as production bound,or M05 signed envelope/M06 finite-union overclaim. Reuse accepted B01-B04/M01-M03 and actual current canonical Full/Flat evidence only at unchanged dependencies. Preserve B06-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V and all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds.",
+  "next_action": "A05.N14.M04.II.B05 registered original coordinator9/gated12 contract and actual E01 stored-callback baseline2 only. Actual cache HoldSoftDeferFirstMesh->normal installed coordinator callback->OnSoftDeferHeld,Full/Flat real requested pipeline,original CPU1 context. Both actual cold record nodes lack coordinator semantic producer before insertion;expected process exit1/rawFAIL with data/hold/exact FirstMesh cy0 priority100 scanfalse/epoch/generation/common accounting and inactive-world guard intact. Same-key repeat declares0. Exact actual ordinary arrays [32,32,304] in each profile,one cold304 node each;no test source supplied and no callback replaced. Release build and independent20-reference raw/process/source/callback proof. Only opt-in test fixture/main changed;all production/shared/B01-B04 dependencies unchanged. Baseline is expected evidence of a source gap,not B05 acceptance. NEXT C03 freeze finite actual E01-E09 operation membership and valid authority/cutover regimes/zero and six-bit masks/multi-Y/four-neighbor/vertical/physical publication consumers before implementing those fixtures;then add actual before-node coordinator source bindings without engine fields or getter census. Reuse unchanged B01-B04. Measure actual ordinary arrays before freezing every cutoff for C04;genuine E01 omission/restoration/context controls and final exact Release/native dependency checks remain C06-C08. Keep all12 gated rows explicitly classified;diagnostic replacement callback G09 cannot prove production E02,unsupported direct cold probe origins never become normal supported source. B05 OPEN,M04 stays4/8 B01-B04,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve B06-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V and all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -6517,5 +6517,47 @@
     "M04_cases": "4/8",
     "N14_cases": "3/8",
     "A05_cases": "13/32"
+  },
+  "a05_n14_m04_b05_coordinator_baseline_2026_12_11": {
+    "baseline_cases": 2,
+    "actual_stored_callback_cases": 2,
+    "actual_cold_node_requests": 2,
+    "semantic_sources_missing": 2,
+    "profiles": [
+      "full",
+      "flat"
+    ],
+    "request_sequences": [
+      [
+        32,
+        32,
+        304
+      ],
+      [
+        32,
+        32,
+        304
+      ]
+    ],
+    "data_hold_and_exact_FirstMesh_intent_preserved": true,
+    "common_source_before_node": true,
+    "same_key_repeat_declares_zero": true,
+    "inactive_world_not_retargeted": true,
+    "production_changed": false,
+    "baseline_expected_failure_exit": 1,
+    "original_physical_rows": 42,
+    "registered_coordinator_rows": 9,
+    "registered_gated_rows": 12,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "status": "VERIFIED_ACTUAL_E01_FULL_FLAT_MISSING_SOURCE_DATA_HOLD_INTENT_PRESERVED_B05_OPEN",
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_COORDINATOR_BASELINE_2026_12_11.json",
+      "sha256": "67c840a234e900f11504d831bbdd995d804aec60b9e8884838cfc2f062ed40c2",
+      "bytes": 4483
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-coordinator-baseline-r1/checkpoint-baseline-r1/b05-baseline.json"
   }
 }

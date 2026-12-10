@@ -1,0 +1,61 @@
+{
+  "baseline_cases": 2,
+  "actual_stored_callback_cases": 2,
+  "actual_cold_node_requests": 2,
+  "semantic_sources_missing": 2,
+  "profiles": [
+    "full",
+    "flat"
+  ],
+  "request_sequences": [
+    [
+      32,
+      32,
+      304
+    ],
+    [
+      32,
+      32,
+      304
+    ]
+  ],
+  "data_hold_and_exact_FirstMesh_intent_preserved": true,
+  "common_source_before_node": true,
+  "same_key_repeat_declares_zero": true,
+  "inactive_world_not_retargeted": true,
+  "production_changed": false,
+  "baseline_expected_failure_exit": 1,
+  "original_physical_rows": 42,
+  "registered_coordinator_rows": 9,
+  "registered_gated_rows": 12,
+  "B05_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "whole_N_qualified": false,
+  "schema": "s4.02.original-b05-coordinator-baseline.v1",
+  "status": "VERIFIED_ACTUAL_E01_FULL_FLAT_MISSING_SOURCE_DATA_HOLD_INTENT_PRESERVED_B05_OPEN",
+  "date": "2026-12-11",
+  "tested_head": "de00d6d6d9dedc42cece60b0a61e580f5e023465",
+  "source_sha256": "34809b952913390c3cdf917fbc27e36aa246f0941df89246a868a1e8e8b56c21",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-coordinator-baseline-r1\\independent-verification.json",
+    "sha256": "fc52f59cf307f09eeddaa045945a8c195479ca09b1bed024f5cb5b7070649c3b",
+    "bytes": 6245
+  },
+  "source_freeze": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-coordinator-baseline-r1\\source-freeze.json",
+    "sha256": "c35ed37f80dfaff881cc8d1ec7d2a05a6152c1ecffba531b0369c5a32d54fff5",
+    "bytes": 340191
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_COORDINATOR_WRITERS_CONTRACT_2026_12_11.json",
+    "sha256": "89b8f2abf4f1f7b8de149d79754018112308d6316d9f0641e91ca43b2602db61",
+    "bytes": 12389
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-coordinator-baseline-r1/checkpoint-baseline-r1/b05-baseline.json",
+  "verified_reference_count": 20,
+  "scope": "Actual E01 before-fix Full/Flat baseline only. Expected semantic-source missing in both actual stored-callback routes;data/hold/exact FirstMesh intent/common accounting and same-key repeat intact. Entire production/shared/B01-B04 code unchanged;only opt-in baseline fixture/main added. All original B05 C01-C08/E01-E09/G01-G12 remain required. B05/M04/N14/A05/S0-S6 not accepted.",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "next_action": "A05.N14.M04.II.B05 registered original coordinator9/gated12 contract and actual E01 stored-callback baseline2 only. Actual cache HoldSoftDeferFirstMesh->normal installed coordinator callback->OnSoftDeferHeld,Full/Flat real requested pipeline,original CPU1 context. Both actual cold record nodes lack coordinator semantic producer before insertion;expected process exit1/rawFAIL with data/hold/exact FirstMesh cy0 priority100 scanfalse/epoch/generation/common accounting and inactive-world guard intact. Same-key repeat declares0. Exact actual ordinary arrays [32,32,304] in each profile,one cold304 node each;no test source supplied and no callback replaced. Release build and independent20-reference raw/process/source/callback proof. Only opt-in test fixture/main changed;all production/shared/B01-B04 dependencies unchanged. Baseline is expected evidence of a source gap,not B05 acceptance. NEXT C03 freeze finite actual E01-E09 operation membership and valid authority/cutover regimes/zero and six-bit masks/multi-Y/four-neighbor/vertical/physical publication consumers before implementing those fixtures;then add actual before-node coordinator source bindings without engine fields or getter census. Reuse unchanged B01-B04. Measure actual ordinary arrays before freezing every cutoff for C04;genuine E01 omission/restoration/context controls and final exact Release/native dependency checks remain C06-C08. Keep all12 gated rows explicitly classified;diagnostic replacement callback G09 cannot prove production E02,unsupported direct cold probe origins never become normal supported source. B05 OPEN,M04 stays4/8 B01-B04,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve B06-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V and all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds."
+}
