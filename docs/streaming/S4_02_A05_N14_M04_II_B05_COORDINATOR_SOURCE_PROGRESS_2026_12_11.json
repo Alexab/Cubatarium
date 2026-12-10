@@ -1,0 +1,71 @@
+{
+  "source_wired_rows": 9,
+  "entire_original_coordinator_behavior_reconstructed": true,
+  "old_producer_ids_preserved": true,
+  "baseline_fixture_unchanged": true,
+  "actual_original_baseline_cases": 2,
+  "actual_stored_callback_cases": 2,
+  "original_request_sequences": [
+    [
+      32,
+      32,
+      304
+    ],
+    [
+      32,
+      32,
+      304
+    ]
+  ],
+  "only_semantic_source_validity_changed": true,
+  "affected_regression_routes_passed": 6,
+  "original_B04_full19_raw_unchanged": true,
+  "current_physical_rows": 42,
+  "runtime_rows": 30,
+  "gated_rows": 12,
+  "registered_actual_cases": 51,
+  "full_actual_operations_complete": false,
+  "original_cutoff_matrix_complete": false,
+  "genuine_omission_control_complete": false,
+  "record_node_bytes": 304,
+  "record_sentinel_bytes": 304,
+  "fixed_store_source_bytes": 344,
+  "world_bytes": 19744,
+  "world_coallocated_bytes": 19760,
+  "new_per_record_fields": 0,
+  "new_heap_owners": 0,
+  "initial_frame_zero_guard_failure_preserved": true,
+  "valid_initial_frame_zero_qualified": true,
+  "only_zero_frame_guard_corrected": true,
+  "fixture_or_ordinary_request_membership_changed": false,
+  "B05_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "whole_N_qualified": false,
+  "schema": "s4.02.original-b05-coordinator-source-progress.v1",
+  "status": "PASS_B05_SOURCE9_ORIGINAL2_AND_SIX_REGRESSIONS_FULL51_OPEN",
+  "date": "2026-12-11",
+  "tested_head": "50ecb3a71394851d1b0e3c77083de016863a7125",
+  "source_sha256": "57d8a4653503d9cd2a3262b3f505c0095dd25a9be7a76ba8bbfc376d12afef8c",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-coordinator-source-r2\\source-and-guard-verification.json",
+    "sha256": "294df494715ba95c2d5c2570ae7beafdba1e83e2c8c26e0fc4d5863727f832d7",
+    "bytes": 18405
+  },
+  "source_freeze": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-coordinator-source-r2\\source-freeze.json",
+    "sha256": "21474eefab38887f22f084117a5bb0f26de44817ad5e3b31e5db2e0fbcc0d7bd",
+    "bytes": 341670
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_COORDINATOR_WRITERS_CONTRACT_2026_12_11.json",
+    "sha256": "89b8f2abf4f1f7b8de149d79754018112308d6316d9f0641e91ca43b2602db61",
+    "bytes": 12389
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-coordinator-source-r2/checkpoint-source-r1/b05-source-wiring.json",
+  "verified_reference_count": 62,
+  "scope": "Actual E01 before/after Full/Flat original2 and six affected Release routes only,plus exact code proof of all9 coordinator source arguments. All51 actual operations/original cutoff matrix/genuine omission/context controls/final current B05 native qualifications and whole C08 remain OPEN. No full B05/M04/N14/A05/card/package/S0-S6 acceptance.",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "next_action": "A05.N14.M04.II.B05 actual nine coordinator source bindings implemented and scoped original2/six-regression proof accepted only with committed witness. Actual E01 stored callback Full/Flat original unchanged baseline now semantic PASS before cold node;all data/hold/exact FirstMesh intent/inactive-world guard/repeat preserved and original arrays [32,32,304] unchanged. Append-only initial source-guard failure retained:normal world frame0 is valid under original common source,so remove only invalid zero-frame guard without fixture change or artificial frame advance. Exact entire coordinator body restored by removing only source factory/arguments and original default-face=-1 equivalence;all prior producer IDs/store/record/coordinator layouts and original mutations retained. Factory borrows fixed Birth binding and actual coordinator policy/world/callback input,target/mask/face/peer generations/chunk/publication state;stack-only,nonallocating,no census/new fields/maps/strong world pins. Current42 physical=30 runtime+12 gated,all9 coordinator rows;reader corrected to retain accepted PrepareEmerge ingress in original physical inventory,no test replay. Release actual original2 plus common/provenance/original world/root/scheduler/full B04 aggregate PASS;entire B04 full19 raw identical. Node/sentinel304,source344,world19744/coallocated19760,no per-record growth/new heap owners. Independent62-reference source/raw/build/allocator/layout/valid-frame0 proof. NEXT implement original fixed51 operation fixtures O01-O51 from tracked B05 actual-operations manifest,including all3 authority/cutover regimes,masks0/six bits/union,multipleY/four neighbors/vertical/current physical publication/GPU/CPU consumers. Measure/freeze remaining actual arrays before every original C04 cutoff;O01/O02 arrays already fixed. All51 operations,C04 denial/retry,C06 genuine E01 omission/context/passive/restoration,C07 final dependencies/current required GL-native,C08 full receipt/witness remain OPEN. Do not treat source9 wiring as nine executed producer paths or new native success;old canonical/native identities remain historical until qualified. All12 gated rows retain explicit unknown or actual hot dominance;G09 replacement callback cannot prove production E02. B05 OPEN,M04 4/8 B01-B04,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve B06-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V and all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds."
+}

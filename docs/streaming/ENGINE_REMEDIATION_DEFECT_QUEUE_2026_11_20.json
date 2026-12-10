@@ -1146,7 +1146,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "A05.N14.M04.II.B05 registered original coordinator9/gated12 contract and actual E01 stored-callback baseline2 only. Actual cache HoldSoftDeferFirstMesh->normal installed coordinator callback->OnSoftDeferHeld,Full/Flat real requested pipeline,original CPU1 context. Both actual cold record nodes lack coordinator semantic producer before insertion;expected process exit1/rawFAIL with data/hold/exact FirstMesh cy0 priority100 scanfalse/epoch/generation/common accounting and inactive-world guard intact. Same-key repeat declares0. Exact actual ordinary arrays [32,32,304] in each profile,one cold304 node each;no test source supplied and no callback replaced. Release build and independent20-reference raw/process/source/callback proof. Only opt-in test fixture/main changed;all production/shared/B01-B04 dependencies unchanged. Baseline is expected evidence of a source gap,not B05 acceptance. NEXT C03 freeze finite actual E01-E09 operation membership and valid authority/cutover regimes/zero and six-bit masks/multi-Y/four-neighbor/vertical/physical publication consumers before implementing those fixtures;then add actual before-node coordinator source bindings without engine fields or getter census. Reuse unchanged B01-B04. Measure actual ordinary arrays before freezing every cutoff for C04;genuine E01 omission/restoration/context controls and final exact Release/native dependency checks remain C06-C08. Keep all12 gated rows explicitly classified;diagnostic replacement callback G09 cannot prove production E02,unsupported direct cold probe origins never become normal supported source. B05 OPEN,M04 stays4/8 B01-B04,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve B06-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V and all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds.",
+  "next_action": "A05.N14.M04.II.B05 actual nine coordinator source bindings implemented and scoped original2/six-regression proof accepted only with committed witness. Actual E01 stored callback Full/Flat original unchanged baseline now semantic PASS before cold node;all data/hold/exact FirstMesh intent/inactive-world guard/repeat preserved and original arrays [32,32,304] unchanged. Append-only initial source-guard failure retained:normal world frame0 is valid under original common source,so remove only invalid zero-frame guard without fixture change or artificial frame advance. Exact entire coordinator body restored by removing only source factory/arguments and original default-face=-1 equivalence;all prior producer IDs/store/record/coordinator layouts and original mutations retained. Factory borrows fixed Birth binding and actual coordinator policy/world/callback input,target/mask/face/peer generations/chunk/publication state;stack-only,nonallocating,no census/new fields/maps/strong world pins. Current42 physical=30 runtime+12 gated,all9 coordinator rows;reader corrected to retain accepted PrepareEmerge ingress in original physical inventory,no test replay. Release actual original2 plus common/provenance/original world/root/scheduler/full B04 aggregate PASS;entire B04 full19 raw identical. Node/sentinel304,source344,world19744/coallocated19760,no per-record growth/new heap owners. Independent62-reference source/raw/build/allocator/layout/valid-frame0 proof. NEXT implement original fixed51 operation fixtures O01-O51 from tracked B05 actual-operations manifest,including all3 authority/cutover regimes,masks0/six bits/union,multipleY/four neighbors/vertical/current physical publication/GPU/CPU consumers. Measure/freeze remaining actual arrays before every original C04 cutoff;O01/O02 arrays already fixed. All51 operations,C04 denial/retry,C06 genuine E01 omission/context/passive/restoration,C07 final dependencies/current required GL-native,C08 full receipt/witness remain OPEN. Do not treat source9 wiring as nine executed producer paths or new native success;old canonical/native identities remain historical until qualified. All12 gated rows retain explicit unknown or actual hot dominance;G09 replacement callback cannot prove production E02. B05 OPEN,M04 4/8 B01-B04,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve B06-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V and all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -5846,5 +5846,57 @@
       "bytes": 4483
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-coordinator-baseline-r1/checkpoint-baseline-r1/b05-baseline.json"
+  },
+  "a05_n14_m04_b05_coordinator_source_progress_2026_12_11": {
+    "source_wired_rows": 9,
+    "entire_original_coordinator_behavior_reconstructed": true,
+    "old_producer_ids_preserved": true,
+    "baseline_fixture_unchanged": true,
+    "actual_original_baseline_cases": 2,
+    "actual_stored_callback_cases": 2,
+    "original_request_sequences": [
+      [
+        32,
+        32,
+        304
+      ],
+      [
+        32,
+        32,
+        304
+      ]
+    ],
+    "only_semantic_source_validity_changed": true,
+    "affected_regression_routes_passed": 6,
+    "original_B04_full19_raw_unchanged": true,
+    "current_physical_rows": 42,
+    "runtime_rows": 30,
+    "gated_rows": 12,
+    "registered_actual_cases": 51,
+    "full_actual_operations_complete": false,
+    "original_cutoff_matrix_complete": false,
+    "genuine_omission_control_complete": false,
+    "record_node_bytes": 304,
+    "record_sentinel_bytes": 304,
+    "fixed_store_source_bytes": 344,
+    "world_bytes": 19744,
+    "world_coallocated_bytes": 19760,
+    "new_per_record_fields": 0,
+    "new_heap_owners": 0,
+    "initial_frame_zero_guard_failure_preserved": true,
+    "valid_initial_frame_zero_qualified": true,
+    "only_zero_frame_guard_corrected": true,
+    "fixture_or_ordinary_request_membership_changed": false,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "status": "PASS_B05_SOURCE9_ORIGINAL2_AND_SIX_REGRESSIONS_FULL51_OPEN",
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_COORDINATOR_SOURCE_PROGRESS_2026_12_11.json",
+      "sha256": "64b00e71a9e35ce01cdbe393defa53ad43db51cda6e9307aa711a37fc895807e",
+      "bytes": 5612
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-coordinator-source-r2/checkpoint-source-r1/b05-source-wiring.json"
   }
 }
