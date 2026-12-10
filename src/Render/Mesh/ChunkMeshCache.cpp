@@ -15794,6 +15794,14 @@ void UChunkMeshCache::DrainBakedMeshFollowUp(const UBlockWorld &world)
       case Step::Boundary:
         NoteBoundaryOverlayPublished(coord, pending.missing_faces);
         break;
+      case Step::Coverage:
+        if (pending.first_coverage && OnFirstDrawableCoverage)
+          OnFirstDrawableCoverage(coord);
+        break;
+      case Step::LitDrawable:
+        if (pending.lit_drawable && OnLitDrawableCommitted)
+          OnLitDrawableCommitted(coord);
+        break;
       case Step::PackedSuccessor:
         if (pending.keep_packed)
         {
@@ -16708,7 +16716,8 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
         chunkMesh.PublishCount,
         sync_snap.boundaryOverlay.active ? sync_snap.boundaryOverlay.missingNeighborFaces : uint8_t{0},
         keep_packed, ShouldPreferKickPendingGpuAfterLitKeep(had_lit_mesh && had_gpu_drawable, new_dark),
-        !had_mesh && (defer_until_lit || new_dark)});
+        !had_mesh && (defer_until_lit || new_dark),
+        !had_mesh && HasDrawableGreedyMesh(chunkCoord), !new_dark});
     if (keep_packed)
     {
       PendingMeshRevisionBump = true;

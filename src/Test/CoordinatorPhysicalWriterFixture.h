@@ -37,6 +37,7 @@ inline Json Run(int selected,int prefix)
   try
   {
     Shared::Native::Require(Shared::Implemented(selected)&&prefix==-1,"only original physical positive measurement;refusals await frozen membership");
+    out["storage_layout"]=Shared::StorageLayout();
     Shared::Regime regime(selected==5||selected==6);Shared::Native::Deadline deadline;Shared::Fixture f;Shared::Configure(f,selected);
     auto &world=f.physical.world;auto &owner=const_cast<UWorldStreaming *>(world.GetStreamingService())->GetEmergeCoordinator();
     Witness watch{world,world.GetColumnRecords(),owner,world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()};

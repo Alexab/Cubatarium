@@ -92,6 +92,7 @@ class UChunkMeshCache
   friend struct west_wet_packet::Probe;
   friend class UGeometryEngine;
   friend struct MemberCallbackStorageInspector;
+  friend struct CoordinatorPhysicalWriterProbe;
   friend class UWorld;
   friend class UWorldMeshService;
   friend class UChunkEmergeCoordinator;
@@ -1853,7 +1854,7 @@ private:
   UChunk::MeshAdmissionLink DeferredSynchronousMeshes;
   struct BakedMeshFollowUp
   {
-    enum class Step { FaceDebt, Demand, Boundary, PackedSuccessor, LitPending };
+    enum class Step { FaceDebt, Demand, Boundary, Coverage, LitDrawable, PackedSuccessor, LitPending };
     glm::ivec3 coord;
     uint64_t world_epoch;
     uint64_t capture_generation;
@@ -1863,6 +1864,8 @@ private:
     bool keep_packed;
     bool prefer_gpu;
     bool notify_lit;
+    bool first_coverage;
+    bool lit_drawable;
     Step step{Step::FaceDebt};
   };
   std::optional<BakedMeshFollowUp> BakedMeshFollowUp_;

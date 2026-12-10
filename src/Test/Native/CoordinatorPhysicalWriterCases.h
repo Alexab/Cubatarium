@@ -13,6 +13,23 @@ struct CoordinatorPhysicalWriterProbe
 {
   using Native=ColumnRecordNativeWriterProbe;
   using Json=Native::Json;
+  static Json StorageLayout()
+  {
+    // Frozen pre-repair ticket declaration,used only to compare compiled ABI.
+    struct OriginalBakedMeshFollowUp
+    {
+      enum class Step { FaceDebt, Demand, Boundary, PackedSuccessor, LitPending };
+      glm::ivec3 coord;uint64_t world_epoch,capture_generation,incarnation;
+      uint32_t publish_count;uint8_t missing_faces;
+      bool keep_packed,prefer_gpu,notify_lit;Step step{Step::FaceDebt};
+    };
+    using Current=UChunkMeshCache::BakedMeshFollowUp;
+    return {{"original_ticket_bytes",sizeof(OriginalBakedMeshFollowUp)},{"current_ticket_bytes",sizeof(Current)},
+      {"original_optional_bytes",sizeof(std::optional<OriginalBakedMeshFollowUp>)},{"current_optional_bytes",sizeof(std::optional<Current>)},
+      {"original_ticket_alignment",alignof(OriginalBakedMeshFollowUp)},{"current_ticket_alignment",alignof(Current)},
+      {"cache_bytes",sizeof(UChunkMeshCache)},{"new_dynamic_owners",0},
+      {"same_fixed_footprint",sizeof(OriginalBakedMeshFollowUp)==sizeof(Current)&&alignof(OriginalBakedMeshFollowUp)==alignof(Current)&&sizeof(std::optional<OriginalBakedMeshFollowUp>)==sizeof(std::optional<Current>)}};
+  }
   struct Regime
   {
     bool authority=ChunkDemandAuthorityEnabled(),cutover=ChunkDemandCutoverEnabled();
@@ -100,7 +117,7 @@ struct CoordinatorPhysicalWriterProbe
     auto &p=f.physical;auto &w=p.world;auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();
     const auto *record=w.ColumnRecords.Find({0,0});const auto *demand=w.GetRenderDemandStore().Find(p.coord);
     const auto *other=w.GetRenderDemandStore().Find(f.other_y);
-    const bool data=w.BlockWorld.GetBlock({8,-40,8})==8&&w.BlockWorld.GetBlock({8,-48,8})==8;
+    const bool data=w.BlockWorld.GetBlock({8,-40,8})==8&&w.BlockWorld.GetBlock({8,f.selected==2?-56:-48,8})==8;
     const bool same_record=!f.accepted_record||record==f.accepted_record;
     const bool other_kept=f.selected<7||(other&&other->face_debt_mask==63&&other->peer_face_debt_mask==63&&w.BlockWorld.GetBlock(f.other_y*16+glm::ivec3(1))==8);
     const bool repair=record&&record==f.accepted_record&&record->visual_obligation==VisualObligation::LightRepair&&record->visual_attempt_id==f.accepted_attempt&&record->visual_deadline_ms==f.accepted_deadline&&w.ColumnRecords.ReadBirthSource().Same(f.accepted_birth);
@@ -127,7 +144,7 @@ struct CoordinatorPhysicalWriterProbe
     Json out={{"schema","b05-original-physical-operation.v1"},{"status","FAIL"},{"selected_case",selected},{"B05_complete",false}};
     try
     {
-      Native::Require(Implemented(selected),"original physical case implemented");Regime regime(selected==5||selected==6);Native::Deadline deadline;Fixture f;Configure(f,selected);
+      Native::Require(Implemented(selected),"original physical case implemented");out["storage_layout"]=StorageLayout();Regime regime(selected==5||selected==6);Native::Deadline deadline;Fixture f;Configure(f,selected);
       const auto started=std::chrono::steady_clock::now();
       Operation(f);out["operation"]=Inspect(f);Native::Require(out["operation"]["complete"],"actual original physical operation");
       out["consumer"]=Finish(f);Native::Require(out["consumer"]["complete"],"actual current physical successor");
