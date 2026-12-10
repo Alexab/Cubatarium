@@ -1,0 +1,33 @@
+{
+  "schema":"s4.02.original-b04-c06-source-context-control-contract.v1",
+  "status":"REGISTERED_BEFORE_CONTROL_FIXTURE_NOT_ACCEPTED",
+  "baseline_head":"c71867f792ec3a47f1b0241bd7fbd36227cb15a5",
+  "parent_contract":"S4_02_A05_N14_M04_II_B04_FLOW_WRITERS_CONTRACT_2026_12_10.json",
+  "accepted_dependency":"S4_02_A05_N14_M04_II_B04_DISPATCH_OWNERSHIP_PROGRESS_2026_12_10.json",
+  "objective":"Complete original B04 C06 actual source omission/currentness/passive/layout obligations. Original19/40 and actual F01-F08 remain unchanged. No replacement acceptance level and no whole B04 acceptance from controls alone.",
+  "cases":[
+    {"id":"K01","gate":"Real F04 inactive-world intent produces a current immutable source with actual executor/world/input/epoch/flow-generation/position/protocol and ordinary source contribution. Preserve independent block and exact intent. Eight active queries under persistent ordinary refusal allocate0 and preserve strong clock owners."},
+    {"id":"K02","gate":"Exactly23 immutable snapshot context forgeries reject IsProducerSourceCurrent without changing real source/data. Fields:store,world,manager,clock,frame,input revision,physical store epoch,declaration revision,missing cell,bound,overflow,missing producer,foreign actual producer,producer count,last-valid,column,kind,cy,priority,scan scope,work epoch,live nodes,declaration count. Do not treat an unchecked public snapshot as an authenticated lease."},
+    {"id":"K03","gate":"Actual frame advance and actual block/input mutation invalidate old snapshots. New real cold F04 calls bind the current frame/input. Erase followed by actual same-key reuse of an old immutable producer fails semantic declaration qualification while retaining physical node/data/intent. Actual store Clear resets physical declaration interval only after nodes retire;old snapshot rejects and new empty source is genuinely known0."},
+    {"id":"K04","gate":"Actual foreign-world producer reuse and actual default/missing producer ingress retain physical data/intent/common accounting but leave semantic contribution unknown,not supported0. Eight passive unknown queries allocate0 and preserve strong owners."},
+    {"id":"K05","gate":"Actual normal bound Flow Clear/rebind changes intent generation;old flow stage/intents cannot resurrect. A new real cold source binds current generation/epoch. Wrong epoch lookup rejects current intent. Existing declaration history remains a conservative contribution,not a lease of an old producer input. Reuse accepted actual retarget/replay and ticket generations at unchanged dependencies."},
+    {"id":"K06","gate":"Actual exhausted frame,exhausted declaration revision,flow generationMAX and flow generation0 cannot qualify semantic source;data/intent remain retained. Empty unbound store and its real node never qualify world producer source or supported0. Eight passive queries in common-unknown and semantic-unknown states allocate0/preserve strong counts. Negative counter setup is test-only and cannot stand in for positive producer coverage."},
+    {"id":"K07","gate":"Actual world destruction expires weak source without a strong pin;actual same-address replacement cannot bind old source. No dereference of retired input/world pointers. Eight expired snapshot queries allocate0."},
+    {"id":"K08","gate":"Actual sentinel/node304,fixed source344,world19744/coallocated19760 and record/intent payloads unchanged on this MSVC host. No new per-record fields or heap owners. Full portable ABI/lifecycle domain remains mandatory M04 B06."}
+  ],
+  "genuine_control":{
+    "source":"src/World/Streaming/ColumnFlowExecutor.cpp:EnqueueForWorld actual NoteFlowIntent(item,epoch,MakeItemBirthProducer(...FlowWorldIntent,item))",
+    "mutation":"Omit only that actual producer argument;leave actual intent/world/epoch call and independent data path intact. No alternate test source or test-only classification.",
+    "run":"Original unchanged --column-flow-birth-baseline;require actual exit1/raw FAIL,all4 original kind IDs and304-byte requests,common before-node source/data/exact intents/inactive-world guard/same-key declaration0 all true,semantic source false in all4.",
+    "restoration":"Restore exact positive source bytes in finally,verify entire source snapshot,build ordinary Release again,then original baseline4 and K01-K08 actual contexts PASS. Preserve actual negative build/EXE/raw and restored build/EXE/raw;no old EXE relabeled current."
+  },
+  "commands":{
+    "environment":". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "contexts":"build/desktop-msvc/Release/world_owned_storage_test.exe --column-flow-source-contexts <fresh-report>",
+    "actual_control_and_restored_positive":"build/desktop-msvc/Release/world_owned_storage_test.exe --column-flow-birth-baseline <fresh-report>"
+  },
+  "timeouts_seconds":{"build_test_reader":1200,"real_completion":10},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-c06-source-context-r1;immutable freeze/context fixture/actual negative source preimage/build4-kind raw/exact restoration/current ordinary build/K01-K08 raw/passive counts/current layout/independent reader/scoped receipt and committed witness",
+  "scope_preserved":"Original B04 C01-C08 authoritative. Existing source repair19/40/6 and historical FAILs retained;no new engine behavior change intended by this fixture. Full C07 affected/native dependencies and C08 B04 receipt remain OPEN. M04 remains3/8 B01-B03,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve B05-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened criteria."
+}
