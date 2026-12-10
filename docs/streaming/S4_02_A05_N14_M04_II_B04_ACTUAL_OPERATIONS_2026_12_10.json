@@ -1,0 +1,41 @@
+{
+  "schema":"s4.02.original-b04-actual-operation-membership.v1",
+  "status":"REGISTERED_BEFORE_ACTUAL_FIXTURE_NOT_ACCEPTED",
+  "baseline_head":"92fd04f0331ac151440719c5451bdf642a50768a",
+  "baseline_source_sha256":"a9c146d1e0e28eed13b0fa10b1cdc15c6766cfd7c53f98fb3c9a9e214f9eadc4",
+  "parent_contract":"S4_02_A05_N14_M04_II_B04_FLOW_WRITERS_CONTRACT_2026_12_10.json",
+  "objective":"Execute the original F01-F08 and original B04 C03-C05 using public actual producer/queue/consumer calls. This fixes finite operation membership before measuring allocation prefixes. It neither replaces C01-C08 nor changes original thresholds.",
+  "cases":[
+    {"id":0,"name":"stage-cold-hot","rows":["F01"],"operation":"SetColumnJobStage Meshing;then hot projection","source":"actual stage/executor before cold node"},
+    {"id":1,"name":"retire-live-and-missing","rows":["F02"],"operation":"ForgetColumnWork actual queued column and absent other column","source":"dominated existing alias/noncreating Absent;no fabricated cold birth"},
+    {"id":2,"name":"truth-missing","rows":["F01","F03"],"operation":"SyncColumnJobStageFromWorld absent chunk","source":"noncreating Absent"},
+    {"id":3,"name":"truth-real-geometry","rows":["F01","F03"],"operation":"SyncColumnJobStageFromWorld real geometry at actual min_cy","source":"actual complete ColumnWorldTruth before cold node"},
+    {"id":4,"name":"truth-decoded-air","rows":["F01","F03"],"operation":"Real binary codec AIR install then SyncColumnJobStageFromWorld","source":"classify actual HasChunk versus resident AIR;do not invent geometry or a cold branch"},
+    {"id":5,"name":"inactive-relight","rows":["F04"],"kind":0},
+    {"id":6,"name":"inactive-first-mesh","rows":["F04"],"kind":1},
+    {"id":7,"name":"inactive-seam","rows":["F04"],"kind":2},
+    {"id":8,"name":"inactive-promote","rows":["F04"],"kind":3},
+    {"id":9,"name":"active-relight","rows":["F06","F05"],"kind":0},
+    {"id":10,"name":"active-first-mesh","rows":["F06","F05"],"kind":1},
+    {"id":11,"name":"active-seam","rows":["F06","F05"],"kind":2},
+    {"id":12,"name":"active-promote","rows":["F06","F05"],"kind":3},
+    {"id":13,"name":"default1024-all4-pressure-partial-replay","rows":["F04","F05","F06"],"operation":"Actual active producer fills default1024 distinct columns;four target kinds refuse queue admission but retain exact intents. Release a real ticket,DrainBudget n0 replays bounded keys until target. Check partial same-column exclusive transfers and real returned ticket generations;remaining kinds replay after actual ticket drain. Measured admission is the target four-kind operation;recovery consumer runs after the measured interval."},
+    {"id":14,"name":"actual-drain-world-work","rows":["F01","F05","F07"],"operation":"Actual queued FirstMesh then DrainBudget n1 -> AdvanceColumn -> stage/emerge/desired;no synthetic published handles. Measured consumer includes its real allocations. Accepted ticket/intent/work must survive refusal and the identical DrainBudget retry."},
+    {"id":15,"name":"actual-derived-focus","rows":["F06","F05","F08"],"operation":"TickDerived real missing focus,admit1,recover0,then actual queue/desired effects;Enqueue dominates desired projection"},
+    {"id":16,"name":"staging-world-retarget-replay","rows":["F04","F05","F06"],"operation":"Actual bound world A and staged callback B;no foreign queue borrowing;normal BindDecideWorld B invalidates A flow domain,then real B replay"},
+    {"id":17,"name":"actual-clear-generation-rebind","rows":["F02","F04","F06"],"operation":"Actual Clear retires queue/current intent domain while retaining physical records/data;normal rebind/new intent gets actual newer ticket generation. Counter history is conservative source contribution,not an old-input lease."},
+    {"id":18,"name":"actual-unbound-deferred-transfer","rows":["F05"],"operation":"Enqueue real Promote ticket before first consumer binding;actual exhausted FrameDeadline -> DrainBudget -> deferred vector -> TransferToScheduler cold node. No direct fixture call to private method;retained work and identical retry required at every actual cutoff."}
+  ],
+  "inputs":"Fresh in-process real worlds only;original negative concrete cy plus whole-band/whole-column scopes;real validated AIR codec. Default scheduler1024 unchanged. Positive consumer deadline uses existing native-fixture5000ms setup with exact restoration;case18 uses real BeginFrame exhaustion as the tested input. No teleportation,existing-world or OS/disk enumeration.",
+  "prefix_protocol":"Run all19 original positive operations in fresh processes first. Independently freeze each exact ordinary request_sizes array/count and actual cold node/source/retained owner/consumer verdict before any denial. Each original cutoff gets a fresh process and preserved raw/terminal/source/EXE. No adding new measured requests during the sweep;no silent count reduction. Noncreating rows with0 requests keep explicit positive evidence. Refusal must preserve unrelated data and actual previously accepted queue/intent/owner;retry the identical public call. Any actual loss stays FAIL and blocks affected gate until repaired.",
+  "commands":{
+    "environment":". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "positive":"build/desktop-msvc/Release/world_owned_storage_test.exe --column-flow-record-writers-case <0..18> -1 <fresh-report>",
+    "cutoff":"build/desktop-msvc/Release/world_owned_storage_test.exe --column-flow-record-writers-case <0..18> <original-cutoff> <fresh-report>",
+    "full":"build/desktop-msvc/Release/world_owned_storage_test.exe --column-flow-record-writers <fresh-report>"
+  },
+  "timeouts_seconds":{"build_test_reader":1200,"real_completion":10},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-actual-operations-r1;append-only immutable source/driver/manifest,actual owner map,19 fresh positives,independent ordered request membership,original isolated refusals/retries/historical FAILs,independent verification",
+  "scope_preserved":"Original B04 C01-C08 remains authoritative. Source wiring8/F04 actual4/five regressions already accepted only at their scoped receipt. This membership accepts no B04 or parent. M04 remains3/8 B01-B03,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Original omission/context/passive/layout,current Release/native dependencies and full B04 receipt/witness still required. Preserve B05-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 proof unresolved. Root sequential,Release only,no agents,audit restart or weakened criteria."
+}
