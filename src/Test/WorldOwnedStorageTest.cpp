@@ -31,6 +31,7 @@
 #include "Test/ColumnFlowActualWriterFixture.h"
 #include "Test/ColumnFlowSourceContextFixture.h"
 #include "Test/ColumnCoordinatorRecordWriterFixture.h"
+#include "Test/ColumnCoordinatorActualWriterFixture.h"
 #include "Test/ColumnRecordNativeWriterFixture.h"
 #include "Test/MeshDependencyRetirementFixture.h"
 #include "Test/RequiredFirstMeshFixture.h"
@@ -235,6 +236,18 @@ int main(int argc,char **argv){
       RootSourceGlContext context;RefreshRenderBackendCapsFromGl();
       const auto result=cutum::CooperativeTerrainLifecycleSourceProbe::RunNativeRecordWriter(argv[5],argv[2],argv[3],std::stoi(argv[4]));
       std::ofstream out(argv[5]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
+    if(argc==5&&std::string(argv[1])=="--column-coordinator-record-writers-case")
+    {
+      const auto result=cutum::coordinator_actual_writer_fixture::Run(std::stoi(argv[2]),std::stoi(argv[3]));
+      std::ofstream out(argv[4]);out<<result.dump(2)<<'\n';
+      return !out||result["status"]=="FAIL"?1:(result.value("implemented",false)?0:2);
+    }
+    if(argc==3&&std::string(argv[1])=="--column-coordinator-record-writers")
+    {
+      const auto result=cutum::coordinator_actual_writer_fixture::Run(-1);
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';
+      return !out||result["status"]=="FAIL"?1:(result["status"]=="PASS_ALL51_OPERATIONS_REQUIRES_ORIGINAL_CUTOFFS_AND_FULL_B05"?0:2);
     }
     if(argc==3&&std::string(argv[1])=="--column-coordinator-birth-baseline")
     {

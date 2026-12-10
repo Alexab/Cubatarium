@@ -15,6 +15,20 @@ struct CallbackRootSourceProbe {
     world.EnterLitGateActive=true;world.SyncEnterVisualGateQuiesceFlags();
   }
   static void BindGeometry(UGeometryEngine &geometry){geometry.EnsureRenderBackendsBound();}
+  static void PrepareCoordinatorEvents(UWorld &world,bool bound=true){
+    auto &emerge=world.Streaming->GetEmergeCoordinator();
+    emerge.ResetFaceDebtEpoch(world);
+    if(!bound)emerge.SoftDeferPolicy.world=nullptr;
+  }
+  static std::array<size_t,2> CoordinatorDebtCounts(const UWorld &world){
+    const auto &emerge=world.Streaming->GetEmergeCoordinator();
+    return {emerge.PendingFaceDebtRepairs_.size(),emerge.PendingFaceDebtRepairSet_.size()};
+  }
+  static bool CoordinatorOwnsDebt(const UWorld &world,glm::ivec3 coord){
+    const auto &emerge=world.Streaming->GetEmergeCoordinator();
+    return emerge.PendingFaceDebtRepairSet_.count(coord)==1&&
+        std::find(emerge.PendingFaceDebtRepairs_.begin(),emerge.PendingFaceDebtRepairs_.end(),coord)!=emerge.PendingFaceDebtRepairs_.end();
+  }
   static bool ForeignWorld(UWorld &world,UWorld &foreign){
     AllocatorSourcePhase phase(NewRootStorageEpoch(),1);
     const auto source=world.Streaming->InspectStoredCallbacks(foreign,true);
