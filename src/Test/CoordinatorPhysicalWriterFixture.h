@@ -7,8 +7,9 @@ using Shared=CoordinatorPhysicalWriterProbe;
 using Json=nlohmann::json;
 struct Witness
 {
-  UWorld &world;UColumnRecordStore &records;
+  UWorld &world;UColumnRecordStore &records;UChunkEmergeCoordinator &owner;uint64_t epoch{};
   std::array<size_t,8192> sizes{};size_t attempts{},nodes{};bool semantic{true};
+  std::array<ColumnRecordProducerKind,64> origins{};
   static inline Witness *Active{};
   static void Observe(size_t bytes) noexcept
   {
@@ -16,8 +17,13 @@ struct Witness
     if(bytes!=304)return;
     const auto source=w->records.ReadBirthSource();
     if(!source.has_last||w->records.Find(source.last.column))return;
-    ++w->nodes;const auto &p=source.producer.View();
-    w->semantic&=source.Known()&&source.last_producer_valid&&source.ProducerAttemptsUpper().has_value()&&p.world==&w->world&&p.input&&p.owner&&p.items&&p.source_revision+1==source.revision;
+    const auto &p=source.producer.View();if(w->nodes<w->origins.size())w->origins[w->nodes]=p.kind;++w->nodes;
+    const auto *chunk=w->world.GetBlockWorld().GetChunkManager().GetChunk(p.position);
+    w->semantic&=source.Known()&&source.last_producer_valid&&source.ProducerAttemptsUpper().has_value()&&
+        p.kind>=ColumnRecordProducerKind::CoordinatorSoftHeld&&p.kind<=ColumnRecordProducerKind::CoordinatorNeighborDebt&&
+        p.world==&w->world&&p.input&&p.owner==&w->owner&&p.items==1&&p.protocol&&p.epoch==w->epoch&&
+        source.last.column==glm::ivec2(p.position.x,p.position.z)&&p.frame==source.frame&&p.input_revision==source.input_revision&&
+        chunk&&p.incarnation==chunk->GetIncarnation()&&p.light_revision==chunk->GetLightFieldRevision()&&p.source_revision+1==source.revision;
   }
   struct Scope
   {
@@ -32,22 +38,22 @@ inline Json Run(int selected,int prefix)
   {
     Shared::Native::Require(Shared::Implemented(selected)&&prefix==-1,"only original physical positive measurement;refusals await frozen membership");
     Shared::Regime regime(selected==5||selected==6);Shared::Native::Deadline deadline;Shared::Fixture f;Shared::Configure(f,selected);
-    auto &world=f.physical.world;Witness watch{world,world.GetColumnRecords()};bool propagated=false;size_t attempts{},refusals{};
-    if(prefix<0){Witness::Scope observed(watch);Shared::Operation(f);attempts=watch.attempts;}
-    else
-    {
-      {observation::Scope denied(static_cast<size_t>(prefix));Witness::Scope observed(watch);try{Shared::Operation(f);}catch(const std::bad_alloc &){propagated=true;}}
-      const auto counts=observation::Snapshot();attempts=counts.attempts;refusals=counts.refusals;
-    }
-    out["operation"]=Shared::Inspect(f);out["attempts"]=attempts;out["ordinary_refusals"]=refusals;out["bad_alloc_propagated"]=propagated;
+    auto &world=f.physical.world;auto &owner=const_cast<UWorldStreaming *>(world.GetStreamingService())->GetEmergeCoordinator();
+    Witness watch{world,world.GetColumnRecords(),owner,world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()};
+    const auto started=std::chrono::steady_clock::now();
+    {Witness::Scope observed(watch);Shared::Operation(f);}
+    out["operation"]=Shared::Inspect(f);out["attempts"]=watch.attempts;out["ordinary_refusals"]=0;out["bad_alloc_propagated"]=false;
     out["source_before_node"]=watch.semantic;out["record_node_requests"]=watch.nodes;
-    Shared::Native::Require(watch.attempts<watch.sizes.size(),"finite measured physical request sequence");
+    Shared::Native::Require(watch.attempts<watch.sizes.size()&&watch.nodes<watch.origins.size(),"finite measured physical request sequence");
+    Json origins=Json::array();for(size_t n=0;n<watch.nodes;++n)origins.push_back(static_cast<unsigned>(watch.origins[n]));out["cold_producer_kinds"]=origins;
     Json sizes=Json::array();if(prefix<0)for(size_t n=0;n<watch.attempts;++n)sizes.push_back(watch.sizes[n]);out["request_sizes"]=sizes;
     // Positive measurement must finish before original refusal membership is
     // registered. Refusal acceptance will additionally inspect retained debt.
     Shared::Native::Require(prefix<0,"original measured physical refusal contract not yet registered");
     Shared::Native::Require(watch.semantic&&out["operation"]["complete"],"actual original physical positive/source");
     out["consumer"]=Shared::Finish(f);Shared::Native::Require(out["consumer"]["complete"],"actual current physical successor");
+    out["physical_seconds"]=std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count();
+    Shared::Native::Require(out["physical_seconds"].get<double>()<=10.0,"original ten-second physical completion bound");
     const auto &caps=GetActiveRenderBackendCaps();out["gl"]={{"version",caps.GlVersion},{"renderer",caps.GlRenderer},{"probed",caps.ProbeCompleted}};
     Shared::Native::Require(caps.ProbeCompleted&&!caps.GlVersion.empty(),"actual queried GL driver");
     out["status"]="PASS_MEASURED_ORIGINAL_PHYSICAL_POSITIVE_REFUSALS_NATIVE_AND_FULL51_OPEN";

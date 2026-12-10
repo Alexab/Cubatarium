@@ -3,6 +3,7 @@
 #include "World/Streaming/WorldStreaming.h"
 #include "World/Streaming/ChunkEmergeCoordinator.h"
 #include "World/Streaming/ChunkRenderDemand.h"
+#include <chrono>
 
 namespace cutum
 {
@@ -25,7 +26,8 @@ struct CoordinatorPhysicalWriterProbe
     const glm::ivec3 other_y{0,-5,0};
     const ColumnRecord *accepted_record{};
     ColumnRecordBirthSource accepted_birth;
-    uint64_t accepted_attempt{},accepted_deadline{};
+    uint64_t accepted_attempt{};
+    double accepted_deadline{};
     bool held{},repeated{};
   };
   static bool Implemented(int n){return n==2||(n>=5&&n<=8);}
@@ -126,8 +128,11 @@ struct CoordinatorPhysicalWriterProbe
     try
     {
       Native::Require(Implemented(selected),"original physical case implemented");Regime regime(selected==5||selected==6);Native::Deadline deadline;Fixture f;Configure(f,selected);
+      const auto started=std::chrono::steady_clock::now();
       Operation(f);out["operation"]=Inspect(f);Native::Require(out["operation"]["complete"],"actual original physical operation");
       out["consumer"]=Finish(f);Native::Require(out["consumer"]["complete"],"actual current physical successor");
+      out["physical_seconds"]=std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count();
+      Native::Require(out["physical_seconds"].get<double>()<=10.0,"original ten-second physical completion bound");
       const auto &caps=GetActiveRenderBackendCaps();out["gl"]={{"version",caps.GlVersion},{"renderer",caps.GlRenderer},{"probed",caps.ProbeCompleted}};
       Native::Require(caps.ProbeCompleted&&!caps.GlVersion.empty(),"actual queried GL driver");
       out["status"]="PASS_SCOPED_ORIGINAL_PHYSICAL_CASE_FULL51_AND_B05_OPEN";
