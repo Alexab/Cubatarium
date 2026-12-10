@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "A05.N14.M04.II.B04:C07 final current-source Release subset PASS only with committed witness. Actual final Release build of world_owned_storage_test/root_storage_source_test/column_flow_scheduler_test and six actual routes PASS:full19 aggregate,common source,writer provenance,original world,root,scheduler. Independent75-reference verification checks exact source/build/EXE/process/raw;all19 entire raw rows equal accepted isolated19 including original40 ordered request slots and actual consumer effects. No refusal replay or parent acceptance. NEXT finish C07 exact B03 dependency dispositions and genuinely affected native Full/Flat qualification,using canonical release_build_with_provenance.py before any native. Existing fd2 canonical binary/native57 receipts retain their original source identity;do not label them current. Native inputs remain explicit bounded75 fixture with original physical prerequisites and config/source restoration;no OS/disk enumeration or full audit restart. Then C08 independent original C01-C08/F01-F08 plus real F05 pre-dequeue preparation,owner/allocator/queue/consumer/control/restoration receipt,index/ledger/plan,commit/witness;only then M04 becomes4/8. B04 C07/C08 OPEN,M04 stays3/8 B01-B03,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve all B05-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V and S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no weakened thresholds.",
+  "next_action": "A05.N14.M04.II.B04:C07 current canonical native2 subset accepted only with committed witness. Actual original GPU open-sky consume Full and Flat launches PASS,current complete source/EXE/provenance,real queried GL,12 requested component passes and strict original physical consumer. Captured current per-frame telemetry proves positive actual global Flow probe and dispatch in both profiles;this is separate from physical fixture success. Exact original config and explicit bounded75-file source restored after each run. Historical original57 membership and source identities preserved,not relabeled current. NEXT D04 finish exact source/call-path dispositions of accepted B03 physical/unit/native dependencies;changed or unproven rendering branches require actual native evidence. No blanket reuse or full accepted audit restart. Then original C08 independent C01-C08/F01-F08 plus real F05 pre-dequeue preparation,owner/allocator/queue/consumer/control/restoration receipt,index/ledger/plan,commit/witness;only then M04 becomes4/8. C07/C08/full B04 OPEN,M04 3/8 B01-B03,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve all B05-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V and S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,no weakened thresholds.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -5660,5 +5660,30 @@
       "bytes": 3521
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-c07-final-r1/checkpoint-release-r1/b04-c07-release.json"
+  },
+  "a05_n14_m04_b04_c07_native2_progress_2026_12_11": {
+    "actual_native_processes": 2,
+    "required_component_passes": 12,
+    "profiles": [
+      "full",
+      "flat"
+    ],
+    "canonical_current_source_verified": true,
+    "exact_config_and_world_restored": true,
+    "active_flow_dispatch_observed_both_profiles": true,
+    "original57_ids_preserved": 57,
+    "remaining57_dependency_dispositions_complete": false,
+    "B04_C07_complete": false,
+    "B04_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "status": "PASS_CURRENT_NATIVE2_PHYSICAL_AND_RESTORATION_DEPENDENCIES_OPEN",
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B04_C07_NATIVE2_PROGRESS_2026_12_11.json",
+      "sha256": "e1f6eeae806b64791819f9499569edbd75195406845b1da033f5944564de81a1",
+      "bytes": 3616
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-c07-native-r1/checkpoint-native2-r1/b04-c07-native2.json"
   }
 }
