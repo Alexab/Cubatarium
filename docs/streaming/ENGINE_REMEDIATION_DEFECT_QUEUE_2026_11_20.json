@@ -1146,7 +1146,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "A05.N14.M04.II.B05 O06 actual readiness operands captured at unchanged original legacy Full operation. Independent16-reference proof,entire old raw equals current after removing only added readonly operands;all original59 ordinary requests unchanged. Actual mandatory O06 still FAIL,not accepted/not an expected negative control. Actual current calculation certificate,settlement,chunk/catalog/source inputs,drawable/lit mesh,world epoch/incarnation,published/meshed/current light1,current/published geometry1 all valid;no dirty/inflight/remesh/GPU/capture owner. Exactly two failing conditions:desired demand geometry1/light1 versus skipped demand published geometry0/light0. AuthorityOFF/cutoverOFF gates publication lifecycle writers while shared Full readiness consumes their shadow totals. Demand record itself EXISTS and its current settlement is valid;earlier absent-record explanation superseded. NEXT register finite authority-bound readiness applicability repair and real negative controls before code. Preserve unconditional actual current mesh/geometry/lighting/input-certificate/settlement/owner gates;apply demand desire-vs-published lifecycle comparisons only when their lifecycle authority is enabled. No readiness injection,record removal,authority/profile change or relaxed physical truth. Actual edits,unpublished work and stale neighbor light certificates must remain rejected in legacy;authorityON/default path must retain exact old semantics. Recheck original O06/59 sequence and affected current-source Full/Flat/default positive cases. Original35/51 scoped positive evidence retained,16 physical positive cases remain OPEN,146 measured physical cutoffs not executed;original31/nonGL108 accepted history retained. Then physical15 O37-O51,all physical cutoffs,C06 genuine omission/context/passive/restoration,C07 final Release/native/dependencies and C08 full receipt/witness. Shared native first5 still needs canonical current build,wrapper gate and actual native execution. B05 OPEN,M04 4/8 B01-B04,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve all remaining A/V and original S0-S6 scope and stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds.",
+  "next_action": "A05.N14.M04.II.B05 original O06 Full legacy current-publication failure repaired at physical-positive/real-control scope. Demand desire-vs-published lifecycle comparisons apply only when authority actually writes them;all actual certified settlement/current chunk/catalog/input/publication/geometry/light/owner checks remain unconditional. AuthorityON/default uses exact original comparisons. Whole World.cpp inverse verified;no new engine field/dynamic owner or demand/readiness injection. Original physical5 O03/O06/O07/O08/O09 all actual PASS with exact arrays2/59/43/59/42 retained (205 measured cutoff slots). Five actual processes source-qualified across isolated control-only changes,no replay;current corrected control process proves3 current restorations and4 actual not-current inputs. Work control changes real voxel(10,-40,8),calculates actual light,then sends real terrain geometry input;actual Dirty/new work rejects old publication. Second real voxel edit,calculation-only and neighbor certificate invalidation with own revisions unchanged are rejected. Both earlier control precondition FAIL attempts/source maps retained;no expected control removed. Original31/nonGL108 accepted history retained;36/51 scoped positive operations now have evidence,15 original physical operations O37-O51 remain required. NEXT C03 implement actual packed GPU progress Full/O37,actual CPU fallback Flat/O38,first-coverage regimes/multiple-Y/O39-O41,horizontal four directions/unknown/insufficient generation/coalescing/next-frame/O42-O49,vertical up/down/O50-O51. Require real GL capabilities and actual normal publication/coverage/generation joins,no synthetic handles/readiness/callbacks or record clearing. Measure/freeze every operation ordinary array before any new cutoff denial. Then all physical cutoffs,including original205 first5 positions,with genuinely observed accepted debt/intent retention and exact same-input retry. Full physical consumers for original callback-only31 remain unqualified until real joins. C06 genuine E01 omission/context/passive/restoration,C07 final Release/native/dependencies and C08 full B05 receipt/witness remain OPEN. Native first5 shared code exists but canonical final build/wrapper gate/actual native execution not done. B05 OPEN,M04 4/8 B01-B04,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve all B06-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V and all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -6112,5 +6112,51 @@
       "bytes": 5631
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-o06-readiness-operands-r1/checkpoint-operands-r1/b05-o06-operands.json"
+  },
+  "a05_n14_m04_b05_o06_authority_repair_progress_2026_12_11": {
+    "original_physical_positive_cases": 5,
+    "original_case_ids": [
+      "O03",
+      "O06",
+      "O07",
+      "O08",
+      "O09"
+    ],
+    "required_remaining_physical_cases": 15,
+    "original_request_arrays_unchanged": true,
+    "original_O06_59_allocations_unchanged": true,
+    "original_O06_failure_repaired": true,
+    "actual_full_legacy_current_publication": true,
+    "actual_lightrepair_and_independent_y_debt_preserved": true,
+    "actual_positive_controls": 3,
+    "actual_negative_controls": 4,
+    "actual_distinct_processes": 6,
+    "actual_current_control_processes": 1,
+    "source_qualified_original_positive_processes": 5,
+    "original_positive_processes_replayed": 0,
+    "exact_whole_engine_applicability_guard_inverse": true,
+    "all_actual_publication_and_certified_settlement_checks_preserved": true,
+    "authorityON_comparisons_unchanged": true,
+    "no_demand_readiness_injection": true,
+    "new_engine_fields": 0,
+    "new_dynamic_owners": 0,
+    "original_physical_cutoffs_frozen_before_denial": true,
+    "original_physical_cutoff_count": 205,
+    "physical_refusals_complete": false,
+    "native_first5_complete": false,
+    "full51_request_membership_complete": false,
+    "full_actual_operations_complete": false,
+    "full_original_refusal_matrix_complete": false,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "status": "PASS_O06_REPAIR_PHYSICAL_FIRST5_REAL_NEGATIVE4_NATIVE_AND_PHYSICAL15_OPEN",
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_O06_AUTHORITY_REPAIR_PROGRESS_2026_12_11.json",
+      "sha256": "6e6103ec707932e49137af66beebb63a416f9fe280b00325c8b41bc4acd4ab44",
+      "bytes": 5765
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-o06-authority-repair-r3/checkpoint-authority-r1/b05-o06-authority-repair.json"
   }
 }
