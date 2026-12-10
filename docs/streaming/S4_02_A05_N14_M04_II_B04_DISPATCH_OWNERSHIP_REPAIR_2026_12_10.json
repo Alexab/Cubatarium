@@ -1,0 +1,35 @@
+{
+  "schema":"s4.02.original-b04-dispatch-ownership-repair.v1",
+  "status":"REGISTERED_BEFORE_PRODUCTION_REPAIR_NOT_ACCEPTED",
+  "baseline_head":"b3b7d60d2aaa5921c975fee67a8f060833ad0b06",
+  "baseline_source_sha256":"cb5827cc068f9eb299029774a9208dee8d730e07070a3ff884bdf4a5eb9cffef",
+  "parent_contract":"S4_02_A05_N14_M04_II_B04_FLOW_WRITERS_CONTRACT_2026_12_10.json",
+  "original_membership":"S4_02_A05_N14_M04_II_B04_ACTUAL_OPERATIONS_2026_12_10.json",
+  "counterexample":"S4_02_A05_N14_M04_II_B04_ACTUAL_ATTEMPT_2026_12_10.json",
+  "failure":"Original actual case14/prefix3:the accepted FirstMesh ticket is removed from both scheduler indexes before the32-byte last_dispatch_frame_ insertion. Ordinary refusal leaves neither ticket nor durable kind intent. World data and actual source remain valid;identical public DrainBudget retry drains0.",
+  "finite_repair": [
+    "Add a nonallocating PeekOne observation of the actual first scheduler ticket. While the scheduler still owns it,prepare actual world/executor/item/epoch/generation-bound NoteFlowIntent before any dequeue. Failure in this cold preparation leaves the original ticket in place.",
+    "Classify this genuine new physical preparation ingress under the same logical F05 transfer producer. Preserve all original41 physical rows and logical F01-F08;record new42nd physical row explicitly. Case18's deferred Transfer becomes hot after actual queue-owned preparation;do not invent an independent cold branch or substitute a test-only source.",
+    "Deferred and cooldown work keep the real durable kind intent until TransferToScheduler actually succeeds. Do not clear any other kind.",
+    "For actual AdvanceColumn dispatch,hold the prepared kind's exact scope/priority in a stack-only backup,then release just that kind from the durable record so any new same-kind submission remains distinguishable. On exception merge the backup into the current matching world/epoch/flow-generation record without allocation. Retired/cancelled domains must not be resurrected.",
+    "On failed dispatch roll back only incomplete last-dispatch timestamp/expiry bookkeeping without allocating or scanning history. Do not arm a new cooldown that prevents the unchanged next-frame public retry.",
+    "On success preserve any genuinely new same-kind retained work. If the dispatched ticket did not cover the complete prepared scope/priority,retain the unserved conservative union. Do not grow record/store/executor fields or add heap owners/overflow queues. Keep original default1024 capacity,source node304,all four intent kinds and bounded drain/replay policy."
+  ],
+  "acceptance_order":[
+    "One corrected execution of original actual case14/prefix3 at frozen Release source,using unchanged original fixture and parameters;require actual queue/intent ownership retained and identical public retry drains1.",
+    "Run original19 positive cases at current source in fresh processes. Independently compare every original ordered request array/count with frozen original40 membership before refusal. Any moved/new request needs an explicit original-position/source map;never silently drop an original position.",
+    "Run all40 original refusal positions,including the13 previously unexecuted;same data/source/accepted owner/identical public retry gates and actual consumers. Keep historical26PASS and14/3FAIL intact.",
+    "Verify ordinary scheduler/public producer/source/layout regressions,normal/deferred/cooldown and source-currentness dependencies affected by this change. Preserve new same-kind continuation,partial per-kind transfer and full signed scopes. Additional proof cases may only address an actual uncovered repair invariant,not replace the original19/40.",
+    "Independent source/raw/allocator/actual-owner/consumer reader then scoped repair receipt,index/ledger/plan,commit/witness. Full B04 still needs original remaining C06 omission/context/passive/layout and C07 actual Release/native dependencies,C08 full original receipt;this repair is not B04 acceptance."
+  ],
+  "commands":{
+    "environment":". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test column_flow_scheduler_test root_storage_source_test --parallel 8",
+    "counterexample":"world_owned_storage_test.exe --column-flow-record-writers-case 14 3 <fresh-report>",
+    "positives":"world_owned_storage_test.exe --column-flow-record-writers-case <original0..18> -1 <fresh-report>",
+    "refusals":"world_owned_storage_test.exe --column-flow-record-writers-case <original-case-id> <original-cutoff> <fresh-report>"
+  },
+  "timeouts_seconds":{"build_test_reader":1200,"real_completion":10},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-dispatch-repair-r1;immutable freeze/source preimages/current build/original14-3 check/original19 comparisons/all40 refusal reports/current regressions/independent repair receipt and checkpoint",
+  "scope_preserved":"Original B04 C01-C08 and full M04/N14/A05/S0-S6 remain. M04 stays3/8 B01-B03,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards until full original acceptance. Preserve B05-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds."
+}
