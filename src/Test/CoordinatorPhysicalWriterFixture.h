@@ -62,4 +62,42 @@ inline Json Run(int selected,int prefix)
   catch(const std::exception &error){out["exception"]=error.what();}
   return out;
 }
+inline Json RunLegacyReadinessControls()
+{
+  Json out={{"schema","b05-real-legacy-readiness-controls.v1"},{"status","FAIL"},{"cases",Json::array()},{"B05_complete",false}};
+  try
+  {
+    Shared::Regime regime(true);Shared::Native::Deadline deadline;Shared::Fixture f;Shared::Configure(f,5);
+    auto &w=f.physical.world;auto &mesh=w.GetMeshService();const auto coord=f.physical.coord;
+    const auto started=std::chrono::steady_clock::now();
+    const auto check=[&](const char *name,bool expected){
+      auto state=Shared::Inspect(f);const bool actual=state["readiness"]["world_current"];
+      out["cases"].push_back({{"name",name},{"expected_current",expected},{"actual_current",actual},{"state",state}});
+      Shared::Native::Require(actual==expected,"actual legacy physical readiness control");
+    };
+    Shared::Operation(f);check("actual_current_baseline",true);
+    mesh.MarkDirtyPriority(coord,MeshRevisionBumpReason::PriorityWorldCoreRepair);
+    check("actual_unpublished_work",false);
+    Shared::Operation(f);check("actual_work_rebuild",true);
+    w.GetBlockWorld().SetBlock({9,-40,8},8);
+    check("actual_voxel_edit_stales_calculation_and_mesh",false);
+    Shared::Native::Settle(f.physical);
+    Shared::Native::Require(w.HasCurrentChunkSliceLightSettlement(coord),"actual recalculation produces current settlement");
+    check("actual_calculation_alone_does_not_publish_geometry",false);
+    Shared::Operation(f);check("actual_voxel_rebuild",true);
+    const auto *chunk=w.GetBlockWorld().GetChunkManager().GetChunk(coord);
+    const auto block=chunk->GetBlockIdRevision(),light=chunk->GetLightFieldRevision();
+    w.GetBlockWorld().SetBlock({16,-40,8},8);
+    Shared::Native::Require(chunk->GetBlockIdRevision()==block&&chunk->GetLightFieldRevision()==light&&
+        !w.GetBlockWorld().HasCompleteLightSamplingCalculation(coord,w.GetBlockRegistry().GetDefinitionsCatalogSnapshot()),
+        "actual neighbor invalidates calculation certificate without changing target block/light revisions");
+    check("actual_neighbor_stales_sampling_certificate",false);
+    out["physical_seconds"]=std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count();
+    Shared::Native::Require(out["physical_seconds"].get<double>()<=10.0,"original ten-second physical completion bound");
+    const auto &caps=GetActiveRenderBackendCaps();out["gl"]={{"version",caps.GlVersion},{"renderer",caps.GlRenderer},{"probed",caps.ProbeCompleted}};
+    out["status"]="PASS_REAL_LEGACY_READY3_NOT_CURRENT4_CONTROLS_FULL_B05_OPEN";
+  }
+  catch(const std::exception &error){out["exception"]=error.what();}
+  return out;
+}
 }

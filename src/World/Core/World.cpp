@@ -306,9 +306,10 @@ bool CurrentSlicePublicationInputsReadyForWarmup(const UWorld &world,
   return published.light_rev == chunk->GetLightFieldRevision() &&
          cache.GetMeshedLightRevision(coord) ==
              chunk->GetLightFieldRevision() &&
-         demand->desired_light_rev <= demand->published_light_rev &&
-         demand->desired_geom_rev <= demand->published_geom_rev &&
-         demand->desired_coverage_gen <= demand->published_coverage_gen &&
+         (!ChunkDemandAuthorityEnabled() ||
+          (demand->desired_light_rev <= demand->published_light_rev &&
+           demand->desired_geom_rev <= demand->published_geom_rev &&
+           demand->desired_coverage_gen <= demand->published_coverage_gen)) &&
          mesh.GetChunkMeshRevision(coord) <= published.geom_rev &&
          cache.IsPublishedMeshCurrentForInputs(coord, world.GetBlockWorld());
 }
