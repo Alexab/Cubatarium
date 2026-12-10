@@ -1,0 +1,25 @@
+{
+  "schema":"s4.02.original-b05-o06-authority-bound-readiness.v1",
+  "status":"REGISTERED_AFTER_ACTUAL_OPERANDS_BEFORE_ENGINE_FIX",
+  "date":"2026-12-11",
+  "actual_proof":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-o06-readiness-operands-r1/independent-verification.json",
+  "actual_failure":"Original O06 Full legacy authorityOFF/cutoverOFF. Actual published/current geometry1 and light1,current calculation/certificate/input/settlement/identity and drawable/lit mesh valid,no outstanding owners. Only desired demand geometry1/light1 versus disabled demand published0/0 fails. Full old raw/59 ordered allocations unchanged by observation. Demand settlement record exists;absent-record explanation superseded.",
+  "producer_queue_owner_install_consumer":{
+    "producer":"Actual mesh capture/build and certified Full calculation retain exact current world/chunk/catalog/input provenance.",
+    "queue_owner":"Current section cache owns physical publication,geometry work revision and published geom/light;actual dirty/inflight/remesh/GPU/capture owners are separately rejected.",
+    "install":"Demand NoteInstallResult writers deliberately run only under kChunkDemandShadow()/authority. NoteChunkSliceLightCalculationSettled remains actual current settlement writer in both regimes.",
+    "consumer_gap":"CurrentSlicePublicationInputsReadyForWarmup unconditionally consumes authority-only demand published lifecycle totals,including when lifecycle authority is OFF. Actual cache publication and certified settlement are already independently mandatory."
+  },
+  "repair":"Guard only the three demand desired-vs-published geometry/light/coverage comparisons by actual ChunkDemandAuthorityEnabled(). Keep actual demand-present/current certified settlement,actual mesh published/meshed light=current field,current work geometry<=actual published geometry,current cache inputs,all outstanding-owner/dirty/provisional gates unconditional. AuthorityON/default executes exact original comparisons. No demand mutation,synthetic source,readiness flag,record removal,mode change,threshold reduction or new owner.",
+  "finite_validation":[
+    "Exact whole World.cpp inverse of one authority applicability guard;all source/current calculation/identity/input/owner and actual publication comparisons remain unchanged.",
+    "Original O06 actual operation/legacy Full source and all original59 ordered ordinary allocations unchanged;actual current publication and normal lit commit now pass.",
+    "Original O03/O07/O08/O09 current physical positive counterparts preserve their measured arrays[32,32],43,59,42 respectively and all physical/debt/repair outcomes. Original full51 scope unchanged.",
+    "Real legacy control fixture:baseline current publication PASS;actual MarkDirtyPriority/work revision yields expected not-current;actual rebuild restores current;actual voxel edit invalidates inputs/current calculation and stays not-current;actual recalculation alone leaves old geometry not-current;actual rebuild restores current;actual neighbor insertion invalidates padded calculation while own target block/light revisions remain unchanged and must remain not-current. No forged demand/readiness/revision field.",
+    "Independent source/actual raw/cutoff retention/negative-control reader,scoped receipt/index/ledger/commit witness. Physical refusals and canonical native final-source checks remain required before full B05."
+  ],
+  "commands":{"environment":". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1","build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8","original_case":"world_owned_storage_test.exe --column-coordinator-physical-writer <2|5|6|7|8> -1 <fresh-report>","controls":"world_owned_storage_test.exe --column-coordinator-legacy-readiness-controls <fresh-report>"},
+  "timeouts_seconds":{"build":1200,"case":120,"physical_completion":10},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-o06-authority-repair-r1;frozen source/build/whole-source inverse,all original5 actual raw/processes/ordinary arrays,real negative controls,independent verifier,scoped acceptance/witness",
+  "scope_preserved":"Repair accepts nothing before evidence. Mandatory O06 currently FAIL;35/51 scoped positive operations,16 remain unqualified,physical146 cutoff positions unexecuted. Original31/nonGL108 accepted history retained. Physical15 O37-O51,all physical refusals,C06/C07/C08/B05,M04 4/8,N14 3/8,A05 13/32,35/42 packages,23 cards and all S0-S6 remain OPEN as applicable. Release only,sequential root,no agents,no OS/disk enumeration,no audit restart."
+}
