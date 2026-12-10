@@ -3485,6 +3485,11 @@ if(TARGET CubatariumCompileConfig)
       ${CMAKE_CURRENT_BINARY_DIR}/${_storage_report}.json)
     set_tests_properties(${_storage_target} PROPERTIES LABELS "integration;memory;ownership" TIMEOUT 120)
   endforeach()
+  if(MSVC)
+    # The source/ownership fixture instantiates enough test-only templates to
+    # exceed the standard COFF section count;engine compile options stay shared.
+    target_compile_options(world_owned_storage_test PRIVATE "$<$<CONFIG:Release>:/bigobj>")
+  endif()
   add_test(NAME visual_admission_height_ranges_test
     COMMAND $<TARGET_FILE:world_owned_storage_test> --visual-admission-height-ranges)
   set_tests_properties(visual_admission_height_ranges_test PROPERTIES
