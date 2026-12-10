@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "A05.N14.M04.II.B04:Finite original B04 contract registered,all8 actual ColumnFlow rows and C01-C08 retained. Actual F04 EnqueueForWorld baseline before any production change recorded all4 real kinds:each exactly one304-byte request,common physical source before node,data/exact cy/priority/scan/epoch/intent preserved,inactive callback never retargets consumer,same-key repeat declares0;all4 semantic executor/input origins absent,actual expected exit1. Independent17-reference source/raw/build/process verification;test-only fixture committed,no engine behavior changed. NEXT implement typed before-insert origins for actual F01-F08:private executor-owned origin factory with actual world/input clock/frame/store revision,actual world epoch/flow generation and immutable borrowed input/protocol;fingerprint real item/truth/stage/work/focus. Preserve existing producer enum values,record payload/node304,no new heap owners or production census. Wire all8 rows,keep alias Absent retirement noncreating and stage/work/focus dominance honest. Reuse unchanged B01-B03/M01-M03 receipts;do not replay accepted native matrix for test-only baseline changes. Then full F01-F08 actual row effects and all4 kinds/default1024 pressure/partial acceptance/replay/rebind/retarget/lifecycle;freeze ordinary request arrays before all original refusal cutoffs,genuine F04 source omission/exact restore,original affected Release and native only for real dependencies,independent C01-C08/B04 receipt/index/ledger/plan/commit/witness. Baseline accepts no B04 or parent;M04 remains3/8 B01-B03,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve B05-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents/OS-disk enumeration,audit restart or threshold changes.",
+  "next_action": "A05.N14.M04.II.B04:All8 actual Flow callsites now carry private executor-owned typed before-insert origins from actual item/truth/stage/work/focus inputs and direct existing world/store clock/frame/revision/world epoch/flow generation. Original producer enum values preserved,8 new classifications appended,no record/store/executor fields or new heap owners. Exact full old ColumnFlow behavior reconstructed by removing only source binding;actual queue/admission/replay/cooldown/world effects unchanged. Original unchanged F04 fixture4 now PASS:all original304-byte requests and data/intent/cy/priority/scan/epoch preserved,typed semantic source present before actual node. Five actual affected Release regressions PASS;old missing-source4 FAIL retained. Scheduler test itself exit0;initial reader wrongly expected only OK line instead of full four diagnostic lines. Exact full stdout revalidated with original failed reader record retained,no test replay. Independent46-reference scoped source/raw/build/regression proof;not full B04. NEXT implement original full actual F01-F08 fixture and owner/dominance map without invented cold branches;register exact finite operation membership before cutoffs. Prove real noncreating retirement,actual resident AIR/geometry truth,active/inactive/staging4 intent kinds,default1024 pressure and partial per-kind admission,real DrainBudget/AdvanceColumn/TickDerived effects,actual replay/rebind/retarget/lifecycle/generations. Trace actual Transfer callers and classify dominant hot paths honestly. Then all original refusal cutoffs/identical retry,genuine F04 producer omission/exact source restore,current/stale/foreign/context/8 passive query/ABI controls and final source-bound affected/native dependencies,C01-C08/B04 receipt/index/ledger/plan/commit/witness. Existing B03 remains accepted at its original source;new Flow source classifications are a real native/provenance dependency to resolve before final current-source acceptance,no blanket native53 replay or old result relabeled current. B04 OPEN,M04 stays3/8 B01-B03,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve B05-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents/OS-disk enumeration,audit restart or threshold changes.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -6215,5 +6215,34 @@
       "bytes": 3974
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-flow-writers-execution-r1/checkpoint-baseline-r1/b04-baseline.json"
+  },
+  "a05_n14_m04_b04_flow_source_wiring_2026_12_10": {
+    "source_wired_rows": 8,
+    "original_queue_and_consumer_bodies_unchanged": true,
+    "actual_F04_cases": 4,
+    "actual_F04_requests": 4,
+    "original_request_sizes_per_case": [
+      304
+    ],
+    "unchanged_baseline_fixture": true,
+    "five_affected_regressions_pass": true,
+    "record_node_bytes": 304,
+    "record_sentinel_bytes": 304,
+    "fixed_store_source_bytes": 344,
+    "world_bytes": 19744,
+    "world_coallocated_bytes": 19760,
+    "new_per_record_fields": 0,
+    "new_heap_owners": 0,
+    "B04_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "status": "PASS_SCOPED_B04_SOURCE8_F04_ACTUAL4_REGRESSIONS5_B04_OPEN",
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B04_FLOW_SOURCE_WIRING_2026_12_10.json",
+      "sha256": "1cf62363ea1ce6cdef396c641f1ab1708ec65df4782bd2adc90f9a5ece2b6351",
+      "bytes": 4661
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-flow-writers-source-r1/checkpoint-source-r1/b04-source-wiring.json"
   }
 }
