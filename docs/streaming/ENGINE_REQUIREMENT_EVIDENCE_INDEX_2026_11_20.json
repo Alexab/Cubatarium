@@ -6077,13 +6077,23 @@
       "B04_qualified": false,
       "M04_qualified": false,
       "N14_qualified": false
+    },
+    {
+      "id": "S4.02.A05.N14.M04.II.B04",
+      "status": "PASS_ORIGINAL_B04_C01_C08_REQUIRES_COMMITTED_WITNESS",
+      "certificate": "S4_02_A05_N14_M04_II_B04_FLOW_WRITERS_ACCEPTANCE_2026_12_11.json",
+      "sha256": "4b8fd1b28cda37bc44480dd6c08443342f02e3c3536cc622b6d8e2bdf5d89b91",
+      "original_B04_C01_C08_qualified": true,
+      "M04_qualified": false,
+      "N14_qualified": false,
+      "full_S0_S6_qualified": false
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "A05.N14.M04.II.B04:Original C07 complete only with committed witness. Final current-source six Release routes/full19 PASS;original40 ordered requests retained. Exact full B03-to-current source inverse rechecked:original production/store/producer IDs/layout/renderer/shared fixtures/readers unchanged except eight nonallocating noexcept source bindings and separately qualified active custody repair. Actual current original8 same-XZ world-isolation routes across4 kinds/2 profiles have entire raw equality to accepted receipts;owner/queue/source/query0/retarget/retirement preserved. Original74 unit cases/1290 positions/1283 historical actual refusals/11 guarded obligations and original371 lifecycle/1963 reader controls retained without replay. All original57 native physical IDs mapped:current canonical2 actual Full/Flat realGL consumers plus55 exact unchanged isolated physical branch source qualifications. Historical startup/EXE/source identities never relabeled current;actual current active coordinator Flow dispatch confirmed both profiles by metrics. Wrong-env Flat precondition FAIL preserved;original FORCE_CPU1 context restored with engine/fixture unchanged. Historical predecessor/current-stage reader clarification and exact two trusted native4 schema variants preserved,no native replay. Independent658-reference verification and full source/raw recheck. NEXT original C08 independent whole B04 C01-C08/F01-F08 plus real F05 pre-dequeue preparation,original19/40,source/context/control/ownership/queue/consumer/build/native/source restoration and receipt,index/ledger/plan,commit/witness. Only after full C08 M04 becomes4/8. B04 OPEN,M04 3/8 B01-B03,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve all B05-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V and S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds.",
+  "next_action": "A05.N14.M04.II.B04 original C01-C08 complete only with committed full B04 witness. All8 logical Flow writers plus actual F05 pre-dequeue preparation qualified;current full42 physical rows=original41 retained+real queue-owned preparation,30 runtime/12 gated. Original19 actual cases/all40 exact allocation cutoffs and same-input retry PASS;default1024 pressure/all4 exact intent kinds,partial same-column admission,replay/retarget/rebind/retirement and actual monotonic ticket/flow generations preserved. Actual14/3 failure repaired without losing accepted work;old FAIL and prior unexecuted13 now completed retained. Genuine F04 source omission all4 semantic FAIL with data/common source/exact intent intact;exact restoration and current contexts K01-K08 PASS,23 forged contexts reject,12 passive states*8=96 zero-allocation iterations/strong owners preserved. Node/sentinel304,source344,world19744/coallocated19760,no per-record fields or extra heap owners;portable ABI still B06. Final6 Release routes/full19 and precise B03 dependencies qualified:original74 unit cases/57 native physical IDs retained,current actual canonical Full/Flat2 with real GL and active dispatch plus55 exact isolated physical source qualifications;historical EXE/startup/source identities never relabeled current. Independent997-reference C01-C08/source/raw/allocator/queue/consumer/control/restoration proof;historical baseline source bytes exactly re-created via original Git checkout filters and archived separately,not compared to intentionally fixed current file. M04 now4/8 B01-B04 only,phases1/3,N14 stays3/8,A05 13/32,35/42 packages,23 cards. NEXT B05 register actual ChunkEmergeCoordinator soft-defer/first-mesh,focus,publication,face debt/mask/clear/neighbor repair and all gated diagnostic source rows from current42 inventory;freeze actual producer->queue->owner->install->consumer,real input/source preimages,finite cases/cutoffs/commands/timeouts/artifacts before code. Preserve current publication/debt and predecessor;no synthetic handles/flags,source checklist as production bound,or M05 signed envelope/M06 finite-union overclaim. Reuse accepted B01-B04/M01-M03 and actual current canonical Full/Flat evidence only at unchanged dependencies. Preserve B06-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V and all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -10839,5 +10849,81 @@
       "bytes": 4666
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-c07-dependencies-r2/checkpoint-c07-r1/b04-c07-acceptance.json"
+  },
+  "a05_n14_m04_b04_final_acceptance_2026_12_11": {
+    "logical_writer_ids": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08"
+    ],
+    "current_physical_rows": 42,
+    "original_physical_rows_retained": 41,
+    "logical_B04_rows": 8,
+    "real_F05_predequeue_preparation": true,
+    "original_positive_cases": 19,
+    "original_refusal_positions": 40,
+    "original_refusal_positions_pass": 40,
+    "original_request_membership_preserved": true,
+    "default_scheduler_capacity": 1024,
+    "all_four_intent_kinds_and_partial_replay_qualified": true,
+    "exact_actual_queue_owner_epoch_generation_lifecycle_qualified": true,
+    "genuine_F04_omission_cases": 4,
+    "context_cases_pass": 8,
+    "forged_contexts_rejected": 23,
+    "passive_states": 12,
+    "passive_iterations_per_context_execution": 96,
+    "passive_ordinary_requests": 0,
+    "passive_strong_owners_preserved": true,
+    "exact_source_restoration": true,
+    "current_release_routes": 6,
+    "actual_current_native_launches": 2,
+    "source_qualified_native_physical_branches": 55,
+    "original_native_physical_cases": 57,
+    "original_B03_unit_cases_preserved": 74,
+    "record_node_bytes": 304,
+    "record_sentinel_bytes": 304,
+    "fixed_store_source_bytes": 344,
+    "world_bytes": 19744,
+    "world_coallocated_bytes": 19760,
+    "new_per_record_fields": 0,
+    "new_heap_owners": 0,
+    "full_supported_ABI_qualified": false,
+    "B04_complete": true,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "remaining_M04_cases": [
+      "B05",
+      "B06",
+      "B07",
+      "B08"
+    ],
+    "status": "PASS_ORIGINAL_B04_C01_C08_REQUIRES_COMMITTED_WITNESS",
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B04_FLOW_WRITERS_ACCEPTANCE_2026_12_11.json",
+      "sha256": "4b8fd1b28cda37bc44480dd6c08443342f02e3c3536cc622b6d8e2bdf5d89b91",
+      "bytes": 9888
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-final-aggregate-r2/checkpoint-b04-r1/b04-acceptance.json",
+    "completed_B04_contract_cases": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "remaining_B04_contract_cases": [],
+    "B04_contract_cases": "8/8",
+    "M04_cases": "4/8",
+    "N14_cases": "3/8",
+    "A05_cases": "13/32"
   }
 }
