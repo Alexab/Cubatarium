@@ -1146,7 +1146,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "A05.N14.M04.II.B04:All8 actual Flow callsites now carry private executor-owned typed before-insert origins from actual item/truth/stage/work/focus inputs and direct existing world/store clock/frame/revision/world epoch/flow generation. Original producer enum values preserved,8 new classifications appended,no record/store/executor fields or new heap owners. Exact full old ColumnFlow behavior reconstructed by removing only source binding;actual queue/admission/replay/cooldown/world effects unchanged. Original unchanged F04 fixture4 now PASS:all original304-byte requests and data/intent/cy/priority/scan/epoch preserved,typed semantic source present before actual node. Five actual affected Release regressions PASS;old missing-source4 FAIL retained. Scheduler test itself exit0;initial reader wrongly expected only OK line instead of full four diagnostic lines. Exact full stdout revalidated with original failed reader record retained,no test replay. Independent46-reference scoped source/raw/build/regression proof;not full B04. NEXT implement original full actual F01-F08 fixture and owner/dominance map without invented cold branches;register exact finite operation membership before cutoffs. Prove real noncreating retirement,actual resident AIR/geometry truth,active/inactive/staging4 intent kinds,default1024 pressure and partial per-kind admission,real DrainBudget/AdvanceColumn/TickDerived effects,actual replay/rebind/retarget/lifecycle/generations. Trace actual Transfer callers and classify dominant hot paths honestly. Then all original refusal cutoffs/identical retry,genuine F04 producer omission/exact source restore,current/stale/foreign/context/8 passive query/ABI controls and final source-bound affected/native dependencies,C01-C08/B04 receipt/index/ledger/plan/commit/witness. Existing B03 remains accepted at its original source;new Flow source classifications are a real native/provenance dependency to resolve before final current-source acceptance,no blanket native53 replay or old result relabeled current. B04 OPEN,M04 stays3/8 B01-B03,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve B05-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents/OS-disk enumeration,audit restart or threshold changes.",
+  "next_action": "A05.N14.M04.II.B04:Original19 actual public operations and original40 refusal positions now frozen.18 earlier actual positives source-qualified by exact unchanged operation bodies plus current corrected case18 actual cold deferred Transfer;all19 positive source/data/consumers PASS,default1024/all4 partial admission/replay and actual rebind/clear generations proven. Case18 first failed only timer precondition before operation;bounded real clock exhaustion correction retained exact prior18 bodies and original failure. Original40 sweep stopped after27 attempts:26 actual PASS,one actual accepted-work custody FAIL14/3,13 still unexecuted. At refusal of original32-byte request4 in AdvanceColumn last_dispatch_frame_ insertion,actual DrainOne already erased Heap/Live ticket;previous successful scheduler transfer cleared that kind intent. World data and typed/common source survive,but queue/intent owner absent and identical public DrainBudget retry drains0. Independent216-reference actual/raw/source/owner map;not a reader failure and no production repair attempted yet. NEXT precise producer->queue->owner->install->consumer repair before more old runs:prepare actual durable world/executor/item intent while queue still owns ticket;only remove ticket after fallible record preparation succeeds. Across failed AdvanceColumn restore/retain exact4-kind input scope/priority/epoch/generation and incomplete cooldown/expiry bookkeeping without allocating;preserve newly submitted same-kind work and distinguish actual successful successor/legitimate no-op from retained continuation. Protect normal,deferred,cooldown and unbound pre-binding tickets. If preparation adds a real ingress,map it to the same actual logical producer;do not invent cold branches or shrink inventory/membership. Keep original19 IDs/all40 positions and original arrays explicit;observe any moved/new requests before denial and map rather than silently replace them. One counterexample reproduction already saved;one correction check next,not repeated unchanged failing runs. Then all40 affected refusal/retry obligations and original remaining B04 omission/context/passive/layout,current source-bound Release/native requirements,independent C01-C08 full B04 receipt/index/ledger/plan/commit/witness. B04 OPEN,M04 stays3/8 B01-B03,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve B05-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents/OS-disk enumeration,audit restart or weakened thresholds.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -5531,5 +5531,37 @@
       "bytes": 4661
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-flow-writers-source-r1/checkpoint-source-r1/b04-source-wiring.json"
+  },
+  "a05_n14_m04_b04_actual_attempt_2026_12_10": {
+    "original_positive_cases": 19,
+    "current_actual_positives": 1,
+    "source_qualified_prior_positives": 18,
+    "original_refusal_positions": 40,
+    "positions_attempted": 27,
+    "positions_passed": 26,
+    "positions_failed": 1,
+    "positions_unexecuted": 13,
+    "failed_case": 14,
+    "failed_prefix": 3,
+    "failed_request_bytes": 32,
+    "world_data_preserved": true,
+    "typed_source_preserved": true,
+    "accepted_ticket_or_intent_preserved": false,
+    "identical_public_retry_complete": false,
+    "actual_owner_rows_mapped": 8,
+    "actual_default1024_pressure_and_partial_replay_pass": true,
+    "actual_deferred_cold_transfer_pass": true,
+    "fixture_deadline_precondition_failure_preserved": true,
+    "B04_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "status": "INCOMPLETE_ORIGINAL_B04_ACTUAL19_REFUSAL_CUSTODY_COUNTEREXAMPLE",
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B04_ACTUAL_ATTEMPT_2026_12_10.json",
+      "sha256": "e630b94c5ef4b203319050978f4af99f42d1537a305bf7b0cf003e97f715d07a",
+      "bytes": 5097
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-actual-operations-r2/checkpoint-actual-attempt-r1/b04-actual-attempt.json"
   }
 }
