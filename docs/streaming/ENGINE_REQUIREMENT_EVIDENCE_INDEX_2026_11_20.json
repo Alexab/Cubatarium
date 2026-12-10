@@ -6050,13 +6050,22 @@
       "B04_qualified": false,
       "M04_qualified": false,
       "N14_qualified": false
+    },
+    {
+      "id": "S4.02.A05.N14.M04.II.B04.C07_RELEASE",
+      "status": "PASS_ORIGINAL_C07_RELEASE6_FULL19_NATIVE_DEPENDENCIES_OPEN",
+      "certificate": "S4_02_A05_N14_M04_II_B04_C07_RELEASE_PROGRESS_2026_12_11.json",
+      "sha256": "39bd9e07cfc52d4d5234fd26071c5544ee861a0f692d4e5d0a94470f194ac15b",
+      "B04_qualified": false,
+      "M04_qualified": false,
+      "N14_qualified": false
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "A05.N14.M04.II.B04:Original C06 source/context/omission gate accepted only with committed scoped witness. Actual K01-K08 PASS before and after genuine F04 omission/exact restoration:23 immutable context forgeries reject actual currentness;real frame/input mutation/erase+old-token reuse/foreign/missing origin/clear/rebind/epoch/flow generations/exhaustion/unbound/weak expiry/same-address replacement retain required data but cannot borrow unsupported source. Twelve passive states each8 iterations=96 per context execution allocate0 and preserve strong clock owners. Genuine actual F04 producer-argument omission built Release and original4 exited1/rawFAIL with all4 semantic contributions missing while common before-node accounting,data/exact intent,one304-byte request/inactive-world guard/same-key declaration0 stay true;exact source bytes restored in finally,ordinary Release rebuilt,K01-K08 and unchanged original4 PASS. Node/sentinel304,source344,world19744/coallocated19760,record240/intent16 unchanged,current host only;full portable ABI stays M04 B06. Independent50-reference actual process/source/build/control/restoration/context proof. Initial C1128 object-section build failure retained;MSVC target-private Release /bigobj added only to world_owned_storage_test,exact old CMake and original19/4/main bodies independently reconstructed. Engine/shared/19/40 producer/consumer/fixture dependencies unchanged from accepted dispatch repair;new unit EXE not relabeled identical and no unnecessary19/40 replay. C06 complete,but B04 C07/C08 still OPEN. NEXT C07 freeze actual required current-source dependency table and final affected Release/full19 fixture commands;genuinely changed Flow classification/custody dependencies need explicit actual Flat/Full native qualification or exact scoped source proof,not blanket reuse or full native53 audit restart. Canonical before native uses release_build_with_provenance.py/exact desktop Release command;only qualified bounded75 fixture and original physical prerequisites,actual GL queries and exact config/source restoration. Preserve missing/unrequested full optics/performance as OPEN. Then C08 independent original C01-C08/F01-F08 plus real F05 preparation/raw/allocator/queue/consumer/control/restoration and committed full B04 receipt;only then M04 becomes4/8. B04 OPEN,M04 stays3/8 B01-B03,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve B05-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents/OS-disk enumeration,audit restart or weakened thresholds.",
+  "next_action": "A05.N14.M04.II.B04:C07 final current-source Release subset PASS only with committed witness. Actual final Release build of world_owned_storage_test/root_storage_source_test/column_flow_scheduler_test and six actual routes PASS:full19 aggregate,common source,writer provenance,original world,root,scheduler. Independent75-reference verification checks exact source/build/EXE/process/raw;all19 entire raw rows equal accepted isolated19 including original40 ordered request slots and actual consumer effects. No refusal replay or parent acceptance. NEXT finish C07 exact B03 dependency dispositions and genuinely affected native Full/Flat qualification,using canonical release_build_with_provenance.py before any native. Existing fd2 canonical binary/native57 receipts retain their original source identity;do not label them current. Native inputs remain explicit bounded75 fixture with original physical prerequisites and config/source restoration;no OS/disk enumeration or full audit restart. Then C08 independent original C01-C08/F01-F08 plus real F05 pre-dequeue preparation,owner/allocator/queue/consumer/control/restoration receipt,index/ledger/plan,commit/witness;only then M04 becomes4/8. B04 C07/C08 OPEN,M04 stays3/8 B01-B03,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve all B05-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V and S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no weakened thresholds.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -10736,5 +10745,26 @@
       "bytes": 5737
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-c06-source-context-r2/checkpoint-c06-r1/b04-c06-source-context.json"
+  },
+  "a05_n14_m04_b04_c07_release_progress_2026_12_11": {
+    "release_routes_passed": 6,
+    "actual_processes": 6,
+    "full19_cases_passed": 19,
+    "original_allocation_slots_preserved": 40,
+    "full19_entire_raw_matches_accepted_isolated19": true,
+    "current_build_and_binary_verified": true,
+    "native_dependencies_qualified": false,
+    "B04_C07_complete": false,
+    "B04_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "status": "PASS_ORIGINAL_C07_RELEASE6_FULL19_NATIVE_DEPENDENCIES_OPEN",
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B04_C07_RELEASE_PROGRESS_2026_12_11.json",
+      "sha256": "39bd9e07cfc52d4d5234fd26071c5544ee861a0f692d4e5d0a94470f194ac15b",
+      "bytes": 3521
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-c07-final-r1/checkpoint-release-r1/b04-c07-release.json"
   }
 }

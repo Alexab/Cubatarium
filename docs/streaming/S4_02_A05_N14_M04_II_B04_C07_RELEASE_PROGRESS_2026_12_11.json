@@ -1,0 +1,40 @@
+{
+  "release_routes_passed": 6,
+  "actual_processes": 6,
+  "full19_cases_passed": 19,
+  "original_allocation_slots_preserved": 40,
+  "full19_entire_raw_matches_accepted_isolated19": true,
+  "current_build_and_binary_verified": true,
+  "native_dependencies_qualified": false,
+  "B04_C07_complete": false,
+  "B04_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "whole_N_qualified": false,
+  "schema": "s4.02.original-b04-c07-release-progress.v1",
+  "status": "PASS_ORIGINAL_C07_RELEASE6_FULL19_NATIVE_DEPENDENCIES_OPEN",
+  "date": "2026-12-11",
+  "tested_head": "e33e2a591f0f1b4fc3bebffd95cb7083103980e5",
+  "source_sha256": "7bb1dd471c696c36e41755964ef97d9faa4e62a5a2442ca79609947158442234",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b04-c07-final-r1\\independent-verification.json",
+    "sha256": "6e883f1f69bb2228263a54a149585e5516733365a550198a06c1ac1292fd4f62",
+    "bytes": 20411
+  },
+  "source_freeze": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b04-c07-final-r1\\registration.json",
+    "sha256": "f982b899111564658c3a0682fe418c76b9b40a2554de95fe7a08f36db019cebe",
+    "bytes": 339939
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B04_FLOW_WRITERS_CONTRACT_2026_12_10.json",
+    "sha256": "4a98b002d1d6b9ef009d0716053b058234195e9eaf863eae051fc4d4e1fb26ae",
+    "bytes": 9940
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-c07-final-r1/checkpoint-release-r1/b04-c07-release.json",
+  "verified_reference_count": 75,
+  "scope": "Original C07 six final Release routes only. Exact current build/full19 aggregate/raw and original40 ordered allocation membership verified. Native dependency qualification and full C07/C08/B04 remain OPEN. No parent/card/package acceptance.",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "next_action": "A05.N14.M04.II.B04:C07 final current-source Release subset PASS only with committed witness. Actual final Release build of world_owned_storage_test/root_storage_source_test/column_flow_scheduler_test and six actual routes PASS:full19 aggregate,common source,writer provenance,original world,root,scheduler. Independent75-reference verification checks exact source/build/EXE/process/raw;all19 entire raw rows equal accepted isolated19 including original40 ordered request slots and actual consumer effects. No refusal replay or parent acceptance. NEXT finish C07 exact B03 dependency dispositions and genuinely affected native Full/Flat qualification,using canonical release_build_with_provenance.py before any native. Existing fd2 canonical binary/native57 receipts retain their original source identity;do not label them current. Native inputs remain explicit bounded75 fixture with original physical prerequisites and config/source restoration;no OS/disk enumeration or full audit restart. Then C08 independent original C01-C08/F01-F08 plus real F05 pre-dequeue preparation,owner/allocator/queue/consumer/control/restoration receipt,index/ledger/plan,commit/witness;only then M04 becomes4/8. B04 C07/C08 OPEN,M04 stays3/8 B01-B03,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve all B05-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V and S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no weakened thresholds."
+}
