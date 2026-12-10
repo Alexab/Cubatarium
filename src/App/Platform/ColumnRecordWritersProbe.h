@@ -1,6 +1,7 @@
 #pragma once
 #include "App/Core.h"
 #include "Test/Native/ColumnRecordWriterCases.h"
+#include "Test/Native/CoordinatorPhysicalWriterCases.h"
 #include "Test/Native/FocusRepairLifecycleCases.h"
 #include "Test/Native/RelitPlannerCases.h"
 #include "Test/Native/RelitGpuRepairCases.h"
@@ -233,7 +234,8 @@ inline void RunColumnRecordWritersProbe(UCore &core,const UWorld &activeWorld)
   const auto mode=activeWorld.GetLightingPipeline().GetMode();
   const char *selected=std::getenv("CUBA_FLIGHT_QA_RECORD_WRITER_CASE");
   const std::string kind=selected&&*selected?selected:"settled";
-  auto result=kind.rfind("trusted-sticky-",0)==0?RunTrustedStickyColumnRecordWriterCase(kind,mode,root):
+  auto result=kind.rfind("coordinator-O",0)==0?CoordinatorPhysicalWriterProbe::RunNative(std::stoi(kind.substr(13))-1):
+    kind.rfind("trusted-sticky-",0)==0?RunTrustedStickyColumnRecordWriterCase(kind,mode,root):
     kind=="settled"?ColumnRecordNativeWriterProbe::NativeSettled(mode):
     (kind.rfind("gpu-",0)==0?RunGpuRepairColumnRecordWriterCase(kind,mode):
       (kind.rfind("planner-",0)==0?RunRelitPlannerColumnRecordWriterCase(kind,mode):

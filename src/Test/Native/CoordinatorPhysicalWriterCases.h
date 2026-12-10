@@ -1,0 +1,139 @@
+#pragma once
+#include "Test/Native/ColumnRecordWriterCases.h"
+#include "World/Streaming/WorldStreaming.h"
+#include "World/Streaming/ChunkEmergeCoordinator.h"
+#include "World/Streaming/ChunkRenderDemand.h"
+
+namespace cutum
+{
+// The same physical operation is used by isolated allocation tests and the
+// opt-in application probe. No allocator hook or replacement callback here.
+struct CoordinatorPhysicalWriterProbe
+{
+  using Native=ColumnRecordNativeWriterProbe;
+  using Json=Native::Json;
+  struct Regime
+  {
+    bool authority=ChunkDemandAuthorityEnabled(),cutover=ChunkDemandCutoverEnabled();
+    explicit Regime(bool legacy){ChunkDemandCutoverEnabled()=false;ChunkDemandAuthorityEnabled()=!legacy;ChunkDemandCutoverEnabled()=!legacy;}
+    ~Regime(){ChunkDemandCutoverEnabled()=false;ChunkDemandAuthorityEnabled()=authority;ChunkDemandCutoverEnabled()=cutover;}
+  };
+  struct Fixture
+  {
+    Native::Enclosure physical;
+    int selected{};
+    const glm::ivec3 other_y{0,-5,0};
+    const ColumnRecord *accepted_record{};
+    ColumnRecordBirthSource accepted_birth;
+    uint64_t accepted_attempt{},accepted_deadline{};
+    bool held{},repeated{};
+  };
+  static bool Implemented(int n){return n==2||(n>=5&&n<=8);}
+  static void Install(UWorld &world)
+  {
+    auto &stream=*world.Streaming;
+    stream.EnsureStreamer(world.BlockWorld,*world.BlockRegistry,0,world.GetProceduralSettings());
+    stream.InitStreamerCallbacks(world);
+    auto &owner=stream.GetEmergeCoordinator();owner.SoftDeferPolicy.world=&world;
+    owner.InstallSoftDeferCallbacks(*world.MeshService);
+    owner.ResetFaceDebtEpoch(world);
+    world.EnterLitGateActive=true;world.SyncEnterVisualGateQuiesceFlags();
+    world.SetLightingRelightDeferred(false);
+  }
+  static void Configure(Fixture &f,int selected)
+  {
+    Native::Require(Implemented(selected),"original physical O03/O06-O09 membership");
+    f.selected=selected;auto &p=f.physical;auto &w=p.world;
+    if(selected==2)
+    {
+      Json setup;Native::ConfigureEnclosure(p,"focus",LightingMode::Full,setup);
+      Native::EnclosureOperation(p);
+      const auto *record=w.ColumnRecords.Find({0,0});
+      Native::Require(record&&record->visual_obligation==VisualObligation::LightRepair&&record->visual_attempt_id&&record->visual_deadline_ms,
+          "actual opened enclosure/admission creates existing LightRepair");
+      f.accepted_record=record;f.accepted_attempt=record->visual_attempt_id;f.accepted_deadline=record->visual_deadline_ms;
+      f.accepted_birth=w.ColumnRecords.ReadBirthSource();Install(w);
+      Native::Require(w.ColumnRecords.Find({0,0})==record&&w.ColumnRecords.ReadBirthSource().Same(f.accepted_birth),"callback installation retains actual repair");
+      return;
+    }
+    p.mode=(selected==6||selected==8)?LightingMode::Flat:LightingMode::Full;
+    w.ProceduralTemplate.MinHeight=-80;w.ProceduralTemplate.MaxHeight=-17;w.ProceduralTemplate.SeaLevel=-40;
+    w.BlockWorld.SetVerticalProfile({-80,-17,-40});w.SetSpawnPoint({8,-40,8});
+    auto defs=std::make_shared<UBlockDefinitionStorage>();BlockDefinition stone;stone.Name="stone";stone.Physics=BlockPhysicsProfile::Solid();
+    defs->ReplaceAll({{8,stone}},{{"stone",8}});w.BlockRegistry=std::make_unique<UBlockRegistry>(nullptr,defs);
+    w.BlockWorld.SetFluidDefinitions(defs.get());w.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3){return true;});
+    RenderSettings settings;settings.Lighting=p.mode;settings.LightingModeExplicit=true;settings.AsyncMeshing=false;settings.GpuPackedMeshing=false;settings.FrustumCulling=false;
+    w.SetRenderSettings(settings);
+    for(int x=0;x<16;++x)for(int z=0;z<16;++z)w.BlockWorld.SetBlock({x,-48,z},8);
+    w.BlockWorld.SetBlock({8,-40,8},8);
+    if(selected>=7)w.BlockWorld.SetBlock(f.other_y*16+glm::ivec3(1),8);
+    Native::Settle(p);Install(w);auto &cache=w.GetMeshService().GetCache();
+    if(p.mode==LightingMode::Full)
+    {
+      const auto light=w.BlockWorld.CaptureRenderLightSnapshot(p.coord);
+      Native::Require(light&&p.bindings.BeginWorld(cache.GetCaptureStore().WorldEpoch(),light->GeometryInputs().world_geometry_identity,16,8u*SectionLightVolume::CellCount,8),"actual Full publication binding owner");
+      cache.SetPrepareRenderLightFn([&p](uint64_t epoch,const SectionGeometryRenderInputs &geometry,const SectionRenderLightSnapshot &light){return p.bindings.Prepare(epoch,geometry,light);});
+    }
+    if(selected>=7)
+    {
+      cache.NoteFaceDebt(f.other_y);
+      const auto *other=w.GetRenderDemandStore().Find(f.other_y);
+      Native::Require(other&&other->face_debt_mask==63&&other->peer_face_debt_mask==63,"real separate Y debt before publisher");
+    }
+    f.accepted_record=w.ColumnRecords.Find({0,0});f.accepted_birth=w.ColumnRecords.ReadBirthSource();
+    Native::Require(cache.GetPublishCount(p.coord)==0&&!w.GetMeshService().HasDrawableGreedyMesh(p.coord),"actual first publication,never erase a record to invent cold");
+  }
+  static void Operation(Fixture &f)
+  {
+    auto &w=f.physical.world;auto &cache=w.GetMeshService().GetCache();
+    if(f.selected==2)
+    {
+      f.held=cache.HoldSoftDeferFirstMesh(f.physical.coord);
+      f.repeated=cache.HoldSoftDeferFirstMesh(f.physical.coord);
+    }
+    else w.GetMeshService().RebuildChunkImmediate(w.BlockWorld,*w.BlockRegistry,f.physical.coord);
+  }
+  static Json Inspect(Fixture &f)
+  {
+    auto &p=f.physical;auto &w=p.world;auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();
+    const auto *record=w.ColumnRecords.Find({0,0});const auto *demand=w.GetRenderDemandStore().Find(p.coord);
+    const auto *other=w.GetRenderDemandStore().Find(f.other_y);
+    const bool data=w.BlockWorld.GetBlock({8,-40,8})==8&&w.BlockWorld.GetBlock({8,-48,8})==8;
+    const bool same_record=!f.accepted_record||record==f.accepted_record;
+    const bool other_kept=f.selected<7||(other&&other->face_debt_mask==63&&other->peer_face_debt_mask==63&&w.BlockWorld.GetBlock(f.other_y*16+glm::ivec3(1))==8);
+    const bool repair=record&&record==f.accepted_record&&record->visual_obligation==VisualObligation::LightRepair&&record->visual_attempt_id==f.accepted_attempt&&record->visual_deadline_ms==f.accepted_deadline&&w.ColumnRecords.ReadBirthSource().Same(f.accepted_birth);
+    const bool predecessor=f.selected!=2||(cache.GetPublishCount(p.coord)==p.publication&&Native::EnclosureMeshDigest(p)==p.predecessor_digest&&mesh.HasDrawableGreedyMesh(p.coord));
+    const bool published=cache.GetPublishCount(p.coord)>0&&mesh.HasDrawableGreedyMesh(p.coord)&&cache.ChunkHasLitDrawableFace(p.coord)&&w.HasCurrentChunkSlicePublication(p.coord)&&cache.IsPublishedMeshCurrentForInputs(p.coord,w.BlockWorld);
+    const bool lit=record&&record->visual_obligation==VisualObligation::LitDrawable&&record->visual_attempt_id==0&&record->visual_deadline_ms==0;
+    const bool complete=data&&same_record&&other_kept&&predecessor&&(f.selected==2?(f.held&&f.repeated&&repair&&cache.IsSoftDeferHeld(p.coord)):(published&&lit));
+    return {{"complete",complete},{"data_preserved",data},{"accepted_record_preserved",same_record},{"other_y_debt_preserved",other_kept},{"predecessor_preserved",predecessor},
+      {"light_repair_preserved",repair},{"actual_lit_commit",lit},{"current_physical_publication",published},{"publication",cache.GetPublishCount(p.coord)},
+      {"held",cache.IsSoftDeferHeld(p.coord)},{"visual_obligation",record?int(record->visual_obligation):-1},{"record_face_debt",record?int(record->face_debt_mask):0},
+      {"other_y_face_debt",other?int(other->face_debt_mask):0},{"published_coverage",demand?demand->published_coverage_gen:0},
+      {"birth_unchanged",w.ColumnRecords.ReadBirthSource().Same(f.accepted_birth)},{"profile",p.mode==LightingMode::Full?"full":"flat"}};
+  }
+  static Json Finish(Fixture &f)
+  {
+    if(f.selected!=2)return Inspect(f);
+    auto result=Native::FinishEnclosure(f.physical);
+    const auto *record=f.physical.world.GetColumnRecords().Find({0,0});
+    result["actual_lit_commit"]=record&&record->visual_obligation==VisualObligation::LitDrawable;
+    result["complete"]=bool(result["complete"])&&bool(result["actual_lit_commit"]);return result;
+  }
+  static Json RunNative(int selected)
+  {
+    Json out={{"schema","b05-original-physical-operation.v1"},{"status","FAIL"},{"selected_case",selected},{"B05_complete",false}};
+    try
+    {
+      Native::Require(Implemented(selected),"original physical case implemented");Regime regime(selected==5||selected==6);Native::Deadline deadline;Fixture f;Configure(f,selected);
+      Operation(f);out["operation"]=Inspect(f);Native::Require(out["operation"]["complete"],"actual original physical operation");
+      out["consumer"]=Finish(f);Native::Require(out["consumer"]["complete"],"actual current physical successor");
+      const auto &caps=GetActiveRenderBackendCaps();out["gl"]={{"version",caps.GlVersion},{"renderer",caps.GlRenderer},{"probed",caps.ProbeCompleted}};
+      Native::Require(caps.ProbeCompleted&&!caps.GlVersion.empty(),"actual queried GL driver");
+      out["status"]="PASS_SCOPED_ORIGINAL_PHYSICAL_CASE_FULL51_AND_B05_OPEN";
+    }
+    catch(const std::exception &error){out["exception"]=error.what();}
+    return out;
+  }
+};
+}
