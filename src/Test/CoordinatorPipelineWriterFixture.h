@@ -36,7 +36,8 @@ inline Json Run(int selected,int prefix)
   try
   {
     Shared::Native::Require(Shared::Implemented(selected)&&prefix==-1,"only registered O37/O38 positive measurement before frozen physical denials");
-    Shared::Callbacks::Regime regime(false);Shared::Native::Deadline deadline;Shared::Fixture f;Shared::Configure(f,selected);
+    Shared::Callbacks::Regime regime(false);Shared::Native::Deadline deadline;Shared::Fixture f;
+    try{Shared::Configure(f,selected);}catch(...){out["gl"]=f.gl;out["before"]=f.prepared;throw;}
     out["gl"]=f.gl;out["before"]=f.prepared;auto &w=f.physical.world;
     auto &owner=const_cast<UWorldStreaming *>(w.GetStreamingService())->GetEmergeCoordinator();
     Witness watch{w,w.GetColumnRecords(),owner,w.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()};

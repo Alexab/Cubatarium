@@ -96,6 +96,7 @@ struct CoordinatorPipelineWriterProbe
     // Notify those actual new geometry inputs;equivalent repair hints may
     // legitimately choose the light-only path instead of creating a worker.
     mesh.MarkTerrainChunkMeshDirtySeamed({0,0,0},-48,-33,false,MeshRevisionBumpReason::PersistenceTerrainLoad);
+    f.prepared=Inspect(f);f.prepared["phase"]="actual_geometry_admitted";
     size_t ticks=0;
     while(!cache.GetMeshCompletedSize()&&ticks<2048)
     {
@@ -104,6 +105,7 @@ struct CoordinatorPipelineWriterProbe
       ++ticks;std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
     Native::Require(cache.GetMeshCompletedSize()>0&&!cache.HasCpuMeshBuildInFlight(p.coord),"real completed inactive CPU producer before observation");
+    f.prepared=Inspect(f);f.prepared["phase"]="actual_worker_completed";
     if(Full(f))mesh.DrainAsyncMeshResults(w.GetBlockWorld(),w.GetBlockRegistry(),1);
     f.accepted_record=w.GetColumnRecords().Find({0,0});f.before_birth=w.GetColumnRecords().ReadBirthSource();
     if(f.accepted_record){f.before_progress=f.accepted_record->publish_progress_frames;f.before_visual=f.accepted_record->visual;}
@@ -151,7 +153,9 @@ struct CoordinatorPipelineWriterProbe
     try
     {
       Native::Require(Implemented(selected)&&active_mode==(selected==36?LightingMode::Full:LightingMode::Flat),"actual original requested native lighting profile");
-      Callbacks::Regime regime(false);Native::Deadline deadline;Fixture f;Configure(f,selected);out["gl"]=f.gl;out["before"]=f.prepared;
+      Callbacks::Regime regime(false);Native::Deadline deadline;Fixture f;
+      try{Configure(f,selected);}catch(...){out["gl"]=f.gl;out["before"]=f.prepared;throw;}
+      out["gl"]=f.gl;out["before"]=f.prepared;
       Operation(f);out["operation"]=Inspect(f);out["operation_kicks"]=f.operation_kicks;out["operation_finishes"]=f.operation_finishes;
       Native::Require(OperationComplete(f,out["operation"]),"actual original GPU progress or CPU fallback operation");
       out["consumer"]=Finish(f);Native::Require(out["consumer"]["complete"],"actual original current pipeline consumer");
