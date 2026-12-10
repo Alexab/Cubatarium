@@ -3154,7 +3154,7 @@
             "last_completed_case": "B04",
             "last_completed_phase": "M04.I",
             "current_phase": "M04.II",
-            "current_substep": "B05_C04_ORIGINAL108_AND_C03_PHYSICAL20",
+            "current_substep": "B05_C03_PHYSICAL20_OPERATIONS",
             "B01_complete": true,
             "B02_complete": true,
             "M04_complete": false,
@@ -4437,6 +4437,51 @@
                 "bytes": 5351
               },
               "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-actual31-r1/checkpoint-actual31-r1/b05-actual31.json"
+            },
+            "b05_original108_repair_progress": {
+              "original_positive_cases": 31,
+              "current_positive_cases_pass": 31,
+              "original_request_arrays_unchanged": true,
+              "original_refusal_positions": 108,
+              "original_refusal_positions_pass": 108,
+              "original_refusal_positions_failed": 0,
+              "original_refusal_positions_unexecuted": 0,
+              "actual_current_refusal_processes": 96,
+              "source_qualified_prior_refusal_processes": 12,
+              "previously_unexecuted95_now_passed": true,
+              "actual_failed_original_O10_2_repaired": true,
+              "correction_reused_without_reexecution": true,
+              "actual_positive_and_refusal_processes": 139,
+              "refusal_cases_with_nonzero_accepted_debt_observed": 74,
+              "actual_accepted_target_debt_preserved_before_retry": true,
+              "actual_accepted_intents_preserved_before_retry": true,
+              "precomputed_nonallocating_observer_verified": true,
+              "exact_single_function_queue_rollback_verified": true,
+              "new_engine_fields": 0,
+              "new_heap_owners": 0,
+              "aggregate_fail_propagation_preserved": true,
+              "original_failure_preserved": {
+                "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-original108-r1\\refusals\\O10\\2\\outcome.json",
+                "sha256": "432b27667bcd63b702da5409d12a9230018ea8c5808ee2f0c5a62ddcb429e5d2",
+                "bytes": 2111
+              },
+              "required_unexecuted_physical_cases": 20,
+              "full51_request_membership_complete": false,
+              "full_actual_operations_complete": false,
+              "full_original_refusal_matrix_complete": false,
+              "genuine_omission_control_complete": false,
+              "full_physical_publication_consumer_qualified": false,
+              "B05_complete": false,
+              "M04_complete": false,
+              "N14_complete": false,
+              "whole_N_qualified": false,
+              "status": "PASS_ORIGINAL108_ACCEPTED_DEBT_QUEUE_REPAIR_CURRENT96_PRIOR12_PHYSICAL20_OPEN",
+              "certificate": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_ORIGINAL108_REPAIR_PROGRESS_2026_12_11.json",
+                "sha256": "c94d355815c9ff7b8679600af421763ccdf78ee1c23aa1841933cc1f29c75c39",
+                "bytes": 4954
+              },
+              "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-debt-repair-r1/checkpoint-original108-r1/b05-original108-repair.json"
             }
           }
         }
@@ -5166,7 +5211,7 @@
         "raw_refs_verified": 2458,
         "agent_count_launched": 0
       },
-      "next_action": "A05.N14.M04.II.B05 actual original31 positives only accepted with committed witness. Exact original O01/O02/O04/O05/O10-O36 actual stored callbacks via real cache APIs,31 distinct Release processes PASS. Actual12 cold record nodes/19 noncreating branches;all3 valid authority/cutover regimes,masks0/six bits/union and real debt queue/set ownership,unknown-peer generations0,retained unrelated accepted record/data and same-key source preservation verified. Original31 ordinary request arrays measured/frozen before denial:108 exact cutoff slots;O01/O02 retain [32,32,304]. Actual metadata test/source/helper/main delta only,all production/shared source unchanged from accepted source9/original2/regressions6. Helper uses original debt-domain reset/unbind and readonly queue inspection,no record/source/callback substitute. Original51 IDs retained exactly;remaining20 physical cases O03/O06-O09/O37-O51 remain explicitly INCOMPLETE and cannot become PASS through31 non-GL cases. Independent139-reference source/raw/build/membership/effect proof. NEXT before C04 denial strengthen nonallocating allocation observer to capture actually accepted target record/demand debt bits at failure,using precomputed real store pointers outside hook;check they survive refusal,not merely final retry/unrelated blocks. Preserve original measured arrays/operation inputs. Ensure aggregate propagates any unexpected child FAIL while still marking missing physical cases INCOMPLETE. Then execute one fresh process per original108 cutoff with exact same-input retry and no source/fixture/backend/criteria drift;append any actual failures and map producer->queue->owner->install->consumer after two unsuccessful hypotheses. In parallel scope only,root sequentially implement remaining20 actual physical publication/progress/neighbor/vertical consumer cases and measure their original arrays;full51 C03/C04 stays OPEN. Genuine E01 omission/context/passive/exact restoration C06,final required Release/native/dependency C07 and full receipt/witness C08 remain OPEN. Do not equate complete mask effects with whole physical C05 acceptance. No new native launch or full physical successor acceptance claimed. B05 OPEN,M04 4/8 B01-B04,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve B06-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V and all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds."
+      "next_action": "A05.N14.M04.II.B05 original31 positives and exact original108 refusal slots accepted after queue ownership repair. Actual original O10/2 failure retained:record debt63,set1,queue0 suppressed retry. Production fix only rolls back newly inserted set marker when deque admission throws;durable accepted debt remains. Independent642-reference proof:current31 positives unchanged,original108 ordered cutoffs PASS(current96 plus source-qualified prior12);correction reused once,previously unexecuted95 completed. Same-input retry and observed accepted target debt/intents checked before retry;no new engine fields/heap owners. NEXT C03 implement original20 actual physical cases O03/O06-O09/O37-O51 with normal stored callbacks and real publication/progress/coverage/neighbor/vertical consumers;measure/freeze their ordinary request arrays before C04 denial. Original51 IDs and all operation inputs retained;no synthetic readiness/handles/callback replacements or posthoc census proof. Full51 C03/C04 remains OPEN. Then genuine E01 omission/context/passive/exact restoration C06,final required Release/native/dependency C07,full C08 receipt and committed witness. No whole physical consumer acceptance or new native launch claimed. B05 OPEN,M04 4/8 B01-B04,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve B06-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V and all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds."
     },
     {
       "id": "A06",
@@ -6868,5 +6913,50 @@
       "bytes": 5351
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-actual31-r1/checkpoint-actual31-r1/b05-actual31.json"
+  },
+  "a05_n14_m04_b05_original108_repair_progress_2026_12_11": {
+    "original_positive_cases": 31,
+    "current_positive_cases_pass": 31,
+    "original_request_arrays_unchanged": true,
+    "original_refusal_positions": 108,
+    "original_refusal_positions_pass": 108,
+    "original_refusal_positions_failed": 0,
+    "original_refusal_positions_unexecuted": 0,
+    "actual_current_refusal_processes": 96,
+    "source_qualified_prior_refusal_processes": 12,
+    "previously_unexecuted95_now_passed": true,
+    "actual_failed_original_O10_2_repaired": true,
+    "correction_reused_without_reexecution": true,
+    "actual_positive_and_refusal_processes": 139,
+    "refusal_cases_with_nonzero_accepted_debt_observed": 74,
+    "actual_accepted_target_debt_preserved_before_retry": true,
+    "actual_accepted_intents_preserved_before_retry": true,
+    "precomputed_nonallocating_observer_verified": true,
+    "exact_single_function_queue_rollback_verified": true,
+    "new_engine_fields": 0,
+    "new_heap_owners": 0,
+    "aggregate_fail_propagation_preserved": true,
+    "original_failure_preserved": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-original108-r1\\refusals\\O10\\2\\outcome.json",
+      "sha256": "432b27667bcd63b702da5409d12a9230018ea8c5808ee2f0c5a62ddcb429e5d2",
+      "bytes": 2111
+    },
+    "required_unexecuted_physical_cases": 20,
+    "full51_request_membership_complete": false,
+    "full_actual_operations_complete": false,
+    "full_original_refusal_matrix_complete": false,
+    "genuine_omission_control_complete": false,
+    "full_physical_publication_consumer_qualified": false,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "status": "PASS_ORIGINAL108_ACCEPTED_DEBT_QUEUE_REPAIR_CURRENT96_PRIOR12_PHYSICAL20_OPEN",
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_ORIGINAL108_REPAIR_PROGRESS_2026_12_11.json",
+      "sha256": "c94d355815c9ff7b8679600af421763ccdf78ee1c23aa1841933cc1f29c75c39",
+      "bytes": 4954
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-debt-repair-r1/checkpoint-original108-r1/b05-original108-repair.json"
   }
 }
