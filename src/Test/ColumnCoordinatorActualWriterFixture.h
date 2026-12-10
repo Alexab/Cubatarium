@@ -83,7 +83,11 @@ inline Json Run(int selected,int prefix=-1)
     auto &store=world.GetColumnRecords();auto &cache=world.GetMeshService().GetCache();
     auto &owner=const_cast<UWorldStreaming *>(world.GetStreamingService())->GetEmergeCoordinator();
     const ColumnRecord *old_record=nullptr;
-    if(!hold){world.SetColumnEmergeState({retained.x,0,retained.y},ColumnEmergeState::VoxelsReady);old_record=store.Find(retained);}
+    if(!hold)
+    {
+      world.SetColumnEmergeState({retained.x,0,retained.y},ColumnEmergeState::VoxelsReady);old_record=store.Find(retained);
+      require(old_record&&old_record->emerge==ColumnEmergeState::VoxelsReady,"actual unrelated accepted record before operation");
+    }
     require(!store.Find(column)&&!cache.IsSoftDeferHeld(coord)&&CallbackRootSourceProbe::CoordinatorDebtCounts(world)==std::array<size_t,2>{0,0},"actual cold target and empty original queue");
     const auto *chunk=world.GetBlockWorld().GetChunkManager().GetChunk(coord);
     require(chunk!=nullptr,"real operation target chunk exists");
