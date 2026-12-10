@@ -143,8 +143,14 @@ CooperativeTerrainLifecycleSourceProbe::RunFlowRecordWriters(
       case 15:flow.TickDerived(world,ground,0,false,true,true,false,false,0,0,1);break;
       case 16:flow.EnqueueForWorld(*other,input);break;
       case 17:flow.Clear();break;
-      case 18:UFrameDeadline::Get().BeginFrame(0.000000001);Require(UFrameDeadline::Get().Exhausted(),"actual deadline input exhausted");
+      case 18:
+      {
+        UFrameDeadline::Get().BeginFrame(0.001);
+        const auto limit=std::chrono::steady_clock::now()+std::chrono::milliseconds(10);
+        while(!UFrameDeadline::Get().Exhausted()&&std::chrono::steady_clock::now()<limit){}
+        Require(UFrameDeadline::Get().Exhausted(),"actual deadline input exhausted");
         last_drained=flow.DrainBudget(world,1,ground,0);break;
+      }
       }
     };
     const auto data_ok=[&]{return world.BlockWorld.GetBlock(data)==8&&
