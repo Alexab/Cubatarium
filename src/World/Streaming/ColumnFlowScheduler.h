@@ -108,6 +108,13 @@ public:
   /// Replace a live ticket of a specific kind with a dependent repair kind.
   bool ReplaceColumnTicket(const ColumnWorkItem &item,
                            ColumnWorkKind expected_kind);
+  /// Observe the real next ticket before preparing fallible consumer ownership.
+  bool PeekOne(ColumnWorkItem &out) const noexcept
+  {
+    if (Heap.empty()) return false;
+    out = Heap.begin()->item;
+    return true;
+  }
   bool DrainOne(ColumnWorkItem &out);
   void Clear();
   /// Forget queued work for a column that has left the streamer's keep set.

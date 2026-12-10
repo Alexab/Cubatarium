@@ -871,8 +871,18 @@ int UColumnFlowExecutor::DrainBudget(UWorld &world, int n,
   std::vector<ColumnWorkItem> deferred;
   deferred.reserve(static_cast<size_t>(probe_budget));
   ColumnWorkItem work{};
-  while (drained < n && probed < probe_budget && SchedulerState.DrainOne(work))
+  while (drained < n && probed < probe_budget && SchedulerState.PeekOne(work))
   {
+    // The scheduler still owns this exact ticket while cold record admission
+    // can fail. After dequeue the durable kind protects deferred work and any
+    // exception before an executable successor accepts it.
+    auto &records = world.GetColumnRecords();
+    const auto intent_epoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    const auto intent_generation = records.GetFlowIntentGeneration();
+    const auto record_epoch = records.Birth.epoch;
+    auto &prepared_intent = records.NoteFlowIntent(work, intent_epoch,
+        MakeItemBirthProducer(world, ColumnRecordProducerKind::FlowTransfer, work));
+    if (!SchedulerState.DrainOne(work)) break;
     ++probed;
     const size_t kind_index = ColumnFlowKindIndex(work.kind);
     if (kind_index < 4)
@@ -944,8 +954,59 @@ int UColumnFlowExecutor::DrainBudget(UWorld &world, int n,
     const bool reserved_post_deadline_unit =
         deadline_exhausted_before && critical &&
         UFrameDeadline::Get().CriticalUnitsUsed() > critical_units_before;
+    ColumnWorkItem recovery = work;
+    recovery.cy = prepared_intent.cy;
+    recovery.priority = prepared_intent.priority;
+    recovery.scan_full_focus = prepared_intent.scan_full_focus;
+    const bool dispatched_scope_covers_intent =
+        (work.cy == recovery.cy || work.cy == kColumnWorkWholeColumnCy) &&
+        work.priority >= recovery.priority &&
+        (work.scan_full_focus || !recovery.scan_full_focus);
+    // New same-kind submissions made during admission must remain distinct
+    // from this stack-owned input. Restore by merging, never by overwriting.
+    prepared_intent = {};
+    const auto restore_intent = [&]() noexcept
+    {
+      if (decide_world_ != &world || records.Birth.epoch != record_epoch ||
+          records.GetFlowIntentGeneration() != intent_generation ||
+          world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch() != intent_epoch)
+        return;
+      const auto current = records.Records.find(PackColumnKey(work.column));
+      if (current != records.Records.end() &&
+          current->second.flow_intent_epoch == intent_epoch &&
+          current->second.flow_intent_generation == intent_generation)
+        current->second.flow_intent[kind_index].Merge(recovery);
+    };
+    const auto dispatch_key = MakeCooldownKey(work.column, work.kind);
+    const auto previous_dispatch = last_dispatch_frame_.find(dispatch_key);
+    const std::optional<int> previous_dispatch_frame =
+        previous_dispatch == last_dispatch_frame_.end()
+            ? std::nullopt : std::optional<int>{previous_dispatch->second};
+    const size_t previous_expiry_size = dispatch_expiry_.size();
     const auto dispatch_started = std::chrono::steady_clock::now();
-    AdvanceColumn(world, work, focus_ground_horiz, focus_radius, admit_batch);
+    try
+    {
+      AdvanceColumn(world, work, focus_ground_horiz, focus_radius, admit_batch);
+    }
+    catch (...)
+    {
+      restore_intent();
+      if (decide_world_ == &world && records.Birth.epoch == record_epoch &&
+          records.GetFlowIntentGeneration() == intent_generation)
+      {
+        const auto current = last_dispatch_frame_.find(dispatch_key);
+        if (!previous_dispatch_frame)
+          last_dispatch_frame_.erase(dispatch_key);
+        else if (current != last_dispatch_frame_.end())
+          current->second = *previous_dispatch_frame;
+        if (dispatch_expiry_.size() == previous_expiry_size + 1 &&
+            dispatch_expiry_.back().first == dispatch_key &&
+            dispatch_expiry_.back().second == frame_counter_)
+          dispatch_expiry_.pop_back();
+      }
+      throw;
+    }
+    if (!dispatched_scope_covers_intent) restore_intent();
     const double dispatch_ms =
         std::chrono::duration<double, std::milli>(
             std::chrono::steady_clock::now() - dispatch_started)
