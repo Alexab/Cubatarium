@@ -336,9 +336,20 @@ void UChunkEmergeCoordinator::BeginFrame(const ProceduralSettings &procedural,
 
 void UChunkEmergeCoordinator::EnqueueFaceDebtRepair(glm::ivec3 coord)
 {
-  if (PendingFaceDebtRepairSet_.insert(coord).second)
+  const auto [entry, inserted] = PendingFaceDebtRepairSet_.insert(coord);
+  if (inserted)
   {
-    PendingFaceDebtRepairs_.push_back(coord);
+    try
+    {
+      PendingFaceDebtRepairs_.push_back(coord);
+    }
+    catch (...)
+    {
+      // The durable debt remains at its producer. A membership marker may
+      // suppress retry only after the actual queue has accepted this input.
+      PendingFaceDebtRepairSet_.erase(entry);
+      throw;
+    }
   }
 }
 
