@@ -70,7 +70,7 @@ ColumnRecordBirthProducer UChunkEmergeCoordinator::MakeRecordBirthProducer(
   const auto clock=birth.clock.lock();
   if(SoftDeferPolicy.world!=&world||!clock||birth.world!=&world||
      birth.manager!=&world.GetBlockWorld().GetChunkManager()||!birth.frame||
-     !*birth.frame||*birth.frame==UINT64_MAX||birth.overflow||
+     *birth.frame==UINT64_MAX||birth.overflow||
      !birth.revision||birth.revision==UINT64_MAX||*clock==UINT64_MAX||
      kind<ColumnRecordProducerKind::CoordinatorSoftHeld||
      kind>ColumnRecordProducerKind::CoordinatorNeighborDebt)return {};
