@@ -6032,13 +6032,22 @@
       "B04_qualified": false,
       "M04_qualified": false,
       "N14_qualified": false
+    },
+    {
+      "id": "S4.02.A05.N14.M04.II.B04.DISPATCH_OWNERSHIP_REPAIR",
+      "status": "PASS_SCOPED_ORIGINAL19_40_CUSTODY_REPAIR_SIX_REGRESSIONS_B04_OPEN",
+      "certificate": "S4_02_A05_N14_M04_II_B04_DISPATCH_OWNERSHIP_PROGRESS_2026_12_10.json",
+      "sha256": "e66d3cd724779704019c977f956c6eaaf8eee75bcdf071d83523f2b15bf28194",
+      "B04_qualified": false,
+      "M04_qualified": false,
+      "N14_qualified": false
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "A05.N14.M04.II.B04:Original19 actual public operations and original40 refusal positions now frozen.18 earlier actual positives source-qualified by exact unchanged operation bodies plus current corrected case18 actual cold deferred Transfer;all19 positive source/data/consumers PASS,default1024/all4 partial admission/replay and actual rebind/clear generations proven. Case18 first failed only timer precondition before operation;bounded real clock exhaustion correction retained exact prior18 bodies and original failure. Original40 sweep stopped after27 attempts:26 actual PASS,one actual accepted-work custody FAIL14/3,13 still unexecuted. At refusal of original32-byte request4 in AdvanceColumn last_dispatch_frame_ insertion,actual DrainOne already erased Heap/Live ticket;previous successful scheduler transfer cleared that kind intent. World data and typed/common source survive,but queue/intent owner absent and identical public DrainBudget retry drains0. Independent216-reference actual/raw/source/owner map;not a reader failure and no production repair attempted yet. NEXT precise producer->queue->owner->install->consumer repair before more old runs:prepare actual durable world/executor/item intent while queue still owns ticket;only remove ticket after fallible record preparation succeeds. Across failed AdvanceColumn restore/retain exact4-kind input scope/priority/epoch/generation and incomplete cooldown/expiry bookkeeping without allocating;preserve newly submitted same-kind work and distinguish actual successful successor/legitimate no-op from retained continuation. Protect normal,deferred,cooldown and unbound pre-binding tickets. If preparation adds a real ingress,map it to the same actual logical producer;do not invent cold branches or shrink inventory/membership. Keep original19 IDs/all40 positions and original arrays explicit;observe any moved/new requests before denial and map rather than silently replace them. One counterexample reproduction already saved;one correction check next,not repeated unchanged failing runs. Then all40 affected refusal/retry obligations and original remaining B04 omission/context/passive/layout,current source-bound Release/native requirements,independent C01-C08 full B04 receipt/index/ledger/plan/commit/witness. B04 OPEN,M04 stays3/8 B01-B03,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve B05-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents/OS-disk enumeration,audit restart or weakened thresholds.",
+  "next_action": "A05.N14.M04.II.B04:Original dispatch custody failure14/3 repaired at current source with unchanged original actual fixture. Scheduler const PeekOne observes actual ticket;real FlowTransfer origin prepares durable current-world kind intent while queue still owns it,before dequeue. Deferred/cooldown work stays durable until successful transfer. Actual dispatch uses stack backup;failed admission merges exact retained scope/priority into current matching epoch/generation and rolls back incomplete cooldown/expiry without allocation. Newly submitted same-kind work is not overwritten;unserved wider scope remains retained. No new record/store/executor fields or heap owners. Original all41 physical rows retained plus genuine F05 before-dequeue preparation=42 physical,30 runtime+12 gated;logical B04 stays8 and original B03 logical11 retained. Original19 current positives PASS,every original request count/ordered array unchanged. All40 original refusal positions actual PASS,including formerly failing14/3 and previously unexecuted13;one successful14/3 correction reused without replay. Six actual affected Release/source/layout regressions PASS,total65 distinct processes;node/sentinel304,fixed source344,world19744/coallocated19760 unchanged. Independent312-reference receipt and required committed repair witness;historical14/3 FAIL and case18 timer preparation failure retained. Source proof reconstructs entire original other behavior by removing only registered custody guard and const Peek;original deadline/admission/AdvanceColumn/telemetry policy unchanged. No whole B04 yet. NEXT original C06:genuine actual F04 producer-argument omission with independent data/common source retained and expected semantic FAIL,exact source restoration;finite actual foreign/missing/stale/frame/epoch/generation/owner/context and8 passive query/strong-count/layout controls. Then C07 final source-bound affected Release/full fixture and required actual Flat/Full native dependency proof at frozen source;resolve new Flow classifications and custody dependency honestly,no old EXE relabeled current,no unnecessary full native53 replay. C08 independent original C01-C08/B04 receipt/index/ledger/plan/commit/witness only after all original gates PASS. B04 OPEN,M04 stays3/8 B01-B03,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve B05-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents/OS-disk enumeration,audit restart or weakened thresholds.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -10629,5 +10638,42 @@
       "bytes": 5097
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-actual-operations-r2/checkpoint-actual-attempt-r1/b04-actual-attempt.json"
+  },
+  "a05_n14_m04_b04_dispatch_ownership_progress_2026_12_10": {
+    "original_positive_cases": 19,
+    "current_positive_cases_passed": 19,
+    "original_refusal_positions": 40,
+    "current_refusal_positions_passed": 40,
+    "current_refusal_positions_failed": 0,
+    "current_refusal_positions_unexecuted": 0,
+    "original_ordered_request_arrays_unchanged": true,
+    "original14_3_custody_and_retry_repaired": true,
+    "previously_unexecuted13_now_passed": true,
+    "original_correction_not_reexecuted": true,
+    "current_regression_routes_passed": 6,
+    "distinct_successful_processes": 65,
+    "prior_physical_rows_retained": 41,
+    "current_physical_rows": 42,
+    "logical_B04_rows": 8,
+    "actual_prepare_before_dequeue": true,
+    "new_heap_owners": 0,
+    "new_record_store_executor_fields": 0,
+    "rollback_allocations": 0,
+    "record_node_bytes": 304,
+    "record_sentinel_bytes": 304,
+    "fixed_store_source_bytes": 344,
+    "world_bytes": 19744,
+    "world_coallocated_bytes": 19760,
+    "B04_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "status": "PASS_SCOPED_ORIGINAL19_40_CUSTODY_REPAIR_SIX_REGRESSIONS_B04_OPEN",
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B04_DISPATCH_OWNERSHIP_PROGRESS_2026_12_10.json",
+      "sha256": "e66d3cd724779704019c977f956c6eaaf8eee75bcdf071d83523f2b15bf28194",
+      "bytes": 5350
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-dispatch-repair-r1/checkpoint-repair-r1/b04-dispatch-repair.json"
   }
 }
