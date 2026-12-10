@@ -76,7 +76,7 @@ inline Json RunLegacyReadinessControls()
       Shared::Native::Require(actual==expected,"actual legacy physical readiness control");
     };
     Shared::Operation(f);check("actual_current_baseline",true);
-    mesh.MarkDirtyPriority(coord,MeshRevisionBumpReason::PriorityWorldCoreRepair);
+    mesh.MarkTerrainChunkMeshDirtySeamed({0,0,0},-48,-33,false,MeshRevisionBumpReason::PersistenceTerrainLoad);
     check("actual_unpublished_work",false);
     Shared::Operation(f);check("actual_work_rebuild",true);
     w.GetBlockWorld().SetBlock({9,-40,8},8);
