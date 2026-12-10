@@ -26,6 +26,7 @@
 #include "World/Streaming/ColumnFlowExecutor.h"
 #include "World/Streaming/ColumnFlowMeshOwnership.h"
 #include "World/Streaming/ColumnFlowScheduler.h"
+#include "World/Streaming/ColumnRecordProducerProtocol.h"
 #include "World/Streaming/ColumnJobGraph.h"
 #include "World/Streaming/ColumnRenderablePolicy.h"
 #include "World/Streaming/CyOrderPolicy.h"
@@ -60,6 +61,48 @@
 
 namespace cutum
 {
+ColumnRecordBirthProducer UChunkEmergeCoordinator::MakeRecordBirthProducer(
+    UWorld &world,ColumnRecordProducerKind kind,const glm::ivec3 &input,
+    glm::ivec3 position,uint64_t detail,uint64_t dependency,uint64_t required) const noexcept
+{
+  const auto &store=world.GetColumnRecords();
+  const auto &birth=store.Birth;
+  const auto clock=birth.clock.lock();
+  if(SoftDeferPolicy.world!=&world||!clock||birth.world!=&world||
+     birth.manager!=&world.GetBlockWorld().GetChunkManager()||!birth.frame||
+     !*birth.frame||*birth.frame==UINT64_MAX||birth.overflow||
+     !birth.revision||birth.revision==UINT64_MAX||*clock==UINT64_MAX||
+     kind<ColumnRecordProducerKind::CoordinatorSoftHeld||
+     kind>ColumnRecordProducerKind::CoordinatorNeighborDebt)return {};
+  ColumnRecordProducerProtocol protocol;
+  protocol.Position(input);protocol.Position(position);protocol.Count(1);
+  protocol.Add(detail);protocol.Add(dependency);protocol.Add(required);
+  protocol.Position(SoftDeferPolicy.focus_ground);
+  protocol.Add(static_cast<uint32_t>(SoftDeferPolicy.focus_radius));
+  const auto &cache=world.GetMeshService().GetCache();
+  const auto epoch=cache.GetCaptureStore().WorldEpoch();protocol.Add(epoch);
+  for(const auto coord:{input,position})
+  {
+    const auto *chunk=world.GetBlockWorld().GetChunkManager().GetChunk(coord);
+    protocol.Add(chunk?chunk->GetIncarnation():0);
+    protocol.Add(chunk?chunk->GetContentRevision():0);
+    protocol.Add(chunk?chunk->GetLightFieldRevision():0);
+    const auto published=cache.GetMeshPublishRevs(coord);
+    protocol.Add(published.geom_rev);protocol.Add(published.light_rev);
+    protocol.Add(cache.GetPublishCount(coord));
+  }
+  const auto *target=world.GetBlockWorld().GetChunkManager().GetChunk(position);
+  ColumnRecordProducerData data;
+  data.kind=kind;data.world=&world;data.owner=this;data.input=&input;data.position=position;
+  data.clock=birth.clock;data.frame=*birth.frame;data.input_revision=*clock;
+  data.source_revision=birth.revision;data.epoch=epoch;
+  data.incarnation=target?target->GetIncarnation():0;
+  data.light_revision=target?target->GetLightFieldRevision():0;
+  data.protocol=protocol.value;data.items=protocol.items;
+  data.min_y=position.y;data.max_y=position.y;
+  return ColumnRecordBirthProducer(std::move(data));
+}
+
 bool UChunkEmergeCoordinator::TryPromoteLitColumn(
     UWorld &world, glm::ivec2 col, UColumnFlowExecutor &executor)
 {
@@ -140,7 +183,9 @@ void UChunkEmergeCoordinator::OnSoftDeferHeld(glm::ivec3 chunk_coord)
   // A42b: never demote live LightRepair — that breaks remesh Capture
   // reserve / SoftDefer schedule fallthrough predicates.
   ColumnRecord &orec = world_ref.GetColumnRecords().GetOrCreate(
-      glm::ivec2(chunk_coord.x, chunk_coord.z));
+      glm::ivec2(chunk_coord.x, chunk_coord.z),
+      MakeRecordBirthProducer(world_ref,ColumnRecordProducerKind::CoordinatorSoftHeld,
+          chunk_coord,chunk_coord));
   ColumnWorkItem item{};
   item.column = glm::ivec2(chunk_coord.x, chunk_coord.z);
   item.kind = ColumnWorkKind::FirstMesh;
@@ -6948,7 +6993,9 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks4()
         world_ref.ClearStickyRemeshAfterLightColumn(col);
         // A41: LitDrawable publish clears LightRepair attempt.
         {
-          ColumnRecord &orec = world_ref.GetColumnRecords().GetOrCreate(col);
+          ColumnRecord &orec = world_ref.GetColumnRecords().GetOrCreate(col,
+              MakeRecordBirthProducer(world_ref,ColumnRecordProducerKind::CoordinatorLitCommitted,
+                  chunk_coord,chunk_coord));
           orec.visual_obligation = VisualObligation::LitDrawable;
           orec.visual_attempt_id = 0;
           orec.visual_deadline_ms = 0;
@@ -6958,7 +7005,9 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks4()
         // Cutover ON → no column ClearFaceDebt (dual-path ban / rollback OFF).
         if (ChunkDemandAllowsColumnFaceDebtClear())
         {
-          world_ref.GetColumnRecords().ClearFaceDebt(col);
+          world_ref.GetColumnRecords().ClearFaceDebt(col,-1,
+              MakeRecordBirthProducer(world_ref,ColumnRecordProducerKind::CoordinatorCommittedClear,
+                  chunk_coord,chunk_coord,static_cast<uint32_t>(-1)));
         }
         if (kChunkDemandShadow() || ChunkDemandCutoverEnabled())
         {
@@ -7036,7 +7085,9 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks5()
         const glm::ivec2 col(chunk_coord.x, chunk_coord.z);
         // FaceDebt census only — Dirty admission stays at mismatch writers
         // (material / PublishedEmpty), not light-accepted Retain.
-        world_ref.GetColumnRecords().NoteFaceDebt(col);
+        world_ref.GetColumnRecords().NoteFaceDebt(col,-1,
+            MakeRecordBirthProducer(world_ref,ColumnRecordProducerKind::CoordinatorFaceDebt,
+                chunk_coord,chunk_coord,static_cast<uint32_t>(-1)));
         EnqueueFaceDebtRepair(chunk_coord);
         // A37 H2: single authority gate (cutover ⇒ authority).
         if (ChunkDemandAuthorityEnabled())
@@ -7255,7 +7306,9 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks7()
         }
         else
         {
-          world_ref.GetColumnRecords().ApplyFaceDebtMask(col, mask);
+          world_ref.GetColumnRecords().ApplyFaceDebtMask(col, mask,
+              MakeRecordBirthProducer(world_ref,ColumnRecordProducerKind::CoordinatorFaceMask,
+                  chunk_coord,chunk_coord,mask));
           EnqueueFaceDebtRepair(chunk_coord);
         }
         world_ref.NoteUnfinishedColumnDirty(col);
@@ -7309,8 +7362,12 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks9()
         }
         UWorld &world_ref = *world_ptr;
         const glm::ivec2 col(chunk_coord.x, chunk_coord.z);
-        world_ref.GetColumnRecords().NotePublishProgress(col);
-        ColumnRecord &rec = world_ref.GetColumnRecords().GetOrCreate(col);
+        world_ref.GetColumnRecords().NotePublishProgress(col,
+            MakeRecordBirthProducer(world_ref,ColumnRecordProducerKind::CoordinatorPublishProgress,
+                chunk_coord,chunk_coord));
+        ColumnRecord &rec = world_ref.GetColumnRecords().GetOrCreate(col,
+            MakeRecordBirthProducer(world_ref,ColumnRecordProducerKind::CoordinatorPublishFollowup,
+                chunk_coord,chunk_coord));
         if (rec.visual == ColumnVisualState::NeedRelight ||
             rec.visual == ColumnVisualState::NeedRemesh ||
             rec.visual == ColumnVisualState::Ready)
@@ -7335,7 +7392,9 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks10()
         if (ChunkDemandAllowsColumnFaceDebtClear())
         {
           world_ref.GetColumnRecords().ClearFaceDebt(
-              glm::ivec2(chunk_coord.x, chunk_coord.z));
+              glm::ivec2(chunk_coord.x, chunk_coord.z),-1,
+              MakeRecordBirthProducer(world_ref,ColumnRecordProducerKind::CoordinatorFirstCoverage,
+                  chunk_coord,chunk_coord,static_cast<uint32_t>(-1)));
         }
         if (kChunkDemandShadow() || ChunkDemandCutoverEnabled())
         {
@@ -7509,7 +7568,10 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks10()
             continue;
           }
           world_ref.GetColumnRecords().NoteFaceDebt(glm::ivec2(n.x, n.z),
-                                                    face_toward);
+                                                    face_toward,
+              MakeRecordBirthProducer(world_ref,
+                  ColumnRecordProducerKind::CoordinatorNeighborDebt,chunk_coord,n,
+                  static_cast<uint32_t>(face_toward),peer_pub,required));
           if (face_toward >= 0 && face_toward <= 5)
           {
             demand.NoteFaceDebt(n, static_cast<uint8_t>(1u << face_toward),

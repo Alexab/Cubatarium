@@ -5,6 +5,7 @@
 #include "World/Chunks/ChunkManager.h"
 #include "World/Streaming/SoftDeferFramePolicy.h"
 #include "World/Streaming/StreamingPressure.h"
+#include "World/Streaming/ColumnRecordBirthSource.h"
 
 #include <cstdint>
 #include <deque>
@@ -65,6 +66,9 @@ public:
                                   UColumnFlowExecutor &executor);
 
 private:
+  ColumnRecordBirthProducer MakeRecordBirthProducer(UWorld &world,
+      ColumnRecordProducerKind kind,const glm::ivec3 &input,glm::ivec3 position,
+      uint64_t detail=0,uint64_t dependency=0,uint64_t required=0) const noexcept;
   auto MakeStoredInstallSoftDeferCallbacks0();
   auto MakeStoredInstallSoftDeferCallbacks1();
   auto MakeStoredInstallSoftDeferCallbacks2();

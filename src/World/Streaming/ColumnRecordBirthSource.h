@@ -15,7 +15,9 @@ enum class ColumnRecordProducerKind : unsigned
 {
   Unknown,WorldPending,WorldEmerge,WorldRenderReady,WorldFocusRepair,WorldSettledRepair,
   PlanEntry,PlanStall,PlanDarkRepair,PlanProgress,RelitSnapshot,RelitTerminal,
-  FlowStage,FlowRetirement,FlowTruth,FlowWorldIntent,FlowTransfer,FlowEnqueue,FlowWork,FlowFocus,Count
+  FlowStage,FlowRetirement,FlowTruth,FlowWorldIntent,FlowTransfer,FlowEnqueue,FlowWork,FlowFocus,
+  CoordinatorSoftHeld,CoordinatorLitCommitted,CoordinatorCommittedClear,CoordinatorFaceDebt,
+  CoordinatorFaceMask,CoordinatorPublishProgress,CoordinatorPublishFollowup,CoordinatorFirstCoverage,CoordinatorNeighborDebt,Count
 };
 
 struct ColumnRecordProducerData
@@ -55,6 +57,7 @@ public:
 private:
   friend class UWorld;
   friend class UColumnFlowExecutor;
+  friend class UChunkEmergeCoordinator;
   explicit ColumnRecordBirthProducer(ColumnRecordProducerData data) noexcept :Data(std::move(data)){}
   ColumnRecordProducerData Data;
 };

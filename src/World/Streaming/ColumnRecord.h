@@ -406,6 +406,7 @@ public:
 private:
   friend class UWorld;
   friend class UColumnFlowExecutor;
+  friend class UChunkEmergeCoordinator;
   friend struct CooperativeTerrainLifecycleSourceProbe;
   void BindBirthSource(const void *world,const void *manager,const std::shared_ptr<const uint64_t> &clock,const uint64_t *frame) noexcept
   {Birth.world=world;Birth.manager=manager;Birth.clock=clock;Birth.frame=frame;}
