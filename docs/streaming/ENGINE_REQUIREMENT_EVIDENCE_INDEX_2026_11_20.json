@@ -5993,13 +5993,25 @@
       "C06_qualified": false,
       "full_B03_qualified": false,
       "full_B05_qualified": false
+    },
+    {
+      "id": "S4.02.A05.N14.M04.II.B03",
+      "status": "PASS_ORIGINAL_B03_C01_C06_REQUIRES_COMMITTED_WITNESS",
+      "certificate": "S4_02_A05_N14_M04_II_B03_WORLD_WRITERS_ACCEPTANCE_2026_12_10.json",
+      "sha256": "24ca51dc4427786092a77dccf721e949c76e2a1ca3a7f3621f42b5ac9d4cbe09",
+      "original_B03_C01_C06_qualified": true,
+      "G06_qualified": true,
+      "M04_qualified": false,
+      "N14_qualified": false,
+      "full_B05_qualified": false,
+      "full_S0_S6_qualified": false
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "A05.N14.M04.II.B03.C06: Final original C02 positives8 and83 exact original refusal positions now actually executed at fd2b97b9/current ordinary Release0979e186,91 fresh processes,original ordered request arrays unchanged. All actual refusal/data/intent/map/telemetry/source/identical-retry checks passed;independent raw and terminal reader plus committed scoped witness required. Native53+trusted4 already qualified by current38/prior explicit Full19;all original74 unit/dependency and371/1963 controls retained with accepted source bridge,no historical runs relabeled current. NEXT: reconcile current9 routes and genuine World source-omission/exact-restoration evidence with precise unchanged dependency proof;refresh exact41 physical/11 logical owner/input/dominance map including accepted real sticky successor;independent full C01-C06/B03 acceptance,receipt/index/ledger/plan,commit/witness. C04/C06/B03/G06/fullB05 aggregate still OPEN,B03 accepted4/6,M04 2/8,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve B04-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents/OS-disk enumeration.",
+  "next_action": "A05.N14.M04.II.B03 original C01-C06 fully accepted at source fd2b97b9,with required committed B03 witness. Original40physical rows retained plus W02 preparation=41physical/11logical,current9 Release routes,final8 positives/all83 exact cutoffs,all original74 unit cases/1290 logical positions (1283 historical actual refusals,11 guarded original absences,4 additional current sites),native53+trusted4 qualified via actual current38/prior explicit Full19 and separately retained actual G01 Full proof. Full original371 notification/finalization positions/F1-F3/L1-L6,7 positive bridges and1963 acceptance-reader controls source-qualified. Genuine actual World Emerge source omission exit1/boundary[true,true,false],data preserved,exact restoration and currentP1-P3 retained. Real Standard/Consume Full/Flat trusted sticky predecessor->actual current publication->maintenance retirement resolves original C04;unused production sticky_owned hook remains honestly false. Independent1254-reference original C01-C06 proof. B03/G06 complete;M04 now3/8 B01-B03 only,phase1/3,N14 stays3/8,A05 13/32,35/42 packages,23 cards unchanged. NEXT B04:freeze actual ColumnFlow producer->queue->owner->install->consumer and source preimages for EnqueueForWorld/TransferToScheduler/Enqueue/stage/truth/work/focus/alias retirement;reuse accepted M01-M03/common B01-B02 and exact original four-intent scheduler/replay/refusal receipts where dependencies unchanged. Register finite real input cases,all four intent kinds/default bounded scheduler pressure,partial acceptance,exact cy/priority/scan/epoch/generation and same-input retry/retarget/rebind;genuine source omission/control/restoration,commands/timeouts/artifacts BEFORE production edits. Noncreating retirement stays noncreating. No new acceptance levels or full audit restart. Preserve B05-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/OS-disk enumeration.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -10437,5 +10449,72 @@
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-final83-current-r2/checkpoint-final83-r1/final83-acceptance.json",
     "B03_contract_cases": "4/6"
+  },
+  "a05_n14_m04_b03_final_acceptance_2026_12_10": {
+    "current_physical_rows": 41,
+    "original_physical_rows_retained": 40,
+    "logical_producers": 11,
+    "current_release_routes": 9,
+    "final_positive_processes": 8,
+    "final_original_refusal_processes": 83,
+    "source_qualified_unit_cases": 74,
+    "unit_original_logical_positions": 1290,
+    "unit_historical_actual_refusals": 1283,
+    "guarded_original_absences": 11,
+    "additional_current_sites": 4,
+    "current_native_cases": 38,
+    "source_qualified_prior_Full_cases": 19,
+    "original_native53_and_trusted4": 57,
+    "G01_Full_native_separately_retained": true,
+    "original_notification_finalization_positions": 371,
+    "original_lifecycle_cases": [
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L5",
+      "L6"
+    ],
+    "reader_controls": 1963,
+    "genuine_omission_controls_retained": 1,
+    "C01_complete": true,
+    "C02_complete": true,
+    "C03_complete": true,
+    "C04_complete": true,
+    "C05_complete": true,
+    "C06_complete": true,
+    "G06_complete": true,
+    "B03_complete": true,
+    "M04_complete": false,
+    "N14_complete": false,
+    "B05_complete": false,
+    "full_S0_S6_complete": false,
+    "remaining_M04_cases": [
+      "B04",
+      "B05",
+      "B06",
+      "B07",
+      "B08"
+    ],
+    "status": "PASS_ORIGINAL_B03_C01_C06_REQUIRES_COMMITTED_WITNESS",
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B03_WORLD_WRITERS_ACCEPTANCE_2026_12_10.json",
+      "sha256": "24ca51dc4427786092a77dccf721e949c76e2a1ca3a7f3621f42b5ac9d4cbe09",
+      "bytes": 10642
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-final-aggregate-r1/checkpoint-b03-r1/b03-acceptance.json",
+    "completed_B03_contract_cases": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06"
+    ],
+    "remaining_B03_contract_cases": [],
+    "B03_contract_cases": "6/6",
+    "M04_cases": "3/8",
+    "N14_cases": "3/8",
+    "A05_cases": "13/32"
   }
 }

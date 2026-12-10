@@ -1,0 +1,201 @@
+{
+  "current_physical_rows": 41,
+  "original_physical_rows_retained": 40,
+  "logical_producers": 11,
+  "current_release_routes": 9,
+  "final_positive_processes": 8,
+  "final_original_refusal_processes": 83,
+  "source_qualified_unit_cases": 74,
+  "unit_original_logical_positions": 1290,
+  "unit_historical_actual_refusals": 1283,
+  "guarded_original_absences": 11,
+  "additional_current_sites": 4,
+  "current_native_cases": 38,
+  "source_qualified_prior_Full_cases": 19,
+  "original_native53_and_trusted4": 57,
+  "G01_Full_native_separately_retained": true,
+  "original_notification_finalization_positions": 371,
+  "original_lifecycle_cases": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+  ],
+  "reader_controls": 1963,
+  "genuine_omission_controls_retained": 1,
+  "C01_complete": true,
+  "C02_complete": true,
+  "C03_complete": true,
+  "C04_complete": true,
+  "C05_complete": true,
+  "C06_complete": true,
+  "G06_complete": true,
+  "B03_complete": true,
+  "M04_complete": false,
+  "N14_complete": false,
+  "B05_complete": false,
+  "full_S0_S6_complete": false,
+  "remaining_M04_cases": [
+    "B04",
+    "B05",
+    "B06",
+    "B07",
+    "B08"
+  ],
+  "schema": "s4.02.original-b03-world-writers-acceptance.v1",
+  "date": "2026-12-10",
+  "status": "PASS_ORIGINAL_B03_C01_C06_REQUIRES_COMMITTED_WITNESS",
+  "tested_head": "c9127a48e2ea4de1814dc8023f9672be26760185",
+  "source_sha256": "fd2b97b9ca9f9c30dbd4a22bd3b61d79232e21661eb22912e637aad8625bf244",
+  "original_gates": [
+    {
+      "id": "C01",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-final-aggregate-r1\\current-inventory.json",
+          "sha256": "d3e9324196de6d65b049b362904def301ed51f85100529b134dd206605a4a75f",
+          "bytes": 27618
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-final-aggregate-r1\\current-owner-input-dominance-map.json",
+          "sha256": "af44a40a0a0e42721f5b10ea501f0c55da1a8d998cd8529d8a6cc941a9840e65",
+          "bytes": 228290
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-final83-current-r2\\independent-verification.json",
+          "sha256": "b7c8433370301a9aad94564d3e62c39fe1721d68b06be005285134caf876e822",
+          "bytes": 157402
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-final83-current-r2\\checkpoint-final83-r1\\final83-acceptance.json",
+          "sha256": "a052e1e3ae6db948146524e3b1227da10babf6903c0f0647ec534fe74d31c357",
+          "bytes": 1012
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-post-flat-fix-r1\\dependency-table.json",
+          "sha256": "cdc09e4120f8964f0b8c0061c714f93f377b4826cd8bfa569c999d52ea14cd7d",
+          "bytes": 467802
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-post-flat-fix-r1\\unit-dependency-dispositions.json",
+          "sha256": "8350170b730fcf081d6c532edf129e0de100a1734f7dd63f12083871e933384f",
+          "bytes": 70915
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-post-flat-fix-resume-r2\\native57-independent-verification.json",
+          "sha256": "79ed52a612b0dcbe96ac59b1b591a2dad9ce353d2b20b9239441c9b9b565110a",
+          "bytes": 235318
+        }
+      ]
+    },
+    {
+      "id": "C04",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-final-aggregate-r1\\current-owner-input-dominance-map.json",
+          "sha256": "af44a40a0a0e42721f5b10ea501f0c55da1a8d998cd8529d8a6cc941a9840e65",
+          "bytes": 228290
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c06-post-flat-fix-resume-r2\\checkpoint-native57-r1\\native57-acceptance.json",
+          "sha256": "bf83df96874530b3b394bb06f5d6f39cd5f80f9e421ee06485464e231d18a3b6",
+          "bytes": 1141
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-sync-revision-domain-execution-r3\\checkpoint-current-renderer-faults-r1\\current-renderer-faults-acceptance.json",
+          "sha256": "20aacd42b1a6c944c131e3a21a2777832a9b3dd5527d983f420951809e705c03",
+          "bytes": 1184
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-c04-native4-execution-r1\\current-unit-bridge-outcome.json",
+          "sha256": "2a3ecd6fb60a3e32197b64ed81aeb313c1787a601f5d4aab4575801a29100c0e",
+          "bytes": 4005
+        }
+      ]
+    },
+    {
+      "id": "C05",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-final-aggregate-r1\\source-control-qualification.json",
+          "sha256": "6fbbef3579559f86236132feaaa99db7bcc3ec7080d11bf813fee4a13aec4f12",
+          "bytes": 9443
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-final-aggregate-r1\\positive-provenance-r1\\raw.json",
+          "sha256": "2a1f0a760e1fae5d3a12da465eff82515e1b79b800d64052f2618a2e8c6e66f2",
+          "bytes": 1483
+        }
+      ]
+    },
+    {
+      "id": "C06",
+      "verdict": "PASS",
+      "evidence": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-final-aggregate-r1\\source-freeze.json",
+          "sha256": "7b087d9c64511f3b4c7002ac96e0816e129c0333777154502dff78bad30f76ed",
+          "bytes": 340750
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-final-aggregate-r1\\affected-outcome.json",
+          "sha256": "d752a8d9014964ba39f7af157a76ad784052d702964776610004c0cd4b5cf6b5",
+          "bytes": 339899
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-final-aggregate-r1\\positive-build-r1\\outcome.json",
+          "sha256": "05cfe1b1972e78e4bf78d9c5925a000f67b40032e715bbcb42e14b0486b11307",
+          "bytes": 339499
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-final-aggregate-r1\\independent-verification.json",
+    "sha256": "edc4f9695d76421df9d33777c1ab702d38fe4fcabad9e40c08c72a77f996dbfa",
+    "bytes": 375353
+  },
+  "owner_input_dominance": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-final-aggregate-r1\\current-owner-input-dominance-map.json",
+    "sha256": "af44a40a0a0e42721f5b10ea501f0c55da1a8d998cd8529d8a6cc941a9840e65",
+    "bytes": 228290
+  },
+  "source_control_qualification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-final-aggregate-r1\\source-control-qualification.json",
+    "sha256": "6fbbef3579559f86236132feaaa99db7bcc3ec7080d11bf813fee4a13aec4f12",
+    "bytes": 9443
+  },
+  "parent_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_II_M04_II_B03_WORLD_WRITERS_CONTRACT_2026_12_04.json",
+    "sha256": "d2928ea47575c0334556f968fd7037be95e198fddb009ff9bd866d4c340eea02",
+    "bytes": 14527
+  },
+  "final_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_B03_G06_FINAL_CONTRACT_2026_12_05.json",
+    "sha256": "74af765107aecbc783a8f718e376d12cfd23f98e5c387d62305a42b08a83fa28",
+    "bytes": 5969
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-final-aggregate-r1/checkpoint-b03-r1/b03-acceptance.json",
+  "verified_reference_count": 1254,
+  "scope": "Only original B03 and G06 close. M04 B01-B03 accepted3/8;B04-B08 remain OPEN. No new package,execution-card,M04,N14,A05,B05 or full S0-S6 acceptance.",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "next_action": "A05.N14.M04.II.B03 original C01-C06 fully accepted at source fd2b97b9,with required committed B03 witness. Original40physical rows retained plus W02 preparation=41physical/11logical,current9 Release routes,final8 positives/all83 exact cutoffs,all original74 unit cases/1290 logical positions (1283 historical actual refusals,11 guarded original absences,4 additional current sites),native53+trusted4 qualified via actual current38/prior explicit Full19 and separately retained actual G01 Full proof. Full original371 notification/finalization positions/F1-F3/L1-L6,7 positive bridges and1963 acceptance-reader controls source-qualified. Genuine actual World Emerge source omission exit1/boundary[true,true,false],data preserved,exact restoration and currentP1-P3 retained. Real Standard/Consume Full/Flat trusted sticky predecessor->actual current publication->maintenance retirement resolves original C04;unused production sticky_owned hook remains honestly false. Independent1254-reference original C01-C06 proof. B03/G06 complete;M04 now3/8 B01-B03 only,phase1/3,N14 stays3/8,A05 13/32,35/42 packages,23 cards unchanged. NEXT B04:freeze actual ColumnFlow producer->queue->owner->install->consumer and source preimages for EnqueueForWorld/TransferToScheduler/Enqueue/stage/truth/work/focus/alias retirement;reuse accepted M01-M03/common B01-B02 and exact original four-intent scheduler/replay/refusal receipts where dependencies unchanged. Register finite real input cases,all four intent kinds/default bounded scheduler pressure,partial acceptance,exact cy/priority/scan/epoch/generation and same-input retry/retarget/rebind;genuine source omission/control/restoration,commands/timeouts/artifacts BEFORE production edits. Noncreating retirement stays noncreating. No new acceptance levels or full audit restart. Preserve B05-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved;no unsupported forecast. Root sequential,Release only,no agents/OS-disk enumeration."
+}
