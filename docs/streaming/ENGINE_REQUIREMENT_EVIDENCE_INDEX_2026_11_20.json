@@ -6132,13 +6132,22 @@
       "B05_qualified": false,
       "M04_qualified": false,
       "N14_qualified": false
+    },
+    {
+      "id": "S4.02.A05.N14.M04.II.B05.O06_OPERANDS",
+      "status": "PASS_CAPTURED_UNCHANGED_O06_FAIL_ACTUAL_READINESS_GATES",
+      "certificate": "S4_02_A05_N14_M04_II_B05_O06_OPERANDS_PROGRESS_2026_12_11.json",
+      "sha256": "6ce1094747d56f7b36419b950265967dd4c95483b632ada10416ca6a7f140a86",
+      "B05_qualified": false,
+      "M04_qualified": false,
+      "N14_qualified": false
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "A05.N14.M04.II.B05 scoped synchronous baked notification repair accepted at positive/dependency scope only. Actual original O03 LightRepair hold preserves exact attempt/deadline/record/birth/predecessor then actual current LitDrawable successor;O07/O09 Flat legacy/default now execute real first-coverage/LitDrawable callbacks;O08 Full default retains other-Y debt63. Current original5 attempted:4 PASS,mandatory O06 Full legacy still FAIL,current publication gate false;not an expected negative control and no aggregate B05 PASS. Actual compiled old/new bounded ticket56 bytes,optional64,alignment8;two immutable notification flags consume old padding,no dynamic owner growth. Existing source/identity/retry stages preserved by exact whole-engine inverse. Affected sync Full/Flat and first-paint Flat sync all3 actual Release GL PASS. Independent55-reference proof. Four successful operation arrays frozen before any denial:146 original cutoff slots,none executed. Original31/nonGL108 accepted history retained;35/51 positive operations now have scoped evidence,16 remain unqualified. NEXT O06 inspect exact live publication/readiness operands before changing engine:current world/chunk/catalog/capture identities,settlement certificate,desired/published geom/light/coverage,mesh/input readiness and outstanding owners. Earlier source map says demand lifecycle publication writers are disabled in legacy while Full readiness consumes them;do not assume demand record absent because NoteChunkSliceLightCalculationSettled itself writes settlement. Preserve actual O06 original59 allocation observations;do not change original legacy regime,inject demand readiness,clear records or relax current gate. Resolve only demonstrated dependency with finite negative controls and exact source proof. Then original physical15 O37-O51,all measured physical cutoffs and true debt/intent retention;C06 genuine E01 omission/context/passive/exact restoration,C07 final Release/native/dependencies and C08 full receipt/witness. Shared native first5 code exists but canonical current application build/wrapper gate/native execution still OPEN. B05 OPEN,M04 4/8 B01-B04,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve all B06-B08/M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V and all S0-S6 stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds.",
+  "next_action": "A05.N14.M04.II.B05 O06 actual readiness operands captured at unchanged original legacy Full operation. Independent16-reference proof,entire old raw equals current after removing only added readonly operands;all original59 ordinary requests unchanged. Actual mandatory O06 still FAIL,not accepted/not an expected negative control. Actual current calculation certificate,settlement,chunk/catalog/source inputs,drawable/lit mesh,world epoch/incarnation,published/meshed/current light1,current/published geometry1 all valid;no dirty/inflight/remesh/GPU/capture owner. Exactly two failing conditions:desired demand geometry1/light1 versus skipped demand published geometry0/light0. AuthorityOFF/cutoverOFF gates publication lifecycle writers while shared Full readiness consumes their shadow totals. Demand record itself EXISTS and its current settlement is valid;earlier absent-record explanation superseded. NEXT register finite authority-bound readiness applicability repair and real negative controls before code. Preserve unconditional actual current mesh/geometry/lighting/input-certificate/settlement/owner gates;apply demand desire-vs-published lifecycle comparisons only when their lifecycle authority is enabled. No readiness injection,record removal,authority/profile change or relaxed physical truth. Actual edits,unpublished work and stale neighbor light certificates must remain rejected in legacy;authorityON/default path must retain exact old semantics. Recheck original O06/59 sequence and affected current-source Full/Flat/default positive cases. Original35/51 scoped positive evidence retained,16 physical positive cases remain OPEN,146 measured physical cutoffs not executed;original31/nonGL108 accepted history retained. Then physical15 O37-O51,all physical cutoffs,C06 genuine omission/context/passive/restoration,C07 final Release/native/dependencies and C08 full receipt/witness. Shared native first5 still needs canonical current build,wrapper gate and actual native execution. B05 OPEN,M04 4/8 B01-B04,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve all remaining A/V and original S0-S6 scope and stage exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -11214,5 +11223,69 @@
       "bytes": 5838
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-physical-notification-repair-r1/checkpoint-notification-r1/b05-notification-repair.json"
+  },
+  "a05_n14_m04_b05_o06_operands_progress_2026_12_11": {
+    "original_case_id": "O06",
+    "actual_original_case_status": "FAIL",
+    "case_accepted": false,
+    "original_operation_and_raw_unchanged_except_added_operands": true,
+    "all_original59_requests_unchanged": true,
+    "engine_source_unchanged": true,
+    "original_legacy_regime_preserved": true,
+    "actual_failed_gate_names": [
+      "desired_light_published",
+      "desired_geometry_published"
+    ],
+    "actual_readiness": {
+      "authority": false,
+      "cache_inputs_current": true,
+      "complete_sampling_calculation": true,
+      "current_block_id": 257,
+      "current_geom": 1,
+      "current_incarnation": 1,
+      "current_light": 1,
+      "current_settlement": true,
+      "current_world_epoch": 1,
+      "cutover": false,
+      "demand_has_settled_light": true,
+      "demand_incarnation": 1,
+      "demand_present": true,
+      "demand_published_geom": 0,
+      "demand_published_light": 0,
+      "demand_settled_block_id": 257,
+      "demand_settled_light": 1,
+      "demand_world_epoch": 1,
+      "desired_coverage": 0,
+      "desired_geom": 1,
+      "desired_light": 1,
+      "dirty": false,
+      "drawable": true,
+      "gpu_extract": false,
+      "has_mesh_satisfying_column_ready": true,
+      "inflight": false,
+      "lit_face": true,
+      "meshed_light": 1,
+      "pending_capture": false,
+      "pending_gpu_apply": false,
+      "provisional": false,
+      "published_geom": 1,
+      "published_light": 1,
+      "remesh_after_apply": false,
+      "world_current": false
+    },
+    "independent_readiness_predicate_matches_actual": true,
+    "initial_runner_metadata_count_error_preserved": true,
+    "actual_process_replayed": false,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "status": "PASS_CAPTURED_UNCHANGED_O06_FAIL_ACTUAL_READINESS_GATES",
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_O06_OPERANDS_PROGRESS_2026_12_11.json",
+      "sha256": "6ce1094747d56f7b36419b950265967dd4c95483b632ada10416ca6a7f140a86",
+      "bytes": 5631
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-o06-readiness-operands-r1/checkpoint-operands-r1/b05-o06-operands.json"
   }
 }
