@@ -8,19 +8,57 @@ using Json=nlohmann::json;
 inline bool Implemented(int n){return n==0||n==1||n==3||n==4||(n>=9&&n<=35);}
 struct Witness
 {
-  UWorld &world;UChunkEmergeCoordinator &owner;glm::ivec3 coord;
+  UWorld &world;UColumnRecordStore &records;UChunkRenderDemandStore &demands;
+  UChunkEmergeCoordinator &owner;glm::ivec3 coord;
   ColumnRecordProducerKind kind;ColumnRecordBirthCell api;int value{};
   uint64_t epoch{},incarnation{},light{};
   std::array<size_t,1024> sizes{};size_t attempts{},nodes{};
   bool common{true},semantic{true};
+  uint8_t record_debt_seen{},peer_debt_seen{},overlay_debt_seen{},intent_mask_seen{};
+  uint64_t intent_epoch_seen{},intent_generation_seen{};
+  std::array<ColumnFlowIntent,4> intents_seen{};
+  bool accepted_intents_consistent{true};
+  static bool Covers(const ColumnFlowIntent &current,const ColumnFlowIntent &accepted) noexcept
+  {
+    return current.pending&&current.priority>=accepted.priority&&
+        (current.cy==accepted.cy||current.cy==kColumnWorkWholeColumnCy)&&
+        (current.scan_full_focus||!accepted.scan_full_focus);
+  }
+  bool AcceptedIntentsPreserved() const noexcept
+  {
+    if(!accepted_intents_consistent)return false;
+    if(!intent_mask_seen)return true;
+    const auto *record=records.Find({coord.x,coord.z});
+    if(!record||record->flow_intent_epoch!=intent_epoch_seen||
+        record->flow_intent_generation!=intent_generation_seen)return false;
+    for(unsigned n=0;n<4;++n)if((intent_mask_seen&(1u<<n))&&!Covers(record->flow_intent[n],intents_seen[n]))return false;
+    return true;
+  }
   static inline Witness *Active{};
   static void Observe(size_t bytes) noexcept
   {
     auto *w=Active;if(!w)return;
     if(w->attempts<w->sizes.size())w->sizes[w->attempts]=bytes;
     ++w->attempts;
-    auto &store=w->world.GetColumnRecords();const glm::ivec2 col(w->coord.x,w->coord.z);
-    if(bytes!=304||store.Find(col))return;
+    auto &store=w->records;const glm::ivec2 col(w->coord.x,w->coord.z);
+    const auto *record=store.Find(col);
+    if(record)
+    {
+      w->record_debt_seen=static_cast<uint8_t>(w->record_debt_seen|record->face_debt_mask);
+      for(unsigned n=0;n<4;++n)if(record->flow_intent[n].pending)
+      {
+        if(!w->intent_mask_seen){w->intent_epoch_seen=record->flow_intent_epoch;w->intent_generation_seen=record->flow_intent_generation;}
+        w->accepted_intents_consistent&=record->flow_intent_epoch==w->intent_epoch_seen&&record->flow_intent_generation==w->intent_generation_seen;
+        if(w->intent_mask_seen&(1u<<n))w->accepted_intents_consistent&=Covers(record->flow_intent[n],w->intents_seen[n]);
+        w->intents_seen[n]=record->flow_intent[n];w->intent_mask_seen=static_cast<uint8_t>(w->intent_mask_seen|(1u<<n));
+      }
+    }
+    if(const auto *demand=w->demands.Find(w->coord))
+    {
+      w->peer_debt_seen=static_cast<uint8_t>(w->peer_debt_seen|demand->peer_face_debt_mask);
+      w->overlay_debt_seen=static_cast<uint8_t>(w->overlay_debt_seen|demand->overlay_face_debt_mask);
+    }
+    if(bytes!=304||record)return;
     const auto source=store.ReadBirthSource();if(!source.has_last||source.last.column!=col)return;
     ++w->nodes;
     w->common&=source.Known()&&source.world==&w->world&&source.store==&store&&
@@ -53,9 +91,9 @@ inline Json Run(int selected,int prefix=-1)
     {"physical_publication_consumer_qualified",false}};
   if(selected<0)
   {
-    out["cases"]=Json::array();bool complete=true;
-    for(int n=0;n<51;++n){auto row=Run(n,-1);complete&=row["status"]!="FAIL"&&row.value("implemented",false);out["cases"].push_back(std::move(row));}
-    out["status"]=complete?"PASS_ALL51_OPERATIONS_REQUIRES_ORIGINAL_CUTOFFS_AND_FULL_B05":"INCOMPLETE_ORIGINAL51_OPERATIONS";
+    out["cases"]=Json::array();bool complete=true,failed=false;
+    for(int n=0;n<51;++n){auto row=Run(n,-1);failed|=row["status"]=="FAIL";complete&=row.value("implemented",false);out["cases"].push_back(std::move(row));}
+    out["status"]=failed?"FAIL":(complete?"PASS_ALL51_OPERATIONS_REQUIRES_ORIGINAL_CUTOFFS_AND_FULL_B05":"INCOMPLETE_ORIGINAL51_OPERATIONS");
     return out;
   }
   if(selected>=51||prefix<-1){out["exception"]="original finite O01-O51 index/prefix";return out;}
@@ -96,7 +134,8 @@ inline Json Run(int selected,int prefix=-1)
     const auto kind=hold?ColumnRecordProducerKind::CoordinatorSoftHeld:
         (debt?ColumnRecordProducerKind::CoordinatorFaceDebt:ColumnRecordProducerKind::CoordinatorFaceMask);
     const auto api=hold?ColumnRecordBirthCell::Raw:(debt?ColumnRecordBirthCell::FaceDebt:ColumnRecordBirthCell::FaceMask);
-    Witness watch{world,owner,coord,kind,api,hold?0:(debt?-1:int(mask)),epoch,chunk->GetIncarnation(),chunk->GetLightFieldRevision()};
+    auto &demand_store=world.GetRenderDemandStore();
+    Witness watch{world,store,demand_store,owner,coord,kind,api,hold?0:(debt?-1:int(mask)),epoch,chunk->GetIncarnation(),chunk->GetLightFieldRevision()};
     bool held=false,hot_source_preserved=true,mask_union_preserved=true,propagated=false;
     const auto invoke=[&]{
       if(hold)held=cache.HoldSoftDeferFirstMesh(coord);
@@ -119,14 +158,22 @@ inline Json Run(int selected,int prefix=-1)
     };
     const auto data_ok=[&]{return world.GetBlockWorld().GetBlock(target)==8&&world.GetBlockWorld().GetBlock(data)==8&&
         (!old_record||(store.Find(retained)==old_record&&old_record->emerge==ColumnEmergeState::VoxelsReady));};
-    bool preserved_on_refusal=true;size_t attempts=0,refusals=0;
+    bool preserved_on_refusal=true,accepted_target_preserved=true,accepted_intents_preserved=true;
+    uint8_t record_debt_after{},peer_debt_after{},overlay_debt_after{};
+    size_t attempts=0,refusals=0;
     if(prefix<0){Witness::Scope observed(watch);invoke();}
     else
     {
       {observation::Scope denied(static_cast<size_t>(prefix));Witness::Scope observed(watch);
         try{invoke();}catch(const std::bad_alloc &){propagated=true;}}
       const auto counts=observation::Snapshot();attempts=counts.attempts;refusals=counts.refusals;
-      preserved_on_refusal=data_ok();invoke();
+      if(const auto *accepted=store.Find(column))record_debt_after=accepted->face_debt_mask;
+      if(const auto *accepted=demand_store.Find(coord)){peer_debt_after=accepted->peer_face_debt_mask;overlay_debt_after=accepted->overlay_face_debt_mask;}
+      accepted_target_preserved=(record_debt_after&watch.record_debt_seen)==watch.record_debt_seen&&
+          (peer_debt_after&watch.peer_debt_seen)==watch.peer_debt_seen&&
+          (overlay_debt_after&watch.overlay_debt_seen)==watch.overlay_debt_seen;
+      accepted_intents_preserved=watch.AcceptedIntentsPreserved();
+      preserved_on_refusal=data_ok()&&accepted_target_preserved&&accepted_intents_preserved;invoke();
     }
     const auto *record=store.Find(column);const auto *demand=world.GetRenderDemandStore().Find(coord);
     const auto queue=CallbackRootSourceProbe::CoordinatorDebtCounts(world);
@@ -173,7 +220,12 @@ inline Json Run(int selected,int prefix=-1)
       {"demand_present",demand!=nullptr},{"demand_face_mask",demand?int(demand->face_debt_mask):0},
       {"desired_coverage",demand?demand->desired_coverage_gen:0},{"no_fake_unknown_peer_generation",true},
       {"held",cache.IsSoftDeferHeld(coord)}};
-    out["refusal"]={{"prefix",prefix},{"attempts",attempts},{"ordinary_refusals",refusals},{"bad_alloc_propagated",propagated},{"accepted_data_preserved",preserved_on_refusal}};
+    out["refusal"]={{"prefix",prefix},{"attempts",attempts},{"ordinary_refusals",refusals},{"bad_alloc_propagated",propagated},{"accepted_data_preserved",preserved_on_refusal},
+      {"accepted_target_debt_preserved_before_retry",accepted_target_preserved},
+      {"accepted_intents_preserved_before_retry",accepted_intents_preserved},
+      {"observed_record_debt",watch.record_debt_seen},{"observed_peer_debt",watch.peer_debt_seen},{"observed_overlay_debt",watch.overlay_debt_seen},
+      {"observed_intent_mask",watch.intent_mask_seen},{"observed_intent_epoch",watch.intent_epoch_seen},{"observed_intent_generation",watch.intent_generation_seen},
+      {"record_debt_after_refusal",record_debt_after},{"peer_debt_after_refusal",peer_debt_after},{"overlay_debt_after_refusal",overlay_debt_after}};
     out["same_input_retry_complete"]=complete;
     if(complete)out["status"]="PASS_SCOPED_ORIGINAL_B05_OPERATION_REQUIRES_FULL51_CUTOFFS_PHYSICAL_CONSUMERS_AND_B05";
   }
