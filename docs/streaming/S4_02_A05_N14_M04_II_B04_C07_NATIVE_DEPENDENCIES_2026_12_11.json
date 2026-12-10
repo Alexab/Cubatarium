@@ -1,0 +1,48 @@
+{
+  "schema": "s4.02.original-b04-c07-native-dependencies-contract.v1",
+  "status": "REGISTERED_BEFORE_CURRENT_CANONICAL_BUILD_AND_NATIVE_NOT_ACCEPTED",
+  "date": "2026-12-11",
+  "parent_contract": "S4_02_A05_N14_M04_II_B04_FLOW_WRITERS_CONTRACT_2026_12_10.json",
+  "accepted_release_subset": "S4_02_A05_N14_M04_II_B04_C07_RELEASE_PROGRESS_2026_12_11.json",
+  "current_source_sha256": "7bb1dd471c696c36e41755964ef97d9faa4e62a5a2442ca79609947158442234",
+  "accepted_B03_source_sha256": "fd2b97b9ca9f9c30dbd4a22bd3b61d79232e21661eb22912e637aad8625bf244",
+  "objective": "Qualify only actual current B04 Flow dependencies of accepted B03 evidence. Preserve original53+trusted4 reports at original source identities. Two explicitly selected actual current Full/Flat canonical launches provide current startup/shutdown/GL/physical consumer evidence;they are not a substitute for precise remaining dependency dispositions or whole C07/C08 acceptance.",
+  "producer_queue_owner_install_consumer": {
+    "changed_producer": "Actual F01-F08 before-node typed source inputs;real FlowTransfer durable intent before scheduler dequeue and exception ownership recovery.",
+    "queue_owner": "Production global UColumnFlowExecutor bound by normal ChunkEmergeCoordinator to active world. Separate physical native fixture UWorld is not automatically bound to active global scheduler.",
+    "changed_active_consumer": "ChunkEmergeCoordinator actual exec.DrainBudget;native startup is an actual affected application route. Positive telemetry is required before claiming that changed active dispatch was exercised.",
+    "physical_fixture_consumer": "Original shared GPU open-sky consume fixture,real GL backend/current publication and unchanged strict GPU joins. Fixture success alone does not establish active Flow dispatch or unchanged other57 physical branches."
+  },
+  "finite_cases": [
+    {"id":"D01","gate":"Freeze exact accepted B03-to-current production/header/test/CMake source delta. Distinguish typed source instrumentation from dispatch behavior. Preserve all original57 IDs and classify each actual dependency;OPEN is allowed only as unfinished work,never accepted current evidence."},
+    {"id":"D02","gate":"Build current canonical Windows Release via provenance wrapper. Check exact command,complete source,git head,EXE SHA and archived provenance;old fd2 binary never relabeled current."},
+    {"id":"N01","original_id":"U34-g05-open-sky-consume-full","selector":"gpu-open-sky-consume","profile":"full","gate":"Actual current canonical launch with original physical fixture and real queried GL. Six requested components PASS;unchanged strict GPU repair reader PASS;config and explicit75-file source restored exactly."},
+    {"id":"N02","original_id":"U35-g05-open-sky-consume-flat","selector":"gpu-open-sky-consume","profile":"flat","gate":"Same as N01 with actual Flat pipeline and original force-cpu-backends selector. Do not reuse historical pre-fix Flat failure or bypass physical first-paint/current-publication checks."},
+    {"id":"D03","gate":"Read actual per-frame metrics for active changed Flow dispatch. If no positive dispatch evidence exists,do not infer it from startup or physical fixture;retain OPEN and register a finite actual active-consumer probe before new source changes."},
+    {"id":"D04","gate":"Complete precise original57 physical/unit/native dependency dispositions using actual call paths,accepted source reconstruction and current native evidence. Changed or unproven rendering branches require actual native verification;no blanket source hash waiver or full accepted audit restart."},
+    {"id":"D05","gate":"Independent raw/build/process/profile/GL/source/config/fixture/telemetry reader;receipt,index/ledger/plan,commit/witness for exact achieved scope. C07 complete only after D01-D04 proven;C08/full B04/M04 remain separately gated."}
+  ],
+  "inputs": {
+    "world": "EngineSmoke_N12Qualification_20261204_r1",
+    "files": 75,
+    "fingerprint": "122b3d40771a0042dfb84ac038a699f483acf79b5daed9456bcbe82b63d2570e",
+    "config_sha256": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+    "manifest_source": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b03-c06-post-flat-fix-r1/native-inputs.json",
+    "original_physical_deadline_ms": 10000,
+    "original_gpu_deadline_ms": 8000,
+    "original_SLA_ms": 3100
+  },
+  "commands": {
+    "environment": ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "canonical": "python -B tools/release_build_with_provenance.py",
+    "exact_build": "cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8",
+    "native": "python -B tools/engine_smoke_run.py --world EngineSmoke_N12Qualification_20261204_r1 --artifacts <fresh-case>/run --startup-only --normal-shutdown --probe-generation-shutdown --probe-column-record-writers --column-record-writer-case gpu-open-sky-consume --fixture-scene open-sky-plane --minimum-chunks 16 --render-distance 4 --fly-seconds 300 --idle-seconds 5 --stop-seconds 20 --process-timeout 220",
+    "flat_extra": "--force-cpu-backends",
+    "underlying_route": "tools/flight_sim_run.py -> bin/Cubatarium.exe;strict-no-relocation required;terrain-save-failure probe not requested"
+  },
+  "required_components": ["runtime","startup","normal_shutdown","generation_shutdown","build_provenance","column_record_writers"],
+  "unrequested_components": "May remain UNTESTED outside this focused gate;any unexpected FAIL rejects the attempt. This does not close full S6 optics/performance or whole goal.",
+  "timeouts_seconds": {"canonical_build":2400,"native_wrapper":1200,"native_process":220},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b04-c07-native-r1;append-only frozen source/dependencies/original57 membership,current canonical archive/provenance,original inputs/config,actual2 native attempts,raw metrics,restoration,independent reader,scoped receipt and committed witness",
+  "scope_preserved": "Registration accepts nothing. C07 native remains OPEN until all obligations proven. C08/full B04 remain OPEN,M04 3/8,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve all original S0-S6 scope. Sequential root work,no agents,no OS/disk enumeration,Release only,no relaxed thresholds,no relabeling historical evidence."
+}
