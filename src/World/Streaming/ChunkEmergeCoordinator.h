@@ -87,6 +87,7 @@ private:
   friend void RunTerrainSaveFailureProbe(UCore &core);
   friend struct CallbackRootSourceProbe;
   friend struct CoordinatorPhysicalWriterProbe;
+  friend struct CoordinatorCoverageWriterProbe;
   bool HasResidentChunk(glm::ivec3 chunk_coord);
   void OnSoftDeferHeld(glm::ivec3 chunk_coord);
   void ResetFaceDebtEpoch(UWorld &world);
