@@ -180,7 +180,8 @@ struct CoordinatorPhysicalWriterProbe
     const bool delivery=cache.SynchronousMeshDelivery_&&cache.SynchronousMeshDelivery_->coord==coord;
     const bool retry=w.SettledDrawGateMeshRepairRetries.find(coord)!=w.SettledDrawGateMeshRepairRetries.end();
     const bool dirty=mesh.IsChunkMeshDirty(coord),held=cache.IsSoftDeferHeld(coord),current=w.HasCurrentChunkSlicePublication(coord);
-    const auto active=cache.ActiveMeshSourceRevision.find(coord),vertices=cache.GreedyVertexCountByChunk.find(coord);
+    const auto active=cache.ActiveMeshSourceRevision.find(coord);
+    const auto vertices=cache.GreedyVertexCountByChunk.find(coord);
     const auto resident=cache.GreedyCache.find(coord);
     return {{"dirty",dirty},{"resident_deferred",deferred},{"baked_followup",followup},{"synchronous_delivery",delivery},
       {"active_identity",active!=cache.ActiveMeshSourceRevision.end()},

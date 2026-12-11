@@ -7909,7 +7909,6 @@ bool UChunkMeshCache::CommitGpuMeshResult(
         ValidatePublicationCandidate(got, expected, draw, live);
     if (!PublicationCandidateAccepted(pub_v))
     {
-      release_apply_owner();
       NotePublicationRejectClass(pub_v, PubRejectLightInvalidN,
                                  PubRejectSourceMismatchN, PubRejectOtherN);
       if (GpuPipeline && gpu_result.slotIndex >= 0)
@@ -11605,6 +11604,9 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
     {
       NotePublicationRejectClass(pub_v, PubRejectLightInvalidN,
                                  PubRejectSourceMismatchN, PubRejectOtherN);
+      // Rejected candidates keep their existing retry path; only a metadata
+      // admission refusal retains this delivery's active identity.
+      release_apply_owner();
       if (kChunkDemandShadow())
       {
         UChunkRenderDemandStore &demand = GetRenderDemandStore();
