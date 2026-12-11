@@ -13,5 +13,6 @@
   "limits":{"build_seconds":1200,"native_process_seconds":220,"wrapper_seconds":360,"physical_seconds":10},
   "artifacts":"build/desktop-msvc/s4-blockmerge-source/b05-current-native15-r1",
   "execution":"Serial; stop on first unexpected failure. Frozen build inputs throughout, archive provenance/executable and each raw/stdout/stderr/route/evaluator/restoration outcome. No parallel agents or performance runs.",
+  "flat_preparation_correction_before_continuation":"r1 O37 current native PASS retained. O38 stopped in engine_smoke_run preflight before native launch: parent wrapper omitted existing render.lighting_mode=flat overlay. For r2 reuse hash-verified O37; before each O38-O51 child set only render.lighting_mode=flat in a copy of original config, restore original bytes in outer finally after child/inner isolation finishes. Same forced-CPU, scene, native evaluator and timeout gates. Source world and config restoration remain mandatory; no build/source change. Preserve r1 failure artifacts.",
   "B05_complete":false,"C08_complete":false,"full_S0_S6_complete":false
 }
