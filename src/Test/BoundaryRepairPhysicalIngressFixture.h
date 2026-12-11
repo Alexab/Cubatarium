@@ -1,0 +1,128 @@
+#pragma once
+#include "Test/CoordinatorCoverageWriterFixture.h"
+
+namespace cutum
+{
+inline CoordinatorCoverageWriterProbe::Json
+CoordinatorCoverageWriterProbe::RunBoundaryIngress(const std::string &kind,int prefix)
+{
+  const bool approach=kind=="approach"||kind=="approach-missing";
+  const bool positive=kind=="approach"||kind=="sea";
+  Json out={{"schema","m05-c04-real-boundary-ingress.v1"},{"status","FAIL"},{"case",kind},{"prefix",prefix},
+    {"stage","entry"},{"C04_complete",false},{"M05_complete",false},{"N14_complete",false}};
+  const auto &caps=GetActiveRenderBackendCaps();out["gl"]={{"version",caps.GlVersion},{"renderer",caps.GlRenderer},{"probed",caps.ProbeCompleted}};
+  try
+  {
+    Native::Require(kind=="approach"||kind=="approach-missing"||kind=="sea"||kind=="sea-outside","finite physical ingress membership");
+    Native::Require(prefix==-1,"first actual ingress baseline has no synthetic denial position");
+    Regime regime(approach?2:0);Native::Deadline deadline;Fixture f;auto &w=f.world;
+    auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();auto &owner=Owner(w);
+    const glm::ivec3 target(0),west(-1,0,0),east(1,0,0),corner(2,2,2);
+    constexpr int west_face=0;const uint8_t west_bit=1u;
+    w.ProceduralTemplate.MinHeight=-128;w.ProceduralTemplate.MaxHeight=47;
+    w.ProceduralTemplate.SeaLevel=kind=="sea-outside"?-100:0;
+    w.BlockWorld.SetVerticalProfile({-128,47,w.ProceduralTemplate.SeaLevel});w.SetSpawnPoint({8,8,8});w.SetRenderDistanceChunks(1);
+    {
+      auto defs=std::make_shared<UBlockDefinitionStorage>();BlockDefinition stone;stone.Name="stone";stone.Physics=BlockPhysicsProfile::Solid();
+      defs->ReplaceAll({{8,stone}},{{"stone",8}});w.BlockRegistry=std::make_unique<UBlockRegistry>(nullptr,defs);
+      w.BlockWorld.SetFluidDefinitions(defs.get());
+    }
+    w.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3){return true;});
+    RenderSettings settings;settings.Lighting=LightingMode::Flat;settings.LightingModeExplicit=true;
+    settings.AsyncMeshing=false;settings.GpuPackedMeshing=false;settings.FrustumCulling=false;w.SetRenderSettings(settings);
+    // Real empty neighbors first;callbacks are installed before solid target,
+    // leading debt and peer publication. No record/mask is erased to force cold.
+    for(int y=-2;y<=2;++y)for(int z=-2;z<=2;++z)for(int x=-2;x<=2;++x)
+    {const auto block=glm::ivec3(x,y,z)*16+glm::ivec3(8);w.BlockWorld.SetBlock(block,8);w.BlockWorld.SetBlock(block,0);}
+    w.GetLightingPipeline().FillAllLoadedChunks(w.BlockWorld);
+    for(int y=-2;y<=2;++y)for(int z=-2;z<=2;++z)for(int x=-2;x<=2;++x)Publish(f,{x,y,z});
+    CoordinatorPhysicalWriterProbe::Install(w);
+    std::array<glm::ivec3,8> leading{};
+    if(approach)
+    {
+      for(size_t n=0;n<leading.size();++n)
+      {
+        leading[n]={10+int(n)*3,0,10};Plane(w,leading[n]);
+      }
+      w.GetLightingPipeline().FillAllLoadedChunks(w.BlockWorld);
+      for(auto coord:leading){Publish(f,coord);cache.NoteFaceDebt(coord);}
+      if(positive){Plane(w,west);w.GetLightingPipeline().FillAllLoadedChunks(w.BlockWorld);Publish(f,west);}
+      else{Plane(w,east);w.GetLightingPipeline().FillAllLoadedChunks(w.BlockWorld);Publish(f,east);}
+    }
+    const auto *old_west=w.BlockWorld.GetChunkManager().GetChunk(west);
+    const auto old_west_incarnation=old_west?old_west->GetIncarnation():0;
+    w.BlockWorld.GetChunkManager().RemoveChunk(west);
+    Plane(w,target);w.BlockWorld.SetBlock(corner*16+glm::ivec3(8),8);
+    w.GetLightingPipeline().FillAllLoadedChunks(w.BlockWorld);Publish(f,corner);Publish(f,target);
+    Native::Require(mesh.HasDrawableGreedyMesh(target)&&cache.HasActiveBoundaryOverlayFace(target,west_face),"actual target publication carries missing-west overlay");
+    if(positive||!approach)
+    {Plane(w,west);w.GetLightingPipeline().FillAllLoadedChunks(w.BlockWorld);}
+    w.SetColumnEmergeState({corner.x,0,corner.z},ColumnEmergeState::VoxelsReady);
+    const auto *retained=w.GetColumnRecords().Find({corner.x,corner.z});
+    const auto corner_publication=cache.GetPublishCount(corner);
+    const auto target_publication=cache.GetPublishCount(target);
+    auto capture=[&]()
+    {
+      const auto *r=w.GetRenderDemandStore().Find(target);const auto *peer=w.BlockWorld.GetChunkManager().GetChunk(west);
+      const auto *opposite=w.BlockWorld.GetChunkManager().GetChunk(east);
+      size_t target_index=0;bool found=false;
+      for(auto coord:owner.PendingFaceDebtRepairs_){if(coord==target){found=true;break;}++target_index;}
+      const bool data=w.BlockWorld.GetBlock({8,8,8})==8&&w.BlockWorld.GetBlock(corner*16+glm::ivec3(8))==8&&
+        (!peer||w.BlockWorld.GetBlock(west*16+glm::ivec3(8,8,8))==8);
+      return Json{{"target_drawable",mesh.HasDrawableGreedyMesh(target)},{"west_drawable",mesh.HasDrawableGreedyMesh(west)},
+        {"east_drawable",mesh.HasDrawableGreedyMesh(east)},{"west_present",peer!=nullptr},{"west_incarnation",peer?peer->GetIncarnation():0},
+        {"east_incarnation",opposite?opposite->GetIncarnation():0},{"old_west_incarnation",old_west_incarnation},
+        {"target_overlay_west",cache.HasActiveBoundaryOverlayFace(target,west_face)},
+        {"attempt_mask",r?int(r->overlay_repair_attempted_mask):0},{"attempt_peer_incarnation",r?r->overlay_repair_peer_incarnation[west_face]:0},
+        {"target_coalesced",owner.SeaSeamRemeshCoalesceCols.count(target)!=0},{"coalesced_count",owner.SeaSeamRemeshCoalesceCols.size()},
+        {"target_dirty",mesh.IsChunkMeshDirty(target)},{"target_raa",mesh.IsRemeshAfterApplyPending(target)},
+        {"target_live",mesh.HasInflightMeshBuild(target)||mesh.IsPendingGpuApply(target)||cache.HasPendingCaptureWork(target)},
+        {"target_current",w.HasCurrentChunkSlicePublication(target)},{"target_publication",cache.GetPublishCount(target)},
+        {"target_revision",mesh.GetChunkMeshRevision(target)},{"target_queued",owner.PendingFaceDebtRepairSet_.count(target)!=0},
+        {"target_queue_index",found?target_index:SIZE_MAX},{"queue_size",owner.PendingFaceDebtRepairs_.size()},
+        {"data_preserved",data},{"independent_record_preserved",w.GetColumnRecords().Find({corner.x,corner.z})==retained},
+        {"independent_publication_preserved",cache.GetPublishCount(corner)==corner_publication}};
+    };
+    owner.BeginFrame(w.GetProceduralSettings(),0.0f,1,16.0);
+    out["before"]=capture();out["focus"]={w.GetPreferredLoadFocusBlock().x,w.GetPreferredLoadFocusBlock().y,w.GetPreferredLoadFocusBlock().z};
+    if(approach)
+    {
+      Native::Require(out["before"]["target_queued"]&&out["before"]["target_queue_index"].get<size_t>()>=8,"real eight earlier queue owners precede target admission");
+      Native::Require(out["before"]["attempt_mask"]==0,"no fixture-set or prior target repair attempt");
+      Native::Require(positive?(out["before"]["west_present"]&&out["before"]["west_drawable"]):(out["before"]["east_drawable"]&&!out["before"]["west_present"]),"actual retained/new peer or opposite-only negative input");
+    }
+    else Native::Require(!mesh.HasDrawableGreedyMesh(west),"actual sea publisher has no prior drawable publication");
+    out["stage"]="preconditions_verified";size_t attempts=0;
+    {
+      observation::Scope measured;
+      UFrameDeadline::Get().BeginFrame(50);
+      if(approach){StreamingPressureCaps pressure;owner.TickMeshEmerge(w,pressure);}
+      else Publish(f,west);
+      attempts=observation::State.attempts;
+    }
+    out["after"]=capture();out["attempts"]=attempts;out["physical_seconds"]=Seconds(f);InTime(f);out["stage"]="operation_completed";
+    bool branch=false;
+    if(approach&&positive)
+      branch=out["after"]["target_coalesced"]&&(out["after"]["attempt_mask"].get<unsigned>()&west_bit)!=0&&
+        out["after"]["attempt_peer_incarnation"]==out["after"]["west_incarnation"];
+    else if(approach)
+      branch=!out["after"]["target_coalesced"]&&(out["after"]["attempt_mask"].get<unsigned>()&west_bit)==0&&out["after"]["target_queued"];
+    else branch=out["after"]["target_coalesced"].get<bool>()==positive;
+    out["branch_gate"]=branch;
+    Native::Require(out["after"]["data_preserved"]&&out["after"]["independent_record_preserved"]&&out["after"]["independent_publication_preserved"],"real accepted data and independent predecessor survive ingress");
+    if(!branch){out["status"]="FAIL_ACTUAL_BOUNDARY_INGRESS_EFFECT";return out;}
+    if(positive)
+    {
+      const bool owned=mesh.IsChunkMeshDirty(target)||mesh.IsRemeshAfterApplyPending(target)||mesh.HasInflightMeshBuild(target)||w.HasCurrentChunkSlicePublication(target);
+      Native::Require(owned,"actual admitted repair or already current physical successor");
+      for(int tick=0;tick<8&&!w.HasCurrentChunkSlicePublication(target);++tick)
+      {InTime(f);UFrameDeadline::Get().BeginFrame(50);mesh.RebuildDirtyChunksWithStats(w.BlockWorld,*w.BlockRegistry,8,8,true,8,50.0,true);}
+      out["consumer"]=capture();Native::Require(out["consumer"]["target_current"]&&cache.GetPublishCount(target)>target_publication,"real normal mesh consumer installs current successor");
+    }
+    else out["consumer"]={{"expected_pending",true},{"synthetic_completion",false}};
+    out["physical_seconds"]=Seconds(f);InTime(f);out["status"]="PASS_ACTUAL_BOUNDARY_INGRESS_AND_NORMAL_CONSUMER_C04_OPEN";
+  }
+  catch(const std::exception &error){out["exception"]=error.what();}
+  return out;
+}
+}

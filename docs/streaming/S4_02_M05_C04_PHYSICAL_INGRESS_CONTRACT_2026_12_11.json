@@ -1,0 +1,57 @@
+{
+  "status": "REGISTERED_BEFORE_PHYSICAL_INGRESS_FIXTURE_CODE",
+  "path": "S4.02/A05/N14/M05/C04",
+  "baseline_head": "a0a4762ccdae042db118f2d48b53fe827f56733e",
+  "scope": "Actual TickMeshEmerge approach and stored first-drawable sea-band ingress,real voxel/mesh/overlay/demand state. No fixture-set overlay/attempt masks,synthetic completion,record deletion,callback substitution or direct shared-mutator invocation.",
+  "cases": [
+    {
+      "id": "approach",
+      "regime": "default",
+      "input": "Real target rendered with missing west neighbor;peer mesh retained while real ChunkManager removes/recreates peer data.8 earlier real far face-debt producers keep target after bounded early drain. Execute actual TickMeshEmerge.",
+      "gate": "Correct target west-face attempt binds actual west peer incarnation;target coalescing and real executable repair owner/current successor. Missing west was captured by actual renderer;all data/predecessors/independent record remain intact."
+    },
+    {
+      "id": "approach-missing",
+      "regime": "default",
+      "input": "Same real west overlay and8 prior owners;west stays absent,east is drawable.",
+      "gate": "Absent west must not be repaired using east identity;no west attempt or target coalescing from approach. Preserve real pending owner and data."
+    },
+    {
+      "id": "sea",
+      "regime": "legacy",
+      "input": "Real west overlay at target and newly published west plane;SeaLevel0 and actual installed callbacks. Execute real first-drawable publication,not direct callback call.",
+      "gate": "Actual sea-band coalescing branch admits target,ordinary mesh repair produces current physical successor;data/record/predecessors preserved."
+    },
+    {
+      "id": "sea-outside",
+      "regime": "legacy",
+      "input": "Same physical publication with SeaLevel-100 placing cy0 outside original band.",
+      "gate": "No sea-band coalescing admission;source remains pending through its legitimate owner,never synthetic supported completion."
+    }
+  ],
+  "hypothesis": "Approach currently uses SeaSeamPeerFaceTowardPublisher(d) although d runs target->neighbor,so opposite face may be selected. This remains a source observation until real setup/preconditions and operation evidence qualify it;no gameplay failure claimed.",
+  "baseline_rule": "Measure all4 once on unchanged production source. Record setup/preconditions,actual operation,gate result,real consumer and GL operands,original10s bound. Any unexpected setup failure is fixture evidence only. Do not repair production until a qualified counterexample exists.",
+  "build": [
+    "cmake",
+    "--build",
+    "build/desktop-msvc",
+    "--config",
+    "Release",
+    "--target",
+    "world_owned_storage_test",
+    "--parallel",
+    "8"
+  ],
+  "route": "--boundary-repair-physical-ingress <case> -1 <fresh-report>",
+  "timeouts_seconds": {
+    "build": 1200,
+    "process": 1200,
+    "physical": 10,
+    "reader": 1200
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c04-physical-ingress-baseline-r1",
+  "C04_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

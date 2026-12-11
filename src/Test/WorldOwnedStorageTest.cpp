@@ -39,6 +39,7 @@
 #include "Test/CoordinatorPhysicalWriterFixture.h"
 #include "Test/CoordinatorPipelineWriterFixture.h"
 #include "Test/CoordinatorCoverageWriterFixture.h"
+#include "Test/BoundaryRepairPhysicalIngressFixture.h"
 #include "Test/ColumnRecordNativeWriterFixture.h"
 #include "Test/MeshDependencyRetirementFixture.h"
 #include "Test/RequiredFirstMeshFixture.h"
@@ -378,6 +379,12 @@ int main(int argc,char **argv){
     {
       const auto result=cutum::CooperativeTerrainLifecycleSourceProbe::RunRecordSourceLifecycle(argv[2],std::string(argv[1])=="--column-record-source-lifecycle");
       std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
+    if(argc==5&&std::string(argv[1])=="--boundary-repair-physical-ingress")
+    {
+      RootSourceGlContext context;RefreshRenderBackendCapsFromGl();
+      const auto result=cutum::CoordinatorCoverageWriterProbe::RunBoundaryIngress(argv[2],std::stoi(argv[3]));
+      std::ofstream out(argv[4]);out<<result.dump(2)<<'\n';return out&&result["status"].get<std::string>().rfind("PASS",0)==0?0:1;
     }
     if(argc==3&&std::string(argv[1])=="--boundary-repair-owner-pricing")
     {

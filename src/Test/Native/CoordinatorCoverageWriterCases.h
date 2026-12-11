@@ -11,6 +11,7 @@ struct CoordinatorCoverageWriterProbe
 {
   using Native=ColumnRecordNativeWriterProbe;
   using Json=Native::Json;
+  static Json RunBoundaryIngress(const std::string &kind,int prefix);
   using Clock=std::chrono::steady_clock;
   struct Regime
   {
