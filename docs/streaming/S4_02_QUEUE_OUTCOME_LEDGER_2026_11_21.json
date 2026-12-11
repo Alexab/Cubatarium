@@ -8307,5 +8307,14 @@
     },
     "status": "VERIFIED_ACTUAL_NATIVE_O37_GL33_CONTEXT_REJECTED_NOT_GPU_PASS",
     "B05_complete": false
+  },
+  "c07_native_O37_real_gl43_2026_12_11": {
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE_O37_PASS_2026_12_11.json",
+      "sha256": "92acaee58ee5e17c18c3b0158d836a1168cfb7b1b0e224dcd306da09858aa62c",
+      "bytes": 3411
+    },
+    "status": "PASS_SCOPED_CURRENT_CANONICAL_NATIVE_O37_REAL_GL43_GPU_NOT_B05",
+    "B05_complete": false
   }
 }
