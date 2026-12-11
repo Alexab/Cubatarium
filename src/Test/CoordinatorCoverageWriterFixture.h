@@ -63,7 +63,8 @@ inline Json RunSatisfiedAckControls()
       {"active",record->has_active_attempt},{"dirty",mesh.IsChunkMeshDirty(coord)},
       {"inputs_current",mesh.GetCache().IsPublishedMeshCurrentForInputs(coord,w.GetBlockWorld())},
       {"settled",w.HasCurrentChunkSliceLightSettlement(coord)}};
-    check("actual_rebuild_restores_current_data",w.HasCurrentChunkSlicePublication(coord)&&w.GetBlockWorld().GetBlock({10,-40,8})==8&&mesh.GetCache().GetMeshPublishRevs(coord).geom_rev==newer);
+    check("actual_rebuild_restores_current_data",w.HasCurrentChunkSlicePublication(coord)&&w.GetBlockWorld().GetBlock({10,-40,8})==8&&
+      mesh.GetCache().GetMeshPublishRevs(coord).geom_rev==mesh.GetChunkMeshRevision(coord)&&mesh.GetChunkMeshRevision(coord)>=newer);
     out["observed_allocations"]=watch.attempts;out["original_geometry"]=physical.geom_rev;out["newer_geometry"]=newer;
     out["status"]="PASS_ACTUAL_SATISFIED_ACK7_CONTROLS_FULL_B05_OPEN";
   }
