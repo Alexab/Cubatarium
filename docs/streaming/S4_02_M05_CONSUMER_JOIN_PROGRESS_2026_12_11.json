@@ -1,0 +1,31 @@
+{
+  "status": "PASS_SCOPED_M05_CONSUMER_JOIN_AND_RELEASE10",
+  "path": "S4.02/A05/N14/M05/C02/NG03/J01",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C02_CONSUMER_JOIN_CONTRACT_2026_12_11.json",
+    "sha256": "cd26b58d344d164a5d054ff8cd102b92eb6b46a9ce2ce1d6a2401a9f60e51f81",
+    "bytes": 2328
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-consumer-join-r1\\independent-verification.json",
+    "sha256": "b70827ab504706a7d5362a7f530d609920141a1061ae45704a862b0207fc8aaf",
+    "bytes": 140928
+  },
+  "source_sha256": "30d27b48bdfd6b9ee4c7a3e7d72139abf1a5b682c5f79128ca47c9e55510b01b",
+  "implementation_commit": "ac0f6e45cf76d151c1db107a1db582482b37f34f",
+  "policy_cases": 704,
+  "preferred_band_cases": 81,
+  "dirty_consumer_distance_sites": 6,
+  "current_Release_routes": 10,
+  "canonical_Release_compilation": true,
+  "negative_controls": 4,
+  "verified_reference_count": 518,
+  "consumer_numeric_join_complete": true,
+  "C02_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-consumer-join-r1\\committed-progress-witness.json",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C02 -> NG03 final R2 join. Original seven-family join found6 actual downstream MarkDirty/priority distance expressions,one narrow policy argument and preferred-cy +/- comparison not covered by earlier producer-only proofs. Corrected exact consumer source,704 policy/81 preferred-band cases,current10 Release routes including full original miss_first_mesh_class_test,canonical provenance and independent source/build reader PASS. No gameplay failure claimed;original aggregate contract/source point retained. Execute S4_02_M05_C02_COMBINED_CLOSURE_R2_CONTRACT_2026_12_11.json on this frozen source:all13 scoped receipts,current artifact/lineage refs,7 original source families,interval bounds and5 negative controls. C02 remains OPEN until committed aggregate acceptance;C03-C08 mandatory,M05 stays1/8,N14 4/8,A05 13/32,35/42 packages,23 cards and full S0-S6 scope/exits preserved. No new build if source unchanged,no audit restart/OS/disk enumeration/Debug/agents/unsupported native PASS."
+}

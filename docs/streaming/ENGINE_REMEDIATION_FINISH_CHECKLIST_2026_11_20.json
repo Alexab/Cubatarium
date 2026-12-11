@@ -9526,5 +9526,25 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-focus-envelope-r1\\committed-progress-witness.json"
+  },
+  "n14_m05_consumer_join_progress_2026_12_11": {
+    "status": "PASS_SCOPED_M05_CONSUMER_JOIN_AND_RELEASE10",
+    "path": "S4.02/A05/N14/M05/C02/NG03/J01",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_CONSUMER_JOIN_PROGRESS_2026_12_11.json",
+      "sha256": "9e09ba93b3dc14055996faba0a6d139a8b906d9b825cb5aaf54afe9add57fb2b",
+      "bytes": 2394
+    },
+    "consumer_numeric_join_complete": true,
+    "combined_closure_contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C02_COMBINED_CLOSURE_R2_CONTRACT_2026_12_11.json",
+      "sha256": "81e48520157466acdbe5827a37061a0ff6c2edce3eb89212a4620a63310373dc",
+      "bytes": 5616
+    },
+    "C02_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-consumer-join-r1\\committed-progress-witness.json"
   }
 }
