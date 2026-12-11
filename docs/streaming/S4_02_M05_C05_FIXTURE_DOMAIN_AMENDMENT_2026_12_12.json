@@ -1,0 +1,50 @@
+{
+  "status": "REGISTERED_BEFORE_C05_FIXTURE_DOMAIN_AND_PROVIDER_HANDOFF",
+  "prior_summary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c05-lifecycle-baseline-r1\\summary.json",
+    "sha256": "2c0ef40a95065fbc74ea00da8062ef010e4b05970bd2e126b323ebf67fe27c62",
+    "bytes": 9345
+  },
+  "observations": [
+    "All8 reached operation;4 queue-reset/replacement failures show1 dependency+1 stale-light entry surviving real epoch1->2.",
+    "Remove and keep-cancel Full/Flat controls PASS.",
+    "RecordBirth source has record/input/store domain,not mesh-capture domain. On cache-only clear unchanged terrain/record store may keep this source current;actual world replacement invalidates it.",
+    "Native::Configure Full fixture installs fixed-epoch bindings.Prepare;BeginWorld was only called for initial epoch1. Full post-reset consumer needs actual provider BeginWorld for epoch2. Production GeometryEngine uses PrepareForWorld,which performs this same handoff before Prepare. Full recovery r1 incomplete is fixture provider setup,not yet a second engine defect."
+  ],
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\Native\\ColumnRecordWriterCases.h",
+      "sha256": "51593df410e3a92abab2fab9fc19df9159344f6290177a352804a48e34c89406",
+      "bytes": 21944
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Lighting\\SectionRenderLightBindings.cpp",
+      "sha256": "96c2f8e6d488d9e5a16da334c6ffe0597dcd49f694b65776b615f40a0e97817b",
+      "bytes": 10217
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Engine\\GeometryEngine.cpp",
+      "sha256": "ae9502cfea301397a6e69c775deee5d63cb57ecd76690a9e15f3ca66196000d7",
+      "bytes": 447533
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\BoundaryRepairLifecycleFixture.h",
+      "sha256": "a3288f786b4cf5f09ab629f5ec1fd23b9b2cb8a34c24abf2485bc1af9ce83adc",
+      "bytes": 6033
+    }
+  ],
+  "change": [
+    "Correct cache-only record-source expectation to preserve its actual pretransition currentness;keep explicit capture epoch advance and queue retirement gates.",
+    "After actual epoch reset and actual recomputed light snapshot,call actual bindings.BeginWorld with new real epoch/geometry identity and original16/8-volume/8 capacity. Existing Prepare callback and backend unchanged;no synthetic binding,handle or completion.",
+    "Record actual provider handoff and detailed real consumer owner/policy. Keep original8 cases and8-quanta/10s bounds."
+  ],
+  "producer_queue_owner_install_consumer": [
+    "Real input edit and computed light -> public dependency/stale-light notifications -> actual queues keyed to old geometry -> actual cache/world epoch reset -> expected retirement before any new admission.",
+    "New geometry/calculation -> real provider world handoff -> existing mesh dirty owner -> normal RebuildDirtyChunksWithStats -> real current publication."
+  ],
+  "production_changes": 0,
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c05-lifecycle-baseline-r2",
+  "C05_complete": false,
+  "M05_complete": false,
+  "full_S0_S6_complete": false
+}

@@ -1,5 +1,6 @@
 #pragma once
 #include "Test/Native/ColumnRecordWriterCases.h"
+#include "Test/Native/CoordinatorPhysicalWriterCases.h"
 
 namespace cutum::boundary_repair_lifecycle_fixture
 {
@@ -54,12 +55,20 @@ inline Json Run(const std::string &kind,const std::string &profile)
     bool gate=replaced;
     if(kind=="cancel-keep")gate=gate&&a["dependency"]==1&&a["stale_light"]==1&&a["old_voxel"]==8&&a["edited_voxel"]==8&&a["drawable"];
     else gate=gate&&retired;
-    if(kind=="cache-reset")gate=gate&&a["epoch"].get<uint64_t>()>old_epoch&&a["incarnation"]==old_incarnation&&!a["old_source_current"]&&a["dirty"]&&a["old_voxel"]==8&&a["edited_voxel"]==8;
+    if(kind=="cache-reset")gate=gate&&a["epoch"].get<uint64_t>()>old_epoch&&a["incarnation"]==old_incarnation&&a["old_source_current"]==out["before"]["old_source_current"]&&a["dirty"]&&a["old_voxel"]==8&&a["edited_voxel"]==8;
     if(kind=="world-replace")gate=gate&&a["epoch"].get<uint64_t>()>old_epoch&&!a["present"]&&!a["old_source_current"]&&!a["drawable"]&&a["old_voxel"]==0&&a["edited_voxel"]==0;
     if(kind=="target-remove")gate=gate&&!a["present"]&&!a["drawable"]&&a["old_voxel"]==0;
     out["transition_gate"]=gate;
     if(kind=="world-replace"||kind=="target-remove")w.GetBlockWorld().SetBlock({10,-40,8},8);
-    Native::Settle(f);mesh.MarkDirty(coord,MeshRevisionBumpReason::PriorityLightDependencyRepair);
+    Native::Settle(f);
+    if(profile=="full"&&cache.GetCaptureStore().WorldEpoch()!=old_epoch)
+    {
+      const auto light=w.GetBlockWorld().CaptureRenderLightSnapshot(coord);
+      Native::Require(light&&f.bindings.BeginWorld(cache.GetCaptureStore().WorldEpoch(),light->GeometryInputs().world_geometry_identity,16,8u*SectionLightVolume::CellCount,8),"actual Full provider handoff to new world epoch");
+      out["provider_world_handoff"]=true;
+    }
+    else out["provider_world_handoff"]=false;
+    mesh.MarkDirty(coord,MeshRevisionBumpReason::PriorityLightDependencyRepair);
     bool current=false;unsigned rounds=0;
     for(;rounds<8;++rounds)
     {
@@ -69,6 +78,8 @@ inline Json Run(const std::string &kind,const std::string &profile)
       if(w.HasCurrentChunkSlicePublication(coord)){current=true;++rounds;break;}
     }
     out["consumer"]=capture();out["recovery_rounds"]=rounds;out["physical_seconds"]=seconds();
+    out["consumer_owner"]=CoordinatorPhysicalWriterProbe::DeliveryOwners(w,coord);
+    out["consumer_policy"]=CoordinatorPhysicalWriterProbe::MeshConsumerPolicy(w);
     bool consumer=current&&out["consumer"]["same_world_address"];
     if(kind=="world-replace"||kind=="target-remove")consumer=consumer&&out["consumer"]["incarnation"]!=old_incarnation&&out["consumer"]["new_voxel"]==8&&out["consumer"]["old_voxel"]==0&&out["consumer"]["edited_voxel"]==0;
     else consumer=consumer&&out["consumer"]["old_voxel"]==8&&out["consumer"]["edited_voxel"]==8;
