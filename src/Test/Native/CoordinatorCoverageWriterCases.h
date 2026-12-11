@@ -124,7 +124,8 @@ struct CoordinatorCoverageWriterProbe
     auto &w=f.world;auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();
     const auto *r=w.GetRenderDemandStore().Find(coord);const auto *c=w.GetBlockWorld().GetChunkManager().GetChunk(coord);
     const auto p=cache.GetMeshPublishRevs(coord);
-    return {{"coord",{coord.x,coord.y,coord.z}},{"demand_present",r!=nullptr},{"chunk_present",c!=nullptr},{"active_attempt",r&&r->has_active_attempt},
+    int32_t queue_index=-1,queue_size=0;const auto queue_kind=cache.GetDirtyQueueTrace(coord,queue_index,queue_size);
+    return {{"queue_kind",queue_kind},{"queue_index",queue_index},{"queue_size",queue_size},{"queue_age",cache.GetDirtyQueueAgeFrames(coord)},{"coord",{coord.x,coord.y,coord.z}},{"demand_present",r!=nullptr},{"chunk_present",c!=nullptr},{"active_attempt",r&&r->has_active_attempt},
       {"greedy",mesh.HasGreedyMesh(coord)},{"drawable",mesh.HasDrawableGreedyMesh(coord)},
       {"mesh_satisfying_ready",mesh.HasMeshSatisfyingColumnReady(coord)},{"stable_face_debt",w.HasStablePublishedFaceDebt(coord)},
       {"inputs_current",cache.IsPublishedMeshCurrentForInputs(coord,w.GetBlockWorld())},

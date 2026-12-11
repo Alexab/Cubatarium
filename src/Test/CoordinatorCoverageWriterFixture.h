@@ -87,6 +87,7 @@ inline Json RecoverRejected(Shared::Fixture &f)
     UFrameDeadline::Get().BeginFrame(50);
     {coordinator_physical_writer_fixture::Witness::Scope observed(recovery);
       mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),8,8,true,8,50.0,true);}
+    const auto &tick=mesh.GetLastRebuildTickStats();stage["tick"]={{"completed",tick.Completed},{"scheduled",tick.Scheduled},{"sync_rebuilt",tick.SyncRebuilt}};
     const auto state=Shared::Capture(f);stage["after_mesh"]=Shared::Report(state);
     stage["publisher_gate_after"]=Shared::BootstrapOperands(f,f.publisher);stage["target_gate_after"]=Shared::BootstrapOperands(f,f.target);
     stage["data_after"]=Shared::DataOperands(f);stage["publisher_peers_after"]=Shared::PublisherPeerOperands(f);out["stages"].push_back(std::move(stage));
