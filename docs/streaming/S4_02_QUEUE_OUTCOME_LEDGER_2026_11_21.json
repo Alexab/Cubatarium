@@ -8364,5 +8364,14 @@
     },
     "status": "PASS_NATIVE15_SELECTED_PATH_DEPENDENCY_REUSE_NOT_B05_AGGREGATE",
     "B05_complete": false
+  },
+  "callback_consumer9_observation_2026_12_11": {
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_CALLBACK_CONSUMER9_PROGRESS_2026_12_11.json",
+      "sha256": "44b0d6124728fefc45b029581e474a33db6c986605d524fc04a2f538d0df7ae0",
+      "bytes": 10575
+    },
+    "status": "MEASURED_ACTUAL_CALLBACK_CONSUMER9_NOT_PHYSICAL_ACCEPTANCE",
+    "B05_complete": false
   }
 }
