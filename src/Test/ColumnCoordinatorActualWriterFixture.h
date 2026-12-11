@@ -1,6 +1,7 @@
 #pragma once
 #include "Test/ColumnCoordinatorRecordWriterFixture.h"
 #include "World/Streaming/ChunkRenderDemand.h"
+#include "World/Math/ChunkMeshFace.h"
 #include "Render/Lighting/SectionRenderLightBindings.h"
 
 namespace cutum::coordinator_actual_writer_fixture
