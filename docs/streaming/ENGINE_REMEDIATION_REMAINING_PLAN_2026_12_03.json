@@ -11649,7 +11649,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "After VS2026 C++ installation completes, retry the same Release command and execute the three registered cases on the new binary. Do not qualify patch with historical executable. Independent next work: exact stale-light recovery API/owner contract. All S0-S6 scope retained.",
+  "next_action": "After VS2026 C++ installation completes: one frozen Release build qualifies BOTH peer-admission and stale-light recovery changes. Execute registered edit-halo10,11 plus unknown binding10 control with30s process bound; archive binary and report exact per-peer continuation owners. No historical binary reuse for new code. Then remaining hold0/1/3/4 and joins/C06/C08; full S0-S6 remains.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -11787,6 +11787,15 @@
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_CURRENT_PEER_ADMISSION_PROGRESS_2026_12_11.json",
       "sha256": "85ff5aec34ed4ba6a506d5f5080b51b330fee5281a180e97becc0cf6f02f47a9",
       "bytes": 1714
+    },
+    "B05_complete": false
+  },
+  "b05_peer_light_recovery_2026_12_11": {
+    "status": "PRODUCTION_PATCH_AND_PEER_OWNER_OBSERVATION_SAVED_RELEASE_PENDING",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_PEER_LIGHT_RECOVERY_PROGRESS_2026_12_11.json",
+      "sha256": "1b05cbb04a8b978604e5607976471df98bdf79428c734c99bde5521e39682ee6",
+      "bytes": 1627
     },
     "B05_complete": false
   }
