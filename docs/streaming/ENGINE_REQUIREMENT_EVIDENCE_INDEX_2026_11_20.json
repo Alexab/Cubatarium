@@ -6405,13 +6405,19 @@
       "certificate": "S4_02_A05_N14_M04_II_B05_PAIR159_PROGRESS_2026_12_11.json",
       "status": "PASS_ORIGINAL_PAIR159_SCOPED_CURRENT_AGGREGATE_OPEN",
       "B05_qualified": false
+    },
+    {
+      "id": "S4.02.A05.N14.M04.II.B05.VERTICAL86",
+      "certificate": "S4_02_A05_N14_M04_II_B05_VERTICAL86_PROGRESS_2026_12_11.json",
+      "status": "PASS_ORIGINAL_VERTICAL86_ALL817_INDIVIDUAL_EVIDENCE_CURRENT_AGGREGATE_OPEN",
+      "B05_qualified": false
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "A05.N14.M04.II.B05 C07 actual coverage provider/shared recovery implemented and scoped runtime-qualified. Native emits genuine GL query/caps/profile,regime/signed face/delta/publisher aggregate debt/hot source/frame/prior incarnation values. Existing32-quanta real debt+mesh recovery extracted into same shared method used by unit source-observed scopes and native no-op observation scope;production callbacks unchanged,no synthetic native source-before-node claim. Original strict unknown/insufficient rejection remains separate from subsequent actual normal recovery. Validator now requires actual separate recovery operands/current corner data/inputs/identity/owner/generation and rejects poisoned or missing evidence. Actual9 Python unit methods/mutation controls PASS. Release unit compilation PASS,actual shared recovery controls2 and consumer first-refusal owner PASS;original pair positive79/80 arrays and actual step bits/same-frame1,next-frame2 effects PASS. User restored graphics driver;actual GL context restoration confirmed by physical tests. Current canonical bin/Cubatarium.exe built via required Release provenance wrapper;actual native O46,O47,O48,O49 all mandatory runtime/startup/normal shutdown/generation shutdown/build provenance/strict writer components PASS,no unexpected component FAIL. Exact config/qualified75-file source world/source restoration verified after every isolated no-relocation run. Independent71 immutable refs bind current source/canonical executable/route/report/driver/components. Scope is4 native coverage cases,not all15 native cases or B05/current whole817. NEXT resume original pair159 allocation refusal continuation with actual executed-step and both physical owner observations,retaining strict original producers/arrays/frame semantics;then vertical86. Existing source graph gates remain authoritative,never repeat executed publication or fabricate frame boundaries. Remaining native11 cases and full source/owner/context/passive/restoration joins still required before C07/C08 aggregate acceptance. Prior572 individual original positions/remaining245 unchanged;all original S0-S6 scope retained. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds.",
+  "next_action": "B05 original vertical86 PASS and positive2 exact;all817 original physical positions now have individual PASS evidence across qualified historical/current sources,coverage581 individual positions complete. Whole current source aggregate still OPEN:remaining callback-only31 physical consumers,same-call source/owner/context/hot and passive proof/C06 genuine omission and restoration,C07 remaining native9 and canonical current dependencies,C08 full receipt. No new audit,no package/stage exit closure;preserve complete original S0-S6 scope. Next consolidate accepted scoped evidence into finite current-source qualification contract and execute remaining required joins,not arbitrary regression replay.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -13787,5 +13793,16 @@
     "status": "PASS_ORIGINAL_PAIR159_SCOPED_CURRENT_AGGREGATE_OPEN",
     "B05_complete": false,
     "remaining_original_positions": 86
+  },
+  "vertical86_progress_2026_12_11": {
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_VERTICAL86_PROGRESS_2026_12_11.json",
+      "sha256": "1b99c7c27f0b61412ede38119421ffb48b986d402a198bf2cb9343ede236cf18",
+      "bytes": 92672
+    },
+    "status": "PASS_ORIGINAL_VERTICAL86_ALL817_INDIVIDUAL_EVIDENCE_CURRENT_AGGREGATE_OPEN",
+    "B05_complete": false,
+    "all817_individual_positions_complete": true,
+    "full_current_aggregate_complete": false
   }
 }
