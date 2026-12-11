@@ -26,6 +26,7 @@
 #include "Test/ColumnIndexedCoarseBoundsFixture.h"
 #include "Test/ColumnMetadataOwnerSourceFixture.h"
 #include "Test/ColumnRetrySampleSourceFixture.h"
+#include "Test/ColumnRelightRetryHandoffFixture.h"
 #include "Test/ColumnRecordBirthSourceFixture.h"
 #include "Test/ColumnRecordWorldWritersFixture.h"
 #include "Test/ColumnRecordWriterProvenanceFixture.h"
@@ -460,6 +461,11 @@ int main(int argc,char **argv){
     if(argc==3&&std::string(argv[1])=="--column-metadata-owner-source")
     {
       const auto result=cutum::CooperativeTerrainLifecycleSourceProbe::RunMetadata(argv[2]);
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
+    if(argc==3&&std::string(argv[1])=="--column-relight-retry-handoff")
+    {
+      const auto result=cutum::CooperativeTerrainLifecycleSourceProbe::RunRelightRetryHandoff(argv[2]);
       std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
     }
     if(argc==3&&std::string(argv[1])=="--column-indexed-coarse-bounds")

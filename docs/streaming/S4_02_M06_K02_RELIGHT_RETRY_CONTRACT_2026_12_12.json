@@ -1,0 +1,25 @@
+{
+  "status": "REGISTERED_BEFORE_FIXTURE_AND_ENGINE_CHANGE",
+  "path": "S4.02/A05/N14/M06/K02/Relight/deferred-index-handoff",
+  "baseline_head": "82214181564f939621d5b2469f916329c41f1c77",
+  "cases": [
+    "R01: actual terrain request refused by shared work-slot admission, cancelled into the real world retry queue and actual map cleared; park actual builder worker; unrestricted real world retry drain transfers exactly one request",
+    "R02: fresh world per ordinary allocation prefix from R01; refuse all prefixes of the actual drain, including real index insertion; after each attempt world deferred plus builder outstanding remains exactly one; preserve exact request shape; actual cancellation leaves one exact retry; destroy world before next allocation epoch",
+    "R03: zero shared slots refuses without new active work or loss; restored credit transfers and real worker produces one exact result; actual world consumer installs current lighting",
+    "Original M01 retention and M03 retry/sample Release routes remain PASS at corrected frozen source; canonical desktop Release provenance is current"
+  ],
+  "engine_change_condition": "Only after the original implementation demonstrates duplicate logical ownership at an actual allocation prefix. Prepare the column index before accepted submission; acknowledge transfer without further fallible index allocation. Preserve original on pre-admission refusal/exception.",
+  "commands": [
+    ". C:/Projects/Cubatarium-migration-20261119/LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test.exe --column-relight-retry-handoff <report>",
+    "world_owned_storage_test.exe --column-retention-owner-source <report>",
+    "world_owned_storage_test.exe --column-retry-sample-source <report>",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {"build_or_route": 1200, "canonical": 2400, "worker": 10},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-relight-retry-r1 (immutable original) and -r2 (corrected)",
+  "scope": "One real handoff and affected checks; not numeric relight acceptance,job-ID boundary acceptance,whole K02/M06/N14,native matrix or performance. Full S0-S6 unchanged.",
+  "K02_complete": false,
+  "M06_complete": false
+}

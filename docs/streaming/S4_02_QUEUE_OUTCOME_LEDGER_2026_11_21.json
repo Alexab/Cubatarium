@@ -9436,5 +9436,19 @@
     "numeric_acceptance_unchanged": true,
     "builds": 0,
     "runtime_runs": 0
+  },
+  "n14_m06_k02_relight_retry_handoff_2026_12_12": {
+    "status": "PASS_ACTUAL_DEFERRED_RETRY_INDEX_HANDOFF_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_RELIGHT_RETRY_PROGRESS_2026_12_12.json",
+      "bytes": 3554,
+      "sha256": "8c1bb9010ee752cf789db34a24ed7949f857fc1a5f00e01541b574bf1684bc94"
+    },
+    "original_duplicate_prefixes": [
+      90,
+      91
+    ],
+    "corrected_allocation_prefixes": 92,
+    "numeric_acceptance_unchanged": true
   }
 }

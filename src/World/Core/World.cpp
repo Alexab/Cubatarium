@@ -9902,14 +9902,37 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
         [&](const RelightJobSpec &original)
         {
           const auto job_id = NextAsyncRelightJobId + 1;
-          if (!AsyncRelight->SubmitDeferredJob(BlockWorld, original, job_id, *BlockRegistry))
-            return false;
-          NextAsyncRelightJobId = job_id;
+          auto indexed = AsyncRelightColumnsInFlight.end();
+          bool inserted = false;
           if (original.column_center_only && !original.block_positions.empty())
           {
             const auto center = UChunkManager::WorldToChunk(original.block_positions.front());
-            AsyncRelightColumnsInFlight[{center.x, center.z}] = job_id;
+            // Prepare the fallible index before the builder can accept a new
+            // executable owner. A later allocation failure must not retain
+            // the original retry alongside an already accepted successor.
+            const auto entry = AsyncRelightColumnsInFlight.try_emplace(
+                glm::ivec2(center.x, center.z), 0);
+            indexed = entry.first;
+            inserted = entry.second;
           }
+          try
+          {
+            if (!AsyncRelight->SubmitDeferredJob(BlockWorld, original, job_id, *BlockRegistry))
+            {
+              if (inserted)
+                AsyncRelightColumnsInFlight.erase(indexed);
+              return false;
+            }
+          }
+          catch (...)
+          {
+            if (inserted)
+              AsyncRelightColumnsInFlight.erase(indexed);
+            throw;
+          }
+          NextAsyncRelightJobId = job_id;
+          if (indexed != AsyncRelightColumnsInFlight.end())
+            indexed->second = job_id;
           return true;
         });
   }
