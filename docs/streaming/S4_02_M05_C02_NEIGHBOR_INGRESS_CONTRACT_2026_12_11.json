@@ -1,0 +1,15 @@
+{
+  "status":"REGISTERED_BEFORE_NEIGHBOR_INGRESS_CHANGES",
+  "path":"S4.02/A05/N14/M05/C02",
+  "baseline_head":"111ce202c35a282bf75e71aee41eb125edcec7b3",
+  "source_map":"build/desktop-msvc/s4-blockmerge-source/n14-m05-source-map-r1/source-map.json",
+  "candidate_ids":[3,4,12,13,14,15,49,50,51,52,53,54,57,58,59],
+  "scope":"All15 remaining mapped neighbor expressions at real coordinator drain,hidden-neighbor seam,approach overlay,coverage/debt/first-drawable callbacks. Reuse tested OffsetChunkForRepair,keep exact representable XYZ and face order. Slice/profile/block-origin conversions and complete C02/M05 remain mandatory.",
+  "out_of_domain_dispositions":["Drain face peer:continue without satisfying bit;actual front/producer debt remains","Second-level halo:all-peers-loaded=false","Hidden/approach/first-drawable peer:no lookup or admission to a wrapped coordinate","Peer coverage lookup:unknown generation0,never invented1;face debt remains producer-owned","Coverage masks:unrepresentable face is not all-loaded","Seam manifest:unrepresentable other-face generation remains0","Vertical published peer:no wrapped target or synthetic successor"],
+  "finite_checks":{"signed_edge_values_per_axis":9,"actual_face_directions":6,"face_coordinate_cases":4374,"gates":"Independent widened coordinate reference,shared real face-index order,inverse delta roundtrip for every representable neighbor;no overflow wrap","retained":"All162/1620/19683 repair,486/486 block,81/6561 distance,11 policy and11 source-encoding domains"},
+  "targets":["terrain_mesh_dirty_seam_test","mesh_neighbor_policy_test","relight_install_planner_test","mark_relit_characterization_test","mark_relit_integration_test","focus_ingress_policy_test","frame_streaming_budget_test","visual_ready_for_ring_policy_test"],
+  "gates":"All15 actual source expressions replaced with checked coordinates and explicit unknown/retain branches;no queue owner/state layout or ordinary thresholds changed.8 Release targets and current canonical build/provenance PASS;independent exact source/face/branch reader with controls and receipt/index/ledger/plan/commit witness. Pure geometry and source review do not replace C04/C05/C06/C07 actual queue/lifecycle/control/native proof.",
+  "timeouts_seconds":{"unit_build":1200,"each_test":1200,"canonical_build":2400,"reader":1200},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/n14-m05-neighbor-ingress-r1",
+  "C02_complete":false,"M05_complete":false,"N14_complete":false,"full_S0_S6_complete":false
+}
