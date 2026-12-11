@@ -1,0 +1,35 @@
+{
+  "status": "PATCH_SAVED_RELEASE_BUILD_ENVIRONMENT_FAILURE_BEFORE_COMPILATION",
+  "source_head": "abebf0b1d97d823852ca3f5ee3e42f68870a2da4",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_CURRENT_PEER_ADMISSION_CONTRACT_2026_12_11.json",
+    "sha256": "d8282d3d6ea100f3465ed4f3169199522d4c5e5b4dbca53943fb8bf58781b077",
+    "bytes": 1462
+  },
+  "source": {
+    "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkEmergeCoordinator.cpp",
+    "sha256": "3a0052ce0d9aaea82c386241e3ef66bdd09ba24626dff7305e968c504abf9f0f",
+    "bytes": 344940
+  },
+  "build": {
+    "command": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "exit_code": 1,
+    "error": "Specified VS2026 instance directory exists but instance is not known to Installer; no version field given",
+    "compiled": false
+  },
+  "environment": {
+    "instances": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-peer-admission-r1\\vswhere.json",
+      "sha256": "329279ddc183e6dab1418a67fd5f7cbe119eac9fd319bb7068d8522f4c878c15",
+      "bytes": 5569
+    },
+    "complete": false,
+    "launchable": false,
+    "updated": "2026-12-11T13:25:31.0681832Z",
+    "cpp_version_file_exists": false
+  },
+  "new_runtime_cases": 0,
+  "patch_verified": false,
+  "B05_complete": false,
+  "next_action": "After VS2026 C++ installation completes, retry the same Release command and execute the three registered cases on the new binary. Do not qualify patch with historical executable. Independent next work: exact stale-light recovery API/owner contract. All S0-S6 scope retained."
+}

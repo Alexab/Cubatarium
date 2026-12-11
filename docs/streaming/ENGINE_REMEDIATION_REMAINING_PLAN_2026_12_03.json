@@ -11649,7 +11649,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "B05 finite peer recovery batch: source map proves lower peer already passes exact production current-publication gate but active Admitted metadata blocks real coverage admission; minus-Z peer needs new light calculation for changed read-set despite equal local revisions. Register exact recovery API/owner handoff and negative-control commands before code, then one frozen Release batch cases10/11 plus affected controls. Keep hold0/1/3/4 and joins/C06/C08 open. Preserve OPT01-04, all S0-S6 acceptance and V12 pending preference; no OS/disk enumeration or performance launch.",
+  "next_action": "After VS2026 C++ installation completes, retry the same Release command and execute the three registered cases on the new binary. Do not qualify patch with historical executable. Independent next work: exact stale-light recovery API/owner contract. All S0-S6 scope retained.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -11779,6 +11779,15 @@
       "bytes": 6644
     },
     "new_builds": 0,
+    "B05_complete": false
+  },
+  "b05_current_peer_admission_2026_12_11": {
+    "status": "PATCH_SAVED_RELEASE_BUILD_ENVIRONMENT_FAILURE_BEFORE_COMPILATION",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_CURRENT_PEER_ADMISSION_PROGRESS_2026_12_11.json",
+      "sha256": "85ff5aec34ed4ba6a506d5f5080b51b330fee5281a180e97becc0cf6f02f47a9",
+      "bytes": 1714
+    },
     "B05_complete": false
   }
 }
