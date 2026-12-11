@@ -13909,5 +13909,14 @@
     },
     "status": "INCOMPLETE_CALLBACK_CONTEXT9_WORKER_STILL_OWNS_RESULT",
     "B05_complete": false
+  },
+  "callback_worker9_2026_12_11": {
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_CALLBACK_WORKER9_PROGRESS_2026_12_11.json",
+      "sha256": "f8fa5fa57aba04d655d6c8110ff955d03d8d24ab07d3d26c886f9ee59397dbcb",
+      "bytes": 18024
+    },
+    "status": "PARTIAL_PHYSICAL_CALLBACK7_OF9_FULL_B05_OPEN",
+    "B05_complete": false
   }
 }
