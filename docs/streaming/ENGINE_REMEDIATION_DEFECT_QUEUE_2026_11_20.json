@@ -1146,7 +1146,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "A05.N14.M04.II.B05 O40 original authorityON/cutoverOFF coverage39 all PASS,strict original positive39 unchanged. Actual refusals preserve data/record/corner publication and publisher identity/epoch/owner. At most8 normal dirty/synchronous/followup/notice quanta restore current drawable publisher with real nonzero coverage and actual current target successor with increased publication;no reissued immediate publication/new edits/manual state writes. Independent174 references,original prefixes exact,original ten-second bound. No production change needed for O40. Prior265 not replayed;304 unique original physical positions now have individual PASS evidence,coverage O41-O51 original513 remain. Pipeline31 individual PASS evidence retained. NEXT O41 independent otherY39 positions and O42-O45 signed E09 169 positions,then unknown/insufficient/pair/vertical305. Preserve original operation and strict positive predicates;normal recovery must retain unrelated debt and produce current target successor plus actual neighbor admission counters. Stop first real failure,keep raw evidence and finite source/owner map. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds.",
+  "next_action": "A05.N14.M04.II.B05 O41-O45 original208 coverage refusal positions all PASS,strict original5 positives/request arrays208 unchanged. O41 independent otherY39 positions retain real separateY debt63 immediately and through normal recovery,aggregate publisher column debt nonzero. Signed O42-O45 actual169 positions retain original +/-X,+/-Z producer operations and recover actual target face-debt admission counter and same-frame coalescing key plus actual current successor. All actual refusals retain voxel/corner/accepted record state,publisher incarnation/epoch/executable owner/current publication. Existing at most8 normal dirty/synchronous/followup/notice quanta restore current drawable publisher with real nonzero coverage and actual current target successor with increased publication;no reissued immediate publication/new edits/manual state writes. Independent874 immutable references,exact original prefixes and ten-second physical bound retained. No production change required for these coverage positions. Prior304 not replayed;512 unique original physical positions now have individual PASS evidence across qualified historical/current sources. Coverage O39-O45 total276/581 complete;O46-O51 original305 remain:unknown28,recreated insufficient32,pair same-frame79,pair next-frame80,vertical43+43. Pipeline31 individual PASS evidence retained. NEXT finite original O46/O47 rejection plus separate real normal recovery contract,retain original rejection gates and arrays;derive actual sufficient coverage through existing normal debt/publication consumers,never assign generations/readiness or treat unresolved rejection as recovered. Then original pair actual frame admission/coalescing and vertical consumers;stop first real failure,keep source/owner map and raw evidence. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -6680,5 +6680,1080 @@
       "bytes": 4681
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-coverage-o40-refusals-r2/checkpoint-o40-r2/b05-coverage-o40-refusal.json"
+  },
+  "a05_n14_m04_b05_coverage_signed_refusal_progress_2026_12_11": {
+    "status": "PASS_ORIGINAL_COVERAGE208_REFUSALS_COVERAGE305_OPEN",
+    "actual_original_positive_cases": 5,
+    "actual_positive_ids": [
+      "O41",
+      "O42",
+      "O43",
+      "O44",
+      "O45"
+    ],
+    "original_positive_array_size": 208,
+    "actual_original_refusals_passed": 208,
+    "actual_original_refusal_positions": [
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 0
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 1
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 2
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 3
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 4
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 5
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 6
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 7
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 8
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 9
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 10
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 11
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 12
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 13
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 14
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 15
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 16
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 17
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 18
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 19
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 20
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 21
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 22
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 23
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 24
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 25
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 26
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 27
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 28
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 29
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 30
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 31
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 32
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 33
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 34
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 35
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 36
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 37
+      },
+      {
+        "id": "O41",
+        "index": 40,
+        "prefix": 38
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 0
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 1
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 2
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 3
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 4
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 5
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 6
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 7
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 8
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 9
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 10
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 11
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 12
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 13
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 14
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 15
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 16
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 17
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 18
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 19
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 20
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 21
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 22
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 23
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 24
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 25
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 26
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 27
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 28
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 29
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 30
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 31
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 32
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 33
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 34
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 35
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 36
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 37
+      },
+      {
+        "id": "O42",
+        "index": 41,
+        "prefix": 38
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 0
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 1
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 2
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 3
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 4
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 5
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 6
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 7
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 8
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 9
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 10
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 11
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 12
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 13
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 14
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 15
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 16
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 17
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 18
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 19
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 20
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 21
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 22
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 23
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 24
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 25
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 26
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 27
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 28
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 29
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 30
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 31
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 32
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 33
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 34
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 35
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 36
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 37
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 38
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 39
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 40
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 41
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 42
+      },
+      {
+        "id": "O43",
+        "index": 42,
+        "prefix": 43
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 0
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 1
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 2
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 3
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 4
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 5
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 6
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 7
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 8
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 9
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 10
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 11
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 12
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 13
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 14
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 15
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 16
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 17
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 18
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 19
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 20
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 21
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 22
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 23
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 24
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 25
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 26
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 27
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 28
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 29
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 30
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 31
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 32
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 33
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 34
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 35
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 36
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 37
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 38
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 39
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 40
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 41
+      },
+      {
+        "id": "O44",
+        "index": 43,
+        "prefix": 42
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 0
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 1
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 2
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 3
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 4
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 5
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 6
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 7
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 8
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 9
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 10
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 11
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 12
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 13
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 14
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 15
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 16
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 17
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 18
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 19
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 20
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 21
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 22
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 23
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 24
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 25
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 26
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 27
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 28
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 29
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 30
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 31
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 32
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 33
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 34
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 35
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 36
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 37
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 38
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 39
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 40
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 41
+      },
+      {
+        "id": "O45",
+        "index": 44,
+        "prefix": 42
+      }
+    ],
+    "actual_failure": null,
+    "prior_unique_original_positions_with_pass_evidence": 304,
+    "unique_original_positions_with_pass_evidence": 512,
+    "remaining_original_physical_cutoffs": 305,
+    "original_positive_arrays_unchanged": true,
+    "all_original_pipeline31_have_individual_pass_evidence": true,
+    "full_current_pipeline_qualification_complete": false,
+    "full817_complete": false,
+    "native_complete": false,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "verified_reference_count": 874,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_COVERAGE_SIGNED_REFUSAL_PROGRESS_2026_12_11.json",
+      "sha256": "ff0cc87a8d9035407ed6e3e360ba5c269876849d2175e81ae187366e912875f0",
+      "bytes": 19680
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-coverage-o41-o45-refusals-r1/checkpoint-signed-r1/b05-coverage-signed-refusal.json"
   }
 }
