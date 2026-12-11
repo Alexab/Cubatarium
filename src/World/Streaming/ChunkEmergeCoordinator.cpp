@@ -1573,12 +1573,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
               // to advance instead of dirtying the terrain column each tick.
               continue;
             }
-            const uint64_t col_key =
-                (static_cast<uint64_t>(static_cast<uint32_t>(peer.x)) << 42) |
-                (static_cast<uint64_t>(static_cast<uint32_t>(peer.z)) << 10) |
-                (static_cast<uint64_t>(static_cast<uint16_t>(peer.y + 512)) &
-                 0x3FFull);
-            if (!SeaSeamRemeshCoalesceCols.insert(col_key).second)
+            if (!SeaSeamRemeshCoalesceCols.insert(peer).second)
             {
               continue;
             }
@@ -7635,12 +7630,7 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks10()
           {
             continue;
           }
-          const uint64_t col_key =
-              (static_cast<uint64_t>(static_cast<uint32_t>(n.x)) << 42) |
-              (static_cast<uint64_t>(static_cast<uint32_t>(n.z)) << 10) |
-              (static_cast<uint64_t>(static_cast<uint16_t>(n.y + 512)) &
-               0x3FFull);
-          if (!SeaSeamRemeshCoalesceCols.insert(col_key).second)
+          if (!SeaSeamRemeshCoalesceCols.insert(n).second)
           {
             continue;
           }
@@ -7770,12 +7760,7 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks10()
           {
             continue;
           }
-          const uint64_t col_key =
-              (static_cast<uint64_t>(static_cast<uint32_t>(n.x)) << 42) |
-              (static_cast<uint64_t>(static_cast<uint32_t>(n.z)) << 10) |
-              (static_cast<uint64_t>(static_cast<uint16_t>(n.y + 512)) &
-               0x3FFull);
-          if (!SeaSeamRemeshCoalesceCols.insert(col_key).second)
+          if (!SeaSeamRemeshCoalesceCols.insert(n).second)
           {
             continue;
           }

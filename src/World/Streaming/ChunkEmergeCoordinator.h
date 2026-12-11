@@ -88,6 +88,7 @@ private:
   friend struct CallbackRootSourceProbe;
   friend struct CoordinatorPhysicalWriterProbe;
   friend struct CoordinatorCoverageWriterProbe;
+  friend struct BoundaryRepairEnvelopeProbe;
   bool HasResidentChunk(glm::ivec3 chunk_coord);
   void OnSoftDeferHeld(glm::ivec3 chunk_coord);
   void ResetFaceDebtEpoch(UWorld &world);
@@ -141,8 +142,8 @@ private:
   /// Stable SoftDefer policy POD; Set*Fn installed once against this.
   SoftDeferFramePolicy SoftDeferPolicy{};
   bool SoftDeferCallbacksInstalled{false};
-  /// R06 E0: one sea-seam remesh dirty per peer column per emerge tick.
-  std::unordered_set<uint64_t> SeaSeamRemeshCoalesceCols;
+  /// One sea-seam remesh per exact signed peer section per emerge tick.
+  std::unordered_set<glm::ivec3, IVec3Hash> SeaSeamRemeshCoalesceCols;
   /// Sysreset v5: FaceDebt already-known peer remesh cap (shared with
   /// BecameKnown).
   int FaceDebtAlreadyKnownRemeshN{0};
