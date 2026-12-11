@@ -2528,7 +2528,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M05_C02_NG03_R2_COMBINED_CLOSURE",
+        "current_substep": "N14_II_M05_C03_FULL_OWNER_PRICING_AND_INGRESS",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -3059,7 +3059,7 @@
           "last_completed_case": "M04",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M05_C02_NG03_R2_COMBINED_CLOSURE",
+          "current_substep": "M05_C03_FULL_OWNER_PRICING_AND_INGRESS",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -6893,19 +6893,19 @@
           },
           "M04_complete": true,
           "boundary_repair_execution": {
-            "status": "IN_PROGRESS_C02_NG03_R2_COMBINED_CLOSURE",
+            "status": "IN_PROGRESS_C03_FULL_OWNER_PRICING_AND_INGRESS",
             "contract": {
               "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json",
               "sha256": "2e77750fdf92524125336d04b62df993539b2c86d049e4e4db22827df04fc630",
               "bytes": 5855
             },
-            "cases_complete": 1,
+            "cases_complete": 2,
             "cases_total": 8,
             "completed_cases": [
-              "C01"
+              "C01",
+              "C02"
             ],
             "remaining_cases": [
-              "C02",
               "C03",
               "C04",
               "C05",
@@ -6945,7 +6945,7 @@
               "full_S0_S6_complete": false,
               "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-arithmetic-r1\\committed-progress-witness.json"
             },
-            "last_completed_case": "C01",
+            "last_completed_case": "C02",
             "C01_complete": true,
             "source_freeze_acceptance": {
               "status": "PASS_COMMITTED_M05_C01_SOURCE_FREEZE_ONLY",
@@ -7071,10 +7071,9 @@
               "remaining_distance_occurrences": 0,
               "remaining_neighbor_occurrences": 0,
               "scope": "Navigation only;finite cardinality/physical/lifecycle gates remain",
-              "remaining_source_closure_work": [
-                "NG03 combined original R01-R07 C02 numeric and source-identity acceptance on corrected consumer source"
-              ],
-              "inventory_is_complete_production_bound": false
+              "remaining_source_closure_work": [],
+              "inventory_is_complete_production_bound": false,
+              "C02_numeric_source_qualified": true
             },
             "direct_distance_progress": {
               "status": "PASS_SCOPED_M05_EXACT_DIRECT_DISTANCE_AND_CURRENT_RELEASE",
@@ -7253,7 +7252,32 @@
               "N14_complete": false,
               "full_S0_S6_complete": false,
               "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-consumer-join-r1\\committed-progress-witness.json"
-            }
+            },
+            "C02_acceptance": {
+              "status": "PASS_COMMITTED_M05_C02_NUMERIC_SOURCE_ACCEPTANCE",
+              "path": "S4.02/A05/N14/M05/C02",
+              "receipt": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C02_COMMITTED_ACCEPTANCE_2026_12_11.json",
+                "sha256": "5770439af5e2435255da4973179a806310949e05d19adbb2360136da841df407",
+                "bytes": 6849
+              },
+              "C02_complete": true,
+              "M05_cases": "2/8",
+              "remaining_M05_cases": [
+                "C03",
+                "C04",
+                "C05",
+                "C06",
+                "C07",
+                "C08"
+              ],
+              "M05_complete": false,
+              "N14_complete": false,
+              "full_S0_S6_complete": false,
+              "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c02-closure-r2\\committed-acceptance-witness.json"
+            },
+            "C02_complete": true,
+            "NG03_complete": true
           }
         }
       },
@@ -12107,7 +12131,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C02 -> NG03 final R2 join. Original seven-family join found6 actual downstream MarkDirty/priority distance expressions,one narrow policy argument and preferred-cy +/- comparison not covered by earlier producer-only proofs. Corrected exact consumer source,704 policy/81 preferred-band cases,current10 Release routes including full original miss_first_mesh_class_test,canonical provenance and independent source/build reader PASS. No gameplay failure claimed;original aggregate contract/source point retained. Execute S4_02_M05_C02_COMBINED_CLOSURE_R2_CONTRACT_2026_12_11.json on this frozen source:all13 scoped receipts,current artifact/lineage refs,7 original source families,interval bounds and5 negative controls. C02 remains OPEN until committed aggregate acceptance;C03-C08 mandatory,M05 stays1/8,N14 4/8,A05 13/32,35/42 packages,23 cards and full S0-S6 scope/exits preserved. No new build if source unchanged,no audit restart/OS/disk enumeration/Debug/agents/unsupported native PASS.",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C03. C02 original numeric/source-identity gate accepted after7 original R01-R07 source families,13 committed component receipts,all signed/face/halo/profile/identity cases and source-derived residual interval proofs,current10 Release routes/canonical provenance and5 aggregate negative controls. Original NG03 source gap in actual dirty consumers repaired and retained;no accepted full audit restarted. Next C03 full coalescing owner pricing and actual3 ingress join:reuse accepted exact signed XYZ/15 allocation-cutoff/BeginFrame receipts only at exact dependencies,complete actual owner/fixed costs and ordinary refusal/retry source mapping;register finite cases/gates/commands/timeouts/artifacts before code or tests. Then C04 physical queue/recovery,C05 lifecycle9/same-object clear queues,C06 controls,C07 affected Release/native,C08 aggregate. M05 now2/8(C01,C02),N14 remains4/8,A05 13/32,35/42 packages,23 cards;full S0-S6 scope/exits preserved. C02 source arithmetic is not producer/cardinality bound or physical/lifecycle/global N acceptance. No OS/disk enumeration,Debug,new agents or unsupported native PASS.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -12900,5 +12924,28 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-consumer-join-r1\\committed-progress-witness.json"
+  },
+  "n14_m05_c02_acceptance_2026_12_11": {
+    "status": "PASS_COMMITTED_M05_C02_NUMERIC_SOURCE_ACCEPTANCE",
+    "path": "S4.02/A05/N14/M05/C02",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C02_COMMITTED_ACCEPTANCE_2026_12_11.json",
+      "sha256": "5770439af5e2435255da4973179a806310949e05d19adbb2360136da841df407",
+      "bytes": 6849
+    },
+    "C02_complete": true,
+    "M05_cases": "2/8",
+    "remaining_M05_cases": [
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c02-closure-r2\\committed-acceptance-witness.json"
   }
 }
