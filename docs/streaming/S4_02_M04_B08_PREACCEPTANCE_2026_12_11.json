@@ -1,0 +1,261 @@
+{
+  "status": "PASS_ORIGINAL_M04_B08_PREACCEPTANCE_REQUIRES_COMMITTED_WITNESS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M04_B08_FINITE_CONTRACT_2026_12_11.json",
+    "sha256": "f0105de7fa0fb29c464b216395b79bcf8e047fc204552e3da55bcda6d484a8f0",
+    "bytes": 3813
+  },
+  "parent_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_II_M04_RECORD_BIRTH_CONTRACT_2026_12_04.json",
+    "sha256": "68fcff58dd22b280a3e6763639ac71daa5d3a96206f79f1243e97224af7b6dbf",
+    "bytes": 13065
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b08-aggregate-r1\\verification.json",
+    "sha256": "8b2a9de431b406771833688964c2d3ddcd756b34e364b14d6c0b5719aa3204a4",
+    "bytes": 1781145
+  },
+  "source_sha256": "1ced6b13bd889156400a06b2fe72dfccc8093404f53a3cb3e502385bb8189aff",
+  "gates": [
+    {
+      "id": "G01",
+      "case": "B01",
+      "original_gate": "Actual common new-record source exists before first Records.try_emplace allocation. Refuse each original fallible node prefix:source remains conservative,old record/data/intent unchanged and same-key retry succeeds. Genuine actual source/birth-row omission rejects qualification while independently observed data/record remains intact;exact restoration. No test-only source substitution.",
+      "status": "PASS_READER_PRECOMMIT",
+      "proof": {
+        "cases": [
+          "B01",
+          "B02"
+        ],
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_II_M04_I_COMMON_BIRTH_SOURCE_2026_12_04.json",
+          "sha256": "caa522c0cade4f66d7b30a0e807f76572238aa8bba9930f4e6f503952375f49d",
+          "bytes": 9280
+        },
+        "verification": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m04-record-birth-execution-r1\\independent-verification.json",
+          "sha256": "1eac77a327c5effaf0ef38eb81fa723a2a0a122c5b290fd0d793b88232971cc4",
+          "bytes": 14899
+        },
+        "witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m04-record-birth-execution-r1\\checkpoint-r1\\n14-m04-i-acceptance.json",
+          "sha256": "4840affecee05fe1f799aa6f1fe41cab69417d7c641197fd17467b153fe3a515",
+          "bytes": 1739
+        },
+        "source_sha256": "9964e82c95bc6dd748a66eac5c137b128716daec4094748a995bfa1d709bc2e0",
+        "historical_commit": "b6e11a9dbdba14c7a8fce0b94ce69fd7809e597b",
+        "reference_checks": 49,
+        "dependency_disposition": "REVALIDATED_BY_CURRENT_B06_B07_AND_PREDECESSOR_B04_B05_JOINS"
+      }
+    },
+    {
+      "id": "G02",
+      "case": "B02",
+      "original_gate": "All11 actual store APIs exercised with cold/new and existing keys,including noncreating Absent/zero-mask branches. Actual flow/emerge/desired/visual/publish/stall/face-debt fields preserve their original behavior. Repeated same-key writes coalesce into one node without creating another declaration;actual erase/recreate/clear correctly separates lifetime. Pure unbound store byte qualification never becomes a supported world/global producer source.",
+      "status": "PASS_READER_PRECOMMIT",
+      "proof": {
+        "cases": [
+          "B01",
+          "B02"
+        ],
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_II_M04_I_COMMON_BIRTH_SOURCE_2026_12_04.json",
+          "sha256": "caa522c0cade4f66d7b30a0e807f76572238aa8bba9930f4e6f503952375f49d",
+          "bytes": 9280
+        },
+        "verification": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m04-record-birth-execution-r1\\independent-verification.json",
+          "sha256": "1eac77a327c5effaf0ef38eb81fa723a2a0a122c5b290fd0d793b88232971cc4",
+          "bytes": 14899
+        },
+        "witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-ii-m04-record-birth-execution-r1\\checkpoint-r1\\n14-m04-i-acceptance.json",
+          "sha256": "4840affecee05fe1f799aa6f1fe41cab69417d7c641197fd17467b153fe3a515",
+          "bytes": 1739
+        },
+        "source_sha256": "9964e82c95bc6dd748a66eac5c137b128716daec4094748a995bfa1d709bc2e0",
+        "historical_commit": "b6e11a9dbdba14c7a8fce0b94ce69fd7809e597b",
+        "reference_checks": 49,
+        "dependency_disposition": "REVALIDATED_BY_CURRENT_B06_B07_AND_PREDECESSOR_B04_B05_JOINS"
+      }
+    },
+    {
+      "id": "G03",
+      "case": "B03",
+      "original_gate": "Actual UWorld pending range/emerge/truth/settled-repair and actual MarkRelit apply/stall/publication/pending/sticky writers all carry source before their cold node insertions. Real relight results/fields/current successor inputs drive them;old published/accepted range remains intact through every admitted/refused prefix. Trace all mapped actual callsites,including equivalent-key repeats.",
+      "status": "PASS_READER_PRECOMMIT",
+      "proof": {
+        "cases": [
+          "B03"
+        ],
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B03_WORLD_WRITERS_ACCEPTANCE_2026_12_10.json",
+          "sha256": "24ca51dc4427786092a77dccf721e949c76e2a1ca3a7f3621f42b5ac9d4cbe09",
+          "bytes": 10642
+        },
+        "verification": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-final-aggregate-r1\\independent-verification.json",
+          "sha256": "edc4f9695d76421df9d33777c1ab702d38fe4fcabad9e40c08c72a77f996dbfa",
+          "bytes": 375353
+        },
+        "witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b03-final-aggregate-r1\\checkpoint-b03-r1\\b03-acceptance.json",
+          "sha256": "a979c38b7d6a783bfd216b90b29b66f9e0e30c4030c9be17c15e4e3c509a51ae",
+          "bytes": 1921
+        },
+        "source_sha256": "fd2b97b9ca9f9c30dbd4a22bd3b61d79232e21661eb22912e637aad8625bf244",
+        "historical_commit": "c9127a48e2ea4de1814dc8023f9672be26760185",
+        "reference_checks": 1254,
+        "dependency_disposition": "REVALIDATED_BY_CURRENT_B06_B07_AND_PREDECESSOR_B04_B05_JOINS"
+      }
+    },
+    {
+      "id": "G04",
+      "case": "B04",
+      "original_gate": "Actual ColumnFlow EnqueueForWorld,TransferToScheduler,Enqueue,stage/truth/work/focus writers and alias retirement. Original default bounded scheduler pressure,refusal and partial acceptance retain all four real intent kinds with exact cy/priority/scan scope and epoch/generation. Rebind/retarget/replay transfers to the actual scheduler and clears only the transferred kind;noncreating retirement creates no replacement record.",
+      "status": "PASS_READER_PRECOMMIT",
+      "proof": {
+        "cases": [
+          "B04"
+        ],
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B04_FLOW_WRITERS_ACCEPTANCE_2026_12_11.json",
+          "sha256": "4b8fd1b28cda37bc44480dd6c08443342f02e3c3536cc622b6d8e2bdf5d89b91",
+          "bytes": 9888
+        },
+        "verification": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b04-final-aggregate-r2\\independent-verification.json",
+          "sha256": "265637cf67ae94b9c21d209c16dd9cc6c2d1782b7b42d11455397588c18a116d",
+          "bytes": 290481
+        },
+        "witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b04-final-aggregate-r2\\checkpoint-b04-r1\\b04-acceptance.json",
+          "sha256": "e4b6991b333918be2db64e1e9c530162df55f6f2dbe4e1853a97967896fdaf96",
+          "bytes": 2264
+        },
+        "source_sha256": "7bb1dd471c696c36e41755964ef97d9faa4e62a5a2442ca79609947158442234",
+        "historical_commit": "4b24b99dfbfb949583f84364cdb30ae4265bbd3d",
+        "reference_checks": 997,
+        "dependency_disposition": "REVALIDATED_BY_CURRENT_B06_B07_AND_PREDECESSOR_B04_B05_JOINS"
+      }
+    },
+    {
+      "id": "G05",
+      "case": "B05",
+      "original_gate": "Actual ChunkEmerge soft-defer/first-mesh,focus,publication,face debt/mask/clear and neighbor repair writers use their real source. Current publication/debt and retained predecessor cannot be replaced by synthetic flags/handles. Classify every normal and gated diagnostic caller in the frozen inventory;unsupported diagnostic provenance remains explicit. Boundary producer identity joins M05,without claiming M05's full signed envelope or M06's finite union yet.",
+      "status": "PASS_READER_PRECOMMIT",
+      "proof": {
+        "cases": [
+          "B05"
+        ],
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_COMMITTED_ACCEPTANCE_2026_12_11.json",
+          "sha256": "65848c8cc4c6ddb558a7d6313e4eeb0be00c3001efd53c29e1e3c5af27b5af0b",
+          "bytes": 2935
+        },
+        "verification": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c08-final-aggregate-r1\\verification.json",
+          "sha256": "066e0655460097608dda0e278e01c136a0f974f9cc6fd2d238f20ecd330f0f2d",
+          "bytes": 1158920
+        },
+        "witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c08-final-aggregate-r1\\committed-preacceptance-witness.json",
+          "sha256": "ecfcc02a754d0ee36a9b68df8dc4e6645eba52dcc5f301a53268f22fb2af81fc",
+          "bytes": 800
+        },
+        "source_sha256": "e21a3b4536263f4fea65831ad662ea7a890061431e9c7d2e526cf3003ce7059d",
+        "historical_commit": "54d7e8f5c2e57078d2cfc1d2cf7c7e585c974bd8",
+        "reference_checks": 4606,
+        "dependency_disposition": "REVALIDATED_BY_CURRENT_B06_B07_AND_PREDECESSOR_B04_B05_JOINS"
+      }
+    },
+    {
+      "id": "G06",
+      "case": "B06",
+      "original_gate": "Actual before/after erase,clear,world replacement,flow-domain invalidation and last-owner retirement preserve separate physical node/source lifetimes. Foreign store/world/frame/epoch/missing/forged/overflow/stale/same-address controls reject qualification. Eight passive current/stale/empty/unknown queries allocate0 under persistent ordinary refusal and preserve strong counts. Exact sentinel/node304 model and actual root/fixed state pricing verified;no new per-record fields.",
+      "status": "PASS_READER_PRECOMMIT",
+      "proof": {
+        "cases": [
+          "B06"
+        ],
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M04_B06_COMMITTED_ACCEPTANCE_2026_12_11.json",
+          "sha256": "dd1bd96a19439f21d743f7b6e21ea4a6de03e0f3bb0a4ff92a7f6e09061f458b",
+          "bytes": 2136
+        },
+        "verification": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b06-focused-r1\\independent-verification.json",
+          "sha256": "83b341b2e694f2216ae24e30f4445844fe0e5f0fab7bfaaef76b1ee30214120d",
+          "bytes": 10851
+        },
+        "witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b06-focused-r1\\committed-preacceptance-witness.json",
+          "sha256": "b4d22ab9494cdbfcefbf6ed1aa42bf411df2eb01a48d64f8b3ae50e9f49f70c8",
+          "bytes": 386
+        },
+        "source_sha256": "1ced6b13bd889156400a06b2fe72dfccc8093404f53a3cb3e502385bb8189aff",
+        "historical_commit": "cf10db1072ce00436f122b99b83fdde10a384829",
+        "reference_checks": 38,
+        "dependency_disposition": "REVALIDATED_BY_CURRENT_B06_B07_AND_PREDECESSOR_B04_B05_JOINS"
+      }
+    },
+    {
+      "id": "G07",
+      "case": "B07",
+      "original_gate": "All14 affected Release routes below at final frozen source with original criteria. Required actual rendering branches use at most the two already qualified Flat/Full physical native profiles at that same final source;no branch remains UNTESTED. Do not rerun accepted full S0-S6 audit or old-world scans. Native scope is evidence for actual affected writers,not global visual/performance completion.",
+      "status": "PASS_READER_PRECOMMIT",
+      "proof": {
+        "cases": [
+          "B07"
+        ],
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M04_B07_COMMITTED_ACCEPTANCE_2026_12_11.json",
+          "sha256": "d2056cb4038bde07e69d5c539d7b532db104ed7117b2e3390a610f4e8b61bc18",
+          "bytes": 2003
+        },
+        "verification": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b07-final14-r1\\independent-verification.json",
+          "sha256": "dd0a8aca7a615e0f66965e641078ed7943087c14acbd7a3cf7a8d440abce6cd6",
+          "bytes": 292734
+        },
+        "witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b07-final14-r1\\committed-preacceptance-witness.json",
+          "sha256": "6799694bb637da8cab9d625bd2f9e063879b4fb5c7b450ce1d7b15b5475f434f",
+          "bytes": 609
+        },
+        "source_sha256": "1ced6b13bd889156400a06b2fe72dfccc8093404f53a3cb3e502385bb8189aff",
+        "historical_commit": "d53b4f0bf16fd7294728820219fdecd3917b018f",
+        "reference_checks": 541,
+        "dependency_disposition": "REVALIDATED_BY_CURRENT_B06_B07_AND_PREDECESSOR_B04_B05_JOINS"
+      }
+    },
+    {
+      "id": "G08",
+      "case": "B08",
+      "original_gate": "Independent before-insert source/raw/allocator/writer inventory/actual queue/consumer/refusal/control/restoration reader maps B01-B08,then full M04 receipt->index/ledger/plan->commit->committed witness. Only after all8 N14 becomes4/8,phases remains1/3,A05 stays13/32,P2 5/8. M05-M08 and complete original S0-S6 remain OPEN.",
+      "status": "PASS_READER_PRECOMMIT",
+      "proof": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\m04_b08_verify.py",
+        "sha256": "ef5be60cb3fcec997e939711147826872a024302f55265029f6e2c49c9d64abc",
+        "bytes": 13427
+      }
+    }
+  ],
+  "reference_checks": 7485,
+  "historical_source_reconstructions": 21,
+  "negative_reader_controls": 9,
+  "current_fixed_prices": {
+    "node": 304,
+    "sentinel": 304,
+    "source": 344,
+    "world": 19744,
+    "coallocated_world": 19760,
+    "record_payload": 240
+  },
+  "B08_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "required_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b08-aggregate-r1\\committed-preacceptance-witness.json"
+}

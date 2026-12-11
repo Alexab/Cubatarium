@@ -9266,5 +9266,20 @@
     "M04_complete": false,
     "N14_complete": false,
     "full_S0_S6_complete": false
+  },
+  "m04_b08_preacceptance_2026_12_11": {
+    "status": "PASS_ORIGINAL_M04_B08_PREACCEPTANCE_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M04_B08_PREACCEPTANCE_2026_12_11.json",
+      "sha256": "0132266b07c07c5bf949c2caf6132f7aad0af0a6080c1d7351102417f0fb84ad",
+      "bytes": 14940
+    },
+    "B08_complete": false,
+    "M04_cases": "7/8",
+    "remaining_M04_cases": [
+      "B08"
+    ],
+    "required_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b08-aggregate-r1\\committed-preacceptance-witness.json",
+    "full_S0_S6_complete": false
   }
 }
