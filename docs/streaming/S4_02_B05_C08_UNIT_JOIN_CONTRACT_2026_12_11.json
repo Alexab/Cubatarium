@@ -1,0 +1,9 @@
+{
+  "status": "REGISTERED_BEFORE_OFFLINE_RECHECK",
+  "scope": "Independent offline C08 join of current31 callback,20 physical positive and817 original allocation refusal reports. No engine launch/build, no native or whole C08 acceptance from this leaf.",
+  "inputs": ["b05-current-callback31-r1/summary.json","b05-current-physical20-positive-r1/summary.json","b05-current817-r3/summary.json","S4_02_A05_N14_M04_II_B05_PHYSICAL817_REFUSALS_2026_12_11.json"],
+  "gates": ["exact unique51 operation partition","exact unique817 original (operation,prefix) membership","raw/outcome/stdout/stderr and archived executable hashes","actual process exit0 without timeout","callback actual source/data/retry/hot/mask preservation and current drawable/input/debt/coverage physical continuation","Flat has no physical light binding and Full has actual settlement/binding","zero mask stays noncreating in callback, later publication is independently attributed","physical20 original ordered request arrays unchanged and actual consumer complete","every original refusal raw reassessed against prefix/case/actual refusal/recovery oracles","no relevant engine source changes since tested source","negative reader mutations rejected"],
+  "limits_seconds": {"offline_reader":1200},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/b05-c08-unit-join-r1",
+  "B05_complete": false,"C08_complete": false,"full_S0_S6_complete": false
+}
