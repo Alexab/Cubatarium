@@ -4584,11 +4584,11 @@ void UChunkMeshCache::MarkDirty(glm::ivec3 chunkCoord,
   if (ActiveMeshSourceRevision.count(chunkCoord) > 0 && AsyncBuilder &&
       AsyncBuilder->IsInFlight(chunkCoord))
   {
-    int horiz = 999;
+    int64_t horiz = 999;
     if (MeshFocusValid)
     {
-      horiz = std::max(std::abs(chunkCoord.x - MeshFocusGroundChunk.x),
-                       std::abs(chunkCoord.z - MeshFocusGroundChunk.z));
+      horiz = ChunkRepairHorizontalDistance(
+        {chunkCoord.x, chunkCoord.z}, {MeshFocusGroundChunk.x, MeshFocusGroundChunk.z});
     }
     const bool first_mesh_missing = !HasDrawableGreedyMesh(chunkCoord);
     if (ShouldSkipInFlightDirtyReschedule(
@@ -4639,15 +4639,15 @@ void UChunkMeshCache::MarkDirty(glm::ivec3 chunkCoord,
   // schedules).
   if (MeshFocusValid && !HasDrawableGreedyMesh(chunkCoord))
   {
-    const int horiz = std::max(std::abs(chunkCoord.x - MeshFocusGroundChunk.x),
-                               std::abs(chunkCoord.z - MeshFocusGroundChunk.z));
+    const int64_t horiz = ChunkRepairHorizontalDistance(
+        {chunkCoord.x, chunkCoord.z}, {MeshFocusGroundChunk.x, MeshFocusGroundChunk.z});
     if (horiz <= kVisualStageLitDrawableHoriz)
     {
       const int pref_cy = MeshVerticalPriorityValid ? MeshVerticalPreferredCy
                                                     : MeshFocusGroundChunk.y;
       // Approximate EnterSpawnPresentableCyRange without sea SoT on cache:
       // player±1 expanded one cy down (sea band).
-      if (chunkCoord.y >= pref_cy - 2 && chunkCoord.y <= pref_cy + 1)
+      if (RepairSliceInPreferredBand(chunkCoord.y, pref_cy))
       {
         MarkDirtyPriority(chunkCoord);
         return;
@@ -4656,8 +4656,8 @@ void UChunkMeshCache::MarkDirty(glm::ivec3 chunkCoord,
   }
   if (StarveRemeshForHoles && MeshFocusValid && !HasGreedyMesh(chunkCoord))
   {
-    const int horiz = std::max(std::abs(chunkCoord.x - MeshFocusGroundChunk.x),
-                               std::abs(chunkCoord.z - MeshFocusGroundChunk.z));
+    const int64_t horiz = ChunkRepairHorizontalDistance(
+        {chunkCoord.x, chunkCoord.z}, {MeshFocusGroundChunk.x, MeshFocusGroundChunk.z});
     if (horiz <= kVisualStageLitDrawableHoriz)
     {
       MarkDirtyPriority(chunkCoord);
@@ -4670,11 +4670,11 @@ void UChunkMeshCache::MarkDirty(glm::ivec3 chunkCoord,
   {
     return;
   }
-  int horiz = 999;
+  int64_t horiz = 999;
   if (MeshFocusValid)
   {
-    horiz = std::max(std::abs(chunkCoord.x - MeshFocusGroundChunk.x),
-                     std::abs(chunkCoord.z - MeshFocusGroundChunk.z));
+    horiz = ChunkRepairHorizontalDistance(
+        {chunkCoord.x, chunkCoord.z}, {MeshFocusGroundChunk.x, MeshFocusGroundChunk.z});
   }
   if ((!ShouldDeferRimRevisionBumpForPendingGpu(
            MeshFocusValid, horiz, IsPendingGpuApply(chunkCoord),
@@ -4846,11 +4846,11 @@ void UChunkMeshCache::MarkDirtyPriorityImpl(glm::ivec3 chunkCoord,
   if (!orphaned_retry && ActiveMeshSourceRevision.count(chunkCoord) > 0 && AsyncBuilder &&
       AsyncBuilder->IsInFlight(chunkCoord))
   {
-    int horiz = 999;
+    int64_t horiz = 999;
     if (MeshFocusValid)
     {
-      horiz = std::max(std::abs(chunkCoord.x - MeshFocusGroundChunk.x),
-                       std::abs(chunkCoord.z - MeshFocusGroundChunk.z));
+      horiz = ChunkRepairHorizontalDistance(
+        {chunkCoord.x, chunkCoord.z}, {MeshFocusGroundChunk.x, MeshFocusGroundChunk.z});
     }
     const bool first_mesh_missing = !HasDrawableGreedyMesh(chunkCoord);
     if (ShouldSkipInFlightDirtyReschedule(
@@ -4863,11 +4863,11 @@ void UChunkMeshCache::MarkDirtyPriorityImpl(glm::ivec3 chunkCoord,
   const bool was_soft_held = SoftDeferHeld.count(chunkCoord) > 0;
   if (!orphaned_retry)
     SoftDeferHeld.erase(chunkCoord);
-  int miss_horiz = 999;
+  int64_t miss_horiz = 999;
   if (MeshFocusValid)
   {
-    miss_horiz = std::max(std::abs(chunkCoord.x - MeshFocusGroundChunk.x),
-                          std::abs(chunkCoord.z - MeshFocusGroundChunk.z));
+    miss_horiz = ChunkRepairHorizontalDistance(
+        {chunkCoord.x, chunkCoord.z}, {MeshFocusGroundChunk.x, MeshFocusGroundChunk.z});
   }
   if (!orphaned_retry && ActiveMeshSourceRevision.find(chunkCoord) !=
       ActiveMeshSourceRevision.end())

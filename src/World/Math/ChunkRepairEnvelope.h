@@ -95,6 +95,12 @@ inline int64_t ChunkRepairHorizontalDistance(glm::ivec2 first,glm::ivec2 second)
                   ChunkRepairAxisDistance(first.y,second.y));
 }
 
+inline bool RepairSliceInPreferredBand(int slice, int preferred)
+{
+  return int64_t(slice) >= int64_t(preferred) - 2 &&
+         int64_t(slice) <= int64_t(preferred) + 1;
+}
+
 inline auto RepairDependencyOrderKey(glm::ivec3 coord, glm::ivec3 focus,
                                      bool focus_valid)
 {

@@ -236,7 +236,7 @@ inline bool ShouldHoldInflightSupersedeUnderMissUndrawn(
 /// 0.72). fm_consumer_starved: dirty_fm>0 but schedule under floor — must
 /// bypass RAA.
 inline bool ShouldBypassRaAParkForCruiseFirstMesh(
-    bool hole_drain_mode, int horiz, bool fm_starvation = false,
+    bool hole_drain_mode, int64_t horiz, bool fm_starvation = false,
     bool column_loaded_no_mesh = false, int schedule_ok_n = 999,
     int first_mesh_floor = 4, bool fm_consumer_starved = false)
 {

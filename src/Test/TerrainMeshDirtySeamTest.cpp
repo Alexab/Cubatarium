@@ -2,6 +2,7 @@
 #include "World/Math/GridMath.h"
 #include "World/Math/ChunkRepairEnvelope.h"
 #include "World/Math/ChunkMeshFace.h"
+#include "World/Mesh/Contracts/MeshApplyPolicy.h"
 #include "World/Streaming/SeaSeamRemeshPolicy.h"
 #include "World/Streaming/RelightInstallPlanner.h"
 #include "World/Streaming/MeshWorkAdmission.h"
@@ -483,6 +484,32 @@ void CheckRepairFocusEnvelope()
   std::cout << "repair_focus_envelope cases=" << cases << std::endl;
 }
 
+
+void CheckRepairConsumerPolicyJoin()
+{
+  using BypassSignature=bool(*)(bool,int64_t,bool,bool,int,int,bool);
+  static_assert(std::is_same_v<decltype(&cutum::ShouldBypassRaAParkForCruiseFirstMesh),BypassSignature>);
+  constexpr int low=std::numeric_limits<int>::min(), high=std::numeric_limits<int>::max();
+  const std::array<int64_t,11> distances={-1,0,1,2,3,4,5,16,high,int64_t(high)+1,4294967295LL};
+  size_t policy_cases=0,band_cases=0;
+  for(int64_t distance:distances)for(bool hole:{false,true})for(bool starvation:{false,true})for(bool no_mesh:{false,true})for(bool consumer:{false,true})for(int scheduled:{0,3,4,8})
+  {
+    const bool near=distance>=0 && distance<=4;
+    const bool pressure=(starvation||no_mesh||consumer) && scheduled<4;
+    Expect(cutum::ShouldBypassRaAParkForCruiseFirstMesh(hole,distance,starvation,no_mesh,scheduled,4,consumer)==(near&&(hole||pressure)),"consumer policy uses exact wide distance without near alias");++policy_cases;
+  }
+  const std::array<int,9> edges={low,low+1,low/16,-1,0,1,high/16,high-1,high};
+  auto biased=[](int value)->uint64_t{return uint32_t(value)^uint32_t(0x80000000u);};
+  for(int slice:edges)for(int preferred:edges)
+  {
+    const uint64_t a=biased(slice),b=biased(preferred);
+    const bool expected=a<=b?b-a<=2:a-b<=1;
+    Expect(cutum::RepairSliceInPreferredBand(slice,preferred)==expected,"preferred band exact independent biased-key reference");++band_cases;
+  }
+  Expect(policy_cases==704 && band_cases==81,"consumer join finite membership");
+  std::cout << "repair_consumer_join policy=" << policy_cases << " bands=" << band_cases << std::endl;
+}
+
 int main()
 {
   constexpr int sea = 48;
@@ -527,6 +554,7 @@ int main()
   CheckRepairNumericIngress();
   CheckRepairDependencyOrder();
   CheckRepairFocusEnvelope();
+  CheckRepairConsumerPolicyJoin();
   std::cout << "terrain_mesh_dirty_seam_test: OK" << std::endl;
   return 0;
 }
