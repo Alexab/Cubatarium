@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "A05.N14.M04.II.B05 O47 exact six-peer operand map PASS15 refs,Release build PASS. Read-only peer instrumentation retains identical actual physical stage outcomes versus prior admission control. O46 recovery remains PASS2 quanta;O47 remains actual FAIL8 quanta. Its publisher still waits on -X peer(-2,0,0):actual empty mesh,published physical/demand geometry1,current/desired geometry2,Dirty true,active attempt true,inputs stale,mesh-ready/stable-face-debt false,no inflight/capture/GPU apply owner. This is executable uncompleted Dirty geometry,NOT a completed publication with older desire. Do not relax readiness,acknowledge unpublished geometry,clear unknown coverage or alter original rejection gates. NEXT map actual Dirty queue/lane/focus/defer/selection/attempt/result for(-2,0,0) across the same bounded consumer ticks;determine why force-sync scheduling8 does not finish this empty predecessor successor. Then targeted production repair if supported by that actual scheduler evidence. Original O46/O47 cutoffs60 and affected coverage13 positive arrays581 rerun remain pending until normal O47 recovery prerequisite PASS. Original512 physical positions/remaining305 unchanged;pair159/vertical86 and all source/native joins still required. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds.",
+  "next_action": "A05.N14.M04.II.B05 O47 actual synchronous scheduler progress map PASS15 refs,Release build PASS.8 normal quanta each complete8 real synchronous rebuilds(total64),scheduled async0. Empty peer(-2,0,0) stays actual FirstMesh lane1,positions27,35,43,51,59,64,56,48;lane sizes40,48,56,64,72,77,69,61. Thus scheduler is progressing;peer is not blocked by an attempted publication or absent executable owner. Real Dirty geometry2/publication1 and active attempt persist while queue ordering/invalidation arrivals change its position. Read-only instrumentation retains identical actual physical stages versus preceding control. O46 recovery2 remains PASS,O47 actual recovery still FAIL8. NEXT map actual FirstMesh lane insertion/prune/prioritization and SynchronousDirtyCursor selection under these same dependent mesh arrivals;record selected coordinates/cursor movement to distinguish finite backlog from prefix starvation before production repair or any control-bound proposal. Preserve original ten-second physical limit and do not relax current/coverage gates,assign generations or acknowledge unpublished rev2. Original512 physical positions/remaining305 unchanged;original60 and affected coverage13 positives581 remain pending until prerequisite O47 recovery passes. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -8672,5 +8672,79 @@
       "bytes": 5276
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-o47-peer-operands-r1/checkpoint-peer-r1/b05-o47-peer-operands.json"
+  },
+  "a05_n14_m04_b05_o47_scheduler_operands_progress_2026_12_11": {
+    "status": "PASS_EXACT_O47_DIRTY_LANE_PROGRESS_MAP_RECOVERY_OPEN",
+    "O46_normal_recovery_complete": true,
+    "O47_recovery_complete": false,
+    "original_stage_outcomes_unchanged": true,
+    "blocked_peer": {
+      "active_attempt": true,
+      "capture": false,
+      "chunk_present": true,
+      "coord": [
+        -2,
+        0,
+        0
+      ],
+      "current_light": 1,
+      "demand_epoch": 1,
+      "demand_incarnation": 186,
+      "demand_present": true,
+      "demand_published_geometry": 1,
+      "demand_published_light": 1,
+      "desired_coverage": 0,
+      "desired_geometry": 2,
+      "desired_light": 1,
+      "dirty": true,
+      "drawable": false,
+      "epoch": 1,
+      "face_mask": 1,
+      "geometry": 2,
+      "gpu_apply": false,
+      "gpu_extract": false,
+      "greedy": true,
+      "incarnation": 186,
+      "inflight": false,
+      "inputs_current": false,
+      "mesh_satisfying_ready": false,
+      "overlay_mask": 0,
+      "peer_mask": 1,
+      "published_coverage": 0,
+      "published_geometry": 1,
+      "published_light": 1,
+      "queue_age": 12,
+      "queue_index": 48,
+      "queue_kind": 1,
+      "queue_size": 61,
+      "raa": false,
+      "retained_successor": false,
+      "soft_held": false,
+      "stable_face_debt": false,
+      "waiting": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "prior_unique_original_positions_with_pass_evidence": 512,
+    "unique_original_positions_with_pass_evidence": 512,
+    "remaining_original_physical_cutoffs": 305,
+    "full817_complete": false,
+    "native_complete": false,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "verified_reference_count": 15,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_O47_SCHEDULER_OPERANDS_PROGRESS_2026_12_11.json",
+      "sha256": "27d9dbb3826834712fcaaab584271fa402042aab5ca25955c6c94eed9d96b4e9",
+      "bytes": 5405
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-o47-scheduler-operands-r1/checkpoint-scheduler-r1/b05-o47-scheduler-operands.json"
   }
 }
