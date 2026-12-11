@@ -2528,7 +2528,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M05_C02_SLICE_PROFILE_BLOCK_ORIGIN_AND_REMOVE_BOUNDS",
+        "current_substep": "N14_II_M05_C02_BLOCK_ORIGIN_RANGE_ADMISSION_AND_REMOVE_BOUNDS",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -3059,7 +3059,7 @@
           "last_completed_case": "M04",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M05_C02_SLICE_PROFILE_BLOCK_ORIGIN_AND_REMOVE_BOUNDS",
+          "current_substep": "M05_C02_BLOCK_ORIGIN_RANGE_ADMISSION_AND_REMOVE_BOUNDS",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -6893,7 +6893,7 @@
           },
           "M04_complete": true,
           "boundary_repair_execution": {
-            "status": "IN_PROGRESS_C02_SLICE_PROFILE_BLOCK_ORIGIN_AND_REMOVE_BOUNDS",
+            "status": "IN_PROGRESS_C02_BLOCK_ORIGIN_RANGE_ADMISSION_AND_REMOVE_BOUNDS",
             "contract": {
               "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json",
               "sha256": "2e77750fdf92524125336d04b62df993539b2c86d049e4e4db22827df04fc630",
@@ -7073,7 +7073,7 @@
               "scope": "Navigation only;finite cardinality/physical/lifecycle gates remain",
               "remaining_source_closure_work": [
                 "R01 actual slice/block-origin conversion",
-                "R05 sea-seam profile/slice bounds",
+                "R05 callback block origins and checked range admission",
                 "R07 removal-loop bounds"
               ],
               "inventory_is_complete_production_bound": false
@@ -7138,6 +7138,21 @@
               "N14_complete": false,
               "full_S0_S6_complete": false,
               "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-neighbor-ingress-r1\\committed-progress-witness.json"
+            },
+            "sea_profile_progress": {
+              "status": "PASS_SCOPED_M05_SEA_PROFILE_AND_RELEASE9",
+              "path": "S4.02/A05/N14/M05/C02",
+              "receipt": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_SEA_PROFILE_PROGRESS_2026_12_11.json",
+                "sha256": "125449b176ba21da0ac343391004a7ee02020243080e71ff607ed8077c787d5e",
+                "bytes": 2495
+              },
+              "sea_profile_policy_component_complete": true,
+              "C02_complete": false,
+              "M05_complete": false,
+              "N14_complete": false,
+              "full_S0_S6_complete": false,
+              "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-sea-profile-r1\\committed-progress-witness.json"
             }
           }
         }
@@ -11992,7 +12007,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C02. All15 mapped neighbor expressions now use checked OffsetChunkForRepair,real6-face order/4374 coordinate cases PASS. Unknown peer leaves face debt/front ownership unchanged,all-loaded checks false,coverage generation0 remains unknown,unrepresentable hidden/approach/vertical targets never wrap. Current8 Release routes,all prior domains,canonical build/provenance and independent exact-source/branch reader PASS. Numeric candidate navigation69/69 resolved but NOT complete C02: finish actual source-closure slice/profile/block-origin conversions and remove-loop bounds in R01/R05/R07,including SeaSeamRemeshYRangeForPublisher,then combined C02 proof. Source map remains navigation,not producer/cardinality bound or complete arithmetic inventory by itself. C03 full owner pricing/actual ingress,C04 physical queue/recovery,C05 lifecycle9/same-object clear queues,C06 controls,C07 current native dependencies,C08 aggregate remain OPEN. M05 stays1/8(C01 only),N14 4/8,A05 13/32,35/42 packages,23 cards;full S0-S6 scope/exits preserved. No audit restart, OS/disk enumeration,Debug,new agents or unsupported native PASS.",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C02. Sea-seam policy checked wide slice/profile arithmetic PASS:4860 profiles,1701 band gates,81 face deltas,9 current Release routes and canonical provenance;prior domains retained,4 reader controls rejected. Unsupported profiles give false/-1,valid empty intersections remain empty/count0. Finish actual block-origin conversions at MarkRelit/coordinator callbacks,checked range admission before coalescing where needed,and RemoveColumn inclusive-loop termination;then combined C02 proof. All69 navigation candidates resolved,but no claim of complete production arithmetic inventory/cardinality bound. C03 owner pricing/actual ingress,C04 physical queue/recovery,C05 lifecycle9/same-object clear queues,C06 controls,C07 current native dependencies,C08 aggregate remain OPEN. M05 stays1/8,N14 4/8,A05 13/32,35/42 packages,23 cards;full S0-S6 scope/exits preserved. No audit restart,OS/disk enumeration,Debug,new agents or unsupported native PASS.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -12680,5 +12695,20 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-neighbor-ingress-r1\\committed-progress-witness.json"
+  },
+  "n14_m05_sea_profile_progress_2026_12_11": {
+    "status": "PASS_SCOPED_M05_SEA_PROFILE_AND_RELEASE9",
+    "path": "S4.02/A05/N14/M05/C02",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_SEA_PROFILE_PROGRESS_2026_12_11.json",
+      "sha256": "125449b176ba21da0ac343391004a7ee02020243080e71ff607ed8077c787d5e",
+      "bytes": 2495
+    },
+    "sea_profile_policy_component_complete": true,
+    "C02_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-sea-profile-r1\\committed-progress-witness.json"
   }
 }

@@ -8985,5 +8985,20 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-neighbor-ingress-r1\\committed-progress-witness.json"
+  },
+  "n14_m05_sea_profile_progress_2026_12_11": {
+    "status": "PASS_SCOPED_M05_SEA_PROFILE_AND_RELEASE9",
+    "path": "S4.02/A05/N14/M05/C02",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_SEA_PROFILE_PROGRESS_2026_12_11.json",
+      "sha256": "125449b176ba21da0ac343391004a7ee02020243080e71ff607ed8077c787d5e",
+      "bytes": 2495
+    },
+    "sea_profile_policy_component_complete": true,
+    "C02_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-sea-profile-r1\\committed-progress-witness.json"
   }
 }
