@@ -1,0 +1,79 @@
+{
+  "status": "PASS_SCOPED_FLAT_CPU_HOLD_PUBLICATION_ALL31_CALLBACK_CASES_INDIVIDUAL_EVIDENCE_B05_OPEN",
+  "tested_head": "b440a09bb5cf70517fff8694dc25e0522d94c154",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_FLAT_DIRTY_MAP_CONTRACT_2026_12_11.json",
+    "sha256": "8068f0742cdee6a972854772e3d3d09f07834d68384d14aa47abce5d9b0a7cc2",
+    "bytes": 1725
+  },
+  "measurement": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-flat-publication-r2\\measurement.json",
+    "sha256": "ac63d21097817337f3db56c5815466058e32285d44197c4666979c70e0b133a5",
+    "bytes": 8290
+  },
+  "raw": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-flat-publication-r2\\raw.json",
+    "sha256": "4843eb41d1ac1fbb4da399bbd21cfd96e8ed090f7191195f45bf41a471994e1d",
+    "bytes": 303739
+  },
+  "outcome": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-flat-publication-r2\\outcome.json",
+    "sha256": "c98f98d78c7c1a06f6ff7d72f4c5754aef8a8beb0ceb9208a619ce649c5b5c5e",
+    "bytes": 899
+  },
+  "binary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-flat-publication-r2\\tested-world-owned-storage.exe",
+    "sha256": "f77bff82978ff6833de7018e9960ee2666e5398c41b38821e19f2d02a654190a",
+    "bytes": 16424960
+  },
+  "preserved_unresolved_map": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-flat-dirty-map-r1\\measurement.json",
+    "sha256": "097fd40f2b522f976bd5c00e1237a5c3d03020eb47019ab094b0d92772475414",
+    "bytes": 24500
+  },
+  "source_map": {
+    "production_binding": "GeometryEngine.cpp binds physical callback only for Full, clears for Flat",
+    "fixture_before": "Unconditional physical callback rejected Flat baked publication, requeued Dirty",
+    "fixture_after": "Full-only physical callback; Flat baked geometry/input publication checks intact",
+    "production_scheduler_changed": false
+  },
+  "gates": {
+    "process": true,
+    "original": true,
+    "data": true,
+    "flat": true,
+    "no_exception": true,
+    "terrain": true,
+    "context": true,
+    "current": true,
+    "inputs": true,
+    "drawable": true,
+    "held_retired": true,
+    "dirty_retired": true,
+    "physical_binding_disabled": true,
+    "no_physical_binding_calls": true,
+    "within_rounds": true
+  },
+  "rounds": 10,
+  "publication": 1,
+  "builds": [
+    {
+      "session": 80026,
+      "exit_code": 0,
+      "source": "a1019ab58"
+    },
+    {
+      "session": 52863,
+      "exit_code": 0,
+      "source": "b440a09bb5cf70517fff8694dc25e0522d94c154"
+    }
+  ],
+  "full_hold_reuse": "Full0/3/4 source behavior unchanged by restricting existing binder to Full: prior bind=true and mode=Full still take identical callback path. New queue diagnostics are read-only. Receipts retained; no broader current aggregate inferred.",
+  "individual_callback_positives": 31,
+  "callback_total": 31,
+  "current_whole_callback_aggregate": false,
+  "packages_newly_closed": 0,
+  "B05_complete": false,
+  "full_S0_S6_complete": false,
+  "next_action": "B05 callback physical continuation inventory complete individually. Build exact dependency/reuse table for31 callback,817 cutoff and15 native receipts; execute only affected/missing cases. Finish same-call/source/owner/context/hot/recovery joins, C06 actual omission/passive/restoration controls, C08 aggregate. No new full audit; preserve OPT01-04 and all S0-S6 obligations."
+}

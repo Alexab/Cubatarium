@@ -11649,7 +11649,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "FlatCPU hold1 retains real Dirty owner after32 rounds. Build source graph from dirty queue selection -> synchronous CPU build -> install -> publication using retained operands before another hypothesis; then joins/C06/C08 and affected dependency checks. Preserve Full hold0/3/4 and peer10/11 receipts; no full re-audit, no threshold relaxation, OPT01-04 and full S0-S6 retained.",
+  "next_action": "B05 callback physical continuation inventory complete individually. Build exact dependency/reuse table for31 callback,817 cutoff and15 native receipts; execute only affected/missing cases. Finish same-call/source/owner/context/hot/recovery joins, C06 actual omission/passive/restoration controls, C08 aggregate. No new full audit; preserve OPT01-04 and all S0-S6 obligations.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -11831,6 +11831,15 @@
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_HOLD4_PUBLICATION_PROGRESS_2026_12_11.json",
       "sha256": "56dfef0f71504653f8606f6ea96880224020b5616e837c43db3f2cc8925adf05",
       "bytes": 12013
+    },
+    "B05_complete": false
+  },
+  "b05_flat_publication_2026_12_11": {
+    "status": "PASS_SCOPED_FLAT_CPU_HOLD_PUBLICATION_ALL31_CALLBACK_CASES_INDIVIDUAL_EVIDENCE_B05_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_FLAT_PUBLICATION_PROGRESS_2026_12_11.json",
+      "sha256": "7e5ecfdcc4dc3f3ef6e3e67902851d481c41a2a022cf9f37373b00cf6c4c41ed",
+      "bytes": 3601
     },
     "B05_complete": false
   }

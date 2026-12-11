@@ -8607,5 +8607,14 @@
       "bytes": 12013
     },
     "B05_complete": false
+  },
+  "b05_flat_publication_2026_12_11": {
+    "status": "PASS_SCOPED_FLAT_CPU_HOLD_PUBLICATION_ALL31_CALLBACK_CASES_INDIVIDUAL_EVIDENCE_B05_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_FLAT_PUBLICATION_PROGRESS_2026_12_11.json",
+      "sha256": "7e5ecfdcc4dc3f3ef6e3e67902851d481c41a2a022cf9f37373b00cf6c4c41ed",
+      "bytes": 3601
+    },
+    "B05_complete": false
   }
 }
