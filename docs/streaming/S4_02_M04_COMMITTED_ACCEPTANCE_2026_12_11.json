@@ -1,0 +1,76 @@
+{
+  "status": "PASS_COMMITTED_ORIGINAL_M04_B01_B08",
+  "parent_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_II_M04_RECORD_BIRTH_CONTRACT_2026_12_04.json",
+    "sha256": "68fcff58dd22b280a3e6763639ac71daa5d3a96206f79f1243e97224af7b6dbf",
+    "bytes": 13065
+  },
+  "aggregate_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M04_B08_FINITE_CONTRACT_2026_12_11.json",
+    "sha256": "f0105de7fa0fb29c464b216395b79bcf8e047fc204552e3da55bcda6d484a8f0",
+    "bytes": 3813
+  },
+  "preacceptance": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M04_B08_PREACCEPTANCE_2026_12_11.json",
+    "sha256": "0132266b07c07c5bf949c2caf6132f7aad0af0a6080c1d7351102417f0fb84ad",
+    "bytes": 14940
+  },
+  "committed_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b08-aggregate-r1\\committed-preacceptance-witness.json",
+    "sha256": "85ff12d6c90646973c0a44552693500af2f056c64860f2ca28deb3b6a460234b",
+    "bytes": 728
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b08-aggregate-r1\\verification.json",
+    "sha256": "8b2a9de431b406771833688964c2d3ddcd756b34e364b14d6c0b5719aa3204a4",
+    "bytes": 1781145
+  },
+  "source_sha256": "1ced6b13bd889156400a06b2fe72dfccc8093404f53a3cb3e502385bb8189aff",
+  "original_reference_checks": 7485,
+  "verified_unique_reference_count": 6665,
+  "historical_source_reconstructions": 21,
+  "reader_negative_controls": 9,
+  "current_fixed_prices": {
+    "node": 304,
+    "sentinel": 304,
+    "source": 344,
+    "world": 19744,
+    "coallocated_world": 19760,
+    "record_payload": 240
+  },
+  "M04_cases": "8/8",
+  "M04_phases": "3/3",
+  "completed_M04_cases": [
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "B06",
+    "B07",
+    "B08"
+  ],
+  "remaining_M04_cases": [],
+  "B08_complete": true,
+  "M04_complete": true,
+  "N14_cases": "4/8",
+  "N14_phases": "1/3",
+  "N14_complete": false,
+  "A05_cases": "13/32",
+  "A05_P2_cases": "5/8",
+  "A05_complete": false,
+  "packages": "35/42",
+  "open_execution_cards": 23,
+  "whole_N_qualified": false,
+  "whole_default18_or_process_qualified": false,
+  "full_native_visual_performance_qualified": false,
+  "full_S0_S6_complete": false,
+  "scope": "All original M04 record birth/source/accepted intent writers only. Current declaration contribution and304*(N+1) do not prove configured future/default/global N. Historical fixed200 state superseded by current344 with explicit actual root pricing;node/sentinel304 and record240 unchanged.",
+  "remaining_N14_cases": [
+    "M05",
+    "M06",
+    "M07",
+    "M08"
+  ],
+  "next_action": "A05.N14.II M05: use original N14/M04 source maps and accepted B01-B08 receipts to register a finite signed-boundary/envelope/lifecycle contract BEFORE code. Map actual neighbor/section inputs and current successor owner across remove,world clear/replacement,retarget,entry/quiesce,cancel,retry,last retirement; separate signed coordinate arithmetic from owner lifecycle and M06 finite cardinality union. Enumerate concrete cases/gates/commands/timeouts/artifacts; reuse accepted lifecycle/native/restoration by exact dependencies. No full audit restart or blanket refusal/native replay. M04 accepted8/8 phases3/3;N14 now4/8 phases1/3;A05 remains13/32 P2 5/8;35/42 packages and23 execution cards. M06/M07/M08,N15/N16/P3/P4/A-V/full S0-S6 and stage exits remain OPEN. C_MATRIX/V12 numeric protocol/A10 final provider proof unresolved before forecast. No OS/disk enumeration, Debug, or new agents."
+}
