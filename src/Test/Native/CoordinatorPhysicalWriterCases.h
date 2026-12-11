@@ -253,6 +253,17 @@ struct CoordinatorPhysicalWriterProbe
       {"world_epoch",cache.GetCaptureStore().WorldEpoch()}};
   }
   static Json RefusalOwners(Fixture &f){return DeliveryOwners(f.physical.world,f.physical.coord);}
+  static Json MeshConsumerPolicy(UWorld &world)
+  {
+    auto &mesh=world.GetMeshService();auto &cache=mesh.GetCache();
+    const auto &tick=mesh.GetLastRebuildTickStats();const auto &defer=cache.GetLastMeshSnapshotDeferStats();
+    return {{"focus_valid",cache.MeshFocusValid},{"focus",{cache.MeshFocusGroundChunk.x,cache.MeshFocusGroundChunk.y,cache.MeshFocusGroundChunk.z}},
+      {"focus_radius",cache.MeshFocusRadiusChunks},{"frame_epoch",cache.MeshFocusFrameEpoch},
+      {"completed",tick.Completed},{"scheduled",tick.Scheduled},{"sync_rebuilt",tick.SyncRebuilt},
+      {"defer_missing_band",defer.MissingCaptureBand},{"defer_dependency_changed",defer.DependencyChanged},
+      {"defer_publication",defer.PublicationRejected},{"defer_missing_faces",defer.MissingNeighborFaces},
+      {"defer_allocation",defer.AllocationRefused}};
+  }
   static unsigned RecoverRefusal(Fixture &f)
   {
     if(f.selected==2){Operation(f);return 1;}

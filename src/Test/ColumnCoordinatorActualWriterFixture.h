@@ -1,5 +1,6 @@
 #pragma once
 #include "Test/ColumnCoordinatorRecordWriterFixture.h"
+#include "Test/Native/CoordinatorPhysicalWriterCases.h"
 #include "World/Streaming/ChunkRenderDemand.h"
 #include "World/Math/ChunkMeshFace.h"
 #include "Render/Lighting/SectionRenderLightBindings.h"
@@ -315,7 +316,8 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
             {"queued_debt",CallbackRootSourceProbe::CoordinatorOwnsDebt(world,input)},
             {"stable_debt",world.HasStablePublishedFaceDebt(input)},
             {"mesh_satisfying_ready",world.GetMeshService().HasMeshSatisfyingColumnReady(input)},
-            {"greedy",cache.HasGreedyMesh(input)},{"publication",cache.GetPublishCount(input)}};
+            {"greedy",cache.HasGreedyMesh(input)},{"publication",cache.GetPublishCount(input)},
+            {"delivery_owners",CoordinatorPhysicalWriterProbe::DeliveryOwners(world,input)}};
         };
         const auto publication_operands=[&]{
           const auto light=world.GetBlockWorld().CaptureRenderLightSnapshot(coord);
@@ -338,7 +340,8 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
             {"live_binding",binding&&binding->IsLive()},{"binding_installed",bind},
             {"binding_calls",binding_calls},{"binding_results",binding_results},
             {"peers_loaded",std::move(peers)},
-            {"target_demand",demand_operands(coord)},{"peer_demands",std::move(peer_demands)}};
+            {"target_demand",demand_operands(coord)},{"peer_demands",std::move(peer_demands)},
+            {"mesh_policy",CoordinatorPhysicalWriterProbe::MeshConsumerPolicy(world)}};
         };
         out["publication_before"]=publication_operands();
         if(peer_edit)
