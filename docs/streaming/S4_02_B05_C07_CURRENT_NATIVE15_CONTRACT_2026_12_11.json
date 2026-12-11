@@ -1,0 +1,17 @@
+{
+  "status":"REGISTERED_BEFORE_CURRENT_CANONICAL_BUILD_AND_NATIVE15",
+  "cases":[37,38,39,40,41,42,43,44,45,46,47,48,49,50,51],
+  "reason":"Current canonical application/native dependency proof is affected by STL202609 and actual face-debt consumer changes. Current unit51/817 are accepted separately. One frozen Release build serves the exact existing15 native cases; no final S6 matrix/performance claim.",
+  "build":"python -B tools/release_build_with_provenance.py; underlying cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel 8",
+  "world":"EngineSmoke_N12Qualification_20261204_r1",
+  "source_world_sha256":"122b3d40771a0042dfb84ac038a699f483acf79b5daed9456bcbe82b63d2570e",
+  "command_template":"python -B tools/engine_smoke_run.py --world EngineSmoke_N12Qualification_20261204_r1 --artifacts <new-case-dir>/run --startup-only --normal-shutdown --probe-generation-shutdown --probe-column-record-writers --column-record-writer-case coordinator-O<37..51> --fixture-scene open-sky-plane --minimum-chunks 16 --render-distance 4 --fly-seconds 300 --idle-seconds 5 --stop-seconds 20 --process-timeout 220",
+  "profiles":"O37 actual Full GPU4.3 compute/SSBO; O38-O51 Flat with --force-cpu-backends. Same original source/evaluator/physical10second gates. Wrapper uses flight_sim_run.py/bin/Cubatarium.exe and strict-no-relocation, isolated source-world copies, byte-exact configuration restoration.",
+  "mandatory_components":["runtime","startup","observation","build_provenance","normal_shutdown","generation_shutdown","column_record_writers"],
+  "gates":["current canonical source/EXE provenance", "exact qualified source-world fingerprint", "all mandatory components PASS", "strict engine_coordinator_probe evaluator PASS for selected actual profile/case", "no component FAIL", "normal native exit0", "config/source-world restoration and lease release"],
+  "scope":"Startup-only wrapper overall UNTESTED/exit2 is retained if solely outside-B05 route/inspection/visual/performance components are UNTESTED. Do not promote overall smoke verdict. No required B05 component may be UNTESTED/INCOMPLETE/FAIL.",
+  "limits":{"build_seconds":1200,"native_process_seconds":220,"wrapper_seconds":360,"physical_seconds":10},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/b05-current-native15-r1",
+  "execution":"Serial; stop on first unexpected failure. Frozen build inputs throughout, archive provenance/executable and each raw/stdout/stderr/route/evaluator/restoration outcome. No parallel agents or performance runs.",
+  "B05_complete":false,"C08_complete":false,"full_S0_S6_complete":false
+}
