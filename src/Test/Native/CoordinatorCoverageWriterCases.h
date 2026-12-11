@@ -55,6 +55,14 @@ struct CoordinatorCoverageWriterProbe
   static UChunkEmergeCoordinator &Owner(UWorld &w)
   {return const_cast<UWorldStreaming *>(w.GetStreamingService())->GetEmergeCoordinator();}
   static void ConsumeDebtRepairs(Fixture &f,int budget){Owner(f.world).DrainFaceDebtRepairs(f.world,budget);}
+  static Json DataOperands(Fixture &f)
+  {
+    auto &w=f.world;const auto *record=w.GetColumnRecords().Find({f.retained.x,f.retained.z});
+    return {{"target_voxel",w.GetBlockWorld().GetBlock(f.target*16+glm::ivec3(8,8,8))},
+      {"corner_voxel",w.GetBlockWorld().GetBlock(f.retained*16+glm::ivec3(8))},
+      {"corner_record_same",record==f.retained_record},{"corner_voxels_ready",record&&record->emerge==ColumnEmergeState::VoxelsReady},
+      {"corner_publication",w.GetMeshService().GetCache().GetPublishCount(f.retained)},{"corner_expected_publication",f.retained_publication}};
+  }
   static Json DebtRepairState(Fixture &f)
   {
     const auto &owner=Owner(f.world);const auto *publisher=f.world.GetRenderDemandStore().Find(f.publisher);
