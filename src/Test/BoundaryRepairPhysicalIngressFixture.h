@@ -3,6 +3,39 @@
 
 namespace cutum
 {
+namespace boundary_ingress_observation
+{
+struct Witness
+{
+  UWorld *world{};
+  glm::ivec3 target{},west{};
+  size_t reads{},attempt_reads{};
+  uint64_t attempted_peer{},actual_west{},actual_east{};
+  bool wrong_peer{};
+};
+inline thread_local Witness *Active=nullptr;
+inline void Read(size_t) noexcept
+{
+  auto *w=Active;if(!w)return;
+  ++w->reads;
+  const auto *r=w->world->GetRenderDemandStore().Find(w->target);
+  if(!r||(r->overlay_repair_attempted_mask&1u)==0)return;
+  ++w->attempt_reads;w->attempted_peer=r->overlay_repair_peer_incarnation[0];
+  const auto &chunks=w->world->GetBlockWorld().GetChunkManager();
+  const auto *west=chunks.GetChunk(w->west);
+  const auto *east=chunks.GetChunk(w->target+glm::ivec3(1,0,0));
+  w->actual_west=west?west->GetIncarnation():0;
+  w->actual_east=east?east->GetIncarnation():0;
+  w->wrong_peer=w->wrong_peer||!west||w->attempted_peer!=w->actual_west;
+}
+struct Scope
+{
+  void (*prior)(size_t) noexcept=observation::BeforeAttempt;
+  Witness *previous=Active;
+  explicit Scope(Witness &w){Active=&w;observation::BeforeAttempt=&Read;}
+  ~Scope(){observation::BeforeAttempt=prior;Active=previous;}
+};
+}
 inline CoordinatorCoverageWriterProbe::Json
 CoordinatorCoverageWriterProbe::RunBoundaryIngress(const std::string &kind,int prefix)
 {
@@ -99,20 +132,25 @@ CoordinatorCoverageWriterProbe::RunBoundaryIngress(const std::string &kind,int p
     }
     else Native::Require(!mesh.HasDrawableGreedyMesh(west),"actual sea publisher has no prior drawable publication");
     out["stage"]="preconditions_verified";size_t attempts=0;
+    boundary_ingress_observation::Witness witness;witness.world=&w;witness.target=target;witness.west=west;
     {
       observation::Scope measured;
+      boundary_ingress_observation::Scope read_only(witness);
       UFrameDeadline::Get().BeginFrame(50);
       if(approach){StreamingPressureCaps pressure;owner.TickMeshEmerge(w,pressure);}
       else Publish(f,west);
       attempts=observation::State.attempts;
     }
+    out["transient_witness"]={{"reads",witness.reads},{"attempt_reads",witness.attempt_reads},
+      {"attempted_peer",witness.attempted_peer},{"actual_west",witness.actual_west},
+      {"actual_east",witness.actual_east},{"wrong_peer",witness.wrong_peer}};
     out["after"]=capture();out["attempts"]=attempts;out["physical_seconds"]=Seconds(f);InTime(f);out["stage"]="operation_completed";
     bool branch=false;
     if(approach&&positive)
-      branch=out["after"]["target_coalesced"]&&(out["after"]["attempt_mask"].get<unsigned>()&west_bit)!=0&&
-        out["after"]["attempt_peer_incarnation"]==out["after"]["west_incarnation"];
+      branch=out["after"]["target_coalesced"]&&witness.attempt_reads>0&&!witness.wrong_peer&&
+        witness.attempted_peer==out["after"]["west_incarnation"];
     else if(approach)
-      branch=!out["after"]["target_coalesced"]&&(out["after"]["attempt_mask"].get<unsigned>()&west_bit)==0&&out["after"]["target_queued"];
+      branch=!out["after"]["target_coalesced"]&&witness.attempt_reads==0&&(out["after"]["attempt_mask"].get<unsigned>()&west_bit)==0&&out["after"]["target_queued"];
     else branch=out["after"]["target_coalesced"].get<bool>()==positive;
     out["branch_gate"]=branch;
     Native::Require(out["after"]["data_preserved"]&&out["after"]["independent_record_preserved"]&&out["after"]["independent_publication_preserved"],"real accepted data and independent predecessor survive ingress");
