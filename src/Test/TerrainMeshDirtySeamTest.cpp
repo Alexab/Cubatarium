@@ -10,6 +10,7 @@
 #include <array>
 #include <cstdint>
 #include <limits>
+#include <type_traits>
 
 namespace
 {
@@ -123,6 +124,43 @@ void CheckBlockBandDomains()
   std::cout<<"block_band_domains lower="<<lower_cases<<" upper="<<upper_cases<<std::endl;
 }
 
+uint64_t OracleAxisDistance(int a,int b)
+{
+  // Bias signed32 onto its ordered unsigned domain; compare without sharing
+  // the production signed subtraction/absolute-value implementation.
+  const uint64_t first=uint32_t(a)^0x80000000u,second=uint32_t(b)^0x80000000u;
+  return first>second?first-second:second-first;
+}
+
+void CheckRepairDistanceDomains()
+{
+  static_assert(sizeof(int)==4);
+  static_assert(std::is_same_v<decltype(cutum::ChunkRepairAxisDistance(0,0)),int64_t>);
+  static_assert(std::is_same_v<decltype(cutum::ChunkRepairHorizontalDistance({0,0},{0,0})),int64_t>);
+  constexpr int low=std::numeric_limits<int>::min(),high=std::numeric_limits<int>::max();
+  const std::array<int,9> edges={low,low+1,low/cutum::CHUNK_SIZE,-1,0,1,high/cutum::CHUNK_SIZE,high-1,high};
+  size_t axis_cases=0,horizontal_cases=0;
+  for(int a:edges)for(int b:edges)
+  {
+    const auto distance=cutum::ChunkRepairAxisDistance(a,b);
+    Expect(distance>=0&&uint64_t(distance)==OracleAxisDistance(a,b),"wide axis distance matches ordered unsigned reference");
+    ++axis_cases;
+  }
+  for(int ax:edges)for(int az:edges)for(int bx:edges)for(int bz:edges)
+  {
+    const uint64_t dx=OracleAxisDistance(ax,bx),dz=OracleAxisDistance(az,bz);
+    const uint64_t expected=dx>dz?dx:dz;
+    const auto distance=cutum::ChunkRepairHorizontalDistance({ax,az},{bx,bz});
+    Expect(distance>=0&&uint64_t(distance)==expected,"horizontal distance stays exact through maximum signed separation");
+    for(int radius:{0,1,2,4,high})
+      Expect((distance<=radius)==(expected<=uint64_t(radius)),"far coordinates never alias a near repair ring");
+    ++horizontal_cases;
+  }
+  Expect(cutum::ChunkRepairAxisDistance(low,high)==4294967295LL,"full signed distance is not narrowed or saturated");
+  Expect(axis_cases==81&&horizontal_cases==6561,"complete registered direct-distance domains");
+  std::cout<<"repair_distance_domains axis="<<axis_cases<<" horizontal="<<horizontal_cases<<std::endl;
+}
+
 } // namespace
 
 int main()
@@ -160,6 +198,7 @@ int main()
 
   CheckSignedRepairDomains();
   CheckBlockBandDomains();
+  CheckRepairDistanceDomains();
   std::cout << "terrain_mesh_dirty_seam_test: OK" << std::endl;
   return 0;
 }

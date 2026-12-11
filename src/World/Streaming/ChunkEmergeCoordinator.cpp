@@ -1836,8 +1836,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           continue;
         }
         const glm::ivec3 &coord = it->first;
-        const int dx = std::abs(coord.x - focus_ground_horiz.x);
-        const int dz = std::abs(coord.z - focus_ground_horiz.z);
+        const int64_t dx = ChunkRepairAxisDistance(coord.x, focus_ground_horiz.x);
+        const int64_t dz = ChunkRepairAxisDistance(coord.z, focus_ground_horiz.z);
         const bool in_rim =
             std::max(dx, dz) <= heal_r && coord.y >= cy0 && coord.y <= cy1;
         const bool has_drawable = mesh_service.HasDrawableGreedyMesh(coord);
@@ -2134,8 +2134,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       {
         break;
       }
-      const int dx = std::abs(coord.x - focus_ground_horiz.x);
-      const int dz = std::abs(coord.z - focus_ground_horiz.z);
+      const int64_t dx = ChunkRepairAxisDistance(coord.x, focus_ground_horiz.x);
+      const int64_t dz = ChunkRepairAxisDistance(coord.z, focus_ground_horiz.z);
       if (std::max(dx, dz) > 2)
       {
         continue;
@@ -7565,8 +7565,8 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks10()
             break;
           }
           const glm::ivec3 n = chunk_coord + d;
-          const int horiz =
-              std::max(std::abs(n.x - focus_g.x), std::abs(n.z - focus_g.z));
+          const int64_t horiz = ChunkRepairHorizontalDistance(
+              {n.x,n.z},{focus_g.x,focus_g.z});
           if (horiz > 4)
           {
             continue;

@@ -188,8 +188,8 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
 
       bool recent_draw_gate_reject = false;
       bool visible_remesh_priority = false;
-      const int horiz = std::max(std::abs(coord.x - focus_g.x),
-                                 std::abs(coord.z - focus_g.z));
+      const int64_t horiz = ChunkRepairHorizontalDistance(
+          {coord.x,coord.z},{focus_g.x,focus_g.z});
       const double demand_now_ms = VisualObligationNowMs();
       // A21 P2.1/P2.2: shadow demand — skip MarkDirty when published meets desire.
       if (kChunkDemandShadow())

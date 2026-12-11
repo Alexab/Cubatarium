@@ -8,6 +8,17 @@
 
 namespace cutum
 {
+inline int64_t ChunkRepairAxisDistance(int first,int second)
+{
+  const int64_t delta=int64_t(first)-second;
+  return delta<0?-delta:delta;
+}
+inline int64_t ChunkRepairHorizontalDistance(glm::ivec2 first,glm::ivec2 second)
+{
+  return std::max(ChunkRepairAxisDistance(first.x,second.x),
+                  ChunkRepairAxisDistance(first.y,second.y));
+}
+
 // Expand toward the world bound in wide arithmetic. The bound and the
 // expansion direction guarantee the result is representable before narrowing.
 inline int RepairBlockBandLower(int boundary,int padding,int world_min)
