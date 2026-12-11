@@ -134,8 +134,8 @@ inline Json Run(int selected,int prefix)
   Json out={{"schema","b05-original-coverage-positive-allocation.v1"},{"status","FAIL"},{"selected_case",selected},{"selected_prefix",prefix},{"B05_complete",false}};
   try
   {
-    static constexpr int original_counts[]={29,39,39,39,44,43,43,28,32};
-    Shared::Native::Require(Shared::Implemented(selected)&&(prefix==-1||(selected>=38&&selected<=46&&prefix>=0&&prefix<original_counts[selected-38])),"original coverage positives or registered O39-O47 refusals");
+    static constexpr int original_counts[]={29,39,39,39,44,43,43,28,32,79,80};
+    Shared::Native::Require(Shared::Implemented(selected)&&(prefix==-1||(selected>=38&&selected<=48&&prefix>=0&&prefix<original_counts[selected-38])),"original coverage positives or registered O39-O47 refusals");
     Shared::Regime regime(Shared::RegimeFor(selected));Shared::Native::Deadline deadline;Shared::Fixture f;
     try{Shared::Configure(f,selected);}catch(...){out["setup_state"]=Shared::Report(Shared::Capture(f));out["bootstrap_rounds"]=f.bootstrap_rounds;out["bootstrap_operands"]=f.bootstrap_operands;throw;}
     out["bootstrap_operands"]=f.bootstrap_operands;
@@ -154,6 +154,17 @@ inline Json Run(int selected,int prefix)
       out["refusal_operation"]=Shared::Report(Shared::Capture(f));
       out["attempts"]=watch.attempts;out["request_sizes"]=Json::array();
       for(size_t n=0;n<std::min(watch.attempts,watch.sizes.size());++n)out["request_sizes"].push_back(watch.sizes[n]);
+      if(Shared::Pair(f))
+      {
+        out["operation_steps"]=f.operation_steps;out["frame_between"]=f.frame_between;
+        out["first"]=Shared::Report(f.first);
+        out["second_owner"]=Owners::DeliveryOwners(w,f.second);
+        out["target_owner"]=Owners::DeliveryOwners(w,f.target);
+        out["physical_seconds"]=Shared::Seconds(f);Shared::InTime(f);
+        out["record_node_requests"]=watch.nodes;
+        out["status"]="MEASURED_ORIGINAL_PAIR_REFUSAL_POINT_RECOVERY_NOT_QUALIFIED";
+        return out;
+      }
       const auto &owned=out["refusal_owner"];const auto &state=out["refusal_operation"];
       out["hot_birth_preserved"]=w.GetColumnRecords().ReadBirthSource().Same(f.before_birth);
       out["accepted_before_retry"]=state["data_preserved"]&&state["accepted_record_preserved"]&&owned["accepted_work_owned"]&&
