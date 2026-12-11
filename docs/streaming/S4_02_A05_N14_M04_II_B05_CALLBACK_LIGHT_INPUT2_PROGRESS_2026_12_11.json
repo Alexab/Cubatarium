@@ -1,0 +1,671 @@
+{
+  "status": "MEASURED_CALLBACK_LIGHT_INPUT2_CURRENT_TRANSIENT_UNKNOWN_CONTEXT",
+  "tested_head": "6cc25852711b57dda23eccb7e7a8bef69970d557",
+  "measurement": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-light-input2-r1\\measurement.json",
+    "sha256": "3c5c82ea20248fc97b4fe8bd155ec9ba49cbe4c64b906f04df647858ec6a2465",
+    "bytes": 3109931
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_CALLBACK_LIGHT_INPUT2_CONTRACT_2026_12_11.json",
+    "sha256": "3ca06fcfa3192ade50f3b964ab9c4abefb790ef5970560937e1cd8bdcb20bd42",
+    "bytes": 1276
+  },
+  "build": {
+    "exit_code": 0,
+    "session": 17265,
+    "configuration": "Release",
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-light-input2-r1\\tested-world-owned-storage.exe",
+      "sha256": "d350624326c9a100c93b0594d9ba83b48fb368771a5794680f925ec2bded1cc1",
+      "bytes": 16355328
+    }
+  },
+  "rows": [
+    {
+      "index": 10,
+      "target_contexts": [
+        {
+          "domain": "sky",
+          "frontier_unfinished": false,
+          "input_validation": 0,
+          "inputs_complete": false,
+          "job": 0,
+          "present": true,
+          "read_count": 125,
+          "reported_unknown": 25,
+          "stale_coords": [],
+          "stale_count": 0,
+          "state": 1,
+          "unknown_coords": [
+            [
+              -22,
+              -4,
+              33
+            ],
+            [
+              -22,
+              -3,
+              33
+            ],
+            [
+              -22,
+              -2,
+              33
+            ],
+            [
+              -22,
+              -1,
+              33
+            ],
+            [
+              -22,
+              0,
+              33
+            ],
+            [
+              -21,
+              -4,
+              33
+            ],
+            [
+              -21,
+              -3,
+              33
+            ],
+            [
+              -21,
+              -2,
+              33
+            ],
+            [
+              -21,
+              -1,
+              33
+            ],
+            [
+              -21,
+              0,
+              33
+            ],
+            [
+              -20,
+              -4,
+              33
+            ],
+            [
+              -20,
+              -3,
+              33
+            ],
+            [
+              -20,
+              -2,
+              33
+            ],
+            [
+              -20,
+              -1,
+              33
+            ],
+            [
+              -20,
+              0,
+              33
+            ],
+            [
+              -19,
+              -4,
+              33
+            ],
+            [
+              -19,
+              -3,
+              33
+            ],
+            [
+              -19,
+              -2,
+              33
+            ],
+            [
+              -19,
+              -1,
+              33
+            ],
+            [
+              -19,
+              0,
+              33
+            ],
+            [
+              -18,
+              -4,
+              33
+            ],
+            [
+              -18,
+              -3,
+              33
+            ],
+            [
+              -18,
+              -2,
+              33
+            ],
+            [
+              -18,
+              -1,
+              33
+            ],
+            [
+              -18,
+              0,
+              33
+            ]
+          ],
+          "unknown_count": 25
+        },
+        {
+          "domain": "block",
+          "frontier_unfinished": false,
+          "input_validation": 0,
+          "inputs_complete": false,
+          "job": 0,
+          "present": true,
+          "read_count": 125,
+          "reported_unknown": 25,
+          "stale_coords": [],
+          "stale_count": 0,
+          "state": 1,
+          "unknown_coords": [
+            [
+              -22,
+              -4,
+              33
+            ],
+            [
+              -22,
+              -3,
+              33
+            ],
+            [
+              -22,
+              -2,
+              33
+            ],
+            [
+              -22,
+              -1,
+              33
+            ],
+            [
+              -22,
+              0,
+              33
+            ],
+            [
+              -21,
+              -4,
+              33
+            ],
+            [
+              -21,
+              -3,
+              33
+            ],
+            [
+              -21,
+              -2,
+              33
+            ],
+            [
+              -21,
+              -1,
+              33
+            ],
+            [
+              -21,
+              0,
+              33
+            ],
+            [
+              -20,
+              -4,
+              33
+            ],
+            [
+              -20,
+              -3,
+              33
+            ],
+            [
+              -20,
+              -2,
+              33
+            ],
+            [
+              -20,
+              -1,
+              33
+            ],
+            [
+              -20,
+              0,
+              33
+            ],
+            [
+              -19,
+              -4,
+              33
+            ],
+            [
+              -19,
+              -3,
+              33
+            ],
+            [
+              -19,
+              -2,
+              33
+            ],
+            [
+              -19,
+              -1,
+              33
+            ],
+            [
+              -19,
+              0,
+              33
+            ],
+            [
+              -18,
+              -4,
+              33
+            ],
+            [
+              -18,
+              -3,
+              33
+            ],
+            [
+              -18,
+              -2,
+              33
+            ],
+            [
+              -18,
+              -1,
+              33
+            ],
+            [
+              -18,
+              0,
+              33
+            ]
+          ],
+          "unknown_count": 25
+        }
+      ],
+      "target_delivery_owner": {
+        "accepted_work_owned": true,
+        "active_identity": true,
+        "active_revision": 1,
+        "awaiting_light": true,
+        "baked_followup": false,
+        "cpu_fallback_latched": false,
+        "cpu_result": false,
+        "current": false,
+        "delivery_batches": 0,
+        "dirty": false,
+        "gpu_ticket_retained": false,
+        "held": false,
+        "incarnation": 63,
+        "kick_handoff": false,
+        "kick_notice_step": 0,
+        "packed_delivery": false,
+        "pending_gpu": false,
+        "publication": 0,
+        "publication_notice_stages": 0,
+        "resident_batches": 0,
+        "resident_deferred": false,
+        "returned_result": false,
+        "settled_repair_retry": false,
+        "synchronous_delivery": false,
+        "vertex_count": 0,
+        "vertex_total": 144,
+        "world_epoch": 1
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-light-input2-r1\\10\\outcome.json",
+        "sha256": "7bd454c54b6e4fa7be8502514ab9519cc60d4e9fc832b796f1325659da9c5cf7",
+        "bytes": 1302
+      }
+    },
+    {
+      "index": 11,
+      "target_contexts": [
+        {
+          "domain": "sky",
+          "frontier_unfinished": false,
+          "input_validation": 0,
+          "inputs_complete": false,
+          "job": 0,
+          "present": true,
+          "read_count": 125,
+          "reported_unknown": 25,
+          "stale_coords": [],
+          "stale_count": 0,
+          "state": 1,
+          "unknown_coords": [
+            [
+              -22,
+              -4,
+              33
+            ],
+            [
+              -22,
+              -3,
+              33
+            ],
+            [
+              -22,
+              -2,
+              33
+            ],
+            [
+              -22,
+              -1,
+              33
+            ],
+            [
+              -22,
+              0,
+              33
+            ],
+            [
+              -21,
+              -4,
+              33
+            ],
+            [
+              -21,
+              -3,
+              33
+            ],
+            [
+              -21,
+              -2,
+              33
+            ],
+            [
+              -21,
+              -1,
+              33
+            ],
+            [
+              -21,
+              0,
+              33
+            ],
+            [
+              -20,
+              -4,
+              33
+            ],
+            [
+              -20,
+              -3,
+              33
+            ],
+            [
+              -20,
+              -2,
+              33
+            ],
+            [
+              -20,
+              -1,
+              33
+            ],
+            [
+              -20,
+              0,
+              33
+            ],
+            [
+              -19,
+              -4,
+              33
+            ],
+            [
+              -19,
+              -3,
+              33
+            ],
+            [
+              -19,
+              -2,
+              33
+            ],
+            [
+              -19,
+              -1,
+              33
+            ],
+            [
+              -19,
+              0,
+              33
+            ],
+            [
+              -18,
+              -4,
+              33
+            ],
+            [
+              -18,
+              -3,
+              33
+            ],
+            [
+              -18,
+              -2,
+              33
+            ],
+            [
+              -18,
+              -1,
+              33
+            ],
+            [
+              -18,
+              0,
+              33
+            ]
+          ],
+          "unknown_count": 25
+        },
+        {
+          "domain": "block",
+          "frontier_unfinished": false,
+          "input_validation": 0,
+          "inputs_complete": false,
+          "job": 0,
+          "present": true,
+          "read_count": 125,
+          "reported_unknown": 25,
+          "stale_coords": [],
+          "stale_count": 0,
+          "state": 1,
+          "unknown_coords": [
+            [
+              -22,
+              -4,
+              33
+            ],
+            [
+              -22,
+              -3,
+              33
+            ],
+            [
+              -22,
+              -2,
+              33
+            ],
+            [
+              -22,
+              -1,
+              33
+            ],
+            [
+              -22,
+              0,
+              33
+            ],
+            [
+              -21,
+              -4,
+              33
+            ],
+            [
+              -21,
+              -3,
+              33
+            ],
+            [
+              -21,
+              -2,
+              33
+            ],
+            [
+              -21,
+              -1,
+              33
+            ],
+            [
+              -21,
+              0,
+              33
+            ],
+            [
+              -20,
+              -4,
+              33
+            ],
+            [
+              -20,
+              -3,
+              33
+            ],
+            [
+              -20,
+              -2,
+              33
+            ],
+            [
+              -20,
+              -1,
+              33
+            ],
+            [
+              -20,
+              0,
+              33
+            ],
+            [
+              -19,
+              -4,
+              33
+            ],
+            [
+              -19,
+              -3,
+              33
+            ],
+            [
+              -19,
+              -2,
+              33
+            ],
+            [
+              -19,
+              -1,
+              33
+            ],
+            [
+              -19,
+              0,
+              33
+            ],
+            [
+              -18,
+              -4,
+              33
+            ],
+            [
+              -18,
+              -3,
+              33
+            ],
+            [
+              -18,
+              -2,
+              33
+            ],
+            [
+              -18,
+              -1,
+              33
+            ],
+            [
+              -18,
+              0,
+              33
+            ]
+          ],
+          "unknown_count": 25
+        }
+      ],
+      "target_delivery_owner": {
+        "accepted_work_owned": true,
+        "active_identity": true,
+        "active_revision": 1,
+        "awaiting_light": true,
+        "baked_followup": false,
+        "cpu_fallback_latched": false,
+        "cpu_result": false,
+        "current": false,
+        "delivery_batches": 0,
+        "dirty": false,
+        "gpu_ticket_retained": false,
+        "held": false,
+        "incarnation": 63,
+        "kick_handoff": false,
+        "kick_notice_step": 0,
+        "packed_delivery": false,
+        "pending_gpu": false,
+        "publication": 0,
+        "publication_notice_stages": 0,
+        "resident_batches": 0,
+        "resident_deferred": false,
+        "returned_result": false,
+        "settled_repair_retry": false,
+        "synchronous_delivery": false,
+        "vertex_count": 0,
+        "vertex_total": 144,
+        "world_epoch": 1
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-light-input2-r1\\11\\outcome.json",
+        "sha256": "2be4b3da159148e4f8913f0c103e89c5e0c72bb29e2c18566989616a71a6d12d",
+        "bytes": 1302
+      }
+    }
+  ],
+  "finding": "Both target domains retain current immutable job0 read-set125: input_validation Current(0), light state Transient(1), inputs_complete=false, exactly25 unknown and zero stale stamps. Final unknown plane z33 is outside initial resident scene z28..32. Across measured target/peer contexts unknown coordinates span z27..33 at y[-4,0]. This proves incomplete fixture inputs, not stale input rejection or mesh result loss. Earlier frontier attribution was provisional: observed job0 context also follows synchronous ApplyEditFastRelight -> RelightBlocksAroundEdit -> RelightBlocksAroundLocal source path. Do not claim a frontier production failure.",
+  "next_action": "Preregister exact finite union halo for all six peer edit centers:7x7x5 resident chunks, profile[-64,15], same original source/events/normal frame admission/retained consumers and background frontier enabled, same32 rounds/10seconds. No known-air override or manual proof. Keep transient incomplete control; verify complete current light proof, actual binding/publication and coverage before any acceptance.",
+  "B05_complete": false
+}
