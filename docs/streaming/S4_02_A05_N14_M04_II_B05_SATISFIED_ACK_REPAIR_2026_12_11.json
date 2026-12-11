@@ -1,0 +1,30 @@
+{
+  "schema": "s4.02.b05-satisfied-ack-repair.v1",
+  "status": "REGISTERED_BEFORE_IMPLEMENTATION_NOT_ACCEPTED",
+  "baseline_head": "3290f06aa94eaebc235851b780f79936a2fa60dc",
+  "dependency_evidence": "S4_02_A05_N14_M04_II_B05_O39_BOOTSTRAP_DEPENDENCY_PROGRESS_2026_12_11.json",
+  "source_map": "Actual synchronous empty publication -> cache published revisions -> normal cache.NoteFaceDebt -> demand.NoteDemand -> AlreadySatisfied early return -> desired geometry/light remain0/0 -> HasStablePublishedFaceDebt refuses outer peer -> bounded DrainFaceDebtRepairs retains publisher outward bit1 -> O40 preparation cannot reach selected operation.",
+  "allowed_repair": "Only in NoteDemand's already-satisfied branch, adopt incoming actually-published geometry/light when no active attempt and both stored desired fields are0. Maintain normal TargetAdvanced trace/cached diagnostics. Preserve return/skip semantics, publication/coverage/debt/identity/attempt/stage. No active/newer/partially registered desire overwrite;no new owner/token/attempt/readiness or weaker stable-peer/current-publication gate.",
+  "controls": [
+    "Actual ephemeral Flat world publication via existing Native.Configure/Finish;nonzero physically current published versions and inactive zero desire precondition.",
+    "Observe real NoteDemand(current published geometry/light,coverage0):AlreadySatisfied,adopt only absent desired geometry/light,no ordinary allocation,no new attempt,unchanged publication/coverage/debt/identity/stage/data.",
+    "Repeat current request:idempotent AlreadySatisfied,no new attempt.",
+    "Real voxel edit,actual light settlement and normal terrain notification create actual newer geometry;its request must create or coalesce actual newer desire rather than report AlreadySatisfied.",
+    "Older still-published request cannot lower newer active desire or change its attempt.",
+    "Normal RejectedRetryable install event retires active attempt;older still-published request cannot lower retained newer inactive desire.",
+    "Normal rebuild restores current physical publication and real voxel data. No direct readiness/generation writes."
+  ],
+  "original_cases": "Execute unchanged original O40-O51 fixtures after controls. Preserve original O39 PASS/29 positions without replay;source-qualify against exact repair dependency. Freeze naturally produced request arrays before any physical denials. Original preparation FAILs retained;stop on first unexpected FAIL and localize actual producer/queue/owner/install/consumer.",
+  "source_gate": "Exact entire ChunkRenderDemand.cpp inverse against registered baseline,one satisfied-ack insertion only. Other production sources/layout/ownership unchanged. Test selectors/controls explicitly separated. No fake production requests in physical fixtures.",
+  "commands": {
+    "environment": ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1",
+    "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test chunk_render_demand_test --parallel 8",
+    "controls": "build/desktop-msvc/Release/world_owned_storage_test.exe --column-coordinator-satisfied-ack-controls <fresh-report>",
+    "demand_regression": "build/desktop-msvc/Release/chunk_render_demand_test.exe",
+    "original_case": "build/desktop-msvc/Release/world_owned_storage_test.exe --column-coordinator-coverage-writer <39..50> -1 <fresh-report>"
+  },
+  "environment": {"CUBATARIUM_FORCE_CPU": "1"},
+  "timeouts_seconds": {"build": 1200,"controls": 120,"demand_regression": 120,"original_case": 120,"original_physical_completion": 10},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-satisfied-ack-repair-r1:source freeze,exact inverse,build/binary/process,controls raw,original cases raw/ordered requests,independent verification,receipt/index/ledger/commit witness.",
+  "acceptance_scope": "Scoped repair and actual case evidence only. Full51 physical consumers/refusals/native/C06/C07/C08/B05,M04,N14,A05 and original S0-S6 remain OPEN until original requirements individually proven. Package35/42,cards2/25 unchanged. No audit restart,agents,OS/disk enumeration,Debug or reduced thresholds."
+}
