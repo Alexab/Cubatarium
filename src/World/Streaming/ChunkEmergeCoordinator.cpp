@@ -446,6 +446,27 @@ void UChunkEmergeCoordinator::DrainFaceDebtRepairs(UWorld &world, int budget)
           continue;
         }
 
+        // A later edit can invalidate a published peer's light read-set
+        // without changing its local light revision. Retain the face debt
+        // while the existing bounded pending-light consumer recalculates that
+        // exact slice. A drawable or a remembered settlement revision alone
+        // is not a current physical-light proof.
+        if (world.RequiresLightingLitGate() &&
+            mesh.HasDrawableGreedyMesh(peer) &&
+            !world.HasCurrentChunkSliceLightSettlement(peer) &&
+            (world.GetBlockWorld().GetRecordedLightInputContext(peer, LightDomain::Sky) ||
+             world.GetBlockWorld().GetRecordedLightInputContext(peer, LightDomain::Block)))
+        {
+          const auto band = world.GetBlockWorld().GetVerticalProfile().SliceBounds(
+              peer.y, CHUNK_SIZE);
+          if (band)
+          {
+            world.TryNotePendingLightBeforeMesh(
+                glm::ivec3(peer.x, 0, peer.z), band->first, band->second,
+                "ChunkEmergeCoordinator.FaceDebtPeerLight");
+          }
+        }
+
         const ChunkRenderDemandRecord *peer_record = demand.Find(peer);
         uint64_t peer_coverage_gen =
             peer_record ? peer_record->published_coverage_gen : 0;

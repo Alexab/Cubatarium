@@ -357,6 +357,7 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
             {"settled_light_rev",r?r->settled_light_rev:0},
             {"field_light_rev",c?c->GetLightFieldRevision():0},
             {"queued_debt",CallbackRootSourceProbe::CoordinatorOwnsDebt(world,input)},
+            {"continuation_owner",CallbackRootSourceProbe::CoordinatorContinuationOwner(world,input)},
             {"stable_debt",world.HasStablePublishedFaceDebt(input)},
             {"mesh_satisfying_ready",world.GetMeshService().HasMeshSatisfyingColumnReady(input)},
             {"greedy",cache.HasGreedyMesh(input)},{"publication",cache.GetPublishCount(input)},
