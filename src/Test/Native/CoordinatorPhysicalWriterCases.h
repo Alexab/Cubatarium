@@ -173,7 +173,9 @@ struct CoordinatorPhysicalWriterProbe
   {
     auto &w=f.physical.world;auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();const auto coord=f.physical.coord;
     const auto *chunk=w.GetBlockWorld().GetChunkManager().GetChunk(coord);
-    const bool deferred=chunk&&chunk->MeshAdmission.owner==&cache.DeferredSynchronousMeshes;
+    bool deferred=false;
+    for(auto *link=cache.DeferredSynchronousMeshes.next;link!=&cache.DeferredSynchronousMeshes;link=link->next)
+      deferred|=chunk&&link->chunk==chunk;
     const bool followup=cache.BakedMeshFollowUp_&&cache.BakedMeshFollowUp_->coord==coord;
     const bool delivery=cache.SynchronousMeshDelivery_&&cache.SynchronousMeshDelivery_->coord==coord;
     const bool retry=w.SettledDrawGateMeshRepairRetries.find(coord)!=w.SettledDrawGateMeshRepairRetries.end();
