@@ -1,0 +1,70 @@
+{
+  "status": "REGISTERED_BEFORE_EXACT_CUTOFF_DISPOSITION_INVENTORY",
+  "path": "S4.02/A05/N14/M05/C04",
+  "scope": "Exact original937 membership and property-specific dependency dispositions;reuse accepted B05/M04 evidence,not new full audit. Inventory alone never closes890 dependencies.",
+  "original_acceptance": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_COORDINATOR_WRITERS_ACCEPTANCE_2026_12_11.json",
+    "sha256": "221164bcfc397a48e4f457cd78c3e402792d0bd4dfa0ee6fc50c3e2955eb93c2",
+    "bytes": 6281
+  },
+  "callback_membership": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C08_CALLBACK120_CONTRACT_2026_12_11.json",
+    "sha256": "6458c56c0b9d64139fe9daa7c04950e73a9e725899b73919be13489dd93a5389",
+    "bytes": 35301
+  },
+  "callback_summary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-callback120-r3\\summary.json",
+    "sha256": "98eed6716f8588f5a54bcf7a2a9ebdbc44885e300ffdb45d6dbfd72d23635d3a",
+    "bytes": 84244
+  },
+  "physical_membership": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PHYSICAL817_REFUSALS_2026_12_11.json",
+    "sha256": "42b398081051c7f31baa1b4bb5dbb6e6a5d747706a3671eb171a56b27a4a667d",
+    "bytes": 44235
+  },
+  "physical_summary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current817-r3\\summary.json",
+    "sha256": "6b2a8b2a98e5c7bf762f453617ff4248a71d29679647dc516848b478e540c344",
+    "bytes": 742591
+  },
+  "operations": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_ACTUAL_OPERATIONS_2026_12_11.json",
+    "sha256": "3e0f81cc92e579429d1bd32da5cc3e07295316dd7b0a7f0eb16c243b9d96c8bc",
+    "bytes": 12097
+  },
+  "changed47": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_CHANGED_NODE_REFUSALS_PROGRESS_2026_12_11.json",
+    "sha256": "346e3f116b307f1838e0612c6af4ba8c764e7bb40dd081d57a9b4d30af2a8b3f",
+    "bytes": 3891
+  },
+  "gates": [
+    "Exact union callback108+additional12+physical817=937 without duplicate(case,prefix). Every raw/outcome/log hash verified and original pure assessor reevaluated;original failure controls and source receipts stay immutable.",
+    "47 changed coalescing-node prefixes link their actual current revalidation receipt. Other890 each get case/profile/regime/producer row,exact raw/outcome and explicit unresolved dependency IDs;no blanket REUSE assertion.",
+    "534 unchanged coverage prefixes require numeric-envelope equivalence and exact coalescing failure-state/key/control-flow proof;remaining356 callback/physical/pipeline prefixes need their own changed-source/consumer disposition.",
+    "Current approach-only face correction and fixture-only additions require exact source/call-reachability bridge for old callbacks/consumers. No positive trace alone proves every refused branch."
+  ],
+  "dependency_gates": [
+    {
+      "id": "D01",
+      "work": "M04->C03 numeric coordinate/ordering/queue/source identity equivalence on each actual case domain,including error/retry branches;reuse accepted C02 proofs only at exact dependencies."
+    },
+    {
+      "id": "D02",
+      "work": "M04 packed-key->XYZ owner:actual case key-domain injectivity,insert/count/clear only,allocator prefix bisimulation under persistent refusal and partial insertion;47 changed widths actual revalidated. No unordered iteration-order assumption."
+    },
+    {
+      "id": "D03",
+      "work": "C03->current source delta:approach face fix unreachable from old direct callback/debt/mesh routes;test-only fixture additions preserve old selected bodies. Each route current source and historical refs explicit."
+    }
+  ],
+  "command": "python -B docs/streaming/readers/n14_m05_c04_cutoff_disposition_inventory.py",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c04-cutoff-disposition-inventory-r1",
+  "timeout_seconds": 1200,
+  "new_builds": 0,
+  "new_engine_processes": 0,
+  "all890_dispositions_accepted": false,
+  "C04_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

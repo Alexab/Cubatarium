@@ -1,0 +1,59 @@
+{
+  "status": "REGISTERED_BEFORE_C03_CURRENT_COVERAGE_DEPENDENCY_BRIDGE",
+  "path": "S4.02/A05/N14/M05/C04/D03",
+  "prior_commit": "b5bed85f425e4ad86a0d429452b0082c6b27cb09",
+  "prior_baseline": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\summary.json",
+    "sha256": "d7ddb11349605af01067d2ec59083499ee1b7bef13262cf55d57a66f422a3e48",
+    "bytes": 13169
+  },
+  "prior_verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\independent-verification.json",
+    "sha256": "a8b663b77625c34eb4078842544420a21a4461a5c9551d8d52d3bcea7662a731",
+    "bytes": 49814
+  },
+  "current_calibration": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-ingress-refusal-calibration-r1\\independent-verification.json",
+    "sha256": "49239d4c90aee81dd067f4fa7adcd93e7dca5053fe4acb3765338126ac615d4f",
+    "bytes": 365829
+  },
+  "cutoff_inventory": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-cutoff-disposition-inventory-r1\\inventory.json",
+    "sha256": "5cd42b56c08c8cb100130c43b7da2b9b3c626260f1bc30af2e9c99fdb035e7fc",
+    "bytes": 2296341
+  },
+  "scope": "D03 only for original13 coverage routes/O39-O51 and their direct normal recovery consumers. Does not close D01/D02 or remaining356 callback/physical/pipeline route joins.",
+  "gates": [
+    "Current compile input difference from C03 is exactly4 files:approach-only face expression,new isolated fixture,old coverage probe declaration and exclusive CLI branch. All other source hashes identical.",
+    "Exact whole-file inverse projection for coordinator approach expression and old probe declaration/CLI;old selected coverage fixture bodies and direct consumers unchanged. New fixture global witness is trivially null-initialized and only installed in new selector.",
+    "Fresh original13 coverage positives with exact current calibration EXE,actual own GL contexts and unchanged before/first/after/consumer/frame semantics and allocation arrays vs accepted C03 current baseline.",
+    "After existing282 GL processes finish,serialize13 processes then canonical Release wrapper,archive exact provenance and EXE. Source hash before/after batch;EXE hash each child. No simultaneous GL/native/build."
+  ],
+  "indices": [
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50
+  ],
+  "route": "--column-coordinator-coverage-writer <index> -1 <fresh-report>",
+  "command": "LOCAL_ENV.ps1 then python -B docs/streaming/readers/n14_m05_c04_current_dependency_run.py",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c04-current-dependency-r1",
+  "timeouts_seconds": {
+    "process": 1200,
+    "canonical": 2400
+  },
+  "original890_dispositions_complete": false,
+  "C04_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}
