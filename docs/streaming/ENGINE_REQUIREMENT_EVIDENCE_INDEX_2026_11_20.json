@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "Execute registered b05_final_aggregate.py: original C01-C08/E01-E09/G01-G12,51 operations/937 cutoff positions, source/raw/allocator/owner/inventory/queue/physical/control/restoration, old/current exact identities and test-only dependency reuse. Receipt/index/queue ledger/plan/commit/committed witness before M04 5/8. All original S0-S6 retained.",
+  "next_action": "Commit receipt/index/queue ledger/plan, verify committed source and all4606 immutable joins, produce committed witness; only then set B05 complete and M04 5/8. All original S0-S6 remains.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -14308,5 +14308,15 @@
       "bytes": 3083
     },
     "B05_complete": false
+  },
+  "b05_original_precommit_acceptance_2026_12_11": {
+    "status": "PASS_ORIGINAL_B05_C01_C08_PENDING_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_COORDINATOR_WRITERS_ACCEPTANCE_2026_12_11.json",
+      "sha256": "221164bcfc397a48e4f457cd78c3e402792d0bd4dfa0ee6fc50c3e2955eb93c2",
+      "bytes": 6281
+    },
+    "B05_complete": false,
+    "required_postcommit_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c08-final-aggregate-r1\\committed-preacceptance-witness.json"
   }
 }
