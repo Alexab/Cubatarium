@@ -8580,5 +8580,14 @@
       "sha256": "56a85ba145003084c62120c40bea8a741b6bb75ef12ff2e0952879c84d330721",
       "bytes": 2578
     }
+  },
+  "b05_peer_recovery_release_2026_12_11": {
+    "status": "PASS_TWO_CURRENT_PEER_RECOVERY_CASES_AND_UNKNOWN_INPUT_CONTROL_B05_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_PEER_RECOVERY_RELEASE_PROGRESS_2026_12_11.json",
+      "sha256": "1ebab2f191cb1c0ef2bf0d304a43a4bbbcacbb7e4fc63bae7c4f440aaddb0d3d",
+      "bytes": 5426
+    },
+    "B05_complete": false
   }
 }
