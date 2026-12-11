@@ -4,6 +4,7 @@
 #include "World/Streaming/ChunkRenderDemand.h"
 #include "World/Math/ChunkMeshFace.h"
 #include "Render/Lighting/SectionRenderLightBindings.h"
+#include "World/Lighting/RelightInputValidation.h"
 
 namespace cutum::coordinator_actual_writer_fixture
 {
@@ -86,7 +87,7 @@ struct Regime
   explicit Regime(int n){ChunkDemandCutoverEnabled()=false;ChunkDemandAuthorityEnabled()=n!=0;ChunkDemandCutoverEnabled()=n==2;}
   ~Regime(){ChunkDemandCutoverEnabled()=false;ChunkDemandAuthorityEnabled()=authority;ChunkDemandCutoverEnabled()=cutover;}
 };
-inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false,bool drain=false,bool bind=false,bool context=false,bool worker_wait=false,bool peer_edit=false,bool consume_retained=false,bool frame_admit=false)
+inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false,bool drain=false,bool bind=false,bool context=false,bool worker_wait=false,bool peer_edit=false,bool consume_retained=false,bool frame_admit=false,bool edit_halo=false)
 {
   Json out={{"schema","column-coordinator-actual-writers-b05.v1"},{"status","FAIL"},
     {"selected_case",selected},{"selected_prefix",prefix},{"B05_complete",false},
@@ -125,14 +126,19 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
       world.SetSpawnPoint(glm::vec3(target));
     }
     else if(!hold)world.GetBlockWorld().SetVerticalProfile({-64,-17,-40});
+    size_t resident_context_count=0;
     if(context)
     {
       require(bind&&drain&&aligned,"resident input context restricted to binding consumer variant");
       const int y_radius=peer_edit?2:1;
-      for(int dx=-2;dx<=2;++dx)for(int dz=-2;dz<=2;++dz)for(int dy=-y_radius;dy<=y_radius;++dy)
+      const int horizontal_radius=edit_halo?3:2;
+      require(!edit_halo||(peer_edit&&frame_admit),"extended halo requires full actual edit/admission route");
+      for(int dx=-horizontal_radius;dx<=horizontal_radius;++dx)for(int dz=-horizontal_radius;dz<=horizontal_radius;++dz)for(int dy=-y_radius;dy<=y_radius;++dy)
       {
         const auto block=(coord+glm::ivec3(dx,dy,dz))*16+glm::ivec3(8);
         world.GetBlockWorld().SetBlock(block,8);world.GetBlockWorld().SetBlock(block,0);
+        require(world.GetBlockWorld().GetChunkManager().HasChunk(coord+glm::ivec3(dx,dy,dz)),"actual initialized context chunk resident");
+        ++resident_context_count;
       }
     }
     world.GetBlockWorld().SetBlock(target,8);world.GetBlockWorld().SetBlock(data,8);
@@ -274,6 +280,7 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
       const auto renderable=world.GetColumnRenderableState(column);
       const auto focus=world.GetPreferredLoadFocusBlock();
       out["consumer_fixture"]={{"aligned",aligned},{"resident_context",context},{"focus",{focus.x,focus.y,focus.z}},
+        {"edit_halo",edit_halo},{"actual_context_chunks",resident_context_count},
         {"min_height",world.GetProceduralSettings().MinHeight},
         {"max_height",world.GetProceduralSettings().MaxHeight},
         {"sea_level",world.GetProceduralSettings().SeaLevel}};

@@ -1,0 +1,13 @@
+{
+  "status": "REGISTERED_BEFORE_COMPLETE_EDIT_INPUT_HALO",
+  "cases": [10,11],
+  "command": "world_owned_storage_test.exe --column-coordinator-consumer-edit-halo <case> -1 <raw.json>",
+  "change": "Only enlarge actual resident input scene from5x5x5 to7x7x5 around supported target(-20,-2,30). Each of six neighboring edit centers reads5x5 horizontal columns; their finite union fits radius3. Verify all245 actual chunks resident after real stone->air initialization. No known-air override or light certificate/readiness writes.",
+  "consumers": "Same six actual edit events, repeated real census/admission, relight worker/result/flow/debt/retained mesh/binding consumers and enabled background frontier as LIGHT_INPUT2.",
+  "bounds": {"rounds":32,"seconds":10,"worker_wait_ms":50,"process_timeout_seconds":30,"build_timeout_seconds":600},
+  "gates": ["Release build exit 0", "No exception", "Original positive and target/unrelated data and six real edits preserved", "Actual GL query successful", "Current complete light inputs and exact settlement", "Current drawable plus live binding", "Target coverage satisfied and face debt retired by actual consumer"],
+  "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-callback-edit-halo2-r1",
+  "failure_policy": "Retain unresolved exact inputs/owners at unchanged bound; no indirect or easier replacement acceptance.",
+  "B05_complete": false
+}
