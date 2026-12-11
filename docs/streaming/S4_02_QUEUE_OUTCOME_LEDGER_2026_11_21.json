@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "Commit receipt/index/ledger/plan and verify committed actual source/raw/profiles; then accept B06/M04 6/8. B07 original fourteen Release routes and exact affected native/provenance dependency proof next; B08 full M04 aggregate/witness after B07. All S0-S6 retained.",
+  "next_action": "M04.III B07: preregister original14 Release routes and exact affected-source/native dispositions for B06 changes. Freeze sources; build original eight targets Release, run original14 routes. Refresh canonical provenance via wrapper when needed; qualify actual Full/Flat/native dependencies by unchanged logical branch proof or affected execution, preserving original sources/EXEs/controls. No blanket replay of accepted937 positions/native72. Then B08 independent complete M04 B01-B08 receipt/index/ledger/plan/commit/witness; only then N14 4/8. Keep full M05-M08/N15-N16/P3/P4/A-V/S0-S6 scope and stage exits; no new audit or parallel agents.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -8751,5 +8751,27 @@
     },
     "B06_complete": false,
     "required_postcommit_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b06-focused-r1\\committed-preacceptance-witness.json"
+  },
+  "m04_b06_committed_acceptance_2026_12_11": {
+    "status": "PASS_COMMITTED_ORIGINAL_M04_B06_LIFECYCLE_CONTEXT_ABI",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M04_B06_COMMITTED_ACCEPTANCE_2026_12_11.json",
+      "sha256": "dd1bd96a19439f21d743f7b6e21ea4a6de03e0f3bb0a4ff92a7f6e09061f458b",
+      "bytes": 2136
+    },
+    "committed_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b06-focused-r1\\committed-preacceptance-witness.json",
+      "sha256": "b4d22ab9494cdbfcefbf6ed1aa42bf411df2eb01a48d64f8b3ae50e9f49f70c8",
+      "bytes": 386
+    },
+    "B06_complete": true,
+    "M04_cases": "6/8",
+    "remaining_M04_cases": [
+      "B07",
+      "B08"
+    ],
+    "M04_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false
   }
 }

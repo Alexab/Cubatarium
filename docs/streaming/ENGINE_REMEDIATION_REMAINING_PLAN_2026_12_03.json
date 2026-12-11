@@ -2475,7 +2475,7 @@
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N14_M04_III_B06",
+        "status": "IN_PROGRESS_P2_N14_M04_III_B07",
         "certificate": {
           "path": "docs/streaming/S4_02_A05_N13_DIRECT_MUTATION_SOURCE_2026_12_04.json",
           "size_bytes": 31218,
@@ -2528,7 +2528,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M04_III_B06_CONTEXT_ABI_LIFECYCLE",
+        "current_substep": "N14_II_M04_III_B07_FINAL14_RELEASE_AND_NATIVE_DEPENDENCIES",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -3029,7 +3029,7 @@
           "phaseIII_cases_total": 2
         },
         "record_only_source_execution": {
-          "status": "IN_PROGRESS_M04_III_B06_CONTEXT_ABI_LIFECYCLE",
+          "status": "IN_PROGRESS_M04_III_B07_FINAL_RELEASE_DEPENDENCIES",
           "contract": {
             "path": "docs/streaming/S4_02_A05_N14_RECORD_ONLY_CONTRACT_2026_12_04.json",
             "size_bytes": 7993,
@@ -3059,7 +3059,7 @@
           "last_completed_case": "M03",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M04_III_B06_CONTEXT_ABI_LIFECYCLE",
+          "current_substep": "M04_III_B07_FINAL14_RELEASE_AND_NATIVE_DEPENDENCIES",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -3115,7 +3115,7 @@
             "sha256": "d45542248d416fe007608aa8149b9c9f9ca42f6a8528a99ca94cfe005a1d187e"
           },
           "record_birth_source_execution": {
-            "status": "IN_PROGRESS_M04_III_B06_CONTEXT_ABI_LIFECYCLE",
+            "status": "IN_PROGRESS_M04_III_B07_FINAL_RELEASE_DEPENDENCIES",
             "contract": {
               "path": "docs/streaming/S4_02_A05_N14_II_M04_RECORD_BIRTH_CONTRACT_2026_12_04.json",
               "size_bytes": 13065,
@@ -3141,26 +3141,26 @@
               "schema": "a05-n14-m04-i-committed-acceptance.v1",
               "status": "PASS_COMMITTED_SCOPED_N14_M04_I_COMMON_BIRTH_SOURCE"
             },
-            "cases_complete": 5,
+            "cases_complete": 6,
             "cases_total": 8,
             "completed_cases": [
               "B01",
               "B02",
               "B03",
               "B04",
-              "B05"
+              "B05",
+              "B06"
             ],
             "remaining_cases": [
-              "B06",
               "B07",
               "B08"
             ],
             "phases_complete": 2,
             "phases_total": 3,
-            "last_completed_case": "B05",
+            "last_completed_case": "B06",
             "last_completed_phase": "M04.II",
             "current_phase": "M04.III",
-            "current_substep": "B06_CONTEXT_ABI_LIFECYCLE",
+            "current_substep": "B07_FINAL14_RELEASE_AND_NATIVE_DEPENDENCIES",
             "B01_complete": true,
             "B02_complete": true,
             "M04_complete": false,
@@ -6820,6 +6820,29 @@
               "M04_complete": false,
               "N14_complete": false,
               "full_S0_S6_complete": false
+            },
+            "B06_complete": true,
+            "b06_final_acceptance": {
+              "status": "PASS_COMMITTED_ORIGINAL_M04_B06_LIFECYCLE_CONTEXT_ABI",
+              "receipt": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M04_B06_COMMITTED_ACCEPTANCE_2026_12_11.json",
+                "sha256": "dd1bd96a19439f21d743f7b6e21ea4a6de03e0f3bb0a4ff92a7f6e09061f458b",
+                "bytes": 2136
+              },
+              "committed_witness": {
+                "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b06-focused-r1\\committed-preacceptance-witness.json",
+                "sha256": "b4d22ab9494cdbfcefbf6ed1aa42bf411df2eb01a48d64f8b3ae50e9f49f70c8",
+                "bytes": 386
+              },
+              "B06_complete": true,
+              "M04_cases": "6/8",
+              "remaining_M04_cases": [
+                "B07",
+                "B08"
+              ],
+              "M04_complete": false,
+              "N14_complete": false,
+              "full_S0_S6_complete": false
             }
           }
         }
@@ -7549,7 +7572,7 @@
         "raw_refs_verified": 2458,
         "agent_count_launched": 0
       },
-      "next_action": "M04.III B06: map accepted current lifecycle/context/passive/layout evidence to the exact original B06 gate; register missing finite cases before code. Real erase/clear/world replacement/flow invalidation/last-owner retirement, foreign/stale/expired/same-address/overflow controls, eight allocate0 passive queries, actual supported ABI node/sentinel304 and fixed root pricing. Reuse unchanged receipts; execute only missing/affected cases. Then original B07 fourteen affected Release routes/native dependencies and B08 full M04 aggregate/witness. Keep M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 and stage exits open as required. No audit restart, OS/disk enumeration, reduced thresholds or new parallel agents."
+      "next_action": "M04.III B07: preregister original14 Release routes and exact affected-source/native dispositions for B06 changes. Freeze sources; build original eight targets Release, run original14 routes. Refresh canonical provenance via wrapper when needed; qualify actual Full/Flat/native dependencies by unchanged logical branch proof or affected execution, preserving original sources/EXEs/controls. No blanket replay of accepted937 positions/native72. Then B08 independent complete M04 B01-B08 receipt/index/ledger/plan/commit/witness; only then N14 4/8. Keep full M05-M08/N15-N16/P3/P4/A-V/S0-S6 scope and stage exits; no new audit or parallel agents."
     },
     {
       "id": "A06",
@@ -11674,7 +11697,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "Commit receipt/index/ledger/plan and verify committed actual source/raw/profiles; then accept B06/M04 6/8. B07 original fourteen Release routes and exact affected native/provenance dependency proof next; B08 full M04 aggregate/witness after B07. All S0-S6 retained.",
+  "next_action": "M04.III B07: preregister original14 Release routes and exact affected-source/native dispositions for B06 changes. Freeze sources; build original eight targets Release, run original14 routes. Refresh canonical provenance via wrapper when needed; qualify actual Full/Flat/native dependencies by unchanged logical branch proof or affected execution, preserving original sources/EXEs/controls. No blanket replay of accepted937 positions/native72. Then B08 independent complete M04 B01-B08 receipt/index/ledger/plan/commit/witness; only then N14 4/8. Keep full M05-M08/N15-N16/P3/P4/A-V/S0-S6 scope and stage exits; no new audit or parallel agents.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -12121,5 +12144,27 @@
     },
     "B06_complete": false,
     "required_postcommit_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b06-focused-r1\\committed-preacceptance-witness.json"
+  },
+  "m04_b06_committed_acceptance_2026_12_11": {
+    "status": "PASS_COMMITTED_ORIGINAL_M04_B06_LIFECYCLE_CONTEXT_ABI",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M04_B06_COMMITTED_ACCEPTANCE_2026_12_11.json",
+      "sha256": "dd1bd96a19439f21d743f7b6e21ea4a6de03e0f3bb0a4ff92a7f6e09061f458b",
+      "bytes": 2136
+    },
+    "committed_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b06-focused-r1\\committed-preacceptance-witness.json",
+      "sha256": "b4d22ab9494cdbfcefbf6ed1aa42bf411df2eb01a48d64f8b3ae50e9f49f70c8",
+      "bytes": 386
+    },
+    "B06_complete": true,
+    "M04_cases": "6/8",
+    "remaining_M04_cases": [
+      "B07",
+      "B08"
+    ],
+    "M04_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false
   }
 }
