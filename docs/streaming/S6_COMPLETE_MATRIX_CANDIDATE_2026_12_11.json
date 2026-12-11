@@ -1,0 +1,5690 @@
+{
+  "schema": "s6.execution-matrix-candidate.v3",
+  "status": "CANDIDATE_NOT_APPROVED_NOT_EXECUTED",
+  "scope": "Finite proposed coverage basis for the original S6.02/S6.03/S6.05/S6.06 requirements, not an unrestricted cross product. Historical core7+candidates5 are retained verbatim; new rows do not turn historical observations into current acceptance.",
+  "saves": {
+    "W261": {
+      "id": "W261",
+      "world": "World_261",
+      "seed": 3940561794,
+      "historical_save_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "exact_final_snapshot_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "pose": [
+        21.53299331665039,
+        68.583251953125,
+        51.19837188720703
+      ],
+      "status": "SEALED_SOURCE_RECEIPT_BOUND_PRELAUNCH_RECHECK_AND_ROUTE_START_REQUIRED",
+      "sealed_source_path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-m-save-snapshots-20261203-r1\\worlds\\World_261",
+      "seal_receipt": {
+        "path": "docs/streaming/S6_MATRIX_M_SAVE_SEAL_PROGRESS_2026_12_03.json",
+        "sha256": "5ecac502e14a5e00b0e2d5b3e653c31532ac75d28115f5b53516206eb9c5bfcf",
+        "bytes": 3361
+      }
+    },
+    "W164": {
+      "id": "W164",
+      "world": "World_164",
+      "seed": 3650471197,
+      "world_data_sha256": "927694e1df197de2e5f9b387829fde26fb4f112eb454cf863db6989c256fd905",
+      "users_sha256": "e1294ea835f142b868aaa5526a920fdbe0fcc0820bf7b72fd4d30e1d59aef22c",
+      "exact_final_snapshot_sha256": "c4d2747399bc981a49239645307c53419c1164716018535ab93d11ef21b8bb4c",
+      "pose": {
+        "position": [
+          -47.991424560546875,
+          54.59577178955078,
+          -28.111970901489258
+        ],
+        "yaw": 461.75,
+        "pitch": -10.75
+      },
+      "status": "SEALED_SOURCE_RECEIPT_BOUND_PRELAUNCH_RECHECK_AND_ROUTE_START_REQUIRED",
+      "choice": "Use current saved pose/focus[-3,-2] with existing relative core routes; do not silently reuse the incompatible old runbook pinned at focus[7,3].",
+      "sealed_source_path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s6-m-save-snapshots-20261203-r1\\worlds\\World_164",
+      "seal_receipt": {
+        "path": "docs/streaming/S6_MATRIX_M_SAVE_SEAL_PROGRESS_2026_12_03.json",
+        "sha256": "5ecac502e14a5e00b0e2d5b3e653c31532ac75d28115f5b53516206eb9c5bfcf",
+        "bytes": 3361
+      }
+    }
+  },
+  "backend_profiles": {
+    "desktop-gpu-full-mdi": {
+      "platform": "Windows desktop OpenGL Release",
+      "requested": "Preserve core Full/async/packed allowed profile",
+      "actual_required": {
+        "mesher": "gpu_greedy",
+        "lighting": "gpu_full",
+        "store": "mdi_vertex_pool",
+        "cull": "gpu_frustum"
+      },
+      "selection": "Existing core default profile; actual receipt must confirm the required path. Fallback is not parity evidence.",
+      "capability_status": "KNOWN_HISTORICAL_PATH_REVALIDATE_FINAL_RELEASE"
+    },
+    "desktop-cpu-full-direct": {
+      "platform": "Windows desktop OpenGL Release",
+      "options": {
+        "force_cpu_backends": true,
+        "unpacked_meshing": true
+      },
+      "actual_required": {
+        "mesher": "cpu_greedy",
+        "lighting": "cpu_full",
+        "store": "cpu_staging"
+      },
+      "capability_status": "EXISTING_ROOT_SELECTION_API_FINAL_WITNESS_REQUIRED"
+    },
+    "gles-full": {
+      "platform": "GLES Release fallback",
+      "actual_required": [
+        "real GLES context",
+        "actual fallback draw/binding/framebuffer",
+        "Full light source parity"
+      ],
+      "producer_argv": null,
+      "capability_status": "NOT_READY_EXACT_NATIVE_ENVIRONMENT_AND_LAUNCH_ADAPTER_REQUIRED"
+    },
+    "desktop-sync-unpacked-core": {
+      "platform": "Windows desktop OpenGL Release",
+      "options": {
+        "synchronous_meshing": true,
+        "unpacked_meshing": true
+      },
+      "actual_required": [
+        "synchronous meshing proof",
+        "packed output disabled proof",
+        "actual reported backend identity recorded, not inferred as CPU solely from options"
+      ],
+      "capability_status": "EXISTING_CORE_REQUEST_PROFILE_NOT_A_PARITY_BACKEND_SELECTOR"
+    }
+  },
+  "rows": [
+    {
+      "id": "startup",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "style": "startup_observation",
+        "fixture": null,
+        "saved_or_prepared_eye": [
+          21.53299331665039,
+          68.583251953125,
+          51.19837188720703
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json"
+      },
+      "pose": [
+        21.53299331665039,
+        68.583251953125,
+        51.19837188720703
+      ],
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "existing_python_function",
+        "module": "tools/engine_smoke_run.py",
+        "callable": "run",
+        "world": "World_261",
+        "kwargs": {
+          "render_distance": 4,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "fly_seconds": 65,
+          "minimum_chunks": 8,
+          "process_timeout": 600,
+          "startup_only": true
+        },
+        "artifact_argument": "<new-root>/<case-id>"
+      },
+      "phases": [
+        "normal"
+      ],
+      "expected_components": {
+        "build_provenance": "PASS",
+        "inspection": "UNTESTED_NOT_REQUESTED_STARTUP_SCOPE",
+        "performance": "OWNED_BY_V12_V13",
+        "route": "UNTESTED_NOT_REQUESTED_STARTUP_SCOPE",
+        "runtime": "PASS",
+        "startup": "PASS",
+        "visual": "UNTESTED_NOT_REQUESTED_STARTUP_SCOPE",
+        "note": "startup_only_verdict computes its scoped status before adding explicit nonrequested fields; route/visual coverage is mandatory in other rows."
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.05",
+        "historical-core:startup"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "preserved_historical_row": {
+        "id": "startup",
+        "covers": [
+          "cold"
+        ],
+        "seed": 3940561794,
+        "save": "World_261",
+        "save_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+        "backend": {
+          "platform": "Windows desktop OpenGL",
+          "build": "Release",
+          "lighting": "full",
+          "async_meshing": true,
+          "gpu_packed_meshing": true,
+          "actual_backend": null
+        },
+        "run_options": {
+          "render_distance": 4,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "fly_seconds": 65,
+          "minimum_chunks": 8,
+          "process_timeout": 600,
+          "startup_only": true
+        },
+        "route": {
+          "style": "startup_observation",
+          "fixture": null,
+          "saved_or_prepared_eye": [
+            21.53299331665039,
+            68.583251953125,
+            51.19837188720703
+          ],
+          "requested_yaw": 180,
+          "requested_pitch": -25,
+          "waypoints_relative_to_start": [],
+          "strict_no_relocation": true,
+          "bot_route_artifact": "bot-route.json"
+        },
+        "timeout_wall_seconds": 600,
+        "expected_verdict": {
+          "status": "PASS",
+          "source": "existing matrix index and smoke verdict contract",
+          "required_components": [
+            "build_provenance",
+            "inspection",
+            "performance",
+            "route",
+            "runtime",
+            "startup",
+            "visual"
+          ],
+          "observed": null
+        },
+        "receipt_prefix": "startup",
+        "required_artifacts": [
+          "route.json",
+          "bot-route.json",
+          "config.original.json",
+          "flight_sim_report.json",
+          "evidence-report.json",
+          "legacy-gates.json",
+          "smoke-verdict.json",
+          "runner.log",
+          "diagnostic_bot.jsonl",
+          "logs/perf_*.jsonl",
+          "logs/*.log.INFO.*"
+        ]
+      },
+      "execution_binding": null
+    },
+    {
+      "id": "frontier",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "style": "frontier",
+        "fixture": null,
+        "saved_or_prepared_eye": [
+          21.53299331665039,
+          68.583251953125,
+          51.19837188720703
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            -176.0,
+            6,
+            2.1553783664993418e-14
+          ]
+        ],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json"
+      },
+      "pose": [
+        21.53299331665039,
+        68.583251953125,
+        51.19837188720703
+      ],
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "existing_python_function",
+        "module": "tools/engine_smoke_run.py",
+        "callable": "run",
+        "world": "World_261",
+        "kwargs": {
+          "render_distance": 4,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "fly_seconds": 300,
+          "minimum_chunks": 8,
+          "process_timeout": 600
+        },
+        "artifact_argument": "<new-root>/<case-id>"
+      },
+      "phases": [
+        "normal"
+      ],
+      "expected_components": {
+        "build_provenance": "PASS",
+        "inspection": "PASS",
+        "performance": "OWNED_BY_V12_V13",
+        "route": "PASS",
+        "route_path": "PASS",
+        "runtime": "PASS",
+        "startup": "PASS",
+        "visual": "PASS"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.05",
+        "historical-core:frontier"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "preserved_historical_row": {
+        "id": "frontier",
+        "covers": [
+          "frontier"
+        ],
+        "seed": 3940561794,
+        "save": "World_261",
+        "save_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+        "backend": {
+          "platform": "Windows desktop OpenGL",
+          "build": "Release",
+          "lighting": "full",
+          "async_meshing": true,
+          "gpu_packed_meshing": true,
+          "actual_backend": null
+        },
+        "run_options": {
+          "render_distance": 4,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "fly_seconds": 300,
+          "minimum_chunks": 8,
+          "process_timeout": 600
+        },
+        "route": {
+          "style": "frontier",
+          "fixture": null,
+          "saved_or_prepared_eye": [
+            21.53299331665039,
+            68.583251953125,
+            51.19837188720703
+          ],
+          "requested_yaw": 180,
+          "requested_pitch": -25,
+          "waypoints_relative_to_start": [
+            [
+              0,
+              6,
+              0
+            ],
+            [
+              -176.0,
+              6,
+              2.1553783664993418e-14
+            ]
+          ],
+          "strict_no_relocation": true,
+          "bot_route_artifact": "bot-route.json"
+        },
+        "timeout_wall_seconds": 600,
+        "expected_verdict": {
+          "status": "PASS",
+          "source": "existing matrix index and smoke verdict contract",
+          "required_components": [
+            "build_provenance",
+            "inspection",
+            "performance",
+            "route",
+            "route_path",
+            "runtime",
+            "startup",
+            "visual"
+          ],
+          "observed": null
+        },
+        "receipt_prefix": "frontier",
+        "required_artifacts": [
+          "route.json",
+          "bot-route.json",
+          "config.original.json",
+          "flight_sim_report.json",
+          "evidence-report.json",
+          "legacy-gates.json",
+          "smoke-verdict.json",
+          "runner.log",
+          "diagnostic_bot.jsonl",
+          "logs/perf_*.jsonl",
+          "logs/*.log.INFO.*",
+          "ordered-route-path-evidence.json"
+        ]
+      },
+      "execution_binding": null
+    },
+    {
+      "id": "roundtrip",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "style": "round_trip",
+        "fixture": null,
+        "saved_or_prepared_eye": [
+          21.53299331665039,
+          68.583251953125,
+          51.19837188720703
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            -304.0,
+            6,
+            3.7229262694079536e-14
+          ],
+          [
+            0,
+            6,
+            0
+          ]
+        ],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json"
+      },
+      "pose": [
+        21.53299331665039,
+        68.583251953125,
+        51.19837188720703
+      ],
+      "functional_timeout_seconds": 900,
+      "producer": {
+        "kind": "existing_python_function",
+        "module": "tools/engine_smoke_run.py",
+        "callable": "run",
+        "world": "World_261",
+        "kwargs": {
+          "render_distance": 4,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "fly_seconds": 600,
+          "minimum_chunks": 16,
+          "process_timeout": 900,
+          "round_trip": true
+        },
+        "artifact_argument": "<new-root>/<case-id>"
+      },
+      "phases": [
+        "normal"
+      ],
+      "expected_components": {
+        "build_provenance": "PASS",
+        "inspection": "PASS",
+        "performance": "OWNED_BY_V12_V13",
+        "route": "PASS",
+        "route_path": "PASS",
+        "runtime": "PASS",
+        "startup": "PASS",
+        "visual": "PASS"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.05",
+        "historical-core:roundtrip"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "preserved_historical_row": {
+        "id": "roundtrip",
+        "covers": [
+          "return",
+          "reload"
+        ],
+        "seed": 3940561794,
+        "save": "World_261",
+        "save_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+        "backend": {
+          "platform": "Windows desktop OpenGL",
+          "build": "Release",
+          "lighting": "full",
+          "async_meshing": true,
+          "gpu_packed_meshing": true,
+          "actual_backend": null
+        },
+        "run_options": {
+          "render_distance": 4,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "fly_seconds": 600,
+          "minimum_chunks": 16,
+          "process_timeout": 900,
+          "round_trip": true
+        },
+        "route": {
+          "style": "round_trip",
+          "fixture": null,
+          "saved_or_prepared_eye": [
+            21.53299331665039,
+            68.583251953125,
+            51.19837188720703
+          ],
+          "requested_yaw": 180,
+          "requested_pitch": -25,
+          "waypoints_relative_to_start": [
+            [
+              0,
+              6,
+              0
+            ],
+            [
+              -304.0,
+              6,
+              3.7229262694079536e-14
+            ],
+            [
+              0,
+              6,
+              0
+            ]
+          ],
+          "strict_no_relocation": true,
+          "bot_route_artifact": "bot-route.json"
+        },
+        "timeout_wall_seconds": 900,
+        "expected_verdict": {
+          "status": "PASS",
+          "source": "existing matrix index and smoke verdict contract",
+          "required_components": [
+            "build_provenance",
+            "inspection",
+            "performance",
+            "route",
+            "route_path",
+            "runtime",
+            "startup",
+            "visual"
+          ],
+          "observed": null
+        },
+        "receipt_prefix": "roundtrip",
+        "required_artifacts": [
+          "route.json",
+          "bot-route.json",
+          "config.original.json",
+          "flight_sim_report.json",
+          "evidence-report.json",
+          "legacy-gates.json",
+          "smoke-verdict.json",
+          "runner.log",
+          "diagnostic_bot.jsonl",
+          "logs/perf_*.jsonl",
+          "logs/*.log.INFO.*",
+          "ordered-route-path-evidence.json",
+          "round-trip-evidence.json",
+          "round-trip-residency.log"
+        ]
+      },
+      "execution_binding": null
+    },
+    {
+      "id": "rgb-air-packed",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "style": "frontier",
+        "fixture": "dry-rgb-air-border",
+        "saved_or_prepared_eye": [
+          22.0,
+          -46.88,
+          51.0
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            -176.0,
+            6,
+            2.1553783664993418e-14
+          ]
+        ],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json"
+      },
+      "pose": [
+        22.0,
+        -46.88,
+        51.0
+      ],
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "existing_python_function",
+        "module": "tools/engine_smoke_run.py",
+        "callable": "run",
+        "world": "World_261",
+        "kwargs": {
+          "render_distance": 4,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "fly_seconds": 300,
+          "minimum_chunks": 8,
+          "process_timeout": 600,
+          "fixture_scene": "dry-rgb-air-border",
+          "observe_bound_light": true
+        },
+        "artifact_argument": "<new-root>/<case-id>"
+      },
+      "phases": [
+        "normal"
+      ],
+      "expected_components": {
+        "build_provenance": "PASS",
+        "inspection": "PASS",
+        "performance": "OWNED_BY_V12_V13",
+        "route": "PASS",
+        "route_path": "PASS",
+        "runtime": "PASS",
+        "startup": "PASS",
+        "visual": "PASS"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.05",
+        "historical-core:rgb-air-packed"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "preserved_historical_row": {
+        "id": "rgb-air-packed",
+        "covers": [
+          "dry"
+        ],
+        "seed": 3940561794,
+        "save": "World_261",
+        "save_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+        "backend": {
+          "platform": "Windows desktop OpenGL",
+          "build": "Release",
+          "lighting": "full",
+          "async_meshing": true,
+          "gpu_packed_meshing": true,
+          "actual_backend": null
+        },
+        "run_options": {
+          "render_distance": 4,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "fly_seconds": 300,
+          "minimum_chunks": 8,
+          "process_timeout": 600,
+          "fixture_scene": "dry-rgb-air-border",
+          "observe_bound_light": true
+        },
+        "route": {
+          "style": "frontier",
+          "fixture": "dry-rgb-air-border",
+          "saved_or_prepared_eye": [
+            22.0,
+            -46.88,
+            51.0
+          ],
+          "requested_yaw": 180,
+          "requested_pitch": -25,
+          "waypoints_relative_to_start": [
+            [
+              0,
+              6,
+              0
+            ],
+            [
+              -176.0,
+              6,
+              2.1553783664993418e-14
+            ]
+          ],
+          "strict_no_relocation": true,
+          "bot_route_artifact": "bot-route.json"
+        },
+        "timeout_wall_seconds": 600,
+        "expected_verdict": {
+          "status": "PASS",
+          "source": "existing matrix index and smoke verdict contract",
+          "required_components": [
+            "build_provenance",
+            "inspection",
+            "performance",
+            "route",
+            "route_path",
+            "runtime",
+            "startup",
+            "visual"
+          ],
+          "observed": null
+        },
+        "receipt_prefix": "rgb-air-packed",
+        "required_artifacts": [
+          "route.json",
+          "bot-route.json",
+          "config.original.json",
+          "flight_sim_report.json",
+          "evidence-report.json",
+          "legacy-gates.json",
+          "smoke-verdict.json",
+          "runner.log",
+          "diagnostic_bot.jsonl",
+          "logs/perf_*.jsonl",
+          "logs/*.log.INFO.*",
+          "ordered-route-path-evidence.json",
+          "fixture.json",
+          "fixture-depth-reference.json",
+          "fixture-floor-light-reference.json",
+          "fixture-floor-rgb-reference.json",
+          "fixture-air-light-service.json",
+          "fixture-camera-light-reference.json"
+        ]
+      },
+      "execution_binding": null
+    },
+    {
+      "id": "rgb-air-sync",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-sync-unpacked-core",
+      "route": {
+        "style": "frontier",
+        "fixture": "dry-rgb-air-border",
+        "saved_or_prepared_eye": [
+          22.0,
+          -46.88,
+          51.0
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            -176.0,
+            6,
+            2.1553783664993418e-14
+          ]
+        ],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json"
+      },
+      "pose": [
+        22.0,
+        -46.88,
+        51.0
+      ],
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "existing_python_function",
+        "module": "tools/engine_smoke_run.py",
+        "callable": "run",
+        "world": "World_261",
+        "kwargs": {
+          "render_distance": 4,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "fly_seconds": 300,
+          "minimum_chunks": 8,
+          "process_timeout": 600,
+          "fixture_scene": "dry-rgb-air-border",
+          "observe_bound_light": true,
+          "synchronous_meshing": true,
+          "unpacked_meshing": true
+        },
+        "artifact_argument": "<new-root>/<case-id>"
+      },
+      "phases": [
+        "normal"
+      ],
+      "expected_components": {
+        "build_provenance": "PASS",
+        "inspection": "PASS",
+        "performance": "OWNED_BY_V12_V13",
+        "route": "PASS",
+        "route_path": "PASS",
+        "runtime": "PASS",
+        "startup": "PASS",
+        "synchronous_meshing": "PASS",
+        "visual": "PASS",
+        "backend": "ACTUAL_IDENTITY_RECORDED_NOT_INFERRED_CPU"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.05",
+        "historical-core:rgb-air-sync"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "preserved_historical_row": {
+        "id": "rgb-air-sync",
+        "covers": [
+          "dry"
+        ],
+        "seed": 3940561794,
+        "save": "World_261",
+        "save_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+        "backend": {
+          "platform": "Windows desktop OpenGL",
+          "build": "Release",
+          "lighting": "full",
+          "async_meshing": false,
+          "gpu_packed_meshing": false,
+          "actual_backend": null
+        },
+        "run_options": {
+          "render_distance": 4,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "fly_seconds": 300,
+          "minimum_chunks": 8,
+          "process_timeout": 600,
+          "fixture_scene": "dry-rgb-air-border",
+          "observe_bound_light": true,
+          "synchronous_meshing": true,
+          "unpacked_meshing": true
+        },
+        "route": {
+          "style": "frontier",
+          "fixture": "dry-rgb-air-border",
+          "saved_or_prepared_eye": [
+            22.0,
+            -46.88,
+            51.0
+          ],
+          "requested_yaw": 180,
+          "requested_pitch": -25,
+          "waypoints_relative_to_start": [
+            [
+              0,
+              6,
+              0
+            ],
+            [
+              -176.0,
+              6,
+              2.1553783664993418e-14
+            ]
+          ],
+          "strict_no_relocation": true,
+          "bot_route_artifact": "bot-route.json"
+        },
+        "timeout_wall_seconds": 600,
+        "expected_verdict": {
+          "status": "PASS",
+          "source": "existing matrix index and smoke verdict contract",
+          "required_components": [
+            "build_provenance",
+            "inspection",
+            "performance",
+            "route",
+            "route_path",
+            "runtime",
+            "startup",
+            "synchronous_meshing",
+            "visual"
+          ],
+          "observed": null
+        },
+        "receipt_prefix": "rgb-air-sync",
+        "required_artifacts": [
+          "route.json",
+          "bot-route.json",
+          "config.original.json",
+          "flight_sim_report.json",
+          "evidence-report.json",
+          "legacy-gates.json",
+          "smoke-verdict.json",
+          "runner.log",
+          "diagnostic_bot.jsonl",
+          "logs/perf_*.jsonl",
+          "logs/*.log.INFO.*",
+          "ordered-route-path-evidence.json",
+          "fixture.json",
+          "fixture-depth-reference.json",
+          "fixture-floor-light-reference.json",
+          "fixture-floor-rgb-reference.json",
+          "fixture-air-light-service.json",
+          "fixture-camera-light-reference.json",
+          "movement_diagnostics.json"
+        ]
+      },
+      "execution_binding": null
+    },
+    {
+      "id": "wet-cave",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "style": "frontier",
+        "fixture": "wet-negative-cave",
+        "saved_or_prepared_eye": [
+          22.0,
+          -41.88,
+          51.0
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            -176.0,
+            6,
+            2.1553783664993418e-14
+          ]
+        ],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json"
+      },
+      "pose": [
+        22.0,
+        -41.88,
+        51.0
+      ],
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "existing_python_function",
+        "module": "tools/engine_smoke_run.py",
+        "callable": "run",
+        "world": "World_261",
+        "kwargs": {
+          "render_distance": 4,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "fly_seconds": 300,
+          "minimum_chunks": 8,
+          "process_timeout": 600,
+          "fixture_scene": "wet-negative-cave"
+        },
+        "artifact_argument": "<new-root>/<case-id>"
+      },
+      "phases": [
+        "normal"
+      ],
+      "expected_components": {
+        "build_provenance": "PASS",
+        "inspection": "PASS",
+        "performance": "OWNED_BY_V12_V13",
+        "route": "PASS",
+        "route_path": "PASS",
+        "runtime": "PASS",
+        "startup": "PASS",
+        "visual": "PASS"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.05",
+        "historical-core:wet-cave"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "preserved_historical_row": {
+        "id": "wet-cave",
+        "covers": [
+          "wet"
+        ],
+        "seed": 3940561794,
+        "save": "World_261",
+        "save_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+        "backend": {
+          "platform": "Windows desktop OpenGL",
+          "build": "Release",
+          "lighting": "full",
+          "async_meshing": true,
+          "gpu_packed_meshing": true,
+          "actual_backend": null
+        },
+        "run_options": {
+          "render_distance": 4,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "fly_seconds": 300,
+          "minimum_chunks": 8,
+          "process_timeout": 600,
+          "fixture_scene": "wet-negative-cave"
+        },
+        "route": {
+          "style": "frontier",
+          "fixture": "wet-negative-cave",
+          "saved_or_prepared_eye": [
+            22.0,
+            -41.88,
+            51.0
+          ],
+          "requested_yaw": 180,
+          "requested_pitch": -25,
+          "waypoints_relative_to_start": [
+            [
+              0,
+              6,
+              0
+            ],
+            [
+              -176.0,
+              6,
+              2.1553783664993418e-14
+            ]
+          ],
+          "strict_no_relocation": true,
+          "bot_route_artifact": "bot-route.json"
+        },
+        "timeout_wall_seconds": 600,
+        "expected_verdict": {
+          "status": "PASS",
+          "source": "existing matrix index and smoke verdict contract",
+          "required_components": [
+            "build_provenance",
+            "inspection",
+            "performance",
+            "route",
+            "route_path",
+            "runtime",
+            "startup",
+            "visual"
+          ],
+          "observed": null
+        },
+        "receipt_prefix": "wet-cave",
+        "required_artifacts": [
+          "route.json",
+          "bot-route.json",
+          "config.original.json",
+          "flight_sim_report.json",
+          "evidence-report.json",
+          "legacy-gates.json",
+          "smoke-verdict.json",
+          "runner.log",
+          "diagnostic_bot.jsonl",
+          "logs/perf_*.jsonl",
+          "logs/*.log.INFO.*",
+          "ordered-route-path-evidence.json",
+          "fixture.json",
+          "fixture-depth-reference.json"
+        ]
+      },
+      "execution_binding": null
+    },
+    {
+      "id": "read-fault",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "style": "round_trip",
+        "fixture": "dry-rgb-air-border",
+        "saved_or_prepared_eye": [
+          22.0,
+          -46.88,
+          51.0
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            -304.0,
+            6,
+            3.7229262694079536e-14
+          ],
+          [
+            0,
+            6,
+            0
+          ]
+        ],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json"
+      },
+      "pose": [
+        22.0,
+        -46.88,
+        51.0
+      ],
+      "functional_timeout_seconds": 900,
+      "producer": {
+        "kind": "existing_python_function",
+        "module": "tools/engine_smoke_run.py",
+        "callable": "run",
+        "world": "World_261",
+        "kwargs": {
+          "render_distance": 4,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "fly_seconds": 600,
+          "minimum_chunks": 16,
+          "process_timeout": 900,
+          "fixture_scene": "dry-rgb-air-border",
+          "observe_bound_light": true,
+          "round_trip": true,
+          "secondary_residency_column": [
+            1,
+            5
+          ],
+          "probe_disk_read_failure": true,
+          "prepare_read_failure_air": true
+        },
+        "artifact_argument": "<new-root>/<case-id>"
+      },
+      "phases": [
+        "normal"
+      ],
+      "expected_components": {
+        "build_provenance": "PASS",
+        "disk_read_failure": "PASS",
+        "inspection": "PASS",
+        "performance": "OWNED_BY_V12_V13",
+        "route": "PASS",
+        "route_path": "PASS",
+        "runtime": "PASS",
+        "startup": "PASS",
+        "visual": "PASS"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.05",
+        "historical-core:read-fault"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "preserved_historical_row": {
+        "id": "read-fault",
+        "covers": [
+          "dry",
+          "return",
+          "reload",
+          "read_fault"
+        ],
+        "seed": 3940561794,
+        "save": "World_261",
+        "save_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+        "backend": {
+          "platform": "Windows desktop OpenGL",
+          "build": "Release",
+          "lighting": "full",
+          "async_meshing": true,
+          "gpu_packed_meshing": true,
+          "actual_backend": null
+        },
+        "run_options": {
+          "render_distance": 4,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "fly_seconds": 600,
+          "minimum_chunks": 16,
+          "process_timeout": 900,
+          "fixture_scene": "dry-rgb-air-border",
+          "observe_bound_light": true,
+          "round_trip": true,
+          "secondary_residency_column": [
+            1,
+            5
+          ],
+          "probe_disk_read_failure": true,
+          "prepare_read_failure_air": true
+        },
+        "route": {
+          "style": "round_trip",
+          "fixture": "dry-rgb-air-border",
+          "saved_or_prepared_eye": [
+            22.0,
+            -46.88,
+            51.0
+          ],
+          "requested_yaw": 180,
+          "requested_pitch": -25,
+          "waypoints_relative_to_start": [
+            [
+              0,
+              6,
+              0
+            ],
+            [
+              -304.0,
+              6,
+              3.7229262694079536e-14
+            ],
+            [
+              0,
+              6,
+              0
+            ]
+          ],
+          "strict_no_relocation": true,
+          "bot_route_artifact": "bot-route.json"
+        },
+        "timeout_wall_seconds": 900,
+        "expected_verdict": {
+          "status": "PASS",
+          "source": "existing matrix index and smoke verdict contract",
+          "required_components": [
+            "build_provenance",
+            "disk_read_failure",
+            "inspection",
+            "performance",
+            "route",
+            "route_path",
+            "runtime",
+            "startup",
+            "visual"
+          ],
+          "observed": null
+        },
+        "receipt_prefix": "read-fault",
+        "required_artifacts": [
+          "route.json",
+          "bot-route.json",
+          "config.original.json",
+          "flight_sim_report.json",
+          "evidence-report.json",
+          "legacy-gates.json",
+          "smoke-verdict.json",
+          "runner.log",
+          "diagnostic_bot.jsonl",
+          "logs/perf_*.jsonl",
+          "logs/*.log.INFO.*",
+          "ordered-route-path-evidence.json",
+          "round-trip-evidence.json",
+          "round-trip-residency.log",
+          "fixture.json",
+          "fixture-depth-reference.json",
+          "fixture-floor-light-reference.json",
+          "fixture-floor-rgb-reference.json",
+          "fixture-air-light-service.json",
+          "fixture-camera-light-reference.json",
+          "read-failure-fixture.json",
+          "disk-read-failure-evidence.json"
+        ]
+      },
+      "execution_binding": null
+    },
+    {
+      "id": "air-pocket-load",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "mode": "startup_observation",
+        "fixture": "air-pocket-negative-cave",
+        "relative": true,
+        "waypoints": [],
+        "world_actions": null,
+        "prepared_eye": [
+          22.0,
+          -41.88,
+          51.0
+        ],
+        "retained_save_pose": {
+          "position": [
+            21.53299331665039,
+            68.583251953125,
+            51.19837188720703
+          ],
+          "yaw": -43.75,
+          "pitch": -8.25
+        },
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "render_distance": 4,
+        "fly_seconds": 65.0,
+        "idle_seconds": 5.0,
+        "stop_seconds": 20.0,
+        "minimum_chunks": 8
+      },
+      "pose": [
+        22.0,
+        -41.88,
+        51.0
+      ],
+      "functional_timeout_seconds": 600.0,
+      "producer": {
+        "kind": "existing_api_plus_owned_world_chain_adapter",
+        "module": "tools/engine_smoke_run.py",
+        "callable": "run",
+        "route_payload_ref": "preserved_historical_candidate.route",
+        "argv": null
+      },
+      "phases": [
+        "normal"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "route": "PASS",
+        "inspection": "PASS",
+        "visual": "PASS",
+        "backend": "PASS",
+        "performance": "OWNED_BY_V12_V13_NOT_GRANTED_BY_FUNCTIONAL_PASS"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.05",
+        "historical-candidate:air-pocket-load"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION",
+        "CANDIDATE_CURRENT_COMPONENT_CONTRACT"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "preserved_historical_candidate": {
+        "id": "air-pocket-load",
+        "covers": [
+          "air_pocket"
+        ],
+        "archive": "build/desktop-msvc/s2-air-pocket-rd4-20261120-native",
+        "native_build": "3ad31abe63a3966998be4bd31b8d871897bb1aa9",
+        "source_seed": 3940561794,
+        "source_save": "World_261",
+        "archived_source_world_sha256": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+        "current_source_metadata_sha256": "392ab3cfb93a6d72857c99a13d4d2e6b1e300d7b2b9a4b79ca58ef7cb1b5785c",
+        "backend": {
+          "platform": "Windows desktop OpenGL",
+          "build": "Release",
+          "lighting": "full",
+          "async_meshing": true,
+          "gpu_packed_meshing": true,
+          "actual_backend": null
+        },
+        "route": {
+          "mode": "startup_observation",
+          "fixture": "air-pocket-negative-cave",
+          "relative": true,
+          "waypoints": [],
+          "world_actions": null,
+          "prepared_eye": [
+            22.0,
+            -41.88,
+            51.0
+          ],
+          "retained_save_pose": {
+            "position": [
+              21.53299331665039,
+              68.583251953125,
+              51.19837188720703
+            ],
+            "yaw": -43.75,
+            "pitch": -8.25
+          },
+          "requested_yaw": 180,
+          "requested_pitch": -25,
+          "render_distance": 4,
+          "fly_seconds": 65.0,
+          "idle_seconds": 5.0,
+          "stop_seconds": 20.0,
+          "minimum_chunks": 8
+        },
+        "timeout_wall_seconds": 600.0,
+        "approved_expected_verdict": null,
+        "historical_verdict": {
+          "status": "UNTESTED",
+          "components": {
+            "runtime": "PASS",
+            "startup": "PASS",
+            "observation": "PASS",
+            "route": "UNTESTED",
+            "inspection": "UNTESTED",
+            "visual": "UNTESTED",
+            "fixture_opaque_depth": "UNTESTED",
+            "build_provenance": "PASS",
+            "performance": "UNTESTED",
+            "air_pocket_load": "UNTESTED"
+          }
+        },
+        "historical_targeted_verdicts": {
+          "air-pocket-load-evidence.json": {
+            "status": "PASS",
+            "reason": "saved_air_pocket_pose_retained_with_wet_neighbors"
+          }
+        },
+        "archived_raw_trace": "logs/perf_20261120-191213_4628.jsonl",
+        "artifacts_sha256": {
+          "air-pocket-load-evidence.json": "73ab1973f3f3c1f93b1dbe0d3d44d5467531c000a35c408b853bc27532fa3fe5",
+          "bot-route.json": "aebb79e5e6c4ac84a1cc57c8f2cc43add38a6b6f9a91166bb204ec1237899be8",
+          "config.air-pocket.json": "a040bcead7dde4ee439f03feb06374266af113b4a4cf7f46432496cce879ccaa",
+          "config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+          "diagnostic_bot.jsonl": "ed24e1d14c8bcfa10e44962ff4dc9c0ad0878515f3c849c27e94669e30cc6449",
+          "evidence-report.json": "e588e8ff0594f356eb07b527fab1fad09e689c44dcc642ed6a1f8bbdcc39b8f1",
+          "flight_sim_report.json": "ce085a9e5d74e52fc60e28010ded279026c3df64cb042eca0201c9804eb0f1b2",
+          "legacy-gates.json": "125d11326c82cfdb279a2d77a406d9aeb838fd17d82238356951ce0c063c025b",
+          "route.json": "22f323d62497af763bd52315bc1d5e4f3ca6acd288d1087d2d7e7746a086fdb7",
+          "runner.log": "5f81f79f6b845cef2141ef721aa4846650adcf9455aef22b2d4ebbe4485285c0",
+          "smoke-verdict.json": "bf8453e091439eb2c6ec80deb7d26a03820470b89360207efd2f855100c75b8b",
+          "fixture.json": "dc02392fd9859205a036fc2a5b5d44fd9e53dfe70f737747cc06405028b37f4d"
+        }
+      },
+      "execution_binding": null
+    },
+    {
+      "id": "source-edit-return",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "mode": "round_trip",
+        "fixture": null,
+        "relative": true,
+        "waypoints": [
+          {
+            "position": [
+              0,
+              6,
+              0
+            ],
+            "inspect": true
+          },
+          {
+            "position": [
+              -304.0,
+              6,
+              3.7229262694079536e-14
+            ],
+            "inspect": true
+          },
+          {
+            "position": [
+              0,
+              6,
+              0
+            ],
+            "inspect": true
+          }
+        ],
+        "world_actions": {
+          "schema": "engine-native-world-actions.v1",
+          "entries": [
+            {
+              "cell": [
+                22,
+                -49,
+                51
+              ],
+              "expected": "stone",
+              "replacement": "glowstone"
+            }
+          ]
+        },
+        "prepared_eye": null,
+        "retained_save_pose": {
+          "position": [
+            22.0,
+            -46.88,
+            51.0
+          ],
+          "yaw": 180.0,
+          "pitch": 0.0
+        },
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "render_distance": 3,
+        "fly_seconds": 600.0,
+        "idle_seconds": 5,
+        "stop_seconds": 20,
+        "minimum_chunks": 16
+      },
+      "pose": {
+        "position": [
+          22.0,
+          -46.88,
+          51.0
+        ],
+        "yaw": 180.0,
+        "pitch": 0.0
+      },
+      "functional_timeout_seconds": 900.0,
+      "producer": {
+        "kind": "existing_api_plus_owned_world_chain_adapter",
+        "module": "tools/engine_smoke_run.py",
+        "callable": "run",
+        "route_payload_ref": "preserved_historical_candidate.route",
+        "argv": null
+      },
+      "phases": [
+        "normal"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "route": "PASS",
+        "inspection": "PASS",
+        "visual": "PASS",
+        "backend": "PASS",
+        "performance": "OWNED_BY_V12_V13_NOT_GRANTED_BY_FUNCTIONAL_PASS"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.05",
+        "historical-candidate:source-edit-return"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION",
+        "CANDIDATE_CURRENT_COMPONENT_CONTRACT"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "preserved_historical_candidate": {
+        "id": "source-edit-return",
+        "covers": [
+          "source_edit",
+          "return"
+        ],
+        "archive": "build/desktop-msvc/engine-edited-air-source-return-owned-20261120-native",
+        "native_build": "9602e29a3e46c701c903713a0b9e3f336d92e2e7",
+        "source_seed": 3940561794,
+        "source_save": "EngineSmoke_653fd326296d470292b820582e3b44f9",
+        "archived_source_world_sha256": "beb8e9d6d3fc086fe64f74b474d17c63cf39da3af2afee5488c37d5d302650af",
+        "current_source_metadata_sha256": "b8448fa1d19067cd9266a4671427ee62c1ad06e574f28613cef9d5200222432a",
+        "backend": {
+          "platform": "Windows desktop OpenGL",
+          "build": "Release",
+          "lighting": "full",
+          "async_meshing": true,
+          "gpu_packed_meshing": true,
+          "actual_backend": null
+        },
+        "route": {
+          "mode": "round_trip",
+          "fixture": null,
+          "relative": true,
+          "waypoints": [
+            {
+              "position": [
+                0,
+                6,
+                0
+              ],
+              "inspect": true
+            },
+            {
+              "position": [
+                -304.0,
+                6,
+                3.7229262694079536e-14
+              ],
+              "inspect": true
+            },
+            {
+              "position": [
+                0,
+                6,
+                0
+              ],
+              "inspect": true
+            }
+          ],
+          "world_actions": {
+            "schema": "engine-native-world-actions.v1",
+            "entries": [
+              {
+                "cell": [
+                  22,
+                  -49,
+                  51
+                ],
+                "expected": "stone",
+                "replacement": "glowstone"
+              }
+            ]
+          },
+          "prepared_eye": null,
+          "retained_save_pose": {
+            "position": [
+              22.0,
+              -46.88,
+              51.0
+            ],
+            "yaw": 180.0,
+            "pitch": 0.0
+          },
+          "requested_yaw": 180,
+          "requested_pitch": -25,
+          "render_distance": 3,
+          "fly_seconds": 600.0,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "minimum_chunks": 16
+        },
+        "timeout_wall_seconds": 900.0,
+        "approved_expected_verdict": null,
+        "historical_verdict": {
+          "status": "UNTESTED",
+          "components": {
+            "runtime": "PASS",
+            "route": "PASS",
+            "startup": "PASS",
+            "visual": "UNTESTED",
+            "inspection": "PASS",
+            "world_actions": "PASS"
+          }
+        },
+        "historical_targeted_verdicts": {
+          "world-actions-evidence.json": {
+            "status": "PASS",
+            "reason": "edited_material_survived_fresh_disk_return"
+          },
+          "air-round-trip-evidence.json": {
+            "status": "PASS",
+            "reason": "motor_return_with_fresh_disk_cohort"
+          },
+          "source-addition-camera-diagnostic.json": {
+            "status": "PASS"
+          }
+        },
+        "archived_raw_trace": "logs/perf_20261120-043114_19572.jsonl",
+        "artifacts_sha256": {
+          "air-round-trip-evidence.json": "ea269c70d3226be1f43e94b530f0a5dfef6a3539864d1a6b2c368c7c342772cb",
+          "bot-route.json": "6cf04ef0910a7939c633451df36af5f7ece8773fd6b7132777a40fc6e824d0fb",
+          "config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+          "diagnostic_bot.jsonl": "56d467b40c3353235dfbcff647e30bddf615273d49b78e30ac07bf65c1761bd0",
+          "evidence-report.json": "bcd71c9e22e77ac3a3b89b056b5c1c36162e8b5f718d340b052b150aba9fcc30",
+          "flight_sim_report.json": "7969b80327b18225a7e0ecc0c527a10a316a878fca35df1b415d8328d3de0e9d",
+          "legacy-gates.json": "1c34c55cb181454460bac96e57ace2b4d8fabaeba998403d2ba089d2428b421c",
+          "route.json": "850b367e7f76eb55e19f90511c2a6014b75db58792b965f5cab9824a762b3a36",
+          "runner.log": "dab6b548c12e2119e3839ae116a1aee37a4b2ae84e33142edbbffa54a8a42aba",
+          "smoke-verdict.json": "44f5f0d11700dadff697e3c366a99e306bd8ff1083a03d132bb917187e16d045",
+          "source-addition-camera-diagnostic.json": "d3398568a9f69d18742c60f1161802c7fe3cad93778198943d3b6d3acdb4babe",
+          "world-actions-evidence.json": "6185b1803eac91b7613c03ce0bc22d7f0a7f997bafb173ee93df811f23b38023"
+        }
+      },
+      "execution_binding": null
+    },
+    {
+      "id": "source-edit-cold-reload",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "mode": "startup_observation",
+        "fixture": null,
+        "relative": true,
+        "waypoints": [],
+        "world_actions": {
+          "schema": "engine-native-world-actions.v1",
+          "entries": [
+            {
+              "cell": [
+                22,
+                -49,
+                51
+              ],
+              "expected": "glowstone"
+            }
+          ]
+        },
+        "prepared_eye": null,
+        "retained_save_pose": {
+          "position": [
+            22.0,
+            -46.88,
+            51.0
+          ],
+          "yaw": 180.0,
+          "pitch": 0.0
+        },
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "render_distance": 3,
+        "fly_seconds": 600.0,
+        "idle_seconds": 5,
+        "stop_seconds": 20,
+        "minimum_chunks": 16
+      },
+      "pose": {
+        "position": [
+          22.0,
+          -46.88,
+          51.0
+        ],
+        "yaw": 180.0,
+        "pitch": 0.0
+      },
+      "functional_timeout_seconds": 900.0,
+      "producer": {
+        "kind": "existing_api_plus_owned_world_chain_adapter",
+        "module": "tools/engine_smoke_run.py",
+        "callable": "run",
+        "route_payload_ref": "preserved_historical_candidate.route",
+        "argv": null
+      },
+      "phases": [
+        "normal"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "route": "PASS",
+        "inspection": "PASS",
+        "visual": "PASS",
+        "backend": "PASS",
+        "performance": "OWNED_BY_V12_V13_NOT_GRANTED_BY_FUNCTIONAL_PASS"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.05",
+        "historical-candidate:source-edit-cold-reload"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION",
+        "COLD_RELOAD_OWNED_WORLD_CHAIN_ADAPTER"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "preserved_historical_candidate": {
+        "id": "source-edit-cold-reload",
+        "covers": [
+          "cold",
+          "reload",
+          "source_edit"
+        ],
+        "archive": "build/desktop-msvc/engine-edited-air-source-cold-owned-20261120-native",
+        "native_build": "9602e29a3e46c701c903713a0b9e3f336d92e2e7",
+        "source_seed": 3940561794,
+        "source_save": "EngineSmoke_155577fd9b054afb933ea18c186ba61f",
+        "archived_source_world_sha256": "3cdc7f158c549a8b9870ac164fd4bd30103fa1943b3b8ac219cdd362717f6d82",
+        "current_source_metadata_sha256": "b8448fa1d19067cd9266a4671427ee62c1ad06e574f28613cef9d5200222432a",
+        "backend": {
+          "platform": "Windows desktop OpenGL",
+          "build": "Release",
+          "lighting": "full",
+          "async_meshing": true,
+          "gpu_packed_meshing": true,
+          "actual_backend": null
+        },
+        "route": {
+          "mode": "startup_observation",
+          "fixture": null,
+          "relative": true,
+          "waypoints": [],
+          "world_actions": {
+            "schema": "engine-native-world-actions.v1",
+            "entries": [
+              {
+                "cell": [
+                  22,
+                  -49,
+                  51
+                ],
+                "expected": "glowstone"
+              }
+            ]
+          },
+          "prepared_eye": null,
+          "retained_save_pose": {
+            "position": [
+              22.0,
+              -46.88,
+              51.0
+            ],
+            "yaw": 180.0,
+            "pitch": 0.0
+          },
+          "requested_yaw": 180,
+          "requested_pitch": -25,
+          "render_distance": 3,
+          "fly_seconds": 600.0,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "minimum_chunks": 16
+        },
+        "timeout_wall_seconds": 900.0,
+        "approved_expected_verdict": null,
+        "historical_verdict": {
+          "status": "PASS",
+          "components": {
+            "runtime": "PASS",
+            "startup": "PASS",
+            "observation": "PASS",
+            "route": "UNTESTED",
+            "inspection": "UNTESTED",
+            "visual": "UNTESTED",
+            "fixture_opaque_depth": "UNTESTED",
+            "world_actions": "PASS"
+          }
+        },
+        "historical_targeted_verdicts": {
+          "world-actions-evidence.json": {
+            "status": "PASS",
+            "reason": "cold_material_probe_and_disk_agree"
+          },
+          "source-addition-camera-diagnostic.json": {
+            "status": "PASS"
+          }
+        },
+        "archived_raw_trace": "logs/perf_20261120-043710_12716.jsonl",
+        "artifacts_sha256": {
+          "bot-route.json": "35bd84ccc5c754c8fef892fd101bb5c166190aa418771a38f08e4f34eb1a7449",
+          "cold-air-residency.log": "71af554ce0e2a331415b353f83a50f99b562c3ed317192e6a40d6109ddfacb22",
+          "config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+          "diagnostic_bot.jsonl": "87dfdfeabe349d2e6a612b80f3abcd2878fd5dd97349c5fc13f218742f11e67b",
+          "evidence-report.json": "dd4ad27a1861b0233ff680af39903d3918bafaf379067c73e72fae0fe3b64b09",
+          "flight_sim_report.json": "ef0d73de0c7855974f941c49052ac9f2276bf3faf0797bef1be34550e6971f27",
+          "legacy-gates.json": "62f14a8d8649aa61b48f780ce21c5b88934fac1231ebcfdc945f196e1c73df7e",
+          "route.json": "1d561da3f048f93b5302a21bb8dc88652729932d800344bc01cfd57d5c92a3a1",
+          "runner.log": "c7b3de7c61f6409d5bd6d7830e95fd6e81160a02685ed60136320c53c92ef733",
+          "smoke-verdict.json": "bf651f82675f7a054b76f915aa3a76c8f1057a1492f147eefa03175a8e0a29b5",
+          "source-addition-camera-diagnostic.json": "d300d824587928879332cc8ae919512d81ead83438965b4eaaefc7467a0588f0",
+          "world-actions-evidence.json": "d2a9f1304d589cb350bdd093bb67ca3110aca687714121ba5fd2b69da4490029"
+        }
+      },
+      "execution_binding": null
+    },
+    {
+      "id": "source-removal-return",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "mode": "round_trip",
+        "fixture": null,
+        "relative": true,
+        "waypoints": [
+          {
+            "position": [
+              0,
+              6,
+              0
+            ],
+            "inspect": true
+          },
+          {
+            "position": [
+              -304.0,
+              6,
+              3.7229262694079536e-14
+            ],
+            "inspect": true
+          },
+          {
+            "position": [
+              0,
+              6,
+              0
+            ],
+            "inspect": true
+          }
+        ],
+        "world_actions": {
+          "schema": "engine-native-world-actions.v1",
+          "entries": [
+            {
+              "cell": [
+                22,
+                -49,
+                51
+              ],
+              "expected": "glowstone",
+              "replacement": "air"
+            }
+          ]
+        },
+        "prepared_eye": null,
+        "retained_save_pose": {
+          "position": [
+            22.0,
+            -46.88,
+            51.0
+          ],
+          "yaw": 180.0,
+          "pitch": 0.0
+        },
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "render_distance": 3,
+        "fly_seconds": 600.0,
+        "idle_seconds": 5,
+        "stop_seconds": 20,
+        "minimum_chunks": 16
+      },
+      "pose": {
+        "position": [
+          22.0,
+          -46.88,
+          51.0
+        ],
+        "yaw": 180.0,
+        "pitch": 0.0
+      },
+      "functional_timeout_seconds": 900.0,
+      "producer": {
+        "kind": "existing_api_plus_owned_world_chain_adapter",
+        "module": "tools/engine_smoke_run.py",
+        "callable": "run",
+        "route_payload_ref": "preserved_historical_candidate.route",
+        "argv": null
+      },
+      "phases": [
+        "normal"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "route": "PASS",
+        "inspection": "PASS",
+        "visual": "PASS",
+        "backend": "PASS",
+        "performance": "OWNED_BY_V12_V13_NOT_GRANTED_BY_FUNCTIONAL_PASS"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.05",
+        "historical-candidate:source-removal-return"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION",
+        "CANDIDATE_CURRENT_COMPONENT_CONTRACT"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "preserved_historical_candidate": {
+        "id": "source-removal-return",
+        "covers": [
+          "source_removal",
+          "return"
+        ],
+        "archive": "build/desktop-msvc/engine-air-source-removal-20261120-native",
+        "native_build": "d070036e45a37ecf26f9764b7f15f15a2e32e10f",
+        "source_seed": 3940561794,
+        "source_save": "EngineSmoke_155577fd9b054afb933ea18c186ba61f",
+        "archived_source_world_sha256": "3cdc7f158c549a8b9870ac164fd4bd30103fa1943b3b8ac219cdd362717f6d82",
+        "current_source_metadata_sha256": "b8448fa1d19067cd9266a4671427ee62c1ad06e574f28613cef9d5200222432a",
+        "backend": {
+          "platform": "Windows desktop OpenGL",
+          "build": "Release",
+          "lighting": "full",
+          "async_meshing": true,
+          "gpu_packed_meshing": true,
+          "actual_backend": null
+        },
+        "route": {
+          "mode": "round_trip",
+          "fixture": null,
+          "relative": true,
+          "waypoints": [
+            {
+              "position": [
+                0,
+                6,
+                0
+              ],
+              "inspect": true
+            },
+            {
+              "position": [
+                -304.0,
+                6,
+                3.7229262694079536e-14
+              ],
+              "inspect": true
+            },
+            {
+              "position": [
+                0,
+                6,
+                0
+              ],
+              "inspect": true
+            }
+          ],
+          "world_actions": {
+            "schema": "engine-native-world-actions.v1",
+            "entries": [
+              {
+                "cell": [
+                  22,
+                  -49,
+                  51
+                ],
+                "expected": "glowstone",
+                "replacement": "air"
+              }
+            ]
+          },
+          "prepared_eye": null,
+          "retained_save_pose": {
+            "position": [
+              22.0,
+              -46.88,
+              51.0
+            ],
+            "yaw": 180.0,
+            "pitch": 0.0
+          },
+          "requested_yaw": 180,
+          "requested_pitch": -25,
+          "render_distance": 3,
+          "fly_seconds": 600.0,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "minimum_chunks": 16
+        },
+        "timeout_wall_seconds": 900.0,
+        "approved_expected_verdict": null,
+        "historical_verdict": {
+          "status": "UNTESTED",
+          "components": {
+            "runtime": "PASS",
+            "route": "PASS",
+            "startup": "PASS",
+            "visual": "UNTESTED",
+            "inspection": "PASS",
+            "world_actions": "PASS"
+          }
+        },
+        "historical_targeted_verdicts": {
+          "world-actions-evidence.json": {
+            "status": "PASS",
+            "reason": "edited_material_survived_fresh_disk_return"
+          },
+          "air-round-trip-evidence.json": {
+            "status": "PASS",
+            "reason": "motor_return_with_fresh_disk_cohort"
+          },
+          "source-acceptance.json": {
+            "status": "PASS"
+          },
+          "source-camera-reference.json": {
+            "status": "PASS",
+            "reason": "frame_bound_declared_source_transport"
+          }
+        },
+        "archived_raw_trace": "logs/perf_20261120-050006_10636.jsonl",
+        "artifacts_sha256": {
+          "air-round-trip-evidence.json": "a444696a8e56c7007cdbfa67667c79898f741848fa0f0aa041045a7b01f3bbb6",
+          "bot-route.json": "075bcae6b9221c416536c5bd9899c72f93824b5f75f208bd6243c841b7de58de",
+          "config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+          "diagnostic_bot.jsonl": "3db37142be7e612c06fcaf62b61069e11ec7a3a2680b200e01cdf1b0fd61c905",
+          "evidence-report.json": "3e2fcaa7375cbe505bcdb207dba16a0b69fe4223aeee5dcbcb883dab08e2858a",
+          "flight_sim_report.json": "6797d553a2db7a88d0a2655e248a8f4532f844466319a0b04921185b0c44e8b3",
+          "legacy-gates.json": "0e0f33a38c59f30652334da54748311780f5d74223fd3e1ef2265beac1426959",
+          "route.json": "5169892d2afbd8375cda394225c92ab8898e6635d7c8bef232ca44758866c618",
+          "runner.log": "7383134a4b49a4f4c2c97fd879a0a2dc7d66ba1a45c4cc17ada983711d7565e8",
+          "smoke-verdict.json": "70957f0c8975476f0f797158a9281de7cdd404dfa2d3c210d0dd61ecf64b8ff2",
+          "source-acceptance.json": "83626a52677f798dc7f8ff85087c6918c9a74c0aa8a625113ea26190eb1cfddd",
+          "source-camera-reference.json": "0522bdbb23ece9ffefcf95ef2846a21e2945790cec0a78548e899608839887c3",
+          "world-actions-evidence.json": "c027a28f4b2bcc19a8be58c1615558ac749a4e75dee483ac90ec047a71f85ee1"
+        }
+      },
+      "execution_binding": null
+    },
+    {
+      "id": "source-removal-cold-reload",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "mode": "startup_observation",
+        "fixture": null,
+        "relative": true,
+        "waypoints": [],
+        "world_actions": {
+          "schema": "engine-native-world-actions.v1",
+          "entries": [
+            {
+              "cell": [
+                22,
+                -49,
+                51
+              ],
+              "expected": "air"
+            }
+          ]
+        },
+        "prepared_eye": null,
+        "retained_save_pose": {
+          "position": [
+            22.0,
+            -46.88,
+            51.0
+          ],
+          "yaw": 180.0,
+          "pitch": 0.0
+        },
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "render_distance": 3,
+        "fly_seconds": 600.0,
+        "idle_seconds": 5,
+        "stop_seconds": 20,
+        "minimum_chunks": 16
+      },
+      "pose": {
+        "position": [
+          22.0,
+          -46.88,
+          51.0
+        ],
+        "yaw": 180.0,
+        "pitch": 0.0
+      },
+      "functional_timeout_seconds": 900.0,
+      "producer": {
+        "kind": "existing_api_plus_owned_world_chain_adapter",
+        "module": "tools/engine_smoke_run.py",
+        "callable": "run",
+        "route_payload_ref": "preserved_historical_candidate.route",
+        "argv": null
+      },
+      "phases": [
+        "normal"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "route": "PASS",
+        "inspection": "PASS",
+        "visual": "PASS",
+        "backend": "PASS",
+        "performance": "OWNED_BY_V12_V13_NOT_GRANTED_BY_FUNCTIONAL_PASS"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.05",
+        "historical-candidate:source-removal-cold-reload"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION",
+        "COLD_RELOAD_OWNED_WORLD_CHAIN_ADAPTER"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "preserved_historical_candidate": {
+        "id": "source-removal-cold-reload",
+        "covers": [
+          "cold",
+          "reload",
+          "source_removal"
+        ],
+        "archive": "build/desktop-msvc/engine-air-source-removal-cold-restored-20261120-native",
+        "native_build": "bd7719760e74ec69f45ebd040dfda264ceb23292",
+        "source_seed": 3940561794,
+        "source_save": "EngineSmoke_30549409357e401f888ca9477ce36c9d",
+        "archived_source_world_sha256": "05e8be1512666deccf290a44ba0b7cbd560514eefb31f7154674b66d9a1d2c9c",
+        "current_source_metadata_sha256": "b8448fa1d19067cd9266a4671427ee62c1ad06e574f28613cef9d5200222432a",
+        "backend": {
+          "platform": "Windows desktop OpenGL",
+          "build": "Release",
+          "lighting": "full",
+          "async_meshing": true,
+          "gpu_packed_meshing": true,
+          "actual_backend": null
+        },
+        "route": {
+          "mode": "startup_observation",
+          "fixture": null,
+          "relative": true,
+          "waypoints": [],
+          "world_actions": {
+            "schema": "engine-native-world-actions.v1",
+            "entries": [
+              {
+                "cell": [
+                  22,
+                  -49,
+                  51
+                ],
+                "expected": "air"
+              }
+            ]
+          },
+          "prepared_eye": null,
+          "retained_save_pose": {
+            "position": [
+              22.0,
+              -46.88,
+              51.0
+            ],
+            "yaw": 180.0,
+            "pitch": 0.0
+          },
+          "requested_yaw": 180,
+          "requested_pitch": -25,
+          "render_distance": 3,
+          "fly_seconds": 600.0,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "minimum_chunks": 16
+        },
+        "timeout_wall_seconds": 900.0,
+        "approved_expected_verdict": null,
+        "historical_verdict": {
+          "status": "PASS",
+          "components": {
+            "runtime": "PASS",
+            "startup": "PASS",
+            "observation": "PASS",
+            "route": "UNTESTED",
+            "inspection": "UNTESTED",
+            "visual": "UNTESTED",
+            "fixture_opaque_depth": "UNTESTED",
+            "world_actions": "PASS"
+          }
+        },
+        "historical_targeted_verdicts": {
+          "world-actions-evidence.json": {
+            "status": "PASS",
+            "reason": "cold_material_probe_and_disk_agree"
+          },
+          "source-acceptance.json": {
+            "status": "PASS"
+          },
+          "source-camera-reference.json": {
+            "status": "PASS",
+            "reason": "frame_bound_declared_source_transport"
+          }
+        },
+        "archived_raw_trace": "logs/perf_20261120-051912_6448.jsonl",
+        "artifacts_sha256": {
+          "bot-route.json": "876faabb54e6ebe6621646131395c8643fe6b4e2e9c83d859bc32103939a2174",
+          "cold-air-residency.log": "fb5eb716839186091a38e1bc834c8aa3083ecef37c76cab7a737298b0c4171a7",
+          "config.original.json": "b6cfe0701bcf00c2433cc0aaad85951fbe588abd24949fe59761d0369962fd93",
+          "diagnostic_bot.jsonl": "90a7fe9a508c96467f313204ef822baf37ad606f42f512fbd5711a002c1b7e1d",
+          "evidence-report.json": "10fd9fab4206d55054dda004e7daa973c061db350287a9fa8bced81ea3bd0954",
+          "flight_sim_report.json": "e03e950412e5150add487a4189cb8b4ce907c73a395ad19291b13d54c488665d",
+          "legacy-gates.json": "23f446bb5ece711088d80ecef6e587a339a3ae951dcce67f529cda1cc805f006",
+          "route.json": "0918ceb8ad4ecbf5948e24388fd5f0b27a857ec369cb109b29e5ed2013b9a398",
+          "runner.log": "0f8dcf25de6fef67e8af9d2e6efab6e7a8618c17770a3e905f0376579747b7d3",
+          "smoke-verdict.json": "78fd14dcda186cc2b75fddd3824a761986cbebbf2d13221c25f93df78cc3dceb",
+          "source-acceptance.json": "1a7187cd28e991f743256962f623e847b71d5bfd300895c23fdee979c9a075cf",
+          "source-camera-reference.json": "b1b78c80d17ba0177b3c541a2d49ad6d6ca9a8d6a2384cb31a32ebc0350603ff",
+          "world-actions-evidence.json": "13351ac919760d197a6ed9694d24be064d1b525940ad12ba6647f21f6fb3f26d"
+        }
+      },
+      "execution_binding": null
+    },
+    {
+      "id": "world164-startup",
+      "seed": 3650471197,
+      "save_profile": "W164",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "style": "startup_observation",
+        "fixture": null,
+        "saved_or_prepared_eye": [
+          -47.991424560546875,
+          54.59577178955078,
+          -28.111970901489258
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json",
+        "pose_source": "W164 exact current saved pose; relative route, no old runbook pin"
+      },
+      "pose": {
+        "position": [
+          -47.991424560546875,
+          54.59577178955078,
+          -28.111970901489258
+        ],
+        "yaw": 461.75,
+        "pitch": -10.75
+      },
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "existing_python_function",
+        "module": "tools/engine_smoke_run.py",
+        "callable": "run",
+        "world": "World_164",
+        "kwargs": {
+          "render_distance": 4,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "fly_seconds": 65,
+          "minimum_chunks": 8,
+          "process_timeout": 600,
+          "startup_only": true
+        },
+        "artifact_argument": "<new-root>/<case-id>"
+      },
+      "phases": [
+        "normal"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "route": "PASS",
+        "inspection": "PASS",
+        "visual": "PASS",
+        "backend": "PASS",
+        "performance": "OWNED_BY_V12_V13_NOT_GRANTED_BY_FUNCTIONAL_PASS"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.05 multiple seeds/saves",
+        "execution-contract:42-44"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "WORLD164_EXACT_SNAPSHOT_FREEZE",
+        "ACTUAL_ROUTE_START_POSE_JOIN"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "world164-frontier",
+      "seed": 3650471197,
+      "save_profile": "W164",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "style": "frontier",
+        "fixture": null,
+        "saved_or_prepared_eye": [
+          -47.991424560546875,
+          54.59577178955078,
+          -28.111970901489258
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            -176.0,
+            6,
+            2.1553783664993418e-14
+          ]
+        ],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json",
+        "pose_source": "W164 exact current saved pose; relative route, no old runbook pin"
+      },
+      "pose": {
+        "position": [
+          -47.991424560546875,
+          54.59577178955078,
+          -28.111970901489258
+        ],
+        "yaw": 461.75,
+        "pitch": -10.75
+      },
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "existing_python_function",
+        "module": "tools/engine_smoke_run.py",
+        "callable": "run",
+        "world": "World_164",
+        "kwargs": {
+          "render_distance": 4,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "fly_seconds": 300,
+          "minimum_chunks": 8,
+          "process_timeout": 600
+        },
+        "artifact_argument": "<new-root>/<case-id>"
+      },
+      "phases": [
+        "normal"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "route": "PASS",
+        "inspection": "PASS",
+        "visual": "PASS",
+        "backend": "PASS",
+        "performance": "OWNED_BY_V12_V13_NOT_GRANTED_BY_FUNCTIONAL_PASS"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.05 multiple seeds/saves",
+        "execution-contract:42-44"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "WORLD164_EXACT_SNAPSHOT_FREEZE",
+        "ACTUAL_ROUTE_START_POSE_JOIN"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "world164-roundtrip",
+      "seed": 3650471197,
+      "save_profile": "W164",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "style": "round_trip",
+        "fixture": null,
+        "saved_or_prepared_eye": [
+          -47.991424560546875,
+          54.59577178955078,
+          -28.111970901489258
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            -304.0,
+            6,
+            3.7229262694079536e-14
+          ],
+          [
+            0,
+            6,
+            0
+          ]
+        ],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json",
+        "pose_source": "W164 exact current saved pose; relative route, no old runbook pin"
+      },
+      "pose": {
+        "position": [
+          -47.991424560546875,
+          54.59577178955078,
+          -28.111970901489258
+        ],
+        "yaw": 461.75,
+        "pitch": -10.75
+      },
+      "functional_timeout_seconds": 900,
+      "producer": {
+        "kind": "existing_python_function",
+        "module": "tools/engine_smoke_run.py",
+        "callable": "run",
+        "world": "World_164",
+        "kwargs": {
+          "render_distance": 4,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "fly_seconds": 600,
+          "minimum_chunks": 16,
+          "process_timeout": 900,
+          "round_trip": true
+        },
+        "artifact_argument": "<new-root>/<case-id>"
+      },
+      "phases": [
+        "normal"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "route": "PASS",
+        "inspection": "PASS",
+        "visual": "PASS",
+        "backend": "PASS",
+        "performance": "OWNED_BY_V12_V13_NOT_GRANTED_BY_FUNCTIONAL_PASS"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.05 multiple seeds/saves",
+        "execution-contract:42-44"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "WORLD164_EXACT_SNAPSHOT_FREEZE",
+        "ACTUAL_ROUTE_START_POSE_JOIN"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "desktop-cpu-full-direct-dry-parity",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-cpu-full-direct",
+      "route": {
+        "style": "frontier",
+        "fixture": "dry-rgb-air-border",
+        "saved_or_prepared_eye": [
+          22.0,
+          -46.88,
+          51.0
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            -176.0,
+            6,
+            2.1553783664993418e-14
+          ]
+        ],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json"
+      },
+      "pose": [
+        22.0,
+        -46.88,
+        51.0
+      ],
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "existing_python_function",
+        "module": "tools/engine_smoke_run.py",
+        "callable": "run",
+        "kwargs": {
+          "render_distance": 4,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "fly_seconds": 300,
+          "minimum_chunks": 8,
+          "process_timeout": 600,
+          "fixture_scene": "dry-rgb-air-border",
+          "observe_bound_light": true,
+          "force_cpu_backends": true,
+          "unpacked_meshing": true
+        },
+        "argv": null
+      },
+      "phases": [
+        "normal"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "route": "PASS",
+        "inspection": "PASS",
+        "visual": "PASS",
+        "backend": "PASS",
+        "performance": "OWNED_BY_V12_V13_NOT_GRANTED_BY_FUNCTIONAL_PASS"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.02 backend parity",
+        "S6.05",
+        "S5.05 original mandatory backend coverage"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "desktop-cpu-full-direct-wet-parity",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-cpu-full-direct",
+      "route": {
+        "style": "frontier",
+        "fixture": "wet-negative-cave",
+        "saved_or_prepared_eye": [
+          22.0,
+          -41.88,
+          51.0
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            -176.0,
+            6,
+            2.1553783664993418e-14
+          ]
+        ],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json"
+      },
+      "pose": [
+        22.0,
+        -41.88,
+        51.0
+      ],
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "existing_python_function",
+        "module": "tools/engine_smoke_run.py",
+        "callable": "run",
+        "kwargs": {
+          "render_distance": 4,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "fly_seconds": 300,
+          "minimum_chunks": 8,
+          "process_timeout": 600,
+          "fixture_scene": "wet-negative-cave",
+          "force_cpu_backends": true,
+          "unpacked_meshing": true
+        },
+        "argv": null
+      },
+      "phases": [
+        "normal"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "route": "PASS",
+        "inspection": "PASS",
+        "visual": "PASS",
+        "backend": "PASS",
+        "performance": "OWNED_BY_V12_V13_NOT_GRANTED_BY_FUNCTIONAL_PASS"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.02 backend parity",
+        "S6.05",
+        "S5.05 original mandatory backend coverage"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "desktop-cpu-full-direct-source-edit-removal-chain",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-cpu-full-direct",
+      "route": {
+        "historical_rows": [
+          "source-edit-return",
+          "source-edit-cold-reload",
+          "source-removal-return",
+          "source-removal-cold-reload"
+        ],
+        "actions": [
+          "stone -> glowstone",
+          "save/drain",
+          "cold read exact produced owned save",
+          "glowstone -> AIR",
+          "save/drain",
+          "cold read exact produced owned save"
+        ],
+        "target_cell": [
+          22,
+          -49,
+          51
+        ]
+      },
+      "pose": {
+        "position": [
+          22,
+          -46.88,
+          51
+        ],
+        "yaw": 180,
+        "pitch": -25
+      },
+      "functional_timeout_seconds": 900,
+      "producer": {
+        "kind": "OWNED_WORLD_CHAIN_ADAPTER_REQUIRED",
+        "root_api": "tools/engine_smoke_run.py::run",
+        "argv": null
+      },
+      "phases": [
+        "edit-return",
+        "edit-cold-reload",
+        "removal-return",
+        "removal-cold-reload"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "route": "PASS",
+        "inspection": "PASS",
+        "visual": "PASS",
+        "backend": "PASS",
+        "performance": "OWNED_BY_V12_V13_NOT_GRANTED_BY_FUNCTIONAL_PASS"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.05 source_edit/source_removal and reload",
+        "S6 backend parity"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "COLD_RELOAD_OWNED_WORLD_CHAIN_ADAPTER"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "gles-full-dry-parity",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "gles-full",
+      "route": {
+        "style": "frontier",
+        "fixture": "dry-rgb-air-border",
+        "saved_or_prepared_eye": [
+          22.0,
+          -46.88,
+          51.0
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            -176.0,
+            6,
+            2.1553783664993418e-14
+          ]
+        ],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json"
+      },
+      "pose": [
+        22.0,
+        -46.88,
+        51.0
+      ],
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "MISSING_REAL_GLES_NATIVE_ADAPTER",
+        "module": null,
+        "callable": null,
+        "kwargs": {
+          "render_distance": 4,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "fly_seconds": 300,
+          "minimum_chunks": 8,
+          "process_timeout": 600,
+          "fixture_scene": "dry-rgb-air-border",
+          "observe_bound_light": true
+        },
+        "argv": null
+      },
+      "phases": [
+        "normal"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "route": "PASS",
+        "inspection": "PASS",
+        "visual": "PASS",
+        "backend": "PASS",
+        "performance": "OWNED_BY_V12_V13_NOT_GRANTED_BY_FUNCTIONAL_PASS"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.02 backend parity",
+        "S6.05",
+        "S5.05 original mandatory backend coverage"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION",
+        "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "gles-full-wet-parity",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "gles-full",
+      "route": {
+        "style": "frontier",
+        "fixture": "wet-negative-cave",
+        "saved_or_prepared_eye": [
+          22.0,
+          -41.88,
+          51.0
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            -176.0,
+            6,
+            2.1553783664993418e-14
+          ]
+        ],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json"
+      },
+      "pose": [
+        22.0,
+        -41.88,
+        51.0
+      ],
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "MISSING_REAL_GLES_NATIVE_ADAPTER",
+        "module": null,
+        "callable": null,
+        "kwargs": {
+          "render_distance": 4,
+          "idle_seconds": 5,
+          "stop_seconds": 20,
+          "fly_seconds": 300,
+          "minimum_chunks": 8,
+          "process_timeout": 600,
+          "fixture_scene": "wet-negative-cave"
+        },
+        "argv": null
+      },
+      "phases": [
+        "normal"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "route": "PASS",
+        "inspection": "PASS",
+        "visual": "PASS",
+        "backend": "PASS",
+        "performance": "OWNED_BY_V12_V13_NOT_GRANTED_BY_FUNCTIONAL_PASS"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.02 backend parity",
+        "S6.05",
+        "S5.05 original mandatory backend coverage"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION",
+        "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "gles-full-source-edit-removal-chain",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "gles-full",
+      "route": {
+        "historical_rows": [
+          "source-edit-return",
+          "source-edit-cold-reload",
+          "source-removal-return",
+          "source-removal-cold-reload"
+        ],
+        "actions": [
+          "stone -> glowstone",
+          "save/drain",
+          "cold read exact produced owned save",
+          "glowstone -> AIR",
+          "save/drain",
+          "cold read exact produced owned save"
+        ],
+        "target_cell": [
+          22,
+          -49,
+          51
+        ]
+      },
+      "pose": {
+        "position": [
+          22,
+          -46.88,
+          51
+        ],
+        "yaw": 180,
+        "pitch": -25
+      },
+      "functional_timeout_seconds": 900,
+      "producer": {
+        "kind": "OWNED_WORLD_CHAIN_ADAPTER_REQUIRED",
+        "root_api": "tools/engine_smoke_run.py::run",
+        "argv": null
+      },
+      "phases": [
+        "edit-return",
+        "edit-cold-reload",
+        "removal-return",
+        "removal-cold-reload"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "startup": "PASS",
+        "route": "PASS",
+        "inspection": "PASS",
+        "visual": "PASS",
+        "backend": "PASS",
+        "performance": "OWNED_BY_V12_V13_NOT_GRANTED_BY_FUNCTIONAL_PASS"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.05 source_edit/source_removal and reload",
+        "S6 backend parity"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "COLD_RELOAD_OWNED_WORLD_CHAIN_ADAPTER",
+        "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "optics-desktop-gpu-full-mdi-dry-two-transparent-layers",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "kind": "authored_fixed_pose_or_transition",
+        "case": "dry-two-transparent-layers",
+        "natural_movement_only": true,
+        "fixture_reference_authority": "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json S6.02; current V4/ON-OFF cards",
+        "keep_original_wet_far": false
+      },
+      "pose": null,
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+        "ordinary_entry": "tools/flight_sim_run.py with bin/Cubatarium.exe",
+        "argv": null
+      },
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.02",
+        "execution-contract:36-37",
+        "S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+        "S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "optics-desktop-gpu-full-mdi-wet-near",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "kind": "authored_fixed_pose_or_transition",
+        "case": "wet-near",
+        "natural_movement_only": true,
+        "fixture_reference_authority": "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json S6.02; current V4/ON-OFF cards",
+        "keep_original_wet_far": false
+      },
+      "pose": null,
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+        "ordinary_entry": "tools/flight_sim_run.py with bin/Cubatarium.exe",
+        "argv": null
+      },
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.02",
+        "execution-contract:36-37",
+        "S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+        "S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "optics-desktop-gpu-full-mdi-wet-far-original",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "kind": "authored_fixed_pose_or_transition",
+        "case": "wet-far-original",
+        "natural_movement_only": true,
+        "fixture_reference_authority": "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json S6.02; current V4/ON-OFF cards",
+        "keep_original_wet_far": true
+      },
+      "pose": null,
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+        "ordinary_entry": "tools/flight_sim_run.py with bin/Cubatarium.exe",
+        "argv": null
+      },
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.02",
+        "execution-contract:36-37",
+        "S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+        "S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "optics-desktop-gpu-full-mdi-atmospheric-wet-handoff",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "kind": "authored_fixed_pose_or_transition",
+        "case": "atmospheric-wet-handoff",
+        "natural_movement_only": true,
+        "fixture_reference_authority": "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json S6.02; current V4/ON-OFF cards",
+        "keep_original_wet_far": false
+      },
+      "pose": null,
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+        "ordinary_entry": "tools/flight_sim_run.py with bin/Cubatarium.exe",
+        "argv": null
+      },
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.02",
+        "execution-contract:36-37",
+        "S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+        "S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "optics-desktop-gpu-full-mdi-air-pocket",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "kind": "authored_fixed_pose_or_transition",
+        "case": "air-pocket",
+        "natural_movement_only": true,
+        "fixture_reference_authority": "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json S6.02; current V4/ON-OFF cards",
+        "keep_original_wet_far": false
+      },
+      "pose": null,
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+        "ordinary_entry": "tools/flight_sim_run.py with bin/Cubatarium.exe",
+        "argv": null
+      },
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.02",
+        "execution-contract:36-37",
+        "S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+        "S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "optics-desktop-gpu-full-mdi-air-water-surface-transition",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "kind": "authored_fixed_pose_or_transition",
+        "case": "air-water-surface-transition",
+        "natural_movement_only": true,
+        "fixture_reference_authority": "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json S6.02; current V4/ON-OFF cards",
+        "keep_original_wet_far": false
+      },
+      "pose": null,
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+        "ordinary_entry": "tools/flight_sim_run.py with bin/Cubatarium.exe",
+        "argv": null
+      },
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.02",
+        "execution-contract:36-37",
+        "S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+        "S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "optics-desktop-cpu-full-direct-dry-two-transparent-layers",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-cpu-full-direct",
+      "route": {
+        "kind": "authored_fixed_pose_or_transition",
+        "case": "dry-two-transparent-layers",
+        "natural_movement_only": true,
+        "fixture_reference_authority": "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json S6.02; current V4/ON-OFF cards",
+        "keep_original_wet_far": false
+      },
+      "pose": null,
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+        "ordinary_entry": "tools/flight_sim_run.py with bin/Cubatarium.exe",
+        "argv": null
+      },
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.02",
+        "execution-contract:36-37",
+        "S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+        "S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "optics-desktop-cpu-full-direct-wet-near",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-cpu-full-direct",
+      "route": {
+        "kind": "authored_fixed_pose_or_transition",
+        "case": "wet-near",
+        "natural_movement_only": true,
+        "fixture_reference_authority": "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json S6.02; current V4/ON-OFF cards",
+        "keep_original_wet_far": false
+      },
+      "pose": null,
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+        "ordinary_entry": "tools/flight_sim_run.py with bin/Cubatarium.exe",
+        "argv": null
+      },
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.02",
+        "execution-contract:36-37",
+        "S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+        "S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "optics-desktop-cpu-full-direct-wet-far-original",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-cpu-full-direct",
+      "route": {
+        "kind": "authored_fixed_pose_or_transition",
+        "case": "wet-far-original",
+        "natural_movement_only": true,
+        "fixture_reference_authority": "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json S6.02; current V4/ON-OFF cards",
+        "keep_original_wet_far": true
+      },
+      "pose": null,
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+        "ordinary_entry": "tools/flight_sim_run.py with bin/Cubatarium.exe",
+        "argv": null
+      },
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.02",
+        "execution-contract:36-37",
+        "S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+        "S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "optics-desktop-cpu-full-direct-atmospheric-wet-handoff",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-cpu-full-direct",
+      "route": {
+        "kind": "authored_fixed_pose_or_transition",
+        "case": "atmospheric-wet-handoff",
+        "natural_movement_only": true,
+        "fixture_reference_authority": "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json S6.02; current V4/ON-OFF cards",
+        "keep_original_wet_far": false
+      },
+      "pose": null,
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+        "ordinary_entry": "tools/flight_sim_run.py with bin/Cubatarium.exe",
+        "argv": null
+      },
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.02",
+        "execution-contract:36-37",
+        "S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+        "S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "optics-desktop-cpu-full-direct-air-pocket",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-cpu-full-direct",
+      "route": {
+        "kind": "authored_fixed_pose_or_transition",
+        "case": "air-pocket",
+        "natural_movement_only": true,
+        "fixture_reference_authority": "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json S6.02; current V4/ON-OFF cards",
+        "keep_original_wet_far": false
+      },
+      "pose": null,
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+        "ordinary_entry": "tools/flight_sim_run.py with bin/Cubatarium.exe",
+        "argv": null
+      },
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.02",
+        "execution-contract:36-37",
+        "S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+        "S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "optics-desktop-cpu-full-direct-air-water-surface-transition",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-cpu-full-direct",
+      "route": {
+        "kind": "authored_fixed_pose_or_transition",
+        "case": "air-water-surface-transition",
+        "natural_movement_only": true,
+        "fixture_reference_authority": "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json S6.02; current V4/ON-OFF cards",
+        "keep_original_wet_far": false
+      },
+      "pose": null,
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+        "ordinary_entry": "tools/flight_sim_run.py with bin/Cubatarium.exe",
+        "argv": null
+      },
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.02",
+        "execution-contract:36-37",
+        "S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+        "S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "FINAL_BACKEND_SOURCE_CAPTURE"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "optics-gles-full-dry-two-transparent-layers",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "gles-full",
+      "route": {
+        "kind": "authored_fixed_pose_or_transition",
+        "case": "dry-two-transparent-layers",
+        "natural_movement_only": true,
+        "fixture_reference_authority": "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json S6.02; current V4/ON-OFF cards",
+        "keep_original_wet_far": false
+      },
+      "pose": null,
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+        "ordinary_entry": "tools/flight_sim_run.py with bin/Cubatarium.exe",
+        "argv": null
+      },
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.02",
+        "execution-contract:36-37",
+        "S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+        "S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "optics-gles-full-wet-near",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "gles-full",
+      "route": {
+        "kind": "authored_fixed_pose_or_transition",
+        "case": "wet-near",
+        "natural_movement_only": true,
+        "fixture_reference_authority": "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json S6.02; current V4/ON-OFF cards",
+        "keep_original_wet_far": false
+      },
+      "pose": null,
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+        "ordinary_entry": "tools/flight_sim_run.py with bin/Cubatarium.exe",
+        "argv": null
+      },
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.02",
+        "execution-contract:36-37",
+        "S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+        "S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "optics-gles-full-wet-far-original",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "gles-full",
+      "route": {
+        "kind": "authored_fixed_pose_or_transition",
+        "case": "wet-far-original",
+        "natural_movement_only": true,
+        "fixture_reference_authority": "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json S6.02; current V4/ON-OFF cards",
+        "keep_original_wet_far": true
+      },
+      "pose": null,
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+        "ordinary_entry": "tools/flight_sim_run.py with bin/Cubatarium.exe",
+        "argv": null
+      },
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.02",
+        "execution-contract:36-37",
+        "S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+        "S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "optics-gles-full-atmospheric-wet-handoff",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "gles-full",
+      "route": {
+        "kind": "authored_fixed_pose_or_transition",
+        "case": "atmospheric-wet-handoff",
+        "natural_movement_only": true,
+        "fixture_reference_authority": "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json S6.02; current V4/ON-OFF cards",
+        "keep_original_wet_far": false
+      },
+      "pose": null,
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+        "ordinary_entry": "tools/flight_sim_run.py with bin/Cubatarium.exe",
+        "argv": null
+      },
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.02",
+        "execution-contract:36-37",
+        "S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+        "S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "optics-gles-full-air-pocket",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "gles-full",
+      "route": {
+        "kind": "authored_fixed_pose_or_transition",
+        "case": "air-pocket",
+        "natural_movement_only": true,
+        "fixture_reference_authority": "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json S6.02; current V4/ON-OFF cards",
+        "keep_original_wet_far": false
+      },
+      "pose": null,
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+        "ordinary_entry": "tools/flight_sim_run.py with bin/Cubatarium.exe",
+        "argv": null
+      },
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.02",
+        "execution-contract:36-37",
+        "S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+        "S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "optics-gles-full-air-water-surface-transition",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "gles-full",
+      "route": {
+        "kind": "authored_fixed_pose_or_transition",
+        "case": "air-water-surface-transition",
+        "natural_movement_only": true,
+        "fixture_reference_authority": "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json S6.02; current V4/ON-OFF cards",
+        "keep_original_wet_far": false
+      },
+      "pose": null,
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "EXISTING_OPTICS_LAUNCHER_TO_BE_BOUND_TO_CURRENT_SOURCE",
+        "ordinary_entry": "tools/flight_sim_run.py with bin/Cubatarium.exe",
+        "argv": null
+      },
+      "phases": [
+        "observer-ON",
+        "observer-OFF"
+      ],
+      "expected_components": {
+        "runtime": "PASS",
+        "pose_frame_publication_draw_binding": "PASS",
+        "independent_geometry_depth_RGB_alpha": "PASS",
+        "full_image_ON_OFF": "PASS",
+        "OFF_live_consumed_point_and_binding": "PASS",
+        "effect_and_transition": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.02",
+        "execution-contract:36-37",
+        "S6_02_OBSERVER_OFF_ORDINARY_PIXEL_2026_12_01.json",
+        "S6_02_ORDINARY_SURFACE_RESOLVER_V4_2026_12_01.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "V03_SEMANTIC_MATERIAL_PAGE_RAY_JOINS",
+        "EXACT_SOURCE_AUTHORED_POSE_ROUTE_REFERENCE_AND_CAPTURE_ADAPTER",
+        "REAL_GLES_ENVIRONMENT_AND_COMMAND"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "negative-hidden-face",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-cpu-full-direct",
+      "route": {
+        "kind": "single_fault_control",
+        "fault": "hidden-face",
+        "scene": "dry-rgb-air-border",
+        "one_fault_at_a_time": true
+      },
+      "pose": {
+        "position": [
+          22,
+          -46.88,
+          51
+        ],
+        "yaw": 180,
+        "pitch": -25
+      },
+      "functional_timeout_seconds": 240,
+      "producer": {
+        "kind": "existing_historical_control_adapter_requires_final_source_join",
+        "root_tools": [
+          "tools/engine_s6_negative_archive.py",
+          "tools/engine_s6_live_control_preflight.py"
+        ],
+        "native_api": "tools/engine_smoke_run.py::run",
+        "argv": null
+      },
+      "phases": [
+        "healthy",
+        "one-fault",
+        "exact-restored"
+      ],
+      "expected_components": {
+        "healthy": "PASS",
+        "targeted_fault": "EXPECTED_PROPERTY_SPECIFIC_FAIL",
+        "restored": "PASS",
+        "unrelated_properties": "UNCHANGED",
+        "process_or_route_FAILURE_is_not_a_successful_control": true
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.03",
+        "execution-contract:38-39",
+        "S6_03_COMMON_RELEASE_NATIVE_2026_11_29.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "FINAL_PRODUCER_CONSUMER_FREEZE",
+        "EXACT_FAULT_PRODUCER_OR_READER_ADAPTER_JOIN"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "negative-zero-blocklight",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-cpu-full-direct",
+      "route": {
+        "kind": "single_fault_control",
+        "fault": "zero-blocklight",
+        "scene": "dry-rgb-air-border",
+        "one_fault_at_a_time": true
+      },
+      "pose": {
+        "position": [
+          22,
+          -46.88,
+          51
+        ],
+        "yaw": 180,
+        "pitch": -25
+      },
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "existing_historical_control_adapter_requires_final_source_join",
+        "root_tools": [
+          "tools/engine_s6_negative_archive.py",
+          "tools/engine_s6_live_control_preflight.py"
+        ],
+        "native_api": "tools/engine_smoke_run.py::run",
+        "argv": null
+      },
+      "phases": [
+        "healthy",
+        "one-fault",
+        "exact-restored"
+      ],
+      "expected_components": {
+        "healthy": "PASS",
+        "targeted_fault": "EXPECTED_PROPERTY_SPECIFIC_FAIL",
+        "restored": "PASS",
+        "unrelated_properties": "UNCHANGED",
+        "process_or_route_FAILURE_is_not_a_successful_control": true
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.03",
+        "execution-contract:38-39",
+        "S6_03_COMMON_RELEASE_NATIVE_2026_11_29.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "FINAL_PRODUCER_CONSUMER_FREEZE",
+        "EXACT_FAULT_PRODUCER_OR_READER_ADAPTER_JOIN"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "negative-stale-removal",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-cpu-full-direct",
+      "route": {
+        "kind": "single_fault_control",
+        "fault": "stale-removal",
+        "scene": "dry-rgb-air-border",
+        "one_fault_at_a_time": true
+      },
+      "pose": {
+        "position": [
+          22,
+          -46.88,
+          51
+        ],
+        "yaw": 180,
+        "pitch": -25
+      },
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "existing_historical_control_adapter_requires_final_source_join",
+        "root_tools": [
+          "tools/engine_s6_negative_archive.py",
+          "tools/engine_s6_live_control_preflight.py"
+        ],
+        "native_api": "tools/engine_smoke_run.py::run",
+        "argv": null
+      },
+      "phases": [
+        "healthy",
+        "one-fault",
+        "exact-restored"
+      ],
+      "expected_components": {
+        "healthy": "PASS",
+        "targeted_fault": "EXPECTED_PROPERTY_SPECIFIC_FAIL",
+        "restored": "PASS",
+        "unrelated_properties": "UNCHANGED",
+        "process_or_route_FAILURE_is_not_a_successful_control": true
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.03",
+        "execution-contract:38-39",
+        "S6_03_COMMON_RELEASE_NATIVE_2026_11_29.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "FINAL_PRODUCER_CONSUMER_FREEZE",
+        "EXACT_FAULT_PRODUCER_OR_READER_ADAPTER_JOIN"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "negative-air-without-field",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-cpu-full-direct",
+      "route": {
+        "kind": "single_fault_control",
+        "fault": "air-without-field",
+        "scene": "dry-rgb-air-border",
+        "one_fault_at_a_time": true
+      },
+      "pose": {
+        "position": [
+          22,
+          -46.88,
+          51
+        ],
+        "yaw": 180,
+        "pitch": -25
+      },
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "existing_historical_control_adapter_requires_final_source_join",
+        "root_tools": [
+          "tools/engine_s6_negative_archive.py",
+          "tools/engine_s6_live_control_preflight.py"
+        ],
+        "native_api": "tools/engine_smoke_run.py::run",
+        "argv": null
+      },
+      "phases": [
+        "healthy",
+        "one-fault",
+        "exact-restored"
+      ],
+      "expected_components": {
+        "healthy": "PASS",
+        "targeted_fault": "EXPECTED_PROPERTY_SPECIFIC_FAIL",
+        "restored": "PASS",
+        "unrelated_properties": "UNCHANGED",
+        "process_or_route_FAILURE_is_not_a_successful_control": true
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.03",
+        "execution-contract:38-39",
+        "S6_03_COMMON_RELEASE_NATIVE_2026_11_29.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "FINAL_PRODUCER_CONSUMER_FREEZE",
+        "EXACT_FAULT_PRODUCER_OR_READER_ADAPTER_JOIN"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "negative-wrong-binding",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-cpu-full-direct",
+      "route": {
+        "kind": "single_fault_control",
+        "fault": "wrong-binding",
+        "scene": "dry-rgb-air-border",
+        "one_fault_at_a_time": true
+      },
+      "pose": {
+        "position": [
+          22,
+          -46.88,
+          51
+        ],
+        "yaw": 180,
+        "pitch": -25
+      },
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "existing_historical_control_adapter_requires_final_source_join",
+        "root_tools": [
+          "tools/engine_s6_negative_archive.py",
+          "tools/engine_s6_live_control_preflight.py"
+        ],
+        "native_api": "tools/engine_smoke_run.py::run",
+        "argv": null
+      },
+      "phases": [
+        "healthy",
+        "one-fault",
+        "exact-restored"
+      ],
+      "expected_components": {
+        "healthy": "PASS",
+        "targeted_fault": "EXPECTED_PROPERTY_SPECIFIC_FAIL",
+        "restored": "PASS",
+        "unrelated_properties": "UNCHANGED",
+        "process_or_route_FAILURE_is_not_a_successful_control": true
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.03",
+        "execution-contract:38-39",
+        "S6_03_COMMON_RELEASE_NATIVE_2026_11_29.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "FINAL_PRODUCER_CONSUMER_FREEZE",
+        "EXACT_FAULT_PRODUCER_OR_READER_ADAPTER_JOIN"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "negative-corrupt-reference",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-cpu-full-direct",
+      "route": {
+        "kind": "single_fault_control",
+        "fault": "corrupt-reference",
+        "scene": "dry-rgb-air-border",
+        "one_fault_at_a_time": true
+      },
+      "pose": {
+        "position": [
+          22,
+          -46.88,
+          51
+        ],
+        "yaw": 180,
+        "pitch": -25
+      },
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "existing_historical_control_adapter_requires_final_source_join",
+        "root_tools": [
+          "tools/engine_s6_negative_archive.py",
+          "tools/engine_s6_live_control_preflight.py"
+        ],
+        "native_api": "tools/engine_smoke_run.py::run",
+        "argv": null
+      },
+      "phases": [
+        "healthy",
+        "one-fault",
+        "exact-restored"
+      ],
+      "expected_components": {
+        "healthy": "PASS",
+        "targeted_fault": "EXPECTED_PROPERTY_SPECIFIC_FAIL",
+        "restored": "PASS",
+        "unrelated_properties": "UNCHANGED",
+        "process_or_route_FAILURE_is_not_a_successful_control": true
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.03",
+        "execution-contract:38-39",
+        "S6_03_COMMON_RELEASE_NATIVE_2026_11_29.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "FINAL_PRODUCER_CONSUMER_FREEZE",
+        "EXACT_FAULT_PRODUCER_OR_READER_ADAPTER_JOIN"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "ecology-full-original",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "kind": "CPU_functional_integration_test"
+      },
+      "pose": {
+        "applicability": "NOT_A_RENDER_CASE"
+      },
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "argv": [
+          "ctest",
+          "--test-dir",
+          "build/desktop-msvc",
+          "-C",
+          "Release",
+          "-R",
+          "^worldgen_vegetation_placement_integration_test$",
+          "--output-on-failure"
+        ]
+      },
+      "phases": [
+        "normal"
+      ],
+      "expected_components": {
+        "full_original_test": "PASS",
+        "focused_only": "INSUFFICIENT",
+        "native_visual": "NOT_APPLICABLE"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.05 ecology",
+        "S6_05_ECOLOGY_FIXTURE_ORACLE_2026_11_29.json"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "MATCHED_ECOLOGY_TEST_CONTENT_PRODUCER_DEPENDENCIES"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "reuse_candidate": {
+        "path": "docs/streaming/S6_05_ECOLOGY_FIXTURE_ORACLE_2026_11_29.json",
+        "size_bytes": 6936,
+        "sha256": "cc8c6825694132ca0e02810059c97fd969e702320bdebd4242387b472d2f9799"
+      },
+      "disposition": "REUSE_CONDITIONAL_DO_NOT_REOPEN_RESOLVED_CORAL_MISMATCH",
+      "execution_binding": null
+    },
+    {
+      "id": "qhd2560x1440-desktop-gpu-full-mdi",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "style": "frontier",
+        "fixture": null,
+        "saved_or_prepared_eye": [
+          21.53299331665039,
+          68.583251953125,
+          51.19837188720703
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            -176.0,
+            6,
+            2.1553783664993418e-14
+          ]
+        ],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json"
+      },
+      "pose": [
+        21.53299331665039,
+        68.583251953125,
+        51.19837188720703
+      ],
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "EXISTING_FRONTIER_PRODUCER_PLUS_WINDOW_PROFILE_ADAPTER",
+        "root_api": "tools/engine_smoke_run.py::run",
+        "requested_physical_framebuffer": [
+          2560,
+          1440
+        ],
+        "argv": null
+      },
+      "phases": [
+        "normal"
+      ],
+      "expected_components": {
+        "runtime_route": "PASS",
+        "actual_framebuffer_viewport": [
+          2560,
+          1440
+        ],
+        "DPI_client_surface_join": "PASS",
+        "full_inspection_reference": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "original 2k profile obligation",
+        "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json:experimental2k"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "ACTUAL_WINDOW_FRAMEBUFFER_VIEWPORT_DPI_POLICY",
+        "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "qhd2560x1440-desktop-cpu-full-direct",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-cpu-full-direct",
+      "route": {
+        "style": "frontier",
+        "fixture": null,
+        "saved_or_prepared_eye": [
+          21.53299331665039,
+          68.583251953125,
+          51.19837188720703
+        ],
+        "requested_yaw": 180,
+        "requested_pitch": -25,
+        "waypoints_relative_to_start": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            -176.0,
+            6,
+            2.1553783664993418e-14
+          ]
+        ],
+        "strict_no_relocation": true,
+        "bot_route_artifact": "bot-route.json"
+      },
+      "pose": [
+        21.53299331665039,
+        68.583251953125,
+        51.19837188720703
+      ],
+      "functional_timeout_seconds": 600,
+      "producer": {
+        "kind": "EXISTING_FRONTIER_PRODUCER_PLUS_WINDOW_PROFILE_ADAPTER",
+        "root_api": "tools/engine_smoke_run.py::run",
+        "requested_physical_framebuffer": [
+          2560,
+          1440
+        ],
+        "argv": null
+      },
+      "phases": [
+        "normal"
+      ],
+      "expected_components": {
+        "runtime_route": "PASS",
+        "actual_framebuffer_viewport": [
+          2560,
+          1440
+        ],
+        "DPI_client_surface_join": "PASS",
+        "full_inspection_reference": "PASS",
+        "performance": "OWNED_BY_V12_V13"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "original 2k profile obligation",
+        "ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json:experimental2k"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "ACTUAL_WINDOW_FRAMEBUFFER_VIEWPORT_DPI_POLICY",
+        "FINAL_RELEASE_AND_SAVE_SNAPSHOT_ADMISSION"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "long-matched-w261",
+      "seed": 3940561794,
+      "save_profile": "W261",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "kind": "natural_frontier_and_return_long_protocol",
+        "seed_and_saved_pose_from": "W261",
+        "duration_and_repeat_owner": "V12"
+      },
+      "pose": [
+        21.53299331665039,
+        68.583251953125,
+        51.19837188720703
+      ],
+      "functional_timeout_seconds": null,
+      "producer": {
+        "kind": "existing_native_frontier_producer_with_V12_protocol",
+        "root_api": "tools/engine_smoke_run.py::run",
+        "argv": null
+      },
+      "phases": [
+        "matched-baseline",
+        "candidate"
+      ],
+      "expected_components": {
+        "route_runtime": "PASS",
+        "functional_invariants": "PASS",
+        "frame_startup_memory_queue_metrics": "V12_PREDECLARED_LIMITS_PASS",
+        "performance_missing": "UNTESTED"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.06",
+        "execution-contract:45-46",
+        "S6.05 multiple seeds/saves"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "V12_DURATIONS_REPEATS_THRESHOLDS",
+        "FINAL_SAVE_CONFIG_HOST_CACHE_POWER_DIAGNOSTIC_JOIN"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    },
+    {
+      "id": "long-matched-w164",
+      "seed": 3650471197,
+      "save_profile": "W164",
+      "backend_profile": "desktop-gpu-full-mdi",
+      "route": {
+        "kind": "natural_frontier_and_return_long_protocol",
+        "seed_and_saved_pose_from": "W164",
+        "duration_and_repeat_owner": "V12"
+      },
+      "pose": {
+        "position": [
+          -47.991424560546875,
+          54.59577178955078,
+          -28.111970901489258
+        ],
+        "yaw": 461.75,
+        "pitch": -10.75
+      },
+      "functional_timeout_seconds": null,
+      "producer": {
+        "kind": "existing_native_frontier_producer_with_V12_protocol",
+        "root_api": "tools/engine_smoke_run.py::run",
+        "argv": null
+      },
+      "phases": [
+        "matched-baseline",
+        "candidate"
+      ],
+      "expected_components": {
+        "route_runtime": "PASS",
+        "functional_invariants": "PASS",
+        "frame_startup_memory_queue_metrics": "V12_PREDECLARED_LIMITS_PASS",
+        "performance_missing": "UNTESTED"
+      },
+      "required_artifacts": [
+        "release-provenance.json",
+        "route.json",
+        "bot-route.json",
+        "config.original.json",
+        "flight_sim_report.json",
+        "diagnostic_bot.jsonl",
+        "smoke-verdict.json",
+        "logs/perf_*.jsonl",
+        "frame/pose/publication joins",
+        "PNG request/readback receipts",
+        "world/config restoration receipt",
+        "actual backend witness"
+      ],
+      "requirement_refs": [
+        "S6.06",
+        "execution-contract:45-46",
+        "S6.05 multiple seeds/saves"
+      ],
+      "execution_ready": false,
+      "blocking_fields": [
+        "V12_DURATIONS_REPEATS_THRESHOLDS",
+        "FINAL_SAVE_CONFIG_HOST_CACHE_POWER_DIAGNOSTIC_JOIN"
+      ],
+      "observed_verdict": "NOT_RUN",
+      "reuse_policy": "REUSE only after selected source/dependency, save/config/route/pose/backend and reference identities match. Historical archive alone is not current PASS.",
+      "execution_binding": null
+    }
+  ],
+  "coverage_map": {
+    "startup": [
+      "startup",
+      "world164-startup"
+    ],
+    "frontier": [
+      "frontier",
+      "world164-frontier"
+    ],
+    "return_eviction_reload": [
+      "roundtrip",
+      "world164-roundtrip"
+    ],
+    "dry_cave": [
+      "rgb-air-packed",
+      "rgb-air-sync"
+    ],
+    "wet_cave": [
+      "wet-cave"
+    ],
+    "air_pocket": [
+      "air-pocket-load",
+      "optics-desktop-gpu-full-mdi-air-pocket",
+      "optics-desktop-cpu-full-direct-air-pocket",
+      "optics-gles-full-air-pocket"
+    ],
+    "source_edit": [
+      "source-edit-return",
+      "source-edit-cold-reload",
+      "desktop-cpu-full-direct-source-edit-removal-chain",
+      "gles-full-source-edit-removal-chain"
+    ],
+    "source_removal": [
+      "source-removal-return",
+      "source-removal-cold-reload",
+      "desktop-cpu-full-direct-source-edit-removal-chain",
+      "gles-full-source-edit-removal-chain"
+    ],
+    "read_recovery": [
+      "read-fault"
+    ],
+    "multiple_seed_save": [
+      "world164-startup",
+      "world164-frontier",
+      "world164-roundtrip",
+      "long-matched-w164"
+    ],
+    "backend_parity": {
+      "desktop-gpu-full-mdi": [
+        "startup",
+        "frontier",
+        "roundtrip",
+        "rgb-air-packed",
+        "wet-cave",
+        "read-fault",
+        "air-pocket-load",
+        "source-edit-return",
+        "source-edit-cold-reload",
+        "source-removal-return",
+        "source-removal-cold-reload",
+        "world164-startup",
+        "world164-frontier",
+        "world164-roundtrip",
+        "optics-desktop-gpu-full-mdi-dry-two-transparent-layers",
+        "optics-desktop-gpu-full-mdi-wet-near",
+        "optics-desktop-gpu-full-mdi-wet-far-original",
+        "optics-desktop-gpu-full-mdi-atmospheric-wet-handoff",
+        "optics-desktop-gpu-full-mdi-air-pocket",
+        "optics-desktop-gpu-full-mdi-air-water-surface-transition",
+        "ecology-full-original",
+        "qhd2560x1440-desktop-gpu-full-mdi",
+        "long-matched-w261",
+        "long-matched-w164"
+      ],
+      "desktop-cpu-full-direct": [
+        "desktop-cpu-full-direct-dry-parity",
+        "desktop-cpu-full-direct-wet-parity",
+        "desktop-cpu-full-direct-source-edit-removal-chain",
+        "optics-desktop-cpu-full-direct-dry-two-transparent-layers",
+        "optics-desktop-cpu-full-direct-wet-near",
+        "optics-desktop-cpu-full-direct-wet-far-original",
+        "optics-desktop-cpu-full-direct-atmospheric-wet-handoff",
+        "optics-desktop-cpu-full-direct-air-pocket",
+        "optics-desktop-cpu-full-direct-air-water-surface-transition",
+        "negative-hidden-face",
+        "negative-zero-blocklight",
+        "negative-stale-removal",
+        "negative-air-without-field",
+        "negative-wrong-binding",
+        "negative-corrupt-reference",
+        "qhd2560x1440-desktop-cpu-full-direct"
+      ],
+      "gles-full": [
+        "gles-full-dry-parity",
+        "gles-full-wet-parity",
+        "gles-full-source-edit-removal-chain",
+        "optics-gles-full-dry-two-transparent-layers",
+        "optics-gles-full-wet-near",
+        "optics-gles-full-wet-far-original",
+        "optics-gles-full-atmospheric-wet-handoff",
+        "optics-gles-full-air-pocket",
+        "optics-gles-full-air-water-surface-transition"
+      ]
+    },
+    "effects": {
+      "dry-two-transparent-layers": [
+        "optics-desktop-gpu-full-mdi-dry-two-transparent-layers",
+        "optics-desktop-cpu-full-direct-dry-two-transparent-layers",
+        "optics-gles-full-dry-two-transparent-layers"
+      ],
+      "wet-near": [
+        "optics-desktop-gpu-full-mdi-wet-near",
+        "optics-desktop-cpu-full-direct-wet-near",
+        "optics-gles-full-wet-near"
+      ],
+      "wet-far-original": [
+        "optics-desktop-gpu-full-mdi-wet-far-original",
+        "optics-desktop-cpu-full-direct-wet-far-original",
+        "optics-gles-full-wet-far-original"
+      ],
+      "atmospheric-wet-handoff": [
+        "optics-desktop-gpu-full-mdi-atmospheric-wet-handoff",
+        "optics-desktop-cpu-full-direct-atmospheric-wet-handoff",
+        "optics-gles-full-atmospheric-wet-handoff"
+      ],
+      "air-pocket": [
+        "optics-desktop-gpu-full-mdi-air-pocket",
+        "optics-desktop-cpu-full-direct-air-pocket",
+        "optics-gles-full-air-pocket"
+      ],
+      "air-water-surface-transition": [
+        "optics-desktop-gpu-full-mdi-air-water-surface-transition",
+        "optics-desktop-cpu-full-direct-air-water-surface-transition",
+        "optics-gles-full-air-water-surface-transition"
+      ]
+    },
+    "full_image_ON_OFF": [
+      "optics-desktop-gpu-full-mdi-dry-two-transparent-layers",
+      "optics-desktop-gpu-full-mdi-wet-near",
+      "optics-desktop-gpu-full-mdi-wet-far-original",
+      "optics-desktop-gpu-full-mdi-atmospheric-wet-handoff",
+      "optics-desktop-gpu-full-mdi-air-pocket",
+      "optics-desktop-gpu-full-mdi-air-water-surface-transition",
+      "optics-desktop-cpu-full-direct-dry-two-transparent-layers",
+      "optics-desktop-cpu-full-direct-wet-near",
+      "optics-desktop-cpu-full-direct-wet-far-original",
+      "optics-desktop-cpu-full-direct-atmospheric-wet-handoff",
+      "optics-desktop-cpu-full-direct-air-pocket",
+      "optics-desktop-cpu-full-direct-air-water-surface-transition",
+      "optics-gles-full-dry-two-transparent-layers",
+      "optics-gles-full-wet-near",
+      "optics-gles-full-wet-far-original",
+      "optics-gles-full-atmospheric-wet-handoff",
+      "optics-gles-full-air-pocket",
+      "optics-gles-full-air-water-surface-transition"
+    ],
+    "six_controls": [
+      "negative-hidden-face",
+      "negative-zero-blocklight",
+      "negative-stale-removal",
+      "negative-air-without-field",
+      "negative-wrong-binding",
+      "negative-corrupt-reference"
+    ],
+    "ecology": [
+      "ecology-full-original"
+    ],
+    "qhd2k": [
+      "qhd2560x1440-desktop-gpu-full-mdi",
+      "qhd2560x1440-desktop-cpu-full-direct"
+    ],
+    "long_performance": [
+      "long-matched-w261",
+      "long-matched-w164"
+    ],
+    "synchronous_unpacked_request": [
+      "rgb-air-sync"
+    ]
+  },
+  "functional_case_count": 48,
+  "performance_profile_case_count": 2,
+  "total_case_ids": 50,
+  "sessions_note": "Rows with phases expand to finite listed phase IDs. V12 owns performance phase duration/repeats. Commands/authoring fields still null make those rows NOT_READY; no run count or timing acceptance is inferred.",
+  "missing_decisions": [
+    {
+      "id": "M_SAVE",
+      "routine_proposal": "World_261 plus actual World_164 seed3650471197 current saved pose; use existing relative startup/frontier/roundtrip producer, not old mismatched pinned runbook.",
+      "finite_completion": "Freeze exact two source snapshots and digest effective config/users; verify route starts from the specified saved pose with no diagnostic relocation."
+    },
+    {
+      "id": "M_BACKEND",
+      "routine_proposal": "Explicit stock CPU flags; default historical GPU Full/MDI profile with actual-path assertion; real GLES required.",
+      "finite_completion": "Bind exact GLES native binary/context/launch argv and three backend witnesses. CPU-only driver/stub does not satisfy GLES native row."
+    },
+    {
+      "id": "M_OPTICS",
+      "routine_proposal": "Six listed authored effects/transition profiles times three backends, ON/OFF phases per row; preserve original literal wet_far.",
+      "finite_completion": "Bind exact authored poses/routes/reference inputs and source capture adapters, including V03 material/stem/file and page/ray joins; validate full-image and OFF live point/binding. No output-driven reference fitting or threshold changes."
+    },
+    {
+      "id": "M_CHAIN",
+      "routine_proposal": "Four-phase edit/save/cold-read/removal/save/cold-read chain reuses exact owned world from the preceding archived receipt.",
+      "finite_completion": "Implement or bind one adapter accepting produced-world receipt/hash, verifying target cell and restoration. Independent ordinary runs on the original world do not prove cold persistence of the preceding edit."
+    },
+    {
+      "id": "M_CONTROLS",
+      "routine_proposal": "Keep six exact fault identities with healthy/fault/restored; classify producer fault versus reader-input corruption explicitly.",
+      "finite_completion": "Bind current actual native producer or applicable reader adapter and exact expected failing property; a process failure is not detection of the targeted defect."
+    },
+    {
+      "id": "M_2K",
+      "routine_proposal": "Target physical2560x1440 framebuffer for the same frontier on CPU/direct and GPU/MDI.",
+      "finite_completion": "Resolve actual client/framebuffer/viewport/DPI policy and display capability; current1924x1055 observation does not pass the target."
+    },
+    {
+      "id": "M_PERF_HANDOFF",
+      "owner": "V12",
+      "finite_completion": "V12 binds durations/repeats/thresholds/host/cache/power/diagnostic-load to the two listed long seed/save profiles and applicable per-backend component measurements. V01 does not invent these values."
+    }
+  ],
+  "reuse_and_expected_verdict_policy": "Historical rows and corrected ecology are reuse candidates only after matched dependencies. Expected PASS is a future acceptance condition, never an observed verdict. Scope-inapplicable startup fields retain explicit UNTESTED-not-requested; mandatory coverage must be supplied by other rows. Performance remains separate V12/V13.",
+  "unchanged_thresholds": {
+    "screen_px": 0.01,
+    "depth": 1e-06,
+    "RGB_per_channel": 2,
+    "wet_distance_tolerance": null
+  },
+  "V01": "OPEN_TRACKED_CANDIDATE_PREPARATION_ONLY",
+  "V12": "OPEN",
+  "S6_complete": false,
+  "tracked_changes": false,
+  "build_test_native_GL": "NO_NEW_NATIVE_EXECUTION",
+  "lineage": {
+    "proposal": {
+      "path": "build/desktop-msvc/s6-complete-matrix-membership-proposal-r1/complete-matrix-membership-proposal-r2.json",
+      "sha256": "eae3cbc8f1e14b1e055df8f5039719399256af268cb6b4c67414f8fdc665d0fd",
+      "bytes": 179178
+    },
+    "seal_receipt": {
+      "path": "docs/streaming/S6_MATRIX_M_SAVE_SEAL_PROGRESS_2026_12_03.json",
+      "sha256": "5ecac502e14a5e00b0e2d5b3e653c31532ac75d28115f5b53516206eb9c5bfcf",
+      "bytes": 3361
+    }
+  },
+  "functional_phase_slots": 84,
+  "exact_native_invocation_count": null,
+  "native_count_resolution": "84 declared functional phase slots include CPU-only and reader controls; exact native calls are sealed when M_CHAIN/M_CONTROLS/M_OPTICS adapters are bound. Performance repeats/durations remain exclusively V12.",
+  "historical_inputs": {
+    "historical_manifest": {
+      "path": "docs/streaming/S6_05_MATRIX_FREEZE_2026_11_29.json",
+      "size_bytes": 46288,
+      "sha256": "8de8ab8284ba660cbc02065ef3cc71cbcb1121da3ed79d00ac590bd7715f066f"
+    },
+    "remaining_plan": {
+      "path": "docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
+      "size_bytes": 51498,
+      "sha256": "5d29c0a82bf6c1c37a091a15e8397c826f8bab33a5f0714366c58fb715107c7f"
+    },
+    "execution_contract": {
+      "path": "docs/streaming/ENGINE_REMEDIATION_EXECUTION_CONTRACT_2026_11_20.md",
+      "size_bytes": 52951,
+      "sha256": "f937fb6eca271689c63374240a917d0d072da4163d1773656f0c4292dac8dbb7"
+    }
+  },
+  "historical_freeze": {
+    "path": "docs/streaming/S6_05_MATRIX_FREEZE_2026_11_29.json",
+    "sha256": "8de8ab8284ba660cbc02065ef3cc71cbcb1121da3ed79d00ac590bd7715f066f",
+    "bytes": 46288
+  },
+  "membership_approval": null,
+  "corrections": [
+    {
+      "row": "rgb-air-sync",
+      "change": "Preserved historical row/profile; removed unsupported classification as actual CPU parity. Explicit desktop-cpu-full-direct rows retain CPU coverage."
+    }
+  ],
+  "execution_dispositions": [
+    {
+      "case_id": "startup",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "frontier",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "roundtrip",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "rgb-air-packed",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "rgb-air-sync",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "wet-cave",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "read-fault",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "air-pocket-load",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "source-edit-return",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "source-edit-cold-reload",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "source-removal-return",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "source-removal-cold-reload",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "world164-startup",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "world164-frontier",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "world164-roundtrip",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "desktop-cpu-full-direct-dry-parity",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "desktop-cpu-full-direct-wet-parity",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "desktop-cpu-full-direct-source-edit-removal-chain",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "gles-full-dry-parity",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "gles-full-wet-parity",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "gles-full-source-edit-removal-chain",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "optics-desktop-gpu-full-mdi-dry-two-transparent-layers",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "optics-desktop-gpu-full-mdi-wet-near",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "optics-desktop-gpu-full-mdi-wet-far-original",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "optics-desktop-gpu-full-mdi-atmospheric-wet-handoff",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "optics-desktop-gpu-full-mdi-air-pocket",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "optics-desktop-gpu-full-mdi-air-water-surface-transition",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "optics-desktop-cpu-full-direct-dry-two-transparent-layers",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "optics-desktop-cpu-full-direct-wet-near",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "optics-desktop-cpu-full-direct-wet-far-original",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "optics-desktop-cpu-full-direct-atmospheric-wet-handoff",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "optics-desktop-cpu-full-direct-air-pocket",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "optics-desktop-cpu-full-direct-air-water-surface-transition",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "optics-gles-full-dry-two-transparent-layers",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "optics-gles-full-wet-near",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "optics-gles-full-wet-far-original",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "optics-gles-full-atmospheric-wet-handoff",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "optics-gles-full-air-pocket",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "optics-gles-full-air-water-surface-transition",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "negative-hidden-face",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "negative-zero-blocklight",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "negative-stale-removal",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "negative-air-without-field",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "negative-wrong-binding",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "negative-corrupt-reference",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "ecology-full-original",
+      "decision": "INCOMPLETE",
+      "reason": "Accepted full ecology fixture receipt exists; verify exact test/content/production dependency closure before deciding REUSE or REVALIDATE_AFFECTED. Do not repeat solely because old freeze lists historical mismatch.",
+      "prior_receipt": "docs/streaming/S6_05_ECOLOGY_FIXTURE_ORACLE_2026_11_29.json"
+    },
+    {
+      "case_id": "qhd2560x1440-desktop-gpu-full-mdi",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "qhd2560x1440-desktop-cpu-full-direct",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "long-matched-w261",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    },
+    {
+      "case_id": "long-matched-w164",
+      "decision": "EXECUTE_MISSING",
+      "reason": "No full current final-matrix acceptance is bound to this candidate. Accepted scoped receipts remain eligible after dependency/profile/gate matching; candidate is not an approval."
+    }
+  ],
+  "deduplication": {
+    "removed_case_ids": [],
+    "reason": "No equivalent fully bound final execution has yet been proved. Same route or backend alone is insufficient; preserve independent optics/control/seed/save/2k obligations.",
+    "required_equivalence_fields": [
+      "save_snapshot",
+      "effective_configuration",
+      "source_dependency_closure",
+      "actual_backend_contract",
+      "route_pose",
+      "phases",
+      "oracle_and_thresholds",
+      "required_failure_controls"
+    ]
+  },
+  "prelaunch_binding_fields": [
+    "argv",
+    "working_directory",
+    "source_snapshot_sha256",
+    "release_provenance_sha256",
+    "effective_config_sha256",
+    "save_snapshot_sha256",
+    "reference_manifest_sha256"
+  ],
+  "C_MATRIX": "NOT_APPROVED"
+}
