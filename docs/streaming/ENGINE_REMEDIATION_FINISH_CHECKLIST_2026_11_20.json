@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "A05.N14.M04.II.B05 C07 pipeline wrapper source phase PASS only,not native execution. Python smoke CLI now accepts exactly coordinator-O37/O38 with explicit isolated probe and matching configured Full/GPU versus Flat/forcedCPU profile. Dedicated fail-closed evaluator checks exact native schema/status/selected case,application requested/active profile,actual queried GL strings/probed/no query error,Full compute/SSBO limits,actual GPU/CPU backend,worker/queue predecessor/data,current publication/input/revisions/released owner,real GPU progress/token or CPU no-GPU path and finite original10seconds;B05 remains false. Integer/boolean types enforced;wrong/missing fields,unit schema,wrong case/profile,stale mesh/token rejected. Actual Python mutation suite4 methods/multiple subcontrols,CLI help selectors and invalid unsupported coverage selector all PASS;14 pinned references,frozen source. Synthetic validator envelopes explicitly NOT native/source-provider proof,native_execution_proven false. No C++ app/native run or new original cutoff accepted. NEXT extend strict coordinator coverage13 native report schema/actual GL fields,selector/profile routing and per-case callback/rejection/consumer joins with mutation controls;do not allow B03 gate fallback or label unresolved unknown rejection as normal recovery. Then canonical current Release provenance and genuine GL/native execution when Windows context available;last actual GLFW65542 remains. Pair continuation source graph/gates and original pair159/vertical86 physical cases remain required. Original572 individual physical positions and245 remaining unchanged;all full S0-S6 scope retained. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds.",
+  "next_action": "A05.N14.M04.II.B05 C07 coverage wrapper source phase PASS only,not native execution. Python smoke CLI now accepts all exact coordinator-O37..O51 selectors with required Full/GPU37 versus Flat/forcedCPU38..51 profile. Coverage evaluator joins exact native schema/status/index/application/profile/physical10seconds/B05 false,real GL required fields,regime and signed delta/face/publisher identity,hot-source preservation,actual producer/data/target operands and family-specific own debt/independentY63/signed admission/coalescing/pair actual frame/vertical effects plus current consumer. Missing required provider operands yields INCOMPLETE->UNTESTED;unknown/recreated-insufficient rejection without separate actual native normal recovery remains INCOMPLETE,never PASS. Strict bool/int/range and current publication/identity gates reject malformed/wrong-profile/unit/fabricated-status/stale source operands. Actual8 Python unit methods with per-family mutation subcontrols,all15 CLI selectors/help and invalid O52 rejection PASS,15 pinned refs,frozen source. Synthetic validator fixtures explicitly not native evidence. NEXT emit actual required coverage native provider fields(GL queries,regime/face/delta/publisher aggregate debt/hot source/frame and prior incarnation),share real normal recovery for O46/O47 without allocator/test substitutes,then Release compile and actual runtime when GL session available. Existing pipeline validation retained. Genuine canonical current Release provenance/native source/owner/context joins and full original pair159/vertical86 remain OPEN. No new original cutoff;prior572/remaining245 unchanged. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -8925,5 +8925,30 @@
       "bytes": 4796
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-c07-pipeline-wrapper-r1/checkpoint-c07-pipeline-r1/b05-c07-pipeline-wrapper-source.json"
+  },
+  "a05_n14_m04_b05_c07_coverage_wrapper_source_progress_2026_12_11": {
+    "status": "PASS_C07_COVERAGE13_AND_PIPELINE2_VALIDATOR_MUTATIONS_CLI_NOT_NATIVE",
+    "source_only": true,
+    "native_execution_proven": false,
+    "actual_python_checks_passed": 3,
+    "unit_methods_passed": 8,
+    "coverage_native_provider_operands_complete": false,
+    "coverage_native_normal_recovery_complete": false,
+    "canonical_current_native_run_complete": false,
+    "unique_original_positions_with_pass_evidence": 572,
+    "remaining_original_physical_cutoffs": 245,
+    "full817_complete": false,
+    "native_complete": false,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "verified_reference_count": 15,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_COVERAGE_WRAPPER_SOURCE_PROGRESS_2026_12_11.json",
+      "sha256": "9928b905c9216e52fd202dfe6d066a96bbdf5a7b37a966d2103d7293949b2d49",
+      "bytes": 4811
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-c07-coverage-wrapper-r1/checkpoint-c07-coverage-r1/b05-c07-coverage-wrapper-source.json"
   }
 }
