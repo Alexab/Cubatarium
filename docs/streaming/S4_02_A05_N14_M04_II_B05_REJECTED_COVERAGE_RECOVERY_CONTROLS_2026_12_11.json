@@ -1,0 +1,25 @@
+{
+  "schema": "s4.02.b05-rejected-coverage-normal-consumer-controls.v1",
+  "status": "REGISTERED_BEFORE_CONTROL_IMPLEMENTATION_NOT_ACCEPTED",
+  "baseline_head": "213ee94454723751e57df306e9214c2f66a60ba6",
+  "cases": [
+    {
+      "id": "O46",
+      "index": 45,
+      "condition": "actual unknown publisher coverage0,target unknown-peer debt remains after original callback"
+    },
+    {
+      "id": "O47",
+      "index": 46,
+      "condition": "real recreated publisher incarnation,coverage0 below retained target waiting generation"
+    }
+  ],
+  "selected_operation": "Original Configure/Operation/OperationComplete unchanged;strict rejection must PASS before any recovery. Existing original positive arrays28/32 remain frozen and are not replaced by these controls.",
+  "normal_recovery": "At most8 quanta: existing coordinator DrainFaceDebtRepairs budget125 then existing RebuildDirtyChunksWithStats drain8/schedule8/force_sync/max_sync8/budget50ms/skip_gpu. Snapshot actual state before/after each consumer. No new debt admission,immediate publication,new block edit,chunk recreation,record erase,callback replacement,readiness/generation/counter assignment during recovery.",
+  "required_final_state": "Preserved voxel/corner/accepted record state and publisher incarnation/epoch. Actual current drawable publisher and actual current target successor with increased physical publication. Actual target face toward publisher has no remaining peer-debt bit and waiting generation0. O47 additionally actual published publisher coverage meets original retained nonzero target wait. O46 does not presume publisher nonzero coverage when it never requested a coverage generation;report actual still-unknown value explicitly,never label unknown as known or unresolved debt as recovered.",
+  "observation": "Read-only real coordinator queue membership/count,real target/publisher demand and physical publication operands,normal source-before-record-node witness. Actual GL queries and original10seconds per fixture. No allocator refusal in these separate recovery controls.",
+  "failure_policy": "Stop first actual failed control,retain raw stages/process/build/source evidence and map actual producer/queue/owner/consumer before changes. A control PASS alone does not accept original60 cutoffs,full current/source joins/native/B05.",
+  "original_refusal_positions_remaining": 305,
+  "B05_complete": false,
+  "full_S0_S6_scope_preserved": true
+}
