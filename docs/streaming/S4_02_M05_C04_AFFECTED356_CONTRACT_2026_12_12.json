@@ -1,0 +1,80 @@
+{
+  "status": "REGISTERED_BEFORE_AFFECTED356_REVALIDATION",
+  "path": "S4.02/A05/N14/M05/C04",
+  "inventory": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-cutoff-disposition-inventory-r1\\inventory.json",
+    "sha256": "5cd42b56c08c8cb100130c43b7da2b9b3c626260f1bc30af2e9c99fdb035e7fc",
+    "bytes": 2296341
+  },
+  "callback_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C08_CALLBACK120_CONTRACT_2026_12_11.json",
+    "sha256": "6458c56c0b9d64139fe9daa7c04950e73a9e725899b73919be13489dd93a5389",
+    "bytes": 35301
+  },
+  "physical_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PHYSICAL817_REFUSALS_2026_12_11.json",
+    "sha256": "42b398081051c7f31baa1b4bb5dbb6e6a5d747706a3671eb171a56b27a4a667d",
+    "bytes": 44235
+  },
+  "current_source_proof": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\independent-verification.json",
+    "sha256": "3a8a5dd6b817f99d3ad5dba9ff4d9877667c6bc3e5bdc5c0d9a591eae7b4997c",
+    "bytes": 34919
+  },
+  "current_calibration": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-ingress-refusal-calibration-r1\\independent-verification.json",
+    "sha256": "49239d4c90aee81dd067f4fa7adcd93e7dca5053fe4acb3765338126ac615d4f",
+    "bytes": 365829
+  },
+  "C02": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C02_COMMITTED_ACCEPTANCE_2026_12_11.json",
+    "sha256": "5770439af5e2435255da4973179a806310949e05d19adbb2360136da841df407",
+    "bytes": 6849
+  },
+  "scope": "Only original120 callback and236 O03/O06-O09/O37/O38 physical/pipeline prefixes. Original581 coverage positions use explicit D01/D02/D03 proof instead. New282 ingress refusals remain accepted. No full audit/replay937.",
+  "reason": "All selected356 use the actual mesh consumer changed in C02 (dirty distance/preferred-band gates,neighbor and dependency ordering);callback E01/E05/E07 also use changed checked neighbor/distance producer gates. Full/Flat physical/light binding/CPU/GPU handoffs and refused/retry continuations require actual affected execution rather than assumption from numeric helpers. Selection is by shared changed producer/consumer dependency,not failure count.",
+  "affected_source_dependencies": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+      "sha256": "aec4ab46f5c6920f1941a4b0fc241139d432f871be3e25dfdda7cc8500d549cb",
+      "bytes": 674548
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Mesh\\WorldMeshService.cpp",
+      "sha256": "aea11b40c9d3248a7288cf4d9d279303c04a9212b70d070c81bc72cfb3ed8059",
+      "bytes": 56902
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\MarkRelitInstall.cpp",
+      "sha256": "5857e8bbc567e6d62d62326fd8005ecbd3d8a06b1243d05bae7279816e6b0220",
+      "bytes": 58263
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkEmergeCoordinator.cpp",
+      "sha256": "31a2a4860348174ffcc60d84b8401fbcfa434aae9491520b4d28c6e9eac54147",
+      "bytes": 349099
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Math\\ChunkRepairEnvelope.h",
+      "sha256": "8d3ce21d3042857def061394b867c55082f504523f56c3bf3070c55615aa07ff",
+      "bytes": 6227
+    }
+  ],
+  "calibration": "Fresh31 callback positives and7 physical/pipeline positives on existing current Release EXE. Exact original number/order of requests;any byte delta must be24->32 (coalescing node) and is revalidated by every selected prefix. Preserve original current controls/consumer criteria. Stop at first unexpected failure.",
+  "membership": "Exactly all120 callback original108+additional12;all236 physical cutoffs for selected indices2,5,6,7,8,36,37. Fresh process perprefix;original assessor and source/data/intent/current successor gates unchanged.",
+  "source_freeze": "Current canonical source/provenance and archived test EXE identity checked before run. Serialize GL;hash EXE each process;source hash before/after whole immutable batch. No source changes during batch;no new builds/native/performance processes. This tests compiled EXE,not runtime source files.",
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "python -B docs/streaming/readers/n14_m05_c04_affected356_run.py"
+  ],
+  "timeouts_seconds": {
+    "process": 1200,
+    "original_physical": 10,
+    "reader": 1200
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c04-affected356-r1",
+  "C04_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}
