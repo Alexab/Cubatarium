@@ -458,10 +458,15 @@ void UChunkEmergeCoordinator::DrainFaceDebtRepairs(UWorld &world, int budget)
         // must retain its unknown generation.
         if (peer_coverage_gen == 0 && peer_record &&
             peer_record->desired_coverage_gen == 0 &&
-            peer_record->face_debt_mask == 0 && !peer_record->has_active_attempt &&
+            peer_record->face_debt_mask == 0 &&
             mesh.HasDrawableGreedyMesh(peer) &&
             peer_record->world_epoch == cache.GetCaptureStore().WorldEpoch() &&
             peer_record->incarnation == chunks.GetChunk(peer)->GetIncarnation() &&
+            // A completed publication can retain Admitted metadata from a
+            // light-only attempt. The exact publication gate below excludes
+            // real dirty/in-flight work and checks revisions and light inputs;
+            // that proof, rather than the advisory attempt stage, admits the
+            // subscriber's new coverage obligation through NoteFaceDebt.
             world.HasCurrentChunkSlicePublication(peer))
         {
           bool all_face_peers_loaded = true;
