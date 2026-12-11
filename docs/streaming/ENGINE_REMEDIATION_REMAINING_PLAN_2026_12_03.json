@@ -2528,7 +2528,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M05_C02_NUMERIC_ENVELOPE_SOURCE_MAP_FROZEN",
+        "current_substep": "N14_II_M05_C02_DISTANCE_NEIGHBOR_AND_SLICE_DOMAINS",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -3059,7 +3059,7 @@
           "last_completed_case": "M04",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M05_C02_NUMERIC_ENVELOPE_SOURCE_MAP_FROZEN",
+          "current_substep": "M05_C02_DISTANCE_NEIGHBOR_AND_SLICE_DOMAINS",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -6893,7 +6893,7 @@
           },
           "M04_complete": true,
           "boundary_repair_execution": {
-            "status": "IN_PROGRESS_C02_NUMERIC_ENVELOPE_C01_SOURCE_FREEZE_ACCEPTED",
+            "status": "IN_PROGRESS_C02_DISTANCE_NEIGHBOR_AND_SLICE_DOMAINS",
             "contract": {
               "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json",
               "sha256": "2e77750fdf92524125336d04b62df993539b2c86d049e4e4db22827df04fc630",
@@ -6974,6 +6974,104 @@
               "M05_complete": false,
               "N14_complete": false,
               "full_S0_S6_complete": false
+            },
+            "block_band_progress": {
+              "status": "PASS_SCOPED_M05_EIGHT_BLOCK_BANDS_AND_CURRENT_RELEASE",
+              "path": "S4.02/A05/N14/M05/C02",
+              "receipt": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_BLOCK_BANDS_PROGRESS_2026_12_11.json",
+                "sha256": "4c7f5d6fd944e81910f4bed5d9fc063db9f37aa0deb250a28875300c88dd7882",
+                "bytes": 2898
+              },
+              "block_band_component_complete": true,
+              "C02_complete": false,
+              "M05_complete": false,
+              "N14_complete": false,
+              "full_S0_S6_complete": false,
+              "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-block-bands-r1\\committed-progress-witness.json"
+            },
+            "numeric_resolution_ledger": {
+              "baseline_source_map": {
+                "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-source-map-r1\\source-map.json",
+                "sha256": "5baad129df0a05667eb9a98ed18e0a546954a84c20287a28928826ccb8f4fb30",
+                "bytes": 54189
+              },
+              "resolved_candidate_ids": [
+                10,
+                11,
+                62,
+                63,
+                66,
+                67,
+                68,
+                69
+              ],
+              "remaining_candidate_ids": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                64,
+                65
+              ],
+              "remaining_distance_occurrences": 46,
+              "remaining_neighbor_occurrences": 15,
+              "scope": "Navigation only;finite cardinality/physical/lifecycle gates remain"
             }
           }
         }
@@ -11828,7 +11926,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C02. C01 source review/freezing accepted with7 real producer/queue/owner/consumer families,world-owned service construction and remove/clear/replacement transitions. Reuse accepted M04 maps,do not restart audit.69 remaining numeric source candidates are navigation,not69 new requirements:classify/reduce to checked neighbor offsets,exact horizontal distance,clamped block bands and slice conversion/lifecycle loops;freeze finite cases and batch compatible changes before next Release package. Existing exact-XYZ and seam/fluid/dependency arithmetic components remain accepted at pinned sources. C05 must execute/prove same-object clear/replacement because MarkAllDirty bumps epoch without explicit clearing of two coordinate-only repair queues;source fact only,no runtime failure inferred. Then C03 full owner pricing/actual ingress,C04 physical queue/recovery,C05 lifecycle9,C06 controls,C07 current native dependencies,C08 aggregate. M05 now1/8(C01 only);N14 stays4/8 phases1/3;A05 13/32;35/42 packages,23 cards. Preserve M06-M08/N15-N16/P3/P4/A-V/full S0-S6 and stage exits;no Debug,OS/disk enumeration,or new agents.",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C02. Eight block-band expressions(10,11,62,63,66,67,68,69) now use checked wide expansion before original world clamp.486 lower+486 upper cases,retained162 horizontal/1620 seamed/19683 offset domains,2 Release routes,current canonical Release/provenance and independent inverse-source reader PASS. Next remaining mapped candidate families:46 scalar distance occurrences and15 neighbor-offset occurrences;these are source locations,not new cards. Register one compatible finite distance/neighbor/slice-domain package;preserve integer policy behavior without overflow or unqualified narrow conversion. C01 stays accepted source review;its owner/queue/consumer calls unchanged by exact8 arithmetic-only inverse. Then C03 full owner pricing/actual ingress,C04 physical queue/recovery,C05 lifecycle9 including same-object clear queues,C06 controls,C07 actual native dependency proof,C08 aggregate. M05 remains1/8(C01 only),N14 4/8,A05 13/32,35/42 packages,23 cards. Preserve all M06-M08/N15-N16/P3/P4/A-V/S0-S6 scope/exits;no audit restart, OS/disk enumeration,Debug,new agents or unsupported runtime PASS.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -12441,5 +12539,20 @@
     "M05_complete": false,
     "N14_complete": false,
     "full_S0_S6_complete": false
+  },
+  "n14_m05_block_bands_progress_2026_12_11": {
+    "status": "PASS_SCOPED_M05_EIGHT_BLOCK_BANDS_AND_CURRENT_RELEASE",
+    "path": "S4.02/A05/N14/M05/C02",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_BLOCK_BANDS_PROGRESS_2026_12_11.json",
+      "sha256": "4c7f5d6fd944e81910f4bed5d9fc063db9f37aa0deb250a28875300c88dd7882",
+      "bytes": 2898
+    },
+    "block_band_component_complete": true,
+    "C02_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-block-bands-r1\\committed-progress-witness.json"
   }
 }
