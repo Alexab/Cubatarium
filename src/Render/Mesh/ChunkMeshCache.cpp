@@ -640,6 +640,9 @@ void UChunkMeshCache::MarkAllDirty()
   DeferredSynchronousMeshes.Clear();
   BakedMeshFollowUp_.reset();
   Dirty.Clear();
+  // Coordinate-only repair notifications belong to the retired capture epoch.
+  PendingMeshDependencyInvalidations_.clear();
+  PendingStaleLightRemeshes_.clear();
   RemeshDeferredRing_.clear();
   RemeshDeferredSet_.clear();
   Cache.clear();
