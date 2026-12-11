@@ -1,0 +1,12 @@
+{
+  "status":"REGISTERED_READ_ONLY_ORIGINAL_O37_7_OBSERVATION_BEFORE_CODE",
+  "baseline_head":"076f2bfc8ea9e7fa06ea41c4694cd8c731297771",
+  "dependency":"S4_02_A05_N14_M04_II_B05_PIPELINE_REFUSAL_PROGRESS_2026_12_11.json",
+  "case":{"id":"O37","index":36,"prefix":7,"denied_bytes":48},
+  "observation":"At existing ordinary allocator BeforeAttempt,immediately before original zero-based attempt7,copy only fixed POD scalars from actual cache:pending deque size and phase counts,index entries/epochs/target membership,extract membership,active revision,real staging allocator free count. Same initial point outside operation for comparison. No getters that rebuild indexes,no allocation/log/JSON from hook. Serialize POD after fault scope. Original operation/setup/gates/request array and GL/worker isolation unchanged.",
+  "gate":"Diagnostic capture PASS only if original O37/7 still actual FAIL at same original48-byte position with same prefix and owner-loss outcome,and POD captured exactly once. Diagnostic is not case acceptance. Preserve prior7 PASS and original FAIL without replay.",
+  "commands":{"environment":". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1","build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8","case":"world_owned_storage_test.exe --column-coordinator-pipeline-writer 36 7 <fresh-report>","force_cpu":"0"},
+  "timeouts_seconds":{"build":1200,"case":120,"physical":10},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-o37-7-operands-r1:source freeze/test-only inverse,Release binary/process,raw initial/pre-allocation actual POD and unchanged FAIL,independent verifier;register exact producer->queue->owner->install->consumer repair before engine change.",
+  "scope":"No engine mutation or acceptance. Original212/817 individual PASS evidence retained,605 remaining including actualO37/7 FAIL. Full original S0-S6 scope/exits,counters35/42 and2/25 unchanged. Release only,sequential root,no agents,OS/disk enumeration,audit restart or weakened thresholds."
+}
