@@ -3154,7 +3154,7 @@
             "last_completed_case": "B04",
             "last_completed_phase": "M04.I",
             "current_phase": "M04.II",
-            "current_substep": "B05_C04_COVERAGE305",
+            "current_substep": "B05_C04_REJECTED_COVERAGE_OPERANDS_MAP",
             "B01_complete": true,
             "B02_complete": true,
             "M04_complete": false,
@@ -6242,6 +6242,74 @@
                 "bytes": 19680
               },
               "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-coverage-o41-o45-refusals-r1/checkpoint-signed-r1/b05-coverage-signed-refusal.json"
+            },
+            "b05_rejected_recovery_controls_progress": {
+              "status": "VERIFIED_ACTUAL_REJECTED_RECOVERY_CONTROL_FAILURE_OPEN",
+              "actual_rejection_controls": 1,
+              "actual_recovery_controls_passed": 0,
+              "actual_recovery_control_indices": [],
+              "actual_failure": {
+                "index": 45,
+                "raw": {
+                  "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-rejected-recovery-controls-r2\\controls\\raw.json",
+                  "sha256": "32cbcf0eed072faa155c8e09690451478f10b41d64e90564b7381e6e3331b95f",
+                  "bytes": 33692
+                },
+                "final": {
+                  "accepted_record_preserved": true,
+                  "coalesced": 0,
+                  "data_preserved": false,
+                  "dependencies": 0,
+                  "other_y_mask": 8,
+                  "publisher_coverage": 0,
+                  "publisher_current": true,
+                  "publisher_desired": 0,
+                  "publisher_drawable": true,
+                  "publisher_incarnation": 62,
+                  "publisher_publication": 2,
+                  "target_coalesced": false,
+                  "target_column_mask": 63,
+                  "target_current": true,
+                  "target_dirty": false,
+                  "target_frames": 5,
+                  "target_geometry": 2,
+                  "target_overlay_mask": 0,
+                  "target_peer_mask": 1,
+                  "target_publication": 2,
+                  "target_published_geometry": 2,
+                  "target_wait": 0
+                },
+                "queue": {
+                  "membership_count": 103,
+                  "publisher_faces": 0,
+                  "publisher_overlay_faces": 0,
+                  "publisher_peer_faces": 0,
+                  "publisher_queued": false,
+                  "queue_count": 103,
+                  "target_coverage": 0,
+                  "target_desired": 1,
+                  "target_queued": true
+                }
+              },
+              "prior_unique_original_positions_with_pass_evidence": 512,
+              "unique_original_positions_with_pass_evidence": 512,
+              "remaining_original_physical_cutoffs": 305,
+              "original60_refusals_complete": false,
+              "original_operations_unchanged": true,
+              "historical_compile_failure_preserved": true,
+              "full817_complete": false,
+              "native_complete": false,
+              "B05_complete": false,
+              "M04_complete": false,
+              "N14_complete": false,
+              "whole_N_qualified": false,
+              "verified_reference_count": 19,
+              "certificate": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_REJECTED_RECOVERY_CONTROLS_PROGRESS_2026_12_11.json",
+                "sha256": "f2d52ae7929d9431d0f88c4ddc8248067aec53b09e6dee71a524b97dcc0d5cdf",
+                "bytes": 6078
+              },
+              "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-rejected-recovery-controls-r2/checkpoint-control-r2/b05-rejected-recovery-controls.json"
             }
           }
         }
@@ -6971,7 +7039,7 @@
         "raw_refs_verified": 2458,
         "agent_count_launched": 0
       },
-      "next_action": "A05.N14.M04.II.B05 O41-O45 original208 coverage refusal positions all PASS,strict original5 positives/request arrays208 unchanged. O41 independent otherY39 positions retain real separateY debt63 immediately and through normal recovery,aggregate publisher column debt nonzero. Signed O42-O45 actual169 positions retain original +/-X,+/-Z producer operations and recover actual target face-debt admission counter and same-frame coalescing key plus actual current successor. All actual refusals retain voxel/corner/accepted record state,publisher incarnation/epoch/executable owner/current publication. Existing at most8 normal dirty/synchronous/followup/notice quanta restore current drawable publisher with real nonzero coverage and actual current target successor with increased publication;no reissued immediate publication/new edits/manual state writes. Independent874 immutable references,exact original prefixes and ten-second physical bound retained. No production change required for these coverage positions. Prior304 not replayed;512 unique original physical positions now have individual PASS evidence across qualified historical/current sources. Coverage O39-O45 total276/581 complete;O46-O51 original305 remain:unknown28,recreated insufficient32,pair same-frame79,pair next-frame80,vertical43+43. Pipeline31 individual PASS evidence retained. NEXT finite original O46/O47 rejection plus separate real normal recovery contract,retain original rejection gates and arrays;derive actual sufficient coverage through existing normal debt/publication consumers,never assign generations/readiness or treat unresolved rejection as recovered. Then original pair actual frame admission/coalescing and vertical consumers;stop first real failure,keep source/owner map and raw evidence. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds."
+      "next_action": "A05.N14.M04.II.B05 separate unknown/insufficient normal recovery controls implemented without changing original producer/positive predicates or arrays. Release build PASS after correcting private consumer call through existing friend fixture;historical compile FAIL retained. Actual first O46 control FAIL preserved and independently verified19 refs:strict original unknown rejection PASS,publisher coverage0/desire0,no publisher face debt/membership,target peer mask1 wait0 stays in actual queue103 through8 existing DrainFaceDebtRepairs+mesh quanta. Actual publisher current pub2;target becomes current successor pub2 in quantum2,but target coverage0/desired1 and peer mask1 remain. No actual generation assignment,new debt admission/edit/reissue or callback replacement. Combined data-preserved flag becomes false only in quantum6;it includes retained corner publication equality,so do NOT claim voxel data loss from combined flag. O47 control not executed after first failure. NEXT read-only operand map:actual publisher and target HasMeshSatisfyingColumnReady/HasStablePublishedFaceDebt,physical/demand desired/published geom/light,identity/settlement/inputs/held/owners;decompose voxel/accepted corner identity/emerge/publication flag. Determine exact source->queue->owner->consumer gating before production changes;one actual no-fault control result is not a storage-refusal failure. Original512 individual physical positions remain accepted;remaining305 unchanged,original O46/O47 cutoffs60 not yet run. Then original pair159 and vertical86 plus full joins. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds."
     },
     {
       "id": "A06",
@@ -10478,5 +10546,73 @@
       "bytes": 19680
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-coverage-o41-o45-refusals-r1/checkpoint-signed-r1/b05-coverage-signed-refusal.json"
+  },
+  "a05_n14_m04_b05_rejected_recovery_controls_progress_2026_12_11": {
+    "status": "VERIFIED_ACTUAL_REJECTED_RECOVERY_CONTROL_FAILURE_OPEN",
+    "actual_rejection_controls": 1,
+    "actual_recovery_controls_passed": 0,
+    "actual_recovery_control_indices": [],
+    "actual_failure": {
+      "index": 45,
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-rejected-recovery-controls-r2\\controls\\raw.json",
+        "sha256": "32cbcf0eed072faa155c8e09690451478f10b41d64e90564b7381e6e3331b95f",
+        "bytes": 33692
+      },
+      "final": {
+        "accepted_record_preserved": true,
+        "coalesced": 0,
+        "data_preserved": false,
+        "dependencies": 0,
+        "other_y_mask": 8,
+        "publisher_coverage": 0,
+        "publisher_current": true,
+        "publisher_desired": 0,
+        "publisher_drawable": true,
+        "publisher_incarnation": 62,
+        "publisher_publication": 2,
+        "target_coalesced": false,
+        "target_column_mask": 63,
+        "target_current": true,
+        "target_dirty": false,
+        "target_frames": 5,
+        "target_geometry": 2,
+        "target_overlay_mask": 0,
+        "target_peer_mask": 1,
+        "target_publication": 2,
+        "target_published_geometry": 2,
+        "target_wait": 0
+      },
+      "queue": {
+        "membership_count": 103,
+        "publisher_faces": 0,
+        "publisher_overlay_faces": 0,
+        "publisher_peer_faces": 0,
+        "publisher_queued": false,
+        "queue_count": 103,
+        "target_coverage": 0,
+        "target_desired": 1,
+        "target_queued": true
+      }
+    },
+    "prior_unique_original_positions_with_pass_evidence": 512,
+    "unique_original_positions_with_pass_evidence": 512,
+    "remaining_original_physical_cutoffs": 305,
+    "original60_refusals_complete": false,
+    "original_operations_unchanged": true,
+    "historical_compile_failure_preserved": true,
+    "full817_complete": false,
+    "native_complete": false,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "verified_reference_count": 19,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_REJECTED_RECOVERY_CONTROLS_PROGRESS_2026_12_11.json",
+      "sha256": "f2d52ae7929d9431d0f88c4ddc8248067aec53b09e6dee71a524b97dcc0d5cdf",
+      "bytes": 6078
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-rejected-recovery-controls-r2/checkpoint-control-r2/b05-rejected-recovery-controls.json"
   }
 }
