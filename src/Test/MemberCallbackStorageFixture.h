@@ -2,6 +2,7 @@
 #include "Test/WorldOwnedStorageFixture.h"
 #include "World/Streaming/WorldStreaming.h"
 #include "World/Streaming/ChunkEmergeCoordinator.h"
+#include "World/Streaming/ColumnFlowExecutor.h"
 #include "World/Mesh/WorldMeshService.h"
 #include "World/Persistence/WorldPersistence.h"
 #include "Render/Engine/GeometryEngine.h"
