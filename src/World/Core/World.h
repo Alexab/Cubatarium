@@ -1814,8 +1814,9 @@ private:
                                 std::vector<glm::ivec3> &mesh_touch_blocks);
   void UpdateEditRelightTelemetry();
   void ApplyEditFastRelight(const std::vector<glm::ivec3> &block_positions);
-  void EnqueueAsyncPlayerRelight(const std::vector<glm::ivec3> &block_positions,
+  bool EnqueueAsyncPlayerRelight(const std::vector<glm::ivec3> &block_positions,
                                  int min_world_y);
+  bool HasAsyncRelightJobIdRoom() const;
   void EnsureAsyncRelightBuilder();
   void CancelAsyncRelightWork();
   /// primary_grounds: column XZ whose light job completed — only these clear

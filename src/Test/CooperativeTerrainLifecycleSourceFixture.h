@@ -10,6 +10,7 @@ struct CooperativeTerrainLifecycleSourceProbe
   static Json RunRetention(const std::filesystem::path &report);
   static Json RunIndexedCoarseBounds(const std::filesystem::path &report);
   static Json RunRelightRetryHandoff(const std::filesystem::path &report);
+  static Json RunRelightIdBoundary(const std::filesystem::path &report);
   static Json RunMetadata(const std::filesystem::path &report);
   static Json RunRetrySample(const std::filesystem::path &report);
   static Json RunRecordBirth(const std::filesystem::path &report);

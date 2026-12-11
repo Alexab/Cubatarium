@@ -15051,5 +15051,16 @@
     ],
     "corrected_allocation_prefixes": 92,
     "numeric_acceptance_unchanged": true
+  },
+  "n14_m06_k02_relight_world_ID_2026_12_12": {
+    "status": "PASS_WORLD_RELIGHT_NONWRAPPING_ID_DOMAIN_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_RELIGHT_ID_PROGRESS_2026_12_12.json",
+      "bytes": 4365,
+      "sha256": "eda37933c6a326eff455199df13455e4eb36db1ac74a45666df662472667523e"
+    },
+    "actual_ID_cases": 5,
+    "player_light_samples": 8192,
+    "numeric_acceptance_unchanged": true
   }
 }

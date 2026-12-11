@@ -1776,8 +1776,8 @@ void UWorld::RelightPlayerEdit(const std::vector<glm::ivec3> &block_positions,
   if (ProceduralTemplate.AsyncRelight && HasAsyncRelightAdmissionRoom() &&
       block_positions.size() <= CHUNK_VOLUME)
   {
-    EnqueueAsyncPlayerRelight(block_positions, min_world_y);
-    return;
+    if (EnqueueAsyncPlayerRelight(block_positions, min_world_y))
+      return;
   }
   const auto t0 = std::chrono::high_resolution_clock::now();
   const int max_y = ProceduralTemplate.MaxHeight;
@@ -9546,12 +9546,12 @@ void UWorld::EnsureAsyncRelightBuilder()
   }
 }
 
-void UWorld::EnqueueAsyncPlayerRelight(
+bool UWorld::EnqueueAsyncPlayerRelight(
     const std::vector<glm::ivec3> &block_positions, int min_world_y)
 {
-  if (!BlockRegistry)
+  if (!HasAsyncRelightAdmissionRoom())
   {
-    return;
+    return false;
   }
   EnsureAsyncRelightBuilder();
   RelightJobSpec spec;
@@ -9565,11 +9565,19 @@ void UWorld::EnqueueAsyncPlayerRelight(
   AccumulateRelightEnqueueTimings(
       PhysicsTelemetryData,
       AsyncRelight->EnqueueJob(BlockWorld, std::move(spec), *BlockRegistry));
+  return true;
+}
+
+bool UWorld::HasAsyncRelightJobIdRoom() const
+{
+  // Never reuse a world-owned job identity. A producer without another ID
+  // keeps its request; player edits can use the existing synchronous path.
+  return NextAsyncRelightJobId != (std::numeric_limits<uint64_t>::max)();
 }
 
 bool UWorld::HasAsyncRelightAdmissionRoom() const
 {
-  if (!BlockRegistry)
+  if (!BlockRegistry || !HasAsyncRelightJobIdRoom())
     return false;
   const size_t queued = DeferredRelightRetries.Size() + ReturnedRelightResult.has_value() +
       (AsyncRelight ? AsyncRelight->GetOutstandingRequestCount() : 0);
@@ -9901,6 +9909,8 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
         static_cast<size_t>(std::max(0, std::min(max_per_frame, free_slots))),
         [&](const RelightJobSpec &original)
         {
+          if (!HasAsyncRelightJobIdRoom())
+            return false;
           const auto job_id = NextAsyncRelightJobId + 1;
           auto indexed = AsyncRelightColumnsInFlight.end();
           bool inserted = false;
@@ -10146,6 +10156,8 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
       }
       // Keep the original until the builder owns a successor with the same
       // band, domains, target lists and finalization flags.
+      if (!HasAsyncRelightJobIdRoom())
+        break;
       try
       {
         auto retry = result.retry_spec;
