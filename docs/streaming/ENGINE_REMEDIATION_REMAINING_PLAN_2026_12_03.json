@@ -2528,7 +2528,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M05_SIGNED_BOUNDARY_ENVELOPE_LIFECYCLE_CONTRACT",
+        "current_substep": "N14_II_M05_C01_C02_SOURCE_NUMERIC_ENVELOPE_C03_OWNER_JOIN",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -3059,7 +3059,7 @@
           "last_completed_case": "M04",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M05_SIGNED_BOUNDARY_ENVELOPE_LIFECYCLE_CONTRACT",
+          "current_substep": "M05_C01_C02_SOURCE_NUMERIC_ENVELOPE_C03_OWNER_JOIN",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -6891,7 +6891,45 @@
             },
             "B08_complete": true
           },
-          "M04_complete": true
+          "M04_complete": true,
+          "boundary_repair_execution": {
+            "status": "IN_PROGRESS_C01_C02_C03_EXACT_KEY_COMPONENT_PASS",
+            "contract": {
+              "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json",
+              "sha256": "2e77750fdf92524125336d04b62df993539b2c86d049e4e4db22827df04fc630",
+              "bytes": 5855
+            },
+            "cases_complete": 0,
+            "cases_total": 8,
+            "completed_cases": [],
+            "remaining_cases": [
+              "C01",
+              "C02",
+              "C03",
+              "C04",
+              "C05",
+              "C06",
+              "C07",
+              "C08"
+            ],
+            "exact_key_progress": {
+              "status": "PASS_SCOPED_M05_EXACT_KEY_SOURCE_REFUSAL_AND_STORAGE_DEPENDENCY_BRIDGE",
+              "receipt": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_EXACT_KEY_PROGRESS_2026_12_11.json",
+                "sha256": "adc98f5e2c78dd3db84e419927bf8ace1c357f5525927b78d03f1ed37899ac74",
+                "bytes": 2535
+              },
+              "C03_exact_key_component_complete": true,
+              "C03_complete": false,
+              "M05_complete": false,
+              "N14_complete": false,
+              "full_S0_S6_complete": false,
+              "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-coalescing-r2\\committed-progress-witness.json"
+            },
+            "M05_complete": false,
+            "N14_complete": false,
+            "whole_N_qualified": false
+          }
         }
       },
       "metrics_p1_increment_only": {
@@ -11744,7 +11782,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "A05.N14.II M05: use original N14/M04 source maps and accepted B01-B08 receipts to register a finite signed-boundary/envelope/lifecycle contract BEFORE code. Map actual neighbor/section inputs and current successor owner across remove,world clear/replacement,retarget,entry/quiesce,cancel,retry,last retirement; separate signed coordinate arithmetic from owner lifecycle and M06 finite cardinality union. Enumerate concrete cases/gates/commands/timeouts/artifacts; reuse accepted lifecycle/native/restoration by exact dependencies. No full audit restart or blanket refusal/native replay. M04 accepted8/8 phases3/3;N14 now4/8 phases1/3;A05 remains13/32 P2 5/8;35/42 packages and23 execution cards. M06/M07/M08,N15/N16/P3/P4/A-V/full S0-S6 and stage exits remain OPEN. C_MATRIX/V12 numeric protocol/A10 final provider proof unresolved before forecast. No OS/disk enumeration, Debug, or new agents.",
+  "next_action": "N14.M05 finite contract registered. Exact XYZ seam coalescing fixed at all3 production ingresses; source-bound4 legacy aliases, actual14 coordinates, all15 original new-owner allocation cutoffs/retry, BeginFrame clear, common and B06 lifecycle Release bridges PASS at826c4388. First compile FAIL retained;coverage fixture now queries exact f.target. Next C01 full boundary owner/transform map and C02 checked numeric envelope; complete C03 actual full owner pricing/ingress dependencies then C04 physical queue/recovery and C05 lifecycle9/C06 controls. C07 current canonical/native dependencies not yet qualified after this change; do not relabel old native results current. C08 aggregate only after all8. M04 remains accepted8/8;N14 4/8 phases1/3;A05 13/32;35/42 packages,23 cards. Preserve M06-M08/N15/N16/P3/P4/A-V/full S0-S6 scope/exits;no full audit restart, OS/disk enumeration, Debug or new agents.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -12293,5 +12331,19 @@
     ],
     "A05_cases": "13/32",
     "full_S0_S6_complete": false
+  },
+  "n14_m05_exact_key_progress_2026_12_11": {
+    "status": "PASS_SCOPED_M05_EXACT_KEY_SOURCE_REFUSAL_AND_STORAGE_DEPENDENCY_BRIDGE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_EXACT_KEY_PROGRESS_2026_12_11.json",
+      "sha256": "adc98f5e2c78dd3db84e419927bf8ace1c357f5525927b78d03f1ed37899ac74",
+      "bytes": 2535
+    },
+    "C03_exact_key_component_complete": true,
+    "C03_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-coalescing-r2\\committed-progress-witness.json"
   }
 }

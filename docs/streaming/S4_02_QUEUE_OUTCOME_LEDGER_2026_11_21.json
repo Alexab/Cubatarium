@@ -8853,5 +8853,19 @@
     ],
     "A05_cases": "13/32",
     "full_S0_S6_complete": false
+  },
+  "n14_m05_exact_key_progress_2026_12_11": {
+    "status": "PASS_SCOPED_M05_EXACT_KEY_SOURCE_REFUSAL_AND_STORAGE_DEPENDENCY_BRIDGE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_EXACT_KEY_PROGRESS_2026_12_11.json",
+      "sha256": "adc98f5e2c78dd3db84e419927bf8ace1c357f5525927b78d03f1ed37899ac74",
+      "bytes": 2535
+    },
+    "C03_exact_key_component_complete": true,
+    "C03_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-coalescing-r2\\committed-progress-witness.json"
   }
 }
