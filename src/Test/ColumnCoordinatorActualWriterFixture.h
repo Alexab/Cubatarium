@@ -1,6 +1,7 @@
 #pragma once
 #include "Test/ColumnCoordinatorRecordWriterFixture.h"
 #include "World/Streaming/ChunkRenderDemand.h"
+#include "Render/Lighting/SectionRenderLightBindings.h"
 
 namespace cutum::coordinator_actual_writer_fixture
 {
@@ -83,7 +84,7 @@ struct Regime
   explicit Regime(int n){ChunkDemandCutoverEnabled()=false;ChunkDemandAuthorityEnabled()=n!=0;ChunkDemandCutoverEnabled()=n==2;}
   ~Regime(){ChunkDemandCutoverEnabled()=false;ChunkDemandAuthorityEnabled()=authority;ChunkDemandCutoverEnabled()=cutover;}
 };
-inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false,bool drain=false)
+inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false,bool drain=false,bool bind=false)
 {
   Json out={{"schema","column-coordinator-actual-writers-b05.v1"},{"status","FAIL"},
     {"selected_case",selected},{"selected_prefix",prefix},{"B05_complete",false},
@@ -106,7 +107,9 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
     const int regime=hold?2:(debt?selected-9:(selected-12)/8);
     static constexpr uint8_t masks[]={0,1,2,4,8,16,32,63};
     const uint8_t mask=mask_case?masks[(selected-12)%8]:0;
-    Regime restored_regime(regime);UWorld world(nullptr,nullptr);TerrainIoInstallSourceProbe::Registry(world);
+    Regime restored_regime(regime);SectionRenderLightBindings bindings;
+    size_t binding_calls=0,binding_results=0;
+    UWorld world(nullptr,nullptr);TerrainIoInstallSourceProbe::Registry(world);
     const auto mode=selected==1?LightingMode::Flat:LightingMode::Full;
     const glm::ivec3 coord=hold?glm::ivec3(0):glm::ivec3(-20,-3,30);
     const glm::ivec2 column(coord.x,coord.z),retained(70,70);
@@ -138,6 +141,14 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
     const auto *chunk=world.GetBlockWorld().GetChunkManager().GetChunk(coord);
     require(chunk!=nullptr,"real operation target chunk exists");
     const auto epoch=cache.GetCaptureStore().WorldEpoch();
+    if(bind)
+    {
+      require(drain&&aligned,"binding variant requires actual aligned consumer");
+      cache.SetPrepareRenderLightFn([&](uint64_t source_epoch,const SectionGeometryRenderInputs &geometry,const SectionRenderLightSnapshot &light){
+        ++binding_calls;auto result=bindings.PrepareForWorld(source_epoch,geometry,light);
+        if(result)++binding_results;return result;
+      });
+    }
     const bool creating=(hold&&selected<2)||debt||(mask_case&&mask&&regime==0);
     const auto kind=hold?ColumnRecordProducerKind::CoordinatorSoftHeld:
         (debt?ColumnRecordProducerKind::CoordinatorFaceDebt:ColumnRecordProducerKind::CoordinatorFaceMask);
@@ -277,6 +288,25 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
         out["actual_gl"]={{"major",major},{"minor",minor},
           {"renderer",renderer?reinterpret_cast<const char *>(renderer):""},{"query_error",glGetError()}};
         require(major>=3&&renderer,"actual GL before physical mesh consumer");
+        const auto publication_operands=[&]{
+          const auto light=world.GetBlockWorld().CaptureRenderLightSnapshot(coord);
+          const auto binding=cache.GetPublishedRenderLightBinding(coord);
+          const auto revisions=cache.GetMeshPublishRevs(coord);
+          Json peers=Json::array();
+          for(int face=0;face<6;++face)peers.push_back(world.GetBlockWorld().GetChunkManager().HasChunk(coord+ChunkMeshFaceNeighborDelta(face)));
+          return Json{{"snapshot",bool(light)},{"volume",light&&bool(light->Volume())},
+            {"settled",world.HasCurrentChunkSliceLightSettlement(coord)},
+            {"field_light",chunk->GetLightFieldRevision()},
+            {"published_light",revisions.light_rev},{"published_geometry",revisions.geom_rev},
+            {"current_geometry",world.GetMeshService().GetChunkMeshRevision(coord)},
+            {"greedy",cache.HasGreedyMesh(coord)},{"drawable",world.GetMeshService().HasDrawableGreedyMesh(coord)},
+            {"current_publication",world.HasCurrentChunkSlicePublication(coord)},
+            {"current_inputs",cache.IsPublishedMeshCurrentForInputs(coord,world.GetBlockWorld())},
+            {"live_binding",binding&&binding->IsLive()},{"binding_installed",bind},
+            {"binding_calls",binding_calls},{"binding_results",binding_results},
+            {"peers_loaded",std::move(peers)}};
+        };
+        out["publication_before"]=publication_operands();
         const auto started=std::chrono::steady_clock::now();
         out["drain_stages"]=Json::array();bool published=false;
         for(int round=0;round<32;++round)
@@ -297,10 +327,12 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
           stage["publication"]=cache.GetPublishCount(coord);stage["dirty"]=cache.IsChunkMeshDirty(coord);
           stage["capture"]=cache.HasPendingCaptureWork(coord);stage["held"]=cache.IsSoftDeferHeld(coord);
           stage["data_preserved"]=data_ok();out["drain_stages"].push_back(std::move(stage));
+          out["drain_stages"].back()["publication_operands"]=publication_operands();
           require(data_ok(),"actual continuation preserves accepted data");
           if(published)break;
         }
         out["actual_current_drawable"]=published;
+        out["publication_after"]=publication_operands();
       }
       out["status"]="MEASURED_ACTUAL_CALLBACK_CONSUMER_PHYSICAL_PUBLICATION_NOT_QUALIFIED";
     }
