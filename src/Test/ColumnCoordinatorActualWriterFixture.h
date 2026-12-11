@@ -85,7 +85,7 @@ struct Regime
   explicit Regime(int n){ChunkDemandCutoverEnabled()=false;ChunkDemandAuthorityEnabled()=n!=0;ChunkDemandCutoverEnabled()=n==2;}
   ~Regime(){ChunkDemandCutoverEnabled()=false;ChunkDemandAuthorityEnabled()=authority;ChunkDemandCutoverEnabled()=cutover;}
 };
-inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false,bool drain=false,bool bind=false)
+inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false,bool drain=false,bool bind=false,bool context=false)
 {
   Json out={{"schema","column-coordinator-actual-writers-b05.v1"},{"status","FAIL"},
     {"selected_case",selected},{"selected_prefix",prefix},{"B05_complete",false},
@@ -124,6 +124,15 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
       world.SetSpawnPoint(glm::vec3(target));
     }
     else if(!hold)world.GetBlockWorld().SetVerticalProfile({-64,-17,-40});
+    if(context)
+    {
+      require(bind&&drain&&aligned,"resident input context restricted to binding consumer variant");
+      for(int dx=-2;dx<=2;++dx)for(int dz=-2;dz<=2;++dz)for(int dy=-1;dy<=1;++dy)
+      {
+        const auto block=(coord+glm::ivec3(dx,dy,dz))*16+glm::ivec3(8);
+        world.GetBlockWorld().SetBlock(block,8);world.GetBlockWorld().SetBlock(block,0);
+      }
+    }
     world.GetBlockWorld().SetBlock(target,8);world.GetBlockWorld().SetBlock(data,8);
     auto settings=world.GetRenderSettings();settings.Lighting=mode;settings.LightingModeExplicit=true;
     settings.AsyncMeshing=false;settings.GpuPackedMeshing=false;world.SetRenderSettings(settings);
@@ -262,7 +271,7 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
       require(data_ok(),"actual consumer preserves original voxel/record data");
       const auto renderable=world.GetColumnRenderableState(column);
       const auto focus=world.GetPreferredLoadFocusBlock();
-      out["consumer_fixture"]={{"aligned",aligned},{"focus",{focus.x,focus.y,focus.z}},
+      out["consumer_fixture"]={{"aligned",aligned},{"resident_context",context},{"focus",{focus.x,focus.y,focus.z}},
         {"min_height",world.GetProceduralSettings().MinHeight},
         {"max_height",world.GetProceduralSettings().MaxHeight},
         {"sea_level",world.GetProceduralSettings().SeaLevel}};
