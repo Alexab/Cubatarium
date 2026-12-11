@@ -15,6 +15,7 @@ struct CooperativeTerrainLifecycleSourceProbe
   static Json RunRecordWriterProvenance(const std::filesystem::path &report);
   static Json RunFlowRecordWriters(const std::filesystem::path &report,int selected=-1,int prefix=-1);
   static Json RunFlowSourceContexts(const std::filesystem::path &report);
+  static Json RunCoordinatorSourceContexts(const std::filesystem::path &report);
   static Json RunNativeRecordWriter(const std::filesystem::path &report,const std::string &kind,const std::string &profile,int prefix);
   static Json RunEnclosureRecordWriter(const std::string &kind,const std::string &profile,int prefix);
   static void Require(bool okay,const char *why){if(!okay)throw std::runtime_error(why);}

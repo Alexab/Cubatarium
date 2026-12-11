@@ -23,6 +23,10 @@ struct CallbackRootSourceProbe {
     if(!bound)emerge.SoftDeferPolicy.world=nullptr;
   }
   static void ConsumeCoordinatorDebt(UWorld &world,int budget){world.Streaming->GetEmergeCoordinator().DrainFaceDebtRepairs(world,budget);}
+  static ColumnRecordBirthProducer CoordinatorProducer(UWorld &owner,UWorld &world,const glm::ivec3 &input,
+      ColumnRecordProducerKind kind=ColumnRecordProducerKind::CoordinatorSoftHeld){
+    return owner.Streaming->GetEmergeCoordinator().MakeRecordBirthProducer(world,kind,input,input);
+  }
   static nlohmann::json CoordinatorContinuationOwner(UWorld &world,glm::ivec3 coord){
     const glm::ivec2 col(coord.x,coord.z);
     const auto light=world.Persistence->GetTerrainColumnRelightQueueInfo(col*16);

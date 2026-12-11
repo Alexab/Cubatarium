@@ -1,0 +1,93 @@
+#pragma once
+#include "Test/ColumnCoordinatorActualWriterFixture.h"
+
+namespace cutum {
+inline CooperativeTerrainLifecycleSourceProbe::Json
+CooperativeTerrainLifecycleSourceProbe::RunCoordinatorSourceContexts(const std::filesystem::path &report)
+{
+  (void)report;Json out={{"schema","b05.coordinator-contexts.v1"},{"status","FAIL"},{"cases",Json::array()},
+    {"C06_complete",false},{"B05_complete",false}};
+  const auto pass=[&](const char *id,Json detail){out["cases"].push_back({{"id",id},{"passed",true},{"detail",std::move(detail)}});};
+  try {
+    const glm::ivec3 coord(0),block(1),data(1000,1,-1000);const glm::ivec2 key(0);
+    const auto prepare=[&](UWorld &w){TerrainIoInstallSourceProbe::Registry(w);w.BlockWorld.SetBlock(block,8);
+      w.BlockWorld.SetBlock(data,8);CallbackRootSourceProbe::Install(w);};
+    const auto intact=[&](UWorld &w){return w.BlockWorld.GetBlock(block)==8&&w.BlockWorld.GetBlock(data)==8;};
+    const auto queries=[&](UColumnRecordStore &store,bool common,bool semantic){
+      const auto before=store.ReadBirthSource();auto stale=before;++stale.revision;
+      const auto clock=before.clock.lock();const auto refs=clock.use_count();bool okay=true;size_t requests;
+      {observation::Scope refuse(0);for(int i=0;i<8;++i){const auto s=store.ReadBirthSource();
+        okay&=s.Same(before)&&s.Known()==common&&s.ProducerAttemptsUpper().has_value()==semantic&&
+          store.IsProducerSourceCurrent(s)==semantic&&!store.IsProducerSourceCurrent(stale)&&clock.use_count()==refs;}
+        requests=observation::Snapshot().attempts;}
+      Require(okay&&requests==0&&clock.use_count()==refs,"coordinator passive8 queries preserve allocation and owner counts");return requests;};
+    UWorld world(nullptr,nullptr);prepare(world);auto &store=world.ColumnRecords;
+    Require(world.GetMeshService().GetCache().HoldSoftDeferFirstMesh(coord),"actual installed coordinator Hold callback");
+    const auto born=store.ReadBirthSource();const auto &origin=born.producer.View();
+    Require(intact(world)&&born.ProducerAttemptsUpper()==1&&store.IsProducerSourceCurrent(born)&&
+      origin.kind==ColumnRecordProducerKind::CoordinatorSoftHeld&&origin.world==&world&&
+      origin.owner==&world.Streaming->GetEmergeCoordinator()&&origin.input&&origin.position==coord&&
+      origin.frame==world.GetStreamingFrameEpoch()&&origin.input_revision==born.input_revision,
+      "actual E01 source binds coordinator invocation");
+    pass("K01",{{"actual_callback",true},{"passive_requests",queries(store,true,true)},{"queries_per_state",8}});
+    UWorld foreign(nullptr,nullptr);prepare(foreign);foreign.GetMeshService().GetCache().HoldSoftDeferFirstMesh(coord);
+    const auto fs=foreign.ColumnRecords.ReadBirthSource();Json rejected=Json::array();
+    const auto reject=[&](const char *name,auto mutate){auto changed=born;mutate(changed);
+      Require(!store.IsProducerSourceCurrent(changed)&&store.ReadBirthSource().Same(born)&&intact(world),"coordinator forged context rejected without changing accepted source/data");rejected.push_back(name);};
+    reject("store",[&](auto &s){s.store=&foreign.ColumnRecords;});reject("world",[&](auto &s){s.world=&foreign;});
+    reject("manager",[&](auto &s){s.manager=&foreign.BlockWorld.GetChunkManager();});reject("clock",[&](auto &s){s.clock=fs.clock;});
+    reject("frame",[](auto &s){++s.frame;});reject("input_revision",[](auto &s){++s.input_revision;});
+    reject("epoch",[](auto &s){++s.epoch;});reject("revision",[](auto &s){++s.revision;});
+    reject("missing_cell",[](auto &s){s.covered&=~1u;});reject("bound",[](auto &s){s.bound=false;});
+    reject("overflow",[](auto &s){s.overflow=true;});reject("missing_producer",[](auto &s){s.producer={};});
+    reject("foreign_actual_owner",[&](auto &s){s.producer=fs.producer;});reject("producer_count",[](auto &s){++s.producer_declarations;});
+    reject("last_valid",[](auto &s){s.last_producer_valid=false;});reject("column",[](auto &s){++s.last.column.x;});
+    reject("input_value",[](auto &s){s.last.value^=1;});reject("secondary",[](auto &s){++s.last.secondary;});
+    reject("priority",[](auto &s){++s.last.priority;});reject("scan_scope",[](auto &s){s.last.scan_full_focus=!s.last.scan_full_focus;});
+    reject("work_epoch",[](auto &s){++s.last.epoch;});reject("live_nodes",[](auto &s){++s.live_nodes;});
+    reject("declaration_count",[](auto &s){++s.declarations[0];});Require(rejected.size()==23,"fixed23 context controls");
+    pass("K02",{{"rejected",rejected},{"accepted_source_unchanged",true}});
+    world.AdvanceStreamingFrameEpoch();Require(!store.IsProducerSourceCurrent(born),"actual frame advance invalidates old E01 source");
+    const glm::ivec3 next(1,0,0);world.BlockWorld.SetBlock(next*16+block,8);
+    world.GetMeshService().GetCache().HoldSoftDeferFirstMesh(next);const auto current=store.ReadBirthSource();
+    Require(store.IsProducerSourceCurrent(current),"new actual callback binds current frame/input");
+    world.BlockWorld.SetBlock(data+glm::ivec3(1,0,0),8);Require(!store.IsProducerSourceCurrent(current),"actual voxel mutation invalidates old E01 source");
+    pass("K03",{{"actual_frame_input_invalidation",true}});
+    UWorld receiver(nullptr,nullptr);prepare(receiver);receiver.ColumnRecords.GetOrCreate(key,fs.producer);
+    Require(intact(receiver)&&receiver.ColumnRecords.Find(key)&&!receiver.ColumnRecords.ReadBirthSource().ProducerAttemptsUpper().has_value(),"real foreign coordinator producer retains node/data but not qualification");
+    const auto foreign_queries=queries(receiver.ColumnRecords,true,false);
+    UWorld missing(nullptr,nullptr);prepare(missing);missing.ColumnRecords.GetOrCreate(key);
+    Require(intact(missing)&&!missing.ColumnRecords.ReadBirthSource().ProducerAttemptsUpper().has_value(),"missing actual source not semantic zero");
+    pass("K04",{{"foreign_requests",foreign_queries},{"missing_requests",queries(missing.ColumnRecords,true,false)}});
+    Json guards=Json::array();
+    for(unsigned mode=0;mode<12;++mode){UWorld w(nullptr,nullptr);prepare(w);std::shared_ptr<const uint64_t> exhausted;
+      auto kind=ColumnRecordProducerKind::CoordinatorSoftHeld;
+      if(mode==0)CallbackRootSourceProbe::PrepareCoordinatorEvents(w,false);
+      if(mode==2)w.ColumnRecords.Birth.world=&foreign;
+      if(mode==3)w.ColumnRecords.Birth.manager=&foreign.BlockWorld.GetChunkManager();
+      if(mode==4)w.ColumnRecords.Birth.frame=nullptr;
+      if(mode==5)w.StreamingFrameEpoch=UINT64_MAX;
+      if(mode==6)w.ColumnRecords.Birth.clock.reset();
+      if(mode==7){exhausted=std::make_shared<const uint64_t>(UINT64_MAX);w.ColumnRecords.Birth.clock=exhausted;}
+      if(mode==8)w.ColumnRecords.Birth.revision=0;
+      if(mode==9)w.ColumnRecords.Birth.revision=UINT64_MAX;
+      if(mode==10)w.ColumnRecords.Birth.overflow=true;
+      if(mode==11)kind=ColumnRecordProducerKind::FlowWorldIntent;
+      bool rejected_guard=true;size_t requests;const auto before=w.ColumnRecords.GetAllocationSnapshot().live_bytes;
+      {observation::Scope refuse(0);for(int n=0;n<8;++n){const auto producer=CallbackRootSourceProbe::CoordinatorProducer(mode==1?foreign:w,w,coord,kind);
+        rejected_guard&=producer.View().kind==ColumnRecordProducerKind::Unknown;}
+        requests=observation::Snapshot().attempts;}
+      Require(rejected_guard&&requests==0&&intact(w)&&w.ColumnRecords.GetAllocationSnapshot().live_bytes==before,"actual coordinator factory guard rejects without source/data allocation");
+      guards.push_back({{"mode",mode},{"rejected",true},{"query_requests",requests}});
+    }pass("K05",{{"factory_states",guards},{"queries_per_state",8}});
+    ColumnRecordBirthSource expired;std::optional<UWorld> replaced;replaced.emplace(nullptr,nullptr);prepare(*replaced);
+    replaced->GetMeshService().GetCache().HoldSoftDeferFirstMesh(coord);expired=replaced->ColumnRecords.ReadBirthSource();
+    const auto *address=&*replaced;replaced.reset();Require(expired.clock.expired()&&!expired.Known(),"real coordinator source expires without strong world pin");
+    bool okay=true;size_t requests;{observation::Scope refuse(0);for(int n=0;n<8;++n)okay&=!expired.Known()&&!expired.ProducerAttemptsUpper().has_value()&&!expired.NodeBytesUpper().has_value();requests=observation::Snapshot().attempts;}
+    replaced.emplace(nullptr,nullptr);Require(okay&&requests==0&&&*replaced==address&&!replaced->ColumnRecords.IsProducerSourceCurrent(expired),"expired8 queries and same-address replacement reject old source");replaced.reset();
+    pass("K06",{{"actual_destruction_and_replacement",true},{"expired_query_requests",requests}});
+    out["status"]="PASS_SCOPED_B05_COORDINATOR_CONTEXTS_REQUIRES_C06_JOIN_AND_C08";
+  }catch(const std::exception &error){out["exception"]=error.what();}
+  return out;
+}
+}
