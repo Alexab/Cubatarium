@@ -8598,5 +8598,14 @@
       "bytes": 7941
     },
     "B05_complete": false
+  },
+  "b05_hold4_publication_2026_12_11": {
+    "status": "PASS_THREE_FULL_HOLD_PUBLICATIONS_FLAT_CPU_DIRTY_CONTINUATION_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_HOLD4_PUBLICATION_PROGRESS_2026_12_11.json",
+      "sha256": "56dfef0f71504653f8606f6ea96880224020b5616e837c43db3f2cc8925adf05",
+      "bytes": 12013
+    },
+    "B05_complete": false
   }
 }
