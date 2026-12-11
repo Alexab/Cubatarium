@@ -1521,7 +1521,9 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             uint64_t overlay_repair_target_light_rev = 0;
             for (const glm::ivec3 &d : kFaceHeal)
             {
-              const int face = SeaSeamPeerFaceTowardPublisher(d.x, d.z);
+              // d points from this target to its neighbor, so inspect the
+              // target's face in d rather than the neighbor's opposite face.
+              const int face = ChunkMeshFaceIndexForDelta(d);
               if (!mesh_service.HasActiveBoundaryOverlayFace(peer, face))
               {
                 continue;
