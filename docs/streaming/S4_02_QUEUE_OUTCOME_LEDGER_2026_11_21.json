@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "A05.N14.M04.II.B05 exact O46 producer/queue/owner/consumer operand map PASS18 refs,actual normal recovery control remains FAIL. Read-only instrumentation produces identical actual Report/queue states in all8 quanta versus prior control. Publisher has actual current drawable/mesh-ready publication,geometry3 and light1 physically/demand-published,current inputs/identity,no dirty/retained/inflight/capture/GPU/held owner;desired geom/light/coverage0,published coverage0,face debt0,no repair queue membership. Target stable face debt1,desired coverage1,published0 remains in queue103. DrainFaceDebtRepairs correctly rejects peer_gen0 and stable-pair path requires peer itself carry stable debt,so drawable peer without coverage request never receives a real coverage-producing admission. Both target/corner voxel IDs remain8 and accepted corner record/VoxelsReady unchanged throughout;combined data flag changes at quantum6 solely because normal dependency maintenance republishes corner1->2,not voxel loss. NEXT finite production contract:when a real subscriber waits on actual loaded current drawable peer with unknown coverage and no outstanding coverage desire/debt/active attempt,derive a genuine request through existing cache.NoteFaceDebt only if all6 real peers loaded;never assign generation/readiness or bypass current input/identity gates. Keep coordinate at original queue front across fallible work and requeue-before-pop;quiet bad_alloc retains executable owner,not only set membership. No new fields/dynamic owners. Original source callbacks/positive rejection behavior/arrays must remain unchanged,including intentionally empty unknown publisher during bootstrap. Verify separate normal controls,all affected coverage13 original positives exact,focused consumer admission refusal owner,then original O46/O47 cutoffs60 and pair159/vertical86. No production hypothesis accepted yet;remaining305/512 prior positions unchanged. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds.",
+  "next_action": "A05.N14.M04.II.B05 production qualified drawable coverage admission and durable repair queue front implemented. Only actual current drawable peer with unknown coverage,no desire/face debt/active attempt,matching epoch/incarnation and6 loaded peers invokes existing NoteFaceDebt producer. No manual generation or readiness write,new field or dynamic owner. Processing keeps original queue front across fallible work,requeues before popping;bad_alloc returns quietly retaining actual queue/set owner. Release build PASS. Original O46/O47 strict rejection controls both PASS. O46 now restores actual current target successor/target debt in2 normal quanta with accepted data/corner publication retained;peer receives real coverage desire1/queue through normal producer. Focused first real allocation refusal in actual consumer PASS:quiet refusal,real queue/set integrity and target membership retained,normal O46 recovery after memory returns;additional control is NOT original817 position. Independent41 immutable refs,exact original producer operations unchanged. Actual next O47 control remains FAIL:target current successor and its peer debt clear normally,but recreated publisher coverage0 retains one -X face debt bit1/queue owner through8 quanta. Actual target/corner voxels and accepted record remain intact;corner republished only as later ordinary maintenance. NEXT read-only map all6 actual peers for O47,especially intentionally empty(-2,0,0):physical/demand desired/published geom/light,coverage/debt/identity/active/current inputs/mesh-ready/stable-face-debt before/after actual consumers. Prove exact remaining qualification/acknowledgement gate before second production hypothesis;do not invent coverage,relax generation rejection or force debt clear. Affected coverage13 original positives/arrays581 recheck and original O46/O47 cutoffs60 not yet run because actual O47 recovery prerequisite remains open. Prior512 original positions unchanged;remaining305(pair159/vertical86 after original60). Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -7837,5 +7837,44 @@
       "bytes": 5316
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-rejected-recovery-operands-r1/checkpoint-operands-r1/b05-rejected-recovery-operands.json"
+  },
+  "a05_n14_m04_b05_unknown_admission_progress_2026_12_11": {
+    "status": "VERIFIED_ORIGINAL_O46_RECOVERY_AND_CONSUMER_OWNER_NEXT_O47_OPEN",
+    "actual_original_rejections_passed": 2,
+    "actual_recovery_controls_passed": 1,
+    "O46_normal_recovery_complete": true,
+    "O46_normal_recovery_rounds": 2,
+    "O47_target_successor_and_target_debt_complete": true,
+    "O47_publisher_coverage_complete": false,
+    "actual_consumer_first_refusal_passed": true,
+    "actual_consumer_first_refusal_is_original817_position": false,
+    "actual_failure": {
+      "index": 46,
+      "publisher_faces": 1,
+      "publisher_coverage": 0,
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-unknown-admission-repair-r1\\rejections\\raw.json",
+        "sha256": "abaea01698792924bbb3b43583d1183162d144c86cd3b0bb3bfd09fe94dd1b8b",
+        "bytes": 111837
+      }
+    },
+    "affected_original_coverage13_positives_rerun_complete": false,
+    "original60_refusals_complete": false,
+    "prior_unique_original_positions_with_pass_evidence": 512,
+    "unique_original_positions_with_pass_evidence": 512,
+    "remaining_original_physical_cutoffs": 305,
+    "full817_complete": false,
+    "native_complete": false,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "verified_reference_count": 41,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_UNKNOWN_ADMISSION_PROGRESS_2026_12_11.json",
+      "sha256": "e95a1af60164470a7a7c0b6f2f14329de3c4d1a653cc6b1a8f0953557d423000",
+      "bytes": 5812
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-unknown-admission-repair-r1/checkpoint-admission-r1/b05-unknown-admission.json"
   }
 }
