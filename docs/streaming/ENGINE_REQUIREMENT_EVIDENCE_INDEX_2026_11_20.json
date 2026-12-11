@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "Continue live physical25 native handle without restart; after terminal PASS run exact callback120 contract (original108 plus12 additional current O11/O12 positions), then gpu32 at frozen sources. Complete source/dependency/C01-C08/E01-E09/G01-G12 joins and independent whole C08 receipt->index/ledger/plan->commit->witness before B05/M04 5/8. Keep full S0-S6.",
+  "next_action": "Run callback120 (original108 plus12 current additional positions) only after terminal physical25; then gpu32 with existing frozen canonical source and original gates. Complete C07 source/raw/ownership/control dependencies and C08 independent requirement aggregate/receipt/index/ledger/plan/commit/witness before M04 5/8; full S0-S6 retained.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -14235,6 +14235,15 @@
     },
     "original_positions": 108,
     "additional_positions": 12,
+    "B05_complete": false
+  },
+  "b05_c07_native_physical25_2026_12_11": {
+    "status": "PASS_CURRENT_NATIVE_PHYSICAL25_GPU32_AND_CALLBACK120_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C07_NATIVE_PHYSICAL25_PROGRESS_2026_12_11.json",
+      "sha256": "c747e5be3730a06db3b627bc6055f0e9a6aa5bcce2ea9d4211863cc4828f8e22",
+      "bytes": 2296
+    },
     "B05_complete": false
   }
 }
