@@ -45,6 +45,11 @@ inline BoundaryRepairEnvelopeProbe::Json BoundaryRepairEnvelopeProbe::RunPricing
       s.Hash(c.SoftDeferEmptyAgeFrames);s.Hash(c.SoftDeferEmptyOwned);
       s.Hash(c.SoftDeferUnderfeetMarkEpoch);s.Hash(c.SoftDeferEmptyPrevSeen);
       s.Hash(c.SeaSeamRemeshCoalesceCols);s.Hash(c.PendingFaceDebtRepairSet_);
+#if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
+      // Unlike the empty hash list, deque retains a real proxy even in Release.
+      // Its default constructor has no map/blocks,but owns this typed request.
+      s.Add(sizeof(std::_Container_proxy));
+#endif
       return s.bytes;
     };
     ProceduralSettings settings;
