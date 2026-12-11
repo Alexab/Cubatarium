@@ -8382,5 +8382,14 @@
     },
     "status": "MEASURED_ACTUAL_CALLBACK_CENSUS_ADMISSION9_NOT_PUBLICATION",
     "B05_complete": false
+  },
+  "callback_readiness9_2026_12_11": {
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_CALLBACK_READINESS9_PROGRESS_2026_12_11.json",
+      "sha256": "7c3a2beff3fe28b1777288c6ddec24522a9c2ea6624bbce08ff133565c858916",
+      "bytes": 9653
+    },
+    "status": "MEASURED_READINESS9_NOT_PHYSICAL_ACCEPTANCE",
+    "B05_complete": false
   }
 }
