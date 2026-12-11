@@ -2,6 +2,7 @@
 #include "Test/BoundaryRepairEnvelopeFixture.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include <optional>
+#include <cstdio>
 
 namespace cutum
 {
@@ -67,6 +68,12 @@ inline BoundaryRepairEnvelopeProbe::Json BoundaryRepairEnvelopeProbe::RunPricing
           const auto one=own(c),all=total(c);
           queries=queries && observation::State.attempts==attempts;
           observation::State.fail_after=SIZE_MAX;
+          if (!(one.supported && !one.overflow && all.supported && !all.overflow && all.requested==observation::State.live))
+          {
+            std::fprintf(stderr,"pricing mismatch sample=%zu modeled=%zu observed=%zu owner=%zu requests=%zu\n",sample_count,all.requested,observation::State.live,one.requested,Watch::count);
+            for(size_t i=0;i<Watch::count&&i<Watch::requests.size();++i)
+              std::fprintf(stderr,"request[%zu]=%zu live_before=%zu\n",i,Watch::requests[i],Watch::live_before[i]);
+          }
           Require(one.supported && !one.overflow && all.supported && !all.overflow && all.requested==observation::State.live,"full source equals real allocator requests including constructor");
           Require(sample_count<samples.size(),"complete finite pricing samples");
           samples[sample_count++]={c.SeaSeamRemeshCoalesceCols.size(),c.SeaSeamRemeshCoalesceCols.bucket_count(),one.requested,all.requested,observation::State.live,attempts};
