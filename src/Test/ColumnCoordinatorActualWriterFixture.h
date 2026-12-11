@@ -240,6 +240,14 @@ inline Json Run(int selected,int prefix=-1,bool consume=false)
         {"demand_debt",after_demand?int(after_demand->face_debt_mask):0},
         {"data_preserved",data_ok()},{"publication",cache.GetPublishCount(coord)}};
       require(data_ok(),"actual consumer preserves original voxel/record data");
+      const auto renderable=world.GetColumnRenderableState(column);
+      out["continuation_prerequisites"]={
+        {"terrain_complete",world.IsTerrainColumnCompleteFast({coord.x,0,coord.z})},
+        {"column_record_present",store.Find(column)!=nullptr},
+        {"stage",static_cast<int>(renderable.stage)},
+        {"reason",static_cast<int>(renderable.reason)},
+        {"draw_ok",renderable.draw_ok},{"repair_ticket",renderable.has_repair_ticket},
+        {"stable_face_debt_only",renderable.stable_face_debt_only}};
       const int unfinished=world.CountUnfinishedVisualNear({coord.x,0,coord.z},0);
       const int admitted=world.AdmitUnfinishedVisualDemand(1);
       out["unfinished_continuation"]={{"census",unfinished},{"admitted",admitted},
