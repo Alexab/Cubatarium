@@ -15,6 +15,52 @@ struct Witness
   }
   struct Scope{explicit Scope(Witness &w){Active=&w;observation::BeforeAttempt=Observe;}~Scope(){observation::BeforeAttempt=nullptr;Active=nullptr;}};
 };
+inline Json RunSatisfiedAckControls()
+{
+  using Native=Shared::Native;
+  Json out={{"status","FAIL"},{"controls",Json::array()},{"B05_complete",false}};
+  try
+  {
+    Shared::Regime regime(2);Native::Deadline deadline;Native::Fixture f;
+    Native::Configure(f,LightingMode::Flat);Native::Require(Native::Finish(f)["complete"],"actual Flat physical predecessor");
+    auto &w=f.world;auto &mesh=w.GetMeshService();auto &store=w.GetRenderDemandStore();const auto coord=f.coord;
+    auto *record=store.Find(coord);Native::Require(record,"actual publication demand record exists");
+    const auto before=*record;const auto physical=mesh.GetCache().GetMeshPublishRevs(coord);
+    Native::Require(w.HasCurrentChunkSlicePublication(coord)&&physical.geom_rev>0&&physical.light_rev>0&&
+      before.published_geom_rev==physical.geom_rev&&before.published_light_rev==physical.light_rev&&
+      before.desired_geom_rev==0&&before.desired_light_rev==0&&!before.has_active_attempt&&before.published_coverage_gen==0,
+      "actual current publication with inactive absent desire and unknown coverage");
+    auto check=[&](const char *name,bool passed){out["controls"].push_back({{"name",name},{"passed",passed}});Native::Require(passed,name);};
+    check("actual_current_zero_desire_precondition",true);
+    Witness watch{w.GetColumnRecords()};DemandResult result;
+    {Witness::Scope observed(watch);result=store.NoteDemand(coord,physical.geom_rev,physical.light_rev,0,0,before.world_epoch,before.incarnation);}
+    record=store.Find(coord);
+    check("satisfied_ack_without_allocation_attempt_or_coverage",result==DemandResult::AlreadySatisfied&&watch.attempts==0&&
+      record->desired_geom_rev==physical.geom_rev&&record->desired_light_rev==physical.light_rev&&
+      record->active_attempt_id==before.active_attempt_id&&record->active_stage==before.active_stage&&!record->has_active_attempt&&
+      record->published_geom_rev==before.published_geom_rev&&record->published_light_rev==before.published_light_rev&&
+      record->desired_coverage_gen==before.desired_coverage_gen&&record->published_coverage_gen==before.published_coverage_gen&&
+      record->face_debt_mask==before.face_debt_mask&&record->world_epoch==before.world_epoch&&record->incarnation==before.incarnation);
+    check("repeated_satisfied_request_idempotent",store.NoteDemand(coord,physical.geom_rev,physical.light_rev,0,0,before.world_epoch,before.incarnation)==DemandResult::AlreadySatisfied&&!record->has_active_attempt);
+    w.GetBlockWorld().SetBlock({10,-40,8},8);Native::Settle(f);
+    mesh.MarkTerrainChunkMeshDirtySeamed({0,0,0},-48,-33,false,MeshRevisionBumpReason::PersistenceTerrainLoad);
+    const auto newer=mesh.GetChunkMeshRevision(coord);
+    result=store.NoteDemand(coord,newer,physical.light_rev,0,0,before.world_epoch,before.incarnation);record=store.Find(coord);
+    check("real_newer_geometry_is_not_satisfied",newer>physical.geom_rev&&result!=DemandResult::AlreadySatisfied&&record->desired_geom_rev==newer&&record->has_active_attempt);
+    const auto active=*record;
+    result=store.NoteDemand(coord,physical.geom_rev,physical.light_rev,0,0,before.world_epoch,before.incarnation);
+    check("older_satisfied_request_preserves_newer_active_desire",result==DemandResult::AlreadySatisfied&&record->desired_geom_rev==active.desired_geom_rev&&record->desired_light_rev==active.desired_light_rev&&record->has_active_attempt&&record->active_attempt_id==active.active_attempt_id);
+    Native::Require(store.NoteInstallResult(coord,InstallResult::RejectedRetryable,0,0,active.active_attempt_id),"normal retryable rejection retires actual active request");
+    const auto inactive=*record;result=store.NoteDemand(coord,physical.geom_rev,physical.light_rev,0,0,before.world_epoch,before.incarnation);
+    check("older_satisfied_request_preserves_newer_inactive_desire",!inactive.has_active_attempt&&result==DemandResult::AlreadySatisfied&&!record->has_active_attempt&&record->desired_geom_rev==inactive.desired_geom_rev&&record->desired_light_rev==inactive.desired_light_rev&&record->active_attempt_id==inactive.active_attempt_id);
+    mesh.RebuildChunkImmediate(w.GetBlockWorld(),w.GetBlockRegistry(),coord);
+    check("actual_rebuild_restores_current_data",w.HasCurrentChunkSlicePublication(coord)&&w.GetBlockWorld().GetBlock({10,-40,8})==8&&mesh.GetCache().GetMeshPublishRevs(coord).geom_rev==newer);
+    out["observed_allocations"]=watch.attempts;out["original_geometry"]=physical.geom_rev;out["newer_geometry"]=newer;
+    out["status"]="PASS_ACTUAL_SATISFIED_ACK7_CONTROLS_FULL_B05_OPEN";
+  }
+  catch(const std::exception &error){out["exception"]=error.what();}
+  return out;
+}
 inline Json Run(int selected,int prefix)
 {
   Json out={{"schema","b05-original-coverage-positive-allocation.v1"},{"status","FAIL"},{"selected_case",selected},{"selected_prefix",prefix},{"B05_complete",false}};

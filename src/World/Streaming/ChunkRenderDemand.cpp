@@ -571,6 +571,16 @@ DemandResult UChunkRenderDemandStore::NoteDemand(
 
   if (satisfied)
   {
+    // Synchronous publication can precede the first demand. Acknowledge its
+    // matching targets without starting work or replacing a retained desire.
+    if (!rec.has_active_attempt && rec.desired_geom_rev == 0 &&
+        rec.desired_light_rev == 0)
+    {
+      rec.desired_geom_rev = desired_geom_rev;
+      rec.desired_light_rev = desired_light_rev;
+      TraceDemandTransition(coord, before, rec,
+                            DemandTransitionKind::TargetAdvanced, now_ms);
+    }
     ++AlreadySatisfiedSkipN_;
     return DemandResult::AlreadySatisfied;
   }
