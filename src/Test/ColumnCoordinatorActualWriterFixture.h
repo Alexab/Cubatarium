@@ -240,6 +240,13 @@ inline Json Run(int selected,int prefix=-1,bool consume=false)
         {"demand_debt",after_demand?int(after_demand->face_debt_mask):0},
         {"data_preserved",data_ok()},{"publication",cache.GetPublishCount(coord)}};
       require(data_ok(),"actual consumer preserves original voxel/record data");
+      const int unfinished=world.CountUnfinishedVisualNear({coord.x,0,coord.z},0);
+      const int admitted=world.AdmitUnfinishedVisualDemand(1);
+      out["unfinished_continuation"]={{"census",unfinished},{"admitted",admitted},
+        {"dirty",cache.IsChunkMeshDirty(coord)},{"inflight",cache.HasInflightMeshBuild(coord)},
+        {"capture",cache.HasPendingCaptureWork(coord)},{"held",cache.IsSoftDeferHeld(coord)},
+        {"data_preserved",data_ok()},{"publication",cache.GetPublishCount(coord)}};
+      require(data_ok(),"actual census/admission preserves accepted data");
       out["status"]="MEASURED_ACTUAL_CALLBACK_CONSUMER_PHYSICAL_PUBLICATION_NOT_QUALIFIED";
     }
   }
