@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Chunks/ChunkDimensions.h"
 #include "World/Math/BlockTypes.h"
 #include "World/Math/GridMath.h"
 #include <algorithm>
