@@ -8490,5 +8490,14 @@
     },
     "status": "INCOMPLETE_CALLBACK_ADMISSION2_CURRENT_LIGHT_PROOF_OPEN",
     "B05_complete": false
+  },
+  "callback_mask18_2026_12_11": {
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_CALLBACK_MASK18_PROGRESS_2026_12_11.json",
+      "sha256": "0678754a5958f07e6038a45171da73f1075be752319f2b7c7522358f0dedfa10",
+      "bytes": 20906
+    },
+    "status": "PASS_SCOPED_MASK18_TARGET_PUBLICATIONS_FULL_B05_OPEN",
+    "B05_complete": false
   }
 }
