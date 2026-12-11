@@ -405,6 +405,48 @@ void CheckRepairNumericIngress()
   std::cout << "repair_numeric_ingress queue=" << queue_cases << " camera=" << camera_cases << std::endl;
 }
 
+
+void CheckRepairDependencyOrder()
+{
+  constexpr int low=std::numeric_limits<int>::min(), high=std::numeric_limits<int>::max();
+  const std::array<int,9> edges={low,low+1,low/16,-1,0,1,high/16,high-1,high};
+  auto distance=[](int a,int b)->uint64_t
+  {
+    const uint64_t ua=uint32_t(a)^uint32_t(0x80000000u),ub=uint32_t(b)^uint32_t(0x80000000u);
+    return ua>=ub?ua-ub:ub-ua;
+  };
+  auto oracle=[&](glm::ivec3 coord,glm::ivec3 focus,bool active)
+  {
+    const uint64_t horizontal=active?std::max(distance(coord.x,focus.x),distance(coord.z,focus.z)):0;
+    const uint64_t vertical=active?distance(coord.y,focus.y):0;
+    return std::tuple<uint64_t,uint64_t,int,int,int>{horizontal,vertical,coord.x,coord.y,coord.z};
+  };
+  size_t keys=0,vectors=0,budgets=0;
+  for(size_t index=0;index<edges.size();++index)for(bool active:{false,true})
+  {
+    const glm::ivec3 focus(edges[index],edges[(index+3)%9],edges[(index+6)%9]);
+    std::vector<glm::ivec3> actual,expected;
+    for(int x:edges)for(int y:edges)for(int z:edges)
+    {
+      const glm::ivec3 coord(x,y,z);
+      Expect(cutum::RepairDependencyOrderKey(coord,focus,active)==oracle(coord,focus,active),"dependency key exact independent unsigned-distance oracle");
+      actual.push_back(coord);++keys;
+    }
+    expected=actual;
+    std::sort(actual.begin(),actual.end(),[&](auto a,auto b){return cutum::RepairDependencyOrderKey(a,focus,active)<cutum::RepairDependencyOrderKey(b,focus,active);});
+    std::sort(expected.begin(),expected.end(),[&](auto a,auto b){return oracle(a,focus,active)<oracle(b,focus,active);});
+    Expect(actual==expected,"dependency full sorted order including XYZ ties");++vectors;
+  }
+  for(int budget:{low,-1,0,1,2,3,4,7,8,9,16,high-1,high})
+  {
+    const int64_t scaled=std::max<int64_t>(1,budget)*2;
+    const int64_t expected=std::min<int64_t>(16,std::max<int64_t>(4,scaled));
+    Expect(cutum::RepairDependencyEnqueueBudget(budget)==expected,"dependency budget preserves exact original mathematical threshold");++budgets;
+  }
+  Expect(keys==13122 && vectors==18 && budgets==13,"dependency order finite membership");
+  std::cout << "repair_dependency_order keys=" << keys << " vectors=" << vectors << " budgets=" << budgets << std::endl;
+}
+
 int main()
 {
   constexpr int sea = 48;
@@ -447,6 +489,7 @@ int main()
   CheckSeaSeamProfileDomains();
   CheckRepairBlockOriginsAndTraversal();
   CheckRepairNumericIngress();
+  CheckRepairDependencyOrder();
   std::cout << "terrain_mesh_dirty_seam_test: OK" << std::endl;
   return 0;
 }

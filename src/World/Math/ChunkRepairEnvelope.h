@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <limits>
 #include <optional>
+#include <tuple>
 
 namespace cutum
 {
@@ -64,6 +65,21 @@ inline int64_t ChunkRepairHorizontalDistance(glm::ivec2 first,glm::ivec2 second)
 {
   return std::max(ChunkRepairAxisDistance(first.x,second.x),
                   ChunkRepairAxisDistance(first.y,second.y));
+}
+
+inline auto RepairDependencyOrderKey(glm::ivec3 coord, glm::ivec3 focus,
+                                     bool focus_valid)
+{
+  const int64_t horizontal = focus_valid
+      ? ChunkRepairHorizontalDistance({coord.x, coord.z}, {focus.x, focus.z}) : 0;
+  const int64_t vertical = focus_valid ? ChunkRepairAxisDistance(coord.y, focus.y) : 0;
+  return std::tuple<int64_t, int64_t, int, int, int>{
+      horizontal, vertical, coord.x, coord.y, coord.z};
+}
+
+inline int RepairDependencyEnqueueBudget(int max_schedule_per_frame)
+{
+  return std::clamp(max_schedule_per_frame, 2, 8) * 2;
 }
 
 // Expand toward the world bound in wide arithmetic. The bound and the

@@ -5410,16 +5410,8 @@ void UChunkMeshCache::DrainMeshDependencyInvalidations(
             {
               const auto key = [this](glm::ivec3 coord)
               {
-                const int horizontal =
-                    MeshFocusValid
-                        ? std::max(std::abs(coord.x - MeshFocusGroundChunk.x),
-                                   std::abs(coord.z - MeshFocusGroundChunk.z))
-                        : 0;
-                const int vertical =
-                    MeshFocusValid ? std::abs(coord.y - MeshFocusGroundChunk.y)
-                                   : 0;
-                return std::tuple<int, int, int, int, int>{
-                    horizontal, vertical, coord.x, coord.y, coord.z};
+                return RepairDependencyOrderKey(
+                    coord, MeshFocusGroundChunk, MeshFocusValid);
               };
               return key(a) < key(b);
             });
@@ -5427,7 +5419,7 @@ void UChunkMeshCache::DrainMeshDependencyInvalidations(
   // Bound both transfers to an executable owner and retirement of already
   // current publications. Mesh admission/capture/GPU budgets stay unchanged.
   const int enqueue_budget =
-      std::clamp(std::max(1, max_schedule_per_frame) * 2, 4, 16);
+      RepairDependencyEnqueueBudget(max_schedule_per_frame);
   int enqueued = 0;
   const auto trace_dependency = [&](const char *event, glm::ivec3 coord,
                                     const char *reason_override = nullptr)
@@ -5572,8 +5564,8 @@ void UChunkMeshCache::DrainStaleLightRemeshDebt(UBlockWorld &world,
   for (const auto &entry : GreedyCache)
   {
     const glm::ivec3 coord = entry.first;
-    const int horiz = std::max(std::abs(coord.x - MeshFocusGroundChunk.x),
-                               std::abs(coord.z - MeshFocusGroundChunk.z));
+    const int64_t horiz = ChunkRepairHorizontalDistance(
+        {coord.x, coord.z}, {MeshFocusGroundChunk.x, MeshFocusGroundChunk.z});
     if (horiz > activation_radius || !HasDrawableGreedyMesh(coord))
     {
       continue;
@@ -5608,8 +5600,8 @@ void UChunkMeshCache::DrainStaleLightRemeshDebt(UBlockWorld &world,
   candidates.reserve(PendingStaleLightRemeshes_.size());
   for (const glm::ivec3 coord : PendingStaleLightRemeshes_)
   {
-    const int horiz = std::max(std::abs(coord.x - MeshFocusGroundChunk.x),
-                               std::abs(coord.z - MeshFocusGroundChunk.z));
+    const int64_t horiz = ChunkRepairHorizontalDistance(
+        {coord.x, coord.z}, {MeshFocusGroundChunk.x, MeshFocusGroundChunk.z});
     if (horiz <= activation_radius)
     {
       candidates.push_back(coord);
@@ -5624,16 +5616,8 @@ void UChunkMeshCache::DrainStaleLightRemeshDebt(UBlockWorld &world,
             {
               const auto key = [this](glm::ivec3 coord)
               {
-                const int horizontal =
-                    MeshFocusValid
-                        ? std::max(std::abs(coord.x - MeshFocusGroundChunk.x),
-                                   std::abs(coord.z - MeshFocusGroundChunk.z))
-                        : 0;
-                const int vertical =
-                    MeshFocusValid ? std::abs(coord.y - MeshFocusGroundChunk.y)
-                                   : 0;
-                return std::tuple<int, int, int, int, int>{
-                    horizontal, vertical, coord.x, coord.y, coord.z};
+                return RepairDependencyOrderKey(
+                    coord, MeshFocusGroundChunk, MeshFocusValid);
               };
               return key(a) < key(b);
             });
@@ -5733,8 +5717,8 @@ void UChunkMeshCache::DrainStaleLightRemeshDebt(UBlockWorld &world,
       }
       continue;
     }
-    const int horiz = std::max(std::abs(coord.x - MeshFocusGroundChunk.x),
-                               std::abs(coord.z - MeshFocusGroundChunk.z));
+    const int64_t horiz = ChunkRepairHorizontalDistance(
+        {coord.x, coord.z}, {MeshFocusGroundChunk.x, MeshFocusGroundChunk.z});
     // The stale-light probe samples drawable chunks through the complete lit
     // visual ring (up to activation_radius), while the old fallback only
     // reserved service for the two innermost chunks. Under sustained admission
