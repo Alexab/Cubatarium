@@ -2528,7 +2528,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M05_C07_FROZEN_AFFECTED_CHECKS",
+        "current_substep": "N14_II_M05_C07_NATIVE_DEPENDENCY_DISPOSITIONS",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -3059,7 +3059,7 @@
           "last_completed_case": "M04",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M05_C07_FROZEN_AFFECTED_CHECKS",
+          "current_substep": "M05_C07_NATIVE_DEPENDENCY_DISPOSITIONS",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -6893,7 +6893,7 @@
           },
           "M04_complete": true,
           "boundary_repair_execution": {
-            "status": "IN_PROGRESS_C07_FROZEN_AFFECTED_CHECKS",
+            "status": "IN_PROGRESS_C07_NATIVE_DEPENDENCY_DISPOSITIONS",
             "contract": {
               "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json",
               "sha256": "2e77750fdf92524125336d04b62df993539b2c86d049e4e4db22827df04fc630",
@@ -7454,6 +7454,24 @@
               "N14_complete": false,
               "full_S0_S6_complete": false,
               "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c06-source-controls-r1\\committed-acceptance-witness.json"
+            },
+            "C07_frozen_progress": {
+              "status": "PASS_COMMITTED_C07_FROZEN_ENVELOPE_NATIVE2_COMPONENT_SCOPE",
+              "path": "S4.02/A05/N14/M05/C07",
+              "receipt": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C07_FROZEN_PROGRESS_2026_12_12.json",
+                "sha256": "1eff87191c9a3a0f64c213b884bde72eafe9be5a94a0b3f69b8d11925ece95e5",
+                "bytes": 4164
+              },
+              "envelope_current": true,
+              "current_native_cases": 2,
+              "native_pending_dependency_rows": 70,
+              "C07_complete": false,
+              "M05_cases": "6/8",
+              "M05_complete": false,
+              "N14_complete": false,
+              "full_S0_S6_complete": false,
+              "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c07-frozen-r1\\committed-progress-witness.json"
             }
           }
         }
@@ -8183,7 +8201,7 @@
         "raw_refs_verified": 2458,
         "agent_count_launched": 0
       },
-      "next_action": "S4.02 -> A05 -> N14 -> M05 -> C07 frozen affected Release/source dependency checks. C06 accepted only with required committed witness:4 actual boundary cases legacy/compat/default face-debt and legacy face-mask,real production-source omission->expected FAIL with identical retained data/repair/request arrays->exact byte restoration PASS;6 coordinator context groups,9 record lifecycle groups,8 passive queries per state under ordinary refusal allocate0 and preserve strong owners;current common birth and actual coordinator pricing;actual established edit-halo Full physical current mesh/inputs/settled light/live binding. Original wrong peer-edit fixture physical FAIL retained with actual25 unknown peer inputs;registered existing C04 edit-halo route amendment,not production change or weaker gates. Canonical Release/provenance PASS;independent107-reference/12-reader-control join PASS. M05 now6/8(C01-C06),C07/C08 remain;N14 4/8,A05 13/32,35/42 packages,23 open cards unchanged. Register finite C07 routes and exact accepted dependency reuse before execution;then C08 full M05 aggregate/commit witness. M06/M07/M08,N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and all stage exits remain. C_MATRIX,V12 numeric protocol,A10 provider proof still gate forecast. No audit restart,OS/disk enumeration,Debug,agents or unsupported global-N/native-matrix/performance/GPU-parity PASS."
+      "next_action": "S4.02 -> A05 -> N14 -> M05 -> C07 original native dependency dispositions. Current frozen --boundary-repair-envelope PASS;canonical app Full/Flat U34/U35 via engine_smoke_run->flight_sim_run PASS with original native reader,actual GL/pipeline/operation/repeat/current consumer,normal/generation shutdown,source world75/config exact restoration. Whole scoped smoke remains UNTESTED for full visual/performance by design,not a whole S6 PASS. Same whole compile snapshot permits accepted C06 birth/lifecycle/coordinator/source/control/pricing and C05 lifecycle22 proof reuse;independent343 references/6 reader controls PASS. C07_NATIVE_DEPENDENCY_TABLE lists original72 native rows in8 families:current2 PASS,other70 PENDING changed-source proof or targeted execution,not70 automatically scheduled tests. Next bind coordinator-pipeline2 and coordinator-coverage13 to shared actual C04 functions/consumer/current GL proof;then g02(1),g03(4),g04(10),g05(other30),legacy-enclosure6,trusted4 to exact finite fixture domain and changed arithmetic/coalescing/approach/reset source dependencies. Reuse only with property-specific source proof;execute only unresolved affected rows;no blanket replay or source-equality claim for changed behavior. Then C07 acceptance and C08 full M05 aggregate/commit witness. M05 remains6/8(C01-C06),C07/C08 OPEN;N14 4/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve full M06/M07/M08,N15/N16/P3/P4/A03-A11/V01-V14/S0-S6 scope and exits. Full final N14 Release matrix remains M07;C_MATRIX,V12 numeric protocol,A10 final provider proof gate forecast. No audit restart,OS/disk enumeration,Debug,agents or unsupported global-N/GPU-parity/performance PASS."
     },
     {
       "id": "A06",
@@ -12308,7 +12326,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C07 frozen affected Release/source dependency checks. C06 accepted only with required committed witness:4 actual boundary cases legacy/compat/default face-debt and legacy face-mask,real production-source omission->expected FAIL with identical retained data/repair/request arrays->exact byte restoration PASS;6 coordinator context groups,9 record lifecycle groups,8 passive queries per state under ordinary refusal allocate0 and preserve strong owners;current common birth and actual coordinator pricing;actual established edit-halo Full physical current mesh/inputs/settled light/live binding. Original wrong peer-edit fixture physical FAIL retained with actual25 unknown peer inputs;registered existing C04 edit-halo route amendment,not production change or weaker gates. Canonical Release/provenance PASS;independent107-reference/12-reader-control join PASS. M05 now6/8(C01-C06),C07/C08 remain;N14 4/8,A05 13/32,35/42 packages,23 open cards unchanged. Register finite C07 routes and exact accepted dependency reuse before execution;then C08 full M05 aggregate/commit witness. M06/M07/M08,N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and all stage exits remain. C_MATRIX,V12 numeric protocol,A10 provider proof still gate forecast. No audit restart,OS/disk enumeration,Debug,agents or unsupported global-N/native-matrix/performance/GPU-parity PASS.",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C07 original native dependency dispositions. Current frozen --boundary-repair-envelope PASS;canonical app Full/Flat U34/U35 via engine_smoke_run->flight_sim_run PASS with original native reader,actual GL/pipeline/operation/repeat/current consumer,normal/generation shutdown,source world75/config exact restoration. Whole scoped smoke remains UNTESTED for full visual/performance by design,not a whole S6 PASS. Same whole compile snapshot permits accepted C06 birth/lifecycle/coordinator/source/control/pricing and C05 lifecycle22 proof reuse;independent343 references/6 reader controls PASS. C07_NATIVE_DEPENDENCY_TABLE lists original72 native rows in8 families:current2 PASS,other70 PENDING changed-source proof or targeted execution,not70 automatically scheduled tests. Next bind coordinator-pipeline2 and coordinator-coverage13 to shared actual C04 functions/consumer/current GL proof;then g02(1),g03(4),g04(10),g05(other30),legacy-enclosure6,trusted4 to exact finite fixture domain and changed arithmetic/coalescing/approach/reset source dependencies. Reuse only with property-specific source proof;execute only unresolved affected rows;no blanket replay or source-equality claim for changed behavior. Then C07 acceptance and C08 full M05 aggregate/commit witness. M05 remains6/8(C01-C06),C07/C08 OPEN;N14 4/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve full M06/M07/M08,N15/N16/P3/P4/A03-A11/V01-V14/S0-S6 scope and exits. Full final N14 Release matrix remains M07;C_MATRIX,V12 numeric protocol,A10 final provider proof gate forecast. No audit restart,OS/disk enumeration,Debug,agents or unsupported global-N/GPU-parity/performance PASS.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -13297,5 +13315,24 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c06-source-controls-r1\\committed-acceptance-witness.json"
+  },
+  "prior_next_action_before_m05_c07_frozen_progress_2026_12_12": "S4.02 -> A05 -> N14 -> M05 -> C07 frozen affected Release/source dependency checks. C06 accepted only with required committed witness:4 actual boundary cases legacy/compat/default face-debt and legacy face-mask,real production-source omission->expected FAIL with identical retained data/repair/request arrays->exact byte restoration PASS;6 coordinator context groups,9 record lifecycle groups,8 passive queries per state under ordinary refusal allocate0 and preserve strong owners;current common birth and actual coordinator pricing;actual established edit-halo Full physical current mesh/inputs/settled light/live binding. Original wrong peer-edit fixture physical FAIL retained with actual25 unknown peer inputs;registered existing C04 edit-halo route amendment,not production change or weaker gates. Canonical Release/provenance PASS;independent107-reference/12-reader-control join PASS. M05 now6/8(C01-C06),C07/C08 remain;N14 4/8,A05 13/32,35/42 packages,23 open cards unchanged. Register finite C07 routes and exact accepted dependency reuse before execution;then C08 full M05 aggregate/commit witness. M06/M07/M08,N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and all stage exits remain. C_MATRIX,V12 numeric protocol,A10 provider proof still gate forecast. No audit restart,OS/disk enumeration,Debug,agents or unsupported global-N/native-matrix/performance/GPU-parity PASS.",
+  "n14_m05_c07_frozen_progress_2026_12_12": {
+    "status": "PASS_COMMITTED_C07_FROZEN_ENVELOPE_NATIVE2_COMPONENT_SCOPE",
+    "path": "S4.02/A05/N14/M05/C07",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C07_FROZEN_PROGRESS_2026_12_12.json",
+      "sha256": "1eff87191c9a3a0f64c213b884bde72eafe9be5a94a0b3f69b8d11925ece95e5",
+      "bytes": 4164
+    },
+    "envelope_current": true,
+    "current_native_cases": 2,
+    "native_pending_dependency_rows": 70,
+    "C07_complete": false,
+    "M05_cases": "6/8",
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c07-frozen-r1\\committed-progress-witness.json"
   }
 }
