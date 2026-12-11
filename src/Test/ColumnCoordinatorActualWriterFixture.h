@@ -83,7 +83,7 @@ struct Regime
   explicit Regime(int n){ChunkDemandCutoverEnabled()=false;ChunkDemandAuthorityEnabled()=n!=0;ChunkDemandCutoverEnabled()=n==2;}
   ~Regime(){ChunkDemandCutoverEnabled()=false;ChunkDemandAuthorityEnabled()=authority;ChunkDemandCutoverEnabled()=cutover;}
 };
-inline Json Run(int selected,int prefix=-1,bool consume=false)
+inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false)
 {
   Json out={{"schema","column-coordinator-actual-writers-b05.v1"},{"status","FAIL"},
     {"selected_case",selected},{"selected_prefix",prefix},{"B05_complete",false},
@@ -111,7 +111,15 @@ inline Json Run(int selected,int prefix=-1,bool consume=false)
     const glm::ivec3 coord=hold?glm::ivec3(0):glm::ivec3(-20,-3,30);
     const glm::ivec2 column(coord.x,coord.z),retained(70,70);
     const glm::ivec3 target(coord.x*16+1,coord.y*16+1,coord.z*16+1),data(1000,target.y,-1000);
-    if(!hold)world.GetBlockWorld().SetVerticalProfile({-64,-17,-40});
+    if(aligned)
+    {
+      require(consume&&!hold,"aligned variant restricted to actual debt consumers");
+      auto procedural=world.GetProceduralSettings();
+      procedural.MinHeight=-64;procedural.MaxHeight=-17;procedural.SeaLevel=-40;
+      world.SetProceduralSettings(procedural,false);
+      world.SetSpawnPoint(glm::vec3(target));
+    }
+    else if(!hold)world.GetBlockWorld().SetVerticalProfile({-64,-17,-40});
     world.GetBlockWorld().SetBlock(target,8);world.GetBlockWorld().SetBlock(data,8);
     auto settings=world.GetRenderSettings();settings.Lighting=mode;settings.LightingModeExplicit=true;
     settings.AsyncMeshing=false;settings.GpuPackedMeshing=false;world.SetRenderSettings(settings);
@@ -241,6 +249,11 @@ inline Json Run(int selected,int prefix=-1,bool consume=false)
         {"data_preserved",data_ok()},{"publication",cache.GetPublishCount(coord)}};
       require(data_ok(),"actual consumer preserves original voxel/record data");
       const auto renderable=world.GetColumnRenderableState(column);
+      const auto focus=world.GetPreferredLoadFocusBlock();
+      out["consumer_fixture"]={{"aligned",aligned},{"focus",{focus.x,focus.y,focus.z}},
+        {"min_height",world.GetProceduralSettings().MinHeight},
+        {"max_height",world.GetProceduralSettings().MaxHeight},
+        {"sea_level",world.GetProceduralSettings().SeaLevel}};
       out["continuation_prerequisites"]={
         {"terrain_complete",world.IsTerrainColumnCompleteFast({coord.x,0,coord.z})},
         {"column_record_present",store.Find(column)!=nullptr},

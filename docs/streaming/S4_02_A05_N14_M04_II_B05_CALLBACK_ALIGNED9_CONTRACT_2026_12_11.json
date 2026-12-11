@@ -1,0 +1,12 @@
+{
+  "status": "REGISTERED_BEFORE_ALIGNED_FIXTURE_IMPLEMENTATION",
+  "cases": [9,10,11,12,13,20,21,28,29],
+  "setup": "Separate opt-in fixture variant: before voxel creation and original callback, SetProceduralSettings with MinHeight=-64, MaxHeight=-17, SeaLevel=-40; SetSpawnPoint to original target. Original variant remains unchanged. No readiness, generation or publication writes.",
+  "command": "world_owned_storage_test.exe --column-coordinator-consumer-aligned <case> -1 <raw.json>",
+  "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+  "case_timeout_seconds": 30,
+  "build_timeout_seconds": 600,
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-callback-aligned-r1",
+  "gates": ["Original producer semantic and same-input checks remain passing", "Matching template and BlockWorld profile before callback", "Actual preferred focus recorded", "Read real renderable prerequisites before actual census/admission", "Accepted voxel and record data preserved"],
+  "qualification": "Consumer prerequisite/admission measurement only. Physical publication, B05 and full S0-S6 remain open. Unexpected failure retained and investigated before extending cases."
+}
