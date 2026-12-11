@@ -49,6 +49,8 @@ inline Json Run(int selected,int prefix)
       {observation::Scope denied(static_cast<size_t>(prefix));Witness::Scope observed(watch);
         try{Shared::Operation(f);}catch(const std::bad_alloc &){propagated=true;}}
       const auto counts=observation::Snapshot();refusals=counts.refusals;
+      out["attempts"]=watch.attempts;out["ordinary_refusals"]=refusals;out["bad_alloc_propagated"]=propagated;
+      out["request_sizes"]=Json::array();for(size_t n=0;n<std::min(watch.attempts,watch.sizes.size());++n)out["request_sizes"].push_back(watch.sizes[n]);
       out["refusal_operation"]=Shared::Inspect(f);out["refusal_owner"]=Shared::RefusalOwners(f);out["before_owner"]=before_owner;
       const auto &s=out["refusal_operation"];const auto &owner_state=out["refusal_owner"];
       out["accepted_before_retry"]=s["data_preserved"]&&s["accepted_record_preserved"]&&s["other_y_debt_preserved"]&&s["predecessor_preserved"]&&
@@ -61,7 +63,7 @@ inline Json Run(int selected,int prefix)
     out["source_before_node"]=watch.semantic;out["record_node_requests"]=watch.nodes;
     Shared::Native::Require(watch.attempts<watch.sizes.size()&&watch.nodes<watch.origins.size(),"finite measured physical request sequence");
     Json origins=Json::array();for(size_t n=0;n<watch.nodes;++n)origins.push_back(static_cast<unsigned>(watch.origins[n]));out["cold_producer_kinds"]=origins;
-    Json sizes=Json::array();if(prefix<0)for(size_t n=0;n<watch.attempts;++n)sizes.push_back(watch.sizes[n]);out["request_sizes"]=sizes;
+    Json sizes=Json::array();for(size_t n=0;n<watch.attempts;++n)sizes.push_back(watch.sizes[n]);out["request_sizes"]=sizes;
     Shared::Native::Require(watch.semantic&&out["operation"]["complete"],"actual original physical positive/source");
     out["consumer"]=Shared::Finish(f);Shared::Native::Require(out["consumer"]["complete"],"actual current physical successor");
     out["physical_seconds"]=std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count();
