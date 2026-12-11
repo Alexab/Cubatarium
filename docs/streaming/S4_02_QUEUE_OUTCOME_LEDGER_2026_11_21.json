@@ -8925,5 +8925,20 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-block-bands-r1\\committed-progress-witness.json"
+  },
+  "n14_m05_direct_distance_progress_2026_12_11": {
+    "status": "PASS_SCOPED_M05_EXACT_DIRECT_DISTANCE_AND_CURRENT_RELEASE",
+    "path": "S4.02/A05/N14/M05/C02",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_DIRECT_DISTANCE_PROGRESS_2026_12_11.json",
+      "sha256": "1acdf95e667f2f2620096d9d80d45592d14450ee3764adb35c6fd27130eddeda",
+      "bytes": 3015
+    },
+    "direct_distance_component_complete": true,
+    "C02_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-direct-distance-r1\\committed-progress-witness.json"
   }
 }
