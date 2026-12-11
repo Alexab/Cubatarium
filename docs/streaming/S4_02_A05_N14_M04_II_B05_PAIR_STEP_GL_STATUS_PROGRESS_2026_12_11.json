@@ -1,0 +1,51 @@
+{
+  "status": "VERIFIED_GL_CONTEXT_UNAVAILABLE_PAIR_CASE_NOT_EXECUTED",
+  "head": "9cc8189a13963e1379192cd68593ca1261492065",
+  "source_sha256": "f53a7e9dd913fbfa5a446598a0fa7beb391bea9a33c768662a8889ee3af608c1",
+  "Release_build_passed": true,
+  "actual_GLFW_error": "root fixture actual GL context: 65542 WGL: The driver does not appear to support OpenGL",
+  "pair_steps_physically_qualified": false,
+  "original_refusal_positions_newly_passed": 0,
+  "prior_unique_original_positions_with_pass_evidence": 572,
+  "unique_original_positions_with_pass_evidence": 572,
+  "remaining_original_physical_cutoffs": 245,
+  "full817_complete": false,
+  "native_complete": false,
+  "B05_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "whole_N_qualified": false,
+  "verified_reference_count": 11,
+  "schema": "s4.02.b05-pair-step-gl-status-progress.v1",
+  "date": "2026-12-11",
+  "tested_head": "9cc8189a13963e1379192cd68593ca1261492065",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pair-steps-r2\\independent-verification.json",
+    "sha256": "38d6ad46980ad8f5e20902cb94ada5f120aefb8a3e778612a1ef40d6172ba48c",
+    "bytes": 3638
+  },
+  "source_freeze": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pair-steps-r2\\source-freeze.json",
+    "sha256": "10fc79915f810286615c22bafb7c8f363f303c8d6de8f05c1ac885c9cd4464d4",
+    "bytes": 366319
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PHYSICAL817_REFUSALS_2026_12_11.json",
+    "sha256": "42b398081051c7f31baa1b4bb5dbb6e6a5d747706a3671eb171a56b27a4a667d",
+    "bytes": 44235
+  },
+  "pipeline_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PIPELINE31_REFUSALS_2026_12_11.json",
+    "sha256": "eeab1e3697a8468385cb6cdacbf8a542b65cc1313b8d7d26552820678debd1d4",
+    "bytes": 4490
+  },
+  "repair_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PAIR_OPERATION_STEPS_2026_12_11.json",
+    "sha256": "7599a32c03791d22d340b90af8d978ed60b884569b93e7d45fe21680a38c2251",
+    "bytes": 1514
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-pair-steps-r2/checkpoint-pair-gl-r2/b05-pair-step-gl-status.json",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "next_action": "A05.N14.M04.II.B05 pair O48/O49 fixed-POD operation step observation registered/implemented,no new measured allocation or production field. Bits distinguish actual first/second call entry/return,real BeginFrame return,final capture;returned call is not a committed publication. Release build PASS. Actual physical qualification NOT EXECUTED:both initial and retry O48 windows fail before case/report;diagnostic-only test context change exposes actual GLFW65542 WGL driver does not appear to support OpenGL. Existing genuine3.3 core context requirements unchanged,no fake capabilities/headless substitution or readiness relaxation. Immutable11refs verify Release build and precise pre-case environment failure;raw case report absent. Original572 individual physical positions remain accepted,245 remaining(pair159/vertical86),no new original cutoff or pair positive accepted on this source. NEXT revalidate actual GL context when available in current Windows session,then original pair positive arrays79/80 and strict same-frame1 versus next-frame2 admission before refusal implementation. Do not retry active processes or regenerate accepted evidence blindly;current failed processes are terminal. Meanwhile finite source-only continuation contract can proceed from exact operation step/owner requirements;no pair recovery claim until actual GL evidence. Do not repeat already executed publication or fabricate historical frame boundary;track unexecuted second producer after first-call propagation and naturally scheduled callbacks. Full original S0-S6 remains active;this first environment condition is not goal blocked/complete. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds."
+}

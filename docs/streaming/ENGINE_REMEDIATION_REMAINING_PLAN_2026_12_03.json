@@ -3154,7 +3154,7 @@
             "last_completed_case": "B04",
             "last_completed_phase": "M04.I",
             "current_phase": "M04.II",
-            "current_substep": "B05_C04_PAIR159_VERTICAL86",
+            "current_substep": "B05_C04_PAIR_STEPS_GL_REVALIDATION",
             "B01_complete": true,
             "B02_complete": true,
             "M04_complete": false,
@@ -6624,6 +6624,29 @@
                 "bytes": 4906
               },
               "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-scene-recovery-r1/checkpoint-scene-r1/b05-scene-recovery.json"
+            },
+            "b05_pair_step_gl_status_progress": {
+              "status": "VERIFIED_GL_CONTEXT_UNAVAILABLE_PAIR_CASE_NOT_EXECUTED",
+              "Release_build_passed": true,
+              "actual_GLFW_error": "root fixture actual GL context: 65542 WGL: The driver does not appear to support OpenGL",
+              "pair_steps_physically_qualified": false,
+              "original_refusal_positions_newly_passed": 0,
+              "prior_unique_original_positions_with_pass_evidence": 572,
+              "unique_original_positions_with_pass_evidence": 572,
+              "remaining_original_physical_cutoffs": 245,
+              "full817_complete": false,
+              "native_complete": false,
+              "B05_complete": false,
+              "M04_complete": false,
+              "N14_complete": false,
+              "whole_N_qualified": false,
+              "verified_reference_count": 11,
+              "certificate": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PAIR_STEP_GL_STATUS_PROGRESS_2026_12_11.json",
+                "sha256": "651c0dd92688f37dfbf0929f9fef77ad3963379d3f765bd0c3652d92fbfb115b",
+                "bytes": 4754
+              },
+              "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-pair-steps-r2/checkpoint-pair-gl-r2/b05-pair-step-gl-status.json"
             }
           }
         }
@@ -7353,7 +7376,7 @@
         "raw_refs_verified": 2458,
         "agent_count_launched": 0
       },
-      "next_action": "A05.N14.M04.II.B05 original O46 unknown28/O47 recreated-insufficient32 all60 cutoffs PASS,original exact prefixes retained. Release build PASS;separate actual original rejection/normal recovery controls2 and focused real consumer first-refusal owner PASS. All13 affected original coverage positive arrays581 rerun exact,strict original Configure/Operation/OperationComplete unchanged. Ancillary recovery budget registered as two125-section visit tranches rounded32 existing8-visit quanta,not universal performance bound;original physical10seconds enforced throughout. Original8 control FAIL/continuation history preserved. Selected refusal still retains exact original corner publication/data/record;after global normal maintenance require target/corner voxel8,same accepted corner record/VoxelsReady,actual current corner publication and inputs with publication>=prior. Historical combined count-equality flag retained separately,not treated as voxel loss. No additional production scheduler change:O47 finite backlog was measured,not deadlock. Actual publisher coverage meets retained nonzero original subscriber wait;actual target successor and face debt resolved through genuine consumers. Independent316 immutable refs. Prior512 positions not replayed;now572 unique original physical positions have individual PASS evidence across qualified historical/current sources,245 remain. Coverage original O39-O47 total336/581 positions complete. NEXT original O48 same-frame pair79 and O49 next-frame pair80,then O50/O51 vertical43+43. Register finite recovery/admission/callback/frame semantics before fixture extension,retain original arrays/producer operations/positive criteria,actual partial accepted ownership and real frame coalescing;stop first actual failure. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds."
+      "next_action": "A05.N14.M04.II.B05 pair O48/O49 fixed-POD operation step observation registered/implemented,no new measured allocation or production field. Bits distinguish actual first/second call entry/return,real BeginFrame return,final capture;returned call is not a committed publication. Release build PASS. Actual physical qualification NOT EXECUTED:both initial and retry O48 windows fail before case/report;diagnostic-only test context change exposes actual GLFW65542 WGL driver does not appear to support OpenGL. Existing genuine3.3 core context requirements unchanged,no fake capabilities/headless substitution or readiness relaxation. Immutable11refs verify Release build and precise pre-case environment failure;raw case report absent. Original572 individual physical positions remain accepted,245 remaining(pair159/vertical86),no new original cutoff or pair positive accepted on this source. NEXT revalidate actual GL context when available in current Windows session,then original pair positive arrays79/80 and strict same-frame1 versus next-frame2 admission before refusal implementation. Do not retry active processes or regenerate accepted evidence blindly;current failed processes are terminal. Meanwhile finite source-only continuation contract can proceed from exact operation step/owner requirements;no pair recovery claim until actual GL evidence. Do not repeat already executed publication or fabricate historical frame boundary;track unexecuted second producer after first-call propagation and naturally scheduled callbacks. Full original S0-S6 remains active;this first environment condition is not goal blocked/complete. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds."
     },
     {
       "id": "A06",
@@ -11242,5 +11265,28 @@
       "bytes": 4906
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-scene-recovery-r1/checkpoint-scene-r1/b05-scene-recovery.json"
+  },
+  "a05_n14_m04_b05_pair_step_gl_status_progress_2026_12_11": {
+    "status": "VERIFIED_GL_CONTEXT_UNAVAILABLE_PAIR_CASE_NOT_EXECUTED",
+    "Release_build_passed": true,
+    "actual_GLFW_error": "root fixture actual GL context: 65542 WGL: The driver does not appear to support OpenGL",
+    "pair_steps_physically_qualified": false,
+    "original_refusal_positions_newly_passed": 0,
+    "prior_unique_original_positions_with_pass_evidence": 572,
+    "unique_original_positions_with_pass_evidence": 572,
+    "remaining_original_physical_cutoffs": 245,
+    "full817_complete": false,
+    "native_complete": false,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "verified_reference_count": 11,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PAIR_STEP_GL_STATUS_PROGRESS_2026_12_11.json",
+      "sha256": "651c0dd92688f37dfbf0929f9fef77ad3963379d3f765bd0c3652d92fbfb115b",
+      "bytes": 4754
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-pair-steps-r2/checkpoint-pair-gl-r2/b05-pair-step-gl-status.json"
   }
 }
