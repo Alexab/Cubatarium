@@ -8445,5 +8445,14 @@
     },
     "status": "INCOMPLETE_CALLBACK_COVERAGE2_RETAINED_UNKNOWN_PEER_OWNERS",
     "B05_complete": false
+  },
+  "callback_peer_edit2_fail_2026_12_11": {
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_CALLBACK_PEER_EDIT2_FAIL_2026_12_11.json",
+      "sha256": "ce7e75562bb3ac6af8a5a1b41f7a90911138647abe72995a2ed3e494e8b7cabb",
+      "bytes": 2036
+    },
+    "status": "FAIL_PEER_EDIT_FIXTURE_UNSUPPORTED_VERTICAL_RANGE",
+    "B05_complete": false
   }
 }
