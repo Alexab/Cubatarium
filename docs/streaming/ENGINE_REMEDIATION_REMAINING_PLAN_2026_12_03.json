@@ -3154,7 +3154,7 @@
             "last_completed_case": "B04",
             "last_completed_phase": "M04.I",
             "current_phase": "M04.II",
-            "current_substep": "B05_C04_CPU_O38_3_COMPLETION_OWNERSHIP_THEN_COVERAGE581",
+            "current_substep": "B05_C04_COVERAGE581",
             "B01_complete": true,
             "B02_complete": true,
             "M04_complete": false,
@@ -5005,6 +5005,44 @@
                 "bytes": 5948
               },
               "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-kick-notice-retry-r2/checkpoint-handoff-r1/b05-kick-handoff-notice.json"
+            },
+            "b05_flat_completion_retry_progress": {
+              "status": "PASS_ORIGINAL_CPU3_10_FLAT_DELIVERY_RETRY_POSITIVE11_COVERAGE581_OPEN",
+              "actual_original_positive_cases": 1,
+              "original_positive_array_size": 11,
+              "actual_original_refusals_passed": 8,
+              "actual_original_refusal_prefixes": [
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ],
+              "CPU3_uncommitted_returned_delivery_fixed": true,
+              "original_positive_array_unchanged": true,
+              "actual_current_cpu_litcommitted_no_gpu": true,
+              "historical_CPU3_FAIL_preserved": true,
+              "prior_unique_original_positions_with_pass_evidence": 228,
+              "unique_original_positions_with_pass_evidence": 236,
+              "remaining_original_physical_cutoffs": 581,
+              "all_original_pipeline31_have_individual_pass_evidence": true,
+              "full_current_pipeline_qualification_complete": false,
+              "full817_complete": false,
+              "native_complete": false,
+              "B05_complete": false,
+              "M04_complete": false,
+              "N14_complete": false,
+              "whole_N_qualified": false,
+              "verified_reference_count": 52,
+              "certificate": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_FLAT_COMPLETION_RETRY_PROGRESS_2026_12_11.json",
+                "sha256": "32b8060198d2285963fe0fd74f2b56c4dfd9ba1e97425adcdff6f40e775a3045",
+                "bytes": 4667
+              },
+              "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-flat-completion-retry-r1/checkpoint-handoff-r1/b05-flat-completion-retry.json"
             }
           }
         }
@@ -5734,7 +5772,7 @@
         "raw_refs_verified": 2458,
         "agent_count_launched": 0
       },
-      "next_action": "A05.N14.M04.II.B05 original O37/16..19 all4 and O38/0..2 all3 refusals PASS,current original GPU positive20 unchanged. GPU packet38872 and reserved delivery38952 compiled footprints unchanged;no new dynamic owner. First notice-only repair actual16 FAIL retained:deque move construction itself allocates48/128 before queue ownership. Empty destination construction now precedes noexcept assignment;on refusal kicked packet/ticket/credits/capture persist in existing preallocated GpuDelivery kick_handoff role,normal quantum transfers it back before validated notice/counter/finish. None/Stage/Extract/Progress field fits padding;step advances after successful original metadata,storage refusal returns quietly with real kick/timing counters preserved;never redispatch compute to retry notices. Owner queries/counts/radius/catalog roots/requested storage/cancellation/settings retirement/drop recognize handoff;no publish call on handoff. Original16/17 real handoff stepStage/ticket,18 queuedExtract,19 queuedProgress;normal real current GPU publication and exactly kick+finish progress2. CPU0..2 real fallback sourceLitCommitted21,current CPU publication/no GPU token/progress. Independent60 references,exact original prefixes/real refusals/retained prior/data/identity and normal bounded recovery. Actual next O38/3 FAIL retained:Flat cpu_greedy ready result consumed from worker ring,16-byte refusal before publication loses local completed batch with Active2 only;old CPU pub1/data intact,no returned/result/dirty/delivery owner. NEXT map ApplyMeshResult/DrainMeshCompletions ordinary failure boundary;retain decoded Flat completion batch/credit across pre-commit allocation refusal and use existing ReturnedMeshResults normal retry,extend applicable Flat validated publication ownership without weakening actual input/capture/cancel gates or adding allocation requests. Then original CPU3..10 (8),then coverage581. Prior221 not replayed;now228 unique original positions have individual PASS evidence across qualified historical/current sources,589 remain. Full current aggregate/native/source/recovery qualification still OPEN. Need same-call recovery-source/ownership joins,callback-only31 physical consumers,unknown+insufficient normal recovery,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. Keep remaining targeted owner-query joins (including LitApplyMeshProbe actual handoff state) before final current qualification. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds."
+      "next_action": "A05.N14.M04.II.B05 original CPU O38/3..10 all8 PASS,current original positive11 unchanged. Actual precommit decoded Flat completion returns through existing ReturnedMeshResults and retains active revision/credit on allocation refusal;normal bounded consumers publish current CPU mesh from SourceLitCommitted21 without GPU token/progress. Flat validated publication ownership uses actual Flat/Baked input classification and existing revision/capture/cancel gates,no new dynamic owner or allocation request. LitApplyMeshProbe now queries actual GPU delivery role. Historical CPU3 FAIL retained. Independent52 references. Requested remaining22 pipeline positions now all have individual PASS evidence;all original pipeline31 individual positions complete across scoped qualified historical/current sources. Prior228 not replayed;236 unique original physical positions have PASS evidence,coverage581 remain. NEXT original O39-O51 coverage581,finite actual refusal/recovery contract before code,original arrays/order frozen. Retain real data/records/owners,normal bounded consumers,current successor and actual frame coalescing;unknown/insufficient rejection requires separate real normal recovery. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds."
     },
     {
       "id": "A06",
@@ -8004,5 +8042,43 @@
       "bytes": 5948
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-kick-notice-retry-r2/checkpoint-handoff-r1/b05-kick-handoff-notice.json"
+  },
+  "a05_n14_m04_b05_flat_completion_retry_progress_2026_12_11": {
+    "status": "PASS_ORIGINAL_CPU3_10_FLAT_DELIVERY_RETRY_POSITIVE11_COVERAGE581_OPEN",
+    "actual_original_positive_cases": 1,
+    "original_positive_array_size": 11,
+    "actual_original_refusals_passed": 8,
+    "actual_original_refusal_prefixes": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "CPU3_uncommitted_returned_delivery_fixed": true,
+    "original_positive_array_unchanged": true,
+    "actual_current_cpu_litcommitted_no_gpu": true,
+    "historical_CPU3_FAIL_preserved": true,
+    "prior_unique_original_positions_with_pass_evidence": 228,
+    "unique_original_positions_with_pass_evidence": 236,
+    "remaining_original_physical_cutoffs": 581,
+    "all_original_pipeline31_have_individual_pass_evidence": true,
+    "full_current_pipeline_qualification_complete": false,
+    "full817_complete": false,
+    "native_complete": false,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "verified_reference_count": 52,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_FLAT_COMPLETION_RETRY_PROGRESS_2026_12_11.json",
+      "sha256": "32b8060198d2285963fe0fd74f2b56c4dfd9ba1e97425adcdff6f40e775a3045",
+      "bytes": 4667
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-flat-completion-retry-r1/checkpoint-handoff-r1/b05-flat-completion-retry.json"
   }
 }
