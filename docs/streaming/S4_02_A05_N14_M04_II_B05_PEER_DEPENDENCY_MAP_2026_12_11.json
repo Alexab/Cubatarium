@@ -1,0 +1,145 @@
+{
+  "status": "SOURCE_DEPENDENCY_LOCALIZATION_CONFIRMED_RUNTIME_REPAIR_OPEN",
+  "source_head": "cdccca97e9c416137982e53f0fab1ba6536df3bc",
+  "prior_receipt": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_CALLBACK_EDIT_HALO2_PROGRESS_2026_12_11.json",
+    "sha256": "ec17437b34ee8275fb10b2662618dd90528cc714ca4975cd7ba6815fbd3d1663",
+    "bytes": 46390
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkEmergeCoordinator.cpp",
+      "sha256": "893fd17ed9900390422722e18c945ff9a11fbee7a57f423bce429949ddec0281",
+      "bytes": 344587
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Core\\World.cpp",
+      "sha256": "bce474cda81b4637cdfa11a65fdcd59e32f483e95db6894c0403e784dcab417b",
+      "bytes": 673002
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ColumnFlowExecutor.cpp",
+      "sha256": "b59af20108aadf8de85d9675f8d8b8f497471c5bbc7047fbb61a6ff2a855977c",
+      "bytes": 68475
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkRenderDemand.cpp",
+      "sha256": "b68f7e30a9d6b44e1bcfb0bf5f873211bc707fa5e0c1239dee9e2adc8bee202d",
+      "bytes": 57204
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Test\\Native\\CoordinatorPhysicalWriterCases.h",
+      "sha256": "7cde9130e09edbad1d0b68de1f4ae583d4de03cac69b22954238ea1e6f59e71d",
+      "bytes": 20850
+    }
+  ],
+  "cases": [
+    {
+      "case": 10,
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-edit-halo2-r1\\10\\raw.json",
+        "sha256": "4377b95d94d18964333b3988d20ea13d6589c4bda7c587bd78a27f279ab37372",
+        "bytes": 845556
+      },
+      "target_wait_mask": 20,
+      "lower_peer_current_publication": true,
+      "lower_peer_stage": "Admitted",
+      "lower_peer_live_delivery_fields": {
+        "dirty": false,
+        "resident_deferred": false,
+        "baked_followup": false,
+        "synchronous_delivery": false,
+        "returned_result": false,
+        "awaiting_light": false,
+        "cpu_result": false,
+        "pending_gpu": false,
+        "packed_delivery": false,
+        "publication_notice_stages": 0,
+        "settled_repair_retry": false,
+        "held": false,
+        "active_identity": false,
+        "active_revision": 0
+      },
+      "lower_peer_coverage_admission_blocker": "!peer_record->has_active_attempt",
+      "minus_z_stale_input": [
+        -20,
+        -2,
+        31
+      ],
+      "minus_z_equal_local_revision_is_insufficient": true
+    },
+    {
+      "case": 11,
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-edit-halo2-r1\\11\\raw.json",
+        "sha256": "3e958e59fc6638d95bbdd4908141d9238ed640bc77efdd9197ce2d3fe407f3b6",
+        "bytes": 845556
+      },
+      "target_wait_mask": 20,
+      "lower_peer_current_publication": true,
+      "lower_peer_stage": "Admitted",
+      "lower_peer_live_delivery_fields": {
+        "dirty": false,
+        "resident_deferred": false,
+        "baked_followup": false,
+        "synchronous_delivery": false,
+        "returned_result": false,
+        "awaiting_light": false,
+        "cpu_result": false,
+        "pending_gpu": false,
+        "packed_delivery": false,
+        "publication_notice_stages": 0,
+        "settled_repair_retry": false,
+        "held": false,
+        "active_identity": false,
+        "active_revision": 0
+      },
+      "lower_peer_coverage_admission_blocker": "!peer_record->has_active_attempt",
+      "minus_z_stale_input": [
+        -20,
+        -2,
+        31
+      ],
+      "minus_z_equal_local_revision_is_insufficient": true
+    }
+  ],
+  "new_findings": [
+    "DeliveryOwners.current directly calls HasCurrentChunkSlicePublication. Both case10/11 lower peers already pass the exact production publication gate; no new publication probe is needed.",
+    "accepted_work_owned includes current publication. It cannot be used alone as a live queued-work predicate. All separately observed lower-peer delivery fields are false/zero.",
+    "The existing zero-coverage admission conjunct rejects these current lower peers solely because has_active_attempt remains Admitted. Do not clear attempt IDs or assign coverage generations in the fixture.",
+    "The minus-Z peer needs an actual new light calculation: identical local field/published/settlement revision does not validate its changed neighbor read-set.",
+    "ColumnFlow RelightThenMesh dispatch calls RecoverUnlitFocusMeshes. A ticket alone is not proof of persistence/async ownership; pending coverage must remain until actual calculation and publication qualify."
+  ],
+  "next_implementation_batch": {
+    "production_paths": [
+      "Narrow current-peer coverage admission in DrainFaceDebtRepairs, retaining exact publication/identity/all-neighbor gates",
+      "Bounded stale peer-light recovery admission through existing pending coverage and relight queue consumers; verify actual owner rather than ticket-only success"
+    ],
+    "required_controls": [
+      "Current publication with stale Admitted metadata may admit genuine coverage through NoteFaceDebt",
+      "Unknown or stale physical input proof cannot bootstrap coverage",
+      "Real dirty/inflight/GPU owner cannot be treated as a completed publication",
+      "Stale minus-Z context must acquire executable relight ownership and be recalculated",
+      "Epoch/incarnation mismatch cannot settle target debt"
+    ],
+    "positive_cases": [
+      10,
+      11
+    ],
+    "bounds": {
+      "rounds": 32,
+      "seconds": 10,
+      "worker_wait_ms": 50,
+      "process_timeout_seconds": 30,
+      "build_timeout_seconds": 600
+    },
+    "gate": "Exact current target drawable/input/light/binding plus desired coverage published and target face debt retired; original and six edited voxels preserved. Controls must retain unsatisfied obligations.",
+    "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "positive_command": "world_owned_storage_test.exe --column-coordinator-consumer-edit-halo <10|11> -1 <raw.json>",
+    "before_code": "Register precise recovery API/owner handoff and executable control commands before production changes; this source map does not authorize assuming runtime PASS."
+  },
+  "new_builds": 0,
+  "new_native_runs": 0,
+  "B05_complete": false,
+  "full_S0_S6_complete": false
+}

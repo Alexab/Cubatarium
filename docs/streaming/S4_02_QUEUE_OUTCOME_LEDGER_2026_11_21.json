@@ -8544,5 +8544,15 @@
     },
     "status": "PASS_DECISION_PACKET_STRUCTURE_CONTRACTS_OPEN",
     "packages_closed": 0
+  },
+  "b05_peer_dependency_map_2026_12_11": {
+    "status": "SOURCE_DEPENDENCY_LOCALIZATION_CONFIRMED_RUNTIME_REPAIR_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PEER_DEPENDENCY_MAP_2026_12_11.json",
+      "sha256": "b24392bfa3fdf3ba449dd9a3c6c72860280f2b6138e743716928513464268061",
+      "bytes": 6644
+    },
+    "new_builds": 0,
+    "B05_complete": false
   }
 }
