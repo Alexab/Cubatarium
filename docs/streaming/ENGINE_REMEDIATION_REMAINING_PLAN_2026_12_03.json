@@ -2528,7 +2528,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M05_C08_AGGREGATE",
+        "current_substep": "N14_II_M06_FINITE_PRODUCER_UPPER_BOUNDS",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -3029,7 +3029,7 @@
           "phaseIII_cases_total": 2
         },
         "record_only_source_execution": {
-          "status": "IN_PROGRESS_N14_II_M05_SIGNED_BOUNDARY",
+          "status": "IN_PROGRESS_N14_II_M06_FINITE_CARDINALITY",
           "contract": {
             "path": "docs/streaming/S4_02_A05_N14_RECORD_ONLY_CONTRACT_2026_12_04.json",
             "size_bytes": 7993,
@@ -3040,26 +3040,26 @@
             "size_bytes": 13127,
             "sha256": "4dcee0760869b3273a5b9f1d72d9984de019259d3daf24447aac65832cb55d73"
           },
-          "cases_complete": 4,
+          "cases_complete": 5,
           "cases_total": 8,
           "completed_cases": [
             "M01",
             "M02",
             "M03",
-            "M04"
+            "M04",
+            "M05"
           ],
           "remaining_cases": [
-            "M05",
             "M06",
             "M07",
             "M08"
           ],
           "phases_complete": 1,
           "phases_total": 3,
-          "last_completed_case": "M04",
+          "last_completed_case": "M05",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M05_C08_AGGREGATE",
+          "current_substep": "M06_FINITE_PRODUCER_UPPER_BOUNDS",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -6893,13 +6893,13 @@
           },
           "M04_complete": true,
           "boundary_repair_execution": {
-            "status": "IN_PROGRESS_C08_AGGREGATE",
+            "status": "COMPLETE_ORIGINAL_C01_C08_WITH_COMMITTED_WITNESS",
             "contract": {
               "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json",
               "sha256": "2e77750fdf92524125336d04b62df993539b2c86d049e4e4db22827df04fc630",
               "bytes": 5855
             },
-            "cases_complete": 7,
+            "cases_complete": 8,
             "cases_total": 8,
             "completed_cases": [
               "C01",
@@ -6908,11 +6908,10 @@
               "C04",
               "C05",
               "C06",
-              "C07"
-            ],
-            "remaining_cases": [
+              "C07",
               "C08"
             ],
+            "remaining_cases": [],
             "exact_key_progress": {
               "status": "PASS_SCOPED_M05_EXACT_KEY_SOURCE_REFUSAL_AND_STORAGE_DEPENDENCY_BRIDGE",
               "receipt": {
@@ -6927,7 +6926,7 @@
               "full_S0_S6_complete": false,
               "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-coalescing-r2\\committed-progress-witness.json"
             },
-            "M05_complete": false,
+            "M05_complete": true,
             "N14_complete": false,
             "whole_N_qualified": false,
             "arithmetic_progress": {
@@ -6945,7 +6944,7 @@
               "full_S0_S6_complete": false,
               "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-arithmetic-r1\\committed-progress-witness.json"
             },
-            "last_completed_case": "C07",
+            "last_completed_case": "C08",
             "C01_complete": true,
             "source_freeze_acceptance": {
               "status": "PASS_COMMITTED_M05_C01_SOURCE_FREEZE_ONLY",
@@ -7514,7 +7513,45 @@
               "N14_complete": false,
               "full_S0_S6_complete": false,
               "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c07-remaining55-r1\\committed-acceptance-witness.json"
+            },
+            "C08_complete": true,
+            "C08_acceptance": {
+              "status": "PASS_COMMITTED_ORIGINAL_M05_C01_C08",
+              "path": "S4.02/A05/N14/M05",
+              "receipt": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_COMMITTED_ACCEPTANCE_2026_12_12.json",
+                "sha256": "d36b841a1fa1d57580e457e5dae79790457677a1bb2603a6990a4e9f0921f656",
+                "bytes": 5075
+              },
+              "C08_complete": true,
+              "M05_complete": true,
+              "M05_cases": "8/8",
+              "N14_cases": "5/8",
+              "N14_complete": false,
+              "A05_cases": "13/32",
+              "A05_complete": false,
+              "full_S0_S6_complete": false,
+              "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c08-aggregate-r1\\committed-acceptance-witness.json"
             }
+          },
+          "M05_complete": true,
+          "M05_acceptance": {
+            "status": "PASS_COMMITTED_ORIGINAL_M05_C01_C08",
+            "path": "S4.02/A05/N14/M05",
+            "receipt": {
+              "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_COMMITTED_ACCEPTANCE_2026_12_12.json",
+              "sha256": "d36b841a1fa1d57580e457e5dae79790457677a1bb2603a6990a4e9f0921f656",
+              "bytes": 5075
+            },
+            "C08_complete": true,
+            "M05_complete": true,
+            "M05_cases": "8/8",
+            "N14_cases": "5/8",
+            "N14_complete": false,
+            "A05_cases": "13/32",
+            "A05_complete": false,
+            "full_S0_S6_complete": false,
+            "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c08-aggregate-r1\\committed-acceptance-witness.json"
           }
         }
       },
@@ -8243,7 +8280,7 @@
         "raw_refs_verified": 2458,
         "agent_count_launched": 0
       },
-      "next_action": "S4.02 -> A05 -> N14 -> M05 -> C08 full original C01-C08 aggregate. C07 accepted only with committed witness:current Release exact-key envelope,existing current birth/lifecycle/coordinator/source/control/pricing routes by whole frozen C06 snapshot,C05 Full/Flat lifecycle22 exact dependency reuse,canonical Release current. All original72 native logical rows have dispositions:3 current canonical desktop executions(U34 Full/U35 Flat/O37 real GL4.3),69 logical native wrappers joined to actual current shared bodies and preserved old native source/EXE/evaluators;remaining55 shared positive GL cases executed once after family-specific changed MarkRelit/seamed/lifecycle dependency registration,14 coordinator shared paths reused accepted C04 current bodies. Two fresh rejected-coverage recovery controls,passive8 queries and actual Full GPU token/live draw or honest Flat counterpart. Native extra observers/shared bodies/window dispatch pinned to original source;no synthetic native reports or72-current-desktop claim. Original planner-partial negative branch correctly refuses execute;first overstrict reader FAIL preserved and exact entered==!partial enforced. Final C07 independent1184 references/10 reader controls PASS;native pending0,source/config/world restored. Next preregister finite C08 mapping C01 source families R01-R07/findings F01-F03 to C02 numeric gates,C03 owner/key prices,C04 original937+new282 queue/refusal/real successors,C05 lifecycle9/physical22,C06 omission/context/restoration,C07 frozen dependencies. Verify immutable proofs and current source joins,archive historical source preimages only at approved exact deltas;do not replay accepted audit/tests. Only complete C08 receipt->index/ledger/plan->commit->committed witness makes M05 8/8 and N14 5/8;A05 remains13/32. M05 now7/8(C01-C07),C08 OPEN;N14 4/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve M06 finite cardinality union,M07/M08,N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and exits. Full N14 final Release matrix remains M07;C_MATRIX,V12 numeric protocol,A10 final provider proof gate forecast. No OS/disk enumeration,Debug,agents or unsupported global-N/GPU-parity/performance/full-native-matrix PASS."
+      "next_action": "S4.02 -> A05 -> N14 -> M06 finite record-only/boundary producer upper bounds. M05 C01-C08 complete only with required committed witness:all7 producer/queue/owner/install/consumer families,complete checked signed arithmetic and source encoding,exact XYZ coalescing/full actual owner prices,all original937+new282 real refusal/current-successor cases,nine lifecycle classes22 actual Full/Flat cases,real boundary source omission->expected FAIL/data+repair retained->exact restoration,current passive/context/layout,all72 logical native dependencies disposed(3 current desktop executions,69 property-specific shared-body/native-wrapper reuse). C08 independent9549 component references/8605 unique current or archived references,10 exact historical source versions from4 pinned commits,9 negative reader controls PASS. C02->current only3 production files differ:exact inverses isolate shared coalescing mutator,correct approach face and reset queue retirement;C05/C06/C07 same whole current source. Original F01/F02/F03 explicitly resolved by their actual C02-C07 receipts;historical false/OPEN flags preserved. C06 committed witness explicit schema joined to committed receipt without invented field;first reader schema FAIL preserved. Canonical Release/source/config/world remain qualified/restored. M05 now8/8,N14 now5/8(phases1/3),A05 remains13/32 P2 5/8,35/42 packages,23 open cards;full S0-S6 and exits remain OPEN. Next before code register finite M06 inventory:actual M01-M05 record-only/boundary producer domains,checked cardinality formulas and real retention guards,pre/post-sweep and transient overlap;reuse accepted N09-N13/M01-M05 exact sources. Current counts/history peaks or observed OS totals cannot substitute for supported future upper bound. Default supported domain and global union still require N15/N16/P3/P4;missing/unknown/stale/overflow conservatively retain work and reject qualification. Keep M07 final original Release/native matrix,M08 full N14 acceptance then N15/N16/P3/P4/A03-A11/V01-V14;do not replay accepted audit/tests without changed dependency. C_MATRIX,V12 numeric protocol,A10 final provider proof still gate forecast. No OS/disk enumeration,Debug,agents or unsupported global-N/GPU-parity/performance/full-native-matrix PASS."
     },
     {
       "id": "A06",
@@ -12368,7 +12405,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C08 full original C01-C08 aggregate. C07 accepted only with committed witness:current Release exact-key envelope,existing current birth/lifecycle/coordinator/source/control/pricing routes by whole frozen C06 snapshot,C05 Full/Flat lifecycle22 exact dependency reuse,canonical Release current. All original72 native logical rows have dispositions:3 current canonical desktop executions(U34 Full/U35 Flat/O37 real GL4.3),69 logical native wrappers joined to actual current shared bodies and preserved old native source/EXE/evaluators;remaining55 shared positive GL cases executed once after family-specific changed MarkRelit/seamed/lifecycle dependency registration,14 coordinator shared paths reused accepted C04 current bodies. Two fresh rejected-coverage recovery controls,passive8 queries and actual Full GPU token/live draw or honest Flat counterpart. Native extra observers/shared bodies/window dispatch pinned to original source;no synthetic native reports or72-current-desktop claim. Original planner-partial negative branch correctly refuses execute;first overstrict reader FAIL preserved and exact entered==!partial enforced. Final C07 independent1184 references/10 reader controls PASS;native pending0,source/config/world restored. Next preregister finite C08 mapping C01 source families R01-R07/findings F01-F03 to C02 numeric gates,C03 owner/key prices,C04 original937+new282 queue/refusal/real successors,C05 lifecycle9/physical22,C06 omission/context/restoration,C07 frozen dependencies. Verify immutable proofs and current source joins,archive historical source preimages only at approved exact deltas;do not replay accepted audit/tests. Only complete C08 receipt->index/ledger/plan->commit->committed witness makes M05 8/8 and N14 5/8;A05 remains13/32. M05 now7/8(C01-C07),C08 OPEN;N14 4/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve M06 finite cardinality union,M07/M08,N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and exits. Full N14 final Release matrix remains M07;C_MATRIX,V12 numeric protocol,A10 final provider proof gate forecast. No OS/disk enumeration,Debug,agents or unsupported global-N/GPU-parity/performance/full-native-matrix PASS.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 finite record-only/boundary producer upper bounds. M05 C01-C08 complete only with required committed witness:all7 producer/queue/owner/install/consumer families,complete checked signed arithmetic and source encoding,exact XYZ coalescing/full actual owner prices,all original937+new282 real refusal/current-successor cases,nine lifecycle classes22 actual Full/Flat cases,real boundary source omission->expected FAIL/data+repair retained->exact restoration,current passive/context/layout,all72 logical native dependencies disposed(3 current desktop executions,69 property-specific shared-body/native-wrapper reuse). C08 independent9549 component references/8605 unique current or archived references,10 exact historical source versions from4 pinned commits,9 negative reader controls PASS. C02->current only3 production files differ:exact inverses isolate shared coalescing mutator,correct approach face and reset queue retirement;C05/C06/C07 same whole current source. Original F01/F02/F03 explicitly resolved by their actual C02-C07 receipts;historical false/OPEN flags preserved. C06 committed witness explicit schema joined to committed receipt without invented field;first reader schema FAIL preserved. Canonical Release/source/config/world remain qualified/restored. M05 now8/8,N14 now5/8(phases1/3),A05 remains13/32 P2 5/8,35/42 packages,23 open cards;full S0-S6 and exits remain OPEN. Next before code register finite M06 inventory:actual M01-M05 record-only/boundary producer domains,checked cardinality formulas and real retention guards,pre/post-sweep and transient overlap;reuse accepted N09-N13/M01-M05 exact sources. Current counts/history peaks or observed OS totals cannot substitute for supported future upper bound. Default supported domain and global union still require N15/N16/P3/P4;missing/unknown/stale/overflow conservatively retain work and reject qualification. Keep M07 final original Release/native matrix,M08 full N14 acceptance then N15/N16/P3/P4/A03-A11/V01-V14;do not replay accepted audit/tests without changed dependency. C_MATRIX,V12 numeric protocol,A10 final provider proof still gate forecast. No OS/disk enumeration,Debug,agents or unsupported global-N/GPU-parity/performance/full-native-matrix PASS.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -13419,5 +13456,24 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c07-remaining55-r1\\committed-acceptance-witness.json"
+  },
+  "prior_next_action_before_m05_acceptance_2026_12_12": "S4.02 -> A05 -> N14 -> M05 -> C08 full original C01-C08 aggregate. C07 accepted only with committed witness:current Release exact-key envelope,existing current birth/lifecycle/coordinator/source/control/pricing routes by whole frozen C06 snapshot,C05 Full/Flat lifecycle22 exact dependency reuse,canonical Release current. All original72 native logical rows have dispositions:3 current canonical desktop executions(U34 Full/U35 Flat/O37 real GL4.3),69 logical native wrappers joined to actual current shared bodies and preserved old native source/EXE/evaluators;remaining55 shared positive GL cases executed once after family-specific changed MarkRelit/seamed/lifecycle dependency registration,14 coordinator shared paths reused accepted C04 current bodies. Two fresh rejected-coverage recovery controls,passive8 queries and actual Full GPU token/live draw or honest Flat counterpart. Native extra observers/shared bodies/window dispatch pinned to original source;no synthetic native reports or72-current-desktop claim. Original planner-partial negative branch correctly refuses execute;first overstrict reader FAIL preserved and exact entered==!partial enforced. Final C07 independent1184 references/10 reader controls PASS;native pending0,source/config/world restored. Next preregister finite C08 mapping C01 source families R01-R07/findings F01-F03 to C02 numeric gates,C03 owner/key prices,C04 original937+new282 queue/refusal/real successors,C05 lifecycle9/physical22,C06 omission/context/restoration,C07 frozen dependencies. Verify immutable proofs and current source joins,archive historical source preimages only at approved exact deltas;do not replay accepted audit/tests. Only complete C08 receipt->index/ledger/plan->commit->committed witness makes M05 8/8 and N14 5/8;A05 remains13/32. M05 now7/8(C01-C07),C08 OPEN;N14 4/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve M06 finite cardinality union,M07/M08,N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and exits. Full N14 final Release matrix remains M07;C_MATRIX,V12 numeric protocol,A10 final provider proof gate forecast. No OS/disk enumeration,Debug,agents or unsupported global-N/GPU-parity/performance/full-native-matrix PASS.",
+  "n14_m05_acceptance_2026_12_12": {
+    "status": "PASS_COMMITTED_ORIGINAL_M05_C01_C08",
+    "path": "S4.02/A05/N14/M05",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_COMMITTED_ACCEPTANCE_2026_12_12.json",
+      "sha256": "d36b841a1fa1d57580e457e5dae79790457677a1bb2603a6990a4e9f0921f656",
+      "bytes": 5075
+    },
+    "C08_complete": true,
+    "M05_complete": true,
+    "M05_cases": "8/8",
+    "N14_cases": "5/8",
+    "N14_complete": false,
+    "A05_cases": "13/32",
+    "A05_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c08-aggregate-r1\\committed-acceptance-witness.json"
   }
 }

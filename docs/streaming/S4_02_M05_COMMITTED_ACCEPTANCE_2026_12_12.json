@@ -1,0 +1,82 @@
+{
+  "status": "PASS_COMMITTED_ORIGINAL_M05_C01_C08",
+  "path": "S4.02/A05/N14/M05",
+  "parent_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json",
+    "sha256": "2e77750fdf92524125336d04b62df993539b2c86d049e4e4db22827df04fc630",
+    "bytes": 5855
+  },
+  "aggregate_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C08_AGGREGATE_CONTRACT_2026_12_12.json",
+    "sha256": "28f4ea6426445c08ccbb0f4727e7442f1ade9268b88b63b255ad2c6a9a147889",
+    "bytes": 10103
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c08-aggregate-r1\\verification.json",
+    "sha256": "bb1374f3258d7d2949a01c54f84b19253fc042a406ebadaa635d523d3be7bff9",
+    "bytes": 2242455
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m05_c08_aggregate_verify.py",
+    "sha256": "1d1896b20a4a63fbf2bfea0f7d17a27b78d66c306c683ff136520e11db294918",
+    "bytes": 14093
+  },
+  "source_sha256": "0a423a80f561bd6188aeedc9c06355c95168d4712dd5f43ae4c38a123f7ce91b",
+  "component_reference_checks": 9549,
+  "verified_unique_reference_count": 8605,
+  "historical_source_reconstructions": 10,
+  "reader_negative_controls": 9,
+  "source_families": 7,
+  "initial_findings_resolved": [
+    "F01",
+    "F02",
+    "F03"
+  ],
+  "original_refusal_positions": 937,
+  "new_ingress_refusal_positions": 282,
+  "lifecycle_classes": 9,
+  "lifecycle_physical_cases": 22,
+  "native_logical_rows": 72,
+  "current_desktop_executions": 3,
+  "logical_native_reuse_by_current_shared_evidence": 69,
+  "record_payload_bytes": 240,
+  "record_node_bytes": 304,
+  "record_sentinel_bytes": 304,
+  "fixed_record_source_bytes": 344,
+  "coordinator_inline_bytes": 696,
+  "coordinator_constructor_requested_bytes": 984,
+  "coordinator_heap_and_constructor_requested_bytes": 1680,
+  "C08_complete": true,
+  "M05_complete": true,
+  "M05_cases": "8/8",
+  "completed_M05_cases": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08"
+  ],
+  "remaining_M05_cases": [],
+  "N14_cases": "5/8",
+  "N14_phases": "1/3",
+  "N14_complete": false,
+  "A05_cases": "13/32",
+  "A05_P2_cases": "5/8",
+  "A05_complete": false,
+  "packages": "35/42",
+  "open_execution_cards": 23,
+  "whole_N_qualified": false,
+  "whole_default18_or_process_qualified": false,
+  "full_native_visual_performance_qualified": false,
+  "full_S0_S6_complete": false,
+  "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c08-aggregate-r1\\committed-acceptance-witness.json",
+  "remaining_N14_cases": [
+    "M06",
+    "M07",
+    "M08"
+  ],
+  "next_action": "S4.02 -> A05 -> N14 -> M06 finite record-only/boundary producer upper bounds. M05 C01-C08 complete only with required committed witness:all7 producer/queue/owner/install/consumer families,complete checked signed arithmetic and source encoding,exact XYZ coalescing/full actual owner prices,all original937+new282 real refusal/current-successor cases,nine lifecycle classes22 actual Full/Flat cases,real boundary source omission->expected FAIL/data+repair retained->exact restoration,current passive/context/layout,all72 logical native dependencies disposed(3 current desktop executions,69 property-specific shared-body/native-wrapper reuse). C08 independent9549 component references/8605 unique current or archived references,10 exact historical source versions from4 pinned commits,9 negative reader controls PASS. C02->current only3 production files differ:exact inverses isolate shared coalescing mutator,correct approach face and reset queue retirement;C05/C06/C07 same whole current source. Original F01/F02/F03 explicitly resolved by their actual C02-C07 receipts;historical false/OPEN flags preserved. C06 committed witness explicit schema joined to committed receipt without invented field;first reader schema FAIL preserved. Canonical Release/source/config/world remain qualified/restored. M05 now8/8,N14 now5/8(phases1/3),A05 remains13/32 P2 5/8,35/42 packages,23 open cards;full S0-S6 and exits remain OPEN. Next before code register finite M06 inventory:actual M01-M05 record-only/boundary producer domains,checked cardinality formulas and real retention guards,pre/post-sweep and transient overlap;reuse accepted N09-N13/M01-M05 exact sources. Current counts/history peaks or observed OS totals cannot substitute for supported future upper bound. Default supported domain and global union still require N15/N16/P3/P4;missing/unknown/stale/overflow conservatively retain work and reject qualification. Keep M07 final original Release/native matrix,M08 full N14 acceptance then N15/N16/P3/P4/A03-A11/V01-V14;do not replay accepted audit/tests without changed dependency. C_MATRIX,V12 numeric protocol,A10 final provider proof still gate forecast. No OS/disk enumeration,Debug,agents or unsupported global-N/GPU-parity/performance/full-native-matrix PASS."
+}
