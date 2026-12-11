@@ -6123,7 +6123,7 @@ void UChunkMeshCache::RemoveColumn(glm::ivec3 ground_coord, int min_cy,
   }
   DropDeferredSynchronousMeshes({ground_coord.x, min_cy, ground_coord.z}, max_cy);
   DropBakedMeshFollowUp({ground_coord.x, min_cy, ground_coord.z}, max_cy);
-  for (int cy = min_cy; cy <= max_cy; ++cy)
+  ForEachChunkRepairSlice(min_cy, max_cy, [&](int cy)
   {
     const glm::ivec3 slice(ground_coord.x, cy, ground_coord.z);
     DropPublishedLightRefresh(slice);
@@ -6164,7 +6164,7 @@ void UChunkMeshCache::RemoveColumn(glm::ivec3 ground_coord, int min_cy,
     {
       AsyncBuilder->ForgetInflight(slice);
     }
-  }
+  });
   if (CpuFluidSurfaceBuild.Ground() == ground_coord)
   {
     CancelCpuFluidSurfaceBuild();

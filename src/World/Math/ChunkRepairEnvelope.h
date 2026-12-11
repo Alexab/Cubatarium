@@ -8,6 +8,34 @@
 
 namespace cutum
 {
+// The whole fixed-size chunk must fit the signed block-coordinate domain.
+inline std::optional<int> RepairChunkBlockOrigin(int chunk_axis)
+{
+  const int64_t first = int64_t(chunk_axis) * CHUNK_SIZE;
+  const int64_t last = first + CHUNK_SIZE - 1;
+  if (first < std::numeric_limits<int>::min() ||
+      last > std::numeric_limits<int>::max())
+    return std::nullopt;
+  return static_cast<int>(first);
+}
+
+inline std::optional<glm::ivec3> RepairChunkBlockOrigin(glm::ivec3 coord)
+{
+  const auto x = RepairChunkBlockOrigin(coord.x);
+  const auto y = RepairChunkBlockOrigin(coord.y);
+  const auto z = RepairChunkBlockOrigin(coord.z);
+  if (!x || !y || !z)
+    return std::nullopt;
+  return glm::ivec3(*x, *y, *z);
+}
+
+template<class Visitor>
+void ForEachChunkRepairSlice(int first, int last, Visitor &&visit)
+{
+  for (int64_t cy = first; cy <= int64_t(last); ++cy)
+    visit(static_cast<int>(cy));
+}
+
 inline int64_t ChunkRepairAxisDistance(int first,int second)
 {
   const int64_t delta=int64_t(first)-second;

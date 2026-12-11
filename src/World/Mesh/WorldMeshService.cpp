@@ -616,6 +616,8 @@ int UWorldMeshService::MarkMissingSlicesDirtyPriority(
     const UBlockWorld &world, glm::ivec3 ground_chunk_coord, int min_y,
     int max_y)
 {
+  if (min_y > max_y)
+    return 0;
   const int cy0 = FloorDiv(min_y, CHUNK_SIZE);
   const int cy1 = FloorDiv(max_y, CHUNK_SIZE);
   int marked = 0;

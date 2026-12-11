@@ -327,6 +327,50 @@ void CheckSeaSeamProfileDomains()
   std::cout << "sea_profile_cases=" << profile_cases << " bands=" << band_cases << " faces=" << face_cases << std::endl;
 }
 
+
+void CheckRepairBlockOriginsAndTraversal()
+{
+  constexpr int low=std::numeric_limits<int>::min(),high=std::numeric_limits<int>::max();
+  const std::array<int,13> edges={low,low+1,low/16-1,low/16,low/16+1,-1,0,1,high/16-1,high/16,high/16+1,high-1,high};
+  size_t axis_cases=0,chunk_cases=0,band_cases=0,traversal_cases=0;
+  auto oracle=[&](int axis)
+  {
+    const int64_t first=int64_t(axis)*16;
+    return first>=low && first+15<=high;
+  };
+  for(int axis:edges)
+  {
+    const auto origin=cutum::RepairChunkBlockOrigin(axis);
+    Expect(origin.has_value()==oracle(axis),"block origin rejects unsupported full slices");
+    if(origin)
+    {
+      Expect(int64_t(*origin)==int64_t(axis)*16,"block origin exact before narrowing");
+      Expect(int64_t(*origin)+15<=high && cutum::FloorDiv(*origin,16)==axis && cutum::FloorDiv(*origin+15,16)==axis,"full block slice exact roundtrip");
+    }
+    ++axis_cases;++band_cases;
+  }
+  for(int x:edges)for(int y:edges)for(int z:edges)
+  {
+    const auto origin=cutum::RepairChunkBlockOrigin(glm::ivec3(x,y,z));
+    Expect(origin.has_value()==(oracle(x)&&oracle(y)&&oracle(z)),"full XYZ block origin checks every axis");
+    if(origin)Expect(int64_t(origin->x)==int64_t(x)*16 && int64_t(origin->y)==int64_t(y)*16 && int64_t(origin->z)==int64_t(z)*16,"block origin exact XYZ identity");
+    ++chunk_cases;
+  }
+  const std::array<std::pair<int,int>,12> intervals={{{low,low},{low,low+1},{low+1,low+3},{-2,2},{-1,-1},{0,0},{1,1},{high-3,high},{high,high},{1,0},{high,low},{low+1,low}}};
+  for(auto interval:intervals)
+  {
+    std::vector<int> actual,expected;
+    // Independent count/index reference; no inclusive int increment at the endpoint.
+    const int64_t count=std::max<int64_t>(0,int64_t(interval.second)-interval.first+1);
+    for(int64_t index=0;index<count;++index)expected.push_back(int(int64_t(interval.first)+index));
+    cutum::ForEachChunkRepairSlice(interval.first,interval.second,[&](int cy){actual.push_back(cy);Expect(actual.size()<=5,"slice endpoint traversal terminates");});
+    Expect(actual==expected,"inclusive slice traversal exact order and empty/endpoints");
+    ++traversal_cases;
+  }
+  Expect(axis_cases==13 && chunk_cases==2197 && band_cases==13 && traversal_cases==12,"block origin finite membership");
+  std::cout << "repair_block_origin_cases axis=" << axis_cases << " xyz=" << chunk_cases << " bands=" << band_cases << " traversal=" << traversal_cases << std::endl;
+}
+
 int main()
 {
   constexpr int sea = 48;
@@ -367,6 +411,7 @@ int main()
   CheckRepairDistanceSourceProtocol();
   CheckRepairFaceCoordinateDomains();
   CheckSeaSeamProfileDomains();
+  CheckRepairBlockOriginsAndTraversal();
   std::cout << "terrain_mesh_dirty_seam_test: OK" << std::endl;
   return 0;
 }

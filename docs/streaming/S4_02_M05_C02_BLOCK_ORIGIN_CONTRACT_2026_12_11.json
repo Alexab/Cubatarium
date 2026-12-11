@@ -1,0 +1,40 @@
+{
+  "status": "REGISTERED_BEFORE_BLOCK_ORIGIN_AND_REMOVAL_CHANGES",
+  "path": "S4.02/A05/N14/M05/C02",
+  "baseline_head": "7943f1b652f33988614c577b545ed47503d7c038",
+  "scope": "Actual MarkRelit/coordinator block origins and slice bounds,checked sea-range admission,RemoveColumn inclusive iteration and empty missing-slice ranges. Preserve pending ownership when a full chunk cannot be represented in block coordinates.",
+  "finite_checks": {
+    "axis_origins": 13,
+    "chunk_origins": 2197,
+    "slice_bands": 13,
+    "inclusive_intervals": 12,
+    "retained": "All previous repair/distance/sea domains and original test bodies"
+  },
+  "targets": [
+    "terrain_mesh_dirty_seam_test",
+    "mesh_neighbor_policy_test",
+    "relight_install_planner_test",
+    "mark_relit_characterization_test",
+    "mark_relit_integration_test",
+    "focus_ingress_policy_test",
+    "frame_streaming_budget_test",
+    "visual_ready_for_ring_policy_test",
+    "sticky_overlay_remesh_policy_test"
+  ],
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "each_test": 1200,
+    "canonical_build": 2400
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-block-origin-r1",
+  "gates": [
+    "Wide independent origin/band oracle with exact block-to-chunk boundaries",
+    "Invalid origin returns before queue admission,coalescing,cooldown or completed flags;no wrapped coordinates",
+    "Original per-slice removal body unchanged;inclusive INT_MAX endpoint terminates",
+    "All9 current Release routes,canonical provenance,independent reader,receipt/index/ledger/commit witness"
+  ],
+  "C02_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

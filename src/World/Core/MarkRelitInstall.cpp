@@ -139,6 +139,13 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
   {
     return;
   }
+  // Unsupported block coordinates retain their existing pending owner.
+  const auto representable = [](glm::ivec3 coord)
+      { return RepairChunkBlockOrigin(coord).has_value(); };
+  if (!representable(ground) ||
+      !std::all_of(plan.mark_dirty_priority.begin(), plan.mark_dirty_priority.end(), representable) ||
+      !std::all_of(plan.mark_dirty.begin(), plan.mark_dirty.end(), representable))
+    return;
   UWorldMeshService *const mesh = MeshService.get();
   LightRepairAttemptRollback attempt_rollback;
   const bool audit_relight =
@@ -301,9 +308,12 @@ void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan, const glm::ivec2 &col
           }
           else if (Persistence)
           {
+            const auto block_origin = RepairChunkBlockOrigin(coord);
+            if (!block_origin)
+              return;
             Persistence->EnqueueTerrainColumnRelight(
-                coord.x * CHUNK_SIZE, coord.z * CHUNK_SIZE, /*priority=*/true,
-                coord.y * CHUNK_SIZE, (coord.y + 1) * CHUNK_SIZE - 1,
+                block_origin->x, block_origin->z, /*priority=*/true,
+                block_origin->y, block_origin->y + CHUNK_SIZE - 1,
                 __FUNCTION__, this);
             ++PhysicsTelemetryData.MarkRelitScheduleN;
             return;
@@ -621,6 +631,11 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
                                     bool primary_only,
                                     bool visible_draw_gate_repair)
 {
+  // A mixed supported/unsupported batch must not finalize only its valid band.
+  if (!std::all_of(relit_chunks.begin(), relit_chunks.end(),
+                   [](glm::ivec3 coord)
+                   { return RepairChunkBlockOrigin(coord).has_value(); }))
+    return;
   ++PhysicsTelemetryData.MarkRelitInvokedN;
   const auto total_t0 = Clock::now();
   for (const glm::ivec3 &coord : relit_chunks)
@@ -738,8 +753,11 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
       {
         continue;
       }
+      const auto block_origin = RepairChunkBlockOrigin(coord);
+      if (!block_origin)
+        continue; // Do not create a band or finalize an unsupported slice.
       YBand &band = bands[col];
-      const int chunk_base_y = coord.y * CHUNK_SIZE;
+      const int chunk_base_y = block_origin->y;
       band.min_y = std::min(band.min_y, chunk_base_y);
       band.max_y = std::max(band.max_y, chunk_base_y + CHUNK_SIZE - 1);
     }
@@ -755,6 +773,9 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
   for (auto &[key, band] : bands)
   {
     const glm::ivec3 ground(key.x, 0, key.y);
+    const auto column_origin = RepairChunkBlockOrigin(ground);
+    if (!column_origin)
+      continue;
     const bool is_primary = primary_set.count(key) != 0;
     const int64_t focus_horiz = std::max(ChunkRepairAxisDistance(key.x, focus_chunk.x),
                  ChunkRepairAxisDistance(key.y, focus_chunk.z));
@@ -1184,7 +1205,7 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
               AsyncRelightColumnsInFlight.count(key) == 0)
           {
             Persistence->EnqueueTerrainColumnRelight(
-                key.x * CHUNK_SIZE, key.y * CHUNK_SIZE, /*priority=*/true,
+                column_origin->x, column_origin->z, /*priority=*/true,
                 band.min_y, band.max_y, __FUNCTION__, this);
             ++PhysicsTelemetryData.MarkRelitScheduleN;
           }

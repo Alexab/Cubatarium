@@ -1583,6 +1583,9 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
               // to advance instead of dirtying the terrain column each tick.
               continue;
             }
+            const auto peer_block_origin = RepairChunkBlockOrigin(peer);
+            if (!peer_block_origin)
+              continue; // Preserve overlay debt before admission/coalescing.
             if (!SeaSeamRemeshCoalesceCols.insert(peer).second)
             {
               continue;
@@ -1608,7 +1611,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             {
               continue;
             }
-            const int ymin = peer.y * CHUNK_SIZE;
+            const int ymin = peer_block_origin->y;
             const int ymax = ymin + CHUNK_SIZE - 1;
             mesh_service.MarkTerrainChunkMeshDirtySeamed(
                 glm::ivec3(peer.x, 0, peer.z), ymin, ymax, false,
@@ -1960,9 +1963,12 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         // The ownership ticket may have temporarily yielded Dirty while its
         // revision is still being captured. Requeue that target instead of
         // invalidating it again on every underfeet cooldown.
+        const auto owned_block_origin = RepairChunkBlockOrigin(owned);
+        if (!owned_block_origin)
+          continue;
         mesh_service.MarkMissingSlicesDirtyPriority(
-            world.GetBlockWorld(), owned, owned.y * CHUNK_SIZE,
-            owned.y * CHUNK_SIZE + CHUNK_SIZE - 1);
+            world.GetBlockWorld(), owned, owned_block_origin->y,
+            owned_block_origin->y + CHUNK_SIZE - 1);
         SoftDeferUnderfeetMarkEpoch[owned] = epoch;
         ColumnWorkItem pin{};
         pin.column = uf_col;
@@ -3864,26 +3870,28 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       {
         // A repeated missing-mesh census must preserve its outstanding
         // revision; otherwise every retry invalidates the next publication.
-        mesh_service.MarkMissingSlicesDirtyPriority(
-            world.GetBlockWorld(), hole, hole.y * CHUNK_SIZE,
-            hole.y * CHUNK_SIZE + CHUNK_SIZE - 1);
-        GetColumnFlowExecutor().EnqueueForWorld(world, glm::ivec2(hole.x, hole.z),
-                                        ColumnWorkKind::FirstMesh, 110);
+        if (const auto hole_block_origin = RepairChunkBlockOrigin(hole))
+        {
+          mesh_service.MarkMissingSlicesDirtyPriority(
+              world.GetBlockWorld(), hole, hole_block_origin->y,
+              hole_block_origin->y + CHUNK_SIZE - 1);
+          GetColumnFlowExecutor().EnqueueForWorld(world, glm::ivec2(hole.x, hole.z),
+                                          ColumnWorkKind::FirstMesh, 110);
+        }
       }
     }
   }
   else if (underfeet_need || idle_focus_sync)
   {
     const int max_y = procedural.MaxHeight;
-    int band_min_y = std::max(procedural.MinHeight, focus_block.y - CHUNK_SIZE);
-    int band_max_y = std::min(max_y, focus_block.y + CHUNK_SIZE * 2);
+    int band_min_y = RepairBlockBandLower(focus_block.y, CHUNK_SIZE, procedural.MinHeight);
+    int band_max_y = RepairBlockBandUpper(focus_block.y, CHUNK_SIZE * 2, max_y);
     if (procedural.FillWater)
     {
       band_min_y =
-          std::min(band_min_y, std::max(procedural.MinHeight,
-                                        procedural.SeaLevel - CHUNK_SIZE));
+          std::min(band_min_y, RepairBlockBandLower(procedural.SeaLevel, CHUNK_SIZE, procedural.MinHeight));
       band_max_y = std::max(
-          band_max_y, std::min(max_y, procedural.SeaLevel + CHUNK_SIZE * 2));
+          band_max_y, RepairBlockBandUpper(procedural.SeaLevel, CHUNK_SIZE * 2, max_y));
     }
     const int cy0 = FloorDiv(band_min_y, CHUNK_SIZE);
     const int cy1 = FloorDiv(band_max_y, CHUNK_SIZE);
@@ -4006,6 +4014,9 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             {
               continue;
             }
+            const auto coord_block_origin = RepairChunkBlockOrigin(coord);
+            if (!coord_block_origin)
+              continue;
             // UnlitFirstMesh SoT: PendingLight must not block Immediate on a
             // missing slice — only remesh stays SoftDefer-gated.
             if (world.IsPendingLightBeforeMesh(glm::ivec2(coord.x, coord.z)))
@@ -4018,8 +4029,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             GetColumnFlowExecutor().EnqueueForWorld(world, glm::ivec2(coord.x, coord.z),
                                             ColumnWorkKind::FirstMesh, 110);
             mesh_service.MarkMissingSlicesDirtyPriority(
-                world.GetBlockWorld(), coord, coord.y * CHUNK_SIZE,
-                coord.y * CHUNK_SIZE + CHUNK_SIZE - 1);
+                world.GetBlockWorld(), coord, coord_block_origin->y,
+                coord_block_origin->y + CHUNK_SIZE - 1);
             ++immediate;
             continue;
           }
@@ -4510,9 +4521,12 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       {
         return false;
       }
+      const auto hole_block_origin = RepairChunkBlockOrigin(hole);
+      if (!hole_block_origin)
+        return false;
       mesh_service.MarkMissingSlicesDirtyPriority(
-          world.GetBlockWorld(), hole, hole.y * CHUNK_SIZE,
-          hole.y * CHUNK_SIZE + CHUNK_SIZE - 1);
+          world.GetBlockWorld(), hole, hole_block_origin->y,
+          hole_block_origin->y + CHUNK_SIZE - 1);
       GetColumnFlowExecutor().EnqueueForWorld(world, glm::ivec2(hole.x, hole.z),
                                       ColumnWorkKind::FirstMesh, 100);
       note_column_flow_drain(1, 1);
@@ -7745,9 +7759,11 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks10()
         }
         int remesh_min_y = 0;
         int remesh_max_y = 0;
-        SeaSeamRemeshYRangeForPublisher(
-            settings.SeaLevel, CHUNK_SIZE, settings.MaxHeight, chunk_coord.y,
-            seam_eye, remesh_min_y, remesh_max_y, settings.MinHeight);
+        if (!TrySeaSeamRemeshYRangeForPublisher(
+                settings.SeaLevel, CHUNK_SIZE, settings.MaxHeight, chunk_coord.y,
+                seam_eye, remesh_min_y, remesh_max_y, settings.MinHeight) ||
+            remesh_min_y > remesh_max_y)
+          return; // No coalescing/admission for an unsupported or empty band.
         for (const glm::ivec3 &d : kFaceNb)
         {
           const auto checked_peer_coord = OffsetChunkForRepair(chunk_coord, d);
