@@ -71,9 +71,12 @@
     {
       "id": "C_MATRIX",
       "step": "V01",
-      "status": "FULL_MEMBERSHIP_UNSPECIFIED",
+      "status": "TRACKED_CANDIDATE_VALIDATED_APPROVAL_AND_EXECUTION_BINDINGS_OPEN",
       "deliverable": "Полный tracked manifest с фиксированными scenario/profile IDs, seed/save/backend/route/pose и исходными functional timeout, включая2k и профили длинных прогонов. Сохранить core7+disposition5 historical candidates. Performance длительности и число повторов фиксирует V12.",
-      "source": "build/s6-05-matrix-freeze/docs/streaming/S6_05_MATRIX_FREEZE_2026_11_29.json"
+      "source": "build/s6-05-matrix-freeze/docs/streaming/S6_05_MATRIX_FREEZE_2026_11_29.json",
+      "prior_status": "FULL_MEMBERSHIP_UNSPECIFIED",
+      "candidate": "docs/streaming/S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+      "offline_verifier": "tools/engine_s6_execution_contract.py"
     },
     {
       "id": "C_PERFORMANCE",
@@ -7689,7 +7692,7 @@
       "id": "V01",
       "package": "S6.05",
       "title": "Закрепить полный исполнимый manifest матрицы",
-      "status": "NEEDS_MATRIX_MEMBERSHIP",
+      "status": "IN_PROGRESS_TRACKED_CANDIDATE_EXECUTION_BINDINGS_OPEN",
       "depends_on": [],
       "acceptance": [
         "Конечный machine-readable manifest и verifier доступны из основного tracked репозитория. Archived tools/engine_s6_matrix_freeze.py не выдаётся за существующий root tool.",
@@ -7700,7 +7703,9 @@
       "source_refs": [
         "build/s6-05-matrix-freeze/docs/streaming/S6_05_MATRIX_FREEZE_2026_11_29.json",
         "docs/streaming/ENGINE_REMEDIATION_WORK_PACKAGES_2026_11_20.json",
-        "docs/streaming/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json"
+        "docs/streaming/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+        "docs/streaming/S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+        "docs/streaming/S6_MATRIX_CONTRACT_PROGRESS_2026_12_11.json"
       ],
       "case_ids": [
         "startup",
@@ -7720,7 +7725,60 @@
       "attempt_log": [],
       "actual_active_seconds": null,
       "build_seconds": null,
-      "verification_seconds": null
+      "verification_seconds": null,
+      "prior_status": "NEEDS_MATRIX_MEMBERSHIP",
+      "proposed_case_ids": [
+        "startup",
+        "frontier",
+        "roundtrip",
+        "rgb-air-packed",
+        "rgb-air-sync",
+        "wet-cave",
+        "read-fault",
+        "air-pocket-load",
+        "source-edit-return",
+        "source-edit-cold-reload",
+        "source-removal-return",
+        "source-removal-cold-reload",
+        "world164-startup",
+        "world164-frontier",
+        "world164-roundtrip",
+        "desktop-cpu-full-direct-dry-parity",
+        "desktop-cpu-full-direct-wet-parity",
+        "desktop-cpu-full-direct-source-edit-removal-chain",
+        "gles-full-dry-parity",
+        "gles-full-wet-parity",
+        "gles-full-source-edit-removal-chain",
+        "optics-desktop-gpu-full-mdi-dry-two-transparent-layers",
+        "optics-desktop-gpu-full-mdi-wet-near",
+        "optics-desktop-gpu-full-mdi-wet-far-original",
+        "optics-desktop-gpu-full-mdi-atmospheric-wet-handoff",
+        "optics-desktop-gpu-full-mdi-air-pocket",
+        "optics-desktop-gpu-full-mdi-air-water-surface-transition",
+        "optics-desktop-cpu-full-direct-dry-two-transparent-layers",
+        "optics-desktop-cpu-full-direct-wet-near",
+        "optics-desktop-cpu-full-direct-wet-far-original",
+        "optics-desktop-cpu-full-direct-atmospheric-wet-handoff",
+        "optics-desktop-cpu-full-direct-air-pocket",
+        "optics-desktop-cpu-full-direct-air-water-surface-transition",
+        "optics-gles-full-dry-two-transparent-layers",
+        "optics-gles-full-wet-near",
+        "optics-gles-full-wet-far-original",
+        "optics-gles-full-atmospheric-wet-handoff",
+        "optics-gles-full-air-pocket",
+        "optics-gles-full-air-water-surface-transition",
+        "negative-hidden-face",
+        "negative-zero-blocklight",
+        "negative-stale-removal",
+        "negative-air-without-field",
+        "negative-wrong-binding",
+        "negative-corrupt-reference",
+        "ecology-full-original",
+        "qhd2560x1440-desktop-gpu-full-mdi",
+        "qhd2560x1440-desktop-cpu-full-direct",
+        "long-matched-w261",
+        "long-matched-w164"
+      ]
     },
     {
       "id": "V02",
@@ -11583,7 +11641,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "Исполнить утверждённые OPT01-OPT04: подготовить конкретные конечные C_MATRIX/V01, V12 prelaunch/repeats и A10 provider proof предложения и таблицу повторного использования/дублей. Сохранить всю исходную приёмку и принятый evidence. После контрактной подготовки закрывать текущий B05 пакетно: hold0/1/3/4 и peer-debt10/11, затем joins/C06/C08; далее существующий граф A/V и frozen final matrix. Никакого повторного полного аудита, OS/disk enumeration, ослабления порогов или объявления INCOMPLETE как PASS.",
+  "next_action": "Prepare finite V12 numerical decision packet and A10 provider proof table, preserving unknown values until genuine approval; then resolve candidate M_* bindings and evidence reuse. Continue saved B05 six remaining callback dependencies after contract preparation. No full audit, invented PASS or threshold reduction.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -11684,5 +11742,15 @@
     },
     "forecast_gate": "Прогноз пересчитать после фиксации трёх контрактов и таблицы повторного использования/дублей; оценивать оставшуюся реализацию, сборки и обязательный последовательный runtime отдельно. Не обещать дату или процент экономии без измерений."
   },
-  "prior_next_action_before_execution_optimization_2026_12_11": "B05 remaining native9(O39-O45,O50/O51) all strict mandatory components PASS on current canonical Release;source/config/qualified world restoration exact. Together with scoped O37/O38/O46-O49 receipts all15 coordinator native cases now have individual evidence across source checkpoints. Do not equate this with current-source aggregate/C07/C08 acceptance. Next finite current dependency/source reuse qualification,callback-only31 physical consumers,same-call source/owner/hot/context joins,C06 genuine omission/passive/restoration and C08 complete receipt. All817 individual physical positions remain complete;full original S0-S6 scope/exits and package counters unchanged,no audit restart."
+  "prior_next_action_before_execution_optimization_2026_12_11": "B05 remaining native9(O39-O45,O50/O51) all strict mandatory components PASS on current canonical Release;source/config/qualified world restoration exact. Together with scoped O37/O38/O46-O49 receipts all15 coordinator native cases now have individual evidence across source checkpoints. Do not equate this with current-source aggregate/C07/C08 acceptance. Next finite current dependency/source reuse qualification,callback-only31 physical consumers,same-call source/owner/hot/context joins,C06 genuine omission/passive/restoration and C08 complete receipt. All817 individual physical positions remain complete;full original S0-S6 scope/exits and package counters unchanged,no audit restart.",
+  "matrix_execution_contract_progress_2026_12_11": {
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S6_MATRIX_CONTRACT_PROGRESS_2026_12_11.json",
+      "sha256": "5662492288a460a35135477928c942c22fe7aa085ef51e29d5717d917a27fd7c",
+      "bytes": 5274
+    },
+    "status": "PASS_OFFLINE_STRUCTURE_AND_CONTROLS_C_MATRIX_EXECUTION_OPEN",
+    "packages_closed": 0
+  },
+  "prior_next_action_before_matrix_contract_2026_12_11": "Исполнить утверждённые OPT01-OPT04: подготовить конкретные конечные C_MATRIX/V01, V12 prelaunch/repeats и A10 provider proof предложения и таблицу повторного использования/дублей. Сохранить всю исходную приёмку и принятый evidence. После контрактной подготовки закрывать текущий B05 пакетно: hold0/1/3/4 и peer-debt10/11, затем joins/C06/C08; далее существующий граф A/V и frozen final matrix. Никакого повторного полного аудита, OS/disk enumeration, ослабления порогов или объявления INCOMPLETE как PASS."
 }
