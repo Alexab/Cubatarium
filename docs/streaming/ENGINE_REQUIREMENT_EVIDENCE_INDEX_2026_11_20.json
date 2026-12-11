@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "Continue live GPU32 handle without restart; after terminal PASS run b05_native57_gpu32_verify.py gpu32, then the registered b05_final_aggregate.py. Evaluate all C01-C08/E01-E09/G01-G12, original51 and937 positions, exact test-only reuse, source/owner/queue/consumer/control/restoration and immutable identity joins. Preserve all FAIL attempts and source snapshots. Receipt/index/ledger/plan/commit/committed witness before B05/M04 5/8; full S0-S6 retained.",
+  "next_action": "Execute registered b05_final_aggregate.py: original C01-C08/E01-E09/G01-G12,51 operations/937 cutoff positions, source/raw/allocator/owner/inventory/queue/physical/control/restoration, old/current exact identities and test-only dependency reuse. Receipt/index/queue ledger/plan/commit/committed witness before M04 5/8. All original S0-S6 retained.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -14297,6 +14297,15 @@
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\interruption-recovery.json",
       "sha256": "284dfc02ae9a053dcb10a9c734cfee6f443094c1def1ba0cf167bf26ec39b800",
       "bytes": 5046
+    },
+    "B05_complete": false
+  },
+  "b05_c07_gpu32_progress_2026_12_11": {
+    "status": "PASS_CURRENT_NATIVE_GPU32_WITH_INTERRUPTION_PRESERVED_C08_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C07_GPU32_PROGRESS_2026_12_11.json",
+      "sha256": "5dfa8347e38d99802aa74c26bd7e7c0d125bfc9b408d0ef900ae41640d318aaa",
+      "bytes": 3083
     },
     "B05_complete": false
   }
