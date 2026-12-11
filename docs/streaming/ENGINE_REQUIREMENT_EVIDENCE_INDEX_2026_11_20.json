@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "Continue existing serial native handle; no restart. Complete preregistered physical25 then gpu32 at frozen sources, verify exact57 native branch outcomes and prerequisite source/raw/restoration joins. Final C08 independent aggregate/receipt/index/ledger/plan/commit/witness remains required before M04 5/8. All original S0-S6 retained.",
+  "next_action": "Continue live physical25 native handle without restart; after terminal PASS run exact callback120 contract (original108 plus12 additional current O11/O12 positions), then gpu32 at frozen sources. Complete source/dependency/C01-C08/E01-E09/G01-G12 joins and independent whole C08 receipt->index/ledger/plan->commit->witness before B05/M04 5/8. Keep full S0-S6.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -14224,6 +14224,17 @@
       "sha256": "d98b43b5cddd21e530567c3d2304fe248b07d7998e1b6cf49f71c8bb1680ad29",
       "bytes": 997
     },
+    "B05_complete": false
+  },
+  "b05_c08_callback120_registration_2026_12_11": {
+    "status": "REGISTERED_BEFORE_CURRENT_CALLBACK120_REFUSAL_EXECUTION",
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C08_CALLBACK120_CONTRACT_2026_12_11.json",
+      "sha256": "6458c56c0b9d64139fe9daa7c04950e73a9e725899b73919be13489dd93a5389",
+      "bytes": 35301
+    },
+    "original_positions": 108,
+    "additional_positions": 12,
     "B05_complete": false
   }
 }
