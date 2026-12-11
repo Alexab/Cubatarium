@@ -8355,5 +8355,14 @@
     },
     "status": "PASS_SCOPED_REMAINING_NATIVE9_ALL15_INDIVIDUAL_EVIDENCE_AGGREGATE_OPEN",
     "B05_complete": false
+  },
+  "native15_dependency_join_2026_12_11": {
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_NATIVE15_DEPENDENCY_JOIN_2026_12_11.json",
+      "sha256": "095d6040826266790ee613d00be6896ecca8246777abc27977f55d523cb2346b",
+      "bytes": 21325
+    },
+    "status": "PASS_NATIVE15_SELECTED_PATH_DEPENDENCY_REUSE_NOT_B05_AGGREGATE",
+    "B05_complete": false
   }
 }
