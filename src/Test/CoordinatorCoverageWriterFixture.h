@@ -162,8 +162,32 @@ inline Json Run(int selected,int prefix)
         out["target_owner"]=Owners::DeliveryOwners(w,f.target);
         out["physical_seconds"]=Shared::Seconds(f);Shared::InTime(f);
         out["record_node_requests"]=watch.nodes;
-        out["status"]="MEASURED_ORIGINAL_PAIR_REFUSAL_POINT_RECOVERY_NOT_QUALIFIED";
-        return out;
+        Shared::Native::Require((f.operation_steps&18)==18&&(selected!=48||f.frame_between),"actual pair continuation not yet executed;do not replay producer/frame");
+        Shared::Native::Require(out["ordinary_refusals"].get<size_t>()>0&&out["refusal_operation"]["data_preserved"]&&
+          out["refusal_operation"]["accepted_record_preserved"]&&out["refusal_owner"]["accepted_work_owned"]&&out["second_owner"]["accepted_work_owned"],"actual pair refusal data and both owners");
+        coordinator_physical_writer_fixture::Witness recovery{w,w.GetColumnRecords(),Shared::Owner(w),mesh.GetCache().GetCaptureStore().WorldEpoch()};
+        bool complete=false;unsigned rounds=0;
+        for(;rounds<32;++rounds)
+        {
+          Shared::InTime(f);UFrameDeadline::Get().BeginFrame(50);
+          {coordinator_physical_writer_fixture::Witness::Scope observed(recovery);
+            Shared::ConsumeDebtRepairs(f,125);mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),8,8,true,8,50.0,true);}
+          const auto state=Shared::Capture(f);const auto data=Shared::DataOperands(f);
+          const auto second=Owners::DeliveryOwners(w,f.second);
+          const unsigned expected=selected==47?f.before.target_frames+1:
+            (f.first.target_frames>f.before.target_frames?f.first.target_frames+1:f.before.target_frames+1);
+          complete=state.accepted_record&&state.publisher_current&&state.publisher_drawable&&state.target_current&&
+            state.publisher_publication>f.before.publisher_publication&&state.target_publication>f.before.target_publication&&
+            w.HasCurrentChunkSlicePublication(f.second)&&mesh.HasDrawableGreedyMesh(f.second)&&second["publication"].get<unsigned>()>1&&
+            state.target_frames==expected&&state.target_coalesced&&data["target_voxel"]==8&&data["corner_voxel"]==8&&
+            data["corner_record_same"]&&data["corner_voxels_ready"]&&data["corner_current"]&&data["corner_inputs_current"];
+          out["after"]=Shared::Report(state);out["data_after"]=data;out["second_after_owner"]=second;
+          if(complete){++rounds;break;}
+        }
+        out["recovery_rounds"]=rounds;out["recovery_source_before_node"]=recovery.semantic;
+        Shared::Native::Require(complete&&recovery.semantic,"actual pair normal recovery/current owners/frame admission");
+        out["physical_seconds"]=Shared::Seconds(f);Shared::InTime(f);
+        out["status"]="PASS_ORIGINAL_PAIR_REFUSAL_NORMAL_RECOVERY_FULL_B05_OPEN";return out;
       }
       const auto &owned=out["refusal_owner"];const auto &state=out["refusal_operation"];
       out["hot_birth_preserved"]=w.GetColumnRecords().ReadBirthSource().Same(f.before_birth);
