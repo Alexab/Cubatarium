@@ -8298,5 +8298,14 @@
     },
     "status": "PASS_SCOPED_CURRENT_CANONICAL_NATIVE_O38_CPU_NOT_B05",
     "B05_complete": false
+  },
+  "c07_native_O37_context_2026_12_11": {
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE_O37_CONTEXT_2026_12_11.json",
+      "sha256": "76f1ccbb18731846c381f7985bec519c12703c53fd3bf81ee6ea33a2f48c77f1",
+      "bytes": 3493
+    },
+    "status": "VERIFIED_ACTUAL_NATIVE_O37_GL33_CONTEXT_REJECTED_NOT_GPU_PASS",
+    "B05_complete": false
   }
 }
