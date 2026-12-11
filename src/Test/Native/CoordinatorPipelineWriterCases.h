@@ -26,6 +26,7 @@ struct CoordinatorPipelineWriterProbe
     unsigned before_progress{};
     ColumnVisualState before_visual=ColumnRecord{}.visual;
     int operation_kicks{},operation_finishes{};
+    bool worker_idle_confirmed{};
   };
   static bool Implemented(int n){return n==36||n==37;}
   static bool Full(const Fixture &f){return f.selected==36;}
@@ -62,6 +63,7 @@ struct CoordinatorPipelineWriterProbe
       {"drawable",mesh.HasDrawableGreedyMesh(p.coord)},{"lit_face",cache.ChunkHasLitDrawableFace(p.coord)},
       {"dirty",mesh.IsChunkMeshDirty(p.coord)},{"inflight",mesh.HasInflightMeshBuild(p.coord)},
       {"cpu_owner",cache.HasCpuMeshBuildInFlight(p.coord)},{"completed",cache.GetMeshCompletedSize()},
+      {"worker_idle_confirmed",f.worker_idle_confirmed},
       {"queued",mesh.IsPendingGpuQueued(p.coord)},{"pending_gpu",mesh.IsPendingGpuApply(p.coord)},
       {"queued_count",mesh.GetPendingGpuQueuedCount()},{"kicked_count",mesh.GetPendingGpuKickedCount()},
       {"pipeline_ready",pipeline&&pipeline->IsReady()},{"gpu_live_draw",cache.HasLiveGpuDraw(p.coord)},
@@ -104,14 +106,16 @@ struct CoordinatorPipelineWriterProbe
       mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),0,cache.HasCpuMeshBuildInFlight(p.coord)?0:1,false,0,0.0,true);
       ++ticks;std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
-    Native::Require(cache.GetMeshCompletedSize()>0&&!cache.HasCpuMeshBuildInFlight(p.coord),"real completed inactive CPU producer before observation");
+    Native::Require(cache.GetMeshCompletedSize()>0,"real completed CPU result before observation");
+    f.worker_idle_confirmed=cache.WaitForAsyncMeshIdleFor(std::chrono::milliseconds(1000));
+    Native::Require(f.worker_idle_confirmed,"actual bounded worker quiescence before observation");
     f.prepared=Inspect(f);f.prepared["phase"]="actual_worker_completed";
     if(Full(f))mesh.DrainAsyncMeshResults(w.GetBlockWorld(),w.GetBlockRegistry(),1);
     f.accepted_record=w.GetColumnRecords().Find({0,0});f.before_birth=w.GetColumnRecords().ReadBirthSource();
     if(f.accepted_record){f.before_progress=f.accepted_record->publish_progress_frames;f.before_visual=f.accepted_record->visual;}
     f.prepared=Inspect(f);f.prepared["worker_ticks"]=ticks;
-    Native::Require(f.prepared["data_preserved"]&&f.prepared["predecessor_preserved"]&&!bool(f.prepared["cpu_owner"]),"real retained predecessor/data and inactive worker");
-    if(Full(f))Native::Require(f.prepared["queued"]&&f.prepared["pipeline_ready"]&&f.prepared["completed"]==0&&f.prepared["kicked_count"]==0,"real ready untouched GPU queue before kick");
+    Native::Require(f.prepared["data_preserved"]&&f.prepared["predecessor_preserved"]&&f.prepared["worker_idle_confirmed"],"real retained predecessor/data and quiescent worker");
+    if(Full(f))Native::Require(f.prepared["queued"]&&f.prepared["pipeline_ready"]&&!bool(f.prepared["cpu_owner"])&&f.prepared["completed"]==0&&f.prepared["kicked_count"]==0,"real ready untouched GPU queue before kick");
     else Native::Require(!bool(f.prepared["pending_gpu"])&&f.prepared["completed"].get<size_t>()==1&&!bool(f.prepared["gpu_live_draw"]),"real completed CPU fallback result,not GPU input");
     InTime(f);
   }
