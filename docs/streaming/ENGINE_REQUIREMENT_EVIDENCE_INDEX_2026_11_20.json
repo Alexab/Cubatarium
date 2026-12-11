@@ -14273,17 +14273,31 @@
     },
     "reader": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\b05_final_aggregate.py",
-      "sha256": "28113b19ab130be92a813aa70bf71f718ede9d3e8dbfbc33f2552202fd7136ae",
-      "bytes": 15690
+      "sha256": "5f4114ffc061e1811e8d76e972ad9fa92a3cba4a2fa8bfbea8b3ed7a12104109",
+      "bytes": 16156
     },
     "gpu_verifier_adapter": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\b05_native57_gpu32_verify.py",
-      "sha256": "66fe2ea745c54271134eac7c2a879de65bb6a45babdf8a38c6142d025849301b",
-      "bytes": 1149
+      "sha256": "4652e0b5fe2ed5ace1fdc4eec232994ebb66dcefd6b6d1fecd95dcc654b558e7",
+      "bytes": 2149
     },
     "mandatory_original_operations": 51,
     "mandatory_refusal_positions": 937,
     "B05_complete": false,
     "C08_complete": false
+  },
+  "b05_gpu32_terminal_interruption_continuation_2026_12_11": {
+    "status": "REGISTERED_11_VERIFIED_REUSED_21_CONTINUATION_RUNNING",
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C07_GPU32_INTERRUPTION_CONTINUATION_2026_12_11.json",
+      "sha256": "e08d3a212e8d02525999d4586c515885a38cb15dec7aedc0e9a75bbac56f9d91",
+      "bytes": 1481
+    },
+    "interruption": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\interruption-recovery.json",
+      "sha256": "284dfc02ae9a053dcb10a9c734cfee6f443094c1def1ba0cf167bf26ec39b800",
+      "bytes": 5046
+    },
+    "B05_complete": false
   }
 }

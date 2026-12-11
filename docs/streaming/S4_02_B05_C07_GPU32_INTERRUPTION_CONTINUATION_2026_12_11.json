@@ -1,0 +1,23 @@
+{
+  "status": "REGISTERED_BEFORE_RESUMING_TERMINAL_INTERRUPTED_GPU32",
+  "interruption": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\interruption-recovery.json",
+    "sha256": "284dfc02ae9a053dcb10a9c734cfee6f443094c1def1ba0cf167bf26ec39b800",
+    "bytes": 5046
+  },
+  "driver": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\b05_native57_gpu32_resume.py",
+    "sha256": "fb0154707cbfee6d963f10147ebf620f30d3222e268ed5472be6a9918faf1c4d",
+    "bytes": 9514
+  },
+  "original_contract": "S4_02_B05_C07_NATIVE57_AFFECTED_CONTRACT_2026_12_11.json",
+  "preserved_current_cases": 11,
+  "remaining_cases": 21,
+  "interrupted_case": "U27-g05-stall-limit-consume-flat",
+  "reason": "Prior tool handle missing; exact wrapper20616/native20708 absent. U27 physical report exists but full native exit/shutdown evidence missing, so do not qualify it. Exact original config restored and source75 world fingerprint retained.",
+  "gates": "Same frozen source/EXE/profiles/inputs/native220s/wrapper360s/physical8-10s/oracles. Reassess eleven immutable prior cases, fresh directories for21 remaining; no accepted case replay. Publish original GPU32 summary only after all32 valid cases PASS; retain interruption separately.",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/b05-c07-current-native57-r3",
+  "C07_complete": false,
+  "B05_complete": false,
+  "C08_complete": false
+}

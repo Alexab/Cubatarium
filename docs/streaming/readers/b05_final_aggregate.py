@@ -224,6 +224,12 @@ def main():
     assert len(all_ids)==57
     gpu=read(H/'b05-c07-current-native57-r2/gpu32-verifier-adapter.json')
     verify(gpu['verification']);verify(gpu['adapter']);verify(gpu['source_join'])
+    if 'continuation_registration' in gpu:
+        continuation=linked(gpu['continuation_registration'])
+        assert continuation['source']==snapshot
+        verify(continuation['driver']);verify(continuation['executable']);verify(continuation['provenance'])
+        recovery=linked(gpu['interruption_recovery'])
+        assert len(recovery['completed'])==11 and recovery['interrupted_case_full_verdict']=='INCOMPLETE_NO_NORMAL_SHUTDOWN_OR_PROCESS_EXIT_EVIDENCE'
     coordinator=read(H/'b05-current-native15-r2/summary.json')
     assert [x['case'] for x in coordinator['rows']]==[f'coordinator-O{i}' for i in range(37,52)]
     selected=runpy.run_path(str(Path(__file__).with_name('b05_native15_verify.py')))
