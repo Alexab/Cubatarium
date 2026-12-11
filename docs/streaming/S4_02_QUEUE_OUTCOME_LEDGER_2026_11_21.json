@@ -9015,5 +9015,25 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-block-origin-r2\\committed-progress-witness.json"
+  },
+  "n14_m05_numeric_ingress_progress_2026_12_11": {
+    "status": "PASS_SCOPED_M05_NUMERIC_INGRESS_AND_RELEASE9",
+    "path": "S4.02/A05/N14/M05/C02",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_NUMERIC_INGRESS_PROGRESS_2026_12_11.json",
+      "sha256": "a3d5406d79f6ba4727778c5814de8e9635748fb434e19eb58097fdec84ba1918",
+      "bytes": 3093
+    },
+    "remaining_source_closure": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C02_REMAINING_SOURCE_CLOSURE_2026_12_11.json",
+      "sha256": "a1519adfb58b0b79aa55535e8bf374b9ff2813ddcec8a618aa636c42ec09c0db",
+      "bytes": 7957
+    },
+    "numeric_ingress_component_complete": true,
+    "C02_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-numeric-ingress-r1\\committed-progress-witness.json"
   }
 }
