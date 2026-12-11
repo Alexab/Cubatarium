@@ -1,0 +1,11 @@
+{
+  "status":"REGISTERED_BEFORE_READONLY_QUEUE_OBSERVATION",
+  "source_map":"Hold -> census/admission -> Dirty.FirstMeshQueue/RemeshQueue -> bounded synchronous candidates and persistent lane cursors -> TryRebuildSynchronousChunk -> ConfigureCapturePolicy -> RebuildChunk baked path -> install/publication. Existing32 rounds show SyncRebuilt8 but no target publication; this does not prove target selection.",
+  "change":"Read-only dirty lane/index/size, both lane counts and synchronous cursors in existing DeliveryOwners; record target immediately before mesh consumption as well as after. No production behavior change.",
+  "command":"CUBATARIUM_FORCE_CPU=1 world_owned_storage_test.exe --column-coordinator-consumer-hold 1 -1 <raw.json>",
+  "build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+  "bounds":{"rounds":32,"seconds":10,"process_seconds":30,"build_seconds":600},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/b05-flat-dirty-map-r1",
+  "gates":["Release build exit0", "original operation and data preserved", "actual FlatCPU mode", "all original bounds unchanged", "retain unresolved publication and exact queue operands; no new PASS inferred"],
+  "B05_complete":false
+}

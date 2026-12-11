@@ -236,7 +236,12 @@ struct CoordinatorPhysicalWriterProbe
     const bool handoff=packed&&cache.GpuDelivery_->kick_handoff;
     if(handoff){const auto &packet=cache.GpuDelivery_->pending;kick_notice=static_cast<unsigned>(packet.kick_notice_step);live_ticket=packet.ticket.valid||packet.ticket.awaitingCounters;}
     const auto notices=resident==cache.GreedyCache.end()?0:resident->second.PendingNotice.stages;
+    int32_t dirty_index=-1,dirty_size=0;
+    const int dirty_lane=cache.GetDirtyQueueTrace(coord,dirty_index,dirty_size);
     return {{"dirty",dirty},{"resident_deferred",deferred},{"baked_followup",followup},{"synchronous_delivery",delivery},
+      {"dirty_lane",dirty_lane},{"dirty_index",dirty_index},{"dirty_lane_size",dirty_size},
+      {"first_mesh_count",cache.Dirty.GetFirstMeshCount()},{"remesh_count",cache.Dirty.GetRemeshCount()},
+      {"sync_cursors",cache.SynchronousDirtyCursor_},{"sync_remesh_next",cache.SynchronousDirtyRemeshNext_},
       {"returned_result",returned},{"awaiting_light",awaiting},{"cpu_result",cpu},{"pending_gpu",gpu},
       {"packed_delivery",packed},{"publication_notice_stages",notices},
       {"cpu_fallback_latched",cache.CpuMeshRecovery.count(coord)!=0},
