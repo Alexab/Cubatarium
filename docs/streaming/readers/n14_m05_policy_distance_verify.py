@@ -21,11 +21,23 @@ def main():
     unit=linked(summary['unit_build']);outcome(unit,1200)
     assert unit['command']==['cmake','--build','build/desktop-msvc','--config','Release','--target',*targets,'--parallel','8']
     assert [r['target'] for r in summary['rows']]==targets
+    silent_sources={'relight_install_planner_test':'RelightInstallPlannerTest.cpp',
+                    'mark_relit_characterization_test':'MarkRelitCharacterizationTest.cpp',
+                    'mark_relit_integration_test':'MarkRelitIntegrationTest.cpp'}
+    original_test_gates=[]
     for row in summary['rows']:
         verify(row['executable']);v=linked(row['outcome']);outcome(v,1200);assert v['command']==[row['executable']['path']]
         text=Path(v['stdout']['path']).read_text(encoding='utf-8')
         if row['target']=='terrain_mesh_dirty_seam_test':domains(text);domain_output=text
-        assert text.strip(),row['target']
+        if row['target'] in silent_sources:
+            path='src/Test/'+silent_sources[row['target']];source=(R/path).read_text(encoding='utf-8');ref(R/path)
+            baseline=subprocess.check_output(['git','show',contract['baseline_head']+':'+path],cwd=R).decode('utf-8').replace('\r\n','\n')
+            assert source==baseline and 'static void Expect(bool cond, const char *msg)' in source
+            assert '++failures;' in source and 'if (failures != 0)' in source and 'return EXIT_FAILURE;' in source and 'return EXIT_SUCCESS;' in source
+            assert source.count('Expect(')>10 and 'NDEBUG' not in source
+            assert not text.strip() and not Path(v['stderr']['path']).read_text(encoding='utf-8').strip()
+            original_test_gates.append(dict(target=row['target'],source=ref(R/path),gate='ACTIVE_CUSTOM_EXPECT_FAILURE_COUNTER_AND_PROCESS_EXIT',checks=source.count('Expect(')-1))
+        else:assert text.strip(),row['target']
     canonical=linked(summary['canonical_build']);outcome(canonical,2400)
     assert canonical['command'][1:]==['-B','tools/release_build_with_provenance.py']
     log=Path(canonical['stdout']['path']).read_text(encoding='utf-8-sig');assert all(s in log for s in ('ChunkEmergeCoordinator.cpp','MarkRelitInstall.cpp','Release provenance:'))
@@ -84,7 +96,7 @@ def main():
         except AssertionError:negatives.append(dict(mutation=name,rejected=True))
         else:raise AssertionError('unrejected policy-distance control '+name)
     assert ctx['source_snapshot'](R)==reg['source']
-    result=dict(status='PASS_SCOPED_M05_CONNECTED_POLICY_DISTANCE38_AND_CURRENT_RELEASE',contract=reg['contract'],reader=ref(__file__),original_reader=ref(Path(__file__).with_name('n14_m05_arithmetic_verify.py')),summary=ref(B/'summary.json'),source_sha256=reg['source']['sha256'],resolved_source_candidates=[i for i,x in selected],policy_headers=20,wide_declarations=105,source_distance_occurrences=38,wide_pipeline_inputs=11,wide_input_structs=5,original_assertions_preserved=True,unit_routes=8,canonical_Release_compilation=True,no_implicit_narrowing_warnings=True,negative_controls=negatives,refs=list(ctx['REFS'].values()),C02_complete=False,M05_complete=False,N14_complete=False,full_S0_S6_complete=False,remaining='Checked neighbor offsets/slice/profile transforms,physical repair ownership/lifecycle/controls/native dependency joins and M05 aggregate. All current graphics/runtime qualification remains scoped to its actual evidence.')
+    result=dict(status='PASS_SCOPED_M05_CONNECTED_POLICY_DISTANCE38_AND_CURRENT_RELEASE',contract=reg['contract'],reader=ref(__file__),original_reader=ref(Path(__file__).with_name('n14_m05_arithmetic_verify.py')),summary=ref(B/'summary.json'),source_sha256=reg['source']['sha256'],resolved_source_candidates=[i for i,x in selected],policy_headers=20,wide_declarations=105,source_distance_occurrences=38,wide_pipeline_inputs=11,wide_input_structs=5,original_assertions_preserved=True,original_silent_test_gates=original_test_gates,reader_correction=ref(B/'reader-attempt-r1.json'),unit_routes=8,canonical_Release_compilation=True,no_implicit_narrowing_warnings=True,negative_controls=negatives,refs=list(ctx['REFS'].values()),C02_complete=False,M05_complete=False,N14_complete=False,full_S0_S6_complete=False,remaining='Checked neighbor offsets/slice/profile transforms,physical repair ownership/lifecycle/controls/native dependency joins and M05 aggregate. All current graphics/runtime qualification remains scoped to its actual evidence.')
     path=B/'independent-verification.json';assert not path.exists();path.write_text(ctx['json'].dumps(result,indent=2)+'\n',encoding='utf-8');print(result['status'])
 
 
