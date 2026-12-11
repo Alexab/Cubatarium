@@ -1,0 +1,19 @@
+{
+  "schema": "s4.02.b05-rejected-coverage-scene-recovery-budget.v1",
+  "status": "REGISTERED_BEFORE_CONTROL_REVISION_NOT_ACCEPTED",
+  "baseline_head": "6f5fccffecfbb52d0ff5ed73cd647b46ca7a1801",
+  "evidence": "S4_02_A05_N14_M04_II_B05_O47_CONTINUATION_PROGRESS_2026_12_11.json",
+  "reason": "Additional8-quanta control was introduced for this scene,not an original physical817 threshold. Actual125-section dependency scene completes peer at15 and coverage at16 quanta in0.273seconds,with no engine scheduler failure. Preserve original8 control FAIL and raw history.",
+  "finite_budget": "Allocate two125-section visit tranches to the ancillary recovery:250 visits rounded to32 existing8-visit quanta. This is a finite test work allowance,not a claim of a universal worst-case scheduler bound. Exceeding it still fails;original total physical10seconds remains enforced every quantum. No producer callback/positive predicate/original allocation array changes.",
+  "accepted_data": "Selected original operation/refusal still requires exact prior corner publication and accepted data. After whole-scene normal maintenance,require actual target/corner voxel IDs8,same accepted corner record/VoxelsReady,corner actual current publication and current inputs/mesh revision. Corner publication must be >= retained prior;legitimate successor allowed. Never treat missing data/record identity/current mesh as recovery. Retain old combined data flag in raw report.",
+  "checks": [
+    "Release frozen build",
+    "Both real original rejection+normal recovery controls",
+    "First actual consumer allocation refusal retains queue/set owner and recovers",
+    "All affected13 original positive arrays581 exact",
+    "Original O46/O47 cutoffs60,then pair159/vertical86"
+  ],
+  "B05_complete": false,
+  "original_positions_remaining": 305,
+  "full_S0_S6_scope_preserved": true
+}

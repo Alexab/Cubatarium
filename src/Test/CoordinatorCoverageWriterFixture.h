@@ -77,7 +77,7 @@ inline Json RecoverRejected(Shared::Fixture &f)
   auto &w=f.world;auto &mesh=w.GetMeshService();using Owners=CoordinatorPhysicalWriterProbe;
   const auto initial=Owners::DeliveryOwners(w,f.publisher);Json out={{"complete",false},{"stages",Json::array()},{"before_owner",initial}};
   coordinator_physical_writer_fixture::Witness recovery{w,w.GetColumnRecords(),Shared::Owner(w),mesh.GetCache().GetCaptureStore().WorldEpoch()};
-  for(unsigned n=0;n<8;++n)
+  for(unsigned n=0;n<32;++n)
   {
     Shared::InTime(f);Json stage={{"before",Shared::Report(Shared::Capture(f))},{"debt_before",Shared::DebtRepairState(f)}};
     stage["publisher_gate_before"]=Shared::BootstrapOperands(f,f.publisher);stage["target_gate_before"]=Shared::BootstrapOperands(f,f.target);
@@ -92,7 +92,11 @@ inline Json RecoverRejected(Shared::Fixture &f)
     stage["publisher_gate_after"]=Shared::BootstrapOperands(f,f.publisher);stage["target_gate_after"]=Shared::BootstrapOperands(f,f.target);
     stage["data_after"]=Shared::DataOperands(f);stage["publisher_peers_after"]=Shared::PublisherPeerOperands(f);out["stages"].push_back(std::move(stage));
     const auto owner=Owners::DeliveryOwners(w,f.publisher);
-    const bool complete=state.data&&state.accepted_record&&state.publisher_drawable&&state.publisher_current&&state.target_current&&
+    const auto data=Shared::DataOperands(f);
+    const bool accepted_data=data["target_voxel"]==8&&data["corner_voxel"]==8&&data["corner_record_same"]&&data["corner_voxels_ready"]&&
+      data["corner_current"]&&data["corner_inputs_current"]&&data["corner_publication"].get<uint32_t>()>=f.retained_publication;
+    out["accepted_data_after_maintenance"]=accepted_data;
+    const bool complete=accepted_data&&state.accepted_record&&state.publisher_drawable&&state.publisher_current&&state.target_current&&
       state.target_publication>f.before.target_publication&&(state.target_peer_mask&(1u<<f.face))==0&&state.target_wait==0&&
       (f.selected!=46||state.publisher_coverage>=f.before.target_wait)&&
       owner["incarnation"]==initial["incarnation"]&&owner["world_epoch"]==initial["world_epoch"];

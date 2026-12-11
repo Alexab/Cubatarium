@@ -62,7 +62,7 @@ struct CoordinatorCoverageWriterProbe
     return {{"target_voxel",w.GetBlockWorld().GetBlock(f.target*16+glm::ivec3(8,8,8))},
       {"corner_voxel",w.GetBlockWorld().GetBlock(f.retained*16+glm::ivec3(8))},
       {"corner_record_same",record==f.retained_record},{"corner_voxels_ready",record&&record->emerge==ColumnEmergeState::VoxelsReady},
-      {"corner_publication",w.GetMeshService().GetCache().GetPublishCount(f.retained)},{"corner_expected_publication",f.retained_publication}};
+      {"corner_current",w.HasCurrentChunkSlicePublication(f.retained)},{"corner_inputs_current",w.GetMeshService().GetCache().IsPublishedMeshCurrentForInputs(f.retained,w.GetBlockWorld())},{"corner_publication",w.GetMeshService().GetCache().GetPublishCount(f.retained)},{"corner_expected_publication",f.retained_publication}};
   }
   static Json DebtRepairState(Fixture &f)
   {
