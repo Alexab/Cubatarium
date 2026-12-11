@@ -1,0 +1,24 @@
+{
+  "status": "REGISTERED_BEFORE_B08_READER_EXECUTION",
+  "parent": "S4_02_A05_N14_II_M04_RECORD_BIRTH_CONTRACT_2026_12_04.json B08",
+  "current_checkpoint": "d53b4f0bf16fd7294728820219fdecd3917b018f",
+  "source_sha256": "1ced6b13bd889156400a06b2fe72dfccc8093404f53a3cb3e502385bb8189aff",
+  "scope": "Original M04 B01-B08 aggregate only. Reuse accepted finite B01-B07 proofs with source dependency dispositions; no new full audit, builds, native launches, OS/disk enumeration, or agents.",
+  "gates": [
+    {"id":"G01","requires":"B01: actual pre-insert common source, original11 allocator refusals and retry, genuine omission and exact restoration; current B07 common D1-D5 bridge"},
+    {"id":"G02","requires":"B02:11 actual store APIs/cold/hot/noncreating/coalescing/lifetime; current common bridge and B06 lifecycle/pricing supersede historical fixed200 state with actual344"},
+    {"id":"G03","requires":"B03: full original C01-C06/11 producers/retained physical rows/actual consumers and original unit/native/refusal/lifecycle/omission receipts, committed witness, subsequent B04/B05/B07 precise dependency joins"},
+    {"id":"G04","requires":"B04: all8 actual Flow writers,19 cases/40 original cutoffs/default1024/four intents/partial replay/epoch-generation/omission/context/restoration and committed witness; B06 current19 and context bridges"},
+    {"id":"G05","requires":"B05: original C01-C08,42 physical/30 runtime/12 gated rows,51 operations/937 current refusals,72 actual native IDs, genuine controls/restoration/committed witness; B07 exact inverse and70 REUSE+2 revalidated native dispositions"},
+    {"id":"G06","requires":"B06: actual lifecycle/currentness/passive zero-allocation/foreign-forged-stale controls, supported native node304/actual state344/world19744/coallocated19760/record240, no new record fields or heap owners and committed witness"},
+    {"id":"G07","requires":"B07: exact original14 Release routes/current canonical Full+Flat native2,72-case dependency map, frozen source, independent reader controls, restoration and committed witness/final declaration"},
+    {"id":"G08","requires":"Independent reader maps each original B01-B08 gate to sufficient immutable evidence; verifies retained references, explicit historical live source bytes against their original Git identity rather than current bytes, no arbitrary skip or historical/current relabel. Missing/tampered case/source/allocator/refusal/queue/control inputs reject aggregate. Preacceptance->index/ledger/plan->commit->witness->final M04 acceptance->commit->witness."}
+  ],
+  "reference_policy": "Immutable artifact mismatch is FAIL. A historical reference to an intentionally changed tracked source/plan is historical only when exact bytes and hash are reconstructed from the proof's original committed identity or its pinned snapshot/archive. Current dependencies must be explicitly requalified by accepted B03/B04/B05/B06/B07 joins. Historical source reconstruction is not runtime execution.",
+  "command": ". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1; python -B docs/streaming/readers/m04_b08_verify.py",
+  "timeout_seconds": 1200,
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/m04-b08-aggregate-r1 (append-only diagnostics/verification/witnesses)",
+  "completion_counters": {"M04_cases":"8/8","M04_phases":"3/3","N14_cases":"4/8","N14_phases":"1/3","A05_cases":"13/32","A05_P2_cases":"5/8","packages":"35/42","open_execution_cards":23},
+  "remaining": "M05 signed boundary/envelope/lifecycle; M06 finite checked producer/transient union; M07-M08 final N14; N15/N16/P3/P4 and every remaining A/V/S0-S6 requirement/stage exit. No future/default/global N or broad visual/performance qualification from M04.",
+  "M04_complete": false,"N14_complete": false,"full_S0_S6_complete": false
+}
