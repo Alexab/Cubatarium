@@ -10,13 +10,15 @@ struct Witness
   UWorld *world{};
   glm::ivec3 target{},west{};
   size_t reads{},attempt_reads{};
+  std::array<size_t,4096> request_sizes{};
   uint64_t attempted_peer{},actual_west{},actual_east{};
   bool wrong_peer{};
 };
 inline thread_local Witness *Active=nullptr;
-inline void Read(size_t) noexcept
+inline void Read(size_t bytes) noexcept
 {
   auto *w=Active;if(!w)return;
+  if(w->reads<w->request_sizes.size())w->request_sizes[w->reads]=bytes;
   ++w->reads;
   const auto *r=w->world->GetRenderDemandStore().Find(w->target);
   if(!r||(r->overlay_repair_attempted_mask&1u)==0)return;
@@ -47,7 +49,7 @@ CoordinatorCoverageWriterProbe::RunBoundaryIngress(const std::string &kind,int p
   try
   {
     Native::Require(kind=="approach"||kind=="approach-missing"||kind=="sea"||kind=="sea-outside","finite physical ingress membership");
-    Native::Require(prefix==-1,"first actual ingress baseline has no synthetic denial position");
+    Native::Require(prefix>=-1&&(prefix<0||positive),"real ordinary refusals only for positive ingress cases");
     Regime regime(approach?2:0);Native::Deadline deadline;Fixture f;auto &w=f.world;
     auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();auto &owner=Owner(w);
     const glm::ivec3 target(0),west(-1,0,0),east(1,0,0),corner(2,2,2);
@@ -100,12 +102,17 @@ CoordinatorCoverageWriterProbe::RunBoundaryIngress(const std::string &kind,int p
     const auto *retained=w.GetColumnRecords().Find({corner.x,corner.z});
     const auto corner_publication=cache.GetPublishCount(corner);
     const auto target_publication=cache.GetPublishCount(target);
+    const auto *target_record=w.GetColumnRecords().Find({target.x,target.z});
+    const auto world_epoch=cache.GetCaptureStore().WorldEpoch();
+    const auto target_incarnation=w.BlockWorld.GetChunkManager().GetChunk(target)->GetIncarnation();
     auto capture=[&]()
     {
       const auto *r=w.GetRenderDemandStore().Find(target);const auto *peer=w.BlockWorld.GetChunkManager().GetChunk(west);
       const auto *opposite=w.BlockWorld.GetChunkManager().GetChunk(east);
       size_t target_index=0;bool found=false;
       for(auto coord:owner.PendingFaceDebtRepairs_){if(coord==target){found=true;break;}++target_index;}
+      bool queue_integrity=owner.PendingFaceDebtRepairs_.size()==owner.PendingFaceDebtRepairSet_.size();
+      for(auto coord:owner.PendingFaceDebtRepairSet_)queue_integrity=queue_integrity&&std::count(owner.PendingFaceDebtRepairs_.begin(),owner.PendingFaceDebtRepairs_.end(),coord)==1;
       const bool data=w.BlockWorld.GetBlock({8,8,8})==8&&w.BlockWorld.GetBlock(corner*16+glm::ivec3(8))==8&&
         (!peer||w.BlockWorld.GetBlock(west*16+glm::ivec3(8,8,8))==8);
       return Json{{"target_drawable",mesh.HasDrawableGreedyMesh(target)},{"west_drawable",mesh.HasDrawableGreedyMesh(west)},
@@ -119,6 +126,9 @@ CoordinatorCoverageWriterProbe::RunBoundaryIngress(const std::string &kind,int p
         {"target_current",w.HasCurrentChunkSlicePublication(target)},{"target_publication",cache.GetPublishCount(target)},
         {"target_revision",mesh.GetChunkMeshRevision(target)},{"target_queued",owner.PendingFaceDebtRepairSet_.count(target)!=0},
         {"target_queue_index",found?target_index:SIZE_MAX},{"queue_size",owner.PendingFaceDebtRepairs_.size()},
+        {"queue_integrity",queue_integrity},{"world_epoch",cache.GetCaptureStore().WorldEpoch()},
+        {"target_incarnation",w.BlockWorld.GetChunkManager().GetChunk(target)->GetIncarnation()},
+        {"target_record_preserved",!target_record||w.GetColumnRecords().Find({target.x,target.z})==target_record},
         {"data_preserved",data},{"independent_record_preserved",w.GetColumnRecords().Find({corner.x,corner.z})==retained},
         {"independent_publication_preserved",cache.GetPublishCount(corner)==corner_publication}};
     };
@@ -131,20 +141,54 @@ CoordinatorCoverageWriterProbe::RunBoundaryIngress(const std::string &kind,int p
       Native::Require(positive?(out["before"]["west_present"]&&out["before"]["west_drawable"]):(out["before"]["east_drawable"]&&!out["before"]["west_present"]),"actual retained/new peer or opposite-only negative input");
     }
     else Native::Require(!mesh.HasDrawableGreedyMesh(west),"actual sea publisher has no prior drawable publication");
-    out["stage"]="preconditions_verified";size_t attempts=0;
+    out["stage"]="preconditions_verified";size_t attempts=0,refusals=0;bool propagated=false;
     boundary_ingress_observation::Witness witness;witness.world=&w;witness.target=target;witness.west=west;
     {
-      observation::Scope measured;
+      observation::Scope measured(prefix<0?SIZE_MAX:static_cast<size_t>(prefix));
       boundary_ingress_observation::Scope read_only(witness);
       UFrameDeadline::Get().BeginFrame(50);
-      if(approach){StreamingPressureCaps pressure;owner.TickMeshEmerge(w,pressure);}
-      else Publish(f,west);
-      attempts=observation::State.attempts;
+      try
+      {
+        if(approach){StreamingPressureCaps pressure;owner.TickMeshEmerge(w,pressure);}
+        else Publish(f,west);
+      }
+      catch(const std::bad_alloc &){propagated=true;}
+      attempts=observation::State.attempts;refusals=observation::State.refusals;
     }
+    Native::Require(witness.reads<witness.request_sizes.size()&&witness.reads==attempts,"complete real ordinary request sequence");
+    out["request_sizes"]=Json::array();for(size_t n=0;n<witness.reads;++n)out["request_sizes"].push_back(witness.request_sizes[n]);
+    out["ordinary_refusals"]=refusals;out["bad_alloc_propagated"]=propagated;
     out["transient_witness"]={{"reads",witness.reads},{"attempt_reads",witness.attempt_reads},
       {"attempted_peer",witness.attempted_peer},{"actual_west",witness.actual_west},
       {"actual_east",witness.actual_east},{"wrong_peer",witness.wrong_peer}};
     out["after"]=capture();out["attempts"]=attempts;out["physical_seconds"]=Seconds(f);InTime(f);out["stage"]="operation_completed";
+    if(prefix>=0)
+    {
+      const auto &a=out["after"];
+      out["publisher_owner_after_refusal"]=CoordinatorPhysicalWriterProbe::DeliveryOwners(w,west);
+      const bool owner_survives=a["target_queued"]||a["target_dirty"]||a["target_raa"]||a["target_live"]||a["target_current"];
+      Native::Require(refusals>0&&owner_survives&&a["queue_integrity"]&&a["data_preserved"]&&a["target_record_preserved"]&&
+        a["independent_record_preserved"]&&a["independent_publication_preserved"]&&a["world_epoch"]==world_epoch&&a["target_incarnation"]==target_incarnation,
+        "actual refusal preserves data,identity,queue integrity and executable repair owner");
+      unsigned rounds=0;bool complete=false;
+      for(;rounds<8;++rounds)
+      {
+        InTime(f);UFrameDeadline::Get().BeginFrame(50);owner.BeginFrame(w.GetProceduralSettings(),0.0f,1,16.0);
+        ConsumeDebtRepairs(f,125);
+        mesh.RebuildDirtyChunksWithStats(w.BlockWorld,*w.BlockRegistry,8,8,true,8,50.0,true);
+        const auto c=capture();
+        complete=c["target_current"]&&c["target_publication"].get<uint32_t>()>target_publication&&!c["target_overlay_west"]&&
+          c["data_preserved"]&&c["target_record_preserved"]&&c["independent_record_preserved"]&&c["independent_publication_preserved"]&&
+          c["queue_integrity"]&&(approach||(mesh.HasDrawableGreedyMesh(west)&&w.HasCurrentChunkSlicePublication(west)));
+        out["consumer"]=c;if(complete){++rounds;break;}
+      }
+      out["recovery_rounds"]=rounds;out["recovery_complete"]=complete;
+      out["publisher_owner_after_recovery"]=CoordinatorPhysicalWriterProbe::DeliveryOwners(w,west);
+      out["physical_seconds"]=Seconds(f);InTime(f);
+      Native::Require(complete,"normal bounded consumers recover real ingress after allocation refusal without producer replay");
+      out["status"]="PASS_ACTUAL_INGRESS_REFUSAL_OWNER_AND_NORMAL_RECOVERY_C04_OPEN";return out;
+    }
+    Native::Require(!propagated&&refusals==0,"ordinary positive ingress has no allocation refusal");
     bool branch=false;
     if(approach&&positive)
       branch=out["after"]["target_coalesced"]&&witness.attempt_reads>0&&!witness.wrong_peer&&
