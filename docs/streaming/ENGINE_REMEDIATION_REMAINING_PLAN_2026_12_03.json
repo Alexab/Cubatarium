@@ -11649,7 +11649,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "C06 accepted. Complete B05 C08 finite requirement/evidence/source-dependency inventory:31 callback physical receipts, original817 cutoff and15 native outcomes, E01-E09/G01-G12/C01-C08 joins, B01-B04 exact affected dependencies, required current rendering/profile evidence. Reuse unchanged cases; execute only affected/missing leaves. Then independent C08 aggregate and committed witness before changing M04 from4/8 to5/8. All remaining S0-S6 obligations retained; no full accepted audit restart.",
+  "next_action": "Read exact selected source/operation windows for physical20 using frozen817 membership. Register finite current positive/request-array probes and relevant consumer/source comparisons before any replay. Historical817/15 remain accepted individually; callback31 now has one current snapshot. Complete missing/affected joins then independent C08 aggregate, not another full audit. Preserve all S0-S6 and OPT01-04.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -11887,6 +11887,24 @@
       "bytes": 5272
     },
     "C06_complete": true,
+    "B05_complete": false
+  },
+  "b05_c08_callback31_2026_12_11": {
+    "status": "PASS_CURRENT_CALLBACK31_FROZEN_RELEASE_SOURCE_CONSUMERS_C08_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C08_CALLBACK31_PROGRESS_2026_12_11.json",
+      "sha256": "13851ec2b31ccb37ea55db93c7c1b1332a6d7e82384038ffa899224de0d8c019",
+      "bytes": 31504
+    },
+    "B05_complete": false
+  },
+  "b05_c08_finite_inventory_2026_12_11": {
+    "status": "CURRENT_CALLBACK31_PASS_PHYSICAL20_AND_NATIVE_DEPENDENCY_JOINS_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C08_FINITE_EVIDENCE_INVENTORY_2026_12_11.json",
+      "sha256": "827d5c255c1ff03cd08a95a51328add55338ce09bf36f5b7464bc0279340a0f6",
+      "bytes": 51306
+    },
     "B05_complete": false
   }
 }

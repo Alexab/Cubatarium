@@ -8662,5 +8662,23 @@
     },
     "C06_complete": true,
     "B05_complete": false
+  },
+  "b05_c08_callback31_2026_12_11": {
+    "status": "PASS_CURRENT_CALLBACK31_FROZEN_RELEASE_SOURCE_CONSUMERS_C08_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C08_CALLBACK31_PROGRESS_2026_12_11.json",
+      "sha256": "13851ec2b31ccb37ea55db93c7c1b1332a6d7e82384038ffa899224de0d8c019",
+      "bytes": 31504
+    },
+    "B05_complete": false
+  },
+  "b05_c08_finite_inventory_2026_12_11": {
+    "status": "CURRENT_CALLBACK31_PASS_PHYSICAL20_AND_NATIVE_DEPENDENCY_JOINS_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C08_FINITE_EVIDENCE_INVENTORY_2026_12_11.json",
+      "sha256": "827d5c255c1ff03cd08a95a51328add55338ce09bf36f5b7464bc0279340a0f6",
+      "bytes": 51306
+    },
+    "B05_complete": false
   }
 }
