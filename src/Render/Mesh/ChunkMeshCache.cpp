@@ -34,6 +34,7 @@
 #include "World/Diagnostics/Profile.h"
 #include "World/Lighting/LightCalculationSettlement.h"
 #include "World/Math/GridMath.h"
+#include "World/Math/ChunkRepairEnvelope.h"
 #include "World/Mesh/Contracts/MeshApplyPolicy.h"
 #include "World/Mesh/Contracts/MeshPublishContract.h"
 #include "World/Streaming/AntiFlickerPolicy.h"
@@ -5116,14 +5117,12 @@ void UChunkMeshCache::QueueMeshDependencyInvalidations(
     {
       return false;
     }
-    const glm::ivec3 neighbor_offset = changed_coord - dependent_coord;
-    if ((neighbor_offset.x == 0 && neighbor_offset.y == 0 &&
-         neighbor_offset.z == 0) ||
-        std::abs(neighbor_offset.x) > 1 || std::abs(neighbor_offset.y) > 1 ||
-        std::abs(neighbor_offset.z) > 1)
+    const auto checked_offset = MeshRepairNeighborOffset(dependent_coord, changed_coord);
+    if (!checked_offset)
     {
       return false;
     }
+    const glm::ivec3 neighbor_offset = *checked_offset;
 
     size_t signature_index = 0;
     for (int dy = -1; dy <= 1; ++dy)
@@ -5168,8 +5167,10 @@ void UChunkMeshCache::QueueMeshDependencyInvalidations(
           {
             continue;
           }
-          const glm::ivec3 dependent_coord =
-              changed_coord + glm::ivec3(dx, dy, dz);
+          const auto checked_coord = OffsetChunkForRepair(changed_coord, {dx,dy,dz});
+          if (!checked_coord)
+            continue;
+          const glm::ivec3 dependent_coord = *checked_coord;
           if (!chunks.HasChunk(dependent_coord) ||
               !ShouldQueueMeshDependencyInvalidation(
                   HasGreedyMesh(dependent_coord),
@@ -5290,12 +5291,19 @@ PublishedLightHaloState UChunkMeshCache::GetPublishedLightHaloState(
           continue;
         }
         const glm::ivec3 offset(dx, dy, dz);
-        const UChunk *neighbor = chunks.GetChunk(chunk_coord + offset);
+        const auto neighbor_coord = OffsetChunkForRepair(chunk_coord, offset);
+        if (!neighbor_coord)
+        {
+          if (signature_stamp_valid)
+            *signature_stamp_valid = false;
+          return PublishedLightHaloState::Unavailable;
+        }
+        const UChunk *neighbor = chunks.GetChunk(*neighbor_coord);
         if (mesh->second.MeshedLightHaloSignatures[signature_index++] !=
             ChunkMeshLightHaloSignature(
                 neighbor, offset,
                 !neighbor && ChunkMeshSnapshot::IsAbsentOpenSkyChunk(
-                                 world, chunk_coord + offset)))
+                                 world, *neighbor_coord)))
         {
           return PublishedLightHaloState::DiffersFromCurrent;
         }
@@ -16907,26 +16915,11 @@ void UChunkMeshCache::InvalidateFluidSurfaceForChunk(glm::ivec3 chunkCoord)
 void UChunkMeshCache::InvalidateFluidSurfaceForColumn(
     glm::ivec3 ground_chunk_coord, bool include_neighbors)
 {
-  if (ground_chunk_coord.y != 0)
+  ForEachHorizontalRepairColumn(ground_chunk_coord, include_neighbors,
+                               [&](glm::ivec3 ground)
   {
-    ground_chunk_coord.y = 0;
-  }
-  const int x0 =
-      include_neighbors ? ground_chunk_coord.x - 1 : ground_chunk_coord.x;
-  const int x1 =
-      include_neighbors ? ground_chunk_coord.x + 1 : ground_chunk_coord.x;
-  const int z0 =
-      include_neighbors ? ground_chunk_coord.z - 1 : ground_chunk_coord.z;
-  const int z1 =
-      include_neighbors ? ground_chunk_coord.z + 1 : ground_chunk_coord.z;
-  for (int cx = x0; cx <= x1; ++cx)
-  {
-    for (int cz = z0; cz <= z1; ++cz)
-    {
-      const glm::ivec3 ground(cx, 0, cz);
-      InvalidateFluidSurfaceForChunk(ground);
-    }
-  }
+    InvalidateFluidSurfaceForChunk(ground);
+  });
 }
 
 void UChunkMeshCache::RebuildFluidSurfaceSlice(const UBlockWorld &world,

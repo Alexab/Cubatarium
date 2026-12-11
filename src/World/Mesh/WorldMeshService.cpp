@@ -9,6 +9,7 @@
 #include "World/Core/BlockWorld.h"
 #include "World/Diagnostics/JobStageTrace.h"
 #include "World/Math/GridMath.h"
+#include "World/Math/ChunkRepairEnvelope.h"
 #include "World/Mesh/EditMeshRemeshPolicy.h"
 #include "World/Physics/PhysicsTelemetry.h"
 #include "World/Streaming/ChunkRenderDemand.h"
@@ -570,28 +571,15 @@ void UWorldMeshService::MarkTerrainChunkMeshDirtySeamed(
     glm::ivec3 ground_chunk_coord, int min_y, int max_y,
     bool include_horizontal_neighbors, MeshRevisionBumpReason reason)
 {
+  if (min_y > max_y)
+    return;
   Cache.InvalidateFluidSurfaceForColumn(ground_chunk_coord,
                                         include_horizontal_neighbors);
-  const int cy0 = FloorDiv(min_y, CHUNK_SIZE);
-  const int cy1 = FloorDiv(max_y, CHUNK_SIZE);
-  const int cx0 = include_horizontal_neighbors ? ground_chunk_coord.x - 1
-                                               : ground_chunk_coord.x;
-  const int cx1 = include_horizontal_neighbors ? ground_chunk_coord.x + 1
-                                               : ground_chunk_coord.x;
-  const int cz0 = include_horizontal_neighbors ? ground_chunk_coord.z - 1
-                                               : ground_chunk_coord.z;
-  const int cz1 = include_horizontal_neighbors ? ground_chunk_coord.z + 1
-                                               : ground_chunk_coord.z;
-  for (int cx = cx0; cx <= cx1; ++cx)
+  ForEachSeamedRepairSlice(ground_chunk_coord, min_y, max_y,
+                           include_horizontal_neighbors, [&](glm::ivec3 coord)
   {
-    for (int cz = cz0; cz <= cz1; ++cz)
-    {
-      for (int cy = cy0; cy <= cy1; ++cy)
-      {
-        MarkDirty(glm::ivec3(cx, cy, cz), reason);
-      }
-    }
-  }
+    MarkDirty(coord, reason);
+  });
 }
 
 void UWorldMeshService::MarkTerrainChunkMeshDirty(glm::ivec3 ground_chunk_coord,
@@ -613,28 +601,15 @@ void UWorldMeshService::MarkTerrainChunkMeshDirtySeamedPriority(
     glm::ivec3 ground_chunk_coord, int min_y, int max_y,
     bool include_horizontal_neighbors, MeshRevisionBumpReason reason)
 {
+  if (min_y > max_y)
+    return;
   Cache.InvalidateFluidSurfaceForColumn(ground_chunk_coord,
                                         include_horizontal_neighbors);
-  const int cy0 = FloorDiv(min_y, CHUNK_SIZE);
-  const int cy1 = FloorDiv(max_y, CHUNK_SIZE);
-  const int cx0 = include_horizontal_neighbors ? ground_chunk_coord.x - 1
-                                               : ground_chunk_coord.x;
-  const int cx1 = include_horizontal_neighbors ? ground_chunk_coord.x + 1
-                                               : ground_chunk_coord.x;
-  const int cz0 = include_horizontal_neighbors ? ground_chunk_coord.z - 1
-                                               : ground_chunk_coord.z;
-  const int cz1 = include_horizontal_neighbors ? ground_chunk_coord.z + 1
-                                               : ground_chunk_coord.z;
-  for (int cx = cx0; cx <= cx1; ++cx)
+  ForEachSeamedRepairSlice(ground_chunk_coord, min_y, max_y,
+                           include_horizontal_neighbors, [&](glm::ivec3 coord)
   {
-    for (int cz = cz0; cz <= cz1; ++cz)
-    {
-      for (int cy = cy0; cy <= cy1; ++cy)
-      {
-        MarkDirtyPriority(glm::ivec3(cx, cy, cz), reason);
-      }
-    }
-  }
+    MarkDirtyPriority(coord, reason);
+  });
 }
 
 int UWorldMeshService::MarkMissingSlicesDirtyPriority(

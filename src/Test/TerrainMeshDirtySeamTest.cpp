@@ -1,11 +1,15 @@
 #include "World/Chunks/ChunkManager.h"
 #include "World/Math/GridMath.h"
+#include "World/Math/ChunkRepairEnvelope.h"
 
 #include <glm/glm.hpp>
 #include <cstdlib>
 #include <iostream>
 #include <unordered_set>
 #include <vector>
+#include <array>
+#include <cstdint>
+#include <limits>
 
 namespace
 {
@@ -16,30 +20,9 @@ void CollectTerrainMeshDirtySeamed(glm::ivec3 ground_chunk_coord, int min_y,
                                    int max_y, bool include_horizontal_neighbors,
                                    CoordSet &out)
 {
-  const int cy0 = cutum::FloorDiv(min_y, cutum::CHUNK_SIZE);
-  const int cy1 = cutum::FloorDiv(max_y, cutum::CHUNK_SIZE);
-  const int cx0 =
-      include_horizontal_neighbors ? ground_chunk_coord.x - 1
-                                 : ground_chunk_coord.x;
-  const int cx1 =
-      include_horizontal_neighbors ? ground_chunk_coord.x + 1
-                                 : ground_chunk_coord.x;
-  const int cz0 =
-      include_horizontal_neighbors ? ground_chunk_coord.z - 1
-                                 : ground_chunk_coord.z;
-  const int cz1 =
-      include_horizontal_neighbors ? ground_chunk_coord.z + 1
-                                 : ground_chunk_coord.z;
-  for (int cx = cx0; cx <= cx1; ++cx)
-  {
-    for (int cz = cz0; cz <= cz1; ++cz)
-    {
-      for (int cy = cy0; cy <= cy1; ++cy)
-      {
-        out.insert(glm::ivec3(cx, cy, cz));
-      }
-    }
-  }
+  cutum::ForEachSeamedRepairSlice(ground_chunk_coord, min_y, max_y,
+                                 include_horizontal_neighbors,
+                                 [&](glm::ivec3 coord) { out.insert(coord); });
 }
 
 void Expect(bool cond, const char *message)
@@ -49,6 +32,69 @@ void Expect(bool cond, const char *message)
     std::cerr << "terrain_mesh_dirty_seam_test: " << message << std::endl;
     std::exit(1);
   }
+}
+
+int64_t OracleChunkY(int block)
+{
+  const int64_t value=block,width=cutum::CHUNK_SIZE;
+  return value/width-(value%width<0?1:0);
+}
+
+void CheckSignedRepairDomains()
+{
+  constexpr int low=std::numeric_limits<int>::min(),high=std::numeric_limits<int>::max();
+  const std::array<int,9> edges={low,low+1,low/cutum::CHUNK_SIZE,-1,0,1,high/cutum::CHUNK_SIZE,high-1,high};
+  const std::array<std::pair<int,int>,10> bands={{{48,48},{0,80},{-17,-16},{-1,0},{0,0},{15,16},{16,31},{low,low+15},{high-15,high},{1,0}}};
+  size_t horizontal_cases=0,seamed_cases=0,offset_cases=0;
+  for(const int x:edges)for(const int z:edges)for(const bool halo:{false,true})
+  {
+    std::vector<glm::ivec3> columns,expected_columns;
+    const int64_t radius=halo?1:0;
+    for(int64_t cx=int64_t(x)-radius;cx<=int64_t(x)+radius;++cx)
+      for(int64_t cz=int64_t(z)-radius;cz<=int64_t(z)+radius;++cz)
+        if(cx>=low&&cx<=high&&cz>=low&&cz<=high)expected_columns.emplace_back(int(cx),0,int(cz));
+    cutum::ForEachHorizontalRepairColumn({x,91,z},halo,[&](glm::ivec3 p){columns.push_back(p);});
+    Expect(columns==expected_columns,"signed horizontal halo matches independent wide-domain enumeration and order");
+    ++horizontal_cases;
+    for(const auto band:bands)
+    {
+      std::vector<glm::ivec3> actual,expected;
+      if(band.first<=band.second)
+        for(const auto p:expected_columns)
+          for(int64_t cy=OracleChunkY(band.first);cy<=OracleChunkY(band.second);++cy)
+            expected.emplace_back(p.x,int(cy),p.z);
+      cutum::ForEachSeamedRepairSlice({x,91,z},band.first,band.second,halo,[&](glm::ivec3 p){actual.push_back(p);});
+      Expect(actual==expected,"signed seamed slice traversal matches independent domain including empty bands");
+      ++seamed_cases;
+    }
+  }
+  for(int x:edges)for(int y:edges)for(int z:edges)
+    for(int dx=-1;dx<=1;++dx)for(int dy=-1;dy<=1;++dy)for(int dz=-1;dz<=1;++dz)
+    {
+      const glm::ivec3 base(x,y,z),delta(dx,dy,dz);
+      const int64_t wx=int64_t(x)+dx,wy=int64_t(y)+dy,wz=int64_t(z)+dz;
+      const bool representable=wx>=low&&wx<=high&&wy>=low&&wy<=high&&wz>=low&&wz<=high;
+      const auto actual=cutum::OffsetChunkForRepair(base,delta);
+      Expect(bool(actual)==representable,"one-step repair offset has exact representability");
+      if(actual)
+      {
+        Expect(*actual==glm::ivec3(int(wx),int(wy),int(wz)),"repair offset never wraps to a different key");
+        const auto inverse=cutum::MeshRepairNeighborOffset(base,*actual);
+        Expect(bool(inverse)==(dx!=0||dy!=0||dz!=0),"halo offset excludes exactly the center");
+        if(inverse)Expect(*inverse==delta,"every representable neighbor roundtrips exactly");
+      }
+      ++offset_cases;
+    }
+  for(int axis=0;axis<3;++axis)
+  {
+    glm::ivec3 a(0),b(0);a[axis]=low;b[axis]=high;
+    Expect(!cutum::MeshRepairNeighborOffset(a,b)&&!cutum::MeshRepairNeighborOffset(b,a),"opposite signed extremes are not adjacent");
+    b[axis]=low+2;Expect(!cutum::MeshRepairNeighborOffset(a,b),"distance2 is not a halo neighbor");
+  }
+  Expect(!cutum::OffsetChunkForRepair({high,0,0},{high,0,0}),"wide positive addition rejects unrepresentable key");
+  Expect(!cutum::OffsetChunkForRepair({low,0,0},{low,0,0}),"wide negative addition rejects unrepresentable key");
+  Expect(horizontal_cases==162&&seamed_cases==1620&&offset_cases==19683,"complete registered finite domain");
+  std::cout<<"repair_domains horizontal="<<horizontal_cases<<" seamed="<<seamed_cases<<" offsets="<<offset_cases<<std::endl;
 }
 
 } // namespace
@@ -86,6 +132,7 @@ int main()
   }
   Expect(center_count == expected_slices, "center column gets all cy slices");
 
+  CheckSignedRepairDomains();
   std::cout << "terrain_mesh_dirty_seam_test: OK" << std::endl;
   return 0;
 }

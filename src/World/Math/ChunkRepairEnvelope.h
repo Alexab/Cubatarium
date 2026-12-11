@@ -1,0 +1,57 @@
+#pragma once
+#include "World/Math/BlockTypes.h"
+#include "World/Math/GridMath.h"
+#include <cstdint>
+#include <limits>
+#include <optional>
+
+namespace cutum
+{
+// Chunk keys use signed int components. Widen before adding: an out-of-domain
+// neighbor has no representable key and must never wrap onto another chunk.
+inline std::optional<glm::ivec3> OffsetChunkForRepair(glm::ivec3 coord,
+                                                       glm::ivec3 offset)
+{
+  const int64_t x=int64_t(coord.x)+offset.x;
+  const int64_t y=int64_t(coord.y)+offset.y;
+  const int64_t z=int64_t(coord.z)+offset.z;
+  constexpr auto low=std::numeric_limits<int>::min();
+  constexpr auto high=std::numeric_limits<int>::max();
+  if(x<low||x>high||y<low||y>high||z<low||z>high)return std::nullopt;
+  return glm::ivec3(int(x),int(y),int(z));
+}
+
+inline std::optional<glm::ivec3> MeshRepairNeighborOffset(glm::ivec3 dependent,
+                                                           glm::ivec3 changed)
+{
+  const int64_t x=int64_t(changed.x)-dependent.x;
+  const int64_t y=int64_t(changed.y)-dependent.y;
+  const int64_t z=int64_t(changed.z)-dependent.z;
+  if(x<-1||x>1||y<-1||y>1||z<-1||z>1||(x==0&&y==0&&z==0))return std::nullopt;
+  return glm::ivec3(int(x),int(y),int(z));
+}
+
+template<class Visitor>
+void ForEachHorizontalRepairColumn(glm::ivec3 center,bool include_neighbors,
+                                  Visitor &&visit)
+{
+  const int radius=include_neighbors?1:0;
+  for(int dx=-radius;dx<=radius;++dx)
+    for(int dz=-radius;dz<=radius;++dz)
+      if(const auto coord=OffsetChunkForRepair({center.x,0,center.z},{dx,0,dz}))
+        visit(*coord);
+}
+
+template<class Visitor>
+void ForEachSeamedRepairSlice(glm::ivec3 center,int min_y,int max_y,
+                             bool include_neighbors,Visitor &&visit)
+{
+  if(min_y>max_y)return;
+  const int first=FloorDiv(min_y,CHUNK_SIZE),last=FloorDiv(max_y,CHUNK_SIZE);
+  ForEachHorizontalRepairColumn(center,include_neighbors,[&](glm::ivec3 ground)
+  {
+    for(int64_t cy=first;cy<=last;++cy)
+      visit(glm::ivec3(ground.x,int(cy),ground.z));
+  });
+}
+}
