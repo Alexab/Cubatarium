@@ -1,12 +1,45 @@
 {
   "status": "REGISTERED_BEFORE_TRACKED_CANDIDATE_AND_OFFLINE_VERIFIER",
   "scope": "V01/OPT02/OPT03 preparation only; full original S0-S6 retained",
-  "inputs": ["Pinned complete-matrix-membership-proposal-r2 via S6_MATRIX_M_SAVE_SEAL_PROGRESS_2026_12_03.json", "S6_05_MATRIX_FREEZE_2026_11_29.json", "Original work packages and execution contract"],
-  "deliverables": ["Tracked50-row candidate retaining core7/historical5 and84 functional phases", "Offline structural/readiness assessment with fail-closed execution status", "Explicit reuse/dedup dispositions with no unproved row deletion", "Fix synchronous/unpacked request incorrectly listed as CPU backend parity"],
-  "commands": ["python -B tools/engine_s6_execution_contract.py --manifest docs/streaming/S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json --structure-only", "python -B tools/engine_s6_execution_contract.py --manifest docs/streaming/S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json", "python -B -m unittest discover -s tools -p test_engine_s6_execution_contract.py -v"],
+  "inputs": [
+    "Pinned complete-matrix-membership-proposal-r2 via S6_MATRIX_M_SAVE_SEAL_PROGRESS_2026_12_03.json",
+    "S6_05_MATRIX_FREEZE_2026_11_29.json",
+    "Original work packages and execution contract"
+  ],
+  "deliverables": [
+    "Tracked50-row candidate retaining core7/historical5 and84 functional phases",
+    "Offline structural/readiness assessment with fail-closed execution status",
+    "Explicit reuse/dedup dispositions with no unproved row deletion",
+    "Fix synchronous/unpacked request incorrectly listed as CPU backend parity",
+    "Separate CPU-only ecology integration from actual GPU/native parity"
+  ],
+  "commands": [
+    "python -B tools/engine_s6_execution_contract.py --manifest docs/streaming/S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json --structure-only",
+    "python -B tools/engine_s6_execution_contract.py --manifest docs/streaming/S6_COMPLETE_MATRIX_CANDIDATE_2026_12_11.json",
+    "python -B -m unittest discover -s tools -p test_engine_s6_execution_contract.py -v"
+  ],
   "timeout_seconds_per_command": 60,
-  "cases": ["P0 candidate structurally valid but execution INCOMPLETE", "N1 missing core row", "N2 missing historical candidate", "N3 synchronous request misclaimed as CPU parity", "N4 missing optics OFF phase", "N5 missing control restoration", "N6 ready row without bindings", "N7 unknown coverage target", "N8 duplicate case ID", "N9 REUSE without evidence/dependency/profile/gate mapping", "N10 approval without exact membership hash"],
-  "gates": ["All pinned historical core/candidate payloads preserved", "All coverage references resolve and backend claims match declared profiles", "Required independent phases retained", "No readiness/approval inferred from candidate or structural PASS", "All mutation controls rejected"],
+  "cases": [
+    "P0 candidate structurally valid but execution INCOMPLETE",
+    "N1 missing core row",
+    "N2 missing historical candidate",
+    "N3 synchronous request misclaimed as CPU parity",
+    "N4 missing optics OFF phase",
+    "N5 missing control restoration",
+    "N6 ready row without bindings",
+    "N7 unknown coverage target",
+    "N8 duplicate case ID",
+    "N9 REUSE without evidence/dependency/profile/gate mapping",
+    "N10 approval without exact membership hash",
+    "N11 CPU-only ecology integration cannot count as GPU/MDI parity"
+  ],
+  "gates": [
+    "All pinned historical core/candidate payloads preserved",
+    "All coverage references resolve and backend claims match declared profiles",
+    "Required independent phases retained",
+    "No readiness/approval inferred from candidate or structural PASS",
+    "All mutation controls rejected"
+  ],
   "artifacts": "build/desktop-msvc/s6-execution-contract-20261211-r1",
   "new_native_builds_or_runs": 0,
   "V01_complete": false,

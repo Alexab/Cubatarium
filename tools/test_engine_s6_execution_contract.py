@@ -67,6 +67,11 @@ class MatrixContractTests(unittest.TestCase):
         v = self.mutated(); v["membership_approval"] = {"status": "APPROVED"}
         self.reject(v, "membership_approval_binding")
 
+    def test_cpu_integration_not_gpu_evidence(self):
+        v = self.mutated()
+        next(r for r in v["rows"] if r["id"] == "ecology-full-original")["backend_profile"] = "desktop-gpu-full-mdi"
+        self.reject(v, "cpu_functional_backend")
+
 
 if __name__ == "__main__":
     unittest.main()

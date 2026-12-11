@@ -96,6 +96,15 @@
         "actual reported backend identity recorded, not inferred as CPU solely from options"
       ],
       "capability_status": "EXISTING_CORE_REQUEST_PROFILE_NOT_A_PARITY_BACKEND_SELECTOR"
+    },
+    "cpu-functional-release": {
+      "platform": "Windows desktop Release CPU integration",
+      "execution_kind": "cpu_functional",
+      "actual_required": [
+        "Exact full original worldgen_vegetation_placement_integration_test",
+        "Matched test/content/source dependency evidence"
+      ],
+      "native_visual": "NOT_APPLICABLE_NOT_BACKEND_PARITY_EVIDENCE"
     }
   },
   "rows": [
@@ -4781,7 +4790,7 @@
       "id": "ecology-full-original",
       "seed": 3940561794,
       "save_profile": "W261",
-      "backend_profile": "desktop-gpu-full-mdi",
+      "backend_profile": "cpu-functional-release",
       "route": {
         "kind": "CPU_functional_integration_test"
       },
@@ -5203,7 +5212,6 @@
         "optics-desktop-gpu-full-mdi-atmospheric-wet-handoff",
         "optics-desktop-gpu-full-mdi-air-pocket",
         "optics-desktop-gpu-full-mdi-air-water-surface-transition",
-        "ecology-full-original",
         "qhd2560x1440-desktop-gpu-full-mdi",
         "long-matched-w261",
         "long-matched-w164"
@@ -5408,6 +5416,10 @@
     {
       "row": "rgb-air-sync",
       "change": "Preserved historical row/profile; removed unsupported classification as actual CPU parity. Explicit desktop-cpu-full-direct rows retain CPU coverage."
+    },
+    {
+      "row": "ecology-full-original",
+      "change": "CPU-only integration test retained under explicit CPU functional profile; removed unsupported GPU/MDI parity attribution. Existing accepted full-test receipt is still a reuse candidate, not re-executed."
     }
   ],
   "execution_dispositions": [

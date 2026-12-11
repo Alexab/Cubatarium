@@ -64,6 +64,9 @@ def assess(candidate, historical):
             phases = []
         need(row.get("save_profile") in saves, f"save:{case}")
         need(row.get("backend_profile") in profiles, f"backend:{case}")
+        if row.get("route", {}).get("kind") == "CPU_functional_integration_test":
+            need(profiles.get(row.get("backend_profile"), {}).get("execution_kind") == "cpu_functional",
+                 f"cpu_functional_backend:{case}")
         need(bool(row.get("requirement_refs")), f"requirements:{case}")
         need(bool(row.get("required_artifacts")), f"artifacts:{case}")
         need(bool(row.get("expected_components")), f"gates:{case}")
