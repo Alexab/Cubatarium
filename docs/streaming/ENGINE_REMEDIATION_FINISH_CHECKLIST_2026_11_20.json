@@ -9323,5 +9323,20 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-coalescing-r2\\committed-progress-witness.json"
+  },
+  "n14_m05_repair_arithmetic_progress_2026_12_11": {
+    "status": "PASS_SCOPED_M05_REPAIR_ARITHMETIC_DOMAINS_AND_CANONICAL_COMPILE",
+    "path": "S4.02/A05/N14/M05/C02",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_REPAIR_ARITHMETIC_PROGRESS_2026_12_11.json",
+      "sha256": "d2976de1ee1185b292bb70193c8762eb21c97402fe180b1df4e9007a2113769c",
+      "bytes": 2845
+    },
+    "repair_arithmetic_component_complete": true,
+    "C02_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-arithmetic-r1\\committed-progress-witness.json"
   }
 }

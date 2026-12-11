@@ -2528,7 +2528,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M05_C01_C02_SOURCE_NUMERIC_ENVELOPE_C03_OWNER_JOIN",
+        "current_substep": "N14_II_M05_C01_C02_REMAINING_SOURCE_COORDINATE_TRANSFORMS",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -3059,7 +3059,7 @@
           "last_completed_case": "M04",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M05_C01_C02_SOURCE_NUMERIC_ENVELOPE_C03_OWNER_JOIN",
+          "current_substep": "M05_C01_C02_REMAINING_SOURCE_COORDINATE_TRANSFORMS",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -6893,7 +6893,7 @@
           },
           "M04_complete": true,
           "boundary_repair_execution": {
-            "status": "IN_PROGRESS_C01_C02_C03_EXACT_KEY_COMPONENT_PASS",
+            "status": "IN_PROGRESS_C01_C02_COORDINATOR_TRANSFORMS_AND_INGRESS_JOIN",
             "contract": {
               "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json",
               "sha256": "2e77750fdf92524125336d04b62df993539b2c86d049e4e4db22827df04fc630",
@@ -6928,7 +6928,22 @@
             },
             "M05_complete": false,
             "N14_complete": false,
-            "whole_N_qualified": false
+            "whole_N_qualified": false,
+            "arithmetic_progress": {
+              "status": "PASS_SCOPED_M05_REPAIR_ARITHMETIC_DOMAINS_AND_CANONICAL_COMPILE",
+              "path": "S4.02/A05/N14/M05/C02",
+              "receipt": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_REPAIR_ARITHMETIC_PROGRESS_2026_12_11.json",
+                "sha256": "d2976de1ee1185b292bb70193c8762eb21c97402fe180b1df4e9007a2113769c",
+                "bytes": 2845
+              },
+              "repair_arithmetic_component_complete": true,
+              "C02_complete": false,
+              "M05_complete": false,
+              "N14_complete": false,
+              "full_S0_S6_complete": false,
+              "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-arithmetic-r1\\committed-progress-witness.json"
+            }
           }
         }
       },
@@ -11782,7 +11797,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "N14.M05 finite contract registered. Exact XYZ seam coalescing fixed at all3 production ingresses; source-bound4 legacy aliases, actual14 coordinates, all15 original new-owner allocation cutoffs/retry, BeginFrame clear, common and B06 lifecycle Release bridges PASS at826c4388. First compile FAIL retained;coverage fixture now queries exact f.target. Next C01 full boundary owner/transform map and C02 checked numeric envelope; complete C03 actual full owner pricing/ingress dependencies then C04 physical queue/recovery and C05 lifecycle9/C06 controls. C07 current canonical/native dependencies not yet qualified after this change; do not relabel old native results current. C08 aggregate only after all8. M04 remains accepted8/8;N14 4/8 phases1/3;A05 13/32;35/42 packages,23 cards. Preserve M06-M08/N15/N16/P3/P4/A-V/full S0-S6 scope/exits;no full audit restart, OS/disk enumeration, Debug or new agents.",
+  "next_action": "S4.02 -> A05 -> N14 -> M05. Exact XYZ coalescing component and seamed/fluid/dependency halo arithmetic component PASS. Current canonical Release compiled and provenance valid at028dec7c. Finite162 horizontal/1620 seamed/19683 offset domains and original normal assertions PASS;published halo unrepresentable remains Unavailable. Prior key component29 refs still exact;owner/container/fixture paths unchanged,old execution identities retained. NEXT finish C01 producer->queue->owner->install->consumer map and C02 remaining coordinator/MarkRelit coordinate transformations;then C03 full owner pricing/actual ingress dependencies,C04 actual queue/refusal/physical successor,C05 lifecycle9,C06 controls,C07 affected native dependencies,C08 aggregate. No whole C02/C03/M05 acceptance yet. M04 remains8/8;N14 4/8 phases1/3;A05 13/32;35/42 packages,23 cards. Preserve M06-M08/N15-N16/P3/P4/A-V/full S0-S6 scope and stage exits;no audit restart, OS/disk enumeration, Debug or new agents.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -12345,5 +12360,26 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-coalescing-r2\\committed-progress-witness.json"
-  }
+  },
+  "n14_m05_repair_arithmetic_progress_2026_12_11": {
+    "status": "PASS_SCOPED_M05_REPAIR_ARITHMETIC_DOMAINS_AND_CANONICAL_COMPILE",
+    "path": "S4.02/A05/N14/M05/C02",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_REPAIR_ARITHMETIC_PROGRESS_2026_12_11.json",
+      "sha256": "d2976de1ee1185b292bb70193c8762eb21c97402fe180b1df4e9007a2113769c",
+      "bytes": 2845
+    },
+    "repair_arithmetic_component_complete": true,
+    "C02_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-arithmetic-r1\\committed-progress-witness.json"
+  },
+  "current_execution_path": [
+    "S4.02",
+    "A05",
+    "N14",
+    "M05"
+  ]
 }
