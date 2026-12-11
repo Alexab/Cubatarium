@@ -124,7 +124,7 @@ struct CoordinatorCoverageWriterProbe
     auto &w=f.world;auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();
     const auto *r=w.GetRenderDemandStore().Find(coord);const auto *c=w.GetBlockWorld().GetChunkManager().GetChunk(coord);
     const auto p=cache.GetMeshPublishRevs(coord);
-    return {{"coord",{coord.x,coord.y,coord.z}},{"demand_present",r!=nullptr},{"chunk_present",c!=nullptr},
+    return {{"coord",{coord.x,coord.y,coord.z}},{"demand_present",r!=nullptr},{"chunk_present",c!=nullptr},{"active_attempt",r&&r->has_active_attempt},
       {"greedy",mesh.HasGreedyMesh(coord)},{"drawable",mesh.HasDrawableGreedyMesh(coord)},
       {"mesh_satisfying_ready",mesh.HasMeshSatisfyingColumnReady(coord)},{"stable_face_debt",w.HasStablePublishedFaceDebt(coord)},
       {"inputs_current",cache.IsPublishedMeshCurrentForInputs(coord,w.GetBlockWorld())},
@@ -140,6 +140,12 @@ struct CoordinatorCoverageWriterProbe
       {"desired_coverage",r?r->desired_coverage_gen:0},{"published_coverage",r?r->published_coverage_gen:0},
       {"face_mask",r?int(r->face_debt_mask):0},{"peer_mask",r?int(r->peer_face_debt_mask):0},{"overlay_mask",r?int(r->overlay_face_debt_mask):0},
       {"waiting",r?Json(r->waiting_peer_gen):Json::array()},{"retained_successor",r&&r->retained_awaiting_successor}};
+  }
+  static Json PublisherPeerOperands(Fixture &f)
+  {
+    Json out=Json::array();
+    for(int face=0;face<6;++face)out.push_back(BootstrapOperands(f,f.publisher+ChunkMeshFaceNeighborDelta(face)));
+    return out;
   }
   static void Configure(Fixture &f,int selected)
   {

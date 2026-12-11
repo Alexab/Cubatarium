@@ -81,7 +81,7 @@ inline Json RecoverRejected(Shared::Fixture &f)
   {
     Shared::InTime(f);Json stage={{"before",Shared::Report(Shared::Capture(f))},{"debt_before",Shared::DebtRepairState(f)}};
     stage["publisher_gate_before"]=Shared::BootstrapOperands(f,f.publisher);stage["target_gate_before"]=Shared::BootstrapOperands(f,f.target);
-    stage["data_before"]=Shared::DataOperands(f);
+    stage["data_before"]=Shared::DataOperands(f);stage["publisher_peers_before"]=Shared::PublisherPeerOperands(f);
     {coordinator_physical_writer_fixture::Witness::Scope observed(recovery);Shared::ConsumeDebtRepairs(f,125);}
     stage["after_debt"]=Shared::Report(Shared::Capture(f));stage["debt_after"]=Shared::DebtRepairState(f);
     UFrameDeadline::Get().BeginFrame(50);
@@ -89,7 +89,7 @@ inline Json RecoverRejected(Shared::Fixture &f)
       mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),8,8,true,8,50.0,true);}
     const auto state=Shared::Capture(f);stage["after_mesh"]=Shared::Report(state);
     stage["publisher_gate_after"]=Shared::BootstrapOperands(f,f.publisher);stage["target_gate_after"]=Shared::BootstrapOperands(f,f.target);
-    stage["data_after"]=Shared::DataOperands(f);out["stages"].push_back(std::move(stage));
+    stage["data_after"]=Shared::DataOperands(f);stage["publisher_peers_after"]=Shared::PublisherPeerOperands(f);out["stages"].push_back(std::move(stage));
     const auto owner=Owners::DeliveryOwners(w,f.publisher);
     const bool complete=state.data&&state.accepted_record&&state.publisher_drawable&&state.publisher_current&&state.target_current&&
       state.target_publication>f.before.target_publication&&(state.target_peer_mask&(1u<<f.face))==0&&state.target_wait==0&&
