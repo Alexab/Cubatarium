@@ -9285,17 +9285,13 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
       break;
     }
 
-    PendingGpuApply pending = std::move(*queued_it);
-    PendingGpuApplies.erase(queued_it);
-    TouchPendingGpuIndex();
-    if (!IsPendingGpuApply(pending.coord))
-      GpuExtractInFlight.erase(pending.coord);
-
     bool dropped = false;
     const auto revision_profile_t0 = gpu_process_profile_sample
                                          ? GpuProfileClock::now()
                                          : GpuProfileClock::time_point{};
-    const bool revision_valid = revision_ok(pending, dropped);
+    // Revision validation can allocate temporary geometry inputs. Keep the
+    // executable mesh request in its deque cell until that check completes.
+    const bool revision_valid = revision_ok(*queued_it, dropped);
     if (gpu_process_profile_sample)
     {
       gpu_profile_revision_validation_ms +=
@@ -9305,8 +9301,19 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
     }
     if (!revision_valid)
     {
+      const auto retired_coord = queued_it->coord;
+      PendingGpuApplies.erase(queued_it);
+      TouchPendingGpuIndex();
+      if (!IsPendingGpuApply(retired_coord))
+        GpuExtractInFlight.erase(retired_coord);
       continue;
     }
+
+    PendingGpuApply pending = std::move(*queued_it);
+    PendingGpuApplies.erase(queued_it);
+    TouchPendingGpuIndex();
+    if (!IsPendingGpuApply(pending.coord))
+      GpuExtractInFlight.erase(pending.coord);
 
     bool has_transparent = false;
     const BlockDefinitionCatalog *pinned = pending.inputCatalog.get();
