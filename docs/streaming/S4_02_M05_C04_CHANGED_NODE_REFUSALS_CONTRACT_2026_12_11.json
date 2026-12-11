@@ -1,0 +1,904 @@
+{
+  "status": "REGISTERED_BEFORE_C04_CHANGED_NODE_REFUSALS",
+  "path": "S4.02/A05/N14/M05/C04",
+  "baseline_head": "60315ef89fb97f2cab2d0f1f016633adf56b7c59",
+  "scope": "All47 changed coalescing-node request positions identified by current real callback positives,each in fresh process with real ordinary refusal and unchanged actual retry/current consumer. Preserve original817 membership and original10s criterion. This does not execute approach/sea-band ingresses or qualify unchanged original positions by assertion.",
+  "baseline_verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\independent-verification.json",
+    "sha256": "a8b663b77625c34eb4078842544420a21a4461a5c9551d8d52d3bcea7662a731",
+    "bytes": 49814
+  },
+  "baseline_receipt": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_CURRENT_BASELINE_PROGRESS_2026_12_11.json",
+    "sha256": "e1783ae8909d2a9299341fedaff348ddccf5060647bd088cd7db6df696389dee",
+    "bytes": 8750
+  },
+  "original_membership": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PHYSICAL817_REFUSALS_2026_12_11.json",
+    "sha256": "42b398081051c7f31baa1b4bb5dbb6e6a5d747706a3671eb171a56b27a4a667d",
+    "bytes": 44235
+  },
+  "existing_binary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c03-owner-pricing-r3\\tested-world_owned_storage_test.exe",
+    "sha256": "66905d7ba30ddfd82c0b7410d559d4ee03160b31c9e43aafac3d0b8d9eb635a0",
+    "bytes": 16570368
+  },
+  "existing_registration": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c03-owner-pricing-r3\\registration.json",
+    "sha256": "95c2b3d8c8d7c0957549fec04055287a5ae2819cb3678576622015f1a12dc3d5",
+    "bytes": 343920
+  },
+  "existing_canonical_provenance": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c03-owner-pricing-r3\\release-provenance.json",
+    "sha256": "d7cd13ba14dabcc26ee9e47e738db33408e127cc8f651e50b6ea085a74af9713",
+    "bytes": 343733
+  },
+  "rows": [
+    {
+      "id": "O40-p27",
+      "case_id": "O40",
+      "selected": 39,
+      "prefix": 27,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "39",
+        "27"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O40\\raw.json",
+        "sha256": "51ed8974d531e0672af5d326830c6fb8664982970a3c30980d822d0113e4793b",
+        "bytes": 13888
+      }
+    },
+    {
+      "id": "O40-p31",
+      "case_id": "O40",
+      "selected": 39,
+      "prefix": 31,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "39",
+        "31"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O40\\raw.json",
+        "sha256": "51ed8974d531e0672af5d326830c6fb8664982970a3c30980d822d0113e4793b",
+        "bytes": 13888
+      }
+    },
+    {
+      "id": "O40-p32",
+      "case_id": "O40",
+      "selected": 39,
+      "prefix": 32,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "39",
+        "32"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O40\\raw.json",
+        "sha256": "51ed8974d531e0672af5d326830c6fb8664982970a3c30980d822d0113e4793b",
+        "bytes": 13888
+      }
+    },
+    {
+      "id": "O40-p35",
+      "case_id": "O40",
+      "selected": 39,
+      "prefix": 35,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "39",
+        "35"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O40\\raw.json",
+        "sha256": "51ed8974d531e0672af5d326830c6fb8664982970a3c30980d822d0113e4793b",
+        "bytes": 13888
+      }
+    },
+    {
+      "id": "O41-p27",
+      "case_id": "O41",
+      "selected": 40,
+      "prefix": 27,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "40",
+        "27"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O41\\raw.json",
+        "sha256": "df9ff370113894fa8ee4b9f4d41055eea76705ad4b0e640056402750a8e7be8c",
+        "bytes": 13893
+      }
+    },
+    {
+      "id": "O41-p31",
+      "case_id": "O41",
+      "selected": 40,
+      "prefix": 31,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "40",
+        "31"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O41\\raw.json",
+        "sha256": "df9ff370113894fa8ee4b9f4d41055eea76705ad4b0e640056402750a8e7be8c",
+        "bytes": 13893
+      }
+    },
+    {
+      "id": "O41-p32",
+      "case_id": "O41",
+      "selected": 40,
+      "prefix": 32,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "40",
+        "32"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O41\\raw.json",
+        "sha256": "df9ff370113894fa8ee4b9f4d41055eea76705ad4b0e640056402750a8e7be8c",
+        "bytes": 13893
+      }
+    },
+    {
+      "id": "O41-p35",
+      "case_id": "O41",
+      "selected": 40,
+      "prefix": 35,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "40",
+        "35"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O41\\raw.json",
+        "sha256": "df9ff370113894fa8ee4b9f4d41055eea76705ad4b0e640056402750a8e7be8c",
+        "bytes": 13893
+      }
+    },
+    {
+      "id": "O42-p27",
+      "case_id": "O42",
+      "selected": 41,
+      "prefix": 27,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "41",
+        "27"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O42\\raw.json",
+        "sha256": "e48cae19c121c645d9b3f96f8a50e73002afb16ca90da9cab7986362f6dba2a5",
+        "bytes": 13889
+      }
+    },
+    {
+      "id": "O42-p31",
+      "case_id": "O42",
+      "selected": 41,
+      "prefix": 31,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "41",
+        "31"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O42\\raw.json",
+        "sha256": "e48cae19c121c645d9b3f96f8a50e73002afb16ca90da9cab7986362f6dba2a5",
+        "bytes": 13889
+      }
+    },
+    {
+      "id": "O42-p32",
+      "case_id": "O42",
+      "selected": 41,
+      "prefix": 32,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "41",
+        "32"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O42\\raw.json",
+        "sha256": "e48cae19c121c645d9b3f96f8a50e73002afb16ca90da9cab7986362f6dba2a5",
+        "bytes": 13889
+      }
+    },
+    {
+      "id": "O42-p35",
+      "case_id": "O42",
+      "selected": 41,
+      "prefix": 35,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "41",
+        "35"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O42\\raw.json",
+        "sha256": "e48cae19c121c645d9b3f96f8a50e73002afb16ca90da9cab7986362f6dba2a5",
+        "bytes": 13889
+      }
+    },
+    {
+      "id": "O43-p27",
+      "case_id": "O43",
+      "selected": 42,
+      "prefix": 27,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "42",
+        "27"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O43\\raw.json",
+        "sha256": "fd156320c1f9c3518135282c7a51cd46f6e1dd6023979b670fed6aa07b05fa66",
+        "bytes": 13928
+      }
+    },
+    {
+      "id": "O43-p31",
+      "case_id": "O43",
+      "selected": 42,
+      "prefix": 31,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "42",
+        "31"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O43\\raw.json",
+        "sha256": "fd156320c1f9c3518135282c7a51cd46f6e1dd6023979b670fed6aa07b05fa66",
+        "bytes": 13928
+      }
+    },
+    {
+      "id": "O43-p35",
+      "case_id": "O43",
+      "selected": 42,
+      "prefix": 35,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "42",
+        "35"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O43\\raw.json",
+        "sha256": "fd156320c1f9c3518135282c7a51cd46f6e1dd6023979b670fed6aa07b05fa66",
+        "bytes": 13928
+      }
+    },
+    {
+      "id": "O43-p39",
+      "case_id": "O43",
+      "selected": 42,
+      "prefix": 39,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "42",
+        "39"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O43\\raw.json",
+        "sha256": "fd156320c1f9c3518135282c7a51cd46f6e1dd6023979b670fed6aa07b05fa66",
+        "bytes": 13928
+      }
+    },
+    {
+      "id": "O44-p27",
+      "case_id": "O44",
+      "selected": 43,
+      "prefix": 27,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "43",
+        "27"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O44\\raw.json",
+        "sha256": "862a05e44675dd9b315fede775bfee3dabeedd30e02d78267cb926d0c5181bce",
+        "bytes": 13927
+      }
+    },
+    {
+      "id": "O44-p31",
+      "case_id": "O44",
+      "selected": 43,
+      "prefix": 31,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "43",
+        "31"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O44\\raw.json",
+        "sha256": "862a05e44675dd9b315fede775bfee3dabeedd30e02d78267cb926d0c5181bce",
+        "bytes": 13927
+      }
+    },
+    {
+      "id": "O44-p34",
+      "case_id": "O44",
+      "selected": 43,
+      "prefix": 34,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "43",
+        "34"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O44\\raw.json",
+        "sha256": "862a05e44675dd9b315fede775bfee3dabeedd30e02d78267cb926d0c5181bce",
+        "bytes": 13927
+      }
+    },
+    {
+      "id": "O44-p38",
+      "case_id": "O44",
+      "selected": 43,
+      "prefix": 38,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "43",
+        "38"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O44\\raw.json",
+        "sha256": "862a05e44675dd9b315fede775bfee3dabeedd30e02d78267cb926d0c5181bce",
+        "bytes": 13927
+      }
+    },
+    {
+      "id": "O45-p27",
+      "case_id": "O45",
+      "selected": 44,
+      "prefix": 27,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "44",
+        "27"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O45\\raw.json",
+        "sha256": "c1f3483c5a056f6ad92a778194ab92524b8b44921fd4e1ebe1529e8efdaba735",
+        "bytes": 13921
+      }
+    },
+    {
+      "id": "O45-p31",
+      "case_id": "O45",
+      "selected": 44,
+      "prefix": 31,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "44",
+        "31"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O45\\raw.json",
+        "sha256": "c1f3483c5a056f6ad92a778194ab92524b8b44921fd4e1ebe1529e8efdaba735",
+        "bytes": 13921
+      }
+    },
+    {
+      "id": "O45-p34",
+      "case_id": "O45",
+      "selected": 44,
+      "prefix": 34,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "44",
+        "34"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O45\\raw.json",
+        "sha256": "c1f3483c5a056f6ad92a778194ab92524b8b44921fd4e1ebe1529e8efdaba735",
+        "bytes": 13921
+      }
+    },
+    {
+      "id": "O45-p38",
+      "case_id": "O45",
+      "selected": 44,
+      "prefix": 38,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "44",
+        "38"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O45\\raw.json",
+        "sha256": "c1f3483c5a056f6ad92a778194ab92524b8b44921fd4e1ebe1529e8efdaba735",
+        "bytes": 13921
+      }
+    },
+    {
+      "id": "O48-p27",
+      "case_id": "O48",
+      "selected": 47,
+      "prefix": 27,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "47",
+        "27"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O48\\raw.json",
+        "sha256": "23e8ca2ea33c47f835423e985099ab692752996a67228263800be173b79f5430",
+        "bytes": 14261
+      }
+    },
+    {
+      "id": "O48-p31",
+      "case_id": "O48",
+      "selected": 47,
+      "prefix": 31,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "47",
+        "31"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O48\\raw.json",
+        "sha256": "23e8ca2ea33c47f835423e985099ab692752996a67228263800be173b79f5430",
+        "bytes": 14261
+      }
+    },
+    {
+      "id": "O48-p32",
+      "case_id": "O48",
+      "selected": 47,
+      "prefix": 32,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "47",
+        "32"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O48\\raw.json",
+        "sha256": "23e8ca2ea33c47f835423e985099ab692752996a67228263800be173b79f5430",
+        "bytes": 14261
+      }
+    },
+    {
+      "id": "O48-p35",
+      "case_id": "O48",
+      "selected": 47,
+      "prefix": 35,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "47",
+        "35"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O48\\raw.json",
+        "sha256": "23e8ca2ea33c47f835423e985099ab692752996a67228263800be173b79f5430",
+        "bytes": 14261
+      }
+    },
+    {
+      "id": "O48-p66",
+      "case_id": "O48",
+      "selected": 47,
+      "prefix": 66,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "47",
+        "66"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O48\\raw.json",
+        "sha256": "23e8ca2ea33c47f835423e985099ab692752996a67228263800be173b79f5430",
+        "bytes": 14261
+      }
+    },
+    {
+      "id": "O48-p70",
+      "case_id": "O48",
+      "selected": 47,
+      "prefix": 70,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "47",
+        "70"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O48\\raw.json",
+        "sha256": "23e8ca2ea33c47f835423e985099ab692752996a67228263800be173b79f5430",
+        "bytes": 14261
+      }
+    },
+    {
+      "id": "O48-p74",
+      "case_id": "O48",
+      "selected": 47,
+      "prefix": 74,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "47",
+        "74"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O48\\raw.json",
+        "sha256": "23e8ca2ea33c47f835423e985099ab692752996a67228263800be173b79f5430",
+        "bytes": 14261
+      }
+    },
+    {
+      "id": "O49-p27",
+      "case_id": "O49",
+      "selected": 48,
+      "prefix": 27,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "48",
+        "27"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O49\\raw.json",
+        "sha256": "bdd034e3ede734829f383c6460ce6f19e68b1e76b4928b9eac07c50c000279f7",
+        "bytes": 14269
+      }
+    },
+    {
+      "id": "O49-p31",
+      "case_id": "O49",
+      "selected": 48,
+      "prefix": 31,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "48",
+        "31"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O49\\raw.json",
+        "sha256": "bdd034e3ede734829f383c6460ce6f19e68b1e76b4928b9eac07c50c000279f7",
+        "bytes": 14269
+      }
+    },
+    {
+      "id": "O49-p32",
+      "case_id": "O49",
+      "selected": 48,
+      "prefix": 32,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "48",
+        "32"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O49\\raw.json",
+        "sha256": "bdd034e3ede734829f383c6460ce6f19e68b1e76b4928b9eac07c50c000279f7",
+        "bytes": 14269
+      }
+    },
+    {
+      "id": "O49-p35",
+      "case_id": "O49",
+      "selected": 48,
+      "prefix": 35,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "48",
+        "35"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O49\\raw.json",
+        "sha256": "bdd034e3ede734829f383c6460ce6f19e68b1e76b4928b9eac07c50c000279f7",
+        "bytes": 14269
+      }
+    },
+    {
+      "id": "O49-p66",
+      "case_id": "O49",
+      "selected": 48,
+      "prefix": 66,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "48",
+        "66"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O49\\raw.json",
+        "sha256": "bdd034e3ede734829f383c6460ce6f19e68b1e76b4928b9eac07c50c000279f7",
+        "bytes": 14269
+      }
+    },
+    {
+      "id": "O49-p70",
+      "case_id": "O49",
+      "selected": 48,
+      "prefix": 70,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "48",
+        "70"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O49\\raw.json",
+        "sha256": "bdd034e3ede734829f383c6460ce6f19e68b1e76b4928b9eac07c50c000279f7",
+        "bytes": 14269
+      }
+    },
+    {
+      "id": "O49-p71",
+      "case_id": "O49",
+      "selected": 48,
+      "prefix": 71,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "48",
+        "71"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O49\\raw.json",
+        "sha256": "bdd034e3ede734829f383c6460ce6f19e68b1e76b4928b9eac07c50c000279f7",
+        "bytes": 14269
+      }
+    },
+    {
+      "id": "O49-p75",
+      "case_id": "O49",
+      "selected": 48,
+      "prefix": 75,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "48",
+        "75"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O49\\raw.json",
+        "sha256": "bdd034e3ede734829f383c6460ce6f19e68b1e76b4928b9eac07c50c000279f7",
+        "bytes": 14269
+      }
+    },
+    {
+      "id": "O50-p27",
+      "case_id": "O50",
+      "selected": 49,
+      "prefix": 27,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "49",
+        "27"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O50\\raw.json",
+        "sha256": "4f5b481b70951c854709d1c3b79f3c9f99569b5de141350aad5470d62c136eea",
+        "bytes": 13933
+      }
+    },
+    {
+      "id": "O50-p31",
+      "case_id": "O50",
+      "selected": 49,
+      "prefix": 31,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "49",
+        "31"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O50\\raw.json",
+        "sha256": "4f5b481b70951c854709d1c3b79f3c9f99569b5de141350aad5470d62c136eea",
+        "bytes": 13933
+      }
+    },
+    {
+      "id": "O50-p34",
+      "case_id": "O50",
+      "selected": 49,
+      "prefix": 34,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "49",
+        "34"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O50\\raw.json",
+        "sha256": "4f5b481b70951c854709d1c3b79f3c9f99569b5de141350aad5470d62c136eea",
+        "bytes": 13933
+      }
+    },
+    {
+      "id": "O50-p38",
+      "case_id": "O50",
+      "selected": 49,
+      "prefix": 38,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "49",
+        "38"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O50\\raw.json",
+        "sha256": "4f5b481b70951c854709d1c3b79f3c9f99569b5de141350aad5470d62c136eea",
+        "bytes": 13933
+      }
+    },
+    {
+      "id": "O51-p27",
+      "case_id": "O51",
+      "selected": 50,
+      "prefix": 27,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "50",
+        "27"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O51\\raw.json",
+        "sha256": "903ba25e191e38c9806bff25ed597414015404b27cf83ef1767bcc9c889d958f",
+        "bytes": 13929
+      }
+    },
+    {
+      "id": "O51-p31",
+      "case_id": "O51",
+      "selected": 50,
+      "prefix": 31,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "50",
+        "31"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O51\\raw.json",
+        "sha256": "903ba25e191e38c9806bff25ed597414015404b27cf83ef1767bcc9c889d958f",
+        "bytes": 13929
+      }
+    },
+    {
+      "id": "O51-p34",
+      "case_id": "O51",
+      "selected": 50,
+      "prefix": 34,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "50",
+        "34"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O51\\raw.json",
+        "sha256": "903ba25e191e38c9806bff25ed597414015404b27cf83ef1767bcc9c889d958f",
+        "bytes": 13929
+      }
+    },
+    {
+      "id": "O51-p38",
+      "case_id": "O51",
+      "selected": 50,
+      "prefix": 38,
+      "old_bytes": 24,
+      "current_bytes": 32,
+      "selector": "--column-coordinator-coverage-writer",
+      "arguments": [
+        "50",
+        "38"
+      ],
+      "current_positive": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O51\\raw.json",
+        "sha256": "903ba25e191e38c9806bff25ed597414015404b27cf83ef1767bcc9c889d958f",
+        "bytes": 13929
+      }
+    }
+  ],
+  "gates": [
+    "Exactly47 original selected/prefix pairs,positive prefix arrays current and original arrays differ24->32 only",
+    "Actual refusal reached,prefix sequence exact,current data/debt/accepted owner/predecessor retained and same ordinary operation retry/normal consumer completes",
+    "Current physical consumer gates including pair and vertical controls from original b05_current_refusal_check;real GL operands,original ten-second bound;no synthetic completion",
+    "Independent reader verifies original/current membership,all raw/exe/source/process refs and negative controls;receipt/index/ledger/commit witness. Full C04 and remaining S0-S6 remain OPEN"
+  ],
+  "timeouts_seconds": {
+    "each_process": 1200,
+    "physical": 10,
+    "reader": 1200
+  },
+  "environment": {
+    "CUBATARIUM_FORCE_CPU": "1"
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c04-changed-node-refusals-r1",
+  "new_builds": 0,
+  "C04_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}
