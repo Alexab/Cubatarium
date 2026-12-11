@@ -9411,5 +9411,20 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-policy-distance-r1\\committed-progress-witness.json"
+  },
+  "n14_m05_distance_source_protocol_progress_2026_12_11": {
+    "status": "PASS_SCOPED_M05_WIDE_DISTANCE_SOURCE_PROTOCOL_AND_CURRENT_RELEASE8",
+    "path": "S4.02/A05/N14/M05/C02",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_DISTANCE_SOURCE_PROTOCOL_PROGRESS_2026_12_11.json",
+      "sha256": "7ebf63c8a3ae6b525d3aeae12b2424390169bfeb3af278300d3d668e2f254b1b",
+      "bytes": 3392
+    },
+    "source_protocol_width_join_complete": true,
+    "C02_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-distance-source-protocol-r1\\committed-progress-witness.json"
   }
 }
