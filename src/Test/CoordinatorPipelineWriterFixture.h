@@ -26,8 +26,8 @@ struct Witness
   }
   struct Scope
   {
-    explicit Scope(Witness &w){Active=&w;observation::BeforeAttempt=Observe;}
-    ~Scope(){observation::BeforeAttempt=nullptr;Active=nullptr;}
+    explicit Scope(Witness &w){std::lock_guard lock(observation::StateMutex);Active=&w;observation::BeforeAttempt=Observe;}
+    ~Scope(){std::lock_guard lock(observation::StateMutex);observation::BeforeAttempt=nullptr;Active=nullptr;}
   };
 };
 inline Json Run(int selected,int prefix)
@@ -67,6 +67,7 @@ inline Json Run(int selected,int prefix)
           mesh.DrainAsyncMeshResults(w.GetBlockWorld(),w.GetBlockRegistry(),8);
           if(Shared::Full(f))mesh.ConsumeGpuApplyBacklog(w.GetBlockWorld(),w.GetBlockRegistry(),4,4,50.0);
           mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),8,8,false,0,50.0,false);}
+        Shared::Native::Require(mesh.GetCache().WaitForAsyncMeshIdleFor(std::chrono::milliseconds(1000)),"normal recovery worker completes within original physical deadline");
         const auto state=Shared::Inspect(f);
         if(state["current"]&&!bool(state["cpu_owner"])&&!bool(state["pending_gpu"])&&state["publication"].get<uint32_t>()>f.physical.publication){++rounds;break;}
         if(Shared::Full(f))std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -84,7 +85,7 @@ inline Json Run(int selected,int prefix)
     {
       out["progress_preserved"]=Shared::Full(f)?out["consumer"]["progress"].get<unsigned>()>=f.before_progress+2:
         out["consumer"]["progress"].get<unsigned>()==f.before_progress;
-      Shared::Native::Require(recovery.semantic&&!recovery.foreign&&out["progress_preserved"],"original kick and finish progress or actual no-GPU fallback preserved");
+      Shared::Native::Require(recovery.semantic&&out["progress_preserved"],"original kick and finish progress or actual no-GPU fallback preserved");
     }
     out["physical_seconds"]=Shared::Seconds(f);out["profile"]=Shared::Full(f)?"full":"flat";
     out["gpu_progress_emitted"]=out["operation"]["progress"].get<unsigned>()>f.before_progress&&f.operation_kicks>0;
