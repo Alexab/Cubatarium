@@ -1146,7 +1146,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "A05.N14.M04.II.B05 O47 registered continuation measurement confirms finite backlog,PASS16 immutable refs,Release build PASS. Original8-quanta control FAIL retained unchanged,all original physical stages match preceding run. Same actual world/queues continue for8 additional quanta without edits,re-admission,state assignments or immediate publication. Empty peer(-2,0,0) publishes real geometry2 at total quantum15;recreated publisher coverage becomes1 and its remaining face debt closes at quantum16. Entire16-quanta scene takes0.273seconds below original10second physical bound. Target/corner voxel IDs8 and accepted corner record/VoxelsReady unchanged;normal corner mesh publication1->2 is legitimate unrelated dependency maintenance,so old combined data flag remains false despite preserved real data. No production scheduler repair warranted by this finite progress evidence. NEXT register justified ancillary recovery control work budget from actual125-section scene/dependency admissions and unchanged10second physical limit;separate exact retained corner publication during selected refusal from legitimate current successor after global normal maintenance,prove actual corner current inputs/identity/data rather than freezing its publication count forever. Preserve historical original8 control FAIL;do not change original Configure/Operation/OperationComplete,positive arrays or generation rejection gates. Then qualify both normal controls/focused refusal,affected13 positive arrays581,original O46/O47 cutoffs60,pair159/vertical86. Original512 positions/remaining305 unchanged until actual cutoff evidence. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds.",
+  "next_action": "A05.N14.M04.II.B05 original O46 unknown28/O47 recreated-insufficient32 all60 cutoffs PASS,original exact prefixes retained. Release build PASS;separate actual original rejection/normal recovery controls2 and focused real consumer first-refusal owner PASS. All13 affected original coverage positive arrays581 rerun exact,strict original Configure/Operation/OperationComplete unchanged. Ancillary recovery budget registered as two125-section visit tranches rounded32 existing8-visit quanta,not universal performance bound;original physical10seconds enforced throughout. Original8 control FAIL/continuation history preserved. Selected refusal still retains exact original corner publication/data/record;after global normal maintenance require target/corner voxel8,same accepted corner record/VoxelsReady,actual current corner publication and inputs with publication>=prior. Historical combined count-equality flag retained separately,not treated as voxel loss. No additional production scheduler change:O47 finite backlog was measured,not deadlock. Actual publisher coverage meets retained nonzero original subscriber wait;actual target successor and face debt resolved through genuine consumers. Independent316 immutable refs. Prior512 positions not replayed;now572 unique original physical positions have individual PASS evidence across qualified historical/current sources,245 remain. Coverage original O39-O47 total336/581 positions complete. NEXT original O48 same-frame pair79 and O49 next-frame pair80,then O50/O51 vertical43+43. Register finite recovery/admission/callback/frame semantics before fixture extension,retain original arrays/producer operations/positive criteria,actual partial accepted ownership and real frame coalescing;stop first actual failure. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -8113,5 +8113,29 @@
       "bytes": 5988
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-o47-continuation-r1/checkpoint-continuation-r1/b05-o47-continuation.json"
+  },
+  "a05_n14_m04_b05_scene_recovery_progress_2026_12_11": {
+    "status": "PASS_ORIGINAL_REJECTIONS_NORMAL_CONTROLS_COVERAGE13_POSITIVES_AND_REFUSALS60_NEXT245_OPEN",
+    "actual_original_positive_cases": 13,
+    "original_positive_array_size": 581,
+    "actual_original_refusals_passed": 60,
+    "normal_recovery_controls_passed": 2,
+    "actual_consumer_first_refusal_passed": true,
+    "prior_unique_original_positions_with_pass_evidence": 512,
+    "unique_original_positions_with_pass_evidence": 572,
+    "remaining_original_physical_cutoffs": 245,
+    "full817_complete": false,
+    "native_complete": false,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "verified_reference_count": 316,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_SCENE_RECOVERY_PROGRESS_2026_12_11.json",
+      "sha256": "e068868ad2b18115900c3863bd7e8078cc791cc1e66dea4acb8f8f3f6e6d292a",
+      "bytes": 4906
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-scene-recovery-r1/checkpoint-scene-r1/b05-scene-recovery.json"
   }
 }

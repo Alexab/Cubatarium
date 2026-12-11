@@ -1,0 +1,52 @@
+{
+  "status": "PASS_ORIGINAL_REJECTIONS_NORMAL_CONTROLS_COVERAGE13_POSITIVES_AND_REFUSALS60_NEXT245_OPEN",
+  "head": "723da32f5c624d0fe5a26272bc7af7f2418d2af3",
+  "source_sha256": "8fd8eaa112695250028fea936b354e45116c6453ac8e4d1a0851c1590e7c6ad8",
+  "actual_original_positive_cases": 13,
+  "original_positive_array_size": 581,
+  "actual_original_refusals_passed": 60,
+  "normal_recovery_controls_passed": 2,
+  "actual_consumer_first_refusal_passed": true,
+  "prior_unique_original_positions_with_pass_evidence": 512,
+  "unique_original_positions_with_pass_evidence": 572,
+  "remaining_original_physical_cutoffs": 245,
+  "full817_complete": false,
+  "native_complete": false,
+  "B05_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "whole_N_qualified": false,
+  "verified_reference_count": 316,
+  "schema": "s4.02.b05-scene-recovery-progress.v1",
+  "date": "2026-12-11",
+  "tested_head": "723da32f5c624d0fe5a26272bc7af7f2418d2af3",
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-scene-recovery-r1\\independent-verification.json",
+    "sha256": "5e46d85506551a5f8dc923998999cca556b53dc8428d06479f2476f39a23b240",
+    "bytes": 84756
+  },
+  "source_freeze": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-scene-recovery-r1\\source-freeze.json",
+    "sha256": "72328afd70f205317df5fc216b61083706cdb549706a586b8852b9ff551b5f32",
+    "bytes": 366338
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PHYSICAL817_REFUSALS_2026_12_11.json",
+    "sha256": "42b398081051c7f31baa1b4bb5dbb6e6a5d747706a3671eb171a56b27a4a667d",
+    "bytes": 44235
+  },
+  "pipeline_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PIPELINE31_REFUSALS_2026_12_11.json",
+    "sha256": "eeab1e3697a8468385cb6cdacbf8a542b65cc1313b8d7d26552820678debd1d4",
+    "bytes": 4490
+  },
+  "repair_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_REJECTED_COVERAGE_SCENE_BUDGET_2026_12_11.json",
+    "sha256": "ae372476570a1360b67a29f7244574741c3c54f73083735000f939918effb238",
+    "bytes": 1865
+  },
+  "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-scene-recovery-r1/checkpoint-scene-r1/b05-scene-recovery.json",
+  "new_packages_closed": 0,
+  "new_execution_cards_closed": 0,
+  "next_action": "A05.N14.M04.II.B05 original O46 unknown28/O47 recreated-insufficient32 all60 cutoffs PASS,original exact prefixes retained. Release build PASS;separate actual original rejection/normal recovery controls2 and focused real consumer first-refusal owner PASS. All13 affected original coverage positive arrays581 rerun exact,strict original Configure/Operation/OperationComplete unchanged. Ancillary recovery budget registered as two125-section visit tranches rounded32 existing8-visit quanta,not universal performance bound;original physical10seconds enforced throughout. Original8 control FAIL/continuation history preserved. Selected refusal still retains exact original corner publication/data/record;after global normal maintenance require target/corner voxel8,same accepted corner record/VoxelsReady,actual current corner publication and inputs with publication>=prior. Historical combined count-equality flag retained separately,not treated as voxel loss. No additional production scheduler change:O47 finite backlog was measured,not deadlock. Actual publisher coverage meets retained nonzero original subscriber wait;actual target successor and face debt resolved through genuine consumers. Independent316 immutable refs. Prior512 positions not replayed;now572 unique original physical positions have individual PASS evidence across qualified historical/current sources,245 remain. Coverage original O39-O47 total336/581 positions complete. NEXT original O48 same-frame pair79 and O49 next-frame pair80,then O50/O51 vertical43+43. Register finite recovery/admission/callback/frame semantics before fixture extension,retain original arrays/producer operations/positive criteria,actual partial accepted ownership and real frame coalescing;stop first actual failure. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds."
+}
