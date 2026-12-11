@@ -134,8 +134,8 @@ inline Json Run(int selected,int prefix)
   Json out={{"schema","b05-original-coverage-positive-allocation.v1"},{"status","FAIL"},{"selected_case",selected},{"selected_prefix",prefix},{"B05_complete",false}};
   try
   {
-    static constexpr int original_counts[]={29,39,39,39,44,43,43,28,32,79,80};
-    Shared::Native::Require(Shared::Implemented(selected)&&(prefix==-1||(selected>=38&&selected<=48&&prefix>=0&&prefix<original_counts[selected-38])),"original coverage positives or registered O39-O47 refusals");
+    static constexpr int original_counts[]={29,39,39,39,44,43,43,28,32,79,80,43,43};
+    Shared::Native::Require(Shared::Implemented(selected)&&(prefix==-1||(selected>=38&&selected<=50&&prefix>=0&&prefix<original_counts[selected-38])),"original coverage positives or registered O39-O47 refusals");
     Shared::Regime regime(Shared::RegimeFor(selected));Shared::Native::Deadline deadline;Shared::Fixture f;
     try{Shared::Configure(f,selected);}catch(...){out["setup_state"]=Shared::Report(Shared::Capture(f));out["bootstrap_rounds"]=f.bootstrap_rounds;out["bootstrap_operands"]=f.bootstrap_operands;throw;}
     out["bootstrap_operands"]=f.bootstrap_operands;
@@ -196,6 +196,17 @@ inline Json Run(int selected,int prefix)
         (selected!=40||state["other_y_mask"].get<unsigned>()==63);
       Shared::Native::Require(out["ordinary_refusals"].get<size_t>()>0&&out["accepted_before_retry"]&&watch.nodes==0&&out["hot_birth_preserved"],
         "original O39-O45 real refusal retains data/record/identity/executable owner and hot source");
+      if(Shared::Vertical(f))
+      {
+        out["vertical_recovery"]=RecoverRejected(f);f.after=Shared::Capture(f);
+        out["after"]=Shared::Report(f.after);
+        Shared::Native::Require(out["vertical_recovery"]["complete"]&&
+          f.after.target_frames==f.before.target_frames&&
+          (f.before.target_peer_mask&(1u<<f.face))!=0&&(f.after.target_peer_mask&(1u<<f.face))==0,
+          "actual vertical debt/current successor without horizontal admission");
+        out["physical_seconds"]=Shared::Seconds(f);Shared::InTime(f);
+        out["status"]="PASS_ORIGINAL_VERTICAL_REFUSAL_NORMAL_RECOVERY_FULL_B05_OPEN";return out;
+      }
       if(Shared::Rejected(f))
       {
         out["rejected_recovery"]=RecoverRejected(f);const auto &recovery=out["rejected_recovery"];
