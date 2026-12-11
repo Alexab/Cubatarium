@@ -1,0 +1,14 @@
+{
+  "status":"REGISTERED_BEFORE_SOURCE_PROTOCOL_EXTENSION",
+  "path":"S4.02/A05/N14/M05/C02",
+  "baseline_head":"09bcdab92dd0cc56bde9e035d187d64f16ebea1d",
+  "parent":"S4_02_M05_C02_POLICY_DISTANCE_CONTRACT_2026_12_11.json",
+  "scope":"Join wide LitApplyColumnInput.focus_horiz to actual ColumnRecordProducerProtocol::Input observation. Existing uint32 serialization aliases unknown-1 and new distance4294967295; not a runtime/physical repair claim.",
+  "implementation":"Preserve original Add(uint32_t(distance)) bytes for every original signed-int value. Outside that original range add an explicit distance64 extension marker and all uint64 bits. No digest/state/record/world field added;items/known accounting unchanged.",
+  "finite_checks":{"distance_values":[-1,0,1,2,3,4,5,16,2147483647,2147483648,4294967295],"legacy_compatibility":"All9 original-range sample values keep exact old focus-word digest;whole Input encoding remains byte-for-byte unchanged on the original range by exact source branch proof","extension":"2 new wide values differ from their lossy old focus words;all11 real Input digests distinct;unknown-1 differs from far4294967295;items1/known preserved;protocol inline size24 unchanged","regression":"All8 original policy package targets/current canonical Release/provenance and prior finite arithmetic/distance assertions"},
+  "targets":["terrain_mesh_dirty_seam_test","mesh_neighbor_policy_test","relight_install_planner_test","mark_relit_characterization_test","mark_relit_integration_test","focus_ingress_policy_test","frame_streaming_budget_test","visual_ready_for_ring_policy_test"],
+  "timeouts_seconds":{"unit_build":1200,"each_test":1200,"canonical_build":2400,"reader":1200},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/n14-m05-distance-source-protocol-r1",
+  "gates":"Exact original Input field ordering retained plus conditional distance extension;actual pure Input tests/old digests/passive layout and8 Release routes PASS;source identity/provenance/ref reader+controls;receipt/index/ledger/plan/commit witness. M05 C06 genuine real producer omission/foreign/context and C07 actual native dependency proof remain mandatory.",
+  "C02_complete":false,"M05_complete":false,"N14_complete":false,"full_S0_S6_complete":false
+}
