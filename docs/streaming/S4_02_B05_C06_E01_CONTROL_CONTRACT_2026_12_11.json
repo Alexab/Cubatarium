@@ -1,0 +1,11 @@
+{
+  "status":"REGISTERED_BEFORE_GENUINE_PRODUCTION_OMISSION",
+  "mutation":"In actual UChunkEmergeCoordinator::MakeRecordBirthProducer return empty producer only for kind CoordinatorSoftHeld. Real HoldSoftDeferFirstMesh, coordinator callback, store/node/common accounting and FirstMesh intent remain unchanged. Preserve exact original source bytes and mutation snapshot; restore in finally before rebuilding normal source.",
+  "commands":["cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8", "world_owned_storage_test.exe --column-coordinator-record-writers-case 0 -1 <raw.json>", "world_owned_storage_test.exe --column-record-birth-source <raw.json>"],
+  "negative_gates":["omitted actual E01 semantic source fails", "common source before node survives", "original voxel data preserved", "Held retained and target record present", "original ordinary request array [32,32,304] preserved"],
+  "restoration_gates":["byte-exact production source restoration", "Release rebuild exit0", "same original E01 semantic/common/source/data/hold operation PASS", "current common birth-source context/passive/layout fixture PASS; scoped only to its actual D cases"],
+  "limits":{"each_build_seconds":600,"each_process_seconds":30},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/b05-c06-e01-control-r1",
+  "scope":"E01 genuine omission, restoration and existing common source fixture only. Coordinator-specific context joins, all other C06 obligations and C08 remain open.",
+  "B05_complete":false
+}
