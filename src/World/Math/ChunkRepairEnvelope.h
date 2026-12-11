@@ -1,12 +1,24 @@
 #pragma once
 #include "World/Math/BlockTypes.h"
 #include "World/Math/GridMath.h"
+#include <algorithm>
 #include <cstdint>
 #include <limits>
 #include <optional>
 
 namespace cutum
 {
+// Expand toward the world bound in wide arithmetic. The bound and the
+// expansion direction guarantee the result is representable before narrowing.
+inline int RepairBlockBandLower(int boundary,int padding,int world_min)
+{
+  return int(std::max<int64_t>(world_min,int64_t(boundary)-std::max(0,padding)));
+}
+inline int RepairBlockBandUpper(int boundary,int padding,int world_max)
+{
+  return int(std::min<int64_t>(world_max,int64_t(boundary)+std::max(0,padding)));
+}
+
 // Chunk keys use signed int components. Widen before adding: an out-of-domain
 // neighbor has no representable key and must never wrap onto another chunk.
 inline std::optional<glm::ivec3> OffsetChunkForRepair(glm::ivec3 coord,

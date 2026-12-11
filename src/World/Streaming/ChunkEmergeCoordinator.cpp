@@ -17,6 +17,7 @@
 #include "World/Math/BlockTypes.h"
 #include "World/Math/ChunkMeshFace.h"
 #include "World/Math/GridMath.h"
+#include "World/Math/ChunkRepairEnvelope.h"
 #include "World/Mesh/Contracts/MeshApplyPolicy.h"
 #include "World/Mesh/Contracts/MeshNeighborPolicy.h"
 #include "World/Mesh/Contracts/SeamCoverageManifest.h"
@@ -1176,9 +1177,9 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     {
       const int sea = procedural.SeaLevel;
       const int sea_cy0 = FloorDiv(
-          std::max(procedural.MinHeight, sea - CHUNK_SIZE), CHUNK_SIZE);
+          RepairBlockBandLower(sea, CHUNK_SIZE, procedural.MinHeight), CHUNK_SIZE);
       const int sea_cy1 = FloorDiv(
-          std::min(procedural.MaxHeight, sea + CHUNK_SIZE), CHUNK_SIZE);
+          RepairBlockBandUpper(sea, CHUNK_SIZE, procedural.MaxHeight), CHUNK_SIZE);
       cy0 = std::min(cy0, sea_cy0);
       cy1 = std::max(cy1, std::min(max_cy, sea_cy1));
     }

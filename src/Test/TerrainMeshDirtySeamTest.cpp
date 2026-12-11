@@ -97,6 +97,32 @@ void CheckSignedRepairDomains()
   std::cout<<"repair_domains horizontal="<<horizontal_cases<<" seamed="<<seamed_cases<<" offsets="<<offset_cases<<std::endl;
 }
 
+void CheckBlockBandDomains()
+{
+  constexpr int low=std::numeric_limits<int>::min(),high=std::numeric_limits<int>::max();
+  const std::array<int,9> edges={low,low+1,low/cutum::CHUNK_SIZE,-1,0,1,high/cutum::CHUNK_SIZE,high-1,high};
+  const std::array<int,6> paddings={-1,0,1,16,32,high};
+  size_t lower_cases=0,upper_cases=0;
+  for(int boundary:edges)for(int padding:paddings)for(int world_bound:edges)
+  {
+    const int64_t pad=padding>0?padding:0;
+    const int64_t expanded_low=int64_t(boundary)-pad,expanded_high=int64_t(boundary)+pad;
+    const int64_t expected_low=expanded_low<world_bound?world_bound:expanded_low;
+    const int64_t expected_high=expanded_high>world_bound?world_bound:expanded_high;
+    const int actual_low=cutum::RepairBlockBandLower(boundary,padding,world_bound);
+    const int actual_high=cutum::RepairBlockBandUpper(boundary,padding,world_bound);
+    Expect(actual_low==expected_low&&actual_low>=world_bound,"lower block band expands and clamps without overflow");
+    Expect(actual_high==expected_high&&actual_high<=world_bound,"upper block band expands and clamps without overflow");
+    ++lower_cases;++upper_cases;
+  }
+  Expect(cutum::RepairBlockBandLower(low,16,low)==low,"minimum block band remains minimum");
+  Expect(cutum::RepairBlockBandUpper(high,32,high)==high,"maximum block band remains maximum");
+  Expect(cutum::RepairBlockBandLower(63,16,-64)==47&&cutum::RepairBlockBandUpper(63,32,319)==95,"ordinary sea band unchanged");
+  Expect(cutum::RepairBlockBandLower(1,0,0)>cutum::RepairBlockBandUpper(0,0,10),"inverted interval remains inverted");
+  Expect(lower_cases==486&&upper_cases==486,"complete registered block-band domains");
+  std::cout<<"block_band_domains lower="<<lower_cases<<" upper="<<upper_cases<<std::endl;
+}
+
 } // namespace
 
 int main()
@@ -133,6 +159,7 @@ int main()
   Expect(center_count == expected_slices, "center column gets all cy slices");
 
   CheckSignedRepairDomains();
+  CheckBlockBandDomains();
   std::cout << "terrain_mesh_dirty_seam_test: OK" << std::endl;
   return 0;
 }
