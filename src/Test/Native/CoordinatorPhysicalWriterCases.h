@@ -214,6 +214,7 @@ struct CoordinatorPhysicalWriterProbe
     return {{"dirty",dirty},{"resident_deferred",deferred},{"baked_followup",followup},{"synchronous_delivery",delivery},
       {"returned_result",returned},{"awaiting_light",awaiting},{"cpu_result",cpu},{"pending_gpu",gpu},
       {"packed_delivery",packed},{"publication_notice_stages",notices},
+      {"cpu_fallback_latched",cache.CpuMeshRecovery.count(coord)!=0},
       {"active_identity",active!=cache.ActiveMeshSourceRevision.end()},
       {"active_revision",active==cache.ActiveMeshSourceRevision.end()?0:active->second},
       {"delivery_batches",delivery?cache.SynchronousMeshDelivery_->batches.size():0},

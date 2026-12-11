@@ -98,7 +98,8 @@ public:
                          UBlockRegistry &registry, glm::ivec3 coord,
                          int slot_idx, GpuApplyTicket &out_ticket,
                          const BlockDefinitionCatalog *catalog = nullptr,
-                         ComputeKickProfile *profile = nullptr);
+                         ComputeKickProfile *profile = nullptr,
+                         bool *allocation_refused = nullptr);
   enum class GpuFinishStatus : uint8_t
   {
     Ready = 0,

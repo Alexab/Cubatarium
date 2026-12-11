@@ -954,8 +954,11 @@ bool UGpuMeshPipeline::KickComputePasses(const ChunkMeshSnapshot &snapshot,
                                          glm::ivec3 coord, int slot_idx,
                                          GpuApplyTicket &out_ticket,
                                          const BlockDefinitionCatalog *catalog,
-                                         ComputeKickProfile *profile)
+                                         ComputeKickProfile *profile,
+                                         bool *allocation_refused)
 {
+  if (allocation_refused)
+    *allocation_refused = false;
   out_ticket = {};
   out_ticket.slotKey = Allocator.CaptureStagingSlotKey(slot_idx);
   out_ticket.provisionalLightPreview = snapshot.provisionalLightPreview;
@@ -1030,6 +1033,8 @@ bool UGpuMeshPipeline::KickComputePasses(const ChunkMeshSnapshot &snapshot,
   }
   catch (const std::bad_alloc &)
   {
+    if (allocation_refused)
+      *allocation_refused = true;
     return false;
   }
 

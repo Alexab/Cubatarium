@@ -9370,9 +9370,11 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
                               packed_host_phase::RangeKind::None, packed_host_phase::Outcome::Pending,
                               nullptr, true);
     }
+    bool kick_allocation_refused = false;
     const bool kick_succeeded = pipeline->KickComputePasses(
         pending.snapshot, registry, pending.coord, slot_idx, pending.ticket,
-        pinned, gpu_process_profile_sample ? &kick_stages : nullptr);
+        pinned, gpu_process_profile_sample ? &kick_stages : nullptr,
+        &kick_allocation_refused);
     if (observe_kick)
       ObservePackedHostPhase(pending, observed_staging, packed_host_phase::Point::KickAfter,
                               packed_host_phase::RangeKind::None,
@@ -9418,6 +9420,20 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
     {
       gpu_profile_kick_stop_reason = "gpu_kick_failed";
       pipeline->GetAllocator().FreeSlotByIndex(slot_idx);
+      if (kick_allocation_refused)
+      {
+        // Host preparation has not submitted GL work. Keep the section's
+        // executable request in ordinary admission, including its resident
+        // deferred link when even the dirty node cannot be allocated.
+        if (const auto *chunk = world.GetChunkManager().GetChunk(pending.coord))
+          (void)TryAdmitSynchronousMesh(*chunk, false, true);
+        ActiveMeshSourceRevision.erase(pending.coord);
+        GpuExtractInFlight.erase(pending.coord);
+        UJobStageTrace::NoteTerminal(pending.stageTrace, JobStage::Cancelled,
+                                     JobTerminalReason::GpuPipelineFailed);
+        gpu_profile_kick_stop_reason = "host_storage";
+        break;
+      }
       ActiveMeshSourceRevision.erase(pending.coord);
       RequeueFailedGpuMesh(pending.coord);
       UJobStageTrace::NoteTerminal(pending.stageTrace, JobStage::Cancelled,
