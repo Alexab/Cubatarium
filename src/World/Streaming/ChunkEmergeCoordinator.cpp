@@ -365,7 +365,7 @@ void UChunkEmergeCoordinator::DrainFaceDebtRepairs(UWorld &world, int budget)
   UChunkMeshCache &cache = mesh.GetCache();
   UChunkRenderDemandStore &demand = world.GetRenderDemandStore();
   UChunkManager &chunks = world.GetBlockWorld().GetChunkManager();
-  const int attempts = std::min<int>(budget, PendingFaceDebtRepairs_.size());
+  const int attempts = RepairQueueAttemptCount(PendingFaceDebtRepairs_.size(), budget);
   for (int i = 0; i < attempts; ++i)
   {
     const glm::ivec3 coord = PendingFaceDebtRepairs_.front();
@@ -1119,7 +1119,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   if (const auto camera = world.GetCurrentUserCamera())
   {
     const glm::vec3 eye = camera->GetPosition();
-    preferred_cy = FloorDiv(static_cast<int>(std::floor(eye.y)), CHUNK_SIZE);
+    if (const auto camera_cy = RepairChunkAxisFromPosition(eye.y))
+      preferred_cy = *camera_cy; // Otherwise retain the integer block focus.
     const FluidColumnSurface column = world.FindFluidColumnSurface(eye);
     if (ContainsFluidAtHeight(column, eye.y))
     {
@@ -4285,7 +4286,10 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
                   {
                     continue;
                   }
-                  const glm::ivec3 neighbor(hole.x + dx, hole.y, hole.z + dz);
+                  const auto checked_hole_neighbor = OffsetChunkForRepair(hole, {dx,0,dz});
+                  if (!checked_hole_neighbor)
+                    continue;
+                  const glm::ivec3 neighbor = *checked_hole_neighbor;
                   if (!mesh_service.HasDrawableGreedyMesh(neighbor) &&
                       !mesh_service.IsPendingGpuApply(neighbor) &&
                       mesh_service.TryConsumeDirtyAdmit())
@@ -4317,7 +4321,10 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
                   {
                     continue;
                   }
-                  const glm::ivec3 neighbor(hole.x + dx, hole.y, hole.z + dz);
+                  const auto checked_hole_neighbor = OffsetChunkForRepair(hole, {dx,0,dz});
+                  if (!checked_hole_neighbor)
+                    continue;
+                  const glm::ivec3 neighbor = *checked_hole_neighbor;
                   if (mesh_service.HasDrawableGreedyMesh(neighbor) &&
                       mesh_service.TryConsumeDirtyAdmit())
                   {

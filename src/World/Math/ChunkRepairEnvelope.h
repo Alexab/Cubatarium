@@ -3,12 +3,30 @@
 #include "World/Math/BlockTypes.h"
 #include "World/Math/GridMath.h"
 #include <algorithm>
+#include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <optional>
 
 namespace cutum
 {
+inline int RepairQueueAttemptCount(size_t queued, int budget)
+{
+  if (budget <= 0)
+    return 0;
+  return static_cast<int>(std::min(queued, static_cast<size_t>(budget)));
+}
+
+inline std::optional<int> RepairChunkAxisFromPosition(float position)
+{
+  const double block = std::floor(static_cast<double>(position));
+  if (!std::isfinite(block) || block < std::numeric_limits<int>::min() ||
+      block > std::numeric_limits<int>::max())
+    return std::nullopt;
+  return FloorDiv(static_cast<int>(block), CHUNK_SIZE);
+}
+
 // The whole fixed-size chunk must fit the signed block-coordinate domain.
 inline std::optional<int> RepairChunkBlockOrigin(int chunk_axis)
 {

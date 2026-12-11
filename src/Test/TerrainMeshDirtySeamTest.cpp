@@ -371,6 +371,40 @@ void CheckRepairBlockOriginsAndTraversal()
   std::cout << "repair_block_origin_cases axis=" << axis_cases << " xyz=" << chunk_cases << " bands=" << band_cases << " traversal=" << traversal_cases << std::endl;
 }
 
+
+void CheckRepairNumericIngress()
+{
+  const size_t maximum=std::numeric_limits<size_t>::max();
+  const size_t imax=size_t(std::numeric_limits<int>::max());
+  const std::array<size_t,13> queues={0,1,2,3,4,15,16,imax-1,imax,imax+1,imax+2,maximum-1,maximum};
+  const std::array<int,6> budgets={std::numeric_limits<int>::min(),-1,0,1,16,std::numeric_limits<int>::max()};
+  size_t queue_cases=0,camera_cases=0;
+  for(size_t queued:queues)for(int budget:budgets)
+  {
+    const uint64_t expected=budget<=0?0:queued<uint64_t(budget)?uint64_t(queued):uint64_t(budget);
+    Expect(cutum::RepairQueueAttemptCount(queued,budget)==expected,"queue bound before narrowing keeps real available work");
+    ++queue_cases;
+  }
+  const float low=float(std::numeric_limits<int>::min()), high=float(std::numeric_limits<int>::max());
+  const std::array<float,12> positions={-std::numeric_limits<float>::infinity(),std::numeric_limits<float>::infinity(),std::numeric_limits<float>::quiet_NaN(),std::nextafter(low,-std::numeric_limits<float>::infinity()),low,std::nextafter(low,0.0f),-16.5f,-0.5f,0.0f,16.5f,std::nextafter(high,0.0f),high};
+  for(float position:positions)
+  {
+    const double cell=std::floor(double(position));
+    const bool valid=std::isfinite(cell) && cell>=double(std::numeric_limits<int>::min()) && cell<=double(std::numeric_limits<int>::max());
+    const auto actual=cutum::RepairChunkAxisFromPosition(position);
+    Expect(actual.has_value()==valid,"camera height checked before integer conversion");
+    if(actual)
+    {
+      const int64_t block=int64_t(cell);
+      const int64_t expected=block/16-(block%16<0?1:0);
+      Expect(*actual==expected,"camera slice exact signed quotient");
+    }
+    ++camera_cases;
+  }
+  Expect(queue_cases==78 && camera_cases==12,"numeric ingress finite membership");
+  std::cout << "repair_numeric_ingress queue=" << queue_cases << " camera=" << camera_cases << std::endl;
+}
+
 int main()
 {
   constexpr int sea = 48;
@@ -412,6 +446,7 @@ int main()
   CheckRepairFaceCoordinateDomains();
   CheckSeaSeamProfileDomains();
   CheckRepairBlockOriginsAndTraversal();
+  CheckRepairNumericIngress();
   std::cout << "terrain_mesh_dirty_seam_test: OK" << std::endl;
   return 0;
 }

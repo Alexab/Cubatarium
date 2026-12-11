@@ -1,0 +1,38 @@
+{
+  "status": "REGISTERED_BEFORE_FINAL_NUMERIC_INGRESS_CHANGES",
+  "path": "S4.02/A05/N14/M05/C02",
+  "baseline_head": "28593bceabe556c0b671dd8ca22c9a980d5da334",
+  "scope": "Existing C02 R04/R05 final numeric ingress:2 hole-neighbor offsets,queue size before budget narrowing,camera Y before conversion. Exact radius/profile proof and final combined C02 acceptance remain mandatory.",
+  "finite_checks": {
+    "queue_cases": 78,
+    "camera_cases": 12,
+    "retained": "All previous signed offset/face/sea/block origin/traversal domains;actual shared helpers only"
+  },
+  "targets": [
+    "terrain_mesh_dirty_seam_test",
+    "mesh_neighbor_policy_test",
+    "relight_install_planner_test",
+    "mark_relit_characterization_test",
+    "mark_relit_integration_test",
+    "focus_ingress_policy_test",
+    "frame_streaming_budget_test",
+    "visual_ready_for_ring_policy_test",
+    "sticky_overlay_remesh_policy_test"
+  ],
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "each_test": 1200,
+    "canonical_build": 2400
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-numeric-ingress-r1",
+  "gates": [
+    "Queue size limited in size_t before int conversion;budget<=0 gives no attempts",
+    "Hole neighbors checked before admission;out-of-domain never wraps",
+    "Camera finite/range checked before int cast;invalid camera Y retains already available integer focus",
+    "All9 current Release routes,canonical provenance,independent reader,receipt/index/ledger/commit witness"
+  ],
+  "C02_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}
