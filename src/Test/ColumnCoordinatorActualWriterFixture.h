@@ -167,7 +167,7 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
     const auto *chunk=world.GetBlockWorld().GetChunkManager().GetChunk(coord);
     require(chunk!=nullptr,"real operation target chunk exists");
     const auto epoch=cache.GetCaptureStore().WorldEpoch();
-    if(bind)
+    if(bind&&mode==LightingMode::Full)
     {
       require(drain&&aligned,"binding variant requires actual aligned consumer");
       cache.SetPrepareRenderLightFn([&](uint64_t source_epoch,const SectionGeometryRenderInputs &geometry,const SectionRenderLightSnapshot &light){
@@ -400,7 +400,7 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
             {"greedy",cache.HasGreedyMesh(coord)},{"drawable",world.GetMeshService().HasDrawableGreedyMesh(coord)},
             {"current_publication",world.HasCurrentChunkSlicePublication(coord)},
             {"current_inputs",cache.IsPublishedMeshCurrentForInputs(coord,world.GetBlockWorld())},
-            {"live_binding",binding&&binding->IsLive()},{"binding_installed",bind},
+            {"live_binding",binding&&binding->IsLive()},{"binding_installed",bind&&mode==LightingMode::Full},
             {"binding_calls",binding_calls},{"binding_results",binding_results},
             {"peers_loaded",std::move(peers)},
             {"target_demand",demand_operands(coord)},{"peer_demands",std::move(peer_demands)},

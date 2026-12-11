@@ -6,6 +6,7 @@
   "build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
   "bounds":{"rounds":32,"seconds":10,"process_seconds":30,"build_seconds":600},
   "artifacts":"build/desktop-msvc/s4-blockmerge-source/b05-flat-dirty-map-r1",
+  "r2_fix_registered_before_code":"r1 source/queue map identifies mode mismatch: fixture installs physical PrepareRenderLight for Flat, while GeometryEngine.cpp4895-4910 binds it only for Full and clears it for Flat. Retain r1 raw/cursors; bind fixture only for Full and report actual binding_installed. Same FlatCPU1 command, limits and original publication gates; r2 artifacts b05-flat-publication-r2. No production change and no weakening of baked geometry/input checks.",
   "gates":["Release build exit0", "original operation and data preserved", "actual FlatCPU mode", "all original bounds unchanged", "retain unresolved publication and exact queue operands; no new PASS inferred"],
   "B05_complete":false
 }
