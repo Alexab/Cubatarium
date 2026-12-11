@@ -710,7 +710,7 @@ bool UChunkMeshCache::HasPendingAsyncMeshWork() const
   if (!DeferredSynchronousMeshes.Empty() || BakedMeshFollowUp_ || FirstMeshPublicationNotice_ ||
       PendingKeepDirtyCancellation_ || CpuSettingsRetirementPending_ ||
       (PackedSettingsRetirementPending_ && GetPendingGpuAppliesCount() != 0) ||
-      (GpuDelivery_ && GpuDelivery_->waiting) ||
+      (HasGpuDeliveryOwner()) ||
       !ReturnedMeshResults_.empty() || SynchronousMeshDelivery_ ||
       !GeometryAwaitingLight_.empty() ||
       !PublishedLightRefreshPending_.empty())
@@ -745,7 +745,7 @@ bool UChunkMeshCache::HasAsyncInflightInHorizontalRadius(
                  std::abs(coord.z - center_ground_chunk.z)) <= radius_chunks)
       return true;
   }
-  if (GpuDelivery_ && GpuDelivery_->waiting)
+  if (HasGpuDeliveryOwner())
   {
     const auto coord = GpuDelivery_->pending.coord;
     if (std::max(std::abs(coord.x - center_ground_chunk.x),
@@ -959,7 +959,7 @@ bool UChunkMeshCache::TryCancelMeshWorkKeepingDirty(const KeepDirtyCancellation 
       stage(SynchronousMeshDelivery_->coord);
     for (const auto &entry : PendingGpuApplies)
       stage(entry.coord);
-    if (GpuDelivery_ && GpuDelivery_->waiting)
+    if (HasGpuDeliveryOwner())
       stage(GpuDelivery_->pending.coord);
     if (AsyncBuilder)
       AsyncBuilder->CancelPendingOutsideHorizontalRadius(request.focus, request.radius);
@@ -1470,7 +1470,7 @@ bool UChunkMeshCache::IsGpuExtractInFlight(glm::ivec3 chunk_coord) const
 
 bool UChunkMeshCache::IsPendingGpuApply(glm::ivec3 chunk_coord) const
 {
-  if (GpuDelivery_ && GpuDelivery_->waiting && !GpuDelivery_->applying &&
+  if (HasGpuDeliveryOwner() && !GpuDelivery_->applying &&
       GpuDelivery_->pending.coord == chunk_coord)
     return true;
   EnsurePendingGpuIndex();
@@ -1488,6 +1488,8 @@ bool UChunkMeshCache::IsPendingGpuQueued(glm::ivec3 chunk_coord) const
 bool UChunkMeshCache::IsPendingGpuKickedOrDispatched(
     glm::ivec3 chunk_coord) const
 {
+  if (GpuDelivery_ && GpuDelivery_->kick_handoff && GpuDelivery_->pending.coord == chunk_coord)
+    return true;
   EnsurePendingGpuIndex();
   const auto it = PendingGpuIndex.find(chunk_coord);
   return it != PendingGpuIndex.end() &&
@@ -2478,7 +2480,7 @@ UChunkMeshCache::ObserveSectionWork(glm::ivec3 coord) const
   if (std::any_of(ReturnedMeshResults_.begin(), ReturnedMeshResults_.end(),
                   [coord](const auto &result) { return result.coord == coord; }))
     return {"returned_cpu_mesh_result", "retry_result_delivery"};
-  if (GpuDelivery_ && GpuDelivery_->waiting && GpuDelivery_->pending.coord == coord)
+  if (HasGpuDeliveryOwner() && GpuDelivery_->pending.coord == coord)
     return {"packed_mesh_delivery", "retry_result_delivery"};
   if (IsPendingGpuQueued(coord))
     return {"gpu_mesh_queue", "dispatch_gpu_geometry"};
@@ -3057,7 +3059,7 @@ size_t UChunkMeshCache::GetPendingGpuQueuedCount() const
 
 size_t UChunkMeshCache::GetPendingGpuKickedCount() const
 {
-  size_t n = 0;
+  size_t n = GpuDelivery_ && GpuDelivery_->kick_handoff ? 1 : 0;
   for (const PendingGpuApply &p : PendingGpuApplies)
   {
     if (p.phase == PendingGpuApply::Phase::Kicked ||
@@ -3077,6 +3079,12 @@ int UChunkMeshCache::CountPendingGpuAppliesInHorizontalRadius(
     return 0;
   }
   int count = 0;
+  if (GpuDelivery_ && GpuDelivery_->kick_handoff)
+  {
+    const auto coord = GpuDelivery_->pending.coord;
+    if (std::max(std::abs(coord.x-center_ground_chunk.x),std::abs(coord.z-center_ground_chunk.z))<=radius_chunks)
+      ++count;
+  }
   for (const PendingGpuApply &pending : PendingGpuApplies)
   {
     const int dx = std::abs(pending.coord.x - center_ground_chunk.x);
@@ -5836,7 +5844,9 @@ void UChunkMeshCache::ResetGpuDelivery()
   auto &delivery = *GpuDelivery_;
   auto &pending = delivery.pending;
   delivery.waiting = false;
+  delivery.kick_handoff = false;
   delivery.cancelled = false;
+  pending.kick_notice_step = PendingGpuApply::KickNoticeStep::None;
   pending.resultCredit.reset();
   pending.gpuCredit.reset();
   pending.inputCatalog.reset();
@@ -5849,7 +5859,7 @@ void UChunkMeshCache::ResetGpuDelivery()
 
 void UChunkMeshCache::DropGpuDelivery(glm::ivec3 coord)
 {
-  if (!GpuDelivery_ || !GpuDelivery_->waiting || GpuDelivery_->pending.coord != coord)
+  if (!HasGpuDeliveryOwner() || GpuDelivery_->pending.coord != coord)
     return;
   auto &delivery = *GpuDelivery_;
   if (delivery.applying)
@@ -5857,7 +5867,9 @@ void UChunkMeshCache::DropGpuDelivery(glm::ivec3 coord)
     delivery.cancelled = true;
     return;
   }
-  if (GpuPipeline)
+  if (delivery.kick_handoff)
+    ReleasePendingGpuTicket(delivery.pending);
+  else if (GpuPipeline)
     GpuPipeline->GetAllocator().ReleaseStagingSlot(delivery.result.slotKey);
   if (delivery.pending.stageTrace.job_id)
     UJobStageTrace::NoteTerminal(delivery.pending.stageTrace, JobStage::Cancelled,
@@ -5950,7 +5962,7 @@ bool UChunkMeshCache::PublishGpuDelivery(const UBlockWorld &world,
 void UChunkMeshCache::CancelPendingGpuOutsideLease(glm::ivec3 focus,
                                                    int keep_horiz_lease)
 {
-  if (GpuDelivery_ && GpuDelivery_->waiting)
+  if (HasGpuDeliveryOwner())
   {
     const auto coord = GpuDelivery_->pending.coord;
     const int distance = std::max(std::abs(coord.x - focus.x), std::abs(coord.z - focus.z));
@@ -8338,6 +8350,14 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
       return 0;
     }
   }
+  if (GpuDelivery_->kick_handoff)
+  {
+    try { PendingGpuApplies.emplace_back(); }
+    catch (const std::bad_alloc &) { return 0; }
+    PendingGpuApplies.back() = std::move(GpuDelivery_->pending);
+    ResetGpuDelivery();
+    TouchPendingGpuIndex();
+  }
   if (GpuDelivery_->waiting)
   {
     const auto coord = GpuDelivery_->pending.coord;
@@ -9480,9 +9500,23 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
                         : PendingGpuApply::Phase::Kicked;
     pending.phaseSince = GpuProfileClock::now();
     pending.kick_notice_step = PendingGpuApply::KickNoticeStep::Stage;
-    PendingGpuApplies.push_back(std::move(pending));
-    TouchPendingGpuIndex();
     ++kicked;
+    try { PendingGpuApplies.emplace_back(); }
+    catch (const std::bad_alloc &)
+    {
+      GpuDelivery_->pending = std::move(pending);
+      GpuDelivery_->kick_handoff = true;
+      local_gpu_kick_ms += std::chrono::duration<double, std::milli>(
+          std::chrono::high_resolution_clock::now() - kick_pass_t0).count();
+      LastGpuKickN += kicked;
+      LastGpuFinishN += finished;
+      LastGpuFinishWatchRimN_ = gpu_finish_watch_rim_n;
+      LastMeshGpuKickMs += local_gpu_kick_ms;
+      LastMeshGpuFinishMs += local_gpu_finish_ms;
+      return processed;
+    }
+    PendingGpuApplies.back() = std::move(pending);
+    TouchPendingGpuIndex();
     if (!TryDispatchGpuKickNotice(PendingGpuApplies.back()))
     {
       local_gpu_kick_ms += std::chrono::duration<double, std::milli>(
@@ -9907,7 +9941,7 @@ bool UChunkMeshCache::TryRetireMeshWorkForSettings(
   };
   const auto visit_packed_sources = [&](const auto &visit)
   {
-    if (GpuDelivery_ && GpuDelivery_->waiting)
+    if (HasGpuDeliveryOwner())
       visit(GpuDelivery_->pending.coord, GpuDelivery_->pending.sourceRevision);
     for (const auto &pending : PendingGpuApplies)
       visit(pending.coord, pending.sourceRevision);
@@ -9938,7 +9972,7 @@ bool UChunkMeshCache::TryRetireMeshWorkForSettings(
         stage_retry(result.coord);
       if (SynchronousMeshDelivery_)
         stage_retry(SynchronousMeshDelivery_->coord);
-      if (GpuDelivery_ && GpuDelivery_->waiting)
+      if (HasGpuDeliveryOwner())
         stage_retry(GpuDelivery_->pending.coord);
       for (const auto &pending : PendingGpuApplies)
         stage_retry(pending.coord);
@@ -9997,7 +10031,7 @@ bool UChunkMeshCache::TryRetireMeshWorkForSettings(
   RetireCaptureRequests({glm::ivec3(0), -1});
   ClearReturnedMeshResults(JobTerminalReason::SubmissionEpochChanged);
   ClearGeometryAwaitingLight(JobTerminalReason::SubmissionEpochChanged);
-  if (GpuDelivery_ && GpuDelivery_->waiting)
+  if (HasGpuDeliveryOwner())
     DropGpuDelivery(GpuDelivery_->pending.coord);
   for (auto &pending : PendingGpuApplies)
     ReleasePendingGpuTicket(pending);
@@ -10334,7 +10368,8 @@ UChunkMeshCache::PublicationStorage UChunkMeshCache::InspectPublicationBacking()
     gpu_delivery.Add(sizeof(PackedGpuDelivery));
     add_gpu_payload(gpu_delivery, GpuDelivery_->pending);
     gpu_delivery.VectorBacking(GpuDelivery_->result.blockRanges);
-    if (GpuDelivery_->waiting && GpuDelivery_->result.slotIndex >= 0)
+    if ((GpuDelivery_->waiting && GpuDelivery_->result.slotIndex >= 0) ||
+        (GpuDelivery_->kick_handoff && GpuDelivery_->pending.ticket.slotKey.IsValid()))
       out.packed_delivery_slot_bytes = UGpuMeshSlotAllocator::kBytesPerSlot;
   }
   out.gpu_pending_host = gpu_pending.bytes;

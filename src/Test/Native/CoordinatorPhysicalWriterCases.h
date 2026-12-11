@@ -28,9 +28,11 @@ struct CoordinatorPhysicalWriterProbe
       UGpuMeshPipeline::GpuApplyTicket ticket{};
     };
     using Current=UChunkMeshCache::PendingGpuApply;
+    struct OriginalDelivery {Original pending;GpuMeshProcessResult result;bool waiting{},applying{},cancelled{};};
     return {{"original_bytes",sizeof(Original)},{"current_bytes",sizeof(Current)},
       {"original_alignment",alignof(Original)},{"current_alignment",alignof(Current)},
-      {"same_fixed_footprint",sizeof(Original)==sizeof(Current)&&alignof(Original)==alignof(Current)},{"new_dynamic_owners",0}};
+      {"original_delivery_bytes",sizeof(OriginalDelivery)},{"current_delivery_bytes",sizeof(UChunkMeshCache::PackedGpuDelivery)},
+      {"same_fixed_footprint",sizeof(Original)==sizeof(Current)&&alignof(Original)==alignof(Current)&&sizeof(OriginalDelivery)==sizeof(UChunkMeshCache::PackedGpuDelivery)},{"new_dynamic_owners",0}};
   }
   static Json StorageLayout()
   {
@@ -230,13 +232,16 @@ struct CoordinatorPhysicalWriterProbe
     {kick_notice=static_cast<unsigned>(packet.kick_notice_step);live_ticket|=packet.ticket.valid||packet.ticket.awaitingCounters;}
     const bool awaiting=cache.GeometryAwaitingLight_.find(coord)!=cache.GeometryAwaitingLight_.end();
     const bool cpu=cache.HasCpuMeshBuildInFlight(coord),gpu=mesh.IsPendingGpuApply(coord);
-    const bool packed=cache.GpuDelivery_&&cache.GpuDelivery_->waiting&&cache.GpuDelivery_->pending.coord==coord;
+    const bool packed=cache.HasGpuDeliveryOwner()&&cache.GpuDelivery_->pending.coord==coord;
+    const bool handoff=packed&&cache.GpuDelivery_->kick_handoff;
+    if(handoff){const auto &packet=cache.GpuDelivery_->pending;kick_notice=static_cast<unsigned>(packet.kick_notice_step);live_ticket=packet.ticket.valid||packet.ticket.awaitingCounters;}
     const auto notices=resident==cache.GreedyCache.end()?0:resident->second.PendingNotice.stages;
     return {{"dirty",dirty},{"resident_deferred",deferred},{"baked_followup",followup},{"synchronous_delivery",delivery},
       {"returned_result",returned},{"awaiting_light",awaiting},{"cpu_result",cpu},{"pending_gpu",gpu},
       {"packed_delivery",packed},{"publication_notice_stages",notices},
       {"cpu_fallback_latched",cache.CpuMeshRecovery.count(coord)!=0},
       {"kick_notice_step",kick_notice},{"gpu_ticket_retained",live_ticket},
+      {"kick_handoff",handoff},
       {"active_identity",active!=cache.ActiveMeshSourceRevision.end()},
       {"active_revision",active==cache.ActiveMeshSourceRevision.end()?0:active->second},
       {"delivery_batches",delivery?cache.SynchronousMeshDelivery_->batches.size():0},

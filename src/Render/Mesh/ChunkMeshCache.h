@@ -529,7 +529,7 @@ public:
   }
   size_t GetPendingGpuAppliesCount() const
   {
-    return PendingGpuApplies.size() + (GpuDelivery_ && GpuDelivery_->waiting);
+    return PendingGpuApplies.size() + HasGpuDeliveryOwner();
   }
   size_t GetPendingGpuQueuedCount() const;
   size_t GetPendingGpuKickedCount() const;
@@ -619,7 +619,7 @@ public:
     for(const auto &pending:PendingGpuApplies){
       out.BlockCatalog(pending.inputCatalog);out.MeshSnapshot(pending.snapshot);
     }
-    if (GpuDelivery_ && GpuDelivery_->waiting)
+    if (HasGpuDeliveryOwner())
     {
       out.BlockCatalog(GpuDelivery_->pending.inputCatalog);
       out.MeshSnapshot(GpuDelivery_->pending.snapshot);
@@ -1612,10 +1612,13 @@ private:
     bool waiting{false};
     bool applying{false};
     bool cancelled{false};
+    bool kick_handoff{false};
   };
   // Reserve one reusable owner before collecting finished GPU work. It holds
   // the existing job's credits and slot while publication is deferred.
   std::unique_ptr<PackedGpuDelivery> GpuDelivery_;
+  bool HasGpuDeliveryOwner() const
+  {return GpuDelivery_&&(GpuDelivery_->waiting||GpuDelivery_->kick_handoff);}
   bool PackedSettingsRetirementPending_{false};
   void RequestPackedSettingsRetirement();
   void EnsureGpuPipeline();
