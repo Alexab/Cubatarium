@@ -5,7 +5,7 @@
 namespace cutum::boundary_repair_surviving_lifecycle_fixture
 {
 using Native=ColumnRecordNativeWriterProbe;using Json=nlohmann::json;
-inline void Settle(Native::Fixture &f,const std::vector<glm::ivec3> &coords)
+inline void Settle(Native::Fixture &f,const std::vector<glm::ivec3> &coords,Json *proof=nullptr)
 {
   auto &w=f.world;
   if(f.mode==LightingMode::Flat)w.GetLightingPipeline().FillAllLoadedChunks(w.GetBlockWorld());
@@ -15,6 +15,11 @@ inline void Settle(Native::Fixture &f,const std::vector<glm::ivec3> &coords)
     auto snapshot=UChunkRelightSnapshot::CaptureSections(w.GetBlockWorld(),spec,coords);
     snapshot.SetInputCatalog(w.GetBlockRegistry().GetDefinitionsCatalogSnapshot());
     const auto result=snapshot.Compute(w.GetBlockRegistry());
+    if(proof)
+    {
+      *proof=Json{{"inputs_complete",result.inputs_complete},{"read_set",Json::array()}};
+      for(const auto &stamp:result.read_set)(*proof)["read_set"].push_back({{"coord",{stamp.coord.x,stamp.coord.y,stamp.coord.z}},{"incarnation",stamp.incarnation}});
+    }
     Native::Require(result.inputs_complete&&result.chunks.size()==coords.size(),"real surviving-world Full field computation");
     for(const auto &chunk:result.chunks)InstallComputedLight(w.GetBlockWorld(),chunk,true,true);
     Native::Require(w.GetBlockWorld().RecordLightCalculation(result,w.GetBlockRegistry().GetDefinitionsCatalogSnapshot())==coords.size(),"real surviving-world Full light certificates");
@@ -70,7 +75,14 @@ inline Json Run(const std::string &kind,const std::string &profile)
     auto &w=f.world;auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();
     const auto target=f.coord;const glm::ivec3 peer(-1,-3,0),other(6,-3,0);
     const auto peer_block=peer*16+glm::ivec3(8),other_block=other*16+glm::ivec3(8);
-    w.GetBlockWorld().SetBlock(peer_block,8);w.GetBlockWorld().SetBlock(other_block,8);Settle(f,{target,peer,other});
+    w.GetBlockWorld().SetBlock(peer_block,8);w.GetBlockWorld().SetBlock(other_block,8);
+    if(profile=="full")
+    {
+      Settle(f,{target,peer});Settle(f,{other},&out["independent_light_input"]);
+      for(const auto &stamp:out["independent_light_input"]["read_set"])
+        Native::Require(stamp["coord"]!=Json::array({target.x,target.y,target.z})&&stamp["coord"]!=Json::array({peer.x,peer.y,peer.z}),"independent Full calculation excludes target and peer inputs");
+    }
+    else Settle(f,{target,peer,other});
     for(auto coord:{target,peer,other})
     {mesh.RebuildChunkImmediate(w.GetBlockWorld(),w.GetBlockRegistry(),coord);Native::Require(w.HasCurrentChunkSlicePublication(coord),"real current three-chunk scene");}
     const auto other_publication=cache.GetPublishCount(other);const auto epoch=cache.GetCaptureStore().WorldEpoch();
