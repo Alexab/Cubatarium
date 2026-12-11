@@ -35,7 +35,7 @@ inline Json Run(int selected,int prefix)
   Json out={{"schema","b05-original-pipeline-positive-allocation.v1"},{"status","FAIL"},{"selected_case",selected},{"selected_prefix",prefix},{"B05_complete",false}};
   try
   {
-    Shared::Native::Require(Shared::Implemented(selected)&&prefix==-1,"only registered O37/O38 positive measurement before frozen physical denials");
+    Shared::Native::Require(Shared::Implemented(selected)&&prefix>=-1,"original O37/O38 membership and registered refusal prefix");
     Shared::Callbacks::Regime regime(false);Shared::Native::Deadline deadline;Shared::Fixture f;
     try{Shared::Configure(f,selected);}catch(...){out["gl"]=f.gl;out["before"]=f.prepared;throw;}
     out["gl"]=f.gl;out["before"]=f.prepared;auto &w=f.physical.world;
@@ -43,16 +43,52 @@ inline Json Run(int selected,int prefix)
     Witness watch{w,w.GetColumnRecords(),owner,w.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()};
     watch.expected=Shared::Full(f)?ColumnRecordProducerKind::CoordinatorPublishProgress:ColumnRecordProducerKind::CoordinatorLitCommitted;
     watch.api=Shared::Full(f)?ColumnRecordBirthCell::Publish:ColumnRecordBirthCell::Raw;
-    {Witness::Scope observed(watch);Shared::Operation(f);}
+    Witness recovery{w,w.GetColumnRecords(),owner,w.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()};
+    recovery.expected=watch.expected;recovery.api=watch.api;
+    const auto before_owner=Shared::Callbacks::DeliveryOwners(w,f.physical.coord);bool propagated=false;size_t refusals=0;
+    if(prefix<0){Witness::Scope observed(watch);Shared::Operation(f);}
+    else
+    {
+      {observation::Scope denied(static_cast<size_t>(prefix));Witness::Scope observed(watch);
+        try{Shared::Operation(f);}catch(const std::bad_alloc &){propagated=true;}}
+      refusals=observation::Snapshot().refusals;out["ordinary_refusals"]=refusals;out["bad_alloc_propagated"]=propagated;
+      out["attempts"]=watch.attempts;out["request_sizes"]=Json::array();for(size_t n=0;n<std::min(watch.attempts,watch.sizes.size());++n)out["request_sizes"].push_back(watch.sizes[n]);
+      out["refusal_operation"]=Shared::Inspect(f);out["before_owner"]=before_owner;out["refusal_owner"]=Shared::Callbacks::DeliveryOwners(w,f.physical.coord);
+      const auto &s=out["refusal_operation"];const auto &owned=out["refusal_owner"];
+      out["accepted_before_retry"]=s["data_preserved"]&&s["accepted_record_preserved"]&&
+        (s["predecessor_preserved"]||(s["current"]&&s["publication"].get<uint32_t>()>f.physical.publication))&&
+        owned["accepted_work_owned"]&&owned["incarnation"]==before_owner["incarnation"]&&owned["world_epoch"]==before_owner["world_epoch"];
+      Shared::Native::Require(refusals>0&&!watch.foreign&&out["accepted_before_retry"],"actual original pipeline refusal preserves real data/predecessor/identity/owner");
+      unsigned rounds=0;auto &mesh=w.GetMeshService();
+      for(;rounds<8;++rounds)
+      {
+        Shared::InTime(f);UFrameDeadline::Get().BeginFrame(50);
+        {Witness::Scope observed(recovery);
+          mesh.DrainAsyncMeshResults(w.GetBlockWorld(),w.GetBlockRegistry(),8);
+          if(Shared::Full(f))mesh.ConsumeGpuApplyBacklog(w.GetBlockWorld(),w.GetBlockRegistry(),4,4,50.0);
+          mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),8,8,false,0,50.0,false);}
+        const auto state=Shared::Inspect(f);
+        if(state["current"]&&!bool(state["cpu_owner"])&&!bool(state["pending_gpu"])&&state["publication"].get<uint32_t>()>f.physical.publication){++rounds;break;}
+        if(Shared::Full(f))std::this_thread::sleep_for(std::chrono::milliseconds(1));
+      }
+      out["recovery_rounds"]=rounds;out["recovery_owner"]=Shared::Callbacks::DeliveryOwners(w,f.physical.coord);
+      out["recovery_source_before_node"]=recovery.semantic;out["recovery_foreign_requests"]=recovery.foreign;out["recovery_record_node_requests"]=recovery.nodes;
+    }
     out["operation"]=Shared::Inspect(f);out["operation_kicks"]=f.operation_kicks;out["operation_finishes"]=f.operation_finishes;
     out["source_before_node"]=watch.semantic;out["record_node_requests"]=watch.nodes;out["foreign_requests"]=watch.foreign;out["attempts"]=watch.attempts;
     Shared::Native::Require(watch.attempts<watch.sizes.size(),"finite actual pipeline ordinary request sequence");
     Json sizes=Json::array();for(size_t n=0;n<watch.attempts;++n)sizes.push_back(watch.sizes[n]);out["request_sizes"]=sizes;
-    Shared::Native::Require(!watch.foreign&&watch.semantic&&watch.nodes==size_t(!f.accepted_record)&&Shared::OperationComplete(f,out["operation"]),"actual main-thread pipeline operation/source/normal callback effects");
+    Shared::Native::Require(!watch.foreign&&watch.semantic&&(prefix>=0||(watch.nodes==size_t(!f.accepted_record)&&Shared::OperationComplete(f,out["operation"]))),"actual main-thread pipeline operation/source/normal callback effects");
     out["consumer"]=Shared::Finish(f);Shared::Native::Require(out["consumer"]["complete"],"actual current GPU/CPU physical consumer");
+    if(prefix>=0)
+    {
+      out["progress_preserved"]=Shared::Full(f)?out["consumer"]["progress"].get<unsigned>()>=f.before_progress+2:
+        out["consumer"]["progress"].get<unsigned>()==f.before_progress;
+      Shared::Native::Require(recovery.semantic&&!recovery.foreign&&out["progress_preserved"],"original kick and finish progress or actual no-GPU fallback preserved");
+    }
     out["physical_seconds"]=Shared::Seconds(f);out["profile"]=Shared::Full(f)?"full":"flat";
     out["gpu_progress_emitted"]=out["operation"]["progress"].get<unsigned>()>f.before_progress&&f.operation_kicks>0;
-    out["status"]="PASS_MEASURED_ORIGINAL_PIPELINE_POSITIVE_REFUSALS_NATIVE_AND_FULL51_OPEN";
+    out["status"]=prefix<0?"PASS_MEASURED_ORIGINAL_PIPELINE_POSITIVE_REFUSALS_NATIVE_AND_FULL51_OPEN":"PASS_ORIGINAL_PIPELINE_REFUSAL_CURRENT_PROGRESS_RECOVERY_FULL817_NATIVE_OPEN";
   }
   catch(const std::exception &error){out["exception"]=error.what();}
   return out;

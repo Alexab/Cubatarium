@@ -169,9 +169,9 @@ struct CoordinatorPhysicalWriterProbe
     result["actual_lit_commit"]=record&&record->visual_obligation==VisualObligation::LitDrawable;
     result["complete"]=bool(result["complete"])&&bool(result["actual_lit_commit"]);return result;
   }
-  static Json RefusalOwners(Fixture &f)
+  static Json DeliveryOwners(UWorld &w,glm::ivec3 coord)
   {
-    auto &w=f.physical.world;auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();const auto coord=f.physical.coord;
+    auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();
     const auto *chunk=w.GetBlockWorld().GetChunkManager().GetChunk(coord);
     bool deferred=false;
     for(auto *link=cache.DeferredSynchronousMeshes.next;link!=&cache.DeferredSynchronousMeshes;link=link->next)
@@ -183,17 +183,25 @@ struct CoordinatorPhysicalWriterProbe
     const auto active=cache.ActiveMeshSourceRevision.find(coord);
     const auto vertices=cache.GreedyVertexCountByChunk.find(coord);
     const auto resident=cache.GreedyCache.find(coord);
+    bool returned=false;for(const auto &result:cache.ReturnedMeshResults_)returned|=result.coord==coord;
+    const bool awaiting=cache.GeometryAwaitingLight_.find(coord)!=cache.GeometryAwaitingLight_.end();
+    const bool cpu=cache.HasCpuMeshBuildInFlight(coord),gpu=mesh.IsPendingGpuApply(coord);
+    const bool packed=cache.GpuDelivery_&&cache.GpuDelivery_->waiting&&cache.GpuDelivery_->pending.coord==coord;
+    const auto notices=resident==cache.GreedyCache.end()?0:resident->second.PendingNotice.stages;
     return {{"dirty",dirty},{"resident_deferred",deferred},{"baked_followup",followup},{"synchronous_delivery",delivery},
+      {"returned_result",returned},{"awaiting_light",awaiting},{"cpu_result",cpu},{"pending_gpu",gpu},
+      {"packed_delivery",packed},{"publication_notice_stages",notices},
       {"active_identity",active!=cache.ActiveMeshSourceRevision.end()},
       {"active_revision",active==cache.ActiveMeshSourceRevision.end()?0:active->second},
       {"delivery_batches",delivery?cache.SynchronousMeshDelivery_->batches.size():0},
       {"resident_batches",resident==cache.GreedyCache.end()?0:resident->second.batches.size()},
       {"vertex_count",vertices==cache.GreedyVertexCountByChunk.end()?0:vertices->second},{"vertex_total",cache.GreedyVertexCountTotal},
       {"settled_repair_retry",retry},{"held",held},{"current",current},
-      {"accepted_work_owned",current||dirty||deferred||followup||delivery||retry||held},
+      {"accepted_work_owned",current||dirty||deferred||followup||delivery||retry||held||returned||awaiting||cpu||gpu||packed||notices!=0},
       {"publication",cache.GetPublishCount(coord)},{"incarnation",chunk?chunk->GetIncarnation():0},
       {"world_epoch",cache.GetCaptureStore().WorldEpoch()}};
   }
+  static Json RefusalOwners(Fixture &f){return DeliveryOwners(f.physical.world,f.physical.coord);}
   static unsigned RecoverRefusal(Fixture &f)
   {
     if(f.selected==2){Operation(f);return 1;}
