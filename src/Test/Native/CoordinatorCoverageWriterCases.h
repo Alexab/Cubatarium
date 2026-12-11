@@ -39,6 +39,7 @@ struct CoordinatorCoverageWriterProbe
     State before,first,after;
     unsigned bootstrap_rounds{};
     bool frame_between{};
+    Json bootstrap_operands=Json::array();
   };
   static bool Implemented(int n){return n>=38&&n<=50;}
   static int RegimeFor(int n){return n==38?0:(n==39?1:2);}
@@ -95,6 +96,28 @@ struct CoordinatorCoverageWriterProbe
       {"publisher_drawable",s.publisher_drawable},{"publisher_current",s.publisher_current},{"target_current",s.target_current},{"target_dirty",s.target_dirty},
       {"data_preserved",s.data},{"accepted_record_preserved",s.accepted_record}};
   }
+  static Json BootstrapOperands(Fixture &f,glm::ivec3 coord)
+  {
+    auto &w=f.world;auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();
+    const auto *r=w.GetRenderDemandStore().Find(coord);const auto *c=w.GetBlockWorld().GetChunkManager().GetChunk(coord);
+    const auto p=cache.GetMeshPublishRevs(coord);
+    return {{"coord",{coord.x,coord.y,coord.z}},{"demand_present",r!=nullptr},{"chunk_present",c!=nullptr},
+      {"greedy",mesh.HasGreedyMesh(coord)},{"drawable",mesh.HasDrawableGreedyMesh(coord)},
+      {"mesh_satisfying_ready",mesh.HasMeshSatisfyingColumnReady(coord)},{"stable_face_debt",w.HasStablePublishedFaceDebt(coord)},
+      {"inputs_current",cache.IsPublishedMeshCurrentForInputs(coord,w.GetBlockWorld())},
+      {"dirty",mesh.IsChunkMeshDirty(coord)},{"raa",mesh.IsRemeshAfterApplyPending(coord)},
+      {"inflight",mesh.HasInflightMeshBuild(coord)},{"capture",cache.HasPendingCaptureWork(coord)},
+      {"soft_held",mesh.IsSoftDeferHeld(coord)},{"gpu_apply",mesh.IsPendingGpuApply(coord)},
+      {"gpu_extract",mesh.IsGpuExtractInFlight(coord)},{"geometry",mesh.GetChunkMeshRevision(coord)},
+      {"published_geometry",p.geom_rev},{"published_light",p.light_rev},{"current_light",c?c->GetLightFieldRevision():0},
+      {"epoch",cache.GetCaptureStore().WorldEpoch()},{"incarnation",c?c->GetIncarnation():0},
+      {"demand_epoch",r?r->world_epoch:0},{"demand_incarnation",r?r->incarnation:0},
+      {"desired_geometry",r?r->desired_geom_rev:0},{"demand_published_geometry",r?r->published_geom_rev:0},
+      {"desired_light",r?r->desired_light_rev:0},{"demand_published_light",r?r->published_light_rev:0},
+      {"desired_coverage",r?r->desired_coverage_gen:0},{"published_coverage",r?r->published_coverage_gen:0},
+      {"face_mask",r?int(r->face_debt_mask):0},{"peer_mask",r?int(r->peer_face_debt_mask):0},{"overlay_mask",r?int(r->overlay_face_debt_mask):0},
+      {"waiting",r?Json(r->waiting_peer_gen):Json::array()},{"retained_successor",r&&r->retained_awaiting_successor}};
+  }
   static void Configure(Fixture &f,int selected)
   {
     Native::Require(Implemented(selected),"original O39-O51 coverage membership");f.selected=selected;f.regime=RegimeFor(selected);
@@ -125,6 +148,9 @@ struct CoordinatorCoverageWriterProbe
       for(unsigned n=0;n<4;++n)
       {
         InTime(f);Owner(w).DrainFaceDebtRepairs(w,125);++f.bootstrap_rounds;
+        Json operands={{"publisher",BootstrapOperands(f,f.publisher)},{"peers",Json::array()}};
+        for(int face=0;face<6;++face)operands["peers"].push_back(BootstrapOperands(f,f.publisher+ChunkMeshFaceNeighborDelta(face)));
+        f.bootstrap_operands.push_back(std::move(operands));
         if(selected==45||Coverage(w,f.publisher)>0)break;
       }
       if(selected!=45)Native::Require(Coverage(w,f.publisher)>0,"actual normal debt consumer produces qualified publisher coverage");
@@ -198,7 +224,7 @@ struct CoordinatorCoverageWriterProbe
     {
       Native::Require(Implemented(selected)&&active_mode==LightingMode::Flat,"original actual Flat coverage native profile");
       Regime regime(RegimeFor(selected));Native::Deadline deadline;Fixture f;
-      try{Configure(f,selected);}catch(...){out["setup_state"]=Report(Capture(f));throw;}
+      try{Configure(f,selected);}catch(...){out["setup_state"]=Report(Capture(f));out["bootstrap_operands"]=f.bootstrap_operands;throw;}
       out["before"]=Report(f.before);Operation(f);out["first"]=Report(f.first);out["after"]=Report(f.after);
       Native::Require(OperationComplete(f),"actual original coverage/neighbor/vertical effect");out["consumer"]=Finish(f);Native::Require(out["consumer"]["complete"],"actual original coverage consumer/rejection");
       out["physical_seconds"]=Seconds(f);out["profile"]="flat";out["status"]="PASS_SCOPED_ORIGINAL_COVERAGE_NATIVE_FULL_B05_OPEN";

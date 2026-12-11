@@ -22,7 +22,8 @@ inline Json Run(int selected,int prefix)
   {
     Shared::Native::Require(Shared::Implemented(selected)&&prefix==-1,"only registered original coverage positives before frozen physical denials");
     Shared::Regime regime(Shared::RegimeFor(selected));Shared::Native::Deadline deadline;Shared::Fixture f;
-    try{Shared::Configure(f,selected);}catch(...){out["setup_state"]=Shared::Report(Shared::Capture(f));out["bootstrap_rounds"]=f.bootstrap_rounds;throw;}
+    try{Shared::Configure(f,selected);}catch(...){out["setup_state"]=Shared::Report(Shared::Capture(f));out["bootstrap_rounds"]=f.bootstrap_rounds;out["bootstrap_operands"]=f.bootstrap_operands;throw;}
+    out["bootstrap_operands"]=f.bootstrap_operands;
     out["before"]=Shared::Report(f.before);out["bootstrap_rounds"]=f.bootstrap_rounds;out["regime"]=f.regime;out["face_toward_publisher"]=f.face;
     out["publisher"]={f.publisher.x,f.publisher.y,f.publisher.z};out["target"]={0,0,0};out["delta"]={f.delta.x,f.delta.y,f.delta.z};
     Witness watch{f.world.GetColumnRecords()};{Witness::Scope observed(watch);Shared::Operation(f);}
