@@ -298,12 +298,34 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
         out["actual_gl"]={{"major",major},{"minor",minor},
           {"renderer",renderer?reinterpret_cast<const char *>(renderer):""},{"query_error",glGetError()}};
         require(major>=3&&renderer,"actual GL before physical mesh consumer");
+        const auto demand_operands=[&](glm::ivec3 input){
+          const auto *r=demand_store.Find(input);
+          const auto *c=world.GetBlockWorld().GetChunkManager().GetChunk(input);
+          return Json{{"coord",{input.x,input.y,input.z}},{"present",r!=nullptr},
+            {"chunk_present",c!=nullptr},{"air",c&&c->IsAirOnly()},
+            {"identity_current",r&&c&&r->world_epoch==epoch&&r->incarnation==c->GetIncarnation()},
+            {"desired_geometry",r?r->desired_geom_rev:0},{"published_geometry",r?r->published_geom_rev:0},
+            {"desired_light",r?r->desired_light_rev:0},{"published_light",r?r->published_light_rev:0},
+            {"desired_coverage",r?r->desired_coverage_gen:0},{"published_coverage",r?r->published_coverage_gen:0},
+            {"face_mask",r?int(r->face_debt_mask):0},{"peer_mask",r?int(r->peer_face_debt_mask):0},
+            {"overlay_mask",r?int(r->overlay_face_debt_mask):0},
+            {"waiting",r?Json(r->waiting_peer_gen):Json::array()},
+            {"active_attempt",r&&r->has_active_attempt},
+            {"queued_debt",CallbackRootSourceProbe::CoordinatorOwnsDebt(world,input)},
+            {"stable_debt",world.HasStablePublishedFaceDebt(input)},
+            {"mesh_satisfying_ready",world.GetMeshService().HasMeshSatisfyingColumnReady(input)},
+            {"greedy",cache.HasGreedyMesh(input)},{"publication",cache.GetPublishCount(input)}};
+        };
         const auto publication_operands=[&]{
           const auto light=world.GetBlockWorld().CaptureRenderLightSnapshot(coord);
           const auto binding=cache.GetPublishedRenderLightBinding(coord);
           const auto revisions=cache.GetMeshPublishRevs(coord);
-          Json peers=Json::array();
-          for(int face=0;face<6;++face)peers.push_back(world.GetBlockWorld().GetChunkManager().HasChunk(coord+ChunkMeshFaceNeighborDelta(face)));
+          Json peers=Json::array(),peer_demands=Json::array();
+          for(int face=0;face<6;++face){
+            const auto peer=coord+ChunkMeshFaceNeighborDelta(face);
+            peers.push_back(world.GetBlockWorld().GetChunkManager().HasChunk(peer));
+            peer_demands.push_back(demand_operands(peer));
+          }
           return Json{{"snapshot",bool(light)},{"volume",light&&bool(light->Volume())},
             {"settled",world.HasCurrentChunkSliceLightSettlement(coord)},
             {"field_light",chunk->GetLightFieldRevision()},
@@ -314,7 +336,8 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
             {"current_inputs",cache.IsPublishedMeshCurrentForInputs(coord,world.GetBlockWorld())},
             {"live_binding",binding&&binding->IsLive()},{"binding_installed",bind},
             {"binding_calls",binding_calls},{"binding_results",binding_results},
-            {"peers_loaded",std::move(peers)}};
+            {"peers_loaded",std::move(peers)},
+            {"target_demand",demand_operands(coord)},{"peer_demands",std::move(peer_demands)}};
         };
         out["publication_before"]=publication_operands();
         const auto started=std::chrono::steady_clock::now();

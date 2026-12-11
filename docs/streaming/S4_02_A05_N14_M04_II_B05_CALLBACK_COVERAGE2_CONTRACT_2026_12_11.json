@@ -1,0 +1,12 @@
+{
+  "status": "REGISTERED_BEFORE_EXACT_COVERAGE_OPERANDS",
+  "cases": [10,11],
+  "command": "world_owned_storage_test.exe --column-coordinator-consumer-worker <case> -1 <raw.json>",
+  "change": "Read-only exact target and six peer demand/identity/generation/mask/publication operands plus real debt membership. Original source, resident scene, binding and actual consumers unchanged.",
+  "bounds": {"rounds":32,"seconds":10,"worker_wait_ms":50,"process_timeout_seconds":30,"build_timeout_seconds":600},
+  "gates": ["Release build exit 0", "Original positive and accepted data preserved", "Exact demand fields explain failed current-publication gate", "No changes to source callback, queue admission, generations or publication"],
+  "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-callback-coverage2-r1",
+  "qualification": "Focused operand measurement; cases10/11 remain INCOMPLETE until physical current publication is proved. Seven prior positives retained.",
+  "B05_complete": false
+}
