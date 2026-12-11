@@ -272,6 +272,7 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
     out["passed"]=complete;out["expected_cold_nodes"]=int(creating);out["observed_node_requests"]=watch.nodes;
     out["common_source_before_node"]=watch.common;out["semantic_source_before_node"]=watch.semantic;
     out["request_sizes"]=prefix<0?sizes:Json::array();out["baseline_requests"]=prefix<0?watch.attempts:0;
+    out["attempt_request_sizes"]=sizes;
     out["data_preserved"]=data_ok();out["hot_source_preserved"]=hot_source_preserved;out["mask_union_preserved"]=mask_union_preserved;
     out["consumer"]={{"queue",queue[0]},{"set",queue[1]},{"queue_owns_input",CallbackRootSourceProbe::CoordinatorOwnsDebt(world,coord)},
       {"record_present",record!=nullptr},{"record_face_mask",record?int(record->face_debt_mask):0},
@@ -288,7 +289,7 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
     if(complete)out["status"]="PASS_SCOPED_ORIGINAL_B05_OPERATION_REQUIRES_FULL51_CUTOFFS_PHYSICAL_CONSUMERS_AND_B05";
     if(consume)
     {
-      require(prefix==-1&&complete,"accepted original positive before actual consumer observation");
+      require(complete,"accepted original operation or unchanged-input retry before actual consumer observation");
       if(hold&&aligned)
       {
         require(drain&&bind&&context&&worker_wait&&consume_retained&&frame_admit,

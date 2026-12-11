@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "Run callback120 (original108 plus12 current additional positions) only after terminal physical25; then gpu32 with existing frozen canonical source and original gates. Complete C07 source/raw/ownership/control dependencies and C08 independent requirement aggregate/receipt/index/ledger/plan/commit/witness before M04 5/8; full S0-S6 retained.",
+  "next_action": "Refresh canonical Release provenance via required wrapper after test-only header change. Before gpu32 explicitly join existing native25/native15 and physical817 by exact unchanged production/native/physical-fixture dependencies, preserving original EXE/source identities; do not replay unrelated accepted checks. Then run remaining32 native GPU-repair cases, complete C07/C08 aggregate for original51 operations and937 current refusal positions (108 original callback +12 additional +817 physical), source/owner/queue/consumer/control/restoration maps and commit witness. M04 remains4/8, full S0-S6 retained.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -14243,6 +14243,15 @@
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C07_NATIVE_PHYSICAL25_PROGRESS_2026_12_11.json",
       "sha256": "c747e5be3730a06db3b627bc6055f0e9a6aa5bcce2ea9d4211863cc4828f8e22",
       "bytes": 2296
+    },
+    "B05_complete": false
+  },
+  "b05_c08_callback120_progress_2026_12_11": {
+    "status": "PASS_CURRENT_CALLBACK120_ORIGINAL108_ADDITIONAL12_PHYSICAL_RECOVERY_C08_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C08_CALLBACK120_PROGRESS_2026_12_11.json",
+      "sha256": "9997746b09e16f96582d7ade5a53bd135b4bf368af8c209dadd0965dc54d8ce3",
+      "bytes": 4303
     },
     "B05_complete": false
   }
