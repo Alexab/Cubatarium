@@ -2475,7 +2475,7 @@
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P2_N14_M04_II_B03_C06_DEPENDENCIES_OPEN",
+        "status": "IN_PROGRESS_P2_N14_M04_III_B06",
         "certificate": {
           "path": "docs/streaming/S4_02_A05_N13_DIRECT_MUTATION_SOURCE_2026_12_04.json",
           "size_bytes": 31218,
@@ -2528,7 +2528,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M04_II_B03_FOCUS_MARKRELIT_ACTUAL_NATIVE_WRITER_PROOF",
+        "current_substep": "N14_II_M04_III_B06_CONTEXT_ABI_LIFECYCLE",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -3029,7 +3029,7 @@
           "phaseIII_cases_total": 2
         },
         "record_only_source_execution": {
-          "status": "IN_PROGRESS_M04_II_B05_COORDINATOR_WRITERS",
+          "status": "IN_PROGRESS_M04_III_B06_CONTEXT_ABI_LIFECYCLE",
           "contract": {
             "path": "docs/streaming/S4_02_A05_N14_RECORD_ONLY_CONTRACT_2026_12_04.json",
             "size_bytes": 7993,
@@ -3059,7 +3059,7 @@
           "last_completed_case": "M03",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M04_II_B03_FOCUS_MARKRELIT_ACTUAL_NATIVE_WRITER_PROOF",
+          "current_substep": "M04_III_B06_CONTEXT_ABI_LIFECYCLE",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -3115,7 +3115,7 @@
             "sha256": "d45542248d416fe007608aa8149b9c9f9ca42f6a8528a99ca94cfe005a1d187e"
           },
           "record_birth_source_execution": {
-            "status": "IN_PROGRESS_B05_COORDINATOR_WRITERS",
+            "status": "IN_PROGRESS_M04_III_B06_CONTEXT_ABI_LIFECYCLE",
             "contract": {
               "path": "docs/streaming/S4_02_A05_N14_II_M04_RECORD_BIRTH_CONTRACT_2026_12_04.json",
               "size_bytes": 13065,
@@ -3141,26 +3141,26 @@
               "schema": "a05-n14-m04-i-committed-acceptance.v1",
               "status": "PASS_COMMITTED_SCOPED_N14_M04_I_COMMON_BIRTH_SOURCE"
             },
-            "cases_complete": 4,
+            "cases_complete": 5,
             "cases_total": 8,
             "completed_cases": [
               "B01",
               "B02",
               "B03",
-              "B04"
+              "B04",
+              "B05"
             ],
             "remaining_cases": [
-              "B05",
               "B06",
               "B07",
               "B08"
             ],
-            "phases_complete": 1,
+            "phases_complete": 2,
             "phases_total": 3,
-            "last_completed_case": "B04",
-            "last_completed_phase": "M04.I",
-            "current_phase": "M04.II",
-            "current_substep": "B05_C05_C06_CURRENT_SOURCE_JOINS_NATIVE9_C08",
+            "last_completed_case": "B05",
+            "last_completed_phase": "M04.II",
+            "current_phase": "M04.III",
+            "current_substep": "B06_CONTEXT_ABI_LIFECYCLE",
             "B01_complete": true,
             "B02_complete": true,
             "M04_complete": false,
@@ -6795,6 +6795,31 @@
                 "bytes": 6934
               },
               "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-c07-provider-r1/checkpoint-c07-provider-r1/b05-c07-coverage-native-provider.json"
+            },
+            "B05_complete": true,
+            "b05_final_acceptance": {
+              "status": "PASS_COMMITTED_ORIGINAL_B05_C01_C08",
+              "receipt": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_COMMITTED_ACCEPTANCE_2026_12_11.json",
+                "sha256": "65848c8cc4c6ddb558a7d6313e4eeb0be00c3001efd53c29e1e3c5af27b5af0b",
+                "bytes": 2935
+              },
+              "committed_witness": {
+                "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c08-final-aggregate-r1\\committed-preacceptance-witness.json",
+                "sha256": "ecfcc02a754d0ee36a9b68df8dc4e6645eba52dcc5f301a53268f22fb2af81fc",
+                "bytes": 800
+              },
+              "B05_complete": true,
+              "M04_cases": "5/8",
+              "M04_phases": "2/3",
+              "remaining_M04_cases": [
+                "B06",
+                "B07",
+                "B08"
+              ],
+              "M04_complete": false,
+              "N14_complete": false,
+              "full_S0_S6_complete": false
             }
           }
         }
@@ -7524,7 +7549,7 @@
         "raw_refs_verified": 2458,
         "agent_count_launched": 0
       },
-      "next_action": "B05 remaining native9(O39-O45,O50/O51) all strict mandatory components PASS on current canonical Release;source/config/qualified world restoration exact. Together with scoped O37/O38/O46-O49 receipts all15 coordinator native cases now have individual evidence across source checkpoints. Do not equate this with current-source aggregate/C07/C08 acceptance. Next finite current dependency/source reuse qualification,callback-only31 physical consumers,same-call source/owner/hot/context joins,C06 genuine omission/passive/restoration and C08 complete receipt. All817 individual physical positions remain complete;full original S0-S6 scope/exits and package counters unchanged,no audit restart."
+      "next_action": "M04.III B06: map accepted current lifecycle/context/passive/layout evidence to the exact original B06 gate; register missing finite cases before code. Real erase/clear/world replacement/flow invalidation/last-owner retirement, foreign/stale/expired/same-address/overflow controls, eight allocate0 passive queries, actual supported ABI node/sentinel304 and fixed root pricing. Reuse unchanged receipts; execute only missing/affected cases. Then original B07 fourteen affected Release routes/native dependencies and B08 full M04 aggregate/witness. Keep M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 and stage exits open as required. No audit restart, OS/disk enumeration, reduced thresholds or new parallel agents."
     },
     {
       "id": "A06",
@@ -11649,7 +11674,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "Commit receipt/index/queue ledger/plan, verify committed source and all4606 immutable joins, produce committed witness; only then set B05 complete and M04 5/8. All original S0-S6 remains.",
+  "next_action": "M04.III B06: map accepted current lifecycle/context/passive/layout evidence to the exact original B06 gate; register missing finite cases before code. Real erase/clear/world replacement/flow invalidation/last-owner retirement, foreign/stale/expired/same-address/overflow controls, eight allocate0 passive queries, actual supported ABI node/sentinel304 and fixed root pricing. Reuse unchanged receipts; execute only missing/affected cases. Then original B07 fourteen affected Release routes/native dependencies and B08 full M04 aggregate/witness. Keep M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 and stage exits open as required. No audit restart, OS/disk enumeration, reduced thresholds or new parallel agents.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -12062,5 +12087,29 @@
     },
     "B05_complete": false,
     "required_postcommit_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c08-final-aggregate-r1\\committed-preacceptance-witness.json"
+  },
+  "b05_original_committed_acceptance_2026_12_11": {
+    "status": "PASS_COMMITTED_ORIGINAL_B05_C01_C08",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_COMMITTED_ACCEPTANCE_2026_12_11.json",
+      "sha256": "65848c8cc4c6ddb558a7d6313e4eeb0be00c3001efd53c29e1e3c5af27b5af0b",
+      "bytes": 2935
+    },
+    "committed_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c08-final-aggregate-r1\\committed-preacceptance-witness.json",
+      "sha256": "ecfcc02a754d0ee36a9b68df8dc4e6645eba52dcc5f301a53268f22fb2af81fc",
+      "bytes": 800
+    },
+    "B05_complete": true,
+    "M04_cases": "5/8",
+    "M04_phases": "2/3",
+    "remaining_M04_cases": [
+      "B06",
+      "B07",
+      "B08"
+    ],
+    "M04_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false
   }
 }

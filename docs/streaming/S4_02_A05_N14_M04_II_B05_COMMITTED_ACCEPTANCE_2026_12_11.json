@@ -1,0 +1,83 @@
+{
+  "schema": "s4.02.original-b05-committed-acceptance.v1",
+  "status": "PASS_COMMITTED_ORIGINAL_B05_C01_C08",
+  "preacceptance": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_COORDINATOR_WRITERS_ACCEPTANCE_2026_12_11.json",
+    "sha256": "221164bcfc397a48e4f457cd78c3e402792d0bd4dfa0ee6fc50c3e2955eb93c2",
+    "bytes": 6281
+  },
+  "committed_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c08-final-aggregate-r1\\committed-preacceptance-witness.json",
+    "sha256": "ecfcc02a754d0ee36a9b68df8dc4e6645eba52dcc5f301a53268f22fb2af81fc",
+    "bytes": 800
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c08-final-aggregate-r1\\verification.json",
+    "sha256": "066e0655460097608dda0e278e01c136a0f974f9cc6fd2d238f20ecd330f0f2d",
+    "bytes": 1158920
+  },
+  "accepted_source_sha256": "e21a3b4536263f4fea65831ad662ea7a890061431e9c7d2e526cf3003ce7059d",
+  "completed_cases": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08"
+  ],
+  "coordinator_rows": [
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E05",
+    "E06",
+    "E07",
+    "E08",
+    "E09"
+  ],
+  "gated_rows": [
+    "G01",
+    "G02",
+    "G03",
+    "G04",
+    "G05",
+    "G06",
+    "G07",
+    "G08",
+    "G09",
+    "G10",
+    "G11",
+    "G12"
+  ],
+  "operations": 51,
+  "original_callback_refusals": 108,
+  "additional_callback_refusals": 12,
+  "physical_refusals": 817,
+  "current_refusal_positions": 937,
+  "current_predecessor_native_ids": 57,
+  "coordinator_native_cases": 15,
+  "verified_raw_source_references": 4606,
+  "B05_complete": true,
+  "C07_complete": true,
+  "C08_complete": true,
+  "M04_cases": "5/8",
+  "M04_phases": "2/3",
+  "remaining_M04_cases": [
+    "B06",
+    "B07",
+    "B08"
+  ],
+  "M04_complete": false,
+  "N14_cases": "3/8",
+  "N14_phases": "1/3",
+  "N14_complete": false,
+  "A05_cases": "13/32",
+  "A05_complete": false,
+  "accepted_packages": "35/42",
+  "open_execution_cards": 23,
+  "full_S0_S6_complete": false,
+  "next_action": "M04.III B06: map accepted current lifecycle/context/passive/layout evidence to the exact original B06 gate; register missing finite cases before code. Real erase/clear/world replacement/flow invalidation/last-owner retirement, foreign/stale/expired/same-address/overflow controls, eight allocate0 passive queries, actual supported ABI node/sentinel304 and fixed root pricing. Reuse unchanged receipts; execute only missing/affected cases. Then original B07 fourteen affected Release routes/native dependencies and B08 full M04 aggregate/witness. Keep M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 and stage exits open as required. No audit restart, OS/disk enumeration, reduced thresholds or new parallel agents."
+}

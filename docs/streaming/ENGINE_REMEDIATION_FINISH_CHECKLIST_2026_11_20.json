@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "Commit receipt/index/queue ledger/plan, verify committed source and all4606 immutable joins, produce committed witness; only then set B05 complete and M04 5/8. All original S0-S6 remains.",
+  "next_action": "M04.III B06: map accepted current lifecycle/context/passive/layout evidence to the exact original B06 gate; register missing finite cases before code. Real erase/clear/world replacement/flow invalidation/last-owner retirement, foreign/stale/expired/same-address/overflow controls, eight allocate0 passive queries, actual supported ABI node/sentinel304 and fixed root pricing. Reuse unchanged receipts; execute only missing/affected cases. Then original B07 fourteen affected Release routes/native dependencies and B08 full M04 aggregate/witness. Keep M05-M08/N15-N16/P3/P4/actual18/default/C05/C06/E12/LIMIT/all A-V/all S0-S6 and stage exits open as required. No audit restart, OS/disk enumeration, reduced thresholds or new parallel agents.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -9173,5 +9173,29 @@
     },
     "B05_complete": false,
     "required_postcommit_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c08-final-aggregate-r1\\committed-preacceptance-witness.json"
+  },
+  "b05_original_committed_acceptance_2026_12_11": {
+    "status": "PASS_COMMITTED_ORIGINAL_B05_C01_C08",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_COMMITTED_ACCEPTANCE_2026_12_11.json",
+      "sha256": "65848c8cc4c6ddb558a7d6313e4eeb0be00c3001efd53c29e1e3c5af27b5af0b",
+      "bytes": 2935
+    },
+    "committed_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c08-final-aggregate-r1\\committed-preacceptance-witness.json",
+      "sha256": "ecfcc02a754d0ee36a9b68df8dc4e6645eba52dcc5f301a53268f22fb2af81fc",
+      "bytes": 800
+    },
+    "B05_complete": true,
+    "M04_cases": "5/8",
+    "M04_phases": "2/3",
+    "remaining_M04_cases": [
+      "B06",
+      "B07",
+      "B08"
+    ],
+    "M04_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false
   }
 }
