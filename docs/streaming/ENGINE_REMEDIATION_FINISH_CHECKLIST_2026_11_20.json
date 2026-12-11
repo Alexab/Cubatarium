@@ -9338,5 +9338,33 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-arithmetic-r1\\committed-progress-witness.json"
+  },
+  "n14_m05_c01_committed_acceptance_2026_12_11": {
+    "status": "PASS_COMMITTED_M05_C01_SOURCE_FREEZE_ONLY",
+    "path": "S4.02/A05/N14/M05/C01",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C01_COMMITTED_ACCEPTANCE_2026_12_11.json",
+      "sha256": "c7355329ab731f47d64a3667f2ff07c14b6d8e41e64e115645bba15adfc1ee73",
+      "bytes": 4046
+    },
+    "committed_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-source-map-r1\\committed-source-review-witness.json",
+      "sha256": "c6b15fd0351c49deacc610b7f2bb169adc00ee475d3754db0069a3d9360a3d2e",
+      "bytes": 838
+    },
+    "C01_complete": true,
+    "M05_cases": "1/8",
+    "remaining_M05_cases": [
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false
   }
 }

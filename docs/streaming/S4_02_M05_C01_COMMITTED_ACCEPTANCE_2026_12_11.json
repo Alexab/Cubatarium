@@ -1,0 +1,78 @@
+{
+  "status": "PASS_COMMITTED_M05_C01_SOURCE_FREEZE_ONLY",
+  "path": "S4.02/A05/N14/M05/C01",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C01_SOURCE_FREEZE_CONTRACT_2026_12_11.json",
+    "sha256": "8d021ade957307f4bd3a55f8faf2d6ce6af7ef3edc0e7415c6f45b96d72a326f",
+    "bytes": 2112
+  },
+  "source_map": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-source-map-r1\\source-map.json",
+    "sha256": "5baad129df0a05667eb9a98ed18e0a546954a84c20287a28928826ccb8f4fb30",
+    "bytes": 54189
+  },
+  "committed_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-source-map-r1\\committed-source-review-witness.json",
+    "sha256": "c6b15fd0351c49deacc610b7f2bb169adc00ee475d3754db0069a3d9360a3d2e",
+    "bytes": 838
+  },
+  "source_sha256": "028dec7c06f4ada4c36624bbfa51569c3f2ed288a8cbed18ca1a14e5d1e90e92",
+  "source_rows": 7,
+  "source_references_verified": 17,
+  "numeric_review_candidates": 69,
+  "negative_reader_controls": 5,
+  "unresolved_findings": [
+    {
+      "id": "F01",
+      "status": "OPEN_REQUIRES_ACTUAL_CASE_OR_PROOF",
+      "finding": "MarkAllDirty bumps world epoch without explicitly clearing two coordinate-only repair queues; test same-object clear/replacement before a runtime conclusion",
+      "source_anchor": {
+        "source": {
+          "path": "C:\\Projects\\Cubatarium\\src\\Render\\Mesh\\ChunkMeshCache.cpp",
+          "sha256": "1d61f09712c61698ba80fbdeca487d0909f8b1cad0047606d912db57c452d2d7",
+          "bytes": 675536
+        },
+        "text": "CaptureStore.BumpWorldEpoch();",
+        "lines": [
+          666
+        ],
+        "context": [
+          [
+            "  ActiveMeshSourceRevision.clear();",
+            "  CaptureStore.BumpWorldEpoch();",
+            "  if (CaptureWorker)",
+            "  {"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "F02",
+      "status": "OPEN_REQUIRES_ACTUAL_CASE_OR_PROOF",
+      "finding": "Remaining coordinator/MarkRelit neighbor, distance and block-band arithmetic candidates need exact supported-domain proof or checked operations"
+    },
+    {
+      "id": "F03",
+      "status": "OPEN_REQUIRES_ACTUAL_CASE_OR_PROOF",
+      "finding": "Actual ingress/refusal/owner pricing/lifecycle and current native dependency joins C03-C07 remain mandatory"
+    }
+  ],
+  "scope": "C01 source-review/navigation only;not a production source upper bound or runtime/physical repair/complete M05 acceptance",
+  "C01_complete": true,
+  "M05_cases": "1/8",
+  "remaining_M05_cases": [
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08"
+  ],
+  "M05_complete": false,
+  "N14_cases": "4/8",
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C02. C01 source review/freezing accepted with7 real producer/queue/owner/consumer families,world-owned service construction and remove/clear/replacement transitions. Reuse accepted M04 maps,do not restart audit.69 remaining numeric source candidates are navigation,not69 new requirements:classify/reduce to checked neighbor offsets,exact horizontal distance,clamped block bands and slice conversion/lifecycle loops;freeze finite cases and batch compatible changes before next Release package. Existing exact-XYZ and seam/fluid/dependency arithmetic components remain accepted at pinned sources. C05 must execute/prove same-object clear/replacement because MarkAllDirty bumps epoch without explicit clearing of two coordinate-only repair queues;source fact only,no runtime failure inferred. Then C03 full owner pricing/actual ingress,C04 physical queue/recovery,C05 lifecycle9,C06 controls,C07 current native dependencies,C08 aggregate. M05 now1/8(C01 only);N14 stays4/8 phases1/3;A05 13/32;35/42 packages,23 cards. Preserve M06-M08/N15-N16/P3/P4/A-V/full S0-S6 and stage exits;no Debug,OS/disk enumeration,or new agents."
+}
