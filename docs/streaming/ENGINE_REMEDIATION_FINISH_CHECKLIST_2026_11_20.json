@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "A05.N14.M04.II.B05 satisfied-ack repair and original O40-O51 scoped positive evidence accepted only,not full B05. Actual current published requests with inactive absent geometry/light desire now acknowledge only matching targets;no allocation/new attempt/coverage,active/newer/inactive desires preserved. Exact entire production CPP inverse;actual7 controls and existing demand regression PASS. Both initial final-oracle FAILs retained:normal immediate rebuild advances actual work3->4;correct final control requires real post-rebuild publication=current work>=newer request. Original shared12 setup/operations/criteria unchanged;all O40-O51 PASS,queried GL,real empty->drawable/current successor/signed horizontal/normal same-frame coalescing versus next-frame/vertical effects and independentY63 preserved. O46 unknown and O47 real recreated incarnation below retained generation prove actual rejection only;their recovery still OPEN. Frozen552 new ordinary physical positions;prior265 preserved,total817. Together with historical39 there is individual positive evidence for all original51,but full51 current physical-consumer/denial/native qualification is NOT complete. No replay of accepted O39. NEXT fix finite C04 physical denial membership from original arrays before running refusals:all20 physical cases,817 slots,original nonGL108 receipt retained;normal recovery and data/owner conservation required,do not invent cold branches or shrink arrays. Join physical consumers for prior callback-only31;C06 genuine E01 omission/context/passive/restoration;C07 canonical current Release,strict shared coverage/pipeline native wrapper gates and actual native/dependencies;C08 entire B05 receipt/witness. Keep remaining B06-B08/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full S0-S6 exits. M04 4/8,B01-B04 only;N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds.",
+  "next_action": "A05.N14.M04.II.B05 C04 original physical817 refusal membership now frozen before implementation,all20 original cases/arrays preserved. First actual series:O03/0..1 and O06/0..52 PASS55;O06/53 exact original2-byte material-ID reserve failed after payload move/active identity release,normal8-round recovery lost result without certified publication. Actual FAIL preserved. Registered producer->delivery->active identity->ApplyMeshResult->moved drawable/metadata allocation->NoActiveOwner/drop map before engine repair. CPU Apply now admits original vertex-accounting node then material IDs before releasing identity/moving payload;same allocation order,no new owner/layout,weaker gate or fixture readiness. Normal rejected-candidate owner release preserved;first-publish counter/accounting committed after admission. Actual current O06 positive preserves entire original59 array. Original O06/52..58 all7 PASS:focused53 retains real candidate batch1/active revision1/resident0/publication0/vertex count0,total0 at actual same2-byte refusal,normal bounded drain yields real current publication and consistent vertex accounting,then retires delivery/identity. Independent281-reference reader resolves changed historical test source against exact git bytes;initial compile failure and actual runtime FAIL retained. Historical55 not replayed;6 newly passing original positions,61 unique original positions with PASS evidence across qualified historical/current sources,not a full current205/817 verdict. NEXT complete remaining O07/0..42,O08/0..58,O09/0..41 (144) on frozen current source;then original pipeline31 and coverage581 (612):total756 original physical positions still without PASS. Keep explicit source qualification/final current joins;never renumber shifted original prefixes. Original nonGL108 receipt retained. Need same-call recovery-source/accepted ownership joins,physical consumers for prior callback-only31,unknown/insufficient normal recovery,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict shared pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -7014,5 +7014,33 @@
       "bytes": 4618
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-satisfied-ack-repair-r3/checkpoint-repair-r1/b05-satisfied-ack-coverage12.json"
+  },
+  "a05_n14_m04_b05_physical_refusals_preflight_progress_2026_12_11": {
+    "status": "PASS_CURRENT_O06_ORIGINAL59_AND_REFUSALS52_58_PREFLIGHT_REPAIR_FULL817_NATIVE_OPEN",
+    "current_original_positive_cases": 1,
+    "original_positive_array_size": 59,
+    "current_original_refusals_passed": 7,
+    "new_original_positions_passed": 6,
+    "historical_original_positions_passed": 55,
+    "unique_original_positions_with_pass_evidence": 61,
+    "remaining_original_physical_positions": 756,
+    "historical55_replayed": false,
+    "original_O06_53_failure_retained": true,
+    "original_O06_53_fixed_at_same_position": true,
+    "retained_real_payload_identity_accounting": true,
+    "full_current_first205_complete": false,
+    "full817_complete": false,
+    "native_complete": false,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "verified_reference_count": 281,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PHYSICAL_REFUSALS_PREFLIGHT_PROGRESS_2026_12_11.json",
+      "sha256": "36e3579f303cd28ee11e92bd9db65a0620fd7e2598f289d349e994c71d518c86",
+      "bytes": 5587
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-publication-preflight-r1/checkpoint-preflight-r1/b05-physical-refusals-preflight.json"
   }
 }
