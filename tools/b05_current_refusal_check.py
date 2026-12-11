@@ -9,6 +9,20 @@ from b05_callback_matrix_check import read, write, reference
 
 
 def consumer_complete(index, value):
+    if index in [49, 50]:
+        before, after = value.get('before', {}), value.get('after', {})
+        recovery = value.get('vertical_recovery', {})
+        initial, owner = recovery.get('before_owner', {}), recovery.get('after_owner', {})
+        face = value.get('face_toward_publisher', -1)
+        return (0 <= face < 6 and recovery.get('complete') is True and
+                recovery.get('source_before_node') is True and recovery.get('accepted_data_after_maintenance') is True and
+                0 < recovery.get('rounds', 0) <= 32 and after.get('target_frames') == before.get('target_frames') and
+                before.get('target_peer_mask', 0) & (1 << face) != 0 and after.get('target_peer_mask', 63) & (1 << face) == 0 and
+                after.get('target_current') is True and after.get('publisher_current') is True and
+                after.get('target_wait') == 0 and after.get('target_publication', 0) > before.get('target_publication', 0) and
+                owner.get('incarnation') == initial.get('incarnation') and owner.get('world_epoch') == initial.get('world_epoch') and
+                value.get('accepted_before_retry') is True and value.get('hot_birth_preserved') is True and
+                value.get('physical_seconds', 11) <= 10)
     if index not in [47, 48]:
         return value.get('consumer', {}).get('complete') is True
     before, first, after = (value.get(name, {}) for name in ['before', 'first', 'after'])
@@ -30,6 +44,7 @@ def consumer_complete(index, value):
 
 def assess(case, prefix, value, code, killed):
     return dict(process=code == 0 and not killed, fixture=value.get('status', '').startswith('PASS'),
+                identity=value.get('selected_case') == case['index'] and value.get('selected_prefix') == prefix,
                 no_exception='exception' not in value,
                 original_prefix=value.get('request_sizes', [])[:prefix+1] == case['request_sizes'][:prefix+1],
                 actual_refusal=value.get('ordinary_refusals', 0) > 0,
