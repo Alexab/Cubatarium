@@ -8373,5 +8373,14 @@
     },
     "status": "MEASURED_ACTUAL_CALLBACK_CONSUMER9_NOT_PHYSICAL_ACCEPTANCE",
     "B05_complete": false
+  },
+  "callback_unfinished9_2026_12_11": {
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_CALLBACK_UNFINISHED9_PROGRESS_2026_12_11.json",
+      "sha256": "a39ec761b71cfe748b05a5a3872477a792c930884b8e293065308a7ff83bc526",
+      "bytes": 14910
+    },
+    "status": "MEASURED_ACTUAL_CALLBACK_CENSUS_ADMISSION9_NOT_PUBLICATION",
+    "B05_complete": false
   }
 }
