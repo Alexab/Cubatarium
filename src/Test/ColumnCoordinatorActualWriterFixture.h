@@ -85,7 +85,7 @@ struct Regime
   explicit Regime(int n){ChunkDemandCutoverEnabled()=false;ChunkDemandAuthorityEnabled()=n!=0;ChunkDemandCutoverEnabled()=n==2;}
   ~Regime(){ChunkDemandCutoverEnabled()=false;ChunkDemandAuthorityEnabled()=authority;ChunkDemandCutoverEnabled()=cutover;}
 };
-inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false,bool drain=false,bool bind=false,bool context=false,bool worker_wait=false)
+inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false,bool drain=false,bool bind=false,bool context=false,bool worker_wait=false,bool peer_edit=false)
 {
   Json out={{"schema","column-coordinator-actual-writers-b05.v1"},{"status","FAIL"},
     {"selected_case",selected},{"selected_prefix",prefix},{"B05_complete",false},
@@ -119,7 +119,7 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
     {
       require(consume&&!hold,"aligned variant restricted to actual debt consumers");
       auto procedural=world.GetProceduralSettings();
-      procedural.MinHeight=-64;procedural.MaxHeight=-17;procedural.SeaLevel=-40;
+      procedural.MinHeight=peer_edit?-80:-64;procedural.MaxHeight=peer_edit?-1:-17;procedural.SeaLevel=-40;
       world.SetProceduralSettings(procedural,false);
       world.SetSpawnPoint(glm::vec3(target));
     }
@@ -127,7 +127,8 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
     if(context)
     {
       require(bind&&drain&&aligned,"resident input context restricted to binding consumer variant");
-      for(int dx=-2;dx<=2;++dx)for(int dz=-2;dz<=2;++dz)for(int dy=-1;dy<=1;++dy)
+      const int y_radius=peer_edit?2:1;
+      for(int dx=-2;dx<=2;++dx)for(int dz=-2;dz<=2;++dz)for(int dy=-y_radius;dy<=y_radius;++dy)
       {
         const auto block=(coord+glm::ivec3(dx,dy,dz))*16+glm::ivec3(8);
         world.GetBlockWorld().SetBlock(block,8);world.GetBlockWorld().SetBlock(block,0);
@@ -340,6 +341,18 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
             {"target_demand",demand_operands(coord)},{"peer_demands",std::move(peer_demands)}};
         };
         out["publication_before"]=publication_operands();
+        if(peer_edit)
+        {
+          require(context&&worker_wait&&(selected==10||selected==11),"real peer edit recovery restricted to original coverage cases");
+          out["peer_edits"]=Json::array();
+          for(int face=0;face<6;++face)
+          {
+            const auto block=(coord+ChunkMeshFaceNeighborDelta(face))*16+glm::ivec3(8);
+            const bool edited=world.ReplaceBlockAt(block,"stone");
+            out["peer_edits"].push_back({{"face",face},{"block",{block.x,block.y,block.z}},{"accepted",edited}});
+            require(edited&&world.GetBlockWorld().GetBlock(block)==8,"actual peer edit admitted and retained");
+          }
+        }
         const auto started=std::chrono::steady_clock::now();
         out["drain_stages"]=Json::array();bool published=false;
         for(int round=0;round<32;++round)
@@ -373,6 +386,12 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
         }
         out["actual_current_drawable"]=published;
         out["publication_after"]=publication_operands();
+        if(peer_edit)
+        {
+          bool edits_preserved=true;
+          for(int face=0;face<6;++face)edits_preserved&=world.GetBlockWorld().GetBlock((coord+ChunkMeshFaceNeighborDelta(face))*16+glm::ivec3(8))==8;
+          out["peer_edits_preserved"]=edits_preserved;require(edits_preserved,"real peer voxels retained after recovery");
+        }
       }
       out["status"]="MEASURED_ACTUAL_CALLBACK_CONSUMER_PHYSICAL_PUBLICATION_NOT_QUALIFIED";
     }
