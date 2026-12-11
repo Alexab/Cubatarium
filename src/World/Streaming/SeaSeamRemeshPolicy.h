@@ -2,6 +2,7 @@
 
 #include "World/Math/ChunkMeshFace.h"
 #include "World/Math/GridMath.h"
+#include "World/Math/ChunkRepairEnvelope.h"
 // BUDGET_MS: 0.0
 // R06 field: when first drawable coverage publishes, remesh sea/subsea seams.
 // Drawable stays out of InputsStillValid stamp (ADR Strategy A).
@@ -53,7 +54,7 @@ inline bool ShouldRemeshSeaSeamOnFirstDrawable(int chunk_cy, int sea_cy,
 {
   const int band =
       SeaSeamEyeUsesUnderwaterBand(ctx) ? subsea_band : surface_band;
-  return std::abs(chunk_cy - sea_cy) <= band;
+  return ChunkRepairAxisDistance(chunk_cy, sea_cy) <= band;
 }
 
 /// Compat: true = Underwater (wide), false = Inland (surface). Prefer enum API.
@@ -73,30 +74,54 @@ inline bool ShouldRemeshSeaSeamOnFirstDrawable(int chunk_cy, int sea_cy,
 inline int SeaSeamRemeshMinYSurface(int sea_level, int chunk_size,
                                     int min_height)
 {
-  return std::max(min_height, sea_level - chunk_size);
+  return RepairBlockBandLower(sea_level, chunk_size, min_height);
 }
 
 inline int SeaSeamRemeshMaxYSurface(int sea_level, int chunk_size,
                                     int max_height)
 {
-  return std::min(max_height, sea_level + chunk_size * 2);
+  return static_cast<int>(std::min<int64_t>(
+      max_height, int64_t(sea_level) + int64_t(std::max(0, chunk_size)) * 2));
 }
 
 /// Underwater only: peer same publisher_cy. AirNearFluid/Inland: surface range.
+inline bool TrySeaSeamRemeshYRangeForPublisher(int sea_level, int chunk_size,
+                                            int max_height, int publisher_cy,
+                                            SeaSeamEyeContext ctx,
+                                            int &out_min_y, int &out_max_y,
+                                            int min_height)
+{
+  out_min_y = 1;
+  out_max_y = 0;
+  if (chunk_size <= 0 || min_height > max_height)
+    return false;
+  const bool underwater = SeaSeamEyeUsesUnderwaterBand(ctx);
+  const int64_t first = underwater ? int64_t(publisher_cy) * chunk_size
+                                  : int64_t(sea_level) - chunk_size;
+  const int64_t last = underwater ? first + chunk_size - 1
+                                 : int64_t(sea_level) + int64_t(chunk_size) * 2;
+  const int64_t clipped_first = std::max<int64_t>(min_height, first);
+  const int64_t clipped_last = std::min<int64_t>(max_height, last);
+  // An empty mathematical intersection must not become a boundary slice.
+  // Preserve ordinary inverted endpoints when they are representable.
+  if (clipped_first <= std::numeric_limits<int>::max() &&
+      clipped_last >= std::numeric_limits<int>::min())
+  {
+    out_min_y = static_cast<int>(clipped_first);
+    out_max_y = static_cast<int>(clipped_last);
+  }
+  return true;
+}
+
 inline void SeaSeamRemeshYRangeForPublisher(int sea_level, int chunk_size,
                                             int max_height, int publisher_cy,
                                             SeaSeamEyeContext ctx,
                                             int &out_min_y, int &out_max_y,
                                             int min_height)
 {
-  if (SeaSeamEyeUsesUnderwaterBand(ctx))
-  {
-    out_min_y = std::max(min_height, publisher_cy * chunk_size);
-    out_max_y = std::min(max_height, (publisher_cy + 1) * chunk_size - 1);
-    return;
-  }
-  out_min_y = SeaSeamRemeshMinYSurface(sea_level, chunk_size, min_height);
-  out_max_y = SeaSeamRemeshMaxYSurface(sea_level, chunk_size, max_height);
+  TrySeaSeamRemeshYRangeForPublisher(sea_level, chunk_size, max_height,
+                                    publisher_cy, ctx, out_min_y, out_max_y,
+                                    min_height);
 }
 
 inline void SeaSeamRemeshYRangeForPublisher(int sea_level, int chunk_size,
@@ -120,11 +145,16 @@ inline int SeaSeamRemeshChunksPerPeerColumn(int sea_level, int chunk_size,
 {
   int min_y = 0;
   int max_y = 0;
-  SeaSeamRemeshYRangeForPublisher(sea_level, chunk_size, max_height,
-                                  publisher_cy, ctx, min_y, max_y, min_height);
+  if (!TrySeaSeamRemeshYRangeForPublisher(sea_level, chunk_size, max_height,
+                                         publisher_cy, ctx, min_y, max_y,
+                                         min_height))
+    return -1; // Unsupported profile is not a qualified zero-work count.
+  if (min_y > max_y)
+    return 0;
   const int cy0 = FloorDiv(min_y, chunk_size);
   const int cy1 = FloorDiv(max_y, chunk_size);
-  return std::max(0, cy1 - cy0 + 1);
+  const int64_t count = int64_t(cy1) - cy0 + 1;
+  return count <= std::numeric_limits<int>::max() ? static_cast<int>(count) : -1;
 }
 
 inline int SeaSeamRemeshChunksPerPeerColumn(int sea_level, int chunk_size,
@@ -145,6 +175,9 @@ inline int SeaSeamRemeshChunksPerPeerColumn(int sea_level, int chunk_size,
 inline int SeaSeamPeerFaceTowardPublisher(int delta_x, int delta_z)
 {
   // Return the face on the neighbor that points back toward the publisher.
+  if (!((delta_x == -1 || delta_x == 1) && delta_z == 0) &&
+      !((delta_z == -1 || delta_z == 1) && delta_x == 0))
+    return -1;
   return ChunkMeshFaceIndexForDelta({-delta_x, 0, -delta_z});
 }
 

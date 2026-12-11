@@ -1,0 +1,39 @@
+{
+  "status": "REGISTERED_BEFORE_SEA_PROFILE_CHANGES",
+  "path": "S4.02/A05/N14/M05/C02",
+  "baseline_head": "3bd07c1940f1910c5f1bdfe521f8f259e71e3079",
+  "scope": "Sea seam signed slice/profile arithmetic; preserve ordinary surface/underwater policy and distinguish invalid inputs from valid empty intersections. Remaining actual block-origin and removal traversal work stays OPEN.",
+  "finite_checks": {
+    "profile_cases": 4860,
+    "band_cases": 1701,
+    "face_cases": 81,
+    "oracle": "Independent int64 interval intersection, signed remainder floor division and exact horizontal face mapping; bool compatibility wrappers; original tests retained"
+  },
+  "invalid": "chunk_size<=0 or inverted world profile: checked range false, inverted sentinel, count=-1. Valid disjoint intervals: empty range and count0; no endpoint clamping into a fictitious slice.",
+  "targets": [
+    "terrain_mesh_dirty_seam_test",
+    "mesh_neighbor_policy_test",
+    "relight_install_planner_test",
+    "mark_relit_characterization_test",
+    "mark_relit_integration_test",
+    "focus_ingress_policy_test",
+    "frame_streaming_budget_test",
+    "visual_ready_for_ring_policy_test",
+    "sticky_overlay_remesh_policy_test"
+  ],
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "each_test": 1200,
+    "canonical_build": 2400
+  },
+  "gates": [
+    "All9 Release routes and canonical build/provenance PASS",
+    "Independent frozen source/build/oracle join and negative controls",
+    "receipt/index/ledger/plan/commit witness"
+  ],
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-sea-profile-r1",
+  "C02_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

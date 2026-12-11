@@ -2,6 +2,7 @@
 #include "World/Math/GridMath.h"
 #include "World/Math/ChunkRepairEnvelope.h"
 #include "World/Math/ChunkMeshFace.h"
+#include "World/Streaming/SeaSeamRemeshPolicy.h"
 #include "World/Streaming/RelightInstallPlanner.h"
 #include "World/Streaming/MeshWorkAdmission.h"
 #include "World/Streaming/SoftDeferEmptyPolicy.h"
@@ -259,6 +260,73 @@ void CheckRepairFaceCoordinateDomains()
 
 } // namespace
 
+
+void CheckSeaSeamProfileDomains()
+{
+  constexpr int low=std::numeric_limits<int>::min(), high=std::numeric_limits<int>::max();
+  const std::array<int,9> edges={low,low+1,low/16,-1,0,1,high/16,high-1,high};
+  const std::array<int,5> widths={-1,0,1,16,high};
+  const std::array<std::pair<int,int>,4> profiles={{{low,high},{-64,319},{0,0},{1,0}}};
+  const std::array<cutum::SeaSeamEyeContext,3> contexts={cutum::SeaSeamEyeContext::Inland,cutum::SeaSeamEyeContext::AirNearFluid,cutum::SeaSeamEyeContext::Underwater};
+  size_t profile_cases=0,band_cases=0,face_cases=0;
+  auto floor=[](int64_t value,int64_t width){return value/width-(value%width<0?1:0);};
+  for(int sea:edges)for(int cy:edges)for(int width:widths)for(auto context:contexts)for(auto profile:profiles)
+  {
+    const bool valid=width>0 && profile.first<=profile.second;
+    int a=19,b=19;
+    const bool actual=cutum::TrySeaSeamRemeshYRangeForPublisher(sea,width,profile.second,cy,context,a,b,profile.first);
+    Expect(actual==valid,"checked sea profile validity");
+    int expected_count=-1;
+    if(valid)
+    {
+      const bool underwater=context==cutum::SeaSeamEyeContext::Underwater;
+      const int64_t first=underwater?int64_t(cy)*width:int64_t(sea)-width;
+      const int64_t last=underwater?(int64_t(cy)+1)*width-1:int64_t(sea)+2LL*width;
+      const int64_t left=std::max<int64_t>(profile.first,first),right=std::min<int64_t>(profile.second,last);
+      if(left<=right)
+      {
+        Expect(a==left && b==right,"sea range exact wide intersection");
+        expected_count=int(floor(right,width)-floor(left,width)+1);
+      }
+      else
+      {
+        Expect(a>b,"disjoint sea range stays empty, never fabricated boundary slice");
+        expected_count=0;
+      }
+      if(context!=cutum::SeaSeamEyeContext::Underwater)
+      {
+        Expect(cutum::SeaSeamRemeshMinYSurface(sea,width,profile.first)==left,"surface lower helper exact");
+        Expect(cutum::SeaSeamRemeshMaxYSurface(sea,width,profile.second)==right,"surface upper helper exact");
+      }
+    }
+    else Expect(a>b,"invalid sea range inverted sentinel");
+    Expect(cutum::SeaSeamRemeshChunksPerPeerColumn(sea,width,profile.second,cy,context,profile.first)==expected_count,"sea count distinguishes invalid, empty and exact slices");
+    int ca=19,cb=19;
+    cutum::SeaSeamRemeshYRangeForPublisher(sea,width,profile.second,cy,context,ca,cb,profile.first);
+    Expect(a==ca && b==cb,"enum range compatibility wrapper");
+    cutum::SeaSeamRemeshYRangeForPublisher(sea,width,profile.second,cy,context==cutum::SeaSeamEyeContext::Underwater,ca,cb,profile.first);
+    Expect(a==ca && b==cb,"bool range compatibility wrapper");
+    Expect(cutum::SeaSeamRemeshChunksPerPeerColumn(sea,width,profile.second,cy,context==cutum::SeaSeamEyeContext::Underwater,profile.first)==expected_count,"bool count compatibility wrapper");
+    ++profile_cases;
+  }
+  for(int sea:edges)for(int cy:edges)for(auto context:contexts)for(int band:{-1,0,1,2,4,high-1,high})
+  {
+    const int64_t delta=int64_t(cy)-sea;
+    const uint64_t distance=delta<0?uint64_t(-delta):uint64_t(delta);
+    const bool expected=band>=0 && distance<=uint64_t(band);
+    Expect(cutum::ShouldRemeshSeaSeamOnFirstDrawable(cy,sea,context,band,band)==expected,"sea signed distance and band gate");
+    ++band_cases;
+  }
+  for(int x:edges)for(int z:edges)
+  {
+    const int expected=z==0 && x==-1?1:z==0 && x==1?0:x==0 && z==-1?5:x==0 && z==1?4:-1;
+    Expect(cutum::SeaSeamPeerFaceTowardPublisher(x,z)==expected,"sea peer exact horizontal face or invalid delta");
+    ++face_cases;
+  }
+  Expect(profile_cases==4860 && band_cases==1701 && face_cases==81,"sea finite domain membership");
+  std::cout << "sea_profile_cases=" << profile_cases << " bands=" << band_cases << " faces=" << face_cases << std::endl;
+}
+
 int main()
 {
   constexpr int sea = 48;
@@ -298,6 +366,7 @@ int main()
   CheckRepairPolicyDistancePipeline();
   CheckRepairDistanceSourceProtocol();
   CheckRepairFaceCoordinateDomains();
+  CheckSeaSeamProfileDomains();
   std::cout << "terrain_mesh_dirty_seam_test: OK" << std::endl;
   return 0;
 }
