@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "A05.N14.M04.II.B05 original O37/0..6 all7 physical refusals PASS on real queried AMD GL4.3/GLSL4.60/compute+SSBO/factory gpu_greedy,original exact prefixes/actual refusals,retained predecessor/data/identity and executable queue/result ownership,normal bounded recovery,current GPU publication and both real kick+finish progress. Actual engine/original shared GPU-CPU operation unchanged,test-only fixture/readonly owner expansion. Actual O37/7 unexpected FAIL retained,independent46-reference proof:original48-byte refusal at exact position7,initial queued GPU packet/active revision2;after exception queue0,kicked0,cpu0,dirty0,delivery0,notice0,not current,only logical active revision2 remains. Real predecessor CPU pub1/g1/l1/data and incarnation/epoch retained,new desired/current geometry/light2 pending. Source map establishes destructive move+erase from PendingGpuApplies into local packet before IsPendingGpuApply/index rebuild/revision_ok/transparency/staging/Kick;an exception before durable requeue unwinds that local owner. Exact failing allocation subsite in this interval not yet proved;do not claim a specific index or validation allocator without direct operands. NEXT register finite read-only pre-allocation snapshot for original O37/7 (actual queue/phase,index entries+epochs,extract membership,active revision,real staging free count) without changing operation/allocator sequence;preserve this actual FAIL. Then fix proven producer->queue->owner->install->consumer transfer boundary,prefer retaining actual queued cell through fallible validation/admission,no new synthetic owner/readiness or lost progress;require exact original20 array/slot7 and actual normal recovery before continuing original7..19 and O38/0..10. Original first205 receipts retained without replay;7 additional unique positions,212/817 have individual PASS evidence across qualified historical/current sources,24 pipeline positions lack PASS (one actual FAIL,23 unexecuted),coverage581 unexecuted,total605 remaining. Full current aggregate/native/source/recovery qualification still OPEN. Need same-call recovery-source/ownership joins,physical consumers for callback-only31,unknown+insufficient normal recovery,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds.",
+  "next_action": "A05.N14.M04.II.B05 original O37/7 queued-validation ownership repair PASS in scoped current Release fixture,not full B05. Readonly same-call allocator POD on original failure proved queue removed/index rebuild completed/active2/staging2048 unchanged before fallible revision validation. Actual mesh request now remains in existing deque cell through revision_ok;only successful check takes original move/erase/index/extract path. Rejected element keeps explicit original cleanup;all revision/cancel/supersession/input predicates unchanged. Exact entire ChunkMeshCache.cpp inverse verified,no new owner/layout or readiness. Actual current original O37 positive preserves all20 request sizes and real GPU4.3/compute/SSBO/factory/kick/current consumer. Original O37/7 and neighboring8 same48/128-byte positions PASS:queue1/queued1/index+extract/active revision2/staging2048 preserved at actual refusal;real CPU predecessor pub1 and data/identity retained;normal bounded consumer yields GPU current geom/light2/2,real residency token,both kick+finish progress2,retired pending owner. Independent26-reference proof;historical FAILs and readonly diagnostic receipts retained. Prior212 unique passing positions not replayed;now214 original physical positions have individual PASS evidence across qualified historical/current sources,603 remain. NEXT original O37/9..19 and O38/0..10 (22) on qualified current source,strict same original prefix/data/owner/progress/current consumer gates;stop/map actual failure before repair,never renumber shifted original arrays. Then coverage O39-O51 all581 positions. Later post-validation GPU allocation paths not claimed repaired by this change. Full current aggregate/native/source/recovery qualification still OPEN. Need same-call recovery-source/ownership joins,physical consumers for callback-only31,unknown+insufficient normal recovery,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -7104,5 +7104,43 @@
       "bytes": 5547
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-pipeline-refusals-r1/checkpoint-pipeline-refusals-r1/b05-pipeline-refusals.json"
+  },
+  "a05_n14_m04_b05_o37_queued_validation_repair_progress_2026_12_11": {
+    "status": "PASS_ORIGINAL_O37_7_8_QUEUED_VALIDATION_REPAIR_POSITIVE20_FULL817_NATIVE_OPEN",
+    "actual_original_positive_cases": 1,
+    "original_positive_array_size": 20,
+    "actual_original_refusals_passed": 2,
+    "actual_original_refusal_prefixes": [
+      7,
+      8
+    ],
+    "O37_7_fixed_at_original_position": true,
+    "O37_8_neighboring_position_pass": true,
+    "original_positive_array_unchanged": true,
+    "actual_queue_identity_data_staging_retained": true,
+    "actual_current_gpu_geom_light": [
+      2,
+      2
+    ],
+    "actual_kick_finish_progress_preserved": true,
+    "exact_entire_cpp_inverse": true,
+    "historical_O37_7_FAIL_preserved": true,
+    "prior_unique_original_positions_with_pass_evidence": 212,
+    "unique_original_positions_with_pass_evidence": 214,
+    "remaining_original_physical_cutoffs": 603,
+    "full_pipeline31_complete": false,
+    "full817_complete": false,
+    "native_complete": false,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "verified_reference_count": 26,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_O37_QUEUED_VALIDATION_REPAIR_PROGRESS_2026_12_11.json",
+      "sha256": "aa0c93c028e3deb4e8e792562ecddc9296a09a0e1f33162a992a20e32982f172",
+      "bytes": 5270
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-o37-7-queue-repair-r1/checkpoint-queue-repair-r1/b05-o37-queued-validation-repair.json"
   }
 }
