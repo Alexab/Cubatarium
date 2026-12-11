@@ -8,9 +8,38 @@ import time
 from b05_callback_matrix_check import read, write, reference
 
 
+def consumer_complete(index, value):
+    if index not in [47, 48]:
+        return value.get('consumer', {}).get('complete') is True
+    before, first, after = (value.get(name, {}) for name in ['before', 'first', 'after'])
+    second, data = value.get('second_after_owner', {}), value.get('data_after', {})
+    expected_frames = before.get('target_frames', 0) + 1 if index == 47 else max(
+        before.get('target_frames', 0), first.get('target_frames', 0)) + 1
+    return (all(after.get(k) is True for k in ['accepted_record_preserved', 'publisher_current',
+                                             'publisher_drawable', 'target_current', 'target_coalesced']) and
+            after.get('publisher_publication', 0) > before.get('publisher_publication', 0) and
+            after.get('target_publication', 0) > before.get('target_publication', 0) and
+            after.get('target_frames') == expected_frames and
+            second.get('current') is True and second.get('publication', 0) > 1 and
+            second.get('vertex_count', 0) > 0 and data.get('target_voxel') == data.get('corner_voxel') == 8 and
+            all(data.get(k) is True for k in ['corner_record_same', 'corner_voxels_ready', 'corner_current', 'corner_inputs_current']) and
+            value.get('recovery_source_before_node') is True and value.get('operation_steps', 0) & 18 == 18 and
+            value.get('frame_between') is (index == 48) and 0 < value.get('recovery_rounds', 0) <= 32 and
+            value.get('physical_seconds', 11) <= 10)
+
+
+def assess(case, prefix, value, code, killed):
+    return dict(process=code == 0 and not killed, fixture=value.get('status', '').startswith('PASS'),
+                no_exception='exception' not in value,
+                original_prefix=value.get('request_sizes', [])[:prefix+1] == case['request_sizes'][:prefix+1],
+                actual_refusal=value.get('ordinary_refusals', 0) > 0,
+                consumer=consumer_complete(case['index'], value))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run', type=pathlib.Path, required=True)
+    parser.add_argument('--resume', type=pathlib.Path)
     args = parser.parse_args()
     root = pathlib.Path.cwd()
     docs = root / 'docs/streaming'
@@ -28,12 +57,30 @@ def main():
     destination.mkdir(parents=True, exist_ok=False)
     shutil.copy2(binary, destination / 'tested-world-owned-storage.exe')
     rows = []
+    reused = set()
+    if args.resume:
+        old = read(args.resume / 'summary.json')
+        assert old['frozen'] and old['executable']['sha256'] == reference(binary)['sha256']
+        cases = {c['id']: c for c in membership['cases']}
+        for row in old['rows']:
+            key = row['id'], row['prefix']
+            assert key not in reused and row['prefix'] in cases[row['id']]['cutoffs']
+            assert reference(pathlib.Path(row['raw']['path'])) == row['raw']
+            assert reference(pathlib.Path(row['outcome']['path'])) == row['outcome']
+            value, outcome = read(pathlib.Path(row['raw']['path'])), read(pathlib.Path(row['outcome']['path']))
+            gates = assess(cases[row['id']], row['prefix'], value, outcome['exit_code'], outcome['timeout'])
+            assert all(gates.values()), key
+            rows.append(dict(row, pass_scoped=True, gates=gates, reassessed_without_rerun=True))
+            reused.add(key)
+        print('Reassessed immutable prior positions: ' + str(len(reused)), flush=True)
     started_batch = time.monotonic()
     stop = False
     for case in membership['cases']:
         index = case['index']
         option = '--column-coordinator-' + ('physical-writer' if index < 36 else 'pipeline-writer' if index < 38 else 'coverage-writer')
         for prefix in case['cutoffs']:
+            if (case['id'], prefix) in reused:
+                continue
             if time.monotonic() - started_batch > 1800:
                 stop = True
                 break
@@ -58,12 +105,7 @@ def main():
                            stdout=reference(directory / 'stdout.log'), stderr=reference(directory / 'stderr.log'))
             write(directory / 'outcome.json', outcome)
             value = read(raw) if raw.exists() else {}
-            actual_sizes = value.get('request_sizes', [])
-            exact = actual_sizes[:prefix+1] == case['request_sizes'][:prefix+1]
-            gates = dict(process=code == 0 and not killed, fixture=value.get('status', '').startswith('PASS'),
-                         no_exception='exception' not in value, original_prefix=exact,
-                         actual_refusal=value.get('ordinary_refusals', 0) > 0,
-                         consumer=value.get('consumer', {}).get('complete') is True)
+            gates = assess(case, prefix, value, code, killed)
             rows.append(dict(id=case['id'], prefix=prefix, pass_scoped=all(gates.values()), gates=gates,
                              exception=value.get('exception'), raw=reference(raw) if raw.exists() else None,
                              outcome=reference(directory / 'outcome.json')))
@@ -85,6 +127,7 @@ def main():
     write(destination / 'summary.json', dict(status='PASS_CURRENT_ORIGINAL817_REFUSAL_RECOVERY_ONLY' if passed else 'INCOMPLETE_OR_FAIL_CURRENT817',
           source_head=positive['source_head'], invocation_head=head, frozen=frozen, rows=rows,
           completed=len(rows), passed=sum(x['pass_scoped'] for x in rows), original_total=817,
+          prior_measurements_reused=len(reused), new_process_checks=len(rows)-len(reused),
           seconds=time.monotonic()-started_batch, membership=reference(membership_path),
           executable=reference(destination / 'tested-world-owned-storage.exe'), B05_complete=False, C08_complete=False))
     return 0 if passed else 2

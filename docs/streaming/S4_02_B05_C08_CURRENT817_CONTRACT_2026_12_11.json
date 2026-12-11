@@ -5,7 +5,8 @@
   "command":"python -B tools/b05_current_refusal_check.py --run build/desktop-msvc/s4-blockmerge-source/b05-current817-r1",
   "binary":"Reuse exact already-built restored Release88ace1561 binary, hash and unchanged source verified. No build.",
   "gates":["fresh process per original prefix", "real original operation and exact prefix including first refused request", "at least one actual ordinary refusal", "original fixture source/owner/data/predecessor and physical recovery gates PASS", "current consumer or original expected peer refusal complete", "source/binary frozen", "all817 individual outcomes retained including any unexpected FAIL"],
-  "limits":{"each_process_seconds":120,"original_physical_seconds":10,"original_recovery_rounds":8,"batch_seconds":1800},
+  "limits":{"each_process_seconds":120,"original_physical_seconds":10,"original_recovery_rounds":"8 ordinary;32 pair O48/O49 as registered by original PAIR_RECOVERY159 contract","batch_seconds":1800},
+  "schema_correction_before_continuation":"r1 stopped after573 measured/572 checker PASS because pair schema has no consumer.complete; actual O48/0 fixture PASS. Pair reader must assert original after/data_after/second_after_owner currentness, publications, exact coalescing/frame counts, retained data and source,32 original quanta/10seconds. Preserve original r1 summary/raw. Reassess verified immutable573 raw outcomes, execute only remaining244 in new r2 directory via --resume. No engine/source or original gate change.",
   "profiles":"Same as current20 positives; GPU4.3 O37, CPU Flat O07/O09/O38 and O39-O51, other Full original profiles.",
   "B05_complete":false,"C08_complete":false
 }
