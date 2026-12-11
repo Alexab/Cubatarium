@@ -1,0 +1,43 @@
+{
+  "schema": "s4.02.b05-original-coverage-o41-o45-refusals.v1",
+  "status": "REGISTERED_BEFORE_FIXTURE_EXTENSION_NOT_ACCEPTED",
+  "baseline_head": "5e5479ec4408f0909b6f952655fe2bc2a1b90191",
+  "original_manifest": "S4_02_A05_N14_M04_II_B05_PHYSICAL817_REFUSALS_2026_12_11.json",
+  "members": [
+    {
+      "id": "O41",
+      "index": 40,
+      "positions": 39
+    },
+    {
+      "id": "O42",
+      "index": 41,
+      "positions": 39
+    },
+    {
+      "id": "O43",
+      "index": 42,
+      "positions": 44
+    },
+    {
+      "id": "O44",
+      "index": 43,
+      "positions": 43
+    },
+    {
+      "id": "O45",
+      "index": 44,
+      "positions": 43
+    }
+  ],
+  "total": 208,
+  "operation": "Original Configure/Operation/OperationComplete and all positive arrays unchanged;real sustained ordinary allocation refusal at every original prefix,then remove refusal scope.",
+  "preservation": "Real voxel/corner/accepted record state,publisher incarnation/epoch and executable owner/current publication immediately before retry. O41 actual separate Y debt63 remains before and after bounded recovery and publisher aggregate column debt remains nonzero.",
+  "recovery": "Same existing at most8 normal quanta drain8/schedule8/force_sync/max_sync8/budget50ms/skip_gpu. No reissued immediate publication,new edit,record deletion,manual readiness/generation/counter assignment.",
+  "acceptance": "Real current drawable publisher with nonzero coverage and actual current target successor with increased publication. O41 additionally independentY63 and publisher aggregate column debt nonzero. Signed O42..45 additionally actual target face-debt admission counter increased and production same-frame coalescing key present;target dirty may retire only into actual current successor. Strict positive selected-operation target publication gate unchanged.",
+  "validation": "Original exact request prefix,actual refusal,hot source unchanged in selected operation;separate real normal recovery source-before-record-node observation;actual queried GL/Release and original physical10seconds. Stop first real failure with raw evidence. Independent immutable references,receipt/index/ledger/commit after scoped success. Full aggregate/source/recovery/native joins remain separately OPEN.",
+  "prior_unique_positions": 304,
+  "remaining_physical_cutoffs": 513,
+  "B05_complete": false,
+  "full_S0_S6_scope_preserved": true
+}
