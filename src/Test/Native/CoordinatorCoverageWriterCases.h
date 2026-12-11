@@ -101,8 +101,7 @@ struct CoordinatorCoverageWriterProbe
     s.target_frames=record?record->face_debt_frames:0;s.target_column_mask=record?record->face_debt_mask:0;
     s.target_peer_mask=target?target->peer_face_debt_mask:0;s.target_overlay_mask=target?target->overlay_face_debt_mask:0;
     s.other_y_mask=other?other->face_debt_mask:0;s.coalesced=Owner(w).SeaSeamRemeshCoalesceCols.size();
-    // The target is exactly(0,0,0);its production packed coalescing key is512.
-    s.target_coalesced=Owner(w).SeaSeamRemeshCoalesceCols.count(uint64_t{512})!=0;
+    s.target_coalesced=Owner(w).SeaSeamRemeshCoalesceCols.count(f.target)!=0;
     s.dependencies=mesh.GetMeshDependencyInvalidationBacklogN();s.publisher_drawable=mesh.HasDrawableGreedyMesh(f.publisher);
     s.publisher_current=w.HasCurrentChunkSlicePublication(f.publisher);s.target_current=w.HasCurrentChunkSlicePublication(f.target);
     s.target_dirty=mesh.IsChunkMeshDirty(f.target);
