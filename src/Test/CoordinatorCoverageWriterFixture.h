@@ -221,7 +221,7 @@ inline Json Run(int selected,int prefix)
     out["attempts"]=watch.attempts;out["record_node_requests"]=watch.nodes;
     Shared::Native::Require(watch.attempts<watch.sizes.size(),"finite complete actual coverage ordinary request sequence");
     Json sizes=Json::array();for(size_t n=0;n<watch.attempts;++n)sizes.push_back(watch.sizes[n]);out["request_sizes"]=sizes;
-    out["first"]=Shared::Report(f.first);out["after"]=Shared::Report(f.after);out["frame_between"]=f.frame_between;
+    out["first"]=Shared::Report(f.first);out["after"]=Shared::Report(f.after);out["frame_between"]=f.frame_between;out["operation_steps"]=f.operation_steps;
     if(prefix<0)out["hot_birth_preserved"]=f.world.GetColumnRecords().ReadBirthSource().Same(f.before_birth);
     Shared::Native::Require(watch.nodes==0&&out["hot_birth_preserved"]&&(prefix<0?Shared::OperationComplete(f):out["recovery_complete"].get<bool>()),"actual original coverage source/hot dominance/neighbor/vertical effect");
     out["consumer"]=prefix<0?Shared::Finish(f):Json{{"complete",out["recovery_complete"]},{"publisher_current",f.world.HasCurrentChunkSlicePublication(f.publisher)}};Shared::Native::Require(out["consumer"]["complete"],"actual original current successor or retained unknown/insufficient rejection");

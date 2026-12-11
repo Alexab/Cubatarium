@@ -40,6 +40,7 @@ struct CoordinatorCoverageWriterProbe
     State before,first,after;
     unsigned bootstrap_rounds{};
     bool frame_between{};
+    unsigned operation_steps{};
     Json bootstrap_operands=Json::array();
   };
   static bool Implemented(int n){return n>=38&&n<=50;}
@@ -212,13 +213,13 @@ struct CoordinatorCoverageWriterProbe
   }
   static void Operation(Fixture &f)
   {
-    Publish(f,f.publisher);f.first=Capture(f);
+    f.operation_steps|=1;Publish(f,f.publisher);f.operation_steps|=2;f.first=Capture(f);
     if(Pair(f))
     {
-      if(f.selected==48){Owner(f.world).BeginFrame(f.world.GetProceduralSettings(),0.0f,1,16.0);f.frame_between=true;}
-      Publish(f,f.second);
+      if(f.selected==48){Owner(f.world).BeginFrame(f.world.GetProceduralSettings(),0.0f,1,16.0);f.frame_between=true;f.operation_steps|=4;}
+      f.operation_steps|=8;Publish(f,f.second);f.operation_steps|=16;
     }
-    f.after=Capture(f);
+    f.after=Capture(f);f.operation_steps|=32;
   }
   static bool OperationComplete(const Fixture &f)
   {
