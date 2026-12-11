@@ -2528,7 +2528,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M05_C04_ORIGINAL_CUTOFF_DEPENDENCIES_AND_AGGREGATE",
+        "current_substep": "N14_II_M05_C05_LIFECYCLE9",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -3059,7 +3059,7 @@
           "last_completed_case": "M04",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M05_C04_ORIGINAL_CUTOFF_DEPENDENCIES_AND_AGGREGATE",
+          "current_substep": "M05_C05_LIFECYCLE9",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -6893,21 +6893,21 @@
           },
           "M04_complete": true,
           "boundary_repair_execution": {
-            "status": "IN_PROGRESS_C04_ORIGINAL_CUTOFF_DEPENDENCIES_AND_AGGREGATE",
+            "status": "IN_PROGRESS_C05_LIFECYCLE9",
             "contract": {
               "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json",
               "sha256": "2e77750fdf92524125336d04b62df993539b2c86d049e4e4db22827df04fc630",
               "bytes": 5855
             },
-            "cases_complete": 3,
+            "cases_complete": 4,
             "cases_total": 8,
             "completed_cases": [
               "C01",
               "C02",
-              "C03"
+              "C03",
+              "C04"
             ],
             "remaining_cases": [
-              "C04",
               "C05",
               "C06",
               "C07",
@@ -6945,7 +6945,7 @@
               "full_S0_S6_complete": false,
               "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-arithmetic-r1\\committed-progress-witness.json"
             },
-            "last_completed_case": "C03",
+            "last_completed_case": "C04",
             "C01_complete": true,
             "source_freeze_acceptance": {
               "status": "PASS_COMMITTED_M05_C01_SOURCE_FREEZE_ONLY",
@@ -7375,7 +7375,29 @@
               "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-cutoff-disposition-inventory-r1\\inventory.json",
               "sha256": "5cd42b56c08c8cb100130c43b7da2b9b3c626260f1bc30af2e9c99fdb035e7fc",
               "bytes": 2296341
-            }
+            },
+            "C04_acceptance": {
+              "status": "PASS_COMMITTED_M05_C04_ORIGINAL_INPUTS_REFUSALS_AND_CURRENT_SUCCESSORS",
+              "path": "S4.02/A05/N14/M05/C04",
+              "receipt": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_COMMITTED_ACCEPTANCE_2026_12_12.json",
+                "sha256": "84ac165a3cf367d571bdbcbed0b89191e670c6d0f1d323416f10ce262f9a037e",
+                "bytes": 3707
+              },
+              "C04_complete": true,
+              "M05_cases": "4/8",
+              "remaining_M05_cases": [
+                "C05",
+                "C06",
+                "C07",
+                "C08"
+              ],
+              "M05_complete": false,
+              "N14_complete": false,
+              "full_S0_S6_complete": false,
+              "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-aggregate-r2\\committed-acceptance-witness.json"
+            },
+            "C04_complete": true
           }
         }
       },
@@ -8104,7 +8126,7 @@
         "raw_refs_verified": 2458,
         "agent_count_launched": 0
       },
-      "next_action": "S4.02 -> A05 -> N14 -> M05 -> C04 original cutoff dependency proofs and aggregate. New actual approach/sea ingress complete:all282 ordinary-refusal prefixes (231+51),4 unchanged positive/negative controls and normal bounded current-successor recovery PASS;do not replay without real dependency. Frozen current13 original coverage routes preserve exact states/request arrays,canonical Release/provenance PASS. D03 C03->current source bridge qualified for original581 coverage positions,including47 changed-width positions previously revalidated;this is exact dependency reuse,not current rerun of those581. Exact original937 inventory retained:47 changed-width prior revalidations,534 unchanged coverage and356 other callback/physical/pipeline cutoffs. Next D01:bind original case input domains to accepted C02 numeric/source equivalence (including refusal/retry branches);D02:prove exact packed-key->XYZ insert/count/clear and allocator/refusal-state equivalence on original coverage domain,then accept534 REUSE only with both proofs. Separately complete per-route D01/D03 dispositions for356;retain original controls and actual consumer evidence. No blanket937 replay or positive-trace-only inference. Then C04 aggregate/receipt/index/ledger/commit witness. C05 lifecycle9/same-object clear queues,C06 controls,C07 affected Release/native,C08 remain. M05 3/8,N14 4/8,A05 13/32,35/42 packages,23 open cards;full S0-S6 and stage exits remain OPEN. No audit restart,OS/disk enumeration,Debug,agents or unsupported GPU/native-matrix PASS."
+      "next_action": "S4.02 -> A05 -> N14 -> M05 -> C05 lifecycle9. C04 accepted only with required committed witness:all original937 positions disposed (356 affected current Release,534 exact configured D01/D02/D03 reuse,47 changed-width actual revalidation/current source join);all new282 approach/sea ordinary refusals,4 positive/negative ingress controls and original dependency6/face-debt consumer-first-refusal control qualified. C04 is not future/global N or full native-game/parity acceptance. Do not replay accepted C01-C04 absent actual dependency. Next preregister finite C05 producer/queue/owner/install/consumer and nine lifecycle classes:target remove,peer remove,world clear,world replacement/same-address,retarget,entry/quiesce,cancel,retry,last owner retirement. Reuse accepted exact lifecycle receipts;revalidate only changed boundary/source dependencies. First localize source observation:MarkAllDirty does not clear PendingMeshDependencyInvalidations_/PendingStaleLightRemeshes_;qualify actual same-object world-clear/replacement scenario before production fix,no runtime failure claimed yet. Preserve old/new world epoch,source/capture generation,incarnation and executable surviving owner or legitimate retirement. C06 controls,C07 affected Release/native,C08 full M05 aggregate remain;M06/M07/M08,N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and stage exits remain OPEN. M05 now4/8(C01-C04),N14 4/8,A05 13/32,35/42 packages,23 open cards. Keep C_MATRIX/V12 numeric protocol/A10 provider proof gates before completion forecast;no audit restart,OS/disk enumeration,Debug,agents or unsupported PASS."
     },
     {
       "id": "A06",
@@ -12229,7 +12251,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C04 original cutoff dependency proofs and aggregate. New actual approach/sea ingress complete:all282 ordinary-refusal prefixes (231+51),4 unchanged positive/negative controls and normal bounded current-successor recovery PASS;do not replay without real dependency. Frozen current13 original coverage routes preserve exact states/request arrays,canonical Release/provenance PASS. D03 C03->current source bridge qualified for original581 coverage positions,including47 changed-width positions previously revalidated;this is exact dependency reuse,not current rerun of those581. Exact original937 inventory retained:47 changed-width prior revalidations,534 unchanged coverage and356 other callback/physical/pipeline cutoffs. Next D01:bind original case input domains to accepted C02 numeric/source equivalence (including refusal/retry branches);D02:prove exact packed-key->XYZ insert/count/clear and allocator/refusal-state equivalence on original coverage domain,then accept534 REUSE only with both proofs. Separately complete per-route D01/D03 dispositions for356;retain original controls and actual consumer evidence. No blanket937 replay or positive-trace-only inference. Then C04 aggregate/receipt/index/ledger/commit witness. C05 lifecycle9/same-object clear queues,C06 controls,C07 affected Release/native,C08 remain. M05 3/8,N14 4/8,A05 13/32,35/42 packages,23 open cards;full S0-S6 and stage exits remain OPEN. No audit restart,OS/disk enumeration,Debug,agents or unsupported GPU/native-matrix PASS.",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C05 lifecycle9. C04 accepted only with required committed witness:all original937 positions disposed (356 affected current Release,534 exact configured D01/D02/D03 reuse,47 changed-width actual revalidation/current source join);all new282 approach/sea ordinary refusals,4 positive/negative ingress controls and original dependency6/face-debt consumer-first-refusal control qualified. C04 is not future/global N or full native-game/parity acceptance. Do not replay accepted C01-C04 absent actual dependency. Next preregister finite C05 producer/queue/owner/install/consumer and nine lifecycle classes:target remove,peer remove,world clear,world replacement/same-address,retarget,entry/quiesce,cancel,retry,last owner retirement. Reuse accepted exact lifecycle receipts;revalidate only changed boundary/source dependencies. First localize source observation:MarkAllDirty does not clear PendingMeshDependencyInvalidations_/PendingStaleLightRemeshes_;qualify actual same-object world-clear/replacement scenario before production fix,no runtime failure claimed yet. Preserve old/new world epoch,source/capture generation,incarnation and executable surviving owner or legitimate retirement. C06 controls,C07 affected Release/native,C08 full M05 aggregate remain;M06/M07/M08,N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and stage exits remain OPEN. M05 now4/8(C01-C04),N14 4/8,A05 13/32,35/42 packages,23 open cards. Keep C_MATRIX/V12 numeric protocol/A10 provider proof gates before completion forecast;no audit restart,OS/disk enumeration,Debug,agents or unsupported PASS.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -13138,5 +13160,27 @@
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\committed-progress-witness.json"
   },
-  "prior_next_action_before_m05_c04_ingress282_2026_12_12": "S4.02 -> A05 -> N14 -> M05 -> C04 allocation-refusal/partial-admission ingress and original cutoff reuse map. Actual4 approach/sea scenarios now PASS at frozen Release after causal target-face correction;original qualified approach failures preserved. Read-only same-thread allocation witness observes actual west peer incarnation before successful publication clears transient attempt tuple;normal consumer publishes current mesh and closes west overlay. Opposite-only and sea-outside negative controls PASS;5 independent reader mutations reject. Current canonical Release/provenance PASS. Next register finite ordinary-refusal/partial-admission gates for newly exercised approach and sea ingress,then exact REUSE/REVALIDATE_AFFECTED map for890 remaining original M04 cutoffs/controls. Earlier baseline20/changed47 receipts stay accepted at pinned source;join their unchanged dependencies to current source explicitly,do not blanket rerun or claim current execution. Then remaining C04 aggregate;C05 lifecycle9/same-object clear queues,C06 controls,C07 affected Release/native,C08 remain. M05 3/8,N14 4/8,A05 13/32,35/42 packages,23 open cards;full S0-S6 and stage exits remain OPEN. No audit restart,OS/disk enumeration,Debug,agents or unsupported native/GPU PASS."
+  "prior_next_action_before_m05_c04_ingress282_2026_12_12": "S4.02 -> A05 -> N14 -> M05 -> C04 allocation-refusal/partial-admission ingress and original cutoff reuse map. Actual4 approach/sea scenarios now PASS at frozen Release after causal target-face correction;original qualified approach failures preserved. Read-only same-thread allocation witness observes actual west peer incarnation before successful publication clears transient attempt tuple;normal consumer publishes current mesh and closes west overlay. Opposite-only and sea-outside negative controls PASS;5 independent reader mutations reject. Current canonical Release/provenance PASS. Next register finite ordinary-refusal/partial-admission gates for newly exercised approach and sea ingress,then exact REUSE/REVALIDATE_AFFECTED map for890 remaining original M04 cutoffs/controls. Earlier baseline20/changed47 receipts stay accepted at pinned source;join their unchanged dependencies to current source explicitly,do not blanket rerun or claim current execution. Then remaining C04 aggregate;C05 lifecycle9/same-object clear queues,C06 controls,C07 affected Release/native,C08 remain. M05 3/8,N14 4/8,A05 13/32,35/42 packages,23 open cards;full S0-S6 and stage exits remain OPEN. No audit restart,OS/disk enumeration,Debug,agents or unsupported native/GPU PASS.",
+  "n14_m05_c04_acceptance_2026_12_12": {
+    "status": "PASS_COMMITTED_M05_C04_ORIGINAL_INPUTS_REFUSALS_AND_CURRENT_SUCCESSORS",
+    "path": "S4.02/A05/N14/M05/C04",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_COMMITTED_ACCEPTANCE_2026_12_12.json",
+      "sha256": "84ac165a3cf367d571bdbcbed0b89191e670c6d0f1d323416f10ce262f9a037e",
+      "bytes": 3707
+    },
+    "C04_complete": true,
+    "M05_cases": "4/8",
+    "remaining_M05_cases": [
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-aggregate-r2\\committed-acceptance-witness.json"
+  },
+  "prior_next_action_before_m05_c04_acceptance_2026_12_12": "S4.02 -> A05 -> N14 -> M05 -> C04 original cutoff dependency proofs and aggregate. New actual approach/sea ingress complete:all282 ordinary-refusal prefixes (231+51),4 unchanged positive/negative controls and normal bounded current-successor recovery PASS;do not replay without real dependency. Frozen current13 original coverage routes preserve exact states/request arrays,canonical Release/provenance PASS. D03 C03->current source bridge qualified for original581 coverage positions,including47 changed-width positions previously revalidated;this is exact dependency reuse,not current rerun of those581. Exact original937 inventory retained:47 changed-width prior revalidations,534 unchanged coverage and356 other callback/physical/pipeline cutoffs. Next D01:bind original case input domains to accepted C02 numeric/source equivalence (including refusal/retry branches);D02:prove exact packed-key->XYZ insert/count/clear and allocator/refusal-state equivalence on original coverage domain,then accept534 REUSE only with both proofs. Separately complete per-route D01/D03 dispositions for356;retain original controls and actual consumer evidence. No blanket937 replay or positive-trace-only inference. Then C04 aggregate/receipt/index/ledger/commit witness. C05 lifecycle9/same-object clear queues,C06 controls,C07 affected Release/native,C08 remain. M05 3/8,N14 4/8,A05 13/32,35/42 packages,23 open cards;full S0-S6 and stage exits remain OPEN. No audit restart,OS/disk enumeration,Debug,agents or unsupported GPU/native-matrix PASS."
 }

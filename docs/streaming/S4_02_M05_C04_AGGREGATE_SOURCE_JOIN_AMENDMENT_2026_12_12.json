@@ -1,0 +1,8 @@
+{
+  "status": "REGISTERED_BEFORE_AGGREGATE_HISTORICAL_SOURCE_ADAPTER",
+  "gap": "Aggregate attempted to verify historical C03 source references against current files;exclusive CLI/header and approach changes are already explicit D03. Old receipts remain immutable.",
+  "rule": "Only mismatches in exact four D03 changed source paths may reconstruct C03 Git blobs;require original hash+bytes with LF/CRLF candidate,archive preimage. Any other mismatch fails. Current new proofs must still match current source and source hash. No engine reruns or acceptance weakening.",
+  "baseline_commit": "b5bed85f425e4ad86a0d429452b0082c6b27cb09",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c04-aggregate-r2",
+  "C04_complete": false
+}

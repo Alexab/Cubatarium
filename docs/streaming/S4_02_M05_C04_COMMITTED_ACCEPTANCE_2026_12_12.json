@@ -1,0 +1,50 @@
+{
+  "status": "PASS_COMMITTED_M05_C04_ORIGINAL_INPUTS_REFUSALS_AND_CURRENT_SUCCESSORS",
+  "path": "S4.02/A05/N14/M05/C04",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_AGGREGATE_CONTRACT_2026_12_12.json",
+    "sha256": "8bf6c005502739cab7eb6334ee55f9aa729e4dd5d95cb397c2f855c2d3213e36",
+    "bytes": 4846
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-aggregate-r2\\verification.json",
+    "sha256": "a247024a1132adc78772ff5c34e23986c03ee2c4d5f8f570d1f1b7939af82678",
+    "bytes": 1770474
+  },
+  "aggregate_source_join_amendment": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_AGGREGATE_SOURCE_JOIN_AMENDMENT_2026_12_12.json",
+    "sha256": "1918a61ce4043e371d067d169c7393c926edb120860eb383a3f0971efb92d40b",
+    "bytes": 752
+  },
+  "reuse_source_hash_control_amendment": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_REUSE_SOURCE_HASH_CONTROL_AMENDMENT_2026_12_12.json",
+    "sha256": "e3537e7ca10e8916f3ab253d763c40ba62b99e4ecfb823ced669fedcaa5ed94e",
+    "bytes": 721
+  },
+  "source_sha256": "075390a16b9850eef3d66b84d28ecc2e3acacd25a36167ff42f84ba05b95d1c8",
+  "original937_positions": 937,
+  "current_affected_positions": 356,
+  "reused_unchanged_positions": 534,
+  "prior_changed_positions_current_join": 47,
+  "new_ingress_refusal_positions": 282,
+  "new_ingress_controls": 4,
+  "dependency_queue_controls": 6,
+  "face_debt_consumer_first_refusal_control": true,
+  "current_canonical_Release": true,
+  "verified_reference_count": 6900,
+  "historical_source_reconstructions": 1,
+  "C04_complete": true,
+  "M05_cases": "4/8",
+  "remaining_M05_cases": [
+    "C05",
+    "C06",
+    "C07",
+    "C08"
+  ],
+  "M05_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-aggregate-r2\\committed-acceptance-witness.json",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C05 lifecycle9. C04 accepted only with required committed witness:all original937 positions disposed (356 affected current Release,534 exact configured D01/D02/D03 reuse,47 changed-width actual revalidation/current source join);all new282 approach/sea ordinary refusals,4 positive/negative ingress controls and original dependency6/face-debt consumer-first-refusal control qualified. C04 is not future/global N or full native-game/parity acceptance. Do not replay accepted C01-C04 absent actual dependency. Next preregister finite C05 producer/queue/owner/install/consumer and nine lifecycle classes:target remove,peer remove,world clear,world replacement/same-address,retarget,entry/quiesce,cancel,retry,last owner retirement. Reuse accepted exact lifecycle receipts;revalidate only changed boundary/source dependencies. First localize source observation:MarkAllDirty does not clear PendingMeshDependencyInvalidations_/PendingStaleLightRemeshes_;qualify actual same-object world-clear/replacement scenario before production fix,no runtime failure claimed yet. Preserve old/new world epoch,source/capture generation,incarnation and executable surviving owner or legitimate retirement. C06 controls,C07 affected Release/native,C08 full M05 aggregate remain;M06/M07/M08,N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and stage exits remain OPEN. M05 now4/8(C01-C04),N14 4/8,A05 13/32,35/42 packages,23 open cards. Keep C_MATRIX/V12 numeric protocol/A10 provider proof gates before completion forecast;no audit restart,OS/disk enumeration,Debug,agents or unsupported PASS."
+}

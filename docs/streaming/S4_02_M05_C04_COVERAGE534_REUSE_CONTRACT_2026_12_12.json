@@ -1,0 +1,57 @@
+{
+  "status": "REGISTERED_BEFORE_COVERAGE534_REUSE_PROOF",
+  "path": "S4.02/A05/N14/M05/C04/D01_D02",
+  "baseline_commit": "ec07cde471888cdef1668b34c46ffbd15686e9d0",
+  "inventory": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-cutoff-disposition-inventory-r1\\inventory.json",
+    "sha256": "5cd42b56c08c8cb100130c43b7da2b9b3c626260f1bc30af2e9c99fdb035e7fc",
+    "bytes": 2296341
+  },
+  "C02": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C02_COMMITTED_ACCEPTANCE_2026_12_11.json",
+    "sha256": "5770439af5e2435255da4973179a806310949e05d19adbb2360136da841df407",
+    "bytes": 6849
+  },
+  "C03": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C03_COMMITTED_ACCEPTANCE_2026_12_11.json",
+    "sha256": "9027df778bbe73db2d80f86ef43824f6b4314f4a62d94f53cbf8d0f8e4aa83e7",
+    "bytes": 3813
+  },
+  "current_D03": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\independent-verification.json",
+    "sha256": "3a8a5dd6b817f99d3ad5dba9ff4d9877667c6bc3e5bdc5c0d9a591eae7b4997c",
+    "bytes": 34919
+  },
+  "changed47": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-changed-node-refusals-r1\\independent-verification.json",
+    "sha256": "aae9dcd844edd134713c25d68ce220d696448380ce0234d3a3b4df2129acebea",
+    "bytes": 141460
+  },
+  "current13": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\summary.json",
+    "sha256": "67ed03ed0796b28b625e4d6cc4bb9d1501b3ade21cb9d5e1bfe8d136269b519f",
+    "bytes": 12471
+  },
+  "scope": "Only original O39-O51 configured Flat synchronous in-memory fixtures. 534 unchanged prefixes reuse by D01/D02/D03;47 changed coalescing-node prefixes retain actual revalidation with D03 current join. No future/global producer bound,Full/GPU/native matrix or other356 claim.",
+  "source_domain": [
+    "Configure populates only loaded cube[-2,2]^3;target0,retained(2,2,2),publisher/second axial unit offsets;only selected40 other_y(-1,2,0),inside cube. Publication/recovery does not load or generate terrain. Coalescing requires drawable neighbor,so key domain stays loaded cube,including refused/retry branches.",
+    "All reads/invalidations extend by at most one neighbor/halo around existing keys;safe arithmetic enclosure[-4,4] per chunk axis and padded block profile[-129,48]. Focus0 or original invalid-focus sentinels. Dirty visitors preserve traversal order.",
+    "SeaLevel-100/16 truncates to-6;all possible publishers in[-2,2] are at least4 slices away. Inland because spawn eye8 and no fluid;surface band2 gate rejects before old/new sea Y-range helper. TickMeshEmerge and async relight/generation are not called in old selected paths."
+  ],
+  "proof_gates": [
+    "Validate source fixtures and every historical compiled preimage by Git LF/CRLF hash,including exact current source dependencies from accepted C02/C03/D03.",
+    "D01:reuse accepted exact C02 formulas/source bindings;on configured enclosure all checked guards succeed,wide and old integer values/order/source encoding agree;no new allocation or error branch. Empty-band behavioral change unreachable because old selected bands are nonempty and common sea band rejects first. Pure formula equivalence applies before and after any refusal,not just successful traces.",
+    "D02:old packed fields occupy disjoint22/32/10 bits. Independent inverse decodes all125 supported keys;insert/count/clear relation P(S),no iteration/eviction/layout dependence in functional path. Existing C03 actual strong insertion refusal/unwind/clear/duplicate evidence and pinned MSVC prices supply allocator semantics.",
+    "Inductive coupling over every operation and persistent refusal boundary:equal membership=>equal duplicate decision and container size=>equal rehash threshold. Trivial keys/hash allocate0. Fresh insertion has same allocation order,count and failure commit point;only node24->32. Before first refusal,all other primitives identical by D01;after first refusal all later allocations refuse. Restored no-denial consumer preserves functional relation. Node byte deltas are priced and47 actual changed positions already revalidated.",
+    "534 exact IDs get REUSE only if all three dependency gates and original raw/consumer/refusal controls verify. Negative controls must reject out-of-domain packed alias,unsafe arithmetic enclosure,wrong source hash and missing actual changed47 coverage."
+  ],
+  "command": "python -B docs/streaming/readers/n14_m05_c04_coverage534_reuse_verify.py",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c04-coverage534-reuse-r1",
+  "timeout_seconds": 1200,
+  "new_builds": 0,
+  "new_engine_processes": 0,
+  "C04_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}
