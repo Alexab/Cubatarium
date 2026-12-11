@@ -1,6 +1,6 @@
 # Remaining work and execution efficiency
 
-Status: proposal following the user's request to assess shortening the work without loss of quality. Original S0–S6 acceptance, thresholds and goal remain unchanged. No stage/package is closed by this review. No new full audit is proposed.
+Status: execution optimizations OPT01–OPT04 approved by the user and incorporated in ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json. Specific matrix membership, unproposed numerical V12 limits and the A10 proof method still require their own concrete contracts. Original S0–S6 acceptance, thresholds and goal remain unchanged. No stage/package is closed by this review. No new full audit is proposed.
 
 ## Verified position
 

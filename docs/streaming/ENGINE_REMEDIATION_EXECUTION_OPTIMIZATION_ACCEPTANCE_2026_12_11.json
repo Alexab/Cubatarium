@@ -1,0 +1,49 @@
+{
+  "status": "PASS_PLAN_UPDATE_SCOPE_PRESERVED_EXECUTION_OPEN",
+  "authorization": "Direct user instruction to adjust the plan according to the four execution-efficiency proposals.",
+  "plan": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json",
+    "sha256": "af4157d172ef25552b1aabe406f7bc42170ea3d5b64d6d625935f6f8edde7f32",
+    "bytes": 505208
+  },
+  "review": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\ENGINE_REMEDIATION_EXECUTION_EFFICIENCY_REVIEW_2026_12_11.md",
+    "sha256": "1c90af51b473720571ea154ebc3b78d56e23419ee81005208e16d13d3175f0bf",
+    "bytes": 5513
+  },
+  "prior_head": "f759aa07406ac4f67010de9b53c437d2dbd75866",
+  "checks": {
+    "scope": true,
+    "baseline": true,
+    "authority": true,
+    "progress": true,
+    "steps": true,
+    "missing_contracts": true,
+    "preserved_release_only": true,
+    "preserved_environment": true,
+    "preserved_desktop_build": true,
+    "preserved_desktop_build_wrapped": true,
+    "preserved_native_tool": true,
+    "preserved_native_executable": true,
+    "preserved_allowed_existing_wrapper": true,
+    "preserved_merge": true,
+    "preserved_player_save_policy": true,
+    "preserved_retry_rule": true,
+    "preserved_done_rule": true
+  },
+  "approved_rules": [
+    "OPT01 batch related Release checks",
+    "OPT02 reuse accepted receipts by relevant dependencies",
+    "OPT03 remove proved duplicate executions",
+    "OPT04 final heavy runs on frozen source"
+  ],
+  "new_builds": 0,
+  "new_runtime_tests": 0,
+  "new_agents": 0,
+  "acceptance_thresholds_changed": false,
+  "mandatory_requirements_removed": 0,
+  "packages_newly_closed": 0,
+  "forecast_contracts_closed": 0,
+  "next_action": "Исполнить утверждённые OPT01-OPT04: подготовить конкретные конечные C_MATRIX/V01, V12 prelaunch/repeats и A10 provider proof предложения и таблицу повторного использования/дублей. Сохранить всю исходную приёмку и принятый evidence. После контрактной подготовки закрывать текущий B05 пакетно: hold0/1/3/4 и peer-debt10/11, затем joins/C06/C08; далее существующий граф A/V и frozen final matrix. Никакого повторного полного аудита, OS/disk enumeration, ослабления порогов или объявления INCOMPLETE как PASS.",
+  "full_S0_S6_complete": false
+}

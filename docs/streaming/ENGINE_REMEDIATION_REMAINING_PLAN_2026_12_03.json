@@ -116,7 +116,10 @@
     "native_tool": "tools/flight_sim_run.py",
     "native_executable": "bin/Cubatarium.exe",
     "allowed_existing_wrapper": "tools/engine_smoke_run.py",
-    "merge": "git merge --no-ff; merge only if required by authorized integration work"
+    "merge": "git merge --no-ff; merge only if required by authorized integration work",
+    "batching": "OPT01: один полный контракт и совместимые fixture/diagnostic changes на связанный блок, одна Release-сборка frozen source; per-case gates/receipts сохраняются.",
+    "reuse_disposition": "OPT02: REUSE / REVALIDATE_AFFECTED / EXECUTE_MISSING / INCOMPLETE с requirement/receipt/hash/dependency/profile mapping; повтор всего набора без реальной зависимости не допускается.",
+    "matrix_deduplication": "OPT03: удалять только доказанные дубли исполнения с прямым сохранением всех исходных требований и контролей. Требования/пороги не сокращаются."
   },
   "scheduling": {
     "default_S4_order": [
@@ -153,13 +156,8 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "A05.N14.M04.II.B03",
-    "immediate_parallel": [
-      "V01 contract/manifest preparation",
-      "V12 numeric protocol proposal",
-      "A10 finite acceptance-method proposal",
-      "V02 read-only focused review"
-    ],
+    "immediate_primary": "V01/V12/A10: конечные предложения контрактов и scoped reuse/deduplication table; затем текущий A05.N14.M04.II.B05 по сохранённой карте зависимостей.",
+    "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
       "V08/D05 depends on A06 and prelaunch wall-budget/protocol.",
@@ -167,8 +165,8 @@
     ],
     "parallelism": "Независимые read-only обзоры, предложения и анализ неизменных артефактов допускаются параллельно; tracked source edits интегрируются владельцем последовательно либо через изолированные worktrees.",
     "resource_exclusion": "Один MSBuild и один native/GL/GPU runtime за раз; performance прогоны полностью изолированы. Источники frozen на протяжении сборки/проверяемого snapshot.",
-    "final_run_policy": "Финальные V05/V11/V13 выполнять после исходниковых зависимостей на frozen source; менять и повторять только затронутые строки.",
-    "agent_policy": "Root sequential;do not launch agents without acute necessity,per latest user instruction."
+    "final_run_policy": "OPT04: финальные V05/V11/V13 после исходниковых зависимостей на frozen implementation/profile; адресные проверки во время правок; повторять только строки и агрегаты, инвалидированные реальной последующей правкой.",
+    "agent_policy": "Root sequential; no sub-agents without explicit authorization or acute necessity under applicable instructions. Current execution uses no agents."
   },
   "forecast": {
     "status": "NOT_YET_BASELINED",
@@ -194,7 +192,8 @@
       "verification_seconds",
       "hypotheses_attempted",
       "blocking_contracts"
-    ]
+    ],
+    "execution_optimization": "OPT01-OPT04 approved by user; no scope reduction or completion date inferred. Recalculate duration after finite contracts and reuse/deduplication mapping."
   },
   "steps": [
     {
@@ -11584,7 +11583,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "B05 remaining native9(O39-O45,O50/O51) all strict mandatory components PASS on current canonical Release;source/config/qualified world restoration exact. Together with scoped O37/O38/O46-O49 receipts all15 coordinator native cases now have individual evidence across source checkpoints. Do not equate this with current-source aggregate/C07/C08 acceptance. Next finite current dependency/source reuse qualification,callback-only31 physical consumers,same-call source/owner/hot/context joins,C06 genuine omission/passive/restoration and C08 complete receipt. All817 individual physical positions remain complete;full original S0-S6 scope/exits and package counters unchanged,no audit restart.",
+  "next_action": "Исполнить утверждённые OPT01-OPT04: подготовить конкретные конечные C_MATRIX/V01, V12 prelaunch/repeats и A10 provider proof предложения и таблицу повторного использования/дублей. Сохранить всю исходную приёмку и принятый evidence. После контрактной подготовки закрывать текущий B05 пакетно: hold0/1/3/4 и peer-debt10/11, затем joins/C06/C08; далее существующий граф A/V и frozen final matrix. Никакого повторного полного аудита, OS/disk enumeration, ослабления порогов или объявления INCOMPLETE как PASS.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -11593,5 +11592,97 @@
     },
     "status": "PASS_SCOPED_REMAINING_NATIVE9_ALL15_INDIVIDUAL_EVIDENCE_AGGREGATE_OPEN",
     "B05_complete": false
-  }
+  },
+  "execution_optimization_2026_12_11": {
+    "status": "APPROVED_EXECUTION_POLICY_BY_USER",
+    "authorization": "User: скорректировать план с учетом всех 4 предложений по сокращению объема работ.",
+    "scope_rule": "Сокращаются повторные сборки, повторные исполнения и доказанные дубли. Исходные требования S0-S6, обязательные режимы/сценарии/контроли/пороги/stage exits сохраняются. Удалённых обязательств:0. Одобрение политики не утверждает ещё не предложенные числа V12, C_MATRIX membership или метод A10.",
+    "rules": [
+      {
+        "id": "OPT01",
+        "change": "Пакетные Release-проверки",
+        "execution": "До правки составить один полный контракт связанного блока: конечные cases, producer/queue/owner/install/consumer, входы/halo, все требуемые operands, команды, gates, timeout и artifacts. Подготовить совместимые изменения фикстуры/диагностики вместе; одна Release-сборка frozen source на блок, затем последовательное исполнение cases.",
+        "exit": "Каждый case имеет собственный исход и артефакт; неудача не скрыта агрегатом. Новая сборка только при фактической необходимости изменить source/build inputs. Сборка приложения — через provenance wrapper.",
+        "measure": [
+          "build_count",
+          "build_seconds",
+          "case_count",
+          "verification_seconds",
+          "new_localization_operand"
+        ]
+      },
+      {
+        "id": "OPT02",
+        "change": "Переиспользование принятого evidence",
+        "execution": "Перед запуском выбрать REUSE, REVALIDATE_AFFECTED, EXECUTE_MISSING или INCOMPLETE на основе requirement/gates, immutable receipt hash, замкнутых исходниковых зависимостей и релевантных profile/toolchain/backend/driver identities. Docs-only или постороннее изменение не требует автоматически всего regression.",
+        "exit": "REUSE содержит прямую ссылку на достаточное доказательство и подтверждённую неизменность релевантных зависимостей; иначе исполняются только затронутые/недостающие cases. Исторический PASS не повышается до whole-current PASS.",
+        "measure": [
+          "reused_cases",
+          "affected_cases",
+          "missing_cases",
+          "unresolved_reuse_cases"
+        ]
+      },
+      {
+        "id": "OPT03",
+        "change": "Удаление подтверждённых дублей матрицы",
+        "execution": "Для каждого предлагаемого удаления записать исходные требования, заменяющую строку/receipt, совпадение входной семьи, реального backend path, сценария и failure/control obligations. Сохранить семь core rows и disposition пяти historical candidates.50/84 остаётся предложением; механическое декартово произведение не является самостоятельным требованием.",
+        "exit": "Каждое исходное обязательство имеет прямую строку/доказательство; независимые optics/ON-OFF/seed-save/backend/2k/negative controls не теряются. Строка без доказательства эквивалентности остаётся.",
+        "measure": [
+          "proposed_rows",
+          "unique_execution_rows",
+          "reused_rows",
+          "deduplicated_rows",
+          "uncovered_requirement_count"
+        ]
+      },
+      {
+        "id": "OPT04",
+        "change": "Финальные тяжёлые прогоны на стабильных исходниках",
+        "execution": "Во время исправлений выполнять адресные проверки изменённого пути. Финальные V05/V11/V13 и обязательные native/performance/memory runs выполнять после выполнения исходниковых зависимостей на frozen implementation/profile. После новой правки повторять только явно затронутые строки и соответствующие агрегаты.",
+        "exit": "Все обязательные итоговые gates PASS, ожидаемые FAIL controls подтверждены. Обязательных UNTESTED/INCOMPLETE нет; реализация, профиль и артефакты связаны. Performance изолирован, GL/build/native сериализованы.",
+        "measure": [
+          "final_source_hash",
+          "required_final_rows",
+          "completed_final_rows",
+          "invalidated_rows",
+          "serial_runtime_seconds"
+        ]
+      }
+    ],
+    "near_term_sequence": [
+      {
+        "order": 1,
+        "deliverable": "Конечный пакет предложений C_MATRIX/V01, численных V12/prelaunch/repeats и provider proof A10",
+        "gate": "Точные membership, команды/timeout/артефакты, исходные требования и все ещё требующие решения поля перечислены. Нет выдуманного approval/PASS. Старый baseline не используется для matched comparison при смене релевантного GL driver/profile."
+      },
+      {
+        "order": 2,
+        "deliverable": "Таблица REUSE/REVALIDATE_AFFECTED/EXECUTE_MISSING/INCOMPLETE и дубликатов для оставшихся запусков",
+        "gate": "Ни одно обязательство не удалено без прямого достаточного заменяющего доказательства. Это анализ оставшихся исполнений, не полный повторный аудит принятого."
+      },
+      {
+        "order": 3,
+        "deliverable": "Закрытие текущего B05 конечным связанным блоком",
+        "gate": "Четыре hold-case0/1/3/4 и две peer-debt зависимости10/11, затем same-call/source/context/recovery/control/aggregate gates.25 индивидуальных target-публикаций,817 физических cutoff и15 native evidence сохраняются и переиспользуются при доказанной зависимости."
+      },
+      {
+        "order": 4,
+        "deliverable": "Оставшиеся A03-A11 и V02-V10 по существующему графу зависимостей",
+        "gate": "Карточки закрываются последовательно по исходным acceptance, без повторного открытия принятого при неизменных зависимостях."
+      },
+      {
+        "order": 5,
+        "deliverable": "Финальные V05/V11/V13 и V14/stage exits",
+        "gate": "Frozen источники; полная исходная приёмка S0-S6, включая required seeds/saves/backends/2k и численные performance/memory/queue условия."
+      }
+    ],
+    "counters_unchanged": {
+      "accepted_packages": 35,
+      "total_packages": 42,
+      "open_execution_cards": 23
+    },
+    "forecast_gate": "Прогноз пересчитать после фиксации трёх контрактов и таблицы повторного использования/дублей; оценивать оставшуюся реализацию, сборки и обязательный последовательный runtime отдельно. Не обещать дату или процент экономии без измерений."
+  },
+  "prior_next_action_before_execution_optimization_2026_12_11": "B05 remaining native9(O39-O45,O50/O51) all strict mandatory components PASS on current canonical Release;source/config/qualified world restoration exact. Together with scoped O37/O38/O46-O49 receipts all15 coordinator native cases now have individual evidence across source checkpoints. Do not equate this with current-source aggregate/C07/C08 acceptance. Next finite current dependency/source reuse qualification,callback-only31 physical consumers,same-call source/owner/hot/context joins,C06 genuine omission/passive/restoration and C08 complete receipt. All817 individual physical positions remain complete;full original S0-S6 scope/exits and package counters unchanged,no audit restart."
 }
