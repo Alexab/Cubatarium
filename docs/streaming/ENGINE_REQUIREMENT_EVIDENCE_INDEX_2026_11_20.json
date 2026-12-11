@@ -6399,6 +6399,12 @@
       "certificate": "S4_02_A05_N14_M04_II_B05_PAIR_POINTS_PROGRESS_2026_12_11.json",
       "status": "MEASURED_ORIGINAL_PAIR4_REFUSAL_POINTS_NOT_RECOVERY_ACCEPTANCE",
       "B05_qualified": false
+    },
+    {
+      "id": "S4.02.A05.N14.M04.II.B05.PAIR159",
+      "certificate": "S4_02_A05_N14_M04_II_B05_PAIR159_PROGRESS_2026_12_11.json",
+      "status": "PASS_ORIGINAL_PAIR159_SCOPED_CURRENT_AGGREGATE_OPEN",
+      "B05_qualified": false
     }
   ],
   "completed_handoff": {
@@ -13771,5 +13777,15 @@
     },
     "status": "MEASURED_ORIGINAL_PAIR4_REFUSAL_POINTS_NOT_RECOVERY_ACCEPTANCE",
     "B05_complete": false
+  },
+  "pair159_progress_2026_12_11": {
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PAIR159_PROGRESS_2026_12_11.json",
+      "sha256": "445e0bad39f6d7b6cf426c823884d4748c4dbf94104e3a191f167883a7478606",
+      "bytes": 163053
+    },
+    "status": "PASS_ORIGINAL_PAIR159_SCOPED_CURRENT_AGGREGATE_OPEN",
+    "B05_complete": false,
+    "remaining_original_positions": 86
   }
 }
