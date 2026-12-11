@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <glm/glm.hpp>
 #include <memory>
+#include "World/Streaming/ColumnInterestDomain.h"
 
 namespace cutum
 {
@@ -22,6 +23,11 @@ struct ColumnRetentionOwnerSource
   {return world&&streaming&&manager&&persistence&&!clock.expired()&&owned_service&&covered==31&&!(owners&~covered)&&
     frame!=UINT64_MAX&&streaming_revision&&streaming_revision!=UINT64_MAX;}
   bool MustRetain() const noexcept {return !Known()||owners!=0;}
+  // Valid only for this borrowed source's focus/radius. Consumers still bind
+  // it to the actual world/frame with IsColumnRetentionOwnerSourceCurrent.
+  // Other coarse owners require their own producer ceilings.
+  std::optional<uint64_t> InterestColumnsUpper() const noexcept
+  {return Known()?ColumnInterestDomain::Read(focus,radius).ColumnsUpper():std::nullopt;}
   bool Same(const ColumnRetentionOwnerSource &s) const noexcept
   {
     return world==s.world&&streaming==s.streaming&&manager==s.manager&&persistence==s.persistence&&

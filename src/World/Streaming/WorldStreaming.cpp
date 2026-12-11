@@ -6227,7 +6227,7 @@ std::optional<bool> UWorldStreaming::QueryColumnRetentionOwnerCell(ColumnRetenti
   switch(cell)
   {
   case ColumnRetentionOwnerCell::Interest:
-    return std::max(std::abs(int64_t(column.x)-focus.x),std::abs(int64_t(column.y)-focus.z))<=std::max(0,radius);
+    return ColumnInterestDomain::Read(focus,radius).Contains(column);
   case ColumnRetentionOwnerCell::Terrain: return world.GetBlockWorld().GetChunkManager().HasResidentTerrainColumn(ground); // Actual resident terrain retention guard.
   case ColumnRetentionOwnerCell::Generation: return ChunkScheduler&&ChunkScheduler->IsPending(ground);
   case ColumnRetentionOwnerCell::Relight: return world.IsAsyncRelightColumnInFlight(column);

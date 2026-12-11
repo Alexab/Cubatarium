@@ -1,0 +1,17 @@
+{
+  "status": "REGISTERED_BEFORE_INTEREST_SOURCE_IMPLEMENTATION",
+  "path": "S4.02/A05/N14/M06/K02/Interest",
+  "parent": "S4_02_N14_M06_FINITE_DOMAIN_CONTRACT_2026_12_12.json K02",
+  "baseline_head": "6ef91064b",
+  "scope": "First of five actual coarse producer contributions:exact supported signed column interest domain. Terrain,generation,async relight,IO and complete K02 remain OPEN. No default/global N claim.",
+  "implementation": "Shared fixed allocation-free interest rectangle used by the real QueryColumnRetentionOwnerCell Interest predicate and borrowed ColumnRetentionOwnerSource::InterestColumnsUpper. Clamp negative radius to0 exactly as before;clip to signed int column keys;checked uint64 multiplication. No per-record/fixed-owner fields,admission quota or retirement behavior change.",
+  "cases": ["Exact cardinality for ordinary radius and clipped signed endpoint/corner inputs","Independent old Chebyshev predicate against actual production guard over exhaustive small grid plus all signed endpoint combinations","Actual same-call source,world/frame/input currentness and eight passive reads under ordinary refusal with zero allocations/unchanged strong owners","Missing coverage/expired source rejects upper-bound qualification;foreign/stale actual world source rejected by existing currentness validator","Original M01 guard/retirement/AIR/generation/relight/IO source route remains PASS at changed source","Exact source projection proves only Interest branch changed;other four guard branches unchanged;canonical current Release provenance"],
+  "commands": ["LOCAL_ENV.ps1 first","cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8","world_owned_storage_test.exe --column-interest-domain-bound <fresh-report>","world_owned_storage_test.exe --column-retention-owner-source <fresh-report>","python -B tools/release_build_with_provenance.py"],
+  "timeouts_seconds": {"build_or_process":1200,"canonical":2400},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-interest-r1",
+  "preserved": "No claimed all-coarse limit from96:player relight/retry have distinct admission paths requiring K02 conservation proof. Completed slots/work credits are distinct from outstanding request owners. Reuse accepted M01-M05/N09-N13 at exact dependencies,no full audit/native replay.",
+  "interest_complete": false,
+  "K02_complete": false,
+  "M06_complete": false,
+  "full_S0_S6_complete": false
+}

@@ -1,0 +1,11 @@
+{
+  "status": "REGISTERED_BEFORE_CORRECTED_FIXTURE_BUILD",
+  "path": "S4.02/A05/N14/M06/K02/Interest",
+  "original_attempt": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-interest-r1/build/outcome.json",
+  "failure": "MSVC C2248:fixture called private QueryColumnRetentionOwnerCell. No engine execution or numeric failure occurred.",
+  "correction": "Fixture uses existing public ReadColumnRetentionOwnerSource and tests its actual Interest owner bit plus complete source. That factory invokes the exact same private production guard. Domain/formulas/thresholds/production source and visibility unchanged. All187615 guard comparisons and eight passive reads retained.",
+  "command": "LOCAL_ENV.ps1 then python -B docs/streaming/readers/n14_m06_k02_interest_r2_run.py",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-interest-r2",
+  "K02_complete": false,
+  "M06_complete": false
+}

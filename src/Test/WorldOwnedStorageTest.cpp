@@ -22,6 +22,7 @@
 #include "Test/TerrainDirectProducerSourceFixture.h"
 #include "Test/DirectTerrainWorldSourceFixture.h"
 #include "Test/ColumnRetentionOwnerSourceFixture.h"
+#include "Test/ColumnInterestDomainFixture.h"
 #include "Test/ColumnMetadataOwnerSourceFixture.h"
 #include "Test/ColumnRetrySampleSourceFixture.h"
 #include "Test/ColumnRecordBirthSourceFixture.h"
@@ -458,6 +459,11 @@ int main(int argc,char **argv){
     if(argc==3&&std::string(argv[1])=="--column-metadata-owner-source")
     {
       const auto result=cutum::CooperativeTerrainLifecycleSourceProbe::RunMetadata(argv[2]);
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
+    if(argc==3&&std::string(argv[1])=="--column-interest-domain-bound")
+    {
+      const auto result=cutum::RunColumnInterestDomainBound();
       std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
     }
     if(argc==3&&std::string(argv[1])=="--column-retention-owner-source")
