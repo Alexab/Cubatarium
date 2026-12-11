@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "Finish B01-B04 affected-source dependency joins and C01-C08/E01-E09/G01-G12 exact mapping, then independent C08 aggregate and committed witness. Keep M04 4/8 until B05 fully accepted.",
+  "next_action": "C07: resolve exact57 native dependency rows in native57-dependency-decisions.json by group g02(1),g03(4),g04(10),g05(32),legacy-enclosure(6),trusted(4). Review only listed changed production functions against each original physical fixture; reuse with exact exclusion/equivalence evidence or run affected original case on current canonical Release. Then independent C08 source/raw/allocation/owner/queue/consumer/control/restoration aggregate plus committed witness. M04 remains4/8; all S0-S6 retained.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -14196,6 +14196,15 @@
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C08_EVIDENCE_INVENTORY_R3_2026_12_11.json",
       "sha256": "5ced27e6b714ff96d877a1a2fe9400f309d1a6a8c8200ee00ce4dddb05f8d57f",
       "bytes": 57287
+    },
+    "B05_complete": false
+  },
+  "b05_c07_predecessor_release_2026_12_11": {
+    "status": "PASS_CURRENT_PREDECESSOR_RELEASE54_AND_CURRENT42_MAPPING_C07_NATIVE57_DECISIONS_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C07_PREDECESSOR_RELEASE_PROGRESS_2026_12_11.json",
+      "sha256": "bb39fb183f1eca27c160aeaac871316664ad7192e514ca6eb9574adfc3cf321f",
+      "bytes": 2387
     },
     "B05_complete": false
   }

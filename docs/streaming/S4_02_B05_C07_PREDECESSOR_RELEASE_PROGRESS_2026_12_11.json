@@ -1,0 +1,41 @@
+{
+  "status": "PASS_CURRENT_PREDECESSOR_RELEASE54_AND_CURRENT42_MAPPING_C07_NATIVE57_DECISIONS_OPEN",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C07_PREDECESSOR_RELEASE_CONTRACT_2026_12_11.json",
+    "sha256": "d27f1bcec525eeeb1addfad3d7eb75f7836b2d0110eb1684d2637b38a4039213",
+    "bytes": 2522
+  },
+  "summary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-predecessor-release-r1\\summary.json",
+    "sha256": "4dcb8cd574f1bfdf0a9be2509e4162056a6de4e4a096331ddc01d5ed07dc2806",
+    "bytes": 36151
+  },
+  "independent_verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-predecessor-release-r1\\independent-verification.json",
+    "sha256": "175a4954e13ba07f2810ff238a8f66a8c3ae73b711dcd3ec9eac85004fd7cf96",
+    "bytes": 3690
+  },
+  "source_requirement_map": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c08-requirement-map-r1\\map.json",
+    "sha256": "906fca01695bc5947c0c3d9f44abd2fb20517a5da6b17e8bae2fd366c8652e23",
+    "bytes": 31346
+  },
+  "native57_dependency_decisions": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-predecessor-release-r1\\native57-dependency-decisions.json",
+    "sha256": "776ee39abd5ad923ef08d4635e68180b894425014aca77f735e0f69ac9f1eb10",
+    "bytes": 103783
+  },
+  "current_release_routes": 6,
+  "current_flow_positive_cases": 19,
+  "original_flow_cutoffs_passed": 40,
+  "original_flow_request_arrays_identical": true,
+  "current_isolation_cases": 8,
+  "current_isolation_entire_raw_equal": true,
+  "actual_processes": 54,
+  "B05_complete": false,
+  "C07_complete": false,
+  "C08_complete": false,
+  "full_S0_S6_complete": false,
+  "packages_newly_closed": 0,
+  "next_action": "C07: resolve exact57 native dependency rows in native57-dependency-decisions.json by group g02(1),g03(4),g04(10),g05(32),legacy-enclosure(6),trusted(4). Review only listed changed production functions against each original physical fixture; reuse with exact exclusion/equivalence evidence or run affected original case on current canonical Release. Then independent C08 source/raw/allocation/owner/queue/consumer/control/restoration aggregate plus committed witness. M04 remains4/8; all S0-S6 retained."
+}

@@ -1,0 +1,18 @@
+{
+  "status": "REGISTERED_BEFORE_EXECUTION",
+  "baseline": "222401d236f57b3038c3976fbd9f57d976cb8fce",
+  "scope": "Affected B01-B04 current Release routes, exact Flow19 allocation membership and original40 refusal positions, original8 actual world-isolation routes. This is a C07 dependency leaf, not complete B03 native57 reuse proof or B05/C08 acceptance.",
+  "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test root_storage_source_test column_flow_scheduler_test --parallel 8",
+  "environment": "LOCAL_ENV.ps1, CUBATARIUM_FORCE_CPU=1; original diagnostic/audit/source/trace overlays cleared per child",
+  "routes": ["--column-flow-record-writers", "--column-record-birth-source", "--column-record-writer-provenance", "world_owned_storage_test.exe <raw>", "root_storage_source_test.exe <raw>", "column_flow_scheduler_test.exe"],
+  "flow_membership": "Original request-size arrays in a05-n14-m04-b04-c07-final-r1/routes/full19/raw.json; every ordered array must remain identical. Fresh process per each original prefix via --column-flow-record-writers-case <index> <prefix> <raw>; all40 required, no recalculated or reduced cutoff list.",
+  "world_isolation": "Original8 actual cases and accepted raw references in a05-n14-m04-b04-c07-dependencies-r2/registration.json; --relit-world-isolation <first|relight|seam|promote> <full|flat> <raw>; require complete raw equality, zero query requests, owner_ticket_and_source_preserved.",
+  "gates": ["Release build exit0", "frozen src/cmake/shaders/tools/build inputs", "archive exact tested binaries", "every process exit0 without timeout", "common D1-D5 all passed and actual node/sentinel304 fixed344 world19744/coallocated19760", "writer provenance P1-P3 and three actual boundary checks", "Flow19 original request arrays identical and actual source/retry pass", "Flow40 original cutoff identities each passed, accepted owner/data and same-input retry preserved", "world/root original PASS criteria", "scheduler original OK", "eight isolation complete raw equalities"],
+  "limits_seconds": {"build":1200,"each_process":1200},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/b05-c07-predecessor-release-r1",
+  "execution": "Serial stop on unexpected FAIL; preserve all outcomes; no production/fixture edits during checks. Historical failures and accepted receipts remain unchanged. No native launches in this leaf.",
+  "B05_complete": false,
+  "C07_complete": false,
+  "C08_complete": false,
+  "full_S0_S6_complete": false
+}
