@@ -8355,8 +8355,8 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
     try { PendingGpuApplies.emplace_back(); }
     catch (const std::bad_alloc &) { return 0; }
     PendingGpuApplies.back() = std::move(GpuDelivery_->pending);
-    ResetGpuDelivery();
     TouchPendingGpuIndex();
+    ResetGpuDelivery();
   }
   if (GpuDelivery_->waiting)
   {
