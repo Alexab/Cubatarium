@@ -1,0 +1,280 @@
+{
+  "status": "PASS_SCOPED_CURRENT_STL_PROFILE_8_RELEASE_CHECKS_D5_RESOLVED",
+  "tested_head": "a2f5b0acfa255463feb20306cc08ac1075968d8f",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\STL_202609_QUALIFICATION_CONTRACT_2026_12_11.json",
+    "sha256": "43228e5630535bb2752327f44596628501c92e2fa4b92a2677602421df49a034",
+    "bytes": 2574
+  },
+  "summary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\stl202609-qualification-r1\\summary.json",
+    "sha256": "930187c765fa4fe0c074fb10c613b9c88712ec705eb81a036f78e8b91c9f41e2",
+    "bytes": 8504
+  },
+  "build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\stl202609-qualification-r1\\build\\outcome.json",
+    "sha256": "4b4824ad3174b781b51ccd60887bb9bc01477191040a62653fc9d87e61240129",
+    "bytes": 869
+  },
+  "version_guard_preservation": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\stl202609-qualification-r1\\version-gate-preservation.json",
+    "sha256": "e5e83680e0ae5516c0b827c084fcf6ecba0be04b5e643bd083764d00589ef2b4",
+    "bytes": 1983
+  },
+  "sources": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\RootStorageSource.h",
+      "sha256": "820042cbd8b929364a18caa267cc1179730ffef8c3377d955b78ffe6da4b42fe",
+      "bytes": 10211
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\RootStorageSource.cpp",
+      "sha256": "18d7af4d9c4409b6ab89dcac448137fb6800aceaae1703daf2ed2b3ab172b259",
+      "bytes": 921
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\StlSourceStorage.h",
+      "sha256": "8ee091a764a02238cf252cf37ad070db8c04b5ba2b7eb081ffed8a542b7772cc",
+      "bytes": 4773
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\ResourcePacks\\MutableMergeRetainedSource.h",
+      "sha256": "9a687e4e4c14cb82c2e729b4586e7f6a7053e45f19d7a7771ba4fa79f60be306",
+      "bytes": 60364
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\WorldGen\\Core\\ResourceBlockAppendSourceEnvelope.h",
+      "sha256": "058552d762d49e2d51ee97502595a99d70b759dcf3e71134b406850f4bfad743",
+      "bytes": 2224
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\WorldGen\\Core\\TextureOverrideSourceEnvelope.h",
+      "sha256": "96df738b2435beab5b1b831484b229dc725f465318095f376e0049529f730cf2",
+      "bytes": 2773
+    }
+  ],
+  "binaries": {
+    "root_storage_source_test": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\stl202609-qualification-r1\\tested-root_storage_source_test.exe",
+      "sha256": "950620bbcde64aeca86601b0f19b30fc31d89a712b7097127c3c578d77d1d263",
+      "bytes": 13506560
+    },
+    "world_owned_storage_test": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\stl202609-qualification-r1\\tested-world_owned_storage_test.exe",
+      "sha256": "6350921d70de813ec8f4ce434c72bfeb311d6c78cbdbba9c94db5c0c285e25bf",
+      "bytes": 16461312
+    },
+    "worldgen_scatter_block_resolve_test": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\stl202609-qualification-r1\\tested-worldgen_scatter_block_resolve_test.exe",
+      "sha256": "c5a24a7ed870cb677ef9c730f846200247205d6909ddb61ec3da55acb8635ed9",
+      "bytes": 3397120
+    }
+  },
+  "rows": [
+    {
+      "case": {
+        "exe": "root_storage_source_test",
+        "args": [],
+        "gate": "physical factory request containment, shared/weak lifetime, constructor refusals, aliases/origins/unknown/overflow, passive allocate0"
+      },
+      "process_ok": true,
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\stl202609-qualification-r1\\case01.json",
+        "sha256": "5fb3e2bc620a8f84faf4bb67305e1ef36c753d99e515b5e8d761ab5187333257",
+        "bytes": 1765
+      },
+      "status": "PASS",
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\stl202609-qualification-r1\\case01\\outcome.json",
+        "sha256": "9159ffafc16d31c892568ef2e7a110ff689d6e3b32a8a82eacd47047daf61519",
+        "bytes": 838
+      }
+    },
+    {
+      "case": {
+        "exe": "world_owned_storage_test",
+        "args": [
+          "--column-record-birth-source"
+        ],
+        "gate": "D1-D5 including unchanged304/344/19744/19760 and passive/context tests"
+      },
+      "process_ok": true,
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\stl202609-qualification-r1\\case02.json",
+        "sha256": "f0d0d2de3b9450924fdccb78def34767c283f91dd9211e41502ef1f20b109da4",
+        "bytes": 7275
+      },
+      "status": "PASS_FOCUSED_M04_I_COMMON_SOURCE_REQUIRES_AFFECTED_CONTROL_AND_COMMITTED_WITNESS",
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\stl202609-qualification-r1\\case02\\outcome.json",
+        "sha256": "37ab8923430ceb5c1e588fc86f1434cdb31409c10654d8e2fb0bba655bca014a",
+        "bytes": 869
+      }
+    },
+    {
+      "case": {
+        "exe": "world_owned_storage_test",
+        "args": [
+          "--column-record-writer-provenance"
+        ],
+        "gate": "real producer accounting/context/passive/root pricing"
+      },
+      "process_ok": true,
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\stl202609-qualification-r1\\case03.json",
+        "sha256": "2a1f0a760e1fae5d3a12da465eff82515e1b79b800d64052f2618a2e8c6e66f2",
+        "bytes": 1483
+      },
+      "status": "PASS_FOCUSED_WORLD_PRODUCER_SOURCE_REQUIRES_FULL_B03_NATIVE_AND_COMMITTED_WITNESS",
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\stl202609-qualification-r1\\case03\\outcome.json",
+        "sha256": "103b8e7784aa05d9bf36c549d029d9efc32a284bc159e4a814d36d6156851c43",
+        "bytes": 873
+      }
+    },
+    {
+      "case": {
+        "exe": "world_owned_storage_test",
+        "args": [
+          "--column-flow-source-contexts"
+        ],
+        "gate": "accepted Flow source contexts/passive and exact layout"
+      },
+      "process_ok": true,
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\stl202609-qualification-r1\\case04.json",
+        "sha256": "a496dd87ebee44c3c8922a54067f93c351f48c7e684c1b788744bfddb6bf3b96",
+        "bytes": 3922
+      },
+      "status": "PASS_ORIGINAL_B04_C06_CONTEXTS_REQUIRES_GENUINE_OMISSION_AND_FULL_B04",
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\stl202609-qualification-r1\\case04\\outcome.json",
+        "sha256": "7fd5600bf26d88e97b0cb20388074db0a8ae52f8f7feeffbd0ae44e372a245bd",
+        "bytes": 870
+      }
+    },
+    {
+      "case": {
+        "exe": "worldgen_scatter_block_resolve_test",
+        "args": [
+          "--mutable-merge-retained-source"
+        ],
+        "gate": "current same-owner source covers independently observed retained allocations; unknown inputs remain unknown"
+      },
+      "process_ok": true,
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\stl202609-qualification-r1\\case05.json",
+        "sha256": "2e366107c8df7000759ebb7e9bd0cb787ef3777150d968f19392a6d9c4f510db",
+        "bytes": 9137
+      },
+      "status": "PASS_SCOPED_KNOWN_REBUILD_RETAINED_SOURCE",
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\stl202609-qualification-r1\\case05\\outcome.json",
+        "sha256": "6acff1a47ae53f497abd05203dc76c570b395b1b03dd643ee672d2c714117eb4",
+        "bytes": 883
+      }
+    },
+    {
+      "case": {
+        "exe": "worldgen_scatter_block_resolve_test",
+        "args": [
+          "--mutable-merge-stock-source"
+        ],
+        "gate": "real stock mutation source/retained accounting"
+      },
+      "process_ok": true,
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\stl202609-qualification-r1\\case06.json",
+        "sha256": "3bfe180562e165f3ff5aeafa27dcda33b8051230c383819205883f84a6facd9c",
+        "bytes": 22332
+      },
+      "status": "PASS_SCOPED_STOCK_MUTABLE_SOURCE",
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\stl202609-qualification-r1\\case06\\outcome.json",
+        "sha256": "5bab920d10d33a5bdd6b9e652bcddf11f9129e9fee7ab312e0173da70d0c2e9f",
+        "bytes": 883
+      }
+    },
+    {
+      "case": {
+        "exe": "worldgen_scatter_block_resolve_test",
+        "args": [
+          "--resource-block-append-source"
+        ],
+        "gate": "actual append allocations remain bounded by original model"
+      },
+      "process_ok": true,
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\stl202609-qualification-r1\\case07.json",
+        "sha256": "3260cc85eff4216ecf06c5aaeac35ab23972e831ed914b40a65030170bae6904",
+        "bytes": 19290
+      },
+      "status": "PASS_SCOPED_PRIVATE_APPEND_SOURCE",
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\stl202609-qualification-r1\\case07\\outcome.json",
+        "sha256": "a63ebe46194f30796ca4c319d211eddb0129773f8b6ad7cdf39e7551818b73e4",
+        "bytes": 885
+      }
+    },
+    {
+      "case": {
+        "exe": "worldgen_scatter_block_resolve_test",
+        "args": [
+          "--texture-override-source"
+        ],
+        "gate": "actual JSON/YAML conversion/counter source envelope"
+      },
+      "process_ok": true,
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\stl202609-qualification-r1\\case08.json",
+        "sha256": "fe567622d59032bb1d89f0c313e01c8a3222143a4cd11f5002b2eb8e1d551ff3",
+        "bytes": 4274
+      },
+      "status": "PASS_SCOPED_OVERRIDE_SOURCE_HANDOFF",
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\stl202609-qualification-r1\\case08\\outcome.json",
+        "sha256": "55056a10294e626b82efdbf12adf9d091a4f657c766807cf5340f56643917bbd",
+        "bytes": 881
+      }
+    }
+  ],
+  "D5_layout": {
+    "compiler": 1952,
+    "fixed_source": 344,
+    "independent_world_coallocation_size": 19760,
+    "iterator_debug_level": 0,
+    "node": 304,
+    "root_coallocated": [
+      19760,
+      2600,
+      1112,
+      5200,
+      32
+    ],
+    "root_objects": [
+      19744,
+      2584,
+      1096,
+      5184,
+      16
+    ],
+    "root_supported": true,
+    "sentinel": 304,
+    "stl_update": 202609,
+    "stl_version": 145,
+    "world_coallocated_expected": 19760,
+    "world_expected": 19744
+  },
+  "root_observed_factories": 5,
+  "root_selected_final_live": 0,
+  "profile_scope": "Exact Windows64 MSVC STL145/update202609 iterator-debug0; existing C++17 model restrictions retained.202604 supported as before. Formulas/thresholds unchanged, unknown versions remain refused. Selected source/representation paths qualified, not blanket reuse of all engine/native/performance receipts.",
+  "D5_complete": true,
+  "C06_complete": false,
+  "C08_complete": false,
+  "B05_complete": false,
+  "full_S0_S6_complete": false,
+  "new_build_batches": 1,
+  "new_process_checks": 8,
+  "packages_newly_closed": 0,
+  "next_action": "Resume remaining B05 C06: coordinator-specific foreign/missing/stale/expired/frame/epoch/owner/input/overflow contexts and passive8-query joins, using newly passing common D1-D5/producer/Flow receipts by exact dependencies. Preserve genuine E01 omission/restoration receipts and all31 callback/817 cutoff/15 native individual evidence; finish dependency reuse/affected-execution table and independent C08 reader. Full S0-S6 and original thresholds retained; no full accepted audit restart."
+}

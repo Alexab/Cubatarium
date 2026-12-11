@@ -11649,7 +11649,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "Register finite202609 ABI qualification for the six exact guard files and affected existing Release fixtures. Preserve202604 support, all original byte thresholds and unknown-profile refusal; prove current representations/lifecycles before enabling202609. Then rerun D5 and affected C06 context/passive checks and finish B05 dependency table/C08. No full audit restart or package closure.",
+  "next_action": "Resume remaining B05 C06: coordinator-specific foreign/missing/stale/expired/frame/epoch/owner/input/overflow contexts and passive8-query joins, using newly passing common D1-D5/producer/Flow receipts by exact dependencies. Preserve genuine E01 omission/restoration receipts and all31 callback/817 cutoff/15 native individual evidence; finish dependency reuse/affected-execution table and independent C08 reader. Full S0-S6 and original thresholds retained; no full accepted audit restart.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -11858,6 +11858,15 @@
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_D5_LAYOUT_PROFILE_PROGRESS_2026_12_11.json",
       "sha256": "5ea111c317470e74c194ea4d4d579b0d16567ccb5846d9811af3f86bbbe79639",
       "bytes": 4611
+    },
+    "B05_complete": false
+  },
+  "stl202609_qualification_2026_12_11": {
+    "status": "PASS_SCOPED_CURRENT_STL_PROFILE_8_RELEASE_CHECKS_D5_RESOLVED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\STL_202609_QUALIFICATION_PROGRESS_2026_12_11.json",
+      "sha256": "a443763b4d4b4914713d92ab494dce6045172cee8982737eabf91d7bf9dfb0f4",
+      "bytes": 12188
     },
     "B05_complete": false
   }
