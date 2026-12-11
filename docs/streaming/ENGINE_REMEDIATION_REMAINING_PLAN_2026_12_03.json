@@ -11649,7 +11649,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "B05 callback physical continuation inventory complete individually. Build exact dependency/reuse table for31 callback,817 cutoff and15 native receipts; execute only affected/missing cases. Finish same-call/source/owner/context/hot/recovery joins, C06 actual omission/passive/restoration controls, C08 aggregate. No new full audit; preserve OPT01-04 and all S0-S6 obligations.",
+  "next_action": "Expose exact D5 node/sentinel/fixed-source/root object/coallocation/profile operands before asserting the historical layout baseline; identify actual cause from current source/ABI, without relaxing root storage accounting. Preserve genuine E01 omission FAIL, restored E01 PASS and D1-D4 raw. Then complete coordinator-specific contexts/passive joins, dependency reuse table and C08. All S0-S6 retained.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -11840,6 +11840,15 @@
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_FLAT_PUBLICATION_PROGRESS_2026_12_11.json",
       "sha256": "7e5ecfdcc4dc3f3ef6e3e67902851d481c41a2a022cf9f37373b00cf6c4c41ed",
       "bytes": 3601
+    },
+    "B05_complete": false
+  },
+  "b05_c06_e01_control_2026_12_11": {
+    "status": "PASS_SCOPED_E01_GENUINE_OMISSION_AND_EXACT_RESTORATION_COMMON_D5_LAYOUT_FAIL_C06_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C06_E01_CONTROL_PROGRESS_2026_12_11.json",
+      "sha256": "3febef65b4674926fa2413e534e6f9562bcf569ebf27f4d8f13b89307cc4391e",
+      "bytes": 4864
     },
     "B05_complete": false
   }

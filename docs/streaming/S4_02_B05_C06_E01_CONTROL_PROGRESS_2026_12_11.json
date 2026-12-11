@@ -1,0 +1,105 @@
+{
+  "status": "PASS_SCOPED_E01_GENUINE_OMISSION_AND_EXACT_RESTORATION_COMMON_D5_LAYOUT_FAIL_C06_OPEN",
+  "source_head": "a89741d166e1041d04be662ae0d4811f5ba9a4e6",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C06_E01_CONTROL_CONTRACT_2026_12_11.json",
+    "sha256": "be5f3b456914bfb3717b74102562c34b36a5683b07123746d82d112db117a430",
+    "bytes": 1542
+  },
+  "omission_gates": {
+    "expected_failure": true,
+    "semantic_missing": true,
+    "common": true,
+    "data": true,
+    "held": true,
+    "record": true,
+    "original_array": true
+  },
+  "omission_raw": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c06-e01-control-r1\\omission.json",
+    "sha256": "a37f6a6ca3e1cb151d21b2c9572cab3cc1af76da1392be7a8d56bae66796bfc4",
+    "bytes": 1621
+  },
+  "restored_raw": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c06-e01-control-r1\\restored.json",
+    "sha256": "91403d4f1359e68aba6ea9d4a8ef989c015b11434e34c06c528cbbbeb380fb51",
+    "bytes": 1699
+  },
+  "source_restoration": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c06-e01-control-r1\\source-restoration.json",
+    "sha256": "2664ee058b78bc8161751cce850a3152eb212127d24755f14cbe2106a678234e",
+    "bytes": 535
+  },
+  "source": {
+    "path": "C:\\Projects\\Cubatarium\\src\\World\\Streaming\\ChunkEmergeCoordinator.cpp",
+    "sha256": "4cd280c82d4b4d9a3cf512eb07e28db8ad6a71bcabba80817fe635adaa3fc5c4",
+    "bytes": 346025
+  },
+  "omitted_source": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c06-e01-control-r1\\omitted-coordinator.cpp",
+    "sha256": "b3a8da81e095836334c8ac1dfd68c8646b718450f00b5c6686a165d44c5da7c8",
+    "bytes": 346093
+  },
+  "omitted_binary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c06-e01-control-r1\\omitted-world-owned-storage.exe",
+    "sha256": "6aa4b439b333986fce09675e937c6746eed2872309916ee5b23250d57ec7d2cf",
+    "bytes": 16424960
+  },
+  "restored_binary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c06-e01-control-r1\\restored-world-owned-storage.exe",
+    "sha256": "e7a8a889040b3a892d1db219804637fa83af19a318fc96ebae73cc2602d16000",
+    "bytes": 16424960
+  },
+  "builds": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c06-e01-control-r1\\omission-build\\outcome.json",
+      "sha256": "368412994e844cee85838dcc8b3a5a0bb1549e40284fc73ca0418b8dac96c1eb",
+      "bytes": 782
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c06-e01-control-r1\\restoration-build\\outcome.json",
+      "sha256": "6b9abe4d7d542351ebd1c823fa363f93e80a9cd44c8be02f47569c93476c2106",
+      "bytes": 791
+    }
+  ],
+  "controls": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c06-e01-control-r1\\omission\\outcome.json",
+      "sha256": "af5bda1b75ab1dea11737c29cb6eb9aab6bf6c5d39d4ec1561d789f2486adc41",
+      "bytes": 879
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c06-e01-control-r1\\restored\\outcome.json",
+      "sha256": "aad92be972c5b1b671bd3b2fb01294c3345164e37f7efb1e7a4dd03dc983fbef",
+      "bytes": 879
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c06-e01-control-r1\\common-birth\\outcome.json",
+      "sha256": "39e38e80e48da247ce536d829c1a37fab15da118f9f04ad00c0cdb7c60bbcd47",
+      "bytes": 858
+    }
+  ],
+  "common_fixture": {
+    "raw": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c06-e01-control-r1\\common-birth.json",
+      "sha256": "5c57b80f6dd51f3db25419d12bb0343b4c5f8d0d3b55e05213304ef7e6a844f0",
+      "bytes": 6204
+    },
+    "passed_cases": [
+      "D1",
+      "D2",
+      "D3",
+      "D4"
+    ],
+    "unexpected_fail": "fixed source state priced in actual world/root coallocation with unchanged304-byte nodes",
+    "D5_complete": false
+  },
+  "new_builds": 2,
+  "new_process_checks": 3,
+  "unexpected_failures": 1,
+  "C06_complete": false,
+  "C08_complete": false,
+  "B05_complete": false,
+  "full_S0_S6_complete": false,
+  "next_action": "Expose exact D5 node/sentinel/fixed-source/root object/coallocation/profile operands before asserting the historical layout baseline; identify actual cause from current source/ABI, without relaxing root storage accounting. Preserve genuine E01 omission FAIL, restored E01 PASS and D1-D4 raw. Then complete coordinator-specific contexts/passive joins, dependency reuse table and C08. All S0-S6 retained."
+}
