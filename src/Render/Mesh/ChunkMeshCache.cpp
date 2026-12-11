@@ -1984,8 +1984,7 @@ void UChunkMeshCache::FillLitApplyMeshProbe(glm::ivec3 chunk_coord,
   out.inflight = ActiveMeshSourceRevision.find(chunk_coord) !=
                  ActiveMeshSourceRevision.end();
   out.soft_defer = SoftDeferHeld.count(chunk_coord) > 0;
-  EnsurePendingGpuIndex();
-  out.gpu_pending = PendingGpuIndex.find(chunk_coord) != PendingGpuIndex.end();
+  out.gpu_pending = IsPendingGpuApply(chunk_coord);
 }
 
 bool UChunkMeshCache::ChunkHasStaleDarkFaces(glm::ivec3 chunk_coord,
@@ -11297,8 +11296,13 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
     ApplyMeshResult(world, registry, std::move(result), defer_delivery);
     return;
   }
-  const bool retain_apply_owner =
-      defer_delivery && completed_physical_geometry && !proven_no_draw;
+  const bool completed_flat_geometry =
+      world.GetLightingConfigurationIdentity() == static_cast<uint64_t>(LightingMode::Flat) &&
+      result.lightInputs == MeshLightInputs::Baked && result.InputStampsValid &&
+      stale_reason == MeshApplyStaleInputReason::Ok &&
+      !result.GpuExtractPending && !result.PendingSnapshot;
+  const bool retain_apply_owner = defer_delivery &&
+      (completed_physical_geometry || completed_flat_geometry) && !proven_no_draw;
   const bool new_cpu_drawable = std::any_of(
       result.batches.begin(), result.batches.end(), [](const auto &batch)
       { return !batch.vertices.empty() && !batch.indices.empty(); });
@@ -11649,7 +11653,8 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
       return;
     }
     if (MeshRevisions.Current(result.coord) != result.sourceRevision ||
-        !IsCurrentPhysicalGeometry(world, registry, result))
+        (completed_flat_geometry ? !current_flat_geometry_candidate :
+         !IsCurrentPhysicalGeometry(world, registry, result)))
     {
       *defer_delivery = !TryTransferMeshRetryToDirty(world, result.coord);
       if (!*defer_delivery)
@@ -15612,7 +15617,23 @@ int UChunkMeshCache::DrainMeshCompletions(const UBlockWorld &world,
         };
         const ActiveDeliveryGuard delivery_guard{ActiveMeshDelivery_};
         ActiveMeshDelivery_ = &active;
-        ApplyMeshResult(world, registry, std::move(*next), &refused);
+        const auto publication_before = GetPublishCount(next->coord);
+        const bool decoded_flat =
+            world.GetLightingConfigurationIdentity() == static_cast<uint64_t>(LightingMode::Flat) &&
+            next->lightInputs == MeshLightInputs::Baked &&
+            !next->GpuExtractPending && !next->PendingSnapshot;
+        try { ApplyMeshResult(world, registry, std::move(*next), &refused); }
+        catch (const std::bad_alloc &)
+        {
+          const auto owner = ActiveMeshSourceRevision.find(next->coord);
+          if (!decoded_flat || GetPublishCount(next->coord) != publication_before ||
+              owner == ActiveMeshSourceRevision.end() || owner->second != next->sourceRevision)
+            throw;
+          // Return the same uncommitted completion with its credit; the next
+          // ordinary drain retries validation without rebuilding voxel data.
+          refused = true;
+          LastApplyWasRetainedPrior_ = true;
+        }
       }
       if (!refused)
       {
