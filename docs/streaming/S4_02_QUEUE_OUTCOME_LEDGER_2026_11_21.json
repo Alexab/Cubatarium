@@ -8418,5 +8418,14 @@
     },
     "status": "INCOMPLETE_CALLBACK_BINDING9_MISSING_PHYSICAL_LIGHT_INPUTS",
     "B05_complete": false
+  },
+  "callback_context9_2026_12_11": {
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_CALLBACK_CONTEXT9_PROGRESS_2026_12_11.json",
+      "sha256": "f6e65c501ba0592dc7dbf38616327c1cf40e38db4c28444a1ee100258e41c74b",
+      "bytes": 16624
+    },
+    "status": "INCOMPLETE_CALLBACK_CONTEXT9_WORKER_STILL_OWNS_RESULT",
+    "B05_complete": false
   }
 }
