@@ -86,7 +86,7 @@ struct Regime
   explicit Regime(int n){ChunkDemandCutoverEnabled()=false;ChunkDemandAuthorityEnabled()=n!=0;ChunkDemandCutoverEnabled()=n==2;}
   ~Regime(){ChunkDemandCutoverEnabled()=false;ChunkDemandAuthorityEnabled()=authority;ChunkDemandCutoverEnabled()=cutover;}
 };
-inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false,bool drain=false,bool bind=false,bool context=false,bool worker_wait=false,bool peer_edit=false)
+inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false,bool drain=false,bool bind=false,bool context=false,bool worker_wait=false,bool peer_edit=false,bool consume_retained=false)
 {
   Json out={{"schema","column-coordinator-actual-writers-b05.v1"},{"status","FAIL"},
     {"selected_case",selected},{"selected_prefix",prefix},{"B05_complete",false},
@@ -370,12 +370,13 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
           world.DrainAsyncRelightResults(4,true,true);
           GetColumnFlowExecutor().DrainBudget(world,1,{coord.x,0,coord.z},0);
           CallbackRootSourceProbe::ConsumeCoordinatorDebt(world,8);
-          world.GetMeshService().RebuildDirtyChunksWithStats(world.GetBlockWorld(),world.GetBlockRegistry(),8,8,true,8,50.0,true);
+          world.GetMeshService().RebuildDirtyChunksWithStats(world.GetBlockWorld(),world.GetBlockRegistry(),8,8,true,8,50.0,!consume_retained);
           published=world.HasCurrentChunkSlicePublication(coord)&&
             cache.IsPublishedMeshCurrentForInputs(coord,world.GetBlockWorld())&&
             world.GetMeshService().HasDrawableGreedyMesh(coord);
           auto stage=CallbackRootSourceProbe::CoordinatorContinuationOwner(world,coord);
           stage["worker_wait_enabled"]=worker_wait;stage["worker_idle"]=worker_idle;
+          stage["retained_consumer_enabled"]=consume_retained;
           stage["inflight_before"]=inflight_before;stage["completed_before"]=completed_before;
           stage["inflight_after"]=world.GetAsyncRelightInFlightCount();
           stage["completed_after"]=world.GetRelightCompletedSize();
