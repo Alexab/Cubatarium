@@ -14601,5 +14601,20 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-sea-profile-r1\\committed-progress-witness.json"
+  },
+  "n14_m05_block_origin_progress_2026_12_11": {
+    "status": "PASS_SCOPED_M05_BLOCK_ORIGIN_REMOVAL_AND_RELEASE9",
+    "path": "S4.02/A05/N14/M05/C02",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_BLOCK_ORIGIN_PROGRESS_2026_12_11.json",
+      "sha256": "48482c7a6a205f1b399f7f698acbc7596afb67ad945a2b4638e80fa7e039cafe",
+      "bytes": 3360
+    },
+    "block_origin_and_removal_component_complete": true,
+    "C02_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-block-origin-r2\\committed-progress-witness.json"
   }
 }

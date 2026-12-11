@@ -2528,7 +2528,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M05_C02_BLOCK_ORIGIN_RANGE_ADMISSION_AND_REMOVE_BOUNDS",
+        "current_substep": "N14_II_M05_C02_COMBINED_SOURCE_DOMAIN_CLOSURE",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -3059,7 +3059,7 @@
           "last_completed_case": "M04",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M05_C02_BLOCK_ORIGIN_RANGE_ADMISSION_AND_REMOVE_BOUNDS",
+          "current_substep": "M05_C02_COMBINED_SOURCE_DOMAIN_CLOSURE",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -6893,7 +6893,7 @@
           },
           "M04_complete": true,
           "boundary_repair_execution": {
-            "status": "IN_PROGRESS_C02_BLOCK_ORIGIN_RANGE_ADMISSION_AND_REMOVE_BOUNDS",
+            "status": "IN_PROGRESS_C02_COMBINED_SOURCE_DOMAIN_CLOSURE",
             "contract": {
               "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json",
               "sha256": "2e77750fdf92524125336d04b62df993539b2c86d049e4e4db22827df04fc630",
@@ -7072,9 +7072,8 @@
               "remaining_neighbor_occurrences": 0,
               "scope": "Navigation only;finite cardinality/physical/lifecycle gates remain",
               "remaining_source_closure_work": [
-                "R01 actual slice/block-origin conversion",
-                "R05 callback block origins and checked range admission",
-                "R07 removal-loop bounds"
+                "C02 combined source/domain/identity mapping for existing R01-R07 families",
+                "Source-bound proof for remaining focus/profile-based additions and traversal;explicit unqualified sites if any"
               ],
               "inventory_is_complete_production_bound": false
             },
@@ -7153,6 +7152,21 @@
               "N14_complete": false,
               "full_S0_S6_complete": false,
               "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-sea-profile-r1\\committed-progress-witness.json"
+            },
+            "block_origin_progress": {
+              "status": "PASS_SCOPED_M05_BLOCK_ORIGIN_REMOVAL_AND_RELEASE9",
+              "path": "S4.02/A05/N14/M05/C02",
+              "receipt": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_BLOCK_ORIGIN_PROGRESS_2026_12_11.json",
+                "sha256": "48482c7a6a205f1b399f7f698acbc7596afb67ad945a2b4638e80fa7e039cafe",
+                "bytes": 3360
+              },
+              "block_origin_and_removal_component_complete": true,
+              "C02_complete": false,
+              "M05_complete": false,
+              "N14_complete": false,
+              "full_S0_S6_complete": false,
+              "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-block-origin-r2\\committed-progress-witness.json"
             }
           }
         }
@@ -12007,7 +12021,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C02. Sea-seam policy checked wide slice/profile arithmetic PASS:4860 profiles,1701 band gates,81 face deltas,9 current Release routes and canonical provenance;prior domains retained,4 reader controls rejected. Unsupported profiles give false/-1,valid empty intersections remain empty/count0. Finish actual block-origin conversions at MarkRelit/coordinator callbacks,checked range admission before coalescing where needed,and RemoveColumn inclusive-loop termination;then combined C02 proof. All69 navigation candidates resolved,but no claim of complete production arithmetic inventory/cardinality bound. C03 owner pricing/actual ingress,C04 physical queue/recovery,C05 lifecycle9/same-object clear queues,C06 controls,C07 current native dependencies,C08 aggregate remain OPEN. M05 stays1/8,N14 4/8,A05 13/32,35/42 packages,23 cards;full S0-S6 scope/exits preserved. No audit restart,OS/disk enumeration,Debug,new agents or unsupported native PASS.",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C02 combined closure. Actual MarkRelit/coordinator slice/block origins and RemoveColumn INT_MAX-inclusive traversal repaired;2197 XYZ/13 axis+band/12 interval cases,all retained domains,9 current Release routes,canonical provenance and independent source/build reader PASS. Mixed unsupported MarkRelit batches return before settlement/planning;unsupported overlay/missing-slice targets return before coalescing/admission/cooldown/completion;sea-range checked before coalescing. Preserve original r1 compile FAIL (missing ChunkDimensions include),corrected source r2 PASS. Next: finite final C02 mapping of existing R01-R07 source families to all accepted numeric/identity receipts;prove source bounds for remaining focus/profile-based additions and traversal or identify exact unqualified sites before closing C02. Do not equate69 navigation candidates with full inventory/cardinality bound. C03 full owner pricing/actual ingress,C04 physical queue/recovery,C05 lifecycle9/same-object clear queues,C06 controls,C07 affected native dependencies,C08 aggregate remain OPEN. M05 stays1/8,N14 4/8,A05 13/32,35/42 packages,23 cards;full S0-S6 scope/exits preserved. No audit restart,OS/disk enumeration,Debug,new agents or unsupported native PASS.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -12710,5 +12724,20 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-sea-profile-r1\\committed-progress-witness.json"
+  },
+  "n14_m05_block_origin_progress_2026_12_11": {
+    "status": "PASS_SCOPED_M05_BLOCK_ORIGIN_REMOVAL_AND_RELEASE9",
+    "path": "S4.02/A05/N14/M05/C02",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_BLOCK_ORIGIN_PROGRESS_2026_12_11.json",
+      "sha256": "48482c7a6a205f1b399f7f698acbc7596afb67ad945a2b4638e80fa7e039cafe",
+      "bytes": 3360
+    },
+    "block_origin_and_removal_component_complete": true,
+    "C02_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-block-origin-r2\\committed-progress-witness.json"
   }
 }
