@@ -6375,6 +6375,12 @@
       "B05_qualified": false,
       "M04_qualified": false,
       "N14_qualified": false
+    },
+    {
+      "id": "S4.02.A05.N14.M04.II.B05.C07.NATIVE_O38",
+      "certificate": "S4_02_A05_N14_M04_II_B05_C07_NATIVE_O38_2026_12_11.json",
+      "status": "PASS_SCOPED_CURRENT_CANONICAL_NATIVE_O38_CPU_NOT_B05",
+      "B05_qualified": false
     }
   ],
   "completed_handoff": {
@@ -13711,5 +13717,14 @@
       "bytes": 6934
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-c07-provider-r1/checkpoint-c07-provider-r1/b05-c07-coverage-native-provider.json"
+  },
+  "c07_native_O38_scoped_2026_12_11": {
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE_O38_2026_12_11.json",
+      "sha256": "0dff0c88b6139a4949b31cd93deed51ea0f275fa72ee26aef574ce01d6063dc8",
+      "bytes": 2965
+    },
+    "status": "PASS_SCOPED_CURRENT_CANONICAL_NATIVE_O38_CPU_NOT_B05",
+    "B05_complete": false
   }
 }
