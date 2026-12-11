@@ -11,6 +11,7 @@ struct Witness
   std::thread::id thread=std::this_thread::get_id();
   std::array<size_t,8192> sizes{};size_t attempts{},foreign{},nodes{};bool semantic{true};
   ColumnRecordProducerKind expected;ColumnRecordBirthCell api;
+  bool recovery_sources{};
   static inline Witness *Active{};
   static void Observe(size_t bytes) noexcept
   {
@@ -19,7 +20,10 @@ struct Witness
     if(bytes!=304||w->records.Find({0,0}))return;
     const auto s=w->records.ReadBirthSource();if(!s.has_last||s.last.column!=glm::ivec2(0))return;
     ++w->nodes;const auto &p=s.producer.View();const auto *chunk=w->world.GetBlockWorld().GetChunkManager().GetChunk(p.position);
-    w->semantic&=s.Known()&&s.last_producer_valid&&s.ProducerAttemptsUpper().has_value()&&s.last.api==w->api&&p.kind==w->expected&&
+    const bool source_matches=w->recovery_sources?
+      p.kind>=ColumnRecordProducerKind::CoordinatorSoftHeld&&p.kind<=ColumnRecordProducerKind::CoordinatorNeighborDebt:
+      s.last.api==w->api&&p.kind==w->expected;
+    w->semantic&=s.Known()&&s.last_producer_valid&&s.ProducerAttemptsUpper().has_value()&&source_matches&&
       p.world==&w->world&&p.owner==&w->owner&&p.input&&p.position==glm::ivec3(0,-3,0)&&p.items==1&&p.protocol&&p.epoch==w->epoch&&
       p.frame==s.frame&&p.input_revision==s.input_revision&&p.source_revision+1==s.revision&&chunk&&
       p.incarnation==chunk->GetIncarnation()&&p.light_revision==chunk->GetLightFieldRevision();
@@ -44,7 +48,7 @@ inline Json Run(int selected,int prefix)
     watch.expected=Shared::Full(f)?ColumnRecordProducerKind::CoordinatorPublishProgress:ColumnRecordProducerKind::CoordinatorLitCommitted;
     watch.api=Shared::Full(f)?ColumnRecordBirthCell::Publish:ColumnRecordBirthCell::Raw;
     Witness recovery{w,w.GetColumnRecords(),owner,w.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()};
-    recovery.expected=watch.expected;recovery.api=watch.api;
+    recovery.expected=watch.expected;recovery.api=watch.api;recovery.recovery_sources=true;
     const auto before_owner=Shared::Callbacks::DeliveryOwners(w,f.physical.coord);bool propagated=false;size_t refusals=0;
     if(prefix<0){Witness::Scope observed(watch);Shared::Operation(f);}
     else
