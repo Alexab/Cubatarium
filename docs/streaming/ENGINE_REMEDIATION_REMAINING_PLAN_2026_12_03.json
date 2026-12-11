@@ -3154,7 +3154,7 @@
             "last_completed_case": "B04",
             "last_completed_phase": "M04.I",
             "current_phase": "M04.II",
-            "current_substep": "B05_C04_PIPELINE_REMAINING22_THEN_COVERAGE581",
+            "current_substep": "B05_C04_O37_16_DURABLE_KICK_COMPLETION_AND_NOTICE",
             "B01_complete": true,
             "B02_complete": true,
             "M04_complete": false,
@@ -4916,6 +4916,55 @@
                 "bytes": 5270
               },
               "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-o37-7-queue-repair-r1/checkpoint-queue-repair-r1/b05-o37-queued-validation-repair.json"
+            },
+            "b05_host_kick_retry_progress": {
+              "status": "PASS_ORIGINAL_O37_HOST_RETRY9_15_POSITIVE20_NEXT16_OWNER_FAILURE_OPEN",
+              "actual_original_positive_cases": 1,
+              "original_positive_array_size": 20,
+              "actual_original_refusals_passed": 7,
+              "actual_original_refusal_prefixes": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "O37_9_host_storage_recovery_fixed": true,
+              "original_positive_array_unchanged": true,
+              "resident_mesh_request_retained": true,
+              "permanent_cpu_fallback_not_latched": true,
+              "actual_current_gpu_and_both_progress_preserved": true,
+              "actual_failure": {
+                "id": "O37",
+                "prefix": 16,
+                "denied_bytes": 48,
+                "original_prefix_exact": true,
+                "raw": {
+                  "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-host-kick-retry-r1\\refusals\\O37\\16\\raw.json",
+                  "sha256": "5ba84f13957b84c6293ece4cb187777f7717aadc6cb8c80173fb7f11a68d32e8",
+                  "bytes": 4854
+                },
+                "executable_owner_lost": true
+              },
+              "prior_unique_original_positions_with_pass_evidence": 214,
+              "unique_original_positions_with_pass_evidence": 221,
+              "remaining_original_physical_cutoffs": 596,
+              "full_pipeline31_complete": false,
+              "full817_complete": false,
+              "native_complete": false,
+              "B05_complete": false,
+              "M04_complete": false,
+              "N14_complete": false,
+              "whole_N_qualified": false,
+              "verified_reference_count": 56,
+              "certificate": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_HOST_KICK_RETRY_PROGRESS_2026_12_11.json",
+                "sha256": "3d104cf2e3b6a331d225a9136c0ee836cbd567948d5affcfba22a14d90b702fe",
+                "bytes": 5733
+              },
+              "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-host-kick-retry-r1/checkpoint-host-retry-r1/b05-host-kick-retry.json"
             }
           }
         }
@@ -5645,7 +5694,7 @@
         "raw_refs_verified": 2458,
         "agent_count_launched": 0
       },
-      "next_action": "A05.N14.M04.II.B05 original O37/7 queued-validation ownership repair PASS in scoped current Release fixture,not full B05. Readonly same-call allocator POD on original failure proved queue removed/index rebuild completed/active2/staging2048 unchanged before fallible revision validation. Actual mesh request now remains in existing deque cell through revision_ok;only successful check takes original move/erase/index/extract path. Rejected element keeps explicit original cleanup;all revision/cancel/supersession/input predicates unchanged. Exact entire ChunkMeshCache.cpp inverse verified,no new owner/layout or readiness. Actual current original O37 positive preserves all20 request sizes and real GPU4.3/compute/SSBO/factory/kick/current consumer. Original O37/7 and neighboring8 same48/128-byte positions PASS:queue1/queued1/index+extract/active revision2/staging2048 preserved at actual refusal;real CPU predecessor pub1 and data/identity retained;normal bounded consumer yields GPU current geom/light2/2,real residency token,both kick+finish progress2,retired pending owner. Independent26-reference proof;historical FAILs and readonly diagnostic receipts retained. Prior212 unique passing positions not replayed;now214 original physical positions have individual PASS evidence across qualified historical/current sources,603 remain. NEXT original O37/9..19 and O38/0..10 (22) on qualified current source,strict same original prefix/data/owner/progress/current consumer gates;stop/map actual failure before repair,never renumber shifted original arrays. Then coverage O39-O51 all581 positions. Later post-validation GPU allocation paths not claimed repaired by this change. Full current aggregate/native/source/recovery qualification still OPEN. Need same-call recovery-source/ownership joins,physical consumers for callback-only31,unknown+insufficient normal recovery,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds."
+      "next_action": "A05.N14.M04.II.B05 original O37/9..15 all7 refusals PASS and current original O37 positive20 unchanged. Actual original9 FAIL retained:palette2048 refusal before GL submission returned generic false,then32-byte permanent CPU-recovery insertion also refused,losing mesh request. Optional allocation_refused output now distinguishes existing pre-GL host bad_alloc only;other GPU false reasons unchanged. Failed host preparation returns staging and retains actual current section through existing dirty/resident DeferredSynchronousMeshes admission without new owner/layout or permanent CPU fallback. Original job/active/extract tracking retired as before,normal bounded admission/worker/GPU consumers recapture real inputs and publish current GPU data with both progress events. Independent56 references;real GL4.3/compute/SSBO/factory,exact prefixes,accepted predecessor/data/identity and resident/dirty owner,CPU fallback not latched. New actual O37/16 FAIL retained:original48-byte refusal after host preparation/staging reservation,queue0/free2047/active2,old CPU publication/data retained but no executable queue/delivery/resident/dirty owner. NEXT register producer->queue->owner->install->consumer repair for successful GPU kick transfer and fallible notification:retain packet/ticket in actual pending queue before throwing stage/extract/progress metadata;use bounded retry steps in packet padding and normal validated Dispatched/Kicked consumers before finish;preserve both real kick+finish progress,do not fake counters or duplicate dispatch. First inspect exact paths/source/layout and fixed gates before code. Need unchanged original20 positive and same16..19 positions,then actual O38/0..10. Prior214 unique positions not replayed;now221 individual original positions have PASS evidence across qualified historical/current sources,596 remain (15 pipeline plus581 coverage). Full current aggregate/native/source/recovery qualification still OPEN. Then coverage581,callback-only31 physical consumers,unknown+insufficient normal recovery,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds."
     },
     {
       "id": "A06",
@@ -7826,5 +7875,54 @@
       "bytes": 5270
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-o37-7-queue-repair-r1/checkpoint-queue-repair-r1/b05-o37-queued-validation-repair.json"
+  },
+  "a05_n14_m04_b05_host_kick_retry_progress_2026_12_11": {
+    "status": "PASS_ORIGINAL_O37_HOST_RETRY9_15_POSITIVE20_NEXT16_OWNER_FAILURE_OPEN",
+    "actual_original_positive_cases": 1,
+    "original_positive_array_size": 20,
+    "actual_original_refusals_passed": 7,
+    "actual_original_refusal_prefixes": [
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "O37_9_host_storage_recovery_fixed": true,
+    "original_positive_array_unchanged": true,
+    "resident_mesh_request_retained": true,
+    "permanent_cpu_fallback_not_latched": true,
+    "actual_current_gpu_and_both_progress_preserved": true,
+    "actual_failure": {
+      "id": "O37",
+      "prefix": 16,
+      "denied_bytes": 48,
+      "original_prefix_exact": true,
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-host-kick-retry-r1\\refusals\\O37\\16\\raw.json",
+        "sha256": "5ba84f13957b84c6293ece4cb187777f7717aadc6cb8c80173fb7f11a68d32e8",
+        "bytes": 4854
+      },
+      "executable_owner_lost": true
+    },
+    "prior_unique_original_positions_with_pass_evidence": 214,
+    "unique_original_positions_with_pass_evidence": 221,
+    "remaining_original_physical_cutoffs": 596,
+    "full_pipeline31_complete": false,
+    "full817_complete": false,
+    "native_complete": false,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "verified_reference_count": 56,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_HOST_KICK_RETRY_PROGRESS_2026_12_11.json",
+      "sha256": "3d104cf2e3b6a331d225a9136c0ee836cbd567948d5affcfba22a14d90b702fe",
+      "bytes": 5733
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-host-kick-retry-r1/checkpoint-host-retry-r1/b05-host-kick-retry.json"
   }
 }
