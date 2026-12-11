@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "A05.N14.M04.II.B05 pair continuation source graph prepared/verified from archived actual source;not physical qualification. Reachable O48 step states0,1,3,11,27,59 and O49 states0,1,3,7,15,31,63. Call-return bits never imply committed mesh. First-call propagation can leave second explicit producer unexecuted while its real Dirty owner may still naturally publish;inspect both actual identities/owners/publications before continuation. No repeated executed publication or manufactured historical frame-boundary acceptance. Source graph explicitly retains ambiguity around first Capture/any partial frame side effects until actual callback/context evidence at physical cutoffs. Latest same compiled Release binary GL recheck still fails65542 before O48;no case report,new cutoff or native PASS. C07 exact source gaps confirmed:native coordinator dispatch exists,but Python CLI selectors omit coordinator-O cases,report gate remains B03-specific,coverage native report lacks GL fields;strict current pipeline/coverage evaluator and joins required before canonical native acceptance. NEXT implement/test strict fail-closed coordinator native report validation and selector/profile routing as independent source-only work while GL unavailable;also register pair continuation gates from source graph before physical recovery implementation. Revalidate actual GL only when session state changes;question about local/unlocked versus RDP/locked session pending. Original572 individual physical positions remain accepted,245 remaining(pair159/vertical86),all S0-S6 scope/exits preserved. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds.",
+  "next_action": "A05.N14.M04.II.B05 C07 pipeline wrapper source phase PASS only,not native execution. Python smoke CLI now accepts exactly coordinator-O37/O38 with explicit isolated probe and matching configured Full/GPU versus Flat/forcedCPU profile. Dedicated fail-closed evaluator checks exact native schema/status/selected case,application requested/active profile,actual queried GL strings/probed/no query error,Full compute/SSBO limits,actual GPU/CPU backend,worker/queue predecessor/data,current publication/input/revisions/released owner,real GPU progress/token or CPU no-GPU path and finite original10seconds;B05 remains false. Integer/boolean types enforced;wrong/missing fields,unit schema,wrong case/profile,stale mesh/token rejected. Actual Python mutation suite4 methods/multiple subcontrols,CLI help selectors and invalid unsupported coverage selector all PASS;14 pinned references,frozen source. Synthetic validator envelopes explicitly NOT native/source-provider proof,native_execution_proven false. No C++ app/native run or new original cutoff accepted. NEXT extend strict coordinator coverage13 native report schema/actual GL fields,selector/profile routing and per-case callback/rejection/consumer joins with mutation controls;do not allow B03 gate fallback or label unresolved unknown rejection as normal recovery. Then canonical current Release provenance and genuine GL/native execution when Windows context available;last actual GLFW65542 remains. Pair continuation source graph/gates and original pair159/vertical86 physical cases remain required. Original572 individual physical positions and245 remaining unchanged;all full S0-S6 scope retained. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -7778,5 +7778,32 @@
       "bytes": 4737
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-pair-source-graph-r1/checkpoint-graph-r1/b05-pair-source-graph.json"
+  },
+  "a05_n14_m04_b05_c07_pipeline_wrapper_source_progress_2026_12_11": {
+    "status": "PASS_C07_PIPELINE_WRAPPER_SOURCE_MUTATIONS_AND_CLI_NOT_NATIVE",
+    "source_only": true,
+    "native_execution_proven": false,
+    "actual_python_checks_passed": 3,
+    "selectors": [
+      "coordinator-O37",
+      "coordinator-O38"
+    ],
+    "coverage13_wrapper_complete": false,
+    "canonical_current_native_run_complete": false,
+    "unique_original_positions_with_pass_evidence": 572,
+    "remaining_original_physical_cutoffs": 245,
+    "full817_complete": false,
+    "native_complete": false,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "verified_reference_count": 14,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_PIPELINE_WRAPPER_SOURCE_PROGRESS_2026_12_11.json",
+      "sha256": "e0c3920e54148f6fb995862ce4293b39f0a8a0653826ae7a3b99f71bdee1835e",
+      "bytes": 4796
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-c07-pipeline-wrapper-r1/checkpoint-c07-pipeline-r1/b05-c07-pipeline-wrapper-source.json"
   }
 }
