@@ -2528,7 +2528,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M05_C02_CHECKED_NEIGHBOR_AND_SLICE_DOMAINS",
+        "current_substep": "N14_II_M05_C02_SLICE_PROFILE_BLOCK_ORIGIN_AND_REMOVE_BOUNDS",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -3059,7 +3059,7 @@
           "last_completed_case": "M04",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M05_C02_CHECKED_NEIGHBOR_AND_SLICE_DOMAINS",
+          "current_substep": "M05_C02_SLICE_PROFILE_BLOCK_ORIGIN_AND_REMOVE_BOUNDS",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -6893,7 +6893,7 @@
           },
           "M04_complete": true,
           "boundary_repair_execution": {
-            "status": "IN_PROGRESS_C02_CHECKED_NEIGHBOR_AND_SLICE_DOMAINS",
+            "status": "IN_PROGRESS_C02_SLICE_PROFILE_BLOCK_ORIGIN_AND_REMOVE_BOUNDS",
             "contract": {
               "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json",
               "sha256": "2e77750fdf92524125336d04b62df993539b2c86d049e4e4db22827df04fc630",
@@ -6999,6 +6999,8 @@
               "resolved_candidate_ids": [
                 1,
                 2,
+                3,
+                4,
                 5,
                 6,
                 7,
@@ -7006,6 +7008,10 @@
                 9,
                 10,
                 11,
+                12,
+                13,
+                14,
+                15,
                 16,
                 17,
                 18,
@@ -7039,8 +7045,17 @@
                 46,
                 47,
                 48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
                 55,
                 56,
+                57,
+                58,
+                59,
                 60,
                 61,
                 62,
@@ -7052,26 +7067,16 @@
                 68,
                 69
               ],
-              "remaining_candidate_ids": [
-                3,
-                4,
-                12,
-                13,
-                14,
-                15,
-                49,
-                50,
-                51,
-                52,
-                53,
-                54,
-                57,
-                58,
-                59
-              ],
+              "remaining_candidate_ids": [],
               "remaining_distance_occurrences": 0,
-              "remaining_neighbor_occurrences": 15,
-              "scope": "Navigation only;finite cardinality/physical/lifecycle gates remain"
+              "remaining_neighbor_occurrences": 0,
+              "scope": "Navigation only;finite cardinality/physical/lifecycle gates remain",
+              "remaining_source_closure_work": [
+                "R01 actual slice/block-origin conversion",
+                "R05 sea-seam profile/slice bounds",
+                "R07 removal-loop bounds"
+              ],
+              "inventory_is_complete_production_bound": false
             },
             "direct_distance_progress": {
               "status": "PASS_SCOPED_M05_EXACT_DIRECT_DISTANCE_AND_CURRENT_RELEASE",
@@ -7118,7 +7123,22 @@
               "full_S0_S6_complete": false,
               "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-distance-source-protocol-r1\\committed-progress-witness.json"
             },
-            "source_protocol_width_join_complete": true
+            "source_protocol_width_join_complete": true,
+            "neighbor_ingress_progress": {
+              "status": "PASS_SCOPED_M05_CHECKED_NEIGHBOR_INGRESS15_AND_CURRENT_RELEASE8",
+              "path": "S4.02/A05/N14/M05/C02",
+              "receipt": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_NEIGHBOR_INGRESS_PROGRESS_2026_12_11.json",
+                "sha256": "fe91da6aceb1e64f6125370d0faf5a3c748d27e6e77bde32e3554d216bc21b33",
+                "bytes": 3483
+              },
+              "neighbor_ingress_component_complete": true,
+              "C02_complete": false,
+              "M05_complete": false,
+              "N14_complete": false,
+              "full_S0_S6_complete": false,
+              "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-neighbor-ingress-r1\\committed-progress-witness.json"
+            }
           }
         }
       },
@@ -11972,7 +11992,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C02. Distance family joined end-to-end:all46 mapped distance occurrences plus105 connected wide declarations/5 stack inputs and actual producer Input observation. Conditional distance64 extension preserves all old signed-int source encodings;new2 wide values and actual11 Input cases distinguish unknown-1 from4294967295,items/known and inline24 bytes unchanged. Current8 Release routes,all prior domains,current canonical build/provenance and independent source/legacy-compatibility join PASS. Prior policy38 receipts/reader-only failures retained with original16/27/3 active checks;no old execution relabeled current. Numeric navigation54/69 resolved(all46 distance+8 band);remaining15 neighbor-offset expressions and mapped slice/profile conversions/removal loops. NEXT register and implement one finite checked-neighbor/slice package with unknown-peer debt retention,then full combined C02 source/domain gate. C03 full owner pricing/actual ingress,C04 physical queue/recovery,C05 lifecycle9/same-object clear queues,C06 controls,C07 current native dependencies,C08 aggregate remain OPEN. M05 stays1/8(C01 only),N14 4/8,A05 13/32,35/42 packages,23 cards;full S0-S6 scope and stage exits preserved. No audit restart, OS/disk enumeration,Debug,new agents or unsupported native PASS.",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C02. All15 mapped neighbor expressions now use checked OffsetChunkForRepair,real6-face order/4374 coordinate cases PASS. Unknown peer leaves face debt/front ownership unchanged,all-loaded checks false,coverage generation0 remains unknown,unrepresentable hidden/approach/vertical targets never wrap. Current8 Release routes,all prior domains,canonical build/provenance and independent exact-source/branch reader PASS. Numeric candidate navigation69/69 resolved but NOT complete C02: finish actual source-closure slice/profile/block-origin conversions and remove-loop bounds in R01/R05/R07,including SeaSeamRemeshYRangeForPublisher,then combined C02 proof. Source map remains navigation,not producer/cardinality bound or complete arithmetic inventory by itself. C03 full owner pricing/actual ingress,C04 physical queue/recovery,C05 lifecycle9/same-object clear queues,C06 controls,C07 current native dependencies,C08 aggregate remain OPEN. M05 stays1/8(C01 only),N14 4/8,A05 13/32,35/42 packages,23 cards;full S0-S6 scope/exits preserved. No audit restart, OS/disk enumeration,Debug,new agents or unsupported native PASS.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -12645,5 +12665,20 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-distance-source-protocol-r1\\committed-progress-witness.json"
+  },
+  "n14_m05_neighbor_ingress_progress_2026_12_11": {
+    "status": "PASS_SCOPED_M05_CHECKED_NEIGHBOR_INGRESS15_AND_CURRENT_RELEASE8",
+    "path": "S4.02/A05/N14/M05/C02",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_NEIGHBOR_INGRESS_PROGRESS_2026_12_11.json",
+      "sha256": "fe91da6aceb1e64f6125370d0faf5a3c748d27e6e77bde32e3554d216bc21b33",
+      "bytes": 3483
+    },
+    "neighbor_ingress_component_complete": true,
+    "C02_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-neighbor-ingress-r1\\committed-progress-witness.json"
   }
 }

@@ -8970,5 +8970,20 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-distance-source-protocol-r1\\committed-progress-witness.json"
+  },
+  "n14_m05_neighbor_ingress_progress_2026_12_11": {
+    "status": "PASS_SCOPED_M05_CHECKED_NEIGHBOR_INGRESS15_AND_CURRENT_RELEASE8",
+    "path": "S4.02/A05/N14/M05/C02",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_NEIGHBOR_INGRESS_PROGRESS_2026_12_11.json",
+      "sha256": "fe91da6aceb1e64f6125370d0faf5a3c748d27e6e77bde32e3554d216bc21b33",
+      "bytes": 3483
+    },
+    "neighbor_ingress_component_complete": true,
+    "C02_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-neighbor-ingress-r1\\committed-progress-witness.json"
   }
 }
