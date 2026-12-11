@@ -36,28 +36,39 @@ inline Json Run(int selected,int prefix)
   Json out={{"schema","b05-original-physical-allocation-operation.v1"},{"status","FAIL"},{"selected_case",selected},{"selected_prefix",prefix},{"B05_complete",false}};
   try
   {
-    Shared::Native::Require(Shared::Implemented(selected)&&prefix==-1,"only original physical positive measurement;refusals await frozen membership");
+    Shared::Native::Require(Shared::Implemented(selected)&&prefix>=-1,"original physical membership and registered refusal prefix");
     out["storage_layout"]=Shared::StorageLayout();
     Shared::Regime regime(selected==5||selected==6);Shared::Native::Deadline deadline;Shared::Fixture f;Shared::Configure(f,selected);
     auto &world=f.physical.world;auto &owner=const_cast<UWorldStreaming *>(world.GetStreamingService())->GetEmergeCoordinator();
     Witness watch{world,world.GetColumnRecords(),owner,world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()};
     const auto started=std::chrono::steady_clock::now();
-    {Witness::Scope observed(watch);Shared::Operation(f);}
-    out["operation"]=Shared::Inspect(f);out["attempts"]=watch.attempts;out["ordinary_refusals"]=0;out["bad_alloc_propagated"]=false;
+    const auto before_owner=Shared::RefusalOwners(f);bool propagated=false;size_t refusals=0;
+    if(prefix<0){Witness::Scope observed(watch);Shared::Operation(f);}
+    else
+    {
+      {observation::Scope denied(static_cast<size_t>(prefix));Witness::Scope observed(watch);
+        try{Shared::Operation(f);}catch(const std::bad_alloc &){propagated=true;}}
+      const auto counts=observation::Snapshot();refusals=counts.refusals;
+      out["refusal_operation"]=Shared::Inspect(f);out["refusal_owner"]=Shared::RefusalOwners(f);out["before_owner"]=before_owner;
+      const auto &s=out["refusal_operation"];const auto &owner_state=out["refusal_owner"];
+      out["accepted_before_retry"]=s["data_preserved"]&&s["accepted_record_preserved"]&&s["other_y_debt_preserved"]&&s["predecessor_preserved"]&&
+        owner_state["accepted_work_owned"]&&owner_state["incarnation"]==before_owner["incarnation"]&&owner_state["world_epoch"]==before_owner["world_epoch"]&&
+        (selected!=2||bool(s["light_repair_preserved"]));
+      Shared::Native::Require(refusals>0&&out["accepted_before_retry"],"actual refusal and accepted physical data/debt/identity/owner before retry");
+      out["recovery_rounds"]=Shared::RecoverRefusal(f);out["recovery_owner"]=Shared::RefusalOwners(f);
+    }
+    out["operation"]=Shared::Inspect(f);out["attempts"]=watch.attempts;out["ordinary_refusals"]=refusals;out["bad_alloc_propagated"]=propagated;
     out["source_before_node"]=watch.semantic;out["record_node_requests"]=watch.nodes;
     Shared::Native::Require(watch.attempts<watch.sizes.size()&&watch.nodes<watch.origins.size(),"finite measured physical request sequence");
     Json origins=Json::array();for(size_t n=0;n<watch.nodes;++n)origins.push_back(static_cast<unsigned>(watch.origins[n]));out["cold_producer_kinds"]=origins;
     Json sizes=Json::array();if(prefix<0)for(size_t n=0;n<watch.attempts;++n)sizes.push_back(watch.sizes[n]);out["request_sizes"]=sizes;
-    // Positive measurement must finish before original refusal membership is
-    // registered. Refusal acceptance will additionally inspect retained debt.
-    Shared::Native::Require(prefix<0,"original measured physical refusal contract not yet registered");
     Shared::Native::Require(watch.semantic&&out["operation"]["complete"],"actual original physical positive/source");
     out["consumer"]=Shared::Finish(f);Shared::Native::Require(out["consumer"]["complete"],"actual current physical successor");
     out["physical_seconds"]=std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count();
     Shared::Native::Require(out["physical_seconds"].get<double>()<=10.0,"original ten-second physical completion bound");
     const auto &caps=GetActiveRenderBackendCaps();out["gl"]={{"version",caps.GlVersion},{"renderer",caps.GlRenderer},{"probed",caps.ProbeCompleted}};
     Shared::Native::Require(caps.ProbeCompleted&&!caps.GlVersion.empty(),"actual queried GL driver");
-    out["status"]="PASS_MEASURED_ORIGINAL_PHYSICAL_POSITIVE_REFUSALS_NATIVE_AND_FULL51_OPEN";
+    out["status"]=prefix<0?"PASS_MEASURED_ORIGINAL_PHYSICAL_POSITIVE_REFUSALS_NATIVE_AND_FULL51_OPEN":"PASS_ORIGINAL_PHYSICAL_REFUSAL_CURRENT_RECOVERY_FULL817_NATIVE_B05_OPEN";
   }
   catch(const std::exception &error){out["exception"]=error.what();}
   return out;

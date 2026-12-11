@@ -169,6 +169,33 @@ struct CoordinatorPhysicalWriterProbe
     result["actual_lit_commit"]=record&&record->visual_obligation==VisualObligation::LitDrawable;
     result["complete"]=bool(result["complete"])&&bool(result["actual_lit_commit"]);return result;
   }
+  static Json RefusalOwners(Fixture &f)
+  {
+    auto &w=f.physical.world;auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();const auto coord=f.physical.coord;
+    const auto *chunk=w.GetBlockWorld().GetChunkManager().GetChunk(coord);
+    const bool deferred=chunk&&chunk->MeshAdmission.owner==&cache.DeferredSynchronousMeshes;
+    const bool followup=cache.BakedMeshFollowUp_&&cache.BakedMeshFollowUp_->coord==coord;
+    const bool delivery=cache.SynchronousMeshDelivery_&&cache.SynchronousMeshDelivery_->coord==coord;
+    const bool retry=w.SettledDrawGateMeshRepairRetries.find(coord)!=w.SettledDrawGateMeshRepairRetries.end();
+    const bool dirty=mesh.IsChunkMeshDirty(coord),held=cache.IsSoftDeferHeld(coord),current=w.HasCurrentChunkSlicePublication(coord);
+    return {{"dirty",dirty},{"resident_deferred",deferred},{"baked_followup",followup},{"synchronous_delivery",delivery},
+      {"settled_repair_retry",retry},{"held",held},{"current",current},
+      {"accepted_work_owned",current||dirty||deferred||followup||delivery||retry||held},
+      {"publication",cache.GetPublishCount(coord)},{"incarnation",chunk?chunk->GetIncarnation():0},
+      {"world_epoch",cache.GetCaptureStore().WorldEpoch()}};
+  }
+  static unsigned RecoverRefusal(Fixture &f)
+  {
+    if(f.selected==2){Operation(f);return 1;}
+    auto &w=f.physical.world;unsigned rounds=0;
+    for(;rounds<8;++rounds)
+    {
+      UFrameDeadline::Get().BeginFrame(50);
+      w.GetMeshService().RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),8,8,true,8,50.0,true);
+      if(Inspect(f)["complete"])return rounds+1;
+    }
+    return rounds;
+  }
   static Json RunNative(int selected)
   {
     Json out={{"schema","b05-original-physical-operation.v1"},{"status","FAIL"},{"selected_case",selected},{"B05_complete",false}};
