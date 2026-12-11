@@ -110,13 +110,13 @@ inline Json Run(int selected,int prefix)
         {coordinator_physical_writer_fixture::Witness::Scope observed(recovery);
           mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),8,8,true,8,50.0,true);}
         f.after=Shared::Capture(f);const auto *record=w.GetColumnRecords().Find({f.publisher.x,f.publisher.z});
-        complete=f.after.data&&f.after.accepted_record&&f.after.publisher_drawable&&f.after.publisher_current&&record&&record->face_debt_mask==0&&(selected==38||f.after.publisher_coverage>0);
+        complete=f.after.data&&f.after.accepted_record&&f.after.publisher_drawable&&f.after.publisher_current&&record&&record->face_debt_mask==0&&(selected==38||(f.after.publisher_coverage>0&&f.after.target_current&&f.after.target_publication>f.before.target_publication));
         if(complete){++rounds;break;}
       }
       out["recovery_rounds"]=rounds;out["recovery_owner"]=Owners::DeliveryOwners(w,f.publisher);
       out["after"]=Shared::Report(f.after);out["recovery_source_before_node"]=recovery.semantic;out["recovery_record_node_requests"]=recovery.nodes;
       out["recovery_complete"]=complete;
-      Shared::Native::Require(complete&&recovery.semantic,"original O39/O40 normal bounded consumers restore current publication and clear column face debt");
+      Shared::Native::Require(complete&&recovery.semantic,"original O39/O40 normal bounded consumers restore current publication/debt and applicable target successor");
     }
     out["attempts"]=watch.attempts;out["record_node_requests"]=watch.nodes;
     Shared::Native::Require(watch.attempts<watch.sizes.size(),"finite complete actual coverage ordinary request sequence");
