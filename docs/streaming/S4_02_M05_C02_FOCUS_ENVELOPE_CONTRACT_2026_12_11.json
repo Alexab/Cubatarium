@@ -1,0 +1,41 @@
+{
+  "status": "REGISTERED_BEFORE_NG02_FOCUS_ENVELOPE_CHANGES",
+  "path": "S4.02/A05/N14/M05/C02",
+  "baseline_head": "b5f45d5f774f56adb321f0787048884383c6544d",
+  "scope": "NG02 existing coordinator focus ingress only. Derive representability from its current signed-int linear cell index and XZ key types;no new configurable radius/memory quota,no radius clamping. Invalid envelope returns before SetMeshRebuildFocus/admission and leaves pending work intact.",
+  "finite_checks": {
+    "envelopes": 5746,
+    "render_distance_inputs": 17,
+    "axis_inputs": 13,
+    "source_kinds": 2,
+    "oracle": "Independent integer-index ceiling from floor(sqrt(INT_MAX)),biased-unsigned key-room checks,exact requested radius/diameter/cells/reserve;original tests and all prior numeric domains retained"
+  },
+  "mathematical_gate": "radius=max(1,effective_RD)+1 in int64;diameter=2*radius+1;diameter^2<=INT_MAX verified before product;focus XZ +/-max(4,radius) representable. Prefetch (radius+1)^2 then fits current index domain. Unsupported is optional failure,never a supported zero.",
+  "targets": [
+    "terrain_mesh_dirty_seam_test",
+    "mesh_neighbor_policy_test",
+    "relight_install_planner_test",
+    "mark_relit_characterization_test",
+    "mark_relit_integration_test",
+    "focus_ingress_policy_test",
+    "frame_streaming_budget_test",
+    "visual_ready_for_ring_policy_test",
+    "sticky_overlay_remesh_policy_test"
+  ],
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "each_test": 1200,
+    "canonical_build": 2400
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-focus-envelope-r1",
+  "gates": [
+    "Independent signed-edge/deduced index-capacity domain",
+    "Actual single coordinator ingress checked before consumer admission;diameter/cells/reserve use validated values",
+    "No owner queue mutation,caps,ordinary scan/order semantics or configurable thresholds changed",
+    "All9 current Release routes,canonical provenance,independent reader,receipt/index/ledger/commit witness"
+  ],
+  "C02_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

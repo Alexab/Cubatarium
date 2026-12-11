@@ -447,6 +447,42 @@ void CheckRepairDependencyOrder()
   std::cout << "repair_dependency_order keys=" << keys << " vectors=" << vectors << " budgets=" << budgets << std::endl;
 }
 
+
+void CheckRepairFocusEnvelope()
+{
+  constexpr int low=std::numeric_limits<int>::min(), high=std::numeric_limits<int>::max();
+  const std::array<int,13> edges={low,low+1,low+3,low+4,low/16,-4,0,4,high/16,high-4,high-3,high-1,high};
+  const std::array<int,17> distances={low,-1,0,1,2,3,4,8,16,128,23167,23168,23169,23170,46340,high-1,high};
+  const uint64_t max_width=uint64_t(std::floor(std::sqrt(double(high))));
+  auto room=[](int axis,uint64_t extent)
+  {
+    const uint64_t index=uint32_t(axis)^uint32_t(0x80000000u);
+    return index>=extent && uint64_t(0xffffffffu)-index>=extent;
+  };
+  auto block_chunk=[](int axis){const int64_t value=axis;return int(value/16-(value%16<0?1:0));};
+  size_t cases=0;
+  for(int x:edges)for(int z:edges)for(int distance:distances)for(bool block_derived:{false,true})
+  {
+    const glm::ivec3 focus(block_derived?block_chunk(x):x,0,block_derived?block_chunk(z):z);
+    const uint64_t radius=uint64_t(std::max<int64_t>(1,distance))+1,width=radius*2+1;
+    const uint64_t extent=std::max<uint64_t>(4,radius);
+    const bool expected=width<=max_width && room(focus.x,extent) && room(focus.z,extent);
+    const auto actual=cutum::TryRepairFocusEnvelope(distance,focus);
+    Expect(actual.has_value()==expected,"focus source envelope exact index capacity and key room");
+    if(actual)
+    {
+      Expect(uint64_t(actual->radius)==radius,"focus radius preserves exact request without clamping");
+      Expect(uint64_t(actual->diameter)==width && uint64_t(actual->cells)==width*width,"focus scan index values exact");
+      Expect(actual->prefetch_columns==(radius+1)*(radius+1),"focus prefetch reserve exact and representable");
+      for(int dx:{-actual->radius,0,actual->radius})for(int dz:{-actual->radius,0,actual->radius})
+        Expect(cutum::OffsetChunkForRepair(focus,{dx,0,dz}).has_value(),"qualified focus corners representable");
+    }
+    ++cases;
+  }
+  Expect(cases==5746,"focus envelope finite membership");
+  std::cout << "repair_focus_envelope cases=" << cases << std::endl;
+}
+
 int main()
 {
   constexpr int sea = 48;
@@ -490,6 +526,7 @@ int main()
   CheckRepairBlockOriginsAndTraversal();
   CheckRepairNumericIngress();
   CheckRepairDependencyOrder();
+  CheckRepairFocusEnvelope();
   std::cout << "terrain_mesh_dirty_seam_test: OK" << std::endl;
   return 0;
 }

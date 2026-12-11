@@ -644,7 +644,11 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   const glm::ivec3 focus_block = world.GetPreferredLoadFocusBlock();
   const glm::ivec3 focus_ground = UChunkManager::WorldToChunk(focus_block);
   const glm::ivec3 focus_ground_horiz(focus_ground.x, 0, focus_ground.z);
-  const int focus_radius = world.GetStreamingFocusRadius();
+  const auto repair_focus = TryRepairFocusEnvelope(
+      world.GetEffectiveRenderDistance(), focus_ground);
+  if (!repair_focus)
+    return; // Unsupported numeric envelope retains pending repair owners.
+  const int focus_radius = repair_focus->radius;
   mesh_service.SetMeshRebuildFocus(focus_ground, focus_radius,
                                    world.GetStreamingFrameEpoch());
   // Soft-defer / V2a: no first-mesh while PendingLight except underfeet; remesh
@@ -1229,8 +1233,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     std::unordered_set<glm::ivec3, IVec3Hash> seen_empty;
     auto &exec = GetColumnFlowExecutor();
     const int heal_r = std::max(1, focus_radius);
-    const int diam = 2 * heal_r + 1;
-    const int cells = std::max(1, diam * diam);
+    const int diam = repair_focus->diameter;
+    const int cells = repair_focus->cells;
     int empty_near_n = 0;
     static int SoftDeferRimScanCd = 0;
     // ColdWall S1: skip disk scan when Owned is empty OR every Owned already
@@ -6587,8 +6591,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   {
     static std::unordered_set<uint64_t> prev_focus_ring;
     std::unordered_set<uint64_t> cur_focus_ring;
-    cur_focus_ring.reserve(
-        static_cast<size_t>((focus_radius + 1) * (focus_radius + 1)));
+    cur_focus_ring.reserve(repair_focus->prefetch_columns);
     auto pack_xz = [](int x, int z) -> uint64_t
     {
       return (static_cast<uint64_t>(static_cast<uint32_t>(x)) << 32) |

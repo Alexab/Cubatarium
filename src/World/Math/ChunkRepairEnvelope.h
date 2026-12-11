@@ -12,6 +12,34 @@
 
 namespace cutum
 {
+struct RepairFocusEnvelope
+{
+  int radius;
+  int diameter;
+  int cells;
+  size_t prefetch_columns;
+};
+
+inline std::optional<RepairFocusEnvelope> TryRepairFocusEnvelope(
+    int effective_render_distance, glm::ivec3 focus)
+{
+  const int64_t radius = std::max<int64_t>(1, effective_render_distance) + 1;
+  const int64_t diameter = radius * 2 + 1;
+  // The existing scan uses a signed-int linear cell index. Test capacity
+  // before multiplication; an unrepresentable request is never clamped.
+  if (diameter > std::numeric_limits<int>::max() / diameter)
+    return std::nullopt;
+  const int64_t extent = std::max<int64_t>(4, radius);
+  for (const int axis : {focus.x, focus.z})
+    if (int64_t(axis) - extent < std::numeric_limits<int>::min() ||
+        int64_t(axis) + extent > std::numeric_limits<int>::max())
+      return std::nullopt;
+  return RepairFocusEnvelope{
+      static_cast<int>(radius), static_cast<int>(diameter),
+      static_cast<int>(diameter * diameter),
+      static_cast<size_t>((radius + 1) * (radius + 1))};
+}
+
 inline int RepairQueueAttemptCount(size_t queued, int budget)
 {
   if (budget <= 0)
