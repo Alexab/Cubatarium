@@ -1,0 +1,43 @@
+{
+  "status": "PASS_COMMITTED_ORIGINAL_M04_B07_RELEASE14_NATIVE_DEPENDENCIES",
+  "preacceptance": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M04_B07_PREACCEPTANCE_2026_12_11.json",
+    "sha256": "6a0051d6ac70909ca7889112bd7857a78f32c8d0c431e6ac189c7c13a41b16cc",
+    "bytes": 1255
+  },
+  "committed_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b07-final14-r1\\committed-preacceptance-witness.json",
+    "sha256": "6799694bb637da8cab9d625bd2f9e063879b4fb5c7b450ce1d7b15b5475f434f",
+    "bytes": 609
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\m04-b07-final14-r1\\independent-verification.json",
+    "sha256": "dd0a8aca7a615e0f66965e641078ed7943087c14acbd7a3cf7a8d440abce6cd6",
+    "bytes": 292734
+  },
+  "source_sha256": "1ced6b13bd889156400a06b2fe72dfccc8093404f53a3cb3e502385bb8189aff",
+  "Release_routes_passed": 14,
+  "current_native_cases": 2,
+  "reused_unchanged_logical_native_cases": 70,
+  "verified_reference_count": 541,
+  "B07_complete": true,
+  "M04_cases": "7/8",
+  "M04_phases": "2/3",
+  "completed_M04_cases": [
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "B06",
+    "B07"
+  ],
+  "remaining_M04_cases": [
+    "B08"
+  ],
+  "M04_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "next_action": "M04.III B08: independently join original B01-B07 requirements to accepted source/raw/allocator/writer inventories, actual queues/consumers/refusals/negative controls and restoration. Reuse accepted receipts by exact B07 dependency proof; no full audit or blanket native/refusal replay. Produce full M04 B01-B08 receipt, index/ledger/plan commit and committed witness; only then M04 8/8 and N14 4/8, phases N14 remains1/3 and A05 13/32. Keep M05-M08/N15-N16/P3/P4/A-V and full S0-S6 scope/exits open. No new agents, OS/disk enumeration, or Debug."
+}
