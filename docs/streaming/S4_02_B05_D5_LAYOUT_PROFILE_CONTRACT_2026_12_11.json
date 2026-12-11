@@ -1,0 +1,11 @@
+{
+  "status":"REGISTERED_BEFORE_LAYOUT_OPERAND_OBSERVATION",
+  "cause":"Installed MSVC14.52.37025 header yvals_core.h defines STL145/update202609. RootStorageSource.h/.cpp and StlSourceStorage explicitly support only145/update202604. GetRootStorageLayout therefore leaves supported=false/coallocated0. No old toolset remains installed.",
+  "change":"Expose node/sentinel/source/root object and independent sizeof actual MSVC coallocation plus build/STL/iterator identities before existing D5 Require. Do not change any supported-profile guard or expected layout threshold.",
+  "commands":["cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8", "world_owned_storage_test.exe --column-record-birth-source <raw.json>"],
+  "expected":"Current D1-D4 still PASS; D5 remains FAIL with exact unsupported profile operands. This is not qualification of new ABI.",
+  "limits":{"build_seconds":600,"process_seconds":30},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/b05-d5-layout-profile-r1",
+  "next_gate":"Finite current-toolchain ABI qualification must prove actual node/coallocation/request containment, weak/shared lifecycle and passive queries, fixed-source pricing and affected representation paths before adding202609 support. No open-ended compiler-version wildcard and no full accepted audit restart.",
+  "B05_complete":false
+}

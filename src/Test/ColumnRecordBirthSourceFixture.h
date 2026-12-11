@@ -117,7 +117,18 @@ CooperativeTerrainLifecycleSourceProbe::RunRecordBirth(const std::filesystem::pa
     pass("D4",{{"real_erase_recreate_clear",true},{"unbound_source_qualified",false},{"forged_controls",forged},{"frame_input_expired_replacement",true},{"actual_exhaustion_no_wrap",true},{"unknown_query_requests",unknown_queries}});
 
     const auto active_queries=queries(boundary_world,true),empty_queries=queries(matrix,true);UColumnRecordStore bytes_store;const auto base=bytes_store.GetAllocationSnapshot().live_bytes;bytes_store.GetOrCreate({1,1});const auto node=bytes_store.GetAllocationSnapshot().live_bytes-base;
-    const auto root=GetRootStorageLayout();const auto fixed=UColumnRecordStore::GetBirthSourceInlineBytes();Require(base==304&&node==304&&root.supported&&root.objects[0]==19400+fixed&&root.coallocated[0]==19416+fixed,"fixed source state priced in actual world/root coallocation with unchanged304-byte nodes");
+    const auto root=GetRootStorageLayout();const auto fixed=UColumnRecordStore::GetBirthSourceInlineBytes();
+    out["layout_before_gate"]={{"node",node},{"sentinel",base},{"fixed_source",fixed},
+      {"root_supported",root.supported},{"root_objects",root.objects},{"root_coallocated",root.coallocated},
+      {"world_expected",19400+fixed},{"world_coallocated_expected",19416+fixed}};
+#if defined(_WIN64) && defined(_MSVC_STL_VERSION)
+    out["layout_before_gate"]["compiler"]=_MSC_VER;
+    out["layout_before_gate"]["stl_version"]=_MSVC_STL_VERSION;
+    out["layout_before_gate"]["stl_update"]=_MSVC_STL_UPDATE;
+    out["layout_before_gate"]["iterator_debug_level"]=_ITERATOR_DEBUG_LEVEL;
+    out["layout_before_gate"]["independent_world_coallocation_size"]=sizeof(std::_Ref_count_obj2<UWorld>);
+#endif
+    Require(base==304&&node==304&&root.supported&&root.objects[0]==19400+fixed&&root.coallocated[0]==19416+fixed,"fixed source state priced in actual world/root coallocation with unchanged304-byte nodes");
     pass("D5",{{"queries_per_state",8},{"active_and_stale_query_requests",active_queries},{"empty_and_stale_query_requests",empty_queries},{"record_node_bytes",node},{"record_sentinel_bytes",base},{"fixed_store_source_bytes",fixed},{"world_bytes",root.objects[0]},{"world_coallocated_bytes",root.coallocated[0]},{"prior_world_bytes",19400},{"prior_world_coallocated_bytes",19416},{"new_per_record_fields",0},{"new_heap_owners",0}});
     out["status"]="PASS_FOCUSED_M04_I_COMMON_SOURCE_REQUIRES_AFFECTED_CONTROL_AND_COMMITTED_WITNESS";
   }
