@@ -1673,7 +1673,7 @@
     }
   ],
   "progress_checkpoint": "S5.07 COMPLETE: actual five-phase8000 CPU/GPU/disk/epoch/binding proof,11 copy controls and current typed-emission/page reuse checks. Two-world C06 and S6.04 D01/D02 scoped accepted; whole S4.02 and S6.04 remain OPEN.35/42 complete; original final matrix and stage reconciliation retained.",
-  "next_action": "Refresh canonical Release provenance via required wrapper after test-only header change. Before gpu32 explicitly join existing native25/native15 and physical817 by exact unchanged production/native/physical-fixture dependencies, preserving original EXE/source identities; do not replay unrelated accepted checks. Then run remaining32 native GPU-repair cases, complete C07/C08 aggregate for original51 operations and937 current refusal positions (108 original callback +12 additional +817 physical), source/owner/queue/consumer/control/restoration maps and commit witness. M04 remains4/8, full S0-S6 retained.",
+  "next_action": "Run exact remaining original GPU32 serially via registered adapter and refreshed Release provenance. Retain native25/native15/physical817 by explicit test-only dependency proof and original run identities; callback31/120 freshly qualified. Then finish C07/C08 exact source/raw/allocator/owner/inventory/queue/physical/control/restoration aggregate and committed witness before B05/M04 5/8. Full S0-S6 remains.",
   "forecast_policy": "После завершения каждого этапа уточнять прогноз по фактическому числу исправлений и длительности проверок. Не обещать срок закрытия неизвестной реализации GPU/backend или полного переноса сохранений до локализации объёма.",
   "queue_outcome_ledger": "S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
   "latest_parallel_integration": {
@@ -9107,6 +9107,15 @@
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C08_CALLBACK120_PROGRESS_2026_12_11.json",
       "sha256": "9997746b09e16f96582d7ade5a53bd135b4bf368af8c209dadd0965dc54d8ce3",
       "bytes": 4303
+    },
+    "B05_complete": false
+  },
+  "b05_test_only_dependency_join_2026_12_11": {
+    "status": "PASS_TEST_ONLY_SOURCE_DELTA_NATIVE25_NATIVE15_PHYSICAL817_DEPENDENCY_REUSE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_TEST_ONLY_DEPENDENCY_PROGRESS_2026_12_11.json",
+      "sha256": "8c6c537174c7656717cd37d4c0e4e5c748126db582453cf75ebeccddef80adc1",
+      "bytes": 2446
     },
     "B05_complete": false
   }
