@@ -86,7 +86,7 @@ struct Regime
   explicit Regime(int n){ChunkDemandCutoverEnabled()=false;ChunkDemandAuthorityEnabled()=n!=0;ChunkDemandCutoverEnabled()=n==2;}
   ~Regime(){ChunkDemandCutoverEnabled()=false;ChunkDemandAuthorityEnabled()=authority;ChunkDemandCutoverEnabled()=cutover;}
 };
-inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false,bool drain=false,bool bind=false,bool context=false,bool worker_wait=false,bool peer_edit=false,bool consume_retained=false)
+inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false,bool drain=false,bool bind=false,bool context=false,bool worker_wait=false,bool peer_edit=false,bool consume_retained=false,bool frame_admit=false)
 {
   Json out={{"schema","column-coordinator-actual-writers-b05.v1"},{"status","FAIL"},
     {"selected_case",selected},{"selected_prefix",prefix},{"B05_complete",false},
@@ -313,6 +313,12 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
             {"overlay_mask",r?int(r->overlay_face_debt_mask):0},
             {"waiting",r?Json(r->waiting_peer_gen):Json::array()},
             {"active_attempt",r&&r->has_active_attempt},
+            {"active_stage",r?static_cast<int>(r->active_stage):0},
+            {"settled",world.HasCurrentChunkSliceLightSettlement(input)},
+            {"snapshot",bool(world.GetBlockWorld().CaptureRenderLightSnapshot(input))},
+            {"has_settled_light",r&&r->has_settled_light},
+            {"settled_light_rev",r?r->settled_light_rev:0},
+            {"field_light_rev",c?c->GetLightFieldRevision():0},
             {"queued_debt",CallbackRootSourceProbe::CoordinatorOwnsDebt(world,input)},
             {"stable_debt",world.HasStablePublishedFaceDebt(input)},
             {"mesh_satisfying_ready",world.GetMeshService().HasMeshSatisfyingColumnReady(input)},
@@ -363,6 +369,8 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
           const double seconds=std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count();
           require(seconds<=10.0,"bounded actual consumer duration");
           UFrameDeadline::Get().BeginFrame(50);
+          const int frame_census=frame_admit?world.CountUnfinishedVisualNear({coord.x,0,coord.z},2):-1;
+          const int frame_admitted=frame_admit?world.AdmitUnfinishedVisualDemand(8):-1;
           world.DrainTerrainRelightQueueBudget(1);
           const auto inflight_before=world.GetAsyncRelightInFlightCount();
           const bool worker_idle=worker_wait?world.WaitForPendingRelightJobsFor(std::chrono::milliseconds(50)):false;
@@ -377,6 +385,7 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
           auto stage=CallbackRootSourceProbe::CoordinatorContinuationOwner(world,coord);
           stage["worker_wait_enabled"]=worker_wait;stage["worker_idle"]=worker_idle;
           stage["retained_consumer_enabled"]=consume_retained;
+          stage["frame_census"]=frame_census;stage["frame_admitted"]=frame_admitted;
           stage["inflight_before"]=inflight_before;stage["completed_before"]=completed_before;
           stage["inflight_after"]=world.GetAsyncRelightInFlightCount();
           stage["completed_after"]=world.GetRelightCompletedSize();

@@ -1,0 +1,11 @@
+{
+  "status": "REGISTERED_BEFORE_NORMAL_FRAME_ADMISSION",
+  "cases": [10,11],
+  "command": "world_owned_storage_test.exe --column-coordinator-consumer-admission <case> -1 <raw.json>",
+  "change": "Same supported peer-edit scene and retained consumer as CALLBACK_DELIVERY2. Before each consumer quantum run actual CountUnfinishedVisualNear radius2 and AdmitUnfinishedVisualDemand budget8, matching normal WorldStreaming admission. Record peer exact light proof/settlement/active-stage and frame admission operands.",
+  "bounds": {"rounds":32,"seconds":10,"worker_wait_ms":50,"process_timeout_seconds":30,"build_timeout_seconds":600},
+  "gates": ["Release build exit 0", "No exception", "Original positive and target/unrelated data and six actual edits preserved", "Actual GL query successful", "No original callback replay", "Current drawable plus settlement/live binding and satisfied coverage required for success"],
+  "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-callback-admission2-r1",
+  "B05_complete": false
+}
