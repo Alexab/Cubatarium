@@ -1,0 +1,11 @@
+{
+  "status":"REGISTERED_BEFORE_FINAL_INTENT_OPERAND_AND_CONTROL",
+  "change":"Read-only original hold report: actual FirstMesh intent epoch/generation, all four slots, visual obligation/attempt/deadline and scheduler live count. No production behavior/measurement window change.",
+  "commands":["cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8", "world_owned_storage_test.exe --column-coordinator-record-writers-case 0 -1 <raw.json>", "world_owned_storage_test.exe --column-record-birth-source <raw.json>"],
+  "omission":"Same actual E01 factory omission as original control; preserve original bytes and mutate only CoordinatorSoftHeld return. Finally restore byte-exact and rebuild before positive. Original r1 FAIL/D5 evidence retained.",
+  "gates":["omission semantic FAIL, common/data/Held survive, original[32,32,304]", "actual FirstMesh pending/cy0/priority100/scanfalse; other three slots nonpending; matching epoch/generation; SoftDeferOwned attempt/deadline remain", "scheduler remains inactive0 as original fixture requires", "byte-exact restoration and restored semantic PASS with same intent", "D1-D5 PASS on qualified202609 profile"],
+  "limits":{"each_build_seconds":600,"each_process_seconds":30},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/b05-c06-e01-control-r2",
+  "reader":"Independent C06 reader checks raw predicates/hashes, exact mutation/restoration, unchanged relevant source bodies and current context/layout receipts. No whole B05/C08 inferred.",
+  "B05_complete":false
+}

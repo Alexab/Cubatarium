@@ -255,6 +255,19 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
     }
     require(watch.attempts<watch.sizes.size(),"finite actual operation request sequence");
     Json sizes=Json::array();for(size_t n=0;n<watch.attempts;++n)sizes.push_back(watch.sizes[n]);
+    if(hold)
+    {
+      const auto *intent=store.FindFlowIntents(column,epoch);Json slots=Json::array();
+      if(intent)for(unsigned n=0;n<4;++n){const auto &s=intent->flow_intent[n];slots.push_back({
+        {"kind",n},{"first_mesh",n==static_cast<unsigned>(ColumnWorkKind::FirstMesh)},
+        {"pending",s.pending},{"cy",s.cy},{"priority",s.priority},{"scan_full_focus",s.scan_full_focus}});}
+      out["hold_intent"]={{"present",intent!=nullptr},{"slots",std::move(slots)},
+        {"epoch",intent?intent->flow_intent_epoch:0},{"expected_epoch",epoch},
+        {"generation",intent?intent->flow_intent_generation:0},{"expected_generation",store.GetFlowIntentGeneration()},
+        {"visual_owned",record&&record->visual_obligation==VisualObligation::SoftDeferOwned},
+        {"visual_attempt",record?record->visual_attempt_id:0},{"visual_deadline_ms",record?record->visual_deadline_ms:0},
+        {"scheduler_live",GetColumnFlowExecutor().Scheduler().LiveCount()}};
+    }
     out["profile"]=mode==LightingMode::Full?"full":"flat";out["regime"]=regime;out["mask"]=mask;
     out["passed"]=complete;out["expected_cold_nodes"]=int(creating);out["observed_node_requests"]=watch.nodes;
     out["common_source_before_node"]=watch.common;out["semantic_source_before_node"]=watch.semantic;
