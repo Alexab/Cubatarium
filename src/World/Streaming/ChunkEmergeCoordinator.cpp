@@ -413,7 +413,10 @@ void UChunkEmergeCoordinator::DrainFaceDebtRepairs(UWorld &world, int budget)
           continue;
         }
 
-        const glm::ivec3 peer = coord + ChunkMeshFaceNeighborDelta(face);
+        const auto checked_face_peer = OffsetChunkForRepair(coord, ChunkMeshFaceNeighborDelta(face));
+        if (!checked_face_peer)
+          continue; // Unknown peer leaves this face debt at its actual producer.
+        const glm::ivec3 peer = *checked_face_peer;
         if ((record->overlay_face_debt_mask & bit) != 0)
         {
           // A missing-neighbor overlay is a target-local capture obligation. A
@@ -494,7 +497,8 @@ void UChunkEmergeCoordinator::DrainFaceDebtRepairs(UWorld &world, int budget)
           bool all_face_peers_loaded = true;
           for (int neighbor_face = 0; neighbor_face < 6; ++neighbor_face)
           {
-            if (!chunks.HasChunk(peer + ChunkMeshFaceNeighborDelta(neighbor_face)))
+            const auto checked_halo_peer = OffsetChunkForRepair(peer, ChunkMeshFaceNeighborDelta(neighbor_face));
+            if (!checked_halo_peer || !chunks.HasChunk(*checked_halo_peer))
             {
               all_face_peers_loaded = false;
               break;
@@ -1423,7 +1427,10 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           {
             break;
           }
-          const glm::ivec3 nb = hidden + d;
+          const auto checked_hidden_neighbor = OffsetChunkForRepair(hidden, d);
+          if (!checked_hidden_neighbor)
+            continue;
+          const glm::ivec3 nb = *checked_hidden_neighbor;
           const bool has_draw = mesh_service.HasDrawableGreedyMesh(nb);
           if (!ShouldRemeshDrawableForHiddenNeighborSeam(has_draw, now_hidden,
                                                          prev_hidden))
@@ -1514,17 +1521,20 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
               {
                 continue;
               }
-              if (mesh_service.HasDrawableGreedyMesh(peer + d))
+              const auto checked_overlay_neighbor = OffsetChunkForRepair(peer, d);
+              if (!checked_overlay_neighbor)
+                continue;
+              if (mesh_service.HasDrawableGreedyMesh(*checked_overlay_neighbor))
               {
                 face_toward_with_drawable_nb = true;
                 const UChunk *target_chunk = chunk_manager.GetChunk(peer);
-                const UChunk *face_peer = chunk_manager.GetChunk(peer + d);
+                const UChunk *face_peer = chunk_manager.GetChunk(*checked_overlay_neighbor);
                 if (!target_chunk || !face_peer)
                 {
                   continue;
                 }
                 const ChunkRenderDemandRecord *face_peer_demand =
-                    overlay_demand.Find(peer + d);
+                    overlay_demand.Find(*checked_overlay_neighbor);
                 const uint64_t peer_coverage_gen =
                     face_peer_demand ? face_peer_demand->published_coverage_gen
                                      : 0;
@@ -7112,7 +7122,10 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks4()
                 {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}};
             for (const glm::ivec3 &d : kFaceNb)
             {
-              const glm::ivec3 n = chunk_coord + d;
+              const auto checked_peer_coord = OffsetChunkForRepair(chunk_coord, d);
+              if (!checked_peer_coord)
+                continue;
+              const glm::ivec3 n = *checked_peer_coord;
               const int face_toward = SeaSeamPeerFaceTowardPublisher(d.x, d.z);
               if (face_toward < 0 || face_toward > 5)
               {
@@ -7172,17 +7185,19 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks5()
             }
           };
           bind_current_identity(chunk_coord);
-          auto peer_cov_gen = [&](glm::ivec3 peer) -> uint64_t
+          auto peer_cov_gen = [&](const std::optional<glm::ivec3> &peer) -> uint64_t
           {
-            bind_current_identity(peer);
-            return PublishedCoverageGeneration(demand, peer);
+            if (!peer)
+              return 0; // Unknown generation; the face debt is not satisfied.
+            bind_current_identity(*peer);
+            return PublishedCoverageGeneration(demand, *peer);
           };
           for (int f = 0; f < 6; ++f)
           {
             const uint8_t bit = static_cast<uint8_t>(1u << f);
             // A39 P3: UnknownPeer keeps waiting=0 (never fabricate need=1).
             const uint64_t need =
-                peer_cov_gen(chunk_coord + ChunkMeshFaceNeighborDelta(f));
+                peer_cov_gen(OffsetChunkForRepair(chunk_coord, ChunkMeshFaceNeighborDelta(f)));
             demand.NoteFaceDebt(chunk_coord, bit, need);
           }
           // Coverage desire with face debt; geometry uses the mesh-revision
@@ -7232,8 +7247,8 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks5()
             bool all_face_peers_loaded = true;
             for (int f = 0; f < 6; ++f)
             {
-              if (!world_ref.GetBlockWorld().GetChunkManager().GetChunk(
-                      chunk_coord + ChunkMeshFaceNeighborDelta(f)))
+              const auto checked_coverage_peer = OffsetChunkForRepair(chunk_coord, ChunkMeshFaceNeighborDelta(f));
+              if (!checked_coverage_peer || !world_ref.GetBlockWorld().GetChunkManager().GetChunk(*checked_coverage_peer))
               {
                 all_face_peers_loaded = false;
                 break;
@@ -7355,8 +7370,8 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks7()
               {
                 continue;
               }
-              if (!world_ref.GetBlockWorld().GetChunkManager().GetChunk(
-                      chunk_coord + ChunkMeshFaceNeighborDelta(f)))
+              const auto checked_coverage_peer = OffsetChunkForRepair(chunk_coord, ChunkMeshFaceNeighborDelta(f));
+              if (!checked_coverage_peer || !world_ref.GetBlockWorld().GetChunkManager().GetChunk(*checked_coverage_peer))
               {
                 all_mask_peers_loaded = false;
                 break;
@@ -7514,7 +7529,10 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks10()
                 {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}};
             for (const glm::ivec3 &d : kSatNb)
             {
-              const glm::ivec3 n = chunk_coord + d;
+              const auto checked_peer_coord = OffsetChunkForRepair(chunk_coord, d);
+              if (!checked_peer_coord)
+                continue;
+              const glm::ivec3 n = *checked_peer_coord;
               const int face_toward = SeaSeamPeerFaceTowardPublisher(d.x, d.z);
               if (face_toward < 0 || face_toward > 5)
               {
@@ -7555,7 +7573,10 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks10()
           {
             break;
           }
-          const glm::ivec3 n = chunk_coord + d;
+          const auto checked_peer_coord = OffsetChunkForRepair(chunk_coord, d);
+          if (!checked_peer_coord)
+            continue;
+          const glm::ivec3 n = *checked_peer_coord;
           const int64_t horiz = ChunkRepairHorizontalDistance(
               {n.x,n.z},{focus_g.x,focus_g.z});
           if (horiz > 4)
@@ -7601,8 +7622,9 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks10()
             // that face's neighbor publish rev (0 = unused / satisfied).
             for (int f = 0; f < 6; ++f)
             {
-              const glm::ivec3 peer = n + ChunkMeshFaceNeighborDelta(f);
-              published_peer_gen[f] = PublishedCoverageGeneration(demand, peer);
+              const auto checked_manifest_peer = OffsetChunkForRepair(n, ChunkMeshFaceNeighborDelta(f));
+              published_peer_gen[f] = checked_manifest_peer
+                  ? PublishedCoverageGeneration(demand, *checked_manifest_peer) : 0;
             }
             if (face_toward >= 0 && face_toward <= 5)
             {
@@ -7654,7 +7676,10 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks10()
           {
             for (int dy : {-1, 1})
             {
-              const glm::ivec3 target = chunk_coord + glm::ivec3(0, dy, 0);
+              const auto checked_vertical_target = OffsetChunkForRepair(chunk_coord, {0,dy,0});
+              if (!checked_vertical_target)
+                continue;
+              const glm::ivec3 target = *checked_vertical_target;
               if (!mesh.HasDrawableGreedyMesh(target))
               {
                 continue;
@@ -7725,7 +7750,10 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks10()
             seam_eye, remesh_min_y, remesh_max_y, settings.MinHeight);
         for (const glm::ivec3 &d : kFaceNb)
         {
-          const glm::ivec3 n = chunk_coord + d;
+          const auto checked_peer_coord = OffsetChunkForRepair(chunk_coord, d);
+          if (!checked_peer_coord)
+            continue;
+          const glm::ivec3 n = *checked_peer_coord;
           if (!mesh.HasDrawableGreedyMesh(n))
           {
             continue;

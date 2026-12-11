@@ -1,6 +1,7 @@
 #include "World/Chunks/ChunkManager.h"
 #include "World/Math/GridMath.h"
 #include "World/Math/ChunkRepairEnvelope.h"
+#include "World/Math/ChunkMeshFace.h"
 #include "World/Streaming/RelightInstallPlanner.h"
 #include "World/Streaming/MeshWorkAdmission.h"
 #include "World/Streaming/SoftDeferEmptyPolicy.h"
@@ -231,6 +232,31 @@ void CheckRepairDistanceSourceProtocol()
   std::cout<<"repair_distance_source_protocol_cases="<<distances.size()<<" compatible="<<compatible<<" extended="<<extended<<std::endl;
 }
 
+void CheckRepairFaceCoordinateDomains()
+{
+  constexpr int low=std::numeric_limits<int>::min(),high=std::numeric_limits<int>::max();
+  const std::array<int,9> edges={low,low+1,low/cutum::CHUNK_SIZE,-1,0,1,high/cutum::CHUNK_SIZE,high-1,high};
+  size_t cases=0;
+  for(int x:edges)for(int y:edges)for(int z:edges)for(int face=0;face<6;++face)
+  {
+    const glm::ivec3 origin(x,y,z),delta=cutum::ChunkMeshFaceNeighborDelta(face);
+    Expect(cutum::ChunkMeshFaceIndexForDelta(delta)==face,"actual face direction and mask index agree");
+    const int64_t nx=int64_t(x)+delta.x,ny=int64_t(y)+delta.y,nz=int64_t(z)+delta.z;
+    const bool representable=nx>=low&&nx<=high&&ny>=low&&ny<=high&&nz>=low&&nz<=high;
+    const auto neighbor=cutum::OffsetChunkForRepair(origin,delta);
+    Expect(bool(neighbor)==representable,"actual face neighbor has exact representability");
+    if(neighbor)
+    {
+      Expect(*neighbor==glm::ivec3(int(nx),int(ny),int(nz)),"actual face neighbor never wraps coordinates");
+      const auto back=cutum::OffsetChunkForRepair(*neighbor,-delta);
+      Expect(back&&*back==origin,"every representable actual face returns to the original chunk");
+    }
+    ++cases;
+  }
+  Expect(cases==4374,"all registered face-coordinate combinations executed");
+  std::cout<<"repair_face_coordinate_cases="<<cases<<std::endl;
+}
+
 } // namespace
 
 int main()
@@ -271,6 +297,7 @@ int main()
   CheckRepairDistanceDomains();
   CheckRepairPolicyDistancePipeline();
   CheckRepairDistanceSourceProtocol();
+  CheckRepairFaceCoordinateDomains();
   std::cout << "terrain_mesh_dirty_seam_test: OK" << std::endl;
   return 0;
 }
