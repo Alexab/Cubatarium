@@ -1,0 +1,12 @@
+{
+  "schema": "s4.02.b05-o47-queue-continuation-measurement.v1",
+  "status": "REGISTERED_BEFORE_MEASUREMENT_NOT_ACCEPTANCE",
+  "baseline_head": "56c9e3a4fda9e8a059622756e550a471bfa2ef9c",
+  "purpose": "Distinguish finite >64 mesh backlog from permanent FirstMesh starvation before modifying production scheduler.",
+  "method": "Preserve original O47 strict rejection and8-quanta FAIL. Only after capturing that original failure,measure8 additional existing debt/mesh quanta with identical budgets and no edits,re-admission,state assignments or immediate publication. Same real world and queues continue.",
+  "bounds": "Original total10second physical bound remains mandatory across both parts. Original8-quanta acceptance remains unchanged and cannot become PASS from continuation.",
+  "operands": "Actual selected peer physical/current/desired revisions,Dirty lane/index/size,coverage/face debt,publisher coverage,target/corner voxel and record identities,legitimate independent corner republishing.",
+  "completion": "Record raw continuation evidence and next causal step;no original817 cutoff accepted by this measurement,no B05 or S0-S6 closure.",
+  "remaining_original_positions": 305,
+  "B05_complete": false
+}

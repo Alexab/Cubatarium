@@ -114,6 +114,12 @@ inline Json RunRejectedRecoveryControls()
       Shared::Operation(f);row["rejected"]=Shared::Report(f.after);row["strict_original_rejection_complete"]=Shared::OperationComplete(f);
       Shared::Native::Require(row["strict_original_rejection_complete"],"original unknown/insufficient source rejection unchanged");
       row["consumer"]=RecoverRejected(f);row["physical_seconds"]=Shared::Seconds(f);out["cases"].push_back(row);
+      if(selected==46&&!bool(row["consumer"]["complete"]))
+      {
+        // Observe continuation without replacing the original eight-quanta verdict.
+        out["o47_extra_quanta_measurement"]=RecoverRejected(f);
+        out["o47_total_physical_seconds"]=Shared::Seconds(f);Shared::InTime(f);
+      }
       Shared::Native::Require(row["consumer"]["complete"],"actual existing debt/mesh consumers resolve target after unknown/insufficient rejection");Shared::InTime(f);
     }
     const auto &caps=GetActiveRenderBackendCaps();out["gl"]={{"version",caps.GlVersion},{"renderer",caps.GlRenderer},{"probed",caps.ProbeCompleted}};
