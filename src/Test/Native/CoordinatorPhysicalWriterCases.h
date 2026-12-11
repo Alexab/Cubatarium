@@ -3,6 +3,7 @@
 #include "World/Streaming/WorldStreaming.h"
 #include "World/Streaming/ChunkEmergeCoordinator.h"
 #include "World/Streaming/ChunkRenderDemand.h"
+#include "Render/Mesh/GpuMeshPipeline.h"
 #include <chrono>
 
 namespace cutum
