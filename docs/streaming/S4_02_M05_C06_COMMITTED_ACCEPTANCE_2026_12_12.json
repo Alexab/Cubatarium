@@ -1,0 +1,59 @@
+{
+  "status": "PASS_COMMITTED_M05_C06_REAL_BOUNDARY_SOURCE_CONTROLS",
+  "path": "S4.02/A05/N14/M05/C06",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C06_SOURCE_CONTROL_CONTRACT_2026_12_12.json",
+    "sha256": "4cff8afb4e0c56c4a927b4e6a71f2e135829429d1ac2e2d0643df48be8705483",
+    "bytes": 3197
+  },
+  "physical_route_amendment": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C06_PHYSICAL_ROUTE_AMENDMENT_2026_12_12.json",
+    "sha256": "878c41ac98631fcb16f1fced7b440f7f7bc6a0d0078969a262d4a493b6307ae2",
+    "bytes": 1546
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c06-source-controls-r1\\verification.json",
+    "sha256": "55db57b80af8866792d2718d525b2670172703f67552b7d0f8f00245122aca41",
+    "bytes": 28857
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m05_c06_source_verify.py",
+    "sha256": "c6eff46cc2c6e3392054ca5eaee10daf679940ffe96f6519ca2e65623e1ade93",
+    "bytes": 12310
+  },
+  "source_sha256": "0a423a80f561bd6188aeedc9c06355c95168d4712dd5f43ae4c38a123f7ce91b",
+  "actual_boundary_cases": 4,
+  "phases": [
+    "positive",
+    "actual_source_omission_expected_FAIL",
+    "exact_restoration_positive"
+  ],
+  "context_groups": 6,
+  "lifecycle_groups": 9,
+  "physical_current_mesh_cases": 1,
+  "reader_negative_controls": 12,
+  "verified_reference_count": 107,
+  "record_payload_bytes": 240,
+  "record_node_bytes": 304,
+  "record_sentinel_bytes": 304,
+  "fixed_record_source_bytes": 344,
+  "coordinator_inline_bytes": 696,
+  "coordinator_constructor_requested_bytes": 984,
+  "coordinator_heap_and_constructor_requested_bytes": 1680,
+  "original_physical_precondition_FAIL_preserved": true,
+  "source_restored_exactly": true,
+  "current_canonical_Release": true,
+  "C06_complete": true,
+  "M05_cases": "6/8",
+  "remaining_M05_cases": [
+    "C07",
+    "C08"
+  ],
+  "M05_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "whole_N_qualified": false,
+  "full_S0_S6_complete": false,
+  "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c06-source-controls-r1\\committed-acceptance-witness.json",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C07 frozen affected Release/source dependency checks. C06 accepted only with required committed witness:4 actual boundary cases legacy/compat/default face-debt and legacy face-mask,real production-source omission->expected FAIL with identical retained data/repair/request arrays->exact byte restoration PASS;6 coordinator context groups,9 record lifecycle groups,8 passive queries per state under ordinary refusal allocate0 and preserve strong owners;current common birth and actual coordinator pricing;actual established edit-halo Full physical current mesh/inputs/settled light/live binding. Original wrong peer-edit fixture physical FAIL retained with actual25 unknown peer inputs;registered existing C04 edit-halo route amendment,not production change or weaker gates. Canonical Release/provenance PASS;independent107-reference/12-reader-control join PASS. M05 now6/8(C01-C06),C07/C08 remain;N14 4/8,A05 13/32,35/42 packages,23 open cards unchanged. Register finite C07 routes and exact accepted dependency reuse before execution;then C08 full M05 aggregate/commit witness. M06/M07/M08,N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and all stage exits remain. C_MATRIX,V12 numeric protocol,A10 provider proof still gate forecast. No audit restart,OS/disk enumeration,Debug,agents or unsupported global-N/native-matrix/performance/GPU-parity PASS."
+}

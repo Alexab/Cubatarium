@@ -1,0 +1,16 @@
+{
+  "status": "REGISTERED_BEFORE_SINGLE_SUPPLEMENTAL_PROCESS",
+  "path": "S4.02/A05/N14/M05/C06",
+  "original_attempt": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c06-source-controls-r1/physical",
+  "original_verdict": "FAIL physical publication precondition; process exit0 and MEASURED are not PASS. All four source omission/restoration cases and context/pricing remain separately measured.",
+  "cause": "Wrong existing CLI selected in C06 registration: peer-edit loads horizontal radius2 and omits frame admission. Actual peer light read_sets include25 unknown outside columns,32 consumer rounds leave target pending. C04 already qualified consumer-edit-halo for this exact physical case: radius3 and actual frame admission. Reuse that established route, do not change production or create new light evidence.",
+  "supplement": "--column-coordinator-consumer-edit-halo 10 -1 <fresh-report>",
+  "environment": {"CUBATARIUM_FORCE_CPU": "0"},
+  "gates": "Existing original C04 Full physical positive gates plus same accepted source/data, six edited peers retained, actual GL capabilities, current drawable/current inputs/settled light/live binding, zero target face debt and coverage satisfied. No synthetic completion or field/queue changes.",
+  "timeout_seconds": 1200,
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c06-physical-route-r1",
+  "command": "LOCAL_ENV.ps1 then python -B docs/streaming/readers/n14_m05_c06_physical_run.py",
+  "source_changes": false,
+  "thresholds_weakened": false,
+  "C06_complete": false
+}
