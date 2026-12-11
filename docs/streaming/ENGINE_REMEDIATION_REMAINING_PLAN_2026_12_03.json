@@ -2528,7 +2528,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M05_C04_CHANGED_CALLBACK_REQUESTS47",
+        "current_substep": "N14_II_M05_C04_ACTUAL_APPROACH_SEA_INGRESS_AND_REUSE",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -3059,7 +3059,7 @@
           "last_completed_case": "M04",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M05_C04_CHANGED_CALLBACK_REQUESTS47",
+          "current_substep": "M05_C04_ACTUAL_APPROACH_SEA_INGRESS_AND_REUSE",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -6893,7 +6893,7 @@
           },
           "M04_complete": true,
           "boundary_repair_execution": {
-            "status": "IN_PROGRESS_C04_CHANGED_CALLBACK_REQUESTS47",
+            "status": "IN_PROGRESS_C04_ACTUAL_APPROACH_SEA_INGRESS_AND_REUSE",
             "contract": {
               "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json",
               "sha256": "2e77750fdf92524125336d04b62df993539b2c86d049e4e4db22827df04fc630",
@@ -7317,6 +7317,22 @@
               "N14_complete": false,
               "full_S0_S6_complete": false,
               "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\committed-progress-witness.json"
+            },
+            "C04_changed_node_refusals_progress": {
+              "status": "PASS_SCOPED_C04_ALL47_CHANGED_CALLBACK_REFUSALS_AND_GL_LOG_JOIN",
+              "path": "S4.02/A05/N14/M05/C04",
+              "receipt": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_CHANGED_NODE_REFUSALS_PROGRESS_2026_12_11.json",
+                "sha256": "346e3f116b307f1838e0612c6af4ba8c764e7bb40dd081d57a9b4d30af2a8b3f",
+                "bytes": 3891
+              },
+              "current_refusal_processes": 47,
+              "remaining_original_cutoff_dispositions": 890,
+              "C04_complete": false,
+              "M05_complete": false,
+              "N14_complete": false,
+              "full_S0_S6_complete": false,
+              "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-changed-node-refusals-r1\\committed-progress-witness.json"
             }
           }
         }
@@ -12171,7 +12187,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C04 changed callback requests47. Current baseline20 PASS:13 actual original coverage callbacks,6 dependency positive/first-refusal routes and1 face-debt first-refusal normal recovery. All13 before/first/after/consumer fields equal accepted M04;request counts/order equal,47 coalescing node requests change24->32 only.19 rows have actual GL operands;face-debt-only control intentionally has GL operands INCOMPLETE,no inferred backend. Next register/execute all47 changed positions in actual callback context with original unchanged retry/owner/physical-consumer gates. Then exact REUSE/REVALIDATE_AFFECTED map for remaining original M04 cutoffs/controls;real approach-overlay and sea-band insertion ingresses remain unexecuted and mandatory;remaining partial admission/current-successor and full C04 aggregate stay OPEN. M05 remains3/8,N14 4/8,A05 13/32,35/42 packages,23 cards;full S0-S6 scope/exits preserved. No new builds for unchanged source,no full audit restart/OS/disk enumeration/Debug/agents/unsupported native PASS.",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C04 actual ingress and reuse map. Current baseline20 and all47 changed coalescing-node callback refusal positions PASS on frozen Release;original request prefix membership,real refusal,data/debt/accepted owner/identity and normal current physical successors independently verified. All13 positive semantic states equal accepted M04,allocation counts/order unchanged;only47 requests24->32. Same-process actual GL probe logs qualify every47 refusal context and supplement earlier face-debt control missing JSON GL fields,without rerun/build or cross-process inference. No numerical GL limits/GPU-dispatch/native-game-matrix claim. Next finite actual approach-overlay TickMeshEmerge and sea-band insertion scenarios (not covered by current far-sea coverage fixture);explicit REUSE/REVALIDATE_AFFECTED dispositions for remaining890 of937 original M04 cutoffs/controls,without blindly rerunning them;then remaining partial-admission/current-successor C04 joins and aggregate. C04 remains OPEN,M05 3/8,N14 4/8,A05 13/32,35/42 packages,23 cards;C05 lifecycle9/same-object clear queues,C06 controls,C07 affected Release/native,C08/full S0-S6 remain mandatory. No full audit restart/OS/disk enumeration/Debug/agents/unsupported native PASS.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -13026,5 +13042,21 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\committed-progress-witness.json"
+  },
+  "n14_m05_c04_changed_node_refusals_progress_2026_12_11": {
+    "status": "PASS_SCOPED_C04_ALL47_CHANGED_CALLBACK_REFUSALS_AND_GL_LOG_JOIN",
+    "path": "S4.02/A05/N14/M05/C04",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_CHANGED_NODE_REFUSALS_PROGRESS_2026_12_11.json",
+      "sha256": "346e3f116b307f1838e0612c6af4ba8c764e7bb40dd081d57a9b4d30af2a8b3f",
+      "bytes": 3891
+    },
+    "current_refusal_processes": 47,
+    "remaining_original_cutoff_dispositions": 890,
+    "C04_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-changed-node-refusals-r1\\committed-progress-witness.json"
   }
 }

@@ -1,0 +1,38 @@
+{
+  "status": "REGISTERED_BEFORE_SAME_PROCESS_GL_LOG_QUALIFICATION",
+  "path": "S4.02/A05/N14/M05/C04",
+  "scope": "Join actual same-process GL probe records to callback/refusal outcomes missing JSON gl operands. Original raw INCOMPLETE annotations and receipts remain immutable;new supplemental evidence closes operand attribution only. No inference from another process or from a version string to numerical limits/backend execution.",
+  "probe_source": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Render\\Backend\\RenderBackendCapsProbe.cpp",
+    "sha256": "9442d31d5f8dc406c0ad3078b799c7f8a08064f90c221e12a2ccbd75681532cf",
+    "bytes": 3662
+  },
+  "context_source": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Test\\RootSourceGlContext.h",
+    "sha256": "1ab22c6d835f3bd43a3c992e7aadde6ab588125a847da4a733f04edd8cebb652",
+    "bytes": 1191
+  },
+  "cli_source": {
+    "path": "C:\\Projects\\Cubatarium\\src\\Test\\WorldOwnedStorageTest.cpp",
+    "sha256": "7f1de02e9a613e88f3489a8f40d0ae8aaa4e0e313c3c4e8f223a165e74238684",
+    "bytes": 38353
+  },
+  "baseline_missing_operand_outcome": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\face-debt-consumer-refusal0\\outcome.json",
+    "sha256": "1ad695cb69c10c3a5bf0824740670a51cff1453a1e4526599b3a610c5941af54",
+    "bytes": 1027
+  },
+  "gates": [
+    "Pin actual CLI/executable/source and each process stdout/stderr hashes",
+    "Require exactly one successful [RenderBackendCaps] probe record in that same child output;nonempty version/renderer and explicit capability bits",
+    "Verify emitter source uses glGetString(GL_VERSION),glGetString(GL_RENDERER),actual extension queries,and logs only after successful version parse/probe completion",
+    "Where raw JSON gl is present,all version/renderer fields must agree with same-process log",
+    "Do not claim compute limits,GPU dispatch/MDI/GLES parity or native game matrix from these context operands. No original C04 thresholds weakened."
+  ],
+  "new_builds": 0,
+  "new_processes": 0,
+  "C04_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

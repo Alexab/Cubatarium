@@ -9152,5 +9152,21 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\committed-progress-witness.json"
+  },
+  "n14_m05_c04_changed_node_refusals_progress_2026_12_11": {
+    "status": "PASS_SCOPED_C04_ALL47_CHANGED_CALLBACK_REFUSALS_AND_GL_LOG_JOIN",
+    "path": "S4.02/A05/N14/M05/C04",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_CHANGED_NODE_REFUSALS_PROGRESS_2026_12_11.json",
+      "sha256": "346e3f116b307f1838e0612c6af4ba8c764e7bb40dd081d57a9b4d30af2a8b3f",
+      "bytes": 3891
+    },
+    "current_refusal_processes": 47,
+    "remaining_original_cutoff_dispositions": 890,
+    "C04_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-changed-node-refusals-r1\\committed-progress-witness.json"
   }
 }
