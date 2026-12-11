@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "Run exact remaining original GPU32 serially via registered adapter and refreshed Release provenance. Retain native25/native15/physical817 by explicit test-only dependency proof and original run identities; callback31/120 freshly qualified. Then finish C07/C08 exact source/raw/allocator/owner/inventory/queue/physical/control/restoration aggregate and committed witness before B05/M04 5/8. Full S0-S6 remains.",
+  "next_action": "Continue live GPU32 handle without restart; after terminal PASS run b05_native57_gpu32_verify.py gpu32, then the registered b05_final_aggregate.py. Evaluate all C01-C08/E01-E09/G01-G12, original51 and937 positions, exact test-only reuse, source/owner/queue/consumer/control/restoration and immutable identity joins. Preserve all FAIL attempts and source snapshots. Receipt/index/ledger/plan/commit/committed witness before B05/M04 5/8; full S0-S6 retained.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -14263,5 +14263,27 @@
       "bytes": 2446
     },
     "B05_complete": false
+  },
+  "b05_c08_final_aggregate_registration_2026_12_11": {
+    "status": "REGISTERED_FINAL_AGGREGATE_NOT_EXECUTED_GPU32_PENDING",
+    "contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C08_FINAL_AGGREGATE_CONTRACT_2026_12_11.json",
+      "sha256": "5ba70512380f84c1cb6c3c17a595e35b3e7f2a15f33c0fbdd06c9aefddd8b804",
+      "bytes": 2627
+    },
+    "reader": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\b05_final_aggregate.py",
+      "sha256": "28113b19ab130be92a813aa70bf71f718ede9d3e8dbfbc33f2552202fd7136ae",
+      "bytes": 15690
+    },
+    "gpu_verifier_adapter": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\b05_native57_gpu32_verify.py",
+      "sha256": "66fe2ea745c54271134eac7c2a879de65bb6a45babdf8a38c6142d025849301b",
+      "bytes": 1149
+    },
+    "mandatory_original_operations": 51,
+    "mandatory_refusal_positions": 937,
+    "B05_complete": false,
+    "C08_complete": false
   }
 }
