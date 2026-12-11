@@ -3,14 +3,14 @@ import hashlib,json,os,shutil,subprocess,sys,time
 from pathlib import Path
 R=Path(__file__).resolve().parents[3];sys.path.insert(0,str(R/'tools'))
 from engine_build_provenance import source_snapshot
-B=R/'build/desktop-msvc/s4-blockmerge-source/n14-m05-c04-physical-ingress-baseline-r1'
+B=R/'build/desktop-msvc/s4-blockmerge-source/n14-m05-c04-physical-ingress-baseline-r2'
 def read(p):return json.loads(Path(p).read_text(encoding='utf-8-sig'))
 def write(p,v):Path(p).write_text(json.dumps(v,indent=2)+'\n',encoding='utf-8')
 def ref(p):p=Path(p);b=p.read_bytes();return dict(path=str(p),sha256=hashlib.sha256(b).hexdigest(),bytes=len(b))
 def main():
     assert not subprocess.check_output(['git','status','--porcelain'],cwd=R,text=True).strip()
     cp=R/'docs/streaming/S4_02_M05_C04_PHYSICAL_INGRESS_CONTRACT_2026_12_11.json';c=read(cp);s=source_snapshot(R)
-    B.mkdir(exist_ok=False);write(B/'registration.json',dict(source=s,contract=ref(cp),driver=ref(__file__),head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()))
+    B.mkdir(exist_ok=False);write(B/'registration.json',dict(source=s,contract=ref(cp),amendment=ref(R/'docs/streaming/S4_02_M05_C04_PHYSICAL_INPUT_AMENDMENT_2026_12_11.json'),driver=ref(__file__),head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()))
     env=os.environ.copy();env['CUBATARIUM_FORCE_CPU']='1'
     def process(command,p):
         assert source_snapshot(R)==s;p.mkdir(exist_ok=False);start=time.monotonic();timeout=False

@@ -27,7 +27,7 @@ CoordinatorCoverageWriterProbe::RunBoundaryIngress(const std::string &kind,int p
       defs->ReplaceAll({{8,stone}},{{"stone",8}});w.BlockRegistry=std::make_unique<UBlockRegistry>(nullptr,defs);
       w.BlockWorld.SetFluidDefinitions(defs.get());
     }
-    w.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3){return true;});
+    w.BlockWorld.SetKnownOpenSkyAbsentQuery([west](glm::ivec3 coord){return coord!=west;});
     RenderSettings settings;settings.Lighting=LightingMode::Flat;settings.LightingModeExplicit=true;
     settings.AsyncMeshing=false;settings.GpuPackedMeshing=false;settings.FrustumCulling=false;w.SetRenderSettings(settings);
     // Real empty neighbors first;callbacks are installed before solid target,
@@ -54,6 +54,12 @@ CoordinatorCoverageWriterProbe::RunBoundaryIngress(const std::string &kind,int p
     w.BlockWorld.GetChunkManager().RemoveChunk(west);
     Plane(w,target);w.BlockWorld.SetBlock(corner*16+glm::ivec3(8),8);
     w.GetLightingPipeline().FillAllLoadedChunks(w.BlockWorld);Publish(f,corner);Publish(f,target);
+    out["setup"]={{"capture_policy_baked",cache.GetCaptureStore().LightInputsPolicy()==MeshLightInputs::Baked},
+      {"west_present",w.BlockWorld.GetChunkManager().GetChunk(west)!=nullptr},
+      {"west_known_air_absent",ChunkMeshSnapshot::IsAbsentOpenSkyChunk(w.BlockWorld,west)},
+      {"target_drawable",mesh.HasDrawableGreedyMesh(target)},
+      {"target_overlay_west",cache.HasActiveBoundaryOverlayFace(target,west_face)}};
+    Native::Require(out["setup"]["capture_policy_baked"]&&!out["setup"]["west_known_air_absent"],"actual Flat Baked capture with unknown absent west");
     Native::Require(mesh.HasDrawableGreedyMesh(target)&&cache.HasActiveBoundaryOverlayFace(target,west_face),"actual target publication carries missing-west overlay");
     if(positive||!approach)
     {Plane(w,west);w.GetLightingPipeline().FillAllLoadedChunks(w.BlockWorld);}
