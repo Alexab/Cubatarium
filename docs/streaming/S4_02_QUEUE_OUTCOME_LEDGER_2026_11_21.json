@@ -9113,5 +9113,28 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c02-closure-r2\\committed-acceptance-witness.json"
+  },
+  "n14_m05_c03_acceptance_2026_12_11": {
+    "status": "PASS_COMMITTED_M05_C03_FULL_OWNER_PRICE_AND_SHARED_INGRESS",
+    "path": "S4.02/A05/N14/M05/C03",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C03_COMMITTED_ACCEPTANCE_2026_12_11.json",
+      "sha256": "9027df778bbe73db2d80f86ef43824f6b4314f4a62d94f53cbf8d0f8e4aa83e7",
+      "bytes": 3813
+    },
+    "C03_complete": true,
+    "M05_cases": "3/8",
+    "remaining_M05_cases": [
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "actual_callback_execution": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c03-owner-pricing-r3\\committed-acceptance-witness.json"
   }
 }
