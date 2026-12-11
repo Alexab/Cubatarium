@@ -1,0 +1,44 @@
+{
+  "status": "PASS_SCOPED_C05_RESET_REPLACE_REMOVE_CANCEL8_AND_NORMAL_SUCCESSORS",
+  "path": "S4.02/A05/N14/M05/C05",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C05_QUEUE_RETIREMENT_FIX_CONTRACT_2026_12_12.json",
+    "sha256": "6fd3eca054d72e3553329bbc6a062d0160c00bad44ac70574a87acc8f4798df4",
+    "bytes": 7670
+  },
+  "fixture_domain_amendment": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C05_FIXTURE_DOMAIN_AMENDMENT_2026_12_12.json",
+    "sha256": "1f4416ccd769fd01bcd565ade88c8431303877ad120c8ad76b8cdb48c096b141",
+    "bytes": 3207
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c05-lifecycle-fixed-r1\\independent-verification.json",
+    "sha256": "ce0d7d3df039e65fc3bb334edd895bfda95276c93233cf4d7c4bc67ffaa48b80",
+    "bytes": 27710
+  },
+  "source_sha256": "96df85135a3cd58207dc4652365c8fab3ec957043cd589ef751d28a92e1abea7",
+  "canonical": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c05-lifecycle-fixed-r1\\canonical-summary.json",
+    "sha256": "a1da7db99c905fba5ef2c97caab8ab7bddf4296233d19fe9eef50100f3d36b65",
+    "bytes": 813
+  },
+  "qualified_processes": 8,
+  "qualified_baseline_failures": 4,
+  "independent_reader_negative_controls": 6,
+  "verified_reference_count": 70,
+  "source_change": "MarkAllDirty clears old coordinate-only dependency/stale-light queue entries before world epoch reset. No new fields,quotas or record sizes.",
+  "qualified_components": [
+    "actual cache epoch reset with retained data and new dirty owner",
+    "actual same-object world replacement and new same-coordinate incarnation",
+    "target mesh/data removal and real new incarnation",
+    "keep-dirty cancellation retains both accepted queue owners"
+  ],
+  "remaining": "Full original9 lifecycle classes still require peer/retarget/quiesce and exact source/demand/owner joins,including same-address and last-owner dependency reuse.",
+  "C05_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c05-lifecycle-fixed-r1\\committed-progress-witness.json",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C05 remaining lifecycle9 joins. Accepted scoped8 current Full/Flat reset/replacement/remove/keep-cancel and real normal current successors;four qualified old queue-retirement failures preserved. Production MarkAllDirty now clears only PendingMeshDependencyInvalidations_ and PendingStaleLightRemeshes_ before capture epoch transition. Keep-cancel retains both live queue owners;MarkAllDirtyFromWorld reissues current dirty work from retained terrain. Distinguish record/input source lifetime from capture epoch:record source may remain current on cache-only reset;world replacement retires it. Full native fixture now performs actual bindings.BeginWorld with real new epoch/geometry identity and original16/8-volume/8 capacity;old fixed Prepare callback/backend unchanged. Canonical Release and6 independent reader negatives PASS. Do not replay accepted8 without new dependency. Next preregister finite actual peer-remove/recreate with surviving accepted target debt,data and old/new peer incarnation;retarget-away/return and session quiesce/resume preserving pending work,Full/Flat,original8-quanta/10s bounds. Map all W01-W09 to complete receipts:target-remove/cancel components already checked;complete their other-owner/demand/source joins by exact accepted dependencies;reuse B06 record/Flow/same-address/last-owner proofs only with explicit boundary/source dependencies;reuse C04 retry282/937 at unchanged no-reset branches. Distinguish permanent replacement from quiesce;no accepted work cleared just to reach zero. Then independent full C05 receipt/index/ledger/commit witness. C05 remains OPEN,M05 4/8(C01-C04),N14 4/8,A05 13/32,35/42 packages,23 open cards;C06,C07,C08/M06-M08/N15-N16/P3/P4/A-V/full S0-S6 and stage exits remain. No audit restart,OS/disk enumeration,Debug,agents or unsupported GPU/native-matrix/global-N PASS."
+}
