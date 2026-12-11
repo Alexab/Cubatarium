@@ -85,7 +85,7 @@ struct Regime
   explicit Regime(int n){ChunkDemandCutoverEnabled()=false;ChunkDemandAuthorityEnabled()=n!=0;ChunkDemandCutoverEnabled()=n==2;}
   ~Regime(){ChunkDemandCutoverEnabled()=false;ChunkDemandAuthorityEnabled()=authority;ChunkDemandCutoverEnabled()=cutover;}
 };
-inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false,bool drain=false,bool bind=false,bool context=false)
+inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false,bool drain=false,bool bind=false,bool context=false,bool worker_wait=false)
 {
   Json out={{"schema","column-coordinator-actual-writers-b05.v1"},{"status","FAIL"},
     {"selected_case",selected},{"selected_prefix",prefix},{"B05_complete",false},
@@ -325,6 +325,9 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
           require(seconds<=10.0,"bounded actual consumer duration");
           UFrameDeadline::Get().BeginFrame(50);
           world.DrainTerrainRelightQueueBudget(1);
+          const auto inflight_before=world.GetAsyncRelightInFlightCount();
+          const bool worker_idle=worker_wait?world.WaitForPendingRelightJobsFor(std::chrono::milliseconds(50)):false;
+          const auto completed_before=world.GetRelightCompletedSize();
           world.DrainAsyncRelightResults(4,true,true);
           GetColumnFlowExecutor().DrainBudget(world,1,{coord.x,0,coord.z},0);
           CallbackRootSourceProbe::ConsumeCoordinatorDebt(world,8);
@@ -333,6 +336,10 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
             cache.IsPublishedMeshCurrentForInputs(coord,world.GetBlockWorld())&&
             world.GetMeshService().HasDrawableGreedyMesh(coord);
           auto stage=CallbackRootSourceProbe::CoordinatorContinuationOwner(world,coord);
+          stage["worker_wait_enabled"]=worker_wait;stage["worker_idle"]=worker_idle;
+          stage["inflight_before"]=inflight_before;stage["completed_before"]=completed_before;
+          stage["inflight_after"]=world.GetAsyncRelightInFlightCount();
+          stage["completed_after"]=world.GetRelightCompletedSize();
           stage["round"]=round+1;stage["current_drawable"]=published;
           stage["publication"]=cache.GetPublishCount(coord);stage["dirty"]=cache.IsChunkMeshDirty(coord);
           stage["capture"]=cache.HasPendingCaptureWork(coord);stage["held"]=cache.IsSoftDeferHeld(coord);

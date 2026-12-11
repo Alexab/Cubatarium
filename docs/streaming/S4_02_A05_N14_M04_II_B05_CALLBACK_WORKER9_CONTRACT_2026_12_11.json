@@ -1,0 +1,13 @@
+{
+  "status": "REGISTERED_BEFORE_WORKER_AWARE_VARIANT",
+  "cases": [9,10,11,12,13,20,21,28,29],
+  "command": "world_owned_storage_test.exe --column-coordinator-consumer-worker <case> -1 <raw.json>",
+  "scene_and_consumers": "Identical real resident scene and binding/consumer route to CALLBACK_CONTEXT9",
+  "change": "After actual relight capture, wait on existing worker through production WaitForPendingRelightJobsFor(50ms), then drain its actual result. Record wait return and actual inflight/completed counters. No job restart or direct light computation/install.",
+  "bounds": {"rounds":32,"seconds":10,"worker_wait_ms_per_round":50,"process_timeout_seconds":30,"build_timeout_seconds":600},
+  "gates": ["Release build exit 0", "Original positive and accepted data preserved", "Actual GL query successful", "Physical current drawable, exact settlement and live binding required for physical success"],
+  "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-callback-worker-r1",
+  "failure_policy": "Retain exact unresolved operands/owners at unchanged bound. B05 remains open even on scoped physical success.",
+  "B05_complete": false
+}
