@@ -80,7 +80,7 @@ inline Json RecoverRejected(Shared::Fixture &f)
   for(unsigned n=0;n<8;++n)
   {
     Shared::InTime(f);Json stage={{"before",Shared::Report(Shared::Capture(f))},{"debt_before",Shared::DebtRepairState(f)}};
-    {coordinator_physical_writer_fixture::Witness::Scope observed(recovery);Shared::Owner(w).DrainFaceDebtRepairs(w,125);}
+    {coordinator_physical_writer_fixture::Witness::Scope observed(recovery);Shared::ConsumeDebtRepairs(f,125);}
     stage["after_debt"]=Shared::Report(Shared::Capture(f));stage["debt_after"]=Shared::DebtRepairState(f);
     UFrameDeadline::Get().BeginFrame(50);
     {coordinator_physical_writer_fixture::Witness::Scope observed(recovery);

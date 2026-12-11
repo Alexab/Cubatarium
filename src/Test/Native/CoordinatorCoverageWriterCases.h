@@ -54,6 +54,7 @@ struct CoordinatorCoverageWriterProbe
   }
   static UChunkEmergeCoordinator &Owner(UWorld &w)
   {return const_cast<UWorldStreaming *>(w.GetStreamingService())->GetEmergeCoordinator();}
+  static void ConsumeDebtRepairs(Fixture &f,int budget){Owner(f.world).DrainFaceDebtRepairs(f.world,budget);}
   static Json DebtRepairState(Fixture &f)
   {
     const auto &owner=Owner(f.world);const auto *publisher=f.world.GetRenderDemandStore().Find(f.publisher);
