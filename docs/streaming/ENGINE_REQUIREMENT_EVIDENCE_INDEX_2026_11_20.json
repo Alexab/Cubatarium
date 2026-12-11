@@ -14162,5 +14162,23 @@
       "bytes": 51306
     },
     "B05_complete": false
+  },
+  "b05_c08_current_physical_2026_12_11": {
+    "status": "PASS_CURRENT_PHYSICAL20_POSITIVES_AND_ALL817_ORIGINAL_REFUSALS_C08_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C08_CURRENT_PHYSICAL_PROGRESS_2026_12_11.json",
+      "sha256": "38efb53383a3c6527e9017415e61267775c620a12a86e536977e927efa8dbf6e",
+      "bytes": 4774
+    },
+    "B05_complete": false
+  },
+  "b05_c08_current_inventory_r2_2026_12_11": {
+    "status": "CURRENT51_POSITIVES_AND817_REFUSALS_PASS_NATIVE_AND_FINAL_JOINS_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C08_EVIDENCE_INVENTORY_R2_2026_12_11.json",
+      "sha256": "52473c9475eaa0150c3be91fe3c2e7af4ec4b7cd91f9a110d3296d6d80947bbc",
+      "bytes": 57164
+    },
+    "B05_complete": false
   }
 }
