@@ -2,6 +2,7 @@
 #include "Test/Native/CoordinatorPhysicalWriterCases.h"
 #include "World/Streaming/SeaSeamRemeshPolicy.h"
 #include "World/Mesh/Contracts/MeshNeighborPolicy.h"
+#include <algorithm>
 
 namespace cutum
 {
@@ -67,7 +68,10 @@ struct CoordinatorCoverageWriterProbe
   {
     const auto &owner=Owner(f.world);const auto *publisher=f.world.GetRenderDemandStore().Find(f.publisher);
     const auto *target=f.world.GetRenderDemandStore().Find(f.target);
-    return {{"queue_count",owner.PendingFaceDebtRepairs_.size()},{"membership_count",owner.PendingFaceDebtRepairSet_.size()},
+    bool integrity=owner.PendingFaceDebtRepairs_.size()==owner.PendingFaceDebtRepairSet_.size();
+    for(const auto &coord:owner.PendingFaceDebtRepairSet_)
+      integrity=integrity&&std::count(owner.PendingFaceDebtRepairs_.begin(),owner.PendingFaceDebtRepairs_.end(),coord)==1;
+    return {{"queue_integrity",integrity},{"queue_count",owner.PendingFaceDebtRepairs_.size()},{"membership_count",owner.PendingFaceDebtRepairSet_.size()},
       {"publisher_queued",owner.PendingFaceDebtRepairSet_.count(f.publisher)!=0},{"target_queued",owner.PendingFaceDebtRepairSet_.count(f.target)!=0},
       {"publisher_faces",publisher?int(publisher->face_debt_mask):0},{"publisher_peer_faces",publisher?int(publisher->peer_face_debt_mask):0},
       {"publisher_overlay_faces",publisher?int(publisher->overlay_face_debt_mask):0},

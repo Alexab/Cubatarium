@@ -121,13 +121,36 @@ inline Json RunRejectedRecoveryControls()
   catch(const std::exception &error){out["exception"]=error.what();}
   return out;
 }
+inline Json RunRepairConsumerRefusalControl()
+{
+  Json out={{"schema","b05-repair-consumer-first-refusal.v1"},{"status","FAIL"},{"B05_complete",false}};
+  try
+  {
+    Shared::Regime regime(2);Shared::Native::Deadline deadline;Shared::Fixture f;Shared::Configure(f,45);Shared::Operation(f);
+    out["strict_original_rejection_complete"]=Shared::OperationComplete(f);
+    Shared::Native::Require(out["strict_original_rejection_complete"],"actual unknown rejection before consumer refusal");
+    out["before"]=Shared::Report(Shared::Capture(f));out["debt_before"]=Shared::DebtRepairState(f);
+    bool propagated=false;
+    {observation::Scope denied(0);try{Shared::ConsumeDebtRepairs(f,125);}catch(const std::bad_alloc &){propagated=true;}}
+    out["ordinary_refusals"]=observation::Snapshot().refusals;out["bad_alloc_propagated"]=propagated;
+    out["refusal"]=Shared::Report(Shared::Capture(f));out["debt_refusal"]=Shared::DebtRepairState(f);
+    Shared::Native::Require(out["ordinary_refusals"].get<size_t>()>0&&!propagated&&out["debt_refusal"]["queue_integrity"]&&
+      out["debt_refusal"]["target_queued"]&&out["refusal"]["data_preserved"]&&out["refusal"]["accepted_record_preserved"],
+      "real refused consumer retains executable queue/set owner and accepted data quietly");
+    out["consumer"]=RecoverRejected(f);Shared::Native::Require(out["consumer"]["complete"],"normal consumers complete after actual allocation storage recovers");
+    out["physical_seconds"]=Shared::Seconds(f);Shared::InTime(f);
+    out["status"]="PASS_REAL_REPAIR_CONSUMER_FIRST_REFUSAL_OWNER_AND_NORMAL_RECOVERY_FULL_CONSUMER_DENIALS_OPEN";
+  }
+  catch(const std::exception &error){out["exception"]=error.what();}
+  return out;
+}
 inline Json Run(int selected,int prefix)
 {
   Json out={{"schema","b05-original-coverage-positive-allocation.v1"},{"status","FAIL"},{"selected_case",selected},{"selected_prefix",prefix},{"B05_complete",false}};
   try
   {
-    static constexpr int original_counts[]={29,39,39,39,44,43,43};
-    Shared::Native::Require(Shared::Implemented(selected)&&(prefix==-1||(selected>=38&&selected<=44&&prefix>=0&&prefix<original_counts[selected-38])),"original coverage positives or registered O39-O45 refusals");
+    static constexpr int original_counts[]={29,39,39,39,44,43,43,28,32};
+    Shared::Native::Require(Shared::Implemented(selected)&&(prefix==-1||(selected>=38&&selected<=46&&prefix>=0&&prefix<original_counts[selected-38])),"original coverage positives or registered O39-O47 refusals");
     Shared::Regime regime(Shared::RegimeFor(selected));Shared::Native::Deadline deadline;Shared::Fixture f;
     try{Shared::Configure(f,selected);}catch(...){out["setup_state"]=Shared::Report(Shared::Capture(f));out["bootstrap_rounds"]=f.bootstrap_rounds;out["bootstrap_operands"]=f.bootstrap_operands;throw;}
     out["bootstrap_operands"]=f.bootstrap_operands;
@@ -153,25 +176,36 @@ inline Json Run(int selected,int prefix)
         (selected!=40||state["other_y_mask"].get<unsigned>()==63);
       Shared::Native::Require(out["ordinary_refusals"].get<size_t>()>0&&out["accepted_before_retry"]&&watch.nodes==0&&out["hot_birth_preserved"],
         "original O39-O45 real refusal retains data/record/identity/executable owner and hot source");
-      coordinator_physical_writer_fixture::Witness recovery{w,w.GetColumnRecords(),Shared::Owner(w),mesh.GetCache().GetCaptureStore().WorldEpoch()};
-      unsigned rounds=0;bool complete=false;
-      for(;rounds<8;++rounds)
+      if(Shared::Rejected(f))
       {
-        Shared::InTime(f);UFrameDeadline::Get().BeginFrame(50);
-        {coordinator_physical_writer_fixture::Witness::Scope observed(recovery);
-          mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),8,8,true,8,50.0,true);}
-        f.after=Shared::Capture(f);const auto *record=w.GetColumnRecords().Find({f.publisher.x,f.publisher.z});
-        complete=f.after.data&&f.after.accepted_record&&f.after.publisher_drawable&&f.after.publisher_current&&
-          (selected==38||(f.after.publisher_coverage>0&&f.after.target_current&&f.after.target_publication>f.before.target_publication));
-        if(selected<=39)complete=complete&&record&&record->face_debt_mask==0;
-        else if(selected==40)complete=complete&&record&&record->face_debt_mask!=0&&f.after.other_y_mask==63;
-        else complete=complete&&f.after.target_frames>f.before.target_frames&&f.after.target_coalesced;
-        if(complete){++rounds;break;}
+        out["rejected_recovery"]=RecoverRejected(f);const auto &recovery=out["rejected_recovery"];
+        out["recovery_rounds"]=recovery["rounds"];out["recovery_owner"]=recovery["after_owner"];
+        out["recovery_source_before_node"]=recovery["source_before_node"];out["recovery_record_node_requests"]=recovery["record_node_requests"];
+        out["recovery_complete"]=recovery["complete"];f.after=Shared::Capture(f);
+        Shared::Native::Require(out["recovery_complete"],"original unknown/insufficient refusal resolves actual debt and current successor through normal consumers");
       }
-      out["recovery_rounds"]=rounds;out["recovery_owner"]=Owners::DeliveryOwners(w,f.publisher);
-      out["after"]=Shared::Report(f.after);out["recovery_source_before_node"]=recovery.semantic;out["recovery_record_node_requests"]=recovery.nodes;
-      out["recovery_complete"]=complete;
-      Shared::Native::Require(complete&&recovery.semantic,"original O39-O45 normal bounded consumers restore current publication/debt and applicable target successor");
+      else
+      {
+        coordinator_physical_writer_fixture::Witness recovery{w,w.GetColumnRecords(),Shared::Owner(w),mesh.GetCache().GetCaptureStore().WorldEpoch()};
+        unsigned rounds=0;bool complete=false;
+        for(;rounds<8;++rounds)
+        {
+          Shared::InTime(f);UFrameDeadline::Get().BeginFrame(50);
+          {coordinator_physical_writer_fixture::Witness::Scope observed(recovery);
+            mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),8,8,true,8,50.0,true);}
+          f.after=Shared::Capture(f);const auto *record=w.GetColumnRecords().Find({f.publisher.x,f.publisher.z});
+          complete=f.after.data&&f.after.accepted_record&&f.after.publisher_drawable&&f.after.publisher_current&&
+            (selected==38||(f.after.publisher_coverage>0&&f.after.target_current&&f.after.target_publication>f.before.target_publication));
+          if(selected<=39)complete=complete&&record&&record->face_debt_mask==0;
+          else if(selected==40)complete=complete&&record&&record->face_debt_mask!=0&&f.after.other_y_mask==63;
+          else complete=complete&&f.after.target_frames>f.before.target_frames&&f.after.target_coalesced;
+          if(complete){++rounds;break;}
+        }
+        out["recovery_rounds"]=rounds;out["recovery_owner"]=Owners::DeliveryOwners(w,f.publisher);
+        out["after"]=Shared::Report(f.after);out["recovery_source_before_node"]=recovery.semantic;out["recovery_record_node_requests"]=recovery.nodes;
+        out["recovery_complete"]=complete;
+        Shared::Native::Require(complete&&recovery.semantic,"original O39-O45 normal bounded consumers restore current publication/debt and applicable target successor");
+      }
     }
     out["attempts"]=watch.attempts;out["record_node_requests"]=watch.nodes;
     Shared::Native::Require(watch.attempts<watch.sizes.size(),"finite complete actual coverage ordinary request sequence");
@@ -182,7 +216,7 @@ inline Json Run(int selected,int prefix)
     out["consumer"]=prefix<0?Shared::Finish(f):Json{{"complete",out["recovery_complete"]},{"publisher_current",f.world.HasCurrentChunkSlicePublication(f.publisher)}};Shared::Native::Require(out["consumer"]["complete"],"actual original current successor or retained unknown/insufficient rejection");
     const auto &caps=GetActiveRenderBackendCaps();out["gl"]={{"version",caps.GlVersion},{"renderer",caps.GlRenderer},{"probed",caps.ProbeCompleted}};
     out["physical_seconds"]=Shared::Seconds(f);Shared::InTime(f);out["profile"]="flat";
-    out["status"]=prefix<0?"PASS_MEASURED_ORIGINAL_COVERAGE_POSITIVE_REFUSALS_NATIVE_AND_FULL51_OPEN":(selected==38?"PASS_ORIGINAL_O39_COVERAGE_REFUSAL_NORMAL_RECOVERY_FULL581_NATIVE_OPEN":(selected==39?"PASS_ORIGINAL_O40_COVERAGE_REFUSAL_NORMAL_RECOVERY_FULL552_NATIVE_OPEN":"PASS_ORIGINAL_KNOWN_COVERAGE_REFUSAL_NORMAL_RECOVERY_FULL817_NATIVE_OPEN"));
+    out["status"]=prefix<0?"PASS_MEASURED_ORIGINAL_COVERAGE_POSITIVE_REFUSALS_NATIVE_AND_FULL51_OPEN":(selected==38?"PASS_ORIGINAL_O39_COVERAGE_REFUSAL_NORMAL_RECOVERY_FULL581_NATIVE_OPEN":(selected==39?"PASS_ORIGINAL_O40_COVERAGE_REFUSAL_NORMAL_RECOVERY_FULL552_NATIVE_OPEN":(Shared::Rejected(f)?"PASS_ORIGINAL_REJECTED_COVERAGE_REFUSAL_NORMAL_RECOVERY_FULL817_NATIVE_OPEN":"PASS_ORIGINAL_KNOWN_COVERAGE_REFUSAL_NORMAL_RECOVERY_FULL817_NATIVE_OPEN")));
   }
   catch(const std::exception &error){out["exception"]=error.what();}
   return out;

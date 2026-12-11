@@ -240,6 +240,12 @@ int main(int argc,char **argv){
       const auto result=cutum::coordinator_coverage_writer_fixture::RunSatisfiedAckControls();
       std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
     }
+    if(argc==3&&std::string(argv[1])=="--column-coordinator-repair-consumer-refusal-control")
+    {
+      RootSourceGlContext context;RefreshRenderBackendCapsFromGl();
+      const auto result=cutum::coordinator_coverage_writer_fixture::RunRepairConsumerRefusalControl();
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
     if(argc==3&&std::string(argv[1])=="--column-coordinator-coverage-recovery-controls")
     {
       RootSourceGlContext context;RefreshRenderBackendCapsFromGl();

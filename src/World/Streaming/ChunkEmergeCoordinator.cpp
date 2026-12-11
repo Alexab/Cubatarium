@@ -368,135 +368,175 @@ void UChunkEmergeCoordinator::DrainFaceDebtRepairs(UWorld &world, int budget)
   for (int i = 0; i < attempts; ++i)
   {
     const glm::ivec3 coord = PendingFaceDebtRepairs_.front();
-    PendingFaceDebtRepairs_.pop_front();
-
-    const ChunkRenderDemandRecord *record = demand.Find(coord);
-    if (!record || record->face_debt_mask == 0 || !chunks.HasChunk(coord))
+    // The front remains the executable owner until processing/requeue commits.
+    try
     {
-      PendingFaceDebtRepairSet_.erase(coord);
-      continue;
-    }
-
-    const UChunk *target_chunk = chunks.GetChunk(coord);
-    const uint64_t target_light_rev =
-        target_chunk ? target_chunk->GetLightFieldRevision() : 0;
-    const bool target_has_mesh = cache.HasGreedyMesh(coord);
-    if (target_has_mesh)
-    {
-      uint8_t published_overlay_mask = 0;
-      for (int face = 0; face < 6; ++face)
+      const ChunkRenderDemandRecord *record = demand.Find(coord);
+      if (!record || record->face_debt_mask == 0 || !chunks.HasChunk(coord))
       {
-        if (cache.HasActiveBoundaryOverlayFace(coord, face))
-        {
-          published_overlay_mask = static_cast<uint8_t>(
-              published_overlay_mask | static_cast<uint8_t>(1u << face));
-        }
-      }
-      if (target_chunk && target_chunk->GetNonAirCount() == 0)
-      {
-        published_overlay_mask = 0;
-      }
-      demand.NoteBoundaryOverlayPublished(coord, published_overlay_mask);
-      record = demand.Find(coord);
-    }
-
-    uint8_t satisfied_peer_mask = 0;
-    uint64_t satisfied_peer_gen[6]{};
-    for (int face = 0; face < 6; ++face)
-    {
-      const uint8_t bit = static_cast<uint8_t>(1u << face);
-      if ((record->face_debt_mask & bit) == 0)
-      {
+        PendingFaceDebtRepairs_.pop_front();
+        PendingFaceDebtRepairSet_.erase(coord);
         continue;
       }
 
-      const glm::ivec3 peer = coord + ChunkMeshFaceNeighborDelta(face);
-      if ((record->overlay_face_debt_mask & bit) != 0)
-      {
-        // A missing-neighbor overlay is a target-local capture obligation. A
-        // loaded peer means the target snapshot may be stale. Refresh at most
-        // once for this peer incarnation/coverage generation; if the target
-        // republishes the same overlay, do not mint another geom revision
-        // until the peer state changes.
-        const UChunk *peer_chunk = chunks.GetChunk(peer);
-        if (peer_chunk && target_has_mesh)
-        {
-          const ChunkRenderDemandRecord *peer_record = demand.Find(peer);
-          const uint64_t peer_coverage_gen =
-              peer_record ? peer_record->published_coverage_gen : 0;
-          if (demand.TryBeginBoundaryOverlayRepair(
-                  coord, face, peer_chunk->GetIncarnation(), peer_coverage_gen,
-                  target_light_rev))
-          {
-            mesh.QueueMeshDependencyInvalidation(coord);
-          }
-        }
-        continue;
-      }
-
-      if (!target_has_mesh || !chunks.HasChunk(peer))
-      {
-        continue;
-      }
-      const bool stable_published_peer = world.HasStablePublishedFaceDebt(peer);
-      if (!mesh.HasMeshSatisfyingColumnReady(peer) && !stable_published_peer)
-      {
-        continue;
-      }
-
-      const ChunkRenderDemandRecord *peer_record = demand.Find(peer);
-      uint64_t peer_coverage_gen =
-          peer_record ? peer_record->published_coverage_gen : 0;
-      const uint64_t waiting = record->waiting_peer_gen[face];
-      // Two fully published, intentionally occluded meshes can both have zero
-      // coverage solely because each waits for the other's coverage. Their
-      // geometry/light revisions are already current and no local overlay is
-      // outstanding, so requiring HasMeshSatisfyingColumnReady above creates a
-      // cycle with no executable owner. Publish one side of this stable pair;
-      // its non-zero coverage then lets the peer clear normally.
-      if (peer_coverage_gen == 0 && peer_record &&
-          (peer_record->overlay_face_debt_mask &
-           static_cast<uint8_t>(1u << (face ^ 1))) == 0 &&
-          world.HasStablePublishedFaceDebt(coord) && stable_published_peer)
-      {
-        peer_coverage_gen = std::max<uint64_t>(
-            {1ull, waiting, peer_record->desired_coverage_gen});
-      }
-      if (peer_coverage_gen == 0 ||
-          (waiting != 0 && peer_coverage_gen < waiting))
-      {
-        continue;
-      }
-      satisfied_peer_mask = static_cast<uint8_t>(satisfied_peer_mask | bit);
-      satisfied_peer_gen[face] = peer_coverage_gen;
-    }
-
-    if (satisfied_peer_mask != 0)
-    {
+      const UChunk *target_chunk = chunks.GetChunk(coord);
+      const uint64_t target_light_rev =
+          target_chunk ? target_chunk->GetLightFieldRevision() : 0;
+      const bool target_has_mesh = cache.HasGreedyMesh(coord);
       if (target_has_mesh)
       {
-        // Queue invalidation before closing the obligation. The dependency
-        // queue holds it while a mesh/GPU owner is live.
-        mesh.QueueMeshDependencyInvalidation(coord);
+        uint8_t published_overlay_mask = 0;
+        for (int face = 0; face < 6; ++face)
+        {
+          if (cache.HasActiveBoundaryOverlayFace(coord, face))
+          {
+            published_overlay_mask = static_cast<uint8_t>(
+                published_overlay_mask | static_cast<uint8_t>(1u << face));
+          }
+        }
+        if (target_chunk && target_chunk->GetNonAirCount() == 0)
+        {
+          published_overlay_mask = 0;
+        }
+        demand.NoteBoundaryOverlayPublished(coord, published_overlay_mask);
+        record = demand.Find(coord);
       }
+
+      uint8_t satisfied_peer_mask = 0;
+      uint64_t satisfied_peer_gen[6]{};
       for (int face = 0; face < 6; ++face)
       {
         const uint8_t bit = static_cast<uint8_t>(1u << face);
-        if ((satisfied_peer_mask & bit) != 0)
+        if ((record->face_debt_mask & bit) == 0)
         {
-          demand.NoteFaceDebtSatisfied(coord, bit, satisfied_peer_gen[face]);
+          continue;
+        }
+
+        const glm::ivec3 peer = coord + ChunkMeshFaceNeighborDelta(face);
+        if ((record->overlay_face_debt_mask & bit) != 0)
+        {
+          // A missing-neighbor overlay is a target-local capture obligation. A
+          // loaded peer means the target snapshot may be stale. Refresh at most
+          // once for this peer incarnation/coverage generation; if the target
+          // republishes the same overlay, do not mint another geom revision
+          // until the peer state changes.
+          const UChunk *peer_chunk = chunks.GetChunk(peer);
+          if (peer_chunk && target_has_mesh)
+          {
+            const ChunkRenderDemandRecord *peer_record = demand.Find(peer);
+            const uint64_t peer_coverage_gen =
+                peer_record ? peer_record->published_coverage_gen : 0;
+            if (demand.TryBeginBoundaryOverlayRepair(
+                    coord, face, peer_chunk->GetIncarnation(), peer_coverage_gen,
+                    target_light_rev))
+            {
+              mesh.QueueMeshDependencyInvalidation(coord);
+            }
+          }
+          continue;
+        }
+
+        if (!target_has_mesh || !chunks.HasChunk(peer))
+        {
+          continue;
+        }
+        const bool stable_published_peer = world.HasStablePublishedFaceDebt(peer);
+        if (!mesh.HasMeshSatisfyingColumnReady(peer) && !stable_published_peer)
+        {
+          continue;
+        }
+
+        const ChunkRenderDemandRecord *peer_record = demand.Find(peer);
+        uint64_t peer_coverage_gen =
+            peer_record ? peer_record->published_coverage_gen : 0;
+        const uint64_t waiting = record->waiting_peer_gen[face];
+        // A drawable peer can publish before any coverage was requested. Its
+        // subscriber is a real coverage obligation, but there is no peer debt
+        // for the normal stable-pair consumer to complete yet. Admit that work
+        // through the existing producer only after the actual publication and
+        // all six loaded peer inputs qualify; an empty bootstrap publication
+        // must retain its unknown generation.
+        if (peer_coverage_gen == 0 && peer_record &&
+            peer_record->desired_coverage_gen == 0 &&
+            peer_record->face_debt_mask == 0 && !peer_record->has_active_attempt &&
+            mesh.HasDrawableGreedyMesh(peer) &&
+            peer_record->world_epoch == cache.GetCaptureStore().WorldEpoch() &&
+            peer_record->incarnation == chunks.GetChunk(peer)->GetIncarnation() &&
+            world.HasCurrentChunkSlicePublication(peer))
+        {
+          bool all_face_peers_loaded = true;
+          for (int neighbor_face = 0; neighbor_face < 6; ++neighbor_face)
+          {
+            if (!chunks.HasChunk(peer + ChunkMeshFaceNeighborDelta(neighbor_face)))
+            {
+              all_face_peers_loaded = false;
+              break;
+            }
+          }
+          if (all_face_peers_loaded)
+          {
+            cache.NoteFaceDebt(peer);
+            peer_record = demand.Find(peer);
+            peer_coverage_gen = peer_record ? peer_record->published_coverage_gen : 0;
+          }
+        }
+        // Two fully published, intentionally occluded meshes can both have zero
+        // coverage solely because each waits for the other's coverage. Their
+        // geometry/light revisions are already current and no local overlay is
+        // outstanding, so requiring HasMeshSatisfyingColumnReady above creates a
+        // cycle with no executable owner. Publish one side of this stable pair;
+        // its non-zero coverage then lets the peer clear normally.
+        if (peer_coverage_gen == 0 && peer_record &&
+            (peer_record->overlay_face_debt_mask &
+             static_cast<uint8_t>(1u << (face ^ 1))) == 0 &&
+            world.HasStablePublishedFaceDebt(coord) && stable_published_peer)
+        {
+          peer_coverage_gen = std::max<uint64_t>(
+              {1ull, waiting, peer_record->desired_coverage_gen});
+        }
+        if (peer_coverage_gen == 0 ||
+            (waiting != 0 && peer_coverage_gen < waiting))
+        {
+          continue;
+        }
+        satisfied_peer_mask = static_cast<uint8_t>(satisfied_peer_mask | bit);
+        satisfied_peer_gen[face] = peer_coverage_gen;
+      }
+
+      if (satisfied_peer_mask != 0)
+      {
+        if (target_has_mesh)
+        {
+          // Queue invalidation before closing the obligation. The dependency
+          // queue holds it while a mesh/GPU owner is live.
+          mesh.QueueMeshDependencyInvalidation(coord);
+        }
+        for (int face = 0; face < 6; ++face)
+        {
+          const uint8_t bit = static_cast<uint8_t>(1u << face);
+          if ((satisfied_peer_mask & bit) != 0)
+          {
+            demand.NoteFaceDebtSatisfied(coord, bit, satisfied_peer_gen[face]);
+          }
         }
       }
-    }
 
-    const ChunkRenderDemandRecord *updated = demand.Find(coord);
-    if (updated && updated->face_debt_mask != 0)
-    {
-      PendingFaceDebtRepairs_.push_back(coord);
+      const ChunkRenderDemandRecord *updated = demand.Find(coord);
+      if (updated && updated->face_debt_mask != 0)
+      {
+        PendingFaceDebtRepairs_.push_back(coord);
+      }
+      else
+      {
+        PendingFaceDebtRepairSet_.erase(coord);
+      }
+      PendingFaceDebtRepairs_.pop_front();
     }
-    else
+    catch (const std::bad_alloc &)
     {
-      PendingFaceDebtRepairSet_.erase(coord);
+      // Both the original front and its membership survive a refused
+      // admission, dependency notification, or continuation allocation.
+      return;
     }
   }
 }
