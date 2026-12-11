@@ -6168,13 +6168,22 @@
       "B05_qualified": false,
       "M04_qualified": false,
       "N14_qualified": false
+    },
+    {
+      "id": "S4.02.A05.N14.M04.II.B05.SATISFIED_ACK_COVERAGE12",
+      "status": "PASS_ACTUAL_SATISFIED_ACK7_AND_ORIGINAL_O40_O51_PHYSICAL_REFUSALS_NATIVE_OPEN",
+      "certificate": "S4_02_A05_N14_M04_II_B05_SATISFIED_ACK_COVERAGE12_PROGRESS_2026_12_11.json",
+      "sha256": "74e43cbdb27d51b777edb7143497458d11dcdd657a62ef8a0dd58cc4673cd069",
+      "B05_qualified": false,
+      "M04_qualified": false,
+      "N14_qualified": false
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "A05.N14.M04.II.B05 scoped original O39 legacy first-drawable positive accepted,not full B05:actual published empty1->current drawable2,normal legacy column clear/hot dominance,retained real data/upstream record and queried GL;original29 ordinary positions frozen before denial. Actual O39 source5f11ddf5d source-qualified across readonly bootstrap/report metadata;no replay. Original39/51 scoped positive evidence now;12 physical cases O40-O51 remain unqualified. O40 actual preparation FAIL retained at unchanged four normal125-budget debt-consumer rounds;operation not reached,no invented cutoff count. Independent32-reference proof localizes real satisfied-ack dependency:publisher(-1,0,0) desires coverage1,published0,only outward peer bit1 remains. Peer(-2,0,0) has actual current geometry/light/cache/demand publication1/1,correct epoch/incarnation,no work owner,ready mesh/current inputs,debt63 and unknown coverage0,but desired geometry/light0/0. Its normal NoteDemand(1,1,0) returns AlreadySatisfied without adopting absent desired values;HasStablePublishedFaceDebt correctly rejects the unmatched desire/publication pair,so normal cycle cannot close. No engine change or fixture readiness/generation write used for this observation. NEXT register finite NoteDemand satisfied-ack repair before code:only adopt incoming actually-satisfied geom/light for inactive records with both desired fields0;never overwrite active/newer/partially registered desires,never mint attempt/coverage/readiness or lower stable-peer/current-publication thresholds. Add current-world/no-allocation/no-new-attempt/coverage0/newer-active/newer-inactive/stale-request controls and exact whole-source inverse. Then execute original O40-O51 without replaying O39;record naturally produced real coverage/current first drawable,all neighbor directions/unknown and insufficient generation/same-frame and normal next-frame coalescing/vertical dependency/actual successor. Full callback-only31 physical consumers,all physical cutoffs including prior265(236+29),C06 genuine E01 omission/context/passive/restoration,C07 final Release/native/dependencies and C08 full B05 receipt/witness remain OPEN. Native shared coverage/pipeline cases exist but canonical current application/wrapper/native runs not done. B05 OPEN,M04 4/8 B01-B04,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V and all original S0-S6 scope/exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds.",
+  "next_action": "A05.N14.M04.II.B05 satisfied-ack repair and original O40-O51 scoped positive evidence accepted only,not full B05. Actual current published requests with inactive absent geometry/light desire now acknowledge only matching targets;no allocation/new attempt/coverage,active/newer/inactive desires preserved. Exact entire production CPP inverse;actual7 controls and existing demand regression PASS. Both initial final-oracle FAILs retained:normal immediate rebuild advances actual work3->4;correct final control requires real post-rebuild publication=current work>=newer request. Original shared12 setup/operations/criteria unchanged;all O40-O51 PASS,queried GL,real empty->drawable/current successor/signed horizontal/normal same-frame coalescing versus next-frame/vertical effects and independentY63 preserved. O46 unknown and O47 real recreated incarnation below retained generation prove actual rejection only;their recovery still OPEN. Frozen552 new ordinary physical positions;prior265 preserved,total817. Together with historical39 there is individual positive evidence for all original51,but full51 current physical-consumer/denial/native qualification is NOT complete. No replay of accepted O39. NEXT fix finite C04 physical denial membership from original arrays before running refusals:all20 physical cases,817 slots,original nonGL108 receipt retained;normal recovery and data/owner conservation required,do not invent cold branches or shrink arrays. Join physical consumers for prior callback-only31;C06 genuine E01 omission/context/passive/restoration;C07 canonical current Release,strict shared coverage/pipeline native wrapper gates and actual native/dependencies;C08 entire B05 receipt/witness. Keep remaining B06-B08/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full S0-S6 exits. M04 4/8,B01-B04 only;N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -11458,5 +11467,50 @@
       "bytes": 5736
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-coverage-bootstrap-operands-r1/checkpoint-bootstrap-r1/b05-o39-bootstrap-dependency.json"
+  },
+  "a05_n14_m04_b05_satisfied_ack_coverage12_progress_2026_12_11": {
+    "status": "PASS_ACTUAL_SATISFIED_ACK7_AND_ORIGINAL_O40_O51_PHYSICAL_REFUSALS_NATIVE_OPEN",
+    "controls_passed": 7,
+    "actual_original_positive_case_ids": [
+      "O40",
+      "O41",
+      "O42",
+      "O43",
+      "O44",
+      "O45",
+      "O46",
+      "O47",
+      "O48",
+      "O49",
+      "O50",
+      "O51"
+    ],
+    "actual_original_positive_cases": 12,
+    "new_original_physical_cutoffs": 552,
+    "historical_physical_cutoffs_preserved": 265,
+    "physical_cutoffs_total": 817,
+    "expected_rejection_cases": [
+      "O46",
+      "O47"
+    ],
+    "rejected_cases_recovery_accepted": false,
+    "original_operations_unchanged": true,
+    "exact_engine_inverse": true,
+    "historical_control_failures_retained": 2,
+    "physical_refusals_complete": false,
+    "native_coverage13_complete": false,
+    "full51_request_membership_complete": false,
+    "full_original_refusal_matrix_complete": false,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "verified_reference_count": 79,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_SATISFIED_ACK_COVERAGE12_PROGRESS_2026_12_11.json",
+      "sha256": "74e43cbdb27d51b777edb7143497458d11dcdd657a62ef8a0dd58cc4673cd069",
+      "bytes": 4618
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-satisfied-ack-repair-r3/checkpoint-repair-r1/b05-satisfied-ack-coverage12.json"
   }
 }
