@@ -2,6 +2,7 @@
 #include "World/Streaming/RelightInstallPlanner.h"
 #include "World/Streaming/ColumnFlowScheduler.h"
 #include <cstdint>
+#include <limits>
 
 namespace cutum
 {
@@ -11,6 +12,15 @@ struct ColumnRecordProducerProtocol
 {
   uint64_t value{14695981039346656037ull},items{};bool known{true};
   void Add(uint64_t n) noexcept {for(unsigned i=0;i<8;++i){value^=(n>>(i*8))&255u;value*=1099511628211ull;}}
+  void AddFocusDistance(int64_t distance) noexcept
+  {
+    Add(static_cast<uint32_t>(distance));
+    if(distance<std::numeric_limits<int>::min()||distance>std::numeric_limits<int>::max())
+    {
+      Add(0x4453543634ull); // Extended distance word; original int inputs keep their digest.
+      Add(static_cast<uint64_t>(distance));
+    }
+  }
   void Position(glm::ivec3 p) noexcept {Add(static_cast<uint32_t>(p.x));Add(static_cast<uint32_t>(p.y));Add(static_cast<uint32_t>(p.z));}
   void Count(size_t n) noexcept {Add(n);if(n>UINT64_MAX-items)known=false;else items+=n;}
   static ColumnRecordProducerProtocol FlowItem(const ColumnWorkItem &item,
@@ -41,7 +51,7 @@ struct ColumnRecordProducerProtocol
   {
     ColumnRecordProducerProtocol out;out.Position({p.column.x,0,p.column.y});out.Add(p.is_primary);out.Add(p.finalize_gate);
     out.Add(p.visible_slice_repair);out.Add(p.primary_only);out.Add(p.consume_mode);out.Add(p.defer_side);out.Add(p.enter_gate);out.Add(p.enter_quiesce);
-    out.Add(p.suppress_relight_seam);out.Add(p.priority_mesh);out.Add(p.moving);out.Add(static_cast<uint32_t>(p.focus_horiz));out.Add(p.has_fm_ticket);
+    out.Add(p.suppress_relight_seam);out.Add(p.priority_mesh);out.Add(p.moving);out.AddFocusDistance(p.focus_horiz);out.Add(p.has_fm_ticket);
     out.Add(p.column_has_drawable);out.Add(p.soft_defer_empty_owned);out.Add(p.damp_soft_empty_remesh);out.Add(p.had_mesh);out.Add(p.any_drawable);
     out.Add(p.has_repair_ticket);out.Add(p.column_settled);out.Add(p.sticky_owned);out.Add(p.force_stale_ticket);out.Add(p.light_repair_once);
     out.Add(static_cast<uint32_t>(p.lit_band.min_y));out.Add(static_cast<uint32_t>(p.lit_band.max_y));out.Add(static_cast<uint32_t>(p.dirty_band.min_y));out.Add(static_cast<uint32_t>(p.dirty_band.max_y));

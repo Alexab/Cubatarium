@@ -8,6 +8,7 @@
 #include "World/Streaming/MemoryBudgetController.h"
 #include "World/Streaming/RingReadinessBudget.h"
 #include "World/Streaming/NearFovWorkPriority.h"
+#include "World/Streaming/ColumnRecordProducerProtocol.h"
 
 #include <glm/glm.hpp>
 #include <cstdlib>
@@ -202,6 +203,34 @@ void CheckRepairPolicyDistancePipeline()
   std::cout<<"repair_policy_distance_cases="<<cases<<std::endl;
 }
 
+void CheckRepairDistanceSourceProtocol()
+{
+  using Protocol=cutum::ColumnRecordProducerProtocol;
+  static_assert(sizeof(Protocol)==24);
+  const std::array<int64_t,11> distances={-1,0,1,2,3,4,5,16,2147483647LL,2147483648LL,4294967295LL};
+  std::unordered_set<uint64_t> inputs;
+  size_t compatible=0,extended=0;
+  cutum::LitApplyColumnInput input;input.relit_chunks.resize(1);input.relit_chunks[0].coord={3,-4,5};
+  for(const int64_t distance:distances)
+  {
+    Protocol legacy,current;legacy.Add(static_cast<uint32_t>(distance));current.AddFocusDistance(distance);
+    const bool original=distance>=std::numeric_limits<int>::min()&&distance<=std::numeric_limits<int>::max();
+    if(original){Expect(legacy.value==current.value,"original int source encoding remains exactly compatible");++compatible;}
+    else{Expect(legacy.value!=current.value,"wide source input differs from its lossy original word");++extended;}
+    Expect(current.items==0&&current.known,"focus encoding creates no storage count or unknown source");
+    input.focus_horiz=distance;const auto protocol=Protocol::Input(input);
+    Expect(protocol.items==1&&protocol.known,"actual typed Input retains real snapshot item count");
+    Expect(inputs.insert(protocol.value).second,"distinct finite distances keep distinct actual Input observations");
+  }
+  Protocol unknown_word,far_word;unknown_word.Add(uint32_t(-1));far_word.Add(uint32_t(4294967295LL));
+  Expect(unknown_word.value==far_word.value,"original source-word alias reproduced");
+  input.focus_horiz=-1;const auto unknown=Protocol::Input(input);
+  input.focus_horiz=4294967295LL;const auto far=Protocol::Input(input);
+  Expect(unknown.value!=far.value,"actual source observation distinguishes unknown from maximum distance");
+  Expect(compatible==9&&extended==2,"all registered legacy and extension source cases executed");
+  std::cout<<"repair_distance_source_protocol_cases="<<distances.size()<<" compatible="<<compatible<<" extended="<<extended<<std::endl;
+}
+
 } // namespace
 
 int main()
@@ -241,6 +270,7 @@ int main()
   CheckBlockBandDomains();
   CheckRepairDistanceDomains();
   CheckRepairPolicyDistancePipeline();
+  CheckRepairDistanceSourceProtocol();
   std::cout << "terrain_mesh_dirty_seam_test: OK" << std::endl;
   return 0;
 }
