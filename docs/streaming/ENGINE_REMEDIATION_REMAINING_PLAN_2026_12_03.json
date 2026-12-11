@@ -11960,5 +11960,14 @@
       "bytes": 1743
     },
     "B05_complete": false
+  },
+  "b05_c07_predecessor_control_dependencies_2026_12_11": {
+    "status": "PASS_EXACT_PREDECESSOR_CONTROL_SOURCE_DEPENDENCIES_PHYSICAL_NATIVE_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C07_PREDECESSOR_CONTROL_DEPENDENCIES_2026_12_11.json",
+      "sha256": "d98b43b5cddd21e530567c3d2304fe248b07d7998e1b6cf49f71c8bb1680ad29",
+      "bytes": 997
+    },
+    "B05_complete": false
   }
 }
