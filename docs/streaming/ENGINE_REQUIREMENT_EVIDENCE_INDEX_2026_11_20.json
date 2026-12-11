@@ -6159,13 +6159,22 @@
       "B05_qualified": false,
       "M04_qualified": false,
       "N14_qualified": false
+    },
+    {
+      "id": "S4.02.A05.N14.M04.II.B05.O39_BOOTSTRAP_DEPENDENCY",
+      "status": "PASS_SCOPED_ORIGINAL_O39_AND_ACTUAL_O40_BOOTSTRAP_DEPENDENCY_OPEN",
+      "certificate": "S4_02_A05_N14_M04_II_B05_O39_BOOTSTRAP_DEPENDENCY_PROGRESS_2026_12_11.json",
+      "sha256": "8f199645b97526c06b24c080daf837461621aab7570a4ef2829a88132277554a",
+      "B05_qualified": false,
+      "M04_qualified": false,
+      "N14_qualified": false
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "A05.N14.M04.II.B05 actual original O37/O38 pipeline positives accepted at source/physical-operation scope. O37 real queried AMD GL4.3/GLSL4.60,compute/SSBO limits1024/32,gpu_greedy backend;actual ready GPU queue->one normal consume->real kick->typed CoordinatorPublishProgress cold node->Ready-to-Publishing followup->actual GPU finish/live residency token/current Full publication2 from predecessor1. O38 actual force_cpu=true,cpu_greedy backend,real completed CPU result->one normal drain->typed CoordinatorLitCommitted cold node->current Flat publication2,no GPU callback/progress/kick/token manufactured. Both actual cold nodes1/main-thread foreign allocations0,real worker pool idle before observation;completed CPU tracked ownership preserved until normal transfer/apply. Prior two preparation FAIL kept:TrackedJobs/IsInFlight includes completed owner,so bounded real Pool.WaitIdleFor proves quiescence rather than clearing ready ownership. No production engine/data/source-factory behavior changed;old default GL3.3 and old application routes restored by exact inverse. Independent40-reference proof. Ordinary arrays measured/frozen before denial:O37 20 slots,O38 11 slots,31 new;prior physical205 and nonGL108 remain mandatory/preserved. Original38/51 scoped positive operations now have evidence;13 physical original cases O39-O51 remain required. NEXT C03 implement first-coverage legacy/authority-compatible/default multiple-Y(O39-O41),four horizontal neighbors/unknown publisher/insufficient generation/same-frame coalescing/normal next-frame retry(O42-O49),vertical up/down(O50-O51). Establish real published coverage generations and actual peer-required joins from normal producers before source/install/dirty admission;do not set demand readiness or synthesize generation1 for unknown publisher. Normal callbacks,real worlds/chunks/publications/overlays,actual coalescing/BeginFrame and actual vertical successor required. Freeze all ordinary arrays before any new physical denial. Then all physical cutoffs,including original236 measured positions (205+31),with observed accepted data/debt/intent retention and exact same-input retry. Full physical consumers of original callback-only31 remain unqualified until real joins. C06 genuine E01 omission/context/passive/exact restoration,C07 final Release/native/dependency qualification,C08 full receipt/witness all OPEN. Shared native O37/O38 added,but canonical current application build/wrapper gate/native execution not done. B05 OPEN,M04 4/8 B01-B04,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V and all original S0-S6 scope/exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds.",
+  "next_action": "A05.N14.M04.II.B05 scoped original O39 legacy first-drawable positive accepted,not full B05:actual published empty1->current drawable2,normal legacy column clear/hot dominance,retained real data/upstream record and queried GL;original29 ordinary positions frozen before denial. Actual O39 source5f11ddf5d source-qualified across readonly bootstrap/report metadata;no replay. Original39/51 scoped positive evidence now;12 physical cases O40-O51 remain unqualified. O40 actual preparation FAIL retained at unchanged four normal125-budget debt-consumer rounds;operation not reached,no invented cutoff count. Independent32-reference proof localizes real satisfied-ack dependency:publisher(-1,0,0) desires coverage1,published0,only outward peer bit1 remains. Peer(-2,0,0) has actual current geometry/light/cache/demand publication1/1,correct epoch/incarnation,no work owner,ready mesh/current inputs,debt63 and unknown coverage0,but desired geometry/light0/0. Its normal NoteDemand(1,1,0) returns AlreadySatisfied without adopting absent desired values;HasStablePublishedFaceDebt correctly rejects the unmatched desire/publication pair,so normal cycle cannot close. No engine change or fixture readiness/generation write used for this observation. NEXT register finite NoteDemand satisfied-ack repair before code:only adopt incoming actually-satisfied geom/light for inactive records with both desired fields0;never overwrite active/newer/partially registered desires,never mint attempt/coverage/readiness or lower stable-peer/current-publication thresholds. Add current-world/no-allocation/no-new-attempt/coverage0/newer-active/newer-inactive/stale-request controls and exact whole-source inverse. Then execute original O40-O51 without replaying O39;record naturally produced real coverage/current first drawable,all neighbor directions/unknown and insufficient generation/same-frame and normal next-frame coalescing/vertical dependency/actual successor. Full callback-only31 physical consumers,all physical cutoffs including prior265(236+29),C06 genuine E01 omission/context/passive/restoration,C07 final Release/native/dependencies and C08 full B05 receipt/witness remain OPEN. Native shared coverage/pipeline cases exist but canonical current application/wrapper/native runs not done. B05 OPEN,M04 4/8 B01-B04,phase1/3,N14 3/8,A05 13/32,35/42 packages,23 cards. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V and all original S0-S6 scope/exits. C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,no OS/disk enumeration,audit restart or weakened thresholds.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -11389,5 +11398,65 @@
       "bytes": 5861
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-pipeline-o37-o38-r2/checkpoint-pipeline-r1/b05-pipeline-o37-o38.json"
+  },
+  "a05_n14_m04_b05_o39_bootstrap_dependency_progress_2026_12_11": {
+    "actual_original_positive_case_ids": [
+      "O39"
+    ],
+    "actual_original_positive_cases": 1,
+    "original_O39_cutoff_count": 29,
+    "original_O39_actual_source_head": "5f11ddf5dcd65389101f96817e32afd0eec5edb1",
+    "original_O39_source_qualified_across_readonly_bootstrap_metadata": true,
+    "original_O39_replayed": false,
+    "actual_O40_status": "FAIL",
+    "O40_accepted": false,
+    "actual_unexecuted_original_case_ids": [
+      "O41",
+      "O42",
+      "O43",
+      "O44",
+      "O45",
+      "O46",
+      "O47",
+      "O48",
+      "O49",
+      "O50",
+      "O51"
+    ],
+    "required_remaining_physical_cases": 12,
+    "actual_bootstrap_rounds": 4,
+    "actual_publisher_remaining_peer_mask": 1,
+    "actual_blocking_peer": [
+      -2,
+      0,
+      0
+    ],
+    "actual_blocking_peer_published_geom_light": [
+      1,
+      1
+    ],
+    "actual_blocking_peer_desired_geom_light": [
+      0,
+      0
+    ],
+    "actual_blocking_peer_other_physical_gates_valid": true,
+    "engine_source_unchanged": true,
+    "source_satisfied_ack_dependency_localized": true,
+    "physical_refusals_complete": false,
+    "native_coverage13_complete": false,
+    "full51_request_membership_complete": false,
+    "full_actual_operations_complete": false,
+    "full_original_refusal_matrix_complete": false,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "status": "PASS_SCOPED_ORIGINAL_O39_AND_ACTUAL_O40_BOOTSTRAP_DEPENDENCY_OPEN",
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_O39_BOOTSTRAP_DEPENDENCY_PROGRESS_2026_12_11.json",
+      "sha256": "8f199645b97526c06b24c080daf837461621aab7570a4ef2829a88132277554a",
+      "bytes": 5736
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-coverage-bootstrap-operands-r1/checkpoint-bootstrap-r1/b05-o39-bootstrap-dependency.json"
   }
 }
