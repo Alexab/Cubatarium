@@ -14071,5 +14071,14 @@
       "bytes": 5426
     },
     "B05_complete": false
+  },
+  "b05_hold4_consumer_2026_12_11": {
+    "status": "MEASURED_FOUR_HOLD_HANDOFFS_PHYSICAL_PUBLICATION_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_HOLD4_CONSUMER_PROGRESS_2026_12_11.json",
+      "sha256": "93934706071102567296788fc9f01331f4b023eb495ee5c77e93e285ecc7d9ca",
+      "bytes": 7941
+    },
+    "B05_complete": false
   }
 }
