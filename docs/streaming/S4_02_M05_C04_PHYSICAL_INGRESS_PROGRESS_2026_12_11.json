@@ -1,0 +1,57 @@
+{
+  "status": "PASS_SCOPED_C04_ACTUAL_APPROACH_SEA4_AND_CAUSAL_FACE_FIX",
+  "path": "S4.02/A05/N14/M05/C04",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_APPROACH_FACE_FIX_CONTRACT_2026_12_11.json",
+    "sha256": "703c714a861bc588f168a27539ecadfc9fc22b74c7a10345e10bc60b4914e0b9",
+    "bytes": 5876
+  },
+  "fixture_input_amendment": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_PHYSICAL_INPUT_AMENDMENT_2026_12_11.json",
+    "sha256": "121f6c830a18c2da379045faf2d37348592e69855a86cb1ef614973d1e57a66f",
+    "bytes": 3812
+  },
+  "transient_witness_amendment": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_TRANSIENT_WITNESS_AMENDMENT_2026_12_11.json",
+    "sha256": "9e52381979194a5237518cacb8d05351d859fefac0b8074dbc1ff1929dad331c",
+    "bytes": 3090
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-physical-ingress-fixed-r2\\independent-verification.json",
+    "sha256": "83903b8646239ea704ed2900a26a61fdc1041cf1b1f20f99eab3c39ef17ac095",
+    "bytes": 20518
+  },
+  "source_sha256": "2d5a251481c7f9efb4566b8d3512d7f2747140543ec8176f004ef80ead922a20",
+  "canonical": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-physical-ingress-fixed-r2\\canonical-summary.json",
+    "sha256": "5cdf47df944f35ea6d1c8279ae629c05de18b27cfe9280e608fbaac279c00d73",
+    "bytes": 834
+  },
+  "actual_ingress_processes": 4,
+  "approach_ingress_execution": true,
+  "sea_band_ingress_execution": true,
+  "qualified_counterexamples_preserved": {
+    "approach": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-physical-ingress-baseline-r2\\approach\\raw.json",
+      "sha256": "2b7430d8851ba34577046dfdc36ab7ff314694eff0eac32e8cfea9b3d14aa4d7",
+      "bytes": 2200
+    },
+    "approach-missing": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-physical-ingress-baseline-r2\\approach-missing\\raw.json",
+      "sha256": "cca8bd49a78a7e3a49fdabedf0ea06ba7a8ae138f82c43652674a33972c625da",
+      "bytes": 2204
+    }
+  },
+  "negative_controls": 5,
+  "verified_reference_count": 56,
+  "canonical_current_source_qualified": true,
+  "allocation_refusal_ingress_qualified": false,
+  "remaining_original_cutoff_dispositions": 890,
+  "C04_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-physical-ingress-fixed-r2\\committed-progress-witness.json",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C04 allocation-refusal/partial-admission ingress and original cutoff reuse map. Actual4 approach/sea scenarios now PASS at frozen Release after causal target-face correction;original qualified approach failures preserved. Read-only same-thread allocation witness observes actual west peer incarnation before successful publication clears transient attempt tuple;normal consumer publishes current mesh and closes west overlay. Opposite-only and sea-outside negative controls PASS;5 independent reader mutations reject. Current canonical Release/provenance PASS. Next register finite ordinary-refusal/partial-admission gates for newly exercised approach and sea ingress,then exact REUSE/REVALIDATE_AFFECTED map for890 remaining original M04 cutoffs/controls. Earlier baseline20/changed47 receipts stay accepted at pinned source;join their unchanged dependencies to current source explicitly,do not blanket rerun or claim current execution. Then remaining C04 aggregate;C05 lifecycle9/same-object clear queues,C06 controls,C07 affected Release/native,C08 remain. M05 3/8,N14 4/8,A05 13/32,35/42 packages,23 open cards;full S0-S6 and stage exits remain OPEN. No audit restart,OS/disk enumeration,Debug,agents or unsupported native/GPU PASS."
+}

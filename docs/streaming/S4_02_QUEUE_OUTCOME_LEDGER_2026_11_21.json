@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "M04.III B07: preregister original14 Release routes and exact affected-source/native dispositions for B06 changes. Freeze sources; build original eight targets Release, run original14 routes. Refresh canonical provenance via wrapper when needed; qualify actual Full/Flat/native dependencies by unchanged logical branch proof or affected execution, preserving original sources/EXEs/controls. No blanket replay of accepted937 positions/native72. Then B08 independent complete M04 B01-B08 receipt/index/ledger/plan/commit/witness; only then N14 4/8. Keep full M05-M08/N15-N16/P3/P4/A-V/S0-S6 scope and stage exits; no new audit or parallel agents.",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C04 allocation-refusal/partial-admission ingress and original cutoff reuse map. Actual4 approach/sea scenarios now PASS at frozen Release after causal target-face correction;original qualified approach failures preserved. Read-only same-thread allocation witness observes actual west peer incarnation before successful publication clears transient attempt tuple;normal consumer publishes current mesh and closes west overlay. Opposite-only and sea-outside negative controls PASS;5 independent reader mutations reject. Current canonical Release/provenance PASS. Next register finite ordinary-refusal/partial-admission gates for newly exercised approach and sea ingress,then exact REUSE/REVALIDATE_AFFECTED map for890 remaining original M04 cutoffs/controls. Earlier baseline20/changed47 receipts stay accepted at pinned source;join their unchanged dependencies to current source explicitly,do not blanket rerun or claim current execution. Then remaining C04 aggregate;C05 lifecycle9/same-object clear queues,C06 controls,C07 affected Release/native,C08 remain. M05 3/8,N14 4/8,A05 13/32,35/42 packages,23 open cards;full S0-S6 and stage exits remain OPEN. No audit restart,OS/disk enumeration,Debug,agents or unsupported native/GPU PASS.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -9168,5 +9168,24 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-changed-node-refusals-r1\\committed-progress-witness.json"
-  }
+  },
+  "n14_m05_c04_physical_ingress_progress_2026_12_11": {
+    "status": "PASS_SCOPED_C04_ACTUAL_APPROACH_SEA4_AND_CAUSAL_FACE_FIX",
+    "path": "S4.02/A05/N14/M05/C04",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_PHYSICAL_INGRESS_PROGRESS_2026_12_11.json",
+      "sha256": "51890474a9eb596f12a2afbcc8341ffa2e7cad82fd0ba8371c1e3a69f558276d",
+      "bytes": 4063
+    },
+    "actual_ingress_processes": 4,
+    "canonical_current_source_qualified": true,
+    "allocation_refusal_ingress_qualified": false,
+    "remaining_original_cutoff_dispositions": 890,
+    "C04_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-physical-ingress-fixed-r2\\committed-progress-witness.json"
+  },
+  "prior_next_action_before_m05_c04_physical_ingress_2026_12_11": "M04.III B07: preregister original14 Release routes and exact affected-source/native dispositions for B06 changes. Freeze sources; build original eight targets Release, run original14 routes. Refresh canonical provenance via wrapper when needed; qualify actual Full/Flat/native dependencies by unchanged logical branch proof or affected execution, preserving original sources/EXEs/controls. No blanket replay of accepted937 positions/native72. Then B08 independent complete M04 B01-B08 receipt/index/ledger/plan/commit/witness; only then N14 4/8. Keep full M05-M08/N15-N16/P3/P4/A-V/S0-S6 scope and stage exits; no new audit or parallel agents."
 }
