@@ -14,7 +14,7 @@ template<> inline constexpr RootStorageClass RootStorageKind<UCore> = RootStorag
 template<> inline constexpr RootStorageClass RootStorageKind<UApplication> = RootStorageClass::Application;
 template<> inline constexpr RootStorageClass RootStorageKind<UGeometryEngine> = RootStorageClass::Geometry;
 template<> inline constexpr RootStorageClass RootStorageKind<SectionRenderLightBindings> = RootStorageClass::SectionBindings;
-#if defined(_WIN64) && defined(_MSVC_STL_VERSION) && _MSVC_STL_VERSION == 145 && _MSVC_STL_UPDATE == 202604L && _ITERATOR_DEBUG_LEVEL == 0
+#if defined(_WIN64) && defined(_MSVC_STL_VERSION) && _MSVC_STL_VERSION == 145 && (_MSVC_STL_UPDATE == 202604L || _MSVC_STL_UPDATE == 202609L) && _ITERATOR_DEBUG_LEVEL == 0
 inline constexpr bool RootOwnerRepresentationSupported=true;
 #else
 inline constexpr bool RootOwnerRepresentationSupported=false;
@@ -50,7 +50,7 @@ template<class T> inline RootStorageSnapshot CaptureRootControl(const std::array
   out.supported=RootOwnerRepresentationSupported && history_known && phase.IsOpen() && phase.epoch && phase.participants==1 && out.kind!=RootStorageClass::Count;
   if(!words[0] && !words[1])return out;
   out.present=true;
-#if defined(_WIN64) && defined(_MSVC_STL_VERSION) && _MSVC_STL_VERSION == 145 && _MSVC_STL_UPDATE == 202604L && _ITERATOR_DEBUG_LEVEL == 0
+#if defined(_WIN64) && defined(_MSVC_STL_VERSION) && _MSVC_STL_VERSION == 145 && (_MSVC_STL_UPDATE == 202604L || _MSVC_STL_UPDATE == 202609L) && _ITERATOR_DEBUG_LEVEL == 0
   if(!out.supported || !words[0] || !words[1]){out.supported=false;return out;}
   using Control=std::_Ref_count_obj2<T>;
   const auto *control=reinterpret_cast<const std::_Ref_count_base*>(words[1]);

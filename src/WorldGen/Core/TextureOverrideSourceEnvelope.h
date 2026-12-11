@@ -37,7 +37,7 @@ inline CatalogCandidateEnvelope BoundTextureOverrideJsonSource(const CatalogCand
 inline CatalogCandidateEnvelope BoundTextureOverrideYamlCounterSource() noexcept
 {
   CatalogCandidateEnvelope out;
-#if defined(_MSVC_STL_VERSION) && _MSVC_STL_VERSION == 145 && _MSVC_STL_UPDATE == 202604L && _ITERATOR_DEBUG_LEVEL == 0
+#if defined(_MSVC_STL_VERSION) && _MSVC_STL_VERSION == 145 && (_MSVC_STL_UPDATE == 202604L || _MSVC_STL_UPDATE == 202609L) && _ITERATOR_DEBUG_LEVEL == 0
   // Pinned MSVC streambuf ctor owns new locale; the counter has NO get-area
   // or other heap owner. Filebuf/borrowed stream/CRT/provider terms separate.
   out.supported=true;out.requested_heap_upper=sizeof(std::locale)+39;

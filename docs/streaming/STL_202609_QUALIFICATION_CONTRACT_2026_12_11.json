@@ -1,0 +1,20 @@
+{
+  "status":"REGISTERED_BEFORE_EXACT_PROFILE_CANDIDATE_CHANGE",
+  "profiles":"Keep STL145/update202604 and add exact145/update202609 candidate only. Windows64, iterator-debug0 and existing C++17 restrictions remain. No version ranges, formulas, sizes, overflow or source/lifecycle checks change.",
+  "files":["src/Core/Memory/RootStorageSource.h","src/Core/Memory/RootStorageSource.cpp","src/Core/Memory/StlSourceStorage.h","src/ResourcePacks/MutableMergeRetainedSource.h","src/WorldGen/Core/ResourceBlockAppendSourceEnvelope.h","src/WorldGen/Core/TextureOverrideSourceEnvelope.h"],
+  "build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test root_storage_source_test worldgen_scatter_block_resolve_test --parallel 8",
+  "cases":[
+    {"exe":"root_storage_source_test","args":[],"gate":"physical factory request containment, shared/weak lifetime, constructor refusals, aliases/origins/unknown/overflow, passive allocate0"},
+    {"exe":"world_owned_storage_test","args":["--column-record-birth-source"],"gate":"D1-D5 including unchanged304/344/19744/19760 and passive/context tests"},
+    {"exe":"world_owned_storage_test","args":["--column-record-writer-provenance"],"gate":"real producer accounting/context/passive/root pricing"},
+    {"exe":"world_owned_storage_test","args":["--column-flow-source-contexts"],"gate":"accepted Flow source contexts/passive and exact layout"},
+    {"exe":"worldgen_scatter_block_resolve_test","args":["--mutable-merge-retained-source"],"gate":"current same-owner source covers independently observed retained allocations; unknown inputs remain unknown"},
+    {"exe":"worldgen_scatter_block_resolve_test","args":["--mutable-merge-stock-source"],"gate":"real stock mutation source/retained accounting"},
+    {"exe":"worldgen_scatter_block_resolve_test","args":["--resource-block-append-source"],"gate":"actual append allocations remain bounded by original model"},
+    {"exe":"worldgen_scatter_block_resolve_test","args":["--texture-override-source"],"gate":"actual JSON/YAML conversion/counter source envelope"}
+  ],
+  "limits":{"build_seconds":1200,"each_case_seconds":300},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/stl202609-qualification-r1",
+  "qualification":"Every listed gate must pass at frozen source with actual new toolchain identity, logs/raw/binary hashes; unexpected failures retained. Candidate version edit alone is not qualified. This proves selected ABI/source paths, not all prior engine/runtime/performance receipts.",
+  "B05_complete":false,"full_S0_S6_complete":false
+}
