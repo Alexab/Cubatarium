@@ -1,0 +1,162 @@
+{
+  "status": "PASS_ORIGINAL_B05_C06_GENUINE_OMISSION_INTENT_RESTORATION_CONTEXT_PASSIVE_PRICING",
+  "tested_head": "88ace1561ef8b30c430a8a6953c8ea005d50627a",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C06_INTENT_CONTROL_CONTRACT_2026_12_11.json",
+    "sha256": "5bf979992d3ec79c5e543f76f9fc6a5d78a495f455e0184cb2086514689d6ed5",
+    "bytes": 1560
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c06-e01-control-r2\\independent-c06-reader-r2.json",
+    "sha256": "4b9ed1979a72473542f2333b32f56f456afb6eaf4dea253214cc140ee7f2bfe5",
+    "bytes": 7570
+  },
+  "reader_code": {
+    "path": "C:\\Projects\\Cubatarium\\tools\\b05_c06_control_reader.py",
+    "sha256": "0f1dbbca9718350cb5ee975cf1142ed147a735182d912f9f74458a95c9bd9f1f",
+    "bytes": 7558
+  },
+  "controls_summary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c06-e01-control-r2\\summary.json",
+    "sha256": "835d82a192f044e3b89a224ade84cfa19554b10186e4f5311d2000cfddd22dc7",
+    "bytes": 461
+  },
+  "source_restoration": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c06-e01-control-r2\\source-restoration.json",
+    "sha256": "94b6076bd8e33723150182a92e689aed32a99353eba629b95ae11e8c17764864",
+    "bytes": 535
+  },
+  "omission_gates": {
+    "expected_failure": true,
+    "semantic_missing": true,
+    "common": true,
+    "data": true,
+    "held": true,
+    "record": true,
+    "original_array": true,
+    "exact_first_mesh_intent": true
+  },
+  "negative_intent": {
+    "epoch": 1,
+    "expected_epoch": 1,
+    "expected_generation": 1,
+    "generation": 1,
+    "present": true,
+    "scheduler_live": 0,
+    "slots": [
+      {
+        "cy": -2147483648,
+        "first_mesh": false,
+        "kind": 0,
+        "pending": false,
+        "priority": 0,
+        "scan_full_focus": false
+      },
+      {
+        "cy": 0,
+        "first_mesh": true,
+        "kind": 1,
+        "pending": true,
+        "priority": 100,
+        "scan_full_focus": false
+      },
+      {
+        "cy": -2147483648,
+        "first_mesh": false,
+        "kind": 2,
+        "pending": false,
+        "priority": 0,
+        "scan_full_focus": false
+      },
+      {
+        "cy": -2147483648,
+        "first_mesh": false,
+        "kind": 3,
+        "pending": false,
+        "priority": 0,
+        "scan_full_focus": false
+      }
+    ],
+    "visual_attempt": 1,
+    "visual_deadline_ms": 3000.0001,
+    "visual_owned": true
+  },
+  "restored_intent": {
+    "epoch": 1,
+    "expected_epoch": 1,
+    "expected_generation": 1,
+    "generation": 1,
+    "present": true,
+    "scheduler_live": 0,
+    "slots": [
+      {
+        "cy": -2147483648,
+        "first_mesh": false,
+        "kind": 0,
+        "pending": false,
+        "priority": 0,
+        "scan_full_focus": false
+      },
+      {
+        "cy": 0,
+        "first_mesh": true,
+        "kind": 1,
+        "pending": true,
+        "priority": 100,
+        "scan_full_focus": false
+      },
+      {
+        "cy": -2147483648,
+        "first_mesh": false,
+        "kind": 2,
+        "pending": false,
+        "priority": 0,
+        "scan_full_focus": false
+      },
+      {
+        "cy": -2147483648,
+        "first_mesh": false,
+        "kind": 3,
+        "pending": false,
+        "priority": 0,
+        "scan_full_focus": false
+      }
+    ],
+    "visual_attempt": 1,
+    "visual_deadline_ms": 3000.0001,
+    "visual_owned": true
+  },
+  "context_receipt": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C06_COORDINATOR_CONTEXT_PROGRESS_2026_12_11.json",
+    "sha256": "1745f38edeb534f8c48544947c55bd8d77bfcbc1272d1daa27450f126f0390e2",
+    "bytes": 5364
+  },
+  "ABI_receipt": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\STL_202609_QUALIFICATION_PROGRESS_2026_12_11.json",
+    "sha256": "a443763b4d4b4914713d92ab494dce6045172cee8982737eabf91d7bf9dfb0f4",
+    "bytes": 12188
+  },
+  "reader_negative_controls": [
+    "priority",
+    "pending",
+    "cy",
+    "scan_full_focus",
+    "generation",
+    "epoch",
+    "visual_attempt",
+    "scheduler_live"
+  ],
+  "C06_complete": true,
+  "C08_complete": false,
+  "B05_complete": false,
+  "M04_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "new_builds": 2,
+  "new_process_checks": 3,
+  "unexpected_failures": 0,
+  "packages_newly_closed": 0,
+  "postcommit_witness": "Re-run the same independent reader at committed source to a fresh immutable output; verify source hashes and clean tree.",
+  "next_action": "C06 accepted. Complete B05 C08 finite requirement/evidence/source-dependency inventory:31 callback physical receipts, original817 cutoff and15 native outcomes, E01-E09/G01-G12/C01-C08 joins, B01-B04 exact affected dependencies, required current rendering/profile evidence. Reuse unchanged cases; execute only affected/missing leaves. Then independent C08 aggregate and committed witness before changing M04 from4/8 to5/8. All remaining S0-S6 obligations retained; no full accepted audit restart."
+}

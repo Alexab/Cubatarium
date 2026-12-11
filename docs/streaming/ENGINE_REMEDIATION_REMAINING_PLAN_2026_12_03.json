@@ -11649,7 +11649,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "Finish C06 E01 intent operand and genuine omission/restoration control in one frozen batch, retaining all prior FAIL evidence and new context PASS. Then independent C06 join and C08 dependency/receipt reader. Preserve all31 individual callback,817 cutoff/15 native evidence under dependency review, OPT01-04 and full S0-S6; no full accepted audit restart.",
+  "next_action": "C06 accepted. Complete B05 C08 finite requirement/evidence/source-dependency inventory:31 callback physical receipts, original817 cutoff and15 native outcomes, E01-E09/G01-G12/C01-C08 joins, B01-B04 exact affected dependencies, required current rendering/profile evidence. Reuse unchanged cases; execute only affected/missing leaves. Then independent C08 aggregate and committed witness before changing M04 from4/8 to5/8. All remaining S0-S6 obligations retained; no full accepted audit restart.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -11877,6 +11877,16 @@
       "sha256": "1745f38edeb534f8c48544947c55bd8d77bfcbc1272d1daa27450f126f0390e2",
       "bytes": 5364
     },
+    "B05_complete": false
+  },
+  "b05_c06_controls_acceptance_2026_12_11": {
+    "status": "PASS_ORIGINAL_B05_C06_GENUINE_OMISSION_INTENT_RESTORATION_CONTEXT_PASSIVE_PRICING",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C06_CONTROLS_ACCEPTANCE_2026_12_11.json",
+      "sha256": "69cffd59b7d74eb5f9e572db0aa7fe401c73270268a4df240b86a943849faa51",
+      "bytes": 5272
+    },
+    "C06_complete": true,
     "B05_complete": false
   }
 }

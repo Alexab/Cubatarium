@@ -8652,5 +8652,15 @@
       "bytes": 5364
     },
     "B05_complete": false
+  },
+  "b05_c06_controls_acceptance_2026_12_11": {
+    "status": "PASS_ORIGINAL_B05_C06_GENUINE_OMISSION_INTENT_RESTORATION_CONTEXT_PASSIVE_PRICING",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C06_CONTROLS_ACCEPTANCE_2026_12_11.json",
+      "sha256": "69cffd59b7d74eb5f9e572db0aa7fe401c73270268a4df240b86a943849faa51",
+      "bytes": 5272
+    },
+    "C06_complete": true,
+    "B05_complete": false
   }
 }
