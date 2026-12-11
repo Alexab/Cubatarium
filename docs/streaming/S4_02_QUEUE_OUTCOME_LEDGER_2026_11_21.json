@@ -9050,5 +9050,25 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-dependency-order-r1\\committed-progress-witness.json"
+  },
+  "n14_m05_focus_envelope_progress_2026_12_11": {
+    "status": "PASS_SCOPED_M05_NG02_FOCUS_ENVELOPE_AND_RELEASE9",
+    "path": "S4.02/A05/N14/M05/C02/NG02",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_FOCUS_ENVELOPE_PROGRESS_2026_12_11.json",
+      "sha256": "2f3faa0daa27c66bf31b910a1967a1fcbaa403ff4d85c006ea235d2e2d05d222",
+      "bytes": 2659
+    },
+    "NG02_complete": true,
+    "combined_closure_contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C02_COMBINED_CLOSURE_CONTRACT_2026_12_11.json",
+      "sha256": "e162a898a38a3565c9cb425c3f1b9c7f6080fd87b18129f33c10dd0bdc82928a",
+      "bytes": 7497
+    },
+    "C02_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-focus-envelope-r1\\committed-progress-witness.json"
   }
 }

@@ -2528,7 +2528,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M05_C02_NG02_FOCUS_RADIUS_ENVELOPE",
+        "current_substep": "N14_II_M05_C02_NG03_COMBINED_CLOSURE",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -3059,7 +3059,7 @@
           "last_completed_case": "M04",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M05_C02_NG02_FOCUS_RADIUS_ENVELOPE",
+          "current_substep": "M05_C02_NG03_COMBINED_CLOSURE",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -6893,7 +6893,7 @@
           },
           "M04_complete": true,
           "boundary_repair_execution": {
-            "status": "IN_PROGRESS_C02_NG02_FOCUS_RADIUS_ENVELOPE",
+            "status": "IN_PROGRESS_C02_NG03_COMBINED_CLOSURE",
             "contract": {
               "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json",
               "sha256": "2e77750fdf92524125336d04b62df993539b2c86d049e4e4db22827df04fc630",
@@ -7072,7 +7072,6 @@
               "remaining_neighbor_occurrences": 0,
               "scope": "Navigation only;finite cardinality/physical/lifecycle gates remain",
               "remaining_source_closure_work": [
-                "NG02 R05 focus-radius/diameter/square/coordinate/reserve source envelope",
                 "NG03 combined original R01-R07 C02 numeric and source-identity acceptance"
               ],
               "inventory_is_complete_production_bound": false
@@ -7208,7 +7207,33 @@
               "full_S0_S6_complete": false,
               "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-dependency-order-r1\\committed-progress-witness.json"
             },
-            "NG01_complete": true
+            "NG01_complete": true,
+            "focus_envelope_progress": {
+              "status": "PASS_SCOPED_M05_NG02_FOCUS_ENVELOPE_AND_RELEASE9",
+              "path": "S4.02/A05/N14/M05/C02/NG02",
+              "receipt": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_FOCUS_ENVELOPE_PROGRESS_2026_12_11.json",
+                "sha256": "2f3faa0daa27c66bf31b910a1967a1fcbaa403ff4d85c006ea235d2e2d05d222",
+                "bytes": 2659
+              },
+              "NG02_complete": true,
+              "combined_closure_contract": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C02_COMBINED_CLOSURE_CONTRACT_2026_12_11.json",
+                "sha256": "e162a898a38a3565c9cb425c3f1b9c7f6080fd87b18129f33c10dd0bdc82928a",
+                "bytes": 7497
+              },
+              "C02_complete": false,
+              "M05_complete": false,
+              "N14_complete": false,
+              "full_S0_S6_complete": false,
+              "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-focus-envelope-r1\\committed-progress-witness.json"
+            },
+            "NG02_complete": true,
+            "combined_closure_contract": {
+              "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C02_COMBINED_CLOSURE_CONTRACT_2026_12_11.json",
+              "sha256": "e162a898a38a3565c9cb425c3f1b9c7f6080fd87b18129f33c10dd0bdc82928a",
+              "bytes": 7497
+            }
           }
         }
       },
@@ -12062,7 +12087,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C02 -> NG02. NG01 complete:both dependency/stale-light sort keys wide,3 active-ring gates wide,dependency enqueue budget clamps before multiplication.13122 keys/18 sorted vectors/13 budgets,all retained domains,9 current Release routes,canonical provenance and independent exact-source reader PASS. Original remaining-source contract retained unchanged;NG01 superseded by this scoped receipt. Next NG02 checked joined focus-radius/diameter/square/focus-coordinate/reserve envelope without arbitrary radius quota or silent clamping;then NG03 combined original R01-R07 arithmetic/source-identity acceptance. C03-C08 remain mandatory. M05 stays1/8,N14 4/8,A05 13/32,35/42 packages,23 cards;full S0-S6 scope/exits preserved. No audit restart,OS/disk enumeration,Debug,new agents or unsupported native PASS.",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C02 -> NG03. NG01 and NG02 complete. Actual focus ingress now derives exact requested radius/diameter/cells/reserve from wide checked index/key envelope before SetMeshRebuildFocus;unsupported requests retain pending owners without radius clamping or a new memory quota.5746 envelope cases,all retained domains,9 current Release routes,canonical provenance and independent exact-source reader PASS. Next execute registered S4_02_M05_C02_COMBINED_CLOSURE_CONTRACT_2026_12_11.json:7 original R01-R07 source families,all numeric/identity receipts,source-bound cy/face/halo/focus proofs,current refs and negative controls. No new code/build needed unless proof finds a specific gap;no accepted full audit restart. C02 stays OPEN until aggregate committed acceptance;then M05 becomes2/8 only. C03-C08 remain mandatory;N14 4/8,A05 13/32,35/42 packages,23 cards and full S0-S6 scope/exits preserved. No OS/disk enumeration,Debug,new agents or unsupported native PASS.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -12815,5 +12840,25 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-dependency-order-r1\\committed-progress-witness.json"
+  },
+  "n14_m05_focus_envelope_progress_2026_12_11": {
+    "status": "PASS_SCOPED_M05_NG02_FOCUS_ENVELOPE_AND_RELEASE9",
+    "path": "S4.02/A05/N14/M05/C02/NG02",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_FOCUS_ENVELOPE_PROGRESS_2026_12_11.json",
+      "sha256": "2f3faa0daa27c66bf31b910a1967a1fcbaa403ff4d85c006ea235d2e2d05d222",
+      "bytes": 2659
+    },
+    "NG02_complete": true,
+    "combined_closure_contract": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C02_COMBINED_CLOSURE_CONTRACT_2026_12_11.json",
+      "sha256": "e162a898a38a3565c9cb425c3f1b9c7f6080fd87b18129f33c10dd0bdc82928a",
+      "bytes": 7497
+    },
+    "C02_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-focus-envelope-r1\\committed-progress-witness.json"
   }
 }
