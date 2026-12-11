@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "A05.N14.M04.II.B05 O39 original legacy coverage29 all PASS,strict original positive29 unchanged. Real sustained allocation refusal preserves voxel data/accepted record/corner publication and publisher incarnation/epoch/executable owner. At most8 normal dirty/synchronous delivery/baked followup/publication notice quanta finish real current drawable publisher and clear actual publisher column face debt;no reissued immediate publication/new edit/manual readiness,generation,counter writes. Independent134 references,original request prefixes exact and ten-second physical bound retained. No production change needed for O39. Prior236 not replayed;265 unique original physical positions now have individual PASS evidence,coverage O40-O51 original552 remain. All pipeline31 individual PASS evidence remains accepted across scoped qualified historical/current sources. NEXT extend existing coverage refusal driver to actual authority/cutover regimes O40 then independentY O41 and signed E09/vertical/pair consumers sequentially,stop first real failure and retain it. Keep strict original positives and actual same-frame/next-frame admission semantics;unknown/insufficient rejection requires separate real normal recovery. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds.",
+  "next_action": "A05.N14.M04.II.B05 O40 original authorityON/cutoverOFF coverage39 all PASS,strict original positive39 unchanged. Actual refusals preserve data/record/corner publication and publisher identity/epoch/owner. At most8 normal dirty/synchronous/followup/notice quanta restore current drawable publisher with real nonzero coverage and actual current target successor with increased publication;no reissued immediate publication/new edits/manual state writes. Independent174 references,original prefixes exact,original ten-second bound. No production change needed for O40. Prior265 not replayed;304 unique original physical positions now have individual PASS evidence,coverage O41-O51 original513 remain. Pipeline31 individual PASS evidence retained. NEXT O41 independent otherY39 positions and O42-O45 signed E09 169 positions,then unknown/insufficient/pair/vertical305. Preserve original operation and strict positive predicates;normal recovery must retain unrelated debt and produce current target successor plus actual neighbor admission counters. Stop first real failure,keep raw evidence and finite source/owner map. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -6206,5 +6206,72 @@
       "bytes": 4705
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-coverage-o39-refusals-r1/checkpoint-o39-r1/b05-coverage-o39-refusal.json"
+  },
+  "a05_n14_m04_b05_coverage_o40_refusal_progress_2026_12_11": {
+    "status": "PASS_ORIGINAL_O40_REFUSALS39_COVERAGE513_OPEN",
+    "actual_original_positive_cases": 1,
+    "original_positive_array_size": 39,
+    "actual_original_refusals_passed": 39,
+    "actual_original_refusal_prefixes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "actual_failure": null,
+    "prior_unique_original_positions_with_pass_evidence": 265,
+    "unique_original_positions_with_pass_evidence": 304,
+    "remaining_original_physical_cutoffs": 513,
+    "original_positive_array_unchanged": true,
+    "all_original_pipeline31_have_individual_pass_evidence": true,
+    "full_current_pipeline_qualification_complete": false,
+    "full817_complete": false,
+    "native_complete": false,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "verified_reference_count": 174,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_COVERAGE_O40_REFUSAL_PROGRESS_2026_12_11.json",
+      "sha256": "8a735247123ef139f3d6292ef3ed351d217f40bbc86c6eef08083f42ca5d3dd7",
+      "bytes": 4681
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-coverage-o40-refusals-r2/checkpoint-o40-r2/b05-coverage-o40-refusal.json"
   }
 }
