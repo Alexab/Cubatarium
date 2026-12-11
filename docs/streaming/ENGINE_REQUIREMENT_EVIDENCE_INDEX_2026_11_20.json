@@ -13918,5 +13918,14 @@
     },
     "status": "PARTIAL_PHYSICAL_CALLBACK7_OF9_FULL_B05_OPEN",
     "B05_complete": false
+  },
+  "callback_coverage2_2026_12_11": {
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_CALLBACK_COVERAGE2_PROGRESS_2026_12_11.json",
+      "sha256": "d557b71b577547344f40fb84b4c49cce0f2bddbfd56d421d9028640ed9b30495",
+      "bytes": 16952
+    },
+    "status": "INCOMPLETE_CALLBACK_COVERAGE2_RETAINED_UNKNOWN_PEER_OWNERS",
+    "B05_complete": false
   }
 }
