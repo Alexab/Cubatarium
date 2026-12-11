@@ -2528,7 +2528,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M05_C02_POLICY_DISTANCE_NEIGHBOR_AND_SLICE_DOMAINS",
+        "current_substep": "N14_II_M05_C02_CHECKED_NEIGHBOR_AND_SLICE_DOMAINS",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -3059,7 +3059,7 @@
           "last_completed_case": "M04",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M05_C02_POLICY_DISTANCE_NEIGHBOR_AND_SLICE_DOMAINS",
+          "current_substep": "M05_C02_CHECKED_NEIGHBOR_AND_SLICE_DOMAINS",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -6893,7 +6893,7 @@
           },
           "M04_complete": true,
           "boundary_repair_execution": {
-            "status": "IN_PROGRESS_C02_POLICY_DISTANCE_NEIGHBOR_AND_SLICE_DOMAINS",
+            "status": "IN_PROGRESS_C02_CHECKED_NEIGHBOR_AND_SLICE_DOMAINS",
             "contract": {
               "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json",
               "sha256": "2e77750fdf92524125336d04b62df993539b2c86d049e4e4db22827df04fc630",
@@ -6997,39 +6997,21 @@
                 "bytes": 54189
               },
               "resolved_candidate_ids": [
-                10,
-                11,
-                16,
-                17,
-                20,
-                21,
-                55,
-                56,
-                60,
-                61,
-                62,
-                63,
-                66,
-                67,
-                68,
-                69
-              ],
-              "remaining_candidate_ids": [
                 1,
                 2,
-                3,
-                4,
                 5,
                 6,
                 7,
                 8,
                 9,
-                12,
-                13,
-                14,
-                15,
+                10,
+                11,
+                16,
+                17,
                 18,
                 19,
+                20,
+                21,
                 22,
                 23,
                 24,
@@ -7057,6 +7039,26 @@
                 46,
                 47,
                 48,
+                55,
+                56,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69
+              ],
+              "remaining_candidate_ids": [
+                3,
+                4,
+                12,
+                13,
+                14,
+                15,
                 49,
                 50,
                 51,
@@ -7065,11 +7067,9 @@
                 54,
                 57,
                 58,
-                59,
-                64,
-                65
+                59
               ],
-              "remaining_distance_occurrences": 38,
+              "remaining_distance_occurrences": 0,
               "remaining_neighbor_occurrences": 15,
               "scope": "Navigation only;finite cardinality/physical/lifecycle gates remain"
             },
@@ -7087,6 +7087,21 @@
               "N14_complete": false,
               "full_S0_S6_complete": false,
               "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-direct-distance-r1\\committed-progress-witness.json"
+            },
+            "policy_distance_progress": {
+              "status": "PASS_SCOPED_M05_CONNECTED_POLICY_DISTANCE38_AND_CURRENT_RELEASE",
+              "path": "S4.02/A05/N14/M05/C02",
+              "receipt": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_POLICY_DISTANCE_PROGRESS_2026_12_11.json",
+                "sha256": "329cd779e2067ed9f1a1871c784a34e9cd4e4d56681261ed4b9853f4f23d50de",
+                "bytes": 4403
+              },
+              "policy_distance_component_complete": true,
+              "C02_complete": false,
+              "M05_complete": false,
+              "N14_complete": false,
+              "full_S0_S6_complete": false,
+              "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-policy-distance-r1\\committed-progress-witness.json"
             }
           }
         }
@@ -11941,7 +11956,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C02. Direct-comparison distance component now exact int64 through actual predicates/logging:8 source occurrences(16,17,20,21,55,56,60,61),81 axis pairs/6561 horizontal pairs/radii0,1,2,4,INT_MAX/full separation4294967295 PASS.2 Release routes,all prior domains,current canonical build/provenance and independent inverse-source proof PASS. Numeric navigation16/69 resolved(8 block band+8 direct distance);remaining38 policy-distance occurrences and15 neighbor occurrences plus mapped slice conversion/lifecycle loops. Next finite connected policy-distance width propagation and checked neighbor/slice package;do not clamp far into near or silently narrow downstream. C01 source-review retained:queue/owner/consumer identities unchanged by exact local-comparison-only inverse. Then C03 owner pricing/actual ingress,C04 physical queue/recovery,C05 lifecycle9 including same-object clear queues,C06 controls,C07 current native dependencies,C08 aggregate. M05 remains1/8(C01 only),N14 4/8,A05 13/32,35/42 packages,23 cards. Preserve all M06-M08/N15-N16/P3/P4/A-V/S0-S6 scope/exits;no audit restart, OS/disk enumeration,Debug,new agents or unsupported runtime PASS.",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C02. Connected policy-distance family complete:all38 remaining mapped distance expressions now use exact wide helpers;105 distance declarations in20 connected headers and live locals/5 stack inputs wide.Original radii/thresholds/ownership/root/record layouts preserved;int priority output clamps only representability after wide boost.11 wide pipeline values,all original8 Release targets and current canonical Release/provenance PASS.Independent source/type/domain reader PASS;two reader-only assumptions about silent test output/minimum count preserved and corrected by exact original16/27/3 custom runtime assertion criteria;no engine/test reruns for reader correction. Numeric navigation54/69 resolved(all46 distance+8 band);remaining15 neighbor-offset expressions plus mapped slice/block conversion and removal loops. NEXT register finite connected checked-neighbor/slice package,retain unknown peer debt and legitimate owner through out-of-domain/clear transitions;then close full C02 by combined source/domain proof. C03 owner pricing/actual ingress,C04 physical queue/recovery,C05 lifecycle9/same-object clear queues,C06 controls,C07 current native dependencies,C08 aggregate remain OPEN. M05 stays1/8(C01 only),N14 4/8,A05 13/32,35/42 packages,23 cards;full S0-S6 scope/exits preserved. No audit restart, OS/disk enumeration,Debug,new agents,or unsupported native PASS.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -12584,5 +12599,20 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-direct-distance-r1\\committed-progress-witness.json"
+  },
+  "n14_m05_policy_distance_progress_2026_12_11": {
+    "status": "PASS_SCOPED_M05_CONNECTED_POLICY_DISTANCE38_AND_CURRENT_RELEASE",
+    "path": "S4.02/A05/N14/M05/C02",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_POLICY_DISTANCE_PROGRESS_2026_12_11.json",
+      "sha256": "329cd779e2067ed9f1a1871c784a34e9cd4e4d56681261ed4b9853f4f23d50de",
+      "bytes": 4403
+    },
+    "policy_distance_component_complete": true,
+    "C02_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-policy-distance-r1\\committed-progress-witness.json"
   }
 }
