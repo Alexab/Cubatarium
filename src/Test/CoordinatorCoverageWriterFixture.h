@@ -1,5 +1,6 @@
 #pragma once
 #include "Test/Native/CoordinatorCoverageWriterCases.h"
+#include "Test/CoordinatorPhysicalWriterFixture.h"
 
 namespace cutum::coordinator_coverage_writer_fixture
 {
@@ -76,23 +77,57 @@ inline Json Run(int selected,int prefix)
   Json out={{"schema","b05-original-coverage-positive-allocation.v1"},{"status","FAIL"},{"selected_case",selected},{"selected_prefix",prefix},{"B05_complete",false}};
   try
   {
-    Shared::Native::Require(Shared::Implemented(selected)&&prefix==-1,"only registered original coverage positives before frozen physical denials");
+    Shared::Native::Require(Shared::Implemented(selected)&&(prefix==-1||(selected==38&&prefix>=0&&prefix<29)),"original coverage positives or registered O39 refusal0..28");
     Shared::Regime regime(Shared::RegimeFor(selected));Shared::Native::Deadline deadline;Shared::Fixture f;
     try{Shared::Configure(f,selected);}catch(...){out["setup_state"]=Shared::Report(Shared::Capture(f));out["bootstrap_rounds"]=f.bootstrap_rounds;out["bootstrap_operands"]=f.bootstrap_operands;throw;}
     out["bootstrap_operands"]=f.bootstrap_operands;
     out["before"]=Shared::Report(f.before);out["bootstrap_rounds"]=f.bootstrap_rounds;out["regime"]=f.regime;out["face_toward_publisher"]=f.face;
     out["publisher"]={f.publisher.x,f.publisher.y,f.publisher.z};out["target"]={0,0,0};out["delta"]={f.delta.x,f.delta.y,f.delta.z};
-    Witness watch{f.world.GetColumnRecords()};{Witness::Scope observed(watch);Shared::Operation(f);}
+    Witness watch{f.world.GetColumnRecords()};
+    if(prefix<0){Witness::Scope observed(watch);Shared::Operation(f);}
+    else
+    {
+      auto &w=f.world;auto &mesh=w.GetMeshService();using Owners=CoordinatorPhysicalWriterProbe;
+      const auto before_owner=Owners::DeliveryOwners(w,f.publisher);bool propagated=false;
+      {observation::Scope denied(static_cast<size_t>(prefix));Witness::Scope observed(watch);
+        try{Shared::Operation(f);}catch(const std::bad_alloc &){propagated=true;}}
+      out["ordinary_refusals"]=observation::Snapshot().refusals;out["bad_alloc_propagated"]=propagated;
+      out["before_owner"]=before_owner;out["refusal_owner"]=Owners::DeliveryOwners(w,f.publisher);
+      out["refusal_operation"]=Shared::Report(Shared::Capture(f));
+      out["attempts"]=watch.attempts;out["request_sizes"]=Json::array();
+      for(size_t n=0;n<std::min(watch.attempts,watch.sizes.size());++n)out["request_sizes"].push_back(watch.sizes[n]);
+      const auto &owned=out["refusal_owner"];const auto &state=out["refusal_operation"];
+      out["hot_birth_preserved"]=w.GetColumnRecords().ReadBirthSource().Same(f.before_birth);
+      out["accepted_before_retry"]=state["data_preserved"]&&state["accepted_record_preserved"]&&owned["accepted_work_owned"]&&
+        owned["incarnation"]==before_owner["incarnation"]&&owned["world_epoch"]==before_owner["world_epoch"];
+      Shared::Native::Require(out["ordinary_refusals"].get<size_t>()>0&&out["accepted_before_retry"]&&watch.nodes==0&&out["hot_birth_preserved"],
+        "original O39 real refusal retains data/record/identity/executable owner and hot source");
+      coordinator_physical_writer_fixture::Witness recovery{w,w.GetColumnRecords(),Shared::Owner(w),mesh.GetCache().GetCaptureStore().WorldEpoch()};
+      unsigned rounds=0;bool complete=false;
+      for(;rounds<8;++rounds)
+      {
+        Shared::InTime(f);UFrameDeadline::Get().BeginFrame(50);
+        {coordinator_physical_writer_fixture::Witness::Scope observed(recovery);
+          mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),8,8,true,8,50.0,true);}
+        f.after=Shared::Capture(f);const auto *record=w.GetColumnRecords().Find({f.publisher.x,f.publisher.z});
+        complete=f.after.data&&f.after.accepted_record&&f.after.publisher_drawable&&f.after.publisher_current&&record&&record->face_debt_mask==0;
+        if(complete){++rounds;break;}
+      }
+      out["recovery_rounds"]=rounds;out["recovery_owner"]=Owners::DeliveryOwners(w,f.publisher);
+      out["after"]=Shared::Report(f.after);out["recovery_source_before_node"]=recovery.semantic;out["recovery_record_node_requests"]=recovery.nodes;
+      out["recovery_complete"]=complete;
+      Shared::Native::Require(complete&&recovery.semantic,"original O39 normal bounded consumers restore current publication and clear column face debt");
+    }
     out["attempts"]=watch.attempts;out["record_node_requests"]=watch.nodes;
     Shared::Native::Require(watch.attempts<watch.sizes.size(),"finite complete actual coverage ordinary request sequence");
     Json sizes=Json::array();for(size_t n=0;n<watch.attempts;++n)sizes.push_back(watch.sizes[n]);out["request_sizes"]=sizes;
     out["first"]=Shared::Report(f.first);out["after"]=Shared::Report(f.after);out["frame_between"]=f.frame_between;
-    out["hot_birth_preserved"]=f.world.GetColumnRecords().ReadBirthSource().Same(f.before_birth);
-    Shared::Native::Require(watch.nodes==0&&out["hot_birth_preserved"]&&Shared::OperationComplete(f),"actual original coverage source/hot dominance/neighbor/vertical effect");
-    out["consumer"]=Shared::Finish(f);Shared::Native::Require(out["consumer"]["complete"],"actual original current successor or retained unknown/insufficient rejection");
+    if(prefix<0)out["hot_birth_preserved"]=f.world.GetColumnRecords().ReadBirthSource().Same(f.before_birth);
+    Shared::Native::Require(watch.nodes==0&&out["hot_birth_preserved"]&&(prefix<0?Shared::OperationComplete(f):out["recovery_complete"].get<bool>()),"actual original coverage source/hot dominance/neighbor/vertical effect");
+    out["consumer"]=prefix<0?Shared::Finish(f):Json{{"complete",out["recovery_complete"]},{"publisher_current",f.world.HasCurrentChunkSlicePublication(f.publisher)}};Shared::Native::Require(out["consumer"]["complete"],"actual original current successor or retained unknown/insufficient rejection");
     const auto &caps=GetActiveRenderBackendCaps();out["gl"]={{"version",caps.GlVersion},{"renderer",caps.GlRenderer},{"probed",caps.ProbeCompleted}};
     out["physical_seconds"]=Shared::Seconds(f);Shared::InTime(f);out["profile"]="flat";
-    out["status"]="PASS_MEASURED_ORIGINAL_COVERAGE_POSITIVE_REFUSALS_NATIVE_AND_FULL51_OPEN";
+    out["status"]=prefix<0?"PASS_MEASURED_ORIGINAL_COVERAGE_POSITIVE_REFUSALS_NATIVE_AND_FULL51_OPEN":"PASS_ORIGINAL_O39_COVERAGE_REFUSAL_NORMAL_RECOVERY_FULL581_NATIVE_OPEN";
   }
   catch(const std::exception &error){out["exception"]=error.what();}
   return out;
