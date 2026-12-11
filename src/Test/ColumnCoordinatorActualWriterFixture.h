@@ -83,7 +83,7 @@ struct Regime
   explicit Regime(int n){ChunkDemandCutoverEnabled()=false;ChunkDemandAuthorityEnabled()=n!=0;ChunkDemandCutoverEnabled()=n==2;}
   ~Regime(){ChunkDemandCutoverEnabled()=false;ChunkDemandAuthorityEnabled()=authority;ChunkDemandCutoverEnabled()=cutover;}
 };
-inline Json Run(int selected,int prefix=-1)
+inline Json Run(int selected,int prefix=-1,bool consume=false)
 {
   Json out={{"schema","column-coordinator-actual-writers-b05.v1"},{"status","FAIL"},
     {"selected_case",selected},{"selected_prefix",prefix},{"B05_complete",false},
@@ -228,6 +228,20 @@ inline Json Run(int selected,int prefix=-1)
       {"record_debt_after_refusal",record_debt_after},{"peer_debt_after_refusal",peer_debt_after},{"overlay_debt_after_refusal",overlay_debt_after}};
     out["same_input_retry_complete"]=complete;
     if(complete)out["status"]="PASS_SCOPED_ORIGINAL_B05_OPERATION_REQUIRES_FULL51_CUTOFFS_PHYSICAL_CONSUMERS_AND_B05";
+    if(consume)
+    {
+      require(prefix==-1&&complete,"accepted original positive before actual consumer observation");
+      CallbackRootSourceProbe::ConsumeCoordinatorDebt(world,8);
+      const auto counts=CallbackRootSourceProbe::CoordinatorDebtCounts(world);
+      const auto *after_record=store.Find(column);const auto *after_demand=demand_store.Find(coord);
+      out["actual_consumer_after"]={{"queue",counts[0]},{"set",counts[1]},
+        {"queue_owns_input",CallbackRootSourceProbe::CoordinatorOwnsDebt(world,coord)},
+        {"column_debt",after_record?int(after_record->face_debt_mask):0},
+        {"demand_debt",after_demand?int(after_demand->face_debt_mask):0},
+        {"data_preserved",data_ok()},{"publication",cache.GetPublishCount(coord)}};
+      require(data_ok(),"actual consumer preserves original voxel/record data");
+      out["status"]="MEASURED_ACTUAL_CALLBACK_CONSUMER_PHYSICAL_PUBLICATION_NOT_QUALIFIED";
+    }
   }
   catch(const std::exception &error){out["exception"]=error.what();}
   return out;

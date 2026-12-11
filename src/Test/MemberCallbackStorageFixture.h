@@ -20,6 +20,7 @@ struct CallbackRootSourceProbe {
     emerge.ResetFaceDebtEpoch(world);
     if(!bound)emerge.SoftDeferPolicy.world=nullptr;
   }
+  static void ConsumeCoordinatorDebt(UWorld &world,int budget){world.Streaming->GetEmergeCoordinator().DrainFaceDebtRepairs(world,budget);}
   static std::array<size_t,2> CoordinatorDebtCounts(const UWorld &world){
     const auto &emerge=world.Streaming->GetEmergeCoordinator();
     return {emerge.PendingFaceDebtRepairs_.size(),emerge.PendingFaceDebtRepairSet_.size()};
