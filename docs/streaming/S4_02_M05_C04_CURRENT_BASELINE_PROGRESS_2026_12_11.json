@@ -1,0 +1,367 @@
+{
+  "status": "PASS_SCOPED_C04_CURRENT20_AND_REQUEST_DELTA47_NOT_FULL_C04",
+  "path": "S4.02/A05/N14/M05/C04",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_CURRENT_BASELINE_CONTRACT_2026_12_11.json",
+    "sha256": "3609eb0aaf4ad4cb56721f429c6b8369dbc1c71a193a9c7c8af8117d56c6b425",
+    "bytes": 11305
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\independent-verification.json",
+    "sha256": "a8b663b77625c34eb4078842544420a21a4461a5c9551d8d52d3bcea7662a731",
+    "bytes": 49814
+  },
+  "source_sha256": "89353af1d8b45210bab03301bc441f2c892e28590fa1b47e35373b167346630e",
+  "current_processes": 20,
+  "current_coverage_positives": 13,
+  "dependency_routes": 6,
+  "face_debt_first_refusal_routes": 1,
+  "semantic_states_equal_to_accepted_M04": true,
+  "changed_allocation_positions": [
+    {
+      "id": "O40",
+      "selected": 39,
+      "prefix": 27,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O40",
+      "selected": 39,
+      "prefix": 31,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O40",
+      "selected": 39,
+      "prefix": 32,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O40",
+      "selected": 39,
+      "prefix": 35,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O41",
+      "selected": 40,
+      "prefix": 27,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O41",
+      "selected": 40,
+      "prefix": 31,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O41",
+      "selected": 40,
+      "prefix": 32,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O41",
+      "selected": 40,
+      "prefix": 35,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O42",
+      "selected": 41,
+      "prefix": 27,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O42",
+      "selected": 41,
+      "prefix": 31,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O42",
+      "selected": 41,
+      "prefix": 32,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O42",
+      "selected": 41,
+      "prefix": 35,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O43",
+      "selected": 42,
+      "prefix": 27,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O43",
+      "selected": 42,
+      "prefix": 31,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O43",
+      "selected": 42,
+      "prefix": 35,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O43",
+      "selected": 42,
+      "prefix": 39,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O44",
+      "selected": 43,
+      "prefix": 27,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O44",
+      "selected": 43,
+      "prefix": 31,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O44",
+      "selected": 43,
+      "prefix": 34,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O44",
+      "selected": 43,
+      "prefix": 38,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O45",
+      "selected": 44,
+      "prefix": 27,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O45",
+      "selected": 44,
+      "prefix": 31,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O45",
+      "selected": 44,
+      "prefix": 34,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O45",
+      "selected": 44,
+      "prefix": 38,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O48",
+      "selected": 47,
+      "prefix": 27,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O48",
+      "selected": 47,
+      "prefix": 31,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O48",
+      "selected": 47,
+      "prefix": 32,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O48",
+      "selected": 47,
+      "prefix": 35,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O48",
+      "selected": 47,
+      "prefix": 66,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O48",
+      "selected": 47,
+      "prefix": 70,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O48",
+      "selected": 47,
+      "prefix": 74,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O49",
+      "selected": 48,
+      "prefix": 27,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O49",
+      "selected": 48,
+      "prefix": 31,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O49",
+      "selected": 48,
+      "prefix": 32,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O49",
+      "selected": 48,
+      "prefix": 35,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O49",
+      "selected": 48,
+      "prefix": 66,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O49",
+      "selected": 48,
+      "prefix": 70,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O49",
+      "selected": 48,
+      "prefix": 71,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O49",
+      "selected": 48,
+      "prefix": 75,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O50",
+      "selected": 49,
+      "prefix": 27,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O50",
+      "selected": 49,
+      "prefix": 31,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O50",
+      "selected": 49,
+      "prefix": 34,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O50",
+      "selected": 49,
+      "prefix": 38,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O51",
+      "selected": 50,
+      "prefix": 27,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O51",
+      "selected": 50,
+      "prefix": 31,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O51",
+      "selected": 50,
+      "prefix": 34,
+      "old_bytes": 24,
+      "current_bytes": 32
+    },
+    {
+      "id": "O51",
+      "selected": 50,
+      "prefix": 38,
+      "old_bytes": 24,
+      "current_bytes": 32
+    }
+  ],
+  "actual_GL_operand_rows": 19,
+  "GL_operands_INCOMPLETE_rows": [
+    "face-debt-consumer-refusal0"
+  ],
+  "approach_ingress_execution": false,
+  "sea_band_ingress_execution": false,
+  "all_original_refusal_dispositions_complete": false,
+  "negative_controls": 5,
+  "verified_reference_count": 101,
+  "C04_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "full_S0_S6_complete": false,
+  "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\committed-progress-witness.json",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C04 changed callback requests47. Current baseline20 PASS:13 actual original coverage callbacks,6 dependency positive/first-refusal routes and1 face-debt first-refusal normal recovery. All13 before/first/after/consumer fields equal accepted M04;request counts/order equal,47 coalescing node requests change24->32 only.19 rows have actual GL operands;face-debt-only control intentionally has GL operands INCOMPLETE,no inferred backend. Next register/execute all47 changed positions in actual callback context with original unchanged retry/owner/physical-consumer gates. Then exact REUSE/REVALIDATE_AFFECTED map for remaining original M04 cutoffs/controls;real approach-overlay and sea-band insertion ingresses remain unexecuted and mandatory;remaining partial admission/current-successor and full C04 aggregate stay OPEN. M05 remains3/8,N14 4/8,A05 13/32,35/42 packages,23 cards;full S0-S6 scope/exits preserved. No new builds for unchanged source,no full audit restart/OS/disk enumeration/Debug/agents/unsupported native PASS."
+}

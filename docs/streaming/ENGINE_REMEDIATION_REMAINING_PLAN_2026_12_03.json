@@ -2528,7 +2528,7 @@
         ],
         "last_completed_step": "P1_DIRTY_BACKING",
         "current_step": "P2_FULL_N",
-        "current_substep": "N14_II_M05_C04_PHYSICAL_QUEUE_AND_CONSUMER",
+        "current_substep": "N14_II_M05_C04_CHANGED_CALLBACK_REQUESTS47",
         "whole_N_qualified": false,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -3059,7 +3059,7 @@
           "last_completed_case": "M04",
           "last_completed_phase": "N14.I",
           "current_phase": "N14.II",
-          "current_substep": "M05_C04_PHYSICAL_QUEUE_AND_CONSUMER",
+          "current_substep": "M05_C04_CHANGED_CALLBACK_REQUESTS47",
           "M01_complete": true,
           "N14_complete": false,
           "whole_N_qualified": false,
@@ -6893,7 +6893,7 @@
           },
           "M04_complete": true,
           "boundary_repair_execution": {
-            "status": "IN_PROGRESS_C04_PHYSICAL_QUEUE_AND_CONSUMER",
+            "status": "IN_PROGRESS_C04_CHANGED_CALLBACK_REQUESTS47",
             "contract": {
               "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json",
               "sha256": "2e77750fdf92524125336d04b62df993539b2c86d049e4e4db22827df04fc630",
@@ -7301,7 +7301,23 @@
               "full_S0_S6_complete": false,
               "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c03-owner-pricing-r3\\committed-acceptance-witness.json"
             },
-            "C03_complete": true
+            "C03_complete": true,
+            "C04_current_baseline_progress": {
+              "status": "PASS_SCOPED_C04_CURRENT20_AND_REQUEST_DELTA47_NOT_FULL_C04",
+              "path": "S4.02/A05/N14/M05/C04",
+              "receipt": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_CURRENT_BASELINE_PROGRESS_2026_12_11.json",
+                "sha256": "e1783ae8909d2a9299341fedaff348ddccf5060647bd088cd7db6df696389dee",
+                "bytes": 8750
+              },
+              "current_processes": 20,
+              "changed_allocation_positions": 47,
+              "C04_complete": false,
+              "M05_complete": false,
+              "N14_complete": false,
+              "full_S0_S6_complete": false,
+              "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\committed-progress-witness.json"
+            }
           }
         }
       },
@@ -12155,7 +12171,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C04. C03 complete:exact signed XYZ shared real mutator at all3 production source sites,18 full pricing phases including constructor/current bucket replacement/clear/readmit,all15 original insertion refusal/retry cutoffs,all14 unique-owner constructor refusal/unwind/retry cutoffs,read-only source queries allocate0 and destructor retires0. Coordinator inline696,embedded owner shell64,constructor backing984 (including actual Release deque proxy16),unique heap object+backing1680;full14-key coalescing owner1504,empty retained64-bucket owner1056. Original r1/r2 source-model FAILs retained;typed proxy amendment explains correction without relaxing equality. Four current Release routes,canonical provenance and independent price/source/5-control reader PASS. C02 reused by exact source projection;no accepted audit replay. Next register finite C04 actual producer->queue->owner->consumer cases and exact M04 receipt dispositions before code/tests:callback execution,coalescing allocation refusal/partial admission and real successor;shared-mutator test does not execute full callbacks. C05 lifecycle9/same-object clear queues,C06 controls,C07 affected Release/native,C08 aggregate remain mandatory. M05 now3/8(C01-C03),N14 remains4/8,A05 13/32,35/42 packages,23 cards;full S0-S6 scope/exits retained. C03 price is not a producer/cardinality bound or whole-N/global RAM acceptance. No OS/disk enumeration,Debug,new agents or unsupported native PASS.",
+  "next_action": "S4.02 -> A05 -> N14 -> M05 -> C04 changed callback requests47. Current baseline20 PASS:13 actual original coverage callbacks,6 dependency positive/first-refusal routes and1 face-debt first-refusal normal recovery. All13 before/first/after/consumer fields equal accepted M04;request counts/order equal,47 coalescing node requests change24->32 only.19 rows have actual GL operands;face-debt-only control intentionally has GL operands INCOMPLETE,no inferred backend. Next register/execute all47 changed positions in actual callback context with original unchanged retry/owner/physical-consumer gates. Then exact REUSE/REVALIDATE_AFFECTED map for remaining original M04 cutoffs/controls;real approach-overlay and sea-band insertion ingresses remain unexecuted and mandatory;remaining partial admission/current-successor and full C04 aggregate stay OPEN. M05 remains3/8,N14 4/8,A05 13/32,35/42 packages,23 cards;full S0-S6 scope/exits preserved. No new builds for unchanged source,no full audit restart/OS/disk enumeration/Debug/agents/unsupported native PASS.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -12994,5 +13010,21 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c03-owner-pricing-r3\\committed-acceptance-witness.json"
+  },
+  "n14_m05_c04_current_baseline_progress_2026_12_11": {
+    "status": "PASS_SCOPED_C04_CURRENT20_AND_REQUEST_DELTA47_NOT_FULL_C04",
+    "path": "S4.02/A05/N14/M05/C04",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_CURRENT_BASELINE_PROGRESS_2026_12_11.json",
+      "sha256": "e1783ae8909d2a9299341fedaff348ddccf5060647bd088cd7db6df696389dee",
+      "bytes": 8750
+    },
+    "current_processes": 20,
+    "changed_allocation_positions": 47,
+    "C04_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\committed-progress-witness.json"
   }
 }

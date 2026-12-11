@@ -14737,5 +14737,21 @@
     "N14_complete": false,
     "full_S0_S6_complete": false,
     "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c03-owner-pricing-r3\\committed-acceptance-witness.json"
+  },
+  "n14_m05_c04_current_baseline_progress_2026_12_11": {
+    "status": "PASS_SCOPED_C04_CURRENT20_AND_REQUEST_DELTA47_NOT_FULL_C04",
+    "path": "S4.02/A05/N14/M05/C04",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C04_CURRENT_BASELINE_PROGRESS_2026_12_11.json",
+      "sha256": "e1783ae8909d2a9299341fedaff348ddccf5060647bd088cd7db6df696389dee",
+      "bytes": 8750
+    },
+    "current_processes": 20,
+    "changed_allocation_positions": 47,
+    "C04_complete": false,
+    "M05_complete": false,
+    "N14_complete": false,
+    "full_S0_S6_complete": false,
+    "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\committed-progress-witness.json"
   }
 }
