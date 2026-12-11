@@ -1,0 +1,392 @@
+{
+  "status": "INCOMPLETE_CALLBACK_BINDING9_MISSING_PHYSICAL_LIGHT_INPUTS",
+  "tested_head": "509e4b03576dbe935519fa7579501a3c81d8e868",
+  "measurement": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-binding-r1\\measurement.json",
+    "sha256": "9caa3e6777e1171697adefa1b69f8981564a9abb32b355be716229f80ceb6f52",
+    "bytes": 406937
+  },
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_CALLBACK_BINDING9_CONTRACT_2026_12_11.json",
+    "sha256": "8006f1dffb1b8485093b64ac35ce7a4b0bbc1c427c34afdcc5d27bff28d6f875",
+    "bytes": 1752
+  },
+  "build": {
+    "configuration": "Release",
+    "exit_code": 0,
+    "session": 44331,
+    "prior_fail": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_CALLBACK_BINDING_BUILD_FAIL_2026_12_11.json",
+      "sha256": "7f075f080c22f3d7752f165d29b7e5d196d907caa91fcc68bdb25791f9d29cb5",
+      "bytes": 493
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\world_owned_storage_test.exe",
+      "sha256": "9ab0da38a74d7a9e1bbf20030929b07f2f1888a33242b32371307af27789d17d",
+      "bytes": 16329216
+    }
+  },
+  "rows": [
+    {
+      "index": 9,
+      "actual_gl": {
+        "major": 3,
+        "minor": 3,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics"
+      },
+      "after": {
+        "binding_calls": 0,
+        "binding_installed": true,
+        "binding_results": 0,
+        "current_geometry": 1,
+        "current_inputs": false,
+        "current_publication": false,
+        "drawable": false,
+        "field_light": 1,
+        "greedy": false,
+        "live_binding": false,
+        "peers_loaded": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "published_geometry": 0,
+        "published_light": 0,
+        "settled": false,
+        "snapshot": false,
+        "volume": false
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-binding-r1\\9\\outcome.json",
+        "sha256": "a6125aa0c0907e7d5095b1942bd2cbc91b2c9d13cbfdef04237d7fbd7423e9c8",
+        "bytes": 1273
+      }
+    },
+    {
+      "index": 10,
+      "actual_gl": {
+        "major": 3,
+        "minor": 3,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics"
+      },
+      "after": {
+        "binding_calls": 0,
+        "binding_installed": true,
+        "binding_results": 0,
+        "current_geometry": 1,
+        "current_inputs": false,
+        "current_publication": false,
+        "drawable": false,
+        "field_light": 1,
+        "greedy": false,
+        "live_binding": false,
+        "peers_loaded": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "published_geometry": 0,
+        "published_light": 0,
+        "settled": false,
+        "snapshot": false,
+        "volume": false
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-binding-r1\\10\\outcome.json",
+        "sha256": "eed4c0031bacfba62a6f780d9a7300ef20c9de94e9a6c8ece76102298308630c",
+        "bytes": 1279
+      }
+    },
+    {
+      "index": 11,
+      "actual_gl": {
+        "major": 3,
+        "minor": 3,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics"
+      },
+      "after": {
+        "binding_calls": 0,
+        "binding_installed": true,
+        "binding_results": 0,
+        "current_geometry": 1,
+        "current_inputs": false,
+        "current_publication": false,
+        "drawable": false,
+        "field_light": 1,
+        "greedy": false,
+        "live_binding": false,
+        "peers_loaded": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "published_geometry": 0,
+        "published_light": 0,
+        "settled": false,
+        "snapshot": false,
+        "volume": false
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-binding-r1\\11\\outcome.json",
+        "sha256": "ae72bc5dcc9197fc2234887ae47931b075d92d70d574bade9061ded0248da458",
+        "bytes": 1278
+      }
+    },
+    {
+      "index": 12,
+      "actual_gl": {
+        "major": 3,
+        "minor": 3,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics"
+      },
+      "after": {
+        "binding_calls": 0,
+        "binding_installed": true,
+        "binding_results": 0,
+        "current_geometry": 1,
+        "current_inputs": false,
+        "current_publication": false,
+        "drawable": false,
+        "field_light": 1,
+        "greedy": false,
+        "live_binding": false,
+        "peers_loaded": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "published_geometry": 0,
+        "published_light": 0,
+        "settled": false,
+        "snapshot": false,
+        "volume": false
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-binding-r1\\12\\outcome.json",
+        "sha256": "169e6eeaeeea1aa1e40cc435b2bb3b10b0e076dd58fce049c468af1ba30a4776",
+        "bytes": 1279
+      }
+    },
+    {
+      "index": 13,
+      "actual_gl": {
+        "major": 3,
+        "minor": 3,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics"
+      },
+      "after": {
+        "binding_calls": 0,
+        "binding_installed": true,
+        "binding_results": 0,
+        "current_geometry": 1,
+        "current_inputs": false,
+        "current_publication": false,
+        "drawable": false,
+        "field_light": 1,
+        "greedy": false,
+        "live_binding": false,
+        "peers_loaded": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "published_geometry": 0,
+        "published_light": 0,
+        "settled": false,
+        "snapshot": false,
+        "volume": false
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-binding-r1\\13\\outcome.json",
+        "sha256": "7c2bb0edf895b05661dd206b90bb3f14ff1d6772f7371122bcde912348132557",
+        "bytes": 1278
+      }
+    },
+    {
+      "index": 20,
+      "actual_gl": {
+        "major": 3,
+        "minor": 3,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics"
+      },
+      "after": {
+        "binding_calls": 0,
+        "binding_installed": true,
+        "binding_results": 0,
+        "current_geometry": 1,
+        "current_inputs": false,
+        "current_publication": false,
+        "drawable": false,
+        "field_light": 1,
+        "greedy": false,
+        "live_binding": false,
+        "peers_loaded": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "published_geometry": 0,
+        "published_light": 0,
+        "settled": false,
+        "snapshot": false,
+        "volume": false
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-binding-r1\\20\\outcome.json",
+        "sha256": "69594200e5d2142681dfd9e0edecd6810aa6ec9592df54d771437c0690b4aa89",
+        "bytes": 1278
+      }
+    },
+    {
+      "index": 21,
+      "actual_gl": {
+        "major": 3,
+        "minor": 3,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics"
+      },
+      "after": {
+        "binding_calls": 0,
+        "binding_installed": true,
+        "binding_results": 0,
+        "current_geometry": 1,
+        "current_inputs": false,
+        "current_publication": false,
+        "drawable": false,
+        "field_light": 1,
+        "greedy": false,
+        "live_binding": false,
+        "peers_loaded": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "published_geometry": 0,
+        "published_light": 0,
+        "settled": false,
+        "snapshot": false,
+        "volume": false
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-binding-r1\\21\\outcome.json",
+        "sha256": "c2c4c1176a23036fa63cf80b13a6d401d6f25ac5aa3828e24fc7a989546519db",
+        "bytes": 1279
+      }
+    },
+    {
+      "index": 28,
+      "actual_gl": {
+        "major": 3,
+        "minor": 3,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics"
+      },
+      "after": {
+        "binding_calls": 0,
+        "binding_installed": true,
+        "binding_results": 0,
+        "current_geometry": 1,
+        "current_inputs": false,
+        "current_publication": false,
+        "drawable": false,
+        "field_light": 1,
+        "greedy": false,
+        "live_binding": false,
+        "peers_loaded": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "published_geometry": 0,
+        "published_light": 0,
+        "settled": false,
+        "snapshot": false,
+        "volume": false
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-binding-r1\\28\\outcome.json",
+        "sha256": "46bb21c3bbeeb5dc958cead7d8bab82c07c670694db070298413fe1bcc190bc5",
+        "bytes": 1277
+      }
+    },
+    {
+      "index": 29,
+      "actual_gl": {
+        "major": 3,
+        "minor": 3,
+        "query_error": 0,
+        "renderer": "AMD Radeon (TM) Graphics"
+      },
+      "after": {
+        "binding_calls": 0,
+        "binding_installed": true,
+        "binding_results": 0,
+        "current_geometry": 1,
+        "current_inputs": false,
+        "current_publication": false,
+        "drawable": false,
+        "field_light": 1,
+        "greedy": false,
+        "live_binding": false,
+        "peers_loaded": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "published_geometry": 0,
+        "published_light": 0,
+        "settled": false,
+        "snapshot": false,
+        "volume": false
+      },
+      "outcome": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-callback-binding-r1\\29\\outcome.json",
+        "sha256": "31a032588d8eb9b225099714c6e1d0b9a6850192ee9b268c2671d8ae3de7400e",
+        "bytes": 1278
+      }
+    }
+  ],
+  "map": {
+    "producer": "Original callback accepted; all nine original semantic/data gates pass",
+    "queue": "Real admission creates keyed persistence relight owner with actual target Y band",
+    "owner": "Bounded actual relight/async/flow/debt/mesh consumers execute; no callback replay",
+    "install": "All nine exact-slice settlement=false, physical snapshot=false, six peers absent, binding_prepare_calls=0. Production CaptureRenderLightSnapshot requires complete padded light calculation. Production TryPrepareRenderLight rejects missing snapshot before invoking actual binding owner. Installing binding owner alone does not supply missing lighting inputs.",
+    "consumer": "All nine current_publication/current_inputs/drawable/live_binding false. Physical result remains INCOMPLETE."
+  },
+  "next_action": "Preregister a separate finite scene variant: actual 5x5x3 resident chunks centered on original target, Y[-4,-2], initialized as air via real BlockWorld mutations before original producer. This covers the 3x3 relight target context plus its 1-chunk input halo and skylight to profile top. Preserve target/unrelated data and cold producer path; use same actual binding/consumer route and unchanged bounds. Do not mark missing chunks known-air or forge light certificates/readiness. Record real peer presence and current light/publication/binding outcomes.",
+  "B05_complete": false,
+  "physical_publication_consumer_qualified": false
+}
