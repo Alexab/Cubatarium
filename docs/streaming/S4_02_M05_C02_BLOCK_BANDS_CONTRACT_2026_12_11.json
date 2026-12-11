@@ -1,0 +1,15 @@
+{
+  "status":"REGISTERED_BEFORE_BLOCK_BAND_CHANGES",
+  "path":"S4.02/A05/N14/M05/C02",
+  "source_map":"build/desktop-msvc/s4-blockmerge-source/n14-m05-source-map-r1/source-map.json",
+  "baseline_head":"90d9076e31b39ce715369933234ea79899e0b531",
+  "candidate_ids":[10,11,62,63,66,67,68,69],
+  "scope":"Eight existing lower/upper inclusive block-height expansion and world-clamp expressions, no change to sea/profile settings or admission thresholds. Other distance/neighbor/slice candidates and whole C02/M05 remain OPEN.",
+  "implementation":"Shared production lower/upper clamp helpers widen before subtract/add and narrow only after an int world bound guarantees representability. Padding is nonnegative; negative padding clamps to0. Both normal ranges and inverted intervals preserve their identity for the existing empty-range checks.",
+  "finite_checks":{"boundary_values":9,"padding_values":[-1,0,1,16,32,2147483647],"world_bound_values":9,"lower_cases":486,"upper_cases":486,"original_repair_domains":"All162 horizontal/1620 seamed/19683 offset assertions and original normal-coordinate assertions retained","source_join":"Exactly the8 pinned mapped expressions replaced; all other source statements unchanged except helper/test wiring"},
+  "commands":[". C:\\Projects\\Cubatarium-migration-20261119\\LOCAL_ENV.ps1","cmake --build build/desktop-msvc --config Release --target terrain_mesh_dirty_seam_test mesh_neighbor_policy_test --parallel 8","terrain_mesh_dirty_seam_test.exe","mesh_neighbor_policy_test.exe","python -B tools/release_build_with_provenance.py"],
+  "gates":"Frozen source,2 Release routes/original assertions/finite lower+upper domains PASS, canonical Release build/provenance PASS, actual source delta exact, independent reader/negative controls and committed receipt/index/ledger/plan/witness. No native runtime inference.",
+  "timeouts_seconds":{"unit_build":1200,"each_test":1200,"canonical_build":2400,"reader":1200},
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/n14-m05-block-bands-r1",
+  "C02_complete":false,"M05_complete":false,"N14_complete":false,"full_S0_S6_complete":false
+}
