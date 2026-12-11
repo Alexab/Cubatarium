@@ -72,6 +72,51 @@ inline Json RunSatisfiedAckControls()
   catch(const std::exception &error){out["exception"]=error.what();}
   return out;
 }
+inline Json RecoverRejected(Shared::Fixture &f)
+{
+  auto &w=f.world;auto &mesh=w.GetMeshService();using Owners=CoordinatorPhysicalWriterProbe;
+  const auto initial=Owners::DeliveryOwners(w,f.publisher);Json out={{"complete",false},{"stages",Json::array()},{"before_owner",initial}};
+  coordinator_physical_writer_fixture::Witness recovery{w,w.GetColumnRecords(),Shared::Owner(w),mesh.GetCache().GetCaptureStore().WorldEpoch()};
+  for(unsigned n=0;n<8;++n)
+  {
+    Shared::InTime(f);Json stage={{"before",Shared::Report(Shared::Capture(f))},{"debt_before",Shared::DebtRepairState(f)}};
+    {coordinator_physical_writer_fixture::Witness::Scope observed(recovery);Shared::Owner(w).DrainFaceDebtRepairs(w,125);}
+    stage["after_debt"]=Shared::Report(Shared::Capture(f));stage["debt_after"]=Shared::DebtRepairState(f);
+    UFrameDeadline::Get().BeginFrame(50);
+    {coordinator_physical_writer_fixture::Witness::Scope observed(recovery);
+      mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),8,8,true,8,50.0,true);}
+    const auto state=Shared::Capture(f);stage["after_mesh"]=Shared::Report(state);out["stages"].push_back(std::move(stage));
+    const auto owner=Owners::DeliveryOwners(w,f.publisher);
+    const bool complete=state.data&&state.accepted_record&&state.publisher_drawable&&state.publisher_current&&state.target_current&&
+      state.target_publication>f.before.target_publication&&(state.target_peer_mask&(1u<<f.face))==0&&state.target_wait==0&&
+      (f.selected!=46||state.publisher_coverage>=f.before.target_wait)&&
+      owner["incarnation"]==initial["incarnation"]&&owner["world_epoch"]==initial["world_epoch"];
+    out["rounds"]=n+1;out["after"]=Shared::Report(state);out["after_owner"]=owner;out["debt_after"]=Shared::DebtRepairState(f);
+    if(complete){out["complete"]=true;break;}
+  }
+  out["source_before_node"]=recovery.semantic;out["record_node_requests"]=recovery.nodes;
+  out["complete"]=bool(out["complete"])&&recovery.semantic;return out;
+}
+inline Json RunRejectedRecoveryControls()
+{
+  Json out={{"schema","b05-rejected-coverage-normal-consumers.v1"},{"status","FAIL"},{"cases",Json::array()},{"B05_complete",false}};
+  try
+  {
+    for(int selected:{45,46})
+    {
+      Shared::Regime regime(Shared::RegimeFor(selected));Shared::Native::Deadline deadline;Shared::Fixture f;Shared::Configure(f,selected);
+      Json row={{"selected_case",selected},{"before",Shared::Report(f.before)}};
+      Shared::Operation(f);row["rejected"]=Shared::Report(f.after);row["strict_original_rejection_complete"]=Shared::OperationComplete(f);
+      Shared::Native::Require(row["strict_original_rejection_complete"],"original unknown/insufficient source rejection unchanged");
+      row["consumer"]=RecoverRejected(f);row["physical_seconds"]=Shared::Seconds(f);out["cases"].push_back(row);
+      Shared::Native::Require(row["consumer"]["complete"],"actual existing debt/mesh consumers resolve target after unknown/insufficient rejection");Shared::InTime(f);
+    }
+    const auto &caps=GetActiveRenderBackendCaps();out["gl"]={{"version",caps.GlVersion},{"renderer",caps.GlRenderer},{"probed",caps.ProbeCompleted}};
+    out["status"]="PASS_ORIGINAL_REJECTIONS2_NORMAL_RECOVERY_CONTROLS_REFUSALS60_NATIVE_OPEN";
+  }
+  catch(const std::exception &error){out["exception"]=error.what();}
+  return out;
+}
 inline Json Run(int selected,int prefix)
 {
   Json out={{"schema","b05-original-coverage-positive-allocation.v1"},{"status","FAIL"},{"selected_case",selected},{"selected_prefix",prefix},{"B05_complete",false}};

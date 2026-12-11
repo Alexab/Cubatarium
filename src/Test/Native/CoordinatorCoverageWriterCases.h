@@ -54,6 +54,16 @@ struct CoordinatorCoverageWriterProbe
   }
   static UChunkEmergeCoordinator &Owner(UWorld &w)
   {return const_cast<UWorldStreaming *>(w.GetStreamingService())->GetEmergeCoordinator();}
+  static Json DebtRepairState(Fixture &f)
+  {
+    const auto &owner=Owner(f.world);const auto *publisher=f.world.GetRenderDemandStore().Find(f.publisher);
+    const auto *target=f.world.GetRenderDemandStore().Find(f.target);
+    return {{"queue_count",owner.PendingFaceDebtRepairs_.size()},{"membership_count",owner.PendingFaceDebtRepairSet_.size()},
+      {"publisher_queued",owner.PendingFaceDebtRepairSet_.count(f.publisher)!=0},{"target_queued",owner.PendingFaceDebtRepairSet_.count(f.target)!=0},
+      {"publisher_faces",publisher?int(publisher->face_debt_mask):0},{"publisher_peer_faces",publisher?int(publisher->peer_face_debt_mask):0},
+      {"publisher_overlay_faces",publisher?int(publisher->overlay_face_debt_mask):0},
+      {"target_coverage",target?target->published_coverage_gen:0},{"target_desired",target?target->desired_coverage_gen:0}};
+  }
   static uint64_t Coverage(const UWorld &w,glm::ivec3 coord)
   {const auto *r=w.GetRenderDemandStore().Find(coord);return r?r->published_coverage_gen:0;}
   static void Publish(Fixture &f,glm::ivec3 coord)
