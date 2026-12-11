@@ -112,14 +112,14 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
     size_t binding_calls=0,binding_results=0;
     UWorld world(nullptr,nullptr);TerrainIoInstallSourceProbe::Registry(world);
     const auto mode=selected==1?LightingMode::Flat:LightingMode::Full;
-    const glm::ivec3 coord=hold?glm::ivec3(0):glm::ivec3(-20,-3,30);
+    const glm::ivec3 coord=hold?glm::ivec3(0):glm::ivec3(-20,peer_edit?-2:-3,30);
     const glm::ivec2 column(coord.x,coord.z),retained(70,70);
     const glm::ivec3 target(coord.x*16+1,coord.y*16+1,coord.z*16+1),data(1000,target.y,-1000);
     if(aligned)
     {
       require(consume&&!hold,"aligned variant restricted to actual debt consumers");
       auto procedural=world.GetProceduralSettings();
-      procedural.MinHeight=peer_edit?-80:-64;procedural.MaxHeight=peer_edit?-1:-17;procedural.SeaLevel=-40;
+      procedural.MinHeight=-64;procedural.MaxHeight=peer_edit?15:-17;procedural.SeaLevel=-40;
       world.SetProceduralSettings(procedural,false);
       world.SetSpawnPoint(glm::vec3(target));
     }
@@ -396,7 +396,7 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
       out["status"]="MEASURED_ACTUAL_CALLBACK_CONSUMER_PHYSICAL_PUBLICATION_NOT_QUALIFIED";
     }
   }
-  catch(const std::exception &error){out["exception"]=error.what();}
+  catch(const std::exception &error){out["status"]="FAIL";out["exception"]=error.what();}
   return out;
 }
 }

@@ -1,0 +1,12 @@
+{
+  "status": "REGISTERED_BEFORE_CORRECTED_RECOVERY_FIXTURE",
+  "cases": [10,11],
+  "command": "world_owned_storage_test.exe --column-coordinator-consumer-peer-edit <case> -1 <raw.json>",
+  "scene": "Recovery variant target(-20,-2,30), profile[-64,15], 5x5x5 resident chunks at cy[-4,0]. All lie inside PendingLightCoverage supported range. This preserves signed input, actual source function/regime and retained data invariants; original fixed cy=-3 cutoff/source fixtures remain unchanged and accepted, no whole source/context join inferred.",
+  "operation_and_consumers": "Same six actual ReplaceBlockAt events and real relight/worker/flow/debt/mesh/binding consumers as R1; no callback replay, generation writes, manual readiness or fake light certificates.",
+  "bounds": {"rounds":32,"seconds":10,"worker_wait_ms":50,"process_timeout_seconds":30,"build_timeout_seconds":600},
+  "gates": ["Release build exit 0", "No exception and overall status fails closed", "Original positive and target/unrelated data preserved", "Six real edit APIs accepted and stone voxels persist", "Actual GL query successful", "Current drawable plus settlement/live binding", "Original target debt retires through real peer consumer"],
+  "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-callback-peer-edit2-r2",
+  "B05_complete": false
+}
