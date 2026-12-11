@@ -8316,5 +8316,14 @@
     },
     "status": "PASS_SCOPED_CURRENT_CANONICAL_NATIVE_O37_REAL_GL43_GPU_NOT_B05",
     "B05_complete": false
+  },
+  "pair_refusal_points_2026_12_11": {
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PAIR_POINTS_PROGRESS_2026_12_11.json",
+      "sha256": "fd366d708c63afd53ea4ed18d99d3b257e7e1b08af43e45c01ec5016c04345d0",
+      "bytes": 5365
+    },
+    "status": "MEASURED_ORIGINAL_PAIR4_REFUSAL_POINTS_NOT_RECOVERY_ACCEPTANCE",
+    "B05_complete": false
   }
 }
