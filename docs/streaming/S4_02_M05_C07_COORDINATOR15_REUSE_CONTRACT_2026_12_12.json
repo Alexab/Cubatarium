@@ -1,0 +1,24 @@
+{
+  "status": "REGISTERED_BEFORE_RECOVERY_CONTROL_AND_INDEPENDENT_JOIN",
+  "path": "S4.02/A05/N14/M05/C07",
+  "scope": "Original native coordinator-O37..O51 logical branch qualification,15 rows only. Historical executable/source identity retained. Current C04 actual shared producer/consumer executions plus C05 exact no-reset dependency and current C07 app Full/Flat initialization. No claim of15 newly launched desktop processes.",
+  "baseline_head": "831380495",
+  "prior_table": "S4_02_M05_C07_NATIVE_DEPENDENCY_TABLE_2026_12_12.json",
+  "finite_cases": "pipeline selected36/37;coverage selected38..50;shared recovery after rejection selected45/46",
+  "fresh_route": "--column-coordinator-coverage-recovery-controls <report>",
+  "source_join": "Both unit and native wrappers call the same Configure,Operation,OperationComplete and Finish with the same selected/profile/regime inputs. Coverage native rejected branch additionally calls RecoverRejectedShared;fresh existing recovery controls execute that exact function on the same initial strict rejection. Witness observers read production sources and write only observation state;accepted C06 passive source queries do not allocate or retain owners. Native application dispatch and shared functions pinned,not a checklist used as engine source.",
+  "gates": [
+    "All original native15 independently accepted raw/process/route/restore/GL/evaluator evidence retains original source/EXE,profile and requested app pipeline.",
+    "Current C04 positive2 pipeline plus13 coverage use exact selected shared bodies;Full pipeline has actual GL4.3 compute/SSBO/real GPU dispatch/progress;Flat forced CPU fallback explicit. Runtime GL version/renderer agree with current desktop Full/Flat evidence.",
+    "Every production/fixture dependency since C04 is unchanged except accepted MarkAllDirty epoch-reset queue retirement;selected fixture closure excludes reset calls and exact C05 source inverse proves that sole production delta. Old native wrappers are unchanged across M05 apart from unrelated declaration;coalescing/arithmetic changes already executed by current C04 shared functions,not assumed equivalent on unknown coordinates.",
+    "Fresh recovery controls2 preserve strict unknown/insufficient rejection,actual data/owners and bounded normal current successor. Same real generic recovery function as native wrapper;no synthetic peer/certificate/completion.",
+    "Independent negative readers reject missing row,wrong selector/profile,stale source dependency,GL mismatch,missing source restoration and lost current successor. Only after full join original table15 can have property-specific REUSE;55 other rows remain explicitly pending."
+  ],
+  "command": "LOCAL_ENV.ps1 then python -B docs/streaming/readers/n14_m05_c07_coordinator15_run.py; then independent reader",
+  "timeout_seconds": 1200,
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c07-coordinator15-r1",
+  "C07_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}

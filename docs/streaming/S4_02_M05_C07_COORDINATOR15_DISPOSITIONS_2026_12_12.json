@@ -1,0 +1,3367 @@
+{
+  "status": "CURRENT3_PLUS_EXACT_LOGICAL_REUSE14_OTHER55_PENDING",
+  "baseline_M04": "ec07cde471888cdef1668b34c46ffbd15686e9d0",
+  "current_source": "0a423a80f561bd6188aeedc9c06355c95168d4712dd5f43ae4c38a123f7ce91b",
+  "changed_production_sources": [
+    "src/Render/Mesh/ChunkMeshCache.cpp",
+    "src/World/Core/MarkRelitInstall.cpp",
+    "src/World/Math/ChunkRepairEnvelope.h",
+    "src/World/Mesh/Contracts/MeshApplyPolicy.h",
+    "src/World/Mesh/WorldMeshService.cpp",
+    "src/World/Streaming/AntiFlickerPolicy.h",
+    "src/World/Streaming/ChunkEmergeCoordinator.cpp",
+    "src/World/Streaming/ChunkEmergeCoordinator.h",
+    "src/World/Streaming/ColumnRecordProducerProtocol.h",
+    "src/World/Streaming/ColumnRenderablePolicy.h",
+    "src/World/Streaming/EmptyBacklogPolicy.h",
+    "src/World/Streaming/EnterVisualWarmupPolicy.h",
+    "src/World/Streaming/FogPullInPolicy.h",
+    "src/World/Streaming/FrameStreamingBudget.h",
+    "src/World/Streaming/FrontierStagePolicy.h",
+    "src/World/Streaming/InputFirstPolicy.h",
+    "src/World/Streaming/MemoryBudgetController.h",
+    "src/World/Streaming/MeshWorkAdmission.h",
+    "src/World/Streaming/NearFovWorkPriority.h",
+    "src/World/Streaming/OceanCruisePolicy.h",
+    "src/World/Streaming/OceanFrontierPolicy.h",
+    "src/World/Streaming/RelightFifoPolicy.h",
+    "src/World/Streaming/RelightInstallPlanner.h",
+    "src/World/Streaming/RingReadinessBudget.h",
+    "src/World/Streaming/SeaSeamRemeshPolicy.h",
+    "src/World/Streaming/SoftDeferEmptyPolicy.h",
+    "src/World/Streaming/SoftDeferFramePolicy.h",
+    "src/World/Streaming/StreamIngressPolicy.h",
+    "src/World/Streaming/VisualStagePolicy.h"
+  ],
+  "families": [
+    {
+      "family": "coordinator-coverage",
+      "total": 13,
+      "current": 0,
+      "pending": 13
+    },
+    {
+      "family": "coordinator-pipeline",
+      "total": 2,
+      "current": 0,
+      "pending": 2
+    },
+    {
+      "family": "g02",
+      "total": 1,
+      "current": 0,
+      "pending": 1
+    },
+    {
+      "family": "g03",
+      "total": 4,
+      "current": 0,
+      "pending": 4
+    },
+    {
+      "family": "g04",
+      "total": 10,
+      "current": 0,
+      "pending": 10
+    },
+    {
+      "family": "g05",
+      "total": 32,
+      "current": 2,
+      "pending": 30
+    },
+    {
+      "family": "legacy-enclosure",
+      "total": 6,
+      "current": 0,
+      "pending": 6
+    },
+    {
+      "family": "trusted",
+      "total": 4,
+      "current": 0,
+      "pending": 4
+    }
+  ],
+  "rows": [
+    {
+      "id": "U01-g02-settled-flat",
+      "family": "g02",
+      "profile": "flat",
+      "selector": "settled",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U01-g02-settled-flat\\process.json",
+        "sha256": "f7bd67a08ca827dab96bdc6265c5f2d7a1be065187e6415654fc7280fd749262",
+        "bytes": 1458
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U01-g02-settled-flat\\run\\smoke-verdict.json",
+          "sha256": "da16d5d5b0358db2c4038f334120bf44fc1f40c1d5363585fed469a3bb19d2fc",
+          "bytes": 3676
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U01-g02-settled-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "df9c8543d35149f341b5211ef1bb8cc2ad9791b5eb1f596c38937f37d354bd5d",
+          "bytes": 1552
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U01-g02-settled-flat\\run\\route.json",
+          "sha256": "31d8e6bd0a8d3e5c14dec19bde31643cfc75ae4b456820bc16e80adf175700ba",
+          "bytes": 362862
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U02-g03-cold-full",
+      "family": "g03",
+      "profile": "full",
+      "selector": "focus-cold",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U02-g03-cold-full\\process.json",
+        "sha256": "54947491994b405a987d2287de2f8edce7c3ecdcae84669e198e4e338bb965b9",
+        "bytes": 1422
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U02-g03-cold-full\\run\\smoke-verdict.json",
+          "sha256": "4ad28af49683162e67bd4b89f54c8e8b57985aa72e3eec59910a73b3cd8337b2",
+          "bytes": 3679
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U02-g03-cold-full\\run\\record-writer-probe\\report.json",
+          "sha256": "cae8002f7384806c9468eb00be4f9fc2f30fc11920d08bc1fd917583a9b1b977",
+          "bytes": 2203
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U02-g03-cold-full\\run\\route.json",
+          "sha256": "2c9026686ac3d2790c7a73693487556c11b46747c81265bcea5a6c96e0147404",
+          "bytes": 362816
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U03-g03-cold-flat",
+      "family": "g03",
+      "profile": "flat",
+      "selector": "focus-cold",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U03-g03-cold-flat\\process.json",
+        "sha256": "e6aed298184e619da1b78e7494f69b76ad9a9cf9dca6528e9b2e7db69d9d51cb",
+        "bytes": 1451
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U03-g03-cold-flat\\run\\smoke-verdict.json",
+          "sha256": "081168dcfba11cebe3b5a494364218107387de5edf91622d338d1ae934694c92",
+          "bytes": 3679
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U03-g03-cold-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "d34974b0cf5bbcf79812c0b4ef5f7e5b1a4608a7afb8f2b5098399c0aebf94fd",
+          "bytes": 2210
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U03-g03-cold-flat\\run\\route.json",
+          "sha256": "4cdf99ff25bd9cb6a07f746240cb16e72e82f4189dd42899d802688aaa5421cc",
+          "bytes": 362850
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U04-g03-lifecycle-full",
+      "family": "g03",
+      "profile": "full",
+      "selector": "focus-lifecycle",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U04-g03-lifecycle-full\\process.json",
+        "sha256": "ab4b91aad2a651dff6b44536b6b1d016bd19abcc3af5df61cd50ff597f1786a3",
+        "bytes": 1441
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U04-g03-lifecycle-full\\run\\smoke-verdict.json",
+          "sha256": "ffb7149075494d97931fb6693ef0bd0880fd02014fdcf99062717c376b027aa8",
+          "bytes": 3684
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U04-g03-lifecycle-full\\run\\record-writer-probe\\report.json",
+          "sha256": "98f3fc98551cd7d053e046d6e875d65a33051d44d72fbc3d3be93dd77a68eb52",
+          "bytes": 2451
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U04-g03-lifecycle-full\\run\\route.json",
+          "sha256": "7fbfdebb9e86e10b4522329cbae522a14c5f4b21fae4cc7a13b65e7b1f3894f5",
+          "bytes": 362856
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U05-g03-lifecycle-flat",
+      "family": "g03",
+      "profile": "flat",
+      "selector": "focus-lifecycle",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U05-g03-lifecycle-flat\\process.json",
+        "sha256": "0ee42c1b0d20ce215308e223253e0a80caadf025ce9d3d540a921f0678317f1f",
+        "bytes": 1469
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U05-g03-lifecycle-flat\\run\\smoke-verdict.json",
+          "sha256": "ffb7149075494d97931fb6693ef0bd0880fd02014fdcf99062717c376b027aa8",
+          "bytes": 3684
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U05-g03-lifecycle-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "e4afc89653c894da672393f8735f8e0f697eb2c2e1789d4166a29c42b00554f6",
+          "bytes": 2459
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U05-g03-lifecycle-flat\\run\\route.json",
+          "sha256": "2ae94443bd3a784cf10f3defef465e5e95b5db0e29da4629aed7be8a46e82bdc",
+          "bytes": 362890
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U06-g04-current-full",
+      "family": "g04",
+      "profile": "full",
+      "selector": "planner-current",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U06-g04-current-full\\process.json",
+        "sha256": "cf7240487de5da4a6bb7d8040a571486b2f94fa465f733b6e9fba0befef572f2",
+        "bytes": 1436
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U06-g04-current-full\\run\\smoke-verdict.json",
+          "sha256": "caa509ad987fb71c7a1f50524c601289d8a2612f3196946ef6658228955447d3",
+          "bytes": 3684
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U06-g04-current-full\\run\\record-writer-probe\\report.json",
+          "sha256": "2ad9372ad6e7c40f7945da3c84fea43eaa258c5c9e3968462b2725d46f65b690",
+          "bytes": 12286
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U06-g04-current-full\\run\\route.json",
+          "sha256": "272796a13b7e65204b6e5fdf7950fb9ba5e20bdf8b6020594b22165f82009284",
+          "bytes": 362844
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U07-g04-current-flat",
+      "family": "g04",
+      "profile": "flat",
+      "selector": "planner-current",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U07-g04-current-flat\\process.json",
+        "sha256": "748790c3d01113614dd00dc2e86e99d5d677f2a5b5755b436abf73079a6e7d4b",
+        "bytes": 1465
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U07-g04-current-flat\\run\\smoke-verdict.json",
+          "sha256": "caa509ad987fb71c7a1f50524c601289d8a2612f3196946ef6658228955447d3",
+          "bytes": 3684
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U07-g04-current-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "3a6b25241bfa66d9ef44b56a10cc33b1fee8af31b3a42de76b17e4748acef973",
+          "bytes": 12284
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U07-g04-current-flat\\run\\route.json",
+          "sha256": "eff73f52f76ff48b60a659621335bde2eef82b8e4f31dffd2de5a6bc84474a11",
+          "bytes": 362878
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U08-g04-stale-full",
+      "family": "g04",
+      "profile": "full",
+      "selector": "planner-stale",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U08-g04-stale-full\\process.json",
+        "sha256": "8d60704d076dec860d23d14c76b8e90c025e076ca35af3f4d9397b461ad162ee",
+        "bytes": 1427
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U08-g04-stale-full\\run\\smoke-verdict.json",
+          "sha256": "0bda0997fb187b2478cf9cd192fa031e5e902cb9cdf1d673fa9ffd5bcea23a72",
+          "bytes": 3682
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U08-g04-stale-full\\run\\record-writer-probe\\report.json",
+          "sha256": "eaec636eafecc870f02307364403255470e054973e9608cc5716325c48eeb537",
+          "bytes": 12287
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U08-g04-stale-full\\run\\route.json",
+          "sha256": "5738c986c7c0ac5b5102ec9be6e2faee851dc5a2f5452ba9ccc0cfe2020526b9",
+          "bytes": 362828
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U09-g04-stale-flat",
+      "family": "g04",
+      "profile": "flat",
+      "selector": "planner-stale",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U09-g04-stale-flat\\process.json",
+        "sha256": "579a482614e9499fe951a8706a7ed456f9c8f9c6d714296694214fecc5b51174",
+        "bytes": 1457
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U09-g04-stale-flat\\run\\smoke-verdict.json",
+          "sha256": "0bda0997fb187b2478cf9cd192fa031e5e902cb9cdf1d673fa9ffd5bcea23a72",
+          "bytes": 3682
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U09-g04-stale-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "3f5d75682796aa51430601e142483dd1b8bd3dff4b4ea3e245434236509951e0",
+          "bytes": 12284
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U09-g04-stale-flat\\run\\route.json",
+          "sha256": "f4247fa124c1a9ce1e5381eb9bf713e05e9f391ce8d3556d350219dcfd860b65",
+          "bytes": 362862
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U10-g04-owned-full",
+      "family": "g04",
+      "profile": "full",
+      "selector": "planner-owned",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U10-g04-owned-full\\process.json",
+        "sha256": "6b953a3cb0455348a616e3224ad8d9849d92f25e2a371213dcf703fb672541d5",
+        "bytes": 1428
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U10-g04-owned-full\\run\\smoke-verdict.json",
+          "sha256": "4ab77d0adf7dc345b19dedde0e6e5fe80f07a5c3d29e27bc70237db56135f4ff",
+          "bytes": 3682
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U10-g04-owned-full\\run\\record-writer-probe\\report.json",
+          "sha256": "450491e95dba5de2e5476c0f4fee3404f2b8f68d17591afc43325ae6d3d2d77e",
+          "bytes": 12285
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U10-g04-owned-full\\run\\route.json",
+          "sha256": "880f83a6a82b5f36147df99be6232ad2716b1df7811d853cf5fd3089498590d6",
+          "bytes": 362828
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U11-g04-owned-flat",
+      "family": "g04",
+      "profile": "flat",
+      "selector": "planner-owned",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U11-g04-owned-flat\\process.json",
+        "sha256": "28c6f127961feca9efb678b3058054846255e35ab73448c99890990442fcefdd",
+        "bytes": 1457
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U11-g04-owned-flat\\run\\smoke-verdict.json",
+          "sha256": "4ab77d0adf7dc345b19dedde0e6e5fe80f07a5c3d29e27bc70237db56135f4ff",
+          "bytes": 3682
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U11-g04-owned-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "5b7600d9d3b29303d0d988cb9d2c6477b5eff5693a84ce4385d75374bb54ceea",
+          "bytes": 12280
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U11-g04-owned-flat\\run\\route.json",
+          "sha256": "28d7d524652e5272c1afff00fa02c682c82ea4b9acb5021c8b98e26e641cd060",
+          "bytes": 362862
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U12-g04-pending-full",
+      "family": "g04",
+      "profile": "full",
+      "selector": "planner-pending",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U12-g04-pending-full\\process.json",
+        "sha256": "88d3103f6eec166dbc211e043523920da385e29c8cf2af610dfbf1726802ddf0",
+        "bytes": 1436
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U12-g04-pending-full\\run\\smoke-verdict.json",
+          "sha256": "d9a88e57597c816f72178db7d972e7efe9e66e30aa60f2b2e2ef4c60bd151b4d",
+          "bytes": 3684
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U12-g04-pending-full\\run\\record-writer-probe\\report.json",
+          "sha256": "9d1a62ee86158b10c5a33ef82e2aa68049caae8ba2c8c795041fb409b01ecdcc",
+          "bytes": 12283
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U12-g04-pending-full\\run\\route.json",
+          "sha256": "1cb01aa2bd4a0af76c03a4924c6f8aa95d6400e10a0d68f3faa552a689c34e42",
+          "bytes": 362844
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U13-g04-pending-flat",
+      "family": "g04",
+      "profile": "flat",
+      "selector": "planner-pending",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U13-g04-pending-flat\\process.json",
+        "sha256": "2a2315eb83e426ac2d187b96377764c370b500a66722c75894d5a47111eb9e9f",
+        "bytes": 1465
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U13-g04-pending-flat\\run\\smoke-verdict.json",
+          "sha256": "d9a88e57597c816f72178db7d972e7efe9e66e30aa60f2b2e2ef4c60bd151b4d",
+          "bytes": 3684
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U13-g04-pending-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "380d88e527cc5f316c496dbf44c3f5697fc3332afb2ae915c49de034868ab0b2",
+          "bytes": 12289
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U13-g04-pending-flat\\run\\route.json",
+          "sha256": "fcab5a20a1917dcb4a1cb3bec15773c0108493ed1d6468f100a8fe568944cd8c",
+          "bytes": 362878
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U14-g04-partial-full",
+      "family": "g04",
+      "profile": "full",
+      "selector": "planner-partial",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U14-g04-partial-full\\process.json",
+        "sha256": "da6d52f8e060cabdd0a74a09bf551b61b8ca2dd9a44c5d31a45d522149fa333a",
+        "bytes": 1436
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U14-g04-partial-full\\run\\smoke-verdict.json",
+          "sha256": "8e68af66862b2469d1711d29fc176b071a787d460a21946f7d84c3a65a519f4e",
+          "bytes": 3684
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U14-g04-partial-full\\run\\record-writer-probe\\report.json",
+          "sha256": "2e166378c77ced0a44d041dfb70263d777919fc7ff4d6660c97f4fe2f15494de",
+          "bytes": 12289
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U14-g04-partial-full\\run\\route.json",
+          "sha256": "5245bf5658fa509ebf0d73da2665da30a20b50ae2035e37657128f81510418b2",
+          "bytes": 362844
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U15-g04-partial-flat",
+      "family": "g04",
+      "profile": "flat",
+      "selector": "planner-partial",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U15-g04-partial-flat\\process.json",
+        "sha256": "cb91108e46af92062e8de766aea41ec1426ff0fd5e16e1cef582f7bc8387dbef",
+        "bytes": 1465
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U15-g04-partial-flat\\run\\smoke-verdict.json",
+          "sha256": "8e68af66862b2469d1711d29fc176b071a787d460a21946f7d84c3a65a519f4e",
+          "bytes": 3684
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U15-g04-partial-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "9c16b4ee2390f8f22e150fc1c3a737c91f24421898762c8157fb34305e74fa7c",
+          "bytes": 12287
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\U15-g04-partial-flat\\run\\route.json",
+          "sha256": "16d820ec6bbf5290a87026363d71830a419ef71a14c35dacd0e366ca54e8e23c",
+          "bytes": 362878
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "L01-focus-full",
+      "family": "legacy-enclosure",
+      "profile": "full",
+      "selector": "focus",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L01-focus-full\\process.json",
+        "sha256": "5b0b57222e569cda64aa0727c89dde62a4a2fc61bb2746c4a796d09fa1b43415",
+        "bytes": 1408
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L01-focus-full\\run\\smoke-verdict.json",
+          "sha256": "c53d29d12bd17f010216ebf7ef1f7afbacc25eef74dd099715b501ea701dfedd",
+          "bytes": 3674
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L01-focus-full\\run\\record-writer-probe\\report.json",
+          "sha256": "c29e772202dbad07be54af037f2a8924fe48eb6ce1503e1edc44e3f6898330f7",
+          "bytes": 2157
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L01-focus-full\\run\\route.json",
+          "sha256": "04de185f40ca64436d5a12f1b0e8fd53b0142306f4c0294a5bbecd1430656612",
+          "bytes": 362788
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "L02-focus-flat",
+      "family": "legacy-enclosure",
+      "profile": "flat",
+      "selector": "focus",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L02-focus-flat\\process.json",
+        "sha256": "eed249ab8df0014c2687353ee7b4df3f421c9070da06c3bc8fe8ffa017d7085e",
+        "bytes": 1437
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L02-focus-flat\\run\\smoke-verdict.json",
+          "sha256": "8f37055291a645668b1bc4307b9663b9e2e0d2f2f5bcedef24d13b21660c4043",
+          "bytes": 3674
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L02-focus-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "ac44fa6139291b1bb97cca86fe9a9bee895315c0521952e074c67d8eda5c57eb",
+          "bytes": 2165
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L02-focus-flat\\run\\route.json",
+          "sha256": "f6beaf450f9e2c06a11d2144823b790f6d706bf085a878c2b0fc9b6ca32308af",
+          "bytes": 362822
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "L03-relit-dark-full",
+      "family": "legacy-enclosure",
+      "profile": "full",
+      "selector": "relit-dark",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L03-relit-dark-full\\process.json",
+        "sha256": "758b42679e38d547e4c4152b1e42ab2a4825c1a6f7970dd09bb6541484cb666d",
+        "bytes": 1428
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L03-relit-dark-full\\run\\smoke-verdict.json",
+          "sha256": "015fc63d4cab0761365e209e487922a85d95b1e83c856bbae32dd6b379b6419e",
+          "bytes": 3679
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L03-relit-dark-full\\run\\record-writer-probe\\report.json",
+          "sha256": "cb9be307d5460e19d3eb45049956bce0b4da5f013da4b1984222db44a8f1a313",
+          "bytes": 2062
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L03-relit-dark-full\\run\\route.json",
+          "sha256": "41b9190e27dfaca34805dd1f8d889b3530d76e4855585a1114e10629bcd27c99",
+          "bytes": 362828
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "L04-relit-dark-flat",
+      "family": "legacy-enclosure",
+      "profile": "flat",
+      "selector": "relit-dark",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L04-relit-dark-flat\\process.json",
+        "sha256": "56ccfc7223bf619cc29a1a9cc73b909612d0f7e578171424799690a719c8f91b",
+        "bytes": 1457
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L04-relit-dark-flat\\run\\smoke-verdict.json",
+          "sha256": "03845925cab90243e878e153d0ec686889a4e27745762d6fae4ddcf97e50ebeb",
+          "bytes": 3679
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L04-relit-dark-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "5093917e7302b1df44466fb6e5ec9f58a3eb6578c614b2f2ebb2a2edc6e0c57b",
+          "bytes": 2064
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L04-relit-dark-flat\\run\\route.json",
+          "sha256": "1bf5f5cad747d386a0038ee62feab5dfdec405280a719ad26b10598d42f38890",
+          "bytes": 362862
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "L05-relit-bright-full",
+      "family": "legacy-enclosure",
+      "profile": "full",
+      "selector": "relit-bright",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L05-relit-bright-full\\process.json",
+        "sha256": "29d05b1ccec65ca477458743c2533e1e02e20d703dfb0458abb7947305f3ad2a",
+        "bytes": 1435
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L05-relit-bright-full\\run\\smoke-verdict.json",
+          "sha256": "a367a4337e78ebb8ccb9eab4e9a4423812931ab6d8d5db1c3dd36a834441d76c",
+          "bytes": 3681
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L05-relit-bright-full\\run\\record-writer-probe\\report.json",
+          "sha256": "6784395ff3921981ee62c8cfcb170ea586d63d75292f24be530ed3d0a38385ff",
+          "bytes": 2032
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L05-relit-bright-full\\run\\route.json",
+          "sha256": "6bc3c8537759d9049516098f152db756a6591d711fc14598465c4854a4637290",
+          "bytes": 362844
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "L06-relit-bright-flat",
+      "family": "legacy-enclosure",
+      "profile": "flat",
+      "selector": "relit-bright",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L06-relit-bright-flat\\process.json",
+        "sha256": "3a7afa3ce2355c2efa1e37a8ef3cb7953ad466ebcc65f397d7a51d33d3d1a4a1",
+        "bytes": 1465
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L06-relit-bright-flat\\run\\smoke-verdict.json",
+          "sha256": "a367a4337e78ebb8ccb9eab4e9a4423812931ab6d8d5db1c3dd36a834441d76c",
+          "bytes": 3681
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L06-relit-bright-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "0aa9a88d4d30ea1e8b872540788184d8fd594563adebfa8fe0418a336bfa76f5",
+          "bytes": 2032
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\L06-relit-bright-flat\\run\\route.json",
+          "sha256": "f758dfcd89349736fabdb0d6ea792e34d2c710471d3385d62e64157dbf3f3aa6",
+          "bytes": 362878
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "T-standard-full",
+      "family": "trusted",
+      "profile": "full",
+      "selector": "trusted-sticky-standard",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\T-standard-full\\process.json",
+        "sha256": "36fc8b2b597aecd537c36f903a12badc43e5fe02fcac0e13328cc6d66fb9a685",
+        "bytes": 1429
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\T-standard-full\\run\\smoke-verdict.json",
+          "sha256": "0292d9c94a4d3e8866b59c7798b1503ce4d52ee7e50baf10a5e866d30c8d2db2",
+          "bytes": 3836
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\T-standard-full\\run\\record-writer-probe\\report.json",
+          "sha256": "b0d969a4303483581db7564995ebf89a7e3a6c325c4d5dd6229ed167879dce0f",
+          "bytes": 29503
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\T-standard-full\\run\\route.json",
+          "sha256": "ffa4b3f284ba6228c596d2d9d95b77ffd2b026268df8b1db685a0a991cb9335c",
+          "bytes": 362830
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "T-standard-flat",
+      "family": "trusted",
+      "profile": "flat",
+      "selector": "trusted-sticky-standard",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\T-standard-flat\\process.json",
+        "sha256": "aef09eae74a1ab76a26eb333e823bb21558033305e687c7f998016d0aceb924d",
+        "bytes": 1457
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\T-standard-flat\\run\\smoke-verdict.json",
+          "sha256": "0292d9c94a4d3e8866b59c7798b1503ce4d52ee7e50baf10a5e866d30c8d2db2",
+          "bytes": 3836
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\T-standard-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "2d4453d6c4c9736ea32d649aeb5f5b32632adb725d7e63f6e4f833d4d1325b7f",
+          "bytes": 29504
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\T-standard-flat\\run\\route.json",
+          "sha256": "bcc8806ca20e8ca33fe2644283f3c724c1569cf278a86e6ad33858aa2ff096e4",
+          "bytes": 362864
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "T-consume-full",
+      "family": "trusted",
+      "profile": "full",
+      "selector": "trusted-sticky-consume",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\T-consume-full\\process.json",
+        "sha256": "84681be157ce97a376700e79ec9f291ba9f69e882fc39ce4ce4e8162603bd4ca",
+        "bytes": 1424
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\T-consume-full\\run\\smoke-verdict.json",
+          "sha256": "d0e4ab4f7a6ae019ddf900d112ddc0b5e18689e5bf2d1e2bf72437558ba16b0f",
+          "bytes": 3835
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\T-consume-full\\run\\record-writer-probe\\report.json",
+          "sha256": "2c5883123c7448d32f2d0380345701cded93d9d12a7a25943998f750433e69c2",
+          "bytes": 29499
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\T-consume-full\\run\\route.json",
+          "sha256": "f3a0fe034508557a724ccb4b04001a1713f9f73f3588c1de6baf827856e3e462",
+          "bytes": 362822
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "T-consume-flat",
+      "family": "trusted",
+      "profile": "flat",
+      "selector": "trusted-sticky-consume",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\physical25-summary.json",
+        "sha256": "6e7b7efac3f136eb513921f63481b5cb73baf236d7b1dc479d47051c76fe0abd",
+        "bytes": 107719
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\T-consume-flat\\process.json",
+        "sha256": "d2035235059f748ae19e19f5a652fddbe6602059c1e451a01308b68b3416f7f6",
+        "bytes": 1454
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\T-consume-flat\\run\\smoke-verdict.json",
+          "sha256": "d0e4ab4f7a6ae019ddf900d112ddc0b5e18689e5bf2d1e2bf72437558ba16b0f",
+          "bytes": 3835
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\T-consume-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "7fbb0449c55120f770ab3bb7e5d9d990414747aec71ccd377f3fc6db9dea3b79",
+          "bytes": 29501
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r1\\T-consume-flat\\run\\route.json",
+          "sha256": "99abc7d8acaf2330a04fd8554b349ca8b32d844f90fec8570c15a72e0bcdd724",
+          "bytes": 362856
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U16-g05-queued-standard-full",
+      "family": "g05",
+      "profile": "full",
+      "selector": "gpu-queued-standard",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U16-g05-queued-standard-full\\process.json",
+        "sha256": "9f0c8f7c51dc05961ea5c5e37def0afb006e561b4c75902a80d8f04acc34e636",
+        "bytes": 1463
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U16-g05-queued-standard-full\\run\\smoke-verdict.json",
+          "sha256": "845a82419d0b4a1eea0a012ba6e574fe6cba390e074006f856c6200bcaec0fd3",
+          "bytes": 3675
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U16-g05-queued-standard-full\\run\\record-writer-probe\\report.json",
+          "sha256": "68ac2e89992aeb73874555c0cbaaaf1946003b783d66d0721290f92ca13ca21b",
+          "bytes": 12703
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U16-g05-queued-standard-full\\run\\route.json",
+          "sha256": "852cc28184d6e83fbdc5982f0c0f436ce00ef1a41ae3772345009d25e4707dc3",
+          "bytes": 362900
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U17-g05-queued-standard-flat",
+      "family": "g05",
+      "profile": "flat",
+      "selector": "gpu-queued-standard",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U17-g05-queued-standard-flat\\process.json",
+        "sha256": "c8a6a9958dc0a4c825b5b024c9b6e823b18a58211216925f888cb41e30811378",
+        "bytes": 1492
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U17-g05-queued-standard-flat\\run\\smoke-verdict.json",
+          "sha256": "845a82419d0b4a1eea0a012ba6e574fe6cba390e074006f856c6200bcaec0fd3",
+          "bytes": 3675
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U17-g05-queued-standard-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "0a174e8decf404a7967db57af37bba75043ed3586f731cc59ed58a9706d66d66",
+          "bytes": 12671
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U17-g05-queued-standard-flat\\run\\route.json",
+          "sha256": "b08f66f836f08c42bb832a26bbd813d6ea7e31432ce1b9e7543692fa4ec01a0e",
+          "bytes": 362934
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U18-g05-queued-consume-full",
+      "family": "g05",
+      "profile": "full",
+      "selector": "gpu-queued-consume",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U18-g05-queued-consume-full\\process.json",
+        "sha256": "f96515d26c8ccdac2849170d0ebef4e7eb36833fc0ae5cee7e2ac3ee7a144534",
+        "bytes": 1460
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U18-g05-queued-consume-full\\run\\smoke-verdict.json",
+          "sha256": "f2dcea8095793ea50127bde9983d608224c0043cec84538c25b480139c32da68",
+          "bytes": 3674
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U18-g05-queued-consume-full\\run\\record-writer-probe\\report.json",
+          "sha256": "26adaae42444a49e71e5937352d96cce754561682f2316ea3b327cd57f2ccbbd",
+          "bytes": 12701
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U18-g05-queued-consume-full\\run\\route.json",
+          "sha256": "70641fc1f0433070459321707f144a8e44cb4023a7af560737420eb5d35da9a5",
+          "bytes": 362892
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U19-g05-queued-consume-flat",
+      "family": "g05",
+      "profile": "flat",
+      "selector": "gpu-queued-consume",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U19-g05-queued-consume-flat\\process.json",
+        "sha256": "6e192284cf984ddaa91878d627b3db9e67c490f8932e8e812a0c7164cb71ba7a",
+        "bytes": 1488
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U19-g05-queued-consume-flat\\run\\smoke-verdict.json",
+          "sha256": "f2dcea8095793ea50127bde9983d608224c0043cec84538c25b480139c32da68",
+          "bytes": 3674
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U19-g05-queued-consume-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "ab5aa0cdf3dd34af48942666e2c290bd5f3e65be13e3bc6cea3f3e35eca0fa69",
+          "bytes": 12670
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U19-g05-queued-consume-flat\\run\\route.json",
+          "sha256": "d8a104bebf5fbdaa742bb395a35a94b0613e758aafae43c5b09c64cd2f5d11ad",
+          "bytes": 362926
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U20-g05-stall-first-standard-full",
+      "family": "g05",
+      "profile": "full",
+      "selector": "gpu-stall-first-standard",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U20-g05-stall-first-standard-full\\process.json",
+        "sha256": "e52f4d8a89e16ecd3ecdbf5e22b394a630a48175aaf5e5bbf6ce376caa87f53d",
+        "bytes": 1484
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U20-g05-stall-first-standard-full\\run\\smoke-verdict.json",
+          "sha256": "5558f0c66c44cce5ff5176899401e5a1200b4578caebcbe935989dea2aa04ba1",
+          "bytes": 3680
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U20-g05-stall-first-standard-full\\run\\record-writer-probe\\report.json",
+          "sha256": "7d912ae224b321a29b193a1ffe82eea552b3d502835a6a5f2051cd39d0248d32",
+          "bytes": 13722
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U20-g05-stall-first-standard-full\\run\\route.json",
+          "sha256": "f255f89f1b2f79d9e8e071526666ebf5d3f4a81447a0388f5bb97313558e3fc5",
+          "bytes": 362940
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U21-g05-stall-first-standard-flat",
+      "family": "g05",
+      "profile": "flat",
+      "selector": "gpu-stall-first-standard",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U21-g05-stall-first-standard-flat\\process.json",
+        "sha256": "6ad6795bde45a15f335599da84030a03604b96086559e4f20ecb36cc5bb2278b",
+        "bytes": 1513
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U21-g05-stall-first-standard-flat\\run\\smoke-verdict.json",
+          "sha256": "5558f0c66c44cce5ff5176899401e5a1200b4578caebcbe935989dea2aa04ba1",
+          "bytes": 3680
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U21-g05-stall-first-standard-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "a79b0adda7c3fe23f1cf88d686165ec1619e9a74c7475eae13a78776bc43347b",
+          "bytes": 12682
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U21-g05-stall-first-standard-flat\\run\\route.json",
+          "sha256": "e7358c36d3a531903961183272c4cca0d521871902d6f3ed48e30da5f1c747db",
+          "bytes": 362974
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U22-g05-stall-first-consume-full",
+      "family": "g05",
+      "profile": "full",
+      "selector": "gpu-stall-first-consume",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U22-g05-stall-first-consume-full\\process.json",
+        "sha256": "75ad16ab2905ccdf0708f1d8def7cebaa017932ec3b598d27622284e1f3071cd",
+        "bytes": 1479
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U22-g05-stall-first-consume-full\\run\\smoke-verdict.json",
+          "sha256": "7887155bf222fbf080b5b8232fe7875747ee6d0c510e868df20bba7f2c830f95",
+          "bytes": 3679
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U22-g05-stall-first-consume-full\\run\\record-writer-probe\\report.json",
+          "sha256": "c0621574b7489084dd0a7130cc644f1528097faf5f7af8ddc6204f676a493d14",
+          "bytes": 13720
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U22-g05-stall-first-consume-full\\run\\route.json",
+          "sha256": "9acf298a4d791ca4a38ed2c0ea11cc11a40589fad1956170a4fa63df891582df",
+          "bytes": 362932
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U23-g05-stall-first-consume-flat",
+      "family": "g05",
+      "profile": "flat",
+      "selector": "gpu-stall-first-consume",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U23-g05-stall-first-consume-flat\\process.json",
+        "sha256": "7b6c2b4e2ff0338d54f89cb31fdea35946c198c76c901c731ccb50b98cba0256",
+        "bytes": 1509
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U23-g05-stall-first-consume-flat\\run\\smoke-verdict.json",
+          "sha256": "d55d58711f366ad27054f28ca31dfe9c7ee6f93fb8b4c40d4898c448e074b6e5",
+          "bytes": 3679
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U23-g05-stall-first-consume-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "9aa16e958364ca9cb187e3bf3c39defdc6845bd00238d2be88b26a203b1ea3c1",
+          "bytes": 12680
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U23-g05-stall-first-consume-flat\\run\\route.json",
+          "sha256": "54c5395dc06559145dc23bbe2dba78490a94fe3eee84bf1117cf78a05e9c4776",
+          "bytes": 362966
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U24-g05-stall-limit-standard-full",
+      "family": "g05",
+      "profile": "full",
+      "selector": "gpu-stall-limit-standard",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U24-g05-stall-limit-standard-full\\process.json",
+        "sha256": "dd43018b52fc150719350b584bcb4447b49b68b4c52d4d28792000a1c953c37c",
+        "bytes": 1484
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U24-g05-stall-limit-standard-full\\run\\smoke-verdict.json",
+          "sha256": "1371036c33f3b0089daeeee77ab34fbcbefb4fab9ce85426e33a56cbea3116c8",
+          "bytes": 3680
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U24-g05-stall-limit-standard-full\\run\\record-writer-probe\\report.json",
+          "sha256": "606699c8a7b246a4a019904680794b0785ef0a77be02b657193ce83f114b31e3",
+          "bytes": 13721
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U24-g05-stall-limit-standard-full\\run\\route.json",
+          "sha256": "1f16a0f61d1f35643662a7150a05edadd934b526b581aa7bbe1895da949a56a9",
+          "bytes": 362940
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U25-g05-stall-limit-standard-flat",
+      "family": "g05",
+      "profile": "flat",
+      "selector": "gpu-stall-limit-standard",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U25-g05-stall-limit-standard-flat\\process.json",
+        "sha256": "018ce38ee1539c531777f3bab16b6c44703d4e758d87b4301b57a8ccd04ba833",
+        "bytes": 1511
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U25-g05-stall-limit-standard-flat\\run\\smoke-verdict.json",
+          "sha256": "b47984e857655985d32a6f1b2a74b75c1fe6b955732589409c74e7e73254a74c",
+          "bytes": 3680
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U25-g05-stall-limit-standard-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "59cc781e53e5bee375846f10b0d81e59012a899411259ccf0c1a2f3a033e3a8f",
+          "bytes": 12682
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U25-g05-stall-limit-standard-flat\\run\\route.json",
+          "sha256": "72e2792e31a0167e598ca2513acade54553d65245e0a1a5fdecc26845fda52db",
+          "bytes": 362974
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U26-g05-stall-limit-consume-full",
+      "family": "g05",
+      "profile": "full",
+      "selector": "gpu-stall-limit-consume",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U26-g05-stall-limit-consume-full\\process.json",
+        "sha256": "ab0ece752e6178b39ac33c9d472f92a5c8b6003c05f6c73d7336bc7efbfcf3c4",
+        "bytes": 1480
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U26-g05-stall-limit-consume-full\\run\\smoke-verdict.json",
+          "sha256": "8d9de05de90da93687943296d5de33de2710a6d4ac5edc1a3d57eb3dc125594d",
+          "bytes": 3679
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U26-g05-stall-limit-consume-full\\run\\record-writer-probe\\report.json",
+          "sha256": "91077653e6931b58c3e318298d6ef26b63a5eb25801612fca2160b85d4f8e4f1",
+          "bytes": 13719
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\U26-g05-stall-limit-consume-full\\run\\route.json",
+          "sha256": "01b7083c053ff3d66e866f4000a694a99267465204b7d0b74c26e9ef2773e317",
+          "bytes": 362932
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U27-g05-stall-limit-consume-flat",
+      "family": "g05",
+      "profile": "flat",
+      "selector": "gpu-stall-limit-consume",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U27-g05-stall-limit-consume-flat\\process.json",
+        "sha256": "7f934925fdd17ee85d1f833397381176f2ee540996ebc4d56469a258c0ad813a",
+        "bytes": 1509
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U27-g05-stall-limit-consume-flat\\run\\smoke-verdict.json",
+          "sha256": "bfa4eef615926c41ef1e5fee988e9507a106928d9ff4f49ce326d14b144d406a",
+          "bytes": 3679
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U27-g05-stall-limit-consume-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "8217e76a42a2050271170398c1f74f64920fc010085364a4b20fee1b4b9315ba",
+          "bytes": 12680
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U27-g05-stall-limit-consume-flat\\run\\route.json",
+          "sha256": "a7d32e172678f769a6574d3887282fa3c37581ae62f3b6e52d4388795a555f74",
+          "bytes": 362966
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U28-g05-stall-kick-standard-full",
+      "family": "g05",
+      "profile": "full",
+      "selector": "gpu-stall-kick-standard",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U28-g05-stall-kick-standard-full\\process.json",
+        "sha256": "5d5317eb816f910ffb29cbf646be66a302b97b998479ebf3a76e79996122f871",
+        "bytes": 1479
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U28-g05-stall-kick-standard-full\\run\\smoke-verdict.json",
+          "sha256": "f39b134502791ad3bd04ee8609be1d23e09fc37d97ba39cfb77732a857714ec3",
+          "bytes": 3679
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U28-g05-stall-kick-standard-full\\run\\record-writer-probe\\report.json",
+          "sha256": "e1b20efe585198fd7b50b3410c8cc4829a83c541a6af973d25ef2dd7d88b8a2c",
+          "bytes": 13718
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U28-g05-stall-kick-standard-full\\run\\route.json",
+          "sha256": "951490e8a450e33df0316ba70d43f228cf82158b9fb853e3b7d18c59d87e039d",
+          "bytes": 362932
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U29-g05-stall-kick-standard-flat",
+      "family": "g05",
+      "profile": "flat",
+      "selector": "gpu-stall-kick-standard",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U29-g05-stall-kick-standard-flat\\process.json",
+        "sha256": "6a76a6e59d623c3b47bd7fb4bf77ba7846473616bb2514ead39ebc5c1ae6e8f2",
+        "bytes": 1510
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U29-g05-stall-kick-standard-flat\\run\\smoke-verdict.json",
+          "sha256": "f39b134502791ad3bd04ee8609be1d23e09fc37d97ba39cfb77732a857714ec3",
+          "bytes": 3679
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U29-g05-stall-kick-standard-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "9bdc41577547ab61de1d89872e54c4d4586cad40104672cd2ebbf0c2dcc2989b",
+          "bytes": 12680
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U29-g05-stall-kick-standard-flat\\run\\route.json",
+          "sha256": "045af271012ed52039294f618b61309d2394a3348634b1820e3d2b62b74cd842",
+          "bytes": 362966
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U30-g05-stall-kick-consume-full",
+      "family": "g05",
+      "profile": "full",
+      "selector": "gpu-stall-kick-consume",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U30-g05-stall-kick-consume-full\\process.json",
+        "sha256": "1edab15f12b9bf98d6cca7b3f4dad94149993869098b039dd3bbae8e811307fc",
+        "bytes": 1475
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U30-g05-stall-kick-consume-full\\run\\smoke-verdict.json",
+          "sha256": "53c175c95bde700f170cc2b8cb43da8afc8f63d7db41b2001a751470d381e15f",
+          "bytes": 3678
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U30-g05-stall-kick-consume-full\\run\\record-writer-probe\\report.json",
+          "sha256": "607338b15a17fe8e98caa528ed53b441ed74afa381ebf44ffd57485257d380ca",
+          "bytes": 13717
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U30-g05-stall-kick-consume-full\\run\\route.json",
+          "sha256": "04edf88b73248180e23426349b67ae1a2a32aee3c85cfe61334f082a65b73e6a",
+          "bytes": 362924
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U31-g05-stall-kick-consume-flat",
+      "family": "g05",
+      "profile": "flat",
+      "selector": "gpu-stall-kick-consume",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U31-g05-stall-kick-consume-flat\\process.json",
+        "sha256": "5376a472b6db74cd1060dd3f5223fb8884cd4e29b893b688b10b0f4ebf10334c",
+        "bytes": 1505
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U31-g05-stall-kick-consume-flat\\run\\smoke-verdict.json",
+          "sha256": "53c175c95bde700f170cc2b8cb43da8afc8f63d7db41b2001a751470d381e15f",
+          "bytes": 3678
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U31-g05-stall-kick-consume-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "34fe2900abda1b8535aa5af7b2e3dbd27614221bc00edc9a917a4591caa9c9a5",
+          "bytes": 12678
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U31-g05-stall-kick-consume-flat\\run\\route.json",
+          "sha256": "c799bb3c9240953cf2fb864a6079e5e7dfb092cdfc66f3810253ea28d70ba7b7",
+          "bytes": 362958
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U32-g05-open-sky-standard-full",
+      "family": "g05",
+      "profile": "full",
+      "selector": "gpu-open-sky-standard",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U32-g05-open-sky-standard-full\\process.json",
+        "sha256": "93caeaa7e8d6fb64cdcffdf828bfe418118aff1e160e776c27c151ba653e37ad",
+        "bytes": 1471
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U32-g05-open-sky-standard-full\\run\\smoke-verdict.json",
+          "sha256": "e9555d47a40604a7075fef921385c74b68d07f8eb83e4eccafa01904b97184b0",
+          "bytes": 3677
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U32-g05-open-sky-standard-full\\run\\record-writer-probe\\report.json",
+          "sha256": "695aa046a842b0824719499e31e622d94648f9eac3f925e1d91633f6c9bce9e0",
+          "bytes": 16115
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U32-g05-open-sky-standard-full\\run\\route.json",
+          "sha256": "bdacbe87ac4eb273299b6440e6ee074b5fe47169090f76bf5d48389aeaf75aac",
+          "bytes": 362916
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U33-g05-open-sky-standard-flat",
+      "family": "g05",
+      "profile": "flat",
+      "selector": "gpu-open-sky-standard",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U33-g05-open-sky-standard-flat\\process.json",
+        "sha256": "62adbc23d823ccbc6385d56cde3a3af80f00bf397d6de6afe8312b97dc0a7242",
+        "bytes": 1493
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U33-g05-open-sky-standard-flat\\run\\smoke-verdict.json",
+          "sha256": "e9555d47a40604a7075fef921385c74b68d07f8eb83e4eccafa01904b97184b0",
+          "bytes": 3677
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U33-g05-open-sky-standard-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "a9b8e771da15009966904b39642d1d5526edaee9fc42caa735a4866938d8e56a",
+          "bytes": 16021
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U33-g05-open-sky-standard-flat\\run\\route.json",
+          "sha256": "bcd9637cd22160fb5e006f331b6f675766c347aca293c77f8198b2631af5076a",
+          "bytes": 362950
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U34-g05-open-sky-consume-full",
+      "family": "g05",
+      "profile": "full",
+      "selector": "gpu-open-sky-consume",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U34-g05-open-sky-consume-full\\process.json",
+        "sha256": "020fc1f232d05061ab6513542273498be549caf31c661f685263bfa317890f09",
+        "bytes": 1467
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U34-g05-open-sky-consume-full\\run\\smoke-verdict.json",
+          "sha256": "eb95ee737defc32afee3d7fbedebe4b7ebebbab79f1d2e3c4aa804554ce38827",
+          "bytes": 3676
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U34-g05-open-sky-consume-full\\run\\record-writer-probe\\report.json",
+          "sha256": "483d47951c1cdb50d58f00c443859e91cfccc887f9154ab6275078d2e5241014",
+          "bytes": 16145
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U34-g05-open-sky-consume-full\\run\\route.json",
+          "sha256": "b758d5cae6530215a35abe01fae5c92af73dcfe763a324ca431f3fd759fb5679",
+          "bytes": 362908
+        }
+      ],
+      "current_disposition": "PASS_CURRENT_EXECUTION",
+      "current_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c07-frozen-r1\\U34-g05-open-sky-consume-full\\process.json",
+        "sha256": "378515c16de1d5b75a76013386daa5f25997ad33e8cf1e66c640d916980cea0f",
+        "bytes": 1449
+      }
+    },
+    {
+      "id": "U35-g05-open-sky-consume-flat",
+      "family": "g05",
+      "profile": "flat",
+      "selector": "gpu-open-sky-consume",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U35-g05-open-sky-consume-flat\\process.json",
+        "sha256": "da96ccbbb4d0d915b8a5361433910c84b9daadcdb27d32a30627e8af0cfe7458",
+        "bytes": 1496
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U35-g05-open-sky-consume-flat\\run\\smoke-verdict.json",
+          "sha256": "eb95ee737defc32afee3d7fbedebe4b7ebebbab79f1d2e3c4aa804554ce38827",
+          "bytes": 3676
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U35-g05-open-sky-consume-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "ae611e2136603d2601427a2d0dac3a6cda9d296da0c1049b5429d398ad4cb353",
+          "bytes": 16019
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U35-g05-open-sky-consume-flat\\run\\route.json",
+          "sha256": "287f86a78631781fe658bdfee9b227cc1a3d3cd0b82a33a013499cdf25782ab9",
+          "bytes": 362942
+        }
+      ],
+      "current_disposition": "PASS_CURRENT_EXECUTION",
+      "current_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c07-frozen-r1\\U35-g05-open-sky-consume-flat\\process.json",
+        "sha256": "4b5bc9c62b5f6775675fbb71a28cccf03809046d75c3ff64a15d410f5cb23672",
+        "bytes": 1479
+      }
+    },
+    {
+      "id": "U36-g05-open-sky-repeat-standard-full",
+      "family": "g05",
+      "profile": "full",
+      "selector": "gpu-open-sky-repeat-standard",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U36-g05-open-sky-repeat-standard-full\\process.json",
+        "sha256": "de7fd75a01324efede5b4d8078f6e43221063e0af20089193827533163a07ffa",
+        "bytes": 1499
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U36-g05-open-sky-repeat-standard-full\\run\\smoke-verdict.json",
+          "sha256": "74a6642d3232d185d472b3fa81640a6815003c9ed8d54b0e5f6a9e567c175411",
+          "bytes": 3684
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U36-g05-open-sky-repeat-standard-full\\run\\record-writer-probe\\report.json",
+          "sha256": "fc2950f0c3873a11da754eda5de853355e145b56fd4503e48074b5a9f41c5a02",
+          "bytes": 16137
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U36-g05-open-sky-repeat-standard-full\\run\\route.json",
+          "sha256": "af7388298e6e4888528caaac6fa37eaafb8817cc03bf4466fb2fc51adcb2baa7",
+          "bytes": 362972
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U37-g05-open-sky-repeat-standard-flat",
+      "family": "g05",
+      "profile": "flat",
+      "selector": "gpu-open-sky-repeat-standard",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U37-g05-open-sky-repeat-standard-flat\\process.json",
+        "sha256": "1182ed6cbe10a82098aa3f2f54358830adbb651b509be0d67615582af32dfc0a",
+        "bytes": 1529
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U37-g05-open-sky-repeat-standard-flat\\run\\smoke-verdict.json",
+          "sha256": "74a6642d3232d185d472b3fa81640a6815003c9ed8d54b0e5f6a9e567c175411",
+          "bytes": 3684
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U37-g05-open-sky-repeat-standard-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "9a22a27e9f5990124d8ebac1165b7b813e46c5660349c553a9f3096a540ef047",
+          "bytes": 16035
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U37-g05-open-sky-repeat-standard-flat\\run\\route.json",
+          "sha256": "e58b8e639bb228673e6d883f79216dd288e5cc0d7dd31cbc13f1b2cd49cc94df",
+          "bytes": 363006
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U38-g05-open-sky-repeat-consume-full",
+      "family": "g05",
+      "profile": "full",
+      "selector": "gpu-open-sky-repeat-consume",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U38-g05-open-sky-repeat-consume-full\\process.json",
+        "sha256": "bb10342a150f9cd8fd9408871111c097dc4c0fe6125f25d6ac45f5f5e27b8fdb",
+        "bytes": 1496
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U38-g05-open-sky-repeat-consume-full\\run\\smoke-verdict.json",
+          "sha256": "97adb3e0c8690c6c0d393e9931d21bff8a1791f2ef6001e77e4f36bbc9421f16",
+          "bytes": 3683
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U38-g05-open-sky-repeat-consume-full\\run\\record-writer-probe\\report.json",
+          "sha256": "587a304c627469cf276639191dbac54d7725202c860dedd42ff3f12a0f9ab391",
+          "bytes": 16135
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U38-g05-open-sky-repeat-consume-full\\run\\route.json",
+          "sha256": "3b0c4ae40a45595d54591c116a5d24e6ca68eb9207ba60f664ff0135d75ad892",
+          "bytes": 362964
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U39-g05-open-sky-repeat-consume-flat",
+      "family": "g05",
+      "profile": "flat",
+      "selector": "gpu-open-sky-repeat-consume",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U39-g05-open-sky-repeat-consume-flat\\process.json",
+        "sha256": "58fbdd456f445e0c5e3aaa38000fd9ceb73b439307c676d9bb868c45ce4b0832",
+        "bytes": 1525
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U39-g05-open-sky-repeat-consume-flat\\run\\smoke-verdict.json",
+          "sha256": "97adb3e0c8690c6c0d393e9931d21bff8a1791f2ef6001e77e4f36bbc9421f16",
+          "bytes": 3683
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U39-g05-open-sky-repeat-consume-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "4b6412933a27664511020fe00a2575ff8af2810c29b431759ad43dde27bf2220",
+          "bytes": 16033
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U39-g05-open-sky-repeat-consume-flat\\run\\route.json",
+          "sha256": "d267c2cf06f4f9baf0f1df71799f126bf25481f74518a1a69b753867accd8cbd",
+          "bytes": 362998
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U40-g05-open-sky-live-standard-full",
+      "family": "g05",
+      "profile": "full",
+      "selector": "gpu-open-sky-live-standard",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U40-g05-open-sky-live-standard-full\\process.json",
+        "sha256": "adb6725a7cdaf66827dc0d659f397197165c5822371cdf581a57285cba9effbd",
+        "bytes": 1491
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U40-g05-open-sky-live-standard-full\\run\\smoke-verdict.json",
+          "sha256": "bfbbf9e697c11dde83b79becc26dc964dbeb5f90ce3afeb8edf04b38196f490f",
+          "bytes": 3682
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U40-g05-open-sky-live-standard-full\\run\\record-writer-probe\\report.json",
+          "sha256": "c1b668c3ebd707ec84819568e952e5feee3473564947176752ba9b6e25bd1118",
+          "bytes": 16141
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U40-g05-open-sky-live-standard-full\\run\\route.json",
+          "sha256": "541049e9cc61a617f8ebad32907b0619cba78daa40d5c0994234852e8434a134",
+          "bytes": 362956
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U41-g05-open-sky-live-standard-flat",
+      "family": "g05",
+      "profile": "flat",
+      "selector": "gpu-open-sky-live-standard",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U41-g05-open-sky-live-standard-flat\\process.json",
+        "sha256": "414bebc2b104039f41564078495846d1eeadacb49aca4ad049b16ea055d23b9a",
+        "bytes": 1520
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U41-g05-open-sky-live-standard-flat\\run\\smoke-verdict.json",
+          "sha256": "bfbbf9e697c11dde83b79becc26dc964dbeb5f90ce3afeb8edf04b38196f490f",
+          "bytes": 3682
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U41-g05-open-sky-live-standard-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "2d9eea61b2f7f733b622bba1d5c55d377efb64e78b6f53d10e4c7db159fcb382",
+          "bytes": 16031
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U41-g05-open-sky-live-standard-flat\\run\\route.json",
+          "sha256": "af3dd941100bad583e567f11a7a2bc57ef1bfcde5db16a99fd1d2249f961fe35",
+          "bytes": 362990
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U42-g05-open-sky-live-consume-full",
+      "family": "g05",
+      "profile": "full",
+      "selector": "gpu-open-sky-live-consume",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U42-g05-open-sky-live-consume-full\\process.json",
+        "sha256": "ecddcff6ec11b6cb352797709e4c7c05c4d7edf8957ea19cb53f328c5069b982",
+        "bytes": 1488
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U42-g05-open-sky-live-consume-full\\run\\smoke-verdict.json",
+          "sha256": "5e8f09ea13fa551c742ad4ff55de220e8f5df2233d408783a0fd127f558d5f5c",
+          "bytes": 3681
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U42-g05-open-sky-live-consume-full\\run\\record-writer-probe\\report.json",
+          "sha256": "828dc3812e57aec3be4fcd7c8f94886eb467fd8247740c0e921768f1488649fb",
+          "bytes": 16138
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U42-g05-open-sky-live-consume-full\\run\\route.json",
+          "sha256": "5d851416bcaa2c367c8c7554b14954ce1f69516330866f524a59f7335364c1c0",
+          "bytes": 362948
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U43-g05-open-sky-live-consume-flat",
+      "family": "g05",
+      "profile": "flat",
+      "selector": "gpu-open-sky-live-consume",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U43-g05-open-sky-live-consume-flat\\process.json",
+        "sha256": "08ed01633951518bd787777075dddee8eff15ed5e55b6fa4ad9b73840bb995a9",
+        "bytes": 1517
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U43-g05-open-sky-live-consume-flat\\run\\smoke-verdict.json",
+          "sha256": "85e73e17af338a73039e6f56ce6f0594604aa1d8929d92681bcfdf501e7923da",
+          "bytes": 3681
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U43-g05-open-sky-live-consume-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "059e873d7373cd153fea3d6234ace862d627bb430ae40b04356afb7a3e57c362",
+          "bytes": 16029
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U43-g05-open-sky-live-consume-flat\\run\\route.json",
+          "sha256": "3a4e7f115fd5b1d3057dac8614dbaddfd39dac86463af98742194cc4279db0d8",
+          "bytes": 362982
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U44-g05-open-sky-sla-standard-full",
+      "family": "g05",
+      "profile": "full",
+      "selector": "gpu-open-sky-sla-standard",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U44-g05-open-sky-sla-standard-full\\process.json",
+        "sha256": "f91d51c0e9428d181bfd64a2daddb6625b139719ba904e09158c17d94f9f6257",
+        "bytes": 1488
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U44-g05-open-sky-sla-standard-full\\run\\smoke-verdict.json",
+          "sha256": "a52989ae40858929e08dc6a16fa51880a7fe8d3a06ab0e36b206a498f8c87170",
+          "bytes": 3681
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U44-g05-open-sky-sla-standard-full\\run\\record-writer-probe\\report.json",
+          "sha256": "0ca02abccf11b5e66172616ac599ad3264bd4bfcffa6baad8dc99f2386808f59",
+          "bytes": 17817
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U44-g05-open-sky-sla-standard-full\\run\\route.json",
+          "sha256": "af6bf4e0c709f81d1c94ed1da312091c4a8cba05fb2e0f6606f39a66934b9547",
+          "bytes": 362948
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U45-g05-open-sky-sla-standard-flat",
+      "family": "g05",
+      "profile": "flat",
+      "selector": "gpu-open-sky-sla-standard",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U45-g05-open-sky-sla-standard-flat\\process.json",
+        "sha256": "1382e77beb8d53d69fa34d52d3be97030b01ceeac347f4d0b7b25c6c78f91c10",
+        "bytes": 1517
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U45-g05-open-sky-sla-standard-flat\\run\\smoke-verdict.json",
+          "sha256": "a52989ae40858929e08dc6a16fa51880a7fe8d3a06ab0e36b206a498f8c87170",
+          "bytes": 3681
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U45-g05-open-sky-sla-standard-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "8580884f981eadec72b887d5041717bc678ee34243314f0ac308740a82dcfa24",
+          "bytes": 17704
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U45-g05-open-sky-sla-standard-flat\\run\\route.json",
+          "sha256": "9d964de912f72340c75a4af8992788f0c6174fa07d9acde6aaa9c9bf568d127c",
+          "bytes": 362982
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U46-g05-open-sky-sla-consume-full",
+      "family": "g05",
+      "profile": "full",
+      "selector": "gpu-open-sky-sla-consume",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U46-g05-open-sky-sla-consume-full\\process.json",
+        "sha256": "155f1cdd512bbbbc50c11fdb9ace1de2cc34f63e7f77f3dcc9d802f595241a9d",
+        "bytes": 1483
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U46-g05-open-sky-sla-consume-full\\run\\smoke-verdict.json",
+          "sha256": "baff3259ac2e083442da1e66569c863284bdee20a5f60576ff988f373a6809b2",
+          "bytes": 3680
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U46-g05-open-sky-sla-consume-full\\run\\record-writer-probe\\report.json",
+          "sha256": "cdafa3abc3fe02357d3889594e0528c50d755983de408e789b98fa03e5e5d5ca",
+          "bytes": 17815
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U46-g05-open-sky-sla-consume-full\\run\\route.json",
+          "sha256": "a7ba2798f81a309be4a0f232f1398cb69dc993d8ef043294a32802f94e442e14",
+          "bytes": 362940
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "U47-g05-open-sky-sla-consume-flat",
+      "family": "g05",
+      "profile": "flat",
+      "selector": "gpu-open-sky-sla-consume",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r2\\gpu32-summary.json",
+        "sha256": "a040b0db10bacdf3462f88203df6bf94ce15eb307a7582570c454724c4ca0a06",
+        "bytes": 140315
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U47-g05-open-sky-sla-consume-flat\\process.json",
+        "sha256": "c102ef2f06dc4a1e8ab63469279b07d5873e560f50b4e25552a7a4fd935b4b6a",
+        "bytes": 1513
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U47-g05-open-sky-sla-consume-flat\\run\\smoke-verdict.json",
+          "sha256": "ab23bcb889c8202d177c61b33f3f315ab19f677f8ace4057fba37fd6a93921cc",
+          "bytes": 3680
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U47-g05-open-sky-sla-consume-flat\\run\\record-writer-probe\\report.json",
+          "sha256": "7e2e2ade4e063db4beaa9a61ddca6c280ae743634bf127ec2ed5b0e60bf5cee1",
+          "bytes": 17702
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-c07-current-native57-r3\\U47-g05-open-sky-sla-consume-flat\\run\\route.json",
+          "sha256": "e1618618b3cb39e471c5cd77c23bf67ca5d25b1f96863641804ccacdca6eb5f0",
+          "bytes": 362974
+        }
+      ],
+      "current_disposition": "PENDING_CHANGED_SOURCE_DEPENDENCY_PROOF_OR_TARGETED_EXECUTION",
+      "current_process": null
+    },
+    {
+      "id": "coordinator-O37",
+      "family": "coordinator-pipeline",
+      "profile": "full",
+      "selector": "coordinator-O37",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\summary.json",
+        "sha256": "bf6351d3fc5efc6a1ac45caf528cc9397c1daeea4de486ca4ad8faac71b0d0ed",
+        "bytes": 68160
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r1\\O37\\process-outcome.json",
+        "sha256": "c8c703d6a7cca6740c1f92d2dd520e284d603c62124015c0b851d7e5a0e44cfa",
+        "bytes": 1372
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r1\\O37\\run\\smoke-verdict.json",
+          "sha256": "6bf359466fdcce266f10515f41c0f454c79c62775d2702c733af7d9cf9cb65ea",
+          "bytes": 3862
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r1\\O37\\run\\record-writer-probe\\report.json",
+          "sha256": "bfa0021a08fd9a96aa1b3fc0fe97974b9e7713745efb668b9f39fc3ab91b5649",
+          "bytes": 3573
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r1\\O37\\run\\route.json",
+          "sha256": "1fe40913b8714f669b5cda079a5e1c06797c6ddcbcd63f27282b95ee9734b43f",
+          "bytes": 362718
+        }
+      ],
+      "current_disposition": "PASS_CURRENT_DESKTOP_GL43_EXECUTION",
+      "current_process": null,
+      "coordinator15_evidence": {
+        "id": "coordinator-O37",
+        "selected": 36,
+        "profile": "full",
+        "disposition": "PASS_CURRENT_DESKTOP_GL43_EXECUTION",
+        "prior_process": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r1\\O37\\process-outcome.json",
+          "sha256": "c8c703d6a7cca6740c1f92d2dd520e284d603c62124015c0b851d7e5a0e44cfa",
+          "bytes": 1372
+        },
+        "prior_artifacts": [
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r1\\O37\\run\\smoke-verdict.json",
+            "sha256": "6bf359466fdcce266f10515f41c0f454c79c62775d2702c733af7d9cf9cb65ea",
+            "bytes": 3862
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r1\\O37\\run\\record-writer-probe\\report.json",
+            "sha256": "bfa0021a08fd9a96aa1b3fc0fe97974b9e7713745efb668b9f39fc3ab91b5649",
+            "bytes": 3573
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r1\\O37\\run\\route.json",
+            "sha256": "1fe40913b8714f669b5cda079a5e1c06797c6ddcbcd63f27282b95ee9734b43f",
+            "bytes": 362718
+          }
+        ],
+        "shared_current": {
+          "id": "O37",
+          "index": 36,
+          "family": "physical",
+          "prefix": -1,
+          "raw": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-affected356-r1\\positives\\O37\\-1\\raw.json",
+            "sha256": "3dd605d1b412c4dfcf2ab96363f25127fb523178c397e007eab56f401fbde056",
+            "bytes": 4492
+          },
+          "outcome": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-affected356-r1\\positives\\O37\\-1\\outcome.json",
+            "sha256": "78aa7e5a5f0d573a6151fe3acffefa13c78e2070042196032fc0adc88b86f208",
+            "bytes": 1005
+          },
+          "passed": true,
+          "error": null
+        },
+        "source_closure": true,
+        "GL_join": true,
+        "current_desktop": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c07-o37-r1\\native\\process.json",
+          "sha256": "14540d90bb29e254d21747f6f1fd252365410ed5565dc811ac778412ae5e733a",
+          "bytes": 1366
+        }
+      }
+    },
+    {
+      "id": "coordinator-O38",
+      "family": "coordinator-pipeline",
+      "profile": "flat",
+      "selector": "coordinator-O38",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\summary.json",
+        "sha256": "bf6351d3fc5efc6a1ac45caf528cc9397c1daeea4de486ca4ad8faac71b0d0ed",
+        "bytes": 68160
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O38\\process-outcome.json",
+        "sha256": "4dd27c6c5be387e6124f2596a6acacddcf777983f5eb3c2eb351296e47b96902",
+        "bytes": 1403
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O38\\run\\smoke-verdict.json",
+          "sha256": "d1c677919390d505165537a75a6209879f5726a3a91ced40380b8fbeb4d5cf61",
+          "bytes": 3862
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O38\\run\\record-writer-probe\\report.json",
+          "sha256": "281fcf5e6a59fd7e3ca6d3eb8b85d082f939518e6b2735f43f05f967c4ca7550",
+          "bytes": 3562
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O38\\run\\route.json",
+          "sha256": "301b08bdad50893bb75c33df16a16647280287db2cc08e55b8fd00334a11701f",
+          "bytes": 362752
+        }
+      ],
+      "current_disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+      "current_process": null,
+      "coordinator15_evidence": {
+        "id": "coordinator-O38",
+        "selected": 37,
+        "profile": "flat",
+        "disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+        "prior_process": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O38\\process-outcome.json",
+          "sha256": "4dd27c6c5be387e6124f2596a6acacddcf777983f5eb3c2eb351296e47b96902",
+          "bytes": 1403
+        },
+        "prior_artifacts": [
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O38\\run\\smoke-verdict.json",
+            "sha256": "d1c677919390d505165537a75a6209879f5726a3a91ced40380b8fbeb4d5cf61",
+            "bytes": 3862
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O38\\run\\record-writer-probe\\report.json",
+            "sha256": "281fcf5e6a59fd7e3ca6d3eb8b85d082f939518e6b2735f43f05f967c4ca7550",
+            "bytes": 3562
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O38\\run\\route.json",
+            "sha256": "301b08bdad50893bb75c33df16a16647280287db2cc08e55b8fd00334a11701f",
+            "bytes": 362752
+          }
+        ],
+        "shared_current": {
+          "id": "O38",
+          "index": 37,
+          "family": "physical",
+          "prefix": -1,
+          "raw": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-affected356-r1\\positives\\O38\\-1\\raw.json",
+            "sha256": "e2b2d03027afced7ee18b9392d458b8488d0aee22398898b94a384fc8e70b4e3",
+            "bytes": 4387
+          },
+          "outcome": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-affected356-r1\\positives\\O38\\-1\\outcome.json",
+            "sha256": "97d2e5ee2b927df37fbaa247051d5e4ffdfd589c2034ff9bdaf031e2765cb9a6",
+            "bytes": 1006
+          },
+          "passed": true,
+          "error": null
+        },
+        "source_closure": true,
+        "GL_join": true,
+        "current_desktop": null
+      }
+    },
+    {
+      "id": "coordinator-O39",
+      "family": "coordinator-coverage",
+      "profile": "flat",
+      "selector": "coordinator-O39",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\summary.json",
+        "sha256": "bf6351d3fc5efc6a1ac45caf528cc9397c1daeea4de486ca4ad8faac71b0d0ed",
+        "bytes": 68160
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O39\\process-outcome.json",
+        "sha256": "054f3a90534c1257420371895848a2368b144f62df06ef19cfe458add9f37b2c",
+        "bytes": 1402
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O39\\run\\smoke-verdict.json",
+          "sha256": "83f8a3f4c1d11b3af8a1f9b870149a8c87cdb0d043a2601ecb7024b7745cff36",
+          "bytes": 3862
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O39\\run\\record-writer-probe\\report.json",
+          "sha256": "1757c9862d35e8f0a6c1241a5ab0a2797035d0a3204896f639d409f6d892198f",
+          "bytes": 2919
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O39\\run\\route.json",
+          "sha256": "fc1738a538c461d9aa6f51aad4bb314d6e5be3973f5be78797ab61e5c310734d",
+          "bytes": 362752
+        }
+      ],
+      "current_disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+      "current_process": null,
+      "coordinator15_evidence": {
+        "id": "coordinator-O39",
+        "selected": 38,
+        "profile": "flat",
+        "disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+        "prior_process": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O39\\process-outcome.json",
+          "sha256": "054f3a90534c1257420371895848a2368b144f62df06ef19cfe458add9f37b2c",
+          "bytes": 1402
+        },
+        "prior_artifacts": [
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O39\\run\\smoke-verdict.json",
+            "sha256": "83f8a3f4c1d11b3af8a1f9b870149a8c87cdb0d043a2601ecb7024b7745cff36",
+            "bytes": 3862
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O39\\run\\record-writer-probe\\report.json",
+            "sha256": "1757c9862d35e8f0a6c1241a5ab0a2797035d0a3204896f639d409f6d892198f",
+            "bytes": 2919
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O39\\run\\route.json",
+            "sha256": "fc1738a538c461d9aa6f51aad4bb314d6e5be3973f5be78797ab61e5c310734d",
+            "bytes": 362752
+          }
+        ],
+        "shared_current": {
+          "index": 38,
+          "raw": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O39\\raw.json",
+            "sha256": "1bdf239d5b97960420e3472140f8ae20fd8fe98db201613930ad432e7426fd89",
+            "bytes": 3189
+          },
+          "outcome": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O39\\outcome.json",
+            "sha256": "df5ef441c4d7e133455556ee98eac42fdf8742aa7216e7dfe633dd891652a042",
+            "bytes": 981
+          },
+          "prior": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O39\\raw.json",
+            "sha256": "1b8e600aabaff8d241307c9c395f13d691ec72dbef9ebfd4f4af332bb428c167",
+            "bytes": 3189
+          }
+        },
+        "source_closure": true,
+        "GL_join": true,
+        "current_desktop": null
+      }
+    },
+    {
+      "id": "coordinator-O40",
+      "family": "coordinator-coverage",
+      "profile": "flat",
+      "selector": "coordinator-O40",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\summary.json",
+        "sha256": "bf6351d3fc5efc6a1ac45caf528cc9397c1daeea4de486ca4ad8faac71b0d0ed",
+        "bytes": 68160
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O40\\process-outcome.json",
+        "sha256": "089be724e9ca76faf0a3a5d01f6a1547b495670bb5a1b23f40ead56481542b77",
+        "bytes": 1403
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O40\\run\\smoke-verdict.json",
+          "sha256": "78c636c58cfaaac7a66e786ac1aacb8392fe5d465d189e1932c5a7cc9269615c",
+          "bytes": 3862
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O40\\run\\record-writer-probe\\report.json",
+          "sha256": "345fc1622e8f690d7dddee7cb8b2b0386ef4b8f938ca5a28d04ba1f897279fab",
+          "bytes": 3625
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O40\\run\\route.json",
+          "sha256": "ec6f4d98c41cd574e8491976e68f3a35f29661bedba37b330435e3bdf61904d7",
+          "bytes": 362752
+        }
+      ],
+      "current_disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+      "current_process": null,
+      "coordinator15_evidence": {
+        "id": "coordinator-O40",
+        "selected": 39,
+        "profile": "flat",
+        "disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+        "prior_process": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O40\\process-outcome.json",
+          "sha256": "089be724e9ca76faf0a3a5d01f6a1547b495670bb5a1b23f40ead56481542b77",
+          "bytes": 1403
+        },
+        "prior_artifacts": [
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O40\\run\\smoke-verdict.json",
+            "sha256": "78c636c58cfaaac7a66e786ac1aacb8392fe5d465d189e1932c5a7cc9269615c",
+            "bytes": 3862
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O40\\run\\record-writer-probe\\report.json",
+            "sha256": "345fc1622e8f690d7dddee7cb8b2b0386ef4b8f938ca5a28d04ba1f897279fab",
+            "bytes": 3625
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O40\\run\\route.json",
+            "sha256": "ec6f4d98c41cd574e8491976e68f3a35f29661bedba37b330435e3bdf61904d7",
+            "bytes": 362752
+          }
+        ],
+        "shared_current": {
+          "index": 39,
+          "raw": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O40\\raw.json",
+            "sha256": "712adcc3f4fa9031b108ca6ad96a87038ff6dad8605e37bf0aacbf3068ef62b4",
+            "bytes": 13888
+          },
+          "outcome": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O40\\outcome.json",
+            "sha256": "4afe3c3e6769be858a5863b998e5396da0356a4f9a2a470eff77e47ba8aa5429",
+            "bytes": 981
+          },
+          "prior": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O40\\raw.json",
+            "sha256": "51ed8974d531e0672af5d326830c6fb8664982970a3c30980d822d0113e4793b",
+            "bytes": 13888
+          }
+        },
+        "source_closure": true,
+        "GL_join": true,
+        "current_desktop": null
+      }
+    },
+    {
+      "id": "coordinator-O41",
+      "family": "coordinator-coverage",
+      "profile": "flat",
+      "selector": "coordinator-O41",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\summary.json",
+        "sha256": "bf6351d3fc5efc6a1ac45caf528cc9397c1daeea4de486ca4ad8faac71b0d0ed",
+        "bytes": 68160
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O41\\process-outcome.json",
+        "sha256": "52d0b2bb8f1fc6eb0d3094d0e14e60951957c92ae649aa9a45d0be4f1411149c",
+        "bytes": 1401
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O41\\run\\smoke-verdict.json",
+          "sha256": "bdb8d79c176c087e909ec6d348d1efaf9395078ca82d8ad2321a5ffa2991cbad",
+          "bytes": 3862
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O41\\run\\record-writer-probe\\report.json",
+          "sha256": "d574372935a218980165863e92f017be495bba5bda569ba1d29c741e801847c9",
+          "bytes": 3631
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O41\\run\\route.json",
+          "sha256": "3e6834430f64f64a48043efe8ea3e6396d14b4eae7ff9f91aa57392e42ef940c",
+          "bytes": 362752
+        }
+      ],
+      "current_disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+      "current_process": null,
+      "coordinator15_evidence": {
+        "id": "coordinator-O41",
+        "selected": 40,
+        "profile": "flat",
+        "disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+        "prior_process": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O41\\process-outcome.json",
+          "sha256": "52d0b2bb8f1fc6eb0d3094d0e14e60951957c92ae649aa9a45d0be4f1411149c",
+          "bytes": 1401
+        },
+        "prior_artifacts": [
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O41\\run\\smoke-verdict.json",
+            "sha256": "bdb8d79c176c087e909ec6d348d1efaf9395078ca82d8ad2321a5ffa2991cbad",
+            "bytes": 3862
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O41\\run\\record-writer-probe\\report.json",
+            "sha256": "d574372935a218980165863e92f017be495bba5bda569ba1d29c741e801847c9",
+            "bytes": 3631
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O41\\run\\route.json",
+            "sha256": "3e6834430f64f64a48043efe8ea3e6396d14b4eae7ff9f91aa57392e42ef940c",
+            "bytes": 362752
+          }
+        ],
+        "shared_current": {
+          "index": 40,
+          "raw": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O41\\raw.json",
+            "sha256": "d7ebd3c33733729212255448e72f752b086951e9c747a711a88dea3570e30198",
+            "bytes": 13893
+          },
+          "outcome": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O41\\outcome.json",
+            "sha256": "22a0534f4059d429a864aed20824ac5761de34f8427af2c9671c93e6e2a26d97",
+            "bytes": 981
+          },
+          "prior": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O41\\raw.json",
+            "sha256": "df9ff370113894fa8ee4b9f4d41055eea76705ad4b0e640056402750a8e7be8c",
+            "bytes": 13893
+          }
+        },
+        "source_closure": true,
+        "GL_join": true,
+        "current_desktop": null
+      }
+    },
+    {
+      "id": "coordinator-O42",
+      "family": "coordinator-coverage",
+      "profile": "flat",
+      "selector": "coordinator-O42",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\summary.json",
+        "sha256": "bf6351d3fc5efc6a1ac45caf528cc9397c1daeea4de486ca4ad8faac71b0d0ed",
+        "bytes": 68160
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O42\\process-outcome.json",
+        "sha256": "81a5ba78b31e35bc85ac90b6880a06e995d72325bcd95b52c11f22ada49e8e55",
+        "bytes": 1401
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O42\\run\\smoke-verdict.json",
+          "sha256": "9d26996b8dd2bf9d3f1014b4b185f904b535f3ade4e3eaada4a72b0e845f6e95",
+          "bytes": 3862
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O42\\run\\record-writer-probe\\report.json",
+          "sha256": "600bdd9f6082c418dbf54cf6ec08c6df67918aa338355b2cd99c404fc409b79f",
+          "bytes": 3627
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O42\\run\\route.json",
+          "sha256": "6ddeb93f0508f7a9b0de01bff8148f84a73bc59ac2ceacadf73ab8251a811479",
+          "bytes": 362752
+        }
+      ],
+      "current_disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+      "current_process": null,
+      "coordinator15_evidence": {
+        "id": "coordinator-O42",
+        "selected": 41,
+        "profile": "flat",
+        "disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+        "prior_process": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O42\\process-outcome.json",
+          "sha256": "81a5ba78b31e35bc85ac90b6880a06e995d72325bcd95b52c11f22ada49e8e55",
+          "bytes": 1401
+        },
+        "prior_artifacts": [
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O42\\run\\smoke-verdict.json",
+            "sha256": "9d26996b8dd2bf9d3f1014b4b185f904b535f3ade4e3eaada4a72b0e845f6e95",
+            "bytes": 3862
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O42\\run\\record-writer-probe\\report.json",
+            "sha256": "600bdd9f6082c418dbf54cf6ec08c6df67918aa338355b2cd99c404fc409b79f",
+            "bytes": 3627
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O42\\run\\route.json",
+            "sha256": "6ddeb93f0508f7a9b0de01bff8148f84a73bc59ac2ceacadf73ab8251a811479",
+            "bytes": 362752
+          }
+        ],
+        "shared_current": {
+          "index": 41,
+          "raw": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O42\\raw.json",
+            "sha256": "c3ee8f3b9ceda7b4f22d3d4e6682bf3328d382b12c2c9facf81538e40e80f854",
+            "bytes": 13889
+          },
+          "outcome": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O42\\outcome.json",
+            "sha256": "d8d0335ed86e88b923be1d799ba5ebab5fcdc913d8cccfb326131a40942c4f9b",
+            "bytes": 981
+          },
+          "prior": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O42\\raw.json",
+            "sha256": "e48cae19c121c645d9b3f96f8a50e73002afb16ca90da9cab7986362f6dba2a5",
+            "bytes": 13889
+          }
+        },
+        "source_closure": true,
+        "GL_join": true,
+        "current_desktop": null
+      }
+    },
+    {
+      "id": "coordinator-O43",
+      "family": "coordinator-coverage",
+      "profile": "flat",
+      "selector": "coordinator-O43",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\summary.json",
+        "sha256": "bf6351d3fc5efc6a1ac45caf528cc9397c1daeea4de486ca4ad8faac71b0d0ed",
+        "bytes": 68160
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O43\\process-outcome.json",
+        "sha256": "a037faf6e11ef1be2703a5c4f558242000420e867558346ba5c1ce6216f23317",
+        "bytes": 1402
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O43\\run\\smoke-verdict.json",
+          "sha256": "80b850e984c62134371d72ecfd0fc0195c416831a6a60ff4d02993a7647f9949",
+          "bytes": 3862
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O43\\run\\record-writer-probe\\report.json",
+          "sha256": "5a2492c6235c5249ba3dac1822eb8f7295fefd1924032a056ffdb62c898a280c",
+          "bytes": 3627
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O43\\run\\route.json",
+          "sha256": "f708332e946683ed239e00a83b8ccb25b2e1eac70f8a0d3b83590971acc66426",
+          "bytes": 362752
+        }
+      ],
+      "current_disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+      "current_process": null,
+      "coordinator15_evidence": {
+        "id": "coordinator-O43",
+        "selected": 42,
+        "profile": "flat",
+        "disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+        "prior_process": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O43\\process-outcome.json",
+          "sha256": "a037faf6e11ef1be2703a5c4f558242000420e867558346ba5c1ce6216f23317",
+          "bytes": 1402
+        },
+        "prior_artifacts": [
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O43\\run\\smoke-verdict.json",
+            "sha256": "80b850e984c62134371d72ecfd0fc0195c416831a6a60ff4d02993a7647f9949",
+            "bytes": 3862
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O43\\run\\record-writer-probe\\report.json",
+            "sha256": "5a2492c6235c5249ba3dac1822eb8f7295fefd1924032a056ffdb62c898a280c",
+            "bytes": 3627
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O43\\run\\route.json",
+            "sha256": "f708332e946683ed239e00a83b8ccb25b2e1eac70f8a0d3b83590971acc66426",
+            "bytes": 362752
+          }
+        ],
+        "shared_current": {
+          "index": 42,
+          "raw": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O43\\raw.json",
+            "sha256": "0351d92b08a483fa204e21418f53b459024e2f74643825c3741ea02dc79bcad9",
+            "bytes": 13928
+          },
+          "outcome": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O43\\outcome.json",
+            "sha256": "e6a04f41eddce26841af08e3ad2bf075983e1970f5725e5f7bb44227070fa80b",
+            "bytes": 981
+          },
+          "prior": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O43\\raw.json",
+            "sha256": "fd156320c1f9c3518135282c7a51cd46f6e1dd6023979b670fed6aa07b05fa66",
+            "bytes": 13928
+          }
+        },
+        "source_closure": true,
+        "GL_join": true,
+        "current_desktop": null
+      }
+    },
+    {
+      "id": "coordinator-O44",
+      "family": "coordinator-coverage",
+      "profile": "flat",
+      "selector": "coordinator-O44",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\summary.json",
+        "sha256": "bf6351d3fc5efc6a1ac45caf528cc9397c1daeea4de486ca4ad8faac71b0d0ed",
+        "bytes": 68160
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O44\\process-outcome.json",
+        "sha256": "190be499f87b195a57d61af3316a75e331786fd776c93306e68b3416a62cc973",
+        "bytes": 1401
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O44\\run\\smoke-verdict.json",
+          "sha256": "189be88ed8143e047f5ecd9f2bf923bb184b6cfb1f07d9754073c79271ea759e",
+          "bytes": 3862
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O44\\run\\record-writer-probe\\report.json",
+          "sha256": "b9fd72e0c8ffde2f37a019f17c313d4f2e16f116a0baa2188eadf58de899045c",
+          "bytes": 3627
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O44\\run\\route.json",
+          "sha256": "40f37e3bd8982fc0bb67807116319e8baf3cd17dbaffd4ce6af6c19d2165e2e7",
+          "bytes": 362752
+        }
+      ],
+      "current_disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+      "current_process": null,
+      "coordinator15_evidence": {
+        "id": "coordinator-O44",
+        "selected": 43,
+        "profile": "flat",
+        "disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+        "prior_process": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O44\\process-outcome.json",
+          "sha256": "190be499f87b195a57d61af3316a75e331786fd776c93306e68b3416a62cc973",
+          "bytes": 1401
+        },
+        "prior_artifacts": [
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O44\\run\\smoke-verdict.json",
+            "sha256": "189be88ed8143e047f5ecd9f2bf923bb184b6cfb1f07d9754073c79271ea759e",
+            "bytes": 3862
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O44\\run\\record-writer-probe\\report.json",
+            "sha256": "b9fd72e0c8ffde2f37a019f17c313d4f2e16f116a0baa2188eadf58de899045c",
+            "bytes": 3627
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O44\\run\\route.json",
+            "sha256": "40f37e3bd8982fc0bb67807116319e8baf3cd17dbaffd4ce6af6c19d2165e2e7",
+            "bytes": 362752
+          }
+        ],
+        "shared_current": {
+          "index": 43,
+          "raw": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O44\\raw.json",
+            "sha256": "1ebed6779140f045614a063c8f93a98a857f4238b7b49790016a1f12a544d7cd",
+            "bytes": 13927
+          },
+          "outcome": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O44\\outcome.json",
+            "sha256": "a765a043cf4fc3799b3f7246af3dabbc11242e012f67210494f70ac9a0819a24",
+            "bytes": 982
+          },
+          "prior": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O44\\raw.json",
+            "sha256": "862a05e44675dd9b315fede775bfee3dabeedd30e02d78267cb926d0c5181bce",
+            "bytes": 13927
+          }
+        },
+        "source_closure": true,
+        "GL_join": true,
+        "current_desktop": null
+      }
+    },
+    {
+      "id": "coordinator-O45",
+      "family": "coordinator-coverage",
+      "profile": "flat",
+      "selector": "coordinator-O45",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\summary.json",
+        "sha256": "bf6351d3fc5efc6a1ac45caf528cc9397c1daeea4de486ca4ad8faac71b0d0ed",
+        "bytes": 68160
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O45\\process-outcome.json",
+        "sha256": "5143e316df6929fc9c36f96cdf82cfe767c3a6f37686232c3b147c9bf2e07e82",
+        "bytes": 1402
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O45\\run\\smoke-verdict.json",
+          "sha256": "3a753f4033d39470d26c3bbc0539a13e9a6a39eda6651464c5190f6e809cc0dd",
+          "bytes": 3862
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O45\\run\\record-writer-probe\\report.json",
+          "sha256": "f15f81fb37515aab0bf200018ab47af49393a8d57b12ecbebe7b423d41ad077f",
+          "bytes": 3627
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O45\\run\\route.json",
+          "sha256": "5242a3aca83834f4a5cc2c47215381b8cff8649c76d8d5a23f0c96f17d5e4968",
+          "bytes": 362752
+        }
+      ],
+      "current_disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+      "current_process": null,
+      "coordinator15_evidence": {
+        "id": "coordinator-O45",
+        "selected": 44,
+        "profile": "flat",
+        "disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+        "prior_process": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O45\\process-outcome.json",
+          "sha256": "5143e316df6929fc9c36f96cdf82cfe767c3a6f37686232c3b147c9bf2e07e82",
+          "bytes": 1402
+        },
+        "prior_artifacts": [
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O45\\run\\smoke-verdict.json",
+            "sha256": "3a753f4033d39470d26c3bbc0539a13e9a6a39eda6651464c5190f6e809cc0dd",
+            "bytes": 3862
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O45\\run\\record-writer-probe\\report.json",
+            "sha256": "f15f81fb37515aab0bf200018ab47af49393a8d57b12ecbebe7b423d41ad077f",
+            "bytes": 3627
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O45\\run\\route.json",
+            "sha256": "5242a3aca83834f4a5cc2c47215381b8cff8649c76d8d5a23f0c96f17d5e4968",
+            "bytes": 362752
+          }
+        ],
+        "shared_current": {
+          "index": 44,
+          "raw": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O45\\raw.json",
+            "sha256": "ae8ad9bc18bc4d9a1ed00860b1db4100915f4ed968eeb41dd196b5d83d5158f4",
+            "bytes": 13921
+          },
+          "outcome": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O45\\outcome.json",
+            "sha256": "fda8214c0de5005cfb62584b1ebc82e711fdbf34a622ecc9864c53c6fb62ae11",
+            "bytes": 980
+          },
+          "prior": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O45\\raw.json",
+            "sha256": "c1f3483c5a056f6ad92a778194ab92524b8b44921fd4e1ebe1529e8efdaba735",
+            "bytes": 13921
+          }
+        },
+        "source_closure": true,
+        "GL_join": true,
+        "current_desktop": null
+      }
+    },
+    {
+      "id": "coordinator-O46",
+      "family": "coordinator-coverage",
+      "profile": "flat",
+      "selector": "coordinator-O46",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\summary.json",
+        "sha256": "bf6351d3fc5efc6a1ac45caf528cc9397c1daeea4de486ca4ad8faac71b0d0ed",
+        "bytes": 68160
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O46\\process-outcome.json",
+        "sha256": "eded7926cbe684567240022d28543dc2cdce30f5f1ecbf29cbcc4aca2e5b682b",
+        "bytes": 1402
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O46\\run\\smoke-verdict.json",
+          "sha256": "2650539d9976ead566f464fd712b7c1f920c7da853891b44930defbaece56130",
+          "bytes": 3862
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O46\\run\\record-writer-probe\\report.json",
+          "sha256": "693bc2ed208b281efe51fc889a863f16a7bbad043cd064ec6cf9756da9fedc15",
+          "bytes": 62965
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O46\\run\\route.json",
+          "sha256": "a93befdda8b99ea9ff77febece8cacca89ecc7d6ac81ad779301b84f1fdc1f15",
+          "bytes": 362752
+        }
+      ],
+      "current_disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+      "current_process": null,
+      "coordinator15_evidence": {
+        "id": "coordinator-O46",
+        "selected": 45,
+        "profile": "flat",
+        "disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+        "prior_process": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O46\\process-outcome.json",
+          "sha256": "eded7926cbe684567240022d28543dc2cdce30f5f1ecbf29cbcc4aca2e5b682b",
+          "bytes": 1402
+        },
+        "prior_artifacts": [
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O46\\run\\smoke-verdict.json",
+            "sha256": "2650539d9976ead566f464fd712b7c1f920c7da853891b44930defbaece56130",
+            "bytes": 3862
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O46\\run\\record-writer-probe\\report.json",
+            "sha256": "693bc2ed208b281efe51fc889a863f16a7bbad043cd064ec6cf9756da9fedc15",
+            "bytes": 62965
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O46\\run\\route.json",
+            "sha256": "a93befdda8b99ea9ff77febece8cacca89ecc7d6ac81ad779301b84f1fdc1f15",
+            "bytes": 362752
+          }
+        ],
+        "shared_current": {
+          "index": 45,
+          "raw": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O46\\raw.json",
+            "sha256": "0ed5e002b1b592941be5e9e586dafe1409601f809aff02ebe3d6025bec41afb9",
+            "bytes": 13147
+          },
+          "outcome": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O46\\outcome.json",
+            "sha256": "ae258187fff09ecc017e4399c99cb22fe8d693dcb5ef3b645f084101c64a279b",
+            "bytes": 980
+          },
+          "prior": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O46\\raw.json",
+            "sha256": "e9496abd5ca15ae70cfbec3b319d06e0961fe3f884ddd034f2b7537a1e723816",
+            "bytes": 13147
+          }
+        },
+        "source_closure": true,
+        "GL_join": true,
+        "current_desktop": null
+      }
+    },
+    {
+      "id": "coordinator-O47",
+      "family": "coordinator-coverage",
+      "profile": "flat",
+      "selector": "coordinator-O47",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\summary.json",
+        "sha256": "bf6351d3fc5efc6a1ac45caf528cc9397c1daeea4de486ca4ad8faac71b0d0ed",
+        "bytes": 68160
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O47\\process-outcome.json",
+        "sha256": "b04cf6e57652fb780a483a9a93affe2cda29300f7aa1edc277c790ffcbf04076",
+        "bytes": 1403
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O47\\run\\smoke-verdict.json",
+          "sha256": "be3fea54913c3a42d721f47aeb33cbffd4784c05a63124165f32d2aac64e445e",
+          "bytes": 3862
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O47\\run\\record-writer-probe\\report.json",
+          "sha256": "0662b123c200802cf09c084c3a3af6c443d0ca24d7b10c43be0be5c23cd7966e",
+          "bytes": 459104
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O47\\run\\route.json",
+          "sha256": "ebeb1c5c761b0c8ec77635d6d541ebeb29da5a8a29505c338bce4ff8ea8fede8",
+          "bytes": 362752
+        }
+      ],
+      "current_disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+      "current_process": null,
+      "coordinator15_evidence": {
+        "id": "coordinator-O47",
+        "selected": 46,
+        "profile": "flat",
+        "disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+        "prior_process": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O47\\process-outcome.json",
+          "sha256": "b04cf6e57652fb780a483a9a93affe2cda29300f7aa1edc277c790ffcbf04076",
+          "bytes": 1403
+        },
+        "prior_artifacts": [
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O47\\run\\smoke-verdict.json",
+            "sha256": "be3fea54913c3a42d721f47aeb33cbffd4784c05a63124165f32d2aac64e445e",
+            "bytes": 3862
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O47\\run\\record-writer-probe\\report.json",
+            "sha256": "0662b123c200802cf09c084c3a3af6c443d0ca24d7b10c43be0be5c23cd7966e",
+            "bytes": 459104
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O47\\run\\route.json",
+            "sha256": "ebeb1c5c761b0c8ec77635d6d541ebeb29da5a8a29505c338bce4ff8ea8fede8",
+            "bytes": 362752
+          }
+        ],
+        "shared_current": {
+          "index": 46,
+          "raw": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O47\\raw.json",
+            "sha256": "570d99d46a75ba6fa0f7455488b7b0d7e6d767b0d1e9e710fc61e1af821cd07c",
+            "bytes": 13184
+          },
+          "outcome": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O47\\outcome.json",
+            "sha256": "829230f945358264890142452fbba849f25e468d608916e96e31ca616fc66eb2",
+            "bytes": 980
+          },
+          "prior": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O47\\raw.json",
+            "sha256": "c7c22ac7ba69d83d1da085d4f8bdc3968dcd2115a52fb08c6f76baa3fa792e49",
+            "bytes": 13184
+          }
+        },
+        "source_closure": true,
+        "GL_join": true,
+        "current_desktop": null
+      }
+    },
+    {
+      "id": "coordinator-O48",
+      "family": "coordinator-coverage",
+      "profile": "flat",
+      "selector": "coordinator-O48",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\summary.json",
+        "sha256": "bf6351d3fc5efc6a1ac45caf528cc9397c1daeea4de486ca4ad8faac71b0d0ed",
+        "bytes": 68160
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O48\\process-outcome.json",
+        "sha256": "6d549045ddcdab5a533914487b9ba2233feaaf5d123ed6c762e7f6ca1e2824bd",
+        "bytes": 1402
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O48\\run\\smoke-verdict.json",
+          "sha256": "3faf67955b2bba053da0c45f376993d11e32215783f28cb583ed921e835a53f4",
+          "bytes": 3862
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O48\\run\\record-writer-probe\\report.json",
+          "sha256": "180569d1927d6327c26ee1ffd38e1ab4e95d499feaf0df8df03d93aaa6a71278",
+          "bytes": 3627
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O48\\run\\route.json",
+          "sha256": "249ae169deaa8afb47ed1d55f9ea17ccd5d803b6857c6428830fbe20c360a78b",
+          "bytes": 362752
+        }
+      ],
+      "current_disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+      "current_process": null,
+      "coordinator15_evidence": {
+        "id": "coordinator-O48",
+        "selected": 47,
+        "profile": "flat",
+        "disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+        "prior_process": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O48\\process-outcome.json",
+          "sha256": "6d549045ddcdab5a533914487b9ba2233feaaf5d123ed6c762e7f6ca1e2824bd",
+          "bytes": 1402
+        },
+        "prior_artifacts": [
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O48\\run\\smoke-verdict.json",
+            "sha256": "3faf67955b2bba053da0c45f376993d11e32215783f28cb583ed921e835a53f4",
+            "bytes": 3862
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O48\\run\\record-writer-probe\\report.json",
+            "sha256": "180569d1927d6327c26ee1ffd38e1ab4e95d499feaf0df8df03d93aaa6a71278",
+            "bytes": 3627
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O48\\run\\route.json",
+            "sha256": "249ae169deaa8afb47ed1d55f9ea17ccd5d803b6857c6428830fbe20c360a78b",
+            "bytes": 362752
+          }
+        ],
+        "shared_current": {
+          "index": 47,
+          "raw": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O48\\raw.json",
+            "sha256": "db25b4f8e0e4729770ce716fc7a2edc87372e86a783b7f3f9c296bc01433437e",
+            "bytes": 14260
+          },
+          "outcome": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O48\\outcome.json",
+            "sha256": "a2cabaf249bd403d54d468a438d61c3f3881a6e46c71d8ca9458ae35adb0890b",
+            "bytes": 980
+          },
+          "prior": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O48\\raw.json",
+            "sha256": "23e8ca2ea33c47f835423e985099ab692752996a67228263800be173b79f5430",
+            "bytes": 14261
+          }
+        },
+        "source_closure": true,
+        "GL_join": true,
+        "current_desktop": null
+      }
+    },
+    {
+      "id": "coordinator-O49",
+      "family": "coordinator-coverage",
+      "profile": "flat",
+      "selector": "coordinator-O49",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\summary.json",
+        "sha256": "bf6351d3fc5efc6a1ac45caf528cc9397c1daeea4de486ca4ad8faac71b0d0ed",
+        "bytes": 68160
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O49\\process-outcome.json",
+        "sha256": "9f079720f2091e5f517b40668378dcb54d5b5cfaa540eef9f070eb28c2261b2d",
+        "bytes": 1401
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O49\\run\\smoke-verdict.json",
+          "sha256": "003c18b6a9816caba13889d02a9cf277a2cac9c442722b4fadd41f58a16a62e0",
+          "bytes": 3862
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O49\\run\\record-writer-probe\\report.json",
+          "sha256": "908f65d19064b7de92de89abdb2ee732249493c289a67927b7879b5b6784ca76",
+          "bytes": 3626
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O49\\run\\route.json",
+          "sha256": "3140eafdbfd74d33de6700005c7830dbdd33fd998b915f3e3968007ca71441aa",
+          "bytes": 362752
+        }
+      ],
+      "current_disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+      "current_process": null,
+      "coordinator15_evidence": {
+        "id": "coordinator-O49",
+        "selected": 48,
+        "profile": "flat",
+        "disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+        "prior_process": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O49\\process-outcome.json",
+          "sha256": "9f079720f2091e5f517b40668378dcb54d5b5cfaa540eef9f070eb28c2261b2d",
+          "bytes": 1401
+        },
+        "prior_artifacts": [
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O49\\run\\smoke-verdict.json",
+            "sha256": "003c18b6a9816caba13889d02a9cf277a2cac9c442722b4fadd41f58a16a62e0",
+            "bytes": 3862
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O49\\run\\record-writer-probe\\report.json",
+            "sha256": "908f65d19064b7de92de89abdb2ee732249493c289a67927b7879b5b6784ca76",
+            "bytes": 3626
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O49\\run\\route.json",
+            "sha256": "3140eafdbfd74d33de6700005c7830dbdd33fd998b915f3e3968007ca71441aa",
+            "bytes": 362752
+          }
+        ],
+        "shared_current": {
+          "index": 48,
+          "raw": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O49\\raw.json",
+            "sha256": "9678ca520dcc0947812af6e4c6779bb7c83ac303a86bcd12734256fefcfd0591",
+            "bytes": 14269
+          },
+          "outcome": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O49\\outcome.json",
+            "sha256": "49f8fb71a1db5aee1d1fe0eaac2054132579a968f4c41772cb371bdeb537892a",
+            "bytes": 981
+          },
+          "prior": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O49\\raw.json",
+            "sha256": "bdd034e3ede734829f383c6460ce6f19e68b1e76b4928b9eac07c50c000279f7",
+            "bytes": 14269
+          }
+        },
+        "source_closure": true,
+        "GL_join": true,
+        "current_desktop": null
+      }
+    },
+    {
+      "id": "coordinator-O50",
+      "family": "coordinator-coverage",
+      "profile": "flat",
+      "selector": "coordinator-O50",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\summary.json",
+        "sha256": "bf6351d3fc5efc6a1ac45caf528cc9397c1daeea4de486ca4ad8faac71b0d0ed",
+        "bytes": 68160
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O50\\process-outcome.json",
+        "sha256": "71c04b34bcd450a95375956c3342ef243d7b00f246126df81bb2e64d19444545",
+        "bytes": 1403
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O50\\run\\smoke-verdict.json",
+          "sha256": "0c94dbd70ea2b6adf7e8b26ec4036e0cbde00e2b80b5ac1b8e1712db7bace797",
+          "bytes": 3862
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O50\\run\\record-writer-probe\\report.json",
+          "sha256": "9774846652d875282ad97e1b7759758139572d02578489d466edb9de7d86b503",
+          "bytes": 3635
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O50\\run\\route.json",
+          "sha256": "8b0be0a39c85485b1ee735de7fe82f3e4ca7f52a45fa34b94f3d440fd6062dfe",
+          "bytes": 362752
+        }
+      ],
+      "current_disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+      "current_process": null,
+      "coordinator15_evidence": {
+        "id": "coordinator-O50",
+        "selected": 49,
+        "profile": "flat",
+        "disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+        "prior_process": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O50\\process-outcome.json",
+          "sha256": "71c04b34bcd450a95375956c3342ef243d7b00f246126df81bb2e64d19444545",
+          "bytes": 1403
+        },
+        "prior_artifacts": [
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O50\\run\\smoke-verdict.json",
+            "sha256": "0c94dbd70ea2b6adf7e8b26ec4036e0cbde00e2b80b5ac1b8e1712db7bace797",
+            "bytes": 3862
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O50\\run\\record-writer-probe\\report.json",
+            "sha256": "9774846652d875282ad97e1b7759758139572d02578489d466edb9de7d86b503",
+            "bytes": 3635
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O50\\run\\route.json",
+            "sha256": "8b0be0a39c85485b1ee735de7fe82f3e4ca7f52a45fa34b94f3d440fd6062dfe",
+            "bytes": 362752
+          }
+        ],
+        "shared_current": {
+          "index": 49,
+          "raw": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O50\\raw.json",
+            "sha256": "41bf808248c57a4c92bc8d9497e8180f63f4d4654c0d04d79796f36e7dfde7cb",
+            "bytes": 13933
+          },
+          "outcome": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O50\\outcome.json",
+            "sha256": "c9ea33bc9d79c3a9ee8d6294815f70c902800fa2699dff242f2fdac20b058366",
+            "bytes": 979
+          },
+          "prior": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O50\\raw.json",
+            "sha256": "4f5b481b70951c854709d1c3b79f3c9f99569b5de141350aad5470d62c136eea",
+            "bytes": 13933
+          }
+        },
+        "source_closure": true,
+        "GL_join": true,
+        "current_desktop": null
+      }
+    },
+    {
+      "id": "coordinator-O51",
+      "family": "coordinator-coverage",
+      "profile": "flat",
+      "selector": "coordinator-O51",
+      "prior_summary": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\summary.json",
+        "sha256": "bf6351d3fc5efc6a1ac45caf528cc9397c1daeea4de486ca4ad8faac71b0d0ed",
+        "bytes": 68160
+      },
+      "prior_process": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O51\\process-outcome.json",
+        "sha256": "ffa30633b667c061d1df791cc033abe0d7cbe3fbfd9ca0d482cf40f5f2f86afc",
+        "bytes": 1401
+      },
+      "prior_artifacts": [
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O51\\run\\smoke-verdict.json",
+          "sha256": "397ff5f29a60615c31dae1f7b8897cbe75e1a2131f17c27795cde4f742513724",
+          "bytes": 3862
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O51\\run\\record-writer-probe\\report.json",
+          "sha256": "b102a54db63c46f312d956024d92b12e7cb1dcdba0301d649293c6b7482bb9c4",
+          "bytes": 3635
+        },
+        {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O51\\run\\route.json",
+          "sha256": "8266060aaf69fcfea308ec84202e38e0c37eb64837c197bddaf1161a46785772",
+          "bytes": 362752
+        }
+      ],
+      "current_disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+      "current_process": null,
+      "coordinator15_evidence": {
+        "id": "coordinator-O51",
+        "selected": 50,
+        "profile": "flat",
+        "disposition": "REUSE_LOGICAL_NATIVE_BRANCH_BY_CURRENT_SHARED_FUNCTION_PROOF",
+        "prior_process": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O51\\process-outcome.json",
+          "sha256": "ffa30633b667c061d1df791cc033abe0d7cbe3fbfd9ca0d482cf40f5f2f86afc",
+          "bytes": 1401
+        },
+        "prior_artifacts": [
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O51\\run\\smoke-verdict.json",
+            "sha256": "397ff5f29a60615c31dae1f7b8897cbe75e1a2131f17c27795cde4f742513724",
+            "bytes": 3862
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O51\\run\\record-writer-probe\\report.json",
+            "sha256": "b102a54db63c46f312d956024d92b12e7cb1dcdba0301d649293c6b7482bb9c4",
+            "bytes": 3635
+          },
+          {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-current-native15-r2\\O51\\run\\route.json",
+            "sha256": "8266060aaf69fcfea308ec84202e38e0c37eb64837c197bddaf1161a46785772",
+            "bytes": 362752
+          }
+        ],
+        "shared_current": {
+          "index": 50,
+          "raw": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O51\\raw.json",
+            "sha256": "20e433c6e8642275968cb61b21f5178a30ff82025ca899481a70233c51f3bfbc",
+            "bytes": 13928
+          },
+          "outcome": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-dependency-r1\\O51\\outcome.json",
+            "sha256": "4e986469eafdddd0c4b5f12aee597cbeea9c24d31df71f4fb53d200591d0b7a7",
+            "bytes": 981
+          },
+          "prior": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c04-current-baseline-r1\\O51\\raw.json",
+            "sha256": "903ba25e191e38c9806bff25ed597414015404b27cf83ef1767bcc9c889d958f",
+            "bytes": 13929
+          }
+        },
+        "source_closure": true,
+        "GL_join": true,
+        "current_desktop": null
+      }
+    }
+  ],
+  "rule": "No historical native executable relabeled as current. Review changed arithmetic, exact XYZ coalescing, approach face mapping and reset queue retirement for actual selected producer/consumer path. Reuse requires concrete finite input-domain and source/dependency proof;otherwise run only affected rows. Accepted C02-C06 component proofs reused,not restarted. C07 cannot pass with pending rows. Final full N14 Release matrix remains M07.",
+  "C07_complete": false,
+  "coordinator15_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M05_C07_COORDINATOR15_REUSE_CONTRACT_2026_12_12.json",
+    "sha256": "c9a09011c421e0cf3b02badb53bfdabe86d9ad244b0b129676099f4ce85b5a16",
+    "bytes": 3050
+  },
+  "coordinator15_recovery": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m05-c07-coordinator15-r1\\raw.json",
+    "sha256": "79f6d576d681267c85eb7d85eaee2e005d0112b8f28eb4ef8794a3d898457883",
+    "bytes": 589241
+  }
+}
