@@ -1,0 +1,21 @@
+{
+  "schema": "s4.02.b05-c07-coverage-wrapper-source.v1",
+  "status": "REGISTERED_BEFORE_IMPLEMENTATION_NOT_NATIVE_ACCEPTANCE",
+  "baseline_head": "f90895a2b9501622d958c67d79aec6ebb8172fed",
+  "cases": "coordinator-O39..O51,exact selectors,Flat/forcedCPU only",
+  "required": "Exact native envelope,case/profile/selected index,finite original10seconds,explicit B05 false,application requested/active profile,real GL queries,actual publisher/target operands,regime and signed face mapping,hot-source preservation,actual per-case effects and current consumer. Strict bool/int types;missing fields cannot PASS.",
+  "per_case": [
+    "O39 legacy own debt clear",
+    "O40 authority own debt clear/nonzero coverage",
+    "O41 independentY63 preserved with aggregate publisher debt remaining",
+    "O42..45 signed target admission/coalescing/dirty",
+    "O46 unknown and O47 actual recreated-insufficient generation rejection followed by separate native normal recovery,otherwise INCOMPLETE",
+    "O48 same-frame and O49 actual next-frame distinct admission",
+    "O50..51 vertical face debt clear/dependency with no horizontal admission"
+  ],
+  "provider_gaps": "Current native coverage report lacks GL/regime/face/delta/publisher aggregate debt/hot-source fields;report provider must later emit real values. Do not populate them from unit data or defaults. Current unknown Finish unresolved sentinel cannot PASS normal recovery.",
+  "checks": "Synthetic unit mutation fixtures labelled source-only,no native claim;existing pipeline controls retained,CLI all15 coordinator selectors/help/invalid selector. Missing actual provider evidence becomes UNTESTED via INCOMPLETE.",
+  "remaining_original_positions": 245,
+  "B05_complete": false,
+  "full_S0_S6_scope_preserved": true
+}
