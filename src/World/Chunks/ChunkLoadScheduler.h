@@ -85,6 +85,10 @@ public:
       // no output,unlike a live Unknown slot,which always rejects qualification.
       return CountsComplete()&&source.leased<=retained&&!source.unknown;
     }
+    // IsPending only accepts keys in States. This source is its configured
+    // producer ceiling,not the current state count or active-request cap.
+    std::optional<size_t> PendingColumnsUpper() const noexcept
+    {return CountsComplete()?std::optional<size_t>{state_capacity}:std::nullopt;}
   };
   GenerationOwnerSource GetGenerationOwnerSourceSnapshot() const;
   using MarkChunkDirtyFn =

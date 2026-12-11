@@ -36,5 +36,16 @@ struct TerrainIoInstallSource
     if(!columns || *save>SIZE_MAX-*columns)return std::nullopt;
     return *columns+*save;
   }
+  // The actual coarse retirement guard reads these three indexed owners.
+  // Other IO output/receipt contributions retain their separate N11 bounds.
+  std::optional<size_t> CoarseGuardColumnsUpper() const noexcept
+  {
+    if(!Complete())return std::nullopt;
+    if(!reads.io_enabled)return size_t{0};
+    if(saves.batch_limit>SIZE_MAX-reads.plan_limit)return std::nullopt;
+    const auto combined=reads.plan_limit+saves.batch_limit;
+    if(saves.marker_limit>SIZE_MAX-combined)return std::nullopt;
+    return combined+saves.marker_limit;
+  }
 };
 }

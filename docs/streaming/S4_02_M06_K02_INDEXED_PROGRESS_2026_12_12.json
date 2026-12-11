@@ -1,0 +1,47 @@
+{
+  "status": "PASS_COMMITTED_M06_K02_GENERATION_IO_COMPONENTS_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Generation+IO",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_INDEXED_CONTRACT_2026_12_12.json",
+    "sha256": "42a869ce225962ab1f9318053b6e76f69a55ff29e684ab96d7ba480c713a138f",
+    "bytes": 2191
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-indexed-r1\\verification.json",
+    "sha256": "78a045b5613612a3934a64f830a7d92b500430ea4baa45f057303171c392e63b",
+    "bytes": 11031
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_indexed_verify.py",
+    "sha256": "d7bc506f8623cf10f81b56a4175f9bb6f09387bd161a4d2a76689497dd8a0195",
+    "bytes": 9790
+  },
+  "source_sha256": "d4ce0ed1a0aadf0fc01651b9c1dabc8861c6bbf9ef82dfd0b023ec72fa34a904",
+  "generation_constructor_profile_columns_upper": 2048,
+  "generation_configured_test_capacity": 2,
+  "generation_bound_uses_actual_state_capacity": true,
+  "IO_supported_profile_guard_columns_upper": 544,
+  "passive_queries_per_component": 8,
+  "new_per_record_fields": 0,
+  "new_fixed_owner_fields": 0,
+  "original_M01_groups_pass": 7,
+  "verified_reference_count": 37,
+  "negative_reader_controls": 8,
+  "current_canonical_Release": true,
+  "generation_component_complete": true,
+  "IO_component_complete": true,
+  "numeric_coarse_components_complete": 3,
+  "numeric_coarse_components_total": 5,
+  "K02_complete": false,
+  "M06_cases_complete": 1,
+  "M06_cases_total": 8,
+  "M06_complete": false,
+  "N14_cases": "5/8",
+  "N14_complete": false,
+  "A05_cases": "13/32",
+  "A05_complete": false,
+  "whole_N_qualified": false,
+  "full_S0_S6_complete": false,
+  "required_committed_witness": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-indexed-r1\\committed-progress-witness.json",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 terrain+relight producer domains and complete five-source binding. Interest and now generation/IO numeric contributions accepted only with committed witnesses. Generation bound uses actual configured MetadataCapacity/state_capacity because IsPending subset of States;constructor fixture2048 is not a universal runtime cap(ordinary WorldStreaming can set area+reserve). Real capacity2 admits2 keys/refuses third;decrease below retained states rejects source qualification without clearing accepted work,restore/cancel real guards PASS. IO coarse guard bound is checked read plan_limit32+save batch_limit256+save marker_limit256=544 at actual supported profile,even idle;physical IO outputs/receipts retain separate N11 scope. Real parked cold plan protects key,old source currentness rejects,8 passive queries per component allocate0,preserve owners,actual cancel ACK releases guard,missing/overflow source controls PASS. Source change is method-only in2 existing snapshot types,no data/owner/record fields or admission/retirement behavior change;3 isolated test changes. Original M01 seven groups and canonical Release/provenance PASS;independent37 references/8 reader controls PASS. K02 has3/5 numeric components(Interest given radius,Generation pending state,IO indexed guard);terrain and relight plus same world/frame/context binding remain OPEN. Next before code register actual terrain predecessor+admitted ingress from N09/N12/N13 and relight protected-column contribution. Relight96 only covers ordinary terrain submissions;player relight/retry have distinct entry paths. Prove real column-center requests/InFlight/retry/returned lifetime conservation and completed/work-credit overlap,including refusal/cancel;do not substitute96,worker depth,current map size or peak for whole source. Then complete K02 five-source join/currentness/negative controls. M06 remains1/8(K01 complete,K02 in progress),N14 5/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve K03-K08,M07/M08,N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and exits;M05 stays accepted by exact equivalent Interest and method-only source projections. No accepted audit/native replay,OS/disk enumeration,Debug,agents,new quotas,discarded accepted work or unsupported global-N/native-matrix/performance/GPU-parity PASS. C_MATRIX,V12 numeric protocol,A10 final provider proof gate forecast."
+}
