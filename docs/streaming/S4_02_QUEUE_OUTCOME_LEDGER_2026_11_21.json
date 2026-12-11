@@ -8643,5 +8643,14 @@
       "bytes": 12188
     },
     "B05_complete": false
+  },
+  "b05_c06_coordinator_context_2026_12_11": {
+    "status": "PASS_SCOPED_COORDINATOR_CONTEXTS_AND_PASSIVE_QUERIES_C06_JOIN_OPEN",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_C06_COORDINATOR_CONTEXT_PROGRESS_2026_12_11.json",
+      "sha256": "1745f38edeb534f8c48544947c55bd8d77bfcbc1272d1daa27450f126f0390e2",
+      "bytes": 5364
+    },
+    "B05_complete": false
   }
 }
