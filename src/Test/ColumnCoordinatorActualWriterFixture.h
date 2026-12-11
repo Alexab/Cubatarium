@@ -141,6 +141,14 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
         ++resident_context_count;
       }
     }
+    if(hold&&context)
+    {
+      // Real terrain for every horizontal cell; allocating air/light inputs
+      // alone is not the streamer's completed-terrain authority.
+      for(int x=-2*CHUNK_SIZE;x<3*CHUNK_SIZE;++x)
+        for(int z=-2*CHUNK_SIZE;z<3*CHUNK_SIZE;++z)
+          world.GetBlockWorld().SetBlock({x,world.GetProceduralSettings().MinHeight,z},8);
+    }
     world.GetBlockWorld().SetBlock(target,8);world.GetBlockWorld().SetBlock(data,8);
     auto settings=world.GetRenderSettings();settings.Lighting=mode;settings.LightingModeExplicit=true;
     settings.AsyncMeshing=false;settings.GpuPackedMeshing=false;world.SetRenderSettings(settings);

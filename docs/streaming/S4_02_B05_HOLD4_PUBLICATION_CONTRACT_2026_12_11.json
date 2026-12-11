@@ -8,6 +8,7 @@
   "build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
   "gates":["original callback/source/data PASS before continuation", "terrain context complete", "current drawable geometry and inputs", "Held retired only after real successor work", "Full exact complete light/settlement/live binding", "Flat actual Flat mode and current geometry; physical-light gates N/A", "no exception/timeouts"],
   "artifacts":"build/desktop-msvc/s4-blockmerge-source/b05-hold4-publication-r1",
+  "r2_amendment_before_code":"r1 preserved: Full0/3/4 current drawable/light/binding and Held retired, but terrain gate false; Flat1 Dirty only. Source map: mere air allocations do not establish terrain completion; IsTerrainChunkComplete requires decoded column data or real non-air voxel in every horizontal cell. For r2 add an actual stone floor at profile MinHeight across the bounded5x5 columns before original callback. No decoded/procedural/certificate writes. Same gates and bounds; artifacts b05-hold4-publication-r2.",
   "B05_complete":false,
   "remaining":"All dependency reuse/affected checks, joins/C06/C08 and full S0-S6 remain."
 }
