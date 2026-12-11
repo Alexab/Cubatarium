@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 // BUDGET_MS: 15.8  // shares prep_schedule_policy_ms med (fly-heavy 233454); cruise heal bias
 
 #include "World/Streaming/EnterVisualWarmupPolicy.h"
@@ -137,7 +138,7 @@ inline int OceanCaptureWitnessPinFrames()
 }
 
 /// Era30 I-O5: damp horiz≥2 retarget thrash on ocean rim while healing.
-inline bool ShouldDampOceanCaptureRetarget(bool ocean_heal_pressure, int horiz,
+inline bool ShouldDampOceanCaptureRetarget(bool ocean_heal_pressure, int64_t horiz,
                                          bool new_witness_better_horiz)
 {
   if (!ocean_heal_pressure || horiz < 2)
@@ -219,7 +220,7 @@ inline bool ShouldCountVisibleBlackProgress(bool has_ticket_or_progress,
 /// Era31 I-T3 (legacy): near rim hide under ocean heal.
 /// Era32: prod uses ShouldHideFullyDarkUntilLitInRing (VisualStage, no ocean_heal).
 /// Kept for unit compatibility; ocean_heal ignored when ring predicate applies.
-inline bool ShouldHideDrawableUntilLitNearRim(bool ocean_heal_pressure, int horiz,
+inline bool ShouldHideDrawableUntilLitNearRim(bool ocean_heal_pressure, int64_t horiz,
                                             bool fully_dark,
                                             bool pending_replace_lit,
                                             int near_r = 2)
@@ -280,7 +281,7 @@ inline int LandFrontierCaptureWitnessPinFrames(int void_near_n)
 
 /// Damp nh≥2 witness hops while land frontier heals (schedule thrash).
 inline bool ShouldDampLandFrontierWitnessRetarget(bool land_frontier_pressure,
-                                                  int horiz,
+                                                  int64_t horiz,
                                                   bool new_witness_better_horiz)
 {
   if (!land_frontier_pressure || horiz < 2)

@@ -29,7 +29,7 @@ inline bool IsSoftDeferEmptyPlaceholder(bool has_greedy, bool has_drawable,
 /// Stuck SoftDefer empty → ColumnFlow FirstMesh while FOV miss OR in-focus
 /// SoftDefer-held undrawn (Era32 P3: black-as-hole after LitDrawable ring).
 inline bool ShouldEnqueueSoftDeferEmptyFirstMesh(bool empty_placeholder,
-                                                 int horiz,
+                                                 int64_t horiz,
                                                  bool missing_visible_mesh,
                                                  bool in_focus = false)
 {
@@ -51,7 +51,7 @@ inline bool ShouldColdAsyncImmEscape(bool missing_visible_mesh, int mesh_async)
 /// schedule under miss-class or in-focus (place-to-reveal / SoftDeferHeld SLA).
 inline bool ShouldScheduleFirstMeshUnderSoftDefer(bool has_drawable,
                                                   bool miss_or_in_focus,
-                                                  int horiz = -1,
+                                                  int64_t horiz = -1,
                                                   int protect_horiz = 8)
 {
   if (has_drawable)
@@ -98,7 +98,7 @@ inline bool ShouldEnqueueNearestVbNoTicket(bool visible_black_no_ticket,
 inline bool ShouldMissTimeSlaKick(bool missing_visible_mesh,
                                   int miss_age_periods,
                                   int sla_periods = 2,
-                                  int miss_horiz = 99,
+                                  int64_t miss_horiz = 99,
                                   bool moving = false)
 {
   if (!missing_visible_mesh)
@@ -112,7 +112,7 @@ inline bool ShouldMissTimeSlaKick(bool missing_visible_mesh,
 
 /// I15-D1: rim witness latched (missing but not visual_holes) — force finalize.
 inline bool ShouldForceMissFinalizeOnTelemetryMismatch(
-    bool focus_missing_mesh, bool visual_holes, int miss_horiz,
+    bool focus_missing_mesh, bool visual_holes, int64_t miss_horiz,
     int mismatch_frames, int mismatch_thresh = 30)
 {
   return focus_missing_mesh && !visual_holes && miss_horiz >= 3 &&
@@ -194,7 +194,7 @@ inline bool ShouldPreferKickMissWitnessEarly(bool missing_visible_mesh,
 /// FZ2.7-P16 U1 / SRBR-P0.2: underfeet/near nh≤2 FirstMesh pin — cruise and
 /// idle (no !moving gate). miss_horiz is Chebyshev to focus ground.
 inline bool ShouldPinIsolatedMissUnderfeet(bool found_nearest_missing,
-                                           int miss_horiz)
+                                           int64_t miss_horiz)
 {
   return found_nearest_missing && miss_horiz >= 0 && miss_horiz <= 2;
 }
@@ -202,7 +202,7 @@ inline bool ShouldPinIsolatedMissUnderfeet(bool found_nearest_missing,
 /// SRBR-P0.2: spawn-ring catch-up pins nh≤enter work radius (fz-cold-enter).
 inline bool ShouldPinIsolatedMissSpawnRing(bool spawn_catch_up,
                                            bool found_nearest_missing,
-                                           int miss_horiz,
+                                           int64_t miss_horiz,
                                            bool enter_session_active = false)
 {
   if (enter_session_active)
@@ -214,14 +214,14 @@ inline bool ShouldPinIsolatedMissSpawnRing(bool spawn_catch_up,
 }
 
 /// Hold nh≤2 miss witness while the pinned slice is still greedy-missing.
-inline bool ShouldHoldNearMissWitness(int pinned_horiz, bool still_missing)
+inline bool ShouldHoldNearMissWitness(int64_t pinned_horiz, bool still_missing)
 {
   return still_missing && pinned_horiz >= 0 &&
          pinned_horiz <= kVisualStageNearFovHoriz;
 }
 
 /// Enter burst: heal pinned underfeet/near miss every frame (miss_stuck SLA).
-inline bool ShouldBurstHealPinnedMiss(bool focus_missing_mesh, int miss_horiz,
+inline bool ShouldBurstHealPinnedMiss(bool focus_missing_mesh, int64_t miss_horiz,
                                       bool enter_burst, bool spawn_catch_up)
 {
   return focus_missing_mesh && miss_horiz >= 0 && miss_horiz <= 1 &&
@@ -247,7 +247,7 @@ inline bool ShouldRunSpawnRingCatchUpHeal(bool spawn_catch_up, bool moving_fast,
 /// I8-D1: moving nh≤1 miss — renew ColumnFlow FirstMesh every frame (budget axis).
 inline bool ShouldRenewMovingNearMissFirstMesh(bool moving,
                                                bool focus_missing_mesh,
-                                               int miss_horiz,
+                                               int64_t miss_horiz,
                                                bool no_drawable_on_witness)
 {
   return moving && focus_missing_mesh && no_drawable_on_witness &&
@@ -256,7 +256,7 @@ inline bool ShouldRenewMovingNearMissFirstMesh(bool moving,
 
 /// I10-C2: moving nh==0 undrawn miss — pin every frame (D1 completion).
 inline bool ShouldRenewMovingNearMissNh0EveryFrame(
-    bool moving, bool focus_missing_mesh, int miss_horiz,
+    bool moving, bool focus_missing_mesh, int64_t miss_horiz,
     bool no_drawable_on_witness)
 {
   return moving && focus_missing_mesh && no_drawable_on_witness &&
@@ -265,7 +265,7 @@ inline bool ShouldRenewMovingNearMissNh0EveryFrame(
 
 /// FZ2.7-P16 U2: column-owned FirstMesh on miss witness (nh≤2, !drawable).
 inline bool ShouldEnqueueWitnessOwnedFirstMesh(bool focus_missing_mesh,
-                                               int miss_horiz,
+                                               int64_t miss_horiz,
                                                bool no_drawable_on_witness)
 {
   if (!focus_missing_mesh || !no_drawable_on_witness)
@@ -290,7 +290,7 @@ inline int GhostDirtyPruneCapPerTick(bool visual_holes)
 /// I11-A3: moving rim nh≤4 also gets column-owned witness FirstMesh.
 inline bool ShouldGuaranteeResidentWitnessFirstMesh(bool has_chunk,
                                                     bool no_drawable,
-                                                    int miss_horiz,
+                                                    int64_t miss_horiz,
                                                     bool moving = false)
 {
   if (!has_chunk || !no_drawable || miss_horiz < 0)
@@ -310,7 +310,7 @@ constexpr int kRimMissWitnessRetireAgeFrames = 300;
 /// I12-A4 / I13-B1: retire stale rim witness when latch persists past SLA.
 /// Rim unfinished≤3 is witness artifact (182310); do not require unfinished==0.
 inline bool ShouldRetireStaleRimMissWitness(
-    int miss_horiz, int unfinished_visual, bool drawable_witness,
+    int64_t miss_horiz, int unfinished_visual, bool drawable_witness,
     int miss_witness_age_frames, int column_loaded_no_mesh_n,
     int max_unfinished_for_retire = 3)
 {
@@ -327,7 +327,7 @@ inline bool ShouldRetireStaleRimMissWitness(
 
 /// I11-A1: schedule_ok positive but witness still !drawable — completion drain.
 inline bool ShouldEscalateMissWitnessCompletionDrain(
-    bool focus_missing_mesh, int miss_horiz, int schedule_ok_n,
+    bool focus_missing_mesh, int64_t miss_horiz, int schedule_ok_n,
     bool no_drawable_witness, int miss_witness_age_frames, int age_thresh = 60)
 {
   return focus_missing_mesh && miss_horiz >= 0 && miss_horiz <= 4 &&
@@ -373,7 +373,7 @@ inline bool ShouldRemeshMissWitnessEmptyGpu(bool focus_missing, bool pending_gpu
 }
 
 /// Phase 5.7R2: underfeet nh≤1 remesh SLA 8/15; rim KEEP stand 30 / cruise 60.
-inline int MissWitnessRemeshAgeSla(bool moving, int miss_horiz = 99)
+inline int MissWitnessRemeshAgeSla(bool moving, int64_t miss_horiz = 99)
 {
   if (miss_horiz >= 0 && miss_horiz <= 1)
   {
@@ -421,7 +421,7 @@ inline bool ShouldRemeshMissWitnessStuck(bool focus_missing,
 }
 
 /// Phase 5.7R2: SoftDefer empty underfeet (Cheb≤1) — heal without age wait.
-inline bool ShouldSoftDeferEmptyUnderfeetFastHeal(int horiz)
+inline bool ShouldSoftDeferEmptyUnderfeetFastHeal(int64_t horiz)
 {
   return horiz >= 0 && horiz <= 1;
 }
@@ -487,7 +487,7 @@ inline bool ShouldPreferKickMissWitnessGpu(bool pending_gpu_apply)
 /// Phase 5.7R5: SoftDefer rim under Relight BP → Dirty+FirstMesh only
 /// (no RelightThenMesh / void Note — 170947 SoftDefer stuck under fifo starve).
 inline bool ShouldSoftDeferRimRelightUnderFifoPressure(int relight_fifo_n,
-                                                       int horiz,
+                                                       int64_t horiz,
                                                        int fifo_backpressure = 16)
 {
   if (horiz <= 1)
@@ -499,7 +499,7 @@ inline bool ShouldSoftDeferRimRelightUnderFifoPressure(int relight_fifo_n,
 
 /// Phase 5.7R6: SoftDefer empty parallel Relight — never when owned_no_gpu/stuck
 /// or underfeet; rim still blocked under fifo BP (Relight owns ColumnFlow carve).
-inline bool ShouldSoftDeferEmptyAllowParallelRelight(int horiz,
+inline bool ShouldSoftDeferEmptyAllowParallelRelight(int64_t horiz,
                                                      int relight_fifo_n,
                                                      bool owned_no_gpu_or_stuck,
                                                      int fifo_backpressure = 16)
@@ -690,7 +690,7 @@ inline bool IsSoftDeferHiddenNeighbor(bool neighbor_chunk_loaded,
 /// FocusMissing — only skips heavy walks on non-cadence frames.
 /// force: miss_horiz≤1, focus XZ change, Dirty surge, VB edge.
 /// Phase 5.7R7.1: broaden force — focus_missing / miss_h≤2 / schedule_ok<4.
-inline bool ShouldForceScheduleHeavyWalk(bool focus_missing, int miss_horiz,
+inline bool ShouldForceScheduleHeavyWalk(bool focus_missing, int64_t miss_horiz,
                                          int schedule_ok_prior,
                                          bool focus_xz_changed,
                                          double dirty_delta_frac)

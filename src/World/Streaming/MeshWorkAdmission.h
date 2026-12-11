@@ -34,7 +34,7 @@ struct MeshWorkAdmissionInput
   /// GPU readback ring depth (kReadbackRing); used for enqueue_gpu_budget.
   int ring_depth{8};
   /// Nearest focus miss Chebyshev horiz; <0 = unknown (skip K3 remesh band).
-  int nearest_miss_horiz{-1};
+  int64_t nearest_miss_horiz{-1};
   /// Nearest focus miss signed chunk Y; kNoChunkSlice = unknown. Era17: cy≤1 ⇒ FirstMesh class.
   /// Era20: cy≤3 OR mh≤4 (manual 214034 miss_cy=3 mh=4).
   int nearest_miss_cy{kNoChunkSlice};
@@ -76,7 +76,7 @@ struct MeshWorkAdmissionInput
 /// Rim miss (horiz≥3) must not latch fog, carve stream, or DeepBacklog forever
 /// (manual 152933: nh=4–5 standing → wall med 265 / fog_debt 97%).
 inline bool IsNearFocusMissUrgent(bool visual_holes, bool missing_underfeet,
-                                  int nearest_miss_horiz)
+                                  int64_t nearest_miss_horiz)
 {
   if (missing_underfeet)
   {
@@ -92,7 +92,7 @@ inline bool IsNearFocusMissUrgent(bool visual_holes, bool missing_underfeet,
 
 /// Era20 I-M1: FirstMesh priority class while FOV holes (manual 214034).
 inline bool IsMissFirstMeshClass(bool holes, int nearest_miss_cy,
-                                 int nearest_miss_horiz)
+                                 int64_t nearest_miss_horiz)
 {
   if (!holes)
   {
@@ -177,7 +177,7 @@ inline bool ShouldSuppressFmAdmissionCarveOut(int unfinished_visual,
 inline int ArmHoleDrainEmergencyCarveOutFrames(
     int current_remain, bool holes_moving, bool fm_queue_empty,
     bool schedule_starved, bool suppress_carve, bool rim_hole_pressure,
-    bool fm_consumer_starved, bool moving, int nearest_miss_horiz)
+    bool fm_consumer_starved, bool moving, int64_t nearest_miss_horiz)
 {
   if (holes_moving && fm_queue_empty && schedule_starved && !suppress_carve &&
       !rim_hole_pressure)

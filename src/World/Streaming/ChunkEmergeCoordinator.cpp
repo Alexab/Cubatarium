@@ -173,8 +173,8 @@ void UChunkEmergeCoordinator::OnSoftDeferHeld(glm::ivec3 chunk_coord)
   }
   UWorld &world_ref = *world_ptr;
   const SoftDeferFramePolicy &pol = SoftDeferPolicy;
-  const int horiz = std::max(std::abs(chunk_coord.x - pol.focus_ground.x),
-                             std::abs(chunk_coord.z - pol.focus_ground.z));
+  const int64_t horiz = std::max(ChunkRepairAxisDistance(chunk_coord.x, pol.focus_ground.x),
+                             ChunkRepairAxisDistance(chunk_coord.z, pol.focus_ground.z));
   if (ShouldSkipSpawnMeshWhileRelightDeferred(
           world_ref.IsLightingRelightDeferred(), horiz))
   {
@@ -1050,12 +1050,11 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   const bool near_focus_holes = visual_holes || pending_near_light;
   const bool missing_underfeet =
       have_nearest_missing &&
-      std::max(std::abs(nearest_missing_hole.x - focus_ground_horiz.x),
-               std::abs(nearest_missing_hole.z - focus_ground_horiz.z)) <= 1;
-  const int nearest_miss_h =
-      have_nearest_missing
-          ? std::max(std::abs(nearest_missing_hole.x - focus_ground_horiz.x),
-                     std::abs(nearest_missing_hole.z - focus_ground_horiz.z))
+      std::max(ChunkRepairAxisDistance(nearest_missing_hole.x, focus_ground_horiz.x),
+               ChunkRepairAxisDistance(nearest_missing_hole.z, focus_ground_horiz.z)) <= 1;
+  const int64_t nearest_miss_h = have_nearest_missing
+          ? std::max(ChunkRepairAxisDistance(nearest_missing_hole.x, focus_ground_horiz.x),
+                     ChunkRepairAxisDistance(nearest_missing_hole.z, focus_ground_horiz.z))
           : 99;
   const bool near_miss_urgent = missing_underfeet || nearest_miss_h <= 2;
   const bool underfeet_has_mesh =
@@ -1123,7 +1122,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       preferred_cy = FloorDiv(column.surfaceBlockY, CHUNK_SIZE);
       prefer_lower_cy = true;
     }
-    else if (procedural.FillWater && std::abs(preferred_cy - sea_cy) <= 3)
+    else if (procedural.FillWater && ChunkRepairAxisDistance(preferred_cy, sea_cy) <= 3)
     {
       // Near sea only — do not force sea_cy when flying with holes
       // (that starved player-altitude approach meshes).
@@ -1904,8 +1903,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         {
           ++phys_telem.SoftDeferOwnedNoGpuN;
         }
-        const int uf_horiz = std::max(std::abs(owned.x - focus_ground.x),
-                                      std::abs(owned.z - focus_ground.z));
+        const int64_t uf_horiz = std::max(ChunkRepairAxisDistance(owned.x, focus_ground.x),
+                                      ChunkRepairAxisDistance(owned.z, focus_ground.z));
         const bool pl_owned =
             world.IsPendingLightBeforeMesh(glm::ivec2(owned.x, owned.z));
         const bool carve = ShouldCarveFocusLitCompletion(
@@ -2561,7 +2560,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       // Phase 5.7R7: cadence O(N) DropRemesh while moving + schedule_ok>0.
       // KEEP full schedule_policy under FocusMissing — never shed here.
       ++HeavyCadenceFrame;
-      const int miss_h_heavy = have_nearest_missing
+      const int64_t miss_h_heavy = have_nearest_missing
                                    ? nearest_miss_h
                                    : (missing_visible_mesh ? telem_miss_h : 99);
       const bool focus_xz_changed =
@@ -3235,8 +3234,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     if (have_nearest_missing)
     {
       ain.nearest_miss_horiz =
-          std::max(std::abs(nearest_missing_hole.x - focus_ground_horiz.x),
-                   std::abs(nearest_missing_hole.z - focus_ground_horiz.z));
+          std::max(ChunkRepairAxisDistance(nearest_missing_hole.x, focus_ground_horiz.x),
+                   ChunkRepairAxisDistance(nearest_missing_hole.z, focus_ground_horiz.z));
       ain.nearest_miss_cy = nearest_missing_hole.y;
     }
     {
@@ -3812,9 +3811,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     bool have_hole = false;
     if (have_nearest_missing)
     {
-      const int nh =
-          std::max(std::abs(nearest_missing_hole.x - focus_ground_horiz.x),
-                   std::abs(nearest_missing_hole.z - focus_ground_horiz.z));
+      const int64_t nh = std::max(ChunkRepairAxisDistance(nearest_missing_hole.x, focus_ground_horiz.x),
+                   ChunkRepairAxisDistance(nearest_missing_hole.z, focus_ground_horiz.z));
       if (nh <= mark_r)
       {
         hole = nearest_missing_hole;
@@ -3839,8 +3837,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     }
     if (have_hole)
     {
-      const int hole_horiz = std::max(std::abs(hole.x - focus_ground_horiz.x),
-                                      std::abs(hole.z - focus_ground_horiz.z));
+      const int64_t hole_horiz = std::max(ChunkRepairAxisDistance(hole.x, focus_ground_horiz.x),
+                                      ChunkRepairAxisDistance(hole.z, focus_ground_horiz.z));
       (void)hole_horiz;
       // A29 U1: always PreferKick / DirtyPriority the nearest miss column —
       // schedule_ok≫0 with sticky miss (AF warm4) meant miss was off Dirty/GPU.
@@ -3883,7 +3881,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     // Era33 P1: land — ground/underfeet before canopy (miss_cy≈2–3 / tree tops
     // in void). Ocean — KEEP sea_cy early, then ± expand.
     int prefer_cy = focus_ground.y;
-    if (procedural.FillWater && std::abs(focus_ground.y - sea_cy) <= 3)
+    if (procedural.FillWater && ChunkRepairAxisDistance(focus_ground.y, sea_cy) <= 3)
     {
       prefer_cy = sea_cy;
     }
@@ -4222,9 +4220,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         {
           const bool hole_pending =
               world.IsPendingLightBeforeMesh(glm::ivec2(hole.x, hole.z));
-          const int hole_horiz =
-              std::max(std::abs(hole.x - focus_ground_horiz.x),
-                       std::abs(hole.z - focus_ground_horiz.z));
+          const int64_t hole_horiz = std::max(ChunkRepairAxisDistance(hole.x, focus_ground_horiz.x),
+                       ChunkRepairAxisDistance(hole.z, focus_ground_horiz.z));
           const bool hole_underfeet = hole_horiz <= 1;
           const bool is_nearest_hole = have_nearest_missing &&
                                        hole.x == nearest_missing_hole.x &&
@@ -4803,7 +4800,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         adm.mode == MeshWorkAdmission::Mode::DeepBacklog;
     const bool backlog_hole_drain =
         hole_backlog_mode && (pending_async >= 12 || pending_gpu_n >= 12);
-    int nearest_miss_nh = -1;
+    int64_t nearest_miss_nh = -1;
     if (StandWitnessColumnDirtyCd > 0)
     {
       --StandWitnessColumnDirtyCd;
@@ -4814,8 +4811,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     if (found_nearest_missing)
     {
       nearest_miss_nh =
-          std::max(std::abs(isolated_hole.x - focus_ground_horiz.x),
-                   std::abs(isolated_hole.z - focus_ground_horiz.z));
+          std::max(ChunkRepairAxisDistance(isolated_hole.x, focus_ground_horiz.x),
+                   ChunkRepairAxisDistance(isolated_hole.z, focus_ground_horiz.z));
       const glm::ivec2 hole_col(isolated_hole.x, isolated_hole.z);
       // Stand: Dirty full witness column cy0..band so low-cy rim slices heal
       // alongside exact FirstMesh (manual 131827 miss cy0–2). Cruise: exact cy.
@@ -5003,9 +5000,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         // ticket — FirstMesh xz enqueue missed cy-specific SoftDefer orphan.
         if (world.IsEnterLitGateActive())
         {
-          const int horiz =
-              std::max(std::abs(isolated_hole.x - focus_ground.x),
-                       std::abs(isolated_hole.z - focus_ground.z));
+          const int64_t horiz = std::max(ChunkRepairAxisDistance(isolated_hole.x, focus_ground.x),
+                       ChunkRepairAxisDistance(isolated_hole.z, focus_ground.z));
           const bool pending = world.IsPendingLightBeforeMesh(miss_xz);
           if (horiz <= kEnterSpawnMeshRingHoriz && pending)
           {
@@ -5097,9 +5093,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     // FZ2.7-P16 U1: nh≤1 underfeet pin in cruise (was idle-only !moving).
     if (found_nearest_missing)
     {
-      const int nh_underfeet =
-          std::max(std::abs(isolated_hole.x - focus_ground_horiz.x),
-                   std::abs(isolated_hole.z - focus_ground_horiz.z));
+      const int64_t nh_underfeet = std::max(ChunkRepairAxisDistance(isolated_hole.x, focus_ground_horiz.x),
+                   ChunkRepairAxisDistance(isolated_hole.z, focus_ground_horiz.z));
       if (ShouldPinIsolatedMissUnderfeet(found_nearest_missing, nh_underfeet))
       {
         pin_isolated_miss(110);
@@ -5129,8 +5124,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       const bool sticky_alive = no_drawable && no_inflight &&
                                 (pipeline_idle || queued_stuck || kicked_stuck);
       mesh_service.UpdateStickyNearestHole(isolated_hole, sticky_alive);
-      const int nh = std::max(std::abs(isolated_hole.x - focus_ground_horiz.x),
-                              std::abs(isolated_hole.z - focus_ground_horiz.z));
+      const int64_t nh = std::max(ChunkRepairAxisDistance(isolated_hole.x, focus_ground_horiz.x),
+                              ChunkRepairAxisDistance(isolated_hole.z, focus_ground_horiz.z));
       const int sticky_frames = mesh_service.GetStickyNearestHoleFrames();
       const bool tops_hp =
           missing_visible_mesh && isolated_hole.y <= 3 && no_drawable;
@@ -5701,9 +5696,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         const bool hole_mode =
             adm_now.mode == MeshWorkAdmission::Mode::HoleDrain ||
             adm_now.mode == MeshWorkAdmission::Mode::DeepBacklog;
-        const int nh =
-            std::max(std::abs(isolated_hole.x - focus_ground_horiz.x),
-                     std::abs(isolated_hole.z - focus_ground_horiz.z));
+        const int64_t nh = std::max(ChunkRepairAxisDistance(isolated_hole.x, focus_ground_horiz.x),
+                     ChunkRepairAxisDistance(isolated_hole.z, focus_ground_horiz.z));
         if (hole_mode && nh <= 1)
         {
           const glm::vec2 vel = world.GetLastMovementDirXz();
@@ -5928,8 +5922,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     if (found_nearest_missing)
     {
       ain.nearest_miss_horiz =
-          std::max(std::abs(isolated_hole.x - focus_ground_horiz.x),
-                   std::abs(isolated_hole.z - focus_ground_horiz.z));
+          std::max(ChunkRepairAxisDistance(isolated_hole.x, focus_ground_horiz.x),
+                   ChunkRepairAxisDistance(isolated_hole.z, focus_ground_horiz.z));
       ain.nearest_miss_cy = isolated_hole.y;
     }
     else
@@ -6007,10 +6001,9 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     // Era22 I-M8: FocusIngress admit bump after Finalize (age SLA).
     {
       const int miss_age_periods = MissWitnessAgeFrames / 120;
-      const int nh_kick =
-          have_nearest_missing
-              ? std::max(std::abs(isolated_hole.x - focus_ground_horiz.x),
-                         std::abs(isolated_hole.z - focus_ground_horiz.z))
+      const int64_t nh_kick = have_nearest_missing
+              ? std::max(ChunkRepairAxisDistance(isolated_hole.x, focus_ground_horiz.x),
+                         ChunkRepairAxisDistance(isolated_hole.z, focus_ground_horiz.z))
               : 99;
       if (ShouldMissTimeSlaKick(missing_visible_mesh, miss_age_periods, 2,
                                 nh_kick, moving))
@@ -6075,10 +6068,9 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       const bool rim_mesh_debt = pt_rim.ColumnLoadedNoMeshN > 0 ||
                                  pt_rim.PostLoadRingNotReady > 0 ||
                                  pt_rim.SoftDeferEmptyOwnedN > 0;
-      const int miss_h_rim =
-          found_nearest_missing
-              ? std::max(std::abs(isolated_hole.x - focus_ground_horiz.x),
-                         std::abs(isolated_hole.z - focus_ground_horiz.z))
+      const int64_t miss_h_rim = found_nearest_missing
+              ? std::max(ChunkRepairAxisDistance(isolated_hole.x, focus_ground_horiz.x),
+                         ChunkRepairAxisDistance(isolated_hole.z, focus_ground_horiz.z))
               : pt_rim.MissHoriz;
       const int stream_or_prefetch =
           pt_rim.PrefetchVisualOps + pt_rim.StreamLoads;
@@ -6898,9 +6890,8 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks0()
         UWorld &world_ref = *world_ptr;
         UWorldMeshService &mesh_svc = world_ref.GetMeshService();
         const SoftDeferFramePolicy &pol = SoftDeferPolicy;
-        const int horiz =
-            std::max(std::abs(chunk_coord.x - pol.focus_ground.x),
-                     std::abs(chunk_coord.z - pol.focus_ground.z));
+        const int64_t horiz = std::max(ChunkRepairAxisDistance(chunk_coord.x, pol.focus_ground.x),
+                     ChunkRepairAxisDistance(chunk_coord.z, pol.focus_ground.z));
         // SoftDefer ON while RelightDeferred / PendingLight. Lift SoftDefer
         // spawn r≤2 only when !pending — else empty remesh + MarkEnter Dirty
         // storm (110413 hang) or SoftDefer-empty sticky (102235).

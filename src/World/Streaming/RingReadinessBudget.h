@@ -1,3 +1,4 @@
+#include <cstdint>
 #ifndef RING_READINESS_BUDGET_H
 #define RING_READINESS_BUDGET_H
 
@@ -25,7 +26,7 @@ struct RingReadinessInputs
 {
   int unfinished_visual{0};
   int fully_dark_stalled{0};
-  int miss_horiz{0};
+  int64_t miss_horiz{0};
   int dirty_fm{0};
   double wall_ms{0.0};
   double backlog_age_ms{0.0};

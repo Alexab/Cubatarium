@@ -1,6 +1,13 @@
 #include "World/Chunks/ChunkManager.h"
 #include "World/Math/GridMath.h"
 #include "World/Math/ChunkRepairEnvelope.h"
+#include "World/Streaming/RelightInstallPlanner.h"
+#include "World/Streaming/MeshWorkAdmission.h"
+#include "World/Streaming/SoftDeferEmptyPolicy.h"
+#include "World/Streaming/FrameStreamingBudget.h"
+#include "World/Streaming/MemoryBudgetController.h"
+#include "World/Streaming/RingReadinessBudget.h"
+#include "World/Streaming/NearFovWorkPriority.h"
 
 #include <glm/glm.hpp>
 #include <cstdlib>
@@ -161,6 +168,40 @@ void CheckRepairDistanceDomains()
   std::cout<<"repair_distance_domains axis="<<axis_cases<<" horizontal="<<horizontal_cases<<std::endl;
 }
 
+void CheckRepairPolicyDistancePipeline()
+{
+  static_assert(std::is_same_v<decltype(cutum::LitApplyColumnInput{}.focus_horiz),int64_t>);
+  static_assert(std::is_same_v<decltype(cutum::MeshWorkAdmissionInput{}.nearest_miss_horiz),int64_t>);
+  static_assert(std::is_same_v<decltype(cutum::FrameStreamingBudgetInput{}.miss_horiz),int64_t>);
+  static_assert(std::is_same_v<decltype(cutum::MemoryBudgetSample{}.miss_horiz),int64_t>);
+  static_assert(std::is_same_v<decltype(cutum::RingReadinessInputs{}.miss_horiz),int64_t>);
+  static_assert(std::is_same_v<decltype(&cutum::ShouldPinIsolatedMissUnderfeet),bool(*)(bool,int64_t)>);
+  static_assert(std::is_same_v<decltype(&cutum::ShouldSkipSpawnMeshWhileRelightDeferred),bool(*)(bool,int64_t)>);
+  const std::array<int64_t,11> distances={-1,0,1,2,3,4,5,16,2147483647LL,2147483648LL,4294967295LL};
+  size_t cases=0;
+  for(const int64_t distance:distances)
+  {
+    cutum::LitApplyColumnInput lit;lit.focus_horiz=distance;
+    cutum::MeshWorkAdmissionInput admission;admission.nearest_miss_horiz=distance;
+    cutum::FrameStreamingBudgetInput frame;frame.miss_horiz=distance;
+    cutum::MemoryBudgetSample memory;memory.miss_horiz=distance;
+    cutum::RingReadinessInputs ring;ring.miss_horiz=distance;
+    Expect(lit.focus_horiz==distance&&admission.nearest_miss_horiz==distance&&frame.miss_horiz==distance&&memory.miss_horiz==distance&&ring.miss_horiz==distance,"actual policy inputs retain exact wide distance or negative unknown");
+    Expect(cutum::ShouldPinIsolatedMissUnderfeet(true,distance)==(distance>=0&&distance<=2),"wide witness pin preserves actual near predicate");
+    Expect(cutum::ShouldEnqueueWitnessOwnedFirstMesh(true,distance,true)==(distance>=0&&distance<=4),"wide first-mesh ownership preserves actual near predicate");
+    Expect(cutum::ShouldSkipSpawnMeshWhileRelightDeferred(true,distance)==(distance<=cutum::kVisualStageLitDrawableHoriz),"wide spawn soft-defer does not narrow far values");
+    Expect(cutum::ShouldMarkMissingOnceOnLitReady(true,true,0,lit.focus_horiz,true,4)==(distance>=0&&distance<=4),"MarkMissing consumes actual wide input");
+    Expect(cutum::IsMissFirstMeshClass(true,5,admission.nearest_miss_horiz)==(distance>=0&&distance<=4),"admission class consumes actual wide distance");
+    const int64_t expected_boost=distance<4?4-distance:0;
+    Expect(cutum::ColumnFlowFirstMeshPriority(100,distance,4)==100+expected_boost,"wide priority retains original bounded result");
+    Expect(cutum::ColumnFlowRelightPriorityUnderMiss(100,distance,4,true)==99,"relight priority cap unchanged");
+    ++cases;
+  }
+  Expect(cutum::ColumnFlowFirstMeshPriority(std::numeric_limits<int>::max(),0,4)==std::numeric_limits<int>::max(),"priority result stays in actual ticket representation");
+  Expect(cases==11,"all registered wide policy inputs executed");
+  std::cout<<"repair_policy_distance_cases="<<cases<<std::endl;
+}
+
 } // namespace
 
 int main()
@@ -199,6 +240,7 @@ int main()
   CheckSignedRepairDomains();
   CheckBlockBandDomains();
   CheckRepairDistanceDomains();
+  CheckRepairPolicyDistancePipeline();
   std::cout << "terrain_mesh_dirty_seam_test: OK" << std::endl;
   return 0;
 }

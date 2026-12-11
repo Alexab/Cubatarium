@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 // BUDGET_MS: 0.01  // prep_refresh_diet_flags_ms-scale (fly-heavy 233454); diet/cadence flags
 
 namespace cutum
@@ -16,7 +17,7 @@ constexpr int kIngressCaptureWitnessPinMinAgeFrames = 48;
 constexpr int kIngressCaptureHardExpireFrames = 48;
 
 /// I13-A1: allow witness hop only toward focus (smaller horiz), not lateral/back.
-inline bool ShouldAllowFrontierWitnessAdvance(int cand_horiz, int pin_horiz)
+inline bool ShouldAllowFrontierWitnessAdvance(int cand_horiz, int64_t pin_horiz)
 {
   return cand_horiz >= 0 && pin_horiz >= 0 && cand_horiz < pin_horiz;
 }
@@ -72,7 +73,7 @@ inline bool ShouldRetargetSoftDeferCaptureWitness(
     bool new_witness_better_horiz, bool pinned_still_empty_or_miss,
     bool visual_holes = false,
     int healed_pin_cooldown_frames = kIngressCaptureRetargetCooldownFrames,
-    int cand_horiz = -1, int pin_horiz = -1)
+    int cand_horiz = -1, int64_t pin_horiz = -1)
 {
   (void)new_witness_better_horiz;
   if (!pin_valid)
@@ -106,7 +107,7 @@ inline bool ShouldRetargetSoftDeferCaptureWitness(
 /// I14b-C: damp better_horiz retarget while drawable GPU apply in flight — not block.
 inline bool ShouldDampWitnessRetargetOnIngressDrawable(
     bool pin_has_pending_or_inflight_gpu, bool pin_has_drawable, bool visual_holes,
-    int pin_horiz)
+    int64_t pin_horiz)
 {
   if (visual_holes || !pin_has_pending_or_inflight_gpu || !pin_has_drawable)
   {
@@ -116,7 +117,7 @@ inline bool ShouldDampWitnessRetargetOnIngressDrawable(
 }
 
 /// I14b-C: block witness column swap until min pin SLA on ingress cruise.
-inline bool ShouldBlockWitnessRetargetForPinSla(int pin_age_frames, int pin_horiz,
+inline bool ShouldBlockWitnessRetargetForPinSla(int pin_age_frames, int64_t pin_horiz,
                                               bool visual_holes, bool moving)
 {
   if (visual_holes || !moving || pin_horiz < 0 || pin_horiz > 4)
@@ -128,7 +129,7 @@ inline bool ShouldBlockWitnessRetargetForPinSla(int pin_age_frames, int pin_hori
 
 /// I14b-D: damp seam remesh on cruise ingress (block-level opaque churn).
 inline bool ShouldDampCruiseIngressSeamRemesh(bool moving, bool visual_holes,
-                                              int miss_horiz)
+                                              int64_t miss_horiz)
 {
   return moving && !visual_holes && miss_horiz >= 3;
 }
@@ -137,7 +138,7 @@ inline bool ShouldDampCruiseIngressSeamRemesh(bool moving, bool visual_holes,
 /// I14b-C: drawable pins use damp path, not block (undrawn pins only).
 /// I13-A1: bypass when FM schedule starved or witness advances toward focus.
 inline bool ShouldBlockCaptureRetargetForIngressGpuPending(
-    bool pin_has_pending_or_inflight_gpu, int pin_horiz, bool visual_holes,
+    bool pin_has_pending_or_inflight_gpu, int64_t pin_horiz, bool visual_holes,
     int cand_horiz = -1, bool fm_schedule_starved = false,
     bool pin_has_drawable = false)
 {

@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 // BUDGET_MS: 0.0
 // Fog pull-in hole_debt latch predicates (ring mask / unfinished).
 
@@ -28,7 +29,7 @@ inline bool ShouldLatchFogHoleDebtVbFocus(int /*visible_black_focus_n*/,
   return false;
 }
 
-inline bool ShouldLatchFogHoleDebtNow(int focus_missing_mesh, int miss_horiz,
+inline bool ShouldLatchFogHoleDebtNow(int focus_missing_mesh, int64_t miss_horiz,
                                       int unfinished_visual,
                                       int visible_black_fully_dark_stalled,
                                       int /*visible_black_focus_n*/ = 0)

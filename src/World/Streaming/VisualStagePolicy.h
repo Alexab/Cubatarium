@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 // BUDGET_MS: 0.0  // perf-root P4: measure via Tracy; kill-switch required for new heuristics
 
 namespace cutum
@@ -29,7 +30,7 @@ constexpr int kVisualStageProtectHoriz = kVisualStageLitDrawableHoriz + 4;
 /// has_mesh or !in_focus → never; near horiz ≤ near_r → false; far → true.
 /// Era32: pass kVisualStageLitDrawableHoriz as near_r for FOV publication.
 inline bool ShouldAllowUnlitFirstMeshNearFov(bool has_mesh, bool in_focus,
-                                             int horiz, int near_r = 2)
+                                             int64_t horiz, int near_r = 2)
 {
   if (has_mesh || !in_focus)
   {
@@ -76,7 +77,7 @@ inline bool ShouldPublishMeshToDraw(bool lit_drawable, bool keep_prior_gpu_live,
 /// Prior-lit hold: Relight starve may keep only a *prior lit* GPU (anti remesh
 /// hole). First FullyDark plug still hides (zero-in-frame / manual 183457).
 inline bool ShouldHideFullyDarkUntilLitInRing(
-    int horiz, bool fully_dark, bool pending_replace_lit,
+    int64_t horiz, bool fully_dark, bool pending_replace_lit,
     int ring = kVisualStageLitDrawableHoriz, bool relight_starve = false,
     bool prior_lit_gpu_keep = false)
 {
@@ -104,7 +105,7 @@ inline bool RelightHideStarveActive(int relight_fifo_n, int apply_n_prev,
 /// LitRing: FullyDark in LitDrawable/underfeet → hole until lit or true-dark.
 /// Published Satisfying dark plugs are hidden (stable hole > blank↔dark flicker).
 inline bool ShouldHideUncomputedFullyDarkInRing(
-    int horiz, bool fully_dark, bool pending_light, bool stale_field,
+    int64_t horiz, bool fully_dark, bool pending_light, bool stale_field,
     int ring = kVisualStageLitDrawableHoriz, bool true_dark = false,
     bool has_lit_drawable = false, bool has_published_mesh = false)
 {
@@ -161,7 +162,7 @@ inline bool ShouldRemeshAfterApplyOnlyWhileBuilding(bool building_owned,
 /// FZ2.7-P3: coalesce in-flight remesh. Never skip FirstMesh holes. Near
 /// FullyDark (nh≤2) may re-Dirty immediately.
 inline bool ShouldSkipInFlightDirtyReschedule(bool inflight, bool fully_dark,
-                                              int horiz,
+                                              int64_t horiz,
                                               bool first_mesh_missing)
 {
   if (!inflight)

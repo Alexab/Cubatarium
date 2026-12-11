@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 // BUDGET_MS: 15.8  // prep_schedule_policy_ms med envelope (fly-heavy 233454); FIFO/heal schedule share
 
 #include "World/Streaming/ColumnJobGraph.h"
@@ -84,7 +85,7 @@ inline bool ShouldRaiseApplyBudgetOnlyWhenReady(int ready_n)
 /// FZ2.7-P9: one-shot MarkMissing on LitReady slim — not every Apply.
 inline bool ShouldMarkMissingOnceOnLitReady(bool finalize_gate,
                                             bool slim_or_consume, int schedule_n,
-                                            int focus_horiz,
+                                            int64_t focus_horiz,
                                             bool focus_has_no_mesh_debt,
                                             int protect_horiz =
                                                 kVisualStageProtectHoriz)
@@ -102,7 +103,7 @@ inline bool ShouldMarkMissingOnceOnLitReady(bool finalize_gate,
 
 /// FP-A2: cruise moving holes — MarkMissing even without consume_mode slim.
 inline bool ShouldMarkMissingOnCruiseMovingHoles(bool moving, bool visual_holes,
-                                                 int focus_horiz,
+                                                 int64_t focus_horiz,
                                                  int protect_horiz = 4)
 {
   return moving && visual_holes && focus_horiz >= 0 &&
@@ -140,11 +141,11 @@ inline bool ShouldSuppressDuplicatePendingLightWithoutMeshProgress(
 
 /// FZ2.7-P12 C2: better_horiz hop only if Δhoriz≥2 under unfinished storm.
 inline bool ShouldAllowBetterHorizWitnessRetarget(int unfinished, int cand_horiz,
-                                                  int pin_horiz,
+                                                  int64_t pin_horiz,
                                                   bool moving = false,
                                                   int schedule_ok_n = 99,
                                                   int dirty_fm_n = 0,
-                                                  int miss_horiz = -1)
+                                                  int64_t miss_horiz = -1)
 {
   if (pin_horiz <= 0 || cand_horiz <= 0)
   {
@@ -319,7 +320,7 @@ inline bool ShouldProtectRelightFifoTrimVictim(
 }
 
 /// P1: nh≤2 pin always lives in the priority deque (not far overflow).
-inline bool ShouldForcePinColumnPriority(bool is_pin_key, int miss_horiz,
+inline bool ShouldForcePinColumnPriority(bool is_pin_key, int64_t miss_horiz,
                                          int witness_hold_n = 0)
 {
   if (!is_pin_key || miss_horiz < 0)
@@ -684,7 +685,7 @@ inline bool ShouldPrioritizeMeshScheduleForTicketedConsumeLegacy(
 /// FZ2.7-P1: GPU-sky / packed noop must still MarkRelit when repair is owed.
 inline bool ShouldForceMarkRelitOnUnchangedLight(
     bool consume_mode, int visible_black_focus_n, bool has_repair_ticket,
-    bool fully_dark, int horiz, int vb_thresh = 40)
+    bool fully_dark, int64_t horiz, int vb_thresh = 40)
 {
   if (consume_mode)
   {
@@ -712,7 +713,7 @@ inline bool ShouldForceMarkRelitOnUnchangedLight(
 /// plateau repair=42 with force_stale≡0 while MarkRelit still invoked).
 inline bool ShouldForceMarkRelitForTicketedStale(
     bool consume_mode, bool has_repair_ticket, bool fully_dark,
-    bool still_stale, int horiz,
+    bool still_stale, int64_t horiz,
     int ring = kVisualStageLitDrawableHoriz)
 {
   if (!fully_dark || horiz < 0 || horiz > ring)
@@ -768,7 +769,7 @@ inline bool ShouldForceDirtyWhenStuckDirtyNoPending(bool fully_dark_drawable,
 inline bool ShouldRemeshTicketedFullyDarkStalled(bool has_repair_ticket,
                                                 bool has_repair_progress,
                                                 bool fully_dark_drawable,
-                                                int horiz,
+                                                int64_t horiz,
                                                 int ring =
                                                     kVisualStageLitDrawableHoriz)
 {
@@ -815,7 +816,7 @@ inline bool ShouldDropPendingFullyDarkMesh(bool /*pending*/,
 /// only after cooldown while still FullyDark on focus lit ring.
 inline bool ShouldCooldownForceEqualRevPendingFullyDark(
     bool pending_light, bool any_fully_dark, bool any_light_rev_ahead,
-    int focus_horiz, int frames_since_last_force, int cooldown_frames = 45,
+    int64_t focus_horiz, int frames_since_last_force, int cooldown_frames = 45,
     int ring = kVisualStageLitDrawableHoriz)
 {
   if (!pending_light || !any_fully_dark || any_light_rev_ahead)
@@ -1013,7 +1014,7 @@ inline int ClampCaptureBgAfterSimKill(int bg_cap, bool sim_hot, int completed_n,
 /// plugs hide in LitDrawable ring (zero-in-frame) — do not keep black opaque.
 /// Horiz still gated to protect / LitDrawable ring.
 inline bool ShouldKeepLiveGpuOpaqueDespiteFullyDark(
-    bool has_live_gpu_draw, int horiz, bool has_repair_progress,
+    bool has_live_gpu_draw, int64_t horiz, bool has_repair_progress,
     int keep_horiz = RelightFifoTrimProtectHoriz(),
     bool live_gpu_fully_dark = false)
 {
@@ -1027,7 +1028,7 @@ inline bool ShouldKeepLiveGpuOpaqueDespiteFullyDark(
 
 /// FP-B4: nh≤2 keep-until-bind during pending relight repair.
 inline bool ShouldKeepLiveGpuOpaqueDuringPendingRelight(
-    bool has_live_gpu_draw, int horiz, bool has_repair_progress)
+    bool has_live_gpu_draw, int64_t horiz, bool has_repair_progress)
 {
   return has_live_gpu_draw && has_repair_progress && horiz >= 0 &&
          horiz <= kVisualStageNearFovHoriz;
@@ -1035,7 +1036,7 @@ inline bool ShouldKeepLiveGpuOpaqueDuringPendingRelight(
 
 /// FZ2.7-P4: hide-until-lit must not toggle a live GPU slot in LitDrawable.
 inline bool ShouldHideFullyDarkOverLiveGpu(
-    bool has_live_gpu_draw, int horiz, bool fully_dark)
+    bool has_live_gpu_draw, int64_t horiz, bool fully_dark)
 {
   if (!fully_dark)
   {
@@ -1168,7 +1169,7 @@ inline bool ShouldForceMissColumnFifoEnqueue(bool miss_or_visual_hole,
 
 /// P2: unsplit finalize (`finalize_gate=true`) only for near-FOV witness
 /// (nh≤2 default). FP-B1: pass ring=kVisualStageLitDrawableHoriz for nh≤4 cruise.
-inline bool ShouldPreferMissFinalizeBand(int miss_horiz,
+inline bool ShouldPreferMissFinalizeBand(int64_t miss_horiz,
                                          int ring = kVisualStageNearFovHoriz)
 {
   return miss_horiz >= 0 && miss_horiz <= ring;
@@ -1176,7 +1177,7 @@ inline bool ShouldPreferMissFinalizeBand(int miss_horiz,
 
 /// ColdPL-1A: under high PL, finalize focus-ring Capture (no partial Y-band).
 inline bool ShouldFinalizeRelightUnderPlPressure(int pending_light_focus_n,
-                                                 int horiz_dist,
+                                                 int64_t horiz_dist,
                                                  int focus_radius,
                                                  int pl_thresh = 24)
 {
@@ -1186,7 +1187,7 @@ inline bool ShouldFinalizeRelightUnderPlPressure(int pending_light_focus_n,
 
 /// FlickerZero V2: finalize Capture on lit ring when VB orphans backlog.
 inline bool ShouldFinalizeRelightUnderVbPressure(
-    int visible_black_no_ticket_n, int horiz_dist,
+    int visible_black_no_ticket_n, int64_t horiz_dist,
     int ring = kVisualStageLitDrawableHoriz, int no_ticket_thresh = 8)
 {
   return visible_black_no_ticket_n > no_ticket_thresh && horiz_dist >= 0 &&
@@ -1195,7 +1196,7 @@ inline bool ShouldFinalizeRelightUnderVbPressure(
 
 /// FlickerZero V4: do not defer lit-ring FullyDark remesh (clears VB debt).
 inline bool ShouldSkipDeferRemeshForLitRingFullyDark(
-    int horiz, bool fully_dark, int ring = kVisualStageLitDrawableHoriz)
+    int64_t horiz, bool fully_dark, int ring = kVisualStageLitDrawableHoriz)
 {
   return fully_dark && horiz >= 0 && horiz <= ring;
 }
@@ -1203,7 +1204,7 @@ inline bool ShouldSkipDeferRemeshForLitRingFullyDark(
 /// G1: under StarveRemeshForHoles, keep remesh that still clears VB.
 /// Matching-rev FullyDark was pruned as non-stale (195525: remesh_starve↑,
 /// repair~57, gpu_kick~0) while holes pressure protected FirstMesh only.
-inline bool ShouldKeepRemeshUnderHoleStarve(int horiz, int keep_horiz,
+inline bool ShouldKeepRemeshUnderHoleStarve(int64_t horiz, int keep_horiz,
                                            int lit_horiz, bool stale_dark,
                                            bool fully_dark)
 {
@@ -1220,7 +1221,7 @@ inline bool ShouldKeepRemeshUnderHoleStarve(int horiz, int keep_horiz,
 
 /// FZ2-R1: skip defer only under active VB heal pressure (enter or no_ticket).
 inline bool ShouldSkipDeferRemeshUnderVbHealPressure(
-    int horiz, bool fully_dark, bool enter_fov_lit, int vb_no_ticket_n,
+    int64_t horiz, bool fully_dark, bool enter_fov_lit, int vb_no_ticket_n,
     int ring = kVisualStageLitDrawableHoriz, int no_ticket_thresh = 8,
     int visible_black_focus_n = 0, int vb_focus_stable_frames = 0)
 {
@@ -1255,7 +1256,7 @@ inline bool ShouldSuppressPendingLightNote(
 
 /// FZ2-R1: PL leave-in RemoveAt carve-out — only under VB heal pressure.
 inline bool ShouldRemoveAtRemeshDespitePlPressure(
-    int horiz, bool fully_dark, bool enter_fov_lit, int vb_no_ticket_n,
+    int64_t horiz, bool fully_dark, bool enter_fov_lit, int vb_no_ticket_n,
     int ring = kVisualStageLitDrawableHoriz, int no_ticket_thresh = 8,
     int visible_black_focus_n = 0, int vb_focus_stable_frames = 0)
 {
@@ -1266,7 +1267,7 @@ inline bool ShouldRemoveAtRemeshDespitePlPressure(
 
 /// FZ2-R4 / FZ2.1-B4: finalize Capture on lit ring when VB steady debt.
 inline bool ShouldFinalizeRelightUnderVbSteadyPressure(
-    int visible_black_focus_n, int pending_light_focus_n, int horiz_dist,
+    int visible_black_focus_n, int pending_light_focus_n, int64_t horiz_dist,
     int vb_thresh = 25, int pl_thresh = 10,
     int ring = kVisualStageLitDrawableHoriz)
 {
@@ -1292,7 +1293,7 @@ inline bool ShouldSkipDeferHeavyApplyUnderPl(int pending_light_focus_n,
 /// Hold nh≤2 witness until MarkRelit or greedy appears — pending OR missing.
 /// 215411: miss was often cy=2 without pending on that key, so hold never armed.
 /// FZ2.7-P12 C4: SoftDefer empty stuck extends hold to LitDrawable (nh≤4).
-inline bool ShouldHoldPinnedRelightWitness(int pinned_horiz,
+inline bool ShouldHoldPinnedRelightWitness(int64_t pinned_horiz,
                                           bool pinned_still_pending,
                                           bool pinned_still_missing = false,
                                           bool empty_stuck = false)
@@ -1390,7 +1391,7 @@ inline bool IsTicketedVbConsumeMode(int vb_no_ticket_n,
 /// Phase 5.7R3: latch Relight while moving only for underfeet miss + fifo
 /// backpressure. Hinterland sticky latch alone must not flood RelightThenMesh.
 inline bool ShouldAllowLatchRelightMoving(bool latch_debt, bool moving,
-                                          bool focus_missing, int miss_horiz,
+                                          bool focus_missing, int64_t miss_horiz,
                                           int relight_fifo_n,
                                           int fifo_backpressure = 16)
 {
@@ -1401,7 +1402,7 @@ inline bool ShouldAllowLatchRelightMoving(bool latch_debt, bool moving,
 /// Phase 5.7R5: under BP, admit only underfeet/near-miss columns (nh≤1).
 /// Existing fifo keys may still Promote; this gates *new* enqueues.
 inline bool ShouldAdmitRelightFifoEnqueue(int relight_fifo_n,
-                                          int horiz_from_focus,
+                                          int64_t horiz_from_focus,
                                           int fifo_backpressure = 16)
 {
   if (!RelightFifoBackpressured(relight_fifo_n, fifo_backpressure))
@@ -1414,7 +1415,7 @@ inline bool ShouldAdmitRelightFifoEnqueue(int relight_fifo_n,
 /// Phase 5.7R6: when fifo drained, force focus lit-completion (not rim Relight).
 inline bool ShouldCarveFocusLitCompletion(int relight_fifo_n,
                                           bool focus_missing,
-                                          int miss_horiz,
+                                          int64_t miss_horiz,
                                           bool pending_light_near,
                                           int fifo_backpressure = 16)
 {
@@ -1432,7 +1433,7 @@ inline bool ShouldCarveFocusLitCompletion(int relight_fifo_n,
 /// Phase 5.7R4: SoftDefer / lit-pending Relight — fifo blocks ALL; no
 /// vb_consume / !latch unconditional bypass (123314 irony).
 inline bool ShouldEnqueueLatchSideRelight(bool latch_debt, bool moving,
-                                          bool focus_missing, int miss_horiz,
+                                          bool focus_missing, int64_t miss_horiz,
                                           int relight_fifo_n, bool vb_consume,
                                           int fifo_backpressure = 16)
 {
@@ -1493,7 +1494,7 @@ inline bool ShouldKickMissWitnessOnMeshingSla(ColumnJobStage stage,
 inline bool ShouldExtendWitnessPinHold(int pin_age, bool pinned_still,
                                        int hold_frames =
                                            RelightWitnessPinHoldFrames,
-                                       int miss_horiz = 99,
+                                       int64_t miss_horiz = 99,
                                        bool vb_no_ticket_rising = false,
                                        bool miss_witness_kick = false,
                                        int hard_expire_frames = 48)
@@ -1518,7 +1519,7 @@ inline bool ShouldExtendWitnessPinHold(int pin_age, bool pinned_still,
 /// P3: FirstMeshQ head = underfeet or the just-relit column within its bounded
 /// approach horizon (not a quota bump).
 inline bool ShouldFirstMeshSortBoost(
-    int horiz, bool just_relit_column,
+    int64_t horiz, bool just_relit_column,
     int max_horiz = kVisualStageNearFovHoriz)
 {
   if (horiz == 0)
@@ -1542,8 +1543,8 @@ inline bool ShouldSkipNoOpTerrainRelightEnqueue(bool pending_light_before_mesh,
 }
 
 /// F3d: under FIFO pressure, defer relight enqueue outside LitDrawable pin ring.
-inline bool ShouldDeferFarRelightEnqueueOnFifoPressure(int horiz_from_focus,
-                                                       int pin_horiz, int fifo_n,
+inline bool ShouldDeferFarRelightEnqueueOnFifoPressure(int64_t horiz_from_focus,
+                                                       int64_t pin_horiz, int fifo_n,
                                                        int soft_cap,
                                                        float fifo_admit_frac)
 {

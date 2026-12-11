@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 // BUDGET_MS: 0.01  // prep_softdefer_policy_ms med (fly-heavy 233454)
 
 #include <algorithm>
@@ -34,7 +35,7 @@ inline int SoftDeferEmptyRimCellsPerFrame(int heal_r, int diam)
 }
 
 /// True when this horizontal cell should be probed this frame.
-inline bool SoftDeferEmptyShouldProbeCell(int horiz, int near_r, int idx,
+inline bool SoftDeferEmptyShouldProbeCell(int64_t horiz, int near_r, int idx,
                                           int cells, int scan_offset,
                                           int rim_budget)
 {

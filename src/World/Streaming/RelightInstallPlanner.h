@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 
 #include "World/Streaming/ColumnEmergeState.h"
 #include "World/Streaming/ColumnVisualState.h"
@@ -66,7 +67,7 @@ struct LitApplyColumnInput
   bool suppress_relight_seam{false};
   bool priority_mesh{true};
   bool moving{false};
-  int focus_horiz{999};
+  int64_t focus_horiz{999};
   bool has_fm_ticket{false};
   bool column_has_drawable{false};
   bool soft_defer_empty_owned{false};
@@ -218,7 +219,7 @@ inline bool ShouldRemeshAfterLitApplyForHole(const ColumnChunkSnapshot &chunk,
 /// G1: consume_mode bumps FullyDark holes — except A21 P4 valid dark (revs
 /// match / !light_rev_ahead): equal-rev FullyDark is not a remesh trigger.
 inline bool ShouldBumpDirtyHeadForVisualHole(bool is_dirty, bool fully_dark,
-                                             bool has_drawable, int focus_horiz,
+                                             bool has_drawable, int64_t focus_horiz,
                                              bool consume_mode,
                                              bool light_rev_ahead = true,
                                              int ring = RelightFifoTrimProtectHoriz())

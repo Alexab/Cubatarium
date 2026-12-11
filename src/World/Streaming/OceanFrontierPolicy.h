@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 // BUDGET_MS: 0.0  // perf-root P4: measure via Tracy; kill-switch required for new heuristics
 
 #include <algorithm>
@@ -54,7 +55,7 @@ inline bool SoftDeferEmptyNeedsParallelVoidRelight(bool empty_placeholder,
 }
 
 /// Era26 I-O5: FillWater lateral (horiz 2–5) remesh/relight band floor.
-inline void FillWaterLateralRemeshBand(bool fill_water, int horiz, int sea,
+inline void FillWaterLateralRemeshBand(bool fill_water, int64_t horiz, int sea,
                                        int max_y, int &band_min, int &band_max,
                                        int chunk_size, int min_y)
 {

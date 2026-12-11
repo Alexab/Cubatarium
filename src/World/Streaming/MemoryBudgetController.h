@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 
 #include "World/Core/RuntimeTuning.h"
 
@@ -26,7 +27,7 @@ struct MemoryBudgetSample
   /// I18-F2: ingress debt forces far capture shed.
   int ingress_debt_level{0};
   /// R4.3: ShedFar capture_hard_cap=1 only when miss is beyond protect ring.
-  int miss_horiz{99};
+  int64_t miss_horiz{99};
 };
 
 struct MemoryBudgetDecision

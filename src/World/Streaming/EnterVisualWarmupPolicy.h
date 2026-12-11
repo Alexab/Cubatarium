@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 // BUDGET_MS: 0.0  // perf-root P4: measure via Tracy; kill-switch required for new heuristics
 
 #include "World/Diagnostics/EnterLitDiagnostics.h"
@@ -43,7 +44,7 @@ inline bool ShouldUseEnterSpawnMissProbe(bool enter_lit_gate,
 /// Do not park spawn-ring Dirty while catch-up / near miss heal is active.
 inline bool ShouldSkipParkSpawnRingForMissHeal(bool spawn_catch_up,
                                                bool focus_missing_mesh,
-                                               int miss_horiz,
+                                               int64_t miss_horiz,
                                                bool enter_session_active = false)
 {
   if (enter_session_active)
@@ -164,7 +165,7 @@ inline bool ShouldForceUnderfeetSolidFirstMeshDirty(
 /// FirstMesh can schedule. Parking to SoftDeferHeld then Requeue→prune cancelled
 /// Dirty every frame (manual 180247: dirty=0 gpu=0 missing=1 forever).
 inline bool EnterLitQuiesceKeepSpawnUndrawnDirty(bool enter_lit_quiesce,
-                                                bool has_drawable, int horiz,
+                                                bool has_drawable, int64_t horiz,
                                                 int spawn_radius = 2)
 {
   return enter_lit_quiesce && !has_drawable && horiz >= 0 &&
@@ -174,7 +175,7 @@ inline bool EnterLitQuiesceKeepSpawnUndrawnDirty(bool enter_lit_quiesce,
 /// EnterLitQuiesce + spawn ring: candidate SoftDefer lift (r≤2).
 /// Call sites must also require !PendingLight — lift while pending published
 /// SoftDefer-empty as intentional empty → sticky miss dirty=0 (102235/094710).
-inline bool EnterLitQuiesceLiftSpawnSoftDefer(bool enter_lit_quiesce, int horiz,
+inline bool EnterLitQuiesceLiftSpawnSoftDefer(bool enter_lit_quiesce, int64_t horiz,
                                              int spawn_radius = 2)
 {
   return enter_lit_quiesce && horiz >= 0 && horiz <= spawn_radius;
@@ -184,7 +185,7 @@ inline bool EnterLitQuiesceLiftSpawnSoftDefer(bool enter_lit_quiesce, int horiz,
 /// underfeet_exit_blocked: nh≤1 may lift despite pending_light — InGame exit
 /// SoT (manual 202127: missing=1 dirty=0 gpu=0 at 99% progress).
 inline bool EnterLitQuiesceMayLiftSpawnSoftDefer(bool enter_lit_quiesce,
-                                                 int horiz,
+                                                 int64_t horiz,
                                                  bool pending_light,
                                                  int spawn_radius = 2,
                                                  bool underfeet_exit_blocked =
@@ -356,7 +357,7 @@ inline bool ShouldHideEnterFullyDark(bool fully_dark, bool /*pending*/,
 
 /// Load MeshWarmup must not FirstMesh/Dirty spawn ring while relight is deferred.
 inline bool ShouldSkipSpawnMeshWhileRelightDeferred(bool lighting_relight_deferred,
-                                                    int horiz)
+                                                    int64_t horiz)
 {
   return lighting_relight_deferred && horiz <= kVisualStageLitDrawableHoriz;
 }
@@ -480,7 +481,7 @@ inline int EnterSpawnCapturePinFrames()
 
 /// Era29 P3: near FOV CollectFullyDark must not skip on PendingLight alone —
 /// report VB honesty so RelightThenMesh dual-queue stays visible (091332).
-inline bool CollectFullyDarkShouldSkipForOwnership(int horiz,
+inline bool CollectFullyDarkShouldSkipForOwnership(int64_t horiz,
                                                    bool has_relight_or_pending,
                                                    int near_honesty_r = 1)
 {
@@ -493,7 +494,7 @@ inline bool CollectFullyDarkShouldSkipForOwnership(int horiz,
 
 /// Era29 P3: far Unlit (horiz>near_r) with drawable already uploaded — after
 /// lit prefer RemeshAfterApply, not MarkDirty remesh-on-lit storm.
-inline bool ShouldDampFarUnlitRemeshOnLit(bool has_drawable, int horiz,
+inline bool ShouldDampFarUnlitRemeshOnLit(bool has_drawable, int64_t horiz,
                                          int near_r = 2)
 {
   return has_drawable && horiz > near_r;
@@ -674,7 +675,7 @@ inline std::pair<int, int> RelightSurfaceBandForColumn(int focus_block_y,
 
 /// Era37 P0: allow unlit drawable in LitDrawable ring under light debt.
 inline bool AllowUnlitDrawableUnderLightDebt(int pending_focus, int unlit_near,
-                                             int horiz, bool fully_dark,
+                                             int64_t horiz, bool fully_dark,
                                              bool has_greedy_mesh,
                                              bool underfeet,
                                              int pending_threshold = 15,
@@ -711,7 +712,7 @@ inline int LandRelightGpuApplyFloor(int relight_fifo_n, int pending_focus,
 }
 
 /// B2: near underfeet nh≤1 miss — guarantee at least one GPU apply per frame.
-inline int NearUnderfeetGpuApplyFloor(bool missing_underfeet, int nh,
+inline int NearUnderfeetGpuApplyFloor(bool missing_underfeet, int64_t nh,
                                       int pending_light, int base_gpu_apply)
 {
   if (missing_underfeet && nh <= 1 && pending_light <= 0)
@@ -1208,7 +1209,7 @@ inline bool EnterMeshDirtyResidualBlocksSoftSettle(size_t mesh_service_dirty_n,
 /// Era35 P1: SoftDefer empty scan cy-window for near-FOV columns (horiz<=2)
 /// covers full column (0..max_cy) so air chunks with trees/leaves above
 /// preferred_cy+2 are not permanently stuck as SoftDefer empty.
-inline int SoftDeferCyWindowNearTop(int max_cy, int preferred_cy, int horiz,
+inline int SoftDeferCyWindowNearTop(int max_cy, int preferred_cy, int64_t horiz,
                                     int near_r = 2)
 {
   if (horiz <= near_r)

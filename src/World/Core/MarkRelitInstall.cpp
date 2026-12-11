@@ -756,9 +756,8 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
   {
     const glm::ivec3 ground(key.x, 0, key.y);
     const bool is_primary = primary_set.count(key) != 0;
-    const int focus_horiz =
-        std::max(std::abs(key.x - focus_chunk.x),
-                 std::abs(key.y - focus_chunk.z));
+    const int64_t focus_horiz = std::max(ChunkRepairAxisDistance(key.x, focus_chunk.x),
+                 ChunkRepairAxisDistance(key.y, focus_chunk.z));
 
     if (is_primary)
     {

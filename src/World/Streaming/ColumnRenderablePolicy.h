@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 // BUDGET_MS: 0.0  // perf-root P4: measure via Tracy; kill-switch required for new heuristics
 
 #include "World/Streaming/ColumnFlowScheduler.h"
@@ -40,7 +41,7 @@ struct ColumnSoTDecision
 /// Era32 I-L1: fully-dark drawable inside LitDrawable ring is not draw_ok.
 inline ColumnSoTDecision ClassifyStickyStaleDarkSoT(
     bool has_mesh_or_gpu, bool sticky, bool stale_dark_with_mesh,
-    int horiz_from_focus, bool has_real_repair_ticket = false,
+    int64_t horiz_from_focus, bool has_real_repair_ticket = false,
     bool fully_dark_drawable = false,
     int lit_ring = kVisualStageLitDrawableHoriz)
 {
@@ -73,7 +74,7 @@ inline ColumnSoTDecision ClassifyStickyStaleDarkSoT(
 /// LitDrawable ring behind relight, but let the single nearest missing hole
 /// use that preview so a queued light calculation cannot leave the leading
 /// visible chunk empty.
-inline bool AllowUnlitFirstMesh(bool has_mesh, int horiz_from_focus,
+inline bool AllowUnlitFirstMesh(bool has_mesh, int64_t horiz_from_focus,
                                 bool is_nearest_missing, bool in_focus,
                                 int near_r = kVisualStageLitDrawableHoriz)
 {
