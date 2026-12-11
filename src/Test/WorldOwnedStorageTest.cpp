@@ -282,6 +282,14 @@ int main(int argc,char **argv){
       const auto result=cutum::CooperativeTerrainLifecycleSourceProbe::RunNativeRecordWriter(argv[5],argv[2],argv[3],std::stoi(argv[4]));
       std::ofstream out(argv[5]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
     }
+    if(argc==5&&std::string(argv[1])=="--column-coordinator-consumer-hold")
+    {
+      const int selected=std::stoi(argv[2]);
+      if(selected!=0&&selected!=1&&selected!=3&&selected!=4)return 2;
+      RootSourceGlContext context;RefreshRenderBackendCapsFromGl();
+      const auto result=cutum::coordinator_actual_writer_fixture::Run(selected,std::stoi(argv[3]),true,true,true,true,true,true,false,true,true);
+      std::ofstream out(argv[4]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
     if(argc==5&&std::string(argv[1])=="--column-coordinator-consumer-edit-halo")
     {
       RootSourceGlContext context;RefreshRenderBackendCapsFromGl();

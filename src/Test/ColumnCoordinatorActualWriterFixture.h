@@ -119,9 +119,9 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
     const glm::ivec3 target(coord.x*16+1,coord.y*16+1,coord.z*16+1),data(1000,target.y,-1000);
     if(aligned)
     {
-      require(consume&&!hold,"aligned variant restricted to actual debt consumers");
+      require(consume,"aligned variant restricted to actual consumers");
       auto procedural=world.GetProceduralSettings();
-      procedural.MinHeight=-64;procedural.MaxHeight=peer_edit?15:-17;procedural.SeaLevel=-40;
+      procedural.MinHeight=hold?-16:-64;procedural.MaxHeight=hold?31:(peer_edit?15:-17);procedural.SeaLevel=hold?-8:-40;
       world.SetProceduralSettings(procedural,false);
       world.SetSpawnPoint(glm::vec3(target));
     }
@@ -268,6 +268,16 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
     if(consume)
     {
       require(prefix==-1&&complete,"accepted original positive before actual consumer observation");
+      if(hold&&aligned)
+      {
+        require(drain&&bind&&context&&worker_wait&&consume_retained&&frame_admit,
+                "hold continuation requires complete normal consumer route");
+        out["hold_before_transition"]=cache.IsSoftDeferHeld(coord);
+        if(selected==3)CallbackRootSourceProbe::PrepareCoordinatorEvents(world,true);
+        if(selected==4)world.SetLightingRelightDeferred(false);
+        out["hold_transition"]={{"coordinator_binding_restored",selected==3},
+          {"relight_deferral_lifted",selected==4},{"held_after_transition",cache.IsSoftDeferHeld(coord)}};
+      }
       CallbackRootSourceProbe::ConsumeCoordinatorDebt(world,8);
       const auto counts=CallbackRootSourceProbe::CoordinatorDebtCounts(world);
       const auto *after_record=store.Find(column);const auto *after_demand=demand_store.Find(coord);

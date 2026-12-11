@@ -1,0 +1,13 @@
+{
+  "status":"REGISTERED_BEFORE_HOLD_CONTINUATION_FIXTURE_CHANGE",
+  "cases":[0,1,3,4],
+  "command":"world_owned_storage_test.exe --column-coordinator-consumer-hold <case> -1 <raw.json>",
+  "profile":"Original target(0,0,0), exact original callback/source checks first. Actual75 resident chunks in5x5x3, vertical profile[-16,31], sea-8. Flat1 child environment CUBATARIUM_FORCE_CPU=1; other cases Full.",
+  "transitions":"After original callback checks: case3 restores actual coordinator world binding; case4 calls SetLightingRelightDeferred(false). No direct readiness, attempt, generation or Held-set writes. Normal census/admission, relight worker/results, ColumnFlow, debt and RebuildDirtyChunks consumers advance work; RebuildDirtyChunks owns RequeueSoftDeferHeld.",
+  "limits":{"rounds":32,"seconds":10,"worker_wait_ms":50,"process_seconds":30,"build_seconds":600},
+  "build":"cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+  "gates":["original callback/source/data PASS before continuation", "terrain context complete", "current drawable geometry and inputs", "Held retired only after real successor work", "Full exact complete light/settlement/live binding", "Flat actual Flat mode and current geometry; physical-light gates N/A", "no exception/timeouts"],
+  "artifacts":"build/desktop-msvc/s4-blockmerge-source/b05-hold4-publication-r1",
+  "B05_complete":false,
+  "remaining":"All dependency reuse/affected checks, joins/C06/C08 and full S0-S6 remain."
+}
