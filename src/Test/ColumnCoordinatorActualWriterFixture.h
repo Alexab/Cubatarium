@@ -83,7 +83,7 @@ struct Regime
   explicit Regime(int n){ChunkDemandCutoverEnabled()=false;ChunkDemandAuthorityEnabled()=n!=0;ChunkDemandCutoverEnabled()=n==2;}
   ~Regime(){ChunkDemandCutoverEnabled()=false;ChunkDemandAuthorityEnabled()=authority;ChunkDemandCutoverEnabled()=cutover;}
 };
-inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false)
+inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false,bool drain=false)
 {
   Json out={{"schema","column-coordinator-actual-writers-b05.v1"},{"status","FAIL"},
     {"selected_case",selected},{"selected_prefix",prefix},{"B05_complete",false},
@@ -268,6 +268,40 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
         {"capture",cache.HasPendingCaptureWork(coord)},{"held",cache.IsSoftDeferHeld(coord)},
         {"data_preserved",data_ok()},{"publication",cache.GetPublishCount(coord)}};
       require(data_ok(),"actual census/admission preserves accepted data");
+      out["admission_owner"]=CallbackRootSourceProbe::CoordinatorContinuationOwner(world,coord);
+      if(drain)
+      {
+        require(aligned,"actual drain requires aligned scene");
+        GLint major=0,minor=0;glGetIntegerv(GL_MAJOR_VERSION,&major);glGetIntegerv(GL_MINOR_VERSION,&minor);
+        const auto *renderer=glGetString(GL_RENDERER);
+        out["actual_gl"]={{"major",major},{"minor",minor},
+          {"renderer",renderer?reinterpret_cast<const char *>(renderer):""},{"query_error",glGetError()}};
+        require(major>=3&&renderer,"actual GL before physical mesh consumer");
+        const auto started=std::chrono::steady_clock::now();
+        out["drain_stages"]=Json::array();bool published=false;
+        for(int round=0;round<32;++round)
+        {
+          const double seconds=std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count();
+          require(seconds<=10.0,"bounded actual consumer duration");
+          UFrameDeadline::Get().BeginFrame(50);
+          world.DrainTerrainRelightQueueBudget(1);
+          world.DrainAsyncRelightResults(4,true,true);
+          GetColumnFlowExecutor().DrainBudget(world,1,{coord.x,0,coord.z},0);
+          CallbackRootSourceProbe::ConsumeCoordinatorDebt(world,8);
+          world.GetMeshService().RebuildDirtyChunksWithStats(world.GetBlockWorld(),world.GetBlockRegistry(),8,8,true,8,50.0,true);
+          published=world.HasCurrentChunkSlicePublication(coord)&&
+            cache.IsPublishedMeshCurrentForInputs(coord,world.GetBlockWorld())&&
+            world.GetMeshService().HasDrawableGreedyMesh(coord);
+          auto stage=CallbackRootSourceProbe::CoordinatorContinuationOwner(world,coord);
+          stage["round"]=round+1;stage["current_drawable"]=published;
+          stage["publication"]=cache.GetPublishCount(coord);stage["dirty"]=cache.IsChunkMeshDirty(coord);
+          stage["capture"]=cache.HasPendingCaptureWork(coord);stage["held"]=cache.IsSoftDeferHeld(coord);
+          stage["data_preserved"]=data_ok();out["drain_stages"].push_back(std::move(stage));
+          require(data_ok(),"actual continuation preserves accepted data");
+          if(published)break;
+        }
+        out["actual_current_drawable"]=published;
+      }
       out["status"]="MEASURED_ACTUAL_CALLBACK_CONSUMER_PHYSICAL_PUBLICATION_NOT_QUALIFIED";
     }
   }

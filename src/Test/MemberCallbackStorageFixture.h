@@ -3,6 +3,7 @@
 #include "World/Streaming/WorldStreaming.h"
 #include "World/Streaming/ChunkEmergeCoordinator.h"
 #include "World/Mesh/WorldMeshService.h"
+#include "World/Persistence/WorldPersistence.h"
 #include "Render/Engine/GeometryEngine.h"
 namespace cutum {
 struct CallbackRootSourceProbe {
@@ -21,6 +22,17 @@ struct CallbackRootSourceProbe {
     if(!bound)emerge.SoftDeferPolicy.world=nullptr;
   }
   static void ConsumeCoordinatorDebt(UWorld &world,int budget){world.Streaming->GetEmergeCoordinator().DrainFaceDebtRepairs(world,budget);}
+  static nlohmann::json CoordinatorContinuationOwner(UWorld &world,glm::ivec3 coord){
+    const glm::ivec2 col(coord.x,coord.z);
+    const auto light=world.Persistence->GetTerrainColumnRelightQueueInfo(col*16);
+    const auto &flow=GetColumnFlowExecutor();
+    return {{"relight_keyed",light.keyed},{"relight_in_deque",light.in_deque},
+      {"deferred_visible",light.deferred_visible},{"boundary_dependency",light.boundary_dependency},
+      {"light_queue_size",light.queue_size},{"light_min_y",light.min_world_y},{"light_max_y",light.max_world_y},
+      {"pending_light",world.IsPendingLightBeforeMesh(col)},
+      {"async_light",world.IsAsyncRelightColumnInFlight(col)},
+      {"flow_repair",flow.HasRepairTicket(col)}};
+  }
   static std::array<size_t,2> CoordinatorDebtCounts(const UWorld &world){
     const auto &emerge=world.Streaming->GetEmergeCoordinator();
     return {emerge.PendingFaceDebtRepairs_.size(),emerge.PendingFaceDebtRepairSet_.size()};
