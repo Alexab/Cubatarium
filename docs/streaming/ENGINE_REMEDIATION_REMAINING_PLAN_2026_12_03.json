@@ -3154,7 +3154,7 @@
             "last_completed_case": "B04",
             "last_completed_phase": "M04.I",
             "current_phase": "M04.II",
-            "current_substep": "B05_C07_NATIVE_COVERAGE_PROVIDER_AND_RECOVERY",
+            "current_substep": "B05_C04_PAIR159_VERTICAL86_NATIVE4_ACCEPTED_SCOPED",
             "B01_complete": true,
             "B02_complete": true,
             "M04_complete": false,
@@ -6724,6 +6724,71 @@
                 "bytes": 4811
               },
               "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-c07-coverage-wrapper-r1/checkpoint-c07-coverage-r1/b05-c07-coverage-wrapper-source.json"
+            },
+            "b05_c07_coverage_native_provider_progress": {
+              "status": "PASS_C07_SHARED_PROVIDER_RELEASE_CONTROLS_PAIR2_AND_CANONICAL_NATIVE4_SCOPED",
+              "actual_shared_recovery_controls_passed": 2,
+              "actual_consumer_first_refusal_passed": true,
+              "actual_pair_positives_passed": 2,
+              "original_pair_positive_array_size": 159,
+              "actual_canonical_native_cases": [
+                {
+                  "case": 46,
+                  "report": {
+                    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-c07-provider-r1\\native-O46\\run\\record-writer-probe\\report.json",
+                    "sha256": "bda67a77fd63d9a87c9c277d2db86e97087986029b9df426aadc9d1b3bbab5a9",
+                    "bytes": 62509
+                  },
+                  "smoke_status": "UNTESTED"
+                },
+                {
+                  "case": 47,
+                  "report": {
+                    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-c07-provider-r1\\native-O47\\run\\record-writer-probe\\report.json",
+                    "sha256": "b3079ff28dfce810476b79a6d2e152fed0a479bb85f0bd0def45631e3fa9c5ce",
+                    "bytes": 458650
+                  },
+                  "smoke_status": "UNTESTED"
+                },
+                {
+                  "case": 48,
+                  "report": {
+                    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-c07-provider-r1\\native-O48\\run\\record-writer-probe\\report.json",
+                    "sha256": "1dff29e48c51ce5fdc8527392d50deec1c225e3c681e0740728b0656eae6ef85",
+                    "bytes": 3627
+                  },
+                  "smoke_status": "UNTESTED"
+                },
+                {
+                  "case": 49,
+                  "report": {
+                    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-c07-provider-r1\\native-O49\\run\\record-writer-probe\\report.json",
+                    "sha256": "9b131a831fe0861a9a1da2bb928e1de7bad80392213130c875e7fee61d77d31c",
+                    "bytes": 3625
+                  },
+                  "smoke_status": "UNTESTED"
+                }
+              ],
+              "actual_canonical_native_case_count": 4,
+              "Python_unit_methods_passed": 9,
+              "GL_context_restored_verified": true,
+              "all15_native_cases_complete": false,
+              "original245_refusals_complete": false,
+              "unique_original_positions_with_pass_evidence": 572,
+              "remaining_original_physical_cutoffs": 245,
+              "full817_complete": false,
+              "native_complete": false,
+              "B05_complete": false,
+              "M04_complete": false,
+              "N14_complete": false,
+              "whole_N_qualified": false,
+              "verified_reference_count": 71,
+              "certificate": {
+                "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_COVERAGE_NATIVE_PROVIDER_PROGRESS_2026_12_11.json",
+                "sha256": "c3779850a8e6bf8feec0929db12b98b603c0a6e54d954bfe58c882925dc6c909",
+                "bytes": 6934
+              },
+              "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-c07-provider-r1/checkpoint-c07-provider-r1/b05-c07-coverage-native-provider.json"
             }
           }
         }
@@ -7453,7 +7518,7 @@
         "raw_refs_verified": 2458,
         "agent_count_launched": 0
       },
-      "next_action": "A05.N14.M04.II.B05 C07 coverage wrapper source phase PASS only,not native execution. Python smoke CLI now accepts all exact coordinator-O37..O51 selectors with required Full/GPU37 versus Flat/forcedCPU38..51 profile. Coverage evaluator joins exact native schema/status/index/application/profile/physical10seconds/B05 false,real GL required fields,regime and signed delta/face/publisher identity,hot-source preservation,actual producer/data/target operands and family-specific own debt/independentY63/signed admission/coalescing/pair actual frame/vertical effects plus current consumer. Missing required provider operands yields INCOMPLETE->UNTESTED;unknown/recreated-insufficient rejection without separate actual native normal recovery remains INCOMPLETE,never PASS. Strict bool/int/range and current publication/identity gates reject malformed/wrong-profile/unit/fabricated-status/stale source operands. Actual8 Python unit methods with per-family mutation subcontrols,all15 CLI selectors/help and invalid O52 rejection PASS,15 pinned refs,frozen source. Synthetic validator fixtures explicitly not native evidence. NEXT emit actual required coverage native provider fields(GL queries,regime/face/delta/publisher aggregate debt/hot source/frame and prior incarnation),share real normal recovery for O46/O47 without allocator/test substitutes,then Release compile and actual runtime when GL session available. Existing pipeline validation retained. Genuine canonical current Release provenance/native source/owner/context joins and full original pair159/vertical86 remain OPEN. No new original cutoff;prior572/remaining245 unchanged. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds."
+      "next_action": "A05.N14.M04.II.B05 C07 actual coverage provider/shared recovery implemented and scoped runtime-qualified. Native emits genuine GL query/caps/profile,regime/signed face/delta/publisher aggregate debt/hot source/frame/prior incarnation values. Existing32-quanta real debt+mesh recovery extracted into same shared method used by unit source-observed scopes and native no-op observation scope;production callbacks unchanged,no synthetic native source-before-node claim. Original strict unknown/insufficient rejection remains separate from subsequent actual normal recovery. Validator now requires actual separate recovery operands/current corner data/inputs/identity/owner/generation and rejects poisoned or missing evidence. Actual9 Python unit methods/mutation controls PASS. Release unit compilation PASS,actual shared recovery controls2 and consumer first-refusal owner PASS;original pair positive79/80 arrays and actual step bits/same-frame1,next-frame2 effects PASS. User restored graphics driver;actual GL context restoration confirmed by physical tests. Current canonical bin/Cubatarium.exe built via required Release provenance wrapper;actual native O46,O47,O48,O49 all mandatory runtime/startup/normal shutdown/generation shutdown/build provenance/strict writer components PASS,no unexpected component FAIL. Exact config/qualified75-file source world/source restoration verified after every isolated no-relocation run. Independent71 immutable refs bind current source/canonical executable/route/report/driver/components. Scope is4 native coverage cases,not all15 native cases or B05/current whole817. NEXT resume original pair159 allocation refusal continuation with actual executed-step and both physical owner observations,retaining strict original producers/arrays/frame semantics;then vertical86. Existing source graph gates remain authoritative,never repeat executed publication or fabricate frame boundaries. Remaining native11 cases and full source/owner/context/passive/restoration joins still required before C07/C08 aggregate acceptance. Prior572 individual original positions/remaining245 unchanged;all original S0-S6 scope retained. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds."
     },
     {
       "id": "A06",
@@ -11442,5 +11507,70 @@
       "bytes": 4811
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-c07-coverage-wrapper-r1/checkpoint-c07-coverage-r1/b05-c07-coverage-wrapper-source.json"
+  },
+  "a05_n14_m04_b05_c07_coverage_native_provider_progress_2026_12_11": {
+    "status": "PASS_C07_SHARED_PROVIDER_RELEASE_CONTROLS_PAIR2_AND_CANONICAL_NATIVE4_SCOPED",
+    "actual_shared_recovery_controls_passed": 2,
+    "actual_consumer_first_refusal_passed": true,
+    "actual_pair_positives_passed": 2,
+    "original_pair_positive_array_size": 159,
+    "actual_canonical_native_cases": [
+      {
+        "case": 46,
+        "report": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-c07-provider-r1\\native-O46\\run\\record-writer-probe\\report.json",
+          "sha256": "bda67a77fd63d9a87c9c277d2db86e97087986029b9df426aadc9d1b3bbab5a9",
+          "bytes": 62509
+        },
+        "smoke_status": "UNTESTED"
+      },
+      {
+        "case": 47,
+        "report": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-c07-provider-r1\\native-O47\\run\\record-writer-probe\\report.json",
+          "sha256": "b3079ff28dfce810476b79a6d2e152fed0a479bb85f0bd0def45631e3fa9c5ce",
+          "bytes": 458650
+        },
+        "smoke_status": "UNTESTED"
+      },
+      {
+        "case": 48,
+        "report": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-c07-provider-r1\\native-O48\\run\\record-writer-probe\\report.json",
+          "sha256": "1dff29e48c51ce5fdc8527392d50deec1c225e3c681e0740728b0656eae6ef85",
+          "bytes": 3627
+        },
+        "smoke_status": "UNTESTED"
+      },
+      {
+        "case": 49,
+        "report": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-c07-provider-r1\\native-O49\\run\\record-writer-probe\\report.json",
+          "sha256": "9b131a831fe0861a9a1da2bb928e1de7bad80392213130c875e7fee61d77d31c",
+          "bytes": 3625
+        },
+        "smoke_status": "UNTESTED"
+      }
+    ],
+    "actual_canonical_native_case_count": 4,
+    "Python_unit_methods_passed": 9,
+    "GL_context_restored_verified": true,
+    "all15_native_cases_complete": false,
+    "original245_refusals_complete": false,
+    "unique_original_positions_with_pass_evidence": 572,
+    "remaining_original_physical_cutoffs": 245,
+    "full817_complete": false,
+    "native_complete": false,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "verified_reference_count": 71,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_COVERAGE_NATIVE_PROVIDER_PROGRESS_2026_12_11.json",
+      "sha256": "c3779850a8e6bf8feec0929db12b98b603c0a6e54d954bfe58c882925dc6c909",
+      "bytes": 6934
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-c07-provider-r1/checkpoint-c07-provider-r1/b05-c07-coverage-native-provider.json"
   }
 }
