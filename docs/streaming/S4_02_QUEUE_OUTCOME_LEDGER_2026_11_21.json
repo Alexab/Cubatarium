@@ -8508,5 +8508,14 @@
     },
     "status": "MEASURED_CALLBACK_LIGHT_INPUT2_CURRENT_TRANSIENT_UNKNOWN_CONTEXT",
     "B05_complete": false
+  },
+  "callback_edit_halo2_2026_12_11": {
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_CALLBACK_EDIT_HALO2_PROGRESS_2026_12_11.json",
+      "sha256": "ec17437b34ee8275fb10b2662618dd90528cc714ca4975cd7ba6815fbd3d1663",
+      "bytes": 46390
+    },
+    "status": "PARTIAL_EDIT_HALO2_TARGET_LIGHT_COMPLETE_COVERAGE_OPEN",
+    "B05_complete": false
   }
 }
