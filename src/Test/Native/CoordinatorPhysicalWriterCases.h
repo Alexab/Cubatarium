@@ -14,6 +14,24 @@ struct CoordinatorPhysicalWriterProbe
 {
   using Native=ColumnRecordNativeWriterProbe;
   using Json=Native::Json;
+  static Json PendingGpuLayout()
+  {
+    struct Original
+    {
+      glm::ivec3 coord{0};uint64_t sourceRevision{};ChunkMeshSnapshot snapshot;
+      std::unique_ptr<UPipelineCreditGuard> resultCredit,gpuCredit;
+      std::shared_ptr<const BlockDefinitionCatalog> inputCatalog;
+      std::unordered_map<BlockId,std::vector<CrossInstanceGpu>> crossCenters;
+      UChunkMeshCache::PendingGpuApply::Phase phase{};
+      std::chrono::steady_clock::time_point queuedAt{},phaseSince{};JobStageSpan stageTrace{};
+      bool transparent{},accepted_input_stale{},accepted_geom_stale{};
+      UGpuMeshPipeline::GpuApplyTicket ticket{};
+    };
+    using Current=UChunkMeshCache::PendingGpuApply;
+    return {{"original_bytes",sizeof(Original)},{"current_bytes",sizeof(Current)},
+      {"original_alignment",alignof(Original)},{"current_alignment",alignof(Current)},
+      {"same_fixed_footprint",sizeof(Original)==sizeof(Current)&&alignof(Original)==alignof(Current)},{"new_dynamic_owners",0}};
+  }
   static Json StorageLayout()
   {
     // Frozen pre-repair ticket declaration,used only to compare compiled ABI.
@@ -207,6 +225,9 @@ struct CoordinatorPhysicalWriterProbe
     const auto vertices=cache.GreedyVertexCountByChunk.find(coord);
     const auto resident=cache.GreedyCache.find(coord);
     bool returned=false;for(const auto &result:cache.ReturnedMeshResults_)returned|=result.coord==coord;
+    unsigned kick_notice=0;bool live_ticket=false;
+    for(const auto &packet:cache.PendingGpuApplies)if(packet.coord==coord)
+    {kick_notice=static_cast<unsigned>(packet.kick_notice_step);live_ticket|=packet.ticket.valid||packet.ticket.awaitingCounters;}
     const bool awaiting=cache.GeometryAwaitingLight_.find(coord)!=cache.GeometryAwaitingLight_.end();
     const bool cpu=cache.HasCpuMeshBuildInFlight(coord),gpu=mesh.IsPendingGpuApply(coord);
     const bool packed=cache.GpuDelivery_&&cache.GpuDelivery_->waiting&&cache.GpuDelivery_->pending.coord==coord;
@@ -215,6 +236,7 @@ struct CoordinatorPhysicalWriterProbe
       {"returned_result",returned},{"awaiting_light",awaiting},{"cpu_result",cpu},{"pending_gpu",gpu},
       {"packed_delivery",packed},{"publication_notice_stages",notices},
       {"cpu_fallback_latched",cache.CpuMeshRecovery.count(coord)!=0},
+      {"kick_notice_step",kick_notice},{"gpu_ticket_retained",live_ticket},
       {"active_identity",active!=cache.ActiveMeshSourceRevision.end()},
       {"active_revision",active==cache.ActiveMeshSourceRevision.end()?0:active->second},
       {"delivery_batches",delivery?cache.SynchronousMeshDelivery_->batches.size():0},

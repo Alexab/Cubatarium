@@ -45,7 +45,9 @@ inline Json Run(int selected,int prefix)
     Shared::Native::Require(Shared::Implemented(selected)&&prefix>=-1,"original O37/O38 membership and registered refusal prefix");
     Shared::Callbacks::Regime regime(false);Shared::Native::Deadline deadline;Shared::Fixture f;
     try{Shared::Configure(f,selected);}catch(...){out["gl"]=f.gl;out["before"]=f.prepared;throw;}
-    out["gl"]=f.gl;out["before"]=f.prepared;auto &w=f.physical.world;
+    out["gl"]=f.gl;out["before"]=f.prepared;out["pending_gpu_layout"]=Shared::Callbacks::PendingGpuLayout();
+    Shared::Native::Require(out["pending_gpu_layout"]["same_fixed_footprint"],"GPU kick notice uses existing packet padding");
+    auto &w=f.physical.world;
     auto &owner=const_cast<UWorldStreaming *>(w.GetStreamingService())->GetEmergeCoordinator();
     Witness watch{w,w.GetColumnRecords(),owner,w.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()};
     watch.expected=Shared::Full(f)?ColumnRecordProducerKind::CoordinatorPublishProgress:ColumnRecordProducerKind::CoordinatorLitCommitted;

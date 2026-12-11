@@ -1601,6 +1601,8 @@ private:
     bool accepted_input_stale{false};
     /// Sysreset v6: geom-stale Accept (not light) — dark reject + light-fresh.
     bool accepted_geom_stale{false};
+    enum class KickNoticeStep : uint8_t { None, Stage, Extract, Progress };
+    KickNoticeStep kick_notice_step{KickNoticeStep::None};
     UGpuMeshPipeline::GpuApplyTicket ticket{};
   };
   struct PackedGpuDelivery
@@ -1618,6 +1620,7 @@ private:
   void RequestPackedSettingsRetirement();
   void EnsureGpuPipeline();
   void ReleasePendingGpuTicket(PendingGpuApply &pending);
+  bool TryDispatchGpuKickNotice(PendingGpuApply &pending);
   void ResetGpuDelivery();
   void DropGpuDelivery(glm::ivec3 coord);
   bool PublishGpuDelivery(const UBlockWorld &world, UBlockRegistry &registry,

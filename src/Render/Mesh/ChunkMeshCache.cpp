@@ -5784,6 +5784,7 @@ void UChunkMeshCache::RequestPackedSettingsRetirement()
 
 void UChunkMeshCache::ReleasePendingGpuTicket(PendingGpuApply &pending)
 {
+  pending.kick_notice_step = PendingGpuApply::KickNoticeStep::None;
   // valid describes usable compute output, not ownership of the staging slot.
   // Counter/readback failures can invalidate output before the cache cancels
   // it.
@@ -5799,6 +5800,35 @@ void UChunkMeshCache::ReleasePendingGpuTicket(PendingGpuApply &pending)
   if (GpuPipeline)
     GpuPipeline->ReleaseReadbackSlot(pending.ticket);
   pending.ticket = {};
+}
+
+bool UChunkMeshCache::TryDispatchGpuKickNotice(PendingGpuApply &pending)
+{
+  using Step = PendingGpuApply::KickNoticeStep;
+  try
+  {
+    if (pending.kick_notice_step == Step::Stage)
+    {
+      if (pending.stageTrace.job_id != 0)
+        NoteMeshJobStage(pending.stageTrace, JobStage::GpuKicked);
+      pending.kick_notice_step = Step::Extract;
+    }
+    if (pending.kick_notice_step == Step::Extract)
+    {
+      GpuExtractInFlight.insert(pending.coord);
+      pending.kick_notice_step = Step::Progress;
+    }
+    if (pending.kick_notice_step == Step::Progress)
+    {
+      NoteGpuPipelineProgress(pending.coord);
+      pending.kick_notice_step = Step::None;
+    }
+  }
+  catch (const std::bad_alloc &)
+  {
+    return false;
+  }
+  return true;
 }
 
 void UChunkMeshCache::ResetGpuDelivery()
@@ -8843,6 +8873,8 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
         GpuExtractInFlight.erase(retired_coord);
       continue;
     }
+    if (!TryDispatchGpuKickNotice(pending_ref))
+      return end_range_refusal(finish_pass_t0);
     const auto counter_profile_t0 = gpu_process_profile_sample
                                         ? GpuProfileClock::now()
                                         : GpuProfileClock::time_point{};
@@ -8996,6 +9028,8 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
       continue;
     }
 
+    if (!TryDispatchGpuKickNotice(pending_ref))
+      return end_range_refusal(finish_pass_t0);
     GpuMeshProcessResult gpu_result;
     gpu_result.success = true;
     gpu_result.slotIndex = pending_ref.ticket.slotIndex;
@@ -9440,21 +9474,26 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
                                    JobTerminalReason::GpuPipelineFailed);
       continue;
     }
-    if (pending.stageTrace.job_id != 0)
-    {
-      NoteMeshJobStage(pending.stageTrace, JobStage::GpuKicked);
-    }
     pending.transparent = has_transparent;
     pending.phase = pending.ticket.awaitingCounters
                         ? PendingGpuApply::Phase::Dispatched
                         : PendingGpuApply::Phase::Kicked;
     pending.phaseSince = GpuProfileClock::now();
-    const glm::ivec3 kicked_coord = pending.coord;
+    pending.kick_notice_step = PendingGpuApply::KickNoticeStep::Stage;
     PendingGpuApplies.push_back(std::move(pending));
     TouchPendingGpuIndex();
-    GpuExtractInFlight.insert(kicked_coord);
-    NoteGpuPipelineProgress(kicked_coord);
     ++kicked;
+    if (!TryDispatchGpuKickNotice(PendingGpuApplies.back()))
+    {
+      local_gpu_kick_ms += std::chrono::duration<double, std::milli>(
+          std::chrono::high_resolution_clock::now() - kick_pass_t0).count();
+      LastGpuKickN += kicked;
+      LastGpuFinishN += finished;
+      LastGpuFinishWatchRimN_ = gpu_finish_watch_rim_n;
+      LastMeshGpuKickMs += local_gpu_kick_ms;
+      LastMeshGpuFinishMs += local_gpu_finish_ms;
+      return processed;
+    }
     if (debt_kick_quota)
     {
       ++debt_forced_kicks;
@@ -9526,6 +9565,8 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
         continue;
       }
 
+      if (!TryDispatchGpuKickNotice(pending_ref))
+        return end_range_refusal(second_finish_pass_t0);
       GpuMeshProcessResult gpu_result;
       gpu_result.success = true;
       gpu_result.slotIndex = pending_ref.ticket.slotIndex;
