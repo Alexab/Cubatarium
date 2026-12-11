@@ -1146,7 +1146,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "A05.N14.M04.II.B05 separate unknown/insufficient normal recovery controls implemented without changing original producer/positive predicates or arrays. Release build PASS after correcting private consumer call through existing friend fixture;historical compile FAIL retained. Actual first O46 control FAIL preserved and independently verified19 refs:strict original unknown rejection PASS,publisher coverage0/desire0,no publisher face debt/membership,target peer mask1 wait0 stays in actual queue103 through8 existing DrainFaceDebtRepairs+mesh quanta. Actual publisher current pub2;target becomes current successor pub2 in quantum2,but target coverage0/desired1 and peer mask1 remain. No actual generation assignment,new debt admission/edit/reissue or callback replacement. Combined data-preserved flag becomes false only in quantum6;it includes retained corner publication equality,so do NOT claim voxel data loss from combined flag. O47 control not executed after first failure. NEXT read-only operand map:actual publisher and target HasMeshSatisfyingColumnReady/HasStablePublishedFaceDebt,physical/demand desired/published geom/light,identity/settlement/inputs/held/owners;decompose voxel/accepted corner identity/emerge/publication flag. Determine exact source->queue->owner->consumer gating before production changes;one actual no-fault control result is not a storage-refusal failure. Original512 individual physical positions remain accepted;remaining305 unchanged,original O46/O47 cutoffs60 not yet run. Then original pair159 and vertical86 plus full joins. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds.",
+  "next_action": "A05.N14.M04.II.B05 exact O46 producer/queue/owner/consumer operand map PASS18 refs,actual normal recovery control remains FAIL. Read-only instrumentation produces identical actual Report/queue states in all8 quanta versus prior control. Publisher has actual current drawable/mesh-ready publication,geometry3 and light1 physically/demand-published,current inputs/identity,no dirty/retained/inflight/capture/GPU/held owner;desired geom/light/coverage0,published coverage0,face debt0,no repair queue membership. Target stable face debt1,desired coverage1,published0 remains in queue103. DrainFaceDebtRepairs correctly rejects peer_gen0 and stable-pair path requires peer itself carry stable debt,so drawable peer without coverage request never receives a real coverage-producing admission. Both target/corner voxel IDs remain8 and accepted corner record/VoxelsReady unchanged throughout;combined data flag changes at quantum6 solely because normal dependency maintenance republishes corner1->2,not voxel loss. NEXT finite production contract:when a real subscriber waits on actual loaded current drawable peer with unknown coverage and no outstanding coverage desire/debt/active attempt,derive a genuine request through existing cache.NoteFaceDebt only if all6 real peers loaded;never assign generation/readiness or bypass current input/identity gates. Keep coordinate at original queue front across fallible work and requeue-before-pop;quiet bad_alloc retains executable owner,not only set membership. No new fields/dynamic owners. Original source callbacks/positive rejection behavior/arrays must remain unchanged,including intentionally empty unknown publisher during bootstrap. Verify separate normal controls,all affected coverage13 original positives exact,focused consumer admission refusal owner,then original O46/O47 cutoffs60 and pair159/vertical86. No production hypothesis accepted yet;remaining305/512 prior positions unchanged. Full current aggregate/source/recovery/native qualification OPEN. Keep callback-only31 physical consumers,same-call recovery source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -7823,5 +7823,32 @@
       "bytes": 6078
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-rejected-recovery-controls-r2/checkpoint-control-r2/b05-rejected-recovery-controls.json"
+  },
+  "a05_n14_m04_b05_rejected_recovery_operands_progress_2026_12_11": {
+    "status": "PASS_EXACT_O46_NORMAL_RECOVERY_OPERAND_MAP_ACTUAL_FAILURE_OPEN",
+    "identical_prior_control_stages": true,
+    "actual_rejection_controls": 1,
+    "actual_recovery_controls_passed": 0,
+    "actual_publisher_drawable_current_mesh_ready": true,
+    "publisher_unknown_no_coverage_request_or_face_debt": true,
+    "subscriber_unknown_face_debt_keeps_actual_queue_owner": true,
+    "actual_voxel_and_corner_record_preserved": true,
+    "combined_data_flag_only_corner_republication": true,
+    "full817_complete": false,
+    "native_complete": false,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "prior_unique_original_positions_with_pass_evidence": 512,
+    "unique_original_positions_with_pass_evidence": 512,
+    "remaining_original_physical_cutoffs": 305,
+    "verified_reference_count": 18,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_REJECTED_RECOVERY_OPERANDS_PROGRESS_2026_12_11.json",
+      "sha256": "ba6950db96944180bb699110693f6815ea4a409f2a41688c3205606324bbdead",
+      "bytes": 5316
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-rejected-recovery-operands-r1/checkpoint-operands-r1/b05-rejected-recovery-operands.json"
   }
 }
