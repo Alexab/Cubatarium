@@ -14017,5 +14017,14 @@
     },
     "status": "PASS_OFFLINE_STRUCTURE_AND_CONTROLS_C_MATRIX_EXECUTION_OPEN",
     "packages_closed": 0
+  },
+  "prelaunch_contract_preparation_2026_12_11": {
+    "certificate": {
+      "path": "docs/streaming/PRELAUNCH_CONTRACT_PROGRESS_2026_12_11.json",
+      "sha256": "94d2bb3a7ca6ffbbe8ae8c55fd3be0146055333a8fb3c152bab3219417f41af5",
+      "bytes": 2220
+    },
+    "status": "PASS_DECISION_PACKET_STRUCTURE_CONTRACTS_OPEN",
+    "packages_closed": 0
   }
 }

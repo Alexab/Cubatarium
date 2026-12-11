@@ -64,9 +64,11 @@
     {
       "id": "C_PROVIDER",
       "step": "A10",
-      "status": "UNSPECIFIED_FINAL_PROOF_METHOD",
+      "status": "FINITE_METHOD_TABLE_PROPOSED_PROVIDER_BOUND_GAPS_OPEN",
       "deliverable": "Конечная таблица исходное обязательство→поддерживаемый domain→метод доказательства→PASS/FAIL для provider/UNATTRIBUTED. Никакого нового перечисления OS/disk objects и никакого снижения исходного критерия.",
-      "source": "docs/streaming/S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json"
+      "source": "docs/streaming/S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json",
+      "prior_status": "UNSPECIFIED_FINAL_PROOF_METHOD",
+      "proposal": "docs/streaming/S4_02_A10_PROVIDER_PROOF_METHOD_2026_12_11.json"
     },
     {
       "id": "C_MATRIX",
@@ -81,9 +83,11 @@
     {
       "id": "C_PERFORMANCE",
       "step": "V12",
-      "status": "NUMERIC_PRELAUNCH_APPROVAL_PENDING",
+      "status": "DECISION_PACKET_READY_NUMERIC_APPROVAL_OPEN",
       "deliverable": "Утверждённые frontier maximum_ms/maximum_baseline_ratio/minimum_steady_periods, остальные метрики и run protocol до candidate.",
-      "source": "docs/streaming/S6_06_FRONTIER_BASELINE_QUALIFICATION_2026_11_30.json"
+      "source": "docs/streaming/S6_06_FRONTIER_BASELINE_QUALIFICATION_2026_11_30.json",
+      "prior_status": "NUMERIC_PRELAUNCH_APPROVAL_PENDING",
+      "proposal": "docs/streaming/S6_PERFORMANCE_PRELAUNCH_DECISION_2026_12_11.json"
     }
   ],
   "execution_policy": {
@@ -159,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "V01/V12/A10: конечные предложения контрактов и scoped reuse/deduplication table; затем текущий A05.N14.M04.II.B05 по сохранённой карте зависимостей.",
+    "immediate_primary": "A05.N14.M04.II.B05 bounded remaining consumer/source/control work; prelaunch V12/A10/C_MATRIX proposals prepared, decisions remain open.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -7632,7 +7636,7 @@
       "id": "A10",
       "package": "S4.02",
       "title": "Закрыть конечный provider/platform контракт и matched totals",
-      "status": "NEEDS_ACCEPTANCE_CONTRACT",
+      "status": "IN_PROGRESS_FINITE_PROPOSAL_EVIDENCE_OPEN",
       "depends_on": [
         "A09"
       ],
@@ -7644,14 +7648,16 @@
       ],
       "source_refs": [
         "docs/streaming/S4_02_E12_W81_FLAT_SEARCH_PROVIDER_BOUNDARY_2026_11_30.json",
-        "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json"
+        "docs/streaming/S4_02_QUEUE_OUTCOME_LEDGER_2026_11_21.json",
+        "docs/streaming/S4_02_A10_PROVIDER_PROOF_METHOD_2026_12_11.json"
       ],
       "case_ids": [],
       "closure_receipt": null,
       "attempt_log": [],
       "actual_active_seconds": null,
       "build_seconds": null,
-      "verification_seconds": null
+      "verification_seconds": null,
+      "prior_status": "NEEDS_ACCEPTANCE_CONTRACT"
     },
     {
       "id": "A11",
@@ -8056,7 +8062,7 @@
       "id": "V12",
       "package": "S6.06",
       "title": "Утвердить численные критерии и matched protocol",
-      "status": "NEEDS_NUMERIC_APPROVAL",
+      "status": "DECISION_PACKET_PREPARED_NUMERIC_REVIEW_PENDING",
       "depends_on": [
         "V01"
       ],
@@ -8068,14 +8074,16 @@
       ],
       "source_refs": [
         "docs/streaming/S6_06_FRONTIER_BASELINE_QUALIFICATION_2026_11_30.json",
-        "docs/streaming/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json"
+        "docs/streaming/ENGINE_REMEDIATION_FINISH_CHECKLIST_2026_11_20.json",
+        "docs/streaming/S6_PERFORMANCE_PRELAUNCH_DECISION_2026_12_11.json"
       ],
       "case_ids": [],
       "closure_receipt": null,
       "attempt_log": [],
       "actual_active_seconds": null,
       "build_seconds": null,
-      "verification_seconds": null
+      "verification_seconds": null,
+      "prior_status": "NEEDS_NUMERIC_APPROVAL"
     },
     {
       "id": "V13",
@@ -11641,7 +11649,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "Prepare finite V12 numerical decision packet and A10 provider proof table, preserving unknown values until genuine approval; then resolve candidate M_* bindings and evidence reuse. Continue saved B05 six remaining callback dependencies after contract preparation. No full audit, invented PASS or threshold reduction.",
+  "next_action": "Continue independent saved B05 work in finite batches while V12 preference/contract review is pending. Reuse25 callback target positives and existing817/15 evidence only with relevant dependency joins; do not launch performance candidate or new OS/disk enumeration. Next focused B05 gates: four hold cases0/1/3/4 and peer-debt10/11 with exact remaining face2/4 owners/proofs, then joins/C06/C08.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -11752,5 +11760,15 @@
     "status": "PASS_OFFLINE_STRUCTURE_AND_CONTROLS_C_MATRIX_EXECUTION_OPEN",
     "packages_closed": 0
   },
-  "prior_next_action_before_matrix_contract_2026_12_11": "Исполнить утверждённые OPT01-OPT04: подготовить конкретные конечные C_MATRIX/V01, V12 prelaunch/repeats и A10 provider proof предложения и таблицу повторного использования/дублей. Сохранить всю исходную приёмку и принятый evidence. После контрактной подготовки закрывать текущий B05 пакетно: hold0/1/3/4 и peer-debt10/11, затем joins/C06/C08; далее существующий граф A/V и frozen final matrix. Никакого повторного полного аудита, OS/disk enumeration, ослабления порогов или объявления INCOMPLETE как PASS."
+  "prior_next_action_before_matrix_contract_2026_12_11": "Исполнить утверждённые OPT01-OPT04: подготовить конкретные конечные C_MATRIX/V01, V12 prelaunch/repeats и A10 provider proof предложения и таблицу повторного использования/дублей. Сохранить всю исходную приёмку и принятый evidence. После контрактной подготовки закрывать текущий B05 пакетно: hold0/1/3/4 и peer-debt10/11, затем joins/C06/C08; далее существующий граф A/V и frozen final matrix. Никакого повторного полного аудита, OS/disk enumeration, ослабления порогов или объявления INCOMPLETE как PASS.",
+  "prelaunch_contract_progress_2026_12_11": {
+    "certificate": {
+      "path": "docs/streaming/PRELAUNCH_CONTRACT_PROGRESS_2026_12_11.json",
+      "sha256": "94d2bb3a7ca6ffbbe8ae8c55fd3be0146055333a8fb3c152bab3219417f41af5",
+      "bytes": 2220
+    },
+    "status": "PASS_DECISION_PACKET_STRUCTURE_CONTRACTS_OPEN",
+    "packages_closed": 0
+  },
+  "prior_next_action_before_prelaunch_packets_2026_12_11": "Prepare finite V12 numerical decision packet and A10 provider proof table, preserving unknown values until genuine approval; then resolve candidate M_* bindings and evidence reuse. Continue saved B05 six remaining callback dependencies after contract preparation. No full audit, invented PASS or threshold reduction."
 }
