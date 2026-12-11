@@ -69,10 +69,11 @@ def main():
     assert text[text.index('int main()'):].replace('  CheckRepairPolicyDistancePipeline();\n','')==old('src/Test/TerrainMeshDirtySeamTest.cpp')[old('src/Test/TerrainMeshDirtySeamTest.cpp').index('int main()'):]
     for name in ('LitApplyColumnInput','MeshWorkAdmissionInput','FrameStreamingBudgetInput','MemoryBudgetSample','RingReadinessInputs'):assert 'decltype(cutum::'+name+'{}.' in text
     assert 'ShouldMarkMissingOnceOnLitReady(true,true,0,lit.focus_horiz,true,4)' in text and 'IsMissFirstMeshClass(true,5,admission.nearest_miss_horiz)' in text
-    mapping=read(R/contract['source_map']);plan=read(R/'docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json');prior_ids=set(plan['steps'][4]['live_domain_execution_contract']['record_only_source_execution']['boundary_repair_execution']['numeric_resolution_ledger']['resolved_candidate_ids'])
+    mapping=read(R/contract['source_map']);prior_ids=set()
+    for name in ('S4_02_M05_BLOCK_BANDS_PROGRESS_2026_12_11.json','S4_02_M05_DIRECT_DISTANCE_PROGRESS_2026_12_11.json'):
+        prior_ids.update(read(R/'docs/streaming'/name)['resolved_source_candidates'])
+    assert len(prior_ids)==16
     selected=[(i,x) for i,x in enumerate(mapping['numeric_transform_candidates'],1) if i not in prior_ids and x['expression'].startswith('std::abs')];assert len(selected)==38
-    # Plan is mutable navigation, not an immutable proof leaf.
-    ctx['REFS'].pop(str(R/'docs/streaming/ENGINE_REMEDIATION_REMAINING_PLAN_2026_12_03.json'),None)
     negatives=[]
     for name in ('missing-pipeline-count','wrong-pipeline-count','narrow-header','timeout'):
         try:
