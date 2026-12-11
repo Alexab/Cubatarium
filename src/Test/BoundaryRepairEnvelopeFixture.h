@@ -10,6 +10,7 @@ namespace cutum
 struct BoundaryRepairEnvelopeProbe
 {
   using Json=nlohmann::json;
+  static Json RunPricing();
   static inline std::array<size_t,128> Requests{};
   static inline size_t RequestCount{};
   static void Observe(size_t bytes) noexcept

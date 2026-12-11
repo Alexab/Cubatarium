@@ -1591,7 +1591,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             const auto peer_block_origin = RepairChunkBlockOrigin(peer);
             if (!peer_block_origin)
               continue; // Preserve overlay debt before admission/coalescing.
-            if (!SeaSeamRemeshCoalesceCols.insert(peer).second)
+            if (!TryCoalesceSeaSeamRemesh(peer))
             {
               continue;
             }
@@ -7668,7 +7668,7 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks10()
           {
             continue;
           }
-          if (!SeaSeamRemeshCoalesceCols.insert(n).second)
+          if (!TryCoalesceSeaSeamRemesh(n))
           {
             continue;
           }
@@ -7806,7 +7806,7 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks10()
           {
             continue;
           }
-          if (!SeaSeamRemeshCoalesceCols.insert(n).second)
+          if (!TryCoalesceSeaSeamRemesh(n))
           {
             continue;
           }

@@ -66,6 +66,10 @@ public:
                                   UColumnFlowExecutor &executor);
 
 private:
+  bool TryCoalesceSeaSeamRemesh(glm::ivec3 coord)
+  {
+    return SeaSeamRemeshCoalesceCols.insert(coord).second;
+  }
   ColumnRecordBirthProducer MakeRecordBirthProducer(UWorld &world,
       ColumnRecordProducerKind kind,const glm::ivec3 &input,glm::ivec3 position,
       uint64_t detail=0,uint64_t dependency=0,uint64_t required=0) const noexcept;

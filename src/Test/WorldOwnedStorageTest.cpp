@@ -32,6 +32,7 @@
 #include "Test/ColumnFlowSourceContextFixture.h"
 #include "Test/ColumnRecordSourceLifecycleFixture.h"
 #include "Test/BoundaryRepairEnvelopeFixture.h"
+#include "Test/BoundaryRepairOwnerPricingFixture.h"
 #include "Test/ColumnCoordinatorSourceContextFixture.h"
 #include "Test/ColumnCoordinatorRecordWriterFixture.h"
 #include "Test/ColumnCoordinatorActualWriterFixture.h"
@@ -376,6 +377,11 @@ int main(int argc,char **argv){
     if(argc==3&&(std::string(argv[1])=="--column-record-source-lifecycle-baseline"||std::string(argv[1])=="--column-record-source-lifecycle"))
     {
       const auto result=cutum::CooperativeTerrainLifecycleSourceProbe::RunRecordSourceLifecycle(argv[2],std::string(argv[1])=="--column-record-source-lifecycle");
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
+    if(argc==3&&std::string(argv[1])=="--boundary-repair-owner-pricing")
+    {
+      const auto result=cutum::BoundaryRepairEnvelopeProbe::RunPricing();
       std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
     }
     if(argc==3&&std::string(argv[1])=="--boundary-repair-envelope")

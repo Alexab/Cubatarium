@@ -1,0 +1,79 @@
+{
+  "status": "REGISTERED_BEFORE_C03_OWNER_PRICING_CHANGES",
+  "path": "S4.02/A05/N14/M05/C03",
+  "baseline_head": "3c1dc134675154377792a862186a1cd1388be6f6",
+  "parent": "S4_02_N14_M05_BOUNDARY_CONTRACT_2026_12_11.json",
+  "accepted_predecessor": "S4_02_M05_C02_COMMITTED_ACCEPTANCE_2026_12_11.json",
+  "reused_exact_key": "S4_02_N14_M05_EXACT_KEY_PROGRESS_2026_12_11.json",
+  "scope": "Full actual coalescing owner pricing and shared real mutator at all3 production source ingresses. No new fields,quota,count bound or callback-body simulation. C04 physical producer/callback/queue execution and C05 lifecycle9 remain separate mandatory gates.",
+  "cases": [
+    {
+      "id": "P01",
+      "gate": "Pinned supported STL source layout;actual key/container/coordinator inline sizes;container shell counted inside coordinator only once."
+    },
+    {
+      "id": "P02",
+      "gate": "Observe actual coordinator construction from first request;source model of all6 default hash owners matches exact constructor live requests;coalescing sentinel/buckets separately priced. Empty deque has no allocator storage in this pinned constructor;any discrepancy fails."
+    },
+    {
+      "id": "P03",
+      "gate": "Actual shared production coalescing mutator admits original14 signed/collision keys;source Hash(owner) agrees with observed full current requests after each insertion including initial buckets/sentinel and rehash replacement. Exact old/current overlap explicitly retained."
+    },
+    {
+      "id": "P04",
+      "gate": "Duplicate calls allocate0,all3 actual source sites invoke the same private mutator;original exact membership route retained. Source bindings are not advertised as executed callbacks."
+    },
+    {
+      "id": "P05",
+      "gate": "Actual BeginFrame clear releases nodes,retains exact buckets/sentinel;no allocations after explicitly prewarming separately owned global Flow executor outside measured epoch. Same key readmitted next frame."
+    },
+    {
+      "id": "P06",
+      "gate": "All15 original insertion request cutoffs on fresh coordinator under real ordinary allocation refusal;prior membership and exact source price preserved;identical retry completes14;actual destructor leaves live0/blocks0."
+    },
+    {
+      "id": "P07",
+      "gate": "Every measured actual constructor request refused in fresh owner;partial constructor unwinds0;identical construction retry/destruction leaves0. Queries allocate0 under persistent refusal."
+    },
+    {
+      "id": "P08",
+      "gate": "New pricing route plus original exact-key/common/lifecycle Release routes,current canonical provenance;independent raw/source/price/ingress verifier and negative controls;receipt/index/ledger/commit witness. C03 only if all original gates proved;C04-C08/full S0-S6 remain OPEN."
+    }
+  ],
+  "targets": [
+    "world_owned_storage_test"
+  ],
+  "routes": [
+    "--boundary-repair-owner-pricing",
+    "--boundary-repair-envelope",
+    "--column-record-birth-source",
+    "--column-record-source-lifecycle"
+  ],
+  "build": [
+    "cmake",
+    "--build",
+    "build/desktop-msvc",
+    "--config",
+    "Release",
+    "--target",
+    "world_owned_storage_test",
+    "--parallel",
+    "8"
+  ],
+  "canonical": [
+    "python",
+    "-B",
+    "tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "each_route": 1200,
+    "canonical_build": 2400,
+    "reader": 1200
+  },
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m05-c03-owner-pricing-r1",
+  "C03_complete": false,
+  "M05_complete": false,
+  "N14_complete": false,
+  "full_S0_S6_complete": false
+}
