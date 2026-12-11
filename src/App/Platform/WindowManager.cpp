@@ -803,6 +803,11 @@ bool UWindowManager::Initialize(int width, int height, const char *title,
     return false;
   }
 
+  const char *writer_path = std::getenv("CUBA_FLIGHT_QA_RECORD_WRITERS");
+  const char *writer_case = std::getenv("CUBA_FLIGHT_QA_RECORD_WRITER_CASE");
+  const bool coordinator_gpu_qa = writer_path && *writer_path && writer_case &&
+      std::string(writer_case) == "coordinator-O37";
+
   auto createWindow = [&](bool multisample) -> GLFWwindow *
   {
     glfwDefaultWindowHints();
@@ -811,7 +816,7 @@ bool UWindowManager::Initialize(int width, int height, const char *title,
     {
       glfwWindowHint(GLFW_FOCUS_ON_SHOW, GLFW_TRUE);
     }
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, coordinator_gpu_qa ? 4 : 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     if (multisample)
@@ -842,6 +847,7 @@ bool UWindowManager::Initialize(int width, int height, const char *title,
   {
     CubatariumLogError(
         "Window",
+        coordinator_gpu_qa ? "Failed to create required QA OpenGL 4.3 Core window." :
         "Failed to create OpenGL 3.3 window. Install or update your GPU "
         "driver (OpenGL 3.3 Core required).");
     glfwTerminate();
