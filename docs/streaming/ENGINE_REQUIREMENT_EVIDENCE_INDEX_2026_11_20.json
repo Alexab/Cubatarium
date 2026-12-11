@@ -13936,5 +13936,14 @@
     },
     "status": "FAIL_PEER_EDIT_FIXTURE_UNSUPPORTED_VERTICAL_RANGE",
     "B05_complete": false
+  },
+  "callback_peer_edit2_r2_2026_12_11": {
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_CALLBACK_PEER_EDIT2_R2_PROGRESS_2026_12_11.json",
+      "sha256": "c32dd6081f1d8d5092f74b31b01cbf9f7ecd6f65c9cc8b493421e2d22140111d",
+      "bytes": 20908
+    },
+    "status": "INCOMPLETE_PEER_EDIT2_LIGHT_SETTLED_MESH_OWNER_MAP_REQUIRED",
+    "B05_complete": false
   }
 }
