@@ -13945,5 +13945,14 @@
     },
     "status": "INCOMPLETE_PEER_EDIT2_LIGHT_SETTLED_MESH_OWNER_MAP_REQUIRED",
     "B05_complete": false
+  },
+  "callback_owner2_2026_12_11": {
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_CALLBACK_OWNER2_PROGRESS_2026_12_11.json",
+      "sha256": "4a351e9dab0c4af8399f8528cc6bd6cc6fbfc702fc3bb13569d9bcf09c011cab",
+      "bytes": 33388
+    },
+    "status": "MEASURED_CALLBACK_OWNER2_RETAINED_GEOMETRY_CONSUMER_SKIPPED",
+    "B05_complete": false
   }
 }
