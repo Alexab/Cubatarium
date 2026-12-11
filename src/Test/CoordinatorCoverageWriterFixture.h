@@ -74,35 +74,9 @@ inline Json RunSatisfiedAckControls()
 }
 inline Json RecoverRejected(Shared::Fixture &f)
 {
-  auto &w=f.world;auto &mesh=w.GetMeshService();using Owners=CoordinatorPhysicalWriterProbe;
-  const auto initial=Owners::DeliveryOwners(w,f.publisher);Json out={{"complete",false},{"stages",Json::array()},{"before_owner",initial}};
+  auto &w=f.world;auto &mesh=w.GetMeshService();
   coordinator_physical_writer_fixture::Witness recovery{w,w.GetColumnRecords(),Shared::Owner(w),mesh.GetCache().GetCaptureStore().WorldEpoch()};
-  for(unsigned n=0;n<32;++n)
-  {
-    Shared::InTime(f);Json stage={{"before",Shared::Report(Shared::Capture(f))},{"debt_before",Shared::DebtRepairState(f)}};
-    stage["publisher_gate_before"]=Shared::BootstrapOperands(f,f.publisher);stage["target_gate_before"]=Shared::BootstrapOperands(f,f.target);
-    stage["data_before"]=Shared::DataOperands(f);stage["publisher_peers_before"]=Shared::PublisherPeerOperands(f);
-    {coordinator_physical_writer_fixture::Witness::Scope observed(recovery);Shared::ConsumeDebtRepairs(f,125);}
-    stage["after_debt"]=Shared::Report(Shared::Capture(f));stage["debt_after"]=Shared::DebtRepairState(f);
-    UFrameDeadline::Get().BeginFrame(50);
-    {coordinator_physical_writer_fixture::Witness::Scope observed(recovery);
-      mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),8,8,true,8,50.0,true);}
-    const auto &tick=mesh.GetLastRebuildTickStats();stage["tick"]={{"completed",tick.Completed},{"scheduled",tick.Scheduled},{"sync_rebuilt",tick.SyncRebuilt}};
-    const auto state=Shared::Capture(f);stage["after_mesh"]=Shared::Report(state);
-    stage["publisher_gate_after"]=Shared::BootstrapOperands(f,f.publisher);stage["target_gate_after"]=Shared::BootstrapOperands(f,f.target);
-    stage["data_after"]=Shared::DataOperands(f);stage["publisher_peers_after"]=Shared::PublisherPeerOperands(f);out["stages"].push_back(std::move(stage));
-    const auto owner=Owners::DeliveryOwners(w,f.publisher);
-    const auto data=Shared::DataOperands(f);
-    const bool accepted_data=data["target_voxel"]==8&&data["corner_voxel"]==8&&data["corner_record_same"]&&data["corner_voxels_ready"]&&
-      data["corner_current"]&&data["corner_inputs_current"]&&data["corner_publication"].get<uint32_t>()>=f.retained_publication;
-    out["accepted_data_after_maintenance"]=accepted_data;
-    const bool complete=accepted_data&&state.accepted_record&&state.publisher_drawable&&state.publisher_current&&state.target_current&&
-      state.target_publication>f.before.target_publication&&(state.target_peer_mask&(1u<<f.face))==0&&state.target_wait==0&&
-      (f.selected!=46||state.publisher_coverage>=f.before.target_wait)&&
-      owner["incarnation"]==initial["incarnation"]&&owner["world_epoch"]==initial["world_epoch"];
-    out["rounds"]=n+1;out["after"]=Shared::Report(state);out["after_owner"]=owner;out["debt_after"]=Shared::DebtRepairState(f);
-    if(complete){out["complete"]=true;break;}
-  }
+  auto out=Shared::RecoverRejectedShared(f,recovery);
   out["source_before_node"]=recovery.semantic;out["record_node_requests"]=recovery.nodes;
   out["complete"]=bool(out["complete"])&&recovery.semantic;return out;
 }

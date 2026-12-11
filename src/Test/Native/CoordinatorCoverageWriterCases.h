@@ -3,6 +3,7 @@
 #include "World/Streaming/SeaSeamRemeshPolicy.h"
 #include "World/Mesh/Contracts/MeshNeighborPolicy.h"
 #include <algorithm>
+#include "Render/GlIncludes.h"
 
 namespace cutum
 {
@@ -248,6 +249,49 @@ struct CoordinatorCoverageWriterProbe
     if(f.selected==40)out["complete"]=bool(out["complete"])&&state.other_y_mask==63;
     return out;
   }
+  struct NativeObservation { struct Scope { explicit Scope(NativeObservation &) {} }; };
+  template<class Observer>
+  static Json RecoverRejectedShared(Fixture &f,Observer &observer)
+  {
+  auto &w=f.world;auto &mesh=w.GetMeshService();using Owners=CoordinatorPhysicalWriterProbe;
+  const auto initial=Owners::DeliveryOwners(w,f.publisher);Json out={{"complete",false},{"stages",Json::array()},{"before_owner",initial}};
+  for(unsigned n=0;n<32;++n)
+  {
+    InTime(f);Json stage={{"before",Report(Capture(f))},{"debt_before",DebtRepairState(f)}};
+    stage["publisher_gate_before"]=BootstrapOperands(f,f.publisher);stage["target_gate_before"]=BootstrapOperands(f,f.target);
+    stage["data_before"]=DataOperands(f);stage["publisher_peers_before"]=PublisherPeerOperands(f);
+    {typename Observer::Scope observed(observer);ConsumeDebtRepairs(f,125);}
+    stage["after_debt"]=Report(Capture(f));stage["debt_after"]=DebtRepairState(f);
+    UFrameDeadline::Get().BeginFrame(50);
+    {typename Observer::Scope observed(observer);
+      mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),8,8,true,8,50.0,true);}
+    const auto &tick=mesh.GetLastRebuildTickStats();stage["tick"]={{"completed",tick.Completed},{"scheduled",tick.Scheduled},{"sync_rebuilt",tick.SyncRebuilt}};
+    const auto state=Capture(f);stage["after_mesh"]=Report(state);
+    stage["publisher_gate_after"]=BootstrapOperands(f,f.publisher);stage["target_gate_after"]=BootstrapOperands(f,f.target);
+    stage["data_after"]=DataOperands(f);stage["publisher_peers_after"]=PublisherPeerOperands(f);out["stages"].push_back(std::move(stage));
+    const auto owner=Owners::DeliveryOwners(w,f.publisher);
+    const auto data=DataOperands(f);
+    const bool accepted_data=data["target_voxel"]==8&&data["corner_voxel"]==8&&data["corner_record_same"]&&data["corner_voxels_ready"]&&
+      data["corner_current"]&&data["corner_inputs_current"]&&data["corner_publication"].get<uint32_t>()>=f.retained_publication;
+    out["accepted_data_after_maintenance"]=accepted_data;
+    const bool complete=accepted_data&&state.accepted_record&&state.publisher_drawable&&state.publisher_current&&state.target_current&&
+      state.target_publication>f.before.target_publication&&(state.target_peer_mask&(1u<<f.face))==0&&state.target_wait==0&&
+      (f.selected!=46||state.publisher_coverage>=f.before.target_wait)&&
+      owner["incarnation"]==initial["incarnation"]&&owner["world_epoch"]==initial["world_epoch"];
+    out["rounds"]=n+1;out["after"]=Report(state);out["after_owner"]=owner;out["debt_after"]=DebtRepairState(f);
+    if(complete){out["complete"]=true;break;}
+  }
+  return out;
+  }
+  static Json QueryNativeGl()
+  {
+    const auto &caps=GetActiveRenderBackendCaps();GLint major=0,minor=0;
+    glGetIntegerv(GL_MAJOR_VERSION,&major);glGetIntegerv(GL_MINOR_VERSION,&minor);
+    const auto *glsl=glGetString(GL_SHADING_LANGUAGE_VERSION);const auto error=glGetError();
+    return {{"probed",caps.ProbeCompleted},{"force_cpu",caps.ForceCpuBackends},{"version",caps.GlVersion},
+      {"renderer",caps.GlRenderer},{"glsl",glsl?reinterpret_cast<const char *>(glsl):""},
+      {"major",major},{"minor",minor},{"query_error",error}};
+  }
   static Json RunNative(int selected,LightingMode active_mode)
   {
     Json out={{"schema","b05-original-coverage-native.v1"},{"status","FAIL"},{"selected_case",selected},{"B05_complete",false}};
@@ -257,7 +301,19 @@ struct CoordinatorCoverageWriterProbe
       Regime regime(RegimeFor(selected));Native::Deadline deadline;Fixture f;
       try{Configure(f,selected);}catch(...){out["setup_state"]=Report(Capture(f));out["bootstrap_operands"]=f.bootstrap_operands;throw;}
       out["before"]=Report(f.before);Operation(f);out["first"]=Report(f.first);out["after"]=Report(f.after);
+      out["gl"]=QueryNativeGl();out["regime"]=f.regime;out["face_toward_publisher"]=f.face;
+      out["delta"]={f.delta.x,f.delta.y,f.delta.z};out["publisher"]={f.publisher.x,f.publisher.y,f.publisher.z};
+      out["frame_between"]=f.frame_between;out["prior_publisher_incarnation"]=f.prior_publisher_incarnation;
+      out["hot_birth_preserved"]=f.world.GetColumnRecords().ReadBirthSource().Same(f.before_birth);
+      const auto *publisher_record=f.world.GetColumnRecords().Find({f.publisher.x,f.publisher.z});
+      out["publisher_column_mask"]=publisher_record?int(publisher_record->face_debt_mask):0;
       Native::Require(OperationComplete(f),"actual original coverage/neighbor/vertical effect");out["consumer"]=Finish(f);Native::Require(out["consumer"]["complete"],"actual original coverage consumer/rejection");
+      if(Rejected(f))
+      {
+        NativeObservation observation;out["normal_recovery"]=RecoverRejectedShared(f,observation);
+        Native::Require(out["normal_recovery"]["complete"],"actual native current successor and face debt recovery after rejection");
+      }
+      InTime(f);
       out["physical_seconds"]=Seconds(f);out["profile"]="flat";out["status"]="PASS_SCOPED_ORIGINAL_COVERAGE_NATIVE_FULL_B05_OPEN";
     }
     catch(const std::exception &error){out["exception"]=error.what();}

@@ -156,9 +156,30 @@ def evaluate_coverage_report(r, case, profile):
                 effect = effect and type(r["prior_publisher_incarnation"]) is int and 0 < r["prior_publisher_incarnation"] != before["publisher_incarnation"]
             if not effect:
                 return result
-            # The original native Finish currently reports only retained rejection.
-            # Never mistake it for a normal recovery consumer.
-            return dict(result, status="INCOMPLETE", reason="separate actual native normal recovery is required")
+            if "normal_recovery" not in r:
+                return dict(result, status="INCOMPLETE", reason="separate actual native normal recovery is required")
+            recovery = r["normal_recovery"]
+            if (recovery["complete"] is not True or recovery["accepted_data_after_maintenance"] is not True or
+                    type(recovery["rounds"]) is not int or not 1 <= recovery["rounds"] <= 32 or
+                    type(recovery["stages"]) is not list or len(recovery["stages"]) != recovery["rounds"]):
+                return result
+            current = recovery["after"]; data = recovery["stages"][-1]["data_after"]
+            owner, prior_owner = recovery["after_owner"], recovery["before_owner"]
+            if (not all(current[k] is True for k in ("accepted_record_preserved", "publisher_current", "publisher_drawable", "target_current")) or
+                    type(current["target_publication"]) is not int or current["target_publication"] <= before["target_publication"] or
+                    type(current["target_peer_mask"]) is not int or not 0 <= current["target_peer_mask"] <= 63 or current["target_peer_mask"] & (1 << face) or
+                    type(current["target_wait"]) is not int or current["target_wait"] != 0 or
+                    type(current["publisher_coverage"]) is not int or current["publisher_coverage"] < 0 or
+                    (i == 46 and current["publisher_coverage"] < before["target_wait"]) or
+                    not all(data[k] is True for k in ("corner_record_same", "corner_voxels_ready", "corner_current", "corner_inputs_current")) or
+                    any(type(data[k]) is not int or data[k] != 8 for k in ("target_voxel", "corner_voxel")) or
+                    any(type(data[k]) is not int or data[k] < 1 for k in ("corner_publication", "corner_expected_publication")) or
+                    data["corner_publication"] < data["corner_expected_publication"] or
+                    any(type(obj[k]) is not int or obj[k] < 1 for obj in (owner, prior_owner) for k in ("incarnation", "world_epoch")) or
+                    owner["incarnation"] != prior_owner["incarnation"] or owner["incarnation"] != before["publisher_incarnation"] or
+                    owner["world_epoch"] != prior_owner["world_epoch"]):
+                return result
+            return dict(result, status="PASS")
         elif i in (49, 50):
             bit = 1 << face
             effect = (after["publisher_coverage"] > 0 and after["target_frames"] == before["target_frames"] and

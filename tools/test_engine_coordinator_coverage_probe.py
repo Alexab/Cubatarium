@@ -48,6 +48,27 @@ class CoverageReportControls(unittest.TestCase):
                 value=fixture(i);del value[key]
                 self.assertEqual(self.evaluate(value,i),'INCOMPLETE')
 
+    def test_actual_normal_recovery_shape_required(self):
+        for i in (45,46):
+            value=fixture(i);current=dict(value['after'],target_current=True,target_publication=2,target_peer_mask=0,target_wait=0,publisher_coverage=1)
+            data=dict(target_voxel=8,corner_voxel=8,corner_record_same=True,corner_voxels_ready=True,
+                      corner_current=True,corner_inputs_current=True,corner_publication=2,corner_expected_publication=1)
+            value['normal_recovery']=dict(complete=True,accepted_data_after_maintenance=True,rounds=1,
+                stages=[dict(data_after=data)],after=current,after_owner=dict(incarnation=2,world_epoch=1),
+                before_owner=dict(incarnation=2,world_epoch=1))
+            self.assertEqual(self.evaluate(value,i),'PASS')
+            for path,key,bad in [(('normal_recovery',),'complete',False),(('normal_recovery',),'rounds',33),
+                                 (('normal_recovery','after'),'target_wait',1),
+                                 (('normal_recovery','after_owner'),'incarnation',3),
+                                 (('normal_recovery','after_owner'),'world_epoch',2),
+                                 (('normal_recovery','after'),'target_publication',1)]:
+                changed=copy.deepcopy(value);obj=changed
+                for p in path:obj=obj[p]
+                obj[key]=bad
+                self.assertEqual(self.evaluate(changed,i),'FAIL')
+            value['normal_recovery']['stages'][0]['data_after']['corner_voxel']=0
+            self.assertEqual(self.evaluate(value,i),'FAIL')
+
     def test_common_mutations(self):
         edits=[((), 'schema','unit-report'),((),'status','PASS'),((),'selected_case',True),
                ((),'B05_complete',True),((),'physical_seconds',float('inf')),((),'physical_seconds',10.01),
