@@ -12,10 +12,13 @@ struct Witness
   std::array<size_t,8192> sizes{};size_t attempts{},foreign{},nodes{};bool semantic{true};
   ColumnRecordProducerKind expected;ColumnRecordBirthCell api;
   bool recovery_sources{};
+  int capture_at{-1};bool have_point{};Shared::Callbacks::PipelinePoint point;
   static inline Witness *Active{};
   static void Observe(size_t bytes) noexcept
   {
     auto *w=Active;if(!w)return;if(std::this_thread::get_id()!=w->thread){++w->foreign;return;}
+    if(w->capture_at>=0&&w->attempts==static_cast<size_t>(w->capture_at))
+    {w->point=Shared::Callbacks::PipelineAllocationPoint(w->world,{0,-3,0});w->have_point=true;}
     if(w->attempts<w->sizes.size())w->sizes[w->attempts]=bytes;++w->attempts;
     if(bytes!=304||w->records.Find({0,0}))return;
     const auto s=w->records.ReadBirthSource();if(!s.has_last||s.last.column!=glm::ivec2(0))return;
@@ -47,15 +50,18 @@ inline Json Run(int selected,int prefix)
     Witness watch{w,w.GetColumnRecords(),owner,w.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()};
     watch.expected=Shared::Full(f)?ColumnRecordProducerKind::CoordinatorPublishProgress:ColumnRecordProducerKind::CoordinatorLitCommitted;
     watch.api=Shared::Full(f)?ColumnRecordBirthCell::Publish:ColumnRecordBirthCell::Raw;
+    watch.capture_at=prefix;
     Witness recovery{w,w.GetColumnRecords(),owner,w.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()};
     recovery.expected=watch.expected;recovery.api=watch.api;recovery.recovery_sources=true;
     const auto before_owner=Shared::Callbacks::DeliveryOwners(w,f.physical.coord);bool propagated=false;size_t refusals=0;
+    out["initial_allocation_point"]=Shared::Callbacks::ReportPipelinePoint(Shared::Callbacks::PipelineAllocationPoint(w,f.physical.coord));
     if(prefix<0){Witness::Scope observed(watch);Shared::Operation(f);}
     else
     {
       {observation::Scope denied(static_cast<size_t>(prefix));Witness::Scope observed(watch);
         try{Shared::Operation(f);}catch(const std::bad_alloc &){propagated=true;}}
       refusals=observation::Snapshot().refusals;out["ordinary_refusals"]=refusals;out["bad_alloc_propagated"]=propagated;
+      out["allocation_point_captured"]=watch.have_point;out["allocation_point"]=Shared::Callbacks::ReportPipelinePoint(watch.point);
       out["attempts"]=watch.attempts;out["request_sizes"]=Json::array();for(size_t n=0;n<std::min(watch.attempts,watch.sizes.size());++n)out["request_sizes"].push_back(watch.sizes[n]);
       out["refusal_operation"]=Shared::Inspect(f);out["before_owner"]=before_owner;out["refusal_owner"]=Shared::Callbacks::DeliveryOwners(w,f.physical.coord);
       const auto &s=out["refusal_operation"];const auto &owned=out["refusal_owner"];

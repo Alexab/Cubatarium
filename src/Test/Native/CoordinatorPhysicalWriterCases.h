@@ -169,6 +169,28 @@ struct CoordinatorPhysicalWriterProbe
     result["actual_lit_commit"]=record&&record->visual_obligation==VisualObligation::LitDrawable;
     result["complete"]=bool(result["complete"])&&bool(result["actual_lit_commit"]);return result;
   }
+  struct PipelinePoint
+  {
+    size_t pending{},queued{},kicked{},dispatched{},index_entries{},free_slots{};
+    uint64_t mutation_epoch{},index_epoch{},active_revision{};
+    bool index_target{},extract_target{};
+  };
+  static PipelinePoint PipelineAllocationPoint(UWorld &w,glm::ivec3 coord) noexcept
+  {
+    auto &cache=w.GetMeshService().GetCache();PipelinePoint p;
+    p.pending=cache.PendingGpuApplies.size();p.index_entries=cache.PendingGpuIndex.size();
+    p.mutation_epoch=cache.PendingGpuMutationEpoch;p.index_epoch=cache.PendingGpuIndexEpoch;
+    p.index_target=cache.PendingGpuIndex.find(coord)!=cache.PendingGpuIndex.end();p.extract_target=cache.GpuExtractInFlight.count(coord)!=0;
+    const auto active=cache.ActiveMeshSourceRevision.find(coord);if(active!=cache.ActiveMeshSourceRevision.end())p.active_revision=active->second;
+    for(const auto &packet:cache.PendingGpuApplies)
+    {p.queued+=packet.phase==UChunkMeshCache::PendingGpuApply::Phase::Queued;p.kicked+=packet.phase==UChunkMeshCache::PendingGpuApply::Phase::Kicked;p.dispatched+=packet.phase==UChunkMeshCache::PendingGpuApply::Phase::Dispatched;}
+    if(const auto *pipeline=cache.GetGpuMeshPipeline())p.free_slots=pipeline->GetAllocator().GetFreeSlotCount();
+    return p;
+  }
+  static Json ReportPipelinePoint(const PipelinePoint &p)
+  {return {{"pending",p.pending},{"queued",p.queued},{"kicked",p.kicked},{"dispatched",p.dispatched},{"index_entries",p.index_entries},
+    {"free_slots",p.free_slots},{"mutation_epoch",p.mutation_epoch},{"index_epoch",p.index_epoch},{"active_revision",p.active_revision},
+    {"index_target",p.index_target},{"extract_target",p.extract_target}};}
   static Json DeliveryOwners(UWorld &w,glm::ivec3 coord)
   {
     auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();
