@@ -13954,5 +13954,14 @@
     },
     "status": "MEASURED_CALLBACK_OWNER2_RETAINED_GEOMETRY_CONSUMER_SKIPPED",
     "B05_complete": false
+  },
+  "callback_delivery2_2026_12_11": {
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_CALLBACK_DELIVERY2_PROGRESS_2026_12_11.json",
+      "sha256": "b4e31076d6d8ec46b06528a38d995952ba8300e711aacd40b2a4a095dc2e79e9",
+      "bytes": 33013
+    },
+    "status": "PARTIAL_CALLBACK_DELIVERY2_TARGET_MESH_PUBLISHED_COVERAGE_OPEN",
+    "B05_complete": false
   }
 }
