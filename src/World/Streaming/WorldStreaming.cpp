@@ -6251,6 +6251,29 @@ bool UWorldStreaming::HasColumnWorkRetentionOwner(const UWorld &world,glm::ivec2
   return false;
 }
 
+ColumnRelightProducerSource UWorldStreaming::ReadColumnRelightProducerSource(const UWorld &world) const noexcept
+{
+  ColumnRelightProducerSource out;out.world=&world;out.streaming=this;out.manager=&world.BlockWorld.GetChunkManager();
+  out.clock=world.BlockWorld.GetChunkManager().GetInputRevisionIdentity();
+  out.input_revision=world.BlockWorld.GetChunkManager().GetInputRevision();out.frame=world.GetStreamingFrameEpoch();
+  out.streaming_revision=TerrainLifecycleRevision;out.owned_service=world.GetStreamingService()==this;
+  out.builder=world.AsyncRelight.get();out.next_id=world.NextAsyncRelightJobId;
+  const auto reservations=UPipelineAdmission::Get().ReadReservations();
+  out.work_limit=reservations.work_slot_limit;out.reserved_predecessor=reservations.work_slots;
+  // Every production World constructor/setter path uses a positive bounded
+  // completed queue. An existing lossless builder is deliberately unsupported.
+  out.completed_envelope=UAsyncRelightBuilder::kMaxCompletedSlots;
+  if(world.AsyncRelight)
+  {out.submit_epoch=world.AsyncRelight->SubmitEpoch();out.completed_capacity=world.AsyncRelight->GetCompletedCapacity();}
+  out.covered=7;return out;
+}
+
+bool UWorldStreaming::IsColumnRelightProducerSourceCurrent(const UWorld &world,const ColumnRelightProducerSource &source) const noexcept
+{
+  // Worker credit release can conservatively expire this same-call packet.
+  return source.Known()&&source.Same(ReadColumnRelightProducerSource(world));
+}
+
 ColumnRetentionOwnerSource UWorldStreaming::ReadColumnRetentionOwnerSource(const UWorld &world,
     glm::ivec2 column,glm::ivec3 focus,int radius) const noexcept
 {

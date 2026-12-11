@@ -14,6 +14,7 @@
 #include "World/Streaming/RequiredWorldDomain.h"
 #include "World/Streaming/CooperativeTerrainHandoffSource.h"
 #include "World/Streaming/ColumnRetentionOwnerSource.h"
+#include "World/Streaming/ColumnRelightProducerSource.h"
 #include "World/Streaming/ColumnRetrySampleSource.h"
 #include "World/Streaming/StreamIngressPolicy.h"
 #include "World/Streaming/StreamingPressure.h"
@@ -66,6 +67,8 @@ public:
   int GetColumnWorkRetentionRadius(const UWorld &world, glm::ivec3 focus) const;
   bool HasColumnWorkRetentionOwner(const UWorld &world, glm::ivec2 column,
                                    glm::ivec3 focus, int radius) const;
+  ColumnRelightProducerSource ReadColumnRelightProducerSource(const UWorld &world) const noexcept;
+  bool IsColumnRelightProducerSourceCurrent(const UWorld &world,const ColumnRelightProducerSource &source) const noexcept;
   ColumnRetentionOwnerSource ReadColumnRetentionOwnerSource(const UWorld &world,glm::ivec2 column,
       glm::ivec3 focus,int radius) const noexcept;
   bool IsColumnRetentionOwnerSourceCurrent(const UWorld &world,glm::ivec2 column,glm::ivec3 focus,

@@ -1,0 +1,20 @@
+{
+  "status": "REGISTERED_BEFORE_SOURCE_FACTORY_AND_FIXTURE",
+  "path": "S4.02/A05/N14/M06/K02/Relight/numeric-source",
+  "baseline_head": "1603d2adb6a9c86081795c85ccef172ad1922d2c",
+  "bound": "Checked max(actual configured shared work-slot limit,actual preexisting reserved slots)+128 completed slots+1 returned result. This bounds coarse protected column keys,not all retry storage or sampled output sections. One world-owned registered job can guard at most its own center because IDs are nonwrapping and actual index writers associate the same request center and ID. Work-slot owner survives through publication;accepted jobs after releasing it are in positive bounded completed storage. The overlap is conservatively counted twice.",
+  "source_gate": "Actual world constructor and setter use positive completed capacity <=128. Generic completed queue Cap0 is unbounded: reject a live builder in that mode,without clearing its work or changing its configuration. Absent builder is a potential future constructor with positive <=128,not a supported zero. Lowered work cap retains preexisting reserved-slot contribution. Checked arithmetic rejects unsupported overflow.",
+  "cases": [
+    "Q01 idle source bounds potential future ingress,including before builder creation;real queued column guards with configured8 bound137;lower cap0 with actual retained slot1 bound130,credit refusal/cancel preserves requests",
+    "Q02 actual completed and returned owners retain coarse guard,after real consumer or cancellation last guard releases;actual overflow with completed capacity1 transfers exact request to retry and removes its registered guard",
+    "Q03 actual World completed setter0 resolves positive automatic depth;direct existing-builder0 marks numeric source unsupported without changing its retained request;restore positive mode requalifies",
+    "Q04 passive8 source/currentness reads allocate0 and preserve strong owners;actual cap/frame/ID/epoch/foreign-world/current-source changes reject stale;missing coverage,arithmetic overflow and expired same-address lifetime reject qualification",
+    "Original M01 retention,M03 retry/sample,current92-prefix handoff and5 world-ID boundary routes PASS;canonical desktop Release provenance current;independent actual producer/work-slot/completed/index source projection and negative controls"
+  ],
+  "commands": ["LOCAL_ENV.ps1 then Release world_owned_storage_test build", "--column-relight-producer-bound <report>", "--column-relight-id-boundary <report>", "--column-relight-retry-handoff <report>", "--column-retention-owner-source <report>", "--column-retry-sample-source <report>", "python -B tools/release_build_with_provenance.py"],
+  "timeouts_seconds": {"build_or_route": 1200, "canonical": 2400, "worker": 10},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-relight-bound-r1",
+  "scope": "Fourth coarse numeric component only. Terrain,full five-source binding,K03-K08/M07/M08/N15/N16/P3/P4 and full S0-S6 remain OPEN as before. No new quota,heap owner or per-record fields. Counts are consistency checks except explicitly preexisting real reserved credits;never map-size/history-peak ceilings.",
+  "K02_complete": false,
+  "M06_complete": false
+}

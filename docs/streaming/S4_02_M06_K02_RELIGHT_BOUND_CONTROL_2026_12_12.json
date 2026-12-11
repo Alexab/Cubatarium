@@ -1,0 +1,12 @@
+{
+  "status": "REGISTERED_BEFORE_CONTROL_MUTATION",
+  "path": "S4.02/A05/N14/M06/K02/Relight/numeric-source",
+  "control": "In the actual production factory replace only reserved_predecessor=reservations.work_slots with reserved_predecessor=0. Release-build the unit target and run the same actual producer-bound fixture. It must FAIL at the real retained-slot/cap-decrease check. No fixture or threshold changes.",
+  "restoration": "Restore exact original WorldStreaming.cpp bytes in finally,verify entire compile-source snapshot matches the positive run,Release rebuild and rerun the identical fixture PASS,refresh canonical desktop Release provenance. Retain positive/control/restored executables,raw results,source preimages and every command outcome.",
+  "commands": ["cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8", "--column-relight-producer-bound <report>", "python -B tools/release_build_with_provenance.py"],
+  "timeouts_seconds": {"build_or_route": 1200, "canonical": 2400},
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-relight-bound-control-r1",
+  "concurrency": "After the live positive Release driver finishes. All builds serialized;each source variant frozen during its own checks. No agents/native/GL runs.",
+  "K02_complete": false,
+  "M06_complete": false
+}

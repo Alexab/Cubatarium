@@ -8110,5 +8110,17 @@
     "actual_ID_cases": 5,
     "player_light_samples": 8192,
     "numeric_acceptance_unchanged": true
+  },
+  "n14_m06_k02_relight_numeric_source_2026_12_12": {
+    "status": "PASS_ACTUAL_RELIGHT_COARSE_PRODUCER_COMPONENT_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_RELIGHT_BOUND_PROGRESS_2026_12_12.json",
+      "bytes": 5516,
+      "sha256": "879f5f3822013a3ce4d25f41249965cdb6925a9cd12b0a44c6bf818f64adbef0"
+    },
+    "K02_numeric_components_complete": 4,
+    "K02_numeric_components_total": 5,
+    "K02_complete": false,
+    "M06_complete": false
   }
 }

@@ -1,0 +1,8 @@
+{
+  "status": "EXACT_PRODUCTION_COLUMN_ANCHOR_CORRECTION_ONLY",
+  "original_attempt": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-relight-bound-r1",
+  "observed": "Release compiled and Q01 PASS. Actual Q02 completed/returned/overflow guard checks passed;fixture then compared retry anchor Y=-48 against edit Y=-47 and failed.",
+  "correction": "Compare actual terrain request anchor against requested min_y=-48 as production EnqueueAsyncTerrainColumnRelight constructs it. Horizontal coordinates,band,source bound,retention and overflow requirements unchanged. No engine/source-factory modification. Original FAIL and exact fixture/driver preserved.",
+  "fresh_attempt": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-relight-bound-r2",
+  "control_after_positive": "n14-m06-k02-relight-bound-control-r1 unchanged"
+}
