@@ -67,7 +67,7 @@ inline Json Run(const std::string &kind,const std::string &profile)
   out["gl"]={{"version",caps.GlVersion},{"renderer",caps.GlRenderer},{"probed",caps.ProbeCompleted}};
   try
   {
-    Native::Require(kind=="peer-remove"||kind=="target-remove-independent"||kind=="retarget"||kind=="quiesce"||kind=="entry","finite surviving lifecycle membership");
+    Native::Require(kind=="peer-remove"||kind=="target-remove-independent"||kind=="retarget"||kind=="quiesce"||kind=="entry"||kind=="terminal-cancel","finite surviving lifecycle membership");
     Native::Require(profile=="flat"||profile=="full","finite lighting profile");
     const auto started=std::chrono::steady_clock::now();Native::Deadline deadline;Native::Fixture f;
     auto seconds=[&](){return std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count();};
@@ -117,6 +117,7 @@ inline Json Run(const std::string &kind,const std::string &profile)
       mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),0,0,false,0,0.0,true);
     }
     else if(kind=="quiesce")w.QuiesceBackgroundWork(std::chrono::milliseconds(0));
+    else if(kind=="terminal-cancel")mesh.CancelAsyncMeshWork();
     else w.BeginEnterLitGate();
     out["after"]=capture();out["stage"]="operation_completed";const auto &a=out["after"];
     auto owned=[](const Json &s){return s["dependency"].get<bool>()||s["stale_light"].get<bool>()||s["owner"]["accepted_work_owned"].get<bool>();};
