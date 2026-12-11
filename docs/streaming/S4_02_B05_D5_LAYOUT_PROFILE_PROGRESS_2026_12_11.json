@@ -1,0 +1,109 @@
+{
+  "status": "D5_CAUSE_PROVEN_UNCHANGED_BYTES_NEW_STL_PROFILE_UNQUALIFIED",
+  "source_head": "ea2ed33fa40990463c3f32e444cd5687e8176d10",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_D5_LAYOUT_PROFILE_CONTRACT_2026_12_11.json",
+    "sha256": "3e3b8270d39d164d7b811301571725844690ce4b517ea5abf8aa2eee1796593f",
+    "bytes": 1381
+  },
+  "raw": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-d5-layout-profile-r1\\raw.json",
+    "sha256": "3d55bfa78a38fdeb1a366cbe467c8f33959e65465d25ed133a28550a140af73b",
+    "bytes": 6740
+  },
+  "outcome": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-d5-layout-profile-r1\\outcome.json",
+    "sha256": "73c56a044d27ede912a2682753cae241cbb19d478c531c73aaed40708b946a7f",
+    "bytes": 1314
+  },
+  "binary": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\b05-d5-layout-profile-r1\\tested-world-owned-storage.exe",
+    "sha256": "9c70a2593111c7883c692fd68f2199103641738f486769d8d7658614996e0415",
+    "bytes": 16425984
+  },
+  "build": {
+    "session": 33829,
+    "exit_code": 0,
+    "configuration": "Release"
+  },
+  "layout": {
+    "compiler": 1952,
+    "fixed_source": 344,
+    "independent_world_coallocation_size": 19760,
+    "iterator_debug_level": 0,
+    "node": 304,
+    "root_coallocated": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "root_objects": [
+      19744,
+      2584,
+      1096,
+      5184,
+      16
+    ],
+    "root_supported": false,
+    "sentinel": 304,
+    "stl_update": 202609,
+    "stl_version": 145,
+    "world_coallocated_expected": 19760,
+    "world_expected": 19744
+  },
+  "compiler_header": {
+    "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\include\\yvals_core.h",
+    "sha256": "3bdd66ab7a6fc558bb9ecb9a5d15bdeaced9dd4a75488fe51852593cbb97ed70",
+    "bytes": 102282
+  },
+  "affected_profile_guards": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\WorldGen\\Core\\ResourceBlockAppendSourceEnvelope.h",
+      "sha256": "97901814d441dd72d45507bb3c822eac9b51a189f328498f08af17fb44d092c0",
+      "bytes": 2191
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\WorldGen\\Core\\TextureOverrideSourceEnvelope.h",
+      "sha256": "d68aabbb2bba0b03ef291275f787706a05e2ec040ab94793317f82b79dfce44a",
+      "bytes": 2740
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\RootStorageSource.h",
+      "sha256": "f00cd1889d78706a213d79053acf93b3bf7008480a31b1e62f4ad25e3800beff",
+      "bytes": 10145
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\RootStorageSource.cpp",
+      "sha256": "9e7326dead63e36d7c8f28eb6360badb5f67033624d1558b59512679f6ea7d96",
+      "bytes": 888
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\Core\\Memory\\StlSourceStorage.h",
+      "sha256": "f33ebf83ee90a0024c2a5dcb550aa28abf05f67f404bd7ef548808c9b32457d3",
+      "bytes": 4740
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\src\\ResourcePacks\\MutableMergeRetainedSource.h",
+      "sha256": "0ace7923b3ae8d898a2df57a67d5c3a17b6ddeeb8b545fc8fd7d30b078900ddf",
+      "bytes": 60333
+    }
+  ],
+  "conclusion": "Only the explicit version gate explains this D5 refusal: all original node/sentinel/fixed-source/world/coallocation byte thresholds match independently. Do not treat unsupported coallocation0 as physical bytes0 or enable new profile by version alone.",
+  "qualification_obligations": [
+    "actual shared/weak root request containment and release lifecycle",
+    "passive allocate0 and unchanged strong counts",
+    "actual node/sentinel and fixed-source pricing",
+    "bounded STL vector/map/set representation and backing accounting",
+    "mutable merge/append/texture-override exact source envelopes",
+    "negative unsupported-profile and foreign/stale contexts remain rejected"
+  ],
+  "next_action": "Register finite202609 ABI qualification for the six exact guard files and affected existing Release fixtures. Preserve202604 support, all original byte thresholds and unknown-profile refusal; prove current representations/lifecycles before enabling202609. Then rerun D5 and affected C06 context/passive checks and finish B05 dependency table/C08. No full audit restart or package closure.",
+  "profile_qualified": false,
+  "C06_complete": false,
+  "B05_complete": false,
+  "full_S0_S6_complete": false,
+  "new_builds": 1,
+  "new_process_checks": 1
+}

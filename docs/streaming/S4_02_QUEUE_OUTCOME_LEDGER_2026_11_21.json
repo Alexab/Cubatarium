@@ -8625,5 +8625,14 @@
       "bytes": 4864
     },
     "B05_complete": false
+  },
+  "b05_d5_layout_profile_2026_12_11": {
+    "status": "D5_CAUSE_PROVEN_UNCHANGED_BYTES_NEW_STL_PROFILE_UNQUALIFIED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_D5_LAYOUT_PROFILE_PROGRESS_2026_12_11.json",
+      "sha256": "5ea111c317470e74c194ea4d4d579b0d16567ccb5846d9811af3f86bbbe79639",
+      "bytes": 4611
+    },
+    "B05_complete": false
   }
 }
