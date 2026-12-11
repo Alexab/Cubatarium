@@ -8391,5 +8391,14 @@
     },
     "status": "MEASURED_READINESS9_NOT_PHYSICAL_ACCEPTANCE",
     "B05_complete": false
+  },
+  "callback_aligned9_2026_12_11": {
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_CALLBACK_ALIGNED9_PROGRESS_2026_12_11.json",
+      "sha256": "eef64cbaa830f7fc2fdbc6da2fff1a97a8069a52b97984fa6a0f0b70de2d2c5c",
+      "bytes": 11259
+    },
+    "status": "MEASURED_ALIGNED9_NOT_PHYSICAL_ACCEPTANCE",
+    "B05_complete": false
   }
 }
