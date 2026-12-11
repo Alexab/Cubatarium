@@ -1,0 +1,11 @@
+{
+  "status":"REGISTERED_BEFORE_CURRENT817_REVALIDATION",
+  "membership":"Exactly20 original physical operations and817 original zero-based sustained-denial positions from PHYSICAL817_REFUSALS contract. All20 current positives and complete original request arrays matched before this batch. No position rebased or removed.",
+  "reason":"Current STL202609 exception/unwind profile and changed face-debt consumer are real dependencies of current refusal recovery. Positive request equality alone does not qualify every exceptional branch. Revalidate only this still-open B05 group; no S0-S6 accepted audit restart.",
+  "command":"python -B tools/b05_current_refusal_check.py --run build/desktop-msvc/s4-blockmerge-source/b05-current817-r1",
+  "binary":"Reuse exact already-built restored Release88ace1561 binary, hash and unchanged source verified. No build.",
+  "gates":["fresh process per original prefix", "real original operation and exact prefix including first refused request", "at least one actual ordinary refusal", "original fixture source/owner/data/predecessor and physical recovery gates PASS", "current consumer or original expected peer refusal complete", "source/binary frozen", "all817 individual outcomes retained including any unexpected FAIL"],
+  "limits":{"each_process_seconds":120,"original_physical_seconds":10,"original_recovery_rounds":8,"batch_seconds":1800},
+  "profiles":"Same as current20 positives; GPU4.3 O37, CPU Flat O07/O09/O38 and O39-O51, other Full original profiles.",
+  "B05_complete":false,"C08_complete":false
+}
