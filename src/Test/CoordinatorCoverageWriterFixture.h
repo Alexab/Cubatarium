@@ -77,7 +77,8 @@ inline Json Run(int selected,int prefix)
   Json out={{"schema","b05-original-coverage-positive-allocation.v1"},{"status","FAIL"},{"selected_case",selected},{"selected_prefix",prefix},{"B05_complete",false}};
   try
   {
-    Shared::Native::Require(Shared::Implemented(selected)&&(prefix==-1||(selected==38&&prefix>=0&&prefix<29)||(selected==39&&prefix>=0&&prefix<39)),"original coverage positives or registered O39/O40 refusals");
+    static constexpr int original_counts[]={29,39,39,39,44,43,43};
+    Shared::Native::Require(Shared::Implemented(selected)&&(prefix==-1||(selected>=38&&selected<=44&&prefix>=0&&prefix<original_counts[selected-38])),"original coverage positives or registered O39-O45 refusals");
     Shared::Regime regime(Shared::RegimeFor(selected));Shared::Native::Deadline deadline;Shared::Fixture f;
     try{Shared::Configure(f,selected);}catch(...){out["setup_state"]=Shared::Report(Shared::Capture(f));out["bootstrap_rounds"]=f.bootstrap_rounds;out["bootstrap_operands"]=f.bootstrap_operands;throw;}
     out["bootstrap_operands"]=f.bootstrap_operands;
@@ -99,9 +100,10 @@ inline Json Run(int selected,int prefix)
       const auto &owned=out["refusal_owner"];const auto &state=out["refusal_operation"];
       out["hot_birth_preserved"]=w.GetColumnRecords().ReadBirthSource().Same(f.before_birth);
       out["accepted_before_retry"]=state["data_preserved"]&&state["accepted_record_preserved"]&&owned["accepted_work_owned"]&&
-        owned["incarnation"]==before_owner["incarnation"]&&owned["world_epoch"]==before_owner["world_epoch"];
+        owned["incarnation"]==before_owner["incarnation"]&&owned["world_epoch"]==before_owner["world_epoch"]&&
+        (selected!=40||state["other_y_mask"].get<unsigned>()==63);
       Shared::Native::Require(out["ordinary_refusals"].get<size_t>()>0&&out["accepted_before_retry"]&&watch.nodes==0&&out["hot_birth_preserved"],
-        "original O39/O40 real refusal retains data/record/identity/executable owner and hot source");
+        "original O39-O45 real refusal retains data/record/identity/executable owner and hot source");
       coordinator_physical_writer_fixture::Witness recovery{w,w.GetColumnRecords(),Shared::Owner(w),mesh.GetCache().GetCaptureStore().WorldEpoch()};
       unsigned rounds=0;bool complete=false;
       for(;rounds<8;++rounds)
@@ -110,13 +112,17 @@ inline Json Run(int selected,int prefix)
         {coordinator_physical_writer_fixture::Witness::Scope observed(recovery);
           mesh.RebuildDirtyChunksWithStats(w.GetBlockWorld(),w.GetBlockRegistry(),8,8,true,8,50.0,true);}
         f.after=Shared::Capture(f);const auto *record=w.GetColumnRecords().Find({f.publisher.x,f.publisher.z});
-        complete=f.after.data&&f.after.accepted_record&&f.after.publisher_drawable&&f.after.publisher_current&&record&&record->face_debt_mask==0&&(selected==38||(f.after.publisher_coverage>0&&f.after.target_current&&f.after.target_publication>f.before.target_publication));
+        complete=f.after.data&&f.after.accepted_record&&f.after.publisher_drawable&&f.after.publisher_current&&
+          (selected==38||(f.after.publisher_coverage>0&&f.after.target_current&&f.after.target_publication>f.before.target_publication));
+        if(selected<=39)complete=complete&&record&&record->face_debt_mask==0;
+        else if(selected==40)complete=complete&&record&&record->face_debt_mask!=0&&f.after.other_y_mask==63;
+        else complete=complete&&f.after.target_frames>f.before.target_frames&&f.after.target_coalesced;
         if(complete){++rounds;break;}
       }
       out["recovery_rounds"]=rounds;out["recovery_owner"]=Owners::DeliveryOwners(w,f.publisher);
       out["after"]=Shared::Report(f.after);out["recovery_source_before_node"]=recovery.semantic;out["recovery_record_node_requests"]=recovery.nodes;
       out["recovery_complete"]=complete;
-      Shared::Native::Require(complete&&recovery.semantic,"original O39/O40 normal bounded consumers restore current publication/debt and applicable target successor");
+      Shared::Native::Require(complete&&recovery.semantic,"original O39-O45 normal bounded consumers restore current publication/debt and applicable target successor");
     }
     out["attempts"]=watch.attempts;out["record_node_requests"]=watch.nodes;
     Shared::Native::Require(watch.attempts<watch.sizes.size(),"finite complete actual coverage ordinary request sequence");
@@ -127,7 +133,7 @@ inline Json Run(int selected,int prefix)
     out["consumer"]=prefix<0?Shared::Finish(f):Json{{"complete",out["recovery_complete"]},{"publisher_current",f.world.HasCurrentChunkSlicePublication(f.publisher)}};Shared::Native::Require(out["consumer"]["complete"],"actual original current successor or retained unknown/insufficient rejection");
     const auto &caps=GetActiveRenderBackendCaps();out["gl"]={{"version",caps.GlVersion},{"renderer",caps.GlRenderer},{"probed",caps.ProbeCompleted}};
     out["physical_seconds"]=Shared::Seconds(f);Shared::InTime(f);out["profile"]="flat";
-    out["status"]=prefix<0?"PASS_MEASURED_ORIGINAL_COVERAGE_POSITIVE_REFUSALS_NATIVE_AND_FULL51_OPEN":(selected==38?"PASS_ORIGINAL_O39_COVERAGE_REFUSAL_NORMAL_RECOVERY_FULL581_NATIVE_OPEN":"PASS_ORIGINAL_O40_COVERAGE_REFUSAL_NORMAL_RECOVERY_FULL552_NATIVE_OPEN");
+    out["status"]=prefix<0?"PASS_MEASURED_ORIGINAL_COVERAGE_POSITIVE_REFUSALS_NATIVE_AND_FULL51_OPEN":(selected==38?"PASS_ORIGINAL_O39_COVERAGE_REFUSAL_NORMAL_RECOVERY_FULL581_NATIVE_OPEN":(selected==39?"PASS_ORIGINAL_O40_COVERAGE_REFUSAL_NORMAL_RECOVERY_FULL552_NATIVE_OPEN":"PASS_ORIGINAL_KNOWN_COVERAGE_REFUSAL_NORMAL_RECOVERY_FULL817_NATIVE_OPEN"));
   }
   catch(const std::exception &error){out["exception"]=error.what();}
   return out;
