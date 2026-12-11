@@ -7909,6 +7909,7 @@ bool UChunkMeshCache::CommitGpuMeshResult(
         ValidatePublicationCandidate(got, expected, draw, live);
     if (!PublicationCandidateAccepted(pub_v))
     {
+      release_apply_owner();
       NotePublicationRejectClass(pub_v, PubRejectLightInvalidN,
                                  PubRejectSourceMismatchN, PubRejectOtherN);
       if (GpuPipeline && gpu_result.slotIndex >= 0)
@@ -11574,12 +11575,6 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
     note_terminal(JobTerminalReason::PublicationRejected);
     return;
   }
-  release_apply_owner();
-  const auto oldIt = GreedyVertexCountByChunk.find(result.coord);
-  if (oldIt != GreedyVertexCountByChunk.end())
-  {
-    GreedyVertexCountTotal -= oldIt->second;
-  }
   // A31-06: validate BEFORE assigning batches; reject keeps prior resident
   // mesh. A34: observational dark ≠ LightInvalid (MeshLitGate / SoftDefer own
   // lit→dark). A35: do NOT compare sourceRevision vs InputStamps.content — that
@@ -11610,11 +11605,6 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
     {
       NotePublicationRejectClass(pub_v, PubRejectLightInvalidN,
                                  PubRejectSourceMismatchN, PubRejectOtherN);
-      // Restore prior vertex accounting (we subtracted above).
-      if (oldIt != GreedyVertexCountByChunk.end())
-      {
-        GreedyVertexCountTotal += oldIt->second;
-      }
       if (kChunkDemandShadow())
       {
         UChunkRenderDemandStore &demand = GetRenderDemandStore();
@@ -11653,12 +11643,31 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
       MarkDirtyPriority(result.coord);
       return;
     }
-    if (chunkMesh.PublishRevs.geom_rev == 0)
-    {
-      ++PubAcceptFirstPublishN;
-    }
   }
-  GreedyVertexCountByChunk[result.coord] = new_vertex_count;
+  // Keep the delivery's identity and payload until publication metadata is
+  // admitted. In particular, a material-ID allocation must not fail after
+  // batches have moved into a drawable but uncertified cache entry.
+  decltype(GreedyVertexCountByChunk)::iterator vertex_count;
+  std::vector<uint16_t> ids;
+  try
+  {
+    vertex_count = GreedyVertexCountByChunk.try_emplace(result.coord, 0).first;
+    ids.reserve(result.batches.size());
+    for (const auto &batch : result.batches)
+      ids.push_back(static_cast<uint16_t>(batch.blockId));
+  }
+  catch (const std::bad_alloc &)
+  {
+    if (!retain_apply_owner)
+      throw;
+    *defer_delivery = true;
+    return;
+  }
+  release_apply_owner();
+  if (chunkMesh.PublishRevs.geom_rev == 0)
+    ++PubAcceptFirstPublishN;
+  GreedyVertexCountTotal -= vertex_count->second;
+  vertex_count->second = new_vertex_count;
   GreedyVertexCountTotal += new_vertex_count;
   // Write-first: CPU drawable before FreeChunk
   // (ShouldPublishCpuBatchesBeforeFreeGpu).
@@ -11695,12 +11704,6 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
     chunkMesh.MeshedLightHaloSignatures = {};
   }
   {
-    std::vector<uint16_t> ids;
-    ids.reserve(chunkMesh.batches.size());
-    for (const auto &b : chunkMesh.batches)
-    {
-      ids.push_back(static_cast<uint16_t>(b.blockId));
-    }
     chunkMesh.PublishRevs.geom_rev = result.sourceRevision;
     chunkMesh.PublishRevs.light_rev = chunkMesh.MeshedLightRevision;
     if (const char *trace_env = []() -> const char *

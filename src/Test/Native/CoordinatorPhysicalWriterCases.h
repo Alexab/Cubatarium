@@ -180,7 +180,14 @@ struct CoordinatorPhysicalWriterProbe
     const bool delivery=cache.SynchronousMeshDelivery_&&cache.SynchronousMeshDelivery_->coord==coord;
     const bool retry=w.SettledDrawGateMeshRepairRetries.find(coord)!=w.SettledDrawGateMeshRepairRetries.end();
     const bool dirty=mesh.IsChunkMeshDirty(coord),held=cache.IsSoftDeferHeld(coord),current=w.HasCurrentChunkSlicePublication(coord);
+    const auto active=cache.ActiveMeshSourceRevision.find(coord),vertices=cache.GreedyVertexCountByChunk.find(coord);
+    const auto resident=cache.GreedyCache.find(coord);
     return {{"dirty",dirty},{"resident_deferred",deferred},{"baked_followup",followup},{"synchronous_delivery",delivery},
+      {"active_identity",active!=cache.ActiveMeshSourceRevision.end()},
+      {"active_revision",active==cache.ActiveMeshSourceRevision.end()?0:active->second},
+      {"delivery_batches",delivery?cache.SynchronousMeshDelivery_->batches.size():0},
+      {"resident_batches",resident==cache.GreedyCache.end()?0:resident->second.batches.size()},
+      {"vertex_count",vertices==cache.GreedyVertexCountByChunk.end()?0:vertices->second},{"vertex_total",cache.GreedyVertexCountTotal},
       {"settled_repair_retry",retry},{"held",held},{"current",current},
       {"accepted_work_owned",current||dirty||deferred||followup||delivery||retry||held},
       {"publication",cache.GetPublishCount(coord)},{"incarnation",chunk?chunk->GetIncarnation():0},
