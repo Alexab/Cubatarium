@@ -14054,5 +14054,13 @@
       "bytes": 1627
     },
     "B05_complete": false
+  },
+  "b05_peer_recovery_runner_2026_12_11": {
+    "status": "RUNNER_READY_HISTORICAL_INCOMPLETE_CONTROLS_REJECTED_RUNTIME_PENDING",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_B05_PEER_RECOVERY_RUNNER_PROGRESS_2026_12_11.json",
+      "sha256": "56a85ba145003084c62120c40bea8a741b6bb75ef12ff2e0952879c84d330721",
+      "bytes": 2578
+    }
   }
 }
