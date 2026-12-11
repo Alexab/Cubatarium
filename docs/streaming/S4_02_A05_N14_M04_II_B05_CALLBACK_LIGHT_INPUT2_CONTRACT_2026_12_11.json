@@ -1,0 +1,12 @@
+{
+  "status": "REGISTERED_BEFORE_IMMUTABLE_LIGHT_INPUT_MAP",
+  "cases": [10,11],
+  "command": "world_owned_storage_test.exe --column-coordinator-consumer-admission <case> -1 <raw.json>",
+  "change": "Read-only public GetRecordedLightInputContext for target and six peers, both light domains: actual job/read-set/unknown coordinates, input completeness, current input validation, stale stamp coordinates and calculation state. Same full frontier-enabled scene/events/admission/consumer sequence as prior ADMISSION2.",
+  "bounds": {"rounds":32,"seconds":10,"worker_wait_ms":50,"process_timeout_seconds":30,"build_timeout_seconds":600,"listed_unknown_or_stale_coords_per_domain":256},
+  "gates": ["Release build exit 0", "No exception", "Original positive and target/unrelated data and six actual edits preserved", "Unknown and stale inputs distinguished from missing mesh ownership", "No certificates, readiness, inputs or frontier behavior changed"],
+  "build": "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+  "artifacts": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-callback-light-input2-r1",
+  "qualification": "Source/proof map only; no physical PASS or B05 acceptance inferred.",
+  "B05_complete": false
+}

@@ -300,6 +300,36 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
         out["actual_gl"]={{"major",major},{"minor",minor},
           {"renderer",renderer?reinterpret_cast<const char *>(renderer):""},{"query_error",glGetError()}};
         require(major>=3&&renderer,"actual GL before physical mesh consumer");
+        const auto light_inputs=[&](glm::ivec3 input){
+          auto &blocks=world.GetBlockWorld();const auto catalog=world.GetBlockRegistry().GetDefinitionsCatalogSnapshot();
+          Json domains=Json::array();
+          for(const auto domain:{LightDomain::Sky,LightDomain::Block})
+          {
+            const auto context=blocks.GetRecordedLightInputContext(input,domain);
+            Json row={{"domain",domain==LightDomain::Sky?"sky":"block"},
+              {"present",bool(context)},
+              {"state",static_cast<int>(blocks.GetLightCalculationState(input,domain,catalog))}};
+            if(context)
+            {
+              Json unknown=Json::array(),stale=Json::array();size_t unknown_count=0,stale_count=0;
+              for(const auto &stamp:context->read_set)
+              {
+                if(stamp.incarnation==0&&stamp.missingEvidence!=MissingChunkEvidence::KnownAir)
+                {++unknown_count;if(unknown.size()<256)unknown.push_back({stamp.coord.x,stamp.coord.y,stamp.coord.z});}
+                if(!blocks.InputStampStillMatches(stamp))
+                {++stale_count;if(stale.size()<256)stale.push_back({stamp.coord.x,stamp.coord.y,stamp.coord.z});}
+              }
+              row["job"]=context->job_id;row["read_count"]=context->read_set.size();
+              row["inputs_complete"]=context->inputs_complete;row["reported_unknown"]=context->unknown_input_chunks;
+              row["input_validation"]=static_cast<int>(ValidateRelightInputs(*context,blocks,catalog));
+              row["unknown_count"]=unknown_count;row["unknown_coords"]=std::move(unknown);
+              row["stale_count"]=stale_count;row["stale_coords"]=std::move(stale);
+              row["frontier_unfinished"]=context->frontier_unfinished;
+            }
+            domains.push_back(std::move(row));
+          }
+          return domains;
+        };
         const auto demand_operands=[&](glm::ivec3 input){
           const auto *r=demand_store.Find(input);
           const auto *c=world.GetBlockWorld().GetChunkManager().GetChunk(input);
@@ -323,7 +353,8 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
             {"stable_debt",world.HasStablePublishedFaceDebt(input)},
             {"mesh_satisfying_ready",world.GetMeshService().HasMeshSatisfyingColumnReady(input)},
             {"greedy",cache.HasGreedyMesh(input)},{"publication",cache.GetPublishCount(input)},
-            {"delivery_owners",CoordinatorPhysicalWriterProbe::DeliveryOwners(world,input)}};
+            {"delivery_owners",CoordinatorPhysicalWriterProbe::DeliveryOwners(world,input)},
+            {"light_input_contexts",light_inputs(input)}};
         };
         const auto publication_operands=[&]{
           const auto light=world.GetBlockWorld().CaptureRenderLightSnapshot(coord);
