@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "A05.N14.M04.II.B05 original O07/O08/O09 all144 refusal positions PASS on unchanged exact preflight source/Release binary,without rebuild. Original arrays43/59/42 and exact denied prefixes preserved;actual ordinary refusals,retained real data/identity/accepted upstream/owners,independent Y63 in default Full/Flat,normal bounded8-round recovery/current physical publication/LitDrawable/queried GL and10-second physical bound verified. Independent589 references. Prior61 unique positions retained,now205 original physical positions have PASS evidence across qualified historical/current sources;this is NOT a full current205/817 or B05 verdict. Historical O06/53 FAIL and its proven same-position repair remain preserved. NEXT implement original O37/O38 pipeline31 refusal positions before coverage581,all frozen original817 membership unchanged:actual worker quiescence,main-thread observer/no foreign allocation,real GPU4.3/CPU fallback,retained predecessor/data/identity and explicit queue/result/GPU/publication-notice ownership before retry;normal bounded consumer recovery with original kick/finish/progress/current physical/source gates. Do not mask a lost kick callback by a different finish callback or manufacture progress/readiness;stop actual FAIL and map producer->queue->owner->install->consumer before repair. Then original coverage O39-O51 all581 slots,same-frame/next-frame/signed/vertical/unknown+insufficient rejection and real recovery. Full physical consumers for prior callback-only31,same-call recovery-source/ownership joins,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict shared pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness all OPEN. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds.",
+  "next_action": "A05.N14.M04.II.B05 original O37/0..6 all7 physical refusals PASS on real queried AMD GL4.3/GLSL4.60/compute+SSBO/factory gpu_greedy,original exact prefixes/actual refusals,retained predecessor/data/identity and executable queue/result ownership,normal bounded recovery,current GPU publication and both real kick+finish progress. Actual engine/original shared GPU-CPU operation unchanged,test-only fixture/readonly owner expansion. Actual O37/7 unexpected FAIL retained,independent46-reference proof:original48-byte refusal at exact position7,initial queued GPU packet/active revision2;after exception queue0,kicked0,cpu0,dirty0,delivery0,notice0,not current,only logical active revision2 remains. Real predecessor CPU pub1/g1/l1/data and incarnation/epoch retained,new desired/current geometry/light2 pending. Source map establishes destructive move+erase from PendingGpuApplies into local packet before IsPendingGpuApply/index rebuild/revision_ok/transparency/staging/Kick;an exception before durable requeue unwinds that local owner. Exact failing allocation subsite in this interval not yet proved;do not claim a specific index or validation allocator without direct operands. NEXT register finite read-only pre-allocation snapshot for original O37/7 (actual queue/phase,index entries+epochs,extract membership,active revision,real staging free count) without changing operation/allocator sequence;preserve this actual FAIL. Then fix proven producer->queue->owner->install->consumer transfer boundary,prefer retaining actual queued cell through fallible validation/admission,no new synthetic owner/readiness or lost progress;require exact original20 array/slot7 and actual normal recovery before continuing original7..19 and O38/0..10. Original first205 receipts retained without replay;7 additional unique positions,212/817 have individual PASS evidence across qualified historical/current sources,24 pipeline positions lack PASS (one actual FAIL,23 unexecuted),coverage581 unexecuted,total605 remaining. Full current aggregate/native/source/recovery qualification still OPEN. Need same-call recovery-source/ownership joins,physical consumers for callback-only31,unknown+insufficient normal recovery,C06 genuine E01 omission/context/passive/restoration,C07 canonical current Release/strict pipeline+coverage native wrapper/dependencies,C08 full B05 receipt/witness. B05 OPEN,M04 4/8 B01-B04 only,N14 3/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve all remaining B/M/N/P,actual18/default/C05/C06/E12/LIMIT/all A-V/full original S0-S6 scope/exits;C_MATRIX,V12 numeric prelaunch,A10 final proof unresolved. Root sequential,Release only,no agents,OS/disk enumeration,audit restart or weakened thresholds.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -6340,5 +6340,43 @@
       "bytes": 4306
     },
     "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-physical-o07-o09-r1/checkpoint-o07-o09-r1/b05-physical-o07-o09.json"
+  },
+  "a05_n14_m04_b05_pipeline_refusal_progress_2026_12_11": {
+    "status": "PASS_SCOPED_ORIGINAL_PIPELINE7_ACTUAL_O37_7_OWNER_FAILURE_OPEN",
+    "actual_original_refusals_passed": 7,
+    "actual_failure": {
+      "id": "O37",
+      "prefix": 7,
+      "denied_bytes": 48,
+      "exception": "actual original pipeline refusal preserves real data/predecessor/identity/owner",
+      "original_prefix_exact": true,
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a05-n14-m04-b05-pipeline-refusals-r1\\refusals\\O37\\7\\raw.json",
+        "sha256": "a5d50a643a3a14baf16037fe1f6ed31b0d5fe0121119c3886df133c4bdad0c74",
+        "bytes": 4061
+      },
+      "data_and_predecessor_preserved": true,
+      "executable_owner_lost": true,
+      "logical_active_identity_still_present": true
+    },
+    "full_pipeline31_complete": false,
+    "prior_unique_original_positions_with_pass_evidence": 205,
+    "unique_original_positions_with_pass_evidence": 212,
+    "remaining_original_physical_cutoffs": 605,
+    "original_pipeline_positions_without_pass": 24,
+    "full817_complete": false,
+    "native_complete": false,
+    "B05_complete": false,
+    "M04_complete": false,
+    "N14_complete": false,
+    "whole_N_qualified": false,
+    "engine_and_original_pipeline_operation_unchanged": true,
+    "verified_reference_count": 46,
+    "certificate": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_PIPELINE_REFUSAL_PROGRESS_2026_12_11.json",
+      "sha256": "ec7c5b3aa01a850d63b89a17a0c9c16e90ed81e1acbea71419e4c5b8fa526bf6",
+      "bytes": 5547
+    },
+    "required_postcommit_witness": "build/desktop-msvc/s4-blockmerge-source/a05-n14-m04-b05-pipeline-refusals-r1/checkpoint-pipeline-refusals-r1/b05-pipeline-refusals.json"
   }
 }
