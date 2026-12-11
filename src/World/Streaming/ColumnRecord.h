@@ -169,6 +169,7 @@ public:
     out.epoch=Birth.epoch;out.revision=Birth.revision;out.last=Birth.last;out.last_frame=Birth.last_frame;
     out.producer=Birth.producer;out.producer_declarations=Birth.producer_declarations;out.last_producer_valid=Birth.last_producer_valid;
     out.live_nodes=Records.size();out.overflow=Birth.overflow;out.has_last=Birth.has_last;
+    out.node_request_bytes=ColumnRecordNodeRequestBytes<decltype(Records)>();
     for(unsigned i=0;i<static_cast<unsigned>(ColumnRecordBirthCell::Count);++i)
       if(const auto count=QueryBirthCell(static_cast<ColumnRecordBirthCell>(i))){out.declarations[i]=*count;out.covered|=1u<<i;}
     return out;
@@ -220,7 +221,7 @@ public:
   }
 
   // Retire the admission domain in O(1), without scanning world records.
-  void InvalidateFlowIntents() { ++FlowIntentGeneration; }
+  void InvalidateFlowIntents() { ++FlowIntentGeneration; Birth.Advance(Birth.revision); }
   uint64_t GetFlowIntentGeneration() const noexcept { return FlowIntentGeneration; }
 
   ColumnJobStage GetFlowJobStage(glm::ivec2 column) const

@@ -11,6 +11,7 @@ struct CooperativeTerrainLifecycleSourceProbe
   static Json RunMetadata(const std::filesystem::path &report);
   static Json RunRetrySample(const std::filesystem::path &report);
   static Json RunRecordBirth(const std::filesystem::path &report);
+  static Json RunRecordSourceLifecycle(const std::filesystem::path &report,bool enforce);
   static Json RunWorldRecordWriters(const std::filesystem::path &report,int selected=-1,int prefix=-1);
   static Json RunRecordWriterProvenance(const std::filesystem::path &report);
   static Json RunFlowRecordWriters(const std::filesystem::path &report,int selected=-1,int prefix=-1);

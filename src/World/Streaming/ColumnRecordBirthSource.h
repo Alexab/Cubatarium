@@ -6,6 +6,7 @@
 #include <memory>
 #include <optional>
 #include <utility>
+#include "World/Streaming/ColumnRecordNodeLayout.h"
 
 namespace cutum
 {
@@ -87,6 +88,7 @@ struct ColumnRecordBirthSource
   uint64_t producer_declarations{};
   uint64_t frame{},input_revision{},epoch{},revision{},last_frame{};
   size_t live_nodes{}; // consistency check only;never the source upper bound
+  size_t node_request_bytes{}; // Actual admitted native map representation; snapshot only.
   unsigned covered{};
   bool bound{},overflow{},has_last{},last_producer_valid{};
   std::optional<uint64_t> AttemptsUpper() const noexcept
@@ -109,14 +111,15 @@ struct ColumnRecordBirthSource
   std::optional<size_t> NodeBytesUpper() const noexcept
   {
     const auto n=AttemptsUpper();
-    if(!n||*n>=SIZE_MAX/304)return std::nullopt;
-    return (static_cast<size_t>(*n)+1)*304;
+    if(!ColumnRecordNativeNodeProfileSupported()||node_request_bytes!=304||
+       !n||*n>=SIZE_MAX/node_request_bytes)return std::nullopt;
+    return (static_cast<size_t>(*n)+1)*node_request_bytes;
   }
   bool Same(const ColumnRecordBirthSource &s) const noexcept
   {
     return store==s.store&&world==s.world&&manager==s.manager&&!clock.owner_before(s.clock)&&!s.clock.owner_before(clock)&&
       declarations==s.declarations&&last.Same(s.last)&&frame==s.frame&&input_revision==s.input_revision&&epoch==s.epoch&&
-      revision==s.revision&&last_frame==s.last_frame&&live_nodes==s.live_nodes&&covered==s.covered&&bound==s.bound&&overflow==s.overflow&&has_last==s.has_last&&
+      revision==s.revision&&last_frame==s.last_frame&&live_nodes==s.live_nodes&&node_request_bytes==s.node_request_bytes&&covered==s.covered&&bound==s.bound&&overflow==s.overflow&&has_last==s.has_last&&
       producer.Same(s.producer)&&producer_declarations==s.producer_declarations&&last_producer_valid==s.last_producer_valid;
   }
 };
