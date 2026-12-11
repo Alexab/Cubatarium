@@ -54,6 +54,15 @@ inline Json RunSatisfiedAckControls()
     const auto inactive=*record;result=store.NoteDemand(coord,physical.geom_rev,physical.light_rev,0,0,before.world_epoch,before.incarnation);
     check("older_satisfied_request_preserves_newer_inactive_desire",!inactive.has_active_attempt&&result==DemandResult::AlreadySatisfied&&!record->has_active_attempt&&record->desired_geom_rev==inactive.desired_geom_rev&&record->desired_light_rev==inactive.desired_light_rev&&record->active_attempt_id==inactive.active_attempt_id);
     mesh.RebuildChunkImmediate(w.GetBlockWorld(),w.GetBlockRegistry(),coord);
+    out["recovery_operands"]={{"current",w.HasCurrentChunkSlicePublication(coord)},
+      {"data",w.GetBlockWorld().GetBlock({10,-40,8})},{"published_geometry",mesh.GetCache().GetMeshPublishRevs(coord).geom_rev},
+      {"newer_geometry",newer},{"work_geometry",mesh.GetChunkMeshRevision(coord)},
+      {"desired_geometry",record->desired_geom_rev},{"published_demand_geometry",record->published_geom_rev},
+      {"desired_light",record->desired_light_rev},{"published_light",record->published_light_rev},
+      {"desired_coverage",record->desired_coverage_gen},{"published_coverage",record->published_coverage_gen},
+      {"active",record->has_active_attempt},{"dirty",mesh.IsChunkMeshDirty(coord)},
+      {"inputs_current",mesh.GetCache().IsPublishedMeshCurrentForInputs(coord,w.GetBlockWorld())},
+      {"settled",w.HasCurrentChunkSliceLightSettlement(coord)}};
     check("actual_rebuild_restores_current_data",w.HasCurrentChunkSlicePublication(coord)&&w.GetBlockWorld().GetBlock({10,-40,8})==8&&mesh.GetCache().GetMeshPublishRevs(coord).geom_rev==newer);
     out["observed_allocations"]=watch.attempts;out["original_geometry"]=physical.geom_rev;out["newer_geometry"]=newer;
     out["status"]="PASS_ACTUAL_SATISFIED_ACK7_CONTROLS_FULL_B05_OPEN";
