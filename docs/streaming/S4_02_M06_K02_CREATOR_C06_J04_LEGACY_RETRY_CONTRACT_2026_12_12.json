@@ -1,0 +1,29 @@
+{
+  "status": "REGISTERED_AFTER_ACTUAL_BASELINE_BEFORE_LEGACY_RETRY_PATCH",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C06/J04/L02",
+  "baseline": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-baseline-r1\\baseline\\raw.json",
+    "bytes": 271,
+    "sha256": "4ff94ce8f33df963a5340ad2e0d112505f862932ea28edbfaec0e865521bdee6"
+  },
+  "observation": "Actual single valid saved slice allocation refusal leaves candidate_paths0/files_read0/data0:input was retired without installing data.",
+  "repair": "LoadOneChunkFile rethrows bad_alloc before original generic format/error catch. HandlePhaseLoadChunks catches only bad_alloc,breaks current frame quietly and advances file cursor only after returned call. Original invalid filename/format behavior,progress and all other production bodies stay unchanged.",
+  "cases": [
+    "binary first-file refusal and automatic next-call retry",
+    "JSON first-file refusal and automatic next-call retry",
+    "binary second-file refusal preserves earlier accepted file and same remaining file",
+    "JSON second-file refusal preserves earlier accepted file and same remaining file",
+    "actual invalid filename still retires under original policy without endless temporary retry"
+  ],
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "python -B docs/streaming/readers/n14_m06_k02_creator_c06_j04_legacy_run.py",
+    "python -B docs/streaming/readers/n14_m06_k02_creator_c06_j04_legacy_verify.py"
+  ],
+  "timeouts_seconds": {
+    "build": 1200,
+    "route": 1200,
+    "canonical": 2400
+  },
+  "scope": "J04/L02 temporary legacy retry only. L01,L03-L08,J05-J08,C07/C08,full S0-S6 remain mandatory. No context-known tagging or native acceptance from this fix."
+}

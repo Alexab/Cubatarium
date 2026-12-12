@@ -1,0 +1,17 @@
+{
+  "status": "REGISTERED_STRONGER_RECOVERY_GATE_BEFORE_ACCEPTANCE",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C06/J04/L02",
+  "first_pass": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-legacy-r1\\legacy\\raw.json",
+    "bytes": 1869,
+    "sha256": "f27472cd1f2e7c40ea4057b0ba77a2e4fdf63e064c1c5ca39e5338532c94f1d0"
+  },
+  "first_canonical": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-legacy-r1\\canonical-summary.json",
+    "bytes": 836,
+    "sha256": "f2787482a3a007552db244dde60b35aa456e8685281ea9ad1cc346bd8e3d461b"
+  },
+  "review": "First version breaks while loop on bad_alloc but then constructs original progress string;that can allocate during ongoing refusal. No L02 acceptance issued.",
+  "correction": "Return from actual handler immediately on temporary allocation refusal;retain original phase/current file/cursor. Add actual refuse-all allocation observer inside failure hook through handler return and assert recovery allocations0 in all4 binary/JSON first/second cases.",
+  "scope": "Strengthen same L02 recovery gate,no new task or threshold reduction;preserve r1 narrow PASS and original baseline failure."
+}

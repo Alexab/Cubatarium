@@ -8,6 +8,8 @@ struct CooperativeTerrainInputSourceProbe
 {
   using Json=nlohmann::json;
   using Session=UWorldCooperativeSession;
+  static Json RunCreatorDiskBaseline(const std::filesystem::path &report,bool json=false,size_t failure_at=1);
+  static Json RunCreatorDiskRecovery(const std::filesystem::path &report);
   static void Require(bool okay,const char *message){if(!okay)throw std::runtime_error(message);}
   static void Configure(UWorld &world)
   {

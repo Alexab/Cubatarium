@@ -1,0 +1,63 @@
+{
+  "status": "REGISTERED_BEFORE_J04_CODE",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C06/J04",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-registration-r1\\preimages\\src\\World\\Core\\WorldCooperativeOps.cpp",
+      "bytes": 152771,
+      "sha256": "2ce530e2fbc5ca717a39acb445d5f04776518f07e5a622173ed895cf20eff882"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-registration-r1\\preimages\\src\\World\\Core\\WorldCooperativeOps.h",
+      "bytes": 15436,
+      "sha256": "c4f2d354a6c6ea93ce7fd090e6d8d1951ae40f3e48c43a210f950b92fab946bb"
+    }
+  ],
+  "cases": [
+    {
+      "id": "L01",
+      "gate": "Actual single scanned legacy slice,binary/JSON,known Cooperative preallocation context from sealed operation/source/world/storage/folder;raw direct LoadOne outside candidate remains Unsupported."
+    },
+    {
+      "id": "L02",
+      "gate": "Actual legacy allocation refusal must keep current file/cursor for quiet automatic next-call retry;observe existing catch/early cursor behavior first. Preserve actual file/data and earlier work."
+    },
+    {
+      "id": "L03",
+      "gate": "Actual sealed spatial synchronous column,geometry/decodedAIR/knownabsentAIR,signed-height,known context,partial profiles/save-pending semantics unchanged."
+    },
+    {
+      "id": "L04",
+      "gate": "Actual spatial allocation refusal retains same queue row for quiet retry;no discarded partial data or original save owner."
+    },
+    {
+      "id": "L05",
+      "gate": "Actual Save unresolved-column synchronous recovery declares real one-column ingress before creation and uses current operation/read-source/profile/streamer binding. Transient refusal remains silent and automatic;no player retry requirement."
+    },
+    {
+      "id": "L06",
+      "gate": "Foreign/missing/unsealed input/folder/streamer or invalid profile remains unqualified with existing valid data behavior;generic storage source stays unsupported. Async C05 reused exactly."
+    },
+    {
+      "id": "L07",
+      "gate": "Source queries allocate0;fixed base/session ABI unchanged;borrowed values measured;affected original input/IO and C05 sync/async Release checks."
+    },
+    {
+      "id": "L08",
+      "gate": "Independent join all original paths/controls,current canonical Release/provenance,receipt/index/ledger/plan/commit/witness;J04 only."
+    }
+  ],
+  "design": "Scoped qualifier around actual storage load calls only. Legacy declared by exact current retained candidate;spatial by actual sealed rectangle/queue row;save repair by actual unresolved marker and published same-world one-column ingress. Require current active initialized operation and read-admission/storage/folder/profile binding. No generic codec-wide known tag. Before acceptance preserve temporary allocation intent in original queue/cursor and retry automatically.",
+  "first_commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "world_owned_storage_test --terrain-creator-cooperative-disk-baseline <fresh>/raw.json"
+  ],
+  "timeouts_seconds": {
+    "build": 1200,
+    "route": 1200,
+    "worker": 15,
+    "canonical": 2400
+  },
+  "scope": "J04 only;J05-J08,C07/C08,full S0-S6 remain mandatory. No accepted full audit restart."
+}

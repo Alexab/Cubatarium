@@ -41,6 +41,7 @@
 #include "Test/TerrainCreatorCooperativeRecoveryFixture.h"
 #include "Test/TerrainCreatorCooperativeDirectFixture.h"
 #include "Test/TerrainCreatorCooperativeWorkerFixture.h"
+#include "Test/TerrainCreatorCooperativeDiskFixture.h"
 #include "Test/ColumnRecordBirthSourceFixture.h"
 #include "Test/ColumnRecordWorldWritersFixture.h"
 #include "Test/ColumnRecordWriterProvenanceFixture.h"
@@ -621,6 +622,18 @@ int main(int argc,char **argv){
     if(argc==3&&std::string(argv[1])=="--terrain-creator-io-async")
     {
       const auto result=cutum::TerrainIoInstallSourceProbe::RunCreatorIoAsync(argv[2]);
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
+    if(argc==3&&std::string(argv[1])=="--terrain-creator-cooperative-disk-recovery")
+    {
+      Json result;try{result=cutum::CooperativeTerrainInputSourceProbe::RunCreatorDiskRecovery(argv[2]);}
+      catch(const std::exception &error){result={{"status","FAIL"},{"exception",error.what()}};}
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
+    if(argc==3&&std::string(argv[1])=="--terrain-creator-cooperative-disk-baseline")
+    {
+      Json result;try{result=cutum::CooperativeTerrainInputSourceProbe::RunCreatorDiskBaseline(argv[2]);}
+      catch(const std::exception &error){result={{"status","FAIL"},{"exception",error.what()}};}
       std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
     }
     if(argc==3&&std::string(argv[1])=="--terrain-creator-cooperative-worker")

@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C06/J04: actual cooperative legacy single-slice,spatial synchronous and unresolved-save recovery disk installs need real current operation/input/storage/profile bindings;generic direct storage remains Unsupported. Register finite cases and source declarations before edits;reuse accepted async C05 exactly. J01 result recovery,J02 direct/current-sample retry,J03 worker original-payload binding accepted;do not re-debug. Then J05 predecessor transitions,J06 controls,J07 pricing/affected Release,J08 C06 join;then C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C06/J04: L02 actual legacy automatic retry accepted(binary/JSON first/second file,earlier data,allocation-free return);do not re-debug. Continue L01 exact retained legacy candidate context,L03/L04 sealed spatial source/refusal,L05 unresolved-save recovery with actual one-column ingress/read-source/profile binding,L06 controls,L07 pricing/affected Release,L08 join. Async C05 reused exactly. Then J05 predecessor transitions,J06 controls,J07 pricing/affected Release,J08 C06 join;then C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -15411,5 +15411,30 @@
     "N14_complete": false,
     "A05_complete": false,
     "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C06/J04: actual cooperative legacy single-slice,spatial synchronous and unresolved-save recovery disk installs need real current operation/input/storage/profile bindings;generic direct storage remains Unsupported. Register finite cases and source declarations before edits;reuse accepted async C05 exactly. J01 result recovery,J02 direct/current-sample retry,J03 worker original-payload binding accepted;do not re-debug. Then J05 predecessor transitions,J06 controls,J07 pricing/affected Release,J08 C06 join;then C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
+  },
+  "next_action_before_creator_c06_j04_legacy_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C06/J04: actual cooperative legacy single-slice,spatial synchronous and unresolved-save recovery disk installs need real current operation/input/storage/profile bindings;generic direct storage remains Unsupported. Register finite cases and source declarations before edits;reuse accepted async C05 exactly. J01 result recovery,J02 direct/current-sample retry,J03 worker original-payload binding accepted;do not re-debug. Then J05 predecessor transitions,J06 controls,J07 pricing/affected Release,J08 C06 join;then C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart.",
+  "n14_m06_k02_creator_c06_j04_legacy_acceptance_2026_12_12": {
+    "status": "PASS_C06_J04_L02_AUTOMATIC_LEGACY_RETRY_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_J04_LEGACY_RETRY_ACCEPTANCE_2026_12_12.json",
+      "bytes": 7189,
+      "sha256": "64277498931d7c8efa25ea6f916a28ae6be7e3406950fa76e0b097b26361da6a"
+    },
+    "verification": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j04-legacy-r2\\verification.json",
+      "bytes": 14539,
+      "sha256": "10b9b3700abaf141d10279f3995d58155732b5be9c3adfca22cbf9e57cb8cd64"
+    },
+    "J04_cases_complete": 1,
+    "J04_cases_total": 8,
+    "J04_complete": false,
+    "C06_cases_complete": 3,
+    "C06_cases_total": 8,
+    "C06_complete": false,
+    "K02_complete": false,
+    "M06_complete": false,
+    "N14_complete": false,
+    "A05_complete": false,
+    "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C06/J04: L02 actual legacy automatic retry accepted(binary/JSON first/second file,earlier data,allocation-free return);do not re-debug. Continue L01 exact retained legacy candidate context,L03/L04 sealed spatial source/refusal,L05 unresolved-save recovery with actual one-column ingress/read-source/profile binding,L06 controls,L07 pricing/affected Release,L08 join. Async C05 reused exactly. Then J05 predecessor transitions,J06 controls,J07 pricing/affected Release,J08 C06 join;then C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
   }
 }

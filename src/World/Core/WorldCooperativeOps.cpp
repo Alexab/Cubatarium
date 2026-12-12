@@ -1538,6 +1538,10 @@ bool UWorldCooperativeSession::LoadOneChunkFile(
       return true;
     }
   }
+  catch (const std::bad_alloc &)
+  {
+    throw;
+  }
   catch (const std::exception &e)
   {
     std::cerr << "Skipping chunk file " << path.string() << ": " << e.what()
@@ -2192,7 +2196,17 @@ void UWorldCooperativeSession::HandlePhaseLoadChunks(UWorld &world,
   int loaded = 0;
   while (ChunkFileIndex < ChunkFiles.size() && loaded < budget)
   {
-    LoadOneChunkFile(world, ChunkFiles[ChunkFileIndex++]);
+    try
+    {
+      LoadOneChunkFile(world, ChunkFiles[ChunkFileIndex]);
+    }
+    catch (const std::bad_alloc &)
+    {
+      // Keep this exact input for the next cooperative tick without
+      // allocating a progress message while the allocation is refused.
+      return;
+    }
+    ++ChunkFileIndex;
     ++loaded;
   }
   {
