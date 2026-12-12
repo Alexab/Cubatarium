@@ -15112,10 +15112,10 @@ int UWorld::TickEnterFovLitPass(int capture_budget)
     RepairEnterLitSnapshotFifoGhosts();
     RepairEnterLitSnapshotFullyDarkRemesh();
     DrainTerrainRelightQueueBudget(cap_budget);
-    DrainAsyncRelightResults(apply_budget, /*priority_mesh=*/true,
-                             /*enqueue_background_frontier=*/false);
-    DrainAsyncRelightResults(apply_budget, /*priority_mesh=*/true,
-                             /*enqueue_background_frontier=*/false);
+    ColumnRelightInstallDomain::ForEntry([&] {
+      DrainAsyncRelightResults(apply_budget, /*priority_mesh=*/true,
+                               /*enqueue_background_frontier=*/false);
+    });
     return static_cast<int>(EnterLitDebtSnapshot.size());
   }
 
@@ -15239,10 +15239,10 @@ int UWorld::TickEnterFovLitPass(int capture_budget)
   }
 
   DrainTerrainRelightQueueBudget(cap_budget);
-  DrainAsyncRelightResults(apply_budget, /*priority_mesh=*/true,
-                           /*enqueue_background_frontier=*/false);
-  DrainAsyncRelightResults(apply_budget, /*priority_mesh=*/true,
-                           /*enqueue_background_frontier=*/false);
+  ColumnRelightInstallDomain::ForEntry([&] {
+    DrainAsyncRelightResults(apply_budget, /*priority_mesh=*/true,
+                             /*enqueue_background_frontier=*/false);
+  });
   return enqueued;
 }
 

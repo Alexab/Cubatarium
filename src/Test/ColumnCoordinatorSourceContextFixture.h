@@ -1,5 +1,6 @@
 #pragma once
-#include "World/Streaming/ColumnGpuRecordDomain.h"
+#include "World/Streaming/ColumnRecordPhase.h"
+#include "World/Streaming/ColumnFlowExecutor.h"
 #include "Test/ColumnCoordinatorActualWriterFixture.h"
 
 namespace cutum {
@@ -111,6 +112,39 @@ CooperativeTerrainLifecycleSourceProbe::RunCoordinatorSourceContexts(const std::
             withSchedule&&withSchedule->records.calls==projectedGpu->records.calls+608*4+1465*5+12*86&&
             withSchedule->records.keys==projectedGpu->records.keys+608+1465*2+12*35,
             "all scheduler attempts and sync follow-ups with one packet predecessor");
+    UColumnFlowExecutor executor;
+    executor.BindDecideWorld(&world);
+    const auto flow=executor.ReadRecordDomain(world,1,coord,1);
+    const auto focus=world.ReadWorldRecordDomain(1);
+    const auto light=ColumnRelightInstallDomain::Read(world);
+    const auto project=[&](const auto &f,const auto &g,const auto &s){
+      return ColumnRecordPhase::Upper(store,focus,f,6,g,tick,s,light,world,executor,3);};
+    const auto total=project(flow,packets,asyncPlan);
+    const auto priorNodes=focus.predecessor.TypedNodesUpper();
+    const auto derived=focus.WithDerived(executor.ReadRecordDomain(world,6,coord,1));
+    const auto drain=flow.Upper();
+    const auto lit=light.Upper(world,3);
+    const auto nearLimit=focus.FocusUpper();
+    Require(total&&priorNodes&&derived&&drain&&lit&&nearLimit&&
+            total->retained==*priorNodes&&total->keys==nearLimit->keys+derived->keys+
+              drain->nodes-*priorNodes+withSchedule->records.keys+lit->keys&&
+            total->calls==nearLimit->calls+derived->calls+drain->calls+withSchedule->records.calls+lit->calls&&
+            total->bytes==304*(total->keys+*priorNodes+1),"same current phase and one sentinel");
+    auto otherFrame=flow;++otherFrame.predecessor.frame;
+    auto oldPackets=packets;++oldPackets.revision;
+    Require(!project(otherFrame,packets,asyncPlan)&&!project(flow,oldPackets,asyncPlan)&&
+            !project(flow,packets,Schedule::Rebuild(SIZE_MAX,7,1,1,1,true))&&
+            !project(flow,packets,Schedule::Rebuild(std::nullopt,7,1,1,1,true)),
+            "mixed phase, stale packet revision, overflow and missing input");
+    size_t phaseRequests;bool phaseValid=true;
+    {observation::Scope refuse(0);
+      for(int q=0;q<8;++q)phaseValid&=project(flow,packets,asyncPlan).has_value();
+      phaseRequests=observation::Snapshot().attempts;}
+    Require(phaseValid&&!phaseRequests,"passive phase pricing");
+    out["phase"]={{"previous",*priorNodes},{"keys",total->keys},{"nodes",total->nodes},
+      {"bytes",total->bytes},{"calls",total->calls},{"allocations",phaseRequests},
+      {"increments",{nearLimit->keys,derived->keys,drain->nodes-*priorNodes,withSchedule->records.keys,lit->keys}},
+      {"attempts",{nearLimit->calls,derived->calls,drain->calls,withSchedule->records.calls,lit->calls}}};
     const auto syncPlan=Schedule::Rebuild(3,std::nullopt,1,1,-1,false);
     Require(syncPlan.Upper()->rebuild==1&&!syncPlan.resident_scan&&
             Schedule::Rebuild(2,7,0,0,0,true).Upper()->rebuild==0&&
@@ -203,8 +237,18 @@ CooperativeTerrainLifecycleSourceProbe::RunCoordinatorSourceContexts(const std::
     reject("declaration_count",[](auto &s){++s.declarations[0];});Require(rejected.size()==23,"fixed23 context controls");
     pass("K02",{{"rejected",rejected},{"accepted_source_unchanged",true}});
     const auto previous=read();
+    const auto retainedSource=world.ReadWorldRecordDomain(1);
+    const auto retainedFlow=executor.ReadRecordDomain(world,1,coord,1);
+    const auto retainedGpu=coordinator.ReadGpuRecordDomain(world);
+    const auto retainedLight=ColumnRelightInstallDomain::Read(world);
+    const auto afterBirth=[&]{return ColumnRecordPhase::Upper(store,retainedSource,retainedFlow,
+      6,retainedGpu,tick,asyncPlan,retainedLight,world,executor,3);};
+    const auto joined=afterBirth();
+    Require(joined&&joined->retained==1&&joined->bytes==304*(joined->keys+2)&&
+            !project(flow,packets,asyncPlan),"one retained predecessor after real callback");
+    out["phase"]["after_birth"]={{"retained",joined->retained},{"keys",joined->keys},{"bytes",joined->bytes}};
     world.AdvanceStreamingFrameEpoch();
-    Require(!previous.Same(read()),"frame change");Require(!store.IsProducerSourceCurrent(born),"actual frame advance invalidates old E01 source");
+    Require(!afterBirth()&&!previous.Same(read()),"frame change");Require(!store.IsProducerSourceCurrent(born),"actual frame advance invalidates old E01 source");
     const glm::ivec3 next(1,0,0);world.BlockWorld.SetBlock(next*16+block,8);
     world.GetMeshService().GetCache().HoldSoftDeferFirstMesh(next);const auto current=store.ReadBirthSource();
     Require(store.IsProducerSourceCurrent(current),"new actual callback binds current frame/input");

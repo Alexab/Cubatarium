@@ -82,7 +82,22 @@ CooperativeTerrainLifecycleSourceProbe::RunRelightProducerBound(const std::files
               Install::Ready(SIZE_MAX,true)==INT_MAX&&Install::Ready(1,true)==2,"signed cap boundaries");
       Install::Witness witness{&w,&install};
       int applied=0;
-      {Install::Scope observe(witness);applied=w.DrainAsyncRelightResults(1,false,false);}
+      Json passes=Json::array();
+      Install::ForEntry([&]{
+        const auto snapshot=Install::Read(w);
+        const auto cap=snapshot.Upper(w,3);
+        Require(cap.has_value(),"fresh entry drain projection");
+        Install::Witness active{&w,&snapshot};
+        {Install::Scope observe(active);applied+=w.DrainAsyncRelightResults(1,true,false);}
+        Require(active.valid&&active.examined<=cap->examined&&w.ColumnRecords.Size()<=cap->nodes,
+                "entry pass respects fresh retained bound");
+        if(passes.empty()){witness=active;witness.source=&install;}
+        passes.push_back({{"prior",*snapshot.predecessor.TypedNodesUpper()},{"keys",cap->keys},
+          {"bound",cap->nodes},{"live",w.ColumnRecords.Size()},{"examined",active.examined}});
+      });
+      Require(passes.size()==2&&passes[0]["examined"]==1&&passes[1]["examined"]==0&&
+              passes[1]["prior"]==passes[0]["live"],"second entry drain observes first transfer");
+      out["entry_passes"]=passes;
       Require(applied==1&&!guard(w,coord)&&witness.valid&&witness.examined==1&&
               !witness.rejected&&witness.outputs&&witness.outputs<=limit->targets&&
               witness.grounds==1&&witness.plans<=1&&!install.Upper(w,1)&&

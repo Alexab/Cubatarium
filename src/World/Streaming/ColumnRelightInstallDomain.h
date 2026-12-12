@@ -18,6 +18,12 @@ struct ColumnRelightInstallDomain
   RelightOwnerInputs owners;
   uint64_t mesh_epoch{}, request_limit{};
 
+  template<class Drain>
+  static void ForEntry(Drain &&drain)
+  {
+    for (int pass = 0; pass < 2; ++pass) drain();
+  }
+
   static constexpr int ApplyCap(int requested, bool moving, int missing)
   {
     return std::max(requested, moving && missing >= 20 ? 3 : 0);
