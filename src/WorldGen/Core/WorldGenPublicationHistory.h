@@ -59,6 +59,9 @@ public:
     return true;
   }
 private:
+  friend struct WorldGenVersionBounds;
+  static std::mutex &FeatureMutex() {return Features::ActiveSourceMutex;}
+  static std::mutex &RefMutex() {return Refs::ActiveSourceMutex;}
   friend class UObjectFeatureConfigStorage;
   friend class UWorldGenRefs;
   template<class T> struct Rows

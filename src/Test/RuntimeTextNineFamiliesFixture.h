@@ -62,7 +62,7 @@ inline int Run(const char *reportPath)
     auto active=sources;
     active[8]=ReadRuntimeTextInputFamily(requestSettings);
     report["live_history"]=CheckInputHistory(active,folder/"replacement",base);
-    report["worldgen_history"]=CheckWorldGenPublications(folder);
+    report["worldgen_history"]=CheckWorldGenPublications(folder,active);
     ReleaseCallingThreadCatalogReads();merge.Retire();
   }catch(const std::exception &error){++failures;report["exception"]=error.what();}
   report["status"]=failures?"FAIL":"PASS_SCOPED_RT2_NINE_SELECTED_INPUTS";report["failures"]=failures;report["family_qualified"]=false;report["whole_domain_qualified"]=false;

@@ -1,5 +1,6 @@
 #pragma once
 #include "WorldGen/Core/CatalogInputFamilySource.h"
+#include "WorldGen/Core/WorldGenVersionBounds.h"
 #include <optional>
 #include <algorithm>
 
@@ -100,6 +101,24 @@ struct CatalogInputHistory
     out.binding.runtime_text_copies=text.copies;
     out.binding.registry_name_threads=text.name_threads;
     return out;
+  }
+  // Application path. The extra range contains only holders outside the
+  // queue and worker slots counted by members. Preserve all coverage flags.
+  template<class Range>
+  static std::optional<CatalogInputHistory> ReadObserved(const CurrentInputs &current,
+      const Range &extra,const CatalogOwnerSourceDomain &members)
+  {
+    auto result=Read(current,extra,members);
+    if (!result) return std::nullopt;
+    const auto bounds=WorldGenVersionBounds::Read();
+    if (!bounds) return std::nullopt;
+    auto &families=result->binding.families;
+    auto &pack=families[static_cast<size_t>(Family::PackRegistry)];
+    auto &pair=families[static_cast<size_t>(Family::FeaturesRefs)];
+    pack.requested_heap_upper=std::max(pack.requested_heap_upper,bounds->packBytes);
+    pack.decoder_request_bytes=std::max(pack.decoder_request_bytes,bounds->decoderBytes);
+    pair.requested_heap_upper=std::max(pair.requested_heap_upper,bounds->pairBytes);
+    return result;
   }
 private:
   static bool Add(size_t &n,size_t delta)

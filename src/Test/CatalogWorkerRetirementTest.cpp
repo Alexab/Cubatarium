@@ -16,6 +16,7 @@
 #include <thread>
 #include <set>
 #include "Test/CatalogCooperativeOwners.h"
+#include "Test/QueuedVersionFixture.h"
 #include "Test/CatalogQueueOwnersCommon.h"
 #include "Test/AllocatorOwnerGraphFixture.h"
 #include "Test/AllocatorWorkerThreadFixture.h"
@@ -664,6 +665,9 @@ int main(int argc,char **argv)
     const auto result=CatalogWorkerRetirementProbe::ControlRefusal(std::string(argv[1])=="--control-refusal-baseline");
     std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';std::cout<<result.dump()<<std::endl;
     return out && result["status"]!="FAIL"?0:1;
+  }
+  if(argc==3 && std::string(argv[1])=="--queued-versions"){
+    const auto result=TestQueuedVersions(argv[2]);catalog_queue_test::WriteReport(argv[2],result);return 0;
   }
   if(argc==3 && std::string(argv[1])=="--cooperative-owners"){
     const auto result=TestCatalogCooperativeOwners();catalog_queue_test::WriteReport(argv[2],result);return 0;

@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A03 P01. Join actual queue/callback and construction snapshots against observed source identities including shared feature/ref components. Charge metadata and weak controls, refresh before admission and reconcile all 18 rows together on actual worlds before A04. S4.02, S6 and exits remain open.",
+    "immediate_primary": "S4.02 -> A03 P01. Reconcile non-job callback, construction and detached child owners and observation weak metadata. Refresh observed maxima at real world admission boundary, reconcile 18 rows together before A04. S4.02, S6 and exits remain open.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -1632,12 +1632,24 @@
             "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-versions-r1\\postcommit-witness.json",
             "status": "PASS_COMMITTED_A03_VERSIONS"
           }
+        },
+        {
+          "status": "PASS_A03_QUEUED",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_QUEUED_ACCEPTANCE_2026_12_13.json",
+            "sha256": "dc7458e92e499f14213eee3d0644939052532085569de8bc70a0203e9dd338bf",
+            "bytes": 5439
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-queued-r1\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A03_QUEUED"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A03 P01. Join actual queue/callback and construction snapshots against observed source identities including shared feature/ref components. Charge metadata and weak controls, refresh before admission and reconcile all 18 rows together on actual worlds before A04. S4.02, S6 and exits remain open.",
+      "next_action": "S4.02 -> A03 P01. Reconcile non-job callback, construction and detached child owners and observation weak metadata. Refresh observed maxima at real world admission boundary, reconcile 18 rows together before A04. S4.02, S6 and exits remain open.",
       "worker_sources": {
         "status": "PASS_A03_WORKERS",
         "receipt": {
@@ -1756,6 +1768,18 @@
         "required_postcommit_witness": {
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-versions-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A03_VERSIONS"
+        }
+      },
+      "queued_sources": {
+        "status": "PASS_A03_QUEUED",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_QUEUED_ACCEPTANCE_2026_12_13.json",
+          "sha256": "dc7458e92e499f14213eee3d0644939052532085569de8bc70a0203e9dd338bf",
+          "bytes": 5439
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-queued-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A03_QUEUED"
         }
       }
     },
@@ -14639,7 +14663,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A03 P01. Join actual queue/callback and construction snapshots against observed source identities including shared feature/ref components. Charge metadata and weak controls, refresh before admission and reconcile all 18 rows together on actual worlds before A04. S4.02, S6 and exits remain open.",
+  "next_action": "S4.02 -> A03 P01. Reconcile non-job callback, construction and detached child owners and observation weak metadata. Refresh observed maxima at real world admission boundary, reconcile 18 rows together before A04. S4.02, S6 and exits remain open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -18120,5 +18144,18 @@
       "status": "PASS_COMMITTED_A03_VERSIONS"
     },
     "previous_action": "S4.02 -> A03 P01. Bind observation from before first publish to owner lifetime, cover feature and refs swaps, remaining construction and callback inputs, charge observer and weak metadata and refresh before admission. Reconcile all 18 rows together on actual worlds before A04. S4.02, S6 and all exits remain open."
+  },
+  "a03_queued_2026_12_13": {
+    "status": "PASS_A03_QUEUED",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_QUEUED_ACCEPTANCE_2026_12_13.json",
+      "sha256": "dc7458e92e499f14213eee3d0644939052532085569de8bc70a0203e9dd338bf",
+      "bytes": 5439
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-queued-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_QUEUED"
+    },
+    "previous_action": "S4.02 -> A03 P01. Join actual queue/callback and construction snapshots against observed source identities including shared feature/ref components. Charge metadata and weak controls, refresh before admission and reconcile all 18 rows together on actual worlds before A04. S4.02, S6 and exits remain open."
   }
 }
