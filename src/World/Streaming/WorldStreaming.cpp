@@ -1,4 +1,5 @@
 #include "World/Streaming/WorldStreaming.h"
+#include "World/Streaming/ColumnRetryProducerBound.h"
 #include "World/Streaming/FastGenerationExitObservation.h"
 #include "App/Platform/Log.h"
 #include "App/Settings/RenderSettings.h"
@@ -6396,6 +6397,58 @@ bool UWorldStreaming::CanRetireTerrainRetry(const UWorld &world,const RelightJob
     if(!owner||*owner)return false;
   }
   return true;
+}
+
+ColumnRetryProducerBound UWorldStreaming::ReadColumnRetryProducerBound(
+    const UWorld &world, uint64_t job_id, glm::ivec3 focus, int radius,
+    std::optional<uint64_t> index) const noexcept
+{
+  ColumnRetryProducerBound out;
+  if (!world.Persistence || world.GetStreamingService()!=this) return out;
+  try
+  {
+    auto column=focus;
+    if (job_id)
+    {
+      out.selected=ReadColumnRetryLeaseBound(world,job_id,focus,radius,index);
+      if (!out.selected.ReferencesUpper()) return out;
+      const auto *job=world.DeferredRelightRetries.FindJob(job_id);
+      if (!job || job!=out.selected.guard.job ||
+          job->GetAdmission().WorldAdmissionLimit()!=UWorld::kAsyncRelightRequestLimit)
+        return out;
+      if (!job->block_positions.empty())
+        column=UChunkManager::WorldToChunk(job->block_positions.front());
+    }
+    else
+    {
+      if (index || !world.DeferredRelightRetries.Empty()) return out;
+      out.selected.guard=ReadColumnRetrySampleSource(world,0,focus,radius);
+    }
+    column.y=0;
+    out.context=world.Persistence->ReadColumnMetadataProducerBound(world,column,focus,radius);
+    const auto owners=world.ReadRelightOwnerInputs();
+    if (!owners) return out;
+    out.owners=*owners;
+    out.limit=UWorld::kAsyncRelightRequestLimit;
+    out.bound=true;
+    if (!out.PhaseUpper()) out.bound=false;
+  }
+  catch (...) { out.bound=false; }
+  return out;
+}
+
+bool UWorldStreaming::IsColumnRetryProducerBoundCurrent(
+    const UWorld &world, uint64_t job_id, glm::ivec3 focus, int radius,
+    const ColumnRetryProducerBound &source) const noexcept
+{
+  if (!source.PhaseUpper() || !world.Persistence) return false;
+  const auto now=ReadColumnRetryProducerBound(world,job_id,focus,radius,source.selected.index);
+  return now.bound && source.limit==now.limit && source.selected.Same(now.selected) &&
+      ColumnRetryProducerBound::SameInputs(source.owners.obligations,now.owners.obligations) &&
+      ColumnRetryProducerBound::SameInputs(source.owners.completed,now.owners.completed) &&
+      ColumnRetryProducerBound::SameInputs(source.owners.workers,now.owners.workers) &&
+      world.Persistence->IsColumnMetadataProducerBoundCurrent(
+          world,now.context.queue.metadata.ground,focus,radius,source.context);
 }
 
 ColumnRetryLeaseBound UWorldStreaming::ReadColumnRetryLeaseBound(

@@ -2,6 +2,7 @@
 #include "Test/MarkerColumnAdmissionFixture.h"
 #include "Test/ColumnFiveSourceJoinFixture.h"
 #include "Test/TerrainCreatorGenerationContextFixture.h"
+#include "World/Streaming/ColumnRetryProducerBound.h"
 
 namespace cutum
 {
@@ -93,6 +94,109 @@ CooperativeTerrainLifecycleSourceProbe::RunMetadataUnion(const std::filesystem::
     const auto pre_frame=current(load);world.AdvanceStreamingFrameEpoch();Require(!p.IsColumnMetadataProducerBoundCurrent(world,load,focus,radius,pre_frame),"actual frame advance expires full source");current(load);
     Require(sizeof(UWorldPersistence)==1136&&sizeof(UTerrainRelightMarkers)==112&&sizeof(ColumnCountAdmissionState)==16&&sizeof(UWorld)==(19752+sizeof(RelightRequestAdmission)+sizeof(RelightQueueInputs))&&sizeof(UChunkManager)==1064&&sizeof(ColumnRecord)==240,"accepted core layouts plus priced relight request provenance");
     pass("U06",{{"source_bytes",sizeof(ColumnMetadataProducerBound)},{"persistence_bytes",sizeof(UWorldPersistence)},{"retirement_result_bytes",sizeof(UWorldStreaming::RecordRetirementResult)},{"new_owned_fields",0},{"new_heap_owners",0},{"same_io_snapshot_reused_once",true},{"actual_frame_stale_rejected",true}});
+    {
+      auto &w=foreign;
+      auto &stream=*w.Streaming;
+      stream.GetStreamer()->SetRequiredDataDomain(focus,0,false);
+      w.EnsureAsyncRelightBuilder();
+      const auto phase=[&](uint64_t id,std::optional<uint64_t> index={}){
+        return stream.ReadColumnRetryProducerBound(w,id,focus,0,index);};
+      const auto valid=[&](uint64_t id,const ColumnRetryProducerBound &s){
+        return stream.IsColumnRetryProducerBoundCurrent(w,id,focus,0,s);};
+      auto &detail=out["retry_union"];
+      const auto initial=phase(0);
+      Require(valid(0,initial)&&initial.RequestSlotsUpper()==97&&initial.PhaseUpper()->targets==0,
+              "idle future admission and successor slot");
+      const glm::ivec3 section(-71,0,81);
+      CooperativeTerrainHandoffSourceProbe::Disk(w,section);
+      Require(TerrainCreatorGenerationContextProbe::LoadStored(w,section)==TerrainColumnRead::Loaded,
+              "retry terrain predecessor");
+      w.Persistence->ClearPendingRelights("retry-union-setup");
+      UPipelineAdmission::Get().SetWorkSlotCap(0);
+      const auto mesh_epoch=w.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+      auto &demand=w.GetRenderDemandStore();
+      demand.RequestLightSample(section,mesh_epoch,w.GetStreamingFrameEpoch(),1);
+      const auto block=section*CHUNK_SIZE+glm::ivec3(1);
+      Require(w.EnqueueAsyncTerrainColumnRelight(block.x,block.z,0,15,true,true,true,false,
+              "retry-union"),"real terrain relight admission");
+      const auto id=w.GetLastAssignedAsyncRelightJobIdForObservation();
+      const auto refused=phase(0);
+      Require(!valid(0,initial)&&valid(0,refused)&&refused.owners.obligations.Count()==1,
+              "discarded producer before transfer");
+      w.CancelAsyncRelightWork();
+      const auto resident=phase(id,0);
+      detail={{"resident",resident.bound},{"owners",resident.selected.guard.owners},
+              {"samples",resident.selected.samples},{"metadata",resident.context.bound}};
+      Require(valid(id,resident)&&!valid(0,refused)&&resident.selected.active&&
+              resident.selected.coord==section&&(resident.selected.guard.owners&4),
+              "coarse owner and selected sample");
+      w.BlockWorld.GetChunkManager().RemoveChunk(section);
+      w.Persistence->EnqueueTerrainColumnRelight(block.x-1,block.z-1,true,0,15);
+      const auto queued=phase(id,0);
+      Require(valid(id,queued)&&(queued.selected.guard.owners&8)&&!valid(id,resident),
+              "real metadata FIFO joined");
+      w.Persistence->CancelTerrainColumnRelight({block.x-1,block.z-1});
+      const auto held=phase(id,0);
+      detail["held_mask"]=held.selected.guard.owners;
+      Require(valid(id,held)&&!valid(id,queued)&&held.selected.guard.owners==32&&
+              held.PhaseUpper()->targets==10&&held.PhaseUpper()->samples==5,
+              "sample alone protects two targets through successor overlap");
+      bool stable=true;
+      size_t allocs=0;
+      {
+        observation::Scope deny(0);
+        for(int i=0;i<8;++i)stable&=valid(id,held)&&phase(id,0).RequestSlotsUpper()==97;
+        allocs=observation::Snapshot().attempts;
+      }
+      Require(stable&&!allocs,"passive phase queries");
+      auto altered=held;
+      altered.context.coarse.bound=false;
+      Require(!valid(id,altered)&&!altered.PhaseUpper(),"missing coarse source");
+      altered=held;altered.context.queue.bound=false;
+      Require(!valid(id,altered)&&!altered.PhaseUpper(),"missing metadata source");
+      altered=held;altered.context=active;
+      Require(!valid(id,altered)&&!altered.PhaseUpper(),"foreign world");
+      altered=held;++altered.selected.guard.world_epoch;
+      Require(!valid(id,altered)&&!valid(id+1,held)&&!phase(id+1).PhaseUpper()&&
+              !phase(0).PhaseUpper()&&!phase(id,1).PhaseUpper(),"epoch, member and index mismatch");
+      altered=held;altered.owners.completed.Join(held.owners.obligations);
+      Require(!valid(id,altered),"aliased completed input");
+      altered=held;
+      RelightCaptureInputDomain huge;huge.known=true;huge.targets=UINT64_MAX/3;
+      altered.owners.obligations.Retain(huge);
+      Require(!altered.PhaseUpper()&&!valid(id,altered),"successor sum overflow");
+      UColumnFlowExecutor retry_flow;
+      const auto retire=[&](){return stream.RetireUnownedColumnRecords(w,retry_flow,focus,0,4);};
+      w.DeferredRelightRetries.Suspend();
+      const auto paused=phase(id,0);
+      Require(valid(id,paused)&&!valid(id,held)&&paused.selected.guard.suspended&&
+              retire().retry_visited==0,"suspension protects predecessor");
+      w.DeferredRelightRetries.Resume();
+      Require(!valid(id,paused)&&retire().retry_retired==0,"resumed sample still held");
+      w.AdvanceStreamingFrameEpoch();
+      Require(!valid(id,held)&&phase(id,0).selected.active&&retire().retry_retired==0,
+              "inclusive final sample frame");
+      w.AdvanceStreamingFrameEpoch();
+      const auto expired=phase(id,0);
+      Require(valid(id,expired)&&expired.selected.guard.CanRetire()&&!expired.selected.active&&
+              retire().retry_retired==1&&!valid(id,expired)&&!phase(id).PhaseUpper(),
+              "expired protection releases exact owner");
+      const auto cleared_phase=phase(0);
+      Require(valid(0,cleared_phase)&&cleared_phase.PhaseUpper()->targets==0,"last owner release");
+      for(int i=0;i<96;++i)Require(w.EnqueueAsyncPlayerRelight({block},0),"actual root admission");
+      Require(!w.EnqueueAsyncPlayerRelight({block},0),"world request limit");
+      w.CancelAsyncRelightWork();
+      const auto last_id=w.GetLastAssignedAsyncRelightJobIdForObservation();
+      const auto full=phase(last_id);
+      Require(valid(last_id,full)&&full.owners.obligations.Count()==96&&full.RequestSlotsUpper()==97&&
+              full.PhaseUpper()->positions==480&&w.DeferredRelightRetries.Size()==96,
+              "saturation covers every admitted predecessor without deleting any");
+      detail["queries"]=8;detail["allocations"]=allocs;
+      detail["phase_targets"]=held.PhaseUpper()->targets;
+      detail["full_positions"]=full.PhaseUpper()->positions;
+      detail["slots"]=*full.RequestSlotsUpper();
+      detail["passed"]=true;
+    }
     out["status"]="PASS_K03_METADATA6_MARKER4_CURRENT_OWNER_PHASE_UNION";
   }
   catch(const std::exception &error){out["exception"]=error.what();}

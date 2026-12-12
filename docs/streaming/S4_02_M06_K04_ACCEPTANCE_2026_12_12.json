@@ -1,0 +1,101 @@
+{
+  "status": "PASS_ORIGINAL_K04_RETRY_SAMPLE_PRODUCER_BOUNDS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_UNION_2026_12_12.json",
+    "sha256": "7deceeac3fcca9336bd6b0917e720285a62b76c13d39ab2bf70dde0c7a510184",
+    "bytes": 4382
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-union-r1\\verification.json",
+    "sha256": "97b0084b5600cbcec889e247af08de20de5af02457952554d708f62d578bdc0f",
+    "bytes": 30851
+  },
+  "source_sha256": "8b0a5dc6d6c1b7e8b6a52452e180652605cbd08773cf20de1c76790e306a8064",
+  "mapping": {
+    "K04.1": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_SOURCE_MAP_ACCEPTANCE_2026_12_12.json",
+      "sha256": "fe060f70f58aba3c51d0edac37421a02f0e36f45f4145934df1623a7dfb3a31f",
+      "bytes": 7557
+    },
+    "K04.2": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_INPUT_ENVELOPE_ACCEPTANCE_2026_12_12.json",
+      "sha256": "b04a2a7696de37e6904cc5d7290e215cf1629673388c69fca6fbf0510537ca2b",
+      "bytes": 2255
+    },
+    "K04.3": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_REQUEST_PROVENANCE_ACCEPTANCE_2026_12_12.json",
+      "sha256": "8de75605374358a42ee48dd089b0e6ce8d0bb3b4efa835a24a39e10936f63873",
+      "bytes": 2503
+    },
+    "K04.4": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_AGGREGATE_ACCEPTANCE_2026_12_12.json",
+      "sha256": "0af2ab7a32ffeccea483c03d97ecd00d68fdb721e47977a597a6dd163705ce17",
+      "bytes": 3875
+    },
+    "K04.5": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_LEASES_ACCEPTANCE_2026_12_12.json",
+      "sha256": "e1e7e5ae32c09c30d96335a3b63627f87987fded591193ed8002a491116fe458",
+      "bytes": 2237
+    },
+    "K04.6": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-union-r1\\union.json",
+      "sha256": "41c0149988b06ebfae24b24b2bcd9453e8780373be7cae419468a0db7638550f",
+      "bytes": 4987
+    },
+    "K04.7": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k04-union-r1\\execution.json",
+      "sha256": "d1bb07fd1e70b6a802777c086d50137edc79ca215362ae4c137815b52e103409",
+      "bytes": 602
+    },
+    "K04.8": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k04_union.py",
+      "sha256": "c4071d4681939994ea945da3d5ccc5a03b3849f799fcdf8fe1d7124c52ceed5b",
+      "bytes": 6863
+    }
+  },
+  "actual": {
+    "allocations": 0,
+    "full_positions": 480,
+    "held_mask": 32,
+    "metadata": true,
+    "owners": 36,
+    "passed": true,
+    "phase_targets": 10,
+    "queries": 8,
+    "resident": true,
+    "samples": 1,
+    "slots": 97
+  },
+  "leases": {
+    "air": 1,
+    "allocation_attempts": 0,
+    "empty_owners": 3,
+    "owners": 48,
+    "passed": true,
+    "protected": [
+      1,
+      2
+    ],
+    "samples": 2,
+    "targets": 4,
+    "through_frames": [
+      2,
+      5,
+      3
+    ]
+  },
+  "layout": {
+    "admission": 168,
+    "result": 912,
+    "snapshot": 1152,
+    "spec": 272,
+    "world": 20072
+  },
+  "validation": "Frozen Windows Release, four async lifecycle modes including cancellation/worker release, CTest, 17 world routes including K02, K03, M03, admission, capture, install, overflow and real retry phase, canonical desktop provenance. Read-only integration. No production retirement, rendering, scheduling or native route change.",
+  "bounds": "One world gate of 96 and one synchronous successor transfer slot. Current obligations, completed results, capture/result per worker plus worker publication and up to four successor contributions per original obligation. Checked vector and target arithmetic from pre-capture inputs. K02 and K03 share one coarse source. Demand protects selected sections without expanding the immutable input vectors.",
+  "limits": "Refresh at each main-thread admission or successor phase. Every fresh root supplies its own descriptor. Worker movement can invalidate a borrowed result. No uniform vector size inferred from the request limit. No claim for general builders, global N or total memory.",
+  "K04_cases_complete": 8,
+  "K04_complete": true,
+  "M06_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05. Bind all 28 actual record-birth producer kinds and 11 APIs to finite call/input/footprint bounds and retention. Reuse M04 accepted paths. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open."
+}

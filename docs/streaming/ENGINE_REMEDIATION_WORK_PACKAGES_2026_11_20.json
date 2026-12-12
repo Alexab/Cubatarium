@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K04.6. Join actual retry and sample producers and outputs with K02 coarse and K03 metadata guards. Cover predecessor, admission, transfer, retirement and suspension, missing/foreign/stale/expired/overflow/alias controls. Keep K04.7/.8, K05-K08, M07-M08, N15-N16, P3-P4 and all remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05. Bind all 28 actual record-birth producer kinds and 11 APIs to finite call/input/footprint bounds and retention. Reuse M04 accepted paths. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9233,5 +9233,22 @@
     "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K04.5. Retained relight owner aggregates checked across active, discarded, overflow, deferred, completed and returned requests and worker lifetimes. Next bind known-air and light sample protections to current render demand, actual target envelopes, world epoch, frame and lease changes including explicit, empty, suspended, expired and out-of-band cases. Keep K04.6 whole producer union and phase proof, K04.7/.8, K05-K08, M07-M08, N15-N16, P3-P4 and all A/V and S0-S6 exits open.",
     "K04_cases_complete": 5,
     "K04_5_complete": true
+  },
+  "n14_m06_k04_acceptance_2026_12_12": {
+    "status": "PASS_ORIGINAL_K04_RETRY_SAMPLE_PRODUCER_BOUNDS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_ACCEPTANCE_2026_12_12.json",
+      "sha256": "ca45100cb1e649a39c3e71cb3bc958472db9e0f13837b4f9e2af3cdbc04986e4",
+      "bytes": 4653
+    },
+    "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K04.6. Join actual retry and sample producers and outputs with K02 coarse and K03 metadata guards. Cover predecessor, admission, transfer, retirement and suspension, missing/foreign/stale/expired/overflow/alias controls. Keep K04.7/.8, K05-K08, M07-M08, N15-N16, P3-P4 and all remaining A/V and S0-S6 exits open.",
+    "source_sha256": "8b0a5dc6d6c1b7e8b6a52452e180652605cbd08773cf20de1c76790e306a8064",
+    "K04_cases_complete": 8,
+    "K04_cases_total": 8,
+    "K04_complete": true,
+    "M06_cases_complete": 4,
+    "M06_cases_total": 8,
+    "release_routes_pass": 17,
+    "independent_refs": 115
   }
 }

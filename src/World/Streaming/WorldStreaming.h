@@ -42,6 +42,7 @@ class UColumnFlowExecutor;
 
 class UWorld;
 struct RelightJobSpec;
+struct ColumnRetryProducerBound;
 struct FastGenerationExitObservation;
 class UCore;
 class UWorldMeshService;
@@ -88,6 +89,10 @@ public:
       glm::ivec3 focus, int radius, std::optional<uint64_t> index = {}) const noexcept;
   bool IsColumnRetryLeaseBoundCurrent(const UWorld &world, uint64_t job_id,
       glm::ivec3 focus, int radius, const ColumnRetryLeaseBound &source) const noexcept;
+  ColumnRetryProducerBound ReadColumnRetryProducerBound(const UWorld &world, uint64_t job_id,
+      glm::ivec3 focus, int radius, std::optional<uint64_t> index = {}) const noexcept;
+  bool IsColumnRetryProducerBoundCurrent(const UWorld &world, uint64_t job_id,
+      glm::ivec3 focus, int radius, const ColumnRetryProducerBound &source) const noexcept;
   UChunkGenerationRegistry &GetChunkGenTokens() { return ChunkGenTokens; }
   const UChunkGenerationRegistry &GetChunkGenTokens() const
   {
