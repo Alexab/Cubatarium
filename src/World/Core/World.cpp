@@ -1,6 +1,7 @@
 #include "World/Streaming/ColumnWorldRecordDomain.h"
 #include "World/Streaming/ColumnRelightInstallDomain.h"
 #include "World/Streaming/IdleLightBand.h"
+#include "World/Streaming/ColumnWorldPass.h"
 #include "World/Math/ChunkRepairEnvelope.h"
 #include "World/Streaming/ColumnInterestDomain.h"
 #include "World/Lighting/LightCalculationSettlement.h"
@@ -1673,6 +1674,14 @@ void UWorld::RelightTerrainColumn(int world_x, int world_z, int min_y,
     return;
   }
   const auto ground = UChunkManager::WorldToChunk({world_x, 0, world_z});
+  if (auto *watch = ColumnWorldPass::observer)
+  {
+    ++watch->solves;
+    watch->sync = ColumnWorldPass::Sync(ColumnRecords, min_y, max_y,
+        GetLightingPipeline().GetMode() == LightingMode::Full,
+        EnterLitGateActive && include_skylight);
+    watch->valid &= watch->sync.has_value();
+  }
   NotePendingLightBeforeMesh(ground, min_y, max_y, "sync_column");
   const auto t0 = std::chrono::high_resolution_clock::now();
   std::vector<glm::ivec3> relit_chunks;
@@ -1709,6 +1718,11 @@ void UWorld::RelightTerrainColumn(int world_x, int world_z, int min_y,
   }
   const glm::ivec3 primary_chunk =
       UChunkManager::WorldToChunk(glm::ivec3(world_x, 0, world_z));
+  if (auto *watch = ColumnWorldPass::observer)
+  {
+    watch->chunks = relit_chunks.size();
+    watch->valid &= watch->sync && watch->chunks <= watch->sync->sections;
+  }
   MarkRelitChunksForMesh(relit_chunks, priority_mesh,
                          {glm::ivec2(primary_chunk.x, primary_chunk.z)});
   const auto t1 = std::chrono::high_resolution_clock::now();
@@ -9096,16 +9110,13 @@ int UWorld::ClearPendingLightAfterMeshCommitted(
       UChunkManager::WorldToChunk(GetPreferredLoadFocusBlock());
   const int radius = GetStreamingFocusRadius();
   const int max_y = ProceduralTemplate.MaxHeight;
-  const int sea = ProceduralTemplate.SeaLevel;
-  int band_min =
-      std::max(ProceduralTemplate.MinHeight, focus.y * CHUNK_SIZE - CHUNK_SIZE);
-  int band_max = std::min(max_y, focus.y * CHUNK_SIZE + CHUNK_SIZE * 3 - 1);
-  if (ProceduralTemplate.FillWater)
-  {
-    band_min = std::min(
-        band_min, std::max(ProceduralTemplate.MinHeight, sea - CHUNK_SIZE * 4));
-    band_max = std::max(band_max, std::min(max_y, sea + CHUNK_SIZE * 2));
-  }
+  const auto band = IdleLightBand::Read(focus.y, ProceduralTemplate.MinHeight,
+      max_y, ProceduralTemplate.FillWater, ProceduralTemplate.SeaLevel);
+  if (!band) return 0;
+  const int band_min = band->low, band_max = band->high;
+  if (auto *watch = ColumnWorldPass::observer)
+    watch->maintenance = ColumnWorldPass::Direct(ColumnRecords,
+        ColumnWorldPass::Source::Maintenance, kColumnLightMaintenanceVisits);
   const int cy0 = FloorDiv(band_min, CHUNK_SIZE);
   const int cy1 = FloorDiv(band_max, CHUNK_SIZE);
   int cleared = 0;
@@ -9126,8 +9137,7 @@ int UWorld::ClearPendingLightAfterMeshCommitted(
       const auto it = PendingLightBeforeMesh.find(key);
       if (it == PendingLightBeforeMesh.end())
         continue;
-      const int dist =
-          std::max(std::abs(key.x - focus.x), std::abs(key.y - focus.z));
+      const auto dist = ChunkRepairHorizontalDistance(key, {focus.x, focus.z});
       if (dist > radius)
       {
         continue;
@@ -9241,8 +9251,7 @@ int UWorld::ClearPendingLightAfterMeshCommitted(
       {
         continue;
       }
-      const int dist =
-          std::max(std::abs(key.x - focus.x), std::abs(key.y - focus.z));
+      const auto dist = ChunkRepairHorizontalDistance(key, {focus.x, focus.z});
       if (dist > radius)
       {
         StickyRemeshAfterLight.erase(key);
@@ -9319,6 +9328,7 @@ int UWorld::ClearPendingLightAfterMeshCommitted(
             }
             if (any_drawable && !has_lit_drawable)
             {
+              ColumnWorldPass::Note(ColumnWorldPass::Source::Maintenance);
               GetColumnFlowExecutor().EnqueueForWorld(*this, key,
                                               ColumnWorkKind::RelightThenMesh,
                                               /*priority=*/80);
@@ -14334,8 +14344,14 @@ int UWorld::RepairEnterLitSnapshotFullyDarkRemesh()
   const glm::ivec3 center = UChunkManager::WorldToChunk(focus_block);
   const int vis_r = EnterVisualWorkRadiusChunks();
 
+  if (auto *watch = ColumnWorldPass::observer)
+    watch->repair = ColumnWorldPass::Direct(ColumnRecords, ColumnWorldPass::Source::Repair,
+        EnterVisualGateCtrl.IsCaptured() ? EnterVisualGateCtrl.Items().size() : 0,
+        EnterLitDebtSnapshot.size(), vis_r);
   auto schedule_col = [&](glm::ivec2 col)
   {
+    const auto origin = RepairChunkBlockOrigin(glm::ivec3(col.x, 0, col.y));
+    if (!origin) return;
     const bool fully_dark = ColumnFullyDarkSolidDrawable(col);
     const bool stale = ColumnFullyDarkLooksStaleWithLitField(col);
     // Missing-from-worklist is GetState=Done; those spawn columns still need
@@ -14351,6 +14367,7 @@ int UWorld::RepairEnterLitSnapshotFullyDarkRemesh()
         !GetColumnFlowExecutor().Scheduler().Contains(
             col, ColumnWorkKind::FirstMesh))
     {
+      ColumnWorldPass::Note(ColumnWorldPass::Source::Repair);
       GetColumnFlowExecutor().EnqueueForWorld(*this, col, ColumnWorkKind::FirstMesh,
                                       /*priority=*/100);
     }
@@ -14384,11 +14401,11 @@ int UWorld::RepairEnterLitSnapshotFullyDarkRemesh()
         const int sea = ProceduralTemplate.SeaLevel;
         const int max_h = ProceduralTemplate.MaxHeight;
         const int dirty_min =
-            std::max(ProceduralTemplate.MinHeight, sea - CHUNK_SIZE);
-        const int dirty_max = std::min(max_h, sea + CHUNK_SIZE * 2);
+            RepairBlockBandLower(sea, CHUNK_SIZE, ProceduralTemplate.MinHeight);
+        const int dirty_max = RepairBlockBandUpper(sea, CHUNK_SIZE * 2, max_h);
         std::vector<glm::ivec3> changed_light_chunks;
         ApplyEnterOpenSkyBoundary(
-            BlockWorld, *BlockRegistry, col.x * CHUNK_SIZE, col.y * CHUNK_SIZE,
+            BlockWorld, *BlockRegistry, origin->x, origin->z,
             dirty_min, dirty_max, &changed_light_chunks, "enter_visual_repair");
         if (MeshService && !changed_light_chunks.empty())
         {
@@ -14406,10 +14423,11 @@ int UWorld::RepairEnterLitSnapshotFullyDarkRemesh()
         StickyRemeshAfterLight.erase(col);
       }
       EnterVisualGateCtrl.NoteVoidRelightProbed(col);
+      ColumnWorldPass::Note(ColumnWorldPass::Source::Repair);
       GetColumnFlowExecutor().EnqueueForWorld(*this, col, ColumnWorkKind::RelightThenMesh,
                                       /*priority=*/80);
       EnqueueVoidDarkColumnRelightNote(col);
-      ++scheduled;
+      if (scheduled < INT_MAX) ++scheduled;
       return;
     }
     if (action != EnterVoidEdgeAction::RemeshStale)
@@ -14445,14 +14463,14 @@ int UWorld::RepairEnterLitSnapshotFullyDarkRemesh()
         MeshService->PreferKickPendingGpuQueued(coord);
         StickyRemeshAfterLight.Insert(col);
         touched = true;
-        ++scheduled;
+        if (scheduled < INT_MAX) ++scheduled;
         continue;
       }
       // ColPipe P7/P2: one remesh owner — Dirty only (no dual RAA + sticky
       // producer).
       EnsureVisualRepairDirtyPriority(coord);
       touched = true;
-      ++scheduled;
+      if (scheduled < INT_MAX) ++scheduled;
     }
     (void)touched;
     (void)has_fm_ticket;
@@ -14626,13 +14644,18 @@ void UWorld::BeginEnterLitGate()
     const int sea = ProceduralTemplate.SeaLevel;
     const int max_h = ProceduralTemplate.MaxHeight;
     const int dirty_min =
-        std::max(ProceduralTemplate.MinHeight, sea - CHUNK_SIZE);
-    const int dirty_max = std::min(max_h, sea + CHUNK_SIZE * 2);
+        RepairBlockBandLower(sea, CHUNK_SIZE, ProceduralTemplate.MinHeight);
+    const int dirty_max = RepairBlockBandUpper(sea, CHUNK_SIZE * 2, max_h);
+    if (auto *watch = ColumnWorldPass::observer)
+      watch->begin = ColumnWorldPass::Direct(ColumnRecords,
+          ColumnWorldPass::Source::Begin, 0, EnterLitDebtSnapshot.size());
     for (const glm::ivec2 &col : EnterLitDebtSnapshot)
     {
+      const auto origin = RepairChunkBlockOrigin(glm::ivec3(col.x, 0, col.y));
+      if (!origin) continue;
       std::vector<glm::ivec3> changed_light_chunks;
-      ApplyEnterOpenSkyBoundary(BlockWorld, *BlockRegistry, col.x * CHUNK_SIZE,
-                                col.y * CHUNK_SIZE, dirty_min, dirty_max,
+      ApplyEnterOpenSkyBoundary(BlockWorld, *BlockRegistry, origin->x,
+                                origin->z, dirty_min, dirty_max,
                                 &changed_light_chunks, "enter_lit_snapshot");
       if (MeshService && !changed_light_chunks.empty())
       {
@@ -14647,6 +14670,7 @@ void UWorld::BeginEnterLitGate()
       const uint64_t open_sky_event =
           EnterVisualGateCtrl.NoteOpenSkyApplied(col);
       NoteOpenSkyRepairTargets(col, dirty_min, dirty_max, open_sky_event);
+      ColumnWorldPass::Note(ColumnWorldPass::Source::Begin);
       GetColumnFlowExecutor().EnqueueForWorld(*this, col, ColumnWorkKind::RelightThenMesh,
                                       /*priority=*/80);
       // OpenSky inject is a light delta — remesh via ColumnFlow (not direct
@@ -14654,6 +14678,7 @@ void UWorld::BeginEnterLitGate()
       if (MeshService && ColumnFullyDarkSolidDrawable(col))
       {
         StickyRemeshAfterLight.erase(col);
+        ColumnWorldPass::Note(ColumnWorldPass::Source::Begin);
         GetColumnFlowExecutor().EnqueueForWorld(*this, col, ColumnWorkKind::FirstMesh,
                                         /*priority=*/85);
       }
@@ -16227,6 +16252,9 @@ bool UWorld::AddObject(const std::string type_id, const glm::vec3 &position)
       item.kind = ColumnWorkKind::FirstMesh;
       item.priority = 110;
       item.cy = place_chunk.y;
+      if (auto *watch = ColumnWorldPass::observer)
+        watch->placement = ColumnWorldPass::Direct(ColumnRecords, ColumnWorldPass::Source::Placement);
+      ColumnWorldPass::Note(ColumnWorldPass::Source::Placement);
       GetColumnFlowExecutor().EnqueueForWorld(*this, item);
     }
   }

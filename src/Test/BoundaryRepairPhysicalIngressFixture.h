@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Streaming/ColumnWorldPass.h"
 #include "World/Lighting/RelightResultInstall.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
 #include "World/Streaming/ColumnDirectFlow.h"
@@ -44,15 +45,16 @@ struct Scope
 inline CoordinatorCoverageWriterProbe::Json
 CoordinatorCoverageWriterProbe::RunBoundaryIngress(const std::string &kind,int prefix)
 {
+  const bool sync_case=kind=="approach-sync";
   const bool active=kind=="approach-active";
-  const bool approach=active||kind=="approach"||kind=="approach-missing";
-  const bool positive=active||kind=="approach"||kind=="sea";
+  const bool approach=sync_case||active||kind=="approach"||kind=="approach-missing";
+  const bool positive=sync_case||active||kind=="approach"||kind=="sea";
   Json out={{"schema","m05-c04-real-boundary-ingress.v1"},{"status","FAIL"},{"case",kind},{"prefix",prefix},
     {"stage","entry"},{"C04_complete",false},{"M05_complete",false},{"N14_complete",false}};
   const auto &caps=GetActiveRenderBackendCaps();out["gl"]={{"version",caps.GlVersion},{"renderer",caps.GlRenderer},{"probed",caps.ProbeCompleted}};
   try
   {
-    Native::Require(active||kind=="approach"||kind=="approach-missing"||kind=="sea"||kind=="sea-outside","finite physical ingress membership");
+    Native::Require(sync_case||active||kind=="approach"||kind=="approach-missing"||kind=="sea"||kind=="sea-outside","finite physical ingress membership");
     Native::Require(prefix>=-1&&(prefix<0||positive),"real ordinary refusals only for positive ingress cases");
     Regime regime(approach?2:0);Native::Deadline deadline;Fixture f;auto &w=f.world;
     auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();auto &owner=Owner(w);
@@ -260,6 +262,57 @@ CoordinatorCoverageWriterProbe::RunBoundaryIngress(const std::string &kind,int p
       out["consumer"]=capture();Native::Require(out["consumer"]["target_current"]&&cache.GetPublishCount(target)>target_publication,"real normal mesh consumer installs current successor");
     }
     else out["consumer"]={{"expected_pending",true},{"synthetic_completion",false}};
+    if(sync_case)
+    {
+      using Pass=ColumnWorldPass;
+      using Source=Pass::Source;
+      const bool full=w.RequiresLightingLitGate();
+      const auto &store=w.GetColumnRecords();
+      const auto maintenance=Pass::Direct(store,Source::Maintenance,32);
+      const auto repair=Pass::Direct(store,Source::Repair,7,3,4);
+      const auto begin=Pass::Direct(store,Source::Begin,0,3);
+      const auto place=Pass::Direct(store,Source::Placement);
+      const auto sky=Pass::Sync(store,-17,16,false,true);
+      Native::Require(maintenance&&repair&&begin&&place&&sky&&
+          !Pass::Direct(store,Source::Maintenance,UINT64_MAX)&&
+          !Pass::Direct(store,Source::Repair,UINT64_MAX,1,1)&&
+          !Pass::Direct(store,Source::Repair,0,0,INT_MAX)&&
+          !Pass::Direct(store,Source::Begin,0,UINT64_MAX)&&
+          !Pass::Sync(store,10,9,true,false)&&
+          !Pass::Sync(store,INT_MIN,INT_MAX,true,true),"world pass extremes");
+      out["world_direct"]={{"maintenance",maintenance->calls},{"repair",repair->calls},
+        {"repair_jobs",repair->submissions},{"begin",begin->calls},{"place",place->calls},
+        {"sky",sky->sections}};
+      const glm::ivec3 cell(4,-8,4);
+      w.BlockWorld.SetBlock(cell,8);
+      w.ProceduralTemplate.AsyncRelight=false;
+      if(full)
+      {
+        w.NotePendingLightBeforeMesh(target,-16,-1,"sync_handoff");
+        Native::Require(w.IsPendingLightBeforeMesh(glm::ivec2(0)),"current pending input");
+      }
+      const auto before=store.ReadBirthSource();
+      Pass::Witness observed;
+      int drained=0;
+      {
+        Pass::Scope watching(observed);
+        if(full)drained=w.DrainIdleFocusPendingLightSync(target,0,1);
+        else w.RelightTerrainColumn(0,0,-64,47,true,true,true);
+      }
+      const auto after=store.ReadBirthSource();
+      Native::Require(observed.sync&&observed.valid&&observed.solves==1&&observed.chunks&&
+          drained==int(full)&&before.TypedNodesUpper()&&after.TypedNodesUpper()&&
+          before.ProducerAttemptsUpper()&&after.ProducerAttemptsUpper(),"actual sync handoff");
+      const auto &price=*observed.sync;
+      out["sync"]={{"full",full},{"drained",drained},{"chunks",observed.chunks},
+        {"sections",price.sections},{"calls",price.calls},{"keys",price.keys},
+        {"nodes",price.nodes},{"bytes",price.bytes},{"retained",price.retained},
+        {"before",*before.TypedNodesUpper()},{"after",*after.TypedNodesUpper()},
+        {"declarations",*after.ProducerAttemptsUpper()-*before.ProducerAttemptsUpper()}};
+      Native::Require(observed.chunks<=price.sections&&*after.TypedNodesUpper()<=price.nodes&&
+          *after.ProducerAttemptsUpper()-*before.ProducerAttemptsUpper()<=price.calls&&
+          w.BlockWorld.GetBlock(cell)==8,"sync planner bounds and terrain retained");
+    }
     if(active)
     {
       // The first pass accepted the repaired target. Add fresh solid

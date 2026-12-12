@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Nonzero coordinator tick, CPU Flat controls and default Full target settlement after west replacement checked. Idle band and dispatch inputs checked. Next join actual idle synchronous solver handoff, direct World enqueue sites and remaining changed admissions into K05.2 before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Sync planner handoff and six World direct submission sites priced. Next reconcile the finite 28 kinds and 11 APIs with per-invocation source inputs, changing admissions, live retention, and refusal evidence. Isolate remaining missing joins before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -16384,5 +16384,18 @@
     "K05_complete": false,
     "M06_cases_complete": 4,
     "independent_refs": 557
+  },
+  "n14_m06_k05_syncworld_2026_12_12": {
+    "status": "PASS_K05_2_SYNC_HANDOFF_AND_WORLD_DIRECT_LIMITS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_SYNCWORLD_PROGRESS_2026_12_12.json",
+      "sha256": "ea8ec59e38056c3363e0397f1fea3e51d3531c8ce9574773d99dbf6f48460138",
+      "bytes": 27043
+    },
+    "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Nonzero coordinator tick, CPU Flat controls and default Full target settlement after west replacement checked. Idle band and dispatch inputs checked. Next join actual idle synchronous solver handoff, direct World enqueue sites and remaining changed admissions into K05.2 before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+    "source_sha256": "9954348425e1d1dbbd7ffe97409a92909b4d12da3f1c4d1b89aaaac115e52bb3",
+    "K05_complete": false,
+    "M06_cases_complete": 4,
+    "independent_refs": 571
   }
 }
