@@ -5242,6 +5242,16 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
         const auto apply_started_at =
             trace_async_io ? std::chrono::steady_clock::now()
                            : std::chrono::steady_clock::time_point{};
+        const auto known_io_context=[&](bool input_supported)
+        {
+          if(!input_supported||!world.BlockRegistry||world.Persistence.get()!=this||!world.Streaming||!world.Streaming->GetStreamer())return false;
+          const auto *streamer=world.Streaming->GetStreamer();
+          const auto ingress=streamer->GetTerrainIngressSource();
+          const auto source=ReadTerrainReadAdmissionSource(world);
+          return ingress.Complete()&&ingress.manager==&world.BlockWorld.GetChunkManager()&&ingress.owner==streamer&&
+            IsTerrainReadAdmissionSourceBound(world,source)&&load.token.IsValidFor(ground,state.token.sequence)&&
+            AsyncChunkIo->IsTerrainLoadResultBound(load,*this,*ChunkStorage,*world.BlockRegistry);
+        };
         if (!token_valid)
         {
           state.had_invalid_token = true;
@@ -5249,10 +5259,16 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
         else if (load.success && world.BlockRegistry && load.decodedBuffer)
         {
           if(world.Streaming&&world.Streaming->GetStreamer())world.Streaming->GetStreamer()->RecordTerrainIngress(TerrainColumnRectangle{ground.x,ground.x,ground.z,ground.z}); // Actual decoded IO ingress preinstall source.
-          chunk_input_changed = ApplyTerrainSliceLoad(
+          {
+            const auto frame=load.decodedBuffer->ReadDecodedTerrainWriteSource(load.coord);
+            const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
+                known_io_context(load.decodedBuffer->IsDecodedTerrainWriteSourceCurrent(frame))?
+                  TerrainCreationProducerKind::Io:TerrainCreationProducerKind::Unsupported);
+            chunk_input_changed = ApplyTerrainSliceLoad(
               world.BlockWorld, load.coord, load.decodedBuffer.get(), nullptr,
               load.token, current_sequence, result_cancelled,
               &state.installed_terrain);
+          }
           if (!chunk_input_changed)
             state.had_disk_read_failure = true;
           else if (load.decodedBuffer->HasChunkLightData())
@@ -5264,11 +5280,15 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
           const auto air = ChunkStorage->ReadKnownAbsentTerrainSlice(
               WorldFolderPath, load.coord);
           if(air&&world.Streaming&&world.Streaming->GetStreamer())world.Streaming->GetStreamer()->RecordTerrainIngress(TerrainColumnRectangle{ground.x,ground.x,ground.z,ground.z}); // Actual absent IO ingress preinstall source.
-          chunk_input_changed =
+          {
+            const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
+                known_io_context(bool(air))?TerrainCreationProducerKind::Io:TerrainCreationProducerKind::Unsupported);
+            chunk_input_changed =
               air &&
               ApplyTerrainSliceLoad(world.BlockWorld, load.coord, nullptr, &*air,
                                     load.token, current_sequence,
                                     result_cancelled, &state.installed_terrain);
+          }
           if (!chunk_input_changed)
             state.had_disk_read_failure = true;
         }
@@ -5857,7 +5877,7 @@ void UWorldPersistence::SubmitTerrainColumnReads(UWorld &world, glm::ivec3 groun
     if (!cy)
       return;
     const glm::ivec3 coord(ground.x, *cy, ground.z);
-    if (!AsyncChunkIo->RequestLoad(coord, *ChunkStorage, *world.BlockRegistry, WorldFolderPath,
+    if (!AsyncChunkIo->RequestTerrainLoad(*this,coord, *ChunkStorage, *world.BlockRegistry, WorldFolderPath,
                                    state.token, state.cancellation, state.demand_id,
                                    state.include_light_receipts, ReadFailureProbe.InjectFor(coord)))
       return;

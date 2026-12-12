@@ -1,0 +1,14 @@
+{
+  "status": "REGISTERED_BEFORE_FINAL_A06_FOREIGN_INGRESS_CONTROL",
+  "parent": "C05/I04/A06",
+  "prior_result": "r1 all8 current groups plus affected current/original routes and canonical Release PASS;foreign ingress variant remains required before acceptance",
+  "actual_case": "Two actual worlds,real authorized IO result for worldB;use actual token-registry API to align numeric coordinate sequence in worldA,temporarily exchange streaming services on the submitting thread. Actual worldB read/data must install under Unsupported because the complete ingress belongs to managerA. Restore services before teardown.",
+  "gate": "Matching token numbers/current pending/read-credit/publication are insufficient without actual ingress manager/world association;retain actual worldB data. No production changes for this final variant.",
+  "commands": "All frozen I04 Release routes and canonical provenance,fresh creator-c05-i04-r2 artifacts",
+  "timeouts_seconds": {
+    "build": 1200,
+    "route": 1200,
+    "canonical_build": 2400
+  },
+  "I04_complete": false
+}

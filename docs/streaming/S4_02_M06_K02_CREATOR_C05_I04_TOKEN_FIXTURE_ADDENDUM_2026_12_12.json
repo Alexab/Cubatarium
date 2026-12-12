@@ -1,0 +1,9 @@
+{
+  "status": "FOREIGN_INGRESS_FIXTURE_TOKEN_SETUP_CORRECTION",
+  "artifact": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i04-r2\\async\\raw.json",
+  "actual_failure": "Fixture called EnsureCurrent on worldA,raising its absent token from0 to1 before comparing against real IO request token0. The failure occurred before service exchange/installation;no production ownership failure observed.",
+  "source_evidence": "IssueAsyncTerrainColumnReads uses GetChunkGenTokens().Current(ground);Current returns0 for absent entry. EnsureCurrent creates a new entry.",
+  "correction": "Read actual Current first;only use actual Bump if below the request sequence. Preserve0 as valid unchanged legacy token. No fabricated token,registry reset,production changes or changed acceptance thresholds.",
+  "next_artifact": "fresh creator-c05-i04-r3",
+  "I04_complete": false
+}

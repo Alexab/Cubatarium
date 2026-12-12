@@ -11,6 +11,7 @@
 #include "World/IO/ChunkStorageService.h"
 #include "World/IO/ColumnLightFlagsWriter.h"
 #include "World/IO/JsonChunkSerializer.h"
+#include "World/Persistence/WorldPersistence.h"
 #include "World/Lighting/LightCacheCertificate.h"
 #include <charconv>
 #include <cstdlib>
@@ -166,7 +167,37 @@ struct AsyncIoCredit
   ~AsyncIoCredit() { outstanding->fetch_sub(slots, std::memory_order_relaxed); }
   const std::shared_ptr<std::atomic<size_t>> outstanding;
   const size_t slots;
+  const uint64_t identity{NewRootStorageEpoch()};
 };
+
+void UAsyncChunkIO::SeedLoadDelivery(AsyncChunkLoadResult &r,const UWorldPersistence *producer,
+    uint64_t storage_identity,const UBlockRegistry &registry) const noexcept
+{
+  auto &s=r.Delivery;s.producer=producer;s.registry=&registry;s.storage_identity=storage_identity;
+  s.credit_identity=r.readCredit?r.readCredit->identity:0;s.demand=r.demandId;s.coord=r.coord;s.token=r.token;s.cancellation=r.cancellation;
+}
+
+void UAsyncChunkIO::PrepareLoadPublication(AsyncChunkLoadResult &r) const noexcept
+{
+  auto &s=r.Delivery;s.format=r.format;s.success=r.success;s.published=true;
+  if(r.decodedBuffer)r.decodedBuffer->BindIoReadIdentity(s.credit_identity);
+}
+
+bool UAsyncChunkIO::IsTerrainLoadResultBound(const AsyncChunkLoadResult &r,const UWorldPersistence &producer,
+    const UChunkStorageService &storage,const UBlockRegistry &registry) const noexcept
+{
+  const auto &s=r.Delivery;
+  if(!s.published||s.producer!=&producer||s.registry!=&registry||!s.storage_identity||
+     s.storage_identity!=storage.GetKnownAirEvidenceIdentity()||!r.readCredit||r.readCredit->slots!=1||
+     !s.credit_identity||s.credit_identity!=r.readCredit->identity||
+     r.readCredit->outstanding.get()!=OutstandingLoads.get()||
+     r.readCredit->outstanding.owner_before(OutstandingLoads)||OutstandingLoads.owner_before(r.readCredit->outstanding)||
+     r.coord!=s.coord||r.demandId!=s.demand||r.token.coord!=s.token.coord||r.token.sequence!=s.token.sequence||
+     r.format!=s.format||r.success!=s.success||!r.cancellation||r.cancellation->load(std::memory_order_acquire)||
+     s.cancellation.owner_before(r.cancellation)||r.cancellation.owner_before(s.cancellation)||
+     s.cancellation.lock().get()!=r.cancellation.get())return false;
+  return r.decodedBuffer?r.decodedBuffer->IsIoReadIdentity(s.credit_identity):!r.success||r.format==ChunkDiskFormat::Absent;
+}
 
 static std::shared_ptr<AsyncIoCredit> ReserveIoCredits(
     const std::shared_ptr<std::atomic<size_t>> &counter, size_t limit, size_t slots)
@@ -470,6 +501,8 @@ struct UAsyncChunkIO::LoadJob
 {
   std::shared_ptr<AsyncIoCredit> credit;
   UAsyncChunkIO *owner;
+  const UWorldPersistence *producer;
+  uint64_t storage_identity;
   glm::ivec3 coord;
   std::string filePath;
   ChunkGenerationToken token;
@@ -488,6 +521,9 @@ struct UAsyncChunkIO::LoadJob
 
   void operator()() const;
 };
+
+std::array<size_t,4> UAsyncChunkIO::ReadLoadDeliveryLayout() noexcept
+{return {sizeof(AsyncIoCredit),sizeof(LoadJob),sizeof(AsyncChunkLoadResult),sizeof(UChunkBuffer::Storage)};}
 
 void UAsyncChunkIO::LoadJob::operator()() const
 {
@@ -520,6 +556,7 @@ void UAsyncChunkIO::LoadJob::operator()() const
   result.demandId = demandId;
   result.token = token;
   result.cancellation = cancellation;
+  owner->SeedLoadDelivery(result,producer,storage_identity,registry);
   result.format = format;
   result.submittedAt = submitted_at;
   result.formatDetectMs = format_detect_ms;
@@ -665,6 +702,21 @@ bool UAsyncChunkIO::RequestLoad(glm::ivec3 coord, UChunkStorageService &storage,
                                 uint64_t demandId, bool includeColumnLight,
                                 bool injectInvalidFrame)
 {
+  return RequestLoadImpl(nullptr,coord,storage,registry,worldFolder,token,std::move(cancellation),demandId,includeColumnLight,injectInvalidFrame);
+}
+
+bool UAsyncChunkIO::RequestTerrainLoad(const UWorldPersistence &producer,glm::ivec3 coord,UChunkStorageService &storage,
+    UBlockRegistry &registry,const std::string &folder,ChunkGenerationToken token,
+    std::shared_ptr<std::atomic<bool>> cancellation,uint64_t demand,bool includeLight,bool invalidFrame)
+{
+  const auto *bound=&producer.GetChunkStorage()==&storage&&producer.GetWorldFolderPath()==folder?&producer:nullptr;
+  return RequestLoadImpl(bound,coord,storage,registry,folder,token,std::move(cancellation),demand,includeLight,invalidFrame);
+}
+
+bool UAsyncChunkIO::RequestLoadImpl(const UWorldPersistence *producer,glm::ivec3 coord,UChunkStorageService &storage,
+    UBlockRegistry &registry,const std::string &worldFolder,ChunkGenerationToken token,
+    std::shared_ptr<std::atomic<bool>> cancellation,uint64_t demandId,bool includeColumnLight,bool injectInvalidFrame)
+{
   if (cancellation && cancellation->load(std::memory_order_acquire))
     return false;
   auto credit = ReserveIoCredits(OutstandingLoads, kMaxOutstandingLoads, 1);
@@ -695,6 +747,7 @@ bool UAsyncChunkIO::RequestLoad(glm::ivec3 coord, UChunkStorageService &storage,
       result.workerFinishedAt = std::chrono::steady_clock::now();
     }
     result.formatDetectMs = format_detect_ms;
+    SeedLoadDelivery(result,producer,storage.GetKnownAirEvidenceIdentity(),registry);
     PushCompletedLoad(std::move(result));
     return true;
   }
@@ -704,7 +757,7 @@ bool UAsyncChunkIO::RequestLoad(glm::ivec3 coord, UChunkStorageService &storage,
   const ChunkStorageSettings worker_storage_settings = storage.GetSettings();
   const auto read_probe_gate = LoadReadProbeGate;
   LoadPool.Enqueue(
-      LoadJob{std::move(credit), this, coord, std::move(filePath), token, format, submitted_at, format_detect_ms,
+      LoadJob{std::move(credit), this, producer, storage.GetKnownAirEvidenceIdentity(), coord, std::move(filePath), token, format, submitted_at, format_detect_ms,
               trace_io, cancellation, demandId, registry, worker_storage_settings,
               includeColumnLight, includeColumnLight ? worldFolder : std::string{}, injectInvalidFrame, read_probe_gate});
   return true;

@@ -1,0 +1,281 @@
+{
+  "status": "PASS_C05_I04_ACTUAL_ASYNC_IO_CONTEXTS_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/creator-admission-context/C05/I04",
+  "baseline_commit": "caf5a32ff10b37821ff2fca1b6f2448487d57c6a",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I04_ASYNC_CONTRACT_2026_12_12.json",
+    "bytes": 4433,
+    "sha256": "e413e7330e75a2456e1859a585327498a66d81ae5375cfd3f3765e0c7f17fd96"
+  },
+  "foreign_ingress_contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I04_FOREIGN_INGRESS_CONTROL_2026_12_12.json",
+    "bytes": 1078,
+    "sha256": "36364bf2954678874bbfa6b6e56b677b80273764f8fbb34f8f8e2168585aabe5"
+  },
+  "fixture_addendum": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C05_I04_TOKEN_FIXTURE_ADDENDUM_2026_12_12.json",
+    "bytes": 918,
+    "sha256": "097e8ebb84dc324a4c87209d944a163d2c91954e924ba7659a7b653aeedde150"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i04-r3\\verification.json",
+    "bytes": 29724,
+    "sha256": "37f90add19502378a9bd80484f05a63015845937bda30cfea0a762e32caddb7b"
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_creator_c05_i04_verify.py",
+    "bytes": 8321,
+    "sha256": "03f9d988aa65aff0c1ee0359aa35e7a51ccbde689c4cd581a89b7e531095194d"
+  },
+  "source_sha256": "8a544d8290cae121ba478f5dc5c2c71036d5f160914fb910f58b3c8932508829",
+  "verified_references": 106,
+  "cases": [
+    {
+      "detail": [
+        {
+          "actual_cell": 8,
+          "delivery_queries": 8,
+          "format": 0,
+          "ordinary_query_allocations": 0,
+          "preallocation_queries": 8
+        },
+        {
+          "actual_cell": 8,
+          "delivery_queries": 8,
+          "format": 1,
+          "ordinary_query_allocations": 0,
+          "preallocation_queries": 8
+        }
+      ],
+      "id": "A01",
+      "passed": true
+    },
+    {
+      "detail": {
+        "AIR_preallocation_witness": true,
+        "delivery_queries": 8,
+        "explicit_decoded": true,
+        "ordinary_query_allocations": 0
+      },
+      "id": "A02",
+      "passed": true
+    },
+    {
+      "detail": {
+        "AIR_preallocation_witness": true,
+        "delivery_queries": 8,
+        "explicit_decoded": false,
+        "ordinary_query_allocations": 0
+      },
+      "id": "A03",
+      "passed": true
+    },
+    {
+      "detail": [
+        {
+          "actual_data_retained": true,
+          "context_rejected": true,
+          "kind": 0,
+          "witnesses": 1
+        },
+        {
+          "actual_data_retained": true,
+          "context_rejected": true,
+          "kind": 1,
+          "witnesses": 2
+        }
+      ],
+      "id": "A04",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_data_retained": true,
+        "actual_generic_read_unqualified": true,
+        "actual_other_folder": true,
+        "matching_public_fields_insufficient": true
+      },
+      "id": "A05",
+      "passed": true
+    },
+    {
+      "detail": [
+        {
+          "kind": 0,
+          "no_cold_creation_before_disposition": true,
+          "original_work_preserved": true
+        },
+        {
+          "kind": 1,
+          "no_cold_creation_before_disposition": true,
+          "original_work_preserved": true
+        },
+        {
+          "kind": 2,
+          "no_cold_creation_before_disposition": true,
+          "original_work_preserved": true
+        },
+        {
+          "actual_data_retained": true,
+          "actual_foreign_ingress_rejected": true,
+          "kind": 3,
+          "original_work_preserved": true
+        }
+      ],
+      "id": "A06",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_output_preserved": true,
+        "actual_refusal_retry": true,
+        "scope_retired": true
+      },
+      "id": "A07",
+      "passed": true
+    },
+    {
+      "detail": {
+        "base": {
+          "K02_complete": false,
+          "M06_complete": false,
+          "block_world_bytes": 1608,
+          "manager_bytes": 1056,
+          "record_payload_bytes": 240,
+          "source_align": 8,
+          "source_bytes": 72,
+          "state_align": 8,
+          "state_bytes": 40,
+          "status": "MEASURED_EXISTING_TERRAIN_CREATOR_LAYOUT_ONLY",
+          "streamer_bytes": 1632,
+          "world_bytes": 19744
+        },
+        "buffer_storage_bytes": 4680,
+        "credit_bytes": 32,
+        "io_object_bytes": 2248,
+        "load_job_bytes": 248,
+        "load_result_bytes": 296,
+        "new_heap_allocations_for_binding": 0,
+        "new_queues": 0,
+        "read_slot_cap": 256
+      },
+      "id": "A08",
+      "passed": true
+    }
+  ],
+  "production_changes": [
+    "Private persistence-only RequestTerrainLoad validates actual owning storage/folder;public RequestLoad stays data-compatible and receives no producer authorization. Existing private plan demand/cancellation lineage binds folder transitions.",
+    "Private result delivery signature freezes producer,registry,storage identity,coord/token,demand,cancellation and original credit identity. Actual publication binds decoded payload storage to that credit identity. Getters do not mutate signature.",
+    "Credit nonzero unique epoch and private payload read identity distinguish copied/replaced buffers,including replacement inside the same buffer object. Copies do not inherit identity;real moves preserve actual storage. Exhausted/missing identity rejects qualification,not data.",
+    "Actual current demand/cancellation/token and private publication,validated decoded target or real revalidated absence,current world/manager/streamer/storage/read admission are required for Io context around only ApplyTerrainSliceLoad. Unknown/generic/foreign inputs retain legacy installation behavior under Unsupported context.",
+    "No new queue,quota,control block or per-column record/world/manager fields. Larger existing read-result shells,credit objects,load captures and buffer storage are explicitly priced;current sizeof-based allocation/storage inspection automatically uses new layouts."
+  ],
+  "layout_before": {
+    "base": {
+      "K02_complete": false,
+      "M06_complete": false,
+      "block_world_bytes": 1608,
+      "manager_bytes": 1056,
+      "record_payload_bytes": 240,
+      "source_align": 8,
+      "source_bytes": 72,
+      "state_align": 8,
+      "state_bytes": 40,
+      "status": "MEASURED_EXISTING_TERRAIN_CREATOR_LAYOUT_ONLY",
+      "streamer_bytes": 1632,
+      "world_bytes": 19744
+    },
+    "buffer_storage_bytes": 4672,
+    "credit_bytes": 24,
+    "io_object_bytes": 2248,
+    "load_job_bytes": 232,
+    "load_result_bytes": 192,
+    "status": "MEASURED_IO_DELIVERY_LAYOUT_ONLY"
+  },
+  "layout_after": {
+    "base": {
+      "K02_complete": false,
+      "M06_complete": false,
+      "block_world_bytes": 1608,
+      "manager_bytes": 1056,
+      "record_payload_bytes": 240,
+      "source_align": 8,
+      "source_bytes": 72,
+      "state_align": 8,
+      "state_bytes": 40,
+      "status": "MEASURED_EXISTING_TERRAIN_CREATOR_LAYOUT_ONLY",
+      "streamer_bytes": 1632,
+      "world_bytes": 19744
+    },
+    "buffer_storage_bytes": 4680,
+    "credit_bytes": 32,
+    "io_object_bytes": 2248,
+    "load_job_bytes": 248,
+    "load_result_bytes": 296,
+    "new_heap_allocations_for_binding": 0,
+    "new_queues": 0,
+    "read_slot_cap": 256
+  },
+  "layout_delta": {
+    "credit_bytes": 8,
+    "load_job_bytes": 16,
+    "load_result_bytes": 104,
+    "buffer_storage_bytes": 8
+  },
+  "bounded_added_backing": {
+    "one_read_ring_capacity_bytes": 26624,
+    "all_common_credits_maximum_bytes": 4112,
+    "queued_read_capture_maximum_bytes": 4096,
+    "per_actual_buffer_storage_bytes": 8,
+    "note": "Per IO owner/actual bounded slot sources;not a whole-process budget or complete A07/A10 acceptance. Active/returned actual allocation identities and capacities remain counted by existing inspector;do not double-charge aliases."
+  },
+  "new_heap_allocations_for_binding": 0,
+  "new_queues": 0,
+  "quotas_changed": false,
+  "column_record_bytes": 240,
+  "world_bytes": 19744,
+  "manager_bytes": 1056,
+  "fresh_Release_routes": [
+    "async",
+    "sync",
+    "postinstall",
+    "prefixes",
+    "recovery",
+    "original-io",
+    "original-join",
+    "generation",
+    "context",
+    "original-creation",
+    "original-direct"
+  ],
+  "canonical_Release_current": true,
+  "desktop_native_run": false,
+  "reader_mutations_rejected": 10,
+  "historical_attempts": [
+    {
+      "artifact": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i04-r1",
+      "status": "PASS_CURRENT8_GROUPS_AND_ORIGINAL_ROUTES_PENDING_FOREIGN_INGRESS_VARIANT"
+    },
+    {
+      "artifact": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c05-i04-r2",
+      "status": "FOREIGN_INGRESS_FIXTURE_TOKEN_SETUP_FAIL",
+      "note": "EnsureCurrent created token1 while real IO used Current token0;failure before actual foreign delivery. Corrected by reading actual Current and Bump only if required;no production change or token fabrication."
+    }
+  ],
+  "C05_cases_complete": 4,
+  "C05_cases_total": 8,
+  "C05_complete": false,
+  "context_phases_complete": 4,
+  "context_phases_total": 8,
+  "K02_numeric_components_complete": 4,
+  "K02_numeric_components_total": 5,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "packages_complete": 35,
+  "packages_total": 42,
+  "execution_cards_remaining": 23,
+  "full_S0_S6_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I05: map exact REUSE from accepted I03/I04 stale/cancel/park/foreign/generic/replacement controls,then execute only remaining duplicate,foreign-frame,missing-frame/source and current-world/lease omission cases before acceptance. No re-debug of accepted I01-I04. Then I06 lifecycle/edit reconciliation,I07 full current ABI/byte pricing,I08 complete C05,C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
+}

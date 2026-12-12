@@ -107,6 +107,11 @@ public:
   }
 
 private:
+  friend class UAsyncChunkIO;
+  void BindIoReadIdentity(uint64_t identity) noexcept
+  {if(Payload)Payload->IoReadIdentity=identity;}
+  bool IsIoReadIdentity(uint64_t identity) const noexcept
+  {return identity&&Payload&&Payload->IoReadIdentity==identity;}
   friend class UChunkLoadScheduler;
   bool IsGenerationColumnSourceBoundTo(const std::shared_ptr<GenerationResultSourceOwner> &owner,
       GenerationColumnSourceBank::Ticket ticket,glm::ivec3 coord) const
@@ -167,6 +172,9 @@ private:
     // A weak exact lease ticket,never an input/payload owner. Independent
     // copies intentionally do not copy this publication binding.
     GenerationColumnSourceObserver SourceObserver;
+    // A copy is new decoded storage, so CreateStorage intentionally does not
+    // copy this private publication identity. A real move transfers it.
+    uint64_t IoReadIdentity{};
     BufferBudgetContext Budget;
     UBufferAllocationResource Memory;
     std::pmr::unordered_map<glm::ivec3,BlockId,IVec3Hash> Blocks{&Memory};

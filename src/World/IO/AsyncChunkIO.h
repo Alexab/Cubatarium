@@ -57,6 +57,19 @@ struct AsyncChunkLoadResult
   double fileOpenMs{0.0};
   double fileReadMs{0.0};
   double deserializeMs{0.0};
+private:
+  friend class UAsyncChunkIO;
+  struct DeliveryBinding
+  {
+    const UWorldPersistence *producer{};
+    const UBlockRegistry *registry{};
+    uint64_t storage_identity{},credit_identity{},demand{};
+    glm::ivec3 coord{};
+    ChunkGenerationToken token;
+    std::weak_ptr<std::atomic<bool>> cancellation;
+    ChunkDiskFormat format{ChunkDiskFormat::Absent};
+    bool success{},published{};
+  } Delivery;
 };
 
 struct AsyncChunkLoadQueuePushMetrics
@@ -147,6 +160,17 @@ private:
   friend class UChunkStorageService;
   friend struct AsyncIoStorageInspector;
   friend class UWorldPersistence;
+  bool RequestTerrainLoad(const UWorldPersistence &producer,glm::ivec3 coord,UChunkStorageService &storage,
+      UBlockRegistry &registry,const std::string &folder,ChunkGenerationToken token,
+      std::shared_ptr<std::atomic<bool>> cancellation,uint64_t demand,bool includeLight,bool invalidFrame);
+  bool RequestLoadImpl(const UWorldPersistence *producer,glm::ivec3 coord,UChunkStorageService &storage,
+      UBlockRegistry &registry,const std::string &folder,ChunkGenerationToken token,
+      std::shared_ptr<std::atomic<bool>> cancellation,uint64_t demand,bool includeLight,bool invalidFrame);
+  void SeedLoadDelivery(AsyncChunkLoadResult &result,const UWorldPersistence *producer,
+      uint64_t storage_identity,const UBlockRegistry &registry) const noexcept;
+  void PrepareLoadPublication(AsyncChunkLoadResult &result) const noexcept;
+  bool IsTerrainLoadResultBound(const AsyncChunkLoadResult &result,const UWorldPersistence &producer,
+      const UChunkStorageService &storage,const UBlockRegistry &registry) const noexcept;
   std::shared_ptr<AsyncSaveWriteProbeGate> SaveWriteProbeGate;
   std::shared_ptr<AsyncLoadReadProbeGate> LoadReadProbeGate;
   const AsyncIoWorkerProbe *WorkerProbe{nullptr};
@@ -223,6 +247,7 @@ public:
   }
 
   static constexpr size_t kMaxOutstandingLoads = 256;
+  static std::array<size_t,4> ReadLoadDeliveryLayout() noexcept;
   static constexpr size_t kMaxOutstandingWrites = 256;
   static constexpr size_t kMaxOutstandingFlagSaves = 1;
   static constexpr size_t kMaxOutstandingIndexWarmups = 1;
@@ -445,6 +470,7 @@ private:
 
   void PushCompletedLoad(AsyncChunkLoadResult &&result)
   {
+    PrepareLoadPublication(result);
     double wait_ms = 0.0;
     double held_ms = 0.0;
     CompletedLoads.Push(std::move(result), &wait_ms, &held_ms);
