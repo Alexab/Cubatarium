@@ -5447,7 +5447,15 @@ void UChunkMeshCache::DrainMeshDependencyInvalidations(
   }
 
   std::vector<glm::ivec3> candidates;
-  candidates.reserve(PendingMeshDependencyInvalidations_.size());
+  try
+  {
+    candidates.reserve(PendingMeshDependencyInvalidations_.size());
+  }
+  catch (const std::bad_alloc &)
+  {
+    // No transfer has started. The persistent index still owns every key.
+    return;
+  }
   for (const auto &entry : PendingMeshDependencyInvalidations_)
   {
     candidates.push_back(entry.first);
@@ -5644,7 +5652,15 @@ void UChunkMeshCache::DrainStaleLightRemeshDebt(UBlockWorld &world,
     QueueStaleLightRemesh(coord, "active_ring_light_probe");
   }
   std::vector<glm::ivec3> candidates;
-  candidates.reserve(PendingStaleLightRemeshes_.size());
+  try
+  {
+    candidates.reserve(PendingStaleLightRemeshes_.size());
+  }
+  catch (const std::bad_alloc &)
+  {
+    // No transfer has started. The persistent index still owns every key.
+    return;
+  }
   for (const glm::ivec3 coord : PendingStaleLightRemeshes_)
   {
     const int64_t horiz = ChunkRepairHorizontalDistance(

@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> P4 -> J25.IIb. Bind dependency invalidations, light refresh and stale debt drains, remaining scheduling, streaming traversal and remaining ingress intervals including absent and successor targets. Preserve signed terrain, cooperative patch, relight, edit, delivery, movement cancellation, deferred transfer and reservation/RAA reconciliation bounds. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> P4 -> J25.IIb. Bind remaining scheduler walks, sync retries, streaming traversal and remaining ingress intervals including absent and successor targets. Preserve signed terrain, cooperative patch, relight, edit, delivery, movement cancellation, deferred transfer, reservation/RAA reconciliation and repair drain bounds. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9835,6 +9835,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-reconcile-r1\\postcommit-witness.json",
       "status": "PASS_COMMITTED_J25_RECONCILE"
+    }
+  },
+  "a05_j25_repairs_2026_12_12": {
+    "status": "PASS_J25_REPAIR_DRAINS_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J25_REPAIRS_PROGRESS_2026_12_12.json",
+      "sha256": "b080cdc559078afca051d7fe954262152c0218686a762e9f522e6832abfd862d",
+      "bytes": 11679
+    },
+    "previous_action": "S4.02 -> A05 -> P4 -> J25.IIb. Bind dependency invalidations, light refresh and stale debt drains, remaining scheduling, streaming traversal and remaining ingress intervals including absent and successor targets. Preserve signed terrain, cooperative patch, relight, edit, delivery, movement cancellation, deferred transfer and reservation/RAA reconciliation bounds. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-repairs-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_J25_REPAIRS"
     }
   }
 }
