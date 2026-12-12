@@ -1,4 +1,6 @@
 #pragma once
+#include "World/Lighting/RelightResultInstall.h"
+#include "World/Lighting/ChunkRelightSnapshot.h"
 #include "World/Streaming/ColumnDirectFlow.h"
 #include "Test/CoordinatorCoverageWriterFixture.h"
 
@@ -42,14 +44,15 @@ struct Scope
 inline CoordinatorCoverageWriterProbe::Json
 CoordinatorCoverageWriterProbe::RunBoundaryIngress(const std::string &kind,int prefix)
 {
-  const bool approach=kind=="approach"||kind=="approach-missing";
-  const bool positive=kind=="approach"||kind=="sea";
+  const bool active=kind=="approach-active";
+  const bool approach=active||kind=="approach"||kind=="approach-missing";
+  const bool positive=active||kind=="approach"||kind=="sea";
   Json out={{"schema","m05-c04-real-boundary-ingress.v1"},{"status","FAIL"},{"case",kind},{"prefix",prefix},
     {"stage","entry"},{"C04_complete",false},{"M05_complete",false},{"N14_complete",false}};
   const auto &caps=GetActiveRenderBackendCaps();out["gl"]={{"version",caps.GlVersion},{"renderer",caps.GlRenderer},{"probed",caps.ProbeCompleted}};
   try
   {
-    Native::Require(kind=="approach"||kind=="approach-missing"||kind=="sea"||kind=="sea-outside","finite physical ingress membership");
+    Native::Require(active||kind=="approach"||kind=="approach-missing"||kind=="sea"||kind=="sea-outside","finite physical ingress membership");
     Native::Require(prefix>=-1&&(prefix<0||positive),"real ordinary refusals only for positive ingress cases");
     Regime regime(approach?2:0);Native::Deadline deadline;Fixture f;auto &w=f.world;
     auto &mesh=w.GetMeshService();auto &cache=mesh.GetCache();auto &owner=Owner(w);
@@ -95,10 +98,45 @@ CoordinatorCoverageWriterProbe::RunBoundaryIngress(const std::string &kind,int p
       {"west_known_air_absent",ChunkMeshSnapshot::IsAbsentOpenSkyChunk(w.BlockWorld,west)},
       {"target_drawable",mesh.HasDrawableGreedyMesh(target)},
       {"target_overlay_west",cache.HasActiveBoundaryOverlayFace(target,west_face)}};
-    Native::Require(out["setup"]["capture_policy_baked"]&&!out["setup"]["west_known_air_absent"],"actual Flat Baked capture with unknown absent west");
+    Native::Require(out["setup"]["capture_policy_baked"]&&!out["setup"]["west_known_air_absent"],"actual Baked capture with unknown absent west");
     Native::Require(mesh.HasDrawableGreedyMesh(target)&&cache.HasActiveBoundaryOverlayFace(target,west_face),"actual target publication carries missing-west overlay");
     if(positive||!approach)
     {Plane(w,west);w.GetLightingPipeline().FillAllLoadedChunks(w.BlockWorld);}
+    if(approach&&positive&&w.RequiresLightingLitGate())
+    {
+      // The desktop backend can select Full even when the scene requested
+      // Flat. Full::FillAllLoadedChunks does not run the light solver.
+      const auto catalog=w.GetBlockRegistry().GetDefinitionsCatalogSnapshot();
+      const bool prior=w.BlockWorld.HasCompleteLightSamplingCalculation(target,catalog);
+      const bool settled=w.HasCurrentChunkSliceLightSettlement(target);
+      out["full"]={{"prior",prior},{"settled_before",settled}};
+      Native::Require(!prior&&!settled,"west replacement still requires actual Full light calculation");
+      RelightJobSpec spec;spec.min_world_y=w.ProceduralTemplate.MinHeight;
+      spec.max_world_y=w.ProceduralTemplate.MaxHeight;
+      auto snapshot=UChunkRelightSnapshot::CaptureSections(w.BlockWorld,spec,{target});
+      snapshot.SetInputCatalog(catalog);
+      const auto computed=snapshot.Compute(w.GetBlockRegistry());
+      auto &proof=out["full"];
+      proof["inputs"]=computed.inputs_complete;
+      proof["outputs"]=computed.chunks.size();
+      proof["reads"]=computed.read_set.size();
+      const auto *currentWest=w.BlockWorld.GetChunkManager().GetChunk(west);
+      Native::Require(currentWest&&currentWest->GetIncarnation()!=old_west_incarnation,"replacement west input");
+      bool peer=false;
+      for(const auto &stamp:computed.read_set)
+        if(stamp.coord==west&&stamp.incarnation==currentWest->GetIncarnation())
+          peer=true;
+      proof["peer"]=peer;
+      Native::Require(peer&&computed.inputs_complete&&computed.chunks.size()==1,
+                      "actual current west in Full light inputs");
+      InstallComputedLight(w.BlockWorld,computed.chunks.front(),true,true);
+      proof["recorded"]=w.BlockWorld.RecordLightCalculation(computed,catalog);
+      Native::Require(proof["recorded"]==1&&w.BlockWorld.HasCompleteLightSamplingCalculation(target,catalog),
+                      "Full target light and padded sampling installed");
+      w.NoteChunkSliceLightCalculationSettled(target);
+      proof["settled"]=w.HasCurrentChunkSliceLightSettlement(target);
+      Native::Require(proof["settled"],"Full target settlement before coordinator");
+    }
     w.SetColumnEmergeState({corner.x,0,corner.z},ColumnEmergeState::VoxelsReady);
     const auto *retained=w.GetColumnRecords().Find({corner.x,corner.z});
     const auto corner_publication=cache.GetPublishCount(corner);
@@ -222,6 +260,30 @@ CoordinatorCoverageWriterProbe::RunBoundaryIngress(const std::string &kind,int p
       out["consumer"]=capture();Native::Require(out["consumer"]["target_current"]&&cache.GetPublishCount(target)>target_publication,"real normal mesh consumer installs current successor");
     }
     else out["consumer"]={{"expected_pending",true},{"synthetic_completion",false}};
+    if(active)
+    {
+      // The first pass accepted the repaired target. Add fresh solid
+      // geometry in an empty section directly below the focus for pass two.
+      const auto focus=UChunkManager::WorldToChunk(w.GetPreferredLoadFocusBlock());
+      const glm::ivec3 below(focus.x,focus.y-1,focus.z);
+      const auto origin=RepairChunkBlockOrigin(below);
+      Native::Require(origin&&!mesh.HasDrawableGreedyMesh(below),"empty underfoot predecessor");
+      w.BlockWorld.SetBlock(*origin+glm::ivec3(8),8);
+      w.GetLightingPipeline().FillAllLoadedChunks(w.BlockWorld);
+      Native::Require(cache.HoldSoftDeferFirstMesh(below),"underfoot first mesh held");
+      w.AdvanceStreamingFrameEpoch();
+      owner.BeginFrame(w.GetProceduralSettings(),0.0f,1,16.0);
+      UFrameDeadline::Get().BeginFrame(50);
+      ColumnDirectFlow::Witness second;
+      {ColumnDirectFlow::Scope watch(second);StreamingPressureCaps pressure;owner.TickMeshEmerge(w,pressure);}
+      Native::Require(second.valid&&second.ticks==1&&second.limit,"priced underfoot repair tick");
+      const auto &v=*second.limit;
+      out["active"]={{"cells",v.cells},{"slices",v.slices},{"lanes",v.lanes},
+        {"actual",second.requests},{"keys",v.keys},{"calls",v.calls},{"nodes",v.nodes},{"bytes",v.bytes},
+        {"solid",w.BlockWorld.GetBlock(*origin+glm::ivec3(8))==8}};
+      Native::Require(second.requests[ColumnDirectFlow::Single]>0&&out["active"]["solid"],
+                      "nonzero actual underfoot request and retained solid");
+    }
     out["physical_seconds"]=Seconds(f);InTime(f);out["status"]="PASS_ACTUAL_BOUNDARY_INGRESS_AND_NORMAL_CONSUMER_C04_OPEN";
   }
   catch(const std::exception &error){out["exception"]=error.what();}

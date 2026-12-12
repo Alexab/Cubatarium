@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Direct source limits and per-key coalescing checked. Approach pair issued no direct submissions. Next exercise positive direct submissions in an actual coordinator tick. Preserve default approach FAIL on prior and current Release: GPU selection requires Full lighting while C04 is a CPU Flat fixture. Check actual Full settlement path separately. Then bind both idle pending-light routes to checked band, distance, span and block-origin inputs, include legacy sync solver handoff. Join remaining World and Flow producers to changing admissions before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Nonzero coordinator tick, CPU Flat controls and default Full target settlement after west replacement checked. Idle band and dispatch inputs checked. Next join actual idle synchronous solver handoff, direct World enqueue sites and remaining changed admissions into K05.2 before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9419,5 +9419,18 @@
     "K05_complete": false,
     "M06_cases_complete": 4,
     "independent_refs": 561
+  },
+  "n14_m06_k05_lighting_2026_12_12": {
+    "status": "PASS_K05_2_ACTIVE_DIRECT_FULL_APPROACH_AND_IDLE_INPUTS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_LIGHTING_PROGRESS_2026_12_12.json",
+      "sha256": "8e2575cd24ab702c533bc3774a957ccc05bd035fff3eb0efe72f14e3afe644fd",
+      "bytes": 26576
+    },
+    "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Direct source limits and per-key coalescing checked. Approach pair issued no direct submissions. Next exercise positive direct submissions in an actual coordinator tick. Preserve default approach FAIL on prior and current Release: GPU selection requires Full lighting while C04 is a CPU Flat fixture. Check actual Full settlement path separately. Then bind both idle pending-light routes to checked band, distance, span and block-origin inputs, include legacy sync solver handoff. Join remaining World and Flow producers to changing admissions before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+    "source_sha256": "e679329b5413581446557d0e09969e001d12f3eaf8ba70748e46f538ecb1393c",
+    "K05_complete": false,
+    "M06_cases_complete": 4,
+    "independent_refs": 557
   }
 }

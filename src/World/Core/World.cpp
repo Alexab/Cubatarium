@@ -1,5 +1,6 @@
 #include "World/Streaming/ColumnWorldRecordDomain.h"
 #include "World/Streaming/ColumnRelightInstallDomain.h"
+#include "World/Streaming/IdleLightBand.h"
 #include "World/Math/ChunkRepairEnvelope.h"
 #include "World/Streaming/ColumnInterestDomain.h"
 #include "World/Lighting/LightCalculationSettlement.h"
@@ -7117,18 +7118,11 @@ int UWorld::DrainIdleFocusPendingLight(glm::ivec3 focus_ground_horiz,
       return 0;
     }
   }
-  const int max_y = ProceduralTemplate.MaxHeight;
-  const int sea = ProceduralTemplate.SeaLevel;
-  int band_min = std::max(ProceduralTemplate.MinHeight,
-                          focus_ground_horiz.y * CHUNK_SIZE - CHUNK_SIZE);
-  int band_max =
-      std::min(max_y, focus_ground_horiz.y * CHUNK_SIZE + CHUNK_SIZE * 3 - 1);
-  if (ProceduralTemplate.FillWater)
-  {
-    band_min = std::min(
-        band_min, std::max(ProceduralTemplate.MinHeight, sea - CHUNK_SIZE * 4));
-    band_max = std::max(band_max, std::min(max_y, sea + CHUNK_SIZE * 2));
-  }
+  const auto band = IdleLightBand::Read(focus_ground_horiz.y,
+      ProceduralTemplate.MinHeight, ProceduralTemplate.MaxHeight,
+      ProceduralTemplate.FillWater, ProceduralTemplate.SeaLevel);
+  if (!band) return 0;
+  const int band_min = band->low, band_max = band->high;
   const int cy0 = FloorDiv(band_min, CHUNK_SIZE);
   const int cy1 = FloorDiv(band_max, CHUNK_SIZE);
 
@@ -7145,12 +7139,9 @@ int UWorld::DrainIdleFocusPendingLight(glm::ivec3 focus_ground_horiz,
   for (const auto &entry : PendingLightBeforeMesh)
   {
     const glm::ivec2 key = entry.first;
-    const int dist = std::max(std::abs(key.x - focus_ground_horiz.x),
-                              std::abs(key.y - focus_ground_horiz.z));
-    if (dist > radius_chunks)
-    {
-      continue;
-    }
+    const auto distance = IdleLightBand::Distance(key, focus_ground_horiz, radius_chunks);
+    if (!distance) continue;
+    const int dist = *distance;
     bool has_mesh = false;
     for (int cy = cy0; cy <= cy1; ++cy)
     {
@@ -7164,8 +7155,7 @@ int UWorld::DrainIdleFocusPendingLight(glm::ivec3 focus_ground_horiz,
     // skipped the whole idle debt → pending plateau / relight_drain≈0).
     int remesh_min = band_min;
     int remesh_max = band_max;
-    const int span = entry.second.max_y - entry.second.min_y;
-    if (span >= 0 && span <= CHUNK_SIZE * 4)
+    if (IdleLightBand::ShortRange(entry.second.min_y, entry.second.max_y))
     {
       remesh_min = std::min(remesh_min, entry.second.min_y);
       remesh_max = std::max(remesh_max, entry.second.max_y);
@@ -7295,18 +7285,11 @@ int UWorld::DrainIdleFocusPendingLightSync(glm::ivec3 focus_ground_horiz,
       return 0;
     }
   }
-  const int max_y = ProceduralTemplate.MaxHeight;
-  const int sea = ProceduralTemplate.SeaLevel;
-  int band_min = std::max(ProceduralTemplate.MinHeight,
-                          focus_ground_horiz.y * CHUNK_SIZE - CHUNK_SIZE);
-  int band_max =
-      std::min(max_y, focus_ground_horiz.y * CHUNK_SIZE + CHUNK_SIZE * 3 - 1);
-  if (ProceduralTemplate.FillWater)
-  {
-    band_min = std::min(
-        band_min, std::max(ProceduralTemplate.MinHeight, sea - CHUNK_SIZE * 4));
-    band_max = std::max(band_max, std::min(max_y, sea + CHUNK_SIZE * 2));
-  }
+  const auto band = IdleLightBand::Read(focus_ground_horiz.y,
+      ProceduralTemplate.MinHeight, ProceduralTemplate.MaxHeight,
+      ProceduralTemplate.FillWater, ProceduralTemplate.SeaLevel);
+  if (!band) return 0;
+  const int band_min = band->low, band_max = band->high;
   const int cy0 = FloorDiv(band_min, CHUNK_SIZE);
   const int cy1 = FloorDiv(band_max, CHUNK_SIZE);
 
@@ -7322,12 +7305,9 @@ int UWorld::DrainIdleFocusPendingLightSync(glm::ivec3 focus_ground_horiz,
   for (const auto &entry : PendingLightBeforeMesh)
   {
     const glm::ivec2 key = entry.first;
-    const int dist = std::max(std::abs(key.x - focus_ground_horiz.x),
-                              std::abs(key.y - focus_ground_horiz.z));
-    if (dist > radius_chunks)
-    {
-      continue;
-    }
+    const auto distance = IdleLightBand::Distance(key, focus_ground_horiz, radius_chunks);
+    if (!distance) continue;
+    const int dist = *distance;
     // V2a: underfeet may have no mesh yet — still sync-seed (was skipped).
     bool has_mesh = false;
     for (int cy = cy0; cy <= cy1; ++cy)
@@ -7344,8 +7324,7 @@ int UWorld::DrainIdleFocusPendingLightSync(glm::ivec3 focus_ground_horiz,
     }
     int remesh_min = band_min;
     int remesh_max = band_max;
-    const int span = entry.second.max_y - entry.second.min_y;
-    if (span >= 0 && span <= CHUNK_SIZE * 4)
+    if (IdleLightBand::ShortRange(entry.second.min_y, entry.second.max_y))
     {
       remesh_min = std::min(remesh_min, entry.second.min_y);
       remesh_max = std::max(remesh_max, entry.second.max_y);

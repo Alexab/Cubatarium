@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Streaming/IdleLightBand.h"
 #include "World/Streaming/ColumnDirectFlow.h"
 #include "World/Streaming/ColumnRecordPhase.h"
 #include "World/Streaming/ColumnFlowExecutor.h"
@@ -374,6 +375,26 @@ CooperativeTerrainLifecycleSourceProbe::RunCoordinatorSourceContexts(const std::
       Require(retired.ProducerAttemptsUpper()&&retired.TypedNodesUpper()==1&&
               retired.Same(existing)&&*retired.ProducerAttemptsUpper()==1&&
               records.GetFlowJobStage(key)==ColumnJobStage::Absent,"existing retirement reuses node");
+      const auto lowBand=IdleLightBand::Read(INT_MIN/CHUNK_SIZE,INT_MIN,INT_MAX,true,INT_MIN);
+      const auto highBand=IdleLightBand::Read(INT_MAX/CHUNK_SIZE,INT_MIN,INT_MAX,true,INT_MAX);
+      const auto normalBand=IdleLightBand::Read(0,-128,47,true,0);
+      Require(lowBand&&lowBand->low==INT_MIN&&highBand&&highBand->high==INT_MAX&&
+              normalBand&&normalBand->low==-64&&normalBand->high==47&&
+              !IdleLightBand::Read(INT_MAX,-128,47,true,0)&&
+              !IdleLightBand::Read(0,1,-1,false,0)&&
+              !IdleLightBand::Distance({INT_MAX,0},{INT_MIN,0,0},INT_MAX)&&
+              !IdleLightBand::Distance({INT_MIN,0},{INT_MIN,0,0},0)&&
+              IdleLightBand::Distance({-3,1},{0,0,1},3)==3&&
+              IdleLightBand::ShortRange(-32,32)&&!IdleLightBand::ShortRange(INT_MIN,INT_MAX),
+              "checked idle region and distance");
+      local.NotePendingLightBeforeMesh(coord,0,15,"idle-range");
+      const bool pending=local.IsPendingLightBeforeMesh(key);
+      local.ProceduralTemplate.AsyncRelight=false;
+      Require(pending&&!local.DrainIdleFocusPendingLight({0,INT_MIN,0},1,1)&&
+              !local.DrainIdleFocusPendingLightSync({0,INT_MAX,0},1,1)&&
+              local.IsPendingLightBeforeMesh(key),"unrepresentable idle focus retains pending owner");
+      out["idle"]={{"min",lowBand->low},{"max",highBand->high},{"normal",{normalBand->low,normalBand->high}},
+                   {"retained",local.IsPendingLightBeforeMesh(key)}};
       out["direct_control"]={{"lanes",signedBand->lanes},{"keys",signedBand->keys},
         {"calls",signedBand->calls},{"bytes",signedBand->bytes},{"before",start.live_nodes},
         {"submitted",*existing.ProducerAttemptsUpper()},{"missing",*absent.ProducerAttemptsUpper()},
