@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A05 -> P4 -> J29. Freeze affected Release regression selection including actual layout, memory and lifecycle criteria. Reuse J25-J28 scoped checks at exact dependencies. Preserve J30-J32, remaining A/V and S0-S6 exits.",
+  "next_action": "S4.02 -> A05 -> P4 -> J30. Canonical Windows Release build with provenance, verify exact command and bin/Cubatarium.exe, original affected consumers and frozen source join to J29. Preserve J31 native signed saturation/lease eviction/reentry, J32 independent mapping, remaining A/V and S0-S6 exits.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -11342,6 +11342,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j28-lifecycle-r1\\postcommit-witness.json",
       "status": "PASS_COMMITTED_J28_LIFECYCLE"
+    }
+  },
+  "a05_j29_release_2026_12_12": {
+    "status": "PASS_J29_RELEASE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J29_RELEASE_ACCEPTANCE_2026_12_12.json",
+      "sha256": "5c99ce87fa763cdf31a2ea9fad5971be730f57be86de59e8bdaa58b2394b8976",
+      "bytes": 3887
+    },
+    "previous_action": "S4.02 -> A05 -> P4 -> J29. Freeze affected Release regression selection including actual layout, memory and lifecycle criteria. Reuse J25-J28 scoped checks at exact dependencies. Preserve J30-J32, remaining A/V and S0-S6 exits.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j29-release-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_J29_RELEASE"
     }
   }
 }
