@@ -6134,7 +6134,7 @@ static bool TestDeferredRemeshRetirement(
 
 static bool TestDeferredRemeshCapacity(
     cutum::UBlockRegistry &registry,
-    const cutum::UBlockDefinitionStorage *definitions)
+    const cutum::UBlockDefinitionStorage *definitions, bool rotate = false)
 {
   using namespace cutum;
   UBlockWorld world;
@@ -6175,12 +6175,54 @@ static bool TestDeferredRemeshCapacity(
   std::cout << "deferred_capacity parked=" << cache.GetRemeshDeferredCount()
             << " owned=" << owned << " preserved=" << preserved << '\n';
   if (!preserved) return false; // Never rescue an evicted obligation with new ingress.
-  // Explicitly retire the middle requests; isolate head and the over-cap tail
-  // for actual execution without unrelated scheduler fairness assumptions.
-  for (std::size_t i = 1; i + 1 < coords.size(); ++i)
+  std::vector<uint64_t> revisions;
+  std::vector<glm::ivec3> targets;
+  if (rotate)
   {
-    cache.RemoveColumn(coords[i], 0, 0);
-    world.GetChunkManager().RemoveChunk(coords[i]);
+    for (const auto coord : coords)
+      revisions.push_back(cache.GetChunkMeshRevision(coord));
+    const auto verify = [&](size_t parked) {
+      Expect(cache.GetRemeshDeferredCount() == static_cast<int>(parked) &&
+                 cache.GetDirtyCount() == coords.size() - parked,
+             "bounded remesh ownership counts");
+      for (size_t i = 0; i < coords.size(); ++i)
+        Expect(cache.IsChunkMeshDirty(coords[i]) != cache.IsRemeshDeferred(coords[i]) &&
+                   cache.GetChunkMeshRevision(coords[i]) == revisions[i],
+               "exactly one original owner under pressure");
+    };
+    verify(256);
+    cache.BeginHoleQueryFrame({-2, 0, 0});
+    verify(192);
+    // Give the refused tail the first available slot. Rotate the next
+    // 63 obligations through the wrap point without manufacturing demand.
+    for (int repeat = 0; repeat < 6; ++repeat)
+      ChunkMeshCaptureAdmissionTestAccess::ParkExistingRemesh(cache, coords.back());
+    verify(193);
+    Expect(cache.IsRemeshDeferred(coords.back()), "previously refused tail admitted");
+    for (int i = 1; i < 64; ++i)
+      ChunkMeshCaptureAdmissionTestAccess::ParkExistingRemesh(cache, coords[i]);
+    verify(256);
+    int turns = 0;
+    for (int left = 256; left > 0; )
+    {
+      cache.BeginHoleQueryFrame({++turns, 0, 0});
+      left -= std::max(1, left / 4);
+      verify(left);
+    }
+    std::cout << "pressure_wrap tail=1 exclusive=257 turns=" << turns
+              << " returned=" << cache.GetDirtyCount() << std::endl;
+    targets = coords;
+  }
+  else
+  {
+    targets = {coords.front(), coords.back()};
+    // Explicitly retire the middle requests; isolate head and the over-cap tail
+    // for actual execution without unrelated scheduler fairness assumptions.
+    for (std::size_t i = 1; i + 1 < coords.size(); ++i)
+    {
+      cache.RemoveColumn(coords[i], 0, 0);
+      world.GetChunkManager().RemoveChunk(coords[i]);
+    }
   }
   settings.AsyncMeshing = true;
   cache.SetRenderSettings(settings);
@@ -6193,12 +6235,14 @@ static bool TestDeferredRemeshCapacity(
   admission.remesh_schedule = 1;
   cache.SetMeshWorkAdmission(admission);
   cache.BeginHoleQueryFrame({1, 0, 0});
-  for (const auto coord : {coords.front(), coords.back()})
+  if (rotate) flat.FillAllLoadedChunks(world);
+  size_t completed = 0;
+  for (const auto coord : targets)
   {
     const auto request = cache.GetChunkMeshRevision(coord);
-    Expect(cache.IsChunkMeshDirty(coord), "capacity edge request remains executable without new MarkDirty");
-    cache.SetMeshRebuildFocus(coord, 1, 2);
-    flat.FillAllLoadedChunks(world);
+    Expect(cache.IsChunkMeshDirty(coord), "capacity request remains executable without new MarkDirty");
+    cache.SetMeshRebuildFocus(coord, 1, rotate ? completed + 2 : 2);
+    if (!rotate) flat.FillAllLoadedChunks(world);
     const auto *chunk = world.GetChunkManager().GetChunk(coord);
     const auto epoch = cache.GetCaptureStore().WorldEpoch();
     cache.GetRenderDemandStore().NoteDemand(coord, request, chunk->GetLightFieldRevision(),
@@ -6215,9 +6259,24 @@ static bool TestDeferredRemeshCapacity(
     Expect(cache.IsPublishedMeshCurrentForInputs(coord, world) &&
                cache.GetChunkMeshRevision(coord) == request && cache.GetPublishCount(coord) == 2,
            "capacity head and tail publish current inputs without replacing their request");
+    ++completed;
   }
-  const bool complete = mesher.builds == 2 && cache.GetRemeshDeferredCount() == 0 &&
+  const bool complete = mesher.builds == targets.size() && cache.GetRemeshDeferredCount() == 0 &&
       !cache.HasPendingDirty();
+  if (rotate)
+  {
+    for (size_t i = 0; i < coords.size(); ++i)
+      Expect(cache.GetChunkMeshRevision(coords[i]) == revisions[i] &&
+                 cache.GetPublishCount(coords[i]) == 2 &&
+                 cache.IsPublishedMeshCurrentForInputs(coords[i], world) &&
+                 !cache.IsRemeshAfterApplyPending(coords[i]) &&
+                 !cache.HasInflightMeshBuild(coords[i]),
+             "all returned sections current without a successor request");
+    const bool settled = complete && !cache.HasPendingAsyncMeshWork() && !mesher.timed_out;
+    std::cout << "pressure_publish completed=" << completed << " builds=" << mesher.builds
+              << " dirty=" << cache.GetDirtyCount() << " settled=" << settled << std::endl;
+    return settled;
+  }
   std::cout << "deferred_capacity edge_publications=" << mesher.builds << " complete=" << complete << '\n';
   return complete;
 }
@@ -16409,6 +16468,8 @@ int main(int argc, char **argv)
   const bool same_frame_ok = TestSameFrameDirtyCoalescing(registry, definitions.get());
   const bool deferred_ok = TestDeferredRemeshRetirement(registry, definitions.get());
   const bool deferred_capacity_ok = TestDeferredRemeshCapacity(registry, definitions.get());
+  Expect(TestDeferredRemeshCapacity(registry, definitions.get(), true),
+         "all deferred requests publish after full rotation");
   const bool retry_raa_ok = TestRetryReceiptAndRealRaa(registry, definitions.get());
   TestOutsideRadiusCpuMeshLifetime(registry, definitions.get());
   Expect(same_frame_ok && deferred_ok && deferred_capacity_ok && retry_raa_ok, "dirty and deferred owners survive zero quota and retire on explicit removal/reset");
