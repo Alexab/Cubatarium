@@ -19,6 +19,22 @@ struct DirtyDeliveryDomain
     uint64_t retries{}, deferred{}, deliveries{}, per_delivery{}, packets{}, additional{};
   };
 
+  static std::optional<uint64_t> PerDelivery(const UWorld &world)
+  {
+    const auto &s=world.GetProceduralSettings();
+    if (s.MinHeight>s.MaxHeight) return std::nullopt;
+    const int low=RepairBlockBandLower(s.SeaLevel,CHUNK_SIZE,s.MinHeight);
+    const int high=RepairBlockBandUpper(s.SeaLevel,2*CHUNK_SIZE,s.MaxHeight);
+    // Air uses the clipped sea band. Underwater can use the publisher
+    // slice even when the sea band is empty. Interior peers maximize both.
+    const auto band=std::max<uint64_t>(1,BoundarySpatialDomain::Seamed({},low,high,false).sections);
+    const auto halo=BoundarySpatialDomain::FaceFront({0,0,0}).sections;
+    // One result key, then the coverage/drawable callback pair (two
+    // face fronts, four horizontal peers twice, two vertical neighbors,
+    // four seam bands). Include the CPU conversion fallback as a second pass.
+    return 1+2*(2*halo+2*4+2+4*band);
+  }
+
   static std::optional<Limits> Read(const UWorld &world, const ColumnGpuRecordDomain &source,
                                     Path path, int requested)
   {
@@ -47,18 +63,9 @@ struct DirtyDeliveryDomain
       if (n>INT_MAX-result.deliveries) return std::nullopt;
       result.deliveries+=n;
     }
-    const auto &s=world.GetProceduralSettings();
-    if (s.MinHeight>s.MaxHeight) return std::nullopt;
-    const int low=RepairBlockBandLower(s.SeaLevel,CHUNK_SIZE,s.MinHeight);
-    const int high=RepairBlockBandUpper(s.SeaLevel,2*CHUNK_SIZE,s.MaxHeight);
-    // Air uses the clipped sea band. Underwater can use the publisher
-    // slice even when the sea band is empty. Interior peers maximize both.
-    const auto band=std::max<uint64_t>(1,BoundarySpatialDomain::Seamed({},low,high,false).sections);
-    const auto halo=BoundarySpatialDomain::FaceFront({0,0,0}).sections;
-    // One result key, then the coverage/drawable callback pair (two
-    // face fronts, four horizontal peers twice, two vertical neighbors,
-    // four seam bands). Include the CPU conversion fallback as a second pass.
-    result.per_delivery=1+2*(2*halo+2*4+2+4*band);
+    const auto cost=PerDelivery(world);
+    if (!cost) return std::nullopt;
+    result.per_delivery=*cost;
     const auto base=result.retries+result.deferred;
     if (base>INT_MAX || result.deliveries>(INT_MAX-base)/result.per_delivery)
       return std::nullopt;

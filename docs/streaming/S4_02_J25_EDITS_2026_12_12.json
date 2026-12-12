@@ -1,0 +1,52 @@
+{
+  "head": "39c3e19c801913e4f37c5f48b129612feb5105b0",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-delivery-r3\\postcommit-witness.json",
+    "sha256": "4ea9ceabc79af9909a5ba46b2e857fc4db1569153f4c592271e3e519f67dad3a",
+    "bytes": 655
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-edits-r1",
+  "scope": "J25.IIb external block edits and one later DigSeam drain. Motion and scheduling still open.",
+  "cases": [
+    "Shared signed neighbor selection for immediate invalidation, edit faces, GPU-store patch and light ring. INT_MIN/MAX and one step inward on all axes. No wrapping or invalid section, no missing valid face. Preserve existing policy and seam tests.",
+    "Real service without and with registry. Duplicate signed corner, center, face, full ring and overlapping burst, forced immediate demotion, separate later seam drain. Pre-price unique key upper and callback work before invocation, check all 12 cells and unsupported counts. Independent exact key sets.",
+    "Retain previous storage, owner and four serialized CPU/GPU delivery checks because callback pricing is shared."
+  ],
+  "force_cpu": {
+    "gpu": 0,
+    "cpu": 1,
+    "gpu7": 0,
+    "cpu0": 1,
+    "edit": 1
+  },
+  "steps": [
+    "build",
+    "storage",
+    "owner",
+    "gpu",
+    "cpu",
+    "gpu7",
+    "cpu0",
+    "policy",
+    "seam",
+    "edit"
+  ],
+  "commands": [
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test chunk_dirty_storage_source_test edit_mesh_remesh_policy_test dig_seam_queue_test --parallel 8",
+    "chunk_dirty_storage_source_test.exe <fresh-json>",
+    "world_owned_storage_test.exe --dirty-storage-source <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 36 -1 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 37 -1 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 36 7 <fresh-json>",
+    "world_owned_storage_test.exe --dirty-delivery-writer 37 0 <fresh-json>",
+    "edit_mesh_remesh_policy_test.exe",
+    "dig_seam_queue_test.exe",
+    "world_owned_storage_test.exe --dirty-edit-source <fresh-json>"
+  ],
+  "timeout_seconds": {
+    "build": 1800,
+    "route": 300,
+    "reader": 120
+  },
+  "reader": "python -B docs/streaming/readers/j25_edits.py"
+}

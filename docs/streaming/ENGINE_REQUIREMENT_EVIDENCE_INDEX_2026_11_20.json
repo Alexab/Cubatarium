@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> P4 -> J25.IIb. Bind remaining motion, rebuild scheduling and external ingress intervals including absent and successor targets. Preserve signed terrain, cooperative patch, relight and delivery bounds. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> P4 -> J25.IIb. Bind remaining motion, rebuild scheduling and remaining non-edit ingress intervals including absent and successor targets. Preserve signed terrain, cooperative patch, relight, edit and delivery bounds. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -16735,6 +16735,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-delivery-r3\\postcommit-witness.json",
       "status": "PASS_COMMITTED_J25_DELIVERY"
+    }
+  },
+  "a05_j25_edits_2026_12_12": {
+    "status": "PASS_J25_EDITS_AND_SEAM_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J25_EDITS_PROGRESS_2026_12_12.json",
+      "sha256": "79957f0b54d20536d15f5dd0836d1130052eee61a82f631e20e3c80f1047a436",
+      "bytes": 10945
+    },
+    "previous_action": "S4.02 -> A05 -> P4 -> J25.IIb. Bind remaining motion, rebuild scheduling and external ingress intervals including absent and successor targets. Preserve signed terrain, cooperative patch, relight and delivery bounds. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-edits-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_J25_EDITS"
     }
   }
 }

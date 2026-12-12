@@ -1,0 +1,611 @@
+{
+  "status": "PASS_J25_EDITS_AND_SEAM_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J25_EDITS_2026_12_12.json",
+    "sha256": "adbe286aa922d5cd0a8e6cca3aadd2c918f938fa7a0bfc5c711dee8d643a0cc1",
+    "bytes": 2418
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-edits-r1\\verification.json",
+    "sha256": "d6bb59841f5f571355ebd08b942631a390d80521ae3d72903daa97f050482b9f",
+    "bytes": 18510
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\j25_edits.py",
+    "sha256": "68279ccf4c9dde5e4a94f1b10176bd06fd462ef427881265c4685f12b1d6529e",
+    "bytes": 6726
+  },
+  "results": [
+    {
+      "name": "gpu",
+      "passes": 6,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 1,
+      "first": {
+        "actual": 1484,
+        "additional": 1253880,
+        "bound": 733325372,
+        "coordinates": 1253880,
+        "deferred": 0,
+        "deliveries": 9720,
+        "packets": 4858,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 0
+      },
+      "retry": {
+        "actual": 1588,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 1,
+        "retries": 2048
+      },
+      "refusals": 0
+    },
+    {
+      "name": "cpu",
+      "passes": 3,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 1,
+      "first": {
+        "actual": 1484,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 2048
+      },
+      "retry": {
+        "actual": 1588,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 1,
+        "retries": 2048
+      },
+      "refusals": 0
+    },
+    {
+      "name": "gpu7",
+      "passes": 1,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 0,
+      "first": {
+        "actual": 1484,
+        "additional": 1253880,
+        "bound": 733325372,
+        "coordinates": 1253880,
+        "deferred": 0,
+        "deliveries": 9720,
+        "packets": 4858,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 0
+      },
+      "retry": null,
+      "refusals": 1
+    },
+    {
+      "name": "cpu0",
+      "passes": 1,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 0,
+      "first": {
+        "actual": 1484,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 2048
+      },
+      "retry": null,
+      "refusals": 1
+    }
+  ],
+  "edits": [
+    {
+      "actual": 1564,
+      "bound": 1780,
+      "coordinates": 1,
+      "direct": 1,
+      "hot": 0,
+      "keys": [
+        [
+          0,
+          -3,
+          0
+        ]
+      ],
+      "name": "center",
+      "pre": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "requests": 1,
+      "seams": 0,
+      "selected": 0,
+      "unit": 153
+    },
+    {
+      "actual": 1880,
+      "bound": 4200,
+      "coordinates": 8,
+      "direct": 8,
+      "hot": 0,
+      "keys": [
+        [
+          -1,
+          -2,
+          0
+        ],
+        [
+          -2,
+          -2,
+          0
+        ],
+        [
+          -1,
+          -3,
+          0
+        ],
+        [
+          -1,
+          -2,
+          1
+        ]
+      ],
+      "name": "corner",
+      "pre": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "requests": 4,
+      "seams": 0,
+      "selected": 0,
+      "unit": 153
+    },
+    {
+      "actual": 1680,
+      "bound": 2824,
+      "coordinates": 4,
+      "direct": 4,
+      "hot": 0,
+      "keys": [
+        [
+          0,
+          -3,
+          0
+        ],
+        [
+          1,
+          -3,
+          0
+        ]
+      ],
+      "name": "face",
+      "pre": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "requests": 2,
+      "seams": 0,
+      "selected": 0,
+      "unit": 153
+    },
+    {
+      "actual": 7616,
+      "bound": 56087,
+      "coordinates": 54,
+      "direct": 54,
+      "hot": 0,
+      "keys": [
+        [
+          -1,
+          -3,
+          0
+        ],
+        [
+          -1,
+          -3,
+          -1
+        ],
+        [
+          0,
+          -3,
+          0
+        ],
+        [
+          -1,
+          -4,
+          1
+        ],
+        [
+          -1,
+          -2,
+          0
+        ],
+        [
+          -2,
+          -4,
+          -1
+        ],
+        [
+          -2,
+          -2,
+          1
+        ],
+        [
+          -2,
+          -4,
+          0
+        ],
+        [
+          -2,
+          -4,
+          1
+        ],
+        [
+          -2,
+          -2,
+          0
+        ],
+        [
+          -2,
+          -3,
+          -1
+        ],
+        [
+          -2,
+          -3,
+          0
+        ],
+        [
+          -2,
+          -3,
+          1
+        ],
+        [
+          -2,
+          -2,
+          -1
+        ],
+        [
+          -1,
+          -4,
+          -1
+        ],
+        [
+          -1,
+          -4,
+          0
+        ],
+        [
+          -1,
+          -2,
+          1
+        ],
+        [
+          -1,
+          -3,
+          1
+        ],
+        [
+          -1,
+          -2,
+          -1
+        ],
+        [
+          0,
+          -4,
+          -1
+        ],
+        [
+          0,
+          -4,
+          0
+        ],
+        [
+          0,
+          -2,
+          1
+        ],
+        [
+          0,
+          -4,
+          1
+        ],
+        [
+          0,
+          -2,
+          0
+        ],
+        [
+          0,
+          -3,
+          -1
+        ],
+        [
+          0,
+          -3,
+          1
+        ],
+        [
+          0,
+          -2,
+          -1
+        ],
+        [
+          1,
+          -4,
+          -1
+        ],
+        [
+          1,
+          -4,
+          0
+        ],
+        [
+          1,
+          -2,
+          1
+        ],
+        [
+          1,
+          -4,
+          1
+        ],
+        [
+          1,
+          -2,
+          0
+        ],
+        [
+          1,
+          -3,
+          -1
+        ],
+        [
+          1,
+          -3,
+          0
+        ],
+        [
+          1,
+          -3,
+          1
+        ],
+        [
+          1,
+          -2,
+          -1
+        ]
+      ],
+      "name": "ring",
+      "pre": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "requests": 36,
+      "seams": 0,
+      "selected": 0,
+      "unit": 153
+    },
+    {
+      "actual": 2080,
+      "bound": 3844,
+      "coordinates": 7,
+      "direct": 7,
+      "hot": 0,
+      "keys": [
+        [
+          -134217728,
+          0,
+          0
+        ],
+        [
+          -134217728,
+          -1,
+          0
+        ],
+        [
+          -134217728,
+          0,
+          -1
+        ],
+        [
+          -134217727,
+          0,
+          0
+        ],
+        [
+          -134217728,
+          1,
+          0
+        ],
+        [
+          -134217728,
+          0,
+          1
+        ]
+      ],
+      "name": "edge",
+      "pre": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "requests": 6,
+      "seams": 0,
+      "selected": 0,
+      "unit": 153
+    },
+    {
+      "actual": 4444,
+      "bound": 205539,
+      "coordinates": 167,
+      "direct": 14,
+      "drain": {
+        "actual": 4372,
+        "bound": 204851,
+        "coordinates": 165,
+        "direct": 1,
+        "hot": 1,
+        "pre": [
+          11,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "unit": 153
+      },
+      "hot": 1,
+      "keys": [
+        [
+          0,
+          -3,
+          -1
+        ],
+        [
+          0,
+          -3,
+          0
+        ],
+        [
+          1,
+          -3,
+          0
+        ],
+        [
+          0,
+          -3,
+          1
+        ],
+        [
+          -1,
+          -3,
+          0
+        ],
+        [
+          2,
+          -3,
+          0
+        ],
+        [
+          0,
+          -4,
+          0
+        ],
+        [
+          0,
+          -2,
+          0
+        ],
+        [
+          1,
+          -4,
+          0
+        ],
+        [
+          1,
+          -3,
+          -1
+        ],
+        [
+          1,
+          -3,
+          1
+        ],
+        [
+          1,
+          -2,
+          0
+        ]
+      ],
+      "name": "burst",
+      "pre": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "requests": 12,
+      "seams": 1,
+      "selected": 2,
+      "unit": 153
+    }
+  ],
+  "assumptions": [
+    "One block edit notification batch and a separate subsequent DigSeam tick. Independent immediate and demoted admissions, signed world clipping and full 12-cell storage against current owner. Previously accepted delivery controls repeated because callback pricing is shared.",
+    "No claim for later movement, rebuild scheduling, whole-world streaming or full J25."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-edits-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_J25_EDITS"
+  },
+  "A05_cases_complete": 24,
+  "J25_complete": false,
+  "next_action": "S4.02 -> A05 -> P4 -> J25.IIb. Bind remaining motion, rebuild scheduling and remaining non-edit ingress intervals including absent and successor targets. Preserve signed terrain, cooperative patch, relight, edit and delivery bounds. Preserve P1-P3. J26-J32, remaining A/V and S0-S6 exits open."
+}
