@@ -1,0 +1,9 @@
+{
+  "status": "UNSUPPORTED_PENDING_ANCESTOR_PRESERVED_BEFORE_FINAL_ACCEPTANCE",
+  "finding": "The pilot tracked current kind and past unscoped cold creation. An Unsupported outer scope with no cold writes yet could be hidden by a nested known scope. Do not equate no past unknown creation with known pending ancestry.",
+  "correction": "Use existing qualitative mask bit0x40 for active unsupported ancestry,save/restore it in the borrowed scope while retaining observed-kind bits. Clear/overflow cannot restore retired ancestry. Add the reverse-nesting no-write case. Existing state/source/owner and24-byte scope sizes must remain unchanged.",
+  "fresh_attempt": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-creator-context-r4",
+  "checks": "Current context+layout+public6+original N13 common/direct and canonical Release,all serialized/frozen. Do not reuse pilot production tests after this code change.",
+  "K02_complete": false,
+  "M06_complete": false
+}

@@ -9513,5 +9513,20 @@
     "K02_numeric_components_total": 5,
     "K02_complete": false,
     "M06_complete": false
+  },
+  "n14_m06_k02_creator_context_core_public_2026_12_12": {
+    "status": "PASS_CREATOR_CONTEXT_CORE_AND_PUBLIC_ROOTS_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_CONTEXT_PROGRESS_2026_12_12.json",
+      "bytes": 6328,
+      "sha256": "d78e94088e12b4ba46060129d136023b6cf29879d98255543540c691a9410ec2"
+    },
+    "context_phases_complete": 3,
+    "context_phases_total": 8,
+    "new_fixed_owner_bytes": 0,
+    "K02_numeric_components_complete": 4,
+    "K02_numeric_components_total": 5,
+    "K02_complete": false,
+    "M06_complete": false
   }
 }

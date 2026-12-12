@@ -16067,7 +16067,11 @@ bool UWorld::AddObject(const std::string type_id, const glm::vec3 &position)
   }
   if (!CanEditTerrainAt(blockPos))
     return false;
-  BlockWorld.SetBlock(blockPos, Id);
+  {
+    const auto source=BlockWorld.GetChunkManager().BeginTerrainProducerInput(
+        GetFreeTerrainColumnsForEdit()?TerrainCreationProducerKind::PublicEdit:TerrainCreationProducerKind::Unsupported);
+    BlockWorld.SetBlock(blockPos, Id);
+  }
   if (BlockWorld.GetBlock(blockPos) != Id)
   {
     return false;
@@ -16153,7 +16157,8 @@ bool UWorld::PlaceObject(const std::string &prefab_name,
     return false;
   }
 
-  if (const auto free = GetFreeTerrainColumnsForEdit(); free && prefab->voxels.size() > *free)
+  const auto free=GetFreeTerrainColumnsForEdit();
+  if (free && prefab->voxels.size() > *free)
   {
     // Use the same resolved voxels and occupied-cell policy as placement.
     // Check the whole operation before creating any new terrain columns.
@@ -16177,8 +16182,11 @@ bool UWorld::PlaceObject(const std::string &prefab_name,
       return false;
   }
 
-  const ObjectPlacementStats stats =
-      PlaceObjectAt(BlockWorld, *BlockRegistry, *prefab, anchorWorldPos, true);
+  const ObjectPlacementStats stats = [&] {
+    const auto source=BlockWorld.GetChunkManager().BeginTerrainProducerInput(
+        free?TerrainCreationProducerKind::PublicEdit:TerrainCreationProducerKind::Unsupported);
+    return PlaceObjectAt(BlockWorld, *BlockRegistry, *prefab, anchorWorldPos, true);
+  }();
   if (stats.placedCount == 0)
   {
     return false;

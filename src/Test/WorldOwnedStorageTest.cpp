@@ -32,6 +32,8 @@
 #include "Test/ColumnTerrainBoundCoverageFixture.h"
 #include "Test/ColumnTerrainPublicAdmissionFixture.h"
 #include "Test/WorldGenWriteFootprintBoundFixture.h"
+#include "Test/TerrainCreatorSourceLayoutFixture.h"
+#include "Test/TerrainCreatorContextFixture.h"
 #include "Test/ColumnRecordBirthSourceFixture.h"
 #include "Test/ColumnRecordWorldWritersFixture.h"
 #include "Test/ColumnRecordWriterProvenanceFixture.h"
@@ -467,6 +469,16 @@ int main(int argc,char **argv){
     {
       const auto result=cutum::CooperativeTerrainLifecycleSourceProbe::RunMetadata(argv[2]);
       std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
+    if(argc==3&&std::string(argv[1])=="--terrain-creator-context")
+    {
+      const auto result=cutum::RunTerrainCreatorContext(argv[2]);
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
+    if(argc==3&&std::string(argv[1])=="--terrain-creator-source-layout")
+    {
+      const auto result=cutum::ReadTerrainCreatorSourceLayout();
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out?0:1;
     }
     if(argc==3&&std::string(argv[1])=="--worldgen-write-footprint-bound")
     {

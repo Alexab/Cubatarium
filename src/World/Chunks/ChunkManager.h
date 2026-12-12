@@ -262,6 +262,13 @@ private:
   friend class UBlockWorld;
   friend class UChunkBuffer;
   friend class UChunkStorageService;
+  friend class UWorld;
+  friend class UWorldStreaming;
+  friend class UWorldPersistence;
+  friend class UWorldCooperativeSession;
+  friend class UChunkStreamer;
+  TerrainCreationProducerScope BeginTerrainProducerInput(TerrainCreationProducerKind kind) noexcept
+  {return TerrainCreation.BeginProducer(kind);}
   void ResolveTerrainColumnRead(glm::ivec3 column)
   {
     if (UnresolvedTerrainColumnReads.erase({column.x, 0, column.z}))

@@ -1,0 +1,10 @@
+{
+  "status": "ACTUAL_ABSENT_STREAMER_FIXTURE_SETUP_CORRECTION_ONLY",
+  "pilot": "n14-m06-k02-creator-context-r1 all5 routes PASS;production unchanged afterwards",
+  "failed_attempt": "n14-m06-k02-creator-context-r2: A01-A04 and actual prefab witness passed;no-streamer setup assertion failed because CooperativeTerrainInputSourceProbe::Configure calls SetProceduralSettings,which actually invokes EnsureStreamer when a registry is present",
+  "source_evidence": "src/World/Core/World.cpp UWorld::SetProceduralSettings calls Streaming->EnsureStreamer under if(BlockRegistry)",
+  "correction": "For the actual absent-streamer world install only the real registry and defer lighting via existing public setter. Do not initialize procedural settings or change streamer flags. Keep the same actual AddObject,values,Unsupported context and scope-retirement requirements. No production modification.",
+  "fresh_attempt": "build/desktop-msvc/s4-blockmerge-source/n14-m06-k02-creator-context-r3",
+  "K02_complete": false,
+  "M06_complete": false
+}
