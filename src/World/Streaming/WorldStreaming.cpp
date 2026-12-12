@@ -6442,6 +6442,7 @@ UWorldStreaming::RecordRetirementResult UWorldStreaming::RetireUnownedColumnReco
   flow.BindDecideWorld(&world);
   auto &persistence = *world.Persistence;
   result.deferred_prewrite_upper=persistence.ReadDeferredColumnAdmissionSource(world).ColumnsUpper();
+  result.marker_prewrite_upper=persistence.ReadMarkerColumnAdmissionSource(world).ColumnsUpper();
   const auto has_current_owner = [&](glm::ivec2 column)
   {
     return HasColumnWorkRetentionOwner(world, column, center, retention_radius);
@@ -6529,6 +6530,17 @@ UWorldStreaming::RecordRetirementResult UWorldStreaming::RetireUnownedColumnReco
       [&](size_t count) { persistence.CollectTerrainRelightMarkerKeys(count, keys); },
       [&](glm::ivec2 column) { persistence.RetireTerrainRelightMarkers(column); },
       result.related_limit);
+
+  if(limit_history&&visit_budget&&result.related_limit!=unlimited&&
+      persistence.GetTerrainRelightQueueSizes().marker_columns<=result.related_limit)
+  {
+    const auto retained=persistence.ReadMarkerColumnAdmissionSource(world).ColumnsUpper();
+    if(retained)
+    {
+      result.marker_history_completed=true;
+      result.marker_post_sweep_upper=(std::min)(*retained,uint64_t(result.related_limit));
+    }
+  }
 
   auto &records = world.GetColumnRecords();
   result.visited = sweep([&]() { return records.Size(); },

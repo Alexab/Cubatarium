@@ -6753,6 +6753,20 @@ bool UWorldPersistence::IsDeferredColumnAdmissionSourceCurrent(const UWorld &wor
   return source.ColumnsUpper()&&source.Same(ReadDeferredColumnAdmissionSource(world));
 }
 
+MarkerColumnAdmissionSource UWorldPersistence::ReadMarkerColumnAdmissionSource(const UWorld &world) const noexcept
+{
+  MarkerColumnAdmissionSource out;out.context=ReadDeferredColumnAdmissionSource(world);
+  out.context.revision=RelightMarkers.AdmissionRevision();
+  out.context.upper=RelightMarkers.AdmittedColumnsUpper().value_or(UINT64_MAX);
+  out.owner=&RelightMarkers;out.marker_kinds=RelightMarkers.MarkerKindLimit();
+  return out;
+}
+
+bool UWorldPersistence::IsMarkerColumnAdmissionSourceCurrent(const UWorld &world,const MarkerColumnAdmissionSource &source) const noexcept
+{
+  return source.MarkerEntriesUpper()&&source.Same(ReadMarkerColumnAdmissionSource(world));
+}
+
 ColumnMetadataIoQueueBound UWorldPersistence::ReadColumnMetadataIoQueueBound(const UWorld &world,glm::ivec3 ground) const noexcept
 {
   ColumnMetadataIoQueueBound out;

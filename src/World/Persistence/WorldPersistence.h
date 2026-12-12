@@ -20,6 +20,7 @@
 #include "World/Persistence/ColumnMetadataQueueBound.h"
 #include "World/Persistence/ColumnMetadataIoQueueBound.h"
 #include "World/Persistence/DeferredColumnAdmissionSource.h"
+#include "World/Persistence/MarkerColumnAdmissionSource.h"
 #include "World/Streaming/ColumnRetirementOrder.h"
 #include <array>
 #include <atomic>
@@ -246,6 +247,8 @@ public:
   void DrainTerrainColumnRelights(UWorld &world, int max_columns);
   int GetPendingTerrainColumnRelightCount() const;
   DeferredColumnAdmissionSource ReadDeferredColumnAdmissionSource(const UWorld &world) const noexcept;
+  MarkerColumnAdmissionSource ReadMarkerColumnAdmissionSource(const UWorld &world) const noexcept;
+  bool IsMarkerColumnAdmissionSourceCurrent(const UWorld &world,const MarkerColumnAdmissionSource &source) const noexcept;
   bool IsDeferredColumnAdmissionSourceCurrent(const UWorld &world,const DeferredColumnAdmissionSource &source) const noexcept;
   TerrainRelightQueueSizes GetTerrainRelightQueueSizes() const;
   const ColumnHistoryWindow &GetDeferredHistoryWindow() const

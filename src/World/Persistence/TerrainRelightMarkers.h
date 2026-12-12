@@ -4,6 +4,7 @@
 #include "World/Chunks/ChunkDimensions.h"
 #include "World/Math/GridMath.h"
 #include "World/Streaming/ColumnRetirementOrder.h"
+#include "World/Persistence/ColumnCountAdmissionState.h"
 #include <algorithm>
 #include <array>
 #include <bitset>
@@ -27,6 +28,9 @@ class UTerrainRelightMarkers
 {
 public:
   UTerrainRelightMarkers() : Entries(&Memory) {}
+  static constexpr size_t MarkerKindLimit() noexcept {return std::bitset<4>{}.size();}
+  std::optional<uint64_t> AdmittedColumnsUpper() const noexcept {return Admissions.ColumnsUpper();}
+  uint64_t AdmissionRevision() const noexcept {return Admissions.GetRevision();}
 
   // Keys are column origins in block coordinates. Each band retains its own
   // interval while the entire column shares a single retirement turn.
@@ -104,6 +108,7 @@ public:
     Markers -= removed;
     Retirement.Forget(it->second.retirement);
     Entries.erase(it);
+    Admissions.Erased(Entries.empty());
     return removed;
   }
 
@@ -138,6 +143,7 @@ public:
     Retirement.Clear();
     Entries.clear();
     Markers = 0;
+    Admissions.Cleared();
   }
 
 private:
@@ -154,6 +160,7 @@ private:
 
   Entry &GetOrCreate(glm::ivec2 key)
   {
+    Admissions.BeforeInput(Entries.size(),Entries.find(key)==Entries.end()?1:0);
     auto [it, inserted] = Entries.try_emplace(key);
     if (inserted)
       Retirement.Append(it->second.retirement,
@@ -174,11 +181,13 @@ private:
       Retirement.Forget(it->second.retirement);
       Entries.erase(it);
     }
+    Admissions.Erased(Entries.empty());
   }
 
   UAllocationCountingResource Memory;
   std::pmr::map<glm::ivec2, Entry, RelightColumnLess> Entries;
   UColumnRetirementOrder Retirement;
   std::size_t Markers{0};
+  ColumnCountAdmissionState Admissions;
 };
 } // namespace cutum
