@@ -1,0 +1,27 @@
+{
+  "head": "4c258ba432dc6d6c8e93736dfefb2498edadb1bd",
+  "scope": "K05.2 per invocation only. No global limit, no K05.3 or K06 acceptance.",
+  "cases": [
+    "28 distinct kinds, 29 sites, check input and local upper by family against production code",
+    "11 cold, hot, refused and retry APIs including direct-only Visual",
+    "retention, partial failure, changing admissions and invalid input controls",
+    "frozen Release source, provenance and all prior dependencies"
+  ],
+  "gate": "All cases required. Missing, stale, overflow or untyped input cannot qualify. Keep prior limits on live coverage.",
+  "source": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-syncworld-r1\\verification.json",
+    "sha256": "9e71b755ca57f86c880f7365363bba542433eec998045ead54205ee6b677917f",
+    "bytes": 170694
+  },
+  "witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-syncworld-r1\\postcommit-witness.json",
+    "sha256": "5814a617b82fe0a9a471f9698f8436d1d68408b47a1701b91209c47a4c4bb0ef",
+    "bytes": 206
+  },
+  "command": "python -B docs/streaming/readers/n14_m06_k05_reconcile.py",
+  "timeout_seconds": 90,
+  "artifacts": [
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-reconcile-r1\\verification.json",
+    "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k05-reconcile-r1\\postcommit-witness.json"
+  ]
+}
