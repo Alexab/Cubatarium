@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A03. Bind G01-G04 resource, world, alias and escaped owners to real application and launcher roots. Join T01/T04 and RQ member inputs with explicit T02 T03 caller and construction lifetimes, R01-R06 and P01 before A04. S4.02, S6 and stage exits remain open.",
+    "immediate_primary": "S4.02 -> A03. Bind T02 T03 caller and construction lifetimes to member inputs. Complete R01-R06 and P01, including escaped-owner coverage and refresh/admission for the supplied graph before A04. S4.02, S6 and stage exits remain open.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -1524,12 +1524,24 @@
             "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r2\\postcommit-witness.json",
             "status": "PASS_COMMITTED_A03_WORKERS"
           }
+        },
+        {
+          "status": "PASS_A03_ROOTS",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_ROOTS_ACCEPTANCE_2026_12_13.json",
+            "sha256": "13722552f8c33247a29df851c4ab1dfd53d97c2acd2ab21ddadf71f88c94fa72",
+            "bytes": 4008
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-roots-r1\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A03_ROOTS"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A03. Bind G01-G04 resource, world, alias and escaped owners to real application and launcher roots. Join T01/T04 and RQ member inputs with explicit T02 T03 caller and construction lifetimes, R01-R06 and P01 before A04. S4.02, S6 and stage exits remain open.",
+      "next_action": "S4.02 -> A03. Bind T02 T03 caller and construction lifetimes to member inputs. Complete R01-R06 and P01, including escaped-owner coverage and refresh/admission for the supplied graph before A04. S4.02, S6 and stage exits remain open.",
       "worker_sources": {
         "status": "PASS_A03_WORKERS",
         "receipt": {
@@ -1540,6 +1552,18 @@
         "required_postcommit_witness": {
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r2\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A03_WORKERS"
+        }
+      },
+      "root_sources": {
+        "status": "PASS_A03_ROOTS",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_ROOTS_ACCEPTANCE_2026_12_13.json",
+          "sha256": "13722552f8c33247a29df851c4ab1dfd53d97c2acd2ab21ddadf71f88c94fa72",
+          "bytes": 4008
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-roots-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A03_ROOTS"
         }
       }
     },
@@ -14423,7 +14447,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A03. Bind G01-G04 resource, world, alias and escaped owners to real application and launcher roots. Join T01/T04 and RQ member inputs with explicit T02 T03 caller and construction lifetimes, R01-R06 and P01 before A04. S4.02, S6 and stage exits remain open.",
+  "next_action": "S4.02 -> A03. Bind T02 T03 caller and construction lifetimes to member inputs. Complete R01-R06 and P01, including escaped-owner coverage and refresh/admission for the supplied graph before A04. S4.02, S6 and stage exits remain open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -17787,5 +17811,18 @@
       "status": "PASS_COMMITTED_A03_WORKERS"
     },
     "previous_action": "S4.02 -> A03. Bind C06 to all 18 actual owner rows including admission, lifetime, returned, escaped and construction owners. Reuse accepted A01 A02 A05 A06 A07 A08 evidence. Then A04. S4.02, S6 and stage exits remain open."
+  },
+  "a03_roots_2026_12_13": {
+    "status": "PASS_A03_ROOTS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_ROOTS_ACCEPTANCE_2026_12_13.json",
+      "sha256": "13722552f8c33247a29df851c4ab1dfd53d97c2acd2ab21ddadf71f88c94fa72",
+      "bytes": 4008
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-roots-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_ROOTS"
+    },
+    "previous_action": "S4.02 -> A03. Bind G01-G04 resource, world, alias and escaped owners to real application and launcher roots. Join T01/T04 and RQ member inputs with explicit T02 T03 caller and construction lifetimes, R01-R06 and P01 before A04. S4.02, S6 and stage exits remain open."
   }
 }

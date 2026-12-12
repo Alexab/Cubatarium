@@ -199,6 +199,10 @@ public:
   }
 
   // Quiescent diagnostic walk; outer read lock also excludes synthetic writes.
+  template<class Inspector> void InspectCatalogMembers(Inspector &out) const {
+    std::shared_lock lock(CatalogMutex);
+    out.Placeholder(PlaceholderCache);
+  }
   template<class Inspector> void InspectStorage(Inspector &out,
       ResourceBlockSourceReceipt *source=nullptr,TextureOverrideSourceReceipt *overrides=nullptr,
       MutableMergeSourceCertificate *retained=nullptr) const {

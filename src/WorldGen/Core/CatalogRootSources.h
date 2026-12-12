@@ -1,0 +1,157 @@
+#pragma once
+#include "WorldGen/Core/CatalogWorkerSources.h"
+#include "WorldGen/Core/WorldGenContentPin.h"
+#include "WorldGen/Sampling/BiomeSampler.h"
+#include "Blocks/BlockRegistry.h"
+#include "ResourcePacks/BlockMergeRegistry.h"
+
+namespace cutum
+{
+// One synchronous traversal on the owning thread, with stable launcher and
+// world members. No shared handle may survive this projection. Call again
+// before admission if a catalog, active world or service has been replaced.
+class CatalogRootSources
+{
+  enum class Kind {Core,Application,Geometry,GuiIcon,ObjectIcon,Preview,Viewmodel,
+      ItemLab,ItemLabScene,World,Registry};
+  struct Identity {Kind kind;const void *address;};
+  std::vector<Identity> seen;
+  std::vector<const UWorld *> worlds;
+  std::vector<std::weak_ptr<const void>> resources;
+  std::vector<std::weak_ptr<const UBiomeDefinitionRegistry>> retired;
+  std::weak_ptr<const UBiomeDefinitionRegistry> active;
+  bool valid=true, captured=false;
+  size_t registries{}, featureValues{};
+
+  bool Enter(Kind kind,const void *p)
+  {
+    if (!p) return false;
+    for (auto v:seen) if (v.kind==kind && v.address==p) return false;
+    seen.push_back({kind,p});
+    return true;
+  }
+  template<class T> bool Shared(const std::shared_ptr<T> &p)
+  {
+    if (!p || !p.use_count())
+    {
+      if (p || p.use_count()) valid=false;
+      return false;
+    }
+    for (const auto &weak:resources)
+    {
+      const auto other=weak.lock();
+      const bool same=!weak.owner_before(p) && !p.owner_before(weak);
+      if (!other || same!=(other.get()==p.get())) valid=false;
+      if (same || other.get()==p.get()) return false;
+    }
+    resources.emplace_back(p);
+    return true;
+  }
+public:
+  size_t catalogs{}, activeSlots{};
+  size_t Resources() const {return resources.size()+registries;}
+  size_t Escaped() const {return retired.size();}
+  size_t Worlds() const {return worlds.size();}
+  bool Valid() const {return valid;}
+
+  void Content(const WorldGenContentSnapshot &s)
+  {
+    if (captured) valid=false;
+    captured=true;
+    const auto expected=s.Pack ? s.Pack->BiomeRegistry : nullptr;
+    if (expected!=s.Biomes || expected.owner_before(s.Biomes) || s.Biomes.owner_before(expected))
+      valid=false;
+    active=s.Biomes;
+    activeSlots=size_t(bool(s.Pack))+bool(s.Features)+bool(s.Refs);
+  }
+  // An escaped key aliases the registry allocation. A value-equal string
+  // outside that registry cannot certify the lifetime of the owner.
+  void Alias(const BiomeKeyRef &key,
+      const std::vector<std::weak_ptr<const UBiomeDefinitionRegistry>> &candidates)
+  {
+    const auto &p=key.OwnerForCensus();
+    if (!captured) valid=false;
+    if (!p) {if (p.use_count()) valid=false;return;}
+    if (!p.use_count())
+    {
+      for (int i=0;i<=int(BiomeId::DeepDark);++i)
+        if (BiomeKeyRefForId(BiomeId(i)).OwnerForCensus().get()==p.get()) return;
+      if (BiomeKeyRefForId(BiomeId::Invalid).OwnerForCensus().get()!=p.get()) valid=false;
+      return;
+    }
+    for (const auto &weak:candidates)
+    {
+      if (weak.owner_before(p) || p.owner_before(weak)) continue;
+      const auto owner=weak.lock();
+      if (!owner || owner->Key(owner->Find(*p))!=p.get()) {valid=false;return;}
+      if (!active.owner_before(p) && !p.owner_before(active)) return;
+      for (const auto &v:retired) if (!v.owner_before(p) && !p.owner_before(v)) return;
+      retired.push_back(weak);
+      return;
+    }
+    valid=false;
+  }
+  std::optional<CatalogOwnerSourceDomain> Domain() const
+  {
+    if (!valid || !captured || featureValues!=worlds.size()) return std::nullopt;
+    for (const auto &v:resources) if (v.expired()) return std::nullopt;
+    for (const auto &v:retired) if (v.expired()) return std::nullopt;
+    const auto services=CatalogWorkerSources::Read(worlds);
+    if (!services || services->worlds!=worlds.size()) return std::nullopt;
+    auto d=services->Domain();
+    if (!d) return std::nullopt;
+    d->resource_roots=Resources();
+    d->escaped_root_slots=Escaped();
+    if (BoundCatalogOwnerSource(*d).overflow) return std::nullopt;
+    return d;
+  }
+  template<class T> void Core(const T *p)
+  {if (Enter(Kind::Core,p)) p->InspectCatalogDomain(*this);}
+  template<class T> void Application(const T *p)
+  {if (Enter(Kind::Application,p)) p->InspectCatalogDomain(*this);}
+  template<class T> void Geometry(const T *p)
+  {if (Enter(Kind::Geometry,p)) p->InspectCatalogDomain(*this);}
+  template<class T> void GuiIcon(const T *p)
+  {if (Enter(Kind::GuiIcon,p)) p->InspectCatalogDomain(*this);}
+  template<class T> void ObjectIcon(const T *p)
+  {if (Enter(Kind::ObjectIcon,p)) p->InspectCatalogDomain(*this);}
+  template<class T> void Preview(const T *p)
+  {if (Enter(Kind::Preview,p)) p->InspectCatalogDomain(*this);}
+  template<class T> void Viewmodel(const T *p)
+  {if (Enter(Kind::Viewmodel,p)) p->InspectCatalogDomain(*this);}
+  template<class T> void ItemLab(const T *p)
+  {if (Enter(Kind::ItemLab,p)) p->InspectCatalogDomain(*this);}
+  template<class T> void ItemLabScene(const T *p)
+  {if (Enter(Kind::ItemLabScene,p)) p->InspectCatalogDomain(*this);}
+  void World(const UWorld *p)
+  {
+    if (!Enter(Kind::World,p)) return;
+    worlds.push_back(p);
+    p->InspectCatalogDomain(*this);
+  }
+  void Registry(const UBlockRegistry *p)
+  {
+    if (!Enter(Kind::Registry,p)) return;
+    ++registries;
+    p->InspectCatalogMembers(*this);
+  }
+  template<class T> void BlockStorage(const std::shared_ptr<T> &p,const char *)
+  {
+    if (Shared(p) && Shared(p->GetCatalogSnapshot())) ++catalogs;
+  }
+  template<class T> void Merge(const std::shared_ptr<T> &p)
+  {if (Shared(p)) p->InspectCatalogMembers(*this);}
+  template<class T> void Placeholder(const T &p) {Shared(p);}
+  template<class T> void Library(const T &p) {Shared(p);}
+  template<class T> void TextureBases(const T &p) {Shared(p);}
+  template<class T> void TextureCubes(const T &p) {Shared(p);}
+  void FeaturesValue(const ObjectFeatureConfig &) {++featureValues;}
+  // Service inputs are read once by CatalogWorkerSources on this world range.
+  template<class T> void MeshService(const T &) {}
+  template<class T> void Streaming(const T &) {}
+  template<class T> void Persistence(const T &) {}
+  template<class T> void Relight(const T &) {}
+  template<class T> void Coop(const T &) {}
+  template<class T> void RelightResult(const T &) {}
+};
+}

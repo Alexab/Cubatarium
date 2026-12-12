@@ -54,6 +54,7 @@
 #include "Render/Textures/VisualTextureUpload.h"
 #include "Render/Mesh/GpuMeshPipeline.h"
 #include "Test/GuiContextStorageFixture.h"
+#include "Test/CatalogRootSourceFixture.h"
 #include <nlohmann/json.hpp>
 #include <cstdlib>
 #include <fstream>
@@ -167,6 +168,7 @@ inline nlohmann::json DescribeNativeThreadStacks()
 inline void WriteCatalogRuntimeDomain(const UCore &core,const UApplication &application,
     CatalogLauncherRootsView launcher,const char *entrypoint,const char *phase)
 {
+  WriteCatalogRootSources(core,application,launcher,entrypoint,phase);
   const char *directory=std::getenv("CUBA_CATALOG_RUNTIME_DOMAIN");if(!directory || !*directory)return;
   using Json=nlohmann::json;CatalogApplicationDomain out;out.owner_core=&core;out.owner_application=&application;
   out.Core(&core);out.Application(&application);

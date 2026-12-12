@@ -1,0 +1,107 @@
+{
+  "status": "PASS_A03_ROOTS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_ROOTS_2026_12_13.json",
+    "sha256": "1699a9b906dd3d42f239ac15d01efa3b3be572b72917526dde4d112575b63201",
+    "bytes": 3184
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-roots-r1\\verification.json",
+    "sha256": "7d50cbefb62cda7db6ffb50a001381f2b3cd522113bf54624dfde710ef3926f8",
+    "bytes": 4480
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_roots.py",
+    "sha256": "9fe9a1d5ac242bfb1cf21308e96a1e3f45a97d48ed3c9de5d8143b1dc295b1bb",
+    "bytes": 3821
+  },
+  "result": {
+    "times": {
+      "desktop": 254.60245530000248,
+      "lease": 67.47637319999922
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "887ef9d3d51d7cf12b37dd736856c9649755de63b972feec71350e1b3e5bd174",
+      "bytes": 22257664
+    },
+    "source": "5b6732a03148f1b3109f9b22c0ef345dbae5ed48fc9b3715510f4eaac8341b36",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ],
+    "phases": {
+      "menu": {
+        "active": 3,
+        "catalogs": 2,
+        "controls": {
+          "active_once": true,
+          "ambiguous_rejected": true,
+          "builtin": true,
+          "mismatch_rejected": true,
+          "missing_rejected": true,
+          "released": true,
+          "retained_once": true,
+          "wrong_rejected": true
+        },
+        "entrypoint": "flight",
+        "joined": true,
+        "launcher": true,
+        "member_resources": 10,
+        "member_worlds": 1,
+        "phase": "menu",
+        "resources": 10,
+        "stable": true,
+        "valid": true,
+        "whole_supported": false,
+        "workers": 9,
+        "worlds": 1
+      },
+      "in-game": {
+        "active": 3,
+        "catalogs": 2,
+        "controls": {
+          "active_once": true,
+          "ambiguous_rejected": true,
+          "builtin": true,
+          "mismatch_rejected": true,
+          "missing_rejected": true,
+          "released": true,
+          "retained_once": true,
+          "wrong_rejected": true
+        },
+        "entrypoint": "flight",
+        "joined": true,
+        "launcher": true,
+        "member_resources": 10,
+        "member_worlds": 1,
+        "phase": "in-game",
+        "resources": 10,
+        "stable": true,
+        "valid": true,
+        "whole_supported": false,
+        "workers": 23,
+        "worlds": 1
+      }
+    }
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-workers-r2\\postcommit-witness.json",
+    "sha256": "fe5a57d13468471df5c8ce14444f6ecbba077b76ced82e1155abfcadae57f8a3",
+    "bytes": 3565
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-roots-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_ROOTS"
+  },
+  "next_action": "S4.02 -> A03. Bind T02 T03 caller and construction lifetimes to member inputs. Complete R01-R06 and P01, including escaped-owner coverage and refresh/admission for the supplied graph before A04. S4.02, S6 and stage exits remain open.",
+  "argument": [
+    "Stable owner-thread traversal joins launcher, application, GUI, core and world resources to the distinct member world range. Weak handles deduplicate shared wrappers and current catalogs. Three active slots and two value slots per world remain reserved by the existing formula.",
+    "G04 validates supplied registry aliases, not the completeness of the supplied history. Menu and first frame are integration checks, not lifetime limits. Caller and construction overlap, publication, admission and escaped-owner completeness remain open."
+  ],
+  "A03_complete": false
+}

@@ -71,6 +71,10 @@ public:
   uint32_t GetBlockAtlasTexture(BlockId Id) const;
   /// True when the block has a merged cube descriptor and loaded GPU texture.
   bool HasRenderableTexture(BlockId Id) const;
+  template<class Inspector> void InspectCatalogMembers(Inspector &out) const {
+    std::shared_lock lock(MapsMutex);
+    out.BlockStorage(Definitions,"registry");out.TextureCubes(Textures);out.Merge(MergeRegistry);
+  }
   template<class Inspector> void InspectStorage(Inspector &out) const {
     std::shared_lock lock(MapsMutex);
     out.Map(NameToId);out.Map(IdToName);
