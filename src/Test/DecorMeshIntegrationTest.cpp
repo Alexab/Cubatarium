@@ -15779,6 +15779,10 @@ static void TestWorldDemandIsolation()
 static void TestCatalogPublicationRoots(const char *report_path,bool gpu)
 {
   using namespace cutum;using Json=nlohmann::json;
+  using Proof=SectionNoSurfaceProof;
+  static_assert(sizeof(Proof)==sizeof(SectionGeometryRenderInputs));
+  const auto baseline=Proof::Owners();
+  Expect(baseline.Current() && !baseline.slots,"clean proof ownership baseline");
   struct Epoch {
     UBlockWorld world;UChunkMeshCache cache;SectionRenderLightBindings resources;
     std::unique_ptr<MeshBuildResult> returned;
@@ -15857,8 +15861,7 @@ static void TestCatalogPublicationRoots(const char *report_path,bool gpu)
   sources.Cache(first.cache);
   sources.Cache(second.cache);
   sources.Cache(first.cache);
-  sources.ReturnedProof(*first.no_surface);
-  sources.ReturnedProof(*second.no_surface);
+  Expect(sources.ExtraProofs()==2,"returned mesher proofs counted without manual registration");
   const auto limits=UPipelineAdmission::Get().ReadReservations();
   CatalogOwnerSourceDomain domain;
   Expect(sources.Bind(domain,limits) && sources.caches==2 && sources.captures==2 &&
@@ -15893,6 +15896,42 @@ static void TestCatalogPublicationRoots(const char *report_path,bool gpu)
   CatalogPublicationRootInspector metadata;greedy_metadata.InspectCatalogRoots(metadata);cross_metadata.InspectCatalogRoots(metadata);
   Expect(metadata.Catalogs().Objects(CatalogObjectKind::Blocks)==1,"actual backend metadata types deduplicate shared binding catalog");
 #endif
+  {
+    auto alias=first.no_surface;
+    Expect(sources.ExtraProofs()==2,"shared aliases do not copy geometry");
+    CatalogMeshSources installed;
+    installed.NoSurface(alias);
+    installed.NoSurface(first.no_surface);
+    Expect(installed.proofs==1 && installed.ExtraProofs()==1,"installed alias subtracted once");
+    installed.memo_proofs=2;
+    Expect(!installed.Bind(domain,limits),"impossible covered count rejects");
+    struct Unwind {};
+    try
+    {
+      Proof copy=*alias;
+      Proof moved=std::move(copy);
+      Expect(Proof::Owners().slots==3,"move transfers a single owning proof");
+      copy=*second.no_surface;
+      Expect(Proof::Owners().slots==4,"copy assignment into moved-from proof");
+      moved=std::move(copy);
+      Expect(Proof::Owners().slots==3,"move assignment retires prior proof");
+      moved=*alias;
+      Expect(Proof::Owners().slots==3,"copy replacement preserves live count");
+      throw Unwind{};
+    }
+    catch (const Unwind &) {}
+    Expect(Proof::Owners().slots==2 && !sources.Bind(domain,limits) &&
+           domain.no_surface_proofs==2,"same count after unwind requires a new projection");
+  }
+  std::function<size_t()> callback=[proof=*first.no_surface]{
+    CatalogPublicationRootInspector held;
+    proof.InspectCatalogRoots(held);
+    return held.Counts.catalog_handles;
+  };
+  CatalogMeshSources callback_sources;
+  CatalogOwnerSourceDomain callback_domain;
+  Expect(callback_sources.Bind(callback_domain,limits) && callback_domain.no_surface_proofs==3 &&
+         callback()==1,"callback owns an independent by-value proof");
   for(auto *epoch:{&first,&second}){epoch->cache.RemoveChunk({0,0,0});epoch->cache.GetCaptureStore().InvalidateAll();epoch->returned.reset();epoch->no_surface.reset();epoch->world.Clear();epoch->resources.Reset();}
   UBlockDefinitionStorage::ReleaseThreadReads();
 #if defined(SECTION_LIGHT_BINDING_DRIVER)
@@ -15906,6 +15945,14 @@ static void TestCatalogPublicationRoots(const char *report_path,bool gpu)
   cross_metadata.batches.clear();
 #endif
   Expect(second.old.expired() && !first.old.expired(),"collectors retain no strong payload after real owner removal;escaped first roots remain");
+  const auto detached=Proof::Owners();
+  Expect(detached.slots==1 && callback()==1 && !callback_sources.ExtraProofs(),
+         "callback proof remains after both publication owners retire");
+  std::thread retire_proof([held=std::move(callback)]() mutable {held={};});
+  retire_proof.join();
+  const auto retired=Proof::Owners();
+  Expect(retired.Current() && retired.slots==baseline.slots && !detached.Current(),
+         "final callback release restores baseline");
   CatalogPublicationRootInspector escaped;escaped.LightField(escaped_field);escaped.RelightResult(escaped_context);escaped.Binding(escaped_binding);
   Expect(escaped.Catalogs().Objects(CatalogObjectKind::Blocks)==1,"escaped field/context/binding join one old catalog");
   if(gpu)Expect(!escaped_binding->IsLive(),"reset real GL binding remains an owning CPU object");
@@ -15919,6 +15966,9 @@ static void TestCatalogPublicationRoots(const char *report_path,bool gpu)
   report["backend_metadata_lease_roots"]={{"greedy_and_cross_catalogs",1},{"source_owner_removal_retains",true},{"last_metadata_release_retires",true},{"scope","Actual metadata types and CPU/GL binding leases;metadata populated directly,no GPU upload transaction acceptance"}};
 #endif
   report["unified_resource_publication"]={{"catalogs",3},{"storage_objects",1},{"known_bytes",joined_bytes},{"alias64_deduplicated",true},{"weak_observer_final_retirement",true}};
+  report["proof_lifetime"]={{"baseline",baseline.slots},{"returned",sources.proof_owners.slots},
+      {"callback",callback_domain.no_surface_proofs},{"detached",detached.slots},
+      {"retired",retired.slots},{"revision",retired.revision},{"bytes",sizeof(Proof)}};
   report["mesh_sources"]={{"caches",sources.caches},{"captures",sources.captures},
       {"geometry",sources.geometry},{"leases",domain.binding_leases},{"proofs",domain.no_surface_proofs},
       {"awaiting_max",domain.awaiting_results},{"capture_max",domain.capture_snapshots},

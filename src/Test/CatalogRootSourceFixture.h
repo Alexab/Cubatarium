@@ -141,6 +141,7 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
     report["mesh"]={{"caches",m.caches},{"geometry",m.geometry},{"light",m.light},
         {"cache_leases",m.cache_leases},{"backend_leases",m.backend_leases},{"references",m.references},
         {"memo_inputs",m.memo_inputs},{"memo_proofs",m.memo_proofs},{"published",m.proofs},
+        {"extra_proofs",m.ExtraProofs().value()},{"proof_revision",m.proof_owners.revision},
         {"proofs",domain->no_surface_proofs},{"capture_max",domain->capture_snapshots},
         {"captures",m.captures},{"awaiting",m.awaiting},{"awaiting_max",domain->awaiting_results},
         {"awaiting_bytes",m.awaiting_bytes},{"pending",m.pending},{"pending_max",domain->pending_gpu},

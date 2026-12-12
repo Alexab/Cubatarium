@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A03 P01. Bind real holder inventories, callback and construction lifetimes including transient proof copies to the typed version projection. Verify refresh, source/control terms and all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open.",
+  "next_action": "S4.02 -> A03 P01. Wire remaining callback and construction lifetimes to live typed input history and refresh before admission. Reconcile source/control terms and all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -10382,5 +10382,18 @@
       "status": "PASS_COMMITTED_A03_HISTORY"
     },
     "previous_action": "S4.02 -> A03. Complete P01 escaped, callback, construction sources, source/version maxima and refresh before admission, including transient proof copies. Then verify all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open."
+  },
+  "a03_proofs_2026_12_13": {
+    "status": "PASS_A03_PROOFS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_PROOFS_ACCEPTANCE_2026_12_13.json",
+      "sha256": "4cbd44626e6f1bc38ea2735160dd2bd5248b55e1acdcef325334bb3c9f8c026a",
+      "bytes": 9342
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-proofs-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_PROOFS"
+    },
+    "previous_action": "S4.02 -> A03 P01. Bind real holder inventories, callback and construction lifetimes including transient proof copies to the typed version projection. Verify refresh, source/control terms and all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open."
   }
 }

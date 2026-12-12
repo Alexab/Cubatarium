@@ -20,7 +20,8 @@ struct CatalogMeshSources
   static constexpr size_t Captures=UMeshCaptureStore::kMaxRetainedEntries;
   size_t caches{},geometry{},light{},cache_leases{},backend_leases{},references{};
   size_t awaiting{},awaiting_bytes{},captures{},pending{},memo_inputs{},memo_proofs{};
-  size_t proofs{},returned_proofs{};
+  size_t proofs{};
+  const SectionNoSurfaceProof::OwnerSnapshot proof_owners=SectionNoSurfaceProof::Owners();
   bool valid=true;
 
   template<class World> void WorldMemo(const World &world)
@@ -73,21 +74,27 @@ struct CatalogMeshSources
     backend=false;
   }
 
-  void ReturnedProof(const SectionNoSurfaceProof &) {Add(returned_proofs,1);}
+  // The process-wide source is joined once, after visiting all member
+  // caches. The remainder includes returned values and detached owners.
+  std::optional<size_t> ExtraProofs() const
+  {
+    if (!proof_owners.Current() || proofs>proof_owners.slots ||
+        memo_proofs>proof_owners.slots-proofs) return std::nullopt;
+    return proof_owners.slots-proofs-memo_proofs;
+  }
 
   bool Bind(CatalogOwnerSourceDomain &d,const Reservations &r) const
   {
     if (!valid || r.snapshot_bytes>r.snapshot_limit || r.result_bytes>r.result_limit ||
         r.gpu_pending_bytes>r.gpu_pending_limit || pending>r.gpu_pending_bytes/PacketMinimum ||
         caches>SIZE_MAX/Captures || caches>SIZE_MAX/Awaiting ||
-        geometry>SIZE_MAX-memo_inputs || proofs>SIZE_MAX-memo_proofs ||
-        returned_proofs>SIZE_MAX-proofs-memo_proofs) return false;
+        geometry>SIZE_MAX-memo_inputs || !ExtraProofs()) return false;
     auto next=d;
     next.mesh_geometry_cells=geometry+memo_inputs;
     next.mesh_light_cells=light;
     next.binding_leases=cache_leases;
     next.backend_leases=backend_leases;
-    next.no_surface_proofs=proofs+memo_proofs+returned_proofs;
+    next.no_surface_proofs=proof_owners.slots;
     next.awaiting_results=caches*Awaiting;
     // Uncredited direct captures also fit the cache's hard entry cap.
     next.capture_snapshots=caches*Captures;

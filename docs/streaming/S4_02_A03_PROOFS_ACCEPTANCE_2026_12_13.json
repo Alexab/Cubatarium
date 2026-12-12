@@ -1,0 +1,306 @@
+{
+  "status": "PASS_A03_PROOFS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_PROOFS_2026_12_13.json",
+    "sha256": "899e12547d0c2535b56187f7d77edaf4fdc6369f4c0efb93c72eef8a3fd5cd77",
+    "bytes": 4442
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-proofs-r1\\verification.json",
+    "sha256": "ec3ec0b74ba08c78d6b23eaddbcfce38b16c2ed9602a12ea28f15881979aac98",
+    "bytes": 12067
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_proofs.py",
+    "sha256": "53b9e60f22891cd83b11d5b377c52ec24a034dc3d18ccbfc5f2bb7b53cfd89da",
+    "bytes": 6988
+  },
+  "result": {
+    "reports": {
+      "cpu": {
+        "awaiting_max": 64,
+        "caches": 2,
+        "capture_max": 1024,
+        "captures": 2,
+        "geometry": 3,
+        "gpu_limit": 268435456,
+        "gpu_max": 4858,
+        "gpu_minimum": 55256,
+        "leases": 2,
+        "proofs": 2,
+        "reset_leases": 1,
+        "lifetime": {
+          "baseline": 0,
+          "bytes": 976,
+          "callback": 3,
+          "detached": 1,
+          "retired": 0,
+          "returned": 2,
+          "revision": 22
+        }
+      },
+      "gl": {
+        "awaiting_max": 64,
+        "caches": 2,
+        "capture_max": 1024,
+        "captures": 2,
+        "geometry": 3,
+        "gpu_limit": 268435456,
+        "gpu_max": 4858,
+        "gpu_minimum": 55256,
+        "leases": 2,
+        "proofs": 2,
+        "reset_leases": 1,
+        "lifetime": {
+          "baseline": 0,
+          "bytes": 976,
+          "callback": 3,
+          "detached": 1,
+          "retired": 0,
+          "returned": 2,
+          "revision": 22
+        }
+      }
+    },
+    "unit_exe": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\Release\\decor_mesh_integration_test.exe",
+      "sha256": "9945eadde9f4a56d4c48912703338b86a0d68b61918f18ff7b4bb77a9ea2f7b3",
+      "bytes": 9977856
+    },
+    "times": {
+      "desktop": 208.8719868999906,
+      "units": 64.09978069999488,
+      "cpu": 0.08942549998755567,
+      "gl": 0.26323989999946207,
+      "decor": 6.238122199996724,
+      "lease": 74.88481689999753
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "15ab63dcb76ca50cba6152b032b3bbdb842a73603f54d4fbb34e5a760176206e",
+      "bytes": 22286336
+    },
+    "source": "1deb81d8e2b22ba3e7273784028836b008ea62afa4799fb9f8f0e113d0035540",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ],
+    "phases": {
+      "menu": {
+        "active": 3,
+        "catalogs": 2,
+        "controls": {
+          "active_once": true,
+          "ambiguous_rejected": true,
+          "builtin": true,
+          "mismatch_rejected": true,
+          "missing_rejected": true,
+          "released": true,
+          "retained_once": true,
+          "wrong_rejected": true
+        },
+        "entrypoint": "flight",
+        "joined": true,
+        "launcher": true,
+        "lighting": {
+          "fields": 0,
+          "memos": 1,
+          "publication_slots": 10293,
+          "weak_entries": 0,
+          "weak_limit": 1024
+        },
+        "member_resources": 10,
+        "member_worlds": 1,
+        "mesh": {
+          "awaiting": 0,
+          "awaiting_bytes": 0,
+          "awaiting_max": 32,
+          "backend_leases": 0,
+          "cache_leases": 0,
+          "caches": 1,
+          "capture_max": 512,
+          "captures": 0,
+          "extra_proofs": 0,
+          "geometry": 0,
+          "gpu_limit": 268435456,
+          "gpu_minimum": 55256,
+          "light": 0,
+          "memo_inputs": 0,
+          "memo_proofs": 0,
+          "pending": 0,
+          "pending_max": 4858,
+          "proof_revision": 0,
+          "proofs": 0,
+          "published": 0,
+          "references": 0,
+          "result_limit": 134217728,
+          "snapshot_limit": 100663296
+        },
+        "phase": "menu",
+        "resources": 10,
+        "saves": {
+          "persistence": 1,
+          "receipt_limit": 256,
+          "sessions": 0,
+          "slots": 257
+        },
+        "stable": true,
+        "threads": {
+          "callers": 1,
+          "checks": {
+            "changed": true,
+            "detached": true,
+            "joined": true,
+            "missing": true,
+            "nested": true,
+            "overflow": true,
+            "overlap": true,
+            "partial": true,
+            "retired": true,
+            "uncovered": true,
+            "worker": true
+          },
+          "coop": 0,
+          "copies": 80,
+          "extra": 0,
+          "locals": 0,
+          "names": 10,
+          "pins": 40,
+          "readers": 70,
+          "shared": 8,
+          "weak_bytes": 13360,
+          "weak_sizes": [
+            24,
+            160,
+            776,
+            104,
+            192,
+            80
+          ],
+          "workers": 9
+        },
+        "valid": true,
+        "whole_supported": false,
+        "workers": 9,
+        "worlds": 1
+      },
+      "in-game": {
+        "active": 3,
+        "catalogs": 2,
+        "controls": {
+          "active_once": true,
+          "ambiguous_rejected": true,
+          "builtin": true,
+          "mismatch_rejected": true,
+          "missing_rejected": true,
+          "released": true,
+          "retained_once": true,
+          "wrong_rejected": true
+        },
+        "entrypoint": "flight",
+        "joined": true,
+        "launcher": true,
+        "lighting": {
+          "fields": 1853,
+          "memos": 1,
+          "publication_slots": 18811,
+          "weak_entries": 235,
+          "weak_limit": 4730
+        },
+        "member_resources": 10,
+        "member_worlds": 1,
+        "mesh": {
+          "awaiting": 0,
+          "awaiting_bytes": 0,
+          "awaiting_max": 32,
+          "backend_leases": 0,
+          "cache_leases": 462,
+          "caches": 1,
+          "capture_max": 512,
+          "captures": 346,
+          "extra_proofs": 0,
+          "geometry": 919,
+          "gpu_limit": 268435456,
+          "gpu_minimum": 55256,
+          "light": 462,
+          "memo_inputs": 1354,
+          "memo_proofs": 696,
+          "pending": 0,
+          "pending_max": 4858,
+          "proof_revision": 5069,
+          "proofs": 1153,
+          "published": 457,
+          "references": 3646,
+          "result_limit": 134217728,
+          "snapshot_limit": 100663296
+        },
+        "phase": "in-game",
+        "resources": 10,
+        "saves": {
+          "persistence": 1,
+          "receipt_limit": 256,
+          "sessions": 1,
+          "slots": 258
+        },
+        "stable": true,
+        "threads": {
+          "callers": 1,
+          "checks": {
+            "changed": true,
+            "detached": true,
+            "joined": true,
+            "missing": true,
+            "nested": true,
+            "overflow": true,
+            "overlap": true,
+            "partial": true,
+            "retired": true,
+            "uncovered": true,
+            "worker": true
+          },
+          "coop": 0,
+          "copies": 164,
+          "extra": 0,
+          "locals": 0,
+          "names": 24,
+          "pins": 96,
+          "readers": 168,
+          "shared": 8,
+          "weak_bytes": 32064,
+          "weak_sizes": [
+            24,
+            160,
+            776,
+            104,
+            192,
+            80
+          ],
+          "workers": 23
+        },
+        "valid": true,
+        "whole_supported": false,
+        "workers": 23,
+        "worlds": 1
+      }
+    }
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-history-r1\\postcommit-witness.json",
+    "sha256": "42402991f81ac02bced1ad6de7dc3f2d13d8cad57f127f8ae302323050d69a35",
+    "bytes": 3147
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-proofs-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_PROOFS"
+  },
+  "next_action": "S4.02 -> A03 P01. Wire remaining callback and construction lifetimes to live typed input history and refresh before admission. Reconcile source/control terms and all 18 rows together on actual worlds before A04. S4.02, S6 and all stage exits remain open.",
+  "argument": [
+    "R05 joins all process proof slots once. SectionNoSurfaceProof counts owning constructions and copies, move transfers and release, including a callback holding a value after source cache retirement. The stable owner graph subtracts published and memo slots for residual reporting. Shared handles add no slots. New projections are required after a lifetime change, including equal-count replacement.",
+    "Projection requires a stable owner-thread boundary. Proof counts do not identify external version payloads. P01 remaining holder and source history coverage, whole A03, A04 and later gates remain open. No full GL parity claim."
+  ],
+  "A03_complete": false
+}
