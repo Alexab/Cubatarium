@@ -26,6 +26,55 @@ int main()
   };
   auto &admission = UPipelineAdmission::Get();
   {
+    const auto limits = admission.ReadReservations();
+    check(limits.snapshot_limit == 96u * 1024 * 1024 && limits.result_limit == 128u * 1024 * 1024 &&
+              limits.gpu_pending_limit == 256u * 1024 * 1024 && limits.work_slot_limit == 8,
+          "default pipeline limits");
+    check(admission.TryAcquireSnapshotBytes(limits.snapshot_limit) &&
+              admission.TryAcquireResultBytes(limits.result_limit) &&
+              admission.TryAcquireGpuPendingBytes(limits.gpu_pending_limit),
+          "independent default byte limits coexist");
+    for (size_t i = 0; i < limits.work_slot_limit; ++i)
+      check(admission.TryAcquireWorkSlot(), "reserve shared work slot");
+    check(!admission.TryAcquireSnapshotBytes(1) && !admission.TryAcquireResultBytes(1) &&
+              !admission.TryAcquireGpuPendingBytes(1) && !admission.TryAcquireWorkSlot(),
+          "all four full reservations reject one more");
+    const auto full = admission.ReadReservations();
+    check(full.snapshot_bytes == limits.snapshot_limit && full.result_bytes == limits.result_limit &&
+              full.gpu_pending_bytes == limits.gpu_pending_limit && full.work_slots == limits.work_slot_limit,
+          "refusal leaves all credits unchanged");
+    admission.ReleaseSnapshotBytes(full.snapshot_bytes);
+    admission.ReleaseResultBytes(full.result_bytes);
+    admission.ReleaseGpuPendingBytes(full.gpu_pending_bytes);
+    for (size_t i = 0; i < full.work_slots; ++i)
+      admission.ReleaseWorkSlot();
+    const auto empty = admission.ReadReservations();
+    check(!empty.snapshot_bytes && !empty.result_bytes && !empty.gpu_pending_bytes && !empty.work_slots,
+          "all default credits returned");
+    std::promise<void> entered, resume;
+    auto gate = resume.get_future().share();
+    size_t executed = 0;
+    UJobThreadPool bounded(1);
+    bounded.Enqueue([&] { entered.set_value(); gate.wait_for(std::chrono::seconds(10)); });
+    entered.get_future().wait();
+    check(bounded.GetMaxPendingJobCount() == 256, "default pending limit");
+    for (size_t tag = 1; tag <= 256; ++tag)
+      check(bounded.TryEnqueue([&] { ++executed; }, tag), "fill default pending queue");
+    check(!bounded.TryEnqueue([&] { ++executed; }) && bounded.GetRejectedEnqueueCount() == 1 &&
+              bounded.GetPendingJobCount() == 256 && bounded.GetActiveJobCount() == 1,
+          "active worker is separate from pending slots");
+    check(bounded.CancelPendingJobsIf([](uint64_t tag) { return tag % 2 == 0; }) == 128 &&
+              bounded.GetPendingJobCount() == 128, "cancel only selected pending tasks");
+    resume.set_value();
+    bounded.WaitIdle();
+    check(executed == 128 && !bounded.GetActiveJobCount() && !bounded.GetPendingJobCount(),
+          "remaining jobs finish exactly once");
+    std::cout << "pool_default pending=" << bounded.GetMaxPendingJobCount()
+              << " rejected=" << bounded.GetRejectedEnqueueCount() << " executed=" << executed
+              << " snapshot=" << full.snapshot_bytes << " result=" << full.result_bytes
+              << " gpu=" << full.gpu_pending_bytes << " work=" << full.work_slots << '\n';
+  }
+  {
     auto memory=std::make_shared<UConcurrentAllocationCountingResource>();
     struct alignas(64) Payload { int value{42}; };
     std::weak_ptr<Payload> weak;

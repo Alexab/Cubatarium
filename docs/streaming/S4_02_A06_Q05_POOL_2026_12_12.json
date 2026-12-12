@@ -1,0 +1,82 @@
+{
+  "head": "55dded204af2408fc765f5374fb212bf4269ad78",
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q04-retry-r1\\postcommit-witness.json",
+    "sha256": "74182108425099847527d240e7bc38698df7104c026d039b62381278708a8455",
+    "bytes": 2711
+  },
+  "scope": "A06 Q05 pending job count, actual legacy sources, shared reservation limits. No global memory/active tail or stage exit claim.",
+  "cases": [
+    "Default pending 256, reject 257, exact cancellation and completion; runtime cap1 existing tests; shared limits 96/128/256 MiB and 8 work exact and plus one",
+    "Both shared and dedicated IO pools parked. Actual 256 queued reads, 256 write slots including multi-job column batch, 1 index and 1 flags. Refuse each next request, preserve flags through CancelPending, retire all credits. Shared 513+1 and split 256+257+1.",
+    "Original read and save owner routes and cooperative worker route PASS. Cooperative source 2*workers<=8, bounded lease and teardown.",
+    "Map production Enqueue and EnqueueBatch sources, distinguish test helpers, keep Q03 capture, Q04 mutable completions and Q06 separate."
+  ],
+  "commands": {
+    "build": [
+      "cmake",
+      "--build",
+      "build/desktop-msvc",
+      "--config",
+      "Release",
+      "--target",
+      "job_admission_lifetime_test",
+      "world_owned_storage_test",
+      "--parallel",
+      "8"
+    ],
+    "pool": [
+      "ctest",
+      "--test-dir",
+      "build/desktop-msvc",
+      "-C",
+      "Release",
+      "-R",
+      "^job_admission_lifetime_test$",
+      "--no-tests=error",
+      "--timeout",
+      "120",
+      "-V"
+    ],
+    "io": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--pool-producer-limits",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q05-pool-r1\\io.json"
+    ],
+    "save": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-save-admission-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q05-pool-r1\\save.json"
+    ],
+    "read": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--terrain-read-admission-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q05-pool-r1\\read.json"
+    ],
+    "coop": [
+      "build/desktop-msvc/Release/world_owned_storage_test.exe",
+      "--cooperative-terrain-worker-source",
+      "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q05-pool-r1\\coop.json"
+    ]
+  },
+  "timeout_seconds": {
+    "build": 1200,
+    "pool": 180,
+    "io": 180,
+    "save": 180,
+    "read": 180,
+    "coop": 180
+  },
+  "artifacts": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q05-pool-r1",
+  "outputs": [
+    "registration.json",
+    "*.outcome.json",
+    "*.log",
+    "io/read/save/coop.json",
+    "verification.json",
+    "postcommit-witness.json"
+  ],
+  "reader": "python -B docs/streaming/readers/a06_q05_pool.py",
+  "reader_timeout": 120,
+  "acceptance": "All Release commands exit0, no omitted limits or legacy pool routes, no changed build inputs while executing. No normal world or config access. Retain all failed attempts."
+}

@@ -940,6 +940,15 @@ int main(int argc,char **argv){
       catch(const std::exception &error){result={{"schema","terrain-io-install-i06.v1"},{"status","FAIL"},{"exception",error.what()},{"N11_complete",false}};}
       std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
     }
+    if(argc==3&&std::string(argv[1])=="--pool-producer-limits")
+    {
+      Json result;
+      try { result = cutum::TerrainSaveAdmissionSourceProbe::PoolLimits(argv[2]); }
+      catch(const std::exception &error) { result = {{"status", "FAIL"}, {"exception", error.what()}}; }
+      std::ofstream out(argv[2]);
+      out << result.dump(2) << '\n';
+      return out && result["status"] == "PASS" ? 0 : 1;
+    }
     if(argc==3&&std::string(argv[1])=="--terrain-save-admission-source")
     {
       const auto result=cutum::TerrainSaveAdmissionSourceProbe::Run(argv[2]);

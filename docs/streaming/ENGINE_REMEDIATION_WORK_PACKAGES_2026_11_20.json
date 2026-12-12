@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A06. Bind Q05 pool256 and each actual legacy Enqueue caller to finite production owner counts and terminal paths. Retain Q04 retry proof, join Q03 capture, Q04 completions, worker/returned/packed tails and Q06 GPU separately. 3/25 and 35/42.",
+  "next_action": "S4.02 -> A06. Join actual Q03 capture512 and shared byte charges to Q04 positive mutable completion capacity, worker/returned and transient drain storage. Preserve Q04 retry and Q05 producer proofs. Q06 GPU/readback separate. 3/25 and 35/42.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -10057,5 +10057,18 @@
       "status": "PASS_COMMITTED_A06_Q04_RETRY"
     },
     "previous_action": "S4.02 -> A06. Bind LIMIT-C1.Q03_Q05, Q04 and Q06: capture, CPU pool, legacy retry and GPU tails. Preserve accepted A05 and full remaining A/V scope, 35/42 and open S0-S6 exits."
+  },
+  "a06_q05_pool_2026_12_12": {
+    "status": "PASS_A06_Q05_POOL_PRODUCERS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_Q05_POOL_ACCEPTANCE_2026_12_12.json",
+      "sha256": "9984e6a5eeb17405eb45714f19b88d95c468643e5b3f02b206cd504c62ee8cf8",
+      "bytes": 6767
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q05-pool-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A06_Q05_POOL"
+    },
+    "previous_action": "S4.02 -> A06. Bind Q05 pool256 and each actual legacy Enqueue caller to finite production owner counts and terminal paths. Retain Q04 retry proof, join Q03 capture, Q04 completions, worker/returned/packed tails and Q06 GPU separately. 3/25 and 35/42."
   }
 }

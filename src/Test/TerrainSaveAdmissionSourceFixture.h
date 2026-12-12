@@ -37,6 +37,78 @@ struct TerrainSaveAdmissionSourceProbe
     p.TickAsyncChunkIo(world,256,1000.0);
     Require(p.PendingAsyncColumnSaveSlices.empty() && !p.AsyncChunkIo->GetOutstandingWriteCount(),"actual ACK consumer retires batch and physical credit");
   }
+  static Json PoolLimits(const std::filesystem::path &report)
+  {
+    Json rows = Json::array();
+    for (bool shared : {true, false})
+    {
+      TerrainReadAdmissionSourceProbe::Gate gate;
+      UWorld world(nullptr, nullptr);
+      const auto folder = report.string() + (shared ? ".shared" : ".split");
+      TerrainReadAdmissionSourceProbe::Configure(world, folder);
+      auto &io = *world.Persistence->AsyncChunkIo;
+      auto &storage = *world.Persistence->ChunkStorage;
+      if (shared)
+        io.BackgroundIoPool.reset();
+      else if (!io.BackgroundIoPool)
+        io.BackgroundIoPool = std::make_unique<UJobThreadPool>(1, "ChunkIoBackground");
+      TerrainReadAdmissionSourceProbe::Resume resume{gate};
+      TerrainReadAdmissionSourceProbe::Park(io, gate);
+      const glm::ivec3 coord(0, -4, 0);
+      Install(world, {0, 0, 0}, true);
+      const auto load = [&](uint64_t id) {
+        return io.RequestLoad(coord, storage, *world.BlockRegistry, folder,
+                              {coord, 1}, {}, id, true);
+      };
+      for (size_t i = 1; i <= 256; ++i)
+        Require(load(i), "fill real read queue including light requests");
+      auto credit = io.ReserveTerrainWrites(3);
+      Require(bool(credit), "reserve receipt, one slice and stale cleanup");
+      io.QueueTerrainColumnSave(std::move(credit), {0, 0, 0}, -4, -4, -3,
+          storage, folder, world.BlockWorld, std::make_shared<PersistedColumnLight>(), 1);
+      const auto write = [&](int x) {
+        return io.RequestRemoveChunkSlices({x, 0, 0}, -4, -4, storage, folder);
+      };
+      for (int i = 1; i <= 253; ++i)
+        Require(write(i), "fill remaining terrain write slots");
+      Require(io.RequestDiskIndexWarmup(storage, folder) &&
+                  io.RequestSaveColumnLightFlags(folder, 1, {}),
+              "distinct index and flag credits");
+      Require(!load(257) && !write(254) && !io.RequestDiskIndexWarmup(storage, folder) &&
+                  !io.RequestSaveColumnLightFlags(folder, 2, {}),
+              "each full producer rejects another request");
+      const auto full = io.ReadAdmissionSource();
+      const auto reads = io.LoadPool.GetPendingJobCount();
+      const auto background = io.BackgroundIoPool ? io.BackgroundIoPool->GetPendingJobCount() : 0;
+      const auto flags = io.ColumnLightFlagsPool.GetPendingJobCount();
+      Require(full.Complete() && io.IsAdmissionSourceBound(full) &&
+                  full.admitted == std::array<size_t, 4>{256, 256, 1, 1} &&
+                  reads == (shared ? 513u : 256u) && background == (shared ? 0u : 257u) && flags == 1,
+              "pending queues correspond to physical leases at saturation");
+      io.CancelPending();
+      const auto cancelled = io.ReadAdmissionSource();
+      Require(cancelled.admitted == std::array<size_t, 4>{0, 0, 1, 0} &&
+                  !io.LoadPool.GetPendingJobCount() &&
+                  (!io.BackgroundIoPool || !io.BackgroundIoPool->GetPendingJobCount()) &&
+                  io.ColumnLightFlagsPool.GetPendingJobCount() == 1,
+              "terrain cancellation releases batch and warmup while preserving flags");
+      gate.release.store(true);
+      Require(io.WaitIdleFor(std::chrono::seconds(5)) &&
+                  io.WaitForColumnLightFlagsSaveIdleFor(std::chrono::seconds(5)),
+              "all worker gates released");
+      auto result = io.DrainColumnLightFlagsSaves();
+      Require(result.size() == 1 && result.front().success && io.GetOutstandingFlagSaveCount() == 1,
+              "returned flag result retains its credit");
+      result.clear();
+      const auto retired = io.ReadAdmissionSource();
+      Require(retired.admitted == std::array<size_t, 4>{} && io.CompletedLoadsEmpty() &&
+                  io.CompletedSavesEmpty(), "all credits retired with no terrain completions");
+      rows.push_back({{"shared", shared}, {"pending", {reads, background, flags}},
+                      {"full", full.admitted}, {"cancelled", cancelled.admitted},
+                      {"retired", retired.admitted}});
+    }
+    return {{"status", "PASS"}, {"rows", rows}};
+  }
   static Json Run(const std::filesystem::path &report)
   {
     UWorld boundary_world(nullptr,nullptr);auto &bp=*boundary_world.Persistence;
