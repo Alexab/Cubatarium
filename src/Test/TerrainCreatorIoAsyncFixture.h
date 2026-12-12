@@ -85,7 +85,7 @@ inline nlohmann::json TerrainIoInstallSourceProbe::RunCreatorIoAsync(const std::
       Require(refused&&okay&&queries==8&&p.AsyncChunkIo->GetOutstandingLoadCount()==1&&p.AsyncChunkIo->GetLoadResultQueueDepth()==1&&m.ReadTerrainCreationSource().producer_kind==Kind::None&&m.ReadTerrainCreationSource().ProducerContextComplete(),"actual async refusal preserves known context and output");bound(w,true);p.TickAsyncChunkIo(w,1,1000.0);Require(w.BlockWorld.GetBlock(cell)==8,"actual owned async input retries");pass("A07",{{"actual_refusal_retry",true},{"scope_retired",true},{"actual_output_preserved",true}});
     }
     const auto sizes=UAsyncChunkIO::ReadLoadDeliveryLayout();const auto base=ReadTerrainCreatorSourceLayout();
-    Require(base["manager_bytes"]==1056&&base["world_bytes"]==19744&&base["record_payload_bytes"]==240,"owner/record layout unchanged");
+    Require(base["manager_bytes"]==1064&&base["world_bytes"]==19752&&base["record_payload_bytes"]==240,"priced fixed-owner prewrite bound;record layout unchanged");
     pass("A08",{{"credit_bytes",sizes[0]},{"load_job_bytes",sizes[1]},{"load_result_bytes",sizes[2]},{"buffer_storage_bytes",sizes[3]},{"io_object_bytes",sizeof(UAsyncChunkIO)},{"base",base},{"new_heap_allocations_for_binding",0},{"new_queues",0},{"read_slot_cap",UAsyncChunkIO::kMaxOutstandingLoads}});
     out["status"]="PASS_C05_I04_ACTUAL_ASYNC_IO_CONTEXTS_ONLY";
   }

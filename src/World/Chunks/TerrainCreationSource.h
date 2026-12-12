@@ -19,11 +19,14 @@ public:
   ~TerrainCreationProducerScope();
 private:
   friend class TerrainCreationState;
-  TerrainCreationProducerScope(TerrainCreationState &state,TerrainCreationProducerKind kind) noexcept;
+  TerrainCreationProducerScope(TerrainCreationState &state,TerrainCreationProducerKind kind,
+      uint64_t predecessor,std::optional<uint64_t> admitted) noexcept;
   TerrainCreationState *State;
   uint64_t Epoch;
   TerrainCreationProducerKind Previous;
   bool PreviousUnsupported;
+  bool PreviousUnmeasured;
+  bool EnteredDepth;
 };
 
 // Every declaration precedes a possibly fallible terrain creation. One new
@@ -63,12 +66,28 @@ struct TerrainCreationSource
   }
 };
 
+// Borrowed prewrite interval certificate. The legacy source above keeps its
+// original installed-attempt semantics and layout. This separate ceiling is
+// captured at real input admission, never reconstructed by a passive getter.
+struct TerrainAdmittedColumnSource
+{
+  TerrainCreationSource creation;
+  uint64_t upper{UINT64_MAX};
+  std::optional<uint64_t> ColumnsUpper() const noexcept
+  {return creation.ProducerContextComplete()&&upper!=UINT64_MAX?std::optional<uint64_t>{upper}:std::nullopt;}
+  bool Same(const TerrainAdmittedColumnSource &s) const noexcept
+  {return upper==s.upper&&creation.Same(s.creation);}
+};
+
 class TerrainCreationState
 {
 public:
   TerrainCreationProducerScope BeginProducer(TerrainCreationProducerKind kind) noexcept
-  {return TerrainCreationProducerScope(*this,kind);}
-  void Declare(TerrainCreationCell cell,bool new_horizontal) noexcept
+  {return TerrainCreationProducerScope(*this,kind,0,std::nullopt);}
+  TerrainCreationProducerScope BeginProducer(TerrainCreationProducerKind kind,uint64_t predecessor,
+      std::optional<uint64_t> admitted) noexcept
+  {return TerrainCreationProducerScope(*this,kind,predecessor,admitted);}
+  void Declare(TerrainCreationCell cell,bool new_horizontal,std::optional<uint64_t> resident_columns=std::nullopt) noexcept
   {
     Advance(Revision);
     const auto index=static_cast<unsigned>(cell);
@@ -76,9 +95,13 @@ public:
     Advance(Declarations[index]);
     if(new_horizontal)
     {
+      // Consistency rejection only: actual data admission is unchanged. An
+      // unmeasured/underdeclared writer may still install valid legacy data.
+      if(!(NumericDepth&DepthMask)||(NumericDepth&Unmeasured)||!resident_columns||
+         *resident_columns>=NumericUpper)NumericUpper=UINT64_MAX;
       if(Producer>TerrainCreationProducerKind::None&&Producer<TerrainCreationProducerKind::Unsupported)
         ProducerMask|=uint8_t(1u<<(unsigned(Producer)-1));
-      else UnscopedCold=true;
+      else {UnscopedCold=true;NumericUpper=UINT64_MAX;}
     }
   }
   void Cleared() noexcept
@@ -86,6 +109,7 @@ public:
     Advance(Epoch);Advance(Revision);
     Declarations={};
     Producer=TerrainCreationProducerKind::None;ProducerMask=0;UnscopedCold=false;
+    NumericUpper=0;NumericDepth=0;
     // Revision/epoch exhaustion cannot be repaired by erasing live data.
     Overflow=Epoch==UINT64_MAX||Revision==UINT64_MAX;
   }
@@ -97,25 +121,47 @@ public:
   TerrainCreationProducerKind GetProducer() const noexcept {return Producer;}
   uint8_t GetProducerMask() const noexcept {return ProducerMask;}
   bool HasUnscopedColdCreation() const noexcept {return UnscopedCold;}
+  std::optional<uint64_t> AdmittedColumnsUpper() const noexcept
+  {return !Overflow&&!(NumericDepth&Unmeasured)&&NumericUpper!=UINT64_MAX?
+      std::optional<uint64_t>{NumericUpper}:std::nullopt;}
 private:
   friend class TerrainCreationProducerScope;
   friend struct TerrainCreatorContextStateTest;
+  friend struct TerrainAdmittedBoundProbe;
+  static constexpr uint32_t Unmeasured=uint32_t{1}<<31,DepthMask=Unmeasured-1;
   void Advance(uint64_t &value) noexcept
   {if(value==UINT64_MAX)Overflow=true;else ++value;}
   std::array<uint64_t,2> Declarations{};
   uint64_t Epoch{1},Revision{1};
+  uint64_t NumericUpper{};
+  uint32_t NumericDepth{};
   bool Overflow{};
   TerrainCreationProducerKind Producer{};
   uint8_t ProducerMask{};
   bool UnscopedCold{};
 };
 
-inline TerrainCreationProducerScope::TerrainCreationProducerScope(TerrainCreationState &state,TerrainCreationProducerKind kind) noexcept
-  :State(&state),Epoch(state.Epoch),Previous(state.Producer),PreviousUnsupported((state.ProducerMask&0x40)!=0)
+inline TerrainCreationProducerScope::TerrainCreationProducerScope(TerrainCreationState &state,TerrainCreationProducerKind kind,
+    uint64_t predecessor,std::optional<uint64_t> admitted) noexcept
+  :State(&state),Epoch(state.Epoch),Previous(state.Producer),PreviousUnsupported((state.ProducerMask&0x40)!=0),
+   PreviousUnmeasured((state.NumericDepth&TerrainCreationState::Unmeasured)!=0),EnteredDepth(false)
 {
   state.Advance(state.Revision);
   state.Producer=kind>TerrainCreationProducerKind::None&&kind<=TerrainCreationProducerKind::Unsupported?kind:TerrainCreationProducerKind::Unsupported;
   if(state.Producer==TerrainCreationProducerKind::Unsupported)state.ProducerMask|=0x40;
+  const auto depth=state.NumericDepth&TerrainCreationState::DepthMask;
+  if(depth==TerrainCreationState::DepthMask)state.NumericUpper=UINT64_MAX;
+  else {++state.NumericDepth;EnteredDepth=true;}
+  if(!admitted||state.Producer==TerrainCreationProducerKind::Unsupported)
+    state.NumericDepth|=TerrainCreationState::Unmeasured;
+  else if(state.NumericUpper!=UINT64_MAX)
+  {
+    // At a root admission rebase from the actual BEFORE-call predecessor.
+    // Nested calls must keep the parent's still outstanding contribution.
+    const auto base=depth?state.NumericUpper:predecessor;
+    if(predecessor>state.NumericUpper||*admitted>=UINT64_MAX-base)state.NumericUpper=UINT64_MAX;
+    else state.NumericUpper=base+*admitted;
+  }
 }
 inline TerrainCreationProducerScope::~TerrainCreationProducerScope()
 {
@@ -123,6 +169,14 @@ inline TerrainCreationProducerScope::~TerrainCreationProducerScope()
   // into the new creation interval,including at the same stack address.
   if(State->Epoch==Epoch)
   {
+    const auto depth=State->NumericDepth&TerrainCreationState::DepthMask;
+    if(State->Overflow){State->NumericUpper=UINT64_MAX;State->NumericDepth=0;}
+    else
+    {
+      if(EnteredDepth&&!depth)State->NumericUpper=UINT64_MAX;
+      State->NumericDepth=(depth-(EnteredDepth&&depth?1u:0u))|
+          (PreviousUnmeasured?TerrainCreationState::Unmeasured:0u);
+    }
     State->Producer=State->Overflow?TerrainCreationProducerKind::None:Previous;
     State->ProducerMask=uint8_t((State->ProducerMask&0x3f)|(!State->Overflow&&PreviousUnsupported?0x40:0));
     State->Advance(State->Revision);

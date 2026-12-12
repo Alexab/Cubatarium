@@ -195,6 +195,10 @@ public:
     return !source.clock.owner_before(identity)&&!identity.owner_before(source.clock);
   }
   TerrainCreationSource ReadTerrainCreationSource() const noexcept;
+  TerrainAdmittedColumnSource ReadTerrainAdmittedColumnSource() const noexcept
+  {return {ReadTerrainCreationSource(),TerrainCreation.AdmittedColumnsUpper().value_or(UINT64_MAX)};}
+  bool IsTerrainAdmittedColumnSourceCurrent(const TerrainAdmittedColumnSource &source) const noexcept
+  {return source.ColumnsUpper()&&source.Same(ReadTerrainAdmittedColumnSource());}
   bool IsTerrainCreationSourceCurrent(const TerrainCreationSource &source) const noexcept
   {return source.Complete()&&source.Same(ReadTerrainCreationSource());}
   /// Changes for every resident data/light mutation and residency transition.
@@ -270,8 +274,12 @@ private:
   friend class UChunkStreamer;
   friend class UChunkLoadScheduler;
   friend struct TerrainIoInstallSourceProbe;
+  friend struct TerrainAdmittedBoundProbe;
   TerrainCreationProducerScope BeginTerrainProducerInput(TerrainCreationProducerKind kind) noexcept
   {return TerrainCreation.BeginProducer(kind);}
+  TerrainCreationProducerScope BeginTerrainProducerInput(TerrainCreationProducerKind kind,
+      std::optional<uint64_t> admitted_columns) noexcept
+  {return TerrainCreation.BeginProducer(kind,GetResidentTerrainColumnCount(),admitted_columns);}
   void ResolveTerrainColumnRead(glm::ivec3 column)
   {
     if (UnresolvedTerrainColumnReads.erase({column.x, 0, column.z}))

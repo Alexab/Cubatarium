@@ -215,7 +215,7 @@ struct TerrainCreatorGenerationContextProbe
       refusal["second_allocation_refusal"]=Refusal(2);Require(refusal["second_allocation_refusal"]["status"]=="PASS_SCHEDULER_APPLY_REFUSAL_AND_CONTEXT","earlier committed result survives later refusal");
       refusal["held_result_refusal"]=HeldRefusal(root/"held-refusal");pass("AS04",refusal);
       const auto layout=ReadTerrainCreatorSourceLayout();
-      Require(layout["state_bytes"]==40&&layout["source_bytes"]==72&&layout["manager_bytes"]==1056&&layout["world_bytes"]==19744&&layout["record_payload_bytes"]==240&&sizeof(TerrainCreationProducerScope)==24,"unchanged measured owner/record layout");
+      Require(layout["state_bytes"]==48&&layout["source_bytes"]==72&&layout["manager_bytes"]==1064&&layout["world_bytes"]==19752&&layout["record_payload_bytes"]==240&&sizeof(TerrainCreationProducerScope)==24,"priced fixed-owner prewrite bound;record layout unchanged");
       pass("CX01",{{"layout",layout},{"scope_stack_bytes",sizeof(TerrainCreationProducerScope)},{"ingress_snapshot_value_bytes",sizeof(TerrainIngressSource)},{"new_owner_fields",0},{"new_heap_owners",0},{"passive_query_allocation_requests",0}});
       out["status"]="PASS_C04_ACTUAL_GENERATION_CREATOR_CONTEXTS";
     }

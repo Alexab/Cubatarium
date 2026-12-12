@@ -53,7 +53,7 @@ inline nlohmann::json RunTerrainCreatorContext(const std::filesystem::path &repo
   try
   {
     const auto baseline=ReadTerrainCreatorSourceLayout();
-    require(baseline["state_bytes"]==40&&baseline["source_bytes"]==72&&baseline["manager_bytes"]==1056&&baseline["block_world_bytes"]==1608&&baseline["world_bytes"]==19744&&baseline["streamer_bytes"]==1632&&baseline["record_payload_bytes"]==240,"measured Release owner layouts remain unchanged");
+    require(baseline["state_bytes"]==48&&baseline["source_bytes"]==72&&baseline["manager_bytes"]==1064&&baseline["block_world_bytes"]==1616&&baseline["world_bytes"]==19752&&baseline["streamer_bytes"]==1632&&baseline["record_payload_bytes"]==240,"priced Release prewrite-bound owner layouts");
     pass("A01",TerrainCreatorContextStateTest::Run());
     context.Init();out["GL"]={{"version",reinterpret_cast<const char*>(glGetString(GL_VERSION))},{"renderer",reinterpret_cast<const char*>(glGetString(GL_RENDERER))}};
     require(UWorldGenRefs::LoadFromFile("content/worldgen_refs.json")&&UObjectFeatureConfigStorage::LoadFromFile("content/object_features.json")&&UWorldGenPack::LoadPackId("default"),"actual creator context content");
