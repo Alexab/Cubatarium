@@ -1,4 +1,5 @@
 #include "WorldGen/Core/CatalogJsonSource.h"
+#include "WorldGen/Core/WorldGenBuildLifetime.h"
 #include "WorldGen/Core/WorldGenRefs.h"
 #include "WorldGen/Core/FeaturesRefsRetainedSource.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
@@ -59,6 +60,7 @@ std::shared_ptr<const WorldGenRefsCatalog> CompileWorldGenRefsCatalog(const nloh
 
 bool UWorldGenRefs::LoadFromFile(const std::filesystem::path &path)
 {
+  const WorldGenBuildLifetime building(WorldGenBuildLifetime::Kind::Refs);
   std::shared_ptr<const WorldGenRefsCatalog> next;
   ImmutableCatalogInputSource nextSource;
   std::ifstream in(path);

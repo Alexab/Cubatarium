@@ -1,4 +1,5 @@
 #include "WorldGen/Core/CatalogJsonSource.h"
+#include "WorldGen/Core/WorldGenBuildLifetime.h"
 #include "WorldGen/Core/WorldGenPack.h"
 #include "WorldGen/Core/PackPublicationHistory.h"
 #include "WorldGen/Core/PackRegistryRetainedSource.h"
@@ -1193,6 +1194,7 @@ WorldGenPackBiomeIndex CompileWorldGenPackBiomeIndex(const WorldGenPack &pack,Na
 
 bool UWorldGenPack::LoadFromDirectory(const std::string &packDir)
 {
+  const WorldGenBuildLifetime building(WorldGenBuildLifetime::Kind::Pack);
   WorldGenPack pack{};
   PackRegistryRetainedSource source;
   const std::filesystem::path root(packDir);

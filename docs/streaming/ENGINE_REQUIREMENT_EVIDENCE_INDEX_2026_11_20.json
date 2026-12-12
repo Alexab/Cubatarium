@@ -6915,13 +6915,28 @@
         "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-children-r2\\postcommit-witness.json",
         "status": "PASS_COMMITTED_A03_CHILDREN"
       }
+    },
+    {
+      "id": "S4.02.A03.joint-sources",
+      "certificate": "S4_02_A03_JOINT_ACCEPTANCE_2026_12_13.json",
+      "sha256": "3143644d304fa8a21f00d44630bc68bc96712cda6441582860a2e5af8fce709e",
+      "status": "PASS_A03_JOINT",
+      "receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_JOINT_ACCEPTANCE_2026_12_13.json",
+        "sha256": "3143644d304fa8a21f00d44630bc68bc96712cda6441582860a2e5af8fce709e",
+        "bytes": 14059
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-joint-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A03_JOINT"
+      }
     }
   ],
   "completed_handoff": {
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A03 P01. Join actual non-job callback and construction lifetimes, observer metadata and weak reserves with real world projection. Refresh at stable admission and reconcile all 18 rows together before A04. S4.02, S6 and exits remain open.",
+  "next_action": "S4.02 -> A03 P01. Bind residual non-job callback and construction lifetimes beyond three worldgen loaders. Reconcile aliases, other admitted source maxima and arena terms before actual admission. Reuse joint member evidence. S4.02, S6 and exits remain open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -17879,5 +17894,18 @@
       "status": "PASS_COMMITTED_A03_CHILDREN"
     },
     "previous_action": "S4.02 -> A03 P01. Reconcile non-job callback, construction and detached child owners and observation weak metadata. Refresh observed maxima at real world admission boundary, reconcile 18 rows together before A04. S4.02, S6 and exits remain open."
+  },
+  "a03_joint_2026_12_13": {
+    "status": "PASS_A03_JOINT",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_JOINT_ACCEPTANCE_2026_12_13.json",
+      "sha256": "3143644d304fa8a21f00d44630bc68bc96712cda6441582860a2e5af8fce709e",
+      "bytes": 14059
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-joint-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A03_JOINT"
+    },
+    "previous_action": "S4.02 -> A03 P01. Join actual non-job callback and construction lifetimes, observer metadata and weak reserves with real world projection. Refresh at stable admission and reconcile all 18 rows together before A04. S4.02, S6 and exits remain open."
   }
 }

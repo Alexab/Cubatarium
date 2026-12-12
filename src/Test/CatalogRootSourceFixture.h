@@ -1,5 +1,6 @@
 #pragma once
 #include "WorldGen/Core/CatalogRootSources.h"
+#include "WorldGen/Core/CatalogMemberProjection.h"
 #include "WorldGen/Core/WorldGenPublicationHistory.h"
 #include "WorldGen/Core/CatalogThreadReads.h"
 #include <nlohmann/json.hpp>
@@ -108,6 +109,7 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
 {
   const auto *dir=std::getenv("CUBA_CATALOG_ROOT_SOURCE");
   if (!dir || !*dir) return;
+  const CatalogMemberProjection::Boundary boundary;
   CatalogRootSources roots;
   roots.Content(CaptureWorldGenContentSnapshot());
   roots.Core(&core);
@@ -124,6 +126,7 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
   const auto resources=roots.Resources(),worlds=roots.Worlds();
   visit();
   const auto domain=roots.Domain();
+  const auto projection=CatalogMemberProjection::Read(roots,boundary);
   nlohmann::json report={{"phase",phase},{"entrypoint",entrypoint},{"active",roots.activeSlots},
       {"worlds",worlds},{"resources",resources},{"catalogs",roots.catalogs},
       {"stable",resources==roots.Resources() && worlds==roots.Worlds()},
@@ -138,6 +141,26 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
       {"observer_bytes",WorldGenPublicationHistory::ObserverBytes()}};
   if (domain)
   {
+    if (projection)
+    {
+      const auto &p=*projection;
+      const auto &v=p.versions;
+      const auto &d=p.threads.domain;
+      auto stale=boundary;
+      stale.builds.revision=0;
+      report["member_projection"]={{"slots",p.slots},{"total",p.total},
+          {"owner_total",p.threads.owners.catalog_root_slots},{"thread_epoch",p.threads.epoch},
+          {"load_epoch",p.loaderRevision},{"build_bytes",WorldGenBuildLifetime::StaticBytes()},
+          {"weak_reserve",p.weakReserve},{"thread_weak",p.threads.shells.requested_upper},
+          {"text_copies",p.threads.text.copies},{"thread_count",p.threads.owners.thread_upper},
+          {"mesh_completed",d.mesh_completed_slots},{"relight_completed",d.relight_completed_slots},
+          {"pack_bytes",v.packBytes},{"pair_bytes",v.pairBytes},{"detached_bytes",v.detachedBytes},
+          {"versions",{v.packs,v.features,v.refs}},{"escaped_keys",roots.Escaped()},
+          {"caller_known",d.caller_domain_known},{"source_known",d.source_profile_known},
+          {"whole",p.threads.owners.supported},
+          {"reject_missing",!CatalogMemberProjection::Read(CatalogRootSources{},boundary)},
+          {"reject_stale",!CatalogMemberProjection::Read(roots,stale)}};
+    }
     report["workers"]=domain->pool_workers;
     report["threads"]=CatalogThreadControls(roots);
     report["saves"]={{"receipt_limit",domain->save_receipts},

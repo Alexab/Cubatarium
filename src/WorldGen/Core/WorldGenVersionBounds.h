@@ -1,5 +1,6 @@
 #pragma once
 #include "WorldGen/Core/WorldGenPublicationHistory.h"
+#include "WorldGen/Core/WorldGenBuildLifetime.h"
 #include "WorldGen/Core/CatalogInputFamilySource.h"
 #include <algorithm>
 #include <optional>
@@ -35,6 +36,8 @@ struct WorldGenVersionBounds
 
   static std::optional<WorldGenVersionBounds> Read()
   {
+    const auto boundary=WorldGenBuildLifetime::Read();
+    if (!boundary.Idle()) return std::nullopt;
     using History=WorldGenPublicationHistory;
     using Kind=ImmutableCatalogInputSource::Kind;
     const auto activeFeatures=UObjectFeatureConfigStorage::GetInputSourceSnapshot();
@@ -111,6 +114,7 @@ struct WorldGenVersionBounds
     }
     if (!detached.bytes.supported || detached.bytes.overflow) return std::nullopt;
     out.detachedBytes=detached.bytes.requested;
+    if (!boundary.Current()) return std::nullopt;
     return out;
   }
 };

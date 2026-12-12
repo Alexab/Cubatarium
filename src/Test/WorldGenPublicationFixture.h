@@ -77,6 +77,21 @@ inline nlohmann::json CheckWorldGenPublications(const std::filesystem::path &fol
   check(!History::Read(capture(),sample),"after detach");
   History fresh;
   check(History::Read(capture(),sample) && !sample.oldFeatures && !sample.oldRefs,"new interval");
+  using Build=WorldGenBuildLifetime;
+  const auto start=Build::Read();
+  check(start.Idle() && F::LoadFromFile(file) && R::LoadFromFile(file) &&
+        !UWorldGenPack::LoadFromDirectory((folder/"absent-pack").string()) &&
+        !start.Current() && Build::Read().revision==start.revision+6 && Build::Read().Idle(),
+        "loader success and early return invalidate old boundaries");
+  const auto before=Build::Read();
+  try
+  {
+    Build first(Build::Kind::Features),second(Build::Kind::Refs),third(Build::Kind::Features);
+    check(Build::Read().active==std::array<uint64_t,3>{0,2,1} && !project(),"overlapping construction");
+    throw 1;
+  }
+  catch (int) {}
+  check(!before.Current() && Build::Read().Idle() && project(),"unwind and refresh");
 #if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
   auto parent=F::GetSnapshot();
   auto child=parent->Diagnostics.Snapshot();
@@ -137,6 +152,7 @@ inline nlohmann::json CheckWorldGenPublications(const std::filesystem::path &fol
   children={};
   check(!project(),"lost child remains incomplete");
   return {{"pairs",2},{"independent_retirement",true},{"overflow_refused",true},
+          {"build_guard",true},{"build_bytes",Build::StaticBytes()},
           {"child_bytes",bytes},{"two_children",observed->detachedBytes},{"weak_reserve",reserve.requested},
           {"child_overflow",true},{"retired_bytes",none->binding.detached_diagnostic_bytes},
           {"capacity",History::Capacity},{"inline_bytes",sizeof(History)},{"observer_bytes",History::ObserverBytes()}};
