@@ -70,6 +70,7 @@
 #include "Test/ColumnFlowSourceContextFixture.h"
 #include "Test/ColumnRecordSourceLifecycleFixture.h"
 #include "Test/BoundaryRepairEnvelopeFixture.h"
+#include "Test/BoundarySpatialDomainFixture.h"
 #include "Test/BoundaryRepairOwnerPricingFixture.h"
 #include "Test/ColumnCoordinatorSourceContextFixture.h"
 #include "Test/ColumnCoordinatorRecordWriterFixture.h"
@@ -442,6 +443,11 @@ int main(int argc,char **argv){
     {
       const auto result=cutum::BoundaryRepairEnvelopeProbe::RunPricing();
       std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
+    if(argc==3&&std::string(argv[1])=="--boundary-spatial-domain")
+    {
+      const auto result=cutum::BoundaryRepairEnvelopeProbe::RunSpatial();
+      std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';return out?0:1;
     }
     if(argc==3&&std::string(argv[1])=="--boundary-repair-envelope")
     {

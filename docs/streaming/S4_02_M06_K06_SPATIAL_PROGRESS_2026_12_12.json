@@ -1,0 +1,38 @@
+{
+  "status": "PASS_K06_SPATIAL_INPUTS_ONLY",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K06_SPATIAL_2026_12_12.json",
+    "sha256": "9de8c56b0ae298f65a7fd34cbc599518963e3a250dee625f1949d1bc722f3056",
+    "bytes": 1677
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k06-spatial-r1\\verification.json",
+    "sha256": "8af747df9187767e4676e3a95491410d29d46c290ebe90a6667ee1226945ade3",
+    "bytes": 4796
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k06_spatial.py",
+    "sha256": "7119a04d090c6afb4184b0c8a8a21f194603a77792c3d245eb619bd35afdbb81",
+    "bytes": 5091
+  },
+  "source_sha256": "ae06f6401e8c0e8441965b4bcf8ef20bede230bfd3be9f722456fc723c914cb2",
+  "coordinates": 120,
+  "bands": 1440,
+  "front": [
+    1,
+    1,
+    2,
+    16
+  ],
+  "drain": [
+    2,
+    2,
+    3,
+    59
+  ],
+  "full_signed": 2415919104,
+  "scope": "R02 changed and direct keys, R03 slices and fluid requests, R04 front and second halo. Conservative dependency and stale light overlap. Uses real coordinator queue insertion and reads queue state before drain. No live drain or gameplay change claimed. Bounds are source queries, not a new scheduling limit. Cross-owner retention, peer-light and remaining families still required.",
+  "K06_complete": false,
+  "M06_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K06. Use the checked R02/R03/R04 per-input spatial projections. Next join R01 relit input, R05 callbacks/coalescing, R06 demand generations, R07 old/current retention and removed-peer restoration to the actual owners and pending peer-light inputs. Verify full seven-family overlap before K07-K08. Preserve M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits."
+}

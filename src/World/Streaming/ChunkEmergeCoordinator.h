@@ -97,6 +97,7 @@ private:
   friend struct CoordinatorPhysicalWriterProbe;
   friend struct CoordinatorCoverageWriterProbe;
   friend struct BoundaryRepairEnvelopeProbe;
+  friend struct BoundarySpatialDomain;
   bool HasResidentChunk(glm::ivec3 chunk_coord);
   void OnSoftDeferHeld(glm::ivec3 chunk_coord);
   void ResetFaceDebtEpoch(UWorld &world);

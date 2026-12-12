@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K06. Join seven M05 boundary families to actual signed input envelopes and section multiplicity, second halo, overlapping coalescing/dependency/light/geometry, prior and current generations and removed-peer restoration. Reuse accepted M05. K07-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K06. Use the checked R02/R03/R04 per-input spatial projections. Next join R01 relit input, R05 callbacks/coalescing, R06 demand generations, R07 old/current retention and removed-peer restoration to the actual owners and pending peer-light inputs. Verify full seven-family overlap before K07-K08. Preserve M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9471,5 +9471,18 @@
     "K05_complete": true,
     "M06_cases_complete": 5,
     "independent_refs": 879
+  },
+  "n14_m06_k06_spatial_2026_12_12": {
+    "status": "PASS_K06_SPATIAL_INPUTS_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K06_SPATIAL_PROGRESS_2026_12_12.json",
+      "sha256": "c1a2bfabcf4635e07bad75fd9f25a3968d5c6ec18bae877020bed310efd97494",
+      "bytes": 1867
+    },
+    "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K06. Join seven M05 boundary families to actual signed input envelopes and section multiplicity, second halo, overlapping coalescing/dependency/light/geometry, prior and current generations and removed-peer restoration. Reuse accepted M05. K07-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+    "source_sha256": "ae06f6401e8c0e8441965b4bcf8ef20bede230bfd3be9f722456fc723c914cb2",
+    "K06_complete": false,
+    "M06_cases_complete": 5,
+    "independent_refs": 19
   }
 }
