@@ -35,9 +35,9 @@
   },
   "progress": {
     "execution_steps_total": 25,
-    "execution_steps_complete": 3,
-    "note": "A01, A02 and A05 accepted with required committed witnesses. 35/42 packages accepted. No time percentage.",
-    "execution_steps_remaining": 22
+    "execution_steps_complete": 4,
+    "note": "A01, A02, A05 and A06 accepted with required committed witnesses. 35/42 packages accepted. No time percentage.",
+    "execution_steps_remaining": 21
   },
   "corrections": [
     {
@@ -163,7 +163,7 @@
       "V12",
       "A10"
     ],
-    "immediate_primary": "S4.02 -> A06. Reconcile all original A06 criteria and Q03-Q06 ledger rows including current Q04 semantic reuse, actual owner counts and byte distinctions. Only then advance to A07.",
+    "immediate_primary": "S4.02 -> A07. Join Q08 relight FIFO, bands and maps with Q10 asynchronous IO counts and bytes, including returned results, pending/retry, index, registry and codec scratch. Reuse A05 and A06. S4.02, S6 and all stage exits remain open.",
     "immediate_parallel": [],
     "shared_code_dependencies": [
       "V06/D03 and V07/D04 require A04/A05 ownership/admission agreement.",
@@ -9828,7 +9828,7 @@
       "id": "A06",
       "package": "S4.02",
       "title": "Соединить capture/pool/CPU retry/GPU tails",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETE",
       "depends_on": [
         "A05"
       ],
@@ -9845,7 +9845,11 @@
         "LIMIT-C1.Q04",
         "LIMIT-C1.Q06"
       ],
-      "closure_receipt": null,
+      "closure_receipt": {
+        "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_MAPPING_ACCEPTANCE_2026_12_12.json",
+        "sha256": "2c24daaabf7bc4f156d376f8e8f8f4766bbaa881cd5d159edcb25b9a911e73ce",
+        "bytes": 16708
+      },
       "attempt_log": [
         {
           "status": "PASS_A06_Q04_RETRY_CURRENT_RELEASE",
@@ -9894,12 +9898,24 @@
             "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q06-gpu-r1\\postcommit-witness.json",
             "status": "PASS_COMMITTED_A06_Q06_GPU"
           }
+        },
+        {
+          "status": "PASS_A06_MAPPING_REQUIRES_COMMITTED_WITNESS",
+          "receipt": {
+            "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_MAPPING_ACCEPTANCE_2026_12_12.json",
+            "sha256": "2c24daaabf7bc4f156d376f8e8f8f4766bbaa881cd5d159edcb25b9a911e73ce",
+            "bytes": 16708
+          },
+          "required_postcommit_witness": {
+            "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\postcommit-witness.json",
+            "status": "PASS_COMMITTED_A06_MAPPING"
+          }
         }
       ],
       "actual_active_seconds": null,
       "build_seconds": null,
       "verification_seconds": null,
-      "next_action": "S4.02 -> A06. Reconcile all original A06 criteria and Q03-Q06 ledger rows including current Q04 semantic reuse, actual owner counts and byte distinctions. Only then advance to A07.",
+      "next_action": "S4.02 -> A07. Join Q08 relight FIFO, bands and maps with Q10 asynchronous IO counts and bytes, including returned results, pending/retry, index, registry and codec scratch. Reuse A05 and A06. S4.02, S6 and all stage exits remain open.",
       "q04_retry": {
         "status": "PASS_A06_Q04_RETRY_CURRENT_RELEASE",
         "receipt": {
@@ -9947,13 +9963,17 @@
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-q06-gpu-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A06_Q06_GPU"
         }
+      },
+      "required_postcommit_witness": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\postcommit-witness.json",
+        "status": "PASS_COMMITTED_A06_MAPPING"
       }
     },
     {
       "id": "A07",
       "package": "S4.02",
       "title": "Соединить relight и IO counts/bytes",
-      "status": "WAITING_DEPENDENCIES",
+      "status": "READY",
       "depends_on": [
         "A05"
       ],
@@ -9973,13 +9993,14 @@
       "attempt_log": [],
       "actual_active_seconds": null,
       "build_seconds": null,
-      "verification_seconds": null
+      "verification_seconds": null,
+      "next_action": "S4.02 -> A07. Join Q08 relight FIFO, bands and maps with Q10 asynchronous IO counts and bytes, including returned results, pending/retry, index, registry and codec scratch. Reuse A05 and A06. S4.02, S6 and all stage exits remain open."
     },
     {
       "id": "A08",
       "package": "S4.02",
       "title": "Закрыть generation, seed/seal и face repair storage",
-      "status": "WAITING_DEPENDENCIES",
+      "status": "READY",
       "depends_on": [
         "A05"
       ],
@@ -14045,7 +14066,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A06. Reconcile all original A06 criteria and Q03-Q06 ledger rows including current Q04 semantic reuse, actual owner counts and byte distinctions. Only then advance to A07.",
+  "next_action": "S4.02 -> A07. Join Q08 relight FIFO, bands and maps with Q10 asynchronous IO counts and bytes, including returned results, pending/retry, index, registry and codec scratch. Reuse A05 and A06. S4.02, S6 and all stage exits remain open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -17201,5 +17222,18 @@
       "status": "PASS_COMMITTED_A06_Q06_GPU"
     },
     "previous_action": "S4.02 -> A06. Q06 GPU pending credits vs packed slots, readback and separate preallocated fields/store. Retain Q04 retry, pool and CPU join checks. Then integrated A06 disposition, no A06 or S6 acceptance yet."
+  },
+  "a06_mapping_2026_12_12": {
+    "status": "PASS_A06_MAPPING_REQUIRES_COMMITTED_WITNESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A06_MAPPING_ACCEPTANCE_2026_12_12.json",
+      "sha256": "2c24daaabf7bc4f156d376f8e8f8f4766bbaa881cd5d159edcb25b9a911e73ce",
+      "bytes": 16708
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a06-mapping-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A06_MAPPING"
+    },
+    "previous_action": "S4.02 -> A06. Reconcile all original A06 criteria and Q03-Q06 ledger rows including current Q04 semantic reuse, actual owner counts and byte distinctions. Only then advance to A07."
   }
 }
