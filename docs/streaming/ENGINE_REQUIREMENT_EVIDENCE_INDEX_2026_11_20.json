@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K07. Join actual record and boundary inputs before and after the deferred, retry, marker and record sweeps. Include transient ingress, zero and partial budgets, throws and disabled history limits. Reject missing sources, aliasing and overflow. Keep K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K08. Independently map K01-K07, freeze Release source and verify affected admission/lifecycle and source omission controls with exact restoration. Require committed witness before M06 acceptance. M07 original Release/native, M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits stay open.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -16462,5 +16462,18 @@
     "K06_complete": true,
     "M06_cases_complete": 6,
     "independent_refs": 60
+  },
+  "n14_m06_k07_acceptance_2026_12_12": {
+    "status": "PASS_ORIGINAL_K07_SWEEP_AND_INGRESS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K07_ACCEPTANCE_2026_12_12.json",
+      "sha256": "51320e7384452a78e770d8ced88a33553504c40c9ca5945b57b19b997fd6b935",
+      "bytes": 5373
+    },
+    "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K07. Join actual record and boundary inputs before and after the deferred, retry, marker and record sweeps. Include transient ingress, zero and partial budgets, throws and disabled history limits. Reject missing sources, aliasing and overflow. Keep K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits.",
+    "source_sha256": "de6b43c389378524940fa53c8b3a329711580c579949a94c8ffe1b2a47a7f96b",
+    "K07_complete": true,
+    "M06_cases_complete": 7,
+    "independent_refs": 28
   }
 }

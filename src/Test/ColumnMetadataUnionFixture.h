@@ -1,4 +1,6 @@
 #pragma once
+#include "World/Streaming/ColumnSweepDomain.h"
+#include "Test/MemberCallbackStorageFixture.h"
 #include "Test/MarkerColumnAdmissionFixture.h"
 #include "Test/ColumnFiveSourceJoinFixture.h"
 #include "Test/TerrainCreatorGenerationContextFixture.h"
@@ -166,11 +168,19 @@ CooperativeTerrainLifecycleSourceProbe::RunMetadataUnion(const std::filesystem::
       altered.owners.obligations.Retain(huge);
       Require(!altered.PhaseUpper()&&!valid(id,altered),"successor sum overflow");
       UColumnFlowExecutor retry_flow;
-      const auto retire=[&](){return stream.RetireUnownedColumnRecords(w,retry_flow,focus,0,4);};
+      using Sweep=ColumnSweepDomain;
+      const auto retire=[&](){
+        Sweep::Report result;
+        Sweep::Run(stream,w,retry_flow,focus,0,4,false,1,id,result);
+        Require(result.qualified&&result.returned&&!result.tightened&&result.before.retry>0,
+                "retry predecessor retained across ordinary pass");
+        out["sweep_retry"].push_back({result.retry_visits,result.retry_retired,result.before.retry});
+        return result;
+      };
       w.DeferredRelightRetries.Suspend();
       const auto paused=phase(id,0);
       Require(valid(id,paused)&&!valid(id,held)&&paused.selected.guard.suspended&&
-              retire().retry_visited==0,"suspension protects predecessor");
+              retire().retry_visits==0,"suspension protects predecessor");
       w.DeferredRelightRetries.Resume();
       Require(!valid(id,paused)&&retire().retry_retired==0,"resumed sample still held");
       w.AdvanceStreamingFrameEpoch();
@@ -183,6 +193,68 @@ CooperativeTerrainLifecycleSourceProbe::RunMetadataUnion(const std::filesystem::
               "expired protection releases exact owner");
       const auto cleared_phase=phase(0);
       Require(valid(0,cleared_phase)&&cleared_phase.PhaseUpper()->targets==0,"last owner release");
+      auto &passes=out["sweep"];
+      const auto run=[&](size_t budget,bool limited,Sweep::Report &result){
+        Sweep::Run(stream,w,retry_flow,focus,0,budget,limited,1,0,result);
+        Require(result.qualified&&result.returned,"actual sweep input and return");
+      };
+      const auto fields=[](const Sweep::Limits &v){
+        return Json::array({v.coarse,v.indexed,v.deferred,v.markers,v.retry,v.records,
+                            v.boundary,v.ingress,v.Upper().value()});
+      };
+      const auto note=[&](const char *name,const Sweep::Report &s){
+        passes[name]={{"before",fields(s.before)},{"after",fields(s.after)},
+          {"returned",s.returned},{"tightened",s.tightened},{"visits",s.record_visits},
+          {"limits",{s.deferred_limit,s.related_limit}},{"live",w.GetColumnRecords().Size()}};
+      };
+      auto &storage=*w.Persistence;
+      const auto populate=[&](){
+        storage.ClearPendingRelights("sweep-fixture");
+        w.SetColumnEmergeState({focus.x,0,focus.z},ColumnEmergeState::VoxelsReady);
+        for(int i=0;i<80;++i)
+        {
+          const glm::ivec2 remote(400+i,400);
+          storage.DeferFarRelightColumn(remote,0,15,true,"sweep-before");
+          storage.NoteVisibleFirstMeshRelight(remote*CHUNK_SIZE,0,15);
+          w.SetColumnEmergeState({500+i,0,500},ColumnEmergeState::VoxelsReady);
+        }
+      };
+      populate();
+      Sweep::Report zero,partial,complete,failed,cap;
+      run(0,true,zero);note("zero",zero);
+      Require(!zero.tightened&&zero.record_visits==0&&zero.before.records>=81,"zero predecessor");
+      auto source=phase(0);
+      auto jobs=retry_flow.ReadRecordDomain(w,1,focus,0);
+      const auto project=[&](){return Sweep::Read(w,retry_flow,focus,0,1,source,jobs);};
+      Require(project().has_value(),"complete source");
+      source.context.covered=0;
+      Require(!project(),"missing metadata");
+      source=phase(0);jobs.predecessor.store=&world.GetColumnRecords();
+      Require(!project(),"foreign predecessor");
+      jobs=retry_flow.ReadRecordDomain(w,1,focus,0);
+      auto excess=zero.before;excess.ingress=UINT64_MAX;
+      Require(!excess.Upper(),"overflow rejected");
+      run(4,false,partial);note("partial",partial);
+      Require(!partial.tightened&&partial.record_visits==4&&!project(),"ordinary pass expires source");
+      run(4,true,complete);note("complete",complete);
+      Require(complete.tightened&&complete.after.records<complete.before.records&&
+              w.GetColumnRecords().Size()<=complete.after.records&&
+              w.GetColumnRecords().Find({focus.x,focus.z}),"completed history and retained focus");
+      w.SetColumnEmergeState({720,0,720},ColumnEmergeState::VoxelsReady);
+      Require(w.GetColumnRecords().Find({720,720}),"fresh admission");
+      populate();
+      bool interrupted=false;
+      try
+      {
+        observation::Scope stop(0);
+        Sweep::Run(stream,w,retry_flow,focus,0,4,true,1,0,failed);
+      }
+      catch(const std::bad_alloc &){interrupted=true;}
+      Require(interrupted&&failed.qualified&&!failed.returned&&!failed.tightened&&
+              failed.after.records==failed.before.records,"throw keeps predecessor");
+      note("failed",failed);
+      run(SIZE_MAX,true,cap);note("cap",cap);
+      Require(cap.tightened&&cap.after.records>=w.GetColumnRecords().Size(),"capped sweep");
       for(int i=0;i<96;++i)Require(w.EnqueueAsyncPlayerRelight({block},0),"actual root admission");
       Require(!w.EnqueueAsyncPlayerRelight({block},0),"world request limit");
       w.CancelAsyncRelightWork();
@@ -191,6 +263,32 @@ CooperativeTerrainLifecycleSourceProbe::RunMetadataUnion(const std::filesystem::
       Require(valid(last_id,full)&&full.owners.obligations.Count()==96&&full.RequestSlotsUpper()==97&&
               full.PhaseUpper()->positions==480&&w.DeferredRelightRetries.Size()==96,
               "saturation covers every admitted predecessor without deleting any");
+      // Keep every real saturated retry while pricing a simultaneous
+      // coordinator pass, then invalidate the source by a fresh birth.
+      CallbackRootSourceProbe::Install(w);
+      stream.GetStreamer()->SetRequiredDataDomain(focus,0,false);
+      const auto root=phase(last_id);
+      const auto current_jobs=retry_flow.ReadRecordDomain(w,1,focus,0);
+      const auto delivery=ColumnDeliveryRecordDomain::Read(w);
+      const auto &admit=delivery.admission;
+      const auto tick=ColumnDeliveryRecordDomain::Tick(4,admit,4,3,admit,admit,admit);
+      const auto schedule=MeshScheduleBudget::Rebuild(300,901,4,50,-1,true);
+      const auto price=[&](const ColumnRetryProducerBound &candidate){
+        return Sweep::WithIngress(w,retry_flow,focus,0,1,candidate,current_jobs,6,3,tick,schedule);
+      };
+      const auto base=Sweep::Read(w,retry_flow,focus,0,1,root,current_jobs);
+      Require(base&&root.owners.obligations.Count()==96,"saturated guarded source");
+      const auto combined=price(root);
+      Require(combined&&combined->phase&&combined->direct,"installed mesh, lighting and direct sources");
+      auto alias=root;alias.owners.completed.Join(root.owners.obligations);
+      Require(!price(alias),"overlapping completed alias");
+      auto omission=root;omission.context.coarse.bound=false;
+      Require(!price(omission),"missing coarse admission");
+      w.SetColumnEmergeState({901,0,901},ColumnEmergeState::VoxelsReady);
+      Require(!price(root)&&w.GetColumnRecords().Find({901,901}),"fresh birth expires projection");
+      out["transient"]={{"base",fields(*base)},{"joined",fields(combined->bound)},
+        {"phase",combined->phase},{"direct",combined->direct},{"retry_count",root.owners.obligations.Count()},
+        {"alias_rejected",true},{"omission_rejected",true},{"birth_expired",true}};
       detail["queries"]=8;detail["allocations"]=allocs;
       detail["phase_targets"]=held.PhaseUpper()->targets;
       detail["full_positions"]=full.PhaseUpper()->positions;
