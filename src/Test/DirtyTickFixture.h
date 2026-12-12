@@ -15,6 +15,31 @@ inline nlohmann::json RunDirtyTick(int selected)
   {
     Probe::Callbacks::Regime regime(false);
     Probe::Native::Deadline deadline;
+    {
+      UChunkDirtySet q,other;
+      using Storage=ChunkDirtyStorageDomain;
+      const auto require=[](bool ok){Probe::Native::Require(ok,"source chain control");};
+      DirtySourceChain missing(q),foreign(q),overflow(q),gap(q),chain(q);
+      require(!missing.Begin(q,std::nullopt,0));
+      require(!foreign.Begin(q,Storage::Read(other,1,0),0));
+      require(!overflow.Begin(q,Storage::Read(q,1,0),SIZE_MAX));
+      require(chain.Begin(q,Storage::Read(q,1,4096),4096));
+      q.ReserveCapacity(4096);
+      q.PrioritizeRemesh({-1,-3,4});
+      require(chain.End(q));
+      require(!gap.Begin(q,Storage::Read(q,1,0),0));
+      require(chain.Begin(q,Storage::Read(q,1,0),0));
+      UChunkDirtySet staged(q);
+      staged.MarkDirtyPriority({5,-3,4});
+      q=std::move(staged);
+      require(chain.End(q));
+      require(chain.Begin(q,Storage::Read(q,0,0),0));
+      q.Clear();
+      require(chain.End(q) && chain.Complete() && chain.limit.coordinates==2 &&
+              chain.intervals==3 && chain.reserve==4096);
+      out["mixed"]={chain.intervals,chain.limit.coordinates,chain.reserve,
+                    chain.limit.retained,chain.limit.transient,chain.simultaneous};
+    }
     Probe::Fixture f;
     Probe::Configure(f,selected);
     out["gl"]=f.gl;
@@ -41,16 +66,19 @@ inline nlohmann::json RunDirtyTick(int selected)
         D::Scope watch(report);
         owner.TickMeshEmerge(w,pressure);
       }
-      Json rows=Json::array();
+      Json rows=Json::array(), origin=Json::array();
+      for(const auto &cell:report.origin.cells)
+        origin.push_back({cell.elements,cell.capacity});
       for(size_t i=0;i<report.used;++i)
       {
         const auto &v=report.rows[i];
         rows.push_back({{"stage",int(v.stage)},{"before",v.before},{"after",v.after},
             {"request",v.request},{"resident",v.resident},{"prior",v.prior},{"additional",v.additional},
             {"coordinates",v.coordinates},{"retained",v.retained},{"transient",v.transient},
+            {"chain",{v.ceiling,v.reserve_max,v.retained_max,v.transient_max,v.simultaneous}},
             {"calls",v.calls},{"drain",v.drain},{"schedule",v.schedule}});
       }
-      out["ticks"].push_back({{"pressure",pass},{"peak",report.peak},{"rows",rows},
+      out["ticks"].push_back({{"origin",origin},{"pressure",pass},{"peak",report.peak},{"rows",rows},
                               {"valid",report.valid},{"finished",report.finished}});
       Probe::Native::Require(report.finished && report.valid && report.used && report.peak &&
            w.GetBlockWorld().GetBlock(point)==8,"complete mesh tick and preserved sparse block");

@@ -1,4 +1,5 @@
 #pragma once
+#include "Render/Mesh/DirtySourceChain.h"
 #include "World/Streaming/DirtyRebuildDomain.h"
 #include "Render/Mesh/DirtyMotionDomain.h"
 
@@ -14,12 +15,14 @@ struct DirtyTickDomain
     Stage stage{};
     size_t before{}, after{}, resident{}, request{}, prior{}, additional{}, coordinates{};
     size_t retained{}, transient{};
+    size_t ceiling{}, reserve_max{}, retained_max{}, transient_max{}, simultaneous{};
     std::array<size_t,ChunkDirtyIngress::Count> calls{};
     int drain{}, schedule{};
   };
   struct Report
   {
     std::array<Interval,32> rows{};
+    ChunkDirtyStorageSource origin{};
     size_t used{}, peak{};
     bool valid{true}, finished{};
   };
@@ -38,6 +41,8 @@ struct DirtyTickDomain
     Report &out;
     UWorld &world;
     const UChunkDirtySet &dirty;
+    DirtySourceChain chain;
+    DirtyMotionDomain::Inputs cancellation{};
     const size_t resident;
     const uint64_t epoch;
     const std::shared_ptr<const uint64_t> geometry;
@@ -58,7 +63,7 @@ struct DirtyTickDomain
     } membership;
 
     Frame(Report &report,UWorld &w,const UChunkDirtySet &queue)
-      :out(report),world(w),dirty(queue),
+      :out(report),world(w),dirty(queue),chain(queue),
        resident(w.GetBlockWorld().GetChunkManager().GetResidentChunkCount()),
        epoch(w.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()),
        geometry(w.GetBlockWorld().GetChunkManager().GetGeometryInputRevisionIdentity()),
@@ -67,13 +72,14 @@ struct DirtyTickDomain
     {
       if (revision==UINT64_MAX || out.used || out.finished || Ingress::observer || DirtyMotionDomain::observer)
         out.valid=false;
+      out.origin=chain.origin;
       Begin(Direct);
     }
     Frame(const Frame &)=delete;
     ~Frame()
     {
       End();
-      out.finished=out.valid && out.used>0;
+      out.finished=out.valid && chain.Complete() && chain.intervals==out.used;
     }
 
     void End()
@@ -83,7 +89,7 @@ struct DirtyTickDomain
       if (moving)
       {
         moving.reset();
-        if (!motion.valid || !motion.limit || (!motion.committed && !motion.refused))
+        if (motion.sources!=cancellation || !motion.valid || !motion.limit || (!motion.committed && !motion.refused))
         { out.valid=false; return; }
         row.transient=motion.limit->simultaneous;
         watch.emplace(membership,motion.limit->storage);
@@ -100,7 +106,12 @@ struct DirtyTickDomain
       if (row.coordinates<row.prior) out.valid=false;
       else row.additional=row.coordinates-row.prior;
       out.peak=std::max(out.peak,row.transient);
-      out.valid=out.valid && watch->valid && row.after<=row.retained &&
+      row.ceiling=chain.limit.coordinates;
+      row.reserve_max=chain.reserve;
+      row.retained_max=chain.limit.retained;
+      row.transient_max=chain.limit.transient;
+      row.simultaneous=chain.simultaneous;
+      out.valid=out.valid && chain.End(dirty) && row.transient<=row.simultaneous && watch->valid && row.after<=row.retained &&
           row.retained<=row.transient &&
           geometry==world.GetBlockWorld().GetChunkManager().GetGeometryInputRevisionIdentity() &&
           revision==*geometry &&
@@ -133,6 +144,9 @@ struct DirtyTickDomain
       std::optional<ChunkDirtyStorageDomain> limit;
       if (stage==Cancel)
       {
+        cancellation=BoundaryOwnerDomain::CancellationOwners(cache);
+        auto plan=DirtyMotionDomain::Read(dirty,cancellation);
+        if (!plan || !chain.Begin(dirty,plan->storage,0)) { out.valid=false; return; }
         motion={};
         moving.emplace(motion);
         return;
@@ -162,7 +176,7 @@ struct DirtyTickDomain
             limit=bounds->storage;
         }
       }
-      if (!limit) { out.valid=false; return; }
+      if (!chain.Begin(dirty,limit,reserve)) { out.valid=false; return; }
       watch.emplace(membership,limit);
       observe.emplace(*watch);
     }

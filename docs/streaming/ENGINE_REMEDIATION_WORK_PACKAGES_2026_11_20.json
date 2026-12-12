@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> P4 -> J25. Reconcile all ingress projections and original supported-domain cap including replacement and reserve history. Check delayed publication/cancel controls affected by RAA and GPU retirement, including dispatched range and neighbor leases in J28/J31. Preserve prior accepted evidence outside affected paths. J26-J32, remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> P4 -> J26. Bind actual deferred deque map and blocks, deferred set and RemeshAfterApply hash nodes and buckets to source counts and transfer limits. Reuse J25 transfers and retirement. Preserve J27-J32 including delayed GPU/CPU publication, dispatched range and neighbor leases in J28/J31. Other A/V and S0-S6 exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9939,6 +9939,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r2\\postcommit-witness.json",
       "status": "PASS_COMMITTED_J25_RETIRE"
+    }
+  },
+  "a05_j25_compose_2026_12_12": {
+    "status": "PASS_J25_SOURCE_COMPOSITION",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J25_COMPOSE_ACCEPTANCE_2026_12_12.json",
+      "sha256": "a5b8d64a7f2e01486f91f4c7cc2d6eeeece54219b63b1cb0709704af9df017ae",
+      "bytes": 11292
+    },
+    "previous_action": "S4.02 -> A05 -> P4 -> J25. Reconcile all ingress projections and original supported-domain cap including replacement and reserve history. Check delayed publication/cancel controls affected by RAA and GPU retirement, including dispatched range and neighbor leases in J28/J31. Preserve prior accepted evidence outside affected paths. J26-J32, remaining A/V and S0-S6 exits open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-compose-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_J25_COMPOSE"
     }
   }
 }

@@ -29,6 +29,7 @@ struct ChunkDirtyStorageDomain
 
 private:
   friend struct DirtyStreamingReserve;
+  friend class DirtySourceChain;
   static std::optional<ChunkDirtyStorageDomain> FromSource(const ChunkDirtyStorageSource &pre,
       std::optional<size_t> additionalCoordinates, std::optional<size_t> reserveLimit) noexcept
   {

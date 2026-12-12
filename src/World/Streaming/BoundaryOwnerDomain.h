@@ -52,6 +52,15 @@ struct BoundaryOwnerDomain
         !cache.PackedSettingsRetirementPending_ && cache.CaptureStore.LightInputsPolicy()==expected;
   }
 
+  template<class Cache>
+  static std::array<size_t,8> CancellationOwners(const Cache &cache) noexcept
+  {
+    return {cache.ActiveMeshSourceRevision.size(),cache.PendingCaptureSet_.size(),
+            cache.PendingCaptureReady_.size(),cache.GeometryAwaitingLight_.size(),
+            cache.ReturnedMeshResults_.size(),size_t(bool(cache.SynchronousMeshDelivery_)),
+            cache.PendingGpuApplies.size(),size_t(cache.HasGpuDeliveryOwner())};
+  }
+
   // A priority request can add an unqueued pin only for one of these
   // owners. Dirty's existing keys and both pin sets are charged separately.
   // Read before a batch of priority calls, not across worker transfers.

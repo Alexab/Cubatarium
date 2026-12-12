@@ -1,0 +1,317 @@
+{
+  "status": "PASS_J25_SOURCE_COMPOSITION",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J25_COMPOSE_2026_12_12.json",
+    "sha256": "9c32633e20fe63cddd679711d74d029844edf40f3c8eb9ae3f108b9b81076966",
+    "bytes": 9409
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-compose-r1\\verification.json",
+    "sha256": "5b804ccda9fd1254ad84d8e732d8813eabb91d5e42fad44dd9de28e79c5afd66",
+    "bytes": 140415
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\j25_compose.py",
+    "sha256": "e0e742b4b425012dd87deace2049b760dadad56215aabf8c79b792dbbecb97bd",
+    "bytes": 22781
+  },
+  "results": [
+    {
+      "name": "gpu",
+      "passes": 6,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 1,
+      "first": {
+        "actual": 1484,
+        "additional": 1253880,
+        "bound": 733325372,
+        "coordinates": 1253880,
+        "deferred": 0,
+        "deliveries": 9720,
+        "packets": 4858,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 0
+      },
+      "retry": {
+        "actual": 1588,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 1,
+        "retries": 2048
+      },
+      "refusals": 0
+    },
+    {
+      "name": "cpu",
+      "passes": 3,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 1,
+      "first": {
+        "actual": 1484,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 2048
+      },
+      "retry": {
+        "actual": 1588,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 1,
+        "retries": 2048
+      },
+      "refusals": 0
+    },
+    {
+      "name": "gpu7",
+      "passes": 1,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 0,
+      "first": {
+        "actual": 1484,
+        "additional": 1253880,
+        "bound": 733325372,
+        "coordinates": 1253880,
+        "deferred": 0,
+        "deliveries": 9720,
+        "packets": 4858,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 0
+      },
+      "retry": null,
+      "refusals": 1
+    },
+    {
+      "name": "cpu0",
+      "passes": 1,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 0,
+      "first": {
+        "actual": 1484,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 2048
+      },
+      "retry": null,
+      "refusals": 1
+    }
+  ],
+  "prefixes": [
+    {
+      "selected": 36,
+      "pressure": 0,
+      "steps": 11,
+      "bound": [
+        1258525,
+        1200,
+        734923240,
+        768477711,
+        1503400951
+      ]
+    },
+    {
+      "selected": 36,
+      "pressure": 1,
+      "steps": 11,
+      "bound": [
+        1258526,
+        320,
+        734923596,
+        768478067,
+        1503401663
+      ]
+    },
+    {
+      "selected": 37,
+      "pressure": 0,
+      "steps": 11,
+      "bound": [
+        1258525,
+        1200,
+        734923240,
+        768477711,
+        1503400951
+      ]
+    },
+    {
+      "selected": 37,
+      "pressure": 1,
+      "steps": 11,
+      "bound": [
+        1258527,
+        320,
+        734923928,
+        768478399,
+        1503402327
+      ]
+    }
+  ],
+  "proofs": {
+    "interval": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-storage-r1\\postcommit-witness.json",
+      "sha256": "47de640d7455f9a9f770d3e34f8e08a3ec4e5a6d5edca5ef71ead4e4f154cd52",
+      "bytes": 653
+    },
+    "reserve": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-reserve-r1\\postcommit-witness.json",
+      "sha256": "0201a1ef4671ef1eab1d829ef7af00829a5042b7ce6f8de163a0f5eb76f4f223",
+      "bytes": 652
+    },
+    "ingress": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-ingress-r1\\postcommit-witness.json",
+      "sha256": "e26873ff6408048723d3f8efff4e08e07ec471e1316f0d19b619f631ca1271e9",
+      "bytes": 652
+    },
+    "cooperative": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-cooperative-r1\\postcommit-witness.json",
+      "sha256": "d39dcd9c57d64fdc6f961f496c024b53c47e28c2cbfc222afa0ba3120f50fea8",
+      "bytes": 664
+    },
+    "relight": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-relight-r2\\postcommit-witness.json",
+      "sha256": "b775e2cfdb0ff4e1f5ca40e81daf1a96a5ee64fb6970643b23cfabf458cfbc0b",
+      "bytes": 652
+    },
+    "delivery": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-delivery-r3\\postcommit-witness.json",
+      "sha256": "4ea9ceabc79af9909a5ba46b2e857fc4db1569153f4c592271e3e519f67dad3a",
+      "bytes": 655
+    },
+    "edits": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-edits-r1\\postcommit-witness.json",
+      "sha256": "58c8c789d4513a129a916040fcd2014a98b027140dc7fe00c83b8cf633c54cc4",
+      "bytes": 648
+    },
+    "motion": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-motion-r1\\postcommit-witness.json",
+      "sha256": "81f88cfb241cb92b0b7d0823e13f35b9079c6add0fdadaae9df61fe33c766355",
+      "bytes": 650
+    },
+    "deferred": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-deferred-r2\\postcommit-witness.json",
+      "sha256": "314bd7e8a344f3b81e936edb464f92e3d526f6dba4a0a5daf7c3b8a0d7d76b97",
+      "bytes": 656
+    },
+    "reconcile": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-reconcile-r1\\postcommit-witness.json",
+      "sha256": "155f2756fb22ec10e201d573afa2010190dedde46caa254c1f0db0df7162b0db",
+      "bytes": 659
+    },
+    "repairs": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-repairs-r1\\postcommit-witness.json",
+      "sha256": "f4eff9ba88fc6e855d8de3793218ecc672fe0024590337121f55429c9a387174",
+      "bytes": 654
+    },
+    "rebuild": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-rebuild-r2\\postcommit-witness.json",
+      "sha256": "27f799e28097bbd7833866164d209c960bfd74f813b100fdcb8f4a8357ff5d57",
+      "bytes": 654
+    },
+    "traversal": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-traversal-r2\\postcommit-witness.json",
+      "sha256": "d2bf6c6d9cc29ad5c27d514a869c6a33423ba43bcb225e5a606599c875eb483e",
+      "bytes": 659
+    },
+    "tick": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-tick-r2\\postcommit-witness.json",
+      "sha256": "b67948acf2b59148ec85d0c6345eccc75c086198501571d0c6ef974500b74af2",
+      "bytes": 645
+    },
+    "settings": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-settings-r1\\postcommit-witness.json",
+      "sha256": "6cea058d07dadd364aed2677b81a39395df7c2dba02f710533d885c352baab4e",
+      "bytes": 656
+    },
+    "history": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-history-r1\\postcommit-witness.json",
+      "sha256": "bc28767d81391008ada521cb1957dc3d1b26b9ac09b6e78c8ef882e7367cb2ba",
+      "bytes": 653
+    },
+    "resident": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-resident-r2\\postcommit-witness.json",
+      "sha256": "1b5d67ade065940db2e0acda670b99313c15f6f8d29835ae91f89ed3f7a9a851",
+      "bytes": 657
+    },
+    "retire": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-retire-r2\\postcommit-witness.json",
+      "sha256": "27c54851555ab40c97dc42b1fc0733caae734da468c253c8effb4bbfbd20157e",
+      "bytes": 652
+    }
+  },
+  "gate": {
+    "id": "J25",
+    "gate": "Dirty coordinate cardinality and all12-cell capacity histories bounded by supported source domain"
+  },
+  "argument": [
+    "One serialized transfer on the same live owner: preexisting first/remesh and both deferred pins plus the supported producer upper bound. Existing queued coordinates can only move between lanes or be removed. Unqueued pins count independently. Unified stale elements are storage, not producers.",
+    "The five key ingress operations take one coordinate each. Installed direct world paths charge residents plus explicit sync and signed terrain or caller keys. Pins charge the eight eligible owners. Creation, relight, edits, repairs, traversal, reservation and deferred transfers, worker publication, rebuild, cancellation and settings use the corresponding source receipts. No asynchronous transfer borrows an expired source.",
+    "Before each operation take the maximum of declared coordinate ceilings and reserve requests separately. Recompute from initial backing. One vector or bucket reallocation at a time and at most one staged replacement. Clear, move, refusal and copy cannot exceed the resulting cell maxima. New epochs start from their own retained backing.",
+    "Coverage concerns numeric Dirty bounds for supported same-call sources. It neither imposes a global admission cap nor qualifies deferred backing, pressure/fairness, late GPU completion, or native performance. Prior unqualified controls remain out of domain."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-compose-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_J25_COMPOSE"
+  },
+  "A05_cases_complete": 25,
+  "J25_complete": true,
+  "next_action": "S4.02 -> A05 -> P4 -> J26. Bind actual deferred deque map and blocks, deferred set and RemeshAfterApply hash nodes and buckets to source counts and transfer limits. Reuse J25 transfers and retirement. Preserve J27-J32 including delayed GPU/CPU publication, dispatched range and neighbor leases in J28/J31. Other A/V and S0-S6 exits open."
+}
