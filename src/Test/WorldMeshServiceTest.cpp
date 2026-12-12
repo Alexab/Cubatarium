@@ -1,3 +1,4 @@
+#include "Render/Mesh/DirtyMotionDomain.h"
 #include "Render/Mesh/ChunkDirtySet.h"
 
 #include <glm/glm.hpp>
@@ -126,6 +127,41 @@ int main()
   Expect(!dirty.PrioritizeScreenRayFirstMesh(ray),
          "FirstMesh urgency cannot reclassify existing remesh work");
 
+  {
+    using namespace cutum;
+    const glm::ivec3 focus(INT_MIN,INT_MIN,INT_MAX);
+    const glm::ivec3 far(INT_MAX,INT_MAX,INT_MIN), nearKey(INT_MIN+2,INT_MIN+2,INT_MAX);
+    UChunkDirtySet motion;
+    motion.MarkDirtyPriority(nearKey);
+    motion.MarkDirtyPriority(far);
+    motion.MarkDirtyPriority(focus);
+    motion.MarkDirtyPriority({INT_MIN,INT_MAX,INT_MAX});
+    Expect(motion.CountWithinHorizontalRadius(focus,-1)==0 &&
+           motion.CountWithinHorizontalRadius(focus,0)==2 &&
+           motion.CountWithinHorizontalRadius(focus,1)==2 &&
+           motion.CountWithinHorizontalRadius(focus,INT_MAX)==3 &&
+           motion.CountWithinHorizontalRadius(far,INT_MAX)==1,"signed sparse column counts");
+    motion.SortByDistanceKey(focus,INT_MIN,false,true,{},1.0f,{1,0});
+    Expect(motion.FirstMeshQueue().front()==focus && motion.FirstMeshQueue().back()==far,
+           "full range horizontal and preferred vertical order");
+    motion.BoostForwardApproachFirstMesh(focus,{1,0},0,3,3,0,INT_MIN,false,true,1.0f);
+    Expect(motion.FirstMeshQueue()[0]==focus && motion.FirstMeshQueue()[1]==nearKey,
+           "forward approach excludes distant vertical work");
+    motion.PartialSortByDistanceKey(far,INT_MAX,false,true,{},1);
+    Expect(motion.FirstMeshQueue().front()==far,"focus reversal");
+    motion.Clear();
+    motion.MarkDirty(far);
+    motion.MarkDirty(nearKey);
+    motion.MarkDirty(focus);
+    Expect(motion.MaybeDropFarthest(focus,2,0,{})==1 && !motion.Contains(far) &&
+           motion.Contains(nearKey),"farthest remesh survives no wraparound");
+    for(int x=-5;x<=5;++x)
+      for(int z=-5;z<=5;++z) motion.MarkDirty({x,0,z});
+    Expect(motion.CountWithinHorizontalRadius({},3)==49,"dense window direct probes");
+    DirtyMotionDomain::Inputs bad{};
+    bad.back()=SIZE_MAX;
+    Expect(!DirtyMotionDomain::Read(motion,bad),"unsupported cancellation union");
+  }
   std::cout << "world_mesh_service_test: OK" << std::endl;
   return 0;
 }

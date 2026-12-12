@@ -1,3 +1,4 @@
+#include "Render/Mesh/DirtyMotionDomain.h"
 #include "Render/Mesh/MeshPublicationThreadState.h"
 #include "World/Streaming/MeshDeliveryBudget.h"
 #include "Render/Mesh/MeshGpuPacketBudget.h"
@@ -880,7 +881,7 @@ void UChunkMeshCache::CancelAsyncInFlightKeepDirty()
 bool UChunkMeshCache::KeepDirtyCancellation::Outside(glm::ivec3 coord) const
 {
   return radius < 0 ||
-         std::max(std::abs(coord.x - focus.x), std::abs(coord.z - focus.z)) > radius;
+         std::max(ChunkRepairAxisDistance(coord.x, focus.x), ChunkRepairAxisDistance(coord.z, focus.z)) > radius;
 }
 
 bool UChunkMeshCache::MeshDeliveryIsApplying() const
@@ -939,6 +940,11 @@ bool UChunkMeshCache::TryCancelMeshWorkKeepingDirty(const KeepDirtyCancellation 
     return false;
   // Every retired owner must have its repair ready before the builder revokes
   // worker receipts. The old queues and Dirty lanes stay live on refusal.
+  auto *motion = DirtyMotionDomain::observer;
+  if (motion)
+    motion->Begin(Dirty, {ActiveMeshSourceRevision.size(), PendingCaptureSet_.size(),
+        PendingCaptureReady_.size(), GeometryAwaitingLight_.size(), ReturnedMeshResults_.size(),
+        size_t(bool(SynchronousMeshDelivery_)), PendingGpuApplies.size(), size_t(HasGpuDeliveryOwner())});
   std::optional<UChunkDirtySet> replacement;
   const auto stage = [&](glm::ivec3 coord)
   {
@@ -950,6 +956,7 @@ bool UChunkMeshCache::TryCancelMeshWorkKeepingDirty(const KeepDirtyCancellation 
     if (!replacement)
       replacement.emplace(Dirty);
     replacement->MarkDirtyPriority(coord);
+    if (motion) motion->Check(*replacement, true);
   };
   try
   {
@@ -974,6 +981,12 @@ bool UChunkMeshCache::TryCancelMeshWorkKeepingDirty(const KeepDirtyCancellation 
   }
   catch (const std::bad_alloc &)
   {
+    if (motion)
+    {
+      motion->refused = true;
+      if (replacement) motion->Check(*replacement, true);
+      motion->Check(Dirty, false);
+    }
     return false;
   }
   if (replacement)
@@ -1007,6 +1020,11 @@ bool UChunkMeshCache::TryCancelMeshWorkKeepingDirty(const KeepDirtyCancellation 
   for (auto it = ActiveMeshSourceRevision.begin(); it != ActiveMeshSourceRevision.end();)
     it = request.Outside(it->first) ? ActiveMeshSourceRevision.erase(it) : std::next(it);
   RemeshAfterApply.clear();
+  if (motion)
+  {
+    motion->Check(Dirty, false);
+    motion->committed = true;
+  }
   return true;
 }
 
@@ -1027,7 +1045,7 @@ void UChunkMeshCache::CancelInFlightOutsideHorizontalRadius(
   const bool audit_relight =
       IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT");
   const auto keep_stale_light_debt =
-      [&](glm::ivec3 coord, int horiz, const char *stage)
+      [&](glm::ivec3 coord, int64_t horiz, const char *stage)
   {
     const bool keep =
         horiz <= stale_light_lease && HasPendingStaleLightRemesh(coord);
@@ -1049,8 +1067,8 @@ void UChunkMeshCache::CancelInFlightOutsideHorizontalRadius(
   for (const auto &entry : ActiveMeshSourceRevision)
   {
     const glm::ivec3 &coord = entry.first;
-    const int horiz = std::max(std::abs(coord.x - focus_ground_chunk.x),
-                               std::abs(coord.z - focus_ground_chunk.z));
+    const auto horiz = std::max(ChunkRepairAxisDistance(coord.x, focus_ground_chunk.x),
+                               ChunkRepairAxisDistance(coord.z, focus_ground_chunk.z));
     if (horiz <= keep_horiz_lease)
     {
       continue;
@@ -1066,8 +1084,8 @@ void UChunkMeshCache::CancelInFlightOutsideHorizontalRadius(
   }
   for (const auto &[coord, ticket] : PublishedLightRefreshPending_)
   {
-    const int horiz = std::max(std::abs(coord.x - focus_ground_chunk.x),
-                               std::abs(coord.z - focus_ground_chunk.z));
+    const auto horiz = std::max(ChunkRepairAxisDistance(coord.x, focus_ground_chunk.x),
+                               ChunkRepairAxisDistance(coord.z, focus_ground_chunk.z));
     if (horiz > keep_horiz_lease && horiz > radius_chunks &&
         !keep_stale_light_debt(coord, horiz, "physical_field"))
       outside.push_back(coord);
@@ -1075,8 +1093,8 @@ void UChunkMeshCache::CancelInFlightOutsideHorizontalRadius(
   if (SynchronousMeshDelivery_ && !SynchronousMeshDeliveryRegistered_)
   {
     const auto coord = SynchronousMeshDelivery_->coord;
-    const int distance = std::max(std::abs(coord.x - focus_ground_chunk.x),
-                                  std::abs(coord.z - focus_ground_chunk.z));
+    const auto distance = std::max(ChunkRepairAxisDistance(coord.x, focus_ground_chunk.x),
+                                  ChunkRepairAxisDistance(coord.z, focus_ground_chunk.z));
     if (distance > keep_horiz_lease && distance > radius_chunks)
       outside.push_back(coord);
   }
@@ -1102,8 +1120,8 @@ void UChunkMeshCache::CancelInFlightOutsideHorizontalRadius(
   // pipeline (including when the selected producer is entirely CPU-based).
   for (auto it = PendingGpuApplies.begin(); it != PendingGpuApplies.end();)
   {
-    const int horiz = std::max(std::abs(it->coord.x - focus_ground_chunk.x),
-                               std::abs(it->coord.z - focus_ground_chunk.z));
+    const auto horiz = std::max(ChunkRepairAxisDistance(it->coord.x, focus_ground_chunk.x),
+                               ChunkRepairAxisDistance(it->coord.z, focus_ground_chunk.z));
     if (horiz <= keep_horiz_lease || horiz <= radius_chunks ||
         keep_stale_light_debt(it->coord, horiz, "gpu_apply"))
     {
@@ -3016,8 +3034,8 @@ int UChunkMeshCache::ParkDirtyWithinHorizontalRadius(glm::ivec3 center_chunk,
   int parked = 0;
   for (auto it = Dirty.begin(); it != Dirty.end();)
   {
-    const int dx = std::abs(it->x - center_chunk.x);
-    const int dz = std::abs(it->z - center_chunk.z);
+    const auto dx = ChunkRepairAxisDistance(it->x, center_chunk.x);
+    const auto dz = ChunkRepairAxisDistance(it->z, center_chunk.z);
     if (std::max(dx, dz) <= radius_chunks)
     {
       it = Dirty.RemoveAt(it);
@@ -3040,8 +3058,8 @@ bool UChunkMeshCache::FindFirstDirtyInHorizontalRadius(
   }
   for (const glm::ivec3 &coord : Dirty)
   {
-    const int dx = std::abs(coord.x - center_chunk.x);
-    const int dz = std::abs(coord.z - center_chunk.z);
+    const auto dx = ChunkRepairAxisDistance(coord.x, center_chunk.x);
+    const auto dz = ChunkRepairAxisDistance(coord.z, center_chunk.z);
     if (std::max(dx, dz) <= radius_chunks)
     {
       out_coord = coord;
@@ -3089,13 +3107,13 @@ int UChunkMeshCache::CountPendingGpuAppliesInHorizontalRadius(
   if (GpuDelivery_ && GpuDelivery_->kick_handoff)
   {
     const auto coord = GpuDelivery_->pending.coord;
-    if (std::max(std::abs(coord.x-center_ground_chunk.x),std::abs(coord.z-center_ground_chunk.z))<=radius_chunks)
+    if (std::max(ChunkRepairAxisDistance(coord.x, center_ground_chunk.x),ChunkRepairAxisDistance(coord.z, center_ground_chunk.z))<=radius_chunks)
       ++count;
   }
   for (const PendingGpuApply &pending : PendingGpuApplies)
   {
-    const int dx = std::abs(pending.coord.x - center_ground_chunk.x);
-    const int dz = std::abs(pending.coord.z - center_ground_chunk.z);
+    const auto dx = ChunkRepairAxisDistance(pending.coord.x, center_ground_chunk.x);
+    const auto dz = ChunkRepairAxisDistance(pending.coord.z, center_ground_chunk.z);
     if (std::max(dx, dz) <= radius_chunks)
     {
       ++count;
@@ -3114,14 +3132,14 @@ int UChunkMeshCache::DropRemeshDirtyBeyondRadius(glm::ivec3 center_chunk,
   }
   auto beyond_keep = [&](const glm::ivec3 &coord)
   {
-    const int horiz = std::max(std::abs(coord.x - center_chunk.x),
-                               std::abs(coord.z - center_chunk.z));
+    const auto horiz = std::max(ChunkRepairAxisDistance(coord.x, center_chunk.x),
+                               ChunkRepairAxisDistance(coord.z, center_chunk.z));
     if (horiz > keep_radius)
     {
       return true;
     }
     if (keep_cy != kNoChunkSlice &&
-        std::abs(coord.y - center_chunk.y) > keep_cy)
+        ChunkRepairAxisDistance(coord.y, center_chunk.y) > keep_cy)
     {
       return true;
     }
@@ -3240,14 +3258,14 @@ int UChunkMeshCache::DropFarFirstMeshDirtyBeyondRadius(glm::ivec3 center_chunk,
   }
   auto beyond_keep = [&](const glm::ivec3 &coord)
   {
-    const int horiz = std::max(std::abs(coord.x - center_chunk.x),
-                               std::abs(coord.z - center_chunk.z));
+    const auto horiz = std::max(ChunkRepairAxisDistance(coord.x, center_chunk.x),
+                               ChunkRepairAxisDistance(coord.z, center_chunk.z));
     if (horiz > keep_radius)
     {
       return true;
     }
     if (keep_cy != kNoChunkSlice &&
-        std::abs(coord.y - center_chunk.y) > keep_cy)
+        ChunkRepairAxisDistance(coord.y, center_chunk.y) > keep_cy)
     {
       return true;
     }
@@ -5963,14 +5981,14 @@ void UChunkMeshCache::CancelPendingGpuOutsideLease(glm::ivec3 focus,
   if (HasGpuDeliveryOwner())
   {
     const auto coord = GpuDelivery_->pending.coord;
-    const int distance = std::max(std::abs(coord.x - focus.x), std::abs(coord.z - focus.z));
+    const auto distance = std::max(ChunkRepairAxisDistance(coord.x, focus.x), ChunkRepairAxisDistance(coord.z, focus.z));
     if (keep_horiz_lease < 0 || distance > keep_horiz_lease)
       DropGpuDelivery(coord);
   }
   for (auto it = PendingGpuApplies.begin(); it != PendingGpuApplies.end();)
   {
-    const int horiz = std::max(std::abs(it->coord.x - focus.x),
-                               std::abs(it->coord.z - focus.z));
+    const auto horiz = std::max(ChunkRepairAxisDistance(it->coord.x, focus.x),
+                               ChunkRepairAxisDistance(it->coord.z, focus.z));
     if (keep_horiz_lease >= 0 && horiz <= keep_horiz_lease)
     {
       ++it;

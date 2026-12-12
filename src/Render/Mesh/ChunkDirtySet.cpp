@@ -1,5 +1,7 @@
 #include "Render/Mesh/ChunkDirtyIngress.h"
 #include "Render/Mesh/ChunkDirtySet.h"
+#include "World/Math/ChunkRepairEnvelope.h"
+#include <climits>
 
 #include "World/Streaming/RelightFifoPolicy.h"
 
@@ -12,9 +14,9 @@ namespace cutum
 namespace
 {
 
-int HorizDist(glm::ivec3 coord, glm::ivec3 focus)
+int64_t HorizDist(glm::ivec3 coord, glm::ivec3 focus)
 {
-  return std::max(std::abs(coord.x - focus.x), std::abs(coord.z - focus.z));
+  return ChunkRepairHorizontalDistance({coord.x,coord.z},{focus.x,focus.z});
 }
 
 float EffectiveHorizDist(glm::ivec3 coord, glm::ivec3 focus,
@@ -33,8 +35,8 @@ float EffectiveHorizDist(glm::ivec3 coord, glm::ivec3 focus,
   }
   const float fx = forward_xz.x / flen;
   const float fz = forward_xz.y / flen;
-  const float dx = static_cast<float>(coord.x - focus.x);
-  const float dz = static_cast<float>(coord.z - focus.z);
+  const float dx = static_cast<float>(int64_t(coord.x) - focus.x);
+  const float dz = static_cast<float>(int64_t(coord.z) - focus.z);
   const float clen = std::sqrt(dx * dx + dz * dz);
   if (clen < 0.01f)
   {
@@ -62,8 +64,8 @@ auto MakeDistanceKeyLess(glm::ivec3 focus_ground_chunk, int preferred_cy,
       }
       if (!ma && !mb && focus_radius_for_tail >= 0)
       {
-        const int ha = HorizDist(a, focus_ground_chunk);
-        const int hb = HorizDist(b, focus_ground_chunk);
+        const auto ha = HorizDist(a, focus_ground_chunk);
+        const auto hb = HorizDist(b, focus_ground_chunk);
         const bool oa = ha > focus_radius_for_tail;
         const bool ob = hb > focus_radius_for_tail;
         if (oa != ob)
@@ -91,8 +93,8 @@ auto MakeDistanceKeyLess(glm::ivec3 focus_ground_chunk, int preferred_cy,
       }
       else
       {
-        const int da = std::abs(a.y - preferred_cy);
-        const int db = std::abs(b.y - preferred_cy);
+        const auto da = ChunkRepairAxisDistance(a.y, preferred_cy);
+        const auto db = ChunkRepairAxisDistance(b.y, preferred_cy);
         if (da != db)
         {
           return da < db;
@@ -219,26 +221,32 @@ int UChunkDirtySet::CountWithinHorizontalRadius(glm::ivec3 center_chunk,
     return 0;
   }
   int count = 0;
-  for (int dx = -radius_chunks; dx <= radius_chunks; ++dx)
+  // Clip before packing. A wide radius on a sparse world should only
+  // visit occupied columns, even when the radius is INT_MAX.
+  const auto low = [&](int c) { return std::max<int64_t>(INT_MIN, int64_t(c)-radius_chunks); };
+  const auto high = [&](int c) { return std::min<int64_t>(INT_MAX, int64_t(c)+radius_chunks); };
+  const auto x0=low(center_chunk.x), x1=high(center_chunk.x);
+  const auto z0=low(center_chunk.z), z1=high(center_chunk.z);
+  const uint64_t area=uint64_t(x1-x0+1)*uint64_t(z1-z0+1);
+  if (area > ColumnCounts.size())
   {
-    for (int dz = -radius_chunks; dz <= radius_chunks; ++dz)
+    const auto axis=[](uint32_t bits) -> int64_t {
+      return bits<=INT_MAX ? int64_t(bits) : int64_t(bits)-(int64_t{1}<<32);
+    };
+    for (const auto &[key, n] : ColumnCounts)
     {
-      if (std::max(std::abs(dx), std::abs(dz)) > radius_chunks)
-      {
-        continue;
-      }
-      const int x = center_chunk.x + dx;
-      const int z = center_chunk.z + dz;
-      const uint64_t key =
-          (static_cast<uint64_t>(static_cast<uint32_t>(x)) << 32) |
-          static_cast<uint32_t>(z);
-      const auto it = ColumnCounts.find(key);
-      if (it != ColumnCounts.end())
-      {
-        count += it->second;
-      }
+      const auto x=axis(uint32_t(key>>32)), z=axis(uint32_t(key));
+      if (x>=x0 && x<=x1 && z>=z0 && z<=z1) count+=n;
     }
+    return count;
   }
+  for (auto x=x0; x<=x1; ++x)
+    for (auto z=z0; z<=z1; ++z)
+    {
+      const uint64_t key=(uint64_t(uint32_t(x))<<32) | uint32_t(z);
+      const auto it=ColumnCounts.find(key);
+      if (it!=ColumnCounts.end()) count+=it->second;
+    }
   return count;
 }
 
@@ -557,7 +565,7 @@ void UChunkDirtySet::BoostJustRelitNear(glm::ivec3 focus_ground_chunk,
   }
   auto boosted = [&](const glm::ivec3 &c)
   {
-    const int h = HorizDist(c, focus_ground_chunk);
+    const auto h = HorizDist(c, focus_ground_chunk);
     const bool just = c.x == relit_xz.x && c.z == relit_xz.y;
     return ShouldFirstMeshSortBoost(h, just, max_horiz);
   };
@@ -588,8 +596,8 @@ void UChunkDirtySet::BoostForwardApproachFirstMesh(
   const int vertical_limit = std::max(0, max_vertical_delta);
   const auto forward_dot = [&](const glm::ivec3 &coord)
   {
-    const float dx = static_cast<float>(coord.x - focus_ground_chunk.x);
-    const float dz = static_cast<float>(coord.z - focus_ground_chunk.z);
+    const float dx = static_cast<float>(int64_t(coord.x) - focus_ground_chunk.x);
+    const float dz = static_cast<float>(int64_t(coord.z) - focus_ground_chunk.z);
     const float distance = std::sqrt(dx * dx + dz * dz);
     if (distance < 0.01f)
     {
@@ -599,8 +607,8 @@ void UChunkDirtySet::BoostForwardApproachFirstMesh(
   };
   const auto priority_band = [&](const glm::ivec3 &coord)
   {
-    const int horiz = HorizDist(coord, focus_ground_chunk);
-    const int vertical = std::abs(coord.y - focus_ground_chunk.y);
+    const auto horiz = HorizDist(coord, focus_ground_chunk);
+    const auto vertical = ChunkRepairAxisDistance(coord.y, focus_ground_chunk.y);
     if (horiz <= near_limit && vertical <= vertical_limit)
     {
       return 0; // near-FOV work in the camera's active vertical band
@@ -900,7 +908,7 @@ int UChunkDirtySet::MaybeDropFarthest(
   while (GetCount() > soft_cap && dropped < kMaxDropPerCall)
   {
     int best_i = -1;
-    int best_dist = -1;
+    int64_t best_dist = -1;
     for (size_t i = 0; i < RemeshQ.size(); ++i)
     {
       const glm::ivec3 &c = RemeshQ[i];
@@ -912,7 +920,7 @@ int UChunkDirtySet::MaybeDropFarthest(
       {
         continue;
       }
-      const int d = HorizDist(c, focus_ground_chunk);
+      const auto d = HorizDist(c, focus_ground_chunk);
       if (d <= min_keep_horiz)
       {
         continue;

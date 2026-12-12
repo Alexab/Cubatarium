@@ -1,3 +1,4 @@
+#include "World/Math/ChunkRepairEnvelope.h"
 #include "Render/Mesh/AsyncMeshBuilder.h"
 #include "Render/Mesh/GeometryWorkObservation.h"
 #include "Blocks/BlockCatalogQueries.h"
@@ -693,9 +694,9 @@ bool UAsyncMeshBuilder::HasInflightInHorizontalRadius(
   if (Completed.Any(
           [&](const MeshBuildResult &result)
           {
-            const int horiz =
-                std::max(std::abs(result.coord.x - center_ground_chunk.x),
-                         std::abs(result.coord.z - center_ground_chunk.z));
+            const auto horiz =
+                std::max(ChunkRepairAxisDistance(result.coord.x, center_ground_chunk.x),
+                         ChunkRepairAxisDistance(result.coord.z, center_ground_chunk.z));
             return horiz <= radius_chunks;
           }))
   {
@@ -707,8 +708,8 @@ bool UAsyncMeshBuilder::HasInflightInHorizontalRadius(
     if (kv.second.overflow_retry)
       continue;
     const glm::ivec3 &coord = kv.first;
-    const int horiz = std::max(std::abs(coord.x - center_ground_chunk.x),
-                               std::abs(coord.z - center_ground_chunk.z));
+    const auto horiz = std::max(ChunkRepairAxisDistance(coord.x, center_ground_chunk.x),
+                               ChunkRepairAxisDistance(coord.z, center_ground_chunk.z));
     if (horiz <= radius_chunks)
     {
       return true;
@@ -728,8 +729,8 @@ bool UAsyncMeshBuilder::FindFirstUndrawableInflightInHorizontalBand(
   }
   const auto blocks = [&](glm::ivec3 coord)
   {
-    const int horiz = std::max(std::abs(coord.x - center_ground_chunk.x),
-                               std::abs(coord.z - center_ground_chunk.z));
+    const auto horiz = std::max(ChunkRepairAxisDistance(coord.x, center_ground_chunk.x),
+                               ChunkRepairAxisDistance(coord.z, center_ground_chunk.z));
     return horiz <= radius_chunks && coord.y >= min_cy && coord.y <= max_cy &&
            !has_drawable(coord);
   };
@@ -904,8 +905,8 @@ void UAsyncMeshBuilder::CancelPendingOutsideHorizontalRadius(glm::ivec3 focus,
   std::unordered_set<uint64_t> protected_jobs;
   const auto outside = [&](glm::ivec3 coord)
   {
-    return std::max(std::abs(coord.x - focus.x),
-                    std::abs(coord.z - focus.z)) > keep_radius;
+    return std::max(ChunkRepairAxisDistance(coord.x, focus.x),
+                    ChunkRepairAxisDistance(coord.z, focus.z)) > keep_radius;
   };
   const std::function<bool(uint64_t)> cancel_pool =
       [&](uint64_t id) { return !protected_jobs.count(id); };
