@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K04:K03 original metadata6/marker4 bound accepted all8,including final frozen13 Release routes+canonical and114-reference whole-gate reconciliation. M06 now3/8(K01,K02,K03),N14 stays5/8,A05 stays13/32,35/42 packages,23 top-level cards. Next BEFORE CODE register finite retry/sample producer->actual request/credit/output owner->suspension/restore/cancel/last-owner retirement map and cases. Reuse accepted M03 classification and relight ID/retry/credit conservation only by exact dependency;coarse relight key ceiling is not all retry request/output payload domain. Include explicit-lifetime/empty-input/suspension/known-AIR/sample-lease paths,current frame/world epoch/lease serial,actual future admitted input/output envelopes,saturation and retained predecessors. No current retry count/serial/history peak as future bound,new quota or accepted-work deletion. Preserve K05-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits. Cumulative+32 fixed persistence cost remains future A09/E12 charge;C_MATRIX/V12/A10 proof contracts still gate forecast. No full audit restart,OS/disk enumeration,Debug,agents or unsupported global-N/native/performance/GPU PASS.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K04.2:K04.1 actual source map accepted1/8;18 methods/transfer blocks and27 references with exact11 source preimages. World3 new producers use request96;generic Enqueue/EnqueueJob/Append have no such universal cap. Returned stale successor and deferred resubmit preserve prior exact request with temporary overlap;do not count as unconstrained new external admission or assume no overlap. Empty block_positions may still have AIR/sample/CaptureSections outputs and explicit lifetime;epoch/frame/lease serial identify current retention,not cardinality. Next BEFORE CODE register finite immutable Spec+captured world profile+optional explicit section input envelope,checked clipped vertical/radius0-or1 target columns/sections,explicit out-of-band AIR/sample,3x3x3 immediate halo and skylight-to-profile-top reads. Bind actual plan before capture,never substitute produced/current target sets or census;missing/invalid/unsupported/overflow stays unknown,preserves work. Include actual Capture/CaptureSections comparisons and8 passive queries alloc0,then world/generic request provenance(K04.3),queue ownership(K04.4),lease targets(K04.5),whole union(K04.6),frozen checks/acceptance(K04.7/.8). Preserve K05-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;M06 stays3/8,N14 5/8,A05 13/32,35/42 packages,23 cards. No new quotas/accepted-work deletion/full audit restart. Cumulative+32 fixed persistence cost remains future A09/E12 charge;C_MATRIX/V12/A10 proof contracts still gate forecast.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -16079,6 +16079,25 @@
     "release_routes_pass": 13,
     "independent_refs": 114,
     "whole_N_qualified": false,
+    "parent_package_counts_unchanged": true
+  },
+  "next_action_before_m06_k04_source_map_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K04:K03 original metadata6/marker4 bound accepted all8,including final frozen13 Release routes+canonical and114-reference whole-gate reconciliation. M06 now3/8(K01,K02,K03),N14 stays5/8,A05 stays13/32,35/42 packages,23 top-level cards. Next BEFORE CODE register finite retry/sample producer->actual request/credit/output owner->suspension/restore/cancel/last-owner retirement map and cases. Reuse accepted M03 classification and relight ID/retry/credit conservation only by exact dependency;coarse relight key ceiling is not all retry request/output payload domain. Include explicit-lifetime/empty-input/suspension/known-AIR/sample-lease paths,current frame/world epoch/lease serial,actual future admitted input/output envelopes,saturation and retained predecessors. No current retry count/serial/history peak as future bound,new quota or accepted-work deletion. Preserve K05-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits. Cumulative+32 fixed persistence cost remains future A09/E12 charge;C_MATRIX/V12/A10 proof contracts still gate forecast. No full audit restart,OS/disk enumeration,Debug,agents or unsupported global-N/native/performance/GPU PASS.",
+  "n14_m06_k04_source_map_2026_12_12": {
+    "status": "PASS_K04_1_ACTUAL_RETRY_SAMPLE_SOURCE_MAP_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K04_SOURCE_MAP_ACCEPTANCE_2026_12_12.json",
+      "bytes": 7557,
+      "sha256": "fe060f70f58aba3c51d0edac37421a02f0e36f45f4145934df1623a7dfb3a31f"
+    },
+    "source_sha256": "898ed335a378e8450aebb79af85300860a8a416bcd84a96c23188336eb9b523f",
+    "K04_cases_complete": 1,
+    "K04_cases_total": 8,
+    "actual_methods": 18,
+    "independent_refs": 27,
+    "source_navigation_only": true,
+    "builds": 0,
+    "tests": 0,
+    "K04_complete": false,
     "parent_package_counts_unchanged": true
   }
 }
