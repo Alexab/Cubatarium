@@ -23,6 +23,7 @@ class WorldSaveRelocation;
 struct EnterWarmupStepSample;
 struct BlockDefinitionCatalog;
 struct ChunkPopulateResult;
+struct RuntimeTextInputSourceSnapshot;
 
 class UWorld;
 class UCore;
@@ -55,10 +56,12 @@ public:
   bool IsTerrainInputSourceCurrent(const UWorld &world,const CooperativeTerrainInputSource &source) const noexcept;
   CooperativeTerrainGenerationPlanSource ReadTerrainGenerationPlanSource(const UWorld &world) const noexcept;
   bool IsTerrainGenerationPlanSourceCurrent(const UWorld &world,const CooperativeTerrainGenerationPlanSource &source) const noexcept;
+  RuntimeTextInputSourceSnapshot ReadGenerationPlanTextStorage() const noexcept;
   struct GenerationPoolDomain {const void *identity{nullptr};std::size_t workers{},pending{},active{};};
   GenerationPoolDomain GetGenerationPoolDomain() const;
   template<class Inspector> void InspectCatalogDomain(Inspector &out) const {
     out.BlockCatalog(Save.Catalog);const auto s=GetGenerationPoolDomain();
+    for(const auto &key:Gen.PlanTextKeys)out.CallerText(key);
     out.PoolSnapshot("cooperative-generation",s.identity,{s.pending,s.active,s.workers},4);
   }
   WorldCoopKind Kind{WorldCoopKind::Load};
@@ -324,6 +327,7 @@ private:
   struct FGenState
   {
     CooperativeTerrainGenerationPlanCapture PlanSource;
+    std::array<std::string,4> PlanTextKeys;
     bool GridReady{false};
     int GenCenterX{0};
     int GenCenterZ{0};

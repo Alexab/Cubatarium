@@ -23,7 +23,7 @@ struct CooperativeTerrainGenerationPlanCapture
   const void *producer{};
   const void *objects{};
   uint64_t revision{},resolved_revision{};
-  bool known{},worker{},owner_pack_label{};
+  bool known{},worker{};
 };
 struct CooperativeTerrainGenerationPlanSource
 {

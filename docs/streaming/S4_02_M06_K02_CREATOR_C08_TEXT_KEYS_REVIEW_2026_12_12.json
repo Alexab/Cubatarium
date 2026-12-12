@@ -1,0 +1,20 @@
+{
+  "status": "TEXT_KEY_SOURCE_REVIEW_REGISTERED",
+  "history": [
+    "text-baseline-r1 compile FAIL: fixture used starts_with unavailable in project C++17. Replaced with exact prefix compare;log preserved.",
+    "text-baseline-r2 EXPECTED_STALE_TEXT_KEY_DIAGNOSTIC: actual direct and worker sources remained49 after changed text;actual direct preparation expanded to63. Exact baseline fixture archived against source hash and tested executable retained.",
+    "text-r1 runtime-text and typed-text PASS;new text test reached final reset and FAIL because generated string move assignment retained old heap capacities. Explicit string swap-to-empty now precedes actual operation reset. Original artifacts preserved.",
+    "Final text-r2 repeats15 routes and canonical Release with frozen sources."
+  ],
+  "source_model": [
+    "One private array of four exact owned strings stores actual SeedText,WorldGenPackId,WorldGenPresetId and actual producer owner label. Fixed shell128 bytes;up to4 heap requests. This intentionally supersedes the earlier fixed-only cache proposal.",
+    "Changed keys are copied to a temporary array and swapped only after all copies succeed. Preparation invalidates numeric qualification first;refusal preserves old measurable keys and actual work. Equal keys reuse prior backing. Reset explicitly frees backing without allocation.",
+    "The664-byte borrowed source snapshot contains no string;passive currentness compares actual text values with private keys and allocates0. Comparison cost depends on text length;no constant-time text-equality claim.",
+    "ReadGenerationPlanTextStorage reports actual default allocator requests including pinned STL alignment cost;catalog runtime domain visits all4 actual string addresses. Retained metadata and temporary copy requests are separate costs.",
+    "Actual worker label comes from existing live UPipelineChunkPopulator,not a replacement world label. Direct custom labels are now captured exactly instead of restricted to empty/current Pack Id."
+  ],
+  "full_input_map_remaining": [
+    "Text input binding is the scope of this receipt. Full unscheduled grid qualification remains OPEN until direct actual Config/StageMask values and getter-side immutable World/Registry references are explicitly bound,including producer replacement/reuse controls.",
+    "Then join actual predecessor/admitted terrain with pending grid and retained outputs,and perform same-world/frame/clock/context five-source proof. No C08,K02,M06,N14,A05,S4.02 or global completion is claimed."
+  ]
+}

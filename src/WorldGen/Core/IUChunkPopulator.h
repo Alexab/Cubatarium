@@ -170,6 +170,7 @@ public:
   GenerationQueuedInputSource ReadQueuedInputSource(const ChunkPopulateRequest &request) const noexcept override;
   GenerationInputEnvironment ReadQueuedInputEnvironment() const noexcept override;
   GenerationQueuedInputSource ReadUnscheduledGridInputSource(const ChunkPopulateRequest &request) const noexcept override;
+  const std::string &GetQueuedInputOwnerLabel() const noexcept {return WorldgenOwnerPackId;}
 
 private:
   GenerationQueuedInputSource ReadQueuedInputSourceImpl(const ChunkPopulateRequest &request,bool column_cave_gate) const noexcept;

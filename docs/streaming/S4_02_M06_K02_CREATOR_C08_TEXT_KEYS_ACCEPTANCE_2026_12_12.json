@@ -1,0 +1,119 @@
+{
+  "status": "PASS_EXACT_UNSCHEDULED_GRID_TEXT_KEYS",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/C08/T02/text-keys",
+  "source_sha256": "1d80e4476e922b3b112cca227cca15aecfc9a69afd4acac6c5ea16eb7ca8b78a",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_TEXT_KEYS_CONTRACT_2026_12_12.json",
+    "bytes": 4733,
+    "sha256": "d3944bc6fe65b5a6901bd10a859d9abc903b763b535d962c88d507bc9ce6b387"
+  },
+  "review": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_TEXT_KEYS_REVIEW_2026_12_12.json",
+    "bytes": 2549,
+    "sha256": "68d7e69cbd10fd0a55378c0a8ff9755fe6624314bab855ac71258fab4f07f525"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-text-r2\\verification.json",
+    "bytes": 26117,
+    "sha256": "12a7fb7c3a94b2bed564b0dda1bfd0cfe1a2e0acf7596fc4415b8479c6d1384b"
+  },
+  "unit_build": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-text-r2\\unit-build.outcome.json",
+    "bytes": 24,
+    "sha256": "75876e0e3f497cad271143ba85bd4f36569cd81195509043f860dab14265b716"
+  },
+  "canonical_release": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-text-r2\\release-provenance.json",
+    "bytes": 348051,
+    "sha256": "e2aff0db812b41126f571b14c8c009634f2e02905a69fa298d300850d4858f1c"
+  },
+  "runtime_result": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-text-r2\\text.json",
+    "bytes": 1756,
+    "sha256": "8f86b82c1fcbdad97dddeaa6d4e7218b225c3051cb4d7b4af18bff52f741ed07"
+  },
+  "original_grid_result": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-text-r2\\grid.json",
+    "bytes": 3063,
+    "sha256": "d0f44d36329ae0d8a507fb738e4e6525771fe528047a0f9666784cec19928354"
+  },
+  "release_routes": [
+    "runtime-text",
+    "typed-text",
+    "text",
+    "grid",
+    "lifecycle",
+    "direct",
+    "input-source",
+    "publication",
+    "input",
+    "generation",
+    "coop-direct",
+    "coop-worker",
+    "worker",
+    "handoff",
+    "core"
+  ],
+  "layout": {
+    "all_long_bytes": 20188,
+    "all_long_requests": [
+      5047,
+      5047,
+      5047,
+      5047
+    ],
+    "capture_bytes": 536,
+    "key_heap_requests_at_most": 4,
+    "reset_text_bytes": 0,
+    "session_bytes": 1944,
+    "source_bytes": 664,
+    "temporary_key_fixed_bytes": 128,
+    "text_key_fixed_bytes": 128
+  },
+  "passive_queries": 40,
+  "passive_allocations": 0,
+  "copy_refusals": [
+    {
+      "attempts": 1,
+      "cutoff": 0
+    },
+    {
+      "attempts": 2,
+      "cutoff": 1
+    },
+    {
+      "attempts": 3,
+      "cutoff": 2
+    },
+    {
+      "attempts": 4,
+      "cutoff": 3
+    }
+  ],
+  "source_projections": "Original InitGenerationGrid/AdvanceGeneration/AdvanceParallelGeneration unchanged;ResetForOperation adds only explicit metadata invalidation/release;actual Populate,physical dispatch,scheduler and bank unchanged.",
+  "history": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-text-baseline-r1\\unit-build.log",
+      "bytes": 17339,
+      "sha256": "653b9ebad7be4b41075e1fdea9b58c3fb4e1803bca08e8f9742bd539038e447b"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-text-baseline-r2\\baseline.json",
+      "bytes": 297,
+      "sha256": "e2451abc3dc07f7432ba0f942e57f43531bc18c2bb56ad62f719420ec6c28ef3"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c08-text-r1\\text.json",
+      "bytes": 337,
+      "sha256": "cb9c66373bfcd5b26bb354ac6ae6331439b1cc743dd1c5cc83277b7fb4c86f9d"
+    }
+  ],
+  "scope": "Exact actual full text input keys for synchronous and worker generation;transactional metadata copy and explicit reset release;fixed borrowed snapshots;all affected15 routes+canonical Release.",
+  "remaining": "Full unscheduled grid qualification still requires direct Config/StageMask and getter-side World/Registry reference binding,including replacement/reuse controls. Then predecessor/admitted terrain union,lifecycle and same-world/frame/clock/context five-source join;C08,K02,M06,N14,A05 and S4.02 remain OPEN.",
+  "text_keys_complete": true,
+  "unscheduled_grid_complete": false,
+  "T02_complete": false,
+  "C08_complete": false,
+  "K02_complete": false,
+  "full_S0_S6_complete": false
+}

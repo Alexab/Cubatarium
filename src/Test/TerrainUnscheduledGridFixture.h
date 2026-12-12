@@ -84,8 +84,8 @@ inline nlohmann::json CooperativeTerrainInputSourceProbe::RunUnscheduledGrid(con
     Require(!op.ReadTerrainGenerationPlanSource(world).InputColumnsUpper(),"changed owner label rejects prepared cache");actual->GetContext().WorldgenOwnerPackId=label;
     Require(op.ReadTerrainGenerationPlanSource(world).InputColumnsUpper()==49,"original owner label restores coherent source");
     pass("G06",{{"foreign_forged_expired_missing_retarget_invalid_operation_rejected",true},{"changed_callback_and_owner_label_rejected",true},{"retained_outputs_released_by_owner",true},{"actual_completed_suffix",0}});
-    out["layout"]={{"capture_bytes",sizeof(CooperativeTerrainGenerationPlanCapture)},{"source_bytes",sizeof(CooperativeTerrainGenerationPlanSource)},{"session_bytes",sizeof(Session)},{"prior_session_bytes",1280},{"settings_key_bytes",sizeof(PipelineSettingsKey)},{"weak_keys_per_capture",6},{"new_heap_owners",0}};
-    Require(sizeof(Session)==1280+sizeof(CooperativeTerrainGenerationPlanCapture),"one fixed cache is entire session growth");
+    out["layout"]={{"capture_bytes",sizeof(CooperativeTerrainGenerationPlanCapture)},{"source_bytes",sizeof(CooperativeTerrainGenerationPlanSource)},{"session_bytes",sizeof(Session)},{"prior_session_bytes",1280},{"settings_key_bytes",sizeof(PipelineSettingsKey)},{"weak_keys_per_capture",6},{"text_key_fixed_bytes",sizeof(op.Gen.PlanTextKeys)},{"retained_text_requests",op.ReadGenerationPlanTextStorage().requests},{"retained_text_bytes",op.ReadGenerationPlanTextStorage().payload.requested}};
+    Require(sizeof(Session)==1280+sizeof(CooperativeTerrainGenerationPlanCapture)+sizeof(op.Gen.PlanTextKeys),"fixed capture plus four private text values are entire session growth");
     const auto weak=GetPipelineWeakShellLayout();Require(weak.supported,"actual default weak factories supported");
     out["layout"]["weak_control_requests"]=weak.requests;out["layout"]["weak_control_upper_bytes"]=weak.per_thread_upper;
     out["layout"]["temporary_settings_copies"]=2;out["layout"]["temporary_settings_value_bytes"]=sizeof(ProceduralSettings);

@@ -34,6 +34,7 @@
 #include "WorldGen/Core/IUWorldGenPipeline.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
 #include "WorldGen/Core/SettingsTextBudget.h"
+#include "WorldGen/Core/RuntimeTextInputSource.h"
 #include "WorldGen/Core/CooperativePopulateDispatch.h"
 #include "WorldGen/Core/WorldGenSets.h"
 #include "WorldGen/Pipelines/WorldGenStageRunner.h"
@@ -944,6 +945,8 @@ void UWorldCooperativeSession::ResetForOperation()
   const auto *retained_world=WorkerWorld;
   const auto retained_clock=WorkerClock;
   delete ParallelGen;ParallelGen=nullptr;
+  InvalidateGenerationPlanSource();
+  for(auto &key:Gen.PlanTextKeys)std::string{}.swap(key);
   try {*this=UWorldCooperativeSession{};}
   catch(...) {WorkerSources=retained;WorkerWorld=retained_world;WorkerClock=retained_clock;throw;}
   WorkerSources=retained;WorkerWorld=retained_world;WorkerClock=retained_clock;
@@ -1229,6 +1232,23 @@ WorldGenContentSnapshot CurrentGenerationPlanContent()
 bool SameGenerationPlanContent(const CooperativeTerrainGenerationPlanCapture &a,const WorldGenContentSnapshot &b) noexcept
 {return SameGenerationPlanOwner(a.pack,b.Pack)&&SameGenerationPlanOwner(a.biomes,b.Biomes)&&
     SameGenerationPlanOwner(a.features,b.Features)&&SameGenerationPlanOwner(a.refs,b.Refs);}
+bool SameGenerationPlanText(const std::array<std::string,4> &keys,const ProceduralSettings &settings,const std::string &label) noexcept
+{return keys[0]==settings.SeedText&&keys[1]==settings.WorldGenPackId&&keys[2]==settings.WorldGenPresetId&&keys[3]==label;}
+void PublishGenerationPlanText(std::array<std::string,4> &keys,const ProceduralSettings &settings,const std::string &label)
+{
+  if(SameGenerationPlanText(keys,settings,label))return;
+  // Transactional metadata copy. A refusal leaves the old keys measurable;
+  // the caller invalidates numeric qualification before entering this path.
+  std::array<std::string,4> next{settings.SeedText,settings.WorldGenPackId,settings.WorldGenPresetId,label};
+  keys.swap(next);
+}
+}
+
+RuntimeTextInputSourceSnapshot UWorldCooperativeSession::ReadGenerationPlanTextStorage() const noexcept
+{
+  std::array<size_t,4> requests{};bool known=true,overflow=false;
+  for(size_t i=0;i<requests.size();++i){StlSourceStorage s;s.Text(Gen.PlanTextKeys[i]);requests[i]=s.bytes.requested;known&=s.bytes.supported;overflow|=s.bytes.overflow;}
+  return ComposeRuntimeTextInputRequests(requests,known,overflow);
 }
 
 void UWorldCooperativeSession::InvalidateGenerationPlanSource() noexcept
@@ -1255,6 +1275,9 @@ void UWorldCooperativeSession::PublishGenerationPlanSource(UWorld &world,const P
     if(worker_settings)
     {
       if(!ParallelGen||!ParallelGen->Populator)return;
+      const auto *actual=dynamic_cast<const UPipelineChunkPopulator*>(ParallelGen->Populator.get());
+      if(!actual||typeid(*actual)!=typeid(UPipelineChunkPopulator))return;
+      PublishGenerationPlanText(Gen.PlanTextKeys,*worker_settings,actual->GetQueuedInputOwnerLabel());
       capture.producer=ParallelGen->Populator.get();capture.settings=MakePipelineSettingsKey(*worker_settings);
       USettingsTextBudget settings_budget(*worker_settings);ChunkPopulateRequest request;
       request.chunkCoord={0,0,0};request.settings=*worker_settings;request.content=content;request.objects=world.ObjectLibrary;
@@ -1274,11 +1297,7 @@ void UWorldCooperativeSession::PublishGenerationPlanSource(UWorld &world,const P
          !actual->InspectRetainedStorageForWorld(true,&world).supported)return;
       const auto &ctx=actual->GetContext();const ObjectFeatureConfig *features=content.Features.get();
       capture.objects=ctx.Objects;
-      if(!ctx.WorldgenOwnerPackId.empty())
-      {
-        if(ctx.WorldgenOwnerPackId!=content.Pack->Id)return;
-        capture.owner_pack_label=true;
-      }
+      PublishGenerationPlanText(Gen.PlanTextKeys,ctx.Settings,ctx.WorldgenOwnerPackId);
       if(ctx.ObjectFeatures&&(!ctx.ObjectFeatures->Vegetation.empty()||!ctx.ObjectFeatures->GroundCover.empty()||
           !ctx.ObjectFeatures->Decoration.empty()||!ctx.ObjectFeatures->Structures.empty()||!ctx.ObjectFeatures->CaveFeatures.empty()))
       {
@@ -1325,14 +1344,15 @@ CooperativeTerrainGenerationPlanSource UWorldCooperativeSession::ReadTerrainGene
     {
       if(!ParallelGen||!ParallelGen->Populator||out.capture.objects!=world.ObjectLibrary||out.capture.producer!=ParallelGen->Populator.get()||
          out.capture.settings!=MakePipelineSettingsKey(world.GetProceduralSettings()))return out;
+      const auto *actual=dynamic_cast<const UPipelineChunkPopulator*>(ParallelGen->Populator.get());
+      if(!actual||!SameGenerationPlanText(Gen.PlanTextKeys,world.GetProceduralSettings(),actual->GetQueuedInputOwnerLabel()))return out;
     }
     else
     {
       const auto *actual=dynamic_cast<const UComposableWorldGenerator*>(world.WorldGen.get());
       if(!actual||out.capture.producer!=actual||actual->GetContext().Objects!=out.capture.objects||
          !actual->InspectRetainedStorageForWorld(true,&world).supported||out.capture.settings!=MakePipelineSettingsKey(actual->GetContext().Settings))return out;
-      const auto pack=out.capture.pack.lock();if(!pack)return out;
-      if(out.capture.owner_pack_label?actual->GetContext().WorldgenOwnerPackId!=pack->Id:!actual->GetContext().WorldgenOwnerPackId.empty())return out;
+      if(!SameGenerationPlanText(Gen.PlanTextKeys,actual->GetContext().Settings,actual->GetContext().WorldgenOwnerPackId))return out;
       if(out.capture.resolved_revision&&(actual->GetContext().ObjectFeatures!=&world.GetResolvedObjectFeatures()||out.capture.resolved_revision!=world.GetWorldGenInputState().SettingsRevision()))return out;
       if(!out.capture.resolved_revision&&actual->GetContext().ObjectFeatures&&
           (!actual->GetContext().ObjectFeatures->Vegetation.empty()||!actual->GetContext().ObjectFeatures->GroundCover.empty()||
@@ -1352,7 +1372,7 @@ bool UWorldCooperativeSession::IsTerrainGenerationPlanSourceCurrent(const UWorld
       s.epoch==c.epoch&&s.frame==c.frame&&s.manager_revision==c.manager_revision&&s.direct_rows==c.direct_rows&&s.direct_index==c.direct_index&&
       s.worker_rows==c.worker_rows&&s.worker_index==c.worker_index&&s.worker==c.worker&&s.grid_ready==c.grid_ready&&s.known==c.known&&
       SameGenerationPlanRect(s.patch,c.patch)&&a.revision==b.revision&&a.producer==b.producer&&a.objects==b.objects&&a.resolved_revision==b.resolved_revision&&
-      a.worker==b.worker&&a.known==b.known&&a.owner_pack_label==b.owner_pack_label&&a.settings==b.settings&&a.environment.Same(b.environment)&&
+      a.worker==b.worker&&a.known==b.known&&a.settings==b.settings&&a.environment.Same(b.environment)&&
       SameGenerationPlanRect(a.patch,b.patch)&&SameGenerationPlanRect(a.envelope,b.envelope)&&
       SameGenerationPlanOwner(a.pack,b.pack)&&SameGenerationPlanOwner(a.biomes,b.biomes)&&SameGenerationPlanOwner(a.features,b.features)&&SameGenerationPlanOwner(a.refs,b.refs);
 }

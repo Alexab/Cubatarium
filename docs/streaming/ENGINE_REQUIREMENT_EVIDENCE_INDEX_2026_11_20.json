@@ -6441,7 +6441,7 @@
     "P0": "sync/unpacked scoped CPU draw and independent RGB PASS; overall visual UNTESTED",
     "native_artifacts": "build\\desktop-msvc\\physical-current-rgb-air-sync-rd4-20261120-native"
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08/T02: unscheduled grid WIP has12 Release routes+canonical PASS and73-reference source review;full qualification remains OPEN because exact SeedText/WorldGenPackId/WorldGenPresetId and actual owner-label bindings are not retained. Next reproduce a text-dependent input-provider stale-cache case,then retain exact private text metadata without copying it in passive snapshots,price capacity/refusal and verify changed-text/label controls. Reuse accepted physical queue/direct/creator proofs. Then full predecessor+admitted Terrain union,T04-T06 lifecycle,T07 same-world/frame/clock/context five-source join,T08 C08 acceptance. All K03-K08/M07-M08/N15-N16/P3-P4/A/V and full S0-S6 exits preserved;no parent completion counted.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08/T02: exact actual four text keys accepted on15 Release routes+canonical,40 passive queries allocate0,4 copy refusal controls,reset release and99-reference review. Next explicitly bind direct actual Config/StageMask and recheck actual context World/Registry at getter;cover same-address producer replacement/input reuse with finite cases before full grid qualification. Then close actual predecessor+admitted Terrain union,T04-T06 lifecycle,T07 same-world/frame/clock/context five-source join,T08 C08. Reuse accepted physical queue/direct/creator and text receipts;all K03-K08/M07-M08/N15-N16/P3-P4/A/V and complete S0-S6 scope retained. No parent completion counted.",
   "latest_parallel_integration": {
     "record": {
       "path": "docs/streaming/PARALLEL_INTEGRATION_RELEASE_CHECKPOINT_2026_11_29.json",
@@ -15784,6 +15784,27 @@
     "source_sha256": "aec316b4973a47c25bc31d725dba1fb5059c8786fbb9d99e985f4db7cb554481",
     "scoped_release_controls_pass": true,
     "exact_text_keys_open": true,
+    "unscheduled_grid_complete": false,
+    "C08_complete": false,
+    "K02_complete": false,
+    "parent_counts_unchanged": true
+  },
+  "next_action_before_creator_c08_text_keys_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain C08/T02: unscheduled grid WIP has12 Release routes+canonical PASS and73-reference source review;full qualification remains OPEN because exact SeedText/WorldGenPackId/WorldGenPresetId and actual owner-label bindings are not retained. Next reproduce a text-dependent input-provider stale-cache case,then retain exact private text metadata without copying it in passive snapshots,price capacity/refusal and verify changed-text/label controls. Reuse accepted physical queue/direct/creator proofs. Then full predecessor+admitted Terrain union,T04-T06 lifecycle,T07 same-world/frame/clock/context five-source join,T08 C08 acceptance. All K03-K08/M07-M08/N15-N16/P3-P4/A/V and full S0-S6 exits preserved;no parent completion counted.",
+  "n14_m06_k02_creator_c08_text_keys_2026_12_12": {
+    "status": "PASS_EXACT_UNSCHEDULED_GRID_TEXT_KEYS",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C08_TEXT_KEYS_ACCEPTANCE_2026_12_12.json",
+      "bytes": 4733,
+      "sha256": "7161780833ae1d184a2f42dbdd5f99a3153b57e973f3902dd094cf1bcd159500"
+    },
+    "source_sha256": "1d80e4476e922b3b112cca227cca15aecfc9a69afd4acac6c5ea16eb7ca8b78a",
+    "text_keys_complete": true,
+    "release_routes_pass": 15,
+    "passive_queries": 40,
+    "passive_allocations": 0,
+    "fixed_text_key_bytes": 128,
+    "session_bytes": 1944,
+    "source_bytes": 664,
     "unscheduled_grid_complete": false,
     "C08_complete": false,
     "K02_complete": false,
