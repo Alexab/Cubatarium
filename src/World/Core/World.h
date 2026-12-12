@@ -82,6 +82,7 @@ class UApplication;
 class UDesktopPlatformWindow;
 class UChunkMeshCache;
 class UWorld;
+struct ColumnWorldRecordDomain;
 // The driver holds both owners, and this invocation never survives Tick.
 struct WorldEarlyFluidMedium
 {
@@ -1605,6 +1606,8 @@ public:
   FocusRingVisualCensus GetFocusRingVisualCensus() const;
   /// True when current geometry/light publication has only unsettled face debt.
   bool HasStablePublishedFaceDebt(glm::ivec3 coord) const;
+  /// Pre-admission record bounds for this world and request.
+  ColumnWorldRecordDomain ReadWorldRecordDomain(int max_n) const noexcept;
   /// A37 H2: owned desire→admit for unfinished keys (replaces Kick as writer).
   /// Returns number of NewDemand/MarkDirty admits this call.
   int AdmitUnfinishedVisualDemand(int max_n = 8);

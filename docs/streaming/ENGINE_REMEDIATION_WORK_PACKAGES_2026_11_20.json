@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Direct drain, stage sync, TickDerived direct and per-item external limits checked. Next bind actual World pending/emerge/render-ready and focus/settled repair inputs including nested notes, plan/relit and coordinator groups. Join external call multiplicities before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. World single-operation, focus and derived note bounds checked. Next bind plan/relit inputs and coordinator groups. Join actual external invocation counts, World and Flow multiplicities and retention before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9289,5 +9289,18 @@
     "K05_complete": false,
     "M06_cases_complete": 4,
     "independent_refs": 266
+  },
+  "n14_m06_k05_world_2026_12_12": {
+    "status": "PASS_K05_2_WORLD_SINGLE_FOCUS_AND_DERIVED_NOTES",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K05_WORLD_PROGRESS_2026_12_12.json",
+      "sha256": "03fcf43f5bc6640f6aced937ee6ab91d01e575b3d33695483a3e256881168572",
+      "bytes": 5359
+    },
+    "previous_action": "S4.02 -> A05 -> N14 -> M06 -> K05.2. Direct drain, stage sync, TickDerived direct and per-item external limits checked. Next bind actual World pending/emerge/render-ready and focus/settled repair inputs including nested notes, plan/relit and coordinator groups. Join external call multiplicities before K05.3. Keep K06-K08, M07-M08, N15-N16, P3-P4, all remaining A/V and S0-S6 exits open.",
+    "source_sha256": "7336cf5d4352cb0bb38e1fe6db4f6819b832bfbd3b64554005799da4dd40f0da",
+    "K05_complete": false,
+    "M06_cases_complete": 4,
+    "independent_refs": 277
   }
 }

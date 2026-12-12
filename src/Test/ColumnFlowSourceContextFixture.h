@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Streaming/ColumnWorldRecordDomain.h"
 #include "Test/ColumnFlowActualWriterFixture.h"
 
 namespace cutum
@@ -243,6 +244,63 @@ CooperativeTerrainLifecycleSourceProbe::RunFlowSourceContexts(const std::filesys
               Domain::ExternalCalls(true)==3&&Domain::ExternalCalls(false)==1,"one external key");
       out["derived_domain"]={{"rows",rows},{"allocations",allocations},{"external_keys",1},
                              {"passed",true}};
+      consumer.RetireWorld(&w);
+    }
+    {
+      using Kind=ColumnRecordProducerKind;
+      UWorld w(nullptr,nullptr);configure(w);
+      UColumnFlowExecutor consumer;consumer.BindDecideWorld(&w);
+      const glm::ivec3 center(0);
+      const auto read=[&]{return w.ReadWorldRecordDomain(1);};
+      const auto empty=read();
+      Require(empty.FocusUpper()&&!empty.FocusUpper()->calls&&
+              !empty.SingleUpper(Kind::PlanEntry)&&!empty.Same(foreign.ReadWorldRecordDomain(1)),
+              "empty world input and foreign producer");
+      for(auto kind:{Kind::WorldEmerge,Kind::WorldPending,Kind::WorldRenderReady,
+                     Kind::WorldSettledRepair,Kind::WorldFocusRepair})
+      {
+        const auto limit=empty.SingleUpper(kind);
+        Require(limit&&limit->keys==1&&limit->bytes==608&&
+                limit->calls==(kind==Kind::WorldFocusRepair?1:3),"one world key");
+      }
+      w.NotePendingLightBeforeMesh(center,-64,-49,"world-domain");
+      w.NotePendingLightBeforeMesh(center,-64,-17,"world-domain-expand");
+      Require(w.ColumnRecords.Size()==1&&w.ColumnRecords.GetAllocationSnapshot().live_bytes==
+              empty.SingleUpper(Kind::WorldPending)->bytes&&!empty.Same(read()),
+              "lighting and pending expansion reuse one record");
+      w.CountUnfinishedVisualNear(center,1);
+      const auto input=read();
+      const auto focus=input.FocusUpper();
+      const auto flow_source=consumer.ReadRecordDomain(w,4,center,1);
+      const auto joined=input.WithDerived(flow_source);
+      Require(input.pending==1&&input.unfinished==w.UnfinishedVisualCache.unfinished_keys.size()&&
+              focus&&focus->keys==input.unfinished+3&&focus->calls==4*focus->visits&&
+              joined&&joined->calls==flow_source.DerivedUpper()->calls+72&&
+              joined->nodes==flow_source.DerivedUpper()->nodes+24&&
+              !foreign.ReadWorldRecordDomain(1).WithDerived(flow_source)&&
+              !w.ReadWorldRecordDomain(-1).FocusUpper()->calls&&!w.AdmitUnfinishedVisualDemand(0),
+              "focus and nested world notes");
+      auto bad=input;bad.unfinished=UINT64_MAX;Require(!bad.FocusUpper(),"key sum overflow");
+      bad=input;bad.unfinished=UINT64_MAX/4;Require(!bad.FocusUpper(),"slice product overflow");
+      bad=input;bad.predecessor.untyped_nodes=true;Require(!bad.FocusUpper(),"unknown predecessor");
+      bad=input;bad.pending=UINT64_MAX;
+      Require(bad.FocusUpper()->keys==input.unfinished+123,"bounded near pending ring");
+      bool passive=true;size_t allocations=0;
+      {observation::Scope refuse(0);
+        for(int i=0;i<8;++i)passive&=input.Same(read())&&read().FocusUpper().has_value()&&
+                                    read().WithDerived(flow_source).has_value();
+        allocations=observation::Snapshot().attempts;}
+      Require(passive&&!allocations,"passive world limits");
+      const auto admitted=w.AdmitUnfinishedVisualDemand(1);
+      Require(w.ColumnRecords.GetAllocationSnapshot().live_bytes<=focus->bytes,
+              "pre-call focus upper covers actual record storage");
+      w.AdvanceStreamingFrameEpoch();
+      Require(!input.Same(read())&&!read().WithDerived(flow_source),"old world frame");
+      out["world_domain"]={{"unfinished",input.unfinished},{"pending",input.pending},
+        {"min_y",input.min_y},{"max_y",input.max_y},{"keys",focus->keys},{"visits",focus->visits},
+        {"calls",focus->calls},{"bytes",focus->bytes},{"admitted",admitted},
+        {"joined_calls",joined->calls},{"joined_nodes",joined->nodes},
+        {"allocations",allocations},{"passed",true}};
       consumer.RetireWorld(&w);
     }
     UColumnRecordStore bytes;const auto sentinel=bytes.GetAllocationSnapshot().live_bytes;bytes.GetOrCreate(key);

@@ -1,3 +1,4 @@
+#include "World/Streaming/ColumnWorldRecordDomain.h"
 #include "World/Math/ChunkRepairEnvelope.h"
 #include "World/Streaming/ColumnInterestDomain.h"
 #include "World/Lighting/LightCalculationSettlement.h"
@@ -2849,6 +2850,8 @@ void UWorld::EnqueueVoidDarkColumnRelightNote(glm::ivec2 col_xz)
   {
     return;
   }
+  const auto origin = RepairChunkBlockOrigin(glm::ivec3(col_xz.x, 0, col_xz.y));
+  if (!origin) return;
   const int max_y = ProceduralTemplate.MaxHeight;
   const glm::ivec3 ground(col_xz.x, 0, col_xz.y);
   // Era37 P5: per-column surface band (hills/trees), not focus Y only.
@@ -2856,8 +2859,8 @@ void UWorld::EnqueueVoidDarkColumnRelightNote(glm::ivec2 col_xz)
   const int col_top_cy = GetHighestNonAirChunkSlice(
       BlockWorld, ground, max_y, ProceduralTemplate.MinHeight);
   const int col_top_y = col_top_cy != kNoTerrainChunkSlice
-                            ? std::min(max_y, (col_top_cy + 1) * CHUNK_SIZE - 1)
-                            : ProceduralTemplate.MinHeight - 1;
+                            ? std::min(max_y, col_top_cy * CHUNK_SIZE + (CHUNK_SIZE - 1))
+                            : int(std::max<int64_t>(INT_MIN, int64_t(ProceduralTemplate.MinHeight) - 1));
   const auto surface_band = RelightSurfaceBandForColumn(
       focus_block.y, col_top_y, CHUNK_SIZE, max_y, ProceduralTemplate.MinHeight,
       max_y, ProceduralTemplate.MinHeight);
@@ -2914,7 +2917,7 @@ void UWorld::EnqueueVoidDarkColumnRelightNote(glm::ivec2 col_xz)
   {
     relight_min_y = nearest_unsettled_dark_cy * CHUNK_SIZE;
     relight_max_y =
-        std::min(max_y, (nearest_unsettled_dark_cy + 1) * CHUNK_SIZE - 1);
+        std::min(max_y, nearest_unsettled_dark_cy * CHUNK_SIZE + (CHUNK_SIZE - 1));
     // Register the lifecycle watcher before relight admission. Renderer pixel
     // probes run after streaming work in a frame and can otherwise discover a
     // provisional image only after its queue/capture/install events have
@@ -2923,10 +2926,10 @@ void UWorld::EnqueueVoidDarkColumnRelightNote(glm::ivec2 col_xz)
                                      col_xz.y);
   }
   Persistence->EnqueueTerrainColumnRelight(
-      col_xz.x * CHUNK_SIZE, col_xz.y * CHUNK_SIZE,
+      origin->x, origin->z,
       /*priority=*/true, relight_min_y, relight_max_y, __FUNCTION__, this);
-  const glm::ivec2 world_block_key(col_xz.x * CHUNK_SIZE,
-                                   col_xz.y * CHUNK_SIZE);
+  const glm::ivec2 world_block_key(origin->x,
+                                   origin->z);
   const auto &flow_scheduler = GetColumnFlowExecutor().Scheduler();
   const bool flow_owned =
       flow_scheduler.Contains(col_xz, ColumnWorkKind::RelightThenMesh) ||
@@ -5452,6 +5455,14 @@ void UWorld::EnsureVisualRepairDirtyPriority(glm::ivec3 coord)
   }
 }
 
+ColumnWorldRecordDomain UWorld::ReadWorldRecordDomain(int max_n) const noexcept
+{
+  return {ColumnRecords.ReadBirthSource(), &UnfinishedVisualCache.unfinished_keys,
+          &PendingLightBeforeMesh, UnfinishedVisualCache.unfinished_keys.size(),
+          PendingLightBeforeMesh.size(), ProceduralTemplate.MinHeight,
+          ProceduralTemplate.MaxHeight, max_n};
+}
+
 int UWorld::AdmitUnfinishedVisualDemand(int max_n)
 {
   // Avoid retrying an unpublished slice every frame after an actual attempt.
@@ -5478,9 +5489,8 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
   for (const auto &pending_entry : PendingLightBeforeMesh)
   {
     const glm::ivec2 column = pending_entry.first;
-    const int horiz = (std::max)(std::abs(column.x - focus_g.x),
-                                 std::abs(column.y - focus_g.z));
-    if (horiz > kVisualStageFirstMeshRelightApproachHoriz)
+    const auto horiz = ChunkRepairHorizontalDistance(column, {focus_g.x, focus_g.z});
+    if (horiz > ColumnWorldRecordDomain::Approach)
     {
       continue;
     }
@@ -5497,10 +5507,8 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
               const int az = static_cast<int>(static_cast<uint32_t>(a));
               const int bx = static_cast<int>(static_cast<uint32_t>(b >> 32));
               const int bz = static_cast<int>(static_cast<uint32_t>(b));
-              const int da = (std::max)(std::abs(ax - focus_g.x),
-                                        std::abs(az - focus_g.z));
-              const int db = (std::max)(std::abs(bx - focus_g.x),
-                                        std::abs(bz - focus_g.z));
+              const auto da = ChunkRepairHorizontalDistance({ax, az}, {focus_g.x, focus_g.z});
+              const auto db = ChunkRepairHorizontalDistance({bx, bz}, {focus_g.x, focus_g.z});
               if (da != db)
               {
                 return da < db;
@@ -5512,7 +5520,7 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
   const int dropped_recent = static_cast<int>(std::min<uint64_t>(
       100000ull, dropped_now - s_last_dirty_dropped_watermark));
   s_last_dirty_dropped_watermark = dropped_now;
-  const int unfinished = static_cast<int>(keys.size());
+  const int unfinished = int(std::min<size_t>(keys.size(), INT_MAX));
   const int base =
       (std::min)(64, (std::max)(max_n, (std::max)(8, unfinished / 2)));
   const int budget = CapDirtyAdmitUnderThrash(
@@ -5527,8 +5535,7 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
   {
     const int cx = static_cast<int>(static_cast<uint32_t>(key >> 32));
     const int cz = static_cast<int>(static_cast<uint32_t>(key));
-    const int horiz =
-        (std::max)(std::abs(cx - focus_g.x), std::abs(cz - focus_g.z));
+    const auto horiz = ChunkRepairHorizontalDistance({cx, cz}, {focus_g.x, focus_g.z});
     if (horiz <= kVisualStageNearFovHoriz)
     {
       protected_visible_columns.emplace_back(cx, cz);
@@ -5621,9 +5628,9 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
       const int geometry_debt_ring_min =
           kVisualStageFirstMeshRelightApproachHoriz;
       const int camera_band_min =
-          std::max(ProceduralTemplate.MinHeight, focus_block.y - CHUNK_SIZE);
+          int(std::max<int64_t>(ProceduralTemplate.MinHeight, int64_t(focus_block.y) - CHUNK_SIZE));
       const int camera_band_max =
-          std::min(max_y, focus_block.y + CHUNK_SIZE * 2);
+          int(std::min<int64_t>(max_y, int64_t(focus_block.y) + CHUNK_SIZE * 2));
       const int camera_cy_min =
           std::max(FloorDiv(ProceduralTemplate.MinHeight, CHUNK_SIZE),
                    FloorDiv(camera_band_min, CHUNK_SIZE));
@@ -5651,9 +5658,9 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
           const glm::ivec2 column = pending_entry.first;
           const int cx = column.x;
           const int cz = column.y;
-          const int dx = cx - focus_g.x;
-          const int dz = cz - focus_g.z;
-          const int horiz = (std::max)(std::abs(dx), std::abs(dz));
+          const int64_t dx = int64_t(cx) - focus_g.x;
+          const int64_t dz = int64_t(cz) - focus_g.z;
+          const auto horiz = (std::max)(std::abs(dx), std::abs(dz));
           if (horiz < pending_light_ring_min || horiz > approach_ring)
           {
             continue;
@@ -5670,7 +5677,9 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
           {
             continue;
           }
-          const glm::ivec2 block_key(cx * CHUNK_SIZE, cz * CHUNK_SIZE);
+          const auto origin = RepairChunkBlockOrigin(glm::ivec3(cx, 0, cz));
+          if (!origin) continue;
+          const glm::ivec2 block_key(origin->x, origin->z);
           if (Persistence->IsTerrainColumnRelightQueued(block_key) ||
               IsAsyncRelightColumnInFlight(column))
           {
@@ -5678,7 +5687,7 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
           }
 
           int target_cy = kNoChunkSlice;
-          int best_vertical_distance = max_y + CHUNK_SIZE;
+          int64_t best_vertical_distance = INT64_MAX;
           for (int cy = camera_cy_min; cy <= camera_cy_max; ++cy)
           {
             const glm::ivec3 coord(cx, cy, cz);
@@ -5696,16 +5705,16 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
             // keep stale drawables eligible for their relight successor.
             const int slice_min_y = cy * CHUNK_SIZE;
             const int slice_max_y =
-                std::min(max_y, slice_min_y + CHUNK_SIZE - 1);
+                std::min(max_y, slice_min_y + (CHUNK_SIZE - 1));
             if (slice_max_y < pending_entry.second.min_y ||
                 slice_min_y > pending_entry.second.max_y)
             {
               continue;
             }
-            const int vertical_distance =
+            const int64_t vertical_distance =
                 focus_block.y < slice_min_y
-                    ? slice_min_y - focus_block.y
-                    : (focus_block.y > slice_max_y ? focus_block.y - slice_max_y
+                    ? int64_t(slice_min_y) - focus_block.y
+                    : (focus_block.y > slice_max_y ? int64_t(focus_block.y) - slice_max_y
                                                    : 0);
             if (vertical_distance < best_vertical_distance)
             {
@@ -5754,6 +5763,7 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
           }
           const int cx = focus_g.x + dx;
           const int cz = focus_g.z + dz;
+          if (!RepairChunkBlockOrigin(cx) || !RepairChunkBlockOrigin(cz)) continue;
           const uint64_t key = PackUnfinishedColKey(cx, cz);
           if (candidate_columns.count(key) != 0)
           {
@@ -5761,7 +5771,7 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
           }
 
           int target_cy = kNoChunkSlice;
-          int best_vertical_distance = max_y + CHUNK_SIZE;
+          int64_t best_vertical_distance = INT64_MAX;
           for (int cy = camera_cy_min; cy <= camera_cy_max; ++cy)
           {
             const glm::ivec3 coord(cx, cy, cz);
@@ -5787,11 +5797,11 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
             }
             const int slice_min_y = cy * CHUNK_SIZE;
             const int slice_max_y =
-                std::min(max_y, slice_min_y + CHUNK_SIZE - 1);
-            const int vertical_distance =
+                std::min(max_y, slice_min_y + (CHUNK_SIZE - 1));
+            const int64_t vertical_distance =
                 focus_block.y < slice_min_y
-                    ? slice_min_y - focus_block.y
-                    : (focus_block.y > slice_max_y ? focus_block.y - slice_max_y
+                    ? int64_t(slice_min_y) - focus_block.y
+                    : (focus_block.y > slice_max_y ? int64_t(focus_block.y) - slice_max_y
                                                    : 0);
             if (vertical_distance < best_vertical_distance)
             {
@@ -5846,7 +5856,7 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
       // budget. Guarantee the nearest eligible light-debt candidate one slot
       // when present; use the remaining slot(s) for nearest forward work.
       const size_t outer_slots =
-          std::min<size_t>(2, static_cast<size_t>(std::max(0, budget)));
+          std::min<size_t>(ColumnWorldRecordDomain::ForwardSlots, static_cast<size_t>(std::max(0, budget)));
       const size_t budget_slots = static_cast<size_t>(std::max(0, budget));
       const size_t insert_at =
           budget_slots > outer_slots
@@ -5918,8 +5928,8 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
     }
     const int cx = static_cast<int>(static_cast<uint32_t>(key >> 32));
     const int cz = static_cast<int>(static_cast<uint32_t>(key));
-    const int col_horiz =
-        (std::max)(std::abs(cx - focus_g.x), std::abs(cz - focus_g.z));
+    if (!RepairChunkBlockOrigin(cx) || !RepairChunkBlockOrigin(cz)) continue;
+    const auto col_horiz = ChunkRepairHorizontalDistance({cx, cz}, {focus_g.x, focus_g.z});
     const auto outer_target = outer_reserved_target_cy.find(key);
     const bool outer_reserved_column =
         outer_target != outer_reserved_target_cy.end();
@@ -6361,7 +6371,7 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
             uint8_t visible_admission_outcome = 0;
             const bool admitted_visible = Persistence->EnqueueVisibleRelight(
                 slice_block_key.x, slice_block_key.y, cy * CHUNK_SIZE,
-                (cy + 1) * CHUNK_SIZE - 1, focus_g,
+                cy * CHUNK_SIZE + (CHUNK_SIZE - 1), focus_g,
                 outer_reserved_column
                     ? kVisualStageFirstMeshRelightForwardHoriz
                     : kVisualStageFirstMeshRelightApproachHoriz,
@@ -6376,7 +6386,7 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
             if (admitted_visible)
             {
               Persistence->NoteVisibleFirstMeshRelight(
-                  slice_block_key, cy * CHUNK_SIZE, (cy + 1) * CHUNK_SIZE - 1);
+                  slice_block_key, cy * CHUNK_SIZE, cy * CHUNK_SIZE + (CHUNK_SIZE - 1));
             }
             if (admitted_visible && !was_queued &&
                 (Persistence->IsTerrainColumnRelightQueued(slice_block_key) ||
@@ -6389,13 +6399,13 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
           {
             Persistence->EnqueueTerrainColumnRelight(
                 cx * CHUNK_SIZE, cz * CHUNK_SIZE, /*priority=*/true,
-                cy * CHUNK_SIZE, (cy + 1) * CHUNK_SIZE - 1,
+                cy * CHUNK_SIZE, cy * CHUNK_SIZE + (CHUNK_SIZE - 1),
                 admission_source.c_str(), this);
             if (Persistence->IsTerrainColumnRelightQueued(slice_block_key) ||
                 IsAsyncRelightColumnInFlight(slice_column))
             {
               Persistence->NoteVisibleFirstMeshRelight(
-                  slice_block_key, cy * CHUNK_SIZE, (cy + 1) * CHUNK_SIZE - 1);
+                  slice_block_key, cy * CHUNK_SIZE, cy * CHUNK_SIZE + (CHUNK_SIZE - 1));
             }
           }
         }
@@ -6440,7 +6450,7 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
             !IsPendingLightBeforeMesh(slice_column))
         {
           NotePendingLightBeforeMesh(ground, cy * CHUNK_SIZE,
-                                     (cy + 1) * CHUNK_SIZE - 1, __FUNCTION__);
+                                     cy * CHUNK_SIZE + (CHUNK_SIZE - 1), __FUNCTION__);
         }
         const uint64_t attempt_id = DemandActiveAttemptId(demand, coord);
         if (attempt_id != 0 && relight_enqueued)
@@ -6472,7 +6482,7 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
             stale_dark_faces)
         {
           ColumnRecord &orec = ColumnRecords.GetOrCreate(glm::ivec2(cx, cz),MakeColumnRecordBirthProducer(
-              ColumnRecordProducerKind::WorldFocusRepair,&probe,coord,desired_light,1,cy*CHUNK_SIZE,(cy+1)*CHUNK_SIZE-1));
+              ColumnRecordProducerKind::WorldFocusRepair,&probe,coord,desired_light,1,cy*CHUNK_SIZE,cy*CHUNK_SIZE+(CHUNK_SIZE-1)));
           orec.legal_dark_settled = false;
           orec.visual_obligation = VisualObligation::LightRepair;
           const bool live_pipeline = LightRepairHasLivePipeline(

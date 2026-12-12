@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Streaming/ColumnWorldRecordDomain.h"
 #include "World/Core/World.h"
 #include "World/Core/WorldOwnedCallbacks.h"
 #include "World/Core/WorldOwnedStorageTransition.h"
@@ -339,12 +340,21 @@ struct WorldOwnedStorageProbe {
       const int unfinished=world.CountUnfinishedVisualNear(section,0);
       MeshWorkAdmission admission{};admission.dirty_admit_budget=8;
       world.GetMeshService().GetCache().SetMeshWorkAdmission(admission);
+      const auto input=world.ReadWorldRecordDomain(1);
+      const auto bound=input.FocusUpper();
+      if(!bound || input.unfinished!=1 || input.pending || bound->keys!=3 ||
+         bound->visits!=3ull*(FloorDiv(max_y,CHUNK_SIZE)-FloorDiv(min_y,CHUNK_SIZE)+1))
+        throw std::runtime_error("height range pre-admission world domain");
       const int admitted=world.AdmitUnfinishedVisualDemand(1);
       const bool queued=world.GetMeshService().IsChunkMeshDirty(section);
       if(unfinished!=1 || admitted!=1 || !queued)throw std::runtime_error(
           "height range admission unfinished="+std::to_string(unfinished)+
           " admitted="+std::to_string(admitted)+" queued="+std::to_string(queued));
-      cases.push_back({{"min_y",min_y},{"max_y",max_y},{"unfinished",unfinished},{"admitted",admitted},{"queued",queued}});
+      const auto bytes=world.GetColumnRecords().GetAllocationSnapshot().live_bytes;
+      if(bytes>bound->bytes)throw std::runtime_error("height range world storage");
+      cases.push_back({{"min_y",min_y},{"max_y",max_y},{"unfinished",unfinished},
+                       {"admitted",admitted},{"queued",queued},{"keys",bound->keys},
+                       {"visits",bound->visits},{"bytes",bytes},{"byte_bound",bound->bytes}});
     }
     return cases;
   }

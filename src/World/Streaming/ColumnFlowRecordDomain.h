@@ -3,6 +3,7 @@
 #include "World/Streaming/ColumnInterestDomain.h"
 #include "World/Streaming/ColumnRecord.h"
 #include "World/Chunks/ChunkDimensions.h"
+#include "World/Math/GridMath.h"
 #include <climits>
 #include <tuple>
 
