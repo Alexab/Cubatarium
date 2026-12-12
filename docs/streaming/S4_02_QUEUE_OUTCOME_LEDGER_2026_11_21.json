@@ -1278,6 +1278,18 @@
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q11-seal-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A08_Q11_SEAL"
         }
+      },
+      "a08_native": {
+        "status": "PASS_A08_NATIVE",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_NATIVE_ACCEPTANCE_2026_12_13.json",
+          "sha256": "3aa34f371b43ba8a9e4b249e594532fe501e1ccbc812125559eb84c4acc292e5",
+          "bytes": 3063
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-native-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_NATIVE"
+        }
       }
     },
     {
@@ -1296,6 +1308,18 @@
         "required_postcommit_witness": {
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-q12-face-r2\\postcommit-witness.json",
           "status": "PASS_COMMITTED_A08_Q12_FACE"
+        }
+      },
+      "a08_native": {
+        "status": "PASS_A08_NATIVE",
+        "receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_NATIVE_ACCEPTANCE_2026_12_13.json",
+          "sha256": "3aa34f371b43ba8a9e4b249e594532fe501e1ccbc812125559eb84c4acc292e5",
+          "bytes": 3063
+        },
+        "required_postcommit_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-native-r1\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_A08_NATIVE"
         }
       }
     }
@@ -1465,7 +1489,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A08. Qualify actual Q11 ingress and drain and Q12 repair in native Release. Join generation, seed, shore and face pressure, resume and retirement with finite source domains. S4.02, S6 and stage exits remain open.",
+  "next_action": "S4.02 -> A08. Join generation, seed, shore and face pressure, resume and retirement with finite source domains. S4.02, S6 and stage exits remain open.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -11863,5 +11887,18 @@
       "status": "PASS_COMMITTED_A08_Q12_FACE"
     },
     "previous_action": "S4.02 -> A08. Q12 face repair and overlay queues, then joint pressure, resume and retirement including actual Q11 ingress and drain on the changed Release. S4.02, S6 and stage exits remain open."
+  },
+  "a08_native_2026_12_13": {
+    "status": "PASS_A08_NATIVE",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A08_NATIVE_ACCEPTANCE_2026_12_13.json",
+      "sha256": "3aa34f371b43ba8a9e4b249e594532fe501e1ccbc812125559eb84c4acc292e5",
+      "bytes": 3063
+    },
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a08-native-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_A08_NATIVE"
+    },
+    "previous_action": "S4.02 -> A08. Qualify actual Q11 ingress and drain and Q12 repair in native Release. Join generation, seed, shore and face pressure, resume and retirement with finite source domains. S4.02, S6 and stage exits remain open."
   }
 }
