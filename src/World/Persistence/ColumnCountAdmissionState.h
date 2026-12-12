@@ -16,6 +16,11 @@ public:
   }
   void Erased(bool empty) noexcept {Advance();if(empty)Upper=0;}
   void Cleared() noexcept {Advance();Upper=0;}
+  void TightenAfterSweep(uint64_t ceiling) noexcept
+  {
+    if(!ColumnsUpper()||ceiling==UINT64_MAX)return;
+    Advance();if(ceiling<Upper)Upper=ceiling;
+  }
   uint64_t GetRevision() const noexcept {return Revision;}
   std::optional<uint64_t> ColumnsUpper() const noexcept
   {return Revision!=UINT64_MAX&&Upper!=UINT64_MAX?std::optional<uint64_t>{Upper}:std::nullopt;}

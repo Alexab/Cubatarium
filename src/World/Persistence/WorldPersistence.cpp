@@ -6767,6 +6767,45 @@ bool UWorldPersistence::IsMarkerColumnAdmissionSourceCurrent(const UWorld &world
   return source.MarkerEntriesUpper()&&source.Same(ReadMarkerColumnAdmissionSource(world));
 }
 
+void UWorldPersistence::PublishDeferredHistoryCeiling(uint64_t ceiling) noexcept
+{
+  if(DeferredFarRelightColumns.size()<=ceiling)DeferredColumnAdmissions.TightenAfterSweep(ceiling);
+}
+
+void UWorldPersistence::PublishMarkerHistoryCeiling(uint64_t ceiling) noexcept
+{
+  RelightMarkers.CertifyHistoryCeiling(ceiling);
+}
+
+ColumnMetadataProducerBound UWorldPersistence::ReadColumnMetadataProducerBound(const UWorld &world,glm::ivec3 ground,glm::ivec3 focus,int radius) const noexcept
+{
+  ColumnMetadataProducerBound out;
+  try
+  {
+    ground.y=0;
+    if(!world.GetStreamingService())return out;
+    out.coarse=world.GetStreamingService()->ReadColumnCoarseProducerBound(world,{ground.x,ground.z},focus,radius);out.covered|=1;
+    out.queue=ReadColumnMetadataQueueBound(world,ground);out.covered|=2;
+    out.deferred=ReadDeferredColumnAdmissionSource(world);out.covered|=4;
+    out.markers=ReadMarkerColumnAdmissionSource(world);out.covered|=8;out.bound=true;
+    if(!IsColumnMetadataProducerBoundCurrent(world,ground,focus,radius,out))out.bound=false;
+  }
+  catch(...){out.bound=false;}
+  return out;
+}
+
+bool UWorldPersistence::IsColumnMetadataProducerBoundCurrent(const UWorld &world,glm::ivec3 ground,glm::ivec3 focus,int radius,
+    const ColumnMetadataProducerBound &source) const noexcept
+{
+  try
+  {
+    return source.BookkeepingColumnsUpper()&&world.GetStreamingService()&&world.GetStreamingService()->IsColumnCoarseProducerBoundCurrent(world,{ground.x,ground.z},focus,radius,source.coarse)&&
+        IsColumnMetadataQueueBoundCurrent(world,ground,source.queue)&&IsDeferredColumnAdmissionSourceCurrent(world,source.deferred)&&
+        IsMarkerColumnAdmissionSourceCurrent(world,source.markers);
+  }
+  catch(...){return false;}
+}
+
 ColumnMetadataIoQueueBound UWorldPersistence::ReadColumnMetadataIoQueueBound(const UWorld &world,glm::ivec3 ground) const noexcept
 {
   ColumnMetadataIoQueueBound out;

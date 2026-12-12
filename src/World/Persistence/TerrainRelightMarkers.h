@@ -31,6 +31,8 @@ public:
   static constexpr size_t MarkerKindLimit() noexcept {return std::bitset<4>{}.size();}
   std::optional<uint64_t> AdmittedColumnsUpper() const noexcept {return Admissions.ColumnsUpper();}
   uint64_t AdmissionRevision() const noexcept {return Admissions.GetRevision();}
+  void CertifyHistoryCeiling(uint64_t ceiling) noexcept
+  {if(Entries.size()<=ceiling)Admissions.TightenAfterSweep(ceiling);}
 
   // Keys are column origins in block coordinates. Each band retains its own
   // interval while the entire column shares a single retirement turn.

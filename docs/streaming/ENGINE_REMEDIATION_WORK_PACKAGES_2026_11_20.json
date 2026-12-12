@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K03.6:K03.1-K03.5 accepted5/8. All four actual marker kinds share one map node;cached source publishes qualified retained predecessor+actual new-key input1(existing key0) before real allocation.8 refusals/64 readonly preallocation queries and exact retry8 queries PASS;16 merges keep one-column/four-entry upper,actual FIFO+visible owners48 protect mask15,independent last-bit retirement and checked product/10 packet/expiry controls PASS. Zero/partial/throw never claim marker post completion;successful phase proves post5 from pre-phase policy5,throw preserves80 markers.12 affected Release routes+canonical+86-reference review PASS. Generic admission state exactly reuses accepted deferred body;old D cases unchanged except fixed pricing. Marker owner96->112,persistence1120->1136(cumulative+32 since1104),node/sentinel96 and record240/node304 unchanged;borrowed96,stack result104->144. Next BEFORE CODE register complete metadata6/marker4 checked union using actual same-world/frame/clock/context coarse K02 and indexed IO+queue,cached deferred/marker prewrite sources and real conditional sweep phases. Reuse shared IO owner snapshots/numeric contribution once;do not multiply marker column shells by4. Bind successful post-phase certificates to actual cached owner revisions before consumption;zero/partial/throw/limit_history=false retain pre-admission proof. No passive census/history/attempt ceilings. Then K03.7 final frozen regression and K03.8 whole acceptance. Preserve accepted K02/C08;M06 stays2/8,N14 5/8,A05 13/32,35/42 packages,23 cards and all K04-K08/M07-M08/N15-N16/P3-P4/A/V/S0-S6 exits. Carry cumulative+32 persistence fixed cost into future A09/E12;no global-N/native/performance PASS or audit restart.",
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K03.7:K03.1-K03.6 accepted6/8. Complete metadata6/marker4 source binds actual same-world/frame/clock/folder/input/storage and coarse column/focus/radius;reuses exact coarse IO snapshot once. Actual6 guard mask63,4 marker mask15,6 independent sums,8 composite alloc0 queries,12 altered-packet/overflow/missing active-ingress controls and genuine save ACK/cancel/data/stamp conservation PASS. Actual completed phases publish cached D6/M10 ceilings and advance owner revisions;zero/partial/throw do not publish,future inputs after tightening qualify.13 frozen affected Release routes+canonical+85-reference independent source review PASS. Borrowed3344,no owned growth;fixed persistence1136(cumulative+32),node/sentinel96,record240/node304 remain. Next K03.7 reconcile final frozen Release/lifecycle/controls and exact accepted dependency reuse,then K03.8 independent all8 original-gate receipt/index/ledger/plan/commit/witness;no unnecessary repeat build/native audit. Then K04 retry/sample producer bounds. M06 stays2/8,N14 5/8,A05 13/32,35/42 packages,23 cards;all K04-K08/M07-M08/N15-N16/P3-P4/A/V and S0-S6 exits retained. Carry cumulative+32 fixed cost into A09/E12;no global-N/native/performance PASS.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9084,6 +9084,29 @@
     "new_heap_owners": 0,
     "release_routes_pass": 12,
     "independent_refs": 86,
+    "K03_complete": false,
+    "parent_package_counts_unchanged": true
+  },
+  "next_action_before_m06_k03_full_union_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K03.6:K03.1-K03.5 accepted5/8. All four actual marker kinds share one map node;cached source publishes qualified retained predecessor+actual new-key input1(existing key0) before real allocation.8 refusals/64 readonly preallocation queries and exact retry8 queries PASS;16 merges keep one-column/four-entry upper,actual FIFO+visible owners48 protect mask15,independent last-bit retirement and checked product/10 packet/expiry controls PASS. Zero/partial/throw never claim marker post completion;successful phase proves post5 from pre-phase policy5,throw preserves80 markers.12 affected Release routes+canonical+86-reference review PASS. Generic admission state exactly reuses accepted deferred body;old D cases unchanged except fixed pricing. Marker owner96->112,persistence1120->1136(cumulative+32 since1104),node/sentinel96 and record240/node304 unchanged;borrowed96,stack result104->144. Next BEFORE CODE register complete metadata6/marker4 checked union using actual same-world/frame/clock/context coarse K02 and indexed IO+queue,cached deferred/marker prewrite sources and real conditional sweep phases. Reuse shared IO owner snapshots/numeric contribution once;do not multiply marker column shells by4. Bind successful post-phase certificates to actual cached owner revisions before consumption;zero/partial/throw/limit_history=false retain pre-admission proof. No passive census/history/attempt ceilings. Then K03.7 final frozen regression and K03.8 whole acceptance. Preserve accepted K02/C08;M06 stays2/8,N14 5/8,A05 13/32,35/42 packages,23 cards and all K04-K08/M07-M08/N15-N16/P3-P4/A/V/S0-S6 exits. Carry cumulative+32 persistence fixed cost into future A09/E12;no global-N/native/performance PASS or audit restart.",
+  "n14_m06_k03_full_union_2026_12_12": {
+    "status": "PASS_K03_6_METADATA6_MARKER4_CURRENT_OWNER_PHASE_UNION",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K03_FULL_UNION_ACCEPTANCE_2026_12_12.json",
+      "bytes": 11538,
+      "sha256": "a86a5f0439823d2e2a49eaf3135677d621cc1d04005ac5c86bbaa150994f188a"
+    },
+    "source_sha256": "898ed335a378e8450aebb79af85300860a8a416bcd84a96c23188336eb9b523f",
+    "K03_cases_complete": 6,
+    "K03_cases_total": 8,
+    "actual_sums_checked": 6,
+    "actual_metadata_guard_mask": 63,
+    "actual_marker_mask": 15,
+    "borrowed_source_bytes": 3344,
+    "persistence_bytes": 1136,
+    "new_owned_fields": 0,
+    "new_heap_owners": 0,
+    "release_routes_pass": 13,
+    "independent_refs": 85,
     "K03_complete": false,
     "parent_package_counts_unchanged": true
   }

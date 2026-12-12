@@ -6513,8 +6513,9 @@ UWorldStreaming::RecordRetirementResult UWorldStreaming::RetireUnownedColumnReco
     const auto retained=persistence.ReadDeferredColumnAdmissionSource(world).ColumnsUpper();
     if(retained)
     {
-      result.deferred_history_completed=true;
-      result.deferred_post_sweep_upper=(std::min)(*retained,uint64_t(result.deferred_limit));
+      persistence.PublishDeferredHistoryCeiling(result.deferred_limit);
+      result.deferred_post_sweep_upper=persistence.ReadDeferredColumnAdmissionSource(world).ColumnsUpper();
+      result.deferred_history_completed=result.deferred_post_sweep_upper.has_value();
     }
   }
   result.related_limit = add_bounded(result.deferred_limit, deferred_count());
@@ -6537,8 +6538,9 @@ UWorldStreaming::RecordRetirementResult UWorldStreaming::RetireUnownedColumnReco
     const auto retained=persistence.ReadMarkerColumnAdmissionSource(world).ColumnsUpper();
     if(retained)
     {
-      result.marker_history_completed=true;
-      result.marker_post_sweep_upper=(std::min)(*retained,uint64_t(result.related_limit));
+      persistence.PublishMarkerHistoryCeiling(result.related_limit);
+      result.marker_post_sweep_upper=persistence.ReadMarkerColumnAdmissionSource(world).ColumnsUpper();
+      result.marker_history_completed=result.marker_post_sweep_upper.has_value();
     }
   }
 

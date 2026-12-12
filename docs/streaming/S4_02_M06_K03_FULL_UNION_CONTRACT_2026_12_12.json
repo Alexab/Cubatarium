@@ -1,0 +1,78 @@
+{
+  "status": "REGISTERED_BEFORE_K03_6_FULL_METADATA_MARKER_UNION",
+  "path": "S4.02/A05/N14/M06/K03.6",
+  "head": "a53454136c13743398b8eacb5ddc5c29fb89a331",
+  "preimages": [
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-union-registration-r1\\preimages\\src\\World\\Persistence\\ColumnCountAdmissionState.h",
+      "bytes": 845,
+      "sha256": "f7ecc2de91733c8d0a58a303ffa4d56de4c379130c210e0376abc791b437eef6"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-union-registration-r1\\preimages\\src\\World\\Persistence\\TerrainRelightMarkers.h",
+      "bytes": 5701,
+      "sha256": "9efe6f82b7908bbe6bb94924bb66de2adffcf597c4b651eb727c05b57482dfbc"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-union-registration-r1\\preimages\\src\\World\\Persistence\\WorldPersistence.h",
+      "bytes": 27547,
+      "sha256": "9fa91a32abc045ae002b0c1c0fd7470132f9c8f89d1675816cadd8e42aa9b98c"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-union-registration-r1\\preimages\\src\\World\\Persistence\\WorldPersistence.cpp",
+      "bytes": 319515,
+      "sha256": "88c4fa2413eafb5fe0d39cca034ec90a7ef30630225fa8e5da09f4adcaacd19b"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-union-registration-r1\\preimages\\src\\World\\Persistence\\ColumnMetadataIoQueueBound.h",
+      "bytes": 1425,
+      "sha256": "d97eeb99f04a67919f21789b7fe8bd4099ece4d07f4724acda86893b7a8d8858"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-union-registration-r1\\preimages\\src\\World\\Streaming\\WorldStreaming.cpp",
+      "bytes": 405348,
+      "sha256": "90d270059928e0b2931a774d0fdd2136473261972b2613e17cd883bd38a2469b"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-union-registration-r1\\preimages\\src\\World\\Streaming\\ColumnCoarseProducerBound.h",
+      "bytes": 2218,
+      "sha256": "d9b28024e6edd4dc87417ef41c08f82a736134a79b8679cc19059fc3c6d62466"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-union-registration-r1\\preimages\\src\\Test\\CooperativeTerrainLifecycleSourceFixture.h",
+      "bytes": 21039,
+      "sha256": "87959d211651a731c14f4599a057630f1e1f420912160dfefe2b0a1d3a7f70f4"
+    },
+    {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k03-union-registration-r1\\preimages\\src\\Test\\WorldOwnedStorageTest.cpp",
+      "bytes": 55761,
+      "sha256": "d32c78d52c3953312e8fbc4080c22c3f254647cd84dbed19cbfb31c9e56871f1"
+    }
+  ],
+  "cases": {
+    "U01": "Actual configured world,real required-domain ingress and same-world/frame/manager-clock/input/folder/storage/caller column/focus/radius association. Checked metadata6 expression read plan+save batch+save veto+deferred admitted+one shared FIFO+visible reserve. Marker columns charged once,entries checked4*M. Coarse K02 source anchors actual retention context;reuse its exact IO snapshot rather than reading/counting it twice.",
+    "U02": "Real parked disk read and geometry save/veto from public admitted edit,actual sharedFIFO96+visible reservation promotion with four marker kinds and deferred owner. All6 actual metadata guard bits63 across original owners;independent actual numeric sums,returned ACK/cancel ownership and original edit/stamp preserved.",
+    "U03": "Eight passive composite/currentness reads allocate0 and preserve manager/credit ownership. Missing/coarse/indexed/deferred/marker,foreign world/service/clock,frame/folder/input revision,forged values and component/product/sum overflow reject qualification. Missing real ingress stays unknown,not supported zero.",
+    "U04": "Only successful nonzero-budget bounded-history phase publishes its proven ceiling into actual cached deferred/marker admission owners and advances their revision. Current full snapshot consumes those actual cached sources;no detached caller-invented post scalar. Zero/partial/throw/limit_history=false cannot publish completed-phase ceiling. Future input after tightening revalidates retained predecessor and original admitted key.",
+    "U05": "Actual unknown mixed save-veto provenance retains original pending work and becomes known only after genuine ACK consumer empties markers. Actual world/frame/mutation/destruction invalidates old snapshot;raw or missing source preserves work but full union stays unknown.",
+    "U06": "Frozen affected Release full union+marker/deferred/IO queue/metadata/retention/five source/read/save routes and canonical provenance;independent exact source projection,price borrowed source and unchanged fixed1136/record240/node304;receipt,index/ledger/plan,commit,witness. K03.7 final whole frozen reconciliation and .8 acceptance remain."
+  },
+  "implementation": {
+    "expression": "Metadata6=[IOplans,IOsavebatches,IOsaveveto,D_cached,Qshared,Qvisible];marker shell=M_cached,marker entries=4*M_cached. Metadata and marker stores retain distinct shells;shared physical IO/FIFO contributions not repeated. Conservative checked sum.",
+    "phase": "Add method-only TightenAfterSweep to accepted generic16-byte state. Existing actual completed-phase guards publish to owning state through private streaming-only methods;validate actual store<=pre-phase policy before tightening. No new fields,quotas,work loss,policy/loop/threshold changes.",
+    "context": "Composite carries actual coarse K02 snapshot,queue source,D and M sources;indexed IO projection borrows coarse.terrain.handoff.io. All numeric sources/caller context validate against actual current owners. No passive getter reconstructs bound from counts/history/attempts."
+  },
+  "commands": [
+    "LOCAL_ENV.ps1",
+    "cmake --build build/desktop-msvc --config Release --target world_owned_storage_test --parallel 8",
+    "registered affected Release routes",
+    "python -B tools/release_build_with_provenance.py"
+  ],
+  "timeouts_seconds": {
+    "unit_build": 1200,
+    "unit_route": 1200,
+    "canonical": 2400
+  },
+  "K03_complete": false,
+  "full_S0_S6_complete": false
+}

@@ -21,6 +21,7 @@
 #include "World/Persistence/ColumnMetadataIoQueueBound.h"
 #include "World/Persistence/DeferredColumnAdmissionSource.h"
 #include "World/Persistence/MarkerColumnAdmissionSource.h"
+#include "World/Persistence/ColumnMetadataProducerBound.h"
 #include "World/Streaming/ColumnRetirementOrder.h"
 #include <array>
 #include <atomic>
@@ -248,6 +249,9 @@ public:
   int GetPendingTerrainColumnRelightCount() const;
   DeferredColumnAdmissionSource ReadDeferredColumnAdmissionSource(const UWorld &world) const noexcept;
   MarkerColumnAdmissionSource ReadMarkerColumnAdmissionSource(const UWorld &world) const noexcept;
+  ColumnMetadataProducerBound ReadColumnMetadataProducerBound(const UWorld &world,glm::ivec3 ground,glm::ivec3 focus,int radius) const noexcept;
+  bool IsColumnMetadataProducerBoundCurrent(const UWorld &world,glm::ivec3 ground,glm::ivec3 focus,int radius,
+      const ColumnMetadataProducerBound &source) const noexcept;
   bool IsMarkerColumnAdmissionSourceCurrent(const UWorld &world,const MarkerColumnAdmissionSource &source) const noexcept;
   bool IsDeferredColumnAdmissionSourceCurrent(const UWorld &world,const DeferredColumnAdmissionSource &source) const noexcept;
   TerrainRelightQueueSizes GetTerrainRelightQueueSizes() const;
@@ -354,6 +358,9 @@ public:
                                    uint64_t *saved_revision = nullptr);
 
 private:
+  friend class UWorldStreaming;
+  void PublishDeferredHistoryCeiling(uint64_t ceiling) noexcept;
+  void PublishMarkerHistoryCeiling(uint64_t ceiling) noexcept;
   std::optional<bool> QueryColumnMetadataOwnerCell(ColumnMetadataOwnerCell cell,glm::ivec3 ground) const noexcept;
   std::optional<bool> QueryQueuedMetadataOwnerCell(ColumnMetadataOwnerCell cell,glm::ivec2 world_key) const noexcept;
   friend class UWorldCooperativeSession;

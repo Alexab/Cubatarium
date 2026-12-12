@@ -1,0 +1,101 @@
+#pragma once
+#include "Test/MarkerColumnAdmissionFixture.h"
+#include "Test/ColumnFiveSourceJoinFixture.h"
+#include "Test/TerrainCreatorGenerationContextFixture.h"
+
+namespace cutum
+{
+inline CooperativeTerrainLifecycleSourceProbe::Json
+CooperativeTerrainLifecycleSourceProbe::RunMetadataUnion(const std::filesystem::path &report)
+{
+  Json out={{"status","FAIL"},{"cases",Json::array()},{"K03_complete",false}};
+  const auto pass=[&](const char *id,Json detail){out["cases"].push_back({{"id",id},{"passed",true},{"detail",std::move(detail)}});};
+  TerrainPublicEditContext context;RetrySampleFixtureViews::SlotRestore restore;
+  try
+  {
+    context.Init();UPipelineAdmission::Get().SetWorkSlotCap(8);
+    Require(UWorldGenRefs::LoadFromFile("content/worldgen_refs.json")&&UObjectFeatureConfigStorage::LoadFromFile("content/object_features.json")&&UWorldGenPack::LoadPackId("default"),"actual full metadata content");
+    UWorld world(nullptr,nullptr);CooperativeTerrainHandoffSourceProbe::Configure(world,std::filesystem::path(report.string()+".data"));
+    glm::ivec3 focus=UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());focus.y=0;constexpr int radius=0;
+    world.Streaming->GetStreamer()->SetRequiredDataDomain(focus,0,false);auto &p=*world.Persistence;
+    const glm::ivec3 load(-31,0,41),save(-32,0,42),deferred(-34,0,44),target(-60,0,50);
+    CooperativeTerrainHandoffSourceProbe::Disk(world,save);
+    Require(TerrainCreatorGenerationContextProbe::LoadStored(world,save)==TerrainColumnRead::Loaded&&world.BlockWorld.GetChunkManager().HasDecodedTerrainSlice(save),"actual complete stored predecessor before public edit/save");
+    auto settings=world.GetProceduralSettings();settings.AsyncChunkIo=true;world.SetProceduralSettings(settings);world.InitStreamerCallbacks();world.Streaming->GetStreamer()->SetRequiredDataDomain(focus,0,false);
+    p.ClearPendingRelights("metadata-union-decoded-predecessor-setup");
+    const auto read=[&](glm::ivec3 col){return p.ReadColumnMetadataProducerBound(world,col,focus,radius);};
+    const auto current=[&](glm::ivec3 col){const auto s=read(col);Require(s.BookkeepingColumnsUpper()&&s.MarkerEntriesUpper()&&p.IsColumnMetadataProducerBoundCurrent(world,col,focus,radius,s),"actual complete metadata/marker union");return s;};
+    const auto independent=[&](const ColumnMetadataProducerBound &s){
+      const auto &io=s.coarse.terrain.handoff.io;std::array<uint64_t,6> parts{io.reads.io_enabled?io.reads.plan_limit:0,io.reads.io_enabled?io.saves.batch_limit:0,io.reads.io_enabled?io.saves.marker_limit:0,*s.deferred.ColumnsUpper(),s.queue.shared_fifo_limit,s.queue.visible_limit};
+      uint64_t sum=0;for(auto n:parts){Require(n<UINT64_MAX-sum,"independent checked metadata sum");sum+=n;}
+      Require(s.MetadataComponents()==parts&&s.MetadataColumnsUpper()==sum&&s.MarkerColumnsUpper()==s.markers.ColumnsUpper()&&s.MarkerEntriesUpper()==4*(*s.markers.ColumnsUpper())&&s.BookkeepingColumnsUpper()==sum+*s.markers.ColumnsUpper(),"production union equals actual six source operands and one marker shell source");
+      return Json{{"parts_read_save_veto_deferred_fifo_visible",parts},{"metadata_upper",sum},{"marker_columns_upper",*s.MarkerColumnsUpper()},{"marker_entries_upper",*s.MarkerEntriesUpper()},{"bookkeeping_upper",*s.BookkeepingColumnsUpper()}};};
+    const auto idle=current(load);Require(idle.MetadataColumnsUpper()==648&&idle.MarkerColumnsUpper()==0,"idle known future source caps");
+    pass("U01",independent(idle));
+    const auto cell=save*CHUNK_SIZE+glm::ivec3(2,1,1);Require(world.AddObject("stone",BlockCenter(cell)),"actual public admitted save geometry");
+    const auto stamp=world.BlockWorld.GetChunkManager().CaptureTerrainSaveState({save.x,0,save.z});p.ClearPendingRelights("metadata-union-owned-input-setup");
+    CooperativeTerrainHandoffSourceProbe::Disk(world,load);auto &io=TerrainReadAdmissionSourceProbe::ActualIo(world);TerrainReadAdmissionSourceProbe::Gate gate;TerrainReadAdmissionSourceProbe::Resume resume{gate};TerrainReadAdmissionSourceProbe::Park(io,gate);
+    Require(p.RequestAsyncTerrainColumnLoad(world,load,94001)==TerrainColumnRead::Pending&&!p.TrySaveTerrainColumnForUnload(world,save),"real parked read/save/veto inputs");
+    Require(current(save).queue.metadata.owners==6,"complete decoded predecessor/public edit admits actual save batch and veto");
+    std::vector<glm::ivec2> protected_keys;
+    for(int i=0;i<96;++i){const glm::ivec3 c(100+i,0,100);uint8_t outcome=0;Require(p.EnqueueVisibleRelight(c.x*CHUNK_SIZE,c.z*CHUNK_SIZE,0,15,c,0,{},&outcome)&&outcome==1,"actual shared FIFO96");protected_keys.push_back({c.x,c.z});}
+    const glm::ivec2 target_key(target.x*CHUNK_SIZE,target.z*CHUNK_SIZE);uint8_t outcome=0;
+    Require(p.EnqueueVisibleRelight(target_key.x,target_key.y,0,15,target,0,protected_keys,&outcome)&&outcome==9,"actual visible reserve");
+    p.CancelTerrainColumnRelight(protected_keys[0]*CHUNK_SIZE);Require(TerrainReadAdmissionSourceProbe::PrioritizeMetadataRelight(world,target,0),"actual visible/FIFO transfer");
+    p.EnqueueBoundaryDependencyRelight(world,target_key.x,target_key.y,0,15);p.NoteVisibleFirstMeshRelight(target_key,0,15);
+    p.DeferFarRelightColumn({deferred.x,deferred.z},0,15,true,"metadata-union-deferred");
+    unsigned seen=0;Json owners=Json::array();
+    for(auto col:{load,save,deferred,target})
+    {
+      const auto s=current(col);seen|=s.queue.metadata.owners;Require(s.queue.metadata.owners&&p.HasTerrainColumnMetadataOwner(col),"actual metadata guard owns accepted input");
+      owners.push_back({{"column",{col.x,col.z}},{"owner_bits",s.queue.metadata.owners},{"bound",independent(s)}});
+    }
+    Require(seen==63&&current(target).queue.metadata.marker_kinds==15,"all six actual metadata guards and four marker kinds");
+    const auto active=current(load);const auto clock=world.BlockWorld.GetChunkManager().GetInputRevisionIdentity();const auto refs=clock.use_count();const auto credits=active.coarse.terrain.handoff.io.saves.io.owners[1].use_count();bool passive=true;size_t attempts;
+    {observation::Scope deny(0);for(int i=0;i<8;++i){const auto s=read(load);passive&=s.BookkeepingColumnsUpper()==active.BookkeepingColumnsUpper()&&p.IsColumnMetadataProducerBoundCurrent(world,load,focus,radius,s)&&clock.use_count()==refs&&active.coarse.terrain.handoff.io.saves.io.owners[1].use_count()==credits;}attempts=observation::Snapshot().attempts;}
+    Require(passive&&!attempts,"eight passive complete union reads allocate0 and preserve credits");
+    pass("U02",{{"actual_metadata_guard_mask",seen},{"actual_marker_mask",15},{"owners",owners},{"queries",8},{"query_allocations",attempts},{"strong_credit_owners_preserved",true}});
+    size_t rejects=0;const auto reject=[&](ColumnMetadataProducerBound s){Require(!p.IsColumnMetadataProducerBoundCurrent(world,load,focus,radius,s),"mixed/altered full union rejected");++rejects;};
+    auto bad=active;bad.covered=7;Require(!bad.BookkeepingColumnsUpper(),"missing marker source not zero");reject(bad);
+    bad=active;bad.bound=false;reject(bad);bad=active;bad.coarse.bound=false;reject(bad);bad=active;bad.queue.bound=false;reject(bad);
+    bad=active;++bad.deferred.frame;Require(!bad.MetadataComponents(),"mixed frames reject");reject(bad);bad=active;++bad.markers.context.folder_revision;Require(!bad.MetadataComponents(),"mixed folders reject");reject(bad);
+    bad=active;++bad.queue.metadata.input_revision;Require(!bad.MetadataComponents(),"mixed manager revisions reject");reject(bad);
+    bad=active;++bad.coarse.guard.column.x;Require(!bad.MetadataComponents(),"mixed call columns reject");reject(bad);
+    bad=active;++bad.deferred.upper;reject(bad);bad=active;bad.deferred.upper=UINT64_MAX-2;Require(!bad.MetadataColumnsUpper(),"whole metadata sum overflow rejects");reject(bad);
+    bad=active;bad.markers.context.upper=(UINT64_MAX-1)/4+1;Require(!bad.BookkeepingColumnsUpper(),"marker product overflow rejects");reject(bad);
+    UWorld foreign(nullptr,nullptr);CooperativeTerrainHandoffSourceProbe::Configure(foreign,std::filesystem::path(report.string()+".foreign.data"));bad=active;bad.deferred.clock=foreign.BlockWorld.GetChunkManager().GetInputRevisionIdentity();Require(!bad.MetadataComponents(),"foreign manager clock rejects");reject(bad);
+    Require(!foreign.Persistence->ReadColumnMetadataProducerBound(foreign,load,focus,radius).BookkeepingColumnsUpper()&&!foreign.Persistence->IsColumnMetadataProducerBoundCurrent(foreign,load,focus,radius,active),"missing real ingress and foreign service stay unqualified");
+    Require(!p.IsColumnMetadataProducerBoundCurrent(world,load,focus+glm::ivec3(1,0,0),radius,active)&&!p.IsColumnMetadataProducerBoundCurrent(world,load,focus,radius+1,active),"different actual retention caller context rejects");
+    pass("U03",{{"packet_rejections",rejects},{"missing_ingress_unknown",true},{"foreign_clock_world_service_and_call_context_rejected",true},{"sum_product_overflow_rejected",true}});
+    const glm::ivec3 manual(-35,0,45);world.GetChunkStorage().MarkColumnSavePending(manual);
+    Require(!read(load).BookkeepingColumnsUpper()&&p.HasTerrainColumnMetadataOwner(save)&&world.GetChunkStorage().IsColumnSavePending(manual),"unknown mixed provenance retains real save/veto");
+    world.GetChunkStorage().ClearColumnSavePending(manual);Require(!read(load).BookkeepingColumnsUpper()&&p.HasTerrainColumnMetadataOwner(save),"mixed provenance remains unknown while real save marker lives");
+    p.CancelAsyncTerrainColumnLoad(world,load);gate.release.store(true);Require(io.WaitIdleFor(std::chrono::seconds(10)),"actual IO worker completion");io.NoteLoadCancellation();io.DiscardCancelledLoads();auto acks=io.DrainSaves();
+    Require(acks.size()==2&&acks[0].success&&acks[1].success&&p.HasTerrainColumnMetadataOwner(save)&&!read(load).BookkeepingColumnsUpper(),"returned genuine ACKs retain original batch/veto while unknown");
+    TerrainSaveAdmissionSourceProbe::RestoreActualSaveAcks(world,acks);TerrainSaveAdmissionSourceProbe::Finish(world);Require(io.WaitIdleFor(std::chrono::seconds(10)),"actual post-ACK IO settles before phase queries");current(load);
+    Require(!p.IsColumnMetadataProducerBoundCurrent(world,load,focus,radius,active)&&world.BlockWorld.GetBlock(cell)==8&&stamp==world.BlockWorld.GetChunkManager().CaptureTerrainSaveState({save.x,0,save.z}),"actual ACK/cancel expires prior snapshot and preserves original edit/stamp");
+    pass("U05",{{"mixed_provenance_unknown_retained",true},{"actual_returned_ack_owned",true},{"actual_ack_cancel_restores_positive",true},{"original_edit_and_stamp_preserved",true}});
+    UColumnFlowExecutor flow;const auto sweep=[&](size_t budget,bool limited){return world.Streaming->RetireUnownedColumnRecords(world,flow,focus,radius,budget,limited);};
+    const auto fill=[&](){p.ClearPendingRelights("metadata-union-phase-reset");for(int i=0;i<80;++i){const glm::ivec2 c(100+i,100);p.DeferFarRelightColumn(c,0,15,true,"metadata-union-phase");p.NoteVisibleFirstMeshRelight(c*CHUNK_SIZE,0,15);}const auto s=current(load);Require(s.deferred.ColumnsUpper()==80&&s.markers.ColumnsUpper()==80,"real admitted phase predecessors");};
+    fill();const auto before=current(load);const auto zero=sweep(0,true);const auto after_zero=current(load);
+    Require(!zero.deferred_history_completed&&!zero.marker_history_completed&&after_zero.deferred.upper==80&&after_zero.markers.context.upper==80&&p.IsColumnMetadataProducerBoundCurrent(world,load,focus,radius,before),"zero budget does not publish history proof");
+    const auto partial=sweep(4,false);const auto after_partial=current(load);Require(!partial.deferred_history_completed&&!partial.marker_history_completed&&after_partial.deferred.upper==80&&after_partial.markers.context.upper==80,"partial ordinary pass retains pre-admission ceilings");
+    const auto bounded=sweep(4,true);const auto after=current(load);
+    Require(bounded.deferred_history_completed&&bounded.marker_history_completed&&after.deferred.upper==bounded.deferred_post_sweep_upper&&after.markers.context.upper==bounded.marker_post_sweep_upper&&after.deferred.upper<=bounded.deferred_limit&&after.markers.context.upper<=bounded.related_limit&&after.deferred.upper<80&&after.markers.context.upper<80,"real completed phases publish to cached actual owners");
+    Require(!p.IsColumnMetadataProducerBoundCurrent(world,load,focus,radius,after_partial)&&after.deferred.revision>after_partial.deferred.revision&&after.markers.context.revision>after_partial.markers.context.revision,"actual phase publication invalidates predecessor revisions");
+    const auto post_detail=independent(after);
+    const glm::ivec2 newcomer(500,500);p.DeferFarRelightColumn(newcomer,0,15,true,"metadata-union-after-tightening");p.NoteVisibleFirstMeshRelight(newcomer*CHUNK_SIZE,0,15);current(load);
+    fill();bool threw=false,returned=false;size_t throw_attempts;
+    {observation::Scope deny(0);try{const auto ignored=sweep(4,true);(void)ignored;returned=true;}catch(const std::bad_alloc &){threw=true;}throw_attempts=observation::Snapshot().attempts;}
+    const auto kept=current(load);Require(threw&&!returned&&throw_attempts&&kept.deferred.upper==80&&kept.markers.context.upper==80&&p.GetTerrainRelightQueueSizes().deferred_columns==80&&p.GetTerrainRelightQueueSizes().marker_columns==80,"throw supplies no completed cached phase and preserves all admitted work");
+    p.ClearPendingRelights("metadata-union-finished");const auto cleared=current(load);Require(cleared.deferred.upper==0&&cleared.markers.context.upper==0,"actual clear restores known empty owners");
+    pass("U04",{{"initial_columns_per_store",80},{"zero_published",false},{"partial_published",false},{"actual_cached_post",post_detail},{"actual_deferred_policy_limit",bounded.deferred_limit},{"actual_marker_policy_limit",bounded.related_limit},{"cached_revisions_advanced",true},{"future_input_after_tightening",true},{"throw_allocations",throw_attempts},{"throw_retained_per_store",80}});
+    const auto pre_frame=current(load);world.AdvanceStreamingFrameEpoch();Require(!p.IsColumnMetadataProducerBoundCurrent(world,load,focus,radius,pre_frame),"actual frame advance expires full source");current(load);
+    Require(sizeof(UWorldPersistence)==1136&&sizeof(UTerrainRelightMarkers)==112&&sizeof(ColumnCountAdmissionState)==16&&sizeof(UWorld)==19752&&sizeof(UChunkManager)==1064&&sizeof(ColumnRecord)==240,"all accepted owned layouts unchanged");
+    pass("U06",{{"source_bytes",sizeof(ColumnMetadataProducerBound)},{"persistence_bytes",sizeof(UWorldPersistence)},{"retirement_result_bytes",sizeof(UWorldStreaming::RecordRetirementResult)},{"new_owned_fields",0},{"new_heap_owners",0},{"same_io_snapshot_reused_once",true},{"actual_frame_stale_rejected",true}});
+    out["status"]="PASS_K03_METADATA6_MARKER4_CURRENT_OWNER_PHASE_UNION";
+  }
+  catch(const std::exception &error){out["exception"]=error.what();}
+  return out;
+}
+}
