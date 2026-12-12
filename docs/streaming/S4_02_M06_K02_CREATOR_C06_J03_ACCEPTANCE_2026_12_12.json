@@ -1,0 +1,234 @@
+{
+  "status": "PASS_C06_J03_ACTUAL_WORKER_CREATOR_CONTEXT_ONLY",
+  "path": "S4.02/A05/N14/M06/K02/Terrain/creator-admission-context/C06/J03",
+  "baseline_head": "60c7d4d1cb9f182398696480837acffe3efc5273",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_J03_WORKER_CONTRACT_2026_12_12.json",
+    "bytes": 3883,
+    "sha256": "a026c96ac39a226499788e22467b4b8ce76b1375a50d812f3d95c053b8708df8"
+  },
+  "fixture_addendum": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_M06_K02_CREATOR_C06_J03_RETARGET_FIXTURE_ADDENDUM_2026_12_12.json",
+    "bytes": 1107,
+    "sha256": "fde74b6731dfeef2f9e6c2fcbb9ed49048118f4dd6fade06e6787ccf89f5f5d6"
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j03-r2\\verification.json",
+    "bytes": 17225,
+    "sha256": "98df3c7dd8bc751db5e05b0e20f8ebd0ac7f041d786a0be57181b0936e817953"
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\n14_m06_k02_creator_c06_j03_verify.py",
+    "bytes": 11008,
+    "sha256": "ecf039341cabd338dafc74dd630c6a5e2db89f6af08b23e8fb88207f65cc255c"
+  },
+  "source_sha256": "f3ee0805251a1af6589ea9f62b0f1dd44ae1b69513f60e66c3e6158b9e6e84a5",
+  "verified_references": 51,
+  "reader_mutations_rejected": 12,
+  "actual_cases": [
+    {
+      "detail": {
+        "ordinary_query_allocations": 0,
+        "passive_queries": 16,
+        "preallocation_witnesses": 2,
+        "scope_retired": true
+      },
+      "id": "W01",
+      "passed": true
+    },
+    {
+      "detail": [
+        {
+          "actual_data_retained": true,
+          "kind": 0,
+          "unsupported_before_creation": true
+        },
+        {
+          "actual_data_retained": true,
+          "kind": 1,
+          "unsupported_before_creation": true
+        }
+      ],
+      "id": "W02",
+      "passed": true
+    },
+    {
+      "detail": [
+        {
+          "actual_data_retained": true,
+          "kind": 2,
+          "unsupported_before_creation": true
+        },
+        {
+          "actual_data_retained": true,
+          "kind": 3,
+          "unsupported_before_creation": true
+        }
+      ],
+      "id": "W03",
+      "passed": true
+    },
+    {
+      "detail": {
+        "actual_cancel_creates_no_context": true,
+        "actual_stale_output_not_installed": true
+      },
+      "id": "W04",
+      "passed": true
+    },
+    {
+      "detail": {
+        "original_output_retained_after_retarget": true,
+        "passive_queries": 16
+      },
+      "id": "W05",
+      "passed": true
+    },
+    {
+      "detail": {
+        "known_before_refusal": true,
+        "ordinary_recovery_allocations": 0,
+        "same_outputs_retry": true,
+        "scope_retired": true
+      },
+      "id": "W06",
+      "passed": true
+    },
+    {
+      "detail": {
+        "base": {
+          "K02_complete": false,
+          "M06_complete": false,
+          "block_world_bytes": 1608,
+          "manager_bytes": 1056,
+          "record_payload_bytes": 240,
+          "source_align": 8,
+          "source_bytes": 72,
+          "state_align": 8,
+          "state_bytes": 40,
+          "status": "MEASURED_EXISTING_TERRAIN_CREATOR_LAYOUT_ONLY",
+          "streamer_bytes": 1632,
+          "world_bytes": 19744
+        },
+        "buffer_storage_bytes": 4680,
+        "input_source_bytes": 168,
+        "lease_bytes": 152,
+        "legacy_observer_layout_model_bytes": 48,
+        "observer_bytes": 48,
+        "scope_value_bytes": 24,
+        "session_bytes": 1280,
+        "worker_source_bytes": 256
+      },
+      "id": "W07",
+      "passed": true
+    }
+  ],
+  "measured_layout": {
+    "base": {
+      "K02_complete": false,
+      "M06_complete": false,
+      "block_world_bytes": 1608,
+      "manager_bytes": 1056,
+      "record_payload_bytes": 240,
+      "source_align": 8,
+      "source_bytes": 72,
+      "state_align": 8,
+      "state_bytes": 40,
+      "status": "MEASURED_EXISTING_TERRAIN_CREATOR_LAYOUT_ONLY",
+      "streamer_bytes": 1632,
+      "world_bytes": 19744
+    },
+    "buffer_storage_bytes": 4680,
+    "input_source_bytes": 168,
+    "lease_bytes": 152,
+    "legacy_observer_layout_model_bytes": 48,
+    "observer_bytes": 48,
+    "scope_value_bytes": 24,
+    "session_bytes": 1280,
+    "worker_source_bytes": 256
+  },
+  "borrowed_value_extents_bytes": 448,
+  "compiler_stack_frame_or_peak_claimed": false,
+  "production_delta": [
+    "src/World/Chunks/ChunkBuffer.cpp",
+    "src/World/Chunks/ChunkBuffer.h",
+    "src/World/Chunks/GenerationColumnSourcePublication.h",
+    "src/World/Core/WorldCooperativeOps.cpp"
+  ],
+  "original_production_projection_restored": true,
+  "new_nonowning_boolean_fields": 1,
+  "added_buffer_storage_bytes": 0,
+  "new_heap_TLS_owners": 0,
+  "new_queues": 0,
+  "new_quotas": 0,
+  "production_change": "Private original-output observer boolean set by actual dispatch binding;deep copies clear only this qualitative flag and preserve accepted N12 physical family/mutation semantics. Worker consumer qualifies same-world current operation/clock plus exact root/lease/private buffer observer/ticket/publication and coordinate before borrowed Cooperative scope around ApplyTo. Other families concurrent revisions do not invalidate an otherwise bound selected result. Legacy data gates/progress/J01 recovery remain unchanged.",
+  "fresh_Release_routes": [
+    {
+      "id": "worker",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j03-r2\\worker\\raw.json",
+        "bytes": 2486,
+        "sha256": "0317dac5e11cd1955c88983e6b8b531ba733721c43ef4961e595ec67d88fb947"
+      },
+      "status": "PASS_COOPERATIVE_WORKER_CREATOR_CONTEXT_ONLY"
+    },
+    {
+      "id": "original-worker",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j03-r2\\original-worker\\raw.json",
+        "bytes": 1191,
+        "sha256": "d064c28b38a9d0f2ade589538fd9c911b1b267478db1c52e78c8a6b2008b470f"
+      },
+      "status": "PASS_SCOPED_N12_II_K04_WORKER_OUTPUT_SOURCE"
+    },
+    {
+      "id": "direct",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j03-r2\\direct\\raw.json",
+        "bytes": 3044,
+        "sha256": "240a7dffc68b6ecde468a838dd142880a80acc296248fb3b27fd134001d3ea0a"
+      },
+      "status": "PASS_COOPERATIVE_DIRECT_CREATOR_CONTEXT_ONLY"
+    },
+    {
+      "id": "recovery",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j03-r2\\recovery\\raw.json",
+        "bytes": 1017,
+        "sha256": "5bb6f87f0f88512a4eb06b0c640a1daa6d855bb8224ce5ca4c32ec858e0d31c2"
+      },
+      "status": "PASS_COOPERATIVE_RESULT_RECOVERY_ONLY_CONTEXT_OPEN"
+    },
+    {
+      "id": "generation",
+      "raw": {
+        "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j03-r2\\generation\\raw.json",
+        "bytes": 4676,
+        "sha256": "361e7c25dda68e629ee3493cbf9597ffb0817974af2b9225caf6671bf436f2b5"
+      },
+      "status": "PASS_C04_ACTUAL_GENERATION_CREATOR_CONTEXTS"
+    }
+  ],
+  "historical_attempts": [
+    {
+      "artifact": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n14-m06-k02-creator-c06-j03-r1",
+      "status": "RETARGET_FIXTURE_EXPECTATION_FAIL",
+      "note": "InitGenerationGrid intentionally deletes internal queue;corrected W05 uses actual escaped physical owners before reset,as accepted N12. No production change between r1/r2."
+    }
+  ],
+  "canonical_Release_current": true,
+  "C06_cases_complete": 3,
+  "C06_cases_total": 8,
+  "C06_complete": false,
+  "context_phases_complete": 5,
+  "context_phases_total": 8,
+  "K02_complete": false,
+  "M06_complete": false,
+  "N14_complete": false,
+  "A05_complete": false,
+  "packages_complete": 35,
+  "packages_total": 42,
+  "execution_cards_remaining": 23,
+  "full_S0_S6_complete": false,
+  "next_action": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C06/J04: actual cooperative legacy single-slice,spatial synchronous and unresolved-save recovery disk installs need real current operation/input/storage/profile bindings;generic direct storage remains Unsupported. Register finite cases and source declarations before edits;reuse accepted async C05 exactly. J01 result recovery,J02 direct/current-sample retry,J03 worker original-payload binding accepted;do not re-debug. Then J05 predecessor transitions,J06 controls,J07 pricing/affected Release,J08 C06 join;then C07 closure,C08 numeric terrain/full5-source binding. Preserve K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits;no full audit restart."
+}

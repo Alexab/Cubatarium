@@ -124,8 +124,14 @@ private:
   }
   friend void EnqueueCooperativePopulate(UJobThreadPool &,IUChunkPopulator *,const ChunkPopulateRequest &,UCompletedJobQueue<ChunkPopulateResult> *);
   void RetainCooperativeSourceLease(const std::shared_ptr<GenerationColumnSourceLease> &lease)
-  {CooperativeLoan=lease;if(Payload)Payload->SourceObserver=GenerationColumnSourceObserver(lease);}
+  {CooperativeLoan=lease;if(Payload){Payload->SourceObserver=GenerationColumnSourceObserver(lease);Payload->SourceObserver.cooperative_original=true;}}
   friend class UWorldCooperativeSession;
+  bool IsCooperativeGenerationSourceBoundTo(const std::shared_ptr<GenerationColumnSourceLease> &lease,glm::ivec3 coord) const
+  {
+    return lease&&!lease->Invalidated()&&CooperativeLoan==lease&&Payload&&
+      Payload->SourceObserver.lifetime==lease&&Payload->SourceObserver.cooperative_original&&
+      IsGenerationColumnSourceBoundTo(lease->owner,lease->ticket,coord);
+  }
   friend class UPipelineChunkPopulator;
   void BindGenerationColumnSourceObserver(const GenerationColumnSourceObserver &source)
   {CooperativeLoan=source.lifetime;if(Payload)Payload->SourceObserver=source;}

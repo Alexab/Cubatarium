@@ -155,6 +155,7 @@ struct GenerationColumnSourceObserver
 {
   std::weak_ptr<GenerationResultSourceOwner> owner;
   uint64_t serial{};uint8_t index{255};bool unknown_sent{};
+  bool cooperative_original{};
   std::shared_ptr<GenerationColumnSourceLease> lifetime;
   GenerationColumnSourceObserver()=default;
   GenerationColumnSourceObserver(const std::shared_ptr<GenerationResultSourceOwner> &source,GenerationColumnSourceBank::Ticket ticket)

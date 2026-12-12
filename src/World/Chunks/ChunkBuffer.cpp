@@ -108,7 +108,7 @@ UChunkBuffer::StoragePtr UChunkBuffer::CreateStorage(const Storage *source)
   }
   StoragePtr storage(raw);
   if(source) {
-    if(source->SourceObserver.lifetime)storage->SourceObserver=source->SourceObserver;
+    if(source->SourceObserver.lifetime){storage->SourceObserver=source->SourceObserver;storage->SourceObserver.cooperative_original=false;}
     storage->State=source->State; storage->Blocks=source->Blocks;
     storage->FluidPacked=source->FluidPacked; storage->LightPacked=source->LightPacked;
     storage->WorldGenTreeBlockRanks=source->WorldGenTreeBlockRanks;

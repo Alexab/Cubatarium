@@ -1368,7 +1368,18 @@ bool UWorldCooperativeSession::AdvanceParallelGeneration(UWorld &world,
       }
       if(Gen.GenDoneColumns>INT_MAX-CHUNK_SIZE*CHUNK_SIZE)throw std::length_error("Cooperative worker progress overflow");
       RecordWorkerInstallSource(result); // Actual cooperative worker preinstall source.
-      result.buffer.ApplyTo(world.BlockWorld);
+      {
+        const auto input=ReadTerrainInputSource(world);
+        const auto worker=ReadTerrainWorkerSource(world);
+        const auto &lease=result.cooperativeSourceLease;
+        const bool known=input.initialized&&input.active&&input.InputColumnsUpper()&&IsTerrainInputSourceCurrent(world,input)&&
+            worker.operation_initialized&&worker.active_operation&&worker.world_bound&&worker.epoch==input.epoch&&
+            !worker.clock.owner_before(input.clock)&&!input.clock.owner_before(worker.clock)&&
+            lease&&WorkerSources&&lease->owner==WorkerSources&&result.buffer.IsCooperativeGenerationSourceBoundTo(lease,result.coord);
+        const auto producer=world.BlockWorld.GetChunkManager().BeginTerrainProducerInput(
+            known?TerrainCreationProducerKind::Cooperative:TerrainCreationProducerKind::Unsupported);
+        result.buffer.ApplyTo(world.BlockWorld);
+      }
       Gen.GenDoneColumns += CHUNK_SIZE * CHUNK_SIZE;
       if (ParallelGen->InFlight > 0)
       {
