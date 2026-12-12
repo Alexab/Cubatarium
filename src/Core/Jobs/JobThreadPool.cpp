@@ -1,4 +1,5 @@
 #include "Core/Jobs/JobThreadPool.h"
+#include "Core/Jobs/CatalogThreadLifetime.h"
 #include "App/Platform/Log.h"
 #include "Core/Jobs/JobThreadBudget.h"
 #include "Core/Memory/NativeThreadStack.h"
@@ -33,6 +34,7 @@ UJobThreadPool::UJobThreadPool(std::size_t threadCount,
     threadCount = ComputeWorkerThreadCount(JobPoolKind::ChunkGeneration);
   }
   Workers.reserve(threadCount);
+  CatalogThreadLifetime::Launch(threadCount);
   try {
     for (std::size_t i = 0; i < threadCount; ++i)
       Workers.emplace_back(WorkerEntry{this});
@@ -45,6 +47,7 @@ UJobThreadPool::UJobThreadPool(std::size_t threadCount,
     }
     QueueCv.notify_all();
     for(auto &worker:Workers)if(worker.joinable())worker.join();
+    CatalogThreadLifetime::Retire(threadCount);
     throw;
   }
 }
@@ -67,6 +70,7 @@ UJobThreadPool::~UJobThreadPool()
       worker.join();
     }
   }
+  CatalogThreadLifetime::Retire(Workers.size());
   Workers.clear();
 }
 
@@ -100,6 +104,7 @@ void UJobThreadPool::ShutdownForProcessExit(
       worker.detach();
     }
   }
+  CatalogThreadLifetime::Retire(Workers.size(),idle);
   Workers.clear();
 }
 

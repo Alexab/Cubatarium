@@ -18,11 +18,13 @@
 
 #include "App/Platform/SampleProfiler.h"
 #include "Core/Memory/NativeThreadStack.h"
+#include "Core/Jobs/CatalogThreadLifetime.h"
 #include <cstdlib>
 #include <cstring>
 int main(int argc, char *argv[])
 {
   const cutum::NativeThreadStackOwner nativeStack(cutum::NativeThreadKind::Main);
+  const cutum::CatalogThreadLifetime::Caller catalogCaller;
 #ifdef _WIN32
   cutum::CubatariumInstallWindowsDiagnostics();
   cutum::StartSampleProfilerIfRequested();

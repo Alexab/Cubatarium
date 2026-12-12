@@ -1,0 +1,175 @@
+{
+  "status": "PASS_A03_THREADS",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A03_THREADS_2026_12_13.json",
+    "sha256": "774be01a1c933d116ca3a343af9ceb789d7df7a052596c5dab702a3650898037",
+    "bytes": 3286
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-threads-r1\\verification.json",
+    "sha256": "df16ccde05559ea2081036a48410787a6907002e650efe6efe106d5e49fffa09",
+    "bytes": 6144
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\a03_threads.py",
+    "sha256": "82b8a5cccefa3046355b5cf527bda1511394f4d7cccd82fc105efa690873d45d",
+    "bytes": 4348
+  },
+  "result": {
+    "times": {
+      "desktop": 68.36205830000108,
+      "lease": 71.45582339999964
+    },
+    "executable": {
+      "path": "C:\\Projects\\Cubatarium\\bin\\Cubatarium.exe",
+      "sha256": "a22aa4b54c005fc7768450bd435211b6f37557c8136c2244850718f9b07fa103",
+      "bytes": 22272512
+    },
+    "source": "3d1f5524569d9566391b388c19031d15d62b643185fcc2bc683bac0093d2cc57",
+    "smoke": "UNTESTED",
+    "untested": [
+      "route",
+      "inspection",
+      "visual",
+      "fixture_opaque_depth",
+      "performance"
+    ],
+    "phases": {
+      "menu": {
+        "active": 3,
+        "catalogs": 2,
+        "controls": {
+          "active_once": true,
+          "ambiguous_rejected": true,
+          "builtin": true,
+          "mismatch_rejected": true,
+          "missing_rejected": true,
+          "released": true,
+          "retained_once": true,
+          "wrong_rejected": true
+        },
+        "entrypoint": "flight",
+        "joined": true,
+        "launcher": true,
+        "member_resources": 10,
+        "member_worlds": 1,
+        "phase": "menu",
+        "resources": 10,
+        "stable": true,
+        "threads": {
+          "callers": 1,
+          "checks": {
+            "changed": true,
+            "detached": true,
+            "joined": true,
+            "missing": true,
+            "nested": true,
+            "overflow": true,
+            "overlap": true,
+            "partial": true,
+            "retired": true,
+            "uncovered": true,
+            "worker": true
+          },
+          "coop": 0,
+          "copies": 80,
+          "extra": 0,
+          "locals": 0,
+          "names": 10,
+          "pins": 40,
+          "readers": 70,
+          "shared": 8,
+          "weak_bytes": 13360,
+          "weak_sizes": [
+            24,
+            160,
+            776,
+            104,
+            192,
+            80
+          ],
+          "workers": 9
+        },
+        "valid": true,
+        "whole_supported": false,
+        "workers": 9,
+        "worlds": 1
+      },
+      "in-game": {
+        "active": 3,
+        "catalogs": 2,
+        "controls": {
+          "active_once": true,
+          "ambiguous_rejected": true,
+          "builtin": true,
+          "mismatch_rejected": true,
+          "missing_rejected": true,
+          "released": true,
+          "retained_once": true,
+          "wrong_rejected": true
+        },
+        "entrypoint": "flight",
+        "joined": true,
+        "launcher": true,
+        "member_resources": 10,
+        "member_worlds": 1,
+        "phase": "in-game",
+        "resources": 10,
+        "stable": true,
+        "threads": {
+          "callers": 1,
+          "checks": {
+            "changed": true,
+            "detached": true,
+            "joined": true,
+            "missing": true,
+            "nested": true,
+            "overflow": true,
+            "overlap": true,
+            "partial": true,
+            "retired": true,
+            "uncovered": true,
+            "worker": true
+          },
+          "coop": 0,
+          "copies": 164,
+          "extra": 0,
+          "locals": 0,
+          "names": 24,
+          "pins": 96,
+          "readers": 168,
+          "shared": 8,
+          "weak_bytes": 32064,
+          "weak_sizes": [
+            24,
+            160,
+            776,
+            104,
+            192,
+            80
+          ],
+          "workers": 23
+        },
+        "valid": true,
+        "whole_supported": false,
+        "workers": 23,
+        "worlds": 1
+      }
+    }
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-roots-r1\\postcommit-witness.json",
+    "sha256": "9e38c02e5d17b6a03112bc1ae0e5b684a4a003c60b2b6cf59609b57be06e3bb3",
+    "bytes": 3488
+  },
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\a03-threads-r1\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_A03_THREADS"
+  },
+  "next_action": "S4.02 -> A03. Bind R01 field and memo ownership then R02-R06 publication and persistence and P01 escaped, callback and construction sources. Refresh the joined graph before admission. A04, S4.02, S6 and all stage exits remain open.",
+  "argument": [
+    "Desktop main registered before app startup. Each pool reserves before first launch and retires only after joins, including partial-construction unwind. Detach leaves coverage unknown. The change epoch rules out replacement ABA during the member projection. Counts include nonmember pool capacity, with no inference from OS threads.",
+    "Supported only for the supplied desktop caller and registered pools on a stable world graph. Weak shell bytes are conditional on default factories. Unknown callbacks, extra owner history, default admission policy, and whole coverage remain open. Negative detach control uses an unknown snapshot and does not detach live workers."
+  ],
+  "A03_complete": false
+}

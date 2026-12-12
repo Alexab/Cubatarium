@@ -1,5 +1,6 @@
 #pragma once
 #include "WorldGen/Core/CatalogRootSources.h"
+#include "WorldGen/Core/CatalogThreadReads.h"
 #include <nlohmann/json.hpp>
 #include <filesystem>
 #include <fstream>
@@ -45,6 +46,61 @@ inline nlohmann::json CatalogAliasControls()
       {"retained_once",once},{"released",weak.expired()}};
 }
 
+inline nlohmann::json CatalogThreadControls(const CatalogRootSources &roots)
+{
+  using Lifetime=CatalogThreadLifetime;
+  const auto base=Lifetime::Read();
+  const auto start=roots.Threads();
+  if (!start) return nullptr;
+  const auto &d=start->domain;
+  const auto rejects=[&](Lifetime v){return !CatalogThreadSources::Join(d,v,v);};
+  auto missing=base, detached=base, huge=base, uncovered=base;
+  missing.callers=0;
+  detached.known=false;
+  huge.workers=SIZE_MAX;
+  uncovered.workers=0;
+  bool nested=false,overlap=false,restored=false,joined=false;
+  std::atomic<bool> worker{false};
+  {
+    Lifetime::Caller inner;
+    nested=Lifetime::Read().epoch==base.epoch;
+    UJobThreadPool replacement(2,"CatalogReplacement");
+    replacement.Enqueue([&]{
+      UCatalogThreadReadsScope reads;
+      UWorldGenContentPinScope pin(CaptureWorldGenContentSnapshot());
+      const auto now=Lifetime::Read();
+      worker=now.known && now.workers==base.workers+2 && !Lifetime::Calling() &&
+          GetPinnedWorldGenContent()==&pin.Get() && bool(pin.Get().Pack);
+    });
+    replacement.WaitIdle();
+    const auto during=roots.Threads();
+    overlap=during && during->domain.pool_workers==d.pool_workers &&
+        during->domain.constructing_workers==d.constructing_workers+2 &&
+        during->owners.thread_reader_slots==start->owners.thread_reader_slots+14 &&
+        during->owners.pin_slots==start->owners.pin_slots+8 &&
+        during->text.copies==start->text.copies+12;
+  }
+  const auto retired=Lifetime::Read();
+  restored=retired.known && retired.workers==base.workers && retired.callers==base.callers;
+  {
+    UJobThreadPool retiring(1,"CatalogRetirement");
+    retiring.ShutdownForProcessExit(std::chrono::seconds(5));
+    joined=Lifetime::Read().workers==base.workers;
+  }
+  const auto end=Lifetime::Read();
+  const auto layout=GetPipelineWeakShellLayout();
+  return {{"callers",d.calling_threads},{"workers",base.workers},{"extra",d.constructing_workers},
+      {"readers",start->owners.thread_reader_slots},{"pins",start->owners.pin_slots},
+      {"names",start->text.name_threads},{"copies",start->text.copies},
+      {"shared",d.shared_work_slots},{"coop",d.cooperative_workers},{"locals",d.cooperative_scheduling_locals},
+      {"weak_sizes",layout.requests},{"weak_bytes",start->shells.requested_upper},
+      {"checks",{{"nested",nested},{"worker",worker.load()},{"overlap",overlap},
+          {"retired",restored},{"joined",joined && end.workers==base.workers && end.known},
+          {"changed",!CatalogThreadSources::Join(d,base,end)},{"missing",rejects(missing)},
+          {"detached",rejects(detached)},{"overflow",rejects(huge)},{"uncovered",rejects(uncovered)},
+          {"partial",!start->owners.supported && !d.caller_domain_known && !d.source_profile_known}}}};
+}
+
 template<class Core,class App,class Launcher>
 void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &launcher,
     const char *entrypoint,const char *phase)
@@ -76,6 +132,7 @@ void WriteCatalogRootSources(const Core &core,const App &app,const Launcher &lau
   if (domain)
   {
     report["workers"]=domain->pool_workers;
+    report["threads"]=CatalogThreadControls(roots);
     report["member_worlds"]=domain->worlds;
     report["member_resources"]=domain->resource_roots;
     report["whole_supported"]=BoundCatalogOwnerSource(*domain).supported;

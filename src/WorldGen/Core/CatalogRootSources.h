@@ -1,5 +1,6 @@
 #pragma once
 #include "WorldGen/Core/CatalogWorkerSources.h"
+#include "WorldGen/Core/CatalogThreadSources.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
 #include "WorldGen/Sampling/BiomeSampler.h"
 #include "Blocks/BlockRegistry.h"
@@ -90,6 +91,13 @@ public:
       return;
     }
     valid=false;
+  }
+  std::optional<CatalogThreadSources> Threads() const
+  {
+    const auto before=CatalogThreadLifetime::Read();
+    const auto members=Domain();
+    if (!members) return std::nullopt;
+    return CatalogThreadSources::Join(*members,before,CatalogThreadLifetime::Read());
   }
   std::optional<CatalogOwnerSourceDomain> Domain() const
   {
