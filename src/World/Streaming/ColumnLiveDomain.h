@@ -33,12 +33,32 @@ struct ColumnLiveDomain
     const auto pass = ColumnSweepDomain::WithIngress(world, flow, center, radius, requested,
         source, jobs, recovery, apply, delivery, schedule, &stamp, face_budget);
     if (!pass) return std::nullopt;
+    return Partition(source, pass->bound);
+  }
+
+  // At a terrain handoff no mesh/flow pass is being launched. The input
+  // already includes the accepted grid, workers, scheduler and IO leases.
+  template<class World>
+  static std::optional<Parts> Handoff(World &world, const ColumnRetryProducerBound &source,
+      const ColumnRecordBirthSource &pre, const BoundaryProjection::Stamp &stamp)
+  {
+    const auto &guard = source.selected.guard;
+    if (stamp.epoch != guard.world_epoch) return std::nullopt;
+    const auto held = ColumnSweepDomain::Retained(world, guard.focus, guard.radius,
+        source, pre, &stamp, 0);
+    if (!held) return std::nullopt;
+    return Partition(source, *held);
+  }
+
+private:
+  static std::optional<Parts> Partition(const ColumnRetryProducerBound &source,
+      const ColumnSweepDomain::Limits &v)
+  {
     const auto &coarse = source.context.coarse;
     const auto guard = coarse.Components();
     const auto terrain = coarse.terrain.Components();
     if (!guard || !terrain) return std::nullopt;
     const auto &h = coarse.terrain.handoff;
-    const auto &v = pass->bound;
     const auto &[interest, data, pending, light, indexed_io] = *guard;
     const auto &[creation, handoff, entry, grid, scheduler, worker] = *terrain;
 

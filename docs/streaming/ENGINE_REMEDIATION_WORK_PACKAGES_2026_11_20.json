@@ -739,7 +739,7 @@
       "sha256": "12f49fbc887d0bc5585d99e3a2c697ee4d48e2da35173311f7adc55326a3c5e0"
     }
   },
-  "next_action": "S4.02 -> A05 -> P2 -> N16. Verify actual frame/entry/quiesce/world replacement and transient overlaps on supported default. Bind fresh ColumnLiveDomain projections to actual phase budgets and producers, including nonempty scheduler outputs, cooperative grid/worker and preexisting direct terrain. No extrapolation of N15 fixture totals. P3-P4, all remaining A/V and S0-S6 exits stay open.",
+  "next_action": "S4.02 -> A05 -> P2 -> N16. Preserve accepted terrain handoffs. Bind remaining live interval to actual default coordinator drain/recovery, mesh delivery/schedule, light and face budgets. Verify budgeted quiesce and same-address world transition with old/new overlap on seven-part union before aggregate acceptance. P3/P4 and remaining A/V and S0-S6 exits open.",
   "packed_finish_loose_progress_2026_11_30": {
     "status": "SCOPED_ALTERNATE_FINISH_AND_LEGACY_LOOSE_PASS_FULL_PLAN_OPEN",
     "checkpoint": {
@@ -9575,6 +9575,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n15-union-r2\\postcommit-witness.json",
       "status": "PASS_COMMITTED_N15_NUMERIC_UNION"
+    }
+  },
+  "a05_n16_handoff_2026_12_12": {
+    "status": "PASS_N16_TERRAIN_HANDOFF_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N16_HANDOFF_PROGRESS_2026_12_12.json",
+      "sha256": "36849e7667a3bffc879c610c1f4618be6e7b3b038ace003cd571a2faf044ca17",
+      "bytes": 8581
+    },
+    "previous_action": "S4.02 -> A05 -> P2 -> N16. Verify actual frame/entry/quiesce/world replacement and transient overlaps on supported default. Bind fresh ColumnLiveDomain projections to actual phase budgets and producers, including nonempty scheduler outputs, cooperative grid/worker and preexisting direct terrain. No extrapolation of N15 fixture totals. P3-P4, all remaining A/V and S0-S6 exits stay open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-handoff-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_N16_HANDOFF_ONLY"
     }
   }
 }

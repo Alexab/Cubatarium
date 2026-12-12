@@ -74,12 +74,33 @@ struct ColumnSweepDomain
       int requested, const ColumnRetryProducerBound &source, const ColumnFlowRecordDomain &jobs,
       const BoundaryProjection::Stamp *boundary = nullptr, int face_budget = 8)
   {
+    if (!flow.IsRecordDomainCurrent(world, requested, center, radius, jobs))
+      return std::nullopt;
+    auto held = Retained(world, center, radius, source, jobs.predecessor, boundary, face_budget);
+    const auto next = jobs.Upper();
+    const auto derived = jobs.DerivedUpper();
+    if (!held || !next || !derived || next->nodes < held->records || derived->nodes < held->records)
+      return std::nullopt;
+    auto &v = *held;
+    // Replayed keys and both flow passes can overlap. Reserve a further
+    // fresh direct key while its node is in the allocator.
+    if (!Math::Add(next->nodes - v.records, derived->nodes - v.records, v.ingress) ||
+        !Math::Add(v.ingress, 1, v.ingress) || !v.Upper()) return std::nullopt;
+    return v;
+  }
+
+  // Handoff without a flow dispatch. Never bind or clear the shared
+  // executor just to measure a world being prepared in the background.
+  template<class World>
+  static std::optional<Limits> Retained(World &world, glm::ivec3 center, int radius,
+      const ColumnRetryProducerBound &source, const ColumnRecordBirthSource &pre,
+      const BoundaryProjection::Stamp *boundary, int face_budget)
+  {
     const auto *stream = world.GetStreamingService();
     const auto &guard = source.selected.guard;
     if (!stream || !stream->IsColumnRetryProducerBoundCurrent(world, guard.job_id, center, radius, source) ||
-        !flow.IsRecordDomainCurrent(world, requested, center, radius, jobs))
+        !world.GetColumnRecords().IsBirthSourceCurrent(pre))
       return std::nullopt;
-    const auto &pre = jobs.predecessor;
     if (pre.world != guard.world || pre.frame != guard.frame ||
         pre.input_revision != guard.input_revision || pre.clock.owner_before(guard.clock) ||
         guard.clock.owner_before(pre.clock)) return std::nullopt;
@@ -89,14 +110,12 @@ struct ColumnSweepDomain
     const auto markers = metadata.MarkerColumnsUpper();
     const auto phase = source.PhaseUpper();
     const auto records = pre.TypedNodesUpper();
-    const auto next = jobs.Upper();
-    const auto derived = jobs.DerivedUpper();
     const auto frame = boundary
         ? BoundaryProjection::Read(world, boundary->target, boundary->face, boundary->publisher,
                                    face_budget, boundary)
         : BoundaryProjection::Read(world, center, 1, center, face_budget);
-    if (!coarse || !parts || !markers || !phase || !records || !next || !derived ||
-        !frame || !frame->Total() || next->nodes < *records || derived->nodes < *records)
+    if (!coarse || !parts || !markers || !phase || !records ||
+        !frame || !frame->Total())
       return std::nullopt;
     Limits v{};
     v.coarse = *coarse;
@@ -111,10 +130,7 @@ struct ColumnSweepDomain
       if (!Math::Add(v.retry, n, v.retry)) return std::nullopt;
     v.records = *records;
     v.boundary = frame->Total()->columns;
-    // Replayed keys and both flow passes can overlap. Reserve a further
-    // fresh direct key while its node is in the allocator.
-    if (!Math::Add(next->nodes - *records, derived->nodes - *records, v.ingress) ||
-        !Math::Add(v.ingress, 1, v.ingress) || !v.Upper()) return std::nullopt;
+    if (!v.Upper()) return std::nullopt;
     return v;
   }
 

@@ -1,4 +1,5 @@
 #pragma once
+#include "World/Streaming/ColumnLiveDomain.h"
 #include "Test/TerrainGridConfigurationFixture.h"
 #include "Test/ColumnTerrainPublicAdmissionFixture.h"
 
@@ -88,7 +89,28 @@ inline nlohmann::json CooperativeTerrainInputSourceProbe::RunTerrainUnion(const 
     UWorld world(nullptr,nullptr);CooperativeTerrainHandoffSourceProbe::Configure(world,root/"world");auto &manager=world.BlockWorld.GetChunkManager();
     auto &streamer=*world.Streaming->GetStreamer();streamer.SetKeepPrefetchMargin(0);streamer.SetRequiredDataDomain({0,0,0},0,false);
     bool agreement=true;const auto value=[&](UWorld &w)->std::optional<uint64_t>{const auto p=ReadTerrainUnionCandidate(w);const auto expected=p?CheckedTerrainUnionTerms(*p):std::nullopt;const auto actual=observe?observe(w):expected;agreement&=actual==expected;return actual;};
-    const auto snapshot=[&](UWorld &w){const auto p=ReadTerrainUnionCandidate(w);Require(bool(p)&&value(w).has_value(),"all actual candidate operands known");return Json{{"parts_R_H_E_G_Qs_Qc",*p},{"upper",*value(w)}};};
+    const auto handoff=[&](UWorld &w,const char *label){
+      auto &stream=*w.GetStreamingService();
+      const auto terrain=stream.ReadTerrainAdmittedUnionSource(w);
+      const auto &lease=terrain.handoff.admission.required;
+      auto center=lease.center;center.y=0;
+      const auto source=stream.ReadColumnRetryProducerBound(w,0,center,lease.radius);
+      const auto birth=w.GetColumnRecords().ReadBirthSource();
+      const auto boundary=BoundaryProjection::Read(w,center,1,center,0);
+      const auto parts=boundary?ColumnLiveDomain::Handoff(w,source,birth,boundary->stamp):std::nullopt;
+      if(!parts||!terrain.Components()||source.context.coarse.terrain.Components()!=terrain.Components())
+        throw std::runtime_error(Json{{"handoff",label},{"index",out["handoffs"].size()},
+          {"radius",lease.radius},{"terrain",bool(terrain.Components())},{"source",source.bound},
+          {"coarse",bool(source.context.coarse.Components())},{"phase",bool(source.PhaseUpper())},
+          {"birth",bool(birth.TypedNodesUpper())},{"boundary",bool(boundary)}}.dump());
+      const auto &h=terrain.handoff;
+      out["handoffs"].push_back({{"label",label},{"parts",*parts},{"total",*ColumnLiveDomain::Sum(*parts)},
+        {"terrain",*terrain.Components()},{"frame",h.frame},{"entry",h.entry_phase},
+        {"quiesced",h.quiesce_finished},{"streaming_revision",h.streaming_revision},
+        {"records",*birth.TypedNodesUpper()},{"revision",birth.revision}});
+      return source;
+    };
+    const auto snapshot=[&](UWorld &w){if(observe)handoff(w,"terrain");const auto p=ReadTerrainUnionCandidate(w);Require(bool(p)&&value(w).has_value(),"all actual candidate operands known");return Json{{"parts_R_H_E_G_Qs_Qc",*p},{"upper",*value(w)}};};
     const auto initial=snapshot(world);const glm::ivec3 edit(1,15,1);size_t witnesses=0,queries=0;bool known=true,refuse=true;
     manager.SetBeforeChunkAllocationFn([&]{++witnesses;size_t allocations;{observation::Scope deny(0);for(int i=0;i<8;++i){const auto n=value(world);known&=bool(n)&&*n>=1;++queries;}allocations=observation::Snapshot().attempts;}known&=!allocations;if(refuse)throw std::bad_alloc{};});
     bool refused=false;try{(void)world.AddObject("stone",BlockCenter(edit));}catch(const std::bad_alloc &){refused=true;}
@@ -177,6 +199,31 @@ inline nlohmann::json CooperativeTerrainInputSourceProbe::RunTerrainUnion(const 
     }
     pass("CANDIDATE_DISK",disks);
     UWorld empty(nullptr,nullptr);Require(value(empty)==0,"explicit inactive empty candidate");empty.Streaming.reset();Require(!value(empty),"missing actual streaming owner is unknown");
+    if(observe)
+    {
+      UWorld next(nullptr,nullptr);
+      CooperativeTerrainHandoffSourceProbe::Configure(next,root/"phases");
+      auto &stream=*next.Streaming;
+      const auto center=UChunkManager::WorldToChunk(next.GetPreferredLoadFocusBlock());
+      stream.GetStreamer()->SetRequiredDataDomain(center,0,false);
+      Require(next.AddObject("stone",BlockCenter(edit)),"preexisting public terrain");
+      auto prior=handoff(next,"before-frame");
+      const auto advance=[&](const char *name){
+        const auto &g=prior.selected.guard;
+        Require(!stream.IsColumnRetryProducerBoundCurrent(next,0,g.focus,g.radius,prior),
+                "expired handoff input remains current");
+        Require(next.GetBlockWorld().GetBlock(edit)==8,"retained terrain across handoff");
+        prior=handoff(next,name);
+      };
+      next.AdvanceStreamingFrameEpoch();advance("frame");
+      next.SetEnterSessionPhase(EnterSessionPhase::CooperativeLoad);advance("entry");
+      next.SetEnterSessionPhase(EnterSessionPhase::GpuWarmup);advance("warmup");
+      next.SetEnterSessionPhase(EnterSessionPhase::Done);advance("entered");
+      stream.QuiesceBackgroundWork(next,std::chrono::milliseconds(0));advance("paused");
+      next.EnsureStreamingActiveAfterBackgroundQuiesce();advance("resumed");
+      Require(stream.TryRetireTerrainWorkForWorldReplace(),"terrain replacement retirement");
+      advance("retired");
+    }
     const glm::ivec3 raw(160001,1,160001);world.BlockWorld.SetBlock(raw,8);
     Require(world.BlockWorld.GetBlock(raw)==8&&!value(world),"raw cold data is preserved and cannot be repaired by a passive census");
     Require(!CheckedTerrainUnionTerms({UINT64_MAX-1,1,0,0,0,0})&&!CheckedTerrainUnionTerms({UINT64_MAX,0,0,0,0,0})&&CheckedTerrainUnionTerms({1,2,3,4,5,6})==21,"independent checked candidate sum controls");

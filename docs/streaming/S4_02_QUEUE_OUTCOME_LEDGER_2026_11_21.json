@@ -1166,7 +1166,7 @@
     "path": "PARALLEL_PACKED_FINISH_LOOSE_RELEASE_CHECKPOINT_2026_11_30.json",
     "sha256": "2866ebf5b71e82d2d948b6793ef088778b3c4d8de69c606359da4aa8930cda9c"
   },
-  "next_action": "S4.02 -> A05 -> P2 -> N16. Verify actual frame/entry/quiesce/world replacement and transient overlaps on supported default. Bind fresh ColumnLiveDomain projections to actual phase budgets and producers, including nonempty scheduler outputs, cooperative grid/worker and preexisting direct terrain. No extrapolation of N15 fixture totals. P3-P4, all remaining A/V and S0-S6 exits stay open.",
+  "next_action": "S4.02 -> A05 -> P2 -> N16. Preserve accepted terrain handoffs. Bind remaining live interval to actual default coordinator drain/recovery, mesh delivery/schedule, light and face budgets. Verify budgeted quiesce and same-address world transition with old/new overlap on seven-part union before aggregate acceptance. P3/P4 and remaining A/V and S0-S6 exits open.",
   "packed_host_phase_progress_2026_11_30": {
     "status": "SCOPED_IDLE_PHASE_AND_CURRENT_ITEM_ACCEPTED_ACTIVE_WORKER_PLANNED_RAW_GATES_FAIL",
     "source_doc_commit": "1628ac502",
@@ -10926,6 +10926,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n15-union-r2\\postcommit-witness.json",
       "status": "PASS_COMMITTED_N15_NUMERIC_UNION"
+    }
+  },
+  "a05_n16_handoff_2026_12_12": {
+    "status": "PASS_N16_TERRAIN_HANDOFF_ONLY",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N16_HANDOFF_PROGRESS_2026_12_12.json",
+      "sha256": "36849e7667a3bffc879c610c1f4618be6e7b3b038ace003cd571a2faf044ca17",
+      "bytes": 8581
+    },
+    "previous_action": "S4.02 -> A05 -> P2 -> N16. Verify actual frame/entry/quiesce/world replacement and transient overlaps on supported default. Bind fresh ColumnLiveDomain projections to actual phase budgets and producers, including nonempty scheduler outputs, cooperative grid/worker and preexisting direct terrain. No extrapolation of N15 fixture totals. P3-P4, all remaining A/V and S0-S6 exits stay open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\n16-handoff-r1\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_N16_HANDOFF_ONLY"
     }
   }
 }

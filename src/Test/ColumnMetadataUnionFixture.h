@@ -323,7 +323,7 @@ CooperativeTerrainLifecycleSourceProbe::RunMetadataUnion(const std::filesystem::
       auto omission=root;omission.context.coarse.bound=false;
       Require(!price(omission),"missing coarse admission");
       w.SetColumnEmergeState({901,0,901},ColumnEmergeState::VoxelsReady);
-      Require(!projectLive(root,frame->stamp)&&!price(root)&&w.GetColumnRecords().Find({901,901}),"fresh birth expires projectLiveion");
+      Require(!projectLive(root,frame->stamp)&&!price(root)&&w.GetColumnRecords().Find({901,901}),"fresh birth expires projection");
       out["transient"]={{"base",fields(*base)},{"joined",fields(combined->bound)},
         {"phase",combined->phase},{"direct",combined->direct},{"retry_count",root.owners.obligations.Count()},
         {"alias_rejected",true},{"omission_rejected",true},{"birth_expired",true}};
