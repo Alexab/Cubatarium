@@ -2475,7 +2475,7 @@
       "build_seconds": null,
       "verification_seconds": null,
       "live_domain_execution_contract": {
-        "status": "IN_PROGRESS_P4_J26",
+        "status": "IN_PROGRESS_P4_J27",
         "certificate": {
           "path": "docs/streaming/S4_02_A05_N13_DIRECT_MUTATION_SOURCE_2026_12_04.json",
           "size_bytes": 31218,
@@ -2488,7 +2488,7 @@
         },
         "steps_complete": 3,
         "steps_total": 4,
-        "cases_complete": 25,
+        "cases_complete": 26,
         "cases_total": 32,
         "completed_cases": [
           "D01",
@@ -2515,10 +2515,10 @@
           "R22",
           "R23",
           "R24",
-          "J25"
+          "J25",
+          "J26"
         ],
         "remaining_cases": [
-          "J26",
           "J27",
           "J28",
           "J29",
@@ -2528,7 +2528,7 @@
         ],
         "last_completed_step": "P3_RECORD_ADMISSION",
         "current_step": "P4_JOIN_AND_ACCEPT",
-        "current_substep": "J26_DEFERRED_AND_RAA_BACKING",
+        "current_substep": "J27_PRESSURE_AND_READMISSION",
         "whole_N_qualified": true,
         "A05_still_open": true,
         "required_postcommit_witness": {
@@ -2546,7 +2546,7 @@
           "schema": "a05-p1-committed-acceptance.v1",
           "status": "PASS_COMMITTED_SCOPED_DIRTY_BACKING_P1"
         },
-        "last_completed_case": "J25",
+        "last_completed_case": "J26",
         "P2_cases_complete": 8,
         "P2_cases_total": 8,
         "N10_source_map": {
@@ -8831,7 +8831,7 @@
           },
           "matched_Q01_R1": true
         },
-        "P4_cases_complete": 1,
+        "P4_cases_complete": 2,
         "P4_cases_total": 8,
         "R24_accepted_receipt": {
           "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_R24_P3_ACCEPTANCE_2026_12_12.json",
@@ -9021,6 +9021,15 @@
         "J25_compose_witness": {
           "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-compose-r1\\postcommit-witness.json",
           "status": "PASS_COMMITTED_J25_COMPOSE"
+        },
+        "J26_backing_receipt": {
+          "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J26_BACKING_ACCEPTANCE_2026_12_12.json",
+          "sha256": "aef0bc073c961ec8b143515e39ffb1712c8ea3c7cdd4117aaf5f312540bc4673",
+          "bytes": 6537
+        },
+        "J26_backing_witness": {
+          "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\postcommit-witness.json",
+          "status": "PASS_COMMITTED_J26_BACKING"
         }
       },
       "metrics_p1_increment_only": {
@@ -9748,7 +9757,7 @@
         "raw_refs_verified": 2458,
         "agent_count_launched": 0
       },
-      "next_action": "S4.02 -> A05 -> P4 -> J26. Bind actual deferred deque map and blocks, deferred set and RemeshAfterApply hash nodes and buckets to source counts and transfer limits. Reuse J25 transfers and retirement. Preserve J27-J32 including delayed GPU/CPU publication, dispatched range and neighbor leases in J28/J31. Other A/V and S0-S6 exits open.",
+      "next_action": "S4.02 -> A05 -> P4 -> J27. Prove pressure, coalescing, bounded readmission and current publication with exact retirement. Reuse J25/J26 allocation and transfer evidence. Preserve J28-J32 including delayed GPU/CPU publication, dispatched range and neighbor leases in J28/J31. Other A/V and S0-S6 exits open.",
       "next_action_before_creator_c04_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 terrain+relight producer domains and complete five-source binding. Interest and now generation/IO numeric contributions accepted only with committed witnesses. Generation bound uses actual configured MetadataCapacity/state_capacity because IsPending subset of States;constructor fixture2048 is not a universal runtime cap(ordinary WorldStreaming can set area+reserve). Real capacity2 admits2 keys/refuses third;decrease below retained states rejects source qualification without clearing accepted work,restore/cancel real guards PASS. IO coarse guard bound is checked read plan_limit32+save batch_limit256+save marker_limit256=544 at actual supported profile,even idle;physical IO outputs/receipts retain separate N11 scope. Real parked cold plan protects key,old source currentness rejects,8 passive queries per component allocate0,preserve owners,actual cancel ACK releases guard,missing/overflow source controls PASS. Source change is method-only in2 existing snapshot types,no data/owner/record fields or admission/retirement behavior change;3 isolated test changes. Original M01 seven groups and canonical Release/provenance PASS;independent37 references/8 reader controls PASS. K02 has3/5 numeric components(Interest given radius,Generation pending state,IO indexed guard);terrain and relight plus same world/frame/context binding remain OPEN. Next before code register actual terrain predecessor+admitted ingress from N09/N12/N13 and relight protected-column contribution. Relight96 only covers ordinary terrain submissions;player relight/retry have distinct entry paths. Prove real column-center requests/InFlight/retry/returned lifetime conservation and completed/work-credit overlap,including refusal/cancel;do not substitute96,worker depth,current map size or peak for whole source. Then complete K02 five-source join/currentness/negative controls. M06 remains1/8(K01 complete,K02 in progress),N14 5/8,A05 13/32,35/42 packages,23 cards unchanged. Preserve K03-K08,M07/M08,N15/N16/P3/P4/A03-A11/V01-V14/full S0-S6 and exits;M05 stays accepted by exact equivalent Interest and method-only source projections. No accepted audit/native replay,OS/disk enumeration,Debug,agents,new quotas,discarded accepted work or unsupported global-N/native-matrix/performance/GPU-parity PASS. C_MATRIX,V12 numeric protocol,A10 final provider proof gate forecast.",
       "next_action_before_creator_c05_i01_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05: register actual IO/decoded/ChunkBuffer apply owner/token/cancel/source bindings before edits;then C06 cooperative/predecessor transitions,C07 closure/controls,C08 numeric terrain+full5-source same-call join. K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14 and all stage exits remain mandatory. No accepted full audit restart.",
       "next_action_before_creator_c05_i02_2026_12_12": "S4.02 -> A05 -> N14 -> M06 -> K02 -> Terrain creator C05/I02: real geometry/decoded-AIR/absent-AIR allocation+ownership-receipt refusal prefixes and post-install edit conservation. Preserve accepted I01 packet recovery. Register exact I02 failure sites/cases before changes;then I03-I08 real IO input scopes/same-world bindings,controls and full C05. C06 cooperative/predecessors,C07 closure,C08 numeric terrain/full5-source binding,K03-K08/M07-M08/N15-N16/P3-P4/A03-A11/V01-V14/all S0-S6 exits remain mandatory. No accepted full audit restart.",
@@ -13878,7 +13887,7 @@
     "all817_individual_positions_complete": true,
     "full_current_aggregate_complete": false
   },
-  "next_action": "S4.02 -> A05 -> P4 -> J26. Bind actual deferred deque map and blocks, deferred set and RemeshAfterApply hash nodes and buckets to source counts and transfer limits. Reuse J25 transfers and retirement. Preserve J27-J32 including delayed GPU/CPU publication, dispatched range and neighbor leases in J28/J31. Other A/V and S0-S6 exits open.",
+  "next_action": "S4.02 -> A05 -> P4 -> J27. Prove pressure, coalescing, bounded readmission and current publication with exact retirement. Reuse J25/J26 allocation and transfer evidence. Preserve J28-J32 including delayed GPU/CPU publication, dispatched range and neighbor leases in J28/J31. Other A/V and S0-S6 exits open.",
   "c07_native9_progress_2026_12_11": {
     "certificate": {
       "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_N14_M04_II_B05_C07_NATIVE9_PROGRESS_2026_12_11.json",
@@ -16890,6 +16899,19 @@
     "required_postcommit_witness": {
       "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-compose-r1\\postcommit-witness.json",
       "status": "PASS_COMMITTED_J25_COMPOSE"
+    }
+  },
+  "a05_j26_backing_2026_12_12": {
+    "status": "PASS_J26_BACKING_AND_TRANSFER",
+    "receipt": {
+      "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_A05_J26_BACKING_ACCEPTANCE_2026_12_12.json",
+      "sha256": "aef0bc073c961ec8b143515e39ffb1712c8ea3c7cdd4117aaf5f312540bc4673",
+      "bytes": 6537
+    },
+    "previous_action": "S4.02 -> A05 -> P4 -> J26. Bind actual deferred deque map and blocks, deferred set and RemeshAfterApply hash nodes and buckets to source counts and transfer limits. Reuse J25 transfers and retirement. Preserve J27-J32 including delayed GPU/CPU publication, dispatched range and neighbor leases in J28/J31. Other A/V and S0-S6 exits open.",
+    "required_postcommit_witness": {
+      "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\postcommit-witness.json",
+      "status": "PASS_COMMITTED_J26_BACKING"
     }
   }
 }

@@ -87,6 +87,7 @@
 #include "Test/DirtyTraversalFixture.h"
 #include "Test/DirtyTickFixture.h"
 #include "Test/DirtyRetireFixture.h"
+#include "Test/DirtyBackingFixture.h"
 #include "Test/DirtyResidentFixture.h"
 #include "Test/DirtyHistoryFixture.h"
 #include "Test/DirtySettingsFixture.h"
@@ -185,6 +186,11 @@ int main(int argc,char **argv){
   using namespace cutum;using Json=nlohmann::json;
   const auto require=[](bool b,const char *s){if(!b)throw std::runtime_error(s);};
   try{
+    if(argc==4&&std::string(argv[1])=="--dirty-backing")
+    {
+      const auto result=ChunkMeshCaptureAdmissionTestAccess::DirtyBacking();
+      std::ofstream out(argv[3]);out<<result.dump(2)<<'\n';return out&&result["status"]!="FAIL"?0:1;
+    }
     if(argc==4&&std::string(argv[1])=="--dirty-retire")
     {
       const auto selected=std::stoi(argv[2]);

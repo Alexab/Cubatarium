@@ -7,6 +7,7 @@
 #include "Render/Mesh/AsyncMeshBuilder.h"
 #include "Render/Mesh/BoundaryOverlay.h"
 #include "Render/Mesh/ChunkDirtySet.h"
+#include "Render/Mesh/DeferredRemeshRing.h"
 #include "Render/Mesh/MeshReconcileSnapshot.h"
 #include "Render/Mesh/ChunkMeshRevisionRegistry.h"
 #include "Render/Mesh/CrossInstanceBatch.h"
@@ -2313,7 +2314,8 @@ private:
   int LastScheduleLaneStarveReason_{0};
   bool EnterUnderfeetExitBlocked_{false};
   bool Fz2DeferGated_{true};
-  std::deque<glm::ivec3> RemeshDeferredRing_;
+  friend struct DeferredRemeshStorage;
+  DeferredRemeshRing RemeshDeferredRing_;
   std::unordered_set<glm::ivec3, IVec3Hash> RemeshDeferredSet_;
   /// False at capacity: caller retains its existing Dirty owner.
   void ReconcileMeshReservations(UBlockWorld &world);

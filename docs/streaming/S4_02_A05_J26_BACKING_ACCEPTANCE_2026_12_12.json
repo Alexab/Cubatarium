@@ -1,0 +1,243 @@
+{
+  "status": "PASS_J26_BACKING_AND_TRANSFER",
+  "contract": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\S4_02_J26_BACKING_R2_2026_12_12.json",
+    "sha256": "da86a6502aa39f7a89d45463c9fb986a76bde8ecd5dc392cbd16da2fffcde0b5",
+    "bytes": 11500
+  },
+  "verification": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\verification.json",
+    "sha256": "104a831972823308e7c2042f9428dcbafdd9f549a683a3e5d495116866dbb167",
+    "bytes": 142246
+  },
+  "reader": {
+    "path": "C:\\Projects\\Cubatarium\\docs\\streaming\\readers\\j26_backing.py",
+    "sha256": "0f9bb46a841b15fae8aaff27d3375a2818f6cf4af8ce2743b8431564248896e8",
+    "bytes": 23820
+  },
+  "results": [
+    {
+      "name": "gpu",
+      "passes": 8,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 1,
+      "first": {
+        "actual": 1484,
+        "additional": 1253880,
+        "bound": 733325372,
+        "coordinates": 1253880,
+        "deferred": 0,
+        "deliveries": 9720,
+        "packets": 4858,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 0
+      },
+      "retry": {
+        "actual": 1588,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 1,
+        "retries": 2048
+      },
+      "refusals": 0
+    },
+    {
+      "name": "cpu",
+      "passes": 3,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 1,
+      "first": {
+        "actual": 1484,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 2048
+      },
+      "retry": {
+        "actual": 1588,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 1,
+        "retries": 2048
+      },
+      "refusals": 0
+    },
+    {
+      "name": "gpu7",
+      "passes": 1,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 0,
+      "first": {
+        "actual": 1484,
+        "additional": 1253880,
+        "bound": 733325372,
+        "coordinates": 1253880,
+        "deferred": 0,
+        "deliveries": 9720,
+        "packets": 4858,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 0
+      },
+      "retry": null,
+      "refusals": 1
+    },
+    {
+      "name": "cpu0",
+      "passes": 1,
+      "renderer": "AMD Radeon (TM) Graphics",
+      "requests": 0,
+      "first": {
+        "actual": 1484,
+        "additional": 2694,
+        "bound": 1517324,
+        "coordinates": 2694,
+        "deferred": 1,
+        "deliveries": 5,
+        "packets": 0,
+        "per_delivery": 129,
+        "pre": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "requests": 0,
+        "retries": 2048
+      },
+      "retry": null,
+      "refusals": 1
+    }
+  ],
+  "backing": {
+    "layout": [
+      40,
+      40
+    ],
+    "projection": [
+      256,
+      256,
+      512,
+      513,
+      1024,
+      52398,
+      60629,
+      60629,
+      577,
+      526959,
+      587588,
+      517
+    ],
+    "sources": [
+      [
+        0,
+        0,
+        8,
+        0,
+        8,
+        320
+      ],
+      [
+        256,
+        256,
+        512,
+        513,
+        1024,
+        52398
+      ],
+      [
+        256,
+        0,
+        512,
+        0,
+        1024,
+        27790
+      ],
+      [
+        256,
+        1,
+        512,
+        1,
+        1024,
+        27854
+      ]
+    ],
+    "status": "PASS_DEFERRED_BACKING",
+    "transfer": [
+      77,
+      141,
+      192,
+      0,
+      43165,
+      18535,
+      234017
+    ]
+  },
+  "prior": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j25-compose-r1\\postcommit-witness.json",
+    "sha256": "3e219318be2f2a7784b25f2567e00c29919ea32ded240e935ee558a4cd19c3f1",
+    "bytes": 656
+  },
+  "gate": {
+    "id": "J26",
+    "gate": "Actual deferred ring/set and RAA backing/count/transfer joined;256 is not global Dirty cap"
+  },
+  "argument": [
+    "A bounded FIFO now needs one lazy contiguous 256-coordinate allocation and no deque map or per-block allocations. Inline layout preserved for pinned Release. Both unordered sets include actual sentinel, nodes, bucket allocation and large-buffer alignment. One rehash may overlap at a time.",
+    "Each diet deferral starts with an existing Dirty key. Producers of RemeshAfterApply are ordinary/priority dirty calls, plan.request_raa and mesh delivery coordinates. Charge potential distinct key per call, plan entry or result under the J25 producer domains; do not constrain RAA to 256. Re-read before each transfer batch. Unknown source, stale storage, overflow or mismatched owner rejects.",
+    "Combined transfer allowance is the capped FIFO budget plus all possible RAA coordinates for reconciliation. Preexisting Dirty lanes, pins and backing are charged by J25. Tests include 513 RAA keys, FIFO wrap, removal, clear and all original allocation refusal, GPU, CPU and unload checks. No J27 pressure or J28 lifecycle acceptance."
+  ],
+  "required_postcommit_witness": {
+    "path": "C:\\Projects\\Cubatarium\\build\\desktop-msvc\\s4-blockmerge-source\\j26-backing-r2\\postcommit-witness.json",
+    "status": "PASS_COMMITTED_J26_BACKING"
+  },
+  "A05_cases_complete": 26,
+  "J26_complete": true,
+  "next_action": "S4.02 -> A05 -> P4 -> J27. Prove pressure, coalescing, bounded readmission and current publication with exact retirement. Reuse J25/J26 allocation and transfer evidence. Preserve J28-J32 including delayed GPU/CPU publication, dispatched range and neighbor leases in J28/J31. Other A/V and S0-S6 exits open."
+}

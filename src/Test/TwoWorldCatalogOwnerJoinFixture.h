@@ -16,6 +16,7 @@ namespace cutum
 struct ChunkMeshCaptureAdmissionTestAccess
 {
   static nlohmann::json DeferredRemesh();
+  static nlohmann::json DirtyBacking();
   static nlohmann::json Reconcile(int selected);
   static nlohmann::json RepairDrains();
   static nlohmann::json DirtyRebuild(int selected);

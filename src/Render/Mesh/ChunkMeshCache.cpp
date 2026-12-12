@@ -81,7 +81,7 @@ namespace
 // tick rotates the oldest entries out; with cap < population each rotation
 // permanently loses coords whose demand records stay open (no_attempt
 // blockers, witness acceptance10: no_attempt=45 with a thrashing ring).
-constexpr int kRemeshDeferredRingMax = 256;
+constexpr int kRemeshDeferredRingMax = DeferredRemeshRing::Capacity;
 
 bool IsGreedyStorageTraceEnabled() noexcept
 {
@@ -2658,7 +2658,11 @@ bool UChunkMeshCache::DeferRemeshCoord(const glm::ivec3 &coord)
     const auto entry = RemeshDeferredSet_.insert(coord);
     try
     {
-      RemeshDeferredRing_.push_back(coord);
+      if (!RemeshDeferredRing_.Push(coord))
+      {
+        RemeshDeferredSet_.erase(entry.first);
+        return false;
+      }
     }
     catch (...)
     {
@@ -6104,9 +6108,7 @@ void UChunkMeshCache::RemoveChunk(glm::ivec3 chunkCoord)
   Dirty.Erase(chunkCoord);
   RemeshAfterApply.erase(chunkCoord);
   RemeshDeferredSet_.erase(chunkCoord);
-  RemeshDeferredRing_.erase(
-      std::remove(RemeshDeferredRing_.begin(), RemeshDeferredRing_.end(), chunkCoord),
-      RemeshDeferredRing_.end());
+  RemeshDeferredRing_.Erase(chunkCoord);
   ScheduledThisFrame_.erase(chunkCoord);
   if (AsyncBuilder)
     AsyncBuilder->ForgetInflight(chunkCoord);
@@ -6189,9 +6191,7 @@ void UChunkMeshCache::RemoveColumn(glm::ivec3 ground_coord, int min_cy,
     RemeshAfterApply.erase(slice);
     GpuExtractInFlight.erase(slice);
     RemeshDeferredSet_.erase(slice);
-    RemeshDeferredRing_.erase(
-        std::remove(RemeshDeferredRing_.begin(), RemeshDeferredRing_.end(), slice),
-        RemeshDeferredRing_.end());
+    RemeshDeferredRing_.Erase(slice);
     ScheduledThisFrame_.erase(slice);
     MeshRevisions.Erase(slice);
     ActiveMeshSourceRevision.erase(slice);
